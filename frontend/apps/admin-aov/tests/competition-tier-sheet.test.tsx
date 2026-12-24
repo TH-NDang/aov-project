@@ -6,8 +6,10 @@ import type { Workspace } from "../src/features/competition/workspace/parts"
 import { button, choose, click, render, type, withDom } from "./fixtures/dom"
 
 withDom({ url: "http://localhost:5175/tournaments/event" })
+Object.defineProperty(navigator, "language", { value: "vi-VN" })
 setFetch(async () => new Response("{}", { headers: { "content-type": "application/json" } }))
 
+const { MemoryRouter } = await import("react-router")
 const { tournamentApi } = await import("../src/features/tournaments/api/tournament-api")
 const { TierSheet, tierSummary } = await import("../src/features/competition/workspace/tier-sheet")
 
@@ -41,13 +43,22 @@ const assessment: TierAssessment = {
   changedAt: "2026-12-24T08:00:00Z",
 }
 const sheet = () => document.querySelector<HTMLElement>('[role="dialog"]')!
+const opened: unknown[] = []
 const show = (tournament: TournamentContent, tierAssessment?: TierAssessment) =>
   render(
-    <TierSheet
-      ws={{ entry: { id: "event", tierAssessment }, canEdit: true } as unknown as Workspace}
-      tournament={{ id: "event", version: 3, content: tournament } as DocumentView<TournamentContent>}
-      onClose={() => {}}
-    />,
+    <MemoryRouter>
+      <TierSheet
+        ws={
+          {
+            entry: { id: "event", tierAssessment },
+            canEdit: true,
+            go: (...step: unknown[]) => opened.push(step),
+          } as unknown as Workspace
+        }
+        tournament={{ id: "event", version: 3, content: tournament } as DocumentView<TournamentContent>}
+        onClose={() => {}}
+      />
+    </MemoryRouter>,
   )
 
 test("the sheet shows the points of every criterion with what each was read from", async () => {
@@ -55,9 +66,23 @@ test("the sheet shows the points of every criterion with what each was read from
 
   const [role, draft] = [...sheet().querySelectorAll("li")].map((row) => row.textContent!)
   assert.match(sheet().textContent!, /34,1 trên 100 điểm/)
-  assert.match(role!, /Vai trò16\/30.*Giải khu vực có đội ra quốc tế/)
-  assert.match(draft!, /Chưa tính.*Chưa ghi luật cấm chọn/)
+  assert.match(role!, /Vai trò.*Giải khu vực có đội ra quốc tế.*16\/30/)
+  assert.match(draft!, /Chưa ghi luật cấm chọn.*Chưa tính/)
   assert.equal(button("Lưu", sheet())?.disabled, true)
+})
+
+test("the sheet leads to what is missing and says what it would bring", async () => {
+  await show(content, assessment)
+
+  assert.match(sheet().textContent!, /Hạng B từ 38 điểm/)
+  assert.match(sheet().textContent!, /16 trên 64 ván chưa có video.*Chưa ghi tiền thưởng.*Chưa ghi luật cấm chọn/)
+  await click(button("Xem các trận", sheet()), "the matches without a video")
+  await click(button("Ghi tiền thưởng", sheet()), "the prize money")
+
+  assert.deepEqual(opened, [
+    ["schedule", { show: "NO_VIDEO" }],
+    ["overview", { open: "prizes" }],
+  ])
 })
 
 test("a tier is pinned only with its reason", async () => {

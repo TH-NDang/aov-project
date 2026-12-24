@@ -86,6 +86,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [075](adr/ADR-075-bo-cai-dat-chia-se.md) | Bộ cài đặt chia sẻ bằng một mã của Wiki: tab "Bộ cài đặt" để chọn, gửi link `?set=`, chép mã hoặc dạng chữ, dán để xem; mã `<khu vực>1-…` ghi thị trường tạo bộ, số của từng cài đặt vĩnh viễn (`settings-numbers.ts`), mục lạ được đếm chứ không hiện |
 | [076](adr/ADR-076-hang-giai-dau.md) | Hạng giải đấu theo tiêu chí của trang, không theo Liquipedia: S giải quốc tế, A giải đầu khu vực có suất thẳng, B vòng loại quốc tế và giải hạng hai, C vòng loại của giải A, D vòng loại mở và giao hữu; vòng loại thấp hơn hai bậc so với giải nó chọn đội; V057 đổi 100 giải, Admin gợi ý hạng cho phần mới |
 | [078](adr/ADR-078-hang-giai-tu-tinh.md) | Hạng giải tự tính theo điểm từng mùa, thay nghĩa hạng của ADR-076: vai trò 30, các đội 20, tiền thưởng 20, luật cấm chọn 10, video xem lại 10, năm 10; mốc so sánh lấy từ giải quốc tế ba năm gần nhất nên tự đổi theo thời gian; giải bị hủy có trạng thái riêng và mất điểm theo phần chưa đấu; ghim hạng kèm lý do cho trường hợp đặc biệt; V059 |
+| [080](adr/ADR-080-so-luat-tinh-hang-giai.md) | Máy chủ giữ sổ các luật tính hạng giải đã dùng, thêm dòng mỗi khi con số hay mốc so sánh đổi; Admin đọc ở trang "Cách tính hạng giải" với luật đang dùng, mốc hiện nay và lý do bỏ từng luật cũ; V060 |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.

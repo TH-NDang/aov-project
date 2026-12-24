@@ -140,6 +140,19 @@ class TierScoringTest {
     }
 
     @Test
+    void theRulesSayWhatEventsAreHeldAgainst() {
+        var worlds = worlds();
+        var first = result(worlds, worlds().in(2018), league(VIETNAM)).rules();
+
+        assertThat(first.usual()).isEqualTo(new TierRules.Usual(500_000L, DraftRule.GLOBAL, 4));
+        assertThat(first.events()).containsExactly(worlds.id);
+        assertThat(first.criteria().values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(100);
+
+        assertThat(result(worlds()).rules().samePointsAs(first)).isTrue();
+        assertThat(result(worlds().prize("2,000,000 USD")).rules().samePointsAs(first)).isFalse();
+    }
+
+    @Test
     void whatIsNotKnownYetLeavesItsWeightToTheRest() {
         var begun = league(VIETNAM).drafted(null, null).withStatus(TournamentStatus.ONGOING).unplayed();
 
@@ -161,6 +174,10 @@ class TierScoringTest {
     }
 
     private Map<UUID, TierScore> scores(Event... events) {
+        return result(events).scores();
+    }
+
+    private TierScoring.Result result(Event... events) {
         return TierScoring.of(Arrays.stream(events).map(Event::rated).toList(), new RecordedGames(gameVideos, bans),
                 Map.of(LocalDate.of(2026, 2, 1), Map.of("VND", BigDecimal.valueOf(25_000))), TODAY);
     }

@@ -31,6 +31,40 @@ export type TierScore = { tier: TournamentTier; points: number; parts: TierPart[
 /** The points of a tournament now; `previousTier` is the tier they gave before `changedAt`, absent while it never moved. */
 export type TierAssessment = { score: TierScore; previousTier?: TournamentTier | null; changedAt: string }
 
+/** How tournaments were put in tiers: as the import had them, by their way to the international stage, by points. */
+export type TierMethod = "SOURCE" | "ROUTE" | "POINTS"
+/**
+ * The numbers the points come from. `measure` is how the parts are read, `usual` what the international events of the
+ * last `measure.yearsToday` years have, and `events` are those events.
+ */
+export type TierRules = {
+  criteria: Record<TierCriterion, number>
+  roles: Record<EventRole, number>
+  floors: Record<Exclude<TournamentTier, "UNKNOWN">, number>
+  measure: {
+    yearsToday: number
+    leastRegions: number
+    monthsAround: number
+    takingPart: number
+    winShare: number
+    leastAbroad: number
+    leastPrize: number
+    draftRule: number
+  }
+  usual: { prizeUsd?: number | null; draftRule: DraftRule; bans: number }
+  events: string[]
+}
+/**
+ * A rule tournaments were put in tiers by since `appliedAt`, absent for the one of the import; `moved` tournaments
+ * changed their tier with it. Only points have `rules`, absent until the service first counted.
+ */
+export type TierRule = {
+  method: TierMethod
+  appliedAt?: string | null
+  moved?: number | null
+  rules?: TierRules | null
+}
+
 /** The least points of each tier, the highest first, as the service counts them (`TierScoring`). */
 export const TIER_FLOORS = [
   ["S", 85],

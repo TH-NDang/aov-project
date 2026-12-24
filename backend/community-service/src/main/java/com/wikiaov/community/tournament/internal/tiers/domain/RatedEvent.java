@@ -37,7 +37,7 @@ public record RatedEvent(
         List<Resolved> resolved,
         Map<UUID, Series> series
 ) {
-    private static final int LEAST_REGIONS = 3;
+    static final int LEAST_REGIONS = 3;
     private static final int LEAST_TEAMS = 2;
 
     public RatedEvent {
