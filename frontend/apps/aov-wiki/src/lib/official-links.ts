@@ -1,6 +1,7 @@
 /**
  * The game's official pages in each market, for the page of official links. A page is listed only when Garena's own
- * site or channel of that market leads to it; docs/official-links.md says how to add one and which were left out.
+ * site or channel of that market leads to it, or when it is an account its network has verified;
+ * docs/official-links.md says how to add one and which were left out.
  */
 import { siteAddress } from "./site-address.ts"
 
@@ -32,6 +33,8 @@ export interface ListedLink {
 }
 
 const OPENED = "2026-12-23"
+/** The day the second round of accounts was looked up. */
+const ACCOUNTS_OPENED = "2026-12-24"
 const link = (url: string, vietnamese: string, english = vietnamese, openedOn = OPENED): ListedLink => ({
   url,
   name: [vietnamese, english],
@@ -41,6 +44,9 @@ const stores = (android: string, apple: string) => [
   link(`https://play.google.com/store/apps/details?id=${android}`, "Google Play"),
   link(`https://apps.apple.com/${apple}`, "App Store"),
 ]
+
+const account = (url: string, vietnamese: string, english = vietnamese) =>
+  link(url, vietnamese, english, ACCOUNTS_OPENED)
 
 /** The only test server found is Vietnam's; Garena's Taiwanese test page sends its players there as well. */
 const vietnamTestServer = link(
@@ -57,9 +63,12 @@ export const OFFICIAL_LINKS: Record<LinkMarket, Partial<Record<LinkNeed, readonl
     support: [link("https://hotro.garena.vn/", "Hỗ trợ Garena", "Garena support")],
     social: [
       link("https://www.facebook.com/LienquanMobile", "Facebook"),
+      account("https://www.facebook.com/sanchoicongdonglienquan", "Facebook cộng đồng", "Facebook community"),
       link("https://www.youtube.com/@GarenaLienQuanMobileVN", "YouTube"),
+      account("https://www.youtube.com/@LienQuanMobileSportsGarena", "YouTube giải đấu", "YouTube esports"),
       link("https://www.tiktok.com/@lienquanmobile_garena", "TikTok"),
       link("https://www.instagram.com/lienquanmobile", "Instagram"),
+      account("https://www.threads.com/@lienquanmobile", "Threads"),
     ],
     news: [
       link("https://lienquan.garena.vn/", "Trang chủ Liên Quân", "Game website"),
@@ -83,8 +92,11 @@ export const OFFICIAL_LINKS: Record<LinkMarket, Partial<Record<LinkNeed, readonl
     ],
     social: [
       link("https://www.facebook.com/ROVTH/", "Facebook"),
+      account("https://www.facebook.com/ROVTHeSports", "Facebook giải đấu", "Facebook esports"),
       link("https://www.youtube.com/@garenarovthai", "YouTube"),
+      account("https://www.tiktok.com/@garenarovthailand", "TikTok"),
       link("https://www.instagram.com/garena_rov_official/", "Instagram"),
+      account("https://www.threads.com/@garena_rov_official", "Threads"),
       link("https://x.com/garenarovth", "X"),
     ],
     news: [
@@ -92,7 +104,10 @@ export const OFFICIAL_LINKS: Record<LinkMarket, Partial<Record<LinkNeed, readonl
       link("https://www.rov.in.th/contents", "Tin tức và sự kiện", "News and events"),
       link("https://www.rov.in.th/patch-notes", "Ghi chú cập nhật", "Patch notes"),
     ],
-    esports: [link("https://www.rov.in.th/esports-news", "Tin giải đấu", "Esports news")],
+    esports: [
+      link("https://www.rov.in.th/esports-news", "Tin giải đấu", "Esports news"),
+      account("https://www.facebook.com/ROVTHeSports", "Facebook giải RoV", "RoV tournaments on Facebook"),
+    ],
     testServer: [
       vietnamTestServer,
       // The Thai site keeps the notes of the test server among its patch notes.
@@ -108,7 +123,11 @@ export const OFFICIAL_LINKS: Record<LinkMarket, Partial<Record<LinkNeed, readonl
     support: [link("https://tw.support.garena.com/article/aov/game", "Hỗ trợ Garena", "Garena support")],
     social: [
       link("https://www.facebook.com/AoVTW/", "Facebook"),
+      account("https://www.facebook.com/AoVGCS", "Facebook giải đấu", "Facebook esports"),
       link("https://www.youtube.com/@garenaaovtw", "YouTube"),
+      account("https://www.tiktok.com/@moba.garena.taiwan", "TikTok"),
+      account("https://www.instagram.com/moba.garena.tw/", "Instagram"),
+      account("https://www.threads.com/@moba.garena.tw", "Threads"),
     ],
     news: [
       link("https://moba.garena.tw/", "Trang chủ 傳說對決", "Game website"),
@@ -130,8 +149,12 @@ export const OFFICIAL_LINKS: Record<LinkMarket, Partial<Record<LinkNeed, readonl
     ],
     social: [
       link("https://www.facebook.com/garenaaovid/", "Facebook"),
+      account("https://www.facebook.com/aovesportsid", "Facebook giải đấu", "Facebook esports"),
       link("https://www.youtube.com/@garenaaovid", "YouTube"),
+      account("https://www.tiktok.com/@garenaaovid", "TikTok"),
       link("https://www.instagram.com/garenaaovid/", "Instagram"),
+      account("https://www.instagram.com/aov.esports.id/", "Instagram giải đấu", "Instagram esports"),
+      account("https://www.threads.com/@garenaaovid", "Threads"),
     ],
     news: [
       link("https://main.aov.garena.co.id/", "Trang chủ AOV", "Game website"),
