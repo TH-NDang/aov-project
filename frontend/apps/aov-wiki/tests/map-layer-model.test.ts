@@ -8,6 +8,7 @@ import {
   LANES,
   layerGroups,
   layerOf,
+  signsOf,
   SOLDIERS,
 } from "../src/features/modes/map/map-layer-model.ts"
 
@@ -131,4 +132,35 @@ test("the bushes are counted on the ground, as only a few of them wear a sign", 
   const terrain = ["BUSH", "WALL", "BUSH", "BUSH"].map((kind) => ({ kind, outline }))
   assert.equal(countLayers({ ...content, terrain } as unknown as MapContent, every).get("bush"), 3)
   assert.equal(countLayers(content, every).get("bush"), 1)
+})
+
+test("a mark of the match wears the big monsters it speaks of, one sign for a boss of either pit", () => {
+  const pits = [
+    { key: "one", x: 30, y: 30 },
+    { key: "two", x: 70, y: 70 },
+  ]
+  const field = {
+    ...content,
+    objects: content.objects.map((each) => (each.code === "boss" ? { ...each, positions: pits } : each)),
+  }
+  const signs = (seconds: number, ...codes: string[]) =>
+    signsOf(field, {
+      seconds,
+      steps: [],
+      callouts: codes.map((objectCode) => ({ objectCode, label: "", x: 0, y: 0 })),
+    }).map(({ key, mark }) => [key, mark])
+  assert.deepEqual(signs(120, "melee", "dragon"), [["dragon", null]])
+  assert.deepEqual(signs(900, "boss", "boss"), [["boss", "random"]])
+  assert.deepEqual(signs(1200, "boss"), [["boss.patrol", "patrol"]])
+})
+
+test("a mark without a big monster wears the first thing it speaks of, and the start of the match nothing", () => {
+  const signs = (seconds: number) =>
+    signsOf(content, {
+      seconds,
+      steps: [],
+      callouts: ["outer", "melee"].map((objectCode) => ({ objectCode, label: "", x: 0, y: 0 })),
+    }).map(({ key }) => key)
+  assert.deepEqual(signs(240), ["outer"])
+  assert.deepEqual(signs(0), [])
 })

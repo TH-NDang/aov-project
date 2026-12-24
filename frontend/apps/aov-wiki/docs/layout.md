@@ -566,13 +566,16 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   [ADR-071](../../../../backend/docs/adr/ADR-071-ban-do-chien-truong-3d.md)) là một trang với đúng một thanh cuộn. Mọi nội dung đọc
   ngay trên bản đồ, dưới bản đồ không có danh sách nào (24/12/2026). Từ trên xuống:
   - Bảng bật tắt nằm bên trái bàn bản đồ: từng nhóm có nút mắt, từng mục có số vị trí. Dưới 1200px bảng mở đè lên bản đồ, trên
-    điện thoại là ngăn kéo. Bật tắt không làm gì trên trang xê dịch.
+    điện thoại là ngăn kéo. Bật tắt không làm gì trên trang xê dịch. Đầu bảng là công tắc "Hiện theo giờ trận".
   - Bàn bản đồ (`map-board.tsx`) rộng hết trang: kéo để xoay, khi đã phóng to thì kéo để xoay hoặc di chuyển theo công cụ đang sáng,
     lăn chuột kèm Ctrl hoặc chụm hai ngón để tới gần. Các nút nằm ở góc trên phải, trên điện thoại là một hàng dưới bản đồ
     (`map-controls.tsx`). Công tắc "Mô hình 3D" / "Ảnh trong game" nằm cuối hàng tên trang, trên điện thoại
     nằm trong bàn bản đồ. Trong mô hình, đối tượng đã có hình 3D thì biểu tượng của nó chỉ hiện khi trỏ vào hoặc chọn. Biểu tượng
     của từng nơi là `map-marker.tsx`; boss đi tuần là `map-walker.tsx`, đi theo giờ do `use-patrol.ts` tính.
-  - Diễn biến trận (`map-timeline.tsx`) là một vạch thời gian dưới bàn bản đồ; mốc đang mở ghi lời ngay trên bản đồ.
+  - Dưới bàn bản đồ chỉ có một hàng: diễn biến trận (`map-timeline.tsx`), một vạch thời gian mà mỗi mốc mang biểu tượng của thứ
+    xuất hiện lúc đó. Mốc đang mở ghi lời ngay trên bản đồ; kéo từ một mốc cũng tua được giờ như kéo trên vạch.
+  - Cuối hàng đó là nút "Tình huống lính" (`map-waves.tsx`): mở thẻ ở góc dưới trái, trên điện thoại là ngăn kéo, có ba đường
+    lính với từng trụ để phá, chỗ lính gặp nhau, ai dọn lính và số lính siêu cấp. Mở thẻ này thì thẻ khác đóng lại.
   - Bấm một nơi trên bản đồ mở thẻ nổi cạnh nơi đó (`map-card.tsx`), trên điện thoại là ngăn kéo từ dưới lên. Thẻ không che vạch
     thời gian, bản đồ vẫn dùng được, trang không dời chỗ. Boss đi tuần và boss ngẫu nhiên trải khắp bản đồ, nên thẻ của chúng nằm ở
     góc dưới trái và bản đồ lùi về toàn cảnh để thấy trọn đường đi cùng cả hai hang.

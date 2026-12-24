@@ -2,13 +2,16 @@ import {
   CATEGORY_NAMES,
   familyOf,
   heads,
+  isRandom,
   PATROL,
   refOf,
+  resolveRef,
   terrainOf,
   type MapContent,
   type MapObject,
   type Marker,
   type Resolved,
+  type TempoMoment,
 } from "@aov/ui/lib/battle-map"
 
 export type Named = readonly [vi: string, en: string]
@@ -51,6 +54,9 @@ export interface Layer {
   /** When it first comes, for the time before; 0 for what is always there. */
   seconds: number
 }
+
+/** What a sign shows: the icon of an object, or that of a thing no single object stands for. */
+export type Sign = Pick<Layer, "key" | "object" | "mark">
 
 export interface LayerGroup {
   key: string
@@ -125,6 +131,26 @@ export function layerGroups(content: MapContent): LayerGroup[] {
     { key: "field", name: ["Lính và công trình", "Minions and structures"] as const, layers: field },
     { key: "monsters", name: CATEGORY_NAMES.MONSTER, layers: of("MONSTER").map(plain) },
   ].filter(({ layers }) => layers.length > 0)
+}
+
+/**
+ * What a mark of the match wears on its line: the big monsters that come then, two at most, else the first thing it
+ * speaks of. The start of the match wears nothing.
+ */
+export function signsOf(content: MapContent, { seconds, callouts }: TempoMoment): Sign[] {
+  if (seconds <= 0) return []
+  const named = callouts.flatMap(({ objectCode }) => {
+    const found = resolveRef(content, objectCode)
+    return found?.kind === "object" ? [found] : []
+  })
+  const epics = named.filter(({ object }) => object.category === "EPIC")
+  const signs = (epics.length ? epics : named.slice(0, 1)).map(({ object, head }): Sign => {
+    if (head.patrol && seconds >= head.patrol.seconds) return { key: refOf(head.code, PATROL), object, mark: "patrol" }
+    return isRandom(content, head)
+      ? { key: head.code, object, mark: "random" }
+      : { key: object.code, object, mark: null }
+  })
+  return signs.filter(({ key }, index) => signs.findIndex((sign) => sign.key === key) === index).slice(0, 2)
 }
 
 /** Whether a name stands for a marker: that of its place, of its layer or of its object, which is not out on patrol. */

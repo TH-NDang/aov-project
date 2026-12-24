@@ -1,75 +1,97 @@
-import { Fragment, type CSSProperties } from "react"
-import { LaneMark } from "@aov/ui/components/battle-map-glyph"
-import type { MapContent, Side } from "@aov/ui/lib/battle-map"
-import {
-  frontOf,
-  lanesLost,
-  strongest,
-  waveOf,
-  type Clearers,
-  type LaneTower,
-  type Rank,
-  type WaveLane,
-} from "@aov/ui/lib/map-waves"
-import { useWikiText } from "../../../context/wiki-context"
+import type { CSSProperties } from "react"
+import { heads, type MapContent, type Side } from "@aov/ui/lib/battle-map"
+import { frontOf, opened, strongest, type Clearers, type LaneTower, type WaveLane } from "@aov/ui/lib/map-waves"
 import { WikiTip } from "../../../components/wiki-tip"
+import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
-import { ObjectIcon } from "./map-marker"
 import { MapChoice } from "./map-choice"
+import { ObjectIcon } from "./map-marker"
 import type { Battle } from "./use-battle"
 import "./map-waves.css"
 
-/** How many lanes the red side may have lost, for the row of ready situations. */
-const LOST = [0, 1, 2, 3]
+/** The panel's own id, for the button that opens it, and that of its name, for the card around it. */
+const WAVES_ID = "wiki-map-waves"
+export const WAVES_NAME = "wiki-map-waves-name"
 
-interface WavesProps {
+/** The way to what the reader can make of the lanes, at the end of the line of the match; gold once they have. */
+export function WavesButton({
+  content,
+  images,
+  changed,
+  open,
+  onOpen,
+}: {
   content: MapContent
   images: Record<string, ModeImage>
-  battle: Battle
-  seconds: number
-  /** Opens what the map says of a kind of soldier. */
-  onPick: (code: string) => void
+  /** Whether the lanes are no longer as a match begins. */
+  changed: boolean
+  open: boolean
+  onOpen: (open: boolean) => void
+}) {
+  const text = useWikiText()
+  const soldier = heads(content).find(({ category }) => category === "MINION")
+  return (
+    <button
+      type="button"
+      className="wiki-map-waves-open"
+      data-changed={changed || undefined}
+      aria-expanded={open}
+      aria-controls={open ? WAVES_ID : undefined}
+      onClick={() => onOpen(!open)}
+    >
+      {soldier && <ObjectIcon object={soldier} images={images} size={20} />}
+      {text("Tình huống lính", "Minion waves")}
+    </button>
+  )
 }
 
 /**
- * What the reader can make of the lanes, under the board: how many red has lost, which side clears the waves, and what
- * comes of both. Wide screens keep it to one row, since a tower is broken from its card on the board; phones can open
- * every lane as a line with towers large enough for a fingertip.
+ * What the reader can make of the lanes: a line for each with its towers to break, where the soldiers then meet, which
+ * side clears the waves, and how many of the strongest soldiers come of it.
  */
-export function MapWaves({ lines, ...props }: WavesProps & { lines: boolean }) {
+export function MapWaves({
+  battle,
+  seconds,
+  onClose,
+}: {
+  battle: Battle
+  seconds: number
+  /** Without it the panel has no button to close, as in a drawer. */
+  onClose?: () => void
+}) {
   const text = useWikiText()
-  const { lanes, fallen, clearers, open, clear } = props.battle
+  const { lanes, fallen, clearers, changed, press, clear, reset } = battle
   const codes = lanes.map(({ lane }) => lane.code)
   /** The choice every lane shares, or undefined when they differ. */
   const [clearer = null, ...others] = new Set(codes.map((code) => clearers.get(code) ?? null))
-  /** Whether these towers and no others have fallen. */
-  const holds = (count: number) => {
-    const lost = lanesLost(lanes, "RED", count)
-    return lost.size === fallen.size && [...lost].every((ref) => fallen.has(ref))
-  }
   return (
-    <section className="wiki-map-waves" aria-label={text("Lính", "Minions")}>
-      <MapChoice
-        name={text("Đỏ mất đường", "Lanes red lost")}
-        options={LOST.slice(0, lanes.length + 1).map((count) => ({ value: count, label: String(count) }))}
-        value={LOST.find(holds)}
-        onChange={open}
-      />
-      <ClearerSwitch value={others.length ? undefined : clearer} onChange={(side) => clear(codes, side)} />
-      <p>
-        <Outcome {...props} />
-      </p>
-      {lines && (
-        <details>
-          <summary>
-            {text("Phá từng trụ", "Tower by tower")}
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="m6 9 6 6 6-6" />
+    <section className="wiki-map-waves" id={WAVES_ID} aria-labelledby={WAVES_NAME}>
+      <header data-grip>
+        <h2 id={WAVES_NAME}>{text("Tình huống lính", "Minion waves")}</h2>
+        <button type="button" className="wiki-map-waves-reset" disabled={!changed} onClick={reset}>
+          {text("Làm lại", "Reset")}
+        </button>
+        {onClose && (
+          <button type="button" className="wiki-map-waves-close" aria-label={text("Đóng", "Close")} onClick={onClose}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="m6 6 12 12M18 6 6 18" />
             </svg>
-          </summary>
-          <LaneLines {...props} />
-        </details>
-      )}
+          </button>
+        )}
+      </header>
+      <div>
+        <ol>
+          {lanes.map((lane) => (
+            <li key={lane.lane.code}>
+              <LaneLine lane={lane} fallen={fallen} clearers={clearers} onPress={press} />
+            </li>
+          ))}
+        </ol>
+        <ClearerSwitch value={others.length ? undefined : clearer} onChange={(side) => clear(codes, side)} />
+        <p>
+          <Outcome battle={battle} seconds={seconds} />
+        </p>
+      </div>
     </section>
   )
 }
@@ -85,7 +107,7 @@ export function ClearerSwitch({
   const text = useWikiText()
   return (
     <MapChoice<Side | null>
-      name={text("Dọn lính", "Clears waves")}
+      name={text("Ai dọn lính", "Who clears waves")}
       options={[
         { value: null, label: text("Không ai", "Nobody") },
         { value: "BLUE", label: text("Xanh", "Blue") },
@@ -97,25 +119,10 @@ export function ClearerSwitch({
   )
 }
 
-/** Every lane with its towers and what each side sends down it. */
-function LaneLines({ battle: { lanes, fallen, clearers, press }, seconds, ...rest }: WavesProps) {
-  return (
-    <ol>
-      {lanes.map((lane) => (
-        <li key={lane.lane.code}>
-          <LaneLine lane={lane} fallen={fallen} clearers={clearers} onPress={press} />
-          <div className="wiki-map-waves-ranks">
-            {(["BLUE", "RED"] as const).map((side) => (
-              <Ranks key={side} side={side} ranks={waveOf(lanes, lane, side, seconds, fallen)} {...rest} />
-            ))}
-          </div>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-/** A lane from the blue base to the red one, a button for each tower and a mark where the soldiers meet. */
+/**
+ * A lane from the blue base to the red one: a button for each tower, a mark where the soldiers meet, and at its end the
+ * strong soldier that a side with no enemy tower left there gets in each wave.
+ */
 function LaneLine({
   lane,
   fallen,
@@ -154,59 +161,28 @@ function LaneLine({
     )
   }
   return (
-    <div className="wiki-map-waves-lane">
-      <WikiTip title={lane.lane.name}>
-        <span className="wiki-map-waves-mark">
-          <LaneMark lane={lane.lane} size={18} />
-        </span>
-      </WikiTip>
+    <>
+      <span>{lane.lane.name}</span>
       <div className="wiki-map-waves-line">
         {[...lane.towers.BLUE].reverse().map(tower)}
         {lane.towers.RED.map(tower)}
         <i data-ahead={ahead ?? undefined} style={share(at)} />
       </div>
-    </div>
-  )
-}
-
-/** The kinds of soldiers a side sends in one wave, with how many of each. */
-function Ranks({
-  side,
-  ranks,
-  content,
-  images,
-  onPick,
-}: {
-  side?: Side
-  ranks: Rank[]
-  content: MapContent
-  images: Record<string, ModeImage>
-  onPick: (code: string) => void
-}) {
-  return (
-    <div data-side={side}>
-      {ranks.map(({ code, count }) => {
-        const object = content.objects.find((candidate) => candidate.code === code)
-        if (!object) return <Fragment key={code} />
-        return (
-          <WikiTip key={code} title={object.name}>
-            <button type="button" aria-label={`${object.name}: ${count}`} onClick={() => onPick(code)}>
-              <ObjectIcon object={object} images={images} size={22} />
-              {count}
-            </button>
-          </WikiTip>
-        )
-      })}
-    </div>
+      <em>
+        {opened(lane, "RED", fallen) && <strong data-side="BLUE">+1</strong>}
+        {opened(lane, "BLUE", fallen) && <strong data-side="RED">+1</strong>}
+      </em>
+    </>
   )
 }
 
 /** What the fallen towers bring: how many of the strongest soldiers each side gets. */
-function Outcome({ battle: { lanes, fallen }, seconds }: Pick<WavesProps, "battle" | "seconds">) {
+function Outcome({ battle: { lanes, fallen }, seconds }: { battle: Battle; seconds: number }) {
   const text = useWikiText()
   const won = (["BLUE", "RED"] as const)
     .map((side) => ({ side, ...strongest(lanes, side, seconds, fallen) }))
     .filter(({ common, enhanced }) => common + enhanced > 0)
+  if (!fallen.size) return text("Bấm vào trụ để phá", "Press a tower to break it")
   if (!won.length) return text("Chưa có lính siêu cấp", "No super minions yet")
   return won.map(({ side, common, enhanced }) => (
     <span key={side}>

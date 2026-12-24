@@ -2734,9 +2734,9 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   thay vì đi bộ (24/12/2026); điểm đầu không có `leap`, và phải còn ít nhất một đoạn đi bộ. Từ lúc đó hai hang trống, bản đồ vẽ đoạn
   đi bộ bằng nét đứt có mũi tên hai đầu, đoạn nhảy bằng chấm tím giữa hai cổng, và con quái đi tới lui trên đường ấy: đúng tốc
   độ đo được khi đồng hồ trận chạy, nhanh hơn ở lúc khác. Dạng khác không có `patrol` riêng.
-- Hiện theo giờ (23/12/2026): công tắc “Hiện tất cả” cạnh đồng hồ trận. Tắt thì vật thể có `firstSpawn.seconds` chỉ hiện từ giờ đó,
+- Hiện theo giờ (23/12/2026): công tắc “Hiện theo giờ trận” ở đầu bộ lọc. Bật thì vật thể có `firstSpawn.seconds` chỉ hiện từ giờ đó,
   quái to theo quy tắc hang ở trên, lính theo mô phỏng, còn công trình và bụi cỏ luôn hiện. Mắt tinh linh (`glyph` `EYE`) của một phe
-  hiện khi trụ ngoài đường giữa của phe đó đã vỡ. Vật thể đang mở hoặc được mốc giờ nhắc tới thì luôn hiện. Bật thì không hang nào
+  hiện khi trụ ngoài đường giữa của phe đó đã vỡ. Vật thể đang mở hoặc được mốc giờ nhắc tới thì luôn hiện. Tắt thì không hang nào
   trống và quái có `patrol` cũng đứng trên đường đi tuần ở mọi giờ, mang tên “Boss đi tuần”; đường đó vẽ mờ khi chưa tới `seconds`.
 - Bộ lọc bật tắt (24/12/2026): Wiki xếp những gì hiện trên bản đồ thành bốn nhóm: “Địa hình” (đường; khu vực; bụi cỏ), “Quái to” (mỗi quái một mục theo giờ ra, kèm
   “Boss ngẫu nhiên” và “Boss đi tuần”), “Lính và công trình” (lính; cả ba tầng trụ; nhà chính cùng tế đàn; gói máu; mắt tinh linh), “Quái rừng”. Mỗi mục có

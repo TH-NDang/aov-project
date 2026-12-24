@@ -35,7 +35,7 @@ export function Head({
   credit?: ReactNode
 }) {
   return (
-    <header className="wiki-map-details-head">
+    <header className="wiki-map-details-head" data-grip>
       {mark}
       <div>
         <h2 id={DETAILS_NAME}>{name}</h2>

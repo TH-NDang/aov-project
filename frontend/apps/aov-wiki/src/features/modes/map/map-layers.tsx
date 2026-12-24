@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from "react"
-import { GroundMark, MapGlyph, PatrolMark } from "@aov/ui/components/battle-map-glyph"
 import { clock } from "@aov/ui/lib/battle-map"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
-import { ObjectIcon } from "./map-marker"
+import { SignIcon } from "./map-marker"
 import { SOLDIERS, type Layer, type LayerGroup } from "./map-layer-model"
 import "./map-layers.css"
 
@@ -18,7 +17,8 @@ export const LAYERS_ID = "wiki-map-layers"
 
 /**
  * What the board shows, as a list to turn on and off: every kind of place in its group, with the icon it wears on the
- * map and how many of it stand there now. A group is shown or hidden whole by its eye, and folds away by its name. The
+ * map and how many of it stand there now. Over them is the switch that lets monsters and soldiers wait for their time. A
+ * group is shown or hidden whole by its eye, and folds away by its name. The
  * button for all of them stays under the list, so nothing slides past it.
  */
 export function MapLayers({
@@ -28,6 +28,8 @@ export function MapLayers({
   counts,
   images,
   onHover,
+  timed,
+  onTimed,
 }: {
   groups: readonly LayerGroup[]
   /** The layers turned off, by key. */
@@ -38,6 +40,9 @@ export function MapLayers({
   images: Record<string, ModeImage>
   /** The layer under the pointer, so the board can light its places; null when the pointer leaves. */
   onHover: (key: string | null) => void
+  /** Whether monsters and soldiers wait for their time instead of showing at once. */
+  timed: boolean
+  onTimed: (timed: boolean) => void
 }) {
   const text = useWikiText()
   const compact = usePageLayout() === "compact"
@@ -60,6 +65,16 @@ export function MapLayers({
   return (
     <div className="wiki-map-layers">
       <div className="wiki-map-layers-list">
+        <button
+          type="button"
+          role="switch"
+          className="wiki-map-layers-timed"
+          aria-checked={timed}
+          onClick={() => onTimed(!timed)}
+        >
+          {text("Hiện theo giờ trận", "Follow the match clock")}
+          <i />
+        </button>
         {groups.map(({ key, name, layers }) => {
           const keys = layers.map((layer) => layer.key)
           const some = keys.some((each) => !hidden.has(each))
@@ -124,7 +139,7 @@ export function MapLayers({
 
 /** One layer: whether it shows, its icon and name, and how many places it has or the time the first one comes. */
 function Row({
-  layer: { key, name, object, mark, seconds },
+  layer,
   images,
   count,
   on,
@@ -139,6 +154,7 @@ function Row({
   onHover: (key: string | null) => void
 }) {
   const text = useWikiText()
+  const { key, name, object, seconds } = layer
   return (
     <button
       type="button"
@@ -153,15 +169,7 @@ function Row({
       <i>
         <Mark d="m6.5 12.5 3.7 3.7 7.3-8" />
       </i>
-      {mark === "patrol" ? (
-        <PatrolMark size={22} />
-      ) : mark === "random" ? (
-        <MapGlyph glyph="BOSS" size={22} />
-      ) : mark ? (
-        <GroundMark of={mark} size={22} />
-      ) : (
-        object && <ObjectIcon object={object} images={images} size={22} />
-      )}
+      <SignIcon sign={layer} images={images} size={22} />
       <span>{name ? text(...name) : object?.name}</span>
       {/* The soldiers walk on every lane: a number of places says nothing of them. */}
       {(key !== SOLDIERS || !count) && <em data-later={!count || undefined}>{count || clock(seconds)}</em>}

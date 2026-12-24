@@ -29,7 +29,7 @@ import { LAYERS_ID, LayersButton, MapLayers } from "./map-layers"
 import { MapReminder } from "./map-parts"
 import { RoleChoice } from "./map-roles"
 import { MapTimeline, MomentText } from "./map-timeline"
-import { ClearerSwitch, MapWaves } from "./map-waves"
+import { ClearerSwitch, MapWaves, WAVES_NAME, WavesButton } from "./map-waves"
 import { looksOf, type MapLook } from "./relief/load-relief"
 import type { ReliefView } from "./relief/relief-view"
 import { playedBy, useBattle } from "./use-battle"
@@ -86,6 +86,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   // Beside the board the list is open from the start; where it would lie over the board it waits to be asked for.
   const beside = useMediaQuery("(min-width: 1200px)")
   const [layersOpen, setLayersOpen] = useState<boolean | null>(null)
+  const [wavesOpen, setWavesOpen] = useState(false)
   const layers = layersOpen ?? beside
   const soldiers = !hidden.has(SOLDIERS)
   // Until the reader says otherwise, everything shows while no time of the match is, and only what has come after that.
@@ -131,7 +132,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   // Once the reader has changed the lanes they watch those, so the marks of the match only pass by under the board.
   const playing = soldiers && towers.changed
   const matchClock = useMatchClock(content.tempo, end, (reached) => {
-    if (playing && !chosen) return
+    if ((playing || wavesOpen) && !chosen) return
     update({ t: String(reached.seconds) })
     // The mark opens by itself; while a place is being read instead, a note on the board says so.
     setReminder(chosen ? reached : null)
@@ -154,6 +155,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const open = (ref: string, thing: MapPoint | null = null) => {
     if (!chosen) opener.current = document.activeElement as HTMLElement | null
     setMet(thing)
+    setWavesOpen(false)
     if (!beside) setLayersOpen(false)
     update({ at: ref })
     raiseBoard()
@@ -167,7 +169,17 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const openLayers = (next: boolean) => {
     setLayersOpen(next)
     if (!next || !compact) return
+    setWavesOpen(false)
     if (chosen || moment) update({ at: null, t: null })
+    raiseBoard()
+  }
+  /** The lanes are read alone: what else is open over the board makes room for them. */
+  const openWaves = (next: boolean) => {
+    setWavesOpen(next)
+    if (!next) return
+    if (!beside) setLayersOpen(false)
+    if (chosen) close()
+    update({ at: null, t: null })
     raiseBoard()
   }
   const close = () => {
@@ -291,18 +303,18 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const stretches = useMemo(() => meets.map((each) => contested(each, towers.fallen)), [meets, towers.fallen])
   const walked = lane && towers.lanes.find((each) => each.lane === lane)
   const words = shownMoment && <MomentText moment={shownMoment} onClose={compact ? undefined : closeMoment} />
-  const waves = (
-    <MapWaves
-      lines={compact}
-      content={content}
-      images={images}
-      battle={battle}
-      seconds={march.seconds ?? seconds}
-      onPick={open}
-    />
-  )
+  const closeWaves = () => setWavesOpen(false)
   const list = (
-    <MapLayers groups={groups} hidden={hidden} onHidden={setHidden} counts={counts} images={images} onHover={setGlow} />
+    <MapLayers
+      groups={groups}
+      hidden={hidden}
+      onHidden={setHidden}
+      counts={counts}
+      images={images}
+      onHover={setGlow}
+      timed={!showsAll}
+      onTimed={(timed) => setEverything(!timed)}
+    />
   )
   const lookSwitch = looks.length > 1 && (
     <div className="wiki-map-looks" role="group" aria-label={text("Kiểu bản đồ", "Map style")}>
@@ -377,23 +389,32 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
           </MapBoard>
           <LayersButton open={layers} onOpen={openLayers} />
         </div>
-        {content.tempo.length > 0 && (
+        {(content.tempo.length > 0 || towers.lanes.length > 0) && (
           <MapTimeline
-            tempo={content.tempo}
+            content={content}
+            images={images}
             end={end}
             open={moment}
             onOpen={(next) => {
               if (playing && !chosen && next) return matchClock.seek(next.seconds)
               if (chosen) close()
+              setWavesOpen(false)
               if (compact) setLayersOpen(false)
               update({ at: null, t: next ? String(next.seconds) : null })
             }}
             matchClock={matchClock}
-            everything={showsAll}
-            onEverything={setEverything}
-          />
+          >
+            {towers.lanes.length > 0 && (
+              <WavesButton
+                content={content}
+                images={images}
+                changed={towers.changed}
+                open={wavesOpen}
+                onOpen={openWaves}
+              />
+            )}
+          </MapTimeline>
         )}
-        {waves}
       </div>
       <MapCard
         open={!!chosen && (!!place || compact)}
@@ -453,6 +474,19 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
           {list}
         </MapCard>
       )}
+      <MapCard
+        open={wavesOpen}
+        onClose={closeWaves}
+        anchor={anchor}
+        docked
+        titled
+        stage={stage}
+        title={text("Tình huống lính", "Minion waves")}
+        labelledBy={WAVES_NAME}
+        subject="waves"
+      >
+        <MapWaves battle={battle} seconds={march.seconds ?? seconds} onClose={compact ? undefined : closeWaves} />
+      </MapCard>
       {compact && (
         <MapCard
           open={!!words}

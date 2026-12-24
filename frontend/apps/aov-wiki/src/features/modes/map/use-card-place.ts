@@ -9,7 +9,7 @@ const REACH = 96
 
 /** What a card is dragged by: its title bar, but not the buttons on it. */
 export const isGrip = (target: Element) =>
-  !!target.closest(".wiki-map-details-head") && !target.closest("button, a, input")
+  !!target.closest("[data-grip]") && !target.closest("button, a, input")
 
 /**
  * Lets the reader drag a floating card by its title bar. It then stays where it was put, whatever is chosen next, until

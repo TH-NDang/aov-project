@@ -1,10 +1,10 @@
 import type { CSSProperties } from "react"
-import { MapGlyph, PatrolMark } from "@aov/ui/components/battle-map-glyph"
+import { GroundMark, MapGlyph, PatrolMark } from "@aov/ui/components/battle-map-glyph"
 import { clock, type Category, type MapObject, type Marker } from "@aov/ui/lib/battle-map"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
-import { eitherPlace } from "./map-layer-model"
+import { eitherPlace, type Sign } from "./map-layer-model"
 import { placed } from "./map-names"
 import "./map-marker.css"
 
@@ -24,6 +24,22 @@ export function ObjectIcon({
   ) : (
     <MapGlyph glyph={object.glyph} size={size} />
   )
+}
+
+/** The icon of a sign, in the list of what the map shows and on the line of the match. */
+export function SignIcon({
+  sign: { mark, object },
+  images,
+  size,
+}: {
+  sign: Sign
+  images: Record<string, ModeImage>
+  size: number
+}) {
+  if (mark === "patrol") return <PatrolMark size={size} />
+  if (mark === "random") return <MapGlyph glyph="BOSS" size={size} />
+  if (mark) return <GroundMark of={mark} size={size} />
+  return object && <ObjectIcon object={object} images={images} size={size} />
 }
 
 /** How high over the ground each kind's marker floats, in percent of the map, so what stands there stays in view. */

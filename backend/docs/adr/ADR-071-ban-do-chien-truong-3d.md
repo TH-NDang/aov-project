@@ -57,8 +57,8 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   Mỗi chỗ một biểu tượng viền nét đứt, đứng thấp ngay trên bụi cỏ của chỗ đó. Khi mở, chỗ đang chọn có dải sáng, các chỗ còn lại giữ nét đứt vàng cùng đường nét đứt, và
   thẻ có hàng “Chọn 1 chỗ”. Đường tới từng chỗ do mã tìm quanh vách đá và trụ (`packages/ui/src/lib/map-roles.ts`), nên Admin chỉ
   đặt biểu tượng, dời biểu tượng là đường đổi theo. Bản đồ dịch sang một bên khi cần để thẻ không che chỗ nào.
-- **Quái và lính hiện theo giờ khi tắt “Hiện tất cả”.** Lúc chưa chọn giờ nào thì bản đồ hiện đủ mọi thứ; khi đồng hồ chạy hoặc
-  mở một mốc thì công tắc tự tắt, trừ khi người đọc đã tự chọn. Trụ và quái rừng vì vậy là các hình rời, ẩn được từng con.
+- **Quái và lính hiện theo giờ khi bật “Hiện theo giờ trận”.** Lúc chưa chọn giờ nào thì bản đồ hiện đủ mọi thứ; khi đồng hồ chạy hoặc
+  mở một mốc thì công tắc tự bật, trừ khi người đọc đã tự chọn. Trụ và quái rừng vì vậy là các hình rời, ẩn được từng con.
   “Hiện đủ” gồm cả boss đi tuần trên sông cạnh quái trong hai hang (24/12/2026, chủ dự án yêu cầu); đường đi của nó vẽ mờ khi
   chưa tới giờ.
 - **Chọn thứ hiện trên bản đồ bằng bộ lọc bật tắt, không phải hàng tab** (24/12/2026, chủ dự án yêu cầu, theo cách làm của bản đồ
@@ -67,6 +67,9 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   mục của nhóm “Địa hình”, Gói máu và Mắt tinh linh nằm trong “Lính và công trình”. “Boss đi tuần” là một mục và một thẻ riêng, tham chiếu `mã.patrol`.
 - **Dưới bản đồ không còn danh sách** (24/12/2026, chủ dự án yêu cầu khi bản đồ đã đủ nội dung). Mọi mục đọc trong thẻ mở từ bản
   đồ. Lính đang đi vì vậy cũng bấm được: trang tìm con lính gần chỗ bấm nhất và mở thẻ của loại đó.
+- **Dưới bản đồ chỉ còn một hàng** (24/12/2026, chủ dự án muốn phần này gọn hơn). Mỗi mốc của trận mang biểu tượng của quái hoặc
+  vật thể xuất hiện lúc đó thay cho tên giai đoạn. Tình huống lính (phá trụ, ai dọn lính) nằm trong thẻ mở từ nút cuối hàng, vì
+  không phải ai cũng cần và ba đường lính cần nhiều chỗ hơn một hàng. Công tắc hiện theo giờ về đầu bộ lọc, nơi chọn thứ được hiện.
 - **Boss phút 15 hiện ở cả hai hang** (24/12/2026, chủ dự án yêu cầu). Khi hiện tất cả, biểu tượng của hang Caesar và hang Rồng
   đều mang nhãn viền nét đứt “15:00”, và boss thay phiên con quái của hang ở cả hai chỗ. Thẻ ghi “Hang Caesar hoặc hang Rồng”, mỗi hang
   có một dòng “Có thể ra ở đây” hoặc “Hoặc ở đây”. Nét đứt mang cùng nghĩa với chỗ đứng của Đi rừng và Trợ thủ: chưa chắc.

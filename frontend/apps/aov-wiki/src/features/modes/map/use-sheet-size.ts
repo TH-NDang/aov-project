@@ -13,7 +13,7 @@ const STILL = 6
 
 /** How high the drawer is when only its title bar, the forms under it and the first facts show. */
 function lowOf(drawer: HTMLElement) {
-  const last = [".wiki-map-facts > :first-child", ".wiki-map-details-tabs", ".wiki-map-details-head"]
+  const last = [".wiki-map-facts > :first-child", ".wiki-map-details-tabs", "[data-grip]"]
     .map((part) => drawer.querySelector(part))
     .find((part) => part)
   const top = drawer.getBoundingClientRect().top
