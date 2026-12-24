@@ -100,16 +100,26 @@ lên”** (`frontend/apps/aov-wiki/src/lib/usual-build.ts`, dùng cho trang tư�
   chơi thì bỏ qua khi đã có cách khác phổ biến hơn. Các cách hiện cùng lúc, đặt cạnh nhau, không giấu sau nút chọn; màu
   ngọc mà mọi cách lắp như nhau chỉ ghi một lần, tính trên mọi người chơi.
 - Sáu món nhiều người lên nhất, xếp theo thứ tự mua trung bình; nhóm chỉ được giữ một món (giày, rừng, trợ thủ) chỉ lấy
-  món đứng đầu nhóm. Món khác từ 15% người dùng trở lên (ít nhất 2 người) xếp dưới món mà người dùng nó hay bỏ nhất.
+  món đứng đầu nhóm.
+- Món thay được tính theo từng người: đặt bộ của họ cạnh bộ thường lên, mỗi món khác của họ lấp đúng một chỗ họ bỏ
+  trống, kiểu đổi nhiều người cùng làm được ghép trước. Mỗi người chỉ đếm một lần ở một chỗ, nên một cột không bao giờ
+  quá 100%.
+- Lựa chọn khác được ghi khi có từ 2 người và 15% trở lên; cách chơi chỉ có 2 đến 4 người thì một người cũng ghi. Lựa
+  chọn ngang số người với cái đứng đầu luôn được ghi. Khi ngang nhau, cái được nhiều người chơi tướng đó ở mọi cách dùng
+  hơn đứng trước. Phần còn lại, mỗi người một kiểu, gộp thành “Khác” với tỷ lệ của nó theo cùng ngưỡng ấy.
 - Phù hiệu: nhánh chính nhiều người chọn nhất, mỗi bậc lấy viên phổ biến nhất của nhánh đó; hai viên phụ là cặp
   nhiều người chọn nhất trong các cặp đi với nhánh ấy, nên bộ luôn đúng luật và mở được sang trang Build.
+- Viên phù hiệu thay lẻ chỉ gồm viên game cho đứng vào đúng chỗ đó: cùng nhánh cùng bậc, hoặc viên phụ mà người khác
+  ghép với chính viên phụ còn lại. Người đi nhánh chính khác, hoặc khác cả hai viên phụ, được ghi thành một bộ trong một
+  khung: ba viên chính, hai viên phụ, hoặc cả năm khi hai nhánh đổi chỗ cho nhau.
 - Ngọc ghi theo từng màu, vì người chơi lấp 10 ô của một màu bằng một loại hoặc một cặp. Các bảng cùng cặp tính là một dù
   lệch một hai viên, hiện tỷ lệ chia phổ biến nhất (ví dụ ×6 và ×4); cách thay chỉ kể tới hai loại. Mỗi viên ghi kèm chỉ số,
   vì nhiều viên cùng màu có hình giống nhau. Phụ trợ là cái nhiều người mang nhất.
-- Mọi phần đều chỉ ghi **chỗ khác**: “Hay thay bằng” đặt món, phù hiệu, phụ trợ khác, ngay dưới cái mà nó thay (phù hiệu theo bậc),
+- Mọi phần đều chỉ ghi **chỗ khác**: “Hay thay bằng” đặt món, phù hiệu, phụ trợ khác, ngay dưới cái mà nó thay,
   hoặc cặp ngọc khác nằm cùng dòng của màu đó, không chép lại cả bộ. Không ghi riêng từng khu vực.
 
-Thử trên 168 cách chơi của 130 tướng (24/12/2026): 162 bộ cộng ra trùng ít nhất 5 trên 6 món với một bộ có người lên thật.
+Thử trên 168 cách chơi của 130 tướng (24/12/2026): 160 bộ cộng ra trùng ít nhất 5 trên 6 món với một bộ có người lên thật,
+không cột nào quá 100%, mọi viên phù hiệu thay lẻ đều hợp luật.
 Admin vẫn xem từng bộ theo từng khu vực.
 
 ## Đánh đổi

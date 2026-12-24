@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { usualBuilds, usualColors, type MarketBuilds, type PieceCatalog } from "../src/lib/usual-build.ts"
+import { scattered, usualBuilds, usualColors, type MarketBuilds, type PieceCatalog } from "../src/lib/usual-build.ts"
 import type { PublicBuild } from "../src/lib/hero-api.ts"
 
 const GROUPS: Record<string, string> = {
@@ -215,8 +215,79 @@ test("the usual set is one the game allows, whatever sets of another main branch
     usual!.build.enchantments.map((entry) => entry.code),
     ["gold1", "gold2", "gold3", "blue1", "blue2"],
   )
-  // Gold is the main branch here, so it is never named for a side slot.
-  assert.deepEqual(swaps(usual!.enchantments), ["gold1 < red1 2", "gold2 < red2 2", "gold3 < red3 2", "blue1", "blue2"])
+  // Three of red cannot stand in one by one, and gold cannot stand beside gold: the two sets are told whole.
+  assert.deepEqual(swaps(usual!.enchantments), ["gold1", "gold2", "gold3", "blue1", "blue2"])
+  assert.deepEqual(usual!.enchantmentSets, [{ from: 0, ids: ["red1", "red2", "red3", "gold1", "gold2"], players: 2 }])
+})
+
+test("another main branch or another side pair is told as a set of only what differs", () => {
+  const [usual] = usualBuilds(
+    [
+      market(
+        "VN",
+        build(SIX, { places: [1, 2, 3, 4] }),
+        build(SIX, { set: "red1,red2,red3,blue1,blue2", places: [5, 6] }),
+        build(SIX, { set: "gold1,gold2,gold3,red1,green1", places: [7, 8] }),
+        build(SIX, { set: "gold1,gold2,gold3,green1,blue1" }),
+      ),
+    ],
+    catalog,
+  )
+
+  assert.deepEqual(swaps(usual!.enchantments), ["gold1", "gold2", "gold3", "blue1", "blue2"])
+  assert.deepEqual(usual!.enchantmentSets, [
+    { from: 0, ids: ["red1", "red2", "red3"], players: 2 },
+    { from: 3, ids: ["red1", "green1"], players: 2 },
+  ])
+})
+
+test("each player counts once in the place of an item, however many items they change", () => {
+  const [usual] = usualBuilds(
+    [
+      market(
+        "VN",
+        build("sword boots bow axe spear shield", { places: [1, 2, 3, 4] }),
+        build("sword boots cape axe spear helm", { places: [5, 6] }),
+        build("sword boots cape axe spear shield"),
+      ),
+    ],
+    catalog,
+  )
+
+  // Three hold the cape and two of them the helm as well: never both under the bow.
+  assert.deepEqual(swaps(usual!.items), ["sword", "boots", "bow < cape 3", "axe", "spear", "shield < helm 2"])
+  for (const item of usual!.items) {
+    assert.ok(item.instead.reduce((sum, other) => sum + other.players, item.players) <= usual!.players)
+  }
+})
+
+test("among three players a single one's choice is told, and of equals the one other ways take comes first", () => {
+  const support = "aid boots sword bow axe spear"
+  const [, usual] = usualBuilds(
+    [
+      market(
+        "VN",
+        build(SIX, { spell: "sprint", places: [1, 2, 3, 4] }),
+        build(support, { spell: "heal" }),
+        build(support, { spell: "sprint", set: "gold1,gold2,gold3b,blue1,blue2" }),
+        build(support, { spell: "flicker" }),
+      ),
+    ],
+    catalog,
+  )
+
+  assert.equal(usual!.way, "SUPPORT")
+  assert.deepEqual(swaps([usual!.spell!]), ["sprint < heal 1 < flicker 1"])
+  assert.equal(usual!.enchantments[2]!.players, 2)
+  assert.deepEqual(swaps(usual!.enchantments.slice(2, 3)), ["gold3 < gold3b 1"])
+})
+
+test("players who each do something else are told together, but not one among many", () => {
+  const told = (...players: number[]) => players.map((count) => ({ players: count }))
+  assert.equal(scattered(9, told(6, 2)), 0)
+  assert.equal(scattered(9, told(5, 2)), 2)
+  assert.equal(scattered(3, told(2)), 1)
+  assert.equal(scattered(3, told(2, 1)), 0)
 })
 
 test("the most common talent is the usual one, and one a single player takes is left out", () => {

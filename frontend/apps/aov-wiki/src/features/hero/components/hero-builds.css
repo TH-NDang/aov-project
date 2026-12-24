@@ -75,13 +75,14 @@
 }
 
 /*
- * One part of the build: its name, its pieces on one line, the line that names what follows, and what goes in the place
- * of a piece right under it. Parts side by side share these four rows, so their lines run on from one to the next.
+ * One part of the build: its name, its pieces on one line, the line that names what follows, what goes in the place of a
+ * piece right under it, and what goes in the place of several at once. Parts side by side share these five rows, so
+ * their lines run on from one to the next.
  */
 .wiki-usual-shelf {
   display: grid;
   align-content: start;
-  grid-template-rows: auto auto auto auto;
+  grid-template-rows: repeat(5, auto);
   border-radius: 12px;
   padding: 10px 8px 14px;
   background: color-mix(in srgb, var(--aov-text) 5%, transparent);
@@ -204,6 +205,41 @@
   justify-items: center;
   gap: 2px;
 }
+/* The word stands where a picture would, so the shares stay on one line. */
+.wiki-usual-scattered {
+  display: grid;
+  grid-template-rows: var(--usual-small, 34px) auto;
+  align-items: center;
+  justify-items: center;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+/* Pieces that only go in together stand in one frame, each still under the place it takes. */
+.wiki-usual-sets {
+  display: grid;
+  grid-area: 5 / 1 / 6 / -1;
+  grid-template-columns: subgrid;
+  gap: 6px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-usual-pieces:has(ul) ~ .wiki-usual-sets {
+  margin-top: 8px;
+}
+.wiki-usual-sets > li {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px 0;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 12px;
+  padding: 5px 0 4px;
+}
+.wiki-usual-sets > li > .wiki-usual-share {
+  grid-column: 1 / -1;
+}
 
 /* Enchantments and the talent beside them. */
 .wiki-usual-parts {
@@ -211,11 +247,11 @@
   --usual-small: 30px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 104px;
-  grid-template-rows: auto auto auto 1fr;
+  grid-template-rows: repeat(4, auto) 1fr;
   gap: 0 10px;
 }
 .wiki-usual-parts > .wiki-usual-shelf {
-  grid-row: span 4;
+  grid-row: span 5;
   grid-template-rows: subgrid;
 }
 /* The two side enchantments stand apart from the three of the main branch, as in the game. */
@@ -229,6 +265,10 @@
   height: var(--usual-size);
   border-left: 1px solid var(--aov-line-strong);
   content: "";
+}
+/* Its others stand beside both the single enchantments and the sets. */
+.wiki-usual-shelf[data-part="spell"] .wiki-usual-pieces ul {
+  grid-row: 3 / span 2;
 }
 /* The talent's card is as wide as the words of the line, which leaves no room for the line itself. */
 .wiki-usual-shelf[data-part="spell"] .wiki-usual-instead {
@@ -372,6 +412,11 @@
 .wiki-usual-others > * + * {
   border-top: 1px dashed var(--aov-line-strong);
   padding-top: 8px;
+}
+.wiki-usual-others > .wiki-usual-scattered {
+  grid-template-rows: auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: start;
 }
 .wiki-usual-others .wiki-usual-gives {
   color: var(--aov-text-soft);
