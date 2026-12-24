@@ -64,11 +64,11 @@ test("the big monsters are listed as the match brings them, the one on patrol la
   )
 })
 
-test("soldiers, all towers, the bases and how far the towers shoot are one layer each", () => {
+test("soldiers, what stands on the lanes and how far the towers shoot are one layer each", () => {
   const field = layerGroups(content).find(({ key }) => key === "field")
   assert.deepEqual(
     field!.layers.map(({ key }) => key),
-    [SOLDIERS, "towers", "bases", "reach", "heal"],
+    [SOLDIERS, "towers", "reach", "heal"],
   )
 })
 
@@ -88,10 +88,9 @@ test("each small mechanic is a layer of its own, so the heal packs can be turned
   assert.equal(layerOf(every.find((marker) => marker.object.code === "heal")!), "heal")
 })
 
-test("towers are counted together, and an altar is not counted as a base", () => {
+test("towers and bases are counted together, and an altar is not counted beside its base", () => {
   const counts = countLayers(content, every)
-  assert.equal(counts.get("towers"), 2)
-  assert.equal(counts.get("bases"), 1)
+  assert.equal(counts.get("towers"), 3)
 })
 
 test("a boss on patrol answers to its own name and not to that of its pit", () => {

@@ -50,7 +50,7 @@ export function MapLayers({
 }) {
   const text = useWikiText()
   const compact = usePageLayout() === "compact"
-  const short = useMediaQuery("(max-height: 929.98px), (max-width: 1199.98px)")
+  const short = useMediaQuery("(max-height: 979.98px), (max-width: 1199.98px)")
   const shortest = useMediaQuery("(min-width: 900px) and (max-width: 1199.98px) and (max-height: 799.98px)")
   /** The groups the reader has folded or opened by hand. */
   const [folded, setFolded] = useState<ReadonlyMap<string, boolean>>(new Map())

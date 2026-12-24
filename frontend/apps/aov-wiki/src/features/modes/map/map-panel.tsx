@@ -61,8 +61,9 @@ export function MapPanel({
   id: string
   title: string
   /** Whether there is something to take back. */
-  changed: boolean
-  onReset: () => void
+  changed?: boolean
+  /** For a panel whose content the reader changes. */
+  onReset?: () => void
   /** Without it the panel has no button to close, as in a drawer. */
   onClose?: () => void
   children: ReactNode
@@ -72,9 +73,11 @@ export function MapPanel({
     <section className="wiki-map-panel" id={id} aria-labelledby={panelTitle(id)}>
       <header data-grip>
         <h2 id={panelTitle(id)}>{title}</h2>
-        <button type="button" className="wiki-map-panel-reset" disabled={!changed} onClick={onReset}>
-          {text("Làm lại", "Reset")}
-        </button>
+        {onReset && (
+          <button type="button" className="wiki-map-panel-reset" disabled={!changed} onClick={onReset}>
+            {text("Làm lại", "Reset")}
+          </button>
+        )}
         {onClose && (
           <button type="button" className="wiki-map-panel-close" aria-label={text("Đóng", "Close")} onClick={onClose}>
             <WikiIcon name="close" size={16} />

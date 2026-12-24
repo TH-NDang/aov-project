@@ -27,6 +27,7 @@ import { MapDetails } from "./map-details"
 import { DETAILS_NAME } from "./map-details-parts"
 import { AREAS, LANES, layerGroups, nameOf, REACH, SOLDIERS } from "./map-layer-model"
 import { LAYERS_ID, LayersButton, MapLayers } from "./map-layers"
+import { HELP_ID, HelpButton, MapHelp } from "./map-help"
 import { MapReminder } from "./map-parts"
 import { RoleChoice } from "./map-roles"
 import { MapMoment } from "./map-moment"
@@ -65,6 +66,15 @@ const KEEPS_WORDS = ".wiki-map-stage-board, .wiki-map-timeline, .wiki-map-looks"
 /** What is drawn over the ground, which would take the place of the light and the dark of what a side sees. */
 const DRAWN_OVER = [LANES, AREAS, REACH]
 
+/** What is read for the whole map: what the reader makes of the lanes, what a side sees, what the hands can do. */
+const PANELS = {
+  // By the button that opens it.
+  waves: { id: WAVES_ID, name: ["Tình huống lính", "Minion waves"], docked: "right" },
+  // Eyes are planted, and the hands tried, all over the board, so these lie over the list instead.
+  sight: { id: SIGHT_ID, name: ["Tầm nhìn", "Vision"], docked: "left" },
+  help: { id: HELP_ID, name: ["Thao tác nhanh", "Shortcuts"], docked: "left" },
+} as const
+
 /** No role stands over the board, and no tower shows its reach. */
 const NONE: never[] = []
 
@@ -97,8 +107,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   // Beside the board the list is open from the start; where it would lie over the board it waits to be asked for.
   const beside = useMediaQuery("(min-width: 1200px)")
   const [layersOpen, setLayersOpen] = useState<boolean | null>(null)
-  /** The panel over the board: what the reader makes of the lanes, or what a side sees, open for a link that says so. */
-  const [panel, setPanel] = useState<"waves" | "sight" | null>(() => (params.has("sight") ? "sight" : null))
+  /** The panel over the board; what a side sees is open for a link that says so. */
+  const [panel, setPanel] = useState<keyof typeof PANELS | null>(() => (params.has("sight") ? "sight" : null))
   const wavesOpen = panel === "waves"
   const layers = layersOpen ?? beside
   const soldiers = !hidden.has(SOLDIERS)
@@ -426,7 +436,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             onPlant={panel === "sight" ? (place) => sight.plant(sight.team, place) : undefined}
             onGround={() => {
               if (chosen) close()
-              else if (wavesOpen) closePanel()
+              else if (wavesOpen || panel === "help") closePanel()
               else if (shownMoment) closeMoment()
             }}
             highlightArea={area}
@@ -454,7 +464,12 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             onStatue={sight.move}
             onHero={sight.name}
             anchor={place && { point: cardAt ?? place, height: 4, ref: anchor }}
-            tools={compact && lookSwitch}
+            tools={
+              <>
+                {compact && lookSwitch}
+                <HelpButton open={panel === "help"} onOpen={(next) => openPanel(next ? "help" : null)} />
+              </>
+            }
           >
             {reminder && chosen && (
               <MapReminder
@@ -562,16 +577,17 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         open={!!panel}
         onClose={closePanel}
         anchor={anchor}
-        // Eyes are planted all over the board, so their panel lies over the list instead.
-        docked={wavesOpen ? "right" : "left"}
+        docked={panel ? PANELS[panel].docked : "left"}
         actions={wavesOpen ? wavesHover.panel : undefined}
         titled
         stage={stage}
-        title={wavesOpen ? text("Tình huống lính", "Minion waves") : text("Tầm nhìn", "Vision")}
-        labelledBy={panelTitle(wavesOpen ? WAVES_ID : SIGHT_ID)}
-        subject={wavesOpen ? "waves" : "sight"}
+        title={panel ? text(PANELS[panel].name[0], PANELS[panel].name[1]) : ""}
+        labelledBy={panel ? panelTitle(PANELS[panel].id) : undefined}
+        subject={panel ?? ""}
       >
-        {wavesOpen ? (
+        {panel === "help" ? (
+          <MapHelp onClose={compact ? undefined : closePanel} />
+        ) : wavesOpen ? (
           <MapWaves battle={battle} seconds={march.seconds ?? seconds} onClose={compact ? undefined : closePanel} />
         ) : (
           <MapSight

@@ -7,8 +7,12 @@
   z-index: 5;
   top: 12px;
   right: 12px;
+  display: grid;
+  gap: 6px;
 }
 .wiki-map-controls {
+  /* On a phone what the page adds comes first in the row; on wide screens it hangs below. */
+  order: -1;
   display: grid;
   gap: 6px;
 }
@@ -68,6 +72,7 @@
     background: #10151f;
   }
   .wiki-map-controls {
+    order: 0;
     display: flex;
     flex: 0 1 124px;
     margin-left: auto;

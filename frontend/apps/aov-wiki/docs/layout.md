@@ -580,6 +580,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     của nó. Trên máy tính đó là dải thấp ở chân bàn bản đồ, và cả bản đồ thu lên phía trên dải (`below` của góc nhìn); trên điện thoại
     nó nằm ngay dưới thanh thời gian, không phải ngăn kéo, nên các mốc vẫn bấm được. Đóng bằng cách bấm lại mốc, bấm ra
     ngoài, phím Esc hoặc nút đóng (`use-dismiss.ts`).
+  - Nút "?" (`map-help.tsx`) nằm dưới bộ công cụ của bản đồ, trên điện thoại ở góc trên bên phải; phím `?` mở và đóng nó. Bảng liệt kê
+    thao tác có thật trên trang theo tay của người đọc: chuột và phím, hoặc ngón tay (`pointer: coarse`). Đổi thao tác trong
+    `relief/camera-gestures.ts` thì sửa bảng này cùng lúc.
   - Boss ngẫu nhiên: mở mốc 15:00 (hoặc đồng hồ chạy qua đó) là rút một con ở một hang như một trận thật
     (`packages/ui/src/lib/map-draw.ts`); hang kia trống, có vòng nét đứt "Hoặc ở đây". Dòng của con vừa ra có nhãn "Lần này". Nút hình
     xúc xắc ở đầu dải rút lại, không bao giờ trùng lần trước. Mốc 20:00 giữ nguyên con đó. Khi hiện tất cả cùng lúc thì vẫn cho thấy mọi khả năng.

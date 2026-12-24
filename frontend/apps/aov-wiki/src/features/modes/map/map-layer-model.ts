@@ -81,11 +81,10 @@ export interface LayerGroup {
   layers: Layer[]
 }
 
-/** The layer a marker belongs to: all towers are one, and the altar beside a base goes with the base. */
+/** The layer a marker belongs to: the towers and the bases with their altars are one. */
 export function layerOf({ object, ...marker }: Pick<Marker, "object"> & { patrol?: unknown }): string {
   if (object.category === "MINION") return SOLDIERS
-  if (object.glyph === "TOWER") return TOWERS
-  if (object.category === "STRUCTURE") return "bases"
+  if (object.category === "STRUCTURE") return TOWERS
   return refOf(object.code, marker.patrol ? PATROL : null)
 }
 
@@ -127,13 +126,12 @@ export function layerGroups(content: MapContent): LayerGroup[] {
   const mechanics = of("MECHANIC")
   const isBush = ({ glyph }: MapObject) => glyph === "BUSH"
   const soldier = of("MINION")[0]
-  const structures = of("STRUCTURE")
-  const tower = structures.filter(({ glyph }) => glyph === "TOWER").at(-1)
-  const base = structures.find(({ glyph }) => glyph === "BASE")
+  const tower = of("STRUCTURE")
+    .filter(({ glyph }) => glyph === "TOWER")
+    .at(-1)
   const field = [
     soldier && { ...plain(soldier), key: SOLDIERS, name: CATEGORY_NAMES.MINION },
-    tower && { ...plain(tower), key: TOWERS, name: ["Trụ", "Towers"] as const },
-    base && { ...plain(base), key: "bases" },
+    tower && { ...plain(tower), key: TOWERS, name: ["Trụ và nhà chính", "Towers and bases"] as const },
     tower && drawn(REACH, ["Vùng trụ bắn", "Tower range"], "reach"),
     ...mechanics.filter((object) => !isBush(object)).map(plain),
   ].filter((layer) => !!layer)
