@@ -116,7 +116,7 @@ function Banner({ banner: { view, titles, next }, at }: { banner: ChampionBanner
           </Tip>
         </p>
       )}
-      {next && <NextSeason view={next} />}
+      {next && <NextSeason view={next} circuit={name} />}
     </li>
   )
 }
@@ -155,14 +155,18 @@ function Titles({ count }: { count: number }) {
   )
 }
 
-/** The season that is on or next: whether the holder is defending the title, the line of a banner that changes. */
-function NextSeason({ view }: { view: CompetitionView }) {
+/**
+ * The season that is on or next: whether the holder is defending the title, the line of a banner that changes. One on
+ * now is named; the stage at the head of the page tells how far it has come.
+ */
+function NextSeason({ view, circuit }: { view: CompetitionView; circuit: string }) {
+  const status = competitionStatus(view.content)
   return (
     <p className="tn-banner-next">
       <Tip label={view.content.tournament.name} cut>
         <Link to={`/competitions/${view.id}`}>
-          <StatusBadge status={competitionStatus(view.content)} size="small" />
-          <CompetitionClock entry={view} />
+          <StatusBadge status={status} size="small" />
+          {status === "ONGOING" ? seasonName(view.content.tournament.name, circuit) : <CompetitionClock entry={view} />}
         </Link>
       </Tip>
     </p>
