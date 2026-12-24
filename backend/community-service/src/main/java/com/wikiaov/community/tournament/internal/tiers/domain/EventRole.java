@@ -8,10 +8,14 @@ public enum EventRole {
     TOP_LEAGUE(16),
     /** A league or cup whose teams hardly reach international events. */
     SECOND_LEAGUE(10),
-    /** A part or qualifier of an international event. */
+    /** A qualifier or wildcard of an international event. */
     INTERNATIONAL_QUALIFIER(10),
+    /** Another part of an international event, such as its women's cup: teams play for that part alone. */
+    INTERNATIONAL_PART(10),
     /** A qualifier or promotion round of any other event. */
     QUALIFIER(5),
+    /** Another part of any other event. */
+    PART(5),
     /** A show match, a friendly or a training camp: played for no place, so always in the last tier. */
     SHOW(0);
 

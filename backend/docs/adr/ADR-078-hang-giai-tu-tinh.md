@@ -16,12 +16,15 @@ tiền thưởng, trình độ và các tình huống đặc biệt sẽ còn đ
 
    | Mục | Điểm | Cách tính |
    |---|---:|---|
-   | Vai trò | 30 | Giải quốc tế 30; giải khu vực có từ hai đội dự giải quốc tế 16; giải khác 10; vòng loại giải quốc tế 10; vòng loại khác 5 |
+   | Vai trò | 30 | Giải quốc tế 30; giải khu vực có từ hai đội dự giải quốc tế 16; giải khác 10; vòng loại, wildcard của giải quốc tế 10; giải phụ của giải quốc tế 10; vòng loại, giải phụ khác 5 |
    | Các đội | 20 | Trung bình sức từng đội: đã dự giải quốc tế trong vòng một năm trước hoặc sau được 0,4, phần còn lại theo tỷ lệ thắng ở đó, thắng từ nửa số trận là trọn điểm |
    | Tiền thưởng | 20 | So với mức giữa của giải quốc tế ba năm gần nhất, thang log: bằng mức đó 20 điểm, bằng 1% thì 0 |
    | Luật cấm chọn | 10 | 6 điểm cho phần giai đoạn đấu theo luật mà giải quốc tế nay dùng, 4 điểm theo số lượt cấm so với nay |
    | Video xem lại | 10 | Phần ván đã đấu còn video của trận hoặc của ván |
    | Năm đấu | 10 | Năm nay 10, mỗi năm lùi lại bớt 1 |
+
+   Giải phụ là phần có giải chính mà không chọn đội cho nó, như giải nữ Queens Showdown của APL 2026. Phần nào cũng chấm theo số
+   liệu của chính nó, không theo hạng giải chính.
 
 2. **S từ 85, A từ 58, B từ 38, C từ 20, còn lại D.** Giao hữu, biểu diễn, tập huấn luôn là D.
 3. **Mốc so sánh lấy từ dữ liệu**, không ghi cứng tên giải, số tiền hay luật: giải quốc tế là giải chính có đội của từ ba khu

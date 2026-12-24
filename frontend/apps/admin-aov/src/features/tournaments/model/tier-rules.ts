@@ -45,8 +45,10 @@ const ROLE_NAMES: [EventRole, (rules: TierRules) => string][] = [
   ["INTERNATIONAL", () => "Giải quốc tế"],
   ["TOP_LEAGUE", ({ measure }) => `Giải khu vực có từ ${measure.leastAbroad} đội dự giải quốc tế`],
   ["SECOND_LEAGUE", () => "Giải khu vực khác"],
-  ["INTERNATIONAL_QUALIFIER", () => "Vòng loại giải quốc tế"],
-  ["QUALIFIER", () => "Vòng loại khác, vòng thăng hạng"],
+  ["INTERNATIONAL_QUALIFIER", () => "Vòng loại, Wildcard của giải quốc tế"],
+  ["INTERNATIONAL_PART", () => "Giải phụ của giải quốc tế, như giải nữ"],
+  ["QUALIFIER", () => "Vòng loại, Wildcard khác, vòng thăng hạng"],
+  ["PART", () => "Giải phụ khác"],
 ]
 
 export const usd = (amount: number) => `${formatNumber(amount)} USD`
@@ -162,7 +164,10 @@ export function tierGaps({ tier, parts, facts }: TierScore): TierGap[] {
       reach: `Có đủ thì được ${formatNumber(points)} điểm${reached === tier ? "" : `, lên hạng ${reached}`}`,
     })
   }
-  if (facts.prizeUsd == null) gaps.push({ kind: "PRIZE", text: "Chưa ghi tiền thưởng", reach: "Mục này đang 0 điểm" })
+  // Winners of a qualifier are paid in places, so no prize money is no gap there.
+  const qualifies = facts.role === "QUALIFIER" || facts.role === "INTERNATIONAL_QUALIFIER"
+  if (facts.prizeUsd == null && !qualifies)
+    gaps.push({ kind: "PRIZE", text: "Chưa ghi tiền thưởng", reach: "Mục này đang 0 điểm" })
   if (!facts.draftRule)
     gaps.push({ kind: "DRAFT", text: "Chưa ghi luật cấm chọn", reach: "Điểm đang chia cho các mục còn lại" })
   return gaps

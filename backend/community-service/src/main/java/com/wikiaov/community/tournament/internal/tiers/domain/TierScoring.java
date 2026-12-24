@@ -162,7 +162,10 @@ public final class TierScoring {
             boolean toInternational = parent != null
                     ? parent.international()
                     : stage.ownsCircuit(event.circuitPageId());
-            return toInternational ? EventRole.INTERNATIONAL_QUALIFIER : EventRole.QUALIFIER;
+            if (event.qualifies()) {
+                return toInternational ? EventRole.INTERNATIONAL_QUALIFIER : EventRole.QUALIFIER;
+            }
+            return toInternational ? EventRole.INTERNATIONAL_PART : EventRole.PART;
         }
         return abroad >= LEAST_ABROAD ? EventRole.TOP_LEAGUE : EventRole.SECOND_LEAGUE;
     }

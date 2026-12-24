@@ -5,7 +5,14 @@ import type { TitleText } from "./match-titles.ts"
 /** What a tournament's points come from (ADR-078). Together the criteria give 100. */
 export type TierCriterion = "ROLE" | "FIELD" | "PRIZE" | "DRAFT" | "VIDEO" | "YEAR"
 export type EventRole =
-  "INTERNATIONAL" | "TOP_LEAGUE" | "SECOND_LEAGUE" | "INTERNATIONAL_QUALIFIER" | "QUALIFIER" | "SHOW"
+  | "INTERNATIONAL"
+  | "TOP_LEAGUE"
+  | "SECOND_LEAGUE"
+  | "INTERNATIONAL_QUALIFIER"
+  | "INTERNATIONAL_PART"
+  | "QUALIFIER"
+  | "PART"
+  | "SHOW"
 /** `points` of at most `most`; null while nothing is known of it, and then the other criteria weigh more. */
 export type TierPart = { criterion: TierCriterion; points?: number | null; most: number }
 /** What the points were read from; `abroad` counts the teams at an international event within a year. */
@@ -87,7 +94,9 @@ const ROLES: Record<EventRole, readonly [string, string]> = {
   TOP_LEAGUE: ["Giải khu vực có đội ra quốc tế", "Regional league with teams abroad"],
   SECOND_LEAGUE: ["Giải có ít đội ra quốc tế", "Event with few teams abroad"],
   INTERNATIONAL_QUALIFIER: ["Vòng loại giải quốc tế", "Qualifier of an international event"],
+  INTERNATIONAL_PART: ["Giải phụ của giải quốc tế", "Side event of an international event"],
   QUALIFIER: ["Vòng loại", "Qualifier"],
+  PART: ["Giải phụ", "Side event"],
   SHOW: ["Giao hữu, biểu diễn: luôn hạng D", "Friendly or show match: always D-Tier"],
 }
 const RULES: Record<DraftRule, readonly [string, string]> = {

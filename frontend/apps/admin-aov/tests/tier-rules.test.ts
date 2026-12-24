@@ -13,7 +13,9 @@ const rules: TierRules = {
     TOP_LEAGUE: 16,
     SECOND_LEAGUE: 10,
     INTERNATIONAL_QUALIFIER: 10,
+    INTERNATIONAL_PART: 10,
     QUALIFIER: 5,
+    PART: 5,
     SHOW: 0,
   },
   floors: { S: 85, A: 58, B: 38, C: 20, D: 0 },
@@ -137,9 +139,13 @@ test("asks for nothing a show or an event never played could use", () => {
 })
 
 test("lists the prize and the draft rule nobody wrote down", () => {
-  const bare = { ...score, facts: { ...score.facts, gamesWithVideo: 64, prizeUsd: null, draftRule: null } }
+  const bare: TierScore = { ...score, facts: { ...score.facts, gamesWithVideo: 64, prizeUsd: null, draftRule: null } }
   assert.deepEqual(
     tierGaps(bare).map(({ kind }) => kind),
     ["PRIZE", "DRAFT"],
+  ) // A qualifier pays in places.
+  assert.deepEqual(
+    tierGaps({ ...bare, facts: { ...bare.facts, role: "QUALIFIER" } }).map(({ kind }) => kind),
+    ["DRAFT"],
   )
 })

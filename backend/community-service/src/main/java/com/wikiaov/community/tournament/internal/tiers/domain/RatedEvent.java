@@ -117,9 +117,14 @@ public record RatedEvent(
         return type == CompetitionType.SHOWMATCH || type == CompetitionType.OTHER;
     }
 
+    /** Whether it picks teams for another event, as a wildcard or a promotion round does. */
+    boolean qualifies() {
+        return type == CompetitionType.QUALIFIER;
+    }
+
     /** Whether it is a part of another event or picks teams for one. */
     boolean leadsOn() {
-        return parentId != null || type == CompetitionType.QUALIFIER;
+        return parentId != null || qualifies();
     }
 
     /** A main event with teams of three regions or more, none of them more than half of the field, rounded up. */

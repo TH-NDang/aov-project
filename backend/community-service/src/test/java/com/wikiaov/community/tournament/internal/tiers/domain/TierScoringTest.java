@@ -120,6 +120,19 @@ class TierScoringTest {
     }
 
     @Test
+    void aPartThatPicksNoTeamsIsNoQualifier() {
+        var worlds = worlds();
+        var home = league(VIETNAM);
+        var women = league(LOCAL).partOf(worlds);
+        var second = league(LOCAL).partOf(home);
+
+        var scores = scores(worlds, home, women, second);
+
+        assertThat(scores.get(women.id).facts().role()).isEqualTo(EventRole.INTERNATIONAL_PART);
+        assertThat(scores.get(second.id).facts().role()).isEqualTo(EventRole.PART);
+    }
+
+    @Test
     void aShowMatchIsAlwaysInTheLastTier() {
         var show = league(VIETNAM).ofType(CompetitionType.SHOWMATCH);
 
