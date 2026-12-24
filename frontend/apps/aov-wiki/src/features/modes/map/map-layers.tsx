@@ -135,7 +135,7 @@ export function MapLayers({
   )
 }
 
-/** One layer: a tick while it shows, its icon and name, and how many places it has or when the first one comes. */
+/** One layer: a thin ring with a tick while it shows, its icon and name, and how many places it has or when the first one comes. */
 function Row({
   layer,
   images,
@@ -164,7 +164,10 @@ function Row({
       onFocus={(event) => event.target.matches(":focus-visible") && onHover(key)}
       onBlur={() => onHover(null)}
     >
-      <Mark d="m5 12.5 4.5 4.5L19 7.5" />
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="7" />
+        <path d="m5 8.2 2.1 2.1L11.2 6" />
+      </svg>
       <SignIcon sign={layer} images={images} size={24} />
       <span>{name ? text(...name) : object?.name}</span>
       {/* The soldiers walk on every lane: a number of places says nothing of them. */}

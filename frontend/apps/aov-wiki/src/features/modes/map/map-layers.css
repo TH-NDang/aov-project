@@ -1,7 +1,7 @@
 /*
  * What the board shows, as a list to turn on and off (map-layers.tsx): groups with an eye, and in each a row per kind of
- * place. The icon it wears on the map is what the eye goes to: in full while it shows, faded while it does not, with no
- * more than a thin tick before it. Gold stays with the chosen place.
+ * place. The icon it wears on the map is what the eye goes to: in full while it shows, faded while it does not. Before
+ * it stands a small thin ring, with a tick or empty and never filled. Gold stays with the chosen place.
  * On wide screens it is a column at the left of the board and of the match under it, between a phone and a full page it
  * lies over the board, and on a phone it is a drawer with two columns. Its rows never move sideways: the room for a
  * scrollbar is always kept.
@@ -136,7 +136,7 @@
 .wiki-map-layers [role="checkbox"] {
   font: 500 0.8125rem/1.125rem var(--wiki-font-reading);
   display: grid;
-  grid-template-columns: 14px 24px minmax(0, 1fr) auto;
+  grid-template-columns: 16px 24px minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
   width: 100%;
@@ -146,9 +146,16 @@
   text-align: left;
 }
 .wiki-map-layers [role="checkbox"] > svg:first-child {
-  width: 14px;
-  height: 14px;
-  color: var(--aov-text-soft);
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--aov-muted);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wiki-map-layers [role="checkbox"] > svg:first-child path {
+  stroke: var(--aov-text);
+  stroke-width: 1.4;
 }
 .wiki-map-layers [role="checkbox"] > img {
   border-radius: 0;
@@ -170,7 +177,7 @@
 .wiki-map-layers [aria-checked="false"] :is(span, em) {
   color: var(--aov-muted);
 }
-.wiki-map-layers [aria-checked="false"] > svg:first-child {
+.wiki-map-layers [aria-checked="false"] > svg:first-child path {
   visibility: hidden;
 }
 .wiki-map-layers [aria-checked="false"] > :nth-child(2) {
@@ -255,7 +262,7 @@
   }
   .wiki-map-layers ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 24px;
+    column-gap: 16px;
   }
   .wiki-map-layers h3 button {
     min-height: 40px;
@@ -266,6 +273,7 @@
     height: 40px;
   }
   .wiki-map-layers [role="checkbox"] {
+    gap: 6px;
     min-height: 44px;
     padding-inline: 0;
   }
@@ -273,6 +281,14 @@
     min-height: 44px;
     padding-inline: 0;
     margin-right: 0;
+  }
+}
+@media (max-width: 374.98px) {
+  .wiki-map-layers ul {
+    column-gap: 8px;
+  }
+  .wiki-map-layers [role="checkbox"] {
+    column-gap: 4px;
   }
 }
 @media (max-width: 359.98px) {

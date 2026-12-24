@@ -65,8 +65,8 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   “Hiện đủ” gồm cả boss đi tuần trên sông cạnh quái trong hai hang (24/12/2026, chủ dự án yêu cầu); đường đi của nó vẽ mờ khi
   chưa tới giờ.
 - **Chọn thứ hiện trên bản đồ bằng bộ lọc bật tắt, không phải hàng tab** (24/12/2026, chủ dự án yêu cầu, theo cách làm của bản đồ
-  HoYoLAB). Mỗi mục bật tắt độc lập: đang hiện thì có một nét tick mảnh và biểu tượng sáng, tắt thì mất tick và mờ đi, để mắt nhìn
-  vào biểu tượng chứ không vào ô chọn. Cả nhóm có nút mắt, cuối bảng có nút bỏ chọn hết. Bảng nằm bên trái bản đồ từ 1200px, đè lên
+  HoYoLAB). Mỗi mục bật tắt độc lập: đang hiện thì vòng tròn nhỏ viền mảnh có tick và biểu tượng sáng, tắt thì vòng trống và biểu tượng
+  mờ đi. Vòng không bao giờ tô đặc, để mắt nhìn vào biểu tượng chứ không vào ô chọn. Cả nhóm có nút mắt, cuối bảng có nút bỏ chọn hết. Bảng nằm bên trái bản đồ từ 1200px, đè lên
   bản đồ khi mở ở 900–1199px, là ngăn kéo dưới trên điện thoại. Nhóm Cơ chế và công tắc Tên khu vực đã bỏ; Đường, Khu vực và Bụi cỏ là
   mục của nhóm “Địa hình”, Gói máu và Mắt tinh linh nằm trong “Lính và công trình”. “Boss đi tuần” là một mục và một thẻ riêng, tham chiếu `mã.patrol`.
 - **Dưới bản đồ không còn danh sách** (24/12/2026, chủ dự án yêu cầu khi bản đồ đã đủ nội dung). Mọi mục đọc trong thẻ mở từ bản
