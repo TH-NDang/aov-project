@@ -111,12 +111,12 @@ function Names({ people, kind }: { people: readonly (SceneMember | SceneCoach)[]
  * it out; or the last it entered and the place it took there.
  */
 function Standing({ row, named }: { row: SceneRow; named: boolean }) {
-  const { text, languageTag } = useStreamLocale()
+  const { text, languageTag, eventName } = useStreamLocale()
   const timeZone = useUserTimeZone()
   const now = useNow()
   const { view, state, next, end, place } = row
   if (!view) return null
-  const name = shortCompetitionName(view)
+  const name = eventName(shortCompetitionName(view))
   if (state === "out" && end) {
     const words = teamEndWords(end, false, text, languageTag)
     return <p className="st-standing">{named ? words : `${words}, ${name}`}</p>

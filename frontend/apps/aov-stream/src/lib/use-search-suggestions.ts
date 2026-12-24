@@ -4,7 +4,7 @@ import type { CommunityProfile, CompetitionParticipant, CompetitionView, FeedPos
 import { participantPath } from "./participant-model"
 import { matchingCompetitions, matchRank, rankGroups, type MatchRank } from "./search-model"
 import { PAGE_SCOPES, pageSearchQuery, participantSearchQuery, postSearchQuery } from "./search-queries"
-import { shortCompetitionName } from "./season-name"
+import { competitionNames } from "./season-name"
 import { competitionCardsQuery } from "./tournament-api"
 
 type Base = { id: string; to: string; name: string; rank: MatchRank }
@@ -56,7 +56,7 @@ export const competitionSuggestion = (entry: CompetitionView, term: string): Sug
   id: entry.id,
   to: `/competitions/${entry.id}`,
   name: entry.content.tournament.name,
-  rank: matchRank([entry.content.tournament.name, shortCompetitionName(entry), entry.content.plan.circuit], term),
+  rank: matchRank([...competitionNames(entry), entry.content.plan.circuit], term),
   entry,
 })
 

@@ -2,6 +2,7 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { competitionChampion, type ChampionTeam } from "./champion-model.ts"
 import { byRecency, competitionStatus, type CompetitionStatus } from "./competition-model.ts"
 import { aheadCompetitions, seasonRows } from "./directory-model.ts"
+import { everyWording } from "./event-words.ts"
 import { partName } from "./season-name.ts"
 
 const DAY = 86_400_000
@@ -104,7 +105,9 @@ function packed(bars: Unplaced[]): Pick<SeasonLane, "bars" | "lines" | "tall"> {
   // Names of parts start under their season, or further left where the rest of its line is too short for them.
   const named = lined.map(({ before, ...bar }, at) => {
     const partsTo = (lined.slice(at + 1).find((next) => next.line === bar.line)?.left ?? 1 + APART) - APART
-    const need = bar.parts.reduce((sum, part) => sum + part.name.length * PART.letter + PART.gap, 0)
+    // Room for the name in whichever language takes more of it.
+    const longest = (name: string) => Math.max(...everyWording(name).map((words) => words.length))
+    const need = bar.parts.reduce((sum, part) => sum + longest(part.name) * PART.letter + PART.gap, 0)
     const partsFrom = Math.max(before + APART, Math.min(bar.left, partsTo - need))
     return { ...bar, partsFrom, partsTo, rows: Math.ceil(need / (partsTo - partsFrom) - 0.001) }
   })

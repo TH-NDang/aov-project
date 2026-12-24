@@ -246,7 +246,7 @@ export function Squad({
   /** Named in the list of the page's parts, where the cards stand one under another. */
   marked?: boolean
 }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const compact = usePageLayout() === "compact"
   const [open, setOpen] = useEntryState<boolean>(`squad:${teamId}`, false)
   const { tournament, plan, teams, rosters, people } = view.content
@@ -288,7 +288,7 @@ export function Squad({
               <TeamName team={team} fallback={name} />
             </EntityPageLink>
           </h2>
-          <SquadPlace place={place} end={end} finished={finished} of={tournament.name} />
+          <SquadPlace place={place} end={end} finished={finished} of={eventName(tournament.name)} />
           {finished && <TeamOnward view={view} teamId={teamId} place={place} />}
           {(region || came) && (
             <small>

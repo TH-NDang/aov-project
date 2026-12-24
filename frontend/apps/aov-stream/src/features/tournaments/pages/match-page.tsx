@@ -57,7 +57,7 @@ function MatchClock({ entry }: { entry: CompetitionMatch }) {
 }
 
 export function MatchPage() {
-  const { text, languageTag } = useStreamLocale()
+  const { text, languageTag, eventName } = useStreamLocale()
   const match = useMatch()
   // What replaces the skeleton fades in rather than jumping into place.
   const arrived = useArrived(match.loading)
@@ -70,8 +70,8 @@ export function MatchPage() {
   const up: Place = tournamentId
     ? {
         to: `/competitions/${tournamentId}?tab=matches`,
-        name: competitionName || text("Giải đấu", "Tournament"),
-        short: competition && shortCompetitionName(competition),
+        name: competitionName ? eventName(competitionName) : text("Giải đấu", "Tournament"),
+        short: competition && eventName(shortCompetitionName(competition)),
         mark: competition && competitionMark(competition.content),
       }
     : { to: "/competitions?tab=schedule", name: text("Lịch & kết quả", "Schedule & results") }

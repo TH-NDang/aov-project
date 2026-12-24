@@ -64,7 +64,7 @@ export function SeasonMap({ views, year }: { views: CompetitionView[]; year: num
 }
 
 function Lane({ lane, year }: { lane: SeasonLane; year: number }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { views, other, bars, lines, tall, undated } = lane
   const { circuit, plan, tournament } = views[0]!.content
   const name = other ? text("Các giải khác", "Other tournaments") : circuit?.name || plan.circuit || tournament.name
@@ -80,10 +80,10 @@ function Lane({ lane, year }: { lane: SeasonLane; year: number }) {
           <h3>
             {circuit?.published && !other ? (
               <GoLink to={`/pages/${circuit.code}`} onward>
-                {name}
+                {eventName(name)}
               </GoLink>
             ) : (
-              name
+              eventName(name)
             )}
           </h3>
           <p>
@@ -93,7 +93,7 @@ function Lane({ lane, year }: { lane: SeasonLane; year: number }) {
             ) : (
               regions.map((code) => <RegionMark key={code} code={code} size={16} />)
             )}
-            {circuit?.shortName && !other && <span>{circuit.shortName}</span>}
+            {circuit?.shortName && !other && <span>{eventName(circuit.shortName)}</span>}
           </p>
         </div>
       </div>
@@ -103,7 +103,9 @@ function Lane({ lane, year }: { lane: SeasonLane; year: number }) {
         ))}
         {undated.map((view) => (
           <li key={view.id} className="tn-map-bar" data-undated="">
-            <Link to={`/competitions/${view.id}`}>{seasonName(view.content.tournament.name, other ? null : name)}</Link>
+            <Link to={`/competitions/${view.id}`}>
+              {eventName(seasonName(view.content.tournament.name, other ? null : name))}
+            </Link>
           </li>
         ))}
       </ol>
@@ -122,7 +124,7 @@ function inWords(view: CompetitionView, champion: string) {
 
 function Bar({ bar, circuit, year }: { bar: SeasonBar; circuit: string | null; year: number }) {
   const { view, from, to, left, right, line, above, parts, partsFrom, partsTo } = bar
-  const { text, languageTag } = useStreamLocale()
+  const { text, languageTag, eventName } = useStreamLocale()
   const { tournament } = view.content
   const champion = text("Vô địch", "Champion")
   const status = competitionStatus(view.content)
@@ -152,7 +154,9 @@ function Bar({ bar, circuit, year }: { bar: SeasonBar; circuit: string | null; y
           {won && <Crest team={won.winner} />}
           <span className="tn-map-bar-name">
             <strong>
-              {seasonOfYear(season, year) || (view.content.circuit?.shortName ? shortCompetitionName(view) : season)}
+              {eventName(
+                seasonOfYear(season, year) || (view.content.circuit?.shortName ? shortCompetitionName(view) : season),
+              )}
             </strong>
             <span>
               {won && (
@@ -178,7 +182,7 @@ function Bar({ bar, circuit, year }: { bar: SeasonBar; circuit: string | null; y
             <li key={part.view.id}>
               <Tip label={inWords(part.view, champion)}>
                 <Link to={`/competitions/${part.view.id}`}>
-                  {part.name}
+                  {eventName(part.name)}
                   {part.from != null && (
                     <span
                       className="tn-map-tick"

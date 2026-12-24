@@ -78,9 +78,12 @@ function Season({
   year: number
   holder: boolean
 }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { circuit, plan, tournament } = view.content
-  const name = seasonOfYear(seasonName(tournament.name, circuit?.name || plan.circuit), year).replace(/^Mùa /, "")
+  const name = eventName(seasonOfYear(seasonName(tournament.name, circuit?.name || plan.circuit), year)).replace(
+    /^Mùa (?!\d)/,
+    "",
+  )
   if (!winner)
     return (
       <li className="tn-board-season" data-open="">
@@ -95,7 +98,10 @@ function Season({
     )
   return (
     <li className="tn-board-season" data-holder={holder || undefined}>
-      <Tip label={holder ? text(`${winner.name}, đương kim vô địch`, `${winner.name}, the holder`) : winner.name}>
+      <Tip
+        label={holder ? text(`${winner.name}, đương kim vô địch`, `${winner.name}, the holder`) : winner.name}
+        line={tournament.name}
+      >
         <Link to={`/competitions/${view.id}`}>
           <Crest team={winner} />
           <span className="tn-board-words">

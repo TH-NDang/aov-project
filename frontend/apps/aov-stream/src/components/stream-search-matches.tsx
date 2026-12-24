@@ -223,7 +223,7 @@ function TopMatch({
       <span className="hub-top-match-text">
         <small>{kindName}</small>
         <strong>
-          <Marked name={suggestion.name} search={search} />
+          <SuggestionName suggestion={suggestion} search={search} />
         </strong>
         <span className="hub-match-meta">
           <SuggestionMeta suggestion={suggestion} />
@@ -232,6 +232,12 @@ function TopMatch({
       <StreamIcon name="arrow" size={18} />
     </Link>
   )
+}
+
+/** The name a suggestion shows: a competition's in the words of the reader, which a search finds it by too. */
+function SuggestionName({ suggestion: { kind, name }, search }: { suggestion: Suggestion; search: string }) {
+  const { eventName } = useStreamLocale()
+  return <Marked name={kind === "COMPETITION" ? eventName(name) : name} search={search} />
 }
 
 function MatchRow({
@@ -260,7 +266,7 @@ function MatchRow({
       </span>
       <span className="hub-match-text">
         <strong>
-          <Marked name={suggestion.name} search={search} />
+          <SuggestionName suggestion={suggestion} search={search} />
         </strong>
         <span className="hub-match-meta">
           <SuggestionMeta suggestion={suggestion} named={named} />
