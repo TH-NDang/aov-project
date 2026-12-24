@@ -70,6 +70,8 @@ const PAGE_WORDS: Partial<Record<keyof typeof SECTION_WORDS, Record<string, Reco
     controls: words("dieu-khien", "controls"),
     "picture-network": words("hinh-anh-va-mang", "picture-and-network"),
     privacy: words("rieng-tu", "privacy"),
+    // The reader's own set of settings, to send in one link (ADR-075).
+    set: words("bo-cai-dat", "setup"),
   },
 }
 

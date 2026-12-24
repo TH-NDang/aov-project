@@ -17,6 +17,7 @@ import {
   plainText,
   sectionMeta,
   SECTIONS,
+  settingsSetMeta,
   settingsTopicMeta,
   SITE_NAME,
   termMeta,
@@ -518,6 +519,17 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       ),
     ),
   )
+  const setMeta = settingsSetMeta(locale)
+  pages.push({
+    path: setMeta.path,
+    meta: setMeta,
+    body: page(
+      setMeta.heading,
+      paragraph(setMeta.description) + `<p>${link("/settings", every("settings"))}</p>`,
+      setMeta.path,
+    ),
+    listed: true,
+  })
   for (const topic of SETTINGS_TOPICS) {
     const meta = settingsTopicMeta(topic, locale)
     const rows = topicEntries(topic).map((entry) => {

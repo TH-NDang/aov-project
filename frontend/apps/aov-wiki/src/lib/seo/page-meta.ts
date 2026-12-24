@@ -3,7 +3,14 @@ import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../hero-classi
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { BUILD_TAB, buildPath } from "../build-address.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
-import { settingsPath, topicBySegment, topicEntries, type SettingsTopic } from "../game-settings/settings-topics.ts"
+import {
+  SET_SEGMENT,
+  settingsPath,
+  settingsSetPath,
+  topicBySegment,
+  topicEntries,
+  type SettingsTopic,
+} from "../game-settings/settings-topics.ts"
 import { isWikiLocale, wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { officialLinksPath } from "../official-links.ts"
 import { entryCard, entryCardPath, SHARE_CARD, type EntryCardSource } from "../share-cards.ts"
@@ -406,6 +413,7 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "battle-pass") return sectionMeta("battlePass", locale)
   if (root === "ranked") return sectionMeta("ranked", locale)
   if (root === "settings") {
+    if (tab === SET_SEGMENT) return settingsSetMeta(locale)
     const opened = topicBySegment(tab)
     return opened ? settingsTopicMeta(opened, locale) : tab ? null : sectionMeta("settings", locale)
   }
@@ -636,6 +644,25 @@ export function settingsTopicMeta(topic: SettingsTopic, locale: string): PageMet
         `${heading} trong cài đặt Liên Quân Mobile: ${holds}.`,
         `${heading} in the Arena of Valor settings: ${holds}.`,
       ),
+    ),
+    path,
+    locale,
+    image: defaultImage(locale),
+    breadcrumbs: crumbs(locale, sectionCrumb("settings", locale), { name: heading, path }),
+  }
+}
+
+/** The reader's own set of settings (ADR-075), which a shared link opens with the set it carries. */
+export function settingsSetMeta(locale: string): PageMeta {
+  const heading = pick(locale, "Bộ cài đặt", "My setup")
+  const path = settingsSetPath
+  return {
+    title: titled(pick(locale, `${heading} — Cài đặt ${GAME.full[0]}`, `${heading} — ${GAME.full[1]} settings`)),
+    heading,
+    description: pick(
+      locale,
+      "Chọn cài đặt Liên Quân Mobile của bạn rồi gửi cả bộ bằng một link hoặc mã; dán mã của người khác để xem.",
+      "Pick your Arena of Valor settings and send them all in one link or code; paste someone's code to see theirs.",
     ),
     path,
     locale,

@@ -163,6 +163,22 @@ const PATHS = {
   ),
   // What unlocks a skill's variant or a hero's form.
   unlock: <path d="M6.5 11h11v9h-11zM9 11V8.2a3 3 0 0 1 5.6-1.5M12 14.5v2" />,
+  /** A closed padlock: what others may see of the reader. */
+  lock: <path d="M6.5 11h11v9h-11zM9 11V8a3 3 0 0 1 6 0v3M12 14.5v2" />,
+  /** A hand-held game pad: the controls. */
+  gamepad: (
+    <>
+      <path d="M7.5 7h9a4.5 4.5 0 0 1 4.4 3.6l1 5a2.6 2.6 0 0 1-4.6 2.2L15.6 16H8.4l-1.7 1.8a2.6 2.6 0 0 1-4.6-2.2l1-5A4.5 4.5 0 0 1 7.5 7Z" />
+      <path d="M8 10v3m-1.5-1.5h3M15.5 10.5v.1M17.5 12.5v.1" />
+    </>
+  ),
+  /** A screen on its stand, a hill on it: the picture the game draws. */
+  screen: (
+    <>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8.5 20h7M12 16v4M6.5 13l3.5-3.5 2.5 2.5 1.5-1.5 3.5 2.5" />
+    </>
+  ),
   chevronRight: <path d="m9.5 7 5 5-5 5" />,
   chevronLeft: <path d="m14.5 7-5 5 5 5" />,
   rows: <path d="M4 7h16M4 12h16M4 17h16" />,

@@ -184,5 +184,11 @@ export const topicBySegment = (segment: string | undefined) =>
 /** The internal path of the settings page, or of one of its topics. */
 export const settingsPath = (topic?: SettingsTopicKey) => (topic ? `/settings/${topicSegment(topic)}` : "/settings")
 
+/** The segment of the reader's own set (ADR-075), after the settings page's path. */
+export const SET_SEGMENT = "set"
+
+/** The internal path of the reader's own set. */
+export const settingsSetPath = `/settings/${SET_SEGMENT}`
+
 /** The internal address of one setting or panel: its topic's path with its anchor. */
 export const settingAddress = (key: string) => `${settingsPath(topicOf(key).key)}#${key}`
