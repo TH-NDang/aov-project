@@ -151,7 +151,7 @@ export const OFFICIAL_LINKS: Record<LinkMarket, Partial<Record<LinkNeed, readonl
     topUp: [link("https://kiosgamer.co.id/?app=100057", "Kiosgamer của Garena", "Garena Kiosgamer")],
     support: [
       link("https://help.garena.co.id/faq/aov", "Hỗ trợ Garena", "Garena support"),
-      link("https://help.garena.co.id/ticket/create", "Gửi yêu cầu hỗ trợ", "Open a support ticket"),
+      link("https://help.garena.co.id/ticket/create", "Gửi yêu cầu", "Send a request"),
     ],
     social: [
       link("https://www.facebook.com/garenaaovid/", "Facebook"),
