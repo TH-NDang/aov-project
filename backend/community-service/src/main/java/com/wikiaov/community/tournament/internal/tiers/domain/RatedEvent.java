@@ -112,9 +112,13 @@ public record RatedEvent(
         return lastDay() == null ? year : Integer.valueOf(lastDay().getYear());
     }
 
-    /** Whether it is played for no place: a show match, a friendly, a training camp. */
+    /** Whether it says nothing of the teams: a show match, a friendly, a training camp, a contest of single players. */
     boolean show() {
-        return type == CompetitionType.SHOWMATCH || type == CompetitionType.OTHER;
+        return solo() || type == CompetitionType.SHOWMATCH || type == CompetitionType.OTHER;
+    }
+
+    boolean solo() {
+        return type == CompetitionType.SOLO;
     }
 
     /** Whether it picks teams for another event, as a wildcard or a promotion round does. */

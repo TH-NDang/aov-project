@@ -17,6 +17,7 @@ const rules: TierRules = {
     QUALIFIER: 5,
     PART: 5,
     SHOW: 0,
+    SOLO: 0,
   },
   floors: { S: 85, A: 58, B: 38, C: 20, D: 0 },
   measure: {
@@ -135,6 +136,7 @@ test("counts a cancelled event by the part that was played", () => {
 
 test("asks for nothing a show or an event never played could use", () => {
   assert.deepEqual(tierGaps({ ...score, facts: { ...score.facts, role: "SHOW" } }), [])
+  assert.deepEqual(tierGaps({ ...score, facts: { ...score.facts, role: "SOLO" } }), [])
   assert.deepEqual(tierGaps({ ...score, facts: { ...score.facts, cancelled: true, played: 0 } }), [])
 })
 

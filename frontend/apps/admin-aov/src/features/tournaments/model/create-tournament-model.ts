@@ -36,7 +36,7 @@ function derived(values: CreateValues, typed: ReadonlySet<CreateKey>, now: Date)
     next.year = values.startsOn.slice(0, 4) || yearInName(values.name) || String(now.getFullYear())
   if (!typed.has("status"))
     next.status = statusFromDates({ startsOn: values.startsOn || undefined, endsOn: values.endsOn || undefined }, now)
-  if (!typed.has("tier") && values.competitionType === "SHOWMATCH") next.tier = "D"
+  if (!typed.has("tier") && ["SHOWMATCH", "SOLO"].includes(values.competitionType)) next.tier = "D"
   return next
 }
 

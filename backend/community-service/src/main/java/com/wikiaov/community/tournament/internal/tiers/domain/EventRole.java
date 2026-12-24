@@ -17,7 +17,9 @@ public enum EventRole {
     /** Another part of any other event. */
     PART(5),
     /** A show match, a friendly or a training camp: played for no place, so always in the last tier. */
-    SHOW(0);
+    SHOW(0),
+    /** A contest of single players: it says nothing of the teams, so always in the last tier too. */
+    SOLO(0);
 
     private final int points;
 

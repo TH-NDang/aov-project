@@ -475,6 +475,8 @@ public final class TournamentContent {
         CUP,
         QUALIFIER,
         SHOWMATCH,
+        /** One player against one, beside the event of the teams. */
+        SOLO,
         OTHER,
         UNKNOWN
     }

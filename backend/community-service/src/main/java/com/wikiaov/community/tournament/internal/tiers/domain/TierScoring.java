@@ -131,7 +131,7 @@ public final class TierScoring {
             points = rounded(matches == 0 ? 0 : points * played / matches);
         }
 
-        return new TierScore(role == EventRole.SHOW ? TournamentTier.D : tier(points), points, parts,
+        return new TierScore(event.show() ? TournamentTier.D : tier(points), points, parts,
                 new Facts(role, levels.size(), abroad, whole(prize),
                         usualPrize == null ? null : Math.round(usualPrize), rule, bans, watched.games(),
                         watched.withVideo(), season, event.cancelled(), matches, played));
@@ -152,7 +152,7 @@ public final class TierScoring {
 
     private EventRole role(RatedEvent event, int abroad) {
         if (event.show()) {
-            return EventRole.SHOW;
+            return event.solo() ? EventRole.SOLO : EventRole.SHOW;
         }
         if (event.international()) {
             return EventRole.INTERNATIONAL;

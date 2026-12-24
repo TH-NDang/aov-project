@@ -123,6 +123,7 @@ test("a new part starts two tiers below its main event, and matches for show at 
   assert.equal(withSource(part, source, NOW).values.tier, "B")
   assert.equal(withSource(part, { ...source, competitionType: "QUALIFIER", tier: "D" }, NOW).values.tier, "D")
   assert.equal(changeField(part, "competitionType", "SHOWMATCH", NOW).values.tier, "D")
+  assert.equal(changeField(part, "competitionType", "SOLO", NOW).values.tier, "D")
   const chosen = changeField(part, "tier", "C", NOW)
   assert.equal(changeField(chosen, "competitionType", "SHOWMATCH", NOW).values.tier, "C")
 })

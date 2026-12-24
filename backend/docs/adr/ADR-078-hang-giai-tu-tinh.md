@@ -26,7 +26,7 @@ tiền thưởng, trình độ và các tình huống đặc biệt sẽ còn đ
    Giải phụ là phần có giải chính mà không chọn đội cho nó, như giải nữ Queens Showdown của APL 2026. Phần nào cũng chấm theo số
    liệu của chính nó, không theo hạng giải chính.
 
-2. **S từ 85, A từ 58, B từ 38, C từ 20, còn lại D.** Giao hữu, biểu diễn, tập huấn luôn là D.
+2. **S từ 85, A từ 58, B từ 38, C từ 20, còn lại D.** Giao hữu, biểu diễn, tập huấn và solo 1v1 (loại giải `SOLO`) luôn là D.
 3. **Mốc so sánh lấy từ dữ liệu**, không ghi cứng tên giải, số tiền hay luật: giải quốc tế là giải chính có đội của từ ba khu
    vực, không khu vực nào quá nửa; mức thưởng, luật và số lượt cấm "hiện nay" là của các giải quốc tế ba năm gần nhất. Tiền
    thưởng tăng, luật đổi, một khu vực mạnh lên thì mốc đổi theo và mọi giải được tính lại.

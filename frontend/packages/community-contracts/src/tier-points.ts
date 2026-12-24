@@ -13,6 +13,7 @@ export type EventRole =
   | "QUALIFIER"
   | "PART"
   | "SHOW"
+  | "SOLO"
 /** `points` of at most `most`; null while nothing is known of it, and then the other criteria weigh more. */
 export type TierPart = { criterion: TierCriterion; points?: number | null; most: number }
 /** What the points were read from; `abroad` counts the teams at an international event within a year. */
@@ -98,6 +99,7 @@ const ROLES: Record<EventRole, readonly [string, string]> = {
   QUALIFIER: ["Vòng loại", "Qualifier"],
   PART: ["Giải phụ", "Side event"],
   SHOW: ["Giao hữu, biểu diễn: luôn hạng D", "Friendly or show match: always D-Tier"],
+  SOLO: ["Solo 1v1: luôn hạng D", "1v1 contest: always D-Tier"],
 }
 const RULES: Record<DraftRule, readonly [string, string]> = {
   GLOBAL: ["Cấm chọn toàn cục", "Global ban/pick"],

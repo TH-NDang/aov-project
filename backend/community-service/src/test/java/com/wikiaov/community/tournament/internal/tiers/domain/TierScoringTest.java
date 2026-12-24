@@ -143,6 +143,17 @@ class TierScoringTest {
     }
 
     @Test
+    void aContestOfSinglePlayersIsAlwaysInTheLastTier() {
+        var worlds = worlds();
+        var solo = league(VIETNAM).ofType(CompetitionType.SOLO).partOf(worlds);
+
+        var score = scores(worlds, solo).get(solo.id);
+
+        assertThat(score.facts().role()).isEqualTo(EventRole.SOLO);
+        assertThat(score.tier()).isEqualTo(TournamentTier.D);
+    }
+
+    @Test
     void theMeasureMovesWithTheEventsOfToday() {
         var league = league(VIETNAM).prize("250,000 USD");
         var before = points(scores(worlds(), league).get(league.id), TierCriterion.PRIZE);

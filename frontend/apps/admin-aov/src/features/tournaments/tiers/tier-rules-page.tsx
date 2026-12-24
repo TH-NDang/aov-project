@@ -168,7 +168,7 @@ const Fact = ({ name, children }: { name: string; children: ReactNode }) => (
 const CASES: [string, string][] = [
   ["Wildcard, giải phụ", "Chấm theo số liệu của chính nó, không theo hạng giải chính."],
   ["Giải bị hủy", "Điểm nhân với phần số trận đã đấu."],
-  ["Giao hữu, biểu diễn", "Luôn hạng D."],
+  ["Giao hữu, biểu diễn, solo 1v1", "Luôn hạng D."],
   ["Chưa ghi luật cấm chọn", "Bỏ mục này, các mục còn lại chia đủ 100."],
   ["Chưa ghi tiền thưởng", "Mục này 0 điểm."],
   ["Giải chưa bắt đầu", "Giữ hạng dự kiến chọn lúc tạo."],

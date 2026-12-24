@@ -148,7 +148,7 @@ export const ruleHistory = (lines: TierRule[]): PastRule[] =>
 export type TierGap = { kind: "VIDEO" | "PRIZE" | "DRAFT"; text: string; reach?: string }
 
 export function tierGaps({ tier, parts, facts }: TierScore): TierGap[] {
-  if (facts.role === "SHOW" || (facts.cancelled && facts.played === 0)) return []
+  if (facts.role === "SHOW" || facts.role === "SOLO" || (facts.cancelled && facts.played === 0)) return []
   const gaps: TierGap[] = []
   const missing = facts.games - facts.gamesWithVideo
   if (missing > 0) {

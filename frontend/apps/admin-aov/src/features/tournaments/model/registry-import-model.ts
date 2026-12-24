@@ -80,7 +80,7 @@ const FIELDS: Record<ImportKind, string[]> = {
 const ENUMS: Record<string, string[]> = {
   lane: ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"],
   tier: ["S", "A", "B", "C", "D", "UNKNOWN"],
-  competitionType: ["LEAGUE", "CUP", "QUALIFIER", "SHOWMATCH", "OTHER", "UNKNOWN"],
+  competitionType: ["LEAGUE", "CUP", "QUALIFIER", "SHOWMATCH", "SOLO", "OTHER", "UNKNOWN"],
   venueMode: ["ONLINE", "OFFLINE", "HYBRID", "UNKNOWN"],
   careerStatus: ["ACTIVE", "INACTIVE", "RETIRED", "UNKNOWN"],
   verification: ["PRIMARY", "SECONDARY_CORROBORATED", "SECONDARY_CAPTURE", "SECONDARY_PRESS_ONLY", "UNVERIFIED"],

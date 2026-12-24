@@ -41,7 +41,7 @@ function isInternational({ tournament, teams }: CompetitionView["content"]) {
 /** The trophy of a competition, by its tier, its kind and where its teams come from. */
 export function trophyForm({ content }: CompetitionView): TrophyForm {
   const { tier, competitionType } = content.tournament
-  if (competitionType === "SHOWMATCH") return "crystal"
+  if (competitionType === "SHOWMATCH" || competitionType === "SOLO") return "crystal"
   if (tier === "S") return "globe"
   if (isInternational(content)) return competitionType === "LEAGUE" ? "orbit" : "globe"
   if (tier === "B" || tier === "C" || tier === "D") return "shield"
