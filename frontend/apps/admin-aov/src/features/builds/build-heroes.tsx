@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, type ReactNode } from "react"
 import { Flag } from "lucide-react"
 import { useSearchParams } from "react-router"
 import { FilterTab, FilterTabs } from "@aov/ui/components/filter-tabs"
@@ -13,6 +13,7 @@ import "./build-heroes.css"
 /** The heroes of a capture in the order they were captured, found by name or by what still waits for a review. */
 export function BuildHeroes({
   capture,
+  regions,
   rows,
   faceOf,
   search,
@@ -23,6 +24,7 @@ export function BuildHeroes({
   beside,
 }: {
   capture: CaptureDetail
+  regions: ReactNode
   rows: BuildHero[]
   faceOf: (hero: BuildHero) => string | undefined
   search: string
@@ -49,6 +51,7 @@ export function BuildHeroes({
   return (
     <>
       <div className="bhs-lead">
+        {regions}
         <SearchField
           label="Tìm tướng"
           placeholder={`Tìm trong ${capture.heroes.length} tướng`}

@@ -413,12 +413,14 @@ export interface HeroBuildReading {
   heroId: string
   heroCode: string
   regionCode: string
+  /** Every market whose newest captures hold a build of the hero, this one included. */
+  markets?: string[]
   sources: BuildSource[]
 }
 
-/** Whether any source of the reading holds a build: a source may have been read and found none. */
+/** Whether any market has a build of the hero: a source may have been read and found none. */
 export const hasPublishedBuild = (reading: HeroBuildReading | undefined) =>
-  !!reading?.sources.some((source) => source.builds.length > 0)
+  !!reading?.markets?.length || !!reading?.sources.some((source) => source.builds.length > 0)
 
 export function heroBuildsQuery(heroCode: string, region: string) {
   return queryOptions({

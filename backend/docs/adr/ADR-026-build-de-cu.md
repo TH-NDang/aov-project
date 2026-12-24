@@ -89,8 +89,41 @@ Xem trong Admin cần `catalog:read`; nhập, sửa, xóa cần `hero:write`; x�
 ### Wiki
 
 API công khai `GET /builds?hero=<mã>&region=VN` chỉ đọc lần chụp **đã xác nhận** mới nhất có tướng đó cho mỗi tab. Các bộ
-trùng nội dung được gộp, kèm số mục pro dùng bộ đó. Trang tướng có phần “Build đề cử” ghi rõ nguồn, ngày chụp, máy chủ
-và bản cập nhật. Tên người chơi không hiện.
+trùng nội dung được gộp, kèm số mục pro dùng bộ đó. Trang tướng có phần “Build thường lên” ghi số người chơi, khu vực và
+ngày ghi. Tên người chơi không hiện.
+
+Từ 24/12/2026 mỗi thị trường có lần chụp riêng (VN, TH, ID, TW). API trả thêm `markets`, là các thị trường đang có bộ của
+tướng đó. Theo yêu cầu cùng ngày của chủ dự án, Wiki không liệt kê từng bộ nữa mà cộng mọi khu vực thành **“Build thường
+lên”** (`frontend/apps/aov-wiki/src/lib/usual-build.ts`, dùng cho trang tướng và trang Build):
+
+- Tách theo cách chơi trước khi cộng: đi rừng (có Trừng trị), trợ thủ (có đồ trợ thủ), đi đường. Cách chỉ có một người
+  chơi thì bỏ qua khi đã có cách khác phổ biến hơn. Các cách hiện cùng lúc, mỗi cách một khung riêng đặt cạnh nhau, không
+  giấu sau nút chọn. Khi mọi cách đều lắp ngọc như nhau, ngọc chỉ ghi một lần trong một khung chung, tính trên mọi người
+  chơi; khác một màu thì mỗi khung có bảng ngọc của mình.
+- Sáu món nhiều người lên nhất, xếp theo thứ tự mua trung bình; nhóm chỉ được giữ một món (giày, rừng, trợ thủ) chỉ lấy
+  món đứng đầu nhóm.
+- Món thay được tính theo từng người: đặt bộ của họ cạnh bộ thường lên, mỗi món khác của họ lấp đúng một chỗ họ bỏ
+  trống, kiểu đổi nhiều người cùng làm được ghép trước. Món thứ hai trùng món thường lên cũng tính là món khác.
+- Mọi lựa chọn đều được ghi, kể cả của một người, và mỗi người chỉ đếm một lần ở một chỗ, nên mỗi cột cộng lại đúng 100%.
+  Khi ngang nhau, cái được nhiều người chơi tướng đó ở mọi cách dùng hơn đứng trước.
+- Phù hiệu: trong các bộ game cho phép (ba viên cùng một nhánh chính, hai viên phụ là một cặp có người dùng), lấy bộ mà
+  năm viên được nhiều người chọn nhất ở đúng chỗ của chúng, nên bộ luôn đúng luật và mở được sang trang Build. Vì phải
+  đúng luật, đôi khi một viên thường lên ít người dùng hơn viên thay nó (6 trên 840 chỗ).
+- Dưới mỗi viên là mọi viên người khác lắp ở chỗ đó, kể cả của nhánh chính khác; không ghi lại cả bộ, vì hai bộ khác nhau
+  một viên sẽ lặp bốn viên giống nhau. Cặp phụ không phân biệt viên nào trước, được xếp sao cho một viên ít bị ghi ở cả hai
+  chỗ nhất.
+- Ngọc ghi theo từng màu, vì người chơi lấp 10 ô của một màu bằng một loại hoặc một cặp. Các bảng cùng loại viên tính là
+  một dù lệch một hai viên, hiện tỷ lệ chia phổ biến nhất (ví dụ ×6 và ×4). Mỗi viên ghi kèm chỉ số, vì nhiều viên cùng màu có
+  hình giống nhau. Phụ trợ là cái nhiều người mang nhất.
+- Mọi phần chỉ ghi **chỗ khác**, không chép lại cả bộ và không ghi riêng từng khu vực. Mỗi cách chơi một thẻ, trong thẻ
+  không lồng thêm ô: sáu món một hàng, phù hiệu một hàng thẳng cột với sáu món, ba viên chính cách hai viên phụ một cột
+  trống; dưới một vạch là “Thay bằng”, món thay nhỏ hơn và nằm thẳng dưới món nó thay. Phụ trợ là một phần riêng, không
+  đứng chung hàng với phù hiệu vì dễ hiểu lầm là cùng một bộ. Phụ trợ một dòng, ngọc mỗi màu một dòng, bên phải là cái
+  người khác dùng.
+
+Thử trên 168 cách chơi của 130 tướng (24/12/2026): 160 bộ cộng ra trùng ít nhất 5 trên 6 món với một bộ có người lên thật,
+mọi chỗ cộng đúng 100%, mọi bộ đều hợp luật.
+Admin vẫn xem từng bộ theo từng khu vực.
 
 ## Đánh đổi
 

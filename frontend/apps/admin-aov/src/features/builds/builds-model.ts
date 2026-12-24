@@ -1,4 +1,4 @@
-import type { Build, BuildHero, CaptureDetail, ReviewBuild } from "./builds-api"
+import type { Build, BuildHero, CaptureDetail, CaptureSummary, ReviewBuild } from "./builds-api"
 import { normalize } from "@/lib/text"
 
 /** The part of the "Chuan bi" screenshot that shows the build (items, enchantments, arcana, spell), in image pixels. */
@@ -12,6 +12,18 @@ export function panelImageStyle() {
     top: `${(-PANEL.y / PANEL.height) * 100}%`,
   }
 }
+
+/** The regions something is captured of, in the order the Wiki lists them; one it does not know yet comes last. */
+const REGION_ORDER = ["VN", "TH", "TW", "ID"]
+
+export function regionsOf(captures: CaptureSummary[]): string[] {
+  const place = (code: string) => (REGION_ORDER.includes(code) ? REGION_ORDER.indexOf(code) : REGION_ORDER.length)
+  return [...new Set(captures.map((capture) => capture.regionCode))].sort((a, b) => place(a) - place(b))
+}
+
+/** The newest capture of a region; the list holds the newest first. */
+export const newestOf = (captures: CaptureSummary[], region: string | undefined) =>
+  captures.find((capture) => capture.regionCode === region)
 
 /** Why a hero of the capture has no builds. */
 export const RESULT_LABELS: Record<BuildHero["result"], string> = {

@@ -297,6 +297,42 @@ test("another capture is chosen at the head of the page", async () => {
   await waitFor(() => opened() === "Yorn")
 })
 
+/** Newer captures of other regions than the one of Vietnam the page starts with. */
+const elsewhere = () => [
+  capture([hero("toro", "Toro", [build("i1", 1)])], { id: "id", regionCode: "ID", capturedAt: "2026-12-24T10:00:00Z" }),
+  capture([hero("krixi", "Krixi", [build("h1", 1)]), hero("toro", "Toro", [build("h2", 3)])], {
+    id: "th",
+    regionCode: "TH",
+    capturedAt: "2026-12-24T09:00:00Z",
+  }),
+]
+const regionTabs = () => [...document.querySelectorAll<HTMLElement>('[aria-label="Khu vực"] button')]
+const pressedRegion = () => regionTabs().find((tab) => tab.ariaPressed === "true")?.textContent
+
+test("each region with a capture has a tab, and Vietnam is read first", async () => {
+  builds.state.captures.unshift(...elsewhere())
+  await builds.open()
+
+  assert.deepEqual(
+    regionTabs().map((tab) => tab.textContent),
+    ["Việt Nam", "Thái Lan", "Indonesia"],
+  )
+  assert.equal(pressedRegion(), "Việt Nam")
+  assert.deepEqual(listed(), ["toro", "krixi", "violet"])
+  assert.equal(document.querySelector('select[aria-label="Lần chụp"]'), null)
+})
+
+test("another region shows its own builds of the same hero", async () => {
+  builds.state.captures.unshift(...elsewhere())
+  const page = await builds.open("/builds?hero=toro")
+  await click(button("Thái Lan"), "Thailand")
+
+  await waitFor(() => names().join() === "Bộ 3")
+  assert.equal(opened(), "Toro")
+  assert.equal(page.param("capture"), "th")
+  assert.match(document.querySelector(".etp-head")?.textContent ?? "", /Thái Lan/)
+})
+
 test("a hero the game recommends nothing for says so", async () => {
   builds.state.captures[0]!.heroes[0] = hero("toro", "Toro", [], { result: "NO_BUILDS" })
   await builds.open()

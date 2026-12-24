@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -27,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Builds shown on a hero page of the public Wiki: for each game tab, the newest confirmed capture of the market that
- * lists the hero. Builds with equal content are merged.
+ * lists the hero, and the other markets that have some. Builds with equal content are merged.
  */
 @Service
 public class PublicBuilds {
@@ -63,11 +64,12 @@ public class PublicBuilds {
             throw new ApiException(BuildErrorCode.BUILD_HERO_NOT_FOUND, "Hero " + heroCode + " was not found.");
         }
 
-        Map<BuildSource, CaptureRow> newest = new EnumMap<>(BuildSource.class);
-        for (var capture : captures.confirmedWithHero(region, hero.id())) {
-            newest.putIfAbsent(capture.getSourceKind(), capture);
+        Map<String, Map<BuildSource, CaptureRow>> newest = new TreeMap<>();
+        for (var capture : captures.confirmedWithHero(hero.id())) {
+            newest.computeIfAbsent(capture.getRegionCode(), market -> new EnumMap<>(BuildSource.class))
+                    .putIfAbsent(capture.getSourceKind(), capture);
         }
-        var chosen = List.copyOf(newest.values());
+        var chosen = List.copyOf(newest.getOrDefault(region, Map.of()).values());
         Map<UUID, List<BuildRow>> rows = new HashMap<>();
         for (var capture : chosen) {
             rows.put(capture.getId(), builds
@@ -85,7 +87,19 @@ public class PublicBuilds {
                     capture.getPatchVariantId() == null ? null : contexts.patchCode(capture.getPatchVariantId()),
                     heroRow.getResult(), merge(rows.get(capture.getId()), loaded, pageUse));
         }).toList();
-        return new BuildViews.HeroBuilds(hero.id(), hero.code(), region, sources);
+        return new BuildViews.HeroBuilds(hero.id(), hero.code(), region, marketsWithBuilds(newest, hero.id()), sources);
+    }
+
+    /** The markets a reader can switch to: those whose newest captures hold a build of the hero. */
+    private List<String> marketsWithBuilds(Map<String, Map<BuildSource, CaptureRow>> newest, UUID heroId) {
+        var ids = newest.values().stream().flatMap(market -> market.values().stream()).map(CaptureRow::getId).toList();
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        var filled = builds.capturesWithBuilds(ids, heroId);
+        return newest.entrySet().stream()
+                .filter(market -> market.getValue().values().stream().anyMatch(row -> filled.contains(row.getId())))
+                .map(Map.Entry::getKey).toList();
     }
 
     private Map<UUID, BuildViews.Usage> usage(Set<UUID> pageIds) {

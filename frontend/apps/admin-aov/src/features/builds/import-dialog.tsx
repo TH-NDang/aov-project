@@ -1,3 +1,4 @@
+import { marketName } from "@aov/ui/lib/locale-text"
 import { CaptureImportDialog } from "@/components/capture-import-dialog"
 import { fetchCaptureSet, type CaptureSummary } from "./builds-api"
 import { useCaptureActions, useCaptureSets } from "./use-builds"
@@ -25,7 +26,7 @@ export function ImportDialog({
       sets={sets}
       importedCodes={captures.map((capture) => capture.code)}
       describe={(set) => ({
-        name: `${set.sourceLabel} (${set.regionCode})`,
+        name: `${set.sourceLabel}, ${marketName(set.regionCode, "vi-VN")}`,
         counts: `${set.heroes} tướng, ${set.builds} bộ, ${set.needsReview} bộ chờ duyệt`,
       })}
       importSet={async (capturedOn) => importSet.mutateAsync(await fetchCaptureSet(capturedOn))}

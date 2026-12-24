@@ -237,7 +237,34 @@ class BuildCaptureIntegrationTest {
         mvc.perform(get(PUBLIC).param("hero", "nobody").param("region", "VN")).andExpect(status().isNotFound());
         mvc.perform(get(PUBLIC).param("hero", "toro").param("region", "VN").param("locale", "vi"))
                 .andExpect(status().isBadRequest());
-        assertThat((List<?>) read("toro", "TH").get("sources")).isEmpty();
+        assertThat(toroBuilds).containsEntry("markets", List.of("VN"));
+        assertThat(read("toro", "TH")).containsEntry("sources", List.of()).containsEntry("markets", List.of("VN"));
+    }
+
+    @Test
+    void publicReadsNameEveryMarketWhoseNewestCaptureHoldsABuildOfTheHero() throws Exception {
+        confirm("vn-pro", "VN", "2026-12-24T03:00:00Z", true);
+        confirm("th-pro", "TH", "2026-12-24T04:00:00Z", true);
+        assertThat(read("toro")).containsEntry("markets", List.of("TH", "VN")).containsEntry("regionCode", "VN");
+        assertThat((List<?>) read("toro", "TH").get("sources")).hasSize(1);
+
+        confirm("th-pro-empty", "TH", "2026-12-25T04:00:00Z", false);
+        assertThat(read("toro")).containsEntry("markets", List.of("VN"));
+    }
+
+    /** Imports and confirms a capture that lists only toro, with its builds or with none found. */
+    private void confirm(String code, String region, String capturedAt, boolean withBuilds) throws Exception {
+        var capture = capture(code);
+        var hero = new HashMap<>(((List<Map<String, Object>>) capture.get("heroes")).getFirst());
+        if (!withBuilds) {
+            hero.put("result", "NO_BUILDS");
+            hero.put("builds", List.of());
+        }
+        capture.put("regionCode", region);
+        capture.put("capturedAt", capturedAt);
+        capture.put("heroes", List.of(hero));
+        var detail = send(post(ADMIN), capture, 201, writer());
+        send(post(ADMIN + "/" + detail.get("id") + "/confirm"), Map.of("expectedVersion", 1), 200, publisher());
     }
 
     @Test
