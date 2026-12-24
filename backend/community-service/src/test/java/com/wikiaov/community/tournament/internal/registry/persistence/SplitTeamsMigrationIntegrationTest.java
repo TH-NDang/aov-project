@@ -73,7 +73,8 @@ class SplitTeamsMigrationIntegrationTest {
                 + "' AND content->>'teamId'='" + TALON + "' AND deleted_at IS NULL")).isEqualTo("2");
         assertThat(value("SELECT count(*) FROM tournament.roster_membership WHERE player_id='" + ON_BOTH
                 + "' AND deleted_at IS NULL")).isEqualTo("1");
-        assertThat(value("SELECT count(*) FROM community.entity_follow WHERE entity_id='" + TALON + "'")).isEqualTo("1");
+        assertThat(value("SELECT count(*) FROM community.entity_follow WHERE entity_id='" + TALON + "'"))
+                .isEqualTo("1");
     }
 
     @Test
@@ -135,7 +136,8 @@ class SplitTeamsMigrationIntegrationTest {
     }
 
     private static void game() throws SQLException {
-        String content = "{\"seriesId\":\"" + FINAL_MATCH + "\",\"number\":1,\"sides\":[{\"side\":\"BLUE\",\"teamId\":\""
+        String content = "{\"seriesId\":\"" + FINAL_MATCH
+                + "\",\"number\":1,\"sides\":[{\"side\":\"BLUE\",\"teamId\":\""
                 + PHANTOM + "\"},{\"side\":\"RED\",\"teamId\":\"" + TALON_BRACKET + "\"}]}";
         String snapshot = "{\"content\":" + content + ",\"series\":" + match(PHANTOM, TALON_BRACKET) + ",\"teams\":{\""
                 + PHANTOM + "\":" + teamContent("saigon-phantom", "Saigon Phantom", "SGP", "") + ",\"" + TALON_BRACKET
@@ -160,7 +162,8 @@ class SplitTeamsMigrationIntegrationTest {
     }
 
     private static void plan() throws SQLException {
-        String entrants = "[{\"teamId\":\"" + TALON_ROSTER + "\"},{\"teamId\":\"" + PHANTOM + "\"},{\"teamId\":\"" + TALON
+        String entrants = "[{\"teamId\":\"" + TALON_ROSTER + "\"},{\"teamId\":\"" + PHANTOM + "\"},{\"teamId\":\""
+                + TALON
                 + "\"},{\"teamId\":\"" + TALON_BRACKET + "\"}]";
         String snapshot = "{\"plan\":{\"entrants\":" + entrants + "},\"teams\":{\"" + TALON + "\":"
                 + teamContent("talon-esports", "Talon Esports", "TLN", "") + ",\"" + TALON_BRACKET + "\":"
