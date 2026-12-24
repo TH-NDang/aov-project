@@ -136,10 +136,16 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
       <PageHead
         tint={team.name}
         lights={[{ src: team.logoUrl, darkSrc: team.logoDarkUrl, at: "left" }]}
-        up={{ to: "/teams", name: text("Đội tuyển", "Teams") }}
+        up={{ to: TEAMS_PATH, name: text("Đội và tuyển thủ", "Teams and players") }}
         mark={
           <span className="pt-mark">
-            <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
+            <StreamImage
+              src={team.logoUrl}
+              darkSrc={team.logoDarkUrl}
+              logo
+              name={team.shortName || team.name}
+              drawn={104}
+            />
           </span>
         }
         kicker={text("Đội tuyển", "Team")}
@@ -147,7 +153,13 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
         title={team.name}
         tag={nameTag(team.name, team.shortName)}
         smallMark={
-          <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
+          <StreamImage
+            src={team.logoUrl}
+            darkSrc={team.logoDarkUrl}
+            logo
+            name={team.shortName || team.name}
+            drawn={104}
+          />
         }
         lines={
           marks.length > 0 && (

@@ -120,7 +120,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
       <PageHead
         tint={player.nickname}
         lights={now ? [{ src: now.team.logoUrl, darkSrc: now.team.logoDarkUrl, at: "left" }] : []}
-        up={{ to: "/players", name: text("Tuyển thủ", "Players") }}
+        up={{ to: TEAMS_PATH, name: text("Đội và tuyển thủ", "Teams and players") }}
         mark={
           <Jersey
             name={player.nickname}

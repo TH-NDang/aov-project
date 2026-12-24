@@ -6,6 +6,7 @@ import { CompetitionClock, StatusBadge } from "../../../components/competition-c
 import { hueOf } from "../../../components/community-ui"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamCircuitMark } from "../../../components/stream-circuit-mark"
+import { StoredPicture } from "../../../components/stored-picture"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { ThemedLogo } from "../../../components/themed-logo"
@@ -126,7 +127,7 @@ function Cloth({ team }: { team: ChampionTeam }) {
   const url = team.logoDarkUrl || team.logoUrl
   return (
     <span className="tn-banner-cloth" data-dyed={!!url || undefined} aria-hidden="true">
-      <span>{url && <img src={url} alt="" decoding="async" loading="lazy" />}</span>
+      <span>{url && <StoredPicture src={url} alt="" decoding="async" loading="lazy" />}</span>
     </span>
   )
 }

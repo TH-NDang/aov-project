@@ -280,7 +280,7 @@ export function Squad({
         lights={[{ src: team?.logoUrl, darkSrc: team?.logoDarkUrl, at: "left" }]}
         className="tn-squad-head"
       >
-        <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
+        <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} drawn={76} />
         <div>
           <h2>
             {/* The card is the team's own: a glance at it would show what the card shows. */}

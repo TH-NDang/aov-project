@@ -11,7 +11,7 @@ import App from "./App"
 import { WikiContextProvider } from "./context/wiki-context"
 import { WikiRouter } from "./context/wiki-address"
 import { capturePrerenderedPage } from "./lib/prerendered-page"
-import { resizedImageUrl } from "./lib/sized-image"
+import { resizedImageUrl } from "@aov/ui/lib/sized-image"
 
 const queryClient = new QueryClient()
 // Catalog queries that opt in through their meta keep their last answer in the browser for the next visit.

@@ -277,6 +277,7 @@ export function PublicCompetitionPage() {
                     logo
                     mark={circuitMarkOf(circuit?.code)}
                     name={tournament.name}
+                    drawn={96}
                   />
                 }
                 tabs={tabRow}

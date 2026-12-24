@@ -23,7 +23,13 @@ export function TeamWall({ view, open }: { view: CompetitionView; open: () => vo
           return (
             <li key={entrant.teamId}>
               <EntityPicture kind="TEAM" id={entrant.teamId}>
-                <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
+                <StreamImage
+                  src={team.logoUrl}
+                  darkSrc={team.logoDarkUrl}
+                  logo
+                  name={team.shortName || team.name}
+                  drawn={72}
+                />
               </EntityPicture>
               <span>
                 <EntityPageLink kind="TEAM" id={entrant.teamId} name={team.name} plain />

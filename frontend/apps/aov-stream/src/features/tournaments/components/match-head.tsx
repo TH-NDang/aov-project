@@ -82,7 +82,7 @@ function DuelTeam({ team, side, fades, won }: { team: HeadTeam; side: "a" | "b";
         <MaybeLogos teams={team.maybe ?? []} className="tn-duel-blank" />
       ) : (
         <EntityPicture kind="TEAM" id={team.teamId}>
-          <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+          <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} drawn={132} />
         </EntityPicture>
       )}
       <span>

@@ -5,6 +5,7 @@ import { usePagePictures } from "../lib/page-pictures"
 import { hueOf } from "./community-ui"
 import { PlayerMark } from "./player-mark"
 import { StreamCircuitMark } from "./stream-circuit-mark"
+import { StoredPicture } from "./stored-picture"
 import { ThemedLogo } from "./themed-logo"
 import "./page-mark.css"
 
@@ -43,12 +44,16 @@ export function PageMark({
   if (url && (kind === "TEAM" || kind === "CIRCUIT"))
     return (
       <span className="pm" data-logo="" style={style}>
-        <ThemedLogo src={url} />
+        <ThemedLogo src={url} drawn={size} />
       </span>
     )
   return (
     <span className="pm" data-initials={!url || undefined} style={style} aria-hidden={!url || undefined}>
-      {url ? <img src={url} alt="" loading="lazy" decoding="async" /> : name.slice(0, 2).toLocaleUpperCase("vi-VN")}
+      {url ? (
+        <StoredPicture src={url} drawn={size} alt="" loading="lazy" decoding="async" />
+      ) : (
+        name.slice(0, 2).toLocaleUpperCase("vi-VN")
+      )}
     </span>
   )
 }

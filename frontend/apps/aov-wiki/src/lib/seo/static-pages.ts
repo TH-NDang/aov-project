@@ -39,7 +39,7 @@ import {
   type WikiLocale,
   type WikiSlugLookup,
 } from "@aov/ui/lib/wiki-routes"
-import { resizedImageUrl, sizedImageSources, type ImageResize } from "../sized-image.ts"
+import { resizedImageUrl, sizedImageSources, type ImageResize } from "@aov/ui/lib/sized-image"
 import { HOME_BANNERS, HOME_BANNER_WIDTH } from "../home-banners.ts"
 import { LINK_MARKETS, LINK_NEEDS, NEED_NAMES, OFFICIAL_LINKS, type LinkMarket } from "../official-links.ts"
 

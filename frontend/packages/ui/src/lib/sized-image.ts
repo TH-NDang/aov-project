@@ -8,7 +8,8 @@
  * free plan makes 5,000 new copies a month; past that `onerror=redirect` sends the reader to the full-size picture.
  * Any other value leaves every address as it is.
  *
- * Either way a copy that cannot be had falls back to the full-size picture: `WikiImage` tries `original` once.
+ * Either way a copy that cannot be had falls back to the full-size picture: `WikiImage` on the Wiki and `StoredPicture`
+ * on Stream try `original` once.
  */
 export type ImageResize = "copies" | "cloudflare" | "off"
 

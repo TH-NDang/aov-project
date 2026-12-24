@@ -103,7 +103,7 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
       <PageHead
         tint={name}
         lights={team?.team ? [{ src: team.team.logoUrl, darkSrc: team.team.logoDarkUrl, at: "left" }] : []}
-        up={{ to: "/people", name: text("Nhân sự", "Staff") }}
+        up={{ to: TEAMS_PATH, name: text("Đội và tuyển thủ", "Teams and players") }}
         mark={<PlayerMark name={name} size={layout === "compact" ? 76 : 104} round />}
         kicker={roles.map(roleName).join(", ")}
         title={name}

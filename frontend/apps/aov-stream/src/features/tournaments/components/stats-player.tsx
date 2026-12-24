@@ -181,9 +181,15 @@ export function StatsPlayer({
       >
         <div className="tn-player-who">
           {person?.photoUrl ? (
-            <StreamImage src={person.photoUrl} name={name} />
+            <StreamImage src={person.photoUrl} name={name} drawn={76} />
           ) : (
-            <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
+            <StreamImage
+              src={team?.logoUrl}
+              darkSrc={team?.logoDarkUrl}
+              logo
+              name={team?.shortName || name}
+              drawn={76}
+            />
           )}
           <div>
             <p className="tn-player-where">

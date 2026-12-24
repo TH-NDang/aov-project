@@ -13,7 +13,7 @@ export function Crest({ team }: { team: Pick<ChampionTeam, "name" | "shortName" 
     <span className="tn-shield" data-ground={light && !dark ? "light" : dark && !light ? "dark" : undefined}>
       <span>
         {dark || light ? (
-          <ThemedLogo src={light} darkSrc={dark} onError={(url) => setFailed((list) => [...list, url])} />
+          <ThemedLogo src={light} darkSrc={dark} drawn={76} onError={(url) => setFailed((list) => [...list, url])} />
         ) : (
           <b aria-hidden="true">{(team.shortName || team.name).slice(0, 3).toLocaleUpperCase("vi-VN")}</b>
         )}
