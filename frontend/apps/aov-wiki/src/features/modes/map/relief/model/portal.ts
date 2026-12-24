@@ -53,9 +53,9 @@ function arm(
     (share, strip) => {
       const within = share >= ribs[0] && share <= ribs[1]
       const step = Math.round(share * steps)
-      const stone: Color = strip === 1 || strip === 2 ? [118, 124, 178] : [164, 172, 204]
+      const stone: Color = strip === 1 || strip === 2 ? [74, 76, 140] : [118, 124, 180]
       const color: Color = within && strip < 2 ? (step % 2 ? [44, 112, 158] : [92, 176, 204]) : stone
-      const tone = within ? 1 : 0.94 + ((step * 37) % 5) * 0.025
+      const tone = within ? 1 : 0.86 + ((step * 37) % 5) * 0.07
       return { color: [color[0] * tone, color[1] * tone, color[2] * tone], paint: PAINT.FACET }
     },
     steps,
@@ -76,15 +76,15 @@ export function gate() {
       )
     })
   // The left arm comes up from the foot, bends over the top and ends in front of the right one.
-  arm(mesh, part(1.1, 0.42, [0.98, 0.96], [0.34, 0.26]), (share) => 0.6 - 0.1 * Math.cos(share * 6), [0.02, 0.2], 26)
-  arm(mesh, part(0.5, -0.03, [1.12, 1.06], [-0.22, -0.1]), (share) => 0.42 + 0.12 * share, [0, 0.12], 20)
+  arm(mesh, part(1.1, 0.42, [0.98, 0.96], [0.34, 0.26]), (share) => 0.44 - 0.12 * Math.cos(share * 7), [0.02, 0.2], 13)
+  arm(mesh, part(0.5, -0.03, [1.12, 1.06], [-0.22, -0.1]), (share) => 0.34 + 0.14 * share, [0, 0.16], 10)
   // Streaks of light turn inwards to the bright middle.
   for (let streak = 0; streak < 13; streak++) {
     const start = streak / 13 + random() * 0.05
     const deep = (random() - 0.5) * 0.2
     sheet(
       mesh,
-      [0, 1, 2, 3, 4].map((step) => ringed(start + step * 0.085, 0.84 - step * 0.135, deep + step * 0.03)),
+      [0, 1, 2, 3, 4].map((step) => ringed(start + step * 0.1, 0.98 - step * 0.17, deep + step * 0.03)),
       (share) => 0.3 * Math.sin(Math.PI * (0.14 + share * 0.8)),
       unit(add(ringed(start, 1), scale(ringed(start, 0), -1))),
       (share) => ({ color: blend([66, 20, 172], [236, 100, 236], share * 0.85 + (streak % 3) * 0.12), glow: 0.6 }),

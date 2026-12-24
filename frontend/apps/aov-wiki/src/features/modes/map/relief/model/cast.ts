@@ -52,7 +52,7 @@ const STAGE: Record<string, (red: boolean) => Cast[]> = {
   "bo-anh-sang": (red) => [{ figure: "firefly", size: 0.62, turn: red ? -110 : 70 }],
   "rong-tieu-lam": () => [{ figure: "hatchling", painted: true }],
   "linh-vu-thu": () => [{ figure: "cub", size: 0.8, turn: -40 }],
-  "cong-dich-chuyen": () => [{ figure: "gate", size: 1.1, turn: -16 }],
+  "cong-dich-chuyen": () => [{ figure: "gate", size: 0.94, turn: -16 }],
   "mat-tinh-linh": () => [{ figure: "spiritEye", painted: "spiritLight" }],
   "goi-mau": () => [{ figure: "heal", painted: "healLight" }],
 }
@@ -84,7 +84,7 @@ const BY_GLYPH: Record<string, (red: boolean) => Cast[]> = {
   ALTAR: (red) => [{ figure: red ? "redAltar" : "blueAltar", painted: true }],
   EYE: () => [{ figure: "spiritEye", painted: "spiritLight" }],
   HEAL: () => [{ figure: "heal", painted: "healLight" }],
-  PORTAL: () => [{ figure: "gate", size: 1.1 }],
+  PORTAL: () => [{ figure: "gate", size: 0.94 }],
 }
 
 export function castOf(object: Pick<MapObject, "code" | "glyph">, red: boolean): Cast[] {
