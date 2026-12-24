@@ -1,4 +1,4 @@
-/* The tier in the head's facts, which a press asks about: dashes under its name say so, as under a worked-out number. */
+/* The tier in the head's facts, which a press asks about, as the mark after it says. */
 .tn-tier-ask {
   display: inline-flex;
   align-items: center;
@@ -10,12 +10,12 @@
   font: inherit;
   cursor: pointer;
 }
-.tn-tier-ask > span:last-child {
-  text-decoration: underline dashed color-mix(in srgb, currentColor 38%, transparent) 1px;
-  text-underline-offset: 4px;
+.tn-tier-pip {
+  margin-left: -1px;
+  opacity: 0.7;
 }
-.tn-tier-ask:is(:hover, [data-state="open"]) > span:last-child {
-  text-decoration-color: currentColor;
+.tn-tier-ask:is(:hover, [data-state="open"]) > .tn-tier-pip {
+  opacity: 1;
 }
 /* What the tier comes from: beside the head, or the phone's sheet. */
 .tn-tier-card {
@@ -56,78 +56,50 @@
   background: var(--hub-raised);
   color: var(--hub-text);
 }
-/* A stretch for every tier, as long as the points it spans, with the event's own mark over them. */
-.tn-tier-scale {
-  position: relative;
-  display: flex;
-  flex-direction: row-reverse;
-  gap: 2px;
-  margin: 18px 0 14px;
-}
-.tn-tier-scale > span {
-  flex: 1 1 0;
-  padding-top: 8px;
-  color: var(--hub-muted);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-  text-align: center;
-  background: linear-gradient(var(--hub-raised), var(--hub-raised)) top / 100% 6px no-repeat;
-}
-.tn-tier-scale > span[data-on] {
-  background-image: linear-gradient(var(--hub-accent), var(--hub-accent));
-  color: var(--hub-text);
-}
-.tn-tier-scale::after {
-  position: absolute;
-  top: -4px;
-  left: calc(var(--points) * 1%);
-  width: 4px;
-  height: 14px;
-  border: 2px solid var(--aov-popover);
-  border-radius: 4px;
-  background: var(--hub-text);
-  box-sizing: content-box;
-  content: "";
-  translate: -50% -2px;
-}
-.tn-tier-card ul {
-  display: grid;
-  gap: 10px;
+/* What gave it its points, then what it lost them to. */
+.tn-tier-card :is(ul, h5) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.tn-tier-card li {
+.tn-tier-why {
   display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: 12px;
+  gap: 16px;
+  margin-top: 16px;
 }
-.tn-tier-card li > b {
-  font-weight: 600;
-}
-.tn-tier-points {
+.tn-tier-why h5 {
+  margin-bottom: 8px;
   color: var(--hub-muted);
   font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 18px;
 }
-.tn-tier-points > strong {
+.tn-tier-why ul {
+  display: grid;
+  gap: 8px;
+}
+.tn-tier-why li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 10px;
+  color: var(--hub-text-soft);
+}
+.tn-tier-why li > svg {
+  margin-top: 2px;
+  color: var(--hub-muted);
+}
+.tn-tier-why [data-gain] li {
   color: var(--hub-text);
-  font-weight: 700;
+  font-weight: 600;
 }
-.tn-tier-card li > small {
-  grid-column: 1 / -1;
+.tn-tier-why [data-gain] li > svg {
+  color: var(--hub-accent);
+}
+.tn-tier-why small {
+  display: block;
   color: var(--hub-muted);
   font-size: 12px;
   line-height: 16px;
-}
-.tn-tier-card li > i {
-  grid-column: 1 / -1;
-  height: 4px;
-  margin-top: 5px;
-  border-radius: 4px;
-  background: linear-gradient(var(--hub-accent), var(--hub-accent)) left / calc(var(--share) * 100%) 100% no-repeat
-    var(--hub-raised);
 }
 .tn-tier-card .tn-tier-foot {
   margin-top: 14px;
