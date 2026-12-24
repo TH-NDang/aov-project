@@ -26,10 +26,17 @@ public class PublishedMatches {
                       'resolved', part.resolved,
                       'teams', (SELECT jsonb_object_agg(team.key, jsonb_build_object(
                                          'region', team.value->'region', 'country', team.value->'country'))
-                                  FROM jsonb_each(part.teams) AS team)) AS text)
+                                  FROM jsonb_each(part.teams) AS team),
+                      'starters', (SELECT jsonb_object_agg(roster."teamId", roster.players)
+                                     FROM (SELECT line."teamId", jsonb_agg(line."playerId") AS players
+                                             FROM jsonb_to_recordset(coalesce(part.rosters, '[]'))
+                                                  AS line("teamId" text, "playerId" text, status text)
+                                            WHERE line.status = 'ACTIVE' AND line."teamId" IS NOT NULL
+                                              AND line."playerId" IS NOT NULL
+                                            GROUP BY line."teamId") AS roster)) AS text)
           FROM tournament.competition_plan p
          CROSS JOIN LATERAL jsonb_to_record(p.published_snapshot)
-               AS part(tournament jsonb, plan jsonb, teams jsonb, resolved jsonb)
+               AS part(tournament jsonb, plan jsonb, teams jsonb, rosters jsonb, resolved jsonb)
          WHERE p.published_at IS NOT NULL AND p.id = ANY(CAST(:ids AS uuid[]))
         """;
 
@@ -37,13 +44,17 @@ public class PublishedMatches {
     private static final String GAMES = """
         SELECT CAST(jsonb_build_object('id', g.id, 'seriesId', content."seriesId", 'number', content.number,
                       'winner', content.winner,
-                      'sides', (SELECT jsonb_agg(jsonb_build_object('side', s.side, 'teamId', s."teamId", 'heroes', (
+                      'sides', (SELECT jsonb_agg(jsonb_build_object('side', s.side, 'teamId', s."teamId",
+                                         'bans', jsonb_path_query_array(s.bans, '$[*].id ? (@ != null)'),
+                                         'players', jsonb_path_query_array(s.participants,
+                                                                           '$[*].playerId ? (@ != null)'),
+                                         'heroes', (
                                          SELECT jsonb_agg(CASE WHEN p.hero->>'id' IS NULL
                                                           THEN jsonb_build_object('name', p.hero->'name')
                                                           ELSE jsonb_build_object('id', p.hero->'id') END)
                                            FROM jsonb_to_recordset(s.participants) AS p(hero jsonb))))
                                   FROM jsonb_to_recordset(content.sides)
-                                       AS s(side text, "teamId" text, participants jsonb))) AS text)
+                                       AS s(side text, "teamId" text, bans jsonb, participants jsonb))) AS text)
           FROM tournament.game g
          CROSS JOIN LATERAL jsonb_to_record(g.published_snapshot) AS part(content jsonb)
          CROSS JOIN LATERAL jsonb_to_record(part.content)

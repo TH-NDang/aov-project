@@ -64,6 +64,7 @@ class MatchForecastApiIntegrationTest {
         api = new ApiCalls(mvc, json);
         competition = CompetitionFixture.draft(api);
         second = competition.series(SECOND_DAY);
+        competition.newcomers("RED");
         competition.publish(List.of(competition.match("M1", competition.seriesId(), FIRST_DAY),
                 competition.match("M2", second, SECOND_DAY)));
         competition.game().pick("BLUE", 0, FLORENTINO).wonBy("BLUE").publish();
@@ -91,6 +92,17 @@ class MatchForecastApiIntegrationTest {
         assertThat(forecast.path("games").get(0).path("number").asInt()).isEqualTo(1);
         assertThat(forecast.path("games").get(0).has("id")).isFalse();
         assertThat(forecast.has("winnerId")).isFalse();
+    }
+
+    /** The side that won also has the players who played before: those of the other one are new. */
+    @Test
+    void aMatchTellsWhichFactorsSpeakForWhom() throws Exception {
+        var factors = forecast().path("factors");
+
+        assertThat(factors.valueStream().map(factor -> factor.path("factor").asString()))
+                .containsExactly("RESULTS", "FORM", "EXPERIENCE");
+        assertThat(factors.valueStream().map(factor -> factor.path("push").asDouble()))
+                .allSatisfy(push -> assertThat(push).isPositive());
     }
 
     @Test

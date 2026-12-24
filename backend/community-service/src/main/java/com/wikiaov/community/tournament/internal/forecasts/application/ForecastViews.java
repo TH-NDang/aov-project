@@ -1,6 +1,7 @@
 package com.wikiaov.community.tournament.internal.forecasts.application;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.wikiaov.community.tournament.internal.forecasts.domain.Lead.Factor;
 import com.wikiaov.community.tournament.internal.forecasts.domain.Outlook.ScoreChance;
 import java.util.List;
 import java.util.UUID;
@@ -57,8 +58,9 @@ public final class ForecastViews {
     }
 
     /**
-     * What was to be expected before the match, what is to be expected now while it is being played, and how each game
-     * changed that. The next game of an open match stands last in {@code games}, without an id until it is recorded.
+     * What was to be expected before the match and which factors made it so, what is to be expected now while it is being
+     * played, and how each game changed that. A factor that says nothing about the match is left out. The next game of an
+     * open match stands last in {@code games}, without an id until it is recorded.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record MatchForecast(
@@ -69,9 +71,17 @@ public final class ForecastViews {
             int gamesB,
             boolean fewGames,
             Expected before,
+            List<FactorPush> factors,
             @Nullable Expected now,
             List<GameForecast> games,
             @Nullable UUID winnerId
+    ) {
+    }
+
+    /** How much a factor moves the chance of team A to win the match; below 0 it speaks for team B. */
+    public record FactorPush(
+            Factor factor,
+            double push
     ) {
     }
 

@@ -12,18 +12,20 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A published competition cut down to what forecasts read: its matches with the teams and scores they have now, and
- * where its teams come from.
+ * where its teams come from. {@code starters} are the players each team names as its first line-up.
  */
 public record ForecastCompetition(
         UUID id,
         @Nullable CompetitionType type,
         @Nullable LocalDate startsOn,
         Map<UUID, Origin> teams,
+        Map<UUID, List<UUID>> starters,
         List<Match> matches,
         List<Resolved> resolved
 ) {
     public ForecastCompetition {
         teams = teams == null ? Map.of() : Map.copyOf(teams);
+        starters = starters == null ? Map.of() : Map.copyOf(starters);
         matches = matches == null ? List.of() : List.copyOf(matches);
         resolved = resolved == null ? List.of() : List.copyOf(resolved);
     }
@@ -57,5 +59,9 @@ public record ForecastCompetition(
         var origin = teams.get(teamId);
 
         return origin == null ? null : origin.plays();
+    }
+
+    List<UUID> startersOf(UUID teamId) {
+        return starters.getOrDefault(teamId, List.of());
     }
 }

@@ -8,6 +8,7 @@ import { matchSides } from "../../../lib/match-schedule"
 import { matchForecastQuery } from "../../../lib/tournament-api"
 import { ChanceBar } from "./forecast-bar"
 import { ForecastDraft } from "./forecast-draft"
+import { ForecastFactors } from "./forecast-factors"
 import { ForecastGames } from "./forecast-games"
 import { ForecastScores } from "./forecast-scores"
 import type { Match } from "./use-match"
@@ -19,8 +20,8 @@ function useHelp({ recent }: MatchForecastAnswer) {
   const often = recent.total ? Math.round((recent.right / recent.total) * 100) : null
   return [
     text(
-      "Máy chỉ xem các ván đã đấu trước trận này: thắng đội mạnh được cộng nhiều, ván cũ dần mất giá trị. Cấm chọn xong, máy tính thêm sức mạnh của 10 tướng ở các giải.",
-      "Made only from the games played before this match: beating a strong team counts for more, and old games fade. Once the draft is done, the strength of the 10 heroes in tournaments is added.",
+      "Máy chỉ xem các ván đã đấu trước trận này: thành tích của hai đội, phong độ tháng gần đây và kinh nghiệm của tuyển thủ. Cấm chọn xong, máy tính thêm 10 tướng: thắng nhiều hay ít, đang được các đội tranh nhau hay không.",
+      "Made only from the games played before this match: the results of both teams, their form of the last month and the experience of their players. Once the draft is done, the 10 heroes count too: how much they win, and how much teams want them now.",
     ),
     often != null &&
       text(
@@ -103,6 +104,7 @@ function Forecast({ match, answer }: { match: Match; answer: MatchForecastAnswer
               </Tip>
             )}
           </p>
+          <ForecastFactors teams={teams} factors={forecast.factors} />
         </div>
         <ForecastScores
           teams={teams}

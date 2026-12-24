@@ -1,6 +1,7 @@
 package com.wikiaov.community.tournament.internal.forecasts.application;
 
 import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.Expected;
+import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.FactorPush;
 import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.GameForecast;
 import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.HeroPush;
 import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.MatchChance;
@@ -41,7 +42,7 @@ final class ForecastAnswers {
         var course = Course.of(forecast);
 
         return new MatchForecast(forecast.key(), forecast.teamAId(), forecast.teamBId(), forecast.gamesA(),
-                forecast.gamesB(), forecast.fewGames(), course.before, course.now, course.games,
+                forecast.gamesB(), forecast.fewGames(), course.before, factors(forecast), course.now, course.games,
                 forecast.winnerId());
     }
 
@@ -105,6 +106,16 @@ final class ForecastAnswers {
         return new GameForecast(game.id(), number, a, b, match, chance, rounded(outlook.game(game.draft())),
                 pushes(outlook, game.draft(), game.heroesA(), 1), pushes(outlook, game.draft(), game.heroesB(), -1),
                 game.winnerId());
+    }
+
+    /** What each factor moves: the chance as it was against the chance were the teams alike in that alone. */
+    private static List<FactorPush> factors(Forecast forecast) {
+        double chance = forecast.outlook().match(forecast.bestOf(), 0, 0, 0);
+
+        return forecast.lead().parts().entrySet().stream().filter(part -> part.getValue() != 0)
+                .map(part -> new FactorPush(part.getKey(),
+                        rounded(chance - forecast.without(part.getValue()).match(forecast.bestOf(), 0, 0, 0))))
+                .toList();
     }
 
     /** What each hero moves: the chance with the whole draft against the chance were the hero an average one. */

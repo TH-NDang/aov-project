@@ -89,6 +89,15 @@ public final class CompetitionFixture {
         return players.get(side).get(seat);
     }
 
+    /** Names players nobody saw before as the first line-up of a side. */
+    public void newcomers(String side) throws Exception {
+        for (var lane : LANES) {
+            String player = record("players", Map.of("code", code("player"), "nickname", lane + UUID.randomUUID()));
+            record("roster-memberships", Map.of("tournamentId", id, "teamId", teams.get(side), "playerId", player,
+                    "lane", lane, "status", "ACTIVE"));
+        }
+    }
+
     public void publish() throws Exception {
         publish(List.of());
     }

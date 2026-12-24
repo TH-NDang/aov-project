@@ -28,6 +28,12 @@ export type ScoreChance = { a: number; b: number; chance: number }
 /** The chance to win the match, and that of every score it may still end with. */
 export type ExpectedMatch = { chance: number; scores: ScoreChance[] }
 
+/**
+ * How much a factor moves the chance of team A to win the match, below 0 where it speaks for team B: every result so far
+ * with those of its region abroad, the last weeks, and the games the players have behind them.
+ */
+export type FactorPush = { factor: "RESULTS" | "FORM" | "EXPERIENCE"; push: number }
+
 /** How much a hero moves the chance of its own team in the game, such as 0.03 for three points in a hundred. */
 export type HeroPush = { heroId: string; push: number }
 
@@ -48,7 +54,10 @@ export type GameForecast = {
   winnerId?: string
 }
 
-/** What was to be expected before the match, what is now while it is played, and each game; an open one's next is last. */
+/**
+ * What was to be expected before the match and the factors that made it so, what is now while it is played, and each game;
+ * an open one's next is last.
+ */
 export type MatchForecast = {
   key: string
   teamAId: string
@@ -57,6 +66,7 @@ export type MatchForecast = {
   gamesB: number
   fewGames: boolean
   before: ExpectedMatch
+  factors: FactorPush[]
   now?: ExpectedMatch
   games: GameForecast[]
   winnerId?: string

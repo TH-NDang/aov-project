@@ -1,5 +1,6 @@
 package com.wikiaov.community.tournament.internal.forecasts.domain;
 
+import com.wikiaov.community.tournament.internal.forecasts.domain.ForecastGame.Lineup;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.Match;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionResults.Resolved;
 import java.time.Instant;
@@ -15,6 +16,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -25,6 +27,7 @@ import org.jspecify.annotations.Nullable;
 public final class ForecastWalk {
     private final Map<UUID, List<ForecastGame>> games;
     private final Strengths strengths = new Strengths();
+    private final Experience experience = new Experience();
     private final List<Forecast> forecasts = new ArrayList<>();
 
     private ForecastWalk(Collection<ForecastGame> games) {
@@ -53,13 +56,6 @@ public final class ForecastWalk {
             Resolved result,
             Instant at
     ) {
-        Contender a() {
-            return new Contender(result.teamAId(), competition.regionOf(result.teamAId()));
-        }
-
-        Contender b() {
-            return new Contender(result.teamBId(), competition.regionOf(result.teamBId()));
-        }
     }
 
     /**
@@ -85,8 +81,8 @@ public final class ForecastWalk {
     }
 
     private void meet(Meeting meeting) {
-        var a = meeting.a();
-        var b = meeting.b();
+        var a = contender(meeting.competition, meeting.result.teamAId());
+        var b = contender(meeting.competition, meeting.result.teamBId());
         var before = strengths.meeting(a, b, meeting.at);
         var played = play(meeting, a, b);
 
@@ -96,6 +92,11 @@ public final class ForecastWalk {
                     b.teamId(), meeting.match.bestOf(), before.lead(), before.variance(), before.gamesA(),
                     before.gamesB(), played, winner(meeting, played)));
         }
+    }
+
+    private Contender contender(ForecastCompetition competition, UUID teamId) {
+        return new Contender(teamId, competition.regionOf(teamId),
+                experience.of(teamId, competition.startersOf(teamId)));
     }
 
     /** Learns from the recorded games of a match, and from those only its score tells of. */
@@ -108,13 +109,15 @@ public final class ForecastWalk {
                 continue;
             }
             boolean drafted = lineupA.complete() && lineupB.complete();
-            var heroesA = drafted ? lineupA.known() : List.<UUID>of();
-            var heroesB = drafted ? lineupB.known() : List.<UUID>of();
+            var draft = drafted ? new Draft(lineupA.known(), lineupB.known(), bans(lineupA, lineupB)) : Draft.UNKNOWN;
             var winner = game.winnerId();
             played.add(new Forecast.Played(game.id(), Objects.requireNonNull(game.number()),
-                    strengths.of(heroesA, meeting.at), strengths.of(heroesB, meeting.at), drafted, winner));
+                    strengths.of(draft.heroesA(), meeting.at), strengths.of(draft.heroesB(), meeting.at), drafted,
+                    winner));
             if (winner != null) {
-                strengths.learn(a, b, heroesA, heroesB, meeting.at, winner.equals(a.teamId()));
+                strengths.learn(a, b, draft, meeting.at, winner.equals(a.teamId()));
+                experience.learn(lineupA);
+                experience.learn(lineupB);
             }
         }
 
@@ -123,6 +126,10 @@ public final class ForecastWalk {
             learnUnrecorded(meeting, a, b, played, b, meeting.result.scoreB());
         }
         return List.copyOf(played);
+    }
+
+    private static List<UUID> bans(Lineup a, Lineup b) {
+        return Stream.concat(a.bans().stream(), b.bans().stream()).toList();
     }
 
     private void learnUnrecorded(Meeting meeting, Contender a, Contender b, List<Forecast.Played> played,

@@ -3,6 +3,7 @@ import { test } from "node:test"
 import type { GameForecast, MatchForecast } from "@aov/community-contracts"
 import {
   draftLean,
+  factorLean,
   favourite,
   forecastRight,
   gameChance,
@@ -30,6 +31,7 @@ const match = (more: Partial<MatchForecast> = {}): MatchForecast => ({
   teamAId: "a",
   teamBId: "b",
   before: { chance: 0.6, scores: [] },
+  factors: [],
   games: [],
   gamesA: 40,
   gamesB: 40,
@@ -71,6 +73,12 @@ test("a draft leans by the points the two chances differ in as shown", () => {
   assert.deepEqual(draftLean(game(1, 0.58, { drafted: 0.52 })), { side: "b", points: 6 })
   assert.deepEqual(draftLean(game(1, 0.496, { drafted: 0.514 })), { side: "a", points: 1 })
   assert.equal(draftLean(game(1, 0.501, { drafted: 0.504 })), null)
+})
+
+test("a factor speaks for the team it moves the chance towards, from half a point on", () => {
+  assert.deepEqual(factorLean(0.052), { side: "a", points: 5 })
+  assert.deepEqual(factorLean(-0.006), { side: "b", points: 1 })
+  assert.equal(factorLean(-0.004), null)
 })
 
 test("a hero's part is told in whole points, never as minus zero", () => {

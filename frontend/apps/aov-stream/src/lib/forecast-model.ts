@@ -39,6 +39,12 @@ export function draftLean(game: GameForecast): { side: Slot; points: number } | 
   return points ? { side: points > 0 ? "a" : "b", points: Math.abs(points) } : null
 }
 
+/** Which team a factor speaks for and by how many points; none when it moves less than one. */
+export function factorLean(push: number): { side: Slot; points: number } | null {
+  const points = Math.round(Math.abs(push) * 100)
+  return points ? { side: push > 0 ? "a" : "b", points } : null
+}
+
 /** What a hero gives its own team, in whole points: +2, 0 or -1. */
 export function pushPoints(pushes: HeroPush[], heroId: string | null | undefined) {
   const push = pushes.find((hero) => hero.heroId === heroId)

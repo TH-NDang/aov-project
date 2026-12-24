@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -32,7 +33,9 @@ class ForecastWalkTest {
     private static final Map<UUID, Origin> TEAMS = Map.of(SAIGON, new Origin(null, "VN"), HANOI,
             new Origin(null, "VN"), DANANG, new Origin(CompetitiveRegion.VN, null), BANGKOK, new Origin(null, "TH"),
             PHUKET, new Origin(null, "TH"));
-    private static final List<UUID> HEROES = IntStream.range(0, 10).mapToObj(hero -> UUID.randomUUID()).toList();
+    private static final List<UUID> HEROES = some(10);
+    private static final List<UUID> VETERANS = some(5);
+    private static final List<UUID> NEWCOMERS = some(5);
 
     private final Schedule schedule = new Schedule(CompetitionType.LEAGUE);
 
@@ -53,7 +56,7 @@ class ForecastWalkTest {
     void aMatchIsForecastFromThoseBeforeItAlone() {
         schedule.match("first", SAIGON, HANOI).endsWith(3, 0);
         schedule.match("second", SAIGON, HANOI);
-        double before = only(schedule.forecasts()).lead();
+        var before = only(schedule.forecasts()).lead();
 
         schedule.match("second").endsWith(0, 3);
         schedule.match("third", SAIGON, HANOI).endsWith(0, 3);
@@ -62,7 +65,7 @@ class ForecastWalkTest {
         assertThat(forecasts).extracting(Forecast::key).containsExactly("second", "third");
         assertThat(forecasts.getFirst().lead()).isEqualTo(before);
         assertThat(forecasts.getFirst().right()).isFalse();
-        assertThat(forecasts.getLast().lead()).isLessThan(before);
+        assertThat(forecasts.getLast().lead().total()).isLessThan(before.total());
     }
 
     @Test
@@ -125,6 +128,68 @@ class ForecastWalkTest {
     }
 
     @Test
+    void aHeroTeamsBanOftenAddsMoreThanOneNobodyWants() {
+        var feared = UUID.randomUUID();
+        var first = schedule.match("first", SAIGON, HANOI);
+        for (int number = 1; number <= 5; number++) {
+            first.banning(feared).game(number, some(5), some(5), number % 2 == 1 ? SAIGON : HANOI);
+        }
+        var picks = new ArrayList<>(List.of(feared));
+        picks.addAll(some(4));
+        schedule.match("second", SAIGON, HANOI).game(1, picks, some(5), null);
+
+        var heroes = only(schedule.forecasts()).played().getFirst().heroesA();
+
+        assertThat(heroes.getFirst().strength()).isPositive();
+        assertThat(heroes.subList(1, 5)).allSatisfy(hero -> assertThat(hero.strength()).isNegative());
+    }
+
+    @Test
+    void aRunOfWinsIsFormForSomeWeeksAndThenOnlyAResult() {
+        schedule.match("first", SAIGON, HANOI).endsWith(3, 0);
+        schedule.match("soon", SAIGON, HANOI, START.plus(3, ChronoUnit.DAYS));
+        schedule.match("late", SAIGON, HANOI, START.plus(120, ChronoUnit.DAYS));
+
+        var soon = schedule.forecasts().getFirst().lead();
+        var late = schedule.forecasts().getLast().lead();
+
+        assertThat(soon.form()).isPositive();
+        assertThat(late.form()).isPositive().isLessThan(soon.form() / 10);
+        assertThat(late.results()).isEqualTo(soon.results());
+    }
+
+    @Test
+    void playersWithMoreGamesBehindThemSpeakForTheirTeam() {
+        var first = schedule.match("first", SAIGON, HANOI);
+        first.playedBy(VETERANS, NEWCOMERS.subList(0, 2)).game(1, some(5), some(5), SAIGON);
+        first.playedBy(VETERANS, NEWCOMERS.subList(2, 4)).game(2, some(5), some(5), HANOI);
+        schedule.starters.put(HANOI, VETERANS);
+        schedule.starters.put(SAIGON, NEWCOMERS);
+        schedule.match("second", SAIGON, HANOI);
+
+        assertThat(only(schedule.forecasts()).lead().experience()).isNegative();
+    }
+
+    @Test
+    void withoutARosterTheLastLineUpTells() {
+        var first = schedule.match("first", SAIGON, DANANG);
+        first.playedBy(VETERANS, some(5)).game(1, some(5), some(5), SAIGON);
+        first.playedBy(VETERANS, some(5)).game(2, some(5), some(5), DANANG);
+        schedule.match("second", SAIGON, DANANG);
+
+        assertThat(only(schedule.forecasts()).lead().experience()).isPositive();
+    }
+
+    @Test
+    void playersNobodyWroteDownTellNothing() {
+        var first = schedule.match("first", SAIGON, HANOI);
+        first.playedBy(VETERANS.subList(0, 2), List.of()).game(1, some(5), some(5), SAIGON);
+        schedule.match("second", SAIGON, HANOI);
+
+        assertThat(only(schedule.forecasts()).lead().experience()).isZero();
+    }
+
+    @Test
     void theRecordedGamesAndTheScoreAreNotCountedTwice() {
         var first = schedule.match("first", SAIGON, HANOI);
         first.game(1, HEROES.subList(0, 5), HEROES.subList(5, 10), SAIGON);
@@ -165,6 +230,10 @@ class ForecastWalkTest {
         assertThat(only(schedule.forecasts()).right()).isTrue();
     }
 
+    private static List<UUID> some(int count) {
+        return IntStream.range(0, count).mapToObj(one -> UUID.randomUUID()).toList();
+    }
+
     private static Forecast only(List<Forecast> forecasts) {
         assertThat(forecasts).hasSize(1);
 
@@ -175,6 +244,7 @@ class ForecastWalkTest {
     private static final class Schedule {
         private final CompetitionType type;
         private final List<Planned> matches = new ArrayList<>();
+        private final Map<UUID, List<UUID>> starters = new HashMap<>();
 
         Schedule(CompetitionType type) {
             this.type = type;
@@ -196,7 +266,8 @@ class ForecastWalkTest {
 
         List<Forecast> forecasts() {
             var competition = new ForecastCompetition(UUID.randomUUID(), type, LocalDate.parse("2026-01-01"), TEAMS,
-                    matches.stream().map(Planned::planned).toList(), matches.stream().map(Planned::resolved).toList());
+                    starters, matches.stream().map(Planned::planned).toList(),
+                    matches.stream().map(Planned::resolved).toList());
 
             return ForecastWalk.of(List.of(competition),
                     matches.stream().flatMap(match -> match.games.stream()).toList());
@@ -210,6 +281,9 @@ class ForecastWalkTest {
         private final @Nullable Instant at;
         private final UUID seriesId = UUID.randomUUID();
         private final List<ForecastGame> games = new ArrayList<>();
+        private List<UUID> bans = List.of();
+        private List<UUID> playersA = List.of();
+        private List<UUID> playersB = List.of();
         private int bestOf = 5;
         private @Nullable Integer scoreA;
         private @Nullable Integer scoreB;
@@ -230,12 +304,27 @@ class ForecastWalkTest {
             scoreB = b;
         }
 
+        /** Bans a hero from the games added from now on. */
+        Planned banning(UUID hero) {
+            bans = List.of(hero);
+
+            return this;
+        }
+
+        /** Seats players in the games added from now on. */
+        Planned playedBy(List<UUID> a, List<UUID> b) {
+            playersA = a;
+            playersB = b;
+
+            return this;
+        }
+
         /** The second team plays on the blue side, as sides change from game to game. */
         void game(int number, List<UUID> heroesA, List<UUID> heroesB, @Nullable UUID winner) {
             games.add(new ForecastGame(UUID.randomUUID(), seriesId, number,
                     winner == null ? null : winner.equals(b) ? Side.BLUE : Side.RED,
-                    List.of(new Lineup(Side.BLUE, b, selections(heroesB)),
-                            new Lineup(Side.RED, a, selections(heroesA)))));
+                    List.of(new Lineup(Side.BLUE, b, selections(heroesB), bans, playersB),
+                            new Lineup(Side.RED, a, selections(heroesA), List.of(), playersA))));
         }
 
         Match planned() {

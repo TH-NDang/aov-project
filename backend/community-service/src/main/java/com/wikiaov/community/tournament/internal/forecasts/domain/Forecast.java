@@ -18,7 +18,7 @@ public record Forecast(
         UUID teamAId,
         UUID teamBId,
         int bestOf,
-        double lead,
+        Lead lead,
         double variance,
         int gamesA,
         int gamesB,
@@ -48,7 +48,12 @@ public record Forecast(
     }
 
     public Outlook outlook() {
-        return Outlook.of(lead, variance);
+        return Outlook.of(lead.total(), variance);
+    }
+
+    /** What would be to expect of the match had a part of the lead not been there. */
+    public Outlook without(double part) {
+        return Outlook.of(lead.total() - part, variance);
     }
 
     public boolean fewGames() {
@@ -56,7 +61,7 @@ public record Forecast(
     }
 
     public UUID favouriteId() {
-        return lead >= 0 ? teamAId : teamBId;
+        return lead.total() >= 0 ? teamAId : teamBId;
     }
 
     /** The match is decided and the team ahead before it won. */

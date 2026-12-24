@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-/** A published game whose draft is done, cut down to what forecasts read: who picked which heroes and who won. */
+/** A published game whose draft is done, cut down to what forecasts read: who played which heroes and who won. */
 public record ForecastGame(
         UUID id,
         UUID seriesId,
@@ -21,14 +21,21 @@ public record ForecastGame(
         sides = sides == null ? List.of() : List.copyOf(sides);
     }
 
-    /** The heroes a team plays, each null while nobody could tell which hero it is. */
+    /**
+     * The heroes a team plays, each null while nobody could tell which hero it is, the heroes of the wiki it banned, and
+     * the players that are known.
+     */
     public record Lineup(
             Side side,
             UUID teamId,
-            List<@Nullable Selection> heroes
+            List<@Nullable Selection> heroes,
+            List<UUID> bans,
+            List<UUID> players
     ) {
         public Lineup {
             heroes = heroes == null ? List.of() : heroes;
+            bans = bans == null ? List.of() : List.copyOf(bans);
+            players = players == null ? List.of() : List.copyOf(players);
         }
 
         /** Every seat has a hero, also one the wiki does not know yet. */
