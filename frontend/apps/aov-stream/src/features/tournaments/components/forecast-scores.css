@@ -1,0 +1,77 @@
+/* How likely each final score is: columns that mirror each other, the first team's wins on the left. */
+.tn-ends {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 6px;
+}
+.tn-ends-label {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-ends-scores {
+  display: grid;
+  height: 116px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-ends-scores > li {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  border-radius: 6px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-ends-scores > li > b {
+  align-self: end;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+/* The column grows from the line its score stands under. */
+.tn-ends-scores > li > i {
+  width: min(100% - 4px, 36px);
+  height: max(2px, calc(var(--height) * 58px));
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--hub-muted) 45%, var(--hub-sunken));
+}
+.tn-ends-scores > li[data-ahead] > i {
+  background: var(--hub-accent);
+}
+.tn-ends-scores > li > span:last-child {
+  width: 100%;
+  border-top: 1px solid var(--hub-border-strong);
+  padding-top: 3px;
+  text-align: center;
+}
+/* The score the match came to. */
+.tn-ends-scores > li[data-real] {
+  background: var(--hub-raised);
+  box-shadow: 0 0 0 1px var(--hub-border-strong);
+  color: var(--hub-text);
+  font-weight: 700;
+}
+.tn-ends-scores > li[data-real] > b {
+  color: var(--hub-text);
+  font-weight: 700;
+}
+.tn-ends-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
