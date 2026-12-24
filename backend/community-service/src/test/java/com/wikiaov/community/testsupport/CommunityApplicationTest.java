@@ -17,7 +17,8 @@ import org.springframework.context.annotation.Import;
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @DockerBacked
-@SpringBootTest(properties = {"community.video-library.enabled=false", "community.tournament-updates.enabled=false"})
+@SpringBootTest(properties = {"community.video-library.enabled=false", "community.tournament-updates.enabled=false",
+        "community.match-forecasts.prepare=false"})
 @AutoConfigureMockMvc
 @Import(PostgresTestConfiguration.class)
 public @interface CommunityApplicationTest {

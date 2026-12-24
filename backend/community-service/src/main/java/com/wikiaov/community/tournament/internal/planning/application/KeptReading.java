@@ -10,18 +10,18 @@ import org.jspecify.annotations.Nullable;
  * An answer worked out from every published competition, kept in memory until one of them is published or withdrawn, or
  * until the day turns. Requests that arrive during a reading wait for it without a database connection of their own.
  */
-final class KeptReading<T> {
+public final class KeptReading<T> {
     private final Supplier<String> publications;
     private final Function<LocalDate, T> read;
     private volatile @Nullable Kept<T> kept;
 
     /** {@code publications} names what is published now; {@code read} works the answer out as of a day. */
-    KeptReading(Supplier<String> publications, Function<LocalDate, T> read) {
+    public KeptReading(Supplier<String> publications, Function<LocalDate, T> read) {
         this.publications = publications;
         this.read = read;
     }
 
-    T get() {
+    public T get() {
         var today = LocalDate.now(ZoneOffset.UTC);
         var now = publications.get();
         var known = kept;
