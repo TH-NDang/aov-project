@@ -30,17 +30,18 @@ liệu của khu vực đó, và phần lớn trang sẽ trống. Chủ dự án
   trong danh sách nào là chưa ai kiểm tra, và Wiki không nói gì về nó.
 - **Nhãn trên Wiki:** "Chưa có ở Việt Nam" khi thị trường đang đọc là `NOT_RELEASED`. "Chỉ có ở Việt Nam" chỉ khi cả ba thị
   trường còn lại đều đã xác nhận là chưa có, vì thiếu dữ liệu không phải là bằng chứng.
-- **Nguồn dữ liệu (V125):** Đài Loan từ bài chính thức `moba.garena.tw` (47 tướng). Thái Lan (115 tướng) và Indonesia (117
-  tướng) không có bài công bố giá, nên đọc từ cửa hàng trong game ngày 24/12/2026, lấy giá gốc khi thẻ đang giảm giá. Tướng
-  tài khoản đã có thì cửa hàng ẩn giá, nên các mốc đó để trống.
+- **Nguồn dữ liệu (V125):** đọc từ cửa hàng trong game của từng nơi ngày 24/12/2026: Thái Lan 115 tướng, Đài Loan 116,
+  Indonesia 117, lấy giá gốc khi thẻ đang giảm giá. Tướng tài khoản đã có thì cửa hàng ẩn giá, nên các mốc đó để trống. 47
+  giá Đài Loan có trong bài chính thức `moba.garena.tw`, khớp với game cả 47, và mốc giữ link bài đó.
+- **Chỉ một loại tiền:** Đài Loan bán năm tướng bằng vàng hoặc đá quý thay cho quân huy, và bán Lữ Bố chỉ bằng quân huy.
+  Mốc chỉ ghi loại tiền có thật; đá quý nằm trong ghi chú vì Wiki chưa có loại tiền này.
 - **Việt Nam được đối chiếu lại cùng ngày:** tài khoản đã có mọi tướng nên cửa hàng ẩn giá, nhưng vẫn xếp theo giá. Hai cách
   xếp (vàng, quân huy) khớp với mọi giá đang lưu và xác định thêm giá của 8 tướng nằm giữa các tướng cùng giá.
 
 ## Đánh đổi
 
-- Giá Đài Loan là giá niêm yết vào ngày bài đăng. Giá đổi sau đó mà không có bài thì Wiki chậm hơn game; mốc mới sửa được
-  trong Admin.
-- Tên Đài Loan của Stuart chỉ khớp theo âm và ngày ra mắt, nên mốc đó để `needs_review` và chưa hiện ra Wiki.
+- Giá là giá trong game vào ngày 24/12/2026. Cửa hàng đổi giá sau đó thì Wiki chậm hơn game cho tới khi có mốc mới trong
+  Admin; không có nguồn nào để tự cập nhật.
 - Trang chi tiết tướng đọc giá của mọi thị trường trong một lần, nhiều hơn vài dòng so với trước. `GET /hero-prices` vẫn chỉ
   trả một thị trường, nên thư viện và cách xếp theo giá không đổi.
 - Sự kiện, trang bị và số liệu của khu vực khác không thuộc quyết định này.

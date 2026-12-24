@@ -610,7 +610,7 @@ Giá và cách nhận đi theo cửa hàng trong game, không đi theo patch, n�
 
 Dòng `needs_review = true` không hiện ra API public cho tới khi biên tập viên xác nhận. V052 nhập dữ liệu đọc từ ảnh cửa hàng ngày 2026-09-16.
 
-`NOT_RELEASED` (V124, [ADR-072](adr/ADR-072-gia-va-trang-phuc-theo-khu-vuc.md)) nói thị trường chưa từng có tướng hay trang phục đó. `NOT_OPEN` là hiện không bán, còn không có dòng là chưa ai kiểm tra; ba điều này không thay nhau. Với trang phục, `UNKNOWN` nghĩa là có ở thị trường đó nhưng chưa rõ cách nhận. `source_url` là trang mà mốc dựa vào. V125 nhập giá niêm yết của 47 tướng ở Đài Loan từ bài chính thức (một mốc còn chờ xem lại), của Thái Lan và Indonesia đọc trong cửa hàng của game ngày 24/12/2026, 8 giá Việt Nam còn thiếu, và cách nhận trang phục của Dolia, Erin ở ba khu vực đó.
+`NOT_RELEASED` (V124, [ADR-072](adr/ADR-072-gia-va-trang-phuc-theo-khu-vuc.md)) nói thị trường chưa từng có tướng hay trang phục đó. `NOT_OPEN` là hiện không bán, còn không có dòng là chưa ai kiểm tra; ba điều này không thay nhau. Với trang phục, `UNKNOWN` nghĩa là có ở thị trường đó nhưng chưa rõ cách nhận. `source_url` là trang mà mốc dựa vào. V125 nhập giá niêm yết của Thái Lan, Đài Loan và Indonesia đọc trong cửa hàng của game ngày 24/12/2026 (nơi chỉ bán bằng một loại tiền thì cột kia để trống), 8 giá Việt Nam còn thiếu, và cách nhận trang phục của Dolia, Erin ở ba khu vực đó.
 
 ---
 

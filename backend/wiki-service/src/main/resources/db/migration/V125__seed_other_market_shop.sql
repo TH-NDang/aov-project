@@ -1,61 +1,129 @@
--- What the Taiwanese shop asks for a hero, read from Garena Taiwan's own posts on 2026-12-23 (ADR-072): the list price
--- of a launch post, or the struck-through price of the sale of March 2024, never an offer. Each step is dated by its
--- post, since the price may have changed later. Rows matching no hero insert nothing, and a step an editor already
--- saved for that day stays.
+-- What the Taiwanese shop asks for a hero, read in the game on 2026-12-24 (ADR-072): the struck-through price where a
+-- card shows a sale. Garena Taiwan's own posts give the same price for the heroes that link one. Rows matching no hero
+-- insert nothing, and a step an editor already saved for that day stays.
 INSERT INTO hero.hero_shop_price
     (hero_id, region_code, availability, gold_price, voucher_price, captured_on, needs_review, note, source_url,
      updated_at)
-SELECT hero.id, 'TW', 'ON_SALE', seed.gold_price, seed.voucher_price, seed.captured_on, seed.needs_review, seed.note,
+SELECT hero.id, 'TW', 'ON_SALE', seed.gold_price, seed.voucher_price, DATE '2026-12-24', false, seed.note,
        'https://moba.garena.tw/news/show/' || seed.post, now()
 FROM (VALUES
-    ('hayate',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 亥犽.'),
-    ('celica',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 希露卡.'),
-    ('eland-orr',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 蘭鐸.'),
-    ('bonnie',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 邦尼.'),
-    ('dirak',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 狄拉克.'),
-    ('ishar',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 依夏.'),
-    ('ryoma',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 龍馬.'),
-    ('dextra',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 夜姬.'),
-    ('riktor',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 瑞克.'),
-    ('tachi',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 霧己.'),
-    ('bijan',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 貝揚.'),
-    ('ata',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 阿塔.'),
-    ('baldum',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 伯頓.'),
-    ('roxie',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 諾可西.'),
-    ('arum',20888,590,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 艾瑞.'),
-    ('fennik',18888,490,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 菲尼克.'),
-    ('wisp',18888,490,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 靈靈.'),
-    ('slimz',18888,490,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 史蘭茲.'),
-    ('lauriel',18888,490,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 蘿兒.'),
-    ('preyta',18888,490,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 普雷塔.'),
-    ('ignis',18888,490,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 伊耿士.'),
-    ('kil-groth',18888,490,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 凱格路士.'),
-    ('skud',18888,490,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 司科德.'),
-    ('aya',18888,490,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 芽芽.'),
-    ('krizzix',18888,490,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 卡瑞茲.'),
-    ('d-arcy',23888,690,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 達爾西.'),
-    ('wiro',23888,690,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 維羅.'),
-    ('zip',23888,690,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 皮皮.'),
-    ('ormarr',13888,490,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 渥馬爾.'),
-    ('lumburr',13888,390,DATE '2024-03-04',4584,false,'Giá gốc trong bài giảm giá tháng 3/2024. Tên Đài Loan: 朗博.'),
-    ('sephera',18888,490,DATE '2018-12-07',1462,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 瀾.'),
-    ('capheny',20888,590,DATE '2019-03-13',1559,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 卡芬妮.'),
-    ('enzo',20888,590,DATE '2019-07-22',1814,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 銀晝.'),
-    ('volkath',23888,690,DATE '2019-12-28',2245,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 安格列.'),
-    ('laville',20888,590,DATE '2020-04-12',2400,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 拉維爾.'),
-    ('zata',20888,590,DATE '2020-05-21',2480,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 颯枷.'),
-    ('allain',20888,590,DATE '2020-06-16',2533,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 亞連.'),
-    ('yue',20888,590,DATE '2022-01-18',3444,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 令月.'),
-    ('teeri',20888,590,DATE '2022-09-21',3799,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 緹莉.'),
-    ('kaine',18888,490,DATE '2023-07-12',4218,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 凱恩.'),
-    ('dolia',20888,590,DATE '2024-07-03',4775,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 朵莉亞.'),
-    ('biron',20888,590,DATE '2024-10-09',4920,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 狂鐵.'),
-    ('bolt-baron',20888,590,DATE '2024-12-09',4996,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 司空震.'),
-    ('billow',20888,590,DATE '2025-01-08',5039,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 比洛爾.'),
-    ('heino',20888,590,DATE '2025-04-16',5170,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 海諾.'),
-    ('dyadia',20888,590,DATE '2026-02-28',5500,false,'Giá gốc trong bài mở bán. Tên Đài Loan: 少司緣.'),
-    ('stuart',23888,690,DATE '2023-11-08',4390,true,'Giá gốc trong bài mở bán. Tên Đài Loan: 森圖爾特. Ghép tên theo âm đọc và ngày mở bán, chưa đối chiếu ảnh.')
-) AS seed(code, gold_price, voucher_price, captured_on, post, needs_review, note)
+    ('d-arcy',23888,690,4584,'Tên Đài Loan: 達爾西.'),
+    ('elsu',23888,690,NULL::int,'Tên Đài Loan: 蘇.'),
+    ('stuart',23888,690,4390,'Tên Đài Loan: 森圖爾特.'),
+    ('volkath',23888,690,2245,'Tên Đài Loan: 安格列.'),
+    ('wiro',23888,690,4584,'Tên Đài Loan: 維羅.'),
+    ('yena',23888,690,NULL::int,'Tên Đài Loan: 葉娜.'),
+    ('zip',23888,690,4584,'Tên Đài Loan: 皮皮.'),
+    ('allain',20888,590,2533,'Tên Đài Loan: 亞連.'),
+    ('amily',20888,590,NULL::int,'Tên Đài Loan: 艾蜜莉.'),
+    ('aoi',20888,590,NULL::int,'Tên Đài Loan: 星葵.'),
+    ('arum',20888,590,4584,'Tên Đài Loan: 艾瑞.'),
+    ('astrid',20888,590,NULL::int,'Tên Đài Loan: 艾翠絲.'),
+    ('ata',20888,590,4584,'Tên Đài Loan: 阿塔.'),
+    ('baldum',20888,590,4584,'Tên Đài Loan: 伯頓.'),
+    ('bijan',20888,590,4584,'Tên Đài Loan: 貝揚.'),
+    ('billow',20888,590,5039,'Tên Đài Loan: 比洛爾.'),
+    ('biron',20888,590,4920,'Tên Đài Loan: 狂鐵.'),
+    ('bolt-baron',20888,590,4996,'Tên Đài Loan: 司空震.'),
+    ('bonnie',20888,590,4584,'Tên Đài Loan: 邦尼.'),
+    ('bright',20888,590,NULL::int,'Tên Đài Loan: 布萊特.'),
+    ('capheny',20888,590,1559,'Tên Đài Loan: 卡芬妮.'),
+    ('celica',20888,590,4584,'Tên Đài Loan: 希露卡.'),
+    ('dextra',20888,590,4584,'Tên Đài Loan: 夜姬.'),
+    ('dirak',20888,590,4584,'Tên Đài Loan: 狄拉克.'),
+    ('dolia',20888,590,4775,'Tên Đài Loan: 朵莉亞.'),
+    ('dyadia',20888,590,5500,'Tên Đài Loan: 少司緣.'),
+    ('edras',20888,590,NULL::int,'Tên Đài Loan: 布萊恩.'),
+    ('eland-orr',20888,590,4584,'Tên Đài Loan: 蘭鐸.'),
+    ('enzo',20888,590,1814,'Tên Đài Loan: 銀晝.'),
+    ('erin',20888,590,NULL::int,'Tên Đài Loan: 艾琳.'),
+    ('errol',20888,590,NULL::int,'Tên Đài Loan: 埃羅.'),
+    ('evita',20888,590,NULL::int,'Tên Đài Loan: 艾薇塔.'),
+    ('florentino',20888,590,NULL::int,'Tên Đài Loan: 弗洛倫.'),
+    ('goverra',20888,590,NULL::int,'Tên Đài Loan: 歌芙拉.'),
+    ('hayate',20888,590,4584,'Tên Đài Loan: 亥犽.'),
+    ('heino',20888,590,5170,'Tên Đài Loan: 海諾.'),
+    ('iggy',20888,590,NULL::int,'Tên Đài Loan: 伊格.'),
+    ('ishar',20888,590,4584,'Tên Đài Loan: 依夏.'),
+    ('keera',20888,590,NULL::int,'Tên Đài Loan: 綺蘿.'),
+    ('laville',20888,590,2400,'Tên Đài Loan: 拉維爾.'),
+    ('liliana',20888,590,NULL::int,'Tên Đài Loan: 莉莉安.'),
+    ('lorion',20888,590,NULL::int,'Tên Đài Loan: 洛里昂.'),
+    ('ming',20888,590,NULL::int,'Tên Đài Loan: 明世隱.'),
+    ('paine',20888,590,NULL::int,'Tên Đài Loan: 潘因.'),
+    ('qi',20888,590,NULL::int,'Tên Đài Loan: 筱清.'),
+    ('quillen',20888,590,NULL::int,'Tên Đài Loan: 奎倫.'),
+    ('riktor',20888,590,4584,'Tên Đài Loan: 瑞克.'),
+    ('roxie',20888,590,4584,'Tên Đài Loan: 諾可西.'),
+    ('ryoma',20888,590,4584,'Tên Đài Loan: 龍馬.'),
+    ('sinestrea',20888,590,NULL::int,'Tên Đài Loan: 蘇離.'),
+    ('tachi',20888,590,4584,'Tên Đài Loan: 霧己.'),
+    ('tamyn',20888,590,NULL::int,'Tên Đài Loan: 拓冥.'),
+    ('teeri',20888,590,3799,'Tên Đài Loan: 緹莉.'),
+    ('thorne',20888,590,NULL::int,'Tên Đài Loan: 索文.'),
+    ('tulen',20888,590,NULL::int,'Tên Đài Loan: 圖倫.'),
+    ('veres',20888,590,NULL::int,'Tên Đài Loan: 緋淚.'),
+    ('yan',20888,590,NULL::int,'Tên Đài Loan: 青硯.'),
+    ('yue',20888,590,3444,'Tên Đài Loan: 令月.'),
+    ('zata',20888,590,2480,'Tên Đài Loan: 颯枷.'),
+    ('airi',18888,490,NULL::int,'Tên Đài Loan: 愛里.'),
+    ('annette',18888,490,NULL::int,'Tên Đài Loan: 安奈特.'),
+    ('arduin',18888,490,NULL::int,'Tên Đài Loan: 阿杜恩.'),
+    ('aya',18888,490,4584,'Tên Đài Loan: 芽芽.'),
+    ('cresht',18888,490,NULL::int,'Tên Đài Loan: 克萊斯.'),
+    ('fennik',18888,490,4584,'Tên Đài Loan: 菲尼克.'),
+    ('ignis',18888,490,4584,'Tên Đài Loan: 伊耿士.'),
+    ('ilumia',18888,490,NULL::int,'Tên Đài Loan: 盧蜜亞.'),
+    ('kaine',18888,490,4218,'Tên Đài Loan: 凱恩.'),
+    ('kil-groth',18888,490,4584,'Tên Đài Loan: 凱格路士.'),
+    ('krizzix',18888,490,4584,'Tên Đài Loan: 卡瑞茲.'),
+    ('lauriel',18888,490,4584,'Tên Đài Loan: 蘿兒.'),
+    ('lindis',18888,490,NULL::int,'Tên Đài Loan: 琳蒂.'),
+    ('maloch',18888,490,NULL::int,'Tên Đài Loan: 馬洛斯.'),
+    ('max',18888,490,NULL::int,'Tên Đài Loan: 麥克思.'),
+    ('moren',18888,490,NULL::int,'Tên Đài Loan: 摩恩.'),
+    ('murad',18888,490,NULL::int,'Tên Đài Loan: 莫拉.'),
+    ('nakroth',18888,490,NULL::int,'Tên Đài Loan: 納克羅斯.'),
+    ('omen',18888,490,NULL::int,'Tên Đài Loan: 夜叉.'),
+    ('preyta',18888,490,4584,'Tên Đài Loan: 普雷塔.'),
+    ('raz',18888,490,NULL::int,'Tên Đài Loan: 拉茲.'),
+    ('rouie',18888,490,NULL::int,'Tên Đài Loan: 若伊.'),
+    ('rourke',18888,490,NULL::int,'Tên Đài Loan: 洛克.'),
+    ('sephera',18888,490,1462,'Tên Đài Loan: 瀾.'),
+    ('skud',18888,490,4584,'Tên Đài Loan: 司科德.'),
+    ('slimz',18888,490,4584,'Tên Đài Loan: 史蘭茲.'),
+    ('teemee',18888,490,NULL::int,'Tên Đài Loan: 提米.'),
+    ('wisp',18888,490,4584,'Tên Đài Loan: 靈靈.'),
+    ('wukong',18888,490,NULL::int,'Tên Đài Loan: 悟空.'),
+    ('xeniel',18888,490,NULL::int,'Tên Đài Loan: 贊尼爾.'),
+    ('y-bneth',18888,490,NULL::int,'Tên Đài Loan: 古木.'),
+    ('zill',18888,490,NULL::int,'Tên Đài Loan: 齊爾.'),
+    ('zuka',18888,490,NULL::int,'Tên Đài Loan: 祖卡.'),
+    ('kahlii',18888,NULL::int,NULL::int,'Tên Đài Loan: 卡莉. Ngoài vàng, cửa hàng nhận 390 đá quý thay cho quân huy.'),
+    ('diaochan',13888,490,NULL::int,'Tên Đài Loan: 貂蟬.'),
+    ('ormarr',13888,490,4584,'Tên Đài Loan: 渥馬爾.'),
+    ('grakk',13888,390,NULL::int,'Tên Đài Loan: 夸克.'),
+    ('jinnar',13888,390,NULL::int,'Tên Đài Loan: 金納.'),
+    ('kriknak',13888,390,NULL::int,'Tên Đài Loan: 科里納卡.'),
+    ('lumburr',13888,390,4584,'Tên Đài Loan: 朗博.'),
+    ('natalya',13888,390,NULL::int,'Tên Đài Loan: 娜塔亞.'),
+    ('taara',13888,390,NULL::int,'Tên Đài Loan: 塔拉.'),
+    ('veera',13888,390,NULL::int,'Tên Đài Loan: 薇菈.'),
+    ('azzen-ka',13888,270,NULL::int,'Tên Đài Loan: 阿茲卡.'),
+    ('chaugnar',13888,270,NULL::int,'Tên Đài Loan: 查戈納爾.'),
+    ('omega',13888,270,NULL::int,'Tên Đài Loan: 歐米茄.'),
+    ('thane',13888,270,NULL::int,'Tên Đài Loan: 薩尼.'),
+    ('yorn',13888,270,NULL::int,'Tên Đài Loan: 勇.'),
+    ('zephys',13888,270,NULL::int,'Tên Đài Loan: 瑟斐斯.'),
+    ('aleister',13888,NULL::int,NULL::int,'Tên Đài Loan: 阿萊斯特. Ngoài vàng, cửa hàng nhận 270 đá quý thay cho quân huy.'),
+    ('gildur',13888,NULL::int,NULL::int,'Tên Đài Loan: 哥德爾. Ngoài vàng, cửa hàng nhận 270 đá quý thay cho quân huy.'),
+    ('mganga',13888,NULL::int,NULL::int,'Tên Đài Loan: 穆加爵. Ngoài vàng, cửa hàng nhận 270 đá quý thay cho quân huy.'),
+    ('toro',13888,NULL::int,NULL::int,'Tên Đài Loan: 牛魔王. Ngoài vàng, cửa hàng nhận 270 đá quý thay cho quân huy.'),
+    ('butterfly',2888,490,NULL::int,'Tên Đài Loan: 刀鋒寶貝.'),
+    ('mina',2888,270,NULL::int,'Tên Đài Loan: 美娜.'),
+    ('zanis',2888,270,NULL::int,'Tên Đài Loan: 趙雲.'),
+    ('lu-bu',NULL::int,490,NULL::int,'Tên Đài Loan: 呂布. Cửa hàng chỉ bán bằng quân huy.')
+) AS seed(code, gold_price, voucher_price, post, note)
 JOIN hero.hero hero ON hero.code = seed.code
 ON CONFLICT DO NOTHING;
 
@@ -302,16 +370,18 @@ FROM (VALUES
 JOIN hero.hero hero ON hero.code = seed.code
 ON CONFLICT DO NOTHING;
 
--- Listed in both shops without a price: Thailand gives them in events only, Indonesia marks them unavailable.
+-- Listed in the shops without a price: given in events only, or marked as unavailable.
 INSERT INTO hero.hero_shop_price
     (hero_id, region_code, availability, captured_on, needs_review, note, updated_at)
 SELECT hero.id, market.region_code, 'NOT_OPEN', DATE '2026-12-24', false, market.note, now()
 FROM hero.hero hero
 CROSS JOIN (VALUES
     ('TH','Cửa hàng ghi chỉ nhận trong sự kiện.'),
-    ('ID','Cửa hàng ghi chưa mở bán.')
+    ('ID','Cửa hàng ghi chưa mở bán.'),
+    ('TW','Cửa hàng ghi đã ngừng bán hoặc chỉ nhận trong thời gian giới hạn.')
 ) AS market(region_code, note)
 WHERE hero.code IN ('the-flash','superman','wonder-woman','charlotte')
+   OR (hero.code = 'helen' AND market.region_code = 'TW')
 ON CONFLICT DO NOTHING;
 
 -- The Vietnamese shop hides the prices of an account that owns every hero, but still sorts by them. On 2026-12-24 both
@@ -334,7 +404,7 @@ FROM (VALUES
 JOIN hero.hero hero ON hero.code = seed.code
 ON CONFLICT DO NOTHING;
 
--- Skins compared by picture in the three shops on 2026-12-24. A skin missing from the hero's list in the game counts as
+-- Skins compared by picture in the four shops on 2026-12-24. A skin missing from the hero's list in the game counts as
 -- never released there.
 INSERT INTO hero.hero_skin_acquisition
     (hero_id, skin_key, region_code, method, voucher_price, captured_on, needs_review, note, source_url, updated_at)
@@ -343,14 +413,19 @@ SELECT skin.hero_id, skin.skin_key, seed.region_code, seed.method, seed.voucher_
 FROM (VALUES
     ('dolia','dolia-phantom-mermaid-1','VN','NOT_RELEASED',NULL,'Danh sách trang phục trong game không có.',NULL),
     ('dolia','dolia-phantom-mermaid-1','ID','NOT_RELEASED',NULL,'Danh sách trang phục trong game không có.',NULL),
+    ('dolia','dolia-phantom-mermaid-1','TW','NOT_RELEASED',NULL,'Danh sách trang phục trong game không có.',NULL),
     ('dolia','dolia-phantom-mermaid-1','TH','EVENT',NULL,'Tên Thái Lan: Mystical Beast: Siren.',
      'https://www.youtube.com/watch?v=OF_-x9vHjFQ'),
     ('dolia','dolia-hoa-tieu-dai-duong-1','TH','VOUCHER',510,'Tên Thái Lan: Golden Tide.',NULL),
     ('dolia','dolia-hoa-tieu-dai-duong-1','ID','VOUCHER',780,'Tên Indonesia: Golden Tide.',NULL),
+    ('dolia','dolia-hoa-tieu-dai-duong-1','TW','VOUCHER',510,'Tên Đài Loan: 金色潮汐.',NULL),
     ('dolia','dolia-nhat-ky-tinh-yeu-1','TH','VOUCHER',1200,'Tên Thái Lan: Enchanted Chapter.',NULL),
     ('dolia','dolia-nhat-ky-tinh-yeu-1','ID','NOT_RELEASED',NULL,'Danh sách trang phục trong game không có.',NULL),
+    ('dolia','dolia-nhat-ky-tinh-yeu-1','TW','UNKNOWN',NULL,
+     'Tên Đài Loan: 心動手記. Trong game ghi nhận trong thời gian giới hạn.',NULL),
     ('erin','erin-tinh-yeu-co-tich-1','TH','VOUCHER',1200,'Tên Thái Lan: Miraculous Journey.',NULL),
-    ('erin','erin-tinh-yeu-co-tich-1','ID','VOUCHER',1680,'Tên Indonesia: Miraculous Journey.',NULL)
+    ('erin','erin-tinh-yeu-co-tich-1','ID','VOUCHER',1680,'Tên Indonesia: Miraculous Journey.',NULL),
+    ('erin','erin-tinh-yeu-co-tich-1','TW','VOUCHER',1200,'Tên Đài Loan: 奇遇舞章.',NULL)
 ) AS seed(code, skin_key, region_code, method, voucher_price, note, source_url)
 JOIN hero.hero hero ON hero.code = seed.code
 JOIN hero.hero_skin skin ON skin.hero_id = hero.id AND skin.skin_key = seed.skin_key
