@@ -44,6 +44,7 @@ import { useThinned } from "./use-thinned"
 import { isNamedBy, PATROL_BOSS, RANDOM_BOSS } from "./map-layer-model"
 import { calloutLabelId, groundLabelId, markerLabelId, placed, placeNames, raisedAt } from "./map-names"
 import { MapRoles } from "./map-roles"
+import { MapWord } from "./map-word"
 import "./map-board.css"
 
 const NONE: never[] = []
@@ -412,8 +413,11 @@ export function MapBoard({
       data-figures={figures || undefined}
       onClick={(event) => {
         const thing = under(event)
-        if (thing) onThing(thing.code, thing.place)
-        else if ((event.target as Element).hasAttribute("data-map-ground")) onGround()
+        if (thing) {
+          // So the camera does not take it for half of a double click (camera-gestures.ts).
+          event.preventDefault()
+          onThing(thing.code, thing.place)
+        } else if ((event.target as Element).hasAttribute("data-map-ground")) onGround()
       }}
       onPointerMove={(event) =>
         event.pointerType === "mouse" &&
@@ -527,9 +531,7 @@ export function MapBoard({
       )}
 
       {children}
-      <p className="wiki-map-wheel" data-shown={camera.asked || undefined} aria-hidden="true">
-        {text("Giữ Ctrl và cuộn để phóng to", "Hold Ctrl and scroll to zoom")}
-      </p>
+      <MapWord word={camera.word} />
     </div>
   )
   return (

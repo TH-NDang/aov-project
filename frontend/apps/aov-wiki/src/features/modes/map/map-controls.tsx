@@ -10,7 +10,8 @@ const STEP = 1.5
 
 /**
  * The tools of the board: closer and further, whether a drag turns or moves the map, and back to the view it opened
- * with. On a phone they share a row with what else the page puts there.
+ * with. The one that is lit follows the keys and the fingers that are down. On a phone they share a row with what else
+ * the page puts there.
  */
 export function MapControls({
   camera,
@@ -24,11 +25,17 @@ export function MapControls({
 }) {
   const text = useWikiText()
   const { fly, drag, pick, close } = camera
-  const tools: { tool: DragTool; name: string; d: string }[] = [
-    { tool: "turn", name: text("Kéo để xoay", "Drag to turn"), d: "M20 12a8 8 0 1 1-2.6-5.9M20 3.5v4.2h-4.2" },
+  const tools: { tool: DragTool; name: string; tip: string; d: string }[] = [
+    {
+      tool: "turn",
+      name: text("Kéo để xoay", "Drag to turn"),
+      tip: text("Kéo để xoay, hoặc giữ Ctrl", "Drag to turn, or hold Ctrl"),
+      d: "M20 12a8 8 0 1 1-2.6-5.9M20 3.5v4.2h-4.2",
+    },
     {
       tool: "move",
       name: text("Kéo để di chuyển", "Drag to move"),
+      tip: text("Kéo để di chuyển", "Drag to move"),
       d: "M12 3v18M3 12h18M9.5 5.5 12 3l2.5 2.5M9.5 18.5 12 21l2.5-2.5M5.5 9.5 3 12l2.5 2.5M18.5 9.5 21 12l-2.5 2.5",
     },
   ]
@@ -59,8 +66,8 @@ export function MapControls({
           </WikiTip>
         </div>
         <div className="wiki-map-controls-part">
-          {tools.map(({ tool, name, d }) => (
-            <WikiTip key={tool} title={name}>
+          {tools.map(({ tool, name, tip, d }) => (
+            <WikiTip key={tool} title={tip}>
               <button
                 type="button"
                 aria-label={name}
