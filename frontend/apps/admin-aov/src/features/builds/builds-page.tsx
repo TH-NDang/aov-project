@@ -7,9 +7,10 @@ import { useUrlSearch } from "@/features/tournaments/components/use-url-search"
 import { headsByCode, usePublicHeroes } from "@/lib/public-heroes"
 import { BuildHeroes } from "./build-heroes"
 import type { BuildHero, CaptureDetail, CaptureSummary } from "./builds-api"
-import { heroRows, openBuilds } from "./builds-model"
+import { heroRows, newestOf, openBuilds, regionsOf } from "./builds-model"
 import { CaptureTools } from "./capture-tools"
 import { HeroBuilds } from "./hero-builds"
+import { RegionTabs } from "./region-tabs"
 import { useBuildPictures } from "./use-build-pictures"
 import { useBuildCapture, useBuildCaptures } from "./use-builds"
 
@@ -23,25 +24,44 @@ export function BuildsPage() {
     list.find((capture) => capture.id === asked) ??
     // Asked for what waits for a review without saying where, the newest capture that has some.
     (params.get("show") === "review" ? list.find((capture) => capture.needsReviewCount > 0) : undefined) ??
-    list[0] ??
+    newestOf(list, regionsOf(list)[0]) ??
     null
   const detail = useBuildCapture(selected?.id)
-  const select = (id: string | null) =>
+  const open = (id: string | null, keepHero: boolean) =>
     setParams(
       (now) => {
         const next = new URLSearchParams(now)
         if (id) next.set("capture", id)
         else next.delete("capture")
-        next.delete("hero")
+        if (!keepHero) next.delete("hero")
         return next
       },
       { replace: true },
     )
+  const select = (id: string | null) => open(id, false)
+  // The hero stays open from one region to the next, so its builds can be read against each other.
+  const regions = (
+    <RegionTabs
+      regions={regionsOf(list)}
+      region={selected?.regionCode}
+      onChange={(region) => open(newestOf(list, region)!.id, true)}
+    />
+  )
 
   if (detail.data)
-    return <Capture key={detail.data.id} capture={detail.data} captures={list} selected={selected!} onSelect={select} />
+    return (
+      <Capture
+        key={detail.data.id}
+        capture={detail.data}
+        captures={list}
+        selected={selected!}
+        regions={regions}
+        onSelect={select}
+      />
+    )
   return (
     <Frame
+      regions={regions}
       tools={
         <CaptureTools
           captures={list}
@@ -69,7 +89,7 @@ export function BuildsPage() {
 }
 
 /** The page before there is a capture to read. */
-function Frame({ tools, children }: { tools: ReactNode; children: ReactNode }) {
+function Frame({ tools, regions, children }: { tools: ReactNode; regions: ReactNode; children: ReactNode }) {
   const { root, split } = useSplit()
   return (
     <SplitPage
@@ -79,7 +99,12 @@ function Frame({ tools, children }: { tools: ReactNode; children: ReactNode }) {
       within="/builds"
       actions={tools}
       listLabel="Tướng trong lần chụp"
-      list={children}
+      list={
+        <>
+          <div className="bhs-lead empty:hidden">{regions}</div>
+          {children}
+        </>
+      }
       open={false}
     >
       {null}
@@ -91,11 +116,14 @@ function Capture({
   capture,
   captures,
   selected,
+  regions,
   onSelect,
 }: {
   capture: CaptureDetail
   captures: CaptureSummary[]
   selected: CaptureSummary
+  /** The switch between the regions there are captures of. */
+  regions: ReactNode
   onSelect: (id: string | null) => void
 }) {
   const [params, setParams] = useSearchParams()
@@ -152,6 +180,7 @@ function Capture({
       list={
         <BuildHeroes
           capture={capture}
+          regions={regions}
           rows={rows}
           faceOf={faceOf}
           search={search}
