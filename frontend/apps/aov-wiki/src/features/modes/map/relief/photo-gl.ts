@@ -10,6 +10,7 @@ import {
   snapshot,
   type ReliefRenderer,
 } from "./gl-kit"
+import { createBeam } from "./beam-gl"
 import { createCrowd } from "./crowd-gl"
 import { createFigures } from "./figures-gl"
 import type { SoldierFigure } from "./model/soldiers"
@@ -24,13 +25,13 @@ uniform mat4x3 first;
 uniform mat4x3 second;
 out vec3 inFirst;
 out vec3 inSecond;
-out vec2 place;
+out vec3 place;
 out float missed;
 void main() {
   gl_Position = view * vec4(point, 1.);
   inFirst = first * vec4(point, 1.);
   inSecond = second * vec4(point, 1.);
-  place = point.xy;
+  place = point;
   missed = hidden;
 }`
 
@@ -39,7 +40,7 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 in vec3 inFirst;
 in vec3 inSecond;
-in vec2 place;
+in vec3 place;
 in float missed;
 uniform sampler2D firstPicture;
 uniform sampler2D secondPicture;
@@ -52,7 +53,8 @@ void main() {
   vec3 a = texture(firstPicture, inFirst.xy / inFirst.z).rgb;
   vec3 b = texture(secondPicture, inSecond.xy / inSecond.z).rgb;
   vec3 ground = mix(a, b, max(missed, behind));
-  vec4 light = texture(lit, (place + margin) / (100. + 2. * margin));
+  vec4 light = texture(lit, (place.xy + margin) / (100. + 2. * margin));
+  light *= 1. - smoothstep(.14, .38, place.z);
   ground = ground * (1. - light.a) + light.rgb;
   float past = max(max(-place.x, place.x - 100.), max(-place.y, place.y - 100.));
   float shown = 1. - smoothstep(0.6, fade, past);
@@ -115,6 +117,8 @@ export function createPhotoRenderer(
 
   const crowd = createCrowd(gl, content, soldiers, (x, y) => heightAt(heights, x, y))
 
+  const beam = createBeam(gl)
+
   const paint = (view: Matrix, behind: number, fade: number) => {
     gl.useProgram(program)
     gl.bindVertexArray(field)
@@ -129,6 +133,7 @@ export function createPhotoRenderer(
     margin: relief.margin,
     draw: (view, behind) => {
       paint(view, behind, relief.margin * 0.55)
+      beam?.paint(view)
       crowd?.paint(view)
       figures?.paint(view)
     },
@@ -137,6 +142,8 @@ export function createPhotoRenderer(
       figures?.thin(left)
       crowd?.fell(left, ruins)
     },
+    lay: (ways) => beam?.lay(ways),
+    flow: (grown, time) => beam?.flow(grown, time),
     march: (walkers, seconds) => crowd?.march(walkers, seconds),
     headAt: (x, y) => figures?.headAt(x, y) ?? 0,
     light: (picture) => lit && fillTexture(gl, 2, lit, picture),

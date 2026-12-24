@@ -49,6 +49,11 @@ export function Head({
   )
 }
 
+/** The row that leads to the other forms of a monster or to the other roles, right under the name. */
+export function Tabs({ children }: { children: ReactNode }) {
+  return <div className="wiki-map-details-tabs">{children}</div>
+}
+
 export function CloseButton({ onClose }: { onClose: () => void }) {
   const text = useWikiText()
   return (

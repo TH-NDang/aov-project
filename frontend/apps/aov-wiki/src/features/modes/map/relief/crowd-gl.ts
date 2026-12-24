@@ -2,7 +2,7 @@
 // to two hundred of them and they move all the time, so every kind is drawn in one go and none throws a true shadow.
 
 import { refOf, type MapContent } from "@aov/ui/lib/battle-map"
-import type { Soldier } from "@aov/ui/lib/map-waves"
+import type { Soldier } from "@aov/ui/lib/map-march"
 import { buildProgram } from "./gl-kit"
 import { eyeOf, type Matrix } from "./relief-view"
 import { RUIN, type SoldierFigure } from "./model/soldiers"

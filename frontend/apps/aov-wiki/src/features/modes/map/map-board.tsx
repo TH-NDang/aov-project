@@ -10,7 +10,7 @@ import {
   type Ref,
 } from "react"
 import type { ModeImage } from "../auto-chess-model"
-import { LaneMark, MapGlyph, PatrolMark } from "@aov/ui/components/battle-map-glyph"
+import { MapGlyph, PatrolMark } from "@aov/ui/components/battle-map-glyph"
 import {
   type Category,
   type MapArea,
@@ -21,9 +21,9 @@ import {
   type Marker,
   type PlacedCallout,
   type Standing,
-  terrainOf,
 } from "@aov/ui/lib/battle-map"
-import { areaGround, laneOutline, type Ground } from "@aov/ui/lib/map-grounds"
+import type { SettledGround } from "@aov/ui/lib/map-grounds"
+import type { LitWay, Role } from "@aov/ui/lib/map-roles"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import { MapGround } from "./map-ground"
@@ -34,11 +34,13 @@ import { paintLight } from "./relief/relief-light"
 import { PLAN, planeTransform, project, viewWith, type Matrix, type ReliefView } from "./relief/relief-view"
 import { useReliefCamera } from "./relief/use-relief-camera"
 import type { March } from "./use-battle"
+import { useBeam } from "./use-beam"
 import { useMarch } from "./use-march"
 import { useStanding } from "./use-standing"
 import { useThinned } from "./use-thinned"
 import { isNamedBy, PATROL_BOSS, RANDOM_BOSS } from "./map-layer-model"
-import { calloutLabelId, groundLabelId, markerLabelId, placeNames, raisedAt } from "./map-names"
+import { calloutLabelId, groundLabelId, markerLabelId, placed, placeNames, raisedAt } from "./map-names"
+import { MapRoles } from "./map-roles"
 import "./map-board.css"
 
 /** A marker's icon: the uploaded one when Admin set it, otherwise the Wiki's drawing. */
@@ -64,7 +66,6 @@ const spreadOf = (marker: Marker) => marker.stack - (marker.stackSize - 1) / 2
 
 const NONE: never[] = []
 const CENTRE = { x: 50, y: 50 }
-const LANE = { name: "", kind: "lane", side: null, spots: NONE } as const
 
 /** How high over the ground each kind's marker floats, in percent of the map, so what stands there stays in view. */
 const PIN: Record<Category, number> = { STRUCTURE: 6.4, EPIC: 6.6, MONSTER: 3.6, MINION: 3, MECHANIC: 2.2 }
@@ -81,21 +82,13 @@ const REST = 140
 export interface MapBoardHandle {
   /** Brings a place into the open part of the board, `at` across and down it. */
   show: (place: MapPoint, at: MapPoint, zoom: number) => void
+  /** Moves the map aside until so many pixels are free to the right of a place. */
+  makeRoom: (place: MapPoint, pixels: number) => void
+  /** Whether a place lies in the part of the map on the board. */
+  sees: (place: MapPoint) => boolean
   view: () => ReliefView | null
   back: (view: ReliefView) => void
 }
-
-/**
- * The numbers an element over the ground is placed by. What belongs to a big monster is marked, since its icon floats
- * over its body where the look draws one.
- */
-const placed = (point: MapPoint, height = 0, monster = false) => ({
-  "data-map-place": "",
-  "data-x": point.x,
-  "data-y": point.y,
-  "data-h": height || undefined,
-  "data-monster": monster || undefined,
-})
 
 /**
  * The battlefield as a relief the reader turns, tilts and comes closer to, with the blue base at the bottom left when
@@ -119,10 +112,15 @@ export function MapBoard({
   onGround,
   highlightArea = null,
   highlightLane = null,
+  ways = NONE,
   route = null,
   faintRoute = false,
-  laneMarks,
+  roles = NONE,
+  picked = 0,
+  onRole,
+  faintRoles = false,
   grounds = NONE,
+  chosenGround = null,
   stretches = NONE,
   callouts = NONE,
   dimmed,
@@ -151,14 +149,23 @@ export function MapBoard({
   onGround: () => void
   highlightArea?: MapArea | null
   highlightLane?: MapLane | null
+  /** The ways of the open role from its base. */
+  ways?: readonly LitWay[]
   /** The way of a monster that walks the map. */
   route?: readonly MapPoint[] | null
   /** Draws that way quietly, for a monster that is not on it at the time shown. */
   faintRoute?: boolean
-  /** The lanes tab marks each lane's role on the reader's side. */
-  laneMarks?: boolean
+  /** The roles shown over the places they play. */
+  roles?: readonly Role[]
+  /** Which of its places the open role has taken. */
+  picked?: number
+  onRole?: (code: string, spot: number) => void
+  /** Draws them faint while the board speaks of something else. */
+  faintRoles?: boolean
   /** The lanes and areas drawn on the ground, each with its name. */
-  grounds?: readonly Ground[]
+  grounds?: readonly SettledGround[]
+  /** The area the reader has opened. */
+  chosenGround?: SettledGround | null
   /** The stretches of the lanes on which soldiers can meet. */
   stretches?: readonly (readonly MapPoint[])[]
   /** The notes of a mark, those on a marker ringing it. */
@@ -202,8 +209,8 @@ export function MapBoard({
   /** Whether the figure says it all, so its icon waits for the pointer: always so where the look draws one. */
   const isBare = ({ object }: Marker) =>
     figures && object.category !== "EPIC" && (object.category === "MINION" || isModelled(object))
-  /** The grounds that wear their name: while one is open, its card has it. */
-  const worn = highlightArea || highlightLane ? NONE : grounds
+  /** The grounds that wear their name: a lane has its role's mark, and while one is open, its card has it. */
+  const worn = highlightArea || highlightLane ? NONE : grounds.filter(({ spots }) => spots.length > 0)
 
   const settle = useRef(() => {})
   const onFrame = useCallback((matrix: Matrix, view: ReliefView, width: number, height: number) => {
@@ -222,16 +229,17 @@ export function MapBoard({
     }
     if (plane.current) plane.current.style.transform = planeTransform(matrix, PLANE, width, height)
     for (const element of places.current) {
-      const { x, y, h, monster, label } = element.dataset
+      const { x, y, h, head, monster, label } = element.dataset
       const spot = { x: Number(x), y: Number(y) }
-      const raised = { up: Number(h ?? 0), head: (monster && renderer.current?.headAt(spot.x, spot.y)) || 0 }
+      const body = monster ? renderer.current?.headAt(spot.x, spot.y) : Number(head ?? 0)
+      const raised = { up: Number(h ?? 0), head: body || 0 }
       const top = raisedAt(last.current, spot, raised)
       const offset = label ? names.current.get(label) : undefined
       if (label) element.toggleAttribute("data-placed", !!offset)
       const across = top.x + (offset?.x ?? 0)
       const down = top.y + (offset?.y ?? 0)
       element.style.transform = `translate3d(${across.toFixed(1)}px, ${down.toFixed(1)}px, 0)`
-      if (!raised.up) continue
+      if (!raised.up && !raised.head) continue
       const foot = project(matrix, spot.x, spot.y).y * height
       element.style.setProperty("--stem", `${Math.max(0, foot - top.y).toFixed(1)}px`)
     }
@@ -256,7 +264,8 @@ export function MapBoard({
       const seen = [...matrix, width, height].join()
       const before = seen === namedIn.current ? names.current : undefined
       namedIn.current = seen
-      const shown = { markers, dimmed, callouts, stretches, grounds: worn, raise, figures, bare, before }
+      const stood = roles.flatMap(({ spots }) => spots.map(({ place }) => place))
+      const shown = { markers, dimmed, callouts, stretches, roles: stood, grounds: worn, raise, figures, bare, before }
       const next = placeNames(field, last.current, shown)
       const same =
         next.size === names.current.size &&
@@ -307,6 +316,7 @@ export function MapBoard({
   useStanding(stage, renderer, drawn, standings, redraw)
   useThinned(renderer, drawn, absent, ruins, redraw)
   useMarch(stage, renderer, drawn, march, redraw)
+  useBeam(stage, renderer, drawn, ways, redraw)
 
   useEffect(() => {
     if (!drawn || !renderer.current || !stage.current) return
@@ -317,15 +327,11 @@ export function MapBoard({
       blue: color("--aov-wiki-info", "#6fb1ff"),
       red: color("--aov-wiki-danger", "#ff7a6b"),
     }
-    const way = highlightLane && highlightLane.path.length > 1 ? highlightLane.path : null
-    const chosen = highlightArea
-      ? areaGround(highlightArea)
-      : highlightLane && way && { ...LANE, ref: highlightLane.code, outline: laneOutline(content, highlightLane) }
-    const walls = terrainOf(content, "WALL").map(({ outline }) => outline)
-    const light = { grounds, walls, chosen, way, stretches, route, faintRoute, callouts }
+    const role = highlightLane?.code ?? null
+    const light = { grounds, chosen: chosenGround, role, stretches, route, faintRoute, callouts }
     renderer.current.light(paintLight(light, renderer.current.margin, colors))
     redraw()
-  }, [drawn, content, grounds, stretches, highlightArea, highlightLane, route, faintRoute, callouts, redraw])
+  }, [drawn, grounds, chosenGround, stretches, highlightLane, route, faintRoute, callouts, redraw])
 
   useImperativeHandle(ref, () => ({
     show: (place, at, zoom) =>
@@ -334,6 +340,16 @@ export function MapBoard({
         const closer = { ...now, zoom: Math.max(now.zoom, zoom) }
         return viewWith(closer, place, at, width / height)
       }),
+    makeRoom: ({ x, y }, pixels) => {
+      if (!last.current) return
+      const over = project(last.current.matrix, x, y).x + pixels / last.current.width - 1
+      if (over > 0) fly((now) => ({ aside: now.aside - over }))
+    },
+    sees: ({ x, y }) => {
+      if (!last.current) return true
+      const at = project(last.current.matrix, x, y)
+      return Math.min(at.x, 1 - at.x, at.y, 1 - at.y) > 0.03
+    },
     view: () => last.current?.view ?? null,
     back: (view) => fly(view),
   }))
@@ -361,9 +377,9 @@ export function MapBoard({
             images={images}
             highlightArea={highlightArea}
             highlightLane={highlightLane}
+            ways={ways}
             route={route}
             faintRoute={faintRoute}
-            laneMarks={laneMarks}
             grounds={grounds}
             callouts={callouts}
           />
@@ -372,24 +388,6 @@ export function MapBoard({
         // A canvas keeps the kind of drawing it was first used for, so each look gets a new one.
         <canvas key={look} ref={canvas} className="wiki-map-relief" data-map-ground="" aria-hidden="true" />
       )}
-
-      {laneMarks &&
-        content.lanes.flatMap((lane) =>
-          lane.positions.map((point, index) => (
-            <WikiTip key={`${lane.code}-${index}`} title={lane.name}>
-              <button
-                type="button"
-                className="wiki-map-lane-mark"
-                aria-pressed={selected === lane.code}
-                aria-label={lane.name}
-                onClick={() => onPick(lane.code)}
-                {...placed(point, PIN.MONSTER)}
-              >
-                <LaneMark lane={lane} size={18} />
-              </button>
-            </WikiTip>
-          )),
-        )}
 
       {markers.map((marker) => {
         const { object, spot } = marker
@@ -430,6 +428,8 @@ export function MapBoard({
           </WikiTip>
         )
       })}
+
+      <MapRoles roles={roles} open={highlightLane} picked={picked} glow={glow} dim={faintRoles} onPick={onRole} />
 
       {worn.map(({ ref, name, kind, side, spots }) => (
         <button

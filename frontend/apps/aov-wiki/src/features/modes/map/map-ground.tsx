@@ -1,5 +1,6 @@
 import type { ModeImage } from "../auto-chess-model"
 import {
+  isWalked,
   pathOf,
   roundedPath,
   terrainOf,
@@ -10,7 +11,8 @@ import {
   type PlacedCallout,
   type TerrainKind,
 } from "@aov/ui/lib/battle-map"
-import type { Ground } from "@aov/ui/lib/map-grounds"
+import type { SettledGround } from "@aov/ui/lib/map-grounds"
+import type { LitWay } from "@aov/ui/lib/map-roles"
 import { arrowHeads } from "./relief/relief-light"
 import "./map-ground.css"
 
@@ -70,9 +72,9 @@ export function MapGround({
   images,
   highlightArea,
   highlightLane,
+  ways = NONE,
   route,
   faintRoute,
-  laneMarks,
   grounds = NONE,
   callouts = NONE,
 }: {
@@ -80,17 +82,17 @@ export function MapGround({
   images: Record<string, ModeImage>
   highlightArea?: MapArea | null
   highlightLane?: MapLane | null
+  /** The ways of the open role from its base. */
+  ways?: readonly LitWay[]
   /** The way a monster walks up and down. */
   route?: readonly MapPoint[] | null
   /** Draws that way quietly, for a monster that is not on it at the time shown. */
   faintRoute?: boolean
-  laneMarks?: boolean
   /** The lanes and areas drawn with their edges. */
-  grounds?: readonly Ground[]
+  grounds?: readonly SettledGround[]
   callouts?: PlacedCallout[]
 }) {
   const background = content.backgroundAssetId ? images[content.backgroundAssetId] : undefined
-  const lanesLit = laneMarks || !!highlightLane
   // Traced terrain draws the river and the jungle itself, so an area only shows when it is chosen.
   const terrain = !background && (content.terrain ?? []).length > 0
   const areas = terrain ? content.areas.filter((area) => highlightArea?.code === area.code) : content.areas
@@ -143,26 +145,32 @@ export function MapGround({
           d={pathOf(area.outline, true)}
         />
       ))}
-      {content.lanes
-        .filter((lane) => lane.path.length > 1)
-        .map((lane) => (
-          <g
-            key={lane.code}
-            className="wiki-map-lane"
-            data-lit={highlightLane?.code === lane.code || undefined}
-            data-faint={(lanesLit && highlightLane && highlightLane.code !== lane.code) || undefined}
-          >
-            <path className="wiki-map-lane-bed" d={pathOf(lane.path)} />
-            {highlightLane?.code === lane.code && <path className="wiki-map-lane-line" d={pathOf(lane.path)} />}
-          </g>
-        ))}
-      {grounds.map(({ ref, kind, side, outline }) => (
+      {content.lanes.filter(isWalked).map((lane) => (
+        <g
+          key={lane.code}
+          className="wiki-map-lane"
+          data-lit={highlightLane?.code === lane.code || undefined}
+          data-faint={(highlightLane && highlightLane.code !== lane.code) || undefined}
+        >
+          <path className="wiki-map-lane-bed" d={pathOf(lane.path)} />
+        </g>
+      ))}
+      {grounds.map(({ ref, kind, side, rings }) => (
         <path
           key={ref}
           className="wiki-map-ground-edge"
           data-kind={kind}
           data-side={side ?? undefined}
-          d={pathOf(outline, true)}
+          d={rings.map((ring) => pathOf(ring, true)).join("")}
+        />
+      ))}
+      {ways.map(({ way, other }, index) => (
+        <path
+          key={index}
+          className="wiki-map-lane-line"
+          data-other={other || undefined}
+          pathLength={other ? undefined : 1}
+          d={pathOf(way)}
         />
       ))}
       {route && (

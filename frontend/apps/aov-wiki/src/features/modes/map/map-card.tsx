@@ -14,6 +14,7 @@ export function MapCard({
   onClose,
   anchor,
   clear = 22,
+  narrow = false,
   stage,
   title,
   labelledBy,
@@ -26,6 +27,8 @@ export function MapCard({
   anchor: RefObject<HTMLElement | null>
   /** How far beside that point the card stands, in pixels, so it leaves what it speaks of in view. */
   clear?: number
+  /** For a card that must leave more of the board in view. */
+  narrow?: boolean
   /** The stage, which answers presses itself; the card stays inside the board on it. */
   stage: HTMLElement | null
   /** The drawer's name for screen readers. */
@@ -56,6 +59,7 @@ export function MapCard({
       <PopoverAnchor virtualRef={anchor as RefObject<HTMLElement>} />
       <PopoverContent
         className="wiki-map-card"
+        data-narrow={narrow || undefined}
         side="right"
         align="center"
         sideOffset={clear}

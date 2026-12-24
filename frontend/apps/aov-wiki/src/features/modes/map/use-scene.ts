@@ -14,7 +14,6 @@ import {
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
 import { comeBy, hasCome } from "@aov/ui/lib/map-presence"
-import type { Ground } from "@aov/ui/lib/map-grounds"
 import { meetings, opened, type Meeting, type WaveLane } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
 import { countLayers, layerOf } from "./map-layer-model"
@@ -52,7 +51,6 @@ function wordsOf({ lane, ahead, tower }: Meeting, fallen: ReadonlySet<string>): 
 export function useScene({
   content,
   battle: { lanes, fallen, clearers },
-  grounds,
   view,
   time,
   everything,
@@ -64,8 +62,6 @@ export function useScene({
 }: {
   content: MapContent
   battle: Battle
-  /** Every lane and area of the map as ground. */
-  grounds: readonly Ground[]
   view: SceneView
   /** The time of the match the board shows, or null for none in particular. */
   time: number | null
@@ -167,10 +163,10 @@ export function useScene({
   const counts = useMemo(() => {
     const each = new Map([...there, ...all].map((marker) => [marker.ref, marker]))
     return countLayers(
+      content,
       [...each.values()].filter(({ ref }) => !fallen.has(ref)),
-      grounds,
     )
-  }, [there, all, fallen, grounds])
+  }, [content, there, all, fallen])
 
   return { standings, callouts, absent, ruins, drawn, counts }
 }

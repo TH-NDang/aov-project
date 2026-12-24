@@ -11,6 +11,7 @@ import {
   type ReliefRenderer,
   type StandingFigure,
 } from "../gl-kit"
+import { createBeam } from "../beam-gl"
 import { createCrowd } from "../crowd-gl"
 import { heightAt, type Ground, type Heights } from "../relief-ground"
 import { eyeOf, type Matrix } from "../relief-view"
@@ -247,6 +248,8 @@ export function createModelRenderer(
   gl.clearColor(0, 0, 0, 0)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
+  const beam = createBeam(gl)
+
   const drawFigure = (figure: Upright) => {
     const monster = uploaded.get(figure.code)
     if (!monster) return
@@ -298,6 +301,7 @@ export function createModelRenderer(
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       gl.disable(gl.BLEND)
     }
+    beam?.paint(view)
     crowd?.paint(view)
     for (const figure of there) if (figure.shown > 0 && figure.shown < 1) drawFaint(figure)
   }
@@ -312,6 +316,8 @@ export function createModelRenderer(
       left = next
       crowd?.fell(next, ruins)
     },
+    lay: (ways) => beam?.lay(ways),
+    flow: (grown, time) => beam?.flow(grown, time),
     march: (walkers, seconds) => crowd?.march(walkers, seconds),
     light: (picture) => lit && fillTexture(gl, 2, lit, picture),
     plan: (view, size) => snapshot(canvas, size, () => paint(view, 0, margin, [])),

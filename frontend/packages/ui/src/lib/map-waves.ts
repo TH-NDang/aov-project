@@ -4,6 +4,7 @@
 
 import {
   alongPath,
+  isWalked,
   refOf,
   type MapContent,
   type MapLane,
@@ -13,31 +14,27 @@ import {
 } from "./battle-map.ts"
 
 /** What the map calls the soldiers. */
-const MELEE = "linh-can-chien"
-const RANGED = "linh-danh-xa"
-const CROSSBOW = "no-cong-thanh"
-const CANNON = "phao-cong-thanh"
-const SUPER = "linh-sieu-cap"
-const GRAND = "linh-sieu-cap-cuong-hoa"
+export const MELEE = "linh-can-chien"
+export const RANGED = "linh-danh-xa"
+export const CROSSBOW = "no-cong-thanh"
+export const CANNON = "phao-cong-thanh"
+export const SUPER = "linh-sieu-cap"
+export const GRAND = "linh-sieu-cap-cuong-hoa"
 
 /**
  * How long a wave takes from its base to the middle of its lane, from each time of the match on, in seconds. It is the
- * same for every lane, so the soldiers of the longer side lanes walk faster (measured in training mode, 23/12/2026; the
- * game's own text also names minute 4, when nothing changed).
+ * same for every lane, so the soldiers of the longer side lanes walk faster (read from the minimap of two AIC 2026
+ * games, 24/12/2026; the game's own text also names minute 4, when nothing changed).
  */
 const HALF_WAY: readonly (readonly [from: number, seconds: number])[] = [
-  [0, 20.3],
-  [480, 18.3],
-  [720, 16.8],
-  [900, 15.7],
+  [0, 21.4],
+  [480, 19.5],
+  [720, 18.2],
+  [900, 16.8],
 ]
 
 /** How long after its time a wave steps onto the lane, in seconds. */
-const MUSTER = 2
-
-/** How far apart the soldiers of a wave walk, and how near the front its first one stops, in percent of the map. */
-const GAP = 1.7
-const REACH = 0.9
+export const MUSTER = 2
 
 /** How far off a lane its towers may stand, in percent of the map. */
 const BESIDE = 5
@@ -63,11 +60,11 @@ export interface WaveLane {
 const SIDES: readonly Side[] = ["BLUE", "RED"]
 const other = (side: Side): Side => (side === "BLUE" ? "RED" : "BLUE")
 
-const lengthOf = (path: readonly MapPoint[]) =>
+export const lengthOf = (path: readonly MapPoint[]) =>
   path.slice(1).reduce((sum, point, index) => sum + Math.hypot(point.x - path[index]!.x, point.y - path[index]!.y), 0)
 
 /** How far along a line its nearest point to a place lies, and how far off that is. */
-function nearest(path: readonly MapPoint[], place: MapPoint) {
+export function nearest(path: readonly MapPoint[], place: MapPoint) {
   let best = { off: Infinity, at: 0 }
   let walked = 0
   for (const [index, to] of path.slice(1).entries()) {
@@ -88,24 +85,22 @@ export function waveLanes(content: Pick<MapContent, "lanes" | "objects">): WaveL
   const towers = content.objects
     .filter(({ glyph }) => glyph === "TOWER")
     .flatMap((object) => object.positions.map((spot) => ({ object, ...spot })))
-  return content.lanes
-    .filter(({ path }) => path.length > 1)
-    .map((lane) => {
-      const length = lengthOf(lane.path)
-      const beside = towers.flatMap(({ object, x, y, side, key }): LaneTower[] => {
-        const { off, at } = nearest(lane.path, { x, y })
-        return side && off < BESIDE ? [{ ref: refOf(object.code, key), object, side, x, y, at }] : []
-      })
-      return {
-        lane,
-        length,
-        middle: lane.glyph === "MID",
-        towers: {
-          BLUE: beside.filter(({ side }) => side === "BLUE").sort((a, b) => b.at - a.at),
-          RED: beside.filter(({ side }) => side === "RED").sort((a, b) => a.at - b.at),
-        },
-      }
+  return content.lanes.filter(isWalked).map((lane) => {
+    const length = lengthOf(lane.path)
+    const beside = towers.flatMap(({ object, x, y, side, key }): LaneTower[] => {
+      const { off, at } = nearest(lane.path, { x, y })
+      return side && off < BESIDE ? [{ ref: refOf(object.code, key), object, side, x, y, at }] : []
     })
+    return {
+      lane,
+      length,
+      middle: lane.glyph === "MID",
+      towers: {
+        BLUE: beside.filter(({ side }) => side === "BLUE").sort((a, b) => b.at - a.at),
+        RED: beside.filter(({ side }) => side === "RED").sort((a, b) => a.at - b.at),
+      },
+    }
+  })
 }
 
 /** Whether a reference names a tower of a lane, which can fall. */
@@ -210,8 +205,8 @@ export function walked(from: number, to: number) {
 export type Clearers = ReadonlyMap<string, Side>
 const NOBODY: Clearers = new Map()
 
-/** How far before the end of its lane a base is reached, in percent of the map. */
-const GATE = 3
+/** How far before the end of its lane a base stops soldiers, in percent of the map (seen in training mode). */
+const GATE = 12
 
 /** Where the soldiers of a lane meet. */
 export interface Front {
@@ -244,84 +239,6 @@ export function frontOf(lane: WaveLane, fallen: ReadonlySet<string>, clearers = 
   const last = blue ? lane.towers.RED.at(-1) : lane.towers.BLUE.at(-1)
   if (blue === red || !last) return { at: lane.length / 2, ahead: null, tower: null }
   return { at: last.at, ahead: blue ? "BLUE" : "RED", tower: last }
-}
-
-export interface Soldier {
-  code: string
-  side: Side
-  x: number
-  y: number
-  /** Which way it looks, in degrees from facing the reader, as the figures of the model are turned. */
-  turn: number
-  /** How much of it is there, from 0 to 1: it comes out of its base and falls in the fight. */
-  shown: number
-  /** How far it has walked, for its steps, and whether it stands and fights. */
-  stride: number
-  fighting: boolean
-}
-
-/** How long a fight lasts, in seconds: the next waves find the ground clear. */
-const FIGHT = 22
-/** How long a wave lasts that a hero clears, in seconds. */
-const CLEARED = 4
-
-/**
- * Every soldier on the map at a time of the match. `fronts` may hold the meeting places on their way from one set of
- * fallen towers to the next, by the code of the lane.
- */
-export function soldiersAt(
-  content: Pick<MapContent, "objects">,
-  lanes: readonly WaveLane[],
-  seconds: number,
-  fallen: ReadonlySet<string>,
-  clearers = NOBODY,
-  fronts?: ReadonlyMap<string, number>,
-): Soldier[] {
-  const starts = departures(content, seconds, 6)
-  return lanes.flatMap((lane) => {
-    const { path } = lane.lane
-    const { at: settled, ahead } = frontOf(lane, fallen, clearers)
-    const losing = clearers.has(lane.lane.code) ? CLEARED : FIGHT * 0.5
-    const front = fronts?.get(lane.lane.code) ?? settled
-    return SIDES.flatMap((side) =>
-      starts.flatMap((start) => {
-        const wave = waveOf(lanes, lane, side, start, fallen).flatMap(({ code, count }) =>
-          Array.from({ length: count }, () => code),
-        )
-        const come = (walked(start + MUSTER, seconds) * lane.length) / 2
-        const way = side === "BLUE" ? front : lane.length - front
-        // A wave fights from when it has come to the front; the side that holds the other down lives longer.
-        const fought = Math.max(0, come - way + REACH) / ((walked(seconds, seconds + 1) * lane.length) / 2)
-        const lasts = ahead === side ? FIGHT * 1.35 : ahead ? losing : FIGHT
-        return wave.flatMap((code, index): Soldier[] => {
-          const behind = REACH + index * GAP
-          const at = Math.min(come - index * GAP, way - behind)
-          // The first ranks fall first.
-          const left = (lasts * (index + 1)) / wave.length - fought
-          const shown = Math.min(1, Math.max(0, at) / 1.5, Math.max(0, left) / 1.2)
-          if (shown <= 0) return []
-          const share = (side === "BLUE" ? at : lane.length - at) / lane.length
-          const [here, next] = [alongPath(path, share), alongPath(path, share + (side === "BLUE" ? 0.004 : -0.004))]
-          const turn = (Math.atan2(next.y - here.y, next.x - here.x) * 180) / Math.PI
-          // Two abreast, so the ones behind are seen past the ones before.
-          const aside = ((index % 2) - 0.5) * 0.9
-          const across = ((turn + 90) * Math.PI) / 180
-          return [
-            {
-              code,
-              side,
-              x: here.x + Math.cos(across) * aside,
-              y: here.y + Math.sin(across) * aside,
-              turn: turn - 90,
-              shown,
-              stride: at,
-              fighting: at >= way - behind,
-            },
-          ]
-        })
-      }),
-    )
-  })
 }
 
 /** Where the soldiers of a lane meet, as a point of the map. */

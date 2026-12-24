@@ -14,6 +14,8 @@ export interface ReliefView {
   /** The place in the middle of the picture once closer than the whole map. */
   x: number
   y: number
+  /** How far the picture is moved to the right, as a share of its width, to make room for a card beside a place. */
+  aside: number
 }
 
 /** A 4 by 4 matrix, row by row. */
@@ -30,6 +32,8 @@ const LENS = 26
 
 export const TILT = { min: 30, max: 90 } as const
 export const ZOOM = { min: 1, max: 5 } as const
+/** The most the picture moves aside for a card, as a share of its width. */
+const ASIDE = 0.12
 
 /** Room kept free around the whole map, as a share of the picture: names and pins stand up over its far edge. */
 const EDGE = { side: 0.02, top: 0.07, bottom: 0.03 } as const
@@ -174,7 +178,7 @@ export function cameraOf(view: ReliefView, aspect: number): Matrix {
   // From the whole map to a closer look the aim slides from the middle to the place asked for.
   const near = Math.min(1, Math.max(0, (view.zoom - 1) / 0.35))
   const aim = { x: 50 + (view.x - 50) * near, y: 50 + (view.y - 50) * near }
-  const matrix = matrixAt(view.turn, view.tilt, whole / view.zoom, aim, aspect)
+  const matrix = shifted(matrixAt(view.turn, view.tilt, whole / view.zoom, aim, aspect), view.aside, 0)
   if (near >= 1) return matrix
   const box = extent(matrixAt(view.turn, view.tilt, whole, MIDDLE, aspect))
   const across = 0.5 - (box.left + box.right) / 2
@@ -192,6 +196,7 @@ export function clampView(view: ReliefView): ReliefView {
     zoom: within(view.zoom, ZOOM.min, ZOOM.max),
     x: within(view.x, half * 0.6, 100 - half * 0.6),
     y: within(view.y, half * 0.6, 100 - half * 0.6),
+    aside: within(view.aside, -ASIDE, ASIDE),
   }
 }
 
@@ -218,6 +223,7 @@ export function between(from: ReliefView, to: ReliefView, share: number): Relief
     zoom: from.zoom * (to.zoom / from.zoom) ** eased,
     x: mix(from.x, to.x),
     y: mix(from.y, to.y),
+    aside: mix(from.aside, to.aside),
   }
 }
 
@@ -227,7 +233,7 @@ export function between(from: ReliefView, to: ReliefView, share: number): Relief
  */
 export function homeView(aspect: number): ReliefView {
   const tilt = Math.min(66, Math.max(43, 43 + (1.75 - aspect) * 30))
-  return { turn: 0, tilt, zoom: 1, x: 50, y: 50 }
+  return { turn: 0, tilt, zoom: 1, x: 50, y: 50, aside: 0 }
 }
 
 /** The matrix that looks straight down without perspective, the map filling the picture: for the small map. */

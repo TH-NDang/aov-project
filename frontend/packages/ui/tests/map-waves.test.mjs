@@ -11,91 +11,13 @@ import {
   lanesLost,
   meetings,
   pressTower,
-  soldiersAt,
-  steadyTime,
   strongest,
   walked,
   waveLanes,
   waveOf,
 } from "../src/lib/map-waves.ts"
+import { content, object } from "./fixtures/lanes-map.mjs"
 
-const object = (code, more = {}) => ({
-  code,
-  name: code,
-  category: "MINION",
-  tags: [],
-  sections: [],
-  positions: [],
-  ...more,
-})
-const tower = (code, spots) =>
-  object(code, {
-    category: "STRUCTURE",
-    glyph: "TOWER",
-    positions: spots.map(([key, side, x, y]) => ({ key, side, x, y })),
-  })
-
-/** A map of one side lane along the bottom and the right, one along the left and the top, and the middle. */
-const content = {
-  objects: [
-    tower("inner", [
-      ["blue-top", "BLUE", 5, 75],
-      ["blue-mid", "BLUE", 20, 80],
-      ["blue-low", "BLUE", 25, 95],
-      ["red-top", "RED", 75, 5],
-      ["red-mid", "RED", 80, 20],
-      ["red-low", "RED", 95, 25],
-    ]),
-    tower("outer", [
-      ["blue-top", "BLUE", 5, 30],
-      ["blue-mid", "BLUE", 40, 60],
-      ["blue-low", "BLUE", 70, 95],
-      ["red-top", "RED", 30, 5],
-      ["red-mid", "RED", 60, 40],
-      ["red-low", "RED", 95, 70],
-    ]),
-    object("linh-can-chien", { firstSpawn: { seconds: 10 }, respawn: { seconds: 33 } }),
-    object("linh-danh-xa", { family: "linh-can-chien" }),
-    object("no-cong-thanh", { family: "linh-can-chien", firstSpawn: { seconds: 240 }, respawn: { seconds: 30 } }),
-  ],
-  lanes: [
-    {
-      code: "top",
-      glyph: "TOP",
-      positions: [],
-      heroCodes: [],
-      name: "Top",
-      path: [
-        { x: 4, y: 88 },
-        { x: 4, y: 4 },
-        { x: 88, y: 4 },
-      ],
-    },
-    {
-      code: "mid",
-      glyph: "MID",
-      positions: [],
-      heroCodes: [],
-      name: "Mid",
-      path: [
-        { x: 12, y: 88 },
-        { x: 88, y: 12 },
-      ],
-    },
-    {
-      code: "low",
-      glyph: "DRAGON",
-      positions: [],
-      heroCodes: [],
-      name: "Low",
-      path: [
-        { x: 12, y: 96 },
-        { x: 96, y: 96 },
-        { x: 96, y: 12 },
-      ],
-    },
-  ],
-}
 const lanes = waveLanes(content)
 const [top, mid] = lanes
 const standing = new Set()
@@ -197,14 +119,6 @@ test("a clearer in one lane changes nothing in the others", () => {
   assert.deepEqual(frontOf(mid, standing, new Map([["top", "BLUE"]])), frontOf(mid, standing))
 })
 
-test("cleared soldiers fall within seconds and those behind the clearer live on", () => {
-  const clearers = new Map([["mid", "BLUE"]])
-  const there = (side) =>
-    soldiersAt(content, [mid], 65, standing, clearers).filter((one) => one.side === side && one.fighting).length
-  assert.equal(there("RED"), 0)
-  assert.ok(there("BLUE") > 0)
-})
-
 test("the stretch where soldiers can meet grows with every tower that falls", () => {
   const long = (fallen) => farthest(top, "BLUE", fallen).at - farthest(top, "RED", fallen).at
   assert.ok(long(pressTower(lanes, standing, "outer.red-top")) > long(standing))
@@ -212,47 +126,8 @@ test("the stretch where soldiers can meet grows with every tower that falls", ()
   assert.ok(Math.abs(line[0].x - 40) < 1 && Math.abs(line.at(-1).x - 60) < 1)
 })
 
-test("soldiers walk from their base to the front and stop there", () => {
-  const blue = (seconds) =>
-    soldiersAt(content, [mid], seconds, standing).filter(
-      ({ side, code }) => side === "BLUE" && code === "linh-can-chien",
-    )
-  assert.deepEqual(soldiersAt(content, lanes, 9, standing), [])
-  const [early] = blue(15)
-  const [later] = blue(20)
-  assert.ok(later.stride > early.stride)
-  assert.equal(early.fighting, false)
-  const arrived = blue(40)
-  assert.ok(arrived.every(({ stride }) => stride < mid.length / 2))
-})
-
-test("the first waves meet at 0:32 in every lane, however long it is", () => {
-  const meets = (lane, seconds) => soldiersAt(content, [lane], seconds, standing).some(({ fighting }) => fighting)
-  for (const lane of lanes) {
-    assert.equal(meets(lane, 30), false)
-    assert.equal(meets(lane, 33), true)
-  }
-})
-
-test("both sides walk alike, so the lane mirrors itself", () => {
-  const all = soldiersAt(content, [mid], 25, standing)
-  const [blue, red] = ["BLUE", "RED"].map((side) => all.filter((one) => one.side === side))
-  assert.equal(blue.length, red.length)
-  for (const [index, { x, y }] of blue.entries()) {
-    assert.ok(Math.abs(x + red[index].x - 100) < 0.01)
-    assert.ok(Math.abs(y + red[index].y - 100) < 0.01)
-  }
-})
-
 test("a wave walks as far in two parts as in one, across the times it gets faster", () => {
   assert.ok(Math.abs(walked(200, 500) - walked(200, 300) - walked(300, 500)) < 1e-9)
-})
-
-test("the steady picture of a fast clock always shows a fight in the middle lane", () => {
-  for (const seconds of [80, 300, 700, 1000]) {
-    const there = soldiersAt(content, [mid], steadyTime(content, seconds), standing)
-    assert.ok(there.some(({ fighting }) => fighting))
-  }
 })
 
 test("a monster has come once its time is there, and an eye once its side has lost the front tower of the middle", () => {

@@ -54,8 +54,7 @@
 }
 
 /* ---------- Markers ---------- */
-.wiki-map-marker,
-.wiki-map-lane-mark {
+.wiki-map-marker {
   position: absolute;
   top: 0;
   left: 0;
@@ -73,8 +72,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 /* A larger invisible target, so a fingertip finds a small marker. */
-.wiki-map-marker::after,
-.wiki-map-lane-mark::after {
+.wiki-map-marker::after {
   content: "";
   position: absolute;
   inset: -7px;
@@ -184,7 +182,7 @@
   background: radial-gradient(circle at 50% 35%, var(--aov-wiki-panel-high), var(--aov-wiki-bar));
 }
 /*
- * Names over the ground: a big monster's, a lane's or an area's, and a note of the match's. Each is placed by
+ * Names over the ground: a big monster's or an area's, and a note of the match's. Each is placed by
  * map-names.ts for the view the map rests in, where it covers no marker and no other name, and stays with its place
  * while the map moves; one that has no place is not shown.
  */
@@ -209,9 +207,6 @@
   color: color-mix(in srgb, var(--edge) 72%, #fff);
   white-space: nowrap;
   cursor: pointer;
-}
-.wiki-map-ground-name[data-kind="lane"] {
-  --edge: #f3e6c4;
 }
 .wiki-map-ground-name[data-kind="river"] {
   --edge: #7fe0ee;
@@ -314,8 +309,7 @@
 .wiki-map-board[data-figures] .wiki-map-marker[data-dim]:is(:hover, :focus-visible) {
   opacity: 1;
 }
-.wiki-map-marker:focus-visible,
-.wiki-map-lane-mark:focus-visible {
+.wiki-map-marker:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 4px;
 }
@@ -335,19 +329,6 @@
     animation: none;
     opacity: 0.6;
   }
-}
-
-/* Lane roles: a light grey diamond with the role's drawing, gold once chosen. */
-.wiki-map-lane-mark {
-  width: calc(var(--marker) * 1.25);
-  height: calc(var(--marker) * 1.25);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  background: var(--aov-wiki-text-soft);
-  color: var(--aov-wiki-bar);
-}
-.wiki-map-lane-mark[aria-pressed="true"] {
-  background: var(--aov-accent);
-  scale: 1.2;
 }
 
 /* ---------- Timeline callouts ---------- */

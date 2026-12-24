@@ -14,6 +14,9 @@
   color: var(--aov-text-soft);
   box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
 }
+.wiki-map-card[data-slot="popover-content"][data-narrow] {
+  width: min(320px, 44vw);
+}
 .wiki-map-card-body {
   --card-gutter: 12px;
 }

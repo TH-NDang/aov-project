@@ -42,7 +42,7 @@ test("the blue base stands at the bottom left and the red base at the top right"
 })
 
 test("a point of the picture leads back to the place it shows", () => {
-  const camera = cameraOf({ turn: 30, tilt: 50, zoom: 2.5, x: 33, y: 28 }, 1.4)
+  const camera = cameraOf({ turn: 30, tilt: 50, zoom: 2.5, x: 33, y: 28, aside: 0 }, 1.4)
   const place = groundAt(camera, project(camera, 36, 25))!
   near(place.x, 36)
   near(place.y, 25)
@@ -52,7 +52,7 @@ test("a point of the picture leads back to the place it shows", () => {
 })
 
 test("zooming at the pointer keeps the place under it", () => {
-  const view: ReliefView = { turn: 15, tilt: 55, zoom: 2.4, x: 50, y: 50 }
+  const view: ReliefView = { turn: 15, tilt: 55, zoom: 2.4, x: 50, y: 50, aside: 0 }
   const at = { x: 0.7, y: 0.4 }
   const place = groundAt(cameraOf(view, 1.5), at)!
   const seen = project(cameraOf(viewWith({ ...view, zoom: 3 }, place, at, 1.5), 1.5), place.x, place.y)
@@ -61,7 +61,7 @@ test("zooming at the pointer keeps the place under it", () => {
 })
 
 test("a view never leaves the map or goes under the ground", () => {
-  const view = clampView({ turn: 270, tilt: 5, zoom: 40, x: -30, y: 400 })
+  const view = clampView({ turn: 270, tilt: 5, zoom: 40, x: -30, y: 400, aside: 0 })
   assert.equal(view.turn, -90)
   assert.equal(view.tilt, 30)
   assert.equal(view.zoom, 5)
@@ -69,8 +69,8 @@ test("a view never leaves the map or goes under the ground", () => {
 })
 
 test("moving between two views turns the short way round", () => {
-  const from: ReliefView = { turn: 170, tilt: 40, zoom: 1, x: 50, y: 50 }
-  const to: ReliefView = { turn: -170, tilt: 60, zoom: 4, x: 30, y: 70 }
+  const from: ReliefView = { turn: 170, tilt: 40, zoom: 1, x: 50, y: 50, aside: 0 }
+  const to: ReliefView = { turn: -170, tilt: 60, zoom: 4, x: 30, y: 70, aside: 0 }
   assert.deepEqual(between(from, to, 0), from)
   const half = between(from, to, 0.5)
   near(half.turn, 180)
@@ -94,4 +94,21 @@ test("a body's head shows above its spot from any side and from overhead", () =>
       near(lean, 0, 0.012)
       assert.ok(foot.y - head.y > 0.03, `turned ${turn}, tilted ${tilt}: ${foot.y - head.y}`)
     }
+})
+
+test("a view moved aside keeps its size and shows every place that much further over", () => {
+  const view: ReliefView = { turn: 0, tilt: 50, zoom: 1, x: 50, y: 50, aside: 0 }
+  const [still, moved] = [cameraOf(view, 1.5), cameraOf({ ...view, aside: -0.08 }, 1.5)]
+  for (const [x, y] of [
+    [10, 90],
+    [60, 60],
+  ] as const) {
+    const [before, after] = [project(still, x, y), project(moved, x, y)]
+    assert.ok(Math.abs(after.x - before.x + 0.08) < 1e-6 && Math.abs(after.y - before.y) < 1e-6)
+  }
+})
+
+test("a view moves aside only so far that the map stays in the picture", () => {
+  const view: ReliefView = { turn: 0, tilt: 50, zoom: 1, x: 50, y: 50, aside: -2 }
+  assert.ok(clampView(view).aside > -0.2)
 })

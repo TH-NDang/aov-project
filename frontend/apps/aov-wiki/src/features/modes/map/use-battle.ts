@@ -47,7 +47,7 @@ export type Battle = ReturnType<typeof useBattle>
 
 /** The start of the waves with a cannon, and a moment when the first of them fight, for a map that does not move. */
 const CANNONS = 480
-const CANNONS_MEET = 504
+const CANNONS_MEET = 506
 
 /**
  * The lanes with the match running around them: the first change while the board shows no time of the match starts the

@@ -34,6 +34,7 @@ import {
   Head,
   Notes,
   PlaceChips,
+  Tabs,
   timeParts,
   type Fact,
   type Images,
@@ -51,8 +52,8 @@ export const pictureOf = (chosen: Resolved, images: Images) =>
     : undefined
 
 /**
- * Everything about a place, for the card over the board and for the reader opened from the list: its name first, the
- * game's picture with nothing over it, a row of facts, the forms of its family and the game's texts.
+ * Everything about a place, for the card over the board and for the reader opened from the list: its name first, under it
+ * the tabs to its other forms, then the game's picture with nothing over it, a row of facts and the game's texts.
  */
 export function MapDetails({
   content,
@@ -166,6 +167,32 @@ function ObjectDetails({
         tools={tools}
         credit={picture && <WikiImageCredit sources={picture.credits} />}
       />
+      {family.length > 1 && (
+        <Tabs>
+          <div
+            className="wiki-map-forms"
+            data-three={family.length === 3 || undefined}
+            data-many={family.length > 3 || undefined}
+            role="group"
+            aria-label={text("Các dạng", "Forms")}
+          >
+            {family.map((member) => (
+              <button
+                type="button"
+                key={member.code}
+                aria-pressed={member.code === object.code}
+                onClick={() => onPick(member.family ? member.code : refOf(member.code, spot?.key))}
+              >
+                <ObjectIcon object={member} images={images} size={24} />
+                <span>
+                  {member.name}
+                  {spawnClock(member.firstSpawn) && <em>{spawnClock(member.firstSpawn)}</em>}
+                </span>
+              </button>
+            ))}
+          </div>
+        </Tabs>
+      )}
       {picture && (
         <figure className="wiki-map-picture">
           <WikiImage src={picture.url} alt="" frameWidth={480} />
@@ -175,30 +202,6 @@ function ObjectDetails({
       <Facts facts={facts} />
       <Notes notes={[first.note, again.note, away.note, family[0]?.patrol?.note]} />
       {action}
-
-      {family.length > 1 && (
-        <div
-          className="wiki-map-forms"
-          data-many={family.length > 3 || undefined}
-          role="group"
-          aria-label={text("Các dạng", "Forms")}
-        >
-          {family.map((member) => (
-            <button
-              type="button"
-              key={member.code}
-              aria-pressed={member.code === object.code}
-              onClick={() => onPick(member.family ? member.code : refOf(member.code, spot?.key))}
-            >
-              <ObjectIcon object={member} images={images} size={24} />
-              <span>
-                {member.name}
-                {spawnClock(member.firstSpawn) && <em>{spawnClock(member.firstSpawn)}</em>}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
 
       {sections.map((section, index) => (
         <section key={index} className="wiki-map-section">
@@ -258,6 +261,9 @@ function LaneDetails({ content, lane, onPick, tools, action }: TextProps & { lan
         name={lane.name}
         tools={tools}
       />
+      <Tabs>
+        <LaneRow lanes={content.lanes} chosen={lane.code} onPick={onPick} />
+      </Tabs>
       {action}
       <div className="wiki-map-section">
         <Blocks body={lane.body} />
@@ -281,7 +287,6 @@ function LaneDetails({ content, lane, onPick, tools, action }: TextProps & { lan
           </ul>
         </section>
       )}
-      <LaneRow lanes={content.lanes} chosen={lane.code} onPick={onPick} />
     </>
   )
 }

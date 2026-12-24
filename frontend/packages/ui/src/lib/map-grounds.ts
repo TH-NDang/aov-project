@@ -5,6 +5,7 @@ import {
   alongPath,
   centre,
   inside,
+  isWalked,
   terrainOf,
   type MapArea,
   type MapContent,
@@ -12,6 +13,7 @@ import {
   type MapPoint,
   type Side,
 } from "./battle-map.ts"
+import { settle, type Territory } from "./map-territory.ts"
 
 /** A part of the ground with a name. */
 export interface Ground {
@@ -21,7 +23,7 @@ export interface Ground {
   kind: "lane" | "river" | "land"
   side: Side | null
   outline: MapPoint[]
-  /** Where its name may stand, the best place first. */
+  /** Where its name may stand, the best place first; none for a lane, which wears the mark of its role. */
   spots: MapPoint[]
 }
 
@@ -31,13 +33,7 @@ const EDGE = 0.8
 
 /** How many places along a lane its width is taken at, and over how many of them either way it is evened out. */
 const STATIONS = 96
-const EVEN = 3
-
-/** Where a lane's name may stand, as shares of its way: off the middle, where the river crosses and soldiers meet. */
-const NAME_AT = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6].flatMap((step) => {
-  const share = 0.3 + step * 0.025
-  return [share, 1 - share]
-})
+const EVEN = 8
 
 /** The river is an area as well, known by its code. */
 const RIVER = "song"
@@ -94,16 +90,14 @@ export function laneOutline(content: Pick<MapContent, "areas" | "objects" | "ter
 
 /** The lanes soldiers walk, as ground. */
 export const laneGrounds = (content: Pick<MapContent, "areas" | "lanes" | "objects" | "terrain">): Ground[] =>
-  content.lanes
-    .filter(({ path }) => path.length > 1)
-    .map((lane) => ({
-      ref: lane.code,
-      name: lane.name,
-      kind: "lane",
-      side: null,
-      outline: laneOutline(content, lane),
-      spots: NAME_AT.map((share) => alongPath(lane.path, share)),
-    }))
+  content.lanes.filter(isWalked).map((lane) => ({
+    ref: lane.code,
+    name: lane.name,
+    kind: "lane",
+    side: null,
+    outline: laneOutline(content, lane),
+    spots: [],
+  }))
 
 /** Places inside an outline for its name: the middle first, then ever further from it. */
 function namePlaces(outline: readonly MapPoint[]): MapPoint[] {
@@ -123,3 +117,13 @@ export const areaGround = ({ code, name, side, outline }: MapArea): Ground => ({
   outline: [...outline],
   spots: namePlaces(outline),
 })
+
+/** A ground with the part of the map it has to itself, which is what is drawn of it. */
+export type SettledGround = Ground & Territory
+
+/** The areas and lanes of a map, each with its own part of it. */
+export function groundsOf(content: Pick<MapContent, "areas" | "lanes" | "objects" | "terrain">): SettledGround[] {
+  const grounds = [...content.areas.map(areaGround), ...laneGrounds(content)]
+  const parts = settle(grounds)
+  return grounds.map((ground, index) => ({ ...ground, ...parts[index]! }))
+}

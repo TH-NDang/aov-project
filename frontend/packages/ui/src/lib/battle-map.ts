@@ -416,6 +416,10 @@ export function heroLaneOf(lane: Pick<MapLane, "glyph" | "positions" | "path">):
   return point && point.x + point.y > 100 ? "DRAGON" : "TOP"
 }
 
+/** Whether soldiers walk a lane. The jungle and the support roam: they have a way from the base to their place at most. */
+export const isWalked = ({ glyph, path }: Pick<MapLane, "glyph" | "path">) =>
+  path.length > 1 && glyph !== "JUNGLE" && glyph !== "SUPPORT"
+
 /** A time of the match as the game writes it: minutes and two-digit seconds. */
 export function clock(seconds: number) {
   const whole = Math.max(0, Math.floor(seconds))

@@ -82,6 +82,13 @@
   background: var(--aov-raised);
   color: var(--aov-text-soft);
 }
+/* The other forms or roles, right under the name; in a card a strip that belongs to its title bar. */
+.wiki-map-card-body .wiki-map-details-tabs {
+  margin: -12px calc(-1 * var(--card-gutter)) 0;
+  padding: 6px;
+  border-bottom: 1px solid var(--aov-line);
+  background: color-mix(in srgb, var(--aov-raised) 45%, transparent);
+}
 .wiki-map-details-tools {
   display: flex;
   flex: none;
@@ -139,6 +146,15 @@
   .wiki-map-details[data-aside="picture"] > .wiki-map-details-aside {
     grid-area: 2 / 2;
   }
+  .wiki-map-details[data-aside] > .wiki-map-details-main > .wiki-map-details-tabs {
+    grid-row: 2;
+  }
+  .wiki-map-details[data-aside="picture"]:has(.wiki-map-details-tabs) > .wiki-map-details-aside {
+    grid-area: 3 / 2;
+  }
+  .wiki-map-details[data-aside="texts"]:has(.wiki-map-details-tabs) > .wiki-map-details-aside {
+    grid-area: 3 / 1 / 4 / -1;
+  }
   /* An area or a lane has no picture: the map has a row of its own under the name. */
   .wiki-map-details[data-aside="texts"] > .wiki-map-details-aside {
     grid-area: 2 / 1 / 3 / -1;
@@ -194,15 +210,12 @@
   background: color-mix(in srgb, var(--aov-text) 10%, var(--aov-raised));
 }
 
-/* ---------- The forms of a family: one row, two columns for many such as the minions, or a list ---------- */
+/* ---------- The forms of a family: one row, or two columns for many such as the minions ---------- */
 .wiki-map-forms {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: 4px;
-}
-.wiki-map-forms[data-list] {
-  grid-auto-flow: row;
 }
 .wiki-map-forms[data-many] {
   grid-auto-flow: row;
@@ -221,6 +234,13 @@
   color: var(--aov-text-soft);
   text-align: left;
   cursor: pointer;
+}
+/* Three names side by side leave no room for an icon before each. */
+.wiki-map-forms[data-three] button {
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 2px;
+  text-align: center;
 }
 .wiki-map-forms em {
   font: var(--wiki-type-meta);

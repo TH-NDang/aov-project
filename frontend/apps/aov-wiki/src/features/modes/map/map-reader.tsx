@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Dialog, DialogContent, DialogTitle } from "@aov/ui/components/public-overlay"
 import { walkSpot, type MapContent, type MapPoint, type Resolved } from "@aov/ui/lib/battle-map"
+import { litWays, type Role } from "@aov/ui/lib/map-roles"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
 import { MapDetails, pictureOf } from "./map-details"
@@ -30,6 +31,7 @@ export function MapReader({
   content,
   images,
   chosen,
+  roles,
   onPick,
   onClose,
   onShow,
@@ -38,6 +40,8 @@ export function MapReader({
   content: MapContent
   images: Record<string, ModeImage>
   chosen: Resolved | null
+  /** The roles of the map, for the ways of the one being read. */
+  roles: readonly Role[]
   onPick: (ref: string) => void
   onClose: () => void
   /** Goes up to the board, at the chosen place. */
@@ -47,6 +51,7 @@ export function MapReader({
 }) {
   const text = useWikiText()
   const spots = chosen ? spotsOf(chosen) : []
+  const role = chosen?.kind === "lane" && roles.find(({ lane }) => lane === chosen.lane)
   const somewhere = !!chosen && (spots.length > 0 || chosen.kind !== "object")
   return (
     <Dialog open={!!chosen} onOpenChange={(open) => !open && onClose()} historyEntry={false}>
@@ -74,6 +79,7 @@ export function MapReader({
                       spots={spots}
                       highlightArea={chosen.kind === "area" ? chosen.area : null}
                       highlightLane={chosen.kind === "lane" ? chosen.lane : null}
+                      ways={role ? litWays(role) : undefined}
                       ground={ground}
                     />
                     <span>{text("Xem trên bản đồ", "Show on the map")}</span>

@@ -12,7 +12,7 @@ import {
   type Standing,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
-import { areaGround, laneGrounds } from "@aov/ui/lib/map-grounds"
+import { groundsOf } from "@aov/ui/lib/map-grounds"
 import { contested, isLaneTower } from "@aov/ui/lib/map-waves"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiShareButton } from "../../../components/wiki-share-button"
@@ -28,6 +28,7 @@ import { AREAS, LANES, layerGroups, SOLDIERS } from "./map-layer-model"
 import { LAYERS_ID, LayersButton, MapLayers } from "./map-layers"
 import { MapReminder } from "./map-parts"
 import { MapReader, nameOf } from "./map-reader"
+import { RoleChoice } from "./map-roles"
 import { MapTimeline, MomentText } from "./map-timeline"
 import { ClearerSwitch, MapWaves } from "./map-waves"
 import { looksOf, type MapLook } from "./relief/load-relief"
@@ -36,6 +37,7 @@ import type { ReliefView } from "./relief/relief-view"
 import { playedBy, useBattle } from "./use-battle"
 import { useMarchOf } from "./use-march"
 import { useMatchClock } from "./use-match-clock"
+import { useRoles } from "./use-roles"
 import { useScene, type SceneView } from "./use-scene"
 import "./map-screen.css"
 
@@ -46,10 +48,18 @@ const LOOK_NAMES: Record<MapLook, readonly [string, string]> = {
   flat: ["Bản vẽ", "Drawing"],
 }
 
-/** Where the board looks for a chosen place, and the marker there when it is a monster out of its pit. */
-function placeOf(chosen: Resolved, standings: readonly Standing[]): { point: MapPoint | null; ref?: string } {
+/** What the card of a role takes beside its place, in pixels: the gap, its point, itself and the edge of the board. */
+const CARD_ROOM = 30 + 8 + 320 + 14
+
+/** No role stands over the board. */
+const NO_ROLES: never[] = []
+
+/** Where the board looks for a chosen area or thing, and the marker there when it is a monster out of its pit. */
+function placeOf(
+  chosen: Exclude<Resolved, { kind: "lane" }>,
+  standings: readonly Standing[],
+): { point: MapPoint | null; ref?: string } {
   if (chosen.kind === "area") return { point: centre(chosen.area.outline) }
-  if (chosen.kind === "lane") return { point: chosen.lane.positions[0] ?? chosen.lane.path[0] ?? null }
   if (chosen.patrol) return { point: walkSpot(chosen.patrol) }
   if (chosen.spot) return { point: chosen.spot }
   const own = standings.filter(({ object }) => object === chosen.head)
@@ -69,7 +79,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const [params, setParams] = useSearchParams()
   const { content, images } = map
   const groups = useMemo(() => layerGroups(content), [content])
-  const grounds = useMemo(() => [...content.areas.map(areaGround), ...laneGrounds(content)], [content])
+  const grounds = useMemo(() => groundsOf(content), [content])
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
   // Beside the board the list is open from the start; where it would lie over the board it waits to be asked for.
   const beside = useMediaQuery("(min-width: 1200px)")
@@ -148,6 +158,12 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     update({ at: ref })
     raiseBoard()
   }
+  /** Lights the way to a place of a role; the one that is lit already closes. */
+  const openRole = (ref: string, spot: number) => {
+    if (ref === lane?.code && spot === role.picked) return close()
+    role.pick(ref, spot)
+    if (ref !== lane?.code) open(ref)
+  }
   const openLayers = (next: boolean) => {
     setLayersOpen(next)
     if (!next || !compact) return
@@ -174,6 +190,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
 
   /** A place lights itself, a lane its road and an open mark the places it speaks of. */
   const lane = onBoard?.kind === "lane" ? onBoard.lane : null
+  const role = useRoles(content, lane)
   const view: SceneView = lane ? "lanes" : !onBoard && moment ? "tempo" : "map"
   const area = onBoard?.kind === "area" ? onBoard.area : null
   const opened = onBoard?.kind === "object" ? onBoard : null
@@ -197,7 +214,6 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const { standings, callouts, absent, ruins, drawn, counts } = useScene({
     content,
     battle: towers,
-    grounds,
     view,
     time,
     everything: showsAll,
@@ -207,19 +223,27 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     patrols: !!opened?.patrol,
     meets,
   })
-  const stands = onBoard && placeOf(onBoard, standings)
-  const place = stands?.point
+  const stands = onBoard && onBoard.kind !== "lane" ? placeOf(onBoard, standings) : null
+  const place = lane ? role.place : stands?.point
   // A later form has no place of its own: the board points at its family's.
   const selected = opened && !opened.spot && !opened.patrol ? (stands?.ref ?? opened.head.code) : onBoard ? at : null
   const placeX = place?.x
   const placeY = place?.y
+  const isRole = !!lane
+  const { beside: cardAt, isChoice } = role
   useEffect(() => {
     if (placeX == null || placeY == null) return
+    // A role is read from its base to its place, so the map stays as it is unless that place is out of sight.
+    if (isRole && board.current?.sees({ x: placeX, y: placeY })) {
+      if (compact || !isChoice || !cardAt) return
+      before.current ??= board.current.view()
+      return board.current.makeRoom(cardAt, CARD_ROOM)
+    }
     before.current ??= board.current?.view() ?? null
     // Left of the middle on a wide screen, where the card opens to the right; high on a phone, above the drawer.
     const spot = compact ? { x: 0.5, y: 0.42 } : { x: placeX > 70 ? 0.6 : 0.4, y: 0.52 }
-    board.current?.show({ x: placeX, y: placeY }, spot, compact ? 1.9 : 1.6)
-  }, [placeX, placeY, compact])
+    board.current?.show({ x: placeX, y: placeY }, spot, isRole ? 1 : compact ? 1.9 : 1.6)
+  }, [placeX, placeY, isRole, isChoice, cardAt, compact])
 
   const clock = running && (!moment || carried) ? matchClock : null
   const march = useMarchOf(content, towers, time, showsAll, clock, soldiers)
@@ -303,15 +327,20 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             onGround={() => (onBoard ? close() : shownMoment && closeMoment())}
             highlightArea={area}
             highlightLane={lane}
+            ways={role.ways}
             route={view === "lanes" || area ? null : route}
             faintRoute={!its && !walks}
-            laneMarks={view === "lanes"}
+            roles={hidden.has(LANES) && !lane ? NO_ROLES : role.roles}
+            picked={role.picked}
+            onRole={openRole}
+            faintRoles={view === "tempo" || !!area}
             grounds={shownGrounds}
+            chosenGround={area && (grounds.find(({ ref }) => ref === area.code) ?? null)}
             stretches={stretches}
             callouts={callouts}
             dimmed={new Set(drawn.filter(faint).map((marker) => marker.ref))}
             glow={view === "map" ? glow : null}
-            anchor={place && { point: place, height: 4, ref: anchor }}
+            anchor={place && { point: cardAt ?? place, height: 4, ref: anchor }}
             onPlan={setPlan}
             tools={compact && lookSwitch}
           >
@@ -353,6 +382,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         onClose={close}
         anchor={anchor}
         clear={monster ? 84 : 30}
+        narrow={isRole}
         stage={stage}
         title={onBoard ? text(...nameOf(onBoard)) : ""}
         labelledBy={DETAILS_NAME}
@@ -371,6 +401,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
                   value={towers.clearers.get(walked.lane.code) ?? null}
                   onChange={(side) => battle.clear([walked.lane.code], side)}
                 />
+              ) : lane && role.open && role.open.spots.length > 1 ? (
+                <RoleChoice role={role.open} picked={role.picked} onPick={(spot) => role.pick(lane.code, spot)} />
               ) : (
                 tower && (
                   <button
@@ -418,6 +450,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         content={content}
         images={images}
         chosen={reading ? chosen : null}
+        roles={role.roles}
         onPick={(ref) => ref !== at && openFromList(ref)}
         onClose={close}
         onShow={showOnBoard}

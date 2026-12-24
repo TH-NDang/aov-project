@@ -286,6 +286,7 @@ void main() {
   vec3 ground = mix(a, b, max(missed, behind));
   ground *= mix(vec3(.46, .52, .66), vec3(1.), lightAt(inShadow));
   vec4 light = texture(lit, (place.xy + margin) / (100. + 2. * margin));
+  light *= 1. - smoothstep(.14, .38, place.z);
   ground = ground * (1. - light.a) + light.rgb;
   float past = max(max(-place.x, place.x - 100.), max(-place.y, place.y - 100.));
   float shown = 1. - smoothstep(0.6, fade, past);

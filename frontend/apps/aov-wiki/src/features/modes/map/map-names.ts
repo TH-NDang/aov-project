@@ -36,6 +36,28 @@ export interface Raised {
 }
 const GROUND: Raised = { up: 0, head: 0 }
 
+/**
+ * How high the plate of a role floats, as if over a body that tall, so it clears the icons beside it from straight above
+ * too, and its side as a share of --marker (see map-roles.css).
+ */
+const ROLE: Raised = { up: 0, head: 4.5 }
+const ROLE_FACE = 1.2
+
+/**
+ * The numbers an element over the ground is placed by. What belongs to a big monster is marked, since its icon floats
+ * over its body where the look draws one.
+ */
+export const placed = (point: Point, height = 0, monster = false) => ({
+  "data-map-place": "",
+  "data-x": point.x,
+  "data-y": point.y,
+  "data-h": height || undefined,
+  "data-monster": monster || undefined,
+})
+
+/** The same for the plate of a role. */
+export const placedRole = (point: Point) => ({ ...placed(point), "data-head": ROLE.head })
+
 /** The place of an icon on the board, in its pixels. */
 export function raisedAt({ matrix, width, height }: Shown, { x, y }: Point, { up, head }: Raised): Point {
   if (!head) {
@@ -65,6 +87,7 @@ export function placeNames(
     dimmed,
     callouts,
     stretches,
+    roles,
     grounds,
     raise,
     figures,
@@ -77,7 +100,9 @@ export function placeNames(
     callouts: readonly PlacedCallout[]
     /** Where soldiers walk to a fight: a note beside it leaves them in sight. */
     stretches: readonly (readonly MapPoint[])[]
-    /** The lanes and areas that wear their name. */
+    /** The places of the roles, each under its plate. */
+    roles: readonly Point[]
+    /** The areas that wear their name. */
     grounds: readonly Ground[]
     raise: (object: MapObject, spot: Point) => Raised
     /** The big monsters stand on the map themselves: their icons are smaller, and names keep off their bodies. */
@@ -123,7 +148,11 @@ export function placeNames(
       size: face * (shares[marker.object.category] ?? 1),
     })
   }
-  const obstacles = [...faces.values()].map(({ centre, size: side }) => square(centre, side)).concat(tools)
+  const plates = roles.flatMap(({ x, y }): Box[] => {
+    const [top, foot, side] = [at(x, y, ROLE), at(x, y), face * ROLE_FACE]
+    return [square(top, side + 4), { x: foot.x - 7, y: top.y, width: 14, height: Math.max(0, foot.y - top.y) }]
+  })
+  const obstacles = [...[...faces.values()].map(({ centre, size: side }) => square(centre, side)), ...plates, ...tools]
   if (figures)
     for (const { ref, object, spot } of markers) {
       const icon = faces.get(ref)
@@ -168,7 +197,7 @@ export function placeNames(
     .flat()
     .filter(({ x, y }) => fights.some((fight) => Math.hypot(fight.x - x, fight.y - y) < TROOP))
     .map(({ x, y }) => square(at(x, y, SHOULDER), GROUND_RING))
-  const noted = placeLabels(board, [...around, ...kept, ...tools, ...troops], notes)
+  const noted = placeLabels(board, [...around, ...kept, ...plates, ...tools, ...troops], notes)
   const written = notes.flatMap(({ id, width, height }) => {
     const corner = noted.get(id)
     return corner ? [{ ...corner, width, height }] : []

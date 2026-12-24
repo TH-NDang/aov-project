@@ -8,7 +8,6 @@ import {
   type MapObject,
   type Marker,
 } from "@aov/ui/lib/battle-map"
-import type { Ground } from "@aov/ui/lib/map-grounds"
 
 type Named = readonly [vi: string, en: string]
 
@@ -99,7 +98,7 @@ export function layerGroups(content: MapContent): LayerGroup[] {
     seconds: 0,
   })
   const ground = [
-    content.lanes.some(({ path }) => path.length > 1) && drawn(LANES, ["Đường", "Lanes"], "lanes"),
+    content.lanes.length > 0 && drawn(LANES, ["Đường", "Lanes"], "lanes"),
     content.areas.length > 0 && drawn(AREAS, ["Khu vực", "Areas"], "areas"),
   ].filter((layer) => !!layer)
 
@@ -116,15 +115,14 @@ export const isNamedBy = (marker: Marker, name: string | null) =>
   name != null &&
   (marker.ref === name || layerOf(marker) === name || (!("patrol" in marker) && marker.object.code === name))
 
-/**
- * How many places each layer has among some markers and grounds; an altar goes with its base and is not counted beside
- * it.
- */
-export function countLayers(markers: readonly Marker[], grounds: readonly Ground[] = []): Map<string, number> {
-  const ways = grounds.filter(({ kind }) => kind === "lane").length
+/** How many places each layer has among some markers of a map; an altar goes with its base and is not counted beside it. */
+export function countLayers(
+  { lanes, areas }: Pick<MapContent, "lanes" | "areas">,
+  markers: readonly Marker[],
+): Map<string, number> {
   const counts = new Map([
-    [LANES, ways],
-    [AREAS, grounds.length - ways],
+    [LANES, lanes.length],
+    [AREAS, areas.length],
   ])
   for (const marker of markers) {
     const key = marker.object.glyph === "ALTAR" ? null : layerOf(marker)

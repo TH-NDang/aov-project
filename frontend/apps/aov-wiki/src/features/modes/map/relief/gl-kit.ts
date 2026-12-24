@@ -1,6 +1,7 @@
 // The few steps of WebGL2 both looks of the relief map share: programs, vertex data and pictures.
 
-import type { Soldier } from "@aov/ui/lib/map-waves"
+import type { Soldier } from "@aov/ui/lib/map-march"
+import type { LitWay } from "@aov/ui/lib/map-roles"
 
 /** A big monster where the board has it stand: which one, where, and how much of it shows from 0 to 1. */
 export interface StandingFigure {
@@ -24,6 +25,10 @@ export interface ReliefRenderer {
    * towers among `ruins` leave rubble.
    */
   thin: (left: ReadonlyMap<string, number>, ruins: ReadonlySet<string>) => void
+  /** Lays the light of a role's ways along the ground; none takes it away. */
+  lay: (ways: readonly LitWay[]) => void
+  /** How much of that light is there, from 0 to 1, and a clock in seconds for its flow. */
+  flow: (grown: number, time: number) => void
   /** Puts the soldiers of a time of the match on the lanes. */
   march: (soldiers: readonly Soldier[], seconds: number) => void
   /** How far the big monster standing at a spot reaches up the screen from it, in map units; 0 where none is drawn. */
