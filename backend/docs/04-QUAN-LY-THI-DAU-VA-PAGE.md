@@ -1504,6 +1504,17 @@ khác nào, nên trận của một đội nằm ở trang này, đội hình �
   những giải có trang trùng.
 - V058 gộp sáu đội người dùng đã duyệt: Talon Esports, MAD Team, Most Outstanding Player, Buriram United Esports, Dewa
   United và Overclock Esports (AWC 2021, RPL 2021 Winter, AIC 2021).
+- Bước sự nghiệp trên trang của tuyển thủ và ban huấn luyện (`community.page`, bản nháp và `history` đã công bố) cũng
+  trỏ tới trang đội. V058 bỏ sót chỗ này, nên các bước đó vẫn dẫn tới trang đã trống. Từ V062, `merge_team` chuyển cả
+  bước sự nghiệp bằng `community.hand_over_careers`, và V062 sửa các bước V058 để lại. Trang giữ lại còn nhận tên ngắn,
+  quốc gia, khu vực và logo mà nó chưa có.
+- Một trang có thể giữ phần của hai đội khác nhau (cùng tên viết tắt, khác quốc gia). Gộp cả trang là sai: hàm
+  `tournament.hand_over_events(events, source, target)` chỉ chuyển phần của những giải được nêu, và cũng báo lỗi nếu hai
+  đội gặp nhau ở các giải đó.
+- V062 gộp thêm 40 đội (44 trang trùng) và sửa năm chỗ gán nhầm, người dùng duyệt ngày 24/12/2026: trang "Yugen Dynasty
+  Esports" là đội Winters; Wolves Esports và WOLF ESPORTS (Việt Nam) có trang riêng, tách khỏi Z9 Gaming (Nhật Bản) và
+  Yuwan Gaming (Trung Quốc); đội hình của EVOS Esports TH ở Road to AWC 2021 rời trang EVOS Indonesia; TT Gaming của AWC
+  2019 là đội Trung Quốc.
 - Script nhập phải tra đội theo tên gọi khác trước khi tạo đội mới.
 
 ## Kênh phát sóng của giải (26/11/2026, mở rộng 15/12/2026)
