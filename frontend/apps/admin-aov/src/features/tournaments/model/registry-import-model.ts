@@ -224,7 +224,7 @@ function content(kind: ImportKind, value: unknown, label: string) {
     !(
       kind === "roster-memberships"
         ? ["ACTIVE", "SUBSTITUTE", "INACTIVE", "UNKNOWN"]
-        : ["UPCOMING", "ONGOING", "FINISHED", "ANNOUNCED", "UNKNOWN"]
+        : ["UPCOMING", "ONGOING", "FINISHED", "CANCELLED", "ANNOUNCED", "UNKNOWN"]
     ).includes(String(result.status))
   )
     throw new Error(`${label}: trạng thái chưa hợp lệ.`)

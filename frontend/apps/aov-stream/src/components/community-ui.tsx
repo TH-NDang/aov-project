@@ -111,6 +111,7 @@ const COMPETITION_STATUS_NAMES: Record<CompetitionStatus, readonly [string, stri
   UPCOMING: ["Sắp diễn ra", "Upcoming"],
   ANNOUNCED: ["Đã công bố", "Announced"],
   FINISHED: ["Đã kết thúc", "Finished"],
+  CANCELLED: ["Đã hủy", "Cancelled"],
 }
 
 /** The status names in the reader's language. Call it while rendering so a language change shows at once. */

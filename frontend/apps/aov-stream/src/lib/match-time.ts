@@ -1,17 +1,6 @@
-import { calendarDaysBetween, formatCalendarDate, formatInZone } from "@aov/ui/lib/time-zone"
+import { calendarDaysBetween, dayMonth, formatInZone } from "@aov/ui/lib/time-zone"
 
-/**
- * A day and a month without the year. Vietnamese data puts a dash between them in this form alone; they read with a
- * slash like every other date.
- */
-const slashed = (day: string, locale: string) =>
-  locale.startsWith("vi") ? day.replace(/^(\d{1,2})-(\d{1,2})$/, "$1/$2") : day
-
-export const dayMonth = (day: string, locale = "vi-VN") =>
-  slashed(formatCalendarDate(day, { day: "2-digit", month: "2-digit" }, locale), locale)
-
-export const dayMonthInZone = (at: number, timeZone: string, locale = "vi-VN") =>
-  slashed(formatInZone(at, timeZone, { day: "2-digit", month: "2-digit" }, locale), locale)
+export { dayMonth, dayMonthInZone } from "@aov/ui/lib/time-zone"
 
 const NEAR = {
   "-1": ["Hôm qua", "Yesterday"],

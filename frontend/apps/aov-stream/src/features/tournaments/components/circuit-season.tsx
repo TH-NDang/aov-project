@@ -4,12 +4,13 @@ import { Crest } from "../../../components/crest"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import type { RowSeason } from "../../../lib/circuit-rows"
+import { isOver } from "../../../lib/competition-model"
 import { seasonInYear } from "../../../lib/season-name"
 import "./circuit-season.css"
 
 /**
  * A season in the line of its circuit, under its year: the crest and the name of its champion, or an empty place while
- * it is on or next. `small` is its size in the table of every year, `dim` steps it back behind the seasons of a team, and
+ * it is on or next, or was called off. `small` is its size in the table of every year, `dim` steps it back behind the seasons of a team, and
  * `dated` names its year too, where no column does.
  */
 export function CircuitSeason({
@@ -37,7 +38,7 @@ export function CircuitSeason({
     "data-dim": dim || undefined,
   }
   if (!winner) {
-    const over = status === "FINISHED"
+    const over = isOver(status)
     return (
       <li {...shared} data-open="">
         <Link to={`/competitions/${view.id}`}>
@@ -45,12 +46,16 @@ export function CircuitSeason({
           <span className="tn-board-words">
             <strong>
               {over
-                ? name || text("Đã kết thúc", "Ended")
+                ? status === "CANCELLED"
+                  ? text("Đã hủy", "Cancelled")
+                  : name || text("Đã kết thúc", "Ended")
                 : status === "ONGOING"
                   ? text("Đang diễn ra", "On now")
                   : text("Sắp diễn ra", "Next")}
             </strong>
-            {status === "ONGOING" ? name && <small>{name}</small> : !over && <CompetitionClock entry={view} />}
+            {status === "ONGOING" || status === "CANCELLED"
+              ? name && <small>{name}</small>
+              : !over && <CompetitionClock entry={view} />}
           </span>
         </Link>
       </li>

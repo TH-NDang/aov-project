@@ -1,6 +1,6 @@
 # ADR-076 — Hạng giải đấu theo tiêu chí của trang
 
-**Trạng thái:** Chấp nhận  
+**Trạng thái:** Chấp nhận; nghĩa của hạng (mục 1–3) thay bằng điểm tự tính ở [ADR-078](ADR-078-hang-giai-tu-tinh.md)  
 **Ngày:** 2026-12-24
 
 ## Bối cảnh

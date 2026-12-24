@@ -18,6 +18,8 @@ import com.wikiaov.community.tournament.internal.planning.persistence.Competitio
 import com.wikiaov.community.tournament.internal.planning.persistence.PlanRevision;
 import com.wikiaov.community.tournament.internal.planning.persistence.PlanRevisionRepository;
 import com.wikiaov.community.tournament.internal.registry.application.SeriesRegistry;
+import com.wikiaov.community.tournament.internal.tiers.application.TierAssessments;
+import com.wikiaov.community.tournament.internal.tiers.application.TierAssessments.Assessment;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -37,17 +39,19 @@ import tools.jackson.databind.json.JsonMapper;
 public class CompetitionPlanning {
     /**
      * A competition as a page reads it. {@code qualification} ties it to the competitions its teams came from and to
-     * those that take teams from its places; only the read of one competition carries it.
+     * those that take teams from its places, and {@code tierAssessment} says what its tier comes from, once it is
+     * worked out; only the read of one competition carries them.
      */
     public record View(
             UUID id,
             long version,
             Instant publishedAt,
             CompetitionSnapshot content,
-            @Nullable QualificationLinks qualification
+            @Nullable QualificationLinks qualification,
+            @Nullable Assessment tierAssessment
     ) {
         public View(UUID id, long version, Instant publishedAt, CompetitionSnapshot content) {
-            this(id, version, publishedAt, content, null);
+            this(id, version, publishedAt, content, null, null);
         }
     }
 
@@ -133,17 +137,19 @@ public class CompetitionPlanning {
     private final CompetitionQualifications qualifications;
     private final SeriesRegistry series;
     private final RegistryArchivePolicy archives;
+    private final TierAssessments tiers;
     private final JsonMapper json;
 
     public CompetitionPlanning(CompetitionPlanRepository plans, PlanRevisionRepository revisions,
             CompetitionInputs inputs, CompetitionQualifications qualifications, SeriesRegistry series,
-            RegistryArchivePolicy archives, JsonMapper json) {
+            RegistryArchivePolicy archives, TierAssessments tiers, JsonMapper json) {
         this.plans = plans;
         this.revisions = revisions;
         this.inputs = inputs;
         this.qualifications = qualifications;
         this.series = series;
         this.archives = archives;
+        this.tiers = tiers;
         this.json = json;
     }
 
@@ -160,7 +166,8 @@ public class CompetitionPlanning {
         var row = plans.findById(id).orElse(null);
         if (row == null) {
             var empty = CompetitionPlan.empty();
-            return new View(id, 0, null, inputs.snapshot(id, empty), qualifications.of(id, empty, false));
+            return new View(id, 0, null, inputs.snapshot(id, empty), qualifications.of(id, empty, false),
+                    tiers.of(id).orElse(null));
         }
 
         return view(row);
@@ -172,7 +179,7 @@ public class CompetitionPlanning {
                 .orElseThrow(TournamentErrors::missing);
         var snapshot = row.getPublishedSnapshot();
         return new View(id, 0, row.getPublishedAt(), inputs.described(List.of(snapshot)).getFirst(),
-                qualifications.of(id, snapshot.plan(), true));
+                qualifications.of(id, snapshot.plan(), true), tiers.of(id).orElse(null));
     }
 
     @Transactional(readOnly = true)
@@ -374,7 +381,7 @@ public class CompetitionPlanning {
     private View view(CompetitionPlanRecord row) {
         return new View(row.getId(), row.getVersion(), row.getPublishedAt(),
                 inputs.snapshot(row.getId(), row.getContent()),
-                qualifications.of(row.getId(), row.getContent(), false));
+                qualifications.of(row.getId(), row.getContent(), false), tiers.of(row.getId()).orElse(null));
     }
 
     private static void consistent(CompetitionSnapshot snapshot) {

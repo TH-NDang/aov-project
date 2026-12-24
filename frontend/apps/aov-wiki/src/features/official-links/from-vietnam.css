@@ -72,6 +72,7 @@ a.wiki-from-vietnam-store:hover {
   }
   .wiki-from-vietnam-store {
     min-height: 44px;
+    gap: 10px;
   }
   .wiki-from-vietnam-name {
     flex: 1;

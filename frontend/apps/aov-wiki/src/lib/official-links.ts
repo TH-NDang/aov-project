@@ -151,7 +151,7 @@ export const OFFICIAL_LINKS: Record<LinkMarket, Partial<Record<LinkNeed, readonl
     topUp: [link("https://kiosgamer.co.id/?app=100057", "Kiosgamer của Garena", "Garena Kiosgamer")],
     support: [
       link("https://help.garena.co.id/faq/aov", "Hỗ trợ Garena", "Garena support"),
-      link("https://help.garena.co.id/ticket/create", "Gửi yêu cầu hỗ trợ", "Open a support ticket"),
+      link("https://help.garena.co.id/ticket/create", "Gửi yêu cầu", "Send a request"),
     ],
     social: [
       link("https://www.facebook.com/garenaaovid/", "Facebook"),
@@ -229,6 +229,16 @@ export function linkStanding(official: ListedLink, status: OfficialLinksStatus |
   if (known?.failing?.broken) return { broken: true, day: known.failing.since } as const
   const openedOn = known && known.openedOn > official.openedOn ? known.openedOn : official.openedOn
   return { broken: false, day: openedOn } as const
+}
+
+/** The links of a group that opened on the latest day any of them did: that day is the group's, the others say their own. */
+export function lastOpened(links: readonly ListedLink[], status: OfficialLinksStatus | undefined) {
+  const opening = links.filter((link) => !linkStanding(link, status).broken)
+  const latest = opening
+    .map((link) => linkStanding(link, status).day)
+    .sort()
+    .at(-1)
+  return opening.filter((link) => linkStanding(link, status).day === latest)
 }
 
 /** The address of a link as readers compare it: on a social network the account, elsewhere the owner's domain. */

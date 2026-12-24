@@ -6,7 +6,7 @@ import type {
   SceneTeam,
 } from "@aov/community-contracts"
 import { COMPETITIVE_REGIONS } from "@aov/community-contracts/qualification"
-import { competitionStatus } from "./competition-model.ts"
+import { competitionStatus, isOver } from "./competition-model.ts"
 import type { CompetitionMatch } from "./match-model.ts"
 import { scheduleParts } from "./match-schedule.ts"
 import { teamMatches, teamPlace } from "./participant-model.ts"
@@ -51,7 +51,7 @@ function rowOf(team: SceneTeam, { on, views }: Known, now: number): SceneRow {
     return { team, view, state: "playing", next: nextMatch(view, team.id, now), end: null, place: null }
   }
   const view = views.get(team.competitionId) ?? null
-  const ahead = view && competitionStatus(view.content, now) !== "FINISHED"
+  const ahead = view && !isOver(competitionStatus(view.content, now))
   if (ahead) return { team, view, state: "playing", next: nextMatch(view, team.id, now), end: null, place: null }
   const place = team.place ?? (view && teamPlace(view, team.id))
   return { team, view, state: "done", next: null, end: null, place }

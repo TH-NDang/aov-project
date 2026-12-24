@@ -6,6 +6,7 @@ import {
   competitionStatus,
   heroesRepeat,
   isElimination,
+  isOver,
   matchRoundLabel,
   matchStrip,
 } from "../src/lib/competition-model.ts"
@@ -44,6 +45,17 @@ test("an edited status wins over the dates", () => {
   const edited = dated("2026-11-17", "2026-11-20", "Asia/Ho_Chi_Minh", "FINISHED")
 
   assert.equal(competitionStatus(edited, AFTER_HANOI_MIDNIGHT), "FINISHED")
+})
+
+test("a competition called off is over, whatever its dates say", () => {
+  const status = competitionStatus(
+    dated("2026-11-17", "2026-11-20", "Asia/Ho_Chi_Minh", "CANCELLED"),
+    AFTER_HANOI_MIDNIGHT,
+  )
+
+  assert.equal(status, "CANCELLED")
+  assert.equal(isOver(status), true)
+  assert.equal(isOver("ONGOING"), false)
 })
 
 test("a status edited as upcoming gives way to the dates once the first day has come", () => {
