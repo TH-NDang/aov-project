@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react"
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { ArcanaPagePeek } from "@aov/ui/components/arcana-page-card"
@@ -24,7 +24,7 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { buildHref, buildQueryOf } from "../../../lib/build-address"
 import { useBranchTone } from "../../../lib/use-branch-tone"
 import { useUsualBuilds } from "../../../lib/use-hero-builds"
-import type { Choice, EnchantmentGroup, HeroWay, UsualBuild } from "../../../lib/usual-build"
+import type { Choice, HeroWay, UsualPiece, UsualStone } from "../../../lib/usual-build"
 import { warehouseCatalogQuery } from "../../../lib/warehouse-api"
 import { wikiReferencesQuery } from "../../../lib/wiki-references"
 import "./hero-builds.css"
@@ -89,36 +89,72 @@ function Share({ players, of }: { players: number; of: number }) {
   )
 }
 
-/** The six usual items in buying order, each over what is held in its place. */
-function UsualItems({ usual, facts }: { usual: UsualBuild; facts: PieceFacts }) {
+/**
+ * One part of the usual build: its pieces on one line, and under a line of its own only what other players take in
+ * place of one of them, each right below the piece it stands in for. `lead` takes a column before the pieces.
+ */
+function UsualShelf({
+  part,
+  name,
+  kind,
+  pieces,
+  of,
+  facts,
+  lead,
+  numbered,
+  named,
+}: {
+  part: string
+  name: string
+  kind: EntityKind
+  pieces: readonly UsualPiece[]
+  of: number
+  facts: PieceFacts
+  lead?: ReactNode
+  numbered?: boolean
+  /** Writes the name of each usual piece under it. */
+  named?: boolean
+}) {
+  const { locale } = useWikiContext()
   const text = useWikiText()
-  const swaps = usual.items.some((item) => item.instead.length > 0)
+  const columns = pieces.length + (lead ? 1 : 0)
+  const count = (piece: Choice) => piece.quantity && <span className="wiki-usual-count">×{piece.quantity}</span>
   return (
-    <div className="wiki-usual-shelf">
-      <ol className="wiki-usual-items">
-        {usual.items.map((item, at) => (
-          <li key={item.id}>
-            <span className="wiki-usual-first">
-              <Piece kind="item" id={item.id} facts={facts} />
-              <span className="wiki-usual-order" aria-hidden="true">
-                {at + 1}
+    <div className="wiki-usual-shelf" data-part={part} style={{ "--usual-columns": columns } as CSSProperties}>
+      <h3>{name}</h3>
+      {lead && <div className="wiki-usual-lead">{lead}</div>}
+      <ol className="wiki-usual-pieces" data-lead={lead ? "" : undefined}>
+        {pieces.map((piece, at) => {
+          const entity = named && facts.entities.get(`${kind}:${piece.id}`)
+          return (
+            <li key={piece.id}>
+              <span className="wiki-usual-first">
+                <Piece kind={kind} id={piece.id} facts={facts} />
+                {numbered && (
+                  <span className="wiki-usual-order" aria-hidden="true">
+                    {at + 1}
+                  </span>
+                )}
+                {count(piece)}
+                {entity && <span className="wiki-usual-name">{referenceTranslation(entity, locale)?.name}</span>}
+                <Share players={piece.players} of={of} />
               </span>
-              <Share players={item.players} of={usual.players} />
-            </span>
-            {item.instead.length > 0 && (
-              <ul aria-label={text("Hay thay bằng", "Often replaced by")}>
-                {item.instead.map((other) => (
-                  <li key={other.id}>
-                    <Piece kind="item" id={other.id} facts={facts} small />
-                    <Share players={other.players} of={usual.players} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
+              {piece.instead.length > 0 && (
+                <ul aria-label={text("Hay thay bằng", "Often replaced by")}>
+                  {piece.instead.map((other) => (
+                    <li key={other.id}>
+                      <Piece kind={kind} id={other.id} facts={facts} small />
+                      {count(other)}
+                      <Share players={other.players} of={of} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          )
+        })}
       </ol>
-      {swaps && (
+      {pieces.some((piece) => piece.instead.length > 0) && (
         <p className="wiki-usual-instead" aria-hidden="true">
           {text("Hay thay bằng", "Often replaced by")}
         </p>
@@ -127,82 +163,43 @@ function UsualItems({ usual, facts }: { usual: UsualBuild; facts: PieceFacts }) 
   )
 }
 
-function EnchantmentChoice({ group, of, facts }: { group: EnchantmentGroup; of: number; facts: PieceFacts }) {
-  return (
-    <span className="wiki-usual-group">
-      {group.ids.map((id) => (
-        <Piece key={id} kind="enchantment" id={id} facts={facts} />
-      ))}
-      <Share players={group.players} of={of} />
-    </span>
-  )
-}
-
-function UsualArcana({ usual, facts }: { usual: UsualBuild; facts: PieceFacts }) {
+/** The level ring of the usual arcana page; it opens the page with its totals. */
+function UsualRing({ stones, facts }: { stones: readonly UsualStone[]; facts: PieceFacts }) {
   const { locale } = useWikiContext()
-  const page = usual.arcana.map((entry) => ({ id: entry.id, count: entry.quantity }))
+  const page = stones.map((entry) => ({ id: entry.id, count: entry.quantity }))
   return (
-    <>
-      <ArcanaPagePeek
-        level={arcanaPageLevel(page, facts.arcana.tier)}
-        totals={arcanaPageTotals(page, facts.arcana.stats)}
-        pieces={usual.arcana.map((entry) => {
-          const entity = facts.entities.get(`arcana:${entry.id}`)
-          return {
-            key: entry.id,
-            name: entity ? (referenceTranslation(entity, locale)?.name ?? "") : "",
-            entity,
-            count: entry.quantity,
-            stats: facts.arcana.stats(entry.id),
-          }
-        })}
-        peek={(piece, face) =>
-          piece.entity ? (
-            <EntityReferencePopover
-              entity={piece.entity}
-              locale={locale}
-              context="wiki"
-              index={facts.index}
-              label={piece.name}
-            >
-              <button
-                type="button"
-                className="wiki-usual-piece"
-                data-round
-                aria-label={`${piece.name} ×${piece.count}`}
-              >
-                {face}
-              </button>
-            </EntityReferencePopover>
-          ) : null
+    <ArcanaPagePeek
+      level={arcanaPageLevel(page, facts.arcana.tier)}
+      totals={arcanaPageTotals(page, facts.arcana.stats)}
+      pieces={stones.map((entry) => {
+        const entity = facts.entities.get(`arcana:${entry.id}`)
+        return {
+          key: entry.id,
+          name: entity ? (referenceTranslation(entity, locale)?.name ?? "") : "",
+          entity,
+          count: entry.quantity,
+          stats: facts.arcana.stats(entry.id),
         }
-        locale={locale}
-        className="wiki-usual-ring"
-      />
-      {usual.arcana.map((entry) => (
-        <span key={entry.id} className="wiki-usual-stone">
-          <Piece kind="arcana" id={entry.id} facts={facts} />
-          <span className="wiki-usual-count">×{entry.quantity}</span>
-        </span>
-      ))}
-    </>
+      })}
+      peek={(piece, face) =>
+        piece.entity ? (
+          <EntityReferencePopover
+            entity={piece.entity}
+            locale={locale}
+            context="wiki"
+            index={facts.index}
+            label={piece.name}
+          >
+            <button type="button" className="wiki-usual-piece" data-round aria-label={`${piece.name} ×${piece.count}`}>
+              {face}
+            </button>
+          </EntityReferencePopover>
+        ) : null
+      }
+      locale={locale}
+      className="wiki-usual-ring"
+    />
   )
-}
-
-function UsualSpells({ spells, of, facts }: { spells: readonly Choice[]; of: number; facts: PieceFacts }) {
-  const { locale } = useWikiContext()
-  return spells.map((spell) => {
-    const entity = facts.entities.get(`spell:${spell.id}`)
-    return (
-      <span key={spell.id} className="wiki-usual-spell">
-        <Piece kind="spell" id={spell.id} facts={facts} />
-        <span>
-          <span>{entity && referenceTranslation(entity, locale)?.name}</span>
-          <Share players={spell.players} of={of} />
-        </span>
-      </span>
-    )
-  })
 }
 
 /** The flag of a market; it names the market itself unless its name stands beside it (`named`). */
@@ -216,15 +213,6 @@ function Flag({ code, named }: { code: string; named?: boolean }) {
     <WikiTip title={name}>
       <img className="wiki-usual-flag" src={flag} alt={name} />
     </WikiTip>
-  )
-}
-
-function Part({ name, part, children }: { name: string; part: string; children: ReactNode }) {
-  return (
-    <div data-part={part}>
-      <dt>{name}</dt>
-      <dd>{children}</dd>
-    </div>
   )
 }
 
@@ -321,31 +309,47 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
           {text("Mở trong Build", "Open in Build")}
         </Link>
       </div>
-      <UsualItems usual={shown} facts={facts} />
-      <dl className="wiki-usual-parts">
-        <Part name={text(...BUILD_PART_NAMES.enchantments)} part="enchantments">
-          <span className="wiki-usual-branch">
-            {shown.main.map((group) => (
-              <EnchantmentChoice key={group.ids.join()} group={group} of={shown.players} facts={facts} />
-            ))}
-          </span>
-          <span className="wiki-usual-branch">
-            {shown.side.map((group) => (
-              <EnchantmentChoice key={group.ids.join()} group={group} of={shown.players} facts={facts} />
-            ))}
-          </span>
-        </Part>
+      <UsualShelf
+        part="items"
+        name={text("Trang bị", "Items")}
+        kind="item"
+        pieces={shown.items}
+        of={shown.players}
+        facts={facts}
+        numbered
+      />
+      <div className="wiki-usual-parts" style={{ "--usual-stones": `${shown.arcana.length + 1}fr` } as CSSProperties}>
+        <UsualShelf
+          part="enchantments"
+          name={text(...BUILD_PART_NAMES.enchantments)}
+          kind="enchantment"
+          pieces={shown.enchantments}
+          of={shown.players}
+          facts={facts}
+        />
+        {shown.spell && (
+          <UsualShelf
+            part="spell"
+            name={text(...BUILD_PART_NAMES.spell)}
+            kind="spell"
+            pieces={[shown.spell]}
+            of={shown.players}
+            facts={facts}
+            named
+          />
+        )}
         {shown.arcana.length > 0 && (
-          <Part name={text(...BUILD_PART_NAMES.arcana)} part="arcana">
-            <UsualArcana usual={shown} facts={facts} />
-          </Part>
+          <UsualShelf
+            part="arcana"
+            name={text(...BUILD_PART_NAMES.arcana)}
+            kind="arcana"
+            pieces={shown.arcana}
+            of={shown.players}
+            facts={facts}
+            lead={<UsualRing stones={shown.arcana} facts={facts} />}
+          />
         )}
-        {shown.spells.length > 0 && (
-          <Part name={text(...BUILD_PART_NAMES.spell)} part="spell">
-            <UsualSpells spells={shown.spells} of={shown.players} facts={facts} />
-          </Part>
-        )}
-      </dl>
+      </div>
       {shown.markets.length > 0 && (
         <div className="wiki-usual-markets">
           <h3>{text("Mỗi nơi chuộng", "What each market prefers")}</h3>
@@ -356,6 +360,9 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
                 <span className="wiki-usual-market">{marketName(market.regionCode, locale)}</span>
                 {market.items.map((item) => (
                   <Piece key={item.id} kind="item" id={item.id} facts={facts} small />
+                ))}
+                {market.enchantments.map((entry) => (
+                  <Piece key={entry.id} kind="enchantment" id={entry.id} facts={facts} small />
                 ))}
                 {market.spells.map((spell) => (
                   <Piece key={spell.id} kind="spell" id={spell.id} facts={facts} small />

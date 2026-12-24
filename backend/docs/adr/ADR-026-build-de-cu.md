@@ -100,9 +100,12 @@ lên”** (`frontend/apps/aov-wiki/src/lib/usual-build.ts`, dùng cho trang tư�
   chơi thì bỏ qua khi đã có cách khác phổ biến hơn.
 - Sáu món nhiều người lên nhất, xếp theo thứ tự mua trung bình; nhóm chỉ được giữ một món (giày, rừng, trợ thủ) chỉ lấy
   món đứng đầu nhóm. Món khác từ 15% người dùng trở lên (ít nhất 2 người) xếp dưới món mà người dùng nó hay bỏ nhất.
-- Bảng ngọc là bảng gần các bảng khác nhất, vì nhiều bảng chỉ lệch một hai viên. Nhánh phụ hiện đầu là nhánh đi cùng
-  nhánh chính phổ biến nhất, để bộ mở sang trang Build đúng luật.
-- “Mỗi nơi chuộng” nêu món hoặc phụ trợ một khu vực chọn nhiều hơn các nơi khác từ 60 điểm phần trăm.
+- Phù hiệu: nhánh chính nhiều người chọn nhất, mỗi bậc lấy viên phổ biến nhất của nhánh đó; hai viên phụ là cặp
+  nhiều người chọn nhất trong các cặp đi với nhánh ấy, nên bộ luôn đúng luật và mở được sang trang Build.
+- Bảng ngọc là bảng gần các bảng khác nhất, vì nhiều bảng chỉ lệch một hai viên. Phụ trợ là cái nhiều người mang nhất.
+- Mọi phần đều chỉ ghi **chỗ khác**: “Hay thay bằng” đặt món, phù hiệu, ngọc hoặc phụ trợ khác ngay dưới cái mà nó thay
+  (phù hiệu theo bậc, ngọc theo màu), không chép lại cả bộ.
+- “Mỗi nơi chuộng” nêu món, phù hiệu hoặc phụ trợ một khu vực chọn nhiều hơn các nơi khác từ 60 điểm phần trăm.
 
 Thử trên 168 cách chơi của 130 tướng (24/12/2026): 162 bộ cộng ra trùng ít nhất 5 trên 6 món với một bộ có người lên thật.
 Admin vẫn xem từng bộ theo từng khu vực.
