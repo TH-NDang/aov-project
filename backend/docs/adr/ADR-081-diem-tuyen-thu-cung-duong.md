@@ -17,7 +17,11 @@ nhưng chỉ RoV Thailand Esports Premier League 2026 có vàng của từng tuy
 3. **Chịu đòn có trên biểu đồ nhưng không cộng điểm.** Bên thua chịu đòn nhiều hơn, nên cộng vào là thưởng cho thua.
 4. **Ngưỡng:** tuyển thủ cần 3 ván có số cuối ván, 5 ván khi giải có từ 40 ván; đường cần ít nhất 6 người như vậy. Thiếu thì
    không có điểm, không đoán.
-5. **Đội chỉ có hạng từng mục, không có điểm chung.** Bảng xếp hạng và tỉ số đã nói đội nào mạnh hơn.
+5. **Đội chỉ có hạng từng mục, không có điểm chung.** Bảng xếp hạng và tỉ số đã nói đội nào mạnh hơn. Biểu đồ của đội có tám
+   cạnh như bảng "Team performance" trên sóng, trừ Infinite Slayer: chỉ 10 trong 141 ván của AIC 2026 và 4 trong 327 ván của
+   Đấu Trường Danh Vọng Mùa Đông 2026 có đội lấy trùm này, nên gần như mọi đội bằng nhau. Chỗ đó là hơn vàng mỗi ván, số đi
+   sát với tỉ lệ thắng nhất (tương quan 0,96 và 0,93 ở hai giải). Độ dài ván gần như không đi cùng tỉ lệ thắng (0,16 và −0,24)
+   nên chỉ để xem.
 6. **Tính trên máy người xem** từ "Đội hình của mọi ván", như các số khác của tab Thống kê; không thêm API hay cột nào.
 
 ## Bằng chứng
@@ -44,6 +48,14 @@ phút vì ván dài làm tổng sát thương phình ra.
 - **Cộng cả chịu đòn vào điểm.** Đoán MVP kém hơn và kém ổn định hơn, như bảng trên.
 - **Trọng số riêng cho từng đường.** Không hơn rõ, mà người xem không tự tính lại được.
 - **Dùng khoảng cách tới mức trung bình thay cho hạng.** Một người vượt xa làm mọi người khác dồn về giữa biểu đồ.
+
+## So với đội hình tiêu biểu của ban tổ chức
+
+Trang Facebook của giải đăng "Best line-up" của AIC 2026, mỗi người một điểm ghi là "MVP" và số lần POM. LiTing có 2 POM, mà ANK chỉ
+có 2 trận đấu loại, nên bảng ấy tính vòng đấu loại tới hết 20/12/2026. Bảng cuối ván trên sóng của AIC không chiếu điểm này nên
+Stream không tính lại được. Với cùng 45 ván, người đứng đầu đường theo điểm của Stream trùng 2 trong 5 người (đường Caesar, đi
+rừng); ba người còn lại đứng thứ 2 (hỗ trợ), thứ 3 (đường Rồng) và thứ 4 (đường giữa) trong 7 đến 8 người.
+Tính cả giải thì cả năm người đều đứng thứ nhất hoặc thứ hai của đường.
 
 ## Hệ quả
 

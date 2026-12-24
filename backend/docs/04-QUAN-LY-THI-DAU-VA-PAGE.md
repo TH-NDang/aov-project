@@ -1134,11 +1134,18 @@ ngồi ở một vị trí. Không nhận tham số. Tuyển thủ chưa có vá
   tuyển thủ, và nằm trong "So với người cùng đường" ở thẻ tuyển thủ: biểu đồ năm cạnh, số và hạng từng mục, mức giữa của
   đường hoặc một người cùng đường do người xem chọn (`beside=`), và mục nào thuộc nhóm 20% đứng đầu hay đứng cuối. Chịu đòn có
   trên biểu đồ nhưng không cộng vào điểm. Đường có dưới 6 người đủ ván thì không ai có điểm; khi đó "Nổi bật từng vị trí"
-  xếp theo số ván MVP như trước.
-- Số liệu của đội trong giải: hơn vàng mỗi ván (vàng của đội trừ vàng đối thủ khi hết ván), vàng mỗi phút, hạ gục, bị hạ, phá
-  trụ mỗi ván, phần Rồng và Tà thần giành được trong số hai đội đã lấy. Nhóm "Các đội" có ba thẻ dẫn đầu và bảng mọi đội
-  (`view=clubs`); trang của một đội có "So với các đội" cùng kiểu biểu đồ, chỉ ghi hạng từng mục, không có điểm chung. Mỗi số
-  chỉ tính ván đã đọc số đó; số nói về cả hai đội chỉ tính ván đọc được của cả hai. Bị hạ lấy từ số hạ gục của đối thủ.
+  xếp theo số ván MVP như trước. Giải có nhiều vòng thì "Nổi bật từng vị trí" chọn được từng vòng để xem riêng, chỉ những vòng
+  đủ người có điểm ở cả năm đường.
+- Số liệu của đội trong giải: ván thắng, ván thắng bên xanh và bên đỏ, hơn vàng mỗi ván (vàng của đội trừ vàng đối thủ khi hết
+  ván), phá trụ, Rồng, Tà thần, hạ gục, bị hạ mỗi ván, vàng mỗi phút, độ dài ván. Nhóm "Các đội" có ba thẻ dẫn đầu và bảng mọi
+  đội (`view=clubs`); trang của một đội có "So với các đội", chỉ ghi hạng từng mục, không có điểm chung. Mỗi số chỉ tính ván đã
+  đọc số đó; số nói về cả hai đội chỉ tính ván đọc được của cả hai. Bị hạ lấy từ số hạ gục của đối thủ.
+- Biểu đồ của đội có tám cạnh theo thứ tự như bảng "Team performance" trên sóng: Thắng, Bên đỏ, Rồng, Tà thần, Ván dài, Hơn
+  vàng, Phá trụ, Bên xanh. Hơn vàng thay cho Infinite Slayer của bảng trên sóng vì rất ít ván có trùm này. Càng xa tâm thì hạng
+  càng cao; Ván dài chỉ cho biết đội hay đánh ván dài hay ngắn, không phải hơn kém. Bên nào đội đánh chưa đủ nửa số ván cần có
+  thì bỏ góc đó. Cần ít nhất 6 đội.
+- "Hai đội trước trận" ở trang trận có biểu đồ này của cả hai đội cùng các số của từng đội, chỉ tính ván đã đấu trước trận đó và
+  chỉ hiện khi cả hai đội có ít nhất 3 ván. Thắng bên xanh, thắng bên đỏ ghi kèm số ván thắng trên số ván ở bên đó.
 - KDA là (tổng hạ gục + tổng hỗ trợ) / tổng chết, tổng chết bằng 0 thì chia cho 1. Từ 22/12/2026, vì chủ dự án thấy "K/D/A"
   và "KDA" đứng cạnh nhau khó hiểu, trang tuyển thủ và thẻ tuyển thủ trong giải tách hạ gục, chết, hỗ trợ thành ba số có tên,
   và trang tuyển thủ ghi công thức ngay cạnh chữ KDA. Rê chuột hay chạm vào một số KDA bất kỳ thì thấy nghĩa của nó và phép tính bằng
