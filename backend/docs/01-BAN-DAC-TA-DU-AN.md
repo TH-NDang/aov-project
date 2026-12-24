@@ -2759,7 +2759,7 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   Vai có đường lính đứng ở điểm trên `path` gần `positions` đầu tiên nhất. Vai `JUNGLE` và `SUPPORT` đứng ở từng điểm của
   `positions`, `path` của chúng không dùng tới vì đường được tìm vòng qua `WALL` và trụ. Có từ hai điểm thì đó là các chỗ người chơi
   chọn: viền nét đứt, thẻ có hàng “Chọn 1 chỗ” ghi phía Caesar hay phía Rồng, và chỗ chưa chọn vẫn hiện bằng nét đứt.
-- Nhịp điệu (`tempo`, tối đa 20 mốc): giây (tăng dần, không trùng), nhãn giai đoạn bắt đầu tại mốc (“Giữa trận”),
+- Nhịp điệu (`tempo`, tối đa 20 mốc): giây (tăng dần, không trùng), nhãn giai đoạn (`phase`, còn trong dữ liệu cũ, không hiện ở đâu),
   một câu cần chú ý (`notice`, tối đa 160 ký tự, không bắt buộc), tối đa 8 điểm chú thích trên bản đồ (có thể trỏ tới
   vật thể và một vị trí của nó qua `spotKey`) và tối đa 10 đoạn chữ. Đoạn bắt đầu bằng tên một vật thể và dấu hai chấm
   (“Rồng: …”) nói về vật thể đó; Wiki hiện biểu tượng và mở thẻ của nó.

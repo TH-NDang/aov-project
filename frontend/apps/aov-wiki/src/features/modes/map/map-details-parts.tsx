@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from "react"
-import { spawnClock, timingText, type MapContent, type MapObject, type MapTiming } from "@aov/ui/lib/battle-map"
+import { useState, type CSSProperties, type ReactNode } from "react"
+import { clock, timingText, type MapContent, type MapObject, type MapTiming } from "@aov/ui/lib/battle-map"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
 import { ObjectIcon } from "./map-marker"
+import { MatchTime } from "./map-time"
 
 export type Images = Record<string, ModeImage>
 export type Pick = (ref: string) => void
@@ -52,6 +53,64 @@ export function Head({
 /** The row that leads to the other forms of a monster or to the other roles, right under the name. */
 export function Tabs({ children }: { children: ReactNode }) {
   return <div className="wiki-map-details-tabs">{children}</div>
+}
+
+/** The most forms that stand side by side; more of them take two columns. */
+export const IN_A_ROW = 3
+
+/** The monsters or soldiers of one family, or those that take turns: each a tab of the same width. */
+export function FormTabs({
+  forms,
+  images,
+  label,
+  chosen,
+  timed,
+  onPick,
+}: {
+  forms: readonly MapObject[]
+  images: Images
+  label: string
+  /** The code of the one that is read, where the card speaks of one of them. */
+  chosen?: string
+  /** Says when each comes under its name. */
+  timed?: boolean
+  onPick: (form: MapObject) => void
+}) {
+  const letters = Math.max(...forms.map(({ name }) => name.length))
+  return (
+    <Tabs>
+      <div
+        className="wiki-map-forms"
+        data-three={forms.length === IN_A_ROW || undefined}
+        data-many={forms.length > IN_A_ROW || undefined}
+        role="group"
+        aria-label={label}
+        style={{ "--letters": letters } as CSSProperties}
+      >
+        {forms.map((form) => {
+          const seconds = timed ? form.firstSpawn?.seconds : null
+          return (
+            <button
+              type="button"
+              key={form.code}
+              aria-pressed={chosen == null ? undefined : form.code === chosen}
+              onClick={() => onPick(form)}
+            >
+              <ObjectIcon object={form} images={images} size={24} />
+              <span>
+                <b>{form.name}</b>
+                {seconds != null && (
+                  <em>
+                    <MatchTime seconds={seconds} />
+                  </em>
+                )}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </Tabs>
+  )
 }
 
 /** What is read about the place: the only part of a card that scrolls, so its scrollbar starts under the name. */
@@ -116,10 +175,10 @@ export function timeParts(value: string | null) {
  * says the same in more letters, so only what it adds to the time is kept, as a line.
  */
 export function momentParts(timing: MapTiming | null | undefined) {
-  const at = spawnClock(timing)
-  if (!at) return timeParts(timingText(timing))
+  const at = timing?.seconds
+  if (at == null) return { ...timeParts(timingText(timing)), at }
   const note = timing?.note?.trim()
-  return { fact: at, note: note && note.length > TILE ? note : null }
+  return { fact: clock(at), note: note && note.length > TILE ? note : null, at }
 }
 
 /** One fact of a place, left out while it has no value. */
@@ -127,6 +186,8 @@ export interface Fact {
   key: string
   name: string
   value: string | null | undefined
+  /** The second of the match the value stands for, where it is a time on its clock. */
+  at?: number | null
   side?: string
 }
 
@@ -139,7 +200,7 @@ export function Facts({ facts }: { facts: readonly Fact[] }) {
       {shown.map((fact) => (
         <div key={fact.key} data-side={fact.side} data-wide={fact.value!.length > TILE || undefined}>
           <dt>{fact.name}</dt>
-          <dd>{fact.value}</dd>
+          <dd>{fact.at == null ? fact.value : <MatchTime seconds={fact.at} press />}</dd>
         </div>
       ))}
     </dl>

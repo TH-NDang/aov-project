@@ -27,6 +27,21 @@ export const eitherPlace = ({ positions }: MapObject, or: string) =>
     .map((label, index) => (index ? label.charAt(0).toLowerCase() + label.slice(1) : label))
     .join(` ${or} `)
 
+/** A time of the match in words: "minute 15". */
+export function minuteName(seconds: number): Named {
+  const [minute, second] = [Math.floor(seconds / 60), Math.floor(seconds % 60)]
+  if (!second) return [`Phút ${minute}`, `Minute ${minute}`]
+  if (!minute) return [`Giây ${second}`, `Second ${second}`]
+  return [`Phút ${minute} giây ${second}`, `Minute ${minute}, second ${second}`]
+}
+
+/** The same as a whole phrase, so nobody takes "15:00" on the clock for an hour of the day. */
+export function momentName(seconds: number): Named {
+  if (seconds < 1) return ["Lúc trận bắt đầu", "As the match starts"]
+  const [vi, en] = minuteName(seconds)
+  return [`${vi} của trận`, `${en} of the match`]
+}
+
 /** The name of what a reference leads to. */
 export const nameOf = (chosen: Resolved): Named => {
   if (chosen.kind === "object" && chosen.patrol) return PATROL_BOSS

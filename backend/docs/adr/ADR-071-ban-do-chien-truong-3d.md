@@ -80,7 +80,7 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   dưới vạch thời gian làm bản đồ luôn thấp đi một phần ba, thẻ nhỏ chỉ vào mốc thì che đúng chỗ đang nói tới. Các mốc trên vạch cách
   đều nhau vì khoảng cách theo giờ làm mốc đầu trận chen nhau, nhất là trên điện thoại.
 - **Boss phút 15 hiện ở cả hai hang** (24/12/2026, chủ dự án yêu cầu). Khi hiện tất cả, biểu tượng của hang Caesar và hang Rồng
-  đều mang nhãn viền nét đứt “15:00” có mũi tên chỉ xuống vòng nét đứt ở chỗ boss đứng, và boss thay phiên con quái của hang ở cả hai chỗ. Thẻ ghi “Hang Caesar hoặc hang Rồng”, mỗi hang
+  đều mang nhãn viền nét đứt “15:00” có đường chỉ trắng mảnh, như của mọi biểu tượng, xuống chỗ boss đứng, và boss thay phiên con quái của hang ở cả hai chỗ. Thẻ ghi “Hang Caesar hoặc hang Rồng”, mỗi hang
   có một dòng “Có thể ra ở đây” hoặc “Hoặc ở đây”. Nét đứt mang cùng nghĩa với chỗ đứng của Đi rừng và Trợ thủ: chưa chắc.
 - **Boss đi tuần đi thật trên bản đồ** (24/12/2026, chủ dự án mô tả đường đi). Nó hiện ra ở cổng đường Caesar, nhảy tới bãi chim
   phía Caesar, đi bộ theo sông, nhảy qua đường giữa, đi tới bãi chim phía Rồng rồi quay lại. Đoạn nhảy là một điểm có `leap` trong

@@ -1,6 +1,7 @@
 import { useWikiText } from "../../../context/wiki-context"
 import { LaneMark } from "@aov/ui/components/battle-map-glyph"
-import { clock, type MapLane, type TempoMoment } from "@aov/ui/lib/battle-map"
+import { type MapLane, type TempoMoment } from "@aov/ui/lib/battle-map"
+import { MatchTime } from "./map-time"
 import "./map-parts.css"
 
 /** A lane without the word for lane in front, which the row's heading already says. */
@@ -47,8 +48,10 @@ export function MapReminder({
   return (
     <div className="wiki-map-reminder" role="status">
       <button type="button" className="wiki-map-reminder-body" onClick={onOpen}>
-        <strong>{clock(moment.seconds)}</strong>
-        <span>{labels.length ? labels.join(", ") : (moment.phase ?? text("Mốc mới", "New mark"))}</span>
+        <strong>
+          <MatchTime seconds={moment.seconds} />
+        </strong>
+        <span>{labels.length ? labels.join(", ") : text("Mốc mới", "New mark")}</span>
       </button>
       <button
         type="button"

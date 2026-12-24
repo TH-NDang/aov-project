@@ -11,7 +11,6 @@ import {
   picturesOf,
   refOf,
   SIDE_NAMES,
-  spawnClock,
   timingText,
   type MapArea,
   type MapContent,
@@ -33,7 +32,9 @@ import {
   CopyLink,
   DETAILS_NAME,
   Facts,
+  FormTabs,
   Head,
+  IN_A_ROW,
   PlaceChips,
   Tabs,
   momentParts,
@@ -121,9 +122,9 @@ function ObjectDetails({
   const random = isRandom(content, family[0]!)
   const pits = eitherPlace(family[0]!, text("hoặc", "or"))
   const facts: Fact[] = [
-    { key: "first", name: text("Xuất hiện", "Spawns"), value: first.fact },
+    { key: "first", name: text("Xuất hiện", "Spawns"), value: first.fact, at: first.at },
     { key: "again", name: text("Làm mới", "Respawns"), value: again.fact },
-    { key: "away", name: text("Tự rời đi", "Leaves"), value: away.fact },
+    { key: "away", name: text("Tự rời đi", "Leaves"), value: away.fact, at: away.at },
     {
       key: "side",
       name: text("Phe", "Side"),
@@ -136,32 +137,16 @@ function ObjectDetails({
   const notes = [first.note, again.note, away.note, family[0]?.patrol?.note]
   const sections = [...object.sections, ...(object.change ? [object.change] : [])]
   /** Several rows of forms would leave a card little room for its text, so they scroll with it. */
-  const many = family.length > 3
+  const many = family.length > IN_A_ROW
   const forms = family.length > 1 && (
-    <Tabs>
-      <div
-        className="wiki-map-forms"
-        data-three={family.length === 3 || undefined}
-        data-many={many || undefined}
-        role="group"
-        aria-label={text("Các dạng", "Forms")}
-      >
-        {family.map((member) => (
-          <button
-            type="button"
-            key={member.code}
-            aria-pressed={member.code === object.code}
-            onClick={() => onPick(member.family ? member.code : refOf(member.code, spot?.key))}
-          >
-            <ObjectIcon object={member} images={images} size={24} />
-            <span>
-              {member.name}
-              {spawnClock(member.firstSpawn) && <em>{spawnClock(member.firstSpawn)}</em>}
-            </span>
-          </button>
-        ))}
-      </div>
-    </Tabs>
+    <FormTabs
+      forms={family}
+      images={images}
+      label={text("Các dạng", "Forms")}
+      chosen={object.code}
+      timed
+      onPick={(member) => onPick(member.family ? member.code : refOf(member.code, spot?.key))}
+    />
   )
 
   return (

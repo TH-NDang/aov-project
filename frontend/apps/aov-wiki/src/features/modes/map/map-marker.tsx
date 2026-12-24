@@ -4,7 +4,7 @@ import { clock, type Category, type MapObject, type Marker } from "@aov/ui/lib/b
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
-import { eitherPlace, type Sign } from "./map-layer-model"
+import { eitherPlace, momentName, type Sign } from "./map-layer-model"
 import { placed } from "./map-names"
 import "./map-marker.css"
 
@@ -84,10 +84,10 @@ export function MapMarker({
   const big = object.category === "EPIC"
   const waits = later != null
   const place = waits ? eitherPlace(object, text("hoặc", "or")) : spot.label
-  const from = waits ? text(`từ phút ${clock(later)}`, `from ${clock(later)}`) : null
+  const from = waits ? text(...momentName(later)).toLowerCase() : null
   return (
     // A big monster's name is already written beside it.
-    <WikiTip title={waits ? `${title} ${clock(later)}` : title} line={place} disabled={big && !waits}>
+    <WikiTip title={title} line={[place, from].filter(Boolean).join(", ")} disabled={big && !waits}>
       <button
         type="button"
         className="wiki-map-marker"
@@ -101,7 +101,7 @@ export function MapMarker({
         data-ref={marker.ref}
         data-fallen={fallen || undefined}
         aria-pressed={chosen}
-        aria-label={[title, from, place].filter(Boolean).join(", ")}
+        aria-label={[title, place, from].filter(Boolean).join(", ")}
         style={{ "--spread": spreadOf(marker) } as CSSProperties}
         onClick={() => onPick(marker.ref)}
         data-walks={walks ? "" : undefined}

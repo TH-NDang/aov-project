@@ -164,6 +164,7 @@ export interface MapCallout extends MapPoint {
 }
 export interface TempoMoment {
   seconds: number
+  /** A name for this part of the match in older content; no page shows it any more. */
   phase?: string | null
   /** What a player should watch for from this time on, in one sentence. */
   notice?: string | null
@@ -476,10 +477,6 @@ export function timingText(timing: MapTiming | null | undefined) {
   if (timing.note?.trim()) return timing.note.trim()
   return timing.seconds == null ? null : clock(timing.seconds)
 }
-
-/** A fixed spawn time as a clock, for lists with room for a few characters only; null when the game gives none. */
-export const spawnClock = (timing: MapTiming | null | undefined) =>
-  timing?.seconds == null ? null : clock(timing.seconds)
 
 /** Whether a point lies inside a polygon (even-odd rule). */
 export function inside(point: MapPoint, outline: readonly MapPoint[]) {

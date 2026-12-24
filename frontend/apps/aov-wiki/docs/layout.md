@@ -586,7 +586,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     góc dưới trái và bản đồ lùi về toàn cảnh để thấy trọn đường đi cùng cả hai hang.
   - Kéo thẻ bằng thanh tiêu đề để dời nó đi (`use-card-place.ts`); trên điện thoại kéo thanh đó để ngăn kéo thấp, cao nửa màn hình hoặc gần
     hết màn hình (`use-sheet-size.ts`).
-  - Giờ trong thẻ viết như đồng hồ trận ("15:00"); ba tab cạnh nhau rộng theo tên và chung một hàng giờ.
+  - Giờ trong thẻ viết như đồng hồ trận ("15:00"); ba tab cạnh nhau rộng bằng nhau, chung một hàng giờ và
+    một cỡ chữ vừa với tên dài nhất (nhỏ nhất 12px, quá thì xuống dòng thứ hai rồi cắt). Rê chuột vào giờ nào của trận cũng
+    có thẻ nhỏ ghi rõ phút ("Phút 15 của trận", `MatchTime`), vì "15:00" dễ hiểu là giờ trong ngày.
   - Trong thẻ: các ô số liệu, ảnh, rồi nội dung chia thành ý ngắn, phần dài phía sau gập lại (`map-sections.tsx`).
   - Lính đang đi cũng bấm được, thẻ mở đúng loại lính đó.
   - Ảnh minh họa giữ nguyên khung 16:9, không có chữ nằm trên ảnh; trụ và nhà của phe nào hiện ảnh phe đó, vật thể không rõ phe hiện

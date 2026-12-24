@@ -37,10 +37,6 @@
   font: var(--wiki-type-entry);
   grid-area: name;
   margin: 0;
-  color: var(--aov-text);
-}
-.wiki-map-moment h2 strong {
-  margin-right: 4px;
   color: var(--aov-accent);
   font-weight: 700;
   font-variant-numeric: tabular-nums;

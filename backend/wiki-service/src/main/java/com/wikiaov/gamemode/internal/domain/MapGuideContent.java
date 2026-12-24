@@ -213,7 +213,7 @@ public record MapGuideContent(
     /**
      * A mark on the match timeline of the tempo tab.
      *
-     * @param phase    the timeline label that starts at this mark, such as mid game; null when the mark opens none
+     * @param phase    a name for this part of the match in older content, such as mid game; no page shows it any more
      * @param notice   what a player should watch for from this time on, in one sentence; null when nothing stands out
      * @param callouts labelled points on the map at this time
      * @param steps    the texts for this time, in order; one that begins with an object's name and a colon speaks of

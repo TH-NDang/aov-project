@@ -1,10 +1,10 @@
 import { useMemo, type ReactNode, type Ref } from "react"
 import { PatrolMark } from "@aov/ui/components/battle-map-glyph"
-import { clock, PATROL, refOf, type MapContent, type TempoMoment } from "@aov/ui/lib/battle-map"
+import { PATROL, refOf, type MapContent, type TempoMoment } from "@aov/ui/lib/battle-map"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
 import { CloseButton } from "./map-details-parts"
-import { PATROL_BOSS } from "./map-layer-model"
+import { minuteName, PATROL_BOSS } from "./map-layer-model"
 import { ObjectIcon } from "./map-marker"
 import { linesOf, runsOf, type MomentLine } from "./map-prose"
 import "./map-moment.css"
@@ -38,14 +38,10 @@ export function MapMoment({
   const text = useWikiText()
   const lines = useMemo(() => linesOf(content.objects, moment.steps, PATROL_BOSS), [content.objects, moment.steps])
   const at = content.tempo.indexOf(moment)
-  const things = lines.flatMap(({ object, name }) => (object && name ? [name] : []))
-  const title = moment.phase ?? (things.length ? things : moment.callouts.map(({ label }) => label)).join(", ")
   return (
     <article className="wiki-map-moment" ref={ref} aria-labelledby={NAME}>
       <header>
-        <h2 id={NAME}>
-          <strong>{clock(moment.seconds)}</strong> {title}
-        </h2>
+        <h2 id={NAME}>{text(...minuteName(moment.seconds))}</h2>
         {moment.notice && (
           <p>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" aria-hidden="true">

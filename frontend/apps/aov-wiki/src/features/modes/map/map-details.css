@@ -206,24 +206,36 @@
   text-align: left;
   cursor: pointer;
 }
+.wiki-map-forms b {
+  font-weight: inherit;
+}
 /*
- * Three side by side leave no room for an icon before each name. They share their rows, so the times keep one line, and
- * each is as wide as its name needs, so the longest one stays whole.
+ * Three side by side leave no room for an icon before each name. They are equally wide and share their rows, so the
+ * times keep one line. All names take the size at which the longest fits on one line, a bold letter being about 0.58em
+ * wide; one too long even for the smallest size goes on for a second line and no further.
  */
 .wiki-map-forms[data-three] {
-  grid-auto-columns: minmax(min-content, auto);
+  container-type: inline-size;
   grid-template-rows: auto 1fr auto;
   row-gap: 0;
 }
 .wiki-map-forms[data-three] button {
-  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
+  --room: ((100cqi - 8px) / 3 - 8px);
+  font: 600 0.875rem/1.125rem var(--wiki-font-reading);
+  font-size: clamp(0.75rem, var(--room) / (var(--letters) * 0.58), 0.875rem);
   display: grid;
   grid-row: span 3;
   grid-template-rows: subgrid;
   row-gap: 2px;
   justify-items: center;
-  padding: 6px 2px;
+  padding: 6px 4px;
   text-align: center;
+}
+.wiki-map-forms[data-three] b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .wiki-map-forms[data-three] span {
   display: contents;

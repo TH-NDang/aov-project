@@ -8,6 +8,8 @@ import {
   LANES,
   layerGroups,
   layerOf,
+  minuteName,
+  momentName,
   signsOf,
   SOLDIERS,
 } from "../src/features/modes/map/map-layer-model.ts"
@@ -163,4 +165,16 @@ test("a mark without a big monster wears the first thing it speaks of, and the s
     }).map(({ key }) => key)
   assert.deepEqual(signs(240), ["outer"])
   assert.deepEqual(signs(0), [])
+})
+
+test("a time of the match is named by its minute, and by its second where it falls between two", () => {
+  assert.deepEqual(
+    [900, 0, 30, 270].map((seconds) => minuteName(seconds)[0]),
+    ["Phút 15", "Phút 0", "Giây 30", "Phút 4 giây 30"],
+  )
+})
+
+test("the card on a time says that it is one of the match", () => {
+  assert.deepEqual(momentName(900), ["Phút 15 của trận", "Minute 15 of the match"])
+  assert.deepEqual(momentName(0), ["Lúc trận bắt đầu", "As the match starts"])
 })

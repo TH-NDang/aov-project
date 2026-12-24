@@ -3,7 +3,7 @@ import { clock, momentAt, railAt, railStops, railTime, type MapContent, type Tem
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
-import { signsOf } from "./map-layer-model"
+import { momentName, signsOf } from "./map-layer-model"
 import { SignIcon } from "./map-marker"
 import { CLOCK_SPEEDS, type ClockSpeed, type MatchClock } from "./use-match-clock"
 import "./map-timeline.css"
@@ -98,9 +98,11 @@ export function MapTimeline({
         </svg>
       </button>
       <div className="wiki-map-timeline-clock">
-        <output aria-label={text("Đồng hồ trận", "Match clock")} aria-live="off">
-          {clock(seconds)}
-        </output>
+        <WikiTip title={text("Đồng hồ trận", "Match clock")} line={text("Phút và giây", "Minutes and seconds")} press>
+          <output aria-label={text("Đồng hồ trận", "Match clock")} aria-live="off">
+            {clock(seconds)}
+          </output>
+        </WikiTip>
         <WikiTip title={text("Tốc độ chạy", "Clock speed")} line={text(...SPEED_NAMES[speed].hint)}>
           <button type="button" onClick={() => matchClock.setSpeed(next)}>
             <span className="sr-only">{text("Tốc độ chạy: ", "Clock speed: ")}</span>
@@ -126,11 +128,11 @@ export function MapTimeline({
             const labels = moment.callouts.map(({ label }) => label).join(", ")
             return (
               <li key={moment.seconds} style={{ "--mark": railAt(moment.seconds, stops) } as CSSProperties}>
-                <WikiTip title={moment.phase || labels} line={moment.phase ? labels : undefined}>
+                <WikiTip title={text(...momentName(moment.seconds))} line={moment.notice || labels}>
                   <button
                     type="button"
                     aria-pressed={isOpen}
-                    aria-label={`${clock(moment.seconds)}, ${moment.phase || labels}`}
+                    aria-label={`${text(...momentName(moment.seconds))}, ${labels}`}
                     data-now={now?.seconds === moment.seconds || undefined}
                     onClick={() => onOpen(isOpen ? null : moment)}
                   >

@@ -1,8 +1,7 @@
 import { PatrolMark } from "@aov/ui/components/battle-map-glyph"
 import { clock, patrolForms, timingText, type MapObject, type MapPatrol } from "@aov/ui/lib/battle-map"
 import { useWikiText } from "../../../context/wiki-context"
-import { ObjectIcon } from "./map-marker"
-import { Body, Facts, Head, Notes, Tabs, timeParts, type TextProps } from "./map-details-parts"
+import { Body, Facts, FormTabs, Head, Notes, timeParts, type TextProps } from "./map-details-parts"
 import { PATROL_BOSS } from "./map-layer-model"
 
 /**
@@ -35,25 +34,11 @@ export function PatrolDetails({
         line={text(`Ngẫu nhiên 1 trong ${forms.length} boss`, `One of ${forms.length} bosses, at random`)}
         tools={tools}
       />
-      <Tabs>
-        <div
-          className="wiki-map-forms"
-          data-three={forms.length === 3 || undefined}
-          role="group"
-          aria-label={text("Các boss", "Bosses")}
-        >
-          {forms.map((form) => (
-            <button type="button" key={form.code} onClick={() => onPick(form.code)}>
-              <ObjectIcon object={form} images={images} size={24} />
-              <span>{form.name}</span>
-            </button>
-          ))}
-        </div>
-      </Tabs>
+      <FormTabs forms={forms} images={images} label={text("Các boss", "Bosses")} onPick={(form) => onPick(form.code)} />
       <Body>
         <Facts
           facts={[
-            { key: "first", name: text("Xuất hiện", "Spawns"), value: clock(patrol.seconds) },
+            { key: "first", name: text("Xuất hiện", "Spawns"), value: clock(patrol.seconds), at: patrol.seconds },
             { key: "again", name: text("Làm mới", "Respawns"), value: timeParts(timingText(object.respawn)).fact },
           ]}
         />

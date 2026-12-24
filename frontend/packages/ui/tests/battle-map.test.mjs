@@ -24,7 +24,6 @@ import {
   railTime,
   resolveRef,
   roundedPath,
-  spawnClock,
   alongPath,
   standingAt,
   standingTimes,
@@ -132,8 +131,6 @@ test("times read as the game writes them", () => {
   assert.equal(timingText({ seconds: 120, note: "Phút thứ 2" }), "Phút thứ 2")
   assert.equal(timingText({ seconds: 180 }), "3:00")
   assert.equal(timingText(null), null)
-  assert.equal(spawnClock({ seconds: 30, note: "Giây thứ 30" }), "0:30")
-  assert.equal(spawnClock({ note: "Khi nhà lính bị phá" }), null)
 })
 
 test("the clock passes each mark of the timeline once and never going back", () => {

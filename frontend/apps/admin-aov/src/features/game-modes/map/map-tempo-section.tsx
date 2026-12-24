@@ -53,7 +53,7 @@ export function MapTempoSection({
           rows: order.map(({ entry, index }) => ({
             key: `${entry.seconds}-${index}`,
             index,
-            title: `${clock(entry.seconds)}${entry.phase ? ` ${entry.phase}` : ""}`,
+            title: clock(entry.seconds),
             meta: entry.callouts.map((row) => row.label).join(", ") || undefined,
             warn: entry.steps.length === 0,
           })),
@@ -63,21 +63,13 @@ export function MapTempoSection({
       {moment ? (
         <>
           <FormBlock title="Mốc">
-            <div className="grid gap-3 sm:grid-cols-[120px_minmax(0,1fr)_auto] sm:items-end">
+            <div className="grid gap-3 sm:grid-cols-[120px_auto] sm:justify-between sm:items-end">
               <label className="grid gap-1">
                 <span className="type-label">Thời điểm</span>
                 <ClockInput
                   label="Thời điểm"
                   seconds={moment.seconds}
                   onChange={(seconds) => seconds != null && update({ ...moment, seconds })}
-                />
-              </label>
-              <label className="grid gap-1">
-                <span className="type-label">Giai đoạn bắt đầu từ mốc này</span>
-                <Input
-                  value={moment.phase ?? ""}
-                  placeholder="vd. Giữa trận; để trống nếu vẫn giai đoạn cũ"
-                  onChange={(event) => update({ ...moment, phase: event.target.value || null })}
                 />
               </label>
               <Button
