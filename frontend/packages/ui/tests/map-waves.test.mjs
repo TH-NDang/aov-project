@@ -6,10 +6,8 @@ import {
   contested,
   departures,
   farthest,
-  frontOf,
   guardOf,
   guards,
-  meetings,
   pressTower,
   strongest,
   towerOf,
@@ -82,40 +80,6 @@ test("the outer tower alone brings nothing stronger", () => {
   assert.deepEqual(strongest(lanes, "BLUE", 600, fallen), { common: 0, enhanced: 0 })
 })
 
-test("two even sides meet half way down the lane", () => {
-  assert.deepEqual(frontOf(mid, standing), { at: mid.length / 2, ahead: null, tower: null })
-  const [first] = meetings(lanes, standing)
-  assert.deepEqual([first.x, first.y], [4, 4])
-})
-
-test("a side with super minions holds the other where its last tower stood, unless both have them", () => {
-  const lost = lanesLost(lanes, "RED", 3)
-  const { at, ahead } = frontOf(mid, lost)
-  assert.equal(ahead, "BLUE")
-  assert.equal(at, mid.towers.RED.at(-1).at)
-  assert.equal(frontOf(mid, new Set([...lost, ...lanesLost(lanes, "BLUE", 3)])).ahead, null)
-})
-
-test("soldiers whose enemies are cleared walk on to the first tower that still stands", () => {
-  const blue = new Map([["top", "BLUE"]])
-  assert.equal(frontOf(top, standing, blue).tower.ref, "outer.red-top")
-  const fallen = pressTower(lanes, standing, "outer.red-top")
-  assert.equal(frontOf(top, fallen, blue).tower.ref, "inner.red-top")
-  assert.ok(frontOf(top, fallen, blue).at > frontOf(top, standing, blue).at)
-})
-
-test("with no tower left they come to the base at the end of the lane", () => {
-  const { at, tower } = frontOf(top, lanesLost(lanes, "RED", 1), new Map([["top", "BLUE"]]))
-  assert.equal(tower, null)
-  assert.equal(at, top.length)
-})
-
-test("a side that clears super minions pushes back although it has lost every tower of the lane", () => {
-  const { at, ahead } = frontOf(top, lanesLost(lanes, "RED", 1), new Map([["top", "RED"]]))
-  assert.equal(ahead, "RED")
-  assert.equal(at, top.towers.BLUE[0].at)
-})
-
 test("a tower covers the stretch of its lane within its reach, round a corner too", () => {
   const [tower] = mid.towers.RED
   const [from, to] = tower.covers
@@ -136,21 +100,8 @@ test("the front tower that stands guards a lane, then those behind it, then the 
   )
 })
 
-test("even waves meet out of reach of every tower, and a wave that walks on comes into it", () => {
-  assert.ok(meetings(lanes, standing).every(({ covered }) => !covered))
-  const cleared = meetings(lanes, standing, new Map([["mid", "BLUE"]]))
-  assert.deepEqual(
-    cleared.map(({ covered }) => covered),
-    [false, true, false],
-  )
-})
-
-test("a clearer in one lane changes nothing in the others", () => {
-  assert.deepEqual(frontOf(mid, standing, new Map([["top", "BLUE"]])), frontOf(mid, standing))
-})
-
 test("the stretch where soldiers can meet grows with every tower that falls", () => {
-  const long = (fallen) => farthest(top, "BLUE", fallen).at - farthest(top, "RED", fallen).at
+  const long = (fallen) => farthest(top, "BLUE", fallen) - farthest(top, "RED", fallen)
   assert.ok(long(pressTower(lanes, standing, "outer.red-top")) > long(standing))
   const line = contested(mid, standing)
   assert.ok(Math.abs(line[0].x - 40) < 1 && Math.abs(line.at(-1).x - 60) < 1)
@@ -164,18 +115,6 @@ test("the soldiers of the middle lane take less time to its middle than those of
   const half = (lane, seconds) => lane.length / 2 / walked(lane, seconds, seconds + 1)
   assert.ok(half(mid, 600) < half(top, 600))
   assert.ok(half(top, 780) - half(mid, 780) > half(top, 600) - half(mid, 600))
-})
-
-test("before the last tower of a long lane a wave meets the enemy's next one, unless its soldiers are fast", () => {
-  const long = {
-    ...top,
-    middle: true,
-    towers: { ...top.towers, RED: [{ ...top.towers.RED[0], at: top.length * 0.92 }] },
-  }
-  const front = (lane, seconds) => frontOf(lane, standing, new Map([["top", "BLUE"]]), seconds)
-  assert.ok(front(long, 600).short && front(long, 600).at < long.length * 0.9)
-  assert.ok(!front(long, 780).short && front(long, 780).at === long.length * 0.92)
-  assert.ok(front({ ...long, middle: false }, 780).short)
 })
 
 test("a thing stands from its first second until it leaves for good, and an eye once its side has lost the front tower of the middle", () => {

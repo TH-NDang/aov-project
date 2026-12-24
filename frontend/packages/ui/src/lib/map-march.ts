@@ -113,7 +113,7 @@ function advance(state: LaneState, lane: WaveLane, field: Battlefield, by: numbe
     const enemy = other(side)
     const foe = state[enemy].find((walker) => lives(walker) && walker.at > 0)
     const goal = farthest(lane, side, field.fallen)
-    const wall = side === "BLUE" ? goal.at : lane.length - goal.at
+    const wall = side === "BLUE" ? goal : lane.length - goal
     const guard = guardOf(lane, enemy, field.fallen)
     const range = !guard ? Infinity : side === "BLUE" ? guard.covers[0] : lane.length - guard.covers[1]
     let before = Infinity
@@ -232,6 +232,22 @@ export const soldiersOf = (lanes: readonly WaveLane[], march: Reckoned): Soldier
       }),
     )
   })
+
+/**
+ * How far the foremost soldier of each side of a lane has come in a march, in percent of the map from the blue end, or
+ * null without one, and what shoots at the soldiers of each.
+ */
+export function foremost(march: Reckoned, lane: WaveLane) {
+  const state = march.get(lane.lane.code)
+  const far = (side: Side) => state?.[side].find((walker) => lives(walker) && walker.at > 0)?.at ?? null
+  const shot = (side: Side) => state?.[side].find(({ shotBy }) => shotBy)?.shotBy ?? null
+  const red = far("RED")
+  return {
+    BLUE: far("BLUE"),
+    RED: red == null ? null : lane.length - red,
+    shot: { BLUE: shot("BLUE"), RED: shot("RED") },
+  }
+}
 
 /** Every soldier on the map at a time of the match, with nothing reckoned before. */
 export const soldiersAt = (field: Battlefield, seconds: number) => soldiersOf(field.lanes, marchTo(field, seconds))
