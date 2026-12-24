@@ -81,7 +81,8 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   chiều cao ở mọi trạng thái; bảng bên cao hết khung và chỉ cuộn bên trong khi màn hình quá thấp. Vật thể đã có hình 3D thì
   biểu tượng chỉ hiện khi trỏ vào, dù đang hiện nhiều hay ít. Tên giữ chỗ cũ khi góc nhìn chưa đổi và chưa có gì đè lên.
 - **Thẻ nổi có thanh tiêu đề trên cùng** (24/12/2026, chủ dự án yêu cầu): biểu tượng, tên và các nút nằm trong một thanh đứng yên
-  khi cuộn, ảnh và nội dung ở dưới. Ngăn kéo trên điện thoại cũng vậy. Hàng tab (các vai, các dạng của quái) nằm ngay dưới
+  khi cuộn, ảnh và nội dung ở dưới. Chỉ phần nội dung cuộn, nên thanh cuộn bắt đầu dưới thanh tiêu đề và hàng tab; nhóm có hơn ba dạng
+  (lính) thì hàng tab cuộn cùng chữ để còn chỗ đọc. Ngăn kéo trên điện thoại cũng vậy. Hàng tab (các vai, các dạng của quái) nằm ngay dưới
   thanh đó, trên ảnh.
 - **Người đọc đổi kiểu bằng công tắc** khi bản đồ có cả hai. Trình duyệt không vẽ được WebGL2 thì hiện bản vẽ phẳng, với
   cùng các nút, tên và thẻ.

@@ -28,6 +28,7 @@ import { eitherPlace } from "./map-layer-model"
 import { ObjectIcon } from "./map-marker"
 import {
   Blocks,
+  Body,
   CloseButton,
   CopyLink,
   DETAILS_NAME,
@@ -132,6 +133,34 @@ function ObjectDetails({
     { key: "tags", name: text("Loại", "Kind"), value: tags.join(", ") },
   ]
   const sections = [...object.sections, ...(object.change ? [object.change] : [])]
+  /** Several rows of forms would leave a card little room for its text, so they scroll with it. */
+  const many = family.length > 3
+  const forms = family.length > 1 && (
+    <Tabs>
+      <div
+        className="wiki-map-forms"
+        data-three={family.length === 3 || undefined}
+        data-many={many || undefined}
+        role="group"
+        aria-label={text("Các dạng", "Forms")}
+      >
+        {family.map((member) => (
+          <button
+            type="button"
+            key={member.code}
+            aria-pressed={member.code === object.code}
+            onClick={() => onPick(member.family ? member.code : refOf(member.code, spot?.key))}
+          >
+            <ObjectIcon object={member} images={images} size={24} />
+            <span>
+              {member.name}
+              {spawnClock(member.firstSpawn) && <em>{spawnClock(member.firstSpawn)}</em>}
+            </span>
+          </button>
+        ))}
+      </div>
+    </Tabs>
+  )
 
   return (
     <>
@@ -146,48 +175,26 @@ function ObjectDetails({
         tools={tools}
         credit={picture && <WikiImageCredit sources={picture.credits} />}
       />
-      {family.length > 1 && (
-        <Tabs>
-          <div
-            className="wiki-map-forms"
-            data-three={family.length === 3 || undefined}
-            data-many={family.length > 3 || undefined}
-            role="group"
-            aria-label={text("Các dạng", "Forms")}
-          >
-            {family.map((member) => (
-              <button
-                type="button"
-                key={member.code}
-                aria-pressed={member.code === object.code}
-                onClick={() => onPick(member.family ? member.code : refOf(member.code, spot?.key))}
-              >
-                <ObjectIcon object={member} images={images} size={24} />
-                <span>
-                  {member.name}
-                  {spawnClock(member.firstSpawn) && <em>{spawnClock(member.firstSpawn)}</em>}
-                </span>
-              </button>
-            ))}
-          </div>
-        </Tabs>
-      )}
-      {picture && (
-        <figure className="wiki-map-picture">
-          <WikiImage src={picture.url} alt="" frameWidth={480} />
-        </figure>
-      )}
+      {!many && forms}
+      <Body>
+        {many && forms}
+        {picture && (
+          <figure className="wiki-map-picture">
+            <WikiImage src={picture.url} alt="" frameWidth={480} />
+          </figure>
+        )}
 
-      <Facts facts={facts} />
-      <Notes notes={[first.note, again.note, away.note, family[0]?.patrol?.note]} />
-      {action}
+        <Facts facts={facts} />
+        <Notes notes={[first.note, again.note, away.note, family[0]?.patrol?.note]} />
+        {action}
 
-      {sections.map((section, index) => (
-        <section key={index} className="wiki-map-section">
-          <h3>{section.title}</h3>
-          <Blocks body={section.body} />
-        </section>
-      ))}
+        {sections.map((section, index) => (
+          <section key={index} className="wiki-map-section">
+            <h3>{section.title}</h3>
+            <Blocks body={section.body} />
+          </section>
+        ))}
+      </Body>
     </>
   )
 }
@@ -206,13 +213,15 @@ function AreaDetails({ content, images, area, onPick, tools }: TextProps & { are
         name={area.name}
         tools={tools}
       />
-      {area.summary && <p className="wiki-map-note">{area.summary}</p>}
-      {found.length > 0 && (
-        <section className="wiki-map-section">
-          <h3>{text("Ở đây có", "Found here")}</h3>
-          <PlaceChips objects={found} images={images} onPick={onPick} />
-        </section>
-      )}
+      <Body>
+        {area.summary && <p className="wiki-map-note">{area.summary}</p>}
+        {found.length > 0 && (
+          <section className="wiki-map-section">
+            <h3>{text("Ở đây có", "Found here")}</h3>
+            <PlaceChips objects={found} images={images} onPick={onPick} />
+          </section>
+        )}
+      </Body>
     </>
   )
 }
@@ -236,29 +245,31 @@ function LaneDetails({ content, lane, onPick, tools, action }: TextProps & { lan
       <Tabs>
         <LaneRow lanes={content.lanes} chosen={lane.code} onPick={onPick} />
       </Tabs>
-      {action}
-      <div className="wiki-map-section">
-        <Blocks body={lane.body} />
-      </div>
-      {lane.heroCodes.length > 0 && (
-        <section className="wiki-map-section">
-          <h3>{text("Tướng gợi ý", "Suggested heroes")}</h3>
-          <ul className="wiki-map-chips">
-            {lane.heroCodes.map((code) => {
-              const hero = byCode.get(code)
-              const face = hero?.head?.currentVersion?.url
-              return (
-                <li key={code}>
-                  <Link to={scope.href(hero?.path ?? `/hero/${encodeURIComponent(code)}`)}>
-                    {face && <img src={face} alt="" width={20} height={20} loading="lazy" />}
-                    {hero?.name ?? code}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      )}
+      <Body>
+        {action}
+        <div className="wiki-map-section">
+          <Blocks body={lane.body} />
+        </div>
+        {lane.heroCodes.length > 0 && (
+          <section className="wiki-map-section">
+            <h3>{text("Tướng gợi ý", "Suggested heroes")}</h3>
+            <ul className="wiki-map-chips">
+              {lane.heroCodes.map((code) => {
+                const hero = byCode.get(code)
+                const face = hero?.head?.currentVersion?.url
+                return (
+                  <li key={code}>
+                    <Link to={scope.href(hero?.path ?? `/hero/${encodeURIComponent(code)}`)}>
+                      {face && <img src={face} alt="" width={20} height={20} loading="lazy" />}
+                      {hero?.name ?? code}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )}
+      </Body>
     </>
   )
 }

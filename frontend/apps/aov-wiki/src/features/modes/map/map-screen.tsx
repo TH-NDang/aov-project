@@ -401,6 +401,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         clear={monster ? 84 : 30}
         narrow={isRole}
         docked={roams}
+        titled
         stage={stage}
         title={chosen ? text(...nameOf(chosen)) : ""}
         labelledBy={DETAILS_NAME}

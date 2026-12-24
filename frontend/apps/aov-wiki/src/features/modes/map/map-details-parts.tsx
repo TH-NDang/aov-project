@@ -54,6 +54,11 @@ export function Tabs({ children }: { children: ReactNode }) {
   return <div className="wiki-map-details-tabs">{children}</div>
 }
 
+/** What is read about the place: the only part of a card that scrolls, so its scrollbar starts under the name. */
+export function Body({ children }: { children: ReactNode }) {
+  return <div className="wiki-map-details-body">{children}</div>
+}
+
 export function CloseButton({ onClose }: { onClose: () => void }) {
   const text = useWikiText()
   return (

@@ -24,6 +24,7 @@ export function MapCard({
   clear = 22,
   narrow = false,
   docked = false,
+  titled = false,
   stage,
   title,
   labelledBy,
@@ -40,6 +41,8 @@ export function MapCard({
   narrow?: boolean
   /** Stands at the lower left of the stage, over the list and the blue base, for what is read from the whole map and not from one place. */
   docked?: boolean
+  /** The content has a title bar and scrolls under it by itself, as the text about a place does. */
+  titled?: boolean
   /** The stage, which answers presses itself; the card stays inside the board on it. */
   stage: HTMLElement | null
   /** The drawer's name for screen readers. */
@@ -62,6 +65,7 @@ export function MapCard({
       <PublicDrawer open={open} onOpenChange={(next) => !next && onClose()} modal={false} historyEntry={false}>
         <PublicDrawerContent
           className="wiki-map-drawer"
+          data-titled={titled || undefined}
           aria-label={title}
           aria-describedby={undefined}
           onOpenAutoFocus={(event) => event.preventDefault()}

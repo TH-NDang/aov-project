@@ -2,7 +2,7 @@ import { PatrolMark } from "@aov/ui/components/battle-map-glyph"
 import { clock, patrolForms, timingText, type MapObject, type MapPatrol } from "@aov/ui/lib/battle-map"
 import { useWikiText } from "../../../context/wiki-context"
 import { ObjectIcon } from "./map-marker"
-import { Facts, Head, Notes, Tabs, timeParts, type TextProps } from "./map-details-parts"
+import { Body, Facts, Head, Notes, Tabs, timeParts, type TextProps } from "./map-details-parts"
 import { PATROL_BOSS } from "./map-layer-model"
 
 /**
@@ -50,13 +50,15 @@ export function PatrolDetails({
           ))}
         </div>
       </Tabs>
-      <Facts
-        facts={[
-          { key: "first", name: text("Xuất hiện", "Spawns"), value: clock(patrol.seconds) },
-          { key: "again", name: text("Làm mới", "Respawns"), value: timeParts(timingText(object.respawn)).fact },
-        ]}
-      />
-      <Notes notes={[patrol.note]} />
+      <Body>
+        <Facts
+          facts={[
+            { key: "first", name: text("Xuất hiện", "Spawns"), value: clock(patrol.seconds) },
+            { key: "again", name: text("Làm mới", "Respawns"), value: timeParts(timingText(object.respawn)).fact },
+          ]}
+        />
+        <Notes notes={[patrol.note]} />
+      </Body>
     </>
   )
 }

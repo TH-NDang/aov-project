@@ -1,7 +1,7 @@
 /*
  * The card of a chosen place over the board (map-card.tsx). On wide screens it stands beside the place inside the
- * board, never taller than it, with a scroll of its own for a long text; on phones it is a low drawer, so the place it
- * speaks of stays in view above it.
+ * board, never taller than it; on phones it is a low drawer, so the place it speaks of stays in view above it. A titled
+ * content keeps its title bar in place and scrolls under it by itself (map-details.css).
  */
 .wiki-map-card[data-slot="popover-content"] {
   display: flex;
@@ -17,17 +17,15 @@
 .wiki-map-card[data-slot="popover-content"][data-narrow] {
   width: min(320px, 44vw);
 }
-.wiki-map-card-body {
-  --card-gutter: 12px;
-}
-.wiki-map-card > .wiki-map-card-body {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  flex: 1;
+.wiki-map-card > .wiki-map-card-body,
+.wiki-map-drawer[data-titled] .wiki-map-card-body {
+  display: flex;
+  overflow: hidden;
+  flex: 1 1 auto;
+  flex-direction: column;
   min-width: 0;
-  padding: var(--card-gutter);
+  min-height: 0;
   border-radius: inherit;
-  scrollbar-width: thin;
 }
 .wiki-map-card-arrow {
   fill: var(--aov-line-strong);
@@ -37,4 +35,20 @@
   min-height: 0;
   max-height: 54dvh;
   box-shadow: 0 -12px 32px rgb(0 0 0 / 0.45);
+}
+/* The grabber lies on the title bar, so both read as the top of one sheet. */
+.wiki-map-drawer.public-bottom-drawer[data-titled] {
+  --public-bottom-body-display: flex;
+  --public-bottom-body-overflow: hidden;
+  --public-bottom-body-padding: 0;
+  --public-bottom-body-surface: var(--aov-surface);
+  --map-details-gutter: 16px;
+  --map-details-end: max(20px, env(safe-area-inset-bottom));
+  background: var(--aov-raised);
+}
+/* A phone on its side is too low for half a screen. */
+@media (max-height: 480px) {
+  .wiki-map-drawer.public-bottom-drawer[data-vaul-drawer] {
+    max-height: 80dvh;
+  }
 }

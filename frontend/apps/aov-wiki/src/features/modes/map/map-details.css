@@ -1,13 +1,38 @@
 /*
- * The text about a place (map-details.tsx), in the card over the board: the name with its icon at the top, the forms of
- * its family, the game's picture whole and with nothing on it, a row of facts, then the game's texts.
+ * The text about a place (map-details.tsx), in the card over the board: a title bar with the name and its icon, the
+ * forms of its family, and under both the only part that scrolls, with the game's picture whole and with nothing on it,
+ * a row of facts and the game's texts. The card sets how far the text keeps from its edges (--map-details-gutter).
  */
 .wiki-map-details {
+  --gutter: var(--map-details-gutter, 12px);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-map-details-body {
   display: grid;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Rows as tall as what they hold, never pressed together to fit. */
+  grid-auto-rows: max-content;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  min-width: 0;
-  color: var(--aov-text-soft);
+  min-height: 0;
+  padding: 12px var(--gutter) var(--map-details-end, 12px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--aov-line-strong) transparent;
+}
+/* A card this low has no room for a part that stays: all of it scrolls. */
+@media (max-height: 480px) {
+  .wiki-map-details {
+    overflow-y: auto;
+  }
+  .wiki-map-details-body {
+    overflow-y: visible;
+    flex: none;
+  }
 }
 .wiki-map-details button:focus-visible,
 .wiki-map-details a:focus-visible {
@@ -30,30 +55,12 @@
 }
 .wiki-map-details-head {
   display: flex;
+  flex: none;
   gap: 10px;
   align-items: center;
-}
-/* In a card the name is its title bar: it reaches the edges and stays while the text scrolls (gutter: map-card.css). */
-.wiki-map-card-body .wiki-map-details-head {
-  --out: calc(-1 * var(--card-gutter));
-  position: sticky;
-  z-index: 2;
-  top: var(--out);
-  margin: var(--out) var(--out) 0;
-  padding: 8px var(--card-gutter);
+  padding: 8px var(--gutter);
   border-bottom: 1px solid var(--aov-line);
   background: var(--aov-raised);
-}
-.wiki-map-card-body .wiki-map-details-tools {
-  align-self: center;
-}
-.wiki-map-card-body .wiki-map-details-tools button:hover {
-  background: color-mix(in srgb, var(--aov-text) 10%, transparent);
-}
-.wiki-map-card-body .wiki-map-details-icon {
-  width: 32px;
-  height: 32px;
-  background: none;
 }
 .wiki-map-details-head > div {
   flex: 1;
@@ -72,24 +79,25 @@
 .wiki-map-details-icon {
   display: grid;
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   place-items: center;
-  border-radius: 8px;
-  background: var(--aov-raised);
   color: var(--aov-text-soft);
 }
-/* The other forms or roles, right under the name; in a card a strip that belongs to its title bar. */
-.wiki-map-card-body .wiki-map-details-tabs {
-  margin: -12px calc(-1 * var(--card-gutter)) 0;
+/* The other forms or roles, right under the name: a strip that belongs to the title bar. */
+.wiki-map-details-tabs {
+  flex: none;
   padding: 6px;
   border-bottom: 1px solid var(--aov-line);
   background: color-mix(in srgb, var(--aov-raised) 45%, transparent);
 }
+/* Too many to stay in place, they lie at the top of the text, as wide as the card. */
+.wiki-map-details-body > .wiki-map-details-tabs {
+  margin: -12px calc(-1 * var(--gutter)) 0;
+}
 .wiki-map-details-tools {
   display: flex;
   flex: none;
-  align-self: start;
   margin-right: -4px;
 }
 .wiki-map-details-tools button {
@@ -106,7 +114,7 @@
   cursor: pointer;
 }
 .wiki-map-details-tools button:hover {
-  background: var(--aov-raised);
+  background: color-mix(in srgb, var(--aov-text) 10%, transparent);
   color: var(--aov-text);
 }
 
