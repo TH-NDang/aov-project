@@ -164,65 +164,86 @@
   .tn-board-head > a {
     font-size: 13px;
   }
-  .tn-board :is(table, thead, tbody) {
-    display: block;
+  /* The names of the circuits stand still while the years slide past them; the edge of the next year shows. */
+  .tn-board {
+    --names: 100px;
   }
-  .tn-board tr {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .tn-board-years {
+    margin-inline: calc(-1 * var(--hub-gutter));
+    /* Room for the last year to stand clear of the fading edge. */
+    padding-right: 24px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-left: var(--names);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+  .tn-board-years:focus-visible {
+    outline-offset: -2px;
+  }
+  .tn-board table {
+    width: max-content;
+    border-collapse: separate;
+    border-spacing: 0;
   }
   .tn-board thead th {
-    padding: 6px 0;
-    text-align: center;
+    width: 240px;
+    padding: 6px 12px;
+    font-size: 13px;
+    line-height: 18px;
+    scroll-snap-align: start;
   }
   .tn-board thead th:first-child {
-    display: none;
+    width: var(--names);
+    scroll-snap-align: none;
   }
-  .tn-board tbody th {
-    grid-column: 1 / -1;
-    padding: 10px 0 0;
+  .tn-board tr > th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    padding-left: var(--hub-gutter);
+    background: var(--hub-bg);
   }
-  .tn-board tbody tr td:nth-child(2),
-  .tn-board thead th:nth-child(2) {
-    border-radius: 0;
-    background: none;
+  .tn-board tbody tr {
+    border-top: 0;
   }
-  .tn-board-name {
-    gap: 8px;
-    font-size: 14px;
-    line-height: 20px;
-  }
-  .tn-board-name > i {
-    width: 20px;
-    height: 20px;
+  .tn-board tbody :is(th, td) {
+    border-top: 1px solid var(--hub-border);
   }
   .tn-board td {
-    padding: 8px 0 12px;
+    padding: 9px 0 9px 12px;
+  }
+  /* The flag goes under the name, which leaves the years more of the line. */
+  .tn-board-name {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    justify-items: start;
+    gap: 2px 8px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .tn-board-name > i {
+    width: 26px;
+    height: 26px;
+    grid-row: 1 / 3;
   }
   .tn-board ol {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
+    gap: 8px;
   }
   .tn-board-season {
     --crest: 42px;
-    flex: 0 1 54px;
   }
   .tn-board-season[data-open] {
-    flex-basis: 84px;
+    grid-column: 1 / -1;
   }
   .tn-board-season > a {
-    display: grid;
-    justify-items: center;
-    gap: 4px;
-    text-align: center;
+    gap: 8px;
   }
-  .tn-board-words > strong,
-  .tn-board-season[data-holder] strong {
-    font-size: 13px;
+  .tn-board-words > strong {
     line-height: 18px;
   }
-  .tn-board-season[data-open] strong {
-    font-size: 12px;
+  .tn-board-season[data-holder] strong {
+    font-size: 15px;
   }
 }
