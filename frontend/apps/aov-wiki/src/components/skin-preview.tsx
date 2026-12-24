@@ -1,4 +1,4 @@
-import { preloadPicture, resizedImageUrl } from "../lib/sized-image"
+import { preloadPicture, resizedImageUrl } from "@aov/ui/lib/sized-image"
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Link, useLocation, useNavigate } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"

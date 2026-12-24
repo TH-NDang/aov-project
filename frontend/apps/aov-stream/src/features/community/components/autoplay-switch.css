@@ -1,0 +1,45 @@
+/* A small switch with its word before it; on, it takes the accent. */
+.as {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hub-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.as > span {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--hub-border-strong);
+  transition: background-color 0.15s;
+}
+.as > span::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--hub-surface);
+  transition: transform 0.15s;
+}
+.as[aria-checked="true"] > span {
+  background: var(--hub-accent);
+}
+.as[aria-checked="true"] > span::before {
+  transform: translateX(14px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .as > span,
+  .as > span::before {
+    transition: none;
+  }
+}

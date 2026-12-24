@@ -1,0 +1,54 @@
+/*
+ * The settings inside a piece: a small heading, then a grid of small soft cards, each name after the game's
+ * diamond.
+ */
+.wiki-setting-inside {
+  display: grid;
+  gap: 8px;
+}
+.wiki-setting-inside-title {
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  margin: 0;
+  color: var(--aov-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.wiki-setting-inside-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-setting-inside-item {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  border-radius: var(--aov-radius-media);
+  padding: 10px 12px 12px;
+  background: color-mix(in srgb, var(--aov-wiki-panel-deep) 55%, transparent);
+  scroll-margin-top: calc(var(--wiki-header-height) + 72px);
+}
+.wiki-setting-inside-item[data-current] {
+  animation: wiki-exhibit-found 1.8s ease-out;
+}
+.wiki-setting-inside-name {
+  font: 600 0.875rem/1.25rem var(--wiki-font-reading);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--aov-text);
+}
+.wiki-setting-inside-name i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  background: var(--aov-muted);
+  rotate: 45deg;
+}
+.wiki-setting-inside-explain {
+  font: 400 0.875rem/1.375rem var(--wiki-font-reading);
+  margin: 0;
+  color: var(--aov-text-soft);
+}

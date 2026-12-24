@@ -217,7 +217,7 @@ function CompetitionMatches({
   /** Whether a heading above names all of these matches, so that each competition's stands a step below it. */
   nested?: boolean
 }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const [open, setOpen] = useState(false)
   const preview = usePageLayout() === "compact" ? 2 : 4
   const { tournament } = view.content
@@ -244,7 +244,7 @@ function CompetitionMatches({
       {main ? (
         <PartHeading className="cp-event-part-head">
           <Tip label={tournament.name} cut>
-            <Link to={`/competitions/${view.id}`}>{partTitle(view, main)}</Link>
+            <Link to={`/competitions/${view.id}`}>{eventName(partTitle(view, main))}</Link>
           </Tip>{" "}
           <small>{facts}</small>
         </PartHeading>

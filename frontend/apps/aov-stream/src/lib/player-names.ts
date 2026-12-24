@@ -2,6 +2,7 @@ import type {
   CommunityProfile,
   CompetitionLineups,
   CompetitionParticipant,
+  CompetitionScene,
   CompetitionView,
   PageSlice,
   PlayerContent,
@@ -79,6 +80,16 @@ export const gamesPlayerNames = (games: PublishedGame[]) => games.map(gamePlayer
 export const lineupsPlayerNames = (lineups: CompetitionLineups): CompetitionLineups => ({
   ...lineups,
   players: lineups.players.map((player) => ({ ...player, name: playerName(player.name) })),
+})
+
+/** Who plays now: players in capitals and every team's short tag; staff and the voices of broadcasts keep their names. */
+export const scenePlayerNames = (scene: CompetitionScene): CompetitionScene => ({
+  ...scene,
+  teams: scene.teams.map((team) => ({
+    ...team,
+    shortName: teamTag(team.shortName),
+    players: team.players.map((player) => ({ ...player, name: playerName(player.name) })),
+  })),
 })
 
 /** Players of a page of participants are written in capitals, and every team's short tag; staff keep their names. */

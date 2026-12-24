@@ -3,7 +3,7 @@ import "./wiki-image.css"
 import { WikiImageCredit as ImageCredit } from "./wiki-image-credit"
 import type { HeroMedia } from "../lib/hero-api"
 import { focalPosition, type FocalPoint } from "@aov/ui/lib/focal-point"
-import { sizedImageSources } from "../lib/sized-image"
+import { sizedImageSources } from "@aov/ui/lib/sized-image"
 
 type WikiImageProps = ComponentPropsWithoutRef<"img"> & {
   media?: HeroMedia

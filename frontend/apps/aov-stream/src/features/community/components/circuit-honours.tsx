@@ -80,7 +80,7 @@ function HonourLine({
   circuit: string
   year: number | null
 }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const worded = useTeamWord()
   const { tournament } = view.content
   const status = competitionStatus(view.content)
@@ -92,7 +92,7 @@ function HonourLine({
         {champion ? <Crest team={champion.winner} /> : <span className="tn-honour-open" aria-hidden="true" />}
         <span>
           <span className="tn-honour-season">
-            {(year ? seasonOfYear(named, year) : named) || shortCompetitionName(view)}
+            {eventName((year ? seasonOfYear(named, year) : named) || shortCompetitionName(view))}
           </span>
           {champion ? (
             <>
@@ -128,7 +128,9 @@ function HonourLine({
         <p>
           {parts.map((part) => (
             <Tip key={part.id} label={part.content.tournament.name} cut>
-              <Link to={`/competitions/${part.id}`}>{seasonName(part.content.tournament.name, tournament.name)}</Link>
+              <Link to={`/competitions/${part.id}`}>
+                {eventName(seasonName(part.content.tournament.name, tournament.name))}
+              </Link>
             </Tip>
           ))}
         </p>

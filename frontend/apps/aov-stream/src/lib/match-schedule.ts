@@ -5,6 +5,7 @@ import { matchRoundLabel, matchUnderway, matchWinner } from "./competition-model
 import { stageName } from "./match-labels.ts"
 import { dayMoment } from "./match-days.ts"
 import { matchState, type CompetitionMatch } from "./match-model.ts"
+import { competitionNames } from "./season-name.ts"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 
 export type ScheduleScope = "all" | "upcoming" | "results"
@@ -314,12 +315,14 @@ export function matchRound(entry: CompetitionMatch, locale = "vi-VN") {
 
 /** Everything a reader may type to find a match: both teams, the competition and who runs it. */
 export function matchSearchKey(entry: CompetitionMatch) {
-  const { tournament, plan, teams, circuit } = entry.competition.content
+  const { plan, teams, circuit } = entry.competition.content
   const names = matchSides(entry).flatMap((side) => {
     const team = side.teamId ? teams[side.teamId] : undefined
     return team ? [team.name, team.shortName, ...(team.aliases ?? [])] : []
   })
   return foldSearchText(
-    [...names, tournament.name, plan.circuit, circuit?.shortName, plan.organizer].filter(Boolean).join(" "),
+    [...names, ...competitionNames(entry.competition), plan.circuit, circuit?.shortName, plan.organizer]
+      .filter(Boolean)
+      .join(" "),
   )
 }

@@ -29,7 +29,12 @@ export function FormerLogos({ teamId, name }: { teamId: string; name: string }) 
           const site = sourceSite(logo.sourceUrl)
           return (
             <li key={logo.url} className="former-logo">
-              <StreamImage src={logo.url} logo name={text(`Logo cũ của ${label}`, `Former logo of ${label}`)} />
+              <StreamImage
+                src={logo.url}
+                logo
+                drawn={76}
+                name={text(`Logo cũ của ${label}`, `Former logo of ${label}`)}
+              />
               <span className="former-logo-name">{label}</span>
               {period && <span className="former-logo-period">{period}</span>}
               {site && (

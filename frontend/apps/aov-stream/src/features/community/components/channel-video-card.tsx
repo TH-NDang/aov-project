@@ -50,10 +50,15 @@ export function ChannelVideoCard({ video, playing, onPlay, feature = false }: Ca
 
 /**
  * When a video came out and how often it was watched, as the facts under its title: in round words on a card
- * ("3 months ago", "1.2K views"), or the exact day and count where the video is open.
+ * ("3 months ago", "1.2K views"), the count alone on a `narrow` line, or the exact day and count where the video is
+ * open.
  */
-export function useVideoFacts(video: YouTubeVideo, exact = false) {
+export function useVideoFacts(
+  video: Pick<YouTubeVideo, "publishedAt" | "viewCount">,
+  form: "card" | "narrow" | "exact" = "card",
+) {
   const { text, languageTag } = useStreamLocale()
+  const exact = form === "exact"
   const when = exact
     ? formatInZone(
         video.publishedAt,
@@ -68,10 +73,14 @@ export function useVideoFacts(video: YouTubeVideo, exact = false) {
       : exact
         ? video.viewCount.toLocaleString(languageTag)
         : compactCount(video.viewCount, languageTag)
-  const views = count != null ? text(`${count} lượt xem`, `${count} views`) : null
+  const eye = <StreamIcon name="eye" size={13} />
+  const views =
+    form === "narrow"
+      ? { label: text("Lượt xem", "Views"), value: count }
+      : { value: text(`${count} lượt xem`, `${count} views`) }
   return [
     when && { key: "when", icon: <StreamIcon name="clock" size={13} />, value: when },
-    views && { key: "views", icon: <StreamIcon name="eye" size={13} />, value: views },
+    count != null && { key: "views", icon: eye, ...views },
   ]
 }
 
@@ -101,7 +110,7 @@ export function ShortCard({ video, playing, onPlay }: CardProps) {
 }
 
 /** A stream that is on, or one announced, says so; any other video shows its length. */
-export function VideoCorner({ video }: { video: YouTubeVideo }) {
+export function VideoCorner({ video }: { video: Pick<YouTubeVideo, "broadcast" | "durationSeconds"> }) {
   const { text } = useStreamLocale()
   if (video.broadcast === "LIVE") return <span className="pf-video-live">{text("Trực tiếp", "Live")}</span>
   if (video.broadcast === "UPCOMING") return <span className="pf-video-length">{text("Sắp phát", "Upcoming")}</span>

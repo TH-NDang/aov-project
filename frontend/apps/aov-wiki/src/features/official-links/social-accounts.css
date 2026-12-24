@@ -1,4 +1,4 @@
-/* The game's accounts: open cells in one row, told apart by the marks of their networks. */
+/* The game's accounts: open cells in the columns of the tiles above, told apart by the marks of their networks. */
 .wiki-social-accounts {
   margin-top: 32px;
 }
@@ -12,18 +12,14 @@
   font: var(--wiki-type-section);
 }
 .wiki-social-accounts ul {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-top: 10px;
 }
-.wiki-social-accounts li {
-  min-width: 0;
-  max-width: 304px;
-  flex: 1;
-}
 .wiki-social-account {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;
   gap: 0 14px;
   border-radius: var(--aov-radius-card);
@@ -36,9 +32,15 @@
   color: var(--aov-text);
 }
 .wiki-social-account > :not(svg) {
-  grid-column: 2;
+  grid-column: 2 / -1;
+}
+.wiki-social-account > .wiki-social-account-day {
+  display: grid;
+  grid-row: 1;
+  grid-column: 3;
 }
 .wiki-social-account-name {
+  grid-row: 1;
   color: var(--aov-muted);
   font: var(--wiki-type-meta);
 }
@@ -46,7 +48,13 @@
   outline: 2px solid var(--wiki-edge-bright);
 }
 
-/* Compact: one button per network, the mark over its name. */
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .wiki-social-accounts ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Compact: one button per account, the mark over its name; a button is as tall as the tallest of its row. */
 @media (max-width: 899.98px) {
   .wiki-social-accounts {
     margin-top: 24px;
@@ -54,21 +62,24 @@
   .wiki-social-accounts ul {
     gap: 8px;
   }
-  .wiki-social-accounts li {
-    max-width: none;
-  }
   .wiki-social-account {
+    height: 100%;
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     justify-items: center;
     gap: 6px;
     padding: 12px 4px 8px;
   }
   .wiki-social-account > svg,
-  .wiki-social-account > :not(svg) {
+  .wiki-social-account > :not(svg),
+  .wiki-social-account > .wiki-social-account-day {
     grid-row: auto;
     grid-column: 1;
   }
   .wiki-social-account-name {
+    grid-row: auto;
     color: var(--aov-text-soft);
+    text-align: center;
+    text-wrap: balance;
   }
 }

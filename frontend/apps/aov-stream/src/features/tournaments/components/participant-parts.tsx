@@ -66,7 +66,7 @@ export function SeasonLine({
   main?: CompetitionView
   children?: ReactNode
 }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { tournament } = view.content
   return (
     <li className="pt-season" data-placeless={place === undefined || undefined} data-part={main ? "" : undefined}>
@@ -94,7 +94,9 @@ export function SeasonLine({
       )}
       <span className="pt-season-name">
         <Tip label={tournament.name} cut>
-          <Link to={`/competitions/${view.id}`}>{main ? partTitle(view, main) : <CompetitionName view={view} />}</Link>
+          <Link to={`/competitions/${view.id}`}>
+            {main ? eventName(partTitle(view, main)) : <CompetitionName view={view} />}
+          </Link>
         </Tip>
         <small>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</small>
       </span>

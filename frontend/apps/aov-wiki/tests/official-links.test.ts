@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
   allListedLinks,
+  lastOpened,
   linkAddress,
   linkMarket,
   linkStanding,
@@ -23,6 +24,14 @@ test("every market has its app stores, top-up, support, news, social accounts an
   for (const market of LINK_MARKETS)
     for (const need of ["download", "topUp", "support", "social", "news", "testServer"] as const)
       assert.ok(OFFICIAL_LINKS[market][need]?.length, `${market} ${need}`)
+})
+
+test("a market lists an address once under each need", () => {
+  for (const market of LINK_MARKETS)
+    for (const [need, links] of Object.entries(OFFICIAL_LINKS[market])) {
+      const urls = links.map(({ url }) => url.toLowerCase().replace(/\/$/, ""))
+      assert.equal(new Set(urls).size, urls.length, `${market} ${need}`)
+    }
 })
 
 test("each page is listed over https, with a name in both languages", () => {
@@ -79,6 +88,14 @@ test("a link shows the later of the listed day and the day the check saw it open
   assert.deepEqual(linkStanding(link, undefined), { broken: false, day: "2026-12-23" })
   assert.deepEqual(linkStanding(link, statusOf({ openedOn: "2026-12-30" })), { broken: false, day: "2026-12-30" })
   assert.deepEqual(linkStanding(link, statusOf({ openedOn: "2026-12-01" })), { broken: false, day: "2026-12-23" })
+})
+
+test("a group's day is the latest its links opened on, and a link left behind is not among them", () => {
+  const behind = { ...link, url: "https://social.example.vn/" }
+  assert.deepEqual(lastOpened([link, behind], statusOf({ openedOn: "2026-12-30" })), [link])
+  assert.deepEqual(lastOpened([link, behind], undefined), [link, behind])
+  const failing = { since: "2026-12-31", reason: "HTTP 404", broken: true }
+  assert.deepEqual(lastOpened([link, behind], statusOf({ openedOn: "2026-12-30", failing })), [behind])
 })
 
 test("a link is shown as broken only once the check is certain of it", () => {

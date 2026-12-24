@@ -128,14 +128,16 @@ test("large import plans mount nested diffs and image paths only while their dis
         </QueryClientProvider>,
       ),
     )
-    await waitFor(() => requests.some((path) => path.endsWith("/relation-fields")))
+    await waitFor(() => requests.some((path) => path.endsWith("/relation-fields")) && cache.isFetching() === 0)
     const file = document.querySelector<HTMLInputElement>('input[accept=".json,.csv"]')!
     Object.defineProperty(file, "files", {
       value: [{ name: "large-plans.json", size: JSON.stringify(rows).length, text: async () => JSON.stringify(rows) }],
     })
     await act(async () => file.dispatchEvent(new dom.window.Event("change", { bubbles: true })))
     await waitFor(() =>
-      [...document.querySelectorAll("button")].some((button) => button.textContent?.includes("Kiểm tra 2")),
+      [...document.querySelectorAll("button")].some(
+        (button) => button.textContent?.includes("Kiểm tra 2") && !button.disabled,
+      ),
     )
     await act(async () =>
       [...document.querySelectorAll<HTMLButtonElement>("button")]

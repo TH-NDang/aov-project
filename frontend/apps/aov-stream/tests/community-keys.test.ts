@@ -26,7 +26,7 @@ test("changing a post refreshes the page's post counts and post search", async (
 
 test("changing a post refreshes the page's posts and the home feed", async () => {
   const posts = communityKeys.pagePosts(1, "p1", false, undefined)
-  const feed = communityKeys.feed(true, undefined, 1)
+  const feed = communityKeys.feed(1)
   const client = cacheWith(posts, feed)
 
   await refreshPostLists(client)

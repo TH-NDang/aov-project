@@ -115,6 +115,18 @@ test("a new part keeps its main event, region and year whatever it is modelled o
   assert.equal(values.competitionType, "QUALIFIER")
 })
 
+test("a new part starts two tiers below its main event, and matches for show at the lowest", () => {
+  const tierOf = (tier: TournamentContent["tier"]) => partDefaults("main", { ...source, tier }).tier
+  assert.deepEqual((["S", "A", "B", "D", "UNKNOWN"] as const).map(tierOf), ["B", "C", "D", "D", undefined])
+
+  const part = newForm(partDefaults("main", { ...source, tier: "S" }), NOW)
+  assert.equal(withSource(part, source, NOW).values.tier, "B")
+  assert.equal(withSource(part, { ...source, competitionType: "QUALIFIER", tier: "D" }, NOW).values.tier, "D")
+  assert.equal(changeField(part, "competitionType", "SHOWMATCH", NOW).values.tier, "D")
+  const chosen = changeField(part, "tier", "C", NOW)
+  assert.equal(changeField(chosen, "competitionType", "SHOWMATCH", NOW).values.tier, "C")
+})
+
 test("a part is not created while its name still ends where its own name belongs", () => {
   const form = newForm(partDefaults("main", source), NOW)
   assert.match(createIssue(form.values) ?? "", /Viết tiếp tên riêng/)

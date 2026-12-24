@@ -1,0 +1,97 @@
+/*
+ * The choices of one setting in the reader's set (set-picker.tsx): flat boxes with one grey line; the one picked takes
+ * the Wiki's chosen look. A slider not picked yet stays dim.
+ */
+.wiki-set-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 6px;
+}
+.wiki-set-option {
+  font: var(--wiki-type-category);
+  min-height: 34px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-control);
+  padding: 0 12px;
+  background: transparent;
+  color: var(--aov-text-soft);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background 140ms ease-out,
+    border-color 140ms ease-out,
+    color 140ms ease-out;
+}
+.wiki-set-option:hover {
+  border-color: var(--aov-line-strong);
+  color: var(--aov-text);
+}
+.wiki-set-option[aria-pressed="true"] {
+  border-color: var(--wiki-edge);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+}
+.wiki-set-option:focus-visible,
+.wiki-set-let-go:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}
+.wiki-set-level {
+  font: var(--wiki-type-meta);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--aov-muted);
+}
+.wiki-set-level input {
+  width: 180px;
+  accent-color: var(--aov-accent);
+  transition: opacity 140ms ease-out;
+}
+.wiki-set-level[data-unset] input {
+  opacity: 0.45;
+}
+.wiki-set-level output {
+  font: var(--wiki-type-category);
+  min-width: 40px;
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.wiki-set-let-go {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--aov-muted);
+  cursor: pointer;
+}
+.wiki-set-let-go:hover:not(:disabled) {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-set-let-go:disabled {
+  visibility: hidden;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-set-options {
+    width: 100%;
+    justify-content: start;
+  }
+  .wiki-set-option {
+    min-height: 38px;
+  }
+  .wiki-set-level {
+    width: 100%;
+  }
+  .wiki-set-level input {
+    width: auto;
+    min-width: 0;
+    flex: 1;
+  }
+}

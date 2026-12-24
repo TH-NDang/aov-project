@@ -349,7 +349,7 @@ public class DirectoryListings {
                        THEN CASE WHEN e.id IS NULL THEN w.recency_distance ELSE e.recency_distance END END,
                   CASE WHEN :sort = 'STATUS' THEN
                       CASE t.status WHEN 'ONGOING' THEN 0 WHEN 'UPCOMING' THEN 1 WHEN 'ANNOUNCED' THEN 2
-                                    WHEN 'FINISHED' THEN 4 ELSE 3 END END,
+                                    WHEN 'FINISHED' THEN 4 WHEN 'CANCELLED' THEN 4 ELSE 3 END END,
                   CASE WHEN :sort = 'STATUS' THEN t.starts_on END DESC NULLS LAST,
                   CASE WHEN :sort = 'UPDATED' THEN t.updated_at END DESC,
                   lower(t.name),

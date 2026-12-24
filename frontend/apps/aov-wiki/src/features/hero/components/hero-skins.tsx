@@ -1,4 +1,4 @@
-import { resizedImageUrl } from "../../../lib/sized-image"
+import { resizedImageUrl } from "@aov/ui/lib/sized-image"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link, useLocation } from "react-router"

@@ -1,6 +1,7 @@
 import { matchPath } from "react-router"
 import type { QueryClient } from "@tanstack/react-query"
 import { entityPageQuery, pageByAddressQuery, pageByIdQuery } from "./community-queries"
+import { feedVideoQuery, videosAfterQuery } from "./feed-queries"
 import {
   competitionQuery,
   personCompetitionsQuery,
@@ -39,6 +40,13 @@ const READS: [string, Ask][] = [
     },
   ],
   ["/pages/:code", (client, { code = "" }) => client.prefetchQuery(pageByAddressQuery(code))],
+  [
+    "/videos/:id",
+    (client, { id = "" }) => {
+      void client.prefetchQuery(videosAfterQuery(id))
+      return client.prefetchQuery(feedVideoQuery(id))
+    },
+  ],
 ]
 
 /** The page a team, player or person opens in place of theirs, under the address that page is read by. */

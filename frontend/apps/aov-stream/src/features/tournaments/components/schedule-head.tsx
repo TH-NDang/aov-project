@@ -5,7 +5,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { NoGlances } from "../../../components/no-glances"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { competitionStatus } from "../../../lib/competition-model"
+import { competitionStatus, isOver } from "../../../lib/competition-model"
 import { matchCalendar } from "../../../lib/match-calendar"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { useNow } from "../../../lib/use-now"
@@ -46,7 +46,7 @@ export function ScheduleHead({ view, tools }: { view: CompetitionView; tools?: S
   const draw = hasDraw(view)
   if (!days && !draw) return <Tools tools={tools} />
   const status = competitionStatus(view.content, now)
-  const begun = status === "ONGOING" || status === "FINISHED"
+  const begun = status === "ONGOING" || isOver(status)
   const shown = !begun || (opened && !compact)
   const name =
     days && draw

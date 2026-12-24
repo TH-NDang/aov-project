@@ -1,4 +1,5 @@
 import type { CompetitionView } from "@aov/community-contracts"
+import { everyWording } from "./event-words.ts"
 
 /** A season's name without the circuit it belongs to, for lists already grouped under that circuit. */
 export function seasonName(name: string, circuit?: string | null) {
@@ -21,9 +22,24 @@ export function seasonOfYear(name: string, year: number) {
     .replace(/\s{2,}/g, " ")
 }
 
+/**
+ * A season in a table of its circuit and its year: what is left of its name without either, nor a sponsor ahead of
+ * them. The Vietnamese word for a season goes too when the season has a name rather than a number.
+ */
+export function seasonInYear(name: string, circuit: string, year: number) {
+  const at = circuit ? name.toLowerCase().indexOf(circuit.toLowerCase()) : -1
+  return seasonOfYear(at < 0 ? name : name.slice(at + circuit.length), year).replace(/^Mùa (?!\d)/, "")
+}
+
 /** A competition's name in short, such as "AIC 2026": its circuit's short name and the season. */
 export const shortCompetitionName = ({ content: { tournament, circuit } }: CompetitionView) =>
   circuitShortName(tournament.name, circuit)
+
+/** Every way a search may name a competition: whole and short, as published and in the words of each language. */
+export const competitionNames = (view: CompetitionView) => [
+  ...everyWording(view.content.tournament.name),
+  ...everyWording(shortCompetitionName(view)),
+]
 
 /**
  * A competition's name in short, from its circuit's short name and the season ("AIC 2026 Wildcard"). A name

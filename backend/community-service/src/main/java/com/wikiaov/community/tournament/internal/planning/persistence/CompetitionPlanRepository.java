@@ -2,6 +2,7 @@ package com.wikiaov.community.tournament.internal.planning.persistence;
 
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -39,6 +40,14 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
         Instant getPublishedAt();
 
         String getSnapshot();
+    }
+
+    /** How many teams the published competitions name, and the year of the first of those competitions. */
+    interface TeamsSeenRow {
+        long getTeams();
+
+        @Nullable
+        Integer getFirstYear();
     }
 
     /** A competition whose places fill berths of another: whether readers see it and its circuit's page. */
@@ -210,9 +219,11 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
     @Query("select p.id from CompetitionPlanRecord p where p.id in :ids and p.publishedAt is not null")
     List<UUID> publishedAmong(Collection<UUID> ids);
 
-    /** Changes with every publication and withdrawal of a competition. */
+    /** Changes with every publication and withdrawal of a competition, and when the service moves a published tier. */
     @Query(value = """
-        SELECT concat(count(*), '@', max(published_at)) FROM tournament.competition_plan WHERE published_at IS NOT NULL
+        SELECT concat(count(*), '@', max(published_at), '@',
+                      (SELECT max(applied_at) FROM tournament.tier_assessment))
+          FROM tournament.competition_plan WHERE published_at IS NOT NULL
         """, nativeQuery = true)
     String publications();
 
@@ -371,6 +382,28 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
         """, nativeQuery = true)
     Page<ListedRow> listed(String team, String player, String person, String organizer, String circuit,
             String mainEvent, Pageable pageable);
+
+    /**
+     * The published competitions whose last day is {@code since} or later, or not known. Native: a snapshot holds its
+     * dates as [year, month, day], which the date function of V013 reads.
+     */
+    @Query(value = """
+        SELECT * FROM tournament.competition_plan
+         WHERE published_at IS NOT NULL
+           AND coalesce(tournament.document_date(published_snapshot #> '{tournament,endsOn}'),
+                        tournament.document_date(published_snapshot #> '{tournament,startsOn}'), :since) >= :since
+        """, nativeQuery = true)
+    List<CompetitionPlanRecord> playedSince(LocalDate since);
+
+    /** Every team of the published competitions, counted once. Native: unfolds the jsonb published snapshots. */
+    @Query(value = """
+        SELECT count(DISTINCT team.id) AS teams,
+               min(CAST(p.published_snapshot #>> '{tournament,year}' AS int)) AS firstYear
+          FROM tournament.competition_plan p
+          LEFT JOIN LATERAL jsonb_object_keys(p.published_snapshot -> 'teams') AS team(id) ON true
+         WHERE p.published_at IS NOT NULL
+        """, nativeQuery = true)
+    TeamsSeenRow teamsSeen();
 
     /**
      * Whether a published competition names a video anywhere in its published copy: the plan's own link or the main or

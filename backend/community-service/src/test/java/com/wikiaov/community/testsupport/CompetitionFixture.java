@@ -99,6 +99,11 @@ public final class CompetitionFixture {
         editor(post(ADMIN + "/competitions/" + id + "/publish"), Map.of("version", saved.path("version").asLong()));
     }
 
+    /** Publishes the plan as it stands, so readers see what changed in the tournament since. */
+    public void publishAgain() throws Exception {
+        editor(post(ADMIN + "/competitions/" + id + "/publish"), Map.of("version", version("competitions", id)));
+    }
+
     public void withdraw() throws Exception {
         editor(post(ADMIN + "/competitions/" + id + "/withdraw"), Map.of("version", version("competitions", id)));
     }

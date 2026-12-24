@@ -50,7 +50,7 @@ import { AccountCard } from "../components/account-card"
 import owlMark from "../../../assets/stream-owl.svg"
 import "./community-account.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
-import { FEED_PAGES_PATH } from "../../../lib/people-lists"
+import { CHANNELS_PATH } from "../../../lib/people-lists"
 import { Tip } from "../../../components/stream-tip"
 
 const roleLabels: Record<PageManager["role"], readonly [string, string]> = {
@@ -210,7 +210,7 @@ function FollowedPages() {
         <div className="ac-blank">
           <img src={owlMark} alt="" width={48} height={48} />
           <p>{text("Bạn chưa theo dõi trang nào.", "You are not following any pages yet.")}</p>
-          <Link className="cp-button cp-primary" to={FEED_PAGES_PATH}>
+          <Link className="cp-button cp-primary" to={CHANNELS_PATH}>
             {text("Tìm trang để theo dõi", "Find pages to follow")}
           </Link>
         </div>

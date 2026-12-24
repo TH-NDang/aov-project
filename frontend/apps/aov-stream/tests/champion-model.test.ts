@@ -36,6 +36,23 @@ test("the recorded champion wins over the bracket", () => {
   assert.deepEqual([won.winner.id, won.runnerUp!.id, won.score], ["b", "c", "4–0"])
 })
 
+test("a recorded champion is found by its id, though the team goes by another name since", () => {
+  const placements = [
+    { place: "1", teamId: "b", teamName: "Đội D", lastOpponent: "Đội C", lastScore: "4-2" },
+    { place: "2", teamId: "c", teamName: "Đội C" },
+  ]
+  const won = competitionChampion(competition(final, { tournament: { ...finished, placements } }))!
+
+  assert.deepEqual([won.winner.id, won.winner.name, won.runnerUp!.id, won.score], ["b", "Đội B", "c", "4–2"])
+})
+
+test("a champion outside the team list keeps its recorded name, and a missing score stays empty", () => {
+  const result = { winnerName: "Đội khách", runnerUpName: "", winnerScore: 3 }
+  const won = competitionChampion(competition(final, { tournament: { ...finished, result } }))!
+
+  assert.deepEqual(won, { winner: { name: "Đội khách", id: null }, runnerUp: null, score: null })
+})
+
 test("an event still on has no champion", () => {
   assert.equal(competitionChampion(competition(final)), null)
 })

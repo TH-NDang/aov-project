@@ -2,8 +2,10 @@ package com.wikiaov.community.tournament.internal.registry.domain;
 
 import com.wikiaov.community.tournament.internal.domain.CrewRules;
 import com.wikiaov.community.tournament.internal.domain.SourceUrls;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.TierPin;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Tournament;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.TournamentResult;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.TournamentTier;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +19,8 @@ public final class TournamentMetadataRules {
     public static final int MAX_PLACEMENTS = 512;
     public static final int MAX_AWARDS = 128;
     public static final int MAX_LINKS = 20;
+    /** Why a tier is pinned. */
+    public static final int MAX_REASON = 300;
 
     private TournamentMetadataRules() {
     }
@@ -39,11 +43,24 @@ public final class TournamentMetadataRules {
             validateResult(content.result(), errors);
         }
 
+        if (content.tierPin() != null) {
+            validatePin(content.tierPin(), errors);
+        }
+
         validateFinalTable(content, errors);
         errors.addAll(CrewRules.crew(content.broadcast(), CrewRules.MAX_TOURNAMENT_CREW, "broadcast"));
         errors.addAll(CrewRules.staff(content.staff()));
 
         return List.copyOf(errors);
+    }
+
+    private static void validatePin(TierPin pin, List<String> errors) {
+        if (pin.tier() == null || pin.tier() == TournamentTier.UNKNOWN) {
+            errors.add("tierPin.tier must be S, A, B, C or D.");
+        }
+        if (pin.reason() == null || pin.reason().isBlank() || pin.reason().length() > MAX_REASON) {
+            errors.add("tierPin.reason is required and must not exceed " + MAX_REASON + " characters.");
+        }
     }
 
     private static void validateResult(TournamentResult result, List<String> errors) {

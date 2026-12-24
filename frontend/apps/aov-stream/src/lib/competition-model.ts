@@ -1,12 +1,5 @@
-import type {
-  CompetitionStage,
-  CompetitionView,
-  PlannedMatch,
-  TeamContent,
-  TournamentContent,
-} from "@aov/community-contracts"
+import type { CompetitionStage, CompetitionView, PlannedMatch } from "@aov/community-contracts"
 import { currentTimeZone, dayKeyInZone, isValidTimeZone } from "@aov/ui/lib/time-zone"
-import { tournamentPodium, type PodiumTeam } from "@aov/ui/lib/tournament-podium"
 import { matchRound } from "./match-labels.ts"
 import { matchState, type CompetitionMatch } from "./match-model.ts"
 
@@ -110,7 +103,7 @@ export function codeName(names: CodeNames, code: string | null | undefined, text
   return pair && text(pair[0], pair[1])
 }
 
-export type CompetitionStatus = "ONGOING" | "UPCOMING" | "ANNOUNCED" | "FINISHED"
+export type CompetitionStatus = "ONGOING" | "UPCOMING" | "ANNOUNCED" | "FINISHED" | "CANCELLED"
 
 /** The status the published dates give against today on the calendar where the competition is played. */
 function datedStatus(
@@ -142,18 +135,8 @@ export function competitionStatus(
   return before && (dated === "ONGOING" || dated === "FINISHED") ? dated : (edited as CompetitionStatus)
 }
 
-/** The champion of a finished competition, from its final table or the result an editor typed by hand. */
-export function champion(tournament: TournamentContent, teams: Record<string, TeamContent>) {
-  const podium = tournamentPodium(tournament)
-  if (!podium) return null
-  const find = (side: PodiumTeam) =>
-    (side.teamId ? teams[side.teamId] : undefined) ??
-    Object.values(teams).find((team) => team.name === side.name || team.shortName === side.name) ?? {
-      code: "",
-      name: side.name,
-    }
-  return { winner: find(podium.winner), runnerUp: podium.runnerUp && find(podium.runnerUp), score: podium.score }
-}
+/** Whether nothing more is played in a competition: it is finished, or it was called off. */
+export const isOver = (status: CompetitionStatus | null) => status === "FINISHED" || status === "CANCELLED"
 
 /** Newest first; competitions without dates go last. */
 export function byRecency(a: CompetitionView, b: CompetitionView) {
