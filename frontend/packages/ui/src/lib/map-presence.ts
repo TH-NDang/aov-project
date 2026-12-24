@@ -3,7 +3,10 @@
 import type { Marker, Standing } from "./battle-map.ts"
 import type { WaveLane } from "./map-waves.ts"
 
-/** Whether something has come to its place by a time of the match. What the game never makes wait is always there. */
+/**
+ * Whether something is at its place at a time of the match: it has come and has not left for good. What the game never
+ * makes wait is always there.
+ */
 export function hasCome(
   { object, spot }: Pick<Marker, "object" | "spot">,
   seconds: number,
@@ -16,7 +19,7 @@ export function hasCome(
     const front = spot.side && middle?.towers[spot.side][0]
     return !!front && fallen.has(front.ref)
   }
-  return (object.firstSpawn?.seconds ?? 0) <= seconds
+  return (object.firstSpawn?.seconds ?? 0) <= seconds && seconds < (object.leaves?.seconds ?? Infinity)
 }
 
 /** The big monsters that have come by a time of the match, without those the board shows ahead of their time. */

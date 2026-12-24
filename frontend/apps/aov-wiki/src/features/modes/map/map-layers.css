@@ -260,7 +260,7 @@
     min-height: 28px;
   }
   .wiki-map-layers [role="checkbox"] {
-    min-height: 25px;
+    min-height: 24px;
     padding-block: 0;
   }
 }

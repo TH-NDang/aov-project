@@ -6,6 +6,7 @@ import { bent, newMesh, PAINT, sheet, spike, web, type Color, type Look, type Me
 import { crab, firefly, frog, lizard, monkey, plated, rabbit } from "./beasts.ts"
 import { GIANTS } from "./giants.ts"
 import { blueGolem, nest, redGolem } from "./golems.ts"
+import { cub } from "./portal.ts"
 import { eyes, pair, sculpt } from "./sculpt.ts"
 
 const flat = PAINT.FACET
@@ -138,6 +139,7 @@ export const CREATURES = {
   crab,
   plated,
   firefly,
+  cub,
   hatchling,
   spiritEye: () => spiritEye([44, 112, 92]),
   spiritLight: () => spiritEye(null),

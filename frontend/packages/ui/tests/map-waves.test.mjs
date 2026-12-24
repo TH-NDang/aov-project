@@ -130,10 +130,15 @@ test("a wave walks as far in two parts as in one, across the times it gets faste
   assert.ok(Math.abs(walked(200, 500) - walked(200, 300) - walked(300, 500)) < 1e-9)
 })
 
-test("a monster has come once its time is there, and an eye once its side has lost the front tower of the middle", () => {
+test("a thing stands from its first second until it leaves for good, and an eye once its side has lost the front tower of the middle", () => {
   const camp = { object: object("camp", { category: "MONSTER", firstSpawn: { seconds: 30 } }), spot: { x: 1, y: 1 } }
   assert.equal(hasCome(camp, 29, lanes, standing), false)
   assert.equal(hasCome(camp, 30, lanes, standing), true)
+  const gate = { ...camp, object: object("gate", { firstSpawn: { seconds: 60 }, leaves: { seconds: 480 } }) }
+  assert.deepEqual(
+    [59, 60, 479, 480].map((seconds) => hasCome(gate, seconds, lanes, standing)),
+    [false, true, true, false],
+  )
   const eye = { object: object("eye", { category: "MECHANIC", glyph: "EYE" }), spot: { x: 1, y: 1, side: "RED" } }
   assert.equal(hasCome(eye, 900, lanes, standing), false)
   assert.equal(hasCome(eye, 900, lanes, new Set(["outer.blue-mid"])), false)

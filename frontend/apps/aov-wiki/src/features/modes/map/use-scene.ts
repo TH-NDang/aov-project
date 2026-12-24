@@ -87,13 +87,14 @@ export function useScene({
   const text = useWikiText()
   const places = useMemo(() => markers(content, ALL), [content])
   const ages = useMemo(() => standingTimes(content), [content])
-  const starts = useMemo(
-    () => [...new Set(content.objects.map((object) => object.firstSpawn?.seconds ?? 0))].sort((a, b) => a - b),
-    [content],
-  )
+  /** The seconds at which something comes or leaves. */
+  const turns = useMemo(() => {
+    const times = content.objects.flatMap(({ firstSpawn, leaves }) => [firstSpawn?.seconds ?? 0, leaves?.seconds ?? 0])
+    return [...new Set(times)].sort((a, b) => a - b)
+  }, [content])
   const age = time == null ? null : lastOf(ages, time)
-  /** The time by which a thing must have come to be shown, or null when all of them are. */
-  const by = everything ? null : lastOf(starts, time ?? 0)
+  /** The time at which a thing must be there to be shown, or null when all of them are. */
+  const by = everything ? null : lastOf(turns, time ?? 0)
   const monster = chosen?.category === "EPIC" ? chosen : null
 
   /** The big monsters by now, whatever the reader has turned off. */
