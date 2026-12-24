@@ -156,15 +156,13 @@ test("a mark of the match wears the big monsters it speaks of, one sign for a bo
   assert.deepEqual(signs(1200, "boss"), [["boss.patrol", "patrol"]])
 })
 
-test("a mark without a big monster wears the first thing it speaks of, and the start of the match nothing", () => {
-  const signs = (seconds: number) =>
-    signsOf(content, {
-      seconds,
-      steps: [],
-      callouts: ["outer", "melee"].map((objectCode) => ({ objectCode, label: "", x: 0, y: 0 })),
-    }).map(({ key }) => key)
-  assert.deepEqual(signs(240), ["outer"])
-  assert.deepEqual(signs(0), [])
+test("a mark without a big monster wears the first thing it speaks of", () => {
+  const callouts = ["outer", "melee"].map((objectCode) => ({ objectCode, label: "", x: 0, y: 0 }))
+  const signs = signsOf(content, { seconds: 240, steps: [], callouts })
+  assert.deepEqual(
+    signs.map(({ key }) => key),
+    ["outer"],
+  )
 })
 
 test("a time of the match is named by its minute, and by its second where it falls between two", () => {

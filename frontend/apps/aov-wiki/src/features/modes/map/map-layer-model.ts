@@ -150,10 +150,9 @@ export function layerGroups(content: MapContent): LayerGroup[] {
 
 /**
  * What a mark of the match wears on its line: the big monsters that come then, two at most, else the first thing it
- * speaks of. The start of the match wears nothing.
+ * speaks of.
  */
 export function signsOf(content: MapContent, { seconds, callouts }: TempoMoment): Sign[] {
-  if (seconds <= 0) return []
   const named = callouts.flatMap(({ objectCode }) => {
     const found = resolveRef(content, objectCode)
     return found?.kind === "object" ? [found] : []

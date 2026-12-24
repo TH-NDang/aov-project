@@ -1,5 +1,5 @@
 import { useMemo, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react"
-import { clock, momentAt, railAt, railStops, railTime, type MapContent, type TempoMoment } from "@aov/ui/lib/battle-map"
+import { clock, momentAt, stretchesOf, type MapContent, type TempoMoment } from "@aov/ui/lib/battle-map"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
@@ -22,7 +22,7 @@ const SPEED_NAMES: Record<ClockSpeed, { name: readonly [string, string]; hint: r
 /** How far a press on a mark may slip before it is a drag, in pixels. */
 const SLIP = 5
 
-/** Lets a drag that begins on a mark move the time as one on the line does; a press without one still opens the mark. */
+/** Lets a drag over the stretches of the match move the time; a press without one still opens the mark. */
 function useDragOnMarks(onDrag: (at: number) => void) {
   const press = useRef<{ x: number; drags: boolean } | null>(null)
   return {
@@ -45,8 +45,9 @@ function useDragOnMarks(onDrag: (at: number) => void) {
 }
 
 /**
- * The match as one line under the board, as in the game: run it, read the time, drag along it, or press one of its
- * marks, which wear what comes then, to light it on the board. What else is asked of the match stands at its end.
+ * The match as one line under the board: run it, read the time, drag along it, or press one of its stretches, each as
+ * long as its minutes and wearing what comes with it, to light that on the board. What else is asked of the match
+ * stands at its end.
  */
 export function MapTimeline({
   content,
@@ -77,9 +78,8 @@ export function MapTimeline({
   const { tempo } = content
   const { running, speed } = matchClock
   const next = CLOCK_SPEEDS[(CLOCK_SPEEDS.indexOf(speed) + 1) % CLOCK_SPEEDS.length]!
-  const stops = useMemo(() => railStops(tempo, end), [tempo, end])
-  const at = railAt(seconds, stops)
-  const seek = (share: number) => onSeek(Math.round(railTime(share, stops)))
+  const stretches = useMemo(() => stretchesOf(tempo, end), [tempo, end])
+  const seek = (share: number) => onSeek(Math.round(Math.min(1, Math.max(0, share)) * end))
   const drag = useDragOnMarks(seek)
   // Before the clock has run, no mark has come yet.
   const now = seconds > 0 ? momentAt(tempo, seconds) : null
@@ -116,24 +116,25 @@ export function MapTimeline({
           </button>
         </WikiTip>
       </div>
-      <div className="wiki-map-timeline-rail" style={{ "--at": at } as CSSProperties}>
+      <div className="wiki-map-timeline-rail" style={{ "--at": Math.min(1, seconds / end) } as CSSProperties}>
         <input
           type="range"
           min={0}
-          max={1000}
-          step={1}
-          value={Math.round(at * 1000)}
+          max={end}
+          step={10}
+          value={seconds}
           aria-label={text("Thời điểm trận", "Match time")}
           aria-valuetext={clock(seconds)}
-          onChange={(event) => seek(Number(event.target.value) / 1000)}
+          onChange={(event) => onSeek(Number(event.target.value))}
         />
+        <i />
         <ol {...drag}>
-          {tempo.map((moment) => {
+          {stretches.map(({ moment, from, to }) => {
             const isOpen = open?.seconds === moment.seconds
             const signs = signsOf(content, moment)
             const labels = moment.callouts.map(({ label }) => label).join(", ")
             return (
-              <li key={moment.seconds} style={{ "--mark": railAt(moment.seconds, stops) } as CSSProperties}>
+              <li key={moment.seconds} style={{ "--from": from, "--to": to } as CSSProperties}>
                 <WikiTip title={text(...momentName(moment.seconds))} line={moment.notice || labels}>
                   <button
                     type="button"
@@ -142,7 +143,7 @@ export function MapTimeline({
                     data-now={now?.seconds === moment.seconds || undefined}
                     onClick={() => onOpen(isOpen ? null : moment)}
                   >
-                    <span data-empty={!signs.length || undefined}>
+                    <span>
                       {signs.map((sign) => (
                         <SignIcon key={sign.key} sign={sign} images={images} size={20} />
                       ))}

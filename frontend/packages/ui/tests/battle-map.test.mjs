@@ -1,13 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
+  alongPath,
   CATEGORIES,
   centre,
   clock,
   crossed,
   epicCalls,
-  frameWallPath,
   familyOf,
+  frameWallPath,
   grownAt,
   heroLaneOf,
   inside,
@@ -19,14 +20,11 @@ import {
   patrolForms,
   picturesOf,
   placeCallouts,
-  railAt,
-  railStops,
-  railTime,
   resolveRef,
   roundedPath,
-  alongPath,
   standingAt,
   standingTimes,
+  stretchesOf,
   terrainOf,
   timingText,
 } from "../src/lib/battle-map.ts"
@@ -169,27 +167,17 @@ test("an old side lane is the Caesar lane above the middle diagonal and the drag
   assert.equal(heroLaneOf({ glyph: null, positions: [], path: [{ x: 90, y: 95 }] }), "DRAGON")
 })
 
-const rail = railStops(
-  [0, 120, 240, 900].map((seconds) => ({ seconds, callouts: [], steps: [] })),
-  1050,
-)
-
-test("the marks of the rail stand an even step apart however far apart their times are", () => {
-  const [first, second, third, last] = [0, 120, 240, 900].map((seconds) => railAt(seconds, rail))
-  assert.equal(first, 0)
-  assert.ok(Math.abs(second - (third - second)) < 1e-9)
-  assert.ok(Math.abs(last - third - second) < 1e-9)
-})
-
-test("a time between two marks sits between them and maps back to the same time", () => {
-  assert.ok(railAt(570, rail) > railAt(240, rail) && railAt(570, rail) < railAt(900, rail))
-  for (const seconds of [0, 60, 240, 570, 1000])
-    assert.equal(Math.round(railTime(railAt(seconds, rail), rail)), seconds)
-})
-
-test("a time past the end stays at the end of the rail", () => {
-  assert.equal(railAt(5000, rail), 1)
-  assert.equal(railTime(1, rail), 1050)
+test("each mark opens a stretch of the timeline as long as its minutes, the last up to the end", () => {
+  const tempo = [0, 120, 240, 900].map((seconds) => ({ seconds, callouts: [], steps: [] }))
+  assert.deepEqual(
+    stretchesOf(tempo, 1200).map(({ from, to }) => [from, to]),
+    [
+      [0, 0.1],
+      [0.1, 0.2],
+      [0.2, 0.75],
+      [0.75, 1],
+    ],
+  )
 })
 
 test("terrain is drawn by kind and skips shapes that are not yet an outline", () => {
