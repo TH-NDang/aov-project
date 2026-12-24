@@ -7,6 +7,18 @@ import { buildProgram } from "./gl-kit"
 import { eyeOf, type Matrix } from "./relief-view"
 import { RUIN, type SoldierFigure } from "./model/soldiers"
 
+/** How many pixels a unit of a soldier has at least, and how much larger than life that may make one. */
+const READABLE = 10
+const MOST = 1.8
+
+// On the whole map a soldier of its true size is a few pixels, so there it is drawn larger; closer it is true again.
+const GROWN = `
+/** The pixels a unit across takes on the screen, one unit from the eye. */
+uniform float across;
+float grown(vec4 foot) {
+  return clamp(${READABLE.toFixed(1)} * foot.w / across, 1., ${MOST.toFixed(1)});
+}`
+
 const VERTEX = `#version 300 es
 in vec3 point;
 in vec4 normal;
@@ -16,13 +28,14 @@ in vec4 spot;
 /** Its size, how much of it is there, where it is in its step or blow, and whether it fights. */
 in vec4 pose;
 uniform mat4 view;
+${GROWN}
 out vec3 place;
 out vec3 faces;
 out vec4 look;
 flat out int kind;
 void main() {
   float beat = sin(pose.z);
-  vec3 body = point * pose.x * mix(.35, 1., pose.y);
+  vec3 body = point * pose.x * grown(view * vec4(spot.xyz, 1.)) * mix(.35, 1., pose.y);
   // It rocks from foot to foot on its way, throws itself forward in the fight, and falls on its back.
   float roll = beat * .10 * (1. - pose.w);
   float fall = -(1. - pose.y) * 1.1;
@@ -73,12 +86,14 @@ in vec4 spot;
 in vec4 pose;
 uniform mat4 view;
 uniform vec3 side;
+${GROWN}
 out vec2 at;
 out float shown;
 flat out vec3 tint;
 void main() {
   at = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
-  gl_Position = view * vec4(spot.xy + (at + vec2(.12, 0.)) * pose.x * .82, spot.z + .03, 1.);
+  float size = pose.x * grown(view * vec4(spot.xyz, 1.)) * .82;
+  gl_Position = view * vec4(spot.xy + (at + vec2(.12, 0.)) * size, spot.z + .03, 1.);
   shown = pose.y;
   tint = side;
 }`
@@ -93,11 +108,11 @@ void main() {
   float far = length(at);
   float ring = smoothstep(.62, .78, far) * (1. - smoothstep(.86, 1., far));
   float dark = (1. - smoothstep(.2, .85, far)) * .5;
-  float covers = max(ring * .8, dark) * shown;
-  color = vec4(tint * ring * .8 * shown, covers);
+  float covers = max(ring, dark) * shown;
+  color = vec4(tint * ring * shown, covers);
 }`
 
-const TINTS = { blue: [0.36, 0.68, 1], red: [1, 0.42, 0.34] } as const
+const TINTS = { blue: [0.45, 0.78, 1], red: [1, 0.42, 0.34] } as const
 
 /** How many numbers a soldier takes: where it stands and which way, then its pose. */
 const WIDE = 8
@@ -179,6 +194,13 @@ export function createCrowd(
   const eyeAt = gl.getUniformLocation(program, "eye")
   const discViewAt = gl.getUniformLocation(disc, "view")
   const sideAt = gl.getUniformLocation(disc, "side")
+  const acrossAt = gl.getUniformLocation(program, "across")
+  const discAcrossAt = gl.getUniformLocation(disc, "across")
+  /** The pixels of the page, not of the screen, that a unit one away from the eye takes. */
+  const acrossOf = (view: Matrix) => {
+    const dense = Math.min(window.devicePixelRatio || 1, 2)
+    return (Math.hypot(view[0]!, view[1]!, view[2]!) * gl.drawingBufferWidth) / 2 / dense
+  }
 
   return {
     march(soldiers, seconds) {
@@ -209,12 +231,16 @@ export function createCrowd(
       gl.useProgram(program)
       gl.uniformMatrix4fv(viewAt, true, view as number[])
       gl.uniform3fv(eyeAt, eyeOf(view))
-      for (const [, { bodies, corners, count }] of there) {
+      const across = acrossOf(view)
+      for (const [key, { bodies, corners, count }] of there) {
+        // What is left of a tower keeps its size.
+        gl.uniform1f(acrossAt, key.startsWith(RUIN) ? 1e6 : across)
         gl.bindVertexArray(bodies)
         gl.drawElementsInstanced(gl.TRIANGLES, corners, gl.UNSIGNED_INT, 0, count)
       }
       gl.useProgram(disc)
       gl.uniformMatrix4fv(discViewAt, true, view as number[])
+      gl.uniform1f(discAcrossAt, across)
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
       gl.depthMask(false)

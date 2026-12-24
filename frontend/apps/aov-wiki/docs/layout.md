@@ -565,10 +565,11 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
 - Bản đồ chiến trường (`/map/:code`, `src/features/modes/map/`, bản 3D theo ý chủ dự án 23/12/2026,
   [ADR-071](../../../../backend/docs/adr/ADR-071-ban-do-chien-truong-3d.md)) là một trang với đúng một thanh cuộn. Mọi nội dung đọc
   ngay trên bản đồ, dưới bản đồ không có danh sách nào (24/12/2026). Từ trên xuống:
-  - Bảng bật tắt nằm bên trái bàn bản đồ: từng nhóm có nút mắt, từng mục có số vị trí. Dưới 1200px bảng mở đè lên bản đồ, trên
+  - Bảng bật tắt nằm bên trái bàn bản đồ: từng nhóm có nút mắt, từng mục có nét tick khi đang hiện, biểu tượng và số vị trí. Dưới 1200px bảng mở đè lên bản đồ, trên
     điện thoại là ngăn kéo. Bật tắt không làm gì trên trang xê dịch. Đầu bảng là công tắc "Hiện theo giờ trận".
-  - Bàn bản đồ (`map-board.tsx`) rộng hết trang: kéo để xoay, khi đã phóng to thì kéo để xoay hoặc di chuyển theo công cụ đang sáng,
-    lăn chuột kèm Ctrl hoặc chụm hai ngón để tới gần. Các nút nằm ở góc trên phải, trên điện thoại là một hàng dưới bản đồ
+  - Bàn bản đồ (`map-board.tsx`) rộng hết trang: kéo để xoay, khi đã phóng to thì kéo để di chuyển, giữ Ctrl hoặc chuột phải rồi
+    kéo để xoay, lăn chuột kèm Ctrl hoặc chụm hai ngón để tới gần, vặn hai ngón để xoay. Nút đang sáng luôn là việc mà lần kéo kế
+    tiếp sẽ làm. Các nút nằm ở góc trên phải, trên điện thoại là một hàng dưới bản đồ
     (`map-controls.tsx`). Công tắc "Mô hình 3D" / "Ảnh trong game" nằm cuối hàng tên trang, trên điện thoại
     nằm trong bàn bản đồ. Trong mô hình, đối tượng đã có hình 3D thì biểu tượng của nó chỉ hiện khi trỏ vào hoặc chọn. Biểu tượng
     của từng nơi là `map-marker.tsx`; boss đi tuần là `map-walker.tsx`, đi theo giờ do `use-patrol.ts` tính.

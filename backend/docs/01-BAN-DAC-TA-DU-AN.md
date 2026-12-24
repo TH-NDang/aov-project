@@ -2750,7 +2750,7 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   đi với tốc độ đo trên hai ván AIC 2026 (tới giữa đường sau 21,4 giây; từ phút 8 là 19,5; từ phút 12 là 18,2; từ phút 15 là 16,8),
   dừng khi gặp địch trong tầm và gục khi hết máu mô phỏng. Hai đợt cân nhau gặp ở giữa đường; đường chỉ một phe có lính siêu cấp
   thì gặp nhau ở chỗ trụ trong đã vỡ.
-- Dọn lính (24/12/2026): người đọc chọn cho cả ba đường hoặc cho từng đường là không ai, phe xanh hay phe đỏ dọn lính. Lính còn
+- Dọn lính (24/12/2026): người đọc chọn cho cả ba đường là không ai, phe xanh hay phe đỏ dọn lính. Lính còn
   lại của phe dọn đi tiếp và gặp đợt sau của phe kia trên đường, xa nhất là ở trụ địch còn đứng; hết trụ thì ở nhà địch.
 - Hình của đường và khu vực (24/12/2026): Wiki vẽ khu vực theo `outline`, hai hình cạnh nhau chung một viền cong; còn đường theo `path` với bề rộng đo tới `terrain` loại
   `WALL` hoặc `JUNGLE` gần nhất (tối đa 4,8 đơn vị mỗi bên), dừng ở mép khu vực có nhà chính. Đi rừng và trợ thủ

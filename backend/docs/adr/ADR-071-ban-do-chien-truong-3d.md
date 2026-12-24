@@ -42,9 +42,11 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   (24/12/2026, chủ dự án yêu cầu xem các giải). Cùng một giờ và cùng các trụ thì luôn ra cùng vị trí, nên kéo mốc giờ tới lui được. Người đọc phá hoặc dựng
   lại trụ ngay trong thẻ của nó hoặc trong bảng “Tình huống lính”; bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Máu, sát thương và tướng không được tính.
   Sáu loại lính và trụ vỡ cũng dựng bằng mã, vẽ một lượt cho cả đám và chỉ có bóng tròn dưới chân, để điện thoại vẽ kịp.
-- **Chỗ lính gặp nhau đổi theo bên dọn lính** (24/12/2026, chủ dự án yêu cầu). Người đọc chọn cho cả ba đường, hoặc cho từng đường
-  trong thẻ của nó: không ai dọn, phe xanh dọn hay phe đỏ dọn. Lính còn lại của bên dọn đi tiếp và gặp đợt sau của địch, xa
-  nhất là tới trụ địch còn đứng hoặc tới nhà, nên mất thêm trụ là chỗ gặp nhau lùi thêm. Đoạn đường hai phe có thể gặp nhau được tô sáng.
+  Đúng tỉ lệ thì ở toàn cảnh mỗi con lính chỉ vài điểm ảnh, nên lúc đó lính được vẽ to hơn thật, tối đa 1,8 lần, và về đúng cỡ khi phóng to.
+- **Chỗ lính gặp nhau đổi theo bên dọn lính** (24/12/2026, chủ dự án yêu cầu). Người đọc chọn cho cả ba đường
+  trong thẻ “Tình huống lính”: không ai dọn, phe xanh dọn hay phe đỏ dọn. Thẻ của vai không có lựa chọn này, vì chỉ vai có đường lính
+  mới có nên năm vai mở ra không giống nhau. Lính còn lại của bên dọn đi tiếp và gặp đợt sau của địch, xa nhất là tới trụ địch
+  còn đứng hoặc tới nhà, nên mất thêm trụ là chỗ gặp nhau lùi thêm. Đoạn đường hai phe có thể gặp nhau được tô sáng.
 - **Đường và khu vực là hình vẽ trên mặt đất** (24/12/2026, chủ dự án yêu cầu), có tên và bấm vào được. Bề rộng của đường không nhập
   tay mà đo từ tuyến đi ra hai bên tới vách đá hay rừng gần nhất (`packages/ui/src/lib/map-grounds.ts`), nên sửa địa hình là đường
   đổi theo. Hình được tô vào ảnh ánh sáng của mặt đất nên uốn theo đồi và nằm dưới chân quái, trụ, không tô lên vách đá.
@@ -58,11 +60,13 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   thẻ có hàng “Chọn 1 chỗ”. Đường tới từng chỗ do mã tìm quanh vách đá và trụ (`packages/ui/src/lib/map-roles.ts`), nên Admin chỉ
   đặt biểu tượng, dời biểu tượng là đường đổi theo. Bản đồ dịch sang một bên khi cần để thẻ không che chỗ nào.
 - **Quái và lính hiện theo giờ khi bật “Hiện theo giờ trận”.** Lúc chưa chọn giờ nào thì bản đồ hiện đủ mọi thứ; khi đồng hồ chạy hoặc
-  mở một mốc thì công tắc tự bật, trừ khi người đọc đã tự chọn. Trụ và quái rừng vì vậy là các hình rời, ẩn được từng con.
+  mở một mốc thì công tắc tự bật, trừ khi người đọc đã tự chọn. Bật công tắc khi trận chưa chạy
+  thì đồng hồ tới 1:10, lúc lính ba đường đang đánh nhau, vì ở 0:00 bản đồ trống như bị lỗi. Trụ và quái rừng vì vậy là các hình rời, ẩn được từng con.
   “Hiện đủ” gồm cả boss đi tuần trên sông cạnh quái trong hai hang (24/12/2026, chủ dự án yêu cầu); đường đi của nó vẽ mờ khi
   chưa tới giờ.
 - **Chọn thứ hiện trên bản đồ bằng bộ lọc bật tắt, không phải hàng tab** (24/12/2026, chủ dự án yêu cầu, theo cách làm của bản đồ
-  HoYoLAB). Mỗi mục bật tắt độc lập, cả nhóm có nút mắt, cuối bảng có nút bỏ chọn hết. Bảng nằm bên trái bản đồ từ 1200px, đè lên
+  HoYoLAB). Mỗi mục bật tắt độc lập: đang hiện thì có một nét tick mảnh và biểu tượng sáng, tắt thì mất tick và mờ đi, để mắt nhìn
+  vào biểu tượng chứ không vào ô chọn. Cả nhóm có nút mắt, cuối bảng có nút bỏ chọn hết. Bảng nằm bên trái bản đồ từ 1200px, đè lên
   bản đồ khi mở ở 900–1199px, là ngăn kéo dưới trên điện thoại. Nhóm Cơ chế và công tắc Tên khu vực đã bỏ; Đường, Khu vực và Bụi cỏ là
   mục của nhóm “Địa hình”, Gói máu và Mắt tinh linh nằm trong “Lính và công trình”. “Boss đi tuần” là một mục và một thẻ riêng, tham chiếu `mã.patrol`.
 - **Dưới bản đồ không còn danh sách** (24/12/2026, chủ dự án yêu cầu khi bản đồ đã đủ nội dung). Mọi mục đọc trong thẻ mở từ bản
@@ -91,10 +95,13 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   thẻ bằng thanh tiêu đề, nó nằm yên chỗ đã đặt cho tới khi đóng. Trên điện thoại kéo thanh đó để ngăn kéo thấp chỉ còn tên và
   số liệu, cao nửa màn hình, hoặc gần hết màn hình; kéo xuống nữa thì đóng. Giờ ra, làm mới và rời đi đứng đầu thành từng ô, dòng dài tách theo
   câu, con số in sáng, phần đầu hiện ba ý rồi “Xem thêm”, các phần dài phía sau gập lại (`map-prose.ts`). Lời của game giữ nguyên.
-- **Người đọc chọn kéo để xoay hay để di chuyển** (24/12/2026, chủ dự án thấy phóng to rồi thì không xoay được). Ở toàn cảnh kéo
-  luôn là xoay. Đã phóng to thì theo công cụ đang sáng, và ai vừa xoay toàn cảnh bằng chuột thì kéo tiếp vẫn là xoay; chuột phải hoặc Shift làm
-  việc còn lại (`relief/camera-drag.ts`). Nút nhìn từ trên đã bỏ: kéo lên xuống khi xoay cũng tới góc đó. Lăn chuột không kèm Ctrl thì trang cuộn và
-  bản đồ nhắc cách phóng to.
+- **Thao tác bản đồ theo thói quen của các bản đồ trên mạng** (24/12/2026, chủ dự án yêu cầu, sau khi thấy phóng to rồi thì không
+  xoay được). Ở toàn cảnh kéo là xoay, đã phóng to thì kéo là di chuyển, đổi được bằng nút. Trên máy tính, giữ Ctrl, Shift hay chuột
+  phải rồi kéo thì luôn là xoay; Ctrl kèm lăn chuột, chụm trên bàn di chuột hay bấm đúp để phóng to. Trên điện thoại một ngón di chuyển, hai
+  ngón chụm để phóng to, vặn để xoay, cùng kéo lên xuống để nghiêng; chạm đúp phóng to, chạm bằng hai ngón thu nhỏ, chạm đúp rồi
+  kéo là phóng to bằng một tay (`relief/camera-gestures.ts`, `relief/camera-drag.ts`). Nút Xoay hay Di chuyển sáng theo phím và số
+  ngón đang dùng, mỗi lời nhắc chỉ hiện một lần. Lần bấm đã mở một thẻ thì không tính là nửa đầu của bấm đúp. Một ngón kéo dọc ở toàn cảnh và
+  lăn chuột không kèm Ctrl vẫn cuộn trang. Nút nhìn từ trên đã bỏ: kéo lên xuống khi xoay cũng tới góc đó.
 - **Cổng dịch chuyển và Linh vũ thú là hai vật thể** (24/12/2026, chủ dự án yêu cầu), mỗi thứ một mục, một thẻ và một hình. Cổng mở từ
   phút 1 tới phút 8, Linh vũ thú không ra thêm từ phút 4 (`leaves`). Vòng đá của cổng thuộc nền đất nên vẫn còn sau phút 8, như trong game.
 - **Người đọc đổi kiểu bằng công tắc** khi bản đồ có cả hai. Trình duyệt không vẽ được WebGL2 thì hiện bản vẽ phẳng, với

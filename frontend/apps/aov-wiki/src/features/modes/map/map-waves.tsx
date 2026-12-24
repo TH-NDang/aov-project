@@ -62,8 +62,6 @@ export function MapWaves({
   const text = useWikiText()
   const { lanes, fallen, clearers, changed, press, clear, reset } = battle
   const codes = lanes.map(({ lane }) => lane.code)
-  /** The choice every lane shares, or undefined when they differ. */
-  const [clearer = null, ...others] = new Set(codes.map((code) => clearers.get(code) ?? null))
   return (
     <section className="wiki-map-waves" id={WAVES_ID} aria-labelledby={WAVES_NAME}>
       <header data-grip>
@@ -87,7 +85,7 @@ export function MapWaves({
             </li>
           ))}
         </ol>
-        <ClearerSwitch value={others.length ? undefined : clearer} onChange={(side) => clear(codes, side)} />
+        <ClearerSwitch value={clearers.get(codes[0]!) ?? null} onChange={(side) => clear(codes, side)} />
         <p>
           <Outcome battle={battle} seconds={seconds} />
         </p>
@@ -96,14 +94,8 @@ export function MapWaves({
   )
 }
 
-/** Which side's heroes clear the enemy's soldiers; `value` is undefined where the lanes differ. */
-export function ClearerSwitch({
-  value,
-  onChange,
-}: {
-  value: Side | null | undefined
-  onChange: (side: Side | null) => void
-}) {
+/** Which side's heroes clear the enemy's soldiers, on every lane. */
+function ClearerSwitch({ value, onChange }: { value: Side | null; onChange: (side: Side | null) => void }) {
   const text = useWikiText()
   return (
     <MapChoice<Side | null>

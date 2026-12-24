@@ -15,7 +15,7 @@ const BEAT = 1000 / 31
 export const BLUR = 60
 
 /** A time with soldiers on every lane, for a map that shows everything at once and no time in particular. */
-const SAMPLE = 70
+export const SAMPLE = 70
 
 /** How far from its middle a soldier still takes a press, in pixels, and how high that middle is over the ground. */
 const REACH = 18

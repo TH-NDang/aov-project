@@ -29,11 +29,11 @@ import { LAYERS_ID, LayersButton, MapLayers } from "./map-layers"
 import { MapReminder } from "./map-parts"
 import { RoleChoice } from "./map-roles"
 import { MapTimeline, MomentText } from "./map-timeline"
-import { ClearerSwitch, MapWaves, WAVES_NAME, WavesButton } from "./map-waves"
+import { MapWaves, WAVES_NAME, WavesButton } from "./map-waves"
 import { looksOf, type MapLook } from "./relief/load-relief"
 import type { ReliefView } from "./relief/relief-view"
 import { playedBy, useBattle } from "./use-battle"
-import { useMarchOf } from "./use-march"
+import { SAMPLE, useMarchOf } from "./use-march"
 import { useMatchClock } from "./use-match-clock"
 import { usePatrolTime } from "./use-patrol"
 import { useRoles } from "./use-roles"
@@ -301,7 +301,6 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     [grounds, hidden],
   )
   const stretches = useMemo(() => meets.map((each) => contested(each, towers.fallen)), [meets, towers.fallen])
-  const walked = lane && towers.lanes.find((each) => each.lane === lane)
   const words = shownMoment && <MomentText moment={shownMoment} onClose={compact ? undefined : closeMoment} />
   const closeWaves = () => setWavesOpen(false)
   const list = (
@@ -313,7 +312,11 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
       images={images}
       onHover={setGlow}
       timed={!showsAll}
-      onTimed={(timed) => setEverything(!timed)}
+      onTimed={(timed) => {
+        setEverything(!timed)
+        // Before the match has run hardly anything has come yet, and an empty map would look broken.
+        if (timed && time == null) matchClock.seek(SAMPLE)
+      }}
     />
   )
   const lookSwitch = looks.length > 1 && (
@@ -437,12 +440,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             onPick={(ref) => ref !== at && open(ref, met)}
             onClose={compact ? undefined : close}
             action={
-              walked ? (
-                <ClearerSwitch
-                  value={towers.clearers.get(walked.lane.code) ?? null}
-                  onChange={(side) => battle.clear([walked.lane.code], side)}
-                />
-              ) : lane && role.open && role.open.spots.length > 1 ? (
+              lane && role.open && role.open.spots.length > 1 ? (
                 <RoleChoice role={role.open} picked={role.picked} onPick={(spot) => role.pick(lane.code, spot)} />
               ) : (
                 tower && (

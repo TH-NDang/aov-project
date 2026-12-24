@@ -10,8 +10,7 @@ export function MapChoice<Value>({
 }: {
   name: string
   options: readonly { value: Value; label: string }[]
-  /** Undefined where none of them holds. */
-  value: Value | undefined
+  value: Value
   onChange: (value: Value) => void
 }) {
   const id = useId()
