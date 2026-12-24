@@ -167,11 +167,11 @@ export function useScene({
     return off.size ? new Set([...fallen].filter((ref) => !off.has(ref))) : fallen
   }, [places, isOff, fallen])
 
-  /** The places whose figure is off the board: fallen, still to come or turned off. */
-  const absent = useMemo(
-    () => new Set([...fallen, ...waiting, ...places.filter(isOff).map(({ ref }) => ref)]),
-    [fallen, waiting, places, isOff],
-  )
+  /** The places whose figure is off the board: fallen, still to come, turned off or changed to a later form. */
+  const absent = useMemo(() => {
+    const changed = standings.filter(({ object, forms }) => !forms.includes(object))
+    return new Set([...fallen, ...waiting, ...[...places.filter(isOff), ...changed].map(({ ref }) => ref)])
+  }, [fallen, waiting, places, isOff, standings])
 
   /** The markers by now, those turned off among them. */
   const there = useMemo(() => {

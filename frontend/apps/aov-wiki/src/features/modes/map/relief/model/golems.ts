@@ -1,7 +1,21 @@
 // The two giants of stone in the jungle and the nests they rest in, built like the small monsters in `beasts.ts`.
 
 import { bead, crystal } from "./masonry.ts"
-import { bent, carve, dice, mix, newMesh, PAINT, sheet, spike, stone, type Color, type Mesh, type Vec } from "./mesh.ts"
+import {
+  bent,
+  carve,
+  dice,
+  mix,
+  newMesh,
+  PAINT,
+  sheet,
+  spike,
+  stone,
+  type Color,
+  type Look,
+  type Mesh,
+  type Vec,
+} from "./mesh.ts"
 import { eyes } from "./sculpt.ts"
 
 const flat = PAINT.FACET
@@ -52,8 +66,51 @@ function cuff(mesh: Mesh, from: Vec, to: Vec, [near, far]: readonly [number, num
   )
 }
 
-/** The one of ice: a heart of blue crystal under a yoke of bronze, its fists two balls of spikes. */
-export function blueGolem() {
+const VIOLET: Color = [108, 64, 255]
+const LILAC: Color = [186, 150, 255]
+
+/** The violet fire of a giant late in the match: it winds round a fist in cracks and licks up from it in short flames. */
+function fire(mesh: Mesh, [x, y, z]: Vec, wide: number, side: number) {
+  for (const [start, tilt] of [
+    [0, 0.55],
+    [2.1, -0.4],
+    [4.2, 0.2],
+  ] as const) {
+    const crack = Array.from({ length: 9 }, (_, step): Vec => {
+      const turn = start + step * 0.5
+      const up = Math.sin(step * 0.6 + start) * tilt
+      const far = wide * 1.02 * Math.sqrt(1 - up * up * 0.8)
+      return [x + Math.cos(turn) * far, y + Math.sin(turn) * far, z + up * wide]
+    })
+    bent(
+      mesh,
+      crack,
+      (share) => wide * 0.13 * Math.sin(Math.PI * (0.08 + share * 0.88)),
+      { color: VIOLET, glow: 1 },
+      5,
+      18,
+    )
+  }
+  for (let tongue = 0; tongue < 7; tongue++) {
+    const turn = tongue * 2.4
+    const [out, forth] = [Math.cos(turn) * wide, Math.sin(turn) * wide]
+    const high = wide * (1.25 + 0.45 * ((tongue * 0.618) % 1))
+    spike(
+      mesh,
+      [x + out * 0.66, y + forth * 0.66, z + wide * 0.35],
+      [x + out * 0.96 + side * 0.16, y + forth * 0.8, z + high],
+      wide * 0.27,
+      (share) => ({ color: share > 0.55 ? LILAC : VIOLET, glow: 0.9, paint: flat }),
+      4,
+    )
+  }
+}
+
+/**
+ * The one of ice: a heart of blue crystal under a yoke of bronze, its fists two balls of spikes. Late in the match they
+ * burn violet.
+ */
+export function blueGolem(late = false) {
   const mesh = newMesh()
   const random = dice(11)
   const rock: Color = [128, 152, 144]
@@ -91,6 +148,8 @@ export function blueGolem() {
     bronze,
   )
   spike(mesh, [0, -0.64, 2.52], [0, -0.86, 3.14], 0.24, { color: ice, glow: 0.35, paint: flat }, 5)
+  const claw = late ? ([88, 66, 226] as Color) : ice
+  const tip = late ? LILAC : pale
   for (const side of [-1, 1]) {
     cuff(mesh, [side * 0.78, -0.2, 2.14], [side * 0.98, -0.32, 2.36], [0.28, 0.22], bronze, 6)
     spike(mesh, [side * 0.95, -0.3, 2.32], [side * 1.4, -0.56, 2.86], 0.24, { color: ice, glow: 0.35, paint: flat }, 5)
@@ -101,7 +160,8 @@ export function blueGolem() {
     cuff(mesh, [side * 1.08, 0.4, 0.94], [side * 1.12, 0.62, 0.5], [0.36, 0.43], bronze)
     spike(mesh, [side * 1.14, 0.84, 0.56], [side * 1.12, 0.78, 0.98], 0.16, { color: [160, 112, 78], paint: flat }, 4)
     const fist: Vec = [side * 1.14, 0.74, 0.4]
-    stone(mesh, fist, [0.45, 0.46, 0.4], side * 30, { color: ice, glow: 0.25, paint: flat }, random, {
+    if (late) fire(mesh, fist, 0.52, side)
+    stone(mesh, fist, [0.45, 0.46, 0.4], side * 30, { color: claw, glow: 0.25, paint: flat }, random, {
       cuts: 18,
       deep: 0.2,
     })
@@ -118,7 +178,7 @@ export function blueGolem() {
         [fist[0] + side * x * 0.5, fist[1] + y * 0.5, fist[2] + z * 0.5],
         [fist[0] + side * x * 1.1, fist[1] + y * 1.1, fist[2] + z * 1.2],
         0.17,
-        (share) => ({ color: share > 0.6 ? pale : ice, glow: 0.4, paint: flat }),
+        (share) => ({ color: share > 0.6 ? tip : claw, glow: 0.4, paint: flat }),
         5,
       )
     boulder([side * 0.42, -0.42, 0.42], [0.32, 0.36, 0.44], side * 10, [108, 132, 128])
@@ -126,8 +186,11 @@ export function blueGolem() {
   return mesh
 }
 
-/** The one of fire: a red chest in a yoke of gold, arms of piled stone with embers between them. */
-export function redGolem() {
+/**
+ * The one of fire: a red chest in a yoke of gold, arms of piled stone with embers between them. Late in the match violet
+ * fire runs over its fists.
+ */
+export function redGolem(late = false) {
   const mesh = newMesh()
   const random = dice(12)
   const rock: Color = [104, 126, 118]
@@ -179,7 +242,9 @@ export function redGolem() {
     // The broad gold ring stands across the upper arm.
     cuff(mesh, [side * 1.06, 0.02, 2.02], [side * 1.38, 0.12, 1.84], [0.6, 0.56], gold, 8)
     boulder([side * 1.5, 0.16, 1.66], [0.42, 0.44, 0.44], side * 30)
-    bead(mesh, [side * 1.62, 0.32, 1.3], [0.34, 0.34, 0.2], { color: ember, glow: 0.5, paint: flat }, 1)
+    const joint: Look = late ? { color: VIOLET, glow: 0.8, paint: flat } : { color: ember, glow: 0.5, paint: flat }
+    bead(mesh, [side * 1.62, 0.32, 1.3], [0.34, 0.34, 0.2], joint, 1)
+    if (late) fire(mesh, [side * 1.72, 0.56, 0.62], 0.56, side)
     boulder([side * 1.68, 0.42, 1.08], [0.46, 0.46, 0.26], side * 16)
     bead(mesh, [side * 1.72, 0.58, 0.6], [0.46, 0.46, 0.46], { color: ember, glow: 0.5, paint: flat }, 1)
     // Shells of rock lie round the glowing fist and leave it bare in front.

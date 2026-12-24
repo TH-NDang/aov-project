@@ -24,6 +24,14 @@ export interface Cast {
 /** Which way the lane runs from a building of the red side towards the blue base, in degrees round its foot. */
 export const laneFrom = (x: number, y: number) => (x > 92 ? 90 : y < 8 ? 180 : 135)
 
+/** A giant of the jungle in its nest, turned as on the side of the map its camp lies in. */
+const inNest = (nest: Figure, giant: Figure, turns: { blue: number; red: number }, size: number) => (red: boolean) => [
+  { figure: nest, turn: red ? 180 : 0, painted: true as const },
+  { figure: giant, turn: red ? turns.red : turns.blue, size },
+]
+const ICE = { blue: 58, red: -55 }
+const FIRE = { blue: 40, red: -138 }
+
 /**
  * The monsters of a camp are turned as the game's own close shots show them. The two halves of the map mirror each other,
  * but their monsters do not: each side has an angle of its own.
@@ -35,14 +43,10 @@ const STAGE: Record<string, (red: boolean) => Cast[]> = {
   "nha-chinh": (red) => [{ figure: red ? "redBase" : "blueBase", size: 0.88 }],
   "te-dan": (red) => [{ figure: red ? "redAltar" : "blueAltar", turn: red ? 180 : 0, painted: true }],
 
-  "khong-lo-thuat-si": (red) => [
-    { figure: "blueNest", turn: red ? 180 : 0, painted: true },
-    { figure: "blueGiant", turn: red ? -55 : 58, size: 0.8 },
-  ],
-  "khong-lo-luc-si": (red) => [
-    { figure: "redNest", turn: red ? 180 : 0, painted: true },
-    { figure: "redGiant", turn: red ? -138 : 40, size: 0.86 },
-  ],
+  "khong-lo-thuat-si": inNest("blueNest", "blueGiant", ICE, 0.8),
+  "khong-lo-thuat-si-cuong-hoa": inNest("blueNest", "lateBlueGiant", ICE, 0.8),
+  "khong-lo-luc-si": inNest("redNest", "redGiant", FIRE, 0.86),
+  "khong-lo-luc-si-cuong-hoa": inNest("redNest", "lateRedGiant", FIRE, 0.86),
   "khi-ba-tieu": (red) => [{ figure: "monkey", size: 0.62, turn: red ? -38 : 95 }],
   "tho-nhay-nhot": (red) => [{ figure: "rabbit", size: 0.7, turn: red ? 146 : -42 }],
   "ech-xanh": (red) => [{ figure: "frog", size: 0.8, turn: red ? -80 : 76 }],
@@ -73,6 +77,9 @@ const GIANT_BY_GLYPH: Partial<Record<string, Cast>> = {
   KONG: GIANTS["king-kong"],
   BOSS: GIANTS["caesar-bao-chua"],
 }
+
+/** The figure of a form a camp of one side changes to, kept beside those of the pits. */
+export const lateKey = (code: string, side?: string | null) => (side === "RED" ? `${code}.red` : code)
 
 export const giantOf = (object: Pick<MapObject, "code" | "glyph">): Cast | null =>
   GIANTS[object.code] ?? GIANT_BY_GLYPH[object.glyph ?? ""] ?? null

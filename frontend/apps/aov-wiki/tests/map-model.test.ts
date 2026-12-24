@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { MapContent, MapObject } from "@aov/ui/lib/battle-map"
 import { buildModel } from "../src/features/modes/map/relief/model/build-model.ts"
-import { castOf, giantOf, isModelled } from "../src/features/modes/map/relief/model/cast.ts"
+import { castOf, giantOf, isModelled, lateKey } from "../src/features/modes/map/relief/model/cast.ts"
 import { BUILDINGS } from "../src/features/modes/map/relief/model/buildings.ts"
 import { CREATURES } from "../src/features/modes/map/relief/model/creatures.ts"
 import { buildSoldiers } from "../src/features/modes/map/relief/model/soldiers.ts"
@@ -153,6 +153,28 @@ test("the towers of a side share one figure", () => {
   )
   assert.equal(settled.length, 2)
   assert.equal(figures.length, 1)
+})
+
+test("a form that a camp changes to has a figure for each side, turned as that camp is", () => {
+  const camp = { category: "EPIC" as const, glyph: "GIANT" as const }
+  const { figures, settled } = buildModel(
+    map({
+      objects: [
+        object("khong-lo-luc-si", { ...camp, positions: [{ key: "xanh", side: "BLUE", x: 53, y: 79 }] }),
+        object("khong-lo-luc-si-cuong-hoa", { ...camp, family: "khong-lo-luc-si", firstSpawn: { seconds: 600 } }),
+      ],
+    }),
+  )
+  assert.deepEqual(
+    settled.map(({ ref }) => ref),
+    ["khong-lo-luc-si.xanh"],
+  )
+  const late = ["BLUE", "RED"].map((side) => {
+    const found = figures.find(({ key }) => key === lateKey("khong-lo-luc-si-cuong-hoa", side))
+    return new Uint8Array(found!.things.points)
+  })
+  assert.equal(late[0]!.length, late[1]!.length)
+  assert.notDeepEqual(late[0], late[1])
 })
 
 test("both sides have a figure for every kind of soldier and for a fallen tower", () => {

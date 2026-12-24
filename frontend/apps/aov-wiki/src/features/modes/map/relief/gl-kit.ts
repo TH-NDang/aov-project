@@ -1,11 +1,14 @@
 // The few steps of WebGL2 both looks of the relief map share: programs, vertex data and pictures.
 
+import type { Side } from "@aov/ui/lib/battle-map"
 import type { Soldier } from "@aov/ui/lib/map-march"
 import type { LitWay } from "@aov/ui/lib/map-roles"
 
 /** A big monster where the board has it stand: which one, where, and how much of it shows from 0 to 1. */
 export interface StandingFigure {
   code: string
+  /** Whose half its camp lies in, for one that each side has. */
+  side?: Side | null
   x: number
   y: number
   shown: number

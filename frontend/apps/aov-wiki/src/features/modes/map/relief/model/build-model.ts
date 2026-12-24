@@ -1,10 +1,10 @@
 // Puts the whole model together from what the map says: its land, and a figure on every place an object has. No DOM and
 // no drawing. Nothing here is a picture of the game: every shape is built by this code.
 
-import { refOf, type MapContent } from "@aov/ui/lib/battle-map"
+import { refOf, type MapContent, type MapObject } from "@aov/ui/lib/battle-map"
 import { BUILDINGS } from "./buildings.ts"
 import { heightAt, type Heights } from "../relief-ground.ts"
-import { castOf, giantOf, laneFrom, type Figure } from "./cast.ts"
+import { castOf, giantOf, laneFrom, lateKey, type Figure } from "./cast.ts"
 import { CREATURES } from "./creatures.ts"
 import { buildFields, groundHeight, MARGIN, readField, type Fields } from "./fields.ts"
 import { buildGrass, buildLand } from "./land.ts"
@@ -18,7 +18,10 @@ export interface Model {
   things: Things
   /** The blades of the bushes. */
   grass: Things
-  /** What comes and goes, each round its own foot. The big monsters of the pits are named by the object they show. */
+  /**
+   * What comes and goes, each round its own foot. The big monsters of the pits are named by the object they show, and the
+   * later forms of a camp by that and their side.
+   */
   figures: { key: string; things: Things }[]
   /** Where the buildings and the monsters of the jungle stand: which figure, and the place of the map it belongs to. */
   settled: Settled[]
@@ -72,28 +75,36 @@ export function buildModel(content: MapContent, heights?: Heights | null): Model
     if (!found) made.set(figure, (found = FIGURES[figure]()))
     return found
   }
+  // What the pictures of the ground show already is not built a second time.
+  const piecesOf = (object: MapObject, red: boolean, lane = 0) =>
+    castOf(object, red).flatMap(({ figure, turn = 0, size = 1, painted, down }) => {
+      const shown = heights && painted ? painted : figure
+      return shown === true ? [] : [{ shown, turn: down ? lane : turn, size }]
+    })
+  const putUp = (pieces: ReturnType<typeof piecesOf>) => {
+    const figure = newMesh()
+    for (const { shown, turn, size } of pieces) place(figure, meshOf(shown), [0, 0, 0], turn, size)
+    return pack(figure)
+  }
   // The towers of a side and the monsters of a kind share a figure, turned and sized alike.
   const figures = new Map<string, Things>()
   const settled: Settled[] = []
   for (const object of content.objects)
     for (const { x, y, side, key: spot } of object.positions) {
-      const red = side ? side === "RED" : x > y
-      const pieces = castOf(object, red).flatMap(({ figure, turn = 0, size = 1, painted, down }) => {
-        // What the pictures of the ground show already is not built a second time.
-        const shown = heights && painted ? painted : figure
-        return shown === true ? [] : [{ shown, turn: down ? laneFrom(x, y) : turn, size }]
-      })
+      const pieces = piecesOf(object, side ? side === "RED" : x > y, laneFrom(x, y))
       if (!pieces.length) continue
       const key = pieces.map(({ shown, turn, size }) => `${shown} ${turn} ${size}`).join()
-      if (!figures.has(key)) {
-        const figure = newMesh()
-        for (const { shown, turn, size } of pieces) place(figure, meshOf(shown), [0, 0, 0], turn, size)
-        figures.set(key, pack(figure))
-      }
+      if (!figures.has(key)) figures.set(key, putUp(pieces))
       settled.push({ key, ref: refOf(object.code, spot), x, y, tower: object.glyph === "TOWER" })
     }
   for (const object of content.objects) {
     const cast = giantOf(object)
+    // A later form of a camp has no place of its own: it stands in for the one that is settled there.
+    if (!cast && object.category === "EPIC" && object.family)
+      for (const side of ["BLUE", "RED"]) {
+        const pieces = piecesOf(object, side === "RED")
+        if (pieces.length) figures.set(lateKey(object.code, side), putUp(pieces))
+      }
     if (!cast) continue
     const giant = newMesh()
     place(giant, meshOf(cast.figure), [0, 0, 0], cast.turn ?? 0, cast.size ?? 1)

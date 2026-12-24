@@ -18,6 +18,7 @@ const figuresAt = (standings: readonly Standing[], turn: number): StandingFigure
     .filter(({ spot, later }) => (turn % 2 ? later != null || !comesLater(standings, spot) : later == null))
     .map(({ forms, spot, certain, later }, place) => ({
       code: forms[((later == null ? turn : turn >> 1) + place) % forms.length]!.code,
+      side: spot.side,
       x: spot.x,
       y: spot.y,
       shown: certain ? 1 : UNSURE,

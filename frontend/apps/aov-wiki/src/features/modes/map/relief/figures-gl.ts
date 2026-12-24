@@ -90,10 +90,13 @@ export function createFigures(
   }
   let still = settled(content, figures)
   for (const { figure } of still) void load(figure)
+  /** What is settled stands already, whatever the board says of the camps. */
+  const rests = new Set(still.map(({ figure }) => figure.objectCode))
   let standing: Placed[] = []
   let walking: Placed[] = []
-  const asPlaced = ({ code, ...at }: StandingFigure): Placed[] => {
-    const figure = figures.find(({ objectCode }) => objectCode === code)
+  const asPlaced = ({ code, side: half, ...at }: StandingFigure): Placed[] => {
+    const its = ({ objectCode, side }: MapReliefFigure) => objectCode === code && (!side || side === half)
+    const figure = rests.has(code) ? undefined : figures.find(its)
     if (figure) void load(figure)
     return figure ? [{ figure, ...at }] : []
   }

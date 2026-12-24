@@ -128,8 +128,10 @@ function rosette(mesh: Mesh, wide: number, color: Color, count: number) {
 
 export const CREATURES = {
   ...GIANTS,
-  blueGiant: blueGolem,
-  redGiant: redGolem,
+  blueGiant: () => blueGolem(),
+  redGiant: () => redGolem(),
+  lateBlueGiant: () => blueGolem(true),
+  lateRedGiant: () => redGolem(true),
   blueNest: () => nest("blue"),
   redNest: () => nest("red"),
   monkey,

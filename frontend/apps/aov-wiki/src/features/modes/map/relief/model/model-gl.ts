@@ -19,7 +19,7 @@ import { heightAt, type Ground, type Heights } from "../relief-ground"
 import { eyeOf, type Matrix } from "../relief-view"
 import { groundHeight, MARGIN, readField } from "./fields"
 import type { Model, Settled } from "./build-model"
-import { bushPlace, giantOf } from "./cast"
+import { bushPlace, giantOf, lateKey } from "./cast"
 import { unit, type Vec } from "./mesh"
 import type { SoldierFigure } from "./soldiers"
 import type { Things } from "./things"
@@ -382,7 +382,7 @@ export function createModelRenderer(
     draw: paint,
     headAt: () => GIANT_HEAD,
     stand: (monsters) => {
-      standing = monsters
+      standing = monsters.map((monster) => ({ ...monster, code: lateKey(monster.code, monster.side) }))
     },
     walk: (monster) => {
       walking = monster
