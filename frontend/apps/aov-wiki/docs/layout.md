@@ -563,18 +563,19 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   liệu có thêm bốn chế độ khác cùng nhóm để đi tiếp. Mọi tab dùng địa chỉ của chế độ làm canonical; chỉ trang chế độ được
   prerender.
 - Bản đồ chiến trường (`/map/:code`, `src/features/modes/map/`, bản 3D theo ý chủ dự án 23/12/2026,
-  [ADR-071](../../../../backend/docs/adr/ADR-071-ban-do-chien-truong-3d.md)) là một trang với đúng một thanh cuộn: không gì nằm đè lên
-  danh sách, không khung nào tự cuộn bên trong. Từ trên xuống:
-  - Hàng loại (`map-filter.tsx`): Tất cả, từng loại mang biểu tượng của game, Đường, và "Tên khu vực" ở cuối hàng. Chọn
-    một loại thì loại khác mờ đi.
+  [ADR-071](../../../../backend/docs/adr/ADR-071-ban-do-chien-truong-3d.md)) là một trang với đúng một thanh cuộn. Mọi nội dung đọc
+  ngay trên bản đồ, dưới bản đồ không có danh sách nào (24/12/2026). Từ trên xuống:
+  - Bảng bật tắt nằm bên trái bàn bản đồ: từng nhóm có nút mắt, từng mục có số vị trí. Dưới 1200px bảng mở đè lên bản đồ, trên
+    điện thoại là ngăn kéo. Bật tắt không làm gì trên trang xê dịch.
   - Bàn bản đồ (`map-board.tsx`) rộng hết trang: kéo để xoay hoặc dời, lăn chuột kèm Ctrl hoặc chụm hai ngón để tới gần, nút nhìn
     từ trên xuống và về toàn cảnh ở góc. Công tắc "Mô hình 3D" / "Ảnh trong game" nằm cuối hàng tên trang, trên điện thoại
-    nằm trong bàn bản đồ. Trong mô hình, đối tượng đã có hình 3D thì biểu tượng của nó chỉ hiện khi trỏ vào, chọn, hoặc lọc theo loại.
+    nằm trong bàn bản đồ. Trong mô hình, đối tượng đã có hình 3D thì biểu tượng của nó chỉ hiện khi trỏ vào hoặc chọn. Biểu tượng
+    của từng nơi là `map-marker.tsx`; boss đi tuần là `map-walker.tsx`, đi theo giờ do `use-patrol.ts` tính.
   - Diễn biến trận (`map-timeline.tsx`) là một vạch thời gian dưới bàn bản đồ; mốc đang mở ghi lời ngay trên bản đồ.
   - Bấm một nơi trên bản đồ mở thẻ nổi cạnh nơi đó (`map-card.tsx`), trên điện thoại là ngăn kéo từ dưới lên. Thẻ không che vạch
-    thời gian, bản đồ vẫn dùng được, trang không dời chỗ.
-  - Các loại dùng hết bề ngang trang (`map-codex.tsx`): quái to, quái rừng, lính, công trình, cơ chế, đường. Bấm một mục mở phần
-    đọc (`map-reader.tsx`) với bản đồ thu nhỏ cạnh chữ, đóng lại thì vẫn ở chỗ đang cuộn; bấm bản đồ nhỏ để lên bàn bản đồ.
+    thời gian, bản đồ vẫn dùng được, trang không dời chỗ. Boss đi tuần và boss ngẫu nhiên trải khắp bản đồ, nên thẻ của chúng nằm ở
+    góc dưới trái và bản đồ lùi về toàn cảnh để thấy trọn đường đi cùng cả hai hang.
+  - Lính đang đi cũng bấm được, thẻ mở đúng loại lính đó.
   - Ảnh minh họa giữ nguyên khung 16:9, không có chữ nằm trên ảnh; nguồn ảnh là nút ⓘ cạnh nút chép liên kết.
   - Nơi đang chọn nằm ở `?at=` (mã vật thể, khu vực, đường, hoặc `mã.key`), mốc đang mở ở `?t=` (giây). Liên kết cũ có
     `?tab=` và `?lane=` được đổi sang hai tham số này.

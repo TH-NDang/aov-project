@@ -65,6 +65,18 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   HoYoLAB). Mỗi mục bật tắt độc lập, cả nhóm có nút mắt, cuối bảng có nút bỏ chọn hết. Bảng nằm bên trái bản đồ từ 1200px, đè lên
   bản đồ khi mở ở 900–1199px, là ngăn kéo dưới trên điện thoại. Mục Cơ chế và công tắc Tên khu vực đã bỏ; Đường và Khu vực là
   hai mục của nhóm “Địa hình”. “Boss đi tuần” là một mục và một thẻ riêng, tham chiếu `mã.patrol`.
+- **Dưới bản đồ không còn danh sách** (24/12/2026, chủ dự án yêu cầu khi bản đồ đã đủ nội dung). Mọi mục đọc trong thẻ mở từ bản
+  đồ. Lính đang đi vì vậy cũng bấm được: trang tìm con lính gần chỗ bấm nhất và mở thẻ của loại đó.
+- **Boss phút 15 hiện ở cả hai hang** (24/12/2026, chủ dự án yêu cầu). Khi hiện tất cả, biểu tượng của hang Caesar và hang Rồng
+  đều mang nhãn viền nét đứt “15:00”, và boss thay phiên con quái của hang ở cả hai chỗ. Thẻ ghi “Hang Caesar hoặc hang Rồng”, mỗi hang
+  có một dòng “Có thể ra ở đây” hoặc “Hoặc ở đây”. Nét đứt mang cùng nghĩa với chỗ đứng của Đi rừng và Trợ thủ: chưa chắc.
+- **Boss đi tuần đi thật trên bản đồ** (24/12/2026, chủ dự án mô tả đường đi). Nó hiện ra ở cổng đường Caesar, nhảy tới bãi chim
+  phía Caesar, đi bộ theo sông, nhảy qua đường giữa, đi tới bãi chim phía Rồng rồi quay lại. Đoạn nhảy là một điểm có `leap` trong
+  `patrol`; nó vẽ bằng chấm tím và hai cổng, đoạn đi bộ là nét đứt trắng. Khi đồng hồ trận chạy từ phút 20 thì boss đi đúng tốc độ
+  đã đo; lúc khác nó đi nhanh hơn để người đọc thấy trọn vòng (`packages/ui/src/lib/map-patrol.ts`). Bản đồ vẽ lại tối đa 25
+  lần mỗi giây khi có boss đi, dừng khi khuất màn hình, và boss đứng yên với người đã chọn giảm chuyển động.
+- **Thẻ của boss nằm ở góc dưới trái.** Đường tuần và hai hang trải khắp bản đồ nên thẻ cạnh biểu tượng luôn che một phần. Bản đồ lùi
+  về toàn cảnh khi mở hai thẻ này.
 - **Bật tắt không làm trang xê dịch** (24/12/2026, chủ dự án nhận xét giao diện bị giật). Bản đồ, thanh giờ và hàng lính giữ nguyên
   chiều cao ở mọi trạng thái; bảng bên cao hết khung và chỉ cuộn bên trong khi màn hình quá thấp. Vật thể đã có hình 3D thì
   biểu tượng chỉ hiện khi trỏ vào, dù đang hiện nhiều hay ít. Tên giữ chỗ cũ khi góc nhìn chưa đổi và chưa có gì đè lên.
@@ -93,13 +105,14 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 
 ## Kiểm chứng
 
-- `MapGuideContentRulesTest`: giới hạn và lỗi của `relief`; ảnh phủ chưa tải lên thì chưa xuất bản được.
+- `MapGuideContentRulesTest`: đoạn nhảy của `patrol`; giới hạn và lỗi của `relief`; ảnh phủ chưa tải lên thì chưa xuất bản được.
 - `GameModeIntegrationTest`: không đọc được ảnh không thuộc bản đồ đã xuất bản.
 - `apps/aov-wiki/tests/relief-view.test.ts`, `relief-ground.test.ts`, `map-model.test.ts`: máy quay, địa hình, hình của mọi
   đối tượng.
 - `apps/aov-wiki/tests/map-layer-model.test.ts`: các nhóm và mục của bộ lọc, đếm vị trí, boss đi tuần tách khỏi hang của nó.
 - `packages/ui/tests/map-waves.test.mjs`: giờ ra lính, thành phần từng đợt, phá và dựng trụ, chỗ gặp nhau theo trụ và bên dọn lính, quái nào đã tới giờ.
 - `packages/ui/tests/map-march.test.mjs`: lính đi, dừng, đánh và gục; chỗ giao theo số đo của giải; chạy tiếp từ trạng thái cũ.
+- `packages/ui/tests/map-patrol.test.mjs`: boss ra cổng, nhảy, đi bộ, quay đầu; cùng một giờ luôn ra cùng một chỗ.
 - `packages/ui/tests/map-grounds.test.mjs`, `map-territory.test.mjs`: bề rộng đường theo vách đá, chỗ dừng trước nhà, chỗ đặt
   tên, viền chung giữa hai hình.
 - `packages/ui/tests/map-roles.test.mjs`: chỗ đứng của từng vai, đường vòng qua vách đá và trụ, chỗ đang chọn và chỗ còn lại.

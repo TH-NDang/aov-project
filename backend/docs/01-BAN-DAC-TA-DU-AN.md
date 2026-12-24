@@ -2723,12 +2723,15 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   chung một ảnh. Nháp được thiếu ảnh; xuất bản thì không.
 - Quái trong hang theo giờ trận (23/12/2026): ở mỗi vị trí, Wiki hiện quái to (`EPIC`) có giờ ra gần nhất trước thời điểm đang
   xem, ở dạng mới nhất của nó; nhiều vật thể cùng giờ ra ở cùng chỗ là một nhóm ngẫu nhiên, thay nhau hiện và mang tên
-  “Boss ngẫu nhiên”.
+  “Boss ngẫu nhiên”. Nhóm ngẫu nhiên có từ hai hang thì chỉ ra ở một trong số đó: khi hiện tất cả, mỗi hang mang thêm nhãn giờ ra viền
+  nét đứt và nhóm này thay phiên con đang ở hang (24/12/2026); thẻ ghi các hang nối bằng “hoặc”.
 - Giờ tự rời đi (`leaves`, tùy chọn, 23/12/2026) của một đối tượng: cùng dạng với `firstSpawn` và `respawn`. Tới giờ đó mà
   chưa ai hạ thì chỗ đứng của nó để trống cho tới khi con kế tiếp ra; thẻ ghi thêm dòng "Tự rời đi".
 - Đường đi tuần (`patrol`, tùy chọn, 23/12/2026) của một quái to đứng đầu nhóm dạng: `seconds` là lúc nó và các dạng của nó
-  rời hang, `path` là 2–24 điểm từ chỗ bước ra, `note` là lời ghi trong thẻ. Từ lúc đó hai hang trống, bản đồ vẽ đường nét đứt
-  có mũi tên hai đầu và đặt con quái trên đường ấy. Dạng khác không có `patrol` riêng.
+  rời hang, `path` là 2–24 điểm từ chỗ bước ra, `note` là lời ghi trong thẻ. Điểm có `leap` là chỗ nó nhảy tới qua cổng
+  thay vì đi bộ (24/12/2026); điểm đầu không có `leap`, và phải còn ít nhất một đoạn đi bộ. Từ lúc đó hai hang trống, bản đồ vẽ đoạn
+  đi bộ bằng nét đứt có mũi tên hai đầu, đoạn nhảy bằng chấm tím giữa hai cổng, và con quái đi tới lui trên đường ấy: đúng tốc
+  độ đo được khi đồng hồ trận chạy, nhanh hơn ở lúc khác. Dạng khác không có `patrol` riêng.
 - Hiện theo giờ (23/12/2026): công tắc “Hiện tất cả” cạnh đồng hồ trận. Tắt thì vật thể có `firstSpawn.seconds` chỉ hiện từ giờ đó,
   quái to theo quy tắc hang ở trên, lính theo mô phỏng, còn công trình và bụi cỏ luôn hiện. Mắt tinh linh (`glyph` `EYE`) của một phe
   hiện khi trụ ngoài đường giữa của phe đó đã vỡ. Vật thể đang mở hoặc được mốc giờ nhắc tới thì luôn hiện. Bật thì không hang nào
@@ -2736,8 +2739,8 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
 - Bộ lọc bật tắt (24/12/2026): Wiki xếp những gì hiện trên bản đồ thành bốn nhóm: “Địa hình” (đường; khu vực), “Quái to” (mỗi quái một mục theo giờ ra, kèm
   “Boss ngẫu nhiên” và “Boss đi tuần”), “Lính và công trình” (lính; cả ba tầng trụ; nhà chính cùng tế đàn), “Quái rừng”. Mỗi mục có
   số vị trí đang hiện, hoặc giờ ra khi chưa tới. Tắt một mục thì biểu tượng, hình 3D và đường đi tuần của nó cùng biến mất; vật thể
-  đang mở hoặc được mốc giờ nhắc tới vẫn hiện. Cơ chế (`MECHANIC`) luôn nằm trên bản đồ và không có mục riêng, đọc
-  ở danh sách bên dưới. Lúc hiện đủ mọi thứ, tắt con quái đang chiếm một hang thì hang đó hiện con kế tiếp.
+  đang mở hoặc được mốc giờ nhắc tới vẫn hiện. Cơ chế (`MECHANIC`) luôn nằm trên bản đồ và không có mục riêng. Dưới
+  bản đồ không có danh sách: mọi vật thể, kể cả lính đang đi, đọc bằng cách bấm vào nó trên bản đồ. Lúc hiện đủ mọi thứ, tắt con quái đang chiếm một hang thì hang đó hiện con kế tiếp.
 - Mô phỏng lính (23/12/2026): lính của hai phe đi dọc `path` của mỗi đường. Giờ ra đợt đầu và nhịp ra lấy từ
   `linh-can-chien` và `no-cong-thanh`; trụ của một đường là các vật thể `glyph` `TOWER` đứng cạnh `path` của nó. Phá một trụ là phá luôn
   các trụ đứng trước nó. Phe có một đường mất hết trụ thì mỗi đợt của phe kia ở đường đó có 1 `linh-sieu-cap` thay chỗ nỏ hoặc pháo
