@@ -87,6 +87,14 @@ test("a player's awards and place come from the team that registered them", () =
   assert.equal(profile.lane, "MID")
 })
 
+test("a season says the name the tournament knew the player by", () => {
+  const view = registered(season("s", 2026), "a")
+  view.content.rosters = [{ ...view.content.rosters[0]!, shownName: "JDust" }]
+
+  assert.equal(playerProfile([view], "p")!.seasons[0]!.shownName, "JDust")
+  assert.equal(playerProfile([registered(season("t", 2025), "a")], "p")!.seasons[0]!.shownName, null)
+})
+
 test("seasons in a row with one team are one stint", () => {
   const views = [
     registered(season("s1", 2023), "b"),

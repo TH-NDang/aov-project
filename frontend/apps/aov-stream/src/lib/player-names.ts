@@ -17,6 +17,10 @@ import { playerName } from "@aov/ui/lib/player-name"
  * "EA", as a broadcast writes it). It never edits a player or a team, so the tournament reads write them so once, as
  * their answers arrive: every screen, title, colour and search of Stream then reads the same name. A team's full name,
  * staff and casters keep their names as written.
+ *
+ * Inside a tournament a player goes by the name that tournament wrote for them (`shownName` of their roster line, the
+ * `shownNames` of a game), which is not always the nickname of their profile: a player who changed names keeps the old
+ * one in the tournaments that knew them by it. The player's own page keeps the profile's nickname.
  */
 
 /** A team's short tag in capitals; scripts without capitals stay as they are. */
@@ -30,11 +34,22 @@ function teamsOf(teams: Record<string, TeamContent> | undefined) {
   )
 }
 
-function playersOf(players: Record<string, PlayerContent> | undefined) {
+function playersOf(players: Record<string, PlayerContent> | undefined, shown: Record<string, string> = {}) {
   if (!players) return players
   return Object.fromEntries(
-    Object.entries(players).map(([id, player]) => [id, { ...player, nickname: playerName(player.nickname) }]),
+    Object.entries(players).map(([id, player]) => [
+      id,
+      { ...player, nickname: playerName(shown[id] ?? player.nickname) },
+    ]),
   )
+}
+
+/** The names a competition's roster lines give their players; a list answer carries no rosters. */
+function rosterNames(view: CompetitionView): Record<string, string> {
+  const names: Record<string, string> = {}
+  for (const line of view.content.rosters ?? [])
+    if (line.shownName && !names[line.playerId]) names[line.playerId] = line.shownName
+  return names
 }
 
 /** An award goes to a player, linked or named; the team beside it keeps its name. */
@@ -46,8 +61,11 @@ function tournamentOf(tournament: TournamentContent) {
   }
 }
 
-/** A competition; a list answer carries no players, which stays so. */
-export function competitionPlayerNames(view: CompetitionView): CompetitionView {
+/**
+ * A competition; a list answer carries no players, which stays so. Its players go by the names it gave them, unless
+ * `asShown` is false, as for the competitions of one player's own page.
+ */
+export function competitionPlayerNames(view: CompetitionView, asShown = true): CompetitionView {
   const { content } = view
   if (!content) return view
   return {
@@ -55,22 +73,26 @@ export function competitionPlayerNames(view: CompetitionView): CompetitionView {
     content: {
       ...content,
       tournament: tournamentOf(content.tournament),
-      players: playersOf(content.players)!,
+      players: playersOf(content.players, asShown ? rosterNames(view) : {})!,
       teams: teamsOf(content.teams)!,
     },
   }
 }
 
-export const competitionsPlayerNames = (views: CompetitionView[]) => views.map(competitionPlayerNames)
+export const competitionsPlayerNames = (views: CompetitionView[]) => views.map((view) => competitionPlayerNames(view))
+
+/** The competitions of a player's own page: everyone keeps the nickname of their profile. */
+export const competitionsProfileNames = (views: CompetitionView[]) =>
+  views.map((view) => competitionPlayerNames(view, false))
 
 export const competitionPagePlayerNames = (page: PageSlice<CompetitionView>): PageSlice<CompetitionView> => ({
   ...page,
-  items: page.items.map(competitionPlayerNames),
+  items: page.items.map((view) => competitionPlayerNames(view)),
 })
 
 export const gamePlayerNames = (game: PublishedGame): PublishedGame => ({
   ...game,
-  players: playersOf(game.players)!,
+  players: playersOf(game.players, game.shownNames)!,
   teams: teamsOf(game.teams)!,
   tournament: tournamentOf(game.tournament),
 })

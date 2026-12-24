@@ -30,6 +30,7 @@ import { StreamHead } from "../../../components/stream-head"
 import { PlayerNumbers } from "../../../components/player-numbers"
 import "../../../components/participant-card.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { playerName } from "@aov/ui/lib/player-name"
 import { TeamName } from "../../../components/team-name"
 
 /** Seasons shown before the rest unfold. */
@@ -222,8 +223,13 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
       <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>
-            [head, ...parts].map(({ view, place, team, teamId, awards: won, mvps: best }) => (
+            [head, ...parts].map(({ view, place, team, teamId, awards: won, mvps: best, shownName }) => (
               <SeasonLine key={view.id} view={view} place={place} main={view === head.view ? undefined : head.view}>
+                {shownName && playerName(shownName) !== player.nickname && (
+                  <span className="pt-shown-name">
+                    {text(`Thi đấu với tên ${playerName(shownName)}`, `Played as ${playerName(shownName)}`)}
+                  </span>
+                )}
                 {won.map((title) => (
                   <span key={title} className="pt-award">
                     <StreamIcon name="trophy" size={13} />

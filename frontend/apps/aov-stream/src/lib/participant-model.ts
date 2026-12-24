@@ -72,6 +72,8 @@ export function teamProfile(views: CompetitionView[], teamId: string): TeamProfi
 
 export type PlayerSeason = {
   view: CompetitionView
+  /** The name the tournament knew the player by, where it is not the nickname of their profile. */
+  shownName: string | null
   teamId: string | null
   team: TeamContent | null
   lane: Lane | null
@@ -98,6 +100,7 @@ export function playerProfile(views: CompetitionView[], playerId: string): Playe
     const line = rosters.find((row) => row.playerId === playerId)
     return {
       view,
+      shownName: line?.shownName ?? null,
       teamId: line?.teamId ?? null,
       team: line ? (teams[line.teamId] ?? null) : null,
       lane: line?.lane ?? null,

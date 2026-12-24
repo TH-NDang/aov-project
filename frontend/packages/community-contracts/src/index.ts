@@ -150,6 +150,11 @@ export type RosterMembershipContent = {
   note?: string | null
   /** The team's captain in this tournament; absent means no. */
   captain?: boolean | null
+  /**
+   * The name the player went by in this tournament where it is not their nickname: the tournament and its games show
+   * it, the player's own page keeps the nickname.
+   */
+  shownName?: string | null
 }
 export type TournamentTier = "S" | "A" | "B" | "C" | "D" | "UNKNOWN"
 export type CompetitionType = "LEAGUE" | "CUP" | "QUALIFIER" | "SHOWMATCH" | "OTHER" | "UNKNOWN"
@@ -714,4 +719,6 @@ export type PublishedGame = {
    * the games of its match list it; other lists and the statistics wait for the last pick.
    */
   drafting?: boolean
+  /** The names players went by in the tournament, by player id, where those are not their nicknames. */
+  shownNames?: Record<string, string>
 }

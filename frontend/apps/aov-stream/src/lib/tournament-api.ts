@@ -16,6 +16,7 @@ import { nextPageOf } from "@aov/ui/lib/page-slice"
 import {
   competitionPlayerNames,
   competitionsPlayerNames,
+  competitionsProfileNames,
   gamePlayerNames,
   gamesPlayerNames,
   lineupsPlayerNames,
@@ -156,7 +157,7 @@ export const playerCompetitionsQuery = (id: string) =>
     queryKey: tournamentKeys.playerCompetitions(id),
     queryFn: ({ signal }) =>
       readPages<CompetitionView>(`/competitions?playerId=${encodeURIComponent(id)}`, signal).then(
-        competitionsPlayerNames,
+        competitionsProfileNames,
       ),
     staleTime: 60_000,
     retry: 1,
