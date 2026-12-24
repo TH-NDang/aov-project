@@ -17,6 +17,7 @@ import { VideoPlayer } from "./videos/video-player"
 import type { SkinBadge, SkinEntry } from "../lib/skin-api"
 import { badgePass } from "../lib/battle-pass"
 import { SkinIcon } from "./skin-icon"
+import { SkinMarketFacts } from "./skin-markets"
 import { SkinPassReward, useSkinPassReward } from "./skin-pass-level"
 import { releaseDateName } from "./release-names"
 import { WikiIcon } from "./wiki-icon"
@@ -520,6 +521,7 @@ export function SkinPreview({
                     />
                   </dd>
                 </div>
+                <SkinMarketFacts markets={skin.markets} />
               </dl>
               <SkinFeatureLines heroId={skin.heroId} skinKey={skin.skinKey} label={text("Hiệu ứng", "Effects")} />
               {media?.currentVersion && (

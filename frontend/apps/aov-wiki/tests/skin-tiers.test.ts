@@ -76,6 +76,8 @@ test("a skin is obtained the way its label and today's shop say, without a vague
   assert.deepEqual(obtainWays(skin("Gift", "s-vn-1", undefined, "OTHER")), ["other"])
   assert.deepEqual(obtainWays(skin("Event", "s-vn-1", undefined, "EVENT")), ["event"])
   assert.deepEqual(obtainWays(skin("Unknown", "s-vn-1")), [])
+  // A skin this market never got is found by its region, not by a way to get it here.
+  assert.deepEqual(obtainWays(skin("Abroad", "s-vn-1", undefined, "NOT_RELEASED")), [])
 })
 
 test("the way choices list only the ways some skin has, in the filter's order", () => {

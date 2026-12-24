@@ -28,6 +28,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,13 +69,16 @@ public class HeroShop {
         requireRegion(region);
 
         var at = today();
-        var priceRows = prices.findByHeroIdAndRegionCodeOrderByCapturedOnDesc(heroId, region);
+        var rows = prices.findByHeroIdOrderByRegionCodeAscCapturedOnDesc(heroId);
+        var priceRows = rows.stream().filter(row -> row.getRegionCode().equals(region)).toList();
         var skinRows = acquisitions.findByHeroIdAndRegionCodeOrderBySkinKeyAscCapturedOnDesc(heroId, region);
 
-        var current = priceRows.stream().filter(row -> !row.getCapturedOn().isAfter(at)).findFirst()
-                .map(this::adminPrice).orElse(null);
-        return new HeroShopView(region, at, current, latestPerSkin(skinRows, at).stream().map(this::adminSkin).toList(),
-                priceRows.stream().map(this::adminPrice).toList(), skinRows.stream().map(this::adminSkin).toList());
+        var current = latestPerMarket(rows, at);
+        return new HeroShopView(region, at, price(current.get(region), HeroShop::adminPrice),
+                latestPerSkin(skinRows, at).stream().map(HeroShop::adminSkin).toList(),
+                otherMarkets(current, region, HeroShop::adminPrice),
+                priceRows.stream().map(HeroShop::adminPrice).toList(),
+                skinRows.stream().map(HeroShop::adminSkin).toList());
     }
 
     /** What the shop showed on {@code at}, or today. Steps still waiting for review do not count. */
@@ -83,18 +88,13 @@ public class HeroShop {
         requireRegion(region);
 
         var day = at == null ? today() : at;
-        var price = prices.findByHeroIdAndRegionCodeOrderByCapturedOnDesc(heroId, region).stream()
-                .filter(row -> !row.isNeedsReview() && !row.getCapturedOn().isAfter(day)).findFirst()
-                .map(row -> new HeroShopView.Price(row.getAvailability(), row.getGoldPrice(), row.getVoucherPrice(),
-                        row.getCapturedOn(), null, null))
-                .orElse(null);
+        var current = latestPerMarket(prices.findByHeroIdOrderByRegionCodeAscCapturedOnDesc(heroId).stream()
+                .filter(row -> !row.isNeedsReview()).toList(), day);
         var reviewed = acquisitions.findByHeroIdAndRegionCodeOrderBySkinKeyAscCapturedOnDesc(heroId, region).stream()
                 .filter(row -> !row.isNeedsReview()).toList();
-        var skinRows = latestPerSkin(reviewed, day).stream()
-                .map(row -> new HeroShopView.SkinAcquisition(row.getSkinKey(), row.getMethod(), row.getVoucherPrice(),
-                        row.getEventName(), row.getCapturedOn(), null, null))
-                .toList();
-        return new HeroShopView(region, day, price, skinRows, null, null);
+        var skinRows = latestPerSkin(reviewed, day).stream().map(HeroShop::publicSkin).toList();
+        return new HeroShopView(region, day, price(current.get(region), HeroShop::publicPrice), skinRows,
+                otherMarkets(current, region, HeroShop::publicPrice), null, null);
     }
 
     /**
@@ -118,8 +118,7 @@ public class HeroShop {
                 continue;
             }
             result.computeIfAbsent(row.getHeroId(), ignored -> new LinkedHashMap<>()).putIfAbsent(row.getSkinKey(),
-                    new HeroShopView.SkinAcquisition(row.getSkinKey(), row.getMethod(), row.getVoucherPrice(),
-                            row.getEventName(), row.getCapturedOn(), null, null));
+                    publicSkin(row));
         }
         return result;
     }
@@ -156,11 +155,14 @@ public class HeroShop {
         var on = request.capturedOn() == null ? today() : request.capturedOn();
         var row = prices.findById(new HeroShopPriceRow.Key(heroId, region, on))
                 .orElseGet(() -> new HeroShopPriceRow(heroId, region, on));
+        // A market without the hero asks nothing for it.
+        var released = availability != HeroAvailability.NOT_RELEASED;
         row.setAvailability(availability);
-        row.setGoldPrice(request.goldPrice());
-        row.setVoucherPrice(request.voucherPrice());
+        row.setGoldPrice(released ? request.goldPrice() : null);
+        row.setVoucherPrice(released ? request.voucherPrice() : null);
         row.setNeedsReview(Boolean.TRUE.equals(request.needsReview()));
         row.setNote(blankToNull(request.note()));
+        row.setSourceUrl(request.sourceUrl());
         row.setUpdatedAt(clock.instant());
         var saved = prices.save(row);
 
@@ -206,6 +208,7 @@ public class HeroShop {
         row.setEventName(method == SkinAcquisitionMethod.EVENT ? blankToNull(request.eventName()) : null);
         row.setNeedsReview(Boolean.TRUE.equals(request.needsReview()));
         row.setNote(blankToNull(request.note()));
+        row.setSourceUrl(request.sourceUrl());
         row.setUpdatedAt(clock.instant());
         var saved = acquisitions.save(row);
 
@@ -227,6 +230,25 @@ public class HeroShop {
         acquisitions.deleteById(key);
         record("HERO_SKIN_ACQUISITION_DELETED", heroId,
                 Map.of("skinKey", skinKey, "region", region, "capturedOn", on.toString()));
+    }
+
+    /** Rows arrive newest first within each market, so the first one on or before the day is what held there then. */
+    private static Map<String, HeroShopPriceRow> latestPerMarket(List<HeroShopPriceRow> rows, LocalDate day) {
+        var latest = new LinkedHashMap<String, HeroShopPriceRow>();
+        rows.stream().filter(row -> !row.getCapturedOn().isAfter(day))
+                .forEach(row -> latest.putIfAbsent(row.getRegionCode(), row));
+        return latest;
+    }
+
+    private static HeroShopView.@Nullable Price price(@Nullable HeroShopPriceRow row,
+            Function<HeroShopPriceRow, HeroShopView.Price> view) {
+        return row == null ? null : view.apply(row);
+    }
+
+    private static List<HeroShopView.MarketPrice> otherMarkets(Map<String, HeroShopPriceRow> current, String region,
+            Function<HeroShopPriceRow, HeroShopView.Price> view) {
+        return current.values().stream().filter(row -> !row.getRegionCode().equals(region))
+                .map(row -> new HeroShopView.MarketPrice(row.getRegionCode(), view.apply(row))).toList();
     }
 
     /** Rows arrive newest first within each skin, so the first one on or before the day is what held then. */
@@ -258,14 +280,24 @@ public class HeroShop {
         audit.record(new AuditEntry(actors.require(), action, AGGREGATE, heroId, null, null, null, null, metadata));
     }
 
-    private HeroShopView.Price adminPrice(HeroShopPriceRow row) {
+    private static HeroShopView.Price adminPrice(HeroShopPriceRow row) {
         return new HeroShopView.Price(row.getAvailability(), row.getGoldPrice(), row.getVoucherPrice(),
-                row.getCapturedOn(), row.isNeedsReview(), row.getNote());
+                row.getCapturedOn(), row.isNeedsReview(), row.getNote(), row.getSourceUrl());
     }
 
-    private HeroShopView.SkinAcquisition adminSkin(SkinAcquisitionRow row) {
+    private static HeroShopView.Price publicPrice(HeroShopPriceRow row) {
+        return new HeroShopView.Price(row.getAvailability(), row.getGoldPrice(), row.getVoucherPrice(),
+                row.getCapturedOn(), null, null, row.getSourceUrl());
+    }
+
+    private static HeroShopView.SkinAcquisition adminSkin(SkinAcquisitionRow row) {
         return new HeroShopView.SkinAcquisition(row.getSkinKey(), row.getMethod(), row.getVoucherPrice(),
-                row.getEventName(), row.getCapturedOn(), row.isNeedsReview(), row.getNote());
+                row.getEventName(), row.getCapturedOn(), row.isNeedsReview(), row.getNote(), row.getSourceUrl());
+    }
+
+    private static HeroShopView.SkinAcquisition publicSkin(SkinAcquisitionRow row) {
+        return new HeroShopView.SkinAcquisition(row.getSkinKey(), row.getMethod(), row.getVoucherPrice(),
+                row.getEventName(), row.getCapturedOn(), null, null, row.getSourceUrl());
     }
 
     private static void requireRegion(String value) {

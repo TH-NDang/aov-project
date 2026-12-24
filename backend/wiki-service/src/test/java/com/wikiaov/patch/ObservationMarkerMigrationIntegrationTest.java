@@ -106,8 +106,9 @@ class ObservationMarkerMigrationIntegrationTest {
                         .containsExactly(List.of(0L));
                 assertThat(rows(c, "SELECT count(*) FROM patch.game_patch WHERE id = '" + markerPatch + "'"))
                         .containsExactly(List.of(0L));
+                // The marker's own step, then the other markets' shop facts (V125).
                 assertThat(rows(c, "SELECT epoch FROM platform.catalog_cache_epoch"))
-                        .containsExactly(List.of(epoch + 1));
+                        .containsExactly(List.of(epoch + 2));
 
                 assertThatThrownBy(() -> q.execute("UPDATE item.item_revision SET effective_from_patch_variant_id = "
                         + "NULL WHERE id = '" + revisions.get("old item observed") + "'"))

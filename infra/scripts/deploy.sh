@@ -277,14 +277,19 @@ elif $caddyfile; then
     log "reverse-proxy: configuration reloaded"
 fi
 
+# These services follow a Compose change only when their own settings changed. Postgres goes before Keycloak, because a
+# Keycloak that loses its database while it starts, or while it migrates to a new version, stops and begins again.
+if $stack; then
+    docker compose up --detach --no-deps --wait postgres redis
+fi
+
 if $keycloak && ! $refresh; then
     log "keycloak: new image; signing in pauses for about a minute while it restarts. Sessions are kept."
     docker compose up --detach --no-deps --wait keycloak
 fi
 
-# Other services follow a Compose change only when their own settings changed.
 if $stack; then
-    docker compose up --detach --no-deps --wait postgres redis keycloak reverse-proxy
+    docker compose up --detach --no-deps --wait keycloak reverse-proxy
 fi
 
 echo "$target" >"$state/deployed"
@@ -292,7 +297,8 @@ rm -f "$state/rejected"
 trap - ERR
 docker image prune --force >/dev/null || true
 
-# The public addresses through Caddy on this machine, as a browser would ask for them.
+# The public addresses through Caddy on this machine, as a browser would ask for them. Services that lost Postgres above
+# may still be connecting again, so an address that answers 5xx is asked again for half a minute.
 origin=$(env_value PUBLIC_ORIGIN)
 if [ "${origin%%://*}" = https ]; then
     host=${origin#https://}
@@ -301,6 +307,7 @@ if [ "${origin%%://*}" = https ]; then
     port=${port:-443}
     for path in / /stream/ /admin/ /api/wiki/v1/regions /idp/realms/wikiaov/.well-known/openid-configuration; do
         if ! curl --fail --silent --show-error --max-time 15 --output /dev/null \
+            --retry 6 --retry-delay 5 --retry-connrefused \
             --resolve "$host:$port:127.0.0.1" "https://$host:$port$path"; then
             log "Now running $short, but $path does not answer through Caddy. Check it, or deploy the previous commit."
             exit 1
