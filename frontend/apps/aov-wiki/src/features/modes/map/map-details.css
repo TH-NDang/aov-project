@@ -128,29 +128,31 @@
   color: var(--aov-text);
 }
 
-/* ---------- Facts: what most readers open a card for, so each has a tile and its value is large ---------- */
+/* ---------- Facts: what most readers open a card for, a tile each; those of a row share all of its width ---------- */
 .wiki-map-facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 0;
 }
 .wiki-map-facts div {
+  flex: 1 1 88px;
   padding: 6px 10px 7px;
   border-radius: 8px;
   background: var(--aov-raised);
 }
 .wiki-map-facts [data-wide] {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
 }
 .wiki-map-facts dt {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
 .wiki-map-facts dd {
-  font: 600 1rem/1.25rem var(--wiki-font-reading);
+  font: 600 0.9375rem/1.25rem var(--wiki-font-reading);
   margin: 0;
   color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
 }
 .wiki-map-facts [data-side="BLUE"] dd {
   color: color-mix(in srgb, var(--aov-wiki-info) 70%, var(--aov-text));
@@ -204,12 +206,27 @@
   text-align: left;
   cursor: pointer;
 }
-/* Three names side by side leave no room for an icon before each. */
+/*
+ * Three side by side leave no room for an icon before each name. They share their rows, so the times keep one line, and
+ * each is as wide as its name needs, so the longest one stays whole.
+ */
+.wiki-map-forms[data-three] {
+  grid-auto-columns: minmax(min-content, auto);
+  grid-template-rows: auto 1fr auto;
+  row-gap: 0;
+}
 .wiki-map-forms[data-three] button {
-  flex-direction: column;
-  gap: 4px;
+  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 2px;
+  justify-items: center;
   padding: 6px 2px;
   text-align: center;
+}
+.wiki-map-forms[data-three] span {
+  display: contents;
 }
 .wiki-map-forms em {
   font: var(--wiki-type-meta);

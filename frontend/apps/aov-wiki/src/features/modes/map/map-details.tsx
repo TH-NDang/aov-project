@@ -36,6 +36,7 @@ import {
   Head,
   PlaceChips,
   Tabs,
+  momentParts,
   timeParts,
   type Fact,
   type Images,
@@ -111,9 +112,9 @@ function ObjectDetails({
 }) {
   const text = useWikiText()
   const pictures = picturesOf(object, spot?.side).flatMap((id) => images[id] ?? [])
-  const first = timeParts(timingText(object.firstSpawn))
+  const first = momentParts(object.firstSpawn)
   const again = timeParts(timingText(object.respawn))
-  const away = timeParts(timingText(object.leaves))
+  const away = momentParts(object.leaves)
   const kind = text(...CATEGORY_NAMES[object.category])
   const tags = object.tags.filter((tag) => tag !== kind)
   const family = familyOf(content, object)

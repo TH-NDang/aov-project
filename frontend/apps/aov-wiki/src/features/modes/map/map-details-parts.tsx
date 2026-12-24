@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import type { MapContent, MapObject } from "@aov/ui/lib/battle-map"
+import { spawnClock, timingText, type MapContent, type MapObject, type MapTiming } from "@aov/ui/lib/battle-map"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
@@ -94,6 +94,9 @@ export function PlaceChips({ objects, images, onPick }: { objects: MapObject[]; 
   )
 }
 
+/** A value longer than this takes a row to itself. */
+const TILE = 14
+
 /** The longest wording that still reads as a value in the row of facts. */
 const FACT_LENGTH = 34
 
@@ -108,6 +111,17 @@ export function timeParts(value: string | null) {
   return { fact: first!, note: rest.join(", ") || null }
 }
 
+/**
+ * When something of a match happens, as the clock shows it: "15:00", like the marks of the match. The game's wording
+ * says the same in more letters, so only what it adds to the time is kept, as a line.
+ */
+export function momentParts(timing: MapTiming | null | undefined) {
+  const at = spawnClock(timing)
+  if (!at) return timeParts(timingText(timing))
+  const note = timing?.note?.trim()
+  return { fact: at, note: note && note.length > TILE ? note : null }
+}
+
 /** One fact of a place, left out while it has no value. */
 export interface Fact {
   key: string
@@ -115,9 +129,6 @@ export interface Fact {
   value: string | null | undefined
   side?: string
 }
-
-/** A value longer than this takes a row to itself. */
-const TILE = 14
 
 /** The facts of a place, a tile each. */
 export function Facts({ facts }: { facts: readonly Fact[] }) {
