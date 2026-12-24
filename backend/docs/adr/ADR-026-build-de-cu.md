@@ -97,7 +97,8 @@ tướng đó. Theo yêu cầu cùng ngày của chủ dự án, Wiki không li�
 lên”** (`frontend/apps/aov-wiki/src/lib/usual-build.ts`, dùng cho trang tướng và trang Build):
 
 - Tách theo cách chơi trước khi cộng: đi rừng (có Trừng trị), trợ thủ (có đồ trợ thủ), đi đường. Cách chỉ có một người
-  chơi thì bỏ qua khi đã có cách khác phổ biến hơn.
+  chơi thì bỏ qua khi đã có cách khác phổ biến hơn. Các cách hiện cùng lúc, đặt cạnh nhau, không giấu sau nút chọn; màu
+  ngọc mà mọi cách lắp như nhau chỉ ghi một lần, tính trên mọi người chơi.
 - Sáu món nhiều người lên nhất, xếp theo thứ tự mua trung bình; nhóm chỉ được giữ một món (giày, rừng, trợ thủ) chỉ lấy
   món đứng đầu nhóm. Món khác từ 15% người dùng trở lên (ít nhất 2 người) xếp dưới món mà người dùng nó hay bỏ nhất.
 - Phù hiệu: nhánh chính nhiều người chọn nhất, mỗi bậc lấy viên phổ biến nhất của nhánh đó; hai viên phụ là cặp

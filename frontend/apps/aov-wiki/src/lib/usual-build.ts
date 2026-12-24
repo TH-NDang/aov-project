@@ -53,6 +53,12 @@ export interface UsualColor extends StoneMix {
   instead: StoneMix[]
 }
 
+/** One colour of the arcana as the whole hero plays it: told once, or for each way where the ways fill it unlike. */
+export interface ColorLine {
+  color: string
+  fills: (UsualColor & { way: HeroWay | null; of: number })[]
+}
+
 export interface UsualBuild {
   way: HeroWay
   /** Players whose builds were added up; every `players` below is out of this. */
@@ -219,6 +225,12 @@ function usualEnchantments(played: readonly Played[], { branchOf }: PieceCatalog
   return [...three, ...two]
 }
 
+const kindsOf = (stones: StoneMix["stones"]) =>
+  stones
+    .map((stone) => stone.id)
+    .sort()
+    .join()
+
 /**
  * How each colour of the arcana page is filled. Pages often differ by a stone or two of the same pair, so ways with the
  * same stones count as one and are shown with their most common split.
@@ -235,11 +247,6 @@ function usualArcana(played: readonly Played[], { colorOf }: PieceCatalog): Usua
           .sort((a, b) => b.quantity - a.quantity)
         return stones.length ? [stones] : []
       })
-      const kindsOf = (stones: StoneMix["stones"]) =>
-        stones
-          .map((stone) => stone.id)
-          .sort()
-          .join()
       const mixes = tally(fills, (stones) => [kindsOf(stones)]).map(({ id, players }): StoneMix => {
         const same = fills.filter((stones) => kindsOf(stones) === id)
         const [split] = tally(same, (stones) => [JSON.stringify(stones)])
@@ -301,15 +308,14 @@ function usualBuild(way: HeroWay, played: readonly Played[], catalog: PieceCatal
 }
 
 /**
- * The usual build of each way the hero is played, the most common way first. A way only one player takes is left out
- * beside a more common one, and where every way has a single player all are added up together.
+ * The players of each way the hero is played, the most common way first. A way only one player takes is left out beside
+ * a more common one, and where every way has a single player all are added up together.
  */
-export function usualBuilds(markets: readonly MarketBuilds[], catalog: PieceCatalog): UsualBuild[] {
+function waysPlayed(markets: readonly MarketBuilds[], catalog: PieceCatalog): (readonly [HeroWay, Played[]])[] {
   // Builds of equal content come once with every place they hold; each place is one player.
   const played = markets.flatMap(({ builds }) =>
     builds.flatMap((build) => build.positions.map((): Played => ({ build }))),
   )
-  if (!played.length) return []
   const ways = new Map<HeroWay, Played[]>()
   for (const entry of played) {
     const way = wayOf(entry.build, catalog)
@@ -317,6 +323,31 @@ export function usualBuilds(markets: readonly MarketBuilds[], catalog: PieceCata
   }
   const ordered = [...ways].sort(([, a], [, b]) => b.length - a.length)
   const common = ordered.filter(([, entries]) => entries.length >= 2)
-  if (!common.length) return [usualBuild(ordered[0]![0], played, catalog)]
-  return common.map(([way, entries]) => usualBuild(way, entries, catalog))
+  return common.length ? common : ordered.slice(0, 1).map(([way]) => [way, played] as const)
+}
+
+/** The usual build of each way the hero is played, the most common way first. */
+export function usualBuilds(markets: readonly MarketBuilds[], catalog: PieceCatalog): UsualBuild[] {
+  return waysPlayed(markets, catalog).map(([way, played]) => usualBuild(way, played, catalog))
+}
+
+/**
+ * The arcana of all ways together, colour by colour. Ways mostly share their stones, so a colour they fill alike is told
+ * once for everyone, and only the others for each way.
+ */
+export function usualColors(markets: readonly MarketBuilds[], catalog: PieceCatalog): ColorLine[] {
+  const ways = waysPlayed(markets, catalog).map(([way, played]) => ({
+    way,
+    of: played.length,
+    colors: usualArcana(played, catalog),
+  }))
+  const everyone = waysPlayed(markets, catalog).flatMap(([, played]) => played)
+  return usualArcana(everyone, catalog).map((all) => {
+    const fills = ways.flatMap(({ way, of, colors }) => {
+      const own = colors.find((entry) => entry.color === all.color)
+      return own ? [{ ...own, way, of }] : []
+    })
+    const alike = new Set(fills.map((fill) => kindsOf(fill.stones))).size === 1
+    return { color: all.color, fills: alike ? [{ ...all, way: null, of: everyone.length }] : fills }
+  })
 }

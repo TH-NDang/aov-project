@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { usualBuilds, type MarketBuilds, type PieceCatalog } from "../src/lib/usual-build.ts"
+import { usualBuilds, usualColors, type MarketBuilds, type PieceCatalog } from "../src/lib/usual-build.ts"
 import type { PublicBuild } from "../src/lib/hero-api.ts"
 
 const GROUPS: Record<string, string> = {
@@ -234,4 +234,34 @@ test("the most common talent is the usual one, and one a single player takes is 
 
   assert.deepEqual(swaps([usual!.spell!]), ["flicker < sprint 2"])
   assert.equal(usual!.build.spellCode, "flicker")
+})
+
+test("a colour every way fills alike is told once, another for each way", () => {
+  const jungle = { spell: "trung-tri" }
+  const markets = [
+    market(
+      "VN",
+      build(SIX, { arcana: "red-crit*10,green-speed*10", places: [1, 2, 3] }),
+      build(SIX, { ...jungle, arcana: "red-crit*10,green-armour*10", places: [4, 5] }),
+    ),
+  ]
+  const lines = usualColors(markets, catalog)
+
+  assert.deepEqual(
+    lines.map(({ color, fills }) => [
+      color,
+      fills.map(({ way, of, players, stones }) => [way, players, of, stones[0]!.id]),
+    ]),
+    [
+      ["red", [[null, 5, 5, "red-crit"]]],
+      [
+        "green",
+        [
+          ["LANE", 3, 3, "green-speed"],
+          ["JUNGLE", 2, 2, "green-armour"],
+        ],
+      ],
+    ],
+  )
+  assert.deepEqual(usualColors([], catalog), [])
 })
