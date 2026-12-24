@@ -248,50 +248,27 @@
 .wiki-map-board[data-figures] .wiki-map-marker[data-later]::after {
   inset: -7px -7px -7px -2px;
 }
-/* It hangs beside the spot, so its line runs aslant: down to where the monster will stand, in a ring on the ground. */
+/* It hangs beside the spot, so its line runs aslant: as thin as that of every icon, down to where the monster will stand. */
 .wiki-map-marker[data-later] .wiki-map-marker-stem,
 .wiki-map-board[data-figures] .wiki-map-marker[data-later] .wiki-map-marker-stem {
   --across: calc(var(--marker) * -0.5 - 16px);
   --down: calc(var(--stem, 0px) - 22px);
-  --lean: atan2(var(--down), var(--across));
   top: 20px;
   left: 14px;
   width: hypot(var(--across), var(--down));
-  height: 2.5px;
-  background: repeating-linear-gradient(to left, currentcolor 0 7px, transparent 7px 11px);
-  color: var(--aov-text);
-  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px rgb(0 0 0 / 0.8));
-  rotate: var(--lean);
+  height: 1px;
+  background: linear-gradient(to right, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.95));
+  rotate: atan2(var(--down), var(--across));
   transform-origin: 0 0;
-}
-.wiki-map-marker[data-later] .wiki-map-marker-stem::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 100%;
-  width: calc(var(--stem, 0px) * 0.95);
-  height: calc(var(--stem, 0px) * 0.5);
-  border: 2px dashed;
-  border-radius: 50%;
-  /* The far side of the ring runs behind what stands in it. */
-  mask: linear-gradient(rgb(0 0 0 / 0.25) 30%, #000 60%);
-  translate: -50% -50%;
-  rotate: calc(-1 * var(--lean));
 }
 .wiki-map-marker[data-later] .wiki-map-marker-stem::after,
 .wiki-map-board[data-figures] .wiki-map-marker[data-later] .wiki-map-marker-stem::after {
   display: block;
-  top: 0;
-  bottom: auto;
-  left: 100%;
-  width: 10px;
-  height: 10px;
-  border: solid;
-  border-width: 3px 3px 0 0;
-  border-radius: 0;
-  background: none;
-  translate: -90% -50%;
-  rotate: 45deg;
+  bottom: -2px;
+  left: calc(100% - 2.5px);
+  width: 5px;
+  height: 5px;
+  background: #fff;
 }
 .wiki-map-marker[data-later] .wiki-map-marker-face,
 .wiki-map-board[data-figures] .wiki-map-marker[data-later] .wiki-map-marker-face {
@@ -323,10 +300,4 @@
 }
 .wiki-map-marker[data-later]:is([aria-pressed="true"], [data-glow]) .wiki-map-marker-face {
   border-color: var(--aov-accent);
-}
-.wiki-map-marker[data-later]:is([aria-pressed="true"], [data-glow]) .wiki-map-marker-stem,
-.wiki-map-board[data-figures]
-  .wiki-map-marker[data-later]:is([aria-pressed="true"], [data-glow])
-  .wiki-map-marker-stem {
-  color: var(--aov-accent);
 }

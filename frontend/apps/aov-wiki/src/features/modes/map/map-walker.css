@@ -54,13 +54,15 @@
   /* It comes past other names, so it covers them. */
   background: rgb(11 15 18 / 0.82);
   color: var(--aov-text);
-  translate: -50% calc(-100% - var(--marker) * 0.7);
+  /* Beside the icon: over it, the sign of what comes to a pit later would lie on the name. */
+  translate: calc(var(--marker) * 0.7 + 2px) -50%;
 }
 .wiki-map-walker-name[data-dim] {
   opacity: 0.18;
 }
 .wiki-map-walker-name[data-note] {
   z-index: 4;
+  translate: -50% calc(-100% - var(--marker) * 0.7);
   padding: 3px 8px;
   border: 1px solid color-mix(in srgb, var(--wiki-edge-bright) 70%, transparent);
   border-radius: var(--aov-radius-control);
