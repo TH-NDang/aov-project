@@ -34,11 +34,29 @@ class TournamentContentJsonTest {
 
     @Test
     void aSnapshotKeepsItsDraftingFlagOnlyWhileTheDraftIsUnderWay() {
-        var drafting = new TournamentContent.PublishedGame(null, null, null, null, null, null, null, null, null, true);
-        var done = new TournamentContent.PublishedGame(null, null, null, null, null, null, null, null, null, false);
+        var drafting = new TournamentContent.PublishedGame(null, null, null, null, null, null, null, null, null, true,
+                null);
+        var done = new TournamentContent.PublishedGame(null, null, null, null, null, null, null, null, null, false,
+                null);
 
         assertThat(json.readTree(json.writeValueAsString(drafting)).path("drafting").asBoolean()).isTrue();
         assertThat(json.readTree(json.writeValueAsString(done)).has("drafting")).isFalse();
+    }
+
+    @Test
+    void aSnapshotNamesPlayersByTheirTournamentNameOnlyWhereTheyHaveOne() {
+        var player = java.util.UUID.randomUUID();
+        var named = new TournamentContent.PublishedGame(null, null, null, null, null, null, null, null, null, false,
+                java.util.Map.of(player, "JDust"));
+        var plain = new TournamentContent.PublishedGame(null, null, null, null, null, null, null, null, null, false,
+                null);
+        var older = json.readValue("{\"id\":\"" + java.util.UUID.randomUUID() + "\"}",
+                TournamentContent.PublishedGame.class);
+
+        assertThat(json.readTree(json.writeValueAsString(named)).path("shownNames").path(player.toString())
+                .asString()).isEqualTo("JDust");
+        assertThat(json.readTree(json.writeValueAsString(plain)).has("shownNames")).isFalse();
+        assertThat(older.shownNames()).isEmpty();
     }
 
     @Test

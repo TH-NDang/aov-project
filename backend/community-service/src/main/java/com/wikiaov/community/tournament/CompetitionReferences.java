@@ -18,6 +18,14 @@ public interface CompetitionReferences {
 
     long identityReferences(Subject subject, UUID id);
 
+    /**
+     * The references of {@link #identityReferences} that are no publication. A publication never changes, so after a
+     * merge has moved every other reference of a player to the profile that stays, only these keep it from the trash.
+     */
+    default long editorialIdentityReferences(Subject subject, UUID id) {
+        return identityReferences(subject, id);
+    }
+
     long mediaReferences(UUID id);
 
     /** One entry per record and image it names, in one read, so a whole image list can be answered at once. */
