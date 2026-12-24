@@ -48,6 +48,11 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   bên kia không bao giờ có lính để bắn, và chủ dự án tưởng trụ xanh bị lỗi. Thẻ của vai không có lựa chọn này, vì chỉ vai có đường
   lính mới có nên năm vai mở ra không giống nhau. Lính của bên đẩy đi tiếp và gặp đợt sau của địch, xa nhất là tới trụ địch còn đứng
   hoặc tới nhà, nên mất thêm trụ là chỗ gặp nhau lùi thêm. Đoạn đường hai phe có thể gặp nhau được tô sáng.
+- **Dấu chỗ giao lấy từ lính đang đi** (24/12/2026, chủ dự án thấy chỗ giao bị lệch). Trước đó dấu và nhãn tính bằng một công thức
+  riêng, đặt ở trụ mà bên đẩy tới được, trong khi lính trên bản đồ giao ở giữa đường rồi bên thắng mới đi vào trụ. Nay
+  `map-fights.ts` cho lính của từng đường đi thử 66 giây kể từ đợt gần nhất rồi đọc lại chỗ hai phe đánh nhau, nên dấu không thể lệch
+  với hình. Một đường có thể có hai chỗ giao. Nhãn nói bên đẩy giao trong trụ, giao trước trụ, chỉ vào tầm trụ sau khi thắng ở giữa
+  đường, hay đã tới nhà. Mỗi nhà chỉ có một nhãn dù cả ba đường cùng tới.
 - **Mỗi đường một tốc độ lính** (24/12/2026). Chủ dự án nhớ rằng có bên lính đi nhanh hơn, nên khi chỉ còn trụ trong thì bên đó giao
   trong trụ, bên chậm giao ngoài trụ. Đo từng đợt lính trên bản đồ nhỏ của năm trận thao trường: hai phe đi như nhau (trung bình
   lệch dưới 0,2 giây), nhưng lính đường giữa tới giữa đường sớm hơn đường biên 0,6 tới 0,7 giây và từ phút 12 sớm hơn 2 giây. Trước đó
@@ -151,7 +156,8 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - `apps/aov-wiki/tests/relief-view.test.ts`, `relief-ground.test.ts`, `map-model.test.ts`: máy quay, địa hình, hình của mọi
   đối tượng.
 - `apps/aov-wiki/tests/map-layer-model.test.ts`: các nhóm và mục của bộ lọc, đếm vị trí, boss đi tuần tách khỏi hang của nó.
-- `packages/ui/tests/map-waves.test.mjs`: giờ ra lính, thành phần từng đợt, phá và dựng trụ, chỗ gặp nhau theo trụ, bên đẩy đường và tốc độ của đường, quái nào đã tới giờ.
+- `packages/ui/tests/map-waves.test.mjs`: giờ ra lính, thành phần từng đợt, tốc độ của từng đường, phá và dựng trụ, đoạn đường có thể giao, quái nào đã tới giờ.
+- `packages/ui/tests/map-fights.test.mjs`: chỗ giao đọc từ lính đang đi: giữa đường khi hai bên cân nhau hoặc còn trụ ngoài, sâu hơn khi mất trụ, lính siêu cấp ép tới đâu.
 - `packages/ui/tests/map-march.test.mjs`: lính đi, dừng, đánh và gục; chỗ giao theo số đo của giải; chạy tiếp từ trạng thái cũ.
 - `packages/ui/tests/map-patrol.test.mjs`: boss ra cổng, nhảy, đi bộ, quay đầu; cùng một giờ luôn ra cùng một chỗ.
 - `packages/ui/tests/map-grounds.test.mjs`, `map-territory.test.mjs`: bề rộng đường theo vách đá, chỗ dừng trước nhà, chỗ đặt

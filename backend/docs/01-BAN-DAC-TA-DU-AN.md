@@ -2757,9 +2757,10 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   phe trên mỗi đường, hoặc nhà chính khi mất hết trụ, bắn con lính địch gần nhất trong vòng. Vòng đó hiện trên bản đồ và tắt được
   ở mục “Vùng trụ bắn”. Không còn trụ nào thì lính đi tới tận nhà chính.
 - Đẩy đường (24/12/2026): người đọc chọn cho từng đường, hoặc cả ba đường một lượt, là phe xanh đẩy, phe đỏ đẩy hay không phe nào.
-  Tướng của phe đẩy dọn lính địch, nên lính của phe đó đi tiếp tới trụ địch còn đứng, hết trụ thì tới nhà địch. Đợt sau của địch
-  (30 giây một đợt) ra tới trước khi lính kịp vào trụ thì hai bên giao trước trụ: khi chỉ còn trụ trong, hai đường biên giao trước trụ
-  tới phút 15, còn đường giữa giao trong trụ từ phút 12.
+  Tướng của phe đẩy dọn lính địch, nên lính của phe đó đi tiếp tới trụ địch còn đứng, hết trụ thì tới nhà địch. Còn trụ ngoài thì hai
+  đợt lính vẫn giao ở giữa đường, bên thắng rồi mới vào tầm trụ. Mất trụ ngoài thì một đường có thể có hai chỗ giao: gần trụ kế tiếp và
+  giữa đường. Chỉ còn trụ trong thì hai đường biên giao trước trụ tới phút 15, còn đường giữa giao trong trụ từ phút 12. Dấu và nhãn
+  chỗ giao trên bản đồ lấy từ chính lính đang mô phỏng.
 - Hình của đường và khu vực (24/12/2026): Wiki vẽ khu vực theo `outline`, hai hình cạnh nhau chung một viền cong; còn đường theo `path` với bề rộng đo tới `terrain` loại
   `WALL` hoặc `JUNGLE` gần nhất (tối đa 4,8 đơn vị mỗi bên), dừng ở mép khu vực có nhà chính. Đi rừng và trợ thủ
   không có hình đường. Bấm vào tên khu vực trên bản đồ là mở thẻ của khu vực đó.
