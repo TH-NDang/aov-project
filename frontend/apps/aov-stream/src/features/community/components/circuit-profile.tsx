@@ -23,7 +23,7 @@ import { championBanners } from "../../../lib/season-map"
 import { competitionChampion } from "../../../lib/champion-model"
 import { seasonName } from "../../../lib/season-name"
 import { circuitIdOf } from "../../../lib/directory-model"
-import { competitionCatalogQuery } from "../../../lib/tournament-api"
+import { competitionCardsQuery } from "../../../lib/tournament-api"
 import { CircuitHonours } from "./circuit-honours"
 import { Crest } from "../../../components/crest"
 import { StreamHead } from "../../../components/stream-head"
@@ -43,7 +43,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
   const history = distinctHistory(content.history)
   // The overview lists the seasons, so `?tab=seasons` and any other unknown tab open it.
   const tab = params.get("tab") === "history" && history.length ? "history" : "overview"
-  const catalog = useQuery(competitionCatalogQuery)
+  const catalog = useQuery(competitionCardsQuery)
   const views = (catalog.data ?? []).filter((view) => circuitIdOf(view) === profile.id)
   const published = useQuery(referenceNamesQuery).data?.items
   const seasonCount = views.filter((view) => !view.content.tournament.parentTournamentId).length

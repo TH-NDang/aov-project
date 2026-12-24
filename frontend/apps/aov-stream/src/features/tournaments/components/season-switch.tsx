@@ -15,7 +15,7 @@ import { competitionChampion } from "../../../lib/champion-model"
 import { competitionStatus } from "../../../lib/competition-model"
 import { circuitIdOf, seasonRows, type SeasonRow } from "../../../lib/directory-model"
 import { seasonName, shortCompetitionName } from "../../../lib/season-name"
-import { competitionCatalogQuery } from "../../../lib/tournament-api"
+import { competitionCardsQuery } from "../../../lib/tournament-api"
 import { useRestOpen } from "../../../lib/use-rest-open"
 import { useTeamWord } from "../../../lib/use-team-word"
 import { Tip } from "../../../components/stream-tip"
@@ -34,7 +34,7 @@ export function SeasonSwitch({ view, bare = false }: { view: CompetitionView; ba
   const [params] = useSearchParams()
   const rest = useRestOpen()
   // The seasons are read when they are asked for.
-  const catalog = useQuery({ ...competitionCatalogQuery, enabled: rest.open })
+  const catalog = useQuery({ ...competitionCardsQuery, enabled: rest.open })
   const circuit = circuitIdOf(view)
   const { tournament } = view.content
   // The page's head names it whole just below; the bar above it keeps it short.

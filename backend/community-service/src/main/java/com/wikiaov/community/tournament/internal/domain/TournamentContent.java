@@ -343,6 +343,13 @@ public final class TournamentContent {
                 LocalDate endsOn, String sourceUrl, String note) {
             this(code, name, region, year, startsOn, endsOn, sourceUrl, note, null, null, null, null, null, null);
         }
+
+        /** As a list shows it, with these lines of the final table: without its note, awards, links, crew and staff. */
+        public Tournament listed(List<TournamentPlacement> lines) {
+            return new Tournament(code, name, region, year, startsOn, endsOn, null, null, logoUrl, tier,
+                    competitionType, venueMode, status, result, localCurrency, lines, null, null, parentTournamentId,
+                    null, null, logoDarkUrl, coverUrl, videosLost);
+        }
     }
 
     public enum TournamentTier {

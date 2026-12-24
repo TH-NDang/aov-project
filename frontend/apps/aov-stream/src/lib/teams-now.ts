@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import type { CompetitionParticipant, CompetitionView } from "@aov/community-contracts"
 import { competitionStatus } from "./competition-model"
 import { teamEnds } from "./podium"
-import { competitionCatalogQuery } from "./tournament-api"
+import { competitionCardsQuery } from "./tournament-api"
 
 /** Where a team stands in a competition under way: still in it, or put out of it already. */
 export type TeamNow = { view: CompetitionView; still: boolean }
@@ -31,7 +31,7 @@ export function teamsNow(views: readonly CompetitionView[], now = Date.now()): M
  * failed, so a list ordered by it does not jump when it comes.
  */
 export function useTeamsNow() {
-  const catalog = useQuery(competitionCatalogQuery)
+  const catalog = useQuery(competitionCardsQuery)
   const teams = useMemo(() => teamsNow(catalog.data ?? []), [catalog.data])
   return { teams, ready: !catalog.isPending }
 }

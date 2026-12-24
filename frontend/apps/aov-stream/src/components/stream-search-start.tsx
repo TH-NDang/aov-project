@@ -10,7 +10,7 @@ import { participantPath } from "../lib/participant-model"
 import { forgetSearches, readRecentSearches } from "../lib/recent-searches"
 import { leadingCompetitions } from "../lib/search-model"
 import { shortCompetitionName } from "../lib/season-name"
-import { competitionCatalogQuery, participantsQuery } from "../lib/tournament-api"
+import { competitionCardsQuery, participantsQuery } from "../lib/tournament-api"
 import { Tip } from "./stream-tip"
 import "./stream-search-start.css"
 
@@ -49,7 +49,7 @@ export function StreamSearchStart({
 }) {
   const { text } = useStreamLocale()
   const [recent, setRecent] = useState(readRecentSearches)
-  const catalog = useQuery(competitionCatalogQuery)
+  const catalog = useQuery(competitionCardsQuery)
   const teams = useInfiniteQuery(participantsQuery("TEAM", "", CRESTS))
   const competitions = useMemo(() => leadingCompetitions(catalog.data ?? [], TILES), [catalog.data])
   const teamItems = teams.data?.pages[0]?.items.slice(0, CRESTS) ?? []

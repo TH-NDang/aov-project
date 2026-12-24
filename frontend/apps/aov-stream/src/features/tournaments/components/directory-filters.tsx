@@ -89,7 +89,6 @@ export function useDirectorySchedule(data: CompetitionView[] | undefined, filter
   const now = useNow()
   const near = narrowed.filter(({ match }) => Math.abs(Date.parse(match.scheduledAt || "") - now) < AROUND)
   return {
-    schedule,
     switchable,
     scope,
     fixtures: scheduleParts(day ? narrowed.filter((entry) => scheduleDay(entry, timeZone) === day) : narrowed),
