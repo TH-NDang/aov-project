@@ -71,7 +71,7 @@ function registryFields(kind: EditorKind): Field[] {
       { key: "coverUrl", label: "Đường dẫn ảnh bìa", type: "url" },
       {
         key: "tier",
-        label: "Phân hạng theo nguồn",
+        label: "Phân hạng",
         group: "extra",
         options: Object.entries(TOURNAMENT_TIERS).map(([id, name]) => ({ id, name })),
       },

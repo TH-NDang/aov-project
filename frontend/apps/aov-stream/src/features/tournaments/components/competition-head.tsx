@@ -11,7 +11,7 @@ import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionRegionName } from "../../../lib/competition-filters"
-import { codeName, competitionStatus, TIER_NAMES } from "../../../lib/competition-model"
+import { codeName, competitionStatus, TIER_MEANINGS, TIER_NAMES } from "../../../lib/competition-model"
 import { prizeMoney } from "../../../lib/prize-model"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { PhaseMeter, type StageDoor } from "./phase-meter"
@@ -139,7 +139,7 @@ export function CompetitionHead({
                 </Tip>
               )}
               {tier && (
-                <Tip label={text("Cấp của giải đấu", "Tournament tier")}>
+                <Tip label={codeName(TIER_MEANINGS, tournament.tier, text)}>
                   <span>
                     <TierEmblem tier={tournament.tier} size={20} label={tier} />
                     <span aria-hidden="true">{tier}</span>
