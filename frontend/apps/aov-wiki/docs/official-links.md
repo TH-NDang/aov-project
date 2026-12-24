@@ -13,7 +13,9 @@
 - Mạng xã hội liệt kê **mọi tài khoản đang dùng**, cả tài khoản riêng cho giải đấu hoặc cộng đồng (chủ dự án, 24/12/2026);
   tên ghi rõ loại ("YouTube giải đấu"). Tài khoản mà trang của Garena không dẫn tới thì phải có dấu xác minh của mạng xã
   hội và mang tên game: ba tài khoản TikTok của Thái Lan, Đài Loan và Indonesia thuộc loại này. Threads đi theo Instagram
-  cùng tên. Tài khoản giải đấu có thể nằm thêm trong mục Giải đấu; lượt kiểm tra chỉ mở mỗi địa chỉ một lần.
+  cùng tên. Ở Việt Nam, **Cao Thủ Liên Quân** là kênh tin giải đấu chính thức: trang Facebook do Garena quản lý, và
+  các bài giải đấu trên trang chủ dẫn tới Facebook, hai tài khoản TikTok và Threads của kênh. Tài khoản giải đấu có thể
+  nằm thêm trong mục Giải đấu; lượt kiểm tra chỉ mở mỗi địa chỉ một lần.
 - Chỉ Việt Nam có hai kênh YouTube, mô tả video của kênh giải đấu nói rõ như vậy. Thái Lan và Đài Loan
   phát giải ngay trên kênh của game, Indonesia cũng chỉ có một kênh (tìm trên YouTube ngày 24/12/2026: không có kênh
   Garena nào khác có dấu xác minh).
@@ -41,6 +43,7 @@ Những trang đã xem và không đưa vào (23 và 24/12/2026):
 | `redeem.rov.in.th` | Trang nhập mã của Thái Lan, Instagram chính thức dẫn tới; chỉ mở theo sự kiện, đang báo hết hạn |
 | Trang nhập giftcode của Indonesia | Không tìm thấy trang chính thức nào |
 | Discord "Garena Liên Quân Mobile" (`discord.gg/lqm`) | Tự ghi là chính thức nhưng không có dấu xác minh, chưa thấy trang nào của Garena dẫn tới |
+| Instagram `caothulienquan.official` | Tài khoản đang để riêng tư |
 | Discord "RoV MVP Club" | Link mời trên trang của Garena Thái Lan không còn dùng được |
 | `facebook.com/garena.aov` | Trang chủ Indonesia có dẫn tới, nhưng là trang của Malaysia và Singapore |
 
