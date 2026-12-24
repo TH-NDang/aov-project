@@ -1441,6 +1441,9 @@ cặp nào cùng ngồi trong một ván.
   [{id,code,nickname,country}], tối đa 5 hồ sơ.
 - Người trùng tên thật thì gửi lại với `?allowSameName=true`. Hồ sơ không có quốc gia không bị kiểm tra.
 - Sửa hồ sơ không kiểm tra; hồ sơ do page cộng đồng tạo cũng không, vì page đã chọn hồ sơ của mình.
+- Trang cá nhân đã công bố trả thêm `historyTeams`: đội đứng sau từng trang đội mà bước sự nghiệp nối tới. Phần lớn trang
+  đội chưa công bố nên `/pages/{id}` của chúng trả 404; Stream mở đội theo địa chỉ trong danh sách tên công khai
+  (`/teams/{id}`), và để chữ thường khi không có đội đó ở giải nào.
 - Script nhập phải tra hồ sơ có sẵn theo tên và quốc gia trước, và coi 409 là "đã có", không thêm hậu tố để tạo mới.
 
 ### Gộp hai hồ sơ của một người

@@ -234,7 +234,14 @@ function Profile({ profile }: { profile: CommunityProfile }) {
   const individual = isIndividualProfile(profile.kind)
   const organization = profile.kind === "ORGANIZATION"
   const stints = individual
-    ? careerStints({ history, seasons: career?.seasons, links, groups: achievements, player })
+    ? careerStints({
+        history,
+        teamsByPage: profile.historyTeams,
+        seasons: career?.seasons,
+        links,
+        groups: achievements,
+        player,
+      })
     : []
   // A player's head keeps the colours they last played in; a coach or a caster wears only a team they are with now.
   const now = useNow()

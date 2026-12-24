@@ -205,6 +205,10 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
             + "where p.id in :ids and p.kind = PLAYER and p.entityId is not null")
     List<EntityRow> playersBehind(Collection<UUID> ids);
 
+    @Query("select p.id as id, p.entityId as entityId from PageRecord p "
+            + "where p.id in :ids and p.kind = TEAM and p.entityId is not null")
+    List<EntityRow> teamsBehind(Collection<UUID> ids);
+
     Optional<PageRecord> findByCode(String code);
 
     /** Native: looks for the member inside the jsonb roster. */
