@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.wikiaov.community.testsupport.DockerBacked;
 import com.wikiaov.community.testsupport.PostgresTestConfiguration;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.UUID;
@@ -12,10 +13,11 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * V062 joins the other teams an import split, moves the tournaments that stand with another team to their own team, and
- * has the careers of players and staff name the team that is left.
+ * has the careers of players and staff name the team that is left. V063 repairs the empty lists of the teams it founds.
  */
 @DockerBacked
 class MisplacedTeamsMigrationIntegrationTest {
@@ -30,6 +32,7 @@ class MisplacedTeamsMigrationIntegrationTest {
     private static final UUID SERIES_B = UUID.randomUUID();
     private static final UUID JAPANESE = UUID.randomUUID();
     private static final UUID VIETNAMESE = UUID.randomUUID();
+    private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final PostgreSQLContainer DATABASE = PostgresTestConfiguration.create();
 
     @BeforeAll
@@ -47,6 +50,7 @@ class MisplacedTeamsMigrationIntegrationTest {
         event(SERIES_B, "arena-of-glory-series-b-2022-spring");
         match(WORLD_CUP, Z9, SMG_BRACKET);
         match(SERIES_B, Z9, AKT);
+        plan(SERIES_B, Z9);
         player(JAPANESE);
         player(VIETNAMESE);
         line(WORLD_CUP, JAPANESE);
@@ -74,6 +78,23 @@ class MisplacedTeamsMigrationIntegrationTest {
         assertThat(value("SELECT content->>'country' FROM tournament.team WHERE id='" + WOLVES + "'")).isEqualTo("VN");
         assertThat(value("SELECT count(*) FROM community.page WHERE kind='TEAM' AND entity_id='" + WOLVES + "'"))
                 .isEqualTo("1");
+    }
+
+    @Test
+    void theServiceCanReadATeamTheMigrationFounded() throws SQLException {
+        var founded = JSON.readValue(value("SELECT content FROM tournament.team WHERE id='" + WOLVES + "'"),
+                TournamentContent.Team.class);
+        assertThat(founded.name()).isEqualTo("Wolves Esports");
+        assertThat(founded.aliases()).isEmpty();
+        assertThat(founded.formerLogos()).isEmpty();
+    }
+
+    @Test
+    void theCopiesOfAPlanHoldTheFoundedTeamWithLists() throws SQLException {
+        var copied = JSON.readValue(value("SELECT published_snapshot#>'{teams," + WOLVES + "}'"
+                + " FROM tournament.competition_plan WHERE id='" + SERIES_B + "'"), TournamentContent.Team.class);
+        assertThat(copied.aliases()).isEmpty();
+        assertThat(copied.formerLogos()).isEmpty();
     }
 
     @Test
@@ -129,6 +150,14 @@ class MisplacedTeamsMigrationIntegrationTest {
         execute("INSERT INTO tournament.series (id,version,code,name,content,created_at,updated_at,edited_by) VALUES ('"
                 + id + "',0,'" + id + "','x','{\"tournamentId\":\"" + event + "\",\"teamAId\":\"" + a
                 + "\",\"teamBId\":\"" + b + "\"}',now(),now(),'import')");
+    }
+
+    private static void plan(UUID event, UUID entrant) throws SQLException {
+        execute("INSERT INTO tournament.competition_plan (id,version,content,published_snapshot,published_at,updated_at,"
+                + "edited_by) VALUES ('" + event + "',0,'{\"entrants\":[{\"teamId\":\"" + entrant
+                + "\"}]}','{\"teams\":{\""
+                + entrant
+                + "\":{\"code\":\"z9-gaming\",\"name\":\"Z9 Gaming\",\"aliases\":[]}}}',now(),now(),'import')");
     }
 
     private static void player(UUID id) throws SQLException {
