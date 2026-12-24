@@ -61,8 +61,7 @@
   opacity: 0.18;
 }
 .wiki-map-walker-name[data-note] {
-  z-index: 4;
-  translate: -50% calc(-100% - var(--marker) * 0.7);
+  z-index: 6;
   padding: 3px 8px;
   border: 1px solid color-mix(in srgb, var(--wiki-edge-bright) 70%, transparent);
   border-radius: var(--aov-radius-control);
@@ -72,5 +71,9 @@
 @media (max-width: 899.98px) {
   .wiki-map-walker-name:not([data-note]) {
     display: none;
+  }
+  /* The river ends near the edge, where a narrow board has no room beside the icon. */
+  .wiki-map-walker-name[data-note] {
+    translate: -50% calc(-100% - var(--marker) * 0.7);
   }
 }
