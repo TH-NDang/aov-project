@@ -18,6 +18,7 @@ import type { SkinBadge, SkinEntry } from "../lib/skin-api"
 import { badgePass } from "../lib/battle-pass"
 import { SkinIcon } from "./skin-icon"
 import { SkinMarketFacts } from "./skin-markets"
+import { SkinNameMark } from "./skin-name-mark"
 import { SkinPassReward, useSkinPassReward } from "./skin-pass-level"
 import { releaseDateName } from "./release-names"
 import { WikiIcon } from "./wiki-icon"
@@ -428,7 +429,10 @@ export function SkinPreview({
               {outdated && <OutdatedNotice reason={outdated} />}
               <div className="wiki-edit-heading wiki-skin-preview-heading">
                 <div className="wiki-skin-preview-title">
-                  <DialogTitle>{skin.name}</DialogTitle>
+                  <div className="wiki-skin-preview-name">
+                    <DialogTitle>{skin.name}</DialogTitle>
+                    <SkinNameMark skin={skin} />
+                  </div>
                   {canStep && (
                     <span className="wiki-skin-preview-count" aria-live="polite">
                       <span className="sr-only">{skin.name}: </span>

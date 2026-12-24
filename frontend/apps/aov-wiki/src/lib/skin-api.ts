@@ -48,6 +48,8 @@ export interface SkinEntry {
   heroHead?: HeroMedia
   skinKey: string
   name: string
+  /** The game's name the Wiki translated `name` from; absent for a name the game gives itself. */
+  translatedFrom?: string | null
   actualLocale: string
   rarityCode?: string
   badge?: SkinBadge
@@ -101,7 +103,7 @@ export function skinCatalogQuery(scope: WikiCatalogScope) {
       }
     },
     // The largest catalog of the wiki; IndexedDB keeps it whole for the next visit.
-    meta: { storedAnswer: "wiki-skins@4" },
+    meta: { storedAnswer: "wiki-skins@5" },
     staleTime: 60_000,
     retry: 1,
   })

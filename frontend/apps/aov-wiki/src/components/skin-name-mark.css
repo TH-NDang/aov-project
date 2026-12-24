@@ -1,0 +1,21 @@
+/* The mark of a name the Wiki translated, on the line of the name's last word. */
+.wiki-skin-name-mark {
+  position: relative;
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  place-items: center;
+  vertical-align: middle;
+  border-radius: var(--aov-radius-control);
+  color: var(--aov-text-soft);
+}
+/* A finger gets more room than the mark takes. */
+.wiki-skin-name-mark::after {
+  position: absolute;
+  inset: -10px;
+  content: "";
+}
+.wiki-skin-name-mark:hover {
+  color: var(--aov-text);
+}
