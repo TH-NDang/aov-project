@@ -23,8 +23,8 @@ export const GRAND = "linh-sieu-cap-cuong-hoa"
 
 /**
  * How long a wave takes from its base to the middle of a side lane and of the middle lane, from each time of the match
- * on, in seconds. Both sides walk alike, and those of the middle lane get ahead from minute 12 (fitted to every wave of
- * four matches in training mode, 24/12/2026; two AIC 2026 games lie within it).
+ * on, in seconds. Both sides walk alike, and those of the middle lane get ahead from minute 12 (fitted to the waves of
+ * five matches in training mode, 24/12/2026; two AIC 2026 games lie within it).
  */
 const HALF_WAY: readonly (readonly [from: number, side: number, middle: number])[] = [
   [0, 21.9, 21.2],
