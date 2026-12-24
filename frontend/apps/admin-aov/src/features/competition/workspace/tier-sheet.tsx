@@ -11,7 +11,7 @@ import { NativeSelect } from "@/components/native-select"
 import { TIER_LABELS } from "@/features/esports/model/labels"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { TOURNAMENT_TIERS } from "@/features/tournaments/components/tournament-metadata"
-import { Notice, Progress, type Workspace } from "./parts"
+import { Notice, type Workspace } from "./parts"
 import { SheetSection, SideSheet } from "./side-sheet"
 
 const TAG = "vi-VN"
@@ -42,14 +42,13 @@ function Points({ score }: { score: TierScore }) {
       )}
       <ul className="grid gap-4 px-5 pb-5">
         {score.parts.map(({ criterion, points, most }) => (
-          <li key={criterion} className="grid gap-1.5">
+          <li key={criterion} className="grid gap-0.5">
             <span className="flex items-baseline justify-between gap-3">
               <span className="text-sm font-semibold">{criterionName(criterion, vietnamese)}</span>
               <span className="type-meta tabular-nums">
                 {points == null ? "Chưa tính" : `${points.toLocaleString(TAG)}/${most}`}
               </span>
             </span>
-            <Progress value={points ?? 0} total={most} />
             <span className="type-meta">{criterionReading(criterion, score.facts, vietnamese, TAG)}</span>
           </li>
         ))}
