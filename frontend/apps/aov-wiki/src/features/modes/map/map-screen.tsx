@@ -12,6 +12,7 @@ import {
   type Standing,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
+import { drawFrom, outcomes } from "@aov/ui/lib/map-draw"
 import { groundsOf } from "@aov/ui/lib/map-grounds"
 import { wayOf } from "@aov/ui/lib/map-patrol"
 import { contested, towerOf } from "@aov/ui/lib/map-waves"
@@ -113,6 +114,12 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const [look, setLook] = useState<MapLook>(looks[0]!)
   const end = timelineEnd(content.tempo)
 
+  // What the game picks at random: drawn once for the match the reader looks at, and anew whenever they come to its time.
+  const picks = useMemo(() => outcomes(content), [content])
+  const [draw, setDraw] = useState(() => drawFrom(picks, null))
+  const drawAgain = () => setDraw((last) => drawFrom(picks, last))
+  const isDrawn = ({ seconds }: TempoMoment) => seconds === draw?.head.firstSpawn?.seconds
+
   const at = params.get("at")
   const chosen = resolveRef(content, at)
   const moment = content.tempo.find((candidate) => String(candidate.seconds) === params.get("t")) ?? null
@@ -147,6 +154,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   // Once the reader has changed the lanes they watch those, so the marks of the match only pass by under the board.
   const playing = soldiers && towers.changed
   const matchClock = useMatchClock(content.tempo, end, (reached) => {
+    if (isDrawn(reached)) drawAgain()
     if ((playing || panel || sight.watch) && !chosen) return
     update({ t: String(reached.seconds) })
     // The mark opens by itself; while a place is being read instead, a note on the board says so.
@@ -252,6 +260,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     everything: showsAll,
     hidden,
     moment: shownMoment,
+    draw,
     chosen: opened && !opened.patrol ? opened.object : null,
     patrols: !!opened?.patrol,
     meets,
@@ -342,6 +351,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     // A running clock follows the reader's own match, so reading another mark leaves it alone.
     if (next && !running) matchClock.seek(next.seconds)
     if (chosen) close()
+    if (next && next !== moment && isDrawn(next)) drawAgain()
     setPanel(null)
     if (compact) setLayersOpen(false)
     update({ at: null, t: next ? String(next.seconds) : null })
@@ -352,6 +362,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
       content={content}
       images={images}
       moment={shownMoment}
+      draw={draw && shownMoment.seconds >= (draw.head.firstSpawn?.seconds ?? 0) ? draw : null}
+      onDraw={drawAgain}
       onStep={openMark}
       onPick={open}
       onClose={compact ? undefined : closeMoment}

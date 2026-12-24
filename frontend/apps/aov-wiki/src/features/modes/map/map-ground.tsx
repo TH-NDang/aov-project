@@ -207,7 +207,14 @@ export function MapGround({
       {callouts
         .filter((callout) => !callout.ref)
         .map((callout, index) => (
-          <circle key={index} className="wiki-map-callout-ring" cx={callout.x} cy={callout.y} r="3.4" />
+          <circle
+            key={index}
+            className="wiki-map-callout-ring"
+            data-other={callout.other || undefined}
+            cx={callout.x}
+            cy={callout.y}
+            r="3.4"
+          />
         ))}
     </svg>
   )

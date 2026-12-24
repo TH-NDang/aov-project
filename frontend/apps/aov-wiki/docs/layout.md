@@ -580,6 +580,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     của nó. Trên máy tính đó là dải thấp ở chân bàn bản đồ, và cả bản đồ thu lên phía trên dải (`below` của góc nhìn); trên điện thoại
     nó nằm ngay dưới thanh thời gian, không phải ngăn kéo, nên các mốc vẫn bấm được. Đóng bằng cách bấm lại mốc, bấm ra
     ngoài, phím Esc hoặc nút đóng (`use-dismiss.ts`).
+  - Boss ngẫu nhiên: mở mốc 15:00 (hoặc đồng hồ chạy qua đó) là rút một con ở một hang như một trận thật
+    (`packages/ui/src/lib/map-draw.ts`); hang kia trống, có vòng nét đứt "Hoặc ở đây". Dòng của con vừa ra có nhãn "Lần này". Nút hình
+    xúc xắc ở đầu dải rút lại, không bao giờ trùng lần trước. Mốc 20:00 giữ nguyên con đó. Khi hiện tất cả cùng lúc thì vẫn cho thấy mọi khả năng.
   - Thanh thời gian chiếm hết bề ngang còn lại. Trước nó là nút chạy nhỏ cùng tốc độ ("×1"), số giờ nằm ngay dưới nút, ngang hàng
     với giờ của các mốc.
   - Cuối hàng đó là nút "Tình huống lính" (`map-waves.tsx`), chỉ có hình con lính. Rê chuột vào là mở thẻ ngay trên nút, ở góc dưới

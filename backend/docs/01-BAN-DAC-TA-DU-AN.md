@@ -2743,6 +2743,9 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   số vị trí đang hiện, hoặc giờ ra khi chưa tới. Tắt một mục thì biểu tượng, hình 3D và đường đi tuần của nó cùng biến mất; vật thể
   đang mở hoặc được mốc giờ nhắc tới vẫn hiện. Vật thể cơ chế (`MECHANIC`) mỗi loại một mục, không có nhóm riêng. Dưới
   bản đồ không có danh sách: mọi vật thể, kể cả lính đang đi, đọc bằng cách bấm vào nó trên bản đồ. Lúc hiện đủ mọi thứ, tắt con quái đang chiếm một hang thì hang đó hiện con kế tiếp.
+- Boss ngẫu nhiên theo giờ trận (24/12/2026): khi bản đồ ở một giờ cụ thể, Wiki rút một con của họ boss có nhiều dạng ra cùng lúc (`firstSpawn` bằng
+  nhau) và một trong các `positions`, mỗi khả năng như nhau. Từ giờ đi tuần, con đi dọc sông chính là con đã rút. Kết quả chỉ nằm trên trang, không
+  lưu và không đưa vào địa chỉ.
 - Mô phỏng lính (23/12/2026): lính của hai phe đi dọc `path` của mỗi đường. Giờ ra đợt đầu và nhịp ra lấy từ
   `linh-can-chien` và `no-cong-thanh`; trụ của một đường là các vật thể `glyph` `TOWER` đứng cạnh `path` của nó. Phá một trụ là phá luôn
   các trụ đứng trước nó. Phe có một đường mất hết trụ thì mỗi đợt của phe kia ở đường đó có 1 `linh-sieu-cap` thay chỗ nỏ hoặc pháo

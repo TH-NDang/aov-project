@@ -1,10 +1,12 @@
 import { useMemo } from "react"
 import {
   CATEGORIES,
+  familyOf,
   isRandom,
   laterAt,
   markers,
   placeCallouts,
+  refOf,
   standingAt,
   standingTimes,
   type Category,
@@ -15,6 +17,7 @@ import {
   type Standing,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
+import { settled, type Draw } from "@aov/ui/lib/map-draw"
 import { comeBy, hasCome } from "@aov/ui/lib/map-presence"
 import { guards, meetings, opened, type Meeting, type WaveLane } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
@@ -58,6 +61,21 @@ function wordsOf(
     : [`Lính ${vi} ép tới đây`, `${en} pushes to here`]
 }
 
+/** A note of a mark once the game has picked: it names who has come, or says that its place was the other choice. */
+function pickedOut(
+  callout: PlacedCallout,
+  { head, form, spot }: Draw,
+  standings: readonly Standing[],
+  text: (vi: string, en: string) => string,
+): PlacedCallout {
+  const stands = standings.find(({ ref, object }) => ref === callout.ref && object === head)
+  // On its way it passes the notes of its gates, so its name must do.
+  if (stands?.patrol) return { ...callout, label: form.name }
+  if (stands) return { ...callout, label: text(`${form.name} ra ở đây`, `${form.name} spawns here`) }
+  const isIts = head.positions.some(({ key }) => key !== spot.key && callout.ref === refOf(head.code, key))
+  return isIts ? { ...callout, ref: null, label: text(...OR), other: true } : callout
+}
+
 /** What stands on the board at the time shown, and the notes over it. */
 export function useScene({
   content,
@@ -67,6 +85,7 @@ export function useScene({
   everything,
   hidden,
   moment,
+  draw,
   chosen,
   patrols,
   meets,
@@ -82,6 +101,8 @@ export function useScene({
   hidden: ReadonlySet<string>
   /** The open mark of the match. */
   moment: TempoMoment | null
+  /** What the game has picked in the match shown, where it picks at random. */
+  draw: Draw | null
   /** An object the reader has opened, which stands whatever the time is and whatever is turned off. */
   chosen: MapObject | null
   /** The reader has opened a monster on its way, so it walks whatever the time is. */
@@ -101,25 +122,41 @@ export function useScene({
   /** The time at which a thing must be there to be shown, or null when all of them are. */
   const by = everything ? null : lastOf(turns, time ?? 0)
   const monster = chosen?.category === "EPIC" ? chosen : null
+  // At a time of the match the pick has been made; who reads the card of one of its kinds sees that one come.
+  const pick = useMemo(() => {
+    if (!draw || age == null || age < (draw.head.firstSpawn?.seconds ?? 0)) return null
+    return monster && familyOf(content, draw.head).includes(monster) ? { ...draw, form: monster } : draw
+  }, [content, draw, age, monster])
 
   /** The big monsters by now, whatever the reader has turned off. */
   const all = useMemo(() => {
-    const now = standingAt(content, age, monster, { everything: by == null, patrols: by == null || patrols })
+    const either = standingAt(content, age, monster, { everything: by == null, patrols: by == null || patrols })
+    const now = pick ? settled(either, pick, age!) : either
     if (by == null) return now
     const come = new Set(comeBy(now, by))
     return now.filter((standing) => come.has(standing) || standing.patrol || standing.forms.includes(monster!))
-  }, [content, age, by, monster, patrols])
+  }, [content, age, by, monster, patrols, pick])
   /** The same, but while all of them show at once a monster turned off leaves its pit to the next one. */
   const coming = useMemo(() => {
     if (by != null) return all
     const without = new Set(hidden)
     if (monster) without.delete(monster.family ?? monster.code)
-    return standingAt(content, age, monster, { everything: true, without })
-  }, [content, age, by, all, monster, hidden])
+    const either = standingAt(content, age, monster, { everything: true, without })
+    return pick ? settled(either, pick, age!) : either
+  }, [content, age, by, all, monster, hidden, pick])
 
   const callouts = useMemo((): PlacedCallout[] => {
-    if (view === "tempo") return placeCallouts(content, moment?.callouts ?? [], coming)
+    if (view === "tempo") {
+      const placed = placeCallouts(content, moment?.callouts ?? [], coming)
+      return pick ? placed.map((callout) => pickedOut(callout, pick, coming, text)) : placed
+    }
     if (monster) {
+      if (pick?.form === monster && coming.some(({ object, patrol }) => object === pick.head && !patrol))
+        return pick.head.positions.map((spot) => {
+          const here = spot.key === pick.spot.key
+          const label = text(...(here ? EITHER : OR))
+          return { ref: here ? refOf(pick.head.code, spot.key) : null, x: spot.x, y: spot.y, label, other: !here }
+        })
       const its = coming.filter(({ forms, patrol }) => !patrol && forms.includes(monster))
       its.sort((a, b) => a.spot.x - b.spot.x)
       if (its.length < 2 || !isRandom(content, its[0]!.object)) return []
@@ -138,7 +175,7 @@ export function useScene({
       y: meeting.y,
       label: text(...wordsOf(meeting, fallen)),
     }))
-  }, [view, content, moment, coming, monster, meets, fallen, clearers, text])
+  }, [view, content, moment, coming, monster, pick, meets, fallen, clearers, text])
 
   /** Whether the reader has turned a marker off. What is open or what a note speaks of stays. */
   const isOff = useMemo(() => {

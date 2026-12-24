@@ -245,8 +245,10 @@ export function paintLight(light: GroundLight, margin: number, colors: LightColo
   for (const ring of rings) {
     paint.beginPath()
     paint.arc(ring.x, ring.y, 3.2, 0, 2 * Math.PI)
+    paint.strokeStyle = ring.other ? STONE : gold
+    paint.setLineDash(ring.other ? [1.3, 1.2] : [])
     paint.globalAlpha = 0.2
-    paint.fill()
+    if (!ring.other) paint.fill()
     paint.globalAlpha = 1
     paint.stroke()
   }

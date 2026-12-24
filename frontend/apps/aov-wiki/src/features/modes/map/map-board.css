@@ -151,6 +151,11 @@
   pointer-events: none;
   animation: wiki-map-callout-in 220ms ease-out both;
 }
+/* The place the game has not picked this time. */
+.wiki-map-callout[data-other] {
+  border: 1px dashed var(--aov-text-soft);
+  color: var(--aov-text-soft);
+}
 @keyframes wiki-map-callout-in {
   from {
     opacity: 0;

@@ -194,3 +194,8 @@
   stroke: var(--wiki-edge-bright);
   stroke-width: 0.45;
 }
+.wiki-map-callout-ring[data-other] {
+  fill: none;
+  stroke: #fff;
+  stroke-dasharray: 1.3 1.2;
+}

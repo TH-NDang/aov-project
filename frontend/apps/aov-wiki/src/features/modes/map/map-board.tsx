@@ -227,9 +227,6 @@ export function MapBoard({
 
   const walker = markers.find((marker) => "patrol" in marker)
   const settled = useMemo(() => standings.filter(({ patrol }) => !patrol), [standings])
-  const named = markers.filter(
-    (marker) => marker.object.category === "EPIC" && marker.stack === 0 && marker !== walker && marker.later == null,
-  )
 
   // Over a picture of the ground stand only the figures that were added to it.
   const figures = drawn === "model" || (drawn === "photo" && !!content.relief?.figures?.some(({ assetId }) => assetId))
@@ -446,6 +443,15 @@ export function MapBoard({
   /** What a marker shows: its object in the form it has at the time shown, or null for one of several at random. */
   const faceOf = ({ object, forms = [object] }: Marker) => (forms.length === 1 ? forms[0]! : null)
   const titleOf = (marker: Marker) => faceOf(marker)?.name ?? text(...("patrol" in marker ? PATROL_BOSS : RANDOM_BOSS))
+  /** The big monsters whose name is written beside them, but not next to a note that says it. */
+  const named = markers.filter(
+    (marker) =>
+      marker.object.category === "EPIC" &&
+      marker.stack === 0 &&
+      marker !== walker &&
+      marker.later == null &&
+      !callouts.some(({ ref, label }) => ref === marker.ref && label.includes(titleOf(marker))),
+  )
   const calledOut = new Set(callouts.flatMap(({ ref, plain }) => (plain ? [] : ref)))
   const flat = look === "flat" || drawn === "flat"
   /** The place of the map under a point of the board, in pixels. */
@@ -611,6 +617,7 @@ export function MapBoard({
           <span
             key={index}
             className="wiki-map-callout"
+            data-other={callout.other || undefined}
             data-label={calloutLabelId(index)}
             {...placed(callout, ringed ? PIN[ringed.object.category] : 0, ringed?.object.category === "EPIC")}
           >

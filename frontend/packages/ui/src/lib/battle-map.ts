@@ -566,6 +566,8 @@ export interface PlacedCallout extends MapCallout {
   ref: string | null
   /** What stands there says it all, so nothing rings it. */
   plain?: boolean
+  /** It could have been here, but this time it is not. */
+  other?: boolean
 }
 
 /** How far from a place its callout may stand and still be about that place, in percent of the map. */

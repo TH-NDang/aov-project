@@ -1,6 +1,8 @@
 import { useMemo, type ReactNode, type Ref } from "react"
 import { PatrolMark } from "@aov/ui/components/battle-map-glyph"
 import { PATROL, refOf, type MapContent, type TempoMoment } from "@aov/ui/lib/battle-map"
+import type { Draw } from "@aov/ui/lib/map-draw"
+import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
 import { CloseButton } from "./map-details-parts"
@@ -10,17 +12,22 @@ import { linesOf, runsOf, type MomentLine } from "./map-prose"
 import "./map-moment.css"
 
 const NAME = "wiki-map-moment-title"
+/** The eyes of the die. */
+const DOT = { strokeWidth: 2.6, strokeLinecap: "round" } as const
 
 /**
  * What a mark of the match brings, to be taken in at a glance: when it is, the one thing to watch for, then a line for
  * each thing it speaks of, which opens the card of that thing. It lies low over the foot of the board on a wide screen
- * and under the line of the match on a phone, so the places it speaks of and the other marks stay in reach.
+ * and under the line of the match on a phone, so the places it speaks of and the other marks stay in reach. Where the
+ * game picks a monster at random, the one of this match is marked and the reader can have another picked.
  */
 export function MapMoment({
   ref,
   content,
   images,
   moment,
+  draw,
+  onDraw,
   onStep,
   onPick,
   onClose,
@@ -29,6 +36,9 @@ export function MapMoment({
   content: MapContent
   images: Record<string, ModeImage>
   moment: TempoMoment
+  /** What the game has picked by then, or null while nothing is left to chance. */
+  draw: Draw | null
+  onDraw: () => void
   /** Goes to the mark before or after it. */
   onStep: (moment: TempoMoment) => void
   onPick: (ref: string) => void
@@ -38,6 +48,12 @@ export function MapMoment({
   const text = useWikiText()
   const lines = useMemo(() => linesOf(content.objects, moment.steps, PATROL_BOSS), [content.objects, moment.steps])
   const at = content.tempo.indexOf(moment)
+  /** What marks the line of the monster that has come: on its own line that it did, on that of its way which one it is. */
+  const pickedOn = ({ object, patrol }: MomentLine) => {
+    if (!draw || !object) return null
+    if (patrol) return draw.form.name
+    return object.code === draw.form.code ? text("Lần này", "This time") : null
+  }
   return (
     <article className="wiki-map-moment" ref={ref} aria-labelledby={NAME}>
       <header>
@@ -57,6 +73,16 @@ export function MapMoment({
           </p>
         )}
         <nav aria-label={text("Các mốc", "Marks")}>
+          {draw && (
+            <WikiTip title={text("Ra ngẫu nhiên lại", "Pick at random again")}>
+              <button type="button" aria-label={text("Ra ngẫu nhiên lại", "Pick at random again")} onClick={onDraw}>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="3.5" strokeWidth="1.8" />
+                  <path d="M8.5 8.5v.01M15.5 8.5v.01M12 12v.01M8.5 15.5v.01M15.5 15.5v.01" {...DOT} />
+                </svg>
+              </button>
+            </WikiTip>
+          )}
           <Step to={content.tempo[at - 1]} name={text("Mốc trước", "Mark before")} back onStep={onStep} />
           <Step to={content.tempo[at + 1]} name={text("Mốc sau", "Next mark")} onStep={onStep} />
           {onClose && <CloseButton onClose={onClose} />}
@@ -66,7 +92,7 @@ export function MapMoment({
         <ul>
           {lines.map((line, index) => (
             <li key={index}>
-              <Line line={line} images={images} onPick={onPick} />
+              <Line line={line} picked={pickedOn(line)} images={images} onPick={onPick} />
             </li>
           ))}
         </ul>
@@ -103,10 +129,13 @@ function Step({
 /** One thing the mark speaks of: a button where the map has a card for it, a plain line where it has none. */
 function Line({
   line: { object, patrol, name, said },
+  picked,
   images,
   onPick,
 }: {
   line: MomentLine
+  /** What marks it as the pick of this match. */
+  picked: string | null
   images: Record<string, ModeImage>
   onPick: (ref: string) => void
 }) {
@@ -115,6 +144,7 @@ function Line({
       <i>{patrol ? <PatrolMark size={24} /> : object && <ObjectIcon object={object} images={images} size={26} />}</i>
       {name && <strong>{name}</strong>}
       <span data-alone={!name || undefined}>
+        {picked && <em>{picked}</em>}
         {runsOf(said).map((run, at) => (run.strong ? <b key={at}>{run.text}</b> : run.text))}
       </span>
     </>
