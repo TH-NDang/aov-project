@@ -2735,7 +2735,8 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
 - Mô phỏng lính (mục “Lính”, 23/12/2026): lính của hai phe đi dọc `path` của mỗi đường. Giờ ra đợt đầu và nhịp ra lấy từ
   `linh-can-chien` và `no-cong-thanh`; trụ của một đường là các vật thể `glyph` `TOWER` đứng cạnh `path` của nó. Phá một trụ là phá luôn
   các trụ đứng trước nó. Phe có một đường mất hết trụ thì mỗi đợt của phe kia ở đường đó có 1 `linh-sieu-cap` thay chỗ nỏ hoặc pháo
-  công thành; mất cả ba đường thì ở đường giữa là 1 `linh-sieu-cap-cuong-hoa` thay cho lính siêu cấp thường.
+  công thành; mất cả ba đường thì ở đường giữa là 1 `linh-sieu-cap-cuong-hoa` thay cho lính siêu cấp thường. Hai phe gặp nhau ở giữa
+  đường; đường chỉ một phe có lính siêu cấp thì gặp nhau ở chỗ trụ trong đã vỡ.
 - Nhịp điệu (`tempo`, tối đa 20 mốc): giây (tăng dần, không trùng), nhãn giai đoạn bắt đầu tại mốc (“Giữa trận”),
   tối đa 8 điểm chú thích trên bản đồ (có thể trỏ tới vật thể và một vị trí của nó qua `spotKey`) và tối đa 10 đoạn
   chữ theo thứ tự của game.
