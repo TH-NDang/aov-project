@@ -20,7 +20,7 @@ import { playerName } from "@aov/ui/lib/player-name"
  *
  * Inside a tournament a player goes by the name that tournament wrote for them (`shownName` of their roster line, the
  * `shownNames` of a game), which is not always the nickname of their profile: a player who changed names keeps the old
- * one in the tournaments that knew them by it. The player's own page keeps the profile's nickname.
+ * one in the tournaments that knew them by it. The player's own page goes by the name of their newest tournament.
  */
 
 /** A team's short tag in capitals; scripts without capitals stay as they are. */
@@ -44,6 +44,12 @@ function playersOf(players: Record<string, PlayerContent> | undefined, shown: Re
   )
 }
 
+/** A roster line's name in the tournament, in capitals like the player's nickname. */
+function rostersOf(rosters: CompetitionView["content"]["rosters"] | undefined) {
+  if (!rosters) return rosters
+  return rosters.map((line) => (line.shownName ? { ...line, shownName: playerName(line.shownName) } : line))
+}
+
 /** The names a competition's roster lines give their players; a list answer carries no rosters. */
 function rosterNames(view: CompetitionView): Record<string, string> {
   const names: Record<string, string> = {}
@@ -63,7 +69,7 @@ function tournamentOf(tournament: TournamentContent) {
 
 /**
  * A competition; a list answer carries no players, which stays so. Its players go by the names it gave them, unless
- * `asShown` is false, as for the competitions of one player's own page.
+ * `asShown` is false, as for the competitions of one player's own page, which reads those names from the rosters.
  */
 export function competitionPlayerNames(view: CompetitionView, asShown = true): CompetitionView {
   const { content } = view
@@ -74,6 +80,7 @@ export function competitionPlayerNames(view: CompetitionView, asShown = true): C
       ...content,
       tournament: tournamentOf(content.tournament),
       players: playersOf(content.players, asShown ? rosterNames(view) : {})!,
+      rosters: rostersOf(content.rosters)!,
       teams: teamsOf(content.teams)!,
     },
   }
@@ -81,7 +88,7 @@ export function competitionPlayerNames(view: CompetitionView, asShown = true): C
 
 export const competitionsPlayerNames = (views: CompetitionView[]) => views.map((view) => competitionPlayerNames(view))
 
-/** The competitions of a player's own page: everyone keeps the nickname of their profile. */
+/** The competitions of a player's own page: players keep their profile's nickname, rosters say the rest. */
 export const competitionsProfileNames = (views: CompetitionView[]) =>
   views.map((view) => competitionPlayerNames(view, false))
 

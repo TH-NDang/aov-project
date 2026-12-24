@@ -72,8 +72,8 @@ export function teamProfile(views: CompetitionView[], teamId: string): TeamProfi
 
 export type PlayerSeason = {
   view: CompetitionView
-  /** The name the tournament knew the player by, where it is not the nickname of their profile. */
-  shownName: string | null
+  /** The name the tournament knew the player by: its roster line's, else the nickname of their profile. */
+  name: string
   teamId: string | null
   team: TeamContent | null
   lane: Lane | null
@@ -83,6 +83,7 @@ export type PlayerSeason = {
 }
 
 export type PlayerProfile = {
+  /** The player, by the name of their newest tournament. */
   player: PlayerContent
   lane: Lane | null
   seasons: PlayerSeason[]
@@ -91,16 +92,16 @@ export type PlayerProfile = {
   awards: number
 }
 
-/** A player as the published competitions that registered them show it. */
+/** A player as the published competitions that registered them show it, named as their newest tournament names them. */
 export function playerProfile(views: CompetitionView[], playerId: string): PlayerProfile | null {
   const played = newestFirst(views).filter((view) => view.content.players[playerId])
   if (!played.length) return null
   const seasons = played.map((view): PlayerSeason => {
-    const { rosters, teams, tournament, series } = view.content
+    const { rosters, teams, tournament, series, players } = view.content
     const line = rosters.find((row) => row.playerId === playerId)
     return {
       view,
-      shownName: line?.shownName ?? null,
+      name: line?.shownName ?? players[playerId]!.nickname,
       teamId: line?.teamId ?? null,
       team: line ? (teams[line.teamId] ?? null) : null,
       lane: line?.lane ?? null,
@@ -109,7 +110,8 @@ export function playerProfile(views: CompetitionView[], playerId: string): Playe
       mvps: Object.values(series).filter((match) => match.mvpPlayerId === playerId).length,
     }
   })
-  const player = played[0]!.content.players[playerId]!
+  const newest = played[0]!.content.players[playerId]!
+  const player = { ...newest, nickname: seasons[0]!.name }
   return {
     player,
     lane: player.lane ?? seasons.find((season) => season.lane)?.lane ?? null,

@@ -43,12 +43,15 @@ test("a competition names a player by the name its roster line gives them", () =
   assert.equal(competitionPlayerNames(view).content.players.p1!.nickname, "JDUST")
 })
 
-test("the competitions of a player's own page keep the nickname of the profile", () => {
+test("the competitions of a player's own page keep the profile's nickname and give the tournament's on the roster", () => {
   const view = withPlayers()
   view.content.players = { p1: { code: "krataia", nickname: "KrataiA", fullName: null } }
   view.content.rosters = [{ tournamentId: view.id, teamId: "a", playerId: "p1", shownName: "JDust" }]
 
-  assert.equal(competitionsProfileNames([view])[0]!.content.players.p1!.nickname, "KRATAIA")
+  const [shown] = competitionsProfileNames([view])
+
+  assert.equal(shown!.content.players.p1!.nickname, "KRATAIA")
+  assert.equal(shown!.content.rosters[0]!.shownName, "JDUST")
 })
 
 test("a game names a player by the name its tournament gave them", () => {
