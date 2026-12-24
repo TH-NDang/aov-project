@@ -1,5 +1,6 @@
 package com.wikiaov.community.tournament.internal.forecasts.application;
 
+import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.CertaintyRecord;
 import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.Expected;
 import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.FactorPush;
 import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.GameForecast;
@@ -7,14 +8,18 @@ import com.wikiaov.community.tournament.internal.forecasts.application.ForecastV
 import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.MatchChance;
 import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.MatchForecast;
 import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.TrackRecord;
+import com.wikiaov.community.tournament.internal.forecasts.domain.Certainty;
 import com.wikiaov.community.tournament.internal.forecasts.domain.Forecast;
 import com.wikiaov.community.tournament.internal.forecasts.domain.Forecast.Played;
 import com.wikiaov.community.tournament.internal.forecasts.domain.HeroStrength;
 import com.wikiaov.community.tournament.internal.forecasts.domain.Outlook;
 import com.wikiaov.community.tournament.internal.forecasts.domain.Outlook.ScoreChance;
+import com.wikiaov.community.tournament.internal.forecasts.domain.TitleChance;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /** Words a forecast as the public answers show it, following the match game by game. */
@@ -29,6 +34,23 @@ final class ForecastAnswers {
         var decided = forecasts.stream().filter(forecast -> forecast.winnerId() != null).toList();
 
         return new TrackRecord((int) decided.stream().filter(Forecast::right).count(), decided.size());
+    }
+
+    /** How often forecasts were right at each level of certainty, from the least sure to the surest. */
+    static List<CertaintyRecord> certainties(Collection<Forecast> forecasts) {
+        var levels = forecasts.stream().collect(Collectors.groupingBy(forecast -> Certainty.of(
+                rounded(forecast.outlook().match(forecast.bestOf(), 0, 0, 0)))));
+
+        return Arrays.stream(Certainty.values()).map(level -> {
+            var record = record(levels.getOrDefault(level, List.of()));
+
+            return new CertaintyRecord(level, level.from(), record.right(), record.total());
+        }).toList();
+    }
+
+    static List<TitleChance> titles(List<TitleChance> chances) {
+        return chances.stream().map(chance -> new TitleChance(chance.teamId(), rounded(chance.title()),
+                rounded(chance.finalist()))).toList();
     }
 
     static MatchChance chance(Forecast forecast) {

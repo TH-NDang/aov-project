@@ -6,6 +6,15 @@
 /** How many decided matches the forecast made before them named the winner of. */
 export type ForecastRecord = { right: number; total: number }
 
+/** How sure a forecast is, by the chance it gives the team ahead. */
+export type Certainty = "EVEN" | "SLIGHT" | "CLEAR"
+
+/** How often forecasts as sure as this were right in the last year: those from `from` up to the next level. */
+export type CertaintyRecord = ForecastRecord & { certainty: Certainty; from: number }
+
+/** How likely a team still in a competition is to win it, and to play its final. */
+export type TitleChance = { teamId: string; title: number; finalist: number }
+
 /**
  * The chance of a match before it began, and `now` while it is being played. `fewGames` warns that one of the teams was
  * hardly seen before.
@@ -19,8 +28,18 @@ export type MatchChance = {
   fewGames: boolean
 }
 
-/** The forecasts of a competition's matches; `recent` is the record over every competition in the last year. */
-export type CompetitionForecasts = { record: ForecastRecord; recent: ForecastRecord; matches: MatchChance[] }
+/**
+ * The forecasts of a competition's matches; `recent` is the record over every competition in the last year and
+ * `certainties` splits it by how sure the forecast was, the least sure first. `titles` are the teams that may still win
+ * the competition, the likeliest first; empty until its bracket is drawn, and once it is won.
+ */
+export type CompetitionForecasts = {
+  record: ForecastRecord
+  recent: ForecastRecord
+  certainties: CertaintyRecord[]
+  matches: MatchChance[]
+  titles: TitleChance[]
+}
 
 /** A final score, and how likely the match ends with it. */
 export type ScoreChance = { a: number; b: number; chance: number }
@@ -73,4 +92,9 @@ export type MatchForecast = {
 }
 
 /** The forecast of one match, absent when there is none: a team is unknown or new, or the match may end level. */
-export type MatchForecastAnswer = { record: ForecastRecord; recent: ForecastRecord; forecast?: MatchForecast }
+export type MatchForecastAnswer = {
+  record: ForecastRecord
+  recent: ForecastRecord
+  certainties: CertaintyRecord[]
+  forecast?: MatchForecast
+}

@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
@@ -54,6 +55,31 @@ final class Strengths {
         double variance = pairs(a, b, at).stream().mapToDouble(Pair::variance).sum();
 
         return new Meeting(lead, variance, team(a, at).games, team(b, at).games);
+    }
+
+    /** What a strength may be: around {@code mean}, the further off the less likely. */
+    record Power(
+            double mean,
+            double variance
+    ) {
+        double drawn(RandomGenerator random) {
+            return mean + Math.sqrt(variance) * random.nextGaussian();
+        }
+    }
+
+    /** What a team brings of its own, on top of the {@linkplain #power(CompetitiveRegion, Instant) region} it plays in. */
+    Power power(Contender side, Instant at) {
+        var team = team(side, at);
+        var form = form(side, at);
+
+        return new Power(team.mean + form.mean + EXPERIENCE * side.experience(), team.variance + form.variance);
+    }
+
+    /** What all teams of a region have in common. */
+    Power power(@Nullable CompetitiveRegion region, Instant at) {
+        var strength = region(region, at);
+
+        return new Power(strength.mean, strength.variance);
     }
 
     /** The strengths of heroes, in their order; one never seen before has only the demand for it to go by. */
@@ -109,7 +135,7 @@ final class Strengths {
     }
 
     private Pair regions(Contender a, Contender b, Instant at) {
-        return new Pair(region(a, at), region(b, at));
+        return new Pair(region(a.region(), at), region(b.region(), at));
     }
 
     private List<Seat> seats(Draft draft, Instant at) {
@@ -128,8 +154,8 @@ final class Strengths {
         return hero(hero, at).mean + DEMAND * demand.of(hero, at);
     }
 
-    private Strength region(Contender side, Instant at) {
-        return regions.computeIfAbsent(side.region(), region -> new Strength(REGION, at)).at(at);
+    private Strength region(@Nullable CompetitiveRegion region, Instant at) {
+        return regions.computeIfAbsent(region, unseen -> new Strength(REGION, at)).at(at);
     }
 
     private Strength team(Contender side, Instant at) {

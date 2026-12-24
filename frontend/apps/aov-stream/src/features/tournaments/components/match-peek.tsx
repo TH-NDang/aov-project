@@ -32,6 +32,7 @@ import { clock, orderedParticipants, seriesSides } from "../../../lib/tournament
 import { useNow } from "../../../lib/use-now"
 import { CardArrow } from "./card-arrow"
 import { ChanceBar } from "./forecast-bar"
+import { ForecastCertainty } from "./forecast-certainty"
 import { ReferenceArt } from "./reference-art"
 import { ResultMark } from "./result-mark"
 import "./match-peek.css"
@@ -220,10 +221,14 @@ function Expected({ entry }: { entry: CompetitionMatch }) {
   const { data } = useQuery({ ...forecastsQuery(entry.competition.id), enabled: open })
   const forecast = open ? data?.matches.find((match) => match.key === entry.match.key) : undefined
   if (!forecast || forecast.teamAId !== teams[0].teamId) return null
+  const chance = forecast.now ?? forecast.chance
   return (
     <div className="tn-peek-expected">
-      <p>{text("Máy dự đoán", "Forecast")}</p>
-      <ChanceBar teams={teams} chance={forecast.now ?? forecast.chance} />
+      <p>
+        {text("Máy dự đoán", "Forecast")}
+        <ForecastCertainty chance={chance} levels={data!.certainties} playing={forecast.now != null} />
+      </p>
+      <ChanceBar teams={teams} chance={chance} />
     </div>
   )
 }

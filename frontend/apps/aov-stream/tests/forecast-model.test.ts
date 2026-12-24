@@ -1,7 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import type { GameForecast, MatchForecast } from "@aov/community-contracts"
+import type { CertaintyRecord, GameForecast, MatchForecast, TitleChance } from "@aov/community-contracts"
 import {
+  certaintyOf,
   draftLean,
   factorLean,
   favourite,
@@ -11,7 +12,10 @@ import {
   pushPoints,
   scoreColumns,
   sharePoints,
+  titleRace,
+  toldPoints,
   toldRecord,
+  wholePoints,
   wonGames,
 } from "../src/lib/forecast-model.ts"
 
@@ -126,4 +130,58 @@ test("a competition tells its own record once it has enough matches", () => {
   assert.deepEqual(toldRecord({ right: 27, total: 43 }, recent), { right: 27, total: 43, own: true })
   assert.deepEqual(toldRecord({ right: 3, total: 4 }, recent), { ...recent, own: false })
   assert.equal(toldRecord({ right: 0, total: 0 }, { right: 0, total: 0 }), null)
+})
+
+test("a chance is as sure as the team ahead is likely to win", () => {
+  const levels: CertaintyRecord[] = [
+    { certainty: "EVEN", from: 0.5, right: 37, total: 70 },
+    { certainty: "SLIGHT", from: 0.55, right: 132, total: 219 },
+    { certainty: "CLEAR", from: 0.7, right: 203, total: 252 },
+  ]
+  assert.equal(certaintyOf(0.5, levels)?.certainty, "EVEN")
+  assert.equal(certaintyOf(0.437, levels)?.certainty, "SLIGHT")
+  assert.equal(certaintyOf(0.7, levels)?.certainty, "CLEAR")
+  assert.equal(certaintyOf(0.12, levels)?.right, 203)
+  assert.equal(certaintyOf(0.6, []), undefined)
+})
+
+test("points add up to what the chances do together", () => {
+  assert.deepEqual(wholePoints([1 / 3, 1 / 3, 1 / 3]), [34, 33, 33])
+  assert.deepEqual(wholePoints([0.787, 0.687, 0.368, 0.158]), [79, 68, 37, 16])
+  assert.deepEqual(wholePoints([]), [])
+})
+
+const chances = (...titles: number[]): TitleChance[] =>
+  titles.map((title, index) => ({ teamId: `t${index}`, title, finalist: Math.min(1, title * 2) }))
+
+test("a team already in the final is through, and with both there only the title is open", () => {
+  const { teams, decided } = titleRace([
+    { teamId: "a", title: 0.6, finalist: 1 },
+    { teamId: "b", title: 0.3, finalist: 0.7 },
+    { teamId: "c", title: 0.1, finalist: 0.3 },
+  ])
+  assert.deepEqual(
+    teams.map(({ through, titlePoints }) => [through, titlePoints]),
+    [
+      [true, 60],
+      [false, 30],
+      [false, 10],
+    ],
+  )
+  assert.equal(decided, false)
+  assert.equal(titleRace(chances(0.6, 0.5)).decided, true)
+  assert.equal(titleRace([]).decided, false)
+})
+
+test("a long race names eight teams and counts the others together", () => {
+  const { teams, rest } = titleRace(chances(0.3, 0.2, 0.15, 0.1, 0.08, 0.07, 0.04, 0.03, 0.02, 0.01))
+  assert.equal(teams.length, 8)
+  assert.deepEqual(rest, { count: 2, titlePoints: 3 })
+  assert.equal(titleRace(chances(0.3, 0.2, 0.15, 0.1, 0.08, 0.07, 0.04, 0.03, 0.03)).rest, null)
+})
+
+test("no chance is told as nothing or as sure", () => {
+  assert.equal(toldPoints(0), "<1%")
+  assert.equal(toldPoints(43), "43%")
+  assert.equal(toldPoints(100), ">99%")
 })

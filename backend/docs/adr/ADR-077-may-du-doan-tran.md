@@ -49,6 +49,16 @@ Ba yếu tố được dùng cùng nhau cho kết quả tốt hơn bản đầu 
 Cấm chọn thường chỉ đổi cơ hội khoảng 4–5 điểm phần trăm (một phần mười số ván đổi từ 11 điểm), và đổi đội được đoán thắng ở
 khoảng 14% số ván.
 
+Hai phần thêm sau đó cũng được thử lại trước khi dùng:
+
+- **Cơ hội vô địch**, trên vòng loại trực tiếp của 95 giải cũ, mỗi giải chỉ dùng dữ liệu trước vòng đó (đường đi trong nhánh suy
+  từ kết quả). Đội máy xếp đầu vô địch 39/95 lần trước vòng loại trực tiếp và 49/94 lần khi vòng đó đã đấu một nửa. Nhóm được
+  nói 21% vô địch 23%, nhóm 38% vô địch 40%; nhóm trên 50% được nói 62% nhưng vô địch 55%, tức máy hơi quá tay với đội mạnh nhất,
+  chủ yếu ở các giải trước giữa 2021. Giữ một sức mạnh cho cả giải tốt hơn rút lại từng trận: log loss 1,233 so với 1,244 (đoán
+  đều là 1,532).
+- **Mức chắc**, trên 541 trận trong 365 ngày qua: dưới 55% đúng 37/70 (53%), 55–70% đúng 132/219 (60%), từ 70% đúng 203/252
+  (81%). Từ giữa 2021 ba mức là 51%, 61% và 83%.
+
 ## Quyết định
 
 1. **Mô hình là sức mạnh cộng dồn** (`Strengths`): mỗi khu vực, đội, tướng có một điểm và độ chưa chắc của điểm đó. Mỗi ván kéo
@@ -72,10 +82,20 @@ khoảng 14% số ván.
    `GET /competitions/{id}/matches/{matchKey}/forecast` (một trận: trước trận, hiện tại, từng ván trước và sau cấm chọn, phần của
    từng tướng). Endpoint của một trận còn nói cơ hội đó đến từ đâu (`factors`): thành tích, phong độ, kinh nghiệm, mỗi phần đổi
    bao nhiêu so với khi hai đội ngang nhau ở riêng phần đó. Cả hai nói kèm số trận đoán đúng ở giải và trong 365 ngày qua.
-5. **Không đoán khi không có cơ sở**: đội chưa đấu ván nào, chưa đủ hai đội, trận số ván chẵn (có thể hòa). Showmatch
+   Endpoint của giải còn trả `titles`: cơ hội vô địch và cơ hội vào chung kết của từng đội còn lại. Cả hai trả `certainties`:
+   ba mức chắc của máy, mỗi mức kèm số trận đoán đúng trong 365 ngày qua.
+5. **Cơ hội vô địch là đấu thử phần còn lại của nhánh đấu** (`TitleRace`), 20.000 lần với số ngẫu nhiên cố định theo giải, nên
+   cùng dữ liệu thì cùng đáp án. Mỗi lần, mỗi đội nhận một sức mạnh trong khoảng máy chưa chắc và giữ nó tới hết giải: đội thắng
+   được đối thủ mạnh ở bán kết thì ở chung kết cũng dễ mạnh hơn. Trận đang đấu tính từ tỷ số hiện tại. Chỉ có khi nhánh đấu đã
+   nối đủ (mọi chỗ trống đều là đội thắng hoặc thua của một trận trước) và chỉ một trận kết thúc nhánh; vòng bảng, vòng loại và
+   giải đã xong hay đã hủy thì không có.
+6. **Ba mức chắc** (`Certainty`) theo cơ hội của đội được đoán thắng: dưới 55% là "Khó đoán", tới 70% là "Nghiêng nhẹ", từ 70%
+   là "Nghiêng rõ". Ngưỡng nằm ở backend và đi cùng câu trả lời, nên Stream không giữ bản riêng.
+7. **Không đoán khi không có cơ sở**: đội chưa đấu ván nào, chưa đủ hai đội, trận số ván chẵn (có thể hòa). Showmatch
    không được học và không được đoán. Đội có dưới 10 ván thì câu trả lời mang `fewGames` và trang ghi "Ít dữ liệu".
-6. **Stream** có mục "Máy dự đoán" ở trang trận, có dòng cho biết từng yếu tố nghiêng về đội nào, và một dòng ở thẻ xem nhanh của trận chưa xong. Sau trận, mục này nói máy đoán đúng
-   hay trật từng ván; tỷ lệ đúng luôn đứng cạnh tiêu đề. Trang không bao giờ ghi 0% hay 100%, và lời giải thích nói rõ số này
+8. **Stream** có mục "Máy dự đoán" ở trang trận với mức chắc và dòng cho biết từng yếu tố nghiêng về đội nào, một dòng ở thẻ xem
+   nhanh của trận chưa xong, và mục "Cơ hội vô địch" ở Tổng quan của giải đang diễn ra. Sau trận, mục "Máy dự đoán" nói máy
+   đoán đúng hay trật từng ván; tỷ lệ đúng luôn đứng cạnh tiêu đề. Trang không bao giờ ghi 0% hay 100%, và lời giải thích nói rõ số này
    không dùng để cá cược.
 
 ## Đánh đổi
@@ -88,7 +108,7 @@ khoảng 14% số ván.
 
 ## Kiểm chứng
 
-- `OutlookTest`, `ForecastWalkTest`, `PublishedArchiveTest`, `MatchForecastApiIntegrationTest`; Stream:
+- `OutlookTest`, `ForecastWalkTest`, `TitleRaceTest`, `CertaintyTest`, `PublishedArchiveTest`, `MatchForecastApiIntegrationTest`; Stream:
   `tests/forecast-model.test.ts`.
 - Các số ở bảng thứ ba do chính code Java chạy trên dữ liệu ngày 24/12/2026; cả chuỗi tính trong khoảng 180 ms, lần đầu khoảng
   450 ms.

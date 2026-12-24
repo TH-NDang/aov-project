@@ -22,8 +22,8 @@ import tools.jackson.databind.json.JsonMapper;
 public class PublishedMatches {
     private static final String COMPETITIONS = """
         SELECT CAST(jsonb_build_object('id', p.id, 'type', part.tournament->'competitionType',
-                      'startsOn', part.tournament->'startsOn', 'matches', part.plan->'matches',
-                      'resolved', part.resolved,
+                      'status', part.tournament->'status', 'startsOn', part.tournament->'startsOn',
+                      'matches', part.plan->'matches', 'resolved', part.resolved,
                       'teams', (SELECT jsonb_object_agg(team.key, jsonb_build_object(
                                          'region', team.value->'region', 'country', team.value->'country'))
                                   FROM jsonb_each(part.teams) AS team),

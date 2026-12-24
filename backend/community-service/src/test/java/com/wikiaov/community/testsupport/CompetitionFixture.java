@@ -108,7 +108,8 @@ public final class CompetitionFixture {
                 "entrants", List.of(Map.of("teamId", teams.get("BLUE")), Map.of("teamId", teams.get("RED"))),
                 "stages", List.of(Map.of("code", "GROUP", "name", "Group", "format", "ROUND_ROBIN", "bestOf", 3,
                         "legs", 1, "winPoints", 1, "lossPoints", 0, "advance", 1)));
-        var saved = editor(put(ADMIN + "/competitions/" + id), Map.of("version", 0, "content", plan));
+        var saved = editor(put(ADMIN + "/competitions/" + id),
+                Map.of("version", version("competitions", id), "content", plan));
 
         editor(post(ADMIN + "/competitions/" + id + "/publish"), Map.of("version", saved.path("version").asLong()));
     }
@@ -118,6 +119,13 @@ public final class CompetitionFixture {
         return Map.of("key", key, "stageCode", "GROUP", "round", 1, "bestOf", BEST_OF, "scheduledAt",
                 scheduledAt.toString(), "seriesId", match, "a", Map.of("type", "TEAM", "teamId", teams.get("BLUE")),
                 "b", Map.of("type", "TEAM", "teamId", teams.get("RED")));
+    }
+
+    /** A match not recorded yet in which both teams of the match {@code before} meet again, its winner named first. */
+    public Map<String, Object> rematch(String key, String before, Instant scheduledAt) {
+        return Map.of("key", key, "stageCode", "GROUP", "round", 2, "bestOf", BEST_OF, "scheduledAt",
+                scheduledAt.toString(), "a", Map.of("type", "WINNER", "matchKey", before),
+                "b", Map.of("type", "LOSER", "matchKey", before));
     }
 
     /** Publishes the plan as it stands, so readers see what changed in the tournament since. */

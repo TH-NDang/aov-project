@@ -1,8 +1,10 @@
 package com.wikiaov.community.tournament.internal.forecasts.application;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.wikiaov.community.tournament.internal.forecasts.domain.Certainty;
 import com.wikiaov.community.tournament.internal.forecasts.domain.Lead.Factor;
 import com.wikiaov.community.tournament.internal.forecasts.domain.Outlook.ScoreChance;
+import com.wikiaov.community.tournament.internal.forecasts.domain.TitleChance;
 import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -22,14 +24,27 @@ public final class ForecastViews {
     ) {
     }
 
+    /** How often forecasts as sure as this were right in the last year: those from {@code from} up to the next level. */
+    public record CertaintyRecord(
+            Certainty certainty,
+            double from,
+            int right,
+            int total
+    ) {
+    }
+
     /**
      * The forecasts of a competition's matches. {@code recent} is the record over every competition in the last year,
-     * which says more than that of one competition.
+     * which says more than that of one competition. {@code titles} are the teams that may still win the competition, the
+     * likeliest first; empty until its bracket is drawn, and once it is won. {@code certainties} go from the least sure
+     * level to the surest.
      */
     public record CompetitionForecasts(
             TrackRecord record,
             TrackRecord recent,
-            List<MatchChance> matches
+            List<CertaintyRecord> certainties,
+            List<MatchChance> matches,
+            List<TitleChance> titles
     ) {
     }
 
@@ -53,6 +68,7 @@ public final class ForecastViews {
     public record MatchAnswer(
             TrackRecord record,
             TrackRecord recent,
+            List<CertaintyRecord> certainties,
             @Nullable MatchForecast forecast
     ) {
     }

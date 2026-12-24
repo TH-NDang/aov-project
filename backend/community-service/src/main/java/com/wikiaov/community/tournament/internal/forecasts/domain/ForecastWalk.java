@@ -10,6 +10,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -36,8 +37,8 @@ public final class ForecastWalk {
                 .collect(Collectors.groupingBy(ForecastGame::seriesId));
     }
 
-    /** The forecast of every match that can have one, in the order they are played. */
-    public static List<Forecast> of(Collection<ForecastCompetition> competitions, Collection<ForecastGame> games) {
+    /** What to expect of every match and competition. */
+    public static ForecastBook of(Collection<ForecastCompetition> competitions, Collection<ForecastGame> games) {
         var walk = new ForecastWalk(games);
         competitions.stream().filter(ForecastCompetition::serious)
                 .sorted(Comparator.comparing(ForecastCompetition::startsOn, Comparator.nullsLast(
@@ -46,7 +47,31 @@ public final class ForecastWalk {
                 .sorted(Comparator.comparing(Meeting::at))
                 .forEach(walk::meet);
 
-        return List.copyOf(walk.forecasts);
+        return new ForecastBook(List.copyOf(walk.forecasts), walk.titles(competitions));
+    }
+
+    /** The races for the titles still open, with all that is known by now. */
+    private Map<UUID, List<TitleChance>> titles(Collection<ForecastCompetition> competitions) {
+        var titles = new HashMap<UUID, List<TitleChance>>();
+        for (var competition : competitions) {
+            if (competition.serious() && competition.openFinal() != null) {
+                var chances = titles(competition);
+                if (!chances.isEmpty()) {
+                    titles.put(competition.id(), chances);
+                }
+            }
+        }
+
+        return Map.copyOf(titles);
+    }
+
+    private List<TitleChance> titles(ForecastCompetition competition) {
+        var known = meetings(competition).stream().map(Meeting::at).max(Comparator.naturalOrder());
+        var begun = forecasts.stream().filter(forecast -> forecast.competitionId().equals(competition.id()))
+                .collect(Collectors.toMap(Forecast::key, Function.identity(), (first, second) -> first));
+
+        return known.map(at -> TitleRace.of(competition, begun, strengths, team -> contender(competition, team), at))
+                .orElse(List.of());
     }
 
     /** A match of two known teams, and the moment that puts it between the others. */
@@ -63,8 +88,7 @@ public final class ForecastWalk {
      * and one without a day right after the match before it, or when the competition began.
      */
     private static List<Meeting> meetings(ForecastCompetition competition) {
-        var results = competition.resolved().stream()
-                .collect(Collectors.toMap(Resolved::key, Function.identity(), (first, second) -> first));
+        var results = competition.results();
         var meetings = new ArrayList<Meeting>();
         var last = noon(competition.startsOn());
         for (var match : competition.matches()) {

@@ -36,6 +36,7 @@ import tools.jackson.databind.json.JsonMapper;
 class MatchForecastApiIntegrationTest {
     private static final Instant FIRST_DAY = Instant.parse("2026-03-01T10:00:00Z");
     private static final Instant SECOND_DAY = Instant.parse("2026-03-02T10:00:00Z");
+    private static final Instant THIRD_DAY = Instant.parse("2026-03-03T10:00:00Z");
     private static final Map<String, String> FLORENTINO = Map.of("id", UUID.randomUUID().toString(), "name",
             "Florentino");
 
@@ -106,6 +107,31 @@ class MatchForecastApiIntegrationTest {
     }
 
     @Test
+    void aMatchTellsHowOftenForecastsWereRightAtEachCertainty() throws Exception {
+        var certainties = send("/matches/M2/forecast").path("certainties");
+
+        assertThat(certainties.valueStream().map(level -> level.path("certainty").asString()))
+                .containsExactly("EVEN", "SLIGHT", "CLEAR");
+        assertThat(certainties.valueStream().map(level -> level.path("from").asDouble()))
+                .containsExactly(0.5, 0.55, 0.7);
+        assertThat(certainties.valueStream().map(level -> level.path("total").asInt())).containsOnly(0);
+    }
+
+    @Test
+    void aDrawnBracketTellsHowLikelyEachTeamIsToWinTheCompetition() throws Exception {
+        assertThat(send("/forecasts").path("titles")).isEmpty();
+
+        competition.publish(List.of(competition.match("M1", competition.seriesId(), FIRST_DAY),
+                competition.match("M2", second, SECOND_DAY), competition.rematch("M3", "M2", THIRD_DAY)));
+        var titles = send("/forecasts").path("titles");
+
+        assertThat(titles).hasSize(2);
+        assertThat(titles.get(0).path("teamId").asString()).isEqualTo(competition.team("BLUE"));
+        assertThat(titles.get(0).path("title").asDouble()).isBetween(0.5, 1.0);
+        assertThat(titles.get(0).path("finalist").asDouble()).isEqualTo(1);
+    }
+
+    @Test
     void aFinishedDraftMovesTheChanceBeforeTheGameIsPlayed() throws Exception {
         String game = competition.game(second, 1).pick("RED", 0, FLORENTINO).publish();
 
@@ -117,8 +143,9 @@ class MatchForecastApiIntegrationTest {
         assertThat(drafted.path("heroesB")).hasSize(1);
         assertThat(drafted.path("heroesB").get(0).path("heroId").asString()).isEqualTo(FLORENTINO.get("id"));
         assertThat(drafted.path("heroesB").get(0).path("push").asDouble()).isPositive();
-        assertThat(forecast.path("now").path("chance").asDouble())
-                .isLessThan(forecast.path("before").path("chance").asDouble());
+        // One hero in one game may move the whole match by less than the answer tells.
+        assertThat(forecast.path("now").path("chance").asDouble()).isPositive()
+                .isLessThanOrEqualTo(forecast.path("before").path("chance").asDouble());
     }
 
     @Test

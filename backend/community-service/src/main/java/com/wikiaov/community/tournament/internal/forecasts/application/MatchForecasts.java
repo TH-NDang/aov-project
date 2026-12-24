@@ -1,12 +1,14 @@
 package com.wikiaov.community.tournament.internal.forecasts.application;
 
 import com.wikiaov.community.tournament.internal.application.TournamentErrors;
+import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.CertaintyRecord;
 import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.CompetitionForecasts;
 import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.MatchAnswer;
 import com.wikiaov.community.tournament.internal.forecasts.application.ForecastViews.TrackRecord;
 import com.wikiaov.community.tournament.internal.forecasts.domain.Forecast;
 import com.wikiaov.community.tournament.internal.forecasts.domain.ForecastCompetition;
 import com.wikiaov.community.tournament.internal.forecasts.domain.ForecastWalk;
+import com.wikiaov.community.tournament.internal.forecasts.domain.TitleChance;
 import com.wikiaov.community.tournament.internal.forecasts.persistence.PublishedMatches;
 import com.wikiaov.community.tournament.internal.planning.application.KeptReading;
 import com.wikiaov.community.tournament.internal.planning.persistence.CompetitionPlanRepository;
@@ -63,7 +65,8 @@ public class MatchForecasts {
         var forecasts = now.of(competitionId);
 
         return new Answered<>(now.revision, new CompetitionForecasts(ForecastAnswers.record(forecasts), now.recent,
-                forecasts.stream().map(ForecastAnswers::chance).toList()));
+                now.certainties, forecasts.stream().map(ForecastAnswers::chance).toList(),
+                now.titles.getOrDefault(competitionId, List.of())));
     }
 
     public Answered<MatchAnswer> of(UUID competitionId, String matchKey) {
@@ -73,7 +76,7 @@ public class MatchForecasts {
                 .map(ForecastAnswers::match).orElse(null);
 
         return new Answered<>(now.revision,
-                new MatchAnswer(ForecastAnswers.record(forecasts), now.recent, match));
+                new MatchAnswer(ForecastAnswers.record(forecasts), now.recent, now.certainties, match));
     }
 
     /** Works the forecasts out before the first reader asks, who would wait for every game to be read. */
@@ -89,13 +92,15 @@ public class MatchForecasts {
             return archive;
         });
 
-        var forecasts = ForecastWalk.of(archive.competitions(), archive.games());
+        var book = ForecastWalk.of(archive.competitions(), archive.games());
         var since = today.minusDays(RECENT_DAYS).atStartOfDay().toInstant(ZoneOffset.UTC);
-        var recent = forecasts.stream().filter(forecast -> !forecast.at().isBefore(since)).toList();
+        var recent = book.matches().stream().filter(forecast -> !forecast.at().isBefore(since)).toList();
 
-        return new Board(revision, ForecastAnswers.record(recent),
+        return new Board(revision, ForecastAnswers.record(recent), ForecastAnswers.certainties(recent),
                 archive.competitions().stream().map(ForecastCompetition::id).collect(Collectors.toSet()),
-                forecasts.stream().collect(Collectors.groupingBy(Forecast::competitionId)));
+                book.matches().stream().collect(Collectors.groupingBy(Forecast::competitionId)),
+                book.titles().entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey,
+                        race -> ForecastAnswers.titles(race.getValue()))));
     }
 
     private String publications() {
@@ -106,12 +111,14 @@ public class MatchForecasts {
         return Objects.requireNonNull(reads.execute(status -> reading.get()));
     }
 
-    /** The forecasts of every competition, each in the order its matches are played. */
+    /** The forecasts of every competition, each in the order its matches are played, and the races still open. */
     private record Board(
             String revision,
             TrackRecord recent,
+            List<CertaintyRecord> certainties,
             Set<UUID> competitions,
-            Map<UUID, List<Forecast>> forecasts
+            Map<UUID, List<Forecast>> forecasts,
+            Map<UUID, List<TitleChance>> titles
     ) {
         List<Forecast> of(UUID competitionId) {
             if (!competitions.contains(competitionId)) {

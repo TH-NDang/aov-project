@@ -6,6 +6,7 @@ import com.wikiaov.community.tournament.CompetitiveRegion;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.CompetitionType;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Side;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.TournamentStatus;
 import com.wikiaov.community.tournament.internal.forecasts.domain.ForecastCompetition.Origin;
 import com.wikiaov.community.tournament.internal.forecasts.domain.ForecastGame.Lineup;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.Match;
@@ -265,12 +266,12 @@ class ForecastWalkTest {
         }
 
         List<Forecast> forecasts() {
-            var competition = new ForecastCompetition(UUID.randomUUID(), type, LocalDate.parse("2026-01-01"), TEAMS,
-                    starters, matches.stream().map(Planned::planned).toList(),
+            var competition = new ForecastCompetition(UUID.randomUUID(), type, TournamentStatus.ONGOING,
+                    LocalDate.parse("2026-01-01"), TEAMS, starters, matches.stream().map(Planned::planned).toList(),
                     matches.stream().map(Planned::resolved).toList());
 
             return ForecastWalk.of(List.of(competition),
-                    matches.stream().flatMap(match -> match.games.stream()).toList());
+                    matches.stream().flatMap(match -> match.games.stream()).toList()).matches();
         }
     }
 

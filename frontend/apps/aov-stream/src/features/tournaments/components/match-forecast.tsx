@@ -7,6 +7,7 @@ import { forecastRight, nextGame, sharePoints, toldRecord, wonGames } from "../.
 import { matchSides } from "../../../lib/match-schedule"
 import { matchForecastQuery } from "../../../lib/tournament-api"
 import { ChanceBar } from "./forecast-bar"
+import { ForecastCertainty } from "./forecast-certainty"
 import { ForecastDraft } from "./forecast-draft"
 import { ForecastFactors } from "./forecast-factors"
 import { ForecastGames } from "./forecast-games"
@@ -78,6 +79,7 @@ function Forecast({ match, answer }: { match: Match; answer: MatchForecastAnswer
         <div className="tn-forecast-match">
           <ChanceBar teams={teams} chance={now.chance} size="head" />
           <p className="tn-forecast-notes">
+            <ForecastCertainty chance={now.chance} levels={answer.certainties} playing={!!forecast.now} />
             {right != null && (
               <strong data-right={right || undefined}>
                 {right ? text("Đoán đúng đội thắng", "Named the winner") : text("Đoán trật", "Missed the winner")}

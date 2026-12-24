@@ -1,4 +1,12 @@
-import type { ForecastRecord, GameForecast, HeroPush, MatchForecast, ScoreChance } from "@aov/community-contracts"
+import type {
+  CertaintyRecord,
+  ForecastRecord,
+  GameForecast,
+  HeroPush,
+  MatchForecast,
+  ScoreChance,
+  TitleChance,
+} from "@aov/community-contracts"
 
 export type Slot = "a" | "b"
 
@@ -19,6 +27,54 @@ export function favourite(chance: number): Slot | null {
   const [a, b] = sharePoints(chance)
   return a === b ? null : a > b ? "a" : "b"
 }
+
+/** How sure a chance is, with how often forecasts as sure as that were right; `levels` go from the least sure. */
+export const certaintyOf = (chance: number, levels: CertaintyRecord[]) =>
+  levels.filter(({ from }) => Math.max(chance, 1 - chance) >= from).at(-1)
+
+/**
+ * Chances in whole points that add up to what they do together, such as the 100 of one title or the 200 of the two places
+ * in a final: the points lost by cutting go to those that lost the most.
+ */
+export function wholePoints(chances: number[]) {
+  const exact = chances.map((chance) => chance * 100)
+  const points = exact.map(Math.floor)
+  const lost = Math.round(exact.reduce((sum, value) => sum + value, 0)) - points.reduce((sum, value) => sum + value, 0)
+  const order = exact.map((value, index) => ({ index, part: value % 1 })).sort((a, b) => b.part - a.part)
+  for (const { index } of order.slice(0, Math.max(0, lost))) points[index]! += 1
+  return points
+}
+
+/** Teams listed by name in the race for a title; those after them share one line. */
+const TITLE_ROWS = 8
+
+/**
+ * The race for a title: the likeliest teams with their chances in points, and what the teams after them have together.
+ * `through` says a team plays the final already; `decided` that both finalists are known, so only the title is open.
+ */
+export function titleRace(titles: TitleChance[]) {
+  const title = wholePoints(titles.map((team) => team.title))
+  const finalist = wholePoints(titles.map((team) => team.finalist))
+  const teams = titles.map((team, index) => ({
+    ...team,
+    titlePoints: title[index]!,
+    finalPoints: finalist[index]!,
+    through: team.finalist === 1,
+  }))
+  // One team over the limit takes the line that would stand for it.
+  const shown = teams.length > TITLE_ROWS + 1 ? TITLE_ROWS : teams.length
+  const rest = teams.slice(shown)
+  return {
+    teams: teams.slice(0, shown),
+    rest: rest.length
+      ? { count: rest.length, titlePoints: rest.reduce((sum, team) => sum + team.titlePoints, 0) }
+      : null,
+    decided: teams.length > 0 && teams.every((team) => team.through),
+  }
+}
+
+/** Points as they are told: a chance is never 0 or 100 while it is one. */
+export const toldPoints = (points: number) => (points < 1 ? "<1%" : points > 99 ? ">99%" : `${points}%`)
 
 /** The game an open match is in or waits for, which its games end with. */
 export function nextGame({ games, winnerId }: MatchForecast): GameForecast | null {

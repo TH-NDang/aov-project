@@ -2,6 +2,7 @@ package com.wikiaov.community.tournament.internal.forecasts.domain;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
 
 /**
@@ -48,6 +49,11 @@ public final class Outlook {
         }
 
         return new Outlook(leads, shares(weights));
+    }
+
+    /** One lead a match may be played at, out of all those possible when the plain strengths are {@code lead} apart. */
+    static double dayLead(double lead, RandomGenerator random) {
+        return CALM * lead + Math.sqrt(DAY_VARIANCE) * random.nextGaussian();
     }
 
     /** The outlook once side A has won or lost one more game. */
