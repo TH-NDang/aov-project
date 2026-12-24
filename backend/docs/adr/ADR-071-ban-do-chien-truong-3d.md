@@ -40,15 +40,25 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   ghi sẵn. Cùng một giờ và cùng các trụ thì luôn ra cùng vị trí, nên kéo mốc giờ tới lui được. Người đọc phá hoặc dựng
   lại trụ ngay trong thẻ của nó, hoặc chọn số đường đã mất hết trụ; bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Máu, sát thương và tướng không được tính.
   Sáu loại lính và trụ vỡ cũng dựng bằng mã, vẽ một lượt cho cả đám và chỉ có bóng tròn dưới chân, để điện thoại vẽ kịp.
+- **Chỗ lính gặp nhau đổi theo bên dọn lính** (24/12/2026, chủ dự án yêu cầu). Người đọc chọn cho cả ba đường, hoặc cho từng đường
+  trong thẻ của nó: không ai dọn, phe xanh dọn hay phe đỏ dọn. Lính của bên dọn đi tiếp tới trụ địch đầu tiên còn đứng, hết trụ
+  thì tới nhà, nên mất thêm trụ là chỗ gặp nhau lùi thêm. Đoạn đường hai phe có thể gặp nhau được tô sáng.
+- **Đường và khu vực là hình vẽ trên mặt đất** (24/12/2026, chủ dự án yêu cầu), có tên và bấm vào được. Bề rộng của đường không nhập
+  tay mà đo từ tuyến đi ra hai bên tới vách đá hay rừng gần nhất (`packages/ui/src/lib/map-grounds.ts`), nên sửa địa hình là đường
+  đổi theo. Hình được tô vào ảnh ánh sáng của mặt đất nên uốn theo đồi và nằm dưới chân quái, trụ.
 - **Quái và lính hiện theo giờ khi tắt “Hiện tất cả”.** Lúc chưa chọn giờ nào thì bản đồ hiện đủ mọi thứ; khi đồng hồ chạy hoặc
   mở một mốc thì công tắc tự tắt, trừ khi người đọc đã tự chọn. Trụ và quái rừng vì vậy là các hình rời, ẩn được từng con.
   “Hiện đủ” gồm cả boss đi tuần trên sông cạnh quái trong hai hang (24/12/2026, chủ dự án yêu cầu); đường đi của nó vẽ mờ khi
   chưa tới giờ.
 - **Chọn thứ hiện trên bản đồ bằng bộ lọc bật tắt, không phải hàng tab** (24/12/2026, chủ dự án yêu cầu, theo cách làm của bản đồ
   HoYoLAB). Mỗi mục bật tắt độc lập, cả nhóm có nút mắt, cuối bảng có nút bỏ chọn hết. Bảng nằm bên trái bản đồ từ 1200px, đè lên
-  bản đồ khi mở ở 900–1199px, là ngăn kéo dưới trên điện thoại. Các mục Cơ chế, Đường và công tắc Tên khu vực đã bỏ. “Boss đi tuần” là
-  một mục và một thẻ riêng, tham chiếu `mã.patrol`. Khi còn nhiều thứ đang hiện thì hình 3D nói thay biểu tượng; tắt bớt thì biểu tượng
-  hiện lại.
+  bản đồ khi mở ở 900–1199px, là ngăn kéo dưới trên điện thoại. Mục Cơ chế và công tắc Tên khu vực đã bỏ; Đường và Khu vực là
+  hai mục của nhóm “Địa hình”. “Boss đi tuần” là một mục và một thẻ riêng, tham chiếu `mã.patrol`.
+- **Bật tắt không làm trang xê dịch** (24/12/2026, chủ dự án nhận xét giao diện bị giật). Bản đồ, thanh giờ và hàng lính giữ nguyên
+  chiều cao ở mọi trạng thái; bảng bên cao hết khung và chỉ cuộn bên trong khi màn hình quá thấp. Vật thể đã có hình 3D thì
+  biểu tượng chỉ hiện khi trỏ vào, dù đang hiện nhiều hay ít. Tên giữ chỗ cũ khi góc nhìn chưa đổi và chưa có gì đè lên.
+- **Thẻ nổi có thanh tiêu đề trên cùng** (24/12/2026, chủ dự án yêu cầu): biểu tượng, tên và các nút nằm trong một thanh đứng yên
+  khi cuộn, ảnh và nội dung ở dưới. Ngăn kéo trên điện thoại cũng vậy.
 - **Người đọc đổi kiểu bằng công tắc** khi bản đồ có cả hai. Trình duyệt không vẽ được WebGL2 thì hiện bản vẽ phẳng, với
   cùng các nút, tên và thẻ.
 
@@ -57,8 +67,8 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - Mô hình do mã vẽ nên giống về hình khối, vị trí và màu, không giống từng nét như tài nguyên gốc của game. Kiểu ảnh phủ bù
   phần đó nhưng mờ khi phóng rất gần và chỉ đẹp ở góc nhìn gần góc chụp.
 - Vẽ hình một quái mới cần sửa mã. Trước khi có hình, quái đó vẫn hiện bằng biểu tượng.
-- Mô phỏng lính cho biết nhịp ra lính, thành phần mỗi đợt và chỗ gặp nhau khi không có tướng can thiệp; trận thật có tướng dọn
-  lính nên chỗ gặp nhau xê dịch liên tục. Luật đi của lính nằm trong mã, nên bản cập nhật đổi luật thì phải sửa mã; giờ ra lính vẫn
+- Mô phỏng lính cho biết nhịp ra lính, thành phần mỗi đợt và chỗ gặp nhau. Chỗ gặp nhau khi không ai dọn đã đo trong thao trường;
+  khi có bên dọn thì suy từ luật đi của lính (đi tới trụ còn đứng), chưa đo trong game. Trận thật nằm giữa hai mức đó. Luật đi của lính nằm trong mã, nên bản cập nhật đổi luật thì phải sửa mã; giờ ra lính vẫn
   lấy từ nội dung bản đồ.
 - Ảnh tách nền là ảnh phẳng: xoay bản đồ thì con quái vẫn giữ mặt đã chụp. Muốn xem quái có khối thì dùng mô hình.
 - Ảnh nền trống và lưới độ cao ghép từ khoảng 700 ảnh chụp gần trong thao trường, bằng script ngoài ứng dụng; chỗ bị che ở mọi
@@ -75,7 +85,9 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - `apps/aov-wiki/tests/relief-view.test.ts`, `relief-ground.test.ts`, `map-model.test.ts`: máy quay, địa hình, hình của mọi
   đối tượng.
 - `apps/aov-wiki/tests/map-layer-model.test.ts`: các nhóm và mục của bộ lọc, đếm vị trí, boss đi tuần tách khỏi hang của nó.
-- `packages/ui/tests/map-waves.test.mjs`: giờ ra lính, thành phần từng đợt, phá và dựng trụ, chỗ gặp nhau, quái nào đã tới giờ.
+- `packages/ui/tests/map-waves.test.mjs`: giờ ra lính, thành phần từng đợt, phá và dựng trụ, chỗ gặp nhau theo trụ và bên dọn lính, quái nào đã tới giờ.
+- `packages/ui/tests/map-grounds.test.mjs`: bề rộng đường theo vách đá, chỗ dừng trước nhà, chỗ đặt tên.
+- `apps/aov-wiki/tests/map-labels.test.ts`: tên tránh biểu tượng, tên khu vực nhường chỗ, tên đứng yên khi góc nhìn chưa đổi.
 - `apps/admin-aov/tests/map-editor.test.tsx`, `map-edit-model.test.ts`: chọn tệp địa hình, tải ảnh, lưu nháp.
 - Ảnh chụp trang ở 1864px, 1366px, 1024px, 910px, 390px, 320px bằng bộ vẽ phần mềm của Chromium (24/12/2026). Chưa đo tốc độ
   trên điện thoại thật.
