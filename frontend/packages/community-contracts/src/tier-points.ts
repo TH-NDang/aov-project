@@ -84,7 +84,8 @@ export function criterionReading(criterion: TierCriterion, facts: TierFacts, tex
     case "DRAFT": {
       if (!facts.draftRule) return text("Chưa ghi luật cấm chọn", "No rule on record")
       const rule = text(...RULES[facts.draftRule])
-      return facts.bans == null ? rule : text(`${rule}, ${facts.bans} lượt cấm`, `${rule}, ${facts.bans} bans`)
+      if (facts.bans == null) return rule
+      return text(`${rule}, ${facts.bans} lượt cấm`, `${rule}, ${facts.bans} ${facts.bans === 1 ? "ban" : "bans"}`)
     }
     case "VIDEO":
       return facts.games === 0

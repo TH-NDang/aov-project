@@ -1,6 +1,6 @@
 # ADR-078 — Hạng giải tự tính theo điểm của từng mùa
 
-**Trạng thái:** Đề xuất, chờ chủ dự án duyệt bảng kết quả  
+**Trạng thái:** Chấp nhận  
 **Ngày:** 2026-12-24
 
 ## Bối cảnh
@@ -38,7 +38,7 @@ tiền thưởng, trình độ và các tình huống đặc biệt sẽ còn đ
    công bố mà không tăng `version`, nên người đang sửa giải vẫn lưu được, và lúc lưu máy chủ giữ hạng đã tính.
 8. **Giải chưa bắt đầu** giữ hạng dự kiến mà người biên tập chọn, theo gợi ý ở mục 5 của ADR-076.
 9. **Người đọc xem được vì sao.** `GET /competitions/{id}` có `tierAssessment` {score {tier, points, parts, facts}, previousTier,
-   changedAt}. Stream mở bảng điểm khi bấm vào hạng ở đầu trang giải; Admin có dòng "Hạng giải" ở tab Tổng quan.
+   changedAt}. Stream mở bảng điểm khi bấm vào hạng ở đầu trang giải; Admin có dòng "Hạng giải" ở tab Thiết lập.
 10. **Dấu "đã kiểm chứng" không theo hạng nữa** vì hạng tự đổi. Dấu cũ của phần thông tin vẫn có hiệu lực dù lúc đó giải ở hạng
     nào; ghim hạng thì phần đó thành "Đã đổi".
 

@@ -34,6 +34,7 @@ test("each criterion says what it was read from, in the reader's language and nu
 
 test("the bans are told only where games recorded them", () => {
   assert.equal(criterionReading("DRAFT", facts, vietnamese, "vi-VN"), "Cấm chọn toàn cục, 4 lượt cấm")
+  assert.equal(criterionReading("DRAFT", { ...facts, bans: 1 }, english, "en-US"), "Global ban/pick, 1 ban")
   assert.equal(criterionReading("DRAFT", { ...facts, bans: null }, vietnamese, "vi-VN"), "Cấm chọn toàn cục")
 })
 
