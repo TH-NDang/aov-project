@@ -2733,7 +2733,12 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   quái to theo quy tắc hang ở trên, lính theo mô phỏng, còn công trình và bụi cỏ luôn hiện. Mắt tinh linh (`glyph` `EYE`) của một phe
   hiện khi trụ ngoài đường giữa của phe đó đã vỡ. Vật thể đang mở hoặc được mốc giờ nhắc tới thì luôn hiện. Bật thì không hang nào
   trống và quái có `patrol` cũng đứng trên đường đi tuần ở mọi giờ, mang tên “Boss đi tuần”; đường đó vẽ mờ khi chưa tới `seconds`.
-- Mô phỏng lính (mục “Lính”, 23/12/2026): lính của hai phe đi dọc `path` của mỗi đường. Giờ ra đợt đầu và nhịp ra lấy từ
+- Bộ lọc bật tắt (24/12/2026): Wiki xếp những gì hiện trên bản đồ thành ba nhóm: “Quái to” (mỗi quái một mục theo giờ ra, kèm
+  “Boss ngẫu nhiên” và “Boss đi tuần”), “Lính và công trình” (lính; cả ba tầng trụ; nhà chính cùng tế đàn), “Quái rừng”. Mỗi mục có
+  số vị trí đang hiện, hoặc giờ ra khi chưa tới. Tắt một mục thì biểu tượng, hình 3D và đường đi tuần của nó cùng biến mất; vật thể
+  đang mở hoặc được mốc giờ nhắc tới vẫn hiện. Cơ chế (`MECHANIC`) luôn nằm trên bản đồ và không có mục riêng; đường và cơ chế
+  đọc ở danh sách bên dưới. Lúc hiện đủ mọi thứ, tắt con quái đang chiếm một hang thì hang đó hiện con kế tiếp.
+- Mô phỏng lính (23/12/2026): lính của hai phe đi dọc `path` của mỗi đường. Giờ ra đợt đầu và nhịp ra lấy từ
   `linh-can-chien` và `no-cong-thanh`; trụ của một đường là các vật thể `glyph` `TOWER` đứng cạnh `path` của nó. Phá một trụ là phá luôn
   các trụ đứng trước nó. Phe có một đường mất hết trụ thì mỗi đợt của phe kia ở đường đó có 1 `linh-sieu-cap` thay chỗ nỏ hoặc pháo
   công thành; mất cả ba đường thì ở đường giữa là 1 `linh-sieu-cap-cuong-hoa` thay cho lính siêu cấp thường. Hai phe gặp nhau ở giữa
@@ -2743,7 +2748,8 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   chữ theo thứ tự của game.
 
 Tham chiếu ổn định: nội dung khác (ghi chú giải đấu, bài viết) trỏ tới một chỗ trên bản đồ bằng mã vật thể, khu vực
-hoặc đường (`rong`, `hang-rong`, `duong-giua`), hoặc `mã.key` cho một vị trí (`tru-ngoai.xanh-giua`). Vật thể, khu vực
+hoặc đường (`rong`, `hang-rong`, `duong-giua`), hoặc `mã.key` cho một vị trí (`tru-ngoai.xanh-giua`). Quái có `patrol` còn
+có `mã.patrol` cho lúc nó đi tuần (`caesar-bao-chua.patrol`), nên không đặt `key` nào là `patrol`. Vật thể, khu vực
 và đường dùng chung một không gian mã nên một tham chiếu chỉ trỏ tới một chỗ. Không đổi mã hay `key` sau khi đã xuất
 bản. Phe xanh là phe có nhà ở góc dưới trái, phe đỏ ở góc trên phải. Một vị trí trên đường mang tên đường theo phe của
 nó: trụ đường Caesar của phe xanh nằm ở cạnh trái, của phe đỏ ở cạnh trên.

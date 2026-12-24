@@ -37,13 +37,18 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   trang. Chỉ ảnh nằm trong bản đồ đã xuất bản mới đọc được, nên đây không phải cổng đọc mọi tệp của Media. Module `media`
   mở hợp đồng `MediaFiles` cho việc này.
 - **Lính là mô phỏng tính từ giờ trận và các trụ đã vỡ** (`packages/ui/src/lib/map-waves.ts`), không phải đoạn phim hay dữ liệu
-  ghi sẵn. Cùng một giờ và cùng các trụ thì luôn ra cùng vị trí, nên kéo mốc giờ tới lui được. Người đọc bấm vào trụ để phá
-  hoặc dựng lại, bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Máu, sát thương và tướng không được tính.
+  ghi sẵn. Cùng một giờ và cùng các trụ thì luôn ra cùng vị trí, nên kéo mốc giờ tới lui được. Người đọc phá hoặc dựng
+  lại trụ ngay trong thẻ của nó, hoặc chọn số đường đã mất hết trụ; bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Máu, sát thương và tướng không được tính.
   Sáu loại lính và trụ vỡ cũng dựng bằng mã, vẽ một lượt cho cả đám và chỉ có bóng tròn dưới chân, để điện thoại vẽ kịp.
 - **Quái và lính hiện theo giờ khi tắt “Hiện tất cả”.** Lúc chưa chọn giờ nào thì bản đồ hiện đủ mọi thứ; khi đồng hồ chạy hoặc
   mở một mốc thì công tắc tự tắt, trừ khi người đọc đã tự chọn. Trụ và quái rừng vì vậy là các hình rời, ẩn được từng con.
   “Hiện đủ” gồm cả boss đi tuần trên sông cạnh quái trong hai hang (24/12/2026, chủ dự án yêu cầu); đường đi của nó vẽ mờ khi
   chưa tới giờ.
+- **Chọn thứ hiện trên bản đồ bằng bộ lọc bật tắt, không phải hàng tab** (24/12/2026, chủ dự án yêu cầu, theo cách làm của bản đồ
+  HoYoLAB). Mỗi mục bật tắt độc lập, cả nhóm có nút mắt, cuối bảng có nút bỏ chọn hết. Bảng nằm bên trái bản đồ từ 1200px, đè lên
+  bản đồ khi mở ở 900–1199px, là ngăn kéo dưới trên điện thoại. Các mục Cơ chế, Đường và công tắc Tên khu vực đã bỏ. “Boss đi tuần” là
+  một mục và một thẻ riêng, tham chiếu `mã.patrol`. Khi còn nhiều thứ đang hiện thì hình 3D nói thay biểu tượng; tắt bớt thì biểu tượng
+  hiện lại.
 - **Người đọc đổi kiểu bằng công tắc** khi bản đồ có cả hai. Trình duyệt không vẽ được WebGL2 thì hiện bản vẽ phẳng, với
   cùng các nút, tên và thẻ.
 
@@ -69,7 +74,8 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - `GameModeIntegrationTest`: không đọc được ảnh không thuộc bản đồ đã xuất bản.
 - `apps/aov-wiki/tests/relief-view.test.ts`, `relief-ground.test.ts`, `map-model.test.ts`: máy quay, địa hình, hình của mọi
   đối tượng.
+- `apps/aov-wiki/tests/map-layer-model.test.ts`: các nhóm và mục của bộ lọc, đếm vị trí, boss đi tuần tách khỏi hang của nó.
 - `packages/ui/tests/map-waves.test.mjs`: giờ ra lính, thành phần từng đợt, phá và dựng trụ, chỗ gặp nhau, quái nào đã tới giờ.
 - `apps/admin-aov/tests/map-editor.test.tsx`, `map-edit-model.test.ts`: chọn tệp địa hình, tải ảnh, lưu nháp.
-- Ảnh chụp trang ở 1864px, 1366px, 1024px, 910px, 390px, 320px bằng bộ vẽ phần mềm của Chromium (23/12/2026). Chưa đo tốc độ
+- Ảnh chụp trang ở 1864px, 1366px, 1024px, 910px, 390px, 320px bằng bộ vẽ phần mềm của Chromium (24/12/2026). Chưa đo tốc độ
   trên điện thoại thật.
