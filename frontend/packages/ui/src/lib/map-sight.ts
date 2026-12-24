@@ -4,10 +4,13 @@
 import { inside, refOf, terrainOf, type MapContent, type MapPoint, type Side } from "./battle-map.ts"
 import type { Soldier } from "./map-march.ts"
 
-/** How far each of them sees, in percent of the map, measured on pictures of the training mode (24/12/2026). */
-export const REACH = { hero: 12.2, soldier: 12, tower: 9.1, base: 32 } as const
+/**
+ * How far each of them sees, in percent of the map: from pairs of pictures of the training mode with and without its
+ * light, by one camera (25/12/2026). Every hero sees as far, on any level.
+ */
+export const REACH = { hero: 12, soldier: 11.8, tower: 9, base: 33.7 } as const
 /** How wide the edge between light and dark is. Walls keep nothing from sight. */
-const EDGE = 2.8
+const EDGE = 1.5
 
 /** How much of the light a bush keeps while nobody of the side stands in it: the ground shows, who hides there does not. */
 const HIDDEN = 0.45
