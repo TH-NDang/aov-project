@@ -2706,7 +2706,7 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   Wiki hiện chúng trong bảng của đầu họ để chuyển qua lại. Đầu họ không được là dạng của họ khác (`NESTED_FAMILY`).
 - Đường (`lanes`, tối đa 10): mã, tên, ký hiệu theo đường của tướng `TOP` (đường Caesar), `JUNGLE`, `MID`, `DRAGON`
   (đường Rồng), `SUPPORT` để Wiki và Admin vẽ bằng đúng biểu tượng đường của tướng, nội dung, tướng gợi ý (mã trong
-  danh mục tướng), vị trí điểm và tuyến đường phía người xem. Ký hiệu cũ `LANE` vẫn hợp lệ, là một trong hai đường
+  danh mục tướng), vị trí điểm (tối đa 4) và tuyến đường phía người xem. Ký hiệu cũ `LANE` vẫn hợp lệ, là một trong hai đường
   biên: điểm đầu nằm trên đường chéo `x + y = 100` là đường Caesar, nằm dưới là đường Rồng.
 - Khu vực (`areas`, tối đa 40): mã, tên, phe tùy chọn, mô tả ngắn và đa giác 3–16 điểm, ví dụ hang Rồng, sông, rừng
   xanh phía Caesar. Khu vực không có trong game; người biên tập đặt để nội dung khác tham chiếu.
@@ -2741,13 +2741,19 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
 - Mô phỏng lính (23/12/2026): lính của hai phe đi dọc `path` của mỗi đường. Giờ ra đợt đầu và nhịp ra lấy từ
   `linh-can-chien` và `no-cong-thanh`; trụ của một đường là các vật thể `glyph` `TOWER` đứng cạnh `path` của nó. Phá một trụ là phá luôn
   các trụ đứng trước nó. Phe có một đường mất hết trụ thì mỗi đợt của phe kia ở đường đó có 1 `linh-sieu-cap` thay chỗ nỏ hoặc pháo
-  công thành; mất cả ba đường thì ở đường giữa là 1 `linh-sieu-cap-cuong-hoa` thay cho lính siêu cấp thường. Hai phe gặp nhau ở giữa
-  đường; đường chỉ một phe có lính siêu cấp thì gặp nhau ở chỗ trụ trong đã vỡ.
-- Dọn lính (24/12/2026): người đọc chọn cho cả ba đường hoặc cho từng đường là không ai, phe xanh hay phe đỏ dọn lính. Lính của
-  phe dọn đi tới trụ địch đầu tiên còn đứng trên đường đó rồi gặp lính phe kia ở đấy; hết trụ thì gặp ở nhà địch.
-- Hình của đường và khu vực (24/12/2026): Wiki tô khu vực theo `outline`, còn đường theo `path` với bề rộng đo tới `terrain` loại
-  `WALL` hoặc `JUNGLE` gần nhất (tối đa 4,8 đơn vị mỗi bên), dừng ở mép khu vực có nhà chính. Đường không có `path` (đi rừng, trợ
-  thủ) không vẽ. Bấm vào tên trên bản đồ là mở thẻ của đường hoặc khu vực đó.
+  công thành; mất cả ba đường thì ở đường giữa là 1 `linh-sieu-cap-cuong-hoa` thay cho lính siêu cấp thường. Từng con lính tự
+  đi với tốc độ đo trên hai ván AIC 2026 (tới giữa đường sau 21,4 giây; từ phút 8 là 19,5; từ phút 12 là 18,2; từ phút 15 là 16,8),
+  dừng khi gặp địch trong tầm và gục khi hết máu mô phỏng. Hai đợt cân nhau gặp ở giữa đường; đường chỉ một phe có lính siêu cấp
+  thì gặp nhau ở chỗ trụ trong đã vỡ.
+- Dọn lính (24/12/2026): người đọc chọn cho cả ba đường hoặc cho từng đường là không ai, phe xanh hay phe đỏ dọn lính. Lính còn
+  lại của phe dọn đi tiếp và gặp đợt sau của phe kia trên đường, xa nhất là ở trụ địch còn đứng; hết trụ thì ở nhà địch.
+- Hình của đường và khu vực (24/12/2026): Wiki vẽ khu vực theo `outline`, hai hình cạnh nhau chung một viền cong; còn đường theo `path` với bề rộng đo tới `terrain` loại
+  `WALL` hoặc `JUNGLE` gần nhất (tối đa 4,8 đơn vị mỗi bên), dừng ở mép khu vực có nhà chính. Đi rừng và trợ thủ
+  không có hình đường. Bấm vào tên khu vực trên bản đồ là mở thẻ của khu vực đó.
+- Biểu tượng vai (24/12/2026): mỗi `lanes` có một biểu tượng nổi trên chỗ của nó, bấm vào mở thẻ và hiện đường sáng từ nhà xanh.
+  Vai có đường lính đứng ở điểm trên `path` gần `positions` đầu tiên nhất. Vai `JUNGLE` và `SUPPORT` đứng ở từng điểm của
+  `positions`, `path` của chúng không dùng tới vì đường được tìm vòng qua `WALL` và trụ. Có từ hai điểm thì đó là các chỗ người chơi
+  chọn: viền nét đứt, thẻ có hàng “Chọn 1 chỗ” ghi phía Caesar hay phía Rồng, và chỗ chưa chọn vẫn hiện bằng nét đứt.
 - Nhịp điệu (`tempo`, tối đa 20 mốc): giây (tăng dần, không trùng), nhãn giai đoạn bắt đầu tại mốc (“Giữa trận”),
   tối đa 8 điểm chú thích trên bản đồ (có thể trỏ tới vật thể và một vị trí của nó qua `spotKey`) và tối đa 10 đoạn
   chữ theo thứ tự của game.

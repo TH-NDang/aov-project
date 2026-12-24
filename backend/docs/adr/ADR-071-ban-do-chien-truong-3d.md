@@ -36,16 +36,27 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - **Ảnh phủ đi qua API của Wiki:** `GET /game-modes/{code}/map/relief-pictures/{assetId}` trả đúng tệp ảnh cùng nguồn gốc với
   trang. Chỉ ảnh nằm trong bản đồ đã xuất bản mới đọc được, nên đây không phải cổng đọc mọi tệp của Media. Module `media`
   mở hợp đồng `MediaFiles` cho việc này.
-- **Lính là mô phỏng tính từ giờ trận và các trụ đã vỡ** (`packages/ui/src/lib/map-waves.ts`), không phải đoạn phim hay dữ liệu
-  ghi sẵn. Cùng một giờ và cùng các trụ thì luôn ra cùng vị trí, nên kéo mốc giờ tới lui được. Người đọc phá hoặc dựng
+- **Lính là mô phỏng tính từ giờ trận và các trụ đã vỡ** (luật ở `packages/ui/src/lib/map-waves.ts`, từng con lính ở
+  `map-march.ts`), không phải đoạn phim hay dữ liệu ghi sẵn. Mỗi con lính tự đi, dừng khi gặp địch trong tầm, chịu đòn rồi
+  gục, nên chỗ giao nhau là kết quả chứ không đặt sẵn. Tốc độ và nhịp giao lấy theo bản đồ nhỏ của hai ván AIC 2026
+  (24/12/2026, chủ dự án yêu cầu xem các giải). Cùng một giờ và cùng các trụ thì luôn ra cùng vị trí, nên kéo mốc giờ tới lui được. Người đọc phá hoặc dựng
   lại trụ ngay trong thẻ của nó, hoặc chọn số đường đã mất hết trụ; bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Máu, sát thương và tướng không được tính.
   Sáu loại lính và trụ vỡ cũng dựng bằng mã, vẽ một lượt cho cả đám và chỉ có bóng tròn dưới chân, để điện thoại vẽ kịp.
 - **Chỗ lính gặp nhau đổi theo bên dọn lính** (24/12/2026, chủ dự án yêu cầu). Người đọc chọn cho cả ba đường, hoặc cho từng đường
-  trong thẻ của nó: không ai dọn, phe xanh dọn hay phe đỏ dọn. Lính của bên dọn đi tiếp tới trụ địch đầu tiên còn đứng, hết trụ
-  thì tới nhà, nên mất thêm trụ là chỗ gặp nhau lùi thêm. Đoạn đường hai phe có thể gặp nhau được tô sáng.
+  trong thẻ của nó: không ai dọn, phe xanh dọn hay phe đỏ dọn. Lính còn lại của bên dọn đi tiếp và gặp đợt sau của địch, xa
+  nhất là tới trụ địch còn đứng hoặc tới nhà, nên mất thêm trụ là chỗ gặp nhau lùi thêm. Đoạn đường hai phe có thể gặp nhau được tô sáng.
 - **Đường và khu vực là hình vẽ trên mặt đất** (24/12/2026, chủ dự án yêu cầu), có tên và bấm vào được. Bề rộng của đường không nhập
   tay mà đo từ tuyến đi ra hai bên tới vách đá hay rừng gần nhất (`packages/ui/src/lib/map-grounds.ts`), nên sửa địa hình là đường
-  đổi theo. Hình được tô vào ảnh ánh sáng của mặt đất nên uốn theo đồi và nằm dưới chân quái, trụ.
+  đổi theo. Hình được tô vào ảnh ánh sáng của mặt đất nên uốn theo đồi và nằm dưới chân quái, trụ, không tô lên vách đá.
+- **Các khu vực chia nhau một đường viền cong** (24/12/2026, chủ dự án thấy viền cũ méo và khựng, chọn kiểu nét mảnh trong ba
+  kiểu). Hình dò tay có ít điểm, đè lên nhau và hở khe, nên `packages/ui/src/lib/map-territory.ts` chia mặt đất trên lưới
+  200×200: mỗi ô thuộc đúng một hình, hai hình cạnh nhau dùng chung một viền, viền được làm tròn. Dữ liệu khu vực không đổi dạng.
+- **Năm vai là biểu tượng nổi trên chỗ đứng của mình** (24/12/2026, chủ dự án yêu cầu, theo màn chia vai trong game). Bấm vào thì
+  thẻ mở ra và một dải sáng vàng chạy từ nhà chính tới chỗ đó. Dải sáng vẽ trong cùng khung WebGL nên trụ và vách đá che được nó.
+- **Đi rừng và Trợ thủ có nhiều chỗ để người chơi chọn** (24/12/2026, chủ dự án yêu cầu cho thấy đó là lựa chọn, không cố định).
+  Mỗi chỗ một biểu tượng viền nét đứt. Khi mở, chỗ đang chọn có dải sáng, các chỗ còn lại giữ nét đứt vàng cùng đường nét đứt, và
+  thẻ có hàng “Chọn 1 chỗ”. Đường tới từng chỗ do mã tìm quanh vách đá và trụ (`packages/ui/src/lib/map-roles.ts`), nên Admin chỉ
+  đặt biểu tượng, dời biểu tượng là đường đổi theo. Bản đồ dịch sang một bên khi cần để thẻ không che chỗ nào.
 - **Quái và lính hiện theo giờ khi tắt “Hiện tất cả”.** Lúc chưa chọn giờ nào thì bản đồ hiện đủ mọi thứ; khi đồng hồ chạy hoặc
   mở một mốc thì công tắc tự tắt, trừ khi người đọc đã tự chọn. Trụ và quái rừng vì vậy là các hình rời, ẩn được từng con.
   “Hiện đủ” gồm cả boss đi tuần trên sông cạnh quái trong hai hang (24/12/2026, chủ dự án yêu cầu); đường đi của nó vẽ mờ khi
@@ -58,7 +69,8 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   chiều cao ở mọi trạng thái; bảng bên cao hết khung và chỉ cuộn bên trong khi màn hình quá thấp. Vật thể đã có hình 3D thì
   biểu tượng chỉ hiện khi trỏ vào, dù đang hiện nhiều hay ít. Tên giữ chỗ cũ khi góc nhìn chưa đổi và chưa có gì đè lên.
 - **Thẻ nổi có thanh tiêu đề trên cùng** (24/12/2026, chủ dự án yêu cầu): biểu tượng, tên và các nút nằm trong một thanh đứng yên
-  khi cuộn, ảnh và nội dung ở dưới. Ngăn kéo trên điện thoại cũng vậy.
+  khi cuộn, ảnh và nội dung ở dưới. Ngăn kéo trên điện thoại cũng vậy. Hàng tab (các vai, các dạng của quái) nằm ngay dưới
+  thanh đó, trên ảnh.
 - **Người đọc đổi kiểu bằng công tắc** khi bản đồ có cả hai. Trình duyệt không vẽ được WebGL2 thì hiện bản vẽ phẳng, với
   cùng các nút, tên và thẻ.
 
@@ -67,8 +79,9 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - Mô hình do mã vẽ nên giống về hình khối, vị trí và màu, không giống từng nét như tài nguyên gốc của game. Kiểu ảnh phủ bù
   phần đó nhưng mờ khi phóng rất gần và chỉ đẹp ở góc nhìn gần góc chụp.
 - Vẽ hình một quái mới cần sửa mã. Trước khi có hình, quái đó vẫn hiện bằng biểu tượng.
-- Mô phỏng lính cho biết nhịp ra lính, thành phần mỗi đợt và chỗ gặp nhau. Chỗ gặp nhau khi không ai dọn đã đo trong thao trường;
-  khi có bên dọn thì suy từ luật đi của lính (đi tới trụ còn đứng), chưa đo trong game. Trận thật nằm giữa hai mức đó. Luật đi của lính nằm trong mã, nên bản cập nhật đổi luật thì phải sửa mã; giờ ra lính vẫn
+- Mô phỏng lính cho biết nhịp ra lính, thành phần mỗi đợt và chỗ gặp nhau. Tốc độ, chỗ gặp nhau
+  khi hai đợt cân nhau và khi một bên dọn xong trước đã đo trên hai ván giải; chỗ gặp nhau khi có lính siêu cấp chỉ đo trong thao
+  trường. Thời gian một lần giao trong giải bị ảnh đại diện của tướng che nên chỉ biết khoảng 6 tới 12 giây. Luật đi của lính nằm trong mã, nên bản cập nhật đổi luật thì phải sửa mã; giờ ra lính vẫn
   lấy từ nội dung bản đồ.
 - Ảnh tách nền là ảnh phẳng: xoay bản đồ thì con quái vẫn giữ mặt đã chụp. Muốn xem quái có khối thì dùng mô hình.
 - Ảnh nền trống và lưới độ cao ghép từ khoảng 700 ảnh chụp gần trong thao trường, bằng script ngoài ứng dụng; chỗ bị che ở mọi
@@ -86,7 +99,10 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   đối tượng.
 - `apps/aov-wiki/tests/map-layer-model.test.ts`: các nhóm và mục của bộ lọc, đếm vị trí, boss đi tuần tách khỏi hang của nó.
 - `packages/ui/tests/map-waves.test.mjs`: giờ ra lính, thành phần từng đợt, phá và dựng trụ, chỗ gặp nhau theo trụ và bên dọn lính, quái nào đã tới giờ.
-- `packages/ui/tests/map-grounds.test.mjs`: bề rộng đường theo vách đá, chỗ dừng trước nhà, chỗ đặt tên.
+- `packages/ui/tests/map-march.test.mjs`: lính đi, dừng, đánh và gục; chỗ giao theo số đo của giải; chạy tiếp từ trạng thái cũ.
+- `packages/ui/tests/map-grounds.test.mjs`, `map-territory.test.mjs`: bề rộng đường theo vách đá, chỗ dừng trước nhà, chỗ đặt
+  tên, viền chung giữa hai hình.
+- `packages/ui/tests/map-roles.test.mjs`: chỗ đứng của từng vai, đường vòng qua vách đá và trụ, chỗ đang chọn và chỗ còn lại.
 - `apps/aov-wiki/tests/map-labels.test.ts`: tên tránh biểu tượng, tên khu vực nhường chỗ, tên đứng yên khi góc nhìn chưa đổi.
 - `apps/admin-aov/tests/map-editor.test.tsx`, `map-edit-model.test.ts`: chọn tệp địa hình, tải ảnh, lưu nháp.
 - Ảnh chụp trang ở 1864px, 1366px, 1024px, 910px, 390px, 320px bằng bộ vẽ phần mềm của Chromium (24/12/2026). Chưa đo tốc độ
