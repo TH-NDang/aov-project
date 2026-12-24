@@ -2750,14 +2750,16 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   `linh-can-chien` và `no-cong-thanh`; trụ của một đường là các vật thể `glyph` `TOWER` đứng cạnh `path` của nó. Phá một trụ là phá luôn
   các trụ đứng trước nó. Phe có một đường mất hết trụ thì mỗi đợt của phe kia ở đường đó có 1 `linh-sieu-cap` thay chỗ nỏ hoặc pháo
   công thành; mất cả ba đường thì ở đường giữa là 1 `linh-sieu-cap-cuong-hoa` thay cho lính siêu cấp thường. Từng con lính tự
-  đi với tốc độ đo trên hai ván AIC 2026 (tới giữa đường sau 21,4 giây; từ phút 8 là 19,5; từ phút 12 là 18,2; từ phút 15 là 16,8),
-  dừng khi gặp địch trong tầm và gục khi hết máu mô phỏng. Hai đợt cân nhau gặp ở giữa đường; đường chỉ một phe có lính siêu cấp
+  đi với tốc độ đo trong thao trường và khớp hai ván AIC 2026, hai phe như nhau. Số giây tới giữa đường của đường biên là 21,9;
+  từ phút 8 là 19,9; từ phút 12 là 19,1; từ phút 15 là 17,5. Của đường giữa là 21,2; 19,3; 17,1 và 16,2. Lính dừng khi gặp địch trong tầm và gục khi hết máu mô phỏng. Hai đợt cân nhau gặp ở giữa đường; đường chỉ một phe có lính siêu cấp
   thì gặp nhau ở chỗ trụ trong đã vỡ.
 - Vùng trụ bắn (24/12/2026): trụ bắn trong bán kính 7,7 đơn vị, nhà chính 9,3 (số của nhà chính là quy đổi, chưa đo). Trụ đầu tiên còn đứng của mỗi
   phe trên mỗi đường, hoặc nhà chính khi mất hết trụ, bắn con lính địch gần nhất trong vòng. Vòng đó hiện trên bản đồ và tắt được
   ở mục “Vùng trụ bắn”. Không còn trụ nào thì lính đi tới tận nhà chính.
-- Dọn lính (24/12/2026): người đọc chọn cho cả ba đường là không ai, phe xanh hay phe đỏ dọn lính. Lính còn
-  lại của phe dọn đi tiếp và gặp đợt sau của phe kia trên đường, xa nhất là ở trụ địch còn đứng; hết trụ thì ở nhà địch.
+- Đẩy đường (24/12/2026): người đọc chọn cho từng đường, hoặc cả ba đường một lượt, là phe xanh đẩy, phe đỏ đẩy hay không phe nào.
+  Tướng của phe đẩy dọn lính địch, nên lính của phe đó đi tiếp tới trụ địch còn đứng, hết trụ thì tới nhà địch. Đợt sau của địch
+  (30 giây một đợt) ra tới trước khi lính kịp vào trụ thì hai bên giao trước trụ: khi chỉ còn trụ trong, hai đường biên giao trước trụ
+  tới phút 15, còn đường giữa giao trong trụ từ phút 12.
 - Hình của đường và khu vực (24/12/2026): Wiki vẽ khu vực theo `outline`, hai hình cạnh nhau chung một viền cong; còn đường theo `path` với bề rộng đo tới `terrain` loại
   `WALL` hoặc `JUNGLE` gần nhất (tối đa 4,8 đơn vị mỗi bên), dừng ở mép khu vực có nhà chính. Đi rừng và trợ thủ
   không có hình đường. Bấm vào tên khu vực trên bản đồ là mở thẻ của khu vực đó.

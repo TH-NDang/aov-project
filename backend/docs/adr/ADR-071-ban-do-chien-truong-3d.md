@@ -38,15 +38,22 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   mở hợp đồng `MediaFiles` cho việc này.
 - **Lính là mô phỏng tính từ giờ trận và các trụ đã vỡ** (luật ở `packages/ui/src/lib/map-waves.ts`, từng con lính ở
   `map-march.ts`), không phải đoạn phim hay dữ liệu ghi sẵn. Mỗi con lính tự đi, dừng khi gặp địch trong tầm, chịu đòn rồi
-  gục, nên chỗ giao nhau là kết quả chứ không đặt sẵn. Tốc độ và nhịp giao lấy theo bản đồ nhỏ của hai ván AIC 2026
-  (24/12/2026, chủ dự án yêu cầu xem các giải). Cùng một giờ và cùng các trụ thì luôn ra cùng vị trí, nên kéo mốc giờ tới lui được. Người đọc phá hoặc dựng
+  gục, nên chỗ giao nhau là kết quả chứ không đặt sẵn. Nhịp giao lấy theo bản đồ nhỏ của hai ván AIC 2026
+  (24/12/2026, chủ dự án yêu cầu xem các giải), tốc độ theo thao trường và khớp hai ván đó. Cùng một giờ và cùng các trụ thì luôn ra cùng vị trí, nên kéo mốc giờ tới lui được. Người đọc phá hoặc dựng
   lại trụ ngay trong thẻ của nó hoặc trong bảng “Tình huống lính”; bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Máu, sát thương và tướng không được tính.
   Sáu loại lính và trụ vỡ cũng dựng bằng mã, vẽ một lượt cho cả đám và chỉ có bóng tròn dưới chân, để điện thoại vẽ kịp.
   Đúng tỉ lệ thì ở toàn cảnh mỗi con lính chỉ vài điểm ảnh, nên lúc đó lính được vẽ to hơn thật, tối đa 1,8 lần, và về đúng cỡ khi phóng to.
-- **Chỗ lính gặp nhau đổi theo bên dọn lính** (24/12/2026, chủ dự án yêu cầu). Người đọc chọn cho cả ba đường
-  trong thẻ “Tình huống lính”: không ai dọn, phe xanh dọn hay phe đỏ dọn. Thẻ của vai không có lựa chọn này, vì chỉ vai có đường lính
-  mới có nên năm vai mở ra không giống nhau. Lính còn lại của bên dọn đi tiếp và gặp đợt sau của địch, xa nhất là tới trụ địch
-  còn đứng hoặc tới nhà, nên mất thêm trụ là chỗ gặp nhau lùi thêm. Đoạn đường hai phe có thể gặp nhau được tô sáng.
+- **Chỗ lính gặp nhau đổi theo bên đẩy đường** (24/12/2026, chủ dự án yêu cầu). Trong thẻ “Tình huống lính” mỗi đường có một nút
+  đẩy cho mỗi phe ở hai đầu, hàng đầu tiên đặt cả ba đường một lượt. Trước đó chỉ chọn được một bên cho cả ba đường, nên trụ của
+  bên kia không bao giờ có lính để bắn, và chủ dự án tưởng trụ xanh bị lỗi. Thẻ của vai không có lựa chọn này, vì chỉ vai có đường
+  lính mới có nên năm vai mở ra không giống nhau. Lính của bên đẩy đi tiếp và gặp đợt sau của địch, xa nhất là tới trụ địch còn đứng
+  hoặc tới nhà, nên mất thêm trụ là chỗ gặp nhau lùi thêm. Đoạn đường hai phe có thể gặp nhau được tô sáng.
+- **Mỗi đường một tốc độ lính** (24/12/2026). Chủ dự án nhớ rằng có bên lính đi nhanh hơn, nên khi chỉ còn trụ trong thì bên đó giao
+  trong trụ, bên chậm giao ngoài trụ. Đo từng đợt lính trên bản đồ nhỏ của bốn trận thao trường: hai phe đi như nhau (trung bình
+  lệch dưới 0,2 giây), nhưng lính đường giữa tới giữa đường sớm hơn đường biên 0,6 tới 0,7 giây và từ phút 12 sớm hơn 2 giây. Trước đó
+  cả ba đường dùng chung số trung bình của hai ván AIC 2026. Với tốc độ mới, khi chỉ còn trụ trong thì từ phút 12 đường giữa giao
+  trong trụ, còn hai đường biên giao trước trụ cho tới phút 15. Chỗ giao này là số tính từ tốc độ và nhịp ra lính, chưa quay được trận
+  nào chỉ có tướng đẩy đường tới trụ trong.
 - **Vùng trụ bắn được vẽ thành vòng tròn** (24/12/2026, chủ dự án thấy không rõ lính đã vào tầm trụ chưa). Mỗi đường chỉ vẽ trụ đứng đầu
   còn sống của mỗi phe, vì lính phải qua nó trước; mất hết trụ thì tới nhà chính. Bán kính trụ là 7,7 đơn vị, đo từ vòng game vẽ
   quanh trụ, trong video thao trường (bốn hình cho 7,67 tới 7,80). Nhà chính là 9,3: chưa quay được vòng của nó, nên lấy theo tỉ lệ
@@ -79,7 +86,7 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - **Dưới bản đồ không còn danh sách** (24/12/2026, chủ dự án yêu cầu khi bản đồ đã đủ nội dung). Mọi mục đọc trong thẻ mở từ bản
   đồ. Lính đang đi vì vậy cũng bấm được: trang tìm con lính gần chỗ bấm nhất và mở thẻ của loại đó.
 - **Dưới bản đồ chỉ còn một hàng** (24/12/2026, chủ dự án muốn phần này gọn hơn). Mỗi mốc của trận mang biểu tượng của quái hoặc
-  vật thể xuất hiện lúc đó thay cho tên giai đoạn. Tình huống lính (phá trụ, ai dọn lính) nằm trong thẻ mở từ nút cuối hàng, vì
+  vật thể xuất hiện lúc đó thay cho tên giai đoạn. Tình huống lính (phá trụ, bên nào đẩy đường) nằm trong thẻ mở từ nút cuối hàng, vì
   không phải ai cũng cần và ba đường lính cần nhiều chỗ hơn một hàng. Nút chỉ có hình con lính và mở khi rê chuột, để vạch thời gian dài thêm
   (chủ dự án yêu cầu). Công tắc hiện theo giờ về đầu bộ lọc, nơi chọn thứ được hiện.
 - **Lời của một mốc là dải thấp, có câu cần chú ý đứng đầu** (24/12/2026, chủ dự án nhận xét chữ thô, không biết nên chú ý
@@ -144,7 +151,7 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - `apps/aov-wiki/tests/relief-view.test.ts`, `relief-ground.test.ts`, `map-model.test.ts`: máy quay, địa hình, hình của mọi
   đối tượng.
 - `apps/aov-wiki/tests/map-layer-model.test.ts`: các nhóm và mục của bộ lọc, đếm vị trí, boss đi tuần tách khỏi hang của nó.
-- `packages/ui/tests/map-waves.test.mjs`: giờ ra lính, thành phần từng đợt, phá và dựng trụ, chỗ gặp nhau theo trụ và bên dọn lính, quái nào đã tới giờ.
+- `packages/ui/tests/map-waves.test.mjs`: giờ ra lính, thành phần từng đợt, phá và dựng trụ, chỗ gặp nhau theo trụ, bên đẩy đường và tốc độ của đường, quái nào đã tới giờ.
 - `packages/ui/tests/map-march.test.mjs`: lính đi, dừng, đánh và gục; chỗ giao theo số đo của giải; chạy tiếp từ trạng thái cũ.
 - `packages/ui/tests/map-patrol.test.mjs`: boss ra cổng, nhảy, đi bộ, quay đầu; cùng một giờ luôn ra cùng một chỗ.
 - `packages/ui/tests/map-grounds.test.mjs`, `map-territory.test.mjs`: bề rộng đường theo vách đá, chỗ dừng trước nhà, chỗ đặt
