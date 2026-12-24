@@ -1467,8 +1467,9 @@ lại các liên kết đã chuyển.
 ### Tên ở giải (24/12/2026)
 
 Người dùng yêu cầu ngày 24/12/2026: gộp các hồ sơ của cùng một người, nhưng giải nào ghi người đó bằng tên gì thì vẫn
-hiện tên đó; trang tuyển thủ hiện tên dùng nhiều nhất. Liquipedia ghi nhiều người bằng tên khác nhau qua các giải
-(KrataiA là JDust từ RPL 2026 Winter), và lần nhập 05/11 tạo một hồ sơ cho mỗi tên.
+hiện tên đó; trang tuyển thủ hiện tên dùng ở giải gần nhất (cùng ngày người dùng đổi từ "tên dùng nhiều nhất").
+Liquipedia ghi nhiều người bằng tên khác nhau qua các giải (KrataiA là JDust từ RPL 2026 Winter), và lần nhập 05/11 tạo
+một hồ sơ cho mỗi tên.
 
 - Dòng đội hình có thêm `shownName`: tên người đó dùng ở giải này khi khác tên thi đấu của hồ sơ. Bỏ khoảng trắng hai
   đầu, rỗng là không có, tối đa 100 ký tự như tên gọi khác. Admin sửa ở ô "Tên ở giải" trong nút thông tin của dòng
@@ -1478,11 +1479,11 @@ hiện tên đó; trang tuyển thủ hiện tên dùng nhiều nhất. Liquiped
   Bản chép hồ sơ trong `players` vẫn là hồ sơ, tên thi đấu giữ nguyên. Ván và kế hoạch công bố trước khi đổi tên ở giải
   hiện tên cũ cho tới lần công bố sau.
 - Stream: trong một giải (trang giải, trận, ván, đội hình của đội theo mùa) người chơi mang tên ở giải; thống kê theo
-  ván (`/competitions/{id}/lineups`, thống kê của một tuyển thủ) cũng vậy. Trang tuyển thủ, danh sách người tham gia và
-  tham chiếu trong văn bản giữ tên thi đấu của hồ sơ; mỗi dòng giải của trang tuyển thủ có tên ở giải thì ghi "Thi đấu
-  với tên …" ("Played as …").
-- Tên thi đấu của hồ sơ là tên người đó dùng ở nhiều giải nhất (bằng nhau thì nhiều ván hơn, rồi giải gần nhất). Khi gộp,
-  giữ hồ sơ mang tên đó; các tên khác thành tên gọi khác để tìm và để đọc ảnh.
+  ván (`/competitions/{id}/lineups`, thống kê của một tuyển thủ) cũng vậy. Trang tuyển thủ mang tên ở giải của giải gần
+  nhất người đó tham dự (không có thì tên thi đấu của hồ sơ); mỗi dòng giải mang tên khác tên đó thì ghi "Thi đấu với
+  tên …" ("Played as …"). Danh sách người tham gia và tham chiếu trong văn bản giữ tên thi đấu của hồ sơ.
+- Tên thi đấu của hồ sơ là tên người đó dùng ở giải gần nhất. Khi gộp, giữ hồ sơ mang tên đó (không có thì hồ sơ có
+  nhiều giải nhất và đổi tên thi đấu sang tên đó); các tên khác thành tên gọi khác để tìm và để đọc ảnh.
 - Gộp hồ sơ đã công bố: ván và kế hoạch còn gọi hồ sơ bị gộp tới khi công bố lại. Trang của hồ sơ bị gộp trên Stream
   vẫn mở được tới lúc đó; công bố lại các ván và kế hoạch đã đổi thì mọi giải đứng ở trang của hồ sơ giữ lại.
 
