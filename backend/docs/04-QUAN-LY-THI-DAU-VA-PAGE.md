@@ -1124,10 +1124,21 @@ ngồi ở một vị trí. Không nhận tham số. Tuyển thủ chưa có vá
 - Trang ván, và trang trận có video dưới khung video cho ván đang xem: phần "Số liệu cuối ván" khi ván có số liệu. Hai đội đặt
   cạnh nhau theo từng số (hạ gục, vàng, trụ, Rồng, Tà thần, BOSS), mỗi số một thanh hai màu; dưới là thẻ của từng đội với
   từng tuyển thủ: tướng, K/D/A, KDA, thanh sát thương gây ra và nhận vào so với người cao nhất ván.
-- Thống kê giải, nhóm "Đội và tuyển thủ": ba thẻ dẫn đầu (KDA, sát thương gây ra mỗi ván, chịu đòn mỗi ván), chỉ hiện khi có
-  ván đã đọc số liệu. "Cả N tuyển thủ" mở bảng mọi tuyển thủ (`view=players`): số ván, KDA, K/D/A mỗi ván, tham gia hạ gục, sát thương gây ra mỗi ván, phần sát thương của đội, sát thương nhận vào mỗi ván.
-  Xếp theo một trong các số đó. Tuyển thủ có ít ván có số liệu hơn ngưỡng (1 ván; 3 ván khi giải có từ 10 ván; 5 ván khi
-  từ 40 ván) đứng sau.
+- Thống kê giải, nhóm "Tuyển thủ": ba thẻ dẫn đầu (KDA, sát thương gây ra mỗi phút, chịu đòn mỗi phút), chỉ hiện khi có
+  ván đã đọc số liệu. "Cả N tuyển thủ" mở bảng mọi tuyển thủ (`view=players`): điểm, số ván, KDA, K/D/A mỗi ván, tham gia
+  hạ gục, sát thương gây ra mỗi phút, phần sát thương của đội, sát thương nhận vào mỗi phút. Xếp theo một trong các số đó
+  (`by=`), lọc theo đường (`lane=`). Tuyển thủ có ít ván có số liệu hơn ngưỡng (1 ván; 3 ván khi giải có từ 10 ván; 5 ván
+  khi từ 40 ván) đứng sau.
+- Từ 24/12/2026 mỗi tuyển thủ có **điểm** từ 1 đến 10 so với người cùng đường của giải (ADR-081): trung bình của bốn mục hạ
+  gục mỗi ván, sát thương mỗi phút, tham gia hạ gục, ít chết. Điểm xếp "Nổi bật từng vị trí", là thứ tự mặc định của bảng
+  tuyển thủ, và nằm trong "So với người cùng đường" ở thẻ tuyển thủ: biểu đồ năm cạnh, số và hạng từng mục, mức giữa của
+  đường hoặc một người cùng đường do người xem chọn (`beside=`), và mục nào thuộc nhóm 20% đứng đầu hay đứng cuối. Chịu đòn có
+  trên biểu đồ nhưng không cộng vào điểm. Đường có dưới 6 người đủ ván thì không ai có điểm; khi đó "Nổi bật từng vị trí"
+  xếp theo số ván MVP như trước.
+- Số liệu của đội trong giải: hơn vàng mỗi ván (vàng của đội trừ vàng đối thủ khi hết ván), vàng mỗi phút, hạ gục, bị hạ, phá
+  trụ mỗi ván, phần Rồng và Tà thần giành được trong số hai đội đã lấy. Nhóm "Các đội" có ba thẻ dẫn đầu và bảng mọi đội
+  (`view=clubs`); trang của một đội có "So với các đội" cùng kiểu biểu đồ, chỉ ghi hạng từng mục, không có điểm chung. Mỗi số
+  chỉ tính ván đã đọc số đó; số nói về cả hai đội chỉ tính ván đọc được của cả hai. Bị hạ lấy từ số hạ gục của đối thủ.
 - KDA là (tổng hạ gục + tổng hỗ trợ) / tổng chết, tổng chết bằng 0 thì chia cho 1. Từ 22/12/2026, vì chủ dự án thấy "K/D/A"
   và "KDA" đứng cạnh nhau khó hiểu, trang tuyển thủ và thẻ tuyển thủ trong giải tách hạ gục, chết, hỗ trợ thành ba số có tên,
   và trang tuyển thủ ghi công thức ngay cạnh chữ KDA. Rê chuột hay chạm vào một số KDA bất kỳ thì thấy nghĩa của nó và phép tính bằng

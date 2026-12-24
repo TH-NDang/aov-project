@@ -88,6 +88,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [077](adr/ADR-077-may-du-doan-tran.md) | Máy dự đoán trận từ các ván đã đấu: thành tích, phong độ và kinh nghiệm của hai đội, sau cấm chọn thêm sức mạnh và tier của tướng; đúng khoảng 70% số trận khi thử lại; cơ hội vô địch của từng đội và ba mức chắc của máy; không lưu, tính lại khi có ván mới; hai endpoint `forecasts` và `forecast`, mục "Máy dự đoán" và "Cơ hội vô địch" trên Stream |
 | [078](adr/ADR-078-hang-giai-tu-tinh.md) | Hạng giải tự tính theo điểm từng mùa, thay nghĩa hạng của ADR-076: vai trò 30, các đội 20, tiền thưởng 20, luật cấm chọn 10, video xem lại 10, năm 10; mốc so sánh lấy từ giải quốc tế ba năm gần nhất nên tự đổi theo thời gian; giải bị hủy có trạng thái riêng và mất điểm theo phần chưa đấu; ghim hạng kèm lý do cho trường hợp đặc biệt; V059 |
 | [080](adr/ADR-080-so-luat-tinh-hang-giai.md) | Máy chủ giữ sổ các luật tính hạng giải đã dùng, thêm dòng mỗi khi con số hay mốc so sánh đổi; Admin đọc ở trang "Cách tính hạng giải" với luật đang dùng, mốc hiện nay và lý do bỏ từng luật cũ; V060 |
+| [081](adr/ADR-081-diem-tuyen-thu-cung-duong.md) | Điểm 1 đến 10 của tuyển thủ trong một giải là trung bình chỗ đứng giữa người cùng đường ở hạ gục, sát thương mỗi phút, tham gia hạ gục và ít chết; chịu đòn chỉ để xem; tính trên máy người xem |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.
