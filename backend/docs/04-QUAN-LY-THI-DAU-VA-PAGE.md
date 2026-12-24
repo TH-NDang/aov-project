@@ -1962,7 +1962,7 @@ Hạng của một giải đã công bố là kết quả của điểm, chấm 
   Trận có video cả trận thì mọi ván của nó tính là còn, không có thì đếm ván có video riêng.
 - **`tierAssessment`** ở `GET /competitions/{id}` và `/admin/competitions/{id}`: `score {tier, points, parts [{criterion, points?,
   most}], facts}`. `points` rỗng là mục chưa rõ, không tính. Danh sách và thẻ giải không mang trường này.
-- **Admin**: tab Tổng quan có dòng "Hạng giải" mở bảng điểm và chỗ ghim. Form sửa giải không còn ô phân hạng; form tạo giải chọn
+- **Admin**: tab Thiết lập có dòng "Hạng giải" mở bảng điểm và chỗ ghim. Form sửa giải không còn ô phân hạng; form tạo giải chọn
   hạng dự kiến. **Stream**: bấm vào hạng ở đầu trang giải để xem điểm từng mục.
 
 ## Khu vực đội và suất dự giải quốc tế (06/12/2026, ADR-051)
