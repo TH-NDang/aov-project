@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react"
+import { Fragment, useMemo, type ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { ArcanaPagePeek } from "@aov/ui/components/arcana-page-card"
@@ -15,7 +15,6 @@ import {
   type EntityKind,
   type EntityReference,
 } from "@aov/ui/lib/entity-rich-text"
-import { PRIMARY_SLOTS } from "@aov/ui/lib/enchantment-set"
 import { BUILD_PART_NAMES } from "@aov/ui/lib/hero-builds"
 import { marketName } from "@aov/ui/lib/locale-text"
 import { WikiIcon } from "../../../components/wiki-icon"
@@ -24,7 +23,7 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { buildHref, buildQueryOf } from "../../../lib/build-address"
 import { useBranchTone } from "../../../lib/use-branch-tone"
 import { useUsualBuilds } from "../../../lib/use-hero-builds"
-import type { HeroWay, StoneMix, UsualBuild, UsualColor, UsualPiece, UsualSet } from "../../../lib/usual-build"
+import type { HeroWay, StoneMix, UsualBuild, UsualColor, UsualPiece } from "../../../lib/usual-build"
 import { warehouseCatalogQuery } from "../../../lib/warehouse-api"
 import { warehouseStatLabel } from "../../../lib/warehouse-types"
 import { wikiReferencesQuery } from "../../../lib/wiki-references"
@@ -90,94 +89,62 @@ function Share({ players, of }: { players: number; of: number }) {
   )
 }
 
-/**
- * One part of the usual build. Its pieces stand on one line, and under each a well holds what other players take in its
- * place. A well is as wide as what it replaces: one as wide as several places holds pieces that only go in together.
- */
-function UsualPart({
-  name,
-  kind,
-  pieces,
-  sets = [],
-  of,
-  facts,
-  numbered,
-  named,
-  heading: Heading,
-}: {
+interface RowPart {
   name: string
   kind: "item" | "enchantment" | "spell"
   pieces: readonly UsualPiece[]
-  /** What others take in the place of several pieces as a whole. */
-  sets?: readonly UsualSet[]
+}
+
+/**
+ * Six places in a row: the six items, or the five enchantments and the talent. The usual pieces stand on one line, and
+ * under a rule each has what other players take in its place right below it.
+ */
+function UsualRow({
+  parts,
+  of,
+  facts,
+  heading: Heading,
+}: {
+  parts: readonly RowPart[]
   of: number
   facts: PieceFacts
-  numbered?: boolean
-  /** Writes the name of each usual piece under it. */
-  named?: boolean
   heading: "h3" | "h4"
 }) {
-  const { locale } = useWikiContext()
   const text = useWikiText()
-  const singles = pieces.some((piece) => piece.instead.length > 0)
-  // The two side enchantments stand apart from the three of the main branch, with an empty column between.
-  const columnOf = (at: number) => (kind === "enchantment" && at >= PRIMARY_SLOTS.length ? at + 2 : at + 1)
+  const instead = text("Thay bằng", "Replaced by")
+  const starts = parts.map((_, at) => parts.slice(0, at).reduce((sum, part) => sum + part.pieces.length, 1))
   return (
-    <div className="wiki-usual-part" data-part={kind} data-singles={singles || undefined}>
-      <Heading className="wiki-usual-name-of">{name}</Heading>
-      <ol className="wiki-usual-places">
-        {pieces.map((piece, at) => {
-          const entity = named && facts.entities.get(`${kind}:${piece.id}`)
-          return (
-            <li key={piece.id} style={{ gridColumn: columnOf(at) }}>
-              <span className="wiki-usual-first">
-                <Piece kind={kind} id={piece.id} facts={facts} />
-                {numbered && (
-                  <span className="wiki-usual-order" aria-hidden="true">
-                    {at + 1}
-                  </span>
+    <div className="wiki-usual-row">
+      {parts.map(({ name, kind, pieces }, part) => (
+        <Fragment key={kind}>
+          <Heading className="wiki-usual-name" style={{ gridColumn: `${starts[part]} / span ${pieces.length}` }}>
+            {name}
+          </Heading>
+          <ol className="wiki-usual-places" style={{ gridColumn: `${starts[part]} / span ${pieces.length}` }}>
+            {pieces.map((piece) => (
+              <li key={piece.id}>
+                <span className="wiki-usual-first">
+                  <Piece kind={kind} id={piece.id} facts={facts} />
+                  <Share players={piece.players} of={of} />
+                </span>
+                {piece.instead.length > 0 && (
+                  <ul aria-label={instead}>
+                    {piece.instead.map((other) => (
+                      <li key={other.id}>
+                        <Piece kind={kind} id={other.id} facts={facts} small />
+                        <Share players={other.players} of={of} />
+                      </li>
+                    ))}
+                  </ul>
                 )}
-                {entity && <span className="wiki-usual-name">{referenceTranslation(entity, locale)?.name}</span>}
-                <Share players={piece.players} of={of} />
-              </span>
-              {piece.instead.length > 0 && (
-                <ul className="wiki-usual-well" aria-label={text("Thay bằng", "Replaced by")}>
-                  {piece.instead.map((other) => (
-                    <li key={other.id}>
-                      <Piece kind={kind} id={other.id} facts={facts} small />
-                      <Share players={other.players} of={of} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          )
-        })}
-      </ol>
-      {sets.length > 0 && (
-        <ul className="wiki-usual-sets" aria-label={text("Thay cả bộ bằng", "Replaced as a set by")}>
-          {sets.map(({ from, ids, players }) => {
-            const first = columnOf(from)
-            return (
-              <li
-                key={ids.join()}
-                className="wiki-usual-well"
-                style={{ gridColumn: `${first} / ${columnOf(from + ids.length - 1) + 1}` }}
-              >
-                {ids.map((id, at) => (
-                  <span key={id} style={{ gridColumn: columnOf(from + at) - first + 1 }}>
-                    <Piece kind={kind} id={id} facts={facts} small />
-                  </span>
-                ))}
-                <Share players={players} of={of} />
               </li>
-            )
-          })}
-        </ul>
-      )}
-      {(singles || sets.length > 0) && (
+            ))}
+          </ol>
+        </Fragment>
+      ))}
+      {parts.some((part) => part.pieces.some((piece) => piece.instead.length > 0)) && (
         <p className="wiki-usual-instead" aria-hidden="true">
-          {text("Thay bằng", "Replaced by")}
+          {instead}
         </p>
       )}
     </div>
@@ -216,7 +183,7 @@ function StoneSet({ mix, of, facts, small }: { mix: StoneMix; of: number; facts:
   )
 }
 
-/** The usual arcana, a place for each colour: how its ten sockets are filled, and in the well how others fill them. */
+/** The usual arcana, a line for each colour: how its ten sockets are filled, and beside it how others fill them. */
 function UsualArcana({
   colors,
   of,
@@ -232,37 +199,37 @@ function UsualArcana({
   note?: ReactNode
 }) {
   const text = useWikiText()
+  const instead = text("Thay bằng", "Replaced by")
+  const varies = colors.some((usual) => usual.instead.length > 0)
   return (
     <div className="wiki-usual-arcana">
-      {" "}
-      <div className="wiki-usual-part" data-part="arcana">
-        <div className="wiki-usual-name-of">
-          <Heading>{text(...BUILD_PART_NAMES.arcana)}</Heading>
-          {note}
-          <UsualRing stones={colors.flatMap((entry) => entry.stones)} facts={facts} />
-        </div>
-        <ol className="wiki-usual-places">
-          {colors.map((usual) => (
-            <li key={usual.color} aria-label={COLOR_NAMES[usual.color] && text(...COLOR_NAMES[usual.color]!)}>
-              <div className="wiki-usual-first">
-                <StoneSet mix={usual} of={of} facts={facts} />
-              </div>
-              {usual.instead.length > 0 && (
-                <div className="wiki-usual-well" role="group" aria-label={text("Thay bằng", "Replaced by")}>
-                  {usual.instead.map((mix) => (
-                    <StoneSet key={mix.stones.map((stone) => stone.id).join()} mix={mix} of={of} facts={facts} small />
-                  ))}
-                </div>
-              )}
-            </li>
-          ))}
-        </ol>
-        {colors.some((usual) => usual.instead.length > 0) && (
-          <p className="wiki-usual-instead" aria-hidden="true">
-            {text("Thay bằng", "Replaced by")}
-          </p>
+      <div className="wiki-usual-arcana-head">
+        <Heading className="wiki-usual-name">{text(...BUILD_PART_NAMES.arcana)}</Heading>
+        {note}
+        <UsualRing stones={colors.flatMap((entry) => entry.stones)} facts={facts} />
+        {varies && (
+          <span className="wiki-usual-beside" aria-hidden="true">
+            {instead}
+          </span>
         )}
       </div>
+      <ol>
+        {colors.map((usual) => (
+          <li key={usual.color} aria-label={COLOR_NAMES[usual.color] && text(...COLOR_NAMES[usual.color]!)}>
+            <StoneSet mix={usual} of={of} facts={facts} />
+            {usual.instead.length > 0 && (
+              <div className="wiki-usual-mixes" role="group" aria-label={instead}>
+                <span className="wiki-usual-below" aria-hidden="true">
+                  {instead}
+                </span>
+                {usual.instead.map((mix) => (
+                  <StoneSet key={mix.stones.map((stone) => stone.id).join()} mix={mix} of={of} facts={facts} small />
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }
@@ -332,21 +299,18 @@ function UsualParts({
 }) {
   const text = useWikiText()
   const same = { of: build.players, facts, heading }
+  const set: RowPart = {
+    name: text(...BUILD_PART_NAMES.enchantments),
+    kind: "enchantment",
+    pieces: build.enchantments,
+  }
+  const talent: RowPart[] = build.spell
+    ? [{ name: text(...BUILD_PART_NAMES.spell), kind: "spell", pieces: [build.spell] }]
+    : []
   return (
     <>
-      <UsualPart name={text("Trang bị", "Items")} kind="item" pieces={build.items} numbered {...same} />
-      <div className="wiki-usual-pair">
-        <UsualPart
-          name={text(...BUILD_PART_NAMES.enchantments)}
-          kind="enchantment"
-          pieces={build.enchantments}
-          sets={build.enchantmentSets}
-          {...same}
-        />
-        {build.spell && (
-          <UsualPart name={text(...BUILD_PART_NAMES.spell)} kind="spell" pieces={[build.spell]} named {...same} />
-        )}
-      </div>
+      <UsualRow parts={[{ name: text("Trang bị", "Items"), kind: "item", pieces: build.items }]} {...same} />
+      <UsualRow parts={[set, ...talent]} {...same} />
       {arcana && build.arcana.length > 0 && <UsualArcana colors={build.arcana} {...same} />}
     </>
   )

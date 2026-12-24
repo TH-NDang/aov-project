@@ -106,19 +106,21 @@ lên”** (`frontend/apps/aov-wiki/src/lib/usual-build.ts`, dùng cho trang tư�
   trống, kiểu đổi nhiều người cùng làm được ghép trước. Món thứ hai trùng món thường lên cũng tính là món khác.
 - Mọi lựa chọn đều được ghi, kể cả của một người, và mỗi người chỉ đếm một lần ở một chỗ, nên mỗi cột cộng lại đúng 100%.
   Khi ngang nhau, cái được nhiều người chơi tướng đó ở mọi cách dùng hơn đứng trước.
-- Phù hiệu: nhánh chính nhiều người chọn nhất, mỗi bậc lấy viên phổ biến nhất của nhánh đó; hai viên phụ là cặp
-  nhiều người chọn nhất trong các cặp đi với nhánh ấy, nên bộ luôn đúng luật và mở được sang trang Build.
-- Viên phù hiệu thay lẻ chỉ gồm viên game cho đứng vào đúng chỗ đó: cùng nhánh cùng bậc, hoặc viên phụ mà người khác
-  ghép với chính viên phụ còn lại. Nhánh chính khác, hoặc khác cả hai viên phụ, được ghi nguyên bộ: ba viên chính, hai viên
-  phụ, hoặc cả năm khi nhánh ấy không đi được với hai viên phụ thường lên.
+- Phù hiệu: trong các bộ game cho phép (ba viên cùng một nhánh chính, hai viên phụ là một cặp có người dùng), lấy bộ mà
+  năm viên được nhiều người chọn nhất ở đúng chỗ của chúng, nên bộ luôn đúng luật và mở được sang trang Build. Vì phải
+  đúng luật, đôi khi một viên thường lên ít người dùng hơn viên thay nó (6 trên 840 chỗ).
+- Dưới mỗi viên là mọi viên người khác lắp ở chỗ đó, kể cả của nhánh chính khác; không ghi lại cả bộ, vì hai bộ khác nhau
+  một viên sẽ lặp bốn viên giống nhau. Cặp phụ không phân biệt viên nào trước, được xếp sao cho một viên ít bị ghi ở cả hai
+  chỗ nhất.
 - Ngọc ghi theo từng màu, vì người chơi lấp 10 ô của một màu bằng một loại hoặc một cặp. Các bảng cùng loại viên tính là
   một dù lệch một hai viên, hiện tỷ lệ chia phổ biến nhất (ví dụ ×6 và ×4). Mỗi viên ghi kèm chỉ số, vì nhiều viên cùng màu có
   hình giống nhau. Phụ trợ là cái nhiều người mang nhất.
-- Mọi phần chỉ ghi **chỗ khác**, không chép lại cả bộ và không ghi riêng từng khu vực. Nền sáng của khung là cái thường
-  lên; ô sẫm ngay dưới nó là “Thay bằng”, rộng đúng bằng các chỗ nó thay, nên ô rộng ba hay năm chỗ là bộ phải đổi cùng nhau.
+- Mọi phần chỉ ghi **chỗ khác**, không chép lại cả bộ và không ghi riêng từng khu vực. Mỗi cách chơi một thẻ, trong thẻ
+  không lồng thêm ô: sáu món một hàng, năm viên phù hiệu và phụ trợ một hàng thẳng cột với sáu món; dưới một vạch là “Thay
+  bằng”, món thay nhỏ hơn và nằm thẳng dưới món nó thay. Ngọc mỗi màu một dòng, bên phải là các cách lắp khác.
 
 Thử trên 168 cách chơi của 130 tướng (24/12/2026): 160 bộ cộng ra trùng ít nhất 5 trên 6 món với một bộ có người lên thật,
-mọi cột cộng đúng 100%, mọi bộ và mọi viên phù hiệu thay đều hợp luật.
+mọi chỗ cộng đúng 100%, mọi bộ đều hợp luật.
 Admin vẫn xem từng bộ theo từng khu vực.
 
 ## Đánh đổi

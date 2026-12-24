@@ -227,18 +227,23 @@ test("the usual set is one the game allows, whatever sets of another main branch
     usual!.build.enchantments.map((entry) => entry.code),
     ["gold1", "gold2", "gold3", "blue1", "blue2"],
   )
-  // Three of red cannot stand in one by one, and gold cannot stand beside gold: the two sets are told whole.
-  assert.deepEqual(swaps(usual!.enchantments), ["gold1", "gold2", "gold3", "blue1", "blue2"])
-  assert.deepEqual(usual!.enchantmentSets, [{ from: 0, ids: ["red1", "red2", "red3", "gold1", "gold2"], players: 2 }])
+  assert.deepEqual(swaps(usual!.enchantments), [
+    "gold1 < red1 2",
+    "gold2 < red2 2",
+    "gold3 < red3 2",
+    "blue1 < gold1 2",
+    "blue2 < gold2 2",
+  ])
 })
 
-test("another main branch or another side pair is told as a set of only what differs", () => {
+test("sets that differ in one enchantment are told once, place by place, and every place adds up to all players", () => {
   const [usual] = usualBuilds(
     [
       market(
         "VN",
         build(SIX, { places: [1, 2, 3, 4] }),
-        build(SIX, { set: "red1,red2,red3,blue1,blue2", places: [5, 6] }),
+        build(SIX, { set: "red1,red2,red3,blue1,blue2", places: [5] }),
+        build(SIX, { set: "red1,red2,red3,blue1,green1", places: [6] }),
         build(SIX, { set: "gold1,gold2,gold3,red1,green1", places: [7] }),
         build(SIX, { set: "gold1,gold2,gold3,green1,red1", places: [8] }),
         build(SIX, { set: "gold1,gold2,gold3,green1,blue1" }),
@@ -247,13 +252,45 @@ test("another main branch or another side pair is told as a set of only what dif
     catalog,
   )
 
-  assert.deepEqual(swaps(usual!.enchantments), ["gold1", "gold2", "gold3", "blue1", "blue2 < green1 1"])
-  // The same two side ones are one pair, whichever stands first.
-  assert.deepEqual(
-    usual!.enchantmentSets.map(({ from, ids, players }) => [from, ids.toSorted().join(), players]),
+  // A pair of side ones is the same in either order, so green1 is told in one place only.
+  assert.deepEqual(swaps(usual!.enchantments), [
+    "gold1 < red1 2",
+    "gold2 < red2 2",
+    "gold3 < red3 2",
+    "blue1 < red1 2",
+    "blue2 < green1 4",
+  ])
+  for (const place of usual!.enchantments) {
+    assert.equal(
+      place.instead.reduce((sum, other) => sum + other.players, place.players),
+      usual!.players,
+    )
+  }
+})
+
+test("of the sets the game allows the usual one holds what most players have in each place", () => {
+  const [usual] = usualBuilds(
     [
-      [0, "red1,red2,red3", 2],
-      [3, "green1,red1", 2],
+      market(
+        "VN",
+        build(SIX, { set: "gold1,gold2,gold3,blue1,blue2" }),
+        build(SIX, { set: "gold1b,gold2,gold3,blue1,blue2" }),
+        build(SIX, { set: "gold1c,gold2b,gold3,blue1,blue2" }),
+        build(SIX, { set: "red1,red2,red3,blue1,blue2", places: [4, 5, 6] }),
+      ),
+    ],
+    catalog,
+  )
+
+  // As many main in gold as in red, but no two of those agree on the first.
+  assert.deepEqual(
+    usual!.enchantments.map(({ id, players }) => [id, players]),
+    [
+      ["red1", 3],
+      ["red2", 3],
+      ["red3", 3],
+      ["blue1", 6],
+      ["blue2", 6],
     ],
   )
 })

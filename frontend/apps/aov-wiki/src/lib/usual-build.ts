@@ -42,14 +42,6 @@ export interface UsualPiece extends Choice {
   instead: Choice[]
 }
 
-/** Enchantments that only go in together: another main branch, with its three or all five, or two other side ones. */
-export interface UsualSet {
-  /** The place of the first of them among the five. */
-  from: number
-  ids: string[]
-  players: number
-}
-
 /** The ten places of one arcana colour as players fill them: one stone ten times, or a pair that shares them. */
 export interface StoneMix {
   stones: { id: string; quantity: number }[]
@@ -70,8 +62,6 @@ export interface UsualBuild {
   items: UsualPiece[]
   /** The usual set by slot: the three of the main branch, then the two side ones. */
   enchantments: UsualPiece[]
-  /** What others take in the place of the three main enchantments or of the two side ones as a whole. */
-  enchantmentSets: UsualSet[]
   /** The arcana page colour by colour: red, purple, green. */
   arcana: UsualColor[]
   spell: UsualPiece | null
@@ -185,75 +175,61 @@ const inSlot = (build: PublicBuild, slot: number) =>
   build.enchantments.find((entry) => entry.slot === slot)?.enchantmentId
 
 /**
- * The usual enchantment set: the main branch most players take with its usual three, then the two side ones usual with
- * that branch, so the set is one the game allows. A piece names in its place only what the game lets stand there beside
- * the rest: another of its branch and tier, or a side one that others pair with the same second. Three of another main
- * branch, or two other side ones, are told as the set they are.
+ * The usual enchantment set, one the game allows: three of one main branch and two side ones that go together, neither
+ * of that branch. Of all such sets it is the one whose five are chosen most, each in its place. Under each stands what
+ * every other player has there, another main branch too: told place by place, a set that differs in one enchantment is
+ * not told again as a whole.
  */
 function usualEnchantments(
   played: readonly Played[],
   everyone: readonly Played[],
   { branchOf }: PieceCatalog,
-): { pieces: UsualPiece[]; sets: UsualSet[] } {
+): UsualPiece[] {
   const branchIn = ({ build }: Played) => branchOf(inSlot(build, 1) ?? "") ?? ""
-  const [main] = tally(played, (entry) => [branchIn(entry)], everyone)
-  if (!main) return { pieces: [], sets: [] }
-  const inMain = (list: readonly Played[]) => list.filter((entry) => branchIn(entry) === main.id)
-  const threeOf = ({ build }: Played) =>
-    PRIMARY_SLOTS.map((slot) => inSlot(build, slot)).filter((id) => id !== undefined)
   const sideOf = ({ build }: Played) => enchantmentBranches(build.enchantments).side.map((entry) => entry.enchantmentId)
-
-  const three = PRIMARY_SLOTS.flatMap((slot) => {
-    const ids = ({ build }: Played) => [inSlot(build, slot)].filter((id) => id !== undefined)
-    return usualOf(tally(inMain(played), ids, inMain(everyone))) ?? []
-  })
-
-  // Of the pairs that were played with that branch, the one whose two are chosen most.
-  const chosen = new Map(tally(played, sideOf).map(({ id, players }) => [id, players]))
-  const shared = (pair: Choice) => pair.id.split(",").reduce((sum, id) => sum + chosen.get(id)!, 0)
-  const [pair] = tally(inMain(played), (entry) => [sideOf(entry).join()].filter(Boolean), everyone).sort(
-    (a, b) => shared(b) - shared(a),
+  const inPlace = PRIMARY_SLOTS.map((slot) =>
+    tally(played, ({ build }) => [inSlot(build, slot)].filter((id) => id !== undefined), everyone),
   )
-  const usual = pair?.id.split(",") ?? []
+  const onSide = new Map(tally(played, sideOf).map(({ id, players }) => [id, players]))
+  const pairsPlayed = tally(played, (entry) => [sideOf(entry).join()].filter(Boolean), everyone).map((pair) =>
+    pair.id.split(","),
+  )
+  const [set] = tally(played, (entry) => [branchIn(entry)], everyone)
+    .map(({ id: branch }) => {
+      const three = inPlace.flatMap((choices): UsualPiece[] => {
+        const first = choices.find(({ id }) => (branchOf(id) ?? "") === branch)
+        return first ? [{ ...first, instead: choices.filter((choice) => choice !== first) }] : []
+      })
+      const [side] = pairsPlayed
+        .filter((ids) => ids.every((id) => (branchOf(id) ?? "") !== branch))
+        .map((ids) => ({ ids, players: ids.reduce((all, id) => all + onSide.get(id)!, 0) }))
+        .sort((a, b) => b.players - a.players)
+      return {
+        three,
+        usual: side?.ids ?? [],
+        players: three.reduce((all, { players }) => all + players, side?.players ?? 0),
+      }
+    })
+    .sort((a, b) => b.players - a.players)
+  if (!set) return []
+  const { three, usual } = set
 
-  // Where another main branch cannot stand beside the usual two, or its own two beside the usual three, as when two
-  // branches trade places, the five are told as one.
-  const whole = (entry: Played) =>
-    branchIn(entry) !== main.id &&
-    (sideOf(entry).some((id) => branchOf(id) === main.id) || usual.some((id) => branchOf(id) === branchIn(entry)))
-  const apart = played.filter((entry) => !whole(entry))
-  const two = usual.flatMap((id) => {
-    const players = apart.filter((entry) => sideOf(entry).includes(id)).length
-    const beside = apart
-      .map(sideOf)
-      .filter((ids) => !ids.includes(id) && ids.some((other) => usual.includes(other)))
-      .map((ids) => ids.filter((other) => !usual.includes(other)))
-    return usualOf([{ id, players }, ...tally(beside, (ids) => ids)]) ?? []
+  // The two side places take a pair in either order: a player's stand where they agree most with what is told so far,
+  // so that one enchantment is not named in both.
+  const places = usual.map((id) => new Map([[id, 0]]))
+  const pairs = played.map(sideOf).filter((ids) => ids.length === usual.length)
+  const fit = (ids: readonly string[]) => ids.reduce((sum, id, at) => sum + (places[at]!.has(id) ? 1 : 0), 0)
+  const usualIn = (ids: readonly string[]) => ids.filter((id) => usual.includes(id)).length
+  for (const ids of pairs.sort((a, b) => usualIn(b) - usualIn(a))) {
+    const turned = [...ids].reverse()
+    for (const [at, id] of (fit(turned) > fit(ids) ? turned : ids).entries())
+      places[at]!.set(id, (places[at]!.get(id) ?? 0) + 1)
+  }
+  const two = places.map((place, at): UsualPiece => {
+    const others = [...place].map(([id, players]) => ({ id, players })).filter((choice) => choice.id !== usual[at])
+    return { id: usual[at]!, players: place.get(usual[at]!)!, instead: others.sort((a, b) => b.players - a.players) }
   })
-
-  // Two side ones are the same pair whichever stands first.
-  const setsOf = (from: number, list: readonly string[][]) => {
-    const known = new Map(list.map((ids) => [[...ids].sort().join(), ids]))
-    return tally(list, (ids) => (ids.length ? [[...ids].sort().join()] : [])).map(({ id, players }): UsualSet => ({
-      from,
-      ids: known.get(id)!,
-      players,
-    }))
-  }
-  return {
-    pieces: [...three, ...two],
-    sets: [
-      ...setsOf(0, apart.filter((entry) => branchIn(entry) !== main.id).map(threeOf)),
-      ...setsOf(
-        three.length,
-        apart.map(sideOf).filter((ids) => !ids.some((id) => usual.includes(id))),
-      ),
-      ...setsOf(
-        0,
-        played.filter(whole).map((entry) => [...threeOf(entry), ...sideOf(entry)]),
-      ),
-    ],
-  }
+  return [...three, ...two]
 }
 
 const kindsOf = (stones: StoneMix["stones"]) =>
@@ -300,7 +276,7 @@ function usualBuild(
   catalog: PieceCatalog,
 ): UsualBuild {
   const items = usualItems(played, everyone, catalog)
-  const { pieces: enchantments, sets: enchantmentSets } = usualEnchantments(played, everyone, catalog)
+  const enchantments = usualEnchantments(played, everyone, catalog)
   const arcana = usualArcana(played, everyone, catalog)
   const spell = usualOf(tally(played, ({ build }) => (build.spellId ? [build.spellId] : []), everyone))
 
@@ -317,7 +293,6 @@ function usualBuild(
     players: played.length,
     items,
     enchantments,
-    enchantmentSets,
     arcana,
     spell,
     build: {
