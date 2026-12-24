@@ -39,12 +39,10 @@
   overflow: hidden;
   border-radius: 12px;
 }
-.wiki-map-stage > * {
+/* Weighs nothing, so that the list beside the board (map-layers.css) can say its own column. */
+:where(.wiki-map-stage) > * {
   grid-column: 1 / -1;
   min-width: 0;
-}
-.wiki-map-stage > .wiki-map-layers-side {
-  grid-column: 1;
 }
 .wiki-map-stage > .wiki-map-stage-board {
   position: relative;

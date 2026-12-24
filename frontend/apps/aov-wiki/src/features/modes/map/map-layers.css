@@ -175,6 +175,7 @@
 
 /* ---------- Where it stands ---------- */
 .wiki-map-layers-side {
+  grid-column: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
   width: var(--layers-width);

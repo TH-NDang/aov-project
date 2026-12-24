@@ -135,7 +135,7 @@ function Art({ object, images, width }: { object: MapObject; images: Record<stri
   return (
     <span className="wiki-map-codex-art">
       {picture ? (
-        <WikiImage src={picture.url} alt="" frameWidth={width} />
+        <WikiImage className="wiki-map-codex-picture" src={picture.url} alt="" frameWidth={width} />
       ) : (
         <Socket object={object} images={images} size={30} />
       )}
@@ -204,7 +204,11 @@ function PatrolCard({ head, forms, ...entry }: EntryProps & { head: MapObject; f
         <span className="wiki-map-codex-art" data-several="">
           {forms.map(({ code, pictureAssetId }) => {
             const picture = pictureAssetId ? entry.images[pictureAssetId] : undefined
-            return picture && <WikiImage key={code} src={picture.url} alt="" frameWidth={320} />
+            return (
+              picture && (
+                <WikiImage key={code} className="wiki-map-codex-picture" src={picture.url} alt="" frameWidth={320} />
+              )
+            )
           })}
         </span>
         <Caption
