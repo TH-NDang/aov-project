@@ -123,6 +123,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.wiki-map-route[data-faint] {
+  opacity: 0.4;
+}
 
 /* A note of the match that points at the ground and not at a place. */
 .wiki-map-callout-ring {

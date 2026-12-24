@@ -9,6 +9,7 @@ import {
   timelineEnd,
   type MapPoint,
   type Resolved,
+  type Standing,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -40,11 +41,12 @@ const LOOK_NAMES: Record<MapLook, readonly [string, string]> = {
   flat: ["Bản vẽ", "Drawing"],
 }
 
-/** Where the board looks for a chosen place, or null when it stands nowhere. */
-function pointOf(chosen: Resolved): MapPoint | null {
+/** Where the board looks for a chosen place, a monster on patrol on its way, or null when it stands nowhere. */
+function pointOf(chosen: Resolved, standings: readonly Standing[]): MapPoint | null {
   if (chosen.kind === "area") return centre(chosen.area.outline)
   if (chosen.kind === "lane") return chosen.lane.positions[0] ?? chosen.lane.path[0] ?? null
-  return chosen.spot ?? chosen.head.positions[0] ?? null
+  const walker = standings.find(({ patrol, object }) => patrol && object === chosen.head)
+  return chosen.spot ?? walker?.spot ?? chosen.head.positions[0] ?? null
 }
 
 /**
@@ -122,17 +124,6 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   // How the reader looked at the map before a place brought it closer.
   const before = useRef<ReliefView | null>(null)
 
-  const place = onBoard ? pointOf(onBoard) : null
-  const placeX = place?.x
-  const placeY = place?.y
-  useEffect(() => {
-    if (placeX == null || placeY == null) return
-    before.current ??= board.current?.view() ?? null
-    // Left of the middle on a wide screen, where the card opens to the right; high on a phone, above the drawer.
-    const spot = compact ? { x: 0.5, y: 0.42 } : { x: placeX > 70 ? 0.6 : 0.4, y: 0.52 }
-    board.current?.show({ x: placeX, y: placeY }, spot, compact ? 1.9 : 1.6)
-  }, [placeX, placeY, compact])
-
   const open = (ref: string) => {
     if (!chosen) opener.current = document.activeElement as HTMLElement | null
     setReading(false)
@@ -190,12 +181,25 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     moment: shownMoment,
     chosen: onBoard?.kind === "object" ? onBoard.object : null,
   })
+  const place = onBoard ? pointOf(onBoard, standings) : null
+  const placeX = place?.x
+  const placeY = place?.y
+  useEffect(() => {
+    if (placeX == null || placeY == null) return
+    before.current ??= board.current?.view() ?? null
+    // Left of the middle on a wide screen, where the card opens to the right; high on a phone, above the drawer.
+    const spot = compact ? { x: 0.5, y: 0.42 } : { x: placeX > 70 ? 0.6 : 0.4, y: 0.52 }
+    board.current?.show({ x: placeX, y: placeY }, spot, compact ? 1.9 : 1.6)
+  }, [placeX, placeY, compact])
+
   const march = useMarchOf(content, battle, time, showsAll, running && (!moment || carried) ? matchClock : null)
 
-  // A monster shows its way while it walks it, and when it is open whatever the time.
+  // A monster shows its way while it walks on the board, and when it is open whatever the time.
   const monster = onBoard?.kind === "object" && onBoard.object.category === "EPIC" ? onBoard.object : null
-  const patrol =
-    (monster && familyOf(content, monster)[0]?.patrol) ?? standings.find((standing) => standing.patrol)?.patrol ?? null
+  const opened = monster && familyOf(content, monster)[0]?.patrol
+  const walker = standings.find((standing) => standing.patrol)
+  const patrol = opened ?? walker?.patrol ?? null
+  const walks = time != null && walker?.certain
 
   const route = useMemo(() => (patrol && patrol.path.length > 1 ? rounded(patrol.path) : null), [patrol])
 
@@ -289,6 +293,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             highlightArea={area}
             highlightLane={lane}
             route={view === "lanes" || area ? null : route}
+            faintRoute={!opened && !walks}
             laneMarks={view === "lanes"}
             callouts={callouts}
             dimmed={new Set(drawn.filter(faint).map((marker) => marker.ref))}

@@ -7,6 +7,8 @@ export interface GroundLight {
   lane: MapLane | null
   /** The way a monster walks up and down, as `rounded` gives it. */
   route: readonly MapPoint[] | null
+  /** Draws that way quietly, for a monster that is not on it at the time shown. */
+  faintRoute: boolean
   callouts: readonly PlacedCallout[]
 }
 
@@ -42,6 +44,8 @@ export const arrowHeads = (route: readonly MapPoint[]): MapPoint[][] =>
 
 /** The side of the picture the light is painted on; it covers the map and the margin around it. */
 const SIDE = 1024
+
+const FAINT = 0.4
 
 /**
  * Paints what the board points at as a picture laid over the relief, so a lane or the edge of an area follows the
@@ -97,6 +101,7 @@ export function paintLight(light: GroundLight, margin: number, gold: string): HT
     paint.stroke()
     paint.setLineDash([])
   }
+  paint.globalAlpha = light.faintRoute ? FAINT : 1
   if (route)
     for (const [color, wide] of [
       ["rgb(6 12 24 / 0.55)", 1.5],
@@ -113,6 +118,7 @@ export function paintLight(light: GroundLight, margin: number, gold: string): HT
         paint.stroke()
       }
     }
+  paint.globalAlpha = 1
   paint.strokeStyle = gold
   paint.lineWidth = 0.5
   for (const ring of rings) {

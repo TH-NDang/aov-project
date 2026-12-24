@@ -131,6 +131,7 @@ export function MapBoard({
   highlightArea = null,
   highlightLane = null,
   route = null,
+  faintRoute = false,
   laneMarks,
   callouts = NONE,
   dimmed,
@@ -160,8 +161,10 @@ export function MapBoard({
   showAreas: boolean
   highlightArea?: MapArea | null
   highlightLane?: MapLane | null
-  /** The way of a monster that walks the map at the time shown. */
+  /** The way of a monster that walks the map. */
   route?: readonly MapPoint[] | null
+  /** Draws that way quietly, for a monster that is not on it at the time shown. */
+  faintRoute?: boolean
   /** The lanes tab marks each lane's role on the reader's side. */
   laneMarks?: boolean
   /** The notes of a mark, those on a marker ringing it. */
@@ -309,10 +312,14 @@ export function MapBoard({
     const gold = getComputedStyle(stage.current).getPropertyValue("--aov-accent").trim() || "#e8c977"
     const { margin } = renderer.current
     renderer.current.light(
-      paintLight({ areas: lightAreas, area: highlightArea, lane: highlightLane, route, callouts }, margin, gold),
+      paintLight(
+        { areas: lightAreas, area: highlightArea, lane: highlightLane, route, faintRoute, callouts },
+        margin,
+        gold,
+      ),
     )
     redraw()
-  }, [drawn, lightAreas, highlightArea, highlightLane, route, callouts, redraw])
+  }, [drawn, lightAreas, highlightArea, highlightLane, route, faintRoute, callouts, redraw])
 
   useImperativeHandle(ref, () => ({
     show: (place, at, zoom) =>
@@ -327,7 +334,9 @@ export function MapBoard({
 
   /** What a marker shows: its object in the form it has at the time shown, or null for one of several at random. */
   const faceOf = ({ object, forms = [object] }: Marker) => (forms.length === 1 ? forms[0]! : null)
-  const titleOf = (marker: Marker) => faceOf(marker)?.name ?? text("Boss ngẫu nhiên", "Random boss")
+  const titleOf = (marker: Marker) =>
+    faceOf(marker)?.name ??
+    ("patrol" in marker ? text("Boss đi tuần", "Boss on patrol") : text("Boss ngẫu nhiên", "Random boss"))
   const calledOut = new Set(callouts.map((callout) => callout.ref))
   const flat = look === "flat" || drawn === "flat"
   const above = () => fly((now) => ({ tilt: now.tilt > 80 ? 46 : 90 }))
@@ -350,6 +359,7 @@ export function MapBoard({
             highlightArea={highlightArea}
             highlightLane={highlightLane}
             route={route}
+            faintRoute={faintRoute}
             laneMarks={laneMarks}
             callouts={callouts}
           />

@@ -69,7 +69,7 @@ export function useScene({
   const monster = chosen?.category === "EPIC" ? chosen : null
 
   const standings = useMemo(() => {
-    const all = standingAt(content, age, monster)
+    const all = standingAt(content, age, monster, by == null)
     if (by == null) return all
     const come = new Set(comeBy(all, by))
     return all.filter((standing) => come.has(standing) || (monster && standing.forms.includes(monster)))

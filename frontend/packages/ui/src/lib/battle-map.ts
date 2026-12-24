@@ -259,23 +259,61 @@ export function alongPath(path: readonly MapPoint[], share: number): MapPoint {
   return path.at(-1)!
 }
 
-/** How far along its way a walking monster is drawn: out of its gate, short of the middle of the map. */
-const ON_PATROL = 0.3
+/** How far along its way a walking monster is drawn: past the middle of the map and the pits, where nothing else stands. */
+const ON_PATROL = 0.88
+
+/** The monsters of a marker's family on their way, in the forms they have when they set out. */
+function walkerOf(
+  content: MapContent,
+  marker: Marker,
+  patrol: MapPatrol,
+  seconds: number | null,
+  chosen?: MapObject | null,
+) {
+  const from = (form: MapObject) => form.firstSpawn?.seconds ?? 0
+  const family = familyOf(content, marker.object)
+  const out = family.filter((form) => from(form) <= patrol.seconds)
+  const last = Math.max(...out.map(from))
+  const wanted = family.find((form) => form.code === chosen?.code)
+  return {
+    ...marker,
+    stack: 0,
+    stackSize: 1,
+    forms: wanted ? [wanted] : out.filter((form) => from(form) === last),
+    ref: marker.object.code,
+    spot: { key: null, ...alongPath(patrol.path, ON_PATROL) },
+    certain: seconds == null || seconds >= patrol.seconds,
+    patrol,
+  }
+}
 
 /**
  * The big monsters of every place at a time of the match: a pit belongs to whichever of its objects came last, in the
- * latest form it has by then, and is empty once that form has gone away. Monsters on patrol by then have left their places empty and stand on their way. Without a
- * time each place shows what comes to it first. A chosen monster takes its places whatever the time is, so a reader
- * looking at a form sees it stand there.
+ * latest form it has by then, and is empty once that form has gone away or set out on patrol; it then stands once, on
+ * its way. Without a time each place shows what comes to it first. A chosen monster takes its places whatever the time
+ * is, so a reader looking at a form sees it stand there. With `everything` no place is empty, and the monsters that go
+ * on patrol walk at any time.
  */
-export function standingAt(content: MapContent, seconds: number | null, chosen?: MapObject | null): Standing[] {
+export function standingAt(
+  content: MapContent,
+  seconds: number | null,
+  chosen?: MapObject | null,
+  everything = false,
+): Standing[] {
+  const epics = markers(content, new Set<Category>(["EPIC"]))
   const places = new Map<string, Marker[]>()
-  for (const marker of markers(content, new Set<Category>(["EPIC"]))) {
+  for (const marker of epics) {
     const place = marker.stack ? [...places.keys()].at(-1)! : marker.ref
     places.set(place, [...(places.get(place) ?? []), marker])
   }
-  const walking = new Set<MapObject>()
-  return [...places.values()].flatMap((group): Standing[] => {
+  const walkers = new Map<MapObject, Standing>()
+  for (const marker of epics) {
+    const { patrol } = marker.object
+    if (!patrol || walkers.has(marker.object)) continue
+    if (everything || (seconds != null && seconds >= patrol.seconds))
+      walkers.set(marker.object, walkerOf(content, marker, patrol, seconds, chosen))
+  }
+  const standing = [...places.values()].flatMap((group): Standing[] => {
     const comers = group.flatMap((marker) =>
       familyOf(content, marker.object).map((form) => ({ marker, form, from: form.firstSpawn?.seconds ?? 0 })),
     )
@@ -286,17 +324,11 @@ export function standingAt(content: MapContent, seconds: number | null, chosen?:
     const { marker } = there[0]!
     const gone = (form: MapObject) => seconds != null && form.leaves?.seconds != null && form.leaves.seconds <= seconds
     const forms = there.filter((comer) => comer.marker === marker).map(({ form }) => form)
-    const alone = { ...marker, stack: 0, stackSize: 1, forms }
-    const { patrol } = marker.object
-    if (patrol && seconds != null && seconds >= patrol.seconds) {
-      if (walking.has(marker.object)) return []
-      walking.add(marker.object)
-      const spot = { key: null, ...alongPath(patrol.path, ON_PATROL) }
-      return [{ ...alone, ref: marker.object.code, spot, certain: true, patrol }]
-    }
-    if (!wanted && forms.every(gone)) return []
-    return [{ ...alone, certain: forms.length === 1 && (!!wanted || seconds == null || come.length > 0) }]
+    if (!everything && (walkers.has(marker.object) || (!wanted && forms.every(gone)))) return []
+    const certain = forms.length === 1 && (!!wanted || seconds == null || come.length > 0)
+    return [{ ...marker, stack: 0, stackSize: 1, forms, certain }]
   })
+  return [...standing, ...walkers.values()]
 }
 
 /** The times at which what stands in the places of the big monsters changes, in order. */
@@ -469,7 +501,7 @@ export function placeCallouts(
     const named = resolveRef(content, callout.objectCode)
     if (named?.kind !== "object") return { ...callout, ref: null }
     const { code, positions } = named.head
-    const walker = standings.find((standing) => standing.patrol && standing.object.code === code)
+    const walker = standings.find((standing) => standing.patrol && standing.certain && standing.object.code === code)
     if (walker) return { ...callout, x: walker.spot.x, y: walker.spot.y, ref: walker.ref }
 
     const away = (spot: MapPoint) => Math.hypot(spot.x - callout.x, spot.y - callout.y)

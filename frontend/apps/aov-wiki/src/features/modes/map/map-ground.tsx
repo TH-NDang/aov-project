@@ -71,6 +71,7 @@ export function MapGround({
   highlightArea,
   highlightLane,
   route,
+  faintRoute,
   laneMarks,
   callouts = NONE,
 }: {
@@ -82,6 +83,8 @@ export function MapGround({
   highlightLane?: MapLane | null
   /** The way a monster walks up and down. */
   route?: readonly MapPoint[] | null
+  /** Draws that way quietly, for a monster that is not on it at the time shown. */
+  faintRoute?: boolean
   laneMarks?: boolean
   callouts?: PlacedCallout[]
 }) {
@@ -154,7 +157,7 @@ export function MapGround({
           </g>
         ))}
       {route && (
-        <g className="wiki-map-route">
+        <g className="wiki-map-route" data-faint={faintRoute || undefined}>
           <path d={pathOf(route)} strokeDasharray="1.9 1.7" />
           {arrowHeads(route).map((head, index) => (
             <path key={index} d={pathOf(head)} />
