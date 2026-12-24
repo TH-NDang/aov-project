@@ -208,6 +208,8 @@ public final class TournamentContent {
     /**
      * A player's line in a team's roster for one tournament. {@code captain} marks the team's captain in that
      * tournament; only {@code true} is kept, so a line without it, as every line written before it, is no captain.
+     * {@code shownName} is the name the player went by in that tournament when it is not the profile's nickname: the
+     * tournament and its games show it, the player's own page keeps the nickname.
      */
     public record RosterMembership(
             UUID tournamentId,
@@ -221,13 +223,22 @@ public final class TournamentContent {
             String sourceUrl,
             Verification verification,
             String note,
-            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean captain
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean captain,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String shownName
     ) {
         public RosterMembership {
             jerseyNumber = jerseyNumber == null ? null : jerseyNumber.strip();
             status = status == null ? RosterStatus.UNKNOWN : status;
             verification = verification == null ? Verification.UNVERIFIED : verification;
             captain = Boolean.TRUE.equals(captain) ? Boolean.TRUE : null;
+            shownName = shownName == null || shownName.isBlank() ? null : shownName.strip();
+        }
+
+        public RosterMembership(UUID tournamentId, UUID teamId, UUID playerId, Lane lane, String jerseyNumber,
+                RosterStatus status, LocalDate startsOn, LocalDate endsOn, String sourceUrl, Verification verification,
+                String note, @Nullable Boolean captain) {
+            this(tournamentId, teamId, playerId, lane, jerseyNumber, status, startsOn, endsOn, sourceUrl, verification,
+                    note, captain, null);
         }
     }
 
@@ -1289,7 +1300,8 @@ public final class TournamentContent {
     /**
      * A game as readers see it. {@code drafting} marks one published while its match was being played and its draft
      * was still under way: only its match shows it, and lists and statistics wait until every hero is picked. Snapshots
-     * published before the flag existed have no such field and read as not drafting.
+     * published before the flag existed have no such field and read as not drafting. {@code shownNames} are the names
+     * players went by in the tournament, from their roster lines, where those are not their nicknames.
      */
     public record PublishedGame(
             UUID id,
@@ -1301,12 +1313,14 @@ public final class TournamentContent {
             Series series,
             Tournament tournament,
             ResolvedContext resolvedContext,
-            @JsonInclude(JsonInclude.Include.NON_DEFAULT) Boolean drafting
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) Boolean drafting,
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<UUID, String> shownNames
     ) {
         public PublishedGame {
             teams = Team.published(teams);
             players = Player.published(players);
             drafting = Boolean.TRUE.equals(drafting);
+            shownNames = shownNames == null ? Map.of() : Map.copyOf(shownNames);
         }
     }
 }

@@ -240,8 +240,8 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
      * rows belong to it too) is left out while it has never been published: such a draft is part of the tournament and
      * goes to the trash with it. Once published or withdrawn ({@code publicActions} names the revision actions that say
      * so), the plan and its history keep protecting the record. The plans and history of tournaments in the trash are
-     * counted only when {@code includeTrash} asks for them. Native: looks for the id in the text of the jsonb
-     * documents.
+     * counted only when {@code includeTrash} asks for them, published plans only when {@code includePublished} does.
+     * Native: looks for the id in the text of the jsonb documents.
      */
     @Query(value = """
         WITH owner AS (
@@ -264,13 +264,14 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
         SELECT (SELECT count(*) FROM tournament.competition_plan p
                 WHERE p.id NOT IN (SELECT id FROM own_draft) AND p.id NOT IN (SELECT id FROM trashed)
                   AND (CAST(p.id AS text) = :id OR CAST(p.content AS text) LIKE concat('%', :id, '%')
-                       OR CAST(p.published_snapshot AS text) LIKE concat('%', :id, '%')))
+                       OR (:includePublished AND CAST(p.published_snapshot AS text) LIKE concat('%', :id, '%'))))
              + (SELECT count(*) FROM tournament.plan_revision r
                 WHERE r.tournament_id NOT IN (SELECT id FROM own_draft)
                   AND r.tournament_id NOT IN (SELECT id FROM trashed)
                   AND CAST(r.content AS text) LIKE concat('%', :id, '%'))
         """, nativeQuery = true)
-    long countReferences(String kind, String id, Collection<String> publicActions, boolean includeTrash);
+    long countReferences(String kind, String id, Collection<String> publicActions, boolean includeTrash,
+            boolean includePublished);
 
     /**
      * The competitions among {@code ids} that are not in the trash, with the circuit page of the copy readers see

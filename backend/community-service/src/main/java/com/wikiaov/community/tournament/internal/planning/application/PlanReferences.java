@@ -25,7 +25,13 @@ public class PlanReferences implements CompetitionReferences {
      */
     @Override
     public long identityReferences(Subject subject, UUID id) {
-        return plans.countReferences(subject.name(), id.toString(), PUBLIC_ACTIONS, subject == Subject.PAGE);
+        return plans.countReferences(subject.name(), id.toString(), PUBLIC_ACTIONS, subject == Subject.PAGE, true);
+    }
+
+    /** Published plans keep naming a merged player until they are published again. */
+    @Override
+    public long editorialIdentityReferences(Subject subject, UUID id) {
+        return plans.countReferences(subject.name(), id.toString(), PUBLIC_ACTIONS, subject == Subject.PAGE, false);
     }
 
     @Override

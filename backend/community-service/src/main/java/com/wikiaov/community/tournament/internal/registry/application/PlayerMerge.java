@@ -1,11 +1,8 @@
 package com.wikiaov.community.tournament.internal.registry.application;
 
-import com.wikiaov.community.platform.ApiException;
-import com.wikiaov.community.tournament.internal.application.TournamentErrorCode;
 import com.wikiaov.community.tournament.internal.application.TournamentErrors;
 import com.wikiaov.community.tournament.internal.application.TournamentViews;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.View;
-import com.wikiaov.community.tournament.internal.archive.application.RecordLifecycleViews.Action;
 import com.wikiaov.community.tournament.internal.archive.application.RegistryArchivePolicy;
 import com.wikiaov.community.tournament.internal.archive.domain.RegistryKind;
 import com.wikiaov.community.tournament.internal.domain.ReferenceLabels;
@@ -24,8 +21,10 @@ import org.springframework.stereotype.Service;
 
 /**
  * Folds a second profile of one person into the profile that stays (spec 04, merging players): its roster lines,
- * seats, MVPs and awards move over, its names become aliases, and the second profile goes to the trash. Runs inside the
- * transaction of the facade that calls it, so a refused step leaves both profiles as they were.
+ * seats, MVPs and awards move over, its names become aliases, and the second profile goes to the trash. A moved roster
+ * line keeps the second profile's nickname as the name shown in its tournament. Published games and plans keep naming
+ * the second profile until they are published again. Runs inside the transaction of the facade that calls it, so a
+ * refused step leaves both profiles as they were.
  */
 @Service
 public class PlayerMerge {
@@ -56,18 +55,15 @@ public class PlayerMerge {
         if (rewrites.sharedGames(sourceId, targetId) > 0) {
             throw TournamentErrors.invalid("Both players took a seat in the same game, so they are two people.");
         }
-        if (rewrites.publishedReferences(sourceId) > 0) {
-            throw new ApiException(TournamentErrorCode.TOURNAMENT_RECORD_IN_USE,
-                    "Published games or plans name this player and never change, so it cannot be merged away.");
-        }
 
         var combined = combine(target.getContent(), source.getContent());
-        var moved = rewrites.move(sourceId, targetId, actor);
+        var moved = rewrites.move(sourceId, targetId, source.getContent().nickname(), target.getContent().nickname(),
+                actor);
 
         var kept = repository.findById(targetId).orElseThrow(TournamentErrors::missing);
         kept.setContent(combined, actor);
         var merged = repository.findById(sourceId).orElseThrow(TournamentErrors::missing);
-        archives.mutate(RegistryKind.PLAYER, merged, merged.getContent(), merged.getVersion(), Action.DELETE, actor);
+        archives.trashMerged(RegistryKind.PLAYER, merged, actor);
         repository.flush();
 
         return new Result(TournamentViews.view(kept, kept.getContent()), moved);

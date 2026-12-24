@@ -222,8 +222,11 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
       <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>
-            [head, ...parts].map(({ view, place, team, teamId, awards: won, mvps: best }) => (
+            [head, ...parts].map(({ view, place, team, teamId, awards: won, mvps: best, name }) => (
               <SeasonLine key={view.id} view={view} place={place} main={view === head.view ? undefined : head.view}>
+                {name !== player.nickname && (
+                  <span className="pt-shown-name">{text(`Thi đấu với tên ${name}`, `Played as ${name}`)}</span>
+                )}
                 {won.map((title) => (
                   <span key={title} className="pt-award">
                     <StreamIcon name="trophy" size={13} />

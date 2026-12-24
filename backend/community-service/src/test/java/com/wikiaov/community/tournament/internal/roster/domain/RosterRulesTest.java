@@ -40,6 +40,20 @@ class RosterRulesTest {
         assertThat(RosterRules.violations(null)).containsExactly("content is required.");
     }
 
+    @Test
+    void theNameShownInATournamentIsTrimmedEmptyMeansNoneAndItIsBoundedLikeOtherNames() {
+        var named = new RosterMembership(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), null, null, null,
+                null, null, null, null, null, null, " JDust ");
+        var blank = new RosterMembership(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), null, null, null,
+                null, null, null, null, null, null, " ");
+        var tooLong = new RosterMembership(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), null, null, null,
+                null, null, null, null, null, null, "n".repeat(101));
+
+        assertThat(named.shownName()).isEqualTo("JDust");
+        assertThat(blank.shownName()).isNull();
+        assertThat(RosterRules.violations(tooLong)).containsExactly("shownName must not exceed 100 characters.");
+    }
+
     private static RosterMembership membership(Lane lane, String jersey, RosterStatus status, LocalDate start,
             LocalDate end, String source, Verification verification) {
         return new RosterMembership(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), lane, jersey, status,
