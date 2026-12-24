@@ -30,11 +30,10 @@ export interface PieceCatalog {
   colorOf: (arcanaId: string) => string | null | undefined
 }
 
-/** Something players chose, with how many of them did; a stone with how many of it a page holds. */
+/** Something players chose, with how many of them did. */
 export interface Choice {
   id: string
   players: number
-  quantity?: number
 }
 
 export interface UsualPiece extends Choice {
@@ -42,8 +41,17 @@ export interface UsualPiece extends Choice {
   instead: Choice[]
 }
 
-/** A stone of the usual page, with how many of it the page holds. */
-export type UsualStone = UsualPiece & { quantity: number }
+/** The ten places of one arcana colour as players fill them: one stone ten times, or a pair that shares them. */
+export interface StoneMix {
+  stones: { id: string; quantity: number }[]
+  players: number
+}
+
+export interface UsualColor extends StoneMix {
+  color: string
+  /** The other ways to fill the colour, the most common first. */
+  instead: StoneMix[]
+}
 
 export interface UsualBuild {
   way: HeroWay
@@ -53,11 +61,9 @@ export interface UsualBuild {
   items: UsualPiece[]
   /** The usual set by slot: the three of the main branch, then the two side ones. */
   enchantments: UsualPiece[]
-  /** The stones of the arcana page nearest to all pages. */
-  arcana: UsualStone[]
+  /** The arcana page colour by colour: red, purple, green. */
+  arcana: UsualColor[]
   spell: UsualPiece | null
-  /** What the players of one market choose far more than the others do, for the markets that stand out. */
-  markets: { regionCode: string; players: number; items: Choice[]; enchantments: Choice[]; spells: Choice[] }[]
   /** The usual build in the shape of a recommended one, to open on the Build page. */
   build: PublicBuild
 }
@@ -66,10 +72,13 @@ export interface UsualBuild {
 const INSTEAD = 2
 /** A choice of a single player among many says nothing yet. */
 const isChoice = (players: number, of: number) => players >= 2 && players / of >= 0.15
-/** How far a market's share of an item must be above that of the other markets to stand out. */
-const STANDS_OUT = 0.6
+/** A colour filled by more kinds than this is one player's tinkering, not a way to tell others. */
+const PAIR = 2
 
-type Played = { regionCode: string; build: PublicBuild }
+/** The colours of an arcana page in the game's order. */
+const COLORS = ["RED", "PURPLE", "GREEN"]
+
+type Played = { build: PublicBuild }
 
 const mean = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
 
@@ -91,8 +100,8 @@ function wayOf(build: PublicBuild, { groupOf }: PieceCatalog): HeroWay {
  * Puts each other choice under the usual piece its holders are most often without, among those it may stand in for;
  * of equal ones under the nearest slot.
  */
-function placeOthers<T extends Choice>(
-  usual: readonly T[],
+function placeOthers(
+  usual: readonly Choice[],
   others: readonly Choice[],
   played: readonly Played[],
   how: {
@@ -100,8 +109,8 @@ function placeOthers<T extends Choice>(
     slotOf: (id: string) => number
     standsFor: (other: string, usual: string) => boolean
   },
-): (T & UsualPiece)[] {
-  const pieces = usual.map((piece): T & UsualPiece => ({ ...piece, instead: [] }))
+): UsualPiece[] {
+  const pieces = usual.map((piece): UsualPiece => ({ ...piece, instead: [] }))
   for (const other of others) {
     if (!isChoice(other.players, played.length)) continue
     const holders = played.filter(({ build }) => how.holds(build, other.id))
@@ -210,32 +219,41 @@ function usualEnchantments(played: readonly Played[], { branchOf }: PieceCatalog
   return [...three, ...two]
 }
 
-/** The page the others are nearest to, as pages often differ by a stone or two, and the other stones of each colour. */
-function usualArcana(played: readonly Played[], { colorOf }: PieceCatalog): UsualStone[] {
-  const pages = played.map(({ build }) => build.arcana).filter((page) => page.length)
-  if (!pages.length) return []
-  const counts = pages.map((page) => new Map(page.map((entry) => [entry.arcanaId, entry.quantity])))
-  const apart = (a: Map<string, number>, b: Map<string, number>) =>
-    [...new Set([...a.keys(), ...b.keys()])].reduce((sum, id) => sum + Math.abs((a.get(id) ?? 0) - (b.get(id) ?? 0)), 0)
-  const far = counts.map((page) => counts.reduce((sum, other) => sum + apart(page, other), 0))
-  const page = pages[far.indexOf(Math.min(...far))]!
-  const stones = tally(played, ({ build }) => build.arcana.map((entry) => entry.arcanaId))
-  const usually = (id: string) => {
-    const quantities = counts.flatMap((other) => other.get(id) ?? []).sort((a, b) => a - b)
-    return quantities[Math.floor(quantities.length / 2)]!
-  }
-  return placeOthers(
-    page.map((entry) => ({ ...stones.find((stone) => stone.id === entry.arcanaId)!, quantity: entry.quantity })),
-    stones
-      .filter((stone) => !page.some((entry) => entry.arcanaId === stone.id))
-      .map((stone) => ({ ...stone, quantity: usually(stone.id) })),
-    played,
-    {
-      holds: (build, id) => build.arcana.some((entry) => entry.arcanaId === id),
-      slotOf: () => 0,
-      standsFor: (other, stone) => colorOf(other) === colorOf(stone),
-    },
-  )
+/**
+ * How each colour of the arcana page is filled. Pages often differ by a stone or two of the same pair, so ways with the
+ * same stones count as one and are shown with their most common split.
+ */
+function usualArcana(played: readonly Played[], { colorOf }: PieceCatalog): UsualColor[] {
+  const colors = [...new Set(played.flatMap(({ build }) => build.arcana.map((entry) => colorOf(entry.arcanaId) ?? "")))]
+  return colors
+    .sort((a, b) => COLORS.indexOf(a) - COLORS.indexOf(b))
+    .map((color) => {
+      const fills = played.flatMap(({ build }) => {
+        const stones = build.arcana
+          .filter((entry) => (colorOf(entry.arcanaId) ?? "") === color)
+          .map((entry) => ({ id: entry.arcanaId, quantity: entry.quantity }))
+          .sort((a, b) => b.quantity - a.quantity)
+        return stones.length ? [stones] : []
+      })
+      const kindsOf = (stones: StoneMix["stones"]) =>
+        stones
+          .map((stone) => stone.id)
+          .sort()
+          .join()
+      const mixes = tally(fills, (stones) => [kindsOf(stones)]).map(({ id, players }): StoneMix => {
+        const same = fills.filter((stones) => kindsOf(stones) === id)
+        const [split] = tally(same, (stones) => [JSON.stringify(stones)])
+        return { stones: JSON.parse(split!.id), players }
+      })
+      const [first, ...others] = mixes
+      return {
+        ...first!,
+        color,
+        instead: others
+          .filter((mix) => mix.stones.length <= PAIR && isChoice(mix.players, played.length))
+          .slice(0, INSTEAD),
+      }
+    })
 }
 
 /** The most common talent, with the others in its place. */
@@ -243,28 +261,6 @@ function usualSpell(played: readonly Played[]): UsualPiece | null {
   const [first, ...others] = tally(played, ({ build }) => (build.spellId ? [build.spellId] : []))
   if (!first) return null
   return { ...first, instead: others.filter((spell) => isChoice(spell.players, played.length)).slice(0, INSTEAD) }
-}
-
-/** What each market chooses at least {@link STANDS_OUT} more often than the players of the others. */
-function marketHabits(played: readonly Played[]): UsualBuild["markets"] {
-  const regions = [...new Set(played.map((entry) => entry.regionCode))]
-  return regions.flatMap((regionCode) => {
-    const own = played.filter((entry) => entry.regionCode === regionCode)
-    const rest = played.filter((entry) => entry.regionCode !== regionCode)
-    if (own.length < 2 || rest.length < 2) return []
-    const standOut = (keysOf: (entry: Played) => string[]) => {
-      const elsewhere = new Map(tally(rest, keysOf).map((choice) => [choice.id, choice.players / rest.length]))
-      return tally(own, keysOf)
-        .filter(({ id, players }) => players >= 2 && players / own.length - (elsewhere.get(id) ?? 0) >= STANDS_OUT)
-        .slice(0, 3)
-    }
-    const items = standOut(({ build }) => build.items.map((item) => item.itemId))
-    const enchantments = standOut(({ build }) => build.enchantments.map((entry) => entry.enchantmentId))
-    const spells = standOut(({ build }) => (build.spellId ? [build.spellId] : []))
-    return items.length || enchantments.length || spells.length
-      ? [{ regionCode, players: own.length, items, enchantments, spells }]
-      : []
-  })
 }
 
 function usualBuild(way: HeroWay, played: readonly Played[], catalog: PieceCatalog): UsualBuild {
@@ -288,14 +284,15 @@ function usualBuild(way: HeroWay, played: readonly Played[], catalog: PieceCatal
     enchantments,
     arcana,
     spell,
-    markets: marketHabits(played),
     build: {
       contentKey: `usual-${way}`,
       positions: [1],
       items: items.map((item, at) => ({ slot: at + 1, itemId: item.id, code: codeOf(item.id) })),
       enchantments: enchantments.map(({ id }, at) => ({ slot: at + 1, enchantmentId: id, code: codeOf(id) })),
       arcanaPageId: null,
-      arcana: arcana.map((entry) => ({ arcanaId: entry.id, code: codeOf(entry.id), quantity: entry.quantity })),
+      arcana: arcana
+        .flatMap(({ stones }) => stones)
+        .map(({ id, quantity }) => ({ arcanaId: id, code: codeOf(id), quantity })),
       arcanaPageUse: null,
       spellId: spell?.id ?? null,
       spellCode: spell ? codeOf(spell.id) : null,
@@ -309,8 +306,8 @@ function usualBuild(way: HeroWay, played: readonly Played[], catalog: PieceCatal
  */
 export function usualBuilds(markets: readonly MarketBuilds[], catalog: PieceCatalog): UsualBuild[] {
   // Builds of equal content come once with every place they hold; each place is one player.
-  const played = markets.flatMap(({ regionCode, builds }) =>
-    builds.flatMap((build) => build.positions.map((): Played => ({ regionCode, build }))),
+  const played = markets.flatMap(({ builds }) =>
+    builds.flatMap((build) => build.positions.map((): Played => ({ build }))),
   )
   if (!played.length) return []
   const ways = new Map<HeroWay, Played[]>()

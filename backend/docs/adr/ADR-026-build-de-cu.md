@@ -102,10 +102,11 @@ lên”** (`frontend/apps/aov-wiki/src/lib/usual-build.ts`, dùng cho trang tư�
   món đứng đầu nhóm. Món khác từ 15% người dùng trở lên (ít nhất 2 người) xếp dưới món mà người dùng nó hay bỏ nhất.
 - Phù hiệu: nhánh chính nhiều người chọn nhất, mỗi bậc lấy viên phổ biến nhất của nhánh đó; hai viên phụ là cặp
   nhiều người chọn nhất trong các cặp đi với nhánh ấy, nên bộ luôn đúng luật và mở được sang trang Build.
-- Bảng ngọc là bảng gần các bảng khác nhất, vì nhiều bảng chỉ lệch một hai viên. Phụ trợ là cái nhiều người mang nhất.
-- Mọi phần đều chỉ ghi **chỗ khác**: “Hay thay bằng” đặt món, phù hiệu, ngọc hoặc phụ trợ khác ngay dưới cái mà nó thay
-  (phù hiệu theo bậc, ngọc theo màu), không chép lại cả bộ.
-- “Mỗi nơi chuộng” nêu món, phù hiệu hoặc phụ trợ một khu vực chọn nhiều hơn các nơi khác từ 60 điểm phần trăm.
+- Ngọc ghi theo từng màu, vì người chơi lấp 10 ô của một màu bằng một loại hoặc một cặp. Các bảng cùng cặp tính là một dù
+  lệch một hai viên, hiện tỷ lệ chia phổ biến nhất (ví dụ ×6 và ×4); cách thay chỉ kể tới hai loại. Mỗi viên ghi kèm chỉ số,
+  vì nhiều viên cùng màu có hình giống nhau. Phụ trợ là cái nhiều người mang nhất.
+- Mọi phần đều chỉ ghi **chỗ khác**: “Hay thay bằng” đặt món, phù hiệu, phụ trợ khác, ngay dưới cái mà nó thay (phù hiệu theo bậc),
+  hoặc cặp ngọc khác nằm cùng dòng của màu đó, không chép lại cả bộ. Không ghi riêng từng khu vực.
 
 Thử trên 168 cách chơi của 130 tướng (24/12/2026): 162 bộ cộng ra trùng ít nhất 5 trên 6 món với một bộ có người lên thật.
 Admin vẫn xem từng bộ theo từng khu vực.

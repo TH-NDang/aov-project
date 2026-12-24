@@ -136,31 +136,46 @@ const SIX = "sword boots bow axe spear shield"
 const swaps = (pieces: readonly { id: string; instead: readonly { id: string; players: number }[] }[]) =>
   pieces.map((piece) => [piece.id, ...piece.instead.map((other) => `${other.id} ${other.players}`)].join(" < "))
 
-test("the arcana page nearest to the others is the usual one, and only other stones are told, each by its colour", () => {
+test("each colour of the arcana tells how its ten places are filled, pairs whole", () => {
   const [usual] = usualBuilds(
     [
       market(
         "VN",
-        build(SIX, { arcana: "red-crit*10,green-speed*10" }),
-        build(SIX, { arcana: "red-crit*8,red-life*2,green-speed*10" }),
+        build(SIX, { arcana: "red-crit*10,green-speed*10", places: [1, 2, 3] }),
+        build(SIX, { arcana: "red-life*4,red-crit*6,green-speed*10" }),
+        build(SIX, { arcana: "red-crit*6,red-life*4,green-armour*10" }),
         build(SIX, { arcana: "red-crit*7,red-life*3,green-speed*10" }),
-        build(SIX, { arcana: "red-crit*8,red-life*2,green-armour*10" }),
-        build(SIX, { arcana: "red-crit*8,red-life*2,green-armour*9,green-speed*1" }),
+        // Two players with the same mix of three kinds: not a pair to tell.
+        build(SIX, { arcana: "red-crit*5,red-life*4,red-armour*1,green-speed*10", places: [4, 5] }),
       ),
     ],
     catalog,
   )
 
+  assert.deepEqual(usual!.arcana, [
+    {
+      color: "red",
+      stones: [{ id: "red-crit", quantity: 10 }],
+      players: 3,
+      instead: [
+        {
+          stones: [
+            { id: "red-crit", quantity: 6 },
+            { id: "red-life", quantity: 4 },
+          ],
+          players: 3,
+        },
+      ],
+    },
+    { color: "green", stones: [{ id: "green-speed", quantity: 10 }], players: 7, instead: [] },
+  ])
   assert.deepEqual(
-    usual!.arcana.map(({ id, quantity, players }) => [id, quantity, players]),
+    usual!.build.arcana.map((entry) => [entry.code, entry.quantity]),
     [
-      ["red-crit", 8, 5],
-      ["red-life", 2, 4],
-      ["green-speed", 10, 4],
+      ["red-crit", 10],
+      ["green-speed", 10],
     ],
   )
-  assert.deepEqual(swaps(usual!.arcana), ["red-crit", "red-life", "green-speed < green-armour 2"])
-  assert.equal(usual!.arcana[2]!.instead[0]!.quantity, 10)
 })
 
 test("a set that differs in one enchantment tells only that one", () => {
@@ -219,22 +234,4 @@ test("the most common talent is the usual one, and one a single player takes is 
 
   assert.deepEqual(swaps([usual!.spell!]), ["flicker < sprint 2"])
   assert.equal(usual!.build.spellCode, "flicker")
-})
-
-test("what one market holds and the others hardly do is named for it", () => {
-  const [usual] = usualBuilds(
-    [
-      market("VN", build("sword boots bow axe spear shield", { places: [1, 2, 3] })),
-      market("ID", build("sword boots bow axe spear cape", { places: [1, 2, 3] })),
-    ],
-    catalog,
-  )
-
-  assert.deepEqual(
-    usual!.markets.map(({ regionCode, items, spells }) => [regionCode, ids(items), ids(spells)]),
-    [
-      ["VN", ["shield"], []],
-      ["ID", ["cape"], []],
-    ],
-  )
 })

@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react"
+import { useMemo, useState } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { ArcanaPagePeek } from "@aov/ui/components/arcana-page-card"
@@ -24,8 +24,9 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { buildHref, buildQueryOf } from "../../../lib/build-address"
 import { useBranchTone } from "../../../lib/use-branch-tone"
 import { useUsualBuilds } from "../../../lib/use-hero-builds"
-import type { Choice, HeroWay, UsualPiece, UsualStone } from "../../../lib/usual-build"
+import type { HeroWay, StoneMix, UsualColor, UsualPiece } from "../../../lib/usual-build"
 import { warehouseCatalogQuery } from "../../../lib/warehouse-api"
+import { warehouseStatLabel } from "../../../lib/warehouse-types"
 import { wikiReferencesQuery } from "../../../lib/wiki-references"
 import "./hero-builds.css"
 
@@ -89,41 +90,48 @@ function Share({ players, of }: { players: number; of: number }) {
   )
 }
 
+/** The line between what is usual and what others take in place of one of its pieces. */
+function InsteadLine() {
+  const text = useWikiText()
+  return (
+    <p className="wiki-usual-instead" aria-hidden="true">
+      {text("Hay thay bằng", "Often replaced by")}
+    </p>
+  )
+}
+
 /**
  * One part of the usual build: its pieces on one line, and under a line of its own only what other players take in
- * place of one of them, each right below the piece it stands in for. `lead` takes a column before the pieces.
+ * place of one of them, each right below the piece it stands in for.
  */
 function UsualShelf({
-  part,
   name,
   kind,
   pieces,
   of,
   facts,
-  lead,
   numbered,
   named,
 }: {
-  part: string
   name: string
-  kind: EntityKind
+  kind: "item" | "enchantment" | "spell"
   pieces: readonly UsualPiece[]
   of: number
   facts: PieceFacts
-  lead?: ReactNode
   numbered?: boolean
   /** Writes the name of each usual piece under it. */
   named?: boolean
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  const columns = pieces.length + (lead ? 1 : 0)
-  const count = (piece: Choice) => piece.quantity && <span className="wiki-usual-count">×{piece.quantity}</span>
   return (
-    <div className="wiki-usual-shelf" data-part={part} style={{ "--usual-columns": columns } as CSSProperties}>
+    <div
+      className="wiki-usual-shelf"
+      data-part={kind}
+      style={{ gridTemplateColumns: `repeat(${pieces.length}, minmax(0, 1fr))` }}
+    >
       <h3>{name}</h3>
-      {lead && <div className="wiki-usual-lead">{lead}</div>}
-      <ol className="wiki-usual-pieces" data-lead={lead ? "" : undefined}>
+      <ol className="wiki-usual-pieces">
         {pieces.map((piece, at) => {
           const entity = named && facts.entities.get(`${kind}:${piece.id}`)
           return (
@@ -135,7 +143,6 @@ function UsualShelf({
                     {at + 1}
                   </span>
                 )}
-                {count(piece)}
                 {entity && <span className="wiki-usual-name">{referenceTranslation(entity, locale)?.name}</span>}
                 <Share players={piece.players} of={of} />
               </span>
@@ -144,7 +151,6 @@ function UsualShelf({
                   {piece.instead.map((other) => (
                     <li key={other.id}>
                       <Piece kind={kind} id={other.id} facts={facts} small />
-                      {count(other)}
                       <Share players={other.players} of={of} />
                     </li>
                   ))}
@@ -154,17 +160,80 @@ function UsualShelf({
           )
         })}
       </ol>
-      {pieces.some((piece) => piece.instead.length > 0) && (
-        <p className="wiki-usual-instead" aria-hidden="true">
-          {text("Hay thay bằng", "Often replaced by")}
+      {pieces.some((piece) => piece.instead.length > 0) && <InsteadLine />}
+    </div>
+  )
+}
+
+const COLOR_NAMES: Record<string, readonly [string, string]> = {
+  RED: ["Đỏ", "Red"],
+  PURPLE: ["Tím", "Purple"],
+  GREEN: ["Xanh", "Green"],
+}
+
+/** The ten stones of one colour, each told by what it gives: many stones of a colour share one picture. */
+function StoneSet({ mix, of, facts, small }: { mix: StoneMix; of: number; facts: PieceFacts; small?: boolean }) {
+  const { locale } = useWikiContext()
+  return (
+    <div className="wiki-usual-mix">
+      <ul>
+        {mix.stones.map((stone) => (
+          <li key={stone.id}>
+            <span className="wiki-usual-stone">
+              <Piece kind="arcana" id={stone.id} facts={facts} small={small} />
+              <span className="wiki-usual-count">×{stone.quantity}</span>
+            </span>
+            <span className="wiki-usual-gives">
+              {facts.arcana
+                .stats(stone.id)
+                ?.map((stat) => warehouseStatLabel(stat.key, undefined, locale))
+                .join(", ")}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Share players={mix.players} of={of} />
+    </div>
+  )
+}
+
+/** The usual arcana page, a line for each colour: how its ten places are filled, and how others fill them instead. */
+function UsualArcana({ colors, of, facts }: { colors: readonly UsualColor[]; of: number; facts: PieceFacts }) {
+  const text = useWikiText()
+  const instead = text("Hay thay bằng", "Often replaced by")
+  const varied = colors.some((entry) => entry.instead.length > 0)
+  return (
+    <div className="wiki-usual-arcana" data-varied={varied || undefined}>
+      <header>
+        <h3>{text(...BUILD_PART_NAMES.arcana)}</h3>
+        <UsualRing stones={colors.flatMap((entry) => entry.stones)} facts={facts} />
+      </header>
+      {varied && (
+        <p className="wiki-usual-arcana-instead" aria-hidden="true">
+          {instead}
         </p>
       )}
+      <ol>
+        {colors.map((entry) => (
+          <li key={entry.color}>
+            <span className="wiki-usual-color">{COLOR_NAMES[entry.color] && text(...COLOR_NAMES[entry.color]!)}</span>
+            <StoneSet mix={entry} of={of} facts={facts} />
+            {entry.instead.length > 0 && (
+              <div className="wiki-usual-others" role="group" aria-label={instead}>
+                {entry.instead.map((mix) => (
+                  <StoneSet key={mix.stones.map((stone) => stone.id).join()} mix={mix} of={of} facts={facts} small />
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }
 
 /** The level ring of the usual arcana page; it opens the page with its totals. */
-function UsualRing({ stones, facts }: { stones: readonly UsualStone[]; facts: PieceFacts }) {
+function UsualRing({ stones, facts }: { stones: StoneMix["stones"]; facts: PieceFacts }) {
   const { locale } = useWikiContext()
   const page = stones.map((entry) => ({ id: entry.id, count: entry.quantity }))
   return (
@@ -202,13 +271,11 @@ function UsualRing({ stones, facts }: { stones: readonly UsualStone[]; facts: Pi
   )
 }
 
-/** The flag of a market; it names the market itself unless its name stands beside it (`named`). */
-function Flag({ code, named }: { code: string; named?: boolean }) {
+function Flag({ code }: { code: string }) {
   const { locale } = useWikiContext()
   const flag = countryReferenceFlag(code)
   const name = marketName(code, locale)
-  if (!flag) return named ? null : <span>{name}</span>
-  if (named) return <img className="wiki-usual-flag" src={flag} alt="" />
+  if (!flag) return <span>{name}</span>
   return (
     <WikiTip title={name}>
       <img className="wiki-usual-flag" src={flag} alt={name} />
@@ -218,8 +285,8 @@ function Flag({ code, named }: { code: string; named?: boolean }) {
 
 /**
  * What the top players of every market usually build on the hero (ADR-026), added up instead of listed build by build:
- * the six usual items and what goes in their place, then the talent, enchantments and arcana, and what one market does
- * unlike the others. The section stays away while no market has a build of the hero.
+ * the usual items, enchantments, talent and arcana, and for each piece what others take in its place. The section stays
+ * away while no market has a build of the hero.
  */
 export function HeroBuilds({ heroCode }: { heroCode: string }) {
   const scope = useWikiContext()
@@ -310,7 +377,6 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
         </Link>
       </div>
       <UsualShelf
-        part="items"
         name={text("Trang bị", "Items")}
         kind="item"
         pieces={shown.items}
@@ -318,9 +384,8 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
         facts={facts}
         numbered
       />
-      <div className="wiki-usual-parts" style={{ "--usual-stones": `${shown.arcana.length + 1}fr` } as CSSProperties}>
+      <div className="wiki-usual-parts">
         <UsualShelf
-          part="enchantments"
           name={text(...BUILD_PART_NAMES.enchantments)}
           kind="enchantment"
           pieces={shown.enchantments}
@@ -329,7 +394,6 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
         />
         {shown.spell && (
           <UsualShelf
-            part="spell"
             name={text(...BUILD_PART_NAMES.spell)}
             kind="spell"
             pieces={[shown.spell]}
@@ -338,40 +402,8 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
             named
           />
         )}
-        {shown.arcana.length > 0 && (
-          <UsualShelf
-            part="arcana"
-            name={text(...BUILD_PART_NAMES.arcana)}
-            kind="arcana"
-            pieces={shown.arcana}
-            of={shown.players}
-            facts={facts}
-            lead={<UsualRing stones={shown.arcana} facts={facts} />}
-          />
-        )}
       </div>
-      {shown.markets.length > 0 && (
-        <div className="wiki-usual-markets">
-          <h3>{text("Mỗi nơi chuộng", "What each market prefers")}</h3>
-          <ul>
-            {shown.markets.map((market) => (
-              <li key={market.regionCode}>
-                <Flag code={market.regionCode} named />
-                <span className="wiki-usual-market">{marketName(market.regionCode, locale)}</span>
-                {market.items.map((item) => (
-                  <Piece key={item.id} kind="item" id={item.id} facts={facts} small />
-                ))}
-                {market.enchantments.map((entry) => (
-                  <Piece key={entry.id} kind="enchantment" id={entry.id} facts={facts} small />
-                ))}
-                {market.spells.map((spell) => (
-                  <Piece key={spell.id} kind="spell" id={spell.id} facts={facts} small />
-                ))}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {shown.arcana.length > 0 && <UsualArcana colors={shown.arcana} of={shown.players} facts={facts} />}
     </section>
   )
 }

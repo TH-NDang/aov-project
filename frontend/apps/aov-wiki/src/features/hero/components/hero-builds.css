@@ -80,17 +80,17 @@
  */
 .wiki-usual-shelf {
   display: grid;
-  grid-template-columns: repeat(var(--usual-columns), minmax(0, 1fr));
   grid-template-rows: auto auto auto auto;
   border-radius: 12px;
   padding: 10px 8px 14px;
   background: color-mix(in srgb, var(--aov-text) 5%, transparent);
 }
-.wiki-usual-shelf[data-part="items"] {
+.wiki-usual-shelf[data-part="item"] {
   --usual-size: clamp(44px, 9cqi, 60px);
 }
 .wiki-usual-shelf h3,
-.wiki-usual-markets h3 {
+.wiki-usual-arcana h3,
+.wiki-usual-color {
   margin: 0;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
@@ -98,12 +98,6 @@
 .wiki-usual-shelf h3 {
   grid-area: 1 / 1 / 2 / -1;
   padding: 0 6px 10px;
-}
-.wiki-usual-lead {
-  display: grid;
-  grid-area: 2 / 1 / 3 / 2;
-  justify-items: center;
-  align-content: start;
 }
 .wiki-usual-pieces {
   display: grid;
@@ -113,9 +107,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.wiki-usual-pieces[data-lead] {
-  grid-column-start: 2;
 }
 .wiki-usual-pieces > li {
   display: grid;
@@ -155,11 +146,6 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
-.wiki-usual-count {
-  font: 500 0.75rem/0.875rem var(--wiki-font-reading);
-  font-variant-numeric: tabular-nums;
-  color: var(--aov-muted);
-}
 .wiki-usual-instead {
   display: flex;
   grid-area: 3 / 1 / 4 / -1;
@@ -193,12 +179,12 @@
   gap: 2px;
 }
 
-/* Enchantments, talent and arcana, each as wide as it has pieces. */
+/* Enchantments and the talent beside them. */
 .wiki-usual-parts {
   --usual-size: 38px;
   --usual-small: 30px;
   display: grid;
-  grid-template-columns: 5fr minmax(104px, 1.7fr) var(--usual-stones);
+  grid-template-columns: minmax(0, 1fr) 104px;
   grid-template-rows: auto auto auto auto;
   gap: 0 10px;
 }
@@ -207,10 +193,10 @@
   grid-template-rows: subgrid;
 }
 /* The two side enchantments stand apart from the three of the main branch, as in the game. */
-.wiki-usual-shelf[data-part="enchantments"] .wiki-usual-pieces > li:nth-child(4) {
+.wiki-usual-shelf[data-part="enchantment"] .wiki-usual-pieces > li:nth-child(4) {
   position: relative;
 }
-.wiki-usual-shelf[data-part="enchantments"] .wiki-usual-pieces > li:nth-child(4)::before {
+.wiki-usual-shelf[data-part="enchantment"] .wiki-usual-pieces > li:nth-child(4)::before {
   position: absolute;
   top: 0;
   left: 0;
@@ -227,37 +213,112 @@
 .wiki-usual-shelf[data-part="spell"] .wiki-usual-instead::after {
   content: none;
 }
-.wiki-usual-ring {
-  --aov-arcana-ring-size: 42px;
-}
 
-.wiki-usual-markets {
+/*
+ * The arcana: a line for each colour, with how its ten places are usually filled and, beside it, how else. Each stone is
+ * told by its stats, since stones of one colour often look the same.
+ */
+.wiki-usual-arcana {
+  --usual-size: 36px;
+  --usual-small: 30px;
+  --usual-stone: var(--usual-size);
+  /* Keeps the share of the usual stones away from the ones beside it. */
+  --usual-apart: 16px;
   display: grid;
-  gap: 8px;
-  border-top: 1px solid var(--aov-line);
-  padding-top: 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  border-radius: 12px;
+  padding: 10px 14px 6px;
+  background: color-mix(in srgb, var(--aov-text) 5%, transparent);
 }
-.wiki-usual-markets ul {
+.wiki-usual-arcana[data-varied] {
+  grid-template-columns: auto repeat(2, minmax(0, 1fr));
+}
+.wiki-usual-arcana > header {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px 28px;
+  grid-column: 1 / 3;
+  align-items: center;
+  gap: 10px;
+}
+.wiki-usual-ring {
+  --aov-arcana-ring-size: 36px;
+}
+.wiki-usual-arcana-instead {
+  align-self: center;
+  margin: 0;
+  padding-left: var(--usual-apart);
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-usual-arcana > ol {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-usual-arcana > ol > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  border-top: 1px solid var(--aov-line);
+  padding: 8px 0;
+}
+.wiki-usual-mix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.wiki-usual-mix ul {
+  display: grid;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.wiki-usual-markets li {
-  display: inline-flex;
+.wiki-usual-mix li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
-.wiki-usual-market {
-  margin-right: 4px;
-  font: var(--wiki-type-body);
+.wiki-usual-stone {
+  display: grid;
+  justify-items: center;
+}
+.wiki-usual-count {
+  font: 500 0.75rem/0.875rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+  color: var(--aov-muted);
+}
+.wiki-usual-gives {
+  font: var(--wiki-type-meta);
   color: var(--aov-text);
+}
+.wiki-usual-arcana > ol > li > .wiki-usual-mix > .wiki-usual-share {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--aov-text);
+}
+.wiki-usual-others {
+  --usual-stone: var(--usual-small);
+  display: grid;
+  gap: 8px;
+  padding-left: var(--usual-apart);
+}
+.wiki-usual-others > * + * {
+  border-top: 1px dashed var(--aov-line-strong);
+  padding-top: 8px;
+}
+.wiki-usual-others .wiki-usual-gives {
+  color: var(--aov-text-soft);
 }
 
 @container usual-build (max-width: 560px) {
-  .wiki-usual-shelf[data-part="items"] {
+  .wiki-usual-shelf[data-part="item"] {
     --usual-small: 30px;
     padding-inline: 2px;
   }
@@ -265,16 +326,22 @@
     display: grid;
     justify-items: center;
   }
-  /* Enchantments and talent take a row, the arcana with up to six stones the next. */
-  .wiki-usual-parts {
-    grid-template-columns: minmax(0, 1fr) 104px;
-    grid-template-rows: none;
-  }
-  .wiki-usual-shelf[data-part="enchantments"] {
+  .wiki-usual-shelf[data-part="enchantment"] {
     padding-inline: 4px;
   }
-  .wiki-usual-shelf[data-part="arcana"] {
-    grid-column: 1 / -1;
-    margin-top: 10px;
+  /* Two fillings side by side leave a narrow column for each: the share goes under its stones, in line with their words. */
+  .wiki-usual-arcana {
+    --usual-size: 32px;
+    --usual-apart: 0px;
+    --usual-small: 28px;
+    column-gap: 10px;
+    padding-inline: 10px;
+  }
+  .wiki-usual-arcana[data-varied] .wiki-usual-mix {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .wiki-usual-arcana[data-varied] .wiki-usual-mix > .wiki-usual-share {
+    margin-left: calc(var(--usual-stone) + 8px);
   }
 }
