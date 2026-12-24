@@ -182,6 +182,8 @@ export function MapBoard({
   const rest = useRef(0)
   const [drawn, setDrawn] = useState<MapLook | null>(null)
   const [turn, setTurn] = useState(0)
+  /** How often the browser has given the drawing back after it took it away, as it does with a tab left behind. */
+  const [regained, setRegained] = useState(0)
 
   const walker = markers.find((marker) => "patrol" in marker)
   const settled = useMemo(() => standings.filter(({ patrol }) => !patrol), [standings])
@@ -302,7 +304,13 @@ export function MapBoard({
       event.preventDefault()
       if (!leave.signal.aborted) setDrawn("flat")
     }
+    const back = () => {
+      if (leave.signal.aborted) return
+      setDrawn(null)
+      setRegained((times) => times + 1)
+    }
     picture.addEventListener("webglcontextlost", lost)
+    picture.addEventListener("webglcontextrestored", back)
     void loadRelief(look, picture, code, content, leave.signal, replace)
       .catch(() => null)
       .then((ready) => {
@@ -315,11 +323,12 @@ export function MapBoard({
     return () => {
       leave.abort()
       picture.removeEventListener("webglcontextlost", lost)
+      picture.removeEventListener("webglcontextrestored", back)
       renderer.current = null
       setDrawn(null)
       made?.dispose()
     }
-  }, [look, code, content, replace])
+  }, [look, code, content, replace, regained])
 
   useStanding(stage, renderer, drawn, settled, replace)
   usePatrol(stage, renderer, drawn, standings, patrolTime, redraw)
@@ -416,8 +425,14 @@ export function MapBoard({
           />
         </div>
       ) : (
-        // A canvas keeps the kind of drawing it was first used for, so each look gets a new one.
-        <canvas key={look} ref={canvas} className="wiki-map-relief" data-map-ground="" aria-hidden="true" />
+        // A canvas keeps the drawing it was first used for, so each look and each start after a loss gets a new one.
+        <canvas
+          key={`${look}-${regained}`}
+          ref={canvas}
+          className="wiki-map-relief"
+          data-map-ground=""
+          aria-hidden="true"
+        />
       )}
 
       {markers.map((marker) => (
