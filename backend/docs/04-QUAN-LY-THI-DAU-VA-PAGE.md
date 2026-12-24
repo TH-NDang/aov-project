@@ -2047,6 +2047,21 @@ Người dùng yêu cầu ghi lại ngày 19/12/2026 để sau này không hiể
   `winner`.
 - **Sửa ván và ghi điểm sai trong cùng một lần lưu**, rồi công bố lại ván đó.
 
+## Máy dự đoán trận (24/12/2026, ADR-077)
+
+- Máy tính cơ hội thắng từ các ván đã công bố trước trận đó: sức mạnh khu vực, đội, và sau cấm chọn thêm sức mạnh từng tướng ở
+  giải. Không lưu vào database; tính lại khi có giải hoặc ván được công bố và giữ trong bộ nhớ.
+- `GET /competitions/{id}/forecasts` trả mọi trận đoán được của giải. `chance` là cơ hội của đội A trước trận; `now` là cơ hội
+  lúc này khi trận đã có ván hoặc ván đang chờ đã đủ mười tướng, và chưa có đội thắng.
+- `GET /competitions/{id}/matches/{matchKey}/forecast` thêm cơ hội từng tỷ số (`before`, `now`) và từng ván: `chance` trước cấm
+  chọn, `drafted` sau cấm chọn, `heroesA`/`heroesB` là phần mỗi tướng thêm cho đội mình. Ván cuối danh sách chưa có `winnerId`
+  là ván đang chờ.
+- `record` là số trận đoán đúng ở giải này, `recent` là trong 365 ngày qua. Trận chẵn ván, đội chưa đấu ván nào, chỗ chưa có đội
+  và showmatch không có dự đoán.
+- Sau khi khởi động 30 giây máy chủ tính sẵn một lần (`COMMUNITY_MATCH_FORECASTS_PREPARE=false` để tắt) nên người đầu tiên
+  không phải chờ.
+- Dự đoán sau cấm chọn chỉ kịp lúc khi người ghi ván điền đủ mười tướng trước khi ván xong.
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
@@ -2332,6 +2347,8 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /competitions/cards                                                                                              | Mọi giải đã công bố trong một câu trả lời: {items:[{id,version,publishedAt,entrantCount,content}]}. Giải đang, sắp hoặc mới xong trong 45 ngày giữ lịch và bảng; giải cũ hơn chỉ còn tên, ngày, hệ thống giải và thứ cho biết nhà vô địch (ADR-074)                                                                                                                                                                                                                                                                             |
 | GET /competitions/scene                                                                                              | Các đội thi đấu trong 365 ngày qua: {since,teams:[{id,name,shortName,country,region,logoUrl,logoDarkUrl,competitionId,place,rosterOf,players,staff}],voices:[{id,name,roles,competitionId}],resting,firstYear} (ADR-074)                                                                                                                                                                                                                                                                                                        |
 | GET /competitions/{id}                                                                                               | Snapshot giải, cộng `qualification` {sources,onward} (xem "Khu vực đội và suất dự giải quốc tế")                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| GET /competitions/{id}/forecasts                                                                                     | Cơ hội thắng của các trận trong giải do máy tính: {record,recent,matches:[{key,teamAId,teamBId,chance,now,fewGames}]} (xem "Máy dự đoán trận")                                                                                                                                                                                                                                                                                                                                                                                  |
+| GET /competitions/{id}/matches/{matchKey}/forecast                                                                   | Dự đoán một trận: {record,recent,forecast:{key,teamAId,teamBId,gamesA,gamesB,fewGames,before,now,games,winnerId}}; không đoán được thì không có `forecast`                                                                                                                                                                                                                                                                                                                                                                      |
 | GET /competitions/{id}/statistics                                                                                    | {games,decided,blueWins,withBans,averageSeconds?,longest?,shortest?,heroes:[{id?,code?,name,iconUrl?,picks,wins,bans,bluePicks}],mvps:[{playerId,games}]} đếm trên ván đã công bố (xem "Thống kê tướng của giải")                                                                                                                                                                                                                                                                                                               |
 | GET /competitions/{id}/lineups                                                                                       | {heroes:[{id?,code?,name,iconUrl?}],players:[{id,name?}],games:[{id,seriesId,number,winner?,seconds?,mvp?,blue?,red?}]}: cấm chọn của mọi ván đã công bố (xem "Đội hình của mọi ván")                                                                                                                                                                                                                                                                                                                                           |
 | GET /competitions/{id}/heroes/{heroId}/builds                                                                        | {spells,enchantments,items,builds:[{gameId,spell?,enchantment?,items,protective?,sold?}]} (xem "Bộ trang bị của một tướng trong giải")                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -2426,4 +2443,5 @@ có thể chọn schema này làm mặc định ở lần khởi động tiếp 
 `/catalog`, `/tournaments`, `/series`, `/games` và `/games/{id}` trả `Cache-Control: max-age=60, must-revalidate, public` và `ETag` tính từ nội dung trả về; gửi lại
 `If-None-Match` khi nội dung không đổi nhận 304 không thân. Các câu trả lời này giống nhau cho mọi người đọc, đăng nhập
 hay không. Câu trả lời lỗi giữ `no-store` của handler. `/references` và `/competitions/{id}/statistics` giữ chính sách
-riêng (`max-age=300`). Hệ quả: sau khi công bố, trang đang mở có thể thấy bản cũ tối đa 60 giây.
+riêng (`max-age=300`), `/competitions/{id}/forecasts` cũng vậy; `/competitions/{id}/matches/{matchKey}/forecast` luôn hỏi lại
+máy chủ (`no-cache`) và nhận 304 khi chưa có gì mới. Hệ quả: sau khi công bố, trang đang mở có thể thấy bản cũ tối đa 60 giây.

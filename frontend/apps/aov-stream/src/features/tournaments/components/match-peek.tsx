@@ -15,7 +15,7 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { seriesHonour } from "../../../lib/champion-model"
-import { matchUnderway } from "../../../lib/competition-model"
+import { matchUnderway, matchWinner } from "../../../lib/competition-model"
 import { crewGroups, mvpOf } from "../../../lib/crew-model"
 import {
   competitionMatchHref,
@@ -27,10 +27,11 @@ import {
 } from "../../../lib/match-model"
 import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
 import { roughDistance } from "../../../lib/match-time"
-import { matchGamesQuery } from "../../../lib/tournament-api"
+import { forecastsQuery, matchGamesQuery } from "../../../lib/tournament-api"
 import { clock, orderedParticipants, seriesSides } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
 import { CardArrow } from "./card-arrow"
+import { ChanceBar } from "./forecast-bar"
 import { ReferenceArt } from "./reference-art"
 import { ResultMark } from "./result-mark"
 import "./match-peek.css"
@@ -211,6 +212,22 @@ function Game({ game }: { game: PublishedGame }) {
   )
 }
 
+/** What to expect of a match still open: the chance of both teams, as it stands while the match is played. */
+function Expected({ entry }: { entry: CompetitionMatch }) {
+  const { text, languageTag } = useStreamLocale()
+  const teams = matchSides(entry, languageTag)
+  const open = matchWinner(entry) == null && teams.every((team) => team.known)
+  const { data } = useQuery({ ...forecastsQuery(entry.competition.id), enabled: open })
+  const forecast = open ? data?.matches.find((match) => match.key === entry.match.key) : undefined
+  if (!forecast || forecast.teamAId !== teams[0].teamId) return null
+  return (
+    <div className="tn-peek-expected">
+      <p>{text("Máy dự đoán", "Forecast")}</p>
+      <ChanceBar teams={teams} chance={forecast.now ?? forecast.chance} />
+    </div>
+  )
+}
+
 /**
  * A match at a glance, without leaving the bracket or the schedule, kept small: the round and the hour it is played over
  * both teams and the score, then every game's heroes and bans, the team that took it lit and the other dimmed, and the
@@ -261,6 +278,7 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
             <Team side={b} />
           </div>
         </header>
+        <Expected entry={entry} />
         {games.length > 0 ? (
           <ol className="tn-peek-games">
             {games.map((game) => (

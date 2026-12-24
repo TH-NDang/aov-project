@@ -27,7 +27,7 @@
   overflow: hidden;
   border-radius: inherit;
 }
-.tn-peek-card > .tn-peek > :is(.tn-peek-head, .tn-peek-foot) {
+.tn-peek-card > .tn-peek > :is(.tn-peek-head, .tn-peek-expected, .tn-peek-foot) {
   flex: none;
 }
 .tn-peek-card > .tn-peek > :is(.tn-peek-games, .tn-peek-empty) {
@@ -285,6 +285,18 @@
 .tn-peek-label[data-row="bans"] {
   grid-row: 3;
   padding-bottom: 0;
+}
+.tn-peek-expected {
+  display: grid;
+  gap: 6px;
+  padding: 10px 14px 14px;
+  border-bottom: 1px solid var(--hub-border);
+}
+.tn-peek-expected > p {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
 }
 .tn-peek-empty {
   margin: 0;
