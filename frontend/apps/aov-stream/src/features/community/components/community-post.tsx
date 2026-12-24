@@ -38,7 +38,8 @@ import "./community-post.css"
  * signed-out viewers, who see no follow buttons; their likes, comments and reports open the sign-in prompt instead.
  * On a phone a list passes `opens`: a tap on the words, the pictures or the comments opens the post on its own page,
  * where it is drawn with `detail`, the way back, and its menu moves from the head to the page's bar. `besides` is the
- * subject a list of posts about one thing stands on (`kind:id`): its chip would repeat on every post.
+ * subject a list of posts about one thing stands on (`kind:id`): its chip would repeat on every post. `lead` sets a
+ * post apart on a block of its own in the feed, whose other posts stand on the page with a line between them.
  */
 /** What in a post does something of its own when tapped, so a tap there does not open the post. */
 const INTERACTIVE = "a, button, input, textarea, select, label, iframe, [role='button'], [role='menuitem']"
@@ -52,6 +53,7 @@ export function PostCard({
   opens,
   detail,
   besides,
+  lead = false,
 }: {
   post: CommunityPost
   role: PageRole | ""
@@ -61,6 +63,7 @@ export function PostCard({
   opens?: () => void
   detail?: () => void
   besides?: string
+  lead?: boolean
 }) {
   const signedIn = useSignedInAction()
   const client = useQueryClient()
@@ -164,6 +167,7 @@ export function PostCard({
       className="ps-post"
       data-form={form}
       data-detail={detail ? "" : undefined}
+      data-lead={lead || undefined}
       data-opens={opens ? "" : undefined}
       ref={translation.watch}
       // On a phone a tap anywhere in the post opens its page, except on what does something of its own. A sheet or

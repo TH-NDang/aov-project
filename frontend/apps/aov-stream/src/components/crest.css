@@ -7,7 +7,7 @@
   height: calc(var(--crest, 108px) * 1.12);
   flex: none;
   margin-top: var(--crest-space, 0);
-  background: color-mix(in srgb, var(--aov-medal-gold) 70%, var(--aov-stream-night));
+  background: var(--crest-trim, color-mix(in srgb, var(--aov-medal-gold) 70%, var(--aov-stream-night)));
   mask: var(--shield) center / 100% 100% no-repeat;
 }
 .tn-shield > span {

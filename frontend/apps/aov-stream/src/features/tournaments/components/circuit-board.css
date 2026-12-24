@@ -1,0 +1,228 @@
+/* The circuits as a board of champions: a line per circuit, a column per year, a crest per season. */
+.tn-board {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+.tn-board-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tn-board-head > h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+.tn-board-head > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tn-board table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.tn-board thead th {
+  padding: 8px 16px;
+  color: var(--hub-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+.tn-board thead th:first-child {
+  width: 190px;
+  padding: 0;
+}
+.tn-board thead th:nth-child(2) {
+  color: var(--hub-text);
+}
+.tn-board tbody tr {
+  border-top: 1px solid var(--hub-border);
+}
+.tn-board :is(td, thead th):nth-child(2) {
+  background: color-mix(in srgb, var(--hub-surface) 70%, transparent);
+}
+.tn-board thead th:nth-child(2) {
+  border-radius: var(--hub-radius) var(--hub-radius) 0 0;
+}
+.tn-board tbody tr:last-child td:nth-child(2) {
+  border-radius: 0 0 var(--hub-radius) var(--hub-radius);
+}
+.tn-board tbody th {
+  padding: 0;
+  text-align: start;
+}
+.tn-board td {
+  padding: 12px 16px;
+}
+.tn-board-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.tn-board-name > i {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  font-style: normal;
+}
+.tn-board-name > i > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tn-board ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-board-season {
+  --crest: 46px;
+  --crest-ground: var(--hub-raised);
+  min-width: 0;
+}
+.tn-board-season > a {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+/* Only the crest of who holds the title is trimmed with gold. */
+.tn-board-season:not([data-holder]) {
+  --crest-trim: var(--hub-border);
+}
+.tn-board-words {
+  display: grid;
+  min-width: 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-board-words > strong {
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-board-season[data-holder] strong {
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+.tn-board-words > small {
+  font-size: inherit;
+}
+.tn-board-season > a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-board-slot {
+  position: relative;
+  width: var(--crest);
+  height: calc(var(--crest) * 1.12);
+  flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112' preserveAspectRatio='none'%3E%3Cpath d='M50 3 94 15v44c0 24-20 40-44 50C26 99 6 83 6 59V15Z' fill='none' stroke='%238a8aa3' stroke-width='3.5' stroke-dasharray='9 7'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+.tn-board-slot[data-on]::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 6px);
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hub-success);
+}
+.tn-board-season[data-open] strong {
+  color: var(--hub-text);
+}
+
+@media (max-width: 899.98px) {
+  .tn-board-head > h2 {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .tn-board-head > a {
+    font-size: 13px;
+  }
+  .tn-board :is(table, thead, tbody) {
+    display: block;
+  }
+  .tn-board tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tn-board thead th {
+    padding: 6px 0;
+    text-align: center;
+  }
+  .tn-board thead th:first-child {
+    display: none;
+  }
+  .tn-board tbody th {
+    grid-column: 1 / -1;
+    padding: 10px 0 0;
+  }
+  .tn-board tbody tr td:nth-child(2),
+  .tn-board thead th:nth-child(2) {
+    border-radius: 0;
+    background: none;
+  }
+  .tn-board-name {
+    gap: 8px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .tn-board-name > i {
+    width: 20px;
+    height: 20px;
+  }
+  .tn-board td {
+    padding: 8px 0 12px;
+  }
+  .tn-board ol {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+  }
+  .tn-board-season {
+    --crest: 42px;
+    flex: 0 1 54px;
+  }
+  .tn-board-season[data-open] {
+    flex-basis: 84px;
+  }
+  .tn-board-season > a {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .tn-board-words > strong,
+  .tn-board-season[data-holder] strong {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .tn-board-season[data-open] strong {
+    font-size: 12px;
+  }
+}

@@ -9,6 +9,7 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
+import { postsAboutPath } from "../../../lib/posts-about"
 import { useCommunitySession } from "../../../lib/stream-auth"
 
 const kindNames: Record<FollowKind, readonly [string, string]> = {
@@ -16,16 +17,19 @@ const kindNames: Record<FollowKind, readonly [string, string]> = {
   teams: ["Đội tuyển", "Team"],
   players: ["Tuyển thủ", "Player"],
   people: ["Nhân sự", "Staff"],
+  heroes: ["Tướng", "Hero"],
 }
 
-/** Where a followed competition, team, player or person opens: its own page, or a person's published page. */
-const addressOf = (entity: FollowedEntity) =>
-  entity.kind === "people" && entity.code ? `/pages/${entity.code}` : `/${entity.kind}/${entity.id}`
+/** Where one opens: its own page, a person's published page, or for a hero what the feed holds about it. */
+function addressOf({ kind, id, code }: FollowedEntity) {
+  if (kind === "heroes") return postsAboutPath(`hero:${id}`)
+  return kind === "people" && code ? `/pages/${code}` : `/${kind}/${id}`
+}
 
 /**
- * The competitions, teams, players and people the reader follows without a page (spec 04, follows), as tiles like
- * the followed pages, the latest first and more as the reader scrolls. Each can be let go of in place; one no longer
- * on show keeps its tile, named as such.
+ * The competitions, teams, players, people and heroes the reader follows without a page (spec 04, follows), as tiles
+ * like the followed pages, the latest first and more as the reader scrolls. Each can be let go of in place; one no
+ * longer on show keeps its tile, named as such.
  */
 export function FollowedEntities() {
   const { text } = useStreamLocale()
@@ -48,7 +52,9 @@ export function FollowedEntities() {
   return (
     <section className="cp-section" aria-labelledby="account-entity-follows">
       <div className="tn-heading" data-flush="">
-        <h2 id="account-entity-follows">{text("Giải đấu, đội và tuyển thủ", "Tournaments, teams and players")}</h2>
+        <h2 id="account-entity-follows">
+          {text("Giải đấu, đội, tuyển thủ và tướng", "Tournaments, teams, players and heroes")}
+        </h2>
       </div>
       <ul className="ac-follows">
         {items.map((entity) => {

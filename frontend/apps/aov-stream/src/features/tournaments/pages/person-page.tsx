@@ -20,7 +20,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { pageByIdQuery } from "../../../lib/community-queries"
 import { eventFamilies } from "../../../lib/event-families"
 import { personProfile, type PersonProfile } from "../../../lib/participant-model"
-import { peopleListPath } from "../../../lib/people-lists"
+import { TEAMS_PATH } from "../../../lib/people-lists"
 import { personCompetitionsQuery } from "../../../lib/tournament-api"
 import { ParticipantMissing, Part, SeasonLine } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
@@ -44,7 +44,7 @@ export function PersonPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? personProfile(competitions.data, id) : null
   return (
-    <StreamShell bar={<PageBar title={text("Nhân sự", "Staff")} name={profile?.name} up={peopleListPath("PERSON")} />}>
+    <StreamShell bar={<PageBar title={text("Nhân sự", "Staff")} name={profile?.name} up={TEAMS_PATH} />}>
       <StreamHead
         title={
           profile
@@ -103,7 +103,7 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
       <PageHead
         tint={name}
         lights={team?.team ? [{ src: team.team.logoUrl, darkSrc: team.team.logoDarkUrl, at: "left" }] : []}
-        up={{ to: "/people", name: text("Nhân sự", "Staff") }}
+        up={{ to: TEAMS_PATH, name: text("Đội và tuyển thủ", "Teams and players") }}
         mark={<PlayerMark name={name} size={layout === "compact" ? 76 : 104} round />}
         kicker={roles.map(roleName).join(", ")}
         title={name}

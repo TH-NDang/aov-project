@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import { useState, type CSSProperties, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { entityKindIcons } from "@aov/ui/components/entity-kind-icons"
 import { referenceTranslation, safeEntityIconUrl, type EntityReference } from "@aov/ui/lib/entity-rich-text"
@@ -21,7 +21,16 @@ export function subjectName(entity: EntityReference, languageTag: string) {
  * The small picture of a subject: a game entry's icon, the logo of a team, competition, circuit or organization once
  * `logos` lets it be read, a person's initials. Anything else shows the mark of its kind.
  */
-export function SubjectMark({ entity, logos = false }: { entity: EntityReference; logos?: boolean }) {
+export function SubjectMark({
+  entity,
+  logos = false,
+  size = 20,
+}: {
+  entity: EntityReference
+  logos?: boolean
+  /** Its width; a picture larger than a chip's is a tile rather than a circle. */
+  size?: number
+}) {
   const { languageTag } = useStreamLocale()
   const [failed, setFailed] = useState(false)
   const kind = previewKind(entity.kind)
@@ -30,21 +39,29 @@ export function SubjectMark({ entity, logos = false }: { entity: EntityReference
   const name = subjectName(entity, languageTag)
   const icon = safeEntityIconUrl(entity.icon)
   const Fallback = entityKindIcons[entity.kind]
+  const plate = {
+    "data-tile": size > 20 || undefined,
+    style: { "--ps-subject-size": `${size}px` } as CSSProperties,
+  }
   if (person)
     return (
-      <span className="ps-subject-mark" data-person="">
-        <PlayerMark name={name} size={20} round={entity.kind === "person"} />
+      <span className="ps-subject-mark" data-person="" {...plate}>
+        <PlayerMark name={name} size={size} round={entity.kind === "person"} />
       </span>
     )
   if (kind && preview.data?.logoUrl)
     return (
-      <span className="ps-subject-mark" data-logo="">
+      <span className="ps-subject-mark" data-logo="" {...plate}>
         <StreamImage src={preview.data.logoUrl} darkSrc={preview.data.logoDarkUrl} name={name} logo />
       </span>
     )
   return (
-    <span className="ps-subject-mark" data-kind={entity.kind}>
-      {icon && !failed ? <img src={icon} alt="" onError={() => setFailed(true)} /> : <Fallback size={14} />}
+    <span className="ps-subject-mark" data-kind={entity.kind} {...plate}>
+      {icon && !failed ? (
+        <img src={icon} alt="" onError={() => setFailed(true)} />
+      ) : (
+        <Fallback size={Math.round(size * 0.7)} />
+      )}
     </span>
   )
 }
@@ -54,20 +71,17 @@ export function SubjectChip({
   entity,
   logos,
   onRemove,
-  large = false,
   children,
 }: {
   entity: EntityReference
   logos?: boolean
   onRemove?: () => void
-  /** At the head of a list about the subject. */
-  large?: boolean
   children?: ReactNode
 }) {
   const { text, languageTag } = useStreamLocale()
   const name = subjectName(entity, languageTag)
   return (
-    <span className="ps-subject" data-large={large || undefined}>
+    <span className="ps-subject">
       <SubjectMark entity={entity} logos={logos} />
       {children ?? <span className="ps-subject-name">{name}</span>}
       {onRemove && (

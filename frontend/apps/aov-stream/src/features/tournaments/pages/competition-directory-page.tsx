@@ -13,12 +13,11 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionStatus } from "../../../lib/competition-model"
 import { aheadCompetitions, circuitGroups } from "../../../lib/directory-model"
-import { championBanners } from "../../../lib/season-map"
-import { competitionCatalogQuery } from "../../../lib/tournament-api"
-import { ChampionRafters } from "../components/champion-rafters"
+import { competitionCardsQuery, competitionSchedulesQuery } from "../../../lib/tournament-api"
+import { CircuitBoard } from "../components/circuit-board"
 import { CircuitSection } from "../components/circuit-section"
 import { ScheduleBar, useDirectoryFilters, useDirectorySchedule } from "../components/directory-filters"
-import { RegionChips } from "../components/region-chips"
+import { RegionChips } from "../../../components/region-chips"
 import { ComingEvent, EventStage } from "../components/event-stage"
 import { DirectorySkeleton } from "../components/directory-skeleton"
 import { DayStrip } from "../components/day-strip"
@@ -34,12 +33,15 @@ const CIRCUITS = 6
 
 export function CompetitionDirectory() {
   const { text } = useStreamLocale()
-  const query = useQuery(competitionCatalogQuery)
+  const query = useQuery(competitionCardsQuery)
   const items = query.data || []
   const filters = useDirectoryFilters(items)
   const { update, clearFilters } = filters
-  const schedule = useDirectorySchedule(query.data, filters)
-  const whole = schedule.schedule
+  // The schedule of every tournament opens on the matches the short list holds, those around now, and takes in the
+  // years before once they have come.
+  const whole = filters.tab === "schedule"
+  const years = useQuery({ ...competitionSchedulesQuery, enabled: whole })
+  const schedule = useDirectorySchedule(years.data ?? query.data, filters)
   // Every season of every circuit, a page of its own under the directory, which shows the main circuits only.
   const seasons = filters.tab === "seasons"
   const tournaments = useTournamentsPlace()
@@ -161,10 +163,14 @@ export function CompetitionDirectory() {
                   competition
                   listKey={schedule.listKey}
                   empty={
-                    <ScheduleEmpty
-                      filtered={schedule.filtered || !!schedule.day}
-                      onClear={schedule.day ? undefined : clearFilters}
-                    />
+                    years.isPending ? (
+                      <MoreRows count={4} height={72} />
+                    ) : (
+                      <ScheduleEmpty
+                        filtered={schedule.filtered || !!schedule.day}
+                        onClear={schedule.day ? undefined : clearFilters}
+                      />
+                    )
                   }
                 />
               </div>
@@ -188,14 +194,13 @@ export function CompetitionDirectory() {
 
 /**
  * What leads the directory: the events on now, the other matches in one line, the events that start next, then the
- * main circuits with their champions and the way to every season.
+ * main circuits with the champions of their seasons and the way to every one.
  */
 function DirectoryLead({ items }: { items: CompetitionView[] }) {
   const { text } = useStreamLocale()
   const ahead = useMemo(() => aheadCompetitions(items), [items])
   const on = useMemo(() => ahead.filter((entry) => competitionStatus(entry.content) === "ONGOING"), [ahead])
   const coming = ahead.filter((entry) => !on.includes(entry))
-  const banners = useMemo(() => championBanners(items), [items])
   return (
     <>
       {on.length > 0 && (
@@ -221,7 +226,7 @@ function DirectoryLead({ items }: { items: CompetitionView[] }) {
           </div>
         </section>
       )}
-      <ChampionRafters banners={banners} all="/competitions?tab=seasons" />
+      <CircuitBoard items={items} all="/competitions?tab=seasons" />
     </>
   )
 }

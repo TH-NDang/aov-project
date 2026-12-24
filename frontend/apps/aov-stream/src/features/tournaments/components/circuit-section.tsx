@@ -27,6 +27,7 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
   const worded = useTeamWord()
   const { view, part } = row
   const { tournament, plan } = view.content
+  const teams = view.entrantCount ?? plan.entrants.length
   const won = competitionChampion(view)
   const status = competitionStatus(view.content)
   const tier = codeName(TIER_NAMES, tournament.tier, text)
@@ -70,9 +71,7 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
           <CompetitionClock entry={view} />
         </span>
       ) : null}
-      <span className="tn-season-size">
-        {plan.entrants.length > 1 && text(`${plan.entrants.length} đội`, `${plan.entrants.length} teams`)}
-      </span>
+      <span className="tn-season-size">{teams > 1 && text(`${teams} đội`, `${teams} teams`)}</span>
       <StreamIcon name="chevronRight" size={16} />
     </Link>
   )

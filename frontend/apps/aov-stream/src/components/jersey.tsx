@@ -2,6 +2,7 @@ import type { CSSProperties } from "react"
 import type { Lane } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { hueOf } from "./community-ui"
+import { StoredPicture } from "./stored-picture"
 import "./jersey.css"
 
 /**
@@ -34,7 +35,7 @@ export function Jersey({
       }
       aria-hidden="true"
     >
-      <span className="jersey-cloth">{dye && <img src={dye} alt="" decoding="async" loading="lazy" />}</span>
+      <span className="jersey-cloth">{dye && <StoredPicture src={dye} alt="" decoding="async" loading="lazy" />}</span>
       <svg viewBox="0 0 100 100" fill="none" strokeLinecap="round">
         <path className="jersey-seam" d="M38 5 22 36M62 5l16 31M22 92q28 5 56 0" />
         <path className="jersey-trim" d="M35.5 3.4Q50 9.6 64.5 3.4M15.8 39.6 3.6 26.4M84.2 39.6l12.2-13.2" />

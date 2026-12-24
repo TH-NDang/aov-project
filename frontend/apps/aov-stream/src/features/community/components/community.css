@@ -903,75 +903,6 @@
   text-align: center;
 }
 
-/* ---------- Featured pages on an empty feed ---------- */
-/* An empty feed: a short note, the creators' newest videos, then the official pages. */
-.cp-featured {
-  display: grid;
-  gap: 24px;
-}
-.cp-featured-note {
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: var(--hub-radius);
-  background: var(--hub-raised);
-  color: var(--hub-text-soft);
-  font-size: 13px;
-  line-height: 18px;
-}
-.cp-featured-part {
-  display: grid;
-  min-width: 0;
-  gap: 12px;
-}
-.cp-featured-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.cp-featured-head > h2 {
-  margin: 0;
-  color: var(--hub-text);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 22px;
-}
-.cp-featured-head > a {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--hub-text);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.cp-featured-head > a:hover {
-  color: var(--hub-text);
-}
-.cp-featured-ghost {
-  display: block;
-  aspect-ratio: 16 / 9;
-}
-
-/* ---------- Home feed: the filters, then the posts, straight on the page ---------- */
-/* As wide as a post, in the middle of its column, so a wide screen keeps the feed together. */
-.cp-home-feed {
-  width: 100%;
-  max-width: 600px;
-  margin-inline: auto;
-}
-.cp-feed-header {
-  padding: 8px 0;
-  border-bottom: 1px solid var(--hub-border);
-}
-.cp-feed-body {
-  padding-top: var(--hub-panel-padding);
-}
-/* An empty feed already lists the pages to follow in the main column. */
-.hub-content-split:has(.cp-featured) .cp-follow-suggestions {
-  display: none;
-}
-
 /* ---------- Wide only: the channel column names are written on the first row ---------- */
 @media (min-width: 900px) {
   .cp-link-field + .cp-link-field .cp-link-label {
@@ -1004,23 +935,6 @@
   :where(.cp-container)
     :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select) {
     font-size: 16px;
-  }
-  /*
-   * The feed's kinds pin at the top of the screen across its width. Scrolling down tucks them away with the bar at
-   * the bottom; any scroll back up brings both back.
-   */
-  .cp-feed-header {
-    position: sticky;
-    z-index: 20;
-    top: var(--hub-pinned);
-    margin-inline: calc(-1 * var(--hub-gutter));
-    padding-inline: var(--hub-gutter);
-    background: var(--hub-bg);
-    /* In step with the bar at the bottom, which turns in the same frame (phone-dock.css). */
-    transition: transform var(--phone-dock-motion);
-  }
-  .cp-feed-header[data-tucked] {
-    transform: translateY(calc(-100% - var(--hub-pinned)));
   }
   /* Pinned under the app's row, one height all the way down the page, so nothing under them moves as it scrolls. */
   .cp-tabs {

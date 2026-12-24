@@ -9,7 +9,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Read model for follows of competitions, teams, players and people; rows are written by the repository. */
+/** Read model for follows of competitions, teams, players, people and heroes; rows are written by the repository. */
 @Entity
 @Table(schema = "community", name = "entity_follow")
 public class EntityFollow {

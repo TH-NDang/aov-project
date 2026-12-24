@@ -1,0 +1,59 @@
+/* The channels: the official ones (official-channels.css), then each creator as a card (creator-card.css). */
+.cp-container.nc-page {
+  gap: 28px;
+}
+.nc-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.nc-part > h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+:is(ul.nc-cards, .nc-quiet > ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nc-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 24px 16px;
+}
+.nc-ghost {
+  aspect-ratio: 4 / 3;
+}
+.nc-quiet {
+  display: grid;
+  gap: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hub-border);
+}
+.nc-quiet h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.nc-quiet ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.nc-quiet a {
+  --stream-image-size: 28px;
+  --stream-image-radius: 999px;
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+.nc-quiet a:hover {
+  color: var(--hub-text);
+}

@@ -4,6 +4,7 @@ import type { CompetitiveRegion } from "./qualification"
 
 export * from "./pages"
 export * from "./channels"
+export * from "./feed"
 export * from "./competition"
 export * from "./qualification"
 export * from "./match-titles"

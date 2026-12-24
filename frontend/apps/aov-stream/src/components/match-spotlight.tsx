@@ -18,7 +18,7 @@ function Side({ team }: { team: MatchSide }) {
   return (
     <span className="tn-spot-team" data-side={team.side} data-open={!team.known || undefined}>
       {team.known ? (
-        <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+        <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} drawn={72} />
       ) : (
         <MaybeLogos teams={team.maybe} className="tn-spot-blank" />
       )}

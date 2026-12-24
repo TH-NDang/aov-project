@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
-/** Follows of competitions, teams, players and people that have no page to follow. */
+/** Follows of competitions, teams, players, people and heroes that have no page to follow. */
 public interface EntityFollowRepository extends JpaRepository<EntityFollow, UUID> {
 
     /** Adds the follow unless the account already has it. Native for ON CONFLICT. */

@@ -5,7 +5,7 @@ import { participantPath } from "./participant-model"
 import { matchingCompetitions, matchRank, rankGroups, type MatchRank } from "./search-model"
 import { PAGE_SCOPES, pageSearchQuery, participantSearchQuery, postSearchQuery } from "./search-queries"
 import { shortCompetitionName } from "./season-name"
-import { competitionCatalogQuery } from "./tournament-api"
+import { competitionCardsQuery } from "./tournament-api"
 
 type Base = { id: string; to: string; name: string; rank: MatchRank }
 export type Suggestion =
@@ -101,7 +101,7 @@ export function useSearchSuggestions(search: string, size: number, shown: boolea
   }
   const pages = useQueries({ queries: PAGE_SCOPES.map((scope) => ({ ...pageSearchQuery(scope, term), ...options })) })
   const posts = useInfiniteQuery({ ...postSearchQuery(term), ...options })
-  const catalog = useQuery({ ...competitionCatalogQuery, enabled: shown && !!term })
+  const catalog = useQuery({ ...competitionCardsQuery, enabled: shown && !!term })
   const competitions = useMemo(() => (term ? matchingCompetitions(catalog.data ?? [], term) : []), [catalog.data, term])
 
   const people = (kind: CompetitionParticipant["kind"]): SuggestionGroup => {

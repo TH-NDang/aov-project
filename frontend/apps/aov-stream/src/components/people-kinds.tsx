@@ -5,12 +5,11 @@ import { useStreamLocale } from "./stream-locale"
 import "./people-kinds.css"
 
 /**
- * The lists of the scene's people as one row: creators, teams, players and staff. The open one is the page's title,
- * with its count beside it on wide screens; a phone draws the row as a switch of four parts. The open list is
- * kept, so the main place opens on it the next time.
+ * The lists of the scene's people as one row of names: who plays, and the creators. The open one is the page's title.
+ * The open list is kept, so the main place opens on it the next time.
  */
-export function PeopleKinds({ path, total }: { path: string; total?: number }) {
-  const { text, languageTag } = useStreamLocale()
+export function PeopleKinds({ path }: { path: string }) {
+  const { text } = useStreamLocale()
   useEffect(() => keepPeopleList(path), [path])
   return (
     <nav className="pp-kinds" aria-label={text(...PEOPLE_PLACE_NAME)}>
@@ -19,7 +18,6 @@ export function PeopleKinds({ path, total }: { path: string; total?: number }) {
         return (
           <Link key={entry.path} to={entry.path} replace aria-current={open ? "page" : undefined}>
             {open ? <h1>{text(...entry.name)}</h1> : text(...entry.name)}
-            {open && total != null && <small>{total.toLocaleString(languageTag)}</small>}
           </Link>
         )
       })}

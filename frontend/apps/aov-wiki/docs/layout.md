@@ -241,7 +241,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - `WikiImage` dùng chung cho ảnh thẻ, bảng đổi tướng, ảnh đại diện và ảnh lớn. Kích thước được giữ bởi khung trước khi ảnh tải; chỉ hiện ảnh sau khi tải và giải mã xong, chuyển nhẹ trong 180ms. Các ảnh thẻ vẫn tải lười theo vùng nhìn thấy, không chờ toàn bộ danh sách mới hiện nội dung.
 - Ảnh Media lưu bản gốc (thẻ tướng khoảng 200KB) và wiki-service làm sẵn bản thu nhỏ WebP rộng 128/256/384/768/1536
   cạnh bản gốc (`/assets/{a}/{v}/w{width}.webp`, không bao giờ rộng hơn ảnh gốc, ADR-055). Khi build có
-  `VITE_IMAGE_RESIZE=copies`, `lib/sized-image.ts` chọn bản làm sẵn đúng cỡ khung vẽ: `WikiImage` nhận `frameWidth`
+  `VITE_IMAGE_RESIZE=copies`, `@aov/ui/lib/sized-image` chọn bản làm sẵn đúng cỡ khung vẽ: `WikiImage` nhận `frameWidth`
   (hoặc lấy `width`), tạo `srcset` 1x/2x từ năm bề rộng đó; bản thu nhỏ lỗi thì tự quay về ảnh gốc một lần.
   Bản build của CI dùng `copies` từ 12/12/2026. `VITE_IMAGE_RESIZE=cloudflare` là cách cũ (Cloudflare Image
   Transformations, bề rộng 64…1536, hạn mức 5.000 lượt mỗi tháng), chỉ còn để quay lại nếu cần. Ảnh nền mờ dùng

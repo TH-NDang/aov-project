@@ -8,7 +8,6 @@ import { stat } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
-import { imageResizeMode, type ImageResize } from "../src/lib/sized-image.ts"
 import { publishSite, servesBundleOf } from "./publish-site.mts"
 
 const exists = (file: string) =>
@@ -36,7 +35,7 @@ export interface PrerenderJobOptions {
   apiBase: string
   retryDelayMs?: number
   /** How the build asks for resized pictures (VITE_IMAGE_RESIZE, the same value the image was built with). */
-  imageResize?: ImageResize
+  imageResize?: string
   loadRenderer?: () => Promise<Renderer>
 }
 
@@ -83,7 +82,7 @@ async function main() {
   if (!siteUrl || !apiBase || !siteDir) throw new Error("Set VITE_WIKI_URL, WIKI_API_TARGET and WIKI_SITE_DIR.")
 
   const distDir = fileURLToPath(new URL("../dist", import.meta.url))
-  const imageResize = imageResizeMode(process.env.VITE_IMAGE_RESIZE)
+  const imageResize = process.env.VITE_IMAGE_RESIZE
   const pages = await runPrerenderJob({ distDir, siteDir, siteUrl, apiBase, imageResize })
 
   console.log(

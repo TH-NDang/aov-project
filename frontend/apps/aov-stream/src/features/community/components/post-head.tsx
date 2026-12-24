@@ -5,6 +5,7 @@ import type { CommunityPost, PageCard } from "@aov/community-contracts"
 import { OfficialName } from "../../../components/official-name"
 import { PageMark } from "../../../components/page-mark"
 import { RegionMark } from "../../../components/region-mark"
+import { StoredPicture } from "../../../components/stored-picture"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { regionKey, regionName, TimeAgo } from "../../../components/community-ui"
@@ -96,7 +97,7 @@ export function PostHead({
                 aria-label={text(`Đội ${page.team.name}`, `Team ${page.team.name}`)}
               >
                 {page.team.logoUrl ? (
-                  <img src={page.team.logoUrl} alt="" />
+                  <StoredPicture src={page.team.logoUrl} alt="" />
                 ) : (
                   <span>
                     <TeamName team={page.team} bare />

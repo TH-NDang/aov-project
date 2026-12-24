@@ -18,10 +18,10 @@ import { useCommunitySession } from "../lib/stream-auth"
 import { MusicButton } from "./music-button"
 import { MUSIC_SHOWN } from "../lib/music-switch"
 import { SignInDialog } from "./community-signin"
-import { CREATORS_PATH, inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
+import { inFeedPlace, inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME, TEAMS_PATH } from "../lib/people-lists"
 
 /** Stands for the people's place in the list below; the link opens the list the reader saw last. */
-const PEOPLE_PLACE_PATH = CREATORS_PATH
+const PEOPLE_PLACE_PATH = TEAMS_PATH
 
 export const WIKI_URL = publicSiteUrl(import.meta.env.VITE_WIKI_URL, 5173, window.location.origin)
 
@@ -44,8 +44,7 @@ const destinations: Destination[] = [
     label: "Bảng tin",
     english: "Feed",
     icon: "newspaper",
-    // The pages the feed comes from, their posts and members belong to it.
-    active: (path) => path === "/" || /^\/(pages|posts|members)\//.test(path),
+    active: inFeedPlace,
   },
   {
     to: "/competitions",
@@ -76,6 +75,7 @@ const destinations: Destination[] = [
 export function StreamShell({
   children,
   aside,
+  asideWide = false,
   lead,
   search: listSearch,
   bar,
@@ -84,6 +84,8 @@ export function StreamShell({
 }: {
   children: ReactNode
   aside?: ReactNode
+  /** Gives the column the room of a list of videos rather than of shortcuts. */
+  asideWide?: boolean
   lead?: ReactNode
   search?: PageSearch
   bar?: ReactNode
@@ -227,7 +229,10 @@ export function StreamShell({
         )}
         <main id="main" className="hub-body" tabIndex={-1}>
           {lead}
-          <div className={aside ? "hub-content hub-content-split" : "hub-content"}>
+          <div
+            className={aside ? "hub-content hub-content-split" : "hub-content"}
+            data-aside={asideWide ? "wide" : undefined}
+          >
             <div className="hub-main">{children}</div>
             {aside && (
               <aside className="hub-aside" aria-label={text("Gợi ý và tài khoản", "Suggestions and account")}>

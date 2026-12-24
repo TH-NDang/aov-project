@@ -7,6 +7,7 @@ import { dayRange, hueOf, personRoleEnglish, profileKindEnglish, regionKey, regi
 import { PageMark, ProfileMark } from "./page-mark"
 import { PlayerMark } from "./player-mark"
 import { RegionMark } from "./region-mark"
+import { StoredPicture } from "./stored-picture"
 import { StreamIcon } from "./stream-icon"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
@@ -215,7 +216,7 @@ function TopMatch({
       onClick={onPick}
       onMouseEnter={onHover}
     >
-      {wash && <img className="hub-top-match-wash" src={wash} alt="" aria-hidden="true" />}
+      {wash && <StoredPicture className="hub-top-match-wash" src={wash} alt="" aria-hidden="true" />}
       <span className="hub-top-match-mark">
         <SuggestionMark suggestion={suggestion} size={60} />
       </span>

@@ -23,7 +23,7 @@ import { championBanners } from "../../../lib/season-map"
 import { competitionChampion } from "../../../lib/champion-model"
 import { seasonName } from "../../../lib/season-name"
 import { circuitIdOf } from "../../../lib/directory-model"
-import { competitionCatalogQuery } from "../../../lib/tournament-api"
+import { competitionCardsQuery } from "../../../lib/tournament-api"
 import { CircuitHonours } from "./circuit-honours"
 import { Crest } from "../../../components/crest"
 import { StreamHead } from "../../../components/stream-head"
@@ -43,7 +43,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
   const history = distinctHistory(content.history)
   // The overview lists the seasons, so `?tab=seasons` and any other unknown tab open it.
   const tab = params.get("tab") === "history" && history.length ? "history" : "overview"
-  const catalog = useQuery(competitionCatalogQuery)
+  const catalog = useQuery(competitionCardsQuery)
   const views = (catalog.data ?? []).filter((view) => circuitIdOf(view) === profile.id)
   const published = useQuery(referenceNamesQuery).data?.items
   const seasonCount = views.filter((view) => !view.content.tournament.parentTournamentId).length
@@ -119,7 +119,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
         aside={<Holder views={views} name={content.name} />}
         actions={
           <>
-            <PageFollowButton profile={profile} />
+            <PageFollowButton id={profile.id} name={content.name} />
             {!compact && <ProfileOptions profile={profile} />}
           </>
         }
@@ -142,10 +142,10 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
 /** The team that holds the circuit now, at the other end of its stage. */
 function Holder({ views, name }: { views: CompetitionView[]; name: string }) {
   const { text } = useStreamLocale()
-  // The holder keeps the title while the next season is on, though the banner of the directory shows that season.
-  const held = championBanners(views)[0]?.held
+  const banner = championBanners(views)[0]
+  const held = banner?.won && banner.view
   const won = held && competitionChampion(held)
-  if (!held || !won) return null
+  if (!won) return null
   return (
     <Link className="pf-holder" to={`/competitions/${held.id}`}>
       <Crest team={won.winner} />
