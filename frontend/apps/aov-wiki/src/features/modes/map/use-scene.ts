@@ -12,18 +12,19 @@ import {
   type Category,
   type MapContent,
   type MapObject,
+  type MapPoint,
   type Marker,
   type PlacedCallout,
   type Standing,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
 import { settled, type Draw } from "@aov/ui/lib/map-draw"
+import type { LaneFight } from "@aov/ui/lib/map-fights"
 import { comeBy, hasCome } from "@aov/ui/lib/map-presence"
-import { guards, meetings, opened, paceSince, type Meeting, type WaveLane } from "@aov/ui/lib/map-waves"
+import { guards } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
 import { countLayers, layerOf, type Named } from "./map-layer-model"
 import type { Battle } from "./use-battle"
-import { SAMPLE } from "./use-march"
 
 const ALL = new Set<Category>(CATEGORIES)
 const NOTHING: ReadonlySet<string> = new Set()
@@ -44,25 +45,42 @@ const lastOf = (times: readonly number[], seconds: number) => times.filter((at) 
 const EITHER: Named = ["Có thể ra ở đây", "It may spawn here"]
 const OR: Named = ["Hoặc ở đây", "Or here"]
 
-/** What the note at a meeting place says: who comes that far, to which tower or base, and whether that shoots there. */
-function wordsOf(
-  { lane, ahead, tower, covered, short }: Meeting,
+/** The notes on the fights of a lane: each has its ring, and one says how far those who push come. */
+function notesOf(
+  { lane, ahead, meets, comes, guard, under, shot }: LaneFight,
   fallen: ReadonlySet<string>,
-): readonly [vi: string, en: string] {
-  if (!ahead)
-    return covered
-      ? ["Gặp nhau trong tầm trụ", "They meet in tower range"]
-      : ["Gặp nhau ngoài tầm trụ", "They meet out of tower range"]
+  text: (vi: string, en: string) => string,
+): PlacedCallout[] {
+  const [deepest, ...rest] = meets
+  if (!deepest) return []
+  const ring = ({ x, y }: MapPoint, label = ""): PlacedCallout => ({ ref: null, x, y, label })
+  if (!ahead) {
+    const covered = guards([lane], fallen).some(({ covers: [from, to] }) => deepest.at >= from && deepest.at <= to)
+    return [
+      ring(
+        deepest,
+        covered
+          ? text("Gặp nhau trong tầm trụ", "They meet in tower range")
+          : text("Gặp nhau ngoài tầm trụ", "They meet out of tower range"),
+      ),
+    ]
+  }
   const [vi, en, theirs, their] =
     ahead === "BLUE" ? (["xanh", "Blue", "đỏ", "red"] as const) : (["đỏ", "Red", "xanh", "blue"] as const)
-  if (!tower) return [`Lính ${vi} tới nhà ${theirs}`, `${en} reaches the ${their} base`]
-  if (!fallen.has(tower.ref))
-    return short
-      ? [`Lính ${vi} giao trước trụ`, `${en} fights before the tower`]
-      : [`Lính ${vi} giao trong trụ`, `${en} fights under the tower`]
-  return opened(lane, ahead === "BLUE" ? "RED" : "BLUE", fallen)
-    ? [`Siêu cấp ${vi} ép tới đây`, `${en} super minions push to here`]
-    : [`Lính ${vi} ép tới đây`, `${en} pushes to here`]
+  if (!guard) return [ring(deepest)]
+  const others = rest.map((place) => ring(place))
+  // What they come up to has its reach drawn round it, so nothing rings it.
+  const at = (label: string): PlacedCallout => ({ ref: guard.ref, plain: true, x: guard.x, y: guard.y, label })
+  const apart = Math.abs(guard.at - deepest.at) > guard.reach
+  if (guard.object.glyph !== "TOWER")
+    return [
+      at(text(`Lính ${vi} tới nhà ${theirs}`, `${en} reaches the ${their} base`)),
+      ...(apart ? [ring(deepest), ...others] : others),
+    ]
+  if (under) return [at(text(`Lính ${vi} giao trong trụ`, `${en} fights under the tower`)), ...others]
+  if (shot && Math.abs(comes.at - deepest.at) > guard.reach)
+    return [at(text(`Lính ${vi} vào tầm trụ`, `${en} comes in tower range`)), ring(deepest), ...others]
+  return [ring(deepest, text(`Lính ${vi} giao trước trụ`, `${en} fights before the tower`)), ...others]
 }
 
 /** A note of a mark once the game has picked: it names who has come, or says that its place was the other choice. */
@@ -83,7 +101,7 @@ function pickedOut(
 /** What stands on the board at the time shown, and the notes over it. */
 export function useScene({
   content,
-  battle: { lanes, fallen, clearers },
+  battle: { lanes, fallen },
   view,
   time,
   everything,
@@ -92,7 +110,7 @@ export function useScene({
   draw,
   chosen,
   patrols,
-  meets,
+  fights,
 }: {
   content: MapContent
   battle: Battle
@@ -111,8 +129,8 @@ export function useScene({
   chosen: MapObject | null
   /** The reader has opened a monster on its way, so it walks whatever the time is. */
   patrols: boolean
-  /** The lanes that get a note where the soldiers of the two sides meet. */
-  meets: readonly WaveLane[]
+  /** The fights of the lanes that get a note. */
+  fights: readonly LaneFight[]
 }) {
   const text = useWikiText()
   const places = useMemo(() => markers(content, ALL), [content])
@@ -125,7 +143,6 @@ export function useScene({
   const age = time == null ? null : lastOf(ages, time)
   /** The time at which a thing must be there to be shown, or null when all of them are. */
   const by = everything ? null : lastOf(turns, time ?? 0)
-  const pace = paceSince(time ?? SAMPLE)
   const monster = chosen?.category === "EPIC" ? chosen : null
   // At a time of the match the pick has been made; who reads the card of one of its kinds sees that one come.
   const pick = useMemo(() => {
@@ -172,13 +189,10 @@ export function useScene({
         label: text(...(index ? OR : EITHER)),
       }))
     }
-    return meetings(meets, fallen, clearers, pace).map((meeting) => {
-      const { tower, short, x, y } = meeting
-      // A tower they come up to has its reach drawn round it; elsewhere a ring marks the place.
-      const ref = tower && !short && !fallen.has(tower.ref) ? tower.ref : null
-      return { ref, plain: !!ref, x, y, label: text(...wordsOf(meeting, fallen)) }
-    })
-  }, [view, content, moment, coming, monster, pick, meets, fallen, clearers, pace, text])
+    const notes = fights.flatMap((fight) => notesOf(fight, fallen, text))
+    // The lanes end at one base, which needs one note.
+    return notes.filter(({ ref }, index) => !ref || notes.findIndex((note) => note.ref === ref) === index)
+  }, [view, content, moment, coming, monster, pick, fights, fallen, text])
 
   /** Whether the reader has turned a marker off. What is open or what a note speaks of stays. */
   const isOff = useMemo(() => {

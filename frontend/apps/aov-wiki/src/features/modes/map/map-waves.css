@@ -99,7 +99,7 @@
   inset-inline: 0;
   height: 2px;
   border-radius: 1px;
-  background: linear-gradient(90deg, var(--blue), var(--aov-line-strong) 45% 55%, var(--red));
+  background: linear-gradient(90deg, var(--blue) calc(var(--along, 0.5) * 100%), var(--red) 0);
 }
 .wiki-map-waves-line > * {
   position: absolute;

@@ -15,7 +15,7 @@ import {
 import { drawFrom, outcomes } from "@aov/ui/lib/map-draw"
 import { groundsOf } from "@aov/ui/lib/map-grounds"
 import { wayOf } from "@aov/ui/lib/map-patrol"
-import { contested, paceSince, towerOf } from "@aov/ui/lib/map-waves"
+import { contested, towerOf } from "@aov/ui/lib/map-waves"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiShareButton } from "../../../components/wiki-share-button"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
@@ -39,6 +39,7 @@ import { looksOf, type MapLook } from "./relief/load-relief"
 import type { ReliefView } from "./relief/relief-view"
 import { playedBy, useBattle } from "./use-battle"
 import { useDismiss } from "./use-dismiss"
+import { useFights } from "./use-fights"
 import { useFormation } from "./use-formation"
 import { useHoverOpen } from "./use-hover-open"
 import { SAMPLE, useMarchOf } from "./use-march"
@@ -264,6 +265,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     () => (playing ? towers.lanes.filter((each) => watched == null || each.lane.code === watched) : []),
     [playing, watched, towers.lanes],
   )
+  const fights = useFights(content, towers, time ?? SAMPLE, playing || wavesOpen)
+  const noted = useMemo(() => fights.filter((fight) => meets.includes(fight.lane)), [fights, meets])
   const { standings, callouts, absent, ruins, drawn, counts, guns } = useScene({
     content,
     battle: towers,
@@ -275,7 +278,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     draw,
     chosen: opened && !opened.patrol ? opened.object : null,
     patrols: !!opened?.patrol,
-    meets,
+    fights: noted,
   })
   const stands = chosen && chosen.kind !== "lane" ? placeOf(chosen, standings) : null
   const soldier = opened?.object.category === "MINION" ? met : null
@@ -355,11 +358,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     () => grounds.filter(({ kind }) => !hidden.has(kind === "lane" ? LANES : AREAS)),
     [grounds, hidden],
   )
-  const pace = paceSince(time ?? SAMPLE)
-  const stretches = useMemo(
-    () => meets.map((each) => contested(each, towers.fallen, pace)),
-    [meets, towers.fallen, pace],
-  )
+  const stretches = useMemo(() => meets.map((each) => contested(each, towers.fallen)), [meets, towers.fallen])
   const closePanel = () => setPanel(null)
   /** With the lanes open a tower breaks where it is pressed; everything else opens its card. */
   const press = (ref: string) => (wavesOpen && towerOf(towers.lanes, ref) ? battle.press(ref) : open(ref))
@@ -606,6 +605,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             content={content}
             images={images}
             battle={battle}
+            fights={fights}
             seconds={march.seconds ?? seconds}
             onClose={compact ? undefined : closePanel}
           />

@@ -611,7 +611,7 @@ export function MapBoard({
       ))}
 
       {callouts.map((callout, index) => {
-        if (callout.ref && callout.ref === walker?.ref) return null
+        if (!callout.label || (callout.ref && callout.ref === walker?.ref)) return null
         const ringed = markers.find(({ ref }) => ref === callout.ref)
         return (
           <span

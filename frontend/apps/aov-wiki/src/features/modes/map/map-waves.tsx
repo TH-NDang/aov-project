@@ -1,15 +1,7 @@
 import type { CSSProperties, HTMLAttributes } from "react"
 import { heads, type MapContent, type Side } from "@aov/ui/lib/battle-map"
-import {
-  frontOf,
-  GRAND,
-  opened,
-  strongest,
-  SUPER,
-  type Clearers,
-  type LaneTower,
-  type WaveLane,
-} from "@aov/ui/lib/map-waves"
+import type { LaneFight } from "@aov/ui/lib/map-fights"
+import { GRAND, opened, strongest, SUPER, type LaneTower, type WaveLane } from "@aov/ui/lib/map-waves"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
@@ -65,12 +57,14 @@ export function MapWaves({
   content,
   images,
   battle,
+  fights,
   seconds,
   onClose,
 }: {
   content: MapContent
   images: Record<string, ModeImage>
   battle: Battle
+  fights: readonly LaneFight[]
   seconds: number
   /** Without it the panel has no button to close, as in a drawer. */
   onClose?: () => void
@@ -111,7 +105,12 @@ export function MapWaves({
             <li key={code}>
               <span>{name}</span>
               {blue}
-              <LaneLine lane={lane} fallen={fallen} clearers={clearers} seconds={seconds} onPress={press} />
+              <LaneLine
+                lane={lane}
+                fallen={fallen}
+                fight={fights.find((fight) => fight.lane === lane)}
+                onPress={press}
+              />
               {red}
             </li>
           )
@@ -172,22 +171,22 @@ function PushButton({
   )
 }
 
-/** A lane from the blue base to the red one: a button for each tower and a mark where the soldiers meet. */
+/**
+ * A lane from the blue base to the red one: a button for each tower and a cross wherever the soldiers fight. It is blue
+ * and red as far as each side comes.
+ */
 function LaneLine({
   lane,
   fallen,
-  clearers,
-  seconds,
+  fight,
   onPress,
 }: {
   lane: WaveLane
   fallen: ReadonlySet<string>
-  clearers: Clearers
-  seconds: number
+  fight: LaneFight | undefined
   onPress: (ref: string) => void
 }) {
   const text = useWikiText()
-  const { at, ahead } = frontOf(lane, fallen, clearers, seconds)
   const share = (along: number) => ({ "--along": along / lane.length }) as CSSProperties
   const tower = ({ ref, object, side, at: stands }: LaneTower) => {
     const broken = fallen.has(ref)
@@ -213,10 +212,12 @@ function LaneLine({
     )
   }
   return (
-    <div className="wiki-map-waves-line">
+    <div className="wiki-map-waves-line" style={fight && share(fight.comes.at)}>
       {[...lane.towers.BLUE].reverse().map(tower)}
       {lane.towers.RED.map(tower)}
-      <i data-ahead={ahead ?? undefined} style={share(at)} />
+      {fight?.meets.map(({ at }, index) => (
+        <i key={index} style={share(at)} />
+      ))}
     </div>
   )
 }
