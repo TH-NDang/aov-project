@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { queryOptions, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { AlertTriangle, ChevronDown, ChevronRight, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
@@ -21,17 +21,25 @@ import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { captureGroupKeys } from "../../model/captures/patch-capture-model"
 import { PatchCaptureLink } from "../captures/patch-capture-panel"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
+import { marketName } from "@aov/ui/lib/locale-text"
 import { NativeSelect } from "@/components/native-select"
+import {
+  HOME_MARKET,
+  SHOP_MARKETS,
+  ShopMarketTabs,
+  ShopSourceLink,
+  useShopMarket,
+  type MarketState,
+  type ShopMarket,
+} from "./shop-market"
 
 const api = createPublishingApi(backendRequest)
-
-/** The shop is read for one market so far; the data is kept per market so others can follow. */
-const SHOP_REGION = "VN"
 
 const availabilityLabels: Record<HeroAvailability, string> = {
   ON_SALE: "Đang bán",
   NOT_OPEN: "Chưa mở",
   COMING_SOON: "Sắp ra mắt",
+  NOT_RELEASED: "Chưa ra mắt",
   UNKNOWN: "Chưa rõ",
 }
 const methodLabels: Record<SkinMethod, string> = {
@@ -39,7 +47,8 @@ const methodLabels: Record<SkinMethod, string> = {
   EVENT: "Sự kiện",
   NOT_OPEN: "Chưa mở",
   OTHER: "Cách khác",
-  UNKNOWN: "Chưa rõ",
+  NOT_RELEASED: "Chưa ra mắt",
+  UNKNOWN: "Có, chưa rõ cách nhận",
 }
 
 /** Gold and vouchers are figures of the game, written as the game writes them. */
@@ -48,15 +57,34 @@ const capturedDate = (value: string | null | undefined) => (value ? formatCalend
 const numberOrNull = (value: string) => (value.trim() === "" ? null : Number(value))
 const today = () => new Date().toLocaleDateString("en-CA")
 
-export function useHeroShop(heroId?: string) {
-  return useQuery({
-    queryKey: publishingKeys.shop(heroId ?? "", SHOP_REGION),
-    queryFn: () => api.shop(heroId!, SHOP_REGION),
+const heroShopQuery = (heroId: string | undefined, market: ShopMarket) =>
+  queryOptions({
+    queryKey: publishingKeys.shop(heroId ?? "", market),
+    queryFn: () => api.shop(heroId!, market),
     enabled: !!heroId,
     staleTime: 60000,
     retry: false,
   })
+
+export const useHeroShop = (heroId: string | undefined, market: ShopMarket) => useQuery(heroShopQuery(heroId, market))
+
+/** What each market says about one skin of the hero, for the market tabs. */
+export function useSkinMarketStates(heroId: string | undefined, skinKey: string | undefined) {
+  const shops = useQueries({ queries: SHOP_MARKETS.map((market) => heroShopQuery(heroId, market)) })
+  return (market: ShopMarket): MarketState | undefined => {
+    const shop = shops[SHOP_MARKETS.indexOf(market)].data
+    if (!shop) return undefined
+    const row = shop.skins.find((entry) => entry.skinKey === skinKey)
+    if (!row) return { mark: "unknown", words: "chưa ghi" }
+    return { mark: row.method === "NOT_RELEASED" ? "never" : "has", words: skinAcquisitionText(row) }
+  }
 }
+
+/** A price in one line, as the market tabs and the dated steps write it. */
+const priceText = (price: HeroShopPrice) =>
+  price.availability === "ON_SALE"
+    ? `${amount(price.goldPrice)} vàng hoặc ${amount(price.voucherPrice)} quân huy`
+    : availabilityLabels[price.availability]
 
 export function ReviewMark() {
   return (
@@ -79,18 +107,30 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** What the hero costs. It follows the shop rather than a patch, so saving needs no draft. */
-export function HeroShopPanel({
+/**
+ * What the hero costs, market by market. It follows the shop rather than a patch, so saving needs no draft. Changing
+ * the market closes the form, so a price typed for one market is never saved into another.
+ */
+export function HeroShopPanel(props: { heroId: string; canWrite: boolean; className?: string }) {
+  const [market, setMarket] = useShopMarket()
+  return <MarketPricePanel key={market} {...props} market={market} onMarket={setMarket} />
+}
+
+function MarketPricePanel({
   heroId,
   canWrite,
   className,
+  market,
+  onMarket,
 }: {
   heroId: string
   canWrite: boolean
   className?: string
+  market: ShopMarket
+  onMarket: (market: ShopMarket) => void
 }) {
   const client = useQueryClient()
-  const shop = useHeroShop(heroId)
+  const shop = useHeroShop(heroId, market)
   const price = shop.data?.price ?? null
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({
@@ -100,20 +140,23 @@ export function HeroShopPanel({
     capturedOn: "",
     needsReview: false,
     note: "",
+    sourceUrl: "",
   })
+  const released = form.availability !== "NOT_RELEASED"
   const save = useMutation({
     mutationFn: () =>
-      api.saveShopPrice(heroId, SHOP_REGION, {
+      api.saveShopPrice(heroId, market, {
         availability: form.availability,
-        goldPrice: numberOrNull(form.goldPrice),
-        voucherPrice: numberOrNull(form.voucherPrice),
+        goldPrice: released ? numberOrNull(form.goldPrice) : null,
+        voucherPrice: released ? numberOrNull(form.voucherPrice) : null,
         capturedOn: form.capturedOn || null,
         needsReview: form.needsReview,
         note: form.note.trim() || null,
+        sourceUrl: form.sourceUrl.trim() || null,
       }),
     meta: { silent: true, successMessage: "Đã lưu giá tướng." },
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: publishingKeys.shop(heroId, SHOP_REGION) })
+      await client.invalidateQueries({ queryKey: publishingKeys.shops(heroId) })
       setEditing(false)
     },
   })
@@ -125,6 +168,7 @@ export function HeroShopPanel({
       capturedOn: price?.capturedOn ?? today(),
       needsReview: price?.needsReview ?? false,
       note: price?.note ?? "",
+      sourceUrl: price?.sourceUrl ?? "",
     })
     save.reset()
     setEditing(true)
@@ -135,7 +179,8 @@ export function HeroShopPanel({
   }
   const actions = (
     <span className="inline-flex shrink-0 items-center">
-      <PatchCaptureLink groupKey={captureGroupKeys.shopPrice} name="giá tướng" />
+      {/* The screenshots kept so far are of the Vietnamese shop. */}
+      {market === HOME_MARKET && <PatchCaptureLink groupKey={captureGroupKeys.shopPrice} name="giá tướng" />}
       {canWrite && !editing && (
         <Button
           type="button"
@@ -152,12 +197,20 @@ export function HeroShopPanel({
       )}
     </span>
   )
-  // One line under the hero name: each currency as its icon and amount, then since when it holds.
+  const stateOf = (code: ShopMarket): MarketState | undefined => {
+    if (!shop.data) return undefined
+    const known = code === market ? price : shop.data.otherMarkets.find((entry) => entry.region === code)?.price
+    if (!known) return { mark: "unknown", words: "chưa có giá" }
+    return { mark: known.availability === "NOT_RELEASED" ? "never" : "has", words: priceText(known) }
+  }
+  const place = marketName(market, "vi-VN")
+  // The markets, then one line for the one chosen: each currency as its icon and amount.
   return (
-    <section className={className} aria-label="Giá tướng">
+    <section className={cn("space-y-1", className)} aria-label="Giá tướng">
+      <ShopMarketTabs label="Khu vực của giá tướng" market={market} onChange={onMarket} stateOf={stateOf} />
       {editing ? (
         <div className="mt-1 rounded-lg border p-3">
-          <p className="type-label mb-3">Giá tướng</p>
+          <p className="type-label mb-3">Giá tướng ở {place}</p>
           <form className="grid gap-3" onSubmit={submit}>
             <Field label="Trạng thái">
               <NativeSelect
@@ -172,26 +225,28 @@ export function HeroShopPanel({
                 ))}
               </NativeSelect>
             </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Giá vàng">
-                <Input
-                  inputMode="numeric"
-                  type="number"
-                  min={0}
-                  value={form.goldPrice}
-                  onChange={(event) => setForm({ ...form, goldPrice: event.target.value })}
-                />
-              </Field>
-              <Field label="Quân huy">
-                <Input
-                  inputMode="numeric"
-                  type="number"
-                  min={0}
-                  value={form.voucherPrice}
-                  onChange={(event) => setForm({ ...form, voucherPrice: event.target.value })}
-                />
-              </Field>
-            </div>
+            {released && (
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Giá vàng">
+                  <Input
+                    inputMode="numeric"
+                    type="number"
+                    min={0}
+                    value={form.goldPrice}
+                    onChange={(event) => setForm({ ...form, goldPrice: event.target.value })}
+                  />
+                </Field>
+                <Field label="Quân huy">
+                  <Input
+                    inputMode="numeric"
+                    type="number"
+                    min={0}
+                    value={form.voucherPrice}
+                    onChange={(event) => setForm({ ...form, voucherPrice: event.target.value })}
+                  />
+                </Field>
+              </div>
+            )}
             <Field label="Áp dụng từ ngày">
               <Input
                 type="date"
@@ -203,6 +258,15 @@ export function HeroShopPanel({
             <p className="type-meta">
               Giữ ngày cũ để sửa mốc này. Chọn ngày mới để thêm mốc giá, giá cũ vẫn được giữ lại.
             </p>
+            <Field label="Link nguồn">
+              <Input
+                type="url"
+                value={form.sourceUrl}
+                maxLength={2048}
+                placeholder="https://"
+                onChange={(event) => setForm({ ...form, sourceUrl: event.target.value })}
+              />
+            </Field>
             <Field label="Ghi chú nội bộ">
               <Input
                 value={form.note}
@@ -244,26 +308,28 @@ export function HeroShopPanel({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {price ? (
             <>
-              <dl className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <div className="flex items-center gap-1.5" title="Giá vàng">
-                  <dt>
-                    <GameCurrencyIcon currency="gold" className="size-4" />
-                    <span className="sr-only">Giá vàng</span>
-                  </dt>
-                  <dd className="type-body tabular-nums">
-                    <strong className="font-semibold">{amount(price.goldPrice)}</strong>
-                  </dd>
-                </div>
-                <div className="flex items-center gap-1.5" title="Quân huy">
-                  <dt>
-                    <GameCurrencyIcon currency="voucher" className="size-4" />
-                    <span className="sr-only">Quân huy</span>
-                  </dt>
-                  <dd className="type-body tabular-nums">
-                    <strong className="font-semibold">{amount(price.voucherPrice)}</strong>
-                  </dd>
-                </div>
-              </dl>
+              {price.availability !== "NOT_RELEASED" && (
+                <dl className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <div className="flex items-center gap-1.5" title="Giá vàng">
+                    <dt>
+                      <GameCurrencyIcon currency="gold" className="size-4" />
+                      <span className="sr-only">Giá vàng</span>
+                    </dt>
+                    <dd className="type-body tabular-nums">
+                      <strong className="font-semibold">{amount(price.goldPrice)}</strong>
+                    </dd>
+                  </div>
+                  <div className="flex items-center gap-1.5" title="Quân huy">
+                    <dt>
+                      <GameCurrencyIcon currency="voucher" className="size-4" />
+                      <span className="sr-only">Quân huy</span>
+                    </dt>
+                    <dd className="type-body tabular-nums">
+                      <strong className="font-semibold">{amount(price.voucherPrice)}</strong>
+                    </dd>
+                  </div>
+                </dl>
+              )}
               {/* A hero on sale needs no label; any other state says why the amounts may not apply. */}
               {price.availability !== "ON_SALE" && (
                 <span className="type-meta">{availabilityLabels[price.availability]}</span>
@@ -273,27 +339,41 @@ export function HeroShopPanel({
             </>
           ) : (
             <>
-              <span className="type-meta">
-                {shop.isError ? "Chưa tải được giá tướng." : "Chưa có giá ở thị trường Việt Nam."}
-              </span>
+              <span className="type-meta">{shop.isError ? "Chưa tải được giá tướng." : `Chưa có giá ở ${place}.`}</span>
               {actions}
             </>
           )}
         </div>
       )}
-      {!editing && price?.note && <p className="type-meta">{price.note}</p>}
-      {!editing && price && <PriceHistory heroId={heroId} rows={shop.data?.priceHistory ?? []} canWrite={canWrite} />}
+      {!editing && price && (price.note || price.sourceUrl) && (
+        <p className="type-meta">
+          {price.note} <ShopSourceLink url={price.sourceUrl} />
+        </p>
+      )}
+      {!editing && price && (
+        <PriceHistory heroId={heroId} market={market} rows={shop.data?.priceHistory ?? []} canWrite={canWrite} />
+      )}
     </section>
   )
 }
 
 /** The hero's earlier prices, so an old value can be read together with the day it held. */
-function PriceHistory({ heroId, rows, canWrite }: { heroId: string; rows: HeroShopPrice[]; canWrite: boolean }) {
+function PriceHistory({
+  heroId,
+  market,
+  rows,
+  canWrite,
+}: {
+  heroId: string
+  market: ShopMarket
+  rows: HeroShopPrice[]
+  canWrite: boolean
+}) {
   const client = useQueryClient()
   const remove = useMutation({
-    mutationFn: (capturedOn: string) => api.deleteShopPrice(heroId, SHOP_REGION, capturedOn),
+    mutationFn: (capturedOn: string) => api.deleteShopPrice(heroId, market, capturedOn),
     meta: { successMessage: "Đã xóa mốc giá." },
-    onSuccess: () => client.invalidateQueries({ queryKey: publishingKeys.shop(heroId, SHOP_REGION) }),
+    onSuccess: () => client.invalidateQueries({ queryKey: publishingKeys.shops(heroId) }),
   })
   if (rows.length < 2) return null
   return (
@@ -306,11 +386,7 @@ function PriceHistory({ heroId, rows, canWrite }: { heroId: string; rows: HeroSh
         {rows.map((row) => (
           <li key={row.capturedOn} className="type-meta flex items-center gap-2">
             <span className="w-20 shrink-0 tabular-nums">{capturedDate(row.capturedOn)}</span>
-            <span className="min-w-0 flex-1 truncate tabular-nums text-foreground">
-              {row.availability === "ON_SALE"
-                ? `${amount(row.goldPrice)} vàng hoặc ${amount(row.voucherPrice)} quân huy`
-                : availabilityLabels[row.availability]}
-            </span>
+            <span className="min-w-0 flex-1 truncate tabular-nums text-foreground">{priceText(row)}</span>
             {row.needsReview && (
               <AlertTriangle className="size-3.5 shrink-0 text-(--aov-warning)" aria-label="Cần xem lại" />
             )}
@@ -360,6 +436,7 @@ export interface SkinAcquisitionDraft {
   capturedOn: string
   needsReview: boolean
   note: string
+  sourceUrl: string
 }
 
 export const skinAcquisitionDraft = (value?: SkinAcquisition): SkinAcquisitionDraft => ({
@@ -369,6 +446,7 @@ export const skinAcquisitionDraft = (value?: SkinAcquisition): SkinAcquisitionDr
   capturedOn: value?.capturedOn ?? today(),
   needsReview: value?.needsReview ?? false,
   note: value?.note ?? "",
+  sourceUrl: value?.sourceUrl ?? "",
 })
 
 export const skinDraftChanged = (draft: SkinAcquisitionDraft, value?: SkinAcquisition) =>
@@ -386,6 +464,7 @@ export function readingVoucherPrice(reading: string | undefined) {
  */
 export function SkinAcquisitionEditor({
   heroId,
+  market = HOME_MARKET,
   skinKey,
   value,
   history = [],
@@ -398,6 +477,7 @@ export function SkinAcquisitionEditor({
   onEditingChange,
 }: {
   heroId: string
+  market?: ShopMarket
   skinKey: string
   value?: SkinAcquisition
   /** Every dated step of this skin, newest first. */
@@ -421,23 +501,24 @@ export function SkinAcquisitionEditor({
     onDraftChange(skinDraftChanged(next, value) ? next : null)
   }
   const remove = useMutation({
-    mutationFn: (capturedOn: string) => api.deleteSkinAcquisition(heroId, skinKey, SHOP_REGION, capturedOn),
+    mutationFn: (capturedOn: string) => api.deleteSkinAcquisition(heroId, skinKey, market, capturedOn),
     meta: { successMessage: "Đã xóa mốc cách nhận." },
-    onSuccess: () => client.invalidateQueries({ queryKey: publishingKeys.shop(heroId, SHOP_REGION) }),
+    onSuccess: () => client.invalidateQueries({ queryKey: publishingKeys.shops(heroId) }),
   })
   const save = useMutation({
     mutationFn: (_next: boolean) =>
-      api.saveSkinAcquisition(heroId, skinKey, SHOP_REGION, {
+      api.saveSkinAcquisition(heroId, skinKey, market, {
         method: form.method,
         voucherPrice: form.method === "VOUCHER" ? numberOrNull(form.voucherPrice) : null,
         eventName: form.method === "EVENT" ? form.eventName.trim() || null : null,
         capturedOn: form.capturedOn || null,
         needsReview: form.needsReview,
         note: form.note.trim() || null,
+        sourceUrl: form.sourceUrl.trim() || null,
       }),
     meta: { silent: true, successMessage: "Đã lưu cách nhận trang phục." },
     onSuccess: async (_saved, next) => {
-      await client.invalidateQueries({ queryKey: publishingKeys.shop(heroId, SHOP_REGION) })
+      await client.invalidateQueries({ queryKey: publishingKeys.shops(heroId) })
       onDraftChange(null)
       if (next) onNext?.()
       else onEditingChange?.(false)
@@ -493,6 +574,7 @@ export function SkinAcquisitionEditor({
         </p>
         <p className="type-meta flex flex-wrap items-center gap-x-2 gap-y-1">
           {capturedDate(value?.capturedOn) && <span>Từ {capturedDate(value?.capturedOn)}</span>}
+          <ShopSourceLink url={value?.sourceUrl} />
           {value?.needsReview && <ReviewMark />}
         </p>
         {value?.note && <p className="type-meta">{value.note}</p>}
@@ -558,6 +640,15 @@ export function SkinAcquisitionEditor({
         </Field>
       </div>
       <div className="grid items-end gap-3 @min-[420px]/skin-work:grid-cols-2">
+        <Field label="Link nguồn">
+          <Input
+            type="url"
+            value={form.sourceUrl}
+            maxLength={2048}
+            placeholder="https://"
+            onChange={(event) => update({ sourceUrl: event.target.value })}
+          />
+        </Field>
         <Field label="Ghi chú nội bộ">
           <Input value={form.note} maxLength={500} onChange={(event) => update({ note: event.target.value })} />
         </Field>
@@ -639,6 +730,7 @@ export function SkinAcquisitionSummary({
     ["sự kiện", count("EVENT")],
     ["chưa mở", count("NOT_OPEN")],
     ["cách khác", count("OTHER")],
+    ["chưa ra mắt", count("NOT_RELEASED")],
   ]
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">

@@ -7,6 +7,7 @@ import com.wikiaov.media.MediaAssetReference;
 import com.wikiaov.platform.PageSlice;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 public record PublicSkinCatalogView(
         PageSlice<Entry> page,
@@ -44,7 +45,20 @@ public record PublicSkinCatalogView(
     ) {
     }
 
-    /** @param release when the skin came out in the market read; absent until recorded (ADR-053) */
+    /**
+     * The markets known to have the skin and those known not to, in code order (ADR-072). A market in neither is
+     * unknown, never assumed.
+     */
+    public record Markets(
+            List<String> released,
+            List<String> notReleased
+    ) {
+    }
+
+    /**
+     * @param release when the skin came out in the market read; absent until recorded (ADR-053)
+     * @param markets where the skin exists; absent while no market is recorded
+     */
     public record Entry(
             UUID heroId,
             String heroCode,
@@ -60,7 +74,8 @@ public record PublicSkinCatalogView(
             MediaAssetReference art,
             boolean unscopedBaseline,
             Acquisition acquisition,
-            HeroReleaseView.Public release
+            HeroReleaseView.Public release,
+            @Nullable Markets markets
     ) {
     }
 }

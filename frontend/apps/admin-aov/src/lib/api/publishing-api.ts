@@ -131,6 +131,8 @@ export const publishingKeys = {
   shopCaptures: (heroCode: Maybe) => ["shop-captures", heroCode] as const,
   captureSets: ["patch-capture-sets"] as const,
   shop: (heroId: string, region: string) => ["hero-shop", heroId, region] as const,
+  /** The hero's shop in every market: a price saved in one shows beside the others. */
+  shops: (heroId: string) => ["hero-shop", heroId] as const,
   /** When the hero and each of its skins came out in a market (ADR-053). */
   releases: (heroId: string, region: string) => ["hero-releases", heroId, region] as const,
   marketReleases: (region: string) => ["hero-releases", "market", region] as const,
@@ -164,8 +166,10 @@ function previewFromApi(value: WirePreview): Preview {
   }
 }
 
-export type HeroAvailability = "ON_SALE" | "NOT_OPEN" | "COMING_SOON" | "UNKNOWN"
-export type SkinMethod = "VOUCHER" | "EVENT" | "NOT_OPEN" | "OTHER" | "UNKNOWN"
+/** `NOT_RELEASED` says the market never got the hero, unlike `NOT_OPEN`, which only stops selling it (ADR-072). */
+export type HeroAvailability = "ON_SALE" | "NOT_OPEN" | "COMING_SOON" | "NOT_RELEASED" | "UNKNOWN"
+/** `NOT_RELEASED` says the market never got the skin; `UNKNOWN` says it has the skin, however it is obtained. */
+export type SkinMethod = "VOUCHER" | "EVENT" | "NOT_OPEN" | "OTHER" | "NOT_RELEASED" | "UNKNOWN"
 export interface HeroShopPrice {
   availability: HeroAvailability
   goldPrice: number | null
@@ -173,6 +177,8 @@ export interface HeroShopPrice {
   capturedOn: string | null
   needsReview: boolean
   note: string | null
+  /** The page the step was read from; none for a step read in the game. */
+  sourceUrl: string | null
 }
 export interface SkinAcquisition {
   skinKey: string
@@ -182,12 +188,15 @@ export interface SkinAcquisition {
   capturedOn: string | null
   needsReview: boolean
   note: string | null
+  sourceUrl: string | null
 }
 export interface HeroShop {
   region: string
   at: string
   price: HeroShopPrice | null
   skins: SkinAcquisition[]
+  /** What the hero costs in the other markets today, those with a recorded price only. */
+  otherMarkets: { region: string; price: HeroShopPrice }[]
   /** Every dated step, newest first. */
   priceHistory: HeroShopPrice[]
   skinHistory: SkinAcquisition[]

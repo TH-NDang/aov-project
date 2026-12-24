@@ -17,6 +17,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 /** How a skin could be obtained from {@code capturedOn} until the next row. */
 @Entity
@@ -44,6 +45,8 @@ public class SkinAcquisitionRow extends AssignedIdentifierEntity<SkinAcquisition
     private String eventName;
     private boolean needsReview;
     private String note;
+    /** The page the step was read from, when it has one; a step read in the game itself has none. */
+    private @Nullable String sourceUrl;
     private Instant updatedAt;
 
     public SkinAcquisitionRow(UUID heroId, String skinKey, String regionCode, LocalDate capturedOn) {

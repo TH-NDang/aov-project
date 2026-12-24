@@ -1977,6 +1977,27 @@ class DomainCoreIntegrationTest {
         send(delete(admin + "/prices/2020-07-10"), null, 404);
         assertThat((List<?>) send(get(admin), null, 200).get("priceHistory")).hasSize(3);
 
+        // Another market's price stands beside this one and never fills in for it (ADR-072).
+        send(put(admin).param("region", "TW"),
+                Map.of("availability", "ON_SALE", "goldPrice", 20888, "voucherPrice", 590,
+                        "sourceUrl", "https://moba.garena.tw/news/show/5500"),
+                200);
+        send(put(admin).param("region", "TH"), Map.of("availability", "ON_SALE", "goldPrice", 1, "needsReview", true),
+                200);
+        assertThat((List<Map<String, Object>>) send(get(published), null, 200).get("otherMarkets")).singleElement()
+                .satisfies(entry -> {
+                    assertThat(entry).containsEntry("region", "TW");
+                    assertThat((Map<String, Object>) entry.get("price")).containsEntry("goldPrice", 20888)
+                            .containsEntry("sourceUrl", "https://moba.garena.tw/news/show/5500");
+                });
+        assertThat((List<?>) send(get(admin), null, 200).get("otherMarkets")).hasSize(2);
+        var elsewhere = send(get(published).param("region", "ID"), null, 200);
+        assertThat(elsewhere.get("price")).isNull();
+        assertThat((List<?>) elsewhere.get("otherMarkets")).hasSize(2);
+        assertThat(send(put(admin).param("region", "ID"), Map.of("availability", "NOT_RELEASED", "goldPrice", 1), 200))
+                .doesNotContainEntry("goldPrice", 1);
+        send(put(admin), Map.of("availability", "ON_SALE", "sourceUrl", "javascript:alert(1)"), 400);
+
         send(put(admin), Map.of("availability", "SOMETIMES"), 422);
         send(put(admin + "/skins/no-such-skin"), Map.of("method", "EVENT"), 404);
         send(put(ROOT + "/admin/heroes/" + UUID.randomUUID() + "/shop"), Map.of("availability", "ON_SALE"), 404);

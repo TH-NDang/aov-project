@@ -21,7 +21,6 @@ import org.jspecify.annotations.Nullable;
 final class LaneField {
     static final int LEAST_GAMES = 5;
     static final int LEAST_PLAYERS = 10;
-    static final LaneField EMPTY = new LaneField(Map.of());
 
     private final Map<UUID, Player> players;
 

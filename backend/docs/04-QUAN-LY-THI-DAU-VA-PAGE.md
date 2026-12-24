@@ -1109,9 +1109,10 @@ ngồi ở một vị trí. Không nhận tham số. Tuyển thủ chưa có vá
   đường, vì người chơi hỗ trợ hạ gục ít hơn hẳn người đi rừng. Mỗi tuyển thủ thuộc đường họ chơi nhiều nhất trong các ván
   biết đủ hạ gục, chết và hỗ trợ, tính trên mọi giải đã công bố. Tuyển thủ có dưới 5 ván như vậy không được so và không được
   đếm; đường có dưới 10 người thì không so. Khi không so được thì câu trả lời không có `peers`. (`LaneField`)
-- Ván tìm bằng `@>` trên snapshot, không mở từng snapshot. Giải bị thu hồi thì ván của nó không còn được tính. Service giữ
-  bản đếm của 256 tuyển thủ gần nhất; bản đếm đổi khi có ván hoặc giải được công bố, thu hồi. `Cache-Control` và `ETag` như
-  `statistics`; `ETag` tính từ các ván được đếm và từ `peers`.
+- Ván tìm bằng `published_facts.playerIds` (V055), nên chỉ mở snapshot của ván có tuyển thủ đó. Giải bị thu hồi thì ván của
+  nó không còn được tính. Service giữ bản đếm của 256 tuyển thủ gần nhất; bản đếm đổi khi có ván hoặc giải được công bố, thu
+  hồi. Số trung bình của mọi tuyển thủ (`LaneField`) phải mở mọi ván, nên các lượt hỏi cùng lúc chờ chung một lần đọc.
+  `Cache-Control` và `ETag` như `statistics`; `ETag` tính từ các ván được đếm và từ `peers`.
 
 ### Số liệu cuối ván trên Stream (15/12/2026)
 
@@ -1275,10 +1276,15 @@ góp từ 0 đến 1:
 
 `due` cho biết mỗi phần được tính trên bao nhiêu ván: các ván đã ghi và các ván chỉ có trong tỷ số, trừ những ván không bị
 đòi phần đó. Phần trăm của một phần là tổng đã có chia `due`; phần không còn ván nào phải ghi thì không có phần trăm. "Tất
-cả" là trung bình các phần, trừ bảng ngọc vì ít nguồn chiếu. Giải trước 2021 không tính phụ trợ, phù hiệu, bảng ngọc và
-trang bị. `changed` là ván ghi lại sau khi xuất bản hơn 2 giây. Những gì mỗi ván đã có được lưu sẵn trong cột sinh ra
-`recorded_seats` (V053, thay `recorded_parts` của V050), nên máy chủ đếm mà không mở nội dung ván nào. Admin vẫn đọc riêng
-và không chờ nó mới hiện bảng.
+cả" là trung bình các phần còn được tính. Giải trước 2021 không tính phụ trợ, phù hiệu, bảng ngọc và trang bị; giải
+2021–2025 không tính bảng ngọc. Chủ dự án lưu ý ngày 23/12/2026 rằng phát sóng chỉ hiện chi tiết bảng ngọc từ 2026 và
+chỉ ở một số giải (AIC 2026, ĐTDV Mùa Đông 2026, trong đó vài trận có thể không hiện), và giải sau này có thể có. Nên từ
+2026 bảng ngọc chỉ được đòi ở giải có ít nhất một ván đã đọc được bảng ngọc (`PARTIAL` hay `KNOWN`, V054); giải khác
+không có phần trăm bảng ngọc thay vì 0%. Ghế ghi `NOT_SHOWN` (phát sóng không hiện) vẫn tính là đã ghi. Ghế chỉ có phù
+hiệu chính cấp 3 (`PARTIAL`) đã tính đủ, vì đa số phát sóng chỉ hiện phù hiệu chính. Trang bị tính từ 2021. `changed` là
+ván ghi lại sau khi xuất bản hơn 2 giây. Những gì mỗi ván đã có được lưu sẵn trong cột sinh ra `recorded_seats` (V053,
+thay `recorded_parts` của V050), nên máy chủ đếm mà không mở nội dung ván nào. Admin vẫn đọc riêng và không chờ nó mới
+hiện bảng.
 
 ## Theo dõi và ghi ván (10/12/2026)
 
@@ -2163,6 +2169,19 @@ thay vì mở nội dung jsonb của mọi ván; số lượt cấm phải có t
 `recorded_parts` và hàm `game_recorded_parts` của V050 (chỉ ghi phần đã đủ, không còn gì đọc). Đổi cách tính một phần thì
 đổi hàm và tính lại cột bằng `ALTER TABLE ... ALTER COLUMN recorded_seats SET EXPRESSION` trong một migration mới.
 
+V055 phục vụ các danh sách ván đã công bố: cột sinh ra `tournament.game.published_facts` (jsonb) giữ những gì các câu đọc
+dùng để lọc, gộp và xếp, lấy từ `published_snapshot`: `tournamentId`, `seriesId`, `scheduledAt`, `number`, `drafting`,
+`heroIds` (tướng được chọn, không tính cấm) và `playerIds`. Ván chưa công bố thì cột trống. Hàm
+`tournament.game_published_facts(snapshot)` tính lại mỗi khi snapshot đổi. `GET /tournaments`, `/series`, `/games`,
+`/competitions/{id}/statistics` và `/players/{id}/statistics` tìm ván theo cột này rồi chỉ mở snapshot của ván cần trả; trước đó
+mỗi lượt đọc mở snapshot của mọi ván đã công bố. Đo trên Postgres 17.6 với 19.500 ván giả lập, mỗi snapshot khoảng 55 KB:
+gộp theo giải từ 1,5 giây còn 0,04 giây, xếp theo ngày từ 3,7 giây còn 0,02 giây; migration viết lại bảng trong khoảng 5 giây
+và khóa bảng trong lúc đó. Thêm một điều kiện lọc mới thì thêm vào hàm và tính lại cột như V054.
+
+V054 thêm số thứ mười ba vào `recorded_seats`: số ghế có bảng ngọc mà phát sóng đã hiện (`PARTIAL` hay `KNOWN`), để
+`GET /admin/tournaments/recording` chỉ đòi bảng ngọc ở giải có ván như vậy (`due.arcana` là 0 ở giải khác). Hàm được
+thay và cột được tính lại cho mọi ván.
+
 V049 phục vụ "Khu vực đội và suất dự giải quốc tế" (ADR-051): hai cột sinh ra của `tournament.competition_plan`,
 `source_ids` (bản nháp) và `published_source_ids` (bản công bố), kiểu uuid[], là các giải mà `berths` và
 `entrants[].source` nêu; mỗi cột có index GIN. Câu đọc `onward` tìm giải nhận đội qua hai cột này thay vì mở mọi kế
@@ -2323,7 +2342,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 
 Lỗi page: PAGE_NOT_FOUND 404, PAGE_ACTION_FORBIDDEN 403, PAGE_CONFLICT 409, PAGE_INVALID_CONTENT 422.
 Lỗi chat trực tiếp: LIVE_CHAT_NOT_FOUND 404, LIVE_CHAT_INVALID 400, LIVE_CHAT_MUTED 403, LIVE_CHAT_CLOSED 409,
-LIVE_CHAT_TOO_FAST 429, LIVE_CHAT_FULL 503.
+LIVE_CHAT_TOO_FAST 429, LIVE_CHAT_FULL 503 (đủ 3000 người theo dõi, hoặc đủ 200 người từ một địa chỉ IP).
 Thi đấu dùng bộ TOURNAMENT_* hiện có. Không tin vai trò hoặc tên tác giả do client gửi trong body.
 
 Lỗi dùng chung một dạng với wiki-service: RFC 9457 kèm `code`, `requestId` (trùng header `X-Request-Id` của mọi câu trả lời) và

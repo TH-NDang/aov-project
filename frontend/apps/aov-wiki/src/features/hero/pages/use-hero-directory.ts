@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 import { useSearchParams } from "react-router"
 import { rankedTier } from "@aov/ui/lib/hero-tier"
+import { unsoldWords } from "../../../components/price-words"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import {
   heroCatalogQuery,
@@ -145,8 +146,7 @@ export function useHeroDirectory() {
         locale,
         prices,
         priceWords: {
-          NOT_OPEN: wikiText(locale, "Chưa mở bán", "Not on sale"),
-          COMING_SOON: wikiText(locale, "Sắp ra mắt", "Coming soon"),
+          ...unsoldWords((vi, en) => wikiText(locale, vi, en)),
           unpriced: wikiText(locale, "Chưa có giá", "No price"),
         },
         formatAmount: formatGameNumber,

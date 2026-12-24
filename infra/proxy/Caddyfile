@@ -108,9 +108,43 @@ http://127.0.0.1:2020 {
 		}
 	}
 
-	# Per-client limits on credential and form endpoints (ADR-007). Reading the wiki is not limited here, and neither is
-	# the token endpoint: public clients have no password grant, and silent sign-in calls it on every page load.
+	# Nothing sent here is large: pictures and videos go straight to R2. Staff send the most: a picture for the match
+	# recorder to read (8 MB at most, ADR-045) and imports of a whole season. A longer body is answered with 413.
+	@staff_body path_regexp ^/api/[^/]+/[^/]+/admin/
+	request_body @staff_body {
+		max_size 20MB
+	}
+	@visitor_body not path_regexp ^/api/[^/]+/[^/]+/admin/
+	request_body @visitor_body {
+		max_size 1MB
+	}
+
+	# Per-client limits (ADR-007, and the addendum of 24/12/2026 to ADR-021 for reading). The token endpoint has none:
+	# public clients have no password grant, and silent sign-in calls it on every page load.
 	rate_limit {
+		# Reading, so that one machine cannot keep the services busy. A home page opened for the first time reads the API
+		# some 30 times, a match page 6, and people behind one address (an internet cafe, a mobile network) count
+		# together, so both limits are far above what they need. Staff pages need an account, and are left out.
+		zone reads {
+			match {
+				method GET HEAD
+				path /api/*
+				not path_regexp ^/api/[^/]+/[^/]+/admin/
+			}
+			key {client_ip}
+			events 1200
+			window 1m
+		}
+		# The answers that cost the most: whole games, and what is added up from them.
+		zone tournament_reads {
+			match {
+				method GET HEAD
+				path_regexp ^/api/community/[^/]+/(competitions|games|players|series|tournaments)(/|$)
+			}
+			key {client_ip}
+			events 300
+			window 1m
+		}
 		zone sign_in {
 			match {
 				method POST
