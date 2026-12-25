@@ -24,6 +24,16 @@ export const HERO_ROLES: readonly HeroFilterOption<HeroRole>[] = [
   { value: "SUPPORT", label: "Trợ thủ", english: "Support", glyph: "support" },
 ]
 
+/** The colour each role is marked with where heroes stand by role, from the status tokens. */
+export const HERO_ROLE_TONES: Readonly<Record<HeroRole, string>> = {
+  TANK: "var(--aov-info)",
+  WARRIOR: "var(--aov-warning)",
+  ASSASSIN: "var(--aov-danger)",
+  MAGE: "var(--aov-game-magic)",
+  MARKSMAN: "color-mix(in srgb, var(--aov-info) 45%, var(--aov-success))",
+  SUPPORT: "var(--aov-success)",
+}
+
 export const HERO_POSITIONS: readonly HeroFilterOption<HeroPosition>[] = [
   {
     value: "TOP",

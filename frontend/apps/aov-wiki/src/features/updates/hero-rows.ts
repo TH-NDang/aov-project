@@ -8,7 +8,8 @@ export interface HeroFace {
   image?: string
   /** The tall card picture, for the heroes standing in the row of the update in force. */
   portrait?: string
-  roles?: readonly HeroRole[]
+  /** The role it is grouped under. */
+  role?: HeroRole
 }
 
 /** A hero that is a form of another hero names its holder, whose picture stands in when the form has none listed. */

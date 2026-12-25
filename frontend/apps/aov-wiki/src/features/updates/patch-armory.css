@@ -88,6 +88,7 @@
 }
 /* New entries: cards in a row, cut corners, one quiet grey edge, the "New" mark on the top right. */
 .wiki-armory-new {
+  --rail-gap: 10px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   gap: 10px;
@@ -95,7 +96,23 @@
   padding: 0;
   list-style: none;
 }
-.wiki-armory-new > li {
+/* Tiles by group: the lists of the groups share one grid, each tile under its part of its group's rail. */
+.wiki-armory-new[data-grouped] {
+  row-gap: 16px;
+}
+.wiki-armory-new > ul {
+  display: contents;
+  list-style: none;
+}
+.wiki-armory-new li {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+.wiki-armory-new[data-grouped] li {
+  grid-template-rows: auto 1fr;
+}
+.wiki-armory-new-tile {
   position: relative;
   display: grid;
   justify-items: center;
@@ -206,14 +223,14 @@
 }
 /* The entry a link names keeps a brighter edge than its neighbours. */
 .wiki-armory-card[data-named],
-.wiki-armory-new > li[data-named] {
+.wiki-armory-new-tile[data-named] {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge-bright) 60%, transparent);
 }
 .wiki-armory-removed > li[data-named] {
   border-color: color-mix(in srgb, var(--wiki-edge-bright) 60%, transparent);
 }
 .wiki-armory-card:focus,
-.wiki-armory-new > li:focus,
+.wiki-armory-new-tile:focus,
 .wiki-armory-removed > li:focus {
   outline: none;
 }
@@ -416,7 +433,7 @@
     position: relative;
     scrollbar-width: none;
   }
-  .wiki-armory-new > li {
+  .wiki-armory-new li {
     width: 112px;
     flex: none;
   }

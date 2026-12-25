@@ -8,12 +8,13 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { HERO_ROLES, localizedHeroOptions } from "../../lib/hero-classifications"
+import { HERO_ROLE_TONES, HERO_ROLES, localizedHeroOptions } from "../../lib/hero-classifications"
 import { PATCH_PART_NAMES, type PatchPart } from "../../lib/patch-address"
 import { armoryGroups } from "../../lib/patch-armory"
-import { inRuns } from "../../lib/patch-order"
+import { GROUPED_FROM, inRuns } from "../../lib/patch-order"
 import { parseChangeSummary } from "../../lib/wiki-change-format"
 import { ArmoryGroupMark } from "./armory-group-mark"
+import { GroupRail } from "./group-rail"
 import type { ArmoryEntry } from "./patch-armory"
 import type { FixEntry } from "./patch-fixes"
 import type { HeroEntry } from "./patch-hero-notes"
@@ -32,10 +33,8 @@ const LEADS_BESIDE = 2
 const NAMED = 10
 /** The most icons a kind asks to have side by side; more of them take another line. */
 const ICONS_ACROSS = 7
-/** This many entries of one kind or more are too many for one block: they are parted as the game groups them. */
+/** This many entries of one kind or more take the whole width, a column for each long group with its tiers apart. */
 const PARTED = 20
-/** From this many heroes of one kind on, they stand by role under its name; fewer only keep the order of the roles. */
-const BY_ROLE = 8
 /** A group this small shares a column with the others like it. */
 const SMALL_SHELF = 6
 /** How many stills lie on the pile of the videos. */
@@ -148,13 +147,13 @@ function Faces({ heroes }: { heroes: readonly HeroEntry[] }) {
   )
 }
 
-/** Many heroes of one kind, by role: each role's sign and name over its faces. */
+/** Many heroes of one kind, by role: each role's name and line over its faces. */
 function Roles({ heroes }: { heroes: readonly HeroEntry[] }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
   const roles = localizedHeroOptions(HERO_ROLES, locale)
   return (
-    <div className="wiki-patch-roles">
+    <div className="wiki-patch-runs">
       {inRuns(heroes, (entry) => entry.role).map(({ part, entries }) => {
         const role = roles.find(({ value }) => value === part)
         return (
@@ -163,11 +162,12 @@ function Roles({ heroes }: { heroes: readonly HeroEntry[] }) {
             className="wiki-patch-shelf"
             style={{ "--faces": entries.length } as CSSProperties}
           >
-            <h5>
-              {role && <HeroGlyph name={role.glyph} />}
-              {role?.label ?? text("Khác", "Other")}
-              <small>{entries.length}</small>
-            </h5>
+            <GroupRail
+              mark={role && <HeroGlyph name={role.glyph} />}
+              name={role?.label ?? text("Khác", "Other")}
+              count={entries.length}
+              tone={part && HERO_ROLE_TONES[part]}
+            />
             <Faces heroes={entries} />
           </div>
         )
@@ -202,7 +202,7 @@ function Heroes({ heroes }: { heroes: readonly HeroEntry[] }) {
                 style={{ "--faces": group.length } as CSSProperties}
               >
                 <PatchKind as="h4" kind={kind} count={group.length} />
-                {group.length < BY_ROLE ? <Faces heroes={group} /> : <Roles heroes={group} />}
+                {group.length < GROUPED_FROM ? <Faces heroes={group} /> : <Roles heroes={group} />}
               </div>
             ))}
           </div>
@@ -225,17 +225,21 @@ function IconRow({ entries, tier }: { entries: readonly IconEntry[]; tier?: numb
 }
 
 /**
- * Many entries of one kind, parted by group: a column for each long group, the short ones stacked in the last. In a
- * group the highest tier comes first and largest, and each tier below it is drawn a little smaller.
+ * The entries of one kind by group, each group's name and line over its icons. A few groups stand side by side. When
+ * the kind holds very many, each long group has a column and the short ones are stacked in the last; in a group the
+ * highest tier then comes first and largest, and each tier below it is drawn a little smaller.
  */
 function Shelves({
   part,
   entries,
   groups,
+  tiered,
 }: {
   part: PatchPart
   entries: readonly IconEntry[]
   groups: readonly ArmoryGroup[]
+  /** Whether the tiers of a group stand on lines of their own. */
+  tiered: boolean
 }) {
   const text = useWikiText()
   const shelves = armoryGroups(
@@ -245,18 +249,24 @@ function Shelves({
   const shelf = ({ category, entries: held }: (typeof shelves)[number]) => {
     const group = groups.find(({ code }) => code === category)
     return (
-      <div key={category ?? "other"} className="wiki-patch-shelf">
-        <h5>
-          {group && <ArmoryGroupMark part={part} group={group} />}
-          {group?.name ?? text("Khác", "Other")}
-          <small>{held.length}</small>
-        </h5>
-        {inRuns(held, (entry) => entry.tier).map(({ part: tier, entries: level }) => (
-          <IconRow key={tier ?? "none"} entries={level} tier={tier} />
-        ))}
+      <div key={category ?? "other"} className="wiki-patch-shelf" style={{ "--faces": held.length } as CSSProperties}>
+        <GroupRail
+          mark={group && <ArmoryGroupMark part={part} group={group} />}
+          name={group?.name ?? text("Khác", "Other")}
+          count={held.length}
+          tone={group?.tone}
+        />
+        {tiered ? (
+          inRuns(held, (entry) => entry.tier).map(({ part: tier, entries: level }) => (
+            <IconRow key={tier ?? "none"} entries={level} tier={tier} />
+          ))
+        ) : (
+          <IconRow entries={held} />
+        )}
       </div>
     )
   }
+  if (!tiered) return <div className="wiki-patch-runs">{shelves.map(shelf)}</div>
   const long = shelves.filter(({ entries: held }) => held.length > SMALL_SHELF)
   const short = shelves.filter(({ entries: held }) => held.length <= SMALL_SHELF)
   return (
@@ -279,8 +289,8 @@ function Icons({
 }) {
   const many = entries.length > NAMED
   const size = many ? "many" : entries.length > 4 ? "some" : "few"
-  // A kind parted by group takes the whole width.
-  const parted = (group: readonly IconEntry[]) => groups.length > 0 && group.length >= PARTED
+  const grouped = (group: readonly IconEntry[]) => groups.length > 0 && group.length >= GROUPED_FROM
+  const parted = (group: readonly IconEntry[]) => grouped(group) && group.length >= PARTED
   return (
     <Zone part={part} count={entries.length} size={size}>
       {many ? (
@@ -294,7 +304,11 @@ function Icons({
               style={{ "--faces": Math.min(group.length, ICONS_ACROSS) } as CSSProperties}
             >
               <PatchKind as="h4" kind={kind} count={group.length} />
-              {parted(group) ? <Shelves part={part} entries={group} groups={groups} /> : <IconRow entries={group} />}
+              {grouped(group) ? (
+                <Shelves part={part} entries={group} groups={groups} tiered={parted(group)} />
+              ) : (
+                <IconRow entries={group} />
+              )}
             </div>
           ))}
         </div>
@@ -332,10 +346,10 @@ function VideoPile({ videos }: { videos: readonly PublicVideo[] }) {
 
 /**
  * The first tab of a patch: everything it changed on one board, as icons. Heroes come first, those it brings or remakes
- * as art and the others as faces sorted by what was done to them and by role; then each part of the armory in the shape its things
- * have in the game, what was fixed and the videos. A long run of changed items is parted by shop group. Every list keeps
- * the order of the patch (`inPatchOrder`). An icon goes to
- * its own notes, a part's name to its tab, and resting on an icon says what happened to it.
+ * as art and the others as faces sorted by what was done to them; then each part of the armory in the shape its things
+ * have in the game, what was fixed and the videos. A long run of one kind is parted by role or by group, each named on
+ * a line over its own. Every list keeps the order of the patch (`inPatchOrder`). An icon goes to its own notes, a
+ * part's name to its tab, and resting on an icon says what happened to it.
  */
 export function PatchOverview({
   heroes,

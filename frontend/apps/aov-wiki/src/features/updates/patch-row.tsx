@@ -9,7 +9,7 @@ import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText, type WikiPatch } from "../../context/wiki-context"
 import { heroDetailQuery } from "../../lib/hero-api"
 import { faceShares } from "../../lib/face-shares"
-import { inPatchOrder, leadRole, roleStanding } from "../../lib/patch-order"
+import { inPatchOrder, roleStanding } from "../../lib/patch-order"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { releaseSummary } from "../../lib/patch-summary"
 import { patchTitle } from "../../lib/patch-title"
@@ -139,7 +139,7 @@ export function PatchRow({
     formOrder: forms.formOrderOf(row),
     hero: faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? ""),
   }))
-  const heroes = inPatchOrder(changed, ({ kind, hero }) => ({ kind, group: roleStanding(leadRole(hero?.roles)) }))
+  const heroes = inPatchOrder(changed, ({ kind, hero }) => ({ kind, group: roleStanding(hero?.role) }))
   // The opener's art: the hero it brought, else the first hero it changed.
   const spotlight = heroes.find((entry) => entry.introduces || entry.kind === "RELEASE") ?? heroes[0]
   const art = useQuery({

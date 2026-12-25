@@ -7,17 +7,20 @@ import { WikiImage } from "../../components/wiki-image"
 import { NewMark } from "../../components/wiki-marks"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { itemChangeLines, type ItemChangeLine } from "../../lib/item-change-lines"
-import { armoryShelves, keepsArmoryEntry, type ArmoryFilter } from "../../lib/patch-armory"
+import { armoryGroups, armoryShelves, keepsArmoryEntry, type ArmoryFilter } from "../../lib/patch-armory"
+import { GROUPED_FROM } from "../../lib/patch-order"
 import type { PatchEntryPart, PatchPlace } from "../../lib/patch-address"
 import type { ShopPlace } from "../../lib/patch-shop"
 import { shopRole } from "../../lib/shop-roles"
 import type { PatchChangeRow } from "../../lib/updates-api"
 import { ArmoryGroupMark } from "./armory-group-mark"
+import { TileRail } from "./group-rail"
 import { PlaceShareLink } from "./patch-place-link"
 import { PatchPanel } from "./patch-panel"
 import { PatchShopMap, type ShopMapGroup } from "./patch-shop-map"
 import { usePatchPlaces, useShownWhenNamed } from "./use-patch-place"
 import type { ArmoryGroup } from "./use-armory-groups"
+import { useGridColumns } from "./use-grid-columns"
 import "./patch-armory.css"
 
 /** An armory entry a patch changed, with its picture, its page, its group and its place on the page. */
@@ -285,6 +288,90 @@ function LargeCard({ entry, group }: { entry: ArmoryEntry; group?: string }) {
   )
 }
 
+/** A new entry as a framed tile with the "New" mark, its picture over its name. */
+function NewTile({ entry, group }: { entry: ArmoryEntry; group?: string }) {
+  const { named } = usePatchPlaces()
+  return (
+    <div
+      className="wiki-armory-new-tile"
+      id={entry.id}
+      tabIndex={-1}
+      data-place-host=""
+      data-named={named?.id === entry.id || undefined}
+    >
+      <Art entry={entry} />
+      <span className="wiki-armory-new-name">
+        <Name entry={entry} />
+      </span>
+      <span className="wiki-armory-new-group">
+        {group}
+        <PlaceWords place={entry.place} />
+      </span>
+      <NewMark className="wiki-armory-new-tag" />
+      <span className="wiki-armory-new-link">
+        <PlaceShareLink place={entry.spot} name={entry.name} />
+      </span>
+    </div>
+  )
+}
+
+/**
+ * What came into the game. A few tiles each say their group; many stand group by group, the tiles running on from line
+ * to line under a rail in the colour of their group, which names it where the group or a line begins.
+ */
+function NewTiles({
+  part,
+  entries,
+  groups,
+}: {
+  part: PatchEntryPart
+  entries: readonly ArmoryEntry[]
+  groups: readonly ArmoryGroup[]
+}) {
+  const text = useWikiText()
+  const [grid, columns] = useGridColumns()
+  const groupOf = (code: string | null | undefined) => groups.find((group) => group.code === code)
+  if (!groups.length || entries.length < GROUPED_FROM)
+    return (
+      <ul className="wiki-armory-new">
+        {entries.map((entry) => (
+          <li key={entry.id}>
+            <NewTile entry={entry} group={groupOf(entry.category)?.name} />
+          </li>
+        ))}
+      </ul>
+    )
+  const runs = armoryGroups(
+    entries,
+    groups.map((group) => group.code),
+  )
+  const firstOf = (run: number) => runs.slice(0, run).reduce((count, { entries: held }) => count + held.length, 0)
+  return (
+    <div ref={grid} className="wiki-armory-new" data-grouped="">
+      {runs.map(({ category, entries: held }, run) => {
+        const group = groupOf(category)
+        const name = group?.name ?? text("Khác", "Other")
+        return (
+          <ul key={category ?? "other"} aria-label={name}>
+            {held.map((entry, index) => (
+              <li key={entry.id}>
+                <TileRail
+                  mark={group && <ArmoryGroupMark part={part} group={group} />}
+                  name={name}
+                  tone={group?.tone}
+                  head={index === 0 || (firstOf(run) + index) % columns === 0}
+                  tail={index === held.length - 1}
+                />
+                <NewTile entry={entry} />
+              </li>
+            ))}
+          </ul>
+        )
+      })}
+    </div>
+  )
+}
+
 /**
  * What a patch changed in one part of the armory, laid out the way players look for it: what came into the game as
  * framed cards, with a map of the shop for new items; then the changed entries grouped as the game groups them, each
@@ -390,32 +477,7 @@ export function PatchArmory({
       {added.length > 0 && (
         <div className="wiki-armory-shelf">
           <h3>{text("Món mới", "New")}</h3>
-          <ul className="wiki-armory-new">
-            {added.map((entry) => (
-              <li
-                key={entry.id}
-                id={entry.id}
-                tabIndex={-1}
-                data-place-host=""
-                data-named={opened?.id === entry.id || undefined}
-              >
-                <Art entry={entry} />
-                <span className="wiki-armory-new-name">
-                  <Name entry={entry} />
-                </span>
-                {groupOf(entry.category ?? null) && (
-                  <span className="wiki-armory-new-group">
-                    {groupName(entry.category ?? null)}
-                    <PlaceWords place={entry.place} />
-                  </span>
-                )}
-                <NewMark className="wiki-armory-new-tag" />
-                <span className="wiki-armory-new-link">
-                  <PlaceShareLink place={entry.spot} name={entry.name} />
-                </span>
-              </li>
-            ))}
-          </ul>
+          <NewTiles part={part} entries={added} groups={groups} />
         </div>
       )}
       {sold && added.length > 0 && <PatchShopMap groups={shop} groupName={groupName} />}

@@ -1,6 +1,6 @@
 /*
  * The overview of a patch: a board of icons. Heroes take its full width, the art of what is new or remade beside faces
- * that stand in a zigzag on a ground faintly tinted by their kind of change. Every other part is a tray as wide as it
+ * on a ground faintly tinted by their kind of change. Every other part is a tray as wide as it
  * has things to show, and draws them in a shape of their own: items as tilted tiles, enchantments as orbs, arcana as
  * cut stones, talents as round-cornered keys, videos as a pile of stills.
  */
@@ -152,11 +152,21 @@
 .wiki-patch-zone[data-size="many"] .wiki-patch-group[data-parted] {
   flex: 1 1 100%;
 }
-/* ---------- A kind parted by shop group ---------- */
+/* ---------- A kind parted by group, each group under its rail (group-rail.css) ---------- */
+.wiki-patch-runs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 18px;
+}
+/* A group is as wide as its icons ask for, and never narrower than its name and some of its line. */
+.wiki-patch-runs > .wiki-patch-shelf {
+  min-width: min(100%, 118px);
+  flex: var(--faces) 1 calc(min(var(--faces), 3) * 56px);
+}
 .wiki-patch-shelves {
   display: grid;
-  grid-template-columns: repeat(var(--long), minmax(0, 1fr)) auto;
-  gap: 0 32px;
+  grid-template-columns: repeat(var(--long), minmax(0, 1fr)) minmax(136px, auto);
+  gap: 0 24px;
 }
 .wiki-patch-shelf {
   display: grid;
@@ -164,31 +174,6 @@
   min-width: 0;
   align-content: start;
   gap: 10px;
-}
-.wiki-patch-shelf > h5 {
-  font: var(--wiki-type-category);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
-  color: var(--aov-text);
-  white-space: nowrap;
-}
-.wiki-patch-shelf > h5 > small {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-  font-variant-numeric: tabular-nums;
-}
-/* A hairline between one group and the next, in the gap, so every column keeps the same room. */
-.wiki-patch-shelves > * {
-  position: relative;
-}
-.wiki-patch-shelves > * + *::before {
-  position: absolute;
-  inset: 0 auto 0 -16px;
-  width: 1px;
-  background: var(--aov-line);
-  content: "";
 }
 .wiki-patch-shelves-short {
   display: grid;
@@ -212,16 +197,13 @@
 .wiki-patch-zone[data-size="many"] .wiki-patch-shelves-short .wiki-patch-icons {
   max-width: 96px;
 }
-/* ---------- Heroes of one kind by role ---------- */
-.wiki-patch-roles {
+/* Roles are only as wide as their faces, so the next one begins where the last ends. */
+.wiki-patch-zone[data-part="hero"] .wiki-patch-runs {
   --wiki-hero-glyph-size: 18px;
-  --wiki-hero-glyph-color: var(--aov-muted);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px 22px;
+  --wiki-hero-glyph-color: var(--aov-text-soft);
 }
-.wiki-patch-roles > * {
-  flex: 0 1 calc(var(--faces) * 72px);
+.wiki-patch-zone[data-part="hero"] .wiki-patch-runs > .wiki-patch-shelf {
+  flex: 0 1 calc(var(--faces) * 80px);
 }
 /* ---------- Icons ---------- */
 .wiki-patch-icons {
@@ -229,10 +211,11 @@
   flex-wrap: wrap;
   gap: 14px 2px;
 }
-/* As many faces to a line as fit, no wider apart than they need. */
+/* As many faces to a line as fit, no wider apart than they need; the first one flush with what stands over it. */
 .wiki-patch-zone[data-part="hero"] .wiki-patch-icons {
   display: grid;
-  max-width: calc(var(--faces) * 92px);
+  max-width: calc(var(--faces) * 80px);
+  margin-left: -8px;
   grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
 }
 .wiki-patch-icon {
@@ -289,12 +272,9 @@
 .wiki-patch-icon:hover .wiki-patch-icon-name {
   color: var(--aov-text);
 }
-/* Faces keep the square corners of the game's own pictures, in a zigzag. */
+/* Faces keep the square corners of the game's own pictures. */
 .wiki-patch-zone[data-part="hero"] .wiki-patch-icon-art > span:first-child {
   border-radius: 0;
-}
-.wiki-patch-zone[data-part="hero"] .wiki-patch-icons > li:nth-child(even) {
-  translate: 0 10px;
 }
 .wiki-patch-zone[data-part="hero"] .wiki-patch-icon {
   width: auto;
@@ -397,6 +377,11 @@
   margin-top: 2px;
 }
 @media (min-width: 900px) {
+  /* Three groups or more share a line, so each folds its icons into two even rows. */
+  .wiki-patch-zone[data-size="many"] .wiki-patch-runs > :nth-last-child(n + 3) .wiki-patch-icons,
+  .wiki-patch-zone[data-size="many"] .wiki-patch-runs > :nth-last-child(n + 3) ~ * .wiki-patch-icons {
+    max-width: calc(max(3, var(--faces) / 2 + 0.5) * 56px);
+  }
   .wiki-patch-board[data-leads="1"] {
     grid-template-columns: minmax(280px, 30%) minmax(0, 1fr);
   }
@@ -453,12 +438,7 @@
   }
   .wiki-patch-shelves {
     grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
-  .wiki-patch-shelves > * + *::before {
-    inset: -14px 0 auto;
-    width: auto;
-    height: 1px;
+    gap: 22px;
   }
   .wiki-patch-shelves-short {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -467,9 +447,22 @@
   .wiki-patch-zone[data-size="many"] .wiki-patch-shelf .wiki-patch-icons:not([data-tier="1"], [data-tier="2"]) {
     --tile: 41px;
   }
+  /* Five faces to a line, so a role of five is one line, and a role of three has room for one more beside it. */
+  .wiki-patch-runs {
+    gap: 18px 10px;
+  }
   .wiki-patch-zone[data-part="hero"] .wiki-patch-icon {
-    --icon: 54px;
+    --icon: 52px;
     width: auto;
+  }
+  .wiki-patch-zone[data-part="hero"] .wiki-patch-icons {
+    max-width: calc(var(--faces) * 66px);
+    margin-left: -6px;
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  }
+  .wiki-patch-zone[data-part="hero"] .wiki-patch-runs > .wiki-patch-shelf {
+    min-width: 108px;
+    flex-basis: calc(var(--faces) * 66px);
   }
   .wiki-patch-zone[data-size="few"] .wiki-patch-icon {
     --icon: 60px;

@@ -184,7 +184,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
 
   /** The role a hero is grouped under; a hero still on the test server is in no list, so its own page says it. */
   const roleOf = ({ row, hero }: { row: PatchChangeRow; hero?: HeroDetail }) =>
-    leadRole(forms.rolesOf(row) ?? hero?.content.profile?.roles)
+    leadRole(forms.listedOf(row) ?? (hero && { code: hero.code, ...hero.content.profile }))
 
   const videos = usePatchVideos(release.variantId).data ?? []
   const known = (row: NoteRow) => {

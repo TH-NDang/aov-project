@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import type { HeroPosition, HeroRole } from "../src/lib/hero-classifications.ts"
 import { groupStanding, inPatchOrder, inRuns, leadRole, roleStanding } from "../src/lib/patch-order.ts"
 
 const names = (entries: readonly { name: string }[]) => entries.map((entry) => entry.name)
@@ -14,14 +15,14 @@ test("what came out leads, then what was remade, made stronger, made weaker and 
 
 test("heroes of one kind stand by role, and those of one role as they were recorded", () => {
   const heroes = [
-    { name: "Krixi", kind: "BUFF", roles: ["MAGE"] },
-    { name: "Yorn", kind: "BUFF", roles: ["MARKSMAN"] },
-    { name: "Toro", kind: "NERF", roles: ["SUPPORT", "TANK"] },
-    { name: "Aleister", kind: "BUFF", roles: ["MAGE"] },
-    { name: "Unknown", kind: "BUFF", roles: undefined },
-    { name: "Airi", kind: "BUFF", roles: ["ASSASSIN", "WARRIOR"] },
+    { name: "Krixi", kind: "BUFF", roles: ["MAGE"], positions: ["MID"] },
+    { name: "Yorn", kind: "BUFF", roles: ["MARKSMAN"], positions: ["DRAGON"] },
+    { name: "Toro", kind: "NERF", roles: ["SUPPORT", "TANK"], positions: ["SUPPORT"] },
+    { name: "Aleister", kind: "BUFF", roles: ["MAGE"], positions: ["MID"] },
+    { name: "Unknown", kind: "BUFF" },
+    { name: "Airi", kind: "BUFF", roles: ["ASSASSIN", "WARRIOR"], positions: ["TOP"] },
   ] as const
-  assert.deepEqual(names(inPatchOrder(heroes, ({ kind, roles }) => ({ kind, group: roleStanding(leadRole(roles)) }))), [
+  assert.deepEqual(names(inPatchOrder(heroes, (hero) => ({ kind: hero.kind, group: roleStanding(leadRole(hero)) }))), [
     "Airi",
     "Krixi",
     "Aleister",
@@ -31,10 +32,29 @@ test("heroes of one kind stand by role, and those of one role as they were recor
   ])
 })
 
-test("a hero of two roles stands under the first of them in the library's order", () => {
-  assert.equal(leadRole(["SUPPORT", "TANK"]), "TANK")
-  assert.equal(leadRole(["MARKSMAN", "MAGE"]), "MAGE")
-  assert.equal(leadRole([]), undefined)
+test("the lanes a hero of two roles is played in say which of them leads", () => {
+  const lead = (roles: HeroRole[], positions: HeroPosition[]) => leadRole({ roles, positions })
+  assert.equal(lead(["ASSASSIN", "WARRIOR"], ["JUNGLE"]), "ASSASSIN")
+  assert.equal(lead(["ASSASSIN", "WARRIOR"], ["JUNGLE", "TOP"]), "WARRIOR")
+  assert.equal(lead(["ASSASSIN", "MAGE"], ["MID"]), "MAGE")
+  assert.equal(lead(["MAGE", "SUPPORT"], ["SUPPORT"]), "SUPPORT")
+  assert.equal(lead(["MAGE", "SUPPORT"], ["MID", "SUPPORT"]), "MAGE")
+  assert.equal(lead(["SUPPORT", "TANK"], ["SUPPORT"]), "TANK")
+  assert.equal(lead(["TANK", "WARRIOR"], ["TOP"]), "WARRIOR")
+  assert.equal(lead(["TANK", "WARRIOR"], ["SUPPORT"]), "TANK")
+})
+
+test("a hero its lanes speak wrongly for stands under the role known for it, as long as it holds that role", () => {
+  const roxie = { code: "roxie", positions: ["TOP", "SUPPORT"] } as const
+  assert.equal(leadRole({ ...roxie, roles: ["TANK", "WARRIOR"] }), "TANK")
+  assert.equal(leadRole({ ...roxie, roles: ["WARRIOR"] }), "WARRIOR")
+  assert.equal(leadRole({ ...roxie, roles: ["MAGE", "WARRIOR"] }), "WARRIOR")
+})
+
+test("a hero of two roles without lanes stands under the first of them in the library's order", () => {
+  assert.equal(leadRole({ roles: ["SUPPORT", "TANK"] }), "TANK")
+  assert.equal(leadRole({ roles: ["MARKSMAN", "MAGE"], positions: [] }), "MAGE")
+  assert.equal(leadRole({ roles: [] }), undefined)
   assert.equal(leadRole(undefined), undefined)
 })
 

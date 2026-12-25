@@ -508,22 +508,27 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   nút tìm mọi mục của bản (`PatchIndex`), nút này mang ảnh của mục đang đọc khi hàng tab đã dính. Đổi tab giữ nguyên chỗ
   cuộn, hoặc về đầu tab khi đã cuộn quá đó.
 - Tab Tổng quan (`PatchOverview`) cho thấy mọi thứ có thay đổi bằng biểu tượng. Tướng ra mắt, dạng mới hay làm lại có ô
-  tranh; tướng còn lại là ảnh mặt góc vuông đứng so le, chia theo loại thay đổi trên nền nhạt màu loại. Mỗi phần kho một khay với
+  tranh; tướng còn lại là ảnh mặt góc vuông đứng thẳng hàng, chia theo loại thay đổi trên nền nhạt màu loại. Mỗi phần kho một khay với
   hình riêng: trang bị là ô nghiêng, phù hiệu là quả cầu có vành, ngọc là lục giác; lỗi đã sửa là mặt tròn, video là một
-  chồng ảnh. Loại có từ tám tướng chia tiếp theo vai trò. Phần kho trên mười mục chia theo loại và giấu tên; loại có từ
-  hai mươi mục chia tiếp theo nhóm (Công, Phép, Thủ…), mỗi nhóm một cột, nhóm nhỏ xếp chồng ở cột cuối, cấp cao nhất
-  đứng trên và to nhất, mỗi cấp dưới nhỏ hơn một chút. Rê chuột vào biểu tượng thì có thẻ nói loại và nội dung, bấm thì
+  chồng ảnh. Phần kho trên mười mục chia theo loại và giấu tên. Loại nào có từ sáu mục (`GROUPED_FROM`), kể cả loại Mới,
+  chia tiếp theo nhóm: tướng theo vai trò, trang bị theo Công, Phép, Thủ… Tên nhóm đứng trên, sau tên là đường kẻ màu
+  của nhóm chạy hết các mục của nhóm rồi mờ dần (`GroupRail`), như đường kẻ bậc ở trang Trang phục. Loại có từ hai mươi
+  mục kho thì mỗi nhóm một cột, nhóm nhỏ xếp chồng ở cột cuối, cấp cao nhất đứng trên và to nhất, mỗi cấp dưới nhỏ hơn
+  một chút. Rê chuột vào biểu tượng thì có thẻ nói loại và nội dung, bấm thì
   mở tab và tới đúng mục.
 - Thứ tự các mục của một bản (chủ dự án, 25/12/2026; `inPatchOrder` trong `src/lib/patch-order.ts`) giống nhau ở mọi
   bản, mọi tab, danh sách tìm và các cụm tướng ở trang danh sách: trước hết theo loại (ra mắt, dạng mới, mới, làm lại,
   tăng, giảm, điều chỉnh, cân bằng, sửa lỗi, cập nhật, đã gỡ), rồi theo nhóm, rồi cấp cao xuống thấp. Nhóm của tướng là
-  vai trò theo thứ tự của thư viện tướng; tướng có hai vai trò đứng ở vai trò đầu tiên theo thứ tự đó, vì dữ liệu không
-  ghi vai trò nào là chính. Nhóm của trang bị là nhóm cửa hàng, của phù hiệu là hệ, của ngọc là màu (`useArmoryGroups`);
+  vai trò theo thứ tự của thư viện tướng; tướng có hai vai trò đứng ở vai trò trội hơn (`leadRole`). Dữ liệu không ghi vai
+  trò nào là chính, nên đường tướng hay đi quyết định: Đấu sĩ kiêm Sát thủ chỉ đi rừng là Sát thủ (Butterfly), đi đường
+  Caesar là Đấu sĩ (Airi). Ba tướng mà đường đi nói sai được ghi riêng trong `LEAD_ROLES` (Roxie, Wiro là Đỡ đòn, Gildur
+  là Trợ thủ). Nhóm của trang bị là nhóm cửa hàng, của phù hiệu là hệ, của ngọc là màu (`useArmoryGroups`);
   món chưa ra mắt lấy cấp theo cột nó đứng trong cửa hàng. Các mục ngang nhau giữ thứ tự ghi trong Admin.
 - Mỗi tab còn lại một kiểu. Video (`PatchVideos`): video nói cả bản đứng lớn, tối đa bốn video bên cạnh, phần còn lại
   thành kệ; ngày ra mắt là một cổng ngang giữa video sau và trước ngày đó; video của tướng mang mặt tướng. Tướng: từ bốn
   tướng trở lên thì wide có danh sách theo loại dính bên trái (`HeroRail`), mỗi tướng kèm dấu vai trò, sáng tướng đang
-  đọc, bấm tên loại để lọc. Kho: món mới đứng đầu, rồi từng nhóm, món đã gỡ ở cuối;
+  đọc, bấm tên loại để lọc. Kho: món mới đứng đầu (từ sáu món thì nối nhau theo nhóm, mỗi thẻ mang một đoạn đường kẻ
+  của nhóm, tên nhóm lặp lại ở đầu mỗi hàng), rồi từng nhóm, món đã gỡ ở cuối;
   tối đa bốn mục thì mỗi mục một thẻ lớn có hình theo phần, kèm chỉ số và hiệu ứng khi mục mới hoặc chưa có số liệu thay
   đổi. Sửa lỗi: thẻ hai cột, ảnh có dấu tích.
 - Mỗi phần và mỗi mục của một bản có link riêng (ADR-087): rê chuột hay đưa focus vào đầu thẻ thì

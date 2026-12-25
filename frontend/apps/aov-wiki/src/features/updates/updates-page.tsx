@@ -9,6 +9,7 @@ import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, wikiText, useWikiText, type WikiPatch, type WikiSeason } from "../../context/wiki-context"
 import { heroCatalogQuery } from "../../lib/hero-api"
 import { patchPath } from "../../lib/patch-address"
+import { leadRole } from "../../lib/patch-order"
 import { nearestPatch } from "../../lib/patch-places"
 import { patchRelease } from "../../lib/seo/page-meta"
 import { useKeptRows } from "../../lib/use-scroll-memory"
@@ -140,12 +141,13 @@ export function UpdatesPage({ unknown }: { unknown?: string }) {
     const portrait = hero.portrait?.currentVersion?.url
     const image = hero.head?.currentVersion?.url ?? portrait
     // A hero with forms has no face of its own in these lists: its pictures are one form's (ADR-024).
-    const { name, roles } = hero
-    faces.set(hero.id, hero.forms?.length ? { name, roles } : { name, roles, image, portrait })
+    const { name } = hero
+    const role = leadRole(hero)
+    faces.set(hero.id, hero.forms?.length ? { name, role } : { name, role, image, portrait })
     for (const form of hero.forms ?? [])
       faces.set(form.id, {
         name: form.name,
-        roles: form.roles,
+        role: leadRole(form),
         image: form.head?.currentVersion?.url ?? form.portrait?.currentVersion?.url,
         portrait: form.portrait?.currentVersion?.url,
       })

@@ -1,0 +1,35 @@
+/*
+ * A group's name over its entries, with a line in the group's colour over all of them. The entries of a group may stand
+ * under one rail, or each tile carries its own part of the line; the parts then meet across `--rail-gap`.
+ */
+.wiki-patch-group-rail {
+  --rail-line: color-mix(in srgb, var(--rail-tone, var(--aov-muted)) 78%, var(--aov-text));
+  font: var(--wiki-type-category);
+  display: flex;
+  min-width: 0;
+  min-height: 20px;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--aov-text);
+  white-space: nowrap;
+}
+.wiki-patch-group-rail > small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-patch-group-rail::after {
+  height: 2px;
+  min-width: 14px;
+  flex: 1;
+  background: var(--rail-line);
+  opacity: 0.85;
+  content: "";
+}
+.wiki-patch-group-rail[data-joined]::after {
+  margin-left: calc(-1 * var(--rail-gap, 0px));
+}
+.wiki-patch-group-rail[data-tail]::after {
+  background: linear-gradient(90deg, var(--rail-line) 40%, transparent);
+}

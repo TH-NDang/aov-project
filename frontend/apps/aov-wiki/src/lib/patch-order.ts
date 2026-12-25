@@ -1,5 +1,5 @@
 import { changeKindRank } from "@aov/ui/lib/change-kinds"
-import { HERO_ROLES, type HeroRole } from "./hero-classifications.ts"
+import { HERO_ROLES, type HeroPosition, type HeroRole } from "./hero-classifications.ts"
 
 /** Where a change stands among the others of its patch. */
 export interface ChangeStanding {
@@ -12,6 +12,9 @@ export interface ChangeStanding {
   /** Its place among those of its group and tier, such as its row in the shop. */
   place?: number | null
 }
+
+/** From this many entries of one kind on, they stand in groups under the groups' names; fewer only keep their order. */
+export const GROUPED_FROM = 6
 
 const last = Number.MAX_SAFE_INTEGER
 
@@ -41,11 +44,41 @@ export function groupStanding(code: string | null | undefined, order: readonly s
 
 const ROLES = HERO_ROLES.map(({ value }) => value)
 
+/** The roles each lane asks for, the one it asks for most first; the lanes stand in the order they speak for a hero. */
+const LANE_ROLES: readonly (readonly [HeroPosition, readonly HeroRole[]])[] = [
+  ["TOP", ["WARRIOR", "TANK"]],
+  ["JUNGLE", ["ASSASSIN", "WARRIOR"]],
+  ["MID", ["MAGE", "ASSASSIN"]],
+  ["DRAGON", ["MARKSMAN"]],
+  ["SUPPORT", ["TANK", "SUPPORT"]],
+]
+
 /**
- * The role a hero is grouped under: the first of its roles in the order the hero library lists them, since the game
- * data does not say which of two roles is a hero's main one.
+ * Heroes whose lanes speak for the wrong one of their two roles: played in the top lane or the middle at times, but
+ * with the health and armour of the other role.
  */
-export const leadRole = (roles: readonly HeroRole[] | undefined) => ROLES.find((role) => roles?.includes(role))
+const LEAD_ROLES: Readonly<Record<string, HeroRole>> = { gildur: "SUPPORT", roxie: "TANK", wiro: "TANK" }
+
+/** What a hero list or a hero's page says of the parts it plays. */
+export interface PlayedHero {
+  code?: string
+  roles?: readonly HeroRole[]
+  positions?: readonly HeroPosition[]
+}
+
+/**
+ * The role a hero is grouped under. The game data lists two roles side by side without saying which one leads, so the
+ * lanes a hero is played in decide: a warrior and assassin of the jungle is an assassin first, one of the top lane a
+ * warrior. Without lanes it is the first of its roles in the order of the hero library.
+ */
+export function leadRole(hero: PlayedHero | undefined): HeroRole | undefined {
+  const held = ROLES.filter((role) => hero?.roles?.includes(role))
+  if (held.length < 2) return held[0]
+  const known = LEAD_ROLES[hero?.code ?? ""]
+  if (known && held.includes(known)) return known
+  const asked = LANE_ROLES.filter(([lane]) => hero?.positions?.includes(lane)).flatMap(([, roles]) => roles)
+  return asked.find((role) => held.includes(role)) ?? held[0]
+}
 
 /** The place of a role among the roles. */
 export const roleStanding = (role: HeroRole | undefined) => groupStanding(role, ROLES)
