@@ -1,5 +1,6 @@
 import { Fragment, useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
+import { dateFormat } from "@aov/ui/lib/time-zone"
 import { WikiIcon } from "../../components/wiki-icon"
 import { SlideRow } from "../../components/slide-row"
 import { useVideoParam } from "../../components/videos/subject-videos"
@@ -45,9 +46,9 @@ export function PatchVideoTimeline({
   const heading = title ?? text("Video về bản cập nhật", "Videos about this update")
   if (!ordered.length) return null
 
-  const day = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit" })
+  const day = dateFormat(locale, { day: "2-digit", month: "2-digit" })
   // A release known only by its day shows that day as written, whatever the reader's zone.
-  const calendarDay = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", timeZone: "UTC" })
+  const calendarDay = dateFormat(locale, { day: "2-digit", month: "2-digit", timeZone: "UTC" })
   const tag = (video: PublicVideo) =>
     video.subjectKind === "HERO"
       ? (heroName(video.subjectId) ?? purposeLabel(video.purpose, locale))

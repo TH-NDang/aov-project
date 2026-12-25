@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useLocation, useNavigate } from "react-router"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedCount } from "@aov/ui/hooks/use-revealed-rows"
@@ -17,13 +16,17 @@ import { heroesByName, sectionStarts, skinsByName, skinsByPassLevel, skinsByTier
 import { recentSkins, skinsByRelease } from "../../lib/skin-release"
 import { matchesTier, obtainOptions, obtainWays, tierForLabel, tierOptions } from "../../lib/skin-tiers"
 import { marketMark, marketMarksOf } from "../../lib/skin-markets"
-import { SkinPreview, skinId } from "../../components/skin-preview"
+import { sectionMeta } from "../../lib/seo/page-meta"
+import { usePageHead } from "../../lib/seo/use-page-head"
+import { skinMeta } from "../../components/shared-skin"
+import { SkinPreview } from "../../components/skin-preview"
 import { usePassRewardIndex } from "../../components/skin-pass-level"
 import { SkinResults, type SkinListing } from "./skin-results"
 import { SkinMorePlaceholder } from "./skin-loading"
 import { scrollToSection, SkinJumpStrip, useActiveSection } from "./skin-jump"
 import { SkinToolbar } from "./skin-toolbar"
 import type { FilterOption } from "./skin-filters"
+import { useOpenSkin } from "./use-open-skin"
 import { useSkinFilters } from "./use-skin-filters"
 import "./skin-directory.css"
 
@@ -46,8 +49,8 @@ export function SkinDirectory() {
   // of its forms, as in the hero library, since each form holds its own skins; a link naming the hero shows them all.
   const heroCatalog = useQuery(heroCatalogQuery(scope))
   const holders = useMemo(() => formHolders(heroCatalog.data?.items ?? []), [heroCatalog.data])
-  const [selected, setSelected] = useState<SkinEntry | null>(null)
-  const [previewOpen, setPreviewOpen] = useState(false)
+  const viewer = useOpenSkin(query.data?.items)
+  usePageHead(viewer.open ? skinMeta(viewer.open, scope.locale) : sectionMeta("skins", scope.locale))
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const focusNext = useRef<string | null>(null)
   const pendingJump = useRef<string | null>(null)
@@ -122,7 +125,14 @@ export function SkinDirectory() {
           : (heroRows ?? []).flat(),
     [listing, heroRows],
   )
-  const steps = useMemo(() => heroRows ?? [skins], [heroRows, skins])
+  // A link can open a skin that the filters beside it leave out; the reader then steps through its hero's skins.
+  const steps = useMemo(() => {
+    const listed = heroRows ?? [skins]
+    const opened = viewer.shown
+    if (!opened || listed.some((list) => list.includes(opened))) return listed
+    const ofHero = (query.data?.items ?? []).filter((skin) => skin.heroId === opened.heroId)
+    return [...listed, ...groupSkins(ofHero, scope.locale)]
+  }, [heroRows, skins, viewer.shown, query.data, scope.locale])
 
   // A new filter, order or market starts the list again from its first rows.
   const listKey = [listing.kind, hero, tier, obtain, market, view, scope.region, scope.locale].join("|")
@@ -188,33 +198,9 @@ export function SkinDirectory() {
     })
   }
 
-  function open(entry: SkinEntry) {
-    setSelected(entry)
-    setPreviewOpen(true)
-  }
-
-  // A skin picked in the Wiki's search arrives as history state and opens at once, among its hero's skins. The state
-  // is taken out of the entry first, so going back to the page never opens it again.
-  const location = useLocation()
-  const navigate = useNavigate()
-  const arriving = (location.state as { openSkin?: string } | null)?.openSkin
-  const arrived = arriving ? query.data?.items.find((skin) => skinId(skin) === arriving) : undefined
-  useEffect(() => {
-    if (!arriving || (!arrived && !query.isSuccess)) return
-    void navigate(location.pathname + location.search + location.hash, {
-      replace: true,
-      state: null,
-      preventScrollReset: true,
-    })
-    if (arrived) {
-      setSelected(arrived)
-      setPreviewOpen(true)
-    }
-  }, [arriving, arrived, query.isSuccess, navigate, location.pathname, location.search, location.hash])
-
   /** Keeps the card of the skin on show in the page, so closing the viewer can return to it. */
   function show(entry: SkinEntry) {
-    setSelected(entry)
+    viewer.move(entry)
     if (!heroRows) {
       const index = skins.indexOf(entry)
       if (index >= reveal.count) setViewed({ list: listKey, count: index + 1 })
@@ -275,7 +261,7 @@ export function SkinDirectory() {
         (query.isPending ? (
           <SkinReleasesLoading />
         ) : (
-          <SkinReleases skins={recent} onOpen={open} onShowMonths={showMonths} />
+          <SkinReleases skins={recent} onOpen={viewer.show} onShowMonths={showMonths} />
         ))}
       <SkinToolbar
         layout={layout}
@@ -328,7 +314,7 @@ export function SkinDirectory() {
           filters.clear()
         }}
         onFold={setFolded}
-        onOpen={open}
+        onOpen={viewer.show}
       />
       {!query.isPending && skins.length > 0 && (
         <InfiniteScroll
@@ -338,11 +324,12 @@ export function SkinDirectory() {
         />
       )}
       <SkinPreview
-        skin={selected}
+        skin={viewer.shown}
         groups={steps}
-        open={previewOpen}
-        onClose={() => setPreviewOpen(false)}
+        open={!!viewer.open}
+        onClose={viewer.close}
         onMove={show}
+        addressed
       />
     </div>
   )

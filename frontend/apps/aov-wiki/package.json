@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 5173 --strictPort",
-    "build": "tsc -p tsconfig.json && vite build",
+    "build": "tsc -p tsconfig.json && vite build && pnpm run site-cards",
+    "site-cards": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/site-cards.mts",
     "prerender": "node --experimental-strip-types scripts/prerender.mts",
     "preview": "vite preview --port 5173 --strictPort",
     "typecheck": "tsc -p tsconfig.json && tsc -p lint/tsconfig.json",

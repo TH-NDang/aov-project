@@ -19,6 +19,9 @@ Hai tài liệu đi cùng:
 | Chữ chép nguyên văn từ game: mô tả và thẻ của kỹ năng tướng, nhãn bảng thông số theo cấp, mẹo chơi của tướng, tên trang phục, cẩm nang Cờ Liên Quân | Giữ như game viết, kể cả chỗ game viết không đều (`ST gốc`, `H.chiêu: 8s`, `(+100%Công vật lý)`). Chỉ sửa khi đối chiếu ảnh gốc thấy chép sai |
 | Tên riêng trong game: tướng, kỹ năng, trang phục, trang bị, phù hiệu, phụ trợ, chế độ chơi | Giữ tên của game; chỉ chỉnh chính tả và viết hoa theo mục 2.4 và mục 6 |
 
+Mô tả kỹ năng giữ nguyên chữ nhưng được tách thành từng dòng khi hiển thị; quy tắc tách ở mục "Cách trình bày mô tả kỹ
+năng" của `backend/docs/01-BAN-DAC-TA-DU-AN.md`. Không sửa chữ của game để dòng tách đẹp hơn.
+
 Chính tả ở mục 2.4 áp dụng cho mọi loại chữ, vì đó là lỗi gõ chứ không phải cách diễn đạt.
 
 ## 2. Thuật ngữ chuẩn

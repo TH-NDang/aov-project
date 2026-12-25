@@ -129,7 +129,7 @@ test("a warning reads as one sentence in Vietnamese or English", () => {
   const names = { hero: "Lindis", item: () => "Thập tự kiếm", arcana: () => "" }
   assert.equal(buildFitText(warning, names), "Thập tự kiếm cho Công phép, chiêu của Lindis không tăng theo Công phép.")
   assert.equal(
-    buildFitText(warning, names, true),
+    buildFitText(warning, names, "en-US"),
     "Thập tự kiếm gives Ability Power, no skill of Lindis grows with Ability Power.",
   )
 })

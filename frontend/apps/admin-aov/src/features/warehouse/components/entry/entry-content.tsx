@@ -16,6 +16,7 @@ import type { ArmoryEntry } from "../../model/armory-list"
 import { armoryLink } from "../../model/armory-location"
 import type { SecondaryContent } from "../../model/secondary-content"
 import { AdminWarehouseView } from "../catalog/warehouse-view"
+import { ItemOldIcons } from "../items/item-old-icons"
 import { ItemRecipe } from "../items/item-recipe"
 import { SecondaryAttributes } from "../secondary/secondary-attributes"
 import { EnchantmentOrder } from "./enchantment-order"
@@ -167,6 +168,7 @@ function itemParts({ armory, entry, before, change, partProps }: PartProps): { m
         >
           <ItemPositionsView content={content} categories={categories} locale={locale} />
         </EntryPart>
+        <ItemOldIcons id={entry.id} />
       </>
     ),
   }

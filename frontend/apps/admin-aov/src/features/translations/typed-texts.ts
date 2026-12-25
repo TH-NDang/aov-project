@@ -12,6 +12,8 @@ export interface TypedText {
   locale: string
   field: string
   text: string
+  /** The name of a skin in another language that `text` was made from, when no official one exists in this language. */
+  translatedFrom?: string
 }
 export type TypedTexts = ReadonlyMap<string, TypedText>
 

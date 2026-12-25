@@ -141,7 +141,21 @@ test("engages, cooldown resets, summons and form changes are read from the skill
   assert.ok(codes("Lao tới vị trí chỉ định và hất tung những kẻ địch trúng chiêu 1 giây.").includes("ENGAGE"))
   assert.ok(!codes("Lao tới vị trí chỉ định và làm choáng mục tiêu 1 giây.").includes("ENGAGE"), "One target")
   assert.ok(codes("Khi hạ gục tướng địch, hồi chiêu của chiêu này được làm mới.").includes("COOLDOWN_RESET"))
-  assert.ok(!codes("Đánh trúng tướng địch sẽ làm mới chiêu 2.").includes("COOLDOWN_RESET"), "No takedown")
+  for (const text of [
+    "Đánh trúng tướng địch sẽ làm mới chiêu 2.",
+    "Hạ hoặc phụ sẽ lập tức làm mới thời gian hồi tất cả các chiêu.",
+    "Trúng tướng địch thì lập tức được hồi chiêu Dơi địa ngục.",
+    "Nếu tướng địch chết trước khi bị đánh trúng vậy chiêu này sẽ được giảm 80% thời gian hồi chiêu.",
+    "Nếu tất cả mục tiêu đều bị hạ gục thì sẽ được giảm hồi chiêu này 70%.",
+  ])
+    assert.ok(codes(text).includes("COOLDOWN_RESET"), text)
+  for (const text of [
+    "Khi mục tiêu bị hạ sẽ được hoàn lại 40% thời gian hồi chiêu 2.",
+    "Khi kết thúc sẽ nhảy ra khỏi mặt nước và hoàn lại 50% thời gian hồi chiêu.",
+    "Hiệu ứng này sẽ được làm mới vào lúc hồi chiêu cuối.",
+    "Nhận 20% giảm hồi chiêu.",
+  ])
+    assert.ok(!codes(text).includes("COOLDOWN_RESET"), text)
   assert.ok(codes("Triệu hồi 2 phân thân chiến đấu cùng bản thân.").includes("SUMMON"))
   assert.ok(codes("Bản thân hóa thân thành rồng, tăng 20% tốc chạy.").includes("FORM_SHIFT"))
   assert.ok(!codes("Biến hình kẻ địch thành gà trong 1 giây.").includes("FORM_SHIFT"), "Turning an enemy is control")

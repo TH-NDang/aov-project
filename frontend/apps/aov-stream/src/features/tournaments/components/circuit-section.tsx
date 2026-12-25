@@ -1,7 +1,6 @@
 import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { Link } from "react-router"
-import { TierEmblem } from "@aov/ui/components/tier-emblem"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { dayRange } from "../../../components/community-ui"
 import { CompetitionClock, CompetitionLogo, StatusBadge } from "../../../components/competition-card"
@@ -11,11 +10,12 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamName } from "../../../components/team-name"
 import { competitionChampion, mostTitles } from "../../../lib/champion-model"
-import { codeName, competitionStatus, TIER_NAMES } from "../../../lib/competition-model"
+import { competitionStatus } from "../../../lib/competition-model"
 import type { CircuitGroup, SeasonRow } from "../../../lib/directory-model"
 import { seasonName } from "../../../lib/season-name"
 import { useTeamWord } from "../../../lib/use-team-word"
 import { Tip } from "../../../components/stream-tip"
+import { TierMark } from "../../../components/tier-reason"
 import "./circuit-section.css"
 
 /** Seasons a circuit shows before the rest fold away. */
@@ -30,7 +30,6 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
   const teams = view.entrantCount ?? plan.entrants.length
   const won = competitionChampion(view)
   const status = competitionStatus(view.content)
-  const tier = codeName(TIER_NAMES, tournament.tier, text)
   return (
     <Link className="tn-season" to={`/competitions/${view.id}`} data-part={part || undefined}>
       <CompetitionLogo
@@ -40,12 +39,12 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
         circuit={view.content.circuit}
       />
       <span className="tn-season-name">
-        <Tip label={tournament.name} cut>
-          <strong>
-            {eventName(seasonName(tournament.name, within))}
-            {tier && <TierEmblem tier={tournament.tier} size={18} label={tier} />}
-          </strong>
-        </Tip>
+        <strong>
+          <Tip label={tournament.name} cut>
+            <span>{eventName(seasonName(tournament.name, within))}</span>
+          </Tip>
+          <TierMark entry={view} size={18} />
+        </strong>
         <span>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</span>
       </span>
       {won ? (

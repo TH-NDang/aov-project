@@ -1,0 +1,109 @@
+/* A skin's picture and its small parts, shared by the skin library, the viewer and the hero page. */
+.wiki-skin-art {
+  object-fit: cover;
+  object-position: center 15%;
+}
+.wiki-skin-art-head {
+  object-position: center;
+}
+.wiki-skin-art-art {
+  object-position: 60% center;
+}
+/* The game's own tier label, drawn over a corner of the picture. */
+.wiki-skin-badge {
+  position: absolute;
+  z-index: 3;
+  top: 6px;
+  left: 6px;
+  width: 52px;
+  height: 26px;
+  border-radius: 0;
+  object-fit: contain;
+  object-position: left top;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 70%));
+  pointer-events: none;
+}
+.wiki-skin-hero-head {
+  width: var(--skin-head-size, 16px);
+  height: var(--skin-head-size, 16px);
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+/* A skin with no picture: a quiet tile with the hero's face dimmed, so a row of them does not read as broken. */
+.wiki-skin-missing {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 8px 8px 24%;
+  background: var(--aov-surface);
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  text-align: center;
+}
+.wiki-skin-missing[data-preview] {
+  padding-bottom: 8px;
+}
+.wiki-skin-missing .wiki-skin-hero-head {
+  width: min(46%, 96px);
+  height: auto;
+  aspect-ratio: 1;
+  opacity: 0.45;
+  filter: saturate(0.4);
+}
+.wiki-skin-missing-initial {
+  font: 700 1.5rem/1 var(--wiki-font-display);
+  opacity: 0.6;
+}
+
+/* The same picture, blurred and dimmed, fills the sides of a stage when a skin only has a tall portrait. */
+.wiki-skin-preview-backdrop {
+  position: absolute;
+  z-index: 0;
+  inset: -40px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(28px) brightness(0.42);
+}
+.wiki-skin-preview-art {
+  position: relative;
+  z-index: 1;
+  object-fit: contain;
+  object-position: center;
+}
+/* A stage with the shape of the game's wide artwork may let it fill the stage. */
+.wiki-skin-preview-art-art {
+  object-fit: var(--skin-wide-art-fit, contain);
+}
+/* A label in a line of text, such as the tier row of a short look: beside its name, not over a picture's corner. */
+.wiki-skin-badge-inline {
+  position: relative;
+  inset: auto;
+  width: 48px;
+  height: 24px;
+  flex: none;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 50%));
+}
+/* A battle pass label is a link to that pass. */
+.wiki-skin-tier-link {
+  display: inline-flex;
+  /* The label's picture and name stand in the order the label is laid out in. */
+  flex-direction: inherit;
+  min-width: 0;
+  min-height: 32px;
+  align-items: center;
+  gap: 8px;
+  color: var(--aov-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.wiki-skin-tier-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wiki-skin-tier-link > span {
+  white-space: nowrap;
+}

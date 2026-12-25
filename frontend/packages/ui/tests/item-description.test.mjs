@@ -2,10 +2,12 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
   formatItemStatValue,
+  itemEffectFacts,
   itemProfile,
   itemReaderContent,
   parseItemDescription,
 } from "../src/lib/item-description.ts"
+import { registerPhrases } from "../src/lib/phrasebook.ts"
 
 const HOUSE_FORMAT = [
   "+90 Giáp phép",
@@ -166,4 +168,56 @@ test("an English heal over time is healing and a healing cut is not", () => {
 test("an item stat keeps the game's decimal dot and no thousands separator", () => {
   assert.equal(formatItemStatValue({ value: 1200, percent: false }), "+1200")
   assert.equal(formatItemStatValue({ value: 0.5, percent: true }), "+0.5%")
+})
+
+test("Chinese passives are read with their own dash, colon and brackets", () => {
+  registerPhrases("zh-TW", { Armor: "物理防禦", "Movement Speed": "跑速", "Armor Pierce": "物理穿透" })
+  const reading = parseItemDescription(
+    "+225 物理防禦\n\n唯一被動－加速：+60跑速\n\n唯一被動－穿刺：+20%物理穿透（遠程英雄加倍）\n\n唯一被動－恢復：受到傷害時，於2秒內回復4%最大生命。冷卻時間：15秒。\n\n主動－清心：解除自身的所有控制效果。\n\n（大地之力。）",
+    "zh-TW",
+  )
+
+  assert.deepEqual(
+    reading.stats.map(({ key, value, unique, note }) => [key, value, unique, note]),
+    [
+      ["armor", 225, false, null],
+      ["movementSpeed", 60, true, "加速"],
+      ["armorPierce", 20, true, "穿刺, 遠程英雄加倍"],
+    ],
+  )
+  assert.deepEqual(
+    reading.passives.map(({ name, unique, active }) => [name, unique, !!active]),
+    [
+      ["恢復", true, false],
+      ["清心", false, true],
+    ],
+  )
+  assert.deepEqual(reading.notes, ["大地之力。"])
+  assert.equal(itemEffectFacts(reading.passives[0].text).cooldownSeconds, "15")
+  assert.deepEqual(itemProfile(reading).effects, ["heal", "cleanse"])
+})
+
+test("Thai and Indonesian passives give the same reading as the Vietnamese ones", () => {
+  registerPhrases("th-TH", { Armor: "เกราะ" })
+  const thai = parseItemDescription(
+    "+225 เกราะ\n\nติดตัวเฉพาะ – Soul Prison: ความเสียหายจากสกิลจะลดผลการฟื้นฟู HP ของศัตรูลง 40% ซ้อนทับสูงสุด 2 ครั้ง คูลดาวน์: 3 วินาที\n\nใช้งาน – Vanish: เข้าสู่สถานะล่องหน",
+    "th-TH",
+  )
+  const indonesian = parseItemDescription(
+    "+225 Armor\n\nUnique Passive – Soul Prison: Damage dari skill mengurangi efek pemulihan HP musuh sebesar 40%, maksimal 2 stack. Cooldown: 3 detik.\n\nActive – Vanish: Langsung memasuki mode menghilang.",
+    "id-ID",
+  )
+
+  for (const reading of [thai, indonesian]) {
+    assert.equal(reading.stats[0].key, "armor")
+    assert.deepEqual(
+      reading.passives.map(({ name, unique, active }) => [name, unique, !!active]),
+      [
+        ["Soul Prison", true, false],
+        ["Vanish", false, true],
+      ],
+    )
+    assert.deepEqual(itemEffectFacts(reading.passives[0].text), { cooldownSeconds: "3", maxStacks: 2 })
+    assert.deepEqual(itemProfile(reading).effects, ["anti-heal", "stealth"])
+  }
 })

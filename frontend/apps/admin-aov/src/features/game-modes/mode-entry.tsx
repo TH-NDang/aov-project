@@ -22,6 +22,7 @@ import { ModeFacts } from "./mode-facts"
 import { ModeParts } from "./mode-parts"
 import { withoutBlanks } from "./mode-rows"
 import { RevisionBar } from "./revision-bar"
+import { modePictures } from "./mode-pictures"
 import { usePictures } from "./use-pictures"
 import { useRevisionDraft } from "./use-revision-draft"
 import "./mode-entry.css"
@@ -78,7 +79,8 @@ export function ModeEntry({
 
   const shown = older ? past.data : mode
   const content = older ? past.data?.content : draft.content
-  const { pictureOf, keep } = usePictures(shown?.images)
+  const kept = usePictures(shown?.images)
+  const { pictureOf, keep } = kept
   const revision = shown?.revision ?? mode.revision
   const canEdit = canWrite && !older && !draft.busy
   const change = canEdit ? draft.patch : undefined
@@ -189,7 +191,7 @@ export function ModeEntry({
               id={id}
               content={content}
               saved={shown?.content ?? content}
-              pictureOf={pictureOf}
+              pictures={modePictures(kept)}
               guide={summary?.guide}
               map={summary?.map}
               onChange={change}

@@ -5,16 +5,16 @@
  */
 import { createCanvas, type Image, type SKRSContext2D } from "@napi-rs/canvas"
 import { SHARE_CARD, type EntryCard } from "../../src/lib/share-cards.ts"
-import { SITE_NAME } from "../../src/lib/seo/page-meta.ts"
 import { circle, fitText, font, JPEG_QUALITY, NIGHT, SOFT, TEXT, tile, wrapText } from "./canvas.mts"
+import { drawBrand } from "./brand.mts"
 import type { PictureReader } from "./pictures.mts"
 
 const { width: WIDTH, height: HEIGHT } = SHARE_CARD
 const ICON = { x: 96, size: 360 }
 const WORDS = { x: 540, width: 1200 - 540 - 80 }
-const MARK = 40
 
-export async function drawEntry(card: EntryCard, picture: PictureReader, mark: Image | null = null): Promise<Buffer> {
+/** Draws the card as a JPEG; `logo` is the Wiki's, drawn with its name in the corner. */
+export async function drawEntry(card: EntryCard, picture: PictureReader, logo: Image | null = null): Promise<Buffer> {
   const canvas = createCanvas(WIDTH, HEIGHT)
   const context = canvas.getContext("2d")
   context.imageSmoothingEnabled = true
@@ -79,11 +79,8 @@ export async function drawEntry(card: EntryCard, picture: PictureReader, mark: I
     context.fillText(line, WORDS.x, y)
   }
 
-  // The Wiki's mark and name in the corner, as the build card names the site when it has no hero.
-  if (mark) context.drawImage(mark, WORDS.x, HEIGHT - 60 - MARK + 8, MARK, MARK)
-  context.fillStyle = SOFT
-  context.font = font(600, 26)
-  context.fillText(SITE_NAME, WORDS.x + (mark ? MARK + 14 : 0), HEIGHT - 60)
+  // The Wiki's logo and name in the corner, as its header shows them.
+  drawBrand(context, logo, WORDS.x, HEIGHT - 60, 26)
   return canvas.encode("jpeg", JPEG_QUALITY)
 }
 

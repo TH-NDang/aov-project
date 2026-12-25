@@ -1,3 +1,4 @@
+import { localeText } from "@aov/ui/lib/locale-text"
 import { useEffect, useSyncExternalStore } from "react"
 import { createAccountPreference } from "@aov/ui/lib/account-preference"
 import { usableLocale } from "@aov/ui/lib/time-zone"
@@ -27,7 +28,7 @@ export const isCommonCurrency = (value: unknown) =>
 /** The code with its market, short enough for a settings row, or the code alone outside the common list. */
 export function currencyLabel(code: string, locale = "vi-VN") {
   const known = COMMON_CURRENCIES.find((currency) => currency.code === code)
-  return known ? `${code} (${locale.startsWith("en") ? known.en : known.vi})` : code
+  return known ? `${code} (${localeText(locale)(known.vi, known.en)})` : code
 }
 
 let deviceChoice: string | undefined

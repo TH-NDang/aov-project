@@ -1,8 +1,10 @@
 import { ARCANA_PAGE_TIER } from "@aov/ui/lib/arcana-page"
 import { localeText } from "@aov/ui/lib/locale-text"
+import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { warehouseName, type WarehouseContents } from "@aov/ui/lib/warehouse-content"
 import { buildHref, buildPath, writeBuildItems, type BuildQuery } from "../../../lib/build-address.ts"
 import { buildMeta, sectionMeta, type PageMeta } from "../../../lib/seo/page-meta.ts"
+import { cardLocale } from "../../../lib/share-cards.ts"
 import { byColor, readArcanaPage, writeArcanaPage, type PageArcana } from "./arcana-page-model.ts"
 import { readBuildItems, setIdsOf } from "./build-model.ts"
 import { pathItemsOf, readBuildPath, writeBuildPath } from "./build-path.ts"
@@ -114,7 +116,7 @@ export function sharedBuildPicture(build: SharedBuild, prefix: string) {
  * show text and for readers who cannot see the picture. The path keeps the build, unlike other pages: Facebook reads
  * the preview again from `og:url`, and without the build there it would show the hero's empty page.
  */
-export function sharedBuildMeta(build: SharedBuild, locale: string, prefix: string): PageMeta {
+export function sharedBuildMeta(build: SharedBuild, locale: string): PageMeta {
   const text = localeText(locale)
   const page = build.hero ? buildMeta(build.hero, locale) : sectionMeta("builds", locale)
   const names = (pieces: readonly (SharedPiece | null)[]) => pieces.flatMap((piece) => piece?.name ?? []).join(", ")
@@ -131,7 +133,7 @@ export function sharedBuildMeta(build: SharedBuild, locale: string, prefix: stri
     description: parts.flatMap(([part, named]) => (named ? [`${part}: ${named}.`] : [])).join(" "),
     path: buildHref(build.hero?.code, build.query),
     image: {
-      url: sharedBuildPicture(build, prefix),
+      url: sharedBuildPicture(build, wikiPrefix(cardLocale(locale))),
       ...SHARED_BUILD_CARD,
       type: "image/jpeg",
       alt: heading,

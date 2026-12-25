@@ -12,15 +12,15 @@ import {
   type SharedBuild,
   type SharedPiece,
 } from "../../src/features/warehouse/build/shared-build.ts"
-import { SITE_NAME } from "../../src/lib/seo/page-meta.ts"
 import { circle, fitText, font, JPEG_QUALITY, label, LINE, NIGHT, SOFT, TEXT, tile } from "./canvas.mts"
+import { drawLogo, drawWordmark } from "./brand.mts"
 import type { PictureReader } from "./pictures.mts"
 
 const { width: WIDTH, height: HEIGHT } = SHARED_BUILD_CARD
 
 /** The hero's portrait fills the left of the card and fades into the page's color before the build starts. */
 const ART = { width: 402, fadeFrom: 270 }
-const MARK = 208
+const LOGO = 208
 /** Two columns: items over enchantments, the talent over the arcana. */
 const LEFT = 436
 const RIGHT = 956
@@ -33,12 +33,12 @@ const ENCHANTMENT = { y: 438, size: 84, gap: 10, branch: 3, between: 30 }
 const TALENT = 112
 const ARCANA_Y = 232
 
-/** Draws the card as a JPEG; `mark` is the Wiki's own mark, which stands where a build of no hero has no artwork. */
+/** Draws the card as a JPEG; `logo` is the Wiki's, which stands with its name where a build of no hero has no art. */
 export async function drawBuild(
   build: SharedBuild,
   locale: string,
   picture: PictureReader,
-  mark: Image | null = null,
+  logo: Image | null = null,
 ): Promise<Buffer> {
   const text = localeText(locale)
   const canvas = createCanvas(WIDTH, HEIGHT)
@@ -59,7 +59,7 @@ export async function drawBuild(
     load(build.spell?.icon),
   ])
 
-  if (!build.hero && mark) context.drawImage(mark, (ART.width - MARK) / 2, 150, MARK, MARK)
+  if (!build.hero && logo) drawLogo(context, logo, (ART.width - LOGO) / 2, 150, LOGO)
   drawHero(context, build, art, text("Build", "Build"))
 
   label(context, text("Trang bị", "Items"), LEFT, TOP)
@@ -85,9 +85,11 @@ function drawHero(context: SKRSContext2D, build: SharedBuild, art: Image | null,
     fade(context, context.createLinearGradient(0, HEIGHT - 280, 0, HEIGHT), "94%")
   }
   context.textAlign = "left"
-  context.fillStyle = SOFT
-  context.font = font(600, 26)
-  context.fillText(build.hero ? word : SITE_NAME, 40, HEIGHT - 108)
+  if (build.hero) {
+    context.fillStyle = SOFT
+    context.font = font(600, 26)
+    context.fillText(word, 40, HEIGHT - 108)
+  } else drawWordmark(context, 40, HEIGHT - 108, 28)
   context.fillStyle = TEXT
   const name = build.hero?.name ?? word
   fitText(context, name, 700, 64, LEFT - 80)

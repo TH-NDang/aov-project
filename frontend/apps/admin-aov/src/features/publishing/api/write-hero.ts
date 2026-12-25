@@ -1,6 +1,7 @@
 import type { createPublishingApi } from "@/lib/api/publishing-api"
 import type { Cause, Content, HeroNotes, Revision, Section } from "@/lib/hero-types"
 import { publishOwn, standing, type SavedTo } from "@/lib/version-writes"
+import type { PublicationOverview } from "./publication-overview"
 
 export type HeroWrites = Pick<
   ReturnType<typeof createPublishingApi>,
@@ -20,10 +21,10 @@ interface HeroChange {
 export async function writeHero(
   api: HeroWrites,
   heroId: string,
-  { cause, note }: { cause: Cause; note: string },
+  { cause, note, patches }: { cause: Cause; note: string; patches: PublicationOverview },
   change: (content: Content) => HeroChange,
 ): Promise<SavedTo> {
-  const { published, draft: open } = standing(await api.revisions(heroId))
+  const { published, draft: open } = standing(await api.revisions(heroId), patches)
   const { content } = await api.read(heroId, (open ?? published).id)
   const { sections, notes = [] } = change(content)
   let draft: Revision = open ?? (await api.fork(published, cause, null))

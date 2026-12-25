@@ -1,9 +1,15 @@
 package com.wikiaov.patch;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BinaryOperator;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -44,10 +50,39 @@ public final class ReachedPatches {
             return false;
         }
 
-        return patchVariantId == null || ordinal(patchVariantId) <= latest;
+        return ordinal(patchVariantId) <= latest;
     }
 
-    private long ordinal(UUID patchVariantId) {
+    /**
+     * The revision readers have now of every entry, by entry code: the latest reached patch of its ruleset that holds
+     * one, and the last one published there. An entry only a later patch brings, as one still on the test server does
+     * (ADR-052), is answered with the newest revision it has.
+     */
+    public <R extends PublishedRevision> List<R> current(Collection<R> published) {
+        Comparator<R> reached = Comparator
+                .comparing(r -> reached(r.getRulesetId(), r.getEffectiveFromPatchVariantId()));
+        // Patches are ordered within a ruleset only; between rulesets the last publication wins.
+        var newest = reached.thenComparingLong(r -> ordinal(r.getEffectiveFromPatchVariantId()))
+                .thenComparingLong(PublishedRevision::getPublicationSequence);
+        var played = reached.thenComparing(PublishedRevision::getPublishedAt);
+
+        record Entry(
+                UUID ownerId,
+                UUID rulesetId
+        ) {
+        }
+        var byRuleset = published.stream().collect(Collectors.toMap(r -> new Entry(r.getOwnerId(), r.getRulesetId()),
+                Function.identity(), BinaryOperator.maxBy(newest)));
+        return byRuleset.values().stream()
+                .collect(Collectors.toMap(PublishedRevision::getOwnerId, Function.identity(),
+                        BinaryOperator.maxBy(played)))
+                .values().stream().sorted(Comparator.comparing(PublishedRevision::getCode)).toList();
+    }
+
+    private long ordinal(@Nullable UUID patchVariantId) {
+        if (patchVariantId == null) {
+            return 0;
+        }
         return ordinals.computeIfAbsent(patchVariantId, id -> contexts.variant(id).rulesetOrdinal());
     }
 }

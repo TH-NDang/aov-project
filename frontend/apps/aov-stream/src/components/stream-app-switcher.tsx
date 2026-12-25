@@ -23,7 +23,7 @@ export function StreamAppSwitcher({ wikiUrl }: { wikiUrl: string }) {
   if (mobile)
     return (
       <span className="public-app-theme stream-brand-wordmark" data-product="stream">
-        <PublicAppWordmark product="Stream" size="small" />
+        <PublicAppWordmark product="stream" size="small" />
       </span>
     )
 
@@ -35,7 +35,7 @@ export function StreamAppSwitcher({ wikiUrl }: { wikiUrl: string }) {
         data-product="stream"
         aria-label={text("Chọn ứng dụng — AOV Stream", "Choose application — AOV Stream")}
       >
-        <PublicAppWordmark product="Stream" />
+        <PublicAppWordmark product="stream" />
         <span className="public-app-chevron">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path

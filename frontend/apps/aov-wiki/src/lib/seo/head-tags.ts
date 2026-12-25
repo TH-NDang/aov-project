@@ -1,3 +1,4 @@
+import { hreflangOf } from "@aov/ui/lib/wiki-routes"
 import { LOGO_IMAGE, SITE_NAME, type PageMeta } from "./page-meta.ts"
 
 export interface HeadTag {
@@ -38,7 +39,8 @@ function named(name: string, content: string): HeadTag {
 
 /**
  * Schema.org data for search results: the site and its publisher on the home page, the breadcrumb trail on every page
- * below it, and the date of an article that has one. Nothing for a page that must not be indexed.
+ * below it, the other names of what a page is about, and the date of an article that has one. Nothing for a page that
+ * must not be indexed.
  */
 export function structuredData(meta: PageMeta, siteUrl: string | null) {
   if (!siteUrl || meta.noindex) return null
@@ -74,6 +76,15 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
         item: `${siteUrl}${crumb.path}`,
       })),
     })
+  if (meta.about)
+    graph.push({
+      "@type": "WebPage",
+      "@id": canonical,
+      url: canonical,
+      name: meta.heading,
+      inLanguage: meta.locale,
+      about: { "@type": "Thing", name: meta.about.name, alternateName: meta.about.alternateNames },
+    })
   if (meta.type === "article" && meta.published) {
     const image = meta.image && absoluteUrl(meta.image.url, siteUrl)
     graph.push({
@@ -93,9 +104,6 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")
 }
 
-/** The language of an hreflang link: the Wiki has one page per language, not per country. */
-const hreflang = (locale: string) => locale.split("-")[0]
-
 /**
  * The page in each indexed language, the page itself included, and the Vietnamese one for readers of any other language
  * (ADR-039). Only a static page lists them: it knows every language's page.
@@ -108,7 +116,7 @@ function alternateTags(meta: PageMeta, siteUrl: string): HeadTag[] {
   })
   const fallback = meta.alternates.find((alternate) => alternate.locale === "vi-VN") ?? meta.alternates[0]
   return [
-    ...meta.alternates.map((alternate) => link(hreflang(alternate.locale), alternate.path)),
+    ...meta.alternates.map((alternate) => link(hreflangOf(alternate.locale), alternate.path)),
     link("x-default", fallback.path),
   ]
 }

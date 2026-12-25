@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { groupedRules, modeDurationText, modeMetaFacts, modeMissingParts, ruleBlocks } from "../src/lib/game-mode.ts"
+import { modeDurationText, modeMetaFacts, modeMissingParts, namedGroups, ruleBlocks } from "../src/lib/game-mode.ts"
 
 test("a mode's length reads as a range, one number when both ends match, and nothing when unrecorded", () => {
   assert.equal(modeDurationText({ minMinutes: 20, maxMinutes: 30 }), "20–30 phút")
@@ -29,10 +29,25 @@ test("rule bodies split into paragraphs and lists, and rules keep their groups i
     { group: "A", title: "3" },
   ]
   assert.deepEqual(
-    groupedRules(rules).map(({ group, rules }) => [group, rules.map((rule) => rule.title)]),
+    namedGroups(rules, (rule) => rule.group).map(({ name, entries }) => [name, entries.map((rule) => rule.title)]),
     [
       ["A", ["1", "3"]],
       ["", ["2"]],
+    ],
+  )
+})
+
+test("a badge belongs to the group its entry names, and one without a name stays apart", () => {
+  const badges = [
+    { name: "Lửa", section: "Phù hiệu" },
+    { name: "Găng", section: null },
+    { name: "Băng", section: "Phù hiệu" },
+  ]
+  assert.deepEqual(
+    namedGroups(badges, (badge) => badge.section).map(({ name, entries }) => [name, entries.length]),
+    [
+      ["Phù hiệu", 2],
+      ["", 1],
     ],
   )
 })

@@ -5,14 +5,14 @@ import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
 import { cn } from "@aov/ui/lib/utils"
-import { wikiEntryPath, wikiPageUrl, type WikiLocale, type WikiSlugKind } from "@aov/ui/lib/wiki-routes"
+import { wikiEntryPath, wikiPageUrl, type AddressLocale, type WikiSlugKind } from "@aov/ui/lib/wiki-routes"
 import { useSession } from "@/app/auth/auth-gate"
 import { publicSlugApi, publicSlugKeys, publicSlugsQuery, SLUG_PERMISSION, type PublicSlugRow } from "./public-slug-api"
 import { SLUG_MAX_LENGTH, slugErrorMessage, slugProblem } from "./public-slug-model"
 
 const WIKI_URL = publicSiteUrl(import.meta.env?.VITE_WIKI_URL, 5173, window.location.origin)
 
-const LANGUAGES: Record<WikiLocale, string> = { "vi-VN": "Tiếng Việt", "en-US": "English" }
+const LANGUAGES: Record<AddressLocale, string> = { "vi-VN": "Tiếng Việt", "en-US": "English" }
 
 /**
  * The entry's address on the Wiki in each language (ADR-039). A change takes effect at once, with no draft; the

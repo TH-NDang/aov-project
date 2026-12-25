@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { before, beforeEach, test } from "node:test"
 import { act } from "react"
 import type { CoverageEntry, TranslationArea } from "../src/features/translations/translation-model"
+import { catalogOverview } from "./fixtures/catalog-overview"
 import { button, choose, click, flush, QuietResizeObserver, render, type, waitFor, withDom } from "./fixtures/dom"
 import { fakeBackend, json, page, type ApiRequest } from "./fixtures/network"
 import { sessionRoutes, signIn } from "./fixtures/session"
@@ -37,6 +38,7 @@ const version = (id: string, state: string, at: string | null) => ({
 
 let versions: ReturnType<typeof version>[]
 const answer = ({ method, pathname }: ApiRequest) => {
+  if (pathname === "/admin/publication-overview") return json(catalogOverview)
   if (pathname === "/admin/translation-coverage")
     return json({
       locales: ["vi-VN"],
@@ -199,4 +201,36 @@ test("what is typed for one language stays while another one is looked at", asyn
 
   await choose(language, "en-US")
   assert.equal(boxes()[0]!.value, "White Kimono")
+})
+
+const choosing = (file: object) =>
+  act(async () => {
+    const input = document.querySelector<HTMLInputElement>('input[aria-label="Tệp bản dịch"]')!
+    const files = [new File([JSON.stringify(file)], "ban-dich.json", { type: "application/json" })]
+    Object.defineProperty(input, "files", { configurable: true, value: files })
+    input.dispatchEvent(new window.Event("change", { bubbles: true }))
+  })
+
+test("a file fills the boxes of its language and is saved like typed text", async () => {
+  await open("/translations?area=HERO_SKIN")
+
+  await choosing({
+    locale: "th-TH",
+    entries: [
+      {
+        area: "HERO_SKIN",
+        code: "airi",
+        part: "white",
+        texts: { name: { source: "Bạch Kiemono", text: "กิโมโนขาว" } },
+      },
+      { area: "HERO_SKIN", code: "airi", part: "bride", texts: { name: { source: "Cô dâu cũ", text: "เจ้าสาว" } } },
+    ],
+  })
+
+  await waitFor(() => status() === "1 bản dịch chưa lưu")
+  assert.equal(document.querySelector<HTMLSelectElement>('select[aria-label="Dịch sang"]')!.value, "th-TH")
+  assert.deepEqual(
+    boxes().map(({ value }) => value),
+    ["กิโมโนขาว", "", ""],
+  )
 })

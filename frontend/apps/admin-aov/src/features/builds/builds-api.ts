@@ -48,7 +48,10 @@ export interface Build {
 export interface BuildHero {
   heroId: string
   heroCode: string | null
+  /** What the game of that region writes, so Chinese characters in the Taiwanese one. */
   nameOnScreen: string
+  /** The Wiki's own name of the hero, put in by `namedLikeWiki`. */
+  wikiName?: string
   captureOrder: number
   result: CaptureResult
   builds: Build[]

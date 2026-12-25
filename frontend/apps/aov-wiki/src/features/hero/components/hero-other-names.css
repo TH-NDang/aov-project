@@ -1,0 +1,16 @@
+/* The hero's other names on one quiet line under the epithet; it wraps between names, never inside one. */
+.wiki-hero-other-names {
+  font: var(--wiki-type-meta);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  margin: 2px 0 0;
+  color: var(--aov-text-soft);
+  text-shadow: 0 1px 8px #080b1299;
+}
+.wiki-hero-other-names > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

@@ -2,7 +2,6 @@ import { useEffect, useMemo } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
@@ -60,7 +59,7 @@ export default function BuildPage() {
     } as unknown as SharedCatalog
     const owner = hero ? { code: hero.code, name: hero.name, art: hero.portrait?.currentVersion?.url } : null
     const build = readSharedBuild(query, entries, owner, locale)
-    return isEmptyBuild(build.query) ? null : sharedBuildMeta(build, locale, wikiPrefix(locale))
+    return isEmptyBuild(build.query) ? null : sharedBuildMeta(build, locale)
     // The query is read anew on every render, so its parts stand for it.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the parts of the query are its whole value
   }, [catalog, hero, heroCode, locale, query.items, query.path, query.set, query.slots, query.spell])

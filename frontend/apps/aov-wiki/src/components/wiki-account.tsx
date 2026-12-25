@@ -3,6 +3,7 @@ import { WikiIcon } from "./wiki-icon"
 import { Link, useNavigate } from "react-router"
 import { PublicAccountSummary } from "@aov/ui/components/public-account-menu"
 import { publicAuthError } from "@aov/ui/lib/public-auth"
+import { WIKI_LOCALES } from "@aov/ui/lib/wiki-routes"
 import { useWikiContext, wikiText } from "../context/wiki-context"
 import { WikiHeader } from "./wiki-header"
 import { signIn, signOut, completeLogin, useWikiSession } from "../lib/wiki-auth"
@@ -23,11 +24,7 @@ export function WikiAccountMenu() {
     product: "wiki" as const,
     locale,
     onLocaleChange: setLocale,
-    // vi-only: each language is named in its own language.
-    languages: [
-      { code: "vi-VN", name: "Tiếng Việt" },
-      { code: "en-US", name: "English" },
-    ],
+    languages: WIKI_LOCALES.map(({ locale: code, name }) => ({ code, name })),
     name: session.status === "authenticated" ? session.name : undefined,
     loading: session.status === "loading",
     onSignIn: () => signIn(),

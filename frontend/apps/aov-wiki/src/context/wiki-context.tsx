@@ -76,13 +76,12 @@ export type CatalogContextResponse = {
   current?: { rulesetId?: string | null; seasonId?: string | null; patchVariantId?: string | null }
 }
 
-const UI_LANGUAGES = new Set(["vi-VN", "en-US"])
 export const wikiText = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
 function normalizeOptions(value: CatalogContextResponse): WikiOptions {
   return {
     regions: value.regions,
-    languages: value.locales.filter((language) => UI_LANGUAGES.has(language.code)),
+    languages: value.locales.filter((language) => isWikiLocale(language.code)),
     seasons: value.seasons.map((season) => ({
       id: season.id,
       code: season.code,

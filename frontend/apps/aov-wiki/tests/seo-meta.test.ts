@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { absoluteUrl, applyPageHead, headTags } from "../src/lib/seo/head-tags.ts"
+import { absoluteUrl, applyPageHead, headTags, structuredData } from "../src/lib/seo/head-tags.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
 import {
   clampDescription,
@@ -16,6 +16,7 @@ import {
   warehouseEntryMeta,
 } from "../src/lib/seo/page-meta.ts"
 import { localizedPageMeta } from "../src/lib/seo/localized-meta.ts"
+import { loadPhrases } from "../src/locales/index.ts"
 import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
 
 const SITE = "https://wiki.example.test"
@@ -92,6 +93,25 @@ test("a hero with a published build is titled by what readers search for", () =>
   assert.equal(heroMeta({ ...hero, hasBuild: true, summary: "" }, "vi-VN").description.includes("lên đồ"), true)
 })
 
+test("a renamed hero is still found by the old name, and by the names of other markets", () => {
+  const otherNames = { known: ["Batman", "Dơi"], elsewhere: [{ locale: "zh-TW", market: "TW", name: "凱恩" }] }
+  const renamed = { ...hero, name: "Kaine", hasBuild: true, otherNames }
+  const meta = heroMeta(renamed, "vi-VN")
+  assert.equal(meta.title, "Kaine (Batman) Liên Quân: lên đồ, bảng ngọc, kỹ năng | AOV WiKi")
+  assert.match(meta.description, /^Kaine \(Batman\) — Ninja rồng: tướng/)
+  assert.equal(meta.breadcrumbs?.at(-1)?.name, "Kaine")
+
+  const page = JSON.parse(structuredData(meta, SITE)!)["@graph"].find(
+    (node: { "@type": string }) => node["@type"] === "WebPage",
+  )
+  assert.deepEqual(page.about, { "@type": "Thing", name: "Kaine", alternateName: ["Batman", "Dơi", "凱恩"] })
+
+  // A name of another market alone changes no title, and a form keeps its role in the brackets.
+  assert.match(heroMeta({ ...renamed, otherNames: { ...otherNames, known: [] } }, "vi-VN").title, /^Kaine Liên Quân/)
+  const form = { key: "mid", label: "Pháp sư", isDefault: false }
+  assert.match(heroMeta({ ...renamed, form }, "vi-VN").title, /^Kaine \(Pháp sư\) Liên Quân/)
+})
+
 test("a preview card names the site as the style guide writes it", () => {
   assert.equal(attribute(headTags(heroMeta(hero, "en-US"), SITE), "og:site_name"), "AOV WiKi")
 })
@@ -156,11 +176,10 @@ test("a page that shows another language's text stays out of the index", () => {
 
 test("library pages take their description from the address alone", () => {
   assert.equal(libraryPageMeta("/hero", "vi-VN")?.title, "Tướng Liên Quân Mobile | AOV WiKi")
-  assert.equal(libraryPageMeta("/skins", "vi-VN")?.path, "/skins")
   assert.equal(libraryPageMeta("/warehouse", "vi-VN")?.path, "/warehouse/items")
   assert.equal(libraryPageMeta("/warehouse/spells", "vi-VN")?.title, "Phụ trợ Liên Quân Mobile | AOV WiKi")
-  for (const detail of ["/hero/airi", "/warehouse/items/ao-choang", "/terms/giap", "/updates/2026-10-30", "/"])
-    assert.equal(libraryPageMeta(detail, "vi-VN"), null)
+  const described = ["/hero/airi", "/skins", "/warehouse/items/ao-choang", "/terms/giap", "/updates/2026-10-30", "/"]
+  for (const detail of described) assert.equal(libraryPageMeta(detail, "vi-VN"), null)
 })
 
 test("every section has its own title and description in both languages", () => {
@@ -218,6 +237,13 @@ const structured = (meta: Parameters<typeof headTags>[0]) => {
   const script = headTags(meta, SITE).find(({ tag }) => tag === "script")
   return script?.text ? (JSON.parse(script.text) as { "@graph": Record<string, unknown>[] })["@graph"] : []
 }
+
+test("a title follows the order of words of its language, with a capital first", async () => {
+  await Promise.all([loadPhrases("zh-TW"), loadPhrases("th-TH"), loadPhrases("id-ID")])
+  assert.equal(sectionMeta("terms", "id-ID").title, "Daftar istilah Arena of Valor | AOV WiKi")
+  assert.equal(sectionMeta("terms", "th-TH").title, "คำศัพท์ RoV | AOV WiKi")
+  assert.equal(sectionMeta("terms", "zh-TW").title, "傳說對決用語表 | AOV WiKi")
+})
 
 test("the home page describes the site and its publisher for search results", () => {
   const types = structured(homeMeta("vi-VN")).map((node) => node["@type"])

@@ -9,6 +9,7 @@
  * damage more than with ability power. Supports may go magic whatever their kit. Items bought for their effect, such
  * as an invulnerability active, are never judged by their stats. frontend/docs/LUAT-BUILD.md tells the rules in words.
  */
+import { localeText } from "@aov/ui/lib/locale-text"
 import { itemStatDefinitionByCode, type ItemEffectGameplay } from "@aov/ui/lib/item-description"
 import type { WarehouseStat } from "@aov/ui/lib/warehouse-content"
 
@@ -252,9 +253,9 @@ export interface FitNames {
   arcana: (code: string) => string
 }
 
-function statName(stat: string, english: boolean) {
+function statName(stat: string, locale: string) {
   const definition = itemStatDefinitionByCode(stat)
-  return definition ? (english ? definition.en : definition.vi) : stat
+  return definition ? localeText(locale)(definition.vi, definition.en) : stat
 }
 
 const REASONS: Record<FitReason, (hero: string) => { vi: string; en: string }> = {
@@ -281,9 +282,10 @@ const SPELL_TEXTS = {
   JUNGLE_SUPPORT: { vi: "Có cả trang bị đi rừng lẫn trợ thủ.", en: "Both a jungle and a support item." },
 }
 
-/** The warning in one short sentence, in Vietnamese or English. */
-export function buildFitText(warning: BuildFitWarning, names: FitNames, english = false): string {
-  const pick = (text: { vi: string; en: string }) => (english ? text.en : text.vi)
+/** The warning in one short sentence, in the language of `locale`. */
+export function buildFitText(warning: BuildFitWarning, names: FitNames, locale = "vi-VN"): string {
+  const text = localeText(locale)
+  const pick = (words: { vi: string; en: string }) => text(words.vi, words.en)
   switch (warning.kind) {
     case "REPEATED": {
       const { count } = warning
@@ -296,7 +298,7 @@ export function buildFitText(warning: BuildFitWarning, names: FitNames, english 
     case "ITEM":
     case "ARCANA": {
       const name = warning.kind === "ITEM" ? names.item(warning.code) : names.arcana(warning.code)
-      const stat = statName(warning.stat, english)
+      const stat = statName(warning.stat, locale)
       const reason = pick(REASONS[warning.reason](names.hero))
       // An arcana is often named after its stat already, so the stat is not said twice.
       if (name.toLocaleLowerCase().includes(stat.toLocaleLowerCase())) return `${name}: ${reason}.`
