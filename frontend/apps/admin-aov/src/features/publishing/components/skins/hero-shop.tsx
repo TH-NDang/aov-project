@@ -18,8 +18,6 @@ import {
   publishingKeys,
 } from "@/lib/api/publishing-api"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
-import { captureGroupKeys } from "../../model/captures/patch-capture-model"
-import { PatchCaptureLink } from "../captures/patch-capture-panel"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { marketName } from "@aov/ui/lib/locale-text"
 import { NativeSelect } from "@/components/native-select"
@@ -177,25 +175,19 @@ function MarketPricePanel({
     event.preventDefault()
     save.mutate()
   }
-  const actions = (
-    <span className="inline-flex shrink-0 items-center">
-      {/* The screenshots kept so far are of the Vietnamese shop. */}
-      {market === HOME_MARKET && <PatchCaptureLink groupKey={captureGroupKeys.shopPrice} name="giá tướng" />}
-      {canWrite && !editing && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-7 shrink-0"
-          aria-label="Chỉnh sửa giá tướng"
-          data-direct-edit
-          title="Chỉnh sửa giá tướng"
-          onClick={open}
-        >
-          <Pencil className="size-3.5" />
-        </Button>
-      )}
-    </span>
+  const actions = canWrite && !editing && (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="size-7 shrink-0"
+      aria-label="Chỉnh sửa giá tướng"
+      data-direct-edit
+      title="Chỉnh sửa giá tướng"
+      onClick={open}
+    >
+      <Pencil className="size-3.5" />
+    </Button>
   )
   const stateOf = (code: ShopMarket): MarketState | undefined => {
     if (!shop.data) return undefined
@@ -451,12 +443,6 @@ export const skinAcquisitionDraft = (value?: SkinAcquisition): SkinAcquisitionDr
 
 export const skinDraftChanged = (draft: SkinAcquisitionDraft, value?: SkinAcquisition) =>
   JSON.stringify(draft) !== JSON.stringify(skinAcquisitionDraft(value))
-
-/** The list price a shop card shows, as read off the screenshot; events and locked cards have none. */
-export function readingVoucherPrice(reading: string | undefined) {
-  const list = /^([\d.]+) quân huy/.exec(reading ?? "")?.[1]
-  return list ? Number(list.replaceAll(".", "")) : null
-}
 
 /**
  * How a skin is obtained, written straight on the tab with its dated steps below. A new date adds a step and keeps the
@@ -757,7 +743,7 @@ export function SkinAcquisitionSummary({
           Chưa rõ cách nhận
         </FilterTab>
       </FilterTabs>
-      {/* Beside the screenshot panel this line would push the form down, and the form matters more there. */}
+      {/* On a narrow column this line would push the form down, and the form matters more there. */}
       <p className="type-meta hidden flex-wrap items-center gap-x-3 gap-y-1 @min-[640px]/skin-tab:flex">
         {parts
           .filter(([, value]) => value > 0)

@@ -17,7 +17,6 @@ import {
   heroListLocation,
   heroLocationId,
   heroPageLocation,
-  heroSourceLocation,
   patchHeroLocation,
   readHeroListLocation,
   readHeroLocation,
@@ -59,20 +58,6 @@ test("a blocker opens its draft on the part to fix, and a patch blocker names no
     Object.fromEntries(new URL(heroFixLocation("airi", "draft-1", "PATCH"), "http://localhost").searchParams),
     { revision: "draft-1", view: "overview", fix: "PATCH" },
   )
-})
-
-test("a missing source image opens its hero where that data is shown", () => {
-  const read = (address: string) => Object.fromEntries(new URL(address, "http://localhost").searchParams)
-  assert.deepEqual(read(heroSourceLocation("airi", "draft-1", { area: "SKILL", skillKey: "passive" })), {
-    revision: "draft-1",
-    view: "overview",
-    tab: "skills",
-    skill: "passive",
-  })
-  assert.deepEqual(read(heroSourceLocation("airi", undefined, { area: "STATS" })), {
-    view: "overview",
-    tab: "overview",
-  })
 })
 
 test("hero URL restores both tab levels and independent reading and translation languages", () => {

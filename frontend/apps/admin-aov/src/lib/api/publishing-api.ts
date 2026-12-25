@@ -126,10 +126,6 @@ export const publishingKeys = {
   moments: (heroId: string) => ["hero-moments", heroId] as const,
   /** The hero's patch changes as the Wiki reads them, for the releases and reworks its History section adds. */
   wikiChanges: (heroId: string, locale: string) => ["hero-wiki-changes", heroId, locale] as const,
-  captureHeroCode: (heroId: string) => ["patch-capture-hero-codes", heroId] as const,
-  captures: (patchCode: string, heroCode: Maybe) => ["patch-captures", patchCode, heroCode] as const,
-  shopCaptures: (heroCode: Maybe) => ["shop-captures", heroCode] as const,
-  captureSets: ["patch-capture-sets"] as const,
   shop: (heroId: string, region: string) => ["hero-shop", heroId, region] as const,
   /** The hero's shop in every market: a price saved in one shows beside the others. */
   shops: (heroId: string) => ["hero-shop", heroId] as const,
@@ -144,9 +140,6 @@ export const publishingKeys = {
   patchSources: (variantId: string) => ["patch-sources", variantId] as const,
   /** The sources of every patch, for a change that can touch several. */
   allPatchSources: ["patch-sources"] as const,
-  sourceCoverage: ["source-coverage"] as const,
-  sourceCoverageSets: ["source-coverage", "sets"] as const,
-  sourceCoveragePatch: (patchCode: string) => ["source-coverage", "patch", patchCode] as const,
 }
 /** Translate the API's camelCase section keys at the boundary, keeping editor keys internal. */
 function previewFromApi(value: WirePreview): Preview {

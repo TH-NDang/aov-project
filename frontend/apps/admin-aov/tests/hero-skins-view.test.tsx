@@ -4,7 +4,6 @@ import { act } from "react"
 import { createMemoryRouter, RouterProvider } from "react-router"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { TooltipProvider } from "@aov/ui/components/tooltip"
-import type { CaptureGroup, CaptureImage } from "../src/features/publishing/model/captures/patch-capture-model"
 import type {
   HeroReleases,
   HeroShop,
@@ -14,7 +13,6 @@ import type {
   SkinFeatures,
 } from "@/lib/api/publishing-api"
 import type { Skin } from "@/lib/hero-types"
-import type { PatchCaptureWorkspace } from "../src/features/publishing/api/use-patch-captures"
 import { createWindow, installWindow, waitFor } from "./fixtures/dom"
 
 let currentFetch: typeof fetch
@@ -42,31 +40,11 @@ const acquisition = (key: string, extra: Partial<SkinAcquisition> = {}): SkinAcq
   ...extra,
 })
 
-const card = (key: string, reading: string): CaptureImage => ({
-  id: `card-${key}`,
-  fileName: `${key}.jpg`,
-  archive: "shop",
-  member: `${key}.jpg`,
-  section: "SHOP",
-  link: "SHOP",
-  skillKey: null,
-  skillName: null,
-  notes: [],
-  kind: "skin",
-  skinKey: key,
-  entryName: key,
-  reading,
-  card: 1,
-  box: { x: 0, y: 0, width: 10, height: 20, imageWidth: 100, imageHeight: 100 },
-  capturedOn: "2026-09-16",
-})
-
 const skins = [skin("a", 0, "Trang phục A"), skin("b", 1, "Trang phục B"), skin("c", 2, "Trang phục C")]
 
 async function view(
   options: {
     shop?: Partial<HeroShop>
-    captures?: Partial<PatchCaptureWorkspace>
     canWrite?: boolean
     url?: string
   } = {},
@@ -201,21 +179,21 @@ async function view(
   const { createRoot } = await import("react-dom/client")
   const { verifySession, logout } = await import("../src/app/auth/session")
   const { HeroSkinsView } = await import("../src/features/publishing/components/skins/hero-skins-view")
-  const { PatchCaptureProvider } = await import("../src/features/publishing/api/use-patch-captures")
   const root = createRoot(dom.window.document.getElementById("root")!)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   await verifySession()
-  const body = (
-    <HeroSkinsView skins={skins} locale="vi-VN" heroId="hero-1" canWrite={options.canWrite ?? true} busy={false} />
-  )
   const router = createMemoryRouter(
     [
       {
         path: "*",
-        element: options.captures ? (
-          <PatchCaptureProvider value={options.captures as PatchCaptureWorkspace}>{body}</PatchCaptureProvider>
-        ) : (
-          body
+        element: (
+          <HeroSkinsView
+            skins={skins}
+            locale="vi-VN"
+            heroId="hero-1"
+            canWrite={options.canWrite ?? true}
+            busy={false}
+          />
         ),
       },
     ],
@@ -482,52 +460,6 @@ test("the summary filters the rail to what still needs an editor", async () => {
     await ui.click(checkbox)
     await ui.click(ui.button("Lưu"))
     await ui.waitFor(() => rail().length === 3, "Finishing the last skin of a filter returns to all of them")
-  } finally {
-    await ui.close()
-  }
-})
-
-test("the shop card sits beside the form: a price compares itself and fills the form on request", async () => {
-  const selected: (string | undefined)[] = []
-  const revealed: (string | undefined)[] = []
-  const groups: CaptureGroup[] = [
-    {
-      key: "skins",
-      label: "Trang phục",
-      title: "Trang phục",
-      shop: true,
-      images: [card("a", "39 quân huy"), card("b", "1.200 quân huy, đang giảm còn 900")],
-    },
-  ]
-  const ui = await view({
-    captures: {
-      open: true,
-      groups,
-      patchCode: "2026",
-      select: (_key, id) => selected.push(id),
-      reveal: (_key, id) => revealed.push(id),
-    },
-  })
-  try {
-    const compare = () => ui.document.querySelector('[aria-label="Đối chiếu với ảnh cửa hàng"]')
-    await ui.waitFor(() => /Khớp/.test(compare()?.textContent ?? ""), "39 on the card matches the saved 39")
-    assert.equal(selected.at(-1), "card-a", "An open panel follows the skin")
-    const before = selected.length
-
-    await ui.click(ui.button("Xem Trang phục B (cần xem lại)"))
-    await ui.waitFor(() => selected.at(-1) === "card-b")
-    assert.equal(selected.length, before + 1, "Moving to a skin moves the picture once")
-    assert.doesNotMatch(compare()!.textContent!, /Khớp/)
-    await ui.click(ui.button("Điền theo ảnh"))
-    assert.equal(ui.priceInput()?.value, "1200")
-    await ui.waitFor(() => /Khớp/.test(compare()?.textContent ?? ""))
-
-    await ui.click(compare()!.querySelector("button"))
-    assert.equal(revealed.at(-1), "card-b", "The card opens in the panel")
-
-    await ui.click(ui.button("Xem Trang phục C (chưa rõ cách nhận)"))
-    await ui.waitFor(() => /chưa có trang phục này/.test(ui.document.body.textContent!))
-    assert.equal(selected.at(-1), "card-b", "With no card of its own the panel is not sent somewhere misleading")
   } finally {
     await ui.close()
   }
