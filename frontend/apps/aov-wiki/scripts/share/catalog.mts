@@ -3,12 +3,18 @@ import { wikiSlugLookup, type WikiLocale, type WikiSlugEntry, type WikiSlugLooku
 import type { SharedSkin } from "../../src/components/shared-skin.ts"
 import type { SharedGuide } from "../../src/features/modes/shared-lineup.ts"
 import type { SharedCatalog } from "../../src/features/warehouse/build/shared-build.ts"
-import type { HeroListItem } from "../../src/lib/hero-api.ts"
+import type { HeroListItem, HeroReleaseIndex } from "../../src/lib/hero-api.ts"
+import { STATIC_REGION } from "../../src/lib/seo/static-pages.ts"
+import type { WarehouseGroup } from "../../src/lib/warehouse-types.ts"
 import { loadPhrases } from "../../src/locales/index.ts"
 import { apiReader, NotPublic, readPages, readSkins, type Reader, type Slice } from "../public-api.mts"
 
 export interface ShareCatalog extends SharedCatalog {
   heroes: readonly HeroListItem[]
+  /** The enchantments' branches, with their emblems; none when they could not be read. */
+  branches?: readonly WarehouseGroup[]
+  /** When each hero came out in the market the pages are written for; none when it could not be read. */
+  heroReleases?: HeroReleaseIndex["releases"]
   /** Finds the hero an address names by its slug. */
   lookup: WikiSlugLookup
 }
@@ -17,8 +23,8 @@ export const FRESH_MS = 5 * 60_000
 /** A preview is asked for by an app that waits a few seconds at most, so a failing read is not tried for long. */
 export const RETRY_DELAY_MS = 200
 
-async function readCatalog(read: Reader): Promise<ShareCatalog> {
-  const [heroes, items, enchantments, arcana, spells, archived, slugs] = await Promise.all([
+async function readCatalog(read: Reader, locale: WikiLocale): Promise<ShareCatalog> {
+  const [heroes, items, enchantments, arcana, spells, archived, slugs, branches, heroReleases] = await Promise.all([
     readPages<HeroListItem>(read, "/heroes", (body) => (body as { page: Slice<HeroListItem> }).page),
     readPages<ShareCatalog["items"][number]>(read, "/items"),
     readPages<ShareCatalog["enchantments"][number]>(read, "/enchantments"),
@@ -27,6 +33,12 @@ async function readCatalog(read: Reader): Promise<ShareCatalog> {
     // An old link may still name a talent the game has retired.
     readPages<ShareCatalog["spells"][number]>(read, "/spells/archived"),
     read<{ entries: WikiSlugEntry[] }>("/slugs", {}, false),
+    // Only the card of the enchantments' page shows them, so it alone goes without them when they cannot be read.
+    read<WarehouseGroup[]>("/enchantment-branches", { locale }, false).catch(() => []),
+    // Only the heroes' card puts the newest first; without the dates it shows every role in turn.
+    read<HeroReleaseIndex>("/hero-releases", { region: STATIC_REGION }, false)
+      .then((index) => index.releases)
+      .catch(() => []),
   ])
   return {
     heroes,
@@ -34,6 +46,8 @@ async function readCatalog(read: Reader): Promise<ShareCatalog> {
     enchantments,
     arcana,
     spells: [...spells, ...archived],
+    branches,
+    heroReleases,
     lookup: wikiSlugLookup(slugs.entries),
   }
 }
@@ -71,7 +85,7 @@ export function renewed<T>(read: (locale: WikiLocale) => Promise<T>, freshMs: nu
 
 /** The catalog of a language. */
 export const shareCatalogs = (apiBase: string, freshMs = FRESH_MS) =>
-  renewed((locale) => readCatalog(apiReader(apiBase, RETRY_DELAY_MS, locale)), freshMs, "The catalog")
+  renewed((locale) => readCatalog(apiReader(apiBase, RETRY_DELAY_MS, locale), locale), freshMs, "The catalog")
 
 /**
  * Every skin of a language by its key, with only what its preview tells. They are apart from the catalog, which builds
@@ -82,9 +96,9 @@ export const shareSkins = (apiBase: string, freshMs = FRESH_MS) =>
     async (locale) => {
       const skins = await readSkins<SharedSkin>(apiReader(apiBase, RETRY_DELAY_MS, locale))
       return new Map(
-        skins.map(({ skinKey, name, heroName, badge, release, art, portrait }) => [
+        skins.map(({ skinKey, name, heroName, heroHead, badge, release, art, portrait }) => [
           skinKey,
-          { skinKey, name, heroName, badge, release, art, portrait } satisfies SharedSkin,
+          { skinKey, name, heroName, heroHead, badge, release, art, portrait } satisfies SharedSkin,
         ]),
       )
     },

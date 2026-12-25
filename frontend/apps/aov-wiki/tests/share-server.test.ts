@@ -10,6 +10,7 @@ import { loadImage } from "@napi-rs/canvas"
 import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
 import { shareCatalogs, shareSkins, type ShareCatalog } from "../scripts/share/catalog.mts"
 import { registerFonts } from "../scripts/share/canvas.mts"
+import { scenePictures, sectionScene, type SectionScene } from "../scripts/share/section-card.mts"
 import { pictureReader } from "../scripts/share/pictures.mts"
 import { Recent } from "../scripts/share/recent.mts"
 import { createShareServer, type ShareServerOptions } from "../scripts/share/server.mts"
@@ -17,6 +18,7 @@ import { skinMeta, type SharedSkin } from "../src/components/shared-skin.ts"
 import { readSharedLineup, sharedLineupMeta, type SharedGuide } from "../src/features/modes/shared-lineup.ts"
 import { readSharedBuild, sharedBuildMeta } from "../src/features/warehouse/build/shared-build.ts"
 import { readBuildQuery } from "../src/lib/build-address.ts"
+import { sectionCard } from "../src/lib/seo/page-meta.ts"
 import { entryCard, entryCardPath, entryCardStamp } from "../src/lib/share-cards.ts"
 
 const SITE = "https://wiki.example.test"
@@ -59,7 +61,29 @@ const catalog = {
   ],
   enchantments: ["a", "b", "c", "d", "e"].map((code) => entry(code, `Phù ${code}`, `Mark ${code}`)),
   arcana: [arcana("do", "Đỏ III", "RED"), arcana("xanh", "Xanh III", "GREEN"), arcana("do-1", "Đỏ I", "RED", 1)],
-  spells: [entry("toc-bien", "Tốc biến", "Flicker")],
+  spells: [
+    entry("toc-bien", "Tốc biến", "Flicker"),
+    entry("gam-thet", "Gầm thét", "Roar", { availability: "REMOVED" }),
+    entry("trung-tri", "Trừng trị", "Punish"),
+  ],
+  branches: [
+    {
+      code: "vuc-hon-mang",
+      displayOrder: 2,
+      color: null,
+      translations: [
+        { locale: "vi-VN", name: "Vực hỗn mang" },
+        { locale: "en-US", name: "Abyss of Chaos" },
+      ],
+      icon: { currentVersion: { url: "https://img.test/vuc.png" } },
+    },
+    {
+      code: "thap-quang-minh",
+      displayOrder: 1,
+      color: "#d6ad57",
+      translations: [{ locale: "vi-VN", name: "Tháp quang minh" }],
+    },
+  ],
   heroes: [
     { id: "hero-1", code: "wukong", name: "Ngộ Không", roles: [] },
     {
@@ -111,6 +135,7 @@ const skin: SharedSkin = {
   skinKey: "tulen-hoa-than-long-toc-1",
   name: "Hỏa thần <long tộc>",
   heroName: "Tulen",
+  heroHead: media("https://img.test/tulen-head.png", 120, 120),
   badge: { code: "ss", name: "Bậc SS", actualLocale: "vi-VN" },
   release: { releasedOn: "2021-05-01", datePrecision: "MONTH" },
   art: media("https://img.test/tulen.jpg", 1386, 852),
@@ -370,6 +395,125 @@ test("an armory entry's picture is kept a day only when the page names the curre
     "/share/entry/items/fr/kiem.jpg",
   ])
     assert.equal((await get(address)).status, 404, address)
+})
+
+test("a section's picture shows its own entries, kept a day only when the page names the current one", async (t) => {
+  const asked: string[] = []
+  const { get } = await serve(t, {
+    picture: (url) => (asked.push(url), loadImage(Buffer.from(TEMPLATE_PICTURE, "base64"))),
+  })
+  const current = await get(sectionCard("items", "vi-VN").url)
+  assert.equal(current.status, 200)
+  assert.equal(current.headers.get("content-type"), "image/jpeg")
+  assert.match(current.headers.get("cache-control")!, /max-age=86400/)
+  const picture = await loadImage(Buffer.from(await current.arrayBuffer()))
+  assert.deepEqual([picture.width, picture.height], [1200, 630])
+  assert.deepEqual(
+    asked.sort(),
+    ["dao", "giay-khac", "giay", "kiem"].map((code) => `https://img.test/${code}.png`),
+  )
+  assert.equal((await get("/share/section/items/vi.jpg?v=old")).headers.get("cache-control"), "no-store")
+})
+
+test("a section the catalog has no pictures of is drawn with its words alone", async (t) => {
+  const asked: string[] = []
+  const { get } = await serve(t, { picture: (url) => (asked.push(url), Promise.resolve(null)) })
+  const words = await get(sectionCard("modes", "en-US").url)
+  assert.equal(words.status, 200)
+  assert.match(words.headers.get("cache-control")!, /max-age=86400/)
+  assert.deepEqual(asked, [])
+})
+
+test("only the sections whose pages name a card of their own are drawn, in the languages cards are drawn in", async (t) => {
+  const { get } = await serve(t)
+  assert.equal((await get(sectionCard("spells", "en-US").url)).status, 200)
+  for (const address of [
+    "/share/section/updates/vi.jpg",
+    "/share/section/la/vi.jpg",
+    "/share/section/arcana/fr.jpg",
+    "/share/section/arcana/zh-tw.jpg",
+    "/share/section/arcana.jpg",
+  ])
+    assert.equal((await get(address)).status, 404, address)
+})
+
+test("each section's card has a scene of its own, made of what the section is known by", () => {
+  const scene = (key: Parameters<typeof sectionScene>[0], locale = "vi-VN", shown = catalog) =>
+    sectionScene(key, shown, () => [skin, older], locale)
+  const older: SharedSkin = {
+    ...skin,
+    skinKey: "tulen-cu",
+    name: "Cũ",
+    release: { releasedOn: "2019-01-01", datePrecision: "DAY" },
+    portrait: media("https://img.test/cu.jpg", 278, 436),
+  }
+  const pictures = (key: Parameters<typeof sectionScene>[0]) =>
+    scenePictures(scene(key)).map((url) => url.replace("https://img.test/", ""))
+  // Items: every shop group before a second item of any.
+  assert.deepEqual(pictures("items"), ["kiem.png", "giay.png", "dao.png", "giay-khac.png"])
+  // Enchantments: the branches in the game's order, named in the card's language, in their own tones.
+  assert.deepEqual(scene("enchantments"), {
+    kind: "banners",
+    branches: [
+      { name: "Tháp quang minh", tone: "#d6ad57", emblem: undefined },
+      { name: "Vực hỗn mang", tone: "#e85c64", emblem: "https://img.test/vuc.png" },
+    ],
+  })
+  assert.deepEqual(
+    (scene("enchantments", "en-US") as Extract<SectionScene, { kind: "banners" }>).branches[1]!.name,
+    "Abyss of Chaos",
+  )
+  // Arcana: the three colours, which need no picture, red above, green on the left and purple on the right.
+  assert.deepEqual(scene("arcana"), { kind: "discs", colors: ["RED", "GREEN", "PURPLE"] })
+  assert.deepEqual(scenePictures(scene("arcana")), [])
+  // Talents: the three most known, Flicker in the middle, each with what it is for; one gone from the game is left out.
+  assert.deepEqual(
+    (scene("spells", "en-US") as Extract<SectionScene, { kind: "trio" }>).spells.map((spell) => [
+      spell.name,
+      spell.tag,
+    ]),
+    [
+      ["Punish", "Take the dragon"],
+      ["Flicker", "Get away"],
+    ],
+  )
+  // Skins: the newest first, each with its hero's face.
+  assert.deepEqual(pictures("skins"), ["tulen-portrait.jpg", "tulen-head.png", "cu.jpg", "tulen-head.png"])
+  assert.deepEqual(
+    (scene("skins") as Extract<SectionScene, { kind: "fan" }>).skins.map((row) => row.name),
+    ["Hỏa thần <long tộc>", "Cũ"],
+  )
+  // Heroes: portraits of every role before a second of any.
+  const hero = (code: string, role: string, portrait = true) => ({
+    id: code,
+    code,
+    name: code,
+    roles: [role],
+    ...(portrait ? { portrait: media(`https://img.test/${code}.png`, 278, 436) } : {}),
+  })
+  const roster = {
+    ...catalog,
+    heroes: [
+      hero("airi", "ASSASSIN", false),
+      hero("arthur", "WARRIOR"),
+      hero("aoi", "ASSASSIN"),
+      hero("zill", "ASSASSIN"),
+    ],
+  } as unknown as ShareCatalog
+  assert.deepEqual(scene("heroes", "vi-VN", roster), {
+    kind: "slices",
+    portraits: ["arthur", "aoi", "zill"].map((code) => `https://img.test/${code}.png`),
+  })
+  // With release dates, the newest heroes first, then the undated ones every role in turn.
+  const released = (heroId: string, releasedOn: string) => ({ heroId, releasedOn, datePrecision: "DAY" as const })
+  const dated = { ...roster, heroReleases: [released("zill", "2026-10-15"), released("arthur", "2017-02-01")] }
+  assert.deepEqual(
+    scenePictures(scene("heroes", "vi-VN", dated as ShareCatalog)).map((url) => url.replace("https://img.test/", "")),
+    ["zill.png", "arthur.png", "aoi.png"],
+  )
+  // A section with nothing to show, or whose entries the catalog lacks, stands with its menu mark.
+  assert.equal(scene("ranked").kind, "mark")
+  assert.equal(scene("enchantments", "vi-VN", { ...catalog, branches: [] }).kind, "mark")
 })
 
 test("a shared lineup keeps the units and emblems the guide knows, and its text names them", () => {

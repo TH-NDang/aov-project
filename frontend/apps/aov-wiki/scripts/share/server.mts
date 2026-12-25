@@ -29,13 +29,17 @@ import { describePage } from "../../src/lib/seo/static-pages.ts"
 import {
   cardLocale,
   drawnStamp,
+  cardStamp,
   ENTRY_CARD_PATH,
   PATCH_CARD_PATH,
   entryCard,
   entryCardPath,
   entryCardStamp,
   isEntryTab,
+  SECTION_CARD_PATH,
+  sectionCardStamp,
 } from "../../src/lib/share-cards.ts"
+import { isCardSection } from "../../src/lib/seo/page-meta.ts"
 import { WIKI_LOGO } from "../../src/lib/wiki-logo.ts"
 import {
   BUILDER_TAB,
@@ -52,6 +56,8 @@ import { drawEntry } from "./draw-entry.mts"
 import { drawLineup } from "./draw-lineup.mts"
 import { drawPatch } from "./draw-patch.mts"
 import type { SharePatches } from "./patches.mts"
+import { drawSection } from "./draw-section.mts"
+import { sectionCardOf, sectionScene } from "./section-card.mts"
 import type { PictureReader } from "./pictures.mts"
 import { Recent } from "./recent.mts"
 
@@ -91,6 +97,8 @@ interface Card {
  * - `/share/build/<language>/<hero>.jpg` with the same query: the picture that head names;
  * - `/share/entry/<armory part>/<language>/<code>.jpg`: the picture of an item's, enchantment's, arcana's or talent's
  *   page, which the static page names itself;
+ * - `/share/section/<section>/<language>.jpg`: the picture of a section's page (the heroes, the arcana…), which the
+ *   page names itself, drawn with a few of the section's own entries;
  * - the lineup builder of the auto-chess mode with a lineup in its query, and `/share/lineup/<language>/<mode>.jpg`
  *   with the same query, as for a build;
  * - the skin library with a skin open over it (`?skin=`): its head describes the skin, whose own artwork is the picture;
@@ -241,6 +249,25 @@ export function createShareServer(options: ShareServerOptions) {
     return describePage(html, { ...localizedPageMeta(meta, undefined), noindex: true }, siteUrl)
   }
 
+  async function answerSection(url: URL, response: ServerResponse) {
+    const [, key, prefix] = url.pathname.slice(SECTION_CARD_PATH.length).match(/^\/([A-Za-z]+)\/([a-z]+)\.jpg$/) ?? []
+    const locale = WIKI_LOCALES.find((row) => row.prefix === prefix)?.locale
+    const section = key && isCardSection(key) ? key : undefined
+    if (!locale || !section || cardLocale(locale) !== locale) return end(response, 404)
+    const catalog = await catalogOf(locale)
+    const skins = section === "skins" ? await skinsOf(locale) : null
+    const card = sectionCardOf(
+      section,
+      locale,
+      sectionScene(section, catalog, () => skins?.values() ?? [], locale),
+    )
+    // The address stays while the catalog changes; the card kept here is drawn again when what it shows does.
+    const kept = `${SECTION_CARD_PATH}/${section}/${prefix}#${cardStamp(card)}`
+    const drawn = await cardOf(kept, (pictures, own) => drawSection(card, pictures, own))
+    if (!drawn) return end(response, 503, { "retry-after": "5" })
+    sendCard(response, drawn, url.searchParams.get("v") === sectionCardStamp(section, card.name))
+  }
+
   /** The page as Caddy looks for it: its own file, else the one for addresses without a file. */
   async function pageFile(pathname: string) {
     const own = path.resolve(siteDir, `.${decodeURIComponent(pathname)}`, "index.html")
@@ -308,6 +335,7 @@ export function createShareServer(options: ShareServerOptions) {
     if (url.pathname.startsWith(`${SHARED_BUILD_PATH}/`)) return answerPicture(url, response)
     if (url.pathname.startsWith(`${ENTRY_CARD_PATH}/`)) return answerEntry(url, response)
     if (url.pathname.startsWith(`${SHARED_LINEUP_PATH}/`)) return answerLineup(url, response)
+    if (url.pathname.startsWith(`${SECTION_CARD_PATH}/`)) return answerSection(url, response)
     if (url.pathname.startsWith(`${PATCH_CARD_PATH}/`)) return answerPatch(url, response)
     if (!isSharedBuild(url) && !isSharedLineup(url) && !isSharedSkin(url) && !sharedPatchName(url))
       return end(response, 404)

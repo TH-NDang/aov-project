@@ -1,6 +1,7 @@
 import { useId, type CSSProperties } from "react"
 import {
   ARCANA_DISC_BOX,
+  ARCANA_DISC_RIM,
   ARCANA_MARK_SYMBOLS,
   ARCANA_MARK_TONES,
   ARCANA_SYMBOL_LINE as line,
@@ -96,9 +97,9 @@ export function ArcanaMark({ color, symbol, size = "1em", title, className, styl
         <>
           <defs>
             <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#d2ad82" />
-              <stop offset=".45" stopColor="#8c6747" />
-              <stop offset="1" stopColor="#5e412d" />
+              <stop offset="0" stopColor={ARCANA_DISC_RIM[0]} />
+              <stop offset=".45" stopColor={ARCANA_DISC_RIM[1]} />
+              <stop offset="1" stopColor={ARCANA_DISC_RIM[2]} />
             </linearGradient>
             <radialGradient id={`${id}-disc`} cx=".5" cy=".6" r=".6">
               <stop offset="0" stopColor={tone.glow} />

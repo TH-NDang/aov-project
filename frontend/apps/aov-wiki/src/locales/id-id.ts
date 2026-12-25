@@ -2856,4 +2856,29 @@ export const phrases: Phrases = {
   "Removed {0}": "Dihapus {0}",
   "New artwork": "Gambar baru",
   "Latest patch notes": "Patch notes terbaru",
+  "Which tower to hold, which camp to take, when the dragon wakes.":
+    "Tower mana yang dijaga, camp mana yang diambil, kapan dragon muncul.",
+  "Climb the ranks, play auto chess or just have fun.": "Naik rank, main auto-chess, atau sekadar santai.",
+  "Find the hero that fits your hands.": "Temukan hero yang paling pas di tanganmu.",
+  "New skins just landed. Take a good look before you buy.": "Skin baru sudah datang. Lihat baik-baik sebelum membeli.",
+  "From the first boots to the finishing piece.": "Dari sepatu pertama sampai item penutup.",
+  "Four branches, four ways to play. Which one is yours?": "Empat cabang, empat gaya main. Kamu pilih yang mana?",
+  "Three colours, thirty stones. Set them right and start stronger.":
+    "Tiga warna, tiga puluh arcana. Pasang dengan tepat dan mulai lebih kuat.",
+  "The right talent at the right time turns a fight.":
+    "Talent yang tepat di saat yang tepat bisa membalikkan pertarungan.",
+  "Build your hero, then send it to friends in one link.":
+    "Susun build hero-mu, lalu kirim ke teman dengan satu tautan.",
+  "Stun, knock-up, pierce… every word of the game, explained.":
+    "Stun, knock-up, pierce… setiap istilah game dijelaskan.",
+  "New trailers, big plays and tips from the official channels.":
+    "Trailer baru, aksi keren, dan tips dari kanal resmi.",
+  "Home pages, fan pages, support: official links only.": "Situs utama, fanpage, bantuan: hanya tautan resmi.",
+  "Who is strong in ranked right now? Fresh numbers every week.":
+    "Siapa yang kuat di ranked sekarang? Angka baru tiap minggu.",
+  "What does each season give? Every battle pass reward.": "Tiap season dapat apa? Semua hadiah Battle Pass.",
+  "A few settings and the game feels smoother.": "Ubah sedikit pengaturan, game terasa lebih lancar.",
+  "Take the dragon": "Rebut dragon",
+  "Get away": "Kabur",
+  "Turn the fight": "Balikkan keadaan",
 }

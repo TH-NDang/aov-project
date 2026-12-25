@@ -21,6 +21,7 @@ import {
   entryCard,
   entryCardPath,
   patchCardPath,
+  sectionCardPath,
   SHARE_CARD,
   SITE_CARD_FILES,
   type EntryCardSource,
@@ -380,6 +381,23 @@ export const pageImage = (media: MediaLike | null | undefined, alt: string): Pag
     : undefined
 }
 
+/**
+ * The sections whose link shows a card of its own, drawn by the share service from the section's name and its entries
+ * (ADR-067). The patch notes are left to their own pages.
+ */
+export type CardSectionKey = Exclude<SectionKey, "updates">
+
+export function isCardSection(key: string): key is CardSectionKey {
+  return Object.hasOwn(SECTIONS, key) && key !== "updates"
+}
+
+/** A section's card in the language its pictures are drawn in. */
+export function sectionCard(key: SectionKey, locale: string): PageImage {
+  const shown = cardLocale(locale)
+  const name = pick(shown, ...SECTIONS[key].name)
+  return { url: sectionCardPath(key, name, wikiPrefix(shown)), ...SHARE_CARD, alt: name }
+}
+
 export function sectionMeta(key: SectionKey, locale: string): PageMeta {
   const section = SECTIONS[key]
   const name = pick(locale, ...section.name)
@@ -392,6 +410,8 @@ export function sectionMeta(key: SectionKey, locale: string): PageMeta {
     path: section.path,
     locale,
     image: defaultImage(locale),
+    // The site's card says only which site a link is on; the section's card shows the section.
+    ...(isCardSection(key) ? { card: { ...sectionCard(key, locale), alt: heading } } : {}),
     breadcrumbs: crumbs(locale, sectionCrumb(key, locale)),
   }
 }

@@ -104,3 +104,39 @@ thì phần chia sẻ vẫn đúng. Chủ dự án cũng muốn tấm chia sẻ 
   có địa chỉ chia sẻ không cần khóa ứng dụng (Zalo cần mã Official Account, Messenger cần `app_id` và không chạy trên
   điện thoại), nên đi qua "Khác" trên điện thoại hoặc Chép. Biểu tượng một màu theo chữ của tấm, lấy từ Simple Icons
   (CC0). Tấm cao hơn chỗ trống quanh nút thì cuộn bên trong cửa sổ.
+
+## Bổ sung 25/12/2026: ảnh xem trước của các trang mục
+
+Chủ dự án muốn link của một trang mục (Ngọc, Phụ trợ, …) có ảnh xem trước của chính trang đó, không chỉ ảnh logo của
+site.
+
+- **Trang nào có**: mọi trang mục trong `SECTIONS` (`isCardSection`), trừ Ghi chú cập nhật vì mỗi bản cập nhật đã có
+  ảnh riêng. Trang danh sách trong ứng dụng và trang tĩnh cùng lấy từ `sectionMeta`, nên `og:image` là ảnh của mục;
+  dữ liệu có cấu trúc vẫn giữ ảnh của site. Trang con dựng trên đầu trang của mục (một trang phục, một build) bỏ ảnh của
+  mục để giữ ảnh riêng.
+- **Ảnh vẽ ở dịch vụ share-cards**: `/share/section/<mục>/<vi|en>.jpg?v=<mã>`, 1200×630. Bên trái tên game, tên mục,
+  một câu ngắn của riêng ảnh và thương hiệu; bên phải một cảnh riêng cho từng mục, không xếp hàng xếp cột (chủ dự án góp
+  ý cùng ngày: câu chữ khô, mọi mục cùng một kiểu lưới):
+  - Trang bị: tường icon nghiêng như ảnh trưng bày cũ của trang Trang bị (xoay -32°, ngả ra sau, mờ dần ra mép).
+  - Phù hiệu: bốn băng rôn nghiêng theo màu từng hệ, mỗi băng có icon và tên hệ (đọc `/enchantment-branches`).
+  - Ngọc: ba đĩa màu đúng như `ArcanaMark` vẽ, không cần ảnh: Đỏ ở trên, Xanh bên trái, Tím bên phải.
+  - Phụ trợ: Tốc biến lớn ở giữa, Trừng trị và Gầm thét hai bên, mỗi phép kèm việc nó dùng để làm; phép đã bỏ khỏi game
+    thì không vẽ.
+  - Trang phục: quạt bốn chân dung trang phục mới ra nhất, bộ mới nhất nằm trên, góc mỗi thẻ có mặt tròn của tướng
+    (`heroHead`) để biết trang phục của ai.
+  - Tướng: bốn lát chân dung cắt chéo như màn chọn tướng, bốn tướng ra mắt gần nhất trước (đọc `/hero-releases` của
+    khu vực trang tĩnh; tướng có dạng tính theo dạng đầu tiên), thiếu ngày thì lần lượt từng vai trò. Chân dung
+    (278×436) vẽ gần đúng cỡ gốc từ trên xuống, phần dưới chìm vào nền, để không bị phóng to mà mờ.
+  - Build: khung sáu ô, vài trang bị đã vào ô và một món đang bay vào ô kế tiếp.
+  - Mục khác (Chế độ chơi, Bản đồ, Thuật ngữ, Video, …) và mục mà danh mục trống: biểu tượng của mục trong menu Wiki vẽ
+    lớn, nghiêng, tràn mép dưới. Hình Game Icons nằm ở `packages/ui/src/lib/game-icon-paths.ts` (không có React) để dịch
+    vụ vẽ được.
+- **Câu chữ nằm trong `scripts/share/section-card.mts`**, khác dòng mô tả của trang (mô tả cho Google, câu của ảnh viết
+  như người chơi nói). Dù ảnh chỉ vẽ `vi` và `en`, lint sổ cụm từ vẫn đòi các câu này có trong sổ tiếng Trung, Thái,
+  Indonesia, nên chúng có ở đó.
+- **Mã `v=` theo tên mục, không theo danh mục**: mã tính từ mục, tên mục theo ngôn ngữ của ảnh, phiên bản cách vẽ
+  (`SECTION_CARD_LOOK`, gồm cả câu chữ của ảnh) và thương hiệu. Trang biết địa chỉ ảnh mà không phải đọc danh mục. Danh
+  mục đổi thì dịch vụ vẽ lại ảnh ở cùng địa chỉ (ảnh giữ trong dịch vụ theo mã của chính thẻ), còn ứng dụng chat cập
+  nhật khi nó tự lấy lại ảnh. Đổi cách vẽ hay câu chữ thì tăng `SECTION_CARD_LOOK`.
+- Như ảnh kho, tiếng Trung, Thái, Indonesia dùng ảnh tiếng Anh vì phông của ảnh không có chữ của các tiếng đó; dịch vụ
+  chỉ vẽ `vi` và `en`, địa chỉ khác trả 404.
