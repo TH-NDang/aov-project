@@ -60,7 +60,7 @@ Bằng chứng cho luật một món: 154 bộ "Đề cử" của game (lấy ng
 Hàm chính: `secondaryOffer` (ô phụ đưa ra nhánh nào, cấp nào), `pairsWith` (hai ô phụ có đi với nhau không), `slotChoices`.
 
 Trang Build trên Wiki (`build-enchantments.tsx`) giữ khung hai hàng của game. Bấm một ô thì danh sách ô đó nhận được mở
-ngay tại ô, trên điện thoại là ngăn kéo từ dưới lên (`build-set-picker.tsx`). Bấm một dòng để đọc đủ mô tả, dấu tích để
+ngay tại ô, trên điện thoại là ngăn kéo từ dưới lên (`build-set-picker.tsx`). Bấm một dòng để đọc đủ mô tả, vòng tròn để
 chọn. Build chưa có bộ phù hiệu thì hỏi nhánh chính trước, chọn xong các ô còn lại được điền sẵn theo luật trên.
 
 ## Lộ trình lên đồ: `build-path.ts` của Wiki

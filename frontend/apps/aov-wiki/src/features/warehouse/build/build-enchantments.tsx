@@ -185,7 +185,14 @@ export function BuildEnchantments({
       </SetPicker>
     )
   }
-  const line = (at: Slot) => <span className="wiki-build-set-line" style={tone(at)} aria-hidden />
+  const line = (at: Slot) => (
+    <span
+      className="wiki-build-set-line"
+      data-top={at === PRIMARY_SLOTS.length ? "" : undefined}
+      style={tone(at)}
+      aria-hidden
+    />
+  )
 
   return (
     <BuildPeek

@@ -1,6 +1,6 @@
 /*
  * What a place of the build can take: a popover with a point towards the place, or the phone's drawer. A line of the
- * list has the picture, the name and a few words, and the round tick that takes it at its end; gold is the chosen one.
+ * list has the picture, the name and a few words, and the ring that takes it at its end, with a gold dot in the chosen one.
  */
 .wiki-build-picker[data-slot="popover-content"] {
   --aov-popover-ground: var(--aov-wiki-panel);
@@ -73,7 +73,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.wiki-build-picker-tick {
+.wiki-build-picker-mark {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -88,22 +88,23 @@
   font: var(--wiki-type-category);
   cursor: pointer;
 }
-.wiki-build-picker-tick > span {
+.wiki-build-picker-mark > span {
   display: grid;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--aov-line-strong);
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--aov-line-strong);
   border-radius: 50%;
-  color: var(--aov-muted);
   place-items: center;
 }
-.wiki-build-picker-tick[aria-pressed="true"] {
-  color: var(--aov-accent);
-}
-.wiki-build-picker-tick[aria-pressed="true"] > span {
+.wiki-build-picker-mark[aria-pressed="true"] > span {
   border-color: var(--aov-accent);
+}
+.wiki-build-picker-mark[aria-pressed="true"] > span::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   background: var(--aov-accent);
-  color: var(--aov-on-accent);
+  content: "";
 }
 .wiki-build-picker-bar {
   display: flex;
@@ -132,14 +133,10 @@
     background: var(--aov-surface);
   }
   .wiki-build-picker-back:hover,
-  .wiki-build-picker-tick:hover {
+  .wiki-build-picker-mark:hover {
     color: var(--aov-text);
   }
-  .wiki-build-picker-tick:hover > span {
+  .wiki-build-picker-mark:hover > span {
     border-color: var(--aov-accent);
-    color: var(--aov-accent);
-  }
-  .wiki-build-picker-tick[aria-pressed="true"]:hover > span {
-    color: var(--aov-on-accent);
   }
 }

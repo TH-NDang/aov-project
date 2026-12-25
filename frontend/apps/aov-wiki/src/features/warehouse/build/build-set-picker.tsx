@@ -18,29 +18,27 @@ export interface SetChoice {
   chosen: boolean
 }
 
-/** Takes a choice: the round tick at the end of a line in the list, with its word beside it where one is read. */
-function Tick({ choice, worded, onPick }: { choice: SetChoice; worded?: boolean; onPick: () => void }) {
+/** Takes a choice: a ring at the end of its line, with a dot in the chosen one, and its word where the text is read. */
+function Mark({ choice, worded, onPick }: { choice: SetChoice; worded?: boolean; onPick: () => void }) {
   const text = useWikiText()
   const word = choice.chosen ? text("Đang chọn", "Chosen") : text("Chọn", "Choose")
   return (
     <button
       type="button"
-      className="wiki-build-picker-tick"
+      className="wiki-build-picker-mark"
       aria-pressed={choice.chosen}
       aria-label={`${word}: ${choice.name}`}
       onClick={onPick}
     >
       {worded && word}
-      <span>
-        <WikiIcon name="check" size={16} />
-      </span>
+      <span />
     </button>
   )
 }
 
 /**
  * What a place of the build can take, in a popover at the place or, on a phone, in a drawer from below: a list where a
- * press on a line reads that choice in full in the same popover, with a way back to the list. The tick takes a choice,
+ * press on a line reads that choice in full in the same popover, with a way back to the list. The ring takes a choice,
  * from its line as well as from its text.
  */
 export function SetPicker({
@@ -99,7 +97,7 @@ export function SetPicker({
                   <WikiIcon name="chevronLeft" size={18} />
                   {text("Trở lại", "Back")}
                 </button>
-                <Tick choice={shown} worded onPick={() => onPick(shown.id)} />
+                <Mark choice={shown} worded onPick={() => onPick(shown.id)} />
               </div>
               <div className="wiki-build-picker-text">{shown.card}</div>
             </>
@@ -119,7 +117,7 @@ export function SetPicker({
                       <strong>{choice.name}</strong>
                       <small>{choice.line}</small>
                     </button>
-                    <Tick choice={choice} onPick={() => onPick(choice.id)} />
+                    <Mark choice={choice} onPick={() => onPick(choice.id)} />
                   </li>
                 ))}
               </ul>

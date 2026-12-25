@@ -4,8 +4,10 @@
  * every spot a head of one height, so the lines run through the middle of the pictures.
  */
 .wiki-build-set {
-  --set-head: 88px;
+  --set-spot: 104px;
+  --set-head: 92px;
   --set-art: 64px;
+  --set-top: 84px;
   padding: 4px 0;
 }
 .wiki-build-set-row {
@@ -31,7 +33,7 @@
 .wiki-build-set-spot {
   --wiki-warehouse-art-size: var(--set-art);
   display: grid;
-  width: 104px;
+  width: var(--set-spot);
   flex: none;
   grid-template-rows: var(--set-head) minmax(20px, auto);
   justify-items: center;
@@ -42,7 +44,7 @@
   cursor: pointer;
 }
 .wiki-build-set-spot[data-top] {
-  --set-art: 76px;
+  --set-art: var(--set-top);
 }
 .wiki-build-set-art,
 .wiki-build-set-emblem {
@@ -96,13 +98,18 @@
 [aria-expanded="true"] > .wiki-build-set-name {
   color: var(--aov-text);
 }
+/* From the edge of one picture to the edge of the next, through the room beside them in their spots. */
 .wiki-build-set-line {
+  --line-reach: calc((var(--set-art) - var(--set-spot)) / 2 - 1px);
   height: 2px;
   min-width: 8px;
   flex: 1;
-  margin: calc(var(--set-head) / 2 - 1px) -16px 0;
+  margin: calc(var(--set-head) / 2 - 1px) var(--line-reach) 0;
   border-radius: 1px;
   background: color-mix(in srgb, var(--set-tone, var(--aov-muted)) 65%, transparent);
+}
+.wiki-build-set-line[data-top] {
+  margin-inline-end: calc((var(--set-top) - var(--set-spot)) / 2 - 1px);
 }
 /* An empty place that waits for its first enchantment. */
 .wiki-build-set-plus {
@@ -132,8 +139,10 @@
 
 @container wiki-build (max-width: 559.98px) {
   .wiki-build-set {
-    --set-head: 72px;
+    --set-spot: 24%;
+    --set-head: 76px;
     --set-art: 52px;
+    --set-top: 68px;
   }
   .wiki-build-set-row[data-side] {
     --set-head: 66px;
@@ -144,14 +153,8 @@
   .wiki-build-set-pair + .wiki-build-set-pair {
     margin-inline-start: 10px;
   }
-  .wiki-build-set-spot {
-    width: 24%;
-  }
-  .wiki-build-set-pair > .wiki-build-set-spot {
-    width: 48%;
-  }
-  .wiki-build-set-spot[data-top] {
-    --set-art: 62px;
+  .wiki-build-set-pair {
+    --set-spot: 48%;
   }
   .wiki-build-set-name {
     font: var(--wiki-type-meta);
