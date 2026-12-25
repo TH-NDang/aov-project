@@ -4,7 +4,7 @@
  *
  * A phrase with values in it is written once, with `{0}`, `{1}` in the order the English names them:
  * `"{0} of {1} heroes": "{1} 位英雄中的 {0} 位"`. Two uses of one English phrase that need different words are told apart
- * by the Vietnamese one, after `@@`: `"Level@@Cấp"`.
+ * by the Vietnamese one, after `@@`: `"<English>@@<Vietnamese>"`.
  */
 export type Phrases = Readonly<Record<string, string>>
 

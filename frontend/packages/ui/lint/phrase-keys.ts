@@ -112,7 +112,7 @@ export function phraseKeys(source: string, path: string): PhraseKey[] {
       for (const entry of node.properties.filter(ts.isPropertyAssignment)) {
         const name = propertyName(entry.name)
         if (name !== null) values.set(name, entry.initializer)
-        // A table from the Vietnamese to the English: `{ "Sát thương": "Damage" }`.
+        // A table whose keys are the Vietnamese phrases and whose values are the English ones.
         const english = ts.isStringLiteral(entry.initializer) ? entry.initializer.text : null
         if (name && english && hasVietnamese(name) && !hasVietnamese(english) && /\p{L}/u.test(english)) {
           const line = file.getLineAndCharacterOfPosition(entry.getStart()).line + 1

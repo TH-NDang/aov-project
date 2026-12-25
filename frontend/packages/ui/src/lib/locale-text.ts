@@ -23,7 +23,7 @@ export function localeText(locale: string | null | undefined): LocaleText {
 /** The two languages of a phrase kept as a table's row, `[vietnamese, english]`. */
 export type WordPair = readonly [vietnamese: string, english: string]
 
-/** A table's row in a locale: `wordsIn("en-US", ["Tướng", "Hero"])`. */
+/** A table's row in a locale: `wordsIn("en-US", row)`. */
 export const wordsIn = (locale: string | null | undefined, words: WordPair) => localeText(locale)(words[0], words[1])
 
 /** The language the page is written in, from `<html lang>`, which every app keeps in step with its choice. */
