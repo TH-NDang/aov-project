@@ -73,24 +73,29 @@ const rangesOf = (words: string, pattern: RegExp): Range[] =>
   Array.from(words.matchAll(pattern), (match) => [match.index, match.index + match[0].length] as const)
 const within = (at: number, ranges: readonly Range[]) => ranges.some(([from, to]) => at > from && at < to)
 
-const BRACKETS = /\((?:[^()\n]|\([^()\n]*\))*\)/gu
+const BRACKETS = /\((?:[^()\n]|\([^()\n]*\))*\)|（(?:[^（）\n]|（[^（）\n]*）)*）/gu
 /**
  * Where an idea ends: a line break, or the end of a sentence with another after it, even when the space between the two
  * is missing. A point inside a number ends nothing.
  */
 const BREAKS = /\s*\n\s*|(?<=[.!?…])\s+(?=\S)|(?<=[^\s\d.][.!?])(?=\p{Lu})|(?<=[。！？])(?=\S)/gu
 const LIST_DASH = /^\s*(?:[-–•]\s+)?/u
-const LEAD = /^([^:,.;()]{1,48}):\s+(?=\S)/u
+const LEAD = /^([^:：,，.。;；()（）]{1,48})(?::\s+|：\s*)(?=\S)/u
 const LEAD_WORDS = 7
+/** Chinese writes no space between words, so its names are told from sentences by their letters. */
+const LEAD_HAN = 12
+const isName = (lead: string) =>
+  lead.trim().split(/\s+/).length <= LEAD_WORDS && (lead.match(/\p{Script=Han}/gu)?.length ?? 0) <= LEAD_HAN
 // vi-only: words matched in the game's text, never shown.
-/** How a sentence on a condition, an exception or an extra begins. */
+/** How a sentence on a condition, an exception or an extra begins. Chinese and Thai have no space after such a word. */
 const DETAIL =
-  /^(?:\(|(?:nếu|khi|ngoài ra|ưu tiên|lưu ý|đặc biệt|đối với|chỉ|tối đa|chiêu này|chiêu thức này|hiệu ứng này|(?:trong|suốt) (?:thời gian|lúc|khi|quá trình)|if|when|while|also|in addition|additionally|prioritizes|this ability|this effect|only|note|up to|against|during)(?![\p{L}]))/iu
+  /^(?:[(（]|若|當|如果|此外|另外|優先|注意|特別|對於|僅|只|最多|此技能|該技能|此效果|該效果|[^，。]{0,6}期間，|หาก|ถ้า|เมื่อ|ขณะ|ระหว่าง|นอกจากนี้|หมายเหตุ|เฉพาะ|สูงสุด|สกิลนี้|เอฟเฟกต์นี้|(?:nếu|khi|ngoài ra|ưu tiên|lưu ý|đặc biệt|đối với|chỉ|tối đa|chiêu này|chiêu thức này|hiệu ứng này|(?:trong|suốt) (?:thời gian|lúc|khi|quá trình)|if|when|while|also|in addition|additionally|prioritizes|this ability|this effect|only|note|up to|against|during|jika|bila|saat|ketika|selain itu|catatan|khusus|terhadap|hanya|maksimal|selama|skill ini|efek ini)(?![\p{L}]))/iu
 // vi-only: words matched in the game's text, never shown.
-/** The damage an ability is for, as a figure and its kind. */
-const DAMAGE = /\d.*(?:sát thương (?:vật lý|phép|chuẩn)|(?:physical|magic|true) damage)/isu
+/** The damage an ability is for, as a figure and its kind; Thai names the kind first. */
+const DAMAGE =
+  /\d.*(?:sát thương (?:vật lý|phép|chuẩn)|(?:physical|magic|true) damage|(?:物理|魔法|真實)傷害)|ความเสียหาย(?:กายภาพ|เวท|จริง).*\d/isu
 // vi-only: words matched in the game's text, never shown.
-const PASSIVE_LEAD = /^(?:nội tại|passive)$/iu
+const PASSIVE_LEAD = /^(?:nội tại|passive|被動|ติดตัว|pasif)$/iu
 
 /**
  * An ability's text, one idea a line, in the words of the game: nothing is reworded or moved. Left out are only a list's
@@ -113,7 +118,7 @@ export function skillTextLines(description: string | null | undefined, kind?: st
     from = next
     if (start >= stop) continue
     const found = words.slice(start, stop).match(LEAD)
-    const named = found && found[1]!.trim().split(/\s+/).length <= LEAD_WORDS
+    const named = found && isName(found[1]!)
     const lead = named && !(kind === "PASSIVE" && !lines.length && PASSIVE_LEAD.test(found[1]!.trim()))
     const leadText = lead ? write(between(spans, start, start + found[1]!.length)) : null
     if (named) start += found[0].length
@@ -130,15 +135,18 @@ export function skillTextLines(description: string | null | undefined, kind?: st
 }
 
 // vi-only: units matched in the game's text, never shown.
-/** A number with its unit, or a run of them by rank or by hero level, such as 3/4/5 seconds. */
+/**
+ * A number with its unit, or a run of them by rank or by hero level, such as 3/4/5 seconds. Chinese and Thai write their
+ * words right against it.
+ */
 const FIGURE =
-  /(?<![\p{L}\d./])[+−-]?\d+(?:\.\d+)?(?:%?[~–/-]\d+(?:\.\d+)?)*(?:%|(?:m|\s(?:giây|phút|seconds?|minutes?))(?!\p{L})|(?![\p{L}\d/%]))/gu
+  /(?<!(?![\p{Script=Han}\p{Script=Thai}])[\p{L}\d./])[+−-]?\d+(?:\.\d+)?(?:%?[~–/-]\d+(?:\.\d+)?)*(?:%|秒|分鐘|公尺|\sวินาที|\sนาที|\sม\.|(?:m|\s(?:giây|phút|seconds?|minutes?|detik|menit))(?!\p{L})|(?!(?![\p{Script=Han}\p{Script=Thai}])[\p{L}\d/%])(?![\d/%]))/gu
 // vi-only: words matched in the game's text, never shown.
 /** A number after one of these names a thing, such as the first ability or the second stage; it measures nothing. */
 const ORDINAL =
-  /(?:chiêu|đoạn|lần|cấp|thứ|dạng|nội tại|ability|abilities|stage|level|rank|phase|passive)\s+(?:\d+\s*(?:,|và|and|&|hoặc|or)\s*)*$/iu
+  /(?:(?:chiêu|đoạn|lần|cấp|thứ|dạng|nội tại|ability|abilities|stage|level|rank|phase|passive|skill|tahap|fase|pasif)\s+|(?:技能|第|階段|等級|被動|สกิล|ครั้งที่|ขั้นที่|เลเวล|ระดับ)\s*)(?:\d+\s*(?:[,、]|và|and|&|hoặc|or|與|和|或|และ|หรือ|dan|atau)\s*)*$/iu
 /** A bracket that adds to the figure ahead of it, such as a scaling, belongs to that figure. */
-const ADDS = /^\(\s*[+\d]/u
+const ADDS = /^[(（]\s*[+\d]/u
 
 /**
  * A line with its figures brought forward and its brackets kept quiet. Colours stay as the game gave them; a bracket that

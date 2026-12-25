@@ -80,6 +80,43 @@ test("conditions and notes follow what the ability does as details", () => {
   assert.deepEqual(details("Fires a bolt. If it hits a hero, it slows."), [false, true])
 })
 
+test("Chinese, Thai and Indonesian text is read the same way", () => {
+  assert.deepEqual(
+    skillTextLines("被動：命中後疊加1層印記（最多3層。對小兵無效）。若擊殺敵人，重置技能2。", "PASSIVE"),
+    [
+      { lead: null, text: "命中後疊加1層印記（最多3層。對小兵無效）。", detail: false },
+      { lead: null, text: "若擊殺敵人，重置技能2。", detail: true },
+    ],
+  )
+  assert.deepEqual(skillTextLines("召喚閃電。草叢：回復2%生命。"), [
+    { lead: null, text: "召喚閃電。", detail: false },
+    { lead: "草叢", text: "回復2%生命。", detail: true },
+  ])
+  assert.deepEqual(
+    skillTextLines(
+      "ติดตัว: ยิงสายฟ้า\nเมื่อครบ 5 ชั้น สร้างความเสียหายเวท 125\nหากกำจัดศัตรู จะฟื้นฟู HP",
+      "PASSIVE",
+    )!.map(({ detail }) => detail),
+    [false, false, true],
+  )
+  assert.deepEqual(
+    skillTextLines("Menembakkan petir. Jika membunuh musuh, memulihkan HP.")!.map(({ detail }) => detail),
+    [false, true],
+  )
+  assert.equal(
+    skillRichLine("造成200<color=#C6633E>（+50%物理攻擊）</color>點物理傷害，持續1.5秒（對小兵減半），並重置技能1。"),
+    "造成<b>200</b><color=#C6633E>（+50%物理攻擊）</color>點物理傷害，持續<b>1.5秒</b><muted>（對小兵減半）</muted>，並重置技能1。",
+  )
+  assert.equal(
+    skillRichLine("สโลว์ 30% นาน 2 วินาที แล้วรีเซ็ตสกิล 1"),
+    "สโลว์ <b>30%</b> นาน <b>2 วินาที</b> แล้วรีเซ็ตสกิล 1",
+  )
+  assert.equal(
+    skillRichLine("Slow 30% selama 2 detik, lalu reset skill 1"),
+    "Slow <b>30%</b> selama <b>2 detik</b>, lalu reset skill 1",
+  )
+})
+
 test("figures come forward and brackets step back, while the game's colours stay", () => {
   assert.equal(
     skillRichLine("Gây 200 <color=#C6633E>(+100%Công vật lý)</color> trong 1.5 giây (giảm nửa với lính)."),

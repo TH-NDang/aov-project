@@ -96,7 +96,7 @@ chạy stack trên VPS, chủ dự án làm trong dashboard:
    `AllowedOrigins` của `aov-media-private` theo [upload-cors.json](../backend/wiki-service/infra/cloudflare/upload-cors.json)
    và của `aov-source-private` theo [source-cors.json](../backend/wiki-service/infra/cloudflare/source-cors.json). Giữ các origin
    `localhost` đang có. Admin và Stream cùng một origin nên một dòng là đủ. Thiếu CORS thì trình duyệt không tải ảnh lên được,
-   và các màn ảnh gốc, cửa hàng, build, xếp hạng không đọc được bộ tệp nguồn.
+   và các màn build, xếp hạng không đọc được bộ tệp nguồn.
 2. **Token R2 của VPS**: một R2 API token mới, chỉ dành cho VPS, chỉ có quyền Object Read & Write trên đúng ba bucket trên;
    điền vào `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` của `.env` trên VPS. Không dùng lại token của máy dev: sau ngày ra mắt
    máy dev không được ghi vào các bucket này nữa, và thu hồi token của nó không được làm VPS mất quyền. Endpoint giống dev,
