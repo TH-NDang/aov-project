@@ -1,0 +1,214 @@
+"""The slow work, one job at a time. Runs in a process of its own, so it can be stopped at once and frees its memory."""
+
+import shutil
+import sys
+import tempfile
+import time
+import uuid
+from collections.abc import Callable
+from pathlib import Path
+
+import soundfile as sf
+
+from . import claude, fit, listen, media, models, translate, voice
+from .config import SAMPLE_RATE, DubError
+
+Emit = Callable[..., None]
+TRIES = [("text", 0), ("text", 1), ("other", 2), ("other", 3)]
+
+
+class Work:
+    def __init__(self, emit: Emit):
+        self.emit = emit
+        self.voices = voice.Voices()
+
+    def do(self, task: dict) -> None:
+        getattr(self, task["kind"])(task)
+
+    def _step(self, stage: str) -> Callable[..., None]:
+        last = 0.0
+
+        def progress(done: float, total: float, **more: object) -> None:
+            nonlocal last
+            now = time.monotonic()
+            if done >= total or now - last > 0.25:
+                last = now
+                self.emit("progress", stage=stage, done=done, total=total, **more)
+
+        self.emit("progress", stage=stage, done=0, total=0)
+        return progress
+
+    def _have(self, names: list[str]) -> None:
+        if models.missing(names):
+            models.fetch(names, self._step("download"))
+
+    def setup(self, task: dict) -> None:
+        self._have(voice.models_for(task["engine"]))
+
+    def prepare(self, task: dict) -> None:
+        """Opens the video, takes the voice out of its sound and writes down what is said."""
+        folder = Path(task["folder"])
+        source = folder / task["project"]["source"]
+        self._step("open")
+        info = media.probe(source)
+        if not info["playable"]:
+            media.playable_copy(source, folder / "play.mp4")
+        media.poster(source, min(info["duration"] * 0.2, 20), folder / "poster.jpg")
+        self.emit(
+            "change",
+            op="media",
+            duration=info["duration"],
+            width=info["width"],
+            height=info["height"],
+            play=source.name if info["playable"] else "play.mp4",
+        )
+
+        self._have(["separate", "speech", "words-vi"])
+        whole = folder / "whole.wav"
+        media.run("-i", source, "-map", "0:a:0", "-ac", 2, "-ar", SAMPLE_RATE, whole)
+        listen.separate(whole, folder / "voice.wav", folder / "bed.wav", self._step("separate"))
+        whole.unlink()
+        media.bed_copy(folder)
+        self.emit("change", op="outline", peaks=media.peaks(media.samples(folder / "voice.wav"), 16_000))
+        self.emit("change", op="lines", **self._script(folder / "voice.wav"))
+
+    def _script(self, said: Path) -> dict:
+        """The lines of the narrator: whole sentences when Claude can be asked, cut at the pauses otherwise."""
+        found = listen.words(said, self._step("listen"))
+        if claude.ready():
+            try:
+                words = [word for line in found for word in line]
+                return {"lines": translate.sentences(words, self._step("sentences")), "heard": False}
+            except DubError as error:
+                # Not worth stopping for: what is wrong is told when the lines are translated.
+                print(f"lines are cut at the pauses: {error.code} {error.detail}", file=sys.stderr)
+        return {"lines": [listen.as_line(line) for line in found], "heard": True}
+
+    def translate(self, task: dict) -> None:
+        progress = self._step("translate")
+
+        def done(answers: list[dict], count: int, total: int) -> None:
+            self.emit("change", op="translated", lang=task["lang"], lines=answers)
+            progress(count, total)
+
+        translate.translate(task["project"]["lines"], task["lang"], set(task["lines"]), done)
+
+    def speak(self, task: dict) -> None:
+        """Says each line in the time it has: another try, then the shorter of its texts, then a little faster."""
+        folder, project, lang, engine = Path(task["folder"]), task["project"], task["lang"], task["engine"]
+        if lang not in voice.ENGINES[engine].languages:
+            raise DubError("NO_VOICE", f"{engine} does not speak {lang}")
+        self._have(voice.models_for(engine))
+        progress = self._step("speak")
+        lines, dubs = project["lines"], project["dubs"].get(lang, {})
+        wanted = [
+            index
+            for index, line in enumerate(lines)
+            if line["id"] in task["lines"] and dubs.get(line["id"], {}).get("text", "").strip()
+        ]
+        (folder / "takes").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="dub-") as aside:
+            for count, index in enumerate(wanted):
+                line = lines[index]
+                # Always told, unlike other steps: the screen marks the line that is being made.
+                self.emit("progress", stage="speak", done=count, total=len(wanted), line=line["id"])
+                original = None
+                if engine == "clone":
+                    original = Path(aside) / f"{line['id']}.wav"
+                    listen.reference(folder / "voice.wav", line["start"], line["end"], original)
+                room = fit.slot(lines, index, project["duration"])
+                self._say_line(task, folder / "takes", line["id"], dubs[line["id"]], room, original)
+            progress(len(wanted), len(wanted))
+
+    def _say_line(self, task: dict, takes: Path, line: str, dub: dict, room: float, original: Path | None) -> None:
+        already = len(dub.get("takes", []))
+        mood = dub.get("mood") or "clear"
+        best: float | None = None
+        for version, seed in TRIES:
+            text = dub.get(version) or ""
+            if not text or (version == "other" and len(text) >= len(dub["text"])):
+                continue
+            sound, rate = self.voices.say(task["engine"], text, task["lang"], mood, original, 21 + already + seed)
+            sound = media.tidy_take(sound, rate)
+            take = {
+                "id": uuid.uuid4().hex[:12],
+                "text": text,
+                "engine": task["engine"],
+                "mood": mood,
+                "duration": round(len(sound) / SAMPLE_RATE, 3),
+                "peaks": media.peaks(sound, SAMPLE_RATE),
+            }
+            sf.write(takes / f"{take['id']}.wav", sound, SAMPLE_RATE, subtype="PCM_16")
+            pace = take["duration"] / room
+            better = best is None or pace < best
+            best = pace if better else best
+            self.emit("change", op="take", lang=task["lang"], line=line, take=take, pick=better)
+            # Asked for another take of a line that has one: one is made, whatever its length.
+            if pace <= fit.EASY or (task["again"] and already):
+                break
+
+    def export(self, task: dict) -> None:
+        folder, project, lang = Path(task["folder"]), task["project"], task["lang"]
+        progress = self._step("export")
+        lines, dubs = project["lines"], project["dubs"].get(lang, {})
+        parts, said = [], []
+        for index, line in enumerate(lines):
+            dub = dubs.get(line["id"], {})
+            take = next((t for t in dub.get("takes", []) if t["id"] == dub.get("take")), None)
+            if not take:
+                continue
+            room = fit.slot(lines, index, project["duration"])
+            pace = fit.rate(take["duration"], room)
+            lasts = min(take["duration"] / pace, room)
+            parts.append((line["start"], paced(folder, take["id"], pace), room))
+            said.append((line["start"], line["start"] + lasts, take["text"]))
+        if not parts:
+            raise DubError("NOTHING_SAID", "no line has a voice yet")
+        out = folder / "exports"
+        out.mkdir(exist_ok=True)
+        steps = 3
+        made = []
+        with tempfile.TemporaryDirectory(prefix="dub-") as aside:
+            track, mixed = Path(aside) / "voice.wav", Path(aside) / "sound.m4a"
+            media.voice_track(parts, project["duration"], track)
+            progress(1, steps)
+            media.mix(track, folder / "bed.wav", project["bed"], mixed)
+            progress(2, steps)
+            if "video" in task["files"]:
+                made.append(out / f"{lang}.mp4")
+                media.with_sound(folder / project["source"], mixed, lang, made[-1])
+            if "sound" in task["files"]:
+                made.append(out / f"{lang}.m4a")
+                shutil.copyfile(mixed, made[-1])
+            if "subtitles" in task["files"]:
+                made.append(out / f"{lang}.srt")
+                made[-1].write_text(srt(said), encoding="utf-8")
+        progress(steps, steps)
+        files = [{"name": file.name, "size": file.stat().st_size} for file in made]
+        self.emit("change", op="exported", lang=lang, files=files)
+
+    def voice(self, task: dict) -> None:
+        """One line for another machine that has no graphics card."""
+        self._have(voice.models_for("clone"))
+        reference = Path(task["reference"]) if task.get("reference") else None
+        sound, rate = self.voices.say("clone", task["text"], task["lang"], task["mood"], reference, task["seed"])
+        sf.write(task["target"], sound, rate, subtype="PCM_16")
+
+
+def paced(folder: Path, take: str, pace: float) -> Path:
+    """The file of a take at a pace; made once, since the screen and the finished file ask for the same one."""
+    original = folder / "takes" / f"{take}.wav"
+    if pace <= 1.001:
+        return original
+    quicker = folder / "takes" / f"{take}@{round(pace * 1000)}.wav"
+    if not quicker.exists():
+        media.faster(original, pace, quicker)
+    return quicker
+
+
+def srt(said: list[tuple[float, float, str]]) -> str:
+    def clock(seconds: float) -> str:
+        whole = round(seconds * 1000)
+        return f"{whole // 3_600_000:02}:{whole // 60_000 % 60:02}:{whole // 1000 % 60:02},{whole % 1000:03}"
+
+    return "\n".join(f"{n}\n{clock(start)} --> {clock(end)}\n{text}\n" for n, (start, end, text) in enumerate(said, 1))

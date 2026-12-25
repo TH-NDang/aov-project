@@ -1,0 +1,11 @@
+*
+!frontend
+!dubbing
+**/node_modules
+**/dist
+**/.turbo
+**/.venv
+**/.env
+**/__pycache__
+dubbing/dub/web
+dubbing/tests
