@@ -135,9 +135,22 @@ export function waveLanes(content: Pick<MapContent, "lanes" | "objects">): WaveL
   })
 }
 
+/** The lane that runs nearest to a place, or undefined where no lane is walked. */
+export const laneBy = (lanes: readonly WaveLane[], place: MapPoint) =>
+  lanes
+    .map((lane) => ({ lane, off: nearest(lane.lane.path, place).off }))
+    .reduce<{ lane?: WaveLane; off: number }>((best, each) => (each.off < best.off ? each : best), { off: Infinity })
+    .lane
+
 /** The tower of a lane that a reference names, which can fall, or null for anything else. */
 export const towerOf = (lanes: readonly WaveLane[], ref: string): LaneTower | null =>
   lanes.flatMap(({ towers }) => [...towers.BLUE, ...towers.RED]).find((tower) => tower.ref === ref) ?? null
+
+/** The tower or the base that a reference names, or null for anything else. */
+export const buildingOf = (lanes: readonly WaveLane[], ref: string): LaneTower | null =>
+  towerOf(lanes, ref) ??
+  lanes.flatMap(({ bases }) => [bases.BLUE ?? [], bases.RED ?? []].flat()).find((base) => base.ref === ref) ??
+  null
 
 /**
  * The fallen towers once a reader has pressed one: a standing tower falls with every tower before it, since the game

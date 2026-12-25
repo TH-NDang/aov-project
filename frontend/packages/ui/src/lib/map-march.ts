@@ -29,6 +29,8 @@ export interface Battlefield {
 export interface Soldier {
   /** Names it from one moment to the next. */
   id: string
+  /** The lane it walks. */
+  lane: string
   code: string
   side: Side
   x: number
@@ -282,6 +284,7 @@ export const soldiersOf = (lanes: readonly WaveLane[], march: Reckoned): Soldier
         return [
           {
             id,
+            lane: lane.lane.code,
             code,
             side,
             x,

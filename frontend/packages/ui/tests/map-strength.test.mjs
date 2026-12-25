@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { blowOf, lifeOf, shotOn, wearOn } from "../src/lib/map-strength.ts"
+import { blowOf, lifeOf, lifeRead, shotOn, wearOn } from "../src/lib/map-strength.ts"
 import { CANNON, CROSSBOW, MELEE, RANGED, SUPER } from "../src/lib/map-waves.ts"
 
 const side = { middle: false }
@@ -49,4 +49,9 @@ test("a blow takes from a tower of 6500 lives what its panel showed in training 
   const tower = { object: { glyph: "TOWER" } }
   within(wearOn(RANGED, tower, at(3, 42)) * 6500, 44, 0.05)
   within(wearOn(CROSSBOW, tower, at(8, 20)) * 6500, 326, 0.05)
+})
+
+test("only the life of an outer tower has been read, that of the others is said to be unknown", () => {
+  assert.equal(lifeRead({ object: { code: "tru-ngoai" } }), 6500)
+  assert.equal(lifeRead({ object: { code: "tru-trong" } }), null)
 })

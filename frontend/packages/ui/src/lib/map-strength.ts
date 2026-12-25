@@ -50,6 +50,8 @@ const TOWER = 575
 const SHRUGS: Record<string, number> = { [CANNON]: 0.5 }
 /** The life of an outer tower. That of the others and of the base has not been read yet. */
 const STONE = { TOWER: 6500, BASE: 9000 }
+/** The object whose life was read. */
+const READ = "tru-ngoai"
 /** What the walls of a tower leave of a blow, and how much more those take who are made to break them. */
 const THROUGH_WALLS = 0.7
 const BREAKS: Record<string, number> = { [CROSSBOW]: 2, [CANNON]: 2 }
@@ -88,6 +90,9 @@ export function wearOn(by: string, { object }: Pick<LaneTower, "object">, second
   const blow = (attack + sharpens * rises(seconds)) * THROUGH_WALLS * (BREAKS[by] ?? 1)
   return (blow * (seconds < EARLY.until ? SHELTERED : 1)) / STONE[object.glyph === "BASE" ? "BASE" : "TOWER"]
 }
+
+/** The life of a building where it has been read in the game, for who wants to know it; null where it is a guess. */
+export const lifeRead = ({ object }: Pick<LaneTower, "object">) => (object.code === READ ? STONE.TOWER : null)
 
 /** What heroes who clear a lane take from a soldier in a second, as a share of a whole life: a wave falls in about 8. */
 export const clearedOf = (on: string, lane: Pick<WaveLane, "middle">, seconds: number) =>

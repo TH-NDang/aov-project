@@ -3,15 +3,16 @@ import { test } from "node:test"
 import {
   blindBushes,
   CELLS,
+  coverAt,
   freeGround,
   isSeen,
   lightOf,
+  looksOf,
   mirrored,
   posts,
   REACH,
   seersOf,
-  shareLit,
-  sidesOf,
+  sharedLight,
 } from "../src/lib/map-sight.ts"
 
 const spot = (key, side, x, y) => ({ key, side, label: null, x, y })
@@ -29,10 +30,11 @@ const content = {
   ],
   terrain: [{ kind: "BUSH", outline: bush }],
 }
-const watch = (extra = {}) => ({ content, view: "BLUE", fallen: new Set(), statues: [], ...extra })
+const watch = (extra = {}) => ({ content, fallen: new Set(), statues: [], ...extra })
 const soldier = (side, x, y, shown = 1) => ({
   id: "a",
   code: "s",
+  lane: "mid",
   side,
   x,
   y,
@@ -41,6 +43,8 @@ const soldier = (side, x, y, shown = 1) => ({
   stride: 0,
   fighting: false,
 })
+
+const cellOf = (x, y) => Math.floor(((y + 10) / 120) * CELLS) * CELLS + Math.floor(((x + 10) / 120) * CELLS)
 
 test("the buildings of a side see, but not those of the other or a fallen tower", () => {
   assert.deepEqual(posts(watch(), "BLUE"), [
@@ -81,28 +85,53 @@ test("who stands in a bush is seen only once the side has somebody in it", () =>
 })
 
 test("the light is full at a seer, soft at its edge and none beyond, and dimmer in a bush nobody stands in", () => {
-  const cell = (x, y) => Math.floor(((y + 10) / 120) * CELLS) * CELLS + Math.floor(((x + 10) / 120) * CELLS)
   const light = lightOf([{ x: 50, y: 42, reach: 12 }], [bush])
-  assert.equal(light[cell(50, 42)], 255)
-  assert.ok(light[cell(62, 42)] > 60 && light[cell(62, 42)] < 200)
-  assert.equal(light[cell(70, 42)], 0)
-  assert.ok(light[cell(42, 42)] > 0 && light[cell(42, 42)] < 128)
+  assert.equal(light[cellOf(50, 42)], 255)
+  assert.ok(light[cellOf(62, 42)] > 60 && light[cellOf(62, 42)] < 200)
+  assert.equal(light[cellOf(70, 42)], 0)
+  assert.ok(light[cellOf(42, 42)] > 0 && light[cellOf(42, 42)] < 128)
 })
 
-test("the lit share of the map counts only the map itself", () => {
-  assert.equal(shareLit(lightOf([], [])), 0)
-  assert.equal(shareLit(lightOf([{ x: 50, y: 50, reach: 200 }], [])), 100)
-  const corner = shareLit(lightOf([{ x: 0, y: 100, reach: 20 }], []))
-  assert.ok(Math.abs(corner - Math.PI) < 0.1, String(corner))
+test("what either side sees is light, and a soldier on its way lights the dark it walks through", () => {
+  const at = (soldiers) => {
+    const light = sharedLight(looksOf(watch(), soldiers))
+    return [cellOf(8, 92), cellOf(92, 8), cellOf(60, 60)].map((cell) => light[cell])
+  }
+  assert.deepEqual(at([]), [255, 255, 0])
+  assert.deepEqual(at([soldier("RED", 60, 60)]), [255, 255, 255])
+})
+
+test("a bush is as light as for the side that sees into it", () => {
+  const light = (statues) => sharedLight(looksOf(watch({ statues }), []))[cellOf(42, 42)]
+  const beside = { hero: null, side: "BLUE", x: 47, y: 42 }
+  assert.ok(light([beside]) < 128)
+  assert.equal(light([beside, { hero: null, side: "RED", x: 41, y: 41 }]), 255)
+})
+
+test("a hero is found out by the towers, soldiers and heroes of the enemy, never by its own side", () => {
+  const cover = (statues, soldiers, side, at) => {
+    const asked = watch({ statues })
+    return coverAt(asked, looksOf(asked, soldiers), side, at)
+  }
+  const open = { x: 60, y: 60 }
+  assert.equal(cover([], [], "BLUE", { x: 90, y: 55 }), "seen")
+  assert.equal(cover([], [], "BLUE", open), null)
+  assert.equal(cover([], [soldier("RED", 62, 60)], "BLUE", open), "seen")
+  assert.equal(cover([], [soldier("BLUE", 62, 60)], "BLUE", open), null)
+  assert.equal(cover([{ hero: "a", side: "RED", x: 55, y: 60 }], [], "BLUE", open), "seen")
+})
+
+test("a hero in a bush is hidden until an enemy steps into the same bush", () => {
+  const cover = (enemy) => {
+    const asked = watch({ statues: [{ hero: null, side: "RED", ...enemy }] })
+    return coverAt(asked, looksOf(asked, []), "BLUE", { x: 43, y: 43 })
+  }
+  assert.equal(cover({ x: 47, y: 42 }), "hidden")
+  assert.equal(cover({ x: 41, y: 41 }), "seen")
 })
 
 test("a place has its like across the river", () => {
   assert.deepEqual(mirrored({ x: 8, y: 92, hero: "a" }), { x: 92, y: 8, hero: "a" })
-})
-
-test("the sight of both sides is that of each", () => {
-  assert.deepEqual(sidesOf("BOTH"), ["BLUE", "RED"])
-  assert.deepEqual(sidesOf("RED"), ["RED"])
 })
 
 test("who would stand in a wall stands beside it, and anybody else where asked", () => {

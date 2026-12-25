@@ -1,5 +1,5 @@
-// What a side sees of a battlefield map: the light around its buildings, its soldiers and its heroes, and the bushes
-// nobody of it stands in. No React and no DOM.
+// What is seen of a battlefield map: the light around the buildings, the soldiers and the heroes of each side, the bushes
+// nobody of it stands in, and who is found out. No React and no DOM.
 
 import { inside, refOf, terrainOf, type MapContent, type MapPoint, type Side } from "./battle-map.ts"
 import type { Soldier } from "./map-march.ts"
@@ -15,25 +15,22 @@ const EDGE = 1.5
 /** How much of the light a bush keeps while nobody of the side stands in it: the ground shows, who hides there does not. */
 const HIDDEN = 0.45
 
-/** An eye the reader has planted on the map: a hero who watches a place, or nobody in particular yet. */
+/** A hero the reader has put on the map, or the place of one who has no name yet. */
 export interface Statue extends MapPoint {
   hero: string | null
   side: Side
 }
 
-/** Whose sight is asked for: that of one side, or of both at once. */
-export type View = Side | "BOTH"
-export const sidesOf = (view: View): readonly Side[] => (view === "BOTH" ? ["BLUE", "RED"] : [view])
+export const SIDES: readonly Side[] = ["BLUE", "RED"]
 
 /** Something that sees, and how far. */
 export interface Seer extends MapPoint {
   reach: number
 }
 
-/** Whose sight is asked for and what there is on the map. */
+/** What there is on the map to see from. */
 export interface Watch {
   content: Pick<MapContent, "objects" | "terrain">
-  view: View
   /** The places whose building has fallen. */
   fallen: ReadonlySet<string>
   statues: readonly Statue[]
@@ -130,13 +127,30 @@ export function lightOf(seers: readonly Seer[], blind: readonly (readonly MapPoi
   return light
 }
 
-/** How much of the map lies in that light, in percent. */
-export function shareLit(light: Uint8Array): number {
-  const [first, last] = between(0, 100)
-  let lit = 0
-  for (let row = first; row <= last; row++)
-    for (let column = first; column <= last; column++) if (light[row * CELLS + column]! >= 128) lit++
-  return (100 * lit) / (last - first + 1) ** 2
+/** What each side sees at a moment, for the light over the map and for who is found out. */
+export const looksOf = (watch: Watch, soldiers: readonly Soldier[]) =>
+  SIDES.map((side) => ({ side, seers: seersOf(watch, side, soldiers), blind: blindBushes(watch, side, soldiers) }))
+
+/** The light of either side, whichever sees a place better: only what nobody sees stays dark. */
+export function sharedLight(looks: ReturnType<typeof looksOf>): Uint8Array<ArrayBuffer> {
+  const [light, ...others] = looks.map(({ seers, blind }) => lightOf(seers, blind))
+  for (const other of others)
+    for (let cell = 0; cell < other.length; cell++) light![cell] = Math.max(light![cell]!, other[cell]!)
+  return light!
+}
+
+/** How somebody stands: found out by the enemy, hidden from it in a bush, or neither. */
+export type Cover = "seen" | "hidden" | null
+
+/** How somebody of a side stands at a place, by what the other side sees. */
+export function coverAt(
+  { content }: Pick<Watch, "content">,
+  looks: ReturnType<typeof looksOf>,
+  side: Side,
+  at: MapPoint,
+): Cover {
+  if (looks.some((look) => look.side !== side && isSeen(look.seers, look.blind, at))) return "seen"
+  return terrainOf(content, "BUSH").some(({ outline }) => inside(at, outline)) ? "hidden" : null
 }
 
 /** The same place on the other side of the river: the two halves of the map lie across it from each other. */

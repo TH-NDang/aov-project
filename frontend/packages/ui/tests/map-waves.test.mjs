@@ -3,11 +3,13 @@ import { test } from "node:test"
 import { standingAt } from "../src/lib/battle-map.ts"
 import { comeBy, hasCome } from "../src/lib/map-presence.ts"
 import {
+  buildingOf,
   contested,
   departures,
   farthest,
   guardOf,
   guards,
+  laneBy,
   pressTower,
   shooters,
   strongest,
@@ -37,6 +39,18 @@ test("only a tower that guards a lane can be broken", () => {
   assert.equal(towerOf(lanes, "outer.blue-mid").side, "BLUE")
   assert.equal(towerOf(lanes, "outer"), null)
   assert.equal(towerOf(lanes, "base.red"), null)
+})
+
+test("a base is a building of the lanes, though no tower of theirs", () => {
+  assert.equal(buildingOf(lanes, "base.red").side, "RED")
+  assert.equal(buildingOf(lanes, "outer.blue-mid").side, "BLUE")
+  assert.equal(buildingOf(lanes, "outer"), null)
+})
+
+test("a soldier somewhere on the map belongs to the lane that runs nearest", () => {
+  assert.equal(laneBy(lanes, { x: 52, y: 49 }), mid)
+  assert.equal(laneBy(lanes, { x: 6, y: 30 }), top)
+  assert.equal(laneBy([], { x: 6, y: 30 }), undefined)
 })
 
 test("breaking a tower breaks those before it, and raising it raises those behind it", () => {
