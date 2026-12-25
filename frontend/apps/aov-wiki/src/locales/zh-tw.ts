@@ -211,6 +211,8 @@ export const phrases: Phrases = {
   "Name translated by the Wiki, may be wrong": "名稱由 Wiki 翻譯，可能有誤",
   "Name translated by the Wiki": "名稱由 Wiki 翻譯",
   "It may be wrong. Original name: {0}": "可能有誤。原名：{0}",
+  "Effects translated by the Wiki": "特效由 Wiki 翻譯",
+  "They may be wrong. The game's words:": "可能有誤。遊戲內原文：",
   "Pass {0}": "通行證 {0}",
   "Battle Pass {0}": "戰令 {0}",
   "See Battle Pass {0}": "查看戰令 {0}",
