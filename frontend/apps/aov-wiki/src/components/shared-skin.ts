@@ -5,7 +5,10 @@ import type { SkinEntry } from "../lib/skin-api"
 import { sharedReleaseName } from "../lib/skin-release.ts"
 
 /** What the link of a skin says of it; the public list of skins answers all of this. */
-export type SharedSkin = Pick<SkinEntry, "skinKey" | "name" | "heroName" | "badge" | "release" | "art" | "portrait">
+export type SharedSkin = Pick<
+  SkinEntry,
+  "skinKey" | "name" | "heroName" | "heroHead" | "badge" | "release" | "art" | "portrait"
+>
 
 /**
  * A skin as the preview of its link tells it: its name with its hero, its tier and release, and its own picture. The
@@ -30,6 +33,8 @@ export function skinMeta(skin: SharedSkin, locale: string): PageMeta {
     heading,
     description: `${facts.join(". ")}.`,
     image: pageImage(skin.art, heading) ?? pageImage(skin.portrait, heading) ?? page.image,
+    // The skin's own artwork, not the card of the skin library.
+    card: undefined,
   }
 }
 
