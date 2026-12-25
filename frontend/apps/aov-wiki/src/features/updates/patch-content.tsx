@@ -22,7 +22,7 @@ import { PatchVideoTimeline } from "./patch-videos"
 import { ReleaseDate } from "./release-date"
 import { TestServerMark } from "../../components/wiki-marks"
 import { TestServerLead, TestServerNote } from "./test-server-lead"
-import { sharedEntry, sharedLines, sharedPatchMeta } from "./shared-patch"
+import { sharedEntry, sharedLines, sharedPatchMeta, toldPatch } from "./shared-patch"
 import { usePatchNotes } from "./use-patch-notes"
 import { PatchPlacesProvider, useNamedPlace } from "./use-patch-place"
 import "./updates.css"
@@ -49,7 +49,8 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
   const lead = [...heroes]
     .sort((a, b) => changeKindRank(a.kind ?? "UPDATED") - changeKindRank(b.kind ?? "UPDATED"))
     .find((entry) => entry.splash)
-  usePageHead(testServer ? null : patchMeta(release, locale, lead?.hero?.media.SPLASH?.currentVersion))
+  const told = toldPatch(notes.shared, locale)
+  usePageHead(testServer ? null : patchMeta({ ...release, told }, locale, lead?.hero?.media.SPLASH?.currentVersion))
 
   const summary = releaseSummary(release.summary)
   const links = patchSourceLinks(release.sources, notes.recordedSource ?? summary.source)

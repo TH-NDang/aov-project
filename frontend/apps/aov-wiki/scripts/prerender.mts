@@ -12,6 +12,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { renderRobots } from "../src/lib/seo/head-tags.ts"
 import { inOwnLanguage } from "../src/lib/seo/localized-meta.ts"
+import { knownSubjects, readSharedPatch, toldPatch } from "../src/features/updates/shared-patch.ts"
 import { patchMeta } from "../src/lib/seo/page-meta.ts"
 import { NOTE_DOMAINS, patchesNewestFirst, type NoteDomain } from "../src/lib/seo/patch-notes.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
@@ -258,7 +259,12 @@ async function readChangeMarks(read: Reader): Promise<ChangeMarks> {
 }
 
 /** The newest patches whose page this language indexes, each with what it changed (see NOTED_PATCHES). */
-async function withNotes(read: Reader, patches: PublishedPatch[], locale: WikiLocale, marks: ChangeMarks) {
+async function withNotes(
+  read: Reader,
+  { patches, heroes }: Pick<PublishedCatalog, "patches" | "heroes">,
+  locale: WikiLocale,
+  marks: ChangeMarks,
+) {
   const noted = patchesNewestFirst(patches)
     .filter((patch) => inOwnLanguage(patchMeta(patch, locale), undefined))
     .slice(0, NOTED_PATCHES)
@@ -271,7 +277,13 @@ async function withNotes(read: Reader, patches: PublishedPatch[], locale: WikiLo
       return [patch, await readPatchNotes(read, patch, domains, false)] as const
     }),
   )
-  return patches.map((patch) => (notes.has(patch) ? { ...patch, notes: notes.get(patch) } : patch))
+  const known = knownSubjects(heroes, [])
+  return patches.map((patch): PublishedPatch => {
+    const changed = notes.get(patch)
+    return changed
+      ? { ...patch, notes: changed, told: toldPatch(readSharedPatch(patch, changed, known), locale) }
+      : patch
+  })
 }
 
 /** The patches on the test server, the first few with what they change; none when the API has no test server. */
@@ -350,7 +362,7 @@ export async function readPublishedCatalog(
       (notesCache.marks ??= readChangeMarks(read)),
     ])
   // The notes come after the lists, so they add no more than DETAIL_CONCURRENCY requests at a time to the API's load.
-  const noted = await withNotes(read, patches, locale, marks)
+  const noted = await withNotes(read, { patches, heroes }, locale, marks)
   const testServer = await readTestServer(read)
   const maps = await readMaps(read, modes, locale)
   // Retired talents stay readable in the wiki, so they keep their pages too.

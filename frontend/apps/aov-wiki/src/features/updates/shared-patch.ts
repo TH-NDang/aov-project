@@ -35,6 +35,7 @@ import {
 } from "../../lib/seo/page-meta.ts"
 import type { NoteDomain, PatchNotes } from "../../lib/seo/patch-notes.ts"
 import { changeSetKind, parseChangeSummary } from "../../lib/wiki-change-format.ts"
+import { toldChanges } from "./told-changes.ts"
 
 /** Something a patch changed or fixed, as its previews show it. */
 export interface SharedChange extends NamedEntry {
@@ -199,12 +200,6 @@ function byKind(entries: readonly SharedChange[], locale: string) {
   return [...groups.values()]
 }
 
-/** "Buff: Roxie, Amily. Nerf: Ryoma." */
-const kindWords = (entries: readonly SharedChange[], locale: string) =>
-  byKind(entries, locale)
-    .map((group) => `${group.word}: ${group.entries.map((entry) => entry.name).join(", ")}`)
-    .join(". ")
-
 const PART_HEADINGS: Record<PatchPart, readonly [vietnamese: string, english: string]> = {
   hero: ["Tướng thay đổi", "Hero changes"],
   item: ["Trang bị thay đổi", "Equipment changes"],
@@ -229,6 +224,8 @@ const patchTitle = (patch: PatchLike) => plainText(patch.title) || patch.code
 /** Everything a card shows; its stamp changes with any of it. */
 export interface PatchCard {
   look: "patch" | "part" | "entry"
+  /** How the entries stand on the card; each part has a way of its own (scripts/share/patch-scenes.mts). */
+  scene: "hand" | "slices" | "loot" | "orbits" | "comb" | "slope"
   /** What the card is part of: the patch's name, or for the patch itself what kind of page it is. */
   over: string
   title: string
@@ -240,8 +237,18 @@ export interface PatchCard {
   /** How many entries each part has, for the whole patch. */
   counts: { label: string; count: number }[]
   /** Entries as pictures, those a reader looks for first in front. */
-  faces: { part: PatchEntryPart; name: string; kind: string; image?: string; art?: string }[]
+  faces: { part: PatchEntryPart; name: string; kind: string; word: string; image?: string; art?: string }[]
   lines: SharedLine[]
+}
+
+const SCENES: Record<PatchPart, PatchCard["scene"]> = {
+  hero: "slices",
+  item: "loot",
+  enchantment: "orbits",
+  arcana: "comb",
+  spell: "slope",
+  fixes: "loot",
+  video: "hand",
 }
 
 export function patchCard(
@@ -254,11 +261,19 @@ export function patchCard(
   const { patch, onTest } = shared
   const release = patchRelease(patch)
   const day = release ? patchDayText(release.day, locale) : undefined
-  const face = ({ part, name, kind, image, art }: SharedChange) => ({ part, name, kind, image, art })
+  const face = ({ part, name, kind, image, art }: SharedChange) => ({
+    part,
+    name,
+    kind,
+    word: changeShortWord(kind, locale),
+    image,
+    art,
+  })
   const entry = sharedEntry(shared, place)
   if (entry)
     return {
       look: "entry",
+      scene: SCENES[entry.part],
       over: patchTitle(patch),
       title: entry.name,
       day,
@@ -272,6 +287,8 @@ export function patchCard(
     const groups = byKind(entriesOf(shared, place.part), locale)
     return {
       look: "part",
+      // Slices need heroes to fill the card.
+      scene: place.part === "hero" && groups.flatMap((group) => group.entries).length < 4 ? "hand" : SCENES[place.part],
       over: patchTitle(patch),
       title: t(...PART_HEADINGS[place.part]),
       day,
@@ -281,8 +298,11 @@ export function patchCard(
       lines: [],
     }
   }
+  // The heroes lead a patch; one that changed none is told by the part that has the most to show.
+  const led = shared.parts.find((part) => part !== "video")
   return {
     look: "patch",
+    scene: led && led !== "hero" ? SCENES[led] : "hand",
     over: onTest ? t("Máy chủ thử nghiệm", "Test server") : t("Ghi chú cập nhật", "Patch notes"),
     title: patchTitle(patch),
     day,
@@ -290,11 +310,24 @@ export function patchCard(
     counts: shared.parts
       .filter((part) => part !== "video")
       .map((part) => ({ label: t(...PATCH_PART_NAMES[part]), count: entriesOf(shared, part).length })),
-    faces: byKind(shared.entries, locale)
-      .flatMap((group) => group.entries.map(face))
-      .sort((a, b) => Number(a.part !== "hero") - Number(b.part !== "hero")),
+    faces: led ? byKind(entriesOf(shared, led), locale).flatMap((group) => group.entries.map(face)) : [],
     lines: [],
   }
+}
+
+/** What a patch did as a whole, for a page whose patch has no summary of its own. */
+export const toldPatch = ({ entries, fixes }: Pick<SharedPatch, "entries" | "fixes">, locale: string) =>
+  toldChanges(entries.length ? entries : fixes, locale)
+
+/** The editors' own line on a hero, which says in words what the numbers after it do; an item's is its numbers. */
+function summaryOf({ part, row }: SharedChange) {
+  const said =
+    part === "hero"
+      ? parseChangeSummary(row.summary)
+          .text.replace(/\s+/g, " ")
+          .replace(/[.\s]+$/, "")
+      : ""
+  return said ? [said] : []
 }
 
 /**
@@ -309,7 +342,7 @@ export function sharedPatchMeta(
 ): PageMeta {
   const t = localeText(locale)
   const { patch, onTest } = shared
-  const page = onTest ? testServerMeta(locale) : patchMeta(patch, locale)
+  const page = onTest ? testServerMeta(locale) : patchMeta({ ...patch, told: toldPatch(shared, locale) }, locale)
   const name = patchTitle(patch)
   const entry = sharedEntry(shared, place)
   const heading = place
@@ -321,8 +354,8 @@ export function sharedPatchMeta(
   // The address of a patch as a whole is a page of its own, whose words are written ahead.
   if (!place && !onTest) return { ...page, card: picture }
   const about = entry
-    ? [changeKindLabel(entry.kind, locale), ...lines.map(lineWords)].join(". ")
-    : kindWords(place && place.part !== "video" ? entriesOf(shared, place.part) : shared.entries, locale)
+    ? [changeKindLabel(entry.kind, locale), ...summaryOf(entry), ...lines.map(lineWords)].join(". ")
+    : toldChanges(place && place.part !== "video" ? entriesOf(shared, place.part) : shared.entries, locale)
   return {
     ...page,
     title: `${heading} | ${SITE_NAME}`,

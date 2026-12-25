@@ -33,9 +33,14 @@ link, gửi đi thì ảnh xem trước đúng mục đó. Cần cho cả nhóm 
   trang của bản đó, giữ nguyên mục. Link cũ dạng `#…` đọc được và được viết lại thành query. Địa chỉ trên thanh trình
   duyệt được thay bằng tên hiện tại, nên chép lại từ đó thì ra link đúng.
 - **Ảnh xem trước vẽ riêng ở ba mức**, bởi `share-cards` (ADR-066): `/share/patch/<vi|en>/<mã bản>.jpg?hero=…&v=…`,
-  1200×630. Cả bản: tên, ngày, số mục mỗi phần và ảnh các tướng đổi. Một phần: ảnh từng mục kèm dấu tăng, giảm, làm lại.
-  Một mục: chân dung hoặc icon lớn, loại thay đổi và các dòng "cũ → mới" đầu tiên. Trang tĩnh của bản trỏ `og:image`
-  tới ảnh của cả bản; dữ liệu có cấu trúc giữ tranh của tướng.
+  1200×630. Trang tĩnh của bản trỏ `og:image` tới ảnh của cả bản; dữ liệu có cấu trúc giữ tranh của tướng.
+- **Mỗi phần có một cách bày riêng** (`scripts/share/patch-scenes.mts`), để nhìn ảnh là biết link nói về gì. Chủ dự án
+  không muốn ảnh nào cũng xếp thẳng hàng, thẳng cột (25/12/2026). Cả bản: các tướng đổi nhiều nhất xòe như bộ bài. Tướng:
+  các dải nghiêng cao hết ảnh, chia theo tăng, giảm, làm lại, kèm số. Trang bị và sửa lỗi: icon rải nghiêng, to nhỏ khác
+  nhau. Phù hiệu: quay quanh mục đứng đầu. Ngọc: ghép như tổ ong. Phụ trợ: đi lên theo dốc. Một mục: chân dung cắt chéo
+  hoặc icon lớn, loại thay đổi và các dòng "cũ → mới" đầu tiên.
+- **Mô tả viết thành câu** (`told-changes.ts`), ví dụ "Preyta được làm lại. D'Arcy, Roxie, Amily và 6 tướng nữa mạnh
+  lên.", thay cho danh sách loại thay đổi. Trang của bản không có tóm tắt riêng cũng dùng câu này.
 - **Thẻ của link có query** đi đường của link build: Caddy `@shared_patch` chỉ đưa yêu cầu không phải từ trình duyệt
   sang `share-cards`; service dừng thì trả file tĩnh của bản. Tấm chia sẻ trong trang viết cùng những chữ đó
   (`features/updates/shared-patch.ts`). Link có query mang `noindex`, máy tìm kiếm chỉ giữ trang của bản.

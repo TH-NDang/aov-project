@@ -10,6 +10,7 @@ import {
   sharedPatchMeta,
 } from "../src/features/updates/shared-patch.ts"
 import { patchPath, placeId, placeSearch, readPlace, readPlaceHash } from "../src/lib/patch-address.ts"
+import { toldChanges } from "../src/features/updates/told-changes.ts"
 import { alsoCalled, entryNamer, findPatch, findPlace, nearestPatch } from "../src/lib/patch-places.ts"
 
 const lookup = wikiSlugLookup([
@@ -141,7 +142,7 @@ test("each link tells of what it opens", () => {
 
   const part = sharedPatchMeta(shared, { part: "hero" }, "vi-VN")
   assert.equal(part.heading, "Tướng thay đổi — Điều chỉnh giữa mùa lần 3")
-  assert.equal(part.description, "Tăng: Kaine. Giảm: Ryoma")
+  assert.equal(part.description, "Kaine mạnh lên. Ryoma yếu đi")
   assert.equal(sharedPatchMeta(shared, null, "vi-VN").path, "/updates/2026-11-17")
 })
 
@@ -154,9 +155,20 @@ test("a card shows the entries with their pictures and what became of them", () 
   assert.equal(whole.day, "17/11/2026")
   assert.deepEqual(
     whole.faces.map((face) => face.name),
-    ["Kaine", "Ryoma", "Giày"],
+    ["Kaine", "Ryoma"],
   )
+  assert.equal(whole.scene, "hand")
   const items = patchCard(shared, { part: "item" }, "en-US")
   assert.equal(items.title, "Equipment changes")
+  assert.equal(items.scene, "loot")
   assert.equal(items.faces[0]?.image, "https://img.test/giay.png")
+})
+
+test("a patch is told in sentences that name a few and count the rest", () => {
+  const heroes = (kind: string, ...names: string[]) => names.map((name) => ({ part: "hero", kind, name }))
+  const entries = [...heroes("NERF", "Toro"), ...heroes("BUFF", "Ata", "Amily", "Roxie", "D'Arcy", "Yorn")]
+  assert.equal(toldChanges(entries, "vi-VN"), "Ata, Amily, Roxie và 2 tướng nữa mạnh lên. Toro yếu đi")
+  assert.equal(toldChanges(entries, "en-US"), "Stronger: Ata, Amily, Roxie and 2 more. Weaker: Toro")
+  assert.equal(toldChanges(heroes("BUFF", "A", "B", "C", "D"), "en-US"), "Stronger: A, B, C, D")
+  assert.equal(toldChanges([{ part: "item", kind: "ADDED", name: "Giày" }], "vi-VN"), "Mới có Giày")
 })

@@ -125,6 +125,8 @@ export interface PatchLike {
   title?: string | null
   summary?: string | null
   description?: string | null
+  /** What the patch did, in a sentence or two; a patch without a summary of its own is described by it. */
+  told?: string
   effectiveAt?: string | null
   /** When each market got the patch (ADR-038); the static pages read the day of the Vietnamese one. */
   markets?: readonly PatchMarketLike[] | null
@@ -828,7 +830,7 @@ export function patchMeta(
   const day = release && patchDayText(release.day, locale)
   const heading = day && !namesDay(named) ? `${named} (${day})` : named
   // Without the line an imported patch keeps for its editors.
-  const details = plainText(releaseSummary(patch.summary).text) || plainText(patch.description)
+  const details = plainText(releaseSummary(patch.summary).text) || plainText(patch.description) || patch.told
   const path = `/updates/${encodeURIComponent(patch.code)}`
   const fallback = day
     ? pick(

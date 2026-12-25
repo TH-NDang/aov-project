@@ -1,40 +1,24 @@
 /**
  * Draws the pictures of links into the patch notes (ADR-087), each telling at a glance what the link opens:
  *
- * - a patch: its name and day over the portraits of the heroes it changed most, each with the mark of its change;
- * - one part of it, such as its heroes: every entry of the part as a small picture with that mark and its name;
+ * - a patch: its name, day and size beside the heroes it changed most, held like a hand of cards;
+ * - one part of it, such as its heroes: a scene of the part's own (patch-scenes.mts) with what became of each entry;
  * - one entry: its art beside its name, what kind of change it got and its first changes, old value to new.
  *
- * Chat apps show the picture about 300 pixels wide, so faces and marks carry it; the names are in the text as well.
+ * Chat apps show the picture about 300 pixels wide, so faces and marks carry it; the names are in the link's text.
  */
 import { createCanvas, type Image, type SKRSContext2D } from "@napi-rs/canvas"
 import { localeText } from "@aov/ui/lib/locale-text"
 import type { PatchCard, SharedLine } from "../../src/features/updates/shared-patch.ts"
 import { SHARE_CARD } from "../../src/lib/share-cards.ts"
 import { drawBrand } from "./brand.mts"
-import {
-  circle,
-  cover,
-  fitText,
-  font,
-  frame,
-  JPEG_QUALITY,
-  NIGHT,
-  PANEL,
-  SOFT,
-  TEXT,
-  tile,
-  wrapText,
-} from "./canvas.mts"
+import { cover, fitText, font, JPEG_QUALITY, NIGHT, PANEL, SOFT, TEXT, wrapText } from "./canvas.mts"
 import { changeMark, toneOf } from "./change-marks.mts"
+import { artOf, glow, hand, lay, night, slices, strew } from "./patch-scenes.mts"
 import type { PictureReader } from "./pictures.mts"
 
 const { width: WIDTH, height: HEIGHT } = SHARE_CARD
 const SIDE = 64
-const ROOM = WIDTH - 2 * SIDE
-const FOOT = HEIGHT - 44
-
-type Face = PatchCard["faces"][number]
 
 export async function drawPatch(
   card: PatchCard,
@@ -50,170 +34,142 @@ export async function drawPatch(
   context.fillStyle = NIGHT
   context.fillRect(0, 0, WIDTH, HEIGHT)
   if (card.look === "entry") await drawOne(context, card, locale, picture, logo)
-  else {
-    const top = head(context, card, logo)
-    if (card.look === "patch") await drawLeads(context, card.faces, picture, top)
-    else await drawAll(context, card.faces, picture, top)
+  else if (card.scene === "slices") {
+    await slices(context, card, picture)
+    banner(context, card, logo)
+  } else {
+    if (!card.faces.length) lay(context, logo, { x: 890, y: 316, size: 300, turn: -7 }, 60)
+    else if (card.scene === "hand") await hand(context, card.faces, picture)
+    else await strew(context, card.scene, card.faces, picture)
+    words(context, card, logo)
   }
   return canvas.encode("jpeg", JPEG_QUALITY)
 }
 
-/** What the card is part of and the site's name, then the title with its facts under it; gives back where they end. */
-function head(context: SKRSContext2D, card: PatchCard, logo: Image | null) {
-  drawBrand(context, logo, WIDTH - SIDE, 84, 28, "right")
-  context.textAlign = "left"
-  context.fillStyle = SOFT
-  context.font = font(600, 30)
-  context.fillText(wrapText(context, card.over, ROOM - 260, 1)[0]!, SIDE, 84)
+/** How wide the words beside a scene may be. */
+const COLUMN = 452
 
-  const size = fitText(context, card.title, 700, 68, ROOM, 50)
-  const title = wrapText(context, card.title, ROOM, 2)
-  context.fillStyle = TEXT
-  let y = 100
-  for (const line of title) {
-    y += size + 6
+/** What the card is part of, its title, its day and its counts, down the left of the card. */
+function words(context: SKRSContext2D, card: PatchCard, logo: Image | null) {
+  const veil = context.createLinearGradient(0, 0, 700, 0)
+  veil.addColorStop(0, night(0.94))
+  veil.addColorStop(0.6, night(0.78))
+  veil.addColorStop(1, night(0))
+  context.fillStyle = veil
+  context.fillRect(0, 0, 700, HEIGHT)
+
+  context.fillStyle = SOFT
+  context.font = font(600, 28)
+  let y = 50
+  for (const line of wrapText(context, card.over, COLUMN, 2)) {
+    y += 36
     context.fillText(line, SIDE, y)
   }
-  y += 54
-  // Four kinds of change beside a day can be wider than the card: the row is measured first, then drawn to fit.
-  facts(context, card, y, Math.min(1, ROOM / facts(context, card, y, 1, false)))
-  return y
+  y += 12
+  const { size, lines } = titleLines(context, card.title)
+  context.fillStyle = TEXT
+  for (const line of lines) {
+    y += size * 1.14
+    context.fillText(line, SIDE, y)
+  }
+  if (card.day) {
+    y += 54
+    context.fillStyle = SOFT
+    context.font = font(600, 32)
+    context.fillText(card.day, SIDE, y)
+  }
+  counts(context, card, y + 64)
+  drawBrand(context, logo, SIDE, HEIGHT - 48, 28)
 }
 
-/** The day, the number of entries in each part and of each kind of change, on one row; gives back its width. */
-function facts(context: SKRSContext2D, card: PatchCard, y: number, scale: number, drawn = true) {
-  let x = SIDE
-  let gap = 0
-  const fact = (words: string, color: string, weight: 600 | 700, after: number) => {
-    context.font = font(weight, 32 * scale)
-    context.fillStyle = color
-    if (drawn) context.fillText(words, x, y)
-    x += context.measureText(words).width + after * scale
-    gap = after * scale
+/** A title on as few lines as leave it large: a long name of a patch takes three smaller ones. */
+function titleLines(context: SKRSContext2D, name: string) {
+  // A number at the end stays with the word before it, so "part 5" never leaves its 5 on a line of its own.
+  const title = name.replace(/ (\S{1,3})$/, "\u00a0$1")
+  for (const [size, most] of [
+    [80, 2],
+    [66, 3],
+    [54, 3],
+    [46, 4],
+  ] as const) {
+    context.font = font(700, size)
+    const lines = wrapText(context, title, COLUMN, most)
+    const whole = lines.join(" ") === title && lines.every((line) => context.measureText(line).width <= COLUMN)
+    if (whole || size === 46) return { size, lines }
   }
-  if (card.day) fact(card.day, TEXT, 700, 40)
-  for (const { label, count } of card.counts) {
-    fact(label, SOFT, 600, 12)
-    fact(String(count), TEXT, 700, 34)
-  }
-  for (const { kind, word, count } of card.tallies) {
-    if (drawn) changeMark(context, kind, x, y - 32 * scale, 42 * scale)
-    x += 52 * scale
-    fact(word, toneOf(kind), 700, 12)
-    fact(String(count), TEXT, 700, 34)
-  }
-  return x - gap - SIDE
+  throw new Error("A title has a size.")
 }
 
-/** A picture cut to a rounded frame from its top, where a portrait holds the face. */
-function plate(context: SKRSContext2D, image: Image | null, x: number, y: number, width: number, height: number) {
+/** The number of entries of each part or kind, side by side while they fit the column, up to three rows. */
+function counts(context: SKRSContext2D, card: PatchCard, top: number) {
+  let [x, y] = [SIDE, top]
+  const facts = [
+    ...card.counts.map(({ label, count }) => ({ kind: null, word: label, count })),
+    ...card.tallies.map(({ kind, word, count }) => ({ kind, word, count })),
+  ].map((fact) => ({ ...fact, word: fact.word.toLowerCase() }))
+  for (const { kind, word, count } of facts) {
+    context.font = font(700, 40)
+    const number = context.measureText(String(count)).width
+    context.font = font(600, 30)
+    const width = (kind ? 54 : 0) + number + 12 + context.measureText(word).width
+    if (x > SIDE && x + width > SIDE + COLUMN) [x, y] = [SIDE, y + 58]
+    if (y > HEIGHT - 110) return
+    if (kind) changeMark(context, kind, x, y - 35, 44)
+    const from = x + (kind ? 54 : 0)
+    context.fillStyle = TEXT
+    context.font = font(700, 40)
+    context.fillText(String(count), from, y)
+    context.fillStyle = kind ? toneOf(kind) : SOFT
+    context.font = font(600, 30)
+    context.fillText(word, from + number + 12, y)
+    x += width + 34
+  }
+}
+
+/** The title over slices that fill the card: one line at the top, with the site's name across from it. */
+function banner(context: SKRSContext2D, card: PatchCard, logo: Image | null) {
+  const veil = context.createLinearGradient(0, 0, 0, 236)
+  veil.addColorStop(0, NIGHT)
+  veil.addColorStop(0.42, NIGHT)
+  veil.addColorStop(0.7, night(0.72))
+  veil.addColorStop(1, night(0))
+  context.fillStyle = veil
+  context.fillRect(0, 0, WIDTH, 236)
+  drawBrand(context, logo, WIDTH - SIDE, 76, 28, "right")
+  context.textAlign = "left"
+  context.fillStyle = SOFT
+  context.font = font(600, 28)
+  const over = [card.over, card.day].filter(Boolean).join(", ")
+  context.fillText(wrapText(context, over, WIDTH - 2 * SIDE - 250, 1)[0]!, SIDE, 72)
+  const size = fitText(context, card.title, 700, 76, WIDTH - 2 * SIDE, 50)
+  context.fillStyle = TEXT
+  context.fillText(wrapText(context, card.title, WIDTH - 2 * SIDE, 1)[0]!, SIDE, 84 + size)
+}
+
+/** A hero's portrait fills the left of the card, cut on a slant; anything else lies there large and a little turned. */
+const ART = { top: 478, foot: 404 }
+const WORDS = { x: 508, width: WIDTH - 508 - 52 }
+
+function drawArt(context: SKRSContext2D, face: PatchCard["faces"][number], image: Image | null) {
+  glow(context, image, 0.2)
+  if (face.part !== "hero") {
+    const gem = face.part === "arcana"
+    lay(context, image, { x: 236, y: 306, size: 356, turn: gem ? 0 : -7 }, face.part === "item" ? 52 : 178, !gem)
+    return
+  }
   context.save()
   context.beginPath()
-  context.roundRect(x, y, width, height, 18)
-  context.fillStyle = PANEL
-  context.fill()
+  context.moveTo(0, 0)
+  context.lineTo(ART.top, 0)
+  context.lineTo(ART.foot, HEIGHT)
+  context.lineTo(0, HEIGHT)
+  context.closePath()
   context.clip()
-  if (image) cover(context, image, x, y, width, height)
-  const shade = context.createLinearGradient(0, y + height * 0.55, 0, y + height)
-  shade.addColorStop(0, "rgb(18 20 25 / 0%)")
-  shade.addColorStop(1, "rgb(18 20 25 / 92%)")
-  context.fillStyle = shade
-  context.fillRect(x, y, width, height)
+  context.fillStyle = PANEL
+  context.fillRect(0, 0, ART.top, HEIGHT)
+  if (image) cover(context, image, 0, 0, ART.top, HEIGHT)
   context.restore()
-  frame(context, () => context.roundRect(x, y, width, height, 18))
 }
-
-/** Writes a name in the middle of a picture's width, smaller or cut short where it is too long. */
-function nameUnder(context: SKRSContext2D, name: string, x: number, y: number, width: number, size: number) {
-  fitText(context, name, 700, size, width, Math.min(size, 20))
-  context.fillStyle = TEXT
-  context.textAlign = "center"
-  context.fillText(wrapText(context, name, width, 1)[0]!, x + width / 2, y)
-  context.textAlign = "left"
-}
-
-/** The heroes a reader looks for first as portraits along the foot; a patch without heroes shows its items. */
-async function drawLeads(context: SKRSContext2D, faces: readonly Face[], picture: PictureReader, top: number) {
-  const heroes = faces.filter((face) => face.part === "hero")
-  if (!heroes.length) return drawAll(context, faces, picture, top)
-  const shown = heroes.slice(0, 6)
-  const gap = 16
-  const width = Math.min(212, (ROOM - gap * (shown.length - 1)) / shown.length)
-  const y = top + 40
-  const height = FOOT - y
-  const art = await Promise.all(shown.map((face) => artOf(picture, face)))
-  shown.forEach((face, at) => {
-    const x = SIDE + at * (width + gap)
-    plate(context, art[at]!, x, y, width, height)
-    changeMark(context, face.kind, x + 12, y + 12, 48)
-    nameUnder(context, face.name, x + 8, y + height - 20, width - 16, 30)
-  })
-}
-
-const read = (picture: PictureReader, url: string | undefined) => (url ? picture(url) : Promise.resolve(null))
-
-/** The art of an entry; its small picture where the art cannot be read. */
-const artOf = async (picture: PictureReader, { art, image }: Face) =>
-  (await read(picture, art)) ?? (await read(picture, image))
-
-/** The size at which every picture fits in its rows: the number of rows that leaves them largest. */
-function grid(count: number, height: number, name: number, gap: number) {
-  let best = { size: 0, columns: 1 }
-  for (let rows = 1; rows <= 4; rows++) {
-    const columns = Math.ceil(count / rows)
-    const size = Math.min(
-      (ROOM - gap * (columns - 1)) / columns,
-      (height - gap * (rows - 1)) / rows - name,
-      name ? 250 : 150,
-    )
-    if (size > best.size) best = { size: Math.floor(size), columns }
-  }
-  return best
-}
-
-const LEAST_NAMED = 84
-const LEAST = 72
-/** The rows of a part with more entries than fit at the least size, as large as their height lets them be. */
-const MOST_ROWS = 3
-
-/** Every entry of a part in rows, named while there is room for names; the ones past the last row are counted. */
-async function drawAll(context: SKRSContext2D, faces: readonly Face[], picture: PictureReader, top: number) {
-  const gap = 14
-  const y = top + 40
-  const height = FOOT - y
-  const named = grid(faces.length, height, 36, gap)
-  const withNames = named.size >= LEAST_NAMED
-  let { size, columns } = withNames ? named : grid(faces.length, height, 0, gap)
-  let shown = faces
-  if (size < LEAST) {
-    const rows = Math.min(MOST_ROWS, Math.floor((height + gap) / (LEAST + gap)))
-    columns = Math.ceil((ROOM + gap) / ((height + gap) / rows))
-    size = Math.floor((ROOM + gap) / columns) - gap
-    shown = faces.slice(0, columns * rows - 1)
-  }
-  const images = await Promise.all(shown.map((face) => read(picture, face.image)))
-  const step = size + gap
-  const place = (at: number) => ({
-    x: SIDE + (at % columns) * step,
-    y: y + Math.floor(at / columns) * (step + (withNames ? 36 : 0)),
-  })
-  shown.forEach((face, at) => {
-    const spot = place(at)
-    if (face.part === "hero" || face.part === "item") tile(context, images[at]!, spot.x, spot.y, size, size * 0.16)
-    else circle(context, images[at]!, spot.x, spot.y, size)
-    const mark = Math.max(26, Math.round(size * 0.3))
-    changeMark(context, face.kind, spot.x + size - mark + 6, spot.y - 6, mark, NIGHT)
-    if (withNames) nameUnder(context, face.name, spot.x - 5, spot.y + size + 28, size + 10, 24)
-  })
-  if (shown.length === faces.length) return
-  const last = place(shown.length)
-  tile(context, null, last.x, last.y, size, size * 0.16)
-  nameUnder(context, `+${faces.length - shown.length}`, last.x, last.y + size / 2 + 9, size, 26)
-}
-
-/** An entry's art fills the left of the card and fades into its ground before the words start. */
-const ART = { width: 440, fadeFrom: 290 }
-const WORDS = { x: 480, width: WIDTH - 480 - 56 }
 
 async function drawOne(
   context: SKRSContext2D,
@@ -223,23 +179,8 @@ async function drawOne(
   logo: Image | null,
 ) {
   const [face] = card.faces
-  const image = face ? await artOf(picture, face) : null
-  if (face?.part === "hero") {
-    if (image) cover(context, image, 0, 0, ART.width, HEIGHT)
-    const fade = context.createLinearGradient(ART.fadeFrom, 0, ART.width, 0)
-    fade.addColorStop(0, "rgb(18 20 25 / 0%)")
-    fade.addColorStop(1, NIGHT)
-    context.fillStyle = fade
-    context.fillRect(ART.fadeFrom, 0, ART.width - ART.fadeFrom + 1, HEIGHT)
-  } else {
-    const [size, x] = [312, 92]
-    const y = (HEIGHT - size) / 2
-    if (face?.part === "item") tile(context, image, x, y, size, 36)
-    else if (face?.part === "arcana" && image) context.drawImage(image, x, y, size, size)
-    else circle(context, image, x, y, size)
-  }
+  if (face) drawArt(context, face, await artOf(picture, face))
 
-  context.textAlign = "left"
   context.fillStyle = SOFT
   context.font = font(600, 28)
   context.fillText(wrapText(context, card.over, WORDS.width, 1)[0]!, WORDS.x, 80)
