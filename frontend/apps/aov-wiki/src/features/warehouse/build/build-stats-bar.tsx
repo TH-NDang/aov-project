@@ -3,6 +3,7 @@ import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
 import { Dialog, DialogContent, DialogTitle } from "@aov/ui/components/public-overlay"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiText } from "../../../context/wiki-context"
+import { BuildActives } from "./build-actives"
 import { BuildStats, type BuildStatsReading } from "./build-stats"
 import { loadoutReading } from "./loadout-stats"
 import type { BuildCatalog } from "./use-build-catalog"
@@ -14,9 +15,14 @@ const BAR_ROOM = 3
 
 /**
  * The stats with the build on where they have no column beside the board, as on a phone: a small bar at the foot of the
- * screen that keeps the main ones in sight while the build changes, and opens the whole list as a sheet.
+ * screen that keeps the main ones in sight while the build changes, and opens the whole list as a sheet, with the
+ * build's active items.
  */
-export function BuildStatsBar({ catalog, ...reading }: BuildStatsReading & { catalog: BuildCatalog }) {
+export function BuildStatsBar({
+  items,
+  catalog,
+  ...reading
+}: BuildStatsReading & { items: readonly (string | null)[]; catalog: BuildCatalog }) {
   const text = useWikiText()
   const [open, setOpen] = useState(false)
   const { stats } = reading
@@ -46,7 +52,10 @@ export function BuildStatsBar({ catalog, ...reading }: BuildStatsReading & { cat
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="wiki-build-stats-sheet" aria-describedby={undefined}>
           <DialogTitle className="sr-only">{title}</DialogTitle>
-          <BuildStats {...reading} after={null} catalog={catalog} />
+          <div className="wiki-build-stats-sheet-body">
+            <BuildStats {...reading} after={null} catalog={catalog} />
+            <BuildActives items={items} catalog={catalog} />
+          </div>
         </DialogContent>
       </Dialog>
     </>

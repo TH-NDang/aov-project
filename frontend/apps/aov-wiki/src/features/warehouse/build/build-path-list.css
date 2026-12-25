@@ -1,18 +1,14 @@
 /*
  * The buying path as a numbered list, a line to a purchase: an item of the build with a large picture and the parts it
- * was built from, a part bought on the way with a small picture and what it becomes. Between the numbers and the
- * pictures runs the track, from each part to what it becomes, past whatever is bought in between.
+ * was built from, a part bought on the way with a small picture and what it becomes.
  */
 .wiki-build-path {
   --path-number: 20px;
   --path-gap: 8px;
-  --path-lane-size: 12px;
   --path-art: 44px;
   --path-part-art: 32px;
   --path-row: 60px;
   --path-part-row: 48px;
-  --path-line: color-mix(in srgb, var(--aov-muted) 62%, transparent);
-  --path-track: calc(var(--path-lanes, 0) * var(--path-lane-size) + min(var(--path-lanes, 0), 1) * 8px);
   counter-reset: purchase;
   display: grid;
   margin: 0;
@@ -51,73 +47,6 @@
   min-height: var(--path-part-row);
 }
 
-/* A line leaves a part to the left, runs down its lane and turns back into what the part becomes. */
-.wiki-build-path-track {
-  position: absolute;
-  top: 0;
-  bottom: -1px;
-  left: calc(var(--path-number) + var(--path-gap));
-  width: calc(var(--path-track) - 3px);
-  pointer-events: none;
-}
-.wiki-build-path[data-moving] .wiki-build-path-track {
-  visibility: hidden;
-}
-.wiki-build-path-track > i {
-  --path-middle: calc(var(--path-row) / 2);
-  --path-aside: 0px;
-  position: absolute;
-  top: 0;
-  right: calc(0px - var(--path-aside));
-  bottom: 0;
-  left: calc((var(--path-lanes) - 1 - var(--path-lane)) * var(--path-lane-size));
-  border: 0 solid var(--path-line);
-  border-left-width: 2px;
-}
-[data-step="part"] .wiki-build-path-track > i {
-  --path-middle: calc(var(--path-part-row) / 2);
-  --path-aside: calc((var(--path-art) - var(--path-part-art)) / 2);
-}
-.wiki-build-path-track > [data-shape="leave"] {
-  top: calc(var(--path-middle) + 4px);
-  border-top-width: 2px;
-  border-top-left-radius: 9px;
-}
-.wiki-build-path-track > [data-shape="end"] {
-  bottom: auto;
-  height: calc(var(--path-middle) - 4px);
-  border-bottom-width: 2px;
-  border-bottom-left-radius: 9px;
-}
-.wiki-build-path-track > [data-shape="join"]::before {
-  position: absolute;
-  top: calc(var(--path-middle) - 1px);
-  right: 0;
-  left: 0;
-  border-top: 2px solid var(--path-line);
-  content: "";
-}
-.wiki-build-path-track > [data-shape="end"]::after {
-  position: absolute;
-  right: 0;
-  bottom: -6px;
-  width: 7px;
-  height: 10px;
-  background: var(--path-line);
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-  content: "";
-}
-.wiki-build-path-track > [data-lit] {
-  z-index: 1;
-  border-color: var(--aov-text);
-}
-.wiki-build-path-track > [data-lit]::before {
-  border-color: var(--aov-text);
-}
-.wiki-build-path-track > [data-lit]::after {
-  background: var(--aov-text);
-}
-
 .wiki-build-path-piece {
   --wiki-warehouse-art-size: var(--path-art);
   justify-self: start;
@@ -127,7 +56,6 @@
   align-items: center;
   gap: 0 12px;
   border: 0;
-  margin-inline-start: var(--path-track);
   padding: 0;
   background: none;
   text-align: start;
@@ -209,7 +137,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 0 0 14px calc(var(--path-number) + var(--path-gap) + var(--path-track));
+  padding: 0 0 14px calc(var(--path-number) + var(--path-gap));
   color: var(--aov-muted);
   font: var(--wiki-type-meta);
 }
@@ -276,7 +204,6 @@
   .wiki-build-path {
     --path-number: 14px;
     --path-gap: 6px;
-    --path-lane-size: 10px;
   }
   .wiki-build-path-piece {
     column-gap: 10px;

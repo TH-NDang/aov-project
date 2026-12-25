@@ -91,7 +91,7 @@ export function ItemCard({ entry }: { entry: WarehouseItem }) {
 /** Which heroes a branch suits. Its description opens with a label that says so, left out here. */
 export const branchSuitability = (branch: WarehouseGroup, locale: string) =>
   warehouseText(branch.translations, locale)
-    ?.description?.replace(/^\s*(thích hợp|suits?)\s*:\s*/i, "")
+    ?.description?.replace(/^\s*(thích hợp|suits?|cocok untuk|適合|เหมาะกับ)\s*[:：]\s*/i, "")
     .trim() || null
 
 /** The card of an enchantment branch: the heroes it suits. */
@@ -110,17 +110,34 @@ export function BranchCard({ branch }: { branch: WarehouseGroup }) {
   )
 }
 
-/** What an enchantment does in full, then how it is used where that is worth saying. */
-export function EnchantmentReading({ entry }: { entry: WarehouseEnchantment }) {
+/** The card of an enchantment: its branch, its effect in a few words, then in full and how it is used. */
+export function EnchantmentCard({
+  entry,
+  branches,
+}: {
+  entry: WarehouseEnchantment
+  branches: BuildCatalog["branches"]
+}) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  const written = warehouseText(entry.content.translations, locale)?.description ?? ""
+  const branch = branches.find((candidate) => candidate.code === entry.content.branchCode)
+  const copy = warehouseText(entry.content.translations, locale)
+  const written = copy?.description ?? ""
   // Nearly every enchantment works by itself, so only the others say how they are used; nor is a fact told twice.
   const facts = enchantmentUseFacts(entry.content, text).filter((fact) =>
     fact.key === "activation" ? entry.content.activation !== "PASSIVE" : !written.includes(fact.value),
   )
   return (
-    <>
+    <PeekCard
+      art={<WarehouseArtwork entry={entry} kind="enchantments" />}
+      name={warehouseName(entry, locale)}
+      line={branch && warehouseText(branch.translations, locale)?.name}
+    >
+      {copy?.summary && written && (
+        <p>
+          <b>{copy.summary}</b>
+        </p>
+      )}
       <EnchantmentEffect entry={entry} />
       {facts.length > 0 && (
         <dl className="wiki-build-peek-facts">
@@ -132,33 +149,6 @@ export function EnchantmentReading({ entry }: { entry: WarehouseEnchantment }) {
           ))}
         </dl>
       )}
-    </>
-  )
-}
-
-/** The card of an enchantment: its branch, its effect in a few words, then in full. */
-export function EnchantmentCard({
-  entry,
-  branches,
-}: {
-  entry: WarehouseEnchantment
-  branches: BuildCatalog["branches"]
-}) {
-  const { locale } = useWikiContext()
-  const branch = branches.find((candidate) => candidate.code === entry.content.branchCode)
-  const copy = warehouseText(entry.content.translations, locale)
-  return (
-    <PeekCard
-      art={<WarehouseArtwork entry={entry} kind="enchantments" />}
-      name={warehouseName(entry, locale)}
-      line={branch && warehouseText(branch.translations, locale)?.name}
-    >
-      {copy?.summary && copy.description && (
-        <p>
-          <b>{copy.summary}</b>
-        </p>
-      )}
-      <EnchantmentReading entry={entry} />
     </PeekCard>
   )
 }
@@ -173,8 +163,7 @@ export function SpellCard({ entry }: { entry: WarehouseSpell }) {
       name={warehouseName(entry, locale)}
       line={
         <>
-          {text("Hồi chiêu ", "Cooldown ")}
-          <SpellCooldown entry={entry} />
+          {text("Hồi chiêu", "Cooldown")} <SpellCooldown entry={entry} />
         </>
       }
     >

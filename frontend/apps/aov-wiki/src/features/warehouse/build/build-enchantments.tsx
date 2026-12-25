@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef, useState, type CSSProperties } from "react"
+import { Fragment, useMemo, useState, type CSSProperties } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
 import {
@@ -18,23 +18,26 @@ import { warehouseName, warehouseText } from "../../../lib/warehouse-types"
 import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
 import { setIdsOf } from "./build-model"
 import { BuildPeek, type PeekProps } from "./build-peek"
-import { BranchCard, EnchantmentCard, EnchantmentReading } from "./build-readings"
+import { BranchCard, branchSuitability, EnchantmentCard } from "./build-readings"
+import { SetPicker } from "./build-set-picker"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-enchantments.css"
 
 const TIERS = ["", "I", "II", "III"]
 
 type Slot = (typeof PRIMARY_SLOTS)[number] | (typeof SECONDARY_SLOTS)[number]
+type Branch = BuildCatalog["branches"][number]
+/** A place of the stage: the branch of a slot, or the slot itself. */
+type Place = `${"branch" | "slot"}-${Slot}`
+type Hover = (piece: string) => Partial<PeekProps>
 
 const isPrimary = (slot: Slot) => slot <= PRIMARY_SLOTS.length
 
 /**
  * The enchantments of a build on the stage of the game's set screen: the primary branch with its three tiers, then the
- * two secondary ones under a dashed rule. One place is always open, and the tray under the stage offers what it takes:
- * the branches it may be of, then that branch's enchantments, so that a choice never covers the set. A new set starts
- * with any choice and goes on to its next place after each pick; in a set that is there the place stays, for a reader
- * who compares. A phone has no room for a card by the pointer, so there the tray reads the chosen enchantment under the
- * choices and a pick always stays. `value` is the set as the address writes it (`set=`, five codes).
+ * two secondary ones under a dashed rule. A press on a place opens what it can take right there (`SetPicker`); a mouse
+ * resting on it reads what stands in it. A build without a set is asked for its primary branch first, which fills the
+ * other places with what fits. `value` is the set as the address writes it (`set=`, five codes).
  */
 export function BuildEnchantments({
   catalog,
@@ -47,10 +50,8 @@ export function BuildEnchantments({
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  const compact = usePageLayout() === "compact"
-  const tray = useRef<HTMLDivElement>(null)
-  const [slot, setSlot] = useState<Slot>(1)
-  const [starting, setStarting] = useState(false)
+  const wide = usePageLayout() === "wide"
+  const [open, setOpen] = useState<Place | null>(null)
   const records = useMemo(() => [...catalog.enchantment.values()], [catalog.enchantment])
   const entries = useMemo(() => records.map(({ id, content }) => ({ id, ...content })), [records])
   const branches = useMemo(
@@ -60,203 +61,168 @@ export function BuildEnchantments({
   if (!branches.length || !records.length) return null
 
   const codes = branches.map((branch) => branch.code)
-  const held = setIdsOf(value, records)
-  // Without a set the tray offers what the first branch would start one with.
-  const set = held ?? startSet(codes[0]!, entries, codes)
-  const recordAt = (at: Slot) => records.find((entry) => entry.id === set[at - 1])
+  const set = setIdsOf(value, records)
+  const recordAt = (at: Slot) => set && records.find((entry) => entry.id === set[at - 1])
   const branchAt = (at: Slot) => {
     const code = recordAt(isPrimary(at) ? 1 : at)?.content.branchCode
     return branches.find((branch) => branch.code === code)
   }
-  const branchName = (branch: (typeof branches)[number]) =>
-    warehouseText(branch.translations, locale)?.name || branch.code
-  const tone = (branch: (typeof branches)[number] | undefined) =>
-    (held && branch ? { "--set-tone": enchantmentBranchColor(branch) } : {}) as CSSProperties
-  const slotName = (at: Slot) =>
-    isPrimary(at)
-      ? text(`Phù hiệu chính bậc ${TIERS[at]}`, `Primary tier ${TIERS[at]}`)
-      : text(`Phù hiệu phụ ${at - 3}`, `Secondary ${at - 3}`)
-
+  const branchName = (branch: Branch) => warehouseText(branch.translations, locale)?.name || branch.code
+  const tone = (at: Slot) => {
+    const branch = branchAt(at)
+    return (branch ? { "--set-tone": enchantmentBranchColor(branch) } : {}) as CSSProperties
+  }
   const write = (next: EnchantmentSet) =>
     onChange(next.map((id) => records.find((entry) => entry.id === id)?.code ?? "").join(",") || null)
 
-  function open(at: Slot) {
-    setSlot(at)
-    setStarting(false)
-    // On a phone the choices may lie under the bars at the foot of the screen.
-    if (compact) requestAnimationFrame(() => tray.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }))
+  const emblem = (branch: Branch) => {
+    const icon = branch.icon?.currentVersion?.url
+    return icon && <WikiImage src={icon} alt="" width={84} height={84} />
   }
-  function pickBranch(code: string) {
-    if (!held) {
-      setStarting(true)
-      if (isPrimary(slot)) return write(startSet(code, entries, codes))
-    } else if (code === branchAt(slot)?.code) return
-    write(
-      isPrimary(slot)
-        ? choosePrimaryBranch(set, code, entries, codes)
-        : chooseSecondaryBranch(set, slot as 4 | 5, code, entries),
-    )
-  }
-  function pick(id: string) {
-    write(chooseEnchantment(set, slot, id, entries))
-    if (compact || (held && !starting)) return
-    setStarting(slot < 5)
-    if (slot < 5) setSlot((slot + 1) as Slot)
+  const branchChoices = (offered: readonly string[], chosen: Branch | undefined) =>
+    branches
+      .filter((branch) => offered.includes(branch.code))
+      .map((branch) => ({
+        id: branch.code,
+        art: <span className="wiki-build-set-mark">{emblem(branch)}</span>,
+        name: branchName(branch),
+        line: branchSuitability(branch, locale),
+        card: <BranchCard branch={branch} />,
+        chosen: branch === chosen,
+      }))
+
+  /** What a place offers and what a choice there does. */
+  function offerOf(place: Place, at: Slot) {
+    if (!set)
+      return {
+        title: text("Nhánh chính", "Primary branch"),
+        choices: branchChoices(codes, undefined),
+        pick: (code: string) => {
+          write(startSet(code, entries, codes))
+          // A tier pressed first goes on to what the branch has for it.
+          if (place.startsWith("branch")) setOpen(null)
+        },
+      }
+    if (place.startsWith("branch"))
+      return {
+        title: isPrimary(at)
+          ? text("Nhánh chính", "Primary branch")
+          : text(`Nhánh phụ ${at - 3}`, `Secondary branch ${at - 3}`),
+        choices: branchChoices(isPrimary(at) ? codes : secondaryBranches(set, entries, codes), branchAt(at)),
+        pick: (code: string) => {
+          if (code !== branchAt(at)?.code)
+            write(
+              isPrimary(at)
+                ? choosePrimaryBranch(set, code, entries, codes)
+                : chooseSecondaryBranch(set, at as 4 | 5, code, entries),
+            )
+          setOpen(null)
+        },
+      }
+    return {
+      title: isPrimary(at)
+        ? text(`Phù hiệu chính bậc ${TIERS[at]}`, `Primary tier ${TIERS[at]}`)
+        : text(`Phù hiệu phụ ${at - 3}`, `Secondary ${at - 3}`),
+      choices: slotChoices(set, at, entries).flatMap(({ id }) => {
+        const entry = records.find((candidate) => candidate.id === id)
+        if (!entry) return []
+        return {
+          id,
+          art: <WarehouseArtwork entry={entry} kind="enchantments" />,
+          name: warehouseName(entry, locale),
+          line: warehouseText(entry.content.translations, locale)?.summary,
+          card: <EnchantmentCard entry={entry} branches={branches} />,
+          chosen: id === set[at - 1],
+        }
+      }),
+      pick: (id: string) => {
+        write(chooseEnchantment(set, at, id, entries))
+        setOpen(null)
+      },
+    }
   }
 
-  type Peek = (piece: string, press?: () => void) => Partial<PeekProps>
-
-  const emblem = (branch: (typeof branches)[number] | undefined, size: number) => {
-    const icon = branch?.icon?.currentVersion?.url
-    return icon && <WikiImage src={icon} alt="" width={size} height={size} />
-  }
-
-  const branchSpot = (at: 1 | 4 | 5, peek: Peek) => {
-    const branch = branchAt(at)
-    const shown = held ? branch : undefined
-    const label =
-      at === 1 ? text("Nhánh chính", "Primary branch") : text(`Nhánh phụ ${at - 3}`, `Secondary branch ${at - 3}`)
-    const here = isPrimary(slot) ? at === 1 : at === slot
-    const press = () => open(at === 1 && isPrimary(slot) ? slot : at)
+  const spot = (kind: "branch" | "slot", at: Slot, hover: Hover) => {
+    const place: Place = `${kind}-${at}`
+    const offer = offerOf(place, at)
+    const branch = kind === "branch" ? branchAt(at) : undefined
+    const entry = kind === "slot" ? recordAt(at) : undefined
+    const name = branch ? branchName(branch) : entry && warehouseName(entry, locale)
+    const piece = branch?.code ?? entry?.id
     return (
-      <button
-        type="button"
-        className="wiki-build-set-spot"
-        data-emblem=""
-        data-peek-side="top"
-        aria-label={shown ? `${label}: ${branchName(shown)}` : label}
-        aria-pressed={here}
-        style={tone(branch)}
-        {...(shown ? peek(shown.code, press) : { onClick: press })}
+      <SetPicker
+        title={offer.title}
+        choices={offer.choices}
+        open={open === place}
+        // A press on another place opens that one first and closes this one after.
+        onOpenChange={(next) => setOpen((current) => (next ? place : current === place ? null : current))}
+        onPick={offer.pick}
       >
-        <span className="wiki-build-set-emblem" data-empty={shown ? undefined : ""}>
-          {emblem(shown, 84)}
-        </span>
-        <span className="wiki-build-set-name">{shown && branchName(shown)}</span>
-      </button>
-    )
-  }
-
-  const spot = (at: Slot, peek: Peek) => {
-    const entry = recordAt(at)
-    const shown = held ? entry : undefined
-    const press = () => open(at)
-    return (
-      <button
-        type="button"
-        className="wiki-build-set-spot"
-        data-slot={at}
-        data-top={at === 3 ? "" : undefined}
-        data-peek-side="top"
-        aria-label={shown ? `${slotName(at)}: ${warehouseName(shown, locale)}` : slotName(at)}
-        aria-pressed={at === slot}
-        style={tone(branchAt(at))}
-        {...(shown ? peek(shown.id, press) : { onClick: press })}
-      >
-        <span className="wiki-build-set-art">
-          {shown ? (
-            <WarehouseArtwork entry={shown} kind="enchantments" />
+        <button
+          type="button"
+          className="wiki-build-set-spot"
+          data-kind={kind}
+          data-top={at === PRIMARY_SLOTS.length ? "" : undefined}
+          data-peek-side="top"
+          aria-label={name ? `${offer.title}: ${name}` : offer.title}
+          style={tone(at)}
+          {...(piece ? hover(piece) : {})}
+        >
+          {kind === "branch" ? (
+            <span className="wiki-build-set-emblem">{branch && emblem(branch)}</span>
           ) : (
-            <EmptyArtwork kind="enchantments" mark={<span className="wiki-build-set-plus" />} />
+            <span className="wiki-build-set-art">
+              {entry ? (
+                <WarehouseArtwork entry={entry} kind="enchantments" />
+              ) : (
+                <EmptyArtwork kind="enchantments" mark={<span className="wiki-build-set-plus" />} />
+              )}
+              <span className="wiki-build-set-tier">{TIERS[entry?.content.tier ?? (isPrimary(at) ? at : at - 3)]}</span>
+            </span>
           )}
-          <span className="wiki-build-set-tier">{TIERS[entry?.content.tier ?? 1]}</span>
-        </span>
-        <span className="wiki-build-set-name">{shown && warehouseName(shown, locale)}</span>
-      </button>
+          <span className="wiki-build-set-name">{name}</span>
+        </button>
+      </SetPicker>
     )
   }
+  const line = (at: Slot) => <span className="wiki-build-set-line" style={tone(at)} aria-hidden />
 
-  const line = (at: Slot) => <span className="wiki-build-set-line" style={tone(branchAt(at))} aria-hidden />
-  const offered = isPrimary(slot) ? codes : secondaryBranches(set, entries, codes)
-  const choices = slotChoices(set, slot, entries).flatMap(({ id }) => records.find((entry) => entry.id === id) ?? [])
-
-  const chosen = held ? choices.findIndex((entry) => entry.id === set[slot - 1]) : -1
-  const read = compact ? choices[chosen] : undefined
-
-  const board = (peek: Peek) => (
-    <div className="wiki-build-set" style={tone(branchAt(1))}>
-      <div className="wiki-build-set-stage">
-        <div className="wiki-build-set-row">
-          {branchSpot(1, peek)}
-          {PRIMARY_SLOTS.map((at) => (
-            <Fragment key={at}>
-              {line(at)}
-              {spot(at, peek)}
-            </Fragment>
-          ))}
-        </div>
-        <div className="wiki-build-set-row" data-side="">
-          {SECONDARY_SLOTS.map((at) => (
-            <div key={at} className="wiki-build-set-pair">
-              {branchSpot(at, peek)}
-              {line(at)}
-              {spot(at, peek)}
-            </div>
-          ))}
-        </div>
-      </div>
-      <div
-        ref={tray}
-        className="wiki-build-set-tray"
-        role="group"
-        aria-label={slotName(slot)}
-        style={{ "--set-choices": choices.length } as CSSProperties}
-      >
-        <div className="wiki-build-set-branches">
-          {branches
-            .filter((branch) => offered.includes(branch.code))
-            .map((branch) => (
-              <button
-                key={branch.code}
-                type="button"
-                data-peek-side="top"
-                aria-pressed={!!held && branch.code === branchAt(slot)?.code}
-                {...peek(branch.code, () => pickBranch(branch.code))}
-              >
-                {emblem(branch, 28)}
-                {branchName(branch)}
-              </button>
-            ))}
-        </div>
-        <ul className="wiki-build-set-choices">
-          {choices.map((entry, at) => (
-            <li key={entry.id}>
-              <button
-                type="button"
-                data-peek-side="bottom"
-                aria-pressed={at === chosen}
-                {...peek(entry.id, () => pick(entry.id))}
-              >
-                <WarehouseArtwork entry={entry} kind="enchantments" />
-                <strong>{warehouseName(entry, locale)}</strong>
-                <small>{warehouseText(entry.content.translations, locale)?.summary}</small>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {read && (
-          <div
-            className="wiki-build-set-reading wiki-build-peek-body"
-            style={{ "--set-at": chosen } as CSSProperties}
-            aria-live="polite"
-          >
-            <EnchantmentReading entry={read} />
-          </div>
-        )}
-      </div>
-    </div>
-  )
-  if (compact) return board((_, press) => ({ onClick: press }))
   return (
     <BuildPeek
       card={(piece) => {
+        if (open) return undefined
         const entry = records.find((candidate) => candidate.id === piece)
         if (entry) return <EnchantmentCard entry={entry} branches={branches} />
         const branch = branches.find((candidate) => candidate.code === piece)
         return branch && <BranchCard branch={branch} />
       }}
     >
-      {board}
+      {(peek) => {
+        // A press belongs to the picker; the card only reads what the mouse rests on.
+        const hover: Hover = (piece) => (wide ? { ...peek(piece), onClick: undefined } : {})
+        return (
+          <div className="wiki-build-set">
+            <div className="wiki-build-set-row">
+              {spot("branch", 1, hover)}
+              {PRIMARY_SLOTS.map((at) => (
+                <Fragment key={at}>
+                  {line(at)}
+                  {spot("slot", at, hover)}
+                </Fragment>
+              ))}
+            </div>
+            <div className="wiki-build-set-row" data-side="">
+              {SECONDARY_SLOTS.map((at) => (
+                <div key={at} className="wiki-build-set-pair">
+                  {spot("branch", at, hover)}
+                  {line(at)}
+                  {spot("slot", at, hover)}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      }}
     </BuildPeek>
   )
 }

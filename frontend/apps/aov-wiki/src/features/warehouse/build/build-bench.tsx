@@ -28,8 +28,8 @@ export type BuildChange = Partial<Record<keyof BuildQuery | "part", string | nul
 const STATS_BESIDE = "(min-width: 1180px)"
 
 /**
- * Where a build is made: the board of its parts, the editor of the open one under it, and the hero's stats with the
- * build on in sight all along, beside the board or in the bar at the foot of the screen.
+ * Where a build is made: the board of its parts, the editor of the open one under it, and what comes of it, the hero's
+ * stats with the build on and its active items, beside the board or behind the bar at the foot of the screen.
  */
 export function BuildBench({
   hero,
@@ -125,7 +125,6 @@ export function BuildBench({
           onRemove={remove}
           catalog={catalog}
         />
-        <BuildActives items={items} catalog={catalog} folded={!wide || part !== "overview"} />
         <BuildFit hero={hero} query={query} items={items} catalog={catalog} />
         <section
           ref={panel}
@@ -170,7 +169,12 @@ export function BuildBench({
             <BuildSpell value={query.spell} catalog={catalog} onChange={(spell) => onChange({ spell })} />
           ) : (
             <>
-              {!beside && <BuildStats {...reading} catalog={catalog} />}
+              {!beside && (
+                <>
+                  <BuildStats {...reading} catalog={catalog} />
+                  <BuildActives items={items} catalog={catalog} />
+                </>
+              )}
               <BuildOverview query={query} items={items} catalog={catalog} onEdit={openPart} />
             </>
           )}
@@ -178,10 +182,13 @@ export function BuildBench({
       </div>
       {beside ? (
         <aside className="wiki-build-bench-stats" data-under-header>
-          <BuildStats {...reading} catalog={catalog} />
+          <div>
+            <BuildStats {...reading} catalog={catalog} />
+          </div>
+          <BuildActives items={items} catalog={catalog} />
         </aside>
       ) : (
-        part !== "overview" && <BuildStatsBar {...reading} catalog={catalog} />
+        part !== "overview" && <BuildStatsBar {...reading} items={items} catalog={catalog} />
       )}
     </div>
   )

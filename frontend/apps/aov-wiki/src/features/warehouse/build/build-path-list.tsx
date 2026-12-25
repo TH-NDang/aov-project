@@ -2,7 +2,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type DOMAttributes,
   type KeyboardEvent,
   type MouseEvent,
@@ -30,10 +29,9 @@ import {
   addPathPart,
   boughtParts,
   dropPathPart,
+  goesInto,
   movePathStep,
   pathCosts,
-  pathGoals,
-  pathLinks,
   readBuildPath,
   recipeUnits,
   removePathStep,
@@ -51,25 +49,10 @@ interface Purchase extends PathStep {
   key: string
   name: string
   cost: number
-  /** The item of the build it ends up in; an item ends up in itself. */
-  goal: number
   /** For a part, the name of what it is built into next. */
   into: string | null
   /** The parts before it that it is built from. */
   from: string[]
-  /** What runs beside it from parts to what they become. */
-  track: Stretch[]
-}
-
-/**
- * A line of the track as it crosses one purchase: it leaves the first part, takes in the parts after it, passes what is
- * bought in between and ends at what the parts become.
- */
-interface Stretch {
-  shape: "leave" | "join" | "pass" | "end"
-  lane: number
-  /** The item of the build the line leads to in the end. */
-  goal: number
 }
 
 type Peek = (piece: string, press?: () => void) => PeekProps
@@ -80,49 +63,26 @@ const upright: Modifier = ({ transform }) => ({ ...transform, x: 0 })
 function usePurchases(items: readonly (string | null)[], value: string | null, catalog: BuildCatalog) {
   const { locale } = useWikiContext()
   const steps = readBuildPath(value, items, catalog.pathItem)
-  const goals = pathGoals(steps, catalog.pathItem)
+  const into = goesInto(steps, catalog.pathItem)
   const costs = pathCosts(steps, catalog.pathItem)
   const nameOf = (code: string) => {
     const entry = catalog.item.get(code)
     return entry ? warehouseName(entry, locale) : code
   }
-  const links = pathLinks(steps, catalog.pathItem)
   const purchases = steps.map((step, at): Purchase => {
     const part = step.slot === null
-    const next = links.find((link) => link.parts.includes(at))
     const same = steps.slice(0, at).filter((other) => other.code === step.code && (other.slot === null) === part)
     return {
       ...step,
       key: `${part ? "part" : "item"}|${step.code}|${same.length}`,
       name: nameOf(step.code),
       cost: costs[at]!,
-      goal: goals[at]!,
-      into: next ? nameOf(steps[next.into]!.code) : null,
-      from: links.find((link) => link.into === at)?.parts.map((from) => steps[from]!.code) ?? [],
-      track: links.flatMap(({ into, parts, lane }): Stretch[] => {
-        const first = parts[0]!
-        if (at < first || at > into) return []
-        const shape = at === into ? "end" : at === first ? "leave" : parts.includes(at) ? "join" : "pass"
-        return [{ shape, lane, goal: goals[into]! }]
-      }),
+      into: part ? nameOf(steps[into[at]!]!.code) : null,
+      from: steps.filter((_, from) => into[from] === at).map((from) => from.code),
     }
   })
-  return { steps, purchases, lanes: Math.max(0, ...links.map((link) => link.lane + 1)) }
+  return { steps, purchases }
 }
-
-/** The lines beside a purchase, from the parts of an item to what they become. */
-const Track = ({ purchase, lit }: { purchase: Purchase; lit: number | null }) => (
-  <span className="wiki-build-path-track" aria-hidden>
-    {purchase.track.map(({ shape, lane, goal }) => (
-      <i
-        key={`${shape}|${lane}`}
-        data-shape={shape}
-        data-lit={goal === lit || undefined}
-        style={{ "--path-lane": lane } as CSSProperties}
-      />
-    ))}
-  </span>
-)
 
 /** What a purchase is: its picture, its name, what it becomes or is built from, and the gold it still takes. */
 function Face({ purchase, catalog, peek }: { purchase: Purchase; catalog: BuildCatalog; peek: Peek }) {
@@ -276,11 +236,9 @@ export function BuildPathList({
   onChange?: (next: { items: (string | null)[]; path: string | null }) => void
 }) {
   const text = useWikiText()
-  const { steps, purchases, lanes } = usePurchases(items, value, catalog)
+  const { steps, purchases } = usePurchases(items, value, catalog)
   const [open, setOpen] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
-  // The item whose lines are lit: the one the pointer's purchase ends up in.
-  const [lit, setLit] = useState<number | null>(null)
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { distance: 4 } }),
@@ -313,12 +271,7 @@ export function BuildPathList({
 
   if (!purchases.length) return <p className="wiki-build-path-none">{text("Chưa có món nào.", "No items yet.")}</p>
   const line = (purchase: Purchase, at: number, peek: Peek) => {
-    const face = (
-      <>
-        {purchase.track.length > 0 && <Track purchase={purchase} lit={lit} />}
-        <Face purchase={purchase} catalog={catalog} peek={peek} />
-      </>
-    )
+    const face = <Face purchase={purchase} catalog={catalog} peek={peek} />
     if (!onChange)
       return (
         <li key={purchase.key} data-step={purchase.slot === null ? "part" : "item"}>
@@ -339,7 +292,7 @@ export function BuildPathList({
             <button
               type="button"
               className="wiki-build-path-end"
-              aria-label={text(`Bỏ bước mua ${name}`, `Drop ${name}`)}
+              aria-label={text(`Bỏ bước mua ${name}`, `Remove ${name}`)}
               onClick={() => edit(removePathStep(steps, at, catalog.pathItem))}
             >
               <WikiIcon name="close" size={14} />
@@ -382,16 +335,6 @@ export function BuildPathList({
           <ol
             className="wiki-build-path"
             data-fixed={onChange ? undefined : ""}
-            data-moving={dragging || undefined}
-            style={{ "--path-lanes": lanes } as CSSProperties}
-            onPointerOver={({ pointerType, target }) => {
-              if (pointerType !== "mouse") return
-              const at = [...(target as Element).closest("ol")!.children].findIndex((row) =>
-                row.contains(target as Node),
-              )
-              setLit(purchases[at]?.goal ?? null)
-            }}
-            onPointerLeave={() => setLit(null)}
             aria-label={text("Lộ trình lên đồ", "Build path")}
           >
             {purchases.map((purchase, at) => line(purchase, at, peek))}

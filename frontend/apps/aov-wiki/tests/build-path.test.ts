@@ -5,10 +5,10 @@ import {
   boughtParts,
   carryBuildPath,
   dropPathPart,
+  goesInto,
   movePathStep,
   pathCosts,
   pathGoals,
-  pathLinks,
   readBuildPath,
   recipeUnits,
   removePathStep,
@@ -155,16 +155,8 @@ test("an item's lower steps can go while a middle one stays and waits for anothe
   assert.deepEqual(codes(readBuildPath(kept.path, kept.items, itemOf)), ["gale", "nomad", "storm"])
 })
 
-test("a part's line leads to what it is built into next, in a lane no other line runs in", () => {
-  const items = slots("storm", "nomad", "fenrir")
-  const steps = readBuildPath("machete.boots.gale,,long.long", items, itemOf)
+test("a part goes into what is built from it next, not straight into the item it ends up in", () => {
+  const steps = readBuildPath("machete.boots.gale,,long.long", slots("storm", "nomad", "fenrir"), itemOf)
   assert.deepEqual(codes(steps), ["machete", "boots", "gale", "storm", "nomad", "long", "long", "fenrir"])
-  const links = pathLinks(steps, itemOf).sort((a, b) => a.into - b.into)
-  assert.deepEqual(links, [
-    { into: 2, parts: [0], lane: 0 },
-    { into: 3, parts: [2], lane: 0 },
-    { into: 4, parts: [1], lane: 1 },
-    { into: 7, parts: [5, 6], lane: 0 },
-  ])
-  assert.deepEqual(pathLinks(readBuildPath("-", items, itemOf), itemOf), [])
+  assert.deepEqual(goesInto(steps, itemOf), [2, 4, 3, -1, -1, 7, 7, -1])
 })

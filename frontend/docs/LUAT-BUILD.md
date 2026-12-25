@@ -59,9 +59,9 @@ Bằng chứng cho luật một món: 154 bộ "Đề cử" của game (lấy ng
 
 Hàm chính: `secondaryOffer` (ô phụ đưa ra nhánh nào, cấp nào), `pairsWith` (hai ô phụ có đi với nhau không), `slotChoices`.
 
-Trang Build trên Wiki (`build-enchantments.tsx`) giữ khung hai hàng của game. Luôn có một ô đang mở, khay ngay dưới khung
-đưa ra nhánh và phù hiệu của ô đó. Bộ mới thì chọn xong tự sang ô kế, bộ đã có thì đứng yên để so sánh. Trên điện thoại
-mô tả nằm dưới lựa chọn và không tự sang ô.
+Trang Build trên Wiki (`build-enchantments.tsx`) giữ khung hai hàng của game. Bấm một ô thì danh sách ô đó nhận được mở
+ngay tại ô, trên điện thoại là ngăn kéo từ dưới lên (`build-set-picker.tsx`). Bấm một dòng để đọc đủ mô tả, dấu tích để
+chọn. Build chưa có bộ phù hiệu thì hỏi nhánh chính trước, chọn xong các ô còn lại được điền sẵn theo luật trên.
 
 ## Lộ trình lên đồ: `build-path.ts` của Wiki
 
@@ -76,8 +76,7 @@ ghép của món này rồi hoàn thiện món khác trước.
 - Bước mua món lớn trừ giá những món ghép đã có trong túi, kể cả món ghép của món ghép, nên tổng các bước luôn bằng tổng
   giá sáu món.
 - Món ghép không đứng sau món dùng nó.
-- Đường nối cạnh danh sách đi từ món ghép tới món nó lên thành (`pathLinks`), chạy qua những món mua xen giữa. Dòng món
-  ghép ghi "Lên" món kế tiếp, dòng món lớn ghi "Lên từ" kèm hình các món ghép đã mua trước.
+- Dòng món ghép ghi "Lên" món kế tiếp dùng nó (`goesInto`), dòng món lớn ghi "Lên từ" kèm hình các món ghép đã mua trước.
 - Đường dẫn chỉ ghi `path=` khi khác mặc định: mỗi ô một nhóm món ghép mua ngay trước món của ô đó, cách nhau bằng dấu
   phẩy, trong nhóm cách nhau bằng dấu chấm; `-` là không món ghép nào. Món ghép không món nào dùng tới thì bị bỏ khi đọc.
 - Đổi hoặc bỏ một món thì phần còn lại của lộ trình giữ nguyên (`carryBuildPath`).

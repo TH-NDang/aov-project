@@ -66,17 +66,31 @@
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
 }
-/* The stats stay beside the shop as it scrolls, and scroll by themselves when a small screen cannot hold them. */
+/*
+ * The stats stay beside the shop as it scrolls. When a small screen cannot hold them they scroll by themselves, and the
+ * active items keep their place under them.
+ */
 .wiki-build-bench-stats {
   position: sticky;
   top: calc(var(--wiki-sticky-top) + 12px);
+  display: flex;
   max-height: calc(100dvh - var(--wiki-sticky-top) - 24px);
-  overflow-y: auto;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
-  padding: 14px 16px 16px;
   background: var(--aov-wiki-bar);
+}
+.wiki-build-bench-stats > * {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 14px 16px 16px;
   scrollbar-width: thin;
+}
+.wiki-build-bench-stats > :nth-child(2) {
+  max-height: 45%;
+  flex: none;
+  border-top: 1px solid var(--aov-line);
 }
 @media (min-width: 1180px) {
   .wiki-build-bench {

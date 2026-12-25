@@ -1,30 +1,23 @@
 /*
- * The enchantment set on the game's stage: the primary branch and its tiers on a line in the branch's colour, the two
- * secondary ones under a dashed rule, then a tray with what the open place takes. The open place and the chosen piece
- * are the only gold. Every spot has a head of one height, so the lines run through the middle of the pictures.
+ * The enchantment set on the game's stage, right on the page: the primary branch and its tiers on a line in the
+ * branch's colour, the two secondary ones under a dashed rule. Every picture has one ring and nothing around it, and
+ * every spot a head of one height, so the lines run through the middle of the pictures.
  */
 .wiki-build-set {
-  --set-head: 84px;
-  --set-art: 60px;
-  overflow: hidden;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-card);
-  background: color-mix(in srgb, var(--aov-surface) 55%, transparent);
-}
-.wiki-build-set-stage {
-  padding: 14px 20px 16px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--set-tone, transparent) 12%, transparent), transparent);
+  --set-head: 88px;
+  --set-art: 64px;
+  padding: 4px 0;
 }
 .wiki-build-set-row {
   display: flex;
   align-items: flex-start;
 }
 .wiki-build-set-row[data-side] {
-  --set-head: 72px;
-  --set-art: 52px;
+  --set-head: 76px;
+  --set-art: 56px;
   border-top: 1px dashed var(--aov-line-strong);
-  margin-top: 14px;
-  padding-top: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
 }
 .wiki-build-set-pair {
   display: flex;
@@ -49,7 +42,7 @@
   cursor: pointer;
 }
 .wiki-build-set-spot[data-top] {
-  --set-art: 72px;
+  --set-art: 76px;
 }
 .wiki-build-set-art,
 .wiki-build-set-emblem {
@@ -59,25 +52,18 @@
   border-radius: 50%;
 }
 .wiki-build-set-emblem {
-  width: calc(var(--set-art) + 4px);
-  height: calc(var(--set-art) + 4px);
+  width: var(--set-art);
+  height: var(--set-art);
   border: 1px solid color-mix(in srgb, var(--set-tone, var(--aov-muted)) 55%, transparent);
-  background: color-mix(in srgb, var(--set-tone, transparent) 12%, var(--aov-wiki-bar));
   place-items: center;
 }
-.wiki-build-set-emblem[data-empty] {
+.wiki-build-set-emblem:empty {
   border: 1px dashed var(--aov-line-strong);
-  background: none;
 }
 .wiki-build-set-emblem > * {
   width: 74%;
   height: 74%;
   object-fit: contain;
-}
-/* The place whose choices the tray shows. */
-[data-slot][aria-pressed="true"] > .wiki-build-set-art {
-  outline: 2px solid var(--aov-accent);
-  outline-offset: 3px;
 }
 .wiki-build-set-tier {
   position: absolute;
@@ -103,11 +89,11 @@
   text-align: center;
   text-wrap: balance;
 }
-.wiki-build-set-spot[data-emblem] > .wiki-build-set-name {
+[data-kind="branch"] > .wiki-build-set-name {
   color: var(--aov-muted);
   font: var(--wiki-type-meta);
 }
-[data-slot][aria-pressed="true"] > .wiki-build-set-name {
+[aria-expanded="true"] > .wiki-build-set-name {
   color: var(--aov-text);
 }
 .wiki-build-set-line {
@@ -126,146 +112,34 @@
     linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
     linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
 }
+/* A branch's emblem in the picker's list, in the room of an enchantment's picture. */
+.wiki-build-set-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+.wiki-build-set-mark > * {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
 @media (hover: hover) {
   .wiki-build-set-spot:hover > .wiki-build-set-name {
     color: var(--aov-text);
   }
 }
 
-.wiki-build-set-tray {
-  border-top: 1px solid var(--aov-line);
-  padding: 0 12px 12px;
-}
-.wiki-build-set-branches {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--aov-line);
-}
-.wiki-build-set-branches > button {
-  display: flex;
-  min-height: 46px;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  padding: 0 4px;
-  background: none;
-  color: var(--aov-muted);
-  font: var(--wiki-type-category);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.wiki-build-set-branches > button > * {
-  width: 26px;
-  height: 26px;
-  flex: none;
-  object-fit: contain;
-}
-.wiki-build-set-branches > button:hover {
-  color: var(--aov-text);
-}
-.wiki-build-set-branches > button[aria-pressed="true"] {
-  border-color: var(--aov-accent);
-  color: var(--aov-text);
-}
-.wiki-build-set-choices {
-  display: grid;
-  grid-template-columns: repeat(var(--set-choices), minmax(0, 1fr));
-  gap: 8px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-build-set-choices button {
-  --wiki-warehouse-art-size: 52px;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-content: center;
-  gap: 2px 12px;
-  border: 1px solid transparent;
-  border-radius: var(--aov-radius-card);
-  padding: 10px;
-  background: none;
-  color: var(--aov-text-soft);
-  text-align: start;
-  cursor: pointer;
-}
-.wiki-build-set-choices button > :first-child {
-  grid-row: 1 / span 2;
-}
-.wiki-build-set-choices strong {
-  align-self: end;
-  font: var(--wiki-type-entry);
-}
-.wiki-build-set-choices small {
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-}
-.wiki-build-set-choices button:hover {
-  background: var(--aov-surface);
-  color: var(--aov-text);
-}
-.wiki-build-set-choices button[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
-  background: var(--aov-accent-soft);
-  color: var(--aov-text);
-}
-
-/* The chosen enchantment in full under the choices, with a point towards it. */
-.wiki-build-set-reading {
-  position: relative;
-  border: 1px solid var(--aov-line-strong);
-  border-radius: var(--aov-radius-card);
-  margin-top: 12px;
-  padding: 12px 14px;
-  background: var(--aov-wiki-panel);
-}
-.wiki-build-set-reading::before {
-  position: absolute;
-  top: -7px;
-  left: calc((var(--set-at) + 0.5) * 100% / var(--set-choices) - 6px);
-  width: 12px;
-  height: 12px;
-  border: 1px solid var(--aov-line-strong);
-  border-right: 0;
-  border-bottom: 0;
-  background: inherit;
-  content: "";
-  transform: rotate(45deg);
-}
-
-/* Beside the stats the four branches still stand on one line. */
-@container wiki-build (max-width: 699.98px) {
-  .wiki-build-set-branches > button {
-    gap: 6px;
-    font: var(--wiki-type-meta);
-    font-weight: 600;
-  }
-  .wiki-build-set-branches > button > * {
-    width: 22px;
-    height: 22px;
-  }
-}
-
-/* On a phone the names go under the pictures, in the tray as on the stage. */
 @container wiki-build (max-width: 559.98px) {
   .wiki-build-set {
-    --set-head: 68px;
-    --set-art: 48px;
-  }
-  .wiki-build-set-stage {
-    padding: 10px 6px 14px;
+    --set-head: 72px;
+    --set-art: 52px;
   }
   .wiki-build-set-row[data-side] {
-    --set-head: 62px;
-    --set-art: 44px;
-    margin-top: 10px;
-    padding-top: 8px;
+    --set-head: 66px;
+    --set-art: 48px;
+    margin-top: 12px;
+    padding-top: 10px;
   }
   .wiki-build-set-pair + .wiki-build-set-pair {
     margin-inline-start: 10px;
@@ -277,45 +151,13 @@
     width: 48%;
   }
   .wiki-build-set-spot[data-top] {
-    --set-art: 58px;
+    --set-art: 62px;
   }
   .wiki-build-set-name {
     font: var(--wiki-type-meta);
     font-weight: 600;
   }
-  .wiki-build-set-spot[data-emblem] > .wiki-build-set-name {
+  [data-kind="branch"] > .wiki-build-set-name {
     font-weight: 400;
-  }
-  .wiki-build-set-tray {
-    padding: 0 8px 10px;
-    scroll-margin-block: 150px 140px;
-  }
-  .wiki-build-set-branches > button {
-    flex: 1 1 0;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 4px;
-    padding: 8px 2px;
-    font: var(--wiki-type-meta);
-    text-wrap: balance;
-    white-space: normal;
-  }
-  .wiki-build-set-choices {
-    gap: 4px;
-    margin-top: 8px;
-  }
-  .wiki-build-set-choices button {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    justify-items: center;
-    gap: 4px;
-    padding: 10px 4px;
-    text-align: center;
-  }
-  .wiki-build-set-choices button > :first-child {
-    grid-row: auto;
-  }
-  .wiki-build-set-choices strong {
-    font: var(--wiki-type-category);
   }
 }
