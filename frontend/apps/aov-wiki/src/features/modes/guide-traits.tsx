@@ -234,7 +234,7 @@ function TraitTable({
       <p className="wiki-mode-meta">
         {text(
           "Hàng là Nghề, cột là Phe. Bấm tên để xem Phe/Nghề, bấm quân cờ để xem quân cờ.",
-          "Rows are classes, columns are factions. Tap a name to open it, tap a piece to open the piece.",
+          "Rows are factions, columns are classes. Tap a name to open it, tap a piece to open the piece.",
         )}
       </p>
       <div
@@ -247,7 +247,7 @@ function TraitTable({
           <thead>
             <tr>
               <th scope="col">
-                <span className="wiki-mode-meta">{text("Nghề \\ Phe", "Class \\ Faction")}</span>
+                <span className="wiki-mode-meta">{text("Nghề \\ Phe", "Faction \\ Class")}</span>
               </th>
               {factions.map((trait) => (
                 <th key={trait.code} scope="col">

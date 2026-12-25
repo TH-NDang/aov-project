@@ -866,7 +866,7 @@ export const phrases: Phrases = {
   "Remove {0}": "นำ {0} ออก",
   "Remove from the lineup": "นำออกจากทีม",
   Emblems: "ตรา",
-  "+1 to a Faction/Class, as with a “Trái tim…” blessing": "+1 ให้ฝ่าย/คลาส เหมือนพร “Trái tim…”",
+  "+1 to a Faction/Class, as with a “… Heart” blessing": "+1 ให้ฝ่าย/คลาส เหมือนพร “… Heart”",
   "Add an emblem": "เพิ่มตรา",
   "Remove emblem {0}": "นำตรา {0} ออก",
   "Remove emblem": "นำตราออก",
@@ -999,9 +999,9 @@ export const phrases: Phrases = {
   "No units in the collected edition yet.": "ฉบับที่รวบรวมไว้ยังไม่มีตัวหมาก",
   "Often paired with": "มักจับคู่กับ",
   "The number is how many units have both Factions/Classes.": "ตัวเลขคือจำนวนตัวหมากที่มีทั้งสองฝ่าย/คลาส",
-  "Rows are classes, columns are factions. Tap a name to open it, tap a piece to open the piece.":
-    "แถวคือคลาส คอลัมน์คือฝ่าย แตะชื่อหรือตัวหมากเพื่อเปิดดู",
-  "Class \\ Faction": "คลาส \\ ฝ่าย",
+  "Rows are factions, columns are classes. Tap a name to open it, tap a piece to open the piece.":
+    "แถวคือฝ่าย คอลัมน์คือคลาส แตะชื่อหรือตัวหมากเพื่อเปิดดู",
+  "Faction \\ Class": "ฝ่าย \\ คลาส",
   "{0} · {1} gold": "{0} · {1} ทอง",
   "Clear the search": "ล้างการค้นหา",
   HP: "HP",

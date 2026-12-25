@@ -25,6 +25,7 @@ nhập bằng client `aov-wiki`, token chỉ có audience `wiki-service`.
   ngày bắt đầu/kết thúc nếu biết, ngày quan sát), không suy ra ngày từ nhãn như “Mở hữu hạn 14 giờ”.
 - Nội dung hiện chỉ có tiếng Việt (`contentLocale = vi-VN`). Wiki tiếng Anh hiển thị nội dung tiếng Việt với
   khung giao diện tiếng Anh. Bản dịch là phần mở rộng sau, không giả lập bản dịch.
+  Từ 25/12/2026 nội dung dịch được sang mọi ngôn ngữ của Wiki (ADR-086).
 - Cẩm nang chi tiết là aggregate riêng theo loại. Chế độ khai báo `guideKind`; hiện chỉ có `AUTO_CHESS`
   (Cờ Liên quân). Cẩm nang Cờ Liên quân có chuỗi revision riêng gắn với chế độ, gồm luật cơ bản, quân cờ,
   Phe, Nghề, trang bị, chúc phúc, nhiệm vụ và đội hình đề xuất. Một lần xuất bản là một ảnh chụp nhất quán

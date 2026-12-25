@@ -862,7 +862,7 @@ export const phrases: Phrases = {
   "Remove {0}": "移除{0}",
   "Remove from the lineup": "從陣容移除",
   Emblems: "徽章",
-  "+1 to a Faction/Class, as with a “Trái tim…” blessing": "陣營／職業 +1，如同「…之心」祝福",
+  "+1 to a Faction/Class, as with a “… Heart” blessing": "陣營／職業 +1，如同「…之心」祝福",
   "Add an emblem": "新增徽章",
   "Remove emblem {0}": "移除{0}徽章",
   "Remove emblem": "移除徽章",
@@ -990,9 +990,9 @@ export const phrases: Phrases = {
   "No units in the collected edition yet.": "目前收錄的版本還沒有棋子。",
   "Often paired with": "常見搭配",
   "The number is how many units have both Factions/Classes.": "數字代表同時擁有兩者的棋子數量。",
-  "Rows are classes, columns are factions. Tap a name to open it, tap a piece to open the piece.":
-    "列為職業，欄為陣營。點名稱開啟該項，點棋子開啟該棋子。",
-  "Class \\ Faction": "職業 \\ 陣營",
+  "Rows are factions, columns are classes. Tap a name to open it, tap a piece to open the piece.":
+    "列為陣營，欄為職業。點名稱開啟該項，點棋子開啟該棋子。",
+  "Faction \\ Class": "陣營 \\ 職業",
   "{0} · {1} gold": "{0} · {1} 金幣",
   "Clear the search": "清除搜尋",
   HP: "生命",
