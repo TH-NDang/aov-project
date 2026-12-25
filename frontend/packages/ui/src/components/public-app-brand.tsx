@@ -1,6 +1,6 @@
 import { cn } from "@aov/ui/lib/utils"
 import { useLocaleText } from "@aov/ui/hooks/use-locale-text"
-import { PRODUCT_WORDS, SITE_BRAND, type Product } from "@aov/ui/lib/product-names"
+import { PRODUCT_ABOUT, PRODUCT_WORDS, productName, SITE_BRAND, type Product } from "@aov/ui/lib/product-names"
 import "./public-app-brand.css"
 
 /**
@@ -27,13 +27,11 @@ export function PublicAppWordmark({
 export function PublicAppOptionBody({
   product,
   image,
-  description,
   current = false,
   currentLabel,
 }: {
-  product: "Wiki" | "Stream"
+  product: Exclude<Product, "admin">
   image: string
-  description: string
   current?: boolean
   currentLabel?: string
 }) {
@@ -42,8 +40,8 @@ export function PublicAppOptionBody({
     <>
       <img className="public-app-option-image" src={image} alt="" width="36" height="36" />
       <span className="public-app-option-copy">
-        <span className="public-app-option-name">AOV {product}</span>
-        <span className="public-app-description">{description}</span>
+        <span className="public-app-option-name">{productName(product)}</span>
+        <span className="public-app-description">{t(...PRODUCT_ABOUT[product])}</span>
       </span>
       {current && <span className="sr-only">{currentLabel ?? t("Đang xem", "Current")}</span>}
       {/* The app in use carries a check; the other an arrow that lights up when pointed at. */}

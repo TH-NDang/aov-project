@@ -1,4 +1,5 @@
 import { Link } from "react-router"
+import { productName } from "@aov/ui/lib/product-names"
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { FeedbackDialog } from "./feedback-dialog"
@@ -42,7 +43,7 @@ export function WikiFooter() {
             <li>
               <a href={STREAM_URL}>
                 <img src="/icons/stream-owl.svg" width="18" height="18" alt="" />
-                AOV Stream
+                {productName("stream")}
                 <WikiIcon name="open" size={14} />
               </a>
             </li>

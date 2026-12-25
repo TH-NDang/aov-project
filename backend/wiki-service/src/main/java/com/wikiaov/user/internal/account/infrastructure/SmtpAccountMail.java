@@ -39,13 +39,13 @@ class SmtpAccountMail implements AccountMail {
     }
 
     /**
-     * @param from        sender, e.g. {@code AOV <no-reply@example.com>}; blank disables account email
+     * @param from        sender, e.g. {@code AthaHub <no-reply@example.com>}; blank disables account email
      * @param productName name shown in subjects and bodies
      */
     @ConfigurationProperties("wiki.account.mail")
     record Properties(
             @DefaultValue("") String from,
-            @DefaultValue("AOV") String productName
+            @DefaultValue("AthaHub") String productName
     ) {
     }
 

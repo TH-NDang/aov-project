@@ -37,7 +37,7 @@ export function AccountCard({ onOpen }: { onOpen: (tab: AccountCount) => void })
         <AccountAvatar url={profile.data?.avatarUrl} name={name} large />
       </span>
       <div className="ac-card-words">
-        <p className="ac-card-eyebrow">{text("Tài khoản AOV", "AOV account")}</p>
+        <p className="ac-card-eyebrow">{text("Tài khoản AthaHub", "AthaHub account")}</p>
         <h1 id="account-name">{name}</h1>
         {biography && <p className="ac-card-bio">{biography}</p>}
         {since && (

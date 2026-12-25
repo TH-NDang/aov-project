@@ -25,6 +25,7 @@ import { personCompetitionsQuery } from "../../../lib/tournament-api"
 import { ParticipantMissing, Part, SeasonLine } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
 import { TeamName } from "../../../components/team-name"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 
 /** Competitions shown before the rest unfold. */
 const SEASONS = 12
@@ -48,8 +49,8 @@ export function PersonPage() {
       <StreamHead
         title={
           profile
-            ? text(`${profile.name} — Nhân sự · AOV Stream`, `${profile.name} — Staff · AOV Stream`)
-            : text("Nhân sự — AOV Stream", "Staff — AOV Stream")
+            ? text(`${profile.name} — Nhân sự · ${STREAM_SITE_NAME}`, `${profile.name} — Staff · ${STREAM_SITE_NAME}`)
+            : text(`Nhân sự — ${STREAM_SITE_NAME}`, `Staff — ${STREAM_SITE_NAME}`)
         }
         description={
           profile

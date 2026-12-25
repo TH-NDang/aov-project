@@ -10,6 +10,7 @@ import { foundTitle, foundWords, scoredParty } from "../../../lib/question-words
 import { clock } from "../../../lib/tournament-model"
 import type { Finder } from "./find-question"
 import { cellUnit, GameCells } from "./game-marks"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import "./find-answer.css"
 
 /** Under this many games a score is told with a word of caution. */
@@ -148,7 +149,7 @@ export function FindAnswer({ finder, asked, acts }: { finder: Finder; asked: Rea
   const title = foundTitle(question, found.length, names, text, languageTag)
   return (
     <div className="tn-find-answer">
-      <title>{`${title}, ${data.view.content.tournament.name} — AOV Stream`}</title>
+      <title>{`${title}, ${data.view.content.tournament.name} — ${STREAM_SITE_NAME}`}</title>
       <p className="sr-only" role="status">
         {title}
       </p>

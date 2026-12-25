@@ -147,8 +147,8 @@ export function PublicAccountOptions({
           <strong>{name || text("Chào bạn!", "Welcome!")}</strong>
           <small>
             {signedIn
-              ? text("Tài khoản AOV của bạn", "Your AOV account")
-              : text("Một tài khoản cho Wiki và Stream", "One account for Wiki and Stream")}
+              ? text("Tài khoản AthaHub của bạn", "Your AthaHub account")
+              : text("Một tài khoản cho Wiki và Live", "One account for Wiki and Live")}
           </small>
         </div>
       </div>
@@ -419,12 +419,14 @@ export function PublicAccountSummary({
       <span className="public-account-summary-copy">
         <strong>
           {name ||
-            (pending || loading ? text("Đang kết nối…", "Connecting…") : text("Đăng nhập AOV", "Sign in to AOV"))}
+            (pending || loading
+              ? text("Đang kết nối…", "Connecting…")
+              : text("Đăng nhập AthaHub", "Sign in to AthaHub"))}
         </strong>
         <small>
           {name
             ? text("Tài khoản của bạn", "Your account")
-            : text("Dùng chung cho Wiki và Stream", "One account for Wiki and Stream")}
+            : text("Dùng chung cho Wiki và Live", "One account for Wiki and Live")}
         </small>
       </span>
     </>

@@ -29,8 +29,8 @@ docker compose up -d --build --wait
 
 | Địa chỉ | Là gì |
 |---|---|
-| <http://localhost:18080/> | AOV Wiki |
-| <http://localhost:18080/stream/> | AOV Stream |
+| <http://localhost:18080/> | AthaHub Wiki |
+| <http://localhost:18080/stream/> | AthaHub Live |
 | <http://localhost:18080/admin/> | Admin |
 | <http://localhost:18081/idp/admin/> | Console Keycloak, chỉ nghe trên máy này, dùng `KEYCLOAK_ADMIN_USER` / `KEYCLOAK_ADMIN_PASSWORD` |
 
@@ -447,7 +447,7 @@ DigitalOcean chặn cổng 25, 465 và 587 đi ra từ droplet, nên Gmail khôn
    MAIL_PORT=2587
    MAIL_USERNAME=resend
    MAIL_PASSWORD=<API key>
-   MAIL_FROM=AOV <no-reply@athahub.com>
+   MAIL_FROM=AthaHub <no-reply@athahub.com>
    ALERT_EMAIL=<email nhận cảnh báo>
    ```
 

@@ -39,6 +39,7 @@ import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/p
 import { StreamHead } from "../../../components/stream-head"
 import "../../../components/participant-card.css"
 import { teamForm } from "../../../lib/standings-model"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 
 /** Seasons shown before the rest unfold. */
 const SEASONS = 12
@@ -63,8 +64,11 @@ export function TeamPage() {
         <StreamHead
           title={
             profile
-              ? text(`${profile.team.name} — Đội tuyển · AOV Stream`, `${profile.team.name} — Team · AOV Stream`)
-              : text("Đội tuyển — AOV Stream", "Team — AOV Stream")
+              ? text(
+                  `${profile.team.name} — Đội tuyển · ${STREAM_SITE_NAME}`,
+                  `${profile.team.name} — Team · ${STREAM_SITE_NAME}`,
+                )
+              : text(`Đội tuyển — ${STREAM_SITE_NAME}`, `Team — ${STREAM_SITE_NAME}`)
           }
           description={
             profile

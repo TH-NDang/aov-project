@@ -5,6 +5,7 @@ import { foldSearchText } from "@aov/ui/lib/search-text"
 import { regionKey } from "../../../components/community-ui"
 import { PeopleKinds } from "../../../components/people-kinds"
 import { StreamHead } from "../../../components/stream-head"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -86,7 +87,7 @@ export function ChannelsPage() {
       }}
     >
       <StreamHead
-        title={text("Kênh — AOV Stream", "Channels — AOV Stream")}
+        title={text(`Kênh — ${STREAM_SITE_NAME}`, `Channels — ${STREAM_SITE_NAME}`)}
         description={text(
           "Các kênh Liên Quân Mobile chính thức của từng khu vực và nhà sáng tạo, cùng video mới nhất của từng kênh.",
           "The official Arena of Valor channels of each region and the creators, with the newest video of each.",

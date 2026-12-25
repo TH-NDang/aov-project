@@ -35,6 +35,7 @@ import { NameGlances } from "../components/name-glances"
 import { SectionNav } from "../components/section-nav"
 import type { StageDoor } from "../components/phase-meter"
 import { StreamHead } from "../../../components/stream-head"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import "./competition-page.css"
 
 type TabName = readonly [vi: string, en: string]
@@ -238,7 +239,7 @@ export function PublicCompetitionPage() {
   return (
     <StreamShell bar={bar}>
       <StreamHead
-        title={`${tournament.name} — AOV Stream`}
+        title={`${tournament.name} — ${STREAM_SITE_NAME}`}
         description={text(
           `${tournament.name}: lịch thi đấu, kết quả, bảng xếp hạng và đội tuyển giải Liên Quân Mobile.`,
           `${tournament.name}: schedule, results, standings and teams of the Arena of Valor tournament.`,

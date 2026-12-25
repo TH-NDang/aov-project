@@ -22,7 +22,7 @@ foreach ($value in @($ServerUrl, $Origin)) {
     if ($uri.UserInfo -or $uri.Query -or $uri.Fragment -or $uri.AbsolutePath -ne '/') { throw 'Use an origin without path, credentials, query or fragment.' }
 }
 $client = @{
-    clientId = $ClientId; name = $(if ($ClientId -eq 'aov-wiki') { 'AOV Wiki' } else { 'AOV Stream' }); enabled = $true; publicClient = $true
+    clientId = $ClientId; name = $(if ($ClientId -eq 'aov-wiki') { 'AthaHub Wiki' } else { 'AthaHub Live' }); enabled = $true; publicClient = $true
     standardFlowEnabled = $true; implicitFlowEnabled = $false; directAccessGrantsEnabled = $false; serviceAccountsEnabled = $false
     redirectUris = @("$($Origin.TrimEnd('/'))/auth/callback"); webOrigins = @($Origin.TrimEnd('/'))
     rootUrl = $Origin.TrimEnd('/'); baseUrl = "$($Origin.TrimEnd('/'))$returnPath"

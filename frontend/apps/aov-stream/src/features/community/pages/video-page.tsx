@@ -7,6 +7,7 @@ import type { YouTubePlayer } from "@aov/ui/lib/youtube-player"
 import { music } from "../../../components/music-session"
 import { PageBar } from "../../../components/page-bar"
 import { StreamHead } from "../../../components/stream-head"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShell } from "../../../components/stream-shell"
 import { watch } from "../../../components/watch-session"
@@ -117,7 +118,10 @@ function About({ video }: { video: FeedVideo }) {
   const { pageId, name } = video.channel
   return (
     <>
-      <StreamHead title={`${title} — AOV Stream`} description={text(`Video của ${name}.`, `A video by ${name}.`)} />
+      <StreamHead
+        title={`${title} — ${STREAM_SITE_NAME}`}
+        description={text(`Video của ${name}.`, `A video by ${name}.`)}
+      />
       <h1 className="vp-title">{title}</h1>
       <div className="vp-by">
         <VideoBy video={video}>{facts}</VideoBy>

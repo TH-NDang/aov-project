@@ -31,6 +31,7 @@ import { useMatch } from "../components/use-match"
 import { useMatchWatch, useRoom } from "../components/use-match-watch"
 import { RoomStandIn, WatchRoom } from "../components/watch-room"
 import { StreamHead } from "../../../components/stream-head"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import "./match-page.css"
 
 /** What stands in place of the score: on now, or how long until the match starts. */
@@ -98,7 +99,7 @@ export function MatchPage() {
       <MatchGlances>
         <NameGlances view={entry?.competition}>
           <StreamHead
-            title={`${head ? `${head.teams[0].name} vs ${head.teams[1].name}` : text("Trận đấu", "Match")} — AOV Stream`}
+            title={`${head ? `${head.teams[0].name} vs ${head.teams[1].name}` : text("Trận đấu", "Match")} — ${STREAM_SITE_NAME}`}
             description={
               head
                 ? text(

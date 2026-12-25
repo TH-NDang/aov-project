@@ -19,6 +19,7 @@ import { ClubScript } from "./club-script"
 import { ClubSplits } from "./club-splits"
 import type { StatsData } from "./stats-data"
 import { StatsWhole } from "./stats-whole"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import "./stats-team.css"
 
 /** What the games of a team add up to. A part nothing is recorded for is left out. */
@@ -81,7 +82,7 @@ export function StatsTeam({ data, record, place }: { data: StatsData; record: Te
   const title = list && played ? text(`${games} của ${name}`, `${games} of ${name}`) : name
   return (
     <div className="tn-club-page">
-      <title>{`${title}, ${view.content.tournament.name} — AOV Stream`}</title>
+      <title>{`${title}, ${view.content.tournament.name} — ${STREAM_SITE_NAME}`}</title>
       {played ? (
         <>
           <ClubHead data={data} record={record} />

@@ -74,11 +74,11 @@ test("names devices and applications for people", () => {
   )
   assert.equal(deviceName({ browser: null, os: "Other", osVersion: "Unknown", device: null, mobile: false }), null)
   assert.equal(deviceName(null), null)
-  assert.equal(applicationName("aov-stream"), "AOV Stream")
-  assert.equal(applicationName("admin-aov-backend"), "AOV Admin")
+  assert.equal(applicationName("aov-stream"), "AthaHub Live")
+  assert.equal(applicationName("admin-aov-backend"), "AthaHub Admin")
   assert.equal(applicationName("custom"), "custom")
 })
 
 test("the Wiki's sign-in client carries the product name as the style guide writes it", () => {
-  assert.equal(applicationName("aov-wiki"), "AOV WiKi")
+  assert.equal(applicationName("aov-wiki"), "AthaHub Wiki")
 })

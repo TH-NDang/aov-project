@@ -28,7 +28,7 @@ aov-project/
 │   ├── docs/           Specs (Vietnamese): 01 project, 02 database, 03 API, adr/
 │   ├── wiki-service/   Spring Boot 4.1.1, Java 21, Maven Wrapper — AOV Wiki backend
 │   └── community-service/ Java 21, Maven Wrapper — manual tournament backend; separate DB/API
-├── frontend/           pnpm + Turborepo: apps/aov-wiki, apps/aov-stream, apps/admin-aov, packages/ui
+├── frontend/           pnpm + Turborepo: apps/aov-wiki (AthaHub Wiki), apps/aov-stream (AthaHub Live), apps/admin-aov, packages/ui
 ├── infra/              Production-like Docker Compose: reverse proxy, realm template, backup scripts (guide: infra/README.md)
 ├── research/           Importers and checks for collected data (Python, Node), with unit tests
 └── resources/          Local copies only, git-ignored (ADR-030); resources/README.md says where the data lives.

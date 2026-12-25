@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import { PublicAppWordmark } from "@aov/ui/components/public-app-brand"
 import { PerchedOwl } from "./perched-owl"
 import { useStreamLocale } from "./stream-locale"
+import { STREAM_SITE_NAME } from "../lib/stream-head"
 import "./stream-footer.css"
 
 /**
@@ -29,8 +30,8 @@ export function StreamFooter() {
       <div className="hub-footer-rights">
         <p>
           {text(
-            "Logo đội và giải đấu thuộc về chủ sở hữu tương ứng, dùng để nhận diện. Liên Quân Mobile thuộc Garena và các bên liên quan; AOV\u00a0Stream do người hâm mộ làm.",
-            "Team and tournament logos belong to their owners and are shown to identify them. Arena of Valor belongs to Garena and its partners; AOV\u00a0Stream is made by fans.",
+            `Logo đội và giải đấu thuộc về chủ sở hữu tương ứng, dùng để nhận diện. Liên Quân Mobile thuộc Garena và các bên liên quan; ${STREAM_SITE_NAME} do người hâm mộ làm.`,
+            `Team and tournament logos belong to their owners and are shown to identify them. Arena of Valor belongs to Garena and its partners; ${STREAM_SITE_NAME} is made by fans.`,
           )}{" "}
           <Link to="/credits" onClick={() => window.scrollTo(0, 0)}>
             {text("Bản quyền và nguồn", "Rights and sources")}

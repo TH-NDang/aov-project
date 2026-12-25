@@ -32,7 +32,7 @@ export const liveChatApi = {
 export function chatError(error: unknown): string {
   const code = (error as { code?: string })?.code
   if (code === "LIVE_CHAT_NOT_FOUND")
-    return "Không tìm thấy phòng hoặc tin này. Video có thể chưa được chiếu trên Stream."
+    return "Không tìm thấy phòng hoặc tin này. Video có thể chưa được chiếu trên Live."
   if (code === "FORBIDDEN") return "Bạn cần quyền duyệt nội dung để kiểm duyệt chat."
   return "Chưa hoàn tất thao tác. Hãy kiểm tra kết nối và thử lại."
 }

@@ -71,7 +71,7 @@ export function ReportDetail({
         {postId && (
           <Button asChild variant="ghost">
             <a href={`${publicSite}/posts/${encodeURIComponent(postId)}`} target="_blank" rel="noreferrer">
-              Mở trên Stream <ExternalLink aria-hidden />
+              Mở trên Live <ExternalLink aria-hidden />
             </a>
           </Button>
         )}

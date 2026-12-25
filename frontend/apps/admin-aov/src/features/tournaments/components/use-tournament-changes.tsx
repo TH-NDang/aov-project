@@ -91,7 +91,7 @@ export function useTournamentChanges({
     }
     const accepted = await confirmAction({
       title: changing.length === 1 ? "Đổi trạng thái giải?" : `Đổi trạng thái ${counted(changing.length)}?`,
-      description: "Trang Stream chỉ đổi theo khi giải được xuất bản lại.",
+      description: "Trang Live chỉ đổi theo khi giải được xuất bản lại.",
       details: <ChangeList changes={changing.map((row) => listed(row, statusLabel(row), STATUS_LABELS[status]))} />,
       confirmLabel: "Đổi trạng thái",
       tone: "publish",

@@ -52,6 +52,7 @@ import "./community-account.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { CHANNELS_PATH } from "../../../lib/people-lists"
 import { Tip } from "../../../components/stream-tip"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 
 const roleLabels: Record<PageManager["role"], readonly [string, string]> = {
   OWNER: ["Quản trị chính", "Owner"],
@@ -110,7 +111,7 @@ export function CommunityAccount() {
   }
   return (
     <StreamShell>
-      <StreamHead title={text("Tài khoản — AOV Stream", "Account — AOV Stream")} noindex />
+      <StreamHead title={text(`Tài khoản — ${STREAM_SITE_NAME}`, `Account — ${STREAM_SITE_NAME}`)} noindex />
       <div className="cp-container">
         {session.status === "loading" ? (
           <div
@@ -462,13 +463,13 @@ export function SignInPrompt({ title, page = false }: { title?: string; page?: b
     <section className="cp-signin" data-page={page || undefined} aria-labelledby="signin-title">
       {page && <img className="cp-signin-mark" src={owlMark} alt="" width={56} height={56} />}
       {page ? (
-        <h1 id="signin-title">{text("Tài khoản AOV", "Your AOV account")}</h1>
+        <h1 id="signin-title">{text("Tài khoản AthaHub", "Your AthaHub account")}</h1>
       ) : (
         <h2 id="signin-title">{title ?? text("Đăng nhập để tham gia cộng đồng", "Sign in to join the community")}</h2>
       )}
       {page && (
         <p className="cp-signin-lead">
-          {text("Một tài khoản cho Stream, Wiki và Admin.", "One account for Stream, Wiki and Admin.")}
+          {text("Một tài khoản cho Wiki, Live và Admin.", "One account for Wiki, Live and Admin.")}
         </p>
       )}
       <SignInBenefits />
@@ -487,8 +488,8 @@ export function SignInPrompt({ title, page = false }: { title?: string; page?: b
       )}
       <p className="cp-signin-note">
         {text(
-          "Đăng nhập qua trang tài khoản AOV; AOV Stream không lưu mật khẩu.",
-          "Sign in through the AOV account page; AOV Stream does not store passwords.",
+          `Đăng nhập qua trang tài khoản AthaHub; ${STREAM_SITE_NAME} không lưu mật khẩu.`,
+          `Sign in through the AthaHub account page; ${STREAM_SITE_NAME} does not store passwords.`,
         )}
       </p>
     </section>
@@ -517,7 +518,10 @@ export function CommunityPageManager() {
           <ManagerSkeleton />
         ) : !enabled ? (
           <>
-            <StreamHead title={text("Quản lý trang — AOV Stream", "Manage page — AOV Stream")} noindex />
+            <StreamHead
+              title={text(`Quản lý trang — ${STREAM_SITE_NAME}`, `Manage page — ${STREAM_SITE_NAME}`)}
+              noindex
+            />
             <header className="tn-page-head">
               <div>
                 <h1>{text("Quản lý trang", "Manage page")}</h1>
@@ -588,7 +592,10 @@ function Manager({ profile, viewer }: { profile: CommunityProfile; viewer: PageV
   const up: Place = { to: "/account?tab=pages", name: text("Trang bạn quản lý", "Pages you manage") }
   return (
     <>
-      <StreamHead title={text(`Quản lý ${name} — AOV Stream`, `Manage ${name} — AOV Stream`)} noindex />
+      <StreamHead
+        title={text(`Quản lý ${name} — ${STREAM_SITE_NAME}`, `Manage ${name} — ${STREAM_SITE_NAME}`)}
+        noindex
+      />
       {compact && <PhoneWayBack up={up} />}
       <header className="tn-page-head cp-manage-head">
         <div className="cp-manage-identity">
@@ -1011,7 +1018,7 @@ export function CommunityInvitation() {
   return (
     <StreamShell>
       <StreamHead
-        title={text("Lời mời quản lý trang — AOV Stream", "Invitation to manage a page — AOV Stream")}
+        title={text(`Lời mời quản lý trang — ${STREAM_SITE_NAME}`, `Invitation to manage a page — ${STREAM_SITE_NAME}`)}
         noindex
       />
       <div className="cp-container">

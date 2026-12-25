@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { useQueryClient } from "@tanstack/react-query"
 import { Button } from "@aov/ui/components/button"
 import { AovMark, AovWordmark } from "@aov/ui/components/aov-brand"
+import { SITE_BRAND } from "@aov/ui/lib/product-names"
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@aov/ui/components/dialog"
 import { ArrowUpRight, Eye, EyeOff, LoaderCircle } from "lucide-react"
 import {
@@ -67,7 +68,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       <section className="w-full max-w-md space-y-5 rounded-2xl border bg-card p-8 shadow-sm" aria-live="polite">
         <div className="flex items-center gap-2.5">
           <AovMark className="size-9" />
-          <AovWordmark product="Admin" className="text-xl" />
+          <AovWordmark product="admin" className="text-xl" />
         </div>
         <h1 className="text-2xl font-semibold">
           {session.status === "loading" ? "Đang xác nhận phiên đăng nhập…" : "Đăng nhập quản trị"}
@@ -95,11 +96,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
         >
           <div className="mb-7 flex items-center justify-center gap-3">
             <AovMark className="size-11" />
-            <AovWordmark product="Admin" className="text-3xl" />
+            <AovWordmark product="admin" className="text-3xl" />
           </div>
           <DialogTitle className="text-center text-2xl">Đăng nhập tài khoản</DialogTitle>
           <DialogDescription className="mt-3 text-center leading-relaxed text-muted-foreground">
-            Chào mừng trở lại cùng AOV WiKi.
+            Chào mừng trở lại cùng {SITE_BRAND}.
           </DialogDescription>
           <form
             className="mt-7 space-y-5"

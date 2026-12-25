@@ -14,6 +14,7 @@ import { useCommunitySession } from "../../../lib/stream-auth"
 import { PostCard } from "../components/community-post"
 import { PostComments } from "../components/post-comments"
 import { PostReportForm } from "../components/post-forms"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import "../components/community.css"
 import "./community-post-page.css"
 
@@ -40,7 +41,13 @@ export function CommunityPostPage() {
   const title = item.data?.post.title || item.data?.post.authorName
   return (
     <StreamShell>
-      <StreamHead title={title ? `${title} — AOV Stream` : text("Bài viết — AOV Stream", "Post — AOV Stream")} />
+      <StreamHead
+        title={
+          title
+            ? `${title} — ${STREAM_SITE_NAME}`
+            : text(`Bài viết — ${STREAM_SITE_NAME}`, `Post — ${STREAM_SITE_NAME}`)
+        }
+      />
       <div className="cp-container">
         <div className="cp-post-page">
           {item.isPending ? (

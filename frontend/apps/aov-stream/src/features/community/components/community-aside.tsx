@@ -10,6 +10,7 @@ import { useFollowPage, useSuggestions } from "../../../lib/community-queries"
 import { ProfileFacts } from "../../../components/community-ui"
 import { CHANNELS_PATH } from "../../../lib/people-lists"
 import { Tip } from "../../../components/stream-tip"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 
 /**
  * Beside the feed: visitors get the invitation to sign in, signed-in readers pages to follow next. The pages they
@@ -24,7 +25,7 @@ export function CommunityAside() {
 function GuestCard() {
   const { text } = useStreamLocale()
   return (
-    <Stage tint="AOV Stream" className="cp-join">
+    <Stage tint={STREAM_SITE_NAME} className="cp-join">
       <section aria-labelledby="join-title">
         <img src={owlMark} alt="" width={56} height={56} />
         <h2 id="join-title">{text("Tham gia cộng đồng", "Join the community")}</h2>

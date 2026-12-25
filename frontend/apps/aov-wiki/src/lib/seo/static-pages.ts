@@ -7,11 +7,11 @@ import { absoluteUrl, headTags } from "./head-tags.ts"
 import { localizedPageMeta } from "./localized-meta.ts"
 import {
   contactMeta,
-  isDefaultImage,
   heroMeta,
   heroPositionLabels,
   heroRoleLabels,
   homeMeta,
+  isDefaultImage,
   modeMeta,
   patchMeta,
   plainText,

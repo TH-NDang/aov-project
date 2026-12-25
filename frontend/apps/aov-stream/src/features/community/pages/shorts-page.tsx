@@ -7,6 +7,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { TimeAgo } from "../../../components/community-ui"
 import { music } from "../../../components/music-session"
 import { StreamHead } from "../../../components/stream-head"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShell } from "../../../components/stream-shell"
 import { useWholeScreen } from "../../../components/use-whole-screen"
@@ -71,7 +72,7 @@ export function ShortsPage() {
           {current && (
             <>
               <StreamHead
-                title={`${feedVideoTitle(current)} — AOV Stream`}
+                title={`${feedVideoTitle(current)} — ${STREAM_SITE_NAME}`}
                 description={text(`Short của ${current.channel.name}.`, `A Short by ${current.channel.name}.`)}
               />
               <ShortsReel

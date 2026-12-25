@@ -1,3 +1,4 @@
+import { GAME_LOCAL_NAMES, SITE_BRAND } from "@aov/ui/lib/product-names"
 import { LOGO_IMAGE, SITE_NAME, type PageMeta } from "./page-meta.ts"
 
 export interface HeadTag {
@@ -51,16 +52,19 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
       {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
-        name: SITE_NAME,
+        // Search results show one name per domain, over the pages of Live too, so it is the brand's.
+        name: SITE_BRAND,
+        alternateName: [SITE_NAME, new URL(siteUrl).hostname],
         url: canonical,
         description: meta.description,
         inLanguage: meta.locale,
+        about: { "@type": "VideoGame", name: "Arena of Valor", alternateName: GAME_LOCAL_NAMES },
         publisher: organization,
       },
       {
         "@type": "Organization",
         ...organization,
-        name: SITE_NAME,
+        name: SITE_BRAND,
         url: canonical,
         logo: absoluteUrl(LOGO_IMAGE, siteUrl),
       },

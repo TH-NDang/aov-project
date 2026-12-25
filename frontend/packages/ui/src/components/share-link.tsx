@@ -10,7 +10,7 @@ export interface SharedLink {
   title: string
   description?: string
   image?: string
-  /** The site's name, such as "AOV WiKi"; the apps show it, or the host, over the title. */
+  /** The site's name, such as "AthaHub Wiki"; the apps show it, or the host, over the title. */
   site?: string
 }
 

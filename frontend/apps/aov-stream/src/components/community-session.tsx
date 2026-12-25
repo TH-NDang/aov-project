@@ -8,6 +8,7 @@ import {
   PublicAccountSummary,
   PublicAccountSwitch,
 } from "@aov/ui/components/public-account-menu"
+import { productName } from "@aov/ui/lib/product-names"
 import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 import { PublicPreferencesDrawer } from "@aov/ui/components/public-preferences-drawer"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -32,6 +33,7 @@ import { profileDraft, profileRequest, type UserProfile } from "../lib/profile-m
 import { notificationText } from "../lib/notification-text"
 import { useAccountDateFormat } from "@aov/ui/lib/time-zone"
 import { Tip } from "./stream-tip"
+import { STREAM_SITE_NAME } from "../lib/stream-head"
 
 /**
  * The reader's account and settings: a menu on wide screens, a sheet on phones. On a phone the phone bar holds it and
@@ -124,7 +126,7 @@ export function CommunitySessionButton({ trigger, bell = true }: { trigger?: Rea
             <a className="public-preferences-app" href={wikiPageUrl(WIKI_URL, "/", languageTag)}>
               <img src={wikiLogoUrl} alt="" width={30} height={30} />
               <span>
-                <strong>AOV WiKi</strong>
+                <strong>{productName("wiki")}</strong>
                 <small>{text("Mở ứng dụng", "Open app")}</small>
               </span>
               <StreamIcon name="chevronRight" size={13} />
@@ -132,7 +134,7 @@ export function CommunitySessionButton({ trigger, bell = true }: { trigger?: Rea
             <Link className="public-preferences-app" data-current="true" aria-current="true" to="/">
               <img src={owlMark} alt="" width={30} height={30} />
               <span>
-                <strong>AOV Stream</strong>
+                <strong>{STREAM_SITE_NAME}</strong>
                 <small>{text("Đang xem", "Current")}</small>
               </span>
               <StreamIcon name="check" size={13} />
@@ -259,7 +261,7 @@ export function CommunityLoginCallback() {
   }, [navigate, locale])
   return (
     <StreamShell>
-      <StreamHead title={text("Đăng nhập — AOV Stream", "Sign in — AOV Stream")} noindex />
+      <StreamHead title={text(`Đăng nhập — ${STREAM_SITE_NAME}`, `Sign in — ${STREAM_SITE_NAME}`)} noindex />
       <div className="cp-container">
         <section className="hub-state">
           <h1>

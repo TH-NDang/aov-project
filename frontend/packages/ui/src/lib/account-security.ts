@@ -1,3 +1,5 @@
+import { productName } from "@aov/ui/lib/product-names"
+
 /** Client for /users/me/security on wiki-service (ADR-028), shared by the public apps. */
 
 export type SecurityOverview = {
@@ -113,12 +115,12 @@ export type AccountSecurityApi = ReturnType<typeof createAccountSecurityApi>
 export function applicationName(clientId: string) {
   switch (clientId) {
     case "aov-wiki":
-      return "AOV WiKi"
+      return productName("wiki")
     case "aov-stream":
-      return "AOV Stream"
+      return productName("stream")
     case "admin-aov":
     case "admin-aov-backend":
-      return "AOV Admin"
+      return productName("admin")
     default:
       return clientId
   }

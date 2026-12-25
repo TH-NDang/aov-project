@@ -6,6 +6,7 @@ import { FollowPlus } from "../../../components/follow-plus"
 import { PeopleKinds } from "../../../components/people-kinds"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamHead } from "../../../components/stream-head"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import { StreamShell } from "../../../components/stream-shell"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionRegionName } from "../../../lib/competition-filters"
@@ -43,7 +44,7 @@ export function TeamsPage() {
   return (
     <StreamShell>
       <StreamHead
-        title={text("Đội và tuyển thủ — AOV Stream", "Teams and players — AOV Stream")}
+        title={text(`Đội và tuyển thủ — ${STREAM_SITE_NAME}`, `Teams and players — ${STREAM_SITE_NAME}`)}
         description={text(
           "Các đội Liên Quân Mobile đang thi đấu: đội hình, huấn luyện viên và trận sắp tới.",
           "The Arena of Valor teams that play now: rosters, coaches and next matches.",

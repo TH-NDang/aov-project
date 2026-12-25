@@ -34,7 +34,7 @@ type Notice = { tone: "success" | "info" | "error"; message: string } | null
 export type PublicAccountSecurityProps = {
   locale: string
   api: AccountSecurityApi
-  /** Opens the AOV sign-in pages of the identity provider for an account action. */
+  /** Opens the sign-in pages of the identity provider for an account action. */
   startAction: (action: AccountAction, options?: Pick<SignInOptions, "reauthenticate">) => Promise<void>
   /** Result of the action that just returned from the identity provider, if any. */
   actionResult?: AccountActionResult | null
@@ -92,8 +92,8 @@ export function PublicAccountSecurity({ locale, api, startAction, actionResult }
         <h1>{text("Cài đặt tài khoản", "Account settings")}</h1>
         <p>
           {text(
-            "Tài khoản AOV dùng chung cho Wiki và Stream. Thay đổi ở đây áp dụng cho mọi ứng dụng.",
-            "Your AOV account is shared by Wiki and Stream. Changes here apply everywhere.",
+            "Tài khoản AthaHub dùng chung cho Wiki và Live. Thay đổi ở đây áp dụng cho mọi ứng dụng.",
+            "Your AthaHub account is shared by Wiki and Live. Changes here apply everywhere.",
           )}
         </p>
         {overview?.email && (
@@ -793,8 +793,8 @@ function TwoFactorSection({
           </div>
           <p className="pas-muted">
             {text(
-              "Tạo lại mã hoặc tắt xác thực hai bước sẽ yêu cầu nhập lại mật khẩu và mã 6 số trên trang đăng nhập AOV.",
-              "Regenerating codes or turning it off asks for your password and a 6-digit code on the AOV sign-in page.",
+              "Tạo lại mã hoặc tắt xác thực hai bước sẽ yêu cầu nhập lại mật khẩu và mã 6 số trên trang đăng nhập AthaHub.",
+              "Regenerating codes or turning it off asks for your password and a 6-digit code on the AthaHub sign-in page.",
             )}
           </p>
         </>
@@ -809,8 +809,8 @@ function TwoFactorSection({
           </p>
           <p className="pas-muted">
             {text(
-              "Bạn sẽ sang trang đăng nhập AOV để quét mã QR (hoặc nhập khóa), nhập mã đầu tiên và lưu mã khôi phục, rồi quay lại đây.",
-              "You will scan a QR code (or enter a key) on the AOV sign-in page, enter the first code and save recovery codes, then return here.",
+              "Bạn sẽ sang trang đăng nhập AthaHub để quét mã QR (hoặc nhập khóa), nhập mã đầu tiên và lưu mã khôi phục, rồi quay lại đây.",
+              "You will scan a QR code (or enter a key) on the AthaHub sign-in page, enter the first code and save recovery codes, then return here.",
             )}
           </p>
           <div className="pas-actions">

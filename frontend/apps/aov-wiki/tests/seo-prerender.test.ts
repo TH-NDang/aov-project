@@ -24,7 +24,7 @@ import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
 const SITE = "https://wiki.example.test"
 const TEMPLATE = `<!doctype html>
 <html lang="vi"><head>
-<title>AOV WiKi</title>
+<title>AthaHub Wiki</title>
 <!-- seo:head --><meta data-seo name="robots" content="noindex" /><!-- /seo:head -->
 <script type="module" src="/assets/app.js"></script>
 </head><body><div id="root"><!-- seo:body --></div></body></html>`
@@ -271,7 +271,7 @@ test("the redirect script takes the language the address asked for, then the rea
 
 test("a static hero page carries its head, its readable body and the app's script", () => {
   const html = renderStaticPage(TEMPLATE, pageAt("/vi/tuong/airi")!, SITE)
-  assert.match(html, /<title>Airi Liên Quân: lên đồ, bảng ngọc, kỹ năng \| AOV WiKi<\/title>/)
+  assert.match(html, /<title>Airi Liên Quân: lên đồ, bảng ngọc, kỹ năng \| AthaHub Wiki<\/title>/)
   assert.match(html, /<meta data-seo name="description" content="Airi — Ninja rồng: tướng Sát thủ/)
   assert.match(html, /<meta data-seo property="og:image" content="https:\/\/cdn\.test\/airi\.jpg" \/>/)
   assert.match(html, /<link data-seo rel="canonical" href="https:\/\/wiki\.example\.test\/vi\/tuong\/airi" \/>/)
@@ -361,7 +361,7 @@ test("the home page preloads the banner the app shows that day", async () => {
 
 test("published text cannot break out of the markup or act as a replacement pattern", () => {
   const html = renderStaticPage(TEMPLATE, pageAt("/vi/tuong/alice")!, SITE)
-  assert.ok(html.includes("<title>Alice &lt;&amp;&gt; Liên Quân: kỹ năng, trang phục | AOV WiKi</title>"))
+  assert.ok(html.includes("<title>Alice &lt;&amp;&gt; Liên Quân: kỹ năng, trang phục | AthaHub Wiki</title>"))
   assert.ok(html.includes("<h1>Alice &lt;&amp;&gt;</h1>"))
   assert.ok(html.includes("&quot;dấu&quot; $&amp; lạ"))
   assert.ok(!html.includes("<&>"))
@@ -369,7 +369,7 @@ test("published text cannot break out of the markup or act as a replacement patt
 
 test("a game mode page previews its art, and the catalog links every published mode", () => {
   const html = renderStaticPage(TEMPLATE, pageAt("/vi/che-do/co-lien-quan")!, SITE)
-  assert.match(html, /<title>Cờ Liên quân — Chế độ chơi Liên Quân \| AOV WiKi<\/title>/)
+  assert.match(html, /<title>Cờ Liên quân — Chế độ chơi Liên Quân \| AthaHub Wiki<\/title>/)
   assert.match(html, /name="description" content="Xếp quân cờ, ghép Phe và Nghề\."/)
   assert.match(html, /property="og:image" content="https:\/\/cdn\.test\/co-lien-quan\.png"/)
   const withoutArt = renderStaticPage(TEMPLATE, pageAt("/vi/che-do/dau-truong-ulti")!, SITE)
@@ -550,7 +550,7 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   await prerender({ distDir, siteUrl: SITE, apiBase: api.url })
 
   const hero = await readFile(path.join(distDir, "vi", "tuong", "airi", "index.html"), "utf8")
-  assert.match(hero, /<title>Airi \(Kiếm nữ\) Liên Quân: lên đồ, bảng ngọc, kỹ năng \| AOV WiKi<\/title>/)
+  assert.match(hero, /<title>Airi \(Kiếm nữ\) Liên Quân: lên đồ, bảng ngọc, kỹ năng \| AthaHub Wiki<\/title>/)
   assert.ok(hero.includes('<p>Tên gọi khác: Kiếm nữ. Đài Loan: <span lang="zh-TW">愛里</span>.</p>'))
   const english = await readFile(path.join(distDir, "en", "hero", "airi", "index.html"), "utf8")
   assert.ok(english.includes('<p>Taiwan: <span lang="zh-TW">愛里</span>.</p>'))

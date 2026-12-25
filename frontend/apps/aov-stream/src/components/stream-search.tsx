@@ -7,6 +7,7 @@ import { StreamSearchStart, type StartEntry } from "./stream-search-start"
 import { rememberSearch } from "../lib/recent-searches"
 import { useSearchKindList, type SearchTab } from "../lib/use-search-kind-list"
 import { useSearchSuggestions } from "../lib/use-search-suggestions"
+import { STREAM_SITE_NAME } from "../lib/stream-head"
 import "./stream-search.css"
 
 /** The search of a page's own list, typed into the bar's field. */
@@ -130,7 +131,7 @@ export function StreamSearch({
         enterKeyHint="search"
         autoComplete="off"
         maxLength={100}
-        aria-label={text("Tìm kiếm trên AOV Stream", "Search AOV Stream")}
+        aria-label={text(`Tìm kiếm trên ${STREAM_SITE_NAME}`, `Search ${STREAM_SITE_NAME}`)}
         placeholder={text("Tìm đội, tuyển thủ, giải đấu…", "Search teams, players, tournaments…")}
         value={value}
         onChange={(event) => {

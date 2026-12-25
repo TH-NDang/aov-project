@@ -2,7 +2,7 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../hero-classifications.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { BUILD_TAB, buildPath } from "../build-address.ts"
-import { PRODUCT_ABOUT } from "@aov/ui/lib/product-names"
+import { GAME_LOCAL_NAMES, PRODUCT_ABOUT, productName } from "@aov/ui/lib/product-names"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import {
   SET_SEGMENT,
@@ -17,7 +17,7 @@ import { everyOtherName, type OtherHeroNames } from "../hero-names.ts"
 import { entryCard, entryCardPath, SHARE_CARD, SITE_CARD_FILES, type EntryCardSource } from "../share-cards.ts"
 import { WIKI_LOGO } from "../wiki-logo.ts"
 
-export const SITE_NAME = "AOV WiKi"
+export const SITE_NAME = productName("wiki")
 const DESCRIPTION_LENGTH = 160
 
 export interface PageImage {
@@ -139,7 +139,7 @@ const titled = (heading: string) => `${heading} | ${SITE_NAME}`
 
 /** Readers search with the game's name, so every title carries it once. */
 const GAME = { short: ["Liên Quân", "Arena of Valor"], full: ["Liên Quân Mobile", "Arena of Valor"] } as const
-const namesGame = (text: string) => /li[eê]n qu[aâ]n|arena of valor|\baov\b/i.test(text.replace(SITE_NAME, ""))
+const namesGame = (text: string) => /li[eê]n qu[aâ]n|arena of valor|\baov\b/i.test(text)
 
 /** An entry named with its section and the game, such as "Cloak — Arena of Valor equipment". */
 const ofGame = (name: string, section: string, locale: string) =>
@@ -354,8 +354,8 @@ export function homeMeta(locale: string): PageMeta {
     heading,
     description: pick(
       locale,
-      "Sổ tay Liên Quân Mobile: tướng, trang phục, trang bị, phù hiệu, bảng ngọc, phụ trợ và ghi chú cập nhật theo từng phiên bản.",
-      "An Arena of Valor handbook: heroes, skins, equipment, enchantments, arcana, talents and patch notes for each version.",
+      "Cẩm nang Liên Quân Mobile: tướng, trang phục, trang bị, phù hiệu, bảng ngọc, phụ trợ và ghi chú cập nhật theo từng phiên bản.",
+      `Arena of Valor (${GAME_LOCAL_NAMES.join(", ")}) handbook: heroes, skins, equipment, enchantments, arcana, talents and patch notes for each version.`,
     ),
     path: "/",
     locale,

@@ -6,6 +6,7 @@ import { StreamHead } from "../../../components/stream-head"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShell } from "../../../components/stream-shell"
 import { exploreTarget, CHANNELS_PATH } from "../../../lib/people-lists"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { AboutHead } from "../components/about-head"
 import { ActivePages } from "../components/active-pages"
@@ -54,7 +55,7 @@ export function CommunityHome() {
       }
     >
       <StreamHead
-        title={text("AOV Stream — Giải đấu Liên Quân Mobile", "AOV Stream — Arena of Valor esports")}
+        title={text(`${STREAM_SITE_NAME} — Giải đấu Liên Quân Mobile`, `${STREAM_SITE_NAME} — Arena of Valor esports`)}
         description={text(
           "Bài viết và video mới về Liên Quân Mobile từ các kênh chính thức, nhà sáng tạo và cộng đồng.",
           "New posts and videos about Arena of Valor from the official channels, creators and the community.",

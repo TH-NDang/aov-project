@@ -19,7 +19,7 @@ export function useStatusFix() {
       toast.success(
         `${saved.content.name}: ${STATUS_LABELS[saved.content.status ?? "UNKNOWN"].toLocaleLowerCase("vi")}`,
         {
-          description: "Stream đổi theo khi bạn xuất bản lại giải.",
+          description: "Live đổi theo khi bạn xuất bản lại giải.",
           action: {
             label: "Hoàn tác",
             onClick: () => save.mutate({ entry: saved, status: entry.content.status, undoes: true }),

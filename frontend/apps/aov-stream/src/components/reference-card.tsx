@@ -25,6 +25,7 @@ import { useStreamLocale } from "./stream-locale"
 import { TaggedName } from "./two-length-name"
 import "./reference-card.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { productName } from "@aov/ui/lib/product-names"
 
 type CardProps = { entity: EntityReference; label: string; to: string }
 
@@ -153,7 +154,8 @@ function GameCard({ entity, label, to }: CardProps) {
         )
       }
     >
-      {firstLine(translation?.description ?? "") ?? text("Mở trên AOV WiKi", "Opens on AOV WiKi")}
+      {firstLine(translation?.description ?? "") ??
+        text(`Mở trên ${productName("wiki")}`, `Opens on ${productName("wiki")}`)}
     </CardFrame>
   )
 }

@@ -32,6 +32,7 @@ import { GameCorrections } from "../components/source-corrections"
 import { NameGlances } from "../components/name-glances"
 import { StreamHead } from "../../../components/stream-head"
 import { Tip } from "../../../components/stream-tip"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import "./match-page.css"
 
 /**
@@ -106,7 +107,7 @@ function PublishedGameView({
   return (
     <StreamShell ownTop>
       <StreamHead
-        title={`${head.teams[0].name} vs ${head.teams[1].name} · ${text(`Ván ${number}`, `Game ${number}`)} — AOV Stream`}
+        title={`${head.teams[0].name} vs ${head.teams[1].name} · ${text(`Ván ${number}`, `Game ${number}`)} — ${STREAM_SITE_NAME}`}
         description={text(
           `Ván ${number} giữa ${head.teams[0].name} và ${head.teams[1].name} tại ${game.tournament.name}: tướng, trang bị và chỉ số từng tuyển thủ.`,
           `Game ${number} between ${head.teams[0].name} and ${head.teams[1].name} at ${game.tournament.name}: heroes, items and every player's statistics.`,

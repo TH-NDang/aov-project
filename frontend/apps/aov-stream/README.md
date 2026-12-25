@@ -1,4 +1,4 @@
-# AOV Stream
+# AthaHub Live (app Stream)
 
 Giao diện công khai cho dữ liệu giải đấu được biên tập tại admin. Biểu tượng cú quan sát/ngôi sao là SVG, có thể điều chỉnh màu mà không tạo nhiều bản ảnh.
 
@@ -8,7 +8,7 @@ Trong `frontend`, chạy `pnpm --filter @aov/aov-stream dev`. Ứng dụng dùng
 
 ## Chuyển giữa Stream và Wiki
 
-Trên desktop, tên AOV Stream cạnh logo cú mở menu gồm AOV Wiki và AOV Stream; ứng dụng hiện tại có nhãn **Đang xem**. Trên điện thoại, hai ô chuyển ứng dụng nằm trong menu “⋯”. Menu và chữ logo dùng chung thiết kế với Wiki, theo giao diện sáng/tối của Stream. Header không còn liên kết Wiki riêng để tránh trùng chức năng; liên kết Wiki ở cuối trang dùng cùng địa chỉ đích. Điều hướng chính gồm Bảng tin và Giải đấu; trên điện thoại các mục nằm ở hàng dưới header. Trang Khám phá cũ đã bỏ (13/12/2026): danh bạ chia về Giải đấu và tab Trang của Bảng tin, kết quả tìm nằm ngay trong ô tìm kiếm. Nhấn logo để về Bảng tin. Ván đấu xem trong trận của nó hoặc từ thống kê của giải.
+Trên desktop, tên AthaHub Live cạnh logo cú mở menu gồm AthaHub Wiki và AthaHub Live; ứng dụng hiện tại có nhãn **Đang xem**. Trên điện thoại, hai ô chuyển ứng dụng nằm trong menu “⋯”. Menu và chữ logo dùng chung thiết kế với Wiki, theo giao diện sáng/tối của Stream. Header không còn liên kết Wiki riêng để tránh trùng chức năng; liên kết Wiki ở cuối trang dùng cùng địa chỉ đích. Điều hướng chính gồm Bảng tin và Giải đấu; trên điện thoại các mục nằm ở hàng dưới header. Trang Khám phá cũ đã bỏ (13/12/2026): danh bạ chia về Giải đấu và tab Trang của Bảng tin, kết quả tìm nằm ngay trong ô tìm kiếm. Nhấn logo để về Bảng tin. Ván đấu xem trong trận của nó hoặc từ thống kê của giải.
 
 `VITE_WIKI_URL` đặt địa chỉ Wiki. Nếu bỏ trống, dùng cùng giao thức và hostname với Stream, cổng `5173` (kể cả IP mạng LAN). Khi triển khai, đặt URL công khai đầy đủ trước khi build, ví dụ `VITE_WIKI_URL=https://wiki.example.com`. Nếu dùng đường dẫn con, URL phải trỏ tới thư mục gốc của frontend đó. Khởi động lại dev server sau khi đổi biến môi trường.
 

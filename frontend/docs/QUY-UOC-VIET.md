@@ -263,7 +263,13 @@ Hồi chiêu: 90 giây.
   viết như vậy.
 - Tên chỉ số viết hoa chữ đầu khi đứng đầu dòng chỉ số hoặc làm nhãn; trong câu thì viết thường.
 - Số người mỗi bên viết `5v5`, `3v3` với chữ v thường.
-- Tên sản phẩm: `AOV WiKi`, `AOV Stream`, `AOV Admin`. Wiki lấy tên mình từ `SITE_NAME` (`apps/aov-wiki/src/lib/seo/page-meta.ts`).
+- Tên sản phẩm: `AthaHub Wiki`, `AthaHub Live`, `AthaHub Admin`; tài khoản dùng chung là `tài khoản AthaHub`. Trong câu đã
+  rõ là trang của mình thì viết gọn `Wiki`, `Live`, `Admin`. Tên giữ nguyên ở mọi ngôn ngữ và lấy từ
+  `@aov/ui/lib/product-names`, không gõ tay. `aov-wiki`, `aov-stream`, `admin-aov` và đường dẫn `/stream/` là mã nội bộ,
+  không hiện cho người đọc; tài liệu kỹ thuật vẫn gọi app là Stream.
+- Tên không nói game nào, nên câu mô tả đi sau phải nói, theo tên game của ngôn ngữ đó: tiếng Việt `Liên Quân Mobile`,
+  tiếng Anh `Arena of Valor`. Mô tả trang chủ tiếng Anh kèm tên ở Việt Nam, Thái Lan và Đài Loan (`GAME_LOCAL_NAMES`), vì
+  người đọc ở đó chưa có trang bằng tiếng của họ. Khi thêm một ngôn ngữ, viết mô tả riêng cho ngôn ngữ đó, không dịch từng chữ.
 
 ## 7. Dấu câu
 

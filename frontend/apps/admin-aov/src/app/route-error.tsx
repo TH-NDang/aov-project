@@ -5,6 +5,7 @@ import { Button } from "@aov/ui/components/button"
 import { Spinner } from "@aov/ui/components/spinner"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@aov/ui/components/empty"
 import { isGoneFile, loadAnew, mayLoadAnew } from "@aov/ui/lib/new-release"
+import { productName } from "@aov/ui/lib/product-names"
 import { errorMessage } from "@/lib/api/errors"
 
 /** Where the tab notes the releases of Admin it has loaded the page anew for. */
@@ -80,7 +81,7 @@ function NewReleaseLoading() {
 export function AppLoading() {
   return (
     <div className="flex min-h-svh items-center justify-center gap-2 text-sm text-muted-foreground">
-      <Spinner /> Đang tải AOV Admin…
+      <Spinner /> Đang tải {productName("admin")}…
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import { Link, useLocation, useNavigate } from "react-router"
 import { cn } from "@aov/ui/lib/utils"
+import { productName } from "@aov/ui/lib/product-names"
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
 import { PublicAppOptionBody, PublicAppWordmark } from "@aov/ui/components/public-app-brand"
 import {
@@ -37,9 +38,6 @@ const STREAM_URL = publicSiteUrl(import.meta.env.VITE_STREAM_URL, 5174, window.l
 
 type Section = {
   id: "wiki" | "stream"
-  product: "Wiki" | "Stream"
-  label: string
-  description: string
   image: string
   href: string
 }
@@ -48,17 +46,11 @@ type Section = {
 const SECTIONS: Section[] = [
   {
     id: "wiki",
-    product: "Wiki",
-    label: SITE_NAME,
-    description: "Tra cứu thông tin game",
     image: WIKI_LOGO_URL,
     href: "/",
   },
   {
     id: "stream",
-    product: "Stream",
-    label: "AOV Stream",
-    description: "Giải đấu, cộng đồng người chơi",
     image: "/icons/stream-owl.svg",
     href: STREAM_URL,
   },
@@ -69,13 +61,8 @@ function SectionItemBody({ section }: { section: Section }) {
   const { locale } = useWikiContext()
   return (
     <PublicAppOptionBody
-      product={section.product}
+      product={section.id}
       image={section.image}
-      description={wikiText(
-        locale,
-        section.description,
-        section.id === "wiki" ? "Look up game information" : "Tournaments and the player community",
-      )}
       current={section.id === CURRENT_SECTION}
       currentLabel={wikiText(locale, "Đang xem", "Current")}
     />
@@ -86,13 +73,12 @@ function SectionItemBody({ section }: { section: Section }) {
 function SectionSelector() {
   const { link } = useWikiContext()
   const t = useWikiText()
-  const current = SECTIONS.find((s) => s.id === CURRENT_SECTION)!
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger
         className="public-app-trigger wiki-app-switcher"
         data-product="wiki"
-        aria-label={`${t("Chọn ứng dụng", "Choose application")} — ${current.label}`}
+        aria-label={`${t("Chọn ứng dụng", "Choose application")} — ${SITE_NAME}`}
       >
         <PublicAppWordmark product="wiki" className="wiki-header-wordmark" />
         <span className="public-app-chevron">
@@ -273,7 +259,7 @@ function MoreMenu() {
             >
               <img src={s.image} alt="" width={32} height={32} />
               <span>
-                <strong>AOV {s.product}</strong>
+                <strong>{productName(s.id)}</strong>
                 <small>
                   {selected ? wikiText(locale, "Đang xem", "Current") : wikiText(locale, "Mở ứng dụng", "Open app")}
                 </small>

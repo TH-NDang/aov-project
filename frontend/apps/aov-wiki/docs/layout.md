@@ -868,8 +868,8 @@ YouTube`. Cột phải là danh sách phát gồm các video đang lọc, gom th
 ## Chân trang
 
 - `WikiFooter` (`src/components/wiki-footer.tsx`) dùng chung cho mọi trang, nằm trong cùng cột với trang trên nền màu
-  thanh: bên trái logo, tên AOV Wiki và một câu giới thiệu; bên phải bốn liên kết hỗ trợ: Góp ý trang này (mở
-  `FeedbackDialog`), Link chính thức (`/official-links`), Liên hệ & nguồn ảnh (`/contact`), AOV Stream. Chân trang không lặp lại các mục của Wiki.
+  thanh: bên trái logo, tên AthaHub Wiki và một câu giới thiệu; bên phải bốn liên kết hỗ trợ: Góp ý trang này (mở
+  `FeedbackDialog`), Link chính thức (`/official-links`), Liên hệ & nguồn ảnh (`/contact`), AthaHub Live. Chân trang không lặp lại các mục của Wiki.
 - Dòng cuối ghi thuộc về Garena / Liên Quân Mobile và nguồn biểu tượng các mục (Game Icons, CC BY 3.0); chân trang không
   ghi mốc dữ liệu hay thị trường.
 - Trên compact bốn liên kết thành danh sách dưới phần giới thiệu, mỗi liên kết là một vùng bấm cao 40px. Trang có nút mục
