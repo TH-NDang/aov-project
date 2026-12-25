@@ -405,6 +405,10 @@ test("a skin's preview names its hero, its tier once and its release, with its o
   assert.equal(meta.heading, "Hỏa thần <long tộc> — Tulen")
   assert.equal(meta.description, "Bậc: SS. Ra mắt: Tháng 5/2021. Trang phục của Tulen trong Liên Quân Mobile.")
   assert.equal(meta.image!.url, "https://img.test/tulen.jpg")
+  const dated = { ...skin, release: { releasedOn: "2026-04-08", datePrecision: "DAY" } } as const
+  assert.match(skinMeta(dated, "vi-VN").description, /Ra mắt: 08\/04\/2026\./)
+  assert.match(skinMeta(dated, "en-US").description, /Released: 04\/08\/2026\./)
+  assert.match(skinMeta(skin, "en-US").description, /Released: May 2021\./)
   const bare = skinMeta({ ...skin, badge: undefined, release: null, art: undefined }, "en-US")
   assert.equal(bare.description, "A skin of Tulen in Arena of Valor.")
   assert.equal(bare.image!.url, "https://img.test/tulen-portrait.jpg")
