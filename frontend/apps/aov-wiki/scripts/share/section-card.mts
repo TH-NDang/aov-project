@@ -1,35 +1,41 @@
 /**
- * What the card of a section's page shows (ADR-067): the section's name and what it holds, and a few of its own
- * entries, chosen the same way on every reading so the card stays the same between changes to the catalog.
+ * What the card of a section's page shows (ADR-067): the section's name, a line that says why to open it, and a scene
+ * of its own, so each section looks like itself: the shop's wall of items, the enchantment branches as banners, the
+ * three arcana colors, the talents players reach for most, the newest skins fanned out, heroes as on a pick screen and
+ * a build being put together. A section the catalog has no pictures of shows its mark from the Wiki's menu. Entries are
+ * chosen the same way on every reading, so a card stays the same between changes to the catalog.
  */
+import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
 import type { GameIconName } from "@aov/ui/lib/game-icon-paths"
 import { localeText } from "@aov/ui/lib/locale-text"
+import { warehouseName, warehouseText } from "@aov/ui/lib/warehouse-content"
 import type { SharedSkin } from "../../src/components/shared-skin.ts"
-import { sectionCardWords, type SectionKey } from "../../src/lib/seo/page-meta.ts"
+import { SECTIONS, type CardSectionKey } from "../../src/lib/seo/page-meta.ts"
 import type { ShareCatalog } from "./catalog.mts"
 
-/** How a picture stands on the card, as the Wiki shows that kind of entry. */
-export type SectionShape = "tile" | "circle" | "stone" | "portrait"
+export type ArcanaColor = "RED" | "PURPLE" | "GREEN"
 
-export interface SectionPicture {
-  url: string
-  shape: SectionShape
-}
+export type SectionScene =
+  | { kind: "wall"; icons: string[] }
+  | { kind: "banners"; branches: { name: string; tone: string; emblem?: string }[] }
+  | { kind: "discs"; colors: ArcanaColor[] }
+  | { kind: "trio"; spells: { name: string; tag: string; icon: string }[] }
+  | { kind: "fan"; skins: { name: string; portrait: string }[] }
+  | { kind: "slices"; portraits: string[] }
+  | { kind: "board"; items: string[] }
+  | { kind: "mark"; mark: GameIconName }
 
 export interface SectionCard {
-  key: SectionKey
+  key: CardSectionKey
   name: string
   /** The game, which the section's name alone does not say. */
   game: string
-  about: string
-  /** The section's mark in the Wiki's menu, drawn large when the card has no pictures. */
-  mark: GameIconName
-  /** None for a section the catalog has no pictures of: its card is its words and its mark. */
-  pictures: SectionPicture[]
+  line: string
+  scene: SectionScene
 }
 
 /** The marks of the Wiki's menu (`wiki-icon.tsx`), by section. */
-const SECTION_MARKS: Record<SectionKey, GameIconName> = {
+const SECTION_MARKS: Record<CardSectionKey, GameIconName> = {
   map: "compass",
   modes: "gamepad",
   heroes: "samurai-helmet",
@@ -39,7 +45,6 @@ const SECTION_MARKS: Record<SectionKey, GameIconName> = {
   arcana: "gem-pendant",
   spells: "magic-swirl",
   builds: "anvil-impact",
-  updates: "tied-scroll",
   terms: "spell-book",
   videos: "clapperboard",
   officialLinks: "wax-seal",
@@ -48,9 +53,61 @@ const SECTION_MARKS: Record<SectionKey, GameIconName> = {
   settings: "cog",
 }
 
-/** The most a card shows: four rows of three squares, or two rows of four portraits. */
-const MOST_ICONS = 12
-const MOST_PORTRAITS = 8
+/** What each card says, short and in the players' words rather than as the page describes itself. */
+const SECTION_LINES: Record<CardSectionKey, [string, string]> = {
+  map: [
+    "Trụ nào giữ, quái nào săn, lúc nào Rồng ra.",
+    "Which tower to hold, which camp to take, when the dragon wakes.",
+  ],
+  modes: [
+    "Leo hạng, đánh Cờ hay vào chơi cho vui: chọn kiểu của bạn.",
+    "Climb the ranks, play auto chess or just have fun.",
+  ],
+  heroes: ["Tìm vị tướng hợp tay bạn nhất.", "Find the hero that fits your hands."],
+  skins: ["Bộ mới vừa về. Ngắm kỹ trước khi mua.", "New skins just landed. Take a good look before you buy."],
+  items: ["Từ đôi giày đầu tiên đến món chốt hạ.", "From the first boots to the finishing piece."],
+  enchantments: ["Bốn hệ, bốn lối chơi. Bạn theo hệ nào?", "Four branches, four ways to play. Which one is yours?"],
+  arcana: [
+    "Ba màu ngọc, 30 viên. Ghép đúng là mạnh từ phút đầu.",
+    "Three colours, thirty stones. Set them right and start stronger.",
+  ],
+  spells: ["Một phép bổ trợ đúng lúc đổi cả pha giao tranh.", "The right talent at the right time turns a fight."],
+  builds: [
+    "Tự lên đồ cho tướng, gửi bạn bè bằng một đường link.",
+    "Build your hero, then send it to friends in one link.",
+  ],
+  terms: [
+    "Choáng, hất tung, xuyên giáp… hiểu đúng từng chữ trong game.",
+    "Stun, knock-up, pierce… every word of the game, explained.",
+  ],
+  videos: [
+    "Trailer mới, pha hay và mẹo chơi từ kênh chính thức.",
+    "New trailers, big plays and tips from the official channels.",
+  ],
+  officialLinks: [
+    "Trang chủ, fanpage, hỗ trợ: chỉ link chính chủ.",
+    "Home pages, fan pages, support: official links only.",
+  ],
+  ranked: [
+    "Tướng nào đang mạnh ở rank? Số liệu mới mỗi tuần.",
+    "Who is strong in ranked right now? Fresh numbers every week.",
+  ],
+  battlePass: [
+    "Mùa nào thưởng gì? Xem hết phần thưởng Sổ sứ mệnh.",
+    "What does each season give? Every battle pass reward.",
+  ],
+  settings: ["Chỉnh vài nút là chơi mượt hơn.", "A few settings and the game feels smoother."],
+}
+
+/** The talents most games are won with, and what each is taken for. */
+const FEATURED_SPELLS: readonly { code: string; tag: [string, string] }[] = [
+  { code: "trung-tri", tag: ["Giành Rồng", "Take the dragon"] },
+  { code: "toc-bien", tag: ["Thoát hiểm", "Get away"] },
+  { code: "gam-thet", tag: ["Lật kèo", "Turn the fight"] },
+]
+
+/** The most a scene shows of each kind. */
+const MOST = { wall: 48, skins: 4, heroes: 5, board: 5 } as const
 
 type Entry = { content: { iconAssetId: string | null }; media?: ShareCatalog["items"][number]["media"] }
 
@@ -58,7 +115,7 @@ const iconOf = (entry: Entry) =>
   (entry.content.iconAssetId && entry.media?.[entry.content.iconAssetId]?.currentVersion?.url) || undefined
 
 /**
- * Takes one of each group in turn, the groups in their first entry's order, until `count` are taken, so a card shows
+ * Takes one of each group in turn, the groups in their first entry's order, until `count` are taken, so a scene shows
  * every kind before a second of any.
  */
 export function inTurn<T>(rows: readonly T[], groupOf: (row: T) => string, count: number): T[] {
@@ -71,106 +128,113 @@ export function inTurn<T>(rows: readonly T[], groupOf: (row: T) => string, count
   return taken
 }
 
-const pictured = <T extends Entry>(rows: readonly T[], shape: SectionShape) =>
-  rows.flatMap((row) => {
-    const url = iconOf(row)
-    return url ? [{ url, shape }] : []
+/** The items of the shop, the finished ones first and the dearest of each group before the next group's. */
+function shopItems(catalog: ShareCatalog, count: number) {
+  const ordered = catalog.items
+    .filter((row) => iconOf(row))
+    .sort((a, b) => (b.content.tier ?? 0) - (a.content.tier ?? 0) || (b.content.price ?? 0) - (a.content.price ?? 0))
+  return inTurn(ordered, (row) => `${row.content.tier ?? 0}:${row.content.categoryCode ?? ""}`, count).map((row) =>
+    iconOf(row)!,
+  )
+}
+
+function branches(catalog: ShareCatalog, locale: string) {
+  return [...(catalog.branches ?? [])]
+    .sort((a, b) => a.displayOrder - b.displayOrder)
+    .map((branch) => ({
+      name: warehouseText(branch.translations, locale)?.name || branch.code,
+      tone: enchantmentBranchColor(branch),
+      emblem: branch.icon?.currentVersion?.url,
+    }))
+}
+
+function featuredSpells(catalog: ShareCatalog, locale: string) {
+  const text = localeText(locale)
+  return FEATURED_SPELLS.flatMap(({ code, tag }) => {
+    const spell = catalog.spells.find((row) => row.code === code && row.content.availability !== "REMOVED")
+    const icon = spell && iconOf(spell)
+    return spell && icon ? [{ name: warehouseName(spell, locale), tag: text(...tag), icon }] : []
   })
-
-const highestTier = <T extends { content: { tier: number | null } }>(rows: readonly T[]) => {
-  const top = Math.max(...rows.map((row) => row.content.tier ?? 0))
-  return rows.filter((row) => (row.content.tier ?? 0) === top)
 }
 
-/** The finished items, the dearest of each shop group first, one group after another. */
-function items(catalog: ShareCatalog, count: number) {
-  const rows = highestTier(catalog.items.filter((row) => iconOf(row)))
-  const dearest = [...rows].sort((a, b) => (b.content.price ?? 0) - (a.content.price ?? 0))
-  return pictured(
-    inTurn(dearest, (row) => row.content.categoryCode ?? "", count),
-    "tile",
-  )
-}
-
-/** The enchantments of the highest tier, a branch after another. */
-const enchantments = (catalog: ShareCatalog, count: number) =>
-  pictured(
-    inTurn(highestTier(catalog.enchantments.filter((row) => iconOf(row))), (row) => row.content.branchCode, count),
-    "circle",
-  )
-
-/** The arcana of the highest tier, a color after another. */
-const arcana = (catalog: ShareCatalog, count: number) =>
-  pictured(
-    inTurn(highestTier(catalog.arcana.filter((row) => iconOf(row))), (row) => row.content.color, count),
-    "stone",
-  )
-
-/** The talents a player can pick now, in the game's order. */
-const spells = (catalog: ShareCatalog, count: number) =>
-  pictured(
-    catalog.spells
-      .filter((row) => row.content.availability !== "REMOVED" && !row.content.legacy && iconOf(row))
-      .sort((a, b) => a.content.displayOrder - b.content.displayOrder)
-      .slice(0, count),
-    "circle",
-  )
-
-/** Heroes of every role, one role after another. */
-function heroes(catalog: ShareCatalog) {
-  const shown = catalog.heroes.filter((hero) => hero.portrait?.currentVersion?.url)
-  return inTurn(shown, (hero) => hero.roles?.[0] ?? "", MOST_PORTRAITS).map((hero) => ({
-    url: hero.portrait!.currentVersion!.url,
-    shape: "portrait" as const,
-  }))
-}
-
-/** The newest skins. */
-function skins(all: Iterable<SharedSkin>) {
+/** The newest skins that have a portrait, newest first. */
+function newestSkins(all: Iterable<SharedSkin>) {
   return [...all]
     .filter((skin) => skin.portrait?.currentVersion?.url && skin.release?.releasedOn)
     .sort((a, b) => b.release!.releasedOn.localeCompare(a.release!.releasedOn) || a.skinKey.localeCompare(b.skinKey))
-    .slice(0, MOST_PORTRAITS)
-    .map((skin) => ({ url: skin.portrait!.currentVersion!.url, shape: "portrait" as const }))
+    .slice(0, MOST.skins)
+    .map((skin) => ({ name: skin.name, portrait: skin.portrait!.currentVersion!.url }))
 }
 
-/** What a build is made of: items first, then an enchantment, an arcana and a talent of each kind. */
-const builds = (catalog: ShareCatalog) => [
-  ...items(catalog, 6),
-  ...enchantments(catalog, 2),
-  ...arcana(catalog, 2),
-  ...spells(catalog, 2),
-]
+/** Heroes of every role, one role after another. */
+function heroPortraits(catalog: ShareCatalog) {
+  const shown = catalog.heroes.filter((hero) => hero.portrait?.currentVersion?.url)
+  return inTurn(shown, (hero) => hero.roles?.[0] ?? "", MOST.heroes).map((hero) => hero.portrait!.currentVersion!.url)
+}
 
-/** The pictures of a section, of the catalog of its language; the skins are read only for their own section. */
-export function sectionPictures(
-  key: SectionKey,
+function sceneOf(key: CardSectionKey, catalog: ShareCatalog, skinsOf: () => Iterable<SharedSkin>, locale: string) {
+  switch (key) {
+    case "items":
+      return { kind: "wall", icons: shopItems(catalog, MOST.wall) } as const
+    case "enchantments":
+      return { kind: "banners", branches: branches(catalog, locale) } as const
+    case "arcana":
+      return { kind: "discs", colors: ["RED", "PURPLE", "GREEN"] } satisfies SectionScene
+    case "spells":
+      return { kind: "trio", spells: featuredSpells(catalog, locale) } as const
+    case "skins":
+      return { kind: "fan", skins: newestSkins(skinsOf()) } as const
+    case "heroes":
+      return { kind: "slices", portraits: heroPortraits(catalog) } as const
+    case "builds":
+      return { kind: "board", items: shopItems(catalog, MOST.board) } as const
+    default:
+      return null
+  }
+}
+
+/** The scene of a section, from the catalog of a language; the skins are read only for their own section. */
+export function sectionScene(
+  key: CardSectionKey,
   catalog: ShareCatalog,
   skinsOf: () => Iterable<SharedSkin>,
-): SectionPicture[] {
-  switch (key) {
-    case "heroes":
-      return heroes(catalog)
-    case "skins":
-      return skins(skinsOf())
-    case "items":
-      return items(catalog, MOST_ICONS)
-    case "enchantments":
-      return enchantments(catalog, MOST_ICONS)
-    case "arcana":
-      return arcana(catalog, MOST_ICONS)
-    case "spells":
-      return spells(catalog, MOST_ICONS)
-    case "builds":
-      return builds(catalog)
+  locale: string,
+): SectionScene {
+  const scene = sceneOf(key, catalog, skinsOf, locale)
+  // A scene the catalog left empty would be a bare card: the section's mark stands instead.
+  const shown =
+    scene && (scene.kind === "banners" ? scene.branches : scene.kind === "discs" ? scene.colors : scenePictures(scene))
+  return scene && shown && shown.length > 0 ? scene : { kind: "mark", mark: SECTION_MARKS[key] }
+}
+
+/** Every picture a scene reads. */
+export function scenePictures(scene: SectionScene): string[] {
+  switch (scene.kind) {
+    case "wall":
+      return scene.icons
+    case "banners":
+      return scene.branches.flatMap((branch) => branch.emblem ?? [])
+    case "trio":
+      return scene.spells.map((spell) => spell.icon)
+    case "fan":
+      return scene.skins.map((skin) => skin.portrait)
+    case "slices":
+      return scene.portraits
+    case "board":
+      return scene.items
     default:
       return []
   }
 }
 
 /** A section's card in a language its pictures are drawn in (`cardLocale`). */
-export function sectionCardOf(key: SectionKey, locale: string, pictures: SectionPicture[]): SectionCard {
-  const [name, about] = sectionCardWords(key, locale)
-  const game = localeText(locale)("Liên Quân Mobile", "Arena of Valor")
-  return { key, name, game, about, mark: SECTION_MARKS[key], pictures }
+export function sectionCardOf(key: CardSectionKey, locale: string, scene: SectionScene): SectionCard {
+  const text = localeText(locale)
+  return {
+    key,
+    name: text(...SECTIONS[key].name),
+    game: text("Liên Quân Mobile", "Arena of Valor"),
+    line: text(...SECTION_LINES[key]),
+    scene,
+  }
 }

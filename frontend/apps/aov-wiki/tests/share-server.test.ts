@@ -10,7 +10,7 @@ import { loadImage } from "@napi-rs/canvas"
 import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
 import { shareCatalogs, shareSkins, type ShareCatalog } from "../scripts/share/catalog.mts"
 import { registerFonts } from "../scripts/share/canvas.mts"
-import { sectionPictures } from "../scripts/share/section-card.mts"
+import { scenePictures, sectionScene, type SectionScene } from "../scripts/share/section-card.mts"
 import { pictureReader } from "../scripts/share/pictures.mts"
 import { Recent } from "../scripts/share/recent.mts"
 import { createShareServer, type ShareServerOptions } from "../scripts/share/server.mts"
@@ -61,7 +61,29 @@ const catalog = {
   ],
   enchantments: ["a", "b", "c", "d", "e"].map((code) => entry(code, `Phù ${code}`, `Mark ${code}`)),
   arcana: [arcana("do", "Đỏ III", "RED"), arcana("xanh", "Xanh III", "GREEN"), arcana("do-1", "Đỏ I", "RED", 1)],
-  spells: [entry("toc-bien", "Tốc biến", "Flicker")],
+  spells: [
+    entry("toc-bien", "Tốc biến", "Flicker"),
+    entry("gam-thet", "Gầm thét", "Roar", { availability: "REMOVED" }),
+    entry("trung-tri", "Trừng trị", "Punish"),
+  ],
+  branches: [
+    {
+      code: "vuc-hon-mang",
+      displayOrder: 2,
+      color: null,
+      translations: [
+        { locale: "vi-VN", name: "Vực hỗn mang" },
+        { locale: "en-US", name: "Abyss of Chaos" },
+      ],
+      icon: { currentVersion: { url: "https://img.test/vuc.png" } },
+    },
+    {
+      code: "thap-quang-minh",
+      displayOrder: 1,
+      color: "#d6ad57",
+      translations: [{ locale: "vi-VN", name: "Tháp quang minh" }],
+    },
+  ],
   heroes: [
     { id: "hero-1", code: "wukong", name: "Ngộ Không", roles: [] },
     {
@@ -378,14 +400,17 @@ test("a section's picture shows its own entries, kept a day only when the page n
   const { get } = await serve(t, {
     picture: (url) => (asked.push(url), loadImage(Buffer.from(TEMPLATE_PICTURE, "base64"))),
   })
-  const current = await get(sectionCard("arcana", "vi-VN").url)
+  const current = await get(sectionCard("items", "vi-VN").url)
   assert.equal(current.status, 200)
   assert.equal(current.headers.get("content-type"), "image/jpeg")
   assert.match(current.headers.get("cache-control")!, /max-age=86400/)
   const picture = await loadImage(Buffer.from(await current.arrayBuffer()))
   assert.deepEqual([picture.width, picture.height], [1200, 630])
-  assert.deepEqual(asked, ["https://img.test/do.png", "https://img.test/xanh.png"])
-  assert.equal((await get("/share/section/arcana/vi.jpg?v=old")).headers.get("cache-control"), "no-store")
+  assert.deepEqual(
+    asked.sort(),
+    ["dao", "giay-khac", "giay", "kiem"].map((code) => `https://img.test/${code}.png`),
+  )
+  assert.equal((await get("/share/section/items/vi.jpg?v=old")).headers.get("cache-control"), "no-store")
 })
 
 test("a section the catalog has no pictures of is drawn with its words alone", async (t) => {
@@ -410,13 +435,55 @@ test("only the sections whose pages name a card of their own are drawn, in the l
     assert.equal((await get(address)).status, 404, address)
 })
 
-test("a section's card shows every kind of its entries before a second of any", () => {
-  const shown = (key: Parameters<typeof sectionPictures>[0]) =>
-    sectionPictures(key, catalog, () => [skin]).map(({ url }) => url.replace("https://img.test/", ""))
-  assert.deepEqual(shown("items"), ["kiem.png", "giay.png", "dao.png", "giay-khac.png"])
-  assert.deepEqual(shown("arcana"), ["do.png", "xanh.png"])
-  assert.deepEqual(shown("skins"), ["tulen-portrait.jpg"])
-  assert.deepEqual(shown("ranked"), [])
+test("each section's card has a scene of its own, made of what the section is known by", () => {
+  const scene = (key: Parameters<typeof sectionScene>[0], locale = "vi-VN", shown = catalog) =>
+    sectionScene(key, shown, () => [skin, older], locale)
+  const older: SharedSkin = {
+    ...skin,
+    skinKey: "tulen-cu",
+    name: "Cũ",
+    release: { releasedOn: "2019-01-01", datePrecision: "DAY" },
+    portrait: media("https://img.test/cu.jpg", 278, 436),
+  }
+  const pictures = (key: Parameters<typeof sectionScene>[0]) =>
+    scenePictures(scene(key)).map((url) => url.replace("https://img.test/", ""))
+  // Items: every shop group before a second item of any.
+  assert.deepEqual(pictures("items"), ["kiem.png", "giay.png", "dao.png", "giay-khac.png"])
+  // Enchantments: the branches in the game's order, named in the card's language, in their own tones.
+  assert.deepEqual(scene("enchantments"), {
+    kind: "banners",
+    branches: [
+      { name: "Tháp quang minh", tone: "#d6ad57", emblem: undefined },
+      { name: "Vực hỗn mang", tone: "#e85c64", emblem: "https://img.test/vuc.png" },
+    ],
+  })
+  assert.deepEqual(
+    (scene("enchantments", "en-US") as Extract<SectionScene, { kind: "banners" }>).branches[1]!.name,
+    "Abyss of Chaos",
+  )
+  // Arcana: the three colours, which need no picture.
+  assert.deepEqual(scene("arcana"), { kind: "discs", colors: ["RED", "PURPLE", "GREEN"] })
+  assert.deepEqual(scenePictures(scene("arcana")), [])
+  // Talents: the three most known, Flicker in the middle, each with what it is for; one gone from the game is left out.
+  assert.deepEqual(
+    (scene("spells", "en-US") as Extract<SectionScene, { kind: "trio" }>).spells.map((spell) => [
+      spell.name,
+      spell.tag,
+    ]),
+    [
+      ["Punish", "Take the dragon"],
+      ["Flicker", "Get away"],
+    ],
+  )
+  // Skins: the newest first.
+  assert.deepEqual(pictures("skins"), ["tulen-portrait.jpg", "cu.jpg"])
+  assert.deepEqual(
+    (scene("skins") as Extract<SectionScene, { kind: "fan" }>).skins.map((row) => row.name),
+    ["Hỏa thần <long tộc>", "Cũ"],
+  )
+  // A section with nothing to show, or whose entries the catalog lacks, stands with its menu mark.
+  assert.equal(scene("ranked").kind, "mark")
+  assert.equal(scene("enchantments", "vi-VN", { ...catalog, branches: [] }).kind, "mark")
 })
 
 test("a shared lineup keeps the units and emblems the guide knows, and its text names them", () => {

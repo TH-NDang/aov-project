@@ -147,16 +147,15 @@ export function entryCardPath(card: EntryCard, prefix: string) {
 export const SECTION_CARD_PATH = "/share/section"
 
 /**
- * The drawing of the sections' cards; a new one renews every section page's picture. What a card shows of the catalog
- * changes its picture but not its address: an overview need not be fetched again for each new entry, and a page names
- * its card without reading the catalog.
+ * The drawing of the sections' cards, with the line each card says; a new one renews every section page's picture.
+ * What a card shows of the catalog changes its picture but not its address: an overview need not be fetched again for
+ * each new entry, and a page names its card without reading the catalog.
  */
-const SECTION_CARD_LOOK = 1
+const SECTION_CARD_LOOK = 2
 
-/** The stamp of a section's card: its section, its words in the card's language, its drawing and the site. */
-export const sectionCardStamp = (key: string, words: readonly string[]) =>
-  cardStamp([key, words, SECTION_CARD_LOOK, CARD_BRAND])
+/** The stamp of a section's card: its section, its name in the card's language, its drawing and the site. */
+export const sectionCardStamp = (key: string, name: string) => cardStamp([key, name, SECTION_CARD_LOOK, CARD_BRAND])
 
 /** The address of a section's card, for a language named by the prefix of its addresses (`vi`). */
-export const sectionCardPath = (key: string, words: readonly string[], prefix: string) =>
-  `${SECTION_CARD_PATH}/${key}/${prefix}.jpg?v=${sectionCardStamp(key, words)}`
+export const sectionCardPath = (key: string, name: string, prefix: string) =>
+  `${SECTION_CARD_PATH}/${key}/${prefix}.jpg?v=${sectionCardStamp(key, name)}`

@@ -27,7 +27,7 @@ import {
   SECTION_CARD_PATH,
   sectionCardStamp,
 } from "../../src/lib/share-cards.ts"
-import { CARD_SECTIONS } from "../../src/lib/seo/page-meta.ts"
+import { isCardSection } from "../../src/lib/seo/page-meta.ts"
 import { WIKI_LOGO } from "../../src/lib/wiki-logo.ts"
 import {
   BUILDER_TAB,
@@ -43,7 +43,7 @@ import { drawBuild } from "./draw-build.mts"
 import { drawEntry } from "./draw-entry.mts"
 import { drawLineup } from "./draw-lineup.mts"
 import { drawSection } from "./draw-section.mts"
-import { sectionCardOf, sectionPictures } from "./section-card.mts"
+import { sectionCardOf, sectionScene } from "./section-card.mts"
 import type { PictureReader } from "./pictures.mts"
 import { Recent } from "./recent.mts"
 
@@ -185,20 +185,20 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, skinsOf, guideO
   async function answerSection(url: URL, response: ServerResponse) {
     const [, key, prefix] = url.pathname.slice(SECTION_CARD_PATH.length).match(/^\/([A-Za-z]+)\/([a-z]+)\.jpg$/) ?? []
     const locale = WIKI_LOCALES.find((row) => row.prefix === prefix)?.locale
-    const section = CARD_SECTIONS.find((candidate) => candidate === key)
+    const section = key && isCardSection(key) ? key : undefined
     if (!locale || !section || cardLocale(locale) !== locale) return end(response, 404)
     const catalog = await catalogOf(locale)
     const skins = section === "skins" ? await skinsOf(locale) : null
     const card = sectionCardOf(
       section,
       locale,
-      sectionPictures(section, catalog, () => skins?.values() ?? []),
+      sectionScene(section, catalog, () => skins?.values() ?? [], locale),
     )
     // The address stays while the catalog changes; the card kept here is drawn again when what it shows does.
     const kept = `${SECTION_CARD_PATH}/${section}/${prefix}#${cardStamp(card)}`
     const drawn = await cardOf(kept, (pictures, own) => drawSection(card, pictures, own))
     if (!drawn) return end(response, 503, { "retry-after": "5" })
-    sendCard(response, drawn, url.searchParams.get("v") === sectionCardStamp(section, [card.name, card.about]))
+    sendCard(response, drawn, url.searchParams.get("v") === sectionCardStamp(section, card.name))
   }
 
   /** The page as Caddy looks for it: its own file, else the one for addresses without a file. */
