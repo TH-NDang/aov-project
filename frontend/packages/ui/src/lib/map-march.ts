@@ -55,6 +55,8 @@ const BESIDE = 2.4
 const ASIDE = 1.5
 /** How far a foe may get from a soldier who already fights it before that one looks for another. */
 const HELD = 0.6
+/** What is too little to tell two places apart: who walks up to a foe goes this much into its reach. */
+const NUDGE = 0.01
 
 /** How far from the front heroes who clear a lane still reach its soldiers, in percent of the map. */
 const AROUND = 9
@@ -146,6 +148,7 @@ function advance(state: LaneState, lane: WaveLane, field: Battlefield, by: numbe
   const there = { BLUE: state.BLUE.filter(present), RED: state.RED.filter(present) }
   const front = (side: Side) => Math.max(0, ...there[side].map(({ at }) => at))
   const apart = lane.length - front("BLUE") - front("RED")
+  const standing = new Set([...there.BLUE, ...there.RED].filter(({ foe }) => foe != null))
   const steps: [Walker, number][] = []
   const hurt: [Walker, number][] = []
   for (const side of SIDES) {
@@ -160,13 +163,14 @@ function advance(state: LaneState, lane: WaveLane, field: Battlefield, by: numbe
       }
       const reach = reachOf(walker.code)
       const kept = there[enemy].find(({ id }) => id === walker.foe)
+      let free = wall - reach - walker.at
       let foe = kept && Math.abs(lane.length - kept.at - walker.at) <= reach + HELD ? kept : null
       if (!foe && walker.at > 0) {
         const near = nearestTo(walker.at, there[enemy], lane.length)
         if (near && near.off <= reach) {
           foe = near.foe
           walker.wait = BLOWS * walker.luck
-        }
+        } else if (near) free = Math.min(free, (near.off - reach) / (standing.has(near.foe) ? 1 : 2) + NUDGE)
       }
       walker.foe = foe?.id ?? null
       if (foe) {
@@ -175,8 +179,8 @@ function advance(state: LaneState, lane: WaveLane, field: Battlefield, by: numbe
           hurt.push([foe, blowOf(walker.code, foe.code, lane, state.time)])
           walker.wait += BLOWS
         }
-      } else steps.push([walker, Math.max(0, Math.min(pace, wall - reach - walker.at))])
-      walker.fighting = walker.at > 0 && (!!foe || walker.at >= wall - reach - 0.01)
+      } else steps.push([walker, Math.max(0, Math.min(pace, free))])
+      walker.fighting = walker.at > 0 && (!!foe || walker.at >= wall - reach - NUDGE)
       if (clearer === enemy && apart < AROUND && walker.at > front(side) - AROUND)
         hurt.push([walker, clearedOf(walker.code, lane, state.time) * by])
     }
