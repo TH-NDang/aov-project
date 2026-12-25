@@ -319,7 +319,7 @@ export function clampDescription(value: string, limit = DESCRIPTION_LENGTH) {
   return `${(lastSpace > limit / 2 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.–—-]+$/u, "")}…`
 }
 
-const pageImage = (media: MediaLike | null | undefined, alt: string): PageImage | undefined => {
+export const pageImage = (media: MediaLike | null | undefined, alt: string): PageImage | undefined => {
   const version = media?.currentVersion
   return version
     ? { url: version.url, width: version.width, height: version.height, type: version.mimeType, alt }
@@ -394,12 +394,14 @@ export function notFoundMeta(locale: string, path: string, section?: SectionKey)
   }
 }
 
-/** The library pages whose description does not depend on loaded data; pages about one thing describe themselves. */
+/**
+ * The library pages whose description does not depend on loaded data; pages about one thing describe themselves, and so
+ * does the skin library, for the skin open over it.
+ */
 export function libraryPageMeta(pathname: string, locale: string): PageMeta | null {
   const segments = pathname.split("/").filter(Boolean)
   const [root, tab, entry] = segments
   if (root === "hero" && !tab) return sectionMeta("heroes", locale)
-  if (root === "skins") return sectionMeta("skins", locale)
   if (root === "updates" && !tab) return sectionMeta("updates", locale)
   if (root === "updates" && tab === TEST_SERVER_PAGE) return testServerMeta(locale)
   if (root === "terms" && !tab) return sectionMeta("terms", locale)

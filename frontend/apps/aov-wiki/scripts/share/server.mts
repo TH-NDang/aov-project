@@ -13,6 +13,8 @@ import {
 } from "../../src/features/warehouse/build/shared-build.ts"
 import { BUILD_KEYS, buildPath, isEmptyBuild, readBuildQuery } from "../../src/lib/build-address.ts"
 import { buildHeroOf } from "../../src/lib/hero-forms.ts"
+import { skinMeta, type SharedSkin } from "../../src/components/shared-skin.ts"
+import { SKIN_PARAM } from "../../src/lib/skin-address.ts"
 import { describePage } from "../../src/lib/seo/static-pages.ts"
 import { cardStamp, ENTRY_CARD_PATH, entryCard, entryCardPath, isEntryTab } from "../../src/lib/share-cards.ts"
 import {
@@ -43,6 +45,8 @@ export interface ShareServerOptions {
   siteDir: string
   siteUrl: string
   catalogOf: (locale: WikiLocale) => Promise<ShareCatalog>
+  /** Every skin by its key. */
+  skinsOf: (locale: WikiLocale) => Promise<ReadonlyMap<string, SharedSkin>>
   /** The published guide of a mode, null for a mode without one. */
   guideOf: (code: string) => Promise<SharedGuide | null>
   picture: PictureReader
@@ -63,9 +67,10 @@ interface Card {
  * - `/share/entry/<armory part>/<language>/<code>.jpg`: the picture of an item's, enchantment's, arcana's or talent's
  *   page, which the static page names itself;
  * - the lineup builder of the auto-chess mode with a lineup in its query, and `/share/lineup/<language>/<mode>.jpg`
- *   with the same query, as for a build.
+ *   with the same query, as for a build;
+ * - the skin library with a skin open over it (`?skin=`): its head describes the skin, whose own artwork is the picture.
  */
-export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, picture }: ShareServerOptions) {
+export function createShareServer({ siteDir, siteUrl, catalogOf, skinsOf, guideOf, picture }: ShareServerOptions) {
   const cards = new Recent<Card>(KEPT_CARDS)
   const drawing = new Map<string, Promise<Card>>()
   let mark: Promise<Image | null> | undefined
@@ -170,10 +175,20 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, pictur
     )
   }
 
+  /** The library's page describing the skin open over it. Facebook reads the preview again from og:url, so it is named. */
+  async function skinPage(html: string, url: URL, locale: WikiLocale) {
+    const address = readWikiAddress(url.pathname)
+    const skin = (await skinsOf(locale)).get(url.searchParams.get(SKIN_PARAM)!)
+    if (!skin || address.kind !== "page") return html
+    const path = `${address.canonical}?${new URLSearchParams({ [SKIN_PARAM]: skin.skinKey })}`
+    return describePage(html, { ...skinMeta(skin, locale), path, noindex: true }, siteUrl)
+  }
+
   async function describedPage(url: URL) {
     const html = await pageFile(url.pathname)
     try {
       const locale = WIKI_LOCALES.find((row) => url.pathname.startsWith(`/${row.prefix}/`))!.locale
+      if (isSharedSkin(url)) return await skinPage(html, url, locale)
       const catalog = await catalogOf(locale)
       const address = readWikiAddress(url.pathname, catalog.lookup)
       if (address.kind !== "page") return html
@@ -214,7 +229,7 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, pictur
     if (url.pathname.startsWith(`${SHARED_BUILD_PATH}/`)) return answerPicture(url, response)
     if (url.pathname.startsWith(`${ENTRY_CARD_PATH}/`)) return answerEntry(url, response)
     if (url.pathname.startsWith(`${SHARED_LINEUP_PATH}/`)) return answerLineup(url, response)
-    if (!isSharedBuild(url) && !isSharedLineup(url)) return end(response, 404)
+    if (!isSharedBuild(url) && !isSharedLineup(url) && !isSharedSkin(url)) return end(response, 404)
     end(
       response,
       200,
@@ -256,6 +271,15 @@ const LINEUP_PAGE = new RegExp(`^/modes/([^/]+)/${BUILDER_TAB}/?$`)
 function isSharedLineup(url: URL) {
   const address = readWikiAddress(url.pathname)
   return address.kind === "page" && /^\/modes\/[^/]+\//.test(address.internalPath) && url.searchParams.has("u")
+}
+
+/** The skin library, by its internal path. */
+const SKINS_PAGE = "/skins"
+
+/** Whether an address is the skin library, in a language, with a skin open over it. */
+function isSharedSkin(url: URL) {
+  const address = readWikiAddress(url.pathname)
+  return address.kind === "page" && address.internalPath === SKINS_PAGE && !!url.searchParams.get(SKIN_PARAM)
 }
 
 function end(response: ServerResponse, status: number, headers: Record<string, string> = {}, body?: Buffer | string) {

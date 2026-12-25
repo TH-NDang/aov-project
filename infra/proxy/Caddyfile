@@ -263,6 +263,15 @@ http://127.0.0.1:2020 {
 		reverse_proxy share-cards:8097
 	}
 
+	# So does the skin library with a skin open over it.
+	@shared_skin {
+		path_regexp ^/(vi/trang-phuc|en/skins)/?$
+		expression `{query}.matches("(^|&)skin=") && ({header.Sec-Fetch-Mode} != "navigate" || {header.User-Agent}.matches("(?i)bot|externalhit"))`
+	}
+	handle @shared_skin {
+		reverse_proxy share-cards:8097
+	}
+
 	# The pictures those previews show, and those of the armory's pages (ADR-067). A miss is only a preview without its
 	# picture.
 	handle /share/* {
@@ -286,8 +295,8 @@ http://127.0.0.1:2020 {
 
 	# share-cards away (starting, or stopped): the page opens as any other, with the preview every build had before.
 	handle_errors 5xx {
-		@shared_build_page path_regexp ^/((vi/kho/build|en/armory/builds)(/[^/]+)?|(vi/che-do|en/modes)/[^/]+/builder)/?$
-		handle @shared_build_page {
+		@shared_page path_regexp ^/((vi/kho/build|en/armory/builds)(/[^/]+)?|(vi/che-do|en/modes)/[^/]+/builder|vi/trang-phuc|en/skins)/?$
+		handle @shared_page {
 			root * /srv/wiki
 			header Cache-Control "no-cache"
 			try_files {path} {path}/index.html /200.html /index.html
