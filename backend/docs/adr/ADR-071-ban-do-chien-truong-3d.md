@@ -67,8 +67,15 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   cả ba đường dùng chung số trung bình của hai ván AIC 2026. Ngày 25/12/2026 đo lại trên ba trận khác, thêm mười hai đợt từ phút 15,
   tốc độ vẫn khớp. Ba trận đó có một tướng đẩy đường tới lúc chỉ còn trụ trong. Lính xanh sống sót đi tới trụ trước thì đợt đỏ sau
   gặp chúng ngay trong vòng trụ, ở đường biên thấy từ phút 9. Tướng dọn chậm (mỗi đợt 10 tới 25 giây) thì hai bên giằng co trước vòng,
-  cách trụ 14 tới 34 đơn vị ở đường biên và 17 tới 23 ở đường giữa. Mô phỏng giữ trường hợp dọn nhanh (khoảng 6 giây một đợt): đường
-  giữa giao trong vòng trụ trong, đường biên giao ở mép vòng quanh phút 8 tới 9 rồi vào hẳn bên trong.
+  cách trụ 14 tới 34 đơn vị ở đường biên và 17 tới 23 ở đường giữa. Mô phỏng giữ trường hợp dọn nhanh (khoảng 6 giây một đợt): chỉ
+  còn trụ trong thì hai bên giao ở mép vòng của nó, tới phút 16 đường biên giao hẳn bên trong.
+- **Trụ và lính giữ trụ** (25/12/2026, chủ dự án chỉ ra ba điều vô lý). Trụ chỉ bắn lính có khoảng cách thật tới nó không quá bán kính
+  vòng; trước đó mọi con đã qua mép vòng đều là mục tiêu, nên trụ vừa dựng lại bắn cả lính ở sâu phía sau. Tướng của bên đẩy không
+  dọn lính đứng trong vòng trụ địch, vì vào đó là ăn đạn trụ; trước đó họ vẫn dọn, nên lính giữ trụ luôn thua dù có trụ bắn cùng. Nay
+  hai đợt cân nhau gặp dưới trụ thì bên có trụ thắng, kể cả khi bên kia đang đẩy. Mất trụ ngoài, bên đẩy giao đợt đầu quanh 75 %
+  đường rồi quanh 60 %, gần với 73 tới 75 % và 57 % đo trên hai ván AIC 2026. Phá trụ thì lính đi tiếp từ chỗ đang đứng; dựng lại trụ
+  hoặc bấm “Làm lại” thì cả ba đường tính lại từ đầu trận tới giờ đang xem, vì trụ coi như chưa từng vỡ, và lính lướt về chỗ mới trong
+  1,4 giây. Con nào đã trúng đòn có thanh máu trên đầu như trong game, để thấy ai đang chịu đòn.
 - **Vùng trụ bắn được vẽ thành vòng tròn** (24/12/2026, chủ dự án thấy không rõ lính đã vào tầm trụ chưa). Vẽ mọi trụ còn đứng
   và hai nhà chính, vì tướng có thể băng trụ phía sau mà không qua trụ ngoài (chủ dự án yêu cầu; lúc đầu chỉ vẽ trụ đứng đầu mỗi
   đường). Lính thì vẫn chỉ bị trụ đứng đầu bắn, mất hết trụ thì tới nhà chính. Bán kính trụ là 7,9 đơn vị và nhà chính 9,5,
