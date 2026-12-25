@@ -2323,6 +2323,7 @@ patch_variant_id IS NOT NULL` cho trang patch.
 Migration V108 (09/12/2026) thêm loại `GAME_MODE` vào `subject_video_subject_kind_check`: `subject_id` là
 `gamemode.game_mode.id`, `subject_key` null, `patch_variant_id` null. Module `gamemode` xác nhận chế độ khi ghi.
 V109 thêm sẵn các video giới thiệu, hướng dẫn chế độ chơi đã chọn từ kênh chính thức và nhà sáng tạo (bỏ qua dòng đã có).
+V127 (25/12/2026) thêm 54 video nữa cho 23 chế độ theo cùng cách, trong đó 7 chế độ trước đó chưa có video nào.
 
 ## Chế độ chơi và Cờ Liên quân — V057 (ADR-023)
 
