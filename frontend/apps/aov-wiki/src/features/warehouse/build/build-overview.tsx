@@ -1,9 +1,7 @@
 import { useState, type ReactNode } from "react"
 import { ArcanaPageCard } from "@aov/ui/components/arcana-page-card"
-import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { arcanaPageLevel, arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
 import { PRIMARY_SLOTS } from "@aov/ui/lib/enchantment-set"
-import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { BuildQuery } from "../../../lib/build-address"
@@ -14,8 +12,8 @@ import { WarehouseArtwork } from "../warehouse-artwork"
 import { byColor, readArcanaPage, statsOf } from "./arcana-page-model"
 import { PART_NAMES } from "./build-board"
 import { ItemFacts, ItemStats } from "./build-item-facts"
-import { buildGold, type BuildPart } from "./build-model"
-import { BuildPathStrip } from "./build-path-strip"
+import type { BuildPart } from "./build-model"
+import { BuildPathList } from "./build-path-list"
 import { BuildPeek, type PeekProps } from "./build-peek"
 import { EnchantmentCard, EnchantmentEffect, ItemCard, ItemEffects, SpellCooldown, SpellLines } from "./build-readings"
 import type { BuildCatalog } from "./use-build-catalog"
@@ -152,18 +150,12 @@ export function BuildOverview({
       {(peek) => (
         <div className="wiki-build-overview" data-full={full || undefined}>
           {held.length > 0 && (
-            <BuildPathStrip
-              items={items}
-              value={query.path}
-              catalog={catalog}
-              end={
-                <span className="wiki-build-overview-gold">
-                  <GameCurrencyIcon currency="gold" size={16} />
-                  {formatGameNumber(buildGold(items, (code) => catalog.item.get(code)?.content.price))}
-                  <span className="sr-only">{text(" vàng", " gold")}</span>
-                </span>
-              }
-            />
+            <section className="wiki-build-overview-part" aria-label={text("Lộ trình lên đồ", "Build path")}>
+              <header>
+                <h3>{text("Lộ trình lên đồ", "Build path")}</h3>
+              </header>
+              <BuildPathList items={items} value={query.path} catalog={catalog} />
+            </section>
           )}
           <Part
             part="items"

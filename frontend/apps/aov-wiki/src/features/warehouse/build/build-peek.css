@@ -1,17 +1,27 @@
-/* The card that reads one piece of the build beside it: a plain panel with a grey edge, the piece's picture and name on top. */
+/*
+ * The card that reads one piece of the build right by it: a plain panel with a grey edge and a point towards the piece,
+ * the piece's picture and name on top.
+ */
 .wiki-build-peek[data-slot="popover-content"] {
+  --aov-popover-ground: var(--aov-wiki-panel);
+  --aov-popover-line: var(--aov-wiki-line-strong);
+  width: min(320px, calc(100vw - 24px));
+  border: 1px solid var(--aov-popover-line);
+  border-radius: var(--aov-radius-card);
+  padding: 0;
+  background: var(--aov-popover-ground);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 50%);
+  color: var(--aov-text);
+}
+/* The text scrolls by itself, so that the point can stand over the card's edge. */
+.wiki-build-peek-text {
   --wiki-warehouse-art-size: 44px;
   display: grid;
-  width: min(320px, calc(100vw - 24px));
   max-height: var(--radix-popover-content-available-height);
   gap: 10px;
   overflow-y: auto;
-  border: 1px solid var(--aov-wiki-line-strong);
-  border-radius: var(--aov-radius-card);
+  border-radius: inherit;
   padding: 14px 16px 16px;
-  background: var(--aov-wiki-panel);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 50%);
-  color: var(--aov-text);
   scrollbar-width: thin;
 }
 /* While the pointer only rests on a piece, the card lets it pass to the pieces under it. */

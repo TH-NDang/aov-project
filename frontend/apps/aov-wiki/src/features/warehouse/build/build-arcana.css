@@ -1,13 +1,15 @@
 /* ---------- Arcana page builder ---------- */
-/* The board with the page's totals at its foot, then the picker of the chosen color right under it. */
+/* The board, then the picker of the chosen color right under it. */
 .wiki-arcana-builder {
   display: grid;
   min-width: 0;
   gap: 20px;
 }
 
-/* The board: a line for each color between plain rules, the stats of the page under them. */
+/* The board: a line for each color between plain rules, and beside them the ring of the whole page. */
 .wiki-arcana-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
   overflow: hidden;
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
@@ -16,10 +18,11 @@
   display: grid;
   min-width: 0;
   min-height: 56px;
-  grid-template-columns: 84px minmax(0, 1fr) 36px;
+  grid-column: 1;
+  grid-template-columns: 84px minmax(0, 1fr);
   align-items: center;
   gap: 0 8px;
-  padding: 6px 8px 6px 16px;
+  padding: 6px 12px 6px 16px;
 }
 .wiki-arcana-board-line + .wiki-arcana-board-line {
   border-top: 1px solid var(--aov-line);
@@ -40,13 +43,13 @@
 .wiki-arcana-board-line[data-active] .wiki-arcana-board-color {
   color: var(--aov-text);
 }
-.wiki-arcana-board-clear {
-  display: inline-grid;
-  width: 36px;
-  height: 36px;
+.wiki-arcana-board-ring {
+  --aov-arcana-ring-size: 64px;
+  display: grid;
+  grid-row: 1 / span 3;
+  grid-column: 2;
   place-items: center;
-  border-radius: var(--aov-radius-control);
-  color: var(--aov-muted);
+  border-left: 1px solid var(--aov-line);
 }
 .wiki-arcana-slots {
   display: flex;
@@ -84,31 +87,7 @@
   margin-block: 4px;
   color: var(--aov-muted);
 }
-.wiki-arcana-totals {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  border-top: 1px solid var(--aov-line);
-  margin: 0;
-  padding: 12px 16px;
-  font: var(--wiki-type-meta);
-}
-.wiki-arcana-totals > div {
-  display: flex;
-  flex-direction: row-reverse;
-  gap: 5px;
-}
-.wiki-arcana-totals dt {
-  color: var(--aov-text-soft);
-}
-.wiki-arcana-totals dd {
-  margin: 0;
-  color: var(--aov-text);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
 @media (hover: hover) {
-  .wiki-arcana-board-clear:hover,
   .wiki-arcana-board-color:hover,
   .wiki-arcana-slot:hover,
   .wiki-arcana-free:hover {
@@ -120,25 +99,30 @@
 }
 /* On a phone the arcana of a color stand one under the other, their counts in one column. */
 @container wiki-build (max-width: 559.98px) {
+  .wiki-arcana-board {
+    grid-template-columns: minmax(0, 1fr) 68px;
+  }
   .wiki-arcana-board-line {
-    grid-template-columns: 76px minmax(0, 1fr) 36px;
-    padding: 4px 4px 4px 12px;
+    grid-template-columns: 66px minmax(0, 1fr);
+    padding: 4px 10px;
+  }
+  .wiki-arcana-board-color {
+    gap: 6px;
+  }
+  .wiki-arcana-board-ring {
+    --aov-arcana-ring-size: 48px;
   }
   .wiki-arcana-slots {
     flex-direction: column;
     gap: 0;
   }
   .wiki-arcana-slot {
+    --wiki-warehouse-art-size: 28px;
     width: 100%;
+    gap: 6px;
   }
   .wiki-arcana-slot-name {
     flex: 1;
-  }
-  .wiki-arcana-free {
-    justify-self: start;
-  }
-  .wiki-arcana-totals {
-    padding: 10px 12px;
   }
 }
 
@@ -154,6 +138,19 @@
   align-items: baseline;
   gap: 10px;
   margin: 0;
+  color: var(--aov-text);
+}
+.wiki-arcana-picker > h3 > button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  align-self: center;
+  place-items: center;
+  border-radius: var(--aov-radius-control);
+  margin: -4px 0 -4px auto;
+  color: var(--aov-muted);
+}
+.wiki-arcana-picker > h3 > button:hover {
   color: var(--aov-text);
 }
 .wiki-arcana-picker > h3 small {

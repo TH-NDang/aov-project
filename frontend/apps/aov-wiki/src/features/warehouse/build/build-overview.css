@@ -47,14 +47,6 @@
   border-color: var(--aov-line-strong);
   color: var(--aov-text);
 }
-.wiki-build-overview-gold {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font: var(--wiki-type-entry);
-  color: var(--aov-accent);
-  font-variant-numeric: tabular-nums;
-}
 .wiki-build-overview-add {
   display: flex;
   align-items: center;
@@ -90,6 +82,7 @@
   padding-inline-start: 52px;
 }
 .wiki-build-overview-piece {
+  justify-self: start;
   border: 0;
   padding: 0;
   background: none;

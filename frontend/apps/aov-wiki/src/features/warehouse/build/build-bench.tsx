@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiText } from "../../../context/wiki-context"
 import { writeBuildItems, type BuildQuery } from "../../../lib/build-address"
 import type { HeroListItem } from "../../../lib/hero-api"
@@ -13,7 +14,7 @@ import { BuildItems } from "./build-items"
 import { nextSlot, placeItem, setIdsOf, type BuildPart } from "./build-model"
 import { BuildOverview } from "./build-overview"
 import { carryBuildPath } from "./build-path"
-import { BuildPathStrip } from "./build-path-strip"
+import { BuildPathList } from "./build-path-list"
 import { BuildSpell } from "./build-spell"
 import { BuildStats, type BuildStatsReading } from "./build-stats"
 import { BuildStatsBar } from "./build-stats-bar"
@@ -51,6 +52,8 @@ export function BuildBench({
   const panel = useRef<HTMLElement>(null)
   // The item slot the shop fills; a build opened from a link starts at its first free one.
   const [slot, setSlot] = useState(() => Math.max(0, items.indexOf(null)))
+  // The items panel shows the order they are bought in, in place of the shop.
+  const [ordering, setOrdering] = useState(false)
   // The item of the shop the reader points at.
   const [tried, setTried] = useState<string | null>(null)
   const loadout = useLoadout({ hero, slots: query.slots, catalog })
@@ -85,6 +88,7 @@ export function BuildBench({
 
   function pickSlot(at: number) {
     setSlot(at)
+    setOrdering(false)
     openPart("items")
   }
 
@@ -128,19 +132,36 @@ export function BuildBench({
           id={BUILD_PANEL_ID}
           className="wiki-build-panel"
           data-part={part}
-          // The cards of these two stand beside the panel, clear of every choice in it.
+          // The cards of these two open outward, clear of most of the other choices.
           data-peek-group={part === "enchantments" || part === "spell" ? "" : undefined}
           aria-label={text(...PART_NAMES[part])}
         >
           {part === "items" ? (
             <>
-              <BuildPathStrip
-                items={items}
-                value={query.path}
-                catalog={catalog}
-                onChange={({ items: next, path }) => onChange({ items: writeBuildItems(next), path })}
-              />
-              <BuildItems items={items} slot={slot} catalog={catalog} onPut={put} onTry={setTried} />
+              <div className="wiki-build-items-tabs">
+                <button type="button" aria-pressed={!ordering} onClick={() => setOrdering(false)}>
+                  {text("Chọn đồ", "Items")}
+                </button>
+                <button type="button" aria-pressed={ordering} onClick={() => setOrdering(true)}>
+                  {text("Lộ trình", "Build path")}
+                </button>
+                {ordering && query.path !== null && (
+                  <button type="button" data-reset="" onClick={() => onChange({ path: null })}>
+                    <WikiIcon name="reset" size={14} />
+                    {text("Mặc định", "Usual")}
+                  </button>
+                )}
+              </div>
+              {ordering ? (
+                <BuildPathList
+                  items={items}
+                  value={query.path}
+                  catalog={catalog}
+                  onChange={({ items: next, path }) => onChange({ items: writeBuildItems(next), path })}
+                />
+              ) : (
+                <BuildItems items={items} slot={slot} catalog={catalog} onPut={put} onTry={setTried} />
+              )}
             </>
           ) : part === "enchantments" ? (
             <BuildEnchantments catalog={catalog} value={query.set} onChange={(set) => onChange({ set })} />

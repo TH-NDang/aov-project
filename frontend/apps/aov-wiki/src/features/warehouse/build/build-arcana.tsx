@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { ArcanaLevelRing } from "@aov/ui/components/arcana-level-ring"
 import { arcanaGroupLabel } from "@aov/ui/lib/arcana-names"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
 import { WikiIcon } from "../../../components/wiki-icon"
@@ -16,21 +17,20 @@ import {
   type ArcanaColorOf,
   type ArcanaPiece,
 } from "@aov/ui/lib/arcana-page"
-import { arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
+import { arcanaPageLevel, arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
 import { byColor, colorsOf, readArcanaPage, statsOf, writeArcanaPage, type PageArcana } from "./arcana-page-model"
 import { ARCANA_SYMBOLS, arcanaSymbolLabel } from "@aov/ui/lib/arcana-symbols"
 import { ARCANA_COLORS, arcanaRows, type ArcanaColor, type WarehouseArcana } from "../use-item-catalog"
 import { arcanaStatName, ArcanaStatLines } from "../warehouse-arcana"
 import { WarehouseArtwork } from "../warehouse-artwork"
 import { ArcanaColorArt, arcanaColorName, ArcanaSymbolArt } from "../warehouse-parts"
-import { warehouseStatLabel, warehouseStatValue } from "../../../lib/warehouse-types"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-arcana.css"
 
 /**
  * The arcana page of a build as the game's arcana screen: a line of slots for each color with the whole page added up
- * under them, then the top tier of the chosen color to fill them from. `value` is the page as the address writes it
- * (`slots=`).
+ * in the ring beside them, then the top tier of the chosen color to fill them from. `value` is the page as the address
+ * writes it (`slots=`).
  */
 export function BuildArcana({
   catalog,
@@ -71,9 +71,9 @@ export function BuildArcana({
         arcana={arcana}
         colorOf={colorOf}
         color={color}
+        tier={tier}
         onColor={setChosen}
         onFocus={focus}
-        onChange={write}
       />
       <ArcanaPicker
         color={color}
@@ -90,7 +90,7 @@ export function BuildArcana({
 
 /**
  * A line for each color: the arcana it holds and the slots still free, all opening the picker, where counts are changed.
- * Under the lines the stats of the whole page.
+ * Beside the lines the game's ring stands for the whole page and shows its stats once pointed at or pressed.
  */
 function ArcanaBoard({
   page,
@@ -98,22 +98,22 @@ function ArcanaBoard({
   arcana,
   colorOf,
   color,
+  tier,
   onColor,
   onFocus,
-  onChange,
 }: {
   page: ArcanaPiece[]
   pool: WarehouseArcana[]
   arcana: PageArcana[]
   colorOf: ArcanaColorOf
   color: ArcanaColor
+  /** The tier of every arcana of the page. */
+  tier: number
   onColor: (color: ArcanaColor) => void
   onFocus: (entry: WarehouseArcana) => void
-  onChange: (page: ArcanaPiece[]) => void
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  const totals = arcanaPageTotals(page, statsOf(arcana))
   return (
     <div className="wiki-arcana-board">
       {ARCANA_COLORS.map((key) => {
@@ -125,7 +125,6 @@ function ArcanaBoard({
           return entry?.content.color === key ? [{ entry, count: piece.count }] : []
         })
         const free = arcanaRoom(page, colorOf, key)
-        const clearLabel = text(`Bỏ hết ngọc ${name.toLowerCase()}`, `Remove all ${name.toLowerCase()} arcana`)
         return (
           <section key={key} className="wiki-arcana-board-line" data-active={key === color || undefined}>
             <button
@@ -186,31 +185,16 @@ function ArcanaBoard({
                 </li>
               )}
             </ol>
-            {free < ARCANA_PAGE_SLOTS && (
-              <WikiTip title={clearLabel}>
-                <button
-                  type="button"
-                  className="wiki-arcana-board-clear"
-                  onClick={() => onChange(clearArcanaColor(page, colorOf, key))}
-                  aria-label={clearLabel}
-                >
-                  <WikiIcon name="broom" size={16} />
-                </button>
-              </WikiTip>
-            )}
           </section>
         )
       })}
-      {totals.length > 0 && (
-        <dl className="wiki-arcana-totals" aria-label={text("Tổng chỉ số ngọc", "Arcana page totals")}>
-          {totals.map((total) => (
-            <div key={`${total.key}|${total.unit ?? ""}`}>
-              <dt>{warehouseStatLabel(total.key, undefined, locale)}</dt>
-              <dd>{warehouseStatValue(total, locale)}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      <div className="wiki-arcana-board-ring">
+        <ArcanaLevelRing
+          level={arcanaPageLevel(page, () => tier)}
+          totals={arcanaPageTotals(page, statsOf(arcana))}
+          locale={locale}
+        />
+      </div>
     </div>
   )
 }
@@ -241,6 +225,8 @@ function ArcanaPicker({
   const text = useWikiText()
   const section = useRef<HTMLElement>(null)
   const free = arcanaRoom(page, colorOf, color)
+  const name = arcanaColorName(color, locale).toLowerCase()
+  const clearLabel = text(`Bỏ hết ngọc ${name}`, `Remove all ${name} arcana`)
   const offered = arcanaChoices(rows, page, colorOf, color, (row) => row.entry.code)
   useEffect(() => {
     if (!focused) return
@@ -253,6 +239,17 @@ function ArcanaPicker({
       <h3>
         {title}
         <small>{free ? text(`còn ${free} ô`, `${free} slots free`) : text("đã đủ 10 viên", "all 10 filled")}</small>
+        {free < ARCANA_PAGE_SLOTS && (
+          <WikiTip title={clearLabel}>
+            <button
+              type="button"
+              aria-label={clearLabel}
+              onClick={() => onChange(clearArcanaColor(page, colorOf, color))}
+            >
+              <WikiIcon name="broom" size={16} />
+            </button>
+          </WikiTip>
+        )}
       </h3>
       {!free && (
         <p className="wiki-arcana-picker-full">

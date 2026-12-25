@@ -11,6 +11,7 @@ import {
 } from "react"
 import { Popover as PopoverPrimitive } from "radix-ui"
 import { ArcanaTotals } from "./arcana-totals"
+import { PopoverPoint } from "./popover-point"
 import type { ArcanaStat } from "@aov/ui/lib/arcana-totals"
 import { localeText } from "@aov/ui/lib/locale-text"
 import "./arcana-level-ring.css"
@@ -230,8 +231,9 @@ export function ArcanaLevelRing({
         <PopoverPrimitive.Content
           className="aov-arcana-ring-popup"
           side="top"
-          sideOffset={6}
+          sideOffset={2}
           collisionPadding={12}
+          arrowPadding={10}
           aria-label={card ? text("Bảng ngọc", "Arcana page") : text("Tổng chỉ số ngọc", "Arcana page totals")}
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
@@ -249,6 +251,7 @@ export function ArcanaLevelRing({
               <ArcanaTotals totals={totals} locale={locale} />
             </>
           )}
+          <PopoverPoint />
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>

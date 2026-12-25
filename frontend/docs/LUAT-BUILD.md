@@ -31,8 +31,8 @@ bấm phím vào vòng thì mở thẻ (`ArcanaPagePeek`). Bảng ngọc trong g
 không có bảng ghi nửa chừng; chưa ghi thì vòng hiện "?" mờ.
 
 Nơi dùng: Build đề cử trên Wiki và trong Admin đặt vòng trước các viên ngọc, rê vào vòng thì
-hiện thẻ; lúc sửa bảng, Admin hiện vòng cạnh dòng "Tổng" luôn mở; trang Build của Wiki hiện thẻ
-này ở phần Tổng quan và cộng ngọc vào chỉ số của tướng (xem "Chỉ số tướng sau khi lắp"). Phần ghi trận của Admin (ô tuyển thủ ở đội hình và đầu ô: vòng, rê vào hiện thẻ; ô sửa bảng ngọc có
+hiện thẻ; lúc sửa bảng, Admin hiện vòng cạnh dòng "Tổng" luôn mở; trang Build của Wiki đặt vòng cạnh
+bảng đang lắp, rê hoặc chạm vào vòng thì hiện tổng chỉ số, hiện thẻ này ở phần Tổng quan và cộng ngọc vào chỉ số của tướng (xem "Chỉ số tướng sau khi lắp"). Phần ghi trận của Admin (ô tuyển thủ ở đội hình và đầu ô: vòng, rê vào hiện thẻ; ô sửa bảng ngọc có
 dòng tổng `ArcanaSum`) và Stream (đội hình của ván: vòng, `ArcanaPeek`; thẻ tuyển thủ của ván: thẻ đầy đủ) đọc `tier`
 và `stats` của mục ngọc trong danh mục giải đấu (`arcanaPageOf` ở Stream).
 
@@ -61,11 +61,14 @@ Hàm chính: `secondaryOffer` (ô phụ đưa ra nhánh nào, cấp nào), `pair
 
 ## Lộ trình lên đồ: `build-path.ts` của Wiki
 
-Trang Build của Wiki xếp các món thành một dải theo thứ tự mua, dưới mỗi bước là số vàng còn phải trả.
+Phần trang bị của trang Build trên Wiki có hai mục: "Chọn đồ" và "Lộ trình". Lộ trình là một danh sách phẳng, mỗi dòng một
+lần mua kèm số vàng còn phải trả ở lần đó. Món ghép là một dòng riêng, không nằm trong món dùng nó, nên có thể mua món
+ghép của món này rồi hoàn thiện món khác trước.
 
 - **Thứ tự mua là thứ tự ô đồ**: kéo một món trong lộ trình là đổi ô của nó. Không lưu thứ tự ở chỗ thứ hai.
+- Kéo một món xuống dưới thì món ghép của nó ở lại chỗ cũ; kéo lên trước món ghép của nó thì món ghép đi theo.
 - **Mặc định** chỉ giày và đồ đi rừng có món ghép đứng trước; các món khác mua nguyên món. Người đọc thêm, bớt món ghép
-  của bất kỳ món nào.
+  của bất kỳ món nào ở hàng "Mua trước" của món đó, rồi kéo món ghép tới chỗ muốn mua.
 - Bước mua món lớn trừ giá những món ghép đã có trong túi, kể cả món ghép của món ghép, nên tổng các bước luôn bằng tổng
   giá sáu món.
 - Món ghép không đứng sau món dùng nó.
@@ -132,7 +135,7 @@ hiện lại. Đổi ngưỡng hay thêm luật thì sửa `build-fit.ts` và `p
 
 | Nơi | Ngọc | Trang bị | Phù hiệu | Cảnh báo |
 |---|---|---|---|---|
-| Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-path-strip.tsx`, `build-bench.tsx`, `build-model.ts` | `EnchantmentSetBuilder` (dùng chung) | `build-fit.tsx` |
+| Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-path-list.tsx`, `build-bench.tsx`, `build-model.ts` | `EnchantmentSetBuilder` (dùng chung) | `build-fit.tsx` |
 | Admin, Build đề cử | `build-arcana-page.tsx` | `build-pieces.tsx` | `EnchantmentSetBuilder` (dùng chung) | `build-set.tsx`, `use-build-fit.ts` |
 | Admin, phần ghi trận | `arcana-editor.tsx`, `model/loadout.ts` | `item-picker.tsx`, `build-path.tsx`, `model/build.ts` | `enchantment-editor.tsx` | `pages/tools/seat-fit.tsx` |
 | Stream, xem build | `lib/build-view.ts` | `lib/build-view.ts` | | |
