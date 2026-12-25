@@ -642,6 +642,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   - Nút đám mây (`map-fog.tsx`, `use-sight.ts`) làm tối phần bản đồ không nhìn tới. Rê vào thì hiện bảng "Vùng sáng của": phe xanh, phe đỏ hoặc
     cả hai phe; trên điện thoại bấm nút là vừa bật vừa mở bảng. Chỉ có sáng và tối, không nhuộm màu phe; chấm nhỏ trên nút cho biết đang
     xem phe nào. Xem một phe thì tướng và lính phe kia trong chỗ tối không hiện. Lính đi qua chỗ tối thì chỗ đó sáng lên theo. Đường, khu vực và vùng trụ bắn tự ẩn lúc này để vùng sáng tối dễ đọc, tắt sương mù thì hiện lại.
+  - Rê chuột vào mặt đất thì có thẻ nhỏ đi theo con trỏ ghi tên vùng (`map-over.tsx`): "Vùng trụ bắn" kèm trụ nào của phe nào, bụi cỏ, đường,
+    khu vực. Khi sương mù bật, thẻ ghi ai đang nhìn thấy chỗ đó, là công trình, lính hoặc tướng gần nhất; chỗ tối không có thẻ. Nhà chính nhìn xa
+    gần gấp bốn lần trụ, nên mỗi phe có hai mảng rừng sáng dù không có trụ hay lính ở đó.
   - Nút tướng mở dải năm chỗ cho mỗi phe (`map-teams.tsx`): trên máy tính dải trượt lên ở chân bàn bản đồ và bản đồ thu lên phía trên
     nó, trên điện thoại dải nằm giữa bản đồ và thanh thời gian. Dải mở thì bấm lên bản đồ là cắm một tướng cho phe đang chọn (tên phe
     đầu mỗi hàng); ghim nhọn chỉ xuống đất (`map-statues.tsx`), kéo để đổi chỗ, bấm để chọn tướng, không đứng trong vách đá. Chỗ chưa có tướng ghi
