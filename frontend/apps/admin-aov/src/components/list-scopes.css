@@ -1,0 +1,15 @@
+.lsc-row {
+  gap: 0.0625rem;
+  width: 100%;
+  padding: 0;
+  border-bottom: 0;
+}
+
+.lsc-row > button {
+  padding-inline: 0.4375rem;
+}
+
+/* The strip lies on the page itself, so the chosen part needs a surface of its own to stand out. */
+.lsc-row > [aria-pressed="true"] {
+  background: var(--aov-raised);
+}

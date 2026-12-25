@@ -34,7 +34,7 @@
 }
 /* What stands in for a picture is seen on the night of the room. */
 .tn-room.tn-night {
-  --hub-sunken: var(--aov-stream-indigo);
+  --hub-sunken: var(--aov-stream-graphite);
 }
 /* It takes the focus when it opens, and is not a control. */
 .tn-room:focus-visible {
@@ -122,7 +122,7 @@
 .tn-room-over {
   min-width: 0;
   height: var(--room-top-h);
-  container: tn-room-over / inline-size;
+  container: tn-room-over short-names / inline-size;
   grid-area: over;
 }
 .tn-room[data-shape="bare"] > .tn-room-over {
@@ -152,10 +152,16 @@
 }
 /*
  * The chat of a live broadcast runs down beside the video; on a phone it follows the video and takes what is left of
- * the screen, within bounds, so the page under it can still be reached.
+ * the screen between the line over the video and the bar at the bottom (phone-dock.tsx), within bounds, so the page
+ * under it can still be reached and the bar never covers where a message is written. Sideways the bar gives way to the
+ * room, whose chat is beside.
  */
 .tn-room[data-chat][data-shape="stack"] > .tn-room-side {
-  height: clamp(320px, 100dvh - var(--hub-topbar) - var(--room-video-h), 640px);
+  height: clamp(
+    320px,
+    100dvh - var(--hub-topbar) - var(--room-top-h, 0px) - var(--room-video-h) - var(--phone-dock-space, 0px),
+    640px
+  );
   padding-bottom: 0;
 }
 .tn-room-bar {

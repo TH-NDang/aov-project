@@ -5,6 +5,7 @@ import { matchRoundLabel, matchUnderway, matchWinner } from "./competition-model
 import { stageName } from "./match-labels.ts"
 import { dayMoment } from "./match-days.ts"
 import { matchState, type CompetitionMatch } from "./match-model.ts"
+import { competitionNames } from "./season-name.ts"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 
 export type ScheduleScope = "all" | "upcoming" | "results"
@@ -147,6 +148,15 @@ export function dayHeading(at: number, timeZone: string, now = Date.now(), local
   }
 }
 
+/** A team that may still come to an open slot. */
+export type MaybeTeam = {
+  teamId: string
+  name: string
+  fullName: string
+  logoUrl?: string
+  logoDarkUrl?: string | null
+}
+
 export type MatchSide = {
   side: "a" | "b"
   teamId: string | null
@@ -159,6 +169,10 @@ export type MatchSide = {
   logoDarkUrl?: string | null
   /** False while the slot waits for a seed or for the result of another match. */
   known: boolean
+  /** For an open slot, the teams that may still come to it, at most `MAYBE`; empty when more could, or none is known. */
+  maybe: MaybeTeam[]
+  /** Those teams as a choice in words ("FPL, ONE, BRU or FS"), for a place with room; null when none is named. */
+  choice: string | null
   score: number | null
   won: boolean
   lost: boolean
@@ -177,6 +191,30 @@ const OPEN_SLOT = {
   team: ["Đội chưa có thông tin", "No team information yet"],
   undecided: ["Chờ xác định", "TBD"],
 } as const
+
+/** The most teams an open slot names as the ones that may come to it; past that it names the match it waits for. */
+const MAYBE = 4
+
+/**
+ * The teams that may still come to an open slot: the two teams of the match whose winner (or loser) it takes, or,
+ * where those are open too, the teams that may still reach that match. Empty when more than `MAYBE` could, or when a
+ * slot on the way waits for a seed or an editor.
+ */
+function maybeTeams(entry: CompetitionMatch, slot: CompetitionSlot, depth = 0): string[] {
+  if (slot.type === "TEAM") return slot.teamId ? [slot.teamId] : []
+  if ((slot.type !== "WINNER" && slot.type !== "LOSER") || depth > 3) return []
+  const { plan, resolved } = entry.competition.content
+  const source = plan.matches.find((match) => match.key === slot.matchKey)
+  if (!source) return []
+  const result = resolved.find((item) => item.key === source.key)
+  const [a, b] = [result?.teamAId || source.a.teamId, result?.teamBId || source.b.teamId]
+  const winner = matchWinner({ ...entry, match: source, result })
+  if (winner && a && b) return [(winner === "a") === (slot.type === "WINNER") ? a : b]
+  const sides = [a ? [a] : maybeTeams(entry, source.a, depth + 1), b ? [b] : maybeTeams(entry, source.b, depth + 1)]
+  if (sides.some((side) => !side.length)) return []
+  const all = sides.flat()
+  return all.length <= MAYBE ? all : []
+}
 
 /** The short names of both teams of a planned match ("SGP–FL"), or null while one of them is open. */
 function pairing(entry: CompetitionMatch, match: PlannedMatch) {
@@ -225,16 +263,35 @@ export function matchSides(entry: CompetitionMatch, locale = "vi-VN"): [MatchSid
     const teamId = (key === "a" ? result?.teamAId : result?.teamBId) || match[key].teamId || null
     const team = teamId ? competition.content.teams[teamId] : undefined
     const name = team?.shortName || team?.name || slotName(entry, match[key], english)
+    const maybe = team
+      ? []
+      : maybeTeams(entry, match[key]).flatMap((id) => {
+          const known = competition.content.teams[id]
+          if (!known) return []
+          const short = known.shortName || known.name
+          return [
+            { teamId: id, name: short, fullName: known.name, logoUrl: known.logoUrl, logoDarkUrl: known.logoDarkUrl },
+          ]
+        })
+    const names = maybe.map((one) => one.name)
+    const choice =
+      names.length > 1
+        ? `${names.slice(0, -1).join(", ")} ${english ? "or" : "hoặc"} ${names.at(-1)}`
+        : (names[0] ?? null)
+    // A narrow place names two teams that may come as a choice between them; more by their logos and the match.
+    const either = names.length <= 2 ? choice : null
     const waiting = !team && name.length > BRIEF ? WAITING[match[key].type]?.[english ? 1 : 0] : undefined
     return {
       side: key,
       teamId,
       name,
       fullName: team?.name || name,
-      brief: waiting ?? name,
+      brief: either ?? waiting ?? name,
       logoUrl: team?.logoUrl,
       logoDarkUrl: team?.logoDarkUrl,
       known: !!team,
+      maybe,
+      choice,
       score: (key === "a" ? result?.scoreA : result?.scoreB) ?? null,
       won: winner === key,
       lost: winner != null && winner !== key,
@@ -258,12 +315,14 @@ export function matchRound(entry: CompetitionMatch, locale = "vi-VN") {
 
 /** Everything a reader may type to find a match: both teams, the competition and who runs it. */
 export function matchSearchKey(entry: CompetitionMatch) {
-  const { tournament, plan, teams, circuit } = entry.competition.content
+  const { plan, teams, circuit } = entry.competition.content
   const names = matchSides(entry).flatMap((side) => {
     const team = side.teamId ? teams[side.teamId] : undefined
     return team ? [team.name, team.shortName, ...(team.aliases ?? [])] : []
   })
   return foldSearchText(
-    [...names, tournament.name, plan.circuit, circuit?.shortName, plan.organizer].filter(Boolean).join(" "),
+    [...names, ...competitionNames(entry.competition), plan.circuit, circuit?.shortName, plan.organizer]
+      .filter(Boolean)
+      .join(" "),
   )
 }

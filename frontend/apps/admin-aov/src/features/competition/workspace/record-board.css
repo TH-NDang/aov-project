@@ -9,13 +9,13 @@
     line-height: 20px;
   }
   .rec-col-match {
-    width: 24%;
+    width: 22%;
   }
   .rec-col-game {
     width: 60px;
   }
   .rec-col-state {
-    width: 126px;
+    width: 112px;
   }
 
   /* The parts stay in sight under the steps of the workspace while the games scroll. */
@@ -34,14 +34,16 @@
     background: var(--background);
   }
   .rec-board > thead > tr > th.rec-part {
-    padding: 4px 2px;
+    padding: 4px 1px;
   }
+  /* The track never grows past the column, so a long name wraps instead of running under the next one. */
   .rec-part > button {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
     justify-items: center;
     width: 100%;
-    padding: 4px 2px;
+    padding: 4px 0;
     border-radius: var(--aov-radius-control);
     text-align: center;
   }
@@ -57,9 +59,24 @@
     outline: 2px solid var(--ring);
     outline-offset: -2px;
   }
+  /* A name wraps between its words; the column never cuts it. */
+  .rec-part-name {
+    overflow-wrap: normal;
+    text-wrap: balance;
+  }
   .rec-part-count {
-    font-weight: 400;
+    display: grid;
+    place-items: center;
+    min-height: 16px;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
+    color: var(--aov-success);
+  }
+  .rec-part-count[data-left] {
+    color: var(--aov-warning);
+  }
+  .rec-part > button[aria-pressed="true"] > .rec-part-count {
+    color: inherit;
   }
   .rec-part-bar {
     width: 100%;
@@ -194,7 +211,7 @@
     color: var(--primary);
   }
   .rec-state[data-state="confirmed"] {
-    color: var(--aov-success);
+    color: color-mix(in oklch, var(--aov-success) 70%, transparent);
   }
   .rec-state[data-state="changed"] {
     color: var(--aov-warning);

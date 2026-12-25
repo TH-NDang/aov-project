@@ -4,13 +4,12 @@ import { statusConflict } from "./tournament-status"
 
 type Entry = DocumentView<TournamentContent>
 
-/** What a tournament may still want from an editor, which the list can be narrowed to. */
+/** What a tournament may still want from an editor, which the hub can be narrowed to. */
 export const TOURNAMENT_WORK = {
   CHANGED: "Có ván sửa sau khi xuất bản",
   MISSING: "Thiếu ván so với tỷ số",
   CONFLICT: "Trạng thái sai lịch",
   DRAFT: "Chưa công khai",
-  PUBLIC: "Đang công khai",
 } as const
 export type TournamentWork = keyof typeof TOURNAMENT_WORK
 
@@ -29,7 +28,6 @@ const TESTS: Record<TournamentWork, (entry: Entry, sources: WorkSources) => bool
   MISSING: ({ id }, { coverage }) => !!coverage?.get(id)?.missing,
   CONFLICT: ({ content }) => !!statusConflict(content),
   DRAFT: ({ id }, { published }) => published && !published.has(id),
-  PUBLIC: ({ id }, { published }) => published?.has(id),
 }
 
 export const withWork = (entries: readonly Entry[], work: TournamentWork | "", sources: WorkSources) =>

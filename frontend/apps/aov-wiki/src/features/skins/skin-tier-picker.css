@@ -46,6 +46,10 @@
   box-shadow: var(--aov-shadow-lg);
   color: var(--aov-text);
 }
+/* A panel of one or two phrases is only as wide as they need. */
+.wiki-tier-panel[data-slot="popover-content"]:has(.wiki-market-marks) {
+  width: 244px;
+}
 
 .wiki-tier-choices {
   display: grid;
@@ -76,6 +80,11 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+/* The market marks are whole phrases, so each takes a line of its own. */
+.wiki-market-marks {
+  display: grid;
+  gap: 6px;
+}
 @media (min-width: 520px) {
   .wiki-tier-choices[data-layout="compact"] .wiki-tier-themes {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -100,8 +109,10 @@
     background-color 120ms ease,
     box-shadow 120ms ease;
 }
+/* In a phone sheet, which takes the cards' step, a tile stands one step above it. */
 .wiki-tier-choices[data-layout="compact"] .wiki-tier-choice {
   min-height: 44px;
+  background: var(--aov-raised);
   font-size: 0.875rem;
 }
 .wiki-tier-ranks .wiki-tier-choice {
@@ -127,13 +138,10 @@
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
-/* The chosen one glows in the accent, as a picked tab does in the game's shop. */
+/* The chosen one: gold on a faint gold fill, no glow. */
 .wiki-tier-choice[aria-pressed="true"] {
   border-color: var(--wiki-edge-bright);
   background: var(--aov-accent-soft);
-  box-shadow:
-    inset 0 0 0 1px var(--wiki-edge),
-    0 0 12px color-mix(in srgb, var(--aov-accent) 28%, transparent);
   color: var(--aov-accent-strong);
   font-weight: 600;
 }

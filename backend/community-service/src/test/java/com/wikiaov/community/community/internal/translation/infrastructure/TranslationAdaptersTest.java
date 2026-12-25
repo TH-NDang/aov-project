@@ -80,9 +80,34 @@ class TranslationAdaptersTest {
 
         var glossary = WikiGlossaryClient.build(List.of(vietnamese, english));
 
-        assertThat(glossary.size()).isEqualTo(1);
+        assertThat(glossary.size()).isEqualTo(2);
         assertThat(glossary.keptNames()).containsExactly("Laville");
         assertThat(glossary.lines("Mang Trừng trị", "en-US", false)).singleElement()
                 .satisfies(line -> assertThat(line.target()).isEqualTo("Punish"));
+        assertThat(glossary.lines("Laville mang Trừng trị", "en-US", false)).singleElement()
+                .satisfies(line -> assertThat(line.target()).isEqualTo("Punish"));
+    }
+
+    @Test
+    void aHeroNamedDifferentlyInAnotherLanguageBecomesAGlossaryLine() {
+        var vietnamese = List.<Map<String, Object>>of(Map.of("id", "3", "kind", "hero", "translations",
+                List.of(Map.of("locale", "vi-VN", "name", "Ngộ Không", "aliases", List.of()))));
+        var english = List.<Map<String, Object>>of(Map.of("id", "3", "kind", "hero", "translations",
+                List.of(Map.of("locale", "en-US", "name", "Wukong", "aliases", List.of()))));
+        var chinese = List.<Map<String, Object>>of(Map.of("id", "3", "kind", "hero", "translations", List.of(
+                Map.of("locale", "en-US", "name", "Wukong", "aliases", List.of()),
+                Map.of("locale", "zh-TW", "name", "悟空", "aliases", List.of()))));
+
+        var glossary = WikiGlossaryClient.build(List.of(vietnamese, english, chinese));
+
+        assertThat(glossary.keptNames()).containsExactlyInAnyOrder("Ngộ Không", "Wukong", "悟空");
+        assertThat(glossary.lines("悟空這版本很強", "en-US", false)).singleElement().satisfies(line -> {
+            assertThat(line.source()).isEqualTo("悟空");
+            assertThat(line.target()).isEqualTo("Wukong");
+            assertThat(line.strict()).isTrue();
+        });
+        assertThat(glossary.lines("Wukong is strong", "vi-VN", false)).singleElement()
+                .satisfies(line -> assertThat(line.target()).isEqualTo("Ngộ Không"));
+        assertThat(glossary.lines("<ref=hero:3>Ngộ Không</ref> mạnh", "en-US", false)).isEmpty();
     }
 }

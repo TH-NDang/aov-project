@@ -14,9 +14,7 @@
   border-radius: var(--aov-radius-card);
   /* The letter rail scrolls a card here; the header and the pinned list heading would cover its top. */
   scroll-margin-top: 128px;
-  background:
-    radial-gradient(color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent) 1px, transparent 1.5px) 0 0 / 8px 8px,
-    linear-gradient(160deg, color-mix(in srgb, var(--aov-accent) 10%, var(--aov-surface)), var(--aov-bg));
+  background: var(--aov-surface);
 }
 .wiki-hero-letter > span {
   color: transparent;
@@ -52,7 +50,7 @@
   width: clamp(1.75rem, 4vw, 2.25rem);
   height: auto;
   margin-bottom: 2px;
-  color: var(--aov-wiki-gold);
+  color: var(--aov-muted);
 }
 .wiki-hero-letter[data-label="year"] > span {
   font-size: clamp(1.75rem, 3.8vw, 2.5rem);
@@ -87,6 +85,46 @@
     filter: none;
   }
 }
+/*
+ * The run the letter rail lands on lights up a moment, so the eye finds where the list has jumped to: a gold ring and
+ * glow that runs from the index card through each of its heroes and fades out. hero-letter-rail.tsx sets data-arrived
+ * and the step of each card (--arrive-step) for as long as the light lasts.
+ */
+.wiki-hero-letter[data-arrived],
+.wiki-hero-library-cell[data-arrived] {
+  border-radius: var(--aov-radius-card);
+  animation: wiki-hero-arrive 900ms ease-out calc(var(--arrive-step, 0) * 35ms) backwards;
+}
+.wiki-hero-letter[data-arrived] > span {
+  animation: wiki-hero-arrive-letter 900ms ease-out backwards;
+}
+@keyframes wiki-hero-arrive {
+  from {
+    box-shadow:
+      0 0 0 2px transparent,
+      0 0 0 0 transparent;
+    filter: none;
+  }
+  14% {
+    box-shadow:
+      0 0 0 2px var(--aov-wiki-gold-bright),
+      0 0 22px 2px color-mix(in srgb, var(--aov-wiki-gold) 50%, transparent);
+    filter: brightness(1.22);
+  }
+  to {
+    box-shadow:
+      0 0 0 2px transparent,
+      0 0 22px 2px transparent;
+    filter: none;
+  }
+}
+/* The outlined letter of the index card fills with gold and goes back to its grey outline. */
+@keyframes wiki-hero-arrive-letter {
+  14% {
+    color: color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+    -webkit-text-stroke-color: var(--aov-wiki-gold-bright);
+  }
+}
 /* The letter rail stands on the right edge (hero-letter-rail.css): the cards stop short of it. */
 .wiki-hero-library-grid[data-rail] {
   padding-right: calc(var(--wiki-scrollbar-room, 0px) + 18px);
@@ -116,7 +154,7 @@
   align-items: center;
   gap: 4px;
   margin-left: auto;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font-weight: 600;
 }
 .wiki-hero-rest-head > button > svg {

@@ -56,13 +56,17 @@ export function partLabel(partName: string, mainName: string | undefined) {
 
 export type PartPhase = "ongoing" | "upcoming" | "finished" | "unscheduled"
 
-/** Where a part stands against today. Dates decide; the status only speaks when there are none or it says "finished". */
+/**
+ * Where a part stands against today. Dates decide; the status only speaks when there are none, or when it says the part
+ * is finished or was cancelled, which leaves nothing to wait for either.
+ */
 export function partPhase(
   part: Pick<TournamentPart, "startsOn" | "endsOn" | "status">,
   now = new Date(),
   timeZone = currentTimeZone(),
 ): PartPhase {
   const { startsOn, endsOn, status } = part
+  if (status === "CANCELLED") return "finished"
   if (!startsOn && !endsOn) {
     if (status === "ONGOING") return "ongoing"
     if (status === "UPCOMING" || status === "ANNOUNCED") return "upcoming"
@@ -102,7 +106,22 @@ export function partsOnLine(parts: readonly TournamentPart[], search = "", limit
   return { shown: ranked.slice(0, limit), hidden: Math.max(0, ranked.length - limit) }
 }
 
-/** What a new part takes from its main event: the same region, year, tier and logos, with the event's name to extend. */
+/**
+ * The tier of a qualifier by the site's rule (ADR-076): two below the event it picks teams for, D at the lowest. An
+ * event without a tier gives its qualifiers none.
+ */
+const QUALIFIER_TIERS: Partial<Record<NonNullable<TournamentContent["tier"]>, string>> = {
+  S: "B",
+  A: "C",
+  B: "D",
+  C: "D",
+  D: "D",
+}
+
+/**
+ * What a new part takes from its main event: the same region, year and logos, the tier of its qualifier, and the
+ * event's name to extend.
+ */
 export const partDefaults = (
   mainEventId: string,
   main: Pick<TournamentContent, "name" | "region" | "year" | "tier" | "logoUrl" | "logoDarkUrl">,
@@ -112,7 +131,7 @@ export const partDefaults = (
   region: main.region,
   competitionType: "QUALIFIER",
   ...(main.year ? { year: String(main.year) } : {}),
-  ...(main.tier ? { tier: main.tier } : {}),
+  ...(main.tier && QUALIFIER_TIERS[main.tier] ? { tier: QUALIFIER_TIERS[main.tier] } : {}),
   ...(main.logoUrl ? { logoUrl: main.logoUrl } : {}),
   ...(main.logoDarkUrl ? { logoDarkUrl: main.logoDarkUrl } : {}),
 })

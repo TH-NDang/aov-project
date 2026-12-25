@@ -333,8 +333,8 @@ export const HERO_TRAITS: readonly HeroTraitInfo[] = [
   {
     code: "COOLDOWN_RESET",
     group: "TEMPO",
-    vi: "Làm mới chiêu khi hạ gục",
-    en: "Resets cooldowns on takedowns",
+    vi: "Làm mới chiêu",
+    en: "Resets cooldowns",
     shortVi: "Làm mới chiêu",
     shortEn: "Cooldown reset",
   },

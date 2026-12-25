@@ -4,44 +4,12 @@ import { Link } from "react-router"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImageCredit } from "../../components/wiki-image-credit"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
-import { groupedRules, modeAvailability, ruleBlocks } from "@aov/ui/lib/game-mode"
+import { namedGroups, ruleBlocks } from "@aov/ui/lib/game-mode"
 import type { ModeImage, RuleSection } from "./auto-chess-model"
-import type { ModeAvailability } from "./mode-api"
 import { WikiTip } from "../../components/wiki-tip"
 
 export { MODE_GROUP_NAMES as GROUP_NAMES } from "@aov/ui/lib/game-mode"
-export {
-  hasModeSchedule as hasSchedule,
-  isModeClosed as isClosed,
-  isModeOpen as isOpen,
-  modeDurationText as durationText,
-} from "@aov/ui/lib/game-mode"
-
-/**
- * Whether the mode is open, as a dot and the game's own wording. `quiet` leaves out an unrecorded schedule, which
- * only adds noise to a list.
- */
-export function AvailabilityState({
-  availability,
-  quiet,
-}: {
-  availability?: ModeAvailability | null
-  quiet?: boolean
-}) {
-  const { locale } = useWikiContext()
-  if (!availability) return null
-  const known = modeAvailability(availability)
-  if (quiet && known.tone === "unknown") return null
-  const label = wikiText(locale, known.label, known.english)
-  // The game's own word for the state is shown as it is; the Wiki's plain word for it comes on the tip card.
-  return (
-    <WikiTip disabled={!availability.gameLabel} title={label}>
-      <span className="wiki-mode-state" data-tone={known.tone}>
-        {availability.gameLabel || label}
-      </span>
-    </WikiTip>
-  )
-}
+export { modeDurationText as durationText } from "@aov/ui/lib/game-mode"
 
 /**
  * Mode art with the image credit, or the section's emblem on a quiet tone while no art is published yet. Inside a
@@ -142,23 +110,54 @@ function RuleBody({ body }: { body?: string | null }) {
   )
 }
 
+/** The rule's words say what the picture shows, so it has no text of its own. */
+function RulePicture({ image }: { image?: ModeImage }) {
+  if (!image) return null
+  return (
+    <img
+      className="wiki-mode-rule-picture"
+      src={image.url}
+      alt=""
+      width={image.width}
+      height={image.height}
+      loading="lazy"
+      decoding="async"
+    />
+  )
+}
+
 /**
  * Rules grouped the way the game groups them. With `collapsible`, each group folds so a phone reader sees the outline
- * first; the first group stays open.
+ * first; the first group stays open. Rules the game explains with a picture stand side by side as its pages do, each
+ * under its picture.
  */
-export function RuleList({ rules, collapsible }: { rules: RuleSection[]; collapsible?: boolean }) {
+export function RuleList({
+  rules,
+  images,
+  collapsible,
+}: {
+  rules: RuleSection[]
+  images?: Record<string, ModeImage>
+  collapsible?: boolean
+}) {
+  const pictureOf = (rule: RuleSection) => (rule.imageAssetId ? images?.[rule.imageAssetId] : undefined)
   return (
-    <div className="wiki-mode-rules">
-      {groupedRules(rules).map(({ group, rules: entries }, index) => {
+    <div className="wiki-mode-rules" data-pictures={rules.some(pictureOf) || undefined}>
+      {namedGroups(rules, (rule) => rule.group).map(({ name: group, entries }, index) => {
         // A rule sits under its group's h3; where the group folds behind a summary, or there is none, it is the h3.
         const Title = group && !collapsible ? "h4" : "h3"
-        const items = entries.map((rule, at) => (
-          <div key={`${rule.title}-${at}`} className="wiki-mode-rule">
-            <Title>{rule.title}</Title>
-            <RuleBody body={rule.body} />
+        const items = (
+          <div key={index} className="wiki-mode-rule-items">
+            {entries.map((rule, at) => (
+              <div key={`${rule.title}-${at}`} className="wiki-mode-rule">
+                <RulePicture image={pictureOf(rule)} />
+                <Title>{rule.title}</Title>
+                <RuleBody body={rule.body} />
+              </div>
+            ))}
           </div>
-        ))
-        if (!group) return <div key={index}>{items}</div>
+        )
+        if (!group) return items
         return collapsible ? (
           <details key={group} className="wiki-mode-rule-group" open={index === 0}>
             <summary>{group}</summary>

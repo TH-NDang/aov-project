@@ -26,6 +26,39 @@
   border-radius: 0;
   background: none;
 }
+/*
+ * The feed: its entries, posts and videos alike, stand on the page as wide as its column with a line between them; the
+ * post of an official page is the one block among them.
+ */
+.ps-list[data-feed] {
+  gap: 0;
+}
+.ps-list[data-feed] > * {
+  padding-block: 20px;
+  border-bottom: 1px solid var(--hub-border);
+}
+.ps-list[data-feed] > .ps-post {
+  max-width: none;
+  padding-inline: 0;
+  border-radius: 0;
+  background: none;
+}
+.ps-list[data-feed] > .ps-post[data-lead] {
+  margin-block: 16px;
+  padding: 18px 20px 12px;
+  border-bottom: 0;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.ps-list[data-feed] > .ps-post[data-lead]:first-child {
+  margin-top: 0;
+}
+.ps-list[data-feed] > :first-child:not([data-lead]) {
+  padding-top: 0;
+}
+.ps-list[data-feed] > :last-child {
+  border-bottom: 0;
+}
 .ps-skeleton {
   height: 220px;
   margin: 16px 0;
@@ -80,7 +113,7 @@
 }
 /* A short message with nothing else is said a step louder. */
 .ps-post[data-form="statement"] .ps-body {
-  max-width: 40ch;
+  max-width: 56ch;
   color: var(--hub-text);
   font-size: 16px;
   font-weight: 500;
@@ -100,16 +133,16 @@
   padding: 20px 22px 22px;
 }
 .ps-news .ps-title {
-  color: #fff;
+  color: var(--hub-text);
   font-size: 18px;
   line-height: 24px;
   text-wrap: balance;
 }
 .ps-news .ps-body {
-  color: rgb(255 255 255 / 84%);
+  color: color-mix(in srgb, var(--hub-text) 84%, transparent);
 }
 .ps-news .ps-fold {
-  color: #fff;
+  color: var(--hub-text);
 }
 .ps-news-words > .ps-title + .ps-body {
   margin-top: -2px;
@@ -162,6 +195,9 @@
   .ps-list {
     gap: 8px;
     margin-inline: calc(-1 * var(--hub-gutter));
+  }
+  .ps-list[data-feed] {
+    margin-inline: 0;
   }
   .ps-post {
     max-width: none;

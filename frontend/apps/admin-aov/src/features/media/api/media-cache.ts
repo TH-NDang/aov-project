@@ -1,5 +1,5 @@
 import { QueryObserver, type QueryClient } from "@tanstack/react-query"
-import type { EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import type { EntityIconResolver } from "@aov/ui/components/entity-reference-icon"
 import type { AssetDetail } from "@/lib/hero-types"
 
 /** How a screen reads one image; each view caches its own payload shape under the image. */
@@ -20,7 +20,6 @@ export const mediaKeys = {
   deletionReferences: (id: string) => ["media-deletion-references", id] as const,
   competitionUsage: (id: string | null) => ["media-asset-competition-usage", id] as const,
   managedUsages: (id: string | null) => ["managed-image-usages", id] as const,
-  contactRequests: ["media-contact-requests"] as const,
   gameRegions: ["game-regions"] as const,
   owners: ["media-owners"] as const,
 }

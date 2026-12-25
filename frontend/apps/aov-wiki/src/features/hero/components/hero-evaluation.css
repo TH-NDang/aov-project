@@ -38,9 +38,6 @@
   font: var(--wiki-type-entry);
   font-variant-numeric: tabular-nums;
 }
-.wiki-evaluation-tier {
-  color: var(--aov-accent);
-}
 .wiki-evaluation-rank {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
@@ -49,55 +46,43 @@
   padding-top: 12px;
   border-top: 1px solid var(--aov-line);
 }
-.wiki-evaluation-counters {
+.wiki-evaluation-trend {
   display: grid;
-  gap: 8px;
+  min-width: 0;
+  gap: 10px;
 }
-.wiki-evaluation-counters > p,
-.wiki-evaluation-origin {
-  margin: 0;
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-evaluation-counters > div,
-.wiki-evaluation-same > div {
+.wiki-evaluation-trend > header {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-}
-/* Other heroes are links, so they stay chips. */
-.wiki-evaluation-hero {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.wiki-evaluation-trend small {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-evaluation-origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-evaluation-origin a {
+  display: inline-flex;
   min-height: 36px;
-  padding: 3px 10px 3px 4px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-pill);
-  font: var(--wiki-type-body);
+  align-items: center;
+  gap: 4px;
   color: var(--aov-text);
+  font-weight: 600;
   text-decoration: none;
 }
-a.wiki-evaluation-hero:hover {
-  border-color: color-mix(in srgb, var(--aov-text) 40%, var(--aov-line));
-  background: var(--aov-wiki-panel-high);
-}
-a.wiki-evaluation-hero:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: 2px;
-}
-.wiki-evaluation-hero img,
-.wiki-evaluation-hero-initial {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--aov-radius-pill);
-  object-fit: cover;
-}
-.wiki-evaluation-hero-initial {
-  display: inline-grid;
-  place-items: center;
-  background: var(--aov-raised);
-  font: var(--wiki-type-meta);
+.wiki-evaluation-origin a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-evaluation-notes {
   display: grid;
@@ -113,5 +98,5 @@ a.wiki-evaluation-hero:focus-visible {
   font: var(--wiki-type-body);
 }
 .wiki-evaluation-notes li::marker {
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }

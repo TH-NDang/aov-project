@@ -19,6 +19,9 @@ Hai tài liệu đi cùng:
 | Chữ chép nguyên văn từ game: mô tả và thẻ của kỹ năng tướng, nhãn bảng thông số theo cấp, mẹo chơi của tướng, tên trang phục, cẩm nang Cờ Liên Quân | Giữ như game viết, kể cả chỗ game viết không đều (`ST gốc`, `H.chiêu: 8s`, `(+100%Công vật lý)`). Chỉ sửa khi đối chiếu ảnh gốc thấy chép sai |
 | Tên riêng trong game: tướng, kỹ năng, trang phục, trang bị, phù hiệu, phụ trợ, chế độ chơi | Giữ tên của game; chỉ chỉnh chính tả và viết hoa theo mục 2.4 và mục 6 |
 
+Mô tả kỹ năng giữ nguyên chữ nhưng được tách thành từng dòng khi hiển thị; quy tắc tách ở mục "Cách trình bày mô tả kỹ
+năng" của `backend/docs/01-BAN-DAC-TA-DU-AN.md`. Không sửa chữ của game để dòng tách đẹp hơn.
+
 Chính tả ở mục 2.4 áp dụng cho mọi loại chữ, vì đó là lỗi gõ chứ không phải cách diễn đạt.
 
 ## 2. Thuật ngữ chuẩn
@@ -66,6 +69,7 @@ tóm tắt.
 | Kỹ năng | Tên mục. Trong câu viết theo game: chiêu 1, chiêu cuối, tung chiêu |
 | Nội tại | Cả kỹ năng nội tại của tướng lẫn hiệu ứng nội tại của trang bị |
 | Trang phục | Không dùng "skin" |
+| Meta tướng | Tên mục số liệu tướng ở đấu hạng. "Đấu hạng" chỉ dùng cho chế độ chơi. Bậc của tướng viết "Tier", "T0" đến "T4" |
 | Trang bị | Không dùng "item", "đồ" |
 | Phù hiệu | |
 | Bảng ngọc (tên mục), ngọc (một viên) | |
@@ -101,7 +105,7 @@ tóm tắt.
 
 Từ tiếng Anh được giữ vì người chơi Việt dùng hằng ngày hoặc chưa có từ Việt gọn hơn: patch (chỉ trong Admin), build,
 video, logo, tab, menu, email, stream, livestream, meta, BO3/BO5, tên định dạng tệp (JSON, CSV, ZIP, PNG), URL khi nói
-về định dạng địa chỉ. Ba loại ảnh Portrait, Head và Cover trong phần "Ảnh tướng" của Quản lý tệp (Admin) là tên kỹ thuật của dự án.
+về định dạng địa chỉ. Ba loại ảnh Portrait, Head và Cover trong phần "Ảnh tướng" của Ảnh và tệp (Admin) là tên kỹ thuật của dự án.
 
 Ngày 15/11/2026 chọn "xuất bản" cho việc đưa nội dung lên trang. Admin đã đổi ở phần hồ sơ cộng đồng và video; phần giải
 đấu của Admin, Wiki và Stream còn "công bố" theo nghĩa này, danh sách chỗ cần đổi nằm trong ghi chú bàn giao.
@@ -222,6 +226,23 @@ nhau, chỉ khác cấp. Mô tả liệt kê chỉ số theo đúng thứ tự t
 
 **Phù hiệu và phụ trợ.** Mô tả là câu văn bình thường, có dấu chấm cuối câu, không xuống dòng giữa câu (dữ liệu hiện
 bị ngắt theo khổ ảnh chụp). Hồi chiêu là câu cuối như trang bị. Tóm tắt viết như tóm tắt trang bị.
+
+**Mỗi tác dụng của phụ trợ một dòng.** Wiki và Admin hiện mỗi dòng thành một ý, in đậm số liệu, làm mờ phần trong ngoặc
+(`packages/ui/src/lib/spell-text.ts`):
+
+```text
+Giảm 20% sát thương kẻ địch lân cận gây ra.
+Tăng 20% miễn thương cho bản thân.
+Kéo dài 4 giây.
+Hồi chiêu: 90 giây.
+```
+
+- Mỗi dòng một câu ngắn, mở đầu bằng động từ. Không nối hai tác dụng bằng "đồng thời", "ngoài ra".
+- Thời gian chung cho mọi tác dụng là một dòng riêng: `Kéo dài 4 giây.` Thời gian của riêng một tác dụng nằm ngay trong
+  dòng đó: `Làm choáng chúng trong 1 giây.`
+- Điều kiện đứng đầu dòng, trước dấu hai chấm: `Rời giao tranh: tăng 20% tốc chạy.`
+- Dòng hồi chiêu và dòng số lần dự trữ vẫn ghi ở cuối, để bản văn đủ ý khi đứng một mình. Danh sách ẩn hai dòng này khi
+  số trong câu khớp với ô "Hồi chiêu" và ô dự trữ; số lệch nhau thì câu vẫn hiện để thấy chỗ sai.
 
 | Đúng | Sai |
 |---|---|

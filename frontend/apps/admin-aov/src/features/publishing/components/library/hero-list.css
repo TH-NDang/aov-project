@@ -1,0 +1,43 @@
+/* The heroes, one narrow row each, under the search that finds them. */
+.hls-lead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem;
+  background: var(--background);
+}
+
+.hls-state {
+  padding: 1.5rem;
+}
+
+.hls-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+}
+
+/* What a patch does to the heroes under it. */
+.hls-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 0.25rem;
+}
+
+/* A hero with something the server does not have yet. */
+.hls-unsaved {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-warning);
+}
+
+@media (max-width: 899.98px) {
+  .hls-lead {
+    padding: 0.5rem 1rem;
+  }
+}

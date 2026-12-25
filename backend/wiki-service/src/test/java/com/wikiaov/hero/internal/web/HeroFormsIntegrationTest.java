@@ -255,8 +255,31 @@ class HeroFormsIntegrationTest {
 
         assertThat(skinItems(send(get(ROOT + "/skins?hero=flowborn-ad"), null, 200)))
                 .extracting(entry -> entry.get("skinKey")).containsExactly("flowborn-ad-tinh-ha-1");
-        assertThat(skinItems(send(get(ROOT + "/skins?hero=airi"), null, 200)))
-                .extracting(entry -> entry.get("skinKey")).containsExactly("airi-kiem-si-1");
+        assertThat(skinItems(send(get(ROOT + "/skins?hero=airi"), null, 200))).singleElement()
+                .satisfies(entry -> {
+                    assertThat(entry).containsEntry("skinKey", "airi-kiem-si-1");
+                    assertThat(entry.get("markets")).isNull();
+                });
+    }
+
+    @Test
+    void theSkinCatalogNamesTheMarketsThatHaveASkinAndThoseThatNeverGotIt() throws Exception {
+        var draft = skins(form("airi", "Airi", "ASSASSIN", "JUNGLE"), "airi-kiem-si-1");
+        publish(draft);
+        String shop = ROOT + "/admin/heroes/" + uuid(draft, "heroId") + "/shop/skins/airi-kiem-si-1";
+        String releases = ROOT + "/admin/heroes/" + uuid(draft, "heroId") + "/releases/skins/airi-kiem-si-1";
+
+        send(put(shop).param("region", "VN"), Map.of("method", "NOT_RELEASED"), 200);
+        send(put(shop).param("region", "TW"), Map.of("method", "NOT_RELEASED", "needsReview", true), 200);
+        send(put(shop).param("region", "ID"), Map.of("method", "UNKNOWN"), 200);
+        send(put(releases).param("region", "TH"), Map.of("releasedOn", "2025-01-01", "reviewed", true), 200);
+
+        assertThat(skinItems(send(get(ROOT + "/skins?hero=airi"), null, 200))).singleElement()
+                .satisfies(entry -> {
+                    assertThat(entry).containsEntry("markets",
+                            Map.of("released", List.of("ID", "TH"), "notReleased", List.of("VN")));
+                    assertThat((Map<String, Object>) entry.get("acquisition")).containsEntry("method", "NOT_RELEASED");
+                });
     }
 
     /** Replaces the skins of a draft with one named skin per key, in the given order. */

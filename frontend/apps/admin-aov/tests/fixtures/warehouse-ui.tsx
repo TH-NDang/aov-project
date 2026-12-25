@@ -8,20 +8,12 @@ import { act } from "react"
 import { MemoryRouter } from "react-router"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import type { WarehouseRevision } from "../../src/features/warehouse/model/warehouse-types"
-import { createWindow, flush, installWindow, waitFor } from "./dom"
+import { createWindow, flush, installWindow } from "./dom"
 
 let activeRequests: string[] = []
 let removalEvents: Record<string, unknown>[] = []
 let activeFetcher: typeof fetch
 const fixtureFetch: typeof fetch = (...args) => activeFetcher(...args)
-
-/** Puts `next` in front of the fixture server until the test ends; it gets the server to fall back on. */
-export function interceptFetch(
-  next: (input: RequestInfo | URL, init: RequestInit | undefined, server: typeof fetch) => Promise<Response>,
-) {
-  const server = activeFetcher
-  activeFetcher = (input, init) => next(input, init, server)
-}
 
 /** Runs `run` in a fresh window signed in with `capabilities`, against the warehouse fixture server. */
 export async function withWarehouseUi(
@@ -32,9 +24,7 @@ export async function withWarehouseUi(
     render: (node: React.ReactNode) => Promise<void>
     click: (text: string) => Promise<void>
     tab: (text: string) => Promise<void>
-    language: (value: string) => Promise<void>
     name: (value: string) => Promise<void>
-    upload: (file: File) => Promise<void>
   }) => Promise<void>,
   capabilities = ["spell:write", "spell:publish", "media:write"],
 ) {
@@ -60,26 +50,7 @@ export async function withWarehouseUi(
         displayName: "Editor",
         capabilities,
       })
-    if (path === "/admin/media/assets" && init?.method === "POST") {
-      assert.equal(JSON.parse(String(init.body)).semanticType, "SPELL_ICON")
-      return Response.json({ id: "uploaded-icon" })
-    }
     if (path === "/admin/media/assets") return Response.json({ items: [], totalElements: 0 })
-    if (path === "/admin/media/assets/uploaded-icon/version-uploads")
-      return Response.json({
-        uploadId: "fixture-upload",
-        uploadUrl: "https://storage.test/fixture-upload",
-        method: "PUT",
-        headers: {},
-      })
-    if (path === "/fixture-upload") {
-      assert.equal(init?.method, "PUT")
-      assert.equal(init?.credentials, "omit")
-      assert.equal(new Headers(init?.headers).has("Authorization"), false)
-      return new Response(null, { status: 200 })
-    }
-    if (path === "/admin/media/uploads/fixture-upload/complete")
-      return Response.json({ assetId: "uploaded-icon", current: true })
     if (path === "/admin/rulesets")
       return Response.json([
         { id: "regional", code: "regional", description: "" },
@@ -230,14 +201,6 @@ export async function withWarehouseUi(
           button.click()
         })
       },
-      language: async (value) => {
-        const node = document.querySelector<HTMLSelectElement>('[aria-label="Ngôn ngữ bản dịch"]')!
-        assert.ok(node)
-        await act(async () => {
-          node.value = value
-          node.dispatchEvent(new dom.window.Event("change", { bubbles: true }))
-        })
-      },
       name: async (value) => {
         const node = [...document.querySelectorAll("label")]
           .find((label) => label.textContent?.trim() === "Tên hiển thị")
@@ -247,31 +210,6 @@ export async function withWarehouseUi(
           Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(node, value)
           node.dispatchEvent(new dom.window.Event("input", { bubbles: true }))
         })
-      },
-      upload: async (file) => {
-        // New uploads must name their owner first.
-        const ownerField = [...document.querySelectorAll("label")]
-          .find((label) => label.textContent?.trim() === "Chủ sở hữu / tên cần ghi công")!
-          .querySelector("input")!
-        await act(async () => {
-          Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(
-            ownerField,
-            "Garena / Liên Quân Mobile",
-          )
-          ownerField.dispatchEvent(new dom.window.Event("input", { bubbles: true }))
-        })
-        const input = document.querySelector<HTMLInputElement>('input[type="file"][aria-label="Tải ảnh mới"]')!
-        assert.ok(input)
-        await act(async () => {
-          Object.defineProperty(input, "files", { configurable: true, value: [file] })
-          input.dispatchEvent(new dom.window.Event("change", { bubbles: true }))
-        })
-        await waitFor(
-          () =>
-            document.body.textContent?.includes("Asset đã chọn: uploaded-icon") ||
-            document.querySelector('[role="alert"]'),
-          "The upload finishes or reports its error",
-        )
       },
     })
   } finally {

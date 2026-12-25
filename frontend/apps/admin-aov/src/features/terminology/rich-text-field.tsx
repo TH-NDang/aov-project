@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import { PencilLine } from "lucide-react"
-import { EntityRichText, type EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import { EntityRichText } from "@aov/ui/components/entity-rich-text"
+import type { EntityIconResolver } from "@aov/ui/components/entity-reference-icon"
 import { EntityRichTextEditor } from "@aov/ui/components/entity-rich-text-editor"
 import type { EntityReference } from "@aov/ui/lib/entity-rich-text"
 import type { EntityReferenceSearch } from "@aov/ui/lib/entity-rich-text-editor"

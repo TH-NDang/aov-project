@@ -1,0 +1,11 @@
+/* Two teams on a line, the word between them quiet; on a narrow line what follows them wraps under them. */
+.tn-fact-teams {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--hub-muted);
+  font-size: 14px;
+  line-height: 20px;
+}

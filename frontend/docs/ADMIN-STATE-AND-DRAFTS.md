@@ -21,7 +21,7 @@ Cache API và bản nháp là hai vùng riêng. Sửa ô nhập không ghi vào 
 
 ## Các form đã áp dụng
 
-- Biên tập sáu phần tướng; ghi chú thay đổi riêng cho từng phần.
+- Biên tập sáu phần tướng, một ghi chú thay đổi cho cả tướng.
 - Biên dịch tướng, kỹ năng và trang phục; giữ đồng thời nhiều locale.
 - Tạo tướng, gồm mã, tên, ngôn ngữ và mốc mùa/patch đã chọn.
 - Tạo mùa, patch dùng chung, thị trường và ruleset; gán ruleset cho thị trường.
@@ -40,21 +40,21 @@ Phạm vi áp dụng là các form liệt kê ở trên. Form khác chưa dùng 
 4. Bấm nút lưu hiện có mới gửi dữ liệu đến backend. Nội dung chưa hợp lệ vẫn ở nháp, còn API tiếp tục kiểm tra như trước.
 5. Backend trả thành công mới dọn nháp tương ứng. Lỗi backend giữ toàn bộ nội dung nhập; lỗi dọn IndexedDB không biến lần ghi backend đã thành công thành lỗi nghiệp vụ.
 
-Tướng có một working copy theo revision, chứa cả sáu phần và các hàng bản dịch theo locale. Lưu một phần chỉ làm sạch phần đó, giữ các phần/locale còn đang sửa. Ghi chú thay đổi cũng được giữ theo phần. Nút hủy chỉnh sửa một nhóm chỉ khôi phục nhóm đang chọn; nút bỏ nháp thiết bị cần xác nhận và dùng lại dữ liệu backend.
+Tướng có một working copy theo revision, chứa cả sáu phần và các hàng bản dịch theo locale. Bản đã xuất bản sửa được ngay: working copy nằm ở bản đó cho tới lúc gửi, rồi chuyển sang bản nháp vừa tạo (`carryHeroEdits`), trừ khi bản nháp đã có phần sửa riêng trên thiết bị. Gửi lần lượt từng phần đã đổi; lỗi giữa chừng thì phần đã lưu không gửi lại, phần còn lại vẫn ở thiết bị. **Hoàn tác phần này** chỉ khôi phục phần đang mở; **Bỏ** ở thanh cuối trang bỏ mọi phần và hoàn tác được. Danh sách tướng đọc khóa của các nháp trên thiết bị (`useUnsavedForms`) để đánh dấu tướng chưa lưu.
 
 Chuyển trang nội bộ được phép khi nháp đã được giữ trong store. Các thao tác đang gửi request vẫn giữ khóa `busy` hiện có. Khi đóng/tải lại trình duyệt lúc còn ghi IndexedDB hoặc lưu nháp thất bại, `beforeunload` đưa ra cảnh báo. Khi tab trình duyệt chuyển sang nền, hệ thống thử đẩy các lượt ghi đang chờ sớm hơn. Trình duyệt có thể bỏ qua cảnh báo hoặc kết thúc tiến trình đột ngột; nội dung chỉ khôi phục được đến lần ghi thiết bị thành công gần nhất.
 
 ## Cảnh báo nguồn và nhập nhanh thông số kỹ năng
 
-Danh sách **Tướng → Bộ lọc** mở popup lọc cảnh báo chưa đối chiếu, đường và vai trò. Có thể chọn nhiều
-giá trị trong một nhóm; các nhóm kết hợp với nhau. Bộ lọc lưu trên URL, giữ khi mở/đóng tướng và lọc trên
-backend trước khi phân trang. Vai trò lấy từ hồ sơ; đường lấy từ nguồn đã nhập, không suy diễn khi thiếu dữ liệu.
+Nút lọc cạnh ô tìm của danh sách **Tướng** lọc theo vai trò, đường và cảnh báo chưa đối chiếu. Có thể chọn nhiều
+giá trị trong một nhóm; các nhóm kết hợp với nhau. Bộ lọc lưu trên URL, giữ khi đổi tướng. Vai trò và đường lấy từ
+danh sách tướng của Wiki, nên tướng chưa xuất bản chưa có.
 
-Trong bản nháp tướng, mở **Cảnh báo → Xử lý cảnh báo** hoặc **Chỉnh sửa Kỹ năng → Đối chiếu cảnh báo**.
+Trên trang tướng, mở **Cảnh báo → Xử lý cảnh báo** hoặc **Chỉnh sửa Kỹ năng → Đối chiếu cảnh báo**.
 Danh sách đối chiếu mở trong drawer, không đẩy nội dung kỹ năng xuống. Sau khi bổ sung và kiểm tra nội dung,
-chọn **Đánh dấu đã đối chiếu**, đóng drawer rồi **Lưu phần này**. Có thể **Mở lại cảnh báo**
-trong cùng trình sửa. Thao tác chỉ sửa working copy của phần Kỹ năng cho đến khi lưu; hủy phần này khôi phục cả
-trạng thái đối chiếu. Bản đã xuất bản và tài khoản không có quyền sửa không có thao tác ghi.
+chọn **Đánh dấu đã đối chiếu**, đóng drawer rồi **Lưu nháp**. Có thể **Mở lại cảnh báo**
+trong cùng trình sửa. Thao tác chỉ sửa working copy của phần Kỹ năng cho đến khi lưu; hoàn tác phần này khôi phục cả
+trạng thái đối chiếu. Tài khoản không có quyền sửa không có thao tác ghi.
 
 Ghi chú nguồn được giữ nguyên; cờ được xử lý có `reviewResolution: "RESOLVED"`. Các bản sao tương ứng trong
 `reviewFlags`, `review_flags` và `heroReviewFlags` được cập nhật cùng nhau. Mở lại bỏ dấu này, giữ nguyên trạng thái
@@ -64,7 +64,7 @@ Trong **Sửa bảng**, ô **Tổng quan** của dòng có nhiều cấp cho nh�
 `11 (-0,4/cấp chiêu)` hoặc `15% (+3%/cấp chiêu)`. Client hiển thị các giá trị suy ra trong popup cạnh ô nhập,
 không tăng chiều cao dòng bảng; **Điền các cấp** hoặc Enter
 áp dụng vào các ô cấp của dòng. Công thức sai không thay dữ liệu đang có. Bản xem trước công thức là tạm thời;
-cần áp dụng trước khi đổi màn hình. Sau khi áp dụng, các ô cấp dùng working copy và nút **Lưu phần này** như các
+cần áp dụng trước khi đổi màn hình. Sau khi áp dụng, các ô cấp dùng working copy và nút **Lưu nháp** như các
 chỉnh sửa khác. Chỉ điền nhanh khi các cột liên tiếp từ Cấp 1; không suy đoán cấp tướng hoặc chỉ số chiến đấu.
 
 Các dòng nguồn vốn chỉ có một công thức tiếp tục giữ công thức và suy ra bảng trên client khi hiển thị.
@@ -74,7 +74,7 @@ Các dòng nguồn vốn chỉ có một công thức tiếp tục giữ công t
 Giáp, Giáp phép, Xuyên giáp và Xuyên giáp phép được game hiển thị dạng `150 | 20%`. Trình sửa chỉ số dùng một ô
 **Số và phần trăm trong game** cho các chỉ số này: gõ hoặc dán đúng như game hiện, bên dưới đọc lại “số 150, phần trăm
 20%”. Khoảng trắng và dấu `%` có thể thiếu (`150|20`), dấu thập phân là chấm hoặc phẩy. Chỉ gõ số thì phần trăm là chưa
-ghi, không hiểu thành `0%`. Giá trị sai hiện lý do ngay dưới ô và **Lưu phần này** không gửi đi.
+ghi, không hiểu thành `0%`. Giá trị sai hiện lý do ngay dưới ô và **Lưu nháp** không gửi đi.
 
 Phần trăm do người nhập đọc từ game, không tính từ số: `137 | 0%`, `150 | 20%` và `171 | 0%` cùng xuất hiện trong ảnh.
 So sánh phiên bản, thay đổi của nháp và Wiki đều hiện cả cụm như game. Phần trăm thay đổi mà số giữ nguyên vẫn hiện

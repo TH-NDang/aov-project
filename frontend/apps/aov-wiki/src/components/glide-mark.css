@@ -1,0 +1,12 @@
+/* The mark that glides between the choices of a row (glide-mark.tsx): under their words, out of the pointer's way. */
+.wiki-glide-mark {
+  position: absolute;
+  width: 0;
+  pointer-events: none;
+  transform-origin: 0 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wiki-glide-mark {
+    transition: color 260ms ease-out;
+  }
+}

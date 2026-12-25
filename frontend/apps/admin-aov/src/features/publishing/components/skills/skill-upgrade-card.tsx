@@ -1,3 +1,4 @@
+import { SkillText } from "@aov/ui/components/skill-text"
 import { markChangedWords } from "@aov/ui/lib/rich-text-diff"
 import type { SkillVariantKind } from "@aov/ui/lib/skill-kit"
 import {
@@ -100,9 +101,12 @@ export function SkillUpgradeCard({
       <SkillTraitTags skill={skill} kit={kit} traits={traits} locale={locale} />
       {text?.summary && <SkillSummaryText text={text.summary} />}
       {description ? (
-        <div className="type-body whitespace-pre-wrap break-words leading-7 [overflow-wrap:anywhere] [&_mark]:rounded-sm [&_mark]:bg-(--aov-accent-soft) [&_mark]:px-0.5 [&_mark]:text-inherit [&_mark]:shadow-[inset_0_-2px_0_var(--aov-accent)]">
-          <AdminEntityText text={marked ?? description} marks={!!marked} />
-        </div>
+        <SkillText
+          className="type-body break-words leading-6 [overflow-wrap:anywhere] [&_mark]:rounded-sm [&_mark]:bg-(--aov-accent-soft) [&_mark]:px-0.5 [&_mark]:text-inherit [&_mark]:shadow-[inset_0_-2px_0_var(--aov-accent)]"
+          text={marked ?? description}
+          kind={skill.kind}
+          rich={(value) => <AdminEntityText text={value} marks={!!marked} />}
+        />
       ) : (
         <p className="rounded-lg bg-muted/40 px-3 py-2.5 text-sm text-muted-foreground">
           Chưa có mô tả kỹ năng bằng {text?.locale ?? locale}.

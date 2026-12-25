@@ -14,7 +14,7 @@ function tinted(Icon: LucideIcon, tone: string): CategoryIcon {
 /** Each shop group's own colour, from the status tokens; its icon is drawn in it and a page may mark the group with it. */
 const TONES: Record<string, string> = {
   cong: "var(--aov-warning)",
-  phep: "var(--aov-stream-lavender)",
+  phep: "var(--aov-game-magic)",
   thu: "var(--aov-info)",
   "toc-chay": "var(--aov-wiki-success)",
   "di-rung": "var(--aov-success)",
@@ -35,11 +35,14 @@ const fallbackIcons: Record<string, CategoryIcon> = {
   "phu-tro": tinted(HeartHandshake, TONES["phu-tro"]),
 }
 
-export function itemCategoryFallback(code: string | null | undefined): CategoryIcon {
-  return (code && fallbackIcons[code]) || Package
-}
-
-export function ItemCategoryArtwork({ code, size = 20, ...props }: CategoryIconProps & { code?: string | null }) {
-  const Icon = itemCategoryFallback(code)
-  return <Icon aria-hidden="true" size={size} {...props} />
+/** A group's icon in its own colour; with `plain` it takes the colour of the text beside it instead. */
+export function ItemCategoryArtwork({
+  code,
+  plain,
+  size = 20,
+  style,
+  ...props
+}: CategoryIconProps & { code?: string | null; plain?: boolean }) {
+  const Icon = (code && fallbackIcons[code]) || Package
+  return <Icon aria-hidden="true" size={size} style={plain ? { color: "currentColor", ...style } : style} {...props} />
 }

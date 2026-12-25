@@ -87,7 +87,7 @@
   box-shadow: 0 18px 40px -24px rgb(0 0 0 / 90%);
 }
 .wiki-search[data-size="hero"] .wiki-search-icon {
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 /* The compact header turns into this field while searching: a soft round fill, like the wide bar's field. */
 .wiki-search[data-size="sheet"] {
@@ -150,12 +150,15 @@
   width: min(680px, calc(100vw - 32px));
   translate: -50% 0;
 }
-/* On phones the open search is a screen of its own under the header, so the page behind it no longer shows. */
+/*
+ * On phones the open search is a screen of its own between the header and the phone bar, so the page behind it no
+ * longer shows.
+ */
 .wiki-search[data-size="sheet"] .wiki-search-panel {
   position: fixed;
   top: var(--wiki-header-height);
   right: 0;
-  bottom: 0;
+  bottom: var(--phone-dock-space, 0px);
   left: 0;
   min-width: 0;
   max-height: none;
@@ -164,6 +167,10 @@
   border-radius: 0;
   background: var(--aov-bg);
   box-shadow: none;
+}
+/* Down to the foot of the screen while the phone bar is away, as it is while the reader types (phone-dock.css). */
+:root[data-phone-dock-tucked] .wiki-search[data-size="sheet"] .wiki-search-panel {
+  bottom: 0;
 }
 .wiki-search[data-size="sheet"] .wiki-search-panel[data-start] {
   overflow-y: auto;

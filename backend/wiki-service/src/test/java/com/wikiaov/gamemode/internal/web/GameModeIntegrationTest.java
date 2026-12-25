@@ -1,6 +1,7 @@
 package com.wikiaov.gamemode.internal.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -142,6 +143,43 @@ class GameModeIntegrationTest {
     }
 
     @Test
+    void aNewModeStandsAfterTheOnesOfItsGroup() throws Exception {
+        createMode("dau-nhan-ban", "Đấu nhân bản");
+        createMode("dau-moc", "Đấu móc");
+
+        mvc.perform(get(ADMIN).with(editor()))
+                .andExpect(jsonPath("$[*].code", contains("dau-nhan-ban", "dau-moc")));
+    }
+
+    @Test
+    void modesArePlacedForReadersWithoutANewRevision() throws Exception {
+        String chess = publishedMode("NONE");
+        String hook = createMode("dau-moc", "Đấu móc").get("id").asText();
+        String clone = createMode("dau-nhan-ban", "Đấu nhân bản").get("id").asText();
+        String order = "{\"ids\": [\"%s\", \"%s\", \"%s\"]}";
+
+        send(put(ADMIN + "/order"), order.formatted(clone, chess, hook), editor()).andExpect(status().isForbidden());
+        send(put(ADMIN + "/order"), order.formatted(clone, chess, hook), publisher()).andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].code", contains("dau-nhan-ban", "co-lien-quan", "dau-moc")))
+                .andExpect(jsonPath("$[1].order").value(2));
+
+        mvc.perform(get(PUBLIC)).andExpect(jsonPath("$.items[0].order").value(2));
+        mvc.perform(get(ADMIN + "/" + chess + "/revisions").with(editor()))
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void anOrderNamingAModeTwiceOrAnUnknownOneIsRefused() throws Exception {
+        String chess = publishedMode("NONE");
+
+        send(put(ADMIN + "/order"), "{\"ids\": [\"%s\", \"%s\"]}".formatted(chess, chess), publisher())
+                .andExpect(status().isUnprocessableContent());
+        send(put(ADMIN + "/order"), "{\"ids\": [\"%s\"]}".formatted(UUID.randomUUID()), publisher())
+                .andExpect(status().isNotFound());
+        send(put(ADMIN + "/order"), "{\"ids\": []}", publisher()).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void theGuideNeedsAnAutoChessModeConsistentReferencesAndKeepsLineupIds() throws Exception {
         String id = publishedMode("NONE");
         send(post(ADMIN + "/" + id + "/auto-chess/drafts"), "{\"content\": " + GUIDE + "}", editor())
@@ -202,6 +240,9 @@ class GameModeIntegrationTest {
                 .andExpect(jsonPath("$.content.objects[2].positions[1].key").value("do-giua"))
                 .andExpect(jsonPath("$.content.areas[0].code").value("hang-caesar"))
                 .andExpect(jsonPath("$.content.tempo[0].callouts[0].objectCode").value("caesar"));
+        // Only the pictures of the published map are read through this address.
+        mvc.perform(get(PUBLIC + "/" + code + "/map/relief-pictures/" + LINEUP_ID)).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("GAME_MODE_MAP_NOT_FOUND"));
         mvc.perform(get(ADMIN).with(editor())).andExpect(jsonPath("$[0].map.published.revisionNo").value(1));
         send(post(ADMIN + "/" + id + "/map/drafts"), "{\"content\": " + MAP + "}", editor())
                 .andExpect(status().isConflict());
@@ -347,7 +388,7 @@ class GameModeIntegrationTest {
 
     private static String content(long version, String label, String guideKind) {
         return """
-                {"expectedVersion": %d, "content": {"name": "Cờ Liên quân", "group": "ENTERTAINMENT", "order": 4,
+                {"expectedVersion": %d, "content": {"name": "Cờ Liên quân", "group": "ENTERTAINMENT",
                  "playersLabel": "8 người", "duration": {"minMinutes": 20, "maxMinutes": 30},
                  "availability": {"status": "LIMITED", "gameLabel": %s}, "guideKind": "%s",
                  "rules": [{"group": "Quy trình cơ bản", "title": "Lối chơi", "body": "- Hạng 1~4 tính là thắng"}]}}

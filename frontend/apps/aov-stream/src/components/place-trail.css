@@ -1,6 +1,5 @@
 /*
- * Where a page stands. The trail is a path of names with a stroke between two of them; it takes the colours of what it
- * stands on, a stage or the page.
+ * The ways back to the page above. They take the colours of what they stand on, a stage or the page.
  */
 .wy {
   display: flex;
@@ -9,63 +8,129 @@
   justify-content: space-between;
   gap: 16px;
 }
-.wy-trail {
-  display: flex;
+/* A phone's one way back: "‹", the mark and the short name of the page above, on a finger's height. */
+.wy-back {
+  display: inline-flex;
   min-width: 0;
+  min-height: 40px;
   align-items: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 6px;
+  margin-left: -6px;
+  padding-right: 8px;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
 }
-.wy-trail > li {
-  display: flex;
+.wy-back > :is(svg, .wy-back-mark) {
+  display: inline-flex;
+  flex: none;
+}
+.wy-back > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wy-back:active {
+  color: var(--hub-text);
+}
+/* On a computer: "‹" and the name of the page above, in a line the head has anyway. */
+.wy-up {
+  display: inline-flex;
   min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
   align-items: center;
+  gap: 5px;
+  margin-left: -5px;
+  padding: 0 10px 0 3px;
+  border-radius: var(--aov-radius-pill);
   color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
   white-space: nowrap;
+  transition: background-color 120ms;
 }
-.wy-trail > li + li::before {
-  content: "";
-  width: 1.5px;
-  height: 15px;
-  flex: none;
-  margin-inline: 13px;
-  background: color-mix(in srgb, currentColor 34%, transparent);
-  transform: rotate(18deg);
-}
-.wy-trail > li > a {
+.wy-up > :is(svg, .wy-back-mark) {
   display: inline-flex;
-  min-width: 0;
-  min-height: 36px;
-  align-items: center;
-  gap: 8px;
-  color: var(--hub-text-soft);
-  transition: color 120ms;
+  flex: none;
 }
-.wy-trail > li > a > span {
+.wy-up > svg:first-child {
+  transition: translate 160ms;
+}
+.wy-up > span:last-child {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.wy-trail > li > a > :is(svg, img, span:not(:last-child)) {
-  flex: none;
+.wy-up:is(:hover, :focus-visible),
+.wy-round:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--hub-text) 12%, transparent);
 }
-.wy-trail > li > a:is(:hover, :focus-visible) {
+.wy-up:is(:hover, :focus-visible) > svg:first-child {
+  translate: -2px 0;
+}
+/* "‹" alone; its box reaches into the margin, so the arrow stands on the edge of the page. */
+.wy-round {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  margin-left: -10px;
+  place-items: center;
+  border-radius: 50%;
   color: var(--hub-text);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  transition: background-color 120ms;
 }
-/* The section gives way last; a long competition in the middle of the trail is cut first. */
-.wy-trail > li:is(:first-child, [data-sign]) {
+/* After the name of a season, a round chevron that opens the others. It never wraps to a line of its own. */
+.wy-season-tail {
+  white-space: nowrap;
+}
+.wy-season {
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  margin-left: 10px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--hub-text);
+  vertical-align: 0.12em;
+}
+.wy-season:is(:hover, [data-state="open"]) {
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+.wy-season > svg {
+  transform: rotate(90deg);
+}
+/* A list under a section: the way back, its name and its first filters on one line. */
+.wy-titled {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+.wy-titled > h1 {
   flex: none;
+  margin: 0 20px 0 0;
+  color: var(--hub-text);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+}
+.wy-titled-filters {
+  min-width: 0;
+  flex: 1;
 }
 
 /* Another page in the place of this one: its name opens the list of them. */
 .wy-switch {
   display: inline-flex;
   min-width: 0;
+  max-width: 100%;
   min-height: 34px;
   align-items: center;
   gap: 6px;
@@ -81,6 +146,11 @@
 }
 .wy-switch:is(:hover, [data-state="open"]) {
   background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.wy-switch > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .wy-switch > svg {
   flex: none;
@@ -203,10 +273,8 @@
     visibility 0s 220ms;
 }
 .wy-bar[data-foot] {
-  background: var(--aov-stream-dusk);
+  background: var(--stage-ground);
   box-shadow: none;
-  color: var(--aov-stream-cream);
-  color-scheme: dark;
 }
 .wy-bar[data-passed] {
   visibility: visible;
@@ -256,28 +324,6 @@
 .wy-bar[data-tabs] .wy-bar-place {
   height: 40px;
 }
-.wy-bar-up {
-  display: inline-flex;
-  min-height: 36px;
-  flex: none;
-  align-items: center;
-  color: var(--hub-text-soft);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  white-space: nowrap;
-}
-.wy-bar-up::after {
-  content: "";
-  width: 1.5px;
-  height: 15px;
-  margin-inline: 13px 9px;
-  background: color-mix(in srgb, currentColor 34%, transparent);
-  transform: rotate(18deg);
-}
-.wy-bar-up:is(:hover, :focus-visible) {
-  color: var(--hub-text);
-}
 .wy-bar-place > button {
   --stream-image-size: 28px;
   --stream-image-radius: 7px;
@@ -320,12 +366,6 @@
 @media (max-width: 899.98px) {
   .wy {
     gap: 10px;
-  }
-  .wy-trail > li + li::before {
-    margin-inline: 10px;
-  }
-  .wy-trail > li > a {
-    min-height: 40px;
   }
   /* A finger finds it on the height of the names beside it. */
   .wy-switch {

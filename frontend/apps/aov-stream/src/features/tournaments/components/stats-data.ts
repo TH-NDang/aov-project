@@ -1,6 +1,6 @@
 import type { CompetitionView } from "@aov/community-contracts"
-import type { Counted, FeedPeriod, GameFeed } from "../../../lib/game-feed"
-import type { HeroRecord } from "../../../lib/hero-model"
+import { countGames, feedScope, type Counted, type FeedPeriod, type GameFeed } from "../../../lib/game-feed"
+import { heroRecords, type HeroRecord } from "../../../lib/hero-model"
 
 /** What every part of the statistics is drawn from. */
 export type StatsData = {
@@ -14,4 +14,10 @@ export type StatsData = {
   counted: Counted
   /** What became of each hero in the games counted. */
   records: Map<string, HeroRecord>
+}
+
+/** The statistics of a competition for the period an address names, or for all of it where it names none. */
+export function statsOf(whole: GameFeed, scope: string | null): StatsData {
+  const { feed, period } = feedScope(whole, scope)
+  return { view: whole.view, whole, feed, period, counted: countGames(feed.games), records: heroRecords(feed) }
 }

@@ -208,6 +208,8 @@ public final class TournamentContent {
     /**
      * A player's line in a team's roster for one tournament. {@code captain} marks the team's captain in that
      * tournament; only {@code true} is kept, so a line without it, as every line written before it, is no captain.
+     * {@code shownName} is the name the player went by in that tournament when it is not the profile's nickname: the
+     * tournament and its games show it, the player's own page keeps the nickname.
      */
     public record RosterMembership(
             UUID tournamentId,
@@ -221,13 +223,22 @@ public final class TournamentContent {
             String sourceUrl,
             Verification verification,
             String note,
-            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean captain
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean captain,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String shownName
     ) {
         public RosterMembership {
             jerseyNumber = jerseyNumber == null ? null : jerseyNumber.strip();
             status = status == null ? RosterStatus.UNKNOWN : status;
             verification = verification == null ? Verification.UNVERIFIED : verification;
             captain = Boolean.TRUE.equals(captain) ? Boolean.TRUE : null;
+            shownName = shownName == null || shownName.isBlank() ? null : shownName.strip();
+        }
+
+        public RosterMembership(UUID tournamentId, UUID teamId, UUID playerId, Lane lane, String jerseyNumber,
+                RosterStatus status, LocalDate startsOn, LocalDate endsOn, String sourceUrl, Verification verification,
+                String note, @Nullable Boolean captain) {
+            this(tournamentId, teamId, playerId, lane, jerseyNumber, status, startsOn, endsOn, sourceUrl, verification,
+                    note, captain, null);
         }
     }
 
@@ -236,7 +247,11 @@ public final class TournamentContent {
      * show match. A part keeps its own teams, format, schedule and final table; a main event names no parent.
      * {@code logoDarkUrl} is the logo drawn on a dark background; without it {@code logoUrl} serves both themes.
      * {@code coverUrl} is the wide picture at the top of its page, such as the event's key art; without it the page
-     * shows its circuit's cover, or none.
+     * shows its circuit's cover, or none. {@code videosLost} says the broadcasts are no longer online, hidden or
+     * deleted by the channel that streamed them: what only a video shows of a game without a video of its own stays
+     * unknown and is not asked for. Only {@code true} is kept. {@code tier} is worked out by the service once the
+     * tournament is published and has begun (ADR-078); {@code tierPin} holds the tier an editor set against that. A
+     * contest of single players has neither.
      */
     public record Tournament(
             String code,
@@ -261,11 +276,17 @@ public final class TournamentContent {
             List<CrewMember> broadcast,
             List<StaffMember> staff,
             String logoDarkUrl,
-            String coverUrl
+            String coverUrl,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean videosLost,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable TierPin tierPin
     ) {
         public Tournament {
             tier = tier == null ? TournamentTier.UNKNOWN : tier;
             competitionType = competitionType == null ? CompetitionType.UNKNOWN : competitionType;
+            if (competitionType == CompetitionType.SOLO) {
+                tier = TournamentTier.UNKNOWN;
+                tierPin = null;
+            }
             venueMode = venueMode == null ? VenueMode.UNKNOWN : venueMode;
             status = status == null ? TournamentStatus.UNKNOWN : status;
             placements = placements == null ? List.of() : List.copyOf(placements);
@@ -273,6 +294,30 @@ public final class TournamentContent {
             links = links == null ? List.of() : List.copyOf(links);
             broadcast = broadcast == null ? List.of() : List.copyOf(broadcast);
             staff = staff == null ? List.of() : List.copyOf(staff);
+            videosLost = Boolean.TRUE.equals(videosLost) ? Boolean.TRUE : null;
+        }
+
+        public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,
+                LocalDate endsOn, String sourceUrl, String note, String logoUrl, TournamentTier tier,
+                CompetitionType competitionType, VenueMode venueMode, TournamentStatus status,
+                TournamentResult result, String localCurrency, List<TournamentPlacement> placements,
+                List<TournamentAward> awards, List<TournamentLink> links, UUID parentTournamentId,
+                List<CrewMember> broadcast, List<StaffMember> staff, String logoDarkUrl, String coverUrl,
+                @Nullable Boolean videosLost) {
+            this(code, name, region, year, startsOn, endsOn, sourceUrl, note, logoUrl, tier, competitionType,
+                    venueMode, status, result, localCurrency, placements, awards, links, parentTournamentId, broadcast,
+                    staff, logoDarkUrl, coverUrl, videosLost, null);
+        }
+
+        public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,
+                LocalDate endsOn, String sourceUrl, String note, String logoUrl, TournamentTier tier,
+                CompetitionType competitionType, VenueMode venueMode, TournamentStatus status,
+                TournamentResult result, String localCurrency, List<TournamentPlacement> placements,
+                List<TournamentAward> awards, List<TournamentLink> links, UUID parentTournamentId,
+                List<CrewMember> broadcast, List<StaffMember> staff, String logoDarkUrl, String coverUrl) {
+            this(code, name, region, year, startsOn, endsOn, sourceUrl, note, logoUrl, tier, competitionType,
+                    venueMode, status, result, localCurrency, placements, awards, links, parentTournamentId, broadcast,
+                    staff, logoDarkUrl, coverUrl, null);
         }
 
         public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,
@@ -327,6 +372,32 @@ public final class TournamentContent {
         public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,
                 LocalDate endsOn, String sourceUrl, String note) {
             this(code, name, region, year, startsOn, endsOn, sourceUrl, note, null, null, null, null, null, null);
+        }
+
+        /** As a list shows it, with these lines of the final table: without its note, awards, links, crew and staff. */
+        public Tournament listed(List<TournamentPlacement> lines) {
+            return new Tournament(code, name, region, year, startsOn, endsOn, null, null, logoUrl, tier,
+                    competitionType, venueMode, status, result, localCurrency, lines, null, null, parentTournamentId,
+                    null, null, logoDarkUrl, coverUrl, videosLost);
+        }
+
+        /** The same tournament in another tier. */
+        public Tournament inTier(TournamentTier value) {
+            return value == tier
+                    ? this
+                    : new Tournament(code, name, region, year, startsOn, endsOn, sourceUrl, note, logoUrl, value,
+                            competitionType, venueMode, status, result, localCurrency, placements, awards, links,
+                            parentTournamentId, broadcast, staff, logoDarkUrl, coverUrl, videosLost, tierPin);
+        }
+    }
+
+    /** The tier an editor gives a tournament whatever its points say, and why: a case the criteria do not cover. */
+    public record TierPin(
+            TournamentTier tier,
+            String reason
+    ) {
+        public TierPin {
+            reason = reason == null ? null : reason.strip();
         }
     }
 
@@ -420,6 +491,8 @@ public final class TournamentContent {
         CUP,
         QUALIFIER,
         SHOWMATCH,
+        /** One player against one, beside the event of the teams: it has no tier, as tiers are given to events of teams. */
+        SOLO,
         OTHER,
         UNKNOWN
     }
@@ -435,6 +508,8 @@ public final class TournamentContent {
         UPCOMING,
         ONGOING,
         FINISHED,
+        /** Called off, before its first match or part of the way through. */
+        CANCELLED,
         ANNOUNCED,
         UNKNOWN
     }
@@ -898,6 +973,56 @@ public final class TournamentContent {
         }
     }
 
+    /** What a source writes wrong of a game. */
+    public enum SourceFault {
+        /** The heroes of the two teams stand under each other's name. */
+        TEAMS_SWAPPED,
+        PICK,
+        BAN,
+        /** Anything else, told by the note. */
+        OTHER
+    }
+
+    /**
+     * A point on which a page the game was taken from, such as its Liquipedia page, is wrong, so a reader who checks
+     * that page knows why the two differ (ADR-063). The game itself holds what is right. For a pick or a ban of
+     * {@code teamId}, {@code written} is the hero the source names, absent when it leaves the turn out, and
+     * {@code correct} the one of the game, absent when nobody knows it. {@code evidenceUrl} is the video that shows it,
+     * at {@code evidenceSecond}.
+     *
+     * <p>{@code unsettled} marks a pick or a ban that contradicts the rules of the match while no video is left to tell
+     * what is right. The game keeps it as the source writes it and no statistic counts it. Null unless it is so.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record SourceCorrection(
+            String sourceUrl,
+            SourceFault fault,
+            @Nullable UUID teamId,
+            @Nullable Selection written,
+            @Nullable Selection correct,
+            @Nullable String evidenceUrl,
+            @Nullable Integer evidenceSecond,
+            @Nullable LocalDate checkedOn,
+            @Nullable String note,
+            @Nullable Boolean unsettled
+    ) {
+        public SourceCorrection {
+            sourceUrl = sourceUrl == null ? null : sourceUrl.strip();
+            written = written == null || !written.present() ? null : written;
+            correct = correct == null || !correct.present() ? null : correct;
+            evidenceUrl = evidenceUrl == null || evidenceUrl.isBlank() ? null : evidenceUrl.strip();
+            note = note == null || note.isBlank() ? null : note.strip();
+            unsettled = Boolean.TRUE.equals(unsettled) ? Boolean.TRUE : null;
+        }
+
+        /** A point on which the source is known to be wrong. */
+        public SourceCorrection(String sourceUrl, SourceFault fault, @Nullable UUID teamId,
+                @Nullable Selection written, @Nullable Selection correct, @Nullable String evidenceUrl,
+                @Nullable Integer evidenceSecond, @Nullable LocalDate checkedOn, @Nullable String note) {
+            this(sourceUrl, fault, teamId, written, correct, evidenceUrl, evidenceSecond, checkedOn, note, null);
+        }
+    }
+
     public record Game(
             UUID seriesId,
             Integer number,
@@ -916,7 +1041,8 @@ public final class TournamentContent {
             GameTimeline timeline,
             GameDraft draft,
             @Nullable UUID mvpPlayerId,
-            List<VideoLink> otherVideos
+            List<VideoLink> otherVideos,
+            List<SourceCorrection> sourceCorrections
     ) {
         /** Clients may omit {@code includeUnscoped}; it then keeps the catalog to the game's season and patch. */
         public Game {
@@ -925,6 +1051,16 @@ public final class TournamentContent {
             timeline = timeline == null ? GameTimeline.EMPTY : timeline;
             draft = draft == null ? GameDraft.EMPTY : draft;
             otherVideos = otherVideos == null ? List.of() : List.copyOf(otherVideos);
+            sourceCorrections = sourceCorrections == null ? List.of() : List.copyOf(sourceCorrections);
+        }
+
+        public Game(UUID seriesId, Integer number, String region, String locale, UUID seasonId, UUID patchVariantId,
+                Instant startedAt, Integer durationSeconds, Side winner, String sourceUrl,
+                Integer sourceTimestampSeconds, String note, List<GameSide> sides, Boolean includeUnscoped,
+                GameTimeline timeline, GameDraft draft, @Nullable UUID mvpPlayerId, List<VideoLink> otherVideos) {
+            this(seriesId, number, region, locale, seasonId, patchVariantId, startedAt, durationSeconds, winner,
+                    sourceUrl, sourceTimestampSeconds, note, sides, includeUnscoped, timeline, draft, mvpPlayerId,
+                    otherVideos, null);
         }
 
         public Game(UUID seriesId, Integer number, String region, String locale, UUID seasonId, UUID patchVariantId,
@@ -971,7 +1107,9 @@ public final class TournamentContent {
      * and in snapshots kept before they were recorded. {@code formOf} is the hero that holds a hero as one of its forms
      * (ADR-024), so a team can be held to one form of a hero in a game; absent for every other entry. {@code stats} are
      * the stats of {@code statKeys} with what one arcana gives of each, so a screen can add up an arcana page as the
-     * game does; empty for everything else and in snapshots kept before 11/12/2026.
+     * game does; empty for everything else and in snapshots kept before 11/12/2026. {@code removedInPatch} is the code of
+     * the patch that took an item, arcana, emblem or spell out of the game, for an entry a game without a patch may
+     * still pick (ADR-065); absent for everything still in the game.
      */
     public record Reference(
             UUID id,
@@ -988,13 +1126,27 @@ public final class TournamentContent {
             @JsonInclude(JsonInclude.Include.NON_NULL) ShopPlace shop,
             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<String> statKeys,
             @JsonInclude(JsonInclude.Include.NON_NULL) UUID formOf,
-            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ReferenceStat> stats
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ReferenceStat> stats,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String removedInPatch
     ) {
         public Reference {
             components = components == null ? List.of() : List.copyOf(components);
             active = Boolean.TRUE.equals(active);
             statKeys = statKeys == null ? List.of() : List.copyOf(statKeys);
             stats = stats == null ? List.of() : List.copyOf(stats);
+        }
+
+        public Reference(UUID id, String code, String name, String iconUrl, Integer tier, String color,
+                String branchCode, UUID revisionId, List<UUID> components, Boolean active, String activation,
+                ShopPlace shop, List<String> statKeys, UUID formOf, List<ReferenceStat> stats) {
+            this(id, code, name, iconUrl, tier, color, branchCode, revisionId, components, active, activation, shop,
+                    statKeys, formOf, stats, null);
+        }
+
+        /** The same entry, marked as taken out of the game by the patch {@code patchCode}. */
+        public Reference asRemovedIn(String patchCode) {
+            return new Reference(id, code, name, iconUrl, tier, color, branchCode, revisionId, components, active,
+                    activation, shop, statKeys, formOf, stats, patchCode);
         }
 
         public Reference(UUID id, String code, String name, String iconUrl, Integer tier, String color,
@@ -1148,7 +1300,8 @@ public final class TournamentContent {
     /**
      * A game as readers see it. {@code drafting} marks one published while its match was being played and its draft
      * was still under way: only its match shows it, and lists and statistics wait until every hero is picked. Snapshots
-     * published before the flag existed have no such field and read as not drafting.
+     * published before the flag existed have no such field and read as not drafting. {@code shownNames} are the names
+     * players went by in the tournament, from their roster lines, where those are not their nicknames.
      */
     public record PublishedGame(
             UUID id,
@@ -1160,12 +1313,14 @@ public final class TournamentContent {
             Series series,
             Tournament tournament,
             ResolvedContext resolvedContext,
-            @JsonInclude(JsonInclude.Include.NON_DEFAULT) Boolean drafting
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) Boolean drafting,
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<UUID, String> shownNames
     ) {
         public PublishedGame {
             teams = Team.published(teams);
             players = Player.published(players);
             drafting = Boolean.TRUE.equals(drafting);
+            shownNames = shownNames == null ? Map.of() : Map.copyOf(shownNames);
         }
     }
 }

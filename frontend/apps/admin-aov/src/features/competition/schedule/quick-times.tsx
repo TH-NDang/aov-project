@@ -57,7 +57,7 @@ export function QuickTimes({ ws, stage, shown }: { ws: Workspace; stage: Competi
   const removable = targets.filter((match) => !match.seriesId)
   const remove = async (matches: PlannedMatch[]) => {
     const confirmed = await confirmAction({
-      title: matches.length === 1 ? `Bỏ ${matchLabel(matches[0]!)}?` : `Bỏ ${matches.length} trận chưa mở?`,
+      title: matches.length === 1 ? `Bỏ ${matchLabel(matches[0]!)}?` : `Bỏ ${matches.length} cặp chưa tạo trận?`,
       description: "Trận chưa có loạt trận thật nên chỉ rời lịch khi bạn lưu bản nháp. Hoàn tác được trước khi lưu.",
       confirmLabel: "Bỏ trận",
     })
@@ -223,7 +223,7 @@ export function QuickTimes({ ws, stage, shown }: { ws: Workspace; stage: Competi
                           size="icon"
                           className="size-8"
                           aria-label={`Bỏ ${name}`}
-                          title={match.seriesId ? "Trận đã mở nhập kết quả nên không bỏ khỏi lịch được" : "Bỏ trận"}
+                          title={match.seriesId ? "Trận đã tạo nên không bỏ khỏi lịch được" : "Bỏ trận"}
                           disabled={!!match.seriesId}
                           onClick={() => void remove([match])}
                         >

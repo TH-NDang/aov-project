@@ -70,3 +70,15 @@ Dữ liệu hiện có không trả lời được câu "ra mắt khi nào":
 - Thêm migration `V110`, API Admin `admin/heroes/{heroId}/releases`, `admin/hero-releases/import`, mã lỗi
   `HERO_RELEASE_NOT_FOUND`, `HERO_RELEASE_CONFLICT`.
 - Bộ chọn patch vẫn có ở trang tướng và kho trang bị; chỉ thư viện Trang phục thôi đọc theo patch.
+
+## Sửa đổi 2026-12-22: ngày ra mắt nằm trong bảng Trang phục
+
+Trang "Ngày ra mắt" của Admin liệt kê từng ngày thành một thẻ riêng, và mỗi ngày mới phải mở form bốn phần dù thường chỉ
+biết tháng và một link. Tên tiếng Anh và bậc của cùng trang phục đó lại điền ở trang khác. Khi Admin gom từ 26 còn 12
+trang, chủ dự án chọn một bảng chung.
+
+- `/skins` thay `/release-dates`: mọi trang phục gom theo tướng, ngày, bậc và tên tiếng Anh điền ngay trong ô, lọc theo
+  phần còn thiếu, duyệt cả tướng một lượt. Địa chỉ cũ tự chuyển.
+- Ngày gõ kèm link nguồn được ghi là đã duyệt, vì người gõ vừa đọc nó ở đó; ngày không có nguồn vào "Chờ duyệt". Loại
+  nguồn đoán theo trang của link và sửa được trong form đầy đủ.
+- `GET /admin/skins` trả mọi trang phục đã xuất bản trong một lần, thay cho việc đọc hết các trang của API công khai.

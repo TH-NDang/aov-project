@@ -3,14 +3,28 @@ import { ArrowDown, ArrowUp, Check, Copy, FolderInput, PencilLine, Plus, Trash2 
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { Textarea } from "@aov/ui/components/textarea"
+import { ruleBlocks } from "@aov/ui/lib/game-mode"
 import { confirmAction } from "@/components/confirm-dialog"
-import { RowMenu, SuggestInput } from "./entry-controls"
+import { EditOnClick } from "@/components/edit-on-click"
+import { IconUpload } from "./auto-chess/guide-fields"
+import { RowMenu } from "./entry-controls"
 import type { RuleSection } from "./game-mode-api"
+import "./rules-editor.css"
+
+const NEW_GROUP = "Nhóm mới"
+const UNGROUPED = "Chưa xếp nhóm"
+const groupOf = (rule: RuleSection) => rule.group ?? ""
+const blank = (rule: RuleSection) => !rule.title.trim() && !rule.body?.trim() && !rule.imageAssetId
+
+/** The pictures beside the rules: how one is shown, and how a new one is kept. */
+export interface RulePictures {
+  of: (assetId?: string | null) => string | undefined
+  upload: (file: File) => Promise<string>
+}
 
 /** Moves one rule past its neighbour in the same group; rules of other groups keep their places. */
 function moveWithin(rules: RuleSection[], at: number, delta: -1 | 1) {
-  const group = rules[at].group ?? ""
-  const same = rules.flatMap((rule, index) => ((rule.group ?? "") === group ? [index] : []))
+  const same = rules.flatMap((rule, index) => (groupOf(rule) === groupOf(rules[at]) ? [index] : []))
   const target = same[same.indexOf(at) + delta]
   if (target === undefined) return rules
   const next = [...rules]
@@ -18,219 +32,261 @@ function moveWithin(rules: RuleSection[], at: number, delta: -1 | 1) {
   return next
 }
 
-/** A group's name as a title; the pencil turns it into a box that renames every rule of the group. */
-function GroupName({ name, onRename }: { name: string; onRename: (name: string) => void }) {
-  const [draft, setDraft] = useState<string | null>(null)
-  if (draft === null)
-    return (
-      <span className="flex min-w-0 items-center gap-1">
-        <h4 className="type-label truncate">{name || "Chưa có nhóm"}</h4>
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="ghost"
-          aria-label={`Đổi tên nhóm ${name || "chưa có nhóm"}`}
-          title="Đổi tên nhóm"
-          onClick={() => setDraft(name)}
-        >
-          <PencilLine />
-        </Button>
-      </span>
-    )
-  const commit = () => {
-    if (draft.trim() !== name) onRename(draft.trim())
-    setDraft(null)
-  }
-  return (
-    <form
-      className="flex items-center gap-1"
-      onSubmit={(event) => {
-        event.preventDefault()
-        commit()
-      }}
-    >
-      <Input
-        autoFocus
-        aria-label="Tên nhóm"
-        className="h-8 w-64"
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={(event) => event.key === "Escape" && setDraft(null)}
-      />
-      <Button type="submit" size="icon-sm" variant="ghost" aria-label="Lưu tên nhóm">
-        <Check />
-      </Button>
-    </form>
-  )
-}
-
 /**
- * Rules grouped the way readers see them. Each rule reads as a title and a short preview; the pencil opens it, and the
- * menu moves, copies, regroups or removes it.
+ * Rules grouped and worded the way readers see them. A click on one opens it where it stands; its menu moves, copies,
+ * regroups or removes it.
  */
-export function RulesEditor({ rules, onChange }: { rules: RuleSection[]; onChange: (rules: RuleSection[]) => void }) {
-  const [editing, setEditing] = useState<number | null>(null)
-  const groups = [...new Set(rules.map((rule) => rule.group ?? ""))]
-  const named = groups.filter(Boolean)
-  const update = (at: number, next: RuleSection) => onChange(rules.map((rule, index) => (index === at ? next : rule)))
-  const insertAfter = (at: number, rule: RuleSection) => {
-    onChange([...rules.slice(0, at + 1), rule, ...rules.slice(at + 1)])
-    setEditing(at + 1)
+export function RulesEditor({
+  rules,
+  pictures,
+  onChange,
+}: {
+  rules: RuleSection[]
+  pictures: RulePictures
+  /** None for someone who may only read. */
+  onChange?: (rules: RuleSection[]) => void
+}) {
+  // A rule just added stands open, also the first one of a mode.
+  const [editing, setEditing] = useState<number | null>(() => {
+    const at = rules.findIndex(blank)
+    return at < 0 ? null : at
+  })
+  const groups = [...new Set(rules.map(groupOf))]
+  const add = (at: number, rule: RuleSection) => {
+    onChange?.([...rules.slice(0, at), rule, ...rules.slice(at)])
+    setEditing(at)
   }
-
+  const close = () => {
+    // One that was never filled in goes as it came.
+    if (editing !== null && rules[editing] && blank(rules[editing]))
+      onChange?.(rules.filter((_, index) => index !== editing))
+    setEditing(null)
+  }
+  const remove = async (at: number) => {
+    const sure = await confirmAction({
+      title: `Xóa luật “${rules[at].title}”?`,
+      description: "Bản đã lưu chỉ đổi khi bạn lưu.",
+      confirmLabel: "Xóa",
+    })
+    if (!sure) return
+    onChange?.(rules.filter((_, index) => index !== at))
+    setEditing(null)
+  }
   return (
-    <div className="grid gap-3">
+    <div className="rls">
       {groups.map((group) => {
-        const entries = rules.flatMap((rule, at) => ((rule.group ?? "") === group ? [{ rule, at }] : []))
-        const last = entries[entries.length - 1]?.at ?? rules.length - 1
+        const entries = rules.flatMap((rule, at) => (groupOf(rule) === group ? [{ rule, at }] : []))
         return (
-          <section key={group || "none"} className="grid gap-1.5 rounded-lg border bg-muted/20 p-2">
-            <header className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <span className="flex min-w-0 items-center gap-2">
-                <GroupName
-                  name={group}
-                  onRename={(name) =>
-                    onChange(
-                      rules.map((rule) => ((rule.group ?? "") === group ? { ...rule, group: name || null } : rule)),
-                    )
-                  }
-                />
-                <span className="type-meta">{entries.length} luật</span>
-              </span>
+          <section key={group} className="rls-group" aria-label={group || "Luật chưa xếp nhóm"}>
+            {(group || groups.length > 1) && (
+              <GroupName
+                name={group}
+                onRename={
+                  onChange &&
+                  ((name) =>
+                    onChange(rules.map((rule) => (groupOf(rule) === group ? { ...rule, group: name || null } : rule))))
+                }
+              />
+            )}
+            <ul className="rls-rules">
+              {entries.map(({ rule, at }, position) =>
+                editing === at && onChange ? (
+                  <li key={at}>
+                    <RuleForm
+                      rule={rule}
+                      pictures={pictures}
+                      onChange={(next) => onChange(rules.map((other, index) => (index === at ? next : other)))}
+                      onDone={close}
+                    />
+                  </li>
+                ) : (
+                  <li key={at} className="rls-rule">
+                    {rule.imageAssetId && (
+                      <img className="rls-picture" src={pictures.of(rule.imageAssetId)} alt="" loading="lazy" />
+                    )}
+                    <EditOnClick className="min-w-0 flex-1" onEdit={onChange && (() => setEditing(at))}>
+                      <h4 className="rls-title type-body">{rule.title || "Chưa có tiêu đề"}</h4>
+                      <RuleBody body={rule.body} />
+                    </EditOnClick>
+                    {onChange && (
+                      <RowMenu
+                        label={`Tùy chọn cho luật ${rule.title}`}
+                        actions={[
+                          { label: "Sửa", icon: <PencilLine />, onSelect: () => setEditing(at) },
+                          {
+                            label: "Lên trên",
+                            icon: <ArrowUp />,
+                            disabled: position === 0,
+                            onSelect: () => onChange(moveWithin(rules, at, -1)),
+                          },
+                          {
+                            label: "Xuống dưới",
+                            icon: <ArrowDown />,
+                            disabled: position === entries.length - 1,
+                            onSelect: () => onChange(moveWithin(rules, at, 1)),
+                          },
+                          {
+                            label: "Chuyển nhóm",
+                            icon: <FolderInput />,
+                            choices: groups.filter(Boolean).map((name) => ({
+                              label: name,
+                              current: name === group,
+                              onSelect: () =>
+                                onChange(
+                                  rules.map((other, index) => (index === at ? { ...rule, group: name } : other)),
+                                ),
+                            })),
+                          },
+                          {
+                            label: "Nhân bản",
+                            icon: <Copy />,
+                            onSelect: () => add(at + 1, { ...rule, title: `${rule.title} (bản sao)` }),
+                          },
+                          {
+                            label: "Xóa",
+                            icon: <Trash2 />,
+                            destructive: true,
+                            apart: true,
+                            onSelect: () => remove(at),
+                          },
+                        ]}
+                      />
+                    )}
+                  </li>
+                ),
+              )}
+            </ul>
+            {onChange && (
               <Button
                 type="button"
                 size="sm"
                 variant="ghost"
-                onClick={() => insertAfter(last, { group: group || null, title: "", body: "" })}
+                className="rls-add"
+                aria-label={group ? `Thêm luật vào ${group}` : "Thêm luật"}
+                onClick={() => add(entries.at(-1)!.at + 1, { group: group || null, title: "", body: "" })}
               >
                 <Plus /> Thêm luật
               </Button>
-            </header>
-            <ol className="grid gap-1">
-              {entries.map(({ rule, at }, position) =>
-                editing === at ? (
-                  <li key={at} className="grid gap-2 rounded-md border border-primary/50 bg-card p-2">
-                    <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                      <label className="grid gap-1">
-                        <span className="type-label">Tiêu đề</span>
-                        <Input
-                          autoFocus
-                          value={rule.title}
-                          onChange={(event) => update(at, { ...rule, title: event.target.value })}
-                        />
-                      </label>
-                      <div className="grid gap-1">
-                        <span className="type-label">Nhóm</span>
-                        <SuggestInput
-                          label="Nhóm"
-                          heading="Nhóm đang có"
-                          value={rule.group ?? ""}
-                          suggestions={named}
-                          onChange={(value) => update(at, { ...rule, group: value || null })}
-                        />
-                      </div>
-                    </div>
-                    <label className="grid gap-1">
-                      <span className="type-label">Nội dung</span>
-                      <Textarea
-                        className="min-h-28"
-                        value={rule.body ?? ""}
-                        onChange={(event) => update(at, { ...rule, body: event.target.value })}
-                      />
-                    </label>
-                    <div className="flex justify-end">
-                      <Button type="button" size="sm" onClick={() => setEditing(null)}>
-                        <Check /> Xong
-                      </Button>
-                    </div>
-                  </li>
-                ) : (
-                  <li key={at} className="flex items-start gap-1 rounded-md border bg-card py-1.5 pr-1 pl-3">
-                    <button
-                      type="button"
-                      className="grid min-w-0 flex-1 gap-0.5 py-0.5 text-left"
-                      onClick={() => setEditing(at)}
-                    >
-                      <span className="type-body truncate">
-                        <strong>{rule.title || "(chưa có tiêu đề)"}</strong>
-                      </span>
-                      {rule.body && <span className="type-meta line-clamp-2 whitespace-pre-line">{rule.body}</span>}
-                    </button>
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="ghost"
-                      aria-label={`Sửa luật ${rule.title}`}
-                      title="Sửa"
-                      onClick={() => setEditing(at)}
-                    >
-                      <PencilLine />
-                    </Button>
-                    <RowMenu
-                      label={`Tùy chọn cho luật ${rule.title}`}
-                      actions={[
-                        {
-                          label: "Lên trên",
-                          icon: <ArrowUp />,
-                          disabled: position === 0,
-                          onSelect: () => onChange(moveWithin(rules, at, -1)),
-                        },
-                        {
-                          label: "Xuống dưới",
-                          icon: <ArrowDown />,
-                          disabled: position === entries.length - 1,
-                          onSelect: () => onChange(moveWithin(rules, at, 1)),
-                        },
-                        {
-                          label: "Chuyển nhóm",
-                          icon: <FolderInput />,
-                          choices: named.map((name) => ({
-                            label: name,
-                            current: name === group,
-                            onSelect: () => update(at, { ...rule, group: name }),
-                          })),
-                        },
-                        {
-                          label: "Nhân bản",
-                          icon: <Copy />,
-                          onSelect: () => insertAfter(at, { ...rule, title: `${rule.title} (bản sao)` }),
-                        },
-                        {
-                          label: "Xóa",
-                          icon: <Trash2 />,
-                          destructive: true,
-                          apart: true,
-                          onSelect: async () => {
-                            if (
-                              await confirmAction({
-                                title: `Xóa luật ${rule.title || "này"}?`,
-                                description: "Luật sẽ bị xóa khỏi bản nháp. Bạn vẫn có thể bỏ nháp để lấy lại.",
-                                confirmLabel: "Xóa",
-                              })
-                            ) {
-                              onChange(rules.filter((_, index) => index !== at))
-                              setEditing(null)
-                            }
-                          },
-                        },
-                      ]}
-                    />
-                  </li>
-                ),
-              )}
-            </ol>
+            )}
           </section>
         )
       })}
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        className="justify-self-start"
-        onClick={() => insertAfter(rules.length - 1, { group: "Nhóm mới", title: "", body: "" })}
-      >
-        <Plus /> Thêm nhóm luật
+      {onChange && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="justify-self-start"
+          onClick={() => add(rules.length, { group: rules.length ? NEW_GROUP : null, title: "", body: "" })}
+        >
+          <Plus /> {rules.length ? "Thêm nhóm luật" : "Thêm luật"}
+        </Button>
+      )}
+    </div>
+  )
+}
+
+/** A group's name; a click turns it into a box that renames every rule of the group. */
+function GroupName({ name, onRename }: { name: string; onRename?: (name: string) => void }) {
+  const [typed, setTyped] = useState<string | null>(null)
+  const shown = name || UNGROUPED
+  if (typed === null || !onRename)
+    return (
+      <h3 className="rls-name type-label">
+        {onRename ? (
+          <button type="button" title="Bấm để đổi tên nhóm" onClick={() => setTyped(name)}>
+            {shown}
+          </button>
+        ) : (
+          shown
+        )}
+      </h3>
+    )
+  const commit = () => {
+    if (typed.trim() !== name) onRename(typed.trim())
+    setTyped(null)
+  }
+  return (
+    <Input
+      autoFocus
+      aria-label="Tên nhóm"
+      className="max-w-80"
+      maxLength={120}
+      value={typed}
+      onChange={(event) => setTyped(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.nativeEvent.isComposing) return
+        if (event.key === "Enter") commit()
+        if (event.key !== "Escape") return
+        event.stopPropagation()
+        setTyped(null)
+      }}
+    />
+  )
+}
+
+function RuleForm({
+  rule,
+  pictures,
+  onChange,
+  onDone,
+}: {
+  rule: RuleSection
+  pictures: RulePictures
+  onChange: (rule: RuleSection) => void
+  onDone: () => void
+}) {
+  return (
+    <div className="rls-form">
+      <Input
+        autoFocus
+        aria-label="Tiêu đề"
+        placeholder="Tiêu đề"
+        maxLength={160}
+        value={rule.title}
+        onChange={(event) => onChange({ ...rule, title: event.target.value })}
+      />
+      <Textarea
+        aria-label="Nội dung"
+        placeholder="Nội dung. Dòng bắt đầu bằng “- ” thành gạch đầu dòng."
+        rows={5}
+        maxLength={4000}
+        value={rule.body ?? ""}
+        onChange={(event) => onChange({ ...rule, body: event.target.value })}
+      />
+      <div className="flex items-center gap-2">
+        <IconUpload
+          src={pictures.of(rule.imageAssetId)}
+          label={rule.imageAssetId ? "Đổi ảnh minh họa" : "Tải ảnh minh họa"}
+          onFile={async (file) => onChange({ ...rule, imageAssetId: await pictures.upload(file) })}
+        />
+        {rule.imageAssetId && (
+          <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ ...rule, imageAssetId: null })}>
+            Bỏ ảnh
+          </Button>
+        )}
+      </div>
+      <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={onDone}>
+        <Check /> Xong
       </Button>
     </div>
+  )
+}
+
+/** Paragraphs and lists as the Wiki lays them out. */
+function RuleBody({ body }: { body?: string | null }) {
+  return ruleBlocks(body).map((block, at) =>
+    block.kind === "text" ? (
+      <p key={at} className="type-body">
+        {block.text}
+      </p>
+    ) : (
+      <ul key={at} className="type-body ml-4 list-disc">
+        {block.items.map((item, index) => (
+          <li key={index}>{item}</li>
+        ))}
+      </ul>
+    ),
   )
 }

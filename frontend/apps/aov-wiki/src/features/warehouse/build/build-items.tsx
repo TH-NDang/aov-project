@@ -1,44 +1,88 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, type FocusEvent, type PointerEvent } from "react"
 import { itemFits } from "@aov/ui/lib/build-items"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { itemMatchesCategory } from "@aov/ui/lib/item-layout"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
-import {
-  matchesWarehouseSearch,
-  warehouseName,
-  warehouseStatLabel,
-  warehouseStatValue,
-  warehouseText,
-} from "../../../lib/warehouse-types"
+import { matchesWarehouseSearch, warehouseName, warehouseText } from "../../../lib/warehouse-types"
 import type { WarehouseItem } from "../use-item-catalog"
-import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
-import { nextSlot, placeItem } from "./build-model"
+import { WarehouseArtwork } from "../warehouse-artwork"
+import { ItemFacts } from "./build-item-facts"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-items.css"
 
 const byPrice = (a: WarehouseItem, b: WarehouseItem) =>
   (b.content.tier ?? 0) - (a.content.tier ?? 0) || (b.content.price ?? 0) - (a.content.price ?? 0)
 
-/**
- * The six item slots and the shop beside them, as the game's own item screen: pick a slot, then an item of a shop
- * group puts it there and moves on to the next empty slot. Finished items come first; the parts they are made of
- * follow, since a build may hold one, such as a jungle item. The shop offers only what fits beside the other slots
- * (`itemFits`): with boots in another slot no boots are shown, and a group with nothing left to offer hides its tab.
- */
-export function BuildItems({
-  items,
-  catalog,
-  onChange,
+/** One item of the shop. Pointed at with a mouse or reached by keyboard, it tells the page, which weighs it. */
+function Ware({
+  entry,
+  count,
+  slot,
+  onPut,
+  onTry,
 }: {
-  items: readonly (string | null)[]
-  catalog: BuildCatalog
-  onChange: (items: (string | null)[]) => void
+  entry: WarehouseItem
+  /** How many of it the build holds. */
+  count: number
+  slot: number
+  onPut: () => void
+  onTry: (code: string | null) => void
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  const [slot, setSlot] = useState(() => Math.max(0, items.indexOf(null)))
+  const name = warehouseName(entry, locale)
+  const held = count ? text(`, đã có ${count}`, `, ${count} in the build`) : ""
+  return (
+    <li>
+      <WikiTip title={name} line={<ItemFacts entry={entry} />}>
+        <button
+          type="button"
+          className="wiki-build-ware"
+          data-in={count ? "" : undefined}
+          aria-label={text(`${name}${held}. Đặt vào ô ${slot + 1}`, `${name}${held}. Put in slot ${slot + 1}`)}
+          onClick={onPut}
+          onPointerEnter={(event: PointerEvent) => event.pointerType === "mouse" && onTry(entry.code)}
+          onPointerLeave={() => onTry(null)}
+          onFocus={(event: FocusEvent) => event.target.matches(":focus-visible") && onTry(entry.code)}
+          onBlur={() => onTry(null)}
+        >
+          <WarehouseArtwork entry={entry} kind="items" />
+          {count > 0 && <span className="wiki-build-ware-count">×{count}</span>}
+          <span className="wiki-build-ware-name">{name}</span>
+          {entry.content.price != null && (
+            <span className="wiki-build-ware-price">{formatGameNumber(entry.content.price)}</span>
+          )}
+        </button>
+      </WikiTip>
+    </li>
+  )
+}
+
+/**
+ * The shop for the open slot, as the game's own item screen: what the slot holds on a line, then the items by shop
+ * group; pressing one puts it in the slot. Finished items come first; the parts they are made of follow, since a build
+ * may hold one, such as a jungle item. The shop offers only what fits beside the other slots (`itemFits`): with boots
+ * in another slot no boots are shown, and a group with nothing left to offer hides its tab.
+ */
+export function BuildItems({
+  items,
+  slot,
+  catalog,
+  onPut,
+  onTry,
+}: {
+  items: readonly (string | null)[]
+  slot: number
+  catalog: BuildCatalog
+  onPut: (code: string) => void
+  /** The item the reader points at, so the page can show what it would change; null once they leave it. */
+  onTry: (code: string | null) => void
+}) {
+  const { locale } = useWikiContext()
+  const text = useWikiText()
   const groups = useMemo(
     () => [...catalog.itemGroups].sort((a, b) => a.displayOrder - b.displayOrder),
     [catalog.itemGroups],
@@ -64,87 +108,31 @@ export function BuildItems({
     search.trim() ? matchesWarehouseSearch(entry, search, locale) : itemMatchesCategory(entry, shown),
   )
   const pool = found.filter(fits).sort(byPrice)
-  // A search that only found what the build holds elsewhere says where that is, rather than that nothing matched.
-  const heldAt =
-    found.length && !pool.length ? held.findIndex((other) => other?.group === found[0]!.content.categoryCode) : -1
+  // A search that only found what the build holds elsewhere names that item, rather than say that nothing matched.
+  const blocking =
+    found.length && !pool.length ? items.find((_, at) => held[at]?.group === found[0]!.content.categoryCode) : undefined
+  const blocker = blocking ? catalog.item.get(blocking) : undefined
   const sections = [
     { key: "finished", title: text("Đồ hoàn chỉnh", "Finished items"), entries: pool.filter((e) => !parts.has(e.id)) },
     { key: "parts", title: text("Đồ thành phần", "Components"), entries: pool.filter((e) => parts.has(e.id)) },
   ].filter((section) => section.entries.length)
 
-  function put(entry: WarehouseItem) {
-    const placed = placeItem(items, entry.code, slot)
-    onChange(placed.items)
-    setSlot(nextSlot(placed.items, slot))
-  }
-
-  function remove(at: number) {
-    const next = [...items]
-    next[at] = null
-    onChange(next)
-    setSlot(at)
-  }
-
   return (
     <div className="wiki-build-items">
-      <ol className="wiki-build-slots" aria-label={text("Sáu ô đồ", "Six item slots")}>
-        {items.map((code, at) => {
-          const entry = code ? catalog.item.get(code) : undefined
-          const name = entry ? warehouseName(entry, locale) : text("trống", "empty")
-          return (
-            <li key={at}>
-              <button
-                type="button"
-                className="wiki-build-slot"
-                aria-pressed={slot === at}
-                data-empty={entry ? undefined : ""}
-                aria-label={text(`Ô ${at + 1}: ${name}`, `Slot ${at + 1}: ${name}`)}
-                onClick={() => setSlot(at)}
-                onKeyDown={(event) => {
-                  if ((event.key === "Delete" || event.key === "Backspace") && entry) remove(at)
-                }}
-              >
-                <span className="wiki-build-slot-number" aria-hidden="true">
-                  {at + 1}
-                </span>
-                {entry ? (
-                  <WarehouseArtwork entry={entry} kind="items" lit={slot === at} />
-                ) : (
-                  <EmptyArtwork kind="items" lit={slot === at} mark={<WikiIcon name="plus" size={18} />} />
-                )}
-              </button>
-            </li>
-          )
-        })}
-      </ol>
-      <div className="wiki-build-slot-line" aria-live="polite">
+      <div className="wiki-build-chosen" aria-live="polite">
         {chosen ? (
           <>
             <strong>{warehouseName(chosen, locale)}</strong>
             {chosen.content.price != null && (
-              <span className="wiki-build-slot-price">
+              <span className="wiki-build-chosen-price">
                 <GameCurrencyIcon currency="gold" size={16} />
-                {text(
-                  `${formatGameNumber(chosen.content.price)} vàng`,
-                  `${formatGameNumber(chosen.content.price)} gold`,
-                )}
+                {formatGameNumber(chosen.content.price)}
               </span>
             )}
-            {(chosen.content.stats ?? []).map((stat) => (
-              <span key={`${stat.key}|${stat.unit ?? ""}`}>
-                {warehouseStatValue(stat, locale)}{" "}
-                {warehouseStatLabel(stat.key, warehouseText(chosen.content.translations, locale), locale)}
-              </span>
-            ))}
-            <button type="button" onClick={() => remove(slot)}>
-              <WikiIcon name="close" size={14} />
-              {text("Bỏ món", "Remove")}
-            </button>
+            <ItemFacts entry={chosen} />
           </>
         ) : (
-          <span>
-            {text(`Ô ${slot + 1} trống: chọn một món bên dưới.`, `Slot ${slot + 1} is empty: pick an item below.`)}
-          </span>
+          <span>{text("Chọn một món cho ô trống.", "Pick an item for the empty slot.")}</span>
         )}
       </div>
       <div className="wiki-build-shop-bar">
@@ -179,41 +167,25 @@ export function BuildItems({
         <section key={section.key} className="wiki-build-shop" aria-label={section.title}>
           <h3>{section.title}</h3>
           <ul>
-            {section.entries.map((entry) => {
-              const name = warehouseName(entry, locale)
-              const count = items.filter((code) => code === entry.code).length
-              const held = count ? text(`, đã có ${count}`, `, ${count} in the build`) : ""
-              return (
-                <li key={entry.id}>
-                  <button
-                    type="button"
-                    className="wiki-build-ware"
-                    data-in={count ? "" : undefined}
-                    aria-label={text(
-                      `${name}${held}. Đặt vào ô ${slot + 1}`,
-                      `${name}${held}. Put in slot ${slot + 1}`,
-                    )}
-                    onClick={() => put(entry)}
-                  >
-                    <WarehouseArtwork entry={entry} kind="items" />
-                    {count > 0 && <span className="wiki-build-ware-count">×{count}</span>}
-                    <span className="wiki-build-ware-name">{name}</span>
-                    {entry.content.price != null && (
-                      <span className="wiki-build-ware-price">{formatGameNumber(entry.content.price)}</span>
-                    )}
-                  </button>
-                </li>
-              )
-            })}
+            {section.entries.map((entry) => (
+              <Ware
+                key={entry.id}
+                entry={entry}
+                count={items.filter((code) => code === entry.code).length}
+                slot={slot}
+                onPut={() => onPut(entry.code)}
+                onTry={onTry}
+              />
+            ))}
           </ul>
         </section>
       ))}
       {!sections.length && (
         <p className="wiki-build-shop-none" role="status">
-          {heldAt >= 0
+          {blocker
             ? text(
-                `Ô ${heldAt + 1} đã giữ món cùng nhóm, mỗi bộ chỉ một. Chọn ô đó để đổi.`,
-                `Slot ${heldAt + 1} holds an item of this group, one per build. Pick that slot to change it.`,
+                `Build đã có ${warehouseName(blocker, locale)}, nhóm này chỉ giữ một món. Chọn món đó để đổi.`,
+                `The build already has ${warehouseName(blocker, locale)}, one of this group per build. Pick it to change it.`,
               )
             : text("Không có món nào khớp.", "No item matches.")}
         </p>

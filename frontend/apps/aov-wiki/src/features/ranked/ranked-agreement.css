@@ -1,0 +1,63 @@
+/* Where the markets agree and where they do not (ranked-agreement.tsx): two short lists, a tier a market. */
+.wiki-ranked-agreement {
+  display: grid;
+  min-width: 0;
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 40px;
+}
+.wiki-ranked-agreement > section {
+  min-width: 0;
+}
+.wiki-ranked-tiers {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.wiki-ranked-tiers :is(th, td) {
+  height: 44px;
+  border-bottom: 1px solid var(--aov-line);
+  padding: 0;
+  text-align: center;
+}
+.wiki-ranked-tiers thead th {
+  height: 30px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-ranked-tiers th:first-child {
+  width: 40%;
+  text-align: left;
+}
+.wiki-ranked-tiers tbody tr {
+  cursor: pointer;
+}
+.wiki-ranked-tiers tbody tr:hover {
+  background: var(--aov-surface);
+}
+.wiki-ranked-tiers button {
+  display: inline-flex;
+  min-height: 44px;
+  max-width: 100%;
+  align-items: center;
+  gap: 10px;
+  color: var(--aov-text);
+  font: var(--wiki-type-entry);
+  text-align: left;
+}
+.wiki-ranked-tiers button > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-ranked-tiers button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-ranked-agreement {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

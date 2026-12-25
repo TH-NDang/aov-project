@@ -7,18 +7,21 @@ import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.SequenceInputStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Reads format, dimensions, size and SHA-256 from image bytes in one streaming pass.
+ * Reads format, dimensions, size and SHA-256 from the bytes of a picture or an MP4 clip in one streaming pass.
  *
  * <p>Only the file signature and header are parsed; pixels are never decoded. That keeps memory flat and
  * makes decompression bombs harmless: the pixel limit is checked from the header before anything else could
- * expand. Truncated PNG and WebP files are detected from their trailer and RIFF size.
+ * expand. Truncated PNG and WebP files are detected from their trailer and RIFF size, MP4 files from their boxes.
  */
 public final class ImageInspector {
 
@@ -26,6 +29,12 @@ public final class ImageInspector {
     /** Zero-length IEND chunk: length, type, CRC. Every complete PNG ends with these 12 bytes. */
     private static final byte[] PNG_END = {0, 0, 0, 0, 'I', 'E', 'N', 'D', (byte) 0xAE, 0x42, 0x60, (byte) 0x82};
     private static final int HEAD_LENGTH = 12;
+    /** Major brands of MP4 files browsers play. HEIC and AVIF pictures use the same container under other brands. */
+    private static final Set<String> MP4_BRANDS = Set.of("isom", "iso2", "iso4", "iso5", "iso6", "mp41", "mp42",
+            "avc1", "M4V ");
+    /** The header box of a short clip is some kilobytes; it is read into memory, so it has a limit of its own. */
+    private static final int MAX_MP4_HEADER = 4 * 1024 * 1024;
+    private static final String ACCEPTED = "Only PNG, JPEG, WebP and MP4 files are accepted.";
 
     private ImageInspector() {
     }
@@ -33,7 +42,7 @@ public final class ImageInspector {
     /**
      * Inspects all bytes of {@code content}. Does not close the stream.
      *
-     * @throws InvalidMediaException if the bytes are not an accepted image or break {@code limits}
+     * @throws InvalidMediaException if the bytes are not an accepted file or break {@code limits}
      * @throws IOException           if reading the stream fails
      */
     public static ImageInspection inspect(InputStream content, ImageLimits limits) throws IOException {
@@ -45,7 +54,7 @@ public final class ImageInspector {
         if (head.length < HEAD_LENGTH) {
             throw couldBeImageStart(head)
                     ? corrupt("The object is too short to be an image.")
-                    : invalid(InvalidMediaReason.UNSUPPORTED_FORMAT, "Only PNG, JPEG and WebP images are accepted.");
+                    : invalid(InvalidMediaReason.UNSUPPORTED_FORMAT, ACCEPTED);
         }
 
         // Parsers re-read the head, then continue with the rest of the stream.
@@ -57,9 +66,10 @@ public final class ImageInspector {
                 case PNG -> readPngSize(data);
                 case JPEG -> readJpegSize(data);
                 case WEBP -> readWebpSize(data);
+                case MP4 -> readMp4Size(data);
             };
         } catch (EOFException ex) {
-            throw corrupt("The image header is truncated.");
+            throw corrupt("The file is truncated.");
         }
         checkDimensions(size[0], size[1], limits);
 
@@ -79,7 +89,10 @@ public final class ImageInspector {
         if (ascii(head, 0).equals("RIFF") && ascii(head, 8).equals("WEBP")) {
             return ImageFormat.WEBP;
         }
-        throw invalid(InvalidMediaReason.UNSUPPORTED_FORMAT, "Only PNG, JPEG and WebP images are accepted.");
+        if (ascii(head, 4).equals("ftyp") && MP4_BRANDS.contains(ascii(head, 8))) {
+            return ImageFormat.MP4;
+        }
+        throw invalid(InvalidMediaReason.UNSUPPORTED_FORMAT, ACCEPTED);
     }
 
     /** Whether a too-short file starts like an accepted format (truncated) rather than something else. */
@@ -177,9 +190,84 @@ public final class ImageInspector {
         }
     }
 
+    /**
+     * Walks the top-level boxes to the end of the file, so a file cut off in the middle of one is noticed, and takes the
+     * size of the first video track from the header box ({@code moov}).
+     */
+    private static int[] readMp4Size(DataInputStream data) throws IOException {
+        int[] size = null;
+        for (int first = data.read(); first >= 0; first = data.read()) {
+            long length = ((long) first << 24) | ((long) data.readUnsignedByte() << 16) | data.readUnsignedShort();
+            String type = ascii(data.readNBytes(4), 0);
+            long body = length - 8;
+            if (length == 1) {
+                body = data.readLong() - 16;
+            } else if (length == 0) {
+                break; // the last box runs to the end of the file
+            }
+            if (body < 0) {
+                throw corrupt("The MP4 structure is invalid.");
+            }
+            if (!type.equals("moov") || size != null) {
+                data.skipNBytes(body);
+                continue;
+            }
+            if (body > MAX_MP4_HEADER) {
+                throw corrupt("The MP4 header is too large.");
+            }
+            byte[] header = data.readNBytes((int) body);
+            if (header.length < body) {
+                throw new EOFException();
+            }
+            size = videoTrackSize(ByteBuffer.wrap(header));
+        }
+        if (size == null) {
+            throw corrupt("The MP4 holds no video track.");
+        }
+        return size;
+    }
+
+    /** The size of the first track that has one; a sound track has none. */
+    private static int @Nullable [] videoTrackSize(ByteBuffer movie) {
+        for (ByteBuffer track = nextBox(movie, "trak"); track != null; track = nextBox(movie, "trak")) {
+            ByteBuffer header = nextBox(track, "tkhd");
+            if (header == null || !header.hasRemaining()) {
+                continue;
+            }
+            // Version 1 keeps its times and duration in 64 bits. Width and height are 16.16 fixed point, the last fields.
+            int width = header.get(0) == 1 ? 88 : 76;
+            if (header.remaining() < width + 8) {
+                continue;
+            }
+            int[] size = {header.getInt(width) >>> 16, header.getInt(width + 4) >>> 16};
+            if (size[0] > 0 && size[1] > 0) {
+                return size;
+            }
+        }
+        return null;
+    }
+
+    /** The body of the next box of {@code type}, moving {@code boxes} past it; {@code null} when there is none left. */
+    private static @Nullable ByteBuffer nextBox(ByteBuffer boxes, String type) {
+        while (boxes.remaining() >= 8) {
+            int length = boxes.getInt();
+            byte[] name = new byte[4];
+            boxes.get(name);
+            if (length < 8 || length - 8 > boxes.remaining()) {
+                throw corrupt("The MP4 header is invalid.");
+            }
+            ByteBuffer body = boxes.slice(boxes.position(), length - 8);
+            boxes.position(boxes.position() + length - 8);
+            if (ascii(name, 0).equals(type)) {
+                return body;
+            }
+        }
+        return null;
+    }
+
     private static void checkDimensions(int width, int height, ImageLimits limits) {
         if (width <= 0 || height <= 0) {
-            throw corrupt("The image has no pixels.");
+            throw corrupt("The picture has no pixels.");
         }
         if (width > limits.maxDimension() || height > limits.maxDimension()) {
             throw invalid(InvalidMediaReason.DIMENSION_TOO_LARGE,
@@ -205,8 +293,8 @@ public final class ImageInspector {
                     throw corrupt("The WebP is truncated or has trailing data.");
                 }
             }
-            case JPEG -> {
-                // Nothing reliable to check.
+            case JPEG, MP4 -> {
+                // JPEG has nothing reliable to check; the boxes of an MP4 were walked to its end.
             }
         }
     }
@@ -238,6 +326,8 @@ public final class ImageInspector {
         private final MessageDigest digest;
         private final byte[] tail = new byte[PNG_END.length];
         private long count;
+        /** A storage stream may refuse to be read again after its end. */
+        private boolean ended;
 
         MeteredInputStream(InputStream in, long limit) {
             super(in);
@@ -251,7 +341,8 @@ public final class ImageInspector {
 
         @Override
         public int read() throws IOException {
-            int value = super.read();
+            int value = ended ? -1 : super.read();
+            ended = value < 0;
             if (value >= 0) {
                 record(new byte[] {(byte) value}, 0, 1);
             }
@@ -260,7 +351,8 @@ public final class ImageInspector {
 
         @Override
         public int read(byte[] buffer, int offset, int length) throws IOException {
-            int read = super.read(buffer, offset, length);
+            int read = ended ? -1 : super.read(buffer, offset, length);
+            ended = read < 0;
             if (read > 0) {
                 record(buffer, offset, read);
             }

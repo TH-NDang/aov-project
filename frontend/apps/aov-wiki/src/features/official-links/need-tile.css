@@ -1,0 +1,82 @@
+/* A tile of the wide links page: its mark, name and day on one line, a bar under them for each page. */
+.wiki-need-tile {
+  container: need-tile / inline-size;
+  min-width: 0;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 14px;
+  background: var(--aov-surface);
+}
+.wiki-need-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--aov-text-soft);
+}
+.wiki-need-tile h2 {
+  margin-right: auto;
+  color: var(--aov-text);
+  font: var(--wiki-type-section);
+}
+.wiki-need-tile-none {
+  padding-top: 18px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-need-tile-links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 10px;
+}
+@container need-tile (min-width: 424px) {
+  .wiki-need-tile-links[data-stores] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.wiki-need-tile-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 6px;
+  text-decoration: none;
+}
+.wiki-need-tile-bar {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 12px;
+  background: var(--aov-sunken);
+  color: var(--aov-muted);
+  transition: background-color 160ms;
+}
+.wiki-need-tile-bar > svg {
+  flex: none;
+}
+/* The host is what tells a real page from a copy, so it stays whole and the name takes a second line. */
+.wiki-need-tile-name {
+  min-width: 0;
+  margin-right: auto;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  text-wrap: balance;
+}
+a.wiki-need-tile-link:hover .wiki-need-tile-bar {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-need-tile-link:focus-visible {
+  outline: none;
+}
+.wiki-need-tile-link:focus-visible .wiki-need-tile-bar {
+  outline: 2px solid var(--wiki-edge-bright);
+}
+/* A page that stopped opening is no link: its bar goes quiet and loses the mark of one. */
+.wiki-need-tile-link[data-broken] b {
+  color: var(--aov-muted);
+}
+.wiki-need-tile-link[data-broken] .wiki-need-tile-bar > svg {
+  display: none;
+}

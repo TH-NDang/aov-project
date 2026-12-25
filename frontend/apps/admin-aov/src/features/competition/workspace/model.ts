@@ -26,7 +26,7 @@ export const STEP_LABELS: Record<WorkspaceStep, string> = {
   schedule: "Trận đấu",
   record: "Ghi ván",
   final: "Chung cuộc",
-  publish: "Công bố",
+  publish: "Xuất bản",
 }
 
 /** The tabs of the workspace, each named by the step it opens on. */
@@ -332,8 +332,11 @@ export function resultProblem(bestOf: number, scoreA: number | null, scoreB: num
 export type CheckState = "ok" | "todo" | "waiting"
 export type WorkspaceCheck = {
   id: string
-  label: string
+  /** How it stands while it is not met, in a few words. */
+  title: string
   detail: string
+  /** What is done about it, for its button. */
+  act: string
   state: CheckState
   step: WorkspaceStep
   /** The place in the step that fixes it. */
@@ -371,24 +374,31 @@ export function workspaceChecks(input: {
   const checks: WorkspaceCheck[] = [
     {
       id: "source",
-      label: "Nguồn kiểm chứng của giải",
-      detail: plan.sourceUrl ? hostOf(plan.sourceUrl) : "Chưa có",
+      title: "Chưa có trang nguồn",
+      act: "Thêm nguồn",
+      detail: plan.sourceUrl
+        ? hostOf(plan.sourceUrl)
+        : "Trang như Liquipedia hay trang của ban tổ chức, để đối chiếu kết quả",
       state: state(!!plan.sourceUrl),
       step: "overview",
       required: true,
     },
     {
       id: "entrants",
-      label: "Có ít nhất hai đội tham dự",
-      detail: `${plan.entrants.length} đội`,
+      title: plan.entrants.length ? `Mới có ${plan.entrants.length} đội` : "Chưa có đội nào",
+      act: "Thêm đội",
+      detail: "Giải cần ít nhất 2 đội",
       state: state(plan.entrants.length >= 2),
       step: "teams",
       required: true,
     },
     {
       id: "stages",
-      label: "Thể thức và tiêu chí xếp hạng",
-      detail: `${plan.stages.length} giai đoạn`,
+      title: "Chưa có thể thức",
+      act: "Tạo thể thức",
+      detail: plan.stages.length
+        ? `${plan.stages.length} giai đoạn`
+        : "Cần ít nhất một giai đoạn để xếp hạng và nối các trận",
       state: state(plan.stages.length > 0),
       step: "format",
       required: true,
@@ -397,8 +407,9 @@ export function workspaceChecks(input: {
   if (plan.organizerPageId)
     checks.push({
       id: "organizer",
-      label: "Tổ chức đã công bố hồ sơ",
-      detail: input.organizerName || "Đã liên kết",
+      title: "Kênh phát sóng chưa xuất bản",
+      act: "Mở hồ sơ kênh",
+      detail: `Trang giải chưa dẫn tới ${input.organizerName || "kênh này"} được`,
       state: state(!!input.organizerPublished),
       step: "overview",
       required: true,
@@ -406,8 +417,9 @@ export function workspaceChecks(input: {
   else
     checks.push({
       id: "organizer",
-      label: "Liên kết đơn vị tổ chức",
-      detail: "Chưa liên kết",
+      title: "Chưa gắn kênh phát sóng",
+      act: "Gắn kênh",
+      detail: "Kênh YouTube đã phát sóng giải",
       state: "todo",
       step: "overview",
       required: false,
@@ -415,8 +427,9 @@ export function workspaceChecks(input: {
   checks.push(
     {
       id: "rosters",
-      label: "Đội hình được khai báo cho từng đội",
-      detail: `${withRoster}/${plan.entrants.length} đội`,
+      title: `${plan.entrants.length - withRoster} đội chưa có đội hình`,
+      act: "Thêm đội hình",
+      detail: `Trong ${plan.entrants.length} đội tham dự`,
       state: state(plan.entrants.length > 0 && withRoster === plan.entrants.length),
       step: "teams",
       focus: { show: "NO_ROSTER" },
@@ -424,16 +437,18 @@ export function workspaceChecks(input: {
     },
     {
       id: "schedule",
-      label: "Lịch đấu đã tạo",
-      detail: `${plan.matches.length} trận`,
+      title: "Chưa có lịch đấu",
+      act: "Tạo lịch",
+      detail: plan.matches.length ? `${plan.matches.length} trận` : "Các trận hiện ở đây và ở trang công khai",
       state: state(plan.matches.length > 0),
       step: "schedule",
       required: false,
     },
     {
       id: "times",
-      label: "Giờ thi đấu đầy đủ",
-      detail: `${timed}/${plan.matches.length}`,
+      title: `${plan.matches.length - timed} trận chưa có giờ`,
+      act: "Xếp lịch",
+      detail: `Trong ${plan.matches.length} trận của giải`,
       state: state(plan.matches.length > 0 && timed === plan.matches.length),
       step: "schedule",
       focus: { show: "NO_TIME", open: "times" },
@@ -441,8 +456,9 @@ export function workspaceChecks(input: {
     },
     {
       id: "consistent",
-      label: "Kết quả khớp các suất đi tiếp",
-      detail: resolved.every((match) => match.consistent) ? "Không lệch" : "Có trận lệch suất",
+      title: `${resolved.filter((match) => !match.consistent).length} trận không khớp với lịch`,
+      act: "Xem các trận",
+      detail: "Hai đội hoặc thể thức BO khác với lịch, như đội đi tiếp từ trận trước",
       state: state(resolved.every((match) => match.consistent)),
       step: "schedule",
       focus: { show: "MISMATCH" },
@@ -450,8 +466,9 @@ export function workspaceChecks(input: {
     },
     {
       id: "results",
-      label: "Tỷ số các trận đã đấu",
-      detail: due.length ? `${dueScored}/${due.length} trận` : "Chưa có trận nào tới giờ",
+      title: `${due.length - dueScored} trận chưa có tỷ số`,
+      act: "Nhập tỷ số",
+      detail: due.length ? `Trong ${due.length} trận đã tới giờ` : "Chưa có trận nào tới giờ",
       state: due.length ? state(dueScored === due.length) : "waiting",
       step: "schedule",
       focus: { show: "NO_SCORE", open: "results" },
@@ -459,7 +476,8 @@ export function workspaceChecks(input: {
     },
     {
       id: "placements",
-      label: "Thứ hạng chung cuộc",
+      title: "Chưa đủ thứ hạng chung cuộc",
+      act: "Điền thứ hạng",
       ...input.final,
       step: "final",
       required: false,

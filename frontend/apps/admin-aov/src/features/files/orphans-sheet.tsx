@@ -5,35 +5,44 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
 import { confirmAction } from "@/components/confirm-dialog"
+import { failedText } from "@/components/work-queue/write-each"
 import { errorMessage } from "@/lib/api/errors"
 import { useIsWide } from "@/hooks/use-media-query"
-import { useDeleteOrphan, useSourceOrphans, type SourceOrphan } from "./files-api"
+import { useDeleteOrphans, useSourceOrphans, type SourceOrphan } from "./files-api"
 import { fileKind, formatCount, formatStorage } from "./files-format"
 import { ErrorState } from "@/components/query-state"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /**
  * Bytes that no collection places and no record uses. Removing a file never deletes bytes; this is the one place that
- * does, one deliberate confirmation at a time.
+ * does, after a deliberate confirmation.
  */
 export function OrphansSheet({ open, writable, onClose }: { open: boolean; writable: boolean; onClose: () => void }) {
   const wide = useIsWide()
   const orphans = useSourceOrphans(open)
-  const deletion = useDeleteOrphan()
+  const deletion = useDeleteOrphans()
   const rows = orphans.data?.pages.flatMap((page) => page.items) ?? []
   const total = orphans.data?.pages[0]?.totalElements ?? 0
   const [error, setError] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
-  const remove = async (orphan: SourceOrphan) => {
+  const remove = async (gone: SourceOrphan[]) => {
+    const size = formatStorage(gone.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0))
+    const one = gone.length === 1
     const accepted = await confirmAction({
-      title: "Xóa vĩnh viễn dữ liệu tệp này?",
-      description: `${orphan.firstPath} (${formatStorage(orphan.sizeBytes)}) sẽ bị xóa khỏi R2 và không khôi phục được. Không bộ nào và không bản ghi nào còn dùng nó.`,
+      title: one ? "Xóa vĩnh viễn tệp này?" : `Xóa vĩnh viễn ${formatCount(gone.length)} tệp?`,
+      description: `${one ? `${gone[0]!.firstPath} (${size})` : `Các tệp này (${size})`} sẽ bị xóa khỏi kho và không khôi phục được. Không bộ nào và không chỗ nào còn dùng.`,
       confirmLabel: "Xóa vĩnh viễn",
     })
     if (!accepted) return
     setError(null)
-    deletion.mutate(orphan.sha256, { onError: (cause) => setError(errorMessage(cause)) })
+    deletion.mutate(
+      gone.map(({ sha256 }) => sha256),
+      {
+        onSuccess: ({ failed }) => failed && setError(failedText(failed, errorMessage)),
+        onError: (cause) => setError(errorMessage(cause)),
+      },
+    )
   }
 
   return (
@@ -43,13 +52,13 @@ export function OrphansSheet({ open, writable, onClose }: { open: boolean; writa
         className={wide ? "w-[min(520px,94vw)] sm:max-w-none" : "max-h-[90dvh] rounded-t-2xl"}
       >
         <SheetHeader>
-          <SheetTitle>Dữ liệu tệp mồ côi</SheetTitle>
+          <SheetTitle>Tệp không còn dùng</SheetTitle>
           <SheetDescription>
             {orphans.isPending
               ? "Đang tải…"
               : total === 0
-                ? "Không có dữ liệu tệp nào thừa."
-                : `${formatCount(total)} tệp không còn trong bộ nào và không còn bản ghi nào dùng.`}
+                ? "Không có tệp nào thừa."
+                : `${formatCount(total)} tệp không thuộc bộ nào và không chỗ nào dùng.`}
           </SheetDescription>
         </SheetHeader>
         <div ref={scrollRef} className="grid min-h-0 flex-1 content-start gap-2 overflow-y-auto px-4 pb-6">
@@ -59,7 +68,18 @@ export function OrphansSheet({ open, writable, onClose }: { open: boolean; writa
             </p>
           )}
           {orphans.isLoadingError && (
-            <ErrorState message="Không đọc được danh sách dữ liệu tệp mồ côi." onRetry={() => void orphans.refetch()} />
+            <ErrorState message="Không đọc được danh sách tệp không còn dùng." onRetry={() => void orphans.refetch()} />
+          )}
+          {writable && rows.length > 1 && (
+            <Button
+              variant="outline"
+              className="justify-self-start"
+              disabled={deletion.isPending}
+              onClick={() => void remove(rows)}
+            >
+              <Trash2 />
+              {rows.length === total ? `Xóa cả ${formatCount(total)} tệp` : `Xóa ${formatCount(rows.length)} tệp đầu`}
+            </Button>
           )}
           <ul className="grid gap-2">
             {rows.map((orphan) => (
@@ -86,7 +106,12 @@ export function OrphansSheet({ open, writable, onClose }: { open: boolean; writa
                   </span>
                 </span>
                 {writable && (
-                  <Button variant="outline" size="sm" disabled={deletion.isPending} onClick={() => void remove(orphan)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={deletion.isPending}
+                    onClick={() => void remove([orphan])}
+                  >
                     <Trash2 />
                     {orphan.state === "DELETING" ? "Xóa tiếp" : "Xóa"}
                   </Button>
@@ -94,7 +119,7 @@ export function OrphansSheet({ open, writable, onClose }: { open: boolean; writa
               </li>
             ))}
           </ul>
-          <InfiniteScroll query={orphans} label="dữ liệu tệp mồ côi" rootRef={scrollRef} enabled={open} />
+          <InfiniteScroll query={orphans} label="Đang tải thêm tệp" rootRef={scrollRef} enabled={open} />
         </div>
       </SheetContent>
     </Sheet>

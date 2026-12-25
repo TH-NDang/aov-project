@@ -67,14 +67,14 @@
   margin-top: 12px;
   padding: 9px 16px;
   border-radius: var(--aov-radius-control);
-  background: var(--hub-text);
+  background: var(--hub-action);
   color: var(--hub-bg);
   font-size: 14px;
   font-weight: 700;
 }
 .tn-podium-watch:hover {
-  background: var(--hub-accent);
-  color: var(--hub-on-accent);
+  background: var(--hub-action-hover);
+  color: var(--hub-bg);
 }
 .tn-podium-places {
   display: grid;

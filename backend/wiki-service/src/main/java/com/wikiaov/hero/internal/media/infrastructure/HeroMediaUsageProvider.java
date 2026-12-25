@@ -41,7 +41,10 @@ public class HeroMediaUsageProvider implements MediaUsageProvider {
     @Transactional(readOnly = true)
     public List<MediaUsage> findUsages(UUID assetId) {
         var rows = repository.findUsages(assetId, false);
-        return named(usages(rows, current(rows)));
+        var usages = usages(rows, current(rows));
+        var names = names(usages.stream().map(MediaUsage::revisionId).collect(Collectors.toSet()));
+
+        return usages.stream().map(names::on).toList();
     }
 
     @Override
@@ -49,9 +52,13 @@ public class HeroMediaUsageProvider implements MediaUsageProvider {
     public Map<UUID, List<MediaUsage>> findAllUsages() {
         var rows = repository.findUsages(ANY_ASSET, true);
         var current = current(rows);
+        // Past revisions are most of the rows and stay unnamed: a list says where an image is used now.
+        var names = names(rows.stream()
+                .filter(row -> row.getState() == RevisionState.DRAFT || current.contains(row.getRevisionId()))
+                .map(Usage::getRevisionId).collect(Collectors.toSet()));
 
-        return rows.stream().collect(Collectors.groupingBy(Usage::getAssetId,
-                Collectors.collectingAndThen(Collectors.toList(), asset -> usages(asset, current))));
+        return rows.stream().collect(Collectors.groupingBy(Usage::getAssetId, Collectors.collectingAndThen(
+                Collectors.toList(), asset -> usages(asset, current).stream().map(names::on).toList())));
     }
 
     private Set<UUID> current(List<Usage> rows) {
@@ -77,23 +84,12 @@ public class HeroMediaUsageProvider implements MediaUsageProvider {
         return List.copyOf(places.values());
     }
 
-    private List<MediaUsage> named(List<MediaUsage> usages) {
-        if (usages.isEmpty()) {
-            return usages;
-        }
-
-        var revisions = usages.stream().map(MediaUsage::revisionId).collect(Collectors.toSet());
-        var heroes = preferred(repository.heroNames(revisions), OwnerName::getRevisionId);
-        var skins = preferred(repository.skinNames(revisions), HeroMediaUsageProvider::partId);
-        var skills = preferred(repository.skillNames(revisions), HeroMediaUsageProvider::partId);
-
-        return usages.stream().map(usage -> {
-            var role = usage.propertyRole();
-            int colon = role.indexOf(':');
-            var key = usage.revisionId() + ":" + role.substring(colon + 1);
-            return usage.named(heroes.get(usage.revisionId()),
-                    colon < 0 ? null : role.startsWith("SKIN_") ? skins.get(key) : skills.get(key));
-        }).toList();
+    private Names names(Set<UUID> revisions) {
+        return revisions.isEmpty()
+                ? new Names(Map.of(), Map.of(), Map.of())
+                : new Names(preferred(repository.heroNames(revisions), OwnerName::getRevisionId),
+                        preferred(repository.skinNames(revisions), HeroMediaUsageProvider::partId),
+                        preferred(repository.skillNames(revisions), HeroMediaUsageProvider::partId));
     }
 
     private static String partId(PartName name) {
@@ -107,5 +103,22 @@ public class HeroMediaUsageProvider implements MediaUsageProvider {
         return names.stream().collect(Collectors.groupingBy(key,
                 Collectors.collectingAndThen(Collectors.minBy(order), best -> best
                         .orElseThrow(() -> new IllegalStateException("A grouped place has no name.")).getName())));
+    }
+
+    /** What the heroes of some revisions, their skins and their skills are called. */
+    private record Names(
+            Map<UUID, String> heroes,
+            Map<String, String> skins,
+            Map<String, String> skills
+    ) {
+
+        MediaUsage on(MediaUsage usage) {
+            var role = usage.propertyRole();
+            int colon = role.indexOf(':');
+            var part = usage.revisionId() + ":" + role.substring(colon + 1);
+
+            return usage.named(heroes.get(usage.revisionId()),
+                    colon < 0 ? null : role.startsWith("SKIN_") ? skins.get(part) : skills.get(part));
+        }
     }
 }

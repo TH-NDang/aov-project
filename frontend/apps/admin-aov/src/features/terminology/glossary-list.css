@@ -1,0 +1,73 @@
+/* The terms under the search that finds them, one row each. */
+.gls-lead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem;
+  background: var(--background);
+}
+
+.gls-state {
+  padding: 1.5rem;
+}
+
+.gls-groups {
+  padding-bottom: 1rem;
+}
+
+.gls-group {
+  padding: 0.75rem 1rem 0.25rem;
+}
+
+.gls-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  scroll-margin-block: 5rem 1rem;
+  padding: 0.375rem 1rem;
+}
+
+.gls-row:hover {
+  background: var(--card);
+}
+
+.gls-row[aria-current] {
+  background: var(--aov-raised);
+}
+
+.gls-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.gls-art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+  border-radius: var(--aov-radius-control);
+}
+
+.gls-unsaved {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-warning);
+}
+
+@media (max-width: 899.98px) {
+  .gls-lead {
+    padding: 0.5rem 1rem;
+  }
+
+  .gls-row {
+    min-height: 3.5rem;
+  }
+}

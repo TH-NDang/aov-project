@@ -3,6 +3,7 @@ package com.wikiaov.gamemode.internal.catalog.application;
 import com.wikiaov.gamemode.internal.application.GameModeCommands.CreateDraft;
 import com.wikiaov.gamemode.internal.application.GameModeCommands.CreateMode;
 import com.wikiaov.gamemode.internal.application.GameModeCommands.Mutation;
+import com.wikiaov.gamemode.internal.application.GameModeCommands.Reorder;
 import com.wikiaov.gamemode.internal.application.GameModeCommands.UpdateMode;
 import com.wikiaov.gamemode.internal.application.GameModeErrorCode;
 import com.wikiaov.gamemode.internal.application.GameModeImages;
@@ -101,7 +102,7 @@ public class GameModeCatalog {
             var shown = draft != null ? draft : published;
             var content = shown == null ? null : shown.getContent();
             return new AdminSummary(mode.getId(), mode.getCode(), content == null ? mode.getCode() : content.name(),
-                    content == null ? null : content.group(), content == null ? null : content.order(),
+                    content == null ? null : content.group(), mode.getDisplayOrder(),
                     content == null ? "NONE" : content.guideKind(),
                     content == null || content.artAssetId() == null ? null : art.get(content.artAssetId()),
                     Revision.of(published), Revision.of(draft),
@@ -130,6 +131,7 @@ public class GameModeCatalog {
         var mode = new GameMode();
         mode.setId(UUID.randomUUID());
         mode.setCode(input.code());
+        mode.setDisplayOrder(modes.nextDisplayOrder());
         mode.setCreatedAt(workflow.now());
         mode.setCreatedByIssuer(actor.issuer());
         mode.setCreatedBySubject(actor.subject());
@@ -138,6 +140,31 @@ public class GameModeCatalog {
         workflow.record("GAME_MODE_CREATED", AGGREGATE, mode.getId(), draft, null, null);
 
         return adminView(mode, draft);
+    }
+
+    /**
+     * Places modes in the order given, for readers too: the place is no part of a revision. Modes left out keep theirs.
+     */
+    @PreAuthorize("hasAuthority('gamemode:publish')")
+    public List<AdminSummary> reorder(Reorder input) {
+        var ids = input.ids();
+        if (Set.copyOf(ids).size() != ids.size()) {
+            throw new ApiException(GameModeErrorCode.GAME_MODE_INVALID_CONTENT, "A mode is listed twice.");
+        }
+
+        // Locked in one order whatever the request says, so that two requests cannot wait for each other.
+        var listed = ids.stream().sorted().map(this::lock).collect(Collectors.toMap(GameMode::getId,
+                Function.identity()));
+        for (int at = 0; at < ids.size(); at++) {
+            var mode = listed.get(ids.get(at));
+            int place = at + 1;
+            if (!Objects.equals(mode.getDisplayOrder(), place)) {
+                mode.setDisplayOrder(place);
+                workflow.record("GAME_MODE_PLACED", AGGREGATE, mode.getId(), null, null, "Place " + place);
+            }
+        }
+
+        return adminList();
     }
 
     @PreAuthorize("hasAuthority('catalog:read')")
@@ -244,7 +271,8 @@ public class GameModeCatalog {
         var cards = published.stream().map(revision -> {
             var content = revision.getContent();
             var mode = byId.get(revision.getModeId());
-            return new Card(mode.getCode(), content.name(), content.group(), content.order(), content.summary(),
+            return new Card(mode.getCode(), content.name(), content.group(), mode.getDisplayOrder(),
+                    content.summary(),
                     content.playersLabel(), content.duration(), content.availability(), content.guideKind(),
                     hasGuide(content, guides.contains(mode.getId())), maps.contains(mode.getId()),
                     content.artAssetId() == null ? null : art.get(content.artAssetId()), revision.getPublishedAt());
@@ -312,6 +340,13 @@ public class GameModeCatalog {
                         .add(new MediaUsage("GAMEMODE", "GAME_MODE", revision.getModeId(), revision.getId(), "ART",
                                 scope).named(content.name(), null));
             }
+            for (var rule : content.rules()) {
+                if (rule.imageAssetId() != null) {
+                    usages.computeIfAbsent(rule.imageAssetId(), key -> new ArrayList<>())
+                            .add(new MediaUsage("GAMEMODE", "GAME_MODE", revision.getModeId(), revision.getId(),
+                                    "RULE_IMAGE", scope).named(content.name(), rule.title()));
+                }
+            }
             for (var item : content.specialItems()) {
                 if (item.iconAssetId() != null) {
                     usages.computeIfAbsent(item.iconAssetId(), key -> new ArrayList<>())
@@ -344,6 +379,11 @@ public class GameModeCatalog {
         if (content.artAssetId() != null) {
             expected.put(content.artAssetId(), GameModeImages.MODE_ART);
         }
+        content.rules().forEach(rule -> {
+            if (rule.imageAssetId() != null) {
+                expected.put(rule.imageAssetId(), GameModeImages.MODE_ART);
+            }
+        });
         content.specialItems().forEach(item -> {
             if (item.iconAssetId() != null) {
                 expected.put(item.iconAssetId(), GameModeImages.ICONS);

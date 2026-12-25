@@ -53,7 +53,7 @@ public interface LibraryVideoRepository extends JpaRepository<LibraryVideoRecord
 
     /**
      * Every video for editors, recordings of live broadcasts only when asked for; {@code untagged} keeps the ones no
-     * hero is tagged on.
+     * hero is tagged on, without those an editor said are about none.
      */
     @Query(value = """
         SELECT v.* FROM community.library_video v JOIN community.video_channel c ON c.id = v.channel_id
@@ -61,7 +61,7 @@ public interface LibraryVideoRepository extends JpaRepository<LibraryVideoRecord
           AND ((:form = '' AND v.form <> 'LIVE') OR v.form = :form)
           AND (:category = '' OR v.category = :category)
           AND (:hero = '' OR v.hero_ids @> jsonb_build_array(:hero))
-          AND (:untagged = false OR v.hero_ids = '[]'::jsonb)
+          AND (:untagged = false OR (v.hero_ids = '[]'::jsonb AND NOT v.heroes_by_editor))
           AND (:channel = '' OR c.channel_id = :channel)
           AND (:query = '' OR lower(v.title) LIKE lower(concat('%', :query, '%')) OR v.youtube_id = :query)
         ORDER BY v.published_at DESC, v.id
@@ -71,7 +71,7 @@ public interface LibraryVideoRepository extends JpaRepository<LibraryVideoRecord
           AND ((:form = '' AND v.form <> 'LIVE') OR v.form = :form)
           AND (:category = '' OR v.category = :category)
           AND (:hero = '' OR v.hero_ids @> jsonb_build_array(:hero))
-          AND (:untagged = false OR v.hero_ids = '[]'::jsonb)
+          AND (:untagged = false OR (v.hero_ids = '[]'::jsonb AND NOT v.heroes_by_editor))
           AND (:channel = '' OR c.channel_id = :channel)
           AND (:query = '' OR lower(v.title) LIKE lower(concat('%', :query, '%')) OR v.youtube_id = :query)
         """, nativeQuery = true)

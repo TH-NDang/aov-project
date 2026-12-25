@@ -31,9 +31,6 @@ export const pageKeys = {
     [...pages, actorKey, organizationId, "owned-teams"] as const,
   claims: (actorKey: string) => [...pages, actorKey, "claims"] as const,
   reports: (actorKey: string) => [...pages, actorKey, "reports"] as const,
-  /** The first page alone, read for its total; under the list keys so answering a request refreshes it too. */
-  claimsCount: (actorKey: string) => [...pages, actorKey, "claims", "count"] as const,
-  reportsCount: (actorKey: string) => [...pages, actorKey, "reports", "count"] as const,
   picker: (actorKey: string, search: string) => [...pages, actorKey, "picker", search] as const,
   referencePicker: (actorKey: string, kind: ProfileKind | "", search: string) =>
     [...pages, actorKey, "reference-picker", kind, search] as const,
@@ -41,26 +38,18 @@ export const pageKeys = {
     [...pages, actorKey, "roster-picker", group, search, teamPageId] as const,
   directory: {
     all: directory,
-    count: (actorKey: string, kind: ProfileKind, group: PersonRoleFilter | undefined) =>
-      [...directory, actorKey, "count", kind, group] as const,
-    profilesOf: (actorKey: string, kind: ProfileKind, ids: string[]) =>
+    count: (actorKey: string, kind: ProfileKind) => [...directory, actorKey, "count", kind] as const,
+    profilesOf: (actorKey: string, kind: ProfileKind, ids: readonly string[]) =>
       [...directory, actorKey, "profiles-of", kind, ids] as const,
-    competitionPages: (actorKey: string, kind: ProfileKind, search: string, sort: "NAME" | "ACTIVE") =>
-      [...directory, actorKey, kind, search, sort] as const,
+    /** Every page of a kind that has few of them: the organizations or the circuits. */
+    competitionPages: (actorKey: string, kind: ProfileKind) => [...directory, actorKey, "every", kind] as const,
     competitionPageStats: (actorKey: string) => [...directory, actorKey, "competition-page-stats"] as const,
-    people: (actorKey: string, group: string, role: PersonRoleFilter | undefined, search: string, sort: string) =>
-      [...directory, actorKey, "people", group, role, search, sort] as const,
-    players: (
-      actorKey: string,
-      search: string,
-      filters: { country: string; lane: string; status: string },
-      sort: string,
-    ) => [...directory, actorKey, "players", search, filters.country, filters.lane, filters.status, sort] as const,
-    playerFacets: (actorKey: string, search: string, filters: { country: string; lane: string; status: string }) =>
-      [...directory, actorKey, "player-facets", search, filters.country, filters.lane, filters.status] as const,
-    teams: (actorKey: string, search: string, country: string, sort: string) =>
-      [...directory, actorKey, "teams", search, country, sort] as const,
+    people: (actorKey: string, filters: object) => [...directory, actorKey, "people", filters] as const,
+    playerFacets: (actorKey: string, filters: object) => [...directory, actorKey, "player-facets", filters] as const,
+    teams: (actorKey: string, filters: object) => [...directory, actorKey, "teams", filters] as const,
     teamFacets: (actorKey: string, search: string) => [...directory, actorKey, "team-facets", search] as const,
+    standing: (actorKey: string, kind: "teams" | "players", id: string) =>
+      [...directory, actorKey, "standing", kind, id] as const,
   },
 }
 export const publicSite = import.meta.env?.VITE_STREAM_URL || "http://localhost:5174"
@@ -97,7 +86,8 @@ export const pageApi = {
   /** Only never-published drafts without representatives or activity can be deleted. */
   remove: (entry: CommunityProfile) =>
     send<void>(`/admin/pages/${entry.id}/delete`, "POST", { version: entry.version }),
-  claims: (page = 0) => communityRequest<PageSlice<PageClaim>>(`/admin/page-claims?page=${page}&size=30`),
+  /** Requests for a page not yet decided. */
+  claims: (size: number) => communityRequest<PageSlice<PageClaim>>(`/admin/page-claims?size=${size}`),
   decide: (entry: PageClaim, approve: boolean, resolution: string) =>
     send<PageClaim>(`/admin/page-claims/${entry.id}/decision`, "POST", { version: entry.version, approve, resolution }),
   members: (id: string) => communityRequest<PageManager[]>(`/me/pages/${id}/members`),
@@ -109,7 +99,9 @@ export const pageApi = {
   startLive: (id: string, url: string, title: string) =>
     send<PageLive>(`/admin/pages/${id}/live`, "PUT", { url, title }),
   endLive: (id: string) => send<void>(`/admin/pages/${id}/live/end`, "POST"),
-  reports: (page = 0) => communityRequest<PageSlice<CommunityReport>>(`/admin/community-reports?page=${page}&size=30`),
+  /** Reports not yet answered, the oldest first. */
+  reports: (size: number) => communityRequest<PageSlice<CommunityReport>>(`/admin/community-reports?size=${size}`),
+  /** Settles a report; `hide` also takes the reported post or comment off the site. */
   resolve: (id: string, resolution: string, hide: boolean) =>
     send<void>(`/admin/community-reports/${id}/resolve`, "POST", { resolution, hide }),
 }

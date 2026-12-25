@@ -4,6 +4,7 @@ import { Button } from "@aov/ui/components/button"
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@aov/ui/components/command"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 import { countryReferenceFlag } from "@aov/ui/lib/country-references"
+import { cn } from "@aov/ui/lib/utils"
 import { commandFilter } from "@/lib/text"
 import { findProfileCountry, profileCountryOptions } from "../model/profile-country-options"
 
@@ -28,10 +29,13 @@ function CountryFlag({ code }: { code: string }) {
 export function ProfileCountryPicker({
   value,
   disabled = false,
+  bare = false,
   onChange,
 }: {
   value?: string | null
   disabled?: boolean
+  /** On a line that names it already: no label of its own, and no frame around the value. */
+  bare?: boolean
   onChange: (value: string) => void
 }) {
   const id = useId()
@@ -44,20 +48,20 @@ export function ProfileCountryPicker({
     ...profileCountryOptions,
   ].map((option) => ({ ...option, search: [option.code, option.name, ...option.aliases].join(" ").trim() }))
   return (
-    <div className="grid min-w-0 gap-2">
-      <span id={id} className="type-label">
+    <div className={bare ? "flex min-w-0" : "grid min-w-0 gap-2"}>
+      <span id={id} className={bare ? "sr-only" : "type-label"}>
         Quốc gia / khu vực
       </span>
       <Popover open={open && !disabled} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             type="button"
-            variant="outline"
+            variant={bare ? "ghost" : "outline"}
             role="combobox"
             aria-labelledby={id}
             aria-expanded={open && !disabled}
             disabled={disabled}
-            className="h-9 w-full justify-between gap-2 font-normal"
+            className={cn("h-9 justify-between gap-2 font-normal", bare ? "-ms-2 min-w-0 px-2!" : "w-full")}
           >
             <span className="flex min-w-0 items-center gap-2">
               <CountryFlag code={selectedCode} />

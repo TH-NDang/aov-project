@@ -1,10 +1,10 @@
+import { POSITIONS, ROLES, type Position, type Role, type Section } from "@/lib/hero-types"
 import type { PublishBlockerKey } from "./publish-rules"
-import type { Section } from "@/lib/hero-types"
 
 export type HeroContentTab = "overview" | "skills" | "evaluation" | "skins" | "media" | "moments" | "videos"
 export type HeroWorkspaceView = "overview" | "translations" | "history"
-const heroKeys = [
-  "hero",
+/** What the address of a hero's page says about it. */
+const heroParams = [
   "revision",
   "view",
   "tab",
@@ -24,7 +24,13 @@ const heroKeys = [
   "atPatch",
   "anchorRevision",
   "fix",
+  "ruleset",
 ] as const
+/** What the list beside the hero is narrowed to; it stays while going from hero to hero. */
+const listParams = ["list", "q", "role", "position", "hasWarnings"] as const
+/** Every hero, those the patch in play changed, those a later patch will change, or those not published yet. */
+export const HERO_SCOPES = ["all", "patch", "coming", "editing"] as const
+export type HeroScope = (typeof HERO_SCOPES)[number]
 const contentTabs: HeroContentTab[] = ["overview", "skills", "evaluation", "skins", "media", "moments", "videos"]
 const sections: Section[] = ["PROFILE", "OVERVIEW_RATINGS", "COMBAT_STATS", "SKILLS", "SKINS", "MEDIA_BINDINGS"]
 const locales = ["vi-VN", "en-US", "th-TH", "zh-TW", "id-ID"]
@@ -70,14 +76,34 @@ export function patchHeroLocation(params: URLSearchParams, patch: Record<string,
   return next
 }
 
-export function closeHeroLocation(params: URLSearchParams) {
-  const next = new URLSearchParams(params)
-  for (const key of heroKeys) next.delete(key)
-  return next
+/** The filters of the hero list, as the address holds them. */
+export function readHeroListLocation(params: URLSearchParams) {
+  const chosen = <T extends string>(key: string, options: Record<T, string>) => {
+    const values = (params.get(key) ?? "").split(",")
+    return (Object.keys(options) as T[]).filter((option) => values.includes(option))
+  }
+  return {
+    scope: HERO_SCOPES.find((scope) => scope === params.get("list")) ?? ("all" as HeroScope),
+    roles: chosen<Role>("role", ROLES),
+    positions: chosen<Position>("position", POSITIONS),
+    warnings: params.get("hasWarnings") === "true",
+  }
 }
 
-export function openHeroLocation(params: URLSearchParams, heroId: string, revisionId?: string) {
-  return patchHeroLocation(closeHeroLocation(params), { hero: heroId, revision: revisionId })
+/** The address of the list alone, narrowed as it is now. */
+export function heroListLocation(params: URLSearchParams) {
+  const next = new URLSearchParams()
+  for (const key of listParams) if (params.has(key)) next.set(key, params.get(key)!)
+  const query = next.toString()
+  return query ? `/hero?${query}` : "/hero"
+}
+
+/** The address of a hero's page, with the part of it and the list beside it that `params` name. */
+export function heroPageLocation(heroId: string, params: URLSearchParams) {
+  const next = new URLSearchParams()
+  for (const key of [...heroParams, ...listParams]) if (params.has(key)) next.set(key, params.get(key)!)
+  const query = next.toString()
+  return `/hero/${encodeURIComponent(heroId)}${query ? `?${query}` : ""}`
 }
 
 const fixTabs: Partial<Record<PublishBlockerKey, HeroContentTab>> = {
@@ -86,54 +112,48 @@ const fixTabs: Partial<Record<PublishBlockerKey, HeroContentTab>> = {
   MEDIA_BINDINGS: "media",
 }
 
+const heroAddress = (heroId: string, values: Record<string, string | null | undefined>) =>
+  heroPageLocation(heroId, patchHeroLocation(new URLSearchParams(), values))
+
+/** A hero opened on one of its versions. */
+export const heroRevisionLocation = (heroId: string, revisionId?: string) =>
+  heroAddress(heroId, { revision: revisionId })
+
 /** Opens a draft on the part a publish blocker points at; the workspace reads `fix` once and drops it. */
-export function heroFixLocation(params: URLSearchParams, heroId: string, revisionId: string, key: PublishBlockerKey) {
-  return patchHeroLocation(openHeroLocation(params, heroId, revisionId), {
+export const heroFixLocation = (heroId: string, revisionId: string, key: PublishBlockerKey) =>
+  heroAddress(heroId, {
+    revision: revisionId,
     view: "overview",
     tab: fixTabs[key],
     section: key === "PATCH" ? null : key,
     fix: key,
   })
-}
 
 /** Opens a hero where the data a missing source image would check is shown: a skill on its own, the rest on the overview. */
-export function heroSourceLocation(
-  params: URLSearchParams,
+export const heroSourceLocation = (
   heroId: string,
   revisionId: string | undefined,
   item: { area: "OVERVIEW" | "STATS" | "SKILL"; skillKey?: string },
-) {
-  const skill = item.area === "SKILL" ? heroLocationId(item.skillKey ?? null) : ""
-  return patchHeroLocation(openHeroLocation(params, heroId, revisionId), {
+) =>
+  heroAddress(heroId, {
+    revision: revisionId,
     view: "overview",
     tab: item.area === "SKILL" ? "skills" : "overview",
-    skill,
+    skill: item.area === "SKILL" ? heroLocationId(item.skillKey ?? null) : "",
   })
-}
 
 /** Keep the working context while dropping identities that belong to the previous hero. */
-export function switchHeroLocation(params: URLSearchParams, heroId: string, revisionId?: string) {
+export function switchHeroLocation(params: URLSearchParams) {
   return patchHeroLocation(params, {
-    hero: heroId,
-    revision: revisionId,
+    revision: null,
     compare: null,
     diff: null,
     changes: null,
     skill: null,
     skin: null,
+    fix: null,
     translationKey: null,
     translationField: null,
     anchorRevision: null,
   })
-}
-
-export function heroPageLocation(heroId: string, params: URLSearchParams, revisionId?: string) {
-  const next = new URLSearchParams()
-  for (const key of heroKeys) {
-    if (key !== "hero" && params.has(key)) next.set(key, params.get(key)!)
-  }
-  if (params.has("ruleset")) next.set("ruleset", params.get("ruleset")!)
-  if (revisionId) next.set("revision", revisionId)
-  const query = next.toString()
-  return `/hero/${encodeURIComponent(heroId)}${query ? `?${query}` : ""}`
 }

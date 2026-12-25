@@ -2,8 +2,8 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { GameContent, Lane, Participant, Side } from "@aov/community-contracts"
 import { DRAFT_ORDER } from "../src/features/esports/model/draft"
-import { recordingProgress } from "../src/features/esports/model/recording-progress"
-import { completeGame, seat } from "./fixtures/match-records"
+import { bansPerSide, recordingProgress } from "../src/features/esports/model/recording-progress"
+import { completeGame, game, seat } from "./fixtures/match-records"
 
 test("recording progress separates required data, source-dependent loadouts and the confirmed state", () => {
   const pick = (name: string) => ({ id: null, name })
@@ -136,6 +136,36 @@ const stepOf = (id: string, change: Partial<GameContent>) => {
   return progress.steps.find((step) => step.id === id)!
 }
 
+/** A complete game whose sides keep only their first `count` bans. */
+const withBans = (count: number) => {
+  const complete = completeGame(1, "a")
+  const sides = complete.content.sides.map((side) => ({ ...side, bans: side.bans.slice(0, count) }))
+  return { ...complete, content: { ...complete.content, sides } }
+}
+
+test("a match played before 2019 is asked only for as many bans as its games hold", () => {
+  const games = [withBans(3), withBans(2)]
+  assert.equal(bansPerSide(2018, games), 3)
+  const bans = (entry: (typeof games)[number]) =>
+    recordingProgress(entry, 2018, false, bansPerSide(2018, games)).steps.find((step) => step.id === "bans")!
+  assert.equal(bans(games[0]!).status, "done")
+  assert.equal(bans(games[1]!).detail, "4/6")
+})
+
+test("from 2019 every side is asked for four bans", () => {
+  assert.equal(bansPerSide(2019, [withBans(3)]), 4)
+  assert.equal(bansPerSide(null, [withBans(3)]), 4)
+})
+
+test("a match before 2019 whose games hold no ban is not asked for any", () => {
+  const entry = withBans(0)
+  const bans = recordingProgress(entry, 2017, false, bansPerSide(2017, [entry])).steps.find(
+    (step) => step.id === "bans",
+  )!
+  assert.equal(bans.status, "done")
+  assert.equal(bans.detail, "Trận không ghi lượt cấm")
+})
+
 test("a game saved within two seconds of its publication is still the copy that was published", () => {
   const publishedAt = "2026-09-02T00:00:00.000Z"
   const progress = recordingProgress(completeGame(1, "a", { publishedAt, updatedAt: "2026-09-02T00:00:01.500Z" }))
@@ -251,4 +281,28 @@ test("a match lists what it still needs: score, missing games, video and each ga
     ["Chưa có tỷ số trận", "Chưa gắn video"],
     "a match that should have been played asks for its score and video",
   )
+})
+
+test("a game whose broadcast is gone asks for nothing only a video shows and is counted apart", async () => {
+  const { publishRows } = await import("../src/features/esports/model/match-publishing")
+  const entry = { ...game(1, "a", { durationSeconds: 900 }), missingFields: ["sides[0].participants[0].hero"] }
+
+  const progress = recordingProgress(entry, 2022, true)
+  const [row] = publishRows([entry], 2022, true)
+
+  assert.equal(progress.lost, true)
+  assert.equal(progress.publishable, false)
+  assert.equal(progress.state, "recording")
+  assert.equal(progress.steps.find((step) => step.id === "heroes")?.skipped, true)
+  assert.equal(row?.state, "lost")
+  assert.deepEqual(row?.issues, [])
+})
+
+test("a game with a video of its own still asks for its heroes where the tournament's broadcasts are gone", () => {
+  const entry = game(1, "a", { durationSeconds: 900, sourceUrl: "https://www.youtube.com/watch?v=LMwyudO4a94" })
+
+  const progress = recordingProgress(entry, 2022, true)
+
+  assert.equal(progress.lost, false)
+  assert.equal(progress.steps.find((step) => step.id === "heroes")?.required, true)
 })

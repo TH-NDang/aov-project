@@ -8,7 +8,7 @@ import { button, click, render, waitFor, withDom } from "./fixtures/dom"
 withDom()
 
 const { BuildArcanaPage } = await import("../src/features/builds/build-arcana-page")
-const { BuildParts } = await import("../src/features/builds/build-parts")
+const { BuildPieces } = await import("../src/features/builds/build-pieces")
 
 const arcana = (id: string, name: string, color: string, stat: [key: string, value: number, unit: string | null]) => ({
   entity: {
@@ -33,8 +33,18 @@ const references: BuildReferences = {
   arcana: (id) => ARCANA.find((entry) => entry.entity.id === id),
   arcanaLoaded: true,
   itemGroup: () => null,
+  shop: [],
   enchantmentTone: () => undefined,
 }
+
+const holding = (arcana: BuildDraft["arcana"]): BuildDraft => ({
+  items: [],
+  enchantments: [],
+  arcana,
+  spellId: null,
+  note: "",
+  needsReview: false,
+})
 
 /** The page drawn with the arcana given, and every page it was changed to since. */
 async function pageOf(value: BuildDraft["arcana"]) {
@@ -99,16 +109,12 @@ test("the page's ring shows its level, each piece counted at its tier", async ()
 
 test("pressing a build's arcana ring shows the page card: each arcana and what the page gives in all", async () => {
   const view = await render(
-    <BuildParts
-      parts={{
-        items: [],
-        enchantments: [],
-        arcana: [
-          { arcanaId: "r-ad", quantity: 10 },
-          { arcanaId: "p-hp", quantity: 10 },
-        ],
-        spellId: null,
-      }}
+    <BuildPieces
+      name="Bộ 1"
+      draft={holding([
+        { arcanaId: "r-ad", quantity: 10 },
+        { arcanaId: "p-hp", quantity: 10 },
+      ])}
       references={references}
       withArcana
     />,
@@ -128,8 +134,9 @@ test("pressing a build's arcana ring shows the page card: each arcana and what t
 
 test("a stone in a build's arcana card opens the card the build's pieces open, with the way to its page", async () => {
   const view = await render(
-    <BuildParts
-      parts={{ items: [], enchantments: [], arcana: [{ arcanaId: "r-ad", quantity: 10 }], spellId: null }}
+    <BuildPieces
+      name="Bộ 1"
+      draft={holding([{ arcanaId: "r-ad", quantity: 10 }])}
       references={references}
       withArcana
     />,
@@ -139,4 +146,23 @@ test("a stone in a build's arcana card opens the card the build's pieces open, w
   await click(button("Đỏ III Công vật lý ×10", card), "stone")
   const link = await waitFor(() => document.querySelector<HTMLAnchorElement>('a[href="/arcana?item=r-ad"]'))
   assert.match(link.textContent ?? "", /Đỏ III Công vật lý/)
+})
+
+test("what is chosen for a build's arcana page is kept when its screen closes", async () => {
+  const changes: BuildDraft["arcana"][] = []
+  const draft = holding([{ arcanaId: "r-ad", quantity: 10 }])
+  const view = await render(
+    <BuildPieces
+      name="Bộ 1"
+      draft={draft}
+      references={references}
+      withArcana
+      onChange={(to) => changes.push(to(draft).arcana)}
+    />,
+  )
+  await click(button("Đổi bảng ngọc của Bộ 1", view.container), "arcana page")
+  await click(await waitFor(() => button("Bớt một viên Đỏ III Công vật lý")), "step down")
+  assert.equal(changes.length, 0)
+  await click(button("Xong"), "done")
+  assert.deepEqual(changes.at(-1), [{ arcanaId: "r-ad", quantity: 9 }])
 })

@@ -6,7 +6,6 @@ import {
   emptyRow,
   isHttpUrl,
   rowProblem,
-  skillOptions,
   statOptions,
   suggestedRows,
 } from "../src/features/publishing/model/patch-changes/patch-change-model"
@@ -143,10 +142,6 @@ test("offers the snapshot's stats and skills in display order with readable name
       ["HP", "Máu", "UNKNOWN", 3500],
       ["CRITICAL_CHANCE", "Tỷ lệ chí mạng", "PERCENT", 0],
     ],
-  )
-  assert.deepEqual(
-    skillOptions(reference, "vi-VN").map((option) => option.label),
-    ["Nội tại", "Phi tiêu"],
   )
 })
 

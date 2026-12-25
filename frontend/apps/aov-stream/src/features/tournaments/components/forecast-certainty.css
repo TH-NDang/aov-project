@@ -1,0 +1,33 @@
+/* How sure a forecast is: three rising steps, filled up to its level, before the words. */
+.tn-certainty {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--hub-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tn-certainty-steps {
+  display: inline-flex;
+  height: 12px;
+  align-items: end;
+  gap: 2px;
+}
+.tn-certainty-steps > i {
+  width: 4px;
+  height: 5px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--hub-muted) 40%, transparent);
+}
+.tn-certainty-steps > i:nth-child(2) {
+  height: 8px;
+}
+.tn-certainty-steps > i:nth-child(3) {
+  height: 12px;
+}
+.tn-certainty > .tn-certainty-steps > i:first-child,
+.tn-certainty:not([data-certainty="EVEN"]) > .tn-certainty-steps > i:nth-child(2),
+.tn-certainty[data-certainty="CLEAR"] > .tn-certainty-steps > i:nth-child(3) {
+  background: var(--hub-accent);
+}

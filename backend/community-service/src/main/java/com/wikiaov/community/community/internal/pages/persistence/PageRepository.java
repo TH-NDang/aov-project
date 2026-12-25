@@ -25,7 +25,7 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
     /**
      * Pages by kind, personnel role and owner, with a search over the name, short name and code a reader sees, the
      * published one or, for {@code published} false, the draft. The search is folded and read word by word
-     * ({@code search_rank} of V051): the closest match comes first, then the name with the fewest words, then the
+     * ({@code search_rank} of V065): the closest match comes first, then the name with the fewest words, then the
      * page changed last. Native: matches the personnel roles inside the jsonb documents.
      */
     @Query(value = """
@@ -58,8 +58,9 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
             String organizationId, boolean published, Pageable pageable);
 
     /**
-     * Admin directory listing: drafts included, with the country, identity and ordering a directory asks for. Native:
-     * filters and orders by fields of the jsonb draft.
+     * Admin directory listing: drafts included, with the country, identity and ordering a directory asks for; a
+     * {@code missing} that is not empty keeps the pages without a social link. Native: filters and orders by fields of
+     * the jsonb draft.
      */
     @Query(value = """
         SELECT * FROM community.page p
@@ -71,6 +72,7 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
           AND (:country = '' OR content->>'country' = :country)
           AND (:entityIds = '' OR CAST(entity_id AS text) = ANY(string_to_array(:entityIds, ',')))
           AND (:organizationId = '' OR content->>'organizationId' = :organizationId)
+          AND (:missing = '' OR jsonb_array_length(coalesce(content->'links', '[]')) = 0)
         ORDER BY CASE WHEN :sort = 'NAME' THEN lower(content->>'name') END,
                  CASE WHEN :sort = 'ACTIVITY' THEN jsonb_array_length(coalesce(content->'history', '[]')) END DESC,
                  updated_at DESC, id
@@ -84,9 +86,10 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
           AND (:country = '' OR content->>'country' = :country)
           AND (:entityIds = '' OR CAST(entity_id AS text) = ANY(string_to_array(:entityIds, ',')))
           AND (:organizationId = '' OR content->>'organizationId' = :organizationId)
+          AND (:missing = '' OR jsonb_array_length(coalesce(content->'links', '[]')) = 0)
         """, nativeQuery = true)
     Page<PageRecord> adminDirectory(String kind, Collection<String> individuals, String query, String roles,
-            String country, String entityIds, String organizationId, String sort, Pageable pageable);
+            String country, String entityIds, String organizationId, String missing, String sort, Pageable pageable);
 
     /**
      * Pages for a picker or directory ordered by activity. An exact name comes first, then pages tied to the page in
@@ -112,6 +115,7 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
           AND strpos(p.search_names, tournament.search_key(:query)) > 0
           AND (:country = '' OR p.content->>'country' = :country)
           AND (:organizationId = '' OR p.content->>'organizationId' = :organizationId)
+          AND (:missing = '' OR jsonb_array_length(coalesce(p.content->'links', '[]')) = 0)
         ORDER BY tournament.name_match_rank(tournament.search_key(:query), p.search_names) > 0,
                  :relatedPageId <> '' AND p.content->'history'
                      @> jsonb_build_array(jsonb_build_object('relatedPageId', :relatedPageId)) DESC,
@@ -128,10 +132,11 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
           AND strpos(p.search_names, tournament.search_key(:query)) > 0
           AND (:country = '' OR p.content->>'country' = :country)
           AND (:organizationId = '' OR p.content->>'organizationId' = :organizationId)
+          AND (:missing = '' OR jsonb_array_length(coalesce(p.content->'links', '[]')) = 0)
         """, nativeQuery = true)
     Page<ActiveRow> byActivity(String kind, String kinds, Collection<String> identities,
             Collection<String> individuals, String query, String roles, String country, String relatedPageId,
-            String organizationId, Pageable pageable);
+            String organizationId, String missing, Pageable pageable);
 
     interface ActiveRow {
         UUID getId();
@@ -208,6 +213,10 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
     @Query("select p.id as id, p.entityId as entityId from PageRecord p "
             + "where p.id in :ids and p.kind = PLAYER and p.entityId is not null")
     List<EntityRow> playersBehind(Collection<UUID> ids);
+
+    @Query("select p.id as id, p.entityId as entityId from PageRecord p "
+            + "where p.id in :ids and p.kind = TEAM and p.entityId is not null")
+    List<EntityRow> teamsBehind(Collection<UUID> ids);
 
     Optional<PageRecord> findByCode(String code);
 

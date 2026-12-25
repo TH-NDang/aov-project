@@ -1,6 +1,11 @@
-/* A column for every part of the competition, standing on the hairline of its line. */
+/*
+ * A column for every part of the competition and a line for every hero, its shares as plain numbers. The table reaches
+ * a little past the page on each side, so the ground of a line pointed at runs past its text, which stays level with
+ * the rest of the page.
+ */
 .tn-fact-trends {
-  width: 100%;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
   border-spacing: 0;
   table-layout: fixed;
   color: var(--hub-text-soft);
@@ -12,7 +17,7 @@
   width: 38%;
 }
 .tn-fact-trends thead th {
-  padding: 0 6px 6px;
+  padding: 0 14px 6px;
   font-weight: 600;
   text-align: center;
   vertical-align: bottom;
@@ -24,7 +29,7 @@
   color: var(--hub-text-soft);
 }
 .tn-fact-trends thead a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -35,20 +40,46 @@
   line-height: 16px;
 }
 .tn-fact-trends tbody > tr > * {
-  height: 52px;
-  padding: 0 6px;
-  border-bottom: 1px solid var(--hub-border);
+  height: 48px;
+  padding: 0 14px;
   text-align: center;
-  vertical-align: bottom;
+  vertical-align: middle;
 }
 .tn-fact-trends tbody th {
-  padding: 0;
+  padding: 0 0 0 8px;
   font-weight: 400;
   text-align: left;
+}
+/* A line pointed at lights from end to end, and opens its hero wherever it is pressed. */
+.tn-fact-trends tbody > tr:not(.tn-fact-trends-way) {
+  position: relative;
+}
+.tn-fact-trends tbody > tr:not(.tn-fact-trends-way):hover > * {
+  background-color: var(--hub-hover);
+}
+.tn-fact-trends tbody > tr > :first-child {
+  border-radius: var(--hub-radius-sm) 0 0 var(--hub-radius-sm);
+}
+.tn-fact-trends tbody > tr > :last-child {
+  border-radius: 0 var(--hub-radius-sm) var(--hub-radius-sm) 0;
+}
+.tn-fact-trends tbody th > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--hub-radius-sm);
+}
+.tn-fact-trends tbody th > a:focus-visible {
+  outline: 0;
+}
+.tn-fact-trends tbody th > a:focus-visible::after {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: -2px;
 }
 .tn-fact-trends tbody > .tn-fact-trends-way > th {
   height: 32px;
   padding-bottom: 6px;
+  border-radius: 0;
   color: var(--hub-muted);
   font-size: 13px;
   font-weight: 600;
@@ -61,32 +92,32 @@
   --portrait-radius: 8px;
   display: flex;
   min-width: 0;
-  min-height: 51px;
+  min-height: 48px;
   align-items: center;
   gap: 12px;
   color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
 }
-.tn-fact-trends tbody th > a:hover > span:last-child {
+.tn-fact-trends tbody > tr:hover th > a > span:last-child {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.tn-fact-trends td > span {
-  display: block;
+/* A share takes the pointer for its tip; the last one is bold, a part without the hero is quiet. */
+.tn-fact-trends tbody td > b {
+  position: relative;
+  z-index: 1;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-weight: 500;
 }
-.tn-fact-trends td > i {
-  display: block;
-  width: min(100%, 44px);
-  height: max(2px, var(--share) * 26px);
-  margin-inline: auto;
-  border-radius: 2px 2px 0 0;
-  background: var(--hub-accent);
+.tn-fact-trends tbody td[data-end] > b {
+  color: var(--hub-text);
+  font-weight: 700;
 }
-@media (forced-colors: active) {
-  .tn-fact-trends td > i {
-    forced-color-adjust: none;
-  }
+.tn-fact-trends tbody td[data-none] > b {
+  color: var(--hub-muted);
+  font-weight: 400;
 }
 @media (max-width: 899.98px) {
   .tn-fact-trends thead td {
@@ -94,7 +125,7 @@
   }
   .tn-fact-trends thead th,
   .tn-fact-trends tbody > tr > td {
-    padding-inline: 3px;
+    padding-inline: 7px;
   }
   .tn-fact-trends tbody th > a {
     --portrait: 32px;

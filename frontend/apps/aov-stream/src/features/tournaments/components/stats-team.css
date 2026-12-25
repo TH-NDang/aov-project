@@ -18,3 +18,18 @@
     margin-top: 12px;
   }
 }
+/* The way to the team's games, under its head: one line, not a tab. */
+.tn-club-games-way {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-club-games-way:hover > svg {
+  transform: translateX(2px);
+}

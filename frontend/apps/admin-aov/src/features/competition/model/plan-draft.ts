@@ -52,7 +52,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stri
 
 const INFO_FIELDS = [
   ["circuitPageId", "Hệ thống giải"],
-  ["organizerPageId", "Đơn vị tổ chức"],
+  ["organizerPageId", "Kênh phát sóng"],
   ["timezone", "Múi giờ"],
   ["prizePool", "Quỹ giải thưởng"],
   ["currency", "Tiền tệ"],

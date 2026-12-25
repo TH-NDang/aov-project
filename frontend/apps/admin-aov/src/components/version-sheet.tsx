@@ -1,14 +1,18 @@
+import type { ReactNode } from "react"
 import { History } from "lucide-react"
 import { DropdownMenuItem } from "@aov/ui/components/dropdown-menu"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
 import { cn } from "@aov/ui/lib/utils"
 
-/** What the version list reads of a version: heroes and the four warehouse catalogs share it. */
-export interface VersionRow {
+/** What the version list reads of a version: heroes, the four warehouse catalogs and the game modes share it. */
+interface VersionRow {
   id: string
   revisionNo: number
   state: "DRAFT" | "PUBLISHED" | "DISCARDED"
-  rulesetId: string
+  /** Left out by what does not follow a ruleset, such as a game mode. */
+  rulesetId?: string
+  /** Said under its state, such as when it was saved and why. */
+  detail?: ReactNode
 }
 
 export const VERSION_STATES: Record<VersionRow["state"], string> = {
@@ -98,8 +102,11 @@ export function VersionSheet({
                 <span className={cn("type-label w-8 shrink-0 tabular-nums", checked && "text-primary")}>
                   #{row.revisionNo}
                 </span>
-                <span className={cn("type-body min-w-0 flex-1 truncate", checked && "font-semibold text-primary")}>
-                  {VERSION_STATES[row.state]}
+                <span className="min-w-0 flex-1">
+                  <span className={cn("type-body block truncate", checked && "font-semibold text-primary")}>
+                    {VERSION_STATES[row.state]}
+                  </span>
+                  {row.detail && <span className="type-meta block break-words">{row.detail}</span>}
                 </span>
                 {manyRulesets && (
                   <span className="type-meta shrink-0">

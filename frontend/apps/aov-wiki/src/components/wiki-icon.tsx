@@ -9,6 +9,7 @@ const SECTION_ICONS = {
   home: "family-house",
   hero: "samurai-helmet",
   skin: "robe",
+  ranked: "podium-winner",
   battlePass: "book-cover",
   items: "battle-gear",
   enchantments: "winged-emblem",
@@ -17,9 +18,11 @@ const SECTION_ICONS = {
   builds: "anvil-impact",
   mode: "gamepad",
   map: "compass",
+  gameSettings: "cog",
   updates: "tied-scroll",
   terms: "spell-book",
   video: "clapperboard",
+  officialLinks: "wax-seal",
   skinTier: "rank-3",
 } satisfies Record<string, GameIconName>
 type SectionIcon = keyof typeof SECTION_ICONS
@@ -74,6 +77,13 @@ const PATHS = {
       <path d="m16 16 4 4" />
     </>
   ),
+  /** A magnifier with a plus: opens a picture large. */
+  enlarge: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5M10.5 7.75v5.5M7.75 10.5h5.5" />
+    </>
+  ),
   expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   back: <path d="M20 12H4m6-6-6 6 6 6" />,
@@ -85,6 +95,22 @@ const PATHS = {
   play: <path d="m8 5 11 7-11 7Z" />,
   external: <path d="M14 4h6v6m0-6-9 9m7 1v6H4V6h6" />,
   arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
+  /** One script beside another: a name put into the reader's language. */
+  translated: (
+    <path d="M3 5.5h10M8 3v2.5m2.8 0C9.9 9.7 7.2 12.6 4 14m1.4-5.6C6.6 11 8.8 13 11.4 14M12 20.5l4.5-10 4.5 10M13.4 17.5h6.2" />
+  ),
+  /** An arrow coming down into a tray. */
+  download: <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 15v5h16v-5" />,
+  /** A wrapped box: a code that gives something in the game. */
+  gift: (
+    <>
+      <path d="M3.5 7.5h17V11h-17zM5 11v9h14v-9M12 7.5V20" />
+      <path d="M12 7.5C10.6 4 7 3.4 7 5.6c0 1.5 2.2 1.9 5 1.9 2.8 0 5-.4 5-1.9 0-2.2-3.6-1.6-5 1.9Z" />
+    </>
+  ),
+  headset: (
+    <path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2M4.5 13h3v5.5H6A1.5 1.5 0 0 1 4.5 17ZM19.5 13h-3v5.5H18a1.5 1.5 0 0 0 1.5-1.5ZM17.8 18.5c-.3 1.3-1.6 2-3.3 2H13" />
+  ),
   open: (
     <>
       <path d="M14 4h6v6m0-6-9 9M9 4H4v16h16v-5" />
@@ -149,13 +175,36 @@ const PATHS = {
   ),
   // What unlocks a skill's variant or a hero's form.
   unlock: <path d="M6.5 11h11v9h-11zM9 11V8.2a3 3 0 0 1 5.6-1.5M12 14.5v2" />,
+  /** A closed padlock: what others may see of the reader. */
+  lock: <path d="M6.5 11h11v9h-11zM9 11V8a3 3 0 0 1 6 0v3M12 14.5v2" />,
+  /** A hand-held game pad: the controls. */
+  gamepad: (
+    <>
+      <path d="M7.5 7h9a4.5 4.5 0 0 1 4.4 3.6l1 5a2.6 2.6 0 0 1-4.6 2.2L15.6 16H8.4l-1.7 1.8a2.6 2.6 0 0 1-4.6-2.2l1-5A4.5 4.5 0 0 1 7.5 7Z" />
+      <path d="M8 10v3m-1.5-1.5h3M15.5 10.5v.1M17.5 12.5v.1" />
+    </>
+  ),
+  /** A screen on its stand, a hill on it: the picture the game draws. */
+  screen: (
+    <>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8.5 20h7M12 16v4M6.5 13l3.5-3.5 2.5 2.5 1.5-1.5 3.5 2.5" />
+    </>
+  ),
   chevronRight: <path d="m9.5 7 5 5-5 5" />,
   chevronLeft: <path d="m14.5 7-5 5 5 5" />,
   rows: <path d="M4 7h16M4 12h16M4 17h16" />,
   copy: <path d="M9 9h10v11H9zM6 15H5V4h10v1" />,
+  /** Two links of a chain: the address of a place. */
+  link: (
+    <path d="M10.5 13.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1M13.5 10.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1" />
+  ),
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
-  share: <path d="M4 13v6h16v-6M12 3v12M7.5 7.5 12 3l4.5 4.5" />,
+  /** Passing a link on: a hollow arrow whose tail curves up into its head, as Facebook draws its share button. */
+  share: <path d="M12.5 4 21 12l-8.5 8v-4.5c-3.8 0-6.6 1-8.5 3 .4-5.3 3.6-9 8.5-9.5Z" />,
+  /** Taking something to another page of the Wiki: an arrow out of a tray. */
+  carry: <path d="M4 13v6h16v-6M12 3v12M7.5 7.5 12 3l4.5 4.5" />,
   /** A broom, tilted as if sweeping: handle, binding, a fanned head with bristles. Clears without deleting. */
   broom: (
     <g transform="translate(14.3 10.9) rotate(30) scale(0.9) translate(-12 -12)">

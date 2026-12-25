@@ -1,0 +1,88 @@
+/* The name of a tournament and how it stands, then the event it belongs to at the end of the line. */
+.wsh {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.wsh-logo {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--aov-radius-control);
+}
+
+.wsh-name {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.wsh-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+/* The event and its parts: the one being read is raised, the rest are plain text. */
+.wsh-parts {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 0.125rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.wsh-parts > a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  border-radius: var(--aov-radius-control);
+  padding-inline: 0.75rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.wsh-parts > a:hover {
+  color: var(--foreground);
+}
+
+.wsh-parts > a[aria-current] {
+  background: var(--aov-raised);
+  color: var(--foreground);
+}
+
+.wsh-parts > a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+@media (max-width: 899.98px) {
+  .wsh {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.25rem;
+  }
+
+  /* The name has the first line to itself, how it stands shares the second with the actions. */
+  .wsh-name {
+    display: contents;
+  }
+
+  .wsh-name > h1 {
+    flex: 1 1 calc(100% - 3rem);
+  }
+
+  .wsh-facts {
+    flex: 1 1 0;
+  }
+
+  .wsh-parts {
+    flex-basis: 100%;
+  }
+}

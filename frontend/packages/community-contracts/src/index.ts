@@ -4,7 +4,9 @@ import type { CompetitiveRegion } from "./qualification"
 
 export * from "./pages"
 export * from "./channels"
+export * from "./feed"
 export * from "./competition"
+export * from "./forecasts"
 export * from "./qualification"
 export * from "./match-titles"
 export * from "./stage-legs"
@@ -14,6 +16,9 @@ export * from "./references"
 export * from "./translation"
 export * from "./live-chat"
 export * from "./broadcast-follow"
+export * from "./post-subjects"
+export * from "./source-corrections"
+export * from "./tier-points"
 export type Selection = { id?: string | null; name?: string | null }
 /** `PARTIAL`: the source showed part of a loadout, so entries may be incomplete or lack an exact name. */
 export type ObservationStatus = "UNKNOWN" | "NOT_SHOWN" | "PARTIAL" | "KNOWN"
@@ -147,11 +152,19 @@ export type RosterMembershipContent = {
   note?: string | null
   /** The team's captain in this tournament; absent means no. */
   captain?: boolean | null
+  /**
+   * The name the player went by in this tournament where it is not their nickname: the tournament and its games show
+   * it, the player's own page keeps the nickname.
+   */
+  shownName?: string | null
 }
 export type TournamentTier = "S" | "A" | "B" | "C" | "D" | "UNKNOWN"
-export type CompetitionType = "LEAGUE" | "CUP" | "QUALIFIER" | "SHOWMATCH" | "OTHER" | "UNKNOWN"
+export type CompetitionType = "LEAGUE" | "CUP" | "QUALIFIER" | "SHOWMATCH" | "SOLO" | "OTHER" | "UNKNOWN"
 export type VenueMode = "ONLINE" | "OFFLINE" | "HYBRID" | "UNKNOWN"
-export type TournamentStatus = "UPCOMING" | "ONGOING" | "FINISHED" | "ANNOUNCED" | "UNKNOWN"
+/** `CANCELLED` is an event called off, before its start or on its way: its results stay, and nobody won it. */
+export type TournamentStatus = "UPCOMING" | "ONGOING" | "FINISHED" | "CANCELLED" | "ANNOUNCED" | "UNKNOWN"
+/** A tier an editor holds against the points, with the reason readers are told (ADR-078). */
+export type TierPin = { tier: Exclude<TournamentTier, "UNKNOWN">; reason: string }
 export type ResultVerification =
   "PRIMARY" | "SECONDARY_CORROBORATED" | "SECONDARY_CAPTURE" | "SECONDARY_PRESS_ONLY" | "UNVERIFIED"
 export type TournamentResult = {
@@ -195,9 +208,13 @@ export type CrewMember = { pageId: string; role: BroadcastRole }
 export type StaffMember = { teamId: string; pageId: string; role: StaffRole; title?: string | null }
 export type TournamentLink = { label: string; url: string }
 export type TournamentStats = { tournamentId: string; teams: number; matches: number; played: number }
+/** The parts a tournament's recording is measured by. */
+export type RecordedPart = "result" | "picks" | "players" | "mvp" | "spells" | "enchantments" | "arcana" | "items"
 /**
- * How much of a tournament's games is recorded: the games there are, those a score tells of that have no record, and
- * for each part the games that have it whole. `changed` games were edited since they were published.
+ * How much of a tournament's games is recorded: the games there are and those a score tells of that have no record.
+ * Each part sums how much of it every game holds, from 0 to 1 (nine players of ten count 0.9); `due` says of how many
+ * games it is counted, since a game whose broadcast is gone is not asked for what only a video shows. `changed` games
+ * were edited since they were published.
  */
 export type TournamentRecording = {
   tournamentId: string
@@ -205,15 +222,8 @@ export type TournamentRecording = {
   missing: number
   published: number
   changed: number
-  result: number
-  picks: number
-  players: number
-  mvp: number
-  spells: number
-  enchantments: number
-  arcana: number
-  items: number
-}
+  due: Record<RecordedPart, number>
+} & Record<RecordedPart, number>
 export type TournamentContent = {
   code: string
   name: string
@@ -228,7 +238,9 @@ export type TournamentContent = {
   logoDarkUrl?: string | null
   /** The wide picture at the top of its page, such as the event's key art; without it the circuit's cover stands in. */
   coverUrl?: string | null
+  /** Worked out from the points of the event once it has begun (`CompetitionView.tierAssessment`), unless pinned. */
   tier?: TournamentTier
+  tierPin?: TierPin | null
   competitionType?: CompetitionType
   venueMode?: VenueMode
   status?: TournamentStatus
@@ -243,6 +255,11 @@ export type TournamentContent = {
   broadcast?: CrewMember[]
   /** The staff of each team at this tournament. */
   staff?: StaffMember[]
+  /**
+   * The broadcasts are no longer online, hidden or deleted by the channel that streamed them: what only a video shows
+   * of a game without a video of its own stays unknown and is not asked for. Only `true` is kept.
+   */
+  videosLost?: boolean | null
 }
 /** A part of a main event as a tab or a list line shows it; opening the part reads its full record. */
 export type TournamentPart = {
@@ -285,6 +302,28 @@ export type SeriesContent = {
  * `sourceUrl` stays the video of the organizer's own channel: every video second recorded for a game is a second of it.
  */
 export type VideoLink = { url: string; label?: string | null }
+/** `TEAMS_SWAPPED`: the heroes of the two teams stand under each other's name. `OTHER` is told by the note. */
+export type SourceFault = "TEAMS_SWAPPED" | "PICK" | "BAN" | "OTHER"
+/**
+ * A point on which a page the game was taken from, such as its Liquipedia page, is wrong; the game itself holds what is
+ * right. For a pick or a ban of `teamId`, `written` is the hero the source names, absent when it leaves the turn out,
+ * and `correct` the one of the game, absent when nobody knows it. `evidenceUrl` is the video that shows it.
+ * `unsettled` marks a pick or a ban that breaks the rules of the match while no video is left to tell what is right: the
+ * game keeps it as the source writes it, the note says why, and no statistic counts it.
+ */
+export type SourceCorrection = {
+  sourceUrl: string
+  fault: SourceFault
+  teamId?: string | null
+  written?: Selection | null
+  correct?: Selection | null
+  evidenceUrl?: string | null
+  evidenceSecond?: number | null
+  /** yyyy-mm-dd: the day somebody compared the source with the game. */
+  checkedOn?: string | null
+  note?: string | null
+  unsettled?: boolean | null
+}
 export type SeriesResult = {
   scoreA: number
   scoreB: number
@@ -526,6 +565,8 @@ export type GameContent = {
   mvpPlayerId?: string | null
   /** Videos of the game besides `sourceUrl`; no time of the game refers to them. */
   otherVideos?: VideoLink[]
+  /** The points on which a page the game was taken from is wrong. */
+  sourceCorrections?: SourceCorrection[]
 }
 export type DocumentView<T> = {
   id: string
@@ -624,6 +665,11 @@ export type Reference = {
    * else and in snapshots kept before 11/12/2026.
    */
   stats?: ReferenceStat[]
+  /**
+   * The code of the patch that took an item, arcana, emblem or spell out of the game (ADR-065). Only a game without a
+   * patch is offered such an entry; absent for everything still in the game.
+   */
+  removedInPatch?: string | null
 }
 /** What one arcana gives of a stat: the wiki's stat code, the figure, and its unit where the wiki gives one. */
 export type ReferenceStat = { key: string; value: number; unit?: string | null }
@@ -680,4 +726,6 @@ export type PublishedGame = {
    * the games of its match list it; other lists and the statistics wait for the last pick.
    */
   drafting?: boolean
+  /** The names players went by in the tournament, by player id, where those are not their nicknames. */
+  shownNames?: Record<string, string>
 }

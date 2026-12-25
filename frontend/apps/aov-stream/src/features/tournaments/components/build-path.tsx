@@ -7,6 +7,7 @@ import { clock, referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament
 import { BuildItem } from "./build-item"
 import "./build-path.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { Tip } from "../../../components/stream-tip"
 
 /** A bar that ends past this share of the game says where it went inside itself. */
 const LABEL_INSIDE = 0.8
@@ -124,7 +125,9 @@ function PathBars({
             <li key={at} data-kind={barKind(step)}>
               <span className="tn-path-num">{at + 1}</span>
               <BuildItem catalog={catalog} built={step} fate={step.fate} />
-              <b title={name}>{name}</b>
+              <Tip label={name} cut>
+                <b>{name}</b>
+              </Tip>
               <span className="sr-only">
                 {[clock(step.atSeconds ?? 0), step.protective && text("bảo hộ", "protective"), tier, fate, lineage]
                   .filter(Boolean)

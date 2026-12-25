@@ -21,7 +21,7 @@
   color: var(--aov-text);
 }
 .wiki-skill-videos h3 svg {
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 .wiki-skill-videos h3 small {
   font: var(--wiki-type-meta);
@@ -79,7 +79,7 @@
   --wiki-video-thumb-shape: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
   --wiki-video-thumb-radius: 0;
   display: block;
-  padding: 1.5px;
+  padding: 1px;
   background: var(--wiki-frame-rim);
   clip-path: var(--wiki-video-thumb-shape);
   transition: background 140ms ease-out;
@@ -97,7 +97,4 @@
   padding: 0;
   background: none;
   cursor: pointer;
-}
-.wiki-handbook-compact .wiki-skill-video-shortcut {
-  min-height: 36px;
 }

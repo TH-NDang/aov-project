@@ -56,11 +56,19 @@ class WordsTest(unittest.TestCase):
         self.assertEqual(end_stats.gold_of("28.337"), 28337)
         self.assertEqual(end_stats.gold_of("46.2k"), 46200)
 
+    def test_gold_no_team_ends_a_game_with_is_a_misread(self):
+        for text in ("0", "500", "5000", "8.8k", "646,257"):
+            self.assertIsNone(end_stats.gold_of(text), text)
+
     def test_a_player_s_kda_is_read_with_the_letters_a_screen_s_digits_are_taken_for(self):
         self.assertEqual(end_stats.kda_of("VILLING S/1/2"), ((5, 1, 2), "VILLING"))
 
     def test_a_frame_without_the_words_is_no_screen(self):
         self.assertIsNone(end_stats.read([line("ADONIS 0/3/4", 250, 300)]))
+
+    def test_the_k_of_k_d_a_read_as_an_r_or_a_w_still_makes_the_word(self):
+        self.assertEqual(end_stats.word_of("R/D/A"), "kda")
+        self.assertEqual(end_stats.word_of("W/D/A"), "kda")
 
 
 class ReadTest(unittest.TestCase):
@@ -111,6 +119,11 @@ class ScreenTest(unittest.TestCase):
         zet = next(p for p in result["players"] if p["playerId"] == "r2")
         self.assertEqual((zet["side"], zet["kills"], zet["assists"], zet["damageDealt"]), ("RED", 0, 8, 112000))
 
+    def test_the_frames_give_each_side_its_towers_and_objectives(self):
+        result = self.settle(screen(), screen())
+        self.assertEqual((result["sides"]["BLUE"]["towers"], result["sides"]["RED"]["towers"]), (5, 8))
+        self.assertEqual(result["sides"]["BLUE"]["dragons"], 2)
+
     def test_one_name_read_badly_names_the_one_seated_player_left(self):
         left = [("ADONIS", (0, 3, 4), "27k", "54k"), ("VXQQW", (5, 1, 2), "81k", "94k")] + LEFT[2:]
         s = end_stats.Screen(PEOPLE, {"BLUE": [f"b{i}" for i in range(5)]})
@@ -155,6 +168,133 @@ class ScreenTest(unittest.TestCase):
             TEAMS[1]["K/D/A"] = saved
         self.assertIsNone(result["sides"]["BLUE"]["kills"])
         self.assertTrue(all(p["kills"] is None for p in result["players"]))
+
+
+# A broadcast's own table: VICTORY and DEFEAT, then two columns of five players, a page of K/D/A and gold and a page of
+# damage in full.
+TABLE_LEFT = [("IB.Racha", (0, 4, 4), 4692, 41870, 95458), ("IB.Qwerty", (0, 3, 2), 6383, 28143, 40990),
+              ("IB.Hgg", (1, 3, 4), 6387, 60702, 39762), ("IB.sharif", (2, 1, 2), 7017, 49392, 39773),
+              ("IB.Tennz", (3, 3, 0), 7120, 34636, 65985)]
+TABLE_RIGHT = [("ST.iZK", (1, 0, 12), 6047, 26752, 42573), ("ST.TNTX", (2, 2, 8), 7562, 69374, 66710),
+               ("ST.ChweG", (0, 3, 5), 7211, 51956, 32327), ("ST.Nunewz", (3, 1, 6), 8702, 41227, 47783),
+               ("ST.Diablo", (8, 0, 5), 9544, 96562, 23504)]
+TABLE_PEOPLE = {"BLUE": [{"id": f"b{i}", "name": p[0].split(".")[1], "names": []} for i, p in enumerate(TABLE_LEFT)],
+                "RED": [{"id": f"r{i}", "name": p[0].split(".")[1], "names": []} for i, p in enumerate(TABLE_RIGHT)]}
+# Where each column's names and numbers start, and the height of the first row.
+TABLE_X = ((466, 648, 626, 781), (1257, 1440, 1414, 1574))
+TABLE_ROW, TABLE_PITCH = 305, 113
+
+
+def banner():
+    return [line("VICTORY", 304, 127, 240, 40), line("DEFEAT", 1368, 128, 170, 40), line("MATCH 12 | GAME 1", 835, 200)]
+
+
+def kda_page(left=TABLE_LEFT, right=TABLE_RIGHT, extra=()):
+    """The lines of the first page: each row's name, and its K/D/A and gold read whole and in a tile."""
+    lines = banner()
+    for players, (name_x, start, _, _) in zip((left, right), TABLE_X):
+        for i, (name, kda, gold, _, _) in enumerate(players):
+            y = TABLE_ROW + TABLE_PITCH * i
+            lines.append(line(name, name_x, y, 120, 26))
+            text = " / ".join(map(str, kda + (gold,)))
+            lines += [line(text, start, y - 4, 160, 26), line(text, start + 2, y - 3, 158, 26)]
+    return lines + list(extra)
+
+
+def damage_page(left=TABLE_LEFT, right=TABLE_RIGHT, extra=()):
+    """The lines of the second page: each row's name, under it the damage dealt and taken and the team fights."""
+    lines = banner()
+    for players, (name_x, _, taken_x, fights_x) in zip((left, right), TABLE_X):
+        for i, (name, _, _, dealt, taken) in enumerate(players):
+            y = TABLE_ROW + TABLE_PITCH * i
+            lines.append(line(name, name_x, y, 120, 26))
+            for x, value in ((name_x, dealt), (taken_x, taken)):
+                lines += [line(str(value), x, y + 24, 80, 26), line(str(value), x + 1, y + 25, 80, 26)]
+            lines += [line("4", fights_x, y + 24, 14, 26), line("19.5 %", name_x + 30, y + 60, 70, 22)]
+    return lines + list(extra)
+
+
+class TableTest(unittest.TestCase):
+    def test_the_first_page_gives_each_player_k_d_a_and_gold(self):
+        reading = end_stats.read(kda_page())
+        self.assertEqual(reading["shows"], ("kda", "gold"))
+        self.assertEqual([(p["name"], p["kda"], p["gold"]) for p in reading["players"][:2]],
+                         [("IB.Racha", (0, 4, 4), 4692), ("IB.Qwerty", (0, 3, 2), 6383)])
+        self.assertEqual(reading["players"][9]["kda"], (8, 0, 5))
+
+    def test_a_read_that_lost_a_slash_still_counts(self):
+        self.assertEqual(end_stats.kda_gold_of("LNXFimAAR 0 5 / 3 / 9229"), ((0, 5, 3, 9229), "LNXFimAAR"))
+        self.assertIsNone(end_stats.kda_gold_of("0 5 3 / 9229"))
+
+    def test_a_zero_run_into_the_next_count_is_two_counts(self):
+        self.assertEqual(end_stats.kda_gold_of("01/1/7020"), ((0, 1, 1, 7020), ""))
+        self.assertEqual(end_stats.kda_gold_of("10 / 0 / 5 / 6047"), ((10, 0, 5, 6047), ""))
+
+    def test_a_read_that_starts_after_the_column_lost_its_first_number(self):
+        y = TABLE_ROW + TABLE_PITCH * 3
+        shifted = [line("1 1 / 6 / 8702", 1460, y - 4, 140, 26), line("1 1 / 6 / 8702", 1461, y - 4, 140, 26)]
+        right = TABLE_RIGHT[:3] + [("ST.Nunewz", (3, 1, 6), 8702, 0, 0)] + TABLE_RIGHT[4:]
+        lines = [l for l in kda_page(right=right) if not (l.box[0] >= 1440 and abs(l.box[1] - (y - 4)) < 3)]
+        reading = end_stats.read(lines + shifted)
+        self.assertIsNone(reading["players"][8]["kda"])
+
+    def test_a_read_that_starts_a_little_before_the_column_still_counts(self):
+        y = TABLE_ROW + TABLE_PITCH * 4
+        lines = [l for l in kda_page() if not (l.box[0] in (648, 650) and abs(l.box[1] - (y - 4)) < 3)]
+        early = [line("3 3 / 0 / 7120", 625, y - 4, 180, 26), line("IB.Tennz 3 / 3 / 0 / 7120", 463, y - 4, 330, 26)]
+        self.assertEqual(end_stats.read(lines + early)["players"][4]["kda"], (3, 3, 0))
+
+    def test_the_second_page_gives_the_damage_dealt_left_of_the_damage_taken(self):
+        reading = end_stats.read(damage_page())
+        self.assertEqual(reading["shows"], ("dealt", "taken"))
+        self.assertEqual([(p["name"], p["dealt"], p["taken"]) for p in reading["players"][:1]],
+                         [("IB.Racha", 41870, 95458)])
+        self.assertEqual(reading["players"][9]["dealt"], 96562)
+
+    def test_a_number_under_the_table_is_not_a_row(self):
+        reading = end_stats.read(damage_page(extra=[line("2026", 1228, 1012, 60, 26)]))
+        self.assertEqual(reading["players"][4]["taken"], 65985)
+
+    def test_rows_without_the_banner_are_no_table(self):
+        self.assertIsNone(end_stats.read(kda_page()[3:]))
+
+
+class TableScreenTest(unittest.TestCase):
+    def settle(self, *frames):
+        s = end_stats.Screen(TABLE_PEOPLE)
+        for lines in frames:
+            s.add(end_stats.read(lines))
+        return s, s.result()
+
+    def test_each_page_settles_over_its_own_frames(self):
+        _, result = self.settle(kda_page(), kda_page(), damage_page())
+        racha = next(p for p in result["players"] if p["playerId"] == "b0")
+        self.assertEqual((racha["kills"], racha["deaths"], racha["assists"], racha["gold"], racha["damageDealt"],
+                          racha["damageTaken"]), (0, 4, 4, 4692, 41870, 95458))
+
+    def test_a_team_s_k_d_a_is_its_players_sum(self):
+        _, result = self.settle(kda_page(), damage_page())
+        self.assertEqual((result["sides"]["BLUE"]["kills"], result["sides"]["BLUE"]["deaths"]), (6, 14))
+        self.assertEqual(result["sides"]["RED"]["assists"], 36)
+        self.assertIsNone(result["sides"]["RED"]["gold"])
+
+    def test_teams_whose_k_d_a_do_not_mirror_lose_them(self):
+        left = [("IB.Racha", (1, 4, 4), 4692, 41870, 95458)] + TABLE_LEFT[1:]
+        _, result = self.settle(kda_page(left=left), damage_page())
+        self.assertIsNone(result["sides"]["BLUE"]["kills"])
+        self.assertTrue(all(p["kills"] is None for p in result["players"]))
+        self.assertEqual(next(p for p in result["players"] if p["playerId"] == "b0")["gold"], 4692)
+
+    def test_the_screen_is_whole_once_both_pages_showed(self):
+        s, _ = self.settle(kda_page(), kda_page())
+        self.assertFalse(s.whole())
+        s.add(end_stats.read(damage_page()))
+        self.assertTrue(s.whole())
+
+    def test_a_stats_screen_is_whole_at_once(self):
+        s = end_stats.Screen(PEOPLE)
+        s.add(end_stats.read(screen()))
+        self.assertTrue(s.whole())
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ import {
   type StaffMember,
   type TournamentContent,
 } from "@aov/community-contracts"
-import { ArrowDown, ArrowUp, Crown, Ellipsis, Pencil, Plus, Ticket, Trash2, UserRoundPlus, Users } from "lucide-react"
+import { ArrowDown, ArrowUp, Crown, Ellipsis, Pencil, Plus, Ticket, Trash2, UserRoundPlus } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import {
   DropdownMenu,
@@ -25,6 +25,7 @@ import { TeamRecordSheet } from "@/features/tournaments/components/team-record-s
 import { PersonChip, type KnownPeople } from "@/features/tournaments/components/crew-people"
 import { staffOfTeam } from "@/features/tournaments/model/crew-model"
 import { FillMissingRosters } from "./missing-rosters"
+import { CountedFilter, ListBar } from "../schedule/schedule-toolbar"
 import { PlayerName, TeamName } from "../peek/competitor-peek"
 import { ENTRY_STATUS_LABELS } from "../peek/peek-model"
 import { rosterBoard, rosterOrder } from "./model"
@@ -33,7 +34,7 @@ import { AddTeamsSheet, EntrantSheet } from "./entrant-sheet"
 import { EntryDrawFields } from "./entry-draw-fields"
 import { EntrySourceField } from "./entry-source-field"
 import { berthSources } from "./qualification-model"
-import { Chip, Panel, type Workspace } from "./parts"
+import { Chip, type Workspace } from "./parts"
 import { useRosterPlayers } from "./use-roster-players"
 import { LANE_LABELS } from "@/lib/lanes"
 
@@ -60,7 +61,7 @@ function Starter({ lane, rows, names }: { lane: Lane; rows: RosterMembershipCont
       </div>
     )
   return (
-    <div className="flex min-h-12 min-w-0 flex-col justify-center gap-1.5 rounded-md border bg-background px-2.5 py-1.5">
+    <div className="flex min-h-12 min-w-0 flex-col justify-center gap-1.5 rounded-md bg-card px-2.5 py-1.5">
       {rows.map((row) => {
         const nickname = nicknameOf(names, row.playerId)
         return (
@@ -197,32 +198,30 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
 
   return (
     <div className="space-y-4">
-      {ws.loaded && missing > 0 && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-(--aov-warning-soft) px-3.5 py-2">
-          <span className="type-body">{missing} đội chưa có đội hình</span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-pressed={missingOnly}
-            onClick={() => setMissingOnly(!missingOnly)}
-          >
-            {missingOnly ? "Xem tất cả đội" : "Chỉ xem các đội này"}
-          </Button>
-          {ws.canEdit && missingIds.length > 0 && <FillMissingRosters ws={ws} teamIds={missingIds} />}
-        </div>
-      )}
-      <Panel
-        title="Đội tham dự"
-        icon={Users}
-        action={
-          ws.canEdit && (
-            <Button type="button" variant="outline" size="sm" onClick={() => setAdding(true)}>
-              <Plus aria-hidden /> Thêm đội
-            </Button>
+      <ListBar
+        filters={
+          ws.loaded &&
+          missing > 0 && (
+            <CountedFilter
+              label="Lọc đội"
+              value={missingOnly ? "NO_ROSTER" : "ALL"}
+              options={[
+                { value: "ALL", label: "Mọi đội", count: ws.plan.entrants.length },
+                { value: "NO_ROSTER", label: "Chưa có đội hình", count: missing },
+              ]}
+              onPick={(value) => setMissingOnly(value === "NO_ROSTER")}
+            />
           )
         }
       >
+        {ws.canEdit && ws.loaded && missingIds.length > 0 && <FillMissingRosters ws={ws} teamIds={missingIds} />}
+        {ws.canEdit && (
+          <Button type="button" variant="outline" onClick={() => setAdding(true)}>
+            <Plus aria-hidden /> Thêm đội
+          </Button>
+        )}
+      </ListBar>
+      <div className="border-t">
         {shown.map((entry) => {
           const view = ws.team(entry.teamId)
           const rows = rostersOf(entry.teamId)
@@ -235,10 +234,7 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
               key={entry.teamId}
               id={`entrant-${entry.teamId}`}
               aria-label={view.name}
-              className={cn(
-                "scroll-mt-24 border-b px-4 py-3 last:border-b-0",
-                landing === entry.teamId && "bg-(--aov-accent-soft)",
-              )}
+              className={cn("scroll-mt-24 border-b py-4", landing === entry.teamId && "bg-(--aov-accent-soft)")}
             >
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <span className="type-meta w-4 text-right">{ws.plan.entrants.indexOf(entry) + 1}</span>
@@ -333,13 +329,11 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
             </section>
           )
         })}
-        {!ws.plan.entrants.length && <p className="type-body px-4 py-6 text-muted-foreground">Chưa có đội tham dự.</p>}
+        {!ws.plan.entrants.length && <p className="type-body py-6 text-muted-foreground">Chưa có đội tham dự.</p>}
         {rosterPlayers.isError && (
-          <p className="type-meta border-t px-4 py-2">
-            Chưa tải được tên tuyển thủ. Mở "Sửa đội hình" để xem chi tiết.
-          </p>
+          <p className="type-meta py-2">Chưa tải được tên tuyển thủ. Mở "Sửa đội hình" để xem chi tiết.</p>
         )}
-      </Panel>
+      </div>
       {recordTeam && (
         <TeamRecordSheet
           teamId={recordTeam}

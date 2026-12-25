@@ -7,6 +7,7 @@ import {
 } from "@aov/ui/components/public-overlay"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { useRestOpen } from "../../../lib/use-rest-open"
 import "./choice-menu.css"
 
 export type MenuChoice<Key extends string | null> = {
@@ -22,7 +23,7 @@ export type MenuChoice<Key extends string | null> = {
 
 /**
  * The choice of one of many behind `children`, the button that names the one in use: a menu under it, or a sheet on
- * phones.
+ * phones. On a wide screen a mouse resting on the button opens the menu without a press.
  */
 export function ChoiceMenu<Key extends string | null>({
   title,
@@ -44,16 +45,23 @@ export function ChoiceMenu<Key extends string | null>({
   children: ReactElement
 }) {
   const { text } = useStreamLocale()
+  const rest = useRestOpen()
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
+    <DropdownMenu modal={false} open={rest.open} onOpenChange={rest.onOpenChange}>
+      <DropdownMenuTrigger asChild {...rest.trigger}>
+        {children}
+      </DropdownMenuTrigger>
       <DropdownMenuContent
         align={align}
         sideOffset={6}
         collisionPadding={12}
         className="hub-popover tn-choice-menu"
         drawerTitle={title}
-        onCloseAutoFocus={onCloseAutoFocus}
+        {...rest.content}
+        onCloseAutoFocus={(event) => {
+          rest.content.onCloseAutoFocus(event)
+          if (!event.defaultPrevented) onCloseAutoFocus?.(event)
+        }}
       >
         {choices.map(({ key, name, mark, note, part }) => (
           <DropdownMenuItem key={key ?? ""} className="hub-menu-item" onSelect={() => onChoose(key)}>

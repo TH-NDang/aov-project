@@ -16,8 +16,8 @@ import type {
   RecordLifecycleState,
   SeriesContent,
   TeamContent,
+  TierRule,
   TournamentContent,
-  TournamentFacets,
   TournamentPart,
   TournamentRecording,
   TournamentStats,
@@ -103,6 +103,8 @@ export const tournamentKeys = {
   stats: (actorKey: string) => [...all, "tournament-stats", actorKey] as const,
   /** How much of each tournament's games is recorded. */
   recording: (actorKey: string) => [...all, "tournament-recording", actorKey] as const,
+  /** Every rule tiers were worked out by. */
+  tierRules: (actorKey: string) => [...all, "tier-rules", actorKey] as const,
   /** The uploads of an organizer's YouTube channel read back past one match day, for the Shorts of its fights. */
   organizerChannel: (pageId: string, day: number | null) => [...all, "organizer-channel", pageId, day] as const,
   /** The organizer's page as readers see it, for the channels it links. */
@@ -139,17 +141,8 @@ export const tournamentKeys = {
       scope?.patchVariantId ?? "",
       !!scope?.includeUnscoped,
     ] as const,
-  hub: (
-    actorKey: string,
-    search: string,
-    filters: { status: string; tier: string; region: string; year: string },
-    layout: string,
-  ) => [...all, "hub", actorKey, search, filters.status, filters.tier, filters.region, filters.year, layout] as const,
-  hubFacets: (
-    actorKey: string,
-    search: string,
-    filters: { status: string; tier: string; region: string; year: string },
-  ) => [...all, "hub-facets", actorKey, search, filters.status, filters.tier, filters.region, filters.year] as const,
+  /** Every tournament that is not a part of another, in the order of the hub. */
+  mainEvents: (actorKey: string) => [...all, "main-events", actorKey] as const,
   /** The parts of one main event, or of every event with "every". */
   parts: (actorKey: string, mainEventId: string) => [...all, "parts", actorKey, mainEventId] as const,
   /** The parts of the tournament open in the registry editor, to tell whether it may become a part itself. */
@@ -157,7 +150,7 @@ export const tournamentKeys = {
   picker: (kind: RankedKind, search: string, context?: PickerContext) =>
     [...all, "picker", kind, search, context ?? null] as const,
   pickerSelected: (kind: RankedKind, id: string | null | undefined) => [...all, "picker-selected", kind, id] as const,
-  /** Text that names someone no link names yet, one kind per tab; read again after every tournament write. */
+  /** Text that names someone no link names yet, by kind; read again after every tournament write. */
   linkReview: (actorKey: string, kind: LinkMentionKind) => [...all, "link-review", actorKey, kind] as const,
   linkReviewFacets: (actorKey: string) => [...all, "link-review-facets", actorKey] as const,
   trash: (actorKey: string, kind: RecordKind) => [...all, "trash", actorKey, kind] as const,
@@ -177,7 +170,7 @@ export const exceptDeletionImpact = ({ queryKey }: { queryKey: readonly unknown[
   queryKey[2] !== "deletion-impact"
 
 /** Seasons and patches the Wiki offers for one market, to scope a game to its gameplay version. */
-export type CatalogContext = {
+type CatalogContext = {
   seasons: {
     id: string
     name: string
@@ -194,23 +187,8 @@ export async function fetchCatalogContext(region: string, locale: string, signal
 }
 
 export type TournamentSort = "RECENT" | "STATUS" | "NAME"
-/** MAIN keeps a list to main events; each then also answers to the names of its parts. */
+/** MAIN keeps a list to main events. */
 export type TournamentLevel = "ALL" | "MAIN"
-export type TournamentFilters = {
-  q?: string
-  level?: TournamentLevel
-  status?: string
-  tier?: string
-  region?: string
-  year?: string
-  /** Regions whose name holds the search, so that typing a place still finds its tournaments. */
-  alsoRegions?: string[]
-  sort?: TournamentSort
-  teamId?: string
-  playerId?: string
-  page?: number
-  size?: number
-}
 /** What a picker was opened in: rows belonging to it come first. */
 /** What a merge moved from the merged profile to the one that stays. */
 export type PlayerMergeResult = {
@@ -259,7 +237,15 @@ export function createTournamentApi(request: Request = communityRequest) {
       kind: K,
       signal?: AbortSignal,
       filters?:
-        string | { tournamentId?: string; teamId?: string; playerId?: string; state?: "ACTIVE" | "DELETED" | "ALL" },
+        | string
+        | {
+            tournamentId?: string
+            teamId?: string
+            playerId?: string
+            state?: "ACTIVE" | "DELETED" | "ALL"
+            level?: TournamentLevel
+            sort?: TournamentSort
+          },
     ): Promise<DocumentView<TournamentRecords[K]>[]> {
       const rows: DocumentView<TournamentRecords[K]>[] = []
       for (let page = 0; page < 100; page++) {
@@ -277,22 +263,18 @@ export function createTournamentApi(request: Request = communityRequest) {
       throw new Error("Danh sách quá lớn. Hãy thu hẹp phạm vi trước khi tải lại.")
     },
     tournamentStats: (signal?: AbortSignal) => request<TournamentStats[]>("/admin/tournaments/stats", { signal }),
+    /** The rule in force first. */
+    tierRules: (signal?: AbortSignal) => request<TierRule[]>("/admin/tournament-tiers/rules", { signal }),
     tournamentRecording: (signal?: AbortSignal) =>
       request<TournamentRecording[]>("/admin/tournaments/recording", { signal }),
-    /** What each filter can still find beside the search and the other filters. */
-    tournamentFacets: (
-      filters: Pick<TournamentFilters, "q" | "level" | "status" | "tier" | "region" | "year" | "alsoRegions"> = {},
-      signal?: AbortSignal,
-    ) => request<TournamentFacets>(withQuery("/admin/tournaments/facets", filters), { signal }),
     /** The parts of one main event, or every part when none is named, each event's parts in playing order. */
     tournamentParts: (mainEventId?: string, signal?: AbortSignal) =>
       request<TournamentPart[]>(withQuery("/admin/tournaments/parts", { parentId: mainEventId }), { signal }),
-    /** One page of tournaments in the server's order, with every filter applied there. */
-    searchTournaments: (filters: TournamentFilters, signal?: AbortSignal) =>
-      request<PageSlice<DocumentView<TournamentContent>>>(
-        `/admin/tournaments?${searchParams({ size: 30, ...filters })}`,
-        { signal },
-      ),
+    /** The first page of the tournaments a team was entered in. */
+    tournamentsOfTeam: (teamId: string, signal?: AbortSignal) =>
+      request<PageSlice<DocumentView<TournamentContent>>>(withQuery("/admin/tournaments", { size: 30, teamId }), {
+        signal,
+      }),
     /** One page for a picker. Asks for no order of its own: the default puts what is recent and relevant first. */
     pick: <K extends RankedKind>(
       kind: K,
@@ -342,9 +324,17 @@ export function createTournamentApi(request: Request = communityRequest) {
       send<DocumentView<GameContent>>(`/admin/games/${entry.id}/publish`, "POST", { version: entry.version }),
     withdraw: (entry: DocumentView<GameContent>) =>
       send<DocumentView<GameContent>>(`/admin/games/${entry.id}/withdraw`, "POST", { version: entry.version }),
-    /** One page of the text still waiting for a link, of one kind, in the order the server keeps. */
-    linkReview: (kind: LinkMentionKind, page = 0, signal?: AbortSignal) =>
-      request<PageSlice<LinkMention>>(withQuery("/admin/link-review", { kind, page, size: 50 }), { signal }),
+    /** Every text of a kind still waiting for a link, for the work that gathers them by name. */
+    linkReview: async (kind: LinkMentionKind, signal?: AbortSignal) => {
+      const rows: LinkMention[] = []
+      for (let page = 0; ; page++) {
+        const slice = await request<PageSlice<LinkMention>>(withQuery("/admin/link-review", { kind, page, size: 50 }), {
+          signal,
+        })
+        rows.push(...slice.items)
+        if (!slice.items.length || rows.length >= slice.totalElements) return rows
+      }
+    },
     /** How many rows each kind has, those with none included. */
     linkReviewFacets: (signal?: AbortSignal) => request<LinkMentionCount[]>("/admin/link-review/facets", { signal }),
     /** The role last recorded for each item, for the hero first and else for any hero. */

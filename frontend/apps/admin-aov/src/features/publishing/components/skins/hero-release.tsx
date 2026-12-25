@@ -26,7 +26,7 @@ export function useHeroReleases(heroId?: string) {
 }
 
 /** Marks a release checked against its sources, or sends it back to wait, and refreshes every release read. */
-export function useReleaseReview(subject: string) {
+function useReleaseReview(subject: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ value, reviewed }: { value: ReleaseDate; reviewed: boolean }) =>
@@ -37,7 +37,7 @@ export function useReleaseReview(subject: string) {
 }
 
 /** Whether an editor has checked the date against its sources, with who-knows-when on hover. */
-export function ReleaseReviewMark({ value }: { value: ReleaseDate }) {
+function ReleaseReviewMark({ value }: { value: ReleaseDate }) {
   if (!value.reviewedAt) return <span className="rel-mark rel-mark-pending">Chờ duyệt</span>
   return (
     <span className="rel-mark rel-mark-reviewed">
@@ -123,35 +123,37 @@ export function ReleaseDateEditor({
             {releases.isError ? "Chưa tải được ngày ra mắt." : "Chưa có ngày ra mắt ở Việt Nam."}
           </span>
         )}
-        {canWrite && value && (
-          <Button
-            type="button"
-            variant={value.reviewedAt ? "ghost" : "outline"}
-            size="sm"
-            className="h-7 px-2"
-            disabled={review.isPending}
-            title={value.reviewedAt ? "Đưa về chờ duyệt" : "Đã đối chiếu ngày với nguồn"}
-            onClick={() => review.mutate({ value, reviewed: !value.reviewedAt })}
-          >
-            {value.reviewedAt ? <Undo2 className="size-3.5" /> : <Check className="size-3.5" />}
-            {value.reviewedAt ? "Bỏ duyệt" : "Duyệt"}
-          </Button>
-        )}
-        {canWrite && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-7 shrink-0"
-            aria-label={`Chỉnh sửa ngày ra mắt của ${subject}`}
-            title={`Chỉnh sửa ngày ra mắt của ${subject}`}
-            data-direct-edit
-            disabled={releases.isPending}
-            onClick={() => setEditing(true)}
-          >
-            <Pencil className="size-3.5" />
-          </Button>
-        )}
+        <span className="rel-line-actions">
+          {canWrite && value && (
+            <Button
+              type="button"
+              variant={value.reviewedAt ? "ghost" : "outline"}
+              size="sm"
+              className="h-7 px-2"
+              disabled={review.isPending}
+              title={value.reviewedAt ? "Đưa về chờ duyệt" : "Đã đối chiếu ngày với nguồn"}
+              onClick={() => review.mutate({ value, reviewed: !value.reviewedAt })}
+            >
+              {value.reviewedAt ? <Undo2 className="size-3.5" /> : <Check className="size-3.5" />}
+              {value.reviewedAt ? "Bỏ duyệt" : "Duyệt"}
+            </Button>
+          )}
+          {canWrite && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-7 shrink-0"
+              aria-label={`Chỉnh sửa ngày ra mắt của ${subject}`}
+              title={`Chỉnh sửa ngày ra mắt của ${subject}`}
+              data-direct-edit
+              disabled={releases.isPending}
+              onClick={() => setEditing(true)}
+            >
+              <Pencil className="size-3.5" />
+            </Button>
+          )}
+        </span>
       </div>
       {value && <ReleaseSourceLinks sources={value.sources} />}
       {value?.note && <p className="type-meta rel-note">{value.note}</p>}

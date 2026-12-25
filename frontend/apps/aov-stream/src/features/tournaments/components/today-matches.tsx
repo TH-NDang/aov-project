@@ -3,6 +3,7 @@ import { Glanced } from "../../../components/match-glance"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
+import { MaybeLogos } from "../../../components/maybe-logos"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { matchUnderway } from "../../../lib/competition-model"
@@ -15,6 +16,7 @@ import type { RecordBoard } from "../../../lib/record-board"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { useNow } from "../../../lib/use-now"
 import { NextUp } from "./next-up"
+import { Tip } from "../../../components/stream-tip"
 import "./today-matches.css"
 
 /**
@@ -36,11 +38,25 @@ function MatchTag({ entry, now, row }: { entry: CompetitionMatch; now: number; r
 
 /**
  * One team of a match of the day: its logo, its name and its score. On a phone's one-line row the second team is
- * mirrored, its score first, so both scores meet in the middle. A slot still open says in full which match it waits for.
+ * mirrored, its score first, so both scores meet in the middle. A slot still open names the teams that may still come
+ * to it, their logos faded in its plate, and says in its tip which match it waits for; with too many to name, it says
+ * that match in full.
  */
 function DaySide({ side, row }: { side: MatchSide; row: boolean }) {
-  const logo = <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.fullName} />
-  const name = <span title={side.fullName}>{row ? side.name : side.fullName}</span>
+  const logo = side.known ? (
+    <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.fullName} />
+  ) : (
+    <MaybeLogos teams={side.maybe} className="tn-today-slot" />
+  )
+  const name = side.choice ? (
+    <Tip label={side.fullName}>
+      <span>{side.choice}</span>
+    </Tip>
+  ) : (
+    <Tip label={side.fullName} cut>
+      <span>{row ? side.name : side.fullName}</span>
+    </Tip>
+  )
   const score = <b>{side.score}</b>
   return (
     <span

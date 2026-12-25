@@ -2,21 +2,12 @@ import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { CommunityProfile } from "@aov/community-contracts"
 import { circuitMarkOf, type CircuitMarkId } from "@aov/ui/lib/circuit-marks"
-import { pageKeys } from "@/features/community/api/page-api"
-import { directoryApi } from "@/features/community/directory/directory-api"
+import { useCompetitionPages } from "@/features/community/directory/directory-api"
 import { useActorKey } from "@/features/esports/data/use-esports-data"
 import { competitionApi, competitionKeys, type PlanIndexEntry } from "./competition-api"
 
-/** The circuit pages, whose codes find the marks drawn for them; the circuit list asks for the same pages. */
-export function useCircuitPages(enabled = true) {
-  const actorKey = useActorKey()
-  return useQuery({
-    queryKey: pageKeys.directory.competitionPages(actorKey, "CIRCUIT", "", "ACTIVE"),
-    queryFn: ({ signal }) => directoryApi.profiles({ kind: "CIRCUIT", q: "", sort: "ACTIVE", size: 100 }, signal),
-    enabled,
-    staleTime: 60_000,
-  })
-}
+/** The circuit pages, whose codes find the marks drawn for them. */
+export const useCircuitPages = (enabled = true) => useCompetitionPages("CIRCUIT", enabled)
 
 /** The mark of each tournament's circuit by the tournament's id, for the tournaments whose circuit has one drawn. */
 export function circuitMarksOf(

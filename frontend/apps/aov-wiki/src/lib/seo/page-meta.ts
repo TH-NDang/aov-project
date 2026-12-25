@@ -2,7 +2,27 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../hero-classifications.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { BUILD_TAB, buildPath } from "../build-address.ts"
+import { PRODUCT_ABOUT } from "@aov/ui/lib/product-names"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
+import {
+  SET_SEGMENT,
+  settingsPath,
+  settingsSetPath,
+  topicBySegment,
+  topicEntries,
+  type SettingsTopic,
+} from "../game-settings/settings-topics.ts"
+import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
+import { everyOtherName, type OtherHeroNames } from "../hero-names.ts"
+import {
+  cardLocale,
+  entryCard,
+  entryCardPath,
+  SHARE_CARD,
+  SITE_CARD_FILES,
+  type EntryCardSource,
+} from "../share-cards.ts"
+import { WIKI_LOGO } from "../wiki-logo.ts"
 
 export const SITE_NAME = "AOV WiKi"
 const DESCRIPTION_LENGTH = 160
@@ -36,11 +56,18 @@ export interface PageMeta {
   alternates?: readonly { locale: string; path: string }[]
   type?: "website" | "article"
   image?: PageImage
+  /**
+   * The picture of the link's preview when it is not the page's own picture: one the share service draws from the
+   * page's content (ADR-067). The page's body, its structured data and the sitemap keep `image`.
+   */
+  card?: PageImage
   noindex?: boolean
   /** The way down from the home page to this one, this page last; it becomes the page's BreadcrumbList. */
   breadcrumbs?: readonly Crumb[]
   /** When an article went live, as a date or timestamp: patch notes are read by their date. */
   published?: string | null
+  /** What the page is about, when it goes by other names too: a hero's former name, or its name in another market. */
+  about?: { name: string; alternateNames: readonly string[] }
 }
 
 export interface Crumb {
@@ -72,6 +99,8 @@ export interface HeroMetaSource {
   hasBuild?: boolean
   /** The language the hero's profile was found in (`actualLocale`). */
   contentLocale?: string
+  /** What else the hero is called, in the page's language and in other markets (ADR-082). */
+  otherNames?: OtherHeroNames
 }
 
 export interface TranslationLike {
@@ -81,9 +110,8 @@ export interface TranslationLike {
   description?: string | null
 }
 
-export interface WarehouseEntryLike {
-  code: string
-  content: { iconAssetId: string | null; translations: readonly TranslationLike[] }
+export interface WarehouseEntryLike extends EntryCardSource {
+  content: EntryCardSource["content"] & { translations: readonly TranslationLike[] }
   media?: Record<string, MediaLike | undefined> | null
 }
 
@@ -109,19 +137,33 @@ export interface PatchMarketLike {
 
 export type WarehouseTab = (typeof WAREHOUSE_TABS)[number]
 export type SectionKey =
-  "heroes" | "skins" | WarehouseTab | "builds" | "updates" | "terms" | "modes" | "map" | "videos" | "battlePass"
+  | "heroes"
+  | "skins"
+  | WarehouseTab
+  | "builds"
+  | "updates"
+  | "terms"
+  | "modes"
+  | "map"
+  | "videos"
+  | "ranked"
+  | "battlePass"
+  | "settings"
+  | "officialLinks"
 
 const pick = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
-const titled = (heading: string) => `${heading} | ${SITE_NAME}`
+/** A language can put a common noun first, such as "Item Arena of Valor" in Indonesian; a title starts with a capital. */
+const titled = (heading: string) => `${heading.charAt(0).toUpperCase()}${heading.slice(1)} | ${SITE_NAME}`
 
 /** Readers search with the game's name, so every title carries it once. */
-const GAME = { short: ["Liên Quân", "Arena of Valor"], full: ["Liên Quân Mobile", "Arena of Valor"] } as const
-const namesGame = (text: string) => /li[eê]n qu[aâ]n|arena of valor|\baov\b/i.test(text.replace(SITE_NAME, ""))
+const gameName = (locale: string) => pick(locale, "Liên Quân Mobile", "Arena of Valor")
+const namesGame = (text: string) =>
+  /li[eê]n qu[aâ]n|arena of valor|\baov\b|\brov\b|傳說對決/i.test(text.replace(SITE_NAME, ""))
 
 /** An entry named with its section and the game, such as "Cloak — Arena of Valor equipment". */
 const ofGame = (name: string, section: string, locale: string) =>
-  pick(locale, `${name} — ${section} ${GAME.short[0]}`, `${name} — ${GAME.short[1]} ${section.toLowerCase()}`)
+  pick(locale, `${name} — ${section} Liên Quân`, `${name} — Arena of Valor ${section.toLowerCase()}`)
 
 const homeCrumb = (locale: string): Crumb => ({ name: pick(locale, "Trang chủ", "Home"), path: "/" })
 
@@ -132,30 +174,28 @@ const sectionCrumb = (key: SectionKey, locale: string): Crumb => ({
 
 const crumbs = (locale: string, ...rest: Crumb[]) => [homeCrumb(locale), ...rest]
 
+/** What the site is, as its home page and its own card say it. */
+const siteTitle = (locale: string) => `${SITE_NAME} — ${pick(locale, ...PRODUCT_ABOUT.wiki)}`
+
 /** The wide card for pages without art of their own: link previews crop to about 1.91:1. */
 export const DEFAULT_IMAGE: PageImage = {
-  url: "/images/og-default.jpg",
-  width: 1200,
-  height: 630,
-  type: "image/jpeg",
-  alt: `${SITE_NAME} — Sổ tay Liên Quân Mobile`,
+  url: SITE_CARD_FILES[0],
+  ...SHARE_CARD,
+  alt: siteTitle("vi-VN"),
 }
 
-/** The same card with its words in English, for the English pages. */
-export const DEFAULT_IMAGE_EN = "/images/og-default-en.jpg"
+/** Whether a picture is the site's own card rather than one of the page. */
+export const isDefaultImage = (url: string | undefined) => !!url && (SITE_CARD_FILES as readonly string[]).includes(url)
 
-/** The wide card in the page's language. */
+/** The wide card in the page's language: its words are part of the picture. */
 const defaultImage = (locale: string): PageImage => ({
   ...DEFAULT_IMAGE,
-  url: pick(locale, DEFAULT_IMAGE.url, DEFAULT_IMAGE_EN),
-  alt: pick(locale, DEFAULT_IMAGE.alt!, `${SITE_NAME} — Arena of Valor handbook`),
+  url: pick(locale, ...SITE_CARD_FILES),
+  alt: siteTitle(locale),
 })
 
-/** Whether a picture is the site's shared card rather than a page's own art. */
-export const isDefaultImage = (url: string | undefined) => url === DEFAULT_IMAGE.url || url === DEFAULT_IMAGE_EN
-
-/** The square mark, for structured data that asks for a logo. */
-export const LOGO_IMAGE = "/images/mole-logo-v4.png"
+/** The square logo, for structured data that asks for one. */
+export const LOGO_IMAGE = WIKI_LOGO.large
 
 export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]; description: [string, string] }> = {
   map: {
@@ -170,8 +210,8 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
     path: "/modes",
     name: ["Chế độ chơi", "Game modes"],
     description: [
-      "Các chế độ chơi Liên Quân Mobile: thời lượng, tình trạng mở, luật chơi và cẩm nang Cờ Liên quân.",
-      "Arena of Valor game modes: match length, availability, rules and the auto-chess guide.",
+      "Các chế độ chơi Liên Quân Mobile: thời lượng, luật chơi và cẩm nang Cờ Liên quân.",
+      "Arena of Valor game modes: match length, rules and the auto-chess guide.",
     ],
   },
   heroes: {
@@ -254,12 +294,36 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
       "Highlights, hero guides and Shorts from the official Arena of Valor channels.",
     ],
   },
+  officialLinks: {
+    path: "/official-links",
+    name: ["Link chính thức", "Official links"],
+    description: [
+      "Trang chính thức của Liên Quân Mobile ở Việt Nam, Thái Lan, Đài Loan và Indonesia: tải game, nạp quân huy, nhập giftcode, hỗ trợ, tin tức và giải đấu.",
+      "The official pages of Arena of Valor in Vietnam, Thailand, Taiwan and Indonesia: downloads, top-up, gift codes, support, news and esports.",
+    ],
+  },
+  ranked: {
+    path: "/ranked",
+    name: ["Meta tướng", "Hero Meta"],
+    description: [
+      "Tướng mạnh hiện nay: tier và tỷ lệ thắng, chọn, cấm của từng tướng ở đấu hạng Liên Quân Mobile từ Tinh Anh trở lên, và tăng giảm sau mỗi bản cập nhật.",
+      "The strongest heroes right now: tier, win, pick and ban rates of every hero in Arena of Valor ranked, Elite and up, and how each patch moved them.",
+    ],
+  },
   battlePass: {
     path: "/battle-pass",
     name: ["Sổ sứ mệnh", "Battle Pass"],
     description: [
       "Các mùa Sổ sứ mệnh của Liên Quân Mobile: trang phục từng mùa, phim kỹ xảo và trailer từ kênh chính thức.",
       "Every Arena of Valor battle pass: its skins, cinematics and trailers from the official channels.",
+    ],
+  },
+  settings: {
+    path: "/settings",
+    name: ["Cài đặt game", "Game settings"],
+    description: [
+      "Cài đặt Liên Quân Mobile nên chỉnh gì: mục ai cũng nên đổi, mục hợp vài tướng, mục theo máy và mạng; mỗi mục làm gì, kèm ảnh trong game.",
+      "What to set in Arena of Valor: settings worth changing for everyone, for some heroes, or for your phone and network; what each one does, with pictures from the game.",
     ],
   },
 }
@@ -282,7 +346,7 @@ export function clampDescription(value: string, limit = DESCRIPTION_LENGTH) {
   return `${(lastSpace > limit / 2 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.–—-]+$/u, "")}…`
 }
 
-const pageImage = (media: MediaLike | null | undefined, alt: string): PageImage | undefined => {
+export const pageImage = (media: MediaLike | null | undefined, alt: string): PageImage | undefined => {
   const version = media?.currentVersion
   return version
     ? { url: version.url, width: version.width, height: version.height, type: version.mimeType, alt }
@@ -293,7 +357,7 @@ export function sectionMeta(key: SectionKey, locale: string): PageMeta {
   const section = SECTIONS[key]
   const name = pick(locale, ...section.name)
   // A shared link shows the heading alone, and a bare "Heroes" does not say which game.
-  const heading = pick(locale, `${name} ${GAME.full[0]}`, `${GAME.full[1]} ${name.toLowerCase()}`)
+  const heading = pick(locale, `${name} Liên Quân Mobile`, `Arena of Valor ${name.toLowerCase()}`)
   return {
     title: titled(heading),
     heading,
@@ -306,7 +370,7 @@ export function sectionMeta(key: SectionKey, locale: string): PageMeta {
 }
 
 export function homeMeta(locale: string): PageMeta {
-  const heading = pick(locale, `${SITE_NAME} — Sổ tay Liên Quân Mobile`, `${SITE_NAME} — Arena of Valor handbook`)
+  const heading = siteTitle(locale)
   return {
     title: heading,
     heading,
@@ -367,18 +431,27 @@ export function notFoundMeta(locale: string, path: string, section?: SectionKey)
   }
 }
 
-/** The library pages whose description does not depend on loaded data; pages about one thing describe themselves. */
+/**
+ * The library pages whose description does not depend on loaded data; pages about one thing describe themselves, and so
+ * does the skin library, for the skin open over it.
+ */
 export function libraryPageMeta(pathname: string, locale: string): PageMeta | null {
   const segments = pathname.split("/").filter(Boolean)
   const [root, tab, entry] = segments
   if (root === "hero" && !tab) return sectionMeta("heroes", locale)
-  if (root === "skins") return sectionMeta("skins", locale)
   if (root === "updates" && !tab) return sectionMeta("updates", locale)
   if (root === "updates" && tab === TEST_SERVER_PAGE) return testServerMeta(locale)
   if (root === "terms" && !tab) return sectionMeta("terms", locale)
   if (root === "modes" && !tab) return sectionMeta("modes", locale)
   if (root === "videos") return sectionMeta("videos", locale)
   if (root === "battle-pass") return sectionMeta("battlePass", locale)
+  if (root === "ranked") return sectionMeta("ranked", locale)
+  if (root === "official-links") return sectionMeta("officialLinks", locale)
+  if (root === "settings") {
+    if (tab === SET_SEGMENT) return settingsSetMeta(locale)
+    const opened = topicBySegment(tab)
+    return opened ? settingsTopicMeta(opened, locale) : tab ? null : sectionMeta("settings", locale)
+  }
   if (root === "warehouse" && tab === BUILD_TAB) return entry ? null : sectionMeta("builds", locale)
   if (root === "warehouse" && !entry) {
     const section = WAREHOUSE_TABS.find((candidate) => candidate === tab) ?? "items"
@@ -400,7 +473,11 @@ export const heroPositionLabels = (positions: readonly string[] | undefined, loc
 export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
   const form = hero.form && !hero.form.isDefault ? hero.form : undefined
   const named = form ? `${hero.name} (${form.label})` : hero.name
-  const heading = hero.title ? `${named} — ${hero.title}` : named
+  // The best known other name stands beside the name: readers still search "Batman" for the hero renamed Kaine.
+  const known = form ? undefined : hero.otherNames?.known[0]
+  const called = known ? `${named} (${known})` : named
+  const heading = hero.title ? `${called} — ${hero.title}` : called
+  const alternateNames = everyOtherName(hero.otherNames)
   const contents = hero.hasBuild
     ? pick(locale, "lên đồ, bảng ngọc, kỹ năng", "build, arcana and abilities")
     : pick(locale, "kỹ năng, trang phục", "abilities and skins")
@@ -427,7 +504,7 @@ export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
     ? `/hero/${encodeURIComponent(hero.code)}/${encodeURIComponent(form.key)}`
     : `/hero/${encodeURIComponent(hero.code)}`
   return {
-    title: titled(pick(locale, `${named} ${GAME.short[0]}: ${contents}`, `${named} — ${GAME.short[1]} ${contents}`)),
+    title: titled(pick(locale, `${called} Liên Quân: ${contents}`, `${called} — Arena of Valor ${contents}`)),
     heading,
     description: clampDescription(`${identity} ${details}`),
     path,
@@ -436,6 +513,7 @@ export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
     type: "article",
     image: pageImage(hero.media?.SPLASH ?? hero.media?.PORTRAIT ?? hero.media?.HEAD, hero.name) ?? defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb("heroes", locale), { name: named, path }),
+    about: alternateNames.length ? { name: hero.name, alternateNames } : undefined,
   }
 }
 
@@ -460,6 +538,12 @@ export function warehouseEntryMeta(tab: WarehouseTab, entry: WarehouseEntryLike,
     contentLocale: text?.locale,
     type: "article",
     image: pageImage(icon, name) ?? defaultImage(locale),
+    // An icon is a little square, smaller than the apps show; the card draws it large with what the entry gives.
+    card: {
+      url: entryCardPath(entryCard(tab, entry, cardLocale(locale)), wikiPrefix(cardLocale(locale))),
+      ...SHARE_CARD,
+      alt: name,
+    },
     breadcrumbs: crumbs(locale, sectionCrumb(tab, locale), { name, path }),
   }
 }
@@ -472,7 +556,7 @@ export function buildMeta(hero: { code: string; name: string }, locale: string):
   const heading = pick(locale, `Build ${hero.name}`, `${hero.name} build`)
   const path = buildPath(hero.code)
   return {
-    title: titled(pick(locale, `${heading} — ${GAME.full[0]}`, `${heading} — ${GAME.full[1]}`)),
+    title: titled(pick(locale, `${heading} — Liên Quân Mobile`, `${heading} — Arena of Valor`)),
     heading,
     description: pick(
       locale,
@@ -537,8 +621,8 @@ export function modeMeta(mode: ModeMetaSource, locale: string): PageMeta {
       details ||
         pick(
           locale,
-          `${mode.name}: chế độ chơi trong Liên Quân Mobile — thời lượng, tình trạng mở và luật chơi${mode.hasGuide ? ", cùng cẩm nang chi tiết" : ""}.`,
-          `${mode.name}: an Arena of Valor game mode — match length, availability and rules${mode.hasGuide ? ", with a detailed guide" : ""}.`,
+          `${mode.name}: chế độ chơi trong Liên Quân Mobile — thời lượng và luật chơi${mode.hasGuide ? ", cùng cẩm nang chi tiết" : ""}.`,
+          `${mode.name}: an Arena of Valor game mode — match length and rules${mode.hasGuide ? ", with a detailed guide" : ""}.`,
         ),
     ),
     path,
@@ -592,14 +676,57 @@ export function mapMeta(map: MapMetaSource, locale: string): PageMeta {
   }
 }
 
-/** The page of the patches on the game's test server, under the patch notes (ADR-052). */
+/** One topic of the settings page: its name, and the settings and panels it gathers. */
+export function settingsTopicMeta(topic: SettingsTopic, locale: string): PageMeta {
+  const heading = pick(locale, ...topic.name)
+  const path = settingsPath(topic.key)
+  const holds = topicEntries(topic)
+    .map((entry) => pick(locale, ...entry.name))
+    .join(", ")
+  return {
+    title: titled(pick(locale, `${heading} — Cài đặt Liên Quân Mobile`, `${heading} — Arena of Valor settings`)),
+    heading,
+    description: clampDescription(
+      pick(
+        locale,
+        `${heading} trong cài đặt Liên Quân Mobile: ${holds}.`,
+        `${heading} in the Arena of Valor settings: ${holds}.`,
+      ),
+    ),
+    path,
+    locale,
+    image: defaultImage(locale),
+    breadcrumbs: crumbs(locale, sectionCrumb("settings", locale), { name: heading, path }),
+  }
+}
+
+/** The reader's own set of settings (ADR-075), which a shared link opens with the set it carries. */
+export function settingsSetMeta(locale: string): PageMeta {
+  const heading = pick(locale, "Bộ cài đặt", "My setup")
+  const path = settingsSetPath
+  return {
+    title: titled(pick(locale, `${heading} — Cài đặt Liên Quân Mobile`, `${heading} — Arena of Valor settings`)),
+    heading,
+    description: pick(
+      locale,
+      "Chọn cài đặt Liên Quân Mobile của bạn rồi gửi cả bộ bằng một link hoặc mã; dán mã của người khác để xem.",
+      "Pick your Arena of Valor settings and send them all in one link or code; paste someone's code to see theirs.",
+    ),
+    path,
+    locale,
+    image: defaultImage(locale),
+    breadcrumbs: crumbs(locale, sectionCrumb("settings", locale), { name: heading, path }),
+  }
+}
+
 export const TEST_SERVER_PAGE = "test-server"
 
+/** The page of the patches on the game's test server, under the patch notes (ADR-052). */
 export function testServerMeta(locale: string): PageMeta {
   const heading = pick(locale, "Máy chủ thử nghiệm", "Test server")
   const path = `/updates/${TEST_SERVER_PAGE}`
   return {
-    title: titled(`${heading} ${pick(locale, ...GAME.full)}`),
+    title: titled(pick(locale, `${heading} Liên Quân Mobile`, `Arena of Valor ${heading.toLowerCase()}`)),
     heading,
     description: pick(
       locale,
@@ -691,7 +818,7 @@ export function patchMeta(
       )
   const lead = day && pick(locale, `Cập nhật Liên Quân Mobile ngày ${day}: `, `Arena of Valor update of ${day}: `)
   return {
-    title: titled(namesGame(heading) ? heading : `${heading} — ${pick(locale, ...GAME.full)}`),
+    title: titled(namesGame(heading) ? heading : `${heading} — ${gameName(locale)}`),
     heading,
     description: clampDescription(`${lead || ""}${details || fallback}`),
     path,

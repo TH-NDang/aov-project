@@ -107,7 +107,7 @@ export function warehouseName(
 }
 
 /** Columns of an enchantment tier: the game sets three side by side, and a tier of two leaves one place empty. */
-export const ENCHANTMENT_COLUMNS = 3
+const ENCHANTMENT_COLUMNS = 3
 
 /**
  * The column (1 to 3) an enchantment stands in within its tier, from its position as the game counts it from 0; null

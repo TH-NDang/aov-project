@@ -53,6 +53,7 @@ export function initialRegistryValues(
       values.scheduledAt = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
   }
   if (values.repeatPicksAllowed === "false") values.repeatPicksAllowed = ""
+  if (values.videosLost === "false") values.videosLost = ""
   if (kind === "tournaments" && !entry && !values.year) values.year = String(new Date().getFullYear())
   return values
 }
@@ -64,7 +65,7 @@ export function registryContent(kind: RegistryKind, values: Record<string, strin
     const value = values[key]?.trim()
     if (!value) continue
     content[key] =
-      key === "repeatPicksAllowed"
+      key === "repeatPicksAllowed" || key === "videosLost"
         ? value === "true"
         : key === "aliases" || key === "signatureHeroes"
           ? parseTeamAliases(value)
@@ -90,13 +91,15 @@ export function registryContent(kind: RegistryKind, values: Record<string, strin
 
 /**
  * A tournament saved from its editor: the form's fields, with what other screens edit kept from the stored record (the
- * final table, awards, links and local currency, the broadcast crew and the team staff), and a result an import
+ * tier, the final table, awards, links and local currency, the broadcast crew and the team staff), and a result an import
  * recorded before the Final step kept the final table, which Stream still reads when the table names no single
  * champion.
  */
 export function keptTournamentFields(fields: TournamentContent, stored: TournamentContent): TournamentContent {
   return {
     ...fields,
+    tier: stored.tier,
+    tierPin: stored.tierPin,
     result: stored.result,
     localCurrency: stored.localCurrency,
     placements: stored.placements,

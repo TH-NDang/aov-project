@@ -1,0 +1,97 @@
+/*
+ * Who a setting suits: a muted label and the words, then the heroes. Named heroes stand as small chips with a face and
+ * a name; a trait's heroes as a row of round faces that wraps, with a round "+N" at its end.
+ */
+.wiki-fit-heroes {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.wiki-fit-who {
+  font: var(--wiki-type-body);
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-fit-label {
+  font: var(--wiki-type-meta);
+  margin-right: 8px;
+  color: var(--aov-muted);
+}
+.wiki-fit-trait {
+  font: var(--wiki-type-meta);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-fit-trait > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-fit-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-fit-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--aov-radius-pill);
+  color: var(--aov-text);
+  text-decoration: none;
+}
+.wiki-fit-hero img,
+.wiki-fit-hero-initial {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--aov-raised);
+  box-shadow: 0 0 0 1px var(--aov-line);
+  color: var(--aov-muted);
+}
+.wiki-fit-hero[data-named] {
+  padding: 2px 12px 2px 2px;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--aov-raised) 70%, transparent);
+  font: 500 0.875rem/1.25rem var(--wiki-font-reading);
+}
+.wiki-fit-hero:hover img,
+.wiki-fit-hero:hover .wiki-fit-hero-initial {
+  box-shadow: 0 0 0 1px var(--wiki-edge-bright);
+}
+.wiki-fit-hero[data-named]:hover span {
+  text-decoration: underline;
+}
+.wiki-fit-hero:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-fit-more {
+  font: 500 0.8125rem/1rem var(--wiki-font-reading);
+  display: grid;
+  min-width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--aov-radius-pill);
+  padding: 0 10px;
+  background: color-mix(in srgb, var(--aov-raised) 80%, transparent);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-fit-more:hover {
+  background: var(--aov-raised);
+}
+.wiki-fit-more:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}

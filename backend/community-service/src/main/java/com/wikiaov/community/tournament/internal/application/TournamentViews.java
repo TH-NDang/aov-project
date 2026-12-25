@@ -72,8 +72,9 @@ public final class TournamentViews {
 
     /**
      * How much of the games of a tournament is recorded. `games` are the records there are and `missing` the games a
-     * score tells of that have none; every other count is of games that have that part whole: the ten heroes and the
-     * eight bans, ten players and so on. `published` games are on Stream, `changed` ones were edited since.
+     * score tells of that have none. Every part is a sum of how much of it each game holds, between 0 and 1: nine
+     * players of ten count 0.9; `due` says of how many games that part is counted, since a game whose broadcast is gone
+     * is not asked for what only a video shows. `published` games are on Stream, `changed` ones were edited since.
      */
     public record TournamentRecording(
             UUID tournamentId,
@@ -81,14 +82,28 @@ public final class TournamentViews {
             long missing,
             long published,
             long changed,
-            long result,
-            long picks,
-            long players,
-            long mvp,
-            long spells,
-            long enchantments,
-            long arcana,
-            long items
+            double result,
+            double picks,
+            double players,
+            double mvp,
+            double spells,
+            double enchantments,
+            double arcana,
+            double items,
+            RecordingDue due
+    ) {
+    }
+
+    /** Of how many games each part of a tournament's recording is counted. */
+    public record RecordingDue(
+            double result,
+            double picks,
+            double players,
+            double mvp,
+            double spells,
+            double enchantments,
+            double arcana,
+            double items
     ) {
     }
 

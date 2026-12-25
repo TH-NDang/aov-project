@@ -63,18 +63,6 @@ const contentFromWire = (content: Record<string, unknown>) =>
   Object.fromEntries(
     Object.entries(sectionKeys).map(([key, wire]) => [key, content[wire] ?? content[key]]),
   ) as HeroDraftChangeSet["before"]
-export interface HeroCatalogQuery {
-  role?: string
-  position?: string
-  hasWarnings?: string
-  includeUnchanged?: string
-  q?: string
-  seasonId?: string
-  patchVariantId?: string
-  rulesetId?: string
-  locale?: string
-  sort?: "code" | "edited-desc"
-}
 type Maybe = string | null | undefined
 
 /**
@@ -83,28 +71,9 @@ type Maybe = string | null | undefined
  */
 export const publishingKeys = {
   heroes: ["publishing-heroes"] as const,
-  heroCatalog: (query: HeroCatalogQuery) =>
-    [
-      "publishing-heroes",
-      "infinite",
-      {
-        q: query.q?.trim() ?? "",
-        seasonId: query.seasonId ?? "",
-        patchVariantId: query.patchVariantId ?? "",
-        rulesetId: query.rulesetId ?? "",
-        locale: query.locale ?? "vi-VN",
-        sort: query.sort ?? "code",
-        includeUnchanged: query.includeUnchanged ?? "false",
-        role: query.role ?? "",
-        position: query.position ?? "",
-        hasWarnings: query.hasWarnings ?? "",
-      },
-    ] as const,
-  /** Sits under the catalog's key, so saving or publishing a hero refreshes it with the other lists. */
+  /** Under the heroes' key, so saving or publishing a hero refreshes it with the other lists. */
   publishReadiness: ["publishing-heroes", "publish-readiness"] as const,
-  dashboardHeroes: ["publishing-heroes", "dashboard"] as const,
-  quickSwitch: (issuer: Maybe, subject: Maybe, rulesetId: string, locale: string, query: string) =>
-    ["publishing-heroes", "quick-switch", issuer, subject, rulesetId, locale, query] as const,
+  heroWarnings: ["publishing-heroes", "warnings"] as const,
   heroByCode: (code: string) => ["publishing-hero-code", code] as const,
   allRevisions: ["publishing-revisions"] as const,
   revisions: (heroId: string) => ["publishing-revisions", heroId] as const,
@@ -162,13 +131,19 @@ export const publishingKeys = {
   shopCaptures: (heroCode: Maybe) => ["shop-captures", heroCode] as const,
   captureSets: ["patch-capture-sets"] as const,
   shop: (heroId: string, region: string) => ["hero-shop", heroId, region] as const,
+  /** The hero's shop in every market: a price saved in one shows beside the others. */
+  shops: (heroId: string) => ["hero-shop", heroId] as const,
   /** When the hero and each of its skins came out in a market (ADR-053). */
   releases: (heroId: string, region: string) => ["hero-releases", heroId, region] as const,
   marketReleases: (region: string) => ["hero-releases", "market", region] as const,
   /** The start of every release read, hero and market alike, for one invalidation after a change. */
   allReleases: ["hero-releases"] as const,
+  /** The lines of the hero's skin panels in a market (ADR-064). */
+  skinFeatures: (heroId: string, region: string) => ["skin-features", heroId, region] as const,
   additionalNotes: (variantId: string, locale: string) => ["patch-additional-notes", variantId, locale] as const,
   patchSources: (variantId: string) => ["patch-sources", variantId] as const,
+  /** The sources of every patch, for a change that can touch several. */
+  allPatchSources: ["patch-sources"] as const,
   sourceCoverage: ["source-coverage"] as const,
   sourceCoverageSets: ["source-coverage", "sets"] as const,
   sourceCoveragePatch: (patchCode: string) => ["source-coverage", "patch", patchCode] as const,
@@ -191,8 +166,10 @@ function previewFromApi(value: WirePreview): Preview {
   }
 }
 
-export type HeroAvailability = "ON_SALE" | "NOT_OPEN" | "COMING_SOON" | "UNKNOWN"
-export type SkinMethod = "VOUCHER" | "EVENT" | "NOT_OPEN" | "OTHER" | "UNKNOWN"
+/** `NOT_RELEASED` says the market never got the hero, unlike `NOT_OPEN`, which only stops selling it (ADR-072). */
+export type HeroAvailability = "ON_SALE" | "NOT_OPEN" | "COMING_SOON" | "NOT_RELEASED" | "UNKNOWN"
+/** `NOT_RELEASED` says the market never got the skin; `UNKNOWN` says it has the skin, however it is obtained. */
+export type SkinMethod = "VOUCHER" | "EVENT" | "NOT_OPEN" | "OTHER" | "NOT_RELEASED" | "UNKNOWN"
 export interface HeroShopPrice {
   availability: HeroAvailability
   goldPrice: number | null
@@ -200,6 +177,8 @@ export interface HeroShopPrice {
   capturedOn: string | null
   needsReview: boolean
   note: string | null
+  /** The page the step was read from; none for a step read in the game. */
+  sourceUrl: string | null
 }
 export interface SkinAcquisition {
   skinKey: string
@@ -209,12 +188,15 @@ export interface SkinAcquisition {
   capturedOn: string | null
   needsReview: boolean
   note: string | null
+  sourceUrl: string | null
 }
 export interface HeroShop {
   region: string
   at: string
   price: HeroShopPrice | null
   skins: SkinAcquisition[]
+  /** What the hero costs in the other markets today, those with a recorded price only. */
+  otherMarkets: { region: string; price: HeroShopPrice }[]
   /** Every dated step, newest first. */
   priceHistory: HeroShopPrice[]
   skinHistory: SkinAcquisition[]
@@ -256,6 +238,45 @@ export interface HeroReleases {
 export interface MarketReleases {
   region: string
   items: ReleaseDate[]
+}
+/** The glyph in front of a line of a skin's panel in the game, as the backend names it (ADR-064). */
+export type SkinFeatureKindCode =
+  | "SKILL"
+  | "SOUND"
+  | "VOICE"
+  | "SCENE"
+  | "RECALL"
+  | "FRAME"
+  | "SPARKLE"
+  | "DANCER"
+  | "MASKS"
+  | "LOOK"
+  | "STAR"
+  | "SHADES"
+  | "BURST"
+  | "POSE"
+  | "WINGS"
+  | "MONSTER"
+/** One line of a skin's panel; a line without a kind is a heading the game writes without a glyph. */
+export interface SkinFeatureLine {
+  kind?: SkinFeatureKindCode | null
+  text: string
+  /** The words another market's game shows, when the Wiki translated the line itself; empty for the game's own words. */
+  translatedFrom?: string | null
+}
+/** The lines recorded for one skin in a market, none when the game shows no panel for it, with the version to send back. */
+export interface SkinFeatures {
+  heroId: string
+  skinKey: string
+  lines: SkinFeatureLine[]
+  /** The Wiki says above the lines that the skin has almost no effects. */
+  almostNone?: boolean
+  version: number
+  updatedAt: string
+}
+export interface HeroSkinFeatures {
+  region: string
+  skins: SkinFeatures[]
 }
 export interface SaveReleaseDate {
   releasedOn: string
@@ -303,10 +324,22 @@ export function createPublishingApi(request: Request) {
   const send = <T>(path: string, method: string, value?: unknown) =>
     request<T>(path, { method, body: value === undefined ? undefined : JSON.stringify(value) })
   return {
-    heroes: (page = 0, query: HeroCatalogQuery = {}, signal?: AbortSignal) => {
+    heroes: (page = 0, { q = "" }: { q?: string } = {}, signal?: AbortSignal) => {
       const params = new URLSearchParams({ page: String(page), size: "20" })
-      for (const [key, value] of Object.entries(query)) if (value?.trim()) params.set(key, value.trim())
+      if (q.trim()) params.set("q", q.trim())
       return request<PageSlice<HeroRow>>(`/admin/heroes?${params}`, signal ? { signal } : undefined)
+    },
+    /** The heroes with a warning left from their import that nobody has checked. */
+    heroesWithWarnings: async (signal?: AbortSignal) => {
+      const found = new Set<string>()
+      for (let page = 0; ; page++) {
+        const slice = await request<PageSlice<HeroRow>>(
+          `/admin/heroes?page=${page}&size=100&hasWarnings=true`,
+          signal ? { signal } : undefined,
+        )
+        for (const { id } of slice.items) found.add(id)
+        if (!slice.items.length || (page + 1) * slice.size >= slice.totalElements) return found
+      }
     },
     publishReadiness: (signal?: AbortSignal) =>
       request<HeroPublishReadiness[]>("/admin/heroes/publish-readiness", signal ? { signal } : undefined),
@@ -350,6 +383,27 @@ export function createPublishingApi(request: Request) {
       }),
     deleteRelease: (heroId: string, skinKey: string | null, region: string, expectedVersion: number) =>
       send<void>(`${releasePath(heroId, skinKey)}?region=${region}&expectedVersion=${expectedVersion}`, "DELETE"),
+    skinFeatures: (heroId: string, region: string) =>
+      request<HeroSkinFeatures>(`/admin/heroes/${heroId}/skin-features?region=${region}`),
+    /** Replaces every line of a skin's panel, or records that it has none; a first list sends no version. */
+    saveSkinFeatures: (
+      heroId: string,
+      skinKey: string,
+      region: string,
+      lines: SkinFeatureLine[],
+      almostNone: boolean,
+      expectedVersion: number | null,
+    ) =>
+      send<SkinFeatures>(
+        `/admin/heroes/${heroId}/skin-features/${encodeURIComponent(skinKey)}?region=${region}`,
+        "PUT",
+        { lines, almostNone, expectedVersion },
+      ),
+    deleteSkinFeatures: (heroId: string, skinKey: string, region: string, expectedVersion: number) =>
+      send<void>(
+        `/admin/heroes/${heroId}/skin-features/${encodeURIComponent(skinKey)}?region=${region}&expectedVersion=${expectedVersion}`,
+        "DELETE",
+      ),
     deleteShopPrice: (heroId: string, region: string, capturedOn: string) =>
       send<void>(`/admin/heroes/${heroId}/shop/prices/${capturedOn}?region=${region}`, "DELETE"),
     deleteSkinAcquisition: (heroId: string, skinKey: string, region: string, capturedOn: string) =>

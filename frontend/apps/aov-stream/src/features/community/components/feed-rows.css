@@ -1,0 +1,25 @@
+/* What stands beside the feed's list, or between its entries where there is no column beside it (stream.css). */
+.fr-lane {
+  display: grid;
+  gap: 28px;
+}
+.fr-creators {
+  display: grid;
+  gap: 14px;
+}
+/* A row with nothing to name yet leaves no gap between two dividers. */
+.ps-list > .fr-row:empty {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .ps-list > .fr-row {
+    display: none;
+  }
+}
+/* Between a phone and a screen with the column: two videos side by side. */
+@media (min-width: 900px) and (max-width: 1099.98px) {
+  .fr-row .fr-creators {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+  }
+}

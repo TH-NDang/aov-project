@@ -29,8 +29,8 @@
   border-radius: 3px;
   background: linear-gradient(
     to bottom,
-    light-dark(var(--aov-stream-feather-light), var(--aov-stream-feather)),
-    light-dark(var(--aov-stream-feather), var(--aov-stream-indigo-line))
+    light-dark(var(--aov-stream-grey-light), var(--aov-stream-grey)),
+    light-dark(var(--aov-stream-grey), var(--aov-stream-graphite-line))
   );
 }
 .ln-rail > li {
@@ -55,7 +55,7 @@
   width: 58px;
   height: 29px;
   margin: -5px 0 -8px;
-  color: light-dark(var(--aov-stream-feather), var(--aov-stream-feather-light));
+  color: light-dark(var(--aov-stream-grey), var(--aov-stream-grey-light));
 }
 .ln-rail > li:hover > .ln-hung {
   transform: rotate(2deg);
@@ -80,7 +80,7 @@
   inset: 0;
 }
 .ln-rail > li:hover > strong {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
 }
 @media (prefers-reduced-motion: no-preference) {
   .ln-hung {

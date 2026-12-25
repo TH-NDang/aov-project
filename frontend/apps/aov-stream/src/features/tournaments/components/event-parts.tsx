@@ -1,12 +1,12 @@
-import type { ReactNode } from "react"
+import { useMemo, type ReactNode } from "react"
 import { Link, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
-import { placeOrdinals } from "@aov/community-contracts"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { dayRange } from "../../../components/community-ui"
 import { CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { StreamIcon } from "../../../components/stream-icon"
+import { TeamName } from "../../../components/team-name"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionChampion } from "../../../lib/champion-model"
@@ -14,13 +14,16 @@ import { competitionStatus } from "../../../lib/competition-model"
 import { eventParts, mainEventOf, partFeeders, partLabel, type EventParts } from "../../../lib/event-families"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { eventFamilyQuery } from "../../../lib/tournament-api"
+import { PlaceWords } from "./qualification-links"
 import { Section } from "./section"
+import { Tip } from "../../../components/stream-tip"
 import "./event-parts.css"
 
 /** The main event and the parts of the competition being read; null while they load and for an event without parts. */
 export function useEventParts(view: CompetitionView | undefined) {
   const family = useQuery({ ...eventFamilyQuery(view ? mainEventOf(view) : ""), enabled: !!view })
-  return view && family.data ? eventParts(view, family.data) : null
+  // The same parts from one drawing of the page to the next, so the tabs that take them need not be drawn again.
+  return useMemo(() => (view && family.data ? eventParts(view, family.data) : null), [view, family.data])
 }
 
 /**
@@ -28,7 +31,7 @@ export function useEventParts(view: CompetitionView | undefined) {
  * being read is marked; the others open on the same tab.
  */
 export function EventPartRow({ view, family }: { view: CompetitionView; family: EventParts }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const [params] = useSearchParams()
   const tab = params.get("tab")
   const { main, mainId, parts } = family
@@ -55,7 +58,7 @@ export function EventPartRow({ view, family }: { view: CompetitionView; family: 
           title={part.content.tournament.name}
           live={competitionStatus(part.content) === "ONGOING"}
         >
-          {partLabel(part, main)}
+          {eventName(partLabel(part, main))}
         </PartPill>
       ))}
     </nav>
@@ -83,13 +86,17 @@ function PartPill({
     </>
   )
   return to && !current ? (
-    <Link to={to} className="tn-part-pill" title={title}>
-      {body}
-    </Link>
+    <Tip label={title} cut>
+      <Link to={to} className="tn-part-pill">
+        {body}
+      </Link>
+    </Tip>
   ) : (
-    <span className="tn-part-pill" aria-current={current ? "page" : undefined} title={title}>
-      {body}
-    </span>
+    <Tip label={title} cut>
+      <span className="tn-part-pill" aria-current={current ? "page" : undefined}>
+        {body}
+      </span>
+    </Tip>
   )
 }
 
@@ -116,17 +123,17 @@ export function EventPartsSection({ view, family }: { view: CompetitionView; fam
 }
 
 function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { tournament, plan, teams } = part.content
   const status = competitionStatus(part.content)
-  const label = partLabel(part, main)
+  const label = eventName(partLabel(part, main))
   const feeders = partFeeders(part, main)
   const berth = main.content.plan.berths?.find((item) => item.tournamentId === part.id)
   const slots = berth ? (berth.placeTo ?? berth.place) - berth.place + 1 : 0
   const won = !feeders.length && status === "FINISHED" ? competitionChampion(part) : null
-  const into = shortCompetitionName(main)
+  const into = eventName(shortCompetitionName(main))
   return (
-    <li className="tn-part-card" data-status={status ?? undefined}>
+    <li className="tn-part-card">
       <div className="tn-part-card-head">
         <CompetitionLogo
           name={tournament.name}
@@ -137,9 +144,9 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
         <div className="tn-part-card-title">
           <div className="tn-part-card-name">
             <h3>
-              <Link to={`/competitions/${part.id}`} title={tournament.name}>
-                {label}
-              </Link>
+              <Tip label={tournament.name} cut>
+                <Link to={`/competitions/${part.id}`}>{label}</Link>
+              </Tip>
             </h3>
             <StatusBadge status={status} size="small" />
           </div>
@@ -170,9 +177,14 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
               const team = main.content.teams[teamId] ?? teams[teamId]
               const name = team?.name ?? text("Chờ xác định", "To be decided")
               return (
-                <li key={teamId} title={name}>
+                <li key={teamId}>
                   <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
-                  <small>{placeOrdinals(place, placeTo)}</small>
+                  <Tip label={name} cut>
+                    <b>
+                      <TeamName team={team} fallback={name} bare />
+                    </b>
+                  </Tip>
+                  <PlaceWords place={place} placeTo={placeTo} className="tn-part-place" />
                 </li>
               )
             })}
@@ -194,7 +206,10 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
             name={won.winner.shortName || won.winner.name}
           />
           <span>
-            <b>{won.winner.name}</b> {text("vô địch", "won it")}
+            <b>
+              <TeamName team={won.winner} bare />
+            </b>{" "}
+            {text("vô địch", "won it")}
           </span>
         </div>
       ) : null}

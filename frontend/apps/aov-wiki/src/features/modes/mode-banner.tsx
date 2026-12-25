@@ -1,18 +1,19 @@
 import type { ReactNode } from "react"
 import { WikiIcon } from "../../components/wiki-icon"
+import { WikiShareButton } from "../../components/wiki-share-button"
 import { WikiImageCredit } from "../../components/wiki-image-credit"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { ModeImage } from "./auto-chess-model"
 import type { ModeContent } from "./mode-api"
 import { ModeMeta } from "./mode-cards"
 import { modeMetaFacts } from "@aov/ui/lib/game-mode"
-import { AvailabilityState, GROUP_NAMES } from "./mode-ui"
+import { GROUP_NAMES } from "./mode-ui"
 import "./mode-banner.css"
 
 /**
- * The head of one mode: its art as the scene, and over it the group on a plate, the name and what a reader decides by
- * (length, players, whether it is open). On wide screens it is a banner under the breadcrumb, like the list pages' showcase; on phones it runs
- * edge to edge under the clear header, which frosts over it as the page scrolls. Without art the scene is the
+ * The head of one mode: its art as the scene, and over it the group on a plate, the name with the share button beside
+ * it, and what a reader decides by (length, players). On wide screens it is a banner under the way up to the modes; on
+ * phones it runs edge to edge under the clear header, which turns solid over it as the page scrolls. Without art the scene is the
  * section's emblem on the Wiki's dark gold. `short` keeps it low over a guide's tools, so they start near the top.
  * `spotlight` is the mode's featured video, framed on the art at the right: high on a phone, clear of the name.
  */
@@ -61,11 +62,13 @@ export function ModeBanner({
         <p className="wiki-mode-banner-group wiki-frame-plate">
           {text(GROUP_NAMES[content.group][0], GROUP_NAMES[content.group][1])}
         </p>
-        <h1 id="wiki-mode-name">{content.name}</h1>
-        {(meta || content.availability) && (
+        <div className="wiki-mode-banner-title">
+          <h1 id="wiki-mode-name">{content.name}</h1>
+          <WikiShareButton worded />
+        </div>
+        {meta && (
           <p className="wiki-mode-banner-meta">
-            {meta && <ModeMeta mode={content} />}
-            <AvailabilityState availability={content.availability} quiet />
+            <ModeMeta mode={content} />
           </p>
         )}
       </div>

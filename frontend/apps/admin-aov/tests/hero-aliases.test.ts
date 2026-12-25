@@ -96,13 +96,26 @@ test("removing supplemental aliases leaves other locales, terms and presentation
   assert.equal(styled.entities[1].translations[0].aliases.length, 0)
 })
 
-test("non-hero custom translations retain their existing behavior and invalid alias locales are rejected", () => {
-  const item: EntityReference = { ...hero, kind: "item" }
-  const custom = {
-    ...item,
-    translations: [{ locale: "vi-VN", name: "Custom item", aliases: [], description: "Custom item content" }],
+test("a saved text of anything but a hero stands in for the catalog's in its own language only", () => {
+  const text = (locale: string, name: string) => ({ locale, name, aliases: [], description: "" })
+  const spell: EntityReference = {
+    ...hero,
+    kind: "spell",
+    translations: [text("vi-VN", "Tốc biến"), text("en-US", "Flicker")],
   }
-  assert.deepEqual(mergeReferenceEntry(item, custom).translations, custom.translations)
+  const saved = { ...spell, translations: [text("en-US", "Flash"), text("zh-TW", "閃現")] }
+
+  assert.deepEqual(
+    mergeReferenceEntry(spell, saved).translations.map(({ locale, name }) => [locale, name]),
+    [
+      ["vi-VN", "Tốc biến"],
+      ["en-US", "Flash"],
+      ["zh-TW", "閃現"],
+    ],
+  )
+})
+
+test("aliases for a language the hero has no name in, or too many of them, are refused", () => {
   assert.throws(
     () => updateHeroAliases(settings, hero, [{ locale: "fr-FR", aliases: ["flo"] }]),
     /canonical hero catalog/,

@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
-import { arcanaGroupLabel, compactArcanaName } from "@aov/ui/components/warehouse/arcana-cards"
+import { arcanaGroupLabel, compactArcanaName } from "@aov/ui/lib/arcana-names"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { ARCANA_SYMBOLS, arcanaSymbolLabel } from "@aov/ui/lib/arcana-symbols"
 import {
@@ -29,10 +29,17 @@ import {
   warehouseText,
   type PublishedWarehouseRecord,
   type WarehouseEntry,
+  type WarehouseStat,
 } from "../../lib/warehouse-types"
 // The arcana rows are drawn by the catalog's sheet, also where the Build page shows them without the catalog.
 import "./warehouse-catalogs.css"
 import { WikiTip } from "../../components/wiki-tip"
+import { ChangeKindMark } from "../../components/change-tag"
+import { changeKindLabel } from "@aov/ui/lib/change-kinds"
+import { shiftTone } from "@aov/ui/lib/stat-shifts"
+import { arcanaStatShifts } from "./arcana-change-model"
+import { changedOnly } from "./arcana-changes-switch"
+import { useArcanaBefore } from "./use-arcana-before"
 
 /** An arcana page holds ten of each color, so ten pieces is what one arcana gives when it fills its color. */
 const PIECES_PER_COLOR = 10
@@ -55,10 +62,12 @@ const NONE: ReadonlySet<string> = new Set()
 
 /**
  * One arcana as its stats, one to a line with the figure at the end. Its name only lists those same stats, so the row
- * leaves it to the reader's screen reader and the detail panel.
+ * leaves it to the reader's screen reader and the detail panel. An arcana the version on screen changed wears the mark
+ * of the change on its picture, and each figure it changed keeps the old one struck through beside it.
  */
 function ArcanaRow({
   entry,
+  before,
   pieces,
   chosen,
   dimmed,
@@ -66,6 +75,7 @@ function ArcanaRow({
   onOpen,
 }: {
   entry: WarehouseArcana
+  before?: readonly WarehouseStat[]
   pieces: Pieces
   chosen: ReadonlySet<string>
   dimmed: boolean
@@ -73,6 +83,8 @@ function ArcanaRow({
   onOpen: (entry: WarehouseEntry, element: HTMLElement) => void
 }) {
   const { locale } = useWikiContext()
+  const change = entry.changeKinds?.[0]
+  const name = warehouseName(entry, locale) + (change ? `, ${changeKindLabel(change, locale)}` : "")
   return (
     <WarehouseEntryLink
       kind="arcana"
@@ -81,10 +93,17 @@ function ArcanaRow({
       onOpen={onOpen}
       className="wiki-arcana-row arcana-card"
       data-dimmed={(dimmed && !selected) || undefined}
-      aria-label={wikiText(locale, `Xem ${warehouseName(entry, locale)}`, `View ${warehouseName(entry, locale)}`)}
+      aria-label={wikiText(locale, `Xem ${name}`, `View ${name}`)}
     >
-      <WarehouseArtwork entry={entry} kind="arcana" />
-      <ArcanaStatLines entry={entry} pieces={pieces} chosen={chosen} />
+      <span className="wiki-arcana-row-art">
+        <WarehouseArtwork entry={entry} kind="arcana" />
+        {change && (
+          <span className="wiki-arcana-row-change">
+            <ChangeKindMark kind={change} size={16} />
+          </span>
+        )}
+      </span>
+      <ArcanaStatLines entry={entry} before={change ? before : undefined} pieces={pieces} chosen={chosen} />
     </WarehouseEntryLink>
   )
 }
@@ -92,22 +111,36 @@ function ArcanaRow({
 /** An arcana's stats, one to a line with the figure at the end, for one piece or several. */
 export function ArcanaStatLines({
   entry,
+  before,
   pieces = 1,
   chosen = NONE,
 }: {
   entry: WarehouseArcana
+  /** The arcana's stats before the version on screen changed them; their figures stand struck through. */
+  before?: readonly WarehouseStat[]
   pieces?: number
   /** The stat codes the reader filtered on: those lines stay bright and the others step back. */
   chosen?: ReadonlySet<string>
 }) {
   const { locale } = useWikiContext()
   const text = warehouseText(entry.content.translations, locale)
+  const figure = (stat: WarehouseStat, value: number) => warehouseStatValue({ ...stat, value: value * pieces }, locale)
   return (
     <span className="wiki-arcana-row-stats" data-comparing={chosen.size ? "" : undefined}>
-      {entry.content.stats.map((stat) => (
-        <span key={stat.key} data-chosen={chosen.has(stat.key) || undefined}>
-          <span>{warehouseStatLabel(stat.key, text, locale)}</span>
-          <b>{warehouseStatValue({ ...stat, value: stat.value * pieces }, locale)}</b>
+      {arcanaStatShifts(entry.content.stats, before).map((line) => (
+        <span
+          key={`${line.stat.key}${line.removed ? "-was" : ""}`}
+          data-chosen={chosen.has(line.stat.key) || undefined}
+          data-shift={line.removed ? "removed" : line.added ? "added" : shiftTone(line)}
+        >
+          <span>
+            {warehouseStatLabel(line.stat.key, text, locale)}
+            {line.added && <em>{wikiText(locale, "mới", "new")}</em>}
+          </span>
+          <b>
+            {line.was !== undefined && <s>{figure(line.stat, line.was)}</s>}
+            {line.removed ? <s>{figure(line.stat, line.stat.value)}</s> : figure(line.stat, line.stat.value)}
+          </b>
         </span>
       ))}
       {!entry.content.stats.length && <span>{wikiText(locale, "Chưa có chỉ số", "No stats recorded")}</span>}
@@ -129,6 +162,7 @@ export function arcanaStatName(entry: WarehouseArcana, locale: string) {
  */
 function ArcanaTier({
   rows,
+  before,
   color,
   pieces,
   chosen,
@@ -137,6 +171,8 @@ function ArcanaTier({
   onOpen,
 }: {
   rows: Row[]
+  /** The stats of each arcana before the version on screen, by arcana. */
+  before: ReadonlyMap<string, readonly WarehouseStat[]>
   color: string
   pieces: Pieces
   chosen: ReadonlySet<string>
@@ -205,6 +241,7 @@ function ArcanaTier({
                   <ArcanaRow
                     key={entry.id}
                     entry={entry}
+                    before={before.get(entry.id)}
                     pieces={pieces}
                     chosen={chosen}
                     dimmed={!!matches && !matches.has(entry.id)}
@@ -267,7 +304,11 @@ export function ArcanaCatalog({
   const filters = arcanaFilters(params, group)
   // As on the item board, a stat filter leaves every arcana in its place and dims the ones it does not match, so the
   // columns never jump; only the color filter takes arcana off the page.
-  const rows = arcanaRows(entries, { ...filters, stats: [] }, locale)
+  const listed = arcanaRows(entries, { ...filters, stats: [] }, locale)
+  const changed = listed.some(({ entry }) => !!entry.changeKinds?.length)
+  // The switch over the board keeps it to what the version on screen changed; a version that changed none shows all.
+  const rows = changed && changedOnly(params) ? listed.filter(({ entry }) => !!entry.changeKinds?.length) : listed
+  const before = useArcanaBefore(changed)
   const matches =
     filters.stats.length > 0 ? new Set(arcanaRows(entries, filters, locale).map(({ entry }) => entry.id)) : null
   const [top, ...lower] = [...new Set(rows.map(({ entry }) => entry.content.tier))]
@@ -287,6 +328,7 @@ export function ArcanaCatalog({
   const body = (tier: number) => (
     <ArcanaTier
       rows={inTier(tier)}
+      before={before}
       color={filters.color}
       pieces={pieces}
       chosen={chosen}
@@ -300,8 +342,12 @@ export function ArcanaCatalog({
   const lowerMatches = matches
     ? rows.filter(({ entry }) => lower.includes(entry.content.tier) && matches.has(entry.id)).length
     : 0
+  const lowerChanged = rows.filter(
+    ({ entry }) => lower.includes(entry.content.tier) && !!entry.changeKinds?.length,
+  ).length
   const lowerOpen = lowerChosen ?? (selectedTier !== undefined && lower.includes(selectedTier))
   const lowerNames = [...lower].reverse().map(romanTier)
+  const lowerTiers = lowerNames.join(wikiText(locale, " và ", " and "))
   return (
     <div className="wiki-arcana">
       {/* The highest tier on screen is the one builds use, so it is always open. */}
@@ -322,8 +368,12 @@ export function ArcanaCatalog({
         // Lower tiers only stand in until a player owns the top one: one quiet line until asked for.
         <FoldedGroup
           title={
-            wikiText(locale, `Ngọc bậc ${lowerNames.join(" và ")}`, `Tier ${lowerNames.join(" and ")} arcana`) +
-            (lowerMatches ? wikiText(locale, ` (${lowerMatches} khớp)`, ` (${lowerMatches} match)`) : "")
+            wikiText(locale, `Ngọc bậc ${lowerTiers}`, `Tier ${lowerTiers} arcana`) +
+            (lowerMatches
+              ? wikiText(locale, ` (${lowerMatches} khớp)`, ` (${lowerMatches} match)`)
+              : lowerChanged
+                ? wikiText(locale, ` (${lowerChanged} thay đổi)`, ` (${lowerChanged} changed)`)
+                : "")
           }
           count={lower.reduce((total, tier) => total + inTier(tier).length, 0)}
           open={lowerOpen}

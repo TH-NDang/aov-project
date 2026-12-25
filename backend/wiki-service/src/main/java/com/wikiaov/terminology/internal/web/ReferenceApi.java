@@ -41,7 +41,7 @@ public interface ReferenceApi {
             @Parameter(description = "Region code used to resolve the published gameplay context.") String region,
             @Parameter(description = "Requested translation locale.") String locale,
             @Parameter(description = "Optional published season; selects its latest eligible patch.") UUID seasonId,
-            @Parameter(description = "Optional published patch variant within the selected season.") UUID patchVariantId,
+            @Parameter(description = "Optional patch variant the market has reached, or one on its test server; within the selected season.") UUID patchVariantId,
             @Parameter(description = "Include observations with an unknown patch in a historical view.") boolean includeUnscoped,
             @Parameter(hidden = true) HttpServletRequest request,
             @Parameter(hidden = true) WebRequest web);

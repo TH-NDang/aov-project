@@ -1,5 +1,6 @@
 import type { CompetitionView, Lane } from "@aov/community-contracts"
 import { soleHero, type Condition, type Question } from "./finder-model.ts"
+import { gamesText } from "./feed-words.ts"
 import { lengthOf } from "./found-model.ts"
 import type { FeedHero } from "./game-feed.ts"
 import { dayMonth } from "./match-time.ts"
@@ -152,6 +153,12 @@ export function foundWords(question: Question, names: Names, text: Say, language
   const vi = isBare(question) && !acts ? `của ${words}` : words
   const onlyBans = !partiesWords(question, names, text) && ban.length + banA.length + banB.length > 0
   return text(vi, named ? `of ${words}` : onlyBans ? `with ${words}` : words)
+}
+
+/** What a question found, as its heading and the title of its page say it: how many games of what, or that none does. */
+export function foundTitle(question: Question, games: number, names: Names, text: Say, languageTag: string): string {
+  if (!games) return text("Không ván nào khớp", "No game matches")
+  return `${gamesText(games, text, languageTag)} ${foundWords(question, names, text, languageTag)}`.trim()
 }
 
 /** One condition of a question in the words of its chip. */

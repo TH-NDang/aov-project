@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from "react"
+import { useId, useMemo, useState, type CSSProperties } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
@@ -19,8 +19,8 @@ import {
   statOf,
   statReading,
   type StatGroup,
-} from "../model/hero-stat-analysis"
-import { StatLevel } from "./hero-stat-panel"
+} from "../../../lib/hero-stat-analysis"
+import { StatLevel, StatLevelValue } from "./hero-stat-panel"
 import "./hero-stat-sheet.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { HeroGlyph } from "../../../components/hero-glyph"
@@ -67,6 +67,7 @@ export function HeroStatSheet({
   const text = useWikiText()
   const compact = usePageLayout() === "compact"
   const [peers, setPeers] = useState<Peers>("ALL")
+  const levelId = useId()
   const rules = useQuery({ ...heroStatRulesQuery(), enabled: open })
   const index = useQuery({ ...heroStatIndexQuery(region), enabled: open })
   const rolesById = useRolesById()
@@ -128,8 +129,9 @@ export function HeroStatSheet({
               </button>
             )}
           </div>
-          {grows && <StatLevel level={level} onChange={onLevel} />}
+          {grows && <StatLevelValue level={level} sliderId={levelId} />}
         </div>
+        {grows && <StatLevel id={levelId} level={level} onChange={onLevel} />}
         {index.isError && (
           <p className="wiki-stat-sheet-note" role="status">
             {text("Chưa tải được chỉ số của các tướng khác.", "Other heroes' stats could not be loaded.")}{" "}

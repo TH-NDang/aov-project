@@ -1,0 +1,15 @@
+.rkn {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.rkn-why {
+  min-width: 0;
+}
+
+.rkn-why[data-problem] {
+  color: var(--aov-danger);
+}

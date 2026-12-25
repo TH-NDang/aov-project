@@ -1,7 +1,7 @@
+import { MaybeLogos } from "../../../components/maybe-logos"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
-import { TierEmblem } from "@aov/ui/components/tier-emblem"
 import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { dayRange } from "../../../components/community-ui"
 import { CompetitionClock, CompetitionLogo, StatusBadge } from "../../../components/competition-card"
@@ -11,18 +11,26 @@ import { Stage } from "../../../components/stage"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { CompetitionArt } from "../../../components/competition-art"
-import { codeName, competitionStatus, eventMatches, matchUnderway, TIER_NAMES } from "../../../lib/competition-model"
+import { competitionStatus, eventMatches, matchUnderway } from "../../../lib/competition-model"
 import { competitionMatches, competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
-import { matchSides } from "../../../lib/match-schedule"
+import { matchRound, matchSides } from "../../../lib/match-schedule"
 import { competitionProgress } from "../../../lib/stage-phases"
 import { useNow } from "../../../lib/use-now"
 import "./event-stage.css"
+import { CompetitionName } from "../../../components/competition-name"
+import { Tip } from "../../../components/stream-tip"
+import { TierMark } from "../../../components/tier-reason"
 
-/** One match on an event's stage: both teams by their short names, the score or when it starts. */
+/**
+ * One match on an event's stage: both teams by their short names, the score or when it starts, and under that the
+ * round, which says what the match is while its teams are still to come. A slot still open names the teams that may
+ * come to it, as the competition's own day card does, while it can tell them.
+ */
 function StageMatch({ entry }: { entry: CompetitionMatch }) {
   const { languageTag } = useStreamLocale()
   const now = useNow()
   const [a, b] = matchSides(entry, languageTag)
+  const round = matchRound(entry, languageTag)
   return (
     <Link
       className="tn-event-match"
@@ -40,11 +48,18 @@ function StageMatch({ entry }: { entry: CompetitionMatch }) {
           data-lost={team.lost || undefined}
           data-open={!team.known || undefined}
         >
-          {team.known && <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />}
-          <span title={team.fullName}>{team.brief}</span>
+          {team.known ? (
+            <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+          ) : (
+            team.maybe.length > 0 && <MaybeLogos teams={team.maybe} className="tn-event-maybe" />
+          )}
+          <Tip label={team.fullName} cut>
+            <span>{team.choice ?? team.brief}</span>
+          </Tip>
         </span>
       ))}
       <span className="tn-event-score">{a.score != null && b.score != null ? `${a.score} – ${b.score}` : "vs"}</span>
+      {round && <small className="tn-event-round">{round}</small>}
     </Link>
   )
 }
@@ -69,7 +84,6 @@ export function EventStage({ entry }: { entry: CompetitionView }) {
   const { text, languageTag } = useStreamLocale()
   const now = useNow()
   const { tournament, plan } = entry.content
-  const tier = codeName(TIER_NAMES, tournament.tier, text)
   const shown = eventMatches(competitionMatches([entry]), now)
   return (
     <Stage
@@ -84,11 +98,15 @@ export function EventStage({ entry }: { entry: CompetitionView }) {
         <div className="tn-event-text">
           <span className="tn-event-marks">
             <StatusBadge status={competitionStatus(entry.content, now)} tone="banner" />
-            {tier && <TierEmblem tier={tournament.tier} label={tier} />}
+            <TierMark entry={entry} />
             <RegionMark code={tournament.region} />
           </span>
           <h3>
-            <Link to={`/competitions/${entry.id}`}>{tournament.name}</Link>
+            <Tip label={tournament.name} cut>
+              <Link to={`/competitions/${entry.id}`}>
+                <CompetitionName view={entry} />
+              </Link>
+            </Tip>
           </h3>
           <p>
             <span>{dayRange(tournament.startsOn, tournament.endsOn)}</span>
@@ -131,10 +149,12 @@ function Entrants({ entry }: { entry: CompetitionView }) {
       {known.map(({ teamId }) => {
         const { name, shortName, logoUrl, logoDarkUrl } = teams[teamId]!
         return (
-          <li key={teamId} title={name}>
-            <StreamImage src={logoUrl} darkSrc={logoDarkUrl} logo name={name} />
-            <span>{shortName || name}</span>
-          </li>
+          <Tip key={teamId} label={name} cut>
+            <li>
+              <StreamImage src={logoUrl} darkSrc={logoDarkUrl} logo name={name} />
+              <span>{shortName || name}</span>
+            </li>
+          </Tip>
         )
       })}
     </ul>
@@ -148,7 +168,6 @@ function Entrants({ entry }: { entry: CompetitionView }) {
 export function ComingEvent({ entry, alone }: { entry: CompetitionView; alone?: boolean }) {
   const { text } = useStreamLocale()
   const { tournament, plan } = entry.content
-  const tier = codeName(TIER_NAMES, tournament.tier, text)
   return (
     <Link className="tn-coming" data-alone={alone || undefined} to={`/competitions/${entry.id}`}>
       <Stage
@@ -164,10 +183,14 @@ export function ComingEvent({ entry, alone }: { entry: CompetitionView; alone?: 
         <span className="tn-coming-text">
           <b>
             <CompetitionClock entry={entry} />
-            {tier && <TierEmblem tier={tournament.tier} size={18} label={tier} />}
+            <TierMark entry={entry} size={18} />
             <RegionMark code={tournament.region} size={16} />
           </b>
-          <strong title={tournament.name}>{tournament.name}</strong>
+          <Tip label={tournament.name} cut>
+            <strong>
+              <CompetitionName view={entry} />
+            </strong>
+          </Tip>
           <span>
             <span>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</span>
             {plan.entrants.length > 1 && (

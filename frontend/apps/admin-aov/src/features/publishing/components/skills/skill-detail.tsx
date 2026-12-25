@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react"
+import { SkillText } from "@aov/ui/components/skill-text"
 import type { SkillVariantKind } from "@aov/ui/lib/skill-kit"
 import type { Skill, Trait } from "@/lib/hero-types"
 import { AdminEntityText } from "../../../terminology/catalog"
@@ -97,9 +98,12 @@ export function SkillDetail({
         <div className="space-y-1">
           {/* Named only beside a summary, to tell the two texts apart. */}
           {text.summary && <p className="type-label text-muted-foreground">Mô tả đầy đủ</p>}
-          <div className="type-body whitespace-pre-wrap break-words leading-7 [overflow-wrap:anywhere]">
-            <AdminEntityText text={text.description} />
-          </div>
+          <SkillText
+            className="type-body break-words leading-6 [overflow-wrap:anywhere]"
+            text={text.description}
+            kind={skill.kind}
+            rich={(value) => <AdminEntityText text={value} />}
+          />
         </div>
       ) : (
         <p className="rounded-lg bg-muted/40 px-3 py-2.5 text-sm text-muted-foreground">

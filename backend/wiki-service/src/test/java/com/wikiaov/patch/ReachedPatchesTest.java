@@ -6,9 +6,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 class ReachedPatchesTest {
@@ -55,6 +57,58 @@ class ReachedPatchesTest {
         reached.reached(RULESET, THIRD);
 
         verify(contexts, times(1)).variant(THIRD);
+    }
+
+    @Test
+    void readersHaveTheLatestReachedPatchOfAnEntryAndItsLastPublicationThere() {
+        variants();
+        when(contexts.active(NOW)).thenReturn(List.of(context("VN", RULESET, SECOND, 2)));
+        var second = revision("sword", RULESET, SECOND, 3);
+
+        var current = ReachedPatches.at(contexts, NOW).current(List.of(revision("sword", RULESET, null, 1),
+                revision("sword", RULESET, SECOND, 2), second, revision("sword", RULESET, THIRD, 4),
+                // An older patch corrected after the current one was published.
+                revision("sword", RULESET, FIRST, 5)));
+
+        assertThat(current).containsExactly(second);
+    }
+
+    @Test
+    void anEntryOnlyALaterPatchBringsIsAnsweredWithItsNewestRevision() {
+        variants();
+        when(contexts.active(NOW)).thenReturn(List.of(context("VN", RULESET, FIRST, 1)));
+        var bow = revision("bow", RULESET, FIRST, 1);
+        var sword = revision("sword", RULESET, THIRD, 3);
+
+        var current = ReachedPatches.at(contexts, NOW)
+                .current(List.of(sword, revision("sword", RULESET, SECOND, 2), bow));
+
+        assertThat(current).containsExactly(bow, sword);
+    }
+
+    @Test
+    void anOpenRulesetComesBeforeOneNoRegionUsesAndThenTheLastPublicationWins() {
+        variants();
+        when(contexts.active(NOW)).thenReturn(List.of(context("VN", RULESET, FIRST, 1)));
+        var played = revision("sword", RULESET, FIRST, 1);
+        var retired = revision("bow", OTHER_RULESET, null, 2);
+
+        var current = ReachedPatches.at(contexts, NOW).current(List.of(played,
+                revision("sword", OTHER_RULESET, null, 3), revision("bow", UUID.randomUUID(), null, 1), retired));
+
+        assertThat(current).containsExactly(retired, played);
+    }
+
+    /** A published revision of the entry {@code code}, later in time the higher its sequence is. */
+    private static PublishedRevision revision(String code, UUID ruleset, @Nullable UUID variant, long sequence) {
+        var revision = mock(PublishedRevision.class);
+        when(revision.getOwnerId()).thenReturn(UUID.nameUUIDFromBytes(code.getBytes(StandardCharsets.UTF_8)));
+        when(revision.getCode()).thenReturn(code);
+        when(revision.getRulesetId()).thenReturn(ruleset);
+        when(revision.getEffectiveFromPatchVariantId()).thenReturn(variant);
+        when(revision.getPublishedAt()).thenReturn(NOW.plusSeconds(sequence));
+        when(revision.getPublicationSequence()).thenReturn(sequence);
+        return revision;
     }
 
     private void variants() {

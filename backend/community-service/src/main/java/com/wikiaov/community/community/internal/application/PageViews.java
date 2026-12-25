@@ -15,6 +15,10 @@ public final class PageViews {
     private PageViews() {
     }
 
+    /**
+     * {@code historyTeams} names the team behind each team page the history relates to, by that page: a team has its place
+     * on the site from its tournaments, also while nobody published its page. Only a page read alone carries it.
+     */
     public record Profile(
             UUID id,
             Long version,
@@ -28,18 +32,24 @@ public final class PageViews {
             Instant updatedAt,
             Live live,
             @JsonInclude(JsonInclude.Include.NON_NULL) LocalDate lastActiveOn,
-            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean related
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean related,
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<UUID, UUID> historyTeams
     ) {
         public Profile(UUID id, Long version, String code, PageContent.Kind kind, UUID entityId, PageContent content,
                 boolean published, boolean represented, long followers, Instant updatedAt, Live live) {
             this(id, version, code, kind, entityId, content, published, represented, followers, updatedAt, live, null,
-                    null);
+                    null, Map.of());
         }
 
         /** The same page with what explains its place in a list ordered by activity; only admin lists fill these. */
         public Profile ranked(LocalDate activeOn, Boolean relatedToContext) {
             return new Profile(id, version, code, kind, entityId, content, published, represented, followers, updatedAt,
-                    live, activeOn, relatedToContext);
+                    live, activeOn, relatedToContext, historyTeams);
+        }
+
+        public Profile withHistoryTeams(Map<UUID, UUID> teams) {
+            return new Profile(id, version, code, kind, entityId, content, published, represented, followers, updatedAt,
+                    live, lastActiveOn, related, teams);
         }
     }
 
@@ -93,7 +103,8 @@ public final class PageViews {
      * writer's member page: null when the post speaks for the page or the writer
      * hides their page, and {@code authorRegion} the country that page shows. {@code likes} counts every reaction, {@code reactions} counts them by kind, and
      * {@code reaction} is the reader's own, null for anonymous lists. {@code authorProfileKey} names the writer's profile
-     * card in wiki-service (ADR-042), null exactly when {@code authorId} is.
+     * card in wiki-service (ADR-042), null exactly when {@code authorId} is. {@code subjects} are what the post is about
+     * besides its page, in its order, each written {@code kind:id} as a reference names it (ADR-058).
      */
     public record Post(
             UUID id,
@@ -117,7 +128,16 @@ public final class PageViews {
             @Nullable Reaction reaction,
             Map<Reaction, Long> reactions,
             @Nullable String authorRegion,
-            @Nullable UUID authorProfileKey
+            @Nullable UUID authorProfileKey,
+            List<String> subjects
+    ) {
+    }
+
+    /** How many posts each shelf of Admin's post desk holds: every post, those that name no subject, hidden ones. */
+    public record PostCounts(
+            long all,
+            long untagged,
+            long hidden
     ) {
     }
 
@@ -299,12 +319,17 @@ public final class PageViews {
     ) {
     }
 
-    /** A report waiting for review; {@code pageId} is null for one on a member's own post. */
+    /**
+     * A report waiting for review; {@code pageId} and {@code pageName} are null for one on a member's own post.
+     * {@code authorName} wrote what is reported, null when the report is about the page itself.
+     */
     public record Report(
             UUID id,
             @Nullable UUID pageId,
-            UUID postId,
-            UUID commentId,
+            @Nullable String pageName,
+            @Nullable UUID postId,
+            @Nullable UUID commentId,
+            @Nullable String authorName,
             String reason,
             String reportedContent,
             Instant createdAt

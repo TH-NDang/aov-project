@@ -50,4 +50,15 @@ class VideoLinksTest {
     void aBlankLabelIsNone() {
         assertThat(new VideoLink(" " + RESTREAM + " ", "  ")).isEqualTo(new VideoLink(RESTREAM, null));
     }
+
+    @Test
+    void aPageAboutTheMatchIsNoVideo() {
+        assertThat(VideoLinks.playable(OFFICIAL)).isTrue();
+        assertThat(VideoLinks.playable("https://youtu.be/abcdefghijk?t=30")).isTrue();
+        assertThat(VideoLinks.playable("https://www.facebook.com/watch/?v=1")).isTrue();
+        assertThat(VideoLinks.playable("https://liquipedia.net/honorofkings/RoV_Pro_League")).isFalse();
+        assertThat(VideoLinks.playable("https://notyoutube.com/watch?v=abcdefghijk")).isFalse();
+        assertThat(VideoLinks.playable(null)).isFalse();
+        assertThat(VideoLinks.playable("")).isFalse();
+    }
 }

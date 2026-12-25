@@ -1,4 +1,5 @@
 import type {
+  ActivePage,
   CommunityComment,
   CommunityMember,
   CommunityNotification,
@@ -8,6 +9,8 @@ import type {
   CommunityProfile,
   CompetitionView,
   FeedPost,
+  FeedTopic,
+  FeedVideo,
   FollowKind,
   FollowState,
   FollowedEntity,
@@ -22,6 +25,7 @@ import type {
   TeamAffiliation,
   TranslationStatus,
   YouTubeChannel,
+  YouTubePageChannels,
   YouTubeVideoPage,
 } from "@aov/community-contracts"
 import { competitionPagePlayerNames } from "./player-names"
@@ -51,6 +55,16 @@ export const communityApi = {
   livePages: (size: number) => communityRequest<PageSlice<CommunityProfile>>(list("/live", { size: String(size) })),
   posts: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/posts", query)),
   feed: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/me/feed", query)),
+  /** The videos of the feed (ADR-073): `form` and, for those about one subject, `about`. */
+  feedVideos: (query: Query) => communityRequest<PageSlice<FeedVideo>>(list("/feed/videos", query)),
+  feedVideo: (videoId: string) => communityRequest<FeedVideo>(`/feed/videos/${id(videoId)}`),
+  /** The videos to watch after one: of its show, about its hero, of its channel, then the newest. */
+  videosAfter: (videoId: string, size: number) =>
+    communityRequest<{ items: FeedVideo[] }>(list(`/feed/videos/${id(videoId)}/next`, { size: String(size) })),
+  /** The pages that posted or published a video lately. */
+  activePages: () => communityRequest<{ items: ActivePage[] }>("/feed/pages"),
+  /** The heroes several voices talk about this week. */
+  feedTopics: () => communityRequest<{ items: FeedTopic[] }>("/feed/topics"),
   pagePosts: (pageId: string, query: Query, { manage, personal }: { manage: boolean; personal: boolean }) =>
     communityRequest<PageSlice<CommunityPost>>(
       list(`${manage || personal ? "/me" : ""}/pages/${pageId}/${personal ? "feed" : "posts"}`, query),
@@ -102,6 +116,9 @@ export const communityApi = {
   /** The YouTube channel behind one of the page's links, given exactly as the page lists it. */
   youtubeChannel: (pageId: string, url: string) =>
     communityRequest<YouTubeChannel>(list(`/pages/${id(pageId)}/youtube-channel`, { url })),
+  /** The YouTube channels of several pages (at most 100) in one answer, each from the page's first channel link. */
+  youtubeChannels: (pageIds: readonly string[]) =>
+    communityRequest<YouTubePageChannels>(list("/pages/youtube-channels", { ids: pageIds.join(",") })),
   /** Older uploads of that channel, from its newest upload when no token is given. */
   youtubeVideos: (pageId: string, url: string, pageToken: string | null) =>
     communityRequest<YouTubeVideoPage>(
@@ -177,6 +194,8 @@ export const communityApi = {
     communityRequest<FollowState>(`${personal ? "/me" : ""}/follows/${kind}/${id(entityId)}`),
   followEntity: (kind: FollowKind, entityId: string, following: boolean) =>
     communityRequest<FollowState>(`/me/follows/${kind}/${id(entityId)}`, { body: { following } }),
+  /** Everything the reader follows without a page. */
+  allEntityFollows: () => communityGetAll<FollowedEntity>("/me/follows/entities"),
   /** What the reader follows without a page, the latest first. */
   entityFollows: (page: number) =>
     communityRequest<PageSlice<FollowedEntity>>(list("/me/follows/entities", { page: String(page), size: "30" })),

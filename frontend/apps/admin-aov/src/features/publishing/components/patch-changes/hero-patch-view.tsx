@@ -1,6 +1,6 @@
-import { useState } from "react"
+import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { ChevronRight, CircleCheck, CircleDashed, FilePlus2, Sparkles } from "lucide-react"
+import { ChevronRight, CircleCheck, CircleDashed, Pencil, Sparkles } from "lucide-react"
 import { Badge } from "@aov/ui/components/badge"
 import { Button } from "@aov/ui/components/button"
 import { cn } from "@aov/ui/lib/utils"
@@ -19,7 +19,6 @@ import {
 } from "../../model/patch-changes/patch-change-model"
 import { skillFieldLabel } from "@/features/publishing/model/skills/skill-field-labels"
 import { CAUSE_NAMES } from "@/lib/version-causes"
-import { RecordPatchNotesSheet } from "./patch-notes-sheet"
 import { usePublicationOverview } from "../../api/publication-overview"
 import { type Content, type Revision } from "@/lib/hero-types"
 import { useHeroLocation } from "../workspace/use-hero-location"
@@ -85,7 +84,6 @@ export function HeroPatchTimeline({
 }) {
   const overview = usePublicationOverview()
   const { params, update } = useHeroLocation()
-  const [recording, setRecording] = useState(false)
   const seasons = overview.data?.seasons ?? []
   const variants = [...(overview.data?.variants ?? [])]
     .filter((variant) => variant.rulesetId === revision.rulesetId)
@@ -199,16 +197,16 @@ export function HeroPatchTimeline({
                 {recorded.summary && <span className="text-sm text-muted-foreground">{recorded.summary}</span>}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">
-                Chưa ghi nhận thay đổi của tướng ở patch này.
-                {canRecord ? " Có thể ghi trực tiếp từ ghi chú cập nhật, không cần dữ liệu của patch." : ""}
-              </p>
+              <p className="text-sm text-muted-foreground">Chưa ghi nhận thay đổi của tướng ở patch này.</p>
             )}
           </div>
-          {!recorded && canRecord && (
-            <Button size="sm" onClick={() => setRecording(true)}>
-              <FilePlus2 className="size-4" />
-              Ghi từ ghi chú cập nhật
+          {canRecord && (
+            <Button asChild size="sm" variant="outline">
+              <Link
+                to={`/game-configuration?season=${variant.seasonId ?? ""}&patch=${variant.id}&hero=${heroId}&open=1`}
+              >
+                <Pencil aria-hidden /> {recorded ? "Sửa thay đổi" : "Ghi thay đổi"}
+              </Link>
             </Button>
           )}
         </div>
@@ -355,15 +353,6 @@ export function HeroPatchTimeline({
           </>
         )}
       </section>
-      <RecordPatchNotesSheet
-        open={recording}
-        onOpenChange={setRecording}
-        variantId={variant.id}
-        patchLabel={variant.patchCode}
-        rulesetId={revision.rulesetId}
-        locale={locale}
-        heroId={heroId}
-      />
     </section>
   )
 }

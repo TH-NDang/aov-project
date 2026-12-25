@@ -1,55 +1,267 @@
 /*
- * The details of a chosen place (map-details.tsx), in the wide panel and in the phone's sheet alike: a socket and the
- * name, the game's tags, the forms of its family, the spawn times as two plates, then the game's texts.
+ * The text about a place (map-details.tsx), in the card over the board: a title bar with the name and its icon, the
+ * forms of its family, and under both the only part that scrolls, with the game's picture whole and with nothing on it,
+ * a row of facts and the game's texts. The card sets how far the text keeps from its edges (--map-details-gutter).
  */
 .wiki-map-details {
+  --gutter: var(--map-details-gutter, 12px);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  color: var(--aov-text-soft);
+  touch-action: var(--map-details-touch-all, auto);
+}
+.wiki-map-details-body {
   display: grid;
-  gap: 14px;
-  color: var(--aov-wiki-text-soft);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Rows as tall as what they hold, never pressed together to fit. */
+  grid-auto-rows: max-content;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+  padding: 12px var(--gutter) var(--map-details-end, 12px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--aov-line-strong) transparent;
 }
-/* The frame keeps the picture's shape while it loads, so the text below does not jump. */
-.wiki-map-details-picture {
-  position: relative;
-  margin: 0;
+/* A card this low has no room for a part that stays: all of it scrolls. */
+@media (max-height: 480px) {
+  .wiki-map-details {
+    overflow-y: auto;
+  }
+  .wiki-map-details-body {
+    overflow-y: visible;
+    flex: none;
+  }
+}
+.wiki-map-details button:focus-visible,
+.wiki-map-details a:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+/* The whole picture of the game, or the blue side's and the red side's next to each other. */
+.wiki-map-picture {
   overflow: hidden;
-  border-radius: 4px;
+  margin: 0;
+  border-radius: 8px;
   aspect-ratio: 16 / 9;
-  background: var(--aov-wiki-panel-deep);
+  background: var(--aov-raised);
 }
-.wiki-map-details-art {
+.wiki-map-picture[data-sides] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+}
+.wiki-map-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-}
-.wiki-map-details-credit {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
 }
 .wiki-map-details-head {
   display: flex;
-  gap: 12px;
+  flex: none;
+  gap: 10px;
   align-items: center;
+  padding: var(--map-details-head-top, 8px) var(--gutter) 8px;
+  border-bottom: 1px solid var(--aov-line);
+  background: var(--aov-raised);
+  /* The card around it says whether it is dragged by this bar. */
+  cursor: var(--map-details-grip, auto);
+  touch-action: var(--map-details-touch, auto);
+  user-select: none;
+}
+.wiki-map-details-head > div {
+  flex: 1;
+  min-width: 0;
 }
 .wiki-map-details-head h2 {
-  font: var(--wiki-type-section);
+  font: 700 1.125rem/1.375rem var(--wiki-font-reading);
   margin: 0;
-  color: var(--aov-wiki-text);
+  color: var(--aov-text);
 }
-.wiki-map-details-socket {
-  --socket-size: 48px;
-}
-.wiki-map-details-socket[data-side="BLUE"] {
-  color: color-mix(in srgb, var(--aov-wiki-info) 70%, var(--aov-wiki-text));
-}
-.wiki-map-details-socket[data-side="RED"] {
-  color: color-mix(in srgb, var(--aov-wiki-danger) 70%, var(--aov-wiki-text));
-}
-.wiki-map-details-kind {
+.wiki-map-details-head p {
   font: var(--wiki-type-meta);
-  margin: 2px 0 0;
-  color: var(--aov-wiki-text-muted);
+  margin: 1px 0 0;
+  color: var(--aov-muted);
+}
+.wiki-map-details-icon {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: var(--aov-text-soft);
+}
+/* The other forms or roles, right under the name: a strip that belongs to the title bar. */
+.wiki-map-details-tabs {
+  flex: none;
+  padding: 6px;
+  border-bottom: 1px solid var(--aov-line);
+  background: color-mix(in srgb, var(--aov-raised) 45%, transparent);
+}
+/* Too many to stay in place, they lie at the top of the text, as wide as the card. */
+.wiki-map-details-body > .wiki-map-details-tabs {
+  margin: -12px calc(-1 * var(--gutter)) 0;
+}
+.wiki-map-details-tools {
+  display: flex;
+  flex: none;
+  margin-right: -4px;
+}
+.wiki-map-details-tools button {
+  position: static;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  color: var(--aov-muted);
+  cursor: pointer;
+}
+.wiki-map-details-tools button:hover {
+  background: color-mix(in srgb, var(--aov-text) 10%, transparent);
+  color: var(--aov-text);
 }
 
-.wiki-map-tags {
+/* ---------- Facts: what most readers open a card for, a tile each; those of a row share all of its width ---------- */
+.wiki-map-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.wiki-map-facts div {
+  flex: 1 1 88px;
+  padding: 6px 10px 7px;
+  border-radius: 8px;
+  background: var(--aov-raised);
+}
+.wiki-map-facts [data-wide] {
+  flex-basis: 100%;
+}
+.wiki-map-facts dt {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-map-facts dd {
+  font: 600 0.9375rem/1.25rem var(--wiki-font-reading);
+  margin: 0;
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-map-facts [data-side="BLUE"] dd {
+  color: color-mix(in srgb, var(--aov-wiki-info) 70%, var(--aov-text));
+}
+.wiki-map-facts [data-side="RED"] dd {
+  color: color-mix(in srgb, var(--aov-wiki-danger) 70%, var(--aov-text));
+}
+.wiki-map-note {
+  font: var(--wiki-type-body);
+  margin: 0;
+}
+
+/* ---------- What can be done with the place on the board ---------- */
+.wiki-map-break {
+  font: var(--wiki-type-category);
+  justify-self: start;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-map-break:hover {
+  background: color-mix(in srgb, var(--aov-text) 10%, var(--aov-raised));
+}
+
+/* ---------- The forms of a family: one row, or two columns for many such as the minions ---------- */
+.wiki-map-forms {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+}
+.wiki-map-forms[data-many] {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wiki-map-forms button {
+  font: var(--wiki-type-category);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--aov-text-soft);
+  text-align: left;
+  cursor: pointer;
+}
+.wiki-map-forms b {
+  font-weight: inherit;
+}
+/*
+ * Three side by side leave no room for an icon before each name. They are equally wide and share their rows, so the
+ * times keep one line. All names take the size at which the longest fits on one line, a bold letter being about 0.58em
+ * wide; one too long even for the smallest size goes on for a second line and no further.
+ */
+.wiki-map-forms[data-three] {
+  container-type: inline-size;
+  grid-template-rows: auto 1fr auto;
+  row-gap: 0;
+}
+.wiki-map-forms[data-three] button {
+  --room: ((100cqi - 8px) / 3 - 8px);
+  font: 600 0.875rem/1.125rem var(--wiki-font-reading);
+  font-size: clamp(0.75rem, var(--room) / (var(--letters) * 0.58), 0.875rem);
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 2px;
+  justify-items: center;
+  padding: 6px 4px;
+  text-align: center;
+}
+.wiki-map-forms[data-three] b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.wiki-map-forms[data-three] span {
+  display: contents;
+}
+.wiki-map-forms em {
+  font: var(--wiki-type-meta);
+  display: block;
+  color: var(--aov-muted);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-map-forms button:hover {
+  background: var(--aov-raised);
+}
+.wiki-map-forms button[aria-pressed="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+}
+
+/* ---------- Texts ---------- */
+.wiki-map-section h3 {
+  font: var(--wiki-type-entry);
+  margin: 0 0 4px;
+  color: var(--aov-text);
+}
+.wiki-map-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -57,152 +269,26 @@
   padding: 0;
   list-style: none;
 }
-.wiki-map-tags li {
-  font: 600 0.75rem/1.25rem var(--wiki-font-reading);
-  padding: 1px 8px;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 35%, transparent);
-  border-radius: 999px;
-  color: var(--aov-wiki-gold);
+h3 + .wiki-map-chips {
+  margin-top: 8px;
 }
-
-/* The family's forms and the about/changes switch: a row of plates, the pressed one lit. */
-.wiki-map-forms,
-.wiki-map-switch {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.wiki-map-forms button,
-.wiki-map-switch button {
-  font: var(--wiki-type-category);
-  flex: none;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--aov-wiki-line-strong);
-  border-radius: 3px;
-  background: var(--aov-wiki-panel-deep);
-  color: var(--aov-wiki-text-soft);
-  cursor: pointer;
-}
-.wiki-map-forms button[aria-pressed="true"],
-.wiki-map-switch button[aria-pressed="true"] {
-  border-color: var(--wiki-edge);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--aov-wiki-gold) 28%, transparent), transparent);
-  color: var(--aov-wiki-gold-bright);
-}
-.wiki-map-switch {
-  padding: 3px;
-  border-radius: 4px;
-  background: var(--aov-wiki-bar);
-}
-.wiki-map-switch button {
-  flex: 1;
-  border-color: transparent;
-  background: none;
-}
-
-.wiki-map-times {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 0;
-}
-.wiki-map-times div {
-  padding: 8px 10px;
-  border-radius: var(--aov-radius-control);
-  background: color-mix(in srgb, var(--aov-wiki-gold) 8%, transparent);
-}
-.wiki-map-times dt {
-  font: var(--wiki-type-meta);
-  color: var(--aov-wiki-text-muted);
-}
-.wiki-map-times dd {
-  font: var(--wiki-type-entry);
-  margin: 0;
-  color: var(--aov-wiki-text);
-}
-
-.wiki-map-summary {
-  font: var(--wiki-type-body);
-  margin: 0;
-  color: var(--aov-wiki-text);
-}
-.wiki-map-section h3 {
-  font: var(--wiki-type-category);
-  margin: 0 0 6px;
-  color: var(--aov-wiki-text);
-}
-.wiki-map-section p,
-.wiki-map-section ul {
-  font: var(--wiki-type-body);
-  margin: 0 0 6px;
-}
-.wiki-map-section ul {
-  padding-left: 18px;
-  list-style: disc;
-}
-.wiki-map-section li::marker {
-  color: var(--aov-wiki-gold);
-}
-
-.wiki-map-found {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 !important;
-  list-style: none;
-}
-.wiki-map-found button,
-.wiki-map-found a {
+.wiki-map-chips :is(button, a) {
   font: var(--wiki-type-category);
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  min-height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--aov-wiki-line-strong);
-  border-radius: 3px;
-  background: var(--aov-wiki-panel-deep);
-  color: var(--aov-wiki-text);
+  min-height: 36px;
+  padding: 0 12px 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
   text-decoration: none;
   cursor: pointer;
 }
-.wiki-map-found button:hover,
-.wiki-map-found a:hover {
-  border-color: var(--wiki-edge);
+.wiki-map-chips :is(button, a):hover {
+  color: var(--aov-text);
 }
-.wiki-map-found img,
-.wiki-map-found svg {
-  color: var(--aov-wiki-gold);
+.wiki-map-chips img {
   border-radius: 50%;
-}
-
-.wiki-map-share {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 10px;
-  border-top: 1px solid var(--aov-wiki-line);
-}
-.wiki-map-share code {
-  font:
-    400 0.75rem/1rem ui-monospace,
-    monospace;
-  overflow: hidden;
-  color: var(--aov-wiki-text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wiki-map-share button {
-  font: var(--wiki-type-category);
-  flex: none;
-  min-height: 32px;
-  padding: 0 10px;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 45%, transparent);
-  border-radius: 3px;
-  background: none;
-  color: var(--aov-wiki-gold-bright);
-  cursor: pointer;
 }

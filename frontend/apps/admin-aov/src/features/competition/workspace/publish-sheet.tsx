@@ -1,15 +1,14 @@
 import { ExternalLink, Send } from "lucide-react"
-import type { DocumentView, TournamentContent } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { publicSite } from "@/features/community/api/page-api"
 import { ContentChecksPanel } from "./content-check"
 import { DataChecksPanel } from "./data-checks-panel"
-import type { PendingChange, WorkspaceCheck } from "./model"
+import type { PendingChange } from "./model"
 import type { Workspace } from "./parts"
 import { PublishGames } from "./publish-games"
 import { SheetSection, SideSheet } from "./side-sheet"
-import type { DataIssues } from "./use-data-issues"
+import type { WaitingWork } from "./use-waiting-work"
 
 const SHOWN_CHANGES = 8
 
@@ -19,41 +18,37 @@ const SHOWN_CHANGES = 8
  */
 export function PublishSheet({
   ws,
-  record,
-  found,
-  checks,
+  work,
   pending,
+  upToDate = false,
   onPublish,
   onWithdraw,
   onClose,
 }: {
   ws: Workspace
-  /** The tournament record; absent while it loads. */
-  record?: DocumentView<TournamentContent>
-  found: DataIssues
-  checks: WorkspaceCheck[]
+  /** What still has to be done. */
+  work: WaitingWork
   pending: PendingChange[]
+  /** Whether the public page already shows everything the draft holds, so publishing again changes nothing. */
+  upToDate?: boolean
   onPublish: () => void
   onWithdraw: () => void
   onClose: () => void
 }) {
   const { entry, access } = ws
-  const missing = checks
-    .filter((check) => check.state === "todo")
-    .sort((a, b) => Number(b.required) - Number(a.required))
-  const blocked = missing.some((check) => check.required)
+  const blocked = work.rows.some((row) => row.required)
   const published = !!entry.publishedAt
   return (
     <SideSheet
-      title="Kiểm tra và công bố"
-      about="Việc còn lại, thay đổi chưa công bố và các ván chờ xuất bản"
+      title="Xuất bản"
+      about="Việc còn phải làm, thay đổi chưa xuất bản và các ván chờ xuất bản"
       width="wide"
       meta={
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {published ? (
             <>
               <span>
-                Công bố lần cuối <LocalTime value={entry.publishedAt} />
+                Xuất bản lần cuối <LocalTime value={entry.publishedAt} />
               </span>
               <a
                 className="inline-flex items-center gap-1 underline"
@@ -65,7 +60,7 @@ export function PublishSheet({
               </a>
             </>
           ) : (
-            "Chưa công bố"
+            "Chưa xuất bản"
           )}
         </span>
       }
@@ -81,28 +76,32 @@ export function PublishSheet({
                 disabled={ws.busy}
                 onClick={onWithdraw}
               >
-                Gỡ khỏi trang công khai
+                Ngừng xuất bản
               </Button>
             ) : (
               <span className="max-sm:hidden" />
             )}
-            <Button
-              type="button"
-              disabled={ws.busy || blocked || (ws.dirty && !access.canWrite)}
-              title={blocked ? "Còn mục bắt buộc chưa xong" : undefined}
-              onClick={onPublish}
-            >
-              <Send aria-hidden /> {published ? "Cập nhật bản công bố" : "Công bố giải đấu"}
-            </Button>
+            <span className="flex items-center justify-end gap-3 max-sm:flex-col-reverse max-sm:items-stretch">
+              {upToDate && <span className="type-meta">Không có thay đổi nào chưa xuất bản.</span>}
+              <Button
+                type="button"
+                variant={upToDate ? "outline" : "default"}
+                disabled={ws.busy || blocked || (ws.dirty && !access.canWrite)}
+                title={blocked ? "Còn việc bắt buộc chưa xong ở “Cần làm”" : undefined}
+                onClick={onPublish}
+              >
+                <Send aria-hidden /> {published ? "Xuất bản lại" : "Xuất bản giải đấu"}
+              </Button>
+            </span>
           </div>
         ) : (
-          <p className="type-meta">Tài khoản của bạn chưa có quyền công bố.</p>
+          <p className="type-meta">Tài khoản của bạn chưa có quyền xuất bản.</p>
         )
       }
     >
-      <DataChecksPanel ws={ws} record={record} found={found} missing={missing} />
+      <DataChecksPanel work={work} />
       {pending.length > 0 && (
-        <SheetSection title="Thay đổi chưa công bố" meta={pending.length}>
+        <SheetSection title="Thay đổi chưa xuất bản" meta={pending.length}>
           <ul className="space-y-1 px-5 pb-3">
             {pending.slice(0, SHOWN_CHANGES).map((change, index) => (
               <li key={index} className="type-body">

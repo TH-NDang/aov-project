@@ -32,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class CatalogContexts {
     /** The interface languages the Wiki offers, as locale codes; the frontend names each language itself. */
-    private static final List<String> LOCALES = List.of(CatalogLocales.DEFAULT, CatalogLocales.ENGLISH);
+    private static final List<String> LOCALES = CatalogLocales.READER_LOCALES;
 
     private final GameplayContexts contexts;
     private final GameplayContextRepository repository;
@@ -52,7 +52,7 @@ public class CatalogContexts {
     public CatalogContextView read(String region, String locale) {
         if (!LOCALES.contains(locale)) {
             throw new ApiException(PlatformErrorCode.INVALID_QUERY_PARAMETER,
-                    "Choose a supported catalog locale: vi-VN or en-US.");
+                    "Choose a supported catalog locale: " + String.join(", ", LOCALES) + ".");
         }
 
         var now = clock.instant();

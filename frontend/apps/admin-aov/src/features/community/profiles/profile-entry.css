@@ -1,0 +1,151 @@
+/* A profile beside its list: its logo and facts first, then the parts that hold more than a line. */
+.pfe-state {
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: var(--aov-radius-control);
+  padding: 0 0.5rem;
+}
+
+.pfe-gaps {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  border-radius: var(--aov-radius-control);
+  padding: 0.5rem 0.75rem;
+  background: var(--aov-warning-soft);
+}
+
+.pfe-gaps > svg {
+  margin-top: 0.1875rem;
+  color: var(--aov-warning);
+}
+
+.pfe-gaps button {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 0.25rem;
+}
+
+.pfe-gaps button:hover {
+  text-decoration-style: solid;
+}
+
+.pfe-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.pfe-top > .fct-list {
+  flex: 1 1 auto;
+}
+
+.pfe-logo {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--aov-radius-card);
+  overflow: hidden;
+  background: var(--card);
+  color: var(--muted-foreground);
+}
+
+button.pfe-logo {
+  cursor: pointer;
+}
+
+button.pfe-logo:hover {
+  border-color: var(--aov-line-strong);
+}
+
+button.pfe-logo:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+.pfe-block {
+  min-width: 0;
+  scroll-margin-top: 4rem;
+}
+
+.pfe-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  border-radius: var(--aov-radius-control);
+}
+
+.pfe-more > svg {
+  color: var(--muted-foreground);
+}
+
+.pfe-more:hover > svg {
+  color: var(--foreground);
+}
+
+.pfe-more:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+.pfe-lines {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.pfe-lines > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.pfe-mates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+  gap: 0.5rem;
+}
+
+.pfe-mate {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--aov-radius-control);
+  padding: 0.5rem 0.75rem;
+}
+
+.pfe-mate:hover {
+  background: var(--card);
+}
+
+.pfe-mate:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+.pfe-lane {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  color: var(--muted-foreground);
+}
+
+@container entry-page (max-width: 34rem) {
+  .pfe-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .pfe-logo {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .pfe-mates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

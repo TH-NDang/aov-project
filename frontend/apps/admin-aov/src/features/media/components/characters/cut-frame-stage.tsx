@@ -72,7 +72,7 @@ export function CutFrameStage({
     <div
       role="group"
       tabIndex={disabled ? -1 : 0}
-      aria-label="Khung cắt trên ảnh bìa. Kéo để dời, phím mũi tên để dời, phím + và - để đổi cỡ."
+      aria-label="Khung cắt trên ảnh nền. Kéo để dời, phím mũi tên để dời, phím + và - để đổi cỡ."
       aria-description={`Khung ${frame.width} × ${frame.height} điểm ảnh, cách trái ${frame.left}, cách trên ${frame.top}`}
       className="relative w-full cursor-move touch-none overflow-hidden rounded-lg bg-muted select-none focus-visible:outline-2 focus-visible:outline-ring aria-disabled:cursor-default"
       aria-disabled={disabled}

@@ -13,7 +13,8 @@ import { defaultRulesetId } from "@/lib/default-ruleset"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { useContentLocale } from "@/features/publishing/api/publication-overview"
 import { HeroAsset } from "@/features/publishing/components/editing/hero-asset"
-import { useWarehouseCatalog, useWarehouseMetadata } from "@/features/warehouse/api/warehouse-api"
+import { useLiveCatalog } from "@/features/warehouse/api/use-catalog-versions"
+import { useWarehouseMetadata } from "@/features/warehouse/api/warehouse-api"
 import type { WarehouseEntry } from "@/features/warehouse/model/warehouse-types"
 
 const publishing = createPublishingApi(backendRequest)
@@ -32,7 +33,7 @@ export function BuildEnchantmentSet({
 }) {
   const locale = useContentLocale()
   const rulesets = useQuery({ queryKey: publishingKeys.rulesets, queryFn: publishing.rulesets, staleTime: 60000 })
-  const catalog = useWarehouseCatalog("enchantments", defaultRulesetId(rulesets.data), locale)
+  const catalog = useLiveCatalog("enchantments", defaultRulesetId(rulesets.data), locale)
   const metadata = useWarehouseMetadata("enchantments")
 
   const branches: SetBuilderBranch[] = useMemo(

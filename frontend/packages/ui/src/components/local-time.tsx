@@ -14,7 +14,7 @@ import {
   useUserTimeZone,
   type TimeValue,
 } from "../lib/time-zone"
-import { isEnglishLocale } from "@aov/ui/lib/locale-text"
+import { localeText } from "@aov/ui/lib/locale-text"
 
 type LocalTimeProps = {
   value: TimeValue | null | undefined
@@ -79,11 +79,12 @@ function ConvertedTime({
   useDateFormat()
 
   const source = isValidTimeZone(sourceTimeZone) ? canonicalTimeZone(sourceTimeZone) : "UTC"
-  const english = isEnglishLocale(locale)
+  const text = localeText(locale)
   const shown = formatInZone(date, timeZone, DATE_TIME_FORMAT, locale)
   const original = formatInZone(date, source, DATE_TIME_FORMAT, locale)
   const sourceName = timeZoneLabel(source, date, locale)
-  const originalTitle = english ? "Original time" : "Giờ gốc"
+  const shownZone = shownTimeZoneLabel(date, locale)
+  const originalTitle = text("Giờ gốc", "Original time")
 
   return (
     <ValueReveal
@@ -95,12 +96,12 @@ function ConvertedTime({
       popup={
         <>
           <div className="local-time-popup-row">
-            <span>{english ? `Original time in ${sourceName}` : `Giờ gốc ở ${sourceName}`}</span>
+            <span>{text(`Giờ gốc ở ${sourceName}`, `Original time in ${sourceName}`)}</span>
             <strong>{original}</strong>
           </div>
           {shown !== original && (
             <div className="local-time-popup-row">
-              <span>{`${english ? "Your time in" : "Giờ của bạn ở"} ${shownTimeZoneLabel(date, locale)}`}</span>
+              <span>{text(`Giờ của bạn ở ${shownZone}`, `Your time in ${shownZone}`)}</span>
               <strong>{shown}</strong>
             </div>
           )}

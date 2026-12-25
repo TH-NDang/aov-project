@@ -20,11 +20,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.DigestUtils;
 
 /**
- * What the published games of a published competition tell: its statistics, its lineups and its builds. Only the
- * snapshot of a game says which competition it was played in, so finding the games of one competition opens every
- * snapshot. The last reading of each competition is therefore kept until a game is published or withdrawn anywhere,
- * which one query that opens none of them tells on each request. A new reading that finds the same games has the same
- * revision, so browsers keep theirs.
+ * What the published games of a published competition tell: its statistics, its lineups and its builds. Reading them
+ * opens the snapshot of every game of the competition, so the last reading of each competition is kept until a game is
+ * published or withdrawn anywhere, which one query that opens none of them tells on each request. A new reading that
+ * finds the same games has the same revision, so browsers keep theirs.
  */
 @Service
 public class CompetitionStatistics {

@@ -62,14 +62,14 @@ test("by tier, the strongest tier comes first and a tier's heroes follow their w
     [hero("a"), hero("b"), hero("c"), hero("d")],
     "tier",
     options({
-      a: { tier: "A", winRate: 51 },
-      b: { tier: "S", winRate: 49 },
-      c: { tier: "A", winRate: 53 },
+      a: { tier: 1, winRate: 51 },
+      b: { tier: 0, winRate: 49 },
+      c: { tier: 1, winRate: 53 },
     }),
   )
   assert.deepEqual(shape(runs), [
-    ["S", ["b"]],
-    ["A", ["c", "a"]],
+    ["T0", ["b"]],
+    ["T1", ["c", "a"]],
     ["none", ["d"]],
   ])
 })
@@ -93,16 +93,17 @@ const prices = (entries: Record<string, Partial<HeroPrice>>) =>
       { availability: "ON_SALE" as const, goldPrice: null, voucherPrice: null, ...price },
     ]),
   )
-const priceWords = { NOT_OPEN: "closed", COMING_SOON: "soon", unpriced: "no price" }
+const priceWords = { NOT_OPEN: "closed", COMING_SOON: "soon", NOT_RELEASED: "abroad", unpriced: "no price" }
 
 test("by gold, the cheapest heroes come first, a run for each amount, and the unsold and unpriced close the list", () => {
-  const runs = heroRuns([hero("a"), hero("b"), hero("c"), hero("d"), hero("e")], "gold", {
+  const runs = heroRuns([hero("a"), hero("b"), hero("c"), hero("d"), hero("e"), hero("f")], "gold", {
     ...options(),
     prices: prices({
       a: { goldPrice: 18888, voucherPrice: 539 },
       b: { goldPrice: 13888, voucherPrice: 359 },
       c: { goldPrice: 18888, voucherPrice: 539 },
       d: { availability: "NOT_OPEN" },
+      f: { availability: "NOT_RELEASED" },
     }),
     priceWords,
   })
@@ -110,6 +111,7 @@ test("by gold, the cheapest heroes come first, a run for each amount, and the un
     ["13888", ["b"]],
     ["18888", ["a", "c"]],
     ["closed", ["d"]],
+    ["abroad", ["f"]],
     ["no price", ["e"]],
   ])
   assert.deepEqual(
@@ -117,6 +119,7 @@ test("by gold, the cheapest heroes come first, a run for each amount, and the un
     [
       ["price", "gold"],
       ["price", "gold"],
+      ["word", undefined],
       ["word", undefined],
       ["word", undefined],
     ],

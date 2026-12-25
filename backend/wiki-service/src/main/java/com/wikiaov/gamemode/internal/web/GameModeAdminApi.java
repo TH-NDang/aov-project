@@ -3,6 +3,7 @@ package com.wikiaov.gamemode.internal.web;
 import com.wikiaov.gamemode.internal.application.GameModeCommands.CreateDraft;
 import com.wikiaov.gamemode.internal.application.GameModeCommands.CreateMode;
 import com.wikiaov.gamemode.internal.application.GameModeCommands.Mutation;
+import com.wikiaov.gamemode.internal.application.GameModeCommands.Reorder;
 import com.wikiaov.gamemode.internal.application.GameModeCommands.UpdateMode;
 import com.wikiaov.gamemode.internal.application.response.GameModeViews.AdminMode;
 import com.wikiaov.gamemode.internal.application.response.GameModeViews.AdminSummary;
@@ -32,6 +33,12 @@ public interface GameModeAdminApi {
     })
     AdminMode create(
             @RequestBody(description = "JSON request. Field validation and unknown-property rejection follow the existing request type.", required = true) @Valid CreateMode input);
+
+    @Operation(operationId = "gameModeAdminApi_reorder", summary = "Reorder - game mode admin", description = "Places the modes of a group in the order given. Readers see it at once, without a new revision of any mode. Requires a valid bearer token with catalog:read; application use cases enforce additional capabilities and domain rules. Direct authorization checks: hasAuthority('gamemode:publish').", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+            @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
+    })
+    List<AdminSummary> reorder(
+            @RequestBody(description = "JSON request. Field validation and unknown-property rejection follow the existing request type.", required = true) @Valid Reorder input);
 
     @Operation(operationId = "gameModeAdminApi_current", summary = "Current - game mode admin", description = "Current for game mode admin. Requires a valid bearer token with catalog:read; application use cases enforce additional capabilities and domain rules. Unrecognized query parameters are rejected.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)

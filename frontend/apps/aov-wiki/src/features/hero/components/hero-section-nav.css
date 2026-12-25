@@ -121,7 +121,8 @@
   position: fixed;
   z-index: 30;
   right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  /* Above the phone bar, and down with it as it tucks away (phone-dock.css). */
+  bottom: calc(16px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
   display: grid;
   width: 48px;
   height: 48px;
@@ -131,11 +132,16 @@
   /* See-through like the header's round buttons: the page shows behind it, blurred so the mark stays readable. */
   background: color-mix(in srgb, var(--aov-popover) 50%, transparent);
   backdrop-filter: blur(8px);
-  color: var(--aov-accent);
+  color: var(--aov-text);
   box-shadow: 0 4px 14px color-mix(in srgb, var(--aov-bg) 35%, transparent);
   transition:
     transform 220ms ease-out,
-    opacity 220ms ease-out;
+    opacity 220ms ease-out,
+    translate var(--phone-dock-motion);
+}
+/* Down with the phone bar while it is away (phone-dock.css). */
+:root[data-phone-dock-tucked] .wiki-hero-nav-fab {
+  translate: 0 var(--phone-dock-drop);
 }
 /* While the page scrolls the button slips into the right edge, a sliver left showing, and comes back once it stops. */
 .wiki-hero-nav-fab[data-tucked] {
@@ -176,11 +182,20 @@ body:has(.wiki-hero-nav-fab) {
   body:has(.wiki-hero-nav-fab) {
     --wiki-floating-button-space: 0;
   }
+  /* The hero's named button, which gives up its name's end first, then the share button at the line's end. */
   .wiki-hero-nav-lead {
     display: flex;
+    align-items: center;
+    gap: 8px;
     margin-bottom: 16px;
     padding-bottom: 16px;
     border-bottom: 1px solid var(--aov-line);
+  }
+  .wiki-hero-nav-lead > :first-child {
+    min-width: 0;
+  }
+  .wiki-hero-nav-share {
+    margin-left: auto;
   }
   .wiki-handbook .wiki-hero-nav h2 {
     font: 600 0.75rem/1rem var(--wiki-font-reading);

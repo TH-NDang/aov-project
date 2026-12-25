@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react"
 import { localeText } from "@aov/ui/lib/locale-text"
+import { eventWords } from "../lib/event-words"
 
 type Locale = "vi" | "en"
 const key = "aov-stream-locale"
@@ -46,6 +47,8 @@ export function useStreamLocale() {
     locale: value,
     languageTag: streamLanguageTag(value),
     text: localeText(value),
+    /** A competition or circuit by name, whole or short, in the words of the reader; a tip keeps the published name. */
+    eventName: (name: string) => eventWords(name, value),
     setLocale: setStreamLocale,
   }
 }

@@ -76,6 +76,12 @@ public final class PageRules {
         return kind;
     }
 
+    /** An ILIKE pattern for a search text, with its wildcards escaped; blank means no search. */
+    public static @Nullable String searchPattern(String query) {
+        var text = searchText(query);
+        return text == null ? null : "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+    }
+
     /** A search text without the spaces around it; blank means no search. */
     public static @Nullable String searchText(String query) {
         text(query, MAX_LABEL, false);

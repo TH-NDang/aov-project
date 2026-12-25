@@ -1,17 +1,16 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import {
   fetchCaptureSets,
   rankingApi,
   rankingKeys,
   type RankingDetail,
-  type RankingMetric,
   type RankingPage,
   type RankingSummary,
-  type ReviewValue,
+  type Reviewed,
 } from "./ranking-api"
 
-export function useRankingSnapshots() {
-  return useQuery({ queryKey: rankingKeys.list, queryFn: ({ signal }) => rankingApi.list(signal) })
+export function useRankingSnapshots(enabled = true) {
+  return useQuery({ queryKey: rankingKeys.list, queryFn: ({ signal }) => rankingApi.list(signal), enabled })
 }
 
 export function useRankingDetail(id: string | null | undefined) {
@@ -27,7 +26,7 @@ export function useCaptureSets() {
   return useQuery({ queryKey: rankingKeys.captureSets, queryFn: () => fetchCaptureSets() })
 }
 
-function patchSummary(client: ReturnType<typeof useQueryClient>, summary: RankingSummary) {
+export function patchSummary(client: QueryClient, summary: RankingSummary) {
   client.setQueryData<RankingPage>(rankingKeys.list, (page) =>
     page ? { ...page, items: page.items.map((item) => (item.id === summary.id ? summary : item)) } : page,
   )
@@ -36,27 +35,21 @@ function patchSummary(client: ReturnType<typeof useQueryClient>, summary: Rankin
   )
 }
 
-export function useReviewValue(snapshotId: string) {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: ({ heroId, metric, body }: { heroId: string; metric: RankingMetric; body: ReviewValue }) =>
-      rankingApi.review(snapshotId, heroId, metric, body),
-    onSuccess: ({ value, snapshot }, { heroId }) => {
-      client.setQueryData<RankingDetail>(rankingKeys.detail(snapshotId), (detail) =>
-        detail
-          ? {
-              ...detail,
-              heroes: detail.heroes.map((hero) =>
-                hero.heroId === heroId
-                  ? { ...hero, values: hero.values.map((item) => (item.metric === value.metric ? value : item)) }
-                  : hero,
-              ),
-            }
-          : detail,
-      )
-      patchSummary(client, snapshot)
-    },
-  })
+/** Puts one saved number, and what it changed about its snapshot, into what is on screen. */
+export function patchValue(client: QueryClient, heroId: string, { value, snapshot }: Reviewed) {
+  client.setQueryData<RankingDetail>(rankingKeys.detail(snapshot.id), (detail) =>
+    detail
+      ? {
+          ...detail,
+          heroes: detail.heroes.map((hero) =>
+            hero.heroId === heroId
+              ? { ...hero, values: hero.values.map((item) => (item.metric === value.metric ? value : item)) }
+              : hero,
+          ),
+        }
+      : detail,
+  )
+  patchSummary(client, snapshot)
 }
 
 export function useSnapshotActions() {
@@ -76,10 +69,7 @@ export function useSnapshotActions() {
     mutationFn: (body: unknown) => rankingApi.importSnapshot(body),
     // The import dialog shows a failure next to the set; the shared toast stays quiet.
     meta: { silent: true },
-    onSuccess: (detail) => {
-      client.setQueryData(rankingKeys.detail(detail.id), detail)
-      return client.invalidateQueries({ queryKey: rankingKeys.list })
-    },
+    onSuccess: () => client.invalidateQueries({ queryKey: rankingKeys.list }),
   })
   return { confirm, remove, importSet }
 }

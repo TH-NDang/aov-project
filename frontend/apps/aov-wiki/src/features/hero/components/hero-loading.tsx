@@ -1,13 +1,15 @@
 import { type CSSProperties } from "react"
 import { useLocation, useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { WikiFilterBarWaiting } from "../../../components/wiki-filter-bar"
+import { VersionHead } from "../../../components/version-head"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
+import { CatalogHeading } from "../../../layout/catalog-heading"
 import { HeroDetailLayout } from "../../../layout/wiki-library-layout"
 import { heroAppearance } from "../model/hero-appearance"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { HeroFilterChips } from "../../../components/hero-filter-chips"
-import { HeroShowcase } from "./hero-showcase"
 import { HeroPatchBoard } from "./hero-patch-board"
 import "./hero-card.css"
 import "../pages/hero-directory.css"
@@ -24,7 +26,9 @@ export function HeroCardSkeleton() {
       <div className="wiki-hero-card" data-skeleton="">
         <span className="wiki-hero-card-portrait wiki-skeleton" />
         <span className="wiki-hero-card-body">
-          <span className="wiki-hero-card-name" />
+          <span className="wiki-hero-card-head">
+            <span className="wiki-hero-card-name" />
+          </span>
           <span className="wiki-hero-card-roles" />
         </span>
       </div>
@@ -51,14 +55,13 @@ export function HeroGridSkeleton() {
 
 /**
  * The library while its code loads: the same head, controls and grid, so nothing moves when the list arrives. On a
- * phone the filters wait in the dock at the bottom of the screen, which arrives with the list and moves nothing.
+ * phone the filter bar stands as the boxes of its four buttons.
  */
 export function HeroDirectoryLoading() {
   const { locale } = useWikiContext()
   const [searchParams] = useSearchParams()
   const compact = usePageLayout() === "compact"
   const filtered = ["role", "position", "difficulty", "changed"].some((key) => searchParams.has(key))
-  const picker = <WikiVersionPicker appearance="pill" />
   const heading = (
     <h2>{filtered ? wikiText(locale, "Kết quả", "Results") : wikiText(locale, "Tất cả tướng", "All heroes")}</h2>
   )
@@ -80,12 +83,18 @@ export function HeroDirectoryLoading() {
   )
   return (
     <div className="wiki-hero-directory">
-      {/* The head has its text and no scene until the heroes arrive. */}
-      <HeroShowcase version={picker} />
+      {compact ? (
+        <VersionHead />
+      ) : (
+        <CatalogHeading title={wikiText(locale, "Tướng", "Heroes")} action={<WikiVersionPicker appearance="pill" />} />
+      )}
       <HeroPatchBoard entries={[]} pending />
       <section className="wiki-hero-library">
         {compact ? (
-          <header className="wiki-hero-list-heading">{heading}</header>
+          <>
+            <header className="wiki-hero-list-head">{heading}</header>
+            <WikiFilterBarWaiting fields={4} />
+          </>
         ) : (
           <div className="wiki-hero-finder" aria-hidden="true" inert>
             <header className="wiki-hero-finder-head">{heading}</header>

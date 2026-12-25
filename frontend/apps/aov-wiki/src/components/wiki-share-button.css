@@ -1,0 +1,42 @@
+/*
+ * The share button on a title line: one grey line around the mark and its word, soft until it is pointed at or open.
+ * With the mark alone it has no ring (owner, 23/12/2026): a light grey arrow on a 36px spot that takes a faint fill only
+ * under the pointer, a touch or while its panel is open.
+ */
+.wiki-share-pill {
+  display: inline-flex;
+  height: 36px;
+  min-width: 36px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: var(--aov-radius-pill);
+  background: transparent;
+  color: var(--aov-text-soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.wiki-share-pill:hover,
+.wiki-share-pill:active,
+.wiki-share-pill[data-state="open"] {
+  background: color-mix(in srgb, var(--aov-text) 10%, transparent);
+  color: var(--aov-text);
+}
+.wiki-share-pill:has(span) {
+  padding: 0 14px 0 11px;
+  border-color: var(--wiki-edge);
+  background: color-mix(in srgb, var(--aov-surface) 72%, transparent);
+}
+.wiki-share-pill:has(span):hover,
+.wiki-share-pill:has(span)[data-state="open"] {
+  border-color: var(--wiki-edge-bright);
+  background: color-mix(in srgb, var(--aov-surface) 72%, transparent);
+}
+.wiki-share-pill:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}

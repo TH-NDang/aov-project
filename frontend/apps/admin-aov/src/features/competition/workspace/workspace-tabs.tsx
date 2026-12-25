@@ -42,10 +42,10 @@ export function WorkspaceTabs({
               title={`${words ? `${words} ` : ""}(Alt+${index + 1})`}
               onClick={() => onTab(id)}
               className={cn(
-                "-mb-px flex h-12 items-center gap-2 border-b-2 px-4 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset max-md:h-11 max-md:flex-1 max-md:flex-col max-md:justify-center max-md:gap-0 max-md:px-1",
+                "-mb-px flex h-12 items-center gap-2 px-4 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset max-md:h-11 max-md:flex-1 max-md:flex-col max-md:justify-center max-md:gap-0 max-md:px-1",
                 active
-                  ? "border-primary font-bold text-foreground"
-                  : "border-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+                  ? "tab-line font-bold text-foreground after:bg-primary"
+                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
             >
               {TAB_LABELS[id]}

@@ -3567,6 +3567,11 @@
           "acquisitionNote": {
             "type": "string",
             "nullable": true
+          },
+          "translatedFrom": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true
           }
         },
         "required": [

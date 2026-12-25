@@ -19,6 +19,7 @@ import {
   staffMovedTo,
   type DataCheckInput,
 } from "../src/features/competition/workspace/data-checks"
+import { competition, stage as testStage } from "./fixtures/competition-plan"
 
 const view = <T>(id: string, content: T): DocumentView<T> => ({
   id,
@@ -240,6 +241,25 @@ test("stages out of order, matches outside the plan and one team at two places a
   })
 
   assert.deepEqual(found, ["SERIES_OUTSIDE_PLAN", "STAGE_ORDER", "TEAM_TWICE", "TEAM_TWICE"])
+})
+
+/** The kinds of fault in a stage whose matches all name their teams outright. */
+const faultsOf = (format: string, lines: string[]) => {
+  const { plan, resolved } = competition([testStage("S", format, lines)])
+  return kinds({ plan, series: [], resolved: new Map(resolved.map((row) => [row.key, row])) })
+}
+
+test("a bracket whose rounds name their teams outright can be joined", () => {
+  assert.deepEqual(faultsOf("SINGLE_ELIMINATION", ["A 1: a 3-0 b", "B 1: c 3-1 d", "F 2: a - c"]), ["BRACKET_LOOSE"])
+})
+
+test("a stage drawn anew each round from the records so far has nothing to join", () => {
+  const rounds = [
+    ...["A 1: a 1-0 b", "B 1: c 1-0 d", "C 1: e 1-0 f", "D 1: g 1-0 h"],
+    ...["E 2: a 1-0 c", "F 2: e 1-0 g", "G 2: b 1-0 d", "H 2: f 1-0 h"],
+    ...["I 3: c - b", "J 3: g - f"],
+  ]
+  assert.deepEqual(faultsOf("CUSTOM", rounds), [])
 })
 
 test("matches outside the tournament's dates widen them, and a status the dates contradict is pointed out", () => {

@@ -14,22 +14,26 @@
 }
 
 /*
- * The rule under a section title: a thin line with a small dot at each end, drawn in the background so the title keeps
- * its own box, as the HoYoLAB wiki draws it. The line sits 2.5px above the box's foot, through the dots' middle.
+ * The rule under a section title: one thin line, drawn in the background so the title keeps its own box. The line sits
+ * 2.5px above the box's foot.
  */
 :root {
-  --wiki-section-rule:
-    radial-gradient(circle, var(--aov-wiki-line-strong) 2px, transparent 2.5px) left bottom / 6px 6px no-repeat,
-    radial-gradient(circle, var(--aov-wiki-line-strong) 2px, transparent 2.5px) right bottom / 6px 6px no-repeat,
-    linear-gradient(var(--aov-wiki-line), var(--aov-wiki-line)) center bottom 2.5px / calc(100% - 12px) 1px no-repeat;
+  --wiki-section-rule: linear-gradient(var(--aov-wiki-line), var(--aov-wiki-line)) center bottom 2.5px / 100% 1px
+    no-repeat;
 }
 
+/* A phone reads a step smaller throughout, as phone apps do: more of a page in view, names cut less often. */
 @media (max-width: 899.98px) {
   :root {
-    --wiki-type-page: 700 1.375rem/1.75rem var(--wiki-font-reading);
-    --wiki-type-section: 600 1.0625rem/1.4375rem var(--wiki-font-reading);
+    --wiki-type-hero: 700 1.625rem/1.15 var(--wiki-font-display);
+    --wiki-type-page: 700 1.25rem/1.625rem var(--wiki-font-reading);
+    --wiki-type-section: 600 1rem/1.375rem var(--wiki-font-reading);
     --wiki-type-subtitle: 400 0.875rem/1.25rem var(--wiki-font-reading);
     --wiki-type-entry: 600 0.875rem/1.25rem var(--wiki-font-reading);
+    --wiki-type-category: 600 0.8125rem/1.125rem var(--wiki-font-reading);
+    --wiki-type-body: 400 0.875rem/1.375rem var(--wiki-font-reading);
+    --wiki-type-prose: 400 0.9375rem/1.6 var(--wiki-font-reading);
+    --wiki-type-meta: 400 0.75rem/1rem var(--wiki-font-reading);
   }
 }
 

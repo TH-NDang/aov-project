@@ -59,10 +59,10 @@ docker compose down -v
 ## Thứ tự khi khởi động
 
 `preflight` → `postgres` → `db-backup` → `keycloak`, `wiki-service`, `community-service` → `web-publish`, `wiki-prerender`,
-`stream-prerender` → `reverse-proxy`. `redis` chạy trước `wiki-service`; tài khoản thử được tạo sau `keycloak`. `page-reader` và
-`image-reader` chạy riêng, không service nào chờ chúng. `web-publish` đưa bản build của Admin vào volume `web-apps`,
-`stream-prerender` đưa Stream vào `web-apps/stream` (ADR-062), `wiki-prerender` đưa Wiki vào `wiki-site`; Caddy phục vụ hai volume
-đó.
+`stream-prerender` → `reverse-proxy`. `redis` chạy trước `wiki-service`; tài khoản thử được tạo sau `keycloak`. `page-reader`,
+`image-reader` và `share-cards` chạy riêng, không service nào chờ chúng. `web-publish` đưa bản build của Admin vào volume
+`web-apps`, `stream-prerender` đưa Stream vào `web-apps/stream` (ADR-062), `wiki-prerender` đưa Wiki vào `wiki-site`; Caddy
+phục vụ hai volume đó.
 
 - **`preflight`** kiểm tra cấu hình R2 trên mọi origin: thiếu biến, còn giá trị mẫu, endpoint không phải HTTPS,
   `MEDIA_PUBLIC_BASE_URL` không kết thúc bằng `/assets`, bucket ảnh công khai trùng bucket riêng tư hoặc bucket tệp nguồn,
@@ -73,9 +73,9 @@ docker compose down -v
   bản mới nhất. Backup lỗi thì service không khởi động. Máy khởi động lại tự chạy lại service mà không qua bước này, và cũng không có migration mới.
 - **Flyway** chạy khi `wiki-service` và `community-service` khởi động, tức là ngay sau bản dump trên. Migration lỗi thì service
   dừng, không bao giờ healthy và proxy không mở. Xử lý bằng cách khôi phục bản dump `auto-` mới nhất rồi sửa migration.
-- Health check dùng `/actuator/health` của hai service, `/health/ready` của Keycloak. Xem bằng `docker compose ps`; proxy chỉ chạy
-  sau khi tất cả đã healthy. `/actuator` không đi qua proxy. `wiki-service` không gọi R2 lúc khởi động, nên khóa sai chỉ lộ ra
-  khi tải ảnh lên.
+- Health check dùng `/actuator/health` của hai service, mã trả về của `/health/ready` ở Keycloak. Xem bằng `docker compose ps`;
+  proxy chỉ chạy sau khi tất cả đã healthy. `/actuator` không đi qua proxy. `wiki-service` không gọi R2 lúc khởi động, nên khóa
+  sai chỉ lộ ra khi tải ảnh lên.
 
 ## Cloudflare R2
 
@@ -163,7 +163,7 @@ Mọi giá trị nằm trong `.env`; Git chỉ theo dõi `.env.example`. Secret 
 | `ANTHROPIC_API_KEY` | Khóa Claude API của `community-service`, dùng để dịch bài đăng Stream (ADR-037). Tạo trong một workspace riêng của Claude Console và đặt giới hạn chi tiêu ở đó. Để trống thì ẩn nút Dịch |
 | `COMMUNITY_TRANSLATION_MONTHLY_BUDGET_USD`, `COMMUNITY_TRANSLATION_HOURLY` | Tùy chọn: số USD tối đa cho việc dịch trong một tháng (UTC), mặc định 5; số bài mới một tài khoản hoặc địa chỉ được dịch trong một giờ, mặc định 30 |
 | `IMAGE_READER_THREADS` | Tùy chọn: số luồng CPU `image-reader` dùng cho một lần đọc ảnh, mặc định 2 |
-| `IMAGE_TAG`, `WIKI_MEM_LIMIT`, `COMMUNITY_MEM_LIMIT`, `KEYCLOAK_MEM_LIMIT`, `PAGE_READER_MEM_LIMIT`, `IMAGE_READER_MEM_LIMIT` | Tùy chọn: nhãn image, giới hạn RAM |
+| `IMAGE_TAG`, `WIKI_MEM_LIMIT`, `COMMUNITY_MEM_LIMIT`, `KEYCLOAK_MEM_LIMIT`, `PAGE_READER_MEM_LIMIT`, `IMAGE_READER_MEM_LIMIT`, `SHARE_CARDS_MEM_LIMIT` | Tùy chọn: nhãn image, giới hạn RAM |
 
 Hai điều dễ nhầm khi đổi `.env` sau lần chạy đầu:
 
@@ -343,10 +343,15 @@ Trên máy chủ, `scripts/deploy.sh` đưa stack lên một commit mới mà si
   09/12/2026). Caddy không phải khởi động lại.
 - **Caddyfile**: áp bằng `caddy reload`. Container Caddy chỉ thay khi `proxy/Dockerfile` đổi (dừng vài giây).
 - **Keycloak**: chỉ khởi động lại khi `keycloak/` hoặc theme đổi. Khoảng một phút không đăng nhập mới được; phiên đang có được giữ.
+- **Postgres**: chỉ khởi động lại khi image của nó trong `compose.yaml` đổi, sau backend và ngay trước Keycloak, để Keycloak
+  không mất database giữa lúc nó khởi động hay chuyển dữ liệu. Vài giây các API trả lỗi, rồi tự nối lại. Bản vá trong cùng số
+  chính (17.x) dùng lại thư mục dữ liệu; đổi số chính thì phải chuyển dữ liệu bằng tay.
 - **`page-reader`**: thay thẳng khi `page-reader/` hoặc `compose.yaml` đổi, và được dựng ở bất kỳ lần cập nhật nào khi máy chưa có
   container của nó. Không lên được thì lần cập nhật vẫn đi tiếp, chỉ trang tin Indonesia chưa được đọc.
 - **`image-reader`**: như `page-reader`, thay thẳng khi `image-reader/` hoặc `compose.yaml` đổi. Không lên được thì trình ghi trận
   báo chưa đọc được ảnh, phần còn lại vẫn chạy.
+- **`share-cards`**: chạy từ image `web` nên thay cùng frontend, sau `wiki-prerender`, và được dựng ở bất kỳ lần cập nhật nào khi
+  máy chưa có container của nó. Không lên được thì link build hiện xem trước chung của Wiki.
 - Trước khi container backend mới chạy migration, `db-backup` dump database như với `up`.
 
 Migration phải để bản cũ vẫn chạy được, vì hai bản cùng chạy một lúc trên schema mới. Xóa hay đổi tên cột, bảng thì làm qua hai lần
@@ -403,7 +408,7 @@ Ba timer systemd nữa chạy `scripts/scheduled.sh` giữa các lần cập nh�
 
 | Timer | Khi nào | Làm gì |
 |---|---|---|
-| `aov-wiki-pages.timer` | 15 phút một lần | `scheduled.sh pages`: chạy lại `wiki-prerender` rồi `stream-prerender` trên bản đang chạy, để nội dung vừa xuất bản có trang riêng và có trong `sitemap.xml`. Site nào lỗi thì giữ trang cũ |
+| `aov-wiki-pages.timer` | 15 phút một lần | `scheduled.sh pages`: chạy lại `wiki-prerender` rồi `stream-prerender` trên bản đang chạy, để nội dung vừa xuất bản có trang riêng và có trong `sitemap.xml`. Site nào lỗi thì giữ trang cũ. Mỗi ngày một lần còn mở thử các link của trang [Link chính thức](../frontend/apps/aov-wiki/docs/official-links.md) |
 | `aov-backup.timer` | 03:00 giờ Việt Nam mỗi ngày | `scheduled.sh backup`: `db-backup` với nhãn `daily`, `db-offsite` (khi có `OFFSITE_BUCKET`), rồi `media-backup` |
 | `aov-watch.timer` | 5 phút một lần | `scheduled.sh watch`: kiểm tra sức khỏe, gửi email khi có vấn đề và khi hết (xem [Cảnh báo qua email](#cảnh-báo-qua-email)) |
 
@@ -445,6 +450,8 @@ Máy chủ gửi email tới `ALERT_EMAIL` qua SMTP của `MAIL_*` (ADR-021, b�
 - **Kiểm tra sức khỏe** năm phút một lần (`aov-watch.timer`): các địa chỉ công khai trả lời qua Caddy, các service chạy và không
   `unhealthy`, đĩa dưới 85%, bản backup `daily` mới nhất chưa quá 26 giờ. Lỗi được thử lại sau 30 giây rồi mới gửi; danh sách
   đổi thì gửi ngay, giữ nguyên thì sáu giờ một lần, hết lỗi thì có một email báo đã ổn.
+- **Link chính thức hỏng**: lượt kiểm tra mỗi ngày của `aov-wiki-pages` gửi danh sách link không còn mở được khi danh sách đó
+  đổi, và một email khi tất cả mở lại được. Kiểm tra không chạy được thì chỉ ghi vào journal, không gửi email.
 - Kiểm tra chạy trên chính VPS: máy tắt hẳn hay mất mạng thì không có email nào.
 - Chưa đặt `MAIL_HOST`, `MAIL_PASSWORD` hoặc `ALERT_EMAIL` thì không gửi gì; nội dung chỉ vào journal.
 
@@ -616,6 +623,20 @@ khi doanh thu và vốn dưới 5 triệu USD, xem `image-reader/README.md`). Kh
 
 ```bash
 docker compose logs --tail 20 image-reader
+```
+
+## Xem trước của link build
+
+Ứng dụng chat đọc một link build thì Caddy hỏi `share-cards` thay vì file tĩnh, để xem trước hiện đúng tướng, trang bị, phù hiệu,
+ngọc và phụ trợ của build đó (ADR-066). Link một đội hình Cờ Liên Quân (trang Xếp đội hình có `u=`) đi cùng đường, và
+ảnh xem trước của trang kho (`/share/entry/…`) cũng do service này vẽ (ADR-067). Link một trang phục (`?skin=` trên trang
+Trang phục) cũng đi đường này, với ảnh của chính trang phục. Người mở trang bằng trình duyệt vẫn
+nhận file tĩnh. `share-cards` đọc API công khai, ảnh
+công khai và volume `wiki-site`, không ghi gì. Xem thử như một ứng dụng chat:
+
+```bash
+curl -s "$PUBLIC_ORIGIN/vi/kho/build/violet?items=quy-kiem&spell=toc-bien" | grep og:
+docker compose logs --tail 20 share-cards
 ```
 
 ## Còn lại cho máy chủ thật

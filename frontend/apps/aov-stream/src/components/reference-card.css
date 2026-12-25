@@ -12,7 +12,7 @@
   background: var(--hub-hover);
 }
 .hub-ref-card > svg {
-  color: var(--hub-accent-strong);
+  color: var(--hub-muted);
   opacity: 0.8;
   transition: transform 120ms;
 }
@@ -44,7 +44,7 @@
   gap: 2px;
 }
 .hub-ref-kind {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text-soft);
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;
@@ -53,14 +53,6 @@
   font-size: 15px;
   font-weight: 700;
   line-height: 20px;
-}
-.hub-ref-words > b > abbr {
-  margin-left: 8px;
-  color: var(--hub-muted);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
 }
 .hub-ref-line {
   display: -webkit-box;

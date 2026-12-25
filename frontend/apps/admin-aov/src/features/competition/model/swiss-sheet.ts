@@ -67,8 +67,8 @@ function sheetMatch(match: PlannedMatch, resolved?: ResolvedMatch | null): Sheet
  */
 export function playedOnRecords(
   stage: CompetitionStage,
-  matches: PlannedMatch[],
-  resolved: Map<string, ResolvedMatch>,
+  matches: readonly PlannedMatch[],
+  resolved: ReadonlyMap<string, ResolvedMatch>,
 ) {
   if (stage.format === "ROUND_ROBIN" || ELIMINATION.includes(stage.format)) return false
   const own = matches.filter((match) => match.stageCode === stage.code)

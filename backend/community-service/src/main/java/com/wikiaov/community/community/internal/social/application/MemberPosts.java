@@ -6,6 +6,7 @@ import com.wikiaov.community.community.internal.application.PageViews.Post;
 import com.wikiaov.community.community.internal.domain.PageRules;
 import com.wikiaov.community.community.internal.domain.PostContent;
 import com.wikiaov.community.community.internal.domain.PostStatus;
+import com.wikiaov.community.community.internal.domain.PostSubject;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
 import com.wikiaov.community.community.internal.pages.application.PageProfiles;
 import com.wikiaov.community.community.internal.social.persistence.CommunityCommentRepository;
@@ -17,6 +18,7 @@ import com.wikiaov.community.platform.CommunityActor;
 import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.tournament.CompetitionAssets;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
@@ -47,10 +49,15 @@ public class MemberPosts {
         this.assets = assets;
     }
 
-    /** Writes a new post of the reader's own ({@code id} null) or changes one they wrote. */
-    public Post write(@Nullable UUID id, @Nullable Long version, PostContent input, boolean publish) {
+    /**
+     * Writes a new post of the reader's own ({@code id} null) or changes one they wrote; {@code about} null keeps the
+     * subjects it names.
+     */
+    public Post write(@Nullable UUID id, @Nullable Long version, PostContent input, @Nullable List<String> about,
+            boolean publish) {
         var actor = CommunityActor.require();
         var content = PageChecks.post(input);
+        var named = PageChecks.subjects(about);
         assets.acquire(content.imageUrls().toArray(String[]::new));
 
         var row = id == null ? new CommunityPost() : posts.findById(id).orElseThrow(PageAccess::missing);
@@ -71,6 +78,7 @@ public class MemberPosts {
 
         PageCommunity.fill(row, content, publish);
         posts.saveAndFlush(row);
+        social.name(row, named, PostSubject.Origin.AUTHOR);
         members.enlist(actor);
 
         return social.view(row, actor);

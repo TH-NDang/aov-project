@@ -23,7 +23,6 @@ export function PageSkeleton({ shape, label }: { shape: PageShape; label?: strin
   return (
     <div className="hub-sk" data-shape={shape} role="status" aria-label={label ?? text(...LABELS[shape])}>
       <div className="hub-sk-parts" aria-hidden="true">
-        {bar("trail")}
         {shape === "profile" && (
           <div className="hub-sk-card">
             {bar("mark")}
@@ -48,13 +47,16 @@ export function PageSkeleton({ shape, label }: { shape: PageShape; label?: strin
           </>
         )}
         {shape === "match" && (
-          <div className="hub-sk-duel">
-            {bar("name")}
-            {bar("mark")}
-            {bar("score")}
-            {bar("mark")}
-            {bar("name")}
-          </div>
+          <>
+            {bar("line")}
+            <div className="hub-sk-duel">
+              {bar("name")}
+              {bar("mark")}
+              {bar("score")}
+              {bar("mark")}
+              {bar("name")}
+            </div>
+          </>
         )}
         {shape === "page" && bar("title")}
         {shape !== "match" && bar("tabs")}

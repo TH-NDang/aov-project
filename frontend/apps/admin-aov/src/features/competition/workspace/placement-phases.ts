@@ -164,7 +164,7 @@ function markAlternating(phases: Phase[]) {
       const returns = [...late.teams].some(
         (id) => early.teams.has(id) && Math.max(...hoursOf(early, id)) > Math.min(...hoursOf(late, id)),
       )
-      if (returns) early.broken = late.broken = `${stagesText([...early.stages, ...late.stages])} đá xen kẽ nhau`
+      if (returns) early.broken = late.broken = `${stagesText([...early.stages, ...late.stages])} diễn ra xen kẽ nhau`
     }
   })
 }
@@ -217,7 +217,7 @@ export function phasesOf({ plan, resolved, teams, competitionType, finished }: P
   markAlternating(phases)
   // Any team may have played in a stage that names none.
   const empty = plan.stages.find((stage) => !phases.some((phase) => phase.stages.includes(stage)))
-  if (empty) for (const phase of phases) phase.broken = `Chưa biết ai đá ở ${empty.name}`
+  if (empty) for (const phase of phases) phase.broken = `Chưa biết đội nào thi đấu ở ${empty.name}`
   return phases
 }
 

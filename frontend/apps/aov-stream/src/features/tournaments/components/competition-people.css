@@ -37,7 +37,9 @@
   overflow-wrap: anywhere;
 }
 .tn-crew a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* The crew of one match, under its games. */
@@ -88,7 +90,9 @@
   line-height: 16px;
 }
 .tn-staff a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .tn-staff > h3 {
   margin: 0 0 8px;

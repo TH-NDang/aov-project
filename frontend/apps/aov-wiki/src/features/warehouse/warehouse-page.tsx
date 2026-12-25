@@ -1,22 +1,22 @@
-import { ArcanaShowcase } from "./warehouse-showcase-arcana"
-import { SpellShowcase } from "./warehouse-showcase-spells"
 import { SECTION_NAMES } from "../../lib/wiki-sections"
 import { PatchChangesRow, type ChangedSubject } from "../../components/patch-changes-row"
-import { usePublishedChanges, warehouseChangeDomain } from "../../lib/wiki-patch-changes"
+import { useChangedTestBuilds, usePublishedChanges, warehouseChangeDomain } from "../../lib/wiki-patch-changes"
 import { changedSubjects } from "../../lib/published-change-subjects"
 import { ChangeTally } from "../../components/change-tag"
 import { PublishedWarehouseView } from "./warehouse-view"
 import { WarehouseHeading } from "./warehouse-heading"
-import { EnchantmentShowcase } from "./warehouse-showcase-enchantments"
-import { ItemShowcase } from "./warehouse-showcase-items"
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { warehouseCatalogQuery, warehouseGroupsQuery } from "../../lib/warehouse-api"
+import type { CatalogBadgeKind } from "@aov/ui/lib/warehouse-content"
+import { warehouseCatalogQuery, warehouseGroupsQuery, warehouseRemovedQuery } from "../../lib/warehouse-api"
+import { RemovedEntries } from "./warehouse-removed"
 import { WarehouseCatalog } from "./warehouse-catalogs"
-import { WarehouseControls } from "./warehouse-controls"
+import { ArcanaColors, ArcanaStatFilter, WarehouseControls } from "./warehouse-controls"
 import { WarehouseDetail } from "./warehouse-detail"
 import { WarehouseSkeleton } from "./warehouse-loading"
+import { ArcanaChangesSwitch } from "./arcana-changes-switch"
+import { lowerTierChanges } from "./arcana-change-model"
 import { useItemCatalog, warehouseReadingOrder, type WarehouseItem } from "./use-item-catalog"
 import {
   warehouseImage,
@@ -24,21 +24,26 @@ import {
   warehouseKind,
   type PublishedWarehouseRecord,
   type WarehouseEntry,
+  type WarehouseGroup,
   type WarehouseKind,
 } from "../../lib/warehouse-types"
 import "./warehouse-page.css"
-import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
+import { useWikiContext, useWikiText, wikiText, type WikiPatch } from "../../context/wiki-context"
+import { VersionHead } from "../../components/version-head"
 import { WikiVersionPicker } from "../../components/wiki-version-picker"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { notFoundMeta, warehouseEntryMeta } from "../../lib/seo/page-meta"
 import { usePageHead } from "../../lib/seo/use-page-head"
+import { shelvedByUpdate } from "../../lib/patch-shop"
+import { testNotesPlace } from "../../lib/test-build"
 import { warehousePath } from "../../lib/wiki-catalog"
 
 /** The catalog until it loads; one array, so the lists made from it are not worked out again on every render. */
 const NO_ENTRIES: PublishedWarehouseRecord[] = []
+const NO_GROUPS: WarehouseGroup[] = []
 /** The entry of the catalog that is open, in whichever catalog is on screen. */
 const OPEN_ENTRY =
-  '.shop-item-select[aria-pressed="true"], :is(.wiki-item-row, .wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card)[aria-current="true"]'
+  '.shop-item-select[aria-pressed="true"], :is(.wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card)[aria-current="true"]'
 
 /**
  * What one version did in a section, counted by kind: "Buff 2 · Nerf 1". It renders only while the version menu is
@@ -61,6 +66,7 @@ export default function WarehousePage() {
   const { tab, entryCode } = useParams()
   const kind = warehouseKind(tab ?? null)
   const changes = usePublishedChanges(warehouseChangeDomain[kind])
+  const tests = useChangedTestBuilds(warehouseChangeDomain[kind])
   const sectionName = wikiText(scope.locale, ...SECTION_NAMES[kind])
   const group = params.get("group") ?? ""
   const selectedId = entryCode ?? null
@@ -70,10 +76,49 @@ export default function WarehousePage() {
   const held = useRef<{ element: HTMLElement; top: number } | null>(null)
   const catalog = useQuery(warehouseCatalogQuery(kind, scope))
   const metadata = useQuery(warehouseGroupsQuery(kind, scope.locale))
-  const entries = catalog.data ?? NO_ENTRIES
-  const groups = metadata.data ?? []
+  const groups = metadata.data ?? NO_GROUPS
+  // A patch on the test server records only the places it changes, so its board is drawn from today's shop.
+  const onTest = kind === "items" && !!scope.shownPatch?.onTest
+  const today = useQuery({
+    ...warehouseCatalogQuery(kind, { ...scope, seasonId: null, patchVariantId: null }),
+    // The browser keeps one copy of each armory: the version the reader picked, not this one.
+    meta: undefined,
+    enabled: onTest,
+  })
+  // The item board is drawn per shop group, so the items wait for the groups too and cannot be shown without them.
+  const shop = kind === "items" ? metadata : null
+  const reading = catalog.isPending || (onTest && today.isPending) || !!shop?.isPending
+  const failed = [catalog, shop].filter((query) => query?.isError && !query.data)
+  // Each card carries what the version being read did to it, so the list itself shows what changed.
+  const changeMarks = [...changes.subjects.values()].map((subject) => `${subject.id}=${subject.kind}`).join()
+  const entries = useMemo(() => {
+    const read = catalog.data ?? NO_ENTRIES
+    const listed =
+      !onTest || !today.data || !groups.length
+        ? read
+        : shelvedByUpdate(
+            read.filter((entry) => entry.kind === "items"),
+            today.data.filter((entry) => entry.kind === "items"),
+            groups.map((entry) => entry.code),
+          )
+    if (!changeMarks) return listed
+    const marks = new Map(changeMarks.split(",").map((mark) => mark.split("=") as [string, string]))
+    return listed.map((entry) => {
+      const kind = marks.get(entry.id)
+      return kind ? { ...entry, changeKinds: [kind as CatalogBadgeKind] } : entry
+    })
+  }, [catalog.data, groups, onTest, today.data, changeMarks])
+  // What the game has removed keeps its page; it is read beside the catalog and never holds the catalog up.
+  const removedQuery = useQuery(warehouseRemovedQuery(kind, scope))
+  const removedData = removedQuery.data ?? NO_ENTRIES
+  const removedSettled = removedQuery.fetchStatus === "idle"
+  const removed = useMemo(() => {
+    const listed = new Set(entries.map((entry) => entry.id))
+    return removedData.filter((entry) => !listed.has(entry.id))
+  }, [entries, removedData])
+  const known = useMemo(() => (removed.length ? [...entries, ...removed] : entries), [entries, removed])
 
-  const selectedEntry = entries.find((entry) => entry.id === selectedId || entry.code === selectedId)
+  const selectedEntry = known.find((entry) => entry.id === selectedId || entry.code === selectedId)
   const selectedCode = selectedEntry?.code
 
   // Rich text and patch notes link entries by id, but the page for sharing and indexing is the one named by code.
@@ -84,8 +129,9 @@ export default function WarehousePage() {
 
   usePageHead(
     selectedEntry
-      ? warehouseEntryMeta(kind, selectedEntry, scope.locale)
-      : selectedId && catalog.isSuccess
+      ? // Numbers still on the test server are not the ones a search should find.
+        { ...warehouseEntryMeta(kind, selectedEntry, scope.locale), noindex: scope.shownPatch?.onTest }
+      : selectedId && catalog.isSuccess && removedSettled
         ? notFoundMeta(scope.locale, warehousePath(kind, selectedId), kind)
         : null,
   )
@@ -143,7 +189,7 @@ export default function WarehousePage() {
     const board = itemView.category
     const next = new URLSearchParams(params)
     // Keep the board on a category that shows the item, so its recipe lines stay visible.
-    if (kind === "items" && itemView.layout === "shop") {
+    if (kind === "items") {
       const onBoard = positions.some((position) => position.categoryCode === board)
       const home = onBoard ? board : (entry.content.categoryCode ?? positions[0]?.categoryCode)
       if (home) next.set("group", home)
@@ -162,7 +208,7 @@ export default function WarehousePage() {
     hold(open)
     // An item opened from a link chose the board; the board stays on it once the item closes.
     const next = new URLSearchParams(params)
-    if (kind === "items" && itemView.layout === "shop" && itemView.category) next.set("group", itemView.category)
+    if (kind === "items" && itemView.category) next.set("group", itemView.category)
     void navigate({ pathname: warehousePath(kind), search: `?${next}` }, { replace: true })
   }
 
@@ -189,40 +235,71 @@ export default function WarehousePage() {
       },
     ]),
   )
+  // What a patch on the test server takes out of the shop has no entry at that patch, so it opens in the patch's notes.
+  const rows = new Map(
+    changes.patches.flatMap((patch) => patch.rows.map((row) => [row.subject?.id, row.subject] as const)),
+  )
   for (const { id, name, kind } of changes.subjects.values()) {
-    if (name && !subjects.has(id) && !entries.some((e) => e.id === id)) subjects.set(id, { id, name, kind })
+    if (!name || subjects.has(id) || entries.some((e) => e.id === id)) continue
+    const subject = onTest ? rows.get(id) : undefined
+    subjects.set(id, {
+      id,
+      name,
+      kind,
+      image: subject?.icon?.currentVersion?.url,
+      href: subject && scope.href(testNotesPlace("item", subject.code)),
+    })
   }
 
-  const version = (
-    <WikiVersionPicker
-      changedVariants={changes.changedVariants}
-      appearance="pill"
-      optionDetail={(patch) => <VersionTally kind={kind} variantId={patch.id} />}
-    />
-  )
+  // An arcana changes in every tier at once; the row counts the tier builds use, the folded lower tiers count theirs.
+  const lowerChanges =
+    kind === "arcana"
+      ? lowerTierChanges(
+          entries.flatMap((entry) =>
+            entry.kind === "arcana"
+              ? [{ id: entry.id, tier: entry.content.tier, changed: changes.subjects.has(entry.id) }]
+              : [],
+          ),
+        )
+      : undefined
+  const listedChanges = [...subjects.values()].filter((subject) => !lowerChanges?.has(subject.id))
+
+  const versions = {
+    changedVariants: changes.changedVariants,
+    testBuilds: tests.map((test) => test.variant),
+    optionDetail: (patch: WikiPatch) => <VersionTally kind={kind} variantId={patch.id} />,
+  }
   const scoped = !!(scope.seasonId || scope.patchVariantId) && !scope.includeUnscoped
 
   return (
     <PublishedWarehouseView entries={entries} groups={groups} kind={kind}>
       <div className={`wiki-warehouse-page wiki-warehouse-${kind}`}>
-        <WarehouseHeading
-          kind={kind}
-          title={sectionName}
-          entryOpen={!!selectedEntry}
-          count={catalog.isPending ? undefined : entries.length}
-          version={version}
-          showcase={(intro) =>
-            kind === "enchantments" ? (
-              <EnchantmentShowcase intro={intro} entries={entries} groups={groups} />
-            ) : kind === "items" ? (
-              <ItemShowcase intro={intro} entries={entries} />
-            ) : kind === "arcana" ? (
-              <ArcanaShowcase intro={intro} entries={entries} />
-            ) : (
-              <SpellShowcase intro={intro} entries={entries} />
-            )
-          }
-        />
+        {wide ? (
+          <WarehouseHeading
+            title={sectionName}
+            entryOpen={!!selectedEntry}
+            count={reading ? undefined : entries.length}
+            version={<WikiVersionPicker {...versions} appearance="pill" />}
+            tools={kind === "arcana" && <ArcanaColors group={group} params={params} onFilters={changeFilters} />}
+            filter={
+              kind === "arcana" && (
+                <ArcanaStatFilter entries={entries} group={group} params={params} onFilters={changeFilters} />
+              )
+            }
+          />
+        ) : (
+          <VersionHead {...versions} />
+        )}
+        {/* The version leads, what it changed follows, then the filters right above the list they narrow. */}
+        <PatchChangesRow
+          entries={listedChanges}
+          pending={changes.pending && !!scope.shownPatch && !!changes.changedVariants?.has(scope.shownPatch.id)}
+          failed={changes.failed}
+          retry={changes.retry}
+        >
+          {/* The arcana board marks its changed rows itself, so the row only narrows the board to them. */}
+          {kind === "arcana" && <ArcanaChangesSwitch params={params} onFilters={changeFilters} />}
+        </PatchChangesRow>
         <WarehouseControls
           kind={kind}
           entries={entries}
@@ -231,9 +308,9 @@ export default function WarehousePage() {
           params={params}
           onFilters={changeFilters}
           itemView={itemView}
-          loading={catalog.isPending || metadata.isPending}
+          loading={reading || metadata.isPending}
         />
-        {metadata.isError && (
+        {metadata.isError && !shop && (
           <div className="wiki-warehouse-notice" role="status">
             {text("Chưa tải được bộ lọc nhóm.", "Group filters could not be loaded.")}
             <button type="button" onClick={() => void metadata.refetch()}>
@@ -252,16 +329,19 @@ export default function WarehousePage() {
             </button>
           </div>
         )}
-        <PatchChangesRow entries={[...subjects.values()]} failed={changes.failed} retry={changes.retry} />
         <div className="wiki-warehouse-body" data-detail={wide && selectedId ? "" : undefined}>
           <div ref={main} className="wiki-warehouse-main">
-            {catalog.isPending ? (
-              <WarehouseSkeleton kind={kind} layout={itemView.preferred} />
-            ) : catalog.isError && !catalog.data ? (
+            {reading ? (
+              <WarehouseSkeleton kind={kind} />
+            ) : failed.length ? (
               <div className="wiki-warehouse-empty wiki-mascot-state" role="status">
                 <h2>{text("Chưa tải được dữ liệu", "Data could not be loaded")}</h2>
                 <p>{text("Kiểm tra kết nối rồi thử lại.", "Check your connection and try again.")}</p>
-                <button type="button" onClick={() => void catalog.refetch()} disabled={catalog.isFetching}>
+                <button
+                  type="button"
+                  onClick={() => failed.forEach((query) => void query?.refetch())}
+                  disabled={failed.some((query) => query?.isFetching)}
+                >
                   {wikiText(scope.locale, "Thử lại", "Retry")}
                 </button>
               </div>
@@ -298,7 +378,7 @@ export default function WarehousePage() {
               <WarehouseCatalog
                 key={kind}
                 kind={kind}
-                entries={entries}
+                entries={kind === "spells" ? known : entries}
                 groups={groups}
                 group={group}
                 params={params}
@@ -310,14 +390,23 @@ export default function WarehousePage() {
                 itemView={itemView}
               />
             )}
+            {kind !== "spells" && !catalog.isPending && (
+              <RemovedEntries
+                key={`removed-${kind}`}
+                kind={kind}
+                entries={removed}
+                selectedId={selectedEntry?.id ?? selectedId}
+                onSelect={select}
+              />
+            )}
           </div>
           <WarehouseDetail
             selectedId={selectedId}
-            entries={entries}
+            entries={known}
             order={order}
             kind={kind}
             groups={groups}
-            loading={catalog.isPending}
+            loading={reading || !removedSettled}
             inline={wide}
             onClose={clearSelection}
             onSelect={select}

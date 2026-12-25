@@ -1,4 +1,6 @@
-// Imports nothing, so the app, the static pages and their tests all describe a page with this one file (ADR-062).
+// Imports only the site's name and words, so the app, the static pages and their tests all describe a page with this one file
+// (ADR-062).
+import { PRODUCT_ABOUT, productName } from "@aov/ui/lib/product-names"
 
 /** One step of the trail from home to a page. */
 export interface StreamCrumb {
@@ -32,8 +34,8 @@ export interface StreamPageMeta {
 }
 
 /**
- * A picture for link previews. A relative address is read from Stream's own address, so a file of the app's public
- * folder is written as `og-default.jpg` and a path such as `/media/a.png` stays on the site's origin.
+ * A picture for link previews. A relative address is read from Stream's own address, so a file of the app is written
+ * as `og-default.jpg` and a path such as `/media/a.png` stays on the site's origin.
  */
 export interface StreamPicture {
   url: string
@@ -59,31 +61,42 @@ export interface StreamHeadTag {
   text?: string
 }
 
-export const STREAM_SITE_NAME = "AOV Stream"
+export const STREAM_SITE_NAME = productName("stream")
 
 /** What the site says about itself, in Vietnamese and English: home and the app shell both use it. */
 export const STREAM_SITE_TEXT = {
-  title: ["AOV Stream — Giải đấu Liên Quân Mobile", "AOV Stream — Arena of Valor esports"],
+  title: [`${STREAM_SITE_NAME} — Giải đấu Liên Quân Mobile`, `${STREAM_SITE_NAME} — Arena of Valor esports`],
   description: [
-    "Lịch thi đấu, kết quả, bảng xếp hạng, đội tuyển và tuyển thủ các giải đấu Liên Quân Mobile.",
-    "Schedule, results, standings, teams and players of Arena of Valor tournaments.",
+    "Bài viết và video mới về Liên Quân Mobile từ các kênh chính thức, nhà sáng tạo và cộng đồng.",
+    "New posts and videos about Arena of Valor from the official channels, creators and the community.",
   ],
 } as const satisfies Record<string, readonly [string, string]>
 
 /**
- * The wide card of every page without a picture of its own, from public/og-default.jpg. Link previews crop to about
- * 1.91:1, and Facebook drops pictures under 200 pixels, so a page always has one it can show.
+ * The site's own cards, Vietnamese then English, which the build draws from the name and the owl of the top bar
+ * (scripts/site-cards.mts), so a new name or logo needs no new picture.
+ */
+export const STREAM_SITE_CARDS = ["og-default.jpg", "og-default-en.jpg"] as const
+
+const inEnglish = (locale: string) => locale.startsWith("en")
+
+/**
+ * The wide card of every page without a picture of its own. Link previews crop to about 1.91:1, and Facebook drops
+ * pictures under 200 pixels, so a page always has one it can show.
  */
 export const STREAM_DEFAULT_IMAGE = {
-  url: "og-default.jpg",
+  url: STREAM_SITE_CARDS[0],
   wide: true,
   width: 1200,
   height: 630,
 } as const satisfies StreamPicture
 
-/** The words of the wide card, which a screen reader gives for the picture. */
-const defaultImageAlt = (locale: string) =>
-  locale.startsWith("en") ? STREAM_SITE_TEXT.title[1] : STREAM_SITE_TEXT.title[0]
+/** The card in the reader's language, with its words, which a screen reader gives for the picture. */
+const siteCard = (locale: string): StreamPicture => ({
+  ...STREAM_DEFAULT_IMAGE,
+  url: STREAM_SITE_CARDS[inEnglish(locale) ? 1 : 0],
+  alt: `${STREAM_SITE_NAME} — ${PRODUCT_ABOUT.stream[inEnglish(locale) ? 1 : 0]}`,
+})
 
 /** The public origin Stream is served from, read from the Wiki address the build knows; null outside a real site. */
 export function streamOrigin(wikiUrl: string | null | undefined) {
@@ -167,8 +180,9 @@ export function streamStructuredData(page: StreamHeadInput, siteUrl: string | nu
  */
 function previewImages(page: StreamHeadInput, siteUrl: string | null): StreamPicture[] {
   const own = page.image && streamImageUrl(page.image.url, siteUrl)
-  const fallback = streamImageUrl(STREAM_DEFAULT_IMAGE.url, siteUrl)
-  const card = fallback ? [{ ...STREAM_DEFAULT_IMAGE, url: fallback, alt: defaultImageAlt(page.locale) }] : []
+  const site = siteCard(page.locale)
+  const fallback = streamImageUrl(site.url, siteUrl)
+  const card = fallback ? [{ ...site, url: fallback }] : []
   if (!own) return card
   return [{ ...page.image!, url: own }, ...(page.image!.wide ? [] : card)]
 }

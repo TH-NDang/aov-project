@@ -26,6 +26,11 @@
   gap: 8px;
 }
 
+/* The button stands beside the name here, not over its corner. */
+[data-warehouse-density="compact"] .shop-item-name {
+  padding-right: 0;
+}
+
 [data-warehouse-density="compact"] .shop-item-art > :first-child {
   width: 32px;
   height: 32px;

@@ -127,8 +127,16 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   và nửa phút cuối, cộng thêm các lần tạm dừng), đọc chữ trên cả dải bảng một lượt (cắt riêng từng tên thì quá nhỏ),
   rồi so ảnh dưới mỗi tên với 5 tướng của đội đó. Tướng mặc trang phục có thể không khớp ảnh nào: khi bốn tướng kia của
   đội đã rõ và chỉ còn một dòng tên là tuyển thủ của đội, tướng còn lại thuộc dòng đó. Tên được so với danh sách tuyển
-  thủ của đội trong giải, bỏ tên đội phía trước, và thử lại khi bộ đọc chữ lẫn số với chữ ("NT22" là NTzz). Phù hiệu và
-  phép bổ trợ được so qua phần trong suốt của biểu tượng (phù hiệu là hình vẽ trên nền bảng, phép bổ trợ hình tròn).
+  thủ của đội trong giải, bỏ tên đội phía trước, và thử lại khi bộ đọc chữ lẫn số với chữ ("NT22" là NTzz).
+  Phát sóng năm 2020 và đầu 2021 lật ngang ảnh tướng của đội đỏ, nên với đội đỏ bộ đọc so cả ảnh đã lật và giữ chiều hợp
+  hơn cho cả bảng.
+  Phù hiệu được so qua phần trong suốt của biểu tượng (hình vẽ trên nền bảng). Phép bổ trợ là biểu tượng tròn ở chỗ cố định
+  cạnh mặt tướng nên chỉ so phần trong vòng tròn tại chỗ đó, nhờ vậy đọc được cả khi phép đang hồi (biểu tượng tối đi dưới
+  một vòng mảnh). Không suy phép từ vị trí: người đi rừng không phải lúc nào cũng cầm Trừng trị, một đội có thể có hai
+  người cầm, và hai tuyển thủ có thể đổi vai trò cho nhau trong một ván. Không đọc được thì để trống.
+  Phép bổ trợ chỉ so với các phép Wiki có ở bản cập nhật đang áp dụng trong khu vực của ván vào ngày ván đấu: Thanh tẩy
+  trên sóng có nền xanh đậm, khác ảnh nền xanh lá của Wiki, nên khi so với mọi phép nó hay bị nhận là Dịch chuyển, phép
+  chỉ có từ bản 29/09/2026. Không biết ngày, bản hay không đọc được Wiki thì so với mọi phép.
   Mỗi khung bỏ một phiếu; cần ít nhất 2 khung và 60% số phiếu của tướng đó đồng ý. Một tuyển thủ đọc được trên hai
   tướng cùng đội thì bỏ cả hai. Tuyển thủ chỉ điền vào ô chưa có ai (ô đã có người khác được liệt kê để xem); phép bổ
   trợ và phù hiệu chính chỉ từ 2021, điền vào ô còn trống, phù hiệu ghi là một phần của bộ (`PARTIAL`) với ghi chú
@@ -144,6 +152,19 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   `KNOWN`, thiếu thì `PARTIAL`. Trong ván, bảng tuyển thủ nằm sát đáy hình, mỗi đội năm hàng theo đường: phép bổ trợ,
   phù hiệu chính, trang bị, tên và ảnh tướng ở giữa.
 
+- **Bảng trong ván của Đấu Trường Danh Vọng mùa Đông 2026** (`aic.py`: `DTDV_BOARD`, `DTDV_MIDDLE_BOARD`,
+  `DTDV_BIG_BOARD`): mùa này vẽ ba kiểu bảng tuyển thủ sát đáy hình qua các vòng, đọc như bảng AIC ở chỗ cố định của
+  từng kiểu. Từ năm 2026 bộ đọc thử mọi kiểu bảng và lấy kiểu đọc ra nhiều tuyển thủ nhất; khi đã biết đội hình hai đội,
+  kiểu nào chỉ khớp dưới 3 tên là bảng khác (các kiểu có thể vẽ ảnh tướng ở cùng chỗ). Chưa đủ 10 người thì đọc cả bảng
+  bên hông và giữ bên cho nhiều hơn. Kiểu bảng có ảnh tướng ở giữa không đọc phép bổ trợ (biểu tượng quá nhỏ, Trừng trị
+  bị lẫn với Dịch chuyển); kiểu bảng lớn chỉ đọc tên tuyển thủ (Trừng trị bị lẫn với Cấp cứu, Trói buộc với Đấu khí hay
+  Thần quang).
+
+- **Bảng trong ván của AIC 2026 Wildcard** (`aic.py`: `AIC_WILDCARD_BOARD`): phù hiệu chính nhỏ nằm trên cấp tướng ở mép
+  ngoài, rồi vàng và điểm, tên trên thanh máu, chiêu cuối rồi phép bổ trợ, trang bị, ảnh tướng ở giữa (cùng chỗ với kiểu
+  bảng giữa của Đấu Trường Danh Vọng). Phù hiệu ở đây chỉ khoảng 14 điểm ảnh nên ngoài hình dạng còn so màu
+  (`emblem_hue`): chỉ so với các phù hiệu cùng màu với giữa ô, màu lưng chừng giữa hai nhánh thì bỏ trống.
+
 - **Bảng ngọc Đấu Trường Danh Vọng** (`arcana_band.py`): từ nửa sau mùa Đông 2026, khoảng 20 đến 45 giây sau khi ván
   bắt đầu, một dải ở đáy hình hiện bảng ngọc của một đội rồi của đội kia, mỗi người một cột theo đường: ảnh tướng,
   đường, tên, rồi ba hàng đỏ, tím, xanh. Khung có dải được nhận ra nhờ phần nền giống nhau ở mọi dải
@@ -158,7 +179,8 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 - **Bảng thống kê cuối ván** (`end_stats.py`, ADR-061): mọi giải 2026 chiếu một bảng sau khi ván kết thúc, ngay lập tức
   (RPL) hoặc sau phần chiếu lại và bình luận (tới khoảng 350 giây). `run_stats.py` xem các khung khoá từ 10 giây trước
   giờ kết thúc tới 480 giây sau, đọc chữ ở giữa hình thu nhỏ một nửa; khung nào có cột chữ K/D/A, GOLD và ít nhất bốn
-  chữ (TOWER, DRAGON, SLAYER, BOSS) là bảng. Ván sau trong cùng video được xem từ 40 giây trước chỗ bảng của ván trước.
+  chữ (TOWER, DRAGON, SLAYER, BOSS) là bảng. Kiểu chữ của GCS Mùa Xuân 2026 làm bộ đọc thấy K/D/A thành R/D/A, nên cách
+  đọc đó cũng được tính. Ván sau trong cùng video được xem từ 40 giây trước chỗ bảng của ván trước.
   Mỗi khung bảng được đọc cả hình và bốn phần tư phóng to; tối đa bốn khung. Số của đội đứng cùng hàng với chữ, đội trái
   bên trái, đội phải bên phải; vàng ghi đủ (`47,942`, `28.337`) hoặc theo nghìn (`46.2k`). Tuyển thủ là các dòng ba số
   K/D/A, chia hai cột năm hàng; sát thương gây ra và nhận vào là hai số theo nghìn đứng cùng một khoảng cách với hàng
@@ -171,8 +193,16 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   cách đọc khác (ở một khung nào đó) làm tổng khớp thì lấy cách đọc đó, không thì bỏ. Đội và tuyển thủ theo tên trong
   đội hình; một tên đọc sai thì lấy người còn lại trong năm người ván ghi; đội không có đội hình trong dữ liệu vẫn được
   số của đội. Bộ đọc chữ không thấy một chữ số đứng riêng ở một số bảng (trụ, Rồng, Tà thần của Mùa Xuân), các ô đó để
-  trống. TEPL chiếu hai trang kết quả trong trò chơi, không có các chữ trên, chưa đọc. `apply_fills.py` điền `sideStats`
-  và `playerStats` vào đội và ghế của tuyển thủ chưa có thống kê.
+  trống.
+
+  TEPL chiếu bảng riêng của đài thay cho bảng trên: dải VICTORY và DEFEAT ở trên cùng (nhận ra ở dải đó, thu nhỏ một
+  nửa), dưới là hai cột năm tuyển thủ. Trang đầu ghi K/D/A và vàng của từng người (`0 / 4 / 4 / 4692`, đôi khi bộ đọc
+  mất một dấu gạch), trang sau ghi sát thương gây ra và nhận vào đủ số (`41870`), cột trái là gây ra. Một số của hàng
+  phải được ít nhất hai lần đọc trong khung cho ra; lần đọc K/D/A bắt đầu xa chỗ bắt đầu của cột là đã mất số đầu nên
+  bị bỏ. Mỗi trang được bỏ phiếu trên các khung của chính trang đó, và khung được đọc tới khi cả hai trang đã hiện
+  (tối đa tám khung). Bảng không có hàng của đội: K/D/A của đội là tổng của năm người và K/D/A hai đội phải đối nhau,
+  vàng của đội để trống; vàng của từng người vào `gold` của tuyển thủ. `apply_fills.py` điền `sideStats` và
+  `playerStats` vào đội và ghế của tuyển thủ chưa có thống kê.
 
 ## Kiểm thử
 

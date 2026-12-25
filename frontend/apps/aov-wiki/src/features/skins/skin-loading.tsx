@@ -1,7 +1,9 @@
 import type { CSSProperties } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { WikiFilterBarWaiting } from "../../components/wiki-filter-bar"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
-import { SkinShowcase } from "./skin-showcase"
+import { CatalogHeading } from "../../layout/catalog-heading"
+import { SkinReleasesLoading } from "./skin-releases"
 import { useSkinColumns } from "./skin-columns"
 import "./skin-directory.css"
 import "./skin-loading.css"
@@ -66,25 +68,21 @@ export function SkinDirectoryLoading() {
   const message = wikiText(locale, "Đang tải trang phục…", "Loading skins…")
   return (
     <div className="wiki-skin-directory" style={{ "--skin-columns": columns } as CSSProperties} aria-busy="true">
-      <SkinShowcase />
+      <CatalogHeading title={wikiText(locale, "Trang phục", "Skins")} />
+      <SkinReleasesLoading />
       <p className="sr-only">{message}</p>
-      <div className={compact ? "wiki-skin-toolbar wiki-skin-toolbar-compact" : "wiki-skin-toolbar"} aria-hidden="true">
-        <div className="wiki-skin-toolbar-row">
-          {!compact && (
+      {compact ? (
+        <WikiFilterBarWaiting fields={4} />
+      ) : (
+        <div className="wiki-skin-toolbar" data-under-header aria-hidden="true">
+          <div className="wiki-skin-toolbar-row">
             <span className="wiki-skin-toolbar-title">{wikiText(locale, "Tất cả trang phục", "All skins")}</span>
-          )}
-          <span className="wiki-skin-filter wiki-skeleton" />
-          {compact ? (
-            <span className="wiki-skin-sheet-skeleton wiki-skeleton" />
-          ) : (
-            <>
-              <span className="wiki-skin-filter wiki-skeleton" />
-              <span className="wiki-skin-filter wiki-skeleton" />
-            </>
-          )}
+            <span className="wiki-skin-filter wiki-skeleton" />
+            <span className="wiki-skin-filter wiki-skeleton" />
+            <span className="wiki-skin-filter wiki-skeleton" />
+          </div>
         </div>
-      </div>
-      {compact && <div className="wiki-skin-status" aria-hidden="true" />}
+      )}
       <SkinGridSkeleton />
     </div>
   )

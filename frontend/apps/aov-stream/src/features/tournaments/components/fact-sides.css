@@ -1,53 +1,87 @@
+/*
+ * What each side won as a small table of shares with no bars: a share over the games it counts, in its side's colour
+ * where that side won more, quiet where it won fewer. The whole competition's line leads, a step larger.
+ */
 .tn-fact-sides {
-  display: grid;
-  min-width: 0;
-  gap: 12px;
-}
-/* Blue on the left and red on the right, as the words under them say. */
-.tn-fact-sides-bar {
-  display: flex;
-  height: 14px;
-  gap: 2px;
-}
-.tn-fact-sides-bar > i {
-  flex: var(--part) 1 0;
-  border-radius: 2px;
-  background: var(--hub-blue);
-}
-.tn-fact-sides-bar > [data-side="RED"] {
-  background: var(--hub-red);
-}
-.tn-fact-sides-bar > :first-child {
-  border-radius: 4px 2px 2px 4px;
-}
-.tn-fact-sides-bar > :last-child {
-  border-radius: 2px 4px 4px 2px;
-}
-.tn-fact-sides > ul {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin: -8px 0 0;
-  padding: 0;
+  width: 100%;
+  border-spacing: 0;
   color: var(--hub-text-soft);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-  line-height: 40px;
-  list-style: none;
+  line-height: 20px;
 }
-.tn-fact-sides b {
-  color: var(--hub-text);
+.tn-fact-sides th,
+.tn-fact-sides td {
+  padding: 6px 0;
+  text-align: right;
+  vertical-align: middle;
+}
+.tn-fact-sides thead th {
+  padding-top: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+/* Each side's head starts with a small square of its colour. */
+.tn-fact-sides thead th::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--hub-blue);
+}
+.tn-fact-sides thead th[data-side="RED"]::before {
+  background: var(--hub-red);
+}
+.tn-fact-sides tbody th {
+  font-weight: 400;
+  text-align: left;
+}
+.tn-fact-sides tbody td {
+  width: 32%;
+}
+.tn-fact-sides td > span,
+.tn-fact-sides td > a {
+  display: inline-grid;
+  justify-items: end;
+  border-radius: 6px;
+}
+.tn-fact-sides td b {
+  color: var(--hub-text-soft);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+.tn-fact-sides td small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-fact-sides td[data-ahead][data-side="BLUE"] b {
+  color: var(--hub-blue);
   font-weight: 700;
 }
-.tn-fact-sides a {
-  display: block;
+.tn-fact-sides td[data-ahead][data-side="RED"] b {
+  color: var(--hub-red);
+  font-weight: 700;
 }
-.tn-fact-sides a:hover > b {
+.tn-fact-sides a:hover b {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.tn-fact-sides tbody > tr[data-whole] > th {
+  color: var(--hub-text);
+  font-weight: 600;
+}
+.tn-fact-sides tbody > tr[data-whole] b {
+  font-size: 20px;
+  line-height: 26px;
+}
 @media (forced-colors: active) {
-  .tn-fact-sides-bar > i {
+  .tn-fact-sides thead th::before {
     forced-color-adjust: none;
   }
 }

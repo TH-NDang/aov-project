@@ -1,0 +1,181 @@
+/* A catalog of the armory under the search that finds its entries: small pictures by group, or one row each. */
+.arm-lead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem;
+  background: var(--background);
+}
+
+.arm-state {
+  padding: 1.5rem;
+}
+
+.arm-groups {
+  padding-bottom: 1rem;
+}
+
+.arm-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.5rem 0.25rem 1rem;
+}
+
+.arm-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.125rem;
+  padding-inline: 0.5rem;
+}
+
+.arm-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+}
+
+.arm-tile,
+.arm-row {
+  scroll-margin-block: 7rem 1rem;
+}
+
+.arm-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.375rem;
+  height: 100%;
+  border-radius: var(--aov-radius-control);
+  padding: 0.5rem 0.25rem;
+}
+
+.arm-tile-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* One line that sets a row apart, or two where it says what a patch changes. */
+.arm-note {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.arm-note[data-lines="2"] {
+  -webkit-line-clamp: 2;
+}
+
+.arm-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.375rem 1rem;
+}
+
+:is(.arm-tile, .arm-row):hover {
+  background: var(--card);
+}
+
+:is(.arm-tile, .arm-row)[aria-current] {
+  background: var(--aov-raised);
+}
+
+:is(.arm-tile, .arm-row):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+:is(.arm-tile, .arm-row)[data-removed] .arm-picture {
+  opacity: 0.55;
+}
+
+.arm-icon {
+  position: relative;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.arm-tile .arm-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.arm-picture {
+  width: 100%;
+  border-radius: var(--aov-radius-control);
+}
+
+.arm-icon[data-round] .arm-picture {
+  border-radius: var(--aov-radius-pill);
+}
+
+.arm-icon-blank {
+  display: grid;
+  place-items: center;
+  border-radius: var(--aov-radius-control);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.arm-icon-blank > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* An entry with something the server does not have yet. */
+.arm-unsaved {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-warning);
+}
+
+.arm-draft {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+}
+
+/* On a tile the mark sits on the corner of the picture, over a ground of its own. */
+.arm-icon > :is(.arm-unsaved, .arm-draft) {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.375rem;
+  box-sizing: content-box;
+  border: 2px solid var(--background);
+  border-radius: var(--aov-radius-pill);
+}
+
+.arm-icon > .arm-draft {
+  width: 0.875rem;
+  height: 0.875rem;
+  padding: 1px;
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+@media (max-width: 899.98px) {
+  .arm-lead {
+    padding: 0.5rem 1rem;
+  }
+
+  .arm-row {
+    min-height: 3.75rem;
+  }
+}

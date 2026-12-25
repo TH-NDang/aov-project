@@ -1,0 +1,147 @@
+/* What is known about the skin, one fact a row: a muted name, then the value. */
+.wiki-skin-preview-facts {
+  display: grid;
+  margin: 0;
+}
+/* Rows separated by a thin grey line that fades toward its end; the label in small muted capitals. */
+.wiki-skin-preview-facts > div {
+  display: grid;
+  min-height: 44px;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, color-mix(in srgb, var(--wiki-edge) 40%, transparent), transparent) 1;
+  padding-block: 6px;
+}
+/* The title bar above draws the first line. */
+.wiki-skin-preview-facts > div:first-child {
+  border-top: 0;
+}
+.wiki-skin-preview-facts > div:not(:has(dd > *)) {
+  display: none;
+}
+.wiki-skin-preview-facts dt {
+  color: var(--aov-muted);
+  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+.wiki-skin-preview-facts dd {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--aov-text);
+  font: var(--wiki-type-body);
+  overflow-wrap: anywhere;
+}
+/* The tier's name starts on the line of the other values, its picture after it. */
+.wiki-skin-preview-tier {
+  display: inline-flex;
+  min-width: 0;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+}
+/* A quiet link after the release date to the source it rests on. */
+.wiki-skin-preview-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--aov-muted);
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  text-decoration: none;
+}
+.wiki-skin-preview-source:hover {
+  color: var(--aov-text);
+}
+.wiki-skin-preview-acquisition {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.wiki-skin-preview-acquisition > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+/* What the skin's panel lists in the game: the game's glyph in a muted column, then the words; a heading line has
+   no glyph and reads a little stronger. The label matches the fact names above it. */
+.wiki-skin-features {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, color-mix(in srgb, var(--wiki-edge) 40%, transparent), transparent) 1;
+  padding-top: 10px;
+}
+.wiki-skin-features > h3 {
+  margin: 0;
+  color: var(--aov-muted);
+  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+.wiki-skin-features > ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-skin-features li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  color: var(--aov-text);
+  font: var(--wiki-type-body);
+  overflow-wrap: anywhere;
+}
+.wiki-skin-features li > svg {
+  margin-top: 2px;
+  color: var(--aov-muted);
+}
+.wiki-skin-feature-heading {
+  font-weight: 600;
+}
+.wiki-skin-features > p {
+  margin: 0;
+  color: var(--aov-muted);
+  font: var(--wiki-type-body);
+}
+/* The source is written out; the button beside it opens the full record of where the picture comes from. */
+.wiki-skin-preview-credit {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-skin-preview-credit > button {
+  position: static;
+  width: 36px;
+  height: 36px;
+  margin: -4px;
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--aov-muted);
+  box-shadow: none;
+}
+.wiki-skin-preview-credit > button:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+
+/* A step smaller on a phone, so more of the facts stand under the picture. */
+@media (max-width: 899.98px) {
+  .wiki-skin-preview-facts > div {
+    min-height: 40px;
+    grid-template-columns: 96px minmax(0, 1fr);
+    padding-block: 4px;
+  }
+}

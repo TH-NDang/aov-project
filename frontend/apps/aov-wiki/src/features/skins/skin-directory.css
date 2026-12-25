@@ -13,7 +13,7 @@
 .wiki-skin-toolbar {
   position: sticky;
   z-index: 15;
-  top: var(--wiki-header-height);
+  top: var(--wiki-sticky-top);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
@@ -45,10 +45,8 @@
   font-variant-numeric: tabular-nums;
 }
 .wiki-skin-toolbar[data-stuck] {
-  /* The same glass as the bar above it, so the two read as one frosted band over the list. */
-  background: color-mix(in srgb, var(--aov-wiki-bar) 58%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
+  /* Solid like the bar above it, so the two read as one band over the list. */
+  background: var(--aov-wiki-bar);
 }
 .wiki-skin-toolbar[data-stuck]::after {
   content: "";
@@ -88,7 +86,7 @@
   border-radius: 0 5px 5px 0;
 }
 .wiki-skin-filter-clear:hover {
-  background: color-mix(in srgb, var(--aov-accent) 16%, transparent);
+  background: color-mix(in srgb, var(--aov-text) 10%, transparent);
 }
 /* A hero's face, round. */
 .wiki-skin-filter-art {
@@ -181,130 +179,19 @@
   align-items: center;
   gap: 5px;
   padding-inline: 6px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-meta);
   white-space: nowrap;
 }
 .wiki-skin-clear:hover {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-/* Compact layout: the hero list across the row and one button for the rest, whose choices show below as chips. */
-.wiki-skin-toolbar-compact {
-  margin-top: -8px;
-  margin-bottom: 0;
-}
-.wiki-skin-toolbar-compact .wiki-skin-filter {
-  min-width: 0;
-  flex: 1 1 0;
-}
-.wiki-skin-toolbar-compact .wiki-skin-hero-trigger {
-  max-width: none;
-}
 /* The chosen hero's face keeps its round size beside the name. */
 .wiki-skin-hero-trigger > .wiki-skin-filter-art {
   flex: none;
-}
-
-.wiki-skin-status {
-  display: grid;
-  min-width: 0;
-  min-height: 36px;
-  margin-bottom: 8px;
-}
-/* One row that scrolls sideways when the chosen filters are long. */
-.wiki-skin-result {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 calc(-1 * var(--wiki-gutter));
-  overflow-x: auto;
-  padding: 4px var(--wiki-gutter);
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-  scrollbar-width: none;
-  white-space: nowrap;
-}
-.wiki-skin-chip {
-  position: relative;
-  display: inline-flex;
-  height: 32px;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--wiki-edge);
-  border-radius: var(--aov-radius-pill);
-  padding: 0 10px 0 4px;
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent-strong);
-  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
-  white-space: nowrap;
-}
-
-/* The control keeps its 32px look (DESIGN-TOKENS) while its tap area reaches the 36px minimum. */
-.wiki-skin-chip::after {
-  content: "";
-  position: absolute;
-  inset: -2px 0;
-}
-/* The chip is 32px high and its touch target 40px. */
-.wiki-skin-chip::before {
-  content: "";
-  position: absolute;
-  inset: -4px 0;
-}
-.wiki-skin-chip > svg {
-  flex: none;
-}
-.wiki-skin-sheet {
-  display: grid;
-  gap: 18px;
-}
-.wiki-skin-sheet-field {
-  display: grid;
-  min-width: 0;
-  gap: 8px;
-}
-.wiki-skin-sheet-field > span {
-  color: var(--aov-muted);
-  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
-}
-.wiki-skin-sheet .wiki-skin-filter {
-  height: 44px;
-}
-.wiki-skin-sheet-choices {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-/* Three long names do not fit one row of a phone, and two beside one would leave the third alone. */
-.wiki-skin-sheet-choices[data-count="3"] {
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (min-width: 560px) {
-  .wiki-skin-sheet-choices[data-count="3"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-/* Five choices in two columns: the last one takes the whole row rather than stand alone. */
-.wiki-skin-sheet-choices[data-count="5"] > button:last-child {
-  grid-column: 1 / -1;
-}
-.wiki-skin-sheet-choices > button {
-  min-height: 44px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-control);
-  padding: 6px 10px;
-  color: var(--aov-text-soft);
-  font: 400 0.875rem/1.25rem var(--wiki-font-reading);
-  text-align: left;
-}
-.wiki-skin-sheet-choices > button[aria-pressed="true"] {
-  border-color: var(--wiki-edge);
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent-strong);
 }
 
 /* ---------- Heroes and their skins ---------- */
@@ -345,13 +232,13 @@
   align-items: center;
   gap: 6px;
   margin-left: auto;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-category);
   text-decoration: none;
   white-space: nowrap;
 }
 .wiki-skin-group-link:hover {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -380,8 +267,7 @@
   scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
-.wiki-skin-strip::-webkit-scrollbar,
-.wiki-skin-result::-webkit-scrollbar {
+.wiki-skin-strip::-webkit-scrollbar {
   display: none;
 }
 .wiki-skin-strip[data-dragging] {
@@ -484,6 +370,12 @@
   /* Lines filled from the start, so a name that fits in two lines is not cut by evening them out. */
   text-wrap: pretty;
 }
+/* The mark of a name the Wiki translated, at the head of the name's first line. */
+.wiki-skin-card-translated {
+  display: inline;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
 /* The lines of a card's tip card, one under the other: the pass level that gave the skin, its estimated rank. */
 .wiki-skin-card-tip-line {
   display: block;
@@ -498,7 +390,22 @@
   filter: drop-shadow(0 1px 3px rgb(0 0 0 / 70%));
   pointer-events: none;
 }
+/* The flags of the markets that have a skin this one lacks, in that same corner, under the medal when there is one. */
+.wiki-skin-card-flags {
+  --wiki-market-flags-direction: column;
+  --wiki-flag-edge: 0 0 0 1px rgb(0 0 0 / 45%);
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  pointer-events: none;
+}
+.wiki-skin-card-flags[data-below] {
+  top: 32px;
+}
 .wiki-skin-card-hero,
+.wiki-skin-card-market,
 .wiki-skin-card-caption > small {
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
@@ -530,14 +437,14 @@
 }
 .wiki-skin-more > svg {
   margin-top: 10px;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 @media (hover: hover) and (pointer: fine) {
   .wiki-skin-card .wiki-skin-art > img {
     transition: opacity 180ms ease-out;
   }
   .wiki-skin-card:hover .wiki-skin-card-name {
-    color: var(--aov-accent-strong);
+    color: var(--aov-text);
   }
 }
 
@@ -550,15 +457,6 @@
 .wiki-skin-filter.wiki-skeleton {
   width: 112px;
   border-color: transparent;
-}
-.wiki-skin-toolbar-compact .wiki-skin-filter.wiki-skeleton {
-  width: auto;
-}
-.wiki-skin-sheet-skeleton {
-  width: 84px;
-  height: 40px;
-  flex: none;
-  border-radius: var(--aov-radius-control);
 }
 .wiki-skin-state {
   display: grid;

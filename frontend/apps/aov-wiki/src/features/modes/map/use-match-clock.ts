@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { crossed, type TempoMoment } from "@aov/ui/lib/battle-map"
 
-export const CLOCK_SPEEDS = [1, 10, 60] as const
+export const CLOCK_SPEEDS = [1, 5, 60] as const
 export type ClockSpeed = (typeof CLOCK_SPEEDS)[number]
 
 /**
@@ -14,6 +14,8 @@ export function useMatchClock(tempo: readonly TempoMoment[], end: number, onCros
   const [running, setRunning] = useState(false)
   const [speed, setSpeed] = useState<ClockSpeed>(1)
   const at = useRef(0)
+  /** When `at` was read, while the clock runs. */
+  const read = useRef(0)
   const listener = useRef(onCross)
 
   useEffect(() => {
@@ -22,14 +24,15 @@ export function useMatchClock(tempo: readonly TempoMoment[], end: number, onCros
 
   useEffect(() => {
     if (!running) return
-    let previous = performance.now()
+    read.current = performance.now()
     const timer = window.setInterval(() => {
       const now = performance.now()
-      const next = Math.min(end, at.current + ((now - previous) / 1000) * speed)
-      previous = now
+      const next = Math.min(end, at.current + ((now - read.current) / 1000) * speed)
+      read.current = now
       const passed = crossed(tempo, at.current, next)
       at.current = next
-      setSeconds(next)
+      // Whole seconds are all the page shows, so at x1 it draws once a second and not at every tick.
+      setSeconds(Math.floor(next))
       const last = passed.at(-1)
       if (last) listener.current(last)
       if (next >= end) setRunning(false)
@@ -39,8 +42,14 @@ export function useMatchClock(tempo: readonly TempoMoment[], end: number, onCros
 
   const seek = (value: number) => {
     at.current = Math.max(0, Math.min(end, value))
+    read.current = performance.now()
     setSeconds(at.current)
   }
+  /** The time to a part of a second, for what moves between two ticks. */
+  const now = useCallback(
+    () => (running ? Math.min(end, at.current + ((performance.now() - read.current) / 1000) * speed) : at.current),
+    [running, speed, end],
+  )
 
   return {
     seconds,
@@ -48,32 +57,12 @@ export function useMatchClock(tempo: readonly TempoMoment[], end: number, onCros
     speed,
     setSpeed,
     seek,
+    now,
     toggle: () => {
       if (!running && at.current >= end) seek(0)
       setRunning((value) => !value)
     },
-    reset: () => {
-      setRunning(false)
-      seek(0)
-    },
   }
 }
 
-const AUTO_SHOW_KEY = "wiki-map-auto-show"
-
-/** Whether the timeline shows each mark by itself when the clock reaches it; kept in this browser only. */
-export function readAutoShow() {
-  try {
-    return window.localStorage.getItem(AUTO_SHOW_KEY) !== "off"
-  } catch {
-    return true
-  }
-}
-
-export function writeAutoShow(on: boolean) {
-  try {
-    window.localStorage.setItem(AUTO_SHOW_KEY, on ? "on" : "off")
-  } catch {
-    // Without storage the choice lasts for this visit only.
-  }
-}
+export type MatchClock = ReturnType<typeof useMatchClock>

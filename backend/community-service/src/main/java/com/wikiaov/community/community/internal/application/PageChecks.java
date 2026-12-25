@@ -4,7 +4,11 @@ import com.wikiaov.community.community.internal.domain.PageContent;
 import com.wikiaov.community.community.internal.domain.PagePersonRoles;
 import com.wikiaov.community.community.internal.domain.PageRules;
 import com.wikiaov.community.community.internal.domain.PostContent;
+import com.wikiaov.community.community.internal.domain.PostSubject;
 import com.wikiaov.community.platform.ApiException;
+import com.wikiaov.community.platform.ApiFieldError;
+import com.wikiaov.community.platform.PlatformErrorCode;
+import java.util.List;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
@@ -21,8 +25,31 @@ public final class PageChecks {
         return check(() -> PageRules.post(input));
     }
 
+    /** The subjects a writer sent, checked; null keeps what the post names. */
+    public static @Nullable List<PostSubject> subjects(@Nullable List<String> keys) {
+        return check(() -> PostSubject.list(keys));
+    }
+
+    /** The subject a list of posts is asked about; blank asks about none, a malformed one is a bad query parameter. */
+    public static @Nullable PostSubject about(@Nullable String key) {
+        if (key == null || key.isBlank()) {
+            return null;
+        }
+
+        try {
+            return PostSubject.parse(key);
+        } catch (PageRules.InvalidPage broken) {
+            throw new ApiException(PlatformErrorCode.INVALID_QUERY_PARAMETER, broken.getMessage(),
+                    List.of(new ApiFieldError("about", "INVALID_VALUE", "Invalid value.")));
+        }
+    }
+
     public static String postKindFilter(String kind) {
         return check(() -> PageRules.postKindFilter(kind));
+    }
+
+    public static @Nullable String searchPattern(String query) {
+        return check(() -> PageRules.searchPattern(query));
     }
 
     public static @Nullable String searchText(String query) {

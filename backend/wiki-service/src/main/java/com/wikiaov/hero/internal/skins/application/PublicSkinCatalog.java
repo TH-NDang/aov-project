@@ -13,6 +13,7 @@ import com.wikiaov.hero.internal.catalog.application.HeroReadMoments;
 import com.wikiaov.hero.internal.forms.application.HeroForms;
 import com.wikiaov.hero.internal.release.application.HeroReleases;
 import com.wikiaov.hero.internal.shop.application.HeroShop;
+import com.wikiaov.hero.internal.shop.application.SkinMarkets;
 import com.wikiaov.hero.internal.shop.domain.SkinAcquisitionMethod;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.BadgeText;
@@ -59,9 +60,10 @@ public class PublicSkinCatalog {
     private final HeroReadMoments moments;
     private final HeroShop shop;
     private final HeroReleases releases;
+    private final SkinMarkets markets;
 
     public PublicSkinCatalog(PublicSkinCatalogRepository repository, MediaAssets media, Clock clock, HeroForms forms,
-            HeroReadMoments moments, HeroShop shop, HeroReleases releases) {
+            HeroReadMoments moments, HeroShop shop, HeroReleases releases, SkinMarkets markets) {
         this.repository = repository;
         this.media = media;
         this.clock = clock;
@@ -69,6 +71,7 @@ public class PublicSkinCatalog {
         this.moments = moments;
         this.shop = shop;
         this.releases = releases;
+        this.markets = markets;
     }
 
     public PublicSkinCatalogView read(String region, String locale, String q, String hero, String rarity, int page,
@@ -217,7 +220,7 @@ public class PublicSkinCatalog {
                         : badgeTexts.getOrDefault(skin.getRarityCode(), List.of()), locale,
                         BadgeText::getLocale);
                 result.add(new Localized(hero, heroName, skin, text == null ? skin.getSkinKey() : text.getName(),
-                        text == null ? null : text.getLocale(), badge));
+                        text == null ? null : text.getTranslatedFrom(), text == null ? null : text.getLocale(), badge));
             }
         }
         return result;
@@ -240,7 +243,8 @@ public class PublicSkinCatalog {
         }).sorted(Comparator.comparing(Group::code)).toList();
     }
 
-    private static boolean isBaseAppearance(String heroCode, String skinKey) {
+    /** The hero's own first look, imported as a skin; no reader looks for it among the skins. */
+    static boolean isBaseAppearance(String heroCode, String skinKey) {
         return skinKey.equals(heroCode + "-mac-dinh-1") || skinKey.equals(heroCode + "-heroskin-1")
                 || skinKey.equals(heroCode + "-default-1") || skinKey.equals("default");
     }
@@ -269,14 +273,16 @@ public class PublicSkinCatalog {
         var acquisitions = shop.publishedSkins(heroIds, region);
         // A release follows the game's calendar, so every moment of the catalog shows the same one.
         var released = releases.publishedSkins(heroIds, region);
+        var inMarkets = markets.today(heroIds);
         return rows.stream().map(row -> new Entry(row.hero().getHeroId(), row.hero().getHeroCode(), row.heroName(),
                 usable(assets, heads.get(row.hero().getBindingsId())), row.skin().getSkinKey(), row.skinName(),
-                row.actualLocale(), row.skin().getRarityCode(), badge(row.badge(), assets),
+                row.translatedFrom(), row.actualLocale(), row.skin().getRarityCode(), badge(row.badge(), assets),
                 usable(assets, row.skin().getPortraitId()), usable(assets, row.skin().getHeadId()),
                 usable(assets, row.skin().getArtId()), row.hero().getVariantId() == null,
                 acquisition(acquisitions.getOrDefault(row.hero().getHeroId(), Map.of())
                         .get(row.skin().getSkinKey())),
-                released.getOrDefault(row.hero().getHeroId(), Map.of()).get(row.skin().getSkinKey())))
+                released.getOrDefault(row.hero().getHeroId(), Map.of()).get(row.skin().getSkinKey()),
+                inMarkets.getOrDefault(row.hero().getHeroId(), Map.of()).get(row.skin().getSkinKey())))
                 .toList();
     }
 
@@ -343,6 +349,7 @@ public class PublicSkinCatalog {
             String heroName,
             Skin skin,
             String skinName,
+            @Nullable String translatedFrom,
             String actualLocale,
             BadgeText badge
     ) {

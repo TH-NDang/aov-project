@@ -1,42 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { YouTubeVideo } from "@aov/community-contracts"
-import {
-  channelVideos,
-  compactCount,
-  isYouTubeChannel,
-  splitShorts,
-  videoLength,
-} from "../src/features/community/model/channel-model.ts"
-
-test("links to a YouTube channel open in the site", () => {
-  for (const url of [
-    "https://www.youtube.com/@GarenaLienQuan",
-    "https://m.youtube.com/@saigon.phantom/videos",
-    "https://youtube.com/channel/UCgYkGvtBuY4onYm2Eh61zwQ",
-    "https://www.youtube.com/c/LienQuanMobile",
-    "https://www.youtube.com/user/garenavn",
-    "https://www.youtube.com/teamflash",
-    "https://www.youtube.com/@Li%C3%AAnQu%C3%A2n",
-  ])
-    assert.equal(isYouTubeChannel(url), true, url)
-})
-
-test("videos, playlists and other sites keep opening where they point", () => {
-  for (const url of [
-    "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-    "https://youtu.be/dQw4w9WgXcQ",
-    "https://www.youtube.com/shorts/dQw4w9WgXcQ",
-    "https://www.youtube.com/playlist?list=PL1",
-    "https://www.youtube.com/channel/UC123",
-    "https://www.youtube.com/",
-    "https://www.facebook.com/@team",
-    "https://youtube.com.example.org/@team",
-    "javascript:alert(1)",
-    "not a link",
-  ])
-    assert.equal(isYouTubeChannel(url), false, url)
-})
+import { channelVideos, compactCount, splitShorts, videoLength } from "../src/features/community/model/channel-model.ts"
 
 test("lengths read like a player's clock", () => {
   assert.equal(videoLength(45), "0:45")

@@ -11,9 +11,12 @@ import com.wikiaov.community.platform.CommunityActor;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -62,9 +65,9 @@ public class LiveChats {
                 snapshot.messages());
     }
 
-    /** Follows a room for as long as the subscription is open. */
-    public Subscription follow(String platform, String videoId, Listener listener) {
-        return hub.subscribe(rooms.room(key(platform, videoId)), listener);
+    /** Follows a room from a network address for as long as the subscription is open. */
+    public Subscription follow(String platform, String videoId, String address, Listener listener) {
+        return hub.subscribe(rooms.room(key(platform, videoId)), address, listener);
     }
 
     /** Writes in a room as the account signed in. */
@@ -115,18 +118,36 @@ public class LiveChats {
         return store.moderated(key, now.minus(MODERATED), now);
     }
 
-    /** Rooms followed now, with how many follow each. */
+    /** Rooms a moderator may have work in: those followed now, and those written in within the last hours. */
     @PreAuthorize("hasAuthority('tournament:publish') and hasAuthority('tournament:read')")
-    public List<FollowedRoom> followed() {
-        return hub.followed().entrySet().stream()
-                .map(entry -> new FollowedRoom(entry.getKey().platform(), entry.getKey().videoId(), entry.getValue()))
-                .toList();
+    public List<ModeratedRoom> moderatedRooms() {
+        var followed = hub.followed();
+        var written = store.writtenIn(clock.instant().minus(MODERATED)).stream()
+                .collect(Collectors.toMap(activity -> roomOf(activity.getRoom()), activity -> activity));
+        var keys = new LinkedHashSet<>(followed.keySet());
+        keys.addAll(written.keySet());
+
+        return keys.stream().map(key -> {
+            var activity = written.get(key);
+            return new ModeratedRoom(key.platform(), key.videoId(), rooms.title(key), followed.getOrDefault(key, 0),
+                    activity == null ? 0 : activity.getMessages(), activity == null ? null : activity.getLastAt());
+        }).sorted(Comparator.comparingInt(ModeratedRoom::viewers).reversed()
+                .thenComparing(ModeratedRoom::lastAt, Comparator.nullsLast(Comparator.reverseOrder()))).toList();
     }
 
-    public record FollowedRoom(
+    /**
+     * @param title
+     *            what the broadcast is called on YouTube, null when that cannot be read
+     * @param messages
+     *            how many messages of the site the moderator finds in it
+     */
+    public record ModeratedRoom(
             String platform,
             String videoId,
-            int viewers
+            @Nullable String title,
+            int viewers,
+            long messages,
+            @Nullable Instant lastAt
     ) {
     }
 

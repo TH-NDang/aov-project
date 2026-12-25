@@ -1,0 +1,77 @@
+/* Who plays now, by region; the head (lists and regions) is people-kinds.css and a team's card is scene-team.css. */
+.cp-container.pp-page {
+  gap: 24px;
+}
+.tp-region {
+  display: grid;
+  gap: 12px;
+}
+.tp-region > h2,
+.tp-voices > h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.tp-region > h2 small {
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.tp-teams {
+  display: grid;
+  /* Two side by side from a tablet on, one under another where a card would have no room for its five lanes. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(330px, 40%)), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tp-more {
+  justify-self: start;
+}
+.tp-voices {
+  display: grid;
+  gap: 8px;
+}
+.tp-voices ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tp-voices a {
+  display: block;
+  padding-block: 4px;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tp-voices a:hover {
+  color: var(--hub-accent-strong);
+}
+.tp-ghost-name {
+  width: 160px;
+  height: 22px;
+}
+.tp-ghost {
+  height: 168px;
+  border-radius: var(--hub-radius);
+}
+@media (max-width: 899.98px) {
+  .tp-teams {
+    gap: 10px;
+  }
+  .tp-more {
+    justify-self: stretch;
+  }
+  .tp-ghost {
+    height: 142px;
+  }
+}

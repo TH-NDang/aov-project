@@ -1,6 +1,9 @@
 package com.wikiaov.community.community.internal.social.persistence;
 
 import com.wikiaov.community.community.internal.domain.PostStatus;
+import com.wikiaov.community.community.internal.domain.PostSubject;
+import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -8,6 +11,8 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface CommunityPostRepository extends JpaRepository<CommunityPost, UUID> {
@@ -62,7 +67,7 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
 
     /**
      * The posts of {@link #published} whose title and text hold every word of {@code query}, in any order, accents and
-     * case aside ({@code word_match_rank} of V051): a title or text that starts with the search comes first, then one
+     * case aside ({@code word_match_rank} of V065): a title or text that starts with the search comes first, then one
      * where it starts a word, then the posts holding each word, the newest first among equals. {@code published} and
      * {@code circuit} are the names of the published status and of the circuit kind. Native: ranks with the SQL search
      * functions.
@@ -85,6 +90,110 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
             """, nativeQuery = true)
     Page<CommunityPost> search(String query, @Nullable String kind, String published, String circuit,
             Pageable pageable);
+
+    /**
+     * The feed: the posts {@link #published} shows, a post an official page wrote since {@code fresh} first, then newest
+     * first, where what {@code reader} follows counts as a day newer than it is, so it stands above the rest of its day.
+     * An official page is one that a channel of the video library stands for; {@code reader} is null for a visitor.
+     * What a reader follows are pages, members, and the subjects a post names; their own posts count too.
+     */
+    @Query("""
+            select p from CommunityPost p left join PageRecord g on g.id = p.pageId
+            where p.status = PUBLISHED and (p.pageId is null or (g.publishedContent is not null and g.kind <> CIRCUIT))
+              and (:kind is null or p.kind = :kind)
+            order by
+              case when p.createdAt > :fresh and p.asPage = true
+                and exists (select 1 from VideoChannelRecord c where c.pageId = p.pageId) then 0 else 1 end,
+              case when :reader is not null and (p.actor = :reader
+                or exists (select 1 from PageFollow f where f.pageId = p.pageId and f.actor = :reader)
+                or exists (select 1 from MemberFollow mf, CommunityMember m
+                  where p.pageId is null and m.actor = p.actor and mf.memberId = m.id and mf.actor = :reader)
+                or exists (select 1 from EntityFollow ef, PostSubjectRecord s where s.postId = p.id
+                  and ef.entityId = s.entityId and cast(ef.kind as string) = cast(s.kind as string) and ef.actor = :reader))
+                then p.createdAt + 1 day else p.createdAt end desc,
+              p.id
+            """)
+    Page<CommunityPost> feed(@Nullable String reader, @Nullable String kind, Instant fresh, Pageable pageable);
+
+    /** The published pages that wrote a post, with when they last did, the latest first; circuits write none. */
+    @Query("""
+            select p.pageId as pageId, max(p.createdAt) as latestAt
+            from CommunityPost p join PageRecord g on g.id = p.pageId
+            where p.status = PUBLISHED and p.asPage = true and g.publishedContent is not null and g.kind <> CIRCUIT
+            group by p.pageId order by max(p.createdAt) desc, p.pageId
+            """)
+    List<PageLatest> latestOfPages(Pageable pageable);
+
+    /** Each time a post readers see named a subject of {@code kind} since {@code since}, with who wrote it. */
+    @Query("""
+            select s.entityId as entityId, p.pageId as pageId, p.actor as actor
+            from PostSubjectRecord s join CommunityPost p on p.id = s.postId left join PageRecord g on g.id = p.pageId
+            where s.kind = :kind and p.status = PUBLISHED and p.createdAt >= :since
+              and (p.pageId is null or (g.publishedContent is not null and g.kind <> CIRCUIT))
+            """)
+    List<SubjectNamed> subjectsNamedSince(PostSubject.Kind kind, Instant since);
+
+    /** When a page last wrote a post. */
+    interface PageLatest {
+        UUID getPageId();
+
+        Instant getLatestAt();
+    }
+
+    /** One post naming one subject; {@code pageId} is null when a member wrote it. */
+    interface SubjectNamed {
+        UUID getEntityId();
+
+        @Nullable
+        UUID getPageId();
+
+        String getActor();
+    }
+
+    /**
+     * Published posts others wrote about one subject, newest first, seen as {@link #published} shows them: those that
+     * name it, except the posts of {@code pageId}, the page standing for it (null when none does), which its own tab
+     * lists.
+     */
+    @Query("""
+            select p from CommunityPost p left join PageRecord g on g.id = p.pageId
+            where p.status = PUBLISHED and (p.pageId is null or (g.publishedContent is not null and g.kind <> CIRCUIT))
+              and exists (
+                select 1 from PostSubjectRecord s where s.postId = p.id and s.kind = :kind and s.entityId = :entityId)
+              and (:pageId is null or p.pageId is null or p.pageId <> :pageId)
+              and (:postKind is null or p.kind = :postKind)
+              and (:pattern is null or p.body ilike :pattern escape '\\' or p.title ilike :pattern escape '\\')
+            order by p.createdAt desc, p.id
+            """)
+    Page<CommunityPost> about(PostSubject.Kind kind, UUID entityId, @Nullable UUID pageId, @Nullable String postKind,
+            @Nullable String pattern, Pageable pageable);
+
+    /**
+     * Posts as Admin staff go through them, newest first: published and hidden ones of published pages and of members,
+     * never a draft. {@code status} keeps one state, {@code untagged} only posts that name no subject and that staff have
+     * not settled as being about nothing in particular.
+     */
+    @Query("""
+            select p from CommunityPost p left join PageRecord g on g.id = p.pageId
+            where p.status <> DRAFT and (p.pageId is null or g.publishedContent is not null)
+              and (:status is null or p.status = :status)
+              and (:untagged = false or (p.subjectsSettledAt is null
+                and not exists (select 1 from PostSubjectRecord s where s.postId = p.id)))
+              and (:pattern is null or p.body ilike :pattern escape '\\' or p.title ilike :pattern escape '\\'
+                or p.authorName ilike :pattern escape '\\')
+            order by p.createdAt desc, p.id
+            """)
+    Page<CommunityPost> forStaff(@Nullable PostStatus status, boolean untagged, @Nullable String pattern,
+            Pageable pageable);
+
+    /** Marks when staff settled what a post is about, null for not yet; the post's version stays as it is. */
+    @Modifying(flushAutomatically = true)
+    @Query("update CommunityPost p set p.subjectsSettledAt = :at where p.id = :id")
+    void settleSubjects(UUID id, @Nullable Instant at);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from CommunityPost p where p.id = :id")
+    Optional<CommunityPost> lock(UUID id);
 
     /** The posts an account published as itself, newest first. */
     @Query(value = """

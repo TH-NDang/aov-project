@@ -92,7 +92,7 @@
   border-top: 0;
 }
 .wiki-stat-row:is([data-standing="HIGH"], [data-standing="HIGHEST"]) {
-  --stat-tone: var(--aov-wiki-gold);
+  --stat-tone: var(--aov-wiki-success);
 }
 .wiki-stat-row:is([data-standing="LOW"], [data-standing="LOWEST"]) {
   --stat-tone: var(--aov-wiki-info);
@@ -105,13 +105,15 @@
   min-width: 0;
   color: var(--aov-text);
 }
+/* A stat's name opens its glossary term; its dotted line shows only when pointed at. */
 .wiki-stat-row-name a {
   color: inherit;
-  text-decoration: underline dotted;
+  text-decoration: underline dotted transparent;
   text-underline-offset: 3px;
 }
 .wiki-stat-row-name a:hover {
-  color: var(--aov-accent);
+  color: var(--aov-text);
+  text-decoration-color: currentColor;
 }
 .wiki-stat-row-value {
   display: inline-flex;
@@ -205,8 +207,12 @@
 }
 .wiki-stat-same span a {
   color: inherit;
-  text-decoration: underline dotted;
+  text-decoration: underline dotted transparent;
   text-underline-offset: 3px;
+}
+.wiki-stat-same span a:hover {
+  color: var(--aov-text);
+  text-decoration-color: currentColor;
 }
 .wiki-stat-same strong {
   font: var(--wiki-type-entry);
@@ -221,7 +227,7 @@
   border: 0;
   padding: 0;
   background: none;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   cursor: pointer;
 }
 

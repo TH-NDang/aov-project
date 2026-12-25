@@ -1,0 +1,86 @@
+/*
+ * One setting as a row of its topic's sheet: no frame of its own, a thin line between it and the row above. The name
+ * and what it does come first, the pictures under them, then the rest of the words. In the spread layout (wide
+ * screens, one picture or comparison) the words take the left column and the picture the right, on every row alike.
+ * The row an address points at is lit for a moment.
+ */
+.wiki-setting-row {
+  display: grid;
+  grid-template-areas:
+    "head"
+    "media"
+    "words";
+  gap: 14px;
+  padding: 20px 22px;
+  scroll-margin-top: calc(var(--wiki-header-height) + 72px);
+}
+.wiki-setting-row[data-current] {
+  animation: wiki-exhibit-found 1.8s ease-out;
+}
+.wiki-setting-row-head {
+  display: grid;
+  grid-area: head;
+  gap: 8px;
+  min-width: 0;
+}
+.wiki-setting-row-head p {
+  font: var(--wiki-type-body);
+  max-width: 72ch;
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-setting-row-media {
+  display: grid;
+  grid-area: media;
+  gap: 12px;
+  min-width: 0;
+}
+.wiki-setting-row-words {
+  display: grid;
+  grid-area: words;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+.wiki-setting-row-words:empty {
+  display: none;
+}
+.wiki-setting-row-compares {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.wiki-setting-row-compares > :only-child {
+  grid-column: 1 / -1;
+}
+
+.wiki-setting-row[data-layout="words"] {
+  grid-template-areas:
+    "head"
+    "words";
+}
+.wiki-setting-row[data-layout="words"] .wiki-setting-row-words {
+  max-width: 760px;
+}
+
+@media (min-width: 900px) {
+  .wiki-setting-row[data-layout="spread"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "head media"
+      "words media";
+    align-items: start;
+    column-gap: 28px;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .wiki-setting-row {
+    gap: 12px;
+    padding: 16px 14px;
+  }
+  .wiki-setting-row-compares {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

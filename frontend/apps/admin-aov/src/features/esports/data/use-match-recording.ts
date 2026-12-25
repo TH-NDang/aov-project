@@ -6,7 +6,7 @@ import { useMatchPlayhead, usePlayheadValue } from "../components/game/use-playh
 import { broadcastChapters } from "../model/broadcast-timeline"
 import { buildGameView } from "../model/game-view"
 import { isMajorMoment, itemLookups } from "../model/item-lookups"
-import { recordingProgress } from "../model/recording-progress"
+import { bansPerSide, recordingProgress } from "../model/recording-progress"
 import {
   axisLength,
   broadcastEvents,
@@ -317,10 +317,13 @@ export function useMatchViews({
   players,
   recording,
   year,
+  videosLost = false,
 }: {
   tournamentId: string
   /** The year whose rules the games follow, see `recordingYear`. */
   year: number | null
+  /** The tournament's broadcasts are gone: a game without a video asks for nothing only a video shows. */
+  videosLost?: boolean
   games: DocumentView<GameContent>[]
   teams: Parameters<typeof buildGameView>[1]
   players: Parameters<typeof buildGameView>[2]
@@ -338,10 +341,10 @@ export function useMatchViews({
     [games, teams, players, catalog.data],
   )
   const events = useMemo(() => broadcastEvents(chapters, isMajorMoment(lookups)), [chapters, lookups])
-  const progressOf = useMemo(
-    () => Object.fromEntries(games.map((game) => [game.id, recordingProgress(game, year)])),
-    [games, year],
-  )
+  const progressOf = useMemo(() => {
+    const banLimit = bansPerSide(year, games)
+    return Object.fromEntries(games.map((game) => [game.id, recordingProgress(game, year, videosLost, banLimit)]))
+  }, [games, year, videosLost])
   const issues = useMemo(() => timingIssues(chapters, videoDuration), [chapters, videoDuration])
   return {
     catalog: catalog.data,

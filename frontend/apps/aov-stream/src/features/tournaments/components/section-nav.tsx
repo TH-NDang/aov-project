@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties, type RefObject } from "react"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
 import "./section-nav.css"
 
 /** A part of the page the list leads to: an element that says its name with `data-toc`, and how deep it stands. */
@@ -138,7 +139,8 @@ function useLift() {
     const read = () => {
       const box = deck.getBoundingClientRect()
       const under = !deck.hidden && box.height > 0 && box.right > window.innerWidth - 96
-      setLift(under ? Math.max(0, window.innerHeight - box.top) : 0)
+      // The player sits on the phone bar while the bar shows, which the button already stands above (section-nav.css).
+      setLift(under ? box.height : 0)
     }
     read()
     const watch = new ResizeObserver(read)
@@ -178,14 +180,11 @@ export function SectionNav({ root }: { root: RefObject<HTMLElement | null> }) {
     <ol className="tn-toc-list">
       {marks.map((mark, index) => (
         <li key={index} data-level={mark.level}>
-          <button
-            type="button"
-            aria-current={index === reading ? "location" : undefined}
-            title={mark.label}
-            onClick={() => go(mark)}
-          >
-            {mark.label}
-          </button>
+          <Tip label={mark.label}>
+            <button type="button" aria-current={index === reading ? "location" : undefined} onClick={() => go(mark)}>
+              {mark.label}
+            </button>
+          </Tip>
         </li>
       ))}
     </ol>

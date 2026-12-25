@@ -5,10 +5,12 @@ import { EntityPageLink } from "../../../components/go-link"
 import { MvpBadge } from "../../../components/mvp-badge"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { TeamName } from "../../../components/team-name"
 import { draftRows, gameWinner, type DraftRow } from "../../../lib/series-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ReferenceArt } from "./reference-art"
-import { VictoryMark } from "./victory-mark"
+import { ResultMark } from "./result-mark"
+import { Tip } from "../../../components/stream-tip"
 import "./series-draft.css"
 
 /** A row of a team; `named` tells that some rows of it name their player, so one that does not says so. */
@@ -20,9 +22,11 @@ function PlayerRow({ row, games, named }: { row: DraftRow; games: PublishedGame[
     <tr>
       <th scope="row">
         <span className="tn-pool-player">
-          <span title={lane}>
-            <HeroLaneIcon lane={row.lane} size={18} label={lane} />
-          </span>
+          <Tip label={lane}>
+            <span>
+              <HeroLaneIcon lane={row.lane} size={18} label={lane} />
+            </span>
+          </Tip>
           {row.playerId && nickname ? (
             <EntityPageLink kind="PLAYER" id={row.playerId} name={nickname} />
           ) : named ? (
@@ -37,7 +41,7 @@ function PlayerRow({ row, games, named }: { row: DraftRow; games: PublishedGame[
           {cell && (
             <span className="tn-pool-cell">
               <ReferenceArt catalog={cell.game.catalog} kind="heroes" selection={cell.hero} />
-              {cell.mvp && <MvpBadge className="tn-pool-mvp" label={text("MVP ván", "Game MVP")} />}
+              {cell.mvp && <MvpBadge className="tn-pool-mvp" label={text("MVP ván", "Game MVP")} compact />}
             </span>
           )}
         </td>
@@ -77,7 +81,7 @@ export function SeriesDraft({ games, teamIds }: { games: PublishedGame[]; teamId
                 <caption>
                   <span>
                     <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
-                    {name}
+                    <TeamName team={team} fallback={name} />
                   </span>
                 </caption>
                 <thead>
@@ -92,11 +96,7 @@ export function SeriesDraft({ games, teamIds }: { games: PublishedGame[]; teamId
                           <Link to={`/games/${game.id}`}>
                             <span className="sr-only">{text("Ván", "Game")} </span>
                             {game.content.number}
-                            {winner === teamId ? (
-                              <VictoryMark className="tn-pool-won" />
-                            ) : (
-                              winner && <span className="sr-only">{text("Thua", "Lost")}</span>
-                            )}
+                            {winner && <ResultMark won={winner === teamId} className="tn-pool-result" compact inside />}
                           </Link>
                         </th>
                       )

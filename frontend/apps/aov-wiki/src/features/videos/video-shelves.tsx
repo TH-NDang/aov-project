@@ -7,8 +7,12 @@ import { facesOf, type HeroFace } from "../../components/official-videos/use-her
 import { useWikiText } from "../../context/wiki-context"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useDragScroll } from "../../lib/use-drag-scroll"
+import { shelfState, type FirstLoad } from "./shelf-state"
 import { SideSteps } from "./side-steps"
 import { useSideScroll, type SideScroll } from "./use-side-scroll"
+
+/** Why a video shows the chosen hero as it no longer is; null for one that still holds. */
+type Outdated = (video: LibraryVideo) => string | null
 
 /** A shelf's heading: its name, how many it holds, the buttons of its row and the way to all of them. */
 function ShelfHead({
@@ -69,28 +73,126 @@ function Rail({
   )
 }
 
-/** Shorts side by side in one row that scrolls sideways, as tall cards. */
+/** A grey card where a video will be: its still and, for a long video, a line of its title, two beside a still in a list. */
+function Ghost({ shape, row }: { shape: "tall" | "wide"; row?: boolean }) {
+  return (
+    <li className="wiki-vids-ghost" data-shape={shape} data-row={row || undefined}>
+      <span className="wiki-vids-ghost-still wiki-skeleton" />
+      {shape === "wide" && <span className="wiki-vids-ghost-line wiki-skeleton" />}
+      {row && <span className="wiki-vids-ghost-line wiki-skeleton" />}
+    </li>
+  )
+}
+
+/**
+ * A shelf in the shape of the one on its way, so the page keeps its layout while the first answer comes: the lead
+ * shelf's large card and the ones beside it, or a row of cards. A shelf whose name is not known yet has a grey line.
+ */
+function ShelfPlaceholder({
+  kind,
+  label,
+  title,
+  total,
+}: {
+  kind: "shorts" | "row" | "lead"
+  label?: string
+  title?: string
+  total?: number
+}) {
+  const wide = usePageLayout() === "wide"
+  const shape = kind === "shorts" ? "tall" : "wide"
+  return (
+    <section className="wiki-vids-shelf" data-kind={kind} aria-busy="true">
+      {title ? (
+        <ShelfHead title={title} total={total} />
+      ) : (
+        <header className="wiki-vids-shelf-head" aria-hidden="true">
+          <span className="wiki-vids-ghost-title wiki-skeleton" />
+        </header>
+      )}
+      {label && (
+        <span role="status" className="sr-only">
+          {label}
+        </span>
+      )}
+      {kind === "lead" ? (
+        <ul className="wiki-vids-spotlight" aria-hidden="true">
+          {Array.from({ length: 5 }, (_, index) => (
+            <Ghost key={index} shape="wide" row={!wide && index > 0} />
+          ))}
+        </ul>
+      ) : (
+        <ul className="wiki-vids-rail" data-shape={shape} aria-hidden="true">
+          {Array.from({ length: shape === "tall" ? 8 : 5 }, (_, index) => (
+            <Ghost key={index} shape={shape} />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+/** A list whose first answer failed: a short line and a button that asks again, where its videos would be. */
+function ShelfFailed({ message, load }: { message: string; load: FirstLoad }) {
+  const text = useWikiText()
+  return (
+    <div className="wiki-vids-failed" role="status">
+      <p>{message}</p>
+      <button type="button" onClick={() => void load.refetch()} disabled={load.isFetching}>
+        <WikiIcon name="reset" size={16} />
+        {text("Thử lại", "Retry")}
+      </button>
+    </div>
+  )
+}
+
+/**
+ * Shorts side by side in one row that scrolls sideways, as tall cards. Grey cards hold the row while the first answer
+ * comes and a failed one offers to ask again; a shelf with no Shorts leaves the page.
+ */
 export function ShortsShelf({
   title,
   total,
   shorts,
+  load,
   faces,
+  outdated,
   onAll,
   onOpen,
 }: {
   title: string
   total?: number
   shorts: readonly LibraryVideo[]
+  load: FirstLoad
   faces: Map<string, HeroFace>
+  outdated: Outdated
   onAll?: () => void
   onOpen: (video: LibraryVideo) => void
 }) {
-  if (!shorts.length) return null
+  const text = useWikiText()
+  const state = shelfState(load, shorts.length)
+  if (state === "empty") return null
+  if (state === "loading")
+    return (
+      <ShelfPlaceholder kind="shorts" title={title} total={total} label={text("Đang tải Shorts", "Loading Shorts")} />
+    )
+  if (state === "failed")
+    return (
+      <section className="wiki-vids-shelf" data-kind="shorts">
+        <ShelfHead title={title} total={total} />
+        <ShelfFailed message={text("Không tải được Shorts.", "Shorts did not load.")} load={load} />
+      </section>
+    )
   return (
     <Rail title={title} total={total} shape="tall" onAll={onAll}>
       {shorts.map((video) => (
         <li key={video.id}>
-          <OfficialShortCard video={video} faces={facesOf(faces, video.heroIds)} onOpen={onOpen} />
+          <OfficialShortCard
+            video={video}
+            faces={facesOf(faces, video.heroIds)}
+            outdated={!!outdated(video)}
+            onOpen={onOpen}
+          />
         </li>
       ))}
     </Rail>
@@ -150,22 +252,47 @@ export function VideoShelf({
   )
 }
 
-interface PagedList {
+/**
+ * The category shelves while the overview that holds them is not in: the lead shelf and a row in grey, or a failure
+ * with a way to ask again.
+ */
+export function CategoryShelvesWaiting({ load }: { load: FirstLoad }) {
+  const text = useWikiText()
+  const state = shelfState(load, 0)
+  if (state === "loading")
+    return (
+      <>
+        <ShelfPlaceholder kind="lead" label={text("Đang tải video", "Loading videos")} />
+        <ShelfPlaceholder kind="row" />
+      </>
+    )
+  if (state === "failed")
+    return (
+      <section className="wiki-vids-shelf" data-kind="row">
+        <ShelfFailed message={text("Không tải được video.", "Videos did not load.")} load={load} />
+      </section>
+    )
+  return null
+}
+
+interface PagedList extends FirstLoad {
   hasNextPage: boolean
-  isFetching: boolean
   isError: boolean
   fetchNextPage: () => Promise<unknown>
 }
 
 /**
  * Every video of a list, newest first, loading more as the reader scrolls: tall cards for Shorts, cards for videos on
- * a wide screen and a list on a phone. Where the year changes a line names it, so an old video reads as old.
+ * a wide screen and a list on a phone. Where the year changes a line names it, so an old video reads as old. Grey
+ * cards hold the list while the first answer comes; a failed first answer offers to ask again, while a later page that
+ * fails keeps the videos already in and offers to load the next part again at the end.
  */
 export function VideoGrid({
   videos,
   shape,
   faces,
   query,
+  outdated,
   showCategory,
   empty,
   onOpen,
@@ -174,13 +301,38 @@ export function VideoGrid({
   shape: "tall" | "wide"
   faces: Map<string, HeroFace>
   query: PagedList
+  outdated: Outdated
   showCategory?: boolean
   empty: ReactNode
   onOpen: (video: LibraryVideo) => void
 }) {
   const text = useWikiText()
   const wide = usePageLayout() === "wide"
-  if (!videos.length && !query.isFetching) return <p className="wiki-vids-empty">{empty}</p>
+  const state = shelfState(query, videos.length)
+  const rows = !wide && shape === "wide"
+  if (state === "loading")
+    return (
+      <div aria-busy="true">
+        <span role="status" className="sr-only">
+          {shape === "tall" ? text("Đang tải Shorts", "Loading Shorts") : text("Đang tải video", "Loading videos")}
+        </span>
+        <div aria-hidden="true">
+          <VideoGridPlaceholder shape={shape} rows={rows} first />
+        </div>
+      </div>
+    )
+  if (state === "failed")
+    return (
+      <ShelfFailed
+        message={
+          shape === "tall"
+            ? text("Không tải được Shorts.", "Shorts did not load.")
+            : text("Không tải được video.", "Videos did not load.")
+        }
+        load={query}
+      />
+    )
+  if (state === "empty") return <p className="wiki-vids-empty">{empty}</p>
   const thisYear = new Date().getFullYear()
   return (
     <>
@@ -191,16 +343,22 @@ export function VideoGrid({
               <span>{part.year}</span>
             </h3>
           )}
-          <ul className="wiki-vids-grid" data-shape={shape} data-list={!wide && shape === "wide" ? "rows" : undefined}>
+          <ul className="wiki-vids-grid" data-shape={shape} data-list={rows ? "rows" : undefined}>
             {part.videos.map((video) => (
               <li key={video.id}>
                 {shape === "tall" ? (
-                  <OfficialShortCard video={video} faces={facesOf(faces, video.heroIds)} onOpen={onOpen} />
+                  <OfficialShortCard
+                    video={video}
+                    faces={facesOf(faces, video.heroIds)}
+                    outdated={!!outdated(video)}
+                    onOpen={onOpen}
+                  />
                 ) : (
                   <OfficialVideoCard
                     video={video}
                     faces={facesOf(faces, video.heroIds)}
                     showCategory={showCategory}
+                    outdated={!!outdated(video)}
                     layout={wide ? "card" : "row"}
                     onOpen={onOpen}
                   />
@@ -213,22 +371,26 @@ export function VideoGrid({
       <InfiniteScroll
         query={query}
         label={text("Đang tải thêm video", "Loading more videos")}
-        placeholder={<VideoGridPlaceholder shape={shape} rows={!wide && shape === "wide"} />}
+        placeholder={<VideoGridPlaceholder shape={shape} rows={rows} />}
       />
     </>
   )
 }
 
-/** Cards in the shape of the grid's that hold the place of the videos on their way. */
-function VideoGridPlaceholder({ shape, rows }: { shape: "tall" | "wide"; rows: boolean }) {
+/**
+ * Cards in the shape of the grid's that hold the place of the videos on their way: a few under the last row, or two
+ * rows of them where the list has none yet.
+ */
+function VideoGridPlaceholder({ shape, rows, first }: { shape: "tall" | "wide"; rows: boolean; first?: boolean }) {
+  const count = (shape === "tall" ? 6 : 4) * (first ? 2 : 1)
   return (
-    <ul className="wiki-vids-grid wiki-vids-more" data-shape={shape} data-list={rows ? "rows" : undefined}>
-      {Array.from({ length: shape === "tall" ? 6 : 4 }, (_, index) => (
-        <li key={index} className="wiki-vids-ghost">
-          <span className="wiki-vids-ghost-still wiki-skeleton" />
-          {shape === "wide" && <span className="wiki-vids-ghost-line wiki-skeleton" />}
-          {rows && <span className="wiki-vids-ghost-line wiki-skeleton" />}
-        </li>
+    <ul
+      className={first ? "wiki-vids-grid" : "wiki-vids-grid wiki-vids-more"}
+      data-shape={shape}
+      data-list={rows ? "rows" : undefined}
+    >
+      {Array.from({ length: count }, (_, index) => (
+        <Ghost key={index} shape={shape} row={rows} />
       ))}
     </ul>
   )

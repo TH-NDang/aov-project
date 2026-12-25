@@ -25,6 +25,8 @@ export type CheckPart = {
   focus?: WorkspaceFocus
   /** The saved content a check of this part covers; its token tells versions apart. */
   token: string
+  /** Tokens an earlier way of taking them gave the same content: a check that named one still stands. */
+  formerTokens?: string[]
 }
 
 export type CheckState = "checked" | "changed" | "unchecked"
@@ -53,12 +55,13 @@ const INFO_FIELDS = [
   "logoUrl",
   "logoDarkUrl",
   "coverUrl",
-  "tier",
+  "tierPin",
   "competitionType",
   "venueMode",
   "localCurrency",
   "parentTournamentId",
   "broadcast",
+  "videosLost",
 ] as const satisfies readonly (keyof TournamentContent)[]
 const PLAN_INFO_FIELDS = [
   "circuit",
@@ -149,6 +152,18 @@ const byPlayer = (a: Pick<RosterMembershipContent, "playerId" | "startsOn">, b: 
   a.playerId.localeCompare(b.playerId) || (a.startsOn ?? "").localeCompare(b.startsOn ?? "")
 
 /**
+ * The tokens of a tournament's information from when the tier was typed in and belonged to it. Its points give the tier
+ * now (ADR-078), so a check made then holds whatever the tier was, until an editor pins one.
+ */
+function tokensWithTier(tournament: TournamentContent, plan: CompetitionPlan) {
+  if (tournament.tierPin) return []
+  const info = { tournament: pick(tournament, INFO_FIELDS), plan: pick(plan, PLAN_INFO_FIELDS) }
+  return ["S", "A", "B", "C", "D", "UNKNOWN"].map((tier) =>
+    contentToken({ ...info, tournament: { ...info.tournament, tier } }),
+  )
+}
+
+/**
  * The parts of a tournament a person can check, in the order of the workspace's steps. A part with nothing in it yet
  * (a stage without matches, no final standings) is left out: there is nothing to check.
  */
@@ -161,6 +176,7 @@ export function checkParts(input: CheckInput): CheckPart[] {
       label: "Thông tin giải",
       step: "overview",
       token: contentToken({ tournament: pick(tournament, INFO_FIELDS), plan: pick(plan, PLAN_INFO_FIELDS) }),
+      formerTokens: tokensWithTier(tournament, plan),
     },
   ]
   for (const entrant of plan.entrants) {
@@ -210,7 +226,7 @@ export function checkParts(input: CheckInput): CheckPart[] {
 export function partChecks(parts: CheckPart[], marks: ContentVerification[]): PartCheck[] {
   return parts.map((part) => {
     const own = marks.filter((mark) => mark.part === part.part)
-    const current = own.find((mark) => mark.contentToken === part.token)
+    const current = own.find(({ contentToken: token }) => token === part.token || part.formerTokens?.includes(token))
     if (current) return { ...part, state: "checked", mark: current, marks: own }
     if (own.length) return { ...part, state: "changed", mark: own[0], marks: own }
     return { ...part, state: "unchecked", marks: own }

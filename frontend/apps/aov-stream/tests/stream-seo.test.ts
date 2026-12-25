@@ -3,17 +3,19 @@ import { test } from "node:test"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { competitionMatches } from "../src/lib/match-model.ts"
 import {
+  channelsMeta,
   competitionMeta,
   homeMeta,
   matchMeta,
-  peopleListMeta,
   playerMeta,
   postMeta,
   profileKindWords,
   profileMeta,
   teamMeta,
+  teamsMeta,
 } from "../src/lib/seo/page-meta.ts"
 import { parseStreamUrl, streamBasePath } from "../src/lib/seo/site-url.ts"
+import { STREAM_SITE_NAME } from "../src/lib/stream-head.ts"
 import {
   buildStaticPages,
   renderSitemap,
@@ -66,6 +68,7 @@ test("every list, competition, match, team, player, person, published page and p
     .sort()
   assert.deepEqual(paths, [
     "/",
+    "/channels",
     "/competitions",
     "/competitions/c1",
     "/competitions/c1/matches/F",
@@ -77,9 +80,7 @@ test("every list, competition, match, team, player, person, published page and p
     "/pages/host",
     "/pages/lai",
     "/pages/team-b",
-    "/people",
     "/people/s1",
-    "/players",
     "/players/p1",
     "/posts/post-1",
     "/posts/post-2",
@@ -92,19 +93,36 @@ test("every list, competition, match, team, player, person, published page and p
 
 test("a team, player or person with a published page is linked at that page, which is the only one written", () => {
   const pages = build()
+  // Players and staff stand on the list of teams, as in the app; the lists of their own are gone.
   const teams = byPath(pages, "/teams").body
   assert.ok(teams.includes('<a href="/stream/pages/team-b">Đội B</a>'))
   assert.ok(teams.includes('<a href="/stream/teams/a">Đội A</a>'))
-  assert.ok(byPath(pages, "/players").body.includes('<a href="/stream/pages/lai">LAI</a>'))
-  const people = byPath(pages, "/people").body
-  assert.ok(people.includes('<a href="/stream/pages/host">MC Hai</a>'))
-  assert.ok(people.includes('<a href="/stream/people/s1">Caster Một</a>'))
+  assert.ok(teams.includes('<a href="/stream/pages/lai">LAI</a>'))
+  assert.ok(teams.includes('<a href="/stream/pages/host">MC Hai</a>'))
+  assert.ok(teams.includes('<a href="/stream/people/s1">Caster Một</a>'))
   assert.ok(!pages.some((page) => page.meta.path === "/pages/hidden"), "an unpublished page has none")
+})
+
+test("the channels list holds the organizations' pages, and every page links the two lists", () => {
+  const pages = build()
+  const channels = byPath(pages, "/channels")
+  assert.ok(channels.body.includes('<a href="/stream/pages/garena">Garena</a>'))
+  assert.ok(!channels.body.includes('<a href="/stream/pages/lai">'), "a player is listed with the teams")
+  for (const list of ["/stream/teams", "/stream/channels"])
+    assert.ok(byPath(pages, "/teams/a").body.includes(`<a href="${list}">`), list)
+  assert.deepEqual(
+    byPath(pages, "/players/p1").meta.breadcrumbs?.map((crumb) => crumb.path),
+    ["/", "/teams", "/players/p1"],
+  )
+  assert.deepEqual(
+    byPath(pages, "/pages/garena").meta.breadcrumbs?.map((crumb) => crumb.path),
+    ["/", "/channels", "/pages/garena"],
+  )
 })
 
 test("a competition's page tells its dates, champion, circuit, organizer and teams, with links under the base path", () => {
   const { meta, body, lastmod } = byPath(build(), "/competitions/c1")
-  assert.equal(meta.title, "AWC 2026 — AOV Stream")
+  assert.equal(meta.title, `AWC 2026 — ${STREAM_SITE_NAME}`)
   assert.equal(lastmod, "2026-11-11T08:00:00Z")
   assert.ok(body.startsWith("<div data-prerendered>"))
   assert.ok(body.includes("<h1>AWC 2026</h1>"))
@@ -128,13 +146,13 @@ test("a competition's page tells its dates, champion, circuit, organizer and tea
 test("a team and a player are named as their newest season names them, and their page changes with it", () => {
   const pages = build()
   const team = byPath(pages, "/teams/a")
-  assert.equal(team.meta.title, "Đội A — Đội tuyển · AOV Stream")
+  assert.equal(team.meta.title, `Đội A — Đội tuyển · ${STREAM_SITE_NAME}`)
   assert.equal(team.lastmod, "2026-11-11T08:00:00Z")
   assert.ok(team.body.includes('<a href="/stream/competitions/c1">AWC 2026</a> (hạng 1)'))
   assert.ok(team.body.includes('<a href="/stream/competitions/c2">Giải mùa xuân</a>'))
   assert.ok(team.body.includes("Thành tích: 2 lần vô địch"), "a won both finals")
   const player = byPath(pages, "/players/p1")
-  assert.equal(player.meta.title, "BEO — Tuyển thủ · AOV Stream")
+  assert.equal(player.meta.title, `BEO — Tuyển thủ · ${STREAM_SITE_NAME}`)
   assert.deepEqual(player.meta.about, {
     "@type": "Person",
     name: "BEO",
@@ -162,7 +180,7 @@ test("a published page keeps its text without reference marks, and its own chann
     sameAs: ["https://youtube.com/@mchai"],
   })
   const team = byPath(pages, "/pages/team-b")
-  assert.equal(team.meta.title, "Đội B — Đội tuyển · AOV Stream")
+  assert.equal(team.meta.title, `Đội B — Đội tuyển · ${STREAM_SITE_NAME}`)
   assert.equal(team.lastmod, "2026-12-05T00:00:00Z")
   assert.ok(team.body.includes('<a href="/stream/competitions/c1">AWC 2026</a> (hạng 2)'))
   assert.equal(byPath(pages, "/pages/apl").meta.description, "Giải chuyên nghiệp.")
@@ -181,10 +199,11 @@ test("the app and the static page describe a page alike, and the app can say it 
   const host = catalog.pages.find((profile) => profile.code === "host")!
   assert.deepEqual(profileMeta(host, profileKindWords(host), vi), byPath(pages, "/pages/host").meta)
   assert.deepEqual(homeMeta(vi), byPath(pages, "/").meta)
-  assert.deepEqual(peopleListMeta("TEAM", vi), byPath(pages, "/teams").meta)
+  assert.deepEqual(teamsMeta(vi), byPath(pages, "/teams").meta)
+  assert.deepEqual(channelsMeta(vi), byPath(pages, "/channels").meta)
 
-  assert.equal(teamMeta("a", finals!.content.teams.a!, en).title, "Đội A — Team · AOV Stream")
-  assert.equal(peopleListMeta("PLAYER", en).description, "Players of Arena of Valor tournaments on AOV Stream.")
+  assert.equal(teamMeta("a", finals!.content.teams.a!, en).title, `Đội A — Team · ${STREAM_SITE_NAME}`)
+  assert.equal(teamsMeta(en).description, "The Arena of Valor teams that play now: rosters, coaches and next matches.")
   assert.equal(teamMeta("x", null, vi).description, undefined)
 })
 
@@ -228,7 +247,8 @@ test("the sitemap lists every page at its public address, with the day it last c
   assert.ok(sitemap.includes("<loc>https://athahub.com/stream/posts/post-1</loc><lastmod>2026-12-06</lastmod>"))
   assert.ok(!sitemap.includes("/matches/series-f"), "a second address of a page is not listed")
   assert.ok(!sitemap.includes("/posts/post-3"), "a member's own post is not listed")
-  assert.equal(sitemap.match(/<url>/g)?.length, 21)
+  assert.ok(!sitemap.includes("/stream/players<"), "the old list of players only leads to the teams")
+  assert.equal(sitemap.match(/<url>/g)?.length, 20)
 })
 
 test("two pages with one title are reported, so search results do not mix them up", () => {
@@ -245,7 +265,7 @@ test("a match's card names both teams, the round and the score, at its competiti
   const catalog = streamCatalog()
   const pages = build()
   const final = byPath(pages, "/competitions/c1/matches/F")
-  assert.equal(final.meta.title, "Đội A vs Đội B — AWC 2026 · AOV Stream")
+  assert.equal(final.meta.title, `Đội A vs Đội B — AWC 2026 · ${STREAM_SITE_NAME}`)
   assert.equal(final.meta.heading, "Đội A vs Đội B")
   assert.ok(final.meta.description?.includes("AWC 2026: Đội A 3–1 Đội B."), final.meta.description)
   assert.deepEqual(final.meta.image, { url: "/media/awc.png" }, "the tournament's logo, as it has no key art")
@@ -289,7 +309,7 @@ test("a match opened by its series has the same page at that address, which the 
 test("a post is named by its title, or by its page and first words, and led by its picture or its video", () => {
   const pages = build()
   const news = byPath(pages, "/posts/post-1")
-  assert.equal(news.meta.title, "Đội B vào chung kết — AOV Stream")
+  assert.equal(news.meta.title, `Đội B vào chung kết — ${STREAM_SITE_NAME}`)
   assert.equal(news.meta.description, "Đội B thắng Đội A sau năm ván. Chung kết diễn ra tối nay.")
   assert.deepEqual(news.meta.image, { url: "/media/post-1.jpg", wide: true })
   assert.equal(news.meta.type, "article")

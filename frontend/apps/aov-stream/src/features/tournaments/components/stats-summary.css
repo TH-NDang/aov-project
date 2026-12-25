@@ -1,0 +1,90 @@
+/* The whole competition in a few figures: a row of plain tiles, each a number over what it counts. */
+.tn-totals {
+  display: grid;
+  grid-template-columns: repeat(var(--totals-columns, 3), minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-totals > li {
+  display: grid;
+  min-width: 0;
+}
+.tn-totals-tile {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--hub-text) 6%, transparent);
+  color: var(--hub-text);
+  font: inherit;
+  text-align: left;
+  transition: background-color 140ms;
+}
+button.tn-totals-tile {
+  cursor: pointer;
+}
+button.tn-totals-tile:hover {
+  background: var(--hub-hover);
+}
+.tn-totals-figure {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 30px;
+}
+.tn-totals-name {
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.tn-totals-tile > small {
+  overflow: hidden;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A tile that leads to its part of the page says so with a small arrow in its corner. */
+.tn-totals-go {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  color: var(--hub-muted);
+  transition: color 140ms;
+}
+button.tn-totals-tile:hover .tn-totals-go {
+  color: var(--hub-text);
+}
+/* A wide window holds every tile on one line; four or five tiles share it. */
+@media (min-width: 1100px) {
+  .tn-totals[data-count="6"] {
+    --totals-columns: 6;
+  }
+  .tn-totals[data-count="5"] {
+    --totals-columns: 5;
+  }
+  .tn-totals[data-count="4"] {
+    --totals-columns: 4;
+  }
+}
+@media (max-width: 899.98px) {
+  .tn-totals {
+    --totals-columns: 2;
+    gap: 6px;
+  }
+  .tn-totals-tile {
+    padding: 10px 12px;
+  }
+  .tn-totals-figure {
+    font-size: 20px;
+    line-height: 26px;
+  }
+}

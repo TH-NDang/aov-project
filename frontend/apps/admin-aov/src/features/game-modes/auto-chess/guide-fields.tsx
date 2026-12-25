@@ -5,14 +5,16 @@ import { Input } from "@aov/ui/components/input"
 import { AdminDescriptionField } from "../../terminology/rich-text-field"
 import { slugify } from "@/lib/text"
 
-/** One group of related fields with its own heading, so a long form reads as a few short parts. */
-export function FormBlock({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
+/** One group of related fields; the first of an entry follows its name and needs no heading of its own. */
+export function FormBlock({ title, hint, children }: { title?: string; hint?: ReactNode; children: ReactNode }) {
   return (
-    <section className="grid gap-3 rounded-lg border bg-muted/20 p-3">
-      <div className="grid gap-0.5">
-        <h3 className="type-label">{title}</h3>
-        {hint && <p className="type-meta">{hint}</p>}
-      </div>
+    <section className="grid gap-3">
+      {(title || hint) && (
+        <div className="grid gap-0.5">
+          {title && <h3 className="type-section-title">{title}</h3>}
+          {hint && <p className="type-meta">{hint}</p>}
+        </div>
+      )}
       {children}
     </section>
   )
@@ -31,7 +33,7 @@ export function Segmented<T extends string | number>({
 }) {
   return (
     <div
-      className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border bg-muted/30 p-1"
+      className="inline-flex max-w-full flex-wrap gap-1 justify-self-start rounded-lg border bg-muted/30 p-1"
       role="group"
       aria-label={label}
     >

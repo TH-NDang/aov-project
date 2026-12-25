@@ -31,22 +31,17 @@ const calendarDayName = (day: string, languageTag: string) =>
 /**
  * The matches of a day of the calendar: a row each for those with an hour or a team, then for each stage one line that
  * counts the matches of the day still waiting for their pairings. An hour that falls on another day for the reader says
- * that day too. `glance` shows a match at a glance before its page, where no card holds the list already.
+ * that day too. A row leads straight to its match: the card or the sheet holding the list is a glance already, and a
+ * second one would open over it.
  */
-function DayMatches({ day, entries, glance }: { day: string; entries: CompetitionMatch[]; glance: boolean }) {
+function DayMatches({ day, entries }: { day: string; entries: CompetitionMatch[] }) {
   const { text } = useStreamLocale()
   const zone = useUserTimeZone()
   const { undecided, rest } = unpairedOnDay(entries, "stage")
   return (
     <div className="tn-fixtures">
       {rest.map((entry) => (
-        <MatchRow
-          key={entry.match.key}
-          entry={entry}
-          glance={glance}
-          dated={startsOnAnotherDay(entry, day, zone)}
-          longRound
-        />
+        <MatchRow key={entry.match.key} entry={entry} dated={startsOnAnotherDay(entry, day, zone)} longRound />
       ))}
       {undecided.map(({ entry, count }) => {
         const stage = entry.competition.content.plan.stages.find(({ code }) => code === entry.match.stageCode)
@@ -160,8 +155,7 @@ export function CalendarDay({ day, entries, opened, onOpened, children, ...butto
         ref={card}
         className={compact ? undefined : "tn-cal-card"}
         side="bottom"
-        // Clear of the band of the stage under the day, which the card would cover otherwise.
-        sideOffset={28}
+        sideOffset={8}
         collisionPadding={12}
         drawerTitle={name}
         aria-label={name}
@@ -183,7 +177,7 @@ export function CalendarDay({ day, entries, opened, onOpened, children, ...butto
         onKeyDown={loopStops}
       >
         {compact ? (
-          <DayMatches day={day} entries={entries} glance />
+          <DayMatches day={day} entries={entries} />
         ) : (
           <>
             <PopoverArrow asChild width={20} height={10}>
@@ -196,7 +190,7 @@ export function CalendarDay({ day, entries, opened, onOpened, children, ...butto
               <span>{text(`${count} trận`, `${count} ${count === 1 ? "match" : "matches"}`)}</span>
             </header>
             <div className="tn-cal-card-list">
-              <DayMatches day={day} entries={entries} glance={false} />
+              <DayMatches day={day} entries={entries} />
             </div>
           </>
         )}

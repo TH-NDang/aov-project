@@ -2,6 +2,7 @@ package com.wikiaov.community.community.internal.web;
 
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Channel;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Origins;
+import com.wikiaov.community.community.internal.channels.application.ChannelViews.PageChannelList;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.VideoPage;
 import com.wikiaov.community.community.internal.channels.application.PageChannels;
 import com.wikiaov.community.community.internal.channels.application.VideoOrigins;
@@ -38,6 +39,13 @@ class ChannelController implements ChannelApi {
     public ResponseEntity<Channel> channel(@PathVariable UUID id, @RequestParam String url) {
         QueryParameters.requireOnly(request, Set.of("url"));
         return ResponseEntity.ok().cacheControl(KEPT).body(channels.channel(id, url));
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/pages/youtube-channels", version = "1")
+    public ResponseEntity<PageChannelList> channels(@RequestParam List<UUID> ids) {
+        QueryParameters.requireOnly(request, Set.of(), Set.of("ids"));
+        return ResponseEntity.ok().cacheControl(KEPT).body(new PageChannelList(channels.channels(ids)));
     }
 
     @Override

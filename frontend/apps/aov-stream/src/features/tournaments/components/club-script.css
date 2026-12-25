@@ -52,7 +52,7 @@
   font-weight: 700;
 }
 .tn-club-script li > a:is(:hover, :focus-visible) strong {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

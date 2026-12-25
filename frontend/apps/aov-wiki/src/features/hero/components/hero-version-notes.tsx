@@ -10,8 +10,9 @@ import type { HeroDetail } from "../../../lib/hero-api"
 import { PatchName } from "../../../components/hero-patch-name"
 import { BackToChanges, CHANGE_TONES, usePatchOpener, type HeroVersion } from "./hero-version-changes"
 import { ChangeKindMark, ChangeTag } from "../../../components/change-tag"
-import { ChangeReason } from "../../../components/change-reason"
-import { patchReleasesQuery } from "../../../lib/updates-api"
+import { ChangeReason, reasonCovers } from "../../../components/change-reason"
+import { patchNotesPath } from "../../../lib/test-build"
+import { patchReleasesQuery, testServerQuery } from "../../../lib/updates-api"
 import { patchSourceLinks, preferredPatchSource } from "../../../lib/patch-sources"
 
 /**
@@ -33,7 +34,10 @@ export function HeroVersionChanges({
   const { locale, href } = scope
   const text = useWikiText()
   const openPatch = usePatchOpener()
-  const releases = useQuery(patchReleasesQuery(scope))
+  const onTest = !!version.selected?.onTest
+  const released = useQuery({ ...patchReleasesQuery(scope), enabled: !onTest })
+  const testing = useQuery({ ...testServerQuery(scope), enabled: onTest })
+  const releases = onTest ? testing : released
   const compact = usePageLayout() === "compact"
   const panel = useRef<HTMLElement>(null)
   const heading = useRef<HTMLDivElement>(null)
@@ -120,7 +124,8 @@ export function HeroVersionChanges({
           )}
           {summaries.map(
             (summary, index) =>
-              summary.text && (
+              summary.text &&
+              !reasonCovers(notes[index]?.reason, summary.text) && (
                 <p className="wiki-version-summary" lang={notes[index]?.actualLocale ?? undefined} key={index}>
                   {summary.text}
                 </p>
@@ -137,7 +142,7 @@ export function HeroVersionChanges({
                 overallKind={overall}
                 layout="ruled"
                 kindMark={(kind) => <ChangeTag kind={kind} />}
-                skillAction={(key, skill) =>
+                skillLink={(key, skill, heading) =>
                   skill && (
                     <button
                       type="button"
@@ -148,9 +153,8 @@ export function HeroVersionChanges({
                         onOpenSkill(key)
                       }}
                     >
-                      {/* The single column is narrow, so the link keeps to two words there. */}
-                      {compact ? text("Xem kỹ năng", "See ability") : text("Xem kỹ năng đầy đủ", "See full ability")}
-                      <WikiIcon name="chevron" size={14} />
+                      {heading}
+                      <WikiIcon name="chevronRight" size={14} />
                     </button>
                   )
                 }
@@ -163,7 +167,7 @@ export function HeroVersionChanges({
                 {text("Nguồn công bố", "Publication source")} <WikiIcon name="open" size={14} />
               </a>
             )}
-            <Link to={href(`/updates/${selected.code}`)}>
+            <Link to={href(patchNotesPath(selected))}>
               {text("Xem ghi chú đầy đủ", "See the full notes")} <WikiIcon name="arrow" size={14} />
             </Link>
           </div>

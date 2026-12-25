@@ -1,0 +1,45 @@
+/*
+ * The head of the scene's people: the two lists as the title, then the chips that narrow the open one. The names are
+ * one size, below that of a page's own name, and the open one is told by its colour. A phone lets the chips swipe in
+ * one row.
+ */
+.pp-head {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.pp-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 22px;
+}
+.pp-kinds > a {
+  color: var(--hub-muted);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.015em;
+}
+.pp-kinds > a:hover {
+  color: var(--hub-text-soft);
+}
+.pp-kinds > a[aria-current] {
+  color: var(--hub-text);
+}
+.pp-kinds h1 {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+@media (max-width: 899.98px) {
+  /* A finger's height, the names no lower on the page for it. */
+  .pp-kinds > a {
+    margin-block: -4px;
+    padding-block: 6px;
+  }
+  .pp-chips {
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+  }
+}

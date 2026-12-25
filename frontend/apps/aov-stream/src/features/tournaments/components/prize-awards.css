@@ -1,0 +1,88 @@
+/* The awards the prize money pays, in the prize lists: their marks, what they pay and their seats, and the seats of
+   the places beside them. A line-up's seats stand one a lane, each under its lane. */
+.tn-prize-honour-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-prize-honour-pays b {
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-prize-honour-seats {
+  --stream-image-size: 28px;
+  --stream-image-radius: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-prize-honour-seats[data-lineup] {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.tn-prize-honour-seat {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.tn-prize-honour-seats[data-lineup] > .tn-prize-honour-seat {
+  flex: 1 1 0;
+}
+.tn-prize-honour-seat > i {
+  display: block;
+  width: var(--stream-image-size);
+  height: var(--stream-image-size);
+  box-sizing: border-box;
+  border: 1px dashed var(--hub-border-strong);
+  border-radius: 50%;
+}
+/* A team's seat: its logo in a rounded square, its short name beside it where the place has few seats. */
+.tn-prize-honour-seats[data-teams] {
+  --stream-image-radius: 6px;
+  gap: 4px;
+}
+.tn-prize-honour-seats[data-teams] > .tn-prize-honour-seat > i {
+  border-radius: 6px;
+}
+.tn-prize-honour-seats[data-teams] a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+.tn-prize-honour-seats[data-teams] .tn-prize-honour-name {
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-prize-honour-lane {
+  display: inline-flex;
+  color: var(--hub-muted);
+}
+.tn-prize-honour-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-prize-honour-name a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

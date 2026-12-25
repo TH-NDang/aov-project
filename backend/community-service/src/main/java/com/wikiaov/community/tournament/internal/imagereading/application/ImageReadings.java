@@ -142,7 +142,7 @@ public class ImageReadings {
         addIcons(things, "enchantment", catalog.enchantments());
         addIcons(things, "spell", catalog.spells());
         for (var arcana : catalog.arcana()) {
-            if (!blank(arcana.name())) {
+            if (!blank(arcana.name()) && arcana.removedInPatch() == null) {
                 things.add(new Thing("arcana", arcana.id().toString(), arcana.name(), List.of()));
             }
         }
@@ -180,9 +180,10 @@ public class ImageReadings {
         return List.copyOf(names);
     }
 
+    /** Entries the game has removed are left out: a picture of a game today never shows them (ADR-065). */
     private static void addIcons(List<Thing> things, String kind, List<Reference> references) {
         for (var reference : references) {
-            if (!blank(reference.iconUrl())) {
+            if (!blank(reference.iconUrl()) && reference.removedInPatch() == null) {
                 things.add(new Thing(kind, reference.id().toString(), reference.name(),
                         List.of(reference.iconUrl())));
             }

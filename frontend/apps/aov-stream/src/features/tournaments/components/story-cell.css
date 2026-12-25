@@ -69,14 +69,14 @@ button.tn-story-label:is(:hover, :focus-visible) {
   bottom: 0;
   overflow: hidden;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--aov-stream-lavender) 20%, var(--aov-stream-night));
+  background: color-mix(in srgb, var(--aov-stream-grey-light) 20%, var(--aov-stream-night));
 }
 .tn-story-part[data-kind="DRAFT"] {
-  background: color-mix(in srgb, var(--aov-stream-lavender) 12%, var(--aov-stream-night));
+  background: color-mix(in srgb, var(--aov-stream-grey-light) 12%, var(--aov-stream-night));
 }
 .tn-story-track[data-length="games"] .tn-story-part[data-kind="DRAFT"],
 .tn-story-track[data-length="quick"] .tn-story-part {
-  background: color-mix(in srgb, var(--aov-stream-lavender) 7%, var(--aov-stream-night));
+  background: color-mix(in srgb, var(--aov-stream-grey-light) 7%, var(--aov-stream-night));
 }
 .tn-story-part:first-child {
   border-start-start-radius: 8px;
@@ -91,10 +91,10 @@ button.tn-story-label:is(:hover, :focus-visible) {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(clamp(0, (var(--story-at, 0) - var(--from)) / var(--long), 1) * 100%);
-  background: color-mix(in srgb, var(--aov-stream-lavender) 30%, transparent);
+  background: color-mix(in srgb, var(--aov-stream-grey-light) 30%, transparent);
 }
 .tn-story-part[data-kind="DRAFT"] > i {
-  background: color-mix(in srgb, var(--aov-stream-lavender) 22%, transparent);
+  background: color-mix(in srgb, var(--aov-stream-grey-light) 22%, transparent);
 }
 .tn-story-track[data-length="quick"] .tn-story-part > i {
   display: none;
@@ -118,7 +118,7 @@ button.tn-story-label:is(:hover, :focus-visible) {
   top: 0;
   bottom: 0;
   min-width: 2px;
-  background: color-mix(in srgb, var(--aov-stream-lavender) 34%, transparent);
+  background: color-mix(in srgb, var(--aov-stream-grey-light) 34%, transparent);
 }
 .tn-story-blank {
   position: absolute;

@@ -8,6 +8,7 @@ import { music } from "./music-session"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
 import { useMusic } from "./use-music"
+import { Tip } from "./stream-tip"
 import "./music-shelf.css"
 
 const LIST_WORDS: Record<MusicListCode, { vi: string; en: string; icon: GameIconName }> = {
@@ -65,15 +66,16 @@ function TrackRow({
         {track.tag && <span className="hub-music-tag">{track.tag}</span>}
       </button>
       {mine && (
-        <button
-          type="button"
-          className="hub-music-track-drop"
-          title={text("Bỏ khỏi danh sách", "Remove")}
-          aria-label={text(`Bỏ ${track.title} khỏi danh sách`, `Remove ${track.title}`)}
-          onClick={() => music.remove(track.video)}
-        >
-          <StreamIcon name="close" size={16} />
-        </button>
+        <Tip label={text("Bỏ khỏi danh sách", "Remove")}>
+          <button
+            type="button"
+            className="hub-music-track-drop"
+            aria-label={text(`Bỏ ${track.title} khỏi danh sách`, `Remove ${track.title}`)}
+            onClick={() => music.remove(track.video)}
+          >
+            <StreamIcon name="close" size={16} />
+          </button>
+        </Tip>
       )}
     </li>
   )

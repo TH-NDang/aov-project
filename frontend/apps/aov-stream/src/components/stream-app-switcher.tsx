@@ -10,29 +10,32 @@ import owlMark from "../assets/stream-owl.svg"
 import { PublicAppOptionBody, PublicAppWordmark } from "@aov/ui/components/public-app-brand"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
+import { useRestOpen } from "../lib/use-rest-open"
 import { useStreamLocale } from "./stream-locale"
 import "./stream-app-switcher.css"
 
 export function StreamAppSwitcher({ wikiUrl }: { wikiUrl: string }) {
   const { text, languageTag } = useStreamLocale()
   const mobile = usePageLayout() === "compact"
+  const rest = useRestOpen()
   const wikiLogoUrl = new URL("images/mole-logo-v4.png", `${wikiUrl.replace(/\/$/, "")}/`).href
 
   if (mobile)
     return (
       <span className="public-app-theme stream-brand-wordmark" data-product="stream">
-        <PublicAppWordmark product="Stream" size="small" />
+        <PublicAppWordmark product="stream" size="small" />
       </span>
     )
 
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu modal={false} open={rest.open} onOpenChange={rest.onOpenChange}>
       <DropdownMenuTrigger
+        {...rest.trigger}
         className="public-app-theme public-app-trigger"
         data-product="stream"
         aria-label={text("Chọn ứng dụng — AOV Stream", "Choose application — AOV Stream")}
       >
-        <PublicAppWordmark product="Stream" />
+        <PublicAppWordmark product="stream" />
         <span className="public-app-chevron">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -51,6 +54,7 @@ export function StreamAppSwitcher({ wikiUrl }: { wikiUrl: string }) {
         sideOffset={10}
         className="public-app-theme public-app-menu"
         drawerTitle={text("Chọn ứng dụng", "Choose application")}
+        {...rest.content}
       >
         <DropdownMenuTitle className="public-app-menu-title">
           {text("Chọn ứng dụng", "Choose application")}

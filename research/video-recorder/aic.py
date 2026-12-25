@@ -11,6 +11,9 @@ Its broadcast draws everything its own way, so the readers made for the other br
 - During play a board along the bottom has one row a player in lane order: spell, main emblem, items, score and gold,
   name and hero head, both teams mirrored about the middle.
 
+The DTDV (national league) broadcast of the 2026 Winter season draws three boards of play of its own over the season,
+read the same way at their own places (DTDV_BOARD, DTDV_MIDDLE_BOARD, DTDV_BIG_BOARD).
+
 Places are measured on 1920x1080 frames, the size the recorder fetches.
 """
 
@@ -653,17 +656,106 @@ def _by_lane(heads: list[str | None], lanes: list[str]) -> list[str | None]:
 
 # ---------------------------------------------------------------------------------------------------------------- board
 
-BOARD_ROWS = (894, 935, 976, 1017, 1058)
-# Centres of the head, the emblem and the spell of a row; the area looked at reaches this far about them.
-BOARD_HEAD = {"BLUE": 898, "RED": 1022}
-BOARD_EMBLEM = {"BLUE": 295, "RED": 1622}
-BOARD_SPELL = {"BLUE": 257, "RED": 1662}
-BOARD_REACH = 22
-HEAD_SIZES, BOARD_ICON_SIZES = (28, 30, 32, 34), (28, 30, 32, 34, 36)
-# Where a row writes the player's name, and how many frames it is read on.
-BOARD_NAME = {"BLUE": (700, 840), "RED": (1082, 1222)}
-NAME_BAND = (-20, 4)
+
+@dataclass(frozen=True)
+class Board:
+    """Where a broadcast's board of play draws each row, both teams mirrored about the middle of the frame.
+
+    rows: the middle of each row, top lane first; head, spell, emblem: the centre of each, by side; the spell and the
+    emblem stand spell_rise and emblem_rise pixels above the row's middle; reach, spell_reach, emblem_reach: how far
+    about the centre of a head, a spell and an emblem the area looked at goes; names: from and to where a row writes its
+    player's name, by side, in the band name_band about the row's middle. A board whose spell_sizes or emblem_sizes is
+    empty leaves its spells or emblems unread. With emblem_hue, an emblem is matched only with those of its colour, about
+    the middle of the place (emblem_reach halved)."""
+    name: str
+    title: str
+    rows: tuple[int, ...]
+    head: dict[str, int]
+    spell: dict[str, int]
+    emblem: dict[str, int]
+    names: dict[str, tuple[int, int]]
+    name_band: tuple[int, int]
+    head_sizes: tuple[int, ...]
+    spell_sizes: tuple[int, ...]
+    emblem_sizes: tuple[int, ...]
+    spell_rise: int = 0
+    emblem_rise: int = 0
+    reach: int = 22
+    spell_reach: int = 22
+    emblem_reach: int = 22
+    emblem_hue: bool = False
+
+
+# Telling emblems by colour as well as by shape: on small icons one shape in two colours matches alike (a green emblem
+# was taken for a yellow one). Hues are on OpenCV's circle of 180; the emblems of one colour lie within a few steps of
+# each other and those of two colours at least 15 apart.
+HUE_SATURATION, HUE_VALUE, HUE_PIXELS, HUE_GAP = 90, 110, 6, 14
+
+
+def _hue(picture, mask=None) -> float | None:
+    """The mean hue of the bright, strongly coloured pixels of a picture (where its mask is opaque); None when there are
+    too few of them."""
+    hsv = cv2.cvtColor(picture, cv2.COLOR_BGR2HSV)
+    keep = (hsv[:, :, 1] > HUE_SATURATION) & (hsv[:, :, 2] > HUE_VALUE)
+    if mask is not None:
+        keep &= mask >= 128
+    if keep.sum() < HUE_PIXELS:
+        return None
+    angle = hsv[:, :, 0][keep].astype(np.float64) * (np.pi / 90)
+    return float(np.degrees(np.arctan2(np.sin(angle).mean(), np.cos(angle).mean())) / 2) % 180
+
+
+def _same_hue(a: float | None, b: float | None) -> bool:
+    if a is None or b is None:
+        return False
+    gap = abs(a - b) % 180
+    return min(gap, 180 - gap) <= HUE_GAP
+
+
+# The AIC board: spell, main emblem, items, score and gold, name and the hero's head next to the middle.
+AIC_BOARD = Board(NAME, "AIC 2026 broadcast", rows=(894, 935, 976, 1017, 1058), head={"BLUE": 898, "RED": 1022},
+                  spell={"BLUE": 257, "RED": 1662}, emblem={"BLUE": 295, "RED": 1622},
+                  names={"BLUE": (700, 840), "RED": (1082, 1222)}, name_band=(-20, 4), head_sizes=(28, 30, 32, 34),
+                  spell_sizes=(28, 30, 32, 34, 36), emblem_sizes=(28, 30, 32, 34, 36))
+# The DTDV (national league) boards of the 2026 Winter season. The first rounds: ultimate, spell (grey while it cools
+# down), score and gold, name over health with a small main emblem after it, the hero's head, then the items towards
+# the middle.
+DTDV_BOARD = Board("DTDV26", "Đấu Trường Danh Vọng 2026 broadcast", rows=(890, 933, 975, 1018, 1060),
+                   head={"BLUE": 698, "RED": 1222}, spell={"BLUE": 470, "RED": 1451},
+                   emblem={"BLUE": 659, "RED": 1260}, names={"BLUE": (540, 645), "RED": (1274, 1385)},
+                   name_band=(-22, -2), head_sizes=(26, 28, 30, 32, 34), spell_sizes=(25, 27, 29, 31, 33),
+                   emblem_sizes=(18, 20, 22, 24, 26), emblem_rise=5, reach=20, spell_reach=16, emblem_reach=16)
+# The later rounds: smaller ultimate and spell over the level, score and gold, name over health with the main emblem
+# after it, the items, then the hero's head next to the middle, where the AIC board has its heads too. Its spells are
+# too small to tell Punish from Teleport, so they are not read.
+DTDV_MIDDLE_BOARD = Board("DTDV26-middle", "Đấu Trường Danh Vọng 2026 broadcast, heads in the middle",
+                          rows=(890, 933, 975, 1017, 1060), head={"BLUE": 903, "RED": 1017},
+                          spell={"BLUE": 441, "RED": 1479}, emblem={"BLUE": 626, "RED": 1293},
+                          names={"BLUE": (505, 614), "RED": (1307, 1410)}, name_band=(-21, -3),
+                          head_sizes=(26, 28, 30, 32, 34), spell_sizes=(),
+                          emblem_sizes=(16, 18, 20, 22, 24), spell_rise=8, emblem_rise=4, reach=20, spell_reach=12,
+                          emblem_reach=12)
+# The best-of-five rounds: items, spell then ultimate (larger), score and gold, level over the name with the main emblem
+# after it, then the hero's head next to the middle. Only the players are read: on its icons Punish is taken for Heal
+# and one green emblem for two others, at every size tried.
+DTDV_BIG_BOARD = Board("DTDV26-big", "Đấu Trường Danh Vọng 2026 broadcast, large rows",
+                       rows=(838, 891, 944, 997, 1050), head={"BLUE": 887, "RED": 1033},
+                       spell={"BLUE": 608, "RED": 1314}, emblem={"BLUE": 836, "RED": 1083},
+                       names={"BLUE": (722, 822), "RED": (1100, 1190)}, name_band=(-9, 10),
+                       head_sizes=(42, 44, 46, 48, 50), spell_sizes=(), emblem_sizes=(), reach=27)
+# The AIC 2026 Wildcard board: a small main emblem over the level, score and gold, name over health, ultimate then
+# spell, the items, then the hero's head next to the middle, where the later DTDV rounds have their heads too.
+AIC_WILDCARD_BOARD = Board("AIC26-wildcard", "AIC 2026 Wildcard broadcast", rows=(891, 933, 975, 1017, 1059),
+                           head={"BLUE": 902, "RED": 1018}, spell={"BLUE": 628, "RED": 1292},
+                           emblem={"BLUE": 427, "RED": 1493}, names={"BLUE": (494, 596), "RED": (1324, 1426)},
+                           name_band=(-12, 2), head_sizes=(26, 28, 30, 32, 34), spell_sizes=(18, 20, 22, 24),
+                           emblem_sizes=(14, 16, 18, 20), spell_rise=5, emblem_rise=7, reach=20, spell_reach=14,
+                           emblem_reach=14, emblem_hue=True)
+BOARDS = (AIC_BOARD, DTDV_BOARD, DTDV_MIDDLE_BOARD, DTDV_BIG_BOARD, AIC_WILDCARD_BOARD)
+# How many frames the names are read on.
 NAME_FRAMES = 4
+# A board is taken for the one on screen only when this many of its names match the rosters.
+BOARD_PLAYERS = 3
 # The page the names are laid out on: its width, the margin left of them and the gap between them.
 PAGE_WIDTH, PAGE_MARGIN, PAGE_GAP = 640, 100, 30
 # The board is there when this many heads of a frame are clear.
@@ -671,23 +763,24 @@ BOARD_HEADS = 4
 
 
 def read_board(frames, sides: dict[str, list[str]], people: dict[str, list[dict]], kit: observer_panel.PanelKit,
-               text_reader, with_icons: bool) -> dict | None:
+               text_reader, with_icons: bool, allowed: set[str] | None = None, board: Board = AIC_BOARD) -> dict | None:
     """What the board of each frame shows of every hero: its player, spell and main emblem, as observer_panel.read
     gives them; None when the board shows on fewer than two frames. frames: (second, frame) of play; sides: the heroes
-    of each team by lane."""
+    of each team by lane; allowed: the spells the game's patch has, None for every one."""
     heads, names = defaultdict(Counter), defaultdict(Counter)
     spells, emblems = defaultdict(Counter), defaultdict(Counter)
     looked = used = 0
+    hues = {thing: _hue(*pictures[0]) for thing, pictures in kit.emblems.items()} if board.emblem_hue else {}
 
-    def around(frame, x, y):
-        return frame[y - BOARD_REACH:y + BOARD_REACH, x - BOARD_REACH:x + BOARD_REACH]
+    def around(frame, x, y, reach=board.reach):
+        return frame[y - reach:y + reach, x - reach:x + reach]
 
     for _, frame in frames:
         looked += 1
         found = {}
         for side in SIDES:
-            for k, y in enumerate(BOARD_ROWS):
-                hero = _clear_head(around(frame, BOARD_HEAD[side], y), kit, sides.get(side) or [], HEAD_SIZES)
+            for k, y in enumerate(board.rows):
+                hero = _clear_head(around(frame, board.head[side], y), kit, sides.get(side) or [], board.head_sizes)
                 if hero:
                     found[(side, k)] = hero
         if len(found) < BOARD_HEADS:
@@ -699,9 +792,9 @@ def read_board(frames, sides: dict[str, list[str]], people: dict[str, list[dict]
         if used <= NAME_FRAMES:
             pictures = []
             for side, k in rows:
-                x0, x1 = BOARD_NAME[side]
-                y = BOARD_ROWS[k]
-                pictures.append(_bright(frame[y + NAME_BAND[0]:y + NAME_BAND[1], x0:x1]))
+                x0, x1 = board.names[side]
+                y = board.rows[k]
+                pictures.append(_bright(frame[y + board.name_band[0]:y + board.name_band[1], x0:x1]))
             for scale in (2, 3):
                 for row, texts in zip(rows, read_page(pictures, text_reader, scale)):
                     for text in texts:
@@ -709,16 +802,26 @@ def read_board(frames, sides: dict[str, list[str]], people: dict[str, list[dict]
                             names[row][text] += 1
         if with_icons:
             for side, k in rows:
-                for kind, x, votes in (("spells", BOARD_SPELL[side], spells), ("emblems", BOARD_EMBLEM[side], emblems)):
-                    ranked = observer_panel._ranked(around(frame, x, BOARD_ROWS[k]), kit, kind,
-                                                    list(getattr(kit, kind)), BOARD_ICON_SIZES, ICON_EDGE)
+                y = board.rows[k]
+                for kind, x, rise, sizes, reach, votes in (
+                        ("spells", board.spell[side], board.spell_rise, board.spell_sizes, board.spell_reach, spells),
+                        ("emblems", board.emblem[side], board.emblem_rise, board.emblem_sizes, board.emblem_reach,
+                         emblems)):
+                    if not sizes:
+                        continue
+                    things = observer_panel.candidates(kit, kind, allowed)
+                    if kind == "emblems" and board.emblem_hue:
+                        hue = _hue(around(frame, x, y - rise, reach // 2))
+                        things = [t for t in things if _same_hue(hues.get(t), hue)]
+                    ranked = observer_panel._ranked(around(frame, x, y - rise, reach), kit, kind, things, sizes,
+                                                    ICON_EDGE)
                     if ranked and ranked[0][0] >= ICON_SCORE and (
                             len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= ICON_MARGIN):
                         votes[(side, k)][ranked[0][3]] += 1
     if used < 2:
         return None
-    notes = [f"board of the AIC 2026 broadcast: read on {used} of {looked} frames"]
-    out = {"players": [], "spells": [], "emblems": [], "frames": used, "notes": notes, "board": NAME}
+    notes = [f"board of the {board.title}: read on {used} of {looked} frames"]
+    out = {"players": [], "spells": [], "emblems": [], "frames": used, "notes": notes, "board": board.name}
     for side in SIDES:
         heroes = _by_lane([_decided(heads[(side, k)]) for k in range(5)], sides.get(side) or [])
         nobody = []
@@ -751,3 +854,16 @@ def read_board(frames, sides: dict[str, list[str]], people: dict[str, list[dict]
         if nobody:
             notes.append(f"{side}: no player for {', '.join(nobody)}")
     return out
+
+
+def best_board(reads: list[dict | None], rosters: bool) -> dict | None:
+    """The reading of the board that is on screen, among those of every board (None where a board was not seen), None
+    when there is none. Boards may draw heads at the same places: with both rosters known, one whose names match fewer
+    than BOARD_PLAYERS players is another board."""
+    seen = [r for r in reads if r is not None and (not rosters or len(r["players"]) >= BOARD_PLAYERS)]
+    return max(seen, key=filled, default=None)
+
+
+def filled(read: dict) -> tuple[int, int]:
+    """How much a reading of a board or of the observer panel gives: its players, then its spells and emblems."""
+    return len(read["players"]), len(read["spells"]) + len(read["emblems"])

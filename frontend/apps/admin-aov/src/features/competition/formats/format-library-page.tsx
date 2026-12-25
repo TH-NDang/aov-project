@@ -52,7 +52,7 @@ function FormatLibrary({ access }: { access: Access }) {
     <EsportsPage>
       <PageHeader
         title="Thể thức"
-        description="Lưu một lần, nhiều giải dùng lại. Sửa mẫu không đổi giải đã chép."
+        back={{ to: "/tournaments", title: "Giải đấu" }}
         actions={
           access.canWrite && (
             <DropdownMenu>

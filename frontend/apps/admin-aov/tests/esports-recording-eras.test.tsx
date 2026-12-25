@@ -58,10 +58,16 @@ test("a game from 2021 on still asks for its spells", () => {
 
   assert.equal(progress.state, "recording")
   assert.equal(progress.steps.find((step) => step.id === "spells")?.required, true)
-  assert.equal(
-    progress.steps.some((step) => step.skipped),
-    false,
-  )
+})
+
+test("a game before 2026 is not asked for its arcana, one from 2026 is", () => {
+  const skipped = (year: number) =>
+    recordingProgress(withoutSpells(), year)
+      .steps.filter((step) => step.skipped)
+      .map((step) => step.id)
+
+  assert.deepEqual(skipped(2023), ["arcana"])
+  assert.deepEqual(skipped(2026), [])
 })
 
 test("a game whose year is unknown asks for every part", () => {

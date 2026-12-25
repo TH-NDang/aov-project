@@ -50,6 +50,7 @@ export function addedLine(
       verification: "UNVERIFIED",
       note: null,
       captain: null,
+      shownName: null,
     },
   }
 }
@@ -79,6 +80,7 @@ const same = (a: RosterMembershipContent, b: RosterMembershipContent) => {
     content.verification ?? "UNVERIFIED",
     content.note ?? null,
     content.captain === true,
+    content.shownName?.trim() || null,
   ]
   return JSON.stringify(value(a)) === JSON.stringify(value(b))
 }

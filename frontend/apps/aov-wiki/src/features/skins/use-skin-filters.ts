@@ -1,8 +1,11 @@
 import { useSearchParams } from "react-router"
+import { isMarketMark, type MarketMark } from "../../lib/skin-markets"
 import { isSkinView, type SkinView } from "../../lib/skin-sections"
 import { isObtainWay, type ObtainWay } from "../../lib/skin-tiers"
 
-export type FilterKey = "hero" | "tier" | "obtain"
+export type FilterKey = "hero" | "tier" | "obtain" | "market"
+
+const FILTER_KEYS: readonly FilterKey[] = ["hero", "tier", "obtain", "market"]
 
 /** The view of an address made before the views: heroes A–Z, or each hero's skins A–Z, now the whole list A–Z. */
 function legacyView(parameters: URLSearchParams): SkinView {
@@ -17,11 +20,13 @@ export function useSkinFilters() {
   const tier = parameters.get("tier") || ""
   const way = parameters.get("obtain") || ""
   const obtain: ObtainWay | "" = isObtainWay(way) ? way : ""
+  const mark = parameters.get("market") || ""
+  const market: MarketMark | "" = isMarketMark(mark) ? mark : ""
   /** An exact label from an address made before labels were grouped; the page swaps it for its tier once loaded. */
   const legacyLabel = parameters.get("rarity") || ""
   const asked = parameters.get("sort") || ""
   const view: SkinView = isSkinView(asked) ? asked : legacyView(parameters)
-  const activeFilters = (hero ? 1 : 0) + (tier ? 1 : 0) + (obtain ? 1 : 0)
+  const activeFilters = (hero ? 1 : 0) + (tier ? 1 : 0) + (obtain ? 1 : 0) + (market ? 1 : 0)
 
   function update(key: FilterKey, value: string) {
     const next = new URLSearchParams(parameters)
@@ -49,7 +54,7 @@ export function useSkinFilters() {
     setParameters(next)
   }
 
-  function clear(keys: FilterKey[] = ["hero", "tier", "obtain"]) {
+  function clear(keys: readonly FilterKey[] = FILTER_KEYS) {
     const next = new URLSearchParams(parameters)
     for (const key of keys) next.delete(key)
     setParameters(next)
@@ -67,9 +72,10 @@ export function useSkinFilters() {
     hero,
     tier,
     obtain,
+    market,
     legacyLabel,
     view,
-    /** How many of the hero, tier and way filters are set. */
+    /** How many of the hero, tier, way and market filters are set. */
     activeFilters,
     hasFilters: activeFilters > 0,
     update,

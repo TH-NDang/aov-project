@@ -107,6 +107,8 @@ export type CommunityProfile = {
   lastActiveOn?: string | null
   /** Tied by its history to the page a picker was opened from. */
   related?: boolean
+  /** The team behind each team page its history relates to, by that page's id; only on a page read alone. */
+  historyTeams?: Record<string, string>
   /** Present while the page is broadcasting. */
   live?: PageLive | null
 }
@@ -163,6 +165,11 @@ export type CommunityPost = {
   authorRegion?: string | null
   /** The key of the writer's profile card in wiki-service (ADR-042), null like `authorId`. */
   authorProfileKey?: string | null
+  /**
+   * What the post is about besides its page, in the writer's order, each `kind:id` (ADR-058; read them with
+   * `readPostSubjects`). Absent in responses from services older than post subjects.
+   */
+  subjects?: string[]
 }
 /** How a reader reacts to a post or a comment; each reader keeps one (spec 04, reactions). */
 export type Reaction = "LIKE" | "LOVE" | "HAHA" | "WOW" | "SAD" | "ANGRY"
@@ -240,8 +247,8 @@ export type MemberCard = {
   followed?: boolean | null
 }
 /** What an account follows without a page, as its address names it (spec 04, follows). */
-export type FollowKind = "competitions" | "teams" | "players" | "people"
-/** Whether the signed-in reader follows a competition, team, player or person (null for a guest), and how many do. */
+export type FollowKind = "competitions" | "teams" | "players" | "people" | "heroes"
+/** Whether the signed-in reader follows a competition, team, player, person or hero (null for a guest), and how many do. */
 export type FollowState = { following: boolean | null; followers: number }
 /** One of the reader's follows without a page; `name` is null once it is no longer on show. */
 export type FollowedEntity = {
@@ -293,8 +300,13 @@ export type CommunityReport = {
   id: string
   /** Null for a report on a member's own post, which belongs to no page. */
   pageId: string | null
-  postId?: string
-  commentId?: string
+  pageName?: string | null
+  /** Null for a report on the page itself. */
+  postId?: string | null
+  /** The comment under `postId` it is about; null when it is about the post. */
+  commentId?: string | null
+  /** Who wrote the reported post or comment. */
+  authorName?: string | null
   reason: string
   reportedContent: string
   createdAt: string

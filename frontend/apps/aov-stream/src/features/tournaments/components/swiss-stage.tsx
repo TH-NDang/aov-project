@@ -1,7 +1,6 @@
 import { useMemo } from "react"
 import { useSearchParams } from "react-router"
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
-import { PeekHint } from "../../../components/peek-corner"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { GameFeed } from "../../../lib/game-feed"
 import { stageName } from "../../../lib/match-labels"
@@ -87,10 +86,7 @@ export function SwissStage({
       {table ? (
         <TableView view={view} stage={stage} feed={feed} followed={followed} />
       ) : (
-        <>
-          <SwissMap view={view} stage={stage} map={map} followed={followed} />
-          <PeekHint alone />
-        </>
+        <SwissMap view={view} stage={stage} map={map} followed={followed} />
       )}
     </Section>
   )

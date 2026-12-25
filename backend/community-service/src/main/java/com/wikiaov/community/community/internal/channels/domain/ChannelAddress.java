@@ -83,6 +83,12 @@ public record ChannelAddress(
         return NAME.matcher(name).matches() ? Optional.of(new ChannelAddress(kind, name)) : Optional.empty();
     }
 
+    /** The address a {@link #key()} was made from. */
+    public static ChannelAddress ofKey(String key) {
+        var split = key.indexOf(':');
+        return new ChannelAddress(Kind.valueOf(key.substring(0, split)), key.substring(split + 1));
+    }
+
     /** Handles and user names are case-insensitive on YouTube, so one channel keeps one key in a cache. */
     public String key() {
         return kind.name() + ":" + (kind == Kind.ID ? value : value.toLowerCase(Locale.ROOT));

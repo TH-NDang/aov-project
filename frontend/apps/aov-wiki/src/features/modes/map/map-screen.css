@@ -1,124 +1,99 @@
 /*
- * The map on one page (map-screen.tsx). Wide screens keep the contents bar and the board in view while the parts scroll
- * beside the board, and open a chosen place in a framed sheet laid over the parts. Phones stack the board, the contents
- * bar and the parts, the lanes and the tempo each with a board of their own.
+ * The map on one page (map-screen.tsx). Wide screens put the board and what is read beside it on one stage, the board
+ * staying in view while a longer text beside it scrolls with the page; phones stack them, the board edge to edge.
  */
+.wiki-map-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
 .wiki-map-heading h1 {
   font: var(--wiki-type-page);
   margin: 0;
-  color: var(--aov-wiki-text);
-}
-.wiki-map-heading p {
-  font: var(--wiki-type-meta);
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin: 4px 0 0;
-  color: var(--aov-wiki-text-muted);
+  color: var(--aov-text);
 }
 .wiki-map-heading a {
-  color: var(--aov-wiki-text-soft);
+  font: var(--wiki-type-category);
+  padding: 2px 10px;
+  border-radius: 4px;
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
+  text-decoration: none;
 }
-.wiki-map-heading-clock {
-  font: 700 0.8125rem/1.25rem var(--wiki-font-reading);
-  padding: 0 8px;
-  border: 1px solid var(--wiki-edge);
-  border-radius: 999px;
-  background: none;
-  color: var(--aov-wiki-gold-bright);
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-
-.wiki-map-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
-  gap: 24px;
-  align-items: start;
-}
-/* The board stays in view under the contents bar while the parts beside it scroll; it never outgrows the window. */
-.wiki-map-stage-board {
-  position: sticky;
-  top: calc(var(--wiki-header-height, 64px) + 58px);
-  max-width: min(760px, calc(100vh - var(--wiki-header-height, 64px) - 74px));
-}
-
-/* The parts one under another, a sheet hanging over them taking no room. */
-.wiki-map-parts {
-  min-width: 0;
-}
-.wiki-map-parts > * + * {
-  margin-top: 32px;
-}
-.wiki-map-parts > .wiki-map-sheet-anchor + * {
-  margin-top: 0;
-}
-.wiki-map-part {
-  scroll-margin-top: calc(var(--wiki-header-height, 64px) + 64px);
-}
-.wiki-map-part > * + * {
-  margin-top: 12px;
+.wiki-map-heading a:hover {
+  color: var(--aov-text);
 }
 
 /*
- * The chosen place's sheet hangs from a line that sticks under the contents bar, so it stays in view over the parts
- * without pushing them down. Its body scrolls inside the frame: the frame draws its panel and gems as positioned layers,
- * which a frame scrolling itself would carry away.
+ * The board with the match under it, and the list of what it shows at the side of both. The first screen shows all of
+ * it: the header, the page's name and the line of the match under the board take 240px. Nothing the reader turns on or
+ * off changes a height here, so the board never jumps.
  */
-.wiki-map-parts > .wiki-map-sheet-anchor {
-  position: sticky;
-  z-index: 6;
-  top: calc(var(--wiki-header-height, 64px) + 58px);
-  height: 0;
-  margin-top: 0;
-}
-.wiki-map-sheet {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.55));
-  animation: wiki-map-sheet-in 180ms ease-out both;
-}
-.wiki-map-sheet-body {
-  max-height: calc(100vh - var(--wiki-header-height, 64px) - 74px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 18px;
-  scrollbar-width: thin;
-}
-.wiki-map-sheet-close {
-  position: absolute;
-  z-index: 2;
-  top: 10px;
-  right: 10px;
+.wiki-map-stage {
+  --stage-top: calc(var(--wiki-header-height, 64px) + 12px);
+  scroll-margin-top: var(--stage-top);
+  --board-height: max(484px, min(64vw, 820px, calc(100dvh - 240px)));
+  --layers-width: 240px;
+  position: relative;
   display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border: 1px solid var(--aov-wiki-line-strong);
-  border-radius: 50%;
-  background: var(--aov-wiki-bar);
-  color: var(--aov-wiki-text-soft);
-  cursor: pointer;
+  grid-template-columns: auto minmax(0, 1fr);
+  /* Clipped and not hidden, so that nothing can scroll it sideways. */
+  overflow: clip;
+  border-radius: 12px;
 }
-.wiki-map-sheet-close:hover {
-  border-color: var(--wiki-edge);
-  color: var(--aov-wiki-gold-bright);
+/* Weighs nothing, so that the list beside the board (map-layers.css) can say its own column. */
+:where(.wiki-map-stage) > * {
+  grid-column: 1 / -1;
+  min-width: 0;
 }
-@keyframes wiki-map-sheet-in {
-  from {
-    opacity: 0;
-    translate: 0 -6px;
-  }
+.wiki-map-stage > .wiki-map-stage-board {
+  position: relative;
 }
-@media (prefers-reduced-motion: reduce) {
-  .wiki-map-sheet {
-    animation: none;
+@media (min-width: 1200px) {
+  :where(.wiki-map-stage) > * {
+    grid-column: 2;
   }
 }
 
-/* The board runs edge to edge on phones, so it is as large as the screen allows. */
-.wiki-map-compact-board {
-  margin-inline: calc(-1 * var(--wiki-gutter));
+/* ---------- How the board is drawn, at the end of the page's name ---------- */
+.wiki-map-looks {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--aov-raised);
+}
+.wiki-map-looks button {
+  font: var(--wiki-type-category);
+  min-height: 34px;
+  padding: 0 clamp(8px, 3vw, 12px);
+  border: 0;
+  border-radius: 6px;
+  white-space: nowrap;
+  background: none;
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-map-looks button:hover {
+  color: var(--aov-text);
+}
+.wiki-map-looks button[aria-pressed="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+}
+.wiki-map-looks button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+@media (max-width: 899.98px) {
+  .wiki-map-stage {
+    --stage-top: var(--wiki-header-height, 56px);
+    --board-height: max(300px, min(104vw, 62dvh));
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    border-radius: 0;
+  }
+  .wiki-map-looks {
+    margin-left: 0;
+  }
 }

@@ -1,9 +1,8 @@
-/* Pages broadcasting now: the row above the home feed and the first section of Explore, as pictures on the page. */
+/* Pages broadcasting now, the first part of the home feed's top, as pictures on the page. */
 .lv-row {
   display: grid;
   gap: 12px;
-  margin-bottom: 28px;
-  padding-bottom: 28px;
+  padding-bottom: 24px;
   border-bottom: 1px solid var(--hub-border);
 }
 .lv-cards {
@@ -86,7 +85,9 @@
   -webkit-line-clamp: 3;
 }
 .lv-card:hover .lv-body > strong {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .lv-page {
   display: flex;
@@ -115,8 +116,7 @@
 /* On a phone the broadcasts are walked sideways, so the posts stay close. */
 @media (max-width: 699.98px) {
   .lv-row {
-    margin-bottom: 20px;
-    padding-bottom: 20px;
+    padding-bottom: 16px;
   }
   .lv-cards:has(> :nth-child(2)) {
     grid-auto-columns: min(76vw, 300px);

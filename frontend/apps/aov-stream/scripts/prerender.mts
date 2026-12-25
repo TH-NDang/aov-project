@@ -10,7 +10,7 @@ import type { CommunityProfile, CompetitionView, FeedPost, PageSlice } from "@ao
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { competitionPlayerNames, playerPageName } from "../src/lib/player-names.ts"
+import { competitionsPlayerNames, playerPageName } from "../src/lib/player-names.ts"
 import { parseStreamUrl, streamBasePath } from "../src/lib/seo/site-url.ts"
 import {
   buildStaticPages,
@@ -82,7 +82,7 @@ export async function readCatalog(apiBase: string, retryDelayMs = 1000): Promise
   const pages = await readAll<CommunityProfile>(read, "/pages", PAGE_SIZE, ({ id }) => id)
   const posts = await readAll<FeedPost>(read, "/posts", PAGE_SIZE, ({ post }) => post.id)
   return {
-    competitions: competitions.map(competitionPlayerNames),
+    competitions: competitionsPlayerNames(competitions),
     pages: pages.map(playerPageName),
     posts,
   }

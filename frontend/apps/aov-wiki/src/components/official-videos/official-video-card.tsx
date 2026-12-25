@@ -9,6 +9,7 @@ import {
   type LibraryVideo,
 } from "@aov/ui/lib/video-library"
 import { useWikiContext } from "../../context/wiki-context"
+import { OutdatedMark } from "../videos/outdated-mark"
 import { WikiIcon } from "../wiki-icon"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import type { HeroFace } from "./use-hero-faces"
@@ -43,6 +44,7 @@ export function OfficialVideoCard({
   faces,
   showCategory,
   label,
+  outdated,
   large,
   layout = "card",
   onOpen,
@@ -52,6 +54,8 @@ export function OfficialVideoCard({
   showCategory?: boolean
   /** A label of the list's own on the still, such as what a battle pass video shows; it replaces the category. */
   label?: string
+  /** The video shows its hero as it no longer is; the mark of that replaces the category too. */
+  outdated?: boolean
   /** The card that leads a shelf, its title larger. */
   large?: boolean
   layout?: "card" | "row"
@@ -71,8 +75,10 @@ export function OfficialVideoCard({
     >
       <span className="wiki-ov-card-still">
         <img src={libraryThumbnail(video.id, large ? "hq" : "mq")} alt="" loading="lazy" decoding="async" />
-        {(label || showCategory) && (
-          <span className="wiki-ov-card-kind">{label ?? libraryCategoryName(video.category, locale)}</span>
+        {(outdated || label || showCategory) && (
+          <span className="wiki-ov-card-kind">
+            {outdated ? <OutdatedMark /> : (label ?? libraryCategoryName(video.category, locale))}
+          </span>
         )}
         {length && <span className="wiki-ov-card-length">{length}</span>}
         <Faces faces={faces} />
@@ -99,10 +105,13 @@ export function OfficialVideoCard({
 export function OfficialShortCard({
   video,
   faces,
+  outdated,
   onOpen,
 }: {
   video: LibraryVideo
   faces: HeroFace[]
+  /** The Short shows its hero as it no longer is. */
+  outdated?: boolean
   onOpen: (video: LibraryVideo) => void
 }) {
   const { locale } = useWikiContext()
@@ -126,6 +135,11 @@ export function OfficialShortCard({
       />
       <Faces faces={faces} />
       <span className="wiki-ov-short-text">
+        {outdated && (
+          <span className="wiki-ov-short-old">
+            <OutdatedMark />
+          </span>
+        )}
         <span className="wiki-ov-short-title">{libraryTitle(video)}</span>
         {views && <span className="wiki-ov-short-views">{views}</span>}
       </span>

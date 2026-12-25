@@ -67,7 +67,7 @@ function CheckControl({
         onClick={() => checks.mark(row)}
       >
         <ShieldQuestion aria-hidden />
-        {compact ? "Kiểm chứng" : "Đánh dấu đã kiểm chứng"}
+        <span className="lsb-words">{compact ? "Kiểm chứng" : "Đánh dấu đã kiểm chứng"}</span>
       </Button>
     )
   const checked = row.state === "checked"
@@ -88,7 +88,7 @@ function CheckControl({
           )}
         >
           <Icon aria-hidden />
-          {checked ? "Đã kiểm chứng" : compact ? "Đã đổi" : "Đã đổi sau kiểm chứng"}
+          <span className="lsb-words">{checked ? "Đã kiểm chứng" : compact ? "Đã đổi" : "Đã đổi sau kiểm chứng"}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
@@ -130,7 +130,11 @@ export function ContentChecksPanel({ ws }: { ws: Workspace }) {
   return (
     <SheetSection
       title="Kiểm chứng của bạn"
-      meta={checks.ready && `${checked}/${total} phần${changed ? `, ${changed} phần đã đổi sau lần kiểm chứng` : ""}`}
+      meta={
+        checks.ready &&
+        `${checked}/${total} phần đã kiểm chứng${changed ? `, ${changed} phần đã đổi sau lần kiểm chứng` : ""}`
+      }
+      about="Đánh dấu một phần sau khi bạn đã tự đối chiếu nó với nguồn. Dấu này chỉ hiện trong Admin và không chặn việc xuất bản."
       action={
         checks.ready &&
         (all || shown.length < total) && (

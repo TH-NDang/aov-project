@@ -212,6 +212,9 @@ public class AutoChessGuides {
                             : MediaUsageScope.HISTORICAL;
             var content = revision.getContent();
             var edition = content.edition();
+            for (var rule : content.rules()) {
+                add(usages, rule.imageAssetId(), revision, "RULE_IMAGE", scope, edition, rule.title());
+            }
             for (var trait : content.traits()) {
                 add(usages, trait.iconAssetId(), revision, "TRAIT_ICON", scope, edition, trait.name());
             }

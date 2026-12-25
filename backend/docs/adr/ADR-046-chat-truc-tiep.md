@@ -48,7 +48,8 @@ trong 1 phút (429 `LIVE_CHAT_TOO_FAST` kèm `retryAfterSeconds`). Người vi�
 **Gửi tới người xem.** Server-Sent Events (`GET .../events`). Mỗi phòng đang được theo dõi nằm trong bộ nhớ: một nhịp mỗi
 giây đọc tin mới của site trong DB (lùi 15 giây và bỏ tin đã gửi, nên tin ghi qua tiến trình khác lúc deploy vẫn tới), hỏi
 lại YouTube mỗi phút xem còn live, đọc chat YouTube khi tới lượt, và gửi ping 20 giây một lần. Phòng không ai theo
-dõi 2 phút thì bị bỏ. Tối đa 3000 người theo dõi cùng lúc trên một tiến trình (503 `LIVE_CHAT_FULL`). Một lô tin YouTube
+dõi 2 phút thì bị bỏ. Tối đa 3000 người theo dõi cùng lúc trên một tiến trình, trong đó tối đa 200 người từ một địa chỉ IP
+(từ 24/12/2026), để một máy không giữ hết chỗ; quá thì trả 503 `LIVE_CHAT_FULL`. Một lô tin YouTube
 kèm `spreadMillis` để Stream nhả dần trong khoảng chờ thay vì hiện cả lô một lúc. Người xem chậm quá 500 sự kiện thì bị
 ngắt và tự nối lại. Caddy không nén đường SSE.
 

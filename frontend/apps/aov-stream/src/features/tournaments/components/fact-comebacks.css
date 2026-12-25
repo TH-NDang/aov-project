@@ -1,13 +1,45 @@
 .tn-fact-comebacks {
-  --fact-row: 56px;
+  --fact-row: 44px;
   margin: 0;
   padding: 0;
 }
-/* The result as everywhere: the side that lost steps back, the score of the side that won is green. */
-.tn-fact-comeback-loser {
-  color: var(--result-lost);
-}
+/* The score of the side that won is green, as everywhere. */
 .tn-fact-comeback-score {
   color: var(--result-won);
   font-weight: 600;
+}
+/* A comeback says so in a small chip after the score. */
+.tn-fact-comeback-from {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--result-won) 16%, transparent);
+  color: var(--hub-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+/* Who won each game, as that team's logo in the order played; the match's winner stands bright, the other faint. */
+.tn-fact-close-games {
+  display: flex;
+  gap: 4px;
+}
+.tn-fact-close-game {
+  --stream-image-size: 18px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--hub-raised);
+  opacity: 0.45;
+}
+.tn-fact-close-won {
+  opacity: 1;
+}
+/* A game's logo plays it: pointed at, it stands out in full. */
+.tn-fact-close-game:is(:hover, :focus-visible) {
+  opacity: 1;
+  outline: 1px solid var(--hub-text-soft);
+  outline-offset: 1px;
 }

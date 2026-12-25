@@ -50,6 +50,8 @@ export interface DraftStorage {
   read(key: string): Promise<unknown>
   write(record: DraftRecord): Promise<void>
   remove(key: string): Promise<void>
+  /** The keys of every record on the device, for a storage that can list them. */
+  keys?(): Promise<string[]>
 }
 
 export function indexedDraftStorage(name = "aov-admin-drafts"): DraftStorage {
@@ -84,6 +86,14 @@ export function indexedDraftStorage(name = "aov-admin-drafts"): DraftStorage {
         db.close()
       }
     },
+    async keys() {
+      const db = await database()
+      try {
+        return (await db.getAllKeys("drafts")).map(String)
+      } finally {
+        db.close()
+      }
+    },
   }
 }
 
@@ -93,7 +103,10 @@ export function draftKey(issuer: string, subject: string, form: string) {
 }
 
 export function createDraftRepository(storage: DraftStorage, delay = 500) {
-  const store = createStore<{ slots: Record<string, DraftSlot> }>(() => ({ slots: {} }))
+  const store = createStore<{ slots: Record<string, DraftSlot>; onDevice: readonly string[] }>(() => ({
+    slots: {},
+    onDevice: [],
+  }))
   const timers = new Map<string, ReturnType<typeof setTimeout>>()
   const loading = new Map<string, Promise<void>>()
   const queues = new Map<string, Promise<void>>()
@@ -140,6 +153,13 @@ export function createDraftRepository(storage: DraftStorage, delay = 500) {
     loading.set(key, task)
     return task
   }
+  let listing: Promise<void> | undefined
+  /** Finds the records earlier visits left on the device; a slot that was read since knows better. */
+  const list = () =>
+    (listing ??= (async () => {
+      const onDevice = await storage.keys?.().catch(() => [])
+      if (onDevice?.length) store.setState({ onDevice })
+    })())
   async function flush(key: string) {
     cancelTimer(key)
     const record = slot(key).record
@@ -194,7 +214,7 @@ export function createDraftRepository(storage: DraftStorage, delay = 500) {
       return false
     }
   }
-  return { store, load, put, flush, remove, slot }
+  return { store, load, list, put, flush, remove, slot }
 }
 
 export const draftRepository = createDraftRepository(indexedDraftStorage())

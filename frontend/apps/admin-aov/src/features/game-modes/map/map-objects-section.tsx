@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { X } from "lucide-react"
 import { CATEGORIES, type MapContent, type MapObject } from "@aov/ui/lib/battle-map"
 import { Button } from "@aov/ui/components/button"
@@ -8,8 +7,9 @@ import { NativeSelect } from "@/components/native-select"
 import { named } from "../guide-codes"
 import { duplicateAt } from "../auto-chess/guide-model"
 import { FormBlock, IconUpload, Segmented } from "../auto-chess/guide-fields"
-import { DetailHeader, MasterDetail } from "../auto-chess/master-detail"
+import { DetailHeader, MasterDetail, useEntry } from "../auto-chess/master-detail"
 import { CATEGORY_LABEL, emptyObject, fixedMapCodes, renameObject } from "./map-edit-model"
+import { ObjectPatrol } from "./map-object-patrol"
 import { ObjectPlaces } from "./map-object-places"
 import { ObjectChange, ObjectSections, ObjectTimings } from "./map-object-texts"
 import { CATEGORY_COLOR, GlyphPicker, ObjectThumb } from "./map-thumbs"
@@ -57,7 +57,7 @@ function PictureField({
 
 /** The objects of the map by kind; the selected one is edited beside the list, its places on a small map. */
 export function MapObjectsSection({ content, saved, setContent, image, upload }: MapSectionProps) {
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useEntry()
   const fixed = fixedMapCodes(saved, content)
   const object = content.objects[selected]
   const update = (next: MapObject) =>
@@ -145,13 +145,22 @@ export function MapObjectsSection({ content, saved, setContent, image, upload }:
                 }
                 onClear={() => update({ ...object, pictureAssetId: null })}
               />
+              <PictureField
+                title="Ảnh của phe đỏ"
+                hint="Khi hai phe khác nhau. Ảnh minh họa khi đó là của phe xanh."
+                src={image(object.redPictureAssetId)}
+                onFile={async (file) =>
+                  update({ ...object, redPictureAssetId: await upload(file, "GAME_MODE_ART", object.code) })
+                }
+                onClear={() => update({ ...object, redPictureAssetId: null })}
+              />
             </div>
             <div className="grid gap-1">
               <span className="type-label">Ký hiệu khi chưa có biểu tượng</span>
               <GlyphPicker value={object.glyph} onChange={(glyph) => update({ ...object, glyph })} />
             </div>
           </FormBlock>
-          <FormBlock title="Thông tin">
+          <FormBlock>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="grid gap-1">
                 <span className="type-label">Tên</span>
@@ -162,7 +171,10 @@ export function MapObjectsSection({ content, saved, setContent, image, upload }:
                 <NativeSelect
                   value={object.family ?? ""}
                   disabled={forms.length > 0}
-                  onChange={(event) => update({ ...object, family: event.target.value || null })}
+                  onChange={(event) => {
+                    const family = event.target.value || null
+                    update({ ...object, family, patrol: family ? null : object.patrol })
+                  }}
                 >
                   <option value="">Không, tự đứng trên bản đồ</option>
                   {heads.map((head) => (
@@ -217,12 +229,22 @@ export function MapObjectsSection({ content, saved, setContent, image, upload }:
               Dạng này hiện cùng đối tượng chính trên bản đồ, không có vị trí riêng.
             </p>
           ) : (
-            <FormBlock
-              title="Vị trí"
-              hint="Ghi chú ở nơi khác (vd. giao tranh tại trụ ngoài đỏ đường giữa) gọi vị trí bằng tham chiếu. Đừng đổi khóa đã xuất bản."
-            >
-              <ObjectPlaces content={content} object={object} background={background} onChange={setContent} />
-            </FormBlock>
+            <>
+              <FormBlock
+                title="Vị trí"
+                hint="Ghi chú ở nơi khác (vd. giao tranh tại trụ ngoài đỏ đường giữa) gọi vị trí bằng tham chiếu. Đừng đổi khóa đã xuất bản."
+              >
+                <ObjectPlaces content={content} object={object} background={background} onChange={setContent} />
+              </FormBlock>
+              {object.category === "EPIC" && (
+                <FormBlock
+                  title="Đi tuần"
+                  hint="Từ thời điểm này con quái và các dạng của nó rời vị trí ở trên, đi qua lại theo đường này. Vẽ từ chỗ nó bước ra."
+                >
+                  <ObjectPatrol content={content} object={object} background={background} onChange={update} />
+                </FormBlock>
+              )}
+            </>
           )}
           <FormBlock title="Giới thiệu">
             <ObjectSections object={object} onChange={update} />

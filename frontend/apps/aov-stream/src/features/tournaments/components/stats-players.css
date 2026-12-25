@@ -1,0 +1,282 @@
+/*
+ * The players of a competition. By lane: five columns on one plain plate (a phone slides them sideways), the first
+ * player of each large with the heroes they played most; under them the heroes a player won most with beside the
+ * widest hero pools.
+ */
+.tn-players-lanes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  padding: 20px 8px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-players-lane {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 14px;
+  padding-inline: 16px;
+}
+.tn-players-lane + .tn-players-lane {
+  border-left: 1px solid var(--hub-border);
+}
+.tn-players-lane > h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-players-lane > h4 svg {
+  color: var(--hub-muted);
+}
+.tn-players-logo {
+  --stream-image-size: calc(var(--logo, 28px) - 8px);
+  display: grid;
+  width: var(--logo, 28px);
+  height: var(--logo, 28px);
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--hub-raised);
+}
+.tn-players-lead {
+  --logo: 48px;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: var(--logo) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "logo name mvp"
+    "record record record"
+    "faces faces faces";
+  align-items: center;
+  gap: 10px 12px;
+}
+.tn-players-lead > .tn-players-logo {
+  grid-area: logo;
+}
+.tn-players-name {
+  display: grid;
+  min-width: 0;
+}
+.tn-players-lead > .tn-players-name {
+  grid-area: name;
+}
+.tn-players-name > :first-child {
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-players-name > a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-players-name > small {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-players-mvp {
+  display: grid;
+  justify-items: end;
+  grid-area: mvp;
+  border-radius: 6px;
+}
+.tn-players-mvp > b {
+  color: var(--hub-text);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-players-mvp > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-players-record {
+  grid-area: record;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-players-lead > .tn-players-faces {
+  grid-area: faces;
+}
+.tn-players-faces {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+}
+.tn-players-face {
+  --portrait: var(--face, 40px);
+  --portrait-radius: 8px;
+  position: relative;
+  display: grid;
+  border-radius: 8px;
+}
+.tn-players-face > b {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--hub-bg);
+  color: var(--hub-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tn-players-lane > ol {
+  --logo: 26px;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 0 0;
+  border-top: 1px dashed var(--hub-border);
+  list-style: none;
+}
+.tn-players-lane li {
+  display: grid;
+  min-height: 36px;
+  grid-template-columns: var(--logo) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-players-lane li > a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-players-lane li > a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-players-mvps {
+  min-width: 24px;
+  border-radius: 6px;
+  color: var(--hub-text-soft);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* The heroes a player won most with beside the widest pools: two columns, one on a phone. One alone takes the row. */
+.tn-players-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 40px 56px;
+}
+.tn-players-pair > :only-child {
+  grid-column: 1 / -1;
+}
+.tn-players-pools {
+  --logo: 40px;
+  --face: 30px;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Alone in its row, the list runs in two columns, as the two parts would stand. */
+@media (min-width: 900px) {
+  .tn-players-pools[data-wide] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+  }
+}
+.tn-players-pools > li {
+  display: grid;
+  min-height: 64px;
+  grid-template-columns: var(--logo) minmax(88px, 0.7fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+.tn-players-pools .tn-players-name > :first-child {
+  font-size: 14px;
+  line-height: 20px;
+}
+.tn-players-count {
+  display: grid;
+  min-width: 32px;
+  justify-items: end;
+  border-radius: 6px;
+}
+.tn-players-count > b {
+  color: var(--hub-text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-players-count > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+@media (max-width: 899.98px) {
+  .tn-players-lanes {
+    grid-auto-columns: 232px;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    margin-inline: -16px;
+    padding: 16px 4px;
+    border-radius: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .tn-players-lanes::-webkit-scrollbar {
+    display: none;
+  }
+  .tn-players-lane {
+    padding-inline: 14px;
+    scroll-snap-align: start;
+  }
+  .tn-players-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .tn-players-pools {
+    --face: 26px;
+  }
+  .tn-players-pools > li {
+    grid-template-columns: var(--logo) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "logo name count"
+      "logo faces count";
+    row-gap: 6px;
+    padding-block: 6px;
+  }
+  .tn-players-pools > li > .tn-players-logo {
+    grid-area: logo;
+  }
+  .tn-players-pools > li > .tn-players-name {
+    grid-area: name;
+  }
+  .tn-players-pools > li > .tn-players-faces {
+    grid-area: faces;
+  }
+  .tn-players-pools > li > .tn-players-count {
+    grid-area: count;
+  }
+}

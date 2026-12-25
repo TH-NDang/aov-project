@@ -7,7 +7,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { useSignedInAction } from "../../../components/community-signin"
 import { regionKey, regionName } from "../../../components/community-ui"
-import { PageMark } from "../../../components/page-mark"
+import { ProfileMark } from "../../../components/page-mark"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -15,7 +15,9 @@ import { communityApi } from "../../../lib/community-api"
 import { communityKeys, refreshPostLists } from "../../../lib/community-keys"
 import { useFollowedIds, useFollowPage } from "../../../lib/community-queries"
 import { useCommunitySession } from "../../../lib/stream-auth"
+import { useFollowedPages } from "./member-pages"
 import { AuthorMark } from "./post-comments"
+import { Tip } from "../../../components/stream-tip"
 import "./member-follows.css"
 
 /** Follows a member or stops, then reads again the counts and lists that name them. */
@@ -56,45 +58,47 @@ export function FollowMemberButton({
   const signedIn = useSignedInAction()
   const follow = useFollowMember()
   return (
-    <button
-      type="button"
-      className="cp-follow-button"
-      data-compact={compact || undefined}
-      data-plus={plus || undefined}
-      aria-pressed={followed}
-      aria-label={
-        plus
-          ? followed
-            ? text(`Đang theo dõi ${name}. Bấm để bỏ theo dõi`, `Following ${name}. Press to unfollow`)
-            : text(`Theo dõi ${name}`, `Follow ${name}`)
-          : undefined
-      }
-      title={plus ? (followed ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")) : undefined}
-      disabled={follow.isPending}
-      onClick={() =>
-        signedIn(text(`Đăng nhập để theo dõi ${name}.`, `Sign in to follow ${name}.`), () =>
-          follow.mutate({ memberId, following: !followed }),
-        )
-      }
-    >
-      {plus ? (
-        <StreamIcon name={followed ? "check" : "plus"} size={18} />
-      ) : followed ? (
-        <>
-          <StreamIcon name="check" size={16} />
-          {text("Đang theo dõi", "Following")}
-        </>
-      ) : (
-        <>
-          <StreamIcon name="plus" size={16} />
-          {text("Theo dõi", "Follow")}
-        </>
-      )}
-    </button>
+    <Tip label={plus ? (followed ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")) : undefined}>
+      <button
+        type="button"
+        className="cp-follow-button"
+        data-compact={compact || undefined}
+        data-plus={plus || undefined}
+        aria-pressed={followed}
+        aria-label={
+          plus
+            ? followed
+              ? text(`Đang theo dõi ${name}. Bấm để bỏ theo dõi`, `Following ${name}. Press to unfollow`)
+              : text(`Theo dõi ${name}`, `Follow ${name}`)
+            : undefined
+        }
+        disabled={follow.isPending}
+        onClick={() =>
+          signedIn(text(`Đăng nhập để theo dõi ${name}.`, `Sign in to follow ${name}.`), () =>
+            follow.mutate({ memberId, following: !followed }),
+          )
+        }
+      >
+        {plus ? (
+          <StreamIcon name={followed ? "check" : "plus"} size={18} />
+        ) : followed ? (
+          <>
+            <StreamIcon name="check" size={16} />
+            {text("Đang theo dõi", "Following")}
+          </>
+        ) : (
+          <>
+            <StreamIcon name="plus" size={16} />
+            {text("Theo dõi", "Follow")}
+          </>
+        )}
+      </button>
+    </Tip>
   )
 }
 
-export type FollowSide = "followers" | "following"
+/** Which list of follows is open; `pages` is whom the member follows, open at the pages. */
+export type FollowSide = "followers" | "following" | "pages"
 
 /**
  * Who follows a member, or whom they follow, in a sheet (a panel on a computer). Whom they follow is split between
@@ -110,10 +114,15 @@ export function FollowsSheet({
   onClose: () => void
 }) {
   const { text, languageTag } = useStreamLocale()
-  const [kind, setKind] = useState<"members" | "pages">("members")
+  const [picked, setPicked] = useState<"members" | "pages" | null>(null)
+  const kind = picked ?? (side === "pages" ? "pages" : "members")
+  const close = () => {
+    setPicked(null)
+    onClose()
+  }
   const count = side === "followers" ? member.followers : member.following
   return (
-    <Dialog open={side !== null} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={side !== null} onOpenChange={(open) => !open && close()}>
       <DialogContent className="cp-follows-sheet" showCloseButton={false} aria-describedby={undefined}>
         <div className="cp-follows-head">
           <DialogTitle className="cp-follows-title">
@@ -126,23 +135,23 @@ export function FollowsSheet({
             </button>
           </DialogClose>
         </div>
-        {side === "following" && (
+        {side && side !== "followers" && (
           <div className="hub-pills cp-follows-kinds" role="group" aria-label={text("Loại", "Kind")}>
-            <button type="button" aria-pressed={kind === "members"} onClick={() => setKind("members")}>
+            <button type="button" aria-pressed={kind === "members"} onClick={() => setPicked("members")}>
               {text("Thành viên", "Members")}
             </button>
-            <button type="button" aria-pressed={kind === "pages"} onClick={() => setKind("pages")}>
+            <button type="button" aria-pressed={kind === "pages"} onClick={() => setPicked("pages")}>
               {text("Trang", "Pages")}
             </button>
           </div>
         )}
         <div className="cp-follows-body">
           {side === "followers" ? (
-            <MemberRows memberId={member.id} kind="followers" onOpen={onClose} />
-          ) : side === "following" && kind === "members" ? (
-            <MemberRows memberId={member.id} kind="following/members" onOpen={onClose} />
-          ) : side === "following" ? (
-            <PageRows memberId={member.id} onOpen={onClose} />
+            <MemberRows memberId={member.id} kind="followers" onOpen={close} />
+          ) : side && kind === "members" ? (
+            <MemberRows memberId={member.id} kind="following/members" onOpen={close} />
+          ) : side ? (
+            <PageRows memberId={member.id} onOpen={close} />
           ) : null}
         </div>
       </DialogContent>
@@ -198,9 +207,11 @@ function MemberRow({ row, self, onOpen }: { row: MemberCard; self: string | null
         <AuthorMark name={row.name} profileKey={row.profileKey} small />
         <span className="cp-follows-name">{row.name}</span>
         {region && (
-          <span className="cp-follows-flag" title={region} role="img" aria-label={region}>
-            <RegionMark code={row.region} size={16} />
-          </span>
+          <Tip label={region}>
+            <span className="cp-follows-flag" role="img" aria-label={region}>
+              <RegionMark code={row.region} size={16} />
+            </span>
+          </Tip>
         )}
       </Link>
       {row.id !== self && (
@@ -212,12 +223,7 @@ function MemberRow({ row, self, onOpen }: { row: MemberCard; self: string | null
 
 function PageRows({ memberId, onOpen }: { memberId: string; onOpen: () => void }) {
   const { text } = useStreamLocale()
-  const rows = useInfiniteQuery({
-    queryKey: communityKeys.memberFollows(memberId, "following/pages", 0),
-    initialPageParam: 0,
-    queryFn: ({ pageParam }) => communityApi.memberFollowedPages(memberId, pageParam),
-    getNextPageParam: nextPageOf,
-  })
+  const rows = useFollowedPages(memberId)
   const items = rows.data?.pages.flatMap((page) => page.items) ?? []
   if (rows.isPending) return <div className="hub-skeleton cp-follows-skeleton" role="status" />
   if (!items.length)
@@ -243,12 +249,14 @@ function PageRow({ page, onOpen }: { page: CommunityProfile; onOpen: () => void 
   return (
     <li className="cp-follows-row">
       <Link to={`/pages/${page.code}`} className="cp-follows-who" onClick={onOpen}>
-        <PageMark kind={page.kind} code={page.code} name={name} url={page.content?.avatarUrl} size={32} />
+        <ProfileMark profile={page} size={32} />
         <span className="cp-follows-name">{name}</span>
         {region && (
-          <span className="cp-follows-flag" title={region} role="img" aria-label={region}>
-            <RegionMark code={regionKey(page.content?.country)} size={16} />
-          </span>
+          <Tip label={region}>
+            <span className="cp-follows-flag" role="img" aria-label={region}>
+              <RegionMark code={regionKey(page.content?.country)} size={16} />
+            </span>
+          </Tip>
         )}
       </Link>
       <button

@@ -1,4 +1,5 @@
 import type { Lane, Side } from "@aov/community-contracts"
+import { draftTier } from "@aov/ui/lib/hero-tier"
 import {
   facing,
   showsBans,
@@ -120,7 +121,7 @@ export function heroLine({ hero, picks, bans }: HeroRecord): HeroLine {
   }
 }
 
-/** What became of a hero in the games counted: what a bar as long as all of them is made of. */
+/** What became of a hero in the games counted, each game counted once. */
 export type Fate = {
   games: number
   picks: number
@@ -135,34 +136,29 @@ export type Fate = {
 export const unknownGames = ({ games, shown }: Counted, { presence, seen }: Pick<HeroLine, "presence" | "seen">) =>
   games - shown - (presence - seen)
 
-export const lineFate = (line: HeroLine, counted: Counted): Fate => ({
-  games: counted.games,
-  picks: line.picks,
-  wins: line.wins,
-  losses: line.losses,
-  bans: line.bans,
-  unknown: unknownGames(counted, line),
-})
-
-export type HeroOrder = "presence" | "picks" | "wins" | "bans"
+export type HeroOrder = "presence" | "tier" | "picks" | "wins" | "bans"
 
 /** Whether an order is by something that only games that show their bans tell. */
-export const needsBans = (by: HeroOrder) => by === "presence" || by === "bans"
+export const needsBans = (by: HeroOrder) => by === "presence" || by === "bans" || by === "tier"
 
-const FIGURE: Record<HeroOrder, (line: HeroLine) => number> = {
+const FIGURE: Record<HeroOrder, (line: HeroLine, shown: number) => number> = {
+  tier: ({ seen, wins, losses }, shown) => draftTier({ games: shown, present: seen, wins, losses })?.score ?? 0,
   presence: (line) => line.seen,
   picks: (line) => line.picks,
   wins: (line) => (line.wins + line.losses ? line.wins / (line.wins + line.losses) : -1),
   bans: (line) => line.bans,
 }
 
-/** Heroes from the most to the fewest; by win rate, those with too few picks for one come after the others. */
-export function sortLines(lines: HeroLine[], by: HeroOrder, games: number): HeroLine[] {
+/**
+ * Heroes from the most to the fewest; by win rate, those with too few picks for one come after the others. `shown` of
+ * the games show their bans, which the tiers are counted over.
+ */
+export function sortLines(lines: HeroLine[], by: HeroOrder, games: number, shown = games): HeroLine[] {
   const enough = (line: HeroLine) => Number(by !== "wins" || line.picks >= enoughPicks(games))
   return [...lines].sort(
     (x, y) =>
       enough(y) - enough(x) ||
-      (by === "wins" && !enough(x) ? 0 : FIGURE[by](y) - FIGURE[by](x)) ||
+      (by === "wins" && !enough(x) ? 0 : FIGURE[by](y, shown) - FIGURE[by](x, shown)) ||
       y.presence - x.presence ||
       y.picks - x.picks ||
       x.hero.name.localeCompare(y.hero.name),
@@ -172,50 +168,6 @@ export function sortLines(lines: HeroLine[], by: HeroOrder, games: number): Hero
 /** Every hero of some games, the one seen most first. */
 export const heroLines = (records: Map<string, HeroRecord>, games: number) =>
   sortLines([...records.values()].map(heroLine), "presence", games)
-
-export type Shelf = {
-  /** The share or the number of games its heroes have at least; null for those with too few picks to compare. */
-  from: number | null
-  below: number | null
-  lines: HeroLine[]
-}
-
-/** Where the shelves of each order begin: shares of games, and win rates in percent. */
-const SHELVES: Record<HeroOrder, number[]> = {
-  presence: [90, 50, 25, 5, 0],
-  picks: [25, 10, 3, 0],
-  wins: [60, 40, 0],
-  bans: [50, 25, 10, 1, 0],
-}
-
-/**
- * Heroes set out on shelves by how often they were seen, picked, banned or won, in shares of all games; how often they
- * were seen or banned, of those that show their bans. A hero nobody picked stands on no shelf of picks or wins; by wins,
- * those with too few picks for a rate close the list.
- */
-export function heroShelves(lines: HeroLine[], by: HeroOrder, { games, shown }: Counted): Shelf[] {
-  const listed = lines.filter((line) => needsBans(by) || line.picks > 0)
-  const compares = (line: HeroLine) =>
-    by !== "wins" || (line.picks >= enoughPicks(games) && line.wins + line.losses > 0)
-  const compared = listed.filter(compares)
-  const rest = listed.filter((line) => !compares(line))
-  const all = needsBans(by) ? shown : games
-  const share = (line: HeroLine) => (by === "wins" ? 100 * FIGURE.wins(line) : (100 * FIGURE[by](line)) / (all || 1))
-  const shelves = SHELVES[by].map((from, at): Shelf => {
-    const below = at ? SHELVES[by][at - 1]! : null
-    return {
-      from,
-      below,
-      lines: sortLines(
-        compared.filter((line) => share(line) >= from && (below == null || share(line) < below)),
-        by,
-        games,
-      ),
-    }
-  })
-  const few: Shelf = { from: null, below: null, lines: sortLines(rest, "picks", games) }
-  return [...shelves, few].filter((shelf) => shelf.lines.length > 0)
-}
 
 export type HeroTeam = {
   teamId: string

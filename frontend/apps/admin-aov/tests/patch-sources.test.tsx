@@ -20,7 +20,7 @@ const thaiPost = {
   version: 0,
 }
 
-async function openStrip(saved: unknown[] = []) {
+async function openSources(saved: unknown[] = []) {
   const sent: unknown[] = []
   setFetch(async (input, init) => {
     const url = String(input)
@@ -36,7 +36,7 @@ async function openStrip(saved: unknown[] = []) {
   })
   const { verifySession } = await import("../src/app/auth/session")
   await act(async () => verifySession())
-  const { PatchSourceStrip } = await import("../src/features/publishing/components/patch-changes/patch-sources")
+  const { PatchSourcesButton } = await import("../src/features/publishing/components/patch-changes/patch-sources")
   const client = testQueryClient()
   client.setDefaultOptions({ queries: { retry: false, gcTime: Infinity, staleTime: Infinity } })
   client.setQueryData(["patch-sources", "variant"], saved)
@@ -44,7 +44,7 @@ async function openStrip(saved: unknown[] = []) {
     pages: [{ items: [thaiPost], page: 0, size: 20, totalElements: 1 }],
     pageParams: [0],
   })
-  await render(<PatchSourceStrip variantId="variant" canEdit />, { client })
+  await render(<PatchSourcesButton variantId="variant" canEdit />, { client })
   return { sent }
 }
 
@@ -52,7 +52,7 @@ const field = (label: string) => document.querySelector<HTMLInputElement>(`[aria
 
 test("an editor gives a patch two labelled links and they are kept in the order chosen", async () => {
   await inDom(page, async () => {
-    const { sent } = await openStrip()
+    const { sent } = await openSources()
 
     await click(await waitFor(() => button("Thêm link nguồn")), "add sources")
     await type(await waitFor(() => field("Link 1: nhãn")), "Tiếng Việt")
@@ -71,11 +71,12 @@ test("an editor gives a patch two labelled links and they are kept in the order 
       ],
     })
     await waitFor(() => !document.querySelector('[role="dialog"]'), "The dialog closes after saving")
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('[aria-label="Nguồn ghi chú cập nhật"] a')]
+    await click(await waitFor(() => button("Nguồn2")), "sources")
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[aria-label="Link nguồn của patch"] a')]
     assert.deepEqual(
       links.map((link) => [link.textContent, link.href]),
       [
-        ["THThái Lan(ภาษาไทย)", "https://rov.in.th/news/patch"],
+        ["THThái Lan (ภาษาไทย)", "https://rov.in.th/news/patch"],
         ["Tiếng Việt", "https://lienquan.garena.vn/patch"],
       ],
     )
@@ -84,8 +85,9 @@ test("an editor gives a patch two labelled links and they are kept in the order 
 
 test("a link without a label or a web address says what is missing and nothing is sent", async () => {
   await inDom(page, async () => {
-    const { sent } = await openStrip([{ url: "https://lienquan.garena.vn/patch", label: "Tiếng Việt", locale: null }])
+    const { sent } = await openSources([{ url: "https://lienquan.garena.vn/patch", label: "Tiếng Việt", locale: null }])
 
+    await click(await waitFor(() => button("Nguồn1")), "sources")
     await click(await waitFor(() => button("Sửa nguồn")), "edit sources")
     await click(await waitFor(() => button("Thêm link")), "add row")
     await type(field("Link 2: địa chỉ"), "lienquan.garena.vn/other")

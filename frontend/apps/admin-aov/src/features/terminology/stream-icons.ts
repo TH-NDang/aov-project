@@ -1,6 +1,6 @@
 import { QueryObserver, type QueryClient } from "@tanstack/react-query"
 import type { ReferencePreview } from "@aov/community-contracts"
-import type { EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import type { EntityIconResolver } from "@aov/ui/components/entity-reference-icon"
 import type { EntityReference } from "@aov/ui/lib/entity-rich-text"
 import { previewKind } from "@aov/ui/lib/running-text-names"
 import { chooseLogo } from "@/lib/logo-choice"

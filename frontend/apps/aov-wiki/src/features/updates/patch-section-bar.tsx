@@ -36,7 +36,7 @@ export function PatchSectionBar({
   const reading = useReadingPlace(wide ? heroes.map((hero) => hero.id) : [])
   if (sections.length < 2 && heroes.length < 2) return null
   return (
-    <nav className="wiki-patch-bar" aria-label={text("Trong bản cập nhật này", "In this update")}>
+    <nav className="wiki-patch-bar" data-under-header aria-label={text("Trong bản cập nhật này", "In this update")}>
       <ul className="wiki-patch-bar-tabs">
         {sections.map((section) => (
           <li key={section.id}>

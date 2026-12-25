@@ -1,0 +1,100 @@
+/* The sheet's own view lays its heading and body out in the sheet as before; a page takes its place while open. */
+.public-sheet-main {
+  display: contents;
+}
+.public-sheet-main[hidden] {
+  display: none;
+}
+/* At least as tall as the view it replaced, so the sheet does not jump, and at most the sheet, so the page scrolls. */
+.public-sheet-page {
+  /* The colours a sheet gives its rows, for a page inside any sheet. */
+  --drawer-text: var(--hub-text, var(--aov-text));
+  --drawer-muted: var(--hub-muted, var(--aov-muted));
+  --drawer-line: var(--hub-border, var(--aov-line));
+  --drawer-accent: var(--hub-accent, var(--aov-accent));
+  /* What the sheet's own content sets for itself, such as running to the edges, is not the page's. */
+  --public-bottom-body-padding: initial;
+  --public-bottom-body-surface: initial;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  outline: none;
+  animation: public-sheet-page-in 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.public-sheet-page[hidden] {
+  display: none;
+}
+.public-sheet-page-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 16px 8px 6px;
+}
+/* The way back sits where a thumb and an eye both look first, as large as a finger. */
+.public-sheet-back {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--aov-radius-control);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.public-sheet-back:hover,
+.public-sheet-back:focus-visible {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.public-sheet-page-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.public-sheet-page-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--drawer-line) transparent;
+}
+/*
+ * The content of a nested sheet keeps its class, for its colours, but not the frame a popup draws around itself: it
+ * is a page of the sheet now. A content that runs to its edges sets --public-bottom-body-padding, as in a sheet.
+ */
+.public-sheet-page-content[data-sheet-page] {
+  z-index: auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--public-bottom-body-padding, 4px 16px max(16px, env(safe-area-inset-bottom)));
+  border: 0;
+  border-radius: 0;
+  background: var(--public-bottom-body-surface, none);
+  box-shadow: none;
+}
+@keyframes public-sheet-page-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-sheet-page {
+    animation: none;
+  }
+}

@@ -1,6 +1,6 @@
 import type { DocumentView, GameContent, SeriesContent } from "@aov/community-contracts"
 import { recordingYear } from "./recording-eras"
-import { recordingProgress, type RecordingProgress } from "./recording-progress"
+import { bansPerSide, recordingProgress, type RecordingProgress } from "./recording-progress"
 import { youtubeVideoId } from "./vod"
 
 /**
@@ -27,13 +27,20 @@ export function matchRecording(
   games: DocumentView<GameContent>[],
   now = Date.now(),
   year = recordingYear(null, series),
+  /** The tournament's broadcasts are gone: a game without a video asks for nothing only a video shows. */
+  videosLost = false,
 ): MatchRecording {
   const result = series.result
   const expected = result ? (result.scoreA ?? 0) + (result.scoreB ?? 0) : null
   const started = !!result || (!!series.scheduledAt && Date.parse(series.scheduledAt) <= now)
+  const banLimit = bansPerSide(year, games)
   const rows = [...games]
     .sort((a, b) => a.content.number - b.content.number)
-    .map((entry) => ({ id: entry.id, number: entry.content.number, progress: recordingProgress(entry, year) }))
+    .map((entry) => ({
+      id: entry.id,
+      number: entry.content.number,
+      progress: recordingProgress(entry, year, videosLost, banLimit),
+    }))
   const confirmed = rows.filter((row) => row.progress.state === "confirmed").length
   if (!started && !rows.length) return { state: "upcoming", expected, games: rows, confirmed, gaps: [] }
 
@@ -42,7 +49,7 @@ export function matchRecording(
   if (expected != null && rows.length < expected)
     gaps.push({ text: `Thiếu ${expected - rows.length}/${expected} ván`, kind: "missing" })
   const video = games.some((entry) => youtubeVideoId(entry.content.sourceUrl)) || !!youtubeVideoId(series.sourceUrl)
-  if (!video) gaps.push({ text: "Chưa gắn video", kind: "missing" })
+  if (!video && !videosLost) gaps.push({ text: "Chưa gắn video", kind: "missing" })
   for (const row of rows) {
     const { progress } = row
     // A game published while something was unknown still asks for it.

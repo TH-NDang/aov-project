@@ -1,7 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionView } from "@aov/community-contracts"
-import { personProfile, playerProfile, playerStints, teamPlace, teamProfile } from "../src/lib/participant-model.ts"
+import {
+  listedShortNames,
+  personProfile,
+  playerProfile,
+  playerStints,
+  teamPlace,
+  teamProfile,
+} from "../src/lib/participant-model.ts"
 import { competition, loserOf, on, stage, winnerOf } from "./fixtures/competition.ts"
 
 const season = (id: string, year: number, tournament: object = {}) =>
@@ -80,6 +87,31 @@ test("a player's awards and place come from the team that registered them", () =
   assert.equal(profile.lane, "MID")
 })
 
+test("a season says the name the tournament knew the player by, else the profile's nickname", () => {
+  const renamed = registered(season("new", 2026), "a")
+  renamed.content.rosters = [{ ...renamed.content.rosters[0]!, shownName: "JDust" }]
+
+  const seasons = playerProfile([registered(season("old", 2025), "a"), renamed], "p")!.seasons
+
+  assert.deepEqual(
+    seasons.map(({ view, name }) => [view.id, name]),
+    [
+      ["new", "JDust"],
+      ["old", "Tester"],
+    ],
+  )
+})
+
+test("a player goes by the name of their newest tournament", () => {
+  const renamed = registered(season("new", 2026), "a")
+  renamed.content.rosters = [{ ...renamed.content.rosters[0]!, shownName: "JDust" }]
+  const older = registered(season("old", 2024), "a")
+  older.content.rosters = [{ ...older.content.rosters[0]!, shownName: "KrataiA" }]
+
+  assert.equal(playerProfile([older, renamed], "p")!.player.nickname, "JDust")
+  assert.equal(playerProfile([registered(season("plain", 2026), "a"), older], "p")!.player.nickname, "Tester")
+})
+
 test("seasons in a row with one team are one stint", () => {
   const views = [
     registered(season("s1", 2023), "b"),
@@ -108,4 +140,21 @@ test("a person's roles come from the staff of a team and from the broadcast", ()
   assert.deepEqual(profile.roles, ["COACH", "GUEST_ANALYST"])
   assert.deepEqual(profile.seasons[0]!.roles[0], { role: "COACH", title: "Assistant coach" })
   assert.equal(profile.seasons[0]!.team?.shortName, "A")
+})
+
+test("a list of teams goes by short names, telling apart two that share one by the words one adds", () => {
+  const names = listedShortNames([
+    { id: "dcg", name: "Deep Cross Gaming", shortName: "DCG" },
+    { id: "dcg-w", name: "Deep Cross Gaming Nữ", shortName: "DCG" },
+    { id: "sgp", name: "Saigon Phantom", shortName: "SGP" },
+    { id: "other", name: "Some Other Team", shortName: "SGP" },
+    { id: "one", name: "ONE Team", shortName: null },
+  ])
+  assert.deepEqual(Object.fromEntries(names), {
+    dcg: "DCG",
+    "dcg-w": "DCG Nữ",
+    sgp: "SGP",
+    other: "Some Other Team",
+    one: "ONE Team",
+  })
 })

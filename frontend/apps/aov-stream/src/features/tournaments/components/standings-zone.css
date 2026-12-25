@@ -41,11 +41,11 @@
 }
 .tn-zone a > svg {
   flex: none;
-  color: var(--hub-accent-strong);
+  color: var(--hub-muted);
   opacity: 0.8;
 }
 .tn-zone a:is(:hover, :focus-visible) {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration-line: underline;
 }
 .tn-zone small {

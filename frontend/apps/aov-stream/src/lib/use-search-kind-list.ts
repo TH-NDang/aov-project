@@ -4,7 +4,7 @@ import type { CompetitionParticipant } from "@aov/community-contracts"
 import { byRecency } from "./competition-model"
 import { distinctSuggestions, matchingCompetitions } from "./search-model"
 import { PAGE_SCOPES, pageListQuery, postSearchQuery, type PageScope } from "./search-queries"
-import { competitionCatalogQuery, participantsQuery } from "./tournament-api"
+import { competitionCardsQuery, participantsQuery } from "./tournament-api"
 import {
   byRank,
   competitionSuggestion,
@@ -53,7 +53,7 @@ export function useSearchKindList(tab: SearchTab, term: string): KindSection[] {
   const circuits = useInfiniteQuery({ ...pageListQuery(PAGE_SCOPES[1]!, term), enabled: pages })
   const creators = useInfiniteQuery({ ...pageListQuery(PAGE_SCOPES[2]!, term), enabled: pages })
   const posts = useInfiniteQuery({ ...postSearchQuery(term), enabled: tab === "POST" && term.length >= REMOTE_FROM })
-  const catalog = useQuery({ ...competitionCatalogQuery, enabled: tab === "COMPETITION" })
+  const catalog = useQuery({ ...competitionCardsQuery, enabled: tab === "COMPETITION" })
   const competitions = useMemo(
     () => (term ? matchingCompetitions(catalog.data ?? [], term) : [...(catalog.data ?? [])].sort(byRecency)),
     [catalog.data, term],

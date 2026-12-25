@@ -2,6 +2,7 @@ package com.wikiaov.community.tournament.internal.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.not;
@@ -332,9 +333,13 @@ class TournamentApiIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.missingFields").value(hasItems("sides[1].participants[0].hero.usedInSeries")));
 
-        // Game 3 is the last game of this best-of-three, so every hero is open again.
-        create("games", new Game(base.seriesId(), 3, "VN", "vi-VN", null, null, null, null, null, null, null, null,
-                swapped, false));
+        // Game 3 is the last game of this best-of-three, but only a best-of-seven opens every hero again.
+        var last = new Game(base.seriesId(), 3, "VN", "vi-VN", null, null, null, null, null, null, null, null, swapped,
+                false);
+        mvc.perform(authorized(post(ADMIN + "/games")).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("content", last))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.missingFields").value(hasItems("sides[1].participants[0].hero.usedInSeries")));
     }
 
     @Test
@@ -661,9 +666,15 @@ class TournamentApiIntegrationTest {
                 .andExpect(jsonPath("$.items[0].id").value(first.seriesId().toString()))
                 .andExpect(jsonPath("$.items[0].gameCount").value(1));
         mvc.perform(get(PUBLIC + "/tournaments?page=0&size=1")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(1));
+                .andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(second.tournamentId().toString()))
+                .andExpect(jsonPath("$.items[0].gameCount").value(1))
+                .andExpect(jsonPath("$.totalElements").value(greaterThanOrEqualTo(2)));
+        mvc.perform(get(PUBLIC + "/tournaments?page=1&size=1")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].id").value(first.tournamentId().toString()));
         mvc.perform(get(PUBLIC + "/tournaments?page=999&size=1")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(0));
+                .andExpect(jsonPath("$.items.length()").value(0))
+                .andExpect(jsonPath("$.totalElements").value(greaterThanOrEqualTo(2)));
     }
 
     @Test
@@ -1393,7 +1404,7 @@ class TournamentApiIntegrationTest {
     }
 
     @Test
-    void recordingCountsWholePartsOfTheGamesOfEachTournament() throws Exception {
+    void recordingCountsThePartsOfTheGamesOfEachTournament() throws Exception {
         var fixture = fixture();
         var sides = fixture.game().sides();
         create("games", fixture.game());
@@ -1405,14 +1416,110 @@ class TournamentApiIntegrationTest {
         mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
                 .andExpect(jsonPath(row + ".games").value(1))
                 .andExpect(jsonPath(row + ".missing").value(3))
-                .andExpect(jsonPath(row + ".picks").value(1))
-                .andExpect(jsonPath(row + ".players").value(1))
-                .andExpect(jsonPath(row + ".spells").value(1))
-                .andExpect(jsonPath(row + ".items").value(0))
-                .andExpect(jsonPath(row + ".result").value(0))
+                .andExpect(jsonPath(row + ".picks").value(1.0))
+                .andExpect(jsonPath(row + ".players").value(1.0))
+                .andExpect(jsonPath(row + ".spells").value(1.0))
+                .andExpect(jsonPath(row + ".items").value(0.0))
+                .andExpect(jsonPath(row + ".result").value(0.0))
+                .andExpect(jsonPath(row + ".due.picks").value(4.0))
+                .andExpect(jsonPath(row + ".due.result").value(4.0))
                 .andExpect(jsonPath(row + ".published").value(0));
         mvc.perform(authorized(get(ADMIN + "/tournaments/recording")).param("unexpected", "true"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void recordingCountsAPartByHowMuchOfItAGameHolds() throws Exception {
+        var fixture = fixture();
+        var base = fixture.game();
+        var sides = base.sides().stream().map(side -> new GameSide(side.side(), side.teamId(), side.bans(),
+                side.side() == Side.BLUE ? withoutPlayers(side.participants(), 1) : side.participants())).toList();
+        create("games", new Game(base.seriesId(), base.number(), base.region(), base.locale(), null, null, null, null,
+                Side.BLUE, null, null, base.note(), sides, false));
+        var row = "$[?(@.tournamentId == '%s')]".formatted(fixture.tournamentId());
+
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".players").value(0.9))
+                .andExpect(jsonPath(row + ".result").value(0.5))
+                .andExpect(jsonPath(row + ".due.players").value(1.0));
+    }
+
+    @Test
+    void recordingAsksAMatchPlayedBefore2019OnlyForTheBansItsGamesHold() throws Exception {
+        var fixture = fixture(new Tournament("old-" + UUID.randomUUID(), "Old tournament", "VN", 2018, null, null,
+                null, null));
+        var base = fixture.game();
+        var sides = base.sides().stream()
+                .map(side -> new GameSide(side.side(), side.teamId(), side.bans().subList(0, 3), side.participants()))
+                .toList();
+        create("games", new Game(base.seriesId(), base.number(), base.region(), base.locale(), null, null, null, null,
+                null, null, null, base.note(), sides, false));
+        var row = "$[?(@.tournamentId == '%s')]".formatted(fixture.tournamentId());
+
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".picks").value(1.0))
+                .andExpect(jsonPath(row + ".due.picks").value(1.0));
+    }
+
+    @Test
+    void recordingDoesNotAskAGameWithoutAVideoOfALostBroadcastForWhatOnlyAVideoShows() throws Exception {
+        var fixture = fixture(new Tournament("lost-" + UUID.randomUUID(), "Lost tournament", "VN", 2022, null, null,
+                null, null, null, null, null, null, null, null, null, List.of(), List.of(), List.of(), null,
+                List.of(), List.of(), null, null, true));
+        var base = fixture.game();
+        var sides = base.sides().stream().map(side -> new GameSide(side.side(), side.teamId(), side.bans(),
+                withoutPlayers(side.participants(), 5))).toList();
+        create("games", new Game(base.seriesId(), base.number(), base.region(), base.locale(), null, null, null, null,
+                null, null, null, base.note(), sides, false));
+        var row = "$[?(@.tournamentId == '%s')]".formatted(fixture.tournamentId());
+
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".players").value(0.0))
+                .andExpect(jsonPath(row + ".due.players").value(0.0))
+                .andExpect(jsonPath(row + ".picks").value(1.0))
+                .andExpect(jsonPath(row + ".due.picks").value(1.0))
+                .andExpect(jsonPath(row + ".due.result").value(1.0));
+    }
+
+    @Test
+    void recordingAsksForTheArcanaOnlyOnceAGameHoldsArcanaABroadcastShowed() throws Exception {
+        var hidden = fixture();
+        var shown = fixture();
+        create("games", withFirstArcana(hidden.game(), ObservationStatus.NOT_SHOWN));
+        create("games", withFirstArcana(shown.game(), ObservationStatus.PARTIAL));
+        var row = "$[?(@.tournamentId == '%s')]";
+
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
+                .andExpect(jsonPath(row.formatted(hidden.tournamentId()) + ".arcana").value(0.1))
+                .andExpect(jsonPath(row.formatted(hidden.tournamentId()) + ".due.arcana").value(0.0))
+                .andExpect(jsonPath(row.formatted(shown.tournamentId()) + ".arcana").value(0.1))
+                .andExpect(jsonPath(row.formatted(shown.tournamentId()) + ".due.arcana").value(1.0));
+    }
+
+    /** The game with the arcana of its first seat observed as `status`. */
+    private static Game withFirstArcana(Game base, ObservationStatus status) {
+        var blue = base.sides().get(0);
+        var first = blue.participants().get(0);
+        var participants = new ArrayList<>(blue.participants());
+        participants.set(0, new Participant(first.playerId(), first.lane(), first.hero(), first.spell(),
+                new Loadout<>(status, List.of(), null, null), first.enchantments(), first.equipmentSnapshots(),
+                first.equipmentEvents(), first.note(), first.spellObservedAtSeconds(), first.build(), first.stats()));
+        var sides = List.of(new GameSide(blue.side(), blue.teamId(), blue.bans(), participants), base.sides().get(1));
+        return new Game(base.seriesId(), base.number(), base.region(), base.locale(), base.seasonId(),
+                base.patchVariantId(), base.startedAt(), base.durationSeconds(), base.winner(), base.sourceUrl(),
+                base.sourceTimestampSeconds(), base.note(), sides, base.includeUnscoped());
+    }
+
+    /** The seats with the player of the first `count` taken away. */
+    private static List<Participant> withoutPlayers(List<Participant> seats, int count) {
+        var out = new ArrayList<Participant>();
+        for (var seat : seats) {
+            out.add(out.size() < count
+                    ? new Participant(null, seat.lane(), seat.hero(), seat.spell(), null, null,
+                            List.of(), List.of(), null)
+                    : seat);
+        }
+        return out;
     }
 
     @Test
@@ -1422,7 +1529,7 @@ class TournamentApiIntegrationTest {
         var draft = create("games", base);
         var row = "$[?(@.tournamentId == '%s')]".formatted(fixture.tournamentId());
         mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
-                .andExpect(jsonPath(row + ".result").value(0));
+                .andExpect(jsonPath(row + ".result").value(0.0));
 
         var finished = new Game(base.seriesId(), base.number(), base.region(), base.locale(), null, null, null, 1122,
                 Side.BLUE, null, null, base.note(), base.sides(), false, GameTimeline.EMPTY);
@@ -1430,8 +1537,8 @@ class TournamentApiIntegrationTest {
 
         mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
                 .andExpect(jsonPath(row + ".games").value(1))
-                .andExpect(jsonPath(row + ".result").value(1))
-                .andExpect(jsonPath(row + ".picks").value(1));
+                .andExpect(jsonPath(row + ".result").value(1.0))
+                .andExpect(jsonPath(row + ".picks").value(1.0));
     }
 
     @Test
@@ -1500,6 +1607,16 @@ class TournamentApiIntegrationTest {
                 .andExpect(jsonPath("$.items[0].lineup[0].lane").value("JUNGLE"));
         mvc.perform(authorized(get(ADMIN + "/teams/directory")).param("q", marker).param("country", "ZZ"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(authorized(get(ADMIN + "/teams/directory")).param("ids", id(rivals).toString()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.items[0].code").value(marker + "-rivals"));
+        mvc.perform(authorized(get(ADMIN + "/teams/directory")).param("q", marker).param("missing", "LOGO"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2));
+        mvc.perform(authorized(get(ADMIN + "/teams/directory")).param("missing", "NAME"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(authorized(get(ADMIN + "/players/directory")).param("ids", id(starter).toString()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.items[0].nickname").value(marker + " Starter"));
 
         mvc.perform(authorized(get(ADMIN + "/players/directory")).param("q", marker).param("sort", "NAME"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2))
@@ -1654,10 +1771,14 @@ class TournamentApiIntegrationTest {
     }
 
     private Fixture fixture() throws Exception {
+        return fixture(
+                new Tournament("event-" + UUID.randomUUID(), "Test tournament", "VN", 2026, null, null, null, null));
+    }
+
+    private Fixture fixture(Tournament event) throws Exception {
         var blue = create("teams", new Team("blue-" + UUID.randomUUID(), "Blue team", null, null, null));
         var red = create("teams", new Team("red-" + UUID.randomUUID(), "Red team", null, null, null));
-        var tournament = create("tournaments",
-                new Tournament("event-" + UUID.randomUUID(), "Test tournament", "VN", 2026, null, null, null, null));
+        var tournament = create("tournaments", event);
         UUID tournamentId = id(tournament);
         var series = create("series", new Series("series-" + UUID.randomUUID(), tournamentId, "Test series", null,
                 id(blue), id(red), 3, null, null, null));

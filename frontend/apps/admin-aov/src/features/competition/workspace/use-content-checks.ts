@@ -92,7 +92,7 @@ export function useContentChecks({
     of: (part) => checked.find((row) => row.part === part),
     totals: checkTotals(checked),
     blocked: !access.canPublish
-      ? "Chỉ người có quyền công bố mới đánh dấu được"
+      ? "Chỉ người có quyền xuất bản mới đánh dấu được"
       : dirty
         ? "Lưu bản nháp trước khi đánh dấu"
         : undefined,

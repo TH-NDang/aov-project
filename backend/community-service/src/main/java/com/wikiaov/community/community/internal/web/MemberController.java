@@ -47,13 +47,13 @@ class MemberController implements MemberApi {
     @Override
     @PostMapping(path = ApiPaths.ROOT + "/me/posts", version = "1")
     public Post writePost(@RequestBody OwnPost body) {
-        return posts.write(null, null, content(body), body.publish());
+        return posts.write(null, null, content(body), body.subjects(), body.publish());
     }
 
     @Override
     @PutMapping(path = ApiPaths.ROOT + "/me/posts/{id}", version = "1")
     public Post updatePost(@PathVariable UUID id, @RequestBody OwnPost body) {
-        return posts.write(id, body.version(), content(body), body.publish());
+        return posts.write(id, body.version(), content(body), body.subjects(), body.publish());
     }
 
     @Override

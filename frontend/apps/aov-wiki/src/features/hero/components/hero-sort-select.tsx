@@ -62,7 +62,12 @@ export function HeroSortSelect({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={6} className="wiki-hero-sort-menu" drawerTitle={title}>
         {sorts.map((value) => (
-          <DropdownMenuItem key={value} className="wiki-hero-sort-option" onSelect={() => onChange(value)}>
+          <DropdownMenuItem
+            key={value}
+            className="wiki-hero-sort-option"
+            data-chosen={value === sort ? "" : undefined}
+            onSelect={() => onChange(value)}
+          >
             <span className="wiki-hero-sort-option-name">
               <SortName sort={value} locale={locale} />
             </span>

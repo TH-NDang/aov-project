@@ -69,6 +69,7 @@ export const libraryListQuery = (filter: LibraryFilter) =>
 /**
  * What the hero's page shows of the library for one hero: the newest Shorts and videos, and apart from them the
  * channel's videos about the hero itself (spotlights, new hero videos) and its guides, which the newest ones can bury.
+ * Those two come whole for every hero so far, since the page sorts the old ones out of them.
  */
 export const libraryHeroQuery = (heroId: string, holderId?: string) =>
   queryOptions({
@@ -77,8 +78,8 @@ export const libraryHeroQuery = (heroId: string, holderId?: string) =>
       const [shorts, videos, spotlights, guides] = await Promise.all([
         communityGet<LibraryPage>(listPath({ form: "SHORT", heroId, holderId }, 0, 12), signal),
         communityGet<LibraryPage>(listPath({ form: "VIDEO", heroId, holderId }, 0, 8), signal),
-        communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "HERO", heroId, holderId }, 0, 4), signal),
-        communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "GUIDE", heroId, holderId }, 0, 8), signal),
+        communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "HERO", heroId, holderId }, 0, 12), signal),
+        communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "GUIDE", heroId, holderId }, 0, 24), signal),
       ])
       return { shorts, videos, spotlights, guides }
     },

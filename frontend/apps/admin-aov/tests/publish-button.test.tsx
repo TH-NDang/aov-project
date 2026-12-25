@@ -35,11 +35,10 @@ async function withButton(
           <PublishButton
             busy={false}
             publishing={false}
-            issues={[]}
-            unsaved={[]}
+            blockers={[]}
             failure=""
             onDismissFailure={() => calls.push("dismiss")}
-            onOpenSection={(key) => calls.push(`open:${key}`)}
+            onFix={({ key }) => calls.push(`fix:${key}`)}
             onPublish={() => calls.push("publish")}
             {...next}
           />
@@ -79,19 +78,26 @@ test("with nothing in the way, one click publishes and opens nothing", async () 
 test("a blocked click does not publish, and says what is missing and where to fix it", async () => {
   await withButton(
     {
-      issues: ["Bổ sung đánh giá có căn cứ."],
-      unsaved: [{ key: "PROFILE", label: "Thông tin" }],
+      blockers: [
+        { key: "OVERVIEW_RATINGS", message: "Bổ sung đánh giá có căn cứ." },
+        { key: "PATCH", message: "Xuất bản patch trước." },
+      ],
       patch: { to: "/game-configuration", code: "2026-10-30", canPublish: true },
     },
     async ({ document, click, trigger, calls }) => {
       await click(trigger())
       assert.equal(calls.includes("publish"), false)
       const shown = panel(document)!
-      assert.match(shown.textContent!, /Bổ sung đánh giá có căn cứ/)
+      assert.match(shown.textContent!, /Xuất bản patch trước/)
       assert.match(shown.textContent!, /Mở patch 2026-10-30/)
-      await click([...shown.querySelectorAll("button")].find((button) => button.textContent === "Mở Thông tin"))
-      assert.ok(calls.includes("open:PROFILE"))
-      assert.equal(panel(document), null, "the popover closes on the way to the section")
+      const fixes = [...shown.querySelectorAll("button")]
+      assert.deepEqual(
+        fixes.map((button) => button.textContent),
+        ["Bổ sung đánh giá có căn cứ."],
+      )
+      await click(fixes[0])
+      assert.ok(calls.includes("fix:OVERVIEW_RATINGS"))
+      assert.equal(panel(document), null, "the popover closes on the way to the part")
     },
   )
 })
@@ -103,9 +109,10 @@ test("a refusal from the server opens beside the button", async () => {
 })
 
 test("a blocked button stays clickable while a busy one does not", async () => {
-  await withButton({ issues: ["x"] }, async ({ trigger, rerender }) => {
+  const blockers = [{ key: "SKILLS" as const, message: "Thiếu chiêu." }]
+  await withButton({ blockers }, async ({ trigger, rerender }) => {
     assert.equal(trigger().disabled, false)
-    await rerender({ issues: ["x"], busy: true })
+    await rerender({ blockers, busy: true })
     assert.equal(trigger().disabled, true)
   })
 })

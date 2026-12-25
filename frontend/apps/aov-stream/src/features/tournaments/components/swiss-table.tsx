@@ -4,7 +4,7 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { calendarDaysBetween, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { EntityPageLink } from "../../../components/go-link"
 import { Glanced } from "../../../components/match-glance"
-import { PeekCorner, PeekHint } from "../../../components/peek-corner"
+import { PeekCorner } from "../../../components/peek-corner"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamName } from "../../../components/team-name"
@@ -21,6 +21,7 @@ import { useNow } from "../../../lib/use-now"
 import { MeetingsCrest } from "./meetings-crest"
 import { useCellFocus } from "./meetings-focus"
 import { stageAnchor } from "./standings-anchors"
+import { Tip } from "../../../components/stream-tip"
 import "./swiss-table.css"
 
 type Focus = ReturnType<ReturnType<typeof useCellFocus>["cell"]>
@@ -216,17 +217,23 @@ export function SwissTable({
                   data-first={first === index + 1 && index > 0 ? "" : undefined}
                 >
                   <td className="tn-swt-place">{first === last ? first : `${first}–${last}`}</td>
-                  <th scope="row" className="tn-swt-team" title={name}>
-                    <span className="tn-swt-who">
-                      <MeetingsCrest view={view} teamId={row.team} />
-                      <span>
-                        <EntityPageLink kind="TEAM" id={row.team} name={name} plain>
-                          <TeamName wide={name} compact={names.team(row.team)} />
-                        </EntityPageLink>
+                  <Tip label={name} cut>
+                    <th scope="row" className="tn-swt-team">
+                      <span className="tn-swt-who">
+                        <MeetingsCrest view={view} teamId={row.team} />
+                        <span>
+                          <EntityPageLink kind="TEAM" id={row.team} name={name} plain>
+                            <TeamName team={{ name, shortName: names.team(row.team) }} bare />
+                          </EntityPageLink>
+                        </span>
+                        {row.playing && (
+                          <Tip label={text("Đang đấu", "Playing now")}>
+                            <i className="tn-swt-live" />
+                          </Tip>
+                        )}
                       </span>
-                      {row.playing && <i className="tn-swt-live" title={text("Đang đấu", "Playing now")} />}
-                    </span>
-                  </th>
+                    </th>
+                  </Tip>
                   <td className="tn-swt-record">
                     <b>
                       {row.won}–{row.lost}
@@ -292,7 +299,6 @@ export function SwissTable({
           </i>
           {text("thua", "lost")}
         </span>
-        <PeekHint />
       </p>
     </div>
   )

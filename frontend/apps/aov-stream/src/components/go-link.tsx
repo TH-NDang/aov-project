@@ -1,6 +1,6 @@
-import type { ComponentProps, ReactNode } from "react"
+import type { ComponentProps, ReactElement, ReactNode } from "react"
 import { Link } from "react-router"
-import { useNameGlance } from "./name-glance"
+import { useNameGlance, type NameKind } from "./name-glance"
 import { StreamIcon } from "./stream-icon"
 import "./go-link.css"
 
@@ -10,6 +10,8 @@ type GoLinkProps = Omit<ComponentProps<"a">, "href" | "children"> & {
   plain?: boolean
   /** Inside a sentence, where an arrow would come between the name and its comma: a line under the name instead. */
   prose?: boolean
+  /** A heading that opens a page: a small chevron after the name says so, with no line under it. */
+  onward?: boolean
   children: ReactNode
 }
 
@@ -18,7 +20,15 @@ type GoLinkProps = Omit<ComponentProps<"a">, "href" | "children"> & {
  * takes the accent when pointed at; nothing comes between the name and the words after it. A whole address leads to
  * another site, the Wiki, and says so with a small arrow out.
  */
-export function GoLink({ to, plain = false, prose = false, className, children, ...link }: GoLinkProps) {
+export function GoLink({
+  to,
+  plain = false,
+  prose = false,
+  onward = false,
+  className,
+  children,
+  ...link
+}: GoLinkProps) {
   const props = {
     ...link,
     className: ["hub-go", prose && "hub-go-prose", className].filter(Boolean).join(" "),
@@ -34,6 +44,11 @@ export function GoLink({ to, plain = false, prose = false, className, children, 
   return (
     <Link {...props} to={to}>
       {children}
+      {onward && (
+        <span className="hub-go-onward" aria-hidden="true">
+          <StreamIcon name="chevronRight" size={14} />
+        </span>
+      )}
     </Link>
   )
 }
@@ -66,4 +81,22 @@ export function EntityPageLink({
     </GoLink>
   )
   return glance && !still ? glance(kind, id, link) : link
+}
+
+/**
+ * A team's logo or a player's photo beside their name, which shows them at a glance as the name does where the page
+ * offers it: pointed at on a wide screen, tapped on a phone. The name stays the way to their page.
+ */
+export function EntityPicture({
+  kind,
+  id,
+  children,
+}: {
+  kind: NameKind
+  id: string | null | undefined
+  /** The picture: one element that takes what the glance gives it, as `StreamImage` does. */
+  children: ReactElement
+}) {
+  const glance = useNameGlance()
+  return glance && id ? glance(kind, id, children) : children
 }

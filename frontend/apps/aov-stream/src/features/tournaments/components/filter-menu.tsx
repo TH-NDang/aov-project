@@ -3,6 +3,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/publ
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { useRestOpen } from "../../../lib/use-rest-open"
 import { ChipGroup } from "./chips"
 import type { FilterOption } from "./schedule-controls"
 import "./filter-menu.css"
@@ -65,9 +66,12 @@ export function FilterMenu({
   onReset,
   className,
   align = "end",
+  unit,
 }: {
   title: string
   groups: FilterGroup[]
+  /** What the number beside each choice counts, said once over them all. */
+  unit?: string
   /** How many results the filters leave, as the words on the button, such as a count of matches. */
   result: string
   onChange: Change
@@ -79,6 +83,7 @@ export function FilterMenu({
 }) {
   const { text } = useStreamLocale()
   const layout = usePageLayout()
+  const rest = useRestOpen()
   const count = chosen(groups).length
   const label = text("Lọc", "Filter")
   const reset = text("Xóa bộ lọc", "Clear filters")
@@ -94,12 +99,13 @@ export function FilterMenu({
         onReset={onReset}
         resultLabel={text(`Xem ${result}`, `Show ${result}`)}
       >
+        {unit && <p className="tn-filter-key">{unit}</p>}
         <Groups groups={groups} onChange={onChange} />
       </PublicFilterSheet>
     )
   return (
-    <Popover>
-      <PopoverTrigger asChild>
+    <Popover open={rest.open} onOpenChange={rest.onOpenChange}>
+      <PopoverTrigger asChild {...rest.trigger}>
         <button
           type="button"
           className={className ? `tn-filter-button ${className}` : "tn-filter-button"}
@@ -117,7 +123,13 @@ export function FilterMenu({
         sideOffset={8}
         collisionPadding={16}
         className="hub-popover tn-filter-panel"
+        {...rest.content}
+        onOpenAutoFocus={(event) => {
+          // The panel a resting mouse opened leaves the focus where it is.
+          if (rest.rested) event.preventDefault()
+        }}
       >
+        {unit && <p className="tn-filter-key">{unit}</p>}
         <Groups groups={groups} onChange={onChange} />
         <footer className="tn-filter-foot">
           <span>{result}</span>

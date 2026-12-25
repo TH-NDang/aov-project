@@ -1,80 +1,61 @@
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowUpRight, UsersRound } from "lucide-react"
+import { ArrowRight, UsersRound } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
-import { ThemedLogoImg } from "@/components/themed-logo-img"
-import { useTournamentAccess } from "@/features/esports/data/use-esports-data"
-import { pageApi, pageKeys } from "../api/page-api"
-import { Section } from "./profile-form-primitives"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { ThemedLogoImg } from "@/components/themed-logo-img"
+import { dateRange } from "@/features/esports/model/labels"
+import { pageApi, pageKeys } from "../api/page-api"
+import { profilePath } from "../model/profile-lists"
+import { Section } from "./profile-form-primitives"
 
-export function ProfileTeams({ pageId }: { pageId: string }) {
-  const access = useTournamentAccess()
-  const query = useQuery({
-    queryKey: pageKeys.teams(access.actorKey, pageId),
-    queryFn: () => pageApi.teams(pageId),
-  })
+/** The teams whose roster names this person, each a way to the roster that says so. Nothing while none does. */
+export function ProfileTeams({ pageId, actorKey }: { pageId: string; actorKey: string }) {
+  const query = useQuery({ queryKey: pageKeys.teams(actorKey, pageId), queryFn: () => pageApi.teams(pageId) })
+  if (query.isPending || query.data?.length === 0) return null
   return (
-    <Section
-      title="Đội tuyển liên kết"
-      icon={UsersRound}
-      description="Cập nhật từ danh sách thành viên của đội. Chỉnh sửa tại đội tuyển tương ứng."
-    >
-      {query.isPending && (
-        <p className="type-meta" role="status">
-          Đang tải đội tuyển…
-        </p>
-      )}
-      {query.isError && (
+    <Section title="Đội">
+      {query.isError ? (
         <p className="type-body text-destructive" role="alert">
           Chưa tải được đội tuyển.{" "}
           <Button type="button" variant="ghost" onClick={() => void query.refetch()}>
             Thử lại
           </Button>
         </p>
-      )}
-      {query.data?.length === 0 && (
-        <p className="type-meta">Chưa liên kết đội tuyển. Mở một đội và chọn hồ sơ này trong mục thành viên.</p>
-      )}
-      {!!query.data?.length && (
+      ) : (
         <div className="divide-y rounded-lg border">
-          {query.data.map((team, index) => (
-            <div key={`${team.teamPageId}:${index}`} className="flex items-center gap-3 p-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          {query.data.map(({ teamPageId, teamName, teamAvatarUrl, member }, index) => (
+            <Link
+              key={`${teamPageId}:${index}`}
+              to={profilePath("TEAM", teamPageId, new URLSearchParams({ tab: "roster" }))}
+              className="flex items-center gap-3 px-3 py-2 hover:bg-muted/50"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center text-muted-foreground">
                 <ThemedLogoImg
-                  url={team.teamAvatarUrl}
+                  url={teamAvatarUrl}
                   className="size-full object-contain"
                   fallback={<UsersRound className="size-5" />}
                 />
               </span>
-              <div className="min-w-0 flex-1">
-                <p className="type-body">{team.teamName}</p>
-                <p className="type-meta">
+              <span className="min-w-0 flex-1">
+                <span className="type-body block truncate">{teamName}</span>
+                <span className="type-meta block">
                   <MetaFacts
                     look="chips"
-                    facts={[team.member.role, ...(team.member.status ?? "").split(" · ")].map(
-                      (value, at) => !!value && { key: `${at}`, value },
-                    )}
+                    facts={[
+                      ...[member.role, ...(member.status ?? "").split(" · ")].map(
+                        (value, at) => !!value && { key: `${at}`, value },
+                      ),
+                      (member.startsOn || member.endsOn) && {
+                        key: "days",
+                        value: dateRange(member.startsOn ?? undefined, member.endsOn ?? undefined),
+                      },
+                    ]}
                   />
-                </p>
-                {(team.member.startsOn || team.member.endsOn) && (
-                  <p className="type-meta">
-                    {team.member.startsOn || "Chưa rõ ngày"} → {team.member.endsOn || "Chưa ghi nhận kết thúc"}
-                  </p>
-                )}
-              </div>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button asChild variant="ghost" size="icon" aria-label={`Sửa thành viên tại ${team.teamName}`}>
-                    <Link to={`/pages/${team.teamPageId}?tab=roster`}>
-                      <ArrowUpRight className="size-4" />
-                    </Link>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Sửa tại {team.teamName}</TooltipContent>
-              </Tooltip>
-            </div>
+                </span>
+              </span>
+              <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+            </Link>
           ))}
         </div>
       )}

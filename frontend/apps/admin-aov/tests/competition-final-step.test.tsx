@@ -89,7 +89,7 @@ test("what is missing is said beside the result", async () => {
   const needs = document.querySelector('[aria-label="Những gì bước này cần"]')
   assert.deepEqual(
     [...needs!.querySelectorAll("li")].map((item) => item.textContent),
-    ["Kết quả khớp các trận", "4 gợi ý chưa điền", "Chưa có giải thưởng"],
+    ["Kết quả khớp các trận", "4 thứ hạng gợi ý chưa điền", "Chưa có giải thưởng"],
   )
 })
 

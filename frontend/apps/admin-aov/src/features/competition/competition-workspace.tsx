@@ -14,7 +14,7 @@ import { RegistryEditor } from "@/features/tournaments/components/registry-edito
 import { tournamentApi, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { partDefaults, type EventFamily } from "@/features/tournaments/model/tournament-parts"
 import { competitionApi, competitionKeys } from "./competition-api"
-import { EventPartTabs } from "./workspace/event-parts"
+import { EventPartLinks } from "./workspace/event-parts"
 import { finalCheckState, finalOutcome, finalStateText } from "./workspace/final-state"
 import { FinalStep } from "./workspace/final-step"
 import {
@@ -52,7 +52,9 @@ import { useRosterPlayers } from "./workspace/use-roster-players"
 import { ENTRY_STATUS_LABELS } from "./peek/peek-model"
 import { backFromState } from "./peek/peek-model"
 import { PeekWorldProvider, type PeekWorld } from "./peek/peek-world"
+import { useWaitingWork } from "./workspace/use-waiting-work"
 import { useWorkspaceKeys } from "./workspace/use-workspace-keys"
+import { WaitingStrip } from "./workspace/waiting-strip"
 import { WorkspaceHeader, WorkspaceToolbar } from "./workspace/workspace-header"
 import { WorkspaceTabs, type TabState } from "./workspace/workspace-tabs"
 import { draftChanges } from "./model/plan-draft"
@@ -257,11 +259,11 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
       setDraftVersion(value.version)
       setNotice(
         action === "publish"
-          ? "Đã công bố."
+          ? "Đã xuất bản giải."
           : action === "withdraw"
-            ? "Đã gỡ khỏi trang công khai."
+            ? "Đã ngừng xuất bản giải."
             : action === "materialize"
-              ? "Đã mở nhập kết quả cho các cặp đã xác định."
+              ? "Đã tạo trận cho các cặp đủ hai đội."
               : "Đã lưu bản nháp.",
       )
       client.setQueryData(competitionKeys.plan(access.actorKey, entry.id), value)
@@ -353,10 +355,16 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
     keep,
     openCopy: (parts) => setCopying({ parts }),
     run: (action) => mutate.mutate(action),
+    openMatches: async () => {
+      const opened = await mutate.mutateAsync("materialize")
+      // A step of something else, which says itself how it went.
+      setNotice("")
+      return opened
+    },
     verification,
   }
   const found = useDataIssues(ws, tournament.data)
-  const waiting = found.checking ? undefined : found.issues.length + checks.filter((row) => row.state === "todo").length
+  const work = useWaitingWork(ws, found, checks, tournament.data)
   const rosterPlayers = useRosterPlayers(entry.id, access.actorKey, !!rosters.data?.length)
   const world: PeekWorld = {
     actorKey: access.actorKey,
@@ -395,11 +403,11 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
         ...(pending.length > 6 ? [`và ${pending.length - 6} thay đổi khác`] : []),
       ]
       const confirmed = await confirmAction({
-        title: "Cập nhật bản công bố?",
+        title: "Xuất bản lại giải?",
         description: lines.length
           ? `Trang công khai sẽ đổi: ${lines.join("; ")}.`
           : "Trang công khai sẽ được chụp lại từ bản nháp hiện tại.",
-        confirmLabel: "Cập nhật",
+        confirmLabel: "Xuất bản lại",
       })
       if (!confirmed) return
     }
@@ -407,9 +415,9 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
   }
   const withdraw = async () => {
     const confirmed = await confirmAction({
-      title: "Gỡ giải khỏi trang công khai?",
-      description: "Người xem sẽ không còn thấy giải này cho tới khi bạn công bố lại. Bản nháp được giữ nguyên.",
-      confirmLabel: "Gỡ khỏi trang công khai",
+      title: "Ngừng xuất bản giải?",
+      description: "Người xem sẽ không còn thấy giải này cho tới khi bạn xuất bản lại. Bản nháp được giữ nguyên.",
+      confirmLabel: "Ngừng xuất bản",
     })
     if (confirmed) mutate.mutate("withdraw")
   }
@@ -462,7 +470,6 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
       notice={notice}
       changes={changes}
       pending={pending.length}
-      waiting={waiting}
       canUndo={draft.canUndo}
       canRedo={draft.canRedo}
       actions={{
@@ -484,6 +491,7 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
       <WorkspaceHeader
         entry={entry}
         actions={inHeader && toolbar}
+        parts={<EventPartLinks family={family} currentId={entry.id} />}
         back={
           cameFrom ??
           (isPart
@@ -491,10 +499,10 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
             : { label: "danh sách giải", to: "/tournaments" })
         }
       />
-      <EventPartTabs family={family} currentId={entry.id} />
       <WorkspaceTabs tab={STEP_TABS[step]} states={states} onTab={(id) => go(id)}>
         {!inHeader && toolbar}
       </WorkspaceTabs>
+      {access.canWrite && <WaitingStrip ws={ws} work={work} />}
       {mutate.error && <LoadError error={mutate.error} onRetry={() => mutate.reset()} />}
       <PeekWorldProvider value={world}>
         <div className="min-w-0">
@@ -519,10 +527,9 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
           {checking && (
             <PublishSheet
               ws={ws}
-              record={tournament.data}
-              found={found}
-              checks={checks}
+              work={work}
               pending={pending}
+              upToDate={!!entry.publishedAt && published.isSuccess && !pending.length && !dirty}
               onPublish={() => void publish()}
               onWithdraw={() => void withdraw()}
               onClose={closeCheck}

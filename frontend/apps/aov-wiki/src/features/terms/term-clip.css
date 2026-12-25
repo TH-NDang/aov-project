@@ -1,0 +1,84 @@
+/* The clip on a term's card: the picture is the button that opens it large, with what it shows under it. */
+.wiki-term-clip {
+  display: grid;
+  gap: 10px;
+}
+.wiki-term-clip-open {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--aov-radius-control);
+  cursor: zoom-in;
+}
+.wiki-term-clip-open:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+/*
+ * What pressing the picture does: play the clip, or enlarge the one that plays already. On the line between the two
+ * pictures of a comparison it covers neither; on a single picture it keeps to the corner where the clips show only
+ * ground. It is the bare icon, and its dark edge keeps it readable on bright ground.
+ */
+.wiki-term-clip-mark {
+  position: absolute;
+  inset: 0;
+  width: 22px;
+  height: 22px;
+  margin: auto;
+  color: #fff;
+  filter: drop-shadow(0 0 1px rgb(10 14 20)) drop-shadow(0 0 3px rgb(10 14 20 / 80%));
+  transition: transform 150ms ease-out;
+}
+.wiki-term-clip[data-single] .wiki-term-clip-mark {
+  margin: 8px auto auto 8px;
+}
+/* Filled, so the line between two pictures does not run through the play mark. */
+.wiki-term-clip-mark[data-still] > svg {
+  fill: currentColor;
+}
+/* Under the pointer the picture is framed and its mark grows. The frame lies over the clip, so nothing moves. */
+@media (hover: hover) {
+  .wiki-term-clip-open:hover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--wiki-edge-bright);
+    border-radius: inherit;
+  }
+  .wiki-term-clip-open:hover .wiki-term-clip-mark {
+    transform: scale(1.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-term-clip-mark {
+    transition: none;
+  }
+}
+/* A comparison: each caption stands under its half of the picture. */
+.wiki-term-clip > figcaption {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+/* A single picture is as tall as a comparison when its caption stands beside it. */
+.wiki-term-clip[data-single] {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 14px;
+}
+.wiki-term-clip[data-single] > figcaption {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+/* On a phone the picture runs to the card's edges, since each half of it is narrow already. */
+@media (max-width: 899.98px) {
+  .wiki-term-clip-open {
+    width: auto;
+    margin-inline: -16px;
+    border-radius: 0;
+  }
+  .wiki-term-clip[data-single] > .wiki-term-clip-open {
+    margin-right: 0;
+    border-radius: 0 var(--aov-radius-control) var(--aov-radius-control) 0;
+  }
+}

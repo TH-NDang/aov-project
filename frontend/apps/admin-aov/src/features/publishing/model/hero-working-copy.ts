@@ -3,7 +3,8 @@ import { sameDraftValue } from "@/app/drafts/draft-store"
 import { reconcileDraft } from "@/app/drafts/draft-merge"
 import { SECTIONS, type Content, type Section } from "@/lib/hero-types"
 
-export type HeroWorkingCopy = { content: Content; notes: Partial<Record<Section | "PROFILE_LORE", string>> }
+/** A hero as edited on this device, with the note its next version will carry. */
+export type HeroWorkingCopy = { content: Content; notes: { HERO?: string } }
 const text = z.string()
 const nullableText = text.nullable()
 const number = z.union([z.number(), z.nan()])
@@ -109,7 +110,13 @@ const contentSchema = z.object({
           portraitAssetId: nullableText.optional(),
           images: imageOptions.optional(),
           rarityCode: nullableText,
-          translations: z.array(translation.extend({ description: nullableText, acquisitionNote: nullableText })),
+          translations: z.array(
+            translation.extend({
+              description: nullableText,
+              acquisitionNote: nullableText,
+              translatedFrom: nullableText.optional(),
+            }),
+          ),
         }),
       ),
       sources: z.array(source),
@@ -125,7 +132,8 @@ const contentSchema = z.object({
 })
 export const heroWorkingSchema = z.object({
   content: contentSchema,
-  notes: z.partialRecord(z.enum([...SECTIONS.map(([key]) => key), "PROFILE_LORE"]), z.string()),
+  // Notes used to be kept for each part; an older copy still reads, without them.
+  notes: z.object({ HERO: z.string().optional() }),
 }) as unknown as z.ZodType<HeroWorkingCopy>
 
 export const emptyHeroContent: Content = {

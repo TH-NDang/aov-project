@@ -1,14 +1,14 @@
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import { Plus, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { fixedCodes, named } from "../guide-codes"
 import { type Unit, type Trait, type SectionProps, COST_COLOR, swapAt, duplicateAt, renameTrait } from "./guide-model"
 import { FormBlock, Segmented, IconUpload, RichField, Thumb } from "./guide-fields"
-import { MasterDetail, DetailHeader } from "./master-detail"
+import { MasterDetail, DetailHeader, useEntry } from "./master-detail"
 
 export function TraitsSection({ content, saved, setContent, image, upload }: SectionProps) {
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useEntry()
   const fixed = fixedCodes(saved, content)
   const trait = content.traits[selected]
   const update = (next: Trait) => setContent({ ...content, traits: swapAt(content.traits, selected, next) })
@@ -75,7 +75,7 @@ export function TraitsSection({ content, saved, setContent, image, upload }: Sec
               setSelected(0)
             }}
           />
-          <FormBlock title="Thông tin">
+          <FormBlock>
             <div className="flex flex-wrap items-end gap-3">
               <label className="grid min-w-48 flex-1 gap-1">
                 <span className="type-label">Tên</span>

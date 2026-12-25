@@ -9,6 +9,7 @@ import { MatchStatus } from "./match-card"
 import { PageMark, ProfileMark } from "./page-mark"
 import { PlayerMark } from "./player-mark"
 import { RegionMark } from "./region-mark"
+import { StoredPicture } from "./stored-picture"
 import { StreamIcon, type StreamIconName } from "./stream-icon"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
@@ -16,6 +17,7 @@ import { WIKI_URL } from "./stream-shell"
 import { competitionStatus } from "../lib/competition-model"
 import { pageRoleOf } from "../lib/people-lists"
 import { videoThumbnail } from "../lib/post-media-model"
+import { usePagePictures } from "../lib/page-pictures"
 import { markMatch } from "../lib/search-model"
 import type { SearchShortcutTarget } from "../lib/search-shortcuts"
 import { shortCompetitionName } from "../lib/season-name"
@@ -252,14 +254,14 @@ function SuggestionMeta({ suggestion, named }: { suggestion: Suggestion; named?:
 }
 
 /** The picture a card washes its back with: the logo, blurred, or for those without one the colour of the name. */
-function washOf(suggestion: Suggestion) {
+function washOf(suggestion: Suggestion, pageAvatar: string | null) {
   switch (suggestion.kind) {
     case "TEAM":
       return suggestion.item.imageUrl || suggestion.item.imageDarkUrl
     case "COMPETITION":
       return suggestion.entry.content.tournament.logoUrl || suggestion.entry.content.tournament.logoDarkUrl
     case "PAGE":
-      return suggestion.profile.content?.avatarUrl
+      return pageAvatar
     case "POST":
     case "MATCH":
     case "SHORTCUT":
@@ -286,7 +288,8 @@ function TopMatch({
   onHover,
 }: { suggestion: Suggestion; search: string } & OptionProps) {
   const { text } = useStreamLocale()
-  const wash = washOf(suggestion)
+  const page = usePagePictures(suggestion.kind === "PAGE" ? suggestion.profile : null)
+  const wash = washOf(suggestion, page.avatarUrl)
   const kind = suggestion.kind === "PAGE" ? suggestion.profile.kind : suggestion.kind
   const role = suggestion.kind === "PAGE" ? pageRoleOf(suggestion.profile) : null
   const kindName =
@@ -312,14 +315,14 @@ function TopMatch({
       onClick={onPick}
       onMouseEnter={onHover}
     >
-      {wash && <img className="hub-top-match-wash" src={wash} alt="" aria-hidden="true" />}
+      {wash && <StoredPicture className="hub-top-match-wash" src={wash} alt="" aria-hidden="true" />}
       <span className="hub-top-match-mark">
         <SuggestionMark suggestion={suggestion} size={60} />
       </span>
       <span className="hub-top-match-text">
         <small>{kindName}</small>
         <strong>
-          <Marked name={suggestion.name} search={search} />
+          <SuggestionName suggestion={suggestion} search={search} />
         </strong>
         <span className="hub-match-meta">
           <SuggestionMeta suggestion={suggestion} />
@@ -376,6 +379,12 @@ function ShortcutRow({
   )
 }
 
+/** The name a suggestion shows: a competition's in the words of the reader, which a search finds it by too. */
+function SuggestionName({ suggestion: { kind, name }, search }: { suggestion: Suggestion; search: string }) {
+  const { eventName } = useStreamLocale()
+  return <Marked name={kind === "COMPETITION" ? eventName(name) : name} search={search} />
+}
+
 function MatchRow({
   suggestion,
   search,
@@ -413,7 +422,7 @@ function MatchRow({
       </span>
       <span className="hub-match-text">
         <strong>
-          <Marked name={suggestion.name} search={search} />
+          <SuggestionName suggestion={suggestion} search={search} />
         </strong>
         <span className="hub-match-meta">
           <SuggestionMeta suggestion={suggestion} named={named} />

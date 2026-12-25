@@ -1,6 +1,7 @@
 package com.wikiaov.hero.internal.release.persistence;
 
 import com.wikiaov.hero.internal.release.persistence.entity.HeroRelease;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +16,14 @@ public interface HeroReleaseRepository extends JpaRepository<HeroRelease, UUID> 
 
     List<HeroRelease> findByHeroIdInAndRegionCode(Collection<UUID> heroIds, String regionCode);
 
+    /** The markets where each skin of these heroes was out by {@code day}. */
+    @Query("""
+            SELECT r.heroId AS heroId, r.skinKey AS skinKey, r.regionCode AS regionCode
+            FROM HeroRelease r
+            WHERE r.heroId IN :heroIds AND r.skinKey IS NOT NULL AND r.releasedOn <= :day
+            """)
+    List<ReleasedSkin> findReleasedSkins(@Param("heroIds") Collection<UUID> heroIds, @Param("day") LocalDate day);
+
     /** Every release of one market. */
     List<HeroRelease> findByRegionCode(String regionCode);
 
@@ -25,4 +34,13 @@ public interface HeroReleaseRepository extends JpaRepository<HeroRelease, UUID> 
     Optional<HeroRelease> findHeroRelease(@Param("heroId") UUID heroId, @Param("region") String region);
 
     Optional<HeroRelease> findByHeroIdAndSkinKeyAndRegionCode(UUID heroId, String skinKey, String regionCode);
+
+    /** A skin that came out in a market. */
+    interface ReleasedSkin {
+        UUID getHeroId();
+
+        String getSkinKey();
+
+        String getRegionCode();
+    }
 }

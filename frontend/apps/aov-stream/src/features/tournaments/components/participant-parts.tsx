@@ -9,6 +9,8 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { partTitle } from "../../../lib/event-families"
 import type { TitleEntry } from "../../../lib/title-model"
 import "./participant-parts.css"
+import { CompetitionName } from "../../../components/competition-name"
+import { Tip } from "../../../components/stream-tip"
 
 /** A titled part of a team's or a player's page. */
 export function Part({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
@@ -64,7 +66,7 @@ export function SeasonLine({
   main?: CompetitionView
   children?: ReactNode
 }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { tournament } = view.content
   return (
     <li className="pt-season" data-placeless={place === undefined || undefined} data-part={main ? "" : undefined}>
@@ -91,9 +93,11 @@ export function SeasonLine({
         />
       )}
       <span className="pt-season-name">
-        <Link to={`/competitions/${view.id}`} title={main ? tournament.name : undefined}>
-          {main ? partTitle(view, main) : tournament.name}
-        </Link>
+        <Tip label={tournament.name} cut>
+          <Link to={`/competitions/${view.id}`}>
+            {main ? eventName(partTitle(view, main)) : <CompetitionName view={view} />}
+          </Link>
+        </Tip>
         <small>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</small>
       </span>
       {children && <span className="pt-season-more">{children}</span>}

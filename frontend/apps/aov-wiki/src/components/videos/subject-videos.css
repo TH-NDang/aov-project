@@ -200,7 +200,7 @@
   color: var(--aov-text-soft);
 }
 .wiki-video-patch {
-  color: var(--aov-accent);
+  color: var(--aov-text-soft);
 }
 .wiki-video-note {
   font: var(--wiki-type-meta);
@@ -304,7 +304,7 @@
   cursor: pointer;
 }
 .wiki-videos-more:is(:hover, :focus-visible) {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
 }
 @container videos (max-width: 599.98px) {
   .wiki-videos-more {
@@ -342,11 +342,8 @@
 .wiki-skin-videos ul {
   display: grid;
   gap: 6px;
-  max-height: 140px;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   list-style: none;
 }
 .wiki-skin-videos li > :is(button, a) {
@@ -382,11 +379,6 @@
 }
 .wiki-skin-videos .wiki-video-title {
   font: var(--wiki-type-meta);
-}
-.wiki-skin-preview-image .wiki-video-frame {
-  position: relative;
-  max-height: 100%;
-  border-radius: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

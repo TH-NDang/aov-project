@@ -141,7 +141,21 @@ test("engages, cooldown resets, summons and form changes are read from the skill
   assert.ok(codes("Lao tới vị trí chỉ định và hất tung những kẻ địch trúng chiêu 1 giây.").includes("ENGAGE"))
   assert.ok(!codes("Lao tới vị trí chỉ định và làm choáng mục tiêu 1 giây.").includes("ENGAGE"), "One target")
   assert.ok(codes("Khi hạ gục tướng địch, hồi chiêu của chiêu này được làm mới.").includes("COOLDOWN_RESET"))
-  assert.ok(!codes("Đánh trúng tướng địch sẽ làm mới chiêu 2.").includes("COOLDOWN_RESET"), "No takedown")
+  for (const text of [
+    "Đánh trúng tướng địch sẽ làm mới chiêu 2.",
+    "Hạ hoặc phụ sẽ lập tức làm mới thời gian hồi tất cả các chiêu.",
+    "Trúng tướng địch thì lập tức được hồi chiêu Dơi địa ngục.",
+    "Nếu tướng địch chết trước khi bị đánh trúng vậy chiêu này sẽ được giảm 80% thời gian hồi chiêu.",
+    "Nếu tất cả mục tiêu đều bị hạ gục thì sẽ được giảm hồi chiêu này 70%.",
+  ])
+    assert.ok(codes(text).includes("COOLDOWN_RESET"), text)
+  for (const text of [
+    "Khi mục tiêu bị hạ sẽ được hoàn lại 40% thời gian hồi chiêu 2.",
+    "Khi kết thúc sẽ nhảy ra khỏi mặt nước và hoàn lại 50% thời gian hồi chiêu.",
+    "Hiệu ứng này sẽ được làm mới vào lúc hồi chiêu cuối.",
+    "Nhận 20% giảm hồi chiêu.",
+  ])
+    assert.ok(!codes(text).includes("COOLDOWN_RESET"), text)
   assert.ok(codes("Triệu hồi 2 phân thân chiến đấu cùng bản thân.").includes("SUMMON"))
   assert.ok(codes("Bản thân hóa thân thành rồng, tăng 20% tốc chạy.").includes("FORM_SHIFT"))
   assert.ok(!codes("Biến hình kẻ địch thành gà trong 1 giây.").includes("FORM_SHIFT"), "Turning an enemy is control")
@@ -259,7 +273,6 @@ const ranking: HeroRankingReading = {
   entry: {
     heroId: "h",
     heroCode: "test",
-    tier: "T1",
     winRate: 51.2,
     pickRate: 3,
     banRate: 1,
@@ -268,7 +281,6 @@ const ranking: HeroRankingReading = {
       { metric: "KILLS", value: 1.2, rank: 120, of: 128 },
       { metric: "ASSISTS", value: 4, rank: 60, of: 128 },
     ],
-    counters: [],
   },
 }
 
@@ -383,9 +395,8 @@ const content = (traits: Trait[]): Content => ({
   MEDIA_BINDINGS: null,
 })
 
-test("the evaluation shows saved traits and written notes, and its pencils wait for a draft", async () => {
+test("the evaluation shows saved traits and written notes", async () => {
   const view = await createView()
-  let asked = 0
   try {
     await view.render((HeroEvaluation) => (
       <HeroEvaluation
@@ -396,8 +407,6 @@ test("the evaluation shows saved traits and written notes, and its pencils wait 
         locale="vi-VN"
         editable={false}
         busy={false}
-        locked={false}
-        onNeedsDraft={() => asked++}
       />
     ))
     const text = view.document.body.textContent ?? ""
@@ -408,35 +417,52 @@ test("the evaluation shows saved traits and written notes, and its pencils wait 
     assert.ok(items.includes("Gây nhiều sát thương."), "Each line of a note reads as one point")
     assert.match(text, /Chưa viết: Điểm yếu, Cách khắc chế\./, "Notes not written yet are named under the cards")
     assert.match(text, /Chưa có bảng đấu hạng đã xác nhận/)
-
-    const pencil = view.document.querySelector<HTMLButtonElement>('button[aria-label^="Chỉnh sửa đặc điểm"]')!
-    assert.match(pencil.getAttribute("aria-label")!, /tạo bản nháp trước/)
-    await act(async () => pencil.click())
-    assert.equal(asked, 1, "A published version asks for a draft instead of opening the editor")
+    assert.equal(view.document.querySelector('button[aria-label^="Chỉnh sửa đặc điểm"]'), null)
   } finally {
     await view.close()
   }
 })
 
-test("the evaluation shows the ranked figures as the Wiki's card, with the heroes it beats linked here", async () => {
-  const view = await createView({
-    ...ranking,
-    entry: {
-      ...ranking.entry!,
-      counters: [
-        { heroId: "zuka-id", heroCode: "zuka" },
-        { heroId: null, heroCode: "nobody" },
-      ],
-    },
-  })
+test("the traits' pencil asks for a draft and opens the editor only once there is one", async () => {
+  const view = await createView()
+  let made = false
+  let asked = 0
   try {
     await view.render((HeroEvaluation) => (
-      <HeroEvaluation heroId="hero" content={content([])} locale="vi-VN" editable={false} busy={false} locked={false} />
+      <HeroEvaluation
+        heroId="hero"
+        content={content([])}
+        locale="vi-VN"
+        editable
+        busy={false}
+        onPrepareDraft={async () => {
+          asked++
+          return made
+        }}
+      />
+    ))
+    const pencil = () => view.document.querySelector<HTMLButtonElement>('button[aria-label="Chỉnh sửa đặc điểm"]')!
+    const editing = () => /Lưu đặc điểm/.test(view.document.body.textContent ?? "")
+    await act(async () => pencil().click())
+    assert.deepEqual([asked, editing()], [1, false])
+    made = true
+    await act(async () => pencil().click())
+    assert.deepEqual([asked, editing()], [2, true])
+  } finally {
+    await view.close()
+  }
+})
+
+test("the evaluation shows the ranked figures as the game's board gives them, with where they come from", async () => {
+  const view = await createView(ranking)
+  try {
+    await view.render((HeroEvaluation) => (
+      <HeroEvaluation heroId="hero" content={content([])} locale="vi-VN" editable={false} busy={false} />
     ))
     const card = view.document.querySelector('article[aria-label="Số liệu đấu hạng"]')!
     const terms = [...card.querySelectorAll("dl > div")].map((row) => row.textContent)
     assert.deepEqual(terms, [
-      "Hạng sức mạnhT1",
+      "TierT3",
       "Tỷ lệ thắng51,2%",
       "Tỷ lệ chọn3%",
       "Tỷ lệ cấm1%",
@@ -444,10 +470,6 @@ test("the evaluation shows the ranked figures as the Wiki's card, with the heroe
       "Hạ gục1,2hạng 120/128",
       "Hỗ trợ4hạng 60/128",
     ])
-    const zuka = card.querySelector<HTMLAnchorElement>('a[href="/hero/zuka-id"]')!
-    assert.equal(zuka.textContent, "ZZuka", "A hero with no face shows its initial")
-    assert.equal(card.querySelector("a[href$='nobody']"), null, "A hero the board could not match is not a link")
-    assert.match(card.textContent ?? "", /nobody/)
     assert.match(card.textContent ?? "", /Đấu hạng Tinh anh.*Máy chủ Việt Nam.*Chụp ngày 11\/11\/2026/)
   } finally {
     await view.close()
@@ -473,7 +495,6 @@ test("a trait lists each skill once with the note on it, and a skill opens in th
         locale="vi-VN"
         editable={false}
         busy={false}
-        locked={false}
         onOpenSkill={(skillKey) => opened.push(skillKey)}
       />
     ))
@@ -513,7 +534,6 @@ test("checking a suggested trait fills in its skills and detail, and only change
         locale="vi-VN"
         editable
         busy={false}
-        locked={false}
       />
     ))
     assert.match(view.document.body.textContent ?? "", /gợi ý 4 đặc điểm/)

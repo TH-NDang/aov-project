@@ -7,13 +7,13 @@ import {
   type CommunityProfile,
 } from "@aov/community-contracts"
 import { profileKindEnglish } from "../../../components/community-ui"
-import { OfficialName } from "../../../components/official-name"
 import { PageHead } from "../../../components/page-head"
 import { ProfileMark } from "../../../components/page-mark"
-import { useSections, type Place } from "../../../components/place-trail"
+import type { Place } from "../../../components/place-trail"
 import type { StageLight } from "../../../components/stage"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { FEED_PAGES_PATH, profileListPath } from "../../../lib/people-lists"
+import { nameTag } from "../../../lib/name-tag"
+import { CHANNELS_PATH, PEOPLE_PLACE, profileListPath } from "../../../lib/people-lists"
 import "./community.css"
 
 /**
@@ -24,23 +24,23 @@ export function ProfileHead({
   profile,
   mark,
   lights,
-  places,
+  up,
   ...head
 }: {
   profile: CommunityProfile
   mark?: ComponentProps<typeof PageHead>["mark"]
   lights?: StageLight[]
-  places?: Place[]
+  up?: Place
 } & Omit<
   ComponentProps<typeof PageHead>,
-  "tint" | "lights" | "coverUrl" | "mark" | "smallMark" | "live" | "name" | "title" | "places"
+  "tint" | "lights" | "coverUrl" | "mark" | "smallMark" | "live" | "official" | "title" | "tag" | "up"
 >) {
   const { text } = useStreamLocale()
-  const { tournaments, feed } = useSections()
   const listed = profileListPath(profile)
-  const underFeed = listed === FEED_PAGES_PATH
+  const underFeed = listed === CHANNELS_PATH
+  const list = PEOPLE_PLACE.find((entry) => entry.path === listed)
   const compact = usePageLayout() === "compact"
-  const { name, avatarUrl, coverUrl } = profile.content!
+  const { name, shortName, avatarUrl, coverUrl } = profile.content!
   const own: StageLight[] = coverUrl
     ? [{ src: coverUrl, at: "center" }]
     : isIndividualProfile(profile.kind)
@@ -49,23 +49,25 @@ export function ProfileHead({
   return (
     <PageHead
       {...head}
-      places={
-        places ??
-        (underFeed
-          ? [feed, { to: listed, name: text("Trang", "Pages") }]
-          : [
-              tournaments,
-              { to: listed, name: text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind]) },
-            ])
+      up={
+        up ?? {
+          to: listed,
+          name: underFeed
+            ? text("Trang", "Pages")
+            : list
+              ? text(...list.name)
+              : text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind]),
+        }
       }
       title={name}
+      tag={profile.kind === "TEAM" ? nameTag(name, shortName) : null}
       smallMark={<ProfileMark profile={profile} size={28} />}
       tint={name}
       lights={lights ?? own}
       coverUrl={coverUrl}
       mark={mark || <ProfileMark profile={profile} size={compact ? 76 : 104} />}
       live={!!profile.live}
-      name={<OfficialName name={name} official={profile.represented && isCommunityProfile(profile.kind)} />}
+      official={profile.represented && isCommunityProfile(profile.kind)}
     />
   )
 }

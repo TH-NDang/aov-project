@@ -1,0 +1,105 @@
+/*
+ * The items of a build by kind (usual-items.tsx): a row per kind with its name beside it, the items of no group
+ * numbered in their usual order, a lesser item joined to the one it becomes by an arrow.
+ */
+.tn-usual {
+  display: grid;
+  gap: 12px;
+}
+.tn-usual-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.tn-usual-row > p {
+  margin: 10px 0 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.tn-usual-row > div {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 8px;
+}
+.tn-usual-row ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A numbered item of the order: its number over it. */
+.tn-usual-step {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.tn-usual-at {
+  display: inline-flex;
+  min-width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--hub-text) 10%, transparent);
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tn-usual-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tn-usual-pair > svg {
+  margin-bottom: 20px;
+  color: var(--hub-muted);
+}
+.tn-usual-cell {
+  --reference-size: 36px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  /* Room inside the ring the card draws while it stands, taken back outside so the row keeps its spacing. */
+  margin: -4px;
+  padding: 4px;
+  border-radius: var(--hub-radius-sm);
+}
+.tn-usual-cell[data-from] {
+  --reference-size: 28px;
+}
+/* A part built in few of the games steps back. */
+.tn-usual-cell[data-rare] {
+  opacity: 0.55;
+}
+.tn-usual-count {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tn-usual-count > b {
+  color: var(--hub-text);
+  font-weight: 600;
+}
+@media (max-width: 899.98px) {
+  .tn-usual-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .tn-usual-row > p {
+    margin: 0;
+  }
+  .tn-usual-row ol {
+    gap: 10px 14px;
+  }
+}

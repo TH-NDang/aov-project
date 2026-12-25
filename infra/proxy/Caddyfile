@@ -108,9 +108,43 @@ http://127.0.0.1:2020 {
 		}
 	}
 
-	# Per-client limits on credential and form endpoints (ADR-007). Reading the wiki is not limited here, and neither is
-	# the token endpoint: public clients have no password grant, and silent sign-in calls it on every page load.
+	# Nothing sent here is large: pictures and videos go straight to R2. Staff send the most: a picture for the match
+	# recorder to read (8 MB at most, ADR-045) and imports of a whole season. A longer body is answered with 413.
+	@staff_body path_regexp ^/api/[^/]+/[^/]+/admin/
+	request_body @staff_body {
+		max_size 20MB
+	}
+	@visitor_body not path_regexp ^/api/[^/]+/[^/]+/admin/
+	request_body @visitor_body {
+		max_size 1MB
+	}
+
+	# Per-client limits (ADR-007, and the addendum of 24/12/2026 to ADR-021 for reading). The token endpoint has none:
+	# public clients have no password grant, and silent sign-in calls it on every page load.
 	rate_limit {
+		# Reading, so that one machine cannot keep the services busy. A home page opened for the first time reads the API
+		# some 30 times, a match page 6, and people behind one address (an internet cafe, a mobile network) count
+		# together, so both limits are far above what they need. Staff pages need an account, and are left out.
+		zone reads {
+			match {
+				method GET HEAD
+				path /api/*
+				not path_regexp ^/api/[^/]+/[^/]+/admin/
+			}
+			key {client_ip}
+			events 1200
+			window 1m
+		}
+		# The answers that cost the most: whole games, and what is added up from them.
+		zone tournament_reads {
+			match {
+				method GET HEAD
+				path_regexp ^/api/community/[^/]+/(competitions|games|players|series|tournaments)(/|$)
+			}
+			key {client_ip}
+			events 300
+			window 1m
+		}
 		zone sign_in {
 			match {
 				method POST
@@ -138,6 +172,15 @@ http://127.0.0.1:2020 {
 			}
 			key {client_ip}
 			events 60
+			window 1m
+		}
+		# Drawing a build's preview costs the most of anything that is not signed in.
+		zone share_cards {
+			match {
+				path /share/*
+			}
+			key {client_ip}
+			events 120
 			window 1m
 		}
 	}
@@ -184,9 +227,9 @@ http://127.0.0.1:2020 {
 	# Wiki address under it goes to the same address without /wiki; the Wiki moves an address without a language into
 	# one (ADR-039). The rest must start with a letter or digit, so "/wiki//host" or "/wiki/\host" cannot send the
 	# browser to another site. Temporary, so no browser keeps it.
-	@wiki_home path_regexp wiki_home ^(/vi|/en)?/(?i:wiki)/?$
+	@wiki_home path_regexp wiki_home ^(/vi|/en|/zh-tw|/th-th|/id-id)?/(?i:wiki)/?$
 	redir @wiki_home {re.wiki_home.1}/{?query} 302
-	@wiki_page path_regexp wiki_page ^(/vi|/en)?/(?i:wiki)(/[A-Za-z0-9][^\\\s]*)$
+	@wiki_page path_regexp wiki_page ^(/vi|/en|/zh-tw|/th-th|/id-id)?/(?i:wiki)(/[A-Za-z0-9][^\\\s]*)$
 	redir @wiki_page {re.wiki_page.1}{re.wiki_page.2}{?query} 302
 
 	# Stream looks for a page of its own first, as the Wiki below does (ADR-062). The service stream-prerender keeps
@@ -209,6 +252,43 @@ http://127.0.0.1:2020 {
 		import spa /srv/apps /admin/
 	}
 
+	# A link to a build keeps the build in its query, which no static page can describe, so the page an app reads for its
+	# preview comes from share-cards (ADR-066). A browser opening the page says so (Sec-Fetch-Mode) and gets the static
+	# page as before: only what reads links, and browsers older than that header, ask the service. Apple's Messages reads
+	# links with a browser and names itself after the bots.
+	@shared_build {
+		path_regexp ^/(vi/kho/build|(en|zh-tw|th-th|id-id)/armory/builds)(/[^/]+)?/?$
+		# One expression: of two in a matcher, Caddy keeps only the first.
+		expression `{query}.matches("(^|&)(items|set|slots|spell)=") && ({header.Sec-Fetch-Mode} != "navigate" || {header.User-Agent}.matches("(?i)bot|externalhit"))`
+	}
+	handle @shared_build {
+		reverse_proxy share-cards:8097
+	}
+
+	# A lineup of Cờ Liên Quân keeps its units in the query of the guide's builder in the same way (ADR-067).
+	@shared_lineup {
+		path_regexp ^/(vi/che-do|(en|zh-tw|th-th|id-id)/modes)/[^/]+/builder/?$
+		expression `{query}.matches("(^|&)u=") && ({header.Sec-Fetch-Mode} != "navigate" || {header.User-Agent}.matches("(?i)bot|externalhit"))`
+	}
+	handle @shared_lineup {
+		reverse_proxy share-cards:8097
+	}
+
+	# So does the skin library with a skin open over it.
+	@shared_skin {
+		path_regexp ^/(vi/trang-phuc|(en|zh-tw|th-th|id-id)/skins)/?$
+		expression `{query}.matches("(^|&)skin=") && ({header.Sec-Fetch-Mode} != "navigate" || {header.User-Agent}.matches("(?i)bot|externalhit"))`
+	}
+	handle @shared_skin {
+		reverse_proxy share-cards:8097
+	}
+
+	# The pictures those previews show, and those of the armory's pages (ADR-067). A miss is only a preview without its
+	# picture.
+	handle /share/* {
+		reverse_proxy share-cards:8097
+	}
+
 	# The Wiki looks for a page of its own first, because a rewrite would give every address the title and canonical
 	# of the home page. The service wiki-prerender keeps this folder; 200.html is for addresses it has no page for.
 	handle {
@@ -221,6 +301,19 @@ http://127.0.0.1:2020 {
 		handle {
 			try_files {path} {path}/index.html /200.html /index.html
 			file_server
+		}
+	}
+
+	# share-cards away (starting, or stopped): the page opens as any other, with the preview every build had before.
+	handle_errors 5xx {
+		@shared_page path_regexp ^/((vi/kho/build|(en|zh-tw|th-th|id-id)/armory/builds)(/[^/]+)?|(vi/che-do|(en|zh-tw|th-th|id-id)/modes)/[^/]+/builder|vi/trang-phuc|(en|zh-tw|th-th|id-id)/skins)/?$
+		handle @shared_page {
+			root * /srv/wiki
+			header Cache-Control "no-cache"
+			try_files {path} {path}/index.html /200.html /index.html
+			file_server {
+				status 200
+			}
 		}
 	}
 }

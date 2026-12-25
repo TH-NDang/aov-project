@@ -1,0 +1,33 @@
+/* Five steps under a number, the word for them below; in `data-level-row` the steps fill the line up to the word. */
+.stat-level {
+  display: inline-grid;
+  gap: 4px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.stat-level-steps {
+  display: grid;
+  width: 64px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+}
+.stat-level-steps > i {
+  height: 5px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--hub-text) 16%, transparent);
+}
+.stat-level-steps > i[data-on] {
+  background: var(--hub-text);
+}
+[data-level-row] > .stat-level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+[data-level-row] > .stat-level > .stat-level-steps {
+  width: auto;
+  flex: 1;
+}

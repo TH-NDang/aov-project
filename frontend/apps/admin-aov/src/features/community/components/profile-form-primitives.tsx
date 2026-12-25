@@ -13,31 +13,12 @@ export function Field({ label, ...props }: InputHTMLAttributes<HTMLInputElement>
   )
 }
 
-export function Section({
-  title,
-  children,
-  description,
-  icon: Icon,
-  action,
-}: {
-  title: string
-  children: ReactNode
-  description?: string
-  icon?: ComponentType<{ className?: string }>
-  action?: ReactNode
-}) {
+/** One part of a profile under its heading. */
+export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="min-w-0 space-y-4 admin-section py-4 @xl/profile-editor:py-5">
-      <div className="flex flex-wrap items-center gap-3">
-        {Icon && (
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <Icon className="size-4" />
-          </span>
-        )}
-        <div className="min-w-0 flex-1">
-          <h2 className="type-section-title">{title}</h2>
-          {description && <p className="type-meta mt-1">{description}</p>}
-        </div>
+    <section className="grid min-w-0 gap-3">
+      <div className="flex min-h-8 items-center gap-3">
+        <h2 className="type-section-title min-w-0 flex-1">{title}</h2>
         {action}
       </div>
       {children}

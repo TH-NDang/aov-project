@@ -89,14 +89,14 @@ public class PageController implements PageApi {
             @RequestParam(defaultValue = "") String q, @RequestParam(required = false) String personRole,
             @RequestParam(defaultValue = "") String country, @RequestParam(defaultValue = "") List<UUID> entityIds,
             @RequestParam(defaultValue = "RECENT") String sort, @RequestParam(required = false) UUID relatedPageId,
-            @RequestParam(required = false) UUID organizationId, @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "24") int size) {
+            @RequestParam(required = false) UUID organizationId, @RequestParam(defaultValue = "") String missing,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "24") int size) {
         QueryParameters.requireOnly(request,
-                Set.of("kind", "q", "personRole", "country", "sort", "relatedPageId", "organizationId", "page",
-                        "size"),
+                Set.of("kind", "q", "personRole", "country", "sort", "relatedPageId", "organizationId", "missing",
+                        "page", "size"),
                 Set.of("entityIds"));
         var filter = new PageProfiles.DirectoryFilter(kind, q, personRole, country, entityIds, sort, relatedPageId,
-                organizationId);
+                organizationId, missing);
         return profiles.adminDirectory(filter, page, size);
     }
 
@@ -291,13 +291,14 @@ public class PageController implements PageApi {
     @Override
     @PostMapping(path = ApiPaths.ROOT + "/me/pages/{id}/posts", version = "1")
     public Post writePost(@PathVariable UUID id, @RequestBody PostWrite body) {
-        return social.write(id, null, null, content(body), body.asPage(), body.publish());
+        return social.write(id, null, null, content(body), body.subjects(), body.asPage(), body.publish());
     }
 
     @Override
     @PutMapping(path = ApiPaths.ROOT + "/me/pages/{id}/posts/{postId}", version = "1")
     public Post updatePost(@PathVariable UUID id, @PathVariable UUID postId, @RequestBody PostWrite body) {
-        return social.write(id, postId, body.version(), content(body), body.asPage(), body.publish());
+        return social.write(id, postId, body.version(), content(body), body.subjects(), body.asPage(),
+                body.publish());
     }
 
     @Override
@@ -309,19 +310,19 @@ public class PageController implements PageApi {
     @Override
     @GetMapping(path = ApiPaths.ROOT + "/posts", version = "1")
     public PageSlice<FeedPost> latestPosts(@RequestParam(required = false) String kind,
-            @RequestParam(required = false) String q, @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        QueryParameters.requireOnly(request, Set.of("kind", "q", "page", "size"));
-        return social.latest(kind, q, page, size);
+            @RequestParam(required = false) String q, @RequestParam(required = false) String about,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        QueryParameters.requireOnly(request, Set.of("kind", "q", "about", "page", "size"));
+        return social.latest(kind, q, about, page, size);
     }
 
     @Override
     @GetMapping(path = ApiPaths.ROOT + "/me/feed", version = "1")
     public PageSlice<FeedPost> timeline(@RequestParam(defaultValue = "false") boolean following,
-            @RequestParam(required = false) String kind, @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        QueryParameters.requireOnly(request, Set.of("following", "kind", "page", "size"));
-        return social.timeline(following, kind, page, size);
+            @RequestParam(required = false) String kind, @RequestParam(required = false) String about,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        QueryParameters.requireOnly(request, Set.of("following", "kind", "about", "page", "size"));
+        return social.timeline(following, kind, about, page, size);
     }
 
     @Override

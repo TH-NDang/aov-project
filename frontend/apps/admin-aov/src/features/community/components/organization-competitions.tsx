@@ -1,6 +1,6 @@
 import { Link } from "react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
-import { ArrowRight, CalendarDays } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { competitionApi, competitionKeys } from "@/features/competition/competition-api"
 import { Section } from "@/features/community/components/profile-form-primitives"
@@ -8,6 +8,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { SeasonTile } from "@/components/circuit-mark-tile"
 import { useCircuitMarks } from "@/features/competition/use-circuit-marks"
+import { dateRange } from "@/features/esports/model/labels"
 
 export function OrganizationCompetitions({
   organizationId,
@@ -30,14 +31,13 @@ export function OrganizationCompetitions({
   })
   const competitions = query.data?.pages.flatMap((page) => page.items) ?? []
   const marks = useCircuitMarks()
+  // An organization may own teams and broadcast nothing; a circuit without a season is one to fill.
+  if (!circuit && query.isSuccess && !competitions.length) return null
   return (
     <Section
-      title={circuit ? "Các mùa giải" : "Giải đấu tổ chức"}
-      icon={CalendarDays}
-      description={
-        circuit
-          ? "Các mùa giải thuộc hệ thống giải này, gồm bản nháp và bản đã xuất bản."
-          : "Tự động hiển thị các mùa giải chọn tổ chức này làm đơn vị tổ chức, gồm bản nháp và bản đã xuất bản."
+      title={circuit ? "Các mùa giải" : "Giải đã phát sóng"}
+      action={
+        !!competitions.length && <span className="type-meta">{query.data!.pages[0]!.totalElements} mùa giải</span>
       }
     >
       {query.isPending ? (
@@ -52,35 +52,24 @@ export function OrganizationCompetitions({
           </Button>
         </div>
       ) : !competitions.length ? (
-        <div className="space-y-2 rounded-lg border border-dashed p-6">
-          <h3 className="type-section-title">Chưa có giải đấu liên kết</h3>
-          <p className="type-body text-muted-foreground">
-            {circuit
-              ? "Chọn hồ sơ này trong mục Hệ thống giải ở tab Thiết lập của mùa giải, rồi lưu bản nháp."
-              : "Chọn tổ chức này trong mục Đơn vị tổ chức ở tab Thiết lập của giải, rồi lưu bản nháp."}
-          </p>
-        </div>
+        <p className="type-meta">Chưa có mùa nào. Chọn hệ thống giải ở phần Thiết lập của giải.</p>
       ) : (
         <>
-          <p className="type-meta">{query.data.pages[0].totalElements} mùa giải</p>
           <div className="divide-y rounded-lg border">
             {competitions.map((entry) => (
               <Link
                 key={entry.id}
                 to={`/tournaments/${entry.id}?step=0`}
-                className="flex items-center gap-4 p-4 hover:bg-muted/50"
+                className="flex items-center gap-3 px-3 py-2 hover:bg-muted/50"
               >
                 <SeasonTile
                   mark={marks.get(entry.id)}
                   url={entry.tournament.logoUrl}
                   darkUrl={entry.tournament.logoDarkUrl}
                 />
-                <div className="min-w-0 flex-1 space-y-1">
-                  <h3 className="type-section-title break-words">{entry.tournament.name}</h3>
-                  <p className="type-meta">
-                    {entry.tournament.startsOn || "Chưa có ngày bắt đầu"} →{" "}
-                    {entry.tournament.endsOn || "Chưa có ngày kết thúc"}
-                  </p>
+                <div className="min-w-0 flex-1">
+                  <h3 className="type-body break-words">{entry.tournament.name}</h3>
+                  <p className="type-meta">{dateRange(entry.tournament.startsOn, entry.tournament.endsOn)}</p>
                   <p className="type-meta">
                     {entry.entrants} đội, {entry.matches} trận
                   </p>
@@ -95,12 +84,6 @@ export function OrganizationCompetitions({
           <InfiniteScroll query={query} label="Đang tải thêm giải đấu" />
         </>
       )}
-      <Button variant="outline" asChild>
-        <Link to="/tournaments">
-          Quản lý giải đấu
-          <ArrowRight className="size-4" />
-        </Link>
-      </Button>
     </Section>
   )
 }

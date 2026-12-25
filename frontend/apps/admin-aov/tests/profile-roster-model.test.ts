@@ -7,6 +7,7 @@ import {
   groupRoster,
   positionChoice,
   rosterGroup,
+  rosterOfLineup,
   rosterPosition,
   statusNote,
   writeStatusNote,
@@ -106,4 +107,20 @@ test("a standing leads the status with its words and keeps the notes after them"
 
 test("making a player staff clears the lane they played", () => {
   assert.equal(chooseStanding(member({ role: "Đi rừng", lane: "JUNGLE" }), "STAFF").lane, null)
+})
+
+test("a roster begun from a line-up keeps who played where and leaves out who did not", () => {
+  const roster = rosterOfLineup(
+    [
+      { playerId: "a", name: "Ann", lane: "MID", status: "ACTIVE" },
+      { playerId: "b", name: "Bo", lane: null, status: "SUBSTITUTE" },
+      { playerId: "c", name: "Cy", lane: "JUNGLE", status: "INACTIVE" },
+    ],
+    (id) => (id === "a" ? "page-a" : undefined),
+  )
+
+  assert.deepEqual(roster, [
+    { pageId: "page-a", name: "Ann", role: "Đường giữa", lane: "MID", standing: "ACTIVE", status: "Chính thức" },
+    { pageId: null, name: "Bo", role: "Tuyển thủ", lane: null, standing: "SUBSTITUTE", status: "Dự bị" },
+  ])
 })

@@ -78,18 +78,38 @@
 }
 /*
  * A drawer whose content runs to its edges sets --public-bottom-body-padding on itself, and one that paints the area
- * under its content sets --public-bottom-body-surface.
+ * under its content sets --public-bottom-body-surface. One whose content keeps a title in place and scrolls the rest itself
+ * sets --public-bottom-body-display to flex and --public-bottom-body-overflow to hidden.
  */
 .public-bottom-body {
   position: relative;
+  display: var(--public-bottom-body-display, block);
+  flex-direction: column;
   min-height: 0;
   padding: var(--public-bottom-body-padding, 16px 16px max(16px, env(safe-area-inset-bottom)));
   background: var(--public-bottom-body-surface, none);
-  overflow-y: auto;
+  overflow-y: var(--public-bottom-body-overflow, auto);
   overscroll-behavior-y: contain;
   touch-action: pan-y;
   scrollbar-width: thin;
   scrollbar-color: var(--drawer-line) transparent;
+}
+/*
+ * The way on at the end of a sheet stays in reach: a content marks its foot with data-sheet-foot, and the foot sits on
+ * the sheet's bottom edge while what is above it scrolls under, on the sheet's own ground, out to the sheet's sides. At
+ * the end of the content it takes the room of the body's bottom padding, so it does not move as the scroll arrives.
+ */
+.public-bottom-drawer [data-sheet-foot] {
+  --sheet-foot-room: max(16px, env(safe-area-inset-bottom));
+  position: sticky;
+  z-index: 1;
+  /* A sticky box keeps out of its scroller's padding, so it steps over the body's bottom padding to reach the edge. */
+  bottom: calc(-1 * var(--sheet-foot-room));
+  margin-bottom: calc(-1 * var(--sheet-foot-room));
+  padding-bottom: var(--sheet-foot-room);
+  background: var(--drawer-surface);
+  box-shadow: 0 0 0 16px var(--drawer-surface);
+  clip-path: inset(0 -16px);
 }
 .public-bottom-menu {
   display: grid;

@@ -1,14 +1,16 @@
 import type { ReactNode } from "react"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
+import { HeroTierMark } from "@aov/ui/components/hero-tier-mark"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { HeroGlyph } from "./hero-glyph"
 import { useWikiContext, wikiText } from "../context/wiki-context"
 import type { HeroListItem } from "../lib/hero-api"
 import { HERO_DIFFICULTIES, HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../lib/hero-classifications"
 import { DIFFICULTY_WORDS, difficultyBand, difficultyLevel } from "@aov/ui/lib/hero-difficulty"
-import { heroPriceIn, type HeroPrice, type HeroStanding } from "../lib/hero-order"
+import { heroPriceIn, unsoldState, type HeroPrice, type HeroStanding } from "../lib/hero-order"
 import type { Release } from "../lib/skin-release"
+import { unsoldWords } from "./price-words"
 import { releaseDateName } from "./release-names"
 import "./hero-preview.css"
 
@@ -57,7 +59,7 @@ export function HeroPreview({
       <HoverCardContent side="right" align="start" sideOffset={10} className="wiki-hero-preview">
         <p className="wiki-hero-preview-name">
           {hero.name}
-          {standing?.tier && <span className="wiki-hero-preview-tier">{standing.tier}</span>}
+          {standing && standing.tier !== null && <HeroTierMark tier={standing.tier} />}
         </p>
         <dl className="wiki-hero-preview-facts">
           {!!roles.length && (
@@ -135,15 +137,12 @@ export function HeroPreview({
 function PreviewPrice({ price, locale }: { price?: HeroPrice; locale: string }) {
   if (!price) return null
   const label = <dt>{wikiText(locale, "Giá", "Price")}</dt>
-  if (price.availability === "NOT_OPEN" || price.availability === "COMING_SOON")
+  const unsold = unsoldState(price)
+  if (unsold)
     return (
       <div>
         {label}
-        <dd className="wiki-hero-preview-price-state">
-          {price.availability === "NOT_OPEN"
-            ? wikiText(locale, "Chưa mở bán", "Not on sale")
-            : wikiText(locale, "Sắp ra mắt", "Coming soon")}
-        </dd>
+        <dd className="wiki-hero-preview-price-state">{unsoldWords((vi, en) => wikiText(locale, vi, en))[unsold]}</dd>
       </div>
     )
   const amounts = (["gold", "voucher"] as const)

@@ -7,7 +7,7 @@ import { Textarea } from "@aov/ui/components/textarea"
 import { confirmAction } from "@/components/confirm-dialog"
 import { NativeSelect } from "@/components/native-select"
 import { FormBlock } from "../auto-chess/guide-fields"
-import { MasterDetail } from "../auto-chess/master-detail"
+import { MasterDetail, useEntry } from "../auto-chess/master-detail"
 import { MapCanvas } from "./map-canvas"
 import { placeOptions } from "./map-edit-model"
 import { ClockInput } from "./map-object-texts"
@@ -21,7 +21,7 @@ export function MapTempoSection({
   setContent,
   image,
 }: Pick<MapSectionProps, "content" | "setContent" | "image">) {
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useEntry()
   const [callout, setCallout] = useState<number | null>(null)
   const moment = content.tempo[selected]
   const places = placeOptions(content)
@@ -53,7 +53,7 @@ export function MapTempoSection({
           rows: order.map(({ entry, index }) => ({
             key: `${entry.seconds}-${index}`,
             index,
-            title: `${clock(entry.seconds)}${entry.phase ? ` · ${entry.phase}` : ""}`,
+            title: clock(entry.seconds),
             meta: entry.callouts.map((row) => row.label).join(", ") || undefined,
             warn: entry.steps.length === 0,
           })),
@@ -63,21 +63,13 @@ export function MapTempoSection({
       {moment ? (
         <>
           <FormBlock title="Mốc">
-            <div className="grid gap-3 sm:grid-cols-[120px_minmax(0,1fr)_auto] sm:items-end">
+            <div className="grid gap-3 sm:grid-cols-[120px_auto] sm:justify-between sm:items-end">
               <label className="grid gap-1">
                 <span className="type-label">Thời điểm</span>
                 <ClockInput
                   label="Thời điểm"
                   seconds={moment.seconds}
                   onChange={(seconds) => seconds != null && update({ ...moment, seconds })}
-                />
-              </label>
-              <label className="grid gap-1">
-                <span className="type-label">Giai đoạn bắt đầu từ mốc này</span>
-                <Input
-                  value={moment.phase ?? ""}
-                  placeholder="vd. Giữa trận; để trống nếu vẫn giai đoạn cũ"
-                  onChange={(event) => update({ ...moment, phase: event.target.value || null })}
                 />
               </label>
               <Button
@@ -87,7 +79,7 @@ export function MapTempoSection({
                   if (
                     await confirmAction({
                       title: `Xóa mốc ${clock(moment.seconds)}?`,
-                      description: "Mốc sẽ bị xóa khỏi bản nháp. Bạn vẫn có thể bỏ nháp để lấy lại.",
+                      description: "Bản đã lưu chỉ đổi khi bạn lưu.",
                       confirmLabel: "Xóa",
                     })
                   ) {
@@ -100,7 +92,19 @@ export function MapTempoSection({
               </Button>
             </div>
           </FormBlock>
-          <FormBlock title="Ghi chú" hint="Mỗi ô là một mục đánh số như trong game; xuống dòng giữ nguyên.">
+          <FormBlock
+            title="Ghi chú"
+            hint="Mỗi ô là một dòng. Bắt đầu bằng tên đối tượng và dấu hai chấm, như “Rồng: …”, thì dòng có biểu tượng và mở được thẻ của nó."
+          >
+            <label className="grid gap-1">
+              <span className="type-label">Điều cần chú ý</span>
+              <Input
+                value={moment.notice ?? ""}
+                maxLength={160}
+                placeholder="Một câu ngắn, đứng đầu và nổi hơn các ghi chú"
+                onChange={(event) => update({ ...moment, notice: event.target.value || null })}
+              />
+            </label>
             {moment.steps.map((step, index) => (
               <div key={index} className="flex items-start gap-2">
                 <span className="type-label mt-2 grid size-6 shrink-0 place-items-center rounded-full bg-muted">

@@ -89,14 +89,48 @@ public final class CompetitionFixture {
         return players.get(side).get(seat);
     }
 
+    /** Names players nobody saw before as the first line-up of a side. */
+    public void newcomers(String side) throws Exception {
+        for (var lane : LANES) {
+            String player = record("players", Map.of("code", code("player"), "nickname", lane + UUID.randomUUID()));
+            record("roster-memberships", Map.of("tournamentId", id, "teamId", teams.get(side), "playerId", player,
+                    "lane", lane, "status", "ACTIVE"));
+        }
+    }
+
     public void publish() throws Exception {
-        var plan = Map.of("sourceUrl", "https://example.com/rules",
+        publish(List.of());
+    }
+
+    /** Publishes the competition with these matches of its schedule, each made by {@link #match}. */
+    public void publish(List<Map<String, Object>> matches) throws Exception {
+        var plan = Map.of("sourceUrl", "https://example.com/rules", "matches", matches,
                 "entrants", List.of(Map.of("teamId", teams.get("BLUE")), Map.of("teamId", teams.get("RED"))),
                 "stages", List.of(Map.of("code", "GROUP", "name", "Group", "format", "ROUND_ROBIN", "bestOf", 3,
                         "legs", 1, "winPoints", 1, "lossPoints", 0, "advance", 1)));
-        var saved = editor(put(ADMIN + "/competitions/" + id), Map.of("version", 0, "content", plan));
+        var saved = editor(put(ADMIN + "/competitions/" + id),
+                Map.of("version", version("competitions", id), "content", plan));
 
         editor(post(ADMIN + "/competitions/" + id + "/publish"), Map.of("version", saved.path("version").asLong()));
+    }
+
+    /** A match of the schedule: the recorded match {@code match} between the two teams, the blue one named first. */
+    public Map<String, Object> match(String key, String match, Instant scheduledAt) {
+        return Map.of("key", key, "stageCode", "GROUP", "round", 1, "bestOf", BEST_OF, "scheduledAt",
+                scheduledAt.toString(), "seriesId", match, "a", Map.of("type", "TEAM", "teamId", teams.get("BLUE")),
+                "b", Map.of("type", "TEAM", "teamId", teams.get("RED")));
+    }
+
+    /** A match not recorded yet in which both teams of the match {@code before} meet again, its winner named first. */
+    public Map<String, Object> rematch(String key, String before, Instant scheduledAt) {
+        return Map.of("key", key, "stageCode", "GROUP", "round", 2, "bestOf", BEST_OF, "scheduledAt",
+                scheduledAt.toString(), "a", Map.of("type", "WINNER", "matchKey", before),
+                "b", Map.of("type", "LOSER", "matchKey", before));
+    }
+
+    /** Publishes the plan as it stands, so readers see what changed in the tournament since. */
+    public void publishAgain() throws Exception {
+        editor(post(ADMIN + "/competitions/" + id + "/publish"), Map.of("version", version("competitions", id)));
     }
 
     public void withdraw() throws Exception {
@@ -138,6 +172,7 @@ public final class CompetitionFixture {
         private final Map<String, List<Map<String, String>>> picks = new HashMap<>();
         private final Map<String, List<Map<String, String>>> bans = new HashMap<>();
         private final Map<String, Map<String, Object>> loadouts = new HashMap<>();
+        private final Map<String, Map<String, Object>> sideStats = new HashMap<>();
 
         private Game(String match, int number) {
             content.putAll(Map.of("seriesId", match, "number", number, "region", "VN", "locale", "vi-VN"));
@@ -192,6 +227,18 @@ public final class CompetitionFixture {
             return this;
         }
 
+        /** A team's numbers when the game ended (ADR-061). */
+        public Game sideStats(String side, Map<String, Object> stats) {
+            sideStats.put(side, stats);
+            return this;
+        }
+
+        /** A point on which the source of the game is wrong. */
+        public Game corrected(Map<String, Object> correction) {
+            content.put("sourceCorrections", List.of(correction));
+            return this;
+        }
+
         public Game lasting(int seconds) {
             content.put("durationSeconds", seconds);
             return this;
@@ -214,8 +261,12 @@ public final class CompetitionFixture {
                     participant.putAll(loadouts.getOrDefault(side + seat, Map.of()));
                     participants.add(participant);
                 }
-                sides.add(Map.of("side", side, "teamId", teams.get(side), "bans", bans.get(side), "participants",
-                        participants));
+                var described = new HashMap<String, Object>(Map.of("side", side, "teamId", teams.get(side), "bans",
+                        bans.get(side), "participants", participants));
+                if (sideStats.containsKey(side)) {
+                    described.put("stats", sideStats.get(side));
+                }
+                sides.add(described);
             }
             content.put("sides", sides);
 

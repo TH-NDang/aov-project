@@ -1,7 +1,7 @@
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { RankBadge } from "@aov/ui/components/rank-badge"
-import { EntityPageLink } from "../../../components/go-link"
+import { EntityPageLink, EntityPicture } from "../../../components/go-link"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { TeamName } from "../../../components/team-name"
@@ -11,11 +11,14 @@ import { matchWinner } from "../../../lib/competition-model"
 import { competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
 import { matchRound } from "../../../lib/match-schedule"
 import { competitionPodium, type PodiumPlace } from "../../../lib/podium"
+import { useTeamWord } from "../../../lib/use-team-word"
+import { Tip } from "../../../components/stream-tip"
+import { ChampionPath } from "./champion-path"
 import "./podium.css"
 
-/** A team's name, linked to its page; in a list on a phone, its short name. */
-function named(team: ChampionTeam, listed = false) {
-  const name = listed && team.shortName ? <TeamName wide={team.name} compact={team.shortName} /> : team.name
+/** A team's name, linked to its page. */
+function named(team: ChampionTeam) {
+  const name = <TeamName team={team} />
   return team.id ? (
     <EntityPageLink kind="TEAM" id={team.id} name={team.name}>
       {name}
@@ -47,9 +50,13 @@ function Place({ line }: { line: PodiumPlace }) {
   return (
     <li>
       <RankBadge place={line.place} size={30} />
-      <StreamImage src={line.team.logoUrl} darkSrc={line.team.logoDarkUrl} logo name={line.team.name} />
+      <EntityPicture kind="TEAM" id={line.team.id}>
+        <StreamImage src={line.team.logoUrl} darkSrc={line.team.logoDarkUrl} logo name={line.team.name} drawn={84} />
+      </EntityPicture>
       <span>
-        <strong title={line.team.name}>{named(line.team, true)}</strong>
+        <Tip label={line.team.name} cut>
+          <strong>{named(line.team)}</strong>
+        </Tip>
         <small>
           {line.place === 2
             ? text("Á quân", "Runner-up")
@@ -68,6 +75,7 @@ function Place({ line }: { line: PodiumPlace }) {
  */
 export function Podium({ view, matches }: { view: CompetitionView; matches: CompetitionMatch[] }) {
   const { text } = useStreamLocale()
+  const worded = useTeamWord()
   const podium = competitionPodium(view)
   if (!podium) return null
   const { winner, runnerUp, score } = podium.champion
@@ -80,7 +88,9 @@ export function Podium({ view, matches }: { view: CompetitionView; matches: Comp
     >
       <div className="tn-podium-champion">
         <span className="tn-podium-crest">
-          <StreamImage src={winner.logoUrl} darkSrc={winner.logoDarkUrl} logo name={winner.name} />
+          <EntityPicture kind="TEAM" id={winner.id}>
+            <StreamImage src={winner.logoUrl} darkSrc={winner.logoDarkUrl} logo name={winner.name} drawn={132} />
+          </EntityPicture>
         </span>
         <div>
           <span className="tn-podium-title">
@@ -92,10 +102,10 @@ export function Podium({ view, matches }: { view: CompetitionView; matches: Comp
             <p>
               {score
                 ? text(
-                    `Thắng ${runnerUp.name} ${score} ở trận cuối`,
-                    `Beat ${runnerUp.name} ${score} in the last match`,
+                    `Thắng ${worded(runnerUp)} ${score} ở trận cuối`,
+                    `Beat ${worded(runnerUp)} ${score} in the last match`,
                   )
-                : text(`Á quân: ${runnerUp.name}`, `Runner-up: ${runnerUp.name}`)}
+                : text(`Á quân: ${worded(runnerUp)}`, `Runner-up: ${worded(runnerUp)}`)}
             </p>
           )}
           {final && (
@@ -113,6 +123,7 @@ export function Podium({ view, matches }: { view: CompetitionView; matches: Comp
           ))}
         </ol>
       )}
+      {winner.id && <ChampionPath view={view} matches={matches} teamId={winner.id} />}
     </section>
   )
 }

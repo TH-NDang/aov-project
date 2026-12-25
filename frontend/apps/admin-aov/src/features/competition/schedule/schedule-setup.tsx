@@ -21,6 +21,21 @@ const DOUBLE_SIZES = [4, 6, 8, 16, 32]
  * stand on the page itself while the stage has no match yet. Each tool says in a line what it does and, when it has
  * nothing to do, says so instead of a dead button.
  */
+/**
+ * Whether no tool of the panel has anything to do for the stage: its schedule is made, nothing is left to join and every
+ * pair with both teams has its match. The button that opens the panel is left out then.
+ */
+export function scheduleToolsIdle(ws: Workspace, stage: CompetitionStage) {
+  const matches = ws.plan.matches.filter((match) => match.stageCode === stage.code)
+  const made = !GENERATED.has(stage.format) || matches.some((match) => match.seriesId)
+  const joined = isLeagueStage(stage) || !matches.length || !inferredLinks(ws.plan, stage.code, ws.resolved).length
+  const opened = ws.plan.matches.every((match) => {
+    const row = ws.resolved.get(match.key)
+    return !!match.seriesId || !row?.teamAId || !row?.teamBId
+  })
+  return made && joined && opened
+}
+
 export function ScheduleSetup({ ws, stage }: { ws: Workspace; stage: CompetitionStage }) {
   const playing = ws.plan.entrants.filter(
     (entry) => entry.status !== "WITHDRAWN" && (!stage.teamIds?.length || stage.teamIds.includes(entry.teamId)),
@@ -177,12 +192,12 @@ export function ScheduleSetup({ ws, stage }: { ws: Workspace; stage: Competition
       )}
       <Tool
         icon={ClipboardPen}
-        title="Mở nhập kết quả"
-        text="Tạo trận cho các cặp đã đủ hai đội, tính cả giải."
-        done={waiting ? undefined : "Mọi cặp đã đủ đội đều đã mở."}
+        title="Tạo trận"
+        text="Cho các cặp đủ hai đội của cả giải, để ghi ván trước khi có tỷ số."
+        done={waiting ? undefined : "Mọi cặp đủ hai đội đều đã có trận."}
       >
         <Button type="button" disabled={ws.busy} onClick={() => ws.run("materialize")}>
-          Mở {waiting} cặp
+          Tạo {waiting} trận
         </Button>
       </Tool>
     </ul>

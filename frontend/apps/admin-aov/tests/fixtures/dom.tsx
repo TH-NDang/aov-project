@@ -376,6 +376,19 @@ export async function choose(select: HTMLSelectElement, value: string) {
   })
 }
 
+/** Opens a menu by the name of its button and picks an entry of it. */
+export async function menu(label: string, entry: string) {
+  const key = await waitFor(() => button(label), { message: `No menu ${label}` })
+  await act(async () => {
+    key.focus()
+    key.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
+  })
+  const choice = await waitFor(() =>
+    [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((item) => item.textContent?.trim() === entry),
+  )
+  await click(choice, entry)
+}
+
 /** The open confirm dialog of the app, if any. */
 export const confirmDialog = () => document.querySelector<HTMLElement>('[role="alertdialog"]')
 

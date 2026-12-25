@@ -1,11 +1,13 @@
 package com.wikiaov.item.internal.web;
 
+import com.wikiaov.item.internal.application.response.ArchivedItem;
 import com.wikiaov.item.internal.application.response.ItemView;
 import com.wikiaov.item.internal.catalog.application.ItemCatalog;
 import com.wikiaov.platform.ApiPaths;
 import com.wikiaov.platform.CatalogLocales;
 import com.wikiaov.platform.PageSlice;
 import com.wikiaov.platform.QueryParameters;
+import com.wikiaov.platform.RemovedCatalogEntry;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Set;
 import java.util.UUID;
@@ -38,6 +40,26 @@ public class ItemPublicController implements ItemPublicApi {
             return catalog.published(region, locale, page, size);
         }
         return catalog.published(region, locale, page, size, seasonId, patchVariantId, includeUnscoped);
+    }
+
+    @Override
+    @GetMapping(path = "/removed", version = "1")
+    public PageSlice<RemovedCatalogEntry<ItemView>> removed(@RequestParam(defaultValue = "VN") String region,
+            @RequestParam(defaultValue = CatalogLocales.DEFAULT) String locale,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
+            HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("region", "locale", "page", "size"));
+        return catalog.removed(region, locale, page, size);
+    }
+
+    @Override
+    @GetMapping(path = "/archived", version = "1")
+    public PageSlice<ArchivedItem> archived(@RequestParam(defaultValue = "VN") String region,
+            @RequestParam(defaultValue = CatalogLocales.DEFAULT) String locale,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
+            HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("region", "locale", "page", "size"));
+        return catalog.archived(region, locale, page, size);
     }
 
     @Override

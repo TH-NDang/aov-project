@@ -1,5 +1,7 @@
+import { execFileSync } from "node:child_process"
 import { existsSync } from "node:fs"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 import type { Plugin, ResolvedConfig } from "vite"
 import {
   streamHeadHtml,
@@ -8,6 +10,8 @@ import {
   streamSiteUrl,
   STREAM_SITE_TEXT,
 } from "./src/lib/stream-head.ts"
+
+const SITE_CARDS = fileURLToPath(new URL("./scripts/site-cards.mts", import.meta.url))
 
 const HEAD = /<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/
 const HEAD_END = "<!-- /seo:head -->"
@@ -19,7 +23,8 @@ const withHead = (html: string, tags: string) =>
  * Emits 200.html with every build: the app shell, kept out of search results, that the proxy serves for any address
  * without a static page of its own (ADR-062, as the Wiki's in ADR-022). It carries the site's words and wide card, so
  * a link to such an address still has a preview. index.html is home until the prerender writes it. A build without a
- * public address is never indexed at all. The preview server follows the same lookup as the proxy.
+ * public address is never indexed at all. Once the files are written, the site's own cards are drawn beside them from
+ * its name and logo (scripts/site-cards.mts). The preview server follows the same lookup as the proxy.
  */
 export function seoShell(): Plugin {
   let config: ResolvedConfig
@@ -44,6 +49,16 @@ export function seoShell(): Plugin {
           streamHeadHtml({ title, description, path: "/", home: true, locale: "vi-VN" }, siteUrl),
         )
       },
+    },
+    // A script of its own, run by Node: the drawing library is the Wiki's and stays out of Vite's config.
+    closeBundle() {
+      if (config.command !== "build") return
+      const outDir = path.resolve(config.root, config.build.outDir)
+      execFileSync(
+        process.execPath,
+        ["--experimental-strip-types", "--disable-warning=ExperimentalWarning", SITE_CARDS, outDir],
+        { stdio: "inherit" },
+      )
     },
     configurePreviewServer(server) {
       const distDir = path.resolve(config.root, config.build.outDir)

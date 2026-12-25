@@ -1,0 +1,66 @@
+.skd {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.skd > [data-problem] {
+  color: var(--aov-warning);
+}
+
+.skd-known {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 2.25rem;
+}
+
+/* The date starts where the text of the boxes above and below it starts. */
+.skd-date {
+  flex: none;
+  justify-content: start;
+  width: 6.25rem;
+  padding-inline: 0.75rem 0;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.skd-source {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--aov-radius-control);
+}
+
+.skd-source:hover {
+  background: var(--aov-raised);
+  color: var(--foreground);
+}
+
+.skd-source > svg,
+.skd-done {
+  width: 1rem;
+  height: 1rem;
+}
+
+.skd-done {
+  flex: none;
+  margin-inline: 0.5rem;
+  color: var(--muted-foreground);
+}
+
+.skd-approve {
+  flex: none;
+  margin-left: auto;
+}
+
+/* Under the name of the skin on a phone, so it starts where the name does. */
+@media (max-width: 899.98px) {
+  .skd-date {
+    width: 5.5rem;
+    padding-left: 0;
+  }
+}

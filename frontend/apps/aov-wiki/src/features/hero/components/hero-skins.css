@@ -17,6 +17,8 @@
 
 /* The stage has the shape of the game's skin artwork and keeps it while a new image loads, so browsing never moves the page. */
 .wiki-hero-skin-stage {
+  /* Wide artwork fills the stage; a skin that only has a tall portrait is shown whole. */
+  --skin-wide-art-fit: cover;
   position: relative;
   display: block;
   aspect-ratio: 1386 / 852;
@@ -44,10 +46,6 @@
   z-index: 3;
   inset: 0;
   pointer-events: none;
-}
-/* Wide artwork fills the stage; a skin that only has a tall portrait is shown whole. */
-.wiki-hero-skin-stage > .wiki-skin-preview-art-art {
-  object-fit: cover;
 }
 .wiki-hero-skin-stage > .wiki-skin-preview-art button {
   pointer-events: auto;
@@ -101,32 +99,6 @@
   bottom: 12px;
   width: 176px;
 }
-/* A video playing in the picture's place, letterboxed, with a way back to the picture. */
-.wiki-hero-skin-player {
-  position: absolute;
-  z-index: 6;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: #000;
-}
-.wiki-hero-skin-player-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border-radius: 50%;
-  background: #0b1829bb;
-  color: #fff;
-}
-.wiki-hero-skin-player-close:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: 2px;
-}
-
 /* One caption under the picture: the name, then the tier and how the skin is obtained. */
 .wiki-hero-skin-caption {
   display: grid;
@@ -134,11 +106,13 @@
   align-items: baseline;
   gap: 2px 12px;
 }
+.wiki-hero-skin-name {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .wiki-hero-skin-caption strong {
   font: var(--wiki-type-section);
   color: var(--aov-text);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 .wiki-hero-skin-count {
   font: var(--wiki-type-meta);

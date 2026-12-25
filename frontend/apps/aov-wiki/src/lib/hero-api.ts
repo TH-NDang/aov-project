@@ -5,8 +5,12 @@ import type { HeroPosition, HeroRole } from "./hero-classifications"
 import { wikiCatalogParameters, wikiScopeKey, type WikiCatalogScope } from "./wiki-catalog"
 import { FocalPoint } from "@aov/ui/lib/focal-point"
 import type { HeroRankingReading } from "@aov/ui/lib/hero-ranking"
+import type { HeroRankingMarkets, RankingSeries } from "./ranking-series"
 import type { HeroKitIndex } from "@aov/ui/lib/build-fit"
 import { wikiGet, wikiGetPages } from "./wiki-api"
+import type { HeroNameIndex } from "./hero-names"
+import type { HeroPrice } from "./hero-order"
+import type { SkinAcquisitionMethod } from "./skin-api"
 import type { Release } from "./skin-release"
 
 /** Every query key of the hero feature; reads and invalidation both use these. */
@@ -15,13 +19,17 @@ export const heroKeys = {
   detail: (heroId: string, scope: WikiCatalogScope) => ["wiki", "hero", heroId, ...wikiScopeKey(scope)] as const,
   ranking: (heroId: string, region: string) => ["wiki", "hero-ranking", heroId, region] as const,
   rankings: (region: string) => ["wiki", "hero-rankings", region] as const,
+  rankingSeries: (region: string) => ["wiki", "hero-ranking-series", region] as const,
+  rankingMarkets: (heroId: string) => ["wiki", "hero-ranking-markets", heroId] as const,
   traits: (region: string) => ["wiki", "hero-traits", region] as const,
   stats: (region: string) => ["wiki", "hero-stats", region] as const,
   kits: (region: string) => ["wiki", "hero-kits", region] as const,
   builds: (heroCode: string, region: string) => ["wiki", "hero-builds", heroCode, region] as const,
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
   prices: (region: string) => ["wiki", "hero-prices", region] as const,
+  names: (region: string) => ["wiki", "hero-names", region] as const,
   releases: (region: string) => ["wiki", "hero-releases", region] as const,
+  skinFeatures: (heroId: string, region: string) => ["wiki", "skin-features", heroId, region] as const,
   artStates: ["wiki", "hero-art-states"] as const,
   history: (heroId: string, locale: string, region: string) =>
     ["wiki", "hero-history", heroId, locale, region] as const,
@@ -270,7 +278,6 @@ export interface HeroRankingBoard {
   entries: {
     heroId: string
     heroCode: string
-    tier: string | null
     winRate: number | null
     pickRate: number | null
     banRate: number | null
@@ -281,6 +288,37 @@ export function heroRankingBoardQuery(region: string) {
   return queryOptions({
     queryKey: heroKeys.rankings(region),
     queryFn: ({ signal }) => wikiGet<HeroRankingBoard>(`/hero-rankings?region=${encodeURIComponent(region)}`, signal),
+    staleTime: 300_000,
+    retry: false,
+  })
+}
+
+/** How many weekly captures the ranked page reads: about a season, so its patches can be told apart. */
+const RANKING_CAPTURES = "16"
+
+/** A market's ranked board capture by capture (ADR-068), with every market that has one. */
+export function rankingSeriesQuery(region: string) {
+  return queryOptions({
+    queryKey: heroKeys.rankingSeries(region),
+    queryFn: ({ signal }) =>
+      wikiGet<RankingSeries>(
+        `/hero-ranking-series?${new URLSearchParams({ region, snapshots: RANKING_CAPTURES })}`,
+        signal,
+      ),
+    staleTime: 300_000,
+    retry: 1,
+  })
+}
+
+/** One hero capture by capture in every market that lists it (ADR-068). */
+export function heroRankingMarketsQuery(heroId: string) {
+  return queryOptions({
+    queryKey: heroKeys.rankingMarkets(heroId),
+    queryFn: ({ signal }) =>
+      wikiGet<HeroRankingMarkets>(
+        `/heroes/${encodeURIComponent(heroId)}/ranking/series?${new URLSearchParams({ snapshots: RANKING_CAPTURES })}`,
+        signal,
+      ),
     staleTime: 300_000,
     retry: false,
   })
@@ -377,12 +415,14 @@ export interface HeroBuildReading {
   heroId: string
   heroCode: string
   regionCode: string
+  /** Every market whose newest captures hold a build of the hero, this one included. */
+  markets?: string[]
   sources: BuildSource[]
 }
 
-/** Whether any source of the reading holds a build: a source may have been read and found none. */
+/** Whether any market has a build of the hero: a source may have been read and found none. */
 export const hasPublishedBuild = (reading: HeroBuildReading | undefined) =>
-  !!reading?.sources.some((source) => source.builds.length > 0)
+  !!reading?.markets?.length || !!reading?.sources.some((source) => source.builds.length > 0)
 
 export function heroBuildsQuery(heroCode: string, region: string) {
   return queryOptions({
@@ -394,15 +434,12 @@ export function heroBuildsQuery(heroCode: string, region: string) {
   })
 }
 
-export type HeroAvailability = "ON_SALE" | "NOT_OPEN" | "COMING_SOON" | "UNKNOWN"
-export type SkinMethod = "VOUCHER" | "EVENT" | "NOT_OPEN" | "OTHER" | "UNKNOWN"
+export type SkinMethod = SkinAcquisitionMethod | "UNKNOWN"
 
 export interface HeroShop {
-  price: {
-    availability: HeroAvailability
-    goldPrice: number | null
-    voucherPrice: number | null
-  } | null
+  price: HeroPrice | null
+  /** What the other markets ask for the hero; one with no recorded price is left out, never filled in (ADR-072). */
+  otherMarkets?: { region: string; price: HeroPrice }[]
   skins: { skinKey: string; method: SkinMethod; voucherPrice: number | null; eventName: string | null }[]
 }
 
@@ -423,19 +460,41 @@ export function heroShopQuery(heroId: string, region: string) {
 export interface HeroPriceIndex {
   region: string
   at: string
-  prices: {
-    heroId: string
-    availability: HeroAvailability
-    goldPrice: number | null
-    voucherPrice: number | null
-    capturedOn: string
-  }[]
+  prices: (HeroPrice & { heroId: string; capturedOn: string })[]
 }
 
 /** When each hero came out in a market (ADR-053); a hero with forms has one entry per form, by the form's id. */
 export interface HeroReleaseIndex {
   region: string
   releases: (Release & { heroId: string })[]
+}
+
+/** One line of a skin's panel in the game; a line without a kind is a heading the game writes without a glyph. */
+export interface SkinFeatureLine {
+  kind?: string
+  text: string
+  /** The words another market's game shows, when the Wiki translated the line itself; absent for the game's own words. */
+  translatedFrom?: string
+}
+
+/**
+ * The lines of a hero's skin panels in a market, by skin (ADR-064). A skin without lines was checked and has no panel in
+ * the game; one not recorded yet has no entry. A page says above the lines of one marked almost none that it has
+ * almost no effects.
+ */
+export interface HeroSkinFeatures {
+  region: string
+  skins: { skinKey: string; lines: SkinFeatureLine[]; almostNone?: boolean }[]
+}
+
+export function heroSkinFeaturesQuery(heroId: string, region: string) {
+  return queryOptions({
+    queryKey: heroKeys.skinFeatures(heroId, region),
+    queryFn: ({ signal }) =>
+      wikiGet<HeroSkinFeatures>(`/heroes/${heroId}/skin-features?${new URLSearchParams({ region })}`, signal),
+    staleTime: 300_000,
+    retry: false,
+  })
 }
 
 export function heroReleasesQuery(region: string) {
@@ -478,6 +537,16 @@ export function heroPricesQuery(region: string) {
   return queryOptions({
     queryKey: heroKeys.prices(region),
     queryFn: ({ signal }) => wikiGet<HeroPriceIndex>(`/hero-prices?${new URLSearchParams({ region })}`, signal),
+    staleTime: 300_000,
+    retry: false,
+  })
+}
+
+/** What every hero is called in each language, with its former and short names (ADR-082). */
+export function heroNamesQuery(region: string) {
+  return queryOptions({
+    queryKey: heroKeys.names(region),
+    queryFn: ({ signal }) => wikiGet<HeroNameIndex>(`/hero-names?${new URLSearchParams({ region })}`, signal),
     staleTime: 300_000,
     retry: false,
   })

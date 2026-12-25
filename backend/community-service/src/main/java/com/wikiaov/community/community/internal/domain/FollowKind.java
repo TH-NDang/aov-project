@@ -5,13 +5,14 @@ import java.util.Optional;
 
 /**
  * What an account follows when there is no page to follow (spec 04, follows), and the word its address uses: a
- * competition, a team or a player of the registry, or a person by the page that names them.
+ * competition, a team or a player of the registry, a person by the page that names them, or a hero of the Wiki.
  */
 public enum FollowKind {
     COMPETITION("competitions"),
     TEAM("teams"),
     PLAYER("players"),
-    PERSON("people");
+    PERSON("people"),
+    HERO("heroes");
 
     private final String path;
 

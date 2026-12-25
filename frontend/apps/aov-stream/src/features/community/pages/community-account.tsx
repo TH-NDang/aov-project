@@ -10,6 +10,7 @@ import {
   type PageViewer,
   type ProfilePresentation,
 } from "@aov/community-contracts"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import {
   DropdownMenu,
@@ -19,7 +20,7 @@ import {
 } from "@aov/ui/components/public-overlay"
 import { SOCIAL_PLATFORM_NAMES, SocialPlatformIcon, socialPlatformName } from "@aov/ui/components/social-platform-icon"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
-import { PlaceTrail } from "../../../components/place-trail"
+import { BackButton, PhoneWayBack, type Place } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
 import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -49,7 +50,8 @@ import { AccountCard } from "../components/account-card"
 import owlMark from "../../../assets/stream-owl.svg"
 import "./community-account.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
-import { FEED_PAGES_PATH } from "../../../lib/people-lists"
+import { CHANNELS_PATH } from "../../../lib/people-lists"
+import { Tip } from "../../../components/stream-tip"
 
 const roleLabels: Record<PageManager["role"], readonly [string, string]> = {
   OWNER: ["Quản trị chính", "Owner"],
@@ -208,7 +210,7 @@ function FollowedPages() {
         <div className="ac-blank">
           <img src={owlMark} alt="" width={48} height={48} />
           <p>{text("Bạn chưa theo dõi trang nào.", "You are not following any pages yet.")}</p>
-          <Link className="cp-button cp-primary" to={FEED_PAGES_PATH}>
+          <Link className="cp-button cp-primary" to={CHANNELS_PATH}>
             {text("Tìm trang để theo dõi", "Find pages to follow")}
           </Link>
         </div>
@@ -325,16 +327,17 @@ function NotificationInbox() {
                     <TimeAgo value={item.createdAt} />
                   </span>
                   {!item.read && (
-                    <button
-                      type="button"
-                      className="hub-icon-button ac-note-read"
-                      disabled={read.one.isPending}
-                      onClick={() => read.one.mutate(item.id)}
-                      aria-label={text("Đánh dấu đã đọc", "Mark as read")}
-                      title={text("Đánh dấu đã đọc", "Mark as read")}
-                    >
-                      <StreamIcon name="check" size={16} />
-                    </button>
+                    <Tip label={text("Đánh dấu đã đọc", "Mark as read")}>
+                      <button
+                        type="button"
+                        className="hub-icon-button ac-note-read"
+                        disabled={read.one.isPending}
+                        onClick={() => read.one.mutate(item.id)}
+                        aria-label={text("Đánh dấu đã đọc", "Mark as read")}
+                      >
+                        <StreamIcon name="check" size={16} />
+                      </button>
+                    </Tip>
                   )}
                 </li>
               )
@@ -580,18 +583,16 @@ const managerTabs: [ManagerTab, readonly [string, string]][] = [
 function Manager({ profile, viewer }: { profile: CommunityProfile; viewer: PageViewer }) {
   const { text } = useStreamLocale()
   const [tab, setTab] = useState<ManagerTab>("presentation")
+  const compact = usePageLayout() === "compact"
   const name = profile.content?.name || profile.code
+  const up: Place = { to: "/account?tab=pages", name: text("Trang bạn quản lý", "Pages you manage") }
   return (
     <>
       <StreamHead title={text(`Quản lý ${name} — AOV Stream`, `Manage ${name} — AOV Stream`)} noindex />
-      <PlaceTrail
-        places={[
-          { to: "/account", name: text("Tài khoản", "Account") },
-          { to: "/account?tab=pages", name: text("Trang bạn quản lý", "Pages you manage") },
-        ]}
-      />
+      {compact && <PhoneWayBack up={up} />}
       <header className="tn-page-head cp-manage-head">
         <div className="cp-manage-identity">
+          {!compact && <BackButton up={up} />}
           <ProfileMark profile={profile} size={56} />
           <div>
             <h1>{name}</h1>
@@ -769,23 +770,24 @@ function PresentationForm({ profile, viewer }: { profile: CommunityProfile; view
                 onChange={(event) => setLink(index, (item) => ({ ...item, label: event.target.value }))}
               />
             </label>
-            <button
-              type="button"
-              className="hub-icon-button cp-link-remove"
-              aria-label={text(
-                `Gỡ kênh ${link.label || link.url || index + 1}`,
-                `Remove channel ${link.label || link.url || index + 1}`,
-              )}
-              title={text("Gỡ kênh", "Remove channel")}
-              onClick={() =>
-                setPresentation({
-                  ...presentation,
-                  links: presentation.links.filter((_, position) => position !== index),
-                })
-              }
-            >
-              <StreamIcon name="close" size={16} />
-            </button>
+            <Tip label={text("Gỡ kênh", "Remove channel")}>
+              <button
+                type="button"
+                className="hub-icon-button cp-link-remove"
+                aria-label={text(
+                  `Gỡ kênh ${link.label || link.url || index + 1}`,
+                  `Remove channel ${link.label || link.url || index + 1}`,
+                )}
+                onClick={() =>
+                  setPresentation({
+                    ...presentation,
+                    links: presentation.links.filter((_, position) => position !== index),
+                  })
+                }
+              >
+                <StreamIcon name="close" size={16} />
+              </button>
+            </Tip>
           </div>
         ))}
         {!readOnly && (

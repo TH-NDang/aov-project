@@ -5,7 +5,7 @@ import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-ove
 import { NameGlanceProvider, type NameGlance, type NameKind } from "../../../components/name-glance"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useGlanceSheet } from "../../../lib/use-glance-sheet"
-import { CardArrow } from "./card-arrow"
+import { CardArrow } from "../../../components/card-arrow"
 import { PlayerPeek } from "./player-peek"
 import { TeamPeek } from "./team-peek"
 import "./name-glances.css"
@@ -51,7 +51,9 @@ export function NameGlances({ view, children }: { view: CompetitionView | null |
           <HoverCardTrigger asChild>{line}</HoverCardTrigger>
           <HoverCardContent side="top" align="start" sideOffset={10} collisionPadding={12} className="tn-name-glance">
             <CardArrow />
-            <NameCard view={view} kind={kind} id={id} />
+            <div className="tn-name-glance-body">
+              <NameCard view={view} kind={kind} id={id} />
+            </div>
           </HoverCardContent>
         </HoverCard>
       )

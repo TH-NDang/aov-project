@@ -3,6 +3,8 @@ package com.wikiaov.community.community.internal.social.application;
 import com.wikiaov.community.community.internal.application.PageViews.FollowState;
 import com.wikiaov.community.community.internal.application.PageViews.FollowedEntity;
 import com.wikiaov.community.community.internal.domain.FollowKind;
+import com.wikiaov.community.community.internal.library.application.port.HeroNames;
+import com.wikiaov.community.community.internal.library.domain.TitleReading.HeroName;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
 import com.wikiaov.community.community.internal.pages.application.PageProfiles;
 import com.wikiaov.community.community.internal.social.persistence.EntityFollow;
@@ -16,14 +18,16 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Follows of what has no page to follow (spec 04, follows): a published competition, a team or a player of the
- * registry, or a person by the page that names them. Following twice changes nothing. A follow of a team, player or
- * person becomes a follow of its page once that page is published.
+ * registry, a person by the page that names them, or a hero of the Wiki. Following twice changes nothing. A follow of a
+ * team, player or person becomes a follow of its page once that page is published; a hero never has a page.
  */
 @Service
 @Transactional
@@ -31,11 +35,14 @@ public class EntityFollows {
     private final EntityFollowRepository follows;
     private final CompetitionFollowTargets targets;
     private final CompetitionPeople people;
+    private final HeroNames heroNames;
 
-    public EntityFollows(EntityFollowRepository follows, CompetitionFollowTargets targets, CompetitionPeople people) {
+    public EntityFollows(EntityFollowRepository follows, CompetitionFollowTargets targets, CompetitionPeople people,
+            HeroNames heroNames) {
         this.follows = follows;
         this.targets = targets;
         this.people = people;
+        this.heroNames = heroNames;
     }
 
     /** Follows the target, or stops following it, and answers the new count. */
@@ -92,9 +99,9 @@ public class EntityFollows {
     }
 
     private record Named(
-            String name,
-            String imageUrl,
-            String code
+            @Nullable String name,
+            @Nullable String imageUrl,
+            @Nullable String code
     ) {
     }
 
@@ -103,8 +110,25 @@ public class EntityFollows {
             return people.read(ids, true).values().stream().collect(Collectors.toMap(CompetitionPeople.Person::id,
                     person -> new Named(person.name(), person.avatarUrl(), person.code())));
         }
+        if (kind == FollowKind.HERO) {
+            return heroes(ids);
+        }
         return targets.read(CompetitionFollowTargets.Kind.valueOf(kind.name()), ids).values().stream()
                 .collect(Collectors.toMap(CompetitionFollowTargets.Target::id,
                         target -> new Named(target.name(), target.imageUrl(), null)));
+    }
+
+    /**
+     * The heroes among {@code ids} that the Wiki publishes, by their Vietnamese names. While the Wiki cannot be read,
+     * every id is taken as given and stays without a name, as posts take the Wiki's entries.
+     */
+    private Map<UUID, Named> heroes(Collection<UUID> ids) {
+        var published = heroNames.heroes().orElse(null);
+        if (published == null) {
+            return ids.stream().distinct().collect(Collectors.toMap(Function.identity(),
+                    id -> new Named(null, null, null)));
+        }
+        return published.stream().filter(hero -> ids.contains(hero.heroId()) && !hero.names().isEmpty())
+                .collect(Collectors.toMap(HeroName::heroId, hero -> new Named(hero.names().get(0), null, null)));
     }
 }

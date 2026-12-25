@@ -1,6 +1,7 @@
 import { useState } from "react"
 import type { YouTubeVideo } from "@aov/community-contracts"
-import { timeAgo } from "../../../components/community-ui"
+import { currentTimeZone, formatInZone } from "@aov/ui/lib/time-zone"
+import { roughAgo } from "../../../components/community-ui"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { compactCount, videoLength, videoPicture } from "../model/channel-model"
@@ -14,15 +15,8 @@ type CardProps = { video: YouTubeVideo; playing: boolean; onPlay: (video: YouTub
  * picture; the others sit in a grid with the title below. A short has a tall card of its own, in a row that swipes.
  */
 export function ChannelVideoCard({ video, playing, onPlay, feature = false }: CardProps & { feature?: boolean }) {
-  const { text, languageTag } = useStreamLocale()
-  const when = timeAgo(video.publishedAt, Date.now(), undefined, languageTag)
-  const views =
-    video.viewCount != null
-      ? text(
-          `${compactCount(video.viewCount, languageTag)} lượt xem`,
-          `${compactCount(video.viewCount, languageTag)} views`,
-        )
-      : null
+  const { text } = useStreamLocale()
+  const facts = useVideoFacts(video)
   return (
     <button
       type="button"
@@ -34,8 +28,8 @@ export function ChannelVideoCard({ video, playing, onPlay, feature = false }: Ca
       onClick={() => onPlay(video)}
     >
       <span className="pf-video-picture">
-        <Picture videoId={video.id} sharp={feature} />
-        <Corner video={video} />
+        <VideoPicture videoId={video.id} sharp={feature} />
+        <VideoCorner video={video} />
         {playing ? (
           <span className="pf-video-now">{text("Đang phát", "Playing")}</span>
         ) : (
@@ -48,16 +42,46 @@ export function ChannelVideoCard({ video, playing, onPlay, feature = false }: Ca
       </span>
       <span className="pf-video-text">
         <span className="pf-video-title">{video.title}</span>
-        <MetaFacts
-          className="pf-video-meta"
-          facts={[
-            when && { key: "when", icon: <StreamIcon name="clock" size={13} />, value: when },
-            views && { key: "views", icon: <StreamIcon name="eye" size={13} />, value: views },
-          ]}
-        />
+        <MetaFacts className="pf-video-meta" facts={facts} />
       </span>
     </button>
   )
+}
+
+/**
+ * When a video came out and how often it was watched, as the facts under its title: in round words on a card
+ * ("3 months ago", "1.2K views"), the count alone on a `narrow` line, or the exact day and count where the video is
+ * open.
+ */
+export function useVideoFacts(
+  video: Pick<YouTubeVideo, "publishedAt" | "viewCount">,
+  form: "card" | "narrow" | "exact" = "card",
+) {
+  const { text, languageTag } = useStreamLocale()
+  const exact = form === "exact"
+  const when = exact
+    ? formatInZone(
+        video.publishedAt,
+        currentTimeZone(),
+        { day: "numeric", month: "long", year: "numeric" },
+        languageTag,
+      )
+    : roughAgo(video.publishedAt, Date.now(), languageTag)
+  const count =
+    video.viewCount == null
+      ? null
+      : exact
+        ? video.viewCount.toLocaleString(languageTag)
+        : compactCount(video.viewCount, languageTag)
+  const eye = <StreamIcon name="eye" size={13} />
+  const views =
+    form === "narrow"
+      ? { label: text("Lượt xem", "Views"), value: count }
+      : { value: text(`${count} lượt xem`, `${count} views`) }
+  return [
+    when && { key: "when", icon: <StreamIcon name="clock" size={13} />, value: when },
+    count != null && { key: "views", icon: eye, ...views },
+  ]
 }
 
 export function ShortCard({ video, playing, onPlay }: CardProps) {
@@ -71,7 +95,7 @@ export function ShortCard({ video, playing, onPlay }: CardProps) {
       aria-label={text(`Phát short: ${video.title}`, `Play short: ${video.title}`)}
       onClick={() => onPlay(video)}
     >
-      <Picture videoId={video.id} sharp={false} />
+      <VideoPicture videoId={video.id} sharp={false} />
       <span className="pf-short-text">
         <span className="pf-short-title">{video.title}</span>
         {video.viewCount != null && (
@@ -86,7 +110,7 @@ export function ShortCard({ video, playing, onPlay }: CardProps) {
 }
 
 /** A stream that is on, or one announced, says so; any other video shows its length. */
-function Corner({ video }: { video: YouTubeVideo }) {
+export function VideoCorner({ video }: { video: Pick<YouTubeVideo, "broadcast" | "durationSeconds"> }) {
   const { text } = useStreamLocale()
   if (video.broadcast === "LIVE") return <span className="pf-video-live">{text("Trực tiếp", "Live")}</span>
   if (video.broadcast === "UPCOMING") return <span className="pf-video-length">{text("Sắp phát", "Upcoming")}</span>
@@ -94,7 +118,7 @@ function Corner({ video }: { video: YouTubeVideo }) {
 }
 
 /** The 1280px picture where one exists; YouTube answers a missing one with a 120px blank, which the small one replaces. */
-function Picture({ videoId, sharp }: { videoId: string; sharp: boolean }) {
+export function VideoPicture({ videoId, sharp }: { videoId: string; sharp: boolean }) {
   const [size, setSize] = useState<"hq720" | "mqdefault">(sharp ? "hq720" : "mqdefault")
   return (
     <img
@@ -105,5 +129,28 @@ function Picture({ videoId, sharp }: { videoId: string; sharp: boolean }) {
       onLoad={(event) => size === "hq720" && event.currentTarget.naturalWidth <= 120 && setSize("mqdefault")}
       onError={() => size === "hq720" && setSize("mqdefault")}
     />
+  )
+}
+
+/** A video as a row: its picture on the left, title and facts beside it. */
+export function VideoRow({ video, onPlay }: { video: YouTubeVideo; onPlay: (video: YouTubeVideo) => void }) {
+  const { text } = useStreamLocale()
+  const facts = useVideoFacts(video)
+  return (
+    <button
+      type="button"
+      className="pf-vrow"
+      aria-label={text(`Phát video: ${video.title}`, `Play video: ${video.title}`)}
+      onClick={() => onPlay(video)}
+    >
+      <span className="pf-vrow-picture">
+        <VideoPicture videoId={video.id} sharp={false} />
+        <VideoCorner video={video} />
+      </span>
+      <span className="pf-vrow-text">
+        <span className="pf-vrow-title">{video.title}</span>
+        <MetaFacts className="pf-vrow-meta" facts={facts} />
+      </span>
+    </button>
   )
 }

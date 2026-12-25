@@ -115,6 +115,27 @@ export function laterStages(view: CompetitionView, stageCode: string): Competiti
 }
 
 /**
+ * Stages played over the same stretch of time as this one, as groups that play side by side: from the first match of
+ * each to its last, by the dated matches, the two overlap.
+ */
+export function stagesAlongside(view: CompetitionView, stageCode: string): CompetitionStage[] {
+  const { plan } = view.content
+  const span = (code: string) => {
+    const times = plan.matches
+      .filter((match) => match.stageCode === code && match.scheduledAt)
+      .map((match) => Date.parse(match.scheduledAt!))
+      .filter((time) => !Number.isNaN(time))
+    return times.length ? ([Math.min(...times), Math.max(...times)] as const) : null
+  }
+  const own = span(stageCode)
+  if (!own) return []
+  return plan.stages.filter((stage) => {
+    const other = stage.code === stageCode ? null : span(stage.code)
+    return !!other && other[0] <= own[1] && own[0] <= other[1]
+  })
+}
+
+/**
  * Whether a table is final: every match has its result, the event is over, or a later stage that took only some of its
  * teams has begun. An event moves on without the matches a team that withdrew never played.
  */

@@ -4,6 +4,7 @@ import com.wikiaov.community.platform.ApiException;
 import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.tournament.internal.application.TournamentErrorCode;
 import com.wikiaov.community.tournament.internal.application.TournamentErrors;
+import com.wikiaov.community.tournament.internal.application.TournamentViews.RecordingDue;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.TournamentRecording;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.View;
 import com.wikiaov.community.tournament.internal.archive.application.RecordLifecycleViews.Action;
@@ -32,6 +33,7 @@ import com.wikiaov.community.tournament.internal.registry.persistence.PlayerRepo
 import com.wikiaov.community.tournament.internal.registry.persistence.SeriesRepository;
 import com.wikiaov.community.tournament.internal.registry.persistence.TeamRepository;
 import com.wikiaov.community.tournament.internal.registry.persistence.TournamentRepository;
+import com.wikiaov.community.tournament.internal.roster.persistence.RosterRepository;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -55,9 +57,11 @@ public class GameRecords {
     private final SeriesRepository series;
     private final TournamentRepository tournaments;
     private final PublicationRepository publications;
+    private final RosterRepository rosters;
 
     public GameRecords(GameRepository games, TeamRepository teams, PlayerRepository players, SeriesRepository series,
-            TournamentRepository tournaments, PublicationRepository publications, RegistryArchivePolicy archives) {
+            TournamentRepository tournaments, PublicationRepository publications, RosterRepository rosters,
+            RegistryArchivePolicy archives) {
         this.archives = archives;
         this.games = games;
         this.teams = teams;
@@ -65,6 +69,7 @@ public class GameRecords {
         this.series = series;
         this.tournaments = tournaments;
         this.publications = publications;
+        this.rosters = rosters;
     }
 
     public PageSlice<View<Game>> list(UUID seriesId, UUID tournamentId, RecordState state, Pageable page) {
@@ -79,7 +84,10 @@ public class GameRecords {
         return games.recording().stream()
                 .map(row -> new TournamentRecording(row.getTournamentId(), row.getGames(), row.getMissing(),
                         row.getPublished(), row.getChanged(), row.getResult(), row.getPicks(), row.getPlayers(),
-                        row.getMvp(), row.getSpells(), row.getEnchantments(), row.getArcana(), row.getItems()))
+                        row.getMvp(), row.getSpells(), row.getEnchantments(), row.getArcana(), row.getItems(),
+                        new RecordingDue(row.getDueResult(), row.getDuePicks(), row.getDuePlayers(), row.getDueMvp(),
+                                row.getDueSpells(), row.getDueEnchantments(), row.getDueArcana(),
+                                row.getDueItems())))
                 .toList();
     }
 
@@ -161,13 +169,35 @@ public class GameRecords {
                 resolved.seasonId(), resolved.patchVariantId(), content.startedAt(), content.durationSeconds(),
                 content.winner(), content.sourceUrl(), content.sourceTimestampSeconds(), content.note(),
                 content.sides(), content.includeUnscoped(), content.timeline(), content.draft(), content.mvpPlayerId(),
-                content.otherVideos());
+                content.otherVideos(), content.sourceCorrections());
         var snapshot = new PublishedGame(id, Instant.now(), frozen, Map.copyOf(teamCopies), Map.copyOf(playerCopies),
-                usedCatalog(content, catalog), match.getContent(), tournament.getContent(), resolved, !open.isEmpty());
+                usedCatalog(content, catalog), match.getContent(), tournament.getContent(), resolved, !open.isEmpty(),
+                shownNames(match.getContent().tournamentId(), content));
         row.publish(snapshot, actor);
         publications.save(new PublicationRecord(UUID.randomUUID(), id, snapshot, actor));
         games.flush();
         return view(row);
+    }
+
+    /** The names the game's players went by in the tournament, from the roster line of the team they sat for. */
+    private Map<UUID, String> shownNames(UUID tournamentId, Game content) {
+        var seated = new HashSet<String>();
+        for (var side : content.sides()) {
+            for (var participant : side.participants()) {
+                if (side.teamId() != null && participant.playerId() != null) {
+                    seated.add(side.teamId() + "/" + participant.playerId());
+                }
+            }
+        }
+
+        var shown = new LinkedHashMap<UUID, String>();
+        for (var row : rosters.search(tournamentId, null, null, "ACTIVE", Pageable.unpaged())) {
+            var line = row.getContent();
+            if (line.shownName() != null && seated.contains(line.teamId() + "/" + line.playerId())) {
+                shown.put(line.playerId(), line.shownName());
+            }
+        }
+        return shown;
     }
 
     public View<Game> withdraw(UUID id, Long version, String actor) {
@@ -244,6 +274,11 @@ public class GameRecords {
                 });
             }
         }
+        // A hero only the source names is still named to the reader.
+        content.sourceCorrections().forEach(correction -> {
+            add(heroIds, correction.written());
+            add(heroIds, correction.correct());
+        });
         return new Catalog(used(catalog.heroes(), heroIds), used(catalog.items(), itemIds),
                 used(catalog.arcana(), arcanaIds), used(catalog.enchantments(), enchantmentIds),
                 used(catalog.spells(), spellIds), catalog.resolvedContext());
@@ -264,7 +299,8 @@ public class GameRecords {
         return references.stream().filter(reference -> ids.contains(reference.id()))
                 .map(found -> new Reference(found.id(), found.code(), found.name(), found.iconUrl(), found.tier(),
                         found.color(), found.branchCode(), found.revisionId(), null, found.active(),
-                        found.activation(), null, found.statKeys(), found.formOf(), found.stats()))
+                        found.activation(), null, found.statKeys(), found.formOf(), found.stats(),
+                        found.removedInPatch()))
                 .toList();
     }
 

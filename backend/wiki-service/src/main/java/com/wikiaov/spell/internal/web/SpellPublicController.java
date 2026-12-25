@@ -4,6 +4,7 @@ import com.wikiaov.platform.ApiPaths;
 import com.wikiaov.platform.CatalogLocales;
 import com.wikiaov.platform.PageSlice;
 import com.wikiaov.platform.QueryParameters;
+import com.wikiaov.platform.RemovedCatalogEntry;
 import com.wikiaov.spell.internal.application.response.SpellView;
 import com.wikiaov.spell.internal.catalog.application.SpellCatalog;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,6 +39,16 @@ public class SpellPublicController implements SpellPublicApi {
             return catalog.published(region, locale, page, size);
         }
         return catalog.published(region, locale, page, size, seasonId, patchVariantId, includeUnscoped);
+    }
+
+    @Override
+    @GetMapping(path = "/removed", version = "1")
+    public PageSlice<RemovedCatalogEntry<SpellView>> removed(@RequestParam(defaultValue = "VN") String region,
+            @RequestParam(defaultValue = CatalogLocales.DEFAULT) String locale,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
+            HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("region", "locale", "page", "size"));
+        return catalog.removed(region, locale, page, size);
     }
 
     @Override

@@ -59,11 +59,14 @@ export function SideSheet({
 export function SheetSection({
   title,
   meta,
+  about,
   action,
   children,
 }: {
   title: string
   meta?: ReactNode
+  /** One line under the title on what the section is for. */
+  about?: string
   action?: ReactNode
   children: ReactNode
 }) {
@@ -76,6 +79,7 @@ export function SheetSection({
         </span>
         {action}
       </header>
+      {about && <p className="type-meta px-5 pb-2">{about}</p>}
       {children}
     </section>
   )

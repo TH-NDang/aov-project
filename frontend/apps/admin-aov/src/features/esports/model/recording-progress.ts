@@ -54,15 +54,46 @@ export type RecordingProgress = {
   publishable: boolean
   /** Fields the service still reports as missing for publication. */
   missing: string[]
+  /**
+   * The tournament's broadcasts are gone and the game has no video of its own: what only a video shows and is not
+   * there is not asked for. A game that still lacks its heroes then cannot be published and needs nothing more.
+   */
+  lost: boolean
 }
 
+/** What only a broadcast shows of a game; the publication checks mostly name the same parts. */
+const VIDEO_STEPS = new Set([
+  "video",
+  "draft",
+  "bans",
+  "heroes",
+  "players",
+  "spells",
+  "enchantments",
+  "arcana",
+  "items",
+  "moments",
+  "checks",
+])
 const SEATS = 10
-const BANS = 8
+/** Bans a side has from 2019 on. */
+const BANS_PER_SIDE = 4
 /** Publishing touches the record right after setting `publishedAt`; anything later is an edit. */
 const EDIT_MARGIN_MS = 2000
 
 const present = (selection: Selection | null | undefined) => !!(selection?.id || selection?.name?.trim())
 const status = (value: number, total: number): StepStatus => (value >= total ? "done" : value > 0 ? "partial" : "todo")
+
+/**
+ * How many bans a side of a match's games should have: four from 2019, the year every draft of the data bans four;
+ * before that as many as the most any game of the match holds, since older stages banned two, three or four heroes
+ * and the 2017 sources hardly record any. The tournament list counts the same way.
+ */
+export function bansPerSide(year: number | null | undefined, games: readonly DocumentView<GameContent>[]): number {
+  if (year == null || year >= 2019) return BANS_PER_SIDE
+  const most = games.flatMap((game) => game.content.sides.map((side) => side.bans.filter(present).length))
+  return Math.min(BANS_PER_SIDE, Math.max(0, ...most))
+}
 
 function loadoutStep(
   id: string,
@@ -114,9 +145,18 @@ function itemsStep(participants: Participant[], duration: number | null | undefi
  * service's publication checks make a complete record, but only the picks, the winner and those checks hold a
  * publication back: what a broadcast did not show stays unknown. The video, ban/pick turns, emblems, arcana, items and
  * moments are tracked and optional, and so is the MVP, which not every tournament names. A game of a tournament played
- * before 2021 records neither spells, emblems, arcana, items nor moments: given its `year`, those steps are skipped.
+ * before 2021 records neither spells, emblems, arcana, items nor moments, and one played before 2026 no arcana: given
+ * its `year`, those steps are skipped.
+ * Where `videosLost` says the tournament's broadcasts are gone, a game without a video of its own skips what only a
+ * video shows and is not there; what blocks a publication still does.
  */
-export function recordingProgress(entry: DocumentView<GameContent>, year?: number | null): RecordingProgress {
+export function recordingProgress(
+  entry: DocumentView<GameContent>,
+  year?: number | null,
+  videosLost = false,
+  /** Bans a side should have, as `bansPerSide` tells for the game's match. */
+  banLimit = BANS_PER_SIDE,
+): RecordingProgress {
   const content = entry.content
   const participants = content.sides.flatMap((side) => side.participants)
   const draft = readDraft(content)
@@ -124,7 +164,8 @@ export function recordingProgress(entry: DocumentView<GameContent>, year?: numbe
   const live = content.sourceTimestampSeconds != null
   const video = !!youtubeVideoId(content.sourceUrl)
 
-  const bans = content.sides.flatMap((side) => side.bans).filter(present).length
+  const bans = content.sides.reduce((sum, side) => sum + Math.min(banLimit, side.bans.filter(present).length), 0)
+  const banTotal = banLimit * content.sides.length
   const heroes = participants.filter((participant) => present(participant.hero)).length
   const players = participants.filter((participant) => participant.playerId).length
   const spells = participants.filter((participant) => present(participant.spell)).length
@@ -166,9 +207,9 @@ export function recordingProgress(entry: DocumentView<GameContent>, year?: numbe
     {
       id: "bans",
       label: "Cấm",
-      detail: `${bans}/${BANS}`,
-      count: { value: bans, total: BANS },
-      status: status(bans, BANS),
+      detail: banTotal ? `${bans}/${banTotal}` : "Trận không ghi lượt cấm",
+      count: { value: bans, total: banTotal },
+      status: status(bans, banTotal),
       required: true,
       target: "draft",
     },
@@ -250,20 +291,34 @@ export function recordingProgress(entry: DocumentView<GameContent>, year?: numbe
     },
   ]
   const skipped = new Set(year == null ? [] : eraOf(year).skippedSteps)
+  const unseen = videosLost && !video
   const steps = listed.map((step) =>
-    skipped.has(step.id) ? { ...step, required: false, blocks: false, skipped: true } : step,
+    skipped.has(step.id)
+      ? { ...step, required: false, blocks: false, skipped: true }
+      : unseen && VIDEO_STEPS.has(step.id) && step.status !== "done"
+        ? { ...step, required: false, skipped: true }
+        : step,
   )
 
   const required = steps.filter((step) => step.required)
   const done = required.filter((step) => step.status === "done").length
+  const publishable = steps.every((step) => !step.blocks || step.status === "done")
   const published = entry.publishedAt ? Date.parse(entry.publishedAt) : null
   const edited = published != null && Date.parse(entry.updatedAt) - published > EDIT_MARGIN_MS
   return {
     steps,
     done,
     total: required.length,
-    publishable: steps.every((step) => !step.blocks || step.status === "done"),
+    publishable,
     missing: entry.missingFields,
-    state: published != null ? (edited ? "changed" : "confirmed") : done === required.length ? "ready" : "recording",
+    lost: unseen && steps.some((step) => step.skipped && VIDEO_STEPS.has(step.id) && !skipped.has(step.id)),
+    state:
+      published != null
+        ? edited
+          ? "changed"
+          : "confirmed"
+        : done === required.length && publishable
+          ? "ready"
+          : "recording",
   }
 }

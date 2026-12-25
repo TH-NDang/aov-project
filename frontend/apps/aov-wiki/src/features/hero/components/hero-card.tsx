@@ -1,4 +1,4 @@
-import { memo, useState, type MouseEvent } from "react"
+import { memo, useState, type CSSProperties, type MouseEvent } from "react"
 import { Link } from "react-router"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
@@ -20,6 +20,8 @@ import "./hero-card.css"
  * drawn as marks where it does not; lanes are always marks, named by the filters above the list. While the library is
  * ordered by a price, the price takes the roles' line, that currency first, so a phone reads it without a preview; while
  * it is ordered by release, the date takes that line the same way.
+ * The name keeps to one line: the lanes stand beside it when both fit and step down beside the roles when they do not,
+ * and a name wider than the card is set a little smaller, from its number of letters (hero-card.css).
  * A hero whose look goes through states, such as a male and a female body, shows them in turn (ADR-056).
  * A card draws again only when what it shows changes. Its marks carry no tip of their own: the preview beside the
  * card names its roles, lanes and price.
@@ -145,8 +147,22 @@ export const HeroCard = memo(function HeroCard({
             </span>
           )}
         </span>
-        <span className="wiki-hero-card-body" aria-hidden="true">
-          <span className="wiki-hero-card-name">{hero.name}</span>
+        <span className="wiki-hero-card-body" data-priced={amounts.length || dated ? "" : undefined} aria-hidden="true">
+          <span className="wiki-hero-card-head">
+            <span
+              className="wiki-hero-card-name"
+              style={{ "--wiki-hero-name-letters": hero.name.length } as CSSProperties}
+            >
+              {hero.name}
+            </span>
+            {!!positions.length && (
+              <span className="wiki-hero-card-lanes">
+                {positions.map((position) => (
+                  <HeroGlyph key={position.value} name={position.glyph} />
+                ))}
+              </span>
+            )}
+          </span>
           {amounts.length ? (
             <span className="wiki-hero-card-price">
               {amounts.map(({ currency, amount }) => (
@@ -172,13 +188,6 @@ export const HeroCard = memo(function HeroCard({
                   <HeroGlyph name={role.glyph} />
                   <span className="wiki-hero-card-role-name">{role.label}</span>
                 </span>
-              ))}
-            </span>
-          )}
-          {!!positions.length && (
-            <span className="wiki-hero-card-lanes">
-              {positions.map((position) => (
-                <HeroGlyph key={position.value} name={position.glyph} />
               ))}
             </span>
           )}

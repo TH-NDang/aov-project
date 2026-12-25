@@ -10,7 +10,8 @@ import { participantPath } from "../lib/participant-model"
 import { forgetSearches, readRecentSearches } from "../lib/recent-searches"
 import { leadingCompetitions } from "../lib/search-model"
 import { shortCompetitionName } from "../lib/season-name"
-import { competitionCatalogQuery, participantsQuery } from "../lib/tournament-api"
+import { competitionCardsQuery, participantsQuery } from "../lib/tournament-api"
+import { Tip } from "./stream-tip"
 import "./stream-search-start.css"
 
 /** One entry offered before any word is typed. `search` marks a past search, which types its words again. */
@@ -46,9 +47,9 @@ export function StreamSearchStart({
   /** Types a past search into the field again. */
   onSearch: (words: string) => void
 }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const [recent, setRecent] = useState(readRecentSearches)
-  const catalog = useQuery(competitionCatalogQuery)
+  const catalog = useQuery(competitionCardsQuery)
   const teams = useInfiniteQuery(participantsQuery("TEAM", "", CRESTS))
   const competitions = useMemo(() => leadingCompetitions(catalog.data ?? [], TILES), [catalog.data])
   const teamItems = teams.data?.pages[0]?.items.slice(0, CRESTS) ?? []
@@ -56,7 +57,7 @@ export function StreamSearchStart({
   const tiles = competitions.map((entry) => ({
     id: entry.id,
     to: `/competitions/${entry.id}`,
-    label: shortCompetitionName(entry),
+    label: eventName(shortCompetitionName(entry)),
   }))
   const crests = teamItems.map((item) => ({
     id: item.id,
@@ -127,17 +128,19 @@ export function StreamSearchStart({
               : competitions.map((entry, at) => {
                   const { tournament } = entry.content
                   return (
-                    <Link key={entry.id} className="hub-start-tile" title={tournament.name} {...option(tiles[at]!)}>
-                      <CompetitionLogo
-                        name={tournament.name}
-                        url={tournament.logoUrl}
-                        darkUrl={tournament.logoDarkUrl}
-                        circuit={entry.content.circuit}
-                        size="card"
-                      />
-                      <strong>{tiles[at]!.label}</strong>
-                      <StatusBadge status={competitionStatus(entry.content)} size="small" />
-                    </Link>
+                    <Tip key={entry.id} label={tournament.name} cut>
+                      <Link className="hub-start-tile" {...option(tiles[at]!)}>
+                        <CompetitionLogo
+                          name={tournament.name}
+                          url={tournament.logoUrl}
+                          darkUrl={tournament.logoDarkUrl}
+                          circuit={entry.content.circuit}
+                          size="card"
+                        />
+                        <strong>{tiles[at]!.label}</strong>
+                        <StatusBadge status={competitionStatus(entry.content)} size="small" />
+                      </Link>
+                    </Tip>
                   )
                 })}
           </div>
@@ -150,10 +153,17 @@ export function StreamSearchStart({
           </div>
           <div className="hub-start-crests">
             {teamItems.map((item, at) => (
-              <Link key={item.id} className="hub-start-crest" title={item.name} {...option(crests[at]!)}>
-                <StreamImage src={item.imageUrl} darkSrc={item.imageDarkUrl} logo name={item.shortName || item.name} />
-                <small>{crests[at]!.label}</small>
-              </Link>
+              <Tip key={item.id} label={item.name} cut>
+                <Link className="hub-start-crest" {...option(crests[at]!)}>
+                  <StreamImage
+                    src={item.imageUrl}
+                    darkSrc={item.imageDarkUrl}
+                    logo
+                    name={item.shortName || item.name}
+                  />
+                  <small>{crests[at]!.label}</small>
+                </Link>
+              </Tip>
             ))}
           </div>
         </div>

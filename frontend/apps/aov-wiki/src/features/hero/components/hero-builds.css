@@ -1,9 +1,10 @@
-/* Recommended builds on the hero page (ADR-026): each build is a row on the page, rows parted by a thin rule. */
-.wiki-builds {
+/* What top players usually build on a hero (ADR-026), added up over every market: shares, not builds. */
+.wiki-usual {
   display: grid;
   min-width: 0;
   gap: 14px;
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
+  container: usual-build / inline-size;
 }
 #wiki-hero-builds {
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
@@ -11,87 +12,40 @@
 #wiki-hero-builds:focus {
   outline: none;
 }
-.wiki-builds-source {
-  display: grid;
-  min-width: 0;
-  gap: 6px;
-  container: hero-builds / inline-size;
-}
-.wiki-builds-origin {
-  margin: 0;
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-build-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-build-columns {
-  display: none;
-}
-.wiki-build {
-  display: grid;
-  gap: 10px;
-  padding: 14px 0;
-}
-.wiki-build + .wiki-build {
-  border-top: 1px solid var(--aov-line);
-}
-.wiki-build-name {
+.wiki-usual-origin {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-}
-.wiki-build-name h3 {
-  margin: 0;
-  font: var(--wiki-type-entry);
-  color: var(--aov-text);
-}
-.wiki-build-name span {
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-/* The way to the armory's Build page, at the end of the build's name line. */
-.wiki-build-open {
+.wiki-usual-flags {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-inline-start: auto;
-  font: var(--wiki-type-meta);
-  color: var(--aov-accent);
+}
+.wiki-usual-flag {
+  width: 20px;
+  height: 14px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+.wiki-usual-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--aov-text);
   text-decoration: none;
 }
-.wiki-build-open:hover {
+.wiki-usual-open:hover {
   text-decoration: underline;
 }
-.wiki-build dl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  margin: 0;
-}
-.wiki-build dl > div {
-  display: grid;
-  min-width: 0;
-  align-content: start;
-  gap: 6px;
-}
-.wiki-build dt {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-build dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font: var(--wiki-type-body);
-  color: var(--aov-text);
-}
-.wiki-build-trigger {
+
+/* A piece and its socket; the size comes from where it stands. */
+.wiki-usual-piece {
   display: inline-flex;
   padding: 0;
   border: 0;
@@ -99,147 +53,272 @@
   background: none;
   cursor: pointer;
 }
-/* A stone of an arcana page is round, and so is the ring that marks it. */
-.wiki-build-trigger[data-round] {
+.wiki-usual-piece[data-round] {
   border-radius: 50%;
 }
-.wiki-build-trigger:focus-visible {
+.wiki-usual-piece:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
-.wiki-build-piece {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.wiki-usual-icon {
+  width: var(--usual-size, 38px);
+  height: var(--usual-size, 38px);
 }
-/* The size of a piece's socket (GearFrame), which draws its rim and shape; its rim lights up under the pointer. */
-.wiki-build-icon {
-  width: 44px;
-  height: 44px;
+[data-small] > .wiki-usual-icon {
+  width: var(--usual-small, 34px);
+  height: var(--usual-small, 34px);
 }
-.wiki-build-piece[data-round] .wiki-build-icon {
-  width: 38px;
-  height: 38px;
-}
-/* The place of an item in the buying order, cut into the corner of its icon. */
-.wiki-build-order {
-  position: absolute;
-  top: -4px;
-  left: -4px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: var(--aov-radius-pill);
-  background: var(--aov-bg);
-  color: var(--aov-text-soft);
-  font: 600 0.75rem/1.125rem var(--wiki-font-reading);
+.wiki-usual-share {
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
   font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-/* The ring and the pieces line up on their middles; the counts hang below. */
-.wiki-build [data-part="arcana"] > dd {
-  align-items: flex-start;
-}
-/* An arcana's count sits small under its icon, so a page reads as a row of pieces. */
-.wiki-build-piece[data-counted] {
-  flex-direction: column;
-  gap: 1px;
-}
-.wiki-build-count {
-  font: 500 0.75rem/0.875rem var(--wiki-font-reading);
   color: var(--aov-muted);
-  font-variant-numeric: tabular-nums;
 }
-/* Parts the main branch of the enchantments from the two side slots. */
-.wiki-build-split {
-  width: 1px;
-  height: 28px;
-  margin: 0 4px;
-  background: var(--aov-line-strong);
+
+/*
+ * One card for each way to play the hero, side by side where there is room, and one under them for arcana they share.
+ * A card is one ground without boxes in it: items and enchantments stand in six columns, and under a rule each column
+ * goes on with what others take instead, smaller and in the muted tone. The talent and the arcana follow line by line.
+ */
+.wiki-usual-ways {
+  display: grid;
+  gap: 16px;
 }
-.wiki-build-missing {
+.wiki-usual-panel {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  row-gap: 0;
+  border-radius: 14px;
+  padding: 0 14px 14px;
+  background: var(--aov-surface);
+}
+.wiki-usual-panel > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-/* The page's level ring leads its arcana, a touch larger than their sockets as in the game. */
-.wiki-build-ring {
-  --aov-arcana-ring-size: 42px;
-  margin-right: 4px;
+.wiki-usual-panel > header > h3 {
+  margin: 0;
+  font: 600 1rem/1.5rem var(--wiki-font-reading);
+  color: var(--aov-text);
+}
+.wiki-usual-panel > header > .wiki-usual-open {
+  margin-left: auto;
+}
+.wiki-usual-name {
+  margin: 0;
+  font: 600 0.875rem/1.25rem var(--wiki-font-reading);
+  color: var(--aov-text);
+}
+.wiki-usual-share {
+  text-align: center;
+}
+.wiki-usual-first > .wiki-usual-share,
+.wiki-usual-line > :first-child > .wiki-usual-share {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--aov-text);
 }
 
-/* With room, the builds line up as rows under one line of column names, so two builds compare at a glance. */
-@container hero-builds (min-width: 840px) {
-  .wiki-build-list {
-    display: grid;
-    grid-template-columns: 124px max-content max-content minmax(0, 1fr);
-    column-gap: 24px;
-    margin-top: 6px;
+/* The lines of a row: its names, its usual pieces, the rule with its word, what others take. */
+.wiki-usual-row {
+  --usual-size: 40px;
+  --usual-small: 28px;
+  display: grid;
+  grid-template-rows: repeat(3, auto) 1fr;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding-top: 20px;
+}
+.wiki-usual-row > .wiki-usual-name {
+  grid-area: 1 / 1 / 2 / -1;
+  padding-bottom: 10px;
+}
+.wiki-usual-places {
+  display: grid;
+  grid-area: 2 / 1 / -1 / -1;
+  grid-template-rows: subgrid;
+  grid-template-columns: subgrid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-usual-places > li {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+.wiki-usual-first,
+.wiki-usual-others > li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+}
+.wiki-usual-first {
+  gap: 4px;
+}
+.wiki-usual-others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-usual-places .wiki-usual-others {
+  grid-row: 3;
+  align-content: start;
+  justify-content: center;
+}
+.wiki-usual-others > li {
+  gap: 1px;
+  min-width: 32px;
+}
+.wiki-usual-instead {
+  grid-area: 3 / 1 / 4 / -1;
+  margin: 10px 0 8px;
+  border-top: 1px solid var(--aov-line-strong);
+  padding-top: 6px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+
+/* The talent and the arcana: a line for each, what is usual on the left and what others take on the right. */
+.wiki-usual-lines {
+  --usual-size: 36px;
+  --usual-small: 28px;
+  padding-top: 20px;
+}
+.wiki-usual-arcana {
+  container: usual-arcana / inline-size;
+}
+.wiki-usual-arcana > ol,
+.wiki-usual-mix ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-usual-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-usual-arcana > .wiki-usual-head {
+  min-height: 36px;
+}
+.wiki-usual-ring {
+  --aov-arcana-ring-size: 36px;
+}
+.wiki-usual-beside {
+  position: absolute;
+  left: calc(50% + 12px);
+}
+.wiki-usual-line {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 24px;
+  border-top: 1px solid var(--aov-line-strong);
+  padding: 10px 0;
+}
+.wiki-usual-line:last-child {
+  padding-bottom: 0;
+}
+.wiki-usual-talent {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+/* Each stone is told by its stats, since stones of one colour often look the same. */
+.wiki-usual-mix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.wiki-usual-mix ul {
+  gap: 6px;
+}
+.wiki-usual-mix li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.wiki-usual-stone {
+  display: grid;
+  justify-items: center;
+}
+.wiki-usual-count {
+  font: 500 0.75rem/0.875rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+  color: var(--aov-muted);
+}
+.wiki-usual-gives {
+  font: var(--wiki-type-meta);
+  color: var(--aov-text);
+}
+.wiki-usual-mixes {
+  display: grid;
+  gap: 10px;
+}
+.wiki-usual-mixes .wiki-usual-gives {
+  color: var(--aov-text-soft);
+}
+.wiki-usual-mixes > .wiki-usual-mix + .wiki-usual-mix {
+  border-top: 1px solid var(--aov-line);
+  padding-top: 10px;
+}
+.wiki-usual-below {
+  display: none;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+
+/* Two columns of words need room: in a narrow card what others fit goes under the usual stones, set in. */
+@container usual-arcana (max-width: 480px) {
+  .wiki-usual-beside {
+    display: none;
   }
-  .wiki-build-columns,
-  .wiki-build {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
+  .wiki-usual-below {
+    display: block;
   }
-  .wiki-build-columns {
-    font: var(--wiki-type-meta);
-    padding-bottom: 8px;
-    color: var(--aov-muted);
+  .wiki-usual-arcana .wiki-usual-line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
-  .wiki-build {
-    align-items: center;
-    gap: 8px 24px;
-    border-top: 1px solid var(--aov-line);
-    padding: 12px 0;
-  }
-  .wiki-build-name {
-    display: grid;
-    gap: 0;
-  }
-  .wiki-build dl {
-    display: grid;
-    grid-column: 2 / -1;
-    grid-template-columns: subgrid;
-    align-items: center;
-    gap: 8px 24px;
-  }
-  .wiki-build [data-part="items"] {
-    grid-area: 1 / 1;
-  }
-  .wiki-build [data-part="enchantments"] {
-    grid-area: 1 / 2;
-  }
-  .wiki-build [data-part="spell"] {
-    grid-area: 1 / 3;
-  }
-  .wiki-build [data-part="spell"] > dd {
-    flex-wrap: nowrap;
-    white-space: nowrap;
-  }
-  /* The column names above stand in for these; they stay for assistive technology. */
-  .wiki-build dl > div:not([data-part="arcana"]) > dt {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  /* Arcana pages vary in length, so they take a line of their own under the build. */
-  .wiki-build [data-part="arcana"] {
-    display: flex;
-    grid-area: 2 / 1 / auto / -1;
-    align-items: center;
-    gap: 12px;
+  .wiki-usual-mixes {
+    padding-left: calc(var(--usual-size) + 10px);
   }
 }
-@container hero-builds (max-width: 340px) {
-  .wiki-build-icon {
-    width: 40px;
-    height: 40px;
+
+@container usual-build (min-width: 640px) {
+  .wiki-usual-ways[data-split] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .wiki-build dd {
-    gap: 5px;
+  /* Both ways share their rows, so the same part stands at the same height in each. */
+  .wiki-usual-ways > section {
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+  }
+  .wiki-usual-ways[data-shared] > section {
+    grid-row: span 4;
+  }
+  .wiki-usual-ways > div {
+    grid-column: 1 / -1;
+  }
+  /* One way has the whole width to itself. */
+  .wiki-usual-ways:not([data-split]) .wiki-usual-row {
+    --usual-size: 48px;
+    --usual-small: 30px;
   }
 }

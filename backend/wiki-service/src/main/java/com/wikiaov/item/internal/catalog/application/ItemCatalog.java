@@ -8,6 +8,7 @@ import com.wikiaov.item.internal.application.ItemCommands.Fork;
 import com.wikiaov.item.internal.application.ItemCommands.Mutation;
 import com.wikiaov.item.internal.application.ItemCommands.Update;
 import com.wikiaov.item.internal.application.ItemErrorCode;
+import com.wikiaov.item.internal.application.response.ArchivedItem;
 import com.wikiaov.item.internal.application.response.ItemView;
 import com.wikiaov.item.internal.catalog.persistence.ItemIdentityRepository;
 import com.wikiaov.item.internal.catalog.persistence.ItemRecipeLockRepository;
@@ -25,6 +26,7 @@ import com.wikiaov.platform.CatalogCause;
 import com.wikiaov.platform.CatalogObservation;
 import com.wikiaov.platform.CatalogText.Translation;
 import com.wikiaov.platform.PageSlice;
+import com.wikiaov.platform.RemovedCatalogEntry;
 import com.wikiaov.platform.RevisionState;
 import java.time.Clock;
 import java.util.HashSet;
@@ -216,6 +218,16 @@ public class ItemCatalog {
     public PageSlice<ItemView> published(String region, String locale, int page, int size,
             UUID seasonId, UUID patchVariantId, boolean includeUnscoped) {
         return queries.published(region, locale, page, size, seasonId, patchVariantId, includeUnscoped);
+    }
+
+    @Transactional(readOnly = true)
+    public PageSlice<RemovedCatalogEntry<ItemView>> removed(String region, String locale, int page, int size) {
+        return queries.removed(region, locale, page, size);
+    }
+
+    @Transactional(readOnly = true)
+    public PageSlice<ArchivedItem> archived(String region, String locale, int page, int size) {
+        return queries.archived(region, locale, page, size);
     }
 
     @Transactional(readOnly = true)

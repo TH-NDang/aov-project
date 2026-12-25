@@ -42,13 +42,13 @@
   position: relative;
   display: grid;
   min-width: 0;
-  grid-template-columns: 44px 40px minmax(0, 1fr) auto 16px;
+  grid-template-columns: 44px 40px minmax(180px, 1fr) minmax(0, auto) 16px;
   align-items: center;
   gap: 14px;
   padding: 12px 0;
 }
 .pt-season[data-placeless] {
-  grid-template-columns: 40px minmax(0, 1fr) auto 16px;
+  grid-template-columns: 40px minmax(180px, 1fr) minmax(0, auto) 16px;
 }
 .pt-season + .pt-season {
   border-top: 1px solid var(--hub-border);
@@ -73,7 +73,9 @@
   border-bottom-left-radius: 8px;
 }
 .pt-season:hover > .pt-season-name > a {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .pt-season > svg {
   color: var(--hub-muted);
@@ -139,6 +141,17 @@
   color: var(--hub-text);
   font-size: 12px;
   font-weight: 600;
+  line-height: 16px;
+}
+/* The name a tournament knew the player by, beside its line on the player's own page. */
+.pt-shown-name {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  color: var(--hub-text-soft);
+  font-size: 12px;
   line-height: 16px;
 }
 @media (max-width: 899.98px) {

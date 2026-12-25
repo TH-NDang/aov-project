@@ -16,6 +16,7 @@ export const communityKeys = {
   relatedPages: (kind: string) => ["related-pages", kind] as const,
   channels: ["page-channels"] as const,
   youtubeChannel: (pageId: string, url: string) => ["youtube-channel", pageId, url] as const,
+  youtubeChannels: (pageIds: readonly string[]) => ["youtube-channels", ...pageIds] as const,
   youtubeVideos: (pageId: string, url: string) => ["youtube-videos", pageId, url] as const,
   livePageAll: ["live-pages"] as const,
   livePages: (size: number) => ["live-pages", size] as const,
@@ -24,14 +25,21 @@ export const communityKeys = {
   postSearchAll: ["post-search"] as const,
   postSearch: (query: string) => ["post-search", query] as const,
   pagePostAll: ["page-posts"] as const,
-  pagePosts: (revision: number, pageId: string, manage: boolean, kind: string | undefined) =>
-    ["page-posts", revision, pageId, manage, kind] as const,
+  pagePosts: (revision: number, pageId: string, manage: boolean, kind: string | undefined, size = 20) =>
+    ["page-posts", revision, pageId, manage, kind, size] as const,
   pagePostCountAll: ["page-post-count"] as const,
   pagePostCount: (pageId: string, kind?: "VIDEO") =>
     (kind ? ["page-post-count", pageId, kind] : ["page-post-count", pageId]) as readonly unknown[],
   feedAll: ["community-feed"] as const,
-  feed: (following: boolean, kind: string | undefined, revision: number) =>
-    ["community-feed", following, kind, revision] as const,
+  feed: (revision: number, about?: string) => ["community-feed", revision, about ?? null] as const,
+  /** The newest posts about one subject (`kind:id`), as a subject's page shows them. */
+  postsAbout: (about: string, size: number) => ["community-feed", "about", about, size] as const,
+  feedVideos: (form: string, about?: string, official?: boolean) =>
+    ["feed-videos", form, about ?? null, official ?? null] as const,
+  feedVideo: (videoId: string) => ["feed-video", videoId] as const,
+  videosAfter: (videoId: string) => ["feed-video", videoId, "next"] as const,
+  activePages: ["feed-pages"] as const,
+  feedTopics: ["feed-topics"] as const,
   commentAll: ["post-comments"] as const,
   comments: (postId: string) => ["post-comments", postId] as const,
   communityMemberAll: ["community-member"] as const,
@@ -47,8 +55,6 @@ export const communityKeys = {
   memberLikes: (memberId: string, revision: number) => ["member-likes", memberId, revision] as const,
   postAll: ["community-post"] as const,
   post: (postId: string, revision: number) => ["community-post", postId, revision] as const,
-  competitionPage: (filter: Query, page: number, size: number) =>
-    ["published-competitions", filter, page, size] as const,
   competitionFeed: (filter: Query, size: number) => ["published-competitions", "feed", filter, size] as const,
   managedPages: (revision: number) => ["managed-pages", revision] as const,
   claims: (revision: number) => ["my-claims", revision] as const,
@@ -63,6 +69,7 @@ export const communityKeys = {
   entityFollow: (kind: string, entityId: string, revision: number) =>
     ["entity-follow", kind, entityId, revision] as const,
   entityFollows: (revision: number) => ["entity-follow", "mine", revision] as const,
+  allEntityFollows: (revision: number) => ["entity-follow", "all", revision] as const,
   follows: (revision: number) => ["my-follows", revision] as const,
   suggestionAll: ["page-suggestions"] as const,
   suggestions: (revision: number, size: number) => ["page-suggestions", revision, size] as const,

@@ -158,3 +158,9 @@
     forced-color-adjust: none;
   }
 }
+/* A phone reads no text under 12px. */
+@media (max-width: 899.98px) {
+  .tn-fight-short {
+    font-size: 12px;
+  }
+}

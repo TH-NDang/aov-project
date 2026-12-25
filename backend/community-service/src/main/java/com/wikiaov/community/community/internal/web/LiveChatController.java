@@ -3,7 +3,7 @@ package com.wikiaov.community.community.internal.web;
 import com.wikiaov.community.community.internal.livechat.application.ChatHub;
 import com.wikiaov.community.community.internal.livechat.application.LiveChatSettings;
 import com.wikiaov.community.community.internal.livechat.application.LiveChats;
-import com.wikiaov.community.community.internal.livechat.application.LiveChats.FollowedRoom;
+import com.wikiaov.community.community.internal.livechat.application.LiveChats.ModeratedRoom;
 import com.wikiaov.community.community.internal.livechat.application.LiveChats.RoomView;
 import com.wikiaov.community.community.internal.livechat.application.ModeratedMessage;
 import com.wikiaov.community.community.internal.livechat.domain.ChatMessage;
@@ -61,7 +61,7 @@ class LiveChatController implements LiveChatApi {
         }
         var emitter = new SseEmitter(settings.streamTimeout().toMillis());
         var outbox = new SseOutbox(emitter);
-        ChatHub.Subscription subscription = chats.follow(platform, videoId, outbox);
+        ChatHub.Subscription subscription = chats.follow(platform, videoId, request.getRemoteAddr(), outbox);
         outbox.onClose(subscription::close);
         emitter.onCompletion(subscription::close);
         emitter.onTimeout(subscription::close);
@@ -85,9 +85,9 @@ class LiveChatController implements LiveChatApi {
 
     @Override
     @GetMapping(path = ApiPaths.ADMIN + "/live-chats", version = "1")
-    public List<FollowedRoom> followed() {
+    public List<ModeratedRoom> rooms() {
         QueryParameters.requireOnly(request, Set.of());
-        return chats.followed();
+        return chats.moderatedRooms();
     }
 
     @Override

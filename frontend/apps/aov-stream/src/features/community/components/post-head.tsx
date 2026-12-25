@@ -5,6 +5,7 @@ import type { CommunityPost, PageCard } from "@aov/community-contracts"
 import { OfficialName } from "../../../components/official-name"
 import { PageMark } from "../../../components/page-mark"
 import { RegionMark } from "../../../components/region-mark"
+import { StoredPicture } from "../../../components/stored-picture"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { regionKey, regionName, TimeAgo } from "../../../components/community-ui"
@@ -15,6 +16,8 @@ import { useSignedInAction } from "../../../components/community-signin"
 import { AuthorMark } from "./post-comments"
 import "./post-head.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { TeamName } from "../../../components/team-name"
+import { Tip } from "../../../components/stream-tip"
 
 /**
  * The top of a post: the writer's mark, then their name with its marks after it (the verified tick, a player's team
@@ -87,19 +90,28 @@ export function PostHead({
             <span>{post.authorName}</span>
           )}
           {byPage && page.team && (
-            <Link
-              to={`/pages/${page.team.code}`}
-              className="ps-head-team"
-              title={page.team.name}
-              aria-label={text(`Đội ${page.team.name}`, `Team ${page.team.name}`)}
-            >
-              {page.team.logoUrl ? <img src={page.team.logoUrl} alt="" /> : <span>{page.team.name}</span>}
-            </Link>
+            <Tip label={page.team.name} cut>
+              <Link
+                to={`/pages/${page.team.code}`}
+                className="ps-head-team"
+                aria-label={text(`Đội ${page.team.name}`, `Team ${page.team.name}`)}
+              >
+                {page.team.logoUrl ? (
+                  <StoredPicture src={page.team.logoUrl} alt="" />
+                ) : (
+                  <span>
+                    <TeamName team={page.team} bare />
+                  </span>
+                )}
+              </Link>
+            </Tip>
           )}
           {region && (
-            <span className="ps-head-flag" title={region} role="img" aria-label={region}>
-              <RegionMark code={regionKey(country)} size={18} />
-            </span>
+            <Tip label={region}>
+              <span className="ps-head-flag" role="img" aria-label={region}>
+                <RegionMark code={regionKey(country)} size={18} />
+              </span>
+            </Tip>
           )}
         </strong>
         <MetaFacts
@@ -161,20 +173,21 @@ function FollowMark({
 }) {
   const { text } = useStreamLocale()
   return (
-    <button
-      type="button"
-      className="ps-head-follow-mark"
-      aria-pressed={following}
-      aria-label={
-        following
-          ? text(`Đang theo dõi ${name}. Bấm để bỏ theo dõi`, `Following ${name}. Press to unfollow`)
-          : text(`Theo dõi ${name}`, `Follow ${name}`)
-      }
-      title={following ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")}
-      disabled={busy}
-      onClick={() => onToggle(!following)}
-    >
-      <StreamIcon name={following ? "check" : "plus"} size={20} />
-    </button>
+    <Tip label={following ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")}>
+      <button
+        type="button"
+        className="ps-head-follow-mark"
+        aria-pressed={following}
+        aria-label={
+          following
+            ? text(`Đang theo dõi ${name}. Bấm để bỏ theo dõi`, `Following ${name}. Press to unfollow`)
+            : text(`Theo dõi ${name}`, `Follow ${name}`)
+        }
+        disabled={busy}
+        onClick={() => onToggle(!following)}
+      >
+        <StreamIcon name={following ? "check" : "plus"} size={20} />
+      </button>
+    </Tip>
   )
 }

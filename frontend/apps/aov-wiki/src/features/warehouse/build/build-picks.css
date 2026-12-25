@@ -19,9 +19,7 @@
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   padding: 10px 12px 12px;
-  background:
-    linear-gradient(160deg, color-mix(in srgb, var(--aov-wiki-gold) 6%, transparent), transparent 55%),
-    var(--aov-surface);
+  background: var(--aov-surface);
   color: var(--aov-text);
   text-align: start;
   cursor: pointer;
@@ -30,10 +28,8 @@
   border-color: var(--aov-line-strong);
 }
 .wiki-build-pick[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent);
-  background:
-    linear-gradient(160deg, color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent), transparent 60%),
-    var(--aov-surface);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  background: color-mix(in srgb, var(--aov-accent) 8%, var(--aov-surface));
 }
 .wiki-build-pick-head {
   display: flex;
@@ -48,7 +44,7 @@
   align-items: center;
   gap: 4px;
   font: var(--wiki-type-meta);
-  color: var(--aov-accent);
+  color: var(--aov-text-soft);
 }
 .wiki-build-pick-state[data-on] {
   color: var(--aov-wiki-success);
@@ -86,11 +82,6 @@
   to {
     opacity: 0.5;
   }
-}
-.wiki-build-picks-none {
-  margin: 0;
-  font: var(--wiki-type-body);
-  color: var(--aov-muted);
 }
 
 @media (max-width: 899.98px) {

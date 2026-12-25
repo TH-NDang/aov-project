@@ -109,6 +109,7 @@ public final class AutoChessContentRules {
     /** Every asset the snapshot refers to. */
     public static Set<UUID> assets(AutoChessContent content) {
         var ids = new LinkedHashSet<UUID>();
+        content.rules().forEach(rule -> add(ids, rule.imageAssetId()));
         content.traits().forEach(trait -> add(ids, trait.iconAssetId()));
         content.units().forEach(unit -> {
             add(ids, unit.portraitAssetId());

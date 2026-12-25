@@ -1,0 +1,82 @@
+/* The game being played: its chance with the draft in, and the ten heroes with what each gives its team. */
+.tn-swing {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 12px;
+}
+.tn-swing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.tn-swing-head h3 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.tn-swing-head p {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-swing-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.tn-swing-heroes {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-swing-heroes[data-slot="b"] {
+  justify-content: flex-end;
+}
+.tn-swing-heroes > li > span {
+  --stream-image-size: 36px;
+  --stream-image-radius: 8px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  border-radius: 8px;
+}
+.tn-swing-heroes > li > span:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 2px;
+}
+.tn-swing-heroes b {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-swing-heroes > li[data-push="up"] b {
+  color: var(--result-won);
+}
+.tn-swing-heroes > li[data-push="down"] b {
+  color: var(--hub-danger);
+}
+@media (max-width: 899.98px) {
+  .tn-swing-sides {
+    gap: 10px;
+  }
+  .tn-swing-heroes {
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .tn-swing-heroes[data-slot="b"] {
+    justify-content: space-between;
+  }
+  .tn-swing-heroes > li > span {
+    --stream-image-size: 28px;
+    --stream-image-radius: 7px;
+  }
+}

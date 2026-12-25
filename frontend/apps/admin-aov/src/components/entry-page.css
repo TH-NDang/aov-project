@@ -1,0 +1,82 @@
+/* An entry beside its list: a pinned head, its parts under it, and the bar of what is not on the Wiki yet. */
+.etp-page {
+  container: entry-page / inline-size;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.etp-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.etp-head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--border);
+  padding-inline: 1.5rem;
+  background: var(--background);
+}
+
+.etp-name {
+  flex: var(--etp-name, 0 1 auto);
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.etp-strip {
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1.5rem;
+}
+
+.etp-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 1.5rem;
+  background: var(--aov-raised);
+}
+
+.etp-body {
+  display: grid;
+  gap: 1.75rem;
+  max-width: 68rem;
+  padding: 1.5rem;
+}
+
+@container entry-page (max-width: 34rem) {
+  .etp-wide {
+    display: none;
+  }
+
+  .etp-head {
+    padding-inline: 0.5rem 1rem;
+  }
+
+  .etp-body {
+    padding: 1rem;
+  }
+
+  .etp-strip,
+  .etp-notice {
+    padding-inline: 1rem;
+  }
+}

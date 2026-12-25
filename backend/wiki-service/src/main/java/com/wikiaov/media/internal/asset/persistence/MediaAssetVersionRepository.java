@@ -63,14 +63,15 @@ public interface MediaAssetVersionRepository extends Repository<MediaAssetVersio
 
     /**
      * Versions whose copies are missing or were made at other widths than {@code widths} (ADR-055): pictures shown now
-     * first, then the newest. A version waits after a failure until {@code triedBefore}, and for good after
-     * {@code maxFailures} failures.
+     * first, then the newest. A video has no copies. A version waits after a failure until {@code triedBefore}, and for
+     * good after {@code maxFailures} failures.
      */
     @Query("""
             select v.id from MediaAssetVersion v join MediaAsset a on a.id = v.assetId
             where a.deletedAt is null
               and a.lifecycleState <> com.wikiaov.media.MediaAssetState.BLOCKED
               and v.state <> com.wikiaov.media.internal.domain.model.MediaVersionState.BLOCKED
+              and v.mimeType not like 'video/%'
               and (v.copyWidths is null or v.copyWidths <> :widths)
               and v.copyFailures < :maxFailures
               and (v.copyTriedAt is null or v.copyTriedAt < :triedBefore)
@@ -101,6 +102,7 @@ public interface MediaAssetVersionRepository extends Repository<MediaAssetVersio
             where a.deletedAt is null
               and a.lifecycleState <> com.wikiaov.media.MediaAssetState.BLOCKED
               and v.state <> com.wikiaov.media.internal.domain.model.MediaVersionState.BLOCKED
+              and v.mimeType not like 'video/%'
             """)
     CopyTotals copyTotals(@Param("widths") String widths, @Param("maxFailures") int maxFailures);
 

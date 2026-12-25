@@ -8,29 +8,38 @@ import type { WarehouseContents, WarehouseKind, EnchantmentContent } from "@aov/
 
 export const warehouseKeys = {
   all: ["warehouse"] as const,
+  ruleset: (kind: WarehouseKind, rulesetId: string) => ["warehouse", kind, rulesetId] as const,
   catalog: (kind: WarehouseKind, rulesetId: string, locale: string) => ["warehouse", kind, rulesetId, locale] as const,
   metadata: (kind: "items" | "enchantments") => ["warehouse", "metadata", kind] as const,
   drafts: (kind: WarehouseKind, rulesetId: string, locale: string) =>
     ["warehouse", kind, rulesetId, locale, "drafts"] as const,
-  scope: (
-    kind: WarehouseKind,
-    rulesetId: string,
-    locale: string,
-    seasonId: string | undefined,
-    variantId: string | undefined,
-    showAll: boolean,
-  ) => ["warehouse", kind, rulesetId, locale, "scope", seasonId, variantId, showAll] as const,
-  snapshot: (kind: WarehouseKind, rulesetId: string, locale: string, variantId: string | null | undefined) =>
-    ["warehouse", kind, rulesetId, locale, "snapshot", variantId] as const,
+  inForce: (kind: WarehouseKind, rulesetId: string, locale: string, patchId: string) =>
+    ["warehouse", kind, rulesetId, locale, "patch", patchId] as const,
   changes: (kind: string, rulesetId: string, locale: string) =>
     ["warehouse", "changes", kind, rulesetId, locale] as const,
   history: (kind: string, entryId: string) => ["warehouse", "history", kind, entryId] as const,
   revision: (kind: string, entryId: string, revisionId: string) =>
     ["warehouse", "revision", kind, entryId, revisionId] as const,
   removals: (id: string, rulesetId: string) => ["warehouse", "removals", id, rulesetId] as const,
+  oldIcons: (itemId: string) => ["warehouse", "old-icons", itemId] as const,
 }
 export function invalidateWarehouseCatalogs(client: QueryClient) {
   return Promise.all([client.invalidateQueries({ queryKey: warehouseKeys.all }), invalidateReferenceCatalog(client)])
+}
+/**
+ * Puts a version the server just returned in the place of itself, or of the one it was made from, until the catalog is
+ * read again. A version of the patch in play leaves the one a later patch holds alone.
+ */
+export function storeWarehouseEntry(client: QueryClient, kind: WarehouseKind, entry: WarehouseEntry) {
+  const { id, sourceRevisionId, rulesetId } = entry.revision
+  const catalogKey = warehouseKeys.catalog(kind, rulesetId, "").length
+  client.setQueriesData<WarehouseEntry[]>(
+    {
+      queryKey: warehouseKeys.ruleset(kind, rulesetId),
+      predicate: ({ queryKey }) => queryKey.length === catalogKey,
+    },
+    (rows) => rows?.map((row) => ([id, sourceRevisionId].includes(row.revision.id) ? entry : row)),
+  )
 }
 export interface WarehouseScope {
   draftsOnly?: boolean
@@ -38,6 +47,9 @@ export interface WarehouseScope {
   patchVariantId?: string
   includeUnchanged?: boolean
   includeUnscoped?: boolean
+}
+export interface ItemOldIcons {
+  assetIds: string[]
 }
 export function createWarehouseApi(request: Request = backendRequest) {
   const send = <T>(path: string, method: string, body: unknown) =>
@@ -131,6 +143,13 @@ export function createWarehouseApi(request: Request = backendRequest) {
       id: string,
       value: { revisionId: string; patchVariantId: string; sourceUrl: string; notes: string | null },
     ) => send<SpellRemoval>(`/admin/spells/${id}/removals`, "POST", value),
+    /** The pictures an item had before this one; adding or removing one shows on the Wiki at once (ADR-085). */
+    oldIcons: (itemId: string, signal?: AbortSignal) =>
+      request<ItemOldIcons>(`/admin/items/${itemId}/old-icons`, { signal }),
+    addOldIcon: (itemId: string, assetId: string) =>
+      request<ItemOldIcons>(`/admin/items/${itemId}/old-icons/${assetId}`, { method: "PUT" }),
+    removeOldIcon: (itemId: string, assetId: string) =>
+      request<ItemOldIcons>(`/admin/items/${itemId}/old-icons/${assetId}`, { method: "DELETE" }),
     metadata: (kind: "items" | "enchantments") =>
       request<WarehouseMetadata[]>(`/admin/${kind === "items" ? "item-categories" : "enchantment-branches"}`),
     reorderBranches: (entries: WarehouseMetadata[]) =>
@@ -169,6 +188,7 @@ export function createWarehouseApi(request: Request = backendRequest) {
   }
 }
 export const warehouseApi = createWarehouseApi()
+/** Every entry at its newest version, which may be one of a patch that is not live yet: see `useCatalogVersions`. */
 export function useWarehouseCatalog<K extends WarehouseKind>(kind: K, rulesetId: string, locale: string) {
   return useQuery({
     queryKey: warehouseKeys.catalog(kind, rulesetId, locale),

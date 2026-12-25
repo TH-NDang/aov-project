@@ -1,13 +1,13 @@
 import { useDeferredValue, useMemo } from "react"
-import { Link, useNavigate, useSearchParams } from "react-router"
+import { Link, useNavigate } from "react-router"
 import type { Lane } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
+import { InfoPip } from "@aov/ui/components/info-pip"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { Abbr } from "../../../components/abbr"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { laneName, shownText } from "../../../lib/feed-words"
-import { heroLines, needsBans } from "../../../lib/hero-model"
+import { heroLines, needsBans, type HeroOrder } from "../../../lib/hero-model"
 import {
   heroesHref,
   heroOrders,
@@ -24,21 +24,20 @@ import { LANES } from "../../../lib/tournament-model"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { ChoiceMenu } from "./choice-menu"
 import { ChoiceTrack } from "./choice-track"
-import { ChoiceWords } from "./choice-words"
 import { FewGames } from "./fact-few"
-import { FateLegend } from "./fate-bar"
-import { HeroLeaders } from "./hero-leaders"
-import { HeroShelves } from "./hero-shelves"
-import { HeroTable } from "./hero-table"
+import { HeroBoard } from "./hero-board"
 import type { StatsData } from "./stats-data"
+import { Tip } from "../../../components/stream-tip"
 import "./stats-heroes.css"
 
 type Href = (next: Partial<HeroesView>) => string
 
-/** Every hero of the games counted: the three that lead, then all of them as faces on shelves or in a table. */
-export function StatsHeroes({ data }: { data: StatsData }) {
+/**
+ * Every hero of the games counted in one table, found by name and narrowed to a lane, in a panel over the statistics;
+ * `params` are those of its address. The heads of the table order it; on a phone a menu does.
+ */
+export function StatsHeroes({ data, params }: { data: StatsData; params: URLSearchParams }) {
   const { text } = useStreamLocale()
-  const [params] = useSearchParams()
   const navigate = useNavigate()
   const compact = usePageLayout() === "compact"
   const [q, setQ] = useEntryState<string>("search", "")
@@ -49,11 +48,11 @@ export function StatsHeroes({ data }: { data: StatsData }) {
   const { counted } = data
   const orders = heroOrders(counted)
   const read = readHeroesView(params, orders)
-  const { by, table, lane }: HeroesView = { ...read, lane: lanes.find((item) => item === read.lane) ?? null }
+  const { by, lane }: HeroesView = { ...read, lane: lanes.find((item) => item === read.lane) ?? null }
   const inLane = useMemo(() => (lane ? lines.filter((line) => playsLane(line, lane)) : lines), [lines, lane])
   const found = useMemo(() => namedLike(inLane, search), [inLane, search])
-  const ofShown = counted.shown > 0 && (table || needsBans(by))
-  const href: Href = (next) => heroesHref(data.view.id, { by, table, lane, ...next }, data.period?.key)
+  const ofShown = counted.shown > 0 && needsBans(by)
+  const href: Href = (next) => heroesHref(data.view.id, { by, lane, ...next }, data.period?.key)
   if (!lines.length) return <NoHeroes data={data} />
   const name = [by, lane, search, data.period?.key].join("|")
   const count = text(`${found.length} tướng`, `${found.length} ${found.length === 1 ? "hero" : "heroes"}`)
@@ -63,7 +62,6 @@ export function StatsHeroes({ data }: { data: StatsData }) {
       <p className="sr-only" role="status">
         {(search || lane) && found.length > 0 && count}
       </p>
-      <HeroLeaders data={data} lines={lines} />
       <div className="tn-heroes-list" data-narrowed={!!(search || lane) || undefined}>
         <div className="tn-heroes-bar">
           <label className="tn-heroes-search">
@@ -87,30 +85,15 @@ export function StatsHeroes({ data }: { data: StatsData }) {
             ) : (
               <LaneTrack lanes={lanes} lane={lane} href={href} />
             ))}
-          <ViewSwitch table={table} compact={compact} href={href} />
+          {!compact && lane && <LaneRule heroes={inLane.length} lane={lane} />}
         </div>
-        <div className="tn-heroes-orders">
-          {table && !compact ? (
-            // The note of a lane counts its heroes already, unless a name narrows them further; the line stays, empty,
-            // so the legend keeps the end of the row.
-            <p>{(!lane || found.length < inLane.length) && count}</p>
-          ) : (
-            <ChoiceWords
-              label={text("Xếp theo", "Order by")}
-              replace
-              value={by}
-              choices={orders.map((order) => ({
-                key: order,
-                name: text(...ORDER_WORDS[order].name),
-                title: text(...ORDER_WORDS[order].counts),
-                to: href({ by: order }),
-              }))}
-            />
-          )}
-          <FateLegend counted={counted} />
-        </div>
+        {compact && (
+          <div className="tn-heroes-orders">
+            <OrderMenu orders={orders} by={by} href={href} />
+            {lane && <LaneRule heroes={inLane.length} lane={lane} />}
+          </div>
+        )}
         <FewGames games={ofShown ? counted.shown : games} only={ofShown ? shownText(counted, text) : ""} />
-        {lane && <LaneCount heroes={inLane.length} lane={lane} />}
         {!found.length ? (
           <p className="tn-heroes-none" role="status">
             {text(`Không có tướng nào tên “${search}”`, `No hero is called “${search}”`)}
@@ -121,10 +104,8 @@ export function StatsHeroes({ data }: { data: StatsData }) {
               </Link>
             )}
           </p>
-        ) : table ? (
-          <HeroTable data={data} lines={found} view={{ by, table, lane }} name={name} href={href} />
         ) : (
-          <HeroShelves data={data} lines={found} by={by} name={name} />
+          <HeroBoard data={data} lines={found} view={{ by, lane }} name={name} href={href} />
         )}
       </div>
     </div>
@@ -174,14 +155,19 @@ function LaneTrack({ lanes, lane, href }: LaneChoice) {
   )
 }
 
-/** How many heroes a lane holds; pointed at or tapped, which of them it holds and what their figures count. */
-function LaneCount({ heroes, lane }: { heroes: number; lane: Lane }) {
+/**
+ * Which heroes a lane holds and what their figures count, behind an "i" beside the order: the title of the panel says
+ * the lane and how many heroes it holds already.
+ */
+function LaneRule({ heroes, lane }: { heroes: number; lane: Lane }) {
   const { text } = useStreamLocale()
   const { count, rule, figures } = laneNote(heroes, lane, text)
   return (
-    <p className="tn-quiet">
-      <Abbr plain short={count} long={rule} more={figures} />
-    </p>
+    <Tip label={rule} line={figures}>
+      <span className="tn-heroes-rule" role="img" tabIndex={0} aria-label={`${count}: ${rule}. ${figures}`}>
+        <InfoPip size={14} />
+      </span>
+    </Tip>
   )
 }
 
@@ -213,33 +199,27 @@ function LaneMenu({ lanes, lane, href }: LaneChoice) {
   )
 }
 
-/** Faces or numbers; on a phone one button that shows the other. */
-function ViewSwitch({ table, compact, href }: { table: boolean; compact: boolean; href: Href }) {
+/**
+ * The order of the heroes behind one button that names the one in use, as the lane is chosen on a phone: a row of
+ * order words would read as a row of tabs.
+ */
+function OrderMenu({ orders, by, href }: { orders: HeroOrder[]; by: HeroOrder; href: Href }) {
   const { text } = useStreamLocale()
-  const faces = text("Ảnh tướng", "Portraits")
-  const numbers = text("Bảng số", "Table")
-  if (compact)
-    return (
-      <Link
-        replace
-        className="tn-heroes-view"
-        to={href({ table: !table })}
-        aria-label={table ? faces : numbers}
-        title={table ? faces : numbers}
-      >
-        <StreamIcon name={table ? "grid" : "table"} size={18} />
-      </Link>
-    )
+  const navigate = useNavigate()
+  const title = text("Xếp theo", "Order by")
   return (
-    <ChoiceTrack
-      label={text("Cách xem", "View")}
-      replace
-      className="tn-heroes-views"
-      value={table ? "table" : "faces"}
-      choices={[
-        { key: "faces", name: faces, to: href({ table: false }) },
-        { key: "table", name: numbers, to: href({ table: true }) },
-      ]}
-    />
+    <ChoiceMenu
+      title={title}
+      align="start"
+      value={by}
+      choices={orders.map((order) => ({ key: order, name: text(...ORDER_WORDS[order].name) }))}
+      onChoose={(order) => void navigate(href({ by: order }), { replace: true })}
+    >
+      <button type="button" className="tn-heroes-order">
+        <span>{title}</span>
+        {text(...ORDER_WORDS[by].name)}
+        <StreamIcon name="chevronDown" size={14} />
+      </button>
+    </ChoiceMenu>
   )
 }

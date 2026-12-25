@@ -529,6 +529,8 @@ Các API public `/heroes`, `/heroes/{id}`, `/heroes/{id}/manifest`, `/skins`,
 `/reference-catalog`, `/reference-skills` nhận thêm `seasonId?`, `patchVariantId?`, `includeUnscoped=false`.
 Chọn mùa không bắt buộc chọn patch: backend lấy patch công bố cuối cùng đủ điều kiện trong mùa đó.
 Nếu gửi cả hai, patch phải thuộc mùa; patch ngoài ruleset/thị trường, chưa công bố hoặc ở tương lai bị từ chối.
+Ngoại lệ (21/12/2026, ADR-052): `patchVariantId` của một bản đang ở máy chủ thử nghiệm (mục 11.2) được nhận khi gọi đích
+danh; `context` trả về mang patch và variant của bản đó, `effectiveAt` là null. Chỉ gửi `seasonId` thì không ra bản này.
 Bản ghi không thay đổi được kế thừa đến ordinal đã chọn, không chỉ trả các mục thay đổi trong patch.
 
 Ở mốc lịch sử, tướng chưa có revision đã xuất bản ở hoặc trước mốc được đọc từ quan sát sau: revision đã xuất bản
@@ -577,12 +579,21 @@ Response có cấu trúc:
 }
 
 Entry = {
-  heroId, heroCode, heroName, heroHead?, skinKey, name, actualLocale?, rarityCode?,
+  heroId, heroCode, heroName, heroHead?, skinKey, name, translatedFrom?, actualLocale?, rarityCode?,
   badge?: {code, name, actualLocale, icon?, group?}, portrait?, head?, art?,
-  acquisition?: {method: VOUCHER|EVENT|NOT_OPEN|OTHER, voucherPrice?},
-  release?: {releasedOn, datePrecision: DAY|MONTH|YEAR, sourceUrl?}
+  acquisition?: {method: VOUCHER|EVENT|NOT_OPEN|OTHER|NOT_RELEASED, voucherPrice?},
+  release?: {releasedOn, datePrecision: DAY|MONTH|YEAR, sourceUrl?},
+  markets?: {released: [region], notReleased: [region]}
 }
 ```
+
+`markets` ([ADR-072](adr/ADR-072-gia-va-trang-phuc-theo-khu-vuc.md)) là các thị trường đã có và chưa từng có trang phục,
+suy ra từ mốc cửa hàng đã duyệt mới nhất của từng thị trường và ngày ra mắt ở đó. Thị trường không nằm trong danh sách
+nào là chưa ai kiểm tra; không có thị trường nào được ghi thì không có trường này. Danh mục luôn gồm cả trang phục mà
+`region` chưa có, để Wiki gắn nhãn và lọc.
+
+`translatedFrom` là tên trong game mà Wiki đã tự dịch thành `name`, vì trang phục chưa có tên chính thức ở ngôn ngữ đó;
+tên của chính game thì không có trường này. Wiki đặt biểu tượng dịch cạnh tên và ghi chú tên có thể sai, kèm tên gốc.
 
 `badge.group` là mã nhóm của nhãn (`SkinBadgeGroup.code`), null khi nhãn chưa vào nhóm. `groups` liệt kê các nhóm có nhãn
 đang dùng trong toàn bộ danh mục của context (không cắt theo trang hay bộ lọc), tên chọn locale như tên nhãn, thiếu tên
@@ -968,9 +979,14 @@ GET /api/wiki/v1/patches/test-server/{variantId}/changes?region=VN&locale=vi-VN&
 Danh sách là `PageSlice` các patch cùng dạng mục 9, mới nhất trước: variant của ruleset đang áp dụng ở thị trường, mới
 hơn variant hiện hành, có `testOpenedOn` không sau hôm nay theo múi giờ của thị trường, patch không `ARCHIVED`; variant
 có thể còn `DRAFT`. Mỗi patch có `testOpenedOn` (ngày, `yyyy-mm-dd`) và `effectiveAt` khi lịch của thị trường đã có
-thời điểm. Trang thay đổi cùng dạng mục 11; variant không ở máy chủ thử nghiệm của thị trường trả 404
-`PATCH_NOT_FOUND`. Cả hai chỉ nhận các tham số kể trên, tham số khác trả 400. Mục 9 và mục 10 cũng trả `testOpenedOn`
-(null khi bản không lên máy chủ thử nghiệm). Lịch sử tướng và mục 11.1 không tính bản chưa ra mắt.
+thời điểm. Trang thay đổi cùng dạng mục 11, kèm ảnh cho những gì chưa ra mắt (20/12/2026): dòng tướng có
+`introducesHero` mang `media` theo vai trò (`HEAD`, `PORTRAIT`, `SPLASH`) lấy từ bản nháp mới nhất của tướng, `subject`
+của các mảng kho mang `icon`; cả hai cùng dạng ảnh của trang tướng, ảnh không dùng được thì bỏ qua. `subject` của trang
+bị còn có `shopPositions` (`categoryCode`, `row`, `column`, `variant`; hàng và cột đếm từ 0) khi bản sửa mới nhất của patch
+đó có ghi chỗ trong cửa hàng. Variant không ở máy chủ thử nghiệm của thị trường trả 404 `PATCH_NOT_FOUND`. Cả hai chỉ nhận các tham số kể trên, tham số khác trả 400. Mục 9 và mục 10 cũng trả `testOpenedOn`
+(null khi bản không lên máy chủ thử nghiệm). Lịch sử tướng và mục 11.1 không tính bản chưa ra mắt, và
+`/patches/{id}/changes?patchVariantId=` trả 404 cho variant chưa ra mắt. Để đọc kho và tướng ở bản thử nghiệm, gửi
+`patchVariantId` của nó cho các API danh mục.
 
 ---
 
@@ -1298,7 +1314,8 @@ Media icon tham chiếu `MediaAsset.id`.
 PUT /api/wiki/v1/admin/heroes/{heroId}/drafts/{draftId}/skins
 ```
 
-Stable `skinKey`, translation, art asset reference và metadata.
+Stable `skinKey`, translation, art asset reference và metadata. Mỗi bản dịch có thể kèm `translatedFrom` (tối đa 120 ký tự):
+tên gốc trong game khi `name` là do Wiki tự dịch; để trống được lưu thành null.
 
 ---
 
@@ -1523,7 +1540,7 @@ Caller upload trực tiếp object storage bằng `method`, gửi **đúng** `he
 
 Không xem request content type là trusted final MIME; đây chỉ là bước lọc sớm:
 
-- `contentType` ngoài PNG/JPEG/WebP → `422 INVALID_MEDIA_OBJECT`, `context.reason = UNSUPPORTED_FORMAT`, `errors[0].path = contentType`.
+- `contentType` ngoài PNG/JPEG/WebP, hoặc `video/mp4` trên asset không phải `TERM_CLIP` (ADR-070) → `422 INVALID_MEDIA_OBJECT`, `context.reason = UNSUPPORTED_FORMAT`, `errors[0].path = contentType`.
 - `sizeBytes` vượt giới hạn → `422 INVALID_MEDIA_OBJECT`, `context.reason = TOO_LARGE`, `context.maxBytes`.
 - Asset không `ACTIVE` → `409 MEDIA_ASSET_NOT_ACTIVE`.
 
@@ -1558,7 +1575,8 @@ Backend:
    `/media/{assetId}/{versionId}/w{width}.webp`. Bản không bao giờ rộng hơn ảnh gốc: bề rộng từ cỡ ảnh trở lên là ảnh ở cỡ
    gốc (WebP gốc giữ nguyên bytes; PNG/JPEG chuyển WebP nếu nhẹ hơn, không thì giữ bytes gốc). Ảnh không giải mã được ở
    máy chủ (JPEG CMYK, WebP động) thì mọi bề rộng là bytes gốc. Lỗi chỉ ghi log và ghi lên version, không ảnh hưởng
-   upload; worker thử lại sau. Wiki lấy ảnh đúng cỡ từ các bản này, không dùng Cloudflare Image Transformations.
+   upload; worker thử lại sau. Wiki lấy ảnh đúng cỡ từ các bản này, không dùng Cloudflare Image Transformations. Video
+   (`TERM_CLIP`) không có bản thu nhỏ.
 
 `200 OK`:
 
@@ -1742,7 +1760,7 @@ GET /api/wiki/v1/admin/media/assets?usage=STORED_ONLY
 GET /api/wiki/v1/admin/media/usage-totals?semanticType=HERO_SKIN_ART&needsCredit=false
 ```
 
-`withUsage=true` thêm `usage` vào từng dòng; `usage=<trạng thái>` lọc theo trạng thái và cũng thêm `usage`. Không truyền hai tham số này thì `usage` là `null` và request không phải hỏi các module khác.
+`withUsage=true` thêm `usage` vào từng dòng; `usage=<trạng thái>` lọc theo trạng thái và cũng thêm `usage`. `q` (tối đa 100 ký tự, 22/12/2026) chỉ giữ ảnh mà nơi dùng hoặc phần bên trong nó có tên chứa `q`, không phân biệt dấu và hoa thường, và cũng thêm `usage`. Không truyền ba tham số này thì `usage` là `null` và request không phải hỏi các module khác.
 
 ```json
 {
@@ -1751,9 +1769,16 @@ GET /api/wiki/v1/admin/media/usage-totals?semanticType=HERO_SKIN_ART&needsCredit
   "draft": 0,
   "historical": 0,
   "stored": 1,
-  "competition": 0
+  "competition": 0,
+  "place": {
+    "ownerDomain": "HERO", "ownerType": "HERO", "ownerId": "...", "revisionId": "...",
+    "propertyRole": "SKIN_ART:airi-ninja", "scope": "CURRENT", "shown": true,
+    "ownerName": "Airi", "partName": "Ninja Xanh Lá"
+  }
 }
 ```
+
+`place` là một nơi dùng ở mức mạnh nhất, để danh sách gọi tên được ảnh; `null` khi chưa module nào dùng ảnh. Tên của bản cũ có thể là `null`.
 
 Một nơi dùng là một vai trò của một đối tượng (`ownerType`, `ownerId`, `propertyRole`), nên cùng ảnh nền trong năm bản cũ chỉ tính một nơi và lấy mức dùng mạnh nhất của nơi đó. `state` là mức mạnh nhất của ảnh:
 
@@ -1770,6 +1795,18 @@ Một nơi dùng là một vai trò của một đối tượng (`ownerType`, `o
 `competition` lấy từ Community bằng token của người gọi. Khi Community không trả lời hoặc người gọi không có `tournament:read`, `competition` là `null`, `competitionChecked` là `false` và ảnh chỉ dùng ở giải đấu sẽ rơi vào nhóm chưa dùng. Phép tính này quét hồ sơ đội, tuyển thủ, giải, kế hoạch, trang và bài viết, không quét bản công bố trận đấu vì các bản đó chỉ sao lại ảnh của hồ sơ. Khi xóa ảnh, `requireUnused` vẫn kiểm tra đủ mọi nơi như mục 36.
 
 Kết quả tính từ các module sở hữu qua `MediaUsageProvider.findAllUsages`, không có bảng đếm riêng. Wiki giữ kết quả trong bộ nhớ `wiki.media.usage-report-lifetime` (mặc định 1 phút) vì danh sách cuộn gọi nhiều trang liên tiếp; riêng `/assets/{assetId}/usages` luôn đọc trực tiếp.
+
+### 35.2. Ghi nguồn cho nhiều ảnh (22/12/2026)
+
+```http
+GET /api/wiki/v1/admin/media/asset-counts
+GET /api/wiki/v1/admin/media/recorded-sources?semanticType=ITEM_ICON&size=5
+POST /api/wiki/v1/admin/media/credits
+```
+
+- `asset-counts` trả `{types:{ITEM_ICON:{total,needsCredit}}}`: số ảnh của từng loại và số ảnh còn thiếu nguồn theo đúng nghĩa `needsCredit` của danh sách. Loại chưa có ảnh nào thì không có mặt.
+- `recorded-sources` trả các nguồn đủ tên và chủ sở hữu đã ghi, dạng `{type,label,ownerName,images}`; nguồn vừa ghi cho loại ảnh `semanticType` đứng trước. Liên kết mỗi ảnh mỗi khác nên không trả. `size` tối đa 20.
+- `credits` cần thêm `media:write`. Body `{images:[{assetId,versionId}],source:{type,label,url,ownerName,…}}`, tối đa 200 ảnh, `ownerName` bắt buộc. Ảnh đã ghi nơi lấy mà chỉ thiếu chủ sở hữu thì giữ nguyên nơi lấy của nó và nhận thêm chủ sở hữu; ảnh khác nhận cả nguồn. Trả `{saved,changed}`: `changed` là ảnh không đụng tới vì đã đổi phiên bản hoặc không còn hoạt động.
 
 ---
 
@@ -2199,6 +2236,67 @@ dòng của một thị trường, ghi trong một transaction. Dòng chưa có 
 sửa chờ duyệt. Trả `{created, updated, unchanged, skipped}`.
 Một tướng hoặc trang phục xuất hiện hai lần trả 422 `HERO_INVALID_CONTENT`; tướng hay trang phục không có thật trả 404
 như trên và không ghi gì. Mỗi tướng có dòng được ghi có một audit `HERO_RELEASES_IMPORTED` `{region, releases}`.
+
+```http
+GET /api/wiki/v1/admin/skins
+```
+
+Quyền `catalog:read`. Mọi trang phục đã xuất bản để Admin điền hàng loạt: `{skins, badges}`. Mỗi trang phục
+`{heroId, skinKey, rarityCode?, names: [{locale, name}], headUrl?}` lấy từ bản người đọc đang thấy của tướng (chọn như ở
+"Mức dịch nội dung"), xếp theo mã tướng rồi thứ tự ở trang tướng; hình dáng mặc định của tướng không có mặt, như ở `/skins`. `badges` là các bậc đang dùng
+`{code, name, iconUrl?}`, tên tiếng Việt nếu có. Không phân trang, không nhận tham số; ngày ra mắt đọc từ
+`admin/hero-releases`.
+
+### 39f. Dòng hiệu ứng của trang phục
+
+[ADR-064](adr/ADR-064-dong-hieu-ung-trang-phuc.md). `Line = {kind?, text, translatedFrom?}`, `kind` là icon game đặt trước dòng
+(`SKILL`, `SOUND`, `VOICE`, `SCENE`, `RECALL`, `FRAME`, `SPARKLE`, `DANCER`, `MASKS`, `LOOK`, `STAR`, `SHADES`, `BURST`,
+`POSE`, `WINGS`, `MONSTER`); không có `kind` là dòng tiêu đề không kèm icon. `translatedFrom` là chữ gốc của game khi `text` do
+Wiki tự dịch, vì trang phục không có ở thị trường đó; Wiki đặt biểu tượng dịch cạnh danh sách và ghi chú có thể sai.
+
+```http
+GET /api/wiki/v1/heroes/{heroId}/skin-features?region=VN
+```
+
+Công khai. Trả `{region, skins: [{skinKey, lines: [Line], almostNone}]}` theo `skinKey`, dòng theo thứ tự game hiện. `lines` rỗng
+nghĩa là đã xem trong game và trang phục không có mục hiệu ứng; trang phục chưa ghi thì không có mục. `almostNone` là `true` thì trang hiện "Gần như không có hiệu ứng" phía trên
+các dòng. Tướng chưa xuất bản trả 404 `HERO_NOT_FOUND`; chỉ nhận `region`, tham số lạ hay mã thị
+trường sai trả 400.
+
+```http
+GET /api/wiki/v1/admin/heroes/{heroId}/skin-features?region=VN
+```
+
+Quyền `catalog:read`. Trả `{region, items: [Item]}`, `Item = {heroId, skinKey, lines: [Line], almostNone, version,
+updatedAt}`.
+
+```http
+PUT    /api/wiki/v1/admin/heroes/{heroId}/skin-features/{skinKey}?region=VN
+DELETE /api/wiki/v1/admin/heroes/{heroId}/skin-features/{skinKey}?region=VN&expectedVersion=N
+```
+
+Quyền `hero:write`, có hiệu lực ngay. PUT nhận `{lines: [Line], almostNone?, expectedVersion?}`, thay cả danh sách
+và trả `Item`: lần ghi đầu không gửi `expectedVersion`, lần sửa gửi đúng `version` đã đọc. DELETE trả 204.
+
+- 0–16 dòng, danh sách rỗng ghi rằng trong game trang phục không có mục hiệu ứng; `text` bỏ khoảng trắng hai đầu, gộp khoảng trắng liền nhau, dài 1–200 ký tự; sai trả 422
+  `HERO_INVALID_CONTENT`. `region` phải là 2–16 chữ in hoa, sai trả 400 `INVALID_QUERY_PARAMETER` (cả ở các GET).
+- `translatedFrom` được gọn chữ như `text`, dài tối đa 200 ký tự; để trống được lưu thành null. Dòng không gửi trường này là chữ
+  của chính game, kể cả khi dòng cũ ở đó là tự dịch.
+- Không gửi `almostNone` thì giữ như đã ghi; gửi `true` với danh sách rỗng trả 422 `HERO_INVALID_CONTENT`.
+- Đã có danh sách mà không gửi hoặc gửi sai `expectedVersion` trả 409 `HERO_SKIN_FEATURES_CONFLICT`; chưa có mà gửi
+  `expectedVersion`, hoặc DELETE danh sách chưa có, trả 404 `HERO_SKIN_FEATURES_NOT_FOUND`. Tướng không tồn tại trả 404
+  `HERO_NOT_FOUND`; trang phục không thuộc tướng trả 404 `HERO_SKIN_NOT_FOUND`.
+- Audit `HERO_SKIN_FEATURES_SAVED` `{region, skinKey, lines, almostNone}`, `HERO_SKIN_FEATURES_REMOVED`.
+
+```http
+POST /api/wiki/v1/admin/skin-features/import?region=VN
+```
+
+Quyền `hero:write`. Nhận `{replace, skins: [{heroId, skinKey, lines, almostNone?}]}`, 1–500 trang phục của một thị trường, ghi
+trong một transaction; `lines` rỗng cũng là một danh sách, ghi rằng trang phục không có mục hiệu ứng. Danh sách chưa có thì tạo; giống hệt thì tính là không đổi; khác thì chỉ thay khi `replace` là
+`true`, nếu không thì bỏ qua. Trả `{created, updated, unchanged, skipped}`. Một trang phục xuất hiện hai lần trả 422;
+trang phục không có thật trả 404 và không ghi gì. Mỗi tướng có danh sách được ghi có một audit
+`HERO_SKIN_FEATURES_IMPORTED` `{region, skins}`.
 
 ---
 
@@ -3041,15 +3139,26 @@ DELETE /api/wiki/v1/admin/heroes/{heroId}/shop/skins/{skinKey}/{capturedOn}?regi
 {
   "region": "VN",
   "at": "2026-09-20",
-  "price": { "availability": "ON_SALE", "goldPrice": 13888, "voucherPrice": 359, "capturedOn": "2026-09-16", "needsReview": false, "note": null },
-  "skins": [{ "skinKey": "airi-kiemono", "method": "VOUCHER", "voucherPrice": 799, "eventName": null, "capturedOn": "2026-09-16", "needsReview": false, "note": null }]
+  "price": { "availability": "ON_SALE", "goldPrice": 13888, "voucherPrice": 359, "capturedOn": "2026-09-16", "needsReview": false, "note": null, "sourceUrl": null },
+  "otherMarkets": [{ "region": "TW", "price": { "availability": "ON_SALE", "goldPrice": 13888, "voucherPrice": 390, "capturedOn": "2024-03-04", "sourceUrl": "https://moba.garena.tw/news/show/4584" } }],
+  "skins": [{ "skinKey": "airi-kiemono", "method": "VOUCHER", "voucherPrice": 799, "eventName": null, "capturedOn": "2026-09-16", "needsReview": false, "note": null, "sourceUrl": null }]
 }
 ```
+
+`otherMarkets` ([ADR-072](adr/ADR-072-gia-va-trang-phuc-theo-khu-vuc.md)) là giá của tướng ở các thị trường khác cùng ngày
+đó, mỗi nơi lấy mốc đã duyệt gần nhất của chính nó. Thị trường chưa có giá không có dòng; giá nơi khác không bao giờ thay cho
+`price` đang thiếu. `NOT_RELEASED` nghĩa là thị trường chưa từng có tướng hoặc trang phục đó.
 
 `GET /hero-prices?region=VN` công khai (10/12/2026): giá hôm nay của mọi tướng trong thị trường, cùng mốc mà bản đọc
 một tướng trả, để thư viện tướng hiện giá trong khung xem nhanh và xếp theo giá vàng hay quân huy. Trả `{region, at,
 prices: [{heroId, availability, goldPrice, voucherPrice, capturedOn}]}`, mỗi tướng một dòng, không phân trang. Mốc còn
 chờ xem lại không tính; tướng chưa có mốc đã xác nhận không có dòng. Chỉ nhận `region`; tham số lạ trả 400.
+
+`GET /hero-names?region=VN` công khai (25/12/2026, [ADR-082](adr/ADR-082-ten-tuong-da-ngon-ngu.md)): tên của mọi tướng đã
+xuất bản ở mọi ngôn ngữ, `{region, heroes: [{heroId, names: [{locale, name, aliases}]}]}`, không phân trang. Tên `vi-VN` và
+`en-US` lấy từ hồ sơ tướng; tên ở khu vực khác (`zh-TW`, `th-TH`, `id-ID`) và mọi `aliases` lấy từ bộ thuật ngữ dùng chung.
+Tên trong bộ thuật ngữ không bao giờ thay tên của hồ sơ. Ngôn ngữ chưa có tên không có dòng. Chỉ nhận `region`; tham số lạ
+trả 400. Sửa bằng `PUT /admin/reference-settings`; Admin có trang "Tên tướng" (`/hero-names`).
 
 `GET /hero-releases?region=VN` công khai (10/12/2026, ADR-053): ngày ra mắt của mọi tướng trong thị trường cho thư
 viện tướng, `{region, releases: [{heroId, releasedOn, datePrecision, sourceUrl}]}`, xếp theo `heroId`, không phân
@@ -3067,7 +3176,7 @@ của chính tướng; tướng nhiều dạng theo id của dạng; `image` có
 xuất bản, chỉ ảnh `STATE` không có `untilPatchVariantId` và dùng được, theo thứ tự trong thư viện; vẻ ngoài còn một trạng
 thái bị bỏ. Không phân trang, không nhận tham số; tham số lạ trả 400.
 
-`price` là `null` khi chưa có thông tin. PUT giá nhận `availability` (bắt buộc), `goldPrice`, `voucherPrice`, `capturedOn` (mặc định hôm nay), `needsReview`, `note`. PUT trang phục nhận `method` (bắt buộc), `voucherPrice` (chỉ giữ khi `VOUCHER`), `eventName` (chỉ giữ khi `EVENT`), `capturedOn`, `needsReview`, `note`. Giá trị lạ trả 422, tướng hoặc trang phục không tồn tại trả 404.
+`price` là `null` khi chưa có thông tin. PUT giá nhận `availability` (bắt buộc), `goldPrice`, `voucherPrice` (bỏ cả hai khi `NOT_RELEASED`), `capturedOn` (mặc định hôm nay), `needsReview`, `note`, `sourceUrl`. PUT trang phục nhận `method` (bắt buộc), `voucherPrice` (chỉ giữ khi `VOUCHER`), `eventName` (chỉ giữ khi `EVENT`), `capturedOn`, `needsReview`, `note`, `sourceUrl`. `sourceUrl` phải là địa chỉ `http(s)`, sai trả 400. Giá trị lạ trả 422, tướng hoặc trang phục không tồn tại trả 404.
 
 ### Không gian ảnh và bản dịch bậc trang phục
 
@@ -3298,6 +3407,36 @@ Revision của Phụ trợ có `archived:boolean` trong chi tiết và danh sác
 phân biệt hồ sơ cũ với baseline hiện hành chưa rõ patch mà không tải thêm content từng bản.
 Hồ sơ archived không được dùng làm nguồn gameplay mới; bổ sung nguồn loại bỏ qua API removals.
 
+### Mục đã bị loại bằng thay đổi đã ghi — ADR-065
+
+GET `/{items|enchantments|arcana|spells}/removed?region&locale&page&size` (public, chỉ nhận bốn tham số này) trả
+PageSlice `{entry, removedInPatchVariantId, removedInPatchCode}`, sắp theo `code`. Đọc ở bản hiện hành của thị
+trường: một mục có mặt khi thay đổi `ADDED`/`REMOVED` cuối cùng của nó tới bản đó là `REMOVED`; `entry` có cùng dạng
+với chi tiết công khai, là bản đã xuất bản mà người đọc thấy ở bản đã loại mục. Mục được thêm lại sau đó không có mặt.
+Danh sách và chi tiết hiện hành vẫn không trả mục đã bị loại; `/spells/archived` giữ nguyên. Wiki dùng danh sách này
+cho trang riêng của mục, ảnh ở trang bản cập nhật và tìm kiếm; community-service dùng nó cho ván không gắn bản.
+
+### Trang bị bị bỏ trước bản đầu tiên — ADR-083
+
+POST `/admin/items/{id}/changes` nhận `patchVariantId` trống khi `kinds` đúng là `["REMOVED"]` và không có
+`fromRevisionId`. `toRevisionId` là dữ liệu nền (`DATA_BASELINE`) đã xuất bản, và trang bị chưa có revision đã xuất bản nào
+gắn bản; sai thì 422 `ITEM_INVALID_CONTENT`. Câu tóm tắt và nguồn vẫn bắt buộc. Ghi lần thứ hai trả 409 `ITEM_CONFLICT`.
+
+GET `/items/archived?region&locale&page&size` (public, chỉ nhận bốn tham số này) trả PageSlice `{entry, removalSummary}`,
+sắp theo `code`: các trang bị có thay đổi `ADDED`/`REMOVED` cuối cùng tới bản hiện hành là lần bỏ không có bản. `entry` có
+cùng dạng với chi tiết công khai; `removalSummary` là câu tóm tắt của thay đổi theo thứ tự dự phòng ngôn ngữ chung, có thể
+null. Các mục này không có trong `/items`, `/items/{id}`, `/items/removed` hay nhật ký thay đổi theo bản.
+
+### Hình cũ của trang bị — ADR-085
+
+GET `/items/old-icons` (public, không nhận tham số nào) trả `{items: [{itemId, images}]}`: mỗi trang bị đã xuất bản có ít
+nhất một hình cũ còn dùng được, `images` là các `MediaAssetReference` theo thứ tự thêm. Không phân trang.
+
+GET `/admin/items/{id}/old-icons` (catalog:read) trả `{assetIds}` theo thứ tự thêm. PUT và DELETE
+`/admin/items/{id}/old-icons/{assetId}` (item:publish) thêm và bỏ một hình, có hiệu lực ngay, trả `{assetIds}` sau khi đổi;
+gọi lại lần nữa không đổi gì. Ảnh không phải `ITEM_ICON` đã tải lên trả 422 `ITEM_INVALID_CONTENT`, trang bị không có trả
+404 `ITEM_NOT_FOUND`.
+
 GET /admin/spells/{id}/removals?rulesetId trả các sự kiện loại bỏ đã xác nhận.
 POST cùng đường dẫn (spell:publish) nhận revisionId,patchVariantId,sourceUrl,notes?.
 Revision phải đã xuất bản và là phụ trợ cũ REMOVED; patch phải đã xuất bản cùng ruleset.
@@ -3447,6 +3586,28 @@ không phân biệt hoa thường; các tùy chỉnh icon/hiển thị/nhận di
 Version cũ: `409 REFERENCE_VERSION_CONFLICT`; nội dung không hợp lệ:
 `422 REFERENCE_INVALID_SETTINGS`. GET kiểm tra whitelist query. Admin trả `Cache-Control: no-store`;
 public yêu cầu revalidate. Không tự ghi dữ liệu khi GET hoặc khi mở tab thử hiển thị.
+
+
+### Clip minh họa thuật ngữ — V123 (ADR-070)
+
+| Endpoint | Quyền | Kết quả |
+|---|---|---|
+| `GET /term-clips` | Công khai | `{items}`: clip của các thuật ngữ trang Thuật ngữ liệt kê, theo thứ tự của cấu hình; thuật ngữ không có clip, hoặc clip mất tệp, thì không có mục. Có `ETag` |
+| `PUT /admin/reference-terms/{key}/clip` | `hero:write` | Gắn hoặc thay clip, có hiệu lực ngay; trả mục vừa lưu |
+| `DELETE /admin/reference-terms/{key}/clip?expectedVersion=N` | `hero:write` | `204`; hai tệp vẫn còn trong Media, không còn nơi dùng |
+
+Một mục: `{referenceKey, video, still, speed, captions, version}`. `video` và `still` là tham chiếu ảnh như mọi API công khai
+(`assetId, semanticType, state, currentVersion{versionId,mimeType,width,height,url}`), không kèm nguồn. `speed` là tốc độ so
+với game: 1 là đúng tốc độ, 4 là tua nhanh 4 lần, 0,6 là phát chậm. `captions`: `[{locale, sides:[{title, detail?, value, unit?}]}]`;
+một `side` là clip một hình, hai `side` là clip so sánh, hình bên trái trước.
+
+Body của `PUT`: `{expectedVersion?, videoAssetId, stillAssetId, speed, captions}`; bỏ `expectedVersion` khi thuật ngữ chưa có
+clip. `title` tối đa 80 ký tự, `detail` 120, `value` 40, `unit` 80; `title` và `value` bắt buộc.
+
+- `404 REFERENCE_TERM_NOT_FOUND`: cấu hình không có thuật ngữ này. `404 REFERENCE_CLIP_NOT_FOUND`: xóa khi không có clip.
+- `409 REFERENCE_VERSION_CONFLICT`: clip đã đổi từ lúc đọc.
+- `422 REFERENCE_CLIP_INVALID`: tệp không dùng được hoặc sai loại (`videoAssetId` phải là MP4, `stillAssetId` phải là ảnh, cả
+  hai loại `TERM_CLIP`), một locale có hai chú thích, hoặc các locale không cùng số `sides`.
 
 
 ### Bổ sung nhóm tham chiếu — V030
@@ -3618,10 +3779,13 @@ cấp asset. Không lẫn nguồn phiên bản khác; không trả note hoặc �
   `{assetId?,versionId?,name,email,topic,message}`. Asset/version phải đi cùng nhau và thuộc nhau.
   Trả 201 `{id}`, Cache-Control no-store; không echo email/nội dung. Giới hạn name 200, email 254,
   message 4000; topic SOURCE/RIGHTS/OTHER. Vượt giới hạn gửi trả 429 MEDIA_CONTACT_RATE_LIMITED.
-- GET `/api/wiki/v1/admin/media/contact-requests?page=0&size=20`: cần thêm `media:write`, trả PageSlice,
-  tối đa 100, chỉ nhận page/size. Bao gồm thông tin riêng của người gửi để xử lý yêu cầu.
+- GET `/api/wiki/v1/admin/media/contact-requests?status=&page=0&size=20`: cần thêm `media:write`, trả PageSlice,
+  tối đa 100, chỉ nhận status/page/size. `status` là OPEN hoặc RESOLVED, bỏ trống là cả hai. Bao gồm thông tin riêng
+  của người gửi để xử lý yêu cầu.
 - POST `/api/wiki/v1/admin/media/contact-requests/{id}/resolve`: cần `media:write`, trả bản ghi RESOLVED;
   gọi lặp giữ resolvedAt cũ. Không tồn tại trả 404 MEDIA_CONTACT_NOT_FOUND; có audit, không gửi email.
+- POST `/api/wiki/v1/admin/media/contact-requests/{id}/reopen`: cùng quyền, trả bản ghi OPEN, xoá resolvedAt; dùng
+  cho Hoàn tác ở Admin. Yêu cầu đang mở thì giữ nguyên; có audit.
 
 
 ### Danh mục chủ sở hữu ảnh (01/11/2026, ADR-017)
@@ -3752,11 +3916,19 @@ GET `/api/wiki/v1/game-modes`
 GET `/api/wiki/v1/game-modes/{code}`
 - Trả chế độ đã xuất bản: `id` (09/12/2026, dùng để đọc video của chế độ) + card + `rules`, `heroes`,
   `specialItems`, `sources`, `publishedAt`. 404 khi chưa xuất bản.
+- Từ 25/12/2026, `rules[]` có thêm `imageAssetId`, `heroes[]` có thêm `group`, `specialItems[]` có thêm `section`, `group`
+  và `tier` (`BASIC`, `INTERMEDIATE`, `ADVANCED`). Tất cả có thể `null`; bản đã lưu trước đó trả `null`. Ảnh luật nằm
+  trong `images` theo `assetId` như các ảnh khác.
 
 GET `/api/wiki/v1/game-modes/{code}/map`
 - Trả bản đồ chiến trường đã xuất bản: `{modeCode, modeName, contentLocale, revisionId, publishedAt, content,
   images}`; `content` theo mục “Bản đồ chiến trường” ở 01, `images` là ảnh nền đã hydrate theo `assetId`.
   404 `GAME_MODE_MAP_NOT_FOUND` khi chế độ chưa xuất bản hoặc chưa có bản đồ xuất bản.
+
+GET `/api/wiki/v1/game-modes/{code}/map/relief-pictures/{assetId}` (23/12/2026, ADR-071)
+- Trả nguyên tệp ảnh phủ 3D của bản đồ, đúng `Content-Type` của ảnh, để trang đọc được bằng WebGL (kho ảnh không có
+  CORS). Giữ một ngày (`Cache-Control: public`), `ETag` theo phiên bản của tệp, `If-None-Match` trùng thì `304`.
+  404 `GAME_MODE_MAP_NOT_FOUND` khi chế độ không có bản đồ xuất bản hoặc `assetId` không nằm trong `content.relief`.
 
 GET `/api/wiki/v1/game-modes/{code}/auto-chess`
 - Trả cẩm nang đã xuất bản: nội dung ở 01, ảnh đã hydrate, mỗi đội hình đề xuất có `likes`, `recentLikes`.
@@ -3800,13 +3972,18 @@ DELETE `/api/wiki/v1/users/me/game-modes/{code}/auto-chess/lineups/{lineupId}?ex
 ### Admin
 
 Cần `catalog:read`; ghi cần `gamemode:write`; xuất bản, ẩn/hiện đội hình cần `gamemode:publish`.
-Mọi thao tác ghi có `expectedVersion` trừ tạo mới; audit `GAME_MODE_*`, `AUTO_CHESS_*`, `MAP_GUIDE_*`, `LINEUP_*`.
+Mọi thao tác ghi có `expectedVersion` trừ tạo mới và xếp thứ tự; audit `GAME_MODE_*`, `AUTO_CHESS_*`, `MAP_GUIDE_*`, `LINEUP_*`.
 
-- GET `/api/wiki/v1/admin/game-modes` — danh sách mọi chế độ: `id`, `code`, `name`, `group`, `order`,
+- GET `/api/wiki/v1/admin/game-modes` — danh sách mọi chế độ: `id`, `code`, `name`, `group`, `order` (chỗ đứng,
+  lưu ở chế độ chứ không ở revision từ V121),
   `guideKind`, `published` (revision xuất bản gần nhất hoặc null), `draft` (nháp mở hoặc null), `guide`
   (trạng thái cẩm nang), `map` (trạng thái bản đồ, cùng dạng `{published, draft}`).
-- POST `/api/wiki/v1/admin/game-modes` — body `{code, name, group, content?}`; tạo identity và nháp đầu; 201.
+- POST `/api/wiki/v1/admin/game-modes` — body `{code, name, group, content?}`; tạo identity và nháp đầu, đứng cuối nhóm; 201.
   409 `GAME_MODE_CODE_TAKEN` khi trùng mã.
+- PUT `/api/wiki/v1/admin/game-modes/order` (22/12/2026) — body `{ids: [...]}`, tối đa 200; xếp các chế độ theo đúng thứ
+  tự gửi lên và có hiệu lực ngay trên Wiki, không cần nháp. Chế độ không gửi giữ chỗ cũ. Cần `gamemode:publish`; 422
+  `GAME_MODE_INVALID_CONTENT` khi trùng id, 404 khi id không có. Trả danh sách như GET ở trên; audit `GAME_MODE_PLACED`.
+  `content` của revision không còn trường `order`: gửi lên bị từ chối 400.
 - GET `/api/wiki/v1/admin/game-modes/{id}` — nháp mở nếu có, không thì bản xuất bản gần nhất; kèm
   `missingFields` và ảnh đã hydrate (kể cả nháp).
 - GET `/api/wiki/v1/admin/game-modes/{id}/revisions` và `/revisions/{revisionId}` — lịch sử và một revision.
@@ -3939,7 +4116,7 @@ các bộ không chờ duyệt, gộp theo `contentKey` theo thứ tự xuất h
 
 ```json
 {
-  "heroId": "…", "heroCode": "toro", "regionCode": "VN",
+  "heroId": "…", "heroCode": "toro", "regionCode": "VN", "markets": ["ID", "TH", "TW", "VN"],
   "sources": [{
     "captureId": "…", "sourceKind": "PRO", "sourceLabel": "Đề cử Pro",
     "capturedAt": "2026-11-11T05:02:43Z", "sourceTimeZone": "Asia/Ho_Chi_Minh", "patchCode": "…",
@@ -3956,15 +4133,16 @@ các bộ không chờ duyệt, gộp theo `contentKey` theo thứ tự xuất h
 }
 ```
 
-`positions` là các thứ tự trong danh sách game có cùng bộ. `arcanaPageUse` đếm bộ và tướng dùng trang ngọc này trong
+`markets` là mọi thị trường mà lần chụp mới nhất có bộ của tướng này, kể cả thị trường đang hỏi, để Wiki đọc đủ
+các nơi rồi cộng lại. `positions` là các thứ tự trong danh sách game có cùng bộ. `arcanaPageUse` đếm bộ và tướng dùng trang ngọc này trong
 mọi lần chụp đã xác nhận. Bộ không có ngọc trả `arcanaPageId: null`, `arcana: []`, `arcanaPageUse: null`. Không trả tên người chơi, chiến lực, tỷ lệ
 thắng, ghi chú hay ảnh dẫn chứng.
 Tướng không có lần chụp xác nhận nào trả `sources: []`. Tên và icon lấy từ `reference-catalog` theo UUID.
 
-## Thống kê đấu hạng (ADR-025)
+## Thống kê đấu hạng (ADR-025, ADR-068)
 
-API admin ở mục này; người đọc xem bản chụp đã xác nhận qua `GET /heroes/{heroId}/ranking` và
-`GET /hero-rankings` ở mục Đánh giá tướng.
+API admin ở mục này; người đọc xem bản chụp đã xác nhận qua `GET /heroes/{heroId}/ranking`,
+`GET /hero-rankings`, `GET /hero-ranking-series` và `GET /heroes/{heroId}/ranking/series` ở mục Đánh giá tướng.
 Mapping dùng `ApiPaths.ADMIN` và `version="1"`. Đọc cần `catalog:read`; nhập, sửa giá trị, xác nhận,
 xóa cần `hero:write`. Audit `HERO_RANKING_SNAPSHOT_IMPORTED`, `HERO_RANKING_VALUE_REVIEWED`,
 `HERO_RANKING_SNAPSHOT_CONFIRMED`, `HERO_RANKING_SNAPSHOT_DELETED`. Mã lỗi thuộc `HeroErrorCode`:
@@ -3988,7 +4166,7 @@ POST   /api/wiki/v1/admin/ranking-snapshots/{snapshotId}/confirm
   "id": "…", "code": "vn-ranked-elite-20261111-0705", "regionCode": "VN",
   "modeCode": "RANKED_ELITE", "modeLabel": "Đấu hạng (Tinh Anh trở lên)", "periodLabel": null,
   "capturedAt": "2026-11-11T00:07:49Z", "sourceTimeZone": "Asia/Ho_Chi_Minh",
-  "confirmedAt": null, "heroCount": 130, "valueCount": 1560, "needsReviewCount": 22, "version": 1
+  "confirmedAt": null, "heroCount": 130, "valueCount": 1170, "needsReviewCount": 10, "version": 1
 }
 ```
 
@@ -4003,19 +4181,17 @@ POST   /api/wiki/v1/admin/ranking-snapshots/{snapshotId}/confirm
   "heroes": [{
     "heroCode": "toro", "nameOnScreen": "Toro", "roleOnScreen": "TANK", "ratesPosition": 1, "figuresPosition": 110,
     "values": [
-      { "metric": "WIN_RATE", "number": 49.42, "tier": null, "heroCode": null, "readText": "49,42%",
-        "needsReview": false, "note": null, "source": { "imageId": "<sha256>", "x": 955, "y": 410, "width": 190, "height": 112 } },
-      { "metric": "COUNTER_1", "number": null, "tier": null, "heroCode": "grakk", "readText": null,
-        "needsReview": false, "note": null, "source": { "imageId": "<sha256>", "x": 1825, "y": 422, "width": 88, "height": 88 } }
+      { "metric": "WIN_RATE", "number": 49.42, "tier": null, "readText": "49,42%",
+        "needsReview": false, "note": null, "source": { "imageId": "<sha256>", "x": 955, "y": 410, "width": 190, "height": 112 } }
     ]
   }]
 }
 ```
 
 Quy tắc: `code` slug; `regionCode` `^[A-Z]{2,16}$`; `modeCode` `^[A-Z][A-Z0-9_]*$`; `sourceTimeZone` là múi giờ IANA;
-ảnh không trùng `imageId` hay `(board, pageNo)`; tướng không trùng; mã tướng (kể cả `heroCode` của `COUNTER_*`) phải
+ảnh không trùng `imageId` hay `(board, pageNo)`; tướng không trùng; mã tướng phải
 tồn tại (mã cũ trong alias được chấp nhận và lưu theo UUID). Mỗi chỉ số tối đa một lần mỗi tướng và chỉ dùng trường của
-loại mình: `tier` (`T0`–`T9`) cho `TIER`, `heroCode` cho `COUNTER_*`, `number` cho phần còn lại; tỷ lệ trong 0–100,
+loại mình: `tier` (`T0`–`T9`) cho `TIER`, `number` cho phần còn lại (`COUNTER_*` đã bỏ, gửi lên là chỉ số lạ, 422); tỷ lệ trong 0–100,
 chỉ số mỗi trận ≥ 0. Giá trị rỗng phải có `needsReview: true`. `source` tùy chọn; nếu có, `imageId` phải nằm trong
 `images` và vùng nằm trong ảnh. Trùng `code` trả 409 `HERO_RANKING_SNAPSHOT_EXISTS`.
 
@@ -4027,7 +4203,7 @@ chỉ số mỗi trận ≥ 0. Giá trị rỗng phải có `needsReview: true`.
   "heroId": "…", "heroCode": "toro", "nameOnScreen": "Toro", "roleOnScreen": "TANK",
   "ratesPosition": 1, "figuresPosition": 110,
   "values": [{
-    "metric": "WIN_RATE", "number": 49.42, "tier": null, "heroId": null, "heroCode": null,
+    "metric": "WIN_RATE", "number": 49.42, "tier": null,
     "readText": "49,42%", "needsReview": false, "note": null,
     "source": { "imageId": "…", "x": 955, "y": 410, "width": 190, "height": 112 },
     "reviewedAt": null, "version": 1
@@ -4035,16 +4211,15 @@ chỉ số mỗi trận ≥ 0. Giá trị rỗng phải có `needsReview: true`.
 }
 ```
 
-Trong `values`, `heroId`/`heroCode` là tướng mà giá trị `COUNTER_*` chỉ tới.
-
-**Duyệt một giá trị** — body `{expectedVersion, number?, tier?, heroId?, needsReview, note?}`. Trường giá trị theo loại
-chỉ số như khi nhập (`heroId` thay cho `heroCode`); bỏ trống trường giá trị nghĩa là giá trị rỗng, chỉ được khi
+**Duyệt một giá trị** — body `{expectedVersion, number?, tier?, needsReview, note?}`. Trường giá trị theo loại
+chỉ số như khi nhập; bỏ trống trường giá trị nghĩa là giá trị rỗng, chỉ được khi
 `needsReview: true`. `needsReview: false` ghi `reviewedAt/_by` (xác nhận nếu giá trị không đổi, sửa nếu đổi);
 `needsReview: true` xóa thông tin duyệt và bỏ xác nhận của bản chụp nếu bản đã xác nhận. `note` thay ghi chú cũ.
 Trả `{value, snapshot}` với `snapshot` là mục danh sách sau khi lưu. Version cũ trả 409 `HERO_RANKING_VERSION_CONFLICT`.
 
-**Xác nhận bản chụp** — body `{expectedVersion}`; trả mục danh sách. Còn giá trị chờ duyệt trả 409
-`HERO_RANKING_REVIEW_OPEN`. Bản đã xác nhận thì không đổi gì và trả 200.
+**Xác nhận bản chụp** — body `{expectedVersion, openValues?}`; trả mục danh sách. Còn giá trị chờ duyệt trả 409
+`HERO_RANKING_REVIEW_OPEN`, trừ khi `openValues` bằng đúng số đang chờ: biên tập viên đã thấy và chấp nhận để trống, các
+giá trị đó vẫn chờ duyệt và người đọc nhận `null` (ADR-068). Bản đã xác nhận thì không đổi gì và trả 200.
 
 **Xóa** — `expectedVersion` bắt buộc; trả 204 và xóa mọi ảnh, tướng, giá trị của bản.
 
@@ -4061,6 +4236,8 @@ PUT    /api/wiki/v1/admin/heroes/{heroId}/drafts/{draftId}/traits
 PUT    /api/wiki/v1/admin/heroes/{heroId}/drafts/{draftId}/notes
 GET    /api/wiki/v1/heroes/{heroId}/ranking?region=VN&mode=RANKED_ELITE
 GET    /api/wiki/v1/hero-rankings?region=VN
+GET    /api/wiki/v1/hero-ranking-series?region=VN&snapshots=16
+GET    /api/wiki/v1/heroes/{heroId}/ranking/series?snapshots=16
 GET    /api/wiki/v1/hero-traits?region=VN
 ```
 
@@ -4113,14 +4290,13 @@ nhận** mới nhất của thị trường và chế độ:
   },
   "entry": {
     "heroId": "…", "heroCode": "toro", "tier": "T0", "winRate": 49.42, "pickRate": 24.1, "banRate": null,
-    "figures": [{ "metric": "DAMAGE_TAKEN", "value": 32452.0, "rank": 5, "of": 128 }],
-    "counters": [{ "heroId": "…", "heroCode": "grakk" }]
+    "figures": [{ "metric": "DAMAGE_TAKEN", "value": 32452.0, "rank": 5, "of": 128 }]
   }
 }
 ```
 
 Giá trị còn chờ duyệt trả `null`; chỉ số chờ duyệt có `value` và `rank` `null`. `rank` là 1 cộng số tướng có giá trị
-lớn hơn, `of` là số tướng có giá trị của chỉ số đó. `counters` theo `COUNTER_1..3`, bỏ ô chờ duyệt. Không trả
+lớn hơn, `of` là số tướng có giá trị của chỉ số đó. Không trả
 `readText`, ghi chú, ảnh dẫn chứng. Chưa có bản đã xác nhận thì `snapshot` và `entry` là `null`; bản không có tướng
 (hoặc id lạ) thì `entry` là `null`. Dạng của tướng (ADR-024) đọc theo id của dạng.
 
@@ -4145,9 +4321,35 @@ Wiki dùng nó để sắp xếp và lọc danh sách tướng theo bậc và t�
 `snapshot` giống hệt `snapshot` của endpoint một tướng. `entries` gồm mọi tướng mà endpoint một tướng trả `entry` khác
 `null` (tướng có ít nhất một giá trị đã duyệt), với `tier`, `winRate`, `pickRate`, `banRate` như `entry` đó; giá trị
 còn chờ duyệt là `null`. Thứ tự theo vị trí trên bảng tỉ lệ của game (`ratesPosition`), tướng không có vị trí ở cuối.
-Không trả chỉ số theo trận, khắc chế, `readText`, ghi chú hay ảnh dẫn chứng. Dạng của tướng (ADR-024) có mục riêng
+Không trả chỉ số theo trận, `readText`, ghi chú hay ảnh dẫn chứng. Dạng của tướng (ADR-024) có mục riêng
 theo id của dạng. Không phân trang: mỗi tướng của game có tối đa một mục. Chưa có bản đã xác nhận thì `snapshot` là
 `null` và `entries` rỗng.
+
+**Chuỗi theo thời gian của một thị trường** (ADR-068) — không cần đăng nhập; nhận `region` (mặc định `VN`) và `snapshots`
+(1–52, mặc định 16: số bản chụp mới nhất). Chế độ luôn là `RANKED_ELITE`; tham số sai trả 400.
+
+```json
+{
+  "markets": [{ "regionCode": "VN", "snapshots": 2, "latestAt": "2026-12-22T09:00:00Z" }],
+  "snapshots": [{ "code": "vn-ranked-elite-20261111-0705", "capturedAt": "2026-11-11T00:07:49Z", "heroes": 130 },
+                { "code": "vn-ranked-elite-20261222-1600", "capturedAt": "2026-12-22T09:00:00Z", "heroes": 131 }],
+  "heroes": [{
+    "heroId": "…", "heroCode": "airi", "role": "ASSASSIN",
+    "tier": ["T3", "T2"], "winRate": [49.42, 51.02], "pickRate": [3.1, 5.4], "banRate": [0.2, null],
+    "damageDealt": [62434.26, 64011.5], "kills": [6.1, 6.4], "gold": [702.4, 710.1],
+    "damageTaken": [32452, 31020], "assists": [7.2, 7.0]
+  }]
+}
+```
+
+`snapshots` xếp từ cũ đến mới và có đủ trường như `snapshot` ở trên (ví dụ đã lược bớt). Mỗi mảng của một tướng có đúng một
+chỗ cho mỗi bản chụp, cùng thứ tự; `null` khi bản chụp không có tướng hoặc giá trị còn chờ duyệt. `role` là vai trò trên
+bản chụp mới nhất có tướng. `heroes` theo mã tướng; dạng (ADR-024) có mục riêng. `markets` là mọi thị trường có bản chụp
+đã xác nhận, dù hỏi thị trường nào. Thị trường chưa có bản nào thì `snapshots` và `heroes` rỗng.
+
+**Chuỗi theo thời gian của một tướng** — không cần đăng nhập; chỉ nhận `snapshots` như trên, tính riêng cho từng thị
+trường. Trả `{markets: [{regionCode, snapshots, hero}]}` với `snapshots` và `hero` như endpoint trên, thị trường theo thứ
+tự chữ cái, chỉ gồm thị trường có tướng. Id lạ hoặc tướng chưa có số liệu trả `markets` rỗng.
 
 **Tướng theo đặc điểm** — không cần đăng nhập; chỉ nhận `region` (mặc định `VN`). Trả
 `{region, traits:[{code, heroes:[{id, code}]}]}` cho cả 34 mã theo thứ tự cố định, tính từ phiên bản người đọc đang
@@ -4472,7 +4674,7 @@ REFERENCE_TERM_NOT_FOUND      404
 
 ## Mức dịch nội dung (04/12/2026, ADR-048)
 
-Cho trang Admin "Bản dịch": mỗi mục người đọc mở được có những trường chữ nào, mỗi trường đã viết ở ngôn ngữ nào. Nội
+Cho thẻ Dịch của trang Admin "Ngôn ngữ": mỗi mục người đọc mở được có những trường chữ nào, mỗi trường đã viết ở ngôn ngữ nào. Nội
 dung viết tiếng Việt trước, nên một trường cần bản dịch ở ngôn ngữ X khi nó đã có chữ tiếng Việt mà X chưa có.
 
 GET `/admin/translation-coverage`
@@ -4482,17 +4684,21 @@ GET `/admin/translation-coverage`
   - `entries`: theo `area` rồi theo thứ tự của từng danh mục. Mỗi mục `{area, ownerId, ownerCode, partKey, name,
     revisionId, fields}`.
 - `area` và mục được đếm:
-  - `HERO_PROFILE`, `HERO_SKILL`, `HERO_SKIN`: hồ sơ, từng chiêu, từng trang phục trong revision `PUBLISHED` mới nhất
-    của mỗi tướng, ruleset nào cũng được (mới nhất theo `published_at` rồi `publication_sequence`). Dạng của tướng là
-    tướng riêng nên có mục riêng. `partKey` là `skill_key` hoặc `skin_key`.
-  - `ITEM`, `ARCANA`, `ENCHANTMENT`, `SPELL`: revision `PUBLISHED` mới nhất của mỗi mục kho, cùng cách chọn. Phụ trợ có
-    chữ riêng cho từng mục tiêu: `partKey` là `target_key`, `null` với chữ chính.
+  - `HERO_PROFILE`, `HERO_SKILL`, `HERO_SKIN`: hồ sơ, từng chiêu, từng trang phục trong revision người đọc đang thấy của
+    mỗi tướng. Dạng của tướng là tướng riêng nên có mục riêng. `partKey` là `skill_key` hoặc `skin_key`.
+  - `ITEM`, `ARCANA`, `ENCHANTMENT`, `SPELL`: revision người đọc đang thấy của mỗi mục kho. Phụ trợ có chữ riêng cho từng
+    mục tiêu: `partKey` là `target_key`, `null` với chữ chính.
+  - Revision người đọc đang thấy (25/12/2026): `PUBLISHED` của bản cập nhật mới nhất mà một khu vực đang mở đã tới, rồi
+    `publication_sequence` lớn nhất. Revision của bản còn trên máy chủ thử nghiệm (ADR-052) chỉ được đọc khi mục chưa có
+    bản nào khác. Danh sách `GET /admin/skins` chọn cùng cách.
   - `TERM`: thuật ngữ `kind = term` của cấu hình tham chiếu, theo `display_order`. Cấu hình không có revision nên
     `revisionId` là `null`; `ownerCode` là `reference_key`.
   - Bản nháp không được đếm: bản dịch được tính khi đã xuất bản. Chế độ chơi chưa có bản dịch nên chưa có mặt.
 - `name` là tên tiếng Việt, không có thì tên tiếng Anh, không có nữa thì mã. `revisionId` là revision đã đọc, để Admin mở
   đúng trình sửa.
-- `fields`: `[{key, written, copied}]`, theo thứ tự trình sửa hiển thị. Trường không ngôn ngữ nào có chữ bị bỏ qua.
+- `fields`: `[{key, source, written, copied}]`, theo thứ tự trình sửa hiển thị. Trường không ngôn ngữ nào có chữ bị bỏ
+  qua.
+  - `source` (22/12/2026): chữ để dịch từ đó, là chữ tiếng Việt; không có thì của ngôn ngữ đứng đầu `written`.
   - Hồ sơ tướng: `name`, `title`, `summary`, `lore`, `strengths`, `weaknesses`, `counterTips`. Chiêu: `name`,
     `description`, `summary`, `variantCondition`. Trang phục: `name`, `description`, `acquisitionNote`. Mục kho: `name`,
     `summary`, `description`, `effects` (tên và mô tả các hiệu ứng, mỗi hiệu ứng một dòng). Thuật ngữ: `name`,
@@ -4508,10 +4714,11 @@ GET `/admin/translation-coverage`
   "entries": [
     {"area": "HERO_PROFILE", "ownerId": "…", "ownerCode": "airi", "partKey": null, "name": "Airi",
      "revisionId": "…", "fields": [
-       {"key": "name", "written": ["vi-VN", "en-US"], "copied": []},
-       {"key": "title", "written": ["vi-VN"], "copied": ["en-US"]}]},
+       {"key": "name", "source": "Airi", "written": ["vi-VN", "en-US"], "copied": []},
+       {"key": "title", "source": "Ninja rồng", "written": ["vi-VN"], "copied": ["en-US"]}]},
     {"area": "SPELL", "ownerId": "…", "ownerCode": "cap-cuu", "partKey": null, "name": "Cấp cứu",
-     "revisionId": "…", "fields": [{"key": "name", "written": ["vi-VN", "en-US", "zh-TW"], "copied": []}]}
+     "revisionId": "…", "fields": [
+       {"key": "name", "source": "Cấp cứu", "written": ["vi-VN", "en-US", "zh-TW"], "copied": []}]}
   ]
 }
 ```

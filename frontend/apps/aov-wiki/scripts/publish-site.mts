@@ -10,6 +10,9 @@ const COPY_CONCURRENCY = 32
 /** Lists the bundle of the live release and when each earlier bundle file left it; it belongs to no build. */
 export const PUBLISHED_BUNDLE = ".published-bundle.json"
 
+/** What jobs write into the site themselves, beside any build: a publish leaves these files where they are. */
+const SITE_FILES = [PUBLISHED_BUNDLE, "official-links-status.json"]
+
 /**
  * How long a bundle file stays once a release without it went out. A tab opened before keeps loading the parts of its
  * own release for that long, through every release that comes out meanwhile; only after that does it need a new page.
@@ -147,7 +150,7 @@ export async function publishSite(
     )
   }
 
-  const kept = new Set([...wanted.map(toPosix), ...retired.keys(), PUBLISHED_BUNDLE])
+  const kept = new Set([...wanted.map(toPosix), ...retired.keys(), ...SITE_FILES])
   const present = await filesIn(siteDir)
   await Promise.all(present.filter((file) => !kept.has(toPosix(file))).map((file) => rm(path.join(siteDir, file))))
   await removeEmptyFolders(siteDir)

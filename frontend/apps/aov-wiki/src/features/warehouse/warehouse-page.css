@@ -26,18 +26,25 @@
   gap: 10px;
   margin-bottom: 20px;
 }
-.wiki-warehouse-toolbar {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 12px;
-}
 .wiki-warehouse-toolbar-end {
   display: flex;
   flex: none;
   align-items: center;
   gap: 8px;
   margin-left: auto;
+}
+/* The item groups with the stat filter at the end of their line, on one rule that runs the full width: the tabs sit like
+   a lid on the board below. */
+.wiki-item-controls-line {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--aov-line);
+}
+/* On a phone the stats being filtered on stand between the pinned bar and the board. */
+.wiki-item-chosen-stats {
+  margin-bottom: 12px;
 }
 /* Second line of the controls: its chips wrap as one group that starts at the same left edge on every line. */
 .wiki-warehouse-subbar {
@@ -75,102 +82,6 @@
 .wiki-warehouse-chips::-webkit-scrollbar,
 .wiki-warehouse-filters::-webkit-scrollbar {
   display: none;
-}
-.wiki-warehouse-chips[data-wrap] {
-  flex-wrap: wrap;
-  overflow: visible;
-}
-/* Groups that switch what the catalog shows read as tabs on a rule: no fill, the chosen one lit and underlined in
-   light grey. The rule runs the full width, so the tabs sit like a lid on the catalog below. */
-.wiki-warehouse-tabs {
-  border-bottom: 1px solid var(--aov-line);
-}
-.wiki-warehouse-chips[data-tabs] {
-  gap: 2px;
-}
-.wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip {
-  height: 46px;
-  gap: 8px;
-  border: 0;
-  border-radius: var(--aov-radius-control) var(--aov-radius-control) 0 0;
-  padding: 0 14px;
-  background: none;
-  color: var(--aov-muted);
-  font: var(--wiki-type-body);
-  font-weight: 600;
-}
-/* The groups' pictures are painted in many colours; on a tile of one size and shape, quiet until their tab is
-   chosen, the row reads as one set. */
-.wiki-warehouse-chip-tile {
-  display: contents;
-}
-.wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip-tile {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  flex: none;
-  place-items: center;
-  border: 1px solid var(--aov-line);
-  border-radius: 8px;
-  background: radial-gradient(circle at 50% 35%, var(--aov-raised), var(--aov-sunken));
-  filter: saturate(0.55) brightness(0.88);
-  transition:
-    filter 160ms,
-    border-color 160ms,
-    box-shadow 160ms;
-}
-.wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip-tile > * {
-  width: 22px;
-  height: 22px;
-}
-.wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip:hover .wiki-warehouse-chip-tile {
-  filter: none;
-}
-/* The chosen tab takes its group's own colour in its tile and words, over a thick grey underline. */
-.wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip {
-  --tab-tone: var(--chip-accent, var(--aov-accent));
-}
-.wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip[aria-pressed="true"] .wiki-warehouse-chip-tile {
-  border-color: color-mix(in srgb, var(--wiki-edge) 75%, transparent);
-  background: radial-gradient(
-    circle at 50% 30%,
-    color-mix(in srgb, var(--tab-tone) 34%, var(--aov-raised)),
-    color-mix(in srgb, var(--tab-tone) 12%, var(--aov-sunken))
-  );
-  color: var(--tab-tone);
-  filter: none;
-}
-.wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip small {
-  border-radius: var(--aov-radius-pill);
-  padding: 0 6px;
-  background: var(--aov-surface);
-  font-weight: 400;
-}
-.wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip[aria-pressed="true"] {
-  background: linear-gradient(0deg, color-mix(in srgb, var(--tab-tone) 16%, transparent), transparent 85%);
-  box-shadow: inset 0 -3px 0 var(--wiki-edge);
-  color: var(--aov-text);
-}
-.wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip[aria-pressed="true"] small {
-  background: color-mix(in srgb, var(--tab-tone) 26%, transparent);
-  color: var(--aov-text);
-}
-/* A second, narrowing row of chips is drawn lighter than the groups above it, after a short caption. */
-.wiki-warehouse-chips[data-secondary] .wiki-warehouse-chip {
-  height: 28px;
-  border-color: var(--aov-line);
-  padding: 0 9px;
-  background: transparent;
-}
-.wiki-warehouse-chips[data-secondary] .wiki-warehouse-chip[aria-pressed="true"] {
-  border-color: var(--wiki-edge);
-  background: var(--aov-accent-soft);
-}
-.wiki-warehouse-chips-caption {
-  flex: none;
-  margin-right: 2px;
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
 }
 .wiki-warehouse-chip-pair {
   display: inline-flex;
@@ -227,17 +138,17 @@
 }
 .wiki-warehouse-chip[data-tone] .wiki-warehouse-chip-art {
   --wiki-warehouse-art-size: 28px;
-  border: 1.5px solid color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   border-radius: 50%;
   padding: 2px;
   background: radial-gradient(circle, color-mix(in srgb, var(--chip-tone) 30%, transparent), transparent 72%);
 }
 /* On a phone a branch chip is its emblem alone, so the four branches and "all" fit one line. */
 @media (max-width: 899.98px) {
-  .wiki-warehouse-chip[data-tone]:has(.wiki-warehouse-chip-name[data-hideable]) {
+  .wiki-warehouse-chip[data-tone][data-compact] {
     padding: 0 4px;
   }
-  .wiki-warehouse-chip[data-tone]:has(.wiki-warehouse-chip-name[data-hideable]) :is(.wiki-warehouse-chip-name, small) {
+  .wiki-warehouse-chip[data-tone][data-compact] :is(.wiki-warehouse-chip-name, small) {
     display: none;
   }
 }
@@ -263,7 +174,7 @@
   min-height: 32px;
   flex: none;
   padding: 0 6px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   white-space: nowrap;
   position: relative;
 }
@@ -274,79 +185,8 @@
   position: absolute;
   inset: -2px 0;
 }
-.wiki-warehouse-switch {
-  display: inline-flex;
-  flex: none;
-  gap: 2px;
-  border-radius: var(--aov-radius-control);
-  padding: 2px;
-  background: var(--aov-surface);
-}
-.wiki-warehouse-switch button {
-  font: var(--wiki-type-meta);
-  display: inline-flex;
-  min-width: 32px;
-  height: 32px;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border-radius: 4px;
-  padding: 0 7px;
-  color: var(--aov-muted);
-}
-.wiki-warehouse-switch button > span {
-  display: none;
-}
-.wiki-warehouse-switch[data-labels] button {
-  padding: 0 10px;
-}
-.wiki-warehouse-switch[data-labels] button > span {
-  display: inline;
-}
-/* Where the catalog is narrow, as beside the open detail panel, the view switch keeps only its icons. */
-@container wiki-warehouse (max-width: 759.98px) {
-  .wiki-warehouse-switch[data-labels] button {
-    padding: 0 7px;
-  }
-  .wiki-warehouse-switch[data-labels] button > span {
-    display: none;
-  }
-}
-.wiki-warehouse-switch button[aria-pressed="true"] {
-  background: var(--aov-raised);
-  color: var(--aov-text);
-}
-.wiki-warehouse-select[data-slot="select-trigger"] {
-  font: var(--wiki-type-meta);
-  height: 36px;
-  min-width: 148px;
-  flex: none;
-  gap: 8px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-control);
-  padding: 0 10px;
-  background: var(--aov-surface);
-  color: var(--aov-text-soft);
-  box-shadow: none;
-}
-.wiki-warehouse-select[data-slot="select-trigger"][data-active] {
-  border-color: var(--wiki-edge);
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent-strong);
-}
 /* Choices in the filter sheet: full names, two to a row, sized for a thumb. */
-.wiki-warehouse-sheet-group {
-  min-width: 0;
-  border: 0;
-  padding: 0;
-}
-.wiki-warehouse-sheet-group > legend {
-  font: var(--wiki-type-meta);
-  margin-bottom: 8px;
-  padding: 0;
-  color: var(--aov-muted);
-}
-.wiki-warehouse-sheet-group > div {
+.wiki-warehouse-sheet-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
   gap: 8px;
@@ -361,6 +201,8 @@
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-control);
   padding-inline: 10px;
+  /* One step above the sheet, which takes the cards' step. */
+  background: var(--aov-raised);
   color: var(--aov-text-soft);
   font-weight: 400;
   text-align: left;
@@ -380,8 +222,7 @@
   color: var(--aov-accent-strong);
 }
 @media (hover: hover) {
-  .wiki-warehouse-chip:not([aria-pressed="true"]):hover,
-  .wiki-warehouse-switch button:not([aria-pressed="true"]):hover {
+  .wiki-warehouse-chip:not([aria-pressed="true"]):hover {
     background: var(--aov-raised);
     color: var(--aov-text);
   }
@@ -418,7 +259,7 @@
   color: var(--aov-text-soft);
 }
 .wiki-warehouse-notice button {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -489,21 +330,10 @@
   margin-bottom: 17px;
   border-radius: var(--aov-radius-control);
 }
-/* The board's columns start under its one line of hints. */
-.wiki-warehouse-skeleton[data-layout="shop"] {
-  column-gap: 24px;
-  padding-top: 28px;
-}
-.wiki-warehouse-skeleton[data-layout="shop"][data-tools] {
-  padding-top: 0;
-}
-.wiki-warehouse-skeleton[data-layout="list"] {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-}
-.wiki-warehouse-skeleton[data-layout="list"]
-  > span:not(.wiki-warehouse-skeleton-heading, .wiki-warehouse-skeleton-tools) {
-  height: 82px;
+/* The board's columns start under its one line of hints and the names of the columns. */
+.wiki-warehouse-skeleton[data-kind="items"] {
+  gap: 16px 24px;
+  padding-top: 72px;
 }
 /* Below the tier heading the arcana take a title per color and a label per stat family before their first row. */
 .wiki-warehouse-skeleton[data-kind="arcana"] {
@@ -535,11 +365,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@container wiki-warehouse (min-width: 680px) {
-  .wiki-warehouse-skeleton[data-layout="list"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @container wiki-warehouse (min-width: 720px) {
   .wiki-warehouse-skeleton[data-kind="spells"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -553,30 +378,6 @@
     height: 280px;
   }
 }
-@container wiki-warehouse (min-width: 1040px) {
-  .wiki-warehouse-skeleton[data-layout="list"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.wiki-warehouse-tool-skeleton {
-  width: 96px;
-  height: 40px;
-  border-radius: var(--aov-radius-control);
-}
-/* The catalog's first line on a wide screen: the tools at its end, as the board and the list will have them. */
-.wiki-warehouse-skeleton > .wiki-warehouse-skeleton-tools {
-  grid-column: 1 / -1;
-  width: 296px;
-  height: 36px;
-  justify-self: end;
-  border-radius: var(--aov-radius-control);
-}
-/* The item tabs' place: as tall as the tabs, over the rule they stand on. */
-.wiki-warehouse-tabs-skeleton {
-  height: 47px;
-  border-bottom: 1px solid var(--aov-line);
-}
-
 /* ---------- Catalog and detail side by side ---------- */
 .wiki-warehouse-body {
   display: grid;
@@ -602,6 +403,12 @@
   overflow: hidden;
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
+}
+/* It comes in beside the catalog rather than snapping into place; going from entry to entry it stays. */
+@media (prefers-reduced-motion: no-preference) {
+  .wiki-warehouse-panel {
+    animation: public-arrive 260ms ease-out backwards;
+  }
 }
 
 /* ---------- Detail: the same parts in the panel and in the sheet ---------- */
@@ -694,8 +501,16 @@
 }
 .wiki-warehouse-detail-price {
   font: var(--wiki-type-category);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
   margin-top: 2px;
   color: var(--aov-accent);
+}
+/* The test server's mark, as tall as the figures of the price beside it. */
+.wiki-warehouse-detail-test {
+  --aov-mark-size: 12px;
 }
 /* The price takes the page's gold instead of the shared catalog's own. */
 .wiki-warehouse-page .item-price-text,
@@ -751,10 +566,9 @@
 .wiki-warehouse-detail-body > section > button {
   justify-self: start;
   min-height: 36px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-warehouse-detail-body > section > button:hover {
-  color: var(--aov-accent-strong);
   text-decoration-thickness: 2px;
 }
 /* The last line of a list of facts draws no rule; the space before the next section separates them. */
@@ -815,7 +629,7 @@
   flex: none;
 }
 .wiki-warehouse-detail-note button {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -874,6 +688,20 @@
   width: 32px;
   height: 32px;
 }
+/* The old pictures of an item, larger than the one in the head: here the picture is what the section says. */
+.wiki-item-old-icons {
+  --wiki-warehouse-art-size: 72px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.wiki-item-old-icons li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .wiki-warehouse-update {
   display: grid;
   gap: 4px;
@@ -885,7 +713,7 @@
   gap: 0 8px;
 }
 .wiki-warehouse-update h4 a:hover {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-warehouse-update h4 small {
   font: var(--wiki-type-meta);
@@ -922,7 +750,7 @@
   text-underline-offset: 3px;
 }
 .wiki-warehouse-update li a:hover {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-warehouse-detail-missing {
   display: grid;
@@ -991,14 +819,6 @@
     gap: 8px;
     margin-bottom: 14px;
   }
-  .wiki-warehouse-toolbar {
-    gap: 8px;
-  }
-  /* Small controls grow to what a finger needs. */
-  .wiki-warehouse-switch button {
-    min-width: 36px;
-    height: 36px;
-  }
   .wiki-warehouse-detail-body > section > button {
     min-height: 40px;
   }
@@ -1007,8 +827,11 @@
     margin-inline: calc(-1 * var(--wiki-gutter));
     padding-inline: var(--wiki-gutter);
   }
-  .wiki-warehouse-skeleton[data-layout="list"] > span:not(.wiki-warehouse-skeleton-heading) {
-    height: 80px;
+  .wiki-warehouse-skeleton[data-kind="items"] {
+    gap: 20px 22px;
+  }
+  .wiki-warehouse-skeleton[data-kind="items"] > span {
+    height: 106px;
   }
 }
 /* A side panel on wide screens; on a phone the shared bottom sheet sizes it to the entry. */
@@ -1029,4 +852,12 @@
   .wiki-warehouse-detail-scroll {
     padding: 2px 16px max(20px, env(safe-area-inset-bottom));
   }
+}
+
+/* What the version being read did to an entry, under the card's stats. */
+.wiki-card-change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 2px;
 }

@@ -6,6 +6,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { refreshPostLists } from "../../../lib/community-keys"
 import { postChange } from "../model/post-form"
+import { SubjectPicker } from "./subject-picker"
 
 const REPORT_REASONS: readonly (readonly [string, string])[] = [
   ["Spam hoặc quảng cáo", "Spam or advertising"],
@@ -21,9 +22,13 @@ export function PostEditForm({ post, onClose }: { post: CommunityPost; onClose: 
   const client = useQueryClient()
   const [editedBody, setEditedBody] = useState(post.body)
   const [editedTitle, setEditedTitle] = useState(post.title || "")
+  const [subjects, setSubjects] = useState<string[]>(post.subjects ?? [])
   const edit = useMutation({
     mutationFn: (publish: boolean) =>
-      communityApi.changePost(post, postChange(post, publish, { title: editedTitle, body: editedBody })),
+      communityApi.changePost(post, {
+        ...postChange(post, publish, { title: editedTitle, body: editedBody }),
+        subjects,
+      }),
     onSuccess: async () => {
       onClose()
       await refreshPostLists(client)
@@ -59,6 +64,7 @@ export function PostEditForm({ post, onClose }: { post: CommunityPost; onClose: 
             onChange={(event) => setEditedBody(event.target.value)}
           />
         </label>
+        <SubjectPicker value={subjects} onChange={setSubjects} text={`${editedTitle}\n${editedBody}`} />
         <div className="cp-actions">
           <button className="cp-button cp-primary" disabled={edit.isPending}>
             {text("Lưu & đăng", "Save & post")}

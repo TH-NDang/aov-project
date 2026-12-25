@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { PRODUCT_ABOUT } from "@aov/ui/lib/product-names"
 import {
   pageSummary,
   streamCanonical,
@@ -9,8 +10,12 @@ import {
   streamShellHead,
   streamSiteUrl,
   streamStructuredData,
+  STREAM_SITE_NAME,
   type StreamHeadInput,
 } from "../src/lib/stream-head.ts"
+
+/** The words drawn on the site's card, which its alt text gives. */
+const CARD_WORDS = PRODUCT_ABOUT.stream.map((about) => `${STREAM_SITE_NAME} — ${about}`)
 
 const SITE = "https://athahub.com/stream"
 
@@ -81,7 +86,7 @@ test("structured data names the site on home, the trail below it and what the pa
     streamStructuredData({ title: "AOV Stream", description: "Giải", path: "/", locale: "vi-VN", home: true }, SITE)!,
   )
   assert.deepEqual(home["@graph"], [
-    { "@type": "WebSite", name: "AOV Stream", url: `${SITE}/`, description: "Giải", inLanguage: "vi-VN" },
+    { "@type": "WebSite", name: STREAM_SITE_NAME, url: `${SITE}/`, description: "Giải", inLanguage: "vi-VN" },
   ])
   const team = JSON.parse(
     streamStructuredData(
@@ -143,10 +148,11 @@ test("a page without a picture of its own is previewed with the site's wide card
   assert.equal(find("og:image"), "https://athahub.com/stream/og-default.jpg")
   assert.equal(find("og:image:width"), "1200")
   assert.equal(find("og:image:height"), "630")
-  assert.equal(find("og:image:alt"), "AOV Stream — Giải đấu Liên Quân Mobile")
+  assert.equal(find("og:image:alt"), CARD_WORDS[0])
   assert.equal(find("twitter:card"), "summary_large_image")
   const english = tagsOf({ title: "Tournaments — AOV Stream", path: "/competitions", locale: "en-US" })
-  assert.equal(english("og:image:alt"), "AOV Stream — Arena of Valor esports")
+  assert.equal(english("og:image"), "https://athahub.com/stream/og-default-en.jpg", "the card in the page's language")
+  assert.equal(english("og:image:alt"), CARD_WORDS[1])
 })
 
 test("a logo or a photo shows as a square beside the words, key art fills a large card", () => {
@@ -166,7 +172,7 @@ test("a logo or a photo shows as a square beside the words, key art fills a larg
       "og:image=https://athahub.com/stream/og-default.jpg",
       "og:image:width=1200",
       "og:image:height=630",
-      "og:image:alt=AOV Stream — Giải đấu Liên Quân Mobile",
+      `og:image:alt=${CARD_WORDS[0]}`,
     ],
     "a logo of unknown size is followed by the site's card, each with its own size",
   )
@@ -217,7 +223,9 @@ test("a post is an article that tells when it was published", () => {
 test("the app shell shows the site's words and card for any address, and is never indexed", () => {
   const head = streamShellHead(SITE)
   assert.ok(
-    head.includes('<meta data-static-head property="og:title" content="AOV Stream — Giải đấu Liên Quân Mobile" />'),
+    head.includes(
+      `<meta data-static-head property="og:title" content="${STREAM_SITE_NAME} — Giải đấu Liên Quân Mobile" />`,
+    ),
   )
   assert.ok(
     head.includes('<meta data-static-head property="og:image" content="https://athahub.com/stream/og-default.jpg" />'),

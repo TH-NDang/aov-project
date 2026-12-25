@@ -5,7 +5,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionStatus } from "../../../lib/competition-model"
 import { competitionMatches } from "../../../lib/match-model"
-import { finishOrder, finishPlaces, teamEnds } from "../../../lib/podium"
+import { finishOrder, finishRanges, teamEnds } from "../../../lib/podium"
 import { referenceNamesQuery } from "../../../lib/reference-api"
 import { circuitOfRegion } from "../../../lib/region-circuit"
 import { statisticsQuery } from "../../../lib/tournament-api"
@@ -81,7 +81,7 @@ function useOneColumn(grid: HTMLElement | null) {
  * in the order they finished, each saying its place or where it went out.
  */
 export function CompetitionTeams({ view }: { view: CompetitionView }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const now = useNow()
   const compact = usePageLayout() === "compact"
   // The cards of the one list are named in the list of the page's parts only while they stand one under another.
@@ -100,7 +100,7 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
   const entries = competitionMatches([view])
   const listed = new Set(rosters.map((row) => row.teamId))
   const finished = competitionStatus(view.content, now) === "FINISHED"
-  const places = finished ? finishPlaces(view) : new Map<string, string>()
+  const places = finished ? finishRanges(view, now) : new Map<string, string>()
   const ends = teamEnds(view, now)
   const finish = finished ? finishOrder(view, places) : () => 0
   const ordered = [...plan.entrants].sort(
@@ -113,7 +113,7 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
     // A team that names its source without a word to group by stands with the league it came through, or with the
     // round itself when that is no league of a region, such as the event's own Wildcard.
     const source = entrantSource(entrant, view.qualification)
-    const league = source?.circuit?.region ? source.circuit.shortName || source.circuit.name : null
+    const league = source?.circuit?.region ? eventName(source.circuit.shortName || source.circuit.name) : null
     const via = entrant.via || league || source?.name || text("Khác", "Other")
     regions.set(via, [...(regions.get(via) ?? []), entrant])
   }

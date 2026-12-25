@@ -26,6 +26,7 @@ import { useCommunitySession } from "../../../lib/stream-auth"
 import { commentThreads, replyTarget } from "../model/comment-threads"
 import { reactionLabels, reactionState, withReaction, type ReactionState } from "../model/reactions"
 import { ReactionLabel, ReactionPicker, ReactionSummary } from "./reaction-picker"
+import { Tip } from "../../../components/stream-tip"
 import "./post-comments.css"
 
 /** The comment a reply goes under, and the name of the one being answered. */
@@ -272,9 +273,11 @@ function CommentItem({
           <p className="pc-head">
             <strong>{to ? <Link to={to}>{comment.authorName}</Link> : comment.authorName}</strong>
             {comment.authorRegion && (
-              <span className="pc-region" title={regionName(comment.authorRegion, languageTag) ?? undefined}>
-                <RegionMark code={comment.authorRegion} size={14} />
-              </span>
+              <Tip label={regionName(comment.authorRegion, languageTag) ?? undefined}>
+                <span className="pc-region">
+                  <RegionMark code={comment.authorRegion} size={14} />
+                </span>
+              </Tip>
             )}
             {comment.asPage && <span className="pc-role">{text("Đại diện trang", "Page representative")}</span>}
           </p>
@@ -426,14 +429,15 @@ export function CommentBox({
             onChange={(event) => setBody(event.target.value)}
           />
         </label>
-        <button
-          className="pc-send"
-          aria-label={text("Gửi bình luận", "Send comment")}
-          title={text("Gửi bình luận", "Send comment")}
-          disabled={member && (reply.isPending || !body.trim())}
-        >
-          <StreamIcon name="send" size={18} />
-        </button>
+        <Tip label={text("Gửi bình luận", "Send comment")}>
+          <button
+            className="pc-send"
+            aria-label={text("Gửi bình luận", "Send comment")}
+            disabled={member && (reply.isPending || !body.trim())}
+          >
+            <StreamIcon name="send" size={18} />
+          </button>
+        </Tip>
         {member && role && (
           <label className="cp-check pc-as">
             <input type="checkbox" checked={asPage} onChange={(event) => setAsPage(event.target.checked)} />

@@ -78,7 +78,7 @@
   position: fixed;
   z-index: 43;
   right: 16px;
-  bottom: calc(20px + env(safe-area-inset-bottom) + var(--toc-lift, 0px));
+  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)) + var(--toc-lift, 0px));
   display: grid;
   width: 48px;
   height: 48px;
@@ -92,10 +92,16 @@
   cursor: pointer;
   transition:
     transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 260ms;
+    opacity 260ms,
+    bottom 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate var(--phone-dock-motion);
+}
+/* Down with the phone bar while it is away (phone-dock.css). */
+:root[data-phone-dock-tucked] .tn-toc-fab {
+  translate: 0 var(--phone-dock-drop);
 }
 .tn-toc-fab:hover {
-  border-color: var(--hub-accent);
+  border-color: var(--hub-border-strong);
 }
 .tn-toc-fab:focus-visible {
   outline: 2px solid var(--hub-accent);
@@ -128,7 +134,8 @@
 @media (max-width: 899.98px) {
   .tn-toc-fab {
     right: 12px;
-    bottom: calc(16px + env(safe-area-inset-bottom) + var(--toc-lift, 0px));
+    /* Above the phone bar, and down with it as it tucks away (phone-dock.css). */
+    bottom: calc(16px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)) + var(--toc-lift, 0px));
     width: 46px;
     height: 46px;
   }

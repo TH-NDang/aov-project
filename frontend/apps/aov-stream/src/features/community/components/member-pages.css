@@ -1,0 +1,87 @@
+/* The pages a member follows: one shelf of marks with their names, which a phone swipes. */
+.mp {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding: 14px 0 12px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.mp > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 24px;
+}
+.mp h2 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.mp > header > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.mp > header > button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mp > ul {
+  display: flex;
+  overflow-x: auto;
+  gap: 4px;
+  margin: 0;
+  padding: 0 16px;
+  list-style: none;
+  scroll-padding-inline: 16px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.mp li {
+  flex: none;
+  width: 76px;
+  scroll-snap-align: start;
+}
+.mp li > a {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 4px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+.mp li > a:hover {
+  color: var(--hub-text);
+}
+.mp li > a > span:last-child {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 100%;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 899.98px) {
+  .mp > header {
+    padding: 0 16px;
+  }
+  .mp > ul {
+    padding: 0 12px;
+    scroll-padding-inline: 12px;
+  }
+  .mp li {
+    width: 72px;
+  }
+}

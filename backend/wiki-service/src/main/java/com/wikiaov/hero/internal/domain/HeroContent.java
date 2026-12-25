@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 public final class HeroContent {
     public interface Publication {
@@ -302,12 +303,25 @@ public final class HeroContent {
     ) {
     }
 
+    /**
+     * A name the game itself gives in this language has no {@code translatedFrom}. One the Wiki translated, because the
+     * skin never came out in a market of that language, keeps there the game's name it was translated from, so readers
+     * can be told that it may be wrong.
+     */
     public record SkinTranslation(
             @NotBlank @Size(max = 16) String locale,
             @NotBlank @Size(max = 120) String name,
             @Size(max = 20000) String description,
-            @Size(max = 4000) String acquisitionNote
+            @Size(max = 4000) String acquisitionNote,
+            @Size(max = 120) @Nullable String translatedFrom
     ) {
+        public SkinTranslation {
+            translatedFrom = translatedFrom == null || translatedFrom.isBlank() ? null : translatedFrom.strip();
+        }
+
+        public SkinTranslation(String locale, String name, String description, String acquisitionNote) {
+            this(locale, name, description, acquisitionNote, null);
+        }
     }
 
     public record Skin(

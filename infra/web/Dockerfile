@@ -27,8 +27,14 @@ RUN pnpm --filter @aov/aov-wiki run build
 RUN pnpm --filter @aov/aov-stream run build --base=/stream/
 RUN pnpm --filter @aov/admin-aov run build --base=/admin/
 
-# Three one-shot jobs of Compose run from this image: web-publish (Admin), wiki-prerender (the Wiki) and stream-prerender
-# (Stream, ADR-062). The two prerender jobs need the API and so cannot render while images build.
+# What share-cards draws with (ADR-066): the canvas library with its binary for this platform, and the Wiki's font.
+RUN mkdir -p /share/node_modules /share/fonts \
+    && cp -rL node_modules/.pnpm/@napi-rs+canvas@*/node_modules/@napi-rs /share/node_modules/ \
+    && cp packages/ui/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-*-[67]00-normal.woff2 /share/fonts/
+
+# Three one-shot jobs of Compose run from this image, web-publish (Admin), wiki-prerender (the Wiki) and
+# stream-prerender (Stream, ADR-062), the two prerender jobs needing the API and so unable to render while images
+# build, and one service: share-cards, which describes and draws the links people share.
 FROM node:22-bookworm-slim AS web
 WORKDIR /job
 COPY --from=frontend /workspace/frontend/apps/aov-wiki/package.json ./
@@ -40,6 +46,9 @@ COPY --from=frontend /workspace/frontend/apps/aov-wiki/src ./src
 COPY --from=frontend /workspace/frontend/packages/ui/package.json ./packages/ui/
 COPY --from=frontend /workspace/frontend/packages/ui/src/lib ./packages/ui/src/lib
 RUN mkdir -p node_modules/@aov && ln -s ../../packages/ui node_modules/@aov/ui
+COPY --from=frontend /share/node_modules ./node_modules
+COPY --from=frontend /share/fonts ./fonts
+ENV SHARE_FONTS_DIR=/job/fonts
 # Stream's job keeps the repository's layout, so its scripts reach the Wiki's publish-site.mts as they do there. The
 # renderer reads only src/lib and the community contracts, linked the same way as @aov/ui, and React, which @aov/ui's
 # time-zone module imports for its hooks; React has no dependencies, and COPY follows the link of pnpm's layout.

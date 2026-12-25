@@ -6,16 +6,16 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { Stage } from "../../../components/stage"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { competitionStatus, matchUnderway } from "../../../lib/competition-model"
+import { TeamName } from "../../../components/team-name"
+import { competitionStatus, isOver, matchUnderway } from "../../../lib/competition-model"
 import { competitionMatchHref, matchState, type CompetitionMatch } from "../../../lib/match-model"
 import { matchSides } from "../../../lib/match-schedule"
 import { matchTimeText } from "../../../lib/match-time"
 import { teamMatches, teamPlace } from "../../../lib/participant-model"
 import { teamEnds } from "../../../lib/podium"
-import { teamForm, teamRecord } from "../../../lib/standings-model"
+import { teamRecord } from "../../../lib/standings-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
-import { FormMarks } from "./form-marks"
 import { GlanceMore } from "./glance-more"
 import { TeamHonours } from "./peek-honours"
 import { TeamOnward } from "./qualification-links"
@@ -71,13 +71,13 @@ function NextMatch({ entry, live, teamId }: { entry: CompetitionMatch; live: boo
  * its page.
  */
 export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: string }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const now = useNow()
   const { teams, rosters, players, plan } = view.content
   const team = teams[teamId]
   const name = team?.name || text("Đội chưa có thông tin", "No team information yet")
   const entries = useMemo(() => teamMatches(view, teamId), [view, teamId])
-  const finished = competitionStatus(view.content, now) === "FINISHED"
+  const finished = isOver(competitionStatus(view.content, now))
   const ends = useMemo(() => teamEnds(view, now), [view, now])
   const end = ends.get(teamId)
   const record = teamRecord(entries, teamId)
@@ -97,22 +97,16 @@ export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: stri
         <div className="tn-team-peek-head">
           <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
           <div>
-            <b>{name}</b>
-            {(team?.shortName || entrant?.via) && (
-              <MetaFacts
-                look="chips"
-                facts={[
-                  team?.shortName && { key: "short", tone: "accent", value: team.shortName },
-                  entrant?.via && { key: "via", value: entrant.via },
-                ]}
-              />
-            )}
+            <b>
+              <TeamName team={team} fallback={name} whole />
+            </b>
+            {entrant?.via && <MetaFacts look="chips" facts={[{ key: "via", value: entrant.via }]} />}
             <SquadPlace
               place={place}
               // A finished competition says where a team ended, not that it once went on.
               end={finished && end?.ends === "through" ? undefined : end}
               finished={finished}
-              of={view.content.tournament.name}
+              of={eventName(view.content.tournament.name)}
             />
             {finished && <TeamOnward view={view} teamId={teamId} place={place} />}
           </div>
@@ -124,9 +118,6 @@ export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: stri
           <small>
             {text(`ván ${record.gamesWon}–${record.gamesLost}`, `games ${record.gamesWon}–${record.gamesLost}`)}
           </small>
-          <span className="tn-team-peek-form">
-            <FormMarks marks={teamForm(entries, teamId)} />
-          </span>
         </p>
       )}
       <TeamHonours view={view} teamId={teamId} />

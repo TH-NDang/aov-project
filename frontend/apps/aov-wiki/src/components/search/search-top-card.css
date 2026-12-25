@@ -22,9 +22,7 @@
 }
 .wiki-search-top-main[aria-selected="true"],
 .wiki-search-top-main:hover {
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge-bright) 55%, transparent),
-    0 0 0 3px color-mix(in srgb, var(--aov-accent) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge-bright) 55%, transparent);
 }
 /* The artwork as a blurred colour wash behind the whole card. */
 .wiki-search-top-wash {
@@ -132,12 +130,11 @@
   text-decoration: none;
 }
 .wiki-search-top-links > a > svg {
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 .wiki-search-top-links > a:hover,
 .wiki-search-top-links > a[aria-selected="true"] {
-  background: color-mix(in srgb, var(--aov-accent) 14%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 50%, transparent);
+  background: color-mix(in srgb, var(--aov-text) 8%, transparent);
 }
 
 @media (max-width: 899.98px) {

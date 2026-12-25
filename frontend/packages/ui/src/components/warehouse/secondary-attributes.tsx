@@ -1,9 +1,12 @@
+import type { ReactNode } from "react"
 import { useWarehouseText, WarehouseAsset } from "./warehouse-view"
-import { availabilityLabels } from "./spell-cards"
 import { SpellCooldown } from "./spell-cooldown"
 import { warehouseText, type WarehouseMetadata } from "@aov/ui/lib/warehouse-content"
 import type { WarehouseContents, WarehouseTranslation, WarehouseStat } from "@aov/ui/lib/warehouse-content"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
+import { statShifts } from "@aov/ui/lib/stat-shifts"
+import { ShiftedFigure, ShiftedName } from "./shifted"
+
 type SecondaryKind = Exclude<keyof WarehouseContents, "items">
 type SecondaryContent = Partial<
   WarehouseContents["spells"] & WarehouseContents["enchantments"] & WarehouseContents["arcana"]
@@ -12,6 +15,7 @@ type SecondaryContent = Partial<
 export function SecondaryAttributes({
   kind,
   content,
+  before,
   branches,
   locale,
   part,
@@ -19,13 +23,15 @@ export function SecondaryAttributes({
 }: {
   kind: SecondaryKind
   content: SecondaryContent
+  /** The version compared with, whose figures then stand struck beside the stats that changed. */
+  before?: SecondaryContent
   branches: WarehouseMetadata[]
   locale: string
   part: "mechanics" | "stats" | "states"
   showPlacement?: boolean
 }) {
   const t = useWarehouseText()
-  const rows: [string, string | number][] = []
+  const rows: [ReactNode, ReactNode][] = []
   if (part === "states") {
     return content.states?.length ? (
       <ul className="space-y-1">
@@ -42,9 +48,16 @@ export function SecondaryAttributes({
     )
   }
   if (part === "stats") {
-    const labels = warehouseText(content.translations, locale)?.statLabels
-    for (const stat of content.stats ?? [])
-      rows.push([labels?.[stat.key] || stat.key, `${formatGameNumber(stat.value)}${stat.unit ?? ""}`])
+    const labels = {
+      ...(before && warehouseText(before.translations, locale)?.statLabels),
+      ...warehouseText(content.translations, locale)?.statLabels,
+    }
+    const figure = (stat: WarehouseStat) => `${formatGameNumber(stat.value)}${stat.unit ?? ""}`
+    for (const line of statShifts(content.stats ?? [], before && (before.stats ?? []), (stat) => stat.key))
+      rows.push([
+        <ShiftedName line={line}>{labels[line.stat.key] || line.stat.key}</ShiftedName>,
+        <ShiftedFigure line={line} format={figure} />,
+      ])
   } else if (kind === "enchantments") {
     const branch = branches.find((entry) => entry.code === content.branchCode)
     rows.push(
@@ -75,10 +88,7 @@ export function SecondaryAttributes({
     if (content.availability !== "AVAILABLE")
       rows.push([
         t("Khả dụng", "Availability"),
-        t(
-          availabilityLabels[content.availability ?? "UNKNOWN"],
-          content.availability === "REMOVED" ? "Retired" : "Unknown",
-        ),
+        content.availability === "REMOVED" ? t("Đã gỡ", "Retired") : t("Chưa xác định", "Unknown"),
       ])
     if (content.maxCharges != null) rows.push([t("Số lần tích trữ", "Maximum charges"), content.maxCharges])
     if (content.chargeRechargeSeconds != null)

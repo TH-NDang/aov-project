@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, useQuery } from "@tanstack/react-query"
+import { infiniteQueryOptions } from "@tanstack/react-query"
 import { profileKindLabels, type CommunityProfile, type PersonRole, type ProfileKind } from "@aov/community-contracts"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { StreamIcon } from "./stream-icon"
@@ -111,6 +111,7 @@ const COMPETITION_STATUS_NAMES: Record<CompetitionStatus, readonly [string, stri
   UPCOMING: ["Sắp diễn ra", "Upcoming"],
   ANNOUNCED: ["Đã công bố", "Announced"],
   FINISHED: ["Đã kết thúc", "Finished"],
+  CANCELLED: ["Đã hủy", "Cancelled"],
 }
 
 /** The status names in the reader's language. Call it while rendering so a language change shows at once. */
@@ -118,14 +119,6 @@ export function competitionStatusLabels() {
   return Object.fromEntries(
     Object.entries(COMPETITION_STATUS_NAMES).map(([status, names]) => [status, streamText(...names)]),
   ) as Record<CompetitionStatus, string>
-}
-
-export function competitionsQuery(filter: Record<string, string>, page: number, size = 12) {
-  return {
-    queryKey: communityKeys.competitionPage(filter, page, size),
-    queryFn: () => communityApi.competitions({ ...filter, page: String(page), size: String(size) }),
-    staleTime: 60_000,
-  }
 }
 
 /** Published competitions for a list that keeps loading as the reader scrolls. */
@@ -138,9 +131,6 @@ export function competitionsFeedQuery(filter: Record<string, string>, size = 12)
     staleTime: 60_000,
   })
 }
-
-/** The first published competitions, shared by the home banner, the home list and the side rail. */
-export const useFeaturedCompetitions = () => useQuery(competitionsQuery({}, 0))
 
 export function followersLabel(count: number) {
   const value = count.toLocaleString(streamLanguageTag())
@@ -199,6 +189,30 @@ export function timeAgo(
   if (seconds > -86400) return relativeTime.format(Math.round(seconds / 3600), "hour")
   if (seconds > -7 * 86400) return relativeTime.format(Math.round(seconds / 86400), "day")
   return formatInZone(value, timeZone, { day: "2-digit", month: "2-digit", year: "numeric" }, locale)
+}
+
+/**
+ * How long ago in round words, the way YouTube says it: minutes, hours and days, then weeks, months and years
+ * ("1 week ago", "3 months ago", "2 years ago"). For lists where the exact day does not matter; the exact date stays
+ * where one thing is open.
+ */
+export function roughAgo(value: string, now = Date.now(), locale: string = streamLanguageTag()) {
+  const seconds = Math.round((new Date(value).getTime() - now) / 1000)
+  if (Number.isNaN(seconds)) return ""
+  const day = 86400
+  if (seconds > -7 * day) return timeAgo(value, now, undefined, locale)
+  const rounded = roundTimeIn(locale)
+  if (seconds > -30 * day) return rounded.format(Math.trunc(seconds / (7 * day)), "week")
+  if (seconds > -365 * day) return rounded.format(Math.trunc(seconds / (30 * day)), "month")
+  return rounded.format(Math.trunc(seconds / (365 * day)), "year")
+}
+
+const roundTimes = new Map<string, Intl.RelativeTimeFormat>()
+/** Always a number ("1 year ago"), since "last year" would name the calendar year rather than the distance. */
+function roundTimeIn(locale: string) {
+  let format = roundTimes.get(locale)
+  if (!format) roundTimes.set(locale, (format = new Intl.RelativeTimeFormat(locale, { numeric: "always" })))
+  return format
 }
 
 /** The relative time of a post or notification, which opens its exact time. These moments have no zone of their own. */

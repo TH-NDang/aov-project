@@ -1,5 +1,6 @@
 package com.wikiaov.community.tournament.internal.roster.domain;
 
+import com.wikiaov.community.tournament.internal.domain.ReferenceLabels;
 import com.wikiaov.community.tournament.internal.domain.SourceUrls;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.RosterMembership;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Verification;
@@ -34,6 +35,9 @@ public final class RosterRules {
         }
         if (content.note() != null && content.note().length() > MAX_NOTE) {
             errors.add("note must not exceed " + MAX_NOTE + " characters.");
+        }
+        if (content.shownName() != null && content.shownName().length() > ReferenceLabels.MAX_LABEL) {
+            errors.add("shownName must not exceed " + ReferenceLabels.MAX_LABEL + " characters.");
         }
 
         if (content.startsOn() != null && content.endsOn() != null && content.endsOn().isBefore(content.startsOn())) {

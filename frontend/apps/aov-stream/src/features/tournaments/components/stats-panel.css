@@ -1,0 +1,184 @@
+/* A hero, a team, the search or a list of games over the statistics: wide enough for their tables beside the dimmed page. */
+.tn-panel[data-slot="sheet-content"] {
+  width: min(920px, calc(100vw - 120px));
+  max-width: none;
+  gap: 0;
+  border-left: 1px solid var(--hub-border);
+  background: var(--hub-bg);
+  color: var(--hub-text);
+}
+.tn-panel-head {
+  display: flex;
+  min-height: 56px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 10px 20px;
+  border-bottom: 1px solid var(--hub-bar-line);
+}
+/* A title that is a sentence, as a list of games has, may take two lines. */
+.tn-panel-title {
+  display: -webkit-box;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--hub-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+  text-wrap: pretty;
+}
+/* Where a hero or a team that names itself below stands, at the start of the head. */
+.tn-panel-place {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The way back inside the panel and the steps to the ones before and after: buttons that name where they lead. */
+.tn-panel-back,
+.tn-panel-step {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 220px;
+  min-height: 34px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px 0 8px;
+  border: 1px solid var(--hub-border);
+  border-radius: 999px;
+  background: none;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  cursor: pointer;
+  transition:
+    border-color 160ms,
+    background-color 160ms,
+    color 160ms;
+}
+.tn-panel-step[rel="next"] {
+  padding: 0 8px 0 12px;
+}
+.tn-panel-back > span,
+.tn-panel-step > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-panel-back:hover,
+.tn-panel-step:hover {
+  border-color: var(--hub-border-strong);
+  background: var(--hub-hover);
+  color: var(--hub-text);
+}
+.tn-panel-steps {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+}
+.tn-panel-close,
+.tn-panel-up {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--hub-text-soft);
+  cursor: pointer;
+  transition:
+    background-color 160ms,
+    color 160ms;
+}
+.tn-panel-close:hover,
+.tn-panel-up:hover {
+  background: var(--hub-hover);
+  color: var(--hub-text);
+}
+/*
+ * The one scrolling part while the panel is open: the page behind it is held still, so no second bar shows. The bar is
+ * thin and shows only while the pointer is over the panel; touch screens draw their own only while scrolling.
+ */
+.tn-panel-body {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  align-content: start;
+  gap: 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 24px 40px;
+  scrollbar-color: transparent transparent;
+  scrollbar-width: thin;
+  transition: scrollbar-color 200ms;
+}
+.tn-panel-body:hover,
+.tn-panel-body:focus-within {
+  scrollbar-color: var(--hub-border-strong) transparent;
+}
+@media (max-width: 899.98px) {
+  /* On a phone the panel is a page over the statistics, with "‹" at its top. */
+  .tn-panel[data-slot="sheet-content"] {
+    width: 100vw;
+    border-left: 0;
+  }
+  .tn-panel-head {
+    min-height: 56px;
+    gap: 8px;
+    padding: calc(6px + env(safe-area-inset-top)) 12px 6px 6px;
+  }
+  .tn-panel-name {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+  }
+  .tn-panel-name > h2 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--hub-text);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 21px;
+    text-wrap: pretty;
+  }
+  .tn-panel-name > small {
+    overflow: hidden;
+    color: var(--hub-muted);
+    font-size: 12px;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tn-panel-up {
+    width: 44px;
+    height: 44px;
+  }
+  /* A ring drawn inside the button, which stands close to the top and to the title. */
+  .tn-panel-up:focus-visible {
+    outline-offset: -2px;
+  }
+  .tn-panel-step {
+    max-width: 132px;
+    min-height: 32px;
+  }
+  .tn-panel-body {
+    gap: 16px;
+    padding: 14px var(--hub-gutter) calc(32px + env(safe-area-inset-bottom));
+  }
+}

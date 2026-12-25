@@ -1,65 +1,5 @@
 import type { YouTubeVideo, YouTubeVideoPage } from "@aov/community-contracts"
 
-const HOSTS = new Set(["youtube.com", "www.youtube.com", "m.youtube.com"])
-/** YouTube's own pages, which are no channel's old vanity address. The service reads links the same way. */
-const RESERVED = new Set([
-  "watch",
-  "shorts",
-  "live",
-  "embed",
-  "playlist",
-  "results",
-  "feed",
-  "redirect",
-  "hashtag",
-  "post",
-  "v",
-  "t",
-  "gaming",
-  "premium",
-  "music",
-  "kids",
-  "account",
-  "signin",
-  "logout",
-  "about",
-  "attribution_link",
-  "source",
-  "sounds",
-  "trending",
-  "upload",
-])
-const NAME = /^[\p{L}\p{M}\p{N}_.-]{3,30}$/u
-
-/**
- * Whether a link is one of a YouTube channel, which the site can show itself: `/@handle`, `/channel/UC…`, `/c/name`,
- * `/user/name` or an old `/name` address. A video, a playlist or another site opens where it points.
- */
-export function isYouTubeChannel(url: string) {
-  let parsed: URL
-  try {
-    parsed = new URL(url)
-  } catch {
-    return false
-  }
-  if (!/^https?:$/.test(parsed.protocol) || !HOSTS.has(parsed.hostname.toLowerCase())) return false
-  const [first, second] = parsed.pathname
-    .split("/")
-    .filter(Boolean)
-    .map((part) => {
-      try {
-        return decodeURIComponent(part)
-      } catch {
-        return ""
-      }
-    })
-  if (!first) return false
-  if (first.startsWith("@")) return NAME.test(first.slice(1))
-  if (first === "channel") return /^UC[\w-]{22}$/.test(second ?? "")
-  if (first === "c" || first === "user") return NAME.test(second ?? "")
-  return !RESERVED.has(first.toLowerCase()) && NAME.test(first)
-}
-
 /** A length as a player shows it: `4:05`, `1:02:03`. */
 export function videoLength(seconds: number) {
   const whole = Math.max(0, Math.round(seconds))
@@ -110,6 +50,8 @@ export const subscribeUrl = (channelId: string) =>
 
 export const watchUrl = (videoId: string) => `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`
 
-/** The privacy-enhanced player, started at once since the reader pressed the video. */
-export const playerUrl = (videoId: string) =>
-  `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`
+/** The privacy-enhanced player on its own, for a window of its own: it plays at once from the second it was at. */
+export const floatUrl = (videoId: string, second: number) =>
+  `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&playsinline=1${
+    second >= 1 ? `&start=${Math.floor(second)}` : ""
+  }`

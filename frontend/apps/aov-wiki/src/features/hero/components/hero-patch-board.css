@@ -31,7 +31,7 @@
   align-items: center;
   gap: 4px;
   margin-left: auto;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-meta);
   font-weight: 600;
 }
@@ -59,7 +59,7 @@
   --change-tone: var(--aov-warning);
 }
 .wiki-hero-patch-lane[data-tone="new"] {
-  --change-tone: var(--aov-accent);
+  --change-tone: var(--aov-text);
 }
 .wiki-hero-patch-lane[data-tone="adjust"] {
   --change-tone: var(--aov-info);
@@ -122,7 +122,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
   font: var(--wiki-type-section);
 }
 .wiki-hero-patch-art img {
@@ -145,7 +145,7 @@
 }
 /*
  * The kind's tag in the corner: one short word players use (Buff, Nerf, Rework, New, Tweak) set bold and slanted in the
- * kind's colour with a faint glow, on a dark pill so it reads on any portrait.
+ * kind's colour, on a dark pill so it reads on any portrait.
  */
 .wiki-hero-patch-mark {
   position: absolute;
@@ -162,17 +162,21 @@
   color: var(--change-tone);
   font: italic 700 0.75rem/1 var(--wiki-font-display);
   letter-spacing: 0.02em;
-  text-shadow: 0 0 8px color-mix(in srgb, var(--change-tone) 55%, transparent);
   white-space: nowrap;
 }
 @media (hover: hover) {
   a.wiki-hero-patch-card:hover .wiki-hero-patch-name {
-    color: var(--aov-accent-strong);
+    color: var(--aov-text);
   }
 }
+/* The board's own frame while the changes load, the cards' places under the line of the groups' names. */
 .wiki-hero-patch-loading {
   display: flex;
   gap: 8px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 46px 14px 14px;
+  background: var(--aov-surface);
 }
 .wiki-hero-patch-loading > span {
   width: 84px;
@@ -184,54 +188,61 @@
   font: var(--wiki-type-meta);
 }
 .wiki-hero-patch-failed > button {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: underline;
 }
 /*
- * Phones: the groups stack, one row each, so every kind shows on the first look instead of hiding off to the right.
- * A row of cards swipes sideways on its own and fades at its right edge while more cards wait; padding at its end lets
- * the last card come out of the fade. The way to the notes closes the board as a full-width row.
+ * Phones: the groups run edge to edge in one row to swipe, straight on the page without a frame, so the changes show at
+ * once and take one row of the screen. A group's name stays at the screen's edge while its own cards pass under it.
  */
 @media (max-width: 899.98px) {
   .wiki-hero-patch {
-    margin-bottom: 20px;
+    gap: 8px;
+    margin-bottom: 16px;
   }
   .wiki-hero-patch-lanes {
-    display: grid;
-    overflow: visible;
-  }
-  .wiki-hero-patch-lane {
-    min-width: 0;
-    gap: 8px;
-    padding: 12px 0 12px 12px;
-  }
-  .wiki-hero-patch-lane + .wiki-hero-patch-lane {
-    border-top: 1px solid var(--aov-line);
-    border-left: 0;
-  }
-  .wiki-hero-patch-lane > ul {
-    overflow-x: auto;
-    padding-right: 28px;
-    mask-image: linear-gradient(90deg, black calc(100% - 28px), transparent);
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    border: 0;
+    border-radius: 0;
+    background: none;
     overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-left: 0;
+    scroll-padding-left: var(--wiki-gutter);
     scrollbar-width: none;
   }
-  .wiki-hero-patch-lane > ul::-webkit-scrollbar {
+  .wiki-hero-patch-lanes::-webkit-scrollbar {
     display: none;
   }
-  .wiki-hero-patch-lane > ul > li {
-    flex: none;
-    scroll-snap-align: start;
+  .wiki-hero-patch-lane {
+    gap: 8px;
+    padding: 0 12px 0 0;
+  }
+  .wiki-hero-patch-lane:first-child {
+    padding-left: var(--wiki-gutter);
+  }
+  .wiki-hero-patch-lane:last-child {
+    padding-right: var(--wiki-gutter);
+  }
+  .wiki-hero-patch-lane + .wiki-hero-patch-lane {
+    padding-left: 12px;
+  }
+  .wiki-hero-patch-kind {
+    position: sticky;
+    left: var(--wiki-gutter);
+    justify-self: start;
   }
   .wiki-hero-patch-card {
     --card: 76px;
   }
-  .wiki-hero-patch-lanes > .wiki-hero-patch-notes {
-    justify-content: center;
-    min-height: 44px;
-    margin: 0;
-    border-top: 1px solid var(--aov-line);
+  .wiki-hero-patch-loading {
+    overflow: hidden;
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 28px var(--wiki-gutter) 0;
+  }
+  .wiki-hero-patch-loading > span:not(.sr-only) {
+    flex: none;
+    width: 76px;
   }
 }

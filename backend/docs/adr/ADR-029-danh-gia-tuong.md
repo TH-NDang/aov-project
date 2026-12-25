@@ -71,13 +71,11 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
 - API công khai `GET /heroes/{heroId}/ranking?region=VN&mode=RANKED_ELITE` (hai tham số có mặc định như trên) trả
   `{snapshot, entry}` của bản chụp **đã xác nhận** mới nhất của thị trường và chế độ đó. `snapshot` có mã, thị trường,
   chế độ và nhãn, nhãn kỳ, thời điểm chụp, múi giờ nguồn, số tướng; `entry` có bậc, tỷ lệ thắng, chọn, cấm, năm chỉ số
-  (`figures`: `metric`, `value`, `rank`, `of`) và tối đa ba tướng "thắng nhiều khi gặp" (`counters`). Thứ hạng tính
+  (`figures`: `metric`, `value`, `rank`, `of`). Ba tướng "thắng nhiều khi gặp" đã bỏ (ADR-068). Thứ hạng tính
   trong số tướng có giá trị của chỉ số đó, lớn nhất là hạng 1, hòa thì cùng hạng. Giá trị còn cờ chờ duyệt trả `null`
   và không được xếp hạng. Không trả `readText`, ghi chú, dẫn chứng. Chưa có bản chụp xác nhận thì cả hai là `null`;
   bản chụp không có tướng thì `entry` là `null`. Dạng của tướng (ADR-024) đọc theo id của dạng.
-- Wiki: thẻ số liệu ghi nguồn "Bảng xếp hạng trong game · {nhãn chế độ} · máy chủ Việt Nam · chụp ngày …". Danh sách
-  "thắng nhiều hơn khi gặp" ghi là số của game; ở giải đấu nó chỉ khớp nhẹ (đội cầm tướng đó thắng hơn kỳ vọng 0,7
-  điểm trên 22.013 lượt gặp).
+- Wiki: thẻ số liệu ghi nguồn "Bảng xếp hạng trong game · {nhãn chế độ} · máy chủ Việt Nam · chụp ngày …".
 - Trước khi mở cho người đọc: duyệt 22 giá trị còn chờ và xác nhận bản chụp; xem lại đơn vị của chỉ số vàng (giá trị
   570–740 chỉ có thể là vàng mỗi phút, ADR-025 đang ghi "trung bình mỗi trận"). Bản nháp nhận định ở Admin đang viết
   "vàng mỗi phút".
@@ -110,8 +108,10 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
   - `FAST_ULTIMATE` "Chiêu cuối hồi nhanh": chiêu cuối (vị trí 3) có hồi chiêu cấp 1 từ 20 giây trở xuống (chủ dự án
     chọn mốc 20; phần lớn chiêu cuối hồi 31–50 giây; khoảng 19 tướng). Hồi chiêu 0 là chiêu bật tắt hay dùng lại, không
     tính. Dòng chi tiết "Tên chiêu (hồi chiêu N giây)".
-  - `COOLDOWN_RESET` "Làm mới chiêu khi hạ gục": một câu vừa nói hạ gục, tiêu diệt hay hỗ trợ hạ, vừa nói làm mới, đặt
-    lại hay hoàn lại hồi chiêu.
+  - `COOLDOWN_RESET` "Làm mới chiêu" (đến 25/12/2026 mang tên "Làm mới chiêu khi hạ gục", trong khi phần lớn chiêu
+    mang nhãn không cần hạ gục): một chiêu dùng lại được ngay vì được làm mới hay hồi xong lập tức, bất kể điều kiện;
+    hoặc hạ gục, phụ hạ thì trả lại từ một nửa thời gian hồi trở lên. Trả lại một phần mà không cần hạ gục, hay dưới
+    một nửa, thì không tính.
   - `ENGAGE` "Mở giao tranh": kỹ năng chủ động có lướt, nhảy hay lao và khống chế cứng hoặc đẩy, kéo lên nhiều kẻ
     địch.
   - `SUMMON` "Triệu hồi" và `FORM_SHIFT` "Đổi dạng" gợi ý từ chữ của mô tả (triệu hồi lính, thú, bản sao; biến hình,

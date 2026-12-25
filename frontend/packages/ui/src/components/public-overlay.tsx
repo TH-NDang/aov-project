@@ -12,11 +12,22 @@ import { Slot } from "radix-ui"
 import { Drawer as DrawerPrimitive } from "vaul"
 import { cn } from "@aov/ui/lib/utils"
 import { usePageLayout } from "../hooks/use-page-layout"
+import { holdSheetEntry } from "../lib/sheet-history"
 import * as DialogBase from "./dialog"
 import * as PopoverBase from "./popover"
 import * as MenuBase from "./dropdown-menu"
 import { DrawerContent, DrawerHandle, DrawerTitle, DrawerClose, DrawerTrigger } from "./drawer"
 import { useLocaleText } from "@aov/ui/hooks/use-locale-text"
+import {
+  NoSheetPage,
+  SheetPageClose,
+  SheetPageContent,
+  SheetPageRootProvider,
+  SheetPageTrigger,
+  SheetPages,
+  useSheetHost,
+  useSheetPage,
+} from "./sheet-pages"
 
 /** These overlays sit under every app, so the close button takes the app's language instead of a prop. */
 const useCloseLabel = () => useLocaleText()("Đóng", "Close")
@@ -25,19 +36,23 @@ const DrawerDepth = createContext(false)
 const OverlayContext = createContext({ mobile: false, close: () => {} })
 
 /**
- * Closes what is open when the reader goes back or forward, since the page under it is then another one. It asks once
- * the page stands for the new address: the router draws that in a transition, and this one is drawn with it. An overlay
- * the address opens has closed by itself then, and closing it again would take the reader one more step back.
+ * Closes what is open when the reader goes back or forward. On a phone an open overlay holds an entry of the history of
+ * its own (`entry`, lib/sheet-history.ts), so Back closes it before it leaves the page, and closing it takes the entry
+ * back out. Without one, a step through the history closes it, since the page under it is then another one. It asks
+ * once the page stands for the new address: the router draws that in a transition, and this one is drawn with it. An
+ * overlay the address opens has closed by itself then, and closing it again would take the reader one more step back.
  */
-function useClosedByHistory(open: boolean, close: () => void) {
+function useClosedByHistory(open: boolean, close: () => void, entry: boolean) {
   const [steps, setSteps] = useState(0)
   const handled = useRef(0)
+  const holds = open && entry
   useEffect(() => {
-    if (!open) return
     const step = () => startTransition(() => setSteps((count) => count + 1))
+    if (holds) return holdSheetEntry(step)
+    if (!open) return
     window.addEventListener("popstate", step)
     return () => window.removeEventListener("popstate", step)
-  }, [open])
+  }, [open, holds])
   useLayoutEffect(() => {
     if (steps === handled.current) return
     handled.current = steps
@@ -46,17 +61,50 @@ function useClosedByHistory(open: boolean, close: () => void) {
 }
 
 /**
- * The phone's bottom sheet. It closes by a tap on the dimmed page above it, by Escape, or by dragging it down from
- * anywhere once its content is scrolled to the top, and when the reader goes back. Nested choices stay in the current
- * drawer's focus and dismissal stack.
+ * Whether an overlay holds an entry of the history of its own while it is open on a phone, so Back closes it. Off for
+ * one that keeps an entry of its own through the router, as the Wiki's skin viewer does.
  */
-export function PublicDrawer(props: ComponentProps<typeof DrawerPrimitive.Root>) {
+type HistoryEntryProp = { historyEntry?: boolean }
+
+/**
+ * The phone's bottom sheet. It closes by a tap on the dimmed page above it, by Escape, or by dragging it down from
+ * anywhere once its content is scrolled to the top, and when the reader goes back. A sheet opened from inside another
+ * one never stacks over it: it becomes a page of that sheet, with a way back ("sheet-pages"), and shares the entry of
+ * the history the sheet holds.
+ */
+export function PublicDrawer({
+  historyEntry = true,
+  ...props
+}: ComponentProps<typeof DrawerPrimitive.Root> & HistoryEntryProp) {
   const nested = useContext(DrawerDepth)
-  useClosedByHistory(props.open === true, () => props.onOpenChange?.(false))
+  const hosted = useSheetHost()
+  const compact = usePageLayout() === "compact"
+  useClosedByHistory(
+    props.open === true,
+    () => props.onOpenChange?.(false),
+    compact && historyEntry && !(nested && hosted),
+  )
+  // The library lets presses through to the page beside a drawer that is not modal only when its own trigger opened it.
+  const through = props.open === true && props.modal === false
+  useEffect(() => {
+    if (!through) return
+    const frame = requestAnimationFrame(() => {
+      document.body.style.pointerEvents = "auto"
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [through])
+  if (nested && hosted)
+    return (
+      <SheetPageRootProvider open={props.open} defaultOpen={props.defaultOpen} onOpenChange={props.onOpenChange}>
+        {props.children}
+      </SheetPageRootProvider>
+    )
   const Root = nested ? DrawerPrimitive.NestedRoot : DrawerPrimitive.Root
   return (
     <DrawerDepth.Provider value={true}>
-      <Root direction="bottom" shouldScaleBackground={false} autoFocus {...props} />
+      <NoSheetPage>
+        <Root direction="bottom" shouldScaleBackground={false} autoFocus {...props} />
+      </NoSheetPage>
     </DrawerDepth.Provider>
   )
 }
@@ -72,6 +120,13 @@ export function PublicDrawerContent({
   title,
   ...props
 }: ComponentProps<typeof DrawerContent> & { title?: string }) {
+  const page = useSheetPage()
+  if (page)
+    return (
+      <SheetPageContent {...props} className={className} title={title}>
+        {children}
+      </SheetPageContent>
+    )
   return (
     <DrawerContent
       {...props}
@@ -79,22 +134,25 @@ export function PublicDrawerContent({
       overlayClassName="public-bottom-overlay"
       handle={<DrawerHandle className="public-bottom-handle" preventCycle />}
     >
-      {title && (
-        <div className="public-bottom-heading">
-          <DrawerTitle>{title}</DrawerTitle>
-        </div>
-      )}
-      <HiddenClose />
-      <div className="public-bottom-body">{children}</div>
+      <SheetPages>
+        {title && (
+          <div className="public-bottom-heading">
+            <DrawerTitle>{title}</DrawerTitle>
+          </div>
+        )}
+        <HiddenClose />
+        <div className="public-bottom-body">{children}</div>
+      </SheetPages>
     </DrawerContent>
   )
 }
 
-type RootProps = ComponentProps<typeof DialogBase.Dialog> & { mobileDrawer?: boolean }
+type RootProps = ComponentProps<typeof DialogBase.Dialog> & { mobileDrawer?: boolean } & HistoryEntryProp
 
 function OverlayRoot({
   kind,
   mobileDrawer = true,
+  historyEntry = true,
   open: controlled,
   defaultOpen = false,
   onOpenChange,
@@ -108,8 +166,8 @@ function OverlayRoot({
     setLocalOpen(next)
     onOpenChange?.(next)
   }
-  // On a phone the drawer below closes itself.
-  useClosedByHistory(open && !mobile, () => change(false))
+  // On a phone the drawer below closes itself. A dialog or a menu that stays one on a phone holds an entry there too.
+  useClosedByHistory(open && !mobile, () => change(false), isMobile && historyEntry)
   const Root = mobile
     ? PublicDrawer
     : kind === "dialog"
@@ -119,7 +177,7 @@ function OverlayRoot({
         : PopoverBase.Popover
   return (
     <OverlayContext.Provider value={{ mobile, close: () => change(false) }}>
-      <Root {...props} open={open} onOpenChange={change} {...(mobile ? { modal: true } : {})} />
+      <Root {...props} open={open} onOpenChange={change} {...(mobile ? { modal: true, historyEntry } : {})} />
     </OverlayContext.Provider>
   )
 }
@@ -136,42 +194,50 @@ export function DropdownMenu(props: RootProps) {
   return <OverlayRoot kind="menu" {...props} />
 }
 
-export function DialogTrigger(props: ComponentProps<typeof DialogBase.DialogTrigger>) {
+/** What opens the overlay: on a phone the sheet's trigger, or a row that opens a page inside the sheet around it. */
+function useMobileTrigger() {
   const { mobile } = useContext(OverlayContext)
-  const Trigger = mobile ? DrawerTrigger : DialogBase.DialogTrigger
+  const page = useSheetPage()
+  return !mobile ? null : page ? SheetPageTrigger : DrawerTrigger
+}
+
+export function DialogTrigger(props: ComponentProps<typeof DialogBase.DialogTrigger>) {
+  const Trigger = useMobileTrigger() ?? DialogBase.DialogTrigger
   return <Trigger {...props} />
 }
 
 export function PopoverTrigger(props: ComponentProps<typeof PopoverBase.PopoverTrigger>) {
-  const { mobile } = useContext(OverlayContext)
-  const Trigger = mobile ? DrawerTrigger : PopoverBase.PopoverTrigger
+  const Trigger = useMobileTrigger() ?? PopoverBase.PopoverTrigger
   return <Trigger {...props} />
 }
 
 export function DropdownMenuTrigger(props: ComponentProps<typeof MenuBase.DropdownMenuTrigger>) {
-  const { mobile } = useContext(OverlayContext)
-  const Trigger = mobile ? DrawerTrigger : MenuBase.DropdownMenuTrigger
+  const Trigger = useMobileTrigger() ?? MenuBase.DropdownMenuTrigger
   return <Trigger {...props} />
 }
 
 export function DialogClose(props: ComponentProps<typeof DialogBase.DialogClose>) {
   const { mobile } = useContext(OverlayContext)
-  const Close = mobile ? DrawerClose : DialogBase.DialogClose
+  const page = useSheetPage()
+  const Close = !mobile ? DialogBase.DialogClose : page ? SheetPageClose : DrawerClose
   return <Close {...props} />
 }
 
-export function DialogTitle(props: ComponentProps<typeof DialogBase.DialogTitle>) {
+export function DialogTitle({ asChild, ...props }: ComponentProps<typeof DialogBase.DialogTitle>) {
   const { mobile } = useContext(OverlayContext)
-  return mobile ? <DrawerPrimitive.Title data-slot="dialog-title" {...props} /> : <DialogBase.DialogTitle {...props} />
+  const page = useSheetPage()
+  if (!mobile) return <DialogBase.DialogTitle asChild={asChild} {...props} />
+  // A page is titled in its own bar, where the way back is; its title stays for screen readers.
+  if (page) return <h2 data-slot="dialog-title" {...props} className={cn(props.className, "sr-only")} />
+  return <DrawerPrimitive.Title data-slot="dialog-title" asChild={asChild} {...props} />
 }
 
-export function DialogDescription(props: ComponentProps<typeof DialogBase.DialogDescription>) {
+export function DialogDescription({ asChild, ...props }: ComponentProps<typeof DialogBase.DialogDescription>) {
   const { mobile } = useContext(OverlayContext)
-  return mobile ? (
-    <DrawerPrimitive.Description data-slot="dialog-description" {...props} />
-  ) : (
-    <DialogBase.DialogDescription {...props} />
-  )
+  const page = useSheetPage()
+  if (!mobile) return <DialogBase.DialogDescription asChild={asChild} {...props} />
+  if (page) return <p data-slot="dialog-description" {...props} />
+  return <DrawerPrimitive.Description data-slot="dialog-description" asChild={asChild} {...props} />
 }
 
 export function DialogContent({

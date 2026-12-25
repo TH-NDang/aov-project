@@ -1,6 +1,7 @@
 package com.wikiaov.item.internal.catalog.application;
 
 import com.wikiaov.item.internal.application.ItemErrorCode;
+import com.wikiaov.item.internal.application.response.ArchivedItem;
 import com.wikiaov.item.internal.application.response.ItemView;
 import com.wikiaov.item.internal.catalog.persistence.ItemIdentityRepository;
 import com.wikiaov.item.internal.catalog.persistence.ItemRevisionRepository;
@@ -22,6 +23,7 @@ import com.wikiaov.platform.CatalogLocales;
 import com.wikiaov.platform.CatalogObservation;
 import com.wikiaov.platform.CatalogSnapshots;
 import com.wikiaov.platform.PageSlice;
+import com.wikiaov.platform.RemovedCatalogEntry;
 import com.wikiaov.platform.RevisionState;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -33,6 +35,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiFunction;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
@@ -137,7 +141,7 @@ class ItemCatalogQueries {
             List<CatalogSnapshots.Snapshot<ItemRevision>> candidates, UUID rulesetId, Set<UUID> allowed) {
         var explicitTargets = patchChanges.findAll().stream()
                 .filter(f -> (rulesetId == null || rulesetId.equals(f.getRulesetId()))
-                        && allowed.contains(f.getPatchVariantId()))
+                        && f.getPatchVariantId() != null && allowed.contains(f.getPatchVariantId()))
                 .map(f -> f.getToRevisionId()).collect(Collectors.toSet());
         return CatalogSnapshots.changedAt(candidates, allowed, explicitTargets);
     }
@@ -203,16 +207,17 @@ class ItemCatalogQueries {
 
     Map<UUID, List<MediaUsage>> allUsages() {
         var active = contexts.active(clock.instant());
+        var kept = revisions.findAll().stream()
+                .filter(revision -> revision.getState() != RevisionState.DISCARDED).toList();
+        var names = usageNames(kept);
         Map<UUID, List<MediaUsage>> usages = new HashMap<>();
 
-        for (var revision : revisions.findAll()) {
-            var assets = revision.getState() == RevisionState.DISCARDED
-                    ? List.<UUID>of()
-                    : contentRules.assets(revision.getGameplay());
+        for (var revision : kept) {
+            var assets = contentRules.assets(revision.getGameplay());
             if (assets.isEmpty()) {
                 continue;
             }
-            var usage = usage(revision, active);
+            var usage = usage(revision, active).named(names.get(revision.getId()), null);
             assets.forEach(asset -> usages.computeIfAbsent(asset, ignored -> new ArrayList<>()).add(usage));
         }
 
@@ -309,24 +314,83 @@ class ItemCatalogQueries {
      */
     private Optional<ItemRevision> current(List<ItemPatchChange> facts, List<ItemRevision> history,
             GameplayContext context) {
-        var lifecycle = facts.stream()
-                .filter(f -> f.getRulesetId().equals(context.rulesetId()) && f.getKinds().stream()
-                        .anyMatch(k -> k == CatalogChanges.Kind.REMOVED || k == CatalogChanges.Kind.ADDED))
-                .filter(f -> contexts.variant(f.getPatchVariantId()).rulesetOrdinal() <= context.rulesetOrdinal())
-                .max(Comparator.comparingLong(f -> contexts.variant(f.getPatchVariantId()).rulesetOrdinal()));
-        if (lifecycle.isPresent() && lifecycle.get().getKinds().contains(CatalogChanges.Kind.REMOVED)) {
+        if (removal(facts, context).isPresent()) {
             return Optional.empty();
         }
+        return shown(history, context.rulesetId(), context.rulesetOrdinal());
+    }
+
+    /**
+     * The change that took the entry out of the game by {@code context}, unless a later addition brought it back. A
+     * removal without a patch came before every patch (ADR-083).
+     */
+    private Optional<ItemPatchChange> removal(List<ItemPatchChange> facts, GameplayContext context) {
+        return facts.stream()
+                .filter(f -> f.getRulesetId().equals(context.rulesetId()) && f.getKinds().stream()
+                        .anyMatch(k -> k == CatalogChanges.Kind.REMOVED || k == CatalogChanges.Kind.ADDED))
+                .filter(f -> patchOrdinal(f.getPatchVariantId()) <= context.rulesetOrdinal())
+                .max(Comparator.comparingLong(f -> patchOrdinal(f.getPatchVariantId())))
+                .filter(f -> f.getKinds().contains(CatalogChanges.Kind.REMOVED));
+    }
+
+    /** The published revision of the ruleset that readers see at {@code ordinal}, whatever the change facts say. */
+    private Optional<ItemRevision> shown(List<ItemRevision> history, UUID rulesetId, long ordinal) {
         return history.stream()
                 .filter(revision -> revision.getState() == RevisionState.PUBLISHED
                         && (revision.getEffectiveFromPatchVariantId() != null || CatalogObservation.isUnscopedBaseline(
                                 revision.getCause(), revision.getSourceRevisionId(), null))
-                        && revision.getRulesetId().equals(context.rulesetId())
-                        && patchOrdinal(revision) <= context.rulesetOrdinal())
+                        && revision.getRulesetId().equals(rulesetId)
+                        && patchOrdinal(revision) <= ordinal)
                 .max(Comparator.<ItemRevision>comparingLong(this::patchOrdinal)
                         .thenComparingLong(revision -> revision.getPublicationSequence() == null
                                 ? 0
                                 : revision.getPublicationSequence()));
+    }
+
+    /**
+     * The entries a recorded change took out of the game by the current patch of {@code region} (ADR-065), each as
+     * readers saw it at the patch that removed it.
+     */
+    PageSlice<RemovedCatalogEntry<ItemView>> removed(String region, String locale, int page, int size) {
+        return outOfTheGame(region, locale, page, size, change -> change.getPatchVariantId() != null,
+                (view, change) -> new RemovedCatalogEntry<>(view, change.getPatchVariantId(),
+                        contexts.patchCode(change.getPatchVariantId())));
+    }
+
+    /** The items the game removed before the first patch on record, each with what is known of its removal (ADR-083). */
+    PageSlice<ArchivedItem> archived(String region, String locale, int page, int size) {
+        return outOfTheGame(region, locale, page, size, change -> change.getPatchVariantId() == null,
+                (view, change) -> {
+                    var summary = CatalogChanges.summary(change.getTranslations(), locale);
+                    return new ArchivedItem(view, summary == null ? null : summary.text());
+                });
+    }
+
+    /** The entries whose removal, as the current patch of {@code region} knows it, is one of {@code kept}. */
+    private <T> PageSlice<T> outOfTheGame(String region, String locale, int page, int size,
+            Predicate<ItemPatchChange> kept, BiFunction<ItemView, ItemPatchChange, T> row) {
+        var context = CatalogReadScope.resolve(contexts, region, clock.instant(), null, null, false).gameplay();
+        var facts = patchChanges.findByRulesetId(context.rulesetId()).stream()
+                .collect(Collectors.groupingBy(ItemPatchChange::getOwnerId));
+        var histories = revisions.findByRulesetIdAndState(context.rulesetId(), RevisionState.PUBLISHED).stream()
+                .collect(Collectors.groupingBy(ItemRevision::getOwnerId));
+
+        Map<UUID, ItemPatchChange> removals = new HashMap<>();
+        Map<UUID, ItemRevision> last = new HashMap<>();
+        facts.forEach((owner, ownerFacts) -> removal(ownerFacts, context).filter(kept).ifPresent(change -> shown(
+                histories.getOrDefault(owner, List.of()), context.rulesetId(), patchOrdinal(change.getPatchVariantId()))
+                .ifPresent(revision -> {
+                    removals.put(owner, change);
+                    last.put(owner, revision);
+                })));
+        var listed = identities.findAll(Sort.by("code")).stream().filter(owner -> removals.containsKey(owner.getId()))
+                .toList();
+
+        // Paged in memory like the current list: few entries leave the game, and only the page becomes views.
+        var slice = PageSlice.of(listed, page, size);
+        var views = publicMedia.hydrate(slice.items().stream()
+                .map(owner -> revisionContent.publicView(owner, last.get(owner.getId()), locale)).toList());
+        return slice.withItems(views.stream().map(view -> row.apply(view, removals.get(view.id()))).toList());
     }
 
     ItemView latest(ItemIdentity owner, UUID rulesetId) {

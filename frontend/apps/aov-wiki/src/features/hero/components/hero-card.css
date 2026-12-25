@@ -1,6 +1,7 @@
 /*
  * A hero as a card: the portrait fills it, and the name with the lane marks beside it and the roles below are read on a
- * shade over the foot of the picture, as skin cards are.
+ * shade over the foot of the picture, as skin cards are. The name keeps to one line: when it leaves the lane marks no
+ * room they step down to the right end of the roles' line, and a name wider than the card itself is set smaller.
  */
 .wiki-hero-card-cell {
   position: relative;
@@ -54,16 +55,14 @@
   display: grid;
   height: 100%;
   place-items: center;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
   font: var(--wiki-type-hero);
 }
 .wiki-hero-card-body {
+  --wiki-hero-name-room: calc(100cqi - 20px);
   position: absolute;
   z-index: 2;
   inset: auto 0 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 8px;
   padding: 36px 10px 10px;
   background: linear-gradient(
     to top,
@@ -72,26 +71,33 @@
     transparent
   );
 }
-.wiki-hero-card-name {
-  grid-area: 1 / 1;
+.wiki-hero-card-head {
+  display: block;
   font: var(--wiki-type-entry);
-  overflow-wrap: anywhere;
 }
-/* As tall as one line of the name, so the marks stay beside its first line when the name takes two. */
+/* The card's own size, or the size at which all the letters fit on one line: a bold letter is about 0.67em wide. */
+.wiki-hero-card-name {
+  font-size: clamp(0.75rem, var(--wiki-hero-name-room) / (var(--wiki-hero-name-letters, 1) * 0.67), 1em);
+  overflow-wrap: break-word;
+}
+/*
+ * A float after the name: beside it when both fit on the line, else one line down, where the roles make room for it.
+ * It is as tall as a line of the name less the gap above the roles, so a card is as tall either way.
+ */
 .wiki-hero-card-lanes {
-  display: inline-flex;
+  display: flex;
+  float: right;
   height: 1lh;
-  grid-area: 1 / 2;
   align-items: center;
   gap: 4px;
+  margin: 0 0 -2px 8px;
   color: var(--aov-text-soft);
-  font: var(--wiki-type-entry);
 }
 .wiki-hero-card-roles {
   --wiki-hero-glyph-display: none;
   display: block;
-  grid-area: 2 / 1 / auto / -1;
   overflow: hidden;
+  margin-top: 2px;
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
   text-overflow: ellipsis;
@@ -103,10 +109,10 @@
 /* The price on the roles' line while the library is ordered by a price: the ordering currency first and brighter. */
 .wiki-hero-card-price {
   display: flex;
-  grid-area: 2 / 1 / auto / -1;
   align-items: center;
   gap: 2px 8px;
   overflow: hidden;
+  margin-top: 2px;
   color: var(--aov-text-soft);
   font: 600 0.75rem/1rem var(--wiki-font-display);
   white-space: nowrap;
@@ -125,10 +131,15 @@
 }
 .wiki-hero-card-price[data-release] svg {
   flex: none;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
+}
+/* A price or a date needs its whole line, so lane marks that would step down beside it are left out. */
+.wiki-hero-card-body[data-priced] .wiki-hero-card-head {
+  height: 1lh;
+  overflow: hidden;
 }
 .wiki-hero-card-note {
-  grid-column: 1 / -1;
+  display: block;
   color: var(--aov-muted);
   font: var(--wiki-type-meta);
 }
@@ -153,6 +164,7 @@
 @container hero-card (max-width: 127.98px) {
   .wiki-hero-card-body {
     --wiki-hero-glyph-size: 14px;
+    --wiki-hero-name-room: calc(100cqi - 4px);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -161,15 +173,23 @@
     padding: 28px 6px 8px;
     text-align: center;
   }
-  .wiki-hero-card-name {
-    flex: 0 0 100%;
+  /* The name, the roles and the lanes are laid out as one row that wraps; the name has a line of its own. */
+  .wiki-hero-card-head {
+    display: contents;
     font: var(--wiki-type-category);
+  }
+  /* The name alone reaches past the padding, to 2px from the card's edges. */
+  .wiki-hero-card-name {
+    flex: 0 0 calc(100% + 8px);
+    margin-inline: -4px;
+    text-wrap: balance;
   }
   .wiki-hero-card-roles {
     --wiki-hero-glyph-display: inline-block;
     display: inline-flex;
     gap: 3px;
     overflow: visible;
+    margin-top: 0;
     color: var(--aov-text-soft);
   }
   .wiki-hero-card-roles > span {
@@ -181,20 +201,24 @@
   }
   .wiki-hero-card-lanes {
     height: auto;
+    order: 1;
     gap: 3px;
+    margin: 0;
     border-left: 1px solid var(--aov-line-strong);
     padding-left: 6px;
   }
   .wiki-hero-card-note {
     flex: 0 0 100%;
+    order: 2;
   }
   /* A narrow card shows the name and the price alone: the lane marks would take a third line over the portrait. */
   .wiki-hero-card-price {
     flex-wrap: wrap;
     justify-content: center;
     gap: 0 6px;
+    margin-top: 0;
   }
-  .wiki-hero-card-body:has(.wiki-hero-card-price) .wiki-hero-card-lanes {
+  .wiki-hero-card-body[data-priced] .wiki-hero-card-lanes {
     display: none;
   }
   /* A loading card holds its line of marks as tall as one mark. */
@@ -214,7 +238,7 @@
     border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   }
   .wiki-hero-card:hover .wiki-hero-card-name {
-    color: var(--aov-accent-strong);
+    color: var(--aov-text);
   }
 }
 

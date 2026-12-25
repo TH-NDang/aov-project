@@ -1,0 +1,41 @@
+/* A hero in the ranked page's lists: the round face and the tier. */
+.wiki-ranked-face {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--aov-raised);
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-ranked-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-ranked-tier {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wiki-ranked-tier[data-brief] {
+  gap: 4px;
+}
+.wiki-ranked-tier small {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-ranked-tier small svg {
+  fill: var(--aov-danger);
+}
+.wiki-ranked-tier small[data-way="down"] svg {
+  fill: var(--aov-success);
+}

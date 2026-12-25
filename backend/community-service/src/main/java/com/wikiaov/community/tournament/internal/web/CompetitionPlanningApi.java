@@ -2,6 +2,7 @@ package com.wikiaov.community.tournament.internal.web;
 
 import com.wikiaov.community.platform.PageLimits;
 import com.wikiaov.community.platform.PageSlice;
+import com.wikiaov.community.tournament.internal.planning.application.CompetitionCards;
 import com.wikiaov.community.tournament.internal.planning.application.CompetitionParticipants;
 import com.wikiaov.community.tournament.internal.planning.application.CompetitionParticipants.Participant;
 import com.wikiaov.community.tournament.internal.planning.application.CompetitionPlanning;
@@ -40,6 +41,12 @@ public interface CompetitionPlanningApi {
     ) {
     }
 
+    /** Every published competition as a list shows it. */
+    record Cards(
+            List<CompetitionCards.Card> items
+    ) {
+    }
+
     @Operation(operationId = "competitionPlanningApi_list", summary = "List published competitions", description = "`mainEventId` keeps that event and its parts, such as its wildcard or show matches.")
     PageSlice<View> list(@Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size, UUID teamId, UUID playerId,
             UUID personPageId, UUID organizerPageId, UUID circuitPageId, UUID mainEventId,
@@ -50,6 +57,12 @@ public interface CompetitionPlanningApi {
             @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size,
             @Parameter(hidden = true) HttpServletRequest request);
 
+    @Operation(operationId = "competitionPlanningApi_cards", summary = "List every published competition in short", description = "A competition over for more than 45 days keeps no matches but those its champion is read from.")
+    Cards cards(@Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(operationId = "competitionPlanningApi_scene", summary = "List the teams that play now, with their people")
+    CompetitionCards.Scene scene(@Parameter(hidden = true) HttpServletRequest request);
+
     @Operation(operationId = "competitionPlanningApi_index", summary = "List every competition plan in short")
     List<CompetitionPlanning.IndexEntry> index(@Parameter(hidden = true) HttpServletRequest request);
 
@@ -57,7 +70,7 @@ public interface CompetitionPlanningApi {
     PageSlice<CompetitionPlanning.Summary> summaries(@Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size,
             UUID organizerPageId, UUID circuitPageId, @Parameter(hidden = true) HttpServletRequest request);
 
-    @Operation(operationId = "competitionPlanningApi_published", summary = "Read a published competition", description = "`qualification.sources` names, by id, the competitions whose places the berths and entrants' sources name; `qualification.onward` lists the published competitions that take teams from this one's places, the earliest first. Lists of competitions carry no `qualification`.")
+    @Operation(operationId = "competitionPlanningApi_published", summary = "Read a published competition", description = "`qualification.sources` names, by id, the competitions whose places the berths and entrants' sources name; `qualification.onward` lists the published competitions that take teams from this one's places, the earliest first. `tierAssessment` says what the tier comes from. Lists of competitions carry neither.")
     View published(UUID id, @Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(operationId = "competitionPlanningApi_read", summary = "Read a competition plan draft", description = "`qualification.onward` also lists drafts that take teams from this competition's places.")

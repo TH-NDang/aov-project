@@ -140,7 +140,7 @@
   text-underline-offset: 3px;
 }
 
-/* The way as one line of light over the bracket, under the cards. */
+/* The way as one line of light at the back of the bracket: its lines, lane names, headings and cards stand over it. */
 .tn-trail {
   position: absolute;
   z-index: 0;
@@ -155,35 +155,49 @@
   stroke: var(--hub-accent);
   stroke-dasharray: 1;
   stroke-linecap: round;
+  stroke-linejoin: round;
   stroke-width: 3;
   animation: tn-trail-run 320ms ease-out backwards;
 }
 .tn-trail[data-end="champion"] > path {
   stroke: var(--aov-medal-gold);
 }
-/* A fall to the lower bracket: the line breaks up. */
-.tn-trail > path[data-fell] {
-  stroke: var(--hub-danger);
-  stroke-dasharray: 0.02 0.03;
-  stroke-width: 2.5;
-  filter: none;
-  animation-name: tn-trail-fade;
-}
 @keyframes tn-trail-run {
   from {
     stroke-dashoffset: 1;
   }
 }
-@keyframes tn-trail-fade {
-  from {
-    opacity: 0;
-  }
+/* Lets the way go: last in the row on a wide screen, in the top corner on a phone. */
+.tn-journey-close {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  align-self: center;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--hub-muted);
+  transition:
+    background-color 160ms,
+    color 160ms;
+}
+.tn-journey-close:hover {
+  background: var(--hub-raised);
+  color: var(--hub-text);
 }
 @media (max-width: 899.98px) {
   .tn-journey {
+    position: relative;
     flex-direction: column;
     gap: 12px;
     padding: 12px;
+  }
+  .tn-journey-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 36px;
+    height: 36px;
   }
   .tn-journey-team {
     --stream-image-size: 36px;

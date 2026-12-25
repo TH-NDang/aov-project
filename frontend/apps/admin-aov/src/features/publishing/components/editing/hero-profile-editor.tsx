@@ -66,7 +66,7 @@ export function HeroProfileEditor({
   }
   return (
     <div className="space-y-4">
-      <p className="type-meta">Đang sửa nội dung {language}. Quản lý ngôn ngữ khác tại mục Bản dịch.</p>
+      <p className="type-meta">Nội dung {language}</p>
       {part === "lore" ? (
         <Field
           label="Cốt truyện"
@@ -82,22 +82,30 @@ export function HeroProfileEditor({
               label={sharedTitle ? "Tên đầy đủ của dạng" : "Tên tướng"}
               value={text.name}
               required
+              data-edit-field="name"
               onChange={(v) => changeText("name", v)}
             />
             {sharedTitle ? (
               <p className="type-meta self-end pb-2">Danh hiệu dùng chung cho mọi dạng: sửa ở Phần chung.</p>
             ) : (
-              <Field label="Danh hiệu" value={text.title ?? ""} onChange={(v) => changeText("title", v)} />
+              <Field
+                label="Danh hiệu"
+                data-edit-field="title"
+                value={text.title ?? ""}
+                onChange={(v) => changeText("title", v)}
+              />
             )}
           </div>
-          <Field
-            label="Giới thiệu"
-            value={text.summary ?? ""}
-            multiline
-            richTextLocale={locale}
-            onChange={(v) => changeText("summary", v)}
-          />
-          <fieldset className="space-y-2">
+          <div data-edit-field="summary">
+            <Field
+              label="Giới thiệu"
+              value={text.summary ?? ""}
+              multiline
+              richTextLocale={locale}
+              onChange={(v) => changeText("summary", v)}
+            />
+          </div>
+          <fieldset data-edit-field="roles" className="space-y-2">
             <legend className="type-label mb-2">Vai trò</legend>
             <div className="flex flex-wrap gap-2">
               {Object.entries(ROLES).map(([role, label]) => (

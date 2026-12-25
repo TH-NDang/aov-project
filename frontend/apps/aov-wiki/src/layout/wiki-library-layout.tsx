@@ -4,7 +4,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { LibraryNavigation } from "../components/library-navigation"
 import { scrollFade } from "../components/scroll-fade"
 import { WikiHeader } from "../components/wiki-header"
-import { warehouseKind } from "../lib/warehouse-types"
+import { sectionOfPath } from "../lib/section-of-path"
 import { SECTION_NAMES } from "../lib/wiki-sections"
 import { buildPath } from "../lib/build-address"
 import "./wiki-library-layout.css"
@@ -14,45 +14,20 @@ import { usePageHead } from "../lib/seo/use-page-head"
 
 /**
  * The frame of every list and reference page: the header, then on wide screens a sidebar with every section beside the
- * page. The compact layout reaches the sections from the contents button in its header.
+ * page. The compact layout reaches the sections from the phone bar at the bottom.
  */
 export function WikiLibraryLayout() {
   const { locale } = useWikiContext()
   const t = useWikiText()
   const layout = usePageLayout()
   const { pathname } = useLocation()
-  const isWarehouse = useMatch("/warehouse/*")
-  const isSkins = useMatch("/skins")
-  const isUpdates = useMatch("/updates/*")
-  const isTerms = useMatch("/terms/*")
-  const isModes = useMatch("/modes/*")
   const isMap = useMatch("/map/*")
-  const isVideos = useMatch("/videos")
-  const isBattlePass = useMatch("/battle-pass/*")
   const isModeDetail = useMatch("/modes/:code/*")
   const isPatchDetail = useMatch("/updates/:patchCode")
   const isBuild = useMatch(`${buildPath()}/*`)
   // The Build page names its hero in the path, but the page is still the Build page.
   const isWarehouseEntry = useMatch("/warehouse/:tab/:entryCode") && !isBuild
-  const active = isVideos
-    ? "videos"
-    : isBattlePass
-      ? "battlePass"
-      : isMap
-        ? "map"
-        : isModes
-          ? "modes"
-          : isTerms
-            ? "terms"
-            : isUpdates
-              ? "updates"
-              : isBuild
-                ? "builds"
-                : isWarehouse
-                  ? warehouseKind(pathname.split("/")[2] ?? null)
-                  : isSkins
-                    ? "skins"
-                    : "heroes"
+  const active = sectionOfPath(pathname) ?? "heroes"
   const pageTitle = t(...SECTION_NAMES[active])
   usePageHead(libraryPageMeta(pathname, locale))
   // On phones one mode or one update is a page of its own, with a way back to its section. An armory entry keeps the
@@ -61,8 +36,7 @@ export function WikiLibraryLayout() {
 
   return (
     <div className="wiki-library-shell">
-      {/* On phones the bar starts clear on every page of the library, over a catalog's scene or the page itself, and
-          frosts as the page scrolls. */}
+      {/* On phones the bar starts clear on every page of the library and turns solid as the page scrolls. */}
       {/* On phones a mode's page keeps the buttons drawn for artwork: its banner runs under the clear bar too. */}
       {/* One mode, one update or one armory entry names itself in its own h1; the header then only says which section
           it belongs to. */}
@@ -71,7 +45,6 @@ export function WikiLibraryLayout() {
         clear={layout === "compact" && !isModeDetail}
         pageTitle={pageTitle}
         pageTitleIsHeading={!isModeDetail && !isPatchDetail && !isWarehouseEntry && !isMap}
-        section={active}
         backTo={backTo}
       />
       {layout === "compact" ? (
@@ -116,7 +89,7 @@ export function HeroDetailLayout({
   // Wide screens keep the sections beside the hero, as on the list pages; the artwork then fills the page column.
   return (
     <div className="wiki-hero-detail-shell" style={style}>
-      <WikiHeader variant="hero" backTo={backTo} section="heroes" centre={headerCentre} />
+      <WikiHeader variant="hero" backTo={backTo} centre={headerCentre} />
       {layout === "compact" ? (
         main
       ) : (

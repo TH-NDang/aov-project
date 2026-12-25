@@ -1,0 +1,38 @@
+/* The parts of a guide or a map stand beside its name, and under it where they do not fit. */
+.etp-head > .ptb {
+  display: var(--etp-tabs, flex);
+  align-self: stretch;
+  align-items: center;
+  margin-inline: 1rem 0;
+  border-bottom: 0;
+  padding-inline: 0;
+}
+
+.etp-head > .ptb > .ptb-tab {
+  height: 100%;
+  min-height: 2.5rem;
+}
+
+@container entry-page (max-width: 72rem) {
+  .etp-head:has(> .ptb) {
+    --etp-name: 1 1 0;
+
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-top: 0.375rem;
+  }
+
+  .etp-head > .ptb {
+    order: 1;
+    flex: 1 0 100%;
+    max-width: 100%;
+    margin-inline: 0;
+  }
+}
+
+/* A short form or a few words before there is anything to edit. */
+.rvp-form {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 44rem;
+}

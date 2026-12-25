@@ -12,6 +12,12 @@ export const wikiSections = [
     group: "characters",
   },
   {
+    key: "ranked",
+    icon: "ranked",
+    path: "/ranked",
+    group: "characters",
+  },
+  {
     key: "battlePass",
     icon: "battlePass",
     path: "/battle-pass",
@@ -60,6 +66,12 @@ export const wikiSections = [
     group: "play",
   },
   {
+    key: "settings",
+    icon: "gameSettings",
+    path: "/settings",
+    group: "play",
+  },
+  {
     key: "updates",
     icon: "updates",
     path: "/updates",
@@ -77,6 +89,12 @@ export const wikiSections = [
     path: "/videos",
     group: "news",
   },
+  {
+    key: "officialLinks",
+    icon: "officialLinks",
+    path: "/official-links",
+    group: "news",
+  },
 ] as const
 
 export type WikiSectionKey = (typeof wikiSections)[number]["key"]
@@ -86,6 +104,7 @@ export const SECTION_NAMES: Record<string, readonly [string, string]> = {
   characters: ["Sổ tay nhân vật", "Character handbook"],
   heroes: ["Tướng", "Heroes"],
   skins: ["Trang phục", "Skins"],
+  ranked: ["Meta tướng", "Hero Meta"],
   battlePass: ["Sổ sứ mệnh", "Battle Pass"],
   warehouse: ["Kho trang bị", "Armory"],
   items: ["Trang bị", "Equipment"],
@@ -98,8 +117,10 @@ export const SECTION_NAMES: Record<string, readonly [string, string]> = {
   updatesShort: ["Cập nhật", "Updates"],
   terms: ["Thuật ngữ", "Glossary"],
   videos: ["Video", "Videos"],
+  officialLinks: ["Link chính thức", "Official links"],
   map: ["Bản đồ", "Maps"],
   mode: ["Chế độ chơi", "Game modes"],
   modes: ["Chế độ chơi", "Game modes"],
   play: ["Lối chơi", "Gameplay"],
+  settings: ["Cài đặt game", "Game settings"],
 }

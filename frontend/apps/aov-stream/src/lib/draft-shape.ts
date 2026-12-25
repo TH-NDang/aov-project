@@ -99,12 +99,26 @@ const ENOUGH_ORDER = 0.6
 export const orderKnown = (shape: DraftShape | null, games: number): shape is DraftShape =>
   !!shape && shape.games.length >= ENOUGH_ORDER * games
 
-/** How often one hero was taken at each turn of a shape. */
-export function heroTurns(shape: DraftShape, hero: FeedHero): { turn: ShapeTurn; games: number }[] {
-  const counts = new Map<number, number>()
+/** A turn of a shape, how often one hero was taken at it and, where it picks, how those games ended. */
+export type HeroTurn = { turn: ShapeTurn; games: number; wins: number; losses: number }
+
+/** How often one hero was taken at each turn of a shape; of its picks, the games its side won and lost. */
+export function heroTurns(shape: DraftShape, hero: FeedHero): HeroTurn[] {
+  const counts = new Map<number, Omit<HeroTurn, "turn">>()
+  const take = (turn: number | null, ended: "wins" | "losses" | null) => {
+    if (turn == null) return
+    const count = counts.get(turn) ?? { games: 0, wins: 0, losses: 0 }
+    count.games += 1
+    if (ended) count[ended] += 1
+    counts.set(turn, count)
+  }
   for (const game of shape.games)
-    for (const { picks, bans } of game.sides)
-      for (const item of [...picks, ...bans])
-        if (item.hero.key === hero.key && item.turn != null) counts.set(item.turn, (counts.get(item.turn) ?? 0) + 1)
-  return shape.acts.flatMap((act) => act.turns.map((turn) => ({ turn, games: counts.get(turn.turn) ?? 0 })))
+    for (const { side, picks, bans } of game.sides) {
+      const ended = game.winner == null ? null : game.winner === side ? "wins" : "losses"
+      for (const pick of picks) if (pick.hero.key === hero.key) take(pick.turn, ended)
+      for (const ban of bans) if (ban.hero.key === hero.key) take(ban.turn, null)
+    }
+  return shape.acts.flatMap((act) =>
+    act.turns.map((turn) => ({ turn, ...(counts.get(turn.turn) ?? { games: 0, wins: 0, losses: 0 }) })),
+  )
 }

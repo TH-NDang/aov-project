@@ -158,7 +158,7 @@ async function teamOnSide(
     return false
   }
   if (sides[side === "BLUE" ? "RED" : "BLUE"].team.id !== teamId) {
-    desk.say("Đội này không đá ván này.")
+    desk.say("Đội này không chơi ván này.")
     return false
   }
   return swap()

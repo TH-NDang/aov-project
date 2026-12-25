@@ -283,6 +283,20 @@ public class HeroReleases {
         return result;
     }
 
+    /** The markets where each skin of these heroes was out by {@code day}, keyed by hero and then skin. */
+    public Map<UUID, Map<String, Set<String>>> marketsWithSkins(Collection<UUID> heroIds, LocalDate day) {
+        if (heroIds.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<UUID, Map<String, Set<String>>> result = new HashMap<>();
+        for (var row : releases.findReleasedSkins(heroIds, day)) {
+            result.computeIfAbsent(row.getHeroId(), ignored -> new HashMap<>())
+                    .computeIfAbsent(row.getSkinKey(), ignored -> new HashSet<>()).add(row.getRegionCode());
+        }
+        return result;
+    }
+
     private @Nullable HeroRelease find(UUID heroId, @Nullable String skinKey, String region) {
         return (skinKey == null
                 ? releases.findHeroRelease(heroId, region)

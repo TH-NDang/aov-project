@@ -3,13 +3,15 @@ import { useLocation, useSearchParams } from "react-router"
 import { EntityRichText } from "@aov/ui/components/entity-rich-text"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { createEntityIndex } from "@aov/ui/lib/entity-rich-text"
-import { useWikiContext, wikiText, useWikiText } from "../../../context/wiki-context"
+import { useWikiContext, wikiText, useWikiText, type WikiPatch } from "../../../context/wiki-context"
 import { FeedbackDialog } from "../../../components/feedback-dialog"
 import { useHeroVersion } from "./hero-version-changes"
 import { HeroVersionChanges, HeroVersionUnchanged } from "./hero-version-notes"
 import { ChangeTag } from "../../../components/change-tag"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { changeSetKind } from "../../../lib/wiki-change-format"
+import { changedSubjects } from "../../../lib/published-change-subjects"
+import { useChangedTestBuilds } from "../../../lib/wiki-patch-changes"
 import { HeroRatings } from "./hero-ratings"
 import { HeroStatPanel } from "./hero-stat-panel"
 import { useHeroVideos, useVideoParam } from "../../../components/videos/subject-videos"
@@ -22,11 +24,15 @@ import { HeroBuilds } from "./hero-builds"
 import { HeroEvaluation } from "./hero-evaluation"
 import { HeroTraitBoard } from "./hero-trait-board"
 import { HeroSectionNav } from "./hero-section-nav"
+import { HeroJumps } from "./hero-jumps"
 import { AbilityPanel } from "./ability-panel"
 import { HeroRelated } from "./hero-related"
+import { HeroPosts } from "./hero-posts"
 import { HeroVideoHub } from "./hero-video-hub"
+import { useOutdatedVideos } from "../../../components/videos/use-outdated-videos"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { SkillVideoShortcut, SkillVideoStrip } from "../../../components/videos/skill-videos"
+import { WikiShareButton } from "../../../components/wiki-share-button"
 import { MetaCount } from "@aov/ui/components/meta-facts"
 
 function scrollToAbilities() {
@@ -64,6 +70,7 @@ function useHandbook(hero: HeroDetail) {
   const active = skills.find((skill) => skill.skillKey === params.get("skill")) ?? skills[0]
   const version = useHeroVersion(hero)
   const videos = useHeroVideos(hero.id, version.selected?.id)
+  const outdated = useOutdatedVideos(hero.id)
   const videoParam = useVideoParam()
   const selectSkill = (skillKey: string) =>
     setParams(
@@ -112,6 +119,7 @@ function useHandbook(hero: HeroDetail) {
     active,
     version,
     videos,
+    outdated,
     videoParam,
     selectSkill,
     rich,
@@ -121,14 +129,23 @@ function useHandbook(hero: HeroDetail) {
 
 export type Handbook = ReturnType<typeof useHandbook>
 
-/** Who the hero is. */
-function OverviewPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook }) {
+/**
+ * How the hero reads as a whole, below the abilities: the game's advice, the main stats at a level the reader sets, then
+ * the lore. A phone has no room for the ratings beside the name, so they open this section there.
+ */
+function OverviewSection({ hero, handbook }: { hero: HeroDetail; handbook: Handbook }) {
   const { text, rich, profile, videos, videoParam } = handbook
+  const compact = usePageLayout() === "compact"
+  const ratings = compact && hero.content.overviewRatings
+  const loreVideos = videos.loreCount > 0 && videos.loreCount < videos.general.length
   return (
-    <>
-      <div className="wiki-edit-heading wiki-hero-overview-heading" id="wiki-hero-overview" tabIndex={-1}>
-        <h2>{text("Tổng quan", "Overview")}</h2>
+    <section className="wiki-hero-overview" aria-labelledby="wiki-hero-overview">
+      <header className="wiki-hero-section-head">
+        <h2 id="wiki-hero-overview" tabIndex={-1}>
+          {text("Tổng quan", "Overview")}
+        </h2>
         <FeedbackDialog
+          place="head"
           target={[profile?.name ?? hero.code, text("Tổng quan", "Overview")]}
           identity={hero.code}
           revision={hero.revisionId}
@@ -138,42 +155,40 @@ function OverviewPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handboo
             { label: text("Cốt truyện", "Lore"), value: profile?.lore ?? "" },
           ]}
         />
-      </div>
+      </header>
       {/* The game writes this line as advice on playing the hero, so it reads as a tip rather than a description. */}
       {profile?.summary && (
         <div className="wiki-hero-tip">
-          <span className="wiki-hero-tip-label">
-            <WikiIcon name="bulb" size={16} />
-            {text("Mẹo chơi", "Play tip")}
-          </span>
-          <OverviewSummary long={profile.summary.length > 140}>{rich(profile.summary)}</OverviewSummary>
+          <WikiIcon name="bulb" size={18} />
+          <span className="sr-only">{text("Mẹo chơi", "Play tip")}</span>
+          <OverviewSummary long={compact && profile.summary.length > 140}>{rich(profile.summary)}</OverviewSummary>
         </div>
       )}
-      {hero.content.overviewRatings && <HeroRatings ratings={hero.content.overviewRatings} />}
-      <HeroStatPanel hero={hero} />
+      {ratings && <HeroRatings ratings={ratings} />}
+      <HeroStatPanel hero={hero}>
+        {/* When every video is about the lore, the Videos section is already this list. */}
+        {loreVideos && (
+          <button
+            type="button"
+            className="wiki-stat-open"
+            onClick={() => {
+              if (videos.firstLore) videoParam.open(videos.firstLore, "LORE")
+              else document.getElementById("hero-videos")?.scrollIntoView({ block: "start" })
+            }}
+          >
+            <WikiIcon name="play" size={16} />
+            {text("Video cốt truyện", "Lore videos")}
+            <MetaCount value={videos.loreCount} />
+          </button>
+        )}
+      </HeroStatPanel>
       {profile?.lore && (
         <details id="wiki-hero-lore" tabIndex={-1}>
           <summary>{text("Cốt truyện", "Lore")}</summary>
           <div className="wiki-skill-prose">{rich(profile.lore)}</div>
         </details>
       )}
-      {/* When every video is about the lore, the Videos button beside the hero's role is already this list. */}
-      {videos.loreCount > 0 && videos.loreCount < videos.general.length && (
-        <button
-          type="button"
-          className="wiki-handbook-action"
-          onClick={() => {
-            if (videos.firstLore) videoParam.open(videos.firstLore, "LORE")
-            else document.getElementById("hero-videos")?.scrollIntoView({ block: "start" })
-          }}
-        >
-          <WikiIcon name="play" size={18} />
-          {text("Video cốt truyện", "Lore videos")}
-          <MetaCount value={videos.loreCount} />
-          <WikiIcon name="arrow" size={16} />
-        </button>
-      )}
-    </>
+    </section>
   )
 }
 
@@ -201,8 +216,8 @@ function useAbilityJump({ active, version, selectSkill }: Handbook) {
 }
 
 /**
- * Wide screens open with who the hero is on the left, written straight on the page, and the artwork filling the right.
- * Compact screens have only the artwork here.
+ * Wide screens open on the artwork, with only the name, the role and the ratings at its foot, so the picture is seen
+ * whole; everything longer to read starts below it. Compact screens have only the artwork here.
  */
 export function HeroStage({ art, identity, children }: { art: ReactNode; identity: ReactNode; children: ReactNode }) {
   if (usePageLayout() === "compact")
@@ -236,8 +251,12 @@ type HandbookLayoutProps = {
   switcher: ReactNode
 }
 
-/** The abilities as a row of cards, the chosen one written out below at full width. */
+/**
+ * The abilities as a row of cards, the chosen one written out below at full width. A reader who wants the whole kit
+ * turns the row into every ability written out one under another.
+ */
 function AbilitiesSection({ hero, handbook }: { hero: HeroDetail; handbook: Handbook }) {
+  const [whole, setWhole] = useState(false)
   return (
     <section className="wiki-skillbook" aria-labelledby="wiki-kit-title">
       <header className="wiki-hero-section-head">
@@ -245,9 +264,24 @@ function AbilitiesSection({ hero, handbook }: { hero: HeroDetail; handbook: Hand
           {handbook.text("Bộ kỹ năng", "Abilities")}
         </h2>
         <SkillVideoShortcut videos={handbook.videos.skills} />
+        {handbook.skills.length > 1 && (
+          <button
+            type="button"
+            className="wiki-hero-section-more"
+            aria-pressed={whole}
+            onClick={() => setWhole(!whole)}
+          >
+            {whole ? handbook.text("Từng chiêu", "One at a time") : handbook.text("Đọc cả bộ", "Read them all")}
+            <WikiIcon name="chevron" size={14} />
+          </button>
+        )}
       </header>
-      <AbilityPanel hero={hero} handbook={handbook} />
-      <SkillVideoStrip videos={handbook.videos.skills} patchName={handbook.videos.patchName} />
+      <AbilityPanel hero={hero} handbook={handbook} whole={whole} />
+      <SkillVideoStrip
+        videos={handbook.videos.skills}
+        patchName={handbook.videos.patchName}
+        outdated={handbook.outdated.wiki}
+      />
     </section>
   )
 }
@@ -269,6 +303,7 @@ function HandbookParts({
     <>
       <AbilitiesSection hero={hero} handbook={handbook} />
       <HeroTraitBoard hero={hero} onOpenSkill={onOpenSkill} />
+      <OverviewSection hero={hero} handbook={handbook} />
       <HeroEvaluation hero={hero} />
       <HeroBuilds heroCode={hero.code} />
       <HeroSkins key={hero.id} hero={hero} owner={skinOwner} />
@@ -279,6 +314,7 @@ function HandbookParts({
         heroName={hero.content.profile?.name ?? hero.code}
         handbook={handbook}
       />
+      <HeroPosts heroId={hero.id} />
       <HeroRelated hero={hero} />
     </>
   )
@@ -292,17 +328,22 @@ function HandbookParts({
 function VersionScope({ hero, handbook, note }: Pick<HandbookLayoutProps, "hero" | "handbook" | "note">) {
   const { version } = handbook
   const changed = new Set(version.rows.flatMap((row) => (row.patchVariantId ? [row.patchVariantId] : [])))
-  const kindOf = (patchId: string) =>
-    version.rows
-      .filter((row) => row.patchVariantId === patchId)
-      .map((row) => changeSetKind(row))
-      .find(Boolean)
+  // What a patch on the test server changes is in its notes, not in the hero's history; the menu offers only those
+  // that change this hero.
+  const tests = useChangedTestBuilds("HERO", hero.id)
+  const kindOf = (patch: WikiPatch) => {
+    if (patch.onTest && patch.id !== version.selected?.id)
+      return changedSubjects(tests.find((test) => test.variant.id === patch.id)?.rows ?? []).get(hero.id)?.kind
+    const rows = patch.onTest ? version.notes : version.rows.filter((row) => row.patchVariantId === patch.id)
+    return rows.map((row) => changeSetKind(row)).find(Boolean)
+  }
   return (
     <div className="wiki-hero-scope">
       <WikiVersionPicker
         changedVariants={changed}
+        testBuilds={tests.map((test) => test.variant)}
         className="wiki-hero-version-picker"
-        optionDetail={(patch) => <ChangeTag kind={kindOf(patch.id)} />}
+        optionDetail={(patch) => <ChangeTag kind={kindOf(patch)} />}
       />
       <HeroVersionUnchanged hero={hero} version={version} />
       {note}
@@ -315,9 +356,7 @@ function HandbookWide({ hero, skinOwner, holderId, handbook, art, identity, note
   return (
     <>
       <HeroStage art={art} identity={identity}>
-        <div className="wiki-handbook-profile">
-          <OverviewPanel hero={hero} handbook={handbook} />
-        </div>
+        {hero.content.overviewRatings && <HeroRatings ratings={hero.content.overviewRatings} />}
       </HeroStage>
       <VersionScope hero={hero} handbook={handbook} note={note} />
       <div className="wiki-handbook">
@@ -331,27 +370,34 @@ function HandbookWide({ hero, skinOwner, holderId, handbook, art, identity, note
             onOpenSkill={openSkill}
           />
         </div>
-        <HeroSectionNav lead={switcher} />
+        {/* The side column leads with the hero and the way to another, then sharing the page, beside its contents. */}
+        <HeroSectionNav
+          lead={
+            <>
+              {switcher}
+              <WikiShareButton className="wiki-share-pill wiki-hero-nav-share" />
+            </>
+          }
+        />
       </div>
     </>
   )
 }
 
 /**
- * Compact screens: a single column in reading order. The changes of the version being read come first as one line that
- * opens on a tap, so who the hero is and the abilities follow without a long list between them.
+ * Compact screens: a single column in reading order. Under the artwork a row of chips jumps to the page's main parts.
+ * The changes of the version being read come first as one line that opens on a tap, so the abilities follow without a
+ * long list between them.
  */
 function HandbookCompact({ hero, skinOwner, holderId, handbook, art, note }: HandbookLayoutProps) {
   const openSkill = useAbilityJump(handbook)
   return (
     <>
       {art}
+      <HeroJumps />
       <VersionScope hero={hero} handbook={handbook} note={note} />
       <div className="wiki-handbook wiki-handbook-compact">
         <HeroVersionChanges hero={hero} version={handbook.version} onOpenSkill={openSkill} />
-        <div className="wiki-handbook-profile">
-          <OverviewPanel hero={hero} handbook={handbook} />
-        </div>
         <HandbookParts
           hero={hero}
           skinOwner={skinOwner}
