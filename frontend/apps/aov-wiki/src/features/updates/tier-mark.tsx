@@ -1,17 +1,15 @@
 import { WikiTip } from "../../components/wiki-tip"
-import { useWikiText } from "../../context/wiki-context"
 import { romanTier } from "../../lib/tier-names"
+import { useTierName } from "./use-tier-name"
 import "./tier-mark.css"
 
-/** The numeral of a tier in the margin of its entries; its full name on hover and for screen readers. */
+/** The numeral of a tier in the margin of its entries, its full name on hover; nothing of a tier that is not known. */
 export function TierMark({ tier }: { tier: number }) {
-  const text = useWikiText()
-  const name = `${text("Cấp", "Tier")} ${romanTier(tier)}`
+  const nameOf = useTierName()
   return (
-    <WikiTip title={name}>
-      <span className="wiki-patch-tier-mark">
-        <span aria-hidden="true">{romanTier(tier)}</span>
-        <span className="sr-only">{name}</span>
+    <WikiTip title={nameOf(tier)} disabled={!tier}>
+      <span className="wiki-patch-tier-mark" aria-hidden="true">
+        <span>{tier > 0 && romanTier(tier)}</span>
       </span>
     </WikiTip>
   )

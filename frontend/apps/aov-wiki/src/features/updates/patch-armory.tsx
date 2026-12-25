@@ -9,7 +9,6 @@ import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { itemChangeLines, type ItemChangeLine } from "../../lib/item-change-lines"
 import { armoryGroups, armoryShelves, keepsArmoryEntry, type ArmoryFilter } from "../../lib/patch-armory"
 import { inRuns } from "../../lib/patch-order"
-import { romanTier } from "../../lib/tier-names"
 import type { PatchEntryPart, PatchPlace } from "../../lib/patch-address"
 import type { ShopPlace } from "../../lib/patch-shop"
 import { shopRole } from "../../lib/shop-roles"
@@ -22,6 +21,7 @@ import { PatchShopMap, type ShopMapGroup } from "./patch-shop-map"
 import { usePatchPlaces, useShownWhenNamed } from "./use-patch-place"
 import type { ArmoryGroup } from "./use-armory-groups"
 import { useGridColumns } from "./use-grid-columns"
+import { useTierName } from "./use-tier-name"
 import "./patch-armory.css"
 
 /** An armory entry a patch changed, with its picture, its page, its group and its place on the page. */
@@ -291,7 +291,7 @@ function LargeCard({ entry, group }: { entry: ArmoryEntry; group?: string }) {
 
 /** A new entry as a framed tile with the "New" mark, its picture over its name. */
 function NewTile({ entry }: { entry: ArmoryEntry }) {
-  const text = useWikiText()
+  const nameOf = useTierName()
   const { named } = usePatchPlaces()
   return (
     <div
@@ -306,7 +306,7 @@ function NewTile({ entry }: { entry: ArmoryEntry }) {
         <Name entry={entry} />
       </span>
       <span className="wiki-armory-new-group">
-        {entry.tier ? `${text("Cấp", "Tier")} ${romanTier(entry.tier)}` : null}
+        {entry.tier ? nameOf(entry.tier) : null}
         <PlaceWords place={entry.place} />
       </span>
       <NewMark className="wiki-armory-new-tag" />
@@ -394,6 +394,7 @@ export function PatchArmory({
   shop?: readonly ShopMapGroup[]
 }) {
   const text = useWikiText()
+  const nameOf = useTierName()
   const [filter, setFilter] = useState<ArmoryFilter>(null)
   const { named: opened } = usePatchPlaces()
   useShownWhenNamed(entries, () => setFilter(null))
@@ -501,7 +502,7 @@ export function PatchArmory({
               <div key={tier ?? "none"} className="wiki-armory-tier">
                 {tier && (
                   <p className="wiki-armory-tier-name">
-                    {text("Cấp", "Tier")} {romanTier(tier)}
+                    {nameOf(tier)}
                     <small>{level.length}</small>
                   </p>
                 )}

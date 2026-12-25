@@ -514,9 +514,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   loại, kể cả Mới, Tăng và Giảm, chia tiếp theo nhóm: tướng theo vai trò, trang bị theo Công, Phép, Thủ… Tên nhóm đứng
   trên, sau tên là đường kẻ màu của nhóm chạy hết các mục của nhóm rồi mờ dần (`GroupRail`), như đường kẻ bậc ở trang
   Trang phục. Trong nhóm, mỗi cấp có số La Mã ở lề (`TierMark`), cấp cao nhất đứng đầu và to nhất, mỗi cấp dưới nhỏ hơn
-  một chút; phần chỉ có một cấp thì không ghi. Loại có từ hai mươi mục kho thì mỗi nhóm một cột, nhóm nhỏ xếp chồng ở
-  cột cuối. Rê chuột vào biểu tượng thì có thẻ nói loại và nội dung, bấm thì
-  mở tab và tới đúng mục.
+  một chút; phần chỉ có một cấp thì không ghi. Loại có từ hai mươi mục kho trở lên, khi khối rộng từ 860px, là một bảng:
+  mỗi nhóm một cột, mỗi cấp một hàng ngang có tên "Cấp III" ở đầu hàng (chủ dự án chọn, 25/12/2026). Hẹp hơn thì các
+  nhóm xếp chồng và giữ số ở lề. Rê chuột vào biểu tượng thì có thẻ nói loại và nội dung, bấm thì mở tab và tới đúng mục.
 - Thứ tự các mục của một bản (chủ dự án, 25/12/2026; `inPatchOrder` trong `src/lib/patch-order.ts`) giống nhau ở mọi
   bản, mọi tab, danh sách tìm và các cụm tướng ở trang danh sách: trước hết theo loại (ra mắt, dạng mới, mới, làm lại,
   tăng, giảm, điều chỉnh, cân bằng, sửa lỗi, cập nhật, đã gỡ), rồi theo nhóm, rồi cấp cao xuống thấp. Nhóm của tướng là

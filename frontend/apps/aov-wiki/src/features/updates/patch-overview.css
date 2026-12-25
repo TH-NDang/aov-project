@@ -149,6 +149,7 @@
   flex: var(--faces, 1) 1 calc(var(--faces, 1) * 56px + 22px);
 }
 .wiki-patch-zone[data-size="many"] .wiki-patch-group[data-parted] {
+  container: patch-kind / inline-size;
   flex: 1 1 100%;
 }
 .wiki-patch-zone[data-size="sorted"] .wiki-patch-group {
@@ -168,11 +169,6 @@
   min-width: min(100%, 112px);
   flex: var(--faces) 1 calc(min(var(--faces), 3) * 47px + 22px);
 }
-.wiki-patch-shelves {
-  display: grid;
-  grid-template-columns: repeat(var(--long), minmax(0, 1fr)) 128px;
-  gap: 0 24px;
-}
 .wiki-patch-shelf {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -180,18 +176,13 @@
   align-content: start;
   gap: 10px;
 }
-.wiki-patch-shelves-short {
-  display: grid;
-  align-content: start;
-  gap: 20px;
-}
-/* The tiers of a group follow each other along a line where there is room; in a column each takes lines of its own. */
+/* The tiers of a group follow each other along a line where there is room; among very many each has lines of its own. */
 .wiki-patch-tiers {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
 }
-.wiki-patch-shelves .wiki-patch-tiers {
+.wiki-patch-table .wiki-patch-tiers {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -214,9 +205,74 @@
 .wiki-patch-zone[data-size="many"] .wiki-patch-tier .wiki-patch-icons {
   gap: 5px;
 }
-/* The few of a short group stand two by two. */
-.wiki-patch-zone[data-size="many"] .wiki-patch-shelves-short .wiki-patch-icons {
+/*
+ * Very many entries of one kind. In a narrow place the groups stand one under the other, small ones side by side and
+ * two icons to a line; with more room two groups share a line, a pair of small ones taking the place of one.
+ */
+.wiki-patch-table {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 16px;
+}
+.wiki-patch-table > .wiki-patch-shelf:not([data-small]) {
+  grid-column: span 2;
+}
+.wiki-patch-zone[data-size="many"] .wiki-patch-table > [data-small] .wiki-patch-icons {
   max-width: 96px;
+}
+.wiki-patch-table-row {
+  display: none;
+}
+@container patch-kind (min-width: 560px) {
+  .wiki-patch-table {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* The table: every group shares the rows of the tiers, each row named at its start under a hairline from edge to edge. */
+@container patch-kind (min-width: 860px) {
+  .wiki-patch-table {
+    --tier-mark-display: none;
+    --rail-count-display: none;
+    grid-template-columns: var(--columns);
+    gap: 0 14px;
+  }
+  .wiki-patch-table > .wiki-patch-shelf:nth-child(n) {
+    grid-column: var(--column);
+    grid-row: 1 / span var(--rows);
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .wiki-patch-table .wiki-patch-tiers {
+    display: contents;
+  }
+  .wiki-patch-table .wiki-patch-tier {
+    --tile: 38px;
+    grid-row: var(--row);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding-block: 12px;
+  }
+  .wiki-patch-table .wiki-patch-tier[data-tier="2"] {
+    --tile: 34px;
+  }
+  .wiki-patch-table .wiki-patch-tier[data-tier="1"] {
+    --tile: 30px;
+  }
+  .wiki-patch-zone[data-size="many"] .wiki-patch-table .wiki-patch-icons {
+    gap: 4px;
+  }
+  .wiki-patch-table-row {
+    font: var(--wiki-type-meta);
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: var(--row);
+    padding-top: 21px;
+    color: var(--aov-text-soft);
+    font-weight: 600;
+  }
+  .wiki-patch-table-row + .wiki-patch-table-row {
+    border-top: 1px solid var(--aov-line-strong);
+  }
 }
 /* Roles are only as wide as their faces, so the next one begins where the last ends. */
 .wiki-patch-zone[data-part="hero"] .wiki-patch-runs {
@@ -451,14 +507,6 @@
   }
   .wiki-patch-zone[data-size="many"] .wiki-patch-group {
     flex-basis: calc(var(--faces, 1) * 52px + 16px);
-  }
-  .wiki-patch-shelves {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-  }
-  .wiki-patch-shelves-short {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
   }
   /* Seven of the highest tier to a line. */
   .wiki-patch-tier[data-tier="3"] {

@@ -23,6 +23,7 @@ import { PlaceLink } from "./patch-place-link"
 import { PatchPartIcon, type TabEntry } from "./patch-tabs"
 import type { ArmoryGroup } from "./use-armory-groups"
 import { TierMark } from "./tier-mark"
+import { useTierName } from "./use-tier-name"
 import { OVERVIEW_ID, usePatchPlaces } from "./use-patch-place"
 import "./patch-overview.css"
 
@@ -36,9 +37,11 @@ const TRAY = 4
 const NAMED = 10
 /** The most icons a kind asks to have side by side; more of them take another line. */
 const ICONS_ACROSS = 7
-/** This many entries of one kind or more take the whole width, with a column for each long group. */
+/** This many entries of one kind or more take the whole width, as a table: a column for each group, a row for each tier. */
 const PARTED = 20
-/** A group this small shares a column with the others like it. */
+/** The columns of that table: the names of the tiers, a long group and a small one. */
+const COLUMNS = { names: "48px", long: "minmax(0, 1fr)", small: "108px" }
+/** A group this small takes a narrow column of the table of tiers. */
 const SMALL_SHELF = 6
 /** How many stills lie on the pile of the videos. */
 const PILE = 3
@@ -215,8 +218,21 @@ function Heroes({ heroes }: { heroes: readonly HeroEntry[] }) {
   )
 }
 
-/** Icons in a row, all of one tier when `tier` is given: the tier then stands beside them. */
-function IconRow({ entries, tier, named }: { entries: readonly IconEntry[]; tier?: number | null; named?: boolean }) {
+/** Icons in a row, all of one tier when `tier` is given: the tier then stands beside them, or names their `row`. */
+function IconRow({
+  entries,
+  tier,
+  row,
+  named,
+}: {
+  entries: readonly IconEntry[]
+  /** Zero for entries whose tier is not known, among others whose tier is. */
+  tier?: number
+  /** The row of the tier where the groups make a table. */
+  row?: number
+  named?: boolean
+}) {
+  const nameOf = useTierName()
   const icons = (
     <ul className="wiki-patch-icons">
       {entries.map((entry) => (
@@ -226,9 +242,15 @@ function IconRow({ entries, tier, named }: { entries: readonly IconEntry[]; tier
       ))}
     </ul>
   )
-  if (!tier) return icons
+  if (tier === undefined) return icons
   return (
-    <div className="wiki-patch-tier" data-tier={tier}>
+    <div
+      className="wiki-patch-tier"
+      data-tier={tier}
+      style={{ "--row": row } as CSSProperties}
+      role="group"
+      aria-label={nameOf(tier)}
+    >
       <TierMark tier={tier} />
       {icons}
     </div>
@@ -237,8 +259,8 @@ function IconRow({ entries, tier, named }: { entries: readonly IconEntry[]; tier
 
 /**
  * The entries of one kind by group, each group's name and line over its icons; in a group each tier has lines of its
- * own, the highest first and largest. A few groups stand side by side. When the kind holds very many, each long group
- * has a column and the short ones are stacked in the last.
+ * own, the highest first and largest. A few groups stand side by side. When the kind holds very many and there is room,
+ * they make a table: a column for each group and a row for each tier, named once at its start.
  */
 function Shelves({
   part,
@@ -255,14 +277,23 @@ function Shelves({
   named: boolean
 }) {
   const text = useWikiText()
+  const nameOf = useTierName()
   const shelves = armoryGroups(
     entries,
     groups.map((group) => group.code),
   )
-  const shelf = ({ category, entries: held }: (typeof shelves)[number]) => {
+  const tiers = tiered ? [...new Set(entries.map((entry) => entry.tier ?? 0))].sort((a, b) => b - a) : []
+  // The groups' names stand in the first row.
+  const rowOf = (tier: number) => tiers.indexOf(tier) + 2
+  const shelf = ({ category, entries: held }: (typeof shelves)[number], index: number) => {
     const group = groups.find(({ code }) => code === category)
     return (
-      <div key={category ?? "other"} className="wiki-patch-shelf" style={{ "--faces": held.length } as CSSProperties}>
+      <div
+        key={category ?? "other"}
+        className="wiki-patch-shelf"
+        data-small={held.length <= SMALL_SHELF || undefined}
+        style={{ "--faces": held.length, "--column": index + (tiered ? 2 : 1) } as CSSProperties}
+      >
         <GroupRail
           mark={group && <ArmoryGroupMark part={part} group={group} />}
           name={group?.name ?? text("Khác", "Other")}
@@ -270,20 +301,42 @@ function Shelves({
           tone={group?.tone}
         />
         <div className="wiki-patch-tiers">
-          {inRuns(held, (entry) => (tiered ? entry.tier : null)).map(({ part: tier, entries: level }) => (
-            <IconRow key={tier ?? "none"} entries={level} tier={tier} named={named} />
+          {inRuns(held, (entry) => (tiered ? (entry.tier ?? 0) : undefined)).map(({ part: tier, entries: level }) => (
+            <IconRow
+              key={tier ?? "all"}
+              entries={level}
+              tier={tier}
+              row={tier === undefined ? undefined : rowOf(tier)}
+              named={named}
+            />
           ))}
         </div>
       </div>
     )
   }
   if (entries.length < PARTED) return <div className="wiki-patch-runs">{shelves.map(shelf)}</div>
-  const long = shelves.filter(({ entries: held }) => held.length > SMALL_SHELF)
-  const short = shelves.filter(({ entries: held }) => held.length <= SMALL_SHELF)
+  const columns = shelves.map(({ entries: held }) => (held.length > SMALL_SHELF ? COLUMNS.long : COLUMNS.small))
   return (
-    <div className="wiki-patch-shelves" style={{ "--long": long.length } as CSSProperties}>
-      {long.map(shelf)}
-      {short.length > 0 && <div className="wiki-patch-shelves-short">{short.map(shelf)}</div>}
+    <div
+      className="wiki-patch-table"
+      style={
+        {
+          "--columns": [...(tiered ? [COLUMNS.names] : []), ...columns].join(" "),
+          "--rows": Math.max(tiers.length, 1) + 1,
+        } as CSSProperties
+      }
+    >
+      {tiers.map((tier) => (
+        <span
+          key={tier}
+          className="wiki-patch-table-row"
+          style={{ "--row": rowOf(tier) } as CSSProperties}
+          aria-hidden="true"
+        >
+          {nameOf(tier)}
+        </span>
+      ))}
+      {shelves.map(shelf)}
     </div>
   )
 }
