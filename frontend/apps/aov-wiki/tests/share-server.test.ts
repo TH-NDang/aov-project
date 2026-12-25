@@ -17,7 +17,7 @@ import { skinMeta, type SharedSkin } from "../src/components/shared-skin.ts"
 import { readSharedLineup, sharedLineupMeta, type SharedGuide } from "../src/features/modes/shared-lineup.ts"
 import { readSharedBuild, sharedBuildMeta } from "../src/features/warehouse/build/shared-build.ts"
 import { readBuildQuery } from "../src/lib/build-address.ts"
-import { cardStamp, entryCard, entryCardPath } from "../src/lib/share-cards.ts"
+import { entryCard, entryCardPath, entryCardStamp } from "../src/lib/share-cards.ts"
 
 const SITE = "https://wiki.example.test"
 const TEMPLATE = `<!doctype html>
@@ -345,7 +345,7 @@ test("an armory entry's picture is kept a day only when the page names the curre
   assert.deepEqual([picture.width, picture.height], [1200, 630])
   assert.deepEqual(asked, ["https://img.test/kiem.png"])
   assert.equal((await get("/share/entry/items/vi/kiem.jpg?v=old")).headers.get("cache-control"), "no-store")
-  assert.equal(cardStamp(card), entryCardPath(card, "vi").split("v=")[1])
+  assert.equal(entryCardStamp(card), entryCardPath(card, "vi").split("v=")[1])
   for (const address of [
     "/share/entry/items/vi/la.jpg",
     "/share/entry/heroes/vi/kiem.jpg",
