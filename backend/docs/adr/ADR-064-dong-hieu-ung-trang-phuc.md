@@ -62,7 +62,7 @@ các trang phục này là "Gần như không có hiệu ứng", vẫn liệt k�
 Trang phục không bán ở Việt Nam chỉ có bảng chi tiết trong game của thị trường khác, nên Wiki tự dịch các dòng đó. Tên
 trang phục tự dịch đã có biểu tượng và lời nhắc có thể sai theo yêu cầu của chủ dự án; các dòng hiệu ứng làm theo cách đó.
 
-- Thêm cột `translated_from` vào `hero.hero_skin_feature_line` (`V127`): chữ gốc của game mà dòng được dịch từ đó. Null
+- Thêm cột `translated_from` vào `hero.hero_skin_feature_line` (`V128`): chữ gốc của game mà dòng được dịch từ đó. Null
   nghĩa là dòng ghi đúng chữ của game. Ghi theo từng dòng để sau này đối chiếu và sửa được từng câu.
 - Lưu và nhập hàng loạt nhận `translatedFrom` ở từng dòng. Một lần lưu thay cả danh sách, nên dòng gửi không kèm
   `translatedFrom` được hiểu là chữ của game.
