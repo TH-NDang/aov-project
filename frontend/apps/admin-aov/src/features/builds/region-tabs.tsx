@@ -13,7 +13,7 @@ export function RegionTabs({
 }) {
   if (!regions.length) return null
   return (
-    <FilterTabs label="Khu vực" className="bhs-scopes">
+    <FilterTabs label="Khu vực" className="bhs-scopes bhs-regions">
       {regions.map((code) => (
         <FilterTab key={code} active={code === region} onClick={() => code !== region && onChange(code)}>
           {marketName(code, "vi-VN")}

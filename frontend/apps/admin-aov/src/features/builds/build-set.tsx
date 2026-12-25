@@ -17,7 +17,7 @@ import { BuildEvidence } from "./build-evidence"
 import { BuildPieces } from "./build-pieces"
 import type { BuildReferences } from "./build-references"
 import type { BuildHero } from "./builds-api"
-import { draftOf, missingParts, setName, type BuildDraft, type BuildSet } from "./builds-model"
+import { draftOf, heroName, missingParts, setName, type BuildDraft, type BuildSet } from "./builds-model"
 import type { BuildFitFacts } from "./use-build-fit"
 import type { BuildPictures } from "./use-build-pictures"
 import "./build-set.css"
@@ -237,7 +237,7 @@ function FitNotes({
     <BuildFitNotes
       className="type-body"
       warnings={warnings}
-      names={fit.names(hero.nameOnScreen)}
+      names={fit.names(heroName(hero))}
       kept={kept}
       onKeep={keep}
       onShowKept={showKept}

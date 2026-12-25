@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/query-state"
 import { SearchField } from "@/components/search-field"
 import { useListSteps } from "@/hooks/use-list-steps"
 import type { BuildHero, CaptureDetail } from "./builds-api"
-import { openBuilds, RESULT_LABELS } from "./builds-model"
+import { heroName, openBuilds, RESULT_LABELS } from "./builds-model"
 import "./build-heroes.css"
 
 /** The heroes of a capture in the order they were captured, found by name or by what still waits for a review. */
@@ -88,7 +88,7 @@ export function BuildHeroes({
                 data-entry={hero.heroId}
                 current={hero.heroId === current}
                 faceUrl={faceOf(hero)}
-                name={hero.nameOnScreen}
+                name={heroName(hero)}
                 note={hero.builds.length ? undefined : RESULT_LABELS[hero.result]}
               >
                 {open > 0 && (
