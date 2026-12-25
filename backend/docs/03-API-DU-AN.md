@@ -3154,6 +3154,12 @@ một tướng trả, để thư viện tướng hiện giá trong khung xem nha
 prices: [{heroId, availability, goldPrice, voucherPrice, capturedOn}]}`, mỗi tướng một dòng, không phân trang. Mốc còn
 chờ xem lại không tính; tướng chưa có mốc đã xác nhận không có dòng. Chỉ nhận `region`; tham số lạ trả 400.
 
+`GET /hero-names?region=VN` công khai (25/12/2026, [ADR-082](adr/ADR-082-ten-tuong-da-ngon-ngu.md)): tên của mọi tướng đã
+xuất bản ở mọi ngôn ngữ, `{region, heroes: [{heroId, names: [{locale, name, aliases}]}]}`, không phân trang. Tên `vi-VN` và
+`en-US` lấy từ hồ sơ tướng; tên ở khu vực khác (`zh-TW`, `th-TH`, `id-ID`) và mọi `aliases` lấy từ bộ thuật ngữ dùng chung.
+Tên trong bộ thuật ngữ không bao giờ thay tên của hồ sơ. Ngôn ngữ chưa có tên không có dòng. Chỉ nhận `region`; tham số lạ
+trả 400. Sửa bằng `PUT /admin/reference-settings`; Admin có trang "Tên tướng" (`/hero-names`).
+
 `GET /hero-releases?region=VN` công khai (10/12/2026, ADR-053): ngày ra mắt của mọi tướng trong thị trường cho thư
 viện tướng, `{region, releases: [{heroId, releasedOn, datePrecision, sourceUrl}]}`, xếp theo `heroId`, không phân
 trang. Tướng nhiều dạng có một dòng cho mỗi dạng, theo id của dạng; tướng chưa ghi ngày không có dòng. `sourceUrl` là

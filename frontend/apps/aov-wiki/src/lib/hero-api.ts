@@ -8,6 +8,7 @@ import type { HeroRankingReading } from "@aov/ui/lib/hero-ranking"
 import type { HeroRankingMarkets, RankingSeries } from "./ranking-series"
 import type { HeroKitIndex } from "@aov/ui/lib/build-fit"
 import { wikiGet, wikiGetPages } from "./wiki-api"
+import type { HeroNameIndex } from "./hero-names"
 import type { HeroPrice } from "./hero-order"
 import type { SkinAcquisitionMethod } from "./skin-api"
 import type { Release } from "./skin-release"
@@ -26,6 +27,7 @@ export const heroKeys = {
   builds: (heroCode: string, region: string) => ["wiki", "hero-builds", heroCode, region] as const,
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
   prices: (region: string) => ["wiki", "hero-prices", region] as const,
+  names: (region: string) => ["wiki", "hero-names", region] as const,
   releases: (region: string) => ["wiki", "hero-releases", region] as const,
   skinFeatures: (heroId: string, region: string) => ["wiki", "skin-features", heroId, region] as const,
   artStates: ["wiki", "hero-art-states"] as const,
@@ -535,6 +537,16 @@ export function heroPricesQuery(region: string) {
   return queryOptions({
     queryKey: heroKeys.prices(region),
     queryFn: ({ signal }) => wikiGet<HeroPriceIndex>(`/hero-prices?${new URLSearchParams({ region })}`, signal),
+    staleTime: 300_000,
+    retry: false,
+  })
+}
+
+/** What every hero is called in each language, with its former and short names (ADR-082). */
+export function heroNamesQuery(region: string) {
+  return queryOptions({
+    queryKey: heroKeys.names(region),
+    queryFn: ({ signal }) => wikiGet<HeroNameIndex>(`/hero-names?${new URLSearchParams({ region })}`, signal),
     staleTime: 300_000,
     retry: false,
   })
