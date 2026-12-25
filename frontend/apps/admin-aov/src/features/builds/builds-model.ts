@@ -1,18 +1,6 @@
 import type { Build, BuildHero, CaptureDetail, CaptureSummary, ReviewBuild } from "./builds-api"
 import { normalize } from "@/lib/text"
 
-/** The part of the "Chuan bi" screenshot that shows the build (items, enchantments, arcana, spell), in image pixels. */
-export const PANEL = { x: 1410, y: 170, width: 855, height: 760, imageWidth: 2400, imageHeight: 1080 }
-
-/** CSS that shows only {@link PANEL} of a full screenshot inside a box with the panel's aspect ratio. */
-export function panelImageStyle() {
-  return {
-    width: `${(PANEL.imageWidth / PANEL.width) * 100}%`,
-    left: `${(-PANEL.x / PANEL.width) * 100}%`,
-    top: `${(-PANEL.y / PANEL.height) * 100}%`,
-  }
-}
-
 /** The regions something is captured of, in the order the Wiki lists them; one it does not know yet comes last. */
 const REGION_ORDER = ["VN", "TH", "TW", "ID"]
 

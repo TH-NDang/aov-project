@@ -1,0 +1,22 @@
+/* The skins of earlier passes a pass offered again (pass-again.tsx): the heading and its levels, then a row of cards. */
+.wiki-pass-again {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.wiki-pass-again header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.wiki-pass-again h3 {
+  font: var(--wiki-type-entry);
+  margin: 0;
+  color: var(--aov-text);
+}
+@media (max-width: 899.98px) {
+  .wiki-pass-again header {
+    justify-content: space-between;
+  }
+}

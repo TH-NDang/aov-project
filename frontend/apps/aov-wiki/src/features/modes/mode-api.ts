@@ -134,8 +134,9 @@ const READER_BASE = "/users/me/game-modes"
 export const modeKeys = {
   cards: MODE_CARDS_KEY,
   mode: (code: string) => ["wiki", "game-mode", code] as const,
-  guide: (code: string) => [...modeKeys.mode(code), "auto-chess"] as const,
-  map: (code: string) => [...modeKeys.mode(code), "map"] as const,
+  content: (code: string, locale: string) => [...modeKeys.mode(code), "content", locale] as const,
+  guide: (code: string, locale: string) => [...modeKeys.mode(code), "auto-chess", locale] as const,
+  map: (code: string, locale: string) => [...modeKeys.mode(code), "map", locale] as const,
   community: (code: string, sort: string, unit: string | null | undefined) =>
     [...modeKeys.mode(code), "community", sort, unit] as const,
   insights: (code: string) => [...modeKeys.mode(code), "insights"] as const,
@@ -144,6 +145,10 @@ export const modeKeys = {
 
 const readPublic = <T>(path: string, signal?: AbortSignal) => wikiGet<T>(`${BASE}${path}`, signal)
 
+/** A mode, its guide or its map in the reader's language; a text that has none of its own comes in another one. */
+const readIn = <T>(locale: string, path: string, signal?: AbortSignal) =>
+  readPublic<T>(`${path}?locale=${encodeURIComponent(locale)}`, signal)
+
 /** Requests of the signed-in reader; the token never goes to public reads, so those stay cacheable. */
 async function readPersonal<T>(path: string, request: Pick<WikiRequest, "method" | "body"> = {}): Promise<T> {
   const token = await wikiAccessToken()
@@ -151,27 +156,27 @@ async function readPersonal<T>(path: string, request: Pick<WikiRequest, "method"
   return wikiRequest<T>(`${READER_BASE}${path}`, { ...request, token })
 }
 
-export const modeQuery = (code: string) =>
+export const modeQuery = (code: string, locale: string) =>
   queryOptions({
-    queryKey: modeKeys.mode(code),
-    queryFn: ({ signal }) => readPublic<PublicMode>(`/${encodeURIComponent(code)}`, signal),
+    queryKey: modeKeys.content(code, locale),
+    queryFn: ({ signal }) => readIn<PublicMode>(locale, `/${encodeURIComponent(code)}`, signal),
     staleTime: 60_000,
     retry: (count, error) => !(error instanceof WikiApiError && error.status === 404) && count < 1,
   })
 
-export const guideQuery = (code: string) =>
+export const guideQuery = (code: string, locale: string) =>
   queryOptions({
-    queryKey: modeKeys.guide(code),
-    queryFn: ({ signal }) => readPublic<PublicGuide>(`/${encodeURIComponent(code)}/auto-chess`, signal),
+    queryKey: modeKeys.guide(code, locale),
+    queryFn: ({ signal }) => readIn<PublicGuide>(locale, `/${encodeURIComponent(code)}/auto-chess`, signal),
     staleTime: 30_000,
     retry: (count, error) => !(error instanceof WikiApiError && error.status === 404) && count < 1,
   })
 
 /** A map changes rarely, so its last answer is kept in the browser and shown at once on the next visit. */
-export const mapQuery = (code: string) =>
+export const mapQuery = (code: string, locale: string) =>
   queryOptions({
-    queryKey: modeKeys.map(code),
-    queryFn: ({ signal }) => readPublic<PublicMap>(`/${encodeURIComponent(code)}/map`, signal),
+    queryKey: modeKeys.map(code, locale),
+    queryFn: ({ signal }) => readIn<PublicMap>(locale, `/${encodeURIComponent(code)}/map`, signal),
     staleTime: 5 * 60_000,
     retry: (count, error) => !(error instanceof WikiApiError && error.status === 404) && count < 1,
     meta: { storedAnswer: "wiki-map@1" },

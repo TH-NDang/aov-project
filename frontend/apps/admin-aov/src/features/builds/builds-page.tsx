@@ -11,7 +11,6 @@ import { heroRows, namedLikeWiki, newestOf, openBuilds, regionsOf } from "./buil
 import { CaptureTools } from "./capture-tools"
 import { HeroBuilds } from "./hero-builds"
 import { RegionTabs } from "./region-tabs"
-import { useBuildPictures } from "./use-build-pictures"
 import { useBuildCapture, useBuildCaptures } from "./use-builds"
 
 /** The game's recommended builds per hero as captured on a given day (ADR-026): the heroes, and the builds of one. */
@@ -63,14 +62,7 @@ export function BuildsPage() {
     <Frame
       regions={regions}
       tools={
-        <CaptureTools
-          captures={list}
-          selected={selected}
-          detail={undefined}
-          pictures={null}
-          onSelect={select}
-          onHero={() => {}}
-        />
+        <CaptureTools captures={list} selected={selected} detail={undefined} onSelect={select} onHero={() => {}} />
       }
     >
       {captures.isError || detail.isError ? (
@@ -82,7 +74,7 @@ export function BuildsPage() {
       ) : captures.isPending || selected ? (
         <LoadingState className="p-6" />
       ) : (
-        <EmptyState className="p-6">Chưa có lần chụp nào. Bấm ⋯ để nhập một bộ ảnh đã đọc.</EmptyState>
+        <EmptyState className="p-6">Chưa có lần chụp nào. Bấm ⋯ để nhập một lần chụp đã đọc.</EmptyState>
       )}
     </Frame>
   )
@@ -133,7 +125,6 @@ function Capture({
   const heads = usePublicHeroes(headsByCode)
   const names = usePublicHeroes(namesByCode).data
   const capture = useMemo(() => namedLikeWiki(read, names), [read, names])
-  const pictures = useBuildPictures(capture)
   const { root, split, fits } = useSplit()
   const { search, setSearch, settled: q } = useUrlSearch()
   const reviewOnly = params.get("show") === "review"
@@ -173,7 +164,6 @@ function Capture({
           captures={captures}
           selected={selected}
           detail={capture}
-          pictures={pictures}
           onSelect={onSelect}
           onHero={(id) => set("hero", id)}
         />
@@ -201,7 +191,6 @@ function Capture({
           hero={hero}
           faceUrl={faceOf(hero)}
           around={{ before: rows[at - 1], after: at < 0 ? rows[0] : rows[at + 1] }}
-          pictures={pictures}
           canWrite={canWrite}
           onOpen={(id) => set("hero", id)}
           onBack={() => (from?.fromList ? void navigate(-1) : set("hero", ""))}
@@ -209,7 +198,6 @@ function Capture({
       ) : (
         !!heroId && <EmptyState className="m-auto">Lần chụp này không có tướng đó</EmptyState>
       )}
-      {pictures.field}
     </SplitPage>
   )
 }

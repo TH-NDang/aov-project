@@ -1,0 +1,119 @@
+/*
+ * A reward of a pass as a tall card (reward-card.tsx): the picture, the level's tag on its corner, the name and whose it
+ * is over its dark foot.
+ */
+.wiki-pass-reward {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--aov-sunken);
+  color: var(--aov-text);
+  text-align: left;
+  cursor: pointer;
+  /* An overlay on artwork: a quiet grey inner rim, brighter on hover. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 26%, transparent);
+}
+a.wiki-pass-reward,
+div.wiki-pass-reward {
+  text-decoration: none;
+  cursor: default;
+}
+a.wiki-pass-reward {
+  cursor: pointer;
+}
+.wiki-pass-reward:is(button, a):hover,
+.wiki-pass-reward:is(button, a):focus-visible {
+  box-shadow: inset 0 0 0 1px var(--wiki-edge-bright);
+}
+.wiki-pass-reward-art {
+  display: block;
+  aspect-ratio: 278 / 436;
+}
+.wiki-pass-reward-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A skin the Wiki lacks: its hero's face in the middle of a dark card. */
+.wiki-pass-reward-art[data-face] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26% 8px 0;
+  background: var(--aov-wiki-night);
+}
+.wiki-pass-reward-art[data-face] img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--aov-line-strong);
+}
+.wiki-pass-reward[data-kind="missing"] {
+  box-shadow: none;
+  outline: 1px dashed color-mix(in srgb, var(--wiki-edge) 40%, transparent);
+  outline-offset: -1px;
+}
+.wiki-pass-reward[data-kind="missing"] .wiki-pass-reward-art img {
+  opacity: 0.6;
+  filter: grayscale(0.6);
+}
+/* The level that gives the reward, on the card's upper corner. */
+.wiki-pass-reward-level {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 38px;
+  min-height: 38px;
+}
+.wiki-pass-reward-gap {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  text-align: center;
+}
+.wiki-pass-reward-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 4px;
+  padding: 36px 10px 10px;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 82%) 55%);
+}
+.wiki-pass-reward-caption strong {
+  font: 600 0.875rem/1.1875rem var(--wiki-font-reading);
+  text-wrap: balance;
+}
+.wiki-pass-reward-caption small {
+  font: var(--wiki-type-meta);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-pass-reward-face {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--aov-line-strong);
+}
+
+/* A narrow card has no room for the words under the face: the face sits below the level tag, the dashed frame says the
+   skin is missing. */
+@media (max-width: 899.98px) {
+  .wiki-pass-reward-art[data-face] {
+    padding-top: 48px;
+  }
+  .wiki-pass-reward-art[data-face] img {
+    width: 44px;
+    height: 44px;
+  }
+  .wiki-pass-reward-gap {
+    display: none;
+  }
+}

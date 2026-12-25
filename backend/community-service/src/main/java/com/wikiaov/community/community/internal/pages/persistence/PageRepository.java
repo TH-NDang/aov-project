@@ -22,18 +22,27 @@ import org.springframework.data.jpa.repository.Query;
  */
 public interface PageRepository extends JpaRepository<PageRecord, UUID> {
 
-    /** Native: matches the name and personnel roles inside the jsonb documents. */
+    /**
+     * Pages by kind, personnel role and owner, with a search over the name, short name and code a reader sees, the
+     * published one or, for {@code published} false, the draft. The search is folded and read word by word
+     * ({@code search_rank} of V065): the closest match comes first, then the name with the fewest words, then the
+     * page changed last. Native: matches the personnel roles inside the jsonb documents.
+     */
     @Query(value = """
-        SELECT * FROM community.page p
+        SELECT p.* FROM community.page p
+        CROSS JOIN LATERAL (SELECT tournament.search_rank(tournament.search_key(:query),
+            CASE WHEN :published THEN p.published_search_names ELSE p.search_names END) AS match) m
         WHERE (:kind IS NULL OR kind = :kind) AND (:published = false OR published_content IS NOT NULL)
           AND NOT EXISTS (SELECT 1 FROM tournament.trashed_identity trashed
                           WHERE trashed.kind = p.kind AND trashed.id = p.entity_id)
           AND (:roles = '' OR (kind IN (:individuals) AND jsonb_exists_any(
             (CASE WHEN :published THEN published_content ELSE content END)->'personRoles', string_to_array(:roles, ','))))
-          AND (lower(code) LIKE lower(concat('%', :query, '%')) OR
-            lower((CASE WHEN :published THEN published_content ELSE content END)->>'name') LIKE lower(concat('%', :query, '%')))
+          AND m.match < 6
           AND (:organizationId = '' OR (CASE WHEN :published THEN published_content ELSE content END)->>'organizationId' = :organizationId)
-        ORDER BY updated_at DESC, id
+        ORDER BY m.match,
+                 CASE WHEN :query = '' THEN 0
+                      ELSE tournament.name_words((CASE WHEN :published THEN published_content ELSE content END)->>'name') END,
+                 updated_at DESC, id
         """, countQuery = """
         SELECT count(*) FROM community.page p
         WHERE (:kind IS NULL OR kind = :kind) AND (:published = false OR published_content IS NOT NULL)
@@ -41,8 +50,8 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
                           WHERE trashed.kind = p.kind AND trashed.id = p.entity_id)
           AND (:roles = '' OR (kind IN (:individuals) AND jsonb_exists_any(
             (CASE WHEN :published THEN published_content ELSE content END)->'personRoles', string_to_array(:roles, ','))))
-          AND (lower(code) LIKE lower(concat('%', :query, '%')) OR
-            lower((CASE WHEN :published THEN published_content ELSE content END)->>'name') LIKE lower(concat('%', :query, '%')))
+          AND tournament.search_rank(tournament.search_key(:query),
+            CASE WHEN :published THEN p.published_search_names ELSE p.search_names END) < 6
           AND (:organizationId = '' OR (CASE WHEN :published THEN published_content ELSE content END)->>'organizationId' = :organizationId)
         """, nativeQuery = true)
     Page<PageRecord> search(String kind, Collection<String> individuals, String query, String roles,

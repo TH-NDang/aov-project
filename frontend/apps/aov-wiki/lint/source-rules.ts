@@ -90,6 +90,10 @@ function brandColorDrift(text: string) {
   return [
     ["BRAND_INK", "--aov-brand-wiki-ink"],
     ["BRAND_ACCENT", "--aov-brand-wiki-accent"],
+    ["STREAM_INK", "--aov-stream-snow"],
+    ["STREAM_ACCENT", "--aov-stream-lavender"],
+    ["STREAM_NIGHT", "--aov-stream-night"],
+    ["STREAM_SOFT", "--aov-stream-text-muted"],
   ].flatMap(([constant, token]) => {
     const drawn = text.match(new RegExp(`${constant} = "(#[0-9a-f]{6})"`, "i"))?.[1]
     const declared = tokens.match(new RegExp(`${token}: (#[0-9a-f]{6});`, "i"))?.[1]
@@ -143,7 +147,9 @@ const rules: Rule[] = [
   },
   {
     name: "the drawn pictures use the brand colors of tokens.css",
-    hint: "Set BRAND_INK and BRAND_ACCENT in scripts/share/brand.mts to --aov-brand-wiki-ink and --aov-brand-wiki-accent.",
+    hint:
+      "Set the colors of scripts/share/brand.mts to the tokens named beside them: BRAND_INK and BRAND_ACCENT to " +
+      "--aov-brand-wiki-ink and --aov-brand-wiki-accent, the STREAM_ ones to Stream's dark theme.",
     files: [join(app, "scripts/share/brand.mts")],
     offenders: brandColorDrift,
   },

@@ -3,6 +3,7 @@ import { readPostSubject } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { PageBar } from "../../../components/page-bar"
 import { StreamHead } from "../../../components/stream-head"
+import { homeMeta } from "../../../lib/seo/page-meta"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShell } from "../../../components/stream-shell"
 import { exploreTarget, CHANNELS_PATH } from "../../../lib/people-lists"
@@ -53,13 +54,7 @@ export function CommunityHome() {
         </>
       }
     >
-      <StreamHead
-        title={text("AOV Stream — Giải đấu Liên Quân Mobile", "AOV Stream — Arena of Valor esports")}
-        description={text(
-          "Bài viết và video mới về Liên Quân Mobile từ các kênh chính thức, nhà sáng tạo và cộng đồng.",
-          "New posts and videos about Arena of Valor from the official channels, creators and the community.",
-        )}
-      />
+      <StreamHead {...homeMeta(text)} />
       <div className="cp-container">
         <div className="fh">
           {about ? (

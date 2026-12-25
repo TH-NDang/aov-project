@@ -55,8 +55,8 @@ export interface ShareServerOptions {
   catalogOf: (locale: WikiLocale) => Promise<ShareCatalog>
   /** Every skin by its key. */
   skinsOf: (locale: WikiLocale) => Promise<ReadonlyMap<string, SharedSkin>>
-  /** The published guide of a mode, null for a mode without one. */
-  guideOf: (code: string) => Promise<SharedGuide | null>
+  /** The published guide of a mode in a language, null for a mode without one. */
+  guideOf: (code: string, locale: WikiLocale) => Promise<SharedGuide | null>
   picture: PictureReader
 }
 
@@ -149,7 +149,7 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, skinsOf, guideO
     const [, prefix, file] = url.pathname.slice(SHARED_LINEUP_PATH.length).match(/^\/([a-z]+)\/([^/]+)\.jpg$/) ?? []
     const locale = WIKI_LOCALES.find((row) => row.prefix === prefix)?.locale
     if (!locale || !url.searchParams.has("u")) return end(response, 404)
-    const guide = await guideOf(decodeURIComponent(file!))
+    const guide = await guideOf(decodeURIComponent(file!), locale)
     if (!guide) return end(response, 404)
     const lineup = readSharedLineup(url.search, guide)
     if (!lineup.units.length) return end(response, 404)
@@ -205,7 +205,7 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, skinsOf, guideO
       const drawsOwn = cardLocale(locale) === locale
       const mode = address.internalPath.match(LINEUP_PAGE)?.[1]
       if (mode) {
-        const guide = await guideOf(decodeURIComponent(mode))
+        const guide = await guideOf(decodeURIComponent(mode), locale)
         const lineup = guide && readSharedLineup(url.search, guide)
         if (!lineup?.units.length) return html
         if (drawsOwn) lineupCardOf(lineup, locale, prefix)?.catch(() => {})

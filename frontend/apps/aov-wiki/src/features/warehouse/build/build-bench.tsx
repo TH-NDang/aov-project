@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiText } from "../../../context/wiki-context"
 import { writeBuildItems, type BuildQuery } from "../../../lib/build-address"
 import type { HeroListItem } from "../../../lib/hero-api"
@@ -12,6 +13,8 @@ import { BuildFit } from "./build-fit"
 import { BuildItems } from "./build-items"
 import { nextSlot, placeItem, setIdsOf, type BuildPart } from "./build-model"
 import { BuildOverview } from "./build-overview"
+import { carryBuildPath } from "./build-path"
+import { BuildPathList } from "./build-path-list"
 import { BuildSpell } from "./build-spell"
 import { BuildStats, type BuildStatsReading } from "./build-stats"
 import { BuildStatsBar } from "./build-stats-bar"
@@ -25,8 +28,8 @@ export type BuildChange = Partial<Record<keyof BuildQuery | "part", string | nul
 const STATS_BESIDE = "(min-width: 1180px)"
 
 /**
- * Where a build is made: the board of its parts, the editor of the open one under it, and the hero's stats with the
- * build on in sight all along, beside the board or in the bar at the foot of the screen.
+ * Where a build is made: the board of its parts, the editor of the open one under it, and what comes of it, the hero's
+ * stats with the build on and its active items, beside the board or behind the bar at the foot of the screen.
  */
 export function BuildBench({
   hero,
@@ -49,6 +52,8 @@ export function BuildBench({
   const panel = useRef<HTMLElement>(null)
   // The item slot the shop fills; a build opened from a link starts at its first free one.
   const [slot, setSlot] = useState(() => Math.max(0, items.indexOf(null)))
+  // The items panel shows the order they are bought in, in place of the shop.
+  const [ordering, setOrdering] = useState(false)
   // The item of the shop the reader points at.
   const [tried, setTried] = useState<string | null>(null)
   const loadout = useLoadout({ hero, slots: query.slots, catalog })
@@ -83,21 +88,28 @@ export function BuildBench({
 
   function pickSlot(at: number) {
     setSlot(at)
+    setOrdering(false)
     openPart("items")
   }
+
+  /** The items with one slot changed, and the reader's own buying path brought along. */
+  const changed = (next: (string | null)[]) => ({
+    items: writeBuildItems(next),
+    path: carryBuildPath(query.path, items, next, catalog.pathItem),
+  })
 
   function put(code: string) {
     const placed = placeItem(items, code, slot)
     setTried(null)
     setSlot(nextSlot(placed.items, slot))
-    onChange({ items: writeBuildItems(placed.items) })
+    onChange(changed(placed.items))
   }
 
   /** Empties a slot and leaves the shop open on it, so its next item is one press away. */
   function remove(at: number) {
     setTried(null)
     setSlot(at)
-    onChange({ items: writeBuildItems(items.map((code, other) => (other === at ? null : code))), part: null })
+    onChange({ ...changed(items.map((code, other) => (other === at ? null : code))), part: null })
   }
 
   return (
@@ -113,35 +125,56 @@ export function BuildBench({
           onRemove={remove}
           catalog={catalog}
         />
-        <BuildActives items={items} catalog={catalog} folded={!wide} />
         <BuildFit hero={hero} query={query} items={items} catalog={catalog} />
         <section
           ref={panel}
           id={BUILD_PANEL_ID}
           className="wiki-build-panel"
           data-part={part}
+          data-peek-group={part === "spell" ? "" : undefined}
           aria-label={text(...PART_NAMES[part])}
         >
           {part === "items" ? (
-            <BuildItems items={items} slot={slot} catalog={catalog} onPut={put} onTry={setTried} />
+            <>
+              <div className="wiki-build-items-tabs">
+                <button type="button" aria-pressed={!ordering} onClick={() => setOrdering(false)}>
+                  {text("Chọn đồ", "Items")}
+                </button>
+                <button type="button" aria-pressed={ordering} onClick={() => setOrdering(true)}>
+                  {text("Lộ trình", "Build path")}
+                </button>
+                {ordering && query.path !== null && (
+                  <button type="button" data-reset="" onClick={() => onChange({ path: null })}>
+                    <WikiIcon name="reset" size={14} />
+                    {text("Mặc định", "Usual")}
+                  </button>
+                )}
+              </div>
+              {ordering ? (
+                <BuildPathList
+                  items={items}
+                  value={query.path}
+                  catalog={catalog}
+                  onChange={({ items: next, path }) => onChange({ items: writeBuildItems(next), path })}
+                />
+              ) : (
+                <BuildItems items={items} slot={slot} catalog={catalog} onPut={put} onTry={setTried} />
+              )}
+            </>
           ) : part === "enchantments" ? (
-            <BuildEnchantments
-              entries={catalog.enchantmentEntries}
-              groups={catalog.branches}
-              value={query.set}
-              onChange={(set) => onChange({ set })}
-            />
+            <BuildEnchantments catalog={catalog} value={query.set} onChange={(set) => onChange({ set })} />
           ) : part === "arcana" ? (
-            <BuildArcana
-              entries={catalog.arcanaEntries}
-              value={query.slots}
-              onChange={(slots) => onChange({ slots })}
-            />
+            <BuildArcana catalog={catalog} value={query.slots} onChange={(slots) => onChange({ slots })} />
           ) : part === "spell" ? (
             <BuildSpell value={query.spell} catalog={catalog} onChange={(spell) => onChange({ spell })} />
           ) : (
             <>
-              {!beside && <BuildStats {...reading} catalog={catalog} />}
+              {!beside && (
+                <>
+                  <BuildStats {...reading} catalog={catalog} />
+                  <BuildActives items={items} catalog={catalog} />
+                </>
+              )}
               <BuildOverview query={query} items={items} catalog={catalog} onEdit={openPart} />
             </>
           )}
@@ -149,10 +182,13 @@ export function BuildBench({
       </div>
       {beside ? (
         <aside className="wiki-build-bench-stats" data-under-header>
-          <BuildStats {...reading} catalog={catalog} />
+          <div>
+            <BuildStats {...reading} catalog={catalog} />
+          </div>
+          <BuildActives items={items} catalog={catalog} />
         </aside>
       ) : (
-        part !== "overview" && <BuildStatsBar {...reading} catalog={catalog} />
+        part !== "overview" && <BuildStatsBar {...reading} items={items} catalog={catalog} />
       )}
     </div>
   )

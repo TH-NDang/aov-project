@@ -7,8 +7,8 @@ export interface Point {
   text: string
 }
 
-/** A line longer than this is read as its sentences, a point each. */
-const LONG = 120
+/** A line longer than this is read as its sentences, a point each. A Chinese character says as much as two letters. */
+const isLong = (line: string) => line.length > (/\p{Script=Han}/u.test(line) ? 60 : 120)
 /** The longest name before a colon; more than that is a sentence with a colon in it. */
 const LABEL = 40
 
@@ -16,20 +16,29 @@ const LABEL = 40
 export function pointsOf(body: string | null | undefined): Point[] {
   const lines = (body ?? "").split("\n").map((line) => line.replace(/^\s*[-•]\s*/, "").trim())
   return lines.filter(Boolean).flatMap((line) => {
-    const colon = line.indexOf(": ")
+    // Chinese writes a wide colon and no space after it.
+    const colon = line.search(/: |：/)
     const named = colon > 0 && colon <= LABEL && !line.slice(0, colon).includes(". ")
     const label = named ? line.slice(0, colon) : null
-    const said = named ? line.slice(colon + 2) : line
-    if (said.length <= LONG) return [{ label, text: said }]
-    // A full stop ends a sentence only before a capital, so "2.5" and shortened words stay whole.
-    const sentences = said.split(/(?<=[.!?])\s+(?=\p{Lu})/u)
+    const said = named ? line.slice(colon + (line[colon] === "：" ? 1 : 2)) : line
+    if (!isLong(said)) return [{ label, text: said }]
+    // A full stop ends a sentence only before a capital, so "2.5" and shortened words stay whole. A Chinese one always
+    // does; Thai has none, and its sentences stay on one line.
+    const sentences = said.split(/(?<=[.!?])\s+(?=\p{Lu})|(?<=[。！？])(?=.)/u)
     return sentences.map((text, index) => ({ label: index ? null : label, text }))
   })
 }
 
 /** A number of the game with its sign, its range and the unit after it. */
-const NUMBER =
-  /(?:(?:(?:phút|giây)(?: thứ)?|cấp|minute|level)\s)?[+−-]?\d+(?:[.,:]\d+)*(?:\s?[-–]\s?\d+(?:[.,]\d+)*)?(?:\s?%|\s(?:giây|phút|vàng|lần|đợt|máu|năng lượng|đường|seconds?|minutes?|gold|times|waves?|health|mana)(?!\p{L}))?/giu
+const NUMBER = new RegExp(
+  // vi-only: the words the game's own texts write around a number, in each language
+  "(?:(?:(?:phút|giây)(?: thứ)?|cấp|minute|level|นาทีที่|วินาทีที่|เลเวล)\\s|(?:menit|detik) ke-|第\\s?)?" +
+    "[+−-]?\\d+(?:[.,:]\\d+)*(?:\\s?[-–]\\s?\\d+(?:[.,]\\d+)*)?(?:\\s?%|\\s(?:" +
+    // vi-only: the same, after the number
+    "giây|phút|vàng|lần|đợt|máu|năng lượng|đường|seconds?|minutes?|gold|times|waves?|health|mana" +
+    "|detik|menit|kali|gelombang|HP)(?!\\p{L})|\\s?(?:分鐘|秒|次|波|級|วินาที|นาที|ครั้ง|เวฟ|ทอง))?",
+  "giu",
+)
 
 /** A text in runs, those that carry a number apart, so the eye finds them first. */
 export function runsOf(text: string): { text: string; strong: boolean }[] {

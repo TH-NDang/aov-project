@@ -3,9 +3,9 @@ import { test } from "node:test"
 import type { EntityReference } from "@aov/ui/lib/entity-rich-text"
 import type { BuildReferences } from "../src/features/builds/build-references"
 import type { BuildDraft } from "../src/features/builds/builds-model"
-import { button, click, render, waitFor, withDom } from "./fixtures/dom"
+import { button, click, QuietResizeObserver, render, waitFor, withDom } from "./fixtures/dom"
 
-withDom()
+withDom({ globals: () => ({ ResizeObserver: QuietResizeObserver }) })
 
 const { BuildArcanaPage } = await import("../src/features/builds/build-arcana-page")
 const { BuildPieces } = await import("../src/features/builds/build-pieces")

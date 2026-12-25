@@ -2517,9 +2517,11 @@ thành từng dòng khi hiển thị. Chỉ cách trình bày thay đổi: chữ
   hai phần có tên cạnh nhau (như đánh gần và đánh xa) thì mọi dòng ngang hàng.
 - Tên đứng trước dấu hai chấm in đậm. Ở nội tại, chữ “Nội tại:” đầu mô tả không hiện lại vì tên mục đã nói.
 - Số liệu in đậm, phần trong ngoặc mờ đi; ngoặc game đã tô màu và ngoặc cộng thêm vào con số giữ như cũ.
+- Game thường viết chữ dính vào dấu phần trăm (“+86%Công phép”, có ở hầu hết tướng). Khi hiển thị có thêm khoảng trắng ở
+  đó, trừ chữ Trung và chữ Thái; dữ liệu lưu vẫn như game.
 - Mô tả tự chia khối (`<note>`, `<info>`, `<example>`) hiện như người viết đã trình bày.
-- Quy tắc nằm ở `frontend/packages/ui/src/lib/skill-text.ts`, dùng chung cho Wiki và Admin, đọc được chữ Việt và Anh.
-  Ngôn ngữ khác vẫn tách dòng, nhưng mọi dòng ngang hàng cho tới khi thêm từ chỉ điều kiện của ngôn ngữ đó.
+- Quy tắc nằm ở `frontend/packages/ui/src/lib/skill-text.ts`, dùng chung cho Wiki và Admin, đọc được chữ Việt,
+  Anh, Trung, Thái và Indonesia. Tiếng Thái không có dấu chấm câu, nên bản dịch tiếng Thái phải tự xuống dòng ở mỗi ý.
 
 ### Lỗi chữ của chính game trong mô tả kỹ năng (25/12/2026)
 
@@ -2653,8 +2655,12 @@ tiết Cờ Liên quân và phần tương tác đội hình. Quyết định v�
 - `guideKind = AUTO_CHESS` chỉ được đặt cho chế độ có cẩm nang Cờ Liên quân; Wiki chỉ hiện cẩm nang khi cẩm
   nang đã xuất bản.
 - Luồng nháp/xuất bản theo mục 9: tối đa một nháp mở mỗi chế độ, `expectedVersion` cho mọi thao tác ghi,
-  bản xuất bản bất biến, tạo nháp mới từ bản xuất bản gần nhất, audit cùng transaction. Nội dung hiện chỉ có
-  tiếng Việt và trả `contentLocale = vi-VN`.
+  bản xuất bản bất biến, tạo nháp mới từ bản xuất bản gần nhất, audit cùng transaction.
+- Nội dung viết bằng tiếng Việt và dịch được sang mọi ngôn ngữ của Wiki (25/12/2026, ADR-086). Bản dịch nằm trong
+  `translations` của chính tài liệu (chế độ, cẩm nang, bản đồ), theo câu tiếng Việt: câu tiếng Việt đổi thì bản dịch
+  của nó hết hiệu lực. Người đọc thấy ngôn ngữ đang chọn, không có thì tiếng Anh, không có nữa thì tiếng Việt;
+  `contentLocale` là ngôn ngữ của mô tả ngắn, không có mô tả thì của tên. Trang chưa có chữ của ngôn ngữ mình không
+  cho Google đọc (ADR-084).
 
 ### Cẩm nang Cờ Liên quân
 
@@ -2663,7 +2669,9 @@ Một revision cẩm nang là ảnh chụp toàn bộ Bách khoa tại một th�
 - Thông tin chung: tên phiên bản (ví dụ “Bách khoa 08/11/2026”), ngày quan sát, mô tả, các mục luật cơ bản
   (nhóm, tiêu đề, nội dung; dòng bắt đầu bằng “- ” là gạch đầu dòng).
 - Phe/Nghề (`traits`): mã, loại `FACTION` (game gọi “Phe”) hoặc `CLASS` (game gọi “Nghề”), tên, mô tả, icon,
-  các mốc kích hoạt `{count, effect}` tăng dần, ghi chú biên tập.
+  các mốc kích hoạt `{count, effect}` tăng dần, ghi chú biên tập. Game Việt Nam xếp Đấu sĩ, Đỡ đòn, Phù thủy… vào
+  “Phe”; game ở các nơi khác gọi nhóm đó là lớp nhân vật. Vì vậy Wiki ngoài tiếng Việt ghi `FACTION` là "Class" và
+  `CLASS` là "Faction" (25/12/2026).
 - Quân cờ (`units`): mã, tên, giá 1–6 vàng, 0–3 mã Phe/Nghề (game có quân không thuộc Phe/Nghề nào), ảnh,
   liên kết tướng tùy chọn, chiêu (tên, mô tả, icon, nhãn giá trị và 3 giá trị theo sao), chỉ số theo 1/2/3 sao
   (máu, công vật lý, giáp, giáp phép), cờ

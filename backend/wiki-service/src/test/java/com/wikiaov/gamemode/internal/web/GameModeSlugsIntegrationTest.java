@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Per-locale public slugs of game modes (V093): the code in Vietnamese, nothing else until an editor sets it. */
+/** Per-locale public slugs of game modes (V093): the code in Vietnamese, the English name once a mode has one. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import({TestcontainersConfiguration.class, SeaweedFsTestConfiguration.class})
@@ -82,6 +82,31 @@ class GameModeSlugsIntegrationTest {
         var view = send(get(ADMIN + "/" + id + "/slugs"), null, publisher(), 200);
         assertThat((List<Map<String, Object>>) view.get("entries")).extracting(entry -> entry.get("locale"),
                 entry -> entry.get("current")).containsExactly(tuple("vi-VN", "co-lien-quan"), tuple("en-US", null));
+    }
+
+    @Test
+    void anEnglishNameGivesTheModeItsEnglishSlug() throws Exception {
+        var draft = create("co-lien-quan");
+        UUID id = UUID.fromString(draft.get("id").toString());
+
+        publish(draft, """
+                {"Cờ Liên quân": {"en-US": "Carano Chess"}}
+                """);
+
+        assertThat(slugRows(id)).containsExactlyInAnyOrder(List.of("vi-VN", "co-lien-quan", true),
+                List.of("en-US", "carano-chess", true));
+    }
+
+    @Test
+    void anEnglishNameThatRepeatsTheVietnameseOneGivesNoSlug() throws Exception {
+        var draft = create("co-lien-quan");
+
+        publish(draft, """
+                {"Cờ Liên quân": {"en-US": "Cờ Liên quân"}}
+                """);
+
+        assertThat(slugRows(UUID.fromString(draft.get("id").toString())))
+                .containsExactly(List.of("vi-VN", "co-lien-quan", true));
     }
 
     @Test
@@ -151,6 +176,10 @@ class GameModeSlugsIntegrationTest {
     }
 
     private void publish(Map<String, Object> mode) throws Exception {
+        publish(mode, "{}");
+    }
+
+    private void publish(Map<String, Object> mode, String translations) throws Exception {
         String draft = ((Map<String, Object>) mode.get("revision")).get("id").toString();
         String path = ADMIN + "/" + mode.get("id") + "/drafts/" + draft;
         send(put(path), json.readValue("""
@@ -158,8 +187,9 @@ class GameModeSlugsIntegrationTest {
                  "playersLabel": "8 người", "duration": {"minMinutes": 20, "maxMinutes": 30},
                  "availability": {"status": "LIMITED", "gameLabel": null}, "guideKind": "NONE",
                  "rules": [{"group": "Quy trình cơ bản", "title": "Lối chơi",
-                            "body": "- Hạng 1~4 tính là thắng"}]}}
-                """, Map.class), editor(), 200);
+                            "body": "- Hạng 1~4 tính là thắng"}],
+                 "translations": %s}}
+                """.formatted(translations), Map.class), editor(), 200);
         send(post(path + "/publish"), Map.of("expectedVersion", 2), publisher(), 200);
     }
 

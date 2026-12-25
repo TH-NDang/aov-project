@@ -37,24 +37,33 @@ export function ModeHeroes({ heroes }: { heroes: ModeHero[] }) {
   )
 }
 
+/** The heroes of the library by their code, with their names in the reader's language. */
+function useKnownHeroes() {
+  const catalog = useQuery(heroCatalogQuery(useWikiContext())).data?.items
+  return useMemo(() => new Map<string, HeroListItem>(catalog?.map((hero) => [hero.code, hero])), [catalog])
+}
+
 function NotedHeroes({ heroes }: { heroes: ModeHero[] }) {
   const { href } = useWikiContext()
+  const known = useKnownHeroes()
   return (
     <ul className="wiki-mode-hero-list">
-      {heroes.map((hero) => (
-        <li key={hero.name}>
-          {hero.heroCode ? <Link to={href(`/hero/${hero.heroCode}`)}>{hero.name}</Link> : <span>{hero.name}</span>}
-          {hero.note && <small>{hero.note}</small>}
-        </li>
-      ))}
+      {heroes.map((hero) => {
+        const name = (hero.heroCode && known.get(hero.heroCode)?.name) || hero.name
+        return (
+          <li key={hero.name}>
+            {hero.heroCode ? <Link to={href(`/hero/${hero.heroCode}`)}>{name}</Link> : <span>{name}</span>}
+            {hero.note && <small>{hero.note}</small>}
+          </li>
+        )
+      })}
     </ul>
   )
 }
 
 /** Each hero's face opens its page; one the library does not hold keeps its name. */
 function HeroFaces({ heroes }: { heroes: ModeHero[] }) {
-  const catalog = useQuery(heroCatalogQuery(useWikiContext())).data?.items
-  const known = useMemo(() => new Map<string, HeroListItem>(catalog?.map((hero) => [hero.code, hero])), [catalog])
+  const known = useKnownHeroes()
   return (
     <ul className="wiki-mode-hero-faces">
       {heroes.map((hero) => {

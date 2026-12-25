@@ -1,4 +1,5 @@
 import type { RichTextSettings } from "@aov/ui/lib/entity-rich-text"
+import type { ModeTranslations } from "@aov/ui/lib/game-mode"
 import type { WarehouseContent, WarehouseTranslation } from "@aov/ui/lib/warehouse-content"
 import type { Content, HeroNotes, Section } from "@/lib/hero-types"
 import type { TypedText } from "./typed-texts"
@@ -138,6 +139,22 @@ export function armoryContent<C extends WarehouseContent>(content: C, texts: rea
     (state, text) => ({ ...state, translations: put(state.translations, text) }),
   )
   return { ...content, translations, states }
+}
+
+const holds = (value: unknown, text: string): boolean =>
+  typeof value === "string"
+    ? value.trim() === text
+    : !!value && typeof value === "object" && Object.values(value).some((part) => holds(part, text))
+
+/** A mode, its guide or its map with the texts in it, each beside the Vietnamese text it says in another language. */
+export function modeContent<C extends { translations?: ModeTranslations }>(content: C, texts: readonly TypedText[]): C {
+  const translations = { ...content.translations }
+  for (const { entry, locale, field, text } of texts) {
+    const source = entry.fields.find(({ key }) => key === field)?.source ?? ""
+    if (!holds({ ...content, translations: undefined }, source)) throw missingPart()
+    translations[source] = { ...translations[source], [locale]: text.trim() }
+  }
+  return { ...content, translations }
 }
 
 /** The shared terms with the texts in them. */

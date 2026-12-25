@@ -2,6 +2,7 @@
 // `node --test`.
 
 import type { HeroLane } from "../components/hero-marks"
+import type { ModeTranslations } from "./game-mode"
 
 export type Side = "BLUE" | "RED"
 export type Category = "STRUCTURE" | "MINION" | "MONSTER" | "EPIC" | "MECHANIC"
@@ -186,6 +187,8 @@ export interface MapContent {
   terrain: MapTerrain[]
   /** The ground in three dimensions; without it, or where it cannot be drawn, the terrain is. */
   relief?: MapRelief | null
+  /** Only Admin reads them: readers get the map in their language. */
+  translations?: ModeTranslations
 }
 
 export const CATEGORIES: readonly Category[] = ["STRUCTURE", "MINION", "MONSTER", "EPIC", "MECHANIC"]

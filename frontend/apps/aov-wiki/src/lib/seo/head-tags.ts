@@ -1,5 +1,6 @@
 import { hreflangOf } from "@aov/ui/lib/wiki-routes"
 import { LOGO_IMAGE, SITE_NAME, type PageMeta } from "./page-meta.ts"
+import { escapeHtml } from "./static-html.ts"
 
 export interface HeadTag {
   tag: "meta" | "link" | "script"
@@ -11,12 +12,12 @@ export interface HeadTag {
 /**
  * The Wiki is served at the root of the origin, so this file also speaks for the apps beside it: Admin and the
  * identity provider stay out, while Stream stays open. /api/ and /media/ stay open too: Google renders pages with
- * JavaScript and treats a page whose data it may not fetch as empty. A build without a public address is not the
- * real site, so nothing of it should be crawled.
+ * JavaScript and treats a page whose data it may not fetch as empty. Stream writes its own sitemap under /stream/
+ * (ADR-062). A build without a public address is not the real site, so nothing of it should be crawled.
  */
 export function renderRobots(siteUrl: string | null) {
   return siteUrl
-    ? `User-agent: *\nAllow: /\nDisallow: /auth/\nDisallow: /admin/\nDisallow: /idp/\n\nSitemap: ${siteUrl}/sitemap.xml\n`
+    ? `User-agent: *\nAllow: /\nDisallow: /auth/\nDisallow: /admin/\nDisallow: /idp/\n\nSitemap: ${siteUrl}/sitemap.xml\nSitemap: ${siteUrl}/stream/sitemap.xml\n`
     : "User-agent: *\nDisallow: /\n"
 }
 
@@ -46,6 +47,13 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
   if (!siteUrl || meta.noindex) return null
   const canonical = `${siteUrl}${meta.path}`
   const organization = { "@id": `${siteUrl}/#organization` }
+  const publisher = {
+    "@type": "Organization",
+    ...organization,
+    name: SITE_NAME,
+    url: `${siteUrl}/`,
+    logo: absoluteUrl(LOGO_IMAGE, siteUrl),
+  }
   const graph: Record<string, unknown>[] = []
   if (meta.home)
     graph.push(
@@ -95,8 +103,9 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
       inLanguage: meta.locale,
       mainEntityOfPage: canonical,
       ...(image ? { image } : {}),
-      author: organization,
-      publisher: organization,
+      // Named in full: an article read on its own must say who wrote and published it, not only point elsewhere.
+      author: publisher,
+      publisher,
     })
   }
   if (!graph.length) return null
@@ -123,7 +132,8 @@ function alternateTags(meta: PageMeta, siteUrl: string): HeadTag[] {
 
 /** One list for the static pages and for the browser, so the two cannot describe a page differently. */
 export function headTags(meta: PageMeta, siteUrl: string | null): HeadTag[] {
-  const canonical = siteUrl && `${siteUrl}${meta.path}`
+  // The app shell stands for many addresses, so it names none: a preview takes the address that was shared.
+  const canonical = siteUrl && meta.path ? `${siteUrl}${meta.path}` : null
   // Without a public address nothing here could be canonical, so such a build must never be indexed.
   const hidden = meta.noindex || !siteUrl
   const tags: HeadTag[] = [
@@ -156,6 +166,21 @@ export function headTags(meta: PageMeta, siteUrl: string | null): HeadTag[] {
   const data = structuredData(meta, siteUrl)
   if (data) tags.push({ tag: "script", attrs: { type: "application/ld+json" }, text: data })
   return tags
+}
+
+/** The tags of a page as HTML for a static file; `data-seo` lets the app replace them once it describes the page. */
+export function renderHeadTags(meta: PageMeta, siteUrl: string | null) {
+  return headTags(meta, siteUrl)
+    .map(({ tag, attrs, text }) => {
+      const attributes = Object.entries(attrs)
+        .map(([name, value]) => `${name}="${escapeHtml(value)}"`)
+        .join(" ")
+      // structuredData has already made the text safe inside a script tag.
+      return text === undefined
+        ? `<${tag} data-seo ${attributes} />`
+        : `<${tag} data-seo ${attributes}>${text}</${tag}>`
+    })
+    .join("\n    ")
 }
 
 /**

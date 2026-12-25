@@ -3899,7 +3899,10 @@ POST `/api/wiki/v1/admin/videos/import`
 
 ## Chế độ chơi và Cờ Liên quân (ADR-023)
 
-Nội dung trả `contentLocale: "vi-VN"`. Ảnh trả dạng `{assetId, url, width, height, credits}` chỉ khi asset dùng
+Từ 25/12/2026 (ADR-086), các GET công khai trả danh sách, chi tiết, bản đồ và cẩm nang nhận `locale` (mặc định
+`vi-VN`). Mỗi câu trả về bằng ngôn ngữ được hỏi, không có thì `en-US`, không có nữa thì tiếng Việt. `contentLocale` là
+ngôn ngữ của câu giới thiệu (`summary`, không có thì `name`), nên khác `locale` nghĩa là tài liệu chưa được dịch. Phần
+`translations` của tài liệu không có trong phản hồi công khai. Ảnh trả dạng `{assetId, url, width, height, credits}` chỉ khi asset dùng
 được; asset thiếu hoặc chưa sẵn sàng bị bỏ qua thay vì lỗi. Mã lỗi thuộc `GameModeErrorCode`:
 404 `GAME_MODE_NOT_FOUND`, 404 `GAME_MODE_REVISION_NOT_FOUND`, 404 `GAME_MODE_GUIDE_NOT_FOUND`,
 404 `GAME_MODE_MAP_NOT_FOUND`, 404 `GAME_MODE_LINEUP_NOT_FOUND`, 409 `GAME_MODE_CONFLICT`, 409 `GAME_MODE_CODE_TAKEN`,
@@ -3909,9 +3912,9 @@ Nội dung trả `contentLocale: "vi-VN"`. Ảnh trả dạng `{assetId, url, wi
 ### Public
 
 GET `/api/wiki/v1/game-modes`
-- Không có query. Trả `{items: [GameModeCard]}` của các chế độ đã xuất bản, sắp theo nhóm (`PVP` trước) rồi
+- Query `locale`. Trả `{items: [GameModeCard]}` của các chế độ đã xuất bản, sắp theo nhóm (`PVP` trước) rồi
   thứ tự hiển thị. Card gồm `code`, `name`, `group`, `summary`, `playersLabel`, `duration`, `availability`,
-  `art`, `hasGuide`, `hasMap`.
+  `art`, `hasGuide`, `hasMap`, `contentLocale` của riêng chế độ đó.
 
 GET `/api/wiki/v1/game-modes/{code}`
 - Trả chế độ đã xuất bản: `id` (09/12/2026, dùng để đọc video của chế độ) + card + `rules`, `heroes`,
@@ -3990,6 +3993,10 @@ Mọi thao tác ghi có `expectedVersion` trừ tạo mới và xếp thứ tự
 - POST `/api/wiki/v1/admin/game-modes/{id}/drafts` — body `{changeNote}`; tạo nháp từ bản xuất bản gần nhất;
   409 nếu đã có nháp mở.
 - PUT `/api/wiki/v1/admin/game-modes/{id}/drafts/{revisionId}` — body `{expectedVersion, content, changeNote}`.
+  `content.translations` (25/12/2026, ADR-086) là `{"<câu tiếng Việt>": {"en-US": "…", "zh-TW": "…"}}`: tối đa 5.000 câu, mỗi
+  bản dịch 8.000 ký tự; câu tiếng Việt viết đúng như trong tài liệu, bỏ khoảng trắng đầu cuối. Bỏ trống trường này là xóa mọi
+  bản dịch, nên trình sửa gửi lại phần đang có. `INVALID_LOCALE` khi mã ngôn ngữ sai hoặc là `vi-VN`. Cẩm nang và bản đồ dùng
+  cùng dạng.
 - POST `/api/wiki/v1/admin/game-modes/{id}/drafts/{revisionId}/publish` và `/discard` — body
   `{expectedVersion, changeNote}`.
 - Cẩm nang Cờ Liên quân dùng cùng bộ endpoint dưới `/api/wiki/v1/admin/game-modes/{id}/auto-chess`
@@ -4693,7 +4700,11 @@ GET `/admin/translation-coverage`
     bản nào khác. Danh sách `GET /admin/skins` chọn cùng cách.
   - `TERM`: thuật ngữ `kind = term` của cấu hình tham chiếu, theo `display_order`. Cấu hình không có revision nên
     `revisionId` là `null`; `ownerCode` là `reference_key`.
-  - Bản nháp không được đếm: bản dịch được tính khi đã xuất bản. Chế độ chơi chưa có bản dịch nên chưa có mặt.
+  - `GAME_MODE` (25/12/2026, ADR-086): chữ của chế độ đã xuất bản, của cẩm nang và bản đồ đã xuất bản. Mỗi phần của tài liệu
+    là một mục: `ownerId` và `ownerCode` là chế độ; `partKey` là `null` với tên và mô tả của chế độ, `rules[2]`,
+    `specialItems[14]`, rồi `auto-chess`, `auto-chess/units[3]`, `map`, `map/objects[2]`. `key` của trường là chỗ của câu
+    trong phần đó, như `body` hay `tiers[1].effect`. Câu lặp lại trong một tài liệu chỉ có mặt ở chỗ đầu tiên.
+  - Bản nháp không được đếm: bản dịch được tính khi đã xuất bản.
 - `name` là tên tiếng Việt, không có thì tên tiếng Anh, không có nữa thì mã. `revisionId` là revision đã đọc, để Admin mở
   đúng trình sửa.
 - `fields`: `[{key, source, written, copied}]`, theo thứ tự trình sửa hiển thị. Trường không ngôn ngữ nào có chữ bị bỏ

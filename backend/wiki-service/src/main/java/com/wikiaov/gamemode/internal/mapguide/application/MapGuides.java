@@ -4,13 +4,13 @@ import com.wikiaov.gamemode.internal.application.GameModeCommands.Mutation;
 import com.wikiaov.gamemode.internal.application.GameModeErrorCode;
 import com.wikiaov.gamemode.internal.application.GameModeImages;
 import com.wikiaov.gamemode.internal.application.RevisionWorkflow;
-import com.wikiaov.gamemode.internal.application.response.GameModeViews;
 import com.wikiaov.gamemode.internal.application.response.GameModeViews.AdminMap;
 import com.wikiaov.gamemode.internal.application.response.GameModeViews.PublicMap;
 import com.wikiaov.gamemode.internal.application.response.GameModeViews.Revision;
 import com.wikiaov.gamemode.internal.catalog.application.GameModeCatalog;
 import com.wikiaov.gamemode.internal.catalog.persistence.entity.GameMode;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent;
+import com.wikiaov.gamemode.internal.domain.ModeTexts;
 import com.wikiaov.gamemode.internal.mapguide.domain.MapGuideContentRules;
 import com.wikiaov.gamemode.internal.mapguide.persistence.MapGuideRevisionRepository;
 import com.wikiaov.gamemode.internal.mapguide.persistence.entity.MapGuideRevision;
@@ -131,6 +131,7 @@ public class MapGuides {
         workflow.rejectInvalid(MapGuideContentRules.validate(content));
         workflow.rejectIncomplete(MapGuideContentRules.missingFields(content));
         images.requirePublishable(expectedImages(content));
+        draft.setContent(ModeTexts.withoutLeftovers(content));
 
         long before = draft.getVersion();
         workflow.publish(draft, input.changeNote());
@@ -155,14 +156,16 @@ public class MapGuides {
 
     /** The published map of a published mode. */
     @Transactional(readOnly = true)
-    public PublicMap published(String modeCode) {
+    public PublicMap published(String modeCode, String locale) {
         var mode = catalog.requireModeByCode(modeCode);
         var modeRevision = catalog.latestPublished(mode.getId()).orElseThrow(MapGuides::mapNotFound);
         var revision = latestPublished(mode.getId()).orElseThrow(MapGuides::mapNotFound);
         var content = revision.getContent();
 
-        return new PublicMap(mode.getCode(), modeRevision.getContent().name(), GameModeViews.CONTENT_LOCALE,
-                revision.getId(), revision.getPublishedAt(), content,
+        var modeContent = modeRevision.getContent();
+        return new PublicMap(mode.getCode(), ModeTexts.reader(modeContent, locale).apply(modeContent.name()),
+                ModeTexts.localeOf(content, locale), revision.getId(), revision.getPublishedAt(),
+                ModeTexts.inLocale(content, locale),
                 images.hydrate(MapGuideContentRules.assets(content)));
     }
 

@@ -3,7 +3,7 @@ import { MODE_PARAMS, readParam, writeParam } from "../../lib/search-params"
 import { useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { useWikiText } from "../../context/wiki-context"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { CatalogHeading } from "../../layout/catalog-heading"
 import { modeCardsQuery, type ModeCard } from "./mode-api"
 import { ModeLead } from "./mode-lead"
@@ -32,10 +32,11 @@ const NO_MODES: ModeCard[] = []
  */
 export function ModesPage() {
   const text = useWikiText()
+  const { locale } = useWikiContext()
   const wide = usePageLayout() === "wide"
   const [params, setParams] = useSearchParams()
   const filter = (FILTERS.find((item) => item.key === readParam(params, MODE_PARAMS.filter))?.key ?? "all") as Filter
-  const modes = useQuery(modeCardsQuery())
+  const modes = useQuery(modeCardsQuery(locale))
   const all = modes.data?.items ?? NO_MODES
 
   const visible = useMemo(() => {

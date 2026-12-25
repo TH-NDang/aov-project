@@ -17,6 +17,8 @@ VITE_WIKI_URL=https://wiki.example.com WIKI_API_TARGET=https://api-noi-bo pnpm p
 - `VITE_WIKI_URL`: origin công khai, không có đường dẫn. Hai bước phải dùng cùng một giá trị. Thiếu biến này thì bản
   build chặn crawler và gắn `noindex`, còn `pnpm prerender` từ chối chạy.
 - `WIKI_API_TARGET`: gốc của wiki-service, mặc định `http://localhost:8080`.
+- `COMMUNITY_API_TARGET`: gốc của community-service, để đọc tên từng Sổ sứ mệnh từ tiêu đề video chính thức. Thiếu biến này
+  hoặc service không trả lời thì trang của sổ gọi theo số ("Sổ sứ mệnh 95"), các trang khác không đổi.
 - Bước 2 chạy lại được mà không cần build lại. Nội dung mới xuất bản chỉ có trang tĩnh sau lần chạy kế tiếp.
 - Bước 2 đọc API lần lượt cho từng ngôn ngữ của Wiki (vi-VN rồi en-US) và đọc bảng slug `/slugs` một lần; bản lên đồ
   không có ngôn ngữ nên chỉ đọc một lần cho mỗi tướng.
@@ -101,6 +103,9 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
   `tokens.css` (`scripts/share/brand.mts`). Đổi tên hay logo chỉ sửa hai file đó; `pnpm lint` báo nếu `index.html`
   hoặc `wiki.css` còn tên file logo cũ, hay màu trong `brand.mts` lệch `tokens.css`. Địa chỉ ảnh trang bị có tên và
   logo trong mã băm `v=`, nên app chat lấy ảnh mới.
+- Mỗi Sổ sứ mệnh có trang riêng `/vi/so-su-menh/<số>` với tên sổ, ngày, các trang phục kèm tướng và ảnh của trang phục giá
+  trị nhất, hoặc của tướng khi cấp cao nhất tặng tướng (`battlePassMeta`, dữ liệu qua `passMetaSource` trong `src/lib/battle-pass-meta.ts`). Nút chia sẻ cạnh tên sổ luôn
+  đưa địa chỉ này, kể cả khi đang mở `/vi/so-su-menh`.
 - Link tới một build có xem trước riêng: service `share-cards` (`scripts/share-server.mts`, ADR-066) thay thẻ mô tả của trang
   Build bằng tên từng món và vẽ ảnh `/share/build/<ngôn ngữ>/<tướng>.jpg`. Chữ và luật đọc build nằm ở
   `features/warehouse/build/shared-build.ts`, bố cục ảnh ở `scripts/share/draw-build.mts`. Chạy thử:

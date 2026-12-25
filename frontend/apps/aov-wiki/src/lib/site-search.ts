@@ -48,6 +48,16 @@ interface FoldedForms {
  */
 export interface SearchQuery extends FoldedForms {
   marked?: FoldedForms
+  /**
+   * The words typed (by their place in `words`) that are never taken for a slip of another word: a word players use
+   * as it is, a whole word of some name, or a word typed with its accents. Such a word must start a word of a name.
+   */
+  asTyped?: readonly boolean[]
+  /**
+   * The search typed with accents that no longer count: its words were typed apart, so a name is no longer found by
+   * running its words together ("tet" is not the start of a name whose first word is "te").
+   */
+  loosened?: boolean
 }
 
 /**
@@ -103,7 +113,7 @@ export function searchQuery(text: string): SearchQuery | undefined {
 
 /** The same search with its accents no longer counting. */
 export function withoutMarks(query: SearchQuery): SearchQuery {
-  return query.marked ? { ...query, marked: undefined } : query
+  return query.marked ? { ...query, marked: undefined, loosened: true } : query
 }
 
 export function prepareSearchable(entry: Searchable): PreparedSearchable {
@@ -143,11 +153,16 @@ const holds = (text: string, textMarks: string | undefined, typed: string, typed
 
 /**
  * Whether two words differ by at most one letter: one changed, missing, extra, or two neighbours swapped. Only the
- * start of `word` as long as `typed` (give or take one) is compared, so a word still being typed counts.
+ * start of `word` as long as `typed` (give or take one) is compared, so a word still being typed counts. Short words
+ * lie close to many others, so the shorter the word the less is forgiven: below six letters the first letter must be
+ * right, a word of four letters may only have one letter changed or two swapped, and the start of a name compared is
+ * never shorter than four letters ("beta" is not "bea" with a letter added).
  */
 export function nearWord(typed: string, word: string) {
-  for (const length of [typed.length, typed.length + 1, typed.length - 1]) {
-    if (length < 1 || length > word.length) continue
+  if (typed.length < 6 && typed[0] !== word[0]) return false
+  const lengths = typed.length <= 4 ? [typed.length] : [typed.length, typed.length + 1, typed.length - 1]
+  for (const length of lengths) {
+    if (length < 4 || length > word.length) continue
     if (withinOneEdit(typed, word.slice(0, length))) return true
   }
   return false
@@ -175,16 +190,18 @@ export function nameRank(name: SearchName, query: SearchQuery, typos = true): nu
   if (!name.joined) return undefined
   const marks = query.marked
   const own = marks && name.marked
+  // A search typed with spaces and accents is not compared with the words of a name run together.
+  const joined = !query.loosened
   const is = (text: string, textMarks: string | undefined, typed: string, typedMarks: string | undefined) =>
     text.length === typed.length && fitsAt(text, textMarks, typed, typedMarks, 0)
   if (
     is(name.folded, own?.folded, query.folded, marks?.folded) ||
-    is(name.joined, own?.joined, query.joined, marks?.joined)
+    (joined && is(name.joined, own?.joined, query.joined, marks?.joined))
   )
     return MATCH_RANK.exact
   if (
     fitsAt(name.folded, own?.folded, query.folded, marks?.folded, 0) ||
-    fitsAt(name.joined, own?.joined, query.joined, marks?.joined, 0)
+    (joined && fitsAt(name.joined, own?.joined, query.joined, marks?.joined, 0))
   )
     return MATCH_RANK.start
   if (
@@ -195,16 +212,17 @@ export function nameRank(name: SearchName, query: SearchQuery, typos = true): nu
     return MATCH_RANK.words
   if (
     holds(name.folded, own?.folded, query.folded, marks?.folded) ||
-    holds(name.joined, own?.joined, query.joined, marks?.joined)
+    (joined && holds(name.joined, own?.joined, query.joined, marks?.joined))
   )
     return MATCH_RANK.inside
   // A slip of one letter is forgiven only in a search whose accents no longer count.
   if (!typos || marks) return undefined
-  // A slip of one letter is only forgiven in a word long enough to tell it from another.
+  // A slip of one letter is only forgiven in a word long enough to tell it from another, and never in a word that
+  // stands as typed.
   if (
     query.joined.length >= 4 &&
-    query.words.every((typed) =>
-      typed.length < 4
+    query.words.every((typed, at) =>
+      typed.length < 4 || query.asTyped?.[at]
         ? name.words.some((word) => word.startsWith(typed))
         : name.words.some((word) => nearWord(typed, word)),
     )
@@ -374,23 +392,36 @@ export interface RankedEntry<T> {
   rank: number
 }
 
-/** Kinds offered only for a close match, so a loose one never fills the list with them. */
 export interface RankOptions {
-  /** The worst rank each kind is offered at; a kind left out is offered at any rank. */
+  /** The worst rank each kind is offered at, so a loose match never fills the list with it; a kind left out is
+   * offered at any rank. */
   worstRank?: Partial<Record<string, number>>
+  /** Folded words never taken for a slip of another word ("skin" is not "skill" misspelt). */
+  knownWords?: ReadonlySet<string>
+}
+
+/**
+ * Which words of the search stand as typed: a known word, or a word typed with accents, which says the reader wrote
+ * the word they meant.
+ */
+export function wordsAsTyped(query: SearchQuery, knownWords?: ReadonlySet<string>): SearchQuery {
+  const marks = query.marked?.words
+  const asTyped = query.words.map((word, at) => !!knownWords?.has(word) || (!!marks && marks[at] !== word))
+  return asTyped.some(Boolean) ? { ...query, asTyped } : query
 }
 
 /**
  * Every entry the search finds, best first. A search typed with accents first finds only what carries them; when
  * nothing does, the accents stop counting. Slips of one letter are forgiven only when no name answers what was typed
  * as it is: otherwise every short word one letter away ("song" for "rong") would bury the names that do. A search
- * with accents that found something without them is not stretched further.
+ * with accents that found something without them is not stretched further, and a word typed with accents or known
+ * as it is (`knownWords`) is never taken for a slip of another.
  */
 export function rankEntries<T extends RankableEntry>(
   entries: readonly T[],
   query: SearchQuery,
   locale: string,
-  { worstRank = {} }: RankOptions = {},
+  { worstRank = {}, knownWords }: RankOptions = {},
 ): RankedEntry<T>[] {
   const find = (search: SearchQuery, typos: boolean) => {
     const found: RankedEntry<T>[] = []
@@ -401,7 +432,7 @@ export function rankEntries<T extends RankableEntry>(
     }
     return found
   }
-  const plain = withoutMarks(query)
+  const plain = withoutMarks(wordsAsTyped(query, knownWords))
   let ranked = find(query, false)
   if (!ranked.length && query.marked) ranked = find(plain, false)
   if (!ranked.some((result) => result.rank < MATCH_RANK.text) && !(query.marked && ranked.length))

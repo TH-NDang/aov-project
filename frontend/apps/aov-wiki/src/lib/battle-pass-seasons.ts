@@ -9,7 +9,8 @@
  * - `<hero code>|<skin name>` for a skin the Wiki does not have yet, named as the VN server names it; a skin of a hero
  *   that left the game also has a row in `RETIRED_PASS_SKINS`.
  *
- * A new pass is one more row at the end: its first and last day, then its rewards by level.
+ * A new pass is one more row at the end: its first and last day, then its rewards by level. One that only offers the
+ * skins of earlier passes again names those passes in `again` instead of rewards.
  */
 
 /** One pass as the season lists give it. */
@@ -25,6 +26,11 @@ export interface PassSeasonRow {
   picks: readonly (readonly [level: number | null, references: readonly string[]])[]
   /** The skins its wheel could give. */
   wheel: readonly string[]
+  /**
+   * First and last of the earlier passes whose reward skins it offered again, for a pass without skins of its own: each
+   * of its reward levels let the player pick one of the skins those passes gave at that level.
+   */
+  again?: readonly [from: number, to: number]
 }
 
 /** Where the rewards come from, for the page's credit line. */
@@ -1588,6 +1594,7 @@ export const PASS_SEASONS: readonly PassSeasonRow[] = [
     number: 74,
     from: "2025-02-01",
     to: "2025-02-28",
+    again: [63, 72],
     rewards: [],
     picks: [
       [10, ["hero:krixi", "hero:eland-orr", "hero:zip"]],
@@ -1850,6 +1857,7 @@ export const PASS_SEASONS: readonly PassSeasonRow[] = [
     number: 86,
     from: "2026-02-01",
     to: "2026-02-28",
+    again: [73, 83],
     rewards: [],
     picks: [
       [10, ["hero:max", "hero:astrid", "hero:kriknak"]],

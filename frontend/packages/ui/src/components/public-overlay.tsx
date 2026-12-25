@@ -267,6 +267,7 @@ export function PopoverContent({
     alignOffset,
     side,
     sideOffset,
+    arrowPadding,
     collisionPadding,
     avoidCollisions,
     collisionBoundary,

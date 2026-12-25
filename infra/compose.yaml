@@ -483,7 +483,7 @@ services:
     logging: *logging
 
   # Caddy only. Its configuration is this repository's proxy/ folder, applied with `caddy reload`; the frontends come from
-  # the volumes of web-publish and wiki-prerender (ADR-021, addendum of 18/11/2026).
+  # the volumes of web-publish, wiki-prerender and stream-prerender (ADR-021, addendum of 18/11/2026; ADR-062).
   reverse-proxy:
     image: aov/reverse-proxy:${IMAGE_TAG:-local}
     build:
@@ -515,14 +515,19 @@ services:
       wiki-prerender:
         condition: service_completed_successfully
         required: false
+      # The same for Stream (ADR-062).
+      stream-prerender:
+        condition: service_completed_successfully
+        required: false
       # So that a failure here fails the start, and "up --wait" returns only when the accounts exist.
       keycloak-test-users:
         condition: service_completed_successfully
         required: false
     logging: *logging
 
-  # One-shot on every `up` and on each update: puts the Stream and Admin builds of the web image into web-apps. New files
-  # arrive before old ones leave, and the bundle of the replaced release stays one more release.
+  # One-shot on every `up` and on each update: puts the Admin build of the web image into web-apps. New files arrive
+  # before old ones leave, and the bundle of the replaced release stays one more release. Stream goes out through
+  # stream-prerender, with its static pages.
   web-publish:
     image: aov/web:${IMAGE_TAG:-local}
     build: &web-build
@@ -550,11 +555,36 @@ services:
       VITE_WIKI_URL: ${PUBLIC_ORIGIN:?set in .env}
       VITE_IMAGE_RESIZE: ${IMAGE_RESIZE:-}
       WIKI_API_TARGET: http://wiki-service:8080
+      # The themes of the battle passes come from its video titles; while it is away their pages go by their numbers.
+      COMMUNITY_API_TARGET: http://community-service:8082
       WIKI_SITE_DIR: /site
     volumes:
       - wiki-site:/site
     depends_on:
       wiki-service:
+        condition: service_healthy
+    logging: *logging
+
+  # One-shot on every `up`, and by hand after publishing: docker compose run --rm stream-prerender (ADR-062). Puts the
+  # Stream build of the web image into web-apps/stream with a static page for every public address and sitemap.xml.
+  stream-prerender:
+    image: aov/web:${IMAGE_TAG:-local}
+    build: *web-build
+    command:
+      [
+        "node",
+        "--experimental-strip-types",
+        "--disable-warning=ExperimentalWarning",
+        "apps/aov-stream/scripts/prerender-job.mts",
+      ]
+    environment:
+      VITE_STREAM_URL: ${PUBLIC_ORIGIN:?set in .env}/stream
+      COMMUNITY_API_TARGET: http://community-service:8082
+      STREAM_SITE_DIR: /site/stream
+    volumes:
+      - web-apps:/site
+    depends_on:
+      community-service:
         condition: service_healthy
     logging: *logging
 

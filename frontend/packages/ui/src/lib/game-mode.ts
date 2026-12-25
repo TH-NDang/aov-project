@@ -8,6 +8,12 @@ interface Duration {
   maxMinutes?: number | null
 }
 
+/**
+ * The words of a mode, its guide or its map in other languages: by the Vietnamese text, then by locale (ADR-086). A
+ * text that is changed has none until it is translated again.
+ */
+export type ModeTranslations = Record<string, Record<string, string>>
+
 /** The game's two groups of modes, in Vietnamese and in English. */
 export const MODE_GROUP_NAMES: Record<ModeGroup, readonly [string, string]> = {
   PVP: ["PVP", "PVP"],
