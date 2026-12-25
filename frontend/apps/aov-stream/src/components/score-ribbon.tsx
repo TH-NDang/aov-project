@@ -48,7 +48,14 @@ export function ScoreRibbon({ items, staged = [] }: { items: CompetitionView[]; 
   const results = parts.results.filter((entry) => entry.match.scheduledAt).slice(0, RESULTS)
   if (!ahead.length && !results.length) return null
   return (
-    <div className="tn-ribbon">
+    <section className="tn-ribbon" aria-labelledby="scores-ribbon">
+      <div className="tn-ribbon-head">
+        <h2 id="scores-ribbon">{text("Lịch & kết quả", "Schedule & results")}</h2>
+        <Link to="/competitions?tab=schedule">
+          {text("Xem tất cả", "See all")}
+          <StreamIcon name="chevronRight" size={14} />
+        </Link>
+      </div>
       <div
         className="tn-ribbon-row"
         tabIndex={0}
@@ -59,11 +66,7 @@ export function ScoreRibbon({ items, staged = [] }: { items: CompetitionView[]; 
           <Day key={`${at}:${group.key}`} group={group} />
         ))}
       </div>
-      <Link className="tn-ribbon-all" to="/competitions?tab=schedule">
-        {text("Lịch & kết quả", "Schedule & results")}
-        <StreamIcon name="arrow" size={16} />
-      </Link>
-    </div>
+    </section>
   )
 }
 
@@ -85,9 +88,11 @@ function Day({ group }: { group: ScheduleGroup }) {
           `${formatInZone(group.at, timeZone, { weekday: "short" }, languageTag)}, ${dayMonthInZone(group.at, timeZone, languageTag)}`)
         )}
       </h3>
-      {group.items.map((entry) => (
-        <Score key={keyOf(entry)} entry={entry} live={group.key === "live"} />
-      ))}
+      <div>
+        {group.items.map((entry) => (
+          <Score key={keyOf(entry)} entry={entry} live={group.key === "live"} />
+        ))}
+      </div>
     </section>
   )
 }

@@ -123,6 +123,9 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   viền 1px màu nhấn (Wiki: xám sáng) và nền nhấn rất nhạt. Riêng ô trận trong nhánh đấu của Stream (`.tn-node`) giữ viền mảnh vì nằm
   dày đặc; một trận trong lưới (`.tn-match`) không khung, chỉ có vạch phía trên cho biết sức nặng của vòng.
 - Các hàng của một danh sách ngăn nhau bằng đường 1px `--aov-line`.
+- Trang Giải đấu và Hệ thống giải của Stream không dùng đường kẻ để phân mục (chủ dự án, 24/12/2026): mỗi nhóm (một ngày
+  đấu, một nhóm giải) là một khung nền `--panel` có dải tên nền `--panel-head`; bên trong chỉ ngăn bằng khoảng trống. Trên
+  điện thoại khung chạy sát hai mép, không bo góc.
 - Trên Wiki mọi đường viền chỉ một màu xám (chủ dự án, 29/11/2026): viền, vòng chọn, vành khung game, đường kẻ, gạch
   chân tab và vòng focus lấy một trong ba mức khai báo ở `apps/aov-wiki/src/wiki.css`: `--wiki-edge` (cùng độ sáng
   với màu vàng, nên viền giữ độ nặng), `--wiki-edge-bright` (mục đang chọn, focus bằng bàn phím) và `--wiki-edge-dark`

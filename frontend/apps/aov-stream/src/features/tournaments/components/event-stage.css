@@ -99,9 +99,7 @@ svg.tn-coming-logo {
   position: relative;
   display: grid;
   min-width: 0;
-  overflow: hidden;
-  border-radius: var(--hub-radius-sm);
-  background: var(--stage-glass);
+  gap: 6px;
 }
 .tn-event-match {
   position: relative;
@@ -112,17 +110,16 @@ svg.tn-coming-logo {
   gap: 8px;
   min-height: 56px;
   padding: 8px 16px;
+  border-radius: var(--hub-radius-sm);
+  background: color-mix(in srgb, var(--hub-text) 5%, transparent);
   color: var(--hub-text);
   font-size: 14px;
   line-height: 20px;
   transition: background-color 120ms;
 }
-.tn-event-match + .tn-event-match {
-  border-top: 1px solid color-mix(in srgb, var(--hub-text) 10%, transparent);
-}
 .tn-event-match:hover,
 .tn-event-match:focus-visible {
-  background: color-mix(in srgb, var(--hub-text) 8%, transparent);
+  background: color-mix(in srgb, var(--hub-text) 10%, transparent);
 }
 .tn-event-match:focus-visible {
   outline-offset: -2px;
