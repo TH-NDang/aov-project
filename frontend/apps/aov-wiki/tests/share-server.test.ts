@@ -482,13 +482,12 @@ test("each section's card has a scene of its own, made of what the section is kn
     (scene("skins") as Extract<SectionScene, { kind: "fan" }>).skins.map((row) => row.name),
     ["Hỏa thần <long tộc>", "Cũ"],
   )
-  // Heroes: the first hero with a portrait, ringed by the faces of the others, every role before a second of any.
+  // Heroes: portraits of every role before a second of any.
   const hero = (code: string, role: string, portrait = true) => ({
     id: code,
     code,
     name: code,
     roles: [role],
-    head: media(`https://img.test/${code}-head.png`, 120, 120),
     ...(portrait ? { portrait: media(`https://img.test/${code}.png`, 278, 436) } : {}),
   })
   const roster = {
@@ -497,13 +496,12 @@ test("each section's card has a scene of its own, made of what the section is kn
       hero("airi", "ASSASSIN", false),
       hero("arthur", "WARRIOR"),
       hero("aoi", "ASSASSIN"),
-      hero("alice", "SUPPORT"),
+      hero("zill", "ASSASSIN"),
     ],
   } as unknown as ShareCatalog
   assert.deepEqual(scene("heroes", "vi-VN", roster), {
-    kind: "ring",
-    portrait: "https://img.test/arthur.png",
-    faces: ["airi", "alice", "aoi"].map((code) => `https://img.test/${code}-head.png`),
+    kind: "slices",
+    portraits: ["arthur", "aoi", "zill"].map((code) => `https://img.test/${code}.png`),
   })
   // A section with nothing to show, or whose entries the catalog lacks, stands with its menu mark.
   assert.equal(scene("ranked").kind, "mark")

@@ -1,8 +1,8 @@
 /**
  * What the card of a section's page shows (ADR-067): the section's name, a line that says why to open it, and a scene
  * of its own, so each section looks like itself: the shop's wall of items, the enchantment branches as banners, the
- * three arcana colors, the talents players reach for most, the newest skins fanned out with their heroes' faces, one
- * hero ringed by the faces of others as on a pick screen and a build being put together. A section the catalog has no pictures of shows its mark from the Wiki's menu. Entries are
+ * three arcana colors, the talents players reach for most, the newest skins fanned out with their heroes' faces,
+ * heroes as slanted slices as on a pick screen and a build being put together. A section the catalog has no pictures of shows its mark from the Wiki's menu. Entries are
  * chosen the same way on every reading, so a card stays the same between changes to the catalog.
  */
 import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
@@ -21,7 +21,7 @@ export type SectionScene =
   | { kind: "discs"; colors: ArcanaColor[] }
   | { kind: "trio"; spells: { name: string; tag: string; icon: string }[] }
   | { kind: "fan"; skins: { name: string; portrait: string; face?: string }[] }
-  | { kind: "ring"; portrait: string; faces: string[] }
+  | { kind: "slices"; portraits: string[] }
   | { kind: "board"; items: string[] }
   | { kind: "mark"; mark: GameIconName }
 
@@ -107,7 +107,7 @@ const FEATURED_SPELLS: readonly { code: string; tag: [string, string] }[] = [
 ]
 
 /** The most a scene shows of each kind. */
-const MOST = { wall: 48, skins: 4, faces: 12, board: 5 } as const
+const MOST = { wall: 48, skins: 4, heroes: 4, board: 5 } as const
 
 type Entry = { content: { iconAssetId: string | null }; media?: ShareCatalog["items"][number]["media"] }
 
@@ -171,17 +171,10 @@ function newestSkins(all: Iterable<SharedSkin>) {
     }))
 }
 
-/** One hero's portrait, ringed by the faces of heroes of every role, one role after another. */
-function heroRing(catalog: ShareCatalog) {
-  const byRole = (rows: ShareCatalog["heroes"]) => inTurn(rows, (hero) => hero.roles?.[0] ?? "", rows.length)
-  const shown = byRole(catalog.heroes.filter((hero) => hero.portrait?.currentVersion?.url))[0]
-  if (!shown) return null
-  const faces = byRole(catalog.heroes.filter((hero) => hero !== shown && hero.head?.currentVersion?.url))
-  return {
-    kind: "ring",
-    portrait: shown.portrait!.currentVersion!.url,
-    faces: faces.slice(0, MOST.faces).map((hero) => hero.head!.currentVersion!.url),
-  } as const
+/** Heroes of every role, one role after another. */
+function heroPortraits(catalog: ShareCatalog) {
+  const shown = catalog.heroes.filter((hero) => hero.portrait?.currentVersion?.url)
+  return inTurn(shown, (hero) => hero.roles?.[0] ?? "", MOST.heroes).map((hero) => hero.portrait!.currentVersion!.url)
 }
 
 function sceneOf(key: CardSectionKey, catalog: ShareCatalog, skinsOf: () => Iterable<SharedSkin>, locale: string) {
@@ -198,7 +191,7 @@ function sceneOf(key: CardSectionKey, catalog: ShareCatalog, skinsOf: () => Iter
     case "skins":
       return { kind: "fan", skins: newestSkins(skinsOf()) } as const
     case "heroes":
-      return heroRing(catalog)
+      return { kind: "slices", portraits: heroPortraits(catalog) } as const
     case "builds":
       return { kind: "board", items: shopItems(catalog, MOST.board) } as const
     default:
@@ -231,8 +224,8 @@ export function scenePictures(scene: SectionScene): string[] {
       return scene.spells.map((spell) => spell.icon)
     case "fan":
       return scene.skins.flatMap((skin) => [skin.portrait, ...(skin.face ? [skin.face] : [])])
-    case "ring":
-      return [scene.portrait, ...scene.faces]
+    case "slices":
+      return scene.portraits
     case "board":
       return scene.items
     default:

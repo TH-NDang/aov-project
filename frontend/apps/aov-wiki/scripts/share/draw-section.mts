@@ -70,8 +70,8 @@ function drawScene(context: Context, scene: SectionScene, image: Picture) {
       return drawTrio(context, scene.spells, image)
     case "fan":
       return drawFan(context, scene.skins, image)
-    case "ring":
-      return drawRing(context, image(scene.portrait), scene.faces.map(image))
+    case "slices":
+      return drawSlices(context, scene.portraits.map(image))
     case "board":
       return drawBoard(context, scene.items.map(image))
     case "mark":
@@ -385,25 +385,47 @@ function nameplate(context: Context, name: string, [x, y, width, height]: readon
   lines.forEach((line, row) => context.fillText(line, x + width / 2, bottom - 20 - (lines.length - 1 - row) * 28))
 }
 
-/** The heroes: one hero's portrait in the middle of a ring of other heroes' faces, as on a pick screen. */
-function drawRing(context: Context, shown: Image | null, faces: readonly (Image | null)[]) {
-  const centre = { x: MIDDLE + 30, y: 318 }
-  const radius = 258
-  const [width, size] = [220, 64]
-  const height = width * PORTRAIT_RATIO
-  glow(context, centre.x, centre.y, 420)
-  context.strokeStyle = LINE
-  context.lineWidth = 2
-  context.beginPath()
-  context.arc(centre.x, centre.y, radius, 0, Math.PI * 2)
-  context.stroke()
-  lifted(context, () => portrait(context, shown, centre.x - width / 2, centre.y - height / 2, width, height), 32, 12)
-  // Evenly round the ring, a pair on each side of the top, so none sits on the portrait's head.
-  faces.forEach((picture, at) => {
-    const angle = -Math.PI / 2 + ((at + 0.5) / faces.length) * Math.PI * 2
-    const [x, y] = [centre.x + radius * Math.cos(angle), centre.y + radius * Math.sin(angle)]
-    lifted(context, () => face(context, picture, x - size / 2, y - size / 2, size), 14, 5)
+/**
+ * The heroes: portraits as slanted slices side by side, as on the game's pick screen. A portrait is drawn at about its
+ * own size from the top, where the face is, and the slices fade into the night below it, so none is blown up blurry.
+ */
+function drawSlices(context: Context, portraits: readonly (Image | null)[]) {
+  const slant = Math.tan(-12 * DEGREE)
+  const lean = () => context.transform(1, 0, slant, 1, -slant * (HEIGHT / 2), 0)
+  // The last slice ends where its top half still shows the whole face inside the card.
+  const [gap, left, right, tall] = [12, 500, WIDTH - 20, 470]
+  const width = (right - left - gap * (portraits.length - 1)) / portraits.length
+  portraits.forEach((shown, at) => {
+    const x = left + at * (width + gap)
+    context.save()
+    lean()
+    context.beginPath()
+    context.rect(x, -20, width, HEIGHT + 40)
+    context.fillStyle = PANEL
+    context.fill()
+    context.clip()
+    context.setTransform(1, 0, 0, 1, 0, 0)
+    // Upright, the slice's middle moves by the slant for every step from the card's middle line; the picture is centred
+    // on where it stands at the picture's own middle, and wide enough to fill the slice from top to bottom.
+    const top = -10
+    const centre = x + width / 2 + slant * (top + tall / 2 - HEIGHT / 2)
+    const across = width + Math.abs(slant) * tall
+    if (shown) cover(context, shown, centre - across / 2, top, across, tall, true)
+    context.restore()
+    context.save()
+    lean()
+    context.strokeStyle = LINE
+    context.lineWidth = 2
+    context.strokeRect(x, -20, width, HEIGHT + 40)
+    context.restore()
   })
+  // The slices darken from the faces down until the night takes them, and fade out under the words.
+  const foot = context.createLinearGradient(0, HEIGHT * 0.45, 0, HEIGHT * 0.78)
+  foot.addColorStop(0, "rgb(18 20 25 / 0%)")
+  foot.addColorStop(1, NIGHT)
+  context.fillStyle = foot
+  context.fillRect(STAGE.x - 80, 0, WIDTH, HEIGHT)
+  shadeLeft(context, 440, 600)
 }
 
 /** A hero's round face with a dark edge that parts it from whatever lies under it. */
