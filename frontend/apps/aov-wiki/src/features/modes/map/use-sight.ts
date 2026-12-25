@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react"
 import type { Besieged, Soldier } from "@aov/ui/lib/map-march"
-import type { Side } from "@aov/ui/lib/battle-map"
+import type { MapPoint, Side } from "@aov/ui/lib/battle-map"
 import {
   CELLS,
   coverAt,
   isShownTo,
   lightFor,
   looksOf,
+  seenFrom,
   type Statue,
   type Viewer,
   type Watch,
@@ -50,6 +51,8 @@ export function useSight(
   const dark = useRef(0)
   /** The soldiers that can be seen on the board, which are the ones to press. */
   const inSight = useRef<readonly Soldier[]>([])
+  /** What each side sees by now, while there is fog. */
+  const looked = useRef<ReturnType<typeof looksOf>>([])
 
   const put = useCallback(
     (soldiers: readonly Soldier[], seconds: number, besieged: readonly Besieged[]) => {
@@ -57,6 +60,7 @@ export function useSight(
       const now = watched.current
       const { fog } = now
       const looks = fog || now.watch.statues.length ? looksOf(now.watch, soldiers) : []
+      looked.current = fog ? looks : []
       inSight.current = fog ? soldiers.filter((soldier) => isShownTo(looks, fog, soldier.side, soldier)) : soldiers
       renderer.current?.march(inSight.current, seconds, besieged)
       if (fog) {
@@ -103,5 +107,7 @@ export function useSight(
     },
     [put],
   )
-  return { put, carry, inSight }
+  /** Who sees a place, or null in the dark and without fog. */
+  const seenBy = useCallback((at: MapPoint) => seenFrom(looked.current, watched.current.fog ?? "BOTH", at), [])
+  return { put, carry, inSight, seenBy }
 }

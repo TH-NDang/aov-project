@@ -29,6 +29,8 @@ export type Viewer = Side | "BOTH"
 /** Something that sees, and how far. */
 export interface Seer extends MapPoint {
   reach: number
+  /** The hero the reader has put there, or the code of the building or the soldier. */
+  who: Statue | string
 }
 
 /** What there is on the map to see from. */
@@ -51,7 +53,7 @@ export function posts({ content, fallen }: Pick<Watch, "content" | "fallen">, si
     if (!reach) return []
     return positions
       .filter((spot) => spot.side === side && !fallen.has(refOf(code, spot.key)))
-      .map(({ x, y }) => ({ x, y, reach }))
+      .map(({ x, y }) => ({ x, y, reach, who: code }))
   })
 }
 
@@ -60,10 +62,12 @@ const isThere = ({ shown }: Soldier) => shown > 0.5
 /** Everyone of a side who sees, with the soldiers on their way. */
 export const seersOf = (watch: Watch, side: Side, soldiers: readonly Soldier[]): Seer[] => [
   ...posts(watch, side),
-  ...watch.statues.filter((statue) => statue.side === side).map(({ x, y }) => ({ x, y, reach: REACH.hero })),
+  ...watch.statues
+    .filter((statue) => statue.side === side)
+    .map((statue) => ({ x: statue.x, y: statue.y, reach: REACH.hero, who: statue })),
   ...soldiers
     .filter((soldier) => soldier.side === side && isThere(soldier))
-    .map(({ x, y }) => ({ x, y, reach: REACH.soldier })),
+    .map(({ x, y, code }) => ({ x, y, reach: REACH.soldier, who: code })),
 ]
 
 /** How well one of them sees a place so far away, from 0 to 1. */
@@ -148,6 +152,19 @@ export function lightFor(looks: ReturnType<typeof looksOf>, viewer: Viewer): Uin
 export function isShownTo(looks: ReturnType<typeof looksOf>, viewer: Viewer, side: Side, at: MapPoint) {
   if (viewer === "BOTH" || viewer === side) return true
   return looks.some((look) => look.side === viewer && isSeen(look.seers, look.blind, at))
+}
+
+/** Who of a viewer's sees a place and the side that is on: the nearest of them all, or null where it lies in the dark. */
+export function seenFrom(looks: ReturnType<typeof looksOf>, viewer: Viewer, at: MapPoint) {
+  const far = ({ seer: { x, y } }: { seer: Seer }) => Math.hypot(at.x - x, at.y - y)
+  return (
+    looks
+      .filter(({ side }) => viewer === "BOTH" || side === viewer)
+      .flatMap(({ side, seers, blind }) =>
+        seers.filter((seer) => isSeen([seer], blind, at)).map((seer) => ({ side, seer })),
+      )
+      .sort((one, other) => far(one) - far(other))[0] ?? null
+  )
 }
 
 /** How somebody stands: found out by the enemy, hidden from it in a bush, or neither. */

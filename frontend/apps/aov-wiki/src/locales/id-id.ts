@@ -1173,8 +1173,11 @@ export const phrases: Phrases = {
   "Every red wave killed: {0}.": "Semua gelombang merah dibunuh: {0}.",
   "Press the map to place {0}.": "Tekan peta untuk menempatkan {0}.",
   "Place {0}": "Tempatkan {0}",
+  "Seen from: {0}": "Terlihat dari: {0}",
+  "Sees this place": "Melihat tempat ini",
   "How the minions walk and fight still differs from a real match.":
     "Cara minion berjalan dan bertarung masih berbeda dari match sebenarnya.",
+  "Blue side": "Sisi biru",
   "Red side": "Sisi merah",
   "More in each wave": "Tambahan di tiap gelombang",
   "Hold Ctrl and scroll to zoom": "Tahan Ctrl dan gulir untuk memperbesar",

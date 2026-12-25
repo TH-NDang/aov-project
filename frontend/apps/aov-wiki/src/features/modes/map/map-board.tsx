@@ -56,6 +56,7 @@ import { useThinned } from "./use-thinned"
 import { isNamedBy, PATROL_BOSS, RANDOM_BOSS } from "./map-layer-model"
 import { calloutLabelId, groundLabelId, markerLabelId, placed, placeNames, raisedAt } from "./map-names"
 import { MapRoles } from "./map-roles"
+import { MapOver } from "./map-over"
 import { MapStatues, type HeroesByCode } from "./map-statues"
 import { MapWord } from "./map-word"
 import "./map-board.css"
@@ -670,6 +671,17 @@ export function MapBoard({
       )}
 
       {children}
+      <MapOver
+        stage={stage}
+        shown={last}
+        content={content}
+        guns={opened ? [opened] : guns}
+        bushes={bushes}
+        grounds={grounds}
+        heroes={heroes}
+        statues={watch.statues}
+        seenFrom={sight.seenBy}
+      />
       <MapWord word={camera.word} />
     </div>
   )

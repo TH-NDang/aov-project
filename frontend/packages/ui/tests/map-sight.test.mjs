@@ -13,6 +13,7 @@ import {
   mirrored,
   posts,
   REACH,
+  seenFrom,
   seersOf,
 } from "../src/lib/map-sight.ts"
 
@@ -49,10 +50,12 @@ const cellOf = (x, y) => Math.floor(((y + 10) / 120) * CELLS) * CELLS + Math.flo
 
 test("the buildings of a side see, but not those of the other or a fallen tower", () => {
   assert.deepEqual(posts(watch(), "BLUE"), [
-    { x: 8, y: 92, reach: REACH.base },
-    { x: 50, y: 90, reach: REACH.tower },
+    { x: 8, y: 92, reach: REACH.base, who: "base" },
+    { x: 50, y: 90, reach: REACH.tower, who: "tower" },
   ])
-  assert.deepEqual(posts(watch({ fallen: new Set(["tower.one"]) }), "BLUE"), [{ x: 8, y: 92, reach: REACH.base }])
+  assert.deepEqual(posts(watch({ fallen: new Set(["tower.one"]) }), "BLUE"), [
+    { x: 8, y: 92, reach: REACH.base, who: "base" },
+  ])
 })
 
 test("eyes and soldiers see for their own side only, and a soldier that has gone sees nothing", () => {
@@ -62,8 +65,8 @@ test("eyes and soldiers see for their own side only, and a soldier that has gone
   ]
   const soldiers = [soldier("BLUE", 30, 70), soldier("RED", 70, 30), soldier("BLUE", 31, 70, 0.2)]
   assert.deepEqual(seersOf(watch({ statues }), "BLUE", soldiers).slice(2), [
-    { x: 20, y: 20, reach: REACH.hero },
-    { x: 30, y: 70, reach: REACH.soldier },
+    { x: 20, y: 20, reach: REACH.hero, who: statues[0] },
+    { x: 30, y: 70, reach: REACH.soldier, who: "s" },
   ])
 })
 
@@ -167,4 +170,22 @@ test("who would stand in a wall stands beside it, and anybody else where asked",
   assert.deepEqual(free({ x: 39, y: 30 }), { x: 39, y: 30 })
   const beside = free({ x: 41, y: 30 })
   assert.ok(beside.x < 40 && beside.x > 38.5 && Math.abs(beside.y - 30) < 1, JSON.stringify(beside))
+})
+
+test("a lit place is seen from the nearest of those who see it", () => {
+  const looks = looksOf(watch(), [soldier("RED", 40, 80)])
+  const from = (viewer, x, y) => {
+    const seen = seenFrom(looks, viewer, { x, y })
+    return seen && `${seen.side} ${seen.seer.who}`
+  }
+  assert.equal(from("BOTH", 25, 75), "BLUE base")
+  assert.equal(from("BOTH", 48, 88), "BLUE tower")
+  assert.equal(from("BOTH", 38, 80), "RED s")
+  assert.equal(from("BLUE", 38, 80), "BLUE base")
+})
+
+test("nobody is named for a place in the dark or in a bush with nobody in it", () => {
+  const looks = looksOf(watch(), [soldier("BLUE", 46, 46)])
+  assert.equal(seenFrom(looks, "BOTH", { x: 20, y: 20 }), null)
+  assert.equal(seenFrom(looks, "BLUE", { x: 42, y: 42 }), null)
 })

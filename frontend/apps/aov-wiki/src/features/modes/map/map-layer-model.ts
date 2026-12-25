@@ -19,6 +19,8 @@ export type Named = readonly [vi: string, en: string]
 /** What the board calls monsters of which the game picks one, in a pit and on their way. */
 export const RANDOM_BOSS: Named = ["Boss ngẫu nhiên", "Random boss"]
 export const PATROL_BOSS: Named = ["Boss đi tuần", "Boss on patrol"]
+/** The ground a tower or a base shoots at. */
+export const TOWER_RANGE: Named = ["Vùng trụ bắn", "Tower range"]
 
 /** The places a random monster may come to as one phrase, joined by `or`: "Caesar pit or Dragon pit". */
 export const eitherPlace = ({ positions }: MapObject, or: string) =>
@@ -135,7 +137,7 @@ export function layerGroups(content: MapContent): LayerGroup[] {
   const field = [
     soldier && { ...plain(soldier), key: SOLDIERS, name: CATEGORY_NAMES.MINION },
     tower && { ...plain(tower), key: TOWERS, name: ["Trụ và nhà chính", "Towers and bases"] as const },
-    tower && drawn(REACH, ["Vùng trụ bắn", "Tower range"], "reach"),
+    tower && drawn(REACH, TOWER_RANGE, "reach"),
     ...mechanics.filter((object) => !isBush(object)).map(plain),
   ].filter((layer) => !!layer)
 

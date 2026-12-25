@@ -1,0 +1,25 @@
+/* The name of the ground under a mouse, which walks with the pointer: the look of a tooltip (wiki-tip.css). */
+.wiki-map-over {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  display: grid;
+  width: max-content;
+  max-width: 280px;
+  gap: 2px;
+  border: 1px solid var(--aov-wiki-line-strong);
+  border-radius: var(--aov-radius-control);
+  padding: 7px 12px 8px;
+  background: var(--aov-wiki-panel);
+  box-shadow: 0 8px 16px rgb(0 0 0 / 45%);
+  pointer-events: none;
+}
+.wiki-map-over > strong {
+  font: 600 0.875rem/1.25rem var(--wiki-font-reading);
+  color: var(--aov-wiki-text);
+}
+.wiki-map-over > span {
+  font: var(--wiki-type-meta);
+  color: var(--aov-wiki-text-soft);
+}
