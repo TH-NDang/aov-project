@@ -57,12 +57,7 @@ Bằng chứng cho luật một món: 154 bộ "Đề cử" của game (lấy ng
 - Hai ô phụ lấy từ nhánh khác nhánh chính. Ô phụ đầu là cấp I. Ô phụ thứ hai là cấp II **cùng nhánh** với ô đầu, hoặc cấp I của **nhánh khác**.
 - Ô phụ thứ hai chỉ mở khi ô đầu đã có phù hiệu.
 
-- Chỗ hiện hết các nhánh phụ cùng lúc (trang Build của Wiki) thì bấm một phù hiệu là nó tự vào đúng ô
-  (`placeSecondary`): bấm cấp II thì kéo theo cấp I của nhánh đó, bấm cấp I của nhánh thứ ba thì thay ô cấp I đã chọn
-  trước.
-
-Hàm chính: `secondaryOffer` (ô phụ đưa ra nhánh nào, cấp nào), `pairsWith` (hai ô phụ có đi với nhau không), `slotChoices`,
-`placeSecondary`.
+Hàm chính: `secondaryOffer` (ô phụ đưa ra nhánh nào, cấp nào), `pairsWith` (hai ô phụ có đi với nhau không), `slotChoices`.
 
 ## Lộ trình lên đồ: `build-path.ts` của Wiki
 
@@ -137,8 +132,8 @@ hiện lại. Đổi ngưỡng hay thêm luật thì sửa `build-fit.ts` và `p
 
 | Nơi | Ngọc | Trang bị | Phù hiệu | Cảnh báo |
 |---|---|---|---|---|
-| Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-path-strip.tsx`, `build-bench.tsx`, `build-model.ts` | `build-enchantments.tsx` | `build-fit.tsx` |
-| Admin, Build đề cử | `build-arcana-page.tsx` | `build-pieces.tsx` | `EnchantmentSetBuilder` | `build-set.tsx`, `use-build-fit.ts` |
+| Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-path-strip.tsx`, `build-bench.tsx`, `build-model.ts` | `EnchantmentSetBuilder` (dùng chung) | `build-fit.tsx` |
+| Admin, Build đề cử | `build-arcana-page.tsx` | `build-pieces.tsx` | `EnchantmentSetBuilder` (dùng chung) | `build-set.tsx`, `use-build-fit.ts` |
 | Admin, phần ghi trận | `arcana-editor.tsx`, `model/loadout.ts` | `item-picker.tsx`, `build-path.tsx`, `model/build.ts` | `enchantment-editor.tsx` | `pages/tools/seat-fit.tsx` |
 | Stream, xem build | `lib/build-view.ts` | `lib/build-view.ts` | | |
 

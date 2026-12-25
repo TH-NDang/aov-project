@@ -21,6 +21,8 @@ interface Anchor {
 interface Shown {
   piece: string
   at: Anchor
+  /** The piece is one of the choices that open under a spot, so the card stands above it. */
+  spot: boolean
   /** The card stands clear of every piece, beside their whole group. */
   clear: boolean
   /** Opened by a press, so it stays until another piece or a press elsewhere, and its links can be reached. */
@@ -29,17 +31,26 @@ interface Shown {
 
 /**
  * Where the card of a piece stands: beside the group it is one of (`data-peek-group`) where the window has room there,
- * so that no other piece is ever under it, else beside the piece itself.
+ * so that no other piece is ever under it, else beside the piece itself. A piece that is one of the choices of a spot
+ * (`data-peek-at`) goes away once picked, so its card is held to the spot.
  */
-function place(piece: HTMLElement): Pick<Shown, "at" | "clear"> {
+function place(pressed: HTMLElement): Pick<Shown, "at" | "clear" | "spot"> {
+  const spot = pressed.closest<HTMLElement>("[data-peek-at]")
+  const piece = spot ?? pressed
   const group = piece.closest("[data-peek-group]")
   const clear = !!group && window.innerWidth - group.getBoundingClientRect().right >= CARD_ROOM
   return {
     clear,
+    spot: !!spot,
     at: {
       contextElement: piece,
       getBoundingClientRect: () => {
         const own = piece.getBoundingClientRect()
+        // Above what opens from a spot, as well as above the spot.
+        if (spot && !clear) {
+          const top = Math.min(own.top, ...Array.from(spot.children, (part) => part.getBoundingClientRect().top))
+          return new DOMRect(own.left, top, own.width, own.bottom - top)
+        }
         return clear ? new DOMRect(group.getBoundingClientRect().right, own.top, 0, own.height) : own
       },
     },
@@ -95,8 +106,8 @@ export function BuildPeek({
       onClick: ({ currentTarget }) => {
         window.clearTimeout(timer.current)
         press?.()
-        const { at, clear } = place(currentTarget)
-        setShown({ piece, at, clear, held: !press || clear || touch.current })
+        const placed = place(currentTarget)
+        setShown({ piece, ...placed, held: !press || placed.clear || placed.spot || touch.current })
       },
       onPointerEnter: ({ pointerType, currentTarget }) => {
         if (pointerType !== "mouse") return
@@ -115,7 +126,7 @@ export function BuildPeek({
   }
 
   const body = shown && card(shown.piece)
-  const aside = shown?.clear || (wide && !touch.current)
+  const aside = shown?.clear || (wide && !touch.current && !shown?.spot)
   return (
     <Popover open={!!body} onOpenChange={(open) => !open && setShown(null)}>
       {shown && <PopoverAnchor virtualRef={{ current: shown.at }} />}
@@ -124,7 +135,7 @@ export function BuildPeek({
         className="wiki-build-peek"
         data-held={shown?.held || undefined}
         side={aside ? "right" : "top"}
-        sideOffset={shown?.clear ? 28 : aside ? 10 : 8}
+        sideOffset={shown?.clear ? 9 : aside ? 10 : 8}
         // Clear of the header and, on a phone, of the bars at the foot of the screen.
         collisionPadding={
           wide ? { top: 68, right: 12, bottom: 12, left: 12 } : { top: 60, right: 12, bottom: 124, left: 12 }

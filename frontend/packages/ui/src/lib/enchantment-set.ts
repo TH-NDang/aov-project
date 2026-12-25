@@ -165,25 +165,6 @@ export function chooseEnchantment(
   return next
 }
 
-/**
- * A secondary enchantment pressed on a board that shows them all, without a slot chosen first. A tier I takes the place
- * of the one of its branch; from another branch it joins the first pick, or, with two tier I in the set, the later one,
- * the earlier giving way. A tier II stands with the tier I of its branch, which comes along when the set has none.
- */
-export function placeSecondary(set: EnchantmentSet, id: string, enchantments: readonly SetEnchantment[]) {
-  const entry = find(enchantments, id)
-  if (!entry || entry.tier > 2 || entry.branchCode === primaryBranch(set, enchantments)) return set
-  const held = SECONDARY_SLOTS.flatMap((slot) => slotEnchantment(set, slot, enchantments) ?? [])
-  const own = held.find((other) => other.tier === 1 && other.branchCode === entry.branchCode)
-  if (entry.tier === 2) {
-    const first = own ?? tierOf(enchantments, entry.branchCode, 1)[0]
-    return first ? [...set.slice(0, PRIMARY_SLOTS.length), first.id, id] : set
-  }
-  if (own) return set.map((other) => (other === own.id ? id : other))
-  const kept = held.filter((other) => other.tier === 1).at(-1)
-  return [...set.slice(0, PRIMARY_SLOTS.length), ...(kept ? [kept.id, id] : [id, null])]
-}
-
 /** The branches a secondary slot may take: any but the primary one. */
 export function secondaryBranches(
   set: EnchantmentSet,

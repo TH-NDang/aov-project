@@ -23,6 +23,12 @@
   align-items: center;
   gap: 12px;
 }
+.wiki-build-peek-emblem {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  object-fit: contain;
+}
 .wiki-build-peek-head > div {
   display: grid;
   min-width: 0;

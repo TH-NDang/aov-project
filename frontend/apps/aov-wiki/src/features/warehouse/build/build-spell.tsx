@@ -30,7 +30,7 @@ export function BuildSpell({
       }}
     >
       {(peek) => (
-        <ul className="wiki-build-spell-ring" aria-label={text("Phụ trợ", "Talents")} data-peek-group>
+        <ul className="wiki-build-spell-ring" aria-label={text("Phụ trợ", "Talents")}>
           {catalog.spells.map((entry) => (
             <li key={entry.id}>
               <button

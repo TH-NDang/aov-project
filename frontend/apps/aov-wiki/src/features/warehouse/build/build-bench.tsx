@@ -128,6 +128,8 @@ export function BuildBench({
           id={BUILD_PANEL_ID}
           className="wiki-build-panel"
           data-part={part}
+          // The cards of these two stand beside the panel, clear of every choice in it.
+          data-peek-group={part === "enchantments" || part === "spell" ? "" : undefined}
           aria-label={text(...PART_NAMES[part])}
         >
           {part === "items" ? (

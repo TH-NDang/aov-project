@@ -109,7 +109,7 @@ function ArcanaRow({
 }
 
 /** An arcana's stats, one to a line with the figure at the end, for one piece or several. */
-function ArcanaStatLines({
+export function ArcanaStatLines({
   entry,
   before,
   pieces = 1,

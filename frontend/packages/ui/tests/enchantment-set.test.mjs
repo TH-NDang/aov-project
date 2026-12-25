@@ -5,7 +5,6 @@ import {
   choosePrimaryBranch,
   chooseSecondaryBranch,
   pairsWith,
-  placeSecondary,
   secondaryOffer,
   slotChoices,
   startSet,
@@ -78,29 +77,4 @@ test("two tier II never pair, nor two tier I of one branch", () => {
   assert.equal(pairsWith({ tier: 1, branchCode: "chaos" }, { tier: 2, branchCode: "forest" }), false)
   assert.equal(pairsWith({ tier: 1, branchCode: "chaos" }, { tier: 1, branchCode: "chaos" }), false)
   assert.equal(pairsWith({ tier: 1, branchCode: "chaos" }, { tier: 1, branchCode: "forest" }), true)
-})
-
-test("a secondary pressed on the whole board finds its own place", () => {
-  const set = startSet("light", ALL, BRANCHES)
-  const press = (from, id) => placeSecondary(from, id, ALL).slice(3)
-  // A tier I or II of a branch in the set takes the place of that tier.
-  assert.deepEqual(press(set, "chaos-1-2"), ["chaos-1-2", "chaos-2-0"])
-  assert.deepEqual(press(set, "chaos-2-1"), ["chaos-1-0", "chaos-2-1"])
-  // A tier I of another branch stands beside the first tier I; a tier II cannot stay without a place.
-  const two = placeSecondary(set, "forest-1-1", ALL)
-  assert.deepEqual(two.slice(3), ["chaos-1-0", "forest-1-1"])
-  assert.deepEqual(press(two, "chaos-1-1"), ["chaos-1-1", "forest-1-1"])
-  assert.deepEqual(press(two, "forest-2-0"), ["forest-1-1", "forest-2-0"])
-  // A tier II of a branch the set lacks brings the first tier I of its branch.
-  assert.deepEqual(press(set, "forest-2-2"), ["forest-1-0", "forest-2-2"])
-  // With two tier I of two branches, a third one takes the place of the earlier.
-  const four = [...ALL, entry("water", 1, 0)]
-  assert.deepEqual(placeSecondary(two, "water-1-0", four).slice(3), ["forest-1-1", "water-1-0"])
-})
-
-test("a secondary place takes neither the primary branch nor a tier III", () => {
-  const set = startSet("light", ALL, BRANCHES)
-  assert.equal(placeSecondary(set, "light-1-1", ALL), set)
-  assert.equal(placeSecondary(set, "forest-3-0", ALL), set)
-  assert.equal(placeSecondary(set, "gone", ALL), set)
 })
