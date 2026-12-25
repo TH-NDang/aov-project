@@ -23,25 +23,29 @@ Mép giữa sáng và tối rộng khoảng 1,5 đơn vị. Số đo ngày 24/12
 
 ## Quyết định
 
-- **Luật nhìn là mã thuần ở `packages/ui/src/lib/map-sight.ts`**, không dính tới cách vẽ. Đầu vào là phe đang xem (hoặc cả hai), công trình còn
-  đứng, lính của mô phỏng và các mắt đã cắm; đầu ra là một lưới sáng tối 288×288 cho mỗi phe. Hai kiểu xem 3D và bản vẽ
-  phẳng dùng chung lưới đó.
+- **Luật nhìn là mã thuần ở `packages/ui/src/lib/map-sight.ts`**, không dính tới cách vẽ. Đầu vào là công trình còn
+  đứng, lính của mô phỏng và các tướng đã cắm; đầu ra là một lưới sáng tối 288×288 chung cho hai phe, và mỗi tướng đang bị lộ, đang
+  nấp hay không. Hai kiểu xem 3D và bản vẽ phẳng dùng chung lưới đó.
 - **Vách đá không chắn tầm nhìn**, đúng với ảnh đo: vòng sáng chạy tiếp sau vách (thử hai vách ngày 25/12/2026).
-- **Bụi cỏ giấu người.** Bụi không có ai của phe đang xem đứng trong thì chỉ còn sáng một phần, và tướng địch trong đó không bị
+- **Bụi cỏ giấu người.** Bụi không có ai của một phe đứng trong thì với phe đó chỉ còn sáng một phần, và tướng địch trong đó không bị
   thấy dù nằm trong bán kính. Đã thử trong thao trường: hình nộm trong bụi biến mất khi tướng đứng ngoài cách 2 đơn vị, hiện lại khi
   tướng vào cùng bụi. Game vẫn để mặt đất chỗ bụi sáng; bản đồ làm tối bớt để người đọc biết chỗ đó có thể có người nấp.
-- **Lính địch ngoài vùng sáng thì biến mất như trong game; ghim của địch thì tối đi với viền nét đứt**, vì người đọc vẫn cần kéo nó.
-- **Xem được cả hai phe cùng lúc:** chỗ chỉ phe xanh thấy ngả xanh, chỗ chỉ phe đỏ thấy ngả đỏ, chỗ cả hai thấy giữ màu thật, chỗ
-  không ai thấy thì tối. Lính và ghim của hai phe đều hiện.
-- **Bấm lên bản đồ là cắm một mắt, chưa cần chọn tướng.** Mắt nhìn xa bằng một tướng; gán tướng sau bằng cách bấm vào ghim. Hai tướng
-  trùng nhau trong một phe thì đổi chỗ cho nhau. Khi bảng Tầm nhìn đang mở, mọi cú bấm trên bản đồ đều là cắm mắt.
-  Mỗi mắt chỉ có từ một cú bấm vào đúng chỗ của nó: nút "+" trong bảng chỉ chọn phe rồi chờ bấm bản đồ, và bấm đúp vẫn là một mắt.
-  Trước đó nút "+" tự cắm mắt ở chỗ đứng của một vai và bấm đúp trên mô hình 3D cho hai mắt; chủ dự án báo cắm một mắt mà thấy hai
+- **Sương mù không chia phe** (25/12/2026, chủ dự án yêu cầu). Một nút đám mây trên bản đồ làm tối chỗ không phe nào nhìn tới; hai phe
+  chung một vùng sáng, không ngả màu, không ai bị ẩn đi. Lính đi qua chỗ tối thì chỗ đó sáng lên theo từng bước. Bản đầu cho xem riêng
+  phe xanh, phe đỏ hoặc cả hai, ẩn lính địch ngoài vùng sáng; người đọc phải chọn phe trước khi hiểu mình đang nhìn gì.
+- **Ai thấy ai thì ghi ngay trên tướng** (25/12/2026, chủ dự án yêu cầu). Tướng đứng trong tầm nhìn của tướng, lính, trụ hay nhà chính bên
+  kia có vòng nhấp nháy và chữ “Bị lộ” màu của phe địch. Tướng trong bụi cỏ mà bên kia không có ai cùng bụi thì mờ đi một nửa. Dấu này tính
+  lại khi kéo ghim, khi lính đi ngang và khi trụ vỡ, không cần bật sương mù.
+- **Bấm lên bản đồ là cắm một tướng, chưa cần chọn là ai.** Nút tướng trên bản đồ đẩy lên một dải năm chỗ cho mỗi phe; chỉ khi dải mở thì bấm
+  bản đồ mới là cắm, còn lại vẫn là mở thẻ. Chọn tướng sau bằng cách bấm vào ghim. Hai tướng trùng nhau trong một phe thì đổi chỗ cho nhau.
+  Mỗi tướng chỉ có từ một cú bấm vào đúng chỗ của nó: nút "+" trong dải chỉ chọn phe rồi chờ bấm bản đồ, và bấm đúp vẫn là một tướng.
+  Trước đó nút "+" tự cắm ở chỗ đứng của một vai và bấm đúp trên mô hình 3D cho hai mắt; chủ dự án báo cắm một mắt mà thấy hai
   (24/12/2026). Chỉ phím Enter còn cắm như vậy, vì người dùng bàn phím không trỏ được vào bản đồ.
 - **Ghim không đứng trong vách đá.** Bấm hay kéo vào vách thì ghim sang chỗ trống gần nhất, vì trong game không ai đứng ở đó được.
-- **Mỗi phe cắm tối đa năm mắt, kèm một ghi chú 280 chữ. Tất cả nằm trong địa chỉ trang** (`?sight=`, `?blue=`, `?red=`, `?note=`).
+- **Mỗi phe cắm tối đa năm tướng, kèm một ghi chú 280 chữ. Tất cả nằm trong địa chỉ trang** (`?sight=`, `?blue=`, `?red=`, `?note=`).
   Chép liên kết là gửi được cả thế đứng; không cần tài khoản, không thêm bảng dữ liệu, không ai phải duyệt nội dung.
-- **Đường và khu vực tự ẩn khi đang xem tầm nhìn** rồi hiện lại sau đó, để chỗ sáng chỗ tối dễ đọc.
+  `sight` có giá trị nào cũng là bật sương mù, nên liên kết cũ ghi `blue` hay `red` vẫn mở được.
+- **Đường, khu vực và vùng trụ bắn tự ẩn khi có sương mù** rồi hiện lại sau đó, để chỗ sáng chỗ tối dễ đọc.
 
 ## Hệ quả
 
@@ -56,5 +60,5 @@ Mép giữa sáng và tối rộng khoảng 1,5 đơn vị. Số đo ngày 24/12
 - **Lưu thế đứng vào ván đấu ngay từ đầu:** cần bảng mới, quyền sửa và trang nhập trong Admin, trong khi chưa biết cách ghi nào hợp với
   người dùng.
 - **Phải chọn tướng rồi mới đặt được:** bản đầu làm vậy, chủ dự án thấy chậm khi chỉ muốn thử một chỗ đứng.
-- **Chỉ xem tầm nhìn, không cắm mắt:** không ghi lại được chiến lược giữ tầm nhìn, trái với mục tiêu ban đầu.
+- **Chỉ xem tầm nhìn, không cắm tướng:** không ghi lại được chiến lược giữ tầm nhìn, trái với mục tiêu ban đầu.
 - **Cho vách đá chắn tầm nhìn:** không đúng với ảnh đo trong game.
