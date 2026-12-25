@@ -403,7 +403,7 @@ test("the lineup builder with a lineup in its address is served describing it, w
 test("a skin's preview names its hero, its tier once and its release, with its own picture", () => {
   const meta = skinMeta(skin, "vi-VN")
   assert.equal(meta.heading, "Hỏa thần <long tộc> — Tulen")
-  assert.equal(meta.description, "Trang phục của Tulen trong Liên Quân Mobile. Bậc: SS. Ra mắt: Tháng 5/2021.")
+  assert.equal(meta.description, "Bậc: SS. Ra mắt: Tháng 5/2021. Trang phục của Tulen trong Liên Quân Mobile.")
   assert.equal(meta.image!.url, "https://img.test/tulen.jpg")
   const bare = skinMeta({ ...skin, badge: undefined, release: null, art: undefined }, "en-US")
   assert.equal(bare.description, "A skin of Tulen in Arena of Valor.")
@@ -419,7 +419,7 @@ test("the skin library with a skin in its address is served describing that skin
   assert.equal(content(html, "robots"), "noindex")
   assert.match(
     content(await (await get(`/en/skins?skin=${skin.skinKey}`)).text(), "og:description")!,
-    /^A skin of Tulen/,
+    /A skin of Tulen/,
   )
 })
 

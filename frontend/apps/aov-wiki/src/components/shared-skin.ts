@@ -18,10 +18,11 @@ export function skinMeta(skin: SharedSkin, locale: string): PageMeta {
   const heading = `${skin.name} — ${skin.heroName}`
   // Some labels already open with the word for tier, which would be said twice after it.
   const tier = skin.badge?.name.replace(/^bậc\s+/i, "")
+  // Facebook shows one line of it, so what the title does not say comes first.
   const facts = [
-    text(`Trang phục của ${skin.heroName} trong Liên Quân Mobile`, `A skin of ${skin.heroName} in Arena of Valor`),
     tier && `${text("Bậc", "Tier")}: ${tier}`,
     skin.release && `${text("Ra mắt", "Released")}: ${releaseDateName(skin.release, text, locale)}`,
+    text(`Trang phục của ${skin.heroName} trong Liên Quân Mobile`, `A skin of ${skin.heroName} in Arena of Valor`),
   ].filter(Boolean)
   return {
     ...page,
