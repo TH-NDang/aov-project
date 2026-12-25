@@ -1177,6 +1177,8 @@ export const phrases: Phrases = {
   "{0} fights under the tower": "{0} bertarung di bawah tower",
   "{0} comes in tower range": "{0} masuk jangkauan tower",
   "{0} fights before the tower": "{0} bertarung di depan tower",
+  "Blue wins": "Tim biru menang",
+  "Red wins": "Tim merah menang",
   "{0} spawns here": "{0} muncul di sini",
   "The server could not be reached. Try again later.": "Server tidak bisa dihubungi. Coba lagi nanti.",
   "Sign in to like or save lineups.": "Masuk untuk menyukai atau menyimpan susunan.",

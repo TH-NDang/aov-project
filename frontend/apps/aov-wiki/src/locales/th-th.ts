@@ -1163,6 +1163,8 @@ export const phrases: Phrases = {
   "{0} fights under the tower": "{0}สู้ใต้ป้อม",
   "{0} comes in tower range": "{0}เข้าระยะป้อม",
   "{0} fights before the tower": "{0}สู้หน้าป้อม",
+  "Blue wins": "ฝั่งน้ำเงินชนะ",
+  "Red wins": "ฝั่งแดงชนะ",
   "{0} spawns here": "{0}เกิดที่นี่",
   "The server could not be reached. Try again later.": "ติดต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่ภายหลัง",
   "Sign in to like or save lineups.": "เข้าสู่ระบบเพื่อไลก์หรือบันทึกทีม",

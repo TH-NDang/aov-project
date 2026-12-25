@@ -1154,6 +1154,8 @@ export const phrases: Phrases = {
   "{0} fights under the tower": "{0}小兵在塔下交戰",
   "{0} comes in tower range": "{0}小兵進入防禦塔射程",
   "{0} fights before the tower": "{0}小兵在塔前交戰",
+  "Blue wins": "藍方獲勝",
+  "Red wins": "紅方獲勝",
   "{0} spawns here": "{0}在此出現",
   "The server could not be reached. Try again later.": "無法連線到伺服器，請稍後再試。",
   "Sign in to like or save lineups.": "登入後才能按讚或儲存陣容。",
