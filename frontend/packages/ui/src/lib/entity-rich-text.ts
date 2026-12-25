@@ -1,4 +1,4 @@
-import { localeText } from "@aov/ui/lib/locale-text"
+import { wordsIn, type WordPair } from "@aov/ui/lib/locale-text"
 import { isParagraphStyle, readExampleTable, type ParagraphStyle } from "./rich-text-blocks"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import { referenceKinds, type EntityKind } from "@aov/ui/lib/reference-kinds"
@@ -13,46 +13,34 @@ import {
   type RecognizableName,
 } from "./reference-names"
 
-export const entityKindLabels = {
-  hero: "Tướng",
-  skill: "Kỹ năng",
-  item: "Trang bị",
-  enchantment: "Phù hiệu",
-  arcana: "Bảng ngọc",
-  spell: "Phụ trợ",
-  mode: "Chế độ chơi",
-  circuit: "Hệ thống giải",
-  organization: "Tổ chức",
-  competition: "Giải đấu",
-  team: "Đội tuyển",
-  player: "Tuyển thủ",
-  person: "Nhân sự",
-  country: "Quốc gia / khu vực",
-  term: "Thuật ngữ",
-} as const satisfies Record<EntityKind, string>
-export type { EntityKind }
-const entityKindEnglish: Record<EntityKind, string> = {
-  hero: "Hero",
-  skill: "Ability",
-  item: "Item",
-  enchantment: "Enchantment",
-  arcana: "Arcana",
-  spell: "Talent",
-  mode: "Game mode",
-  circuit: "Tournament circuit",
-  organization: "Organization",
-  competition: "Tournament",
-  team: "Team",
-  player: "Player",
-  person: "Personnel",
-  country: "Country / region",
-  term: "Term",
+const entityKindWords: Record<EntityKind, WordPair> = {
+  hero: ["Tướng", "Hero"],
+  skill: ["Kỹ năng", "Ability"],
+  item: ["Trang bị", "Item"],
+  enchantment: ["Phù hiệu", "Enchantment"],
+  arcana: ["Bảng ngọc", "Arcana"],
+  spell: ["Phụ trợ", "Talent"],
+  mode: ["Chế độ chơi", "Game mode"],
+  circuit: ["Hệ thống giải", "Tournament circuit"],
+  organization: ["Tổ chức", "Organization"],
+  competition: ["Giải đấu", "Tournament"],
+  team: ["Đội tuyển", "Team"],
+  player: ["Tuyển thủ", "Player"],
+  person: ["Nhân sự", "Personnel"],
+  country: ["Quốc gia / khu vực", "Country / region"],
+  term: ["Thuật ngữ", "Term"],
 }
+
+/** What kind of thing a reference is, in Vietnamese. */
+export const entityKindLabels = Object.fromEntries(
+  Object.entries(entityKindWords).map(([kind, [vietnamese]]) => [kind, vietnamese]),
+) as Record<EntityKind, string>
+export type { EntityKind }
 
 /** What kind of thing a reference is, in the reader's language. Kinds this version does not know read as terms. */
 export function entityKindLabel(kind: string, locale = "vi-VN") {
   const known = (Object.hasOwn(entityKindLabels, kind) ? kind : "term") as EntityKind
-  return localeText(locale)(entityKindLabels[known], entityKindEnglish[known])
+  return wordsIn(locale, entityKindWords[known])
 }
 
 /**

@@ -43,7 +43,7 @@ export const HERO_POSITIONS: readonly HeroFilterOption<HeroPosition>[] = [
     short: "Rồng",
     shortEnglish: "Dragon",
   },
-  { value: "SUPPORT", label: "Hỗ trợ", english: "Support", glyph: "roam", shortEnglish: "Roam" },
+  { value: "SUPPORT", label: "Hỗ trợ", english: "Support", glyph: "roam", short: "Hỗ trợ", shortEnglish: "Roam" },
 ]
 
 /** How hard a hero is to play, in the three bands the library filters by. */

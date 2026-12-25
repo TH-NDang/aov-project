@@ -42,7 +42,8 @@ export const passVideoKindName = (kind: PassVideoKind, locale: string) => wordsI
  */
 export function passMonth(firstAt: string, locale: string) {
   const day = new Date(firstAt)
-  if (!isVietnameseLocale(locale)) return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(day)
+  if (!isVietnameseLocale(locale))
+    return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(day)
   return `${String(day.getMonth() + 1).padStart(2, "0")}/${day.getFullYear()}`
 }
 

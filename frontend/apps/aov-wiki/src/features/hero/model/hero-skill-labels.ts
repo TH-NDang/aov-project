@@ -1,4 +1,4 @@
-import { isVietnameseLocale, localeText } from "@aov/ui/lib/locale-text"
+import { isVietnameseLocale, localeText, wordsIn, type WordPair } from "@aov/ui/lib/locale-text"
 
 /**
  * Skill data keeps some labels exactly as the game shows them in Vietnamese, with no translation of their own: the rows
@@ -187,13 +187,16 @@ const RANK_LABELS: Record<string, string> = {
 }
 
 /** The cooldown and cost lines under a skill's name: the wording before the colon, then how the amount reads. */
-const COST_LABELS: [pattern: RegExp, english: string][] = [
-  [/^H\.chiêu:\s*(.+)$/, "Cooldown: $1"],
-  [/^N\.lượng:\s*(.+)$/, "Mana: $1"],
-  [/^Nội năng cần:\s*(.+)$/, "Energy needed: $1"],
-  [/^Hao máu:\s*(.+?)% máu hiện tại$/, "HP cost: $1% of current HP"],
-  [/^Tiêu hao đoản thương:\s*(.+)$/, "Short spears used: $1"],
-  [/^Máu dùng:\s*(.+)$/, "HP used: $1"],
+const COST_LABELS: [pattern: RegExp, words: (amount: string) => WordPair][] = [
+  [/^H\.chiêu:\s*(.+)$/, (amount) => [`H.chiêu: ${amount}`, `Cooldown: ${amount}`]],
+  [/^N\.lượng:\s*(.+)$/, (amount) => [`N.lượng: ${amount}`, `Mana: ${amount}`]],
+  [/^Nội năng cần:\s*(.+)$/, (amount) => [`Nội năng cần: ${amount}`, `Energy needed: ${amount}`]],
+  [
+    /^Hao máu:\s*(.+?)% máu hiện tại$/,
+    (amount) => [`Hao máu: ${amount}% máu hiện tại`, `HP cost: ${amount}% of current HP`],
+  ],
+  [/^Tiêu hao đoản thương:\s*(.+)$/, (amount) => [`Tiêu hao đoản thương: ${amount}`, `Short spears used: ${amount}`]],
+  [/^Máu dùng:\s*(.+)$/, (amount) => [`Máu dùng: ${amount}`, `HP used: ${amount}`]],
 ]
 
 /** Form names are descriptions of how the skill is cast; names the project could not verify are left out. */
@@ -268,7 +271,10 @@ export function localizedRankLabel(label: string, locale: string) {
 export function localizedSkillCost(display: string, locale: string) {
   if (isVietnameseLocale(locale)) return display
   return withinTags(display, (text) => {
-    for (const [pattern, replacement] of COST_LABELS) if (pattern.test(text)) return localeText(locale)(text, text.replace(pattern, replacement))
+    for (const [pattern, words] of COST_LABELS) {
+      const amount = pattern.exec(text)?.[1]
+      if (amount) return wordsIn(locale, words(amount))
+    }
     return undefined
   })
 }

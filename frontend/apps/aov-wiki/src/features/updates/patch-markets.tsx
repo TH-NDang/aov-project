@@ -97,7 +97,7 @@ export function PatchMarketChips({
         target="_blank"
         rel="noopener noreferrer"
         hrefLang={link.locale ?? undefined}
-        title={named ? (language && wordsIn(locale, language)) : name}
+        title={named ? language && wordsIn(locale, language) : name}
         aria-label={named ? undefined : name}
       >
         {named && name}

@@ -92,6 +92,7 @@ export function translatePhrase(locale: string, vietnamese: string, english: str
     words = lookUp(book, english)
     book.known.set(english, words)
   }
-  if (words === null && english.trim()) onMissing?.(locale, vietnamese, english)
+  // A name that both languages write alike, such as "YouTube", needs no words of its own.
+  if (words === null && english.trim() && vietnamese !== english) onMissing?.(locale, vietnamese, english)
   return words ?? english
 }

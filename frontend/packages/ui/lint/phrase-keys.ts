@@ -17,6 +17,9 @@ export interface PhraseKey {
 /** The names of the helpers that take the Vietnamese and the English of a phrase, whatever letters they have. */
 const HELPERS = new Set(["text", "t", "say", "ui", "pick", "words", "link", "added", "wikiText", "localeText"])
 
+/** Vietnamese words of the tables that no mark tells apart from English. */
+const PLAIN_VIETNAMESE = new Set(["Xanh", "Cao", "Xa", "Camera", "Khung camera", "FPS"])
+
 /** Whether a pair is the two addresses of a thing, such as `outline` and `health-bar-colors`: no words for the reader. */
 const isAddress = (pair: string[]) => pair.every((part) => /^[a-z0-9-]+$/.test(part)) && pair.join("").includes("-")
 
@@ -86,7 +89,7 @@ export function phraseKeys(source: string, path: string): PhraseKey[] {
     // An address before the phrase, as in `link(url, vi, en)`.
     if (own.every((words) => /^https?:/.test(words))) return false
     if (isAddress([...own, ...english.map(keyOf)]) || markedViOnly(first, source)) return true
-    if (!named && !own.some(hasVietnamese)) return false
+    if (!named && !own.some((words) => hasVietnamese(words) || PLAIN_VIETNAMESE.has(words))) return false
     // Two Vietnamese strings beside each other are a list, unless a helper says which is which.
     if (!named && english.map(keyOf).some(hasVietnamese)) return false
     const line = file.getLineAndCharacterOfPosition(second.getStart()).line + 1
@@ -119,7 +122,12 @@ export function phraseKeys(source: string, path: string): PhraseKey[] {
       for (const [name, value] of values) {
         const beside = [ENGLISH_NAMES[name], name.replace(/Vi$/, "En"), `${name}En`, `${name}English`, "english", "en"]
         const english = beside.find((other) => other && other !== name && values.has(other))
-        if (english) pair(value, values.get(english)!, name === "vi" || name === "vietnamese" || name.endsWith("Vi"))
+        if (english)
+          pair(
+            value,
+            values.get(english)!,
+            name === "vi" || name === "vietnamese" || name.endsWith("Vi") || english === `${name}English`,
+          )
       }
     }
     ts.forEachChild(node, visit)
