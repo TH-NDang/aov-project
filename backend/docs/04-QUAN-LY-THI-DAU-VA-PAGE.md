@@ -1550,7 +1550,7 @@ khác nào, nên trận của một đội nằm ở trang này, đội hình �
   này trả lỗi 500; V063 sửa cả các bản chụp. Trong `jsonb_build_object`, danh sách rỗng là `jsonb_build_array()`, và test
   của migration tạo hồ sơ phải đọc lại hồ sơ bằng `TournamentContent`.
 - V058 và V062 đổi `updated_at` của các ván được viết lại, nên Admin báo nhầm "Đã sửa sau khi xuất bản" ở 3.914 ván dù bản
-  nháp và bản đã xuất bản được đổi cùng lúc. V064 trả thời điểm sửa về lúc xuất bản cho ván có bản nháp giống bản đã xuất
+  nháp và bản đã xuất bản được đổi cùng lúc. V066 trả thời điểm sửa về lúc xuất bản cho ván có bản nháp giống bản đã xuất
   bản (trừ mùa và phiên bản, do lúc xuất bản điền vào), và `hand_over_events` không còn đổi thời điểm sửa của ván.
 - Script nhập phải tra đội theo tên gọi khác trước khi tạo đội mới.
 

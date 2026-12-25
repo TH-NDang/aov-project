@@ -18,7 +18,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * V062 joins the other teams an import split, moves the tournaments that stand with another team to their own team, and
  * has the careers of players and staff name the team that is left. V063 repairs the empty lists of the teams it founds.
- * V064 keeps the edit time of the games a merge rewrites.
+ * V066 keeps the edit time of the games a merge rewrites.
  */
 @DockerBacked
 class MisplacedTeamsMigrationIntegrationTest {
