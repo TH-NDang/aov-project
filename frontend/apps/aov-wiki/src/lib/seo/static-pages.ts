@@ -6,6 +6,7 @@ import { buildPath } from "../build-address.ts"
 import { absoluteUrl, renderHeadTags } from "./head-tags.ts"
 import { localizedPageMeta } from "./localized-meta.ts"
 import {
+  battlePassMeta,
   buildMeta,
   contactMeta,
   heroMeta,
@@ -28,6 +29,7 @@ import {
   testServerMeta,
   TEST_SERVER_PAGE,
   warehouseEntryMeta,
+  type BattlePassMetaSource,
   type HeroMetaSource,
   type MapMetaSource,
   type MediaVersionLike,
@@ -134,6 +136,8 @@ export interface PublishedCatalog {
   modes?: readonly PublishedMode[]
   /** The battlefield maps of the modes that have one, in the order of the modes; older callers may leave them out. */
   maps?: readonly PublishedMap[]
+  /** The battle passes, newest first; older callers may leave them out. */
+  battlePasses?: readonly BattlePassMetaSource[]
 }
 
 export interface PublishedMode extends ModeMetaSource {
@@ -621,6 +625,30 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     })
   }
 
+  const passes = (catalog.battlePasses ?? []).map((pass) => ({ pass, meta: battlePassMeta(pass, locale) }))
+  pages.push(
+    sectionPage(
+      "battlePass",
+      list(passes.map(({ meta }) => link(meta.path, meta.heading))),
+      latest(passes.map(({ pass }) => pass.opened)),
+    ),
+  )
+  for (const { pass, meta } of passes)
+    pages.push({
+      path: meta.path,
+      meta,
+      body: page(
+        meta.heading,
+        picture(pass.art ? meta.image : undefined) +
+          paragraph(meta.description) +
+          list(pass.skins.map((skin) => escapeHtml(`${skin.name} (${skin.heroName})`))) +
+          `<p>${link("/battle-pass", every("battlePass"))}</p>`,
+        meta.path,
+      ),
+      listed: true,
+      lastmod: latest([pass.opened]),
+    })
+
   const modes = catalog.modes ?? []
   pages.push(
     sectionPage(
@@ -662,9 +690,9 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     })
   }
 
-  // The videos and the battle passes are read from the official channels while the page runs: their pages say what
-  // they hold, so a link to them names them.
-  pages.push(sectionPage("videos", ""), sectionPage("battlePass", ""))
+  // The videos are read from the official channels while the page runs: the page says what they are, so a link to it
+  // names it.
+  pages.push(sectionPage("videos", ""))
 
   // Patch notes, newest first, each dated by the day it reached Vietnamese players.
   const patches = patchesNewestFirst(catalog.patches)

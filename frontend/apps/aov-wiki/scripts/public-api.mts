@@ -14,12 +14,17 @@ export class NotPublic extends Error {}
 /** The API answered, with no hero at all: a new system, or a fault that must not wipe the pages already online. */
 export class NothingPublished extends Error {}
 
-export function apiReader(apiBase: string, retryDelayMs: number, locale: WikiLocale) {
+export function apiReader(
+  apiBase: string,
+  retryDelayMs: number,
+  locale: WikiLocale,
+  service: "wiki" | "community" = "wiki",
+) {
   const scope = { region: STATIC_REGION, locale }
   /** `scoped: false` for content that has no region variant, such as game modes, or no language variant either. */
   return async function read<T>(apiPath: string, params: Record<string, string> = {}, scoped = true): Promise<T> {
     const query = new URLSearchParams({ ...(scoped ? scope : {}), ...params })
-    const url = `${apiBase.replace(/\/$/, "")}/api/wiki/v1${apiPath}${query.size ? `?${query}` : ""}`
+    const url = `${apiBase.replace(/\/$/, "")}/api/${service}/v1${apiPath}${query.size ? `?${query}` : ""}`
     let failure: unknown
     for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
       try {

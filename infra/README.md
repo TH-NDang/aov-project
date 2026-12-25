@@ -284,9 +284,10 @@ Trong lúc chờ, Wiki thử bản thu nhỏ trước rồi quay về ảnh gố
 ## Trang tĩnh của Wiki
 
 Service một lần `wiki-prerender` tạo trang riêng cho từng tướng, trang phục, mục kho trang bị, thuật ngữ, bản cập nhật, chế độ chơi,
-bản đồ, trang Build của từng tướng, Video và Sổ sứ mệnh, kèm
-`sitemap.xml`, để công cụ tìm kiếm và bản xem trước liên kết đọc được mà không cần chạy JavaScript (ADR-022). Nó chạy mỗi lần
-`docker compose up`, sau khi `wiki-service` healthy. Nội dung mới chỉ có trang riêng sau lần chạy kế. Trên máy chủ,
+bản đồ, Sổ sứ mệnh, trang Build của từng tướng và Video, kèm `sitemap.xml`, để công cụ tìm kiếm và bản xem trước liên kết đọc được mà
+không cần chạy JavaScript (ADR-022). Nó chạy mỗi lần `docker compose up`, sau khi `wiki-service` healthy. Tên của từng Sổ sứ mệnh lấy
+từ video ở `community-service`; service này chưa trả lời thì trang của sổ tạm gọi theo số, lần chạy sau có lại tên. Nội dung mới chỉ có
+trang riêng sau lần chạy kế. Trên máy chủ,
 `aov-wiki-pages.timer` chạy lại 15 phút một lần (xem [Việc chạy theo lịch](#việc-chạy-theo-lịch)); muốn có ngay thì chạy tay, không
 cần khởi động lại proxy:
 

@@ -33,6 +33,8 @@ export interface PrerenderJobOptions {
   siteDir: string
   siteUrl: string
   apiBase: string
+  /** Root of community-service, for the themes of the battle passes; without it they go by their numbers. */
+  communityBase?: string
   retryDelayMs?: number
   /** How the build asks for resized pictures (VITE_IMAGE_RESIZE, the same value the image was built with). */
   imageResize?: string
@@ -83,7 +85,8 @@ async function main() {
 
   const distDir = fileURLToPath(new URL("../dist", import.meta.url))
   const imageResize = process.env.VITE_IMAGE_RESIZE
-  const pages = await runPrerenderJob({ distDir, siteDir, siteUrl, apiBase, imageResize })
+  const communityBase = process.env.COMMUNITY_API_TARGET
+  const pages = await runPrerenderJob({ distDir, siteDir, siteUrl, apiBase, communityBase, imageResize })
 
   console.log(
     pages
