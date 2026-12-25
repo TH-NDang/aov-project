@@ -354,6 +354,7 @@ export function plainText(value: string | null | undefined) {
   return (value ?? "")
     .replace(/<example>[\s\S]*?<\/example>/gi, " ")
     .replace(/<\/?[a-z][^<>]*>/gi, " ")
+    .replace(/%(?=\p{Script=Latin})/gu, "% ")
     .replace(/\s+/g, " ")
     .replace(/\s+([.,;:!?)])/g, "$1")
     .trim()
