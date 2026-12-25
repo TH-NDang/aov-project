@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.ToLongFunction;
+import org.jspecify.annotations.Nullable;
 
 /** Shared read-selection contract; catalogs retain ownership of persistence and authorization. */
 public final class CatalogSnapshots {
@@ -23,9 +24,10 @@ public final class CatalogSnapshots {
     ) {
     }
 
+    /** What a recorded change did to an entry; a removal without a patch came before every patch (ADR-083). */
     public record Change(
             UUID ownerId,
-            UUID patchVariantId,
+            @Nullable UUID patchVariantId,
             boolean removed
     ) {
     }

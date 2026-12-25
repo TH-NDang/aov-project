@@ -3410,6 +3410,17 @@ với chi tiết công khai, là bản đã xuất bản mà người đọc th�
 Danh sách và chi tiết hiện hành vẫn không trả mục đã bị loại; `/spells/archived` giữ nguyên. Wiki dùng danh sách này
 cho trang riêng của mục, ảnh ở trang bản cập nhật và tìm kiếm; community-service dùng nó cho ván không gắn bản.
 
+### Trang bị bị bỏ trước bản đầu tiên — ADR-083
+
+POST `/admin/items/{id}/changes` nhận `patchVariantId` trống khi `kinds` đúng là `["REMOVED"]` và không có
+`fromRevisionId`. `toRevisionId` là dữ liệu nền (`DATA_BASELINE`) đã xuất bản, và trang bị chưa có revision đã xuất bản nào
+gắn bản; sai thì 422 `ITEM_INVALID_CONTENT`. Câu tóm tắt và nguồn vẫn bắt buộc. Ghi lần thứ hai trả 409 `ITEM_CONFLICT`.
+
+GET `/items/archived?region&locale&page&size` (public, chỉ nhận bốn tham số này) trả PageSlice `{entry, removalSummary}`,
+sắp theo `code`: các trang bị có thay đổi `ADDED`/`REMOVED` cuối cùng tới bản hiện hành là lần bỏ không có bản. `entry` có
+cùng dạng với chi tiết công khai; `removalSummary` là câu tóm tắt của thay đổi theo thứ tự dự phòng ngôn ngữ chung, có thể
+null. Các mục này không có trong `/items`, `/items/{id}`, `/items/removed` hay nhật ký thay đổi theo bản.
+
 GET /admin/spells/{id}/removals?rulesetId trả các sự kiện loại bỏ đã xác nhận.
 POST cùng đường dẫn (spell:publish) nhận revisionId,patchVariantId,sourceUrl,notes?.
 Revision phải đã xuất bản và là phụ trợ cũ REMOVED; patch phải đã xuất bản cùng ruleset.
