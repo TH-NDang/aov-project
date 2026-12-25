@@ -88,9 +88,9 @@ export const shareSkins = (apiBase: string, freshMs = FRESH_MS) =>
     async (locale) => {
       const skins = await readSkins<SharedSkin>(apiReader(apiBase, RETRY_DELAY_MS, locale))
       return new Map(
-        skins.map(({ skinKey, name, heroName, badge, release, art, portrait }) => [
+        skins.map(({ skinKey, name, heroName, heroHead, badge, release, art, portrait }) => [
           skinKey,
-          { skinKey, name, heroName, badge, release, art, portrait } satisfies SharedSkin,
+          { skinKey, name, heroName, heroHead, badge, release, art, portrait } satisfies SharedSkin,
         ]),
       )
     },

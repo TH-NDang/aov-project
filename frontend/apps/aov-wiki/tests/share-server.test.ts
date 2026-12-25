@@ -135,6 +135,7 @@ const skin: SharedSkin = {
   skinKey: "tulen-hoa-than-long-toc-1",
   name: "Hỏa thần <long tộc>",
   heroName: "Tulen",
+  heroHead: media("https://img.test/tulen-head.png", 120, 120),
   badge: { code: "ss", name: "Bậc SS", actualLocale: "vi-VN" },
   release: { releasedOn: "2021-05-01", datePrecision: "MONTH" },
   art: media("https://img.test/tulen.jpg", 1386, 852),
@@ -461,8 +462,8 @@ test("each section's card has a scene of its own, made of what the section is kn
     (scene("enchantments", "en-US") as Extract<SectionScene, { kind: "banners" }>).branches[1]!.name,
     "Abyss of Chaos",
   )
-  // Arcana: the three colours, which need no picture.
-  assert.deepEqual(scene("arcana"), { kind: "discs", colors: ["RED", "PURPLE", "GREEN"] })
+  // Arcana: the three colours, which need no picture, red above, green on the left and purple on the right.
+  assert.deepEqual(scene("arcana"), { kind: "discs", colors: ["RED", "GREEN", "PURPLE"] })
   assert.deepEqual(scenePictures(scene("arcana")), [])
   // Talents: the three most known, Flicker in the middle, each with what it is for; one gone from the game is left out.
   assert.deepEqual(
@@ -475,12 +476,35 @@ test("each section's card has a scene of its own, made of what the section is kn
       ["Flicker", "Get away"],
     ],
   )
-  // Skins: the newest first.
-  assert.deepEqual(pictures("skins"), ["tulen-portrait.jpg", "cu.jpg"])
+  // Skins: the newest first, each with its hero's face.
+  assert.deepEqual(pictures("skins"), ["tulen-portrait.jpg", "tulen-head.png", "cu.jpg", "tulen-head.png"])
   assert.deepEqual(
     (scene("skins") as Extract<SectionScene, { kind: "fan" }>).skins.map((row) => row.name),
     ["Hỏa thần <long tộc>", "Cũ"],
   )
+  // Heroes: the first hero with a portrait, ringed by the faces of the others, every role before a second of any.
+  const hero = (code: string, role: string, portrait = true) => ({
+    id: code,
+    code,
+    name: code,
+    roles: [role],
+    head: media(`https://img.test/${code}-head.png`, 120, 120),
+    ...(portrait ? { portrait: media(`https://img.test/${code}.png`, 278, 436) } : {}),
+  })
+  const roster = {
+    ...catalog,
+    heroes: [
+      hero("airi", "ASSASSIN", false),
+      hero("arthur", "WARRIOR"),
+      hero("aoi", "ASSASSIN"),
+      hero("alice", "SUPPORT"),
+    ],
+  } as unknown as ShareCatalog
+  assert.deepEqual(scene("heroes", "vi-VN", roster), {
+    kind: "ring",
+    portrait: "https://img.test/arthur.png",
+    faces: ["airi", "alice", "aoi"].map((code) => `https://img.test/${code}-head.png`),
+  })
   // A section with nothing to show, or whose entries the catalog lacks, stands with its menu mark.
   assert.equal(scene("ranked").kind, "mark")
   assert.equal(scene("enchantments", "vi-VN", { ...catalog, branches: [] }).kind, "mark")
