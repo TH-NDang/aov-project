@@ -1,0 +1,42 @@
+/* A kind of change by name, in its colour: a heading over the entries it covers, or a button that leaves only them. */
+.wiki-patch-kind {
+  --kind-tone: var(--aov-info);
+  font: var(--wiki-type-category);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--kind-tone);
+}
+.wiki-patch-kind > small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-patch-kind[data-tone="up"] {
+  --kind-tone: var(--aov-danger);
+}
+.wiki-patch-kind[data-tone="down"] {
+  --kind-tone: var(--aov-success);
+}
+.wiki-patch-kind[data-tone="rework"] {
+  --kind-tone: var(--aov-warning);
+}
+.wiki-patch-kind[data-tone="new"] {
+  --kind-tone: var(--aov-text);
+}
+.wiki-patch-kind[data-tone="gone"] {
+  --kind-tone: var(--aov-muted);
+}
+.wiki-patch-kind[data-choice] {
+  width: 100%;
+  min-height: 32px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 8px;
+}
+.wiki-patch-kind[data-choice]:enabled {
+  cursor: pointer;
+}
+.wiki-patch-kind[data-choice]:enabled:hover,
+.wiki-patch-kind[data-choice][aria-pressed="true"] {
+  background: color-mix(in srgb, var(--kind-tone) 12%, transparent);
+}

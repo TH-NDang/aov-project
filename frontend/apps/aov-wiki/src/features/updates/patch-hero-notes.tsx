@@ -1,10 +1,11 @@
 import { changeKindLabel, changeKindRank, changeKindTone } from "@aov/ui/lib/change-kinds"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import { ChangeDisclosure, ChangeKind, ChangeList } from "../../components/change-list"
 import { ChangeReason, reasonCovers } from "../../components/change-reason"
 import { ChangeTag } from "../../components/change-tag"
+import { scrollFade } from "../../components/scroll-fade"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
@@ -12,9 +13,10 @@ import type { HeroDetail } from "../../lib/hero-api"
 import type { PatchPlace } from "../../lib/patch-address"
 import { pathAtVersion } from "../../lib/test-build"
 import type { PatchChangeRow } from "../../lib/updates-api"
-import { PlaceShareLink } from "./patch-place-link"
-import { PatchSection } from "./patch-section"
-import { usePatchPlaces, useShownWhenNamed } from "./use-patch-place"
+import { PatchKindChoice } from "./patch-kind"
+import { PlaceLink, PlaceShareLink } from "./patch-place-link"
+import { PatchPanel } from "./patch-panel"
+import { usePatchPlaces, useReadingPlace, useShownWhenNamed } from "./use-patch-place"
 import { HeroPatchVideoButton } from "./patch-videos"
 import "./patch-hero-notes.css"
 
@@ -27,6 +29,8 @@ export interface HeroEntry {
   kind?: string | null
   /** The round head picture. */
   image?: string
+  /** The tall card picture. */
+  portrait?: string
   /** The splash art, washed across the top of the hero's card. */
   splash?: string
   row: PatchChangeRow
@@ -43,8 +47,14 @@ export interface HeroEntry {
   formOrder?: number
 }
 
-/** A patch of this many heroes or fewer is read through; a longer one offers to show one kind of change alone. */
+/** A patch of this many heroes or fewer is read through; on a phone, a longer one offers to show one kind alone. */
 const READ_THROUGH = 8
+/** From this many heroes on, a wide screen lists them beside their notes. */
+const LISTED = 4
+/** What a patch brings or remakes opens with its art in full; the others with a wash of it. */
+const SHOWN_WHOLE = new Set(["RELEASE", "NEW_FORM", "REWORK"])
+
+const kindOf = (entry: HeroEntry) => entry.kind ?? "UPDATED"
 
 function HeroNotes({
   entry,
@@ -90,6 +100,7 @@ function HeroNotes({
       data-place-host=""
       data-named={named?.id === entry.id || undefined}
       data-tone={kind ? changeKindTone(kind) : undefined}
+      data-whole={(entry.splash && SHOWN_WHOLE.has(kindOf(entry))) || undefined}
       hidden={hidden}
     >
       <header className="wiki-patch-hero-head">
@@ -164,8 +175,70 @@ function HeroNotes({
 }
 
 /**
- * The heroes of a patch: in a long patch a chip per kind of change that shows only those heroes, a way to open every long list of
- * changes at once, and a card per hero with its splash art washed across its head.
+ * The heroes of a patch beside their notes, by kind of change: the one being read is lit, a press goes to its notes,
+ * and a kind's heading shows only the heroes of that kind until it is pressed again.
+ */
+function HeroRail({
+  groups,
+  filter,
+  onFilter,
+}: {
+  groups: readonly { kind: string; heroes: readonly HeroEntry[] }[]
+  filter: string | null
+  onFilter: (kind: string | null) => void
+}) {
+  const text = useWikiText()
+  const { named } = usePatchPlaces()
+  const list = useRef<HTMLElement>(null)
+  const [watched] = useState(() => (rail: HTMLElement | null) => {
+    list.current = rail
+    return scrollFade(rail)
+  })
+  const reading = useReadingPlace(
+    groups.flatMap(({ heroes }) => heroes.map((entry) => entry.id)),
+    named?.id,
+  )
+  // A list longer than the screen follows the reader, without moving the page.
+  useEffect(() => {
+    const rail = list.current
+    const lit = rail?.querySelector<HTMLElement>("[aria-current]")
+    if (!rail || !lit || rail.scrollHeight <= rail.clientHeight) return
+    const top = lit.offsetTop - rail.clientHeight / 2
+    rail.scrollTo({ top, behavior: "smooth" })
+  }, [reading])
+  return (
+    <nav ref={watched} className="wiki-patch-rail wiki-scroll-fade" aria-label={text("Tướng trong bản này", "Heroes in this update")}>
+      {groups.map(({ kind, heroes }) => (
+        <div key={kind} data-left-out={(filter && filter !== kind) || undefined}>
+          <PatchKindChoice
+            kind={kind}
+            count={heroes.length}
+            aria-pressed={groups.length > 1 ? filter === kind : undefined}
+            disabled={groups.length < 2}
+            onClick={() => onFilter(filter === kind ? null : kind)}
+          />
+          <ul>
+            {heroes.map((entry) => (
+              <li key={entry.id}>
+                <PlaceLink place={entry.spot} aria-current={entry.id === reading ? "location" : undefined}>
+                  <span aria-hidden="true">
+                    {entry.image ? <WikiImage frameWidth={64} src={entry.image} alt="" /> : entry.name.charAt(0)}
+                  </span>
+                  {entry.name}
+                </PlaceLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  )
+}
+
+/**
+ * The heroes of a patch, a card each with its splash art across its head. A wide screen lists them beside the cards; on
+ * a phone a long patch has a chip per kind of change, which shows only those heroes. One button opens every long list
+ * of changes at once.
  */
 export function PatchHeroes({
   heroes,
@@ -179,11 +252,11 @@ export function PatchHeroes({
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
+  const wide = usePageLayout() === "wide"
   const [kindFilter, setKindFilter] = useState<string | null>(null)
-  const kinds = [...new Set(heroes.map((entry) => entry.kind ?? "UPDATED"))].sort(
-    (a, b) => changeKindRank(a) - changeKindRank(b),
-  )
-  const countOf = (kind: string) => heroes.filter((entry) => (entry.kind ?? "UPDATED") === kind).length
+  const kinds = [...new Set(heroes.map(kindOf))].sort((a, b) => changeKindRank(a) - changeKindRank(b))
+  const groups = kinds.map((kind) => ({ kind, heroes: heroes.filter((entry) => kindOf(entry) === kind) }))
+  const railed = wide && heroes.length >= LISTED
   const [openHeroes, setOpenHeroes] = useState<ReadonlySet<string>>(new Set())
   const [longHeroes, setLongHeroes] = useState<ReadonlySet<string>>(new Set())
   const toggleHero = (key: string) =>
@@ -208,13 +281,12 @@ export function PatchHeroes({
     setOpenHeroes((current) => new Set(current).add(entry.key))
   })
   const longKeys = heroes.filter((entry) => longHeroes.has(entry.key)).map((entry) => entry.key)
-  const shownHere = (entry: HeroEntry) => !kindFilter || (entry.kind ?? "UPDATED") === kindFilter
+  const shownHere = (entry: HeroEntry) => !kindFilter || kindOf(entry) === kindFilter
   const allOpen = longKeys.length > 0 && longKeys.every((key) => openHeroes.has(key))
 
   return (
-    <PatchSection
+    <PatchPanel
       part="hero"
-      count={heroes.length}
       note={sharedSummary && <p lang={heroes[0]?.row.actualLocale ?? undefined}>{sharedSummary}</p>}
       action={
         longKeys.length > 0 && (
@@ -229,12 +301,12 @@ export function PatchHeroes({
         )
       }
     >
-      {kinds.length > 1 && heroes.length > READ_THROUGH && (
+      {!wide && kinds.length > 1 && heroes.length > READ_THROUGH && (
         <div className="wiki-patch-filter" role="group" aria-label={text("Lọc theo loại thay đổi", "Filter by kind")}>
           <button type="button" aria-pressed={!kindFilter} onClick={() => setKindFilter(null)}>
             {text("Tất cả", "All")} <b>{heroes.length}</b>
           </button>
-          {kinds.map((kind) => (
+          {groups.map(({ kind, heroes: held }) => (
             <button
               key={kind}
               type="button"
@@ -243,25 +315,30 @@ export function PatchHeroes({
             >
               <ChangeTag kind={kind} />
               <span className="sr-only">{changeKindLabel(kind, locale)}</span>
-              <b>{countOf(kind)}</b>
+              <b>{held.length}</b>
             </button>
           ))}
         </div>
       )}
-      <div className="wiki-patch-heroes">
-        {heroes.map((entry) => (
-          <HeroNotes
-            key={entry.key}
-            entry={entry}
-            variantId={variantId}
-            showSummary={!sharedSummary}
-            open={openHeroes.has(entry.key)}
-            onToggle={() => toggleHero(entry.key)}
-            onLongChange={(long) => markLong(entry.key, long)}
-            hidden={!shownHere(entry)}
-          />
-        ))}
+      <div className="wiki-patch-heroes" data-railed={railed || undefined}>
+        {railed && <HeroRail groups={groups} filter={kindFilter} onFilter={setKindFilter} />}
+        <div className="wiki-patch-hero-list">
+          {groups
+            .flatMap((group) => group.heroes)
+            .map((entry) => (
+              <HeroNotes
+                key={entry.key}
+                entry={entry}
+                variantId={variantId}
+                showSummary={!sharedSummary}
+                open={openHeroes.has(entry.key)}
+                onToggle={() => toggleHero(entry.key)}
+                onLongChange={(long) => markLong(entry.key, long)}
+                hidden={!shownHere(entry)}
+              />
+            ))}
+        </div>
       </div>
-    </PatchSection>
+    </PatchPanel>
   )
 }

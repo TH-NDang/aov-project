@@ -1,0 +1,57 @@
+/* The tab of one part of a patch. Its start stops under the header and the bar of the tabs. */
+.wiki-patch-panel {
+  min-width: 0;
+  scroll-margin-top: calc(var(--wiki-header-height) + 76px);
+}
+.wiki-patch-panel:focus {
+  outline: none;
+}
+.wiki-patch-panel[hidden] {
+  display: none;
+}
+.wiki-patch-panel-head {
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.wiki-patch-panel-head > p {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-patch-panel-head > button {
+  margin-left: auto;
+}
+.wiki-patch-panel-foot {
+  display: grid;
+  margin-top: 20px;
+  place-items: center;
+}
+/* What the link names is not in this patch: a quiet line, not an error. */
+.wiki-patch-missing {
+  font: var(--wiki-type-meta);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 10px 0 14px;
+  border-radius: var(--aov-radius-control);
+  padding: 10px 14px;
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+}
+.wiki-patch-missing a {
+  color: var(--aov-text);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+@media (max-width: 899.98px) {
+  .wiki-patch-panel {
+    scroll-margin-top: calc(var(--wiki-header-height) + 72px);
+  }
+  .wiki-patch-panel-head {
+    margin-bottom: 8px;
+  }
+}

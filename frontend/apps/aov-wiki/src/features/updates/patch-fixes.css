@@ -1,34 +1,34 @@
-/* ---------- The fixes of an update: one quiet panel after the balance changes, a short row for each thing fixed ---------- */
+/*
+ * The fixes of a patch: a ticked-off list, the tick of each on the corner of its picture. Two columns where there is
+ * room for them, as most fixes are a line or two.
+ */
 .wiki-patch-fix-list {
-  display: grid;
-  margin-top: 14px;
-  padding: 2px 16px;
-  border: 1px dashed var(--aov-line);
-  border-radius: var(--aov-radius-card);
-  background: color-mix(in srgb, var(--aov-surface) 60%, transparent);
+  margin: 0;
+  padding: 0;
+  columns: 2 380px;
+  column-gap: 14px;
   list-style: none;
 }
 .wiki-patch-fix {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
+  grid-template-columns: 44px minmax(0, 1fr);
   align-items: start;
-  gap: 12px;
-  padding-block: 12px;
-  scroll-margin-top: calc(var(--wiki-header-height) + 68px);
+  gap: 16px;
+  margin-bottom: 14px;
+  border-radius: var(--aov-radius-card);
+  padding: 16px 18px;
+  background: var(--aov-surface);
+  break-inside: avoid;
+  scroll-margin-top: calc(var(--wiki-header-height) + 76px);
 }
-/* The one a link names: a light ground, as the row has no frame of its own to brighten. */
+/* The one a link names keeps a brighter edge than its neighbours. */
 .wiki-patch-fix[data-named] {
-  margin-inline: -8px;
-  padding-inline: 8px;
-  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge-bright) 60%, transparent);
 }
 .wiki-patch-fix-name {
   display: flex;
   align-items: center;
   gap: 4px;
-}
-.wiki-patch-fix + .wiki-patch-fix {
-  border-top: 1px solid var(--aov-line);
 }
 .wiki-patch-fix:focus {
   outline: none;
@@ -36,11 +36,11 @@
 .wiki-patch-fix-art {
   font: var(--wiki-type-category);
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   overflow: hidden;
-  border-radius: var(--aov-radius-control);
+  border-radius: 50%;
   background: var(--aov-raised);
   color: var(--aov-muted);
   text-decoration: none;
@@ -53,11 +53,25 @@ a.wiki-patch-fix-art:hover {
   height: 100%;
   object-fit: cover;
 }
+.wiki-patch-fix-spot {
+  position: relative;
+}
+.wiki-patch-fix-tick {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--aov-success) 24%, var(--aov-wiki-night));
+  color: var(--aov-success);
+}
 .wiki-patch-fix-body {
   display: grid;
   min-width: 0;
   gap: 4px;
-  padding-top: 5px;
 }
 .wiki-patch-fix-body h3 {
   font: var(--wiki-type-entry);
@@ -85,10 +99,8 @@ a.wiki-patch-fix-art:hover {
   color: var(--aov-text-soft);
 }
 @media (max-width: 899.98px) {
-  .wiki-patch-fix-list {
-    padding-inline: 12px;
-  }
   .wiki-patch-fix {
-    padding-block: 10px;
+    margin-bottom: 10px;
+    padding: 14px;
   }
 }

@@ -24,7 +24,16 @@ const onMark = (event: MouseEvent) => event.currentTarget.contains(event.target 
  * that place. On a wide screen it shows while the pointer or the focus is on the element marked `data-place-host`
  * around it; on a phone it is always there. It is a true link, so it can be copied or opened in a new tab as any other.
  */
-export function PlaceShareLink({ place, name }: { place: PatchPlace; name: string }) {
+export function PlaceShareLink({
+  place,
+  name,
+  steady,
+}: {
+  place: PatchPlace
+  name: string
+  /** Always in view: it stands in a row of tools, not after a name. */
+  steady?: boolean
+}) {
   const text = useWikiText()
   const { addressOf, linkOf } = usePatchPlaces()
   return (
@@ -41,6 +50,7 @@ export function PlaceShareLink({ place, name }: { place: PatchPlace; name: strin
             <a
               href={addressOf(place)}
               className="wiki-place-link"
+              data-steady={steady || undefined}
               aria-label={text(`Chia sẻ ${name}`, `Share ${name}`)}
             >
               <WikiIcon name="link" size={16} />

@@ -1,7 +1,8 @@
 import { ItemCategoryArtwork } from "@aov/ui/components/item-category-icons"
-import { changeKindLabel } from "@aov/ui/lib/change-kinds"
+import { changeKindLabel, changeKindRank } from "@aov/ui/lib/change-kinds"
 import { useState } from "react"
 import { Link } from "react-router"
+import { ChangeKind } from "../../components/change-list"
 import { ChangeKindMark } from "../../components/change-tag"
 import { WikiImage } from "../../components/wiki-image"
 import { NewMark } from "../../components/wiki-marks"
@@ -14,7 +15,7 @@ import { shopRole } from "../../lib/shop-roles"
 import type { PatchChangeRow } from "../../lib/updates-api"
 import { warehouseText, type WarehouseGroup } from "../../lib/warehouse-types"
 import { PlaceShareLink } from "./patch-place-link"
-import { PatchSection } from "./patch-section"
+import { PatchPanel } from "./patch-panel"
 import { PatchShopMap, type ShopMapGroup } from "./patch-shop-map"
 import { usePatchPlaces, useShownWhenNamed } from "./use-patch-place"
 import "./patch-armory.css"
@@ -28,6 +29,8 @@ export interface ArmoryEntry {
   image?: string
   page?: string | null
   category?: string | null
+  /** What it does in the game as the patch leaves it, for one that is new or whose note gives no figures. */
+  effect?: string
   /** Where the patch's shop sells a new item, when that is recorded. */
   place?: ShopPlace | null
   row: PatchChangeRow
@@ -35,6 +38,8 @@ export interface ArmoryEntry {
 
 /** How many entries a section holds before its filter chips are worth showing. */
 const FILTER_FROM = 8
+/** This many entries or fewer are shown large, each with what it does, instead of on shelves. */
+const FEW = 4
 
 const MINUS = "−"
 
@@ -42,8 +47,8 @@ type ChipLine = Extract<ItemChangeLine, { kind: "stat" | "gain" | "loss" }>
 type WordLine = Exclude<ItemChangeLine, ChipLine>
 const CHIPS = new Set<ItemChangeLine["kind"]>(["stat", "gain", "loss"])
 
-function Art({ entry }: { entry: ArmoryEntry }) {
-  const art = entry.image ? <WikiImage frameWidth={64} src={entry.image} alt="" /> : <span>?</span>
+function Art({ entry, large = false }: { entry: ArmoryEntry; large?: boolean }) {
+  const art = entry.image ? <WikiImage frameWidth={large ? 128 : 64} src={entry.image} alt="" /> : <span>?</span>
   return entry.page ? (
     // The name is the link readers and screen readers use; the picture is a second way to press it.
     <Link
@@ -182,10 +187,105 @@ function ArmoryCard({ entry }: { entry: ArmoryEntry }) {
   )
 }
 
+/** A stat of an item's description, a line of its own such as "+50 Attack". */
+const STAT = /^([+−-]\s?[\d.,]+%?)\s+(.+)$/
+/** What opens a line of a description: the name of an effect before its colon. */
+const EFFECT_NAME = /^([^:.]{2,48}):\s+(.+)$/s
+
+/** What an entry does: the stats it gives as chips, then its effects, each led by its name. */
+function Effect({ words }: { words: string }) {
+  const lines = words
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+  const stats = lines.filter((line) => STAT.test(line))
+  return (
+    <>
+      {stats.length > 0 && (
+        <div className="wiki-armory-chips">
+          {stats.map((line) => {
+            const [, amount, label] = STAT.exec(line)!
+            return (
+              <span key={line} className="wiki-armory-chip">
+                <b>{amount}</b>
+                <span>{label}</span>
+              </span>
+            )
+          })}
+        </div>
+      )}
+      {lines
+        .filter((line) => !stats.includes(line))
+        .map((line) => {
+          const [, name, does] = EFFECT_NAME.exec(line) ?? []
+          return (
+            <p key={line} className="wiki-armory-effect">
+              {name && <b>{name}: </b>}
+              {does ?? line}
+            </p>
+          )
+        })}
+    </>
+  )
+}
+
+/** An entry of a patch that changed few: its picture large, in the shape its part has in the game, and what it does. */
+function LargeCard({ entry, group }: { entry: ArmoryEntry; group?: string }) {
+  const text = useWikiText()
+  const { named } = usePatchPlaces()
+  const lines = itemChangeLines(entry.row.summary)
+  const chips = lines.filter((line): line is ChipLine => CHIPS.has(line.kind))
+  const words = lines.filter((line): line is WordLine => !CHIPS.has(line.kind))
+  return (
+    <article
+      className="wiki-armory-large"
+      id={entry.id}
+      tabIndex={-1}
+      data-place-host=""
+      data-kind={entry.kind ?? undefined}
+      data-named={named?.id === entry.id || undefined}
+    >
+      <Art entry={entry} large />
+      <div className="wiki-armory-card-body" lang={entry.row.actualLocale ?? undefined}>
+        <div className="wiki-armory-card-name">
+          <h3>
+            <Name entry={entry} />
+          </h3>
+          <PlaceShareLink place={entry.spot} name={entry.name} />
+        </div>
+        <p className="wiki-armory-large-kind">
+          <ChangeKind kind={entry.kind ?? "UPDATED"} />
+          {group && <span>{group}</span>}
+          <PlaceWords place={entry.place} />
+        </p>
+        {chips.length > 0 && (
+          <div className="wiki-armory-chips">
+            {chips.map((line, index) => (
+              <Chip key={index} line={line} />
+            ))}
+          </div>
+        )}
+        {!lines.length && (
+          <p className="wiki-armory-quiet">
+            {entry.effect
+              ? text("Chưa ghi số liệu thay đổi. Món này có:", "The figures are not recorded yet. It gives:")
+              : text("Chưa ghi số liệu thay đổi.", "The figures are not recorded yet.")}
+          </p>
+        )}
+        {entry.effect && <Effect words={entry.effect} />}
+        {words.map((line, index) => (
+          <Line key={index} line={line} />
+        ))}
+      </div>
+    </article>
+  )
+}
+
 /**
  * What a patch changed in one part of the armory, laid out the way players look for it: what came into the shop as
  * framed cards, each with its place there, a map of the shop with the new items, what left it as struck-out tiles, then the changed entries grouped as the shop groups them, each with
- * its stats as chips (old value struck, new value in the colour of what it does). Chips on top filter the shelves.
+ * its stats as chips (old value struck, new value in the colour of what it does). Chips on top filter the shelves. A
+ * patch that changed only a few shows each of them large instead.
  */
 export function PatchArmory({
   part,
@@ -232,8 +332,26 @@ export function PatchArmory({
   const removed = shelves.removed.filter(kept)
   const named = groups.length > 0
 
+  if (entries.length <= FEW)
+    return (
+      <PatchPanel part={part}>
+        <div className="wiki-armory-few">
+          {[...entries]
+            .sort((a, b) => changeKindRank(a.kind ?? "UPDATED") - changeKindRank(b.kind ?? "UPDATED"))
+            .map((entry) => (
+              <LargeCard
+                key={entry.id}
+                entry={entry}
+                group={named && entry.category ? groupName(entry.category) : undefined}
+              />
+            ))}
+        </div>
+        {named && added.length > 0 && <PatchShopMap groups={shop} groupName={groupName} />}
+      </PatchPanel>
+    )
+
   return (
-    <PatchSection part={part} count={entries.length}>
+    <PatchPanel part={part}>
       {entries.length >= FILTER_FROM && chips.length > 1 && (
         <div className="wiki-armory-filter" role="group" aria-label={text("Lọc", "Filter")}>
           <button type="button" aria-pressed={filter === null} onClick={() => setFilter(null)}>
@@ -329,6 +447,6 @@ export function PatchArmory({
           </div>
         )
       })}
-    </PatchSection>
+    </PatchPanel>
   )
 }

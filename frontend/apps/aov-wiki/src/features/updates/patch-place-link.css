@@ -36,8 +36,13 @@
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
 }
+/* In a row of tools no name beside it brings it out. */
+.wiki-place-link[data-steady] {
+  margin-block: 0;
+  opacity: 1;
+}
 @media (max-width: 899.98px) {
-  .wiki-place-link {
+  .wiki-place-link:not([data-steady]) {
     width: 40px;
     height: 40px;
     margin-block: -10px;
@@ -46,7 +51,7 @@
 }
 /* A screen without a pointer, whatever its width, never hovers. */
 @media (hover: none) {
-  .wiki-place-link {
+  .wiki-place-link:not([data-steady]) {
     opacity: 0.8;
   }
 }

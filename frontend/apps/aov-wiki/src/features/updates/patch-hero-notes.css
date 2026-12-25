@@ -3,10 +3,76 @@
  * the card from the left, so the face, the name and the kind stand on a quiet ground. The kind shows in its tag; the
  * card has no coloured edge.
  */
-.wiki-patch-heroes {
+.wiki-patch-hero-list {
   display: grid;
+  min-width: 0;
+  align-content: start;
   gap: 12px;
 }
+/* ---------- The heroes beside their notes ---------- */
+.wiki-patch-heroes[data-railed] {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+}
+.wiki-patch-rail {
+  position: sticky;
+  top: calc(var(--wiki-header-height) + 72px);
+  display: grid;
+  max-height: calc(100dvh - var(--wiki-header-height) - 96px);
+  align-self: start;
+  gap: 16px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.wiki-patch-rail > div {
+  transition: opacity 140ms ease-out;
+}
+.wiki-patch-rail > [data-left-out] {
+  opacity: 0.45;
+}
+.wiki-patch-rail ul {
+  display: grid;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-patch-rail li a {
+  font: var(--wiki-type-meta);
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 8px;
+  color: var(--aov-text-soft);
+  text-decoration: none;
+}
+.wiki-patch-rail li a > span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--aov-raised);
+  object-fit: cover;
+}
+.wiki-patch-rail li a:hover {
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+  color: var(--aov-text);
+}
+.wiki-patch-rail li a[aria-current] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+  font-weight: 600;
+}
+.wiki-patch-rail :is(a, button):focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+/* ---------- The cards ---------- */
 .wiki-patch-hero {
   position: relative;
   display: grid;
@@ -17,7 +83,7 @@
   padding: 0 0 14px;
   background: var(--aov-surface);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 12%, transparent);
-  scroll-margin-top: calc(var(--wiki-header-height) + 68px);
+  scroll-margin-top: calc(var(--wiki-header-height) + 70px);
 }
 .wiki-patch-hero:focus {
   outline: none;
@@ -57,6 +123,22 @@
   inset: 0;
   background: linear-gradient(180deg, transparent 40%, var(--aov-surface));
   content: "";
+}
+/* A hero the patch brings or remakes: its art stands clear over its name. */
+.wiki-patch-hero[data-whole] .wiki-patch-hero-head {
+  min-height: 232px;
+  align-items: end;
+  padding-bottom: 12px;
+}
+.wiki-patch-hero[data-whole] .wiki-patch-hero-splash {
+  mask-image: none;
+}
+.wiki-patch-hero[data-whole] .wiki-patch-hero-splash-art {
+  object-position: 50% 22%;
+  opacity: 1;
+}
+.wiki-patch-hero[data-whole] .wiki-patch-hero-splash::after {
+  background: linear-gradient(180deg, transparent 38%, var(--aov-surface) 97%);
 }
 .wiki-patch-hero-face {
   font: var(--wiki-type-entry);
@@ -187,6 +269,9 @@
     grid-template-columns: 44px minmax(0, 1fr);
     min-height: 64px;
     padding: 10px 14px 6px;
+  }
+  .wiki-patch-hero[data-whole] .wiki-patch-hero-head {
+    min-height: 208px;
   }
   .wiki-patch-hero-body {
     padding: 0 14px;

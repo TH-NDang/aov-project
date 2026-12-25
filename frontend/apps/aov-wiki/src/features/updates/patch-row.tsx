@@ -11,6 +11,7 @@ import { heroDetailQuery } from "../../lib/hero-api"
 import { faceShares } from "../../lib/face-shares"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { releaseSummary } from "../../lib/patch-summary"
+import { patchTitle } from "../../lib/patch-title"
 import { releaseDateValue, type PatchRelease } from "../../lib/updates-api"
 import { useHeroForms } from "../../lib/hero-form-index"
 import { TestServerMark } from "../../components/wiki-marks"
@@ -204,7 +205,7 @@ export function PatchRow({
           {shape === "opener" && <span className="wiki-updates-opener">{text("Mở mùa", "Season opener")}</span>}
           {testServer && <TestServerMark inside />}
           <span className="wiki-updates-title">
-            <strong>{release.title || release.code}</strong>
+            <strong>{patchTitle(release)}</strong>
             {variant?.isCurrent && <span className="wiki-updates-current">{text("Đang áp dụng", "Current")}</span>}
           </span>
           {summary && shape !== "slim" && <span className="wiki-updates-brief">{summary}</span>}

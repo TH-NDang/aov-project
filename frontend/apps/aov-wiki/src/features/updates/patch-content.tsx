@@ -6,6 +6,7 @@ import type { SharedLink } from "@aov/ui/components/share-link"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { patchPath, type PatchPart, type PatchPlace } from "../../lib/patch-address"
 import { releaseSummary } from "../../lib/patch-summary"
+import { patchTitle } from "../../lib/patch-title"
 import { patchSourceLinks } from "../../lib/patch-sources"
 import { patchMeta, SITE_NAME } from "../../lib/seo/page-meta"
 import { usePageHead } from "../../lib/seo/use-page-head"
@@ -14,11 +15,11 @@ import { PatchArmory } from "./patch-armory"
 import { PatchFixes } from "./patch-fixes"
 import { PatchHead } from "./patch-head"
 import { PatchHeroes } from "./patch-hero-notes"
-import { PatchKinds, type PatchKind } from "./patch-kinds"
-import { PatchMarketChips } from "./patch-markets"
-import { MissingPlace } from "./patch-section"
-import { PatchSectionBar, type BarEntry, type BarSection } from "./patch-section-bar"
-import { PatchVideoTimeline } from "./patch-videos"
+import { PatchMarkets } from "./patch-markets"
+import { PatchOverview } from "./patch-overview"
+import { MissingPlace } from "./patch-panel"
+import { PatchTabs, type PatchTab, type TabEntry } from "./patch-tabs"
+import { PatchVideos } from "./patch-videos"
 import { ReleaseDate } from "./release-date"
 import { TestServerMark } from "../../components/wiki-marks"
 import { TestServerLead, TestServerNote } from "./test-server-lead"
@@ -28,11 +29,11 @@ import { PatchPlacesProvider, useNamedPlace } from "./use-patch-place"
 import "./updates.css"
 
 /**
- * The notes of one patch: a plain head with when each market got it, its heroes once, sorted by kind of change, then a
- * bar of its sections that stays in view while the heroes, the armory, the fixes and the videos scroll by. A patch
- * on the game's test server (ADR-052) reads the same way: its changes come from the test server's notes, and its heroes
- * and armory are drawn as they are now, since the patch has not come out yet. Each part and each entry has a link of its
- * own (ADR-087), which the address names once the reader goes there.
+ * The notes of one patch: a plain head with its season, its day and its markets, then tabs. The first is the overview,
+ * everything the patch changed as icons; the videos, the heroes, each part of the armory and the fixes have one each,
+ * drawn the way that suits them. A patch on the game's test server (ADR-052) reads the same way: its changes come from
+ * the test server's notes, and its heroes and armory are drawn as they are now, since the patch has not come out yet.
+ * Each tab and each entry has a link of its own (ADR-087), which the address names once the reader goes there.
  */
 export function PatchContent({ release, testServer = false }: { release: PatchRelease; testServer?: boolean }) {
   const scope = useWikiContext()
@@ -54,16 +55,15 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
 
   const summary = releaseSummary(release.summary)
   const links = patchSourceLinks(release.sources, notes.recordedSource ?? summary.source)
-  const markets =
-    (release.markets?.length ?? 0) > 0 || links.length > 0 ? (
-      <PatchMarketChips
-        markets={release.markets ?? []}
-        sources={links}
-        headDay={!testServer && !!releaseDateValue(variant?.regionalDate, release.effectiveAt)}
-      />
-    ) : null
+  const markets = release.markets ?? []
+  const regions = (markets.length > 0 || links.length > 0) && {
+    key: "regions",
+    label:
+      markets.length > 0 || links.some((link) => link.region) ? text("Khu vực", "Regions") : text("Nguồn", "Source"),
+    value: <PatchMarkets markets={markets} sources={links} />,
+  }
   const facts = testServer ? (
-    <TestServerLead release={release} tag={false} />
+    <TestServerLead release={release} tag={false} more={regions} />
   ) : (
     <MetaFacts
       look="pairs"
@@ -74,6 +74,7 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
           label: text("Áp dụng", "In effect"),
           value: <ReleaseDate regionalDate={variant?.regionalDate} effectiveAt={release.effectiveAt} />,
         },
+        regions,
       ]}
     />
   )
@@ -83,33 +84,22 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
     <span className="wiki-updates-current">{text("Đang áp dụng", "Current")}</span>
   ) : null
 
-  const kindCounts = new Map<string, number>()
-  for (const entry of heroes)
-    kindCounts.set(entry.kind ?? "UPDATED", (kindCounts.get(entry.kind ?? "UPDATED") ?? 0) + 1)
-  const kinds: PatchKind[] = [...kindCounts.keys()]
-    .sort((a, b) => changeKindRank(a) - changeKindRank(b))
-    .map((kind) => ({
-      kind,
-      heroes: heroes
-        .filter((entry) => (entry.kind ?? "UPDATED") === kind)
-        .map(({ spot, name, image }) => ({ spot, name, image })),
-    }))
-  const listed = (part: PatchPart, entries: readonly BarEntry[]): BarSection[] =>
+  const listed = (part: PatchPart, entries: readonly TabEntry[]): PatchTab[] =>
     entries.length ? [{ part, count: entries.length, entries }] : []
-  const bar: BarSection[] = [
+  const tabs: PatchTab[] = [
+    ...(videos.length ? [{ part: "video" as const, count: videos.length, entries: [] }] : []),
     ...listed("hero", heroes),
     ...armory.flatMap((section) => listed(section.part, section.entries)),
     ...listed("fixes", fixes),
-    ...(videos.length ? [{ part: "video" as const, count: videos.length, entries: [] }] : []),
   ]
-  const heroNames = new Map(heroes.map((entry) => [entry.row.heroId ?? entry.hero?.id ?? "", entry.name]))
+  const heroOf = new Map(heroes.map((entry) => [entry.row.heroId ?? entry.hero?.id ?? "", entry]))
   const videoMarket =
     release.markets?.find((market) => market.region === "VN") ??
     (scope.region === "VN" && release.effectiveAt
       ? { region: "VN", timeZone: "Asia/Ho_Chi_Minh", effectiveAt: release.effectiveAt }
       : undefined)
 
-  const { named, missing, stepTo } = useNamedPlace(notes.shared, !notes.pending)
+  const { open, named, missing, stepTo } = useNamedPlace(notes.shared, !notes.pending)
   const addressOf = (place: PatchPlace | null) =>
     new URL(link(patchPath({ code: release.code, onTest: testServer }, place)), window.location.origin).href
   const linkOf = (place: PatchPlace | null): SharedLink => {
@@ -118,16 +108,15 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
     const { heading, description, card } = sharedPatchMeta(notes.shared, place, locale, { lines })
     return { url: addressOf(place), title: heading, description, image: card?.url, site: SITE_NAME }
   }
-  const title = release.title || release.code
+  const title = patchTitle(release)
   const empty = !notes.pending && !notes.failed && !heroes.length && !armory.length && !fixes.length
   return (
-    <PatchPlacesProvider value={{ named, missing, stepTo, addressOf, linkOf }}>
+    <PatchPlacesProvider value={{ open, named, missing, stepTo, addressOf, linkOf }}>
       <PatchHead
         title={title}
         up={{ label: t("Ghi chú cập nhật", "Patch notes"), to: href("/updates") }}
         tag={tag}
         facts={facts}
-        markets={markets}
         wide={wide}
       />
       <div className="wiki-patch-main">
@@ -138,9 +127,16 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
             {summary.text}
           </p>
         )}
-        {heroes.length > 1 && <PatchKinds kinds={kinds} />}
-        <PatchSectionBar title={title} sections={bar} />
-
+        {tabs.length > 0 && <PatchTabs title={title} tabs={tabs} />}
+        {tabs.length > 0 && <PatchOverview heroes={heroes} armory={armory} fixes={fixes} videos={videos} />}
+        {videos.length > 0 && (
+          <PatchVideos
+            variantId={release.variantId}
+            release={videoMarket}
+            heroOf={(heroId) => heroOf.get(heroId)}
+            heading={testServer ? text("Video trải nghiệm", "Test server videos") : undefined}
+          />
+        )}
         {heroes.length > 0 && (
           <PatchHeroes heroes={heroes} variantId={release.variantId} sharedSummary={notes.sharedSummary} />
         )}
@@ -154,15 +150,8 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
           />
         ))}
         {fixes.length > 0 && <PatchFixes entries={fixes} />}
-        <PatchVideoTimeline
-          variantId={release.variantId}
-          release={videoMarket}
-          heroName={(heroId) => heroNames.get(heroId)}
-          heading={testServer ? text("Video trải nghiệm", "Test server videos") : undefined}
-        />
-
         {notes.pending &&
-          (bar.length ? (
+          (tabs.length ? (
             <p role="status" className="wiki-updates-state">
               {t("Đang tải…", "Loading…")}
             </p>
@@ -182,7 +171,7 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
             </button>
           </div>
         )}
-        {empty && (
+        {empty && open === null && (
           <p role="status" className="wiki-updates-state wiki-mascot-state">
             {testServer
               ? text("Chưa có thay đổi nào được ghi.", "No changes recorded yet.")

@@ -482,10 +482,11 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
 
 ## Ghi chú cập nhật
 
-- `/updates` mở bằng dòng tiêu đề chung với tổng số bản cập nhật, rồi hàng chip mùa trên một dòng cuộn ngang.
-- Dưới hàng chip là dòng thời gian theo mùa (chủ dự án yêu cầu làm lại trang 10/12/2026, hướng A): mỗi mùa (chip
-  đang chọn lưu ở `?season=`) một tấm biển góc vát ghi tên mùa, ngày bản đầu và bản cuối, số
-  bản cập nhật và các tướng mới mùa đó. Mỗi bản (`PatchRow`, `patch-row.tsx`) có ngày lớn (dd/mm) và năm bên trái, một
+- `/updates` mở bằng dòng tiêu đề chung với tổng số bản cập nhật, rồi vào thẳng danh sách; hàng chip mùa đã bỏ (chủ dự
+  án, 25/12/2026). Cuộn tới gần cuối thì các bản cũ hơn tự hiện thêm (`InfiniteScroll`); quay lại trang thì danh sách
+  còn dài như lúc rời đi (`useKeptRows`).
+- Danh sách là dòng thời gian theo mùa (chủ dự án yêu cầu làm lại trang 10/12/2026, hướng A): mỗi mùa một tấm biển
+  góc vát ghi tên mùa, ngày bản đầu và bản cuối, số bản cập nhật và các tướng mới mùa đó. Mỗi bản (`PatchRow`, `patch-row.tsx`) có ngày lớn (dd/mm) và năm bên trái, một
   mốc hình thoi trên đường dọc (sáng cho bản đang áp dụng, nét đứt cho máy chủ thử nghiệm), rồi một thẻ: tên bản, nhãn
   Đang áp dụng, tóm tắt của bản (bỏ dòng "Nguồn đối chiếu"), các chữ kèm biểu tượng đếm số tướng và số mục mỗi phần
   kho đã đổi ("81 trang bị", "2 phù hiệu"; đọc từ `GET /patches/changed-variants` nên chỉ bản có thay đổi mới tải ghi
@@ -496,25 +497,34 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   wide, năm dưới phần chữ trên compact); thẻ này thay phần tâm điểm trên banner chọn ngày 10/12/2026. Bản đầu mùa là thẻ ảnh "Mở mùa" với ảnh nền của tướng ra mắt (không có thì tướng đầu tiên); bản đổi tối
   đa hai thứ và không có tóm tắt thu thành một dòng nét đứt. Hàng hiện dần khi cuộn.
 - `/updates/:code` hiển thị thay đổi của một bản (`PatchContent`, dữ liệu gom trong `use-patch-notes.ts`). Nguồn lấy từ
-  `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Đầu trang (`PatchHead`) đặt thẳng trên nền, không có
-  tranh hay thẻ tướng: liên kết lên “‹ Ghi chú cập nhật” (chỉ wide), tên bản với nhãn trạng thái, mùa và ngày, hàng chip thị
-  trường (`PatchMarketChips`: cờ, tên, ngày, "sớm/muộn N ngày", liên kết nguồn trong chip; nguồn không thuộc thị trường
-  thành chip riêng). Dưới tóm tắt là danh sách tướng duy nhất trước phần ghi chú (`PatchKinds`): mỗi loại thay đổi một
-  dòng, dấu và chữ của loại bên trái, ảnh và tên tướng bên phải, bấm để tới ghi chú của tướng. Dải video đứng cuối
-  trang, sau ghi chú.
-- Thanh mục dính dưới header của trang một bản (`PatchSectionBar`, 25/12/2026): một thẻ cho mỗi phần kèm số (Tướng, từng
-  phần kho, Sửa lỗi, Video), sáng phần đang đọc; cuối thanh là một nút ghi mục đang đọc (chưa tới mục nào thì "Tìm trong
-  bản này"), bấm ra danh sách mọi mục của bản xếp theo phần, có ô tìm khi quá mười hai mục (`PatchIndex`). Khi thanh đã
-  dính, tên bản hiện ở đầu thanh trên wide và nằm trong header trên compact. Trên compact các thẻ trượt ngang
-  (`SlideRow`), nút thu còn ảnh của mục đang đọc, và danh sách là tấm mở từ đáy màn hình.
-- Mỗi phần và mỗi mục của một bản có link riêng (ADR-087): rê chuột hay đưa focus vào đầu phần (`PatchSection`) hoặc đầu
-  thẻ thì dấu mắt xích hiện cạnh tên, bấm mở tấm chia sẻ với ảnh xem trước của đúng chỗ đó (`PlaceShareLink`); màn hình
-  cảm ứng luôn hiện dấu. Địa chỉ là trang của bản kèm tên trong query: `?part=item`, `?hero=<mã>`, `?item=<mã>`,
-  `?fix=<mã>` (`src/lib/patch-address.ts`). Bấm thẻ của thanh, một tướng ở đầu trang hay một mục trong danh sách thì ghi
-  chỗ đó vào địa chỉ, thay mục hiện có trong lịch sử. Link mở ra thì trang cuộn tới chỗ được nhắc, mở phần đang gấp, bỏ
-  lọc đang giấu nó, và mục đó có viền sáng hơn.
+  `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Đầu trang (`PatchHead`) đặt thẳng trên nền:
+  liên kết lên “‹ Ghi chú cập nhật” (chỉ wide), tên bản với nhãn trạng thái, nút chia sẻ ở mép phải, rồi một dòng Mùa,
+  Áp dụng, Khu vực. Tên bỏ phần mùa trong ngoặc vì mùa đã ghi ngay bên dưới (`patchTitle`); tiêu đề trình duyệt và link
+  chia sẻ giữ tên đủ. Khu vực là một nút mang cờ các thị trường (`PatchMarkets`): rê chuột thì mở ngày, giờ, "sớm/muộn N
+  ngày" và liên kết nguồn của từng thị trường, bấm thì giữ mở; trên compact bấm để mở tấm từ đáy màn hình.
+- Trang một bản chia thành tab thật (chủ dự án, 25/12/2026; `PatchTabs`): Tổng quan, Video, Tướng, từng phần kho, Sửa
+  lỗi, chỉ hiện tab có nội dung, kèm số. Tab đang mở nằm trên một tấm vát trượt theo lựa chọn; hàng tab dính dưới header.
+  Trên compact mỗi tab là biểu tượng trên tên, hàng trượt ngang (`SlideRow`). Cuối hàng là link của tab đang mở (wide) và
+  nút tìm mọi mục của bản (`PatchIndex`), nút này mang ảnh của mục đang đọc khi hàng tab đã dính. Đổi tab giữ nguyên chỗ
+  cuộn, hoặc về đầu tab khi đã cuộn quá đó.
+- Tab Tổng quan (`PatchOverview`) cho thấy mọi thứ có thay đổi bằng biểu tượng. Tướng ra mắt, dạng mới hay làm lại có ô
+  tranh; tướng còn lại là ảnh mặt đứng so le, chia theo loại thay đổi trên nền nhạt màu loại. Mỗi phần kho một khay với
+  hình riêng: trang bị là ô nghiêng, phù hiệu là quả cầu có vành, ngọc là lục giác; lỗi đã sửa là mặt tròn, video là một
+  chồng ảnh. Phần trên mười mục chia theo loại và giấu tên. Rê chuột vào biểu tượng thì có thẻ nói loại và nội dung,
+  bấm thì mở tab và tới đúng mục.
+- Mỗi tab còn lại một kiểu. Video (`PatchVideos`): video nói cả bản đứng lớn, tối đa bốn video bên cạnh, phần còn lại
+  thành kệ; ngày ra mắt là một cổng ngang giữa video sau và trước ngày đó; video của tướng mang mặt tướng. Tướng: từ bốn
+  tướng trở lên thì wide có danh sách theo loại dính bên trái (`HeroRail`), sáng tướng đang đọc, bấm tên loại để lọc. Kho:
+  tối đa bốn mục thì mỗi mục một thẻ lớn có hình theo phần, kèm chỉ số và hiệu ứng khi mục mới hoặc chưa có số liệu thay
+  đổi. Sửa lỗi: thẻ hai cột, ảnh có dấu tích.
+- Mỗi phần và mỗi mục của một bản có link riêng (ADR-087): rê chuột hay đưa focus vào đầu thẻ thì
+  dấu mắt xích hiện cạnh tên, bấm mở tấm chia sẻ với ảnh xem trước của đúng chỗ đó (`PlaceShareLink`); màn hình cảm ứng
+  luôn hiện dấu, và cuối mỗi tab trên compact có nút "Chia sẻ mục này". Địa chỉ là trang của bản kèm tên trong query: `?part=item`, `?hero=<mã>`, `?item=<mã>`,
+  `?fix=<mã>` (`src/lib/patch-address.ts`). Bấm một tab, một biểu tượng hay một mục trong danh sách thì ghi
+  chỗ đó vào địa chỉ, thay mục hiện có trong lịch sử. Link mở ra thì trang mở tab của chỗ được nhắc, cuộn tới nó, mở phần
+  đang gấp, bỏ lọc đang giấu nó, và mục đó có viền sáng hơn.
 - Link không bao giờ dẫn tới trang trống: `src/lib/patch-places.ts` tìm theo tên hiện tại, tên cũ, id, rồi phần khác của
-  bản; không còn mục đó thì mở phần chứa nó với dòng "Bản này không có mục mà link nhắc tới.". Mã bản lạ thì mở danh sách
+  bản; không còn mục đó thì mở tab chứa nó với dòng "Bản này không có mục mà link nhắc tới.". Mã bản lạ thì mở danh sách
   kèm bản gần ngày đó nhất. Link máy chủ thử nghiệm mang mã bản (`?patch=`), nên khi bản ra mắt thì link chuyển sang
   trang của bản đó. Link cũ dạng `#patch-hero-…` được viết lại thành query.
 - Máy chủ thử nghiệm (ADR-052, 10/12/2026): khi có bản ở máy chủ thử nghiệm (`GET /patches/test-server`), phần trưng
@@ -522,18 +532,18 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   đầu bằng thẻ của bản đó (`PatchRow` với `testServer`): nền sọc, viền nét đứt, nhãn Máy chủ thử nghiệm, ngày mở thử
   nghiệm ở cột ngày, đếm cả tướng và kho. Cả hai mở `/updates/test-server` (`TestServerPage`), trang dùng lại thân của
   trang một bản (`PatchContent` với `testServer`): nhãn ở trên tên bản, dưới
-  tên là ngày mở và ngày dự kiến, đầu nội dung có lời nhắc "Có thể thay đổi trước khi ra mắt." trên nền sọc, dải video cuối trang
-  tên "Video trải nghiệm" với cổng "Dự kiến" nét đứt ở ngày ra mắt; tướng và kho vẽ theo hiện tại vì bản chưa ra. Nhiều
+  tên là ngày mở và ngày dự kiến, đầu nội dung có lời nhắc "Có thể thay đổi trước khi ra mắt." trên nền sọc, tab Video có
+  cổng "Dự kiến" nét đứt ở ngày ra mắt; tướng và kho vẽ theo hiện tại vì bản chưa ra. Nhiều
   bản cùng thử nghiệm thì có hàng chọn bản (`?patch=`); không có bản nào thì trang nói vậy và dẫn về Ghi chú cập nhật.
 - Mọi nhãn loại thay đổi (Tăng sức mạnh, Giảm sức mạnh, Làm lại, Sửa lỗi…) đi kèm hình vẽ riêng, trên Wiki và Admin.
 - Mỗi tướng là một thẻ trên nền bề mặt, không có viền màu bên cạnh (`patch-hero-notes.tsx`): đầu thẻ có ảnh nền của
   tướng mờ dần từ trái, ảnh mặt, tên, loại thay đổi và số thay đổi (trên wide thêm "Trang tướng →"), bên dưới là tóm tắt
   và các thay đổi trải hết bề ngang. Tóm tắt được bỏ khi lý do của nhà phát triển đã nói đủ mọi chữ trong đó
   (`reasonCovers`). Tiêu đề kỹ năng là liên kết tới mô tả đầy đủ. Trên wide mỗi thay đổi là một dòng: tên thông số, rồi
-  "cũ → mới", cuối dòng là nút bảng theo cấp; không đủ chỗ thì giá trị mới xuống dòng cùng mũi tên. Bản có trên tám tướng
+  "cũ → mới", cuối dòng là nút bảng theo cấp; không đủ chỗ thì giá trị mới xuống dòng cùng mũi tên. Trên compact, bản có trên tám tướng
   có hàng chip lọc theo loại ("Tất cả" rồi mỗi loại có trong bản kèm số tướng, dạng thẻ chữ Buff, Nerf, Tweak, Fix, Rework,
-  New) phía trên các thẻ; chọn một chip chỉ giữ các tướng loại đó, chọn lại để bỏ lọc. Trên compact hàng chip cuộn ngang
-  tới mép màn hình.
+  New) phía trên các thẻ; chọn một chip chỉ giữ các tướng loại đó, chọn lại để bỏ lọc. Hàng chip cuộn ngang tới mép
+  màn hình.
 - Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ (`PatchArmory`, `patch-armory.tsx`): món mới thành hàng thẻ khung góc vát có
   nhãn "Mới", món bị gỡ thành ô nét đứt gạch tên, còn lại chia theo nhóm cửa hàng (`GET /item-categories`, thứ tự của
   cửa hàng; món không rõ nhóm ở "Khác") thành thẻ hai cột. Ghi chú của mỗi món được đọc thành dòng

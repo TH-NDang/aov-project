@@ -12,5 +12,4 @@ export const knownNativeTitles: Record<string, number> = {
   "features/modes/guide-units.tsx": 4,
   "features/modes/lineup-board.tsx": 2,
   "features/updates/patch-armory.tsx": 2,
-  "features/updates/patch-markets.tsx": 1,
 }

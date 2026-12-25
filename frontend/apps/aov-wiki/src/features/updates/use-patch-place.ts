@@ -28,8 +28,13 @@ interface PlaceStep {
   state: { toPlace: true }
 }
 
+/** The id of the overview, the tab of the patch as a whole. */
+export const OVERVIEW_ID = "patch-overview"
+
 /** What the parts of a patch's page share about its places: see `usePatchPlaces`. */
 export interface PatchPlaces {
+  /** The part whose tab is open; null for the overview, which the patch's own address opens. */
+  open: PatchPart | null
   /** The place the address names, by its element's id; `asked` is new each time it is asked for. */
   named?: { id: string; asked: string }
   /** What the address names when the patch does not hold it, and the part the page opens at instead, if any. */
@@ -58,8 +63,9 @@ function topOf(element: HTMLElement) {
 }
 
 /**
- * Follows the place the address names once the notes are there (`ready`): looks for it in them, brings it into view and
- * holds it there while the page settles. A link from before the query named places (`#patch-hero-…`) is rewritten to
+ * Follows the place the address names once the notes are there (`ready`): looks for it in them and opens its tab. An
+ * entry is brought into view and held there while the page settles; another tab leaves the page where it is, or at the
+ * tab's start for a reader who had scrolled into the one before. A link from before the query named places (`#patch-hero-…`) is rewritten to
  * the address of today. Coming back to the page leaves the scroll to `useScrollMemory`.
  */
 export function useNamedPlace(shared: SharedPatch, ready: boolean) {
@@ -89,30 +95,37 @@ export function useNamedPlace(shared: SharedPatch, ready: boolean) {
   const stepped = !!(location.state as { toPlace?: boolean } | null)?.toPlace
   const asked = stepped ? key : ""
   const target = found?.place ? placeId(found.place) : undefined
-  const toTop = stepped && !wanted
-  const arrive = useEffectEvent((id: string | undefined) => {
+  const isEntry = found?.place?.entry !== undefined
+  // A tab the reader opens starts at its top; one a link opens shows the patch's head above it.
+  const starts = isEntry || stepped ? (target ?? (wanted ? undefined : OVERVIEW_ID)) : undefined
+  const arrive = useEffectEvent((id: string) => {
     if (opensWhereLeft(location, action)) return
-    const element = id ? document.getElementById(id) : undefined
-    if (!id) return holdPlace(() => 0)
+    const element = document.getElementById(id)
     if (!element) return
+    if (!isEntry) {
+      const top = topOf(element)
+      return window.scrollY > top ? holdPlace(() => topOf(element)) : undefined
+    }
     if (stepped) element.focus({ preventScroll: true })
     // Instant on purpose: an animated scroll stops partway when pictures load in the sections it passes.
     return holdPlace(() => topOf(element), SETTLE_MS)
   })
   useEffect(() => {
-    if (!target && !toTop) return
+    if (!starts) return
     let release: (() => void) | undefined
     // After the app's own return to the top of a new address, which runs once this effect has.
-    const frame = requestAnimationFrame(() => (release = arrive(target)))
+    const frame = requestAnimationFrame(() => (release = arrive(starts)))
     return () => {
       cancelAnimationFrame(frame)
       release?.()
     }
-  }, [target, toTop, asked])
+  }, [starts, asked])
 
-  const named = found?.place?.entry === undefined || !target ? undefined : { id: target, asked: `${target} ${asked}` }
+  const named = isEntry && target ? { id: target, asked: `${target} ${asked}` } : undefined
   const missing = found?.missing && { wanted: found.missing, openedAt: found.place?.part ?? null }
-  return { named, missing, stepTo }
+  // While the notes load, the tab the address asks for is open already.
+  const open = (found ? found.place?.part : wanted?.part) ?? null
+  return { open, named, missing, stepTo }
 }
 
 /**

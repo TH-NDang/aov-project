@@ -49,6 +49,17 @@ link, gửi đi thì ảnh xem trước đúng mục đó. Cần cho cả nhóm 
 - **Trên trang**: dấu mắt xích cạnh tên phần và tên mục, hiện khi rê chuột hay đưa focus tới, luôn hiện trên màn hình
   cảm ứng, mở tấm chia sẻ chung (ADR-067). Thanh của bản có thêm nút ghi mục đang đọc, mở danh sách mọi mục có ô tìm.
 
+## Bổ sung 25/12/2026: mỗi phần là một tab
+
+Sau khi xem, chủ dự án muốn trang một bản chia thành tab: Tổng quan đứng đầu, rồi Video, Tướng, từng phần kho, Sửa lỗi.
+Địa chỉ không đổi nghĩa, chỉ đổi cách trang mở nó:
+
+- `?part=<phần>` mở tab của phần đó. Địa chỉ của bản, không kèm tên, mở Tổng quan.
+- Tên một mục (`?hero=…`, `?item=…`) mở tab chứa mục đó rồi cuộn tới nó. Thang tìm tên giữ nguyên; bậc 4 mở tab chứa nó,
+  bậc 5 mở Tổng quan, cùng dòng "Bản này không có mục mà link nhắc tới.".
+- Đổi tab thay mục hiện có trong lịch sử, nên nút Quay lại rời trang của bản như trước.
+- Mọi tab nằm sẵn trong trang và chỉ được ẩn đi, nên link đã gửi, kể cả dạng `#…`, tìm được mục mà không phải tải thêm.
+
 ## Phương án khác
 
 - **Giữ `#` và thêm nút chép**: rẻ nhất, nhưng không thể có ảnh riêng vì máy chủ không thấy phần sau `#`.

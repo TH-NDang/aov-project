@@ -1,4 +1,5 @@
 import { useQueries, useQuery } from "@tanstack/react-query"
+import { referenceInputPlainText } from "@aov/ui/lib/reference-input-dom"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { heroDetailQuery } from "../../lib/hero-api"
 import { useHeroForms } from "../../lib/hero-form-index"
@@ -21,7 +22,7 @@ import {
   type PatchRelease,
 } from "../../lib/updates-api"
 import { warehouseCatalogQuery, warehouseGroupsQuery, warehouseRemovedQuery } from "../../lib/warehouse-api"
-import { warehouseImage, warehouseName, type WarehouseEntry, type WarehouseKind } from "../../lib/warehouse-types"
+import { warehouseImage, warehouseName, warehouseText, type WarehouseEntry, type WarehouseKind } from "../../lib/warehouse-types"
 import { pathAtVersion } from "../../lib/test-build"
 import { warehousePath } from "../../lib/wiki-catalog"
 import { changeSetKind, parseChangeSummary } from "../../lib/wiki-change-format"
@@ -113,6 +114,13 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
   // An entry that is not out yet is in no armory, so its change brings the picture along.
   const armoryImage = (row: PatchChangeRow, entry: WarehouseEntry | undefined) =>
     (entry && warehouseImage(entry)) ?? row.subject?.icon?.currentVersion?.url
+
+  // What an entry does, for one that is new or whose note says nothing: today's words for a patch still on test.
+  const effectOf = (entry: WarehouseEntry) => {
+    const words = warehouseText(entry.content.translations, scope.locale)
+    const effects = words?.effects?.map(({ name, description }) => [name, description].filter(Boolean).join(": "))
+    return referenceInputPlainText(words?.description || effects?.join("\n") || words?.summary || "") || undefined
+  }
 
   const heroSection = sections.find((section) => section.domain === "HERO")
   const heroRows = heroSection?.all ?? []
@@ -229,6 +237,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
               ? shopGroupOf(entry.content)
               : (row.subject?.shopPositions?.[0]?.categoryCode ?? null),
           place: row.subject?.shopPositions?.[0] ?? null,
+          effect: entry && (kind === "ADDED" || !parseChangeSummary(row.summary).text) ? effectOf(entry) : undefined,
           row,
         }
       }),

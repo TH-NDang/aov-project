@@ -8,7 +8,7 @@ import { WikiImage } from "../../components/wiki-image"
 import { useWikiText } from "../../context/wiki-context"
 import { PATCH_PART_NAMES, type PatchPlace } from "../../lib/patch-address"
 import { PlaceLink } from "./patch-place-link"
-import type { BarSection } from "./patch-section-bar"
+import type { PatchTab } from "./patch-tabs"
 import { usePatchPlaces } from "./use-patch-place"
 import "./patch-index.css"
 
@@ -22,12 +22,12 @@ const SHEET_LEAVES = 60
  * being read is lit and in view when the list opens.
  */
 export function PatchIndex({
-  sections,
+  tabs,
   reading,
   compact,
   onPick,
 }: {
-  sections: readonly BarSection[]
+  tabs: readonly PatchTab[]
   /** The id of the entry being read. */
   reading?: string
   /** Whether the list is in the sheet of a phone. */
@@ -44,7 +44,7 @@ export function PatchIndex({
   }, [])
 
   const needle = foldSearchText(wanted.trim())
-  const groups = sections
+  const groups = tabs
     .map(({ part, entries }) => ({
       part,
       entries: entries.filter((entry) => foldSearchText(entry.name).includes(needle)),
@@ -60,7 +60,7 @@ export function PatchIndex({
   }
   return (
     <>
-      {sections.reduce((sum, { entries }) => sum + entries.length, 0) > LOOKED_THROUGH && (
+      {tabs.reduce((sum, { entries }) => sum + entries.length, 0) > LOOKED_THROUGH && (
         <label className="wiki-patch-index-find">
           <WikiIcon name="search" size={18} />
           <span className="sr-only">{text("Tìm trong bản này", "Find in this update")}</span>

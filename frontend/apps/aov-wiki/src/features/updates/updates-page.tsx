@@ -2,9 +2,8 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { dateFormat } from "@aov/ui/lib/time-zone"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useQueries, useQuery } from "@tanstack/react-query"
-import { Link, useSearchParams } from "react-router"
+import { Link } from "react-router"
 import { CatalogHeading } from "../../layout/catalog-heading"
-import { SlideRow } from "../../components/slide-row"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, wikiText, useWikiText, type WikiPatch, type WikiSeason } from "../../context/wiki-context"
@@ -27,9 +26,6 @@ import "./updates.css"
 
 /** How many patches come into view at a time; each one reads its own notes. */
 const BATCH = 12
-
-/** The address keeps the season the reader picked, so going back finds the list as it was. */
-const SEASON_PARAM = "season"
 
 const DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }
 
@@ -121,13 +117,15 @@ function UnknownPatch({ name, releases }: { name: string; releases: readonly Pat
   )
 }
 
-/** `unknown` is the name of a patch that is not there: its address shows the list, with a line about it. */
+/**
+ * Every patch on one timeline, newest first, a plate per season; more of them come in as the reader scrolls. `unknown`
+ * is the name of a patch that is not there: its address shows the list, with a line about it.
+ */
 export function UpdatesPage({ unknown }: { unknown?: string }) {
   const scope = useWikiContext()
   const { locale } = scope
   const t = localeText(locale)
   const text = useWikiText()
-  const [params, setParams] = useSearchParams()
   const releases = useQuery(patchReleasesQuery(scope))
   // The newest patch on the game's test server leads the timeline, ahead of what has come out (ADR-052).
   const testServer = useQuery(testServerQuery(scope)).data?.[0]
@@ -162,11 +160,7 @@ export function UpdatesPage({ unknown }: { unknown?: string }) {
     )
   })
   const seasonOf = (release: PatchRelease) => variants.get(release.variantId)?.seasonId ?? ""
-  const listed = seasons.filter((season) => all.some((release) => seasonOf(release) === season.id))
-  listed.sort((a, b) => b.ordinal - a.ordinal)
-  const picked = listed.find((season) => season.id === params.get(SEASON_PARAM))?.id ?? null
-  const ordered = picked ? all.filter((release) => seasonOf(release) === picked) : all
-  const revealed = useKeptRows(ordered, `${scope.region}:${scope.locale}:${picked ?? ""}`, BATCH)
+  const revealed = useKeptRows(all, `${scope.region}:${scope.locale}`, BATCH)
   const groups = new Map<string, PatchRelease[]>()
   for (const release of revealed.rows)
     groups.set(seasonOf(release), [...(groups.get(seasonOf(release)) ?? []), release])
@@ -181,41 +175,12 @@ export function UpdatesPage({ unknown }: { unknown?: string }) {
   }
   // The patch in force stands larger in the list: the newest one while none is marked.
   const current = all.find((release) => variants.get(release.variantId)?.isCurrent) ?? all[0]
-  const pick = (seasonId: string | null) =>
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current)
-        if (seasonId) next.set(SEASON_PARAM, seasonId)
-        else next.delete(SEASON_PARAM)
-        return next
-      },
-      { replace: true },
-    )
 
   return (
     <>
       <CatalogHeading title={text("Ghi chú cập nhật", "Patch notes")} count={all.length || undefined} />
       {unknown !== undefined && <UnknownPatch name={unknown} releases={all} />}
-      {listed.length > 1 && (
-        <nav className="wiki-updates-seasons" aria-label={text("Mùa", "Seasons")}>
-          <SlideRow chosen={picked} row={{ className: "wiki-updates-seasons-row" }}>
-            <button type="button" aria-pressed={!picked} onClick={() => pick(null)}>
-              {text("Tất cả", "All")}
-            </button>
-            {listed.map((season) => (
-              <button
-                key={season.id}
-                type="button"
-                aria-pressed={picked === season.id}
-                onClick={() => pick(picked === season.id ? null : season.id)}
-              >
-                {season.displayName}
-              </button>
-            ))}
-          </SlideRow>
-        </nav>
-      )}
-      {testServer && !picked && (
+      {testServer && (
         <ol className="wiki-updates-test">
           <PatchRow release={testServer} faces={faces} testServer />
         </ol>
@@ -234,7 +199,7 @@ export function UpdatesPage({ unknown }: { unknown?: string }) {
             {t("Thử lại", "Retry")}
           </button>
         </div>
-      ) : !ordered.length ? (
+      ) : !all.length ? (
         <p role="status" className="wiki-updates-state wiki-mascot-state">
           {wikiText(locale, "Chưa có bản cập nhật được công bố.", "No updates have been published yet.")}
         </p>
