@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { StreamShell, WIKI_URL } from "../../../components/stream-shell"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamHead } from "../../../components/stream-head"
+import { creditsMeta } from "../../../lib/seo/page-meta"
 import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 import "./credits-page.css"
 
@@ -18,13 +19,7 @@ export function CreditsPage() {
   const { text, languageTag } = useStreamLocale()
   return (
     <StreamShell>
-      <StreamHead
-        title={text("Bản quyền và nguồn — AOV Stream", "Rights and sources — AOV Stream")}
-        description={text(
-          "Nguồn và giấy phép của logo, hình ảnh và dữ liệu dùng trên AOV Stream.",
-          "Sources and licences of the logos, images and data used on AOV Stream.",
-        )}
-      />
+      <StreamHead {...creditsMeta(text)} />
       <article className="cp-container cr-page">
         <h1>{text("Bản quyền và nguồn", "Rights and sources")}</h1>
         <section>

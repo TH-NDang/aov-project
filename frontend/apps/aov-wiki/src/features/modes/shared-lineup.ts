@@ -1,6 +1,7 @@
 import { localeText } from "@aov/ui/lib/locale-text"
+import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { modeMeta, SITE_NAME, type PageMeta } from "../../lib/seo/page-meta.ts"
-import { SHARE_CARD } from "../../lib/share-cards.ts"
+import { cardLocale, SHARE_CARD } from "../../lib/share-cards.ts"
 import { decodeLineup, encodeLineup, traitCounts, type GuideContent } from "./auto-chess-model.ts"
 
 /**
@@ -63,7 +64,7 @@ export function sharedLineupPicture(lineup: SharedLineup, prefix: string) {
  * How a link to a lineup is described: its picture shows the units and the factions they make, its text names them.
  * The path keeps the lineup, as a build's does: Facebook reads the preview again from `og:url`.
  */
-export function sharedLineupMeta(lineup: SharedLineup, locale: string, prefix: string): PageMeta {
+export function sharedLineupMeta(lineup: SharedLineup, locale: string): PageMeta {
   const text = localeText(locale)
   const page = modeMeta({ code: lineup.mode.code, name: lineup.mode.name, hasGuide: true }, locale)
   const heading = text(`Đội hình ${lineup.mode.name}`, `${lineup.mode.name} lineup`)
@@ -80,7 +81,7 @@ export function sharedLineupMeta(lineup: SharedLineup, locale: string, prefix: s
       .filter(Boolean)
       .join(" "),
     path: `/modes/${encodeURIComponent(lineup.mode.code)}/${BUILDER_TAB}?${lineup.query}`,
-    image: { url: sharedLineupPicture(lineup, prefix), ...SHARE_CARD, alt: heading },
+    image: { url: sharedLineupPicture(lineup, wikiPrefix(cardLocale(locale))), ...SHARE_CARD, alt: heading },
     noindex: true,
   }
 }

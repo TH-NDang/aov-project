@@ -1,0 +1,137 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { marchTo, soldiersAt, soldiersOf } from "../src/lib/map-march.ts"
+import { pressTower, steadyTime, waveLanes } from "../src/lib/map-waves.ts"
+import { content, lanesLost } from "./fixtures/lanes-map.mjs"
+
+const lanes = waveLanes(content)
+const [top, mid, low] = lanes
+const field = { content, lanes: [mid], fallen: new Set(), clearers: new Map() }
+const outer = pressTower(lanes, new Set(), "outer.red-mid")
+const blueClears = new Map([["mid", "BLUE"]])
+
+const of = (soldiers, side) => soldiers.filter((one) => one.side === side)
+/** How far the first soldier of a side has come, as a share of the lane from the blue base; NaN without one. */
+function front(soldiers, side, lane = mid) {
+  const far = Math.max(...of(soldiers, side).map(({ stride }) => stride)) / lane.length
+  return Number.isFinite(far) ? (side === "BLUE" ? far : 1 - far) : NaN
+}
+/** Where the two sides fight over a stretch of the match, second by second. */
+const fights = (on, from, to) =>
+  Array.from({ length: to - from }, (_, second) => soldiersAt(on, from + second))
+    .filter((all) => ["BLUE", "RED"].every((side) => of(all, side).some(({ fighting }) => fighting)))
+    .map((all) => (front(all, "BLUE") + front(all, "RED")) / 2)
+
+test("nobody walks before the first wave has set out", () => {
+  assert.deepEqual(soldiersAt({ ...field, lanes }, 9), [])
+})
+
+test("soldiers walk from their base and stop where they fight", () => {
+  const [early, later] = [soldiersAt(field, 15), soldiersAt(field, 20)]
+  assert.ok(front(later, "BLUE") > front(early, "BLUE"))
+  assert.ok(early.every(({ fighting }) => !fighting))
+  assert.ok(front(soldiersAt(field, 40), "BLUE") < 0.5)
+})
+
+test("the first waves meet at 0:33 in every lane, however long it is", () => {
+  for (const lane of lanes) {
+    const meets = (seconds) => soldiersAt({ ...field, lanes: [lane] }, seconds).some(({ fighting }) => fighting)
+    assert.equal(meets(31), false)
+    assert.equal(meets(34), true)
+  }
+})
+
+test("both sides walk and fall alike, so the lane mirrors itself", () => {
+  for (const seconds of [25, 45, 300]) {
+    const all = soldiersAt(field, seconds)
+    const [blue, red] = [of(all, "BLUE"), of(all, "RED")]
+    assert.equal(blue.length, red.length)
+    for (const [index, { x, y }] of blue.entries()) {
+      assert.ok(Math.abs(x + red[index].x - 100) < 0.01)
+      assert.ok(Math.abs(y + red[index].y - 100) < 0.01)
+    }
+  }
+})
+
+test("even waves always fight in the middle and are gone before the next ones come", () => {
+  const places = fights(field, 560, 690)
+  assert.ok(places.length > 30 && places.every((place) => Math.abs(place - 0.5) < 0.02))
+  assert.deepEqual(fights(field, 591, 592), [])
+})
+
+test("a wave that heroes clear falls within seconds, and what is left of the other walks on to the tower", () => {
+  const cleared = { ...field, clearers: blueClears }
+  const [meet, after] = [soldiersAt(cleared, 36), soldiersAt(cleared, 44)]
+  assert.ok(of(meet, "RED").length > 0)
+  assert.equal(of(after, "RED").length, 0)
+  assert.ok(front(after, "BLUE") > 0.52)
+  const tower = mid.towers.RED[0].at / mid.length
+  for (let seconds = 400; seconds < 460; seconds++) {
+    const far = front(soldiersAt(cleared, seconds), "BLUE")
+    assert.ok(Number.isNaN(far) || far < tower)
+  }
+})
+
+test("with the front tower down the winners meet the next wave far down the lane", () => {
+  const places = fights({ ...field, fallen: outer, clearers: blueClears }, 30, 75)
+  assert.ok(places.some((place) => Math.abs(place - 0.5) < 0.02))
+  assert.ok(places.some((place) => place > 0.7 && place < 0.85))
+})
+
+test("super minions push waves without any back to where the last tower stood", () => {
+  const places = fights({ ...field, lanes: [mid], fallen: lanesLost(lanes, "RED", 3) }, 560, 690)
+  const last = mid.towers.RED.at(-1).at / mid.length
+  assert.ok(places.length > 0 && Math.max(...places) > last - 0.1)
+})
+
+test("a tower shoots the soldiers who come to it, one at a time", () => {
+  const cleared = { ...field, clearers: blueClears }
+  const there = (seconds) => of(soldiersAt(cleared, seconds), "BLUE").length
+  assert.ok(there(48) >= there(52) && there(48) > there(56))
+})
+
+test("a tower shoots who has come within its reach, and nobody where even waves fight", () => {
+  const seconds = Array.from({ length: 90 }, (_, second) => 560 + second)
+  const shot = (on) => seconds.flatMap((at) => soldiersAt(on, at).filter(({ shotBy }) => shotBy))
+  assert.deepEqual(shot(field), [])
+  const under = shot({ ...field, clearers: blueClears })
+  assert.ok(under.length > 0)
+  for (const { side, x, y, shotBy } of under) {
+    assert.deepEqual([side, shotBy.ref], ["BLUE", "outer.red-mid"])
+    assert.ok(Math.hypot(x - shotBy.x, y - shotBy.y) < shotBy.reach + 0.6)
+  }
+})
+
+test("a march goes on from an earlier moment as if it had been reckoned at once", () => {
+  const whole = soldiersAt({ ...field, lanes }, 300)
+  const parts = soldiersOf(lanes, marchTo({ ...field, lanes }, 300, marchTo({ ...field, lanes }, 290)))
+  assert.deepEqual(
+    parts.map(({ id }) => id),
+    whole.map(({ id }) => id),
+  )
+  for (const [index, { stride }] of parts.entries()) assert.ok(Math.abs(stride - whole[index].stride) < 0.6)
+})
+
+test("a tower that falls while they walk moves nobody: they go on from where they are", () => {
+  const before = marchTo({ ...field, clearers: blueClears }, 340)
+  const now = soldiersOf([mid], marchTo({ ...field, fallen: outer, clearers: blueClears }, 340.1, before))
+  const was = new Map(soldiersOf([mid], before).map((soldier) => [soldier.id, soldier]))
+  assert.ok(now.length > 0)
+  for (const { id, stride } of now) assert.ok(Math.abs(stride - was.get(id).stride) < 0.7)
+})
+
+test("a jump back in time begins anew", () => {
+  const later = marchTo(field, 600)
+  assert.deepEqual(soldiersOf([mid], marchTo(field, 100, later)), soldiersAt(field, 100))
+})
+
+test("a clearer in one lane changes nothing in the others", () => {
+  const all = { ...field, lanes: [top, low], clearers: new Map([["top", "BLUE"]]) }
+  const inLow = (on) => soldiersAt(on, 500).filter(({ id }) => id.startsWith("low."))
+  assert.deepEqual(inLow(all), inLow({ ...all, clearers: new Map() }))
+})
+
+test("the steady picture of a fast clock always shows a fight in the middle lane", () => {
+  for (const seconds of [80, 300, 700, 1000])
+    assert.ok(soldiersAt(field, steadyTime(content, seconds)).some(({ fighting }) => fighting))
+})

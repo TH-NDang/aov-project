@@ -1,14 +1,43 @@
-/* One build: its pieces under its name, and beside them the screenshot it was read from once that is asked for. */
+/* The builds of a hero: under each other where there is room for one, and as cards beside each other where two fit, so
+   what they share and where they part is seen without scrolling. */
+.bst-room {
+  container: build-room / inline-size;
+}
+
+.bst-sets {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* One build: its pieces under its name. */
 .bst-set {
   container: build-set / inline-size;
   display: grid;
+  align-content: start;
   gap: 0.875rem;
+  min-width: 0;
   outline: none;
 }
 
 .bst-set + .bst-set {
   border-top: 1px solid var(--border);
   padding-top: 1.25rem;
+}
+
+@container build-room (min-width: 44rem) {
+  .bst-sets {
+    grid-template-columns: repeat(auto-fit, minmax(21.5rem, 1fr));
+    gap: 1rem;
+  }
+
+  .bst-set,
+  .bst-set + .bst-set {
+    border: 1px solid var(--border);
+    border-radius: var(--aov-radius-card);
+    padding: 1rem;
+    background: var(--card);
+    --bpc-ground: var(--card);
+  }
 }
 
 .bst-head {
@@ -24,61 +53,4 @@
   align-items: center;
   gap: 0.375rem;
   color: var(--aov-warning);
-}
-
-.bst-body {
-  display: grid;
-  gap: 1rem 1.5rem;
-}
-
-.bst-body[data-evidence] {
-  grid-template-columns: minmax(0, 1fr) clamp(13rem, 30%, 20rem);
-}
-
-.bst-body[data-evidence] .bpc-parts {
-  column-gap: 1.5rem;
-}
-
-.bst-pictures {
-  display: grid;
-  align-content: start;
-  gap: 1rem;
-}
-
-.bst-evidence {
-  display: grid;
-  gap: 0.25rem;
-}
-
-/* The crop: the box has the shape of the part shown, and the full picture is laid under it. */
-.bst-crop {
-  position: relative;
-  display: grid;
-  place-items: center;
-  border-radius: var(--aov-radius-media);
-  min-height: 6rem;
-  overflow: hidden;
-  background: var(--muted);
-}
-
-.bst-crop > img {
-  position: absolute;
-  max-width: none;
-}
-
-.bst-crop:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-@container build-set (max-width: 52rem) {
-  .bst-body[data-evidence] .bpc-parts {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@container build-set (max-width: 36rem) {
-  .bst-body[data-evidence] {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

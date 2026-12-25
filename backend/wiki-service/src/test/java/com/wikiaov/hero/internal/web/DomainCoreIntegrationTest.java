@@ -1719,7 +1719,7 @@ class DomainCoreIntegrationTest {
         assertThat(names(read(ROOT + "/hero-skins-revisions/" + sections.get("skins")).path("content")
                 .path("skins").get(0))).containsExactly("skinKey", "displayOrder", "artAssetId", "rarityCode",
                         "headAssetId", "portraitAssetId", "images", "name", "description", "acquisitionNote",
-                        "actualLocale", "fallbackApplied");
+                        "translatedFrom", "actualLocale", "fallbackApplied");
         assertThat(names(read(ROOT + "/hero-media-binding-revisions/" + sections.get("mediaBindings"))
                 .path("content"))).containsExactly("bindings", "images");
 
@@ -1927,6 +1927,46 @@ class DomainCoreIntegrationTest {
         } finally {
             statistics.setStatisticsEnabled(false);
         }
+    }
+
+    @Test
+    void heroNamesJoinTheProfileWithTheStoredNamesOfOtherMarkets() throws Exception {
+        var draft = create();
+        UUID hero = uuid(draft, "heroId");
+        draft = complete(hero, id(draft), draft);
+        send(post(path(hero, id(draft)) + "/publish"), Map.of("expectedVersion", draft.get("version")), 200);
+        UUID draftOnly = uuid(send(post(ROOT + "/admin/heroes"), Map.of("code", "airi", "initialLocale", "vi-VN",
+                "name", "Airi", "rulesetId", ruleset, "releaseId", releaseId(variant)), 201), "heroId");
+        assertThat(heroNames()).singleElement()
+                .satisfies(entry -> assertThat(entry).containsEntry("heroId", hero.toString()));
+
+        var settings = send(get(ROOT + "/admin/reference-settings"), null, 200);
+        send(put(ROOT + "/admin/reference-settings"), Map.of("expectedVersion", settings.get("version"), "settings",
+                Map.of("schemaVersion", 1, "autoRecognize", true, "fallbackLocale", "vi-VN", "entities", List.of(
+                        Map.of("id", hero.toString(), "kind", "hero", "translations", List.of(
+                                Map.of("locale", "zh-TW", "name", "納克羅斯", "aliases", List.of(), "description", ""),
+                                Map.of("locale", "vi-VN", "name", "Outdated name", "aliases", List.of("Nak"),
+                                        "description", ""))),
+                        Map.of("id", draftOnly.toString(), "kind", "hero", "translations", List.of(
+                                Map.of("locale", "zh-TW", "name", "Hidden", "aliases", List.of(), "description",
+                                        "")))))),
+                200);
+
+        // The profile's own name stays, a stored entry adds its aliases there, and a draft hero is not told of.
+        assertThat(heroNames()).singleElement().satisfies(entry -> {
+            assertThat((List<Map<String, Object>>) entry.get("names")).extracting(name -> name.get("locale"))
+                    .containsExactly("vi-VN", "zh-TW");
+            assertThat((List<Map<String, Object>>) entry.get("names")).first()
+                    .satisfies(name -> assertThat(name).doesNotContainEntry("name", "Outdated name")
+                            .containsEntry("aliases", List.of("Nak")));
+            assertThat((List<Map<String, Object>>) entry.get("names")).last()
+                    .satisfies(name -> assertThat(name).containsEntry("name", "納克羅斯"));
+        });
+        send(get(ROOT + "/hero-names").param("locale", "vi-VN"), null, 400);
+    }
+
+    private List<Map<String, Object>> heroNames() throws Exception {
+        return (List<Map<String, Object>>) send(get(ROOT + "/hero-names"), null, 200).get("heroes");
     }
 
     @Test

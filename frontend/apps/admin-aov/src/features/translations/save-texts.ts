@@ -1,5 +1,6 @@
 import type { WarehouseContents, WarehouseKind } from "@aov/ui/lib/warehouse-content"
 import { publishOwn, standing, type SavedTo } from "@/lib/version-writes"
+import type { PublicationOverview } from "@/features/publishing/api/publication-overview"
 import { writeHero, type HeroWrites } from "@/features/publishing/api/write-hero"
 import type { createWarehouseApi } from "@/features/warehouse/api/warehouse-api"
 import type { createReferenceSettingsApi } from "@/features/terminology/settings-api"
@@ -24,8 +25,9 @@ async function saveArmory<K extends WarehouseKind>(
   api: TextStores["armory"],
   kind: K,
   { ownerId, texts }: OwnerTexts,
+  patches: PublicationOverview,
 ): Promise<SavedTo> {
-  const { published, draft: open } = standing(await api.revisions(kind, ownerId))
+  const { published, draft: open } = standing(await api.revisions(kind, ownerId), patches)
   const standingEntry = await api.read(kind, ownerId, (open ?? published).id)
   const content = armoryContent<WarehouseContents[K]>(standingEntry.content, texts)
   if (open) {
@@ -50,11 +52,11 @@ async function saveTerms(api: TextStores["terms"], { texts }: OwnerTexts): Promi
 }
 
 /** Saves the texts of one owner as a version of its own that says only words changed. */
-export function saveTexts(stores: TextStores, owner: OwnerTexts): Promise<SavedTo> {
+export function saveTexts(stores: TextStores, owner: OwnerTexts, patches: PublicationOverview): Promise<SavedTo> {
   if (owner.area === "TERM") return saveTerms(stores.terms, owner)
   if (isHeroArea(owner.area))
-    return writeHero(stores.heroes, owner.ownerId, { cause: "TRANSLATION", note: NOTE }, (content) =>
+    return writeHero(stores.heroes, owner.ownerId, { cause: "TRANSLATION", note: NOTE, patches }, (content) =>
       heroSections(content, owner.texts),
     )
-  return saveArmory(stores.armory, ARMORY_KINDS[owner.area]!, owner)
+  return saveArmory(stores.armory, ARMORY_KINDS[owner.area]!, owner, patches)
 }

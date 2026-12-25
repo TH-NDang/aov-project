@@ -24,6 +24,11 @@ class CatalogSnapshotsTests {
     }
 
     @Test
+    void aRemovalWithoutAPatchHidesTheUnplacedSnapshotUntilALaterChange() {
+        CatalogSnapshotScenarios.aRemovalWithoutAPatchHidesTheUnplacedSnapshotUntilALaterChange();
+    }
+
+    @Test
     void newerSnapshotsAndLaterChangesRestoreVisibility() {
         CatalogSnapshotScenarios.newerSnapshotsAndLaterChangesRestoreVisibility();
     }

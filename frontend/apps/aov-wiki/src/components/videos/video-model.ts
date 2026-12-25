@@ -1,3 +1,4 @@
+import { wordsIn } from "@aov/ui/lib/locale-text"
 export {
   videoPlayback,
   videoProviderName as providerName,
@@ -58,7 +59,7 @@ const PURPOSE_TEXT: Record<VideoPurpose, readonly [string, string]> = {
 }
 
 export function purposeLabel(purpose: VideoPurpose, locale: string) {
-  return PURPOSE_TEXT[purpose][locale === "en-US" ? 1 : 0]
+  return wordsIn(locale, PURPOSE_TEXT[purpose])
 }
 
 export function formatDuration(seconds: number) {

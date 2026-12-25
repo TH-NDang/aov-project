@@ -1,8 +1,7 @@
 import assert from "node:assert/strict"
-import { createHash } from "node:crypto"
 import { test } from "node:test"
 import { act } from "react"
-import { build, buildsPageTests, capture, hero, picture } from "./fixtures/builds-page"
+import { build, buildsPageTests, capture, hero } from "./fixtures/builds-page"
 import { answerConfirm, button, choose, click, confirmDialog, flush, menu, type, waitFor } from "./fixtures/dom"
 import { json } from "./fixtures/network"
 
@@ -28,20 +27,6 @@ const itemsOf = (id: string) => builds.build(id).items.map((item) => item.itemId
 async function swap(slot: number, name: string) {
   await click(button(`Trang bị ô ${slot}`), `slot ${slot}`)
   await click(await waitFor(() => option(name)), name)
-}
-
-/** The bytes of a screenshot, and the name a capture gives them. */
-function shot(content: string) {
-  const file = new File([content], `${content}.png`, { type: "image/png" })
-  return { file, sha256: createHash("sha256").update(content).digest("hex") }
-}
-
-async function pick(...files: File[]) {
-  const field = document.querySelector<HTMLInputElement>('input[type="file"]')!
-  Object.defineProperty(field, "files", { configurable: true, value: files })
-  await act(async () => {
-    field.dispatchEvent(new window.Event("change", { bubbles: true }))
-  })
 }
 
 test("a wide page opens the first hero beside the list", async () => {
@@ -227,54 +212,6 @@ test("changing an item of a capture on the Wiki asks nothing", async () => {
   assert.equal(confirmDialog(), null)
 })
 
-test("a build in review shows the picture it was read from", async () => {
-  const { sha256 } = shot("seen")
-  Object.assign(builds.build("t1"), { needsReview: true, imageId: sha256 })
-  builds.state.stored.add(sha256)
-  await builds.open()
-
-  const link = await waitFor(() => setOf("Bộ 1").querySelector<HTMLAnchorElement>("a.bst-crop[href]"))
-  assert.equal(link.getAttribute("href"), `https://bucket.test/${sha256}`)
-})
-
-test("pictures nobody stored are added for the whole capture, each found by its bytes", async () => {
-  const [one, two, stranger] = [shot("one"), shot("two"), shot("other")]
-  builds.build("t1").imageId = one.sha256
-  builds.build("k1").imageId = two.sha256
-  builds.state.captures[0]!.images = [picture(one.sha256), picture(two.sha256)]
-  await builds.open()
-  assert.equal(button("Ảnh gốc", setOf("Bộ 1")), undefined)
-
-  await menu("Thao tác với lần chụp", "Thêm ảnh gốc")
-  await pick(one.file, two.file, stranger.file)
-
-  await waitFor(() => /Đã thêm 2 ảnh/.test(toast()?.textContent ?? ""))
-  assert.match(toast()!.textContent!, /1 ảnh không thuộc lần chụp này/)
-  assert.deepEqual([...builds.state.stored].sort(), [one.sha256, two.sha256].sort())
-  await waitFor(() => button("Ảnh gốc", setOf("Bộ 1")))
-})
-
-test("a picture picked for one build takes the place of the one it had", async () => {
-  const before = Object.getOwnPropertyDescriptor(globalThis, "createImageBitmap")
-  Object.defineProperty(globalThis, "createImageBitmap", {
-    configurable: true,
-    value: async () => ({ width: 2400, height: 1080, close() {} }),
-  })
-  try {
-    const { file, sha256 } = shot("newer")
-    builds.build("t1").needsReview = true
-    await builds.open()
-    await click(button("Thêm ảnh gốc", setOf("Bộ 1")), "add a picture")
-    await pick(file)
-
-    await waitFor(() => builds.build("t1").imageId === sha256)
-    await waitFor(() => /Đã thay ảnh của Bộ 1/.test(toast()?.textContent ?? ""))
-  } finally {
-    if (before) Object.defineProperty(globalThis, "createImageBitmap", before)
-    else Reflect.deleteProperty(globalThis, "createImageBitmap")
-  }
-})
-
 test("a note is written where it stands", async () => {
   await builds.open()
   await menu("Thao tác với Bộ 1", "Ghi chú")
@@ -295,6 +232,63 @@ test("another capture is chosen at the head of the page", async () => {
 
   await waitFor(() => listed().join() === "yorn")
   await waitFor(() => opened() === "Yorn")
+})
+
+/** Newer captures of other regions than the one of Vietnam the page starts with. */
+const elsewhere = () => [
+  capture([hero("toro", "Toro", [build("i1", 1)])], { id: "id", regionCode: "ID", capturedAt: "2026-12-24T10:00:00Z" }),
+  capture([hero("krixi", "Krixi", [build("h1", 1)]), hero("toro", "Toro", [build("h2", 3)])], {
+    id: "th",
+    regionCode: "TH",
+    capturedAt: "2026-12-24T09:00:00Z",
+  }),
+]
+const regionTabs = () => [...document.querySelectorAll<HTMLElement>('[aria-label="Khu vực"] button')]
+const pressedRegion = () => regionTabs().find((tab) => tab.ariaPressed === "true")?.textContent
+
+test("each region with a capture has a tab, and Vietnam is read first", async () => {
+  builds.state.captures.unshift(...elsewhere())
+  await builds.open()
+
+  assert.deepEqual(
+    regionTabs().map((tab) => tab.textContent),
+    ["Việt Nam", "Thái Lan", "Indonesia"],
+  )
+  assert.equal(pressedRegion(), "Việt Nam")
+  assert.deepEqual(listed(), ["toro", "krixi", "violet"])
+  assert.equal(document.querySelector('select[aria-label="Lần chụp"]'), null)
+})
+
+test("another region shows its own builds of the same hero", async () => {
+  builds.state.captures.unshift(...elsewhere())
+  const page = await builds.open("/builds?hero=toro")
+  await click(button("Thái Lan"), "Thailand")
+
+  await waitFor(() => names().join() === "Bộ 3")
+  assert.equal(opened(), "Toro")
+  assert.equal(page.param("capture"), "th")
+  assert.match(document.querySelector(".etp-head")?.textContent ?? "", /Thái Lan/)
+})
+
+test("a hero goes by the Wiki's name where the game writes another, and is found by both", async () => {
+  builds.state.wikiNames = [["toro", "Toro"]]
+  builds.state.captures = [
+    capture([hero("toro", "牛魔王", [build("t1", 1)]), hero("newcomer", "新英雄", [build("n1", 1)])], {
+      regionCode: "TW",
+    }),
+  ]
+  await builds.open()
+
+  await waitFor(() => opened() === "Toro")
+  assert.deepEqual(
+    heroes().map((link) => link.textContent),
+    ["Toro", "新英雄"],
+  )
+  assert.match(document.querySelector(".etp-head")?.textContent ?? "", /Trong game: 牛魔王/)
+  for (const word of ["tor", "牛魔"]) {
+    await type(document.querySelector<HTMLInputElement>('input[aria-label="Tìm tướng"]')!, word)
+    await waitFor(() => listed().join() === "toro")
+  }
 })
 
 test("a hero the game recommends nothing for says so", async () => {

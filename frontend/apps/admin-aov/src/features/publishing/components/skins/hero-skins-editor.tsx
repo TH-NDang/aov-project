@@ -216,6 +216,17 @@ export function HeroSkinsEditor({
                               onChange={(next) => setText(index, textIndex, { name: next })}
                             />
                           </div>
+                          <div className="grid gap-1.5">
+                            <Field
+                              label="Tên gốc trong game"
+                              maxLength={120}
+                              value={row.translatedFrom ?? ""}
+                              onChange={(next) => setText(index, textIndex, { translatedFrom: next || null })}
+                            />
+                            <span className="type-meta">
+                              Chỉ điền khi tên trên là tự dịch: Wiki sẽ ghi chú có thể sai.
+                            </span>
+                          </div>
                           {TEXT_FIELDS.slice(1).map(([key, label]) => (
                             <Field
                               key={key}

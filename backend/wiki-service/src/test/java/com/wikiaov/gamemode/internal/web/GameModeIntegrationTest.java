@@ -240,6 +240,9 @@ class GameModeIntegrationTest {
                 .andExpect(jsonPath("$.content.objects[2].positions[1].key").value("do-giua"))
                 .andExpect(jsonPath("$.content.areas[0].code").value("hang-caesar"))
                 .andExpect(jsonPath("$.content.tempo[0].callouts[0].objectCode").value("caesar"));
+        // Only the pictures of the published map are read through this address.
+        mvc.perform(get(PUBLIC + "/" + code + "/map/relief-pictures/" + LINEUP_ID)).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("GAME_MODE_MAP_NOT_FOUND"));
         mvc.perform(get(ADMIN).with(editor())).andExpect(jsonPath("$[0].map.published.revisionNo").value(1));
         send(post(ADMIN + "/" + id + "/map/drafts"), "{\"content\": " + MAP + "}", editor())
                 .andExpect(status().isConflict());

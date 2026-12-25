@@ -20,6 +20,7 @@
   margin-top: 4px;
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
+  text-wrap: pretty;
 }
 .wiki-from-vietnam-words b {
   color: var(--aov-text);

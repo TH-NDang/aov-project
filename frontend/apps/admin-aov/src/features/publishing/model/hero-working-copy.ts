@@ -110,7 +110,13 @@ const contentSchema = z.object({
           portraitAssetId: nullableText.optional(),
           images: imageOptions.optional(),
           rarityCode: nullableText,
-          translations: z.array(translation.extend({ description: nullableText, acquisitionNote: nullableText })),
+          translations: z.array(
+            translation.extend({
+              description: nullableText,
+              acquisitionNote: nullableText,
+              translatedFrom: nullableText.optional(),
+            }),
+          ),
         }),
       ),
       sources: z.array(source),

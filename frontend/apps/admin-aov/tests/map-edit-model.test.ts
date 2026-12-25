@@ -15,6 +15,7 @@ import {
   placeOptions,
   readClock,
   readMapJson,
+  readReliefJson,
   renameObject,
   renameSpot,
   terrainName,
@@ -153,4 +154,62 @@ test("a terrain shape mirrors across the centre and is named by its kind and num
   }
   assert.equal(terrainName(content, 2), "Tường 2")
   assert.equal(missingMapLabel("terrain[2].outline", content), "Tường 2: cần ít nhất 3 điểm")
+})
+
+test("a relief file brings heights and cameras and leaves the pictures already uploaded in place", () => {
+  const camera = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1]
+  const dragon = { objectCode: "rong", side: null, width: 6, footX: 0.5, footY: 0.9 }
+  const tower = { ...dragon, objectCode: "tower", side: "RED" as const }
+  const file = {
+    pictures: [{ camera }, { camera }],
+    figures: [dragon, tower],
+    margin: 4,
+    size: 2,
+    low: 0,
+    high: 5,
+    heights: "AAAAAA==",
+  }
+  const first = readReliefJson(JSON.stringify(file))
+  assert.deepEqual(
+    first.pictures.map((picture) => picture.assetId),
+    [null, null],
+  )
+  assert.deepEqual(first.figures, [
+    { ...dragon, assetId: null },
+    { ...tower, assetId: null },
+  ])
+  const kept = {
+    ...first,
+    pictures: [{ assetId: "blue", bareAssetId: "ground", camera }],
+    figures: [
+      { ...dragon, width: 4, assetId: "dragon" },
+      { ...tower, side: "BLUE" as const, assetId: "blue tower" },
+      { ...tower, assetId: "red tower" },
+    ],
+  }
+  const second = readReliefJson(JSON.stringify({ ...file, high: 6 }), kept)
+  assert.equal(second.high, 6)
+  assert.deepEqual(
+    second.pictures.map((picture) => picture.assetId),
+    ["blue", null],
+  )
+  assert.equal(second.pictures[0]!.bareAssetId, "ground")
+  assert.deepEqual(second.figures, [
+    { ...dragon, assetId: "dragon" },
+    { ...tower, assetId: "red tower" },
+  ])
+  assert.throws(() => readReliefJson('{"objects":[]}'), /không phải địa hình 3D/)
+  assert.throws(
+    () => readReliefJson(JSON.stringify({ ...file, pictures: [{ camera: [1] }] })),
+    /không phải địa hình 3D/,
+  )
+  assert.equal(missingMapLabel("relief.pictures[1].assetId", emptyMap()), "ảnh phủ 3D nhìn từ phía đỏ")
+  assert.equal(
+    missingMapLabel("relief.figures[0].assetId", { ...emptyMap(), relief: first }),
+    "ảnh đứng trên nền 3D: rong",
+  )
+  assert.equal(
+    missingMapLabel("relief.figures[1].assetId", { ...emptyMap(), relief: first }),
+    "ảnh đứng trên nền 3D: tower, phe đỏ",
+  )
 })

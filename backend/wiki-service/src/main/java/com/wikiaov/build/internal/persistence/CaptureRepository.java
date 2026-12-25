@@ -21,13 +21,13 @@ public interface CaptureRepository extends JpaRepository<CaptureRow, UUID>, JpaS
     @Query("select c from CaptureRow c where c.id = :id")
     Optional<CaptureRow> lockById(UUID id);
 
-    /** Confirmed captures of a market that list the hero, newest first. */
+    /** Confirmed captures of every market that list the hero, newest first. */
     @Query("""
-            select c from CaptureRow c where c.regionCode = :region and c.confirmedAt is not null
+            select c from CaptureRow c where c.confirmedAt is not null
             and exists (select h from CaptureHeroRow h where h.captureId = c.id and h.heroId = :heroId)
             order by c.capturedAt desc, c.id
             """)
-    List<CaptureRow> confirmedWithHero(String region, UUID heroId);
+    List<CaptureRow> confirmedWithHero(UUID heroId);
 
     /** A source that names no game tab matches no capture, as an unknown market does. */
     static Specification<CaptureRow> matching(String region, String source) {

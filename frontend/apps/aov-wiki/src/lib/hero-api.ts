@@ -8,6 +8,7 @@ import type { HeroRankingReading } from "@aov/ui/lib/hero-ranking"
 import type { HeroRankingMarkets, RankingSeries } from "./ranking-series"
 import type { HeroKitIndex } from "@aov/ui/lib/build-fit"
 import { wikiGet, wikiGetPages } from "./wiki-api"
+import type { HeroNameIndex } from "./hero-names"
 import type { HeroPrice } from "./hero-order"
 import type { SkinAcquisitionMethod } from "./skin-api"
 import type { Release } from "./skin-release"
@@ -26,6 +27,7 @@ export const heroKeys = {
   builds: (heroCode: string, region: string) => ["wiki", "hero-builds", heroCode, region] as const,
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
   prices: (region: string) => ["wiki", "hero-prices", region] as const,
+  names: (region: string) => ["wiki", "hero-names", region] as const,
   releases: (region: string) => ["wiki", "hero-releases", region] as const,
   skinFeatures: (heroId: string, region: string) => ["wiki", "skin-features", heroId, region] as const,
   artStates: ["wiki", "hero-art-states"] as const,
@@ -413,12 +415,14 @@ export interface HeroBuildReading {
   heroId: string
   heroCode: string
   regionCode: string
+  /** Every market whose newest captures hold a build of the hero, this one included. */
+  markets?: string[]
   sources: BuildSource[]
 }
 
-/** Whether any source of the reading holds a build: a source may have been read and found none. */
+/** Whether any market has a build of the hero: a source may have been read and found none. */
 export const hasPublishedBuild = (reading: HeroBuildReading | undefined) =>
-  !!reading?.sources.some((source) => source.builds.length > 0)
+  !!reading?.markets?.length || !!reading?.sources.some((source) => source.builds.length > 0)
 
 export function heroBuildsQuery(heroCode: string, region: string) {
   return queryOptions({
@@ -469,6 +473,8 @@ export interface HeroReleaseIndex {
 export interface SkinFeatureLine {
   kind?: string
   text: string
+  /** The words another market's game shows, when the Wiki translated the line itself; absent for the game's own words. */
+  translatedFrom?: string
 }
 
 /**
@@ -531,6 +537,16 @@ export function heroPricesQuery(region: string) {
   return queryOptions({
     queryKey: heroKeys.prices(region),
     queryFn: ({ signal }) => wikiGet<HeroPriceIndex>(`/hero-prices?${new URLSearchParams({ region })}`, signal),
+    staleTime: 300_000,
+    retry: false,
+  })
+}
+
+/** What every hero is called in each language, with its former and short names (ADR-082). */
+export function heroNamesQuery(region: string) {
+  return queryOptions({
+    queryKey: heroKeys.names(region),
+    queryFn: ({ signal }) => wikiGet<HeroNameIndex>(`/hero-names?${new URLSearchParams({ region })}`, signal),
     staleTime: 300_000,
     retry: false,
   })

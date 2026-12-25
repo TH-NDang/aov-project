@@ -14,7 +14,7 @@ import {
 } from "../lib/currency"
 import { formatCalendarDate } from "../lib/time-zone"
 import { ValueReveal } from "./value-reveal"
-import { isEnglishLocale } from "@aov/ui/lib/locale-text"
+import { localeText } from "@aov/ui/lib/locale-text"
 
 type LocalMoneyProps = {
   /** The same prize in every unit it was recorded in, such as its dollars and its local amount. */
@@ -48,7 +48,7 @@ export function LocalMoney({
   const rates = useExchangeRates(on, needsRates)
   if (!originals.length) return <>{fallback}</>
 
-  const english = isEnglishLocale(locale)
+  const text = localeText(locale)
   const write = compact ? formatCompactMoney : formatMoney
   const resolved = resolveMoney(originals, target, rates)
   const original = originals.map((money) => formatMoney(money.amount, money.currency, locale)).join(" / ")
@@ -60,11 +60,11 @@ export function LocalMoney({
       </span>
     )
 
-  const originalTitle = english ? "Original amount" : "Số tiền gốc"
+  const originalTitle = text("Số tiền gốc", "Original amount")
   const shown = resolved.shown
   const exact = formatMoney(shown.amount, shown.currency, locale)
   const rateDate = resolved.kind === "converted" ? formatCalendarDate(resolved.rateDate, undefined, locale) : null
-  const rateTitle = `${english ? "Rate on" : "Tỷ giá ngày"} ${rateDate}`
+  const rateTitle = text(`Tỷ giá ngày ${rateDate}`, `Rate on ${rateDate}`)
 
   return (
     <ValueReveal
@@ -79,7 +79,7 @@ export function LocalMoney({
           </div>
           {compact && (
             <div className="local-time-popup-row">
-              <span>{english ? "Your currency" : "Đơn vị của bạn"}</span>
+              <span>{text("Đơn vị của bạn", "Your currency")}</span>
               <strong>{exact}</strong>
             </div>
           )}

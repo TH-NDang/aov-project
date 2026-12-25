@@ -131,6 +131,7 @@ export const comparisonFieldLabels: Record<string, string> = {
   images: "Ảnh",
   rarityCode: "Bậc",
   acquisitionNote: "Cách sở hữu",
+  translatedFrom: "Tên gốc đã dịch",
   effects: "Thông số & nguồn",
   SOURCE_SNAPSHOT: "Thông số ghi nhận",
   metadata: "Thông số",

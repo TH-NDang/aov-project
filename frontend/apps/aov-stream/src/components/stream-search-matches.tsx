@@ -2,22 +2,33 @@ import { Fragment, type CSSProperties, type ReactNode } from "react"
 import { Link } from "react-router"
 import { personRoleLabels, profileKindLabels } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
+import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 import { CompetitionLogo, StatusBadge } from "./competition-card"
 import { dayRange, hueOf, personRoleEnglish, profileKindEnglish, regionKey, regionName, TimeAgo } from "./community-ui"
+import { MatchStatus } from "./match-card"
 import { PageMark, ProfileMark } from "./page-mark"
 import { PlayerMark } from "./player-mark"
 import { RegionMark } from "./region-mark"
 import { StoredPicture } from "./stored-picture"
-import { StreamIcon } from "./stream-icon"
+import { StreamIcon, type StreamIconName } from "./stream-icon"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
+import { WIKI_URL } from "./stream-shell"
 import { competitionStatus } from "../lib/competition-model"
 import { pageRoleOf } from "../lib/people-lists"
 import { videoThumbnail } from "../lib/post-media-model"
 import { usePagePictures } from "../lib/page-pictures"
 import { markMatch } from "../lib/search-model"
+import type { SearchShortcutTarget } from "../lib/search-shortcuts"
+import { shortCompetitionName } from "../lib/season-name"
 import type { KindSection, SearchTab } from "../lib/use-search-kind-list"
-import type { Suggestion, SuggestionGroup, SuggestionKey, useSearchSuggestions } from "../lib/use-search-suggestions"
+import {
+  tabbed,
+  type Suggestion,
+  type SuggestionGroup,
+  type SuggestionKey,
+  type useSearchSuggestions,
+} from "../lib/use-search-suggestions"
 import "./stream-search-matches.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
@@ -28,6 +39,59 @@ export const GROUP_NAMES: Record<SuggestionKey, readonly [string, string]> = {
   COMPETITION: ["Giải đấu", "Tournaments"],
   PAGE: ["Trang", "Pages"],
   POST: ["Bài viết", "Posts"],
+  MATCH: ["Trận đấu", "Matches"],
+  SHORTCUT: ["Đi nhanh", "Go to"],
+}
+
+/** Where a suggestion that opens on the Wiki leads, in the reader's language; null for one that opens on Stream. */
+export const wikiHref = (suggestion: Suggestion, languageTag: string) =>
+  suggestion.wiki ? wikiPageUrl(WIKI_URL, suggestion.wiki, languageTag) : null
+
+const SHORTCUT_ICONS: Record<SearchShortcutTarget["kind"], StreamIconName> = {
+  SCHEDULE: "calendar",
+  RESULTS: "table",
+  LIVE: "spark",
+  VIDEOS: "play",
+  HERO: "sword",
+  WIKI: "external",
+}
+
+/** What a shortcut row says: where it leads, then what the reader finds there. */
+function useShortcutWords(shortcut: SearchShortcutTarget): [string, string] {
+  const { text } = useStreamLocale()
+  switch (shortcut.kind) {
+    case "SCHEDULE":
+      return [
+        text("Lịch thi đấu", "Schedule"),
+        shortcut.rest
+          ? text(`Các trận của “${shortcut.rest}”`, `Matches of “${shortcut.rest}”`)
+          : text("Các trận sắp tới và vừa đấu", "Upcoming and recent matches"),
+      ]
+    case "RESULTS":
+      return [
+        text("Kết quả", "Results"),
+        shortcut.rest
+          ? text(`Kết quả của “${shortcut.rest}”`, `Results of “${shortcut.rest}”`)
+          : text("Các trận đã đấu, mới nhất trước", "Matches played, the latest first"),
+      ]
+    case "LIVE":
+      return [
+        text("Trận đang và sắp diễn ra", "Live and upcoming matches"),
+        text("Trên lịch thi đấu", "On the schedule"),
+      ]
+    case "VIDEOS":
+      return [
+        text("Video", "Videos"),
+        text("Highlight và video mới trên bảng tin", "Highlights and new videos in the feed"),
+      ]
+    case "HERO":
+      return [text(`Tướng ${shortcut.name}`, `${shortcut.name}, the hero`), text("Trên Wiki", "On the Wiki")]
+    case "WIKI":
+      return [
+        text(`Tìm “${shortcut.search}” trên Wiki`, `Search the Wiki for “${shortcut.search}”`),
+        text("Bản cập nhật, trang bị, tướng và trang phục", "Patches, items, heroes and skins"),
+      ]
+  }
 }
 
 /** The part of a name that matches the search, drawn apart. */
@@ -70,6 +134,23 @@ function SuggestionMark({ suggestion, size }: { suggestion: Suggestion; size: nu
     }
     case "PAGE":
       return <ProfileMark profile={suggestion.profile} size={size} />
+    case "MATCH": {
+      const { tournament, circuit } = suggestion.match.competition.content
+      return (
+        <CompetitionLogo
+          name={tournament.name}
+          url={tournament.logoUrl}
+          darkUrl={tournament.logoDarkUrl}
+          circuit={circuit}
+        />
+      )
+    }
+    case "SHORTCUT":
+      return (
+        <span className="hub-match-icon">
+          <StreamIcon name={SHORTCUT_ICONS[suggestion.shortcut.kind]} size={18} />
+        </span>
+      )
     case "POST": {
       const { post, page } = suggestion.feed
       const still = videoThumbnail(post.videoUrl) || post.imageUrls?.[0]
@@ -106,6 +187,15 @@ function SuggestionMeta({ suggestion, named }: { suggestion: Suggestion; named?:
         </>
       )
     }
+    case "MATCH":
+      return (
+        <>
+          <MatchStatus entry={suggestion.match} />
+          <span>{shortCompetitionName(suggestion.match.competition)}</span>
+        </>
+      )
+    case "SHORTCUT":
+      return null
     case "PAGE": {
       const { kind, content } = suggestion.profile
       const region = content?.country ? regionName(content.country, languageTag) : null
@@ -122,6 +212,8 @@ function SuggestionMeta({ suggestion, named }: { suggestion: Suggestion; named?:
               icon: <RegionMark code={regionKey(content?.country)} size={14} />,
               value: region,
             },
+            // Two pages of one name are told apart by their address.
+            suggestion.twin && { key: "code", value: suggestion.profile.code },
           ]}
         />
       )
@@ -138,6 +230,8 @@ function SuggestionMeta({ suggestion, named }: { suggestion: Suggestion; named?:
                 `${item.competitions} giải`,
                 `${item.competitions} ${item.competitions === 1 ? "tournament" : "tournaments"}`,
               )
+      // Two of one name are told apart by the last competition each played.
+      const last = suggestion.twin ? item.competitionName : null
       if (item.kind === "TEAM")
         return (
           <MetaFacts
@@ -145,13 +239,14 @@ function SuggestionMeta({ suggestion, named }: { suggestion: Suggestion; named?:
             facts={[
               { key: "competitions", icon: <StreamIcon name="trophy" size={14} />, value: detail },
               item.country && { key: "region", icon: <RegionMark code={item.country} size={14} />, value: region },
+              last && { key: "last", value: last },
             ]}
           />
         )
       return (
         <>
           {item.country && <RegionMark code={item.country} size={14} />}
-          <span>{detail}</span>
+          <span>{[detail, last].filter(Boolean).join(" · ")}</span>
         </>
       )
     }
@@ -168,6 +263,8 @@ function washOf(suggestion: Suggestion, pageAvatar: string | null) {
     case "PAGE":
       return pageAvatar
     case "POST":
+    case "MATCH":
+    case "SHORTCUT":
       return null
     default:
       return null
@@ -198,11 +295,13 @@ function TopMatch({
   const kindName =
     kind === "COMPETITION"
       ? text("Giải đấu", "Tournament")
-      : kind === "POST"
-        ? text("Bài viết", "Post")
-        : role
-          ? text(personRoleLabels[role], personRoleEnglish[role])
-          : text(profileKindLabels[kind], profileKindEnglish[kind])
+      : kind === "MATCH" || kind === "SHORTCUT"
+        ? text(...GROUP_NAMES[kind])
+        : kind === "POST"
+          ? text("Bài viết", "Post")
+          : role
+            ? text(personRoleLabels[role], personRoleEnglish[role])
+            : text(profileKindLabels[kind], profileKindEnglish[kind])
   return (
     <Link
       id={id}
@@ -234,6 +333,52 @@ function TopMatch({
   )
 }
 
+/** A row that leads to a page of Stream or of the Wiki the search asks for. */
+function ShortcutRow({
+  suggestion,
+  shortcut,
+  id,
+  selected,
+  onPick,
+  onHover,
+}: { suggestion: Suggestion; shortcut: SearchShortcutTarget } & OptionProps) {
+  const { languageTag } = useStreamLocale()
+  const [title, detail] = useShortcutWords(shortcut)
+  const body = (
+    <>
+      <span className="hub-match-mark">
+        <SuggestionMark suggestion={suggestion} size={36} />
+      </span>
+      <span className="hub-match-text">
+        <strong>{title}</strong>
+        <span className="hub-match-meta">
+          <span>{detail}</span>
+        </span>
+      </span>
+    </>
+  )
+  const props = {
+    id,
+    role: "option",
+    "aria-selected": selected,
+    tabIndex: -1,
+    className: "hub-match",
+    "data-kind": "SHORTCUT",
+    onClick: onPick,
+    onMouseEnter: onHover,
+  } as const
+  const href = wikiHref(suggestion, languageTag)
+  return href ? (
+    <a href={href} {...props}>
+      {body}
+    </a>
+  ) : (
+    <Link to={suggestion.to} {...props}>
+      {body}
+    </Link>
+  )
+}
+
 /** The name a suggestion shows: a competition's in the words of the reader, which a search finds it by too. */
 function SuggestionName({ suggestion: { kind, name }, search }: { suggestion: Suggestion; search: string }) {
   const { eventName } = useStreamLocale()
@@ -249,6 +394,17 @@ function MatchRow({
   onPick,
   onHover,
 }: { suggestion: Suggestion; search: string; named?: boolean } & OptionProps) {
+  if (suggestion.kind === "SHORTCUT")
+    return (
+      <ShortcutRow
+        suggestion={suggestion}
+        shortcut={suggestion.shortcut}
+        id={id}
+        selected={selected}
+        onPick={onPick}
+        onHover={onHover}
+      />
+    )
   return (
     <Link
       id={id}
@@ -276,15 +432,31 @@ function MatchRow({
   )
 }
 
-/** One step of the arrow keys: a result to open, or a kind of results to show in full. */
-export type SearchOption = { to: string; tab?: undefined } | { tab: SuggestionKey; to?: undefined }
+/**
+ * One step of the arrow keys: a result to open on Stream, a page of the Wiki to open (`href`), or a kind of results
+ * to show in full.
+ */
+export type SearchOption =
+  | { to: string; href?: undefined; tab?: undefined }
+  | { href: string; to?: undefined; tab?: undefined }
+  | { tab: Exclude<SearchTab, "all">; to?: undefined; href?: undefined }
+
+const optionOf = (item: Suggestion, languageTag: string): SearchOption => {
+  const href = wikiHref(item, languageTag)
+  return href ? { href } : { to: item.to }
+}
 
 /** The options of the panel in reading order, the same order the panel draws them in. */
-export function searchOptions(groups: SuggestionGroup[], tab: SearchTab, sections: KindSection[]): SearchOption[] {
-  if (tab !== "all") return sections.flatMap((section) => section.items.map((item) => ({ to: item.to })))
+export function searchOptions(
+  groups: SuggestionGroup[],
+  tab: SearchTab,
+  sections: KindSection[],
+  languageTag: string,
+): SearchOption[] {
+  if (tab !== "all") return sections.flatMap((section) => section.items.map((item) => optionOf(item, languageTag)))
   return groups.flatMap((group) => [
-    ...group.items.map((item) => ({ to: item.to })),
-    ...(group.total > group.items.length ? [{ tab: group.key }] : []),
+    ...group.items.map((item) => optionOf(item, languageTag)),
+    ...(tabbed(group.key) && group.total > group.items.length ? [{ tab: group.key }] : []),
   ])
 }
 
@@ -307,18 +479,20 @@ export function SearchTabs({
       <button type="button" tabIndex={-1} aria-pressed={value === "all"} onClick={() => onChange("all")}>
         {text("Tất cả", "All")}
       </button>
-      {groups.map((group) => (
-        <button
-          key={group.key}
-          type="button"
-          tabIndex={-1}
-          aria-pressed={value === group.key}
-          onClick={() => onChange(group.key)}
-        >
-          {text(...GROUP_NAMES[group.key])}
-          {group.total > 0 && <small>{group.total.toLocaleString(languageTag)}</small>}
-        </button>
-      ))}
+      {groups
+        .flatMap(({ key, total }) => (tabbed(key) ? [{ key, total }] : []))
+        .map((group) => (
+          <button
+            key={group.key}
+            type="button"
+            tabIndex={-1}
+            aria-pressed={value === group.key}
+            onClick={() => onChange(group.key)}
+          >
+            {text(...GROUP_NAMES[group.key])}
+            {group.total > 0 && <small>{group.total.toLocaleString(languageTag)}</small>}
+          </button>
+        ))}
     </div>
   )
 }
@@ -375,7 +549,7 @@ export function StreamSearchMatches({
         aria-selected={position === marked}
         tabIndex={-1}
         className="hub-matches-more"
-        onClick={() => onTab(group.key)}
+        onClick={() => tabbed(group.key) && onTab(group.key)}
         onMouseEnter={() => onHover(position)}
       >
         {text(
@@ -440,8 +614,11 @@ export function StreamSearchMatches({
     )
   }
 
-  const first = groups[0]?.items[0]
-  const top = first && first.rank <= 1 ? first : null
+  // The card is for a name: a team, a player, a competition or a page that is or starts with the search, or holds it
+  // at the start of a word; matches, shortcuts and posts stay rows.
+  const first = groups.find((group) => group.key !== "SHORTCUT")?.items[0]
+  const named = first && first.kind !== "MATCH" && first.kind !== "POST" && first.kind !== "SHORTCUT"
+  const top = named && first.rank <= 2 ? first : null
   return (
     <div id={listId} role="listbox" className="hub-matches" aria-label={text("Kết quả tìm kiếm", "Search results")}>
       {groups.map((group) => {
@@ -456,14 +633,16 @@ export function StreamSearchMatches({
                 className="hub-matches-group"
                 data-kind={group.key}
               >
-                <p id={`${listId}-${group.key}`}>{text(...GROUP_NAMES[group.key])}</p>
+                <p id={`${listId}-${group.key}`} className={group.key === "SHORTCUT" ? "sr-only" : undefined}>
+                  {text(...GROUP_NAMES[group.key])}
+                </p>
                 {items.map((item) => (
                   <MatchRow key={`${item.kind}:${item.id}`} {...option(item)} />
                 ))}
-                {group.total > group.items.length && moreRow(group)}
+                {tabbed(group.key) && group.total > group.items.length && moreRow(group)}
               </div>
             )}
-            {!items.length && group.total > group.items.length && moreRow(group)}
+            {!items.length && tabbed(group.key) && group.total > group.items.length && moreRow(group)}
           </Fragment>
         )
       })}

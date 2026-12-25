@@ -70,12 +70,12 @@ class PageRulesTest {
 
     @Test
     void aBlankSearchMatchesEverything() {
-        assertThat(PageRules.searchPattern("  ")).isNull();
+        assertThat(PageRules.searchText("  ")).isNull();
     }
 
     @Test
-    void aSearchEscapesTheWildcardsOfItsText() {
-        assertThat(PageRules.searchPattern(" 50%_off ")).isEqualTo("%50\\%\\_off%");
+    void aSearchKeepsItsTextWithoutTheSpacesAround() {
+        assertThat(PageRules.searchText(" 50%_off ")).isEqualTo("50%_off");
     }
 
     @Test

@@ -6,11 +6,22 @@
  * and replaces what an earlier run wrote. See backend/docs/adr/ADR-022-wiki-static-prerender.md.
  */
 import type { HeroRole } from "../src/lib/hero-classifications.ts"
+import { otherHeroNames, type HeroNameIndex } from "../src/lib/hero-names.ts"
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { renderRobots } from "../src/lib/seo/head-tags.ts"
+import { inOwnLanguage } from "../src/lib/seo/localized-meta.ts"
+import { patchMeta } from "../src/lib/seo/page-meta.ts"
+import {
+  NOTE_DOMAINS,
+  patchesNewestFirst,
+  type NoteDomain,
+  type NoteRow,
+  type PatchNotes,
+} from "../src/lib/seo/patch-notes.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
+import { loadPhrases } from "../src/locales/index.ts"
 import { imageResizeMode } from "@aov/ui/lib/sized-image"
 import {
   buildStaticPages,
@@ -29,11 +40,32 @@ import {
 } from "../src/lib/seo/static-pages.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import { WIKI_LOCALES, wikiSlugLookup, type WikiLocale, type WikiSlugEntry } from "@aov/ui/lib/wiki-routes"
-import { apiReader, mapLimit, NothingPublished, NotPublic, readPages, type Reader, type Slice } from "./public-api.mts"
+import {
+  apiReader,
+  mapLimit,
+  NothingPublished,
+  NotPublic,
+  readPages,
+  readSkins,
+  type Reader,
+  type Slice,
+} from "./public-api.mts"
 
 export { NothingPublished }
 
 const DETAIL_CONCURRENCY = 4
+/**
+ * Patch notes cost a request per domain (and per hundred rows) of every patch, and this job runs after every deploy and
+ * every 15 minutes, once per language. So only the newest patches get their full notes, which is what readers and
+ * search look for; older pages keep their title, summary and day. Each patch reads only the domains it changed, as GET
+ * /patches/changed-variants marks them (five requests a run, shared by the languages), and a language reads only the
+ * patches whose page it indexes: a page showing another language's text stays out of search (ADR-039). So a run adds
+ * at most 30 × 5 requests a language beside the five marks (a patch usually changed two or three domains, and English
+ * pages of Vietnamese notes read none), plus the test server's, never more than DETAIL_CONCURRENCY at a time.
+ */
+const NOTED_PATCHES = 30
+/** The test server rarely holds more than one patch (ADR-052); each one read costs a request per domain. */
+const NOTED_TEST_PATCHES = 3
 /**
  * Directories written only by this script; removing them is how unpublished content disappears. The language prefixes
  * hold the pages; the rest hold the files that lead from the addresses before them (ADR-039).
@@ -73,7 +105,7 @@ interface HeroDetailResponse {
   media: PublishedHero["media"]
   content: {
     profile?: { title?: string | null; summary?: string | null } | null
-    skills?: { skills?: { name?: string | null; description?: string | null }[] } | null
+    skills?: { skills?: PublishedHero["skills"][number][] } | null
     skins?: { skins?: { name?: string | null }[] } | null
   }
   forms?: (Omit<HeroDetailResponse, "forms"> & { id: string; formKey: string })[]
@@ -121,8 +153,20 @@ async function readBuildsOnce(read: Reader, heroCode: string): Promise<Published
   }
 }
 
-async function readHeroes(read: Reader, builds: BuildCache) {
+/** What each hero is called in every language; an API from before the endpoint names none (ADR-082). */
+async function readHeroNames(read: Reader) {
+  try {
+    const index = await read<HeroNameIndex>("/hero-names", { region: STATIC_REGION }, false)
+    return new Map(index.heroes.map((entry) => [entry.heroId, entry.names]))
+  } catch (error) {
+    if (error instanceof NotPublic) return new Map<string, HeroNameIndex["heroes"][number]["names"]>()
+    throw error
+  }
+}
+
+async function readHeroes(read: Reader, locale: WikiLocale, builds: BuildCache) {
   const rows = await readPages<HeroListRow>(read, "/heroes", (body) => (body as { page: Slice<HeroListRow> }).page)
+  const names = rows.length ? await readHeroNames(read) : undefined
   const heroes = await mapLimit(rows, DETAIL_CONCURRENCY, async (row): Promise<PublishedHero | null> => {
     try {
       const detail = await read<HeroDetailResponse>(`/heroes/${encodeURIComponent(row.id)}`)
@@ -144,6 +188,7 @@ async function readHeroes(read: Reader, builds: BuildCache) {
       const { actualLocale, ...listed } = row
       return {
         ...listed,
+        otherNames: otherHeroNames(names?.get(row.id), row.name, locale),
         contentLocale: actualLocale,
         forms: undefined,
         title: detail.content.profile?.title,
@@ -161,17 +206,6 @@ async function readHeroes(read: Reader, builds: BuildCache) {
     }
   })
   return heroes.filter((hero) => hero !== null)
-}
-
-async function readSkins(read: Reader) {
-  const items: PublishedCatalog["skins"][number][] = []
-  for (let page = 0; ; page++) {
-    const { page: slice } = await read<{
-      page: { items: PublishedCatalog["skins"][number][]; totalElements: number }
-    }>("/skins", { page: String(page), size: "60" })
-    items.push(...slice.items)
-    if (!slice.items.length || items.length >= slice.totalElements) return items
-  }
 }
 
 async function readTerms(read: Reader, locale: WikiLocale) {
@@ -196,32 +230,131 @@ async function readTerms(read: Reader, locale: WikiLocale) {
   })
 }
 
+/** The patch variants that changed something in each domain; null where the API cannot say, so every patch reads it. */
+type ChangeMarks = ReadonlyMap<NoteDomain, ReadonlySet<string> | null>
+
+/** Read once a run: the marks have no language. */
+export interface NotesCache {
+  marks?: Promise<ChangeMarks>
+}
+
+async function readChangeMarks(read: Reader): Promise<ChangeMarks> {
+  const marks = await Promise.all(
+    NOTE_DOMAINS.map(async ({ domain }) => {
+      try {
+        const answer = await read<{ variantIds?: string[] }>(
+          "/patches/changed-variants",
+          { region: STATIC_REGION, domain },
+          false,
+        )
+        return [domain, Array.isArray(answer.variantIds) ? new Set(answer.variantIds) : null] as const
+      } catch (error) {
+        // An API from before the marks: read every domain of the patches below instead.
+        if (error instanceof NotPublic) return [domain, null] as const
+        throw error
+      }
+    }),
+  )
+  return new Map(marks)
+}
+
+/** What a patch changed in the given domains; a patch withdrawn meanwhile, or gone from the test server, has none. */
+async function readPatchNotes(
+  read: Reader,
+  patch: PublishedPatch,
+  domains: readonly NoteDomain[],
+  testServer: boolean,
+) {
+  const notes: PatchNotes = {}
+  if (!patch.variantId || (!testServer && !patch.id)) return notes
+  for (const domain of domains) {
+    try {
+      const rows = testServer
+        ? await readPages<NoteRow>(
+            read,
+            `/patches/test-server/${encodeURIComponent(patch.variantId)}/changes`,
+            undefined,
+            { params: { domain } },
+          )
+        : await readPages<NoteRow>(read, `/patches/${encodeURIComponent(patch.id!)}/changes`, undefined, {
+            params: { domain, patchVariantId: patch.variantId },
+          })
+      if (rows.length) notes[domain] = rows
+    } catch (error) {
+      if (error instanceof NotPublic) return {}
+      throw error
+    }
+  }
+  return notes
+}
+
+/** The newest patches whose page this language indexes, each with what it changed (see NOTED_PATCHES). */
+async function withNotes(read: Reader, patches: PublishedPatch[], locale: WikiLocale, marks: ChangeMarks) {
+  const noted = patchesNewestFirst(patches)
+    .filter((patch) => inOwnLanguage(patchMeta(patch, locale), undefined))
+    .slice(0, NOTED_PATCHES)
+  const notes = new Map(
+    await mapLimit(noted, DETAIL_CONCURRENCY, async (patch) => {
+      const domains = NOTE_DOMAINS.filter(({ domain }) => {
+        const changed = marks.get(domain)
+        return !changed || (!!patch.variantId && changed.has(patch.variantId))
+      }).map(({ domain }) => domain)
+      return [patch, await readPatchNotes(read, patch, domains, false)] as const
+    }),
+  )
+  return patches.map((patch) => (notes.has(patch) ? { ...patch, notes: notes.get(patch) } : patch))
+}
+
+/** The patches on the test server, the first few with what they change; none when the API has no test server. */
+async function readTestServer(read: Reader) {
+  let patches: PublishedPatch[]
+  try {
+    patches = await readPages<PublishedPatch>(read, "/patches/test-server")
+  } catch (error) {
+    if (error instanceof NotPublic) return []
+    throw error
+  }
+  const domains = NOTE_DOMAINS.map(({ domain }) => domain)
+  const noted = await mapLimit(patches.slice(0, NOTED_TEST_PATCHES), DETAIL_CONCURRENCY, async (patch) => ({
+    ...patch,
+    notes: await readPatchNotes(read, patch, domains, true),
+  }))
+  return [...noted, ...patches.slice(NOTED_TEST_PATCHES)]
+}
+
 export async function readPublishedCatalog(
   apiBase: string,
   retryDelayMs = 1000,
   locale: WikiLocale = WIKI_LOCALES[0].locale,
   builds: BuildCache = new Map(),
+  notesCache: NotesCache = {},
 ): Promise<PublishedCatalog> {
   const read = apiReader(apiBase, retryDelayMs, locale)
-  const [heroes, skins, terms, patches, items, enchantments, arcana, spells, archived, modes] = await Promise.all([
-    readHeroes(read, builds),
-    readSkins(read),
-    readTerms(read, locale),
-    readPages<PublishedPatch>(read, "/patches"),
-    readPages<PublishedEntry>(read, "/items"),
-    readPages<PublishedEntry>(read, "/enchantments"),
-    readPages<PublishedEntry>(read, "/arcana"),
-    readPages<PublishedEntry>(read, "/spells"),
-    readPages<PublishedEntry>(read, "/spells/archived"),
-    read<{ items: PublishedMode[] }>("/game-modes", {}, false).then((answer) => answer.items),
-  ])
+  const [heroes, skins, terms, patches, items, enchantments, arcana, spells, archived, modes, marks] =
+    await Promise.all([
+      readHeroes(read, locale, builds),
+      readSkins<PublishedCatalog["skins"][number]>(read),
+      readTerms(read, locale),
+      readPages<PublishedPatch>(read, "/patches"),
+      readPages<PublishedEntry>(read, "/items"),
+      readPages<PublishedEntry>(read, "/enchantments"),
+      readPages<PublishedEntry>(read, "/arcana"),
+      readPages<PublishedEntry>(read, "/spells"),
+      readPages<PublishedEntry>(read, "/spells/archived"),
+      read<{ items: PublishedMode[] }>("/game-modes", {}, false).then((answer) => answer.items),
+      (notesCache.marks ??= readChangeMarks(read)),
+    ])
+  // The notes come after the lists, so they add no more than DETAIL_CONCURRENCY requests at a time to the API's load.
+  const noted = await withNotes(read, patches, locale, marks)
+  const testServer = await readTestServer(read)
   // Retired talents stay readable in the wiki, so they keep their pages too.
   const currentSpells = new Set(spells.map((entry) => entry.id))
   return {
     heroes,
     skins,
     terms,
-    patches,
+    patches: noted,
+    testServer,
     modes,
     warehouse: {
       items,
@@ -257,9 +390,12 @@ export async function prerender({ distDir, siteUrl, apiBase, retryDelayMs, image
   // Everything is prepared before anything is touched, so a failing API leaves the previous pages online.
   const catalogs: LocaleCatalog[] = []
   const builds: BuildCache = new Map()
+  const notes: NotesCache = {}
   // One language after the other, so the API never answers more than one language's reads at a time.
-  for (const { locale } of WIKI_LOCALES)
-    catalogs.push({ locale, catalog: await readPublishedCatalog(apiBase, retryDelayMs, locale, builds) })
+  for (const { locale } of WIKI_LOCALES) {
+    await loadPhrases(locale)
+    catalogs.push({ locale, catalog: await readPublishedCatalog(apiBase, retryDelayMs, locale, builds, notes) })
+  }
   const catalog = catalogs[0].catalog
   if (!catalog.heroes.length) throw new NothingPublished("The public API returned no published heroes.")
   const slugs = await apiReader(apiBase, retryDelayMs ?? 1000, catalogs[0].locale)<{ entries: WikiSlugEntry[] }>(

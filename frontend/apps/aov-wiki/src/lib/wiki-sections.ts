@@ -89,6 +89,12 @@ export const wikiSections = [
     path: "/videos",
     group: "news",
   },
+  {
+    key: "officialLinks",
+    icon: "officialLinks",
+    path: "/official-links",
+    group: "news",
+  },
 ] as const
 
 export type WikiSectionKey = (typeof wikiSections)[number]["key"]
@@ -111,6 +117,7 @@ export const SECTION_NAMES: Record<string, readonly [string, string]> = {
   updatesShort: ["Cập nhật", "Updates"],
   terms: ["Thuật ngữ", "Glossary"],
   videos: ["Video", "Videos"],
+  officialLinks: ["Link chính thức", "Official links"],
   map: ["Bản đồ", "Maps"],
   mode: ["Chế độ chơi", "Game modes"],
   modes: ["Chế độ chơi", "Game modes"],

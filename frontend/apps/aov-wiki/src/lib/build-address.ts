@@ -5,7 +5,7 @@ import { BUILD_ITEM_SLOTS } from "@aov/ui/lib/build-items"
  * A build of the armory's Build page, as its address keeps it: the hero in the path (`/warehouse/builds/<hero>`) and
  * the parts in the query, so a link shares the whole build. Items are `items=` codes in buying order, an empty slot
  * being an empty place between commas; enchantments `set=` five codes; arcana `slots=` as the arcana page writes it
- * (`code*count`); the talent `spell=`. The hero page links its recommended builds here, so this lives outside the
+ * (`code*count`); the talent `spell=`. The hero page links its usual build here, so this lives outside the
  * armory feature.
  */
 export const BUILD_TAB = "builds"

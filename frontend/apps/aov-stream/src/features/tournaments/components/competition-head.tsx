@@ -18,7 +18,7 @@ import { RegionCircuit } from "./region-circuit"
 import { Tip } from "../../../components/stream-tip"
 import { WayBack, type Place } from "../../../components/place-trail"
 import { SeasonSwitch } from "./season-switch"
-import { TierReason } from "./tier-reason"
+import { TierReason } from "../../../components/tier-reason"
 import "./competition-head.css"
 
 /**

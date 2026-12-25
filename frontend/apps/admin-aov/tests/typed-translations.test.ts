@@ -13,6 +13,7 @@ import {
   type TypedText,
 } from "../src/features/translations/typed-texts"
 import type { CoverageEntry, TranslationArea } from "../src/features/translations/translation-model"
+import { catalogOverview } from "./fixtures/catalog-overview"
 import { armoryContent, heroSections, termSettings } from "../src/features/translations/written-content"
 
 const entry = (area: TranslationArea, fields: Record<string, string>, change: Partial<CoverageEntry> = {}) => ({
@@ -166,6 +167,8 @@ function heroStore(states: string[], refuse?: string) {
     rulesetId: "rules",
     state,
     publishedAt: state === "DRAFT" ? null : `2026-12-0${index + 1}T00:00:00Z`,
+    publicationSequence: state === "DRAFT" ? null : index + 1,
+    effectiveFromPatchVariantId: null,
   })) as unknown as Revision[]
   const note = (call: string, id: string) => {
     calls.push(`${call} ${id}`)
@@ -188,20 +191,20 @@ const owner = byOwner([typed(skin, "name", "White")])[0]!
 test("a translation gets a version of its own, made from the one readers see now", async () => {
   const { calls, stores } = heroStore(["SUPERSEDED", "PUBLISHED"])
 
-  assert.equal(await saveTexts(stores, owner), "published")
+  assert.equal(await saveTexts(stores, owner, catalogOverview), "published")
   assert.deepEqual(calls, ["fork airi-2", "save draft", "publish draft"])
 })
 
 test("a draft someone has open takes the translation and stays a draft", async () => {
   const { calls, stores } = heroStore(["PUBLISHED", "DRAFT"])
 
-  assert.equal(await saveTexts(stores, owner), "draft")
+  assert.equal(await saveTexts(stores, owner, catalogOverview), "draft")
   assert.deepEqual(calls, ["save airi-2"])
 })
 
 test("a save that fails leaves no draft of its own behind", async () => {
   const { calls, stores } = heroStore(["PUBLISHED"], "publish")
 
-  await assert.rejects(saveTexts(stores, owner), /refused/)
+  await assert.rejects(saveTexts(stores, owner, catalogOverview), /refused/)
   assert.deepEqual(calls, ["fork airi-1", "save draft", "publish draft", "discard draft"])
 })

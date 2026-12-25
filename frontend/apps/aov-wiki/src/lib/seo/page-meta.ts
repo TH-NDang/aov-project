@@ -2,6 +2,7 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../hero-classifications.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { BUILD_TAB, buildPath } from "../build-address.ts"
+import { PRODUCT_ABOUT } from "@aov/ui/lib/product-names"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import {
   SET_SEGMENT,
@@ -11,9 +12,17 @@ import {
   topicEntries,
   type SettingsTopic,
 } from "../game-settings/settings-topics.ts"
-import { isWikiLocale, wikiPrefix } from "@aov/ui/lib/wiki-routes"
-import { officialLinksPath } from "../official-links.ts"
-import { entryCard, entryCardPath, SHARE_CARD, type EntryCardSource } from "../share-cards.ts"
+import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
+import { everyOtherName, type OtherHeroNames } from "../hero-names.ts"
+import {
+  cardLocale,
+  entryCard,
+  entryCardPath,
+  SHARE_CARD,
+  SITE_CARD_FILES,
+  type EntryCardSource,
+} from "../share-cards.ts"
+import { WIKI_LOGO } from "../wiki-logo.ts"
 
 export const SITE_NAME = "AOV WiKi"
 const DESCRIPTION_LENGTH = 160
@@ -56,6 +65,8 @@ export interface PageMeta {
   breadcrumbs?: readonly Crumb[]
   /** When an article went live, as a date or timestamp: patch notes are read by their date. */
   published?: string | null
+  /** What the page is about, when it goes by other names too: a hero's former name, or its name in another market. */
+  about?: { name: string; alternateNames: readonly string[] }
 }
 
 export interface Crumb {
@@ -87,6 +98,8 @@ export interface HeroMetaSource {
   hasBuild?: boolean
   /** The language the hero's profile was found in (`actualLocale`). */
   contentLocale?: string
+  /** What else the hero is called, in the page's language and in other markets (ADR-082). */
+  otherNames?: OtherHeroNames
 }
 
 export interface TranslationLike {
@@ -109,6 +122,16 @@ export interface PatchLike {
   summary?: string | null
   description?: string | null
   effectiveAt?: string | null
+  /** When each market got the patch (ADR-038); the static pages read the day of the Vietnamese one. */
+  markets?: readonly PatchMarketLike[] | null
+}
+
+/** A market's release: an exact moment when the hour is known, else the day on the market's own calendar. */
+export interface PatchMarketLike {
+  region: string
+  timeZone?: string | null
+  effectiveAt?: string | null
+  effectiveOn?: string | null
 }
 
 export type WarehouseTab = (typeof WAREHOUSE_TABS)[number]
@@ -125,18 +148,21 @@ export type SectionKey =
   | "ranked"
   | "battlePass"
   | "settings"
+  | "officialLinks"
 
 const pick = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
-const titled = (heading: string) => `${heading} | ${SITE_NAME}`
+/** A language can put a common noun first, such as "Item Arena of Valor" in Indonesian; a title starts with a capital. */
+const titled = (heading: string) => `${heading.charAt(0).toUpperCase()}${heading.slice(1)} | ${SITE_NAME}`
 
 /** Readers search with the game's name, so every title carries it once. */
-const GAME = { short: ["Liên Quân", "Arena of Valor"], full: ["Liên Quân Mobile", "Arena of Valor"] } as const
-const namesGame = (text: string) => /li[eê]n qu[aâ]n|arena of valor|\baov\b/i.test(text.replace(SITE_NAME, ""))
+const gameName = (locale: string) => pick(locale, "Liên Quân Mobile", "Arena of Valor")
+const namesGame = (text: string) =>
+  /li[eê]n qu[aâ]n|arena of valor|\baov\b|\brov\b|傳說對決/i.test(text.replace(SITE_NAME, ""))
 
 /** An entry named with its section and the game, such as "Cloak — Arena of Valor equipment". */
 const ofGame = (name: string, section: string, locale: string) =>
-  pick(locale, `${name} — ${section} ${GAME.short[0]}`, `${name} — ${GAME.short[1]} ${section.toLowerCase()}`)
+  pick(locale, `${name} — ${section} Liên Quân`, `${name} — Arena of Valor ${section.toLowerCase()}`)
 
 const homeCrumb = (locale: string): Crumb => ({ name: pick(locale, "Trang chủ", "Home"), path: "/" })
 
@@ -147,23 +173,28 @@ const sectionCrumb = (key: SectionKey, locale: string): Crumb => ({
 
 const crumbs = (locale: string, ...rest: Crumb[]) => [homeCrumb(locale), ...rest]
 
+/** What the site is, as its home page and its own card say it. */
+const siteTitle = (locale: string) => `${SITE_NAME} — ${pick(locale, ...PRODUCT_ABOUT.wiki)}`
+
 /** The wide card for pages without art of their own: link previews crop to about 1.91:1. */
 export const DEFAULT_IMAGE: PageImage = {
-  url: "/images/og-default.jpg",
-  width: 1200,
-  height: 630,
-  type: "image/jpeg",
-  alt: `${SITE_NAME} — Sổ tay Liên Quân Mobile`,
+  url: SITE_CARD_FILES[0],
+  ...SHARE_CARD,
+  alt: siteTitle("vi-VN"),
 }
 
-/** The wide card in the page's language. */
+/** Whether a picture is the site's own card rather than one of the page. */
+export const isDefaultImage = (url: string) => (SITE_CARD_FILES as readonly string[]).includes(url)
+
+/** The wide card in the page's language: its words are part of the picture. */
 const defaultImage = (locale: string): PageImage => ({
   ...DEFAULT_IMAGE,
-  alt: pick(locale, DEFAULT_IMAGE.alt!, `${SITE_NAME} — Arena of Valor handbook`),
+  url: pick(locale, ...SITE_CARD_FILES),
+  alt: siteTitle(locale),
 })
 
-/** The square mark, for structured data that asks for a logo. */
-export const LOGO_IMAGE = "/images/mole-logo-v4.png"
+/** The square logo, for structured data that asks for one. */
+export const LOGO_IMAGE = WIKI_LOGO.large
 
 export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]; description: [string, string] }> = {
   map: {
@@ -262,6 +293,14 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
       "Highlights, hero guides and Shorts from the official Arena of Valor channels.",
     ],
   },
+  officialLinks: {
+    path: "/official-links",
+    name: ["Link chính thức", "Official links"],
+    description: [
+      "Trang chính thức của Liên Quân Mobile ở Việt Nam, Thái Lan, Đài Loan và Indonesia: tải game, nạp quân huy, nhập giftcode, hỗ trợ, tin tức và giải đấu.",
+      "The official pages of Arena of Valor in Vietnam, Thailand, Taiwan and Indonesia: downloads, top-up, gift codes, support, news and esports.",
+    ],
+  },
   ranked: {
     path: "/ranked",
     name: ["Meta tướng", "Hero Meta"],
@@ -306,7 +345,7 @@ export function clampDescription(value: string, limit = DESCRIPTION_LENGTH) {
   return `${(lastSpace > limit / 2 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.–—-]+$/u, "")}…`
 }
 
-const pageImage = (media: MediaLike | null | undefined, alt: string): PageImage | undefined => {
+export const pageImage = (media: MediaLike | null | undefined, alt: string): PageImage | undefined => {
   const version = media?.currentVersion
   return version
     ? { url: version.url, width: version.width, height: version.height, type: version.mimeType, alt }
@@ -317,7 +356,7 @@ export function sectionMeta(key: SectionKey, locale: string): PageMeta {
   const section = SECTIONS[key]
   const heading = pick(locale, ...section.name)
   return {
-    title: titled(pick(locale, `${heading} ${GAME.full[0]}`, `${GAME.full[1]} ${heading.toLowerCase()}`)),
+    title: titled(pick(locale, `${heading} Liên Quân Mobile`, `Arena of Valor ${heading.toLowerCase()}`)),
     heading,
     description: pick(locale, ...section.description),
     path: section.path,
@@ -328,7 +367,7 @@ export function sectionMeta(key: SectionKey, locale: string): PageMeta {
 }
 
 export function homeMeta(locale: string): PageMeta {
-  const heading = pick(locale, `${SITE_NAME} — Sổ tay Liên Quân Mobile`, `${SITE_NAME} — Arena of Valor handbook`)
+  const heading = siteTitle(locale)
   return {
     title: heading,
     heading,
@@ -361,24 +400,6 @@ export function contactMeta(locale: string): PageMeta {
   }
 }
 
-export function officialLinksMeta(locale: string): PageMeta {
-  const heading = pick(locale, "Link chính thức", "Official links")
-  const path = officialLinksPath()
-  return {
-    title: titled(pick(locale, `${heading} của Liên Quân Mobile`, `Arena of Valor ${heading.toLowerCase()}`)),
-    heading,
-    description: pick(
-      locale,
-      "Trang chính thức của Liên Quân Mobile ở Việt Nam, Thái Lan, Đài Loan và Indonesia: tải game, nạp quân huy, nhập giftcode, hỗ trợ, tin tức và giải đấu.",
-      "The official pages of Arena of Valor in Vietnam, Thailand, Taiwan and Indonesia: downloads, top-up, gift codes, support, news and esports.",
-    ),
-    path,
-    locale,
-    image: defaultImage(locale),
-    breadcrumbs: crumbs(locale, { name: heading, path }),
-  }
-}
-
 /** A page that does not exist must not compete in search results with the section it falls back to. */
 export function notFoundMeta(locale: string, path: string, section?: SectionKey): PageMeta {
   const heading = section
@@ -399,12 +420,14 @@ export function notFoundMeta(locale: string, path: string, section?: SectionKey)
   }
 }
 
-/** The library pages whose description does not depend on loaded data; pages about one thing describe themselves. */
+/**
+ * The library pages whose description does not depend on loaded data; pages about one thing describe themselves, and so
+ * does the skin library, for the skin open over it.
+ */
 export function libraryPageMeta(pathname: string, locale: string): PageMeta | null {
   const segments = pathname.split("/").filter(Boolean)
   const [root, tab, entry] = segments
   if (root === "hero" && !tab) return sectionMeta("heroes", locale)
-  if (root === "skins") return sectionMeta("skins", locale)
   if (root === "updates" && !tab) return sectionMeta("updates", locale)
   if (root === "updates" && tab === TEST_SERVER_PAGE) return testServerMeta(locale)
   if (root === "terms" && !tab) return sectionMeta("terms", locale)
@@ -412,6 +435,7 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "videos") return sectionMeta("videos", locale)
   if (root === "battle-pass") return sectionMeta("battlePass", locale)
   if (root === "ranked") return sectionMeta("ranked", locale)
+  if (root === "official-links") return sectionMeta("officialLinks", locale)
   if (root === "settings") {
     if (tab === SET_SEGMENT) return settingsSetMeta(locale)
     const opened = topicBySegment(tab)
@@ -438,7 +462,11 @@ export const heroPositionLabels = (positions: readonly string[] | undefined, loc
 export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
   const form = hero.form && !hero.form.isDefault ? hero.form : undefined
   const named = form ? `${hero.name} (${form.label})` : hero.name
-  const heading = hero.title ? `${named} — ${hero.title}` : named
+  // The best known other name stands beside the name: readers still search "Batman" for the hero renamed Kaine.
+  const known = form ? undefined : hero.otherNames?.known[0]
+  const called = known ? `${named} (${known})` : named
+  const heading = hero.title ? `${called} — ${hero.title}` : called
+  const alternateNames = everyOtherName(hero.otherNames)
   const contents = hero.hasBuild
     ? pick(locale, "lên đồ, bảng ngọc, kỹ năng", "build, arcana and abilities")
     : pick(locale, "kỹ năng, trang phục", "abilities and skins")
@@ -465,7 +493,7 @@ export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
     ? `/hero/${encodeURIComponent(hero.code)}/${encodeURIComponent(form.key)}`
     : `/hero/${encodeURIComponent(hero.code)}`
   return {
-    title: titled(pick(locale, `${named} ${GAME.short[0]}: ${contents}`, `${named} — ${GAME.short[1]} ${contents}`)),
+    title: titled(pick(locale, `${called} Liên Quân: ${contents}`, `${called} — Arena of Valor ${contents}`)),
     heading,
     description: clampDescription(`${identity} ${details}`),
     path,
@@ -474,6 +502,7 @@ export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
     type: "article",
     image: pageImage(hero.media?.SPLASH ?? hero.media?.PORTRAIT ?? hero.media?.HEAD, hero.name) ?? defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb("heroes", locale), { name: named, path }),
+    about: alternateNames.length ? { name: hero.name, alternateNames } : undefined,
   }
 }
 
@@ -500,7 +529,7 @@ export function warehouseEntryMeta(tab: WarehouseTab, entry: WarehouseEntryLike,
     image: pageImage(icon, name) ?? defaultImage(locale),
     // An icon is a little square, smaller than the apps show; the card draws it large with what the entry gives.
     card: {
-      url: entryCardPath(entryCard(tab, entry, locale), isWikiLocale(locale) ? wikiPrefix(locale) : "vi"),
+      url: entryCardPath(entryCard(tab, entry, cardLocale(locale)), wikiPrefix(cardLocale(locale))),
       ...SHARE_CARD,
       alt: name,
     },
@@ -516,7 +545,7 @@ export function buildMeta(hero: { code: string; name: string }, locale: string):
   const heading = pick(locale, `Build ${hero.name}`, `${hero.name} build`)
   const path = buildPath(hero.code)
   return {
-    title: titled(pick(locale, `${heading} — ${GAME.full[0]}`, `${heading} — ${GAME.full[1]}`)),
+    title: titled(pick(locale, `${heading} — Liên Quân Mobile`, `${heading} — Arena of Valor`)),
     heading,
     description: pick(
       locale,
@@ -636,7 +665,7 @@ export function settingsTopicMeta(topic: SettingsTopic, locale: string): PageMet
     .map((entry) => pick(locale, ...entry.name))
     .join(", ")
   return {
-    title: titled(pick(locale, `${heading} — Cài đặt ${GAME.full[0]}`, `${heading} — ${GAME.full[1]} settings`)),
+    title: titled(pick(locale, `${heading} — Cài đặt Liên Quân Mobile`, `${heading} — Arena of Valor settings`)),
     heading,
     description: clampDescription(
       pick(
@@ -657,7 +686,7 @@ export function settingsSetMeta(locale: string): PageMeta {
   const heading = pick(locale, "Bộ cài đặt", "My setup")
   const path = settingsSetPath
   return {
-    title: titled(pick(locale, `${heading} — Cài đặt ${GAME.full[0]}`, `${heading} — ${GAME.full[1]} settings`)),
+    title: titled(pick(locale, `${heading} — Cài đặt Liên Quân Mobile`, `${heading} — Arena of Valor settings`)),
     heading,
     description: pick(
       locale,
@@ -678,7 +707,7 @@ export function testServerMeta(locale: string): PageMeta {
   const heading = pick(locale, "Máy chủ thử nghiệm", "Test server")
   const path = `/updates/${TEST_SERVER_PAGE}`
   return {
-    title: titled(`${heading} ${pick(locale, ...GAME.full)}`),
+    title: titled(pick(locale, `${heading} Liên Quân Mobile`, `Arena of Valor ${heading.toLowerCase()}`)),
     heading,
     description: pick(
       locale,
@@ -692,27 +721,85 @@ export function testServerMeta(locale: string): PageMeta {
   }
 }
 
+/**
+ * Patch notes are dated on the calendar of the Vietnamese market, whose players the Wiki writes for and whose day the
+ * app shows by default (ADR-038), so every reader and every crawler sees the same day.
+ */
+const PATCH_MARKET = { region: "VN", timeZone: "Asia/Ho_Chi_Minh" } as const
+const CALENDAR_DAY = /^\d{4}-\d{2}-\d{2}$/
+
+function dayInZone(moment: string, timeZone: string) {
+  const date = new Date(moment)
+  if (Number.isNaN(date.getTime())) return null
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(
+      date,
+    )
+  } catch {
+    return null
+  }
+}
+
+/**
+ * When a patch reached the Vietnamese market: the calendar day there, and the moment when the hour is known (else the
+ * same day). Older answers without markets fall back to the patch's own moment, read on the same calendar.
+ */
+export function patchRelease(patch: Pick<PatchLike, "markets" | "effectiveAt">): { day: string; at: string } | null {
+  const market = patch.markets?.find((candidate) => candidate.region === PATCH_MARKET.region)
+  if (market?.effectiveOn && CALENDAR_DAY.test(market.effectiveOn))
+    return { day: market.effectiveOn, at: market.effectiveOn }
+  const moment = market?.effectiveAt || patch.effectiveAt
+  if (!moment) return null
+  if (CALENDAR_DAY.test(moment)) return { day: moment, at: moment }
+  const day = dayInZone(moment, market?.timeZone || PATCH_MARKET.timeZone)
+  return day ? { day, at: moment } : null
+}
+
+/** A calendar day as readers write it: 10/12/2026 in Vietnamese, December 10, 2026 in English. */
+export function patchDayText(day: string, locale: string) {
+  const [year, month, date] = day.split("-")
+  const english = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
+  return pick(
+    locale,
+    `${date}/${month}/${year}`,
+    english.format(Date.UTC(Number(year), Number(month) - 1, Number(date))),
+  )
+}
+
+/** Titles that already carry their day, such as one ending in 30/10, keep their words: the day would only repeat. */
+const DATED =
+  /\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b|\b\d{1,2}[/-]\d{4}\b|\b(?:ngày|tháng)\s+\d{1,2}|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i
+export const namesDay = (text: string) => DATED.test(text)
+
 export function patchMeta(patch: PatchLike, locale: string): PageMeta {
-  const heading = plainText(patch.title) || patch.code
+  const named = plainText(patch.title) || patch.code
+  const release = patchRelease(patch)
+  const day = release && patchDayText(release.day, locale)
+  const heading = day && !namesDay(named) ? `${named} (${day})` : named
   const details = plainText(patch.summary) || plainText(patch.description)
   const path = `/updates/${encodeURIComponent(patch.code)}`
+  const fallback = day
+    ? pick(
+        locale,
+        `${named} — tướng, trang bị, phù hiệu, bảng ngọc và phụ trợ đã thay đổi.`,
+        `${named} — the heroes, equipment, enchantments, arcana and talents that changed.`,
+      )
+    : pick(
+        locale,
+        `Ghi chú cập nhật ${patch.code} của Liên Quân Mobile: tướng, trang bị, phù hiệu, bảng ngọc và phụ trợ đã thay đổi. ${heading}.`,
+        `Arena of Valor patch notes ${patch.code}: changed heroes, equipment, enchantments, arcana and talents. ${heading}.`,
+      )
+  const lead = day && pick(locale, `Cập nhật Liên Quân Mobile ngày ${day}: `, `Arena of Valor update of ${day}: `)
   return {
-    title: titled(namesGame(heading) ? heading : `${heading} — ${pick(locale, ...GAME.full)}`),
+    title: titled(namesGame(heading) ? heading : `${heading} — ${gameName(locale)}`),
     heading,
-    description: clampDescription(
-      details ||
-        pick(
-          locale,
-          `Ghi chú cập nhật ${patch.code} của Liên Quân Mobile: tướng, trang bị, phù hiệu, bảng ngọc và phụ trợ đã thay đổi. ${heading}.`,
-          `Arena of Valor patch notes ${patch.code}: changed heroes, equipment, enchantments, arcana and talents. ${heading}.`,
-        ),
-    ),
+    description: clampDescription(`${lead || ""}${details || fallback}`),
     path,
     locale,
     contentLocale: patch.actualLocale ?? "vi-VN",
     type: "article",
     image: defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb("updates", locale), { name: heading, path }),
-    published: patch.effectiveAt,
+    published: release?.at ?? patch.effectiveAt,
   }
 }

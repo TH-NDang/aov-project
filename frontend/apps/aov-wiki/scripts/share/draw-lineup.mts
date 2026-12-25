@@ -6,9 +6,9 @@ import { createCanvas, type Image, type SKRSContext2D } from "@napi-rs/canvas"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { UNIT_COST_COLORS } from "../../src/features/modes/auto-chess-model.ts"
 import type { SharedLineup } from "../../src/features/modes/shared-lineup.ts"
-import { SITE_NAME } from "../../src/lib/seo/page-meta.ts"
 import { SHARE_CARD } from "../../src/lib/share-cards.ts"
 import { fitText, font, JPEG_QUALITY, LINE, NIGHT, PANEL, SOFT, TEXT } from "./canvas.mts"
+import { drawBrand } from "./brand.mts"
 import type { PictureReader } from "./pictures.mts"
 
 const { width: WIDTH, height: HEIGHT } = SHARE_CARD
@@ -22,7 +22,7 @@ export async function drawLineup(
   lineup: SharedLineup,
   locale: string,
   picture: PictureReader,
-  mark: Image | null = null,
+  logo: Image | null = null,
 ): Promise<Buffer> {
   const text = localeText(locale)
   const canvas = createCanvas(WIDTH, HEIGHT)
@@ -46,11 +46,7 @@ export async function drawLineup(
   context.fillStyle = TEXT
   fitText(context, lineup.mode.name, 700, 46, 760, 30)
   context.fillText(lineup.mode.name, SIDE, 116)
-  if (mark) context.drawImage(mark, WIDTH - SIDE - 40, 82, 40, 40)
-  context.fillStyle = SOFT
-  context.font = font(600, 26)
-  context.textAlign = "right"
-  context.fillText(SITE_NAME, WIDTH - SIDE - (mark ? 54 : 0), 112)
+  drawBrand(context, logo, WIDTH - SIDE, 112, 26, "right")
 
   // One row holds six; more go on two rows of nearly the same length, with smaller pictures.
   const count = lineup.units.length

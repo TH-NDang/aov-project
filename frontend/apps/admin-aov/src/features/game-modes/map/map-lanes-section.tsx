@@ -170,7 +170,7 @@ export function MapLanesSection({ content, saved, setContent, image }: Omit<MapS
           </FormBlock>
           <FormBlock
             title="Trên bản đồ"
-            hint="Vẽ cho phe xanh (góc dưới bên trái). Đường đi nối các điểm theo thứ tự chạm; vai trò đi khắp nơi thì bỏ trống."
+            hint="Vẽ cho phe xanh (góc dưới bên trái). Đường đi nối các điểm theo thứ tự chạm. Đi rừng và Trợ thủ bỏ trống đường đi; đặt một biểu tượng ở mỗi chỗ người chơi có thể chọn."
           >
             <Segmented
               label="Đang sửa"

@@ -2,6 +2,7 @@
  * What every picture of the share service draws with (ADR-066): the Wiki's palette and font, and the frames its icons
  * stand in. A canvas cannot read the stylesheet, so the colors are the ones of packages/ui/src/styles/tokens.css.
  */
+import { fileURLToPath } from "node:url"
 import { GlobalFonts, type Image, type SKRSContext2D } from "@napi-rs/canvas"
 
 export const NIGHT = "#121419"
@@ -13,8 +14,13 @@ export const SOFT = "#a4adba"
 export const JPEG_QUALITY = 88
 const FAMILY = "Be Vietnam Pro"
 
+/** Where the font files are: the image sets SHARE_FONTS_DIR, a checkout has them in the shared package. */
+const FONTS_DIR =
+  process.env.SHARE_FONTS_DIR ??
+  fileURLToPath(new URL("../../../../packages/ui/node_modules/@fontsource/be-vietnam-pro/files", import.meta.url))
+
 /** The font of the Wiki, one file for each script it is split into; the canvas falls through them letter by letter. */
-export function registerFonts(directory: string) {
+export function registerFonts(directory = FONTS_DIR) {
   for (const weight of [600, 700])
     for (const script of ["latin", "vietnamese", "latin-ext"]) {
       const file = `${directory}/be-vietnam-pro-${script}-${weight}-normal.woff2`

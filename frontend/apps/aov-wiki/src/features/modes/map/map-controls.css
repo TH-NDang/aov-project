@@ -1,0 +1,95 @@
+/*
+ * The tools of the board (map-controls.tsx): closer and further, what a drag does, and back to the start. A column at
+ * the board's top right corner on wide screens, a row under the board on a phone. The tool in use is lit in gold.
+ */
+.wiki-map-tools {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  gap: 6px;
+}
+.wiki-map-controls {
+  /* On a phone what the page adds comes first in the row; on wide screens it hangs below. */
+  order: -1;
+  display: grid;
+  gap: 6px;
+}
+.wiki-map-controls-part {
+  display: grid;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgb(13 17 24 / 0.92);
+}
+.wiki-map-controls button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-map-controls button:hover:not(:disabled) {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-map-controls button[aria-pressed="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+}
+.wiki-map-controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.wiki-map-controls button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-map-compass {
+  display: grid;
+}
+.wiki-map-compass-near {
+  fill: var(--aov-text-soft);
+}
+.wiki-map-compass-far {
+  fill: var(--aov-muted);
+  opacity: 0.7;
+}
+/* On a phone nothing covers the map: the tools are a row under it, and two fingers do what the zoom buttons do. */
+@media (max-width: 899.98px) {
+  .wiki-map-tools {
+    position: static;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px 0;
+    background: #10151f;
+  }
+  .wiki-map-controls {
+    order: 0;
+    display: flex;
+    flex: 0 1 124px;
+    margin-left: auto;
+  }
+  .wiki-map-controls-part {
+    display: flex;
+    flex: 1;
+    padding: 0;
+    background: none;
+  }
+  /* The narrowest phones have no room for three full buttons beside the looks: they give a little each. */
+  .wiki-map-controls button {
+    flex: 1;
+    width: auto;
+    height: 40px;
+  }
+  .wiki-map-controls [data-zoom] {
+    display: none;
+  }
+}

@@ -256,6 +256,10 @@ if $web || $wiki; then
     # 19/11/2026). The job says which, and the update goes on either way.
     docker compose run --rm --no-deps wiki-prerender || log "wiki-prerender failed; see above for what the Wiki serves."
 fi
+if $web || $community; then
+    # Stream's pages and its new builds go out the same way (ADR-062).
+    docker compose run --rm --no-deps stream-prerender || log "stream-prerender failed; see above for what Stream serves."
+fi
 # After the pages it describes. Caddy serves the Build page itself while this service is away, so it is simply replaced.
 if $share_cards && grep -q '^  share-cards:$' compose.yaml; then
     docker compose up --detach --no-deps --wait share-cards ||

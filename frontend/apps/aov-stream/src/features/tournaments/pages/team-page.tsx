@@ -37,6 +37,7 @@ import { FormMarks } from "../components/form-marks"
 import { MatchGlances } from "../components/match-glances"
 import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
+import { teamMeta } from "../../../lib/seo/page-meta"
 import "../../../components/participant-card.css"
 import { teamForm } from "../../../lib/standings-model"
 
@@ -61,19 +62,7 @@ export function TeamPage() {
     <StreamShell bar={<PageBar title={text("Đội tuyển", "Team")} name={profile?.team.name} up={TEAMS_PATH} />}>
       <MatchGlances>
         <StreamHead
-          title={
-            profile
-              ? text(`${profile.team.name} — Đội tuyển · AOV Stream`, `${profile.team.name} — Team · AOV Stream`)
-              : text("Đội tuyển — AOV Stream", "Team — AOV Stream")
-          }
-          description={
-            profile
-              ? text(
-                  `${profile.team.name}, đội tuyển Liên Quân Mobile: đội hình, lịch thi đấu và kết quả các giải.`,
-                  `${profile.team.name}, Arena of Valor team: roster, schedule and tournament results.`,
-                )
-              : undefined
-          }
+          {...teamMeta(id, profile?.team ?? null, text)}
           noindex={!profile && competitions.isSuccess && !page.isPending}
         />
         <div className="cp-container pt-page" data-arrived={arrived || undefined}>

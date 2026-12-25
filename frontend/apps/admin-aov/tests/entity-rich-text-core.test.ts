@@ -361,3 +361,28 @@ test("marks a page adds are read only when the page asks, and keep what they wra
   assert.ok(!JSON.stringify(written).includes('"type":"mark"'), "written text never reads marks")
   assert.match(flatten(written), /^Gây <mark>260 .*<\/mark> lên <mark>Triệu Vân<\/mark>$/)
 })
+
+test("a name is found in Chinese and Thai, which write words without a space between them", () => {
+  const words = (id: string, zh: string, th: string): EntityReference => ({
+    id,
+    kind: "term",
+    translations: [
+      { locale: "zh-TW", name: zh, aliases: [], description: "" },
+      { locale: "th-TH", name: th, aliases: [], description: "" },
+    ],
+  })
+  const terms = [
+    words("stun", "暈眩", "สตัน"),
+    words("armor", "物理防禦", "เกราะ"),
+    words("pierce", "物理穿透", "เจาะเกราะ"),
+    words("jungle", "打野", "ป่า"),
+    words("point", "點", "แต"),
+  ]
+  const found = (locale: string, text: string) =>
+    refs(parseRichText(text, createEntityIndex(terms, locale, locale), { autoRecognize: true })).map(
+      ({ entity }) => entity.id,
+    )
+  assert.deepEqual(found("zh-TW", "對敵人造成傷害並暈眩1秒，降低物理防禦"), ["stun", "armor"])
+  assert.deepEqual(found("th-TH", "ทำให้ศัตรูสตัน 1 วินาทีและเพิ่มเจาะเกราะในป่า"), ["stun", "pierce", "jungle"])
+  assert.deepEqual(found("th-TH", "แต่ละแต้ม"), [], "a name never ends between a letter and its mark")
+})

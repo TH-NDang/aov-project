@@ -98,6 +98,14 @@
   cursor: text;
 }
 
+.trr-closed[data-filled] {
+  display: grid;
+  align-content: start;
+  overflow-y: auto;
+  color: var(--foreground);
+  white-space: pre-line;
+}
+
 .trr-offer {
   justify-self: start;
   max-width: 100%;

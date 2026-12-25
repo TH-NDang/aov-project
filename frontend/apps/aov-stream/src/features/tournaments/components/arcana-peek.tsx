@@ -5,7 +5,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/component
 import { useStreamLocale } from "../../../components/stream-locale"
 import { arcanaPageSum } from "../../../lib/build-view"
 import { findReference, referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
-import { CardArrow } from "./card-arrow"
+import { CardArrow } from "../../../components/card-arrow"
 import { EntryPeek } from "./entry-peek"
 import "./arcana-peek.css"
 

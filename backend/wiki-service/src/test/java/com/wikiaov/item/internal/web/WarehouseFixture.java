@@ -42,6 +42,8 @@ public final class WarehouseFixture {
     /** A later patch of the ruleset, stored by {@link #laterVariant}. */
     public static final UUID LATER_PATCH = UUID.randomUUID();
     public static final UUID LATER_VARIANT = UUID.randomUUID();
+    /** Far from the first patch, so a test can store its own patches after that one. */
+    public static final int LATER_ORDINAL = 50;
 
     private static final List<String> GRANTS = List.of("catalog:read", "item:write", "item:publish", "arcana:write",
             "arcana:publish", "spell:write", "spell:publish", "enchantment:write", "enchantment:publish",
@@ -112,8 +114,8 @@ public final class WarehouseFixture {
     }
 
     /**
-     * Stores a later published patch variant of the ruleset, ordinal 2, and answers its lookup. Until {@link #openAt}
-     * opens it, its release is still scheduled.
+     * Stores a later published patch variant of the ruleset, at {@link #LATER_ORDINAL}, and answers its lookup. Until
+     * {@link #openAt} opens it, its release is still scheduled.
      */
     public UUID laterVariant() {
         jdbc.sql("INSERT INTO patch.game_patch(id,code,created_at,created_by_issuer,created_by_subject) "
@@ -121,10 +123,10 @@ public final class WarehouseFixture {
                         "warehouse-tests-later")
                 .update();
         jdbc.sql("INSERT INTO patch.patch_variant(id,patch_id,ruleset_id,variant_code,ruleset_ordinal,status,"
-                + "published_at,created_at) VALUES(?,?,?,'standard',2,'PUBLISHED',now(),now()) ON CONFLICT DO NOTHING")
-                .params(LATER_VARIANT, LATER_PATCH, RULESET).update();
+                + "published_at,created_at) VALUES(?,?,?,'standard',?,'PUBLISHED',now(),now()) ON CONFLICT DO NOTHING")
+                .params(LATER_VARIANT, LATER_PATCH, RULESET, LATER_ORDINAL).update();
         when(contexts.variant(LATER_VARIANT))
-                .thenReturn(new PatchVariantReference(LATER_VARIANT, LATER_PATCH, RULESET, null, 2, true));
+                .thenReturn(new PatchVariantReference(LATER_VARIANT, LATER_PATCH, RULESET, null, LATER_ORDINAL, true));
         return LATER_VARIANT;
     }
 
