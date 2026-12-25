@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, type RefObject } from "react"
 import type { MapPatrol, Standing } from "@aov/ui/lib/battle-map"
 import { REAL_PACE, SHOW_PACE, strideAt, wayOf, type Stride } from "@aov/ui/lib/map-patrol"
 import type { ReliefRenderer } from "./relief/gl-kit"
-import { BLUR } from "./use-march"
 import type { MatchClock } from "./use-match-clock"
 import { UNSURE } from "./use-standing"
 
@@ -22,7 +21,7 @@ export function usePatrolTime(
   clock: MatchClock | null,
 ): PatrolTime {
   const from = patrol?.seconds
-  const now = clock && clock.speed < BLUR ? clock.now : null
+  const now = clock?.now
   const rests = clock ? null : stopped
   return useMemo(() => {
     if (from == null) return null

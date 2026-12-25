@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react"
 import type { Besieged, Soldier } from "@aov/ui/lib/map-march"
 import type { Side } from "@aov/ui/lib/battle-map"
-import { CELLS, coverAt, looksOf, sharedLight, type Statue, type Watch } from "@aov/ui/lib/map-sight"
+import {
+  CELLS,
+  coverAt,
+  isShownTo,
+  lightFor,
+  looksOf,
+  type Statue,
+  type Viewer,
+  type Watch,
+} from "@aov/ui/lib/map-sight"
 import type { ReliefRenderer } from "./relief/gl-kit"
 
 /** How long night takes to fall over the map and to go, in milliseconds. */
@@ -22,8 +31,8 @@ function shade(canvas: HTMLCanvasElement | null | undefined, light: Uint8Array) 
 }
 
 /**
- * Darkens what neither side sees while there is fog, and marks the heroes the enemy sees and those a bush hides, as
- * `data-cover`. `put` stands the soldiers of a moment on the board and works both out anew around them, so the light
+ * Darkens what a side, or neither of both, sees while there is fog, with the enemy's soldiers and heroes gone from the
+ * dark (`data-gone`), and marks the heroes the enemy sees and those a bush hides, as `data-cover`. `put` stands the soldiers of a moment on the board and works both out anew around them, so the light
  * walks with them; `carry` does so for a hero on its way under the reader's finger, before anything else hears of it.
  */
 export function useSight(
@@ -31,29 +40,35 @@ export function useSight(
   renderer: RefObject<ReliefRenderer | null>,
   ready: unknown,
   watch: Watch,
-  fog: boolean,
+  /** Through whose eyes the map is seen, or null without fog. */
+  fog: Viewer | null,
   redraw: () => void,
 ) {
   /** What there is to see from, with the heroes where they are by now. */
   const watched = useRef({ watch, fog })
   const last = useRef<Parameters<ReliefRenderer["march"]>>([[], 0, []])
   const dark = useRef(0)
+  /** The soldiers that can be seen on the board, which are the ones to press. */
+  const inSight = useRef<readonly Soldier[]>([])
 
   const put = useCallback(
     (soldiers: readonly Soldier[], seconds: number, besieged: readonly Besieged[]) => {
       last.current = [soldiers, seconds, besieged]
-      renderer.current?.march(soldiers, seconds, besieged)
       const now = watched.current
-      if (!now.fog && !now.watch.statues.length) return
-      const looks = looksOf(now.watch, soldiers)
-      if (now.fog) {
-        const light = sharedLight(looks)
+      const { fog } = now
+      const looks = fog || now.watch.statues.length ? looksOf(now.watch, soldiers) : []
+      inSight.current = fog ? soldiers.filter((soldier) => isShownTo(looks, fog, soldier.side, soldier)) : soldiers
+      renderer.current?.march(inSight.current, seconds, besieged)
+      if (fog) {
+        const light = lightFor(looks, fog)
         if (renderer.current) renderer.current.see(light, dark.current)
         else shade(stage.current?.querySelector<HTMLCanvasElement>(DARK), light)
       }
       for (const element of stage.current?.querySelectorAll<HTMLElement>(STATUES) ?? []) {
-        const { statue, x, y } = element.dataset
-        const cover = coverAt(now.watch, looks, statue as Side, { x: Number(x), y: Number(y) })
+        const side = element.dataset.statue as Side
+        const at = { x: Number(element.dataset.x), y: Number(element.dataset.y) }
+        element.toggleAttribute("data-gone", !!fog && !isShownTo(looks, fog, side, at))
+        const cover = coverAt(now.watch, looks, side, at)
         if (cover) element.dataset.cover = cover
         else delete element.dataset.cover
       }
@@ -88,5 +103,5 @@ export function useSight(
     },
     [put],
   )
-  return { put, carry }
+  return { put, carry, inSight }
 }

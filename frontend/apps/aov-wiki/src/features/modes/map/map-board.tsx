@@ -24,7 +24,7 @@ import type { SettledGround } from "@aov/ui/lib/map-grounds"
 import type { PatrolWay } from "@aov/ui/lib/map-patrol"
 import type { LitWay, Role } from "@aov/ui/lib/map-roles"
 import type { Besieged, Soldier } from "@aov/ui/lib/map-march"
-import { CELLS, PAST, type Watch } from "@aov/ui/lib/map-sight"
+import { CELLS, PAST, type Viewer, type Watch } from "@aov/ui/lib/map-sight"
 import type { LaneTower } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
 import { MapGround } from "./map-ground"
@@ -71,6 +71,16 @@ const TOP = 40
 
 /** How long the view must rest before the names look for new places, in milliseconds. */
 const REST = 140
+
+/** How far from their marker its soldiers are looked for, in pixels. */
+const AMONG = 90
+
+/** Where the soldier or the bush stood whose kind is open, and which soldier it was. */
+export interface Met {
+  place: MapPoint
+  soldier?: Pick<Soldier, "id" | "lane" | "side">
+}
+const metOf = ({ code, x, y, id, lane, side }: Soldier) => ({ code, place: { x, y }, soldier: { id, lane, side } })
 
 export interface MapBoardHandle {
   /** Brings a place into the open part of the board, `at` across and down it. */
@@ -157,7 +167,7 @@ export function MapBoard({
   selected: string | null
   onPick: (ref: string) => void
   /** A press on a soldier or a bush, with where it stood and the lane a soldier walks. */
-  onThing: (code: string, place: MapPoint, lane?: string) => void
+  onThing: (code: string, met: Met) => void
   /** Hears of the towers under attack with every picture of the soldiers. */
   onSiege: (besieged: readonly Besieged[]) => void
   /** A press on the ground beside every place. */
@@ -198,7 +208,7 @@ export function MapBoard({
   glow?: string | null
   /** What there is to see from, with the heroes the reader has put on the map, and whether the rest is dark. */
   watch: Watch
-  fog: boolean
+  fog: Viewer | null
   /** What takes one of those heroes that was moved, or taken off without a place, and who it is. */
   heroes: HeroesByCode
   free: (place: MapPoint) => MapPoint
@@ -379,7 +389,7 @@ export function MapBoard({
   const areLit = markers.some((marker) => isBush(marker) && (isNamedBy(marker, glow) || isNamedBy(marker, selected)))
   const litBushes = areLit ? bushes : NONE
   const sight = useSight(stage, renderer, drawn ?? look === "flat", watch, fog, redraw)
-  const { put } = sight
+  const { put, inSight } = sight
   const step = useCallback(
     (soldiers: readonly Soldier[], seconds: number, besieged: readonly Besieged[]) => {
       put(soldiers, seconds, besieged)
@@ -387,7 +397,7 @@ export function MapBoard({
     },
     [put, onSiege],
   )
-  const soldiers = useMarch(stage, renderer, drawn, march, step, redraw)
+  useMarch(stage, renderer, drawn, march, step, redraw)
   useBeam(stage, renderer, drawn, ways, redraw)
 
   useEffect(() => {
@@ -485,11 +495,22 @@ export function MapBoard({
     if (!field || !last.current || onPlant || !(target as Element).hasAttribute("data-map-ground")) return null
     const box = field.getBoundingClientRect()
     const at = { x: clientX - box.left, y: clientY - box.top }
-    const soldier = soldierAt(soldiers.current, last.current, at)
-    if (soldier) return { code: soldier.code, place: { x: soldier.x, y: soldier.y }, lane: soldier.lane }
+    const soldier = soldierAt(inSight.current, last.current, at)
+    if (soldier) return metOf(soldier)
     const bush = markers.find(isBush)
     const place = bush && bushAt(bushes, last.current, at)
-    return place ? { code: bush.object.code, place, lane: undefined } : null
+    return place ? { code: bush.object.code, place } : null
+  }
+  /** The marker of the soldiers stands among them, so a press on it means the one it is nearest to. */
+  const pick = (marker: Marker, { currentTarget, detail, clientX, clientY }: MouseEvent<HTMLElement>) => {
+    const box = stage.current?.getBoundingClientRect()
+    if (marker.object.category !== "MINION" || !box || !last.current) return onPick(marker.ref)
+    const mark = currentTarget.getBoundingClientRect()
+    // A key presses it without a pointer.
+    const at = detail ? { x: clientX, y: clientY } : { x: mark.x + mark.width / 2, y: mark.bottom }
+    const soldier = soldierAt(inSight.current, last.current, { x: at.x - box.left, y: at.y - box.top }, AMONG)
+    if (soldier) onThing(soldier.code, metOf(soldier))
+    else onPick(marker.ref)
   }
 
   const board = (
@@ -511,7 +532,7 @@ export function MapBoard({
         if (thing) {
           // So the camera does not take it for half of a double click (camera-gestures.ts).
           event.preventDefault()
-          onThing(thing.code, thing.place, thing.lane)
+          onThing(thing.code, thing)
         } else if ((event.target as Element).hasAttribute("data-map-ground")) onGround()
       }}
       onPointerMove={(event) =>
@@ -562,7 +583,7 @@ export function MapBoard({
           called={calledOut.has(marker.ref)}
           fallen={marker.object.category === "STRUCTURE" && absent.has(marker.ref)}
           chosen={isNamedBy(marker, selected)}
-          onPick={onPick}
+          onPick={(event) => pick(marker, event)}
         />
       ))}
       {walker && (

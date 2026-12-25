@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { crossed, type TempoMoment } from "@aov/ui/lib/battle-map"
 
-export const CLOCK_SPEEDS = [1, 5, 60] as const
+/** Each is about twice the one before it, so no step makes the match rush off. */
+export const CLOCK_SPEEDS = [1, 2, 5, 10, 20] as const
 export type ClockSpeed = (typeof CLOCK_SPEEDS)[number]
 
 /**

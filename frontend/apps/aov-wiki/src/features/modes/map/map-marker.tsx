@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import type { CSSProperties, MouseEvent } from "react"
 import { GroundMark, MapGlyph, PatrolMark } from "@aov/ui/components/battle-map-glyph"
 import { clock, type Category, type MapObject, type Marker } from "@aov/ui/lib/battle-map"
 import { WikiTip } from "../../../components/wiki-tip"
@@ -76,7 +76,7 @@ export function MapMarker({
   called: boolean
   fallen: boolean
   chosen: boolean
-  onPick: (ref: string) => void
+  onPick: (event: MouseEvent<HTMLElement>) => void
 }) {
   const text = useWikiText()
   const { object, spot, later } = marker
@@ -103,7 +103,7 @@ export function MapMarker({
         aria-pressed={chosen}
         aria-label={[title, place, from].filter(Boolean).join(", ")}
         style={{ "--spread": spreadOf(marker) } as CSSProperties}
-        onClick={() => onPick(marker.ref)}
+        onClick={onPick}
         data-walks={walks ? "" : undefined}
         {...placed(spot, PIN[object.category], big && !walks)}
       >

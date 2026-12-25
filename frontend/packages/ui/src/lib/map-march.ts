@@ -24,6 +24,17 @@ export interface Battlefield {
   lanes: readonly WaveLane[]
   fallen: ReadonlySet<string>
   clearers: Clearers
+  kills?: readonly Kill[]
+}
+
+/** The reader has the heroes of the other side kill a group of soldiers, once, at a time of the match. */
+export interface Kill {
+  lane: string
+  /** Whose soldiers fall. */
+  side: Side
+  /** One of the group; once that one is dead, the group in front is meant. */
+  id: string
+  at: number
 }
 
 export interface Soldier {
@@ -75,6 +86,8 @@ const AROUND = 9
 /** How far they reach into the ring of a tower without getting into it themselves. With this a pushed lane mostly loses
  *  a tower within half a minute to a minute and a half; the recordings of training mode have 30 to 48 seconds. */
 const POKES = 2
+/** How far behind each other two soldiers of a side still belong to one group, in percent of the map. */
+const GROUP = 4
 /** How long a soldier takes to fall, in seconds. */
 const FALLS = 1.2
 /** How soon what a blow has taken is forgotten, in seconds. */
@@ -99,6 +112,8 @@ interface LaneState {
   /** What the soldiers of this lane have taken from the towers and the bases, by their place, in whole lives; and how
    *  much of that only a moment ago. */
   worn: Map<string, { all: number; lately: number }>
+  /** What the reader has had killed in it so far. */
+  killed: Set<Kill>
 }
 
 const SIDES: readonly Side[] = ["BLUE", "RED"]
@@ -202,6 +217,20 @@ function shoot(
   aim.wait += SHOTS
 }
 
+/** Takes the life of a whole group: those of a side who walk close behind each other, around the one that was meant. */
+function strike(state: LaneState, { side, id }: Kill) {
+  const own = state[side].filter(lives).sort((a, b) => b.at - a.at)
+  const meant = Math.max(
+    0,
+    own.findIndex((walker) => walker.id === id),
+  )
+  const parted = (index: number) => own[index - 1]!.at - own[index]!.at > GROUP
+  let [first, end] = [meant, meant + 1]
+  while (first > 0 && !parted(first)) first--
+  while (end < own.length && !parted(end)) end++
+  for (const walker of own.slice(first, end)) walker.left = 0
+}
+
 /** Lets the waves set out whose time has come since a moment. */
 function muster(state: LaneState, lane: WaveLane, field: Battlefield, starts: readonly number[], since: number) {
   for (const start of starts) {
@@ -237,6 +266,7 @@ const copy = (state: LaneState): LaneState => ({
   RED: state.RED.map((walker) => ({ ...walker })),
   aims: { BLUE: { ...state.aims.BLUE }, RED: { ...state.aims.RED } },
   worn: new Map([...state.worn].map(([ref, worn]) => [ref, { ...worn }])),
+  killed: new Set(state.killed),
 })
 
 const empty = (time: number): LaneState => ({
@@ -245,6 +275,7 @@ const empty = (time: number): LaneState => ({
   RED: [],
   aims: { BLUE: { foe: null, wait: FLIES }, RED: { foe: null, wait: FLIES } },
   worn: new Map(),
+  killed: new Set(),
 })
 
 /**
@@ -259,16 +290,34 @@ export function marchTo(field: Battlefield, seconds: number, from?: Reckoned): R
       const known = from?.get(lane.lane.code)
       const near = known && known.time <= seconds && known.time >= (starts[0] ?? 0)
       const state: LaneState = near ? copy(known) : empty(starts[0] ?? seconds)
+      const kill = () => {
+        for (const each of field.kills ?? []) {
+          if (each.lane !== lane.lane.code || each.at > state.time || state.killed.has(each)) continue
+          state.killed.add(each)
+          strike(state, each)
+        }
+      }
+      kill()
       while (state.time < seconds) {
         const since = state.time
         advance(state, lane, field, Math.min(STEP, seconds - state.time))
         muster(state, lane, field, starts, since)
+        kill()
         if (!near && state.time <= starts.at(-1)!) state.worn.clear()
       }
       return [lane.lane.code, state]
     }),
   )
 }
+
+/** The march with nobody left who is about to fall, for a board at rest. */
+export const settled = (march: Reckoned): Reckoned =>
+  new Map(
+    [...march].map(([code, state]) => [
+      code,
+      { ...copy(state), BLUE: state.BLUE.filter(lives), RED: state.RED.filter(lives) },
+    ]),
+  )
 
 /** The soldiers of a march in their places on the map; one that fights looks at its foe. */
 export const soldiersOf = (lanes: readonly WaveLane[], march: Reckoned): Soldier[] =>

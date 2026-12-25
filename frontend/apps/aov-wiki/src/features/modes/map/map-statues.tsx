@@ -1,11 +1,11 @@
 import { useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react"
-import { SIDE_NAMES, type MapPoint, type Side } from "@aov/ui/lib/battle-map"
+import type { MapPoint } from "@aov/ui/lib/battle-map"
 import type { Statue } from "@aov/ui/lib/map-sight"
 import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
-import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiImage } from "../../../components/wiki-image"
 import { useWikiText } from "../../../context/wiki-context"
 import type { HeroListItem } from "../../../lib/hero-api"
+import { placeName } from "./map-formation"
 import { placed } from "./map-names"
 import "./map-statues.css"
 
@@ -23,30 +23,35 @@ const STEPS: Partial<Record<string, MapPoint>> = {
 /** How far a press may slip before it is a drag, in pixels. */
 const SLIP = 4
 
-/** Who stands there: the face of the hero, else the sign for one still to be chosen. */
-export function StatueFace({ statue, heroes, width }: { statue: Statue; heroes: HeroesByCode; width: number }) {
-  if (!statue.hero) return <WikiIcon name="hero" size={Math.round(width * 0.66)} />
+/** Who stands there: the face of the hero, else what the place is called. */
+export function StatueFace({
+  statue,
+  name,
+  heroes,
+  width,
+}: {
+  statue: Statue
+  name: string
+  heroes: HeroesByCode
+  width: number
+}) {
+  if (!statue.hero) return name
   const hero = heroes.get(statue.hero)
   const face = (hero?.head ?? hero?.portrait)?.currentVersion
   if (!face?.url) return (hero?.name ?? statue.hero).charAt(0)
   return <WikiImage src={face.url} focus={face.focalPoint} frameWidth={width} alt="" draggable={false} />
 }
 
-/** What one is called: its hero, else its number in the team. */
-export function useStatueName(statues: readonly Statue[], heroes: HeroesByCode) {
-  const text = useWikiText()
-  const nth = (statue: Statue) => statues.filter(({ side }) => side === statue.side).indexOf(statue) + 1
-  const colour = (side: Side): readonly [string, string] => [SIDE_NAMES[side][0].toLowerCase(), SIDE_NAMES[side][1]]
-  return (statue: Statue) => {
-    if (statue.hero) return heroes.get(statue.hero)?.name ?? statue.hero
-    const [vi, en] = colour(statue.side)
-    return text(`Tướng ${vi} ${nth(statue)}`, `${en} hero ${nth(statue)}`)
-  }
-}
+/** What one is called: its hero, else its place in the team. */
+export const statueName = (statue: Statue, statues: readonly Statue[], heroes: HeroesByCode) =>
+  statue.hero
+    ? (heroes.get(statue.hero)?.name ?? statue.hero)
+    : placeName(statue.side, statues.filter(({ side }) => side === statue.side).indexOf(statue) + 1)
 
 /**
  * The heroes the reader has put on the map, each a pin in the colour of its side whose point stands on the ground. It
- * says when the enemy sees it there, and is faint in a bush that hides it (use-sight.ts). A press opens the heroes to
+ * says when the enemy sees it there, is faint in a bush that hides it and leaves the map in the dark of the side the
+ * reader looks with (use-sight.ts). A press opens the heroes to
  * choose who it is. It is dragged to another place, beside the wall when that lies in one, or moved with the
  * arrow keys; while it is carried only the board hears of it.
  */
@@ -74,7 +79,6 @@ export function MapStatues({
   onHero: (index: number, hero: string) => void
 }) {
   const text = useWikiText()
-  const nameOf = useStatueName(statues, heroes)
   const carried = useRef<{ from: MapPoint; foot: MapPoint; to: MapPoint | null } | null>(null)
   // The click the browser sends after a drag opens nothing.
   const slipped = useRef(false)
@@ -121,7 +125,7 @@ export function MapStatues({
   }
 
   return statues.map((statue, index) => {
-    const name = nameOf(statue)
+    const name = statueName(statue, statues, heroes)
     return (
       <HeroQuickSwitch
         key={index}
@@ -148,7 +152,7 @@ export function MapStatues({
           >
             <i />
             <span>
-              <StatueFace statue={statue} heroes={heroes} width={24} />
+              <StatueFace statue={statue} name={name} heroes={heroes} width={24} />
             </span>
             <em>{text("Bị lộ", "Seen")}</em>
           </button>

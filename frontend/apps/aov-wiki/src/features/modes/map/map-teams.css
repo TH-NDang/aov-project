@@ -91,6 +91,7 @@
   border-radius: 50%;
   background: #10151f;
   color: var(--aov-text);
+  font: 700 0.75rem/1 var(--wiki-font-reading);
 }
 .wiki-map-team-hero img {
   width: 100%;
@@ -104,6 +105,7 @@
 }
 .wiki-map-team .wiki-map-team-free:disabled {
   border-color: color-mix(in srgb, var(--edge) 32%, transparent);
+  color: var(--aov-muted);
   cursor: default;
 }
 .wiki-map-team .wiki-map-team-free:enabled:hover {

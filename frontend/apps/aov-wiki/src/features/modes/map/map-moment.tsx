@@ -119,8 +119,8 @@ export function MomentSaid({
     return (
       <MapSaid>
         {text(
-          "Bấm một mốc giờ để xem lúc đó có gì. Bấm trụ hoặc lính trên bản đồ để phá trụ, dọn lính.",
-          "Press a time to see what comes then. Press a tower or a minion on the map to break it or clear the lane.",
+          "Bấm một mốc giờ để xem lúc đó có gì. Bấm trụ hoặc lính trên bản đồ để phá trụ, hạ lính.",
+          "Press a time to see what comes then. Press a tower or a minion on the map to take it down.",
         )}
       </MapSaid>
     )

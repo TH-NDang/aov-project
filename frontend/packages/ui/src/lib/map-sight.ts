@@ -23,6 +23,9 @@ export interface Statue extends MapPoint {
 
 export const SIDES: readonly Side[] = ["BLUE", "RED"]
 
+/** Through whose eyes the map is seen: those of one side, or of both together. */
+export type Viewer = Side | "BOTH"
+
 /** Something that sees, and how far. */
 export interface Seer extends MapPoint {
   reach: number
@@ -131,12 +134,20 @@ export function lightOf(seers: readonly Seer[], blind: readonly (readonly MapPoi
 export const looksOf = (watch: Watch, soldiers: readonly Soldier[]) =>
   SIDES.map((side) => ({ side, seers: seersOf(watch, side, soldiers), blind: blindBushes(watch, side, soldiers) }))
 
-/** The light of either side, whichever sees a place better: only what nobody sees stays dark. */
-export function sharedLight(looks: ReturnType<typeof looksOf>): Uint8Array<ArrayBuffer> {
-  const [light, ...others] = looks.map(({ seers, blind }) => lightOf(seers, blind))
+/** The light a viewer has. Of both sides, whichever sees a place better: only what nobody sees stays dark. */
+export function lightFor(looks: ReturnType<typeof looksOf>, viewer: Viewer): Uint8Array<ArrayBuffer> {
+  const [light, ...others] = looks
+    .filter(({ side }) => viewer === "BOTH" || side === viewer)
+    .map(({ seers, blind }) => lightOf(seers, blind))
   for (const other of others)
     for (let cell = 0; cell < other.length; cell++) light![cell] = Math.max(light![cell]!, other[cell]!)
   return light!
+}
+
+/** Whether a viewer sees somebody of a side at a place: a side always sees its own. */
+export function isShownTo(looks: ReturnType<typeof looksOf>, viewer: Viewer, side: Side, at: MapPoint) {
+  if (viewer === "BOTH" || viewer === side) return true
+  return looks.some((look) => look.side === viewer && isSeen(look.seers, look.blind, at))
 }
 
 /** How somebody stands: found out by the enemy, hidden from it in a bush, or neither. */

@@ -25,6 +25,7 @@ export function MapCard({
   onClose,
   anchor,
   clear = 22,
+  side = "right",
   narrow = false,
   docked = false,
   titled = false,
@@ -40,6 +41,8 @@ export function MapCard({
   anchor: RefObject<HTMLElement | null>
   /** How far beside that point the card stands, in pixels, so it leaves what it speaks of in view. */
   clear?: number
+  /** The side of the point the card stands on while there is room. */
+  side?: "left" | "right"
   /** For a card that must leave more of the board in view. */
   narrow?: boolean
   /**
@@ -96,7 +99,7 @@ export function MapCard({
         className="wiki-map-card"
         data-narrow={narrow || undefined}
         data-titled={titled || undefined}
-        side="right"
+        side={docked || put ? "right" : side}
         align={put ? "start" : docked ? "end" : "center"}
         sideOffset={put ? 0 : docked ? EDGE : clear}
         // Where the reader put it is kept inside the stage already.

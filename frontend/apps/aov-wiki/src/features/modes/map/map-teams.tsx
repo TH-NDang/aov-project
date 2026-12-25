@@ -8,8 +8,8 @@ import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
 import { libraryHeroes } from "../../../lib/hero-forms"
-import { MOST, NOTE, teamOf, type Formation } from "./map-formation"
-import { StatueFace, useStatueName, type HeroesByCode } from "./map-statues"
+import { MOST, NOTE, placeName, teamOf, type Formation } from "./map-formation"
+import { StatueFace, statueName, type HeroesByCode } from "./map-statues"
 import "./map-teams.css"
 
 const SHORT_NAMES: Record<Side, [string, string]> = { BLUE: ["Xanh", "Blue"], RED: ["Đỏ", "Red"] }
@@ -58,15 +58,13 @@ export function MapTeams({
   const own = teamOf(formation, team)
   const name = text(...SHORT_NAMES[team])
   const full = own.length >= MOST
+  const next = placeName(team, own.length + 1)
   return (
     <section className="wiki-map-teams" ref={ref} aria-label={text("Cắm tướng", "Place heroes")}>
       <p key={asked.times} data-asked={asks || undefined}>
         {full
           ? text(`Đã đủ ${MOST} tướng ${name.toLowerCase()}.`, `All ${MOST} heroes of ${name} are placed.`)
-          : text(
-              `Bấm lên bản đồ để cắm tướng ${name.toLowerCase()}.`,
-              `Press the map to place a hero of ${name}.`,
-            )}{" "}
+          : text(`Bấm lên bản đồ để cắm ${next}.`, `Press the map to place ${next}.`)}{" "}
         {statues.length > 0 &&
           text("Kéo ghim để đổi chỗ, bấm ghim để chọn tướng.", "Drag a pin to move it, press it to pick the hero.")}
       </p>
@@ -105,7 +103,7 @@ export function MapTeams({
 
 /**
  * A side by its name, which picks it as the one a press on the map plants for, and its five places: those taken
- * wear the hero, or open the heroes to choose one, and have a cross to take it off. The first free one asks for a place
+ * wear the hero, or open the heroes to choose one, and have a cross to take it off. The next free one asks for a place
  * on the map; only a key plants there and then, as it cannot point at one.
  */
 function Team({
@@ -131,7 +129,6 @@ function Team({
   onRemove: (index: number) => void
 }) {
   const text = useWikiText()
-  const nameOf = useStatueName(statues, heroes)
   const name = text(...SHORT_NAMES[side])
   const own = [...statues.entries()].filter(([, statue]) => statue.side === side)
   return (
@@ -147,7 +144,7 @@ function Team({
       </button>
       <ul>
         {own.map(([index, statue]) => {
-          const called = nameOf(statue)
+          const called = statueName(statue, statues, heroes)
           return (
             <li key={index}>
               <WikiTip
@@ -161,7 +158,7 @@ function Team({
                     onHero={(hero) => onHero(index, hero)}
                     trigger={
                       <button type="button" aria-label={text(`${called}. Chọn tướng`, `${called}. Pick a hero`)}>
-                        <StatueFace statue={statue} heroes={heroes} width={32} />
+                        <StatueFace statue={statue} name={called} heroes={heroes} width={32} />
                       </button>
                     }
                   />
@@ -178,20 +175,22 @@ function Team({
             </li>
           )
         })}
-        {Array.from({ length: MOST - own.length }, (_, free) => (
-          <li key={`free-${free}`}>
-            <button
-              type="button"
-              className="wiki-map-team-free"
-              disabled={free > 0}
-              aria-hidden={free > 0 || undefined}
-              aria-label={text(`Cắm tướng ${name.toLowerCase()}`, `Place a hero of ${name}`)}
-              onClick={(event) => (event.detail ? onAsk() : onPlant())}
-            >
-              {!free && <WikiIcon name="plus" size={14} />}
-            </button>
-          </li>
-        ))}
+        {Array.from({ length: MOST - own.length }, (_, free) => {
+          const called = placeName(side, own.length + free + 1)
+          return (
+            <li key={called}>
+              <button
+                type="button"
+                className="wiki-map-team-free"
+                disabled={free > 0}
+                aria-label={text(`Cắm ${called}`, `Place ${called}`)}
+                onClick={(event) => (event.detail ? onAsk() : onPlant())}
+              >
+                {called}
+              </button>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

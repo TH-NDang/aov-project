@@ -6,13 +6,14 @@ import {
   coverAt,
   freeGround,
   isSeen,
+  isShownTo,
+  lightFor,
   lightOf,
   looksOf,
   mirrored,
   posts,
   REACH,
   seersOf,
-  sharedLight,
 } from "../src/lib/map-sight.ts"
 
 const spot = (key, side, x, y) => ({ key, side, label: null, x, y })
@@ -94,15 +95,36 @@ test("the light is full at a seer, soft at its edge and none beyond, and dimmer 
 
 test("what either side sees is light, and a soldier on its way lights the dark it walks through", () => {
   const at = (soldiers) => {
-    const light = sharedLight(looksOf(watch(), soldiers))
+    const light = lightFor(looksOf(watch(), soldiers), "BOTH")
     return [cellOf(8, 92), cellOf(92, 8), cellOf(60, 60)].map((cell) => light[cell])
   }
   assert.deepEqual(at([]), [255, 255, 0])
   assert.deepEqual(at([soldier("RED", 60, 60)]), [255, 255, 255])
 })
 
+test("the light of one side leaves what only the other one sees dark", () => {
+  const at = (viewer) => {
+    const light = lightFor(looksOf(watch(), [soldier("RED", 60, 60)]), viewer)
+    return [cellOf(8, 92), cellOf(92, 8), cellOf(60, 60)].map((cell) => light[cell])
+  }
+  assert.deepEqual(at("BLUE"), [255, 0, 0])
+  assert.deepEqual(at("RED"), [0, 255, 255])
+})
+
+test("a side sees its own everywhere and the enemy only in its light", () => {
+  const looks = looksOf(watch(), [soldier("BLUE", 60, 60)])
+  const [near, far] = [
+    { x: 62, y: 60 },
+    { x: 80, y: 30 },
+  ]
+  const seen = (viewer) => [near, far].map((at) => isShownTo(looks, viewer, "RED", at))
+  assert.deepEqual(seen("BLUE"), [true, false])
+  assert.deepEqual(seen("RED"), [true, true])
+  assert.deepEqual(seen("BOTH"), [true, true])
+})
+
 test("a bush is as light as for the side that sees into it", () => {
-  const light = (statues) => sharedLight(looksOf(watch({ statues }), []))[cellOf(42, 42)]
+  const light = (statues) => lightFor(looksOf(watch({ statues }), []), "BOTH")[cellOf(42, 42)]
   const beside = { hero: null, side: "BLUE", x: 47, y: 42 }
   assert.ok(light([beside]) < 128)
   assert.equal(light([beside, { hero: null, side: "RED", x: 41, y: 41 }]), 255)

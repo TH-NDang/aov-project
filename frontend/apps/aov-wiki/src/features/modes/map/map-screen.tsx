@@ -15,13 +15,14 @@ import {
 import { drawFrom, outcomes } from "@aov/ui/lib/map-draw"
 import { groundsOf } from "@aov/ui/lib/map-grounds"
 import { wayOf } from "@aov/ui/lib/map-patrol"
-import { buildingOf, contested, laneBy } from "@aov/ui/lib/map-waves"
+import type { Viewer } from "@aov/ui/lib/map-sight"
+import { buildingOf, contested } from "@aov/ui/lib/map-waves"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiShareButton } from "../../../components/wiki-share-button"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { PublicMap } from "../mode-api"
 import { useMediaQuery } from "../../../lib/use-media-query"
-import { MapBoard, type MapBoardHandle } from "./map-board"
+import { MapBoard, type MapBoardHandle, type Met } from "./map-board"
 import { DOCK, MapCard } from "./map-card"
 import { MapDetails } from "./map-details"
 import { DETAILS_NAME } from "./map-details-parts"
@@ -30,9 +31,9 @@ import { LAYERS_ID, LayersButton, MapLayers } from "./map-layers"
 import { HELP_ID, HelpButton, MapHelp } from "./map-help"
 import { MapReminder } from "./map-parts"
 import { RoleChoice } from "./map-roles"
-import { BattleSaid, LaneClearing } from "./map-clearing"
 import { MapMoment, MomentSaid } from "./map-moment"
 import { panelTitle } from "./map-panel"
+import { BattleSaid, KillAlways, KillButton, SoldierLine } from "./map-soldiers"
 import { MapTeams, useHeroesByCode } from "./map-teams"
 import { MapTimeline } from "./map-timeline"
 import { MapTower } from "./map-tower"
@@ -40,12 +41,12 @@ import { MapViews } from "./map-views"
 import { looksOf, type MapLook } from "./relief/load-relief"
 import type { ReliefView } from "./relief/relief-view"
 import { createLives } from "./tower-lives"
-import { playedBy, useBattle, useLanes } from "./use-battle"
+import { playedBy, SAMPLE, useBattle, useLanes } from "./use-battle"
 import { MOST, teamOf } from "./map-formation"
 import { useDismiss } from "./use-dismiss"
 import { useFights } from "./use-fights"
 import { useFormation } from "./use-formation"
-import { SAMPLE, useMarchOf } from "./use-march"
+import { useMarchOf } from "./use-march"
 import { useMatchClock } from "./use-match-clock"
 import { usePatrolTime } from "./use-patrol"
 import { useRoles } from "./use-roles"
@@ -117,8 +118,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const [reminder, setReminder] = useState<TempoMoment | null>(null)
   // What a list points at, lit on the board.
   const [glow, setGlow] = useState<string | null>(null)
-  // Where the soldier or the bush stood whose kind is open: the map has no place of its own for one of them.
-  const [met, setMet] = useState<{ place: MapPoint; lane?: string } | null>(null)
+  // The soldier or the bush whose kind is open: the map has no place of its own for one of them.
+  const [met, setMet] = useState<Met | null>(null)
   const [lives] = useState(createLives)
   const looks = useMemo(() => looksOf(content), [content])
   const [look, setLook] = useState<MapLook>(looks[0]!)
@@ -204,12 +205,14 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     if (chosen || moment) update({ at: null, t: null })
     raiseBoard()
   }
-  /** Lets the fog fall, with the roles and the areas off the ground for as long as it lasts, or lifts it. */
-  const setFog = (fog: boolean) => {
-    const off = fog ? DRAWN_OVER.filter((key) => !hidden.has(key)) : quieted.current
-    quieted.current = fog ? off : []
-    setHidden(new Set(fog ? [...hidden, ...off] : [...hidden].filter((key) => !off.includes(key))))
-    team.setFog(fog)
+  /** Shows the light of a side, with the roles and the areas off the ground for as long as it lasts, or lifts the fog. */
+  const setFog = (next: Viewer | null) => {
+    if (!next !== !fog) {
+      const off = next ? DRAWN_OVER.filter((key) => !hidden.has(key)) : quieted.current
+      quieted.current = next ? off : []
+      setHidden(new Set(next ? [...hidden, ...off] : [...hidden].filter((key) => !off.includes(key))))
+    }
+    team.setFog(next)
   }
   /** Looks at the map again as before a place brought it closer. */
   const goBack = () => {
@@ -264,7 +267,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const team = useFormation(content, params, towers.fallen, update)
   const { fog, statues } = team.formation
   const heroes = useHeroesByCode(statues.length > 0)
-  const battle = playedBy(towers, matchClock, time != null, () => {
+  const live = running && (!moment || carried)
+  const battle = playedBy(towers, matchClock, { time, live }, () => {
     if (!soldiers) setHidden(new Set([...hidden].filter((key) => key !== SOLDIERS)))
   })
   // The lanes whose fights are noted: every one, or the one that is open.
@@ -308,6 +312,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const placeX = place?.x
   const placeY = place?.y
   const isRole = !!lane
+  // Once red soldiers are killed the blue ones walk on to the right, so the card keeps off that way.
+  const ahead = soldier && met?.soldier?.side === "RED"
   const { beside: cardAt, isChoice } = role
   useEffect(() => {
     if (placeX == null || placeY == null) return
@@ -323,12 +329,12 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
       return board.current.makeRoom(cardAt, CARD_ROOM)
     }
     before.current ??= board.current?.view() ?? null
-    // Left of the middle on a wide screen, where the card opens to the right; high on a phone, above the drawer.
-    const spot = compact ? { x: 0.5, y: 0.42 } : { x: placeX > 70 ? 0.6 : 0.4, y: 0.52 }
+    // Off the middle on a wide screen, away from the side the card opens to; high on a phone, above the drawer.
+    const spot = compact ? { x: 0.5, y: 0.42 } : { x: ahead ? 0.64 : placeX > 70 ? 0.6 : 0.4, y: 0.52 }
     board.current?.show({ x: placeX, y: placeY }, spot, isRole ? 1 : compact ? 1.9 : 1.6)
-  }, [placeX, placeY, isRole, roams, isChoice, cardAt, compact, stage])
+  }, [placeX, placeY, isRole, roams, isChoice, cardAt, ahead, compact, stage])
 
-  const clock = running && (!moment || carried) ? matchClock : null
+  const clock = live ? matchClock : null
   const march = useMarchOf(content, towers, time, showsAll, clock, soldiers)
 
   // A monster shows its way while it walks on the board, brightly when it is there by the time shown or open.
@@ -370,11 +376,10 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const building = useMemo(() => (chosen && at ? buildingOf(towers.lanes, at) : null), [chosen, at, towers.lanes])
   const fell = !!building && (towers.fallen.has(building.ref) || building.side === towers.lost?.base)
   const gun = fell ? null : building
-  /** The lane of the soldier the card is about: the one it walks, or for a soldier that is only named, the one it stands on. */
-  const walked =
-    opened?.object.category === "MINION" && place
-      ? (towers.lanes.find(({ lane }) => lane.code === met?.lane) ?? laneBy(towers.lanes, place))
-      : null
+  /** The soldier the card is about, unless only its kind is. */
+  const pressed = soldier ? met?.soldier : undefined
+  const walked = pressed && towers.lanes.find((each) => each.lane.code === pressed.lane)
+  const its = pressed && walked && { soldier: pressed, lane: walked, battle }
   const shownGrounds = useMemo(
     () => grounds.filter(({ kind }) => !hidden.has(kind === "lane" ? LANES : AREAS)),
     [grounds, hidden],
@@ -471,7 +476,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             march={march}
             selected={lane ? lane.code : selected}
             onPick={(ref) => (ref === at || ref === selected ? close() : open(ref))}
-            onThing={(ref, place, lane) => open(ref, { place, lane })}
+            onThing={open}
             onSiege={lives.tell}
             onPlant={
               placing && teamOf(team.formation, team.team).length < MOST
@@ -566,7 +571,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         open={!!chosen && (!!place || compact)}
         onClose={close}
         anchor={anchor}
-        clear={monster ? 84 : 30}
+        clear={monster ? 84 : its ? 64 : 30}
+        side={ahead ? "left" : "right"}
         narrow={isRole}
         docked={roams}
         titled
@@ -593,9 +599,11 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
                   onPress={building.object.glyph === "TOWER" ? () => battle.press(building.ref) : undefined}
                 />
               ) : (
-                walked && <LaneClearing lane={walked} battle={battle} />
+                its && <KillAlways {...its} />
               )
             }
+            line={its && <SoldierLine {...its} />}
+            beside={its && <KillButton {...its} />}
           />
         )}
       </MapCard>

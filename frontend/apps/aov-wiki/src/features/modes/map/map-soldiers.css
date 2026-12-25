@@ -1,0 +1,100 @@
+/*
+ * The soldiers of a lane (map-soldiers.tsx): in the card of one whose it is, a sword beside its name that kills it and
+ * a tick for the waves after it, and under the line of the match what that and the broken towers bring.
+ */
+.wiki-map-beta {
+  display: inline-block;
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  padding: 0 5px;
+  border: 1px dashed var(--aov-line-strong);
+  border-radius: 5px;
+  color: var(--aov-muted);
+}
+.wiki-map-soldier {
+  color: var(--aov-wiki-info);
+}
+.wiki-map-soldier[data-side="RED"] {
+  color: var(--aov-wiki-danger);
+}
+.wiki-map-kill {
+  --edge: var(--aov-wiki-info);
+  font: var(--wiki-type-category);
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px 0 10px;
+  border: 1px solid color-mix(in srgb, var(--edge) 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--edge) 14%, transparent);
+  color: var(--edge);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wiki-map-kill[data-side="RED"] {
+  --edge: var(--aov-wiki-danger);
+}
+.wiki-map-kill:hover {
+  background: color-mix(in srgb, var(--edge) 26%, transparent);
+}
+.wiki-map-kill svg {
+  transition: rotate 160ms ease-out;
+}
+.wiki-map-kill:hover svg {
+  rotate: 14deg;
+}
+.wiki-map-kill:active svg {
+  rotate: -24deg;
+}
+.wiki-map-always {
+  font: var(--wiki-type-meta);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--aov-text-soft);
+}
+.wiki-map-always label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 28px;
+  cursor: pointer;
+}
+.wiki-map-always input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--aov-accent);
+  cursor: pointer;
+}
+.wiki-map-strong {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+.wiki-map-strong b {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  color: var(--aov-wiki-info);
+}
+.wiki-map-strong b[data-side="RED"] {
+  color: var(--aov-wiki-danger);
+}
+@media (max-width: 899.98px) {
+  .wiki-map-kill {
+    height: 40px;
+  }
+  .wiki-map-always label {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-map-kill svg {
+    transition: none;
+  }
+}

@@ -60,6 +60,8 @@ export function MapDetails({
   onPick,
   onClose,
   action,
+  line,
+  beside,
 }: {
   content: MapContent
   images: Images
@@ -69,6 +71,9 @@ export function MapDetails({
   onClose?: () => void
   /** What can be done with the place on the board, before all that is said of it. */
   action?: ReactNode
+  /** Which one of its kind was pressed, under its name, and what can be done with that one, beside the name. */
+  line?: ReactNode
+  beside?: ReactNode
 }) {
   const reference =
     chosen.kind === "object"
@@ -78,7 +83,8 @@ export function MapDetails({
         : chosen.lane.code
   const tools = (
     <>
-      <CopyLink reference={reference} />
+      {/* No link leads to the one that was pressed, only to its kind. */}
+      {!beside && <CopyLink reference={reference} />}
       {onClose && <CloseButton onClose={onClose} />}
     </>
   )
@@ -92,7 +98,14 @@ export function MapDetails({
       ) : chosen.patrol ? (
         <PatrolDetails {...shared} object={chosen.head} patrol={chosen.patrol} />
       ) : (
-        <ObjectDetails {...shared} object={chosen.object} spot={chosen.spot} action={action} />
+        <ObjectDetails
+          {...shared}
+          object={chosen.object}
+          spot={chosen.spot}
+          action={action}
+          line={line}
+          beside={beside}
+        />
       )}
     </article>
   )
@@ -106,10 +119,14 @@ function ObjectDetails({
   onPick,
   tools,
   action,
+  line,
+  beside,
 }: TextProps & {
   object: MapObject
   spot: MapSpot | null
   action: ReactNode
+  line: ReactNode
+  beside: ReactNode
 }) {
   const text = useWikiText()
   const pictures = picturesOf(object, spot?.side).flatMap((id) => images[id] ?? [])
@@ -158,7 +175,8 @@ function ObjectDetails({
           </span>
         }
         name={object.name}
-        line={object.summary ?? (tags.join(", ") || null)}
+        line={line ?? object.summary ?? (tags.join(", ") || null)}
+        beside={beside}
         tools={tools}
         credit={pictures[0] && <WikiImageCredit sources={pictures.flatMap(({ credits }) => credits)} />}
       />

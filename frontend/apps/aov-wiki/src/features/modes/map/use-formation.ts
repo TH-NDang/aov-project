@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import type { MapContent, MapPoint, Side } from "@aov/ui/lib/battle-map"
 import { rolesOf } from "@aov/ui/lib/map-roles"
-import { freeGround, mirrored, type Watch } from "@aov/ui/lib/map-sight"
+import { freeGround, mirrored, type Viewer, type Watch } from "@aov/ui/lib/map-sight"
 import {
   moved,
   named,
@@ -36,7 +36,7 @@ export function useFormation(
     setTeam,
     /** The place itself, or the nearest one beside the wall it lies in. */
     free,
-    setFog: (fog: boolean) => keep({ ...formation, fog }),
+    setFog: (fog: Viewer | null) => keep({ ...formation, fog }),
     /** A hero for a side where the reader pressed, else at the first place its roles play. */
     plant: (side: Side, place?: MapPoint) => {
       const own = place ? [] : rolesOf(content).flatMap(({ spots }) => spots.slice(0, 1).map((spot) => spot.place))

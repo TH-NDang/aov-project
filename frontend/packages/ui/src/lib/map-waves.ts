@@ -135,13 +135,6 @@ export function waveLanes(content: Pick<MapContent, "lanes" | "objects">): WaveL
   })
 }
 
-/** The lane that runs nearest to a place, or undefined where no lane is walked. */
-export const laneBy = (lanes: readonly WaveLane[], place: MapPoint) =>
-  lanes
-    .map((lane) => ({ lane, off: nearest(lane.lane.path, place).off }))
-    .reduce<{ lane?: WaveLane; off: number }>((best, each) => (each.off < best.off ? each : best), { off: Infinity })
-    .lane
-
 /** The tower of a lane that a reference names, which can fall, or null for anything else. */
 export const towerOf = (lanes: readonly WaveLane[], ref: string): LaneTower | null =>
   lanes.flatMap(({ towers }) => [...towers.BLUE, ...towers.RED]).find((tower) => tower.ref === ref) ?? null
@@ -238,13 +231,6 @@ export function departures(content: Pick<MapContent, "objects">, seconds: number
   every(first, Math.min(seconds, late - 0.001), early)
   return times
 }
-
-/** How long after a wave has set out it stands and fights in every lane, in seconds. */
-const FIGHTS = 26
-
-/** A time near this one at which every lane shows its fight, for a clock too fast to follow a wave by. */
-export const steadyTime = (content: Pick<MapContent, "objects">, seconds: number) =>
-  (departures(content, seconds, 1)[0] ?? 0) + FIGHTS
 
 /** How far a wave walks down a lane between two times of the match, in percent of the map. */
 export function walked({ length, middle }: Pick<WaveLane, "length" | "middle">, from: number, to: number) {

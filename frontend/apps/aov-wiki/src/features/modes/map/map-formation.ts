@@ -1,12 +1,12 @@
-// The heroes the reader has put on the map, whether the board is dark where nobody sees, and a note, as the address keeps
+// The heroes the reader has put on the map, through whose eyes they see it, and a note, as the address keeps
 // them: a link holds the whole formation. No React and no DOM, so it runs under `node --test`.
 
 import type { MapPoint, Side } from "@aov/ui/lib/battle-map"
-import type { Statue } from "@aov/ui/lib/map-sight"
+import type { Statue, Viewer } from "@aov/ui/lib/map-sight"
 
 export interface Formation {
-  /** Whether the board is dark where neither side sees. */
-  fog: boolean
+  /** Who has to see a place for it to be light, or null for a map without fog. */
+  fog: Viewer | null
   /** The heroes of both sides. Each goes by its place in this list, as one that is still to be chosen has no name. */
   statues: readonly Statue[]
   note: string
@@ -16,6 +16,9 @@ export interface Formation {
 export const MOST = 5
 /** Enough for what a formation is for, and short enough for a link. */
 export const NOTE = 280
+
+/** The sides one can look at the map with, in the order they are offered. */
+export const VIEWERS: readonly Viewer[] = ["BLUE", "RED", "BOTH"]
 
 /** What the address says of it, under these names. */
 export type Written = Record<"sight" | "blue" | "red" | "note", string | null>
@@ -38,8 +41,7 @@ function readTeam(written: string | null, side: Side): Statue[] {
 }
 
 export const readFormation = ({ sight, blue, red, note }: Written): Formation => ({
-  // Links from when the map showed the sight of one side name it here.
-  fog: !!sight,
+  fog: sight ? (VIEWERS.find((viewer) => viewer.toLowerCase() === sight) ?? "BOTH") : null,
   statues: [...readTeam(blue, "BLUE"), ...readTeam(red, "RED")],
   note: (note ?? "").slice(0, NOTE),
 })
@@ -52,7 +54,7 @@ export function writeFormation({ fog, statues, note }: Formation): Written {
       .flatMap(({ hero, x, y }) => [hero ?? NOBODY, Math.round(x * 10), Math.round(y * 10)])
       .join(BETWEEN) || null
   return {
-    sight: fog ? "both" : null,
+    sight: fog?.toLowerCase() ?? null,
     blue: team("BLUE"),
     red: team("RED"),
     note: note.trim() ? note.slice(0, NOTE) : null,
@@ -60,6 +62,9 @@ export function writeFormation({ fog, statues, note }: Formation): Written {
 }
 
 export const teamOf = ({ statues }: Formation, side: Side) => statues.filter((statue) => statue.side === side)
+
+/** What a place of a side is called in every language while nobody has said which hero stands there: B1 to B5, R1 to R5. */
+export const placeName = (side: Side, nth: number) => `${side === "BLUE" ? "B" : "R"}${nth}`
 
 /** How near two heroes of a side are when the second is the same press again, in percent of the map. */
 const SAME = 1.5

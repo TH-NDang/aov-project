@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { besiegedOf, marchTo, soldiersAt, soldiersOf } from "../src/lib/map-march.ts"
-import { departures, MELEE, pressTower, steadyTime, waveLanes } from "../src/lib/map-waves.ts"
+import { besiegedOf, marchTo, settled, soldiersAt, soldiersOf } from "../src/lib/map-march.ts"
+import { departures, MELEE, pressTower, waveLanes } from "../src/lib/map-waves.ts"
 import { content, lanesLost } from "./fixtures/lanes-map.mjs"
 
 const lanes = waveLanes(content)
@@ -299,7 +299,52 @@ test("a clearer in one lane changes nothing in the others", () => {
   assert.deepEqual(inLow(all), inLow({ ...all, clearers: new Map() }))
 })
 
-test("the steady picture of a fast clock always shows a fight in the middle lane", () => {
-  for (const seconds of [80, 300, 700, 1000])
-    assert.ok(soldiersAt(field, steadyTime(content, seconds)).some(({ fighting }) => fighting))
+const alive = (soldiers, side) => of(soldiers, side).filter(({ left }) => left > 0)
+/** The first soldier of a side in the middle lane at a time of the match, killed then with those around it. */
+const killAt = (side, at) => {
+  const [{ id }] = of(soldiersAt(field, at), side).sort((a, b) => b.stride - a.stride)
+  return { lane: "mid", side, id, at }
+}
+
+test("a killed group falls at once, and only that of the side that was meant", () => {
+  const kills = [killAt("RED", 40)]
+  const [before, then] = [soldiersAt({ ...field, kills }, 39.9), soldiersAt({ ...field, kills }, 40)]
+  assert.ok(alive(before, "RED").length > 1)
+  assert.equal(alive(then, "RED").length, 0)
+  assert.equal(alive(then, "BLUE").length, alive(before, "BLUE").length)
+  assert.equal(of(soldiersAt({ ...field, kills }, 42), "RED").length, 0)
+})
+
+test("the soldiers of the other side walk on over a killed group, up to the next wave", () => {
+  const kills = [killAt("RED", 40)]
+  assert.ok(front(soldiersAt({ ...field, kills }, 50), "BLUE") > front(soldiersAt(field, 50), "BLUE") + 0.05)
+  assert.ok(alive(soldiersAt({ ...field, kills }, 70), "RED").length > 3)
+})
+
+test("the wave behind a killed group lives on", () => {
+  const there = (soldiers) => new Set(alive(soldiers, "RED").map(({ id }) => id.split(".")[2])).size
+  assert.equal(there(soldiersAt(field, 50)), 2)
+  assert.equal(there(soldiersAt({ ...field, kills: [killAt("RED", 50)] }, 50)), 1)
+})
+
+test("a second kill on a soldier that is dead already takes the next group", () => {
+  const first = killAt("RED", 40)
+  const both = { ...field, kills: [first, { ...first, at: 66 }] }
+  assert.ok(alive(soldiersAt({ ...field, kills: [first] }, 66), "RED").length > 3)
+  assert.equal(alive(soldiersAt(both, 66), "RED").length, 0)
+})
+
+test("a kill comes once to a march that goes on, also at the very moment it has reached", () => {
+  const march = marchTo(field, 40)
+  const on = { ...field, kills: [killAt("RED", 40)] }
+  const hit = marchTo(on, 40, march)
+  assert.equal(alive(soldiersOf([mid], hit), "RED").length, 0)
+  const later = marchTo(on, 66, hit)
+  assert.ok(alive(soldiersOf([mid], marchTo(on, 66.1, later)), "RED").length > 3)
+})
+
+test("a board at rest shows nobody who is about to fall", () => {
+  const march = settled(marchTo({ ...field, kills: [killAt("RED", 40)] }, 40))
+  assert.equal(of(soldiersOf([mid], march), "RED").length, 0)
+  assert.ok(of(soldiersOf([mid], march), "BLUE").length > 1)
 })
