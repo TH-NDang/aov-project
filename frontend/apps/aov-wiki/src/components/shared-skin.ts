@@ -30,6 +30,8 @@ export function skinMeta(skin: SharedSkin, locale: string): PageMeta {
     heading,
     description: `${facts.join(". ")}.`,
     image: pageImage(skin.art, heading) ?? pageImage(skin.portrait, heading) ?? page.image,
+    // The skin's own artwork, not the card of the skin library.
+    card: undefined,
   }
 }
 

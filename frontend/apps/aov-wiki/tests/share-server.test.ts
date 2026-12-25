@@ -10,6 +10,7 @@ import { loadImage } from "@napi-rs/canvas"
 import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
 import { shareCatalogs, shareSkins, type ShareCatalog } from "../scripts/share/catalog.mts"
 import { registerFonts } from "../scripts/share/canvas.mts"
+import { sectionPictures } from "../scripts/share/section-card.mts"
 import { pictureReader } from "../scripts/share/pictures.mts"
 import { Recent } from "../scripts/share/recent.mts"
 import { createShareServer, type ShareServerOptions } from "../scripts/share/server.mts"
@@ -17,6 +18,7 @@ import { skinMeta, type SharedSkin } from "../src/components/shared-skin.ts"
 import { readSharedLineup, sharedLineupMeta, type SharedGuide } from "../src/features/modes/shared-lineup.ts"
 import { readSharedBuild, sharedBuildMeta } from "../src/features/warehouse/build/shared-build.ts"
 import { readBuildQuery } from "../src/lib/build-address.ts"
+import { sectionCard } from "../src/lib/seo/page-meta.ts"
 import { entryCard, entryCardPath, entryCardStamp } from "../src/lib/share-cards.ts"
 
 const SITE = "https://wiki.example.test"
@@ -369,6 +371,52 @@ test("an armory entry's picture is kept a day only when the page names the curre
     "/share/entry/items/fr/kiem.jpg",
   ])
     assert.equal((await get(address)).status, 404, address)
+})
+
+test("a section's picture shows its own entries, kept a day only when the page names the current one", async (t) => {
+  const asked: string[] = []
+  const { get } = await serve(t, {
+    picture: (url) => (asked.push(url), loadImage(Buffer.from(TEMPLATE_PICTURE, "base64"))),
+  })
+  const current = await get(sectionCard("arcana", "vi-VN").url)
+  assert.equal(current.status, 200)
+  assert.equal(current.headers.get("content-type"), "image/jpeg")
+  assert.match(current.headers.get("cache-control")!, /max-age=86400/)
+  const picture = await loadImage(Buffer.from(await current.arrayBuffer()))
+  assert.deepEqual([picture.width, picture.height], [1200, 630])
+  assert.deepEqual(asked, ["https://img.test/do.png", "https://img.test/xanh.png"])
+  assert.equal((await get("/share/section/arcana/vi.jpg?v=old")).headers.get("cache-control"), "no-store")
+})
+
+test("a section the catalog has no pictures of is drawn with its words alone", async (t) => {
+  const asked: string[] = []
+  const { get } = await serve(t, { picture: (url) => (asked.push(url), Promise.resolve(null)) })
+  const words = await get(sectionCard("modes", "en-US").url)
+  assert.equal(words.status, 200)
+  assert.match(words.headers.get("cache-control")!, /max-age=86400/)
+  assert.deepEqual(asked, [])
+})
+
+test("only the sections whose pages name a card of their own are drawn, in the languages cards are drawn in", async (t) => {
+  const { get } = await serve(t)
+  assert.equal((await get(sectionCard("spells", "en-US").url)).status, 200)
+  for (const address of [
+    "/share/section/updates/vi.jpg",
+    "/share/section/la/vi.jpg",
+    "/share/section/arcana/fr.jpg",
+    "/share/section/arcana/zh-tw.jpg",
+    "/share/section/arcana.jpg",
+  ])
+    assert.equal((await get(address)).status, 404, address)
+})
+
+test("a section's card shows every kind of its entries before a second of any", () => {
+  const shown = (key: Parameters<typeof sectionPictures>[0]) =>
+    sectionPictures(key, catalog, () => [skin]).map(({ url }) => url.replace("https://img.test/", ""))
+  assert.deepEqual(shown("items"), ["kiem.png", "giay.png", "dao.png", "giay-khac.png"])
+  assert.deepEqual(shown("arcana"), ["do.png", "xanh.png"])
+  assert.deepEqual(shown("skins"), ["tulen-portrait.jpg"])
+  assert.deepEqual(shown("ranked"), [])
 })
 
 test("a shared lineup keeps the units and emblems the guide knows, and its text names them", () => {

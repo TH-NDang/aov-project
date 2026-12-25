@@ -142,3 +142,21 @@ export const entryCardStamp = (card: EntryCard) => cardStamp([card, CARD_BRAND])
 export function entryCardPath(card: EntryCard, prefix: string) {
   return `${ENTRY_CARD_PATH}/${card.tab}/${prefix}/${encodeURIComponent(card.code)}.jpg?v=${entryCardStamp(card)}`
 }
+
+/** Where a section's picture is drawn: `/share/section/arcana/vi.jpg?v=…`. */
+export const SECTION_CARD_PATH = "/share/section"
+
+/**
+ * The drawing of the sections' cards; a new one renews every section page's picture. What a card shows of the catalog
+ * changes its picture but not its address: an overview need not be fetched again for each new entry, and a page names
+ * its card without reading the catalog.
+ */
+const SECTION_CARD_LOOK = 1
+
+/** The stamp of a section's card: its section, its words in the card's language, its drawing and the site. */
+export const sectionCardStamp = (key: string, words: readonly string[]) =>
+  cardStamp([key, words, SECTION_CARD_LOOK, CARD_BRAND])
+
+/** The address of a section's card, for a language named by the prefix of its addresses (`vi`). */
+export const sectionCardPath = (key: string, words: readonly string[], prefix: string) =>
+  `${SECTION_CARD_PATH}/${key}/${prefix}.jpg?v=${sectionCardStamp(key, words)}`

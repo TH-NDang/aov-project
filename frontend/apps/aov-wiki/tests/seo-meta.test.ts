@@ -471,9 +471,30 @@ test("a section's card names the game, since a shared link shows its heading alo
 })
 
 test("an English page previews the site's card with its words in English", () => {
-  assert.equal(tagOf(sectionMeta("heroes", "en-US"), "og:image"), `${SITE}/images/og-default-en.jpg`)
-  assert.equal(tagOf(sectionMeta("heroes", "en-US"), "og:image:alt"), "AOV WiKi — Arena of Valor handbook")
-  assert.equal(tagOf(sectionMeta("heroes", "vi-VN"), "og:image"), `${SITE}/images/og-default.jpg`)
+  assert.equal(tagOf(sectionMeta("updates", "en-US"), "og:image"), `${SITE}/images/og-default-en.jpg`)
+  assert.equal(tagOf(sectionMeta("updates", "en-US"), "og:image:alt"), "AOV WiKi — Arena of Valor handbook")
+  assert.equal(tagOf(sectionMeta("updates", "vi-VN"), "og:image"), `${SITE}/images/og-default.jpg`)
+})
+
+test("a section's page previews a card drawn of the section, while its structured data keeps the site's", () => {
+  const arcana = sectionMeta("arcana", "vi-VN")
+  assert.match(tagOf(arcana, "og:image")!, /^https:\/\/wiki\.example\.test\/share\/section\/arcana\/vi\.jpg\?v=\w+$/)
+  assert.equal(tagOf(arcana, "og:image:width"), "1200")
+  assert.equal(tagOf(arcana, "og:image:alt"), arcana.heading)
+  assert.equal(tagOf(arcana, "twitter:card"), "summary_large_image")
+  assert.equal(arcana.image?.url, "/images/og-default.jpg")
+  assert.match(tagOf(sectionMeta("modes", "en-US"), "og:image")!, /\/share\/section\/modes\/en\.jpg\?v=/)
+})
+
+test("a section's card is drawn in English for languages its letters do not cover, and its address follows its words", () => {
+  const card = (key: Parameters<typeof sectionMeta>[0], locale: string) => tagOf(sectionMeta(key, locale), "og:image")
+  assert.equal(card("spells", "th-TH"), card("spells", "en-US"))
+  assert.notEqual(card("spells", "vi-VN"), card("spells", "en-US"))
+  assert.notEqual(card("spells", "en-US")!.split("v=")[1], card("arcana", "en-US")!.split("v=")[1])
+})
+
+test("the patch notes keep the site's card, since each patch shows its own", () => {
+  assert.equal(sectionMeta("updates", "vi-VN").card, undefined)
 })
 
 test("a map previews the drawing it is laid over, with its own words when it has them", () => {

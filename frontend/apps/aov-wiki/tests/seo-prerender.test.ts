@@ -532,7 +532,10 @@ test("the video and battle pass pages name what they hold, in each language with
   assert.match(videos, /<h1>Video Liên Quân Mobile<\/h1>/)
   const pass = renderStaticPage(TEMPLATE, pageAt("/en/battle-pass")!, SITE)
   assert.match(pass, /property="og:title" content="Arena of Valor battle pass"/)
-  assert.match(pass, /property="og:image" content="https:\/\/wiki\.example\.test\/images\/og-default-en\.jpg"/)
+  assert.match(
+    pass,
+    /property="og:image" content="https:\/\/wiki\.example\.test\/share\/section\/battlePass\/en\.jpg\?v=/,
+  )
   assert.ok(pageAt("/vi/so-su-menh")!.listed && pageAt("/en/videos")!.listed)
 })
 
