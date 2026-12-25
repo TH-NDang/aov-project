@@ -104,3 +104,26 @@ thì phần chia sẻ vẫn đúng. Chủ dự án cũng muốn tấm chia sẻ 
   có địa chỉ chia sẻ không cần khóa ứng dụng (Zalo cần mã Official Account, Messenger cần `app_id` và không chạy trên
   điện thoại), nên đi qua "Khác" trên điện thoại hoặc Chép. Biểu tượng một màu theo chữ của tấm, lấy từ Simple Icons
   (CC0). Tấm cao hơn chỗ trống quanh nút thì cuộn bên trong cửa sổ.
+
+## Bổ sung 25/12/2026: ảnh xem trước của các trang mục
+
+Chủ dự án muốn link của một trang mục (Ngọc, Phụ trợ, …) có ảnh xem trước của chính trang đó, không chỉ ảnh logo của
+site.
+
+- **Trang nào có**: mọi trang mục trong `SECTIONS` (`CARD_SECTIONS`), trừ Ghi chú cập nhật vì mỗi bản cập nhật đã có
+  ảnh riêng. Trang danh sách trong ứng dụng và trang tĩnh cùng lấy từ `sectionMeta`, nên `og:image` là ảnh của mục;
+  dữ liệu có cấu trúc vẫn giữ ảnh của site. Trang con dựng trên đầu trang của mục (một trang phục, một build) bỏ ảnh của
+  mục để giữ ảnh riêng.
+- **Ảnh vẽ ở dịch vụ share-cards**: `/share/section/<mục>/<vi|en>.jpg?v=<mã>`, 1200×630. Bên trái tên game, tên mục,
+  dòng mô tả và thương hiệu; bên phải vài mục của chính trang, vẽ như Wiki hiện chúng: 12 trang bị bậc cao nhất (món đắt
+  nhất của từng nhóm cửa hàng, lần lượt từng nhóm), 12 phù hiệu bậc cao nhất (từng nhánh), 12 ngọc bậc cao nhất (từng
+  màu), các phụ trợ còn dùng theo thứ tự trong game, 8 chân dung tướng (từng vai trò), 8 trang phục mới ra nhất, và build
+  gồm 6 trang bị, 2 phù hiệu, 2 ngọc, 2 phụ trợ. Mục không có ảnh trong danh mục (Chế độ chơi, Bản đồ, Thuật ngữ, Video,
+  …) vẽ biểu tượng của mục trong menu Wiki trên một ô. Hình Game Icons nằm ở `packages/ui/src/lib/game-icon-paths.ts`
+  (không có React) để dịch vụ vẽ được.
+- **Mã `v=` theo chữ, không theo danh mục**: mã tính từ mục, tên và mô tả của mục theo ngôn ngữ của ảnh, phiên bản cách
+  vẽ và thương hiệu. Trang biết địa chỉ ảnh mà không phải đọc danh mục. Danh mục đổi thì dịch vụ vẽ lại ảnh ở cùng địa
+  chỉ (ảnh giữ trong dịch vụ theo mã của những ảnh nó dùng), còn ứng dụng chat cập nhật khi nó tự lấy lại ảnh. Đổi cách
+  vẽ thì tăng `SECTION_CARD_LOOK`.
+- Như ảnh kho, tiếng Trung, Thái, Indonesia dùng ảnh tiếng Anh vì phông của ảnh không có chữ của các tiếng đó; dịch vụ
+  chỉ vẽ `vi` và `en`, địa chỉ khác trả 404.
