@@ -1,0 +1,148 @@
+// Every change a person makes, as the API takes it, with the change that takes it back.
+import { dubOf, LANGS, type Dub, type EngineId, type Lang, type Line, type Mood, type Project } from "./project"
+
+export type Edit =
+  | { kind: "lines"; lines: Line[] }
+  | { kind: "dub"; lang: Lang; line: string; text?: string; other?: string; mood?: Mood; take?: string }
+  | { kind: "project"; name?: string; bed?: number; targets?: Lang[]; engine?: EngineId }
+
+/** `key` joins a run of small changes of one thing, such as dragging a slider, into one step back. */
+export type Step = { forth: Edit[]; back: Edit[]; key?: string }
+
+/** The project as it will be, shown at once while the program writes it down. */
+export function applyEdit(project: Project, edit: Edit): Project {
+  if (edit.kind === "lines") return { ...project, lines: edit.lines }
+  const { kind, ...change } = edit
+  if (kind === "project") return { ...project, ...(change as Partial<Project>) }
+  const { lang, line, ...words } = change as Omit<Extract<Edit, { kind: "dub" }>, "kind">
+  const dub: Dub = { ...dubOf(project, lang, line), ...words }
+  if (words.text !== undefined) dub.of = project.lines.find((one) => one.id === line)?.text ?? ""
+  return { ...project, dubs: { ...project.dubs, [lang]: { ...project.dubs[lang], [line]: dub } } }
+}
+
+export const applyEdits = (project: Project, edits: Edit[]) => edits.reduce(applyEdit, project)
+
+const newId = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(4)), (n) => n.toString(16).padStart(2, "0")).join("")
+
+const round = (seconds: number) => Math.round(seconds * 100) / 100
+
+function linesStep(project: Project, lines: Line[], key?: string): Step {
+  return { forth: [{ kind: "lines", lines }], back: [{ kind: "lines", lines: project.lines }], key }
+}
+
+export function writeLine(project: Project, id: string, text: string): Step {
+  return linesStep(
+    project,
+    project.lines.map((line) => (line.id === id ? { ...line, text, heard: false } : line)),
+  )
+}
+
+/** A change of a line in one language. What it had before comes back as an empty value when it had none. */
+export function changeDub(project: Project, lang: Lang, line: string, change: Partial<Dub>): Step {
+  const { text, other, mood, take } = change
+  const before = dubOf(project, lang, line)
+  const forth: Edit = { kind: "dub", lang, line }
+  const back: Edit = { kind: "dub", lang, line }
+  if (text !== undefined) [forth.text, back.text] = [text, before.text ?? ""]
+  if (other !== undefined) [forth.other, back.other] = [other, before.other ?? ""]
+  if (mood !== undefined) [forth.mood, back.mood] = [mood, before.mood ?? "clear"]
+  if (take !== undefined) [forth.take, back.take] = [take, before.take ?? ""]
+  return { forth: [forth], back: [back] }
+}
+
+export function changeProject(
+  project: Project,
+  change: Omit<Extract<Edit, { kind: "project" }>, "kind">,
+  key?: string,
+) {
+  const before = Object.fromEntries(Object.keys(change).map((name) => [name, project[name as keyof typeof change]]))
+  return { forth: [{ kind: "project", ...change }], back: [{ kind: "project", ...before }], key } as Step
+}
+
+const SHORTEST = 0.3
+
+/** A line put at another time, kept between its neighbours. */
+export function retime(project: Project, id: string, start: number, end: number): Step {
+  const index = project.lines.findIndex((line) => line.id === id)
+  const line = project.lines[index]!
+  const from = project.lines[index - 1]?.end ?? 0
+  const to = project.lines[index + 1]?.start ?? project.duration
+  const moved = Math.abs(end - start - (line.end - line.start)) < 0.005
+  if (moved) {
+    const length = line.end - line.start
+    start = Math.min(Math.max(start, from), to - length)
+    end = start + length
+  } else {
+    start = Math.min(Math.max(start, from), line.end - SHORTEST)
+    end = Math.max(Math.min(end, to), start + SHORTEST)
+  }
+  return linesStep(
+    project,
+    project.lines.map((one) => (one.id === id ? { ...one, start: round(start), end: round(end) } : one)),
+  )
+}
+
+/** One line made two at a moment, its words shared out in the same proportion. */
+export function splitLine(project: Project, id: string, at: number): (Step & { added: string }) | null {
+  const line = project.lines.find((one) => one.id === id)
+  if (!line || at < line.start + SHORTEST || at > line.end - SHORTEST) return null
+  const words = line.text.split(/\s+/).filter(Boolean)
+  const share = Math.round((words.length * (at - line.start)) / (line.end - line.start))
+  const cut = Math.min(Math.max(share, words.length > 1 ? 1 : 0), Math.max(words.length - 1, 0))
+  const added = newId()
+  const step = linesStep(
+    project,
+    project.lines.flatMap((one) =>
+      one === line
+        ? [
+            { ...line, end: round(at), text: words.slice(0, cut).join(" ") },
+            { ...line, id: added, start: round(at), text: words.slice(cut).join(" ") },
+          ]
+        : [one],
+    ),
+  )
+  return { ...step, added }
+}
+
+/** A line joined with the one after it, in every language. */
+export function mergeWithNext(project: Project, id: string): Step | null {
+  const index = project.lines.findIndex((line) => line.id === id)
+  const [line, next] = [project.lines[index], project.lines[index + 1]]
+  if (!line || !next) return null
+  const join = (...parts: (string | undefined)[]) => parts.filter((part) => part?.trim()).join(" ")
+  const step = linesStep(
+    project,
+    project.lines.flatMap((one) =>
+      one === next ? [] : one === line ? [{ ...line, end: next.end, text: join(line.text, next.text) }] : [one],
+    ),
+  )
+  for (const lang of LANGS) {
+    const [first, second] = [dubOf(project, lang, line.id), dubOf(project, lang, next.id)]
+    if (!first.text && !second.text) continue
+    const words = changeDub(project, lang, line.id, { text: join(first.text, second.text), other: "", take: "" })
+    step.forth.push(...words.forth)
+    step.back.push(...words.back)
+  }
+  return step
+}
+
+export function removeLine(project: Project, id: string): Step {
+  return linesStep(
+    project,
+    project.lines.filter((line) => line.id !== id),
+  )
+}
+
+/** An empty line at a moment nobody speaks at. */
+export function addLine(project: Project, at: number): (Step & { added: string }) | null {
+  const before = project.lines.findLast((line) => line.start <= at)
+  const next = project.lines.find((line) => line.start > at)
+  const start = Math.max(at, before?.end ?? 0)
+  const end = Math.min(start + 2, next?.start ?? project.duration)
+  if (end - start < SHORTEST) return null
+  const added = newId()
+  const line = { id: added, start: round(start), end: round(end), text: "", heard: false }
+  const lines = [...project.lines, line].sort((a, b) => a.start - b.start)
+  return { ...linesStep(project, lines), added }
+}

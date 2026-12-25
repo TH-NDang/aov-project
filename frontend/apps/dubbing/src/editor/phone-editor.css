@@ -1,0 +1,30 @@
+.dub-phone-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 4px 12px;
+}
+
+.dub-phone-langs {
+  height: 44px;
+  border-block-end: 1px solid var(--aov-line);
+  padding-inline: 16px;
+}
+
+.dub-phone-line {
+  display: grid;
+  gap: 2px;
+  text-align: start;
+}
+
+/* The words and the way on stay in place; what is between them scrolls. */
+.dub-phone-sheet {
+  --public-bottom-body-display: flex;
+  --public-bottom-body-overflow: hidden;
+  --public-bottom-body-padding: 0;
+}
+
+.dub-phone-sheet .dub-text > textarea {
+  background: var(--aov-raised);
+}

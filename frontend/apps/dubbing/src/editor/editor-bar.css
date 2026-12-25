@@ -1,0 +1,40 @@
+.dub-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding-inline: 8px 16px;
+  background: var(--aov-surface);
+}
+
+.dub-bar-title {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 3px 8px;
+  background: none;
+  field-sizing: content;
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+  text-overflow: ellipsis;
+}
+
+.dub-bar-title:hover {
+  background: var(--aov-raised);
+}
+
+.dub-bar-title:focus {
+  border-color: var(--aov-text);
+  background: var(--aov-surface);
+}
+
+.dub-langs {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}

@@ -1,0 +1,82 @@
+/*
+ * The dubbing screen, monochrome like AOV Stream: every surface, line and word is a neutral grey and the one main action
+ * is solid ink. A single colour is kept for the new voice, wherever it is drawn: its wave, its place on the timeline.
+ */
+:root {
+  --aov-bg: light-dark(var(--aov-stream-mist), var(--aov-stream-night));
+  --aov-surface: light-dark(#fff, var(--aov-stream-dusk));
+  --aov-popover: light-dark(#fff, var(--aov-stream-dusk));
+  --aov-raised: light-dark(var(--aov-stream-mist-sunken), var(--aov-stream-graphite));
+  --aov-sunken: light-dark(var(--aov-stream-mist-sunken), var(--aov-stream-night));
+  --aov-line: light-dark(var(--aov-stream-mist-line), var(--aov-stream-graphite-line));
+  --aov-line-strong: light-dark(var(--aov-stream-grey-light), var(--aov-stream-grey));
+  --aov-text: light-dark(var(--aov-stream-ink), var(--aov-stream-snow));
+  --aov-text-soft: light-dark(var(--aov-stream-ink-soft), var(--aov-stream-text-soft));
+  --aov-muted: light-dark(var(--aov-stream-grey), var(--aov-stream-text-muted));
+  --aov-accent: var(--aov-text);
+  --aov-accent-strong: var(--aov-text);
+  --aov-accent-soft: var(--aov-raised);
+  --aov-on-accent: light-dark(#fff, var(--aov-stream-night));
+
+  --dub-voice: light-dark(var(--aov-stream-periwinkle-deep), var(--aov-stream-lavender));
+  --dub-voice-soft: color-mix(in srgb, var(--dub-voice) 12%, transparent);
+}
+
+.dub-screen {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+/* The tabs of a row: words that take a straight line under the chosen one. */
+.dub-tab {
+  position: relative;
+  flex: none;
+  height: 100%;
+  padding-inline: 2px;
+  color: var(--aov-muted);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dub-tab:hover,
+.dub-tab[aria-selected="true"] {
+  color: var(--aov-text);
+}
+
+/* Two choices side by side, one of them pressed in. */
+.dub-choice {
+  display: inline-flex;
+  border-radius: 8px;
+  padding: 2px;
+  background: var(--aov-raised);
+}
+
+.dub-choice > button {
+  height: 28px;
+  border-radius: 6px;
+  padding-inline: 10px;
+  color: var(--aov-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dub-choice > button[aria-pressed="true"] {
+  background: light-dark(#fff, var(--aov-stream-graphite-line));
+  color: var(--aov-text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+
+.dub-choice > button:focus-visible,
+.dub-tab:focus-visible {
+  outline: 2px solid var(--aov-text);
+  outline-offset: 1px;
+}
+
+@media (max-width: 899.98px) {
+  /* A phone has no keys to name. */
+  .dub-key {
+    display: none;
+  }
+}

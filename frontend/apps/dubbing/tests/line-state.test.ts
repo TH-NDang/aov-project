@@ -1,0 +1,64 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { leftToDo, lineState, voicedCount } from "../src/model/line-state.ts"
+import type { Dub, Job } from "../src/model/project.ts"
+import { job, project, take } from "./fixtures/project.ts"
+
+const first = (change: Dub, jobs: Job[] = []) => {
+  const one = project()
+  one.dubs.en!.a = { ...one.dubs.en!.a, ...change }
+  return lineState(one, "en", 0, jobs)
+}
+
+test("a line said as it is written is ready", () => {
+  assert.equal(first({}).kind, "ready")
+})
+
+test("a line without a translation says so", () => {
+  assert.equal(first({ text: "" }).kind, "untranslated")
+})
+
+test("a translation of other words is out of date", () => {
+  assert.equal(first({ of: "chữ cũ" }).kind, "outdated")
+})
+
+test("a voice that says other words is an old one", () => {
+  assert.equal(first({ text: "one two three" }).kind, "changed")
+})
+
+test("a voice in another mood is an old one", () => {
+  assert.equal(first({ mood: "calm" }).kind, "changed")
+})
+
+test("a voice a little too long tells how much faster it is played", () => {
+  assert.deepEqual(first({ takes: [take("t1", "one two", 3.456)] }), { kind: "fast", percent: 20 })
+})
+
+test("a voice far too long tells how many seconds are cut", () => {
+  assert.deepEqual(first({ takes: [take("t1", "one two", 5)] }), { kind: "over", seconds: 1.1 })
+})
+
+test("the line being said is being made and the ones after it wait", () => {
+  const jobs = [job({ lines: ["a", "b"], line: "a" })]
+  assert.equal(lineState(project(), "en", 0, jobs).kind, "making")
+  assert.equal(lineState(project(), "en", 1, jobs).kind, "waiting")
+})
+
+test("a line the work under way has said already is ready again", () => {
+  assert.equal(lineState(project(), "en", 0, [job({ lines: ["a", "b"], line: "b" })]).kind, "ready")
+})
+
+test("work that failed holds no line back", () => {
+  assert.equal(first({}, [job({ lines: ["a"], state: "failed" })]).kind, "ready")
+})
+
+test("what is left is translated first, then said", () => {
+  const one = project()
+  one.dubs.en!.b!.text = "changed by hand"
+  assert.deepEqual(leftToDo(one, "en", []), { translate: ["c"], speak: ["b", "c"] })
+})
+
+test("the lines with a voice are counted by language", () => {
+  assert.equal(voicedCount(project(), "en"), 2)
+  assert.equal(voicedCount(project(), "th"), 0)
+})
