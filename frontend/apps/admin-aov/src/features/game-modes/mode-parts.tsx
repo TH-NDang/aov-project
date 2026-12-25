@@ -2,6 +2,7 @@ import { BookOpen, ChevronRight, Map as MapIcon, Plus } from "lucide-react"
 import { Link } from "react-router"
 import { Button } from "@aov/ui/components/button"
 import type { AdminSummary, ModeContent } from "./game-mode-api"
+import type { ModePictures } from "./mode-pictures"
 import { ModeHeroes } from "./mode-heroes"
 import { ModeItems } from "./mode-items"
 import { RulesEditor } from "./rules-editor"
@@ -14,7 +15,7 @@ export function ModeParts({
   id,
   content,
   saved,
-  pictureOf,
+  pictures,
   guide,
   map,
   onChange,
@@ -23,7 +24,7 @@ export function ModeParts({
   content: ModeContent
   /** What the server has: a part being filled in for the first time stays where it was started. */
   saved: ModeContent
-  pictureOf: (assetId?: string | null) => string | undefined
+  pictures: ModePictures
   guide?: Standing
   map?: Standing
   onChange?: (patch: Partial<ModeContent>) => void
@@ -43,7 +44,7 @@ export function ModeParts({
         <ModeItems
           key="items"
           items={content.specialItems}
-          pictureOf={pictureOf}
+          pictures={pictures}
           onChange={onChange && ((specialItems) => onChange({ specialItems }))}
         />
       ),
@@ -64,7 +65,11 @@ export function ModeParts({
       {content.rules.length > 0 && (
         <section className="ent-part" aria-label="Luật chơi">
           <h2 className="type-section-title">Luật chơi</h2>
-          <RulesEditor rules={content.rules} onChange={onChange && ((rules) => onChange({ rules }))} />
+          <RulesEditor
+            rules={content.rules}
+            pictures={{ of: pictures.of, upload: pictures.uploadArt }}
+            onChange={onChange && ((rules) => onChange({ rules }))}
+          />
         </section>
       )}
       {(guided || mapped) && (

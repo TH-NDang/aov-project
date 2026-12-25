@@ -1,8 +1,12 @@
 import type { ModeContent } from "./game-mode-api"
 
-/** Whether a row says nothing at all yet; the group a rule was added to does not count. */
+/** Where a row was put, such as the group a rule was added to: a row that says only this says nothing yet. */
+const PLACES = ["group", "section", "tier"]
+
 const blank = (row: object) =>
-  Object.entries(row).every(([key, value]) => key === "group" || !(typeof value === "string" ? value.trim() : value))
+  Object.entries(row).every(
+    ([key, value]) => PLACES.includes(key) || !(typeof value === "string" ? value.trim() : value),
+  )
 
 const written = <T extends object>(rows: T[]) => rows.filter((row) => !blank(row))
 
