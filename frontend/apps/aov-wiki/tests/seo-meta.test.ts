@@ -3,6 +3,7 @@ import { test } from "node:test"
 import { absoluteUrl, applyPageHead, headTags } from "../src/lib/seo/head-tags.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
 import {
+  battlePassMeta,
   clampDescription,
   DEFAULT_IMAGE,
   heroMeta,
@@ -159,8 +160,52 @@ test("library pages take their description from the address alone", () => {
   assert.equal(libraryPageMeta("/skins", "vi-VN")?.path, "/skins")
   assert.equal(libraryPageMeta("/warehouse", "vi-VN")?.path, "/warehouse/items")
   assert.equal(libraryPageMeta("/warehouse/spells", "vi-VN")?.title, "Phụ trợ Liên Quân Mobile | AOV WiKi")
-  for (const detail of ["/hero/airi", "/warehouse/items/ao-choang", "/terms/giap", "/updates/2026-10-30", "/"])
+  for (const detail of [
+    "/hero/airi",
+    "/warehouse/items/ao-choang",
+    "/terms/giap",
+    "/updates/2026-10-30",
+    "/battle-pass/95",
+    "/",
+  ])
     assert.equal(libraryPageMeta(detail, "vi-VN"), null)
+})
+
+const pass = {
+  number: 95,
+  theme: "Khế Ước Hoàng Gia",
+  when: "01/11 – 30/11/2026",
+  skins: [
+    { name: "Nữ Hoàng Bất Bại", heroName: "Astrid" },
+    { name: "Lãnh Chúa Độc Hành", heroName: "Eland'orr" },
+  ],
+  art: { media: splash, alt: "Nữ Hoàng Bất Bại — Astrid" },
+}
+
+test("a battle pass page names the pass and its skins and previews its finest skin", () => {
+  const meta = battlePassMeta(pass, "vi-VN")
+  assert.equal(meta.heading, "Sổ sứ mệnh 95: Khế Ước Hoàng Gia")
+  assert.equal(meta.title, "Sổ sứ mệnh 95 Liên Quân: Khế Ước Hoàng Gia | AOV WiKi")
+  assert.match(meta.description, /^01\/11 – 30\/11\/2026\. Trang phục: Nữ Hoàng Bất Bại \(Astrid\), Lãnh Chúa Độc Hành/)
+  assert.equal(meta.path, "/battle-pass/95")
+  assert.equal(meta.image?.url, "https://cdn.test/airi.jpg")
+})
+
+test("a battle pass without a theme goes by its number", () => {
+  assert.equal(battlePassMeta({ ...pass, theme: null }, "en-US").heading, "Battle Pass 95")
+})
+
+test("skins of a pass that share a name name it once, with each hero", () => {
+  const skins = ["Stuart", "Aoi"].map((heroName) => ({ name: "Đại chiến đỉnh cao", heroName }))
+  assert.match(
+    battlePassMeta({ ...pass, skins }, "vi-VN").description,
+    /Trang phục: Đại chiến đỉnh cao \(Stuart, Aoi\)\./,
+  )
+})
+
+test("a pass that repeats earlier ones says whose skins it offered", () => {
+  const meta = battlePassMeta({ ...pass, again: { from: 73, to: 83 } }, "vi-VN")
+  assert.match(meta.description, /Chọn lại trang phục của Sổ sứ mệnh 73–83: Nữ Hoàng Bất Bại \(Astrid\)/)
 })
 
 test("every section has its own title and description in both languages", () => {

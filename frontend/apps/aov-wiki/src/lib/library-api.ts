@@ -1,6 +1,7 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import type { LibraryCategory, LibraryOverview, LibraryVideo } from "@aov/ui/lib/video-library"
+import { BATTLE_PASS_WORDS } from "./battle-pass"
 import { communityGet, type WikiPage } from "./wiki-api"
 
 /** What the reader narrowed the library to; an absent field keeps every video. */
@@ -97,10 +98,6 @@ export const libraryVideoQuery = (youtubeId: string | null) =>
     staleTime: 120_000,
     retry: false,
   })
-
-/** The words the official channels write a battle pass with in titles: in full, and as its short form. */
-// vi-only: words matched in Vietnamese video titles
-const BATTLE_PASS_WORDS = ["sổ sứ mệnh", "ssm"]
 
 /** The most the library gives per page. */
 const SEARCH_PAGE_SIZE = 48

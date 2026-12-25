@@ -5,6 +5,7 @@ import { buildPath } from "../build-address.ts"
 import { absoluteUrl, headTags } from "./head-tags.ts"
 import { localizedPageMeta } from "./localized-meta.ts"
 import {
+  battlePassMeta,
   contactMeta,
   DEFAULT_IMAGE,
   heroMeta,
@@ -21,6 +22,7 @@ import {
   SITE_NAME,
   termMeta,
   warehouseEntryMeta,
+  type BattlePassMetaSource,
   type HeroMetaSource,
   type ModeMetaSource,
   type PageImage,
@@ -105,6 +107,8 @@ export interface PublishedCatalog {
   patches: readonly PublishedPatch[]
   /** Published game modes; older callers may leave them out. */
   modes?: readonly PublishedMode[]
+  /** The battle passes, newest first; older callers may leave them out. */
+  battlePasses?: readonly BattlePassMetaSource[]
 }
 
 export interface PublishedMode extends ModeMetaSource {
@@ -539,6 +543,30 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       listed: true,
     })
   }
+
+  const passes = (catalog.battlePasses ?? []).map((pass) => ({ pass, meta: battlePassMeta(pass, locale) }))
+  pages.push(
+    sectionPage(
+      "battlePass",
+      list(passes.map(({ meta }) => link(meta.path, meta.heading))),
+      latest(passes.map(({ pass }) => pass.opened)),
+    ),
+  )
+  for (const { pass, meta } of passes)
+    pages.push({
+      path: meta.path,
+      meta,
+      body: page(
+        meta.heading,
+        picture(pass.art ? meta.image : undefined) +
+          paragraph(meta.description) +
+          list(pass.skins.map((skin) => escapeHtml(`${skin.name} (${skin.heroName})`))) +
+          `<p>${link("/battle-pass", every("battlePass"))}</p>`,
+        meta.path,
+      ),
+      listed: true,
+      lastmod: latest([pass.opened]),
+    })
 
   const modes = catalog.modes ?? []
   pages.push(

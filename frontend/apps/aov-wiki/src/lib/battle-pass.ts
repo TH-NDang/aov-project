@@ -9,6 +9,10 @@ import type { PassSeasonRow } from "./battle-pass-seasons"
  * first video.
  */
 
+/** The words the official channels write a battle pass with in titles, to search their videos by: in full and in short. */
+// vi-only: words matched in Vietnamese video titles
+export const BATTLE_PASS_WORDS: readonly string[] = ["sổ sứ mệnh", "ssm"]
+
 /** What a video of a pass shows, as the official channel's titles say it. */
 export type PassVideoKind = "film" | "trailer" | "effects" | "rewards" | "story" | "music" | "other"
 
@@ -110,6 +114,17 @@ export interface PassSeason<Skin extends PassSkin = PassSkin> {
   /** One prize to pick at a level, in level order. */
   picks: { level: number | null; prizes: PassPrize<Skin>[] }[]
   wheel: PassPrize<Skin>[]
+  /** The earlier passes whose skins it offered again; null for a pass with rewards of its own. */
+  again: PassAgain<Skin> | null
+}
+
+/** Reward skins of earlier passes that a pass offered again, one to pick at each level. */
+export interface PassAgain<Skin extends PassSkin = PassSkin> {
+  /** First and last of those passes. */
+  from: number
+  to: number
+  /** The highest level first; in a level, the newest pass first. */
+  levels: { level: number; skins: { pass: number; skin: Skin }[] }[]
 }
 
 export interface BattlePass<Skin extends PassSkin = PassSkin> {
@@ -379,7 +394,32 @@ export function passPrize<Skin extends PassSkin>(reference: string, byKey: Map<s
   return skin ? { kind: "skin", skin } : null
 }
 
-function readSeason<Skin extends PassSkin>(row: PassSeasonRow, byKey: Map<string, Skin>): PassSeason<Skin> {
+/** The skins of earlier passes a pass offered again, by the level that gave them there. */
+function readAgain<Skin extends PassSkin>(
+  [from, to]: readonly [number, number],
+  byKey: Map<string, Skin>,
+  seasons: readonly PassSeasonRow[],
+): PassAgain<Skin> {
+  const levels = new Map<number, { pass: number; skin: Skin }[]>()
+  const passes = seasons.filter((row) => row.number >= from && row.number <= to).sort((a, b) => b.number - a.number)
+  for (const row of passes)
+    for (const [level, reference] of row.rewards) {
+      const prize = passPrize(reference, byKey)
+      if (prize?.kind !== "skin") continue
+      levels.set(level, [...(levels.get(level) ?? []), { pass: row.number, skin: prize.skin }])
+    }
+  return {
+    from,
+    to,
+    levels: [...levels].map(([level, skins]) => ({ level, skins })).sort((a, b) => b.level - a.level),
+  }
+}
+
+function readSeason<Skin extends PassSkin>(
+  row: PassSeasonRow,
+  byKey: Map<string, Skin>,
+  seasons: readonly PassSeasonRow[],
+): PassSeason<Skin> {
   const prizes = (references: readonly string[]) => references.flatMap((reference) => passPrize(reference, byKey) ?? [])
   return {
     from: row.from,
@@ -392,6 +432,7 @@ function readSeason<Skin extends PassSkin>(row: PassSeasonRow, byKey: Map<string
       .sort((a, b) => a.level - b.level),
     picks: row.picks.map(([level, references]) => ({ level, prizes: prizes(references) })),
     wheel: prizes(row.wheel),
+    again: row.again ? readAgain(row.again, byKey, seasons) : null,
   }
 }
 
@@ -460,7 +501,7 @@ export function readBattlePasses<Skin extends PassSkin>(
       .sort((a, b) => PASS_VIDEO_KINDS.indexOf(a.kind) - PASS_VIDEO_KINDS.indexOf(b.kind) || byTime(a.video, b.video))
     const first = [...list].sort(byTime)[0]
     const row = seasonRows.get(number)
-    const season = row ? readSeason(row, byKey) : null
+    const season = row ? readSeason(row, byKey, seasons) : null
     const rewarded = season ? seasonSkins(season) : []
     const others = (labelled.get(number) ?? []).filter((skin) => !rewarded.includes(skin))
     let passSkins = [...rewarded, ...others]
@@ -483,6 +524,20 @@ export function readBattlePasses<Skin extends PassSkin>(
   passes.sort((a, b) => b.number - a.number)
   about.sort((a, b) => byTime(b, a))
   return { passes, about }
+}
+
+/**
+ * The skins that stand for a pass where there is room for a few, the most valuable first: its rewards from the highest
+ * level down, the one a pass is bought for ahead of the rest, then its other skins. A pass that only offered earlier
+ * passes' skins again shows those, the highest level's first and the newest pass's first in a level.
+ */
+export function passShowcase<Skin extends PassSkin>(pass: Pick<BattlePass<Skin>, "season" | "skins">): Skin[] {
+  const rewards = [...(pass.season?.rewards ?? [])]
+    .sort((a, b) => b.level - a.level)
+    .flatMap(({ prize }) => (prize.kind === "skin" ? [prize.skin] : []))
+  const own = [...new Set([...rewards, ...pass.skins])]
+  if (own.length) return own
+  return (pass.season?.again?.levels ?? []).flatMap(({ skins }) => skins.map(({ skin }) => skin))
 }
 
 const byTime = (a: LibraryVideo, b: LibraryVideo) => Date.parse(a.publishedAt) - Date.parse(b.publishedAt)

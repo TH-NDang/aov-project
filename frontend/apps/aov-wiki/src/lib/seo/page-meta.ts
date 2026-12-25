@@ -110,6 +110,23 @@ export interface PatchLike {
   effectiveAt?: string | null
 }
 
+/** One battle pass as a link to it describes it (`passMetaSource` in lib/battle-pass-meta.ts). */
+export interface BattlePassMetaSource {
+  number: number
+  /** Its theme, such as "Khe Uoc Hoang Gia"; null when it only goes by its number. */
+  theme: string | null
+  /** Its days, or the month of its first video, as the page writes them. */
+  when: string | null
+  /** Its most valuable skins, the finest first. */
+  skins: readonly { name: string; heroName: string }[]
+  /** The earlier passes whose skins it offered again, when it had none of its own. */
+  again?: { from: number; to: number } | null
+  /** The artwork of its finest skin. */
+  art: { media: MediaLike | null | undefined; alt: string } | null
+  /** The day it opened, or when its first video went up. */
+  opened?: string | null
+}
+
 export type WarehouseTab = (typeof WAREHOUSE_TABS)[number]
 export type SectionKey =
   | "heroes"
@@ -400,7 +417,7 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "terms" && !tab) return sectionMeta("terms", locale)
   if (root === "modes" && !tab) return sectionMeta("modes", locale)
   if (root === "videos") return sectionMeta("videos", locale)
-  if (root === "battle-pass") return sectionMeta("battlePass", locale)
+  if (root === "battle-pass" && !tab) return sectionMeta("battlePass", locale)
   if (root === "ranked") return sectionMeta("ranked", locale)
   if (root === "official-links") return sectionMeta("officialLinks", locale)
   if (root === "settings") {
@@ -590,6 +607,39 @@ export interface MapMetaSource {
   code: string
   modeName: string
   name?: string | null
+}
+
+/** The skins of a pass by name, each with the heroes that got it: the three rewards of a pass may share a name. */
+function passSkinNames(skins: BattlePassMetaSource["skins"]) {
+  const heroes = new Map<string, string[]>()
+  for (const skin of skins) heroes.set(skin.name, [...(heroes.get(skin.name) ?? []), skin.heroName])
+  return [...heroes].map(([name, wearers]) => `${name} (${wearers.join(", ")})`).join(", ")
+}
+
+/** One battle pass at its own address, shown with the artwork of its finest skin. */
+export function battlePassMeta(pass: BattlePassMetaSource, locale: string): PageMeta {
+  const name = `${pick(locale, ...SECTIONS.battlePass.name)} ${pass.number}`
+  const themed = (words: string) => (pass.theme ? `${words}: ${pass.theme}` : words)
+  const heading = themed(name)
+  const names = passSkinNames(pass.skins)
+  const held = pass.again
+    ? pick(
+        locale,
+        `Chọn lại trang phục của Sổ sứ mệnh ${pass.again.from}–${pass.again.to}: ${names}.`,
+        `Pick again the skins of passes ${pass.again.from}–${pass.again.to}: ${names}.`,
+      )
+    : names && pick(locale, `Trang phục: ${names}.`, `Skins: ${names}.`)
+  const rest = pick(locale, "Quà theo cấp, vòng quay và video.", "Rewards by level, the wheel and videos.")
+  const path = `/battle-pass/${pass.number}`
+  return {
+    title: titled(themed(pick(locale, `${name} ${GAME.short[0]}`, `${GAME.short[1]} ${name}`))),
+    heading,
+    description: clampDescription([pass.when && `${pass.when}.`, held, rest].filter(Boolean).join(" ")),
+    path,
+    locale,
+    image: (pass.art && pageImage(pass.art.media, pass.art.alt)) ?? defaultImage(locale),
+    breadcrumbs: crumbs(locale, sectionCrumb("battlePass", locale), { name: heading, path }),
+  }
 }
 
 /** One mode's battlefield map; its tabs and chosen places share this address. */

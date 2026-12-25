@@ -102,6 +102,16 @@ const catalog: PublishedCatalog = {
     },
     { code: "dau-truong-ulti", name: "Đấu trường Ulti", group: "ENTERTAINMENT", art: null },
   ],
+  battlePasses: [
+    {
+      number: 95,
+      theme: "Khế Ước Hoàng Gia",
+      when: "01/11 – 30/11/2026",
+      skins: [{ name: "Nữ Hoàng Bất Bại", heroName: "Astrid" }],
+      art: { media: media("https://cdn.test/astrid.jpg"), alt: "Nữ Hoàng Bất Bại — Astrid" },
+      opened: "2026-11-01",
+    },
+  ],
 }
 
 /** What the API answers in English: the armory falls back per entry, the glossary term has an English name. */
@@ -159,6 +169,8 @@ test("every public page exists in each language with one title and description o
     "/vi/che-do",
     "/vi/che-do/co-lien-quan",
     "/vi/che-do/dau-truong-ulti",
+    "/vi/so-su-menh",
+    "/vi/so-su-menh/95",
     "/en/",
     "/en/official-links",
     "/en/contact",
@@ -167,6 +179,7 @@ test("every public page exists in each language with one title and description o
     "/en/armory/spells/blast",
     "/en/glossary/armor",
     "/en/modes/co-lien-quan",
+    "/en/battle-pass/95",
   ]) {
     assert.ok(pageAt(expected), expected)
     assert.equal(pageAt(expected)!.redirect, undefined, expected)
@@ -382,6 +395,14 @@ test("a game mode page previews its art, and the catalog links every published m
   )
 })
 
+test("a battle pass page previews its finest skin, and the section links every pass", () => {
+  const html = renderStaticPage(TEMPLATE, pageAt("/vi/so-su-menh/95")!, SITE)
+  assert.match(html, /property="og:title" content="Sổ sứ mệnh 95: Khế Ước Hoàng Gia"/)
+  assert.match(html, /property="og:image" content="https:\/\/cdn\.test\/astrid\.jpg"/)
+  assert.match(html, /<li>Nữ Hoàng Bất Bại \(Astrid\)<\/li>/)
+  assert.match(pageAt("/vi/so-su-menh")!.body, /<a href="\/vi\/so-su-menh\/95">Sổ sứ mệnh 95: Khế Ước Hoàng Gia<\/a>/)
+})
+
 test("a hero without artwork previews the site's wide card", () => {
   const html = renderStaticPage(TEMPLATE, pageAt("/vi/tuong/alice")!, SITE)
   assert.match(html, /property="og:image" content="https:\/\/wiki\.example\.test\/images\/og-default\.jpg"/)
@@ -572,6 +593,46 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   assert.ok(await exists(path.join(distDir, "vi", "che-do", "co-lien-quan", "index.html")))
   // The template stays neutral, so the step can run again without a new build.
   assert.equal(await readFile(path.join(distDir, "200.html"), "utf8"), TEMPLATE)
+})
+
+const PASS_VIDEOS = {
+  items: [
+    {
+      id: "film",
+      form: "VIDEO",
+      title: "PHIM KỸ XẢO | SỔ SỨ MỆNH 95: KHẾ ƯỚC HOÀNG GIA",
+      publishedAt: "2026-10-28T12:00:00Z",
+      viewCount: 1,
+      heroIds: [],
+    },
+  ],
+  totalElements: 1,
+}
+
+const passPage = (distDir: string) => readFile(path.join(distDir, "vi", "so-su-menh", "95", "index.html"), "utf8")
+
+test("each battle pass gets a page named by the theme its official videos give it", async (t) => {
+  const api = await publicApi(t)
+  const community = await publicApi(t, (_request, response) =>
+    response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(PASS_VIDEOS)),
+  )
+  const distDir = await builtSite(t)
+  await prerender({ distDir, siteUrl: SITE, apiBase: api.url, communityBase: community.url })
+
+  assert.match(await passPage(distDir), /property="og:title" content="Sổ sứ mệnh 95: Khế Ước Hoàng Gia"/)
+  assert.ok(community.requests.length && community.requests.every((url) => url.startsWith("/api/community/v1/videos?")))
+})
+
+test("without the official videos the battle passes go by their numbers and the other pages still go out", async (t) => {
+  const warn = t.mock.method(console, "warn", () => undefined)
+  const api = await publicApi(t)
+  const community = await publicApi(t, (_request, response) => response.writeHead(503).end())
+  const distDir = await builtSite(t)
+  await prerender({ distDir, siteUrl: SITE, apiBase: api.url, communityBase: community.url, retryDelayMs: 1 })
+
+  assert.match(await passPage(distDir), /property="og:title" content="Sổ sứ mệnh 95"/)
+  assert.ok(await exists(path.join(distDir, "vi", "tuong", "airi", "index.html")))
+  assert.match(String(warn.mock.calls[0]?.arguments[0]), /without their themes/)
 })
 
 test("running again removes the page of anything no longer published", async (t) => {
