@@ -1,22 +1,22 @@
 /*
  * A pass in pictures (pass-cover.tsx): slices that lean the way the fan of skins at the page's top does, a thin dark gap
- * between them, the first and most valuable one the widest. Whose skin it is stands at each slice's foot.
+ * between them, the first and most valuable one the widest. Whose skin it is stands at each slice's foot, always with
+ * the hero's name: a slice never gets narrower than the name, which is what lets three of them fit on a phone's card.
  */
 .wiki-pass-cover {
   --lean: 10px;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1.4fr);
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(min-content, 1.4fr);
+  grid-auto-columns: minmax(min-content, 1fr);
   grid-auto-flow: column;
   width: 100%;
   height: 100%;
 }
 .wiki-pass-slice {
   position: relative;
-  container-type: inline-size;
-  min-width: 0;
-  overflow: hidden;
+  display: grid;
+  align-items: end;
   clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
 }
 .wiki-pass-slice + .wiki-pass-slice {
@@ -32,30 +32,31 @@
 .wiki-pass-slice:only-child {
   clip-path: none;
 }
-.wiki-pass-slice-art,
+/* Out of the flow, so only the name says how narrow a slice may get. */
+.wiki-pass-slice-art {
+  position: absolute;
+  inset: 0;
+}
 .wiki-pass-slice-art img {
   width: 100%;
   height: 100%;
-}
-.wiki-pass-slice-art img {
   object-fit: cover;
   object-position: center 18%;
 }
 /* The hero's face over the name, on a dark foot; the foot's right corner is cut off by the lean. */
 .wiki-pass-slice-hero {
-  position: absolute;
-  inset: auto 0 0;
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 3px;
-  padding: 26px calc(var(--lean) + 2px) 6px 3px;
+  padding: 26px calc(var(--lean) + 1px) 6px 2px;
   background: linear-gradient(180deg, transparent, rgb(0 0 0 / 78%) 62%); /* overlay on artwork */
   color: var(--aov-text);
   font: 600 0.75rem/0.9375rem var(--wiki-font-reading);
   text-align: center;
 }
 .wiki-pass-slice:last-child .wiki-pass-slice-hero {
-  padding-right: 3px;
+  padding-right: 2px;
 }
 .wiki-pass-slice-face {
   width: 24px;
@@ -64,17 +65,9 @@
   border-radius: 50%;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 45%); /* overlay on artwork */
 }
+/* Where three long names meet on a phone, each may use the slice's padding too. */
 .wiki-pass-slice-name {
-  display: -webkit-box;
-  max-width: 100%;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  margin: 0 -2px;
+  letter-spacing: -0.02em;
   text-wrap: balance;
-}
-/* Too narrow for most names: the face alone says whose skin it is. */
-@container (max-width: 63.98px) {
-  .wiki-pass-slice-name {
-    display: none;
-  }
 }

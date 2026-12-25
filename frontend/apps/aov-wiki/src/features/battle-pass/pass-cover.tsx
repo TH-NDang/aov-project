@@ -32,8 +32,8 @@ export function coverPictures(pass: BattlePass<SkinEntry>, heroes: Map<string, P
 
 /**
  * A pass in pictures: leaning slices side by side, the most valuable prize first and widest, each with its hero's face
- * and name at its foot. A slice too narrow for the name keeps the face alone. It fills the frame it is put in, and the
- * words beside it say the same, so readers of the screen skip it.
+ * and name at its foot. It fills the frame it is put in, and the words beside it say the same, so readers of the screen
+ * skip it.
  */
 export function PassCover({ pictures, frameWidth }: { pictures: readonly CoverPicture[]; frameWidth: number }) {
   return (
