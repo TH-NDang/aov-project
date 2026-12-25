@@ -117,11 +117,13 @@ export interface BattlePassMetaSource {
   theme: string | null
   /** Its days, or the month of its first video, as the page writes them. */
   when: string | null
+  /** The hero its highest level gave, for a pass led by a hero instead of a skin. */
+  hero?: string | null
   /** Its most valuable skins, the finest first. */
   skins: readonly { name: string; heroName: string }[]
   /** The earlier passes whose skins it offered again, when it had none of its own. */
   again?: { from: number; to: number } | null
-  /** The artwork of its finest skin. */
+  /** The artwork of the hero that leads it, or of its finest skin. */
   art: { media: MediaLike | null | undefined; alt: string } | null
   /** The day it opened, or when its first video went up. */
   opened?: string | null
@@ -616,7 +618,7 @@ function passSkinNames(skins: BattlePassMetaSource["skins"]) {
   return [...heroes].map(([name, wearers]) => `${name} (${wearers.join(", ")})`).join(", ")
 }
 
-/** One battle pass at its own address, shown with the artwork of its finest skin. */
+/** One battle pass at its own address, shown with the artwork of its most valuable prize. */
 export function battlePassMeta(pass: BattlePassMetaSource, locale: string): PageMeta {
   const name = `${pick(locale, ...SECTIONS.battlePass.name)} ${pass.number}`
   const themed = (words: string) => (pass.theme ? `${words}: ${pass.theme}` : words)
@@ -629,12 +631,13 @@ export function battlePassMeta(pass: BattlePassMetaSource, locale: string): Page
         `Pick again the skins of passes ${pass.again.from}–${pass.again.to}: ${names}.`,
       )
     : names && pick(locale, `Trang phục: ${names}.`, `Skins: ${names}.`)
+  const hero = pass.hero && pick(locale, `Tướng ${pass.hero}.`, `Hero ${pass.hero}.`)
   const rest = pick(locale, "Quà theo cấp, vòng quay và video.", "Rewards by level, the wheel and videos.")
   const path = `/battle-pass/${pass.number}`
   return {
     title: titled(themed(pick(locale, `${name} ${GAME.short[0]}`, `${GAME.short[1]} ${name}`))),
     heading,
-    description: clampDescription([pass.when && `${pass.when}.`, held, rest].filter(Boolean).join(" ")),
+    description: clampDescription([pass.when && `${pass.when}.`, hero, held, rest].filter(Boolean).join(" ")),
     path,
     locale,
     image: (pass.art && pageImage(pass.art.media, pass.art.alt)) ?? defaultImage(locale),

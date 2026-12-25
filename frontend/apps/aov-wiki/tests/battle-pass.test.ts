@@ -6,10 +6,12 @@ import {
   passNameOf,
   passNumberOf,
   passOpenMonth,
+  passLeadHero,
   passShowcase,
   passVideoKind,
   passYear,
   readBattlePasses,
+  shownSkins,
   titleCase,
   type PassSkin,
 } from "../src/lib/battle-pass.ts"
@@ -273,7 +275,29 @@ test("a pass is shown by its highest reward first, then its lower ones and its o
     [other, low, high],
     [season(95, { rewards: [reward(1, low), reward(60, high)] })],
   )
-  assert.deepEqual(passShowcase(passes[0]!), [high, low, other])
+  assert.deepEqual(shownSkins(passShowcase(passes[0]!)), [high, low, other])
+})
+
+test("a hero leads the pass whose highest level gave one, ahead of the skins below it", () => {
+  const low = skin("arthur", "Low")
+  const { passes } = readBattlePasses([], [low], [season(2, { rewards: [reward(1, low), [60, "hero:riktor"]] })])
+  assert.deepEqual(passShowcase(passes[0]!), [
+    { kind: "hero", heroCode: "riktor" },
+    { kind: "skin", skin: low },
+  ])
+  assert.equal(passLeadHero(passes[0]!), "riktor")
+})
+
+test("a hero given below the highest level stays out of what stands for a pass", () => {
+  const low = skin("hayate", "Low")
+  const high = skin("omen", "High")
+  const { passes } = readBattlePasses(
+    [],
+    [low, high],
+    [season(5, { rewards: [reward(1, low), [30, "hero:hayate"], reward(60, high)] })],
+  )
+  assert.deepEqual(shownSkins(passShowcase(passes[0]!)), [high, low])
+  assert.equal(passLeadHero(passes[0]!), null)
 })
 
 test("a pass that offered earlier skins again lists them by level, the highest level and the newest pass first", () => {
@@ -315,7 +339,7 @@ test("a pass that offered earlier skins again lists them by level, the highest l
       },
     ],
   })
-  assert.deepEqual(passShowcase(pass), [high64, high63, low64, low63])
+  assert.deepEqual(shownSkins(passShowcase(pass)), [high64, high63, low64, low63])
   assert.deepEqual(pass.skins, [], "the skins stay those of the passes that gave them first")
 })
 

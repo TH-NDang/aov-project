@@ -203,6 +203,10 @@ test("skins of a pass that share a name name it once, with each hero", () => {
   )
 })
 
+test("a pass led by a hero names the hero before its skins", () => {
+  assert.match(battlePassMeta({ ...pass, hero: "Richter" }, "vi-VN").description, /2026\. Tướng Richter\. Trang phục: /)
+})
+
 test("a pass that repeats earlier ones says whose skins it offered", () => {
   const meta = battlePassMeta({ ...pass, again: { from: 73, to: 83 } }, "vi-VN")
   assert.match(meta.description, /Chọn lại trang phục của Sổ sứ mệnh 73–83: Nữ Hoàng Bất Bại \(Astrid\)/)

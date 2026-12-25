@@ -97,7 +97,7 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
 - Trang tĩnh của tướng có mô tả mọi kỹ năng và bản lên đồ đầu tiên của từng nguồn, kèm liên kết tới trang bị.
 - Ảnh xem trước mặc định là `public/images/og-default.jpg` (1200×630). Trang có ảnh riêng thì dùng ảnh đó.
 - Mỗi Sổ sứ mệnh có trang riêng `/vi/so-su-menh/<số>` với tên sổ, ngày, các trang phục kèm tướng và ảnh của trang phục giá
-  trị nhất (`battlePassMeta`, dữ liệu qua `passMetaSource` trong `src/lib/battle-pass-meta.ts`). Nút chia sẻ cạnh tên sổ luôn
+  trị nhất, hoặc của tướng khi cấp cao nhất tặng tướng (`battlePassMeta`, dữ liệu qua `passMetaSource` trong `src/lib/battle-pass-meta.ts`). Nút chia sẻ cạnh tên sổ luôn
   đưa địa chỉ này, kể cả khi đang mở `/vi/so-su-menh`.
 - Link tới một build có xem trước riêng: service `share-cards` (`scripts/share-server.mts`, ADR-066) thay thẻ mô tả của trang
   Build bằng tên từng món và vẽ ảnh `/share/build/<ngôn ngữ>/<tướng>.jpg`. Chữ và luật đọc build nằm ở

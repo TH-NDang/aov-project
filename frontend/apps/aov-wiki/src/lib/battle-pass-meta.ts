@@ -1,5 +1,5 @@
 import { localeText } from "@aov/ui/lib/locale-text"
-import { passDays, passMonth, passShowcase, type BattlePass, type PassSkin } from "./battle-pass.ts"
+import { passDays, passMonth, passShowcase, shownSkins, type BattlePass, type PassSkin } from "./battle-pass.ts"
 import { PASS_NAMES } from "./battle-pass-seasons.ts"
 import type { BattlePassMetaSource, MediaLike } from "./seo/page-meta.ts"
 
@@ -9,6 +9,12 @@ const NAMED_SKINS = 4
 /** A pass's skin with what a link to the pass shows of it. */
 export interface PassMetaSkin extends PassSkin {
   heroName: string
+  art?: MediaLike | null
+}
+
+/** The hero that leads a pass (`passLeadHero`) with what a link to the pass shows of it. */
+export interface PassMetaHero {
+  name: string
   art?: MediaLike | null
 }
 
@@ -22,18 +28,27 @@ export function passTheme(pass: Pick<BattlePass, "number" | "name">, locale: str
 export const passTitle = (pass: Pick<BattlePass, "number" | "name">, locale: string) =>
   passTheme(pass, locale) ?? localeText(locale)(`Sổ sứ mệnh ${pass.number}`, `Battle Pass ${pass.number}`)
 
-/** What a link to a pass says of it, for the page's head and its static page. */
-export function passMetaSource(pass: BattlePass<PassMetaSkin>, locale: string): BattlePassMetaSource {
+/** What a link to a pass says of it, for the page's head and its static page; `lead` is the hero that leads it, if any. */
+export function passMetaSource(
+  pass: BattlePass<PassMetaSkin>,
+  locale: string,
+  lead?: PassMetaHero | null,
+): BattlePassMetaSource {
   const { season, firstAt } = pass
-  const skins = passShowcase(pass)
+  const skins = shownSkins(passShowcase(pass))
   const pictured = skins.find((skin) => skin.art?.currentVersion)
   return {
     number: pass.number,
     theme: passTheme(pass, locale),
     when: season ? passDays(season.from, season.to, locale) : firstAt ? passMonth(firstAt, locale) : null,
+    hero: lead?.name ?? null,
     skins: skins.slice(0, NAMED_SKINS).map(({ name, heroName }) => ({ name, heroName })),
     again: season?.again && !pass.skins.length ? { from: season.again.from, to: season.again.to } : null,
-    art: pictured ? { media: pictured.art, alt: `${pictured.name} — ${pictured.heroName}` } : null,
+    art: lead?.art?.currentVersion
+      ? { media: lead.art, alt: lead.name }
+      : pictured
+        ? { media: pictured.art, alt: `${pictured.name} — ${pictured.heroName}` }
+        : null,
     opened: season?.from ?? firstAt,
   }
 }

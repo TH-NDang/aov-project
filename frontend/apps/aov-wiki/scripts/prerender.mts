@@ -27,7 +27,7 @@ import {
   type PublishedPatch,
   type StaticPage,
 } from "../src/lib/seo/static-pages.ts"
-import { BATTLE_PASS_WORDS, readBattlePasses } from "../src/lib/battle-pass.ts"
+import { BATTLE_PASS_WORDS, passLeadHero, readBattlePasses } from "../src/lib/battle-pass.ts"
 import { passMetaSource, type PassMetaSkin } from "../src/lib/battle-pass-meta.ts"
 import { PASS_SEASONS } from "../src/lib/battle-pass-seasons.ts"
 import type { LibraryVideo } from "@aov/ui/lib/video-library"
@@ -255,7 +255,11 @@ export async function readPublishedCatalog(
     terms,
     patches,
     modes,
-    battlePasses: readBattlePasses(passVideos, skins, PASS_SEASONS).passes.map((pass) => passMetaSource(pass, locale)),
+    battlePasses: readBattlePasses(passVideos, skins, PASS_SEASONS).passes.map((pass) => {
+      const code = passLeadHero(pass)
+      const lead = heroes.find((hero) => hero.code === code)
+      return passMetaSource(pass, locale, lead && { name: lead.name, art: lead.media?.SPLASH ?? lead.media?.PORTRAIT })
+    }),
     warehouse: {
       items,
       enchantments,

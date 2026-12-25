@@ -7,11 +7,13 @@ import { WikiImage } from "../../components/wiki-image"
 import { WikiShareButton } from "../../components/wiki-share-button"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { passDays, passMonth, passShowcase, type BattlePass } from "../../lib/battle-pass"
+import { passDays, passMonth, passShowcase, shownSkins, type BattlePass } from "../../lib/battle-pass"
 import { passTitle } from "../../lib/battle-pass-meta"
 import { PASS_NOTES } from "../../lib/battle-pass-seasons"
+import type { HeroListItem } from "../../lib/hero-api"
 import type { SkinEntry } from "../../lib/skin-api"
 import { PassPeek, type PeekHero } from "./prize-peek"
+import type { LeadHero } from "./use-lead-hero"
 import { usePassLink } from "./use-pass-link"
 import "./pass-stage-head.css"
 
@@ -49,25 +51,44 @@ function PassStep({
   )
 }
 
+/** A hero's face, then a name over a quieter line: what the head's picture shows. */
+function SceneWords({ face, name, under }: { face?: string; name: string; under: string }) {
+  return (
+    <>
+      {face && (
+        <WikiImage className="wiki-pass-scene-prize-face" frameWidth={32} src={face} alt="" placeholder={false} />
+      )}
+      <span>
+        <strong>{name}</strong>
+        <small>{under}</small>
+      </span>
+    </>
+  )
+}
+
 /** Whose skin the head's picture shows, at the picture's corner; it opens the skin large. */
 function SceneSkin({ skin, onOpen }: { skin: SkinEntry; onOpen: () => void }) {
   const text = useWikiText()
-  const face = skin.heroHead?.currentVersion?.url
   return (
     <button
       type="button"
-      className="wiki-pass-scene-skin"
+      className="wiki-pass-scene-prize"
       aria-label={`${text("Xem", "View")} ${skin.name} — ${skin.heroName}`}
       onClick={onOpen}
     >
-      {face && (
-        <WikiImage className="wiki-pass-scene-skin-face" frameWidth={32} src={face} alt="" placeholder={false} />
-      )}
-      <span>
-        <strong>{skin.name}</strong>
-        <small>{skin.heroName}</small>
-      </span>
+      <SceneWords face={skin.heroHead?.currentVersion?.url} name={skin.name} under={skin.heroName} />
     </button>
+  )
+}
+
+/** The hero the head's picture shows, for a pass led by a hero; it leads to the hero's page. */
+function SceneHero({ hero }: { hero: HeroListItem }) {
+  const { href } = useWikiContext()
+  const text = useWikiText()
+  return (
+    <Link className="wiki-pass-scene-prize" to={href(`/hero/${hero.code}`)}>
+      <SceneWords face={hero.head?.currentVersion?.url} name={hero.name} under={text("Tướng", "Hero")} />
+    </Link>
   )
 }
 
@@ -98,34 +119,39 @@ function passTime(
 }
 
 /**
- * The head of the pass being read, over the artwork of its most valuable skin: the steps to the passes before and
- * after, its number on a plate, its theme with the share button beside it, its days, a word on what set it apart, and
- * whose skin the artwork shows.
+ * The head of the pass being read, over the artwork of its most valuable prize, a skin or the hero that leads it: the
+ * steps to the passes before and after, its number on a plate, its theme with the share button beside it, its days, a
+ * word on what set it apart, and whose artwork it is.
  */
 export function PassStageHead({
   pass,
   older,
   newer,
   peeks,
+  lead,
   onOpenSkin,
 }: {
   pass: BattlePass<SkinEntry>
   older?: BattlePass<SkinEntry>
   newer?: BattlePass<SkinEntry>
   peeks: Map<string, PeekHero>
+  lead: LeadHero
   onOpenSkin: (skin: SkinEntry, row: readonly SkinEntry[]) => void
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
   const wide = usePageLayout() === "wide"
-  const link = usePassLink(pass)
+  const link = usePassLink(pass, lead)
   const showcase = passShowcase(pass)
-  const pictured = showcase.find((skin) => skin.art?.currentVersion)
-  const scene = pictured?.art?.currentVersion?.url
+  const skins = shownSkins(showcase)
+  // A hero without wide artwork leaves the picture to the finest skin; until that is known the picture's place is kept.
+  const leadHero = lead.art?.currentVersion ? lead.hero : undefined
+  const pictured = leadHero || lead.pending ? undefined : skins.find((skin) => skin.art?.currentVersion)
+  const scene = (leadHero ? lead.art : pictured?.art)?.currentVersion?.url
   const note = PASS_NOTES[pass.number]
   const name = text("Sổ sứ mệnh", "Battle Pass")
   return (
-    <header className="wiki-pass-stage-head" data-scene={scene ? "" : undefined}>
+    <header className="wiki-pass-stage-head" data-scene={scene || lead.pending ? "" : undefined}>
       {scene && (
         <div className="wiki-pass-scene" aria-hidden="true">
           <WikiImage key={scene} frameWidth={768} src={scene} alt="" placeholder={false} />
@@ -156,7 +182,8 @@ export function PassStageHead({
           </p>
         )}
       </div>
-      {pictured && <SceneSkin skin={pictured} onOpen={() => onOpenSkin(pictured, showcase)} />}
+      {leadHero && <SceneHero hero={leadHero} />}
+      {pictured && <SceneSkin skin={pictured} onOpen={() => onOpenSkin(pictured, skins)} />}
     </header>
   )
 }

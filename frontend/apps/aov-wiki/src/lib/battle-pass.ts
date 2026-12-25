@@ -104,6 +104,9 @@ export type PassPrize<Skin extends PassSkin = PassSkin> =
   | { kind: "hero"; heroCode: string }
   | { kind: "missing"; heroCode: string; name: string }
 
+/** A prize the Wiki has pictures of, so it can stand for its pass. */
+export type PassShown<Skin extends PassSkin = PassSkin> = Exclude<PassPrize<Skin>, { kind: "missing" }>
+
 /** What a pass held, from the season lists. */
 export interface PassSeason<Skin extends PassSkin = PassSkin> {
   /** First and last day, yyyy-mm-dd, VN days. */
@@ -527,17 +530,32 @@ export function readBattlePasses<Skin extends PassSkin>(
 }
 
 /**
- * The skins that stand for a pass where there is room for a few, the most valuable first: its rewards from the highest
- * level down, the one a pass is bought for ahead of the rest, then its other skins. A pass that only offered earlier
- * passes' skins again shows those, the highest level's first and the newest pass's first in a level.
+ * What stands for a pass where there is room for a few prizes, the most valuable first: its skins from the highest
+ * level down, the one a pass is bought for ahead of the rest, then its other skins. A hero leads them when the highest
+ * level gave a hero (pass 2); one given at a lower level stays out, since skins are what a pass is about. A pass that
+ * only offered earlier passes' skins again shows those, the highest level's first and the newest pass's first in a
+ * level.
  */
-export function passShowcase<Skin extends PassSkin>(pass: Pick<BattlePass<Skin>, "season" | "skins">): Skin[] {
-  const rewards = [...(pass.season?.rewards ?? [])]
-    .sort((a, b) => b.level - a.level)
-    .flatMap(({ prize }) => (prize.kind === "skin" ? [prize.skin] : []))
-  const own = [...new Set([...rewards, ...pass.skins])]
+export function passShowcase<Skin extends PassSkin>(
+  pass: Pick<BattlePass<Skin>, "season" | "skins">,
+): PassShown<Skin>[] {
+  const asPrize = (skin: Skin) => ({ kind: "skin" as const, skin })
+  const rewards = [...(pass.season?.rewards ?? [])].sort((a, b) => b.level - a.level).map(({ prize }) => prize)
+  const lead = rewards[0]?.kind === "hero" ? [rewards[0]] : []
+  const skins = new Set([...rewards.flatMap((prize) => (prize.kind === "skin" ? [prize.skin] : [])), ...pass.skins])
+  const own = [...lead, ...[...skins].map(asPrize)]
   if (own.length) return own
-  return (pass.season?.again?.levels ?? []).flatMap(({ skins }) => skins.map(({ skin }) => skin))
+  return (pass.season?.again?.levels ?? []).flatMap((row) => row.skins.map(({ skin }) => asPrize(skin)))
+}
+
+/** The skins among what stands for a pass, for the skin viewer to step through and for words that name them. */
+export const shownSkins = <Skin extends PassSkin>(shown: readonly PassShown<Skin>[]) =>
+  shown.flatMap((prize) => (prize.kind === "skin" ? [prize.skin] : []))
+
+/** The code of the hero that leads a pass's showcase; null when a skin does. */
+export function passLeadHero(pass: Pick<BattlePass, "season" | "skins">): string | null {
+  const lead = passShowcase(pass)[0]
+  return lead?.kind === "hero" ? lead.heroCode : null
 }
 
 const byTime = (a: LibraryVideo, b: LibraryVideo) => Date.parse(a.publishedAt) - Date.parse(b.publishedAt)

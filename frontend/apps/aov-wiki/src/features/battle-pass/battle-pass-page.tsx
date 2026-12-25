@@ -21,6 +21,7 @@ import { skinCatalogQuery, type SkinEntry } from "../../lib/skin-api"
 import { PassIndex } from "./pass-index"
 import { PassStage } from "./pass-stage"
 import { usePeekHeroes } from "./prize-peek"
+import { useLeadHero } from "./use-lead-hero"
 import "./battle-pass-page.css"
 
 const NO_VIDEOS: LibraryVideo[] = []
@@ -70,6 +71,8 @@ export function BattlePassPage() {
   const pass = book.passes[index]
   const newer = book.passes[index - 1]
   const older = book.passes[index + 1]
+  // Before the skins arrive a pass knows only the heroes among its rewards, so any of them would look like its lead.
+  const lead = useLeadHero(ready ? pass : undefined)
 
   // The bare address is the section's page and the layout describes it; a pass's own address describes that pass.
   usePageHead(
@@ -77,7 +80,10 @@ export function BattlePassPage() {
       ? null
       : found < 0
         ? notFoundMeta(scope.locale, `/battle-pass/${encodeURIComponent(named)}`, "battlePass")
-        : battlePassMeta(passMetaSource(pass, scope.locale), scope.locale),
+        : battlePassMeta(
+            passMetaSource(pass, scope.locale, lead.hero && { name: lead.hero.name, art: lead.art }),
+            scope.locale,
+          ),
   )
 
   // The theater plays the list a video was opened from: the pass on the stage, the general videos, or the pass a link
@@ -128,6 +134,7 @@ export function BattlePassPage() {
             newer={newer}
             faces={faces}
             peeks={peeks}
+            lead={lead}
             onOpenSkin={openSkin}
             onOpenVideo={(video) => watch.open(video.id)}
             onOpenShort={(video) => short.open(video.id)}

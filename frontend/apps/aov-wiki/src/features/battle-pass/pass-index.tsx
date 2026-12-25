@@ -6,6 +6,7 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import {
   PASS_VIDEO_KINDS,
+  passLeadHero,
   passMonth,
   passOpenMonth,
   passVideoKindName,
@@ -41,10 +42,15 @@ function byYear(passes: readonly BattlePass<SkinEntry>[]): YearRow[] {
 const headingOf = (key: string) => document.getElementById(`wiki-pass-year-${key}`)
 
 /**
- * What a pass holds, in one line: its reward skins by name, the most valuable first as its cover shows them, the
- * earlier passes it offered the skins of again, or the kinds of its videos.
+ * What a pass holds, in one line: its reward skins by name, the most valuable first as its cover shows them, after the
+ * hero that leads it if one does, the earlier passes it offered the skins of again, or the kinds of its videos.
  */
-function insideOf(pass: BattlePass<SkinEntry>, locale: string, text: ReturnType<typeof useWikiText>) {
+function insideOf(
+  pass: BattlePass<SkinEntry>,
+  heroes: Map<string, PeekHero>,
+  locale: string,
+  text: ReturnType<typeof useWikiText>,
+) {
   const again = pass.season?.again
   if (again && !pass.skins.length)
     return text(
@@ -56,6 +62,9 @@ function insideOf(pass: BattlePass<SkinEntry>, locale: string, text: ReturnType<
     .reverse()
   // Skins of one theme share a name (the three rewards of pass 96): each name once.
   const names = [...new Set(rewardNames.length ? rewardNames : pass.skins.map((skin) => skin.name))]
+  const code = passLeadHero(pass)
+  const hero = code && heroes.get(code)?.hero.name
+  if (hero) names.unshift(text(`Tướng ${hero}`, `Hero ${hero}`))
   if (names.length) return names.join(", ")
   return PASS_VIDEO_KINDS.filter((kind) => kind !== "other" && pass.videos.some((row) => row.kind === kind))
     .map((kind) => passVideoKindName(kind, locale))
@@ -83,7 +92,7 @@ function PassCard({
   const pictures = coverPictures(pass, heroes)
   const lead = pass.videos[0]?.video ?? pass.shorts[0]
   const count = pass.videos.length + pass.shorts.length
-  const inside = insideOf(pass, locale, text)
+  const inside = insideOf(pass, heroes, locale, text)
   const month = pass.season
     ? passOpenMonth(pass.season.from, locale)
     : pass.firstAt

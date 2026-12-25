@@ -11,6 +11,7 @@ import { PassRail } from "./pass-rail"
 import { PassStageHead } from "./pass-stage-head"
 import type { PeekHero } from "./prize-peek"
 import { RewardCard, type Reward } from "./reward-card"
+import type { LeadHero } from "./use-lead-hero"
 import "./pass-stage.css"
 
 /** The pass's rewards: its season's rewards by level, then any labelled skin the lists leave out. */
@@ -32,6 +33,7 @@ export function PassStage({
   newer,
   faces,
   peeks,
+  lead: leadHero,
   onOpenSkin,
   onOpenVideo,
   onOpenShort,
@@ -41,6 +43,7 @@ export function PassStage({
   newer?: BattlePass<SkinEntry>
   faces: Map<string, HeroFace>
   peeks: Map<string, PeekHero>
+  lead: LeadHero
   onOpenSkin: (skin: SkinEntry, row: readonly SkinEntry[]) => void
   onOpenVideo: (video: LibraryVideo) => void
   onOpenShort: (video: LibraryVideo) => void
@@ -53,7 +56,7 @@ export function PassStage({
 
   return (
     <section className="wiki-pass-stage" aria-labelledby="wiki-pass-stage-title" data-pass={pass.number}>
-      <PassStageHead pass={pass} older={older} newer={newer} peeks={peeks} onOpenSkin={onOpenSkin} />
+      <PassStageHead pass={pass} older={older} newer={newer} peeks={peeks} lead={leadHero} onOpenSkin={onOpenSkin} />
 
       {(rewards.length > 0 || lead) && (
         <div className="wiki-pass-stage-body" data-lead={lead && rewards.length ? "video" : undefined}>

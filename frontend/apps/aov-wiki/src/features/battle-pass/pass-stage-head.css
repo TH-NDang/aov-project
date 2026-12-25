@@ -1,7 +1,7 @@
 /*
- * The head of the pass being read (pass-stage-head.tsx): the artwork of its most valuable skin, whole and at its own
+ * The head of the pass being read (pass-stage-head.tsx): the artwork of its most valuable prize, whole and at its own
  * scale, with the number plate, the theme and the days at its foot, the steps to the passes beside it on top, and whose
- * skin it is at the lower corner.
+ * artwork it is at the lower corner.
  */
 .wiki-pass-stage-head {
   position: relative;
@@ -136,8 +136,8 @@ span.wiki-pass-step {
   padding: 0;
 }
 
-/* Whose skin the artwork shows: a small dark plate at the picture's corner. */
-.wiki-pass-scene-skin {
+/* Whose skin the artwork shows, or which hero: a small dark plate at the picture's corner. */
+.wiki-pass-scene-prize {
   display: flex;
   grid-area: 1 / 3;
   align-self: end;
@@ -151,33 +151,34 @@ span.wiki-pass-step {
   background: color-mix(in srgb, var(--aov-bg) 72%, transparent);
   color: var(--aov-text);
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
-.wiki-pass-scene-skin:hover,
-.wiki-pass-scene-skin:focus-visible {
+.wiki-pass-scene-prize:hover,
+.wiki-pass-scene-prize:focus-visible {
   border-color: var(--wiki-edge-bright);
 }
-.wiki-pass-scene-skin-face {
+.wiki-pass-scene-prize-face {
   width: 32px;
   height: 32px;
   flex: none;
   overflow: hidden;
   border-radius: 50%;
 }
-.wiki-pass-scene-skin > span:last-child {
+.wiki-pass-scene-prize > span:last-child {
   display: grid;
   min-width: 0;
 }
-.wiki-pass-scene-skin strong,
-.wiki-pass-scene-skin small {
+.wiki-pass-scene-prize strong,
+.wiki-pass-scene-prize small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.wiki-pass-scene-skin strong {
+.wiki-pass-scene-prize strong {
   font: 600 0.8125rem/1.0625rem var(--wiki-font-reading);
 }
-.wiki-pass-scene-skin small {
+.wiki-pass-scene-prize small {
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
 }
@@ -248,11 +249,11 @@ span.wiki-pass-step {
     justify-content: space-between;
     gap: 8px;
   }
-  .wiki-pass-scene-skin {
+  .wiki-pass-scene-prize {
     grid-area: 1 / 1 / auto / -1;
     max-width: 62%;
   }
-  .wiki-pass-scene-skin-face {
+  .wiki-pass-scene-prize-face {
     width: 28px;
     height: 28px;
   }
