@@ -8,6 +8,7 @@ import {
   movePathStep,
   pathCosts,
   pathGoals,
+  pathLinks,
   readBuildPath,
   recipeUnits,
   removePathStep,
@@ -138,4 +139,32 @@ test("a reader's own path follows the build as its items change", () => {
   // What is left is the usual path again.
   assert.equal(carry(slots("hermes", "claw")), "boots,twin")
   assert.equal(carry(slots("hermes")), null)
+})
+
+test("an item's lower steps can go while a middle one stays and waits for another item", () => {
+  const items = slots("storm", "nomad")
+  let steps = readBuildPath(null, items, itemOf)
+  assert.deepEqual(codes(steps), ["machete", "gale", "storm", "boots", "nomad"])
+  steps = removePathStep(steps, codes(steps).indexOf("machete"), itemOf)
+  steps = removePathStep(steps, codes(steps).indexOf("boots"), itemOf)
+  steps = movePathStep(steps, codes(steps).indexOf("nomad"), 1, itemOf)
+  assert.deepEqual(codes(steps), ["gale", "nomad", "storm"])
+  assert.deepEqual(pathCosts(steps, itemOf), [700, 700, 1300])
+  const kept = writeBuildPath(steps, items, itemOf)
+  assert.deepEqual(kept, { items: slots("nomad", "storm"), path: "gale" })
+  assert.deepEqual(codes(readBuildPath(kept.path, kept.items, itemOf)), ["gale", "nomad", "storm"])
+})
+
+test("a part's line leads to what it is built into next, in a lane no other line runs in", () => {
+  const items = slots("storm", "nomad", "fenrir")
+  const steps = readBuildPath("machete.boots.gale,,long.long", items, itemOf)
+  assert.deepEqual(codes(steps), ["machete", "boots", "gale", "storm", "nomad", "long", "long", "fenrir"])
+  const links = pathLinks(steps, itemOf).sort((a, b) => a.into - b.into)
+  assert.deepEqual(links, [
+    { into: 2, parts: [0], lane: 0 },
+    { into: 3, parts: [2], lane: 0 },
+    { into: 4, parts: [1], lane: 1 },
+    { into: 7, parts: [5, 6], lane: 0 },
+  ])
+  assert.deepEqual(pathLinks(readBuildPath("-", items, itemOf), itemOf), [])
 })

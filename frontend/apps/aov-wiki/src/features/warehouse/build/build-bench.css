@@ -66,10 +66,6 @@
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
 }
-/* The choices of an enchantment open clear of the bars at the foot of the screen. */
-.wiki-build-panel[data-part="enchantments"] {
-  --esb-foot: calc(16px + var(--wiki-floating-button-space, 0px) + var(--phone-dock-space, 0px));
-}
 /* The stats stay beside the shop as it scrolls, and scroll by themselves when a small screen cannot hold them. */
 .wiki-build-bench-stats {
   position: sticky;

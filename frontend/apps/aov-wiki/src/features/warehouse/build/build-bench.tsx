@@ -132,8 +132,7 @@ export function BuildBench({
           id={BUILD_PANEL_ID}
           className="wiki-build-panel"
           data-part={part}
-          // The cards of these two open outward, clear of most of the other choices.
-          data-peek-group={part === "enchantments" || part === "spell" ? "" : undefined}
+          data-peek-group={part === "spell" ? "" : undefined}
           aria-label={text(...PART_NAMES[part])}
         >
           {part === "items" ? (

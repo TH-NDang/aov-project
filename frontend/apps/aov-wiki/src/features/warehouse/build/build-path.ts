@@ -84,6 +84,37 @@ export function pathGoals(steps: readonly PathStep[], itemOf: PathItemOf) {
   return steps.map((_, at) => goal(at))
 }
 
+/** What a step is built from of the steps before it, and the lane beside the path its line runs in. */
+export interface PathLink {
+  /** The step that is built. */
+  into: number
+  /** The steps it takes, from the first bought on. */
+  parts: number[]
+  /** 0 is the lane next to the pictures. */
+  lane: number
+}
+
+/**
+ * The lines from parts to what they become. Two lines that run past each other take lanes of their own, the shorter one
+ * the inner lane; a part that is itself built from another carries the line on in the same lane.
+ */
+export function pathLinks(steps: readonly PathStep[], itemOf: PathItemOf): PathLink[] {
+  const into = goesInto(steps, itemOf)
+  const links = steps.flatMap((_, at) => {
+    const parts = into.flatMap((to, from) => (to === at ? [from] : []))
+    return parts.length ? [{ into: at, parts, start: parts[0]! }] : []
+  })
+  links.sort((a, b) => a.into - a.start - (b.into - b.start))
+  const placed: (PathLink & { start: number })[] = []
+  for (const link of links) {
+    const beside = placed.filter((other) => other.start < link.into && link.start < other.into)
+    let lane = 0
+    while (beside.some((other) => other.lane === lane)) lane++
+    placed.push({ ...link, lane })
+  }
+  return placed.map(({ into: at, parts, lane }) => ({ into: at, parts, lane }))
+}
+
 /** The gold each step still costs, with what the bag holds taken off its price. */
 export function pathCosts(steps: readonly PathStep[], itemOf: PathItemOf) {
   const price = (step: PathStep) => itemOf(step.code)?.price ?? 0

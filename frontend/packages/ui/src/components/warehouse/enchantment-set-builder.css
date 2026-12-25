@@ -140,26 +140,6 @@
   background: color-mix(in srgb, #000 55%, transparent);
   box-shadow: inset 0 0 12px #000;
 }
-/* An empty place that waits for its first enchantment. */
-.esb-plus {
-  width: 18px;
-  height: 18px;
-  background:
-    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
-    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
-  color: color-mix(in srgb, var(--aov-text, #eee) 60%, transparent);
-}
-.esb[data-blank] .esb-node-art > :not(.esb-plus) {
-  opacity: 0.5;
-}
-.esb[data-blank] .esb-line {
-  opacity: 0.45;
-  box-shadow: none;
-}
-/* The page reads the pieces itself, so the stage takes the whole width. */
-.esb[data-bare] {
-  grid-template-columns: minmax(0, 1fr);
-}
 /* The tier in Roman numerals on a small tab under the spot, as the game marks it. */
 .esb-tier {
   position: absolute;
@@ -198,8 +178,6 @@
     color-mix(in srgb, var(--esb-well) 94%, transparent) 70%
   );
   box-shadow: 0 10px 30px -10px #000;
-  /* A page with a bar over the foot of the screen says how much room that takes. */
-  scroll-margin-block: 0 var(--esb-foot, 0px);
   animation: esb-arc-in 160ms ease-out;
 }
 .esb-spot[data-edge="end"] > .esb-arc {
