@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamHead } from "../../../components/stream-head"
+import { postMeta } from "../../../lib/seo/page-meta"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShell } from "../../../components/stream-shell"
 import { ApiError } from "../../../lib/api-client"
@@ -24,7 +25,7 @@ import "./community-post-page.css"
  */
 export function CommunityPostPage() {
   const { id = "" } = useParams()
-  const { text } = useStreamLocale()
+  const { text, languageTag } = useStreamLocale()
   const session = useCommunitySession()
   const signedIn = session.status === "authenticated"
   const compact = usePageLayout() === "compact"
@@ -37,10 +38,13 @@ export function CommunityPostPage() {
     retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 2,
   })
   const back = () => (hasPageBefore() ? navigate(-1) : navigate("/"))
-  const title = item.data?.post.title || item.data?.post.authorName
   return (
     <StreamShell>
-      <StreamHead title={title ? `${title} — AOV Stream` : text("Bài viết — AOV Stream", "Post — AOV Stream")} />
+      {item.data ? (
+        <StreamHead {...postMeta(item.data, languageTag)} />
+      ) : (
+        <StreamHead title={text("Bài viết — AOV Stream", "Post — AOV Stream")} />
+      )}
       <div className="cp-container">
         <div className="cp-post-page">
           {item.isPending ? (

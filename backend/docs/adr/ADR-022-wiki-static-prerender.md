@@ -249,3 +249,34 @@ tiêu đề không có ngày, còn `/updates/test-server` không có trang tĩnh
 tĩnh, danh sách thay đổi, thứ tự trang "Ghi chú cập nhật", trang máy chủ thử nghiệm (có bản và trống), sitemap, và chạy script
 thật với API giả để đếm request: 5 request đánh dấu, chỉ 30 bản mới nhất, chỉ mảng có thay đổi, không đọc ghi chú cho trang
 tiếng Anh không được lập chỉ mục. Chưa chạy với API thật của `athahub.com`.
+
+## Bổ sung 18/12/2026: vỏ app có thẻ xem trước
+
+Địa chỉ chưa có trang tĩnh (Video, Sổ sứ mệnh, Bản đồ, trang mới xuất bản giữa hai lần chạy, địa chỉ không tồn tại) nhận
+`200.html`, trước đây chỉ có mô tả: chia sẻ liên kết ra thẻ không có tiêu đề riêng và không có ảnh. Từ nay `seo-shell.mts` ghi vào
+`200.html` lúc build tiêu đề, mô tả và ảnh `/images/og-default.jpg` của Wiki bằng chính `headTags` (`shellMeta` trong
+`page-meta.ts`). `200.html` vẫn `noindex` và không có canonical hay `og:url`: nó đứng thay cho nhiều địa chỉ, nên ứng dụng chia
+sẻ giữ địa chỉ đã được chia sẻ. `index.html` nhận cùng các thẻ, không `noindex` khi có địa chỉ công khai; trang chủ do prerender
+ghi vẫn thay nó như trước. Stream làm tương tự (ADR-062, bổ sung cùng ngày).
+
+Cùng ngày, các trang trước đây rơi về `200.html` có trang tĩnh riêng, và thẻ xem trước của trang tĩnh rõ hơn:
+
+1. Video (`/vi/video`) và Sổ sứ mệnh (`/vi/so-su-menh`) có trang tĩnh với tên, mô tả và ảnh mặc định của mục, được lập chỉ mục.
+   Nội dung của hai trang đọc từ kênh chính thức lúc chạy nên trang tĩnh chỉ ghi mô tả. Link mở một video (`?watch=`) và trang
+   của một mùa (`/so-su-menh/95`) vẫn dùng thẻ của mục.
+2. Bản đồ của mỗi chế độ có bản đồ đã xuất bản (`hasMap` trong `GET /game-modes`) có trang tĩnh, đọc thêm
+   `GET /game-modes/{code}/map` (không theo vùng hay ngôn ngữ, một request mỗi bản đồ mỗi ngôn ngữ). Ảnh xem trước là ảnh nền
+   của bản đồ, mô tả là phần tóm tắt nếu có. `/map` dẫn tới bản đồ đầu tiên như app.
+3. Trang Build của từng tướng (`/vi/kho/build/airi`, mỗi dạng một trang với tướng có nhiều dạng) có trang tĩnh với tiêu đề
+   "Build Airi", build đề cử và liên kết về trang tướng. Trang này vẫn `noindex` và không vào sitemap như `buildMeta` đã quyết
+   định; trang tĩnh chỉ để link chia sẻ có thẻ đúng.
+4. Bản cập nhật có ghi chú thay đổi dùng ảnh nền (splash) của tướng thay đổi mạnh nhất làm ảnh xem trước; app
+   (`patch-detail-page.tsx`) ghi cùng ảnh đó vào head sau khi đọc xong tướng, dù đầu trang không còn vẽ ảnh nền. Bản cũ không
+   đọc ghi chú vẫn dùng ảnh mặc định.
+5. Trang tiếng Anh dùng `/images/og-default-en.jpg`: cùng thẻ mặc định nhưng dòng chữ là "Arena of Valor handbook". Cả hai
+   ảnh vẽ lúc build (ADR-067).
+6. Trang danh sách có tiêu đề thẻ kèm tên game ("Tướng Liên Quân Mobile", "Arena of Valor heroes") thay vì một chữ "Tướng":
+   ứng dụng chia sẻ chỉ hiện `og:title`, không có tên site đi kèm. Tiêu đề trang (`<title>`) không đổi.
+
+Chưa làm: mỗi video một địa chỉ riêng, trang riêng cho từng trang phục, và ảnh 1200×630 sinh riêng cho trang bị, phù hiệu, ngọc,
+phụ trợ (icon 100×100 dưới mức 200×200 của Facebook nên Messenger bỏ ảnh).

@@ -1,9 +1,27 @@
-import type { CommunityProfile, CompetitionView, PlayerContent, TeamContent } from "@aov/community-contracts"
+import type {
+  CommunityProfile,
+  CompetitionView,
+  FeedPost,
+  PlayerContent,
+  TeamContent,
+  TournamentContent,
+} from "@aov/community-contracts"
 import { personRoleLabels, profileKindLabels } from "@aov/community-contracts/pages"
-import type { LocaleText } from "@aov/ui/lib/locale-text"
+import { localeText, type LocaleText } from "@aov/ui/lib/locale-text"
+import { formatInZone, isValidTimeZone } from "@aov/ui/lib/time-zone"
+import { competitionMatchHref, type CompetitionMatch } from "../match-model.ts"
+import { matchRound, matchSides } from "../match-schedule.ts"
 import { CHANNELS_PATH, PEOPLE_PLACE, profileListPath, TEAMS_PATH } from "../people-lists.ts"
+import { videoEmbed, videoPoster } from "../post-media-model.ts"
 import { plainReferences } from "../reference-model.ts"
-import { pageSummary, STREAM_SITE_NAME, type StreamCrumb, type StreamPageMeta } from "../stream-head.ts"
+import {
+  pageSummary,
+  STREAM_SITE_NAME,
+  STREAM_SITE_TEXT,
+  type StreamCrumb,
+  type StreamPageMeta,
+  type StreamPicture,
+} from "../stream-head.ts"
 
 /*
  * What each public page of Stream says about itself, in the words of `say`. The app passes the reader's language and the
@@ -31,15 +49,22 @@ export const teamPath = (id: string) => `/teams/${encodeURIComponent(id)}`
 export const playerPath = (id: string) => `/players/${encodeURIComponent(id)}`
 export const personPath = (id: string) => `/people/${encodeURIComponent(id)}`
 export const profilePath = (code: string) => `/pages/${encodeURIComponent(code)}`
+export const postPath = (id: string) => `/posts/${encodeURIComponent(id)}`
+/** A match opened by its series alone, as a game's page links it; its card is the one of its competition's address. */
+export const seriesPath = (seriesId: string) => `/matches/${encodeURIComponent(seriesId)}`
+
+/** A square picture, such as a logo or a photo, or none. */
+const square = (url: string | null | undefined): StreamPicture | null => (url ? { url } : null)
+
+/** A tournament's key art fills a large card; its logo shows as a square. */
+const tournamentPicture = (tournament: Pick<TournamentContent, "coverUrl" | "logoUrl">): StreamPicture | null =>
+  tournament.coverUrl ? { url: tournament.coverUrl, wide: true } : square(tournament.logoUrl)
 
 export function homeMeta(say: LocaleText): StreamPageMeta {
   return {
-    title: say(`${STREAM_SITE_NAME} — Giải đấu Liên Quân Mobile`, `${STREAM_SITE_NAME} — Arena of Valor esports`),
+    title: say(...STREAM_SITE_TEXT.title),
     heading: STREAM_SITE_NAME,
-    description: say(
-      "Bài viết và video mới về Liên Quân Mobile từ các kênh chính thức, nhà sáng tạo và cộng đồng.",
-      "New posts and videos about Arena of Valor from the official channels, creators and the community.",
-    ),
+    description: say(...STREAM_SITE_TEXT.description),
     path: "/",
     home: true,
   }
@@ -133,7 +158,7 @@ export function competitionMeta(view: CompetitionView, say: LocaleText): StreamP
       ...(circuit?.published && circuit.code ? [{ name: circuit.name, path: profilePath(circuit.code) }] : []),
       { name, path },
     ),
-    image: tournament.coverUrl || tournament.logoUrl || null,
+    image: tournamentPicture(tournament),
     about: {
       "@type": "SportsEvent",
       name,
@@ -172,12 +197,12 @@ export function teamMeta(teamId: string, team: TeamContent | null, say: LocaleTe
     ),
     path,
     breadcrumbs: trail(listCrumb(TEAMS_PATH, say), { name: team.name, path }),
-    image: team.logoUrl || null,
+    image: square(team.logoUrl),
     about: teamAbout(team, say),
   }
 }
 
-/** A player without a page of its own; `team` is the one of their newest competition. No photo: ADR-062. */
+/** A player without a page of its own; `team` is the one of their newest competition. */
 export function playerMeta(
   playerId: string,
   player: PlayerContent | null,
@@ -196,6 +221,7 @@ export function playerMeta(
     ),
     path,
     breadcrumbs: trail(listCrumb(TEAMS_PATH, say), { name, path }),
+    image: square(player.photoUrl),
     about: {
       "@type": "Person",
       name,
@@ -240,7 +266,7 @@ export function profileMeta(profile: CommunityProfile, kind: string, say: Locale
   const summary = pageSummary(plainReferences(content.biography ?? ""))
   const sameAs = officialLinks(profile)
   const own = { name, path }
-  const image = content.avatarUrl || null
+  const image = square(content.avatarUrl)
   if (profile.kind === "CIRCUIT")
     return {
       title: say(`${name} — Hệ thống giải · ${STREAM_SITE_NAME}`, `${name} — Tournament circuit · ${STREAM_SITE_NAME}`),
@@ -283,5 +309,120 @@ export function profileMeta(profile: CommunityProfile, kind: string, say: Locale
             ...(profile.kind === "PERSON" ? { jobTitle: kind } : {}),
             ...(sameAs.length ? { sameAs } : {}),
           },
+  }
+}
+
+/** The day a match is planned for, on the calendar of the zone its plan is played in. */
+export function plannedDay(entry: CompetitionMatch, locale: string) {
+  const { scheduledAt } = entry.match
+  if (!scheduledAt) return null
+  const zone = entry.competition.content.plan.timezone
+  const day = formatInZone(
+    scheduledAt,
+    isValidTimeZone(zone) ? zone : "Asia/Ho_Chi_Minh",
+    { day: "2-digit", month: "2-digit", year: "numeric" },
+    locale,
+  )
+  return day || null
+}
+
+/**
+ * A match of a competition, at the competition's address of it. Its card names both teams, the round and the score
+ * once there is one, or the day it is planned for. A match whose teams are still open is not indexed: its words change
+ * once they are known.
+ */
+export function matchMeta(entry: CompetitionMatch, locale: string): StreamPageMeta {
+  const say = localeText(locale)
+  const { competition, match } = entry
+  const { tournament } = competition.content
+  const [a, b] = matchSides(entry, locale)
+  const path = competitionMatchHref(competition.id, match.key)
+  const heading = `${a.fullName} vs ${b.fullName}`
+  const round = matchRound(entry, locale)
+  const where = round ? `${round}, ${tournament.name}` : tournament.name
+  const day = plannedDay(entry, locale)
+  const scored = a.score != null && b.score != null
+  const description = scored
+    ? say(
+        `${where}: ${a.fullName} ${a.score}–${b.score} ${b.fullName}. Đội hình, cấm chọn và diễn biến từng ván.`,
+        `${where}: ${a.fullName} ${a.score}–${b.score} ${b.fullName}. Lineups, drafts and every game.`,
+      )
+    : day
+      ? say(
+          `${where}: ${a.fullName} gặp ${b.fullName} ngày ${day}, BO${match.bestOf}.`,
+          `${where}: ${a.fullName} meet ${b.fullName} on ${day}, best of ${match.bestOf}.`,
+        )
+      : say(
+          `${where}: ${a.fullName} gặp ${b.fullName}, BO${match.bestOf}.`,
+          `${where}: ${a.fullName} meet ${b.fullName}, best of ${match.bestOf}.`,
+        )
+  const competitionPathOf = competitionPath(competition.id)
+  return {
+    title: `${heading} — ${tournament.name} · ${STREAM_SITE_NAME}`,
+    heading,
+    description,
+    path,
+    noindex: !a.known || !b.known,
+    breadcrumbs: trail(tournaments(say), { name: tournament.name, path: competitionPathOf }, { name: heading, path }),
+    image: tournamentPicture(tournament),
+    about: {
+      "@type": "SportsEvent",
+      name: heading,
+      sport: sport(say),
+      ...(match.scheduledAt ? { startDate: match.scheduledAt } : {}),
+      competitor: [a, b].filter((side) => side.known).map((side) => ({ "@type": "SportsTeam", name: side.fullName })),
+      superEvent: { "@type": "SportsEvent", name: tournament.name },
+    },
+  }
+}
+
+/** Who a post speaks as: its page, or the member who wrote it. */
+const postAuthor = ({ post, page }: FeedPost) => page?.name || post.authorName
+
+/** The picture a post leads with: its first image, the frame of its video, or its page's face. */
+function postPicture({ post, page }: FeedPost): StreamPicture | null {
+  const image = post.imageUrls?.find((url) => url.trim())
+  if (image) return { url: image, wide: true }
+  // hqdefault exists for every YouTube video and is wide enough for any preview; mqdefault is under 200 pixels high.
+  const embed = post.videoUrl ? videoEmbed(post.videoUrl) : null
+  const frame = embed && videoPoster(embed, "hqdefault")
+  if (frame) return { url: frame, wide: true }
+  return square(page?.avatarUrl)
+}
+
+/**
+ * A published post. A post without a title is named by its page and its first words, so posts of one page do not all
+ * read alike. A member's own post can be shared but is kept out of search results, as the member's page is.
+ */
+export function postMeta(item: FeedPost, locale: string): StreamPageMeta {
+  const say = localeText(locale)
+  const { post, page } = item
+  const author = postAuthor(item)
+  const text = plainReferences(post.body ?? "")
+  const opening = pageSummary(text, 70)
+  const heading = post.title?.trim() || (opening ? `${author}: ${opening}` : author)
+  const path = postPath(post.id)
+  const kind = post.kind === "NEWS" ? say("tin tức", "news") : post.kind === "VIDEO" ? "video" : say("bài viết", "post")
+  return {
+    title: `${heading} — ${STREAM_SITE_NAME}`,
+    heading,
+    description:
+      pageSummary(text) ||
+      say(`${author} đăng ${kind} trên ${STREAM_SITE_NAME}.`, `${author} posted ${kind} on ${STREAM_SITE_NAME}.`),
+    path,
+    type: "article",
+    published: post.createdAt,
+    noindex: !page,
+    breadcrumbs: page ? trail({ name: page.name, path: profilePath(page.code) }, { name: heading, path }) : undefined,
+    image: postPicture(item),
+    about: {
+      "@type": post.kind === "NEWS" ? "NewsArticle" : "SocialMediaPosting",
+      headline: heading,
+      datePublished: post.createdAt,
+      author: {
+        "@type": page && page.kind !== "PERSON" && page.kind !== "PLAYER" ? "Organization" : "Person",
+        name: author,
+      },
+    },
   }
 }
