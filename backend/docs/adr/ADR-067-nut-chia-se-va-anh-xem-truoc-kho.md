@@ -119,11 +119,13 @@ site.
   ý cùng ngày: câu chữ khô, mọi mục cùng một kiểu lưới):
   - Trang bị: tường icon nghiêng như ảnh trưng bày cũ của trang Trang bị (xoay -32°, ngả ra sau, mờ dần ra mép).
   - Phù hiệu: bốn băng rôn nghiêng theo màu từng hệ, mỗi băng có icon và tên hệ (đọc `/enchantment-branches`).
-  - Ngọc: ba đĩa màu Đỏ, Tím, Xanh đúng như `ArcanaMark` vẽ, không cần ảnh.
+  - Ngọc: ba đĩa màu đúng như `ArcanaMark` vẽ, không cần ảnh: Đỏ ở trên, Xanh bên trái, Tím bên phải.
   - Phụ trợ: Tốc biến lớn ở giữa, Trừng trị và Gầm thét hai bên, mỗi phép kèm việc nó dùng để làm; phép đã bỏ khỏi game
     thì không vẽ.
-  - Trang phục: quạt bốn chân dung trang phục mới ra nhất, bộ mới nhất nằm trên.
-  - Tướng: năm lát chân dung cắt chéo, lần lượt từng vai trò.
+  - Trang phục: quạt bốn chân dung trang phục mới ra nhất, bộ mới nhất nằm trên, góc mỗi thẻ có mặt tròn của tướng
+    (`heroHead`) để biết trang phục của ai.
+  - Tướng: chân dung một tướng ở giữa, quanh là vòng 12 mặt tròn của các tướng khác, lần lượt từng vai trò. Ảnh không
+    vẽ to hơn cỡ gốc (chân dung 278×436) để không bị mờ.
   - Build: khung sáu ô, vài trang bị đã vào ô và một món đang bay vào ô kế tiếp.
   - Mục khác (Chế độ chơi, Bản đồ, Thuật ngữ, Video, …) và mục mà danh mục trống: biểu tượng của mục trong menu Wiki vẽ
     lớn, nghiêng, tràn mép dưới. Hình Game Icons nằm ở `packages/ui/src/lib/game-icon-paths.ts` (không có React) để dịch
