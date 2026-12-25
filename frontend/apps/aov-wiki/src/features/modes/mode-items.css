@@ -1,0 +1,52 @@
+/* What only a mode has. The tiers wear the colors of the game's card borders. */
+.wiki-mode-item-icon,
+.wiki-mode-tier-dot {
+  --mode-tier: var(--aov-line);
+}
+:is(.wiki-mode-item-icon, .wiki-mode-tier-dot)[data-tier="BASIC"] {
+  --mode-tier: #58c98a;
+}
+:is(.wiki-mode-item-icon, .wiki-mode-tier-dot)[data-tier="INTERMEDIATE"] {
+  --mode-tier: #4fa3ff;
+}
+:is(.wiki-mode-item-icon, .wiki-mode-tier-dot)[data-tier="ADVANCED"] {
+  --mode-tier: #f0b24d;
+}
+.wiki-mode-item-icon {
+  display: grid;
+  place-items: center;
+  color: var(--aov-muted);
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 2px solid var(--mode-tier);
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-raised);
+}
+.wiki-mode-item-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-mode-item-wide {
+  grid-column: 1 / -1;
+}
+.wiki-mode-item-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+}
+.wiki-mode-item-name small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-mode-tier-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mode-tier);
+}

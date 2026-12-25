@@ -17,6 +17,8 @@ import { WikiApiError } from "../../lib/wiki-api"
 import { guideQuery, modeCardsQuery, modeQuery, type ModeContent } from "./mode-api"
 import { ModeCards } from "./mode-cards"
 import { modeMissingParts, type ModeMissingPart } from "@aov/ui/lib/game-mode"
+import { ModeHeroes } from "./mode-heroes"
+import { ModeItems } from "./mode-items"
 import { ModeHeading, RuleList } from "./mode-ui"
 import { ModeSpotlight, ModeVideos, useModeVideos } from "./mode-videos"
 import { BUILDER_TAB, readSharedLineup, sharedLineupMeta } from "./shared-lineup"
@@ -99,6 +101,7 @@ export function ModeDetailPage() {
   // A guide's rules repeat and extend the mode's, so the page shows one list: the longer one.
   const guideRules = guide.data?.content.rules ?? []
   const rules = guideRules.length > content.rules.length ? guideRules : content.rules
+  const ruleImages = rules === guideRules ? guide.data?.images : images
   const edition = guide.data?.content.edition
 
   return (
@@ -156,60 +159,17 @@ export function ModeDetailPage() {
                   {text("Luật chơi đầy đủ", "Full rules")}
                   <WikiIcon name="chevron" size={20} />
                 </summary>
-                <RuleList rules={rules} collapsible={layout === "compact"} />
+                <RuleList rules={rules} images={ruleImages} collapsible={layout === "compact"} />
               </details>
             ) : (
               <section className="wiki-mode-section" aria-labelledby="wiki-mode-rules">
                 <ModeHeading id="wiki-mode-rules" title={text("Luật chơi", "Rules")} />
-                <RuleList rules={rules} collapsible={layout === "compact"} />
+                <RuleList rules={rules} images={ruleImages} collapsible={layout === "compact"} />
               </section>
             ))}
 
-          {content.heroes.length > 0 && (
-            <section className="wiki-mode-section" aria-labelledby="mode-heroes">
-              <ModeHeading
-                id="mode-heroes"
-                title={text("Tướng của chế độ", "Heroes of this mode")}
-                count={content.heroes.length}
-              />
-              <ul className="wiki-mode-hero-list">
-                {content.heroes.map((hero) => (
-                  <li key={hero.name}>
-                    {hero.heroCode ? (
-                      <Link to={href(`/hero/${hero.heroCode}`)}>{hero.name}</Link>
-                    ) : (
-                      <span>{hero.name}</span>
-                    )}
-                    {hero.note && <small>{hero.note}</small>}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {content.specialItems.length > 0 && (
-            <section className="wiki-mode-section" aria-labelledby="mode-items">
-              <ModeHeading
-                id="mode-items"
-                title={text("Vật phẩm riêng", "Special items")}
-                count={content.specialItems.length}
-              />
-              <ul className="wiki-mode-item-list">
-                {content.specialItems.map((item) => {
-                  const icon = item.iconAssetId ? images[item.iconAssetId] : null
-                  return (
-                    <li key={item.name}>
-                      {icon ? <img src={icon.url} alt="" loading="lazy" /> : <span aria-hidden="true" />}
-                      <div>
-                        <h3>{item.name}</h3>
-                        {item.description && <p>{item.description}</p>}
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
-          )}
+          <ModeItems items={content.specialItems} images={images} />
+          <ModeHeroes heroes={content.heroes} />
 
           {layout === "compact" && <Sources content={content} edition={edition} />}
           {!hasGuide && <OtherModes code={code} group={content.group} />}

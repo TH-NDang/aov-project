@@ -48,14 +48,30 @@ export function ruleBlocks(body: string | null | undefined) {
   return blocks
 }
 
-/** Rules grouped the way the game groups them, in their order; rules without a group form a group named "". */
-export function groupedRules<T extends { group?: string | null }>(rules: readonly T[]) {
+/**
+ * Entries of a mode under the names the game puts them in, such as its groups of rules, in their order; entries without
+ * a name form a group named "".
+ */
+export function namedGroups<T>(entries: readonly T[], nameOf: (entry: T) => string | null | undefined) {
   const groups = new Map<string, T[]>()
-  for (const rule of rules) {
-    const key = rule.group ?? ""
-    groups.set(key, [...(groups.get(key) ?? []), rule])
+  for (const entry of entries) {
+    const name = nameOf(entry) ?? ""
+    const group = groups.get(name)
+    if (group) group.push(entry)
+    else groups.set(name, [entry])
   }
-  return [...groups.entries()].map(([group, entries]) => ({ group, rules: entries }))
+  return [...groups].map(([name, entries]) => ({ name, entries }))
+}
+
+/** The tiers a mode gives its own entries, such as its enchantments, from the lowest to the highest. */
+export const MODE_ITEM_TIERS = ["BASIC", "INTERMEDIATE", "ADVANCED"] as const
+export type ModeItemTier = (typeof MODE_ITEM_TIERS)[number]
+
+/** The tiers as the game names them, in Vietnamese and in English. */
+export const MODE_ITEM_TIER_NAMES: Record<ModeItemTier, readonly [string, string]> = {
+  BASIC: ["Sơ cấp", "Basic"],
+  INTERMEDIATE: ["Trung cấp", "Intermediate"],
+  ADVANCED: ["Cao cấp", "Advanced"],
 }
 
 export type ModeMissingPart = "duration" | "players" | "art" | "summary" | "rules"

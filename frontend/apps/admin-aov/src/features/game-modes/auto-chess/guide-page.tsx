@@ -129,7 +129,11 @@ function Guide({
           />
           <section className="ent-part" aria-label="Luật cơ bản">
             <h2 className="type-section-title">Luật cơ bản</h2>
-            <RulesEditor rules={content.rules} onChange={change && ((rules) => change({ rules }))} />
+            <RulesEditor
+              rules={content.rules}
+              pictures={{ of: pictureOf, upload: (file) => section.upload(file, "rule picture") }}
+              onChange={change && ((rules) => change({ rules }))}
+            />
           </section>
         </Fragment>
       )}

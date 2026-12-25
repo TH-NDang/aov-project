@@ -3897,6 +3897,9 @@ GET `/api/wiki/v1/game-modes`
 GET `/api/wiki/v1/game-modes/{code}`
 - Trả chế độ đã xuất bản: `id` (09/12/2026, dùng để đọc video của chế độ) + card + `rules`, `heroes`,
   `specialItems`, `sources`, `publishedAt`. 404 khi chưa xuất bản.
+- Từ 25/12/2026, `rules[]` có thêm `imageAssetId`, `heroes[]` có thêm `group`, `specialItems[]` có thêm `section`, `group`
+  và `tier` (`BASIC`, `INTERMEDIATE`, `ADVANCED`). Tất cả có thể `null`; bản đã lưu trước đó trả `null`. Ảnh luật nằm
+  trong `images` theo `assetId` như các ảnh khác.
 
 GET `/api/wiki/v1/game-modes/{code}/map`
 - Trả bản đồ chiến trường đã xuất bản: `{modeCode, modeName, contentLocale, revisionId, publishedAt, content,
