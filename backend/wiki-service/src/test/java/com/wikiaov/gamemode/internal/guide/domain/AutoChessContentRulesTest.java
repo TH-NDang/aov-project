@@ -28,7 +28,7 @@ class AutoChessContentRulesTest {
         var units = new ArrayList<>(guide.units());
         units.add(AutoChessFixtures.unit("raz", "Raz", 1, "phap-su"));
         var broken = new AutoChessContent(guide.edition(), null, null, null, guide.traits(), units, guide.itemGroups(),
-                guide.items(), null, null, null, null);
+                guide.items(), null, null, null, null, null);
 
         assertThat(codes(AutoChessContentRules.validate(broken))).contains("UNKNOWN_REFERENCE");
     }
@@ -40,7 +40,7 @@ class AutoChessContentRulesTest {
         traits.add(new Trait("dau-si", "FACTION", "Đấu sĩ lặp", null, null,
                 List.of(new TraitTier(4, "a"), new TraitTier(2, "b")), null));
         var broken = new AutoChessContent(null, null, null, null, traits, guide.units(), null, null, null, null, null,
-                null);
+                null, null);
 
         assertThat(codes(AutoChessContentRules.validate(broken))).contains("DUPLICATE_CODE", "NOT_ASCENDING");
     }
@@ -110,14 +110,14 @@ class AutoChessContentRulesTest {
         units.add(AutoChessFixtures.unit("edras", "Edras", 6, "dau-si"));
         units.add(AutoChessFixtures.unit("ignis", "Ignis", 5));
         var withTopCost = new AutoChessContent(null, null, null, null, guide.traits(), units, null, null, null, null,
-                null, null);
+                null, null, null);
 
         assertThat(AutoChessContentRules.validate(withTopCost)).isEmpty();
         assertThat(AutoChessContentRules.missingFields(withTopCost)).isEmpty();
 
         units.add(AutoChessFixtures.unit("qua-dat", "Quá đắt", 7, "dau-si"));
         var tooExpensive = new AutoChessContent(null, null, null, null, guide.traits(), units, null, null, null, null,
-                null, null);
+                null, null, null);
         assertThat(codes(AutoChessContentRules.validate(tooExpensive))).contains("OUT_OF_RANGE");
     }
 
@@ -129,7 +129,7 @@ class AutoChessContentRulesTest {
                 null));
         units.add(new AutoChessContent.Unit("jinna", "Jinna", 4, List.of(), null, null, null, null, false, null));
         var draft = new AutoChessContent(null, null, null, null, guide.traits(), units, null, null, null, null, null,
-                null);
+                null, null);
 
         assertThat(AutoChessContentRules.validate(draft)).isEmpty();
         assertThat(AutoChessContentRules.missingFields(draft)).containsExactly("units[4].portraitAssetId",

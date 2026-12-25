@@ -6,6 +6,7 @@ import { useTypedGuard } from "@/hooks/use-typed-guard"
 import { errorMessage } from "@/lib/api/errors"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { formatNumber } from "@/lib/text"
+import { gameModeApi, gameModeKeys } from "@/features/game-modes/game-mode-api"
 import { readPublicationOverview } from "@/features/publishing/api/publication-overview"
 import { invalidateHeroCatalogs } from "@/features/publishing/api/publishing-cache"
 import { createReferenceSettingsApi, referenceSettingsKeys } from "@/features/terminology/settings-api"
@@ -28,6 +29,7 @@ const stores: TextStores = {
   heroes: createPublishingApi(backendRequest),
   armory: createWarehouseApi(),
   terms: createReferenceSettingsApi(),
+  modes: gameModeApi,
 }
 const NO_ENTRIES: CoverageEntry[] = []
 
@@ -102,8 +104,10 @@ export function useTypedTexts(coverage: TranslationCoverage | undefined) {
       await Promise.all([
         areas.some(isHeroArea) && invalidateHeroCatalogs(client),
         areas.some(isHeroArea) && client.invalidateQueries({ queryKey: publishingKeys.allRevisions }),
-        areas.some((area) => !isHeroArea(area) && area !== "TERM") && invalidateWarehouseCatalogs(client),
+        areas.some((area) => !isHeroArea(area) && area !== "TERM" && area !== "GAME_MODE") &&
+          invalidateWarehouseCatalogs(client),
         areas.includes("TERM") && client.invalidateQueries({ queryKey: referenceSettingsKeys.all }),
+        areas.includes("GAME_MODE") && client.invalidateQueries({ queryKey: gameModeKeys.all }),
       ])
     },
   })

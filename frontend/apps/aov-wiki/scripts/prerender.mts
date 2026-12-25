@@ -327,6 +327,8 @@ async function readTestServer(read: Reader) {
 }
 
 interface MapReading {
+  /** The language the map's words came back in: the one asked for, or the one they fell back to. */
+  contentLocale?: string
   modeName: string
   publishedAt?: string | null
   content: { name?: string | null; summary?: string | null; backgroundAssetId?: string | null }
@@ -334,16 +336,17 @@ interface MapReading {
 }
 
 /** The battlefield map of each mode that has one; a map withdrawn between the two requests simply has no page. */
-async function readMaps(read: Reader, modes: readonly PublishedMode[]): Promise<PublishedMap[]> {
+async function readMaps(read: Reader, modes: readonly PublishedMode[], locale: WikiLocale): Promise<PublishedMap[]> {
   const maps = await mapLimit(
     modes.filter((mode) => mode.hasMap),
     DETAIL_CONCURRENCY,
     async (mode): Promise<PublishedMap | null> => {
       try {
-        const map = await read<MapReading>(`/game-modes/${encodeURIComponent(mode.code)}/map`, {}, false)
+        const map = await read<MapReading>(`/game-modes/${encodeURIComponent(mode.code)}/map`, { locale }, false)
         const background = map.content.backgroundAssetId
         return {
           code: mode.code,
+          contentLocale: map.contentLocale,
           modeName: map.modeName,
           name: map.content.name,
           summary: map.content.summary,
@@ -378,13 +381,13 @@ export async function readPublishedCatalog(
       readPages<PublishedEntry>(read, "/arcana"),
       readPages<PublishedEntry>(read, "/spells"),
       readPages<PublishedEntry>(read, "/spells/archived"),
-      read<{ items: PublishedMode[] }>("/game-modes", {}, false).then((answer) => answer.items),
+      read<{ items: PublishedMode[] }>("/game-modes", { locale }, false).then((answer) => answer.items),
       (notesCache.marks ??= readChangeMarks(read)),
     ])
   // The notes come after the lists, so they add no more than DETAIL_CONCURRENCY requests at a time to the API's load.
   const noted = await withNotes(read, patches, locale, marks)
   const testServer = await readTestServer(read)
-  const maps = await readMaps(read, modes)
+  const maps = await readMaps(read, modes, locale)
   // Retired talents stay readable in the wiki, so they keep their pages too.
   const currentSpells = new Set(spells.map((entry) => entry.id))
   return {

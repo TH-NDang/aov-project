@@ -2,7 +2,7 @@ import type { GameIconName } from "@aov/ui/components/game-icons"
 import { matchesQuery } from "@/lib/text"
 
 export type TranslationArea =
-  "HERO_PROFILE" | "HERO_SKILL" | "HERO_SKIN" | "ITEM" | "ARCANA" | "ENCHANTMENT" | "SPELL" | "TERM"
+  "HERO_PROFILE" | "HERO_SKILL" | "HERO_SKIN" | "ITEM" | "ARCANA" | "ENCHANTMENT" | "SPELL" | "TERM" | "GAME_MODE"
 
 export interface CoverageField {
   key: string
@@ -18,7 +18,7 @@ export interface CoverageEntry {
   area: TranslationArea
   ownerId: string
   ownerCode: string
-  /** The skill, skin or spell target this entry is; null for the owner itself. */
+  /** The skill, skin, spell target or part of a mode this entry is; null for the owner itself. */
   partKey: string | null
   name: string
   revisionId: string | null
@@ -40,7 +40,15 @@ export const TRANSLATION_AREAS: readonly { key: TranslationArea; label: string; 
   { key: "ARCANA", label: "Bảng ngọc", icon: "gem-pendant" },
   { key: "SPELL", label: "Phụ trợ", icon: "magic-swirl" },
   { key: "TERM", label: "Thuật ngữ", icon: "spell-book" },
+  { key: "GAME_MODE", label: "Chế độ chơi", icon: "gamepad" },
 ]
+
+/** The documents of a mode, each a version of its own: the mode itself, its guide and its map. */
+export type ModeDocument = "mode" | "auto-chess" | "map"
+
+/** Which document of its mode an entry stands in, as its part says: `map/objects[2]`. */
+export const modeDocument = ({ partKey }: CoverageEntry) =>
+  (/^(auto-chess|map)(?:\/|$)/.exec(partKey ?? "")?.[1] ?? "mode") as ModeDocument
 
 const FIELD_LABELS: Record<string, string> = {
   name: "Tên",
@@ -54,9 +62,27 @@ const FIELD_LABELS: Record<string, string> = {
   variantCondition: "Dùng được khi",
   acquisitionNote: "Cách nhận",
   effects: "Hiệu ứng",
+  body: "Nội dung",
+  effect: "Hiệu ứng",
+  edition: "Phiên bản",
+  group: "Nhóm",
+  label: "Nhãn",
+  note: "Ghi chú",
+  notes: "Ghi chú",
+  notice: "Lời nhắc",
+  playersLabel: "Số người",
+  reward: "Phần thưởng",
+  section: "Danh sách",
+  steps: "Diễn biến",
+  tags: "Thẻ",
+  task: "Nhiệm vụ",
+  valueLabel: "Tên chỉ số",
 }
 
-export const fieldLabel = (key: string) => FIELD_LABELS[key] ?? key
+/** The name of a field inside the parts of its entry: `effect` of `tiers[1].effect`. */
+export const fieldName = (key: string) => key.replace(/\[\d+\]$/, "").replace(/^.*\./, "")
+
+export const fieldLabel = (key: string) => FIELD_LABELS[fieldName(key)] ?? key
 
 /** The languages a page lists, Vietnamese first: those Admin offers, then any other the content is written in. */
 export function coverageLocales(offered: readonly string[], coverage: TranslationCoverage | undefined) {
@@ -104,15 +130,31 @@ export function editorLink(entry: CoverageEntry, locale: string) {
       return `/spells?item=${entry.ownerId}&language=${language}`
     case "TERM":
       return `/terminology?entry=${encodeURIComponent(`term:${entry.ownerCode}`)}&locale=${language}`
+    case "GAME_MODE": {
+      const document = modeDocument(entry)
+      return `/game-modes/${entry.ownerId}${document === "mode" ? "" : `/${document}`}`
+    }
   }
 }
 
-/** The hero names of the profiles, by hero id, so a skill or a skin can say whose it is. */
-export const heroNames = (entries: readonly CoverageEntry[]) =>
-  new Map(entries.filter((entry) => entry.area === "HERO_PROFILE").map((entry) => [entry.ownerId, entry.name]))
+/** The names of the heroes and the modes, by id, so a skill, a skin or a rule can say whose it is. */
+export const ownerNames = (entries: readonly CoverageEntry[]) =>
+  new Map(
+    entries
+      .filter(({ area, partKey }) => area === "HERO_PROFILE" || (area === "GAME_MODE" && !partKey))
+      .map((entry) => [entry.ownerId, entry.name]),
+  )
 
-/** What an entry belongs to: the hero of a skill or skin, the target of a spell's own text; null otherwise. */
-export function entryContext(entry: CoverageEntry, heroes: ReadonlyMap<string, string>) {
-  if (entry.area === "HERO_SKILL" || entry.area === "HERO_SKIN") return heroes.get(entry.ownerId) ?? entry.ownerCode
+const DOCUMENT_NAMES: Record<ModeDocument, string | null> = { mode: null, "auto-chess": "cẩm nang", map: "bản đồ" }
+
+/**
+ * What an entry belongs to: the hero of a skill or skin, the mode of a rule or an item, the target of a spell's own
+ * text; null otherwise.
+ */
+export function entryContext(entry: CoverageEntry, owners: ReadonlyMap<string, string>) {
+  const owner = owners.get(entry.ownerId) ?? entry.ownerCode
+  if (entry.area === "HERO_SKILL" || entry.area === "HERO_SKIN") return owner
+  if (entry.area === "GAME_MODE" && entry.partKey)
+    return [owner, DOCUMENT_NAMES[modeDocument(entry)]].filter(Boolean).join(", ")
   return entry.area === "SPELL" ? entry.partKey : null
 }

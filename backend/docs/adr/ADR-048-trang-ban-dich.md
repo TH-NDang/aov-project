@@ -61,6 +61,12 @@ chưa ai đọc được.
 - Bản của máy chủ thử nghiệm **không** tự nhận bản dịch vừa lưu. Khi bản cập nhật ra mắt, mục đó hiện lại là thiếu ở những
   ngôn ngữ mà bản mới chưa có chữ; chữ hiệu ứng của nó thường cũng đã khác.
 
+## Sửa đổi 2026-12-25: chế độ chơi có mặt trong trang
+
+Chế độ chơi, cẩm nang Cờ Liên quân và bản đồ chiến trường có bản dịch từ ADR-086, nên trang đếm và nhận chữ của chúng ở loại
+"Chế độ chơi". Một tài liệu dài được chia theo từng phần (một luật, một quân cờ, một vật thể trên bản đồ), và mọi phần lưu cùng
+lúc của một tài liệu nằm trong một revision.
+
 ## Không chọn
 
 - Tệp dịch kiểu khóa cho giao diện: phải đổi hàng nghìn chỗ, chữ xa chỗ dùng, mà chỉ có hai ngôn ngữ.
@@ -71,8 +77,7 @@ chưa ai đọc được.
 
 ## Hệ quả
 
-- Nội dung chỉ tính khi đã xuất bản; chữ còn nằm trong bản nháp vẫn hiện là thiếu. Chế độ chơi chưa có bản dịch nên chưa có
-  mặt.
+- Nội dung chỉ tính khi đã xuất bản; chữ còn nằm trong bản nháp vẫn hiện là thiếu.
 - Bảng tách rời tiếng Anh sang chỗ khác (ví dụ một bảng tiếng Anh theo mã) bị đọc là thiếu; chuyển chúng về dạng cạnh nhau
   khi động tới, như `hero-classifications.ts` (04/12/2026).
 - Bộ đọc là phỏng đoán theo cú pháp: một cặp lạ có thể bị đếm sai. Sửa bộ đọc kèm test (`packages/ui/tests/ui-text.test.mjs`)

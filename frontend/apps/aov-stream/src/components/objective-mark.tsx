@@ -6,7 +6,14 @@ import { grownAt, OBJECTIVE_GLYPHS, objectiveIcons } from "@aov/ui/lib/battle-ma
 import { placeIcons, type FightPlace } from "@aov/ui/lib/fight-places"
 import { battleMapQuery, TOURNAMENT_MODE } from "../lib/battle-map-api"
 import { StreamIcon } from "./stream-icon"
+import { useStreamLocale } from "./stream-locale"
 import "./objective-mark.css"
+
+/** The map games are played on, in the reader's language as the reminders read it, so both share one answer. */
+function useTournamentMap() {
+  const { languageTag } = useStreamLocale()
+  return useQuery(battleMapQuery(TOURNAMENT_MODE, languageTag))
+}
 
 /**
  * The sign of an objective taken in a game: the game's own icon of Caesar, the dragon, a tower or the base, as uploaded
@@ -26,7 +33,7 @@ export function ObjectiveMark({
   side?: Side | null
   at?: number | null
 }) {
-  const map = useQuery(battleMapQuery(TOURNAMENT_MODE))
+  const map = useTournamentMap()
   const grown = useGrown()
   if (objective === "OTHER") return <StreamIcon name="flag" size={size} />
   const icon = map.data ? objectiveIcons(map.data.content, map.data.images)[objective] : undefined
@@ -45,7 +52,7 @@ export function ObjectiveMark({
 
 /** Whether Caesar or the dragon taken at a second of its game had grown, from when the map says it grows. */
 export function useGrown() {
-  const map = useQuery(battleMapQuery(TOURNAMENT_MODE))
+  const map = useTournamentMap()
   const content = map.data?.content
   return (objective: string, at: number | null | undefined) => {
     const from = grownAt(objective, content)
@@ -79,7 +86,7 @@ export function useObjectiveNoun() {
  * ringed in the colour of the side it belongs to.
  */
 export function PlaceMark({ place, size }: { place: FightPlace; size: number }) {
-  const map = useQuery(battleMapQuery(TOURNAMENT_MODE))
+  const map = useTournamentMap()
   const icon = map.data ? placeIcons(map.data.content, map.data.images)[place.code] : undefined
   return (
     <span

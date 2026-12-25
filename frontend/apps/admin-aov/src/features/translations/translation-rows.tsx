@@ -22,7 +22,8 @@ import { isCopy, lackingFields, skillsToWrite, textKey } from "./typed-texts"
 import type { TypedTextEdits } from "./use-typed-texts"
 import "./translation-rows.css"
 
-const KINDS: Record<TranslationArea, EntityKind> = {
+/** What the picture of an entry is of; parts of a mode have none in the catalog. */
+const KINDS: Partial<Record<TranslationArea, EntityKind>> = {
   HERO_PROFILE: "hero",
   HERO_SKILL: "hero",
   HERO_SKIN: "hero",
@@ -38,7 +39,7 @@ export function TranslationRows({
   rows: listed,
   scope,
   locale,
-  heroes,
+  owners,
   edits,
   disabled,
   searching,
@@ -46,7 +47,7 @@ export function TranslationRows({
   rows: readonly MissingEntry[]
   scope: string
   locale: string
-  heroes: ReadonlyMap<string, string>
+  owners: ReadonlyMap<string, string>
   edits: TypedTextEdits
   disabled: boolean
   searching: boolean
@@ -87,14 +88,16 @@ export function TranslationRows({
           const picture = pictures.get(
             `${KINDS[entry.area]}:${entry.area === "TERM" ? entry.ownerCode : entry.ownerId}`,
           )
-          const context = entryContext(entry, heroes)
+          const context = entryContext(entry, owners)
           const who = (
             <div className="trr-who">
-              <span className="trr-art">
-                {picture && (
-                  <EntityReferenceArtwork entity={picture} resolveIcon={resolveIcon} defer className="size-9" />
-                )}
-              </span>
+              {entry.area !== "GAME_MODE" && (
+                <span className="trr-art">
+                  {picture && (
+                    <EntityReferenceArtwork entity={picture} resolveIcon={resolveIcon} defer className="size-9" />
+                  )}
+                </span>
+              )}
               <div className="min-w-0">
                 <p className="type-label">{entry.name}</p>
                 {context && <p className="type-meta">{context}</p>}

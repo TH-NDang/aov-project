@@ -873,7 +873,7 @@ export const phrases: Phrases = {
   "Remove {0}": "Keluarkan {0}",
   "Remove from the lineup": "Keluarkan dari susunan",
   Emblems: "Emblem",
-  "+1 to a Faction/Class, as with a “Trái tim…” blessing": "+1 ke satu Faksi/Kelas, seperti berkah “Trái tim…”",
+  "+1 to a Faction/Class, as with a “… Heart” blessing": "+1 ke satu Faksi/Kelas, seperti berkah “… Heart”",
   "Add an emblem": "Tambah emblem",
   "Remove emblem {0}": "Hapus emblem {0}",
   "Remove emblem": "Hapus emblem",
@@ -1012,9 +1012,9 @@ export const phrases: Phrases = {
   "Often paired with": "Sering dipasangkan dengan",
   "The number is how many units have both Factions/Classes.":
     "Angkanya adalah jumlah unit yang punya kedua Faksi/Kelas.",
-  "Rows are classes, columns are factions. Tap a name to open it, tap a piece to open the piece.":
-    "Baris adalah kelas, kolom adalah faksi. Ketuk nama untuk membukanya, ketuk unit untuk membuka unitnya.",
-  "Class \\ Faction": "Kelas \\ Faksi",
+  "Rows are factions, columns are classes. Tap a name to open it, tap a piece to open the piece.":
+    "Baris adalah faksi, kolom adalah kelas. Ketuk nama untuk membukanya, ketuk unit untuk membuka unitnya.",
+  "Faction \\ Class": "Faksi \\ Kelas",
   "{0} · {1} gold": "{0} · {1} gold",
   "Clear the search": "Hapus pencarian",
   HP: "HP",
@@ -1085,7 +1085,9 @@ export const phrases: Phrases = {
   "Second {0}": "Detik {0}",
   "Minute {0}, second {1}": "Menit {0}, detik {1}",
   "As the match starts": "Saat match dimulai",
-  "{0} of the match": "{0} dalam match",
+  "Minute {0} of the match": "Menit {0} dalam match",
+  "Second {0} of the match": "Detik {0} dalam match",
+  "Minute {0}, second {1} of the match": "Menit {0}, detik {1} dalam match",
   "Towers and bases": "Tower dan base",
   "Tower range": "Jangkauan tower",
   Areas: "Area",

@@ -82,7 +82,7 @@ class MapGuideContentRulesTest {
         var off = new Terrain("WALL", List.of(new Point(10.0, 10.0), new Point(120.0, 10.0), new Point(11.0, 12.0)));
         var open = new Terrain(null, List.of(new Point(10.0, 10.0)));
         var content = new MapGuideContent(base.name(), null, null, null, base.objects(), null, base.lanes(), null,
-                null, List.of(odd, off, open), null);
+                null, List.of(odd, off, open), null, null);
 
         assertThat(errors(content)).containsExactlyInAnyOrder("terrain[0].kind INVALID_VALUE",
                 "terrain[1].outline[1].x OUT_OF_RANGE", "terrain[2].kind REQUIRED");
@@ -134,7 +134,7 @@ class MapGuideContentRulesTest {
         var pit = new Area("caesar", "Hang Caesar", null, null, List.of(new Point(30.0, 25.0)));
         var lane = new Lane("hang-rong", "Đường Rồng", "LANE", null, List.of(), List.of(), List.of());
         var content = new MapGuideContent(base.name(), null, null, null, base.objects(),
-                List.of(pit, area("hang-rong")), List.of(lane), null, null, null, null);
+                List.of(pit, area("hang-rong")), List.of(lane), null, null, null, null, null);
 
         assertThat(errors(content)).containsExactlyInAnyOrder("areas[0].code DUPLICATE_CODE",
                 "lanes[0].code DUPLICATE_CODE");
@@ -149,7 +149,7 @@ class MapGuideContentRulesTest {
                         new Callout("Hang", "caesar", "do", 32.9, 28.1)), List.of()),
                 new TempoMoment(120, null, null, List.of(), List.of()));
         var content = new MapGuideContent(base.name(), null, null, null, base.objects(), null, base.lanes(), tempo,
-                null, null, null);
+                null, null, null, null);
 
         assertThat(errors(content)).containsExactlyInAnyOrder("tempo[1].seconds OUT_OF_ORDER",
                 "tempo[1].callouts[0].objectCode UNKNOWN_REFERENCE", "tempo[1].callouts[1].spotKey UNKNOWN_REFERENCE",
@@ -163,7 +163,7 @@ class MapGuideContentRulesTest {
                 null, List.of(), null, List.of(new Spot(null, null, null, 50.0, 50.0)), null);
         var lane = new Lane("duong-giua", "Đường giữa", "ROAD", null, List.of("Not A Code"), List.of(), List.of());
         var content = new MapGuideContent(base.name(), null, null, null, List.of(odd), null, List.of(lane), null,
-                null, null, null);
+                null, null, null, null);
 
         assertThat(errors(content)).containsExactlyInAnyOrder("objects[0].category INVALID_VALUE",
                 "objects[0].glyph INVALID_VALUE", "lanes[0].glyph INVALID_VALUE", "lanes[0].heroCodes[0] INVALID_CODE");
@@ -172,7 +172,8 @@ class MapGuideContentRulesTest {
     @Test
     void publicationNeedsANameObjectsAndAPlaceForEveryFamilyHead() {
         var head = object("rong", null, List.of());
-        var content = new MapGuideContent(" ", null, null, null, List.of(head), null, null, null, null, null, null);
+        var content = new MapGuideContent(" ", null, null, null, List.of(head), null, null, null, null, null, null,
+                null);
 
         assertThat(MapGuideContentRules.missingFields(content)).containsExactly("name", "objects[0].positions");
         assertThat(MapGuideContentRules.missingFields(MapGuideContent.empty())).containsExactly("name", "objects");
@@ -192,7 +193,7 @@ class MapGuideContentRulesTest {
                 caesar.sections(),
                 caesar.change(), caesar.positions(), null);
         var content = new MapGuideContent(base.name(), null, null, background, List.of(drawn), null, null, null,
-                null, null, null);
+                null, null, null, null);
 
         assertThat(MapGuideContentRules.assets(content)).containsExactly(background, icon, picture, redPicture);
         assertThat(MapGuideContentRules.icons(content)).containsExactly(icon);
@@ -293,7 +294,7 @@ class MapGuideContentRulesTest {
     private static MapGuideContent with(Relief relief) {
         var base = map();
         return new MapGuideContent(base.name(), null, null, null, base.objects(), base.areas(), base.lanes(),
-                base.tempo(), null, base.terrain(), relief);
+                base.tempo(), null, base.terrain(), relief, null);
     }
 
     private static MapGuideContent map() {
@@ -315,7 +316,7 @@ class MapGuideContentRulesTest {
                         List.of("Xuất hiện lần đầu: Phút thứ 2")));
         var wall = new Terrain("WALL", List.of(new Point(20.0, 20.0), new Point(24.0, 20.0), new Point(22.0, 26.0)));
         return new MapGuideContent("Bách khoa chiến trường", null, null, null, List.of(caesar, darkCaesar),
-                List.of(area("hang-caesar")), List.of(lane), tempo, null, List.of(wall), null);
+                List.of(area("hang-caesar")), List.of(lane), tempo, null, List.of(wall), null, null);
     }
 
     private static Area area(String code) {
@@ -347,7 +348,7 @@ class MapGuideContentRulesTest {
         var objects = new ArrayList<>(base.objects());
         objects.addAll(extra);
         return new MapGuideContent(base.name(), base.observedOn(), base.summary(), base.backgroundAssetId(), objects,
-                base.areas(), base.lanes(), base.tempo(), base.sources(), base.terrain(), base.relief());
+                base.areas(), base.lanes(), base.tempo(), base.sources(), base.terrain(), base.relief(), null);
     }
 
     private static MapObject object(String code, String family, List<Spot> positions) {

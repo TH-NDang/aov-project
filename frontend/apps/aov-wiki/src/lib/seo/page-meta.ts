@@ -603,6 +603,7 @@ export function termMeta(
 /** What the mode page needs for its head; the art is the cleaned lobby image. */
 export interface ModeMetaSource {
   code: string
+  contentLocale?: string
   name: string
   summary?: string | null
   hasGuide?: boolean
@@ -627,6 +628,7 @@ export function modeMeta(mode: ModeMetaSource, locale: string): PageMeta {
     ),
     path,
     locale,
+    contentLocale: mode.contentLocale,
     type: "article",
     image: mode.art
       ? { url: mode.art.url, width: mode.art.width, height: mode.art.height, alt: mode.name }
@@ -637,6 +639,7 @@ export function modeMeta(mode: ModeMetaSource, locale: string): PageMeta {
 
 export interface MapMetaSource {
   code: string
+  contentLocale?: string
   modeName: string
   name?: string | null
   /** The map's own words about itself, when it has them. */
@@ -664,6 +667,7 @@ export function mapMeta(map: MapMetaSource, locale: string): PageMeta {
     ),
     path,
     locale,
+    contentLocale: map.contentLocale,
     image: map.art
       ? { url: map.art.url, width: map.art.width, height: map.art.height, alt: heading }
       : defaultImage(locale),

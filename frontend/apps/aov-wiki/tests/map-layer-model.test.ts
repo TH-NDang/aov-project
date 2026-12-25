@@ -173,5 +173,6 @@ test("a time of the match is named by its minute, and by its second where it fal
 
 test("the card on a time says that it is one of the match", () => {
   assert.deepEqual(momentName(900), ["Phút 15 của trận", "Minute 15 of the match"])
+  assert.deepEqual(momentName(270), ["Phút 4 giây 30 của trận", "Minute 4, second 30 of the match"])
   assert.deepEqual(momentName(0), ["Lúc trận bắt đầu", "As the match starts"])
 })

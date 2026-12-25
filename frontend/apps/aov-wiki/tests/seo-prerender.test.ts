@@ -186,6 +186,7 @@ const catalog: PublishedCatalog = {
   modes: [
     {
       code: "co-lien-quan",
+      contentLocale: "vi-VN",
       name: "Cờ Liên quân",
       group: "ENTERTAINMENT",
       summary: "Xếp quân cờ, ghép Phe và Nghề.",
@@ -208,11 +209,14 @@ const catalog: PublishedCatalog = {
   ],
 }
 
-/** What the API answers in English: the armory falls back per entry, the glossary term has an English name. */
+/** What the API answers in English: the armory and the modes fall back per entry, the glossary term has an English name. */
 const english: PublishedCatalog = {
   ...catalog,
   heroes: catalog.heroes.map((hero) => ({ ...hero, contentLocale: "en-US", title: hero.title && "Dragon ninja" })),
   terms: [{ id: "giap", name: "Armor", description: "Reduces damage", locale: "en-US" }],
+  modes: catalog.modes?.map((mode) =>
+    mode.code === "dau-truong-ulti" ? { ...mode, contentLocale: "en-US", name: "Ulti Arena" } : mode,
+  ),
 }
 
 const lookup = wikiSlugLookup([
@@ -230,7 +234,7 @@ const lookup = wikiSlugLookup([
   { kind: "spell", id: "spell-1", code: "boc-pha", slugs: { "vi-VN": "boc-pha", "en-US": "blast" } },
   { kind: "term", id: null, code: "giap", slugs: { "vi-VN": "giap", "en-US": "armor" } },
   { kind: "mode", id: "mode-1", code: "co-lien-quan", slugs: { "vi-VN": "co-lien-quan" } },
-  { kind: "mode", id: "mode-2", code: "dau-truong-ulti", slugs: { "vi-VN": "dau-truong-ulti" } },
+  { kind: "mode", id: "mode-2", code: "dau-truong-ulti", slugs: { "vi-VN": "dau-truong-ulti", "en-US": "ulti-arena" } },
   { kind: "mode", id: "mode-3", code: "dai-chien-5v5", slugs: { "vi-VN": "dai-chien-5v5" } },
 ])
 
@@ -282,6 +286,7 @@ test("every public page exists in each language with one title and description o
     "/en/armory/spells/blast",
     "/en/glossary/armor",
     "/en/modes/co-lien-quan",
+    "/en/modes/ulti-arena",
   ]) {
     assert.ok(pageAt(expected), expected)
     assert.equal(pageAt(expected)!.redirect, undefined, expected)
@@ -296,7 +301,13 @@ test("a page whose text is another language's stays out of search", () => {
     assert.equal(pageAt(shared)!.listed, false, shared)
   }
   assert.match(renderStaticPage(TEMPLATE, pageAt("/en/modes/co-lien-quan")!, SITE), /name="robots" content="noindex"/)
-  for (const own of ["/en/armory/items/cloak", "/en/glossary/armor", "/en/hero/airi", "/en/modes"])
+  for (const own of [
+    "/en/armory/items/cloak",
+    "/en/glossary/armor",
+    "/en/hero/airi",
+    "/en/modes",
+    "/en/modes/ulti-arena",
+  ])
     assert.equal(pageAt(own)!.listed, true, own)
 })
 
@@ -311,7 +322,11 @@ test("each indexed page names itself in every language that has it, and Vietname
   assert.ok(html.includes(`<link data-seo rel="alternate" hreflang="vi" href="${SITE}/vi/tuong/airi" />`))
   assert.ok(html.includes(`<link data-seo rel="alternate" hreflang="en" href="${SITE}/en/hero/airi" />`))
   assert.ok(html.includes(`<link data-seo rel="alternate" hreflang="x-default" href="${SITE}/vi/tuong/airi" />`))
-  // The English page of a mode repeats the Vietnamese text, so neither lists the other.
+  assert.deepEqual(pageAt("/en/modes/ulti-arena")!.meta.alternates, [
+    { locale: "vi-VN", path: "/vi/che-do/dau-truong-ulti" },
+    { locale: "en-US", path: "/en/modes/ulti-arena" },
+  ])
+  // The English page of a mode that repeats the Vietnamese text is not listed by it, nor lists it.
   assert.equal(pageAt("/vi/che-do/co-lien-quan")!.meta.alternates, undefined)
   assert.doesNotMatch(renderStaticPage(TEMPLATE, pageAt("/vi/che-do/co-lien-quan")!, SITE), /hreflang/)
 })
@@ -848,14 +863,14 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   assert.ok((await readFile(path.join(distDir, "robots.txt"), "utf8")).includes(`Sitemap: ${SITE}/sitemap.xml`))
 
   assert.ok(api.requests.every((url) => url.startsWith("/api/wiki/v1/") && !url.includes("/admin/")))
-  // Game modes and the slug index have no region or language variant, and their endpoints accept no scope; builds and
-  // the heroes' names and the marks of changed patches vary by market only.
+  // The slug index has no region or language variant and its endpoint accepts no scope; game modes vary by language
+  // only, builds and the heroes' names and the marks of changed patches by market only.
   const scoped = api.requests.filter(
     (url) => !/^\/api\/wiki\/v1\/(game-modes|builds|hero-names|slugs|patches\/changed-variants)\b/.test(url),
   )
   assert.ok(scoped.every((url) => url.includes("region=VN") && /locale=(vi-VN|en-US|zh-TW|th-TH|id-ID)/.test(url)))
   assert.ok(scoped.some((url) => url.includes("locale=en-US")))
-  assert.ok(api.requests.includes("/api/wiki/v1/game-modes"))
+  assert.ok(api.requests.includes("/api/wiki/v1/game-modes?locale=en-US"))
   assert.ok(api.requests.includes("/api/wiki/v1/slugs"))
   // Builds have no language, so the second language reads none again.
   assert.deepEqual(
@@ -866,7 +881,7 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   assert.ok(await exists(path.join(distDir, "vi", "che-do", "co-lien-quan", "index.html")))
   const map = await readFile(path.join(distDir, "vi", "ban-do", "co-lien-quan", "index.html"), "utf8")
   assert.match(map, /property="og:image" content="https:\/\/cdn\.test\/ban-co\.png"/)
-  assert.ok(api.requests.includes("/api/wiki/v1/game-modes/co-lien-quan/map"))
+  assert.ok(api.requests.includes("/api/wiki/v1/game-modes/co-lien-quan/map?locale=en-US"))
   for (const shared of [
     ["vi", "video"],
     ["vi", "so-su-menh"],
