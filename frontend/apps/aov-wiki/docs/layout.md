@@ -609,9 +609,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     của từng nơi là `map-marker.tsx`; boss đi tuần là `map-walker.tsx`, đi theo giờ do `use-patrol.ts` tính.
   - Dưới bàn bản đồ chỉ có diễn biến trận (`map-timeline.tsx`), không có nút hay mục nào khác (25/12/2026). Thanh thời gian cắt
     thành từng chặng ở mỗi mốc. Mỗi chặng dài đúng số phút của nó (`stretchesOf`) và mang biểu tượng của thứ xuất hiện ở mốc mở đầu;
-    bấm cả chặng là mở mốc, kéo ngang là tua giờ, phần đã qua tô vàng nhạt tới cây kim. Trước thanh là nút chạy, giờ và nút tốc độ
-    ("Tốc độ ×5", `map-clock.tsx`). Dưới thanh luôn có một câu (`map-said.tsx`): lời của mốc đang mở, đã phá trụ nào và phe nào dọn
-    lính kèm nút "Làm lại", hoặc cách bắt đầu khi chưa có gì. Câu này luôn giữ chỗ nên trang không xê dịch.
+    bấm cả chặng là mở mốc, kéo ngang là tua giờ, phần đã qua tô vàng nhạt tới cây kim. Trước thanh là nút chạy, giờ, và tốc độ với một nút
+    chậm lại, một nút nhanh hơn (×1, ×2, ×5, ×10, ×20, không xoay vòng, `map-clock.tsx`). Dưới thanh luôn có một câu (`map-said.tsx`): lời của mốc đang mở, đã phá mấy trụ, đã hạ lính
+    phe nào kèm nút "Làm lại", hoặc cách bắt đầu khi chưa có gì. Câu này luôn giữ chỗ nên trang không xê dịch.
   - Lời của mốc đang mở (`map-moment.tsx`): câu dưới thanh thời gian ghi phút và điều cần chú ý, nút "Xem thêm" mở mỗi đối tượng một
     dòng, bấm vào dòng là mở thẻ của nó. Trên máy tính các dòng là dải thấp ở chân bàn bản đồ, và cả bản đồ thu lên phía trên dải
     (`below` của góc nhìn); trên điện thoại chúng nằm ngay dưới câu đó, không phải ngăn kéo, nên các mốc vẫn bấm được. Đóng bằng cách
@@ -627,8 +627,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   - Phá trụ nằm trong thẻ của trụ (`map-tower.tsx`): thanh máu tụt theo từng đòn của lính trong lúc trận chạy (`tower-lives.ts`), cạnh đó
     là nút "Phá trụ" với hình trụ vỡ, trụ đã vỡ thì nút là "Dựng lại". Trụ ngoài ghi số máu đo trong game, các trụ khác và nhà chính ghi
     phần trăm vì chưa đọc được số máu đầy. Nhà chính chỉ có thanh máu.
-  - Dọn lính nằm trong thẻ của lính (`map-clearing.tsx`): bấm một con lính trên bản đồ thì đầu thẻ có hai nút thanh gươm, "Xanh dọn" và
-    "Đỏ dọn", cho đường của con lính đó; bấm lại nút đang sáng là thôi. Nhãn "Beta" viền nét đứt đứng cạnh tên khối này và ở mục "Lính"
+  - Hạ lính nằm trong thẻ của lính (`map-soldiers.tsx`): bấm một con lính trên bản đồ thì dưới tên ghi lính phe nào, đường nào, cạnh tên có
+    một nút thanh gươm "Hạ" cho nhóm lính phe đó; dưới tiêu đề là ô "Hạ luôn các đợt sau". Không dùng từ "dọn" (chủ dự án yêu cầu
+    25/12/2026). Thẻ của lính đỏ mở về bên trái, vì hạ xong lính xanh đi tiếp sang phải. Nhãn "Beta" viền nét đứt đứng cuối dòng ô đó và ở mục "Lính"
     của bảng bật tắt: rê hoặc bấm vào thì hiện lời báo đây là tính năng thử nghiệm, còn sai sót (chủ dự án yêu cầu 24/12/2026). Dấu chỗ
     lính giao nhau và nhãn trên bản đồ đọc từ lính đang mô phỏng (`use-fights.ts`).
   - "Vùng trụ bắn" là một mục của bảng bật tắt, mặc định bật: vòng tròn màu phe quanh mọi trụ còn đứng và hai nhà chính
@@ -638,11 +639,13 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   - Con lính đã trúng đòn có thanh máu màu phe trên đầu (`life-gl.ts`), rộng theo con lính nhưng luôn từ 20 tới 44 điểm ảnh; con còn đủ
     máu thì không có. Trụ và nhà chính bị đánh hoặc đang bắn có thanh rộng gần gấp đôi trên nóc. Phần máu vừa mất nhạt màu rồi tắt.
     Nhãn của trụ đứng cách ra để không che thanh máu (`map-names.ts`).
-  - Nút đám mây (`use-sight.ts`) làm tối phần bản đồ không phe nào nhìn tới. Hai phe chung một vùng sáng, không chia màu; lính đi qua chỗ
-    tối thì chỗ đó sáng lên theo. Đường, khu vực và vùng trụ bắn tự ẩn lúc này để vùng sáng tối dễ đọc, tắt sương mù thì hiện lại.
+  - Nút đám mây (`map-fog.tsx`, `use-sight.ts`) làm tối phần bản đồ không nhìn tới. Rê vào thì hiện bảng "Vùng sáng của": phe xanh, phe đỏ hoặc
+    cả hai phe; trên điện thoại bấm nút là vừa bật vừa mở bảng. Chỉ có sáng và tối, không nhuộm màu phe; chấm nhỏ trên nút cho biết đang
+    xem phe nào. Xem một phe thì tướng và lính phe kia trong chỗ tối không hiện. Lính đi qua chỗ tối thì chỗ đó sáng lên theo. Đường, khu vực và vùng trụ bắn tự ẩn lúc này để vùng sáng tối dễ đọc, tắt sương mù thì hiện lại.
   - Nút tướng mở dải năm chỗ cho mỗi phe (`map-teams.tsx`): trên máy tính dải trượt lên ở chân bàn bản đồ và bản đồ thu lên phía trên
     nó, trên điện thoại dải nằm giữa bản đồ và thanh thời gian. Dải mở thì bấm lên bản đồ là cắm một tướng cho phe đang chọn (tên phe
-    đầu mỗi hàng); ghim nhọn chỉ xuống đất (`map-statues.tsx`), kéo để đổi chỗ, bấm để chọn tướng, không đứng trong vách đá.
+    đầu mỗi hàng); ghim nhọn chỉ xuống đất (`map-statues.tsx`), kéo để đổi chỗ, bấm để chọn tướng, không đứng trong vách đá. Chỗ chưa có tướng ghi
+    B1 tới B5 và R1 tới R5 ở mọi ngôn ngữ.
   - Ghim ở chỗ địch nhìn thấy có vòng nhấp nháy và chữ "Bị lộ" màu của phe địch; ghim trong bụi cỏ mà địch không thấy thì mờ đi một nửa.
     Dấu này đổi ngay khi kéo ghim, khi lính đi ngang hoặc khi trụ vỡ, dù sương mù bật hay tắt.
   - Sương mù, tướng và ghi chú nằm trong địa chỉ (`?sight=`, `?blue=`, `?red=`, `?note=`), nên chép liên kết là gửi được cả thế đứng. Bán
@@ -656,9 +659,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     một cỡ chữ vừa với tên dài nhất (nhỏ nhất 12px, quá thì xuống dòng thứ hai rồi cắt). Rê chuột vào giờ nào của trận cũng
     có thẻ nhỏ ghi rõ phút ("Phút 15 của trận", `MatchTime`), vì "15:00" dễ hiểu là giờ trong ngày.
   - Trong thẻ: các ô số liệu, ảnh, rồi nội dung chia thành ý ngắn, phần dài phía sau gập lại (`map-sections.tsx`).
-  - Lính đang đi cũng bấm được, thẻ mở đúng loại lính đó và nhớ đường con lính đang đi.
+  - Lính đang đi cũng bấm được, thẻ mở đúng loại lính đó và nhớ phe cùng đường của nó.
   - Ảnh minh họa giữ nguyên khung 16:9, không có chữ nằm trên ảnh; trụ và nhà của phe nào hiện ảnh phe đó, vật thể không rõ phe hiện
-    hai ảnh cạnh nhau; nguồn ảnh là nút ⓘ cạnh nút chép liên kết.
+    hai ảnh cạnh nhau; nguồn ảnh là nút ⓘ cạnh nút chép liên kết (thẻ mở từ một con lính không có nút chép, vì liên kết chỉ dẫn tới loại lính).
   - Nơi đang chọn nằm ở `?at=` (mã vật thể, khu vực, đường, hoặc `mã.key`), mốc đang mở ở `?t=` (giây). Liên kết cũ có
     `?tab=` và `?lane=` được đổi sang hai tham số này.
   - Vàng chỉ dành cho nơi đang chọn. Chú thích của mốc khoanh chính ký hiệu nó nói tới (`placeCallouts`), tên các nơi tránh nhau

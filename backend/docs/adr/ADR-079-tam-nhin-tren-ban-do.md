@@ -30,21 +30,27 @@ Mép giữa sáng và tối rộng khoảng 1,5 đơn vị. Số đo ngày 24/12
 - **Bụi cỏ giấu người.** Bụi không có ai của một phe đứng trong thì với phe đó chỉ còn sáng một phần, và tướng địch trong đó không bị
   thấy dù nằm trong bán kính. Đã thử trong thao trường: hình nộm trong bụi biến mất khi tướng đứng ngoài cách 2 đơn vị, hiện lại khi
   tướng vào cùng bụi. Game vẫn để mặt đất chỗ bụi sáng; bản đồ làm tối bớt để người đọc biết chỗ đó có thể có người nấp.
-- **Sương mù không chia phe** (25/12/2026, chủ dự án yêu cầu). Một nút đám mây trên bản đồ làm tối chỗ không phe nào nhìn tới; hai phe
-  chung một vùng sáng, không ngả màu, không ai bị ẩn đi. Lính đi qua chỗ tối thì chỗ đó sáng lên theo từng bước. Bản đầu cho xem riêng
-  phe xanh, phe đỏ hoặc cả hai, ẩn lính địch ngoài vùng sáng; người đọc phải chọn phe trước khi hiểu mình đang nhìn gì.
+- **Vùng sáng của phe xanh, phe đỏ hoặc cả hai** (25/12/2026, chủ dự án yêu cầu). Nút đám mây trên bản đồ làm tối chỗ không nhìn tới. Rê vào
+  nút là hiện ba lựa chọn; bấm nút là bật với lựa chọn lần trước, ban đầu là cả hai phe. Màn hình cảm ứng không rê được nên lần bấm đầu
+  vừa bật vừa mở ba lựa chọn. Chỉ có sáng và tối, không nhuộm màu phe lên mặt đất; một chấm nhỏ trên đám mây cho biết đang nhìn bằng mắt
+  phe nào. Lính đi qua chỗ tối thì chỗ đó sáng lên theo từng bước.
+- **Nhìn bằng mắt một phe thì tướng và lính địch trong chỗ tối biến mất**, như trong trận. Ghim vừa cắm vào chỗ tối còn hiện một nhịp rồi mới
+  mờ hẳn, để người đọc không tưởng cú bấm bị hụt; dải năm chỗ vẫn giữ tướng đó. Sáng cùng ngày đã thử chỉ có một vùng sáng chung cho hai
+  phe, nhưng như vậy không trả lời được câu hỏi chính khi bàn chiến thuật: bên kia có thấy mình không.
 - **Ai thấy ai thì ghi ngay trên tướng** (25/12/2026, chủ dự án yêu cầu). Tướng đứng trong tầm nhìn của tướng, lính, trụ hay nhà chính bên
   kia có vòng nhấp nháy và chữ “Bị lộ” màu của phe địch. Tướng trong bụi cỏ mà bên kia không có ai cùng bụi thì mờ đi một nửa. Dấu này tính
   lại khi kéo ghim, khi lính đi ngang và khi trụ vỡ, không cần bật sương mù.
 - **Bấm lên bản đồ là cắm một tướng, chưa cần chọn là ai.** Nút tướng trên bản đồ đẩy lên một dải năm chỗ cho mỗi phe; chỉ khi dải mở thì bấm
   bản đồ mới là cắm, còn lại vẫn là mở thẻ. Chọn tướng sau bằng cách bấm vào ghim. Hai tướng trùng nhau trong một phe thì đổi chỗ cho nhau.
-  Mỗi tướng chỉ có từ một cú bấm vào đúng chỗ của nó: nút "+" trong dải chỉ chọn phe rồi chờ bấm bản đồ, và bấm đúp vẫn là một tướng.
+  Mỗi tướng chỉ có từ một cú bấm vào đúng chỗ của nó: chỗ trống trong dải chỉ chọn phe rồi chờ bấm bản đồ, và bấm đúp vẫn là một tướng.
   Trước đó nút "+" tự cắm ở chỗ đứng của một vai và bấm đúp trên mô hình 3D cho hai mắt; chủ dự án báo cắm một mắt mà thấy hai
   (24/12/2026). Chỉ phím Enter còn cắm như vậy, vì người dùng bàn phím không trỏ được vào bản đồ.
 - **Ghim không đứng trong vách đá.** Bấm hay kéo vào vách thì ghim sang chỗ trống gần nhất, vì trong game không ai đứng ở đó được.
 - **Mỗi phe cắm tối đa năm tướng, kèm một ghi chú 280 chữ. Tất cả nằm trong địa chỉ trang** (`?sight=`, `?blue=`, `?red=`, `?note=`).
   Chép liên kết là gửi được cả thế đứng; không cần tài khoản, không thêm bảng dữ liệu, không ai phải duyệt nội dung.
-  `sight` có giá trị nào cũng là bật sương mù, nên liên kết cũ ghi `blue` hay `red` vẫn mở được.
+  `sight` ghi `blue`, `red` hoặc `both` theo vùng sáng đang xem; giá trị khác đọc như `both`.
+- **Chỗ chưa chọn tướng gọi là B1 tới B5 và R1 tới R5** (25/12/2026, chủ dự án yêu cầu), theo Blue và Red, giống nhau ở mọi ngôn ngữ. Trước đó
+  mọi ghim trống mang cùng một hình mũ nên không nói với nhau được đang nhắc ghim nào.
 - **Đường, khu vực và vùng trụ bắn tự ẩn khi có sương mù** rồi hiện lại sau đó, để chỗ sáng chỗ tối dễ đọc.
 
 ## Hệ quả

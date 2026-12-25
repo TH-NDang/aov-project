@@ -40,15 +40,18 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   `map-march.ts`), không phải đoạn phim hay dữ liệu ghi sẵn. Mỗi con lính tự đi, dừng khi gặp địch trong tầm, chịu đòn rồi
   gục, nên chỗ giao nhau là kết quả chứ không đặt sẵn. Nhịp giao lấy theo bản đồ nhỏ của hai ván AIC 2026
   (24/12/2026, chủ dự án yêu cầu xem các giải), tốc độ theo thao trường và khớp hai ván đó. Cùng một giờ và cùng các trụ thì luôn ra cùng vị trí, nên kéo mốc giờ tới lui được. Người đọc phá hoặc dựng
-  lại trụ ngay trong thẻ của nó; bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Tướng không được tính, trừ việc dọn lính của bên đẩy.
+  lại trụ ngay trong thẻ của nó; bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Tướng không được tính, trừ việc hạ lính cho bên đẩy.
   Sáu loại lính và trụ vỡ cũng dựng bằng mã, vẽ một lượt cho cả đám và chỉ có bóng tròn dưới chân, để điện thoại vẽ kịp.
   Đúng tỉ lệ thì ở toàn cảnh mỗi con lính chỉ vài điểm ảnh, nên lúc đó lính được vẽ to hơn thật, tối đa 1,8 lần, và về đúng cỡ khi phóng to.
-- **Chỗ lính gặp nhau đổi theo bên dọn lính** (24/12/2026, chủ dự án yêu cầu). Mỗi đường chọn riêng phe nào dọn lính. Trước đó chỉ chọn
+- **Chỗ lính gặp nhau đổi theo bên bị hạ lính** (24/12/2026, chủ dự án yêu cầu). Mỗi đường chọn riêng lính phe nào bị hạ. Trước đó chỉ chọn
   được một bên cho cả ba đường, nên trụ của bên kia không bao giờ có lính để bắn, và chủ dự án tưởng trụ xanh bị lỗi. Thẻ của vai không
-  có lựa chọn này, vì chỉ vai có đường lính mới có nên năm vai mở ra không giống nhau. Lính của bên dọn đi tiếp và gặp đợt sau của địch,
+  có lựa chọn này, vì chỉ vai có đường lính mới có nên năm vai mở ra không giống nhau. Lính của bên kia đi tiếp và gặp đợt sau của địch,
   xa nhất là tới trụ địch còn đứng hoặc tới nhà, nên mất thêm trụ là chỗ gặp nhau lùi thêm. Đoạn đường hai phe có thể gặp nhau được tô sáng.
-- **Phá trụ và dọn lính nằm ngay trên thứ được bấm** (25/12/2026, chủ dự án yêu cầu). Bấm trụ thì thẻ có thanh máu và nút phá trụ; bấm
-  lính thì thẻ có thanh gươm cho từng phe, dùng cho đường của con lính đó. Trước đó cả hai nằm trong một mục riêng dưới bản đồ, vẽ lại ba
+- **Phá trụ và hạ lính nằm ngay trên thứ được bấm** (25/12/2026, chủ dự án yêu cầu). Bấm trụ thì thẻ có thanh máu và nút phá trụ; bấm
+  lính thì cạnh tên nó có một thanh gươm "Hạ". Bấm lính đỏ là hạ lính đỏ, bấm lính xanh là hạ lính xanh, vì chỗ bấm đã nói rõ phe nào.
+  Bản đầu có hai nút "Xanh dọn" và "Đỏ dọn"; người đọc phải nghĩ ngược (muốn lính đỏ chết thì bấm nút xanh), và chủ dự án không muốn dùng
+  từ "dọn" ở đây. Một cú bấm hạ đúng nhóm lính đang đi sát nhau quanh con được bấm, tại giờ trận lúc đó, nên kéo giờ về trước là chúng
+  sống lại. Ô "Hạ luôn các đợt sau" giữ cách đẩy đường liên tục. Trước đó cả hai nằm trong một mục riêng dưới bản đồ, vẽ lại ba
   đường với đủ các trụ, và chủ dự án thấy khó hiểu vì phải tìm trên hình nhỏ thứ đang đứng sẵn trên bản đồ. Cách đặt cả ba đường một lượt
   đã bỏ, muốn có thì bấm từng đường.
 - **Dấu chỗ giao lấy từ lính đang đi** (24/12/2026, chủ dự án thấy chỗ giao bị lệch). Trước đó dấu và nhãn tính bằng một công thức
@@ -123,9 +126,11 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - **Dưới bản đồ không còn danh sách** (24/12/2026, chủ dự án yêu cầu khi bản đồ đã đủ nội dung). Mọi mục đọc trong thẻ mở từ bản
   đồ. Lính đang đi vì vậy cũng bấm được: trang tìm con lính gần chỗ bấm nhất và mở thẻ của loại đó.
 - **Dưới bản đồ chỉ còn diễn biến trận** (24/12/2026, chủ dự án muốn phần này gọn hơn; 25/12/2026 bỏ nốt hai mục còn lại). Mỗi mốc của
-  trận mang biểu tượng của quái hoặc vật thể xuất hiện lúc đó thay cho tên giai đoạn. Phá trụ, dọn lính và tầm nhìn làm thẳng trên bản đồ,
+  trận mang biểu tượng của quái hoặc vật thể xuất hiện lúc đó thay cho tên giai đoạn. Phá trụ, hạ lính và tầm nhìn làm thẳng trên bản đồ,
   nên dưới thanh thời gian chỉ có một câu nói điều đang xảy ra. Đã dựng thử ba nút có tên (Diễn biến, Phá trụ, Tầm nhìn) đứng cạnh nhau rồi
   bỏ, vì người đọc vẫn phải rời mắt khỏi bản đồ. Công tắc hiện theo giờ về đầu bộ lọc, nơi chọn thứ được hiện.
+- **Tốc độ trận tăng giảm từng nấc** (25/12/2026, chủ dự án yêu cầu): ×1, ×2, ×5, ×10, ×20, một nút chậm lại và một nút nhanh hơn, tới đầu thì
+  dừng. Trước đó là một nút nhỏ xoay vòng ×1, ×5, ×60; bấm lố một lần là trận vọt qua đúng mốc đang chờ xem. Muốn đi xa thì kéo thanh thời gian.
 - **Lời của một mốc là dải thấp, có câu cần chú ý đứng đầu** (24/12/2026, chủ dự án nhận xét chữ thô, không biết nên chú ý
   điều gì và phải bấm nút X mới đóng được). Mỗi mốc có thêm `notice`, một câu tối đa 160 ký tự, đứng ngay dưới thanh thời gian; phần còn lại mở bằng “Xem thêm”. Mỗi đoạn trong `steps` là một dòng, bắt đầu
   bằng tên vật thể và dấu hai chấm thì có biểu tượng và mở được thẻ của vật thể đó. Hai cách khác đã dựng thử: ô chữ cố định
