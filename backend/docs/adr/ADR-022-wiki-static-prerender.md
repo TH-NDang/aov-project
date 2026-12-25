@@ -270,10 +270,11 @@ Cùng ngày, các trang trước đây rơi về `200.html` có trang tĩnh riê
 3. Trang Build của từng tướng (`/vi/kho/build/airi`, mỗi dạng một trang với tướng có nhiều dạng) có trang tĩnh với tiêu đề
    "Build Airi", build đề cử và liên kết về trang tướng. Trang này vẫn `noindex` và không vào sitemap như `buildMeta` đã quyết
    định; trang tĩnh chỉ để link chia sẻ có thẻ đúng.
-4. Bản cập nhật có ghi chú thay đổi dùng ảnh nền (splash) của tướng thay đổi mạnh nhất làm ảnh xem trước, đúng ảnh đầu trang của
-   app (`patch-detail-page.tsx`); app ghi cùng ảnh đó vào head sau khi đọc xong tướng. Bản cũ không đọc ghi chú vẫn dùng ảnh mặc
-   định.
-5. Trang tiếng Anh dùng `/images/og-default-en.jpg`: cùng thẻ mặc định nhưng dòng chữ là "Arena of Valor handbook".
+4. Bản cập nhật có ghi chú thay đổi dùng ảnh nền (splash) của tướng thay đổi mạnh nhất làm ảnh xem trước; app
+   (`patch-detail-page.tsx`) ghi cùng ảnh đó vào head sau khi đọc xong tướng, dù đầu trang không còn vẽ ảnh nền. Bản cũ không
+   đọc ghi chú vẫn dùng ảnh mặc định.
+5. Trang tiếng Anh dùng `/images/og-default-en.jpg`: cùng thẻ mặc định nhưng dòng chữ là "Arena of Valor handbook". Cả hai
+   ảnh vẽ lúc build (ADR-067).
 6. Trang danh sách có tiêu đề thẻ kèm tên game ("Tướng Liên Quân Mobile", "Arena of Valor heroes") thay vì một chữ "Tướng":
    ứng dụng chia sẻ chỉ hiện `og:title`, không có tên site đi kèm. Tiêu đề trang (`<title>`) không đổi.
 

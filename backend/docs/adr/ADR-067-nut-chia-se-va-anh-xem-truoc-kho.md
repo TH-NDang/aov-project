@@ -93,6 +93,9 @@ thì phần chia sẻ vẫn đúng. Chủ dự án cũng muốn tấm chia sẻ 
 - **Ảnh mặc định vẽ lúc build**: `og-default.jpg` không còn là ảnh vẽ tay trong repo. `pnpm build` vẽ vào `dist/` sau
   Vite (`scripts/site-cards.mts`), mỗi ngôn ngữ một ảnh (`og-default.jpg`, `og-default-en.jpg`) vì chữ nằm trong ảnh.
   Đây không phải việc của job ghi trang tĩnh nên không đụng luật "job không tải package trước renderer".
+  Stream vẽ thẻ của mình cùng cách (PR #346): `seo-shell.mts` chạy `apps/aov-stream/scripts/site-cards.mts` sau Vite,
+  với tên Stream, logo cú và màu theme tối của Stream (`STREAM_*` trong `brand.mts`, `pnpm lint` của Wiki kiểm chúng
+  khớp `tokens.css`).
 - **Mã băm ảnh kho có tên và logo**: `v=` của ảnh kho tính cả tên và đường dẫn logo, nên đổi tên hay logo thì ứng dụng
   chat lấy ảnh mới. Ảnh build và đội hình giữ địa chỉ theo nội dung (chỉ có thương hiệu khi không có tướng).
 - **Mẫu chung của tấm chia sẻ** (Wiki và Stream dùng chung `SharePanel`): xem trước, ô địa chỉ với nút Chép (hành động

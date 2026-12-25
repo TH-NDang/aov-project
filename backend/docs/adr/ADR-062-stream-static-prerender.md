@@ -89,8 +89,11 @@ chia sẻ nhất) chỉ có thẻ chung của trang chủ, và `200.html` của 
 
 ### Quyết định
 
-1. **Trang nào cũng có ảnh xem trước.** Ảnh của chính trang đứng trước; không có thì dùng thẻ rộng của Stream,
-   `public/og-default.jpg` (1200×630, phục vụ ở `/stream/og-default.jpg`). Ảnh rộng (ảnh bìa của giải, ảnh của bài viết,
+1. **Trang nào cũng có ảnh xem trước.** Ảnh của chính trang đứng trước; không có thì dùng thẻ rộng của Stream theo ngôn
+   ngữ của trang, `og-default.jpg` hoặc `og-default-en.jpg` (1200×630, phục vụ ở `/stream/og-default.jpg`). Hai ảnh này
+   vẽ lúc build từ tên (`productName("stream")`) và logo cú của thanh trên, như thẻ của Wiki (ADR-067): `seo-shell.mts`
+   chạy `scripts/site-cards.mts` sau khi Vite ghi xong, dùng code vẽ thẻ của Wiki, nên đổi tên hay logo không cần ảnh
+   mới (cập nhật 25/12/2026). Ảnh rộng (ảnh bìa của giải, ảnh của bài viết,
    khung hình YouTube) cho thẻ lớn (`twitter:card` `summary_large_image`). Logo, ảnh tuyển thủ và ảnh đại diện của hồ sơ
    là ảnh vuông không biết kích thước: thẻ nhỏ (`summary`), và thẻ rộng của site đứng sau làm `og:image` thứ hai, phòng
    khi ảnh nhỏ hơn 200×200 mà Facebook bỏ qua. Kích thước và chữ thay ảnh đi theo từng `og:image`.
