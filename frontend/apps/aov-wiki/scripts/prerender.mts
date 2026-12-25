@@ -31,7 +31,16 @@ import {
 } from "../src/lib/seo/static-pages.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import { WIKI_LOCALES, wikiSlugLookup, type WikiLocale, type WikiSlugEntry } from "@aov/ui/lib/wiki-routes"
-import { apiReader, mapLimit, NothingPublished, NotPublic, readPages, type Reader, type Slice } from "./public-api.mts"
+import {
+  apiReader,
+  mapLimit,
+  NothingPublished,
+  NotPublic,
+  readPages,
+  readSkins,
+  type Reader,
+  type Slice,
+} from "./public-api.mts"
 
 export { NothingPublished }
 
@@ -178,17 +187,6 @@ async function readHeroes(read: Reader, locale: WikiLocale, builds: BuildCache) 
   return heroes.filter((hero) => hero !== null)
 }
 
-async function readSkins(read: Reader) {
-  const items: PublishedCatalog["skins"][number][] = []
-  for (let page = 0; ; page++) {
-    const { page: slice } = await read<{
-      page: { items: PublishedCatalog["skins"][number][]; totalElements: number }
-    }>("/skins", { page: String(page), size: "60" })
-    items.push(...slice.items)
-    if (!slice.items.length || items.length >= slice.totalElements) return items
-  }
-}
-
 async function readTerms(read: Reader, locale: WikiLocale) {
   const { settings } = await read<{
     settings: {
@@ -220,7 +218,7 @@ export async function readPublishedCatalog(
   const read = apiReader(apiBase, retryDelayMs, locale)
   const [heroes, skins, terms, patches, items, enchantments, arcana, spells, archived, modes] = await Promise.all([
     readHeroes(read, locale, builds),
-    readSkins(read),
+    readSkins<PublishedCatalog["skins"][number]>(read),
     readTerms(read, locale),
     readPages<PublishedPatch>(read, "/patches"),
     readPages<PublishedEntry>(read, "/items"),

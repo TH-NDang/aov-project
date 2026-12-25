@@ -54,6 +54,8 @@ Chữ giao diện của Wiki viết trong code, tiếng Việt cạnh tiếng An
 - Dấu hiệu trong mô tả là quy ước viết: người dịch phải viết `唯一被動－`, `ติดตัวเฉพาะ –`, `冷卻時間：`… thì trang mới tách đúng.
 - Bản dịch mới có một người đọc lại là Claude; người bản ngữ chưa đọc.
 - Stream chưa có sổ câu; các trang của nó vẫn chỉ có tiếng Việt và tiếng Anh.
+- Ảnh vẽ sẵn khi chia sẻ liên kết (`share-cards`, ADR-066, ADR-067) của ba ngôn ngữ là ảnh tiếng Anh (`cardLocale`): phông chữ
+  của ảnh không có chữ Trung và chữ Thái. Tiêu đề và mô tả đi kèm vẫn bằng ngôn ngữ của trang.
 
 ## Kiểm chứng
 

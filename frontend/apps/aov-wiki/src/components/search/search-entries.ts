@@ -13,6 +13,7 @@ import type { HeroNameIndex } from "../../lib/hero-names"
 import { HERO_POSITIONS, HERO_ROLES } from "../../lib/hero-classifications"
 import { libraryHeroes } from "../../lib/hero-forms"
 import { buildPath } from "../../lib/build-address"
+import { skinPath } from "../../lib/skin-address"
 import { inWikiGlossary } from "../../lib/wiki-references"
 import { plainText } from "../../lib/seo/page-meta"
 import { prepareSearchable, type PreparedSearchable } from "../../lib/site-search"
@@ -105,8 +106,6 @@ export interface SearchEntry {
   name: string
   /** The internal path it opens, as `href` gives it. */
   to: string
-  /** History state the page read, such as the skin the skins page opens at once. */
-  state?: Record<string, string>
   search: PreparedSearchable
   /** Among results that match as well, a lower order comes first. */
   order: number
@@ -243,8 +242,7 @@ function skinEntries({ index, href }: SearchSources): SearchEntry[] {
         kind: "skin",
         name: skin.name,
         // The skins page opens the skin at once, among the skins of its hero.
-        to: href(`/skins?hero=${encodeURIComponent(hero.code)}`),
-        state: { openSkin: `${hero.id}:${skin.key}` },
+        to: href(skinPath(skin.key, hero.code)),
         search: prepareSearchable({
           names: [skin.name, skin.key],
           related: [hero.name, `${hero.name} ${skin.name}`, hero.code],

@@ -496,7 +496,7 @@ export const phrases: Phrases = {
   "Skin library": "Koleksi skin",
   "Loading skins…": "Memuat skin…",
   "The skins could not be loaded.": "Skin tidak bisa dimuat.",
-  "Back to the skin art": "Kembali ke gambar skin",
+  "Back to art": "Kembali ke gambar",
   "Skin video": "Video skin",
   "{0} videos": "{0} video",
   "Win rate": "Win rate",
@@ -2264,7 +2264,7 @@ export const phrases: Phrases = {
   "Game settings": "Pengaturan game",
   "What to set in Arena of Valor: settings worth changing for everyone, for some heroes, or for your phone and network; what each one does, with pictures from the game.":
     "Yang perlu diatur di Arena of Valor: setelan yang layak diubah untuk semua orang, untuk hero tertentu, atau untuk ponsel dan jaringanmu; fungsi masing-masing, dengan gambar dari game.",
-  "{0} — Arena of Valor handbook": "{0} — Wiki Arena of Valor",
+  "Arena of Valor handbook": "Wiki Arena of Valor",
   "An Arena of Valor handbook: heroes, skins, equipment, enchantments, arcana, talents and patch notes for each version.":
     "Wiki Arena of Valor: hero, skin, item, Rune, Arcana, Talent, dan catatan patch tiap versi.",
   "Send feedback, report wrong data or ask for an image to be removed by the {0} editors.":
@@ -2462,8 +2462,7 @@ export const phrases: Phrases = {
   "Could not save to your account. Please try again.": "Tidak bisa menyimpan ke akunmu. Coba lagi.",
   "Account, applications and settings": "Akun, aplikasi, dan setelan",
   "Example table": "Tabel contoh",
-  "Link copied": "Tautan disalin",
-  "Could not copy": "Tidak bisa menyalin",
+  "Not copied": "Tidak bisa menyalin",
   "Other apps": "Aplikasi lain",
   Unmute: "Bunyikan",
   Mute: "Bisukan",
@@ -2694,7 +2693,7 @@ export const phrases: Phrases = {
   "No mana": "Tanpa mana",
   "Short ultimate cooldown": "Cooldown ultimate singkat",
   "Fast ultimate": "Ultimate cepat",
-  "Resets cooldowns on takedowns": "Mengatur ulang cooldown saat menghabisi musuh",
+  "Resets cooldowns": "Mengatur ulang cooldown",
   "Cooldown reset": "Reset cooldown",
   "Pokes from range": "Mencicil dari jauh",
   Poke: "Poke",
@@ -2797,4 +2796,10 @@ export const phrases: Phrases = {
     "Tidak ada yang cocok. Coba kata lain atau hapus pilihan tingkat.",
   Intermediate: "Menengah",
   Advanced: "Lanjutan",
+  "A skin of {0} in Arena of Valor": "Skin {0} di Arena of Valor",
+  "Old picture": "Gambar lama",
+  "Old picture of {0}": "Gambar lama {0}",
+  Copy: "Salin",
+  "Share to": "Bagikan ke",
+  "Tournaments and the player community": "Turnamen dan komunitas pemain",
 }

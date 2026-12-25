@@ -1,16 +1,6 @@
-import { isVietnameseLocale, type LocaleText } from "@aov/ui/lib/locale-text"
+import type { LocaleText } from "@aov/ui/lib/locale-text"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
-import { NO_RELEASE, releaseSection, type Release } from "../lib/skin-release"
-
-/** A month of the release view by name ("November 2026" in English), a year alone, or "no date yet". */
-export function releaseSectionName(key: string, text: LocaleText, locale: string) {
-  if (key === NO_RELEASE) return text("Chưa rõ ngày ra mắt", "Release date not known yet")
-  const [year, month] = key.split("-")
-  if (!month) return text(`Năm ${year}, chưa rõ tháng`, `${year}, month not known`)
-  // vi-only: the other languages name the month as their calendar does.
-  if (isVietnameseLocale(locale)) return `Tháng ${Number(month)}/${year}`
-  return formatCalendarDate(`${key}-01`, { month: "long", year: "numeric" }, locale)
-}
+import { releaseSection, releaseSectionName, type Release } from "../lib/skin-release"
 
 /** The month and year of a release in figures ("11/2026"), or its year alone, for a small chip on a card. */
 export function releaseShortName(release: Release) {

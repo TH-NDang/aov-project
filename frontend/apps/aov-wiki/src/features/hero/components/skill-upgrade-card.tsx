@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import type { SkillVariantKind } from "@aov/ui/lib/skill-kit"
+import { SkillText } from "@aov/ui/components/skill-text"
 import { markChangedWords } from "@aov/ui/lib/rich-text-diff"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { SkillIcon } from "../../../components/hero-skill-icon"
@@ -97,9 +98,12 @@ export function SkillUpgradeCard({
       <SkillTraitTags heroId={hero.id} skill={skill} kit={kit} traits={traits} />
       <SkillSummary summary={skill.summary} locale={locale} render={rich} />
       {description ? (
-        <div className="wiki-skill-prose wiki-skill-upgrade-text">
-          {marked ? rich(marked, { marks: true }) : rich(description)}
-        </div>
+        <SkillText
+          className="wiki-skill-prose wiki-skill-upgrade-text"
+          text={marked ?? description}
+          kind={skill.kind}
+          rich={(value) => rich(value, { marks: !!marked })}
+        />
       ) : (
         <p>{text("Chưa có mô tả được công bố.", "No description has been published.")}</p>
       )}

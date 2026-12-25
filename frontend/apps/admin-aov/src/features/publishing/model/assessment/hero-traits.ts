@@ -165,9 +165,15 @@ export const FAST_ULTIMATE_SECONDS = 20
 // The game labels a mana cost with its short word for mana; any other label is another resource, such as inner
 // energy.
 const MANA_COST = /^n\.\s?lượng$/u
-const TAKEDOWN = /hạ gục|tiêu diệt|kết liễu|hỗ trợ hạ/u
-const RESET =
-  /(làm mới|đặt lại|hoàn lại|xóa) (\S+ ){0,5}(hồi chiêu|chiêu)|(hồi chiêu|chiêu \d) (\S+ ){0,4}(được )?(làm mới|đặt lại)/u
+const TAKEDOWN = /hạ gục|tiêu diệt|kết liễu|bị hạ|bị diệt|phụ hạ|hỗ trợ hạ|địch chết/u
+// An ability that is ready again at once: refreshed, or its cooldown finished on the spot. The game uses the same verb
+// for an effect that starts over, so the words around it must name a cooldown or an ability.
+const REFRESH =
+  /(làm mới|đặt lại) (?!vào)(thời gian hồi|(\S+ ){0,3}(hồi chiêu|chiêu))|(hồi chiêu|chiêu \d) (\S+ ){0,4}(làm mới|đặt lại)(?! vào)|(lập tức|ngay) (được )?hồi chiêu|hoàn tất (thời gian )?hồi chiêu/u
+// A cooldown cut short by a share, which stands on either side of the word for cooldown.
+const REFUND = /(?:giảm|hoàn lại|hoàn trả) (?:(\d+)% (?:\S+ ){0,2}hồi chiêu|(?:\S+ ){0,2}hồi chiêu (?:\S+ )?(\d+)%)/u
+// A takedown that gives back less than this share of a cooldown does not count as a reset.
+const RESET_SHARE = 50
 const SUMMON =
   /triệu hồi (\S+ ){0,3}(lính|quái|thú|sói|chim|rồng|bản sao|phân thân|ảo ảnh|tay sai|linh hồn|binh|vệ binh|hộ vệ|đệ tử)|tạo (ra )?(\S+ ){0,2}(bản sao|phân thân|ảo ảnh)/u
 const FORM_SHIFT =
@@ -191,6 +197,13 @@ function sentences(description: string) {
     .split(/\n+|(?<=[^\d.])\.\s+|(?<=\d)\.\s+(?=[A-ZÀ-Ỹ])|;\s+/u)
     .map(squash)
     .filter((part) => part.length > 2)
+}
+
+/** Whether a sentence makes an ability ready again at once, or gives back most of a cooldown for a takedown. */
+function resetsCooldown(text: string) {
+  if (REFRESH.test(text)) return true
+  const share = REFUND.exec(text)
+  return !!share && TAKEDOWN.test(text) && Number(share[1] ?? share[2]) >= RESET_SHARE
 }
 
 function snapshot(skill: Skill) {
@@ -362,7 +375,7 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
         if (/tăng (\S+ ){0,6}(tốc chạy|tốc đánh|công|giáp|sát thương)|miễn (khống|thương)|giải (trừ|khống)/u.test(text))
           add("ALLY_BUFF", skill, part)
       }
-      if (TAKEDOWN.test(text) && RESET.test(text)) add("COOLDOWN_RESET", skill, part, read.name)
+      if (resetsCooldown(text)) add("COOLDOWN_RESET", skill, part, read.name)
       if (SUMMON.test(text)) add("SUMMON", skill, part)
       if (FORM_SHIFT.test(text)) add("FORM_SHIFT", skill, part)
       if (VISION.test(text)) add("VISION", skill, part)

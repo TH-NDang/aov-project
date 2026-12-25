@@ -491,7 +491,7 @@ export const phrases: Phrases = {
   "Skin library": "造型庫",
   "Loading skins…": "正在載入造型…",
   "The skins could not be loaded.": "無法載入造型。",
-  "Back to the skin art": "回到造型圖",
+  "Back to art": "回到圖片",
   "Skin video": "造型影片",
   "{0} videos": "{0} 部影片",
   "Win rate": "勝率",
@@ -2213,7 +2213,7 @@ export const phrases: Phrases = {
   "Game settings": "遊戲設定",
   "What to set in Arena of Valor: settings worth changing for everyone, for some heroes, or for your phone and network; what each one does, with pictures from the game.":
     "傳說對決該怎麼設定：人人適用、特定英雄適用、依手機與網路調整的設定；逐項說明並附遊戲圖片。",
-  "{0} — Arena of Valor handbook": "{0} — 傳說對決攻略手冊",
+  "Arena of Valor handbook": "傳說對決攻略手冊",
   "An Arena of Valor handbook: heroes, skins, equipment, enchantments, arcana, talents and patch notes for each version.":
     "傳說對決攻略手冊：各版本的英雄、造型、裝備、魔紋、奧義、挑戰者技能與更新公告。",
   "Send feedback, report wrong data or ask for an image to be removed by the {0} editors.":
@@ -2405,8 +2405,7 @@ export const phrases: Phrases = {
   "Could not save to your account. Please try again.": "無法儲存到你的帳號，請再試一次。",
   "Account, applications and settings": "帳號、應用程式與設定",
   "Example table": "範例表格",
-  "Link copied": "已複製連結",
-  "Could not copy": "無法複製",
+  "Not copied": "無法複製",
   "Other apps": "其他應用程式",
   Unmute: "開啟聲音",
   Mute: "靜音",
@@ -2635,7 +2634,7 @@ export const phrases: Phrases = {
   "No mana": "無消耗",
   "Short ultimate cooldown": "大招冷卻時間短",
   "Fast ultimate": "大招冷卻快",
-  "Resets cooldowns on takedowns": "參與擊殺重置冷卻",
+  "Resets cooldowns": "重置冷卻",
   "Cooldown reset": "重置冷卻",
   "Pokes from range": "遠距離消耗",
   Poke: "消耗",
@@ -2737,4 +2736,10 @@ export const phrases: Phrases = {
   Intermediate: "中級",
   Advanced: "高級",
   "Basic@@Sơ cấp": "初級",
+  "A skin of {0} in Arena of Valor": "傳說對決{0}的造型",
+  "Old picture": "舊圖示",
+  "Old picture of {0}": "{0}的舊圖示",
+  Copy: "複製",
+  "Share to": "分享到",
+  "Tournaments and the player community": "賽事與玩家社群",
 }

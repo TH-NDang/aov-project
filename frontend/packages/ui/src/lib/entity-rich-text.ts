@@ -649,9 +649,9 @@ const richTextTokens = new RegExp(
 const markedTokens = new RegExp(`${richTextTokens.source}|<mark>|<\\/mark>`, "gi")
 const referenceTokens = new RegExp(`<ref=(?:${referenceKinds}):[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}>|<\\/ref>`, "gi")
 
-/** The markup tags of rich text in `text`, in order, as `parseRichText` reads them. */
-export function richTextTags(text: string): RegExpMatchArray[] {
-  return Array.from(text.matchAll(richTextTokens))
+/** The markup tags of rich text in `text`, in order, as `parseRichText` reads them; `marks` counts highlights too. */
+export function richTextTags(text: string, options: { marks?: boolean } = {}) {
+  return Array.from(text.matchAll(options.marks ? markedTokens : richTextTokens))
 }
 
 export function parseRichText(input: string, index: EntityIndex, options: RichTextOptions = {}): RichTextNode[] {

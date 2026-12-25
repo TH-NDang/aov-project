@@ -108,8 +108,10 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
   - `FAST_ULTIMATE` "Chiêu cuối hồi nhanh": chiêu cuối (vị trí 3) có hồi chiêu cấp 1 từ 20 giây trở xuống (chủ dự án
     chọn mốc 20; phần lớn chiêu cuối hồi 31–50 giây; khoảng 19 tướng). Hồi chiêu 0 là chiêu bật tắt hay dùng lại, không
     tính. Dòng chi tiết "Tên chiêu (hồi chiêu N giây)".
-  - `COOLDOWN_RESET` "Làm mới chiêu khi hạ gục": một câu vừa nói hạ gục, tiêu diệt hay hỗ trợ hạ, vừa nói làm mới, đặt
-    lại hay hoàn lại hồi chiêu.
+  - `COOLDOWN_RESET` "Làm mới chiêu" (đến 25/12/2026 mang tên "Làm mới chiêu khi hạ gục", trong khi phần lớn chiêu
+    mang nhãn không cần hạ gục): một chiêu dùng lại được ngay vì được làm mới hay hồi xong lập tức, bất kể điều kiện;
+    hoặc hạ gục, phụ hạ thì trả lại từ một nửa thời gian hồi trở lên. Trả lại một phần mà không cần hạ gục, hay dưới
+    một nửa, thì không tính.
   - `ENGAGE` "Mở giao tranh": kỹ năng chủ động có lướt, nhảy hay lao và khống chế cứng hoặc đẩy, kéo lên nhiều kẻ
     địch.
   - `SUMMON` "Triệu hồi" và `FORM_SHIFT` "Đổi dạng" gợi ý từ chữ của mô tả (triệu hồi lính, thú, bản sao; biến hình,

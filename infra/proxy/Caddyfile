@@ -246,7 +246,7 @@ http://127.0.0.1:2020 {
 	# page as before: only what reads links, and browsers older than that header, ask the service. Apple's Messages reads
 	# links with a browser and names itself after the bots.
 	@shared_build {
-		path_regexp ^/(vi/kho/build|en/armory/builds)(/[^/]+)?/?$
+		path_regexp ^/(vi/kho/build|(en|zh-tw|th-th|id-id)/armory/builds)(/[^/]+)?/?$
 		# One expression: of two in a matcher, Caddy keeps only the first.
 		expression `{query}.matches("(^|&)(items|set|slots|spell)=") && ({header.Sec-Fetch-Mode} != "navigate" || {header.User-Agent}.matches("(?i)bot|externalhit"))`
 	}
@@ -256,10 +256,19 @@ http://127.0.0.1:2020 {
 
 	# A lineup of Cờ Liên Quân keeps its units in the query of the guide's builder in the same way (ADR-067).
 	@shared_lineup {
-		path_regexp ^/(vi/che-do|en/modes)/[^/]+/builder/?$
+		path_regexp ^/(vi/che-do|(en|zh-tw|th-th|id-id)/modes)/[^/]+/builder/?$
 		expression `{query}.matches("(^|&)u=") && ({header.Sec-Fetch-Mode} != "navigate" || {header.User-Agent}.matches("(?i)bot|externalhit"))`
 	}
 	handle @shared_lineup {
+		reverse_proxy share-cards:8097
+	}
+
+	# So does the skin library with a skin open over it.
+	@shared_skin {
+		path_regexp ^/(vi/trang-phuc|(en|zh-tw|th-th|id-id)/skins)/?$
+		expression `{query}.matches("(^|&)skin=") && ({header.Sec-Fetch-Mode} != "navigate" || {header.User-Agent}.matches("(?i)bot|externalhit"))`
+	}
+	handle @shared_skin {
 		reverse_proxy share-cards:8097
 	}
 
@@ -286,8 +295,8 @@ http://127.0.0.1:2020 {
 
 	# share-cards away (starting, or stopped): the page opens as any other, with the preview every build had before.
 	handle_errors 5xx {
-		@shared_build_page path_regexp ^/((vi/kho/build|en/armory/builds)(/[^/]+)?|(vi/che-do|en/modes)/[^/]+/builder)/?$
-		handle @shared_build_page {
+		@shared_page path_regexp ^/((vi/kho/build|(en|zh-tw|th-th|id-id)/armory/builds)(/[^/]+)?|(vi/che-do|(en|zh-tw|th-th|id-id)/modes)/[^/]+/builder|vi/trang-phuc|(en|zh-tw|th-th|id-id)/skins)/?$
+		handle @shared_page {
 			root * /srv/wiki
 			header Cache-Control "no-cache"
 			try_files {path} {path}/index.html /200.html /index.html

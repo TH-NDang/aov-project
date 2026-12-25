@@ -12,6 +12,7 @@ import { nativeTitleCount } from "../../../packages/ui/lint/native-titles.ts"
 import { BUILD_LIMIT_HINT, buildLimitOffenders } from "../../../packages/ui/lint/build-limits.ts"
 import { SIDE_STRIPE_HINT, sideStripeOffenders } from "../../../packages/ui/lint/side-stripes.ts"
 import { stickyTopClasses, UNDER_HEADER_HINT, unmarkedStickyBars } from "./under-header.ts"
+import { WIKI_LOGO } from "../src/lib/wiki-logo.ts"
 
 const app = join(import.meta.dirname, "..")
 const source = join(app, "src")
@@ -67,6 +68,37 @@ const NATIVE_TITLE_HINT =
 
 type Rule = { name: string; hint: string; files: string[]; offenders: (text: string, path: string) => string[] }
 
+const template = join(app, "index.html")
+const logoFiles = Object.values(WIKI_LOGO) as string[]
+
+/** Logo files a page names other than the ones of src/lib/wiki-logo.ts, and those that are missing from public/. */
+function strayLogos(text: string, path: string) {
+  const named = [...text.matchAll(/\/images\/[\w.-]*logo[\w.-]*\.(?:png|svg|webp|jpe?g)/g)].map(([file]) => file)
+  const missing = path === template ? logoFiles.filter((file) => !existsSync(join(app, "public", file))) : []
+  return [
+    ...named.filter((file) => !logoFiles.includes(file)).map((file) => ` names ${file}`),
+    ...missing.map((file) => ` WIKI_LOGO names ${file}, which public/ does not have`),
+    ...(path === template && !text.includes(`rel="icon" type="image/png" href="${WIKI_LOGO.small}"`)
+      ? [" has no tab icon of WIKI_LOGO.small"]
+      : []),
+  ]
+}
+
+/** The brand colors of the drawn pictures that differ from tokens.css. */
+function brandColorDrift(text: string) {
+  const tokens = readFileSync(join(app, "../../packages/ui/src/styles/tokens.css"), "utf8")
+  return [
+    ["BRAND_INK", "--aov-brand-wiki-ink"],
+    ["BRAND_ACCENT", "--aov-brand-wiki-accent"],
+  ].flatMap(([constant, token]) => {
+    const drawn = text.match(new RegExp(`${constant} = "(#[0-9a-f]{6})"`, "i"))?.[1]
+    const declared = tokens.match(new RegExp(`${token}: (#[0-9a-f]{6});`, "i"))?.[1]
+    return drawn && drawn.toLowerCase() === declared?.toLowerCase()
+      ? []
+      : [` ${constant} is ${drawn}, ${token} is ${declared}`]
+  })
+}
+
 function files(folder: string, pattern: RegExp): string[] {
   return readdirSync(folder).flatMap((name) => {
     const path = join(folder, name)
@@ -101,6 +133,20 @@ function packagesLoaded(path: string, seen = new Set<string>()): string[] {
 }
 
 const rules: Rule[] = [
+  {
+    name: "every page names the logo of src/lib/wiki-logo.ts",
+    hint:
+      "Use WIKI_LOGO from src/lib/wiki-logo.ts; index.html and the stylesheets, which cannot import it, write its " +
+      "small path. A new logo changes that file and these together.",
+    files: [template, ...files(source, /\.(css|tsx?)$/)],
+    offenders: strayLogos,
+  },
+  {
+    name: "the drawn pictures use the brand colors of tokens.css",
+    hint: "Set BRAND_INK and BRAND_ACCENT in scripts/share/brand.mts to --aov-brand-wiki-ink and --aov-brand-wiki-accent.",
+    files: [join(app, "scripts/share/brand.mts")],
+    offenders: brandColorDrift,
+  },
   {
     name: "no card draws a coloured stripe down one side",
     hint: SIDE_STRIPE_HINT,

@@ -6,6 +6,7 @@ import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -15,6 +16,7 @@ import com.wikiaov.DockerBacked;
 import com.wikiaov.TestcontainersConfiguration;
 import com.wikiaov.item.ItemShopQueries;
 import com.wikiaov.item.ItemShopQueries.ShopPlace;
+import com.wikiaov.media.MediaAssetReference;
 import com.wikiaov.media.MediaAssets;
 import com.wikiaov.media.MediaSemanticType;
 import com.wikiaov.media.MediaUsageProvider;
@@ -24,10 +26,13 @@ import com.wikiaov.patch.GameplayContexts;
 import com.wikiaov.patch.PatchVariantReference;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -915,6 +920,54 @@ class WarehouseCatalogIntegrationTest {
         when(contexts.resolve(eq("VN"), any())).thenReturn(new GameplayContext(UUID.randomUUID(), "VN", RULESET,
                 "warehouse-tests", PATCH, "baseline", VARIANT, 1, Instant.now()));
         assertThat(number(send(get("/api/wiki/v1/arcana/removed"), null, 200), "totalElements")).isZero();
+    }
+
+    @Test
+    void anOldIconShowsAtOnceOncePublishedAndCountsAsAUseOfItsPicture() throws Exception {
+        category();
+        currentWarehouseContext();
+        var sword = create("items", "short-sword", itemContent(null));
+        String endpoint = ROOT + "/items/" + sword.get("id") + "/old-icons";
+        UUID first = icon(MediaSemanticType.ITEM_ICON);
+        UUID second = icon(MediaSemanticType.ITEM_ICON);
+        when(media.findAll(any())).thenAnswer(call -> call.<Collection<UUID>>getArgument(0).stream()
+                .map(media::find).flatMap(Optional::stream)
+                .collect(Collectors.toMap(MediaAssetReference::assetId, asset -> asset)));
+
+        assertThat((List<?>) send(get(endpoint), null, 200).get("assetIds")).isEmpty();
+        send(put(endpoint + "/" + icon(MediaSemanticType.SPELL_ICON)), null, 422);
+        send(put(endpoint + "/" + UUID.randomUUID()), null, 422);
+        send(put(ROOT + "/items/" + UUID.randomUUID() + "/old-icons/" + first), null, 404);
+        mvc.perform(put(endpoint + "/" + first).with(jwt().authorities(new SimpleGrantedAuthority("item:write"))))
+                .andExpect(status().isForbidden());
+        send(put(endpoint + "/" + first), null, 200);
+        send(put(endpoint + "/" + second), null, 200);
+        var kept = send(put(endpoint + "/" + first), null, 200);
+        assertThat((List<?>) kept.get("assetIds")).isEqualTo(List.of(first.toString(), second.toString()));
+
+        assertThat((List<?>) send(get("/api/wiki/v1/items/old-icons"), null, 200).get("items")).isEmpty();
+        send(post(draftPath("items", sword) + "/publish"), Map.of("expectedVersion", 1), 200);
+        var looks = (List<?>) send(get("/api/wiki/v1/items/old-icons"), null, 200).get("items");
+        assertThat(looks).hasSize(1);
+        assertThat(map(looks.getFirst())).containsEntry("itemId", sword.get("id"));
+        assertThat((List<?>) map(looks.getFirst()).get("images"))
+                .extracting(image -> map(image).get("assetId"))
+                .isEqualTo(List.of(first.toString(), second.toString()));
+        send(get("/api/wiki/v1/items/old-icons").param("region", "VN"), null, 400);
+
+        assertThat(usageProviders.stream().flatMap(provider -> provider.findUsages(first).stream()))
+                .singleElement().satisfies(usage -> {
+                    assertThat(usage.propertyRole()).isEqualTo("OLD_ICON");
+                    assertThat(usage.ownerId()).hasToString(sword.get("id").toString());
+                    assertThat(usage.scope()).isEqualTo(MediaUsageScope.CURRENT);
+                });
+        assertThat(usageProviders.stream().map(provider -> provider.findAllUsages().getOrDefault(second, List.of()))
+                .flatMap(List::stream)).hasSize(1);
+
+        send(delete(endpoint + "/" + first), null, 200);
+        var left = send(delete(endpoint + "/" + first), null, 200);
+        assertThat((List<?>) left.get("assetIds")).isEqualTo(List.of(second.toString()));
+        assertThat(usageProviders.stream().flatMap(provider -> provider.findUsages(first).stream())).isEmpty();
     }
 
     @Test

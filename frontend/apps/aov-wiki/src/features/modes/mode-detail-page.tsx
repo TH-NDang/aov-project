@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link, Navigate, useLocation, useParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
 import { WikiWayUp } from "../../components/wiki-way-up"
@@ -49,7 +48,7 @@ export function ModeDetailPage() {
       : null
   usePageHead(
     lineup?.units.length
-      ? sharedLineupMeta(lineup, locale, wikiPrefix(locale))
+      ? sharedLineupMeta(lineup, locale)
       : mode.data
         ? modeMeta(
             {

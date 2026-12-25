@@ -6,7 +6,7 @@ export const knownUntranslated: Record<string, number> = {
   "features/modes/guide-ui.tsx": 1,
   "features/modes/guide-units.tsx": 2,
   "features/modes/mode-detail-page.tsx": 1,
-  "lib/seo/page-meta.ts": 2,
+  "lib/seo/page-meta.ts": 1,
   "lib/warehouse-types.ts": 4,
   "lib/wiki-change-format.ts": 1,
 }

@@ -2,6 +2,7 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../hero-classifications.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { BUILD_TAB, buildPath } from "../build-address.ts"
+import { PRODUCT_ABOUT } from "@aov/ui/lib/product-names"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import {
   SET_SEGMENT,
@@ -11,9 +12,17 @@ import {
   topicEntries,
   type SettingsTopic,
 } from "../game-settings/settings-topics.ts"
-import { isWikiLocale, wikiPrefix } from "@aov/ui/lib/wiki-routes"
+import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { everyOtherName, type OtherHeroNames } from "../hero-names.ts"
-import { entryCard, entryCardPath, SHARE_CARD, type EntryCardSource } from "../share-cards.ts"
+import {
+  cardLocale,
+  entryCard,
+  entryCardPath,
+  SHARE_CARD,
+  SITE_CARD_FILES,
+  type EntryCardSource,
+} from "../share-cards.ts"
+import { WIKI_LOGO } from "../wiki-logo.ts"
 
 export const SITE_NAME = "AOV WiKi"
 const DESCRIPTION_LENGTH = 160
@@ -154,23 +163,28 @@ const sectionCrumb = (key: SectionKey, locale: string): Crumb => ({
 
 const crumbs = (locale: string, ...rest: Crumb[]) => [homeCrumb(locale), ...rest]
 
+/** What the site is, as its home page and its own card say it. */
+const siteTitle = (locale: string) => `${SITE_NAME} — ${pick(locale, ...PRODUCT_ABOUT.wiki)}`
+
 /** The wide card for pages without art of their own: link previews crop to about 1.91:1. */
 export const DEFAULT_IMAGE: PageImage = {
-  url: "/images/og-default.jpg",
-  width: 1200,
-  height: 630,
-  type: "image/jpeg",
-  alt: `${SITE_NAME} — Sổ tay Liên Quân Mobile`,
+  url: SITE_CARD_FILES[0],
+  ...SHARE_CARD,
+  alt: siteTitle("vi-VN"),
 }
 
-/** The wide card in the page's language. */
+/** Whether a picture is the site's own card rather than one of the page. */
+export const isDefaultImage = (url: string) => (SITE_CARD_FILES as readonly string[]).includes(url)
+
+/** The wide card in the page's language: its words are part of the picture. */
 const defaultImage = (locale: string): PageImage => ({
   ...DEFAULT_IMAGE,
-  alt: pick(locale, DEFAULT_IMAGE.alt!, `${SITE_NAME} — Arena of Valor handbook`),
+  url: pick(locale, ...SITE_CARD_FILES),
+  alt: siteTitle(locale),
 })
 
-/** The square mark, for structured data that asks for a logo. */
-export const LOGO_IMAGE = "/images/mole-logo-v4.png"
+/** The square logo, for structured data that asks for one. */
+export const LOGO_IMAGE = WIKI_LOGO.large
 
 export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]; description: [string, string] }> = {
   map: {
@@ -321,7 +335,7 @@ export function clampDescription(value: string, limit = DESCRIPTION_LENGTH) {
   return `${(lastSpace > limit / 2 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.–—-]+$/u, "")}…`
 }
 
-const pageImage = (media: MediaLike | null | undefined, alt: string): PageImage | undefined => {
+export const pageImage = (media: MediaLike | null | undefined, alt: string): PageImage | undefined => {
   const version = media?.currentVersion
   return version
     ? { url: version.url, width: version.width, height: version.height, type: version.mimeType, alt }
@@ -343,7 +357,7 @@ export function sectionMeta(key: SectionKey, locale: string): PageMeta {
 }
 
 export function homeMeta(locale: string): PageMeta {
-  const heading = pick(locale, `${SITE_NAME} — Sổ tay Liên Quân Mobile`, `${SITE_NAME} — Arena of Valor handbook`)
+  const heading = siteTitle(locale)
   return {
     title: heading,
     heading,
@@ -396,12 +410,14 @@ export function notFoundMeta(locale: string, path: string, section?: SectionKey)
   }
 }
 
-/** The library pages whose description does not depend on loaded data; pages about one thing describe themselves. */
+/**
+ * The library pages whose description does not depend on loaded data; pages about one thing describe themselves, and so
+ * does the skin library, for the skin open over it.
+ */
 export function libraryPageMeta(pathname: string, locale: string): PageMeta | null {
   const segments = pathname.split("/").filter(Boolean)
   const [root, tab, entry] = segments
   if (root === "hero" && !tab) return sectionMeta("heroes", locale)
-  if (root === "skins") return sectionMeta("skins", locale)
   if (root === "updates" && !tab) return sectionMeta("updates", locale)
   if (root === "updates" && tab === TEST_SERVER_PAGE) return testServerMeta(locale)
   if (root === "terms" && !tab) return sectionMeta("terms", locale)
@@ -503,7 +519,7 @@ export function warehouseEntryMeta(tab: WarehouseTab, entry: WarehouseEntryLike,
     image: pageImage(icon, name) ?? defaultImage(locale),
     // An icon is a little square, smaller than the apps show; the card draws it large with what the entry gives.
     card: {
-      url: entryCardPath(entryCard(tab, entry, locale), isWikiLocale(locale) ? wikiPrefix(locale) : "vi"),
+      url: entryCardPath(entryCard(tab, entry, cardLocale(locale)), wikiPrefix(cardLocale(locale))),
       ...SHARE_CARD,
       alt: name,
     },

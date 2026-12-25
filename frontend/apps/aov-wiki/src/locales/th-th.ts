@@ -491,7 +491,7 @@ export const phrases: Phrases = {
   "Skin library": "คลังสกิน",
   "Loading skins…": "กำลังโหลดสกิน…",
   "The skins could not be loaded.": "โหลดสกินไม่ได้",
-  "Back to the skin art": "กลับไปที่ภาพสกิน",
+  "Back to art": "กลับไปที่ภาพ",
   "Skin video": "วิดีโอสกิน",
   "{0} videos": "{0} วิดีโอ",
   "Win rate": "อัตราชนะ",
@@ -2237,7 +2237,7 @@ export const phrases: Phrases = {
   "Game settings": "การตั้งค่าเกม",
   "What to set in Arena of Valor: settings worth changing for everyone, for some heroes, or for your phone and network; what each one does, with pictures from the game.":
     "ควรตั้งค่าอะไรใน RoV: ค่าที่คุ้มจะปรับสำหรับทุกคน สำหรับบางฮีโร่ หรือสำหรับเครื่องและเครือข่ายของคุณ แต่ละอย่างทำอะไร พร้อมภาพจากเกม",
-  "{0} — Arena of Valor handbook": "{0} — วิกิ RoV",
+  "Arena of Valor handbook": "วิกิ RoV",
   "An Arena of Valor handbook: heroes, skins, equipment, enchantments, arcana, talents and patch notes for each version.":
     "วิกิ RoV: ฮีโร่ สกิน ไอเทม พลังแฝง รูน สกิลชาเลนเจอร์ และแพตช์โน้ตของแต่ละเวอร์ชัน",
   "Send feedback, report wrong data or ask for an image to be removed by the {0} editors.":
@@ -2432,8 +2432,7 @@ export const phrases: Phrases = {
   "Could not save to your account. Please try again.": "บันทึกลงบัญชีไม่ได้ ลองอีกครั้ง",
   "Account, applications and settings": "บัญชี แอป และการตั้งค่า",
   "Example table": "ตารางตัวอย่าง",
-  "Link copied": "คัดลอกลิงก์แล้ว",
-  "Could not copy": "คัดลอกไม่ได้",
+  "Not copied": "คัดลอกไม่ได้",
   "Other apps": "แอปอื่น",
   Unmute: "เปิดเสียง",
   Mute: "ปิดเสียง",
@@ -2664,7 +2663,7 @@ export const phrases: Phrases = {
   "No mana": "ไม่มีมานา",
   "Short ultimate cooldown": "คูลดาวน์อัลติเมตสั้น",
   "Fast ultimate": "อัลติเมตเร็ว",
-  "Resets cooldowns on takedowns": "รีเซ็ตคูลดาวน์เมื่อกำจัดศัตรู",
+  "Resets cooldowns": "รีเซ็ตคูลดาวน์",
   "Cooldown reset": "รีเซ็ตคูลดาวน์",
   "Pokes from range": "ตอดจากระยะไกล",
   Poke: "ตอดเลือด",
@@ -2766,4 +2765,10 @@ export const phrases: Phrases = {
   Intermediate: "ขั้นกลาง",
   Advanced: "ขั้นสูง",
   "Basic@@Sơ cấp": "ขั้นต้น",
+  "A skin of {0} in Arena of Valor": "สกินของ {0} ใน RoV",
+  "Old picture": "ภาพเก่า",
+  "Old picture of {0}": "ภาพเก่าของ {0}",
+  Copy: "คัดลอก",
+  "Share to": "แชร์ไปยัง",
+  "Tournaments and the player community": "การแข่งขันและชุมชนผู้เล่น",
 }
