@@ -8,7 +8,7 @@
  * section words live in one place.
  */
 
-export type WikiLocale = "vi-VN" | "en-US" | "zh-TW"
+export type WikiLocale = "vi-VN" | "en-US" | "zh-TW" | "th-TH" | "id-ID"
 
 /** The languages addresses are written in, the ones with slugs of their own. */
 export type AddressLocale = "vi-VN" | "en-US"
@@ -22,8 +22,9 @@ export interface WikiLanguage {
   /** The language of links between the versions of a page (hreflang). */
   hreflang: string
   /**
-   * The language its section words and slugs are written in. Slugs have no letters outside ASCII (ADR-039), so a
-   * language of another script reads the English addresses under its own prefix (ADR-083).
+   * The language its section words and slugs are written in. Every language beyond Vietnamese and English reads the
+   * English addresses under its own prefix (ADR-083): slugs have no letters outside ASCII (ADR-039), and names in the
+   * Indonesian game are the English ones.
    */
   addresses: AddressLocale
 }
@@ -34,6 +35,8 @@ export const WIKI_LOCALES: readonly WikiLanguage[] = [
   { locale: "vi-VN", prefix: "vi", name: "Tiếng Việt", hreflang: "vi", addresses: "vi-VN" },
   { locale: "en-US", prefix: "en", name: "English", hreflang: "en", addresses: "en-US" },
   { locale: "zh-TW", prefix: "zh-tw", name: "繁體中文", hreflang: "zh-Hant", addresses: "en-US" },
+  { locale: "th-TH", prefix: "th-th", name: "ไทย", hreflang: "th", addresses: "en-US" },
+  { locale: "id-ID", prefix: "id-id", name: "Bahasa Indonesia", hreflang: "id", addresses: "en-US" },
 ]
 
 export const DEFAULT_WIKI_LOCALE: WikiLocale = "vi-VN"

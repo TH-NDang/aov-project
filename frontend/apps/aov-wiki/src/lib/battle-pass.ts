@@ -1,4 +1,5 @@
 import { isVietnameseLocale, wordsIn } from "@aov/ui/lib/locale-text"
+import { dateFormat } from "@aov/ui/lib/time-zone"
 import type { LibraryVideo } from "@aov/ui/lib/video-library"
 import type { PassSeasonRow } from "./battle-pass-seasons"
 
@@ -42,8 +43,7 @@ export const passVideoKindName = (kind: PassVideoKind, locale: string) => wordsI
  */
 export function passMonth(firstAt: string, locale: string) {
   const day = new Date(firstAt)
-  if (!isVietnameseLocale(locale))
-    return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(day)
+  if (!isVietnameseLocale(locale)) return dateFormat(locale, { month: "short", year: "numeric" }).format(day)
   return `${String(day.getMonth() + 1).padStart(2, "0")}/${day.getFullYear()}`
 }
 
@@ -60,9 +60,7 @@ const dayParts = (day: string) => day.split("-").map(Number) as [number, number,
 export function passOpenMonth(from: string, locale: string) {
   const [year, month] = dayParts(from)
   if (!isVietnameseLocale(locale))
-    return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" }).format(
-      Date.UTC(year, month - 1, 1),
-    )
+    return dateFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" }).format(Date.UTC(year, month - 1, 1))
   return `${String(month).padStart(2, "0")}/${year}`
 }
 
@@ -72,7 +70,7 @@ export function passDays(from: string, to: string, locale: string) {
   const [toYear, toMonth, toDay] = dayParts(to)
   if (!isVietnameseLocale(locale)) {
     const day = (year: number, month: number, date: number, withYear: boolean) =>
-      new Intl.DateTimeFormat(locale, {
+      dateFormat(locale, {
         month: "short",
         day: "numeric",
         ...(withYear ? { year: "numeric" } : {}),

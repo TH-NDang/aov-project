@@ -182,6 +182,15 @@ const hex = /^#(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i
 const identifier = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/
 const localePattern = /^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*$/
 const word = /[\p{L}\p{N}\p{M}_]/u
+const unspaced = /[\p{Script=Han}\p{Script=Thai}]/u
+/** What Thai writes after a consonant as part of it, and the vowels it writes before one. */
+const thaiTail = /[\p{M}ะาำๅ]/u
+const thaiLead = /[เแโใไ]/u
+/** Whether two characters in a row belong to one word. Chinese and Thai write words without a space between them. */
+const joined = (before: string, after: string) =>
+  word.test(before) &&
+  word.test(after) &&
+  (!(unspaced.test(before) || unspaced.test(after)) || thaiTail.test(after) || thaiLead.test(before))
 const skillIdentity = /^([a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12})\.([a-z0-9]+(?:-[a-z0-9]+)*)$/
 
 export function validSkillReference(entity: EntityReference): boolean {
@@ -762,15 +771,20 @@ function parseParagraph(input: string, index: EntityIndex, options: RichTextOpti
     }
     const nodes: RichTextNode[] = []
     let cursor = 0
+    /** Running text reads its names word by word, so there a name never starts or ends inside unspaced writing. */
+    const insideWord = (at: number) =>
+      index.names
+        ? word.test(chars[at - 1]?.char ?? " ") && word.test(chars[at]?.char ?? " ")
+        : joined(chars[at - 1]?.char ?? " ", chars[at]?.char ?? " ")
     for (let start = 0; start < chars.length && references < maxReferences; start++) {
-      if (start > 0 && word.test(chars[start - 1]!.char)) continue
+      if (insideWord(start)) continue
       let node = index.root
       let best: { match: Match; end: number } | undefined
       for (let end = start; end < chars.length && end - start < 200; end++) {
         const next = node.children.get(chars[end]!.char)
         if (!next) break
         node = next
-        if (chars[end + 1] && word.test(chars[end + 1]!.char)) continue
+        if (insideWord(end + 1)) continue
         let match = node.match
         if (node.localSkill) {
           const previous = nodes.at(-1)

@@ -112,3 +112,32 @@ test("only a talent with more than one charge tells how many it keeps and how of
   )
   assert.equal(spellChargesText({ maxCharges: 2, chargeRechargeSeconds: null }, "en-US"), "Holds 2 charges")
 })
+
+test("Chinese, Thai and Indonesian texts leave out the same cooldown and charges", () => {
+  const punish = { cooldownSeconds: 10, maxCharges: 2, chargeRechargeSeconds: 45 }
+  assert.deepEqual(
+    spellEffectLines("使其暈眩1秒。\n1.5秒內免疫控制。\n每45秒累積1次，最多累積2次。\n冷卻時間：10秒。", punish),
+    ["使其暈眩1秒。", "1.5秒內免疫控制。"],
+  )
+  assert.deepEqual(
+    spellEffectLines("สตันเป้าหมาย 1 วินาที\nสะสมได้ 1 ครั้งทุก 45 วินาที สูงสุด 2 ครั้ง\nคูลดาวน์: 10 วินาที", punish),
+    ["สตันเป้าหมาย 1 วินาที"],
+  )
+  assert.deepEqual(
+    spellEffectLines(
+      "Memberi stun selama 1 detik.\nMengisi 1 kali setiap 45 detik, maksimal 2 kali.\nCooldown: 10 detik.",
+      punish,
+    ),
+    ["Memberi stun selama 1 detik."],
+  )
+})
+
+test("figures written straight against Chinese words are figures too", () => {
+  assert.deepEqual(spellTextParts("降低28（每級英雄等級+2）點物理防禦，持續2.5秒"), [
+    { kind: "text", text: "降低" },
+    { kind: "figure", text: "28" },
+    { kind: "aside", text: "（每級英雄等級+2）" },
+    { kind: "text", text: "點物理防禦，持續" },
+    { kind: "figure", text: "2.5秒" },
+  ])
+})

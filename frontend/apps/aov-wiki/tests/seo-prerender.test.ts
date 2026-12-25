@@ -568,6 +568,15 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   assert.match(taiwanese, /<html lang="zh-TW"/)
   assert.match(taiwanese, /name="robots" content="noindex/)
   assert.doesNotMatch(english, /hreflang="zh-Hant"/)
+  for (const [folder, lang] of [
+    ["th-th", "th-TH"],
+    ["id-id", "id-ID"],
+  ] as const)
+    assert.ok(
+      (await readFile(path.join(distDir, folder, "hero", "airi", "index.html"), "utf8")).includes(
+        `<html lang="${lang}"`,
+      ),
+    )
   // The addresses from before the languages lead on, the home page among them.
   assert.match(await readFile(path.join(distDir, "index.html"), "utf8"), /address-redirect\.js/)
   assert.match(await readFile(path.join(distDir, "hero", "airi", "index.html"), "utf8"), /address-redirect\.js/)
@@ -580,7 +589,7 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   // Game modes and the slug index have no region or language variant, and their endpoints accept no scope; builds and
   // the heroes' names vary by market only.
   const scoped = api.requests.filter((url) => !/^\/api\/wiki\/v1\/(game-modes|builds|hero-names|slugs)\b/.test(url))
-  assert.ok(scoped.every((url) => url.includes("region=VN") && /locale=(vi-VN|en-US|zh-TW)/.test(url)))
+  assert.ok(scoped.every((url) => url.includes("region=VN") && /locale=(vi-VN|en-US|zh-TW|th-TH|id-ID)/.test(url)))
   assert.ok(scoped.some((url) => url.includes("locale=en-US")))
   assert.ok(api.requests.includes("/api/wiki/v1/game-modes"))
   assert.ok(api.requests.includes("/api/wiki/v1/slugs"))

@@ -284,7 +284,7 @@ export function localizedSkillCost(display: string, locale: string) {
  * a fact without a label, which is shown as it is.
  */
 export function labelledFact(display: string, locale: string) {
-  const [, label, value] = /^([^:]+):\s*(.+)$/s.exec(display.replace(/<[^>]*>/g, "").trim()) ?? []
+  const [, label, value] = /^([^:：]+)[:：]\s*(.+)$/s.exec(display.replace(/<[^>]*>/g, "").trim()) ?? []
   if (!label || !value) return null
   return {
     label: isVietnameseLocale(locale)

@@ -77,13 +77,20 @@ export function usableLocale(locale: string) {
   }
 }
 
+/**
+ * How dates are written in a language. Thai counts Buddhist years unless told otherwise (2026 is 2569), while names in
+ * the same text, such as "APL 2026", keep the common year, so dates keep it too.
+ */
+export const dateFormat = (locale: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(usableLocale(locale), { calendar: "gregory", ...options })
+
 function formatter(locale: string, options: Intl.DateTimeFormatOptions) {
   const key = `${locale}|${JSON.stringify(options)}`
   let cached = formatters.get(key)
   if (!cached) {
     // A stored locale or zone this browser does not know must not take the page down.
     const timeZone = isValidTimeZone(options.timeZone) ? options.timeZone : "UTC"
-    cached = new Intl.DateTimeFormat(usableLocale(locale), { ...options, timeZone })
+    cached = dateFormat(locale, { ...options, timeZone })
     formatters.set(key, cached)
   }
   return cached

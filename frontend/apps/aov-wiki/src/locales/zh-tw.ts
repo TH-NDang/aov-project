@@ -330,7 +330,7 @@ export const phrases: Phrases = {
   "Sign in": "登入",
   "Could not open sign-in. Try again.": "無法開啟登入頁，請再試一次。",
   "Data from ": "資料來自 ",
-  the: "此",
+  the: "版本",
   version: "版本",
   season: "賽季",
   Showing: "顯示",

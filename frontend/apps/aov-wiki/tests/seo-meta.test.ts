@@ -16,6 +16,7 @@ import {
   warehouseEntryMeta,
 } from "../src/lib/seo/page-meta.ts"
 import { localizedPageMeta } from "../src/lib/seo/localized-meta.ts"
+import { loadPhrases } from "../src/locales/index.ts"
 import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
 
 const SITE = "https://wiki.example.test"
@@ -237,6 +238,13 @@ const structured = (meta: Parameters<typeof headTags>[0]) => {
   const script = headTags(meta, SITE).find(({ tag }) => tag === "script")
   return script?.text ? (JSON.parse(script.text) as { "@graph": Record<string, unknown>[] })["@graph"] : []
 }
+
+test("a title follows the order of words of its language, with a capital first", async () => {
+  await Promise.all([loadPhrases("zh-TW"), loadPhrases("th-TH"), loadPhrases("id-ID")])
+  assert.equal(sectionMeta("terms", "id-ID").title, "Daftar istilah Arena of Valor | AOV WiKi")
+  assert.equal(sectionMeta("terms", "th-TH").title, "คำศัพท์ RoV | AOV WiKi")
+  assert.equal(sectionMeta("terms", "zh-TW").title, "傳說對決用語表 | AOV WiKi")
+})
 
 test("the home page describes the site and its publisher for search results", () => {
   const types = structured(homeMeta("vi-VN")).map((node) => node["@type"])

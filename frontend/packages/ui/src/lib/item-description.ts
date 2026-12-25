@@ -1,4 +1,4 @@
-import { localeText } from "@aov/ui/lib/locale-text"
+import { isEnglishLocale, isVietnameseLocale, localeText } from "@aov/ui/lib/locale-text"
 import type { GameplayIconName } from "../components/gameplay-icons"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { foldSearchText } from "@aov/ui/lib/search-text"
@@ -240,19 +240,27 @@ function folded(value: string) {
   return foldSearchText(value).replace(/\s+/g, " ").trim()
 }
 
-// Each marker is matched as the Vietnamese data writes it and as the English descriptions do.
-const UNIQUE = /n[oộ]i\s+t[aạ]i\s+duy\s+nh[aấ]t|unique\s+passive/i
-const STAT_LINE = /^["'“”\s]*(\+)?\s*(\d[\d.,]*)\s*(%?)\s+(.+)$/
+/** The stat a line names: by a Vietnamese or English spelling, or by its name in a language that has a phrasebook. */
+function definitionOf(label: string, locale: string) {
+  const known = DEFINITIONS.get(folded(label))
+  if (known || isVietnameseLocale(locale) || isEnglishLocale(locale)) return known
+  return ITEM_STATS.find((stat) => localeText(locale)(stat.vi, stat.en) === label.trim())
+}
+
+// Each marker is matched as the Vietnamese data writes it, as the English and Indonesian descriptions do, and as the
+// Chinese and Thai ones do. Chinese writes its own colon, dash and brackets, without spaces around them.
+const UNIQUE = /n[oộ]i\s+t[aạ]i\s+duy\s+nh[aấ]t|unique\s+passive|唯一被動|ติดตัวเฉพาะ/i
+const STAT_LINE = /^["'“”\s]*(\+)?\s*(\d[\d.,]*)\s*(%?)(?:\s+|(?=\p{Script=Han}))(.+)$/u
 const SEPARATOR = /\s+[–—-]\s+/
-const UNIQUE_ACTIVE = /k[ií]ch\s+ho[aạ]t\s+duy\s+nh[aấ]t|unique\s+active/i
+const UNIQUE_ACTIVE = /k[ií]ch\s+ho[aạ]t\s+duy\s+nh[aấ]t|unique\s+active|唯一主動|ใช้งานเฉพาะ/i
 /**
  * The active label words ("kich hoat" with or without "chu dong", "active" with or without "ability") also occur inside
  * ordinary sentences, so they only count as the label where a label stands: opening the line before a dash or colon,
  * or closing it after a dash.
  */
 // vi-only: a pattern read against game text.
-const ACTIVE_WORD = String.raw`(?:k[ií]ch\s+ho[aạ]t(?:\s+ch[uủ]\s+đ[oộ]ng)?|active(?:\s+ability)?)`
-const ACTIVE_LABEL = new RegExp(String.raw`^${ACTIVE_WORD}\s*[:–—-]\s*|\s+[–—-]\s*${ACTIVE_WORD}\s*\.?$`, "i")
+const ACTIVE_WORD = String.raw`(?:k[ií]ch\s+ho[aạ]t(?:\s+ch[uủ]\s+đ[oộ]ng)?|active(?:\s+ability)?|主動|ใช้งาน)`
+const ACTIVE_LABEL = new RegExp(String.raw`^${ACTIVE_WORD}\s*[:–—：－-]\s*|\s+[–—-]\s*${ACTIVE_WORD}\s*\.?$`, "i")
 
 function numberFrom(text: string) {
   if (/^\d{1,3}(\.\d{3})+$/.test(text)) return Number(text.replaceAll(".", ""))
@@ -266,10 +274,10 @@ function statFrom(line: string, locale: string): ItemTextStat | null {
   const value = numberFrom(amount)
   if (!Number.isFinite(value)) return null
 
-  const hint = /\(([^)]*)\)\s*$/.exec(rest)
+  const hint = /[(（]([^)）]*)[)）]\s*$/.exec(rest)
   const body = hint ? rest.slice(0, hint.index).trim() : rest.trim()
   const [base, ...details] = body.split(SEPARATOR)
-  const definition = DEFINITIONS.get(folded(base))
+  const definition = definitionOf(base, locale)
   // A sentence can start with a number too, such as a cooldown; without a plus the line must name a known stat.
   if (!definition && (!plus || details.length > 0 || base.split(" ").length > 4)) return null
 
@@ -298,7 +306,7 @@ function statFrom(line: string, locale: string): ItemTextStat | null {
 /** Removes a marker such as "unique passive" from the line, together with the dash or colon that joined it. */
 function withoutMarker(line: string, marker: RegExp) {
   return line
-    .replace(new RegExp(`\\s*[–—-]?\\s*(?:${marker.source})\\s*[.:–—-]?\\s*`, "gi"), " ")
+    .replace(new RegExp(`\\s*[–—－-]?\\s*(?:${marker.source})\\s*[.:–—：－-]?\\s*`, "gi"), " ")
     .replace(/\s+/g, " ")
     .trim()
 }
@@ -309,7 +317,7 @@ function passiveFrom(line: string): ItemTextPassive {
   let text = withoutMarker(withoutMarker(line, UNIQUE), UNIQUE_ACTIVE)
     .replace(ACTIVE_LABEL, "")
     // A bare "passive" prefix says nothing the section heading does not; the real name, if any, follows it.
-    .replace(/^(?:n[oộ]i\s+t[aạ]i|passive)\s*[:–—-]\s*/i, "")
+    .replace(/^(?:n[oộ]i\s+t[aạ]i|passive|被動|ติดตัว)\s*[:–—：－-]\s*/i, "")
   const flags = { unique, ...(active ? { active } : {}) }
 
   // Some entries put the name last, in angle brackets.
@@ -317,7 +325,7 @@ function passiveFrom(line: string): ItemTextPassive {
   if (tagged) return { name: tagged[2].trim(), text: tagged[1].trim(), ...flags }
 
   text = text.trim()
-  const label = /^([^:.,;()\d]{2,40}?)(?:\s*:\s*|\s+[–—-]\s+)(.+)$/s.exec(text)
+  const label = /^([^:.,;()：，。；（）\d]{2,40}?)(?:\s*[:：]\s*|\s+[–—-]\s+)(.+)$/s.exec(text)
   if (label && label[1].trim().split(/\s+/).length <= 5) {
     return { name: label[1].trim(), text: label[2].trim(), ...flags }
   }
@@ -350,8 +358,8 @@ export function parseItemDescription(
   for (const raw of (description ?? "").split(/\r?\n/)) {
     const line = raw.trim()
     if (!line) continue
-    if (/^\((?![+\d])[^)]*\)?\s*\.?$/.test(line)) {
-      content.notes.push(line.replace(/^\(|\)?\s*\.?$/g, "").trim())
+    if (/^[(（](?![+\d])[^)）]*[)）]?\s*[.。]?$/.test(line)) {
+      content.notes.push(line.replace(/^[(（]|[)）]?\s*[.。]?$/g, "").trim())
       continue
     }
     const stat = statFrom(line, locale)
@@ -380,10 +388,12 @@ const COOLDOWN_PATTERNS = [
   /(\d+(?:[.,]\d+)?)\s*gi[aâ]y\s+h[oồ]i\s+chi[eê]u/i,
   /cooldown\s*:?\s*(\d+(?:\.\d+)?)\s*s(?:econds?)?\b/i,
   /(\d+(?:\.\d+)?)\s*-?\s*seconds?\s+cooldown/i,
+  /(?:cooldown|冷卻時間|คูลดาวน์)\s*[:：]?\s*(?:近戰英雄)?(\d+(?:\.\d+)?)\s*(?:detik|秒|วินาที)/i,
 ]
 const STACK_PATTERNS = [
   /c[oộ]ng\s+d[oồ]n\s+(?:l[eê]n\s+)?(?:đ[eế]n\s+|t[oố]i\s+đa\s+)?(\d+)\s+l[aầ]n/i,
   /stacks?\s+up\s+to\s+(\d+)\s+times/i,
+  /maksimal\s+(\d+)\s+stack|最多疊加\s*(\d+)|ซ้อนทับ(?:ได้)?สูงสุด\s*(\d+)/i,
 ]
 
 /**
@@ -395,7 +405,7 @@ export function itemEffectFacts(text: string): ItemEffectFacts {
   const stacks = STACK_PATTERNS.map((pattern) => pattern.exec(text)).find(Boolean)
   return {
     cooldownSeconds: cooldown ? cooldown[1].replace(",", ".") : null,
-    maxStacks: stacks ? Number(stacks[1]) : null,
+    maxStacks: stacks ? Number(stacks.slice(1).find(Boolean)) : null,
   }
 }
 
@@ -828,6 +838,32 @@ export const ITEM_EFFECTS: { key: string; vi: string; en: string; pattern: RegEx
   { key: "stealth", vi: "Chống tàng hình", en: "Stealth detection", pattern: /tang hinh/, english: /\bstealth\b/ },
 ]
 
+/**
+ * The same effects as the Chinese, Thai and Indonesian descriptions word them. Folding takes the vowel and tone marks
+ * off Thai, so these run on the lowercase text as it stands.
+ */
+const TRANSLATED_EFFECTS: Record<string, RegExp> = {
+  "anti-heal": /生命回復效果降低|ลดผลการฟื้นฟู|mengurangi efek pemulihan/,
+  heal: /回復[^，。；]{0,24}生命(?!回復)|(?<!ลดผลการ)ฟื้นฟู[^.;]{0,24}hp|(?<!efek )(?:memulihkan [^.;]{0,30}|pemulihan )hp/,
+  shield: /護盾|โล่/,
+  slow: /減速|跑速降低|降低[^，。；]{0,10}跑速|สโลว์|ลดความเร็วเคลื่อนที่|mengurangi movement speed/,
+  burn: /灼燒造成|ความเสียหายจาก burn|damage dari burn/,
+  revive: /復活|คืนชีพ|bangkit kembali/,
+  invulnerable:
+    /減傷|無敵|無法被傷害|免疫致命傷害|อมตะ|ลดความเสียหายที่ได้รับ|ทำอันตรายไม่ได้|pengurangan damage|tidak terkalahkan|menjadi kebal/,
+  cleanse:
+    /解除[^，。；]{0,20}控制|免疫控制|ลบ(?:ผล|การ)ควบคุม|ต้านการควบคุม|menghilangkan [^.;]{0,16}kontrol|kebal kontrol/,
+  reflect: /反彈|反傷|สะท้อน|pantul/,
+  "true-damage": /真實傷害|ความเสียหายจริง/,
+  "percent-health":
+    /目前生命的?\d+%|\d+%目標目前生命|造成\d+%最大生命|เท่ากับ \(?\d+% (?:ของ )?hp|\d+% (?:ของ )?hp ปัจจุบัน|sebesar \(?\d+% (?:max )?hp|\d+% hp (?:target|hero musuh) saat itu/,
+  "on-hit":
+    /普攻(?!或技能)[^，。；]{0,24}額外造成|การโจมตีปกติ[^.;]{0,40}สร้างความเสียหาย(?:กายภาพ|เวท|จริง)?เพิ่ม|normal attack[^.;]{0,40}tambahan(?! \d+% attack speed)/,
+  shred: /破甲|降低[^，。；]{0,10}(?:物理|魔法)防禦|ลด[^.;]{0,16}เกราะ|mengurangi [^.;]{0,16}armor/,
+  "attack-speed-down": /攻擊速度降低|ลดความเร็วโจมตี|mengurangi attack speed|attack speed musuh [^.;]{0,24}berkurang/,
+  stealth: /隱身|ล่องหน|menghilang\b/,
+}
+
 const GENERIC_PASSIVE_NAMES = new Set(["noi tai", "kich hoat", "chu dong", "passive", "active"])
 
 /** Everything used to tell whether two items play alike. */
@@ -854,15 +890,16 @@ export function itemProfile(
     const key = name && folded(name)
     if (key && !GENERIC_PASSIVE_NAMES.has(key)) passives.set(key, name)
   }
-  const text = folded(
-    [summary ?? "", ...reading.passives.map((passive) => `${passive.name ?? ""} ${passive.text}`)].join(". "),
-  )
+  const written = [summary ?? "", ...reading.passives.map((passive) => `${passive.name ?? ""} ${passive.text}`)]
+    .join(". ")
+    .toLowerCase()
+  const text = folded(written)
   return {
     stats,
     passives,
-    effects: ITEM_EFFECTS.filter((effect) => effect.pattern.test(text) || effect.english.test(text)).map(
-      (effect) => effect.key,
-    ),
+    effects: ITEM_EFFECTS.filter(
+      ({ key, pattern, english }) => pattern.test(text) || english.test(text) || TRANSLATED_EFFECTS[key]?.test(written),
+    ).map((effect) => effect.key),
     active: reading.passives.some((passive) => passive.active),
     summary: folded(summary ?? ""),
     category,

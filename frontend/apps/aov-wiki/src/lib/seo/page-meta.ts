@@ -133,11 +133,13 @@ export type SectionKey =
 
 const pick = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
-const titled = (heading: string) => `${heading} | ${SITE_NAME}`
+/** A language can put a common noun first, such as "Item Arena of Valor" in Indonesian; a title starts with a capital. */
+const titled = (heading: string) => `${heading.charAt(0).toUpperCase()}${heading.slice(1)} | ${SITE_NAME}`
 
 /** Readers search with the game's name, so every title carries it once. */
 const gameName = (locale: string) => pick(locale, "Liên Quân Mobile", "Arena of Valor")
-const namesGame = (text: string) => /li[eê]n qu[aâ]n|arena of valor|\baov\b|傳說對決/i.test(text.replace(SITE_NAME, ""))
+const namesGame = (text: string) =>
+  /li[eê]n qu[aâ]n|arena of valor|\baov\b|\brov\b|傳說對決/i.test(text.replace(SITE_NAME, ""))
 
 /** An entry named with its section and the game, such as "Cloak — Arena of Valor equipment". */
 const ofGame = (name: string, section: string, locale: string) =>
