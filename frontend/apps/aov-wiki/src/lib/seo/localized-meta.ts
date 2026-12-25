@@ -1,4 +1,5 @@
 import {
+  addressLocale,
   isWikiLocale,
   localizeWikiPath,
   wikiPathSubject,
@@ -16,7 +17,10 @@ import type { PageMeta } from "./page-meta.ts"
 export function inOwnLanguage(meta: PageMeta, lookup: WikiSlugLookup | undefined) {
   if (meta.contentLocale && meta.contentLocale !== meta.locale) return false
   const subject = wikiPathSubject(meta.path)
-  if (!subject || !lookup || !isWikiLocale(meta.locale)) return true
+  if (!subject || !isWikiLocale(meta.locale)) return true
+  // A language that reads another one's addresses has no slugs of its own; only the text can tell.
+  if (addressLocale(meta.locale) !== meta.locale) return meta.contentLocale === meta.locale
+  if (!lookup) return true
   return !!lookup.find(subject.kind, subject.code, meta.locale)?.slugs[meta.locale]
 }
 

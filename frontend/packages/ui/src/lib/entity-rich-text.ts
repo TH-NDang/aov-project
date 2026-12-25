@@ -1,3 +1,4 @@
+import { localeText } from "@aov/ui/lib/locale-text"
 import { isParagraphStyle, readExampleTable, type ParagraphStyle } from "./rich-text-blocks"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import { referenceKinds, type EntityKind } from "@aov/ui/lib/reference-kinds"
@@ -51,7 +52,7 @@ const entityKindEnglish: Record<EntityKind, string> = {
 /** What kind of thing a reference is, in the reader's language. Kinds this version does not know read as terms. */
 export function entityKindLabel(kind: string, locale = "vi-VN") {
   const known = (Object.hasOwn(entityKindLabels, kind) ? kind : "term") as EntityKind
-  return locale.startsWith("en") ? entityKindEnglish[known] : entityKindLabels[known]
+  return localeText(locale)(entityKindLabels[known], entityKindEnglish[known])
 }
 
 /**

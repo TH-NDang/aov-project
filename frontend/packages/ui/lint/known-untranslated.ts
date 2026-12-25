@@ -16,7 +16,6 @@ export const knownUntranslated: Record<string, number> = {
   "lib/arcana-names.ts": 2,
   "lib/country-references.ts": 2,
   "lib/entity-rich-text.ts": 24,
-  "lib/item-description.ts": 1,
   "lib/item-graph.ts": 3,
   "lib/patch-value.ts": 6,
   "lib/resource-media-sources.ts": 6,

@@ -1,5 +1,5 @@
 import { itemStatDefinitionByCode, type ItemEffectGameplay } from "@aov/ui/lib/item-description"
-import { isEnglishLocale } from "@aov/ui/lib/locale-text"
+import { localeText } from "@aov/ui/lib/locale-text"
 import { warehouseName, warehouseText } from "@aov/ui/lib/warehouse-content"
 import type { WarehouseContents } from "@aov/ui/lib/warehouse-content"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
@@ -125,13 +125,13 @@ export function matchesWarehouseSearch(entry: WarehouseEntry, query: string, loc
  */
 export function warehouseStatLabel(key: string, text: Pick<WarehouseText, "statLabels"> | undefined, locale: string) {
   const shared = itemStatDefinitionByCode(key)
-  if (shared) return isEnglishLocale(locale) ? shared.en : shared.vi
+  if (shared) return localeText(locale)(shared.vi, shared.en)
   return text?.statLabels?.[key] || key.replace(/_/g, " ")
 }
 
 export function warehouseStatValue(stat: WarehouseStat, locale = "vi-VN") {
   const value = formatGameNumber(stat.value, 3)
-  return `${stat.value > 0 ? "+" : ""}${value}${stat.unit === "PERCENT" || stat.unit === "%" ? "%" : stat.unit === "SECONDS" ? (isEnglishLocale(locale) ? " s" : " giây") : ""}`
+  return `${stat.value > 0 ? "+" : ""}${value}${stat.unit === "PERCENT" || stat.unit === "%" ? "%" : stat.unit === "SECONDS" ? localeText(locale)(" giây", " s") : ""}`
 }
 
 export function arcanaDetailDescription(text: WarehouseText | undefined, statRows: { label: string; value: string }[]) {

@@ -20,10 +20,16 @@ public final class CatalogLocales {
     public static final String ENGLISH = "en-US";
 
     /**
-     * The languages the Wiki has pages in, each under its own path prefix. Every Wiki entry has at most one current
+     * The languages the Wiki writes addresses in. Every Wiki entry has at most one current
      * public slug per locale listed here; a locale added here gets its slugs at the next startup.
      */
     public static final List<String> WIKI_LOCALES = List.of(DEFAULT, ENGLISH);
+
+    /**
+     * The languages a reader can ask the catalog in. Those beyond {@link #WIKI_LOCALES} have no slugs of their own: the
+     * Wiki writes their addresses with the English ones (ADR-083).
+     */
+    public static final List<String> READER_LOCALES = List.of(DEFAULT, ENGLISH, "zh-TW", "th-TH", "id-ID");
 
     /** A catalog locale: a language, optionally followed by a region, such as {@code vi} or {@code vi-VN}. */
     public static final String PATTERN = "[a-z]{2,3}(?:-[A-Z]{2})?";

@@ -1,4 +1,3 @@
-import { isEnglishLocale } from "@aov/ui/lib/locale-text"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { picturesOf } from "../../lib/game-settings/settings-arrange"
@@ -71,7 +70,7 @@ export function ExhibitHead({
       <ExhibitActions
         name={name}
         address={address}
-        summary={exhibitSummary(entry, isEnglishLocale(locale))}
+        summary={exhibitSummary(entry, locale)}
         picture={firstArt(entry)}
       />
       {place && <MenuPlace entryKey={entry.key} />}

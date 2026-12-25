@@ -1,4 +1,4 @@
-import { isEnglishLocale } from "@aov/ui/lib/locale-text"
+import { isVietnameseLocale, localeText } from "@aov/ui/lib/locale-text"
 import type { HeroGlyphName } from "../components/hero-glyph"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 
@@ -73,9 +73,13 @@ export function localizedHeroOptions<Value extends HeroRole | HeroPosition | Her
   options: readonly HeroFilterOption<Value>[],
   locale: string,
 ): readonly HeroFilterOption<Value>[] {
-  return isEnglishLocale(locale)
-    ? options.map((option) => ({ ...option, label: option.english, short: option.shortEnglish }))
-    : options
+  if (isVietnameseLocale(locale)) return options
+  const text = localeText(locale)
+  return options.map((option) => ({
+    ...option,
+    label: text(option.label, option.english),
+    short: option.shortEnglish && text(option.short ?? option.label, option.shortEnglish),
+  }))
 }
 
 /** The name a tile writes under its mark: the short one where there is one. */

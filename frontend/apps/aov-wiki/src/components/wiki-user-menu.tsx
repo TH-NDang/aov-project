@@ -6,9 +6,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/publ
 import { PublicCurrencySelect } from "@aov/ui/components/public-currency-select"
 import { PublicDateFormatSelect } from "@aov/ui/components/public-date-format-select"
 import { PublicTimeZoneSelect } from "@aov/ui/components/public-time-zone-select"
-import { isEnglishLocale, marketName } from "@aov/ui/lib/locale-text"
+import { marketName } from "@aov/ui/lib/locale-text"
+import { WIKI_LOCALES } from "@aov/ui/lib/wiki-routes"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
-import { LANGUAGE_NAMES, MarketFlag } from "../context/wiki-preferences"
+import { MarketFlag } from "../context/wiki-preferences"
 import { signIn, signOut, useWikiSession } from "../lib/wiki-auth"
 import { WikiIcon } from "./wiki-icon"
 import "./wiki-user-menu.css"
@@ -68,9 +69,8 @@ export function WikiUserMenu() {
   const timer = useRef<number | undefined>(undefined)
   const signedIn = session.status === "authenticated"
   const name = signedIn ? session.name : undefined
-  const english = isEnglishLocale(locale)
   const current = regions.find((market) => market.code === region)
-  const marketLabel = current ? marketName(current.code, english ? "en-US" : "vi-VN", current.displayName) : region
+  const marketLabel = current ? marketName(current.code, locale, current.displayName) : region
   // A new page closes the panel.
   if (open && openedAt !== pathname) setOpen(false)
 
@@ -111,11 +111,11 @@ export function WikiUserMenu() {
       <ChoiceList
         title={t("Ngôn ngữ", "Language")}
         onBack={() => setView("main")}
-        options={Object.entries(LANGUAGE_NAMES).map(([code, label]) => ({
-          key: code,
-          label: <span lang={code}>{label}</span>,
-          chosen: code === locale,
-          onChoose: () => setLocale(code),
+        options={WIKI_LOCALES.map((language) => ({
+          key: language.locale,
+          label: <span lang={language.locale}>{language.name}</span>,
+          chosen: language.locale === locale,
+          onChoose: () => setLocale(language.locale),
         }))}
       />
     ) : view === "market" ? (
@@ -134,7 +134,7 @@ export function WikiUserMenu() {
         options={regions.map((market) => ({
           key: market.code,
           icon: <MarketFlag code={market.code} />,
-          label: marketName(market.code, english ? "en-US" : "vi-VN", market.displayName),
+          label: marketName(market.code, locale, market.displayName),
           chosen: market.code === region,
           disabled: !market.available,
           note: market.available ? undefined : t("Chưa hỗ trợ", "Unavailable"),
@@ -202,7 +202,7 @@ export function WikiUserMenu() {
                 <Row
                   icon={<WikiIcon name="globe" size={18} />}
                   label={t("Ngôn ngữ", "Language")}
-                  value={LANGUAGE_NAMES[locale] ?? locale}
+                  value={WIKI_LOCALES.find((language) => language.locale === locale)?.name}
                 >
                   {chevron}
                 </Row>

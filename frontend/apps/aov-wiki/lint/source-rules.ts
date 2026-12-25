@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { newRestyles, RESTYLE_HINT } from "../../../packages/ui/lint/stylesheet-owners.ts"
 import { newUntranslated, UNTRANSLATED_HINT } from "../../../packages/ui/lint/ui-text.ts"
+import { phraseKeys, sourcesLoaded } from "../../../packages/ui/lint/phrase-keys.ts"
 import { vietnameseInMarkup } from "../../../packages/ui/lint/vietnamese-in-markup.ts"
 import { knownRestyles } from "./known-restyles.ts"
 import { knownUntranslated } from "./known-untranslated.ts"
@@ -14,7 +15,10 @@ import { stickyTopClasses, UNDER_HEADER_HINT, unmarkedStickyBars } from "./under
 
 const app = join(import.meta.dirname, "..")
 const source = join(app, "src")
-const untranslated = newUntranslated(source, files(source, /\.tsx?$/), knownUntranslated)
+const locales = join(source, "locales")
+// The books of the other languages are not written in Vietnamese and English.
+const written = files(source, /\.tsx?$/).filter((path) => !path.startsWith(locales + sep))
+const untranslated = newUntranslated(source, written, knownUntranslated)
 const restyles = newRestyles(source, join(app, "../../packages/ui/src"), knownRestyles)
 const nativeTitles = new Map(
   files(source, /\.tsx$/).map((path) => [
@@ -27,6 +31,35 @@ const staleNativeTitles = Object.entries(knownNativeTitles)
   .map(([path, known]) => `${path} has ${nativeTitles.get(path) ?? 0}, listed ${known}`)
 
 const stickyBars = new Set(files(source, /\.css$/).flatMap((path) => stickyTopClasses(readFileSync(path, "utf8"))))
+
+// Every English phrase a page can show, with the place that says it, and the languages whose book must have it.
+const shared = join(app, "../../packages/ui/src")
+const entries = ["src/main.tsx", "scripts/prerender.mts", "scripts/share-server.mts"].map((entry) => join(app, entry))
+const phrases = new Map(
+  sourcesLoaded(entries, shared)
+    .filter((path) => !path.startsWith(locales + sep))
+    .flatMap((path) => phraseKeys(readFileSync(path, "utf8"), relative(join(app, "../.."), path)))
+    .map((phrase) => [phrase.key, phrase]),
+)
+const placeholders = (words: string) => (words.match(/\{\w+\}/g) ?? []).sort().join(" ")
+
+/** What is wrong with a language's book: a phrase it lacks, one nothing says any more, or a value it leaves out. */
+async function bookProblems(path: string) {
+  const { phrases: book } = (await import(path)) as { phrases: Record<string, string> }
+  return [
+    ...[...phrases.values()]
+      .filter(({ key }) => !(key in book))
+      .map(({ key, path: place, line }) => ` lacks ${JSON.stringify(key)} (${place}:${line})`),
+    ...Object.keys(book)
+      .filter((key) => !phrases.has(key.split("@@")[0]!))
+      .map((key) => ` has ${JSON.stringify(key)}, which nothing says any more`),
+    ...Object.entries(book)
+      .filter(([key, words]) => placeholders(key.split("@@")[0]!) !== placeholders(words))
+      .map(([key]) => ` leaves out or adds a value in ${JSON.stringify(key)}`),
+  ]
+}
+const books = files(locales, /^[a-z]{2}(-[a-z]+)?\.ts$/)
+const problems = new Map(await Promise.all(books.map(async (path) => [path, await bookProblems(path)] as const)))
 
 const NATIVE_TITLE_HINT =
   "Name it with WikiTip (src/components/wiki-tip.tsx): `cut` for a name that may be cut short, `title`/`line` for a " +
@@ -105,6 +138,12 @@ const rules: Rule[] = [
     hint: "Lower the count in lint/known-untranslated.ts (remove the entry at 0): the file has fewer phrases now.",
     files: untranslated.stale.length > 0 ? [join(import.meta.dirname, "known-untranslated.ts")] : [],
     offenders: () => untranslated.stale.map((entry) => ` ${entry}`),
+  },
+  {
+    name: "each language's book has every phrase of the Wiki",
+    hint: "Write the phrase in src/locales/<language>.ts by its English, keeping its {0} and {1} (ADR-083).",
+    files: books,
+    offenders: (_, path) => problems.get(path) ?? [],
   },
   {
     name: "shared folders never import a feature, and a feature never imports another one",

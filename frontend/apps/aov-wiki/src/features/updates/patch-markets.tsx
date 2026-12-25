@@ -1,5 +1,5 @@
 import { countryReferenceFlag } from "@aov/ui/lib/country-references"
-import { marketName } from "@aov/ui/lib/locale-text"
+import { marketName, wordsIn } from "@aov/ui/lib/locale-text"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { marketRank } from "../../lib/market-order"
@@ -70,7 +70,6 @@ export function PatchMarketChips({
 }) {
   const { locale, region } = useWikiContext()
   const text = useWikiText()
-  const english = locale.startsWith("en")
   const groups = sourcesByMarket([...sources], region)
   const codes = [
     ...new Set([
@@ -98,7 +97,7 @@ export function PatchMarketChips({
         target="_blank"
         rel="noopener noreferrer"
         hrefLang={link.locale ?? undefined}
-        title={named ? (language?.[english ? 1 : 0] ?? undefined) : name}
+        title={named ? (language && wordsIn(locale, language)) : name}
         aria-label={named ? undefined : name}
       >
         {named && name}

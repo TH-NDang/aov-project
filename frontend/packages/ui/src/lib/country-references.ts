@@ -1,3 +1,4 @@
+import { localeText } from "@aov/ui/lib/locale-text"
 import type { EntityReference } from "./entity-rich-text"
 
 const flags: Readonly<Record<string, string>> = {
@@ -50,7 +51,7 @@ export function knownCountryName(value: string, locale = "vi-VN") {
   const entry = countries.find(([code, name, english, aliases]) =>
     [code, name, english, ...aliases].some((candidate) => candidate.toLowerCase() === wanted),
   )
-  return entry && (locale.startsWith("en") ? entry[2] : entry[1])
+  return entry && localeText(locale)(entry[1], entry[2])
 }
 
 export const countryReferences: EntityReference[] = countries.map(([code, name, english, aliases]) => ({

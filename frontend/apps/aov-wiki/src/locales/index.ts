@@ -1,0 +1,15 @@
+import { registerPhrases, type Phrases } from "@aov/ui/lib/phrasebook"
+import type { WikiLocale } from "@aov/ui/lib/wiki-routes"
+
+/** The interface words of each language the code does not write itself (ADR-083), each in a file of its own. */
+const BOOKS: Partial<Record<WikiLocale, () => Promise<{ phrases: Phrases }>>> = {
+  "zh-TW": () => import("./zh-tw.ts"),
+}
+
+export const needsPhrases = (locale: WikiLocale) => locale in BOOKS
+
+/** Loads a language's words and makes `localeText` write them; pages in it wait for this. */
+export async function loadPhrases(locale: WikiLocale) {
+  const book = await BOOKS[locale]?.()
+  if (book) registerPhrases(locale, book.phrases)
+}

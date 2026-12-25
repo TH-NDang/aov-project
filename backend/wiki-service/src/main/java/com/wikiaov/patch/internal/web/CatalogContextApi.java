@@ -15,6 +15,6 @@ public interface CatalogContextApi {
     })
     ResponseEntity<CatalogContextView> read(
             @Parameter(description = "Available market code, default VN.") String region,
-            @Parameter(description = "Supported UI locale: vi-VN or en-US.") String locale,
+            @Parameter(description = "Reader locale: vi-VN, en-US, zh-TW, th-TH or id-ID.") String locale,
             @Parameter(hidden = true) HttpServletRequest request);
 }

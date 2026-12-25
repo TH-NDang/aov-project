@@ -1,4 +1,3 @@
-import { isEnglishLocale } from "@aov/ui/lib/locale-text"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { exhibitSummary } from "../../lib/game-settings/settings-share"
 import { menuTabOf } from "../../lib/game-settings/settings-topics"
@@ -35,7 +34,7 @@ function IndexLine({
         )}
         <NeedTag settingKey={setting.key} />
       </span>
-      <ExhibitActions name={name} address={address} summary={exhibitSummary(setting, isEnglishLocale(locale))} />
+      <ExhibitActions name={name} address={address} summary={exhibitSummary(setting, locale)} />
       {setting.kind !== "toggle" && (
         <div className="wiki-setting-line-options">
           <OptionChips setting={setting} />

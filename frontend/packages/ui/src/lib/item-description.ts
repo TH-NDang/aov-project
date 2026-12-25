@@ -1,3 +1,4 @@
+import { localeText } from "@aov/ui/lib/locale-text"
 import type { GameplayIconName } from "../components/gameplay-icons"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { foldSearchText } from "@aov/ui/lib/search-text"
@@ -258,7 +259,7 @@ function numberFrom(text: string) {
   return Number(text.replace(",", "."))
 }
 
-function statFrom(line: string, english: boolean): ItemTextStat | null {
+function statFrom(line: string, locale: string): ItemTextStat | null {
   const match = STAT_LINE.exec(line)
   if (!match) return null
   const [, plus, amount, percent, rest] = match
@@ -286,7 +287,7 @@ function statFrom(line: string, english: boolean): ItemTextStat | null {
     .join(", ")
   return {
     key: definition?.key ?? null,
-    label: (definition && (english ? definition.en : definition.vi)) ?? base,
+    label: (definition && localeText(locale)(definition.vi, definition.en)) ?? base,
     value,
     percent: percent === "%",
     unique,
@@ -327,9 +328,9 @@ function passiveFrom(line: string): ItemTextPassive {
  * A passive that only grants a stat, such as "<unique passive label> – <name>: +60 <stat>", is a stat to the reader: it
  * belongs with the other numbers and answers the stat filters, wherever the label was written.
  */
-function grantedStat(passive: ItemTextPassive, english: boolean): ItemTextStat | null {
+function grantedStat(passive: ItemTextPassive, locale: string): ItemTextStat | null {
   if (passive.active || !passive.text.startsWith("+")) return null
-  const stat = statFrom(passive.text, english)
+  const stat = statFrom(passive.text, locale)
   if (!stat?.key) return null
   const note = [passive.name, stat.note].filter(Boolean).join(", ")
   return { ...stat, unique: passive.unique, note: note || null }
@@ -345,7 +346,6 @@ export function parseItemDescription(
   locale = "vi-VN",
   { effectStats = true }: { effectStats?: boolean } = {},
 ): ItemTextContent {
-  const english = locale.startsWith("en")
   const content: ItemTextContent = { stats: [], passives: [], notes: [] }
   for (const raw of (description ?? "").split(/\r?\n/)) {
     const line = raw.trim()
@@ -354,13 +354,13 @@ export function parseItemDescription(
       content.notes.push(line.replace(/^\(|\)?\s*\.?$/g, "").trim())
       continue
     }
-    const stat = statFrom(line, english)
+    const stat = statFrom(line, locale)
     if (stat && (effectStats || !stat.unique)) {
       content.stats.push(stat)
       continue
     }
     const passive = passiveFrom(line)
-    const granted = effectStats ? grantedStat(passive, english) : null
+    const granted = effectStats ? grantedStat(passive, locale) : null
     if (granted) content.stats.push(granted)
     else content.passives.push(passive)
   }
@@ -553,7 +553,7 @@ export function itemReaderContent(
   } | null,
   locale = "vi-VN",
 ): ItemReaderContent {
-  const english = locale.startsWith("en")
+  const words = localeText(locale)
   // Once an item has structured gameplay, its effects are the passives as written, stat passives included.
   const structured = !!content.stats?.length || !!content.effects?.length
   const parsed = parseItemDescription(text?.description, locale, { effectStats: !structured })
@@ -561,7 +561,7 @@ export function itemReaderContent(
     const definition = itemStatDefinitionByCode(stat.key)
     return {
       key: definition?.key ?? null,
-      label: text?.statLabels?.[stat.key] || (english ? definition?.en : definition?.vi) || stat.key,
+      label: text?.statLabels?.[stat.key] || (definition && words(definition.vi, definition.en)) || stat.key,
       value: stat.value,
       percent: isPercent(stat.unit),
       // The description still says whether the stat comes from a unique passive, and with which note.
@@ -582,13 +582,13 @@ export function itemReaderContent(
     return {
       ...passive,
       gameplay,
-      grants: (gameplay.grants ?? []).map((grant) => grantedFrom(grant, gameplay, passive, english)),
+      grants: (gameplay.grants ?? []).map((grant) => grantedFrom(grant, gameplay, passive, locale)),
     }
   })
   // An effect no passive of this text matches still grants its stats; they are listed without the effect's name.
   const unmatched = effects
     .filter((effect) => !matched.includes(effect))
-    .flatMap((effect) => (effect.grants ?? []).map((grant) => grantedFrom(grant, effect, null, english)))
+    .flatMap((effect) => (effect.grants ?? []).map((grant) => grantedFrom(grant, effect, null, locale)))
   return {
     stats: stats.length ? stats : parsed.stats,
     granted: [...described.flatMap((passive) => passive.grants ?? []), ...unmatched],
@@ -612,23 +612,27 @@ function grantedFrom(
   grant: ItemStatGrantData,
   effect: ItemEffectGameplay,
   passive: ItemTextPassive | null,
-  english: boolean,
+  locale: string,
 ): ItemGrantedStat {
+  const words = localeText(locale)
   const definition = itemStatDefinitionByCode(grant.stat)
   return {
     key: definition?.key ?? null,
-    label: (definition && (english ? definition.en : definition.vi)) ?? grant.stat,
+    label: (definition && words(definition.vi, definition.en)) ?? grant.stat,
     value: grant.value ?? null,
     maxValue: grant.maxValue ?? null,
     percent: isPercent(grant.unit),
     growth: grant.growth ?? null,
     maxStacks: effect.maxStacks ?? null,
-    scalings: (grant.scalings ?? []).map((scaling) => ({
-      source: scaling.source,
-      label: SCALING_SOURCES[scaling.source]?.[english ? "en" : "vi"] ?? scaling.source,
-      value: scaling.value,
-      percent: isPercent(scaling.unit),
-    })),
+    scalings: (grant.scalings ?? []).map((scaling) => {
+      const source = SCALING_SOURCES[scaling.source]
+      return {
+        source: scaling.source,
+        label: source ? words(source.vi, source.en) : scaling.source,
+        value: scaling.value,
+        percent: isPercent(scaling.unit),
+      }
+    }),
     cap: grant.cap ?? null,
     durationSeconds: grant.durationSeconds ?? null,
     team: grant.target === "TEAM",
@@ -681,26 +685,20 @@ export function itemGrantScalings(grant: Pick<ItemGrantedStat, "scalings">) {
  * follow frontend/docs/QUY-UOC-VIET.md.
  */
 export function itemGrantConditions(grant: ItemGrantedStat, locale = "vi-VN") {
-  const english = locale.startsWith("en")
+  const text = localeText(locale)
   const unit = grant.percent ? "%" : ""
+  const cap = grant.cap === null ? null : `${formatGameNumber(grant.cap)}${unit}`
+  const seconds = grant.durationSeconds === null ? null : formatGameNumber(grant.durationSeconds)
   return [
-    grant.growth === "LEVEL" ? (english ? "grows with level" : "tăng theo cấp") : null,
+    grant.growth === "LEVEL" ? text("tăng theo cấp", "grows with level") : null,
     grant.growth === "STACK"
-      ? english
-        ? `per stack${grant.maxStacks ? `, up to ${grant.maxStacks} stacks` : ""}`
-        : `mỗi lần cộng dồn${grant.maxStacks ? `, tối đa ${grant.maxStacks} lần` : ""}`
+      ? grant.maxStacks
+        ? text(`mỗi lần cộng dồn, tối đa ${grant.maxStacks} lần`, `per stack, up to ${grant.maxStacks} stacks`)
+        : text("mỗi lần cộng dồn", "per stack")
       : null,
-    grant.cap !== null
-      ? english
-        ? `max ${formatGameNumber(grant.cap)}${unit}`
-        : `tối đa ${formatGameNumber(grant.cap)}${unit}`
-      : null,
-    grant.durationSeconds !== null
-      ? english
-        ? `for ${formatGameNumber(grant.durationSeconds)} seconds`
-        : `trong ${formatGameNumber(grant.durationSeconds)} giây`
-      : null,
-    grant.team ? (english ? "also nearby allies" : "cả đồng đội lân cận") : null,
+    cap && text(`tối đa ${cap}`, `max ${cap}`),
+    seconds && text(`trong ${seconds} giây`, `for ${seconds} seconds`),
+    grant.team ? text("cả đồng đội lân cận", "also nearby allies") : null,
   ].filter((part): part is string => !!part)
 }
 

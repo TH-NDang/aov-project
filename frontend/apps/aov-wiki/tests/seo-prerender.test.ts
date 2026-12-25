@@ -562,6 +562,12 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   assert.ok(await exists(path.join(distDir, "en", "armory", "items", "cloak", "index.html")))
   // A retired talent stays readable, and appears once even when both lists return it.
   assert.ok(await exists(path.join(distDir, "vi", "kho", "phu-tro", "cam-tru", "index.html")))
+  // A language with no slugs of its own has the English addresses under its prefix, and stays out of search results
+  // until its own text is there (ADR-083).
+  const taiwanese = await readFile(path.join(distDir, "zh-tw", "hero", "airi", "index.html"), "utf8")
+  assert.match(taiwanese, /<html lang="zh-TW"/)
+  assert.match(taiwanese, /name="robots" content="noindex/)
+  assert.doesNotMatch(english, /hreflang="zh-Hant"/)
   // The addresses from before the languages lead on, the home page among them.
   assert.match(await readFile(path.join(distDir, "index.html"), "utf8"), /address-redirect\.js/)
   assert.match(await readFile(path.join(distDir, "hero", "airi", "index.html"), "utf8"), /address-redirect\.js/)
@@ -574,7 +580,7 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   // Game modes and the slug index have no region or language variant, and their endpoints accept no scope; builds and
   // the heroes' names vary by market only.
   const scoped = api.requests.filter((url) => !/^\/api\/wiki\/v1\/(game-modes|builds|hero-names|slugs)\b/.test(url))
-  assert.ok(scoped.every((url) => url.includes("region=VN") && /locale=(vi-VN|en-US)/.test(url)))
+  assert.ok(scoped.every((url) => url.includes("region=VN") && /locale=(vi-VN|en-US|zh-TW)/.test(url)))
   assert.ok(scoped.some((url) => url.includes("locale=en-US")))
   assert.ok(api.requests.includes("/api/wiki/v1/game-modes"))
   assert.ok(api.requests.includes("/api/wiki/v1/slugs"))

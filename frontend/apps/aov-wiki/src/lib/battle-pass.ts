@@ -1,3 +1,4 @@
+import { isVietnameseLocale, wordsIn } from "@aov/ui/lib/locale-text"
 import type { LibraryVideo } from "@aov/ui/lib/video-library"
 import type { PassSeasonRow } from "./battle-pass-seasons"
 
@@ -33,7 +34,7 @@ const KIND_NAMES: Record<PassVideoKind, readonly [string, string]> = {
   other: ["Khác", "Other"],
 }
 
-export const passVideoKindName = (kind: PassVideoKind, locale: string) => KIND_NAMES[kind][locale === "en-US" ? 1 : 0]
+export const passVideoKindName = (kind: PassVideoKind, locale: string) => wordsIn(locale, KIND_NAMES[kind])
 
 /**
  * The month a pass's first video went up, in the reader's zone: "11/2026", or "Nov 2026" in English. The channel posts
@@ -41,7 +42,7 @@ export const passVideoKindName = (kind: PassVideoKind, locale: string) => KIND_N
  */
 export function passMonth(firstAt: string, locale: string) {
   const day = new Date(firstAt)
-  if (locale === "en-US") return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(day)
+  if (!isVietnameseLocale(locale)) return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(day)
   return `${String(day.getMonth() + 1).padStart(2, "0")}/${day.getFullYear()}`
 }
 
@@ -57,8 +58,8 @@ const dayParts = (day: string) => day.split("-").map(Number) as [number, number,
 /** The month a pass opened, as `passMonth` writes it, from its first day as the lists give it. */
 export function passOpenMonth(from: string, locale: string) {
   const [year, month] = dayParts(from)
-  if (locale === "en-US")
-    return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).format(
+  if (!isVietnameseLocale(locale))
+    return new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" }).format(
       Date.UTC(year, month - 1, 1),
     )
   return `${String(month).padStart(2, "0")}/${year}`
@@ -68,9 +69,9 @@ export function passOpenMonth(from: string, locale: string) {
 export function passDays(from: string, to: string, locale: string) {
   const [fromYear, fromMonth, fromDay] = dayParts(from)
   const [toYear, toMonth, toDay] = dayParts(to)
-  if (locale === "en-US") {
+  if (!isVietnameseLocale(locale)) {
     const day = (year: number, month: number, date: number, withYear: boolean) =>
-      new Intl.DateTimeFormat("en-US", {
+      new Intl.DateTimeFormat(locale, {
         month: "short",
         day: "numeric",
         ...(withYear ? { year: "numeric" } : {}),

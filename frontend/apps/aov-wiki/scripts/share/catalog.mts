@@ -3,6 +3,7 @@ import { wikiSlugLookup, type WikiLocale, type WikiSlugEntry, type WikiSlugLooku
 import type { SharedGuide } from "../../src/features/modes/shared-lineup.ts"
 import type { SharedCatalog } from "../../src/features/warehouse/build/shared-build.ts"
 import type { HeroListItem } from "../../src/lib/hero-api.ts"
+import { loadPhrases } from "../../src/locales/index.ts"
 import { apiReader, NotPublic, readPages, type Reader, type Slice } from "../public-api.mts"
 
 export interface ShareCatalog extends SharedCatalog {
@@ -47,8 +48,9 @@ export function shareCatalogs(apiBase: string, freshMs = FRESH_MS) {
   function renew(locale: WikiLocale) {
     const started = reading.get(locale)
     if (started) return started
-    const next = readCatalog(apiReader(apiBase, RETRY_DELAY_MS, locale))
-      .then((catalog) => {
+    // The words of the cards come with the catalog they are drawn from.
+    const next = Promise.all([readCatalog(apiReader(apiBase, RETRY_DELAY_MS, locale)), loadPhrases(locale)])
+      .then(([catalog]) => {
         known.set(locale, { catalog, at: Date.now() })
         return catalog
       })
