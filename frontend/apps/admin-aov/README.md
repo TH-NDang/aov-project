@@ -14,7 +14,7 @@ Menu có mười hai trang (`src/app/nav.ts`). Việc cùng loại nằm chung m
 | Video            | Chờ duyệt, Đang hiện                                                                  |
 | Ảnh và tệp       | Ảnh, Tệp nguồn                                                                        |
 | Ngôn ngữ         | Dịch, Thuật ngữ                                                                       |
-| Giải đấu         | Không có; Thể thức và Thùng rác mở từ menu ba chấm                                    |
+| Giải đấu         | Không có; Thể thức, Cách tính hạng và Thùng rác mở từ menu ba chấm                    |
 | Đội và tuyển thủ | Đội, Người, Đơn vị                                                                    |
 | Cộng đồng        | Chờ trả lời, Bài viết, Chat trực tiếp                                                 |
 | Hệ thống         | Không có                                                                              |
@@ -362,6 +362,19 @@ ngày, tháng hoặc năm tướng hay trang phục ra mắt ở thị trường
 xác (biết ngày, chỉ biết tháng, chỉ biết năm), ngày, nguồn và ghi chú nội bộ. Lưu là có hiệu lực ngay trên Wiki, không cần
 bản nháp; Wiki xếp thư viện Trang phục theo tháng và đưa trang phục mới nhất lên ảnh bìa từ dữ liệu này. Nhập hàng loạt dùng
 `POST /api/wiki/v1/admin/hero-releases/import?region=VN`.
+
+### Giá và cách nhận theo khu vực
+
+Khung **Giá tướng** ở tab Tổng quan và khung **Cách nhận và giá** của từng trang phục mở bằng một hàng khu vực: VN, TH, TW,
+ID (ADR-072). Dấu tích là đã có dữ liệu, dấu × là khu vực đó chưa ra mắt, không có dấu là chưa ghi; rê chuột thấy giá hoặc
+cách nhận. Mỗi khu vực giữ giá, mốc ngày và link nguồn của riêng nó. Khu vực đã chọn giữ nguyên khi sang tướng khác, để
+nhập một loạt tướng của cùng một nơi. Đổi khu vực thì form giá đóng lại, còn phần đang sửa của trang phục được giữ theo
+từng khu vực.
+
+- **Chưa ra mắt** là khu vực đó chưa từng có tướng hay trang phục. Chỉ chọn khi đã kiểm tra; chưa kiểm tra thì để trống.
+- Trang phục có ở một khu vực mà chưa rõ cách nhận thì chọn **Có, chưa rõ cách nhận**.
+- **Nguồn** nhận link bài chính thức. Không điền giá của khu vực này cho khu vực khác.
+- Ảnh cửa hàng để đối chiếu hiện chỉ có của Việt Nam.
 
 ### Ảnh cửa hàng
 

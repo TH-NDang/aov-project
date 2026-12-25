@@ -1,13 +1,14 @@
 import type { TournamentContent } from "@aov/community-contracts"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 
+/** The tier expected of a tournament that has not begun, with what mostly gets it; its points decide after (ADR-078). */
 export const TOURNAMENT_TIERS = {
   UNKNOWN: "Chưa xác định",
-  S: "Hạng S",
-  A: "Hạng A",
-  B: "Hạng B",
-  C: "Hạng C",
-  D: "Hạng D",
+  S: "Hạng S: giải quốc tế",
+  A: "Hạng A: giải đầu khu vực",
+  B: "Hạng B: hạng hai, vòng loại quốc tế",
+  C: "Hạng C: vòng loại giải hạng A",
+  D: "Hạng D: vòng loại khác, giao hữu",
 }
 export const COMPETITION_TYPES = {
   UNKNOWN: "Chưa xác định",
@@ -15,6 +16,7 @@ export const COMPETITION_TYPES = {
   CUP: "Cúp",
   QUALIFIER: "Vòng loại",
   SHOWMATCH: "Giao hữu / biểu diễn",
+  SOLO: "Solo 1v1",
   OTHER: "Khác",
 }
 export const CAREER_STATUSES = {
@@ -30,6 +32,7 @@ export const TOURNAMENT_STATUSES = {
   UPCOMING: "Sắp diễn ra",
   ONGOING: "Đang diễn ra",
   FINISHED: "Đã kết thúc",
+  CANCELLED: "Đã hủy",
 }
 export const RESULT_VERIFICATIONS = {
   UNVERIFIED: "Chưa xác minh",

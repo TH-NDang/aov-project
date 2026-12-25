@@ -1,0 +1,106 @@
+/*
+ * The texts of a place (map-sections.tsx): parts with a title, a line between two of them, the longer ones folded. The
+ * names and the numbers in them are bright and the rest steps back, so a part can be read by its numbers alone.
+ */
+.wiki-map-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wiki-map-sections > * {
+  padding: 10px 0;
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-map-sections > :last-child {
+  padding-bottom: 0;
+}
+.wiki-map-sections h3,
+.wiki-map-sections summary {
+  font: var(--wiki-type-entry);
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-map-sections summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  margin: -10px 0;
+  list-style: none;
+  cursor: pointer;
+}
+.wiki-map-sections summary::-webkit-details-marker {
+  display: none;
+}
+.wiki-map-sections summary svg {
+  flex: none;
+  color: var(--aov-muted);
+  transition: rotate 200ms ease-out;
+}
+.wiki-map-sections details[open] summary {
+  margin-bottom: 0;
+}
+.wiki-map-sections details[open] summary svg {
+  rotate: 180deg;
+}
+.wiki-map-sections ul {
+  font: var(--wiki-type-body);
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  color: var(--aov-text-soft);
+  list-style: none;
+}
+.wiki-map-sections li {
+  position: relative;
+  padding-left: 14px;
+}
+.wiki-map-sections li::before {
+  position: absolute;
+  top: 0.62em;
+  left: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--aov-muted);
+  content: "";
+}
+.wiki-map-sections ul[data-single] li {
+  padding-left: 0;
+}
+.wiki-map-sections ul[data-single] li::before {
+  content: none;
+}
+.wiki-map-sections li strong {
+  display: block;
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-map-sections li b {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-map-sections button {
+  font: var(--wiki-type-category);
+  min-height: 36px;
+  margin: 6px 0 -6px -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-map-sections button:hover {
+  background: var(--aov-raised);
+}
+.wiki-map-sections :is(button, summary):focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-map-sections summary svg {
+    transition: none;
+  }
+}

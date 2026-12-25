@@ -1,0 +1,152 @@
+/*
+ * A setting's options at a glance, drawn to be read, never pressed: plates side by side (the default one ringed in
+ * grey all round), bars that grow step by step for a named slider, a wedge for a slider without named steps, and
+ * small chips for the closing list.
+ */
+.wiki-option-plates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-option-plates[data-worded] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wiki-option-plates li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 4px;
+  border-radius: var(--aov-radius-media);
+  padding: 10px 12px 12px;
+  background: color-mix(in srgb, var(--aov-wiki-panel-deep) 60%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 16%, transparent);
+}
+.wiki-option-plates li[data-default] {
+  box-shadow: inset 0 0 0 1px var(--aov-text-soft);
+}
+.wiki-option-plates strong {
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+}
+.wiki-option-note {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-option-plates p {
+  font: 400 0.875rem/1.375rem var(--wiki-font-reading);
+  margin: 2px 0 0;
+  color: var(--aov-text-soft);
+}
+
+.wiki-option-marks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.wiki-option-marks span {
+  font: 600 0.75rem/1.125rem var(--wiki-font-reading);
+  border-radius: var(--aov-radius-pill);
+  padding: 0 8px;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  white-space: nowrap;
+}
+.wiki-option-marks span[data-mark="suggested"] {
+  background: var(--aov-success-soft);
+  color: var(--aov-success);
+}
+
+/* Named steps: one column per step, the bar of each a little taller than the one before. */
+.wiki-scale-steps {
+  display: grid;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+  align-items: start;
+  gap: 6px;
+  max-width: 460px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-scale-steps li {
+  display: grid;
+  grid-template-rows: 40px auto;
+  gap: 6px;
+  min-width: 0;
+}
+.wiki-scale-bar {
+  align-self: end;
+  height: var(--height);
+  min-height: 6px;
+  border-radius: 3px 3px 1px 1px;
+  background: color-mix(in srgb, var(--aov-text) 22%, transparent);
+}
+.wiki-scale-steps li[data-default] .wiki-scale-bar {
+  background: var(--aov-text-soft);
+}
+.wiki-scale-name {
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
+  overflow-wrap: break-word;
+  color: var(--aov-text-soft);
+  text-align: center;
+}
+.wiki-scale-steps li[data-default] .wiki-scale-name {
+  font-weight: 600;
+  color: var(--aov-text);
+}
+
+/* A slider without named steps: its two ends either side of a wedge that widens towards the high end. */
+.wiki-level-wedge {
+  display: flex;
+  max-width: 360px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.wiki-level-wedge span {
+  font: var(--wiki-type-meta);
+  flex: none;
+  color: var(--aov-text-soft);
+  white-space: nowrap;
+}
+.wiki-level-wedge i {
+  height: 14px;
+  flex: 1;
+  min-width: 60px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--aov-text) 12%, transparent),
+    color-mix(in srgb, var(--aov-text) 45%, transparent)
+  );
+  clip-path: polygon(0 82%, 100% 0, 100% 100%, 0 100%);
+}
+
+/* The closing list's options. */
+.wiki-option-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-option-chips li {
+  font: 500 0.8125rem/1.25rem var(--wiki-font-reading);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: var(--aov-radius-pill);
+  padding: 3px 10px;
+  background: color-mix(in srgb, var(--aov-raised) 70%, transparent);
+  color: var(--aov-text-soft);
+}
+.wiki-option-chips li[data-default] {
+  box-shadow: inset 0 0 0 1px var(--aov-line);
+  color: var(--aov-text);
+}
+.wiki-option-chips small {
+  font: 400 0.75rem/1.125rem var(--wiki-font-reading);
+  color: var(--aov-muted);
+}

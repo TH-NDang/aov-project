@@ -129,7 +129,7 @@ const foldName = (text: string) => text.normalize("NFC").toLowerCase()
  * A title as a card shows it: without the channel name an upload ends with (a dash and the channel's title) and
  * without the emoji around it. A title that would be left empty stays as it came.
  */
-export function libraryTitle(video: Pick<LibraryVideo, "title" | "channel">) {
+export function libraryTitle(video: { title: string; channel: Pick<LibraryChannel, "title"> }) {
   let title = video.title.normalize("NFC").trim()
   const channel = video.channel.title.trim()
   if (channel) {

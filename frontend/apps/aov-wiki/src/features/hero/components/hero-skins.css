@@ -134,11 +134,13 @@
   align-items: baseline;
   gap: 2px 12px;
 }
+.wiki-hero-skin-name {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .wiki-hero-skin-caption strong {
   font: var(--wiki-type-section);
   color: var(--aov-text);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 .wiki-hero-skin-count {
   font: var(--wiki-type-meta);

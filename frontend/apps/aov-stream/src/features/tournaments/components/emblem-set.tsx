@@ -3,7 +3,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/component
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { EmblemSet } from "../../../lib/build-view"
 import { referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
-import { CardArrow } from "./card-arrow"
+import { CardArrow } from "../../../components/card-arrow"
 import { ReferenceArt } from "./reference-art"
 import "./emblem-set.css"
 

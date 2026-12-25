@@ -1,0 +1,115 @@
+/*
+ * The settings sorted by need. Each need is a section under a plain titled rule, with its count and a muted line;
+ * its cards fill two columns on wide screens, each card under the one before, and line up in a row to swipe through
+ * on phones. The game's menu closes the page as one flat sheet: its tabs three to a row, each with the names of its
+ * settings as links to their topics.
+ */
+.wiki-settings-need {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 36px;
+  scroll-margin-top: calc(var(--wiki-header-height) + 64px);
+}
+.wiki-settings-need-head {
+  display: grid;
+  gap: 4px;
+}
+.wiki-settings-need-head h2 {
+  font: var(--wiki-type-section);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding-bottom: 8px;
+  background: var(--wiki-section-rule);
+  color: var(--aov-text);
+}
+.wiki-settings-need-head h2 small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-settings-need-head p {
+  font: var(--wiki-type-meta);
+  margin: 0;
+  color: var(--aov-muted);
+}
+.wiki-settings-need-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: 12px;
+}
+.wiki-settings-need-cards > li {
+  break-inside: avoid;
+  margin-bottom: 12px;
+}
+
+.wiki-settings-menu {
+  border-radius: var(--aov-radius-card);
+  columns: 3;
+  column-gap: 28px;
+  padding: 18px 22px 0;
+  background: var(--aov-surface);
+  box-shadow: inset 0 0 0 1px var(--aov-wiki-line);
+}
+.wiki-settings-menu-tab {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  break-inside: avoid;
+  padding-bottom: 20px;
+}
+.wiki-settings-menu-tab h3 {
+  font: var(--wiki-type-entry);
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-settings-menu-tab ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-settings-menu-tab a {
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+  text-decoration: none;
+}
+.wiki-settings-menu-tab a:hover {
+  color: var(--aov-text);
+  text-decoration: underline;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-settings-need {
+    margin-bottom: 28px;
+  }
+  .wiki-settings-need-cards {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    margin: 0 calc(-1 * var(--wiki-gutter));
+    overflow-x: auto;
+    padding: 0 var(--wiki-gutter) 4px;
+    columns: auto;
+    scroll-padding-inline: var(--wiki-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .wiki-settings-need-cards > li {
+    display: grid;
+    flex: 0 0 86%;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+  .wiki-settings-menu {
+    padding: 16px 14px 0;
+    columns: 1;
+  }
+}

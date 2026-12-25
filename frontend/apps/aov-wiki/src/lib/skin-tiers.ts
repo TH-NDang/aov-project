@@ -91,7 +91,8 @@ export function tierForLabel(code: string, skins: readonly SkinEntry[], groups: 
 export const OBTAIN_WAYS = ["voucher", "event", "battle-pass", "rank-reward", "not-open", "other"] as const
 export type ObtainWay = (typeof OBTAIN_WAYS)[number]
 
-const SHOP_WAYS: Record<SkinAcquisitionMethod, ObtainWay> = {
+/** A skin the market never got has no way there; the region filter finds it instead. */
+const SHOP_WAYS: Record<Exclude<SkinAcquisitionMethod, "NOT_RELEASED">, ObtainWay> = {
   VOUCHER: "voucher",
   EVENT: "event",
   NOT_OPEN: "not-open",
@@ -107,7 +108,8 @@ export function obtainWays(skin: SkinEntry): ObtainWay[] {
   const ways: ObtainWay[] = []
   if (skin.badge?.group === "theme-so-su-menh") ways.push("battle-pass")
   if (skin.badge?.group === "theme-thuong-hang") ways.push("rank-reward")
-  const shop = skin.acquisition?.method ? SHOP_WAYS[skin.acquisition.method] : undefined
+  const method = skin.acquisition?.method
+  const shop = method && method !== "NOT_RELEASED" ? SHOP_WAYS[method] : undefined
   if (shop && !(shop === "other" && ways.length)) ways.push(shop)
   return ways
 }

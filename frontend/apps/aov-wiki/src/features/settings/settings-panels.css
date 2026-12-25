@@ -1,0 +1,117 @@
+/*
+ * A part of the game's menu that is not a setting, as a row of its topic's sheet with no frame of its own: its name
+ * and what it holds. Quick chat is drawn like the game's two columns, the lines to choose from and the six chosen.
+ */
+.wiki-settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px;
+  scroll-margin-top: calc(var(--wiki-header-height) + 72px);
+}
+.wiki-settings-panel[data-current] {
+  animation: wiki-exhibit-found 1.8s ease-out;
+}
+.wiki-settings-panel-line {
+  font: var(--wiki-type-body);
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+
+/* ---------- Quick chat ---------- */
+.wiki-quick-chat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.wiki-quick-chat-source,
+.wiki-quick-chat-picked {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  border-radius: var(--aov-radius-media);
+  padding: 10px;
+  background: color-mix(in srgb, var(--aov-wiki-panel-deep) 80%, transparent);
+}
+.wiki-quick-chat p {
+  margin: 0;
+}
+.wiki-quick-chat-tabs,
+.wiki-quick-chat-groups {
+  display: flex;
+  gap: 4px;
+}
+.wiki-quick-chat-tabs span,
+.wiki-quick-chat-groups span {
+  font: 500 0.8125rem/1.125rem var(--wiki-font-reading);
+  flex: 1;
+  border-radius: var(--aov-radius-control);
+  padding: 6px 8px;
+  color: var(--aov-muted);
+  text-align: center;
+}
+.wiki-quick-chat-tabs span[data-on] {
+  background: var(--aov-raised);
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-quick-chat-groups span[data-on] {
+  background: color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent);
+  color: var(--aov-text);
+}
+.wiki-quick-chat ul,
+.wiki-quick-chat ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-quick-chat li {
+  font: var(--wiki-type-body);
+  border-radius: var(--aov-radius-control);
+  padding: 7px 10px;
+  color: var(--aov-text-soft);
+}
+.wiki-quick-chat li:nth-child(odd) {
+  background: color-mix(in srgb, var(--aov-text) 4%, transparent);
+}
+.wiki-quick-chat ol {
+  counter-reset: picked;
+}
+.wiki-quick-chat ol li {
+  counter-increment: picked;
+  color: var(--aov-text);
+}
+.wiki-quick-chat ol li::before {
+  content: counter(picked);
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--aov-wiki-gold) 18%, transparent);
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-quick-chat-head {
+  font: var(--wiki-type-category);
+  border-radius: var(--aov-radius-control);
+  padding: 6px 10px;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-quick-chat-note {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  text-align: center;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-settings-panel {
+    padding: 16px 14px;
+  }
+  .wiki-quick-chat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

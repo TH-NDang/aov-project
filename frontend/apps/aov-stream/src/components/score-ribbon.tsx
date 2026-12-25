@@ -29,17 +29,9 @@ const keyOf = ({ competition, match }: CompetitionMatch) => `${competition.id}:$
 /**
  * Every tournament's matches in one line, the way the board around an arena runs: what is on, what comes next, then
  * the latest results, day by day. `staged` are the events whose own stage already shows their nearest matches, which
- * the line then leaves out. A line under a heading that already leads to the whole schedule is `bare` of its own link.
+ * the line then leaves out.
  */
-export function ScoreRibbon({
-  items,
-  staged = [],
-  bare = false,
-}: {
-  items: CompetitionView[]
-  staged?: CompetitionView[]
-  bare?: boolean
-}) {
+export function ScoreRibbon({ items, staged = [] }: { items: CompetitionView[]; staged?: CompetitionView[] }) {
   const { text } = useStreamLocale()
   const timeZone = useUserTimeZone()
   const now = useNow()
@@ -67,12 +59,10 @@ export function ScoreRibbon({
           <Day key={`${at}:${group.key}`} group={group} />
         ))}
       </div>
-      {!bare && (
-        <Link className="tn-ribbon-all" to="/competitions?tab=schedule">
-          {text("Lịch & kết quả", "Schedule & results")}
-          <StreamIcon name="arrow" size={16} />
-        </Link>
-      )}
+      <Link className="tn-ribbon-all" to="/competitions?tab=schedule">
+        {text("Lịch & kết quả", "Schedule & results")}
+        <StreamIcon name="arrow" size={16} />
+      </Link>
     </div>
   )
 }
@@ -104,7 +94,7 @@ function Day({ group }: { group: ScheduleGroup }) {
 
 /** A match: its state (the hour it started, under a day that already says it is on), its event, sides and round. */
 function Score({ entry, live }: { entry: CompetitionMatch; live: boolean }) {
-  const { languageTag } = useStreamLocale()
+  const { languageTag, eventName } = useStreamLocale()
   const now = useNow()
   const { competition, match } = entry
   const { tournament } = competition.content
@@ -119,7 +109,7 @@ function Score({ entry, live }: { entry: CompetitionMatch; live: boolean }) {
         <Tip label={tournament.name} cut>
           <span className="tn-score-event">
             <CompetitionArt content={competition.content} />
-            <span className="sr-only">{shortCompetitionName(competition)}</span>
+            <span className="sr-only">{eventName(shortCompetitionName(competition))}</span>
           </span>
         </Tip>
       </span>

@@ -10,11 +10,17 @@ import com.wikiaov.gamemode.internal.catalog.application.GameModeCatalog;
 import com.wikiaov.gamemode.internal.guide.application.AutoChessGuides;
 import com.wikiaov.gamemode.internal.lineup.application.LineupInteractions;
 import com.wikiaov.gamemode.internal.mapguide.application.MapGuides;
+import com.wikiaov.gamemode.internal.mapguide.application.ReliefPictures;
 import com.wikiaov.platform.ApiPaths;
 import com.wikiaov.platform.PageSlice;
 import com.wikiaov.platform.QueryParameters;
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.Duration;
 import java.util.Set;
+import java.util.UUID;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,12 +39,15 @@ public class GameModePublicController implements GameModePublicApi {
 
     private final MapGuides maps;
 
+    private final ReliefPictures reliefPictures;
+
     public GameModePublicController(GameModeCatalog catalog, AutoChessGuides guides, LineupInteractions lineups,
-            MapGuides maps) {
+            MapGuides maps, ReliefPictures reliefPictures) {
         this.catalog = catalog;
         this.guides = guides;
         this.lineups = lineups;
         this.maps = maps;
+        this.reliefPictures = reliefPictures;
     }
 
     @Override
@@ -67,6 +76,19 @@ public class GameModePublicController implements GameModePublicApi {
     public PublicMap map(@PathVariable String code, HttpServletRequest request) {
         QueryParameters.requireOnly(request, Set.of());
         return maps.published(code);
+    }
+
+    @Override
+    @GetMapping(path = "/{code}/map/relief-pictures/{assetId}", version = "1")
+    public ResponseEntity<byte[]> reliefPicture(@PathVariable String code, @PathVariable UUID assetId,
+            HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of());
+        var picture = reliefPictures.read(code, assetId);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(1)).cachePublic())
+                .eTag("\"" + picture.versionId() + "\"")
+                .contentType(MediaType.parseMediaType(picture.mimeType()))
+                .body(picture.content());
     }
 
     @Override

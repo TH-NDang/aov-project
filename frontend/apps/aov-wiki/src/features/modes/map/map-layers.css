@@ -1,0 +1,334 @@
+/*
+ * What the board shows, as a list to turn on and off (map-layers.tsx): groups with an eye, and in each a row per kind of
+ * place. The icon it wears on the map is what the eye goes to: in full while it shows, faded while it does not. Before
+ * it stands a small thin ring, with a tick or empty and never filled. Gold stays with the chosen place.
+ * On wide screens it is a column at the left of the board and of the match under it, between a phone and a full page it
+ * lies over the board, and on a phone it is a drawer with two columns. Its rows never move sideways: the room for a
+ * scrollbar is always kept.
+ */
+.wiki-map-layers {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  color: var(--aov-text);
+}
+.wiki-map-layers-list {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--aov-line-strong) transparent;
+}
+.wiki-map-layers-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 200ms ease-out;
+}
+.wiki-map-layers-fold[data-shut] {
+  grid-template-rows: 0fr;
+}
+.wiki-map-layers-fold > ul {
+  overflow: hidden;
+  min-height: 0;
+}
+.wiki-map-layers section {
+  display: grid;
+}
+.wiki-map-layers button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.wiki-map-layers button:focus-visible,
+.wiki-map-layers-open:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-map-layers header {
+  position: relative;
+}
+.wiki-map-layers h3 {
+  margin: 0;
+}
+.wiki-map-layers h3 button {
+  font: 600 0.875rem/1.25rem var(--wiki-font-reading);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 6px;
+  border-radius: 6px;
+  text-align: left;
+}
+.wiki-map-layers :is(h3 svg, .wiki-map-layers-eye) {
+  color: var(--aov-text-soft);
+}
+.wiki-map-layers h3 svg {
+  transition: rotate 160ms ease-out;
+}
+.wiki-map-layers h3 button[aria-expanded="false"] svg {
+  rotate: -90deg;
+}
+.wiki-map-layers .wiki-map-layers-eye {
+  position: absolute;
+  top: 0;
+  right: 28px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border-radius: 6px;
+}
+.wiki-map-layers .wiki-map-layers-eye[aria-pressed="false"] {
+  color: var(--aov-muted);
+}
+/* The switch over the groups: what shows waits for its time. */
+.wiki-map-layers .wiki-map-layers-timed {
+  font: 600 0.875rem/1.25rem var(--wiki-font-reading);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  padding: 0 8px 0 6px;
+  border-radius: 6px;
+  text-align: left;
+}
+.wiki-map-layers-timed i {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--aov-line-strong);
+  transition: background 160ms ease-out;
+}
+.wiki-map-layers-timed i::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--aov-text);
+  transition: translate 160ms ease-out;
+}
+.wiki-map-layers .wiki-map-layers-timed[aria-checked="true"] i {
+  background: var(--aov-text-soft);
+}
+.wiki-map-layers .wiki-map-layers-timed[aria-checked="true"] i::after {
+  background: #10151f;
+  translate: 12px 0;
+}
+.wiki-map-layers ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- One kind of place ---------- */
+.wiki-map-layers [role="checkbox"] {
+  font: 500 0.8125rem/1.125rem var(--wiki-font-reading);
+  display: grid;
+  grid-template-columns: 16px 24px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  /* As low as the icon allows, so the whole list fits beside the board. */
+  min-height: 26px;
+  padding: 1px 8px 1px 6px;
+  border-radius: 6px;
+  text-align: left;
+}
+.wiki-map-layers [role="checkbox"] > svg:first-child {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--aov-muted);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wiki-map-layers [role="checkbox"] > svg:first-child path {
+  stroke: var(--aov-text);
+  stroke-width: 1.4;
+}
+.wiki-map-layers [role="checkbox"] > img {
+  border-radius: 0;
+  object-fit: contain;
+}
+.wiki-map-layers [role="checkbox"] > :nth-child(2) {
+  width: 24px;
+  height: 24px;
+  transition: opacity 160ms ease-out;
+}
+.wiki-map-layers em {
+  color: var(--aov-text-soft);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-map-layers em[data-later] {
+  color: var(--aov-muted);
+}
+.wiki-map-layers [aria-checked="false"] :is(span, em) {
+  color: var(--aov-muted);
+}
+.wiki-map-layers [aria-checked="false"] > svg:first-child path {
+  visibility: hidden;
+}
+.wiki-map-layers [aria-checked="false"] > :nth-child(2) {
+  opacity: 0.35;
+}
+.wiki-map-layers .wiki-map-layers-every {
+  font: var(--wiki-type-category);
+  min-height: 34px;
+  margin: 6px 8px 0 0;
+  border-radius: 6px;
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
+}
+@media (hover: hover) {
+  .wiki-map-layers :is(h3 button, .wiki-map-layers-eye, [role="checkbox"]):hover {
+    background: var(--aov-raised);
+  }
+  .wiki-map-layers .wiki-map-layers-every:hover {
+    color: var(--aov-text);
+  }
+}
+
+/* ---------- The way to it, at the board's top left corner ---------- */
+.wiki-map-layers-open {
+  font: var(--wiki-type-category);
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(13 17 24 / 0.78);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-map-layers-open:hover {
+  background: var(--aov-raised);
+}
+.wiki-map-layers-open[data-tab] {
+  left: 0;
+  padding: 0 4px;
+  border-radius: 0 8px 8px 0;
+}
+
+/* ---------- Where it stands ---------- */
+.wiki-map-layers-side {
+  grid-row: 1 / span 3;
+  grid-column: 1;
+  /* It is as high as what stands beside it and never makes that higher. */
+  contain: size;
+  width: var(--layers-width);
+  padding: 8px 0 8px 8px;
+  border-right: 1px solid var(--aov-line);
+  background: #10151f;
+}
+/* Not enough width for both side by side: the list lies over the board until it is closed or a place is opened. */
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .wiki-map-layers-side {
+    position: absolute;
+    z-index: 6;
+    top: 0;
+    left: 0;
+    height: var(--board-height);
+    box-shadow: 12px 0 32px rgb(0 0 0 / 0.45);
+  }
+  .wiki-map-layers-open[data-tab] {
+    left: var(--layers-width);
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-map-layers {
+    height: auto;
+  }
+  .wiki-map-layers-list {
+    gap: 6px;
+    overflow: visible;
+  }
+  .wiki-map-layers ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+  .wiki-map-layers h3 button {
+    min-height: 40px;
+    padding-inline: 0;
+  }
+  .wiki-map-layers .wiki-map-layers-eye {
+    width: 44px;
+    height: 40px;
+  }
+  .wiki-map-layers [role="checkbox"] {
+    gap: 6px;
+    min-height: 44px;
+    padding-inline: 0;
+  }
+  .wiki-map-layers :is(.wiki-map-layers-every, .wiki-map-layers-timed) {
+    min-height: 44px;
+    padding-inline: 0;
+    margin-right: 0;
+  }
+}
+@media (max-width: 374.98px) {
+  .wiki-map-layers ul {
+    column-gap: 8px;
+  }
+  .wiki-map-layers [role="checkbox"] {
+    column-gap: 4px;
+  }
+}
+@media (max-width: 359.98px) {
+  .wiki-map-layers ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* A low window gets lower rows before the list has to scroll. */
+@media (min-width: 900px) and (max-height: 1019.98px) {
+  .wiki-map-layers h3 button,
+  .wiki-map-layers .wiki-map-layers-eye {
+    height: 28px;
+    min-height: 28px;
+  }
+  .wiki-map-layers [role="checkbox"] {
+    min-height: 24px;
+    padding-block: 0;
+  }
+  .wiki-map-layers [role="checkbox"] > :nth-child(2) {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (min-width: 900px) and (max-height: 739.98px) {
+  .wiki-map-layers-list {
+    gap: 0;
+  }
+  .wiki-map-layers h3 button,
+  .wiki-map-layers .wiki-map-layers-eye {
+    height: 26px;
+    min-height: 26px;
+  }
+  .wiki-map-layers .wiki-map-layers-timed {
+    min-height: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-map-layers-fold,
+  .wiki-map-layers h3 svg {
+    transition: none;
+  }
+}

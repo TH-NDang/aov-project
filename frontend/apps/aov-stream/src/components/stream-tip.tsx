@@ -45,6 +45,7 @@ export function Tip({
   line,
   cut = false,
   side = "top",
+  align = "center",
   disabled = false,
   className,
   children,
@@ -54,6 +55,8 @@ export function Tip({
   /** Opens only while the element does not show `label` whole. */
   cut?: boolean
   side?: "top" | "bottom" | "left" | "right"
+  /** Where the card stands along the element: "start" keeps it inside a panel the element is at the edge of. */
+  align?: "start" | "center" | "end"
   /** Leaves the element as it is, for one whose own words already say it. */
   disabled?: boolean
   /** A card of another shape, such as the long form of a short one. */
@@ -81,7 +84,7 @@ export function Tip({
       <TooltipTrigger asChild ref={trigger} onPointerDown={() => (wasOpen.current = open)} onClick={tap}>
         {children}
       </TooltipTrigger>
-      <TooltipContent side={side} sideOffset={6} collisionPadding={8} className={className ?? "hub-tip"}>
+      <TooltipContent side={side} align={align} sideOffset={6} collisionPadding={8} className={className ?? "hub-tip"}>
         <b>{label}</b>
         {line && <span>{line}</span>}
       </TooltipContent>

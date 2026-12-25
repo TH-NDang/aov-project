@@ -1,8 +1,8 @@
 import type { CompetitionView } from "@aov/community-contracts"
 import { foldSearchText } from "@aov/ui/lib/search-text"
-import { byRecency, competitionStatus } from "./competition-model.ts"
+import { byRecency, competitionStatus, isOver } from "./competition-model.ts"
 import { aheadCompetitions } from "./directory-model.ts"
-import { shortCompetitionName } from "./season-name.ts"
+import { competitionNames } from "./season-name.ts"
 
 /** How well names answer a search: 0 one of them is it, 1 one starts with it, 2 one holds it, 3 none does. */
 export type MatchRank = 0 | 1 | 2 | 3
@@ -17,25 +17,19 @@ export function matchRank(names: readonly (string | null | undefined)[], search:
   return folded.some((name) => name.includes(needle)) ? 2 : 3
 }
 
-const competitionNames = (entry: CompetitionView) => [
-  entry.content.tournament.name,
-  shortCompetitionName(entry),
-  entry.content.plan.circuit,
-]
-
 /**
- * Published competitions whose name or circuit holds the search: the closest names first, then those not yet finished,
+ * Published competitions whose name or circuit holds the search: the closest names first, then those not yet over,
  * then the newest season, then the latest to start.
  */
 export function matchingCompetitions(catalog: CompetitionView[], search: string, now = Date.now()) {
-  const finished = (entry: CompetitionView) => Number(competitionStatus(entry.content, now) === "FINISHED")
+  const over = (entry: CompetitionView) => Number(isOver(competitionStatus(entry.content, now)))
   return catalog
-    .map((entry) => ({ entry, rank: matchRank(competitionNames(entry), search) }))
+    .map((entry) => ({ entry, rank: matchRank([...competitionNames(entry), entry.content.plan.circuit], search) }))
     .filter(({ rank }) => rank < 3)
     .sort(
       (a, b) =>
         a.rank - b.rank ||
-        finished(a.entry) - finished(b.entry) ||
+        over(a.entry) - over(b.entry) ||
         (b.entry.content.tournament.year || 0) - (a.entry.content.tournament.year || 0) ||
         byRecency(a.entry, b.entry),
     )

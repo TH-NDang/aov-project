@@ -167,9 +167,11 @@ const SECTION_ALIASES: Partial<Record<string, string[]>> = {
   builds: ["build do", "len do"],
   modes: ["game mode", "che do choi"],
   map: ["ban do", "minimap"],
+  settings: ["setting", "cai dat", "thiet lap", "do hoa", "dieu khien", "fps"],
   updates: ["patch", "ban cap nhat", "phien ban", "patch notes"],
   terms: ["glossary", "tu dien"],
   videos: ["clip", "youtube"],
+  officialLinks: ["link", "trang chu game", "tai game", "nap quan huy", "giftcode", "ho tro", "fanpage", "garena"],
 }
 
 /** The aliases of each reference, by kind and id, so a hero or an item is also found by them. */

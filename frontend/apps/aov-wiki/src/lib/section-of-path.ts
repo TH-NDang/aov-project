@@ -10,7 +10,9 @@ const under = (path: string, prefix: string) => path === prefix || path.startsWi
  * outside the library (home, contact, account) belong to none.
  */
 export function sectionOfPath(path: string): WikiSectionKey | undefined {
+  if (under(path, "/settings")) return "settings"
   if (under(path, "/videos")) return "videos"
+  if (under(path, "/official-links")) return "officialLinks"
   if (under(path, "/battle-pass")) return "battlePass"
   if (under(path, "/ranked")) return "ranked"
   if (under(path, "/map")) return "map"

@@ -66,7 +66,7 @@ function PublishedGameView({
   siblings: PublishedGame[]
   busy: boolean
 }) {
-  const { text, languageTag } = useStreamLocale()
+  const { text, languageTag, eventName } = useStreamLocale()
   const { number, durationSeconds, seriesId } = game.content
   const competition = useQuery(competitionQuery(game.series.tournamentId))
   const planned = useMemo(
@@ -80,8 +80,8 @@ function PublishedGameView({
   const [a, b] = head.teams
   const of: Place = {
     to: `/competitions/${game.series.tournamentId}?tab=matches`,
-    name: game.tournament.name,
-    short: competition.data && shortCompetitionName(competition.data),
+    name: eventName(game.tournament.name),
+    short: competition.data && eventName(shortCompetitionName(competition.data)),
     mark: competitionMark({ tournament: game.tournament, circuit: competition.data?.content.circuit }),
   }
   // Both teams stand large under it on a computer, so there it says what it leads to rather than their names again.

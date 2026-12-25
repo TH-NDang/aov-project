@@ -62,7 +62,7 @@ function panelAt(data: StatsData, address: string | null, text: (vi: string, en:
  * with no sheet over it.
  */
 export function StatsPanel({ data, page, behind }: { data: StatsData; page: PanelPage | null; behind: string }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const compact = usePageLayout() === "compact"
   const navigate = useNavigate()
   const wayBack = useWayBackThrough()
@@ -94,7 +94,10 @@ export function StatsPanel({ data, page, behind }: { data: StatsData; page: Pane
     )()
   // The panel this one was opened from, which Back comes back to.
   const from = page ? panelAt(data, addressBefore(), text) : null
-  const place = text(`Thống kê ${shortCompetitionName(data.view)}`, `${shortCompetitionName(data.view)} statistics`)
+  const place = text(
+    `Thống kê ${eventName(shortCompetitionName(data.view))}`,
+    `${eventName(shortCompetitionName(data.view))} statistics`,
+  )
   const step = (to: Step, forward: boolean) => (
     <Link
       className="tn-panel-step"

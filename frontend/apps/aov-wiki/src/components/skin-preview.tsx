@@ -1,4 +1,4 @@
-import { preloadPicture, resizedImageUrl } from "../lib/sized-image"
+import { preloadPicture, resizedImageUrl } from "@aov/ui/lib/sized-image"
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Link, useLocation, useNavigate } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -17,6 +17,8 @@ import { VideoPlayer } from "./videos/video-player"
 import type { SkinBadge, SkinEntry } from "../lib/skin-api"
 import { badgePass } from "../lib/battle-pass"
 import { SkinIcon } from "./skin-icon"
+import { SkinMarketFacts } from "./skin-markets"
+import { SkinNameMark } from "./skin-name-mark"
 import { SkinPassReward, useSkinPassReward } from "./skin-pass-level"
 import { releaseDateName } from "./release-names"
 import { WikiIcon } from "./wiki-icon"
@@ -427,7 +429,10 @@ export function SkinPreview({
               {outdated && <OutdatedNotice reason={outdated} />}
               <div className="wiki-edit-heading wiki-skin-preview-heading">
                 <div className="wiki-skin-preview-title">
-                  <DialogTitle>{skin.name}</DialogTitle>
+                  <div className="wiki-skin-preview-name">
+                    <DialogTitle>{skin.name}</DialogTitle>
+                    <SkinNameMark skin={skin} />
+                  </div>
                   {canStep && (
                     <span className="wiki-skin-preview-count" aria-live="polite">
                       <span className="sr-only">{skin.name}: </span>
@@ -520,6 +525,7 @@ export function SkinPreview({
                     />
                   </dd>
                 </div>
+                <SkinMarketFacts markets={skin.markets} />
               </dl>
               <SkinFeatureLines heroId={skin.heroId} skinKey={skin.skinKey} label={text("Hiệu ứng", "Effects")} />
               {media?.currentVersion && (

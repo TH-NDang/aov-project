@@ -167,6 +167,22 @@ test("a new score changes the schedule of its stage, and a tournament field the 
   )
 })
 
+test("a check from when the tier was typed in stands whatever tier the points give, until an editor pins one", () => {
+  const info = (extra: Partial<TournamentContent>) => {
+    const { code: _code, ...fields } = tournament
+    const { circuit, timezone } = plan
+    return contentToken({ tournament: { ...fields, ...extra }, plan: { circuit, timezone } })
+  }
+  const old = [mark("INFO", info({ tier: "A" }))]
+  const state = (extra: Partial<TournamentContent>) =>
+    partChecks(checkParts(input({ tournament: { ...tournament, ...extra } })), old)[0]!.state
+
+  assert.equal(state({ tier: "A" }), "checked")
+  assert.equal(state({ tier: "B" }), "checked")
+  assert.equal(state({ tier: "B", endsOn: "2026-12-01" }), "changed")
+  assert.equal(state({ tierPin: { tier: "A", reason: "The first of its kind" } }), "changed")
+})
+
 test("a part reads as checked, changed since its check, or unchecked", () => {
   const parts = checkParts(input())
   const info = token(parts, "INFO")!

@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
@@ -37,7 +38,8 @@ public interface PublicSkinCatalogRepository extends Repository<HeroRevision, UU
     List<Skin> skins(Collection<UUID> ids);
 
     @Query("""
-            select t.skinSetRevisionId as skinsId,t.skinKey as skinKey,t.locale as locale,t.name as name
+            select t.skinSetRevisionId as skinsId,t.skinKey as skinKey,t.locale as locale,t.name as name,
+                t.translatedFrom as translatedFrom
             from SkinTranslationRow t where t.skinSetRevisionId in :ids
             """)
     List<SkinText> skinTexts(Collection<UUID> ids);
@@ -113,6 +115,10 @@ public interface PublicSkinCatalogRepository extends Repository<HeroRevision, UU
         String getLocale();
 
         String getName();
+
+        /** The game's name the Wiki translated this one from; null for a name the game gives itself. */
+        @Nullable
+        String getTranslatedFrom();
     }
 
     interface Head {

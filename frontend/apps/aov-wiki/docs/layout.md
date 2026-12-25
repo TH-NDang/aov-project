@@ -3,9 +3,9 @@
 ## Khung trang
 
 - Mọi trang có thanh đầu trang `WikiHeader` (xem `header.md`) và chân trang `WikiFooter`. Các trang danh sách và tham
-  khảo (`/hero`, `/skins`, `/warehouse/*`, `/modes/*`, `/updates/*`, `/terms/*`) dùng `WikiLibraryLayout` trong
-  `src/layout/wiki-library-layout.tsx`; chi tiết tướng dùng `HeroDetailLayout` trong cùng file. Trang chủ, Liên hệ, Link
-  chính thức, Tài khoản và trang không tìm thấy tự đặt header của mình.
+  khảo (`/hero`, `/skins`, `/warehouse/*`, `/modes/*`, `/updates/*`, `/terms/*`, `/official-links`) dùng
+  `WikiLibraryLayout` trong `src/layout/wiki-library-layout.tsx`; chi tiết tướng dùng `HeroDetailLayout` trong cùng file.
+  Trang chủ, Liên hệ, Tài khoản và trang không tìm thấy tự đặt header của mình.
 - Trang nằm trong cột `--aov-page-max` (1280px), lề `--wiki-gutter` mỗi bên, cùng cột với thanh đầu trang nên logo và
   nội dung bắt đầu trên cùng một đường.
 - Trên wide, `WikiLibraryLayout` đặt sidebar các mục (`LibraryNavigation layout="sidebar"` trong
@@ -23,7 +23,8 @@
   tối nhỏ viền xám bên cạnh mục, tên mục đậm và một dòng ngắn: bản đang áp dụng kèm số mục theo loại có dấu màu
   ("Bản 17/11: 1 làm lại · 5 tăng · 1 giảm · 2 sửa lỗi"), hoặc "Đổi ở bản 17/11" khi dòng không ghi loại; với Ghi chú
   cập nhật là số bản của mùa. Sidebar rộng 200px, thẳng hàng với logo, dính dưới thanh đầu trang
-  và tự cuộn nếu cửa sổ thấp, không hiện thanh cuộn: mép trên hoặc dưới còn nội dung thì mờ dần (xem "Thanh cuộn" dưới); dưới 1180px chỉ còn các ổ 36px, các nhóm ngăn nhau bằng một vạch xám ngắn, nhãn thu thành
+  và tự cuộn nếu cửa sổ thấp, không hiện thanh cuộn: mép trên hoặc dưới còn nội dung thì mờ dần (xem "Thanh cuộn" dưới).
+  Mở một trang mà ô của mục đang ở nằm ngoài khung thì sidebar tự cuộn tới ô đó; dưới 1180px chỉ còn các ổ 36px, các nhóm ngăn nhau bằng một vạch xám ngắn, nhãn thu thành
   chấm cùng màu ở góc, tên và chi tiết nằm trong chú thích. Trang chủ không có sidebar vì đã có các ô mục. Chi tiết tướng (`HeroDetailLayout`) cũng có sidebar trên
   wide: ảnh tướng nằm trong cột trang bên phải sidebar, vẫn bắt đầu dưới thanh đầu trang trong suốt. Phía trên tên tướng
   là liên kết lên “‹ Tướng” (`WikiWayUp` trong `src/components/wiki-way-up.tsx`), không phải breadcrumb: logo và
@@ -39,7 +40,7 @@
   nào có hình đáng đứng đầu thì hình đó là một phần của nội dung: bảng tướng đổi ở Tướng, trang phục mới nhất ở Trang
   phục, ảnh phần thưởng cấp cao nhất ở Sổ sứ mệnh, thẻ Cờ Liên Quân ở Chế độ chơi, thẻ bản đang áp dụng ở Ghi chú cập nhật.
 - Trang Bản đồ là một mục của sidebar nên không có liên kết lên; tên chế độ cạnh tiêu đề dẫn tới chế độ. Trên
-  compact `CatalogHeading` không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Link chính thức, Tài khoản)
+  compact `CatalogHeading` không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
   truyền `compact` để giữ lại. Trang có phiên bản dữ liệu (Tướng, bốn phần kho) khi đó mở bằng dòng phiên bản
   (`VersionHead` trong `src/components/version-head.tsx`): ngày của bản là tiêu đề, bấm để chọn bản khác ("Bản 10/12"),
   ngay dưới là bản đó ra đã bao lâu ("12 ngày trước", có chấm xanh khi đang áp dụng), cuối dòng là "Ghi chú" và nút
@@ -121,7 +122,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   thành chip bên phải. Cả thẻ là một liên kết (bấm vào bất cứ đâu trên thẻ, một điểm dừng Tab). Mục bản đang áp dụng có
   thay đổi có nhãn "Mới" ở góc trên phải như sidebar. Wide bốn cột: Tướng và
   Trang phục mỗi thẻ hai cột ở hàng đầu, bốn phần kho mỗi thẻ một cột ở hàng hai, Cập nhật và Meta tướng mỗi thẻ hai cột ở
-  hàng ba, Thuật ngữ và Video mỗi thẻ hai cột ở hàng bốn; các mục còn lại tự nối vào hàng cuối. Dưới 900px thẻ Tướng và Trang phục
+  hàng ba, Thuật ngữ và Video mỗi thẻ hai cột ở hàng bốn; các mục còn lại nối tiếp phía dưới, và khi đã có Chế độ chơi cùng
+  Bản đồ thì Cài đặt game và Link chính thức chia đôi hàng cuối. Dưới 900px thẻ Tướng và Trang phục
   cùng một chiều cao (150–200px theo bề ngang, chủ dự án 29/11/2026): ảnh trang phục vốn cao không còn làm thẻ của nó cao
   gấp đôi thẻ Tướng. Mục không có ảnh (Chế độ chơi) hiện dấu
   mục lớn trong dải.
@@ -190,7 +192,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   `GET /hero-prices`, giá hôm nay của thị trường). Tướng chưa có dữ liệu xếp cuối, trong ô "Chưa có".
 - Xếp theo giá (`sort=gold`, `sort=voucher`): rẻ trước, mỗi mức giá mở bằng một ô mục lục có hình đồng vàng hay thẻ quân
   huy của game (`GameCurrencyIcon`) trên số tiền; cùng mức thì xếp theo tiền còn lại rồi theo tên. Sau đó là ô "Chưa mở
-  bán", "Sắp ra mắt" và cuối cùng "Chưa có giá". Trong lúc xếp theo giá, dòng vai trò của thẻ tướng thành dòng giá
+  bán", "Sắp ra mắt", "Chưa ra mắt" và cuối cùng "Chưa có giá". Trong lúc xếp theo giá, dòng vai trò của thẻ tướng thành dòng giá
   (tiền đang xếp đứng trước), vì điện thoại không có khung xem nhanh; thẻ hẹp chỉ còn tên và giá, hai số tự xuống dòng
   khi thẻ quá hẹp. Tên xếp và nhóm theo tên đang hiển thị, không theo mã: bỏ dấu, Đ tính như D, so sánh theo ngôn ngữ đang
   chọn, nên Triệu Vân nằm ở T.
@@ -241,7 +243,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - `WikiImage` dùng chung cho ảnh thẻ, bảng đổi tướng, ảnh đại diện và ảnh lớn. Kích thước được giữ bởi khung trước khi ảnh tải; chỉ hiện ảnh sau khi tải và giải mã xong, chuyển nhẹ trong 180ms. Các ảnh thẻ vẫn tải lười theo vùng nhìn thấy, không chờ toàn bộ danh sách mới hiện nội dung.
 - Ảnh Media lưu bản gốc (thẻ tướng khoảng 200KB) và wiki-service làm sẵn bản thu nhỏ WebP rộng 128/256/384/768/1536
   cạnh bản gốc (`/assets/{a}/{v}/w{width}.webp`, không bao giờ rộng hơn ảnh gốc, ADR-055). Khi build có
-  `VITE_IMAGE_RESIZE=copies`, `lib/sized-image.ts` chọn bản làm sẵn đúng cỡ khung vẽ: `WikiImage` nhận `frameWidth`
+  `VITE_IMAGE_RESIZE=copies`, `@aov/ui/lib/sized-image` chọn bản làm sẵn đúng cỡ khung vẽ: `WikiImage` nhận `frameWidth`
   (hoặc lấy `width`), tạo `srcset` 1x/2x từ năm bề rộng đó; bản thu nhỏ lỗi thì tự quay về ảnh gốc một lần.
   Bản build của CI dùng `copies` từ 12/12/2026. `VITE_IMAGE_RESIZE=cloudflare` là cách cũ (Cloudflare Image
   Transformations, bề rộng 64…1536, hạn mức 5.000 lượt mỗi tháng), chỉ còn để quay lại nếu cần. Ảnh nền mờ dùng
@@ -268,7 +270,11 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - Ảnh gốc của tướng được lưu dưới trang phục “Mặc định” không xuất hiện trong danh mục này. Backend loại trước khi tính số kết quả, bộ lọc và phân trang; các ảnh đó vẫn dùng trong trang Tướng.
 - Trang không có ô tìm riêng: một trang phục tìm bằng ô tìm chung trên header, chọn kết quả thì trang này mở với tướng
   của nó và mở luôn trình xem trang phục đó (trạng thái `openSkin` trong lịch sử).
-- Wide: tướng, bậc, cách sở hữu và sắp xếp nằm trên một thanh công cụ dính dưới header, chỉ có nền khi nội dung cuộn
+- Khu vực (ADR-072): trang phục thị trường đang đọc chưa từng có vẫn nằm trong thư viện. Thẻ ghi "Chưa có ở VN" dưới tên và
+  mang cờ các nơi đã có ở góc trên phải; trang tướng ghi cờ và "Chưa có ở Việt Nam" dưới tên trang phục; trình xem có hai
+  dòng "Có ở" và "Chưa có ở" với cờ và tên. "Chỉ có ở Việt Nam" chỉ hiện khi mọi nơi khác đã xác nhận là chưa có
+  (`src/lib/skin-markets.ts`). Nơi chưa ai kiểm tra không được nhắc tới. Bộ lọc Khu vực chỉ hiện khi có trang phục mang nhãn.
+- Wide: tướng, bậc, cách sở hữu, khu vực và sắp xếp nằm trên một thanh công cụ dính dưới header, chỉ có nền khi nội dung cuộn
   dưới nó; lựa chọn dài được rút gọn, nên không có gì xuống dòng. Nút Tướng mang icon mũ của mục Tướng ở thanh
   bên (`hero`), nút Bậc mang icon cấp hiệu của mục "Bậc trang phục" trong Admin (`skinTier`, Game Icons `rank-3`), để cùng
   một nghĩa chỉ có một hình. Bộ lọc đang chọn hiện ảnh và tên với viền
@@ -276,7 +282,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   khác theo tên (`orderTierOptions` trong `skin-groups.ts`).
 - Compact: thanh lọc chung ghim dưới header (`WikiFilterBar`) với bốn ô Tướng, Bậc, Sở hữu, Xếp theo và ô ✕ khi đang
   lọc. Ô Tướng mở danh sách chọn tướng; Bậc, Sở hữu, Xếp theo mở bảng trượt của riêng nhóm đó, chọn là áp dụng và
-  đóng. Ô có lựa chọn tô màu nhấn và hiện hình, tên của lựa chọn. Kiểu xếp có mục thì dải chữ cái hoặc dải bậc nằm
+  đóng. Khu vực là nhóm thứ hai trong bảng Sở hữu, vì hàng không đủ chỗ cho ô thứ năm. Ô có lựa chọn tô màu nhấn và hiện hình, tên của lựa chọn. Kiểu xếp có mục thì dải chữ cái hoặc dải bậc nằm
   ngay dưới, ghim cùng thanh. Khi thanh ghim, header thay "Trang phục" bằng "Tất cả trang phục" hay "Kết quả" kèm số.
 - Danh sách chọn tướng của bộ lọc (`HeroFilter` trong `skin-filters.tsx`, dùng chung `HeroQuickSwitch`) liệt kê mọi
   tướng, kể cả tướng chưa có trang phục (số 0 nhạt ở chân ảnh). Hàng "Xếp theo: Tên A–Z / Nhiều trang phục" ở đầu danh
@@ -296,7 +302,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   đang tải là một ô yên tĩnh có tên; trang phục không có ảnh hiện mặt tướng mờ (hoặc chữ cái đầu); thiếu portrait thì
   hiện một phần ảnh ngang thay vì phóng to ảnh head. Trang phục không có nhãn hoặc thiếu icon không được tự gán bậc minh
   họa. Skeleton dùng cùng lưới hoặc hàng, thanh công cụ và đầu trang như trang đã tải.
-- Lọc tướng, bậc, cách sở hữu và cách xếp lưu trong query `hero`, `tier`, `obtain` và `sort`; địa chỉ cũ có `rarity`,
+- Lọc tướng, bậc, cách sở hữu, khu vực và cách xếp lưu trong query `hero`, `tier`, `obtain`, `market` (`not-here`,
+  `only-here`) và `sort`; địa chỉ cũ có `rarity`,
   `heroSort`, `skinSort` được đổi sang cách mới, địa chỉ cũ có `q` mở ô tìm chung với từ khóa đó. TanStack Query giữ cache mới 60 giây và hủy request không còn dùng.
 - Trên danh sách có hàng **Mới ra mắt** (`skin-releases.tsx`, `recentSkins`): trang phục của các tháng gần nhất có
   trang phục mới, mới trước, ít nhất 6 và nhiều nhất 16; mỗi trang phục là ảnh với chip tháng ("11/2026") ở chân ảnh,
@@ -557,20 +564,67 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   luôn là video đầu tiên khi mở khung xem. Chế độ ít dữ
   liệu có thêm bốn chế độ khác cùng nhóm để đi tiếp. Mọi tab dùng địa chỉ của chế độ làm canonical; chỉ trang chế độ được
   prerender.
-- Bản đồ chiến trường (`/map/:code`, `src/features/modes/map/`, chủ dự án chọn 22/12/2026) là một trang với đúng một
-  thanh cuộn: không gì nằm đè lên danh sách, không khung nào tự cuộn bên trong. Từ trên xuống:
-  - Hàng "Hiện trên bản đồ" (`map-filter.tsx`): Tất cả, từng loại (loại khác mờ đi) và "Tên khu vực" ở cuối hàng.
-  - Sân khấu (`map-screen.tsx`): bản đồ bên trái, đứng yên khi phần bên cạnh dài hơn nó; bên cạnh là diễn biến trận
-    (`map-match.tsx`) hoặc, ở đúng chỗ đó, chi tiết của nơi đang chọn (`map-details.tsx`). Diễn biến trận gồm đồng hồ,
-    một vạch kéo được, các mốc mở ngay tại hàng của mình, rồi năm đường. Đồng hồ chạy tới mốc nào thì mốc đó tự mở; đang
-    đọc chi tiết thì mốc báo bằng một dòng trên bản đồ. Đồng hồ đang chạy thì đọc mốc khác không làm nó đổi giờ.
-  - Các loại dùng hết bề ngang trang (`map-codex.tsx`): quái to, quái rừng, rồi lính cạnh công trình và cơ chế.
-  - Chọn một nơi từ danh sách thì trang lên lại bản đồ; nút quay lại trên chi tiết (hay phím Esc) trả đúng chỗ đang cuộn.
+- Bản đồ chiến trường (`/map/:code`, `src/features/modes/map/`, bản 3D theo ý chủ dự án 23/12/2026,
+  [ADR-071](../../../../backend/docs/adr/ADR-071-ban-do-chien-truong-3d.md)) là một trang với đúng một thanh cuộn. Mọi nội dung đọc
+  ngay trên bản đồ, dưới bản đồ không có danh sách nào (24/12/2026). Từ trên xuống:
+  - Bảng bật tắt nằm bên trái bàn bản đồ: từng nhóm có nút mắt, từng mục có vòng tick viền mảnh, biểu tượng và số vị trí. Dưới 1200px bảng mở đè lên bản đồ, trên
+    điện thoại là ngăn kéo. Bật tắt không làm gì trên trang xê dịch. Đầu bảng là công tắc "Hiện theo giờ trận".
+  - Bàn bản đồ (`map-board.tsx`) rộng hết trang: kéo để xoay, khi đã phóng to thì kéo để di chuyển, giữ Ctrl hoặc chuột phải rồi
+    kéo để xoay, lăn chuột kèm Ctrl hoặc chụm hai ngón để tới gần, vặn hai ngón để xoay. Nút đang sáng luôn là việc mà lần kéo kế
+    tiếp sẽ làm. Các nút nằm ở góc trên phải, trên điện thoại là một hàng dưới bản đồ
+    (`map-controls.tsx`). Công tắc "Mô hình 3D" / "Ảnh trong game" nằm cuối hàng tên trang, trên điện thoại
+    nằm trong bàn bản đồ. Trong mô hình, đối tượng đã có hình 3D thì biểu tượng của nó chỉ hiện khi trỏ vào hoặc chọn. Biểu tượng
+    của từng nơi là `map-marker.tsx`; boss đi tuần là `map-walker.tsx`, đi theo giờ do `use-patrol.ts` tính.
+  - Dưới bàn bản đồ chỉ có một hàng: diễn biến trận (`map-timeline.tsx`), cắt thành từng chặng ở mỗi mốc. Mỗi chặng dài đúng số
+    phút của nó (`stretchesOf`) và mang biểu tượng của thứ xuất hiện ở mốc mở đầu; bấm cả chặng là mở mốc, kéo ngang là tua giờ,
+    phần đã qua tô vàng nhạt tới cây kim.
+  - Lời của mốc đang mở (`map-moment.tsx`): giờ và tên mốc, một câu cần chú ý, rồi mỗi đối tượng một dòng, bấm vào dòng là mở thẻ
+    của nó. Trên máy tính đó là dải thấp ở chân bàn bản đồ, và cả bản đồ thu lên phía trên dải (`below` của góc nhìn); trên điện thoại
+    nó nằm ngay dưới thanh thời gian, không phải ngăn kéo, nên các mốc vẫn bấm được. Đóng bằng cách bấm lại mốc, bấm ra
+    ngoài, phím Esc hoặc nút đóng (`use-dismiss.ts`).
+  - Nút "?" (`map-help.tsx`) nằm dưới bộ công cụ của bản đồ, trên điện thoại ở góc trên bên phải; phím `?` mở và đóng nó. Thẻ nhỏ mở
+    ngay cạnh nút, chỉ ghi những thao tác người đọc khó tự đoán (khoảng năm dòng), theo tay của họ: chuột và phím, hoặc ngón tay
+    (`pointer: coarse`). Bấm vào hình, kéo bản đồ, chụm hai ngón, Esc thì không ghi. Đổi thao tác trong `relief/camera-gestures.ts`
+    thì sửa bảng này cùng lúc.
+  - Boss ngẫu nhiên: mở mốc 15:00 (hoặc đồng hồ chạy qua đó) là rút một con ở một hang như một trận thật
+    (`packages/ui/src/lib/map-draw.ts`); hang kia trống, có vòng nét đứt "Hoặc ở đây". Dòng của con vừa ra có nhãn "Lần này". Nút hình
+    xúc xắc ở đầu dải rút lại, không bao giờ trùng lần trước. Mốc 20:00 giữ nguyên con đó. Khi hiện tất cả cùng lúc thì vẫn cho thấy mọi khả năng.
+  - Thanh thời gian chiếm hết bề ngang còn lại. Trước nó là nút chạy nhỏ cùng tốc độ ("×1"), số giờ nằm ngay dưới nút, ngang hàng
+    với giờ của các mốc.
+  - Cuối hàng đó là nút "Tình huống lính" (`map-waves.tsx`), chỉ có hình con lính và chữ "Beta" bên dưới. Rê chuột vào là mở thẻ ngay trên nút, ở góc dưới
+    phải; rời chuột khỏi cả nút lẫn thẻ thì thẻ đóng, bấm vào nút hoặc vào thẻ thì thẻ ở lại (`use-hover-open.ts`). Trên điện thoại nút
+    có thêm chữ và bấm mới mở ngăn kéo. Thẻ có ba đường lính với từng trụ để phá và dấu chéo ở
+    mỗi chỗ lính giao nhau; đường màu xanh tới chỗ lính xanh tới được, phần còn lại màu đỏ. Dấu này và nhãn trên bản đồ đều đọc từ
+    lính đang mô phỏng (`use-fights.ts`). Cạnh tên thẻ có nhãn "Beta" viền nét đứt: rê hoặc bấm vào thì hiện lời báo đây
+    là tính năng thử nghiệm, còn sai sót (chủ dự án yêu cầu 24/12/2026). Hai đầu mỗi đường là nút cho phe đó đẩy (bấm lại là thôi), hàng đầu đặt cả ba đường một lượt. Dòng cuối là gợi ý
+    hoặc số lính siêu cấp mỗi đợt; dòng này luôn giữ chỗ nên thẻ không đổi chiều cao. Chữ trong thẻ cỡ 13px. Khi thẻ mở, bấm một trụ
+    trên bản đồ là phá hoặc dựng lại trụ đó, không mở thẻ của trụ. Giữ thẻ này lại thì thẻ khác đóng.
+  - "Vùng trụ bắn" là một mục của bảng bật tắt, mặc định bật: vòng tròn màu phe quanh mọi trụ còn đứng và hai nhà chính
+    (`shooters` trong `map-waves.ts`, vẽ ở `relief-light.ts`), đậm hơn hẳn màu khu vực để không lẫn. Mở thẻ một trụ thì chỉ còn vòng của
+    trụ đó. Lính trong vòng bị bắn bằng một tia sáng màu phe, có đốm sáng ở
+    đầu trụ và ở con lính (`shots-gl.ts`); bề rộng tính bằng điểm ảnh của trang nên nhìn toàn bản đồ vẫn thấy.
+  - Cạnh nút đó là nút "Tầm nhìn" (`map-sight.tsx`): xem Xanh, Đỏ, Cả hai hoặc Tắt. Xem một phe thì phần bản đồ phe đó không thấy tối đi, lính địch
+    ở đó biến mất, ghim địch ở đó tối và viền nét đứt; xem cả hai thì chỗ chỉ một phe thấy ngả màu phe đó. Khi bảng mở, bấm lên bản đồ là cắm một
+    mắt cho phe đang chọn (tên phe đầu mỗi hàng), tối đa năm mắt mỗi phe; ghim nhọn chỉ xuống đất (`map-statues.tsx`), kéo để đổi chỗ, bấm để gán
+    tướng, không đứng trong vách đá. Tất cả nằm trong
+    địa chỉ (`?sight=`, `?blue=`, `?red=`, `?note=`), nên chép liên kết là gửi được cả thế đứng. Đường và khu vực tự ẩn lúc này để
+    vùng sáng tối dễ đọc. Bán kính và luật bụi cỏ nằm ở `packages/ui/src/lib/map-sight.ts`.
+  - Bấm một nơi trên bản đồ mở thẻ nổi cạnh nơi đó (`map-card.tsx`), trên điện thoại là ngăn kéo từ dưới lên. Thẻ không che thanh
+    thời gian, bản đồ vẫn dùng được, trang không dời chỗ. Boss đi tuần và boss ngẫu nhiên trải khắp bản đồ, nên thẻ của chúng nằm ở
+    góc dưới trái và bản đồ lùi về toàn cảnh để thấy trọn đường đi cùng cả hai hang.
+  - Kéo thẻ bằng thanh tiêu đề để dời nó đi (`use-card-place.ts`); trên điện thoại kéo thanh đó để ngăn kéo thấp, cao nửa màn hình hoặc gần
+    hết màn hình (`use-sheet-size.ts`).
+  - Giờ trong thẻ viết như đồng hồ trận ("15:00"); ba tab cạnh nhau rộng bằng nhau, chung một hàng giờ và
+    một cỡ chữ vừa với tên dài nhất (nhỏ nhất 12px, quá thì xuống dòng thứ hai rồi cắt). Rê chuột vào giờ nào của trận cũng
+    có thẻ nhỏ ghi rõ phút ("Phút 15 của trận", `MatchTime`), vì "15:00" dễ hiểu là giờ trong ngày.
+  - Trong thẻ: các ô số liệu, ảnh, rồi nội dung chia thành ý ngắn, phần dài phía sau gập lại (`map-sections.tsx`).
+  - Lính đang đi cũng bấm được, thẻ mở đúng loại lính đó.
+  - Ảnh minh họa giữ nguyên khung 16:9, không có chữ nằm trên ảnh; trụ và nhà của phe nào hiện ảnh phe đó, vật thể không rõ phe hiện
+    hai ảnh cạnh nhau; nguồn ảnh là nút ⓘ cạnh nút chép liên kết.
   - Nơi đang chọn nằm ở `?at=` (mã vật thể, khu vực, đường, hoặc `mã.key`), mốc đang mở ở `?t=` (giây). Liên kết cũ có
     `?tab=` và `?lane=` được đổi sang hai tham số này.
-  - Nền bản đồ tối và ít màu để các nơi nổi lên: quái to lớn nhất, bãi quái, trụ và cơ chế nhỏ hơn; vàng chỉ dành cho nơi
-    đang chọn. Chú thích của mốc khoanh chính ký hiệu nó nói tới (`placeCallouts`), và tránh nhau khi bản đồ hẹp
-    (`map-labels.ts`).
+  - Vàng chỉ dành cho nơi đang chọn. Chú thích của mốc khoanh chính ký hiệu nó nói tới (`placeCallouts`), tên các nơi tránh nhau
+    khi bản đồ hẹp (`map-labels.ts`). Không vẽ được WebGL2 thì bàn bản đồ hiện bản vẽ phẳng (`map-ground.tsx`).
 - Cẩm nang Cờ Liên quân có các tab Tổng quan, Quân cờ, Phe & Nghề, Trang bị, Chúc phúc, Nhiệm vụ, Đội hình, Xếp đội hình,
   Phân tích (`auto-chess-guide.tsx`, mỗi tab một file `guide-*.tsx`). Trong lúc cẩm nang tải, tab giữ khung gồm tiêu đề,
   hàng điều khiển và lưới mục. Trên điện thoại ba bước "Mỗi hiệp" của Tổng quan là một hàng vuốt ngang, dừng từng
@@ -657,7 +711,7 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Màn đầu trên wide cao khoảng 430px: ảnh tướng rõ gần hết bề ngang, chỉ mờ vào nền ở mép trái và mép dưới; chữ dài không
   đặt trên ảnh. Ở chân ảnh bên trái là liên kết về danh sách (giữ bộ lọc), ảnh nhỏ của tướng (cũng là nút đổi tướng nhanh),
   tên tướng với danh hiệu nhỏ ngay dưới, nút chuyển dạng khi tướng có nhiều dạng, một dòng vai trò và vị trí (dấu và chữ,
-  không khung, các nhóm ngăn bằng đường mảnh) và giá trên cùng dòng, rồi bốn điểm đánh giá trên một hàng không có nền. Trên ảnh, ở góc dưới
+  không khung, các nhóm ngăn bằng đường mảnh) và giá, rồi bốn điểm đánh giá trên một hàng không có nền. Trên ảnh, ở góc dưới
   bên phải, là thẻ **Tâm điểm tướng** (chủ dự án chọn, 06/12/2026): ảnh của video Tâm điểm tướng mới nhất có dấu phát,
   bấm là phát ngay tại trang; dưới ảnh là tên và dòng `N video` đưa xuống phần Video. Khi khung ảnh hẹp (600–960px) thẻ
   lên góc trên bên phải, để không đè tên tướng; trên compact thẻ nhỏ (136px) đứng bên phải ngay trên tên,
@@ -665,6 +719,10 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   (ADR-047, 22/12/2026); không còn video Tâm điểm nào thì không có thẻ. Ảnh dọc
   `PORTRAIT` đứng ở mép phải cột trang thay vì bị kéo giãn. Trên compact ảnh nằm trên cùng dưới header trong suốt, cao
   khoảng 60% màn hình (380–520px) để thấy rõ tướng, tên và các chip ở chân ảnh, nút nguồn ảnh lên góc trên.
+- Giá (`HeroPriceTag` trong `src/components/hero-shop.tsx`, ADR-072) là giá ở thị trường đang đọc. Khi có giá của thị trường
+  khác thì chip ghi cờ và "Giá ở Việt Nam", có mũi tên; rê chuột, bấm hoặc chạm mở thẻ "Giá theo khu vực" gồm bốn dòng cờ,
+  tên, vàng, quân huy, thị trường đang đọc đứng đầu và sáng hơn. Nơi chưa có giá ghi "Chưa có giá", không lấy giá nơi khác.
+  Chưa có giá nơi nào khác thì chip chỉ là hai con số như trước.
 - Hiển thị ảnh nền `SPLASH` độ phân giải cao; chỉ dùng `PORTRAIT` dự phòng nếu thiếu hoặc lỗi ảnh nền. Không có nút chuyển loại ảnh và không phóng `HEAD` thành ảnh lớn. Nếu cả hai ảnh lớn đều không dùng được, giao diện hiển thị trạng thái thiếu ảnh.
 - Ảnh nhỏ cạnh tên dùng `HEAD` (64px trên wide, 48px trên compact). Thiếu hoặc lỗi ảnh thì dùng chân dung dự phòng, sau
   đó là chữ cái đầu của tên. Tên dài được xuống dòng, không đẩy nút ra ngoài màn hình.

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { bannerOfDay, HOME_BANNER_WIDTH } from "../../lib/home-banners"
-import { resizedImageUrl } from "../../lib/sized-image"
+import { resizedImageUrl } from "@aov/ui/lib/sized-image"
 import "./home-intro.css"
 
 /**

@@ -119,7 +119,8 @@ class FlowbornFormsMigrationIntegrationTest {
                         + "JOIN hero.hero h ON h.id = e.hero_id WHERE e.provider = 'liquipedia' ORDER BY 1"))
                         .containsExactly(List.of("flowborn-mage", "Flowborn/Mage"),
                                 List.of("flowborn-marksman", "Flowborn/Marksman"));
-                assertThat(rows(c, "SELECT epoch FROM platform.catalog_cache_epoch")).containsExactly(List.of(5L));
+                // V111 (form keys) and V125 (skin markets) each moved it once more.
+                assertThat(rows(c, "SELECT epoch FROM platform.catalog_cache_epoch")).containsExactly(List.of(6L));
             }
         }
     }
@@ -133,8 +134,9 @@ class FlowbornFormsMigrationIntegrationTest {
             try (var c = connect(database)) {
                 assertThat(rows(c, "SELECT count(*) FROM hero.hero")).containsExactly(List.of(0L));
                 assertThat(rows(c, "SELECT count(*) FROM hero.hero_form")).containsExactly(List.of(0L));
-                // Only V093 (public slugs) and V106 (skin badge themes) move the epoch; V111 finds no form to rename.
-                assertThat(rows(c, "SELECT epoch FROM platform.catalog_cache_epoch")).containsExactly(List.of(3L));
+                // Only V093 (public slugs), V106 (skin badge themes) and V125 (skin markets) move the epoch; V111 finds
+                // no form to rename.
+                assertThat(rows(c, "SELECT epoch FROM platform.catalog_cache_epoch")).containsExactly(List.of(4L));
             }
         }
     }

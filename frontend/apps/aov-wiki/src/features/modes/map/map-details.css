@@ -1,24 +1,38 @@
 /*
- * The chosen place (map-details.tsx), beside the board or under it on phones: the way back, the game's picture with the
- * name on it, a row of facts, the forms of its family, the game's texts, then the other places of its kind.
+ * The text about a place (map-details.tsx), in the card over the board: a title bar with the name and its icon, the
+ * forms of its family, and under both the only part that scrolls, with the game's picture whole and with nothing on it,
+ * a row of facts and the game's texts. The card sets how far the text keeps from its edges (--map-details-gutter).
  */
 .wiki-map-details {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  --gutter: var(--map-details-gutter, 12px);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
   color: var(--aov-text-soft);
-  outline: none;
-  animation: wiki-map-details-in 180ms ease-out both;
+  touch-action: var(--map-details-touch-all, auto);
 }
-@keyframes wiki-map-details-in {
-  from {
-    opacity: 0;
-    translate: 8px 0;
-  }
+.wiki-map-details-body {
+  display: grid;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Rows as tall as what they hold, never pressed together to fit. */
+  grid-auto-rows: max-content;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+  padding: 12px var(--gutter) var(--map-details-end, 12px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--aov-line-strong) transparent;
 }
-@media (prefers-reduced-motion: reduce) {
+/* A card this low has no room for a part that stays: all of it scrolls. */
+@media (max-height: 480px) {
   .wiki-map-details {
-    animation: none;
+    overflow-y: auto;
+  }
+  .wiki-map-details-body {
+    overflow-y: visible;
+    flex: none;
   }
 }
 .wiki-map-details button:focus-visible,
@@ -26,135 +40,119 @@
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
-.wiki-map-details-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+/* The whole picture of the game, or the blue side's and the red side's next to each other. */
+.wiki-map-picture {
+  overflow: hidden;
+  margin: 0;
+  border-radius: 8px;
+  aspect-ratio: 16 / 9;
+  background: var(--aov-raised);
 }
-.wiki-map-details-back {
-  font: var(--wiki-type-category);
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  min-height: 36px;
-  margin-left: -6px;
-  padding: 0 12px 0 6px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--aov-text-soft);
-  cursor: pointer;
-}
-.wiki-map-details-copy {
+.wiki-map-picture[data-sides] {
   display: grid;
-  width: 36px;
-  height: 36px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+}
+.wiki-map-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-map-details-head {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  padding: var(--map-details-head-top, 8px) var(--gutter) 8px;
+  border-bottom: 1px solid var(--aov-line);
+  background: var(--aov-raised);
+  /* The card around it says whether it is dragged by this bar. */
+  cursor: var(--map-details-grip, auto);
+  touch-action: var(--map-details-touch, auto);
+  user-select: none;
+}
+.wiki-map-details-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.wiki-map-details-head h2 {
+  font: 700 1.125rem/1.375rem var(--wiki-font-reading);
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-map-details-head p {
+  font: var(--wiki-type-meta);
+  margin: 1px 0 0;
+  color: var(--aov-muted);
+}
+.wiki-map-details-icon {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: var(--aov-text-soft);
+}
+/* The other forms or roles, right under the name: a strip that belongs to the title bar. */
+.wiki-map-details-tabs {
+  flex: none;
+  padding: 6px;
+  border-bottom: 1px solid var(--aov-line);
+  background: color-mix(in srgb, var(--aov-raised) 45%, transparent);
+}
+/* Too many to stay in place, they lie at the top of the text, as wide as the card. */
+.wiki-map-details-body > .wiki-map-details-tabs {
+  margin: -12px calc(-1 * var(--gutter)) 0;
+}
+.wiki-map-details-tools {
+  display: flex;
+  flex: none;
+  margin-right: -4px;
+}
+.wiki-map-details-tools button {
+  position: static;
+  display: grid;
+  width: 34px;
+  height: 34px;
   place-items: center;
   border: 0;
   border-radius: 6px;
   background: none;
+  box-shadow: none;
   color: var(--aov-muted);
   cursor: pointer;
 }
-.wiki-map-details-back:hover,
-.wiki-map-details-copy:hover {
-  background: var(--aov-raised);
+.wiki-map-details-tools button:hover {
+  background: color-mix(in srgb, var(--aov-text) 10%, transparent);
   color: var(--aov-text);
 }
 
-/* ---------- The head: the picture with the name on it, or the name alone ---------- */
-.wiki-map-banner {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin: 0;
-  border-radius: 8px;
-  aspect-ratio: 2 / 1;
-  background: var(--aov-raised);
-}
-.wiki-map-banner-art {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  object-fit: cover;
-}
-.wiki-map-banner::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 45%, rgb(8 10 14 / 0.9));
-}
-.wiki-map-banner figcaption {
-  position: absolute;
-  right: 52px;
-  bottom: 12px;
-  left: 14px;
-}
-.wiki-map-banner h2 {
-  font: 700 1.375rem/1.75rem var(--wiki-font-reading);
-  margin: 0;
-  color: var(--aov-text);
-}
-.wiki-map-banner p {
-  font: var(--wiki-type-category);
-  margin: 0;
-  color: var(--aov-text-soft);
-}
-.wiki-map-banner-credit {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-}
-/* A place without a picture: its icon beside the name on a low plate. */
-.wiki-map-banner[data-plain] {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 14px;
-  aspect-ratio: auto;
-}
-.wiki-map-banner[data-plain]::after {
-  content: none;
-}
-.wiki-map-banner[data-plain] figcaption {
-  position: static;
-}
-.wiki-map-plain-head {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.wiki-map-plain-head svg {
-  color: var(--aov-accent);
-}
-.wiki-map-plain-head h2 {
-  font: var(--wiki-type-page);
-  margin: 0;
-  color: var(--aov-text);
-}
-
-/* ---------- Facts ---------- */
+/* ---------- Facts: what most readers open a card for, a tile each; those of a row share all of its width ---------- */
 .wiki-map-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 0;
-  /* A line between two facts, never before the first of a row: that one is cut away past the left edge. */
-  margin: 0 0 0 -17px;
-  clip-path: inset(0 0 0 17px);
+  gap: 6px;
+  margin: 0;
 }
 .wiki-map-facts div {
-  padding: 0 16px;
-  border-left: 1px solid var(--aov-line-strong);
+  flex: 1 1 88px;
+  padding: 6px 10px 7px;
+  border-radius: 8px;
+  background: var(--aov-raised);
+}
+.wiki-map-facts [data-wide] {
+  flex-basis: 100%;
 }
 .wiki-map-facts dt {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
 .wiki-map-facts dd {
-  font: var(--wiki-type-entry);
+  font: 600 0.9375rem/1.25rem var(--wiki-font-reading);
   margin: 0;
   color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
 }
 .wiki-map-facts [data-side="BLUE"] dd {
   color: color-mix(in srgb, var(--aov-wiki-info) 70%, var(--aov-text));
@@ -167,15 +165,28 @@
   margin: 0;
 }
 
-/* ---------- The forms of a family: one row, or two columns for a family of many such as the minions ---------- */
+/* ---------- What can be done with the place on the board ---------- */
+.wiki-map-break {
+  font: var(--wiki-type-category);
+  justify-self: start;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-map-break:hover {
+  background: color-mix(in srgb, var(--aov-text) 10%, var(--aov-raised));
+}
+
+/* ---------- The forms of a family: one row, or two columns for many such as the minions ---------- */
 .wiki-map-forms {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: 4px;
-  padding: 4px;
-  border-radius: 8px;
-  background: var(--aov-surface);
 }
 .wiki-map-forms[data-many] {
   grid-auto-flow: row;
@@ -195,6 +206,40 @@
   text-align: left;
   cursor: pointer;
 }
+.wiki-map-forms b {
+  font-weight: inherit;
+}
+/*
+ * Three side by side leave no room for an icon before each name. They are equally wide and share their rows, so the
+ * times keep one line. All names take the size at which the longest fits on one line, a bold letter being about 0.58em
+ * wide; one too long even for the smallest size goes on for a second line and no further.
+ */
+.wiki-map-forms[data-three] {
+  container-type: inline-size;
+  grid-template-rows: auto 1fr auto;
+  row-gap: 0;
+}
+.wiki-map-forms[data-three] button {
+  --room: ((100cqi - 8px) / 3 - 8px);
+  font: 600 0.875rem/1.125rem var(--wiki-font-reading);
+  font-size: clamp(0.75rem, var(--room) / (var(--letters) * 0.58), 0.875rem);
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 2px;
+  justify-items: center;
+  padding: 6px 4px;
+  text-align: center;
+}
+.wiki-map-forms[data-three] b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.wiki-map-forms[data-three] span {
+  display: contents;
+}
 .wiki-map-forms em {
   font: var(--wiki-type-meta);
   display: block;
@@ -211,30 +256,10 @@
 }
 
 /* ---------- Texts ---------- */
-.wiki-map-section h3,
-.wiki-map-others h3 {
+.wiki-map-section h3 {
   font: var(--wiki-type-entry);
   margin: 0 0 4px;
   color: var(--aov-text);
-}
-.wiki-map-section p,
-.wiki-map-section > ul:not(.wiki-map-chips) {
-  font: var(--wiki-type-body);
-  margin: 0 0 6px;
-}
-.wiki-map-section > ul:not(.wiki-map-chips) {
-  padding-left: 18px;
-  list-style: disc;
-}
-.wiki-map-section li::marker {
-  color: var(--aov-muted);
-}
-.wiki-map-section > :last-child {
-  margin-bottom: 0;
-}
-.wiki-map-others {
-  padding-top: 14px;
-  border-top: 1px solid var(--aov-line);
 }
 .wiki-map-chips {
   display: flex;

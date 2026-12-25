@@ -16,6 +16,7 @@ import { groupSkins } from "../../lib/skin-groups"
 import { heroesByName, sectionStarts, skinsByName, skinsByPassLevel, skinsByTier } from "../../lib/skin-sections"
 import { recentSkins, skinsByRelease } from "../../lib/skin-release"
 import { matchesTier, obtainOptions, obtainWays, tierForLabel, tierOptions } from "../../lib/skin-tiers"
+import { marketMark, marketMarksOf } from "../../lib/skin-markets"
 import { SkinPreview, skinId } from "../../components/skin-preview"
 import { usePassRewardIndex } from "../../components/skin-pass-level"
 import { SkinResults, type SkinListing } from "./skin-results"
@@ -38,7 +39,7 @@ export function SkinDirectory() {
   const layout = usePageLayout()
   const columns = useSkinColumns()
   const filters = useSkinFilters()
-  const { hero, tier, obtain, legacyLabel, view, hasFilters } = filters
+  const { hero, tier, obtain, market, legacyLabel, view, hasFilters } = filters
   // The collection is read as it is today, not as of a patch: the library is arranged by when skins came out (ADR-053).
   const query = useQuery(skinCatalogQuery({ region: scope.region, locale: scope.locale }))
   // Every hero of the hero list, which the hero filter's list reads too. A hero with forms (Flowborn) stands there as each
@@ -57,9 +58,10 @@ export function SkinDirectory() {
         (skin) =>
           (!hero || skin.heroCode === hero || holders.get(skin.heroCode) === hero) &&
           matchesTier(skin, tier) &&
-          (!obtain || obtainWays(skin).includes(obtain)),
+          (!obtain || obtainWays(skin).includes(obtain)) &&
+          (!market || marketMark(skin.markets, scope.region) === market),
       ),
-    [query.data, hero, holders, tier, obtain],
+    [query.data, hero, holders, tier, obtain, market, scope.region],
   )
   // Each hero's skins finest first; the heroes with the most skins first.
   const groups = useMemo(() => groupSkins(matches, scope.locale), [matches, scope.locale])
@@ -68,8 +70,9 @@ export function SkinDirectory() {
     [query.data, scope.locale],
   )
   const ways = useMemo(() => obtainOptions(query.data?.items ?? []), [query.data])
-  // A tier or a way picks a few skins from many heroes: one grid of them reads better than a row per hero.
-  const mixed = (!!tier || !!obtain) && groups.length > 1
+  const marketMarks = useMemo(() => marketMarksOf(query.data?.items ?? [], scope.region), [query.data, scope.region])
+  // A tier, a way or a market picks a few skins from many heroes: one grid of them reads better than a row per hero.
+  const mixed = (!!tier || !!obtain || !!market) && groups.length > 1
   // Battle pass skins from many heroes stand by the level that gave them instead, once the levels have come.
   const passRewards = usePassRewardIndex(mixed && (tier === BATTLE_PASS_TIER || obtain === "battle-pass"))
 
@@ -122,7 +125,7 @@ export function SkinDirectory() {
   const steps = useMemo(() => heroRows ?? [skins], [heroRows, skins])
 
   // A new filter, order or market starts the list again from its first rows.
-  const listKey = [listing.kind, hero, tier, obtain, view, scope.region, scope.locale].join("|")
+  const listKey = [listing.kind, hero, tier, obtain, market, view, scope.region, scope.locale].join("|")
   const [viewed, setViewed] = useState({ list: listKey, count: 0 })
   const step = heroRows ? GROUP_STEP : columns * 6
   const reveal = useRevealedCount(listKey, step, viewed.list === listKey ? viewed.count : 0)
@@ -282,6 +285,7 @@ export function SkinDirectory() {
         freshHeroes={freshHeroes}
         tiers={tiers}
         ways={ways}
+        marketMarks={marketMarks}
         skinCount={skins.length}
         strip={
           // A few pass levels need no strip to jump between them.

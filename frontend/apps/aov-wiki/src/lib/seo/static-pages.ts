@@ -12,11 +12,12 @@ import {
   homeMeta,
   isDefaultImage,
   modeMeta,
-  officialLinksMeta,
   patchMeta,
   plainText,
   sectionMeta,
   SECTIONS,
+  settingsSetMeta,
+  settingsTopicMeta,
   SITE_NAME,
   termMeta,
   warehouseEntryMeta,
@@ -39,8 +40,9 @@ import {
   type WikiLocale,
   type WikiSlugLookup,
 } from "@aov/ui/lib/wiki-routes"
-import { resizedImageUrl, sizedImageSources, type ImageResize } from "../sized-image.ts"
+import { resizedImageUrl, sizedImageSources, type ImageResize } from "@aov/ui/lib/sized-image"
 import { HOME_BANNERS, HOME_BANNER_WIDTH } from "../home-banners.ts"
+import { SETTINGS_TOPICS, settingsPath, topicEntries } from "../game-settings/settings-topics.ts"
 import { LINK_MARKETS, LINK_NEEDS, NEED_NAMES, OFFICIAL_LINKS, type LinkMarket } from "../official-links.ts"
 
 /**
@@ -423,17 +425,7 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     listed: true,
   })
 
-  const officialLinks = officialLinksMeta(locale)
-  pages.push({
-    path: officialLinks.path,
-    meta: officialLinks,
-    body: page(
-      officialLinks.heading,
-      paragraph(officialLinks.description) + LINK_MARKETS.map(marketLinks).join(""),
-      officialLinks.path,
-    ),
-    listed: true,
-  })
+  pages.push(sectionPage("officialLinks", LINK_MARKETS.map(marketLinks).join("")))
 
   pages.push(
     sectionPage(
@@ -501,6 +493,47 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       body: page(
         term.name,
         paragraph(plainText(term.description)) + `<p>${link("/terms", every("terms"))}</p>`,
+        meta.path,
+      ),
+      listed: true,
+    })
+  }
+
+  // The game's Settings menu is the Wiki's own text, so its pages need no published data.
+  pages.push(
+    sectionPage(
+      "settings",
+      list(
+        SETTINGS_TOPICS.map((topic) => described(link(settingsPath(topic.key), t(...topic.name)), t(...topic.blurb))),
+      ),
+    ),
+  )
+  const setMeta = settingsSetMeta(locale)
+  pages.push({
+    path: setMeta.path,
+    meta: setMeta,
+    body: page(
+      setMeta.heading,
+      paragraph(setMeta.description) + `<p>${link("/settings", every("settings"))}</p>`,
+      setMeta.path,
+    ),
+    listed: true,
+  })
+  for (const topic of SETTINGS_TOPICS) {
+    const meta = settingsTopicMeta(topic, locale)
+    const rows = topicEntries(topic).map((entry) => {
+      const about = entry.kind === "panel" ? entry.lines[0] : (entry.explain ?? entry.hint?.lines[0])
+      return described(
+        `<a href="${escapeHtml(`${meta.path}#${entry.key}`)}">${escapeHtml(t(...entry.name))}</a>`,
+        about && t(...about),
+      )
+    })
+    pages.push({
+      path: meta.path,
+      meta,
+      body: page(
+        meta.heading,
+        paragraph(meta.description) + list(rows) + `<p>${link("/settings", every("settings"))}</p>`,
         meta.path,
       ),
       listed: true,

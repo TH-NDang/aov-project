@@ -8,6 +8,8 @@ import type { HeroRankingReading } from "@aov/ui/lib/hero-ranking"
 import type { HeroRankingMarkets, RankingSeries } from "./ranking-series"
 import type { HeroKitIndex } from "@aov/ui/lib/build-fit"
 import { wikiGet, wikiGetPages } from "./wiki-api"
+import type { HeroPrice } from "./hero-order"
+import type { SkinAcquisitionMethod } from "./skin-api"
 import type { Release } from "./skin-release"
 
 /** Every query key of the hero feature; reads and invalidation both use these. */
@@ -411,12 +413,14 @@ export interface HeroBuildReading {
   heroId: string
   heroCode: string
   regionCode: string
+  /** Every market whose newest captures hold a build of the hero, this one included. */
+  markets?: string[]
   sources: BuildSource[]
 }
 
-/** Whether any source of the reading holds a build: a source may have been read and found none. */
+/** Whether any market has a build of the hero: a source may have been read and found none. */
 export const hasPublishedBuild = (reading: HeroBuildReading | undefined) =>
-  !!reading?.sources.some((source) => source.builds.length > 0)
+  !!reading?.markets?.length || !!reading?.sources.some((source) => source.builds.length > 0)
 
 export function heroBuildsQuery(heroCode: string, region: string) {
   return queryOptions({
@@ -428,15 +432,12 @@ export function heroBuildsQuery(heroCode: string, region: string) {
   })
 }
 
-export type HeroAvailability = "ON_SALE" | "NOT_OPEN" | "COMING_SOON" | "UNKNOWN"
-export type SkinMethod = "VOUCHER" | "EVENT" | "NOT_OPEN" | "OTHER" | "UNKNOWN"
+export type SkinMethod = SkinAcquisitionMethod | "UNKNOWN"
 
 export interface HeroShop {
-  price: {
-    availability: HeroAvailability
-    goldPrice: number | null
-    voucherPrice: number | null
-  } | null
+  price: HeroPrice | null
+  /** What the other markets ask for the hero; one with no recorded price is left out, never filled in (ADR-072). */
+  otherMarkets?: { region: string; price: HeroPrice }[]
   skins: { skinKey: string; method: SkinMethod; voucherPrice: number | null; eventName: string | null }[]
 }
 
@@ -457,13 +458,7 @@ export function heroShopQuery(heroId: string, region: string) {
 export interface HeroPriceIndex {
   region: string
   at: string
-  prices: {
-    heroId: string
-    availability: HeroAvailability
-    goldPrice: number | null
-    voucherPrice: number | null
-    capturedOn: string
-  }[]
+  prices: (HeroPrice & { heroId: string; capturedOn: string })[]
 }
 
 /** When each hero came out in a market (ADR-053); a hero with forms has one entry per form, by the form's id. */

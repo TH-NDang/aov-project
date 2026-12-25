@@ -15,13 +15,19 @@ import com.wikiaov.community.tournament.internal.archive.persistence.RegistryUsa
 import com.wikiaov.community.tournament.internal.archive.persistence.RegistryWriteGuard;
 import com.wikiaov.community.tournament.internal.archive.persistence.VersionedRecord;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 @Component
 public class RegistryArchivePolicy {
+    /** What a publication holds: it never changes, so it names a merged profile until it is published again. */
+    private static final Set<DependentKind> PUBLISHED = EnumSet.of(DependentKind.PUBLICATION_HISTORY,
+            DependentKind.PUBLIC_GAME);
+
     private final RegistryWriteGuard writes;
     private final RegistryUsages usages;
     private final List<CompetitionReferences> additional;
@@ -50,6 +56,28 @@ public class RegistryArchivePolicy {
         }
         return new Impact(row.getId(), row.getVersion(), row.getDeletedAt(),
                 row.getDeletedAt() == null && references.isEmpty(), references);
+    }
+
+    /**
+     * Moves a profile merged into another to the trash. Published games, their history and published plans may still
+     * name it; everything else that does keeps it out.
+     */
+    public void trashMerged(RegistryKind kind, VersionedRecord row, String actor) {
+        requireActive(row);
+        var references = new ArrayList<>(usages.usages(kind.name(), row.getId()).stream()
+                .filter(usage -> usage.count() > 0 && !PUBLISHED.contains(DependentKind.valueOf(usage.type())))
+                .map(usage -> usage(DependentKind.valueOf(usage.type()), usage.count(), kind, row.getId())).toList());
+        long extra = additional.stream()
+                .mapToLong(provider -> provider.editorialIdentityReferences(kind.subject(), row.getId())).sum();
+        if (extra > 0) {
+            references.add(usage(DependentKind.COMPETITION_PAGE, extra, kind, row.getId()));
+        }
+        if (!references.isEmpty()) {
+            throw new ApiException(TournamentErrorCode.TOURNAMENT_RECORD_IN_USE,
+                    "This record is still used by editorial data.", Map.of("usages", references));
+        }
+
+        row.delete(actor);
     }
 
     public void mutate(RegistryKind kind, VersionedRecord row, Object content, Long version, Action action,

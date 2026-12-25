@@ -1,0 +1,44 @@
+/* The channel of a video: its picture, then its name over what else is said of the video. */
+.vb {
+  --vb-avatar: 32px;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-text);
+}
+.vb-avatar {
+  --stream-image-size: var(--vb-avatar);
+  --stream-image-radius: 50%;
+}
+.vb-words {
+  display: grid;
+  min-width: 0;
+}
+.vb-words > strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vb-words > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+a.vb:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* One line beside the other facts of a row. */
+.vb[data-small] {
+  --vb-avatar: 20px;
+  gap: 6px;
+}
+.vb[data-small] strong {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  line-height: 16px;
+}

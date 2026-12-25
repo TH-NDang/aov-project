@@ -16,5 +16,5 @@ export function CompetitionArt({
 }) {
   const mark = circuitMarkOf(circuit?.code)
   if (mark) return <StreamCircuitMark mark={mark} className={className} />
-  return <ThemedLogo src={tournament.logoUrl} darkSrc={tournament.logoDarkUrl} className={className} />
+  return <ThemedLogo src={tournament.logoUrl} darkSrc={tournament.logoDarkUrl} drawn={128} className={className} />
 }

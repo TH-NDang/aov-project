@@ -35,7 +35,8 @@ export function QualificationName({
   tagged?: boolean
 }) {
   const { id, name, circuit, published } = competition
-  const brief = circuitShortName(name, circuit)
+  const { eventName } = useStreamLocale()
+  const brief = eventName(circuitShortName(name, circuit))
   const shown = short ? brief : <CircuitCompetitionName name={name} circuit={circuit} bare={!tagged} />
   return (
     <Tip label={short && brief === name ? undefined : name} cut={!short || !published}>
@@ -242,7 +243,7 @@ function onwardRoutes(onward: QualificationOnward[]) {
  * The two kinds are headed apart only where both are there. Absent when neither is recorded.
  */
 export function QualificationSection({ view }: { view: CompetitionView }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { plan, tournament } = view.content
   const links = view.qualification
   const berths = plan.berths ?? []
@@ -303,7 +304,7 @@ export function QualificationSection({ view }: { view: CompetitionView }) {
           <Route
             key={`${line.competition.id}:${index}`}
             view={view}
-            from={<RoutePlaces place={first} placeTo={last} of={tournament.name} />}
+            from={<RoutePlaces place={first} placeTo={last} of={eventName(tournament.name)} />}
             to={
               <RouteEnd
                 competition={line.competition}
@@ -311,7 +312,7 @@ export function QualificationSection({ view }: { view: CompetitionView }) {
               />
             }
             seats={seats}
-            of={tournament.name}
+            of={eventName(tournament.name)}
             open={berth ? Math.max(0, lastPlace(berth) - berth.place + 1 - seats.length) : 0}
           />
         )

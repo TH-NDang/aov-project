@@ -22,13 +22,13 @@ import { TitleShelf } from "../../../components/title-shelf"
 import { entityPageQuery } from "../../../lib/community-queries"
 import { eventFamilies } from "../../../lib/event-families"
 import { isTitleSeason, playerProfile, playerStints, type PlayerProfile } from "../../../lib/participant-model"
-import { peopleListPath } from "../../../lib/people-lists"
+import { TEAMS_PATH } from "../../../lib/people-lists"
 import { playerCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
 import { PlayerNumbers } from "../../../components/player-numbers"
-import "../../../components/participant-list.css"
+import "../../../components/participant-card.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { TeamName } from "../../../components/team-name"
 import { STREAM_SITE_NAME } from "../../../lib/stream-head"
@@ -51,11 +51,7 @@ export function PlayerPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? playerProfile(competitions.data, id) : null
   return (
-    <StreamShell
-      bar={
-        <PageBar title={text("Tuyển thủ", "Player")} name={profile?.player.nickname} up={peopleListPath("PLAYER")} />
-      }
-    >
+    <StreamShell bar={<PageBar title={text("Tuyển thủ", "Player")} name={profile?.player.nickname} up={TEAMS_PATH} />}>
       <StreamHead
         title={
           profile
@@ -125,7 +121,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
       <PageHead
         tint={player.nickname}
         lights={now ? [{ src: now.team.logoUrl, darkSrc: now.team.logoDarkUrl, at: "left" }] : []}
-        up={{ to: "/players", name: text("Tuyển thủ", "Players") }}
+        up={{ to: TEAMS_PATH, name: text("Đội và tuyển thủ", "Teams and players") }}
         mark={
           <Jersey
             name={player.nickname}
@@ -227,8 +223,11 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
       <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>
-            [head, ...parts].map(({ view, place, team, teamId, awards: won, mvps: best }) => (
+            [head, ...parts].map(({ view, place, team, teamId, awards: won, mvps: best, name }) => (
               <SeasonLine key={view.id} view={view} place={place} main={view === head.view ? undefined : head.view}>
+                {name !== player.nickname && (
+                  <span className="pt-shown-name">{text(`Thi đấu với tên ${name}`, `Played as ${name}`)}</span>
+                )}
                 {won.map((title) => (
                   <span key={title} className="pt-award">
                     <StreamIcon name="trophy" size={13} />

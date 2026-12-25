@@ -34,10 +34,12 @@ import {
   skinIsUnknown,
   skinNeedsReview,
   useHeroShop,
+  useSkinMarketStates,
   type SkinAcquisitionDraft,
   type SkinWorkFilter,
 } from "./hero-shop"
 import { ReleaseDateEditor } from "./hero-release"
+import { HOME_MARKET, ShopMarketTabs, useShopMarket } from "./shop-market"
 import { SkinFeatureEditor } from "./skin-features"
 import { translatedText, sectionTextFields, type TranslationTarget } from "../../model/hero-translation-model"
 import { HeroTranslationNotice } from "../workspace/hero-translation-notice"
@@ -85,11 +87,14 @@ export function HeroSkinsView({
   onTranslate?: (target: TranslationTarget) => void
 }) {
   const client = useQueryClient()
-  const shop = useHeroShop(heroId)
+  const [market, setMarket] = useShopMarket()
+  const shop = useHeroShop(heroId, market)
   const captures = usePatchCaptureContext()
   const [params, setParams] = useSearchParams()
   const [filter, setFilter] = useState<SkinWorkFilter>("all")
+  // Kept by market and skin, so what was typed for one market never lands in another.
   const [drafts, setDrafts] = useState<Record<string, SkinAcquisitionDraft>>({})
+  const draftKey = (skinKey: string) => `${market}:${skinKey}`
   // The acquisition form opens on request and stays open while stepping through skins with "save and next".
   const [editingPrice, setEditingPrice] = useState(false)
   const rail = useRef<HTMLDivElement>(null)
@@ -116,6 +121,7 @@ export function HeroSkinsView({
     setParams((current) => patchHeroLocation(current, { skin: key }), { replace: true, preventScrollReset: true })
   const move = (delta: number) => select(list[(index + delta + list.length) % list.length].skinKey)
   const selectedKey = selected?.skinKey
+  const marketState = useSkinMarketStates(heroId, selectedKey)
   const previous = list[(index - 1 + list.length) % list.length]
   const next = list[index + 1]
 
@@ -171,9 +177,10 @@ export function HeroSkinsView({
   const selectedName = selectedText?.name || selected.skinKey
   const value = rowOf(selected.skinKey)
   const changeDraft = (draft: SkinAcquisitionDraft | null) =>
-    setDrafts(({ [selected.skinKey]: _dropped, ...others }) =>
-      draft ? { ...others, [selected.skinKey]: draft } : others,
+    setDrafts(({ [draftKey(selected.skinKey)]: _dropped, ...others }) =>
+      draft ? { ...others, [draftKey(selected.skinKey)]: draft } : others,
     )
+  const draft = drafts[draftKey(selected.skinKey)]
   const missing = [!selected.artAssetId && "ảnh nền", !selected.portraitAssetId && "chân dung"].filter(Boolean)
 
   return (
@@ -211,7 +218,7 @@ export function HeroSkinsView({
                 const row = rowOf(skin.skinKey)
                 const review = skinNeedsReview(row)
                 const unknown = !!heroId && skinIsUnknown(row)
-                const unsaved = !!drafts[skin.skinKey]
+                const unsaved = !!drafts[draftKey(skin.skinKey)]
                 const states = [unsaved && "chưa lưu", review && "cần xem lại", unknown && "chưa rõ cách nhận"]
                   .filter(Boolean)
                   .join(", ")
@@ -291,6 +298,9 @@ export function HeroSkinsView({
               {!selected.portraitAssetId && selected.headAssetId && ", Wiki đang dùng ảnh head cũ thay chỗ này"}
             </p>
           )}
+          {selectedText?.translatedFrom && (
+            <p className="type-meta break-words">Tên tự dịch từ {selectedText.translatedFrom}, có thể sai</p>
+          )}
           {selectedText?.description && (
             <p className="type-meta line-clamp-3 break-words" title={selectedText.description}>
               <AdminEntityText text={selectedText.description} />
@@ -302,17 +312,18 @@ export function HeroSkinsView({
             </p>
           )}
         </div>
-        {heroId && captures && captures.groups.length > 0 && (
+        {/* The screenshots kept so far are of the Vietnamese shop. */}
+        {heroId && market === HOME_MARKET && captures && captures.groups.length > 0 && (
           <SkinCaptureCompare
             images={ownCaptures}
             value={value}
-            draft={drafts[selected.skinKey]}
+            draft={draft}
             canWrite={canWrite}
             onOpen={(imageId) => captures.reveal(captureGroupKeys.skins, imageId)}
             onFill={(price, capturedOn) => {
               setEditingPrice(true)
               changeDraft({
-                ...(drafts[selected.skinKey] ?? skinAcquisitionDraft(value)),
+                ...(draft ?? skinAcquisitionDraft(value)),
                 method: "VOUCHER",
                 voucherPrice: price.toString(),
                 ...(capturedOn ? { capturedOn } : {}),
@@ -322,14 +333,20 @@ export function HeroSkinsView({
         )}
         {heroId && (
           <div className="@container/skin-work min-w-0 rounded-xl border bg-card p-3 [grid-area:editor]">
-            <div className="mb-2 flex min-h-8 items-center justify-between gap-2">
+            <div className="mb-2 flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1">
               <h5 className="type-label">Cách nhận và giá</h5>
-              {canWrite && !editingPrice && !drafts[selected.skinKey] && (
+              <ShopMarketTabs
+                label="Khu vực của cách nhận"
+                market={market}
+                onChange={setMarket}
+                stateOf={marketState}
+              />
+              {canWrite && !editingPrice && !draft && (
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="size-8 shrink-0"
+                  className="ml-auto size-8 shrink-0"
                   aria-label="Chỉnh sửa cách nhận và giá"
                   data-direct-edit
                   title="Chỉnh sửa cách nhận và giá"
@@ -341,13 +358,14 @@ export function HeroSkinsView({
               )}
             </div>
             <SkinAcquisitionEditor
-              key={selected.skinKey}
+              key={draftKey(selected.skinKey)}
               heroId={heroId}
+              market={market}
               skinKey={selected.skinKey}
               value={value}
               history={shop.data?.skinHistory.filter((row) => row.skinKey === selected.skinKey)}
               canWrite={canWrite}
-              draft={drafts[selected.skinKey]}
+              draft={draft}
               onDraftChange={changeDraft}
               nextName={next ? text(next)?.name || next.skinKey : undefined}
               onNext={next ? () => select(next.skinKey) : undefined}

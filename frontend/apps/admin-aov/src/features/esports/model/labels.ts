@@ -62,6 +62,7 @@ export const STATUS_LABELS: Record<NonNullable<TournamentContent["status"]>, str
   UPCOMING: "Sắp diễn ra",
   ANNOUNCED: "Đã công bố",
   FINISHED: "Đã kết thúc",
+  CANCELLED: "Đã hủy",
   UNKNOWN: "Chưa rõ",
 }
 
@@ -70,6 +71,7 @@ export const FORMAT_LABELS: Record<NonNullable<TournamentContent["competitionTyp
   CUP: "Cúp",
   QUALIFIER: "Vòng loại",
   SHOWMATCH: "Giao hữu / biểu diễn",
+  SOLO: "Solo 1v1",
   OTHER: "Khác",
   UNKNOWN: "Chưa rõ",
 }

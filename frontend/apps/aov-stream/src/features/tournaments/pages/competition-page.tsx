@@ -185,7 +185,7 @@ const StatsPane = memo(function StatsPane({ view }: { view: CompetitionView }) {
 })
 
 export function PublicCompetitionPage() {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { id = "" } = useParams()
   const query = useQuery(competitionQuery(id))
   const statistics = useQuery(statisticsQuery(id))
@@ -256,7 +256,7 @@ export function PublicCompetitionPage() {
               actions={
                 <>
                   <StreamShareButton />
-                  <EntityFollowButton kind="competitions" id={view.id} name={tournament.name} />
+                  <EntityFollowButton kind="competitions" id={view.id} name={eventName(tournament.name)} />
                 </>
               }
               parts={family && <EventPartRow view={view} family={family} />}
@@ -269,7 +269,7 @@ export function PublicCompetitionPage() {
               <PlaceBar
                 head={head}
                 up={tournaments}
-                name={shortCompetitionName(view)}
+                name={eventName(shortCompetitionName(view))}
                 whole={tournament.name}
                 mark={
                   <StreamImage
@@ -278,6 +278,7 @@ export function PublicCompetitionPage() {
                     logo
                     mark={circuitMarkOf(circuit?.code)}
                     name={tournament.name}
+                    drawn={96}
                   />
                 }
                 tabs={tabRow}

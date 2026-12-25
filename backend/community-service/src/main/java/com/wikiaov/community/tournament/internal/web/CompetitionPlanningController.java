@@ -3,6 +3,7 @@ package com.wikiaov.community.tournament.internal.web;
 import com.wikiaov.community.platform.ApiPaths;
 import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.platform.QueryParameters;
+import com.wikiaov.community.tournament.internal.planning.application.CompetitionCards;
 import com.wikiaov.community.tournament.internal.planning.application.CompetitionParticipants;
 import com.wikiaov.community.tournament.internal.planning.application.CompetitionParticipants.Participant;
 import com.wikiaov.community.tournament.internal.planning.application.CompetitionPlanning;
@@ -26,10 +27,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class CompetitionPlanningController implements CompetitionPlanningApi {
     private final CompetitionPlanning planning;
     private final CompetitionParticipants participants;
+    private final CompetitionCards cards;
 
-    public CompetitionPlanningController(CompetitionPlanning planning, CompetitionParticipants participants) {
+    public CompetitionPlanningController(CompetitionPlanning planning, CompetitionParticipants participants,
+            CompetitionCards cards) {
         this.planning = planning;
         this.participants = participants;
+        this.cards = cards;
     }
 
     @Override
@@ -57,6 +61,20 @@ public class CompetitionPlanningController implements CompetitionPlanningApi {
             HttpServletRequest request) {
         QueryParameters.requireOnly(request, Set.of("kind", "q", "country", "page", "size"));
         return participants.list(kind, q, country, page, size);
+    }
+
+    @Override
+    @GetMapping(path = "/competitions/cards", version = "1")
+    public Cards cards(HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of());
+        return new Cards(cards.all());
+    }
+
+    @Override
+    @GetMapping(path = "/competitions/scene", version = "1")
+    public CompetitionCards.Scene scene(HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of());
+        return cards.scene();
     }
 
     @Override

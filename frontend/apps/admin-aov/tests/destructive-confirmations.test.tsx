@@ -15,6 +15,7 @@ const price = (capturedOn: string, goldPrice: number): HeroShopPrice => ({
   capturedOn,
   needsReview: false,
   note: null,
+  sourceUrl: null,
 })
 const skinStep = (capturedOn: string, voucherPrice: number): SkinAcquisition => ({
   skinKey: "fixture-skin",
@@ -24,12 +25,14 @@ const skinStep = (capturedOn: string, voucherPrice: number): SkinAcquisition => 
   capturedOn,
   needsReview: false,
   note: null,
+  sourceUrl: null,
 })
 const shop: HeroShop = {
   region: "VN",
   at: "2026-11-15T00:00:00Z",
   price: price("2026-11-01", 18888),
   skins: [],
+  otherMarkets: [{ region: "TW", price: { ...price("2026-02-28", 20888), voucherPrice: 590 } }],
   priceHistory: [price("2026-11-01", 18888), price("2026-10-01", 13888)],
   skinHistory: [],
 }
@@ -122,6 +125,25 @@ test("deleting a dated hero price asks first", async () => {
     assert.equal(write.method, "DELETE")
     assert.match(write.path, /^\/admin\/heroes\/fixture-hero\/shop\/prices\/2026-11-01\?region=VN$/)
   } finally {
+    await unmount()
+  }
+})
+
+test("a price is typed for the market chosen, beside what the other markets ask", async () => {
+  const { HeroShopPanel } = await import("../src/features/publishing/components/skins/hero-shop")
+  const unmount = await mounted(<HeroShopPanel heroId="fixture-hero" canWrite />)
+  const market = (name: string) =>
+    document.querySelector<HTMLButtonElement>(`[aria-label="Khu vực của giá tướng"] [aria-label^="${name}"]`)!
+  try {
+    assert.equal(market("Đài Loan").getAttribute("aria-label"), "Đài Loan: 20888 vàng hoặc 590 quân huy")
+    assert.equal(market("Indonesia").getAttribute("aria-label"), "Indonesia: chưa có giá")
+    await click(market("Indonesia"))
+    await click(document.querySelector<HTMLButtonElement>('button[aria-label="Chỉnh sửa giá tướng"]')!)
+    requests.length = 0
+    await click(button("Lưu"))
+    assert.match(writes()[0].path, /^\/admin\/heroes\/fixture-hero\/shop\?region=ID$/)
+  } finally {
+    await click(market("Việt Nam"))
     await unmount()
   }
 })

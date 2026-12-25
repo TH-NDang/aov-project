@@ -6,6 +6,7 @@ import {
   currentTeam,
   latestSteps,
   medalsOf,
+  teamPath,
   teamReference,
 } from "../src/features/community/model/career-model.ts"
 import { achievementGroups, competitionLinks } from "../src/features/community/model/profile-records-model.ts"
@@ -172,4 +173,27 @@ test("a team is found by its id, then its name, then a name it had before", () =
   assert.equal(teamReference(names, { name: "Phoenix", teamId: "1" })?.id, "1")
   assert.equal(teamReference(names, { name: "phoenix" })?.id, "2")
   assert.equal(teamReference(names, { name: "Box" }), undefined)
+})
+
+test("a step opens its team where the site has it, not the page nobody published", () => {
+  const history = [
+    step("Winter 2024", "2024-08-10", "2024-10-27", { role: "Phoenix", relatedPageId: "draft-page" }),
+    step("Spring 2023", "2023-02-16", "2023-05-14", { role: "Old Club", relatedPageId: "other-page" }),
+    step("Winter 2021", "2021-08-10", "2021-10-27", { role: "Garena", relatedPageId: "organization" }),
+  ]
+  const names = [
+    { id: "9", kind: "TEAM", name: "Phoenix", path: "/teams/9" },
+    { id: "7", kind: "TEAM", name: "Phoenix", path: "/teams/7" },
+  ] as ReferenceName[]
+  const stints = careerStints({
+    history,
+    teamsByPage: { "draft-page": "7", "other-page": "5" },
+    links: competitionLinks([]),
+    player: true,
+  })
+
+  assert.deepEqual(
+    stints.map(({ team }) => teamPath(team!, teamReference(names, team!))),
+    ["/teams/7", null, "/pages/organization"],
+  )
 })

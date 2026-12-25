@@ -18,28 +18,26 @@
 /*
  * What pressing the picture does: play the clip, or enlarge the one that plays already. On the line between the two
  * pictures of a comparison it covers neither; on a single picture it keeps to the corner where the clips show only
- * ground.
+ * ground. It is the bare icon, and its dark edge keeps it readable on bright ground.
  */
 .wiki-term-clip-mark {
   position: absolute;
   inset: 0;
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
+  width: 22px;
+  height: 22px;
   margin: auto;
-  border-radius: 50%;
-  background: rgb(10 14 20 / 78%);
   color: #fff;
-  transition:
-    background-color 150ms ease-out,
-    color 150ms ease-out,
-    transform 150ms ease-out;
+  filter: drop-shadow(0 0 1px rgb(10 14 20)) drop-shadow(0 0 3px rgb(10 14 20 / 80%));
+  transition: transform 150ms ease-out;
 }
 .wiki-term-clip[data-single] .wiki-term-clip-mark {
   margin: 8px auto auto 8px;
 }
-/* Under the pointer the picture is framed and its mark lights up. The frame lies over the clip, so nothing moves. */
+/* Filled, so the line between two pictures does not run through the play mark. */
+.wiki-term-clip-mark[data-still] > svg {
+  fill: currentColor;
+}
+/* Under the pointer the picture is framed and its mark grows. The frame lies over the clip, so nothing moves. */
 @media (hover: hover) {
   .wiki-term-clip-open:hover::after {
     content: "";
@@ -49,9 +47,7 @@
     border-radius: inherit;
   }
   .wiki-term-clip-open:hover .wiki-term-clip-mark {
-    background: #fff;
-    color: rgb(10 14 20);
-    transform: scale(1.2);
+    transform: scale(1.25);
   }
 }
 @media (prefers-reduced-motion: reduce) {

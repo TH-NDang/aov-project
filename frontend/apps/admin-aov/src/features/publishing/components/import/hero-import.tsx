@@ -107,7 +107,7 @@ export function HeroImport({
   const [capture, setCapture] = useState<SourceDataset | null>(null)
   const [progress, setProgress] = useState("")
   const [filter, setFilter] = useState("ALL")
-  const [mapping, setMapping] = useState<Record<string, string>>({})
+  const [chosenMapping, setChosenMapping] = useState<Record<string, string> | null>(null)
   const [idColumn, setIdColumn] = useState("")
   const [policies, setPolicies] = useState<Record<string, Policy>>({})
   const [entries, setEntries] = useState<Entry[]>([])
@@ -132,17 +132,20 @@ export function HeroImport({
   const submission = useRef<UploadSession | null>(null)
   const [awaitingRetry, setAwaitingRetry] = useState(false)
   const columns = [...new Set(rows.flatMap(Object.keys))].filter((key) => !key.startsWith("__"))
+  // A column named like a field goes to that field until the editor picks columns. Worked out here, not when the file is
+  // read, because the list of fields can arrive after the file; the file then stayed unmatched and could not be checked.
+  const mapping =
+    chosenMapping ??
+    Object.fromEntries(
+      (fields.data ?? []).filter((field) => columns.includes(field.key)).map((field) => [field.key, field.key]),
+    )
   function adoptRows(next: Record<string, unknown>[]) {
     if (!next?.length || next.length > 200) throw new Error("Mỗi lần nhập từ 1 đến 200 tướng.")
     setRows(next)
     setError("")
     setActivity({ status: "review", description: "Chờ ánh xạ cột", completed: 1, total: 1 })
     const columns = [...new Set(next.flatMap(Object.keys))].filter((key) => !key.startsWith("__"))
-    setMapping(
-      Object.fromEntries(
-        (fields.data ?? []).filter((field) => columns.includes(field.key)).map((field) => [field.key, field.key]),
-      ),
-    )
+    setChosenMapping(null)
     setIdColumn(columns.includes("code") ? "code" : columns.includes("id") ? "id" : "")
     setRelations({
       skills: defaultRelationMapping(
@@ -805,7 +808,7 @@ export function HeroImport({
             relationFields={relationFields.data}
             relationFieldsFailed={!!relationFields.error}
             mapping={mapping}
-            setMapping={setMapping}
+            setMapping={setChosenMapping}
             policies={policies}
             setPolicies={setPolicies}
             relations={relations}

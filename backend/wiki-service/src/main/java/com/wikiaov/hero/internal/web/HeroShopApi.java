@@ -16,20 +16,20 @@ import java.util.UUID;
 /** HTTP API documentation contract. Runtime mappings, binding and logic remain on the controller; validation is inherited from this interface. */
 @Tag(name = "hero admin")
 public interface HeroShopApi {
-    @Operation(operationId = "heroShopApi_read", summary = "Read a hero's shop facts", description = "What holds today for the hero's price and each skin in a market, with every dated step and what waits for review. Requires catalog:read.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+    @Operation(operationId = "heroShopApi_read", summary = "Read a hero's shop facts", description = "What holds today for the hero's price and each skin in a market, with every dated step and what waits for review, and the price in the other markets. Requires catalog:read.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     HeroShopView read(@Parameter(description = "Hero identifier.") UUID heroId,
             @Parameter(description = "Market code, default VN.") String region,
             @Parameter(hidden = true) HttpServletRequest request);
 
-    @Operation(operationId = "heroShopApi_savePrice", summary = "Save a hero's price", description = "Applies at once without a draft, because the shop does not follow game patches. A new date adds a step and keeps the earlier ones; the same date corrects that step. Requires hero:write.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+    @Operation(operationId = "heroShopApi_savePrice", summary = "Save a hero's price", description = "Applies at once without a draft, because the shop does not follow game patches. A new date adds a step and keeps the earlier ones; the same date corrects that step. NOT_RELEASED says the market never got the hero and keeps no price. Requires hero:write.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     HeroShopView.Price savePrice(@Parameter(description = "Hero identifier.") UUID heroId,
             @Parameter(description = "Market code, default VN.") String region, @Valid SavePrice body);
 
-    @Operation(operationId = "heroShopApi_saveSkin", summary = "Save how a skin is obtained", description = "Applies at once without a draft. A new date adds a step and keeps the earlier ones. A voucher price is kept only for skins sold for vouchers. Requires hero:write.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+    @Operation(operationId = "heroShopApi_saveSkin", summary = "Save how a skin is obtained", description = "Applies at once without a draft. A new date adds a step and keeps the earlier ones. A voucher price is kept only for skins sold for vouchers. NOT_RELEASED says the market never got the skin; UNKNOWN says it has the skin, however it is obtained. Requires hero:write.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     HeroShopView.SkinAcquisition saveSkin(@Parameter(description = "Hero identifier.") UUID heroId,

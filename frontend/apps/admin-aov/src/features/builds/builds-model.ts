@@ -1,4 +1,4 @@
-import type { Build, BuildHero, CaptureDetail, ReviewBuild } from "./builds-api"
+import type { Build, BuildHero, CaptureDetail, CaptureSummary, ReviewBuild } from "./builds-api"
 import { normalize } from "@/lib/text"
 
 /** The part of the "Chuan bi" screenshot that shows the build (items, enchantments, arcana, spell), in image pixels. */
@@ -13,12 +13,37 @@ export function panelImageStyle() {
   }
 }
 
+/** The regions something is captured of, in the order the Wiki lists them; one it does not know yet comes last. */
+const REGION_ORDER = ["VN", "TH", "TW", "ID"]
+
+export function regionsOf(captures: CaptureSummary[]): string[] {
+  const place = (code: string) => (REGION_ORDER.includes(code) ? REGION_ORDER.indexOf(code) : REGION_ORDER.length)
+  return [...new Set(captures.map((capture) => capture.regionCode))].sort((a, b) => place(a) - place(b))
+}
+
+/** The newest capture of a region; the list holds the newest first. */
+export const newestOf = (captures: CaptureSummary[], region: string | undefined) =>
+  captures.find((capture) => capture.regionCode === region)
+
 /** Why a hero of the capture has no builds. */
 export const RESULT_LABELS: Record<BuildHero["result"], string> = {
   COLLECTED: "Không có bộ nào",
   NO_BUILDS: "Game không có bộ đề cử",
   FAILED: "Chụp lỗi",
 }
+
+/** The capture with every hero named as the Wiki names it; one the Wiki does not list keeps the name on the screen. */
+export function namedLikeWiki(detail: CaptureDetail, names: ReadonlyMap<string, string> | undefined): CaptureDetail {
+  if (!names) return detail
+  const heroes = detail.heroes.map((hero) => ({ ...hero, wikiName: names.get(hero.heroCode ?? "") }))
+  return { ...detail, heroes }
+}
+
+export const heroName = (hero: BuildHero) => hero.wikiName ?? hero.nameOnScreen
+
+/** What the game calls the hero, where that is another name than the one shown. */
+export const nameInGame = (hero: BuildHero) =>
+  normalize(hero.nameOnScreen) === normalize(heroName(hero)) ? undefined : hero.nameOnScreen
 
 export interface HeroView {
   query: string
@@ -27,13 +52,13 @@ export interface HeroView {
 
 export const openBuilds = (hero: BuildHero) => hero.builds.filter((build) => build.needsReview).length
 
-/** Heroes in the order they were captured, narrowed by name or code and, if asked, to those with builds in review. */
+/** Heroes in the order they were captured, narrowed by any of its names or code and, if asked, to those with builds in review. */
 export function heroRows(detail: CaptureDetail, view: HeroView): BuildHero[] {
   const query = normalize(view.query.trim())
   return detail.heroes.filter(
     (hero) =>
       (!view.reviewOnly || openBuilds(hero) > 0) &&
-      (!query || normalize(`${hero.nameOnScreen} ${hero.heroCode ?? ""}`).includes(query)),
+      (!query || normalize(`${heroName(hero)} ${hero.nameOnScreen} ${hero.heroCode ?? ""}`).includes(query)),
   )
 }
 

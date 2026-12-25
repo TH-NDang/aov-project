@@ -3,10 +3,12 @@ import { ChevronDown, ChevronUp } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@aov/ui/components/button"
 import { buildsHaveArcana } from "@aov/ui/lib/hero-builds"
+import { marketName } from "@aov/ui/lib/locale-text"
 import { confirmAction } from "@/components/confirm-dialog"
 import { EntryPage } from "@/components/entry-page"
 import { HeroFace } from "@/components/hero-line"
 import { EmptyState } from "@/components/query-state"
+import { MarketFlag } from "@/features/publishing/components/setup/market-badge"
 import { useSourceUrls } from "../files/source-links"
 import { BuildSetView, type ChangeSet } from "./build-set"
 import { useBuildReferences } from "./build-references"
@@ -14,7 +16,9 @@ import type { BuildHero, CaptureDetail } from "./builds-api"
 import {
   buildSets,
   draftOf,
+  heroName,
   missingParts,
+  nameInGame,
   nextHeroToReview,
   openBuilds,
   RESULT_LABELS,
@@ -120,18 +124,26 @@ export function HeroBuilds({
       variant="ghost"
       disabled={!to}
       aria-label={label}
-      title={to ? `${label}: ${to.nameOnScreen}` : label}
+      title={to ? `${label}: ${heroName(to)}` : label}
       onClick={() => to && onOpen(to.heroId)}
     >
       <Icon />
     </Button>
   )
   const waiting = openBuilds(hero)
+  const inGame = nameInGame(hero)
   return (
     <EntryPage
       key={hero.heroId}
       mark={<HeroFace url={faceUrl} />}
-      name={hero.nameOnScreen}
+      name={heroName(hero)}
+      tabs={
+        <span className="inline-flex shrink-0 items-center gap-1.5 type-meta">
+          <MarketFlag code={capture.regionCode} />
+          {marketName(capture.regionCode, "vi-VN")}
+          {inGame && <span className="etp-wide ml-1.5">Trong game: {inGame}</span>}
+        </span>
+      }
       actions={
         <>
           {waiting > 0 && <span className="type-meta etp-wide mr-2">{waiting} bộ chờ duyệt</span>}

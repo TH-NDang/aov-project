@@ -15,7 +15,7 @@ import { competitionChampion } from "../../../lib/champion-model"
 import { competitionStatus } from "../../../lib/competition-model"
 import { circuitIdOf, seasonRows, type SeasonRow } from "../../../lib/directory-model"
 import { seasonName, shortCompetitionName } from "../../../lib/season-name"
-import { competitionCatalogQuery } from "../../../lib/tournament-api"
+import { competitionCardsQuery } from "../../../lib/tournament-api"
 import { useRestOpen } from "../../../lib/use-rest-open"
 import { useTeamWord } from "../../../lib/use-team-word"
 import { Tip } from "../../../components/stream-tip"
@@ -29,16 +29,16 @@ const WORD_JOINER = "\u2060"
  * way to the list alone, a chevron after a name written out already, on the line that name ends on.
  */
 export function SeasonSwitch({ view, bare = false }: { view: CompetitionView; bare?: boolean }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const rest = useRestOpen()
   // The seasons are read when they are asked for.
-  const catalog = useQuery({ ...competitionCatalogQuery, enabled: rest.open })
+  const catalog = useQuery({ ...competitionCardsQuery, enabled: rest.open })
   const circuit = circuitIdOf(view)
   const { tournament } = view.content
   // The page's head names it whole just below; the bar above it keeps it short.
-  const short = shortCompetitionName(view)
+  const short = eventName(shortCompetitionName(view))
   if (!circuit)
     return bare ? null : (
       <Tip label={tournament.name} cut>
@@ -59,7 +59,10 @@ export function SeasonSwitch({ view, bare = false }: { view: CompetitionView; ba
           <button
             type="button"
             className={bare ? "wy-season" : "wy-switch"}
-            aria-label={text(`${tournament.name}, chọn mùa khác`, `${tournament.name}, choose another season`)}
+            aria-label={text(
+              `${eventName(tournament.name)}, chọn mùa khác`,
+              `${eventName(tournament.name)}, choose another season`,
+            )}
           >
             {!bare && <span>{short}</span>}
             <StreamIcon name="chevronRight" size={bare ? 16 : 14} />
@@ -113,7 +116,7 @@ function SeasonChoice({
   circuit?: string
   current: boolean
 }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const worded = useTeamWord()
   const { tournament } = view.content
   const status = competitionStatus(view.content)
@@ -128,7 +131,7 @@ function SeasonChoice({
           <i aria-hidden="true" />
         ))}
       <span>
-        <b>{seasonName(tournament.name, circuit)}</b>
+        <b>{eventName(seasonName(tournament.name, circuit))}</b>
         {!part && (
           <small>
             {won

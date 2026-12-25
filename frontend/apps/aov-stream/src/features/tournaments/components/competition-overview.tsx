@@ -4,7 +4,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { MatchSpotlight } from "../../../components/match-spotlight"
 import { PostSpotlight } from "../../../components/post-spotlight"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { competitionStatus, isElimination, matchStrip, matchUnderway } from "../../../lib/competition-model"
+import { competitionStatus, isElimination, isOver, matchStrip, matchUnderway } from "../../../lib/competition-model"
 import type { CompetitionTab } from "../../../lib/competition-tabs"
 import type { EventParts } from "../../../lib/event-families"
 import { stageName } from "../../../lib/match-labels"
@@ -24,6 +24,7 @@ import { Section } from "./section"
 import { StageJourney } from "./stage-journey"
 import { StandingsTable } from "./standings-table"
 import { TeamWall } from "./team-wall"
+import { TitleChances } from "./title-chances"
 import type { StageDoor } from "./phase-meter"
 import { TodayMatches } from "./today-matches"
 import { TopHeroes } from "./top-heroes"
@@ -97,7 +98,10 @@ function StageNow({
   )
 }
 
-/** A competition on now or still to come: the match to watch, the day's matches, and where the stage on now stands. */
+/**
+ * A competition on now or still to come: the match to watch, the day's matches, who may still win it, and where the stage
+ * on now stands.
+ */
 function OnNow({
   view,
   matches,
@@ -121,14 +125,16 @@ function OnNow({
   // Before anybody has played, the teams say more than a table of zeros.
   const wall = !begun && <TeamWall view={view} open={() => open("teams")} />
   const day = <TodayMatches matches={matches} board={board} stage={phase?.stage.code} open={() => open("matches")} />
+  const titles = <TitleChances view={view} matches={matches} />
   const awards = <CompetitionAwards view={view} preview={3} />
-  // A phone reads down one column: the match to watch, the day's matches, where the stage stands, the event's parts,
-  // then what the competition is.
+  // A phone reads down one column: the match to watch, the day's matches, who may still win, where the stage stands, the
+  // event's parts, then what the competition is.
   if (compact)
     return (
       <div className="tn-ongoing" data-column="">
         {spotlight}
         {day}
+        {titles}
         {stage}
         {parts}
         {wall}
@@ -146,6 +152,7 @@ function OnNow({
       </div>
       <aside className="tn-ongoing-side">
         {day}
+        {titles}
         {parts}
         {awards}
         <DossierSide view={view} />
@@ -177,10 +184,10 @@ export function CompetitionOverview({
   /** The main event and its parts, which the main event's overview lists. */
   family: EventParts | null
 }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { plan } = view.content
   const parts = <EventPartsSection view={view} family={family} />
-  const finished = competitionStatus(view.content) === "FINISHED"
+  const finished = isOver(competitionStatus(view.content))
   if (!matches.length)
     return (
       <div className="tn-summary">
@@ -196,7 +203,7 @@ export function CompetitionOverview({
         {plan.entrants.length > 0 && <TeamWall view={view} open={() => openTab("teams")} />}
         {parts}
         <QualificationSection view={view} />
-        <PostSpotlight about={`competition:${view.id}`} name={view.content.tournament.name} />
+        <PostSpotlight about={`competition:${view.id}`} name={eventName(view.content.tournament.name)} />
         <CompetitionDossier view={view} />
       </div>
     )
@@ -212,7 +219,7 @@ export function CompetitionOverview({
         <OnNow view={view} matches={matches} open={openTab} parts={parts} />
       )}
       <QualificationSection view={view} />
-      <PostSpotlight about={`competition:${view.id}`} name={view.content.tournament.name} />
+      <PostSpotlight about={`competition:${view.id}`} name={eventName(view.content.tournament.name)} />
       {statistics && <TopHeroes view={view} statistics={statistics} open={() => openTab("stats")} />}
       {finished && <CompetitionAwards view={view} preview={3} wide />}
       {finished && <CompetitionDossier view={view} />}

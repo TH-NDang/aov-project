@@ -1,0 +1,173 @@
+/* The circuits as a board of champions: a line per circuit, a column per year, a crest per season. */
+.tn-board {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+.tn-board-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tn-board-head > h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+.tn-board-head > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tn-board table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.tn-board thead th {
+  padding: 8px 16px;
+  color: var(--hub-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+.tn-board thead th:first-child {
+  width: 190px;
+  padding: 0;
+}
+.tn-board thead th:nth-child(2) {
+  color: var(--hub-text);
+}
+.tn-board tbody tr {
+  border-top: 1px solid var(--hub-border);
+}
+.tn-board :is(td, thead th):nth-child(2) {
+  background: color-mix(in srgb, var(--hub-surface) 70%, transparent);
+}
+.tn-board thead th:nth-child(2) {
+  border-radius: var(--hub-radius) var(--hub-radius) 0 0;
+}
+.tn-board tbody tr:last-child td:nth-child(2) {
+  border-radius: 0 0 var(--hub-radius) var(--hub-radius);
+}
+.tn-board tbody th {
+  padding: 0;
+  text-align: start;
+}
+.tn-board td {
+  padding: 12px 16px;
+}
+.tn-board-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.tn-board-name > i {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  font-style: normal;
+}
+.tn-board-name > i > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tn-board ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 899.98px) {
+  .tn-board-head > h2 {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .tn-board-head > a {
+    font-size: 13px;
+  }
+  /* The names of the circuits stand still while the years slide past them; the edge of the next year shows. */
+  .tn-board {
+    --names: 100px;
+  }
+  .tn-board-years {
+    margin-inline: calc(-1 * var(--hub-gutter));
+    /* Room for the last year to stand clear of the fading edge. */
+    padding-right: 24px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-left: var(--names);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+  .tn-board-years:focus-visible {
+    outline-offset: -2px;
+  }
+  .tn-board table {
+    width: max-content;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .tn-board thead th {
+    width: 240px;
+    padding: 6px 12px;
+    font-size: 13px;
+    line-height: 18px;
+    scroll-snap-align: start;
+  }
+  .tn-board thead th:first-child {
+    width: var(--names);
+    scroll-snap-align: none;
+  }
+  .tn-board tr > th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    padding-left: var(--hub-gutter);
+    background: var(--hub-bg);
+  }
+  .tn-board tbody tr {
+    border-top: 0;
+  }
+  .tn-board tbody :is(th, td) {
+    border-top: 1px solid var(--hub-border);
+  }
+  .tn-board td {
+    padding: 9px 0 9px 12px;
+  }
+  /* The flag goes under the name, which leaves the years more of the line. */
+  .tn-board-name {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    justify-items: start;
+    gap: 2px 8px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .tn-board-name > i {
+    width: 26px;
+    height: 26px;
+    grid-row: 1 / 3;
+  }
+  .tn-board ol {
+    gap: 8px;
+  }
+}

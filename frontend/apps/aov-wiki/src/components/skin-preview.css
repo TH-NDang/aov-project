@@ -208,6 +208,11 @@
   min-width: 0;
   gap: 2px;
 }
+.wiki-skin-preview-name {
+  padding-top: 4px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .wiki-skin-preview-count {
   color: var(--aov-muted);
   font: var(--wiki-type-meta);
@@ -283,11 +288,10 @@
   align-items: start;
 }
 .wiki-skin-preview-info [data-slot="dialog-title"] {
-  padding-top: 4px;
+  /* The mark of a translated name follows its last word. */
+  display: inline;
   color: var(--aov-wiki-text);
   font: 700 1.375rem/1.75rem var(--wiki-font-display);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 /* What is known about the skin, one fact a row: a muted name, then the value. */
 .wiki-skin-preview-facts {

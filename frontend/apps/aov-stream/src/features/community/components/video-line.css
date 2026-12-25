@@ -1,0 +1,61 @@
+/* A video as a line: its picture at the left; two lines of title, its channel and its facts beside it. */
+.vl {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+.vl-picture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: var(--hub-raised);
+}
+.vl-picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vl-words {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.vl-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 19px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  /* Titles in capitals stack two accents, which would peek in from the line that is cut off. */
+  clip-path: inset(0 0 2px);
+}
+.vl-title > a {
+  color: var(--hub-text);
+}
+.vl-title > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.vl-facts {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@media (max-width: 899.98px) {
+  .vl {
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .vl-title {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}

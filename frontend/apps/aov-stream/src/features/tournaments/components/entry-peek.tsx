@@ -12,7 +12,7 @@ import { WIKI_URL } from "../../../components/stream-shell"
 import { wikiCatalogQuery, wikiSlugsQuery } from "../../../lib/reference-api"
 import type { CatalogKind } from "../../../lib/tournament-model"
 import { describeEntry, wikiEntryUrl, wikiKind, type EntryStat } from "../../../lib/wiki-links"
-import { CardArrow } from "./card-arrow"
+import { CardArrow } from "../../../components/card-arrow"
 import "./entry-peek.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 

@@ -6,7 +6,8 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface HeroShopPriceRepository extends JpaRepository<HeroShopPriceRow, HeroShopPriceRow.Key> {
-    List<HeroShopPriceRow> findByHeroIdAndRegionCodeOrderByCapturedOnDesc(UUID heroId, String regionCode);
+    /** Every market's steps of one hero, newest first within each market. */
+    List<HeroShopPriceRow> findByHeroIdOrderByRegionCodeAscCapturedOnDesc(UUID heroId);
 
     List<HeroShopPriceRow> findByRegionCodeAndNeedsReviewFalseOrderByHeroIdAscCapturedOnDesc(String regionCode);
 }

@@ -11,29 +11,29 @@ import org.springframework.data.jpa.repository.Query;
 public interface GameRepository extends JpaRepository<GameRecord, UUID> {
     /**
      * A null id leaves its filter out. A game has a hero when a participant picked it; a ban does not count. A game whose
-     * draft is under way is read only with its match. The match column skips the games of other matches before their
-     * snapshots are opened, since a match being played is read every few seconds.
+     * draft is under way is read only with its match. The filters and the order read the facts kept beside each snapshot
+     * (V055), so only the snapshots of the page are opened. The match column finds the games of a match by its index,
+     * since a match being played is read every few seconds.
      */
     String PUBLIC = """
         from tournament.game where published_at is not null
-          and (cast(:seriesId as text) is not null or (published_snapshot->>'drafting') is distinct from 'true')
+          and (cast(:seriesId as text) is not null or published_facts->>'drafting'='false')
           and (cast(:tournamentId as text) is null
-               or published_snapshot->'series'->>'tournamentId'=cast(:tournamentId as text))
+               or published_facts->>'tournamentId'=cast(:tournamentId as text))
           and (cast(:seriesId as text) is null
                or series_id=cast(:seriesId as uuid)
-                  and published_snapshot->'content'->>'seriesId'=cast(:seriesId as text))
+                  and published_facts->>'seriesId'=cast(:seriesId as text))
           and (cast(:heroId as text) is null
-               or jsonb_path_exists(published_snapshot,'$.content.sides[*].participants[*].hero ? (@.id == $id)',
-                                    jsonb_build_object('id',cast(:heroId as text))))
+               or jsonb_exists(published_facts->'heroIds',cast(:heroId as text)))
         """;
 
     /** The games of the latest match first, its last game before the others; a match without a day comes last. */
     String LATEST_FIRST = """
-        order by published_snapshot->'series'->>'scheduledAt' desc nulls last,
-                 cast(published_snapshot->'content'->>'number' as integer) desc, published_at desc, id
+        order by published_facts->>'scheduledAt' desc nulls last,
+                 cast(published_facts->>'number' as integer) desc, published_at desc, id
         """;
 
-    /** Native: filters and orders by parts of the jsonb published snapshot. The page must carry no sort of its own. */
+    /** Native: filters and orders by parts of a jsonb column. The page must carry no sort of its own. */
     @Query(value = "select * " + PUBLIC
             + LATEST_FIRST, countQuery = "select count(*) " + PUBLIC, nativeQuery = true)
     Page<GameRecord> findPublic(@Nullable String tournamentId, @Nullable String seriesId, @Nullable String heroId,

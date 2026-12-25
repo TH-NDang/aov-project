@@ -7,6 +7,7 @@ import { dayRange, hueOf, personRoleEnglish, profileKindEnglish, regionKey, regi
 import { PageMark, ProfileMark } from "./page-mark"
 import { PlayerMark } from "./player-mark"
 import { RegionMark } from "./region-mark"
+import { StoredPicture } from "./stored-picture"
 import { StreamIcon } from "./stream-icon"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
@@ -215,14 +216,14 @@ function TopMatch({
       onClick={onPick}
       onMouseEnter={onHover}
     >
-      {wash && <img className="hub-top-match-wash" src={wash} alt="" aria-hidden="true" />}
+      {wash && <StoredPicture className="hub-top-match-wash" src={wash} alt="" aria-hidden="true" />}
       <span className="hub-top-match-mark">
         <SuggestionMark suggestion={suggestion} size={60} />
       </span>
       <span className="hub-top-match-text">
         <small>{kindName}</small>
         <strong>
-          <Marked name={suggestion.name} search={search} />
+          <SuggestionName suggestion={suggestion} search={search} />
         </strong>
         <span className="hub-match-meta">
           <SuggestionMeta suggestion={suggestion} />
@@ -231,6 +232,12 @@ function TopMatch({
       <StreamIcon name="arrow" size={18} />
     </Link>
   )
+}
+
+/** The name a suggestion shows: a competition's in the words of the reader, which a search finds it by too. */
+function SuggestionName({ suggestion: { kind, name }, search }: { suggestion: Suggestion; search: string }) {
+  const { eventName } = useStreamLocale()
+  return <Marked name={kind === "COMPETITION" ? eventName(name) : name} search={search} />
 }
 
 function MatchRow({
@@ -259,7 +266,7 @@ function MatchRow({
       </span>
       <span className="hub-match-text">
         <strong>
-          <Marked name={suggestion.name} search={search} />
+          <SuggestionName suggestion={suggestion} search={search} />
         </strong>
         <span className="hub-match-meta">
           <SuggestionMeta suggestion={suggestion} named={named} />

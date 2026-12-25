@@ -1,0 +1,84 @@
+/*
+ * A run of plain settings in a topic's sheet: short lines in two columns on wide screens, a thin line between rows. A
+ * line holds the name and a share button, then the options as chips; a setting inside another is indented after the
+ * game's diamond.
+ */
+.wiki-setting-lines {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  margin: 0;
+  padding: 6px 22px;
+  list-style: none;
+}
+.wiki-setting-lines[data-count="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wiki-setting-lines-item {
+  min-width: 0;
+  border-top: 1px solid var(--aov-wiki-line);
+}
+.wiki-setting-lines-item:nth-child(-n + 2) {
+  border-top: 0;
+}
+.wiki-setting-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 48px;
+  padding: 7px 0;
+  scroll-margin-top: calc(var(--wiki-header-height) + 72px);
+}
+.wiki-setting-line[data-current] {
+  animation: wiki-exhibit-found 1.8s ease-out;
+}
+.wiki-setting-line-name {
+  font: var(--wiki-type-entry);
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--aov-text);
+}
+.wiki-setting-line-place {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-setting-line-name i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-left: 6px;
+  background: var(--aov-muted);
+  rotate: 45deg;
+}
+.wiki-setting-line-options {
+  grid-column: 1 / -1;
+  padding-bottom: 4px;
+}
+.wiki-setting-line + .wiki-setting-line .wiki-setting-line-options {
+  padding-left: 21px;
+}
+.wiki-setting-line + .wiki-setting-line .wiki-setting-line-name {
+  font: 500 0.875rem/1.25rem var(--wiki-font-reading);
+  color: var(--aov-text-soft);
+}
+.wiki-setting-line-unread {
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
+  border: 1px dashed color-mix(in srgb, var(--wiki-edge) 45%, transparent);
+  border-radius: var(--aov-radius-pill);
+  padding: 0 6px;
+  color: var(--aov-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-setting-lines {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 4px 14px;
+  }
+  .wiki-setting-lines-item:nth-child(2) {
+    border-top: 1px solid var(--aov-wiki-line);
+  }
+}

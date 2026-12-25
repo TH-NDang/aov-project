@@ -44,6 +44,7 @@ const SECTION_WORDS = {
   terms: words("thuat-ngu", "glossary"),
   modes: words("che-do", "modes"),
   map: words("ban-do", "map"),
+  settings: words("cai-dat", "settings"),
   updates: words("cap-nhat", "updates"),
   videos: words("video", "videos"),
   "official-links": words("link-chinh-thuc", "official-links"),
@@ -64,6 +65,14 @@ const WAREHOUSE_WORDS = {
 const PAGE_WORDS: Partial<Record<keyof typeof SECTION_WORDS, Record<string, Record<WikiLocale, string>>>> = {
   // The patches on the game's test server (ADR-052); a patch's own page is its date code.
   updates: { "test-server": words("may-chu-thu-nghiem", "test-server") },
+  // The topics of the settings page, which gathers the game's Settings menu by what the player wants to change.
+  settings: {
+    controls: words("dieu-khien", "controls"),
+    "picture-network": words("hinh-anh-va-mang", "picture-and-network"),
+    privacy: words("rieng-tu", "privacy"),
+    // The reader's own set of settings, to send in one link (ADR-075).
+    set: words("bo-cai-dat", "setup"),
+  },
 }
 
 type Section = keyof typeof SECTION_WORDS

@@ -1,0 +1,29 @@
+/* The round share button at the end of a piece's head: muted until the pointer is on it. */
+.wiki-exhibit-actions {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+}
+.wiki-exhibit-share {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--aov-muted);
+  cursor: pointer;
+  transition:
+    background 140ms ease-out,
+    color 140ms ease-out;
+}
+.wiki-exhibit-share:hover,
+.wiki-exhibit-share[data-state="open"] {
+  background: color-mix(in srgb, var(--aov-raised) 80%, transparent);
+  color: var(--aov-text);
+}
+.wiki-exhibit-share:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}

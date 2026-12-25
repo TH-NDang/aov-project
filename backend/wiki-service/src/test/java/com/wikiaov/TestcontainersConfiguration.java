@@ -12,7 +12,7 @@ import org.testcontainers.utility.DockerImageName;
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
-    private static final DockerImageName POSTGRES = DockerImageName.parse("postgres:17.6");
+    private static final DockerImageName POSTGRES = DockerImageName.parse("postgres:17.12");
 
     /** A new, not yet started PostgreSQL container of the version production runs. */
     public static PostgreSQLContainer postgres() {

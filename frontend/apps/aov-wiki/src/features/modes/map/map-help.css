@@ -1,0 +1,81 @@
+/*
+ * What the hands can do on the page (map-help.tsx), in its panel: a small drawing of the hand, its name and what the map
+ * does. The button stands under the tools of the board, and on a phone at the board's top right corner.
+ */
+.wiki-map-help-open {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(13 17 24 / 0.92);
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-map-help-open:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-map-help-open[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--aov-accent) 18%, #0d1118);
+  color: var(--aov-accent);
+}
+.wiki-map-help-open:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-map-help {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.wiki-map-help > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 32px;
+}
+.wiki-map-help :is(dt, dd) {
+  font: var(--wiki-type-meta);
+  margin: 0;
+}
+.wiki-map-help dt {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--aov-text);
+}
+.wiki-map-help dt svg {
+  flex: none;
+  color: var(--aov-text-soft);
+}
+.wiki-map-help-lit {
+  fill: var(--aov-text);
+  stroke: var(--aov-text);
+}
+.wiki-map-help dd {
+  color: var(--aov-text-soft);
+}
+.wiki-map-help kbd {
+  font: 600 0.75rem/1.125rem var(--wiki-font-reading);
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 5px;
+  background: var(--aov-raised);
+  text-align: center;
+}
+@media (max-width: 899.98px) {
+  .wiki-map-help-open {
+    position: absolute;
+    z-index: 5;
+    top: 12px;
+    right: 12px;
+    background: rgb(13 17 24 / 0.78);
+  }
+  .wiki-map-help > div {
+    min-height: 40px;
+  }
+}
