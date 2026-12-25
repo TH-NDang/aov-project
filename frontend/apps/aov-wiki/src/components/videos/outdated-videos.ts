@@ -1,3 +1,4 @@
+import { wordsIn } from "@aov/ui/lib/locale-text"
 import type { LibraryCategory, LibraryVideo } from "@aov/ui/lib/video-library"
 import { beforeTurn, type HeroTurn, type HeroTurnKind } from "../../lib/hero-turn.ts"
 import { historyDay } from "../../lib/history-days.ts"
@@ -77,7 +78,7 @@ const EFFECT_REASONS: Record<HeroTurnKind, readonly [string, string]> = {
 }
 
 const tell = (reasons: typeof REASONS, { kind, date, precision }: HeroTurn, locale: string) =>
-  reasons[kind][locale === "en-US" ? 1 : 0].replace("{when}", historyDay(date, precision, locale))
+  wordsIn(locale, reasons[kind]).replace("{when}", historyDay(date, precision, locale))
 
 /** Why a video from before this turn is old, with the day, month or year of the turn. */
 export const outdatedReason = (turn: HeroTurn, locale: string) => tell(REASONS, turn, locale)

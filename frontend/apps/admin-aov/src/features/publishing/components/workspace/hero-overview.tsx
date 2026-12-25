@@ -16,8 +16,6 @@ import type { ProfileEditorPart } from "../editing/hero-profile-editor"
 import { HeroTranslationNotice } from "./hero-translation-notice"
 import type { TranslationTarget } from "../../model/hero-translation-model"
 import { HeroCombatAttributes } from "../assessment/hero-combat-attributes"
-import { PatchCaptureLink } from "../captures/patch-capture-panel"
-import { captureGroupKeys } from "../../model/captures/patch-capture-model"
 import type { StatRule } from "../../model/assessment/combat-attributes"
 import type { Content, Profile, Section } from "@/lib/hero-types"
 
@@ -205,7 +203,6 @@ export function HeroOverviewCard(props: HeroOverviewProps) {
             disabled={busy}
           />
           <LoreButton {...props} name={name} />
-          <PatchCaptureLink groupKey={captureGroupKeys.overview} name="Tổng quan" />
           {editable && <EditPencil label="Thông tin" disabled={busy} onClick={() => onEdit("PROFILE")} />}
         </div>
         {heroId && (
@@ -312,10 +309,7 @@ export function HeroOverviewFacts({
             title="Đánh giá"
             icon={<Shield className="size-3.5" />}
             action={
-              <span className="flex shrink-0 items-center gap-1">
-                <PatchCaptureLink groupKey={captureGroupKeys.overview} name="Đánh giá" />
-                {editable && <EditPencil label="Đánh giá" disabled={busy} onClick={() => onEdit("OVERVIEW_RATINGS")} />}
-              </span>
+              editable && <EditPencil label="Đánh giá" disabled={busy} onClick={() => onEdit("OVERVIEW_RATINGS")} />
             }
           />
           {ratings ? (
@@ -333,12 +327,7 @@ export function HeroOverviewFacts({
           <GroupHeader
             title="Thuộc tính chiến đấu"
             icon={<ChartNoAxesCombined className="size-3.5" />}
-            action={
-              <span className="flex shrink-0 items-center gap-1">
-                <PatchCaptureLink groupKey={captureGroupKeys.attributes} name="Chỉ số" />
-                {editable && <EditPencil label="Chỉ số" disabled={busy} onClick={() => onEdit("COMBAT_STATS")} />}
-              </span>
-            }
+            action={editable && <EditPencil label="Chỉ số" disabled={busy} onClick={() => onEdit("COMBAT_STATS")} />}
           />
           <HeroCombatAttributes
             heroId={heroId}

@@ -28,7 +28,10 @@ function withoutCooldown(text: string, seconds: number | null | undefined) {
     },
   )
   return opened.replace(
-    new RegExp(`\\s*(?:hồi chiêu|cooldown|คูลดาวน์)\\s*:\\s*${amount}\\s*(?:giây|seconds|s|วินาที)\\.?\\s*$`, "iu"),
+    new RegExp(
+      `\\s*(?:hồi chiêu|cooldown|冷卻時間|คูลดาวน์)\\s*[:：]\\s*${amount}\\s*(?:giây|seconds|s|detik|秒|วินาที)[.。]?\\s*$`,
+      "iu",
+    ),
     "",
   )
 }
@@ -40,8 +43,12 @@ function withoutCharges(text: string, content: SpellCharges) {
   const sentences = [
     `Mỗi ${seconds} giây dự trữ 1 lần, tối đa dự trữ ${maxCharges} lần`,
     `Stores a charge every ${seconds} seconds, up to ${maxCharges} charges`,
+    `每${seconds}秒累積1次，最多累積${maxCharges}次`,
+    `สะสมได้ 1 ครั้งทุก ${seconds} วินาที สูงสุด ${maxCharges} ครั้ง`,
+    `Mengisi 1 kali setiap ${seconds} detik, maksimal ${maxCharges} kali`,
   ]
-  return text.replace(new RegExp(`\\s*(?:${sentences.join("|")})\\.`, "iu"), "")
+  // Thai ends a sentence without a mark, so there the end of the line is the end.
+  return text.replace(new RegExp(`\\s*(?:${sentences.join("|")})(?:[.。]|(?=\\n|$))`, "iu"), "")
 }
 
 /**
@@ -56,16 +63,17 @@ export function spellEffectLines(
 ) {
   const text = withoutCooldown(withoutCharges((description ?? "").trim(), content), content.cooldownSeconds)
   return text
-    .split(/\n\s*\n|(?<=[.!?])[^\S\n]*\n|\n(?=\s*[\p{Lu}\p{Lo}])/u)
+    .split(/\n\s*\n|(?<=[.!?。])[^\S\n]*\n|\n(?=\s*[\p{Lu}\p{Lo}])/u)
     .map((line) => line.replace(/\s+/g, " ").trim())
     .filter(Boolean)
 }
 
 export type SpellTextPart = { kind: "text" | "figure" | "aside"; text: string }
 
-// A number inside a word or a code, such as the season S1/2026, is not a figure of the effect.
+// A number inside a word or a code, such as the season S1/2026, is not a figure of the effect. Chinese and Thai write a
+// number straight against the words, so only letters of a cased script around it make it a part of a word.
 const FIGURE_OR_ASIDE =
-  /(\([^()]*\))|(?<![\p{L}\d./])[+−-]?\d+(?:\.\d+)?%?(?:[–-]\d+(?:\.\d+)?%?)?(?:m|\s(?:giây|phút|seconds?|s|วินาที))?(?![\p{L}\d/])/gu
+  /(\([^()]*\)|（[^（）]*）)|(?<![\p{Lu}\p{Ll}\d./])[+−-]?\d+(?:\.\d+)?%?(?:[–-]\d+(?:\.\d+)?%?)?(?:m|秒|\s(?:giây|phút|seconds?|s|detik|วินาที))?(?![\p{Lu}\p{Ll}\d/])/gu
 
 /** A line of an effect told apart into its figures (with their unit), what it adds in brackets and the words between. */
 export function spellTextParts(line: string): SpellTextPart[] {

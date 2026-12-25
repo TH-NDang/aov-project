@@ -1,0 +1,51 @@
+import { existsSync } from "node:fs"
+import path from "node:path"
+import type { Plugin, ResolvedConfig } from "vite"
+import { streamOrigin } from "./src/lib/stream-head.ts"
+
+const NOINDEX = '<meta data-static-head name="robots" content="noindex" />'
+const HEAD_END = "<!-- /seo:head -->"
+
+const withNoindex = (html: string) => html.replace(HEAD_END, `${NOINDEX}\n    ${HEAD_END}`)
+
+/**
+ * Emits 200.html with every build: the app shell, kept out of search results, that the proxy serves for any address
+ * without a static page of its own (ADR-062, as the Wiki's in ADR-022). A build without a public address is never
+ * indexed at all. The preview server follows the same lookup as the proxy.
+ */
+export function seoShell(): Plugin {
+  let config: ResolvedConfig
+  return {
+    name: "stream-seo-shell",
+    configResolved(resolved) {
+      config = resolved
+    },
+    generateBundle: {
+      order: "post",
+      handler(_options, bundle) {
+        const entry = bundle["index.html"]
+        if (!entry || entry.type !== "asset") return
+        const html = String(entry.source)
+        if (!html.includes(HEAD_END)) this.error(`index.html has no ${HEAD_END} marker.`)
+        // A competition published since the last prerender shows up here until the next one, an unknown address for good.
+        this.emitFile({ type: "asset", fileName: "200.html", source: withNoindex(html) })
+        if (!streamOrigin(config.env.VITE_WIKI_URL)) entry.source = withNoindex(html)
+      },
+    },
+    configurePreviewServer(server) {
+      const distDir = path.resolve(config.root, config.build.outDir)
+      const base = config.base.endsWith("/") ? config.base : `${config.base}/`
+      server.middlewares.use((request, _response, next) => {
+        const [pathname = "/", query] = (request.url ?? "/").split("?")
+        const own = pathname.startsWith(base) ? pathname.slice(base.length - 1) : pathname
+        const isPage = !own.startsWith("/api/") && !path.extname(own)
+        if (isPage && (request.method === "GET" || request.method === "HEAD")) {
+          const target = path.posix.join(decodeURI(own), "index.html")
+          const served = `${base}${(existsSync(path.join(distDir, target)) ? target : "/200.html").slice(1)}`
+          request.url = query === undefined ? served : `${served}?${query}`
+        }
+        next()
+      })
+    },
+  }
+}

@@ -10,7 +10,8 @@ import {
 } from "react"
 import { useLocation, useNavigate } from "react-router"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
-import { CONFIDENT_RANK, MATCH_RANK, groupResults, rankEntries, searchQuery } from "../../lib/site-search"
+import { MATCH_RANK, searchQuery } from "../../lib/site-search"
+import { searchFindings } from "../../lib/search-intent"
 import { rememberSearch } from "../../lib/recent-searches"
 import { SITE_NAME } from "../../lib/seo/page-meta"
 import { WikiIcon } from "../wiki-icon"
@@ -25,26 +26,15 @@ import "./wiki-search.css"
 /** Sections and quick filters are offered for a close match only, so a loose one never fills the list with them. */
 const WORST_RANK = { page: MATCH_RANK.words, filter: MATCH_RANK.words }
 
-/** The results of a search: every match best first, gathered by kind, and the best one when it is close enough. */
+/**
+ * The results of a search: every match best first, or in the order the words of the search ask for ("build raz", "new
+ * skin"), gathered by kind, and the best one when it is close enough.
+ */
 function useFindings(entries: SearchEntry[], search: string, locale: string, pageKind: string | undefined) {
-  return useMemo<SearchFindings>(() => {
-    const query = searchQuery(search)
-    if (!query) return { ranked: [], groups: [] }
-    const ranked = rankEntries(entries, query, locale, { worstRank: WORST_RANK })
-    const best = ranked.find((result) => result.entry.kind !== "filter")
-    const filter = ranked.find((result) => result.entry.kind === "filter")
-    // Quick filters come last, unless one answers better than anything else, as a role or a lane typed in full does.
-    const filtersFirst = !!filter && (!best || filter.rank < best.rank)
-    return {
-      ranked,
-      groups: groupResults(
-        ranked,
-        SEARCH_KINDS,
-        filtersFirst ? { first: "filter" } : { first: pageKind, last: "filter" },
-      ),
-      top: best && best.rank <= CONFIDENT_RANK ? best.entry : undefined,
-    }
-  }, [entries, search, locale, pageKind])
+  return useMemo<SearchFindings>(
+    () => searchFindings(entries, search, locale, { worstRank: WORST_RANK, pageKind, kinds: SEARCH_KINDS }),
+    [entries, search, locale, pageKind],
+  )
 }
 
 /**
@@ -133,7 +123,7 @@ export function WikiSearch({
     }
     const target = option.to ?? option.entry?.to
     if (!target) return
-    void navigate(target, { replace, state: option.to ? undefined : option.entry?.state })
+    void navigate(target, { replace })
     // A section offered when nothing was found is no search worth remembering.
     finish(!!option.entry)
   }

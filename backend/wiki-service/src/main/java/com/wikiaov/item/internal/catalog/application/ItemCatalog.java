@@ -8,6 +8,7 @@ import com.wikiaov.item.internal.application.ItemCommands.Fork;
 import com.wikiaov.item.internal.application.ItemCommands.Mutation;
 import com.wikiaov.item.internal.application.ItemCommands.Update;
 import com.wikiaov.item.internal.application.ItemErrorCode;
+import com.wikiaov.item.internal.application.response.ArchivedItem;
 import com.wikiaov.item.internal.application.response.ItemView;
 import com.wikiaov.item.internal.catalog.persistence.ItemIdentityRepository;
 import com.wikiaov.item.internal.catalog.persistence.ItemRecipeLockRepository;
@@ -222,6 +223,11 @@ public class ItemCatalog {
     @Transactional(readOnly = true)
     public PageSlice<RemovedCatalogEntry<ItemView>> removed(String region, String locale, int page, int size) {
         return queries.removed(region, locale, page, size);
+    }
+
+    @Transactional(readOnly = true)
+    public PageSlice<ArchivedItem> archived(String region, String locale, int page, int size) {
+        return queries.archived(region, locale, page, size);
     }
 
     @Transactional(readOnly = true)

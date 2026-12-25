@@ -1,47 +1,49 @@
 package com.wikiaov.item.internal.catalog.application;
 
 import com.wikiaov.item.internal.catalog.persistence.ItemRevisionRepository;
-import com.wikiaov.item.internal.catalog.persistence.ItemRevisionRepository.PublishedRevision;
 import com.wikiaov.item.internal.catalog.persistence.ItemTranslationRepository;
 import com.wikiaov.item.internal.catalog.persistence.entity.ItemTranslation;
+import com.wikiaov.patch.GameplayContexts;
+import com.wikiaov.patch.PublishedRevision;
+import com.wikiaov.patch.ReachedPatches;
 import com.wikiaov.platform.TranslationCoverage;
 import com.wikiaov.platform.TranslationCoverage.Area;
 import com.wikiaov.platform.TranslationCoverage.Entry;
 import com.wikiaov.platform.TranslationCoverage.Texts;
 import com.wikiaov.platform.TranslationCoverageSource;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The translation coverage of item entries: the texts of each entry's newest published revision, whatever its ruleset. */
+/** The translation coverage of item entries: the texts of the revision readers have now of each entry. */
 @Service
 @Transactional(readOnly = true)
 public class ItemTranslationCoverage implements TranslationCoverageSource {
-    private static final Comparator<PublishedRevision> NEWEST = Comparator
-            .comparing(PublishedRevision::getPublishedAt)
-            .thenComparingLong(PublishedRevision::getPublicationSequence);
-
     private final ItemRevisionRepository revisions;
     private final ItemTranslationRepository translations;
+    private final GameplayContexts contexts;
+    private final Clock clock;
 
-    public ItemTranslationCoverage(ItemRevisionRepository revisions, ItemTranslationRepository translations) {
+    public ItemTranslationCoverage(ItemRevisionRepository revisions, ItemTranslationRepository translations,
+            GameplayContexts contexts, Clock clock) {
         this.revisions = revisions;
         this.translations = translations;
+        this.contexts = contexts;
+        this.clock = clock;
     }
 
     @Override
     public List<Entry> translationCoverage() {
-        Map<UUID, PublishedRevision> byRevision = revisions.publishedRevisions().stream()
-                .collect(Collectors.toMap(PublishedRevision::getOwnerId, revision -> revision,
-                        BinaryOperator.maxBy(NEWEST)))
-                .values().stream().collect(Collectors.toMap(PublishedRevision::getRevisionId, revision -> revision));
+        Map<UUID, PublishedRevision> byRevision = ReachedPatches.at(contexts, clock.instant())
+                .current(revisions.publishedRevisions()).stream()
+                .collect(Collectors.toMap(PublishedRevision::getRevisionId, revision -> revision));
 
         var texts = new LinkedHashMap<String, Texts>();
         var rows = new LinkedHashMap<String, ItemTranslation>();

@@ -8,7 +8,10 @@ import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.S
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.SkinText;
 import com.wikiaov.media.MediaAssetReference;
 import com.wikiaov.media.MediaAssets;
+import com.wikiaov.patch.GameplayContexts;
+import com.wikiaov.patch.ReachedPatches;
 import com.wikiaov.platform.CatalogLocales;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -23,8 +26,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Reads the skins of every hero's newest published revision in a bounded number of queries. The hero's own first look
- * is left out, as in the public library: it has no name, badge or release of its own.
+ * Reads the skins of the revision readers have now of every hero in a bounded number of queries. The hero's own first
+ * look is left out, as in the public library: it has no name, badge or release of its own.
  */
 @Service
 @Transactional(readOnly = true)
@@ -32,16 +35,22 @@ public class SkinSheet {
     private final PublishedHeroRepository heroes;
     private final PublicSkinCatalogRepository content;
     private final MediaAssets media;
+    private final GameplayContexts contexts;
+    private final Clock clock;
 
-    public SkinSheet(PublishedHeroRepository heroes, PublicSkinCatalogRepository content, MediaAssets media) {
+    public SkinSheet(PublishedHeroRepository heroes, PublicSkinCatalogRepository content, MediaAssets media,
+            GameplayContexts contexts, Clock clock) {
         this.heroes = heroes;
         this.content = content;
         this.media = media;
+        this.contexts = contexts;
+        this.clock = clock;
     }
 
     @PreAuthorize("hasAuthority('catalog:read')")
     public SkinSheetView read() {
-        var published = heroes.newest().stream().filter(hero -> hero.getSkinsRevisionId() != null).toList();
+        var published = ReachedPatches.at(contexts, clock.instant()).current(heroes.published()).stream()
+                .filter(hero -> hero.getSkinsRevisionId() != null).toList();
         var ids = published.stream().map(Published::getSkinsRevisionId).toList();
         if (ids.isEmpty()) {
             return new SkinSheetView(List.of(), List.of());
@@ -64,7 +73,7 @@ public class SkinSheet {
                     continue;
                 }
 
-                rows.add(new SkinSheetView.Skin(hero.getHeroId(), skin.getSkinKey(), skin.getRarityCode(),
+                rows.add(new SkinSheetView.Skin(hero.getOwnerId(), skin.getSkinKey(), skin.getRarityCode(),
                         names.getOrDefault(textKey(skin), List.of()), url(pictures, picture(skin))));
             }
         }

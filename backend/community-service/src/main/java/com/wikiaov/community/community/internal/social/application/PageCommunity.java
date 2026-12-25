@@ -7,6 +7,7 @@ import com.wikiaov.community.community.internal.application.PageViews.Post;
 import com.wikiaov.community.community.internal.application.PageViews.Report;
 import com.wikiaov.community.community.internal.domain.NotificationKind;
 import com.wikiaov.community.community.internal.domain.PageAuditAction;
+import com.wikiaov.community.community.internal.domain.PageContent;
 import com.wikiaov.community.community.internal.domain.PageContent.Role;
 import com.wikiaov.community.community.internal.domain.PageRules;
 import com.wikiaov.community.community.internal.domain.PostContent;
@@ -102,22 +103,23 @@ public class PageCommunity {
 
     /**
      * The public feed across published pages and members; anonymous readers never see their own likes. A post an official
-     * page wrote within {@link #OFFICIAL_FIRST} stands first, the rest newest first; a search keeps to the newest first.
-     * {@code about} keeps what others wrote about one subject: the posts that name it, except those of the page speaking
-     * for it.
+     * page wrote within {@link #OFFICIAL_FIRST} stands first, the rest newest first. A search keeps the posts holding each
+     * of its words, the closest first. {@code about} keeps what others wrote about one subject: the posts that name it,
+     * except those of the page speaking for it.
      */
     @Transactional(readOnly = true)
     public PageSlice<FeedPost> latest(String kind, String query, @Nullable String about, int page, int size) {
         var filter = PageChecks.postKindFilter(kind);
-        var pattern = PageChecks.searchPattern(query);
         var subject = PageChecks.about(about);
 
         var paging = PageProfiles.paging(page, size);
         Page<CommunityPost> rows;
+        var search = PageChecks.searchText(query);
         if (subject != null) {
-            rows = posts.about(subject.kind(), subject.id(), subjects.page(subject), filter, pattern, paging);
-        } else if (pattern != null) {
-            rows = posts.published(null, filter, pattern, paging);
+            rows = posts.about(subject.kind(), subject.id(), subjects.page(subject), filter,
+                    PageChecks.searchPattern(query), paging);
+        } else if (search != null) {
+            rows = posts.search(search, filter, PostStatus.PUBLISHED.name(), PageContent.Kind.CIRCUIT.name(), paging);
         } else {
             rows = posts.feed(null, filter, officialSince(), paging);
         }
@@ -145,7 +147,7 @@ public class PageCommunity {
         if (subject != null) {
             rows = posts.about(subject.kind(), subject.id(), subjects.page(subject), filter, null, paging);
         } else if (following) {
-            rows = posts.published(actor.key(), filter, null, paging);
+            rows = posts.published(actor.key(), filter, paging);
         } else {
             rows = posts.feed(actor.key(), filter, officialSince(), paging);
         }

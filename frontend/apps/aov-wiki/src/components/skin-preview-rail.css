@@ -1,0 +1,57 @@
+.wiki-skin-preview-rail {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  grid-area: rail;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, var(--aov-wiki-bar), color-mix(in srgb, var(--aov-wiki-bar) 60%, transparent));
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, black 14px, black calc(100% - 14px), transparent);
+}
+.wiki-skin-preview-rail::-webkit-scrollbar {
+  display: none;
+}
+/* A small picture for each skin in a chamfered game frame; the one on show has a lit rim and stands brighter. */
+.wiki-skin-thumb {
+  --thumb-shape: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  flex: 0 0 56px;
+  background: var(--wiki-frame-rim);
+  clip-path: var(--thumb-shape);
+  opacity: 0.7;
+  transition: opacity 140ms ease-out;
+}
+.wiki-skin-thumb-art {
+  position: absolute;
+  inset: 1.5px;
+  clip-path: var(--thumb-shape);
+}
+.wiki-skin-thumb:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.wiki-skin-thumb[aria-current="true"] {
+  background: var(--wiki-frame-rim-lit);
+  opacity: 1;
+}
+.wiki-skin-thumb[aria-current="true"] > .wiki-skin-thumb-art {
+  inset: 2.5px;
+}
+.wiki-skin-thumb:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-skin-thumb {
+    transition: none;
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-skin-thumb {
+    flex-basis: 50px;
+  }
+}

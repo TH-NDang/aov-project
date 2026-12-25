@@ -347,6 +347,7 @@ export function ArcanaCatalog({
   ).length
   const lowerOpen = lowerChosen ?? (selectedTier !== undefined && lower.includes(selectedTier))
   const lowerNames = [...lower].reverse().map(romanTier)
+  const lowerTiers = lowerNames.join(wikiText(locale, " và ", " and "))
   return (
     <div className="wiki-arcana">
       {/* The highest tier on screen is the one builds use, so it is always open. */}
@@ -367,7 +368,7 @@ export function ArcanaCatalog({
         // Lower tiers only stand in until a player owns the top one: one quiet line until asked for.
         <FoldedGroup
           title={
-            wikiText(locale, `Ngọc bậc ${lowerNames.join(" và ")}`, `Tier ${lowerNames.join(" and ")} arcana`) +
+            wikiText(locale, `Ngọc bậc ${lowerTiers}`, `Tier ${lowerTiers} arcana`) +
             (lowerMatches
               ? wikiText(locale, ` (${lowerMatches} khớp)`, ` (${lowerMatches} match)`)
               : lowerChanged

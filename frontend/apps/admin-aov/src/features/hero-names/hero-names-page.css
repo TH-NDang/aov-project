@@ -1,0 +1,62 @@
+/* The page never scrolls; the sheet between the bar and the foot does. */
+.hnp {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.hnp-search {
+  flex: none;
+  width: 16rem;
+}
+
+.hnp-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  border-block: 1px solid var(--border);
+  padding: 0.25rem 1.5rem 0.25rem 1.25rem;
+}
+
+.hnp-filters {
+  border-bottom: 0;
+}
+
+.hnp-hint {
+  margin-left: auto;
+}
+
+.hnp-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.hnp-note {
+  padding: 1rem 1.5rem;
+}
+
+@media (max-width: 899.98px) {
+  .hnp-search {
+    order: 2;
+    width: 100%;
+    padding-block: 0.5rem;
+  }
+
+  .hnp-bar {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .hnp-hint {
+    margin-left: 0;
+  }
+
+  .hnp-note {
+    padding-inline: 1rem;
+  }
+}

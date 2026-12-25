@@ -2476,7 +2476,7 @@ giữ nguyên vì mô tả, video, giá và ảnh thư viện tham chiếu nó.
 
 ### Tóm tắt dễ hiểu của kỹ năng (13/11/2026)
 
-Mô tả kỹ năng là nguyên văn của game: dài, nhiều con số và từ riêng. Mỗi bản dịch của kỹ năng có thêm **tóm tắt**
+Mô tả kỹ năng theo lời của game: dài, nhiều con số và từ riêng. Mỗi bản dịch của kỹ năng có thêm **tóm tắt**
 (`summary`) tùy chọn: một đoạn ngắn nói chiêu làm gì và điều cần nhớ khi dùng, để người mới đọc là hiểu. Mô tả đầy đủ
 không đổi và vẫn là dữ liệu gốc; tóm tắt là nội dung biên tập viết thêm, không thay mô tả.
 
@@ -2505,6 +2505,31 @@ không đổi và vẫn là dữ liệu gốc; tóm tắt là nội dung biên t
 - Import: dữ liệu nhập là chữ của game nên thường không có tóm tắt. Khi nhập ghi đè mảng kỹ năng, tóm tắt đang có được
   giữ theo `skillKey` và ngôn ngữ nếu dữ liệu nhập không mang tóm tắt; nếu mô tả của bản dịch đó đổi, preview cảnh báo
   cần xem lại tóm tắt.
+
+### Cách trình bày mô tả kỹ năng (25/12/2026)
+
+Mô tả đầy đủ là một đoạn văn dài (trung vị 314 ký tự, hơn nửa số kỹ năng không xuống dòng), nên Wiki và Admin tách nó
+thành từng dòng khi hiển thị. Chỉ cách trình bày thay đổi: chữ, số và màu của game giữ nguyên, dữ liệu lưu không đổi.
+
+- Mỗi ý một dòng: hết câu hoặc hết dòng của game là sang dòng mới. Câu nằm trong ngoặc ở lại với câu nó giải thích.
+- Chiêu làm gì đứng trên, chữ lớn. Từ điều kiện, ngoại lệ hoặc phần có tên riêng đầu tiên trở đi, các dòng nhỏ hơn và
+  thụt vào. Câu có sát thương đầu tiên của chiêu vẫn là dòng chính dù mở đầu bằng “Khi…”, “Nếu…”. Chiêu mở đầu bằng
+  hai phần có tên cạnh nhau (như đánh gần và đánh xa) thì mọi dòng ngang hàng.
+- Tên đứng trước dấu hai chấm in đậm. Ở nội tại, chữ “Nội tại:” đầu mô tả không hiện lại vì tên mục đã nói.
+- Số liệu in đậm, phần trong ngoặc mờ đi; ngoặc game đã tô màu và ngoặc cộng thêm vào con số giữ như cũ.
+- Mô tả tự chia khối (`<note>`, `<info>`, `<example>`) hiện như người viết đã trình bày.
+- Quy tắc nằm ở `frontend/packages/ui/src/lib/skill-text.ts`, dùng chung cho Wiki và Admin, đọc được chữ Việt,
+  Anh, Trung, Thái và Indonesia. Tiếng Thái không có dấu chấm câu, nên bản dịch tiếng Thái phải tự xuống dòng ở mỗi ý.
+
+### Lỗi chữ của chính game trong mô tả kỹ năng (25/12/2026)
+
+Mô tả trong game có dấu thừa, từ lặp và lỗi chính tả. Wiki sửa những lỗi đó, không chép lại điều vô lý:
+
+- Sửa ngay khi chỉ có một cách hiểu: dấu thừa (“20%%”), từ lặp, sai chính tả, thiếu dấu cách, tên chiêu hay tên tướng ghi
+  sai so với chính trang tướng đó.
+- Con số, công thức hay ý nghĩa đáng ngờ thì đối chiếu với game trước, kể cả bản game của khu vực khác. Chưa có căn cứ thì
+  giữ như game và không đoán.
+- Không viết lại câu đã đúng cho hay hơn; bản dễ hiểu là tóm tắt.
 
 ### Loại biến thể và điều kiện của kỹ năng (01/12/2026)
 
@@ -2610,15 +2635,21 @@ tiết Cờ Liên quân và phần tương tác đội hình. Quyết định v�
   chỗ trong danh sách và Wiki đổi theo ngay (22/12/2026).
 - Mỗi chế độ có `code` (slug), nhóm `PVP` hoặc `ENTERTAINMENT` (giải trí), tên,
   mô tả ngắn, số người/đội hình (ví dụ `5v5`, `8 người`), thời lượng thường gặp tính bằng phút (từ–đến), ảnh
-  chế độ (`GAME_MODE_ART`), các mục luật ngắn, tướng riêng của chế độ (liên kết tướng tùy chọn + tên + ghi chú),
-  vật phẩm riêng (tên, mô tả, icon tùy chọn), nguồn quan sát và `guideKind` (`NONE` hoặc `AUTO_CHESS`).
+  chế độ (`GAME_MODE_ART`), các mục luật ngắn (ảnh minh họa tùy chọn), tướng của chế độ (liên kết tướng tùy chọn, tên,
+  ghi chú, phe hoặc nhóm), vật phẩm riêng (tên, mô tả, icon tùy chọn), nguồn quan sát và `guideKind` (`NONE` hoặc
+  `AUTO_CHESS`).
+- Chế độ có danh sách riêng, như phù hiệu của Thần Ma X Phù Hiệu, ghi từng mục ở vật phẩm riêng với `section` (tên danh
+  sách trong game), `group` (nhóm trong danh sách) và `tier` (`BASIC` Sơ cấp, `INTERMEDIATE` Trung cấp, `ADVANCED` Cao
+  cấp). Ba trường này đều tùy chọn; mục không có `section` nằm trong danh sách "Vật phẩm riêng". Tối đa 300 tướng và 300
+  vật phẩm mỗi chế độ (25/12/2026).
 - Tình trạng mở gồm `status` (`ALWAYS_OPEN` thường trực, `LIMITED` mở hữu hạn, `SPECIAL` mở đặc biệt,
   `CLOSED` tạm đóng, `LOCKED` chưa mở khóa, `UNKNOWN`), nhãn đúng như trong game, ngày bắt đầu/kết thúc nếu
   biết và ngày quan sát. Không suy ra ngày từ nhãn tương đối. Ngày kết thúc không được trước ngày bắt đầu.
   Tình trạng mở chỉ dùng trong Admin; Wiki không hiện và không lọc theo nó (22/12/2026).
 - Tạo chế độ mới chỉ cần mã, tên và nhóm; nháp được lưu thiếu dữ liệu và trả `missingFields`. Xuất bản cần
   tên, nhóm và tình trạng; ảnh, thời lượng, luật là tùy chọn để chế độ mới có thể xuất hiện sớm rồi bổ sung dần.
-  Ảnh đã gắn phải là asset `GAME_MODE_ART` dùng được; vật phẩm riêng dùng `AUTO_CHESS_ICON` hoặc `OTHER`.
+  Ảnh chế độ và ảnh minh họa luật phải là asset `GAME_MODE_ART` hoặc `OTHER` dùng được; vật phẩm riêng dùng
+  `AUTO_CHESS_ICON` hoặc `OTHER`.
 - `guideKind = AUTO_CHESS` chỉ được đặt cho chế độ có cẩm nang Cờ Liên quân; Wiki chỉ hiện cẩm nang khi cẩm
   nang đã xuất bản.
 - Luồng nháp/xuất bản theo mục 9: tối đa một nháp mở mỗi chế độ, `expectedVersion` cho mọi thao tác ghi,

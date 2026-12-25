@@ -176,6 +176,9 @@ không định nghĩa và cách này cảnh báo sớm hơn. Tháng tính theo l
 Từ 22/12/2026 mục này tách thành hai trang: "Ảnh và tệp" có ảnh công khai và tệp nguồn, số liệu dung lượng nằm ở
 "Hệ thống", cùng nút xóa một lượt các bytes mồ côi (Admin gọi là "Tệp không còn dùng").
 
+Từ 25/12/2026, theo yêu cầu của chủ dự án, ảnh đối chứng không còn hiện ở trang tướng, Sẵn sàng xuất bản và Build đề cử.
+Thống kê đấu hạng (nay là Meta tướng) vẫn hiện phần ảnh chứa số đang gõ. Lệnh `sources:sync publish-captures` giữ nguyên.
+
 ### 13. Bỏ `resources/` khỏi git
 
 - Mỗi giai đoạn đã kiểm chứng thì bỏ phần tương ứng bằng commit mới. Không viết lại lịch sử.

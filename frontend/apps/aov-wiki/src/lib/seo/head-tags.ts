@@ -1,3 +1,4 @@
+import { hreflangOf } from "@aov/ui/lib/wiki-routes"
 import { LOGO_IMAGE, SITE_NAME, type PageMeta } from "./page-meta.ts"
 
 export interface HeadTag {
@@ -10,12 +11,12 @@ export interface HeadTag {
 /**
  * The Wiki is served at the root of the origin, so this file also speaks for the apps beside it: Admin and the
  * identity provider stay out, while Stream stays open. /api/ and /media/ stay open too: Google renders pages with
- * JavaScript and treats a page whose data it may not fetch as empty. A build without a public address is not the
- * real site, so nothing of it should be crawled.
+ * JavaScript and treats a page whose data it may not fetch as empty. Stream writes its own sitemap under /stream/
+ * (ADR-062). A build without a public address is not the real site, so nothing of it should be crawled.
  */
 export function renderRobots(siteUrl: string | null) {
   return siteUrl
-    ? `User-agent: *\nAllow: /\nDisallow: /auth/\nDisallow: /admin/\nDisallow: /idp/\n\nSitemap: ${siteUrl}/sitemap.xml\n`
+    ? `User-agent: *\nAllow: /\nDisallow: /auth/\nDisallow: /admin/\nDisallow: /idp/\n\nSitemap: ${siteUrl}/sitemap.xml\nSitemap: ${siteUrl}/stream/sitemap.xml\n`
     : "User-agent: *\nDisallow: /\n"
 }
 
@@ -38,12 +39,20 @@ function named(name: string, content: string): HeadTag {
 
 /**
  * Schema.org data for search results: the site and its publisher on the home page, the breadcrumb trail on every page
- * below it, and the date of an article that has one. Nothing for a page that must not be indexed.
+ * below it, the other names of what a page is about, and the date of an article that has one. Nothing for a page that
+ * must not be indexed.
  */
 export function structuredData(meta: PageMeta, siteUrl: string | null) {
   if (!siteUrl || meta.noindex) return null
   const canonical = `${siteUrl}${meta.path}`
   const organization = { "@id": `${siteUrl}/#organization` }
+  const publisher = {
+    "@type": "Organization",
+    ...organization,
+    name: SITE_NAME,
+    url: `${siteUrl}/`,
+    logo: absoluteUrl(LOGO_IMAGE, siteUrl),
+  }
   const graph: Record<string, unknown>[] = []
   if (meta.home)
     graph.push(
@@ -74,6 +83,15 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
         item: `${siteUrl}${crumb.path}`,
       })),
     })
+  if (meta.about)
+    graph.push({
+      "@type": "WebPage",
+      "@id": canonical,
+      url: canonical,
+      name: meta.heading,
+      inLanguage: meta.locale,
+      about: { "@type": "Thing", name: meta.about.name, alternateName: meta.about.alternateNames },
+    })
   if (meta.type === "article" && meta.published) {
     const image = meta.image && absoluteUrl(meta.image.url, siteUrl)
     graph.push({
@@ -84,17 +102,15 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
       inLanguage: meta.locale,
       mainEntityOfPage: canonical,
       ...(image ? { image } : {}),
-      author: organization,
-      publisher: organization,
+      // Named in full: an article read on its own must say who wrote and published it, not only point elsewhere.
+      author: publisher,
+      publisher,
     })
   }
   if (!graph.length) return null
   // "<" never appears raw, so published text cannot close the script tag.
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")
 }
-
-/** The language of an hreflang link: the Wiki has one page per language, not per country. */
-const hreflang = (locale: string) => locale.split("-")[0]
 
 /**
  * The page in each indexed language, the page itself included, and the Vietnamese one for readers of any other language
@@ -108,7 +124,7 @@ function alternateTags(meta: PageMeta, siteUrl: string): HeadTag[] {
   })
   const fallback = meta.alternates.find((alternate) => alternate.locale === "vi-VN") ?? meta.alternates[0]
   return [
-    ...meta.alternates.map((alternate) => link(hreflang(alternate.locale), alternate.path)),
+    ...meta.alternates.map((alternate) => link(hreflangOf(alternate.locale), alternate.path)),
     link("x-default", fallback.path),
   ]
 }

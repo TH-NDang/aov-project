@@ -53,7 +53,7 @@ chia sẻ link (22/12/2026). Lúc đó:
 - Ảnh đã gửi được ứng dụng chat giữ lại; chỉ khi mục đổi những gì được vẽ thì link mới có ảnh mới.
 - Stream chưa ghi trang tĩnh trên main: ứng dụng chat vẫn hiện thẻ chung của Stream cho đến khi trang tĩnh của Stream
   (ADR-062) được gộp. Tấm chia sẻ hiện điều mà phần đầu trang nói.
-- Trang phục và video của Wiki chưa có địa chỉ riêng, nên chưa có xem trước riêng.
+- Video của Wiki chưa có xem trước riêng. Trang phục cũng vậy cho đến bổ sung 25/12/2026.
 
 ## Kiểm chứng
 
@@ -61,3 +61,43 @@ chia sẻ link (22/12/2026). Lúc đó:
   đầu của trang Xếp đội hình. `tests/seo-meta.test.ts`: trang kho trỏ ảnh vẽ, dữ liệu có cấu trúc giữ icon.
 - Ảnh mẫu vẽ từ dữ liệu thật của kho (bản chụp API ngày 22/12/2026); Caddyfile kiểm bằng Caddy 2.10.2.
 - Chưa thử với Messenger, Zalo, Discord thật: athahub.com đang chỉ mở cho địa chỉ IP của chủ dự án.
+
+## Bổ sung 25/12/2026: link một trang phục
+
+Chủ dự án muốn trình xem trang phục có nút chia sẻ. Trang phục không có trang riêng: nó mở trên thư viện, nên trước đó
+không có gì để gửi.
+
+- **Địa chỉ là `?skin=<mã trang phục>` trên trang Trang phục**, không phải trang mới. Trình xem mở từ thẻ nào cũng ghi mã
+  vào địa chỉ, và nút chia sẻ chép địa chỉ chỉ có mã. Trình xem ở trang tướng và Sổ sứ mệnh cho cùng địa chỉ đó.
+- **Xem trước** đi đường của trang Build: Caddy `@shared_skin` (cùng luật `Sec-Fetch-Mode`, service dừng thì trả file
+  tĩnh) hỏi `share-cards`, service viết lại phần đầu trang: tên trang phục và tướng, bậc, ngày ra mắt, ảnh là tranh của
+  chính trang phục, không vẽ ảnh mới. Trong app, tiêu đề và tấm chia sẻ dùng cùng phần đầu đó (`shared-skin.ts`).
+- Danh sách trang phục của mỗi ngôn ngữ (hơn 1.100 mục) đọc riêng và chỉ khi có link trang phục đầu tiên, nên link Build
+  và trang kho không phải chờ nó. Mã lạ thì trang giữ thẻ chung của thư viện.
+- Địa chỉ có `skin` không cho máy tìm kiếm lập chỉ mục (`noindex`), như trang Build.
+
+Phương án khác: một trang tĩnh cho mỗi trang phục (`/vi/trang-phuc/<tên>`). Máy tìm kiếm lập chỉ mục được, nhưng phải có
+tên trong địa chỉ cho từng ngôn ngữ và thêm hơn 2.200 file mỗi lần ghi trang, trong khi việc cần lúc này là gửi link. Làm
+sau được mà link cũ vẫn dùng được.
+
+## Bổ sung 25/12/2026: tên, logo trên ảnh và mạng xã hội trong tấm chia sẻ
+
+Chủ dự án thấy ảnh chia sẻ dùng khiên vàng cũ (`aov-mark.svg`) và chữ khác header, và muốn đổi tên hay logo sau này
+thì phần chia sẻ vẫn đúng. Chủ dự án cũng muốn tấm chia sẻ có một mẫu chung với các mạng xã hội.
+
+- **Một nguồn cho tên và logo**: tên ở `packages/ui/src/lib/product-names.ts` (cùng dạng với PR đổi tên AthaHub), logo
+  Wiki ở `apps/aov-wiki/src/lib/wiki-logo.ts`. Header, footer, dữ liệu có cấu trúc và mọi ảnh vẽ đọc từ đó. Ảnh vẽ chữ
+  như `PublicAppWordmark` (thương hiệu màu ink, tên sản phẩm màu accent ánh nhẹ) cạnh logo trong ô bo góc
+  (`scripts/share/brand.mts`). `index.html` và `wiki.css` không import được nên `pnpm lint` kiểm chúng ghi đúng file logo,
+  và kiểm màu của `brand.mts` khớp `--aov-brand-wiki-*` trong `tokens.css`.
+- **Ảnh mặc định vẽ lúc build**: `og-default.jpg` không còn là ảnh vẽ tay trong repo. `pnpm build` vẽ vào `dist/` sau
+  Vite (`scripts/site-cards.mts`), mỗi ngôn ngữ một ảnh (`og-default.jpg`, `og-default-en.jpg`) vì chữ nằm trong ảnh.
+  Đây không phải việc của job ghi trang tĩnh nên không đụng luật "job không tải package trước renderer".
+- **Mã băm ảnh kho có tên và logo**: `v=` của ảnh kho tính cả tên và đường dẫn logo, nên đổi tên hay logo thì ứng dụng
+  chat lấy ảnh mới. Ảnh build và đội hình giữ địa chỉ theo nội dung (chỉ có thương hiệu khi không có tướng).
+- **Mẫu chung của tấm chia sẻ** (Wiki và Stream dùng chung `SharePanel`): xem trước, ô địa chỉ với nút Chép (hành động
+  chính), rồi lưới 4 cột: Facebook, X, Threads, Telegram, WhatsApp, Reddit, Email và "Khác" (bảng chia sẻ của máy). Địa
+  chỉ từng mạng ở `packages/ui/src/lib/share-targets.ts`, đều là dạng mạng đó công bố. Zalo, Messenger, Discord không
+  có địa chỉ chia sẻ không cần khóa ứng dụng (Zalo cần mã Official Account, Messenger cần `app_id` và không chạy trên
+  điện thoại), nên đi qua "Khác" trên điện thoại hoặc Chép. Biểu tượng một màu theo chữ của tấm, lấy từ Simple Icons
+  (CC0). Tấm cao hơn chỗ trống quanh nút thì cuộn bên trong cửa sổ.

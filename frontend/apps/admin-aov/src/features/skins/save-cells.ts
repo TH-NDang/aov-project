@@ -1,6 +1,7 @@
 import { ENGLISH_LOCALE } from "@aov/ui/lib/translation-fallback"
 import type { createPublishingApi, MarketReleases } from "@/lib/api/publishing-api"
 import type { Content } from "@/lib/hero-types"
+import type { PublicationOverview } from "@/features/publishing/api/publication-overview"
 import { writeHero, type HeroWrites } from "@/features/publishing/api/write-hero"
 import { RELEASE_REGION } from "@/features/publishing/model/release-dates"
 import { withLocale } from "@/features/translations/written-content"
@@ -27,11 +28,11 @@ export function withSkinEdits(content: Content, edits: readonly SkinEdit[]) {
 }
 
 /** The names and badges of one hero's skins, as a version that says whether more than words changed. */
-export function saveSkins(api: HeroWrites, heroId: string, edits: readonly SkinEdit[]) {
+export function saveSkins(api: HeroWrites, heroId: string, edits: readonly SkinEdit[], patches: PublicationOverview) {
   const badges = edits.some(({ cells }) => cells.badge !== undefined)
   const names = edits.some(({ cells }) => cells.english !== undefined)
   const note = badges ? (names ? "Sửa bậc và tên tiếng Anh" : "Sửa bậc trang phục") : "Thêm tên tiếng Anh"
-  return writeHero(api, heroId, { cause: badges ? "CONTENT_CORRECTION" : "TRANSLATION", note }, (content) =>
+  return writeHero(api, heroId, { cause: badges ? "CONTENT_CORRECTION" : "TRANSLATION", note, patches }, (content) =>
     withSkinEdits(content, edits),
   )
 }

@@ -1,5 +1,4 @@
 import { calendarDaysBetween, dayKeyInZone, isCalendarDate } from "@aov/ui/lib/time-zone"
-import { isEnglishLocale } from "@aov/ui/lib/locale-text"
 
 /**
  * Day and month as the home list writes them (vi-VN would join these two parts with a dash), or the year alone. A
@@ -21,7 +20,7 @@ export function patchAgo(value: string, timeZone: string, locale: string, now: D
   if (!(days >= 0)) return undefined
   const [unit, size]: [Intl.RelativeTimeFormatUnit, number] =
     days < 14 ? ["day", 1] : days < 61 ? ["week", 7] : days < 365 ? ["month", 30.44] : ["year", 365.25]
-  const format = new Intl.RelativeTimeFormat(isEnglishLocale(locale) ? "en-US" : "vi-VN", { numeric: "auto" })
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
   const words = format.format(-Math.max(days < 14 ? 0 : 1, Math.floor(days / size)), unit)
   return words.charAt(0).toLocaleUpperCase(locale) + words.slice(1)
 }

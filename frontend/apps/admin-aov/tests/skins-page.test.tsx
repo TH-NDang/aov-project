@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { before, beforeEach, test } from "node:test"
 import { act } from "react"
+import { catalogOverview } from "./fixtures/catalog-overview"
 import { button, click, flush, QuietResizeObserver, render, type, waitFor, withDom } from "./fixtures/dom"
 import { fakeBackend, json, type ApiRequest } from "./fixtures/network"
 import { sessionRoutes, signIn } from "./fixtures/session"
@@ -29,6 +30,7 @@ const release = (skinKey: string | null) => ({
 
 let releases: ReturnType<typeof release>[]
 const answer = ({ method, pathname, body }: ApiRequest) => {
+  if (pathname === "/admin/publication-overview") return json(catalogOverview)
   if (pathname === "/admin/skins")
     return json({
       skins: Object.entries(NAMES).map(([skinKey, name]) => ({

@@ -89,6 +89,14 @@ public final class CatalogChanges {
     }
 
     /**
+     * Whether the record says only that the game no longer has the entry, at a patch nobody on record knows (ADR-083).
+     * A catalog that keeps such removals checks them by its own rules; the others ask for a patch.
+     */
+    public static boolean undatedRemoval(Record input) {
+        return input.patchVariantId() == null && List.of(Kind.REMOVED).equals(input.kinds());
+    }
+
+    /**
      * The rule the kinds of a change record break for a target snapshot of {@code targetCause}, or {@code null}: a
      * baseline or an addition stands alone, only a baseline snapshot is a baseline, and an update needs a gameplay
      * snapshot and the snapshot before it. {@code removed} says whether the record removes the entry.

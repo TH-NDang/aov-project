@@ -2,7 +2,9 @@ package com.wikiaov.terminology.internal.settings.application;
 
 import com.wikiaov.terminology.CatalogNameOverlays;
 import com.wikiaov.terminology.internal.settings.persistence.ReferenceTranslationRepository;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -30,6 +32,19 @@ public class CatalogNameOverlayQueries implements CatalogNameOverlays {
             if (row.getName() != null && !row.getName().isBlank()
                     && ENTRY_ID.matcher(row.getReferenceKey()).matches()) {
                 names.putIfAbsent(UUID.fromString(row.getReferenceKey()), row.getName().strip());
+            }
+        }
+        return names;
+    }
+
+    @Override
+    public Map<UUID, List<StoredName>> storedNames(String kind) {
+        Map<UUID, List<StoredName>> names = new HashMap<>();
+        for (var row : translations.storedNames(kind)) {
+            if (row.getName() != null && !row.getName().isBlank()
+                    && ENTRY_ID.matcher(row.getReferenceKey()).matches()) {
+                names.computeIfAbsent(UUID.fromString(row.getReferenceKey()), ignored -> new ArrayList<>())
+                        .add(new StoredName(row.getLocale(), row.getName().strip(), List.copyOf(row.getAliases())));
             }
         }
         return names;

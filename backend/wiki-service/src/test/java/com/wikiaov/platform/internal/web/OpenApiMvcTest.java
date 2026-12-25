@@ -46,7 +46,8 @@ class OpenApiMvcTest extends OpenApiContractChecks {
 
     @ParameterizedTest
     @ValueSource(strings = {"/admin/arcana?page=-1", "/arcana?size=101", "/admin/items?size=0", "/items?page=-1",
-            "/admin/spells?size=101", "/spells?size=101", "/spells/archived?page=-1", "/admin/enchantments?size=101",
+            "/admin/spells?size=101", "/spells?size=101", "/spells/archived?page=-1", "/items/archived?page=-1",
+            "/admin/enchantments?size=101",
             "/enchantments?size=0", "/admin/game-modes/" + MODE + "/auto-chess/community-lineups?size=101",
             "/admin/game-modes/" + MODE + "/auto-chess/community-lineups?status=ARCHIVED",
             "/game-modes/co-lien-quan/auto-chess/lineups?size=51",
