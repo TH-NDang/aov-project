@@ -156,11 +156,10 @@ test("a page that shows another language's text stays out of the index", () => {
 
 test("library pages take their description from the address alone", () => {
   assert.equal(libraryPageMeta("/hero", "vi-VN")?.title, "Tướng Liên Quân Mobile | AOV WiKi")
-  assert.equal(libraryPageMeta("/skins", "vi-VN")?.path, "/skins")
   assert.equal(libraryPageMeta("/warehouse", "vi-VN")?.path, "/warehouse/items")
   assert.equal(libraryPageMeta("/warehouse/spells", "vi-VN")?.title, "Phụ trợ Liên Quân Mobile | AOV WiKi")
-  for (const detail of ["/hero/airi", "/warehouse/items/ao-choang", "/terms/giap", "/updates/2026-10-30", "/"])
-    assert.equal(libraryPageMeta(detail, "vi-VN"), null)
+  const described = ["/hero/airi", "/skins", "/warehouse/items/ao-choang", "/terms/giap", "/updates/2026-10-30", "/"]
+  for (const detail of described) assert.equal(libraryPageMeta(detail, "vi-VN"), null)
 })
 
 test("every section has its own title and description in both languages", () => {

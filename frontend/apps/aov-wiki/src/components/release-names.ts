@@ -1,6 +1,6 @@
 import type { LocaleText } from "@aov/ui/lib/locale-text"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
-import { NO_RELEASE, releaseSection, type Release } from "../lib/skin-release"
+import { NO_RELEASE, releaseSection, type Release } from "../lib/skin-release.ts"
 
 /** A month of the release view by name ("November 2026" in English), a year alone, or "no date yet". */
 export function releaseSectionName(key: string, text: LocaleText) {
