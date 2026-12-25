@@ -263,12 +263,80 @@ test("a page below the home page carries its breadcrumb trail with canonical add
   )
 })
 
-test("patch notes are articles dated by when they took effect", () => {
+test("patch notes are articles dated by when they took effect, published by the site in full", () => {
   const article = structured(patchMeta({ code: "c", title: "Giữa mùa", effectiveAt: "2026-10-30" }, "vi-VN")).find(
     (node) => node["@type"] === "Article",
   )
   assert.equal(article?.datePublished, "2026-10-30")
-  assert.equal(article?.headline, "Giữa mùa")
+  assert.equal(article?.headline, "Giữa mùa (30/10/2026)")
+  assert.equal(article?.inLanguage, "vi-VN")
+  // An article read on its own names who wrote it; the API keeps no time a patch's notes last changed.
+  const publisher = {
+    "@type": "Organization",
+    "@id": `${SITE}/#organization`,
+    name: "AOV WiKi",
+    url: `${SITE}/`,
+    logo: `${SITE}/images/mole-logo-v4.png`,
+  }
+  assert.deepEqual(article?.publisher, publisher)
+  assert.deepEqual(article?.author, publisher)
+  assert.equal(article?.dateModified, undefined)
+})
+
+/** A patch as GET /patches sends it: Thailand got it a day before Vietnam, where it went live at 3 in the morning. */
+const midSeason = {
+  code: "2026-12-10",
+  title: "Điều chỉnh giữa mùa lần 5",
+  summary: "Cân bằng 12 tướng và 5 trang bị.",
+  effectiveAt: "2026-12-09T20:00:00Z",
+  markets: [
+    { region: "TH", timeZone: "Asia/Bangkok", effectiveOn: "2026-12-09" },
+    { region: "VN", timeZone: "Asia/Ho_Chi_Minh", effectiveAt: "2026-12-09T20:00:00Z" },
+  ],
+}
+
+test("a patch's title, description and article carry the day it reached Vietnam, read on Vietnam's calendar", () => {
+  const vietnamese = patchMeta(midSeason, "vi-VN")
+  assert.equal(vietnamese.title, "Điều chỉnh giữa mùa lần 5 (10/12/2026) — Liên Quân Mobile | AOV WiKi")
+  assert.equal(vietnamese.heading, "Điều chỉnh giữa mùa lần 5 (10/12/2026)")
+  assert.equal(vietnamese.description, "Cập nhật Liên Quân Mobile ngày 10/12/2026: Cân bằng 12 tướng và 5 trang bị.")
+  assert.equal(vietnamese.published, "2026-12-09T20:00:00Z")
+  const english = patchMeta(midSeason, "en-US")
+  assert.equal(english.title, "Điều chỉnh giữa mùa lần 5 (December 10, 2026) — Arena of Valor | AOV WiKi")
+  assert.match(english.description, /^Arena of Valor update of December 10, 2026: /)
+  // A market that only knows the day is read as written, and a title that already says the day keeps its words.
+  const byDay = { ...midSeason, markets: [{ region: "VN", timeZone: "Asia/Ho_Chi_Minh", effectiveOn: "2026-12-11" }] }
+  assert.equal(patchMeta(byDay, "vi-VN").heading, "Điều chỉnh giữa mùa lần 5 (11/12/2026)")
+  assert.equal(patchMeta(byDay, "vi-VN").published, "2026-12-11")
+  for (const title of ["Liên Quân Mobile 30/10", "Cập nhật ngày 10 tháng 12", "Patch of December 10", "Bản 2026-12-10"])
+    assert.equal(patchMeta({ ...midSeason, title }, "vi-VN").heading, title, title)
+  // Without a day the description falls back to the patch's own words.
+  const undated = patchMeta({ code: "c", title: "Giữa mùa", summary: "Tóm tắt" }, "vi-VN")
+  assert.equal(undated.heading, "Giữa mùa")
+  assert.equal(undated.description, "Tóm tắt")
+  assert.match(
+    patchMeta({ ...midSeason, summary: null, description: null }, "vi-VN").description,
+    /^Cập nhật Liên Quân Mobile ngày 10\/12\/2026: Điều chỉnh giữa mùa lần 5 — tướng/,
+  )
+})
+
+test("the app's head of a patch is the static page's, both from patchMeta", () => {
+  const app = localizedPageMeta(patchMeta(midSeason, "vi-VN"), lookup)
+  assert.equal(app.path, "/vi/cap-nhat/2026-12-10")
+  const article = structured(app).find((node) => node["@type"] === "Article")
+  assert.equal(article?.headline, "Điều chỉnh giữa mùa lần 5 (10/12/2026)")
+  assert.equal(article?.mainEntityOfPage, `${SITE}/vi/cap-nhat/2026-12-10`)
+})
+
+test("the test server has its own indexable page under the patch notes", () => {
+  const meta = localizedPageMeta(libraryPageMeta("/updates/test-server", "vi-VN")!, lookup)
+  assert.equal(meta.path, "/vi/cap-nhat/may-chu-thu-nghiem")
+  assert.equal(meta.title, "Máy chủ thử nghiệm Liên Quân Mobile | AOV WiKi")
+  assert.equal(meta.noindex, undefined)
+  assert.equal(
+    localizedPageMeta(libraryPageMeta("/updates/test-server", "en-US")!, lookup).path,
+    "/en/updates/test-server",
+  )
 })
 
 test("structured data cannot close its script tag and is left out of pages kept from the index", () => {

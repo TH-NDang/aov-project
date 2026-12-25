@@ -232,11 +232,22 @@ http://127.0.0.1:2020 {
 	@wiki_page path_regexp wiki_page ^(/vi|/en|/zh-tw|/th-th|/id-id)?/(?i:wiki)(/[A-Za-z0-9][^\\\s]*)$
 	redir @wiki_page {re.wiki_page.1}{re.wiki_page.2}{?query} 302
 
-	# The service web-publish keeps /srv/apps/stream and /srv/apps/admin.
+	# Stream looks for a page of its own first, as the Wiki below does (ADR-062). The service stream-prerender keeps
+	# /srv/apps/stream; 200.html is for addresses it has no page for, and index.html for a build from before it.
 	handle /stream/* {
-		import spa /srv/apps /stream/
+		root * /srv/apps
+		import cache_rules /stream/
+		@stream_file path_regexp stream_file \.[A-Za-z0-9]+$
+		handle @stream_file {
+			file_server
+		}
+		handle {
+			try_files {path} {path}/index.html /stream/200.html /stream/index.html
+			file_server
+		}
 	}
 
+	# The service web-publish keeps /srv/apps/admin.
 	handle /admin/* {
 		import spa /srv/apps /admin/
 	}

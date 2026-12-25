@@ -24,8 +24,8 @@ import { eventCount } from "../../../lib/event-families"
 import { playerProfile, teamProfile, type PlayerProfile } from "../../../lib/participant-model"
 import { playerPageName } from "../../../lib/player-names"
 import { referenceNamesQuery } from "../../../lib/reference-api"
-import { pageReferenceKey, plainReferences } from "../../../lib/reference-model"
-import { pageSummary } from "../../../lib/stream-head"
+import { pageReferenceKey } from "../../../lib/reference-model"
+import { profileMeta } from "../../../lib/seo/page-meta"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { teamCompetitionsQuery } from "../../../lib/tournament-api"
 import { useNow } from "../../../lib/use-now"
@@ -334,16 +334,7 @@ function Profile({ profile }: { profile: CommunityProfile }) {
   )
   return (
     <div className="cp-container pf-page">
-      <StreamHead
-        title={`${content.name} — AOV Stream`}
-        description={
-          pageSummary(plainReferences(content.biography ?? "")) ||
-          text(
-            `${content.name} (${kind}) trên AOV Stream: thông tin, thành tích và các giải Liên Quân Mobile.`,
-            `${content.name} (${kind}) on AOV Stream: profile, achievements and Arena of Valor tournaments.`,
-          )
-        }
-      />
+      <StreamHead {...profileMeta(profile, kind, text)} />
       <ProfileHead
         profile={withChannelPictures(profile, youtube.channel)}
         description={

@@ -122,6 +122,16 @@ export interface PatchLike {
   summary?: string | null
   description?: string | null
   effectiveAt?: string | null
+  /** When each market got the patch (ADR-038); the static pages read the day of the Vietnamese one. */
+  markets?: readonly PatchMarketLike[] | null
+}
+
+/** A market's release: an exact moment when the hour is known, else the day on the market's own calendar. */
+export interface PatchMarketLike {
+  region: string
+  timeZone?: string | null
+  effectiveAt?: string | null
+  effectiveOn?: string | null
 }
 
 export type WarehouseTab = (typeof WAREHOUSE_TABS)[number]
@@ -711,27 +721,85 @@ export function testServerMeta(locale: string): PageMeta {
   }
 }
 
+/**
+ * Patch notes are dated on the calendar of the Vietnamese market, whose players the Wiki writes for and whose day the
+ * app shows by default (ADR-038), so every reader and every crawler sees the same day.
+ */
+const PATCH_MARKET = { region: "VN", timeZone: "Asia/Ho_Chi_Minh" } as const
+const CALENDAR_DAY = /^\d{4}-\d{2}-\d{2}$/
+
+function dayInZone(moment: string, timeZone: string) {
+  const date = new Date(moment)
+  if (Number.isNaN(date.getTime())) return null
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(
+      date,
+    )
+  } catch {
+    return null
+  }
+}
+
+/**
+ * When a patch reached the Vietnamese market: the calendar day there, and the moment when the hour is known (else the
+ * same day). Older answers without markets fall back to the patch's own moment, read on the same calendar.
+ */
+export function patchRelease(patch: Pick<PatchLike, "markets" | "effectiveAt">): { day: string; at: string } | null {
+  const market = patch.markets?.find((candidate) => candidate.region === PATCH_MARKET.region)
+  if (market?.effectiveOn && CALENDAR_DAY.test(market.effectiveOn))
+    return { day: market.effectiveOn, at: market.effectiveOn }
+  const moment = market?.effectiveAt || patch.effectiveAt
+  if (!moment) return null
+  if (CALENDAR_DAY.test(moment)) return { day: moment, at: moment }
+  const day = dayInZone(moment, market?.timeZone || PATCH_MARKET.timeZone)
+  return day ? { day, at: moment } : null
+}
+
+/** A calendar day as readers write it: 10/12/2026 in Vietnamese, December 10, 2026 in English. */
+export function patchDayText(day: string, locale: string) {
+  const [year, month, date] = day.split("-")
+  const english = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
+  return pick(
+    locale,
+    `${date}/${month}/${year}`,
+    english.format(Date.UTC(Number(year), Number(month) - 1, Number(date))),
+  )
+}
+
+/** Titles that already carry their day, such as one ending in 30/10, keep their words: the day would only repeat. */
+const DATED =
+  /\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b|\b\d{1,2}[/-]\d{4}\b|\b(?:ngày|tháng)\s+\d{1,2}|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i
+export const namesDay = (text: string) => DATED.test(text)
+
 export function patchMeta(patch: PatchLike, locale: string): PageMeta {
-  const heading = plainText(patch.title) || patch.code
+  const named = plainText(patch.title) || patch.code
+  const release = patchRelease(patch)
+  const day = release && patchDayText(release.day, locale)
+  const heading = day && !namesDay(named) ? `${named} (${day})` : named
   const details = plainText(patch.summary) || plainText(patch.description)
   const path = `/updates/${encodeURIComponent(patch.code)}`
+  const fallback = day
+    ? pick(
+        locale,
+        `${named} — tướng, trang bị, phù hiệu, bảng ngọc và phụ trợ đã thay đổi.`,
+        `${named} — the heroes, equipment, enchantments, arcana and talents that changed.`,
+      )
+    : pick(
+        locale,
+        `Ghi chú cập nhật ${patch.code} của Liên Quân Mobile: tướng, trang bị, phù hiệu, bảng ngọc và phụ trợ đã thay đổi. ${heading}.`,
+        `Arena of Valor patch notes ${patch.code}: changed heroes, equipment, enchantments, arcana and talents. ${heading}.`,
+      )
+  const lead = day && pick(locale, `Cập nhật Liên Quân Mobile ngày ${day}: `, `Arena of Valor update of ${day}: `)
   return {
     title: titled(namesGame(heading) ? heading : `${heading} — ${gameName(locale)}`),
     heading,
-    description: clampDescription(
-      details ||
-        pick(
-          locale,
-          `Ghi chú cập nhật ${patch.code} của Liên Quân Mobile: tướng, trang bị, phù hiệu, bảng ngọc và phụ trợ đã thay đổi. ${heading}.`,
-          `Arena of Valor patch notes ${patch.code}: changed heroes, equipment, enchantments, arcana and talents. ${heading}.`,
-        ),
-    ),
+    description: clampDescription(`${lead || ""}${details || fallback}`),
     path,
     locale,
     contentLocale: patch.actualLocale ?? "vi-VN",
     type: "article",
     image: defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb("updates", locale), { name: heading, path }),
-    published: patch.effectiveAt,
+    published: release?.at ?? patch.effectiveAt,
   }
 }

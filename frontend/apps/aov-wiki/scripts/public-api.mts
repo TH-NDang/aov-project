@@ -52,20 +52,24 @@ const SKIN_PAGE_SIZE = 60
 
 /** Every skin of the library, with its hero, in the language of the reader. */
 export function readSkins<T>(read: Reader) {
-  return readPages<T>(read, "/skins", (body) => (body as { page: Slice<T> }).page, SKIN_PAGE_SIZE)
+  return readPages<T>(read, "/skins", (body) => (body as { page: Slice<T> }).page, { size: SKIN_PAGE_SIZE })
 }
 
-/** Every row of a list; `sliceOf` finds the page in an answer that carries more than the page (GET /heroes). */
+/**
+ * Every row of a list; `sliceOf` finds the page in an answer that carries more than the page (GET /heroes), and
+ * `params` narrows the list (the domain of a patch's changes).
+ */
 export async function readPages<T>(
   read: Reader,
   apiPath: string,
   sliceOf = (body: unknown) => body as Slice<T>,
-  size = PAGE_SIZE,
+  { size = PAGE_SIZE, params = {} }: { size?: number; params?: Record<string, string> } = {},
 ) {
   const items: T[] = []
   for (let page = 0; ; page++) {
     const slice = sliceOf(
       await read<unknown>(apiPath, {
+        ...params,
         page: String(page),
         size: String(size),
       }),

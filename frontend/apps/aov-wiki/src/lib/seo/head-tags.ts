@@ -11,12 +11,12 @@ export interface HeadTag {
 /**
  * The Wiki is served at the root of the origin, so this file also speaks for the apps beside it: Admin and the
  * identity provider stay out, while Stream stays open. /api/ and /media/ stay open too: Google renders pages with
- * JavaScript and treats a page whose data it may not fetch as empty. A build without a public address is not the
- * real site, so nothing of it should be crawled.
+ * JavaScript and treats a page whose data it may not fetch as empty. Stream writes its own sitemap under /stream/
+ * (ADR-062). A build without a public address is not the real site, so nothing of it should be crawled.
  */
 export function renderRobots(siteUrl: string | null) {
   return siteUrl
-    ? `User-agent: *\nAllow: /\nDisallow: /auth/\nDisallow: /admin/\nDisallow: /idp/\n\nSitemap: ${siteUrl}/sitemap.xml\n`
+    ? `User-agent: *\nAllow: /\nDisallow: /auth/\nDisallow: /admin/\nDisallow: /idp/\n\nSitemap: ${siteUrl}/sitemap.xml\nSitemap: ${siteUrl}/stream/sitemap.xml\n`
     : "User-agent: *\nDisallow: /\n"
 }
 
@@ -46,6 +46,13 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
   if (!siteUrl || meta.noindex) return null
   const canonical = `${siteUrl}${meta.path}`
   const organization = { "@id": `${siteUrl}/#organization` }
+  const publisher = {
+    "@type": "Organization",
+    ...organization,
+    name: SITE_NAME,
+    url: `${siteUrl}/`,
+    logo: absoluteUrl(LOGO_IMAGE, siteUrl),
+  }
   const graph: Record<string, unknown>[] = []
   if (meta.home)
     graph.push(
@@ -95,8 +102,9 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
       inLanguage: meta.locale,
       mainEntityOfPage: canonical,
       ...(image ? { image } : {}),
-      author: organization,
-      publisher: organization,
+      // Named in full: an article read on its own must say who wrote and published it, not only point elsewhere.
+      author: publisher,
+      publisher,
     })
   }
   if (!graph.length) return null

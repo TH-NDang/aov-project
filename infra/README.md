@@ -58,10 +58,11 @@ docker compose down -v
 
 ## Thứ tự khi khởi động
 
-`preflight` → `postgres` → `db-backup` → `keycloak`, `wiki-service`, `community-service` → `web-publish`, `wiki-prerender` →
-`reverse-proxy`. `redis` chạy trước `wiki-service`; tài khoản thử được tạo sau `keycloak`. `page-reader`, `image-reader` và
-`share-cards` chạy riêng, không service nào chờ chúng. `web-publish` đưa bản build của Stream
-và Admin vào volume `web-apps`, `wiki-prerender` đưa Wiki vào `wiki-site`; Caddy phục vụ hai volume đó.
+`preflight` → `postgres` → `db-backup` → `keycloak`, `wiki-service`, `community-service` → `web-publish`, `wiki-prerender`,
+`stream-prerender` → `reverse-proxy`. `redis` chạy trước `wiki-service`; tài khoản thử được tạo sau `keycloak`. `page-reader`,
+`image-reader` và `share-cards` chạy riêng, không service nào chờ chúng. `web-publish` đưa bản build của Admin vào volume
+`web-apps`, `stream-prerender` đưa Stream vào `web-apps/stream` (ADR-062), `wiki-prerender` đưa Wiki vào `wiki-site`; Caddy
+phục vụ hai volume đó.
 
 - **`preflight`** kiểm tra cấu hình R2 trên mọi origin: thiếu biến, còn giá trị mẫu, endpoint không phải HTTPS,
   `MEDIA_PUBLIC_BASE_URL` không kết thúc bằng `/assets`, bucket ảnh công khai trùng bucket riêng tư hoặc bucket tệp nguồn,
@@ -311,15 +312,34 @@ Kiểm tra sau khi chạy: địa chỉ của một tướng phải trả về �
 curl -s http://localhost:18080/hero/airi | grep -i "<title>"
 ```
 
+## Trang tĩnh của Stream
+
+Service một lần `stream-prerender` làm cho Stream việc `wiki-prerender` làm cho Wiki (ADR-062): một trang riêng cho mỗi giải đấu,
+đội, tuyển thủ, người làm giải và trang cộng đồng đã xuất bản, các trang danh sách chính, kèm `/stream/sitemap.xml` (robots.txt của
+Wiki trỏ tới nó). Nó chỉ đọc API công khai của `community-service`, không đăng nhập. Đây cũng là đường đưa bản build mới của Stream
+ra, nên nó chạy mỗi lần `docker compose up`, sau mỗi lần cập nhật có đổi frontend hoặc `community-service`, và cùng
+`aov-wiki-pages.timer`. Chạy tay sau khi xuất bản:
+
+```bash
+docker compose run --rm stream-prerender
+```
+
+Lỗi thì xử lý như Wiki: bản đang chạy giữ trang cũ, bản mới vẫn được đưa ra nhưng chưa có trang riêng; địa chỉ không có trang rơi
+về `/stream/200.html` có `noindex`. Trận đấu và ván đấu chưa có trang riêng. Kiểm tra sau khi chạy:
+
+```bash
+curl -s http://localhost:18080/stream/competitions | grep -i "<title>"
+```
+
 ## Cập nhật không gián đoạn
 
 Trên máy chủ, `scripts/deploy.sh` đưa stack lên một commit mới mà site không dừng (ADR-021, bổ sung 18/11/2026):
 
 - **Backend** (`wiki-service`, `community-service`): container mới chạy bên cạnh container cũ. Chỉ khi container mới healthy và trả
   lời được API, container cũ mới dừng sau khi trả nốt request đang chạy. Container mới hỏng thì bị xóa, bản cũ vẫn chạy.
-- **Frontend**: `web-publish` và `wiki-prerender` chép file mới vào volume trước (trang HTML sau cùng), xóa file cũ sau; file
-  bundle của các bản trước được giữ 7 ngày kể từ lúc bị thay, để tab đang mở không lỗi (ADR-021, bổ sung 09/12/2026). Caddy
-  không phải khởi động lại.
+- **Frontend**: `web-publish`, `wiki-prerender` và `stream-prerender` chép file mới vào volume trước (trang HTML sau cùng),
+  xóa file cũ sau; file bundle của các bản trước được giữ 7 ngày kể từ lúc bị thay, để tab đang mở không lỗi (ADR-021, bổ sung
+  09/12/2026). Caddy không phải khởi động lại.
 - **Caddyfile**: áp bằng `caddy reload`. Container Caddy chỉ thay khi `proxy/Dockerfile` đổi (dừng vài giây).
 - **Keycloak**: chỉ khởi động lại khi `keycloak/` hoặc theme đổi. Khoảng một phút không đăng nhập mới được; phiên đang có được giữ.
 - **Postgres**: chỉ khởi động lại khi image của nó trong `compose.yaml` đổi, sau backend và ngay trước Keycloak, để Keycloak
@@ -387,7 +407,7 @@ Ba timer systemd nữa chạy `scripts/scheduled.sh` giữa các lần cập nh�
 
 | Timer | Khi nào | Làm gì |
 |---|---|---|
-| `aov-wiki-pages.timer` | 15 phút một lần | `scheduled.sh pages`: chạy lại `wiki-prerender` trên bản đang chạy, để nội dung vừa xuất bản có trang riêng và có trong `sitemap.xml`. Lỗi thì site giữ trang cũ. Mỗi ngày một lần còn mở thử các link của trang [Link chính thức](../frontend/apps/aov-wiki/docs/official-links.md) |
+| `aov-wiki-pages.timer` | 15 phút một lần | `scheduled.sh pages`: chạy lại `wiki-prerender` rồi `stream-prerender` trên bản đang chạy, để nội dung vừa xuất bản có trang riêng và có trong `sitemap.xml`. Site nào lỗi thì giữ trang cũ. Mỗi ngày một lần còn mở thử các link của trang [Link chính thức](../frontend/apps/aov-wiki/docs/official-links.md) |
 | `aov-backup.timer` | 03:00 giờ Việt Nam mỗi ngày | `scheduled.sh backup`: `db-backup` với nhãn `daily`, `db-offsite` (khi có `OFFSITE_BUCKET`), rồi `media-backup` |
 | `aov-watch.timer` | 5 phút một lần | `scheduled.sh watch`: kiểm tra sức khỏe, gửi email khi có vấn đề và khi hết (xem [Cảnh báo qua email](#cảnh-báo-qua-email)) |
 
