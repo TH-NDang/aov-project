@@ -2730,4 +2730,5 @@ export const phrases: Phrases = {
   Camera: "鏡頭",
   " and ": "與",
   "Game names, images and data belong to Garena / Arena of Valor.": "遊戲名稱、圖片與資料屬於 Garena／傳說對決。",
+  "Support@@Hỗ trợ": "遊走",
 }
