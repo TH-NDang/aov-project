@@ -34,7 +34,7 @@ class PublishedRosterNamesMigrationIntegrationTest {
     @BeforeAll
     static void migrateGamesPublishedBeforeV067() throws SQLException {
         DATABASE.start();
-        flyway("65").migrate();
+        flyway("66").migrate();
         for (var tournament : new UUID[] {CUP, LEAGUE}) {
             record("tournament", tournament);
         }
