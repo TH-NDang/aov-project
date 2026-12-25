@@ -312,6 +312,7 @@ export const phrases: Phrases = {
     "Wiki baru saja diperbarui, atau jaringan terputus. Muat ulang halaman untuk melanjutkan.",
   "Reload the page": "Muat ulang halaman",
   Armory: "Gudang item",
+  "Armory@@Kho đồ": "Gudang",
   "Main navigation": "Navigasi utama",
   Search: "Cari",
   "Show fewer sections": "Tampilkan lebih sedikit bagian",

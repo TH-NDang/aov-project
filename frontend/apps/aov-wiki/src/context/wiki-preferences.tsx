@@ -5,7 +5,7 @@ import { PublicTimeZoneSelect } from "@aov/ui/components/public-time-zone-select
 import { WikiIcon } from "../components/wiki-icon"
 import { useWikiContext } from "./wiki-context"
 import { localeText, marketName } from "@aov/ui/lib/locale-text"
-import { WIKI_LOCALES } from "@aov/ui/lib/wiki-routes"
+import { isWikiLocale, WIKI_LOCALES } from "@aov/ui/lib/wiki-routes"
 
 const FLAGS = new Set(["VN", "US", "TH", "TW", "ID"])
 
@@ -37,7 +37,7 @@ export function WikiPreferenceControls() {
           <WikiIcon name="globe" size={16} />
           {t("Ngôn ngữ", "Language")}
         </span>
-        <LanguageSwitch />
+        <LanguageSelect />
       </div>
       <div className="wiki-preference-row">
         <span>
@@ -101,23 +101,27 @@ export function WikiPreferenceControls() {
   )
 }
 
-/** The languages side by side, the current one filled; each is named in itself. */
-function LanguageSwitch() {
+/** The languages, each named in itself, so readers find their own whichever one the page is in. */
+function LanguageSelect() {
   const { locale, setLocale } = useWikiContext()
-  const t = localeText(locale)
+  const title = localeText(locale)("Ngôn ngữ", "Language")
   return (
-    <div className="wiki-preference-segment" role="group" aria-label={t("Ngôn ngữ", "Language")}>
-      {WIKI_LOCALES.map((language) => (
-        <button
-          key={language.locale}
-          type="button"
-          lang={language.locale}
-          aria-pressed={language.locale === locale}
-          onClick={() => setLocale(language.locale)}
-        >
-          {language.name}
-        </button>
-      ))}
-    </div>
+    <Select
+      value={locale}
+      onValueChange={(next) => {
+        if (isWikiLocale(next)) setLocale(next)
+      }}
+    >
+      <SelectTrigger className="wiki-preference-mobile-select wiki-preference-time-zone-select" aria-label={title}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent drawerTitle={title}>
+        {WIKI_LOCALES.map((language) => (
+          <SelectItem key={language.locale} value={language.locale}>
+            <span lang={language.locale}>{language.name}</span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }
