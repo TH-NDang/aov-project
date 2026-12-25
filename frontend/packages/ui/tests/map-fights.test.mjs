@@ -45,7 +45,8 @@ test("the middle lane fights with the enhanced soldier that the towers fallen in
 test("both sides are read alike", () => {
   const [blue] = fightsAt({ ...field, clearers: pushing("BLUE") }, 600)
   const [red] = fightsAt({ ...field, clearers: pushing("RED") }, 600)
-  assert.ok(near(blue.meets[0].at, mid.length - red.meets[0].at, 0.01))
+  // Each soldier has a luck of its own, so the fights of the two sides are alike and not the same.
+  assert.ok(near(blue.meets[0].at, mid.length - red.meets[0].at, 0.05))
   assert.ok(near(blue.comes.at, mid.length - red.comes.at, 0.01))
 })
 

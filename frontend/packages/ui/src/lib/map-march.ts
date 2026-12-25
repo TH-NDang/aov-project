@@ -36,6 +36,8 @@ export interface Soldier {
   turn: number
   /** How much of it is there, from 0 to 1: it comes out of its base and falls in the fight. */
   shown: number
+  /** How much of its life it still has, from 0 to 1. */
+  left: number
   /** How far it has walked, for its steps, and whether it stands and fights. */
   stride: number
   fighting: boolean
@@ -122,6 +124,25 @@ const nearestTo = (at: number, foes: readonly Walker[], length: number) =>
     return best && best.off <= off ? best : { foe, off }
   }, null)
 
+/** Which way a point lies from another, in degrees from the way across the map. */
+const wayTo = (from: MapPoint, to: MapPoint) => (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI
+
+/** Where a soldier stands on the map, and which way the lane leads it. */
+function placeOf(lane: WaveLane, side: Side, { at, aside }: Walker) {
+  const { path } = lane.lane
+  const share = (side === "BLUE" ? at : lane.length - at) / lane.length
+  const here = alongPath(path, share)
+  const way = wayTo(here, alongPath(path, share + (side === "BLUE" ? 0.004 : -0.004)))
+  const across = ((way + 90) * Math.PI) / 180
+  return { x: here.x + Math.cos(across) * aside, y: here.y + Math.sin(across) * aside, way }
+}
+
+/** Whether a soldier stands within the ring that a tower or a base shoots in. */
+function inRing(lane: WaveLane, side: Side, walker: Walker, { x, y, reach }: LaneTower) {
+  const place = placeOf(lane, side, walker)
+  return Math.hypot(place.x - x, place.y - y) <= reach
+}
+
 /** Keeps the soldiers of a side from standing in one another, and brings those with room back to the middle. */
 function makeRoom(walkers: readonly Walker[], by: number) {
   const far = ASIDE * by
@@ -148,6 +169,11 @@ function advance(state: LaneState, lane: WaveLane, field: Battlefield, by: numbe
   const there = { BLUE: state.BLUE.filter(present), RED: state.RED.filter(present) }
   const front = (side: Side) => Math.max(0, ...there[side].map(({ at }) => at))
   const apart = lane.length - front("BLUE") - front("RED")
+  // Heroes who clear a lane stay out of the ring of the tower ahead of them.
+  const guarded = (walker: Walker, side: Side) => {
+    const guard = guardOf(lane, side, field.fallen)
+    return !!guard && inRing(lane, side, walker, guard)
+  }
   const standing = new Set([...there.BLUE, ...there.RED].filter(({ foe }) => foe != null))
   const steps: [Walker, number][] = []
   const hurt: [Walker, number][] = []
@@ -181,7 +207,7 @@ function advance(state: LaneState, lane: WaveLane, field: Battlefield, by: numbe
         }
       } else steps.push([walker, Math.max(0, Math.min(pace, free))])
       walker.fighting = walker.at > 0 && (!!foe || walker.at >= wall - reach - NUDGE)
-      if (clearer === enemy && apart < AROUND && walker.at > front(side) - AROUND)
+      if (clearer === enemy && apart < AROUND && walker.at > front(side) - AROUND && !guarded(walker, side))
         hurt.push([walker, clearedOf(walker.code, lane, state.time) * by])
     }
   }
@@ -207,8 +233,7 @@ function shoot(
 ) {
   const aim = state.aims[side]
   const guard = guardOf(lane, other(side), field.fallen)
-  const from = !guard ? Infinity : side === "BLUE" ? guard.covers[0] : lane.length - guard.covers[1]
-  const within = walkers.filter(({ at }) => at > from)
+  const within = guard ? walkers.filter((walker) => inRing(lane, side, walker, guard)) : []
   const first = within.reduce<Walker | null>((best, walker) => (best && best.at >= walker.at ? best : walker), null)
   const target = within.find(({ id }) => id === aim.foe) ?? first
   aim.foe = target?.id ?? null
@@ -283,19 +308,6 @@ export function marchTo(field: Battlefield, seconds: number, from?: Reckoned): R
   )
 }
 
-/** Which way a point lies from another, in degrees from the way across the map. */
-const wayTo = (from: MapPoint, to: MapPoint) => (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI
-
-/** Where a soldier stands on the map, and which way the lane leads it. */
-function placeOf(lane: WaveLane, side: Side, { at, aside }: Walker) {
-  const { path } = lane.lane
-  const share = (side === "BLUE" ? at : lane.length - at) / lane.length
-  const here = alongPath(path, share)
-  const way = wayTo(here, alongPath(path, share + (side === "BLUE" ? 0.004 : -0.004)))
-  const across = ((way + 90) * Math.PI) / 180
-  return { x: here.x + Math.cos(across) * aside, y: here.y + Math.sin(across) * aside, way }
-}
-
 /** The soldiers of a march in their places on the map; one that fights looks at its foe. */
 export const soldiersOf = (lanes: readonly WaveLane[], march: Reckoned): Soldier[] =>
   lanes.flatMap((lane) => {
@@ -316,6 +328,7 @@ export const soldiersOf = (lanes: readonly WaveLane[], march: Reckoned): Soldier
             y,
             turn: (foe ? wayTo({ x, y }, placeOf(lane, other(side), foe)) : way) - 90,
             shown,
+            left: Math.max(0, walker.left),
             stride: at,
             fighting: fighting && fell === 0,
             shotBy: lives(walker) ? shotBy : null,

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { marchTo, soldiersAt, soldiersOf } from "../src/lib/map-march.ts"
-import { MELEE, pressTower, steadyTime, waveLanes } from "../src/lib/map-waves.ts"
+import { departures, MELEE, pressTower, steadyTime, waveLanes } from "../src/lib/map-waves.ts"
 import { content, lanesLost } from "./fixtures/lanes-map.mjs"
 
 const lanes = waveLanes(content)
@@ -173,6 +173,60 @@ test("a tower shoots who has come within its reach, and nobody where the first e
     assert.deepEqual([side, shotBy.ref], ["BLUE", "outer.red-mid"])
     assert.ok(Math.hypot(x - shotBy.x, y - shotBy.y) < shotBy.reach + 1)
   }
+})
+
+test("a tower that stands again shoots nobody who is past its ring", () => {
+  const open = { ...field, fallen: outer, clearers: blueClears }
+  let march = marchTo(open, 620)
+  const past = soldiersOf([mid], march).filter(({ side, x, y }) => {
+    const { x: atX, y: atY, reach } = mid.towers.RED[0]
+    return side === "BLUE" && x > atX && Math.hypot(x - atX, y - atY) > reach
+  })
+  assert.ok(past.length > 0)
+  for (let seconds = 620; seconds < 640; seconds += 0.5) {
+    march = marchTo({ ...open, fallen: new Set() }, seconds, march)
+    for (const { x, y, shotBy } of soldiersOf([mid], march))
+      if (shotBy) assert.ok(Math.hypot(x - shotBy.x, y - shotBy.y) <= shotBy.reach + 0.01)
+  }
+})
+
+/** One wave of each side at the outer red tower, the blue one just before its ring: how many of each are left after it. */
+function siege(lane, clearers) {
+  const { code } = lane.lane
+  const on = { content, lanes: [lane], fallen: new Set(), clearers }
+  const [wave] = departures(content, 580, 1)
+  let march = marchTo(on, wave + 2)
+  const own = (side) => march.get(code)[side].filter(({ id }) => id.includes(`.${wave}.`))
+  const [blue, red] = [own("BLUE"), own("RED")]
+  const [tower] = lane.towers.RED
+  for (const [walkers, to] of [
+    [blue, tower.at - tower.reach - 1],
+    [red, lane.length - tower.at - 12],
+  ]) {
+    const first = Math.max(...walkers.map(({ at }) => at))
+    for (const walker of walkers) walker.at += to - first
+  }
+  Object.assign(march.get(code), { BLUE: blue, RED: red })
+  const alive = (side) => own(side).filter(({ left }) => left > 0).length
+  for (let seconds = wave + 2; seconds < wave + 28 && alive("BLUE") && alive("RED"); seconds += 0.25)
+    march = marchTo(on, seconds, march)
+  return [alive("BLUE"), alive("RED")]
+}
+
+test("a wave that comes under a tower loses against an even one that has the tower with it, pushed or not", () => {
+  for (const lane of lanes)
+    for (const clearers of [new Map(), new Map([[lane.lane.code, "BLUE"]])]) {
+      const [blue, red] = siege(lane, clearers)
+      assert.equal(blue, 0)
+      assert.ok(red > 0)
+    }
+})
+
+test("a soldier tells how much of its life is left, all of it until the first blow", () => {
+  assert.ok(soldiersAt(field, 25).every(({ left }) => left === 1))
+  const hit = soldiersAt(field, 40).map(({ left }) => left)
+  assert.ok(hit.every((left) => left >= 0 && left <= 1))
+  assert.ok(hit.some((left) => left > 0 && left < 1))
 })
 
 test("a march goes on from an earlier moment as if it had been reckoned at once", () => {
