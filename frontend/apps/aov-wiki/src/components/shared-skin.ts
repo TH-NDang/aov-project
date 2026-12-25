@@ -2,7 +2,7 @@ import type { SharedLink } from "@aov/ui/components/share-link"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { pageImage, sectionMeta, SITE_NAME, type PageMeta } from "../lib/seo/page-meta.ts"
 import type { SkinEntry } from "../lib/skin-api"
-import { releaseDateName } from "./release-names.ts"
+import { sharedReleaseName } from "../lib/skin-release.ts"
 
 /** What the link of a skin says of it; the public list of skins answers all of this. */
 export type SharedSkin = Pick<SkinEntry, "skinKey" | "name" | "heroName" | "badge" | "release" | "art" | "portrait">
@@ -21,7 +21,7 @@ export function skinMeta(skin: SharedSkin, locale: string): PageMeta {
   // Facebook shows one line of it, so what the title does not say comes first.
   const facts = [
     tier && `${text("Bậc", "Tier")}: ${tier}`,
-    skin.release && `${text("Ra mắt", "Released")}: ${releaseDateName(skin.release, text, locale)}`,
+    skin.release && `${text("Ra mắt", "Released")}: ${sharedReleaseName(skin.release, text, locale)}`,
     text(`Trang phục của ${skin.heroName} trong Liên Quân Mobile`, `A skin of ${skin.heroName} in Arena of Valor`),
   ].filter(Boolean)
   return {
