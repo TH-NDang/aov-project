@@ -96,6 +96,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [084](adr/ADR-084-wiki-ngon-ngu-thu-ba.md) | Wiki bằng tiếng Trung, tiếng Thái, tiếng Indonesia: sổ câu theo tiếng Anh cho mỗi ngôn ngữ, lint giữ sổ đủ câu; địa chỉ tiếng Anh dưới tiền tố riêng; trang chưa dịch không cho Google đọc; nội dung vào bằng tệp ở trang Dịch |
 | [085](adr/ADR-085-hinh-cu-cua-trang-bi.md) | Hình cũ của trang bị vẫn còn trong game: dữ liệu biên tập cạnh trang bị, thêm hay bỏ có hiệu lực ngay, đọc một lần ở `/items/old-icons`, Wiki hiện mục "Hình cũ" trong chi tiết; V131 |
 | [086](adr/ADR-086-chu-cua-che-do-choi-o-nhieu-ngon-ngu.md) | Chế độ chơi, cẩm nang Cờ Liên quân và bản đồ chiến trường ở mọi ngôn ngữ của Wiki: bản dịch nằm trong chính tài liệu theo câu tiếng Việt, sửa câu tiếng Việt là bản dịch cũ hết hiệu lực; API nhận `?locale=`; trang Dịch có loại "Chế độ chơi"; địa chỉ tiếng Anh lấy từ tên tiếng Anh |
+| [088](adr/ADR-088-trinh-long-tieng-video.md) | Đề xuất. Trình lồng tiếng video ở `dubbing/`: một lệnh, chạy trên máy hay máy chủ, không dính tới hai backend; tách giọng, ghi lời, dịch bằng Claude, tạo giọng tự chạy, sửa từng câu; giọng giống người nói phải có sự đồng ý |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.
