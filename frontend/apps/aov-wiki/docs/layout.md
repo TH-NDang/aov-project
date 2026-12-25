@@ -379,7 +379,7 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   Bảng ngọc có ô Màu và Chỉ số; ô Màu và Chỉ số mở bảng trượt của riêng nó. Bảng ngọc có ô ✕ ở cuối để bỏ mọi lựa
   chọn; Trang bị hiện chip các chỉ số đang lọc ngay dưới thanh, bấm chip nào bỏ chỉ số đó, nên các tab không đổi chỗ.
   Phù hiệu giữ hàng chip bốn hệ.
-- Chỉ đọc dữ liệu công khai từ bốn API `/items`, `/enchantments`, `/arcana`, `/spells`; phụ trợ cũ đọc thêm `/spells/archived`. Không gọi API admin, không đưa bản nháp vào danh mục. Mục chưa xuất bản có trạng thái trống rõ ràng.
+- Chỉ đọc dữ liệu công khai từ bốn API `/items`, `/enchantments`, `/arcana`, `/spells`; phụ trợ cũ đọc thêm `/spells/archived`. Mục game đã bỏ đọc từ `/{kho}/removed` (có bản đã bỏ), riêng trang bị bỏ trước bản cũ nhất của Wiki đọc thêm `/items/archived` (có câu nói bỏ năm nào), rồi cùng nằm trong nhóm gập "Trang bị cũ". Không gọi API admin, không đưa bản nháp vào danh mục. Mục chưa xuất bản có trạng thái trống rõ ràng.
 - Trang bị/phụ trợ chưa biết patch gốc có thể được xuất bản như dữ liệu nền chưa rõ patch khi nội dung đã đủ. Chi tiết hiển thị rõ trạng thái này, không ghi nhận thành thay đổi mới của mùa hiện tại. Bản cập nhật gắn patch thật được ưu tiên hơn dữ liệu nền; mục còn thiếu nội dung vẫn giữ nháp.
 - TanStack Query giữ cache danh mục 60 giây, metadata nhóm 5 phút, hủy request khi không còn dùng. Danh mục hiện nhỏ nên tải tiếp các trang 100 mục rồi lọc ở client. Dữ liệu đã tải vẫn giữ nếu cập nhật nền lỗi; có nút thử lại. Metadata ảnh có ngay trong map `media` của từng mục; ảnh byte tiếp tục tải lười qua URL phiên bản CDN.
 - Trang bị chỉ có sơ đồ cửa hàng như trong game, trên mọi màn hình (`item-board.tsx`); kiểu xem danh sách đã bỏ
@@ -558,7 +558,14 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
 - Tổng quan gồm giới thiệu, một câu nêu những gì Wiki chưa ghi nhận, nguồn, và khung nhỏ các thông tin còn lại (ngày
   ghi nhận, thời gian mở, phiên bản cẩm nang, ghi chú; nhóm, thời lượng, số người, tình trạng đã có trên banner) trên một tấm nền, hai cột
   trên wide, ô hai cột trên điện thoại. Luật chơi chia nhóm (tên nhóm chữ hoa nhỏ màu chữ mờ trên đường kẻ xám, gấp theo nhóm trên điện
-  thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề chữ sáng dưới một đường kẻ xám mờ dần, bấm để mở. Rồi tướng, vật phẩm riêng khi có.
+  thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề chữ sáng dưới một đường kẻ xám mờ dần, bấm để mở. Luật có hình minh họa đứng
+  thành lưới, hình trên chữ dưới; điện thoại một cột. Rồi vật phẩm riêng và tướng khi có.
+- Vật phẩm riêng (`ModeItems`, `mode-items.tsx`) là một khối cho mỗi danh sách của game, ví dụ "Phù hiệu". Từ 12 mục trở
+  lên có ô tìm và nút lọc theo cấp. Mỗi mục có biểu tượng trong vòng màu của cấp (xanh lá, xanh dương, vàng như viền thẻ
+  trong game), tên kèm cấp, rồi công dụng. Các nhóm (`ModeFold`, `mode-fold.tsx`) mở sẵn trên wide; trên điện thoại chỉ
+  nhóm đầu mở, các nhóm khác bấm mới mở, và đang tìm hoặc lọc thì mở hết.
+- Tướng của chế độ (`ModeHeroes`, `mode-heroes.tsx`) là lưới khuôn mặt chia theo phe, bấm là sang trang tướng; tướng có
+  ghi chú thì đứng thành dòng.
   Khối `Video` (`ModeVideos`) đứng ngay sau giới thiệu và lối vào bản đồ; chế độ có cẩm nang đặt nó sau phần tổng quan
   cẩm nang, trước luật chơi. Khối này xếp video giới thiệu trước rồi đến cách chơi (khác trang tướng), nên thẻ trên banner
   luôn là video đầu tiên khi mở khung xem. Chế độ ít dữ

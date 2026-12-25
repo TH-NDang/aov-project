@@ -2101,6 +2101,8 @@ kinds JSONB, translations JSONB (locale/text, tách khỏi gameplay), source_url
 Unique(owner_id,patch_variant_id); trigger từ chối UPDATE/DELETE. Projection đọc bổ sung các mốc nền
 và GAME_PATCH chưa phân loại từ revision; không ghi bản sao cho patch không thay đổi.
 REMOVED giữ snapshot quá khứ nhưng loại khỏi phân giải public từ patch đó; ADDED sau đó có thể khôi phục.
+V129 cho `patch_variant_id` của `item.item_patch_change_set` được trống, chỉ khi `kinds = ["REMOVED"]`: trang bị bị bỏ
+trước bản đầu tiên Wiki có (ADR-083), mỗi trang bị một lần trong một ruleset (unique một phần `item_undated_removal`).
 Query tổng hợp chỉ qua public contract CatalogChangeProvider; không truy cập bảng của module khác.
 V027 tạo hero.hero_patch_assessment, PK change_set_id, kind, version và actor/thời điểm cập nhật.
 Đánh giá tổng thể là metadata biên tập có optimistic version và audit, độc lập các typed immutable events.
@@ -2323,6 +2325,7 @@ patch_variant_id IS NOT NULL` cho trang patch.
 Migration V108 (09/12/2026) thêm loại `GAME_MODE` vào `subject_video_subject_kind_check`: `subject_id` là
 `gamemode.game_mode.id`, `subject_key` null, `patch_variant_id` null. Module `gamemode` xác nhận chế độ khi ghi.
 V109 thêm sẵn các video giới thiệu, hướng dẫn chế độ chơi đã chọn từ kênh chính thức và nhà sáng tạo (bỏ qua dòng đã có).
+V127 (25/12/2026) thêm 54 video nữa cho 23 chế độ theo cùng cách, trong đó 7 chế độ trước đó chưa có video nào.
 
 ## Chế độ chơi và Cờ Liên quân — V057 (ADR-023)
 

@@ -14,15 +14,20 @@ const SHAPES: Record<string, string> = {
 
 export const isTier = (tier: string | null | undefined): tier is string => !!tier && tier in SHAPES
 
-/** The emblem of a tournament's tier. `label` names it for readers who do not see it. Unknown tiers draw nothing. */
+/**
+ * The emblem of a tournament's tier. `label` names it for readers who do not see it, and in the browser's own tip unless
+ * the page shows a card of its own there (`tip`). Unknown tiers draw nothing.
+ */
 export function TierEmblem({
   tier,
   size = 22,
   label,
+  tip = true,
 }: {
   tier: string | null | undefined
   size?: number
   label: string
+  tip?: boolean
 }) {
   if (!isTier(tier)) return null
   return (
@@ -32,7 +37,7 @@ export function TierEmblem({
       style={{ width: size, height: size, fontSize: size * 0.48 }}
       role="img"
       aria-label={label}
-      title={label}
+      title={tip ? label : undefined}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d={SHAPES[tier]} />
