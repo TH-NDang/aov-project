@@ -12,7 +12,7 @@ export const isVietnameseLocale = (locale: string | null | undefined) => !locale
 /**
  * The words of a locale: `localeText("en-US")(vietnamese, english)` gives the English words. Apps and shared
  * components call this instead of writing the same vi/en test again. Any other language reads its phrasebook, which
- * finds the words by the English phrase, and shows the English where the book has none (ADR-083).
+ * finds the words by the English phrase, and shows the English where the book has none (ADR-084).
  */
 export function localeText(locale: string | null | undefined): LocaleText {
   if (isVietnameseLocale(locale)) return (vietnamese) => vietnamese

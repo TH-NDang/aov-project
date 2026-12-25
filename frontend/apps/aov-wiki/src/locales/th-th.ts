@@ -1,6 +1,6 @@
 import type { Phrases } from "@aov/ui/lib/phrasebook"
 
-/** The interface words in Thai, by their English (ADR-083). Game terms follow the names the Thai game (RoV) itself uses. */
+/** The interface words in Thai, by their English (ADR-084). Game terms follow the names the Thai game (RoV) itself uses. */
 export const phrases: Phrases = {
   Build: "บิลด์",
   Items: "ไอเทม",
@@ -2760,4 +2760,8 @@ export const phrases: Phrases = {
   " and ": " และ ",
   "Game names, images and data belong to Garena / Arena of Valor.": "ชื่อ ภาพ และข้อมูลของเกมเป็นของ Garena / RoV",
   "Support@@Hỗ trợ": "ซัพพอร์ต",
+  "Nothing matches. Try other words or clear the tier.": "ไม่พบรายการที่ตรงกัน ลองใช้คำอื่นหรือล้างระดับที่เลือก",
+  Intermediate: "ขั้นกลาง",
+  Advanced: "ขั้นสูง",
+  "Basic@@Sơ cấp": "ขั้นต้น",
 }

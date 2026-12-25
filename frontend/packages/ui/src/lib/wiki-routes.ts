@@ -23,7 +23,7 @@ export interface WikiLanguage {
   hreflang: string
   /**
    * The language its section words and slugs are written in. Every language beyond Vietnamese and English reads the
-   * English addresses under its own prefix (ADR-083): slugs have no letters outside ASCII (ADR-039), and names in the
+   * English addresses under its own prefix (ADR-084): slugs have no letters outside ASCII (ADR-039), and names in the
    * Indonesian game are the English ones.
    */
   addresses: AddressLocale

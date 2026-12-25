@@ -1,6 +1,6 @@
 import type { Phrases } from "@aov/ui/lib/phrasebook"
 
-/** The interface words in Taiwan's Chinese, by their English (ADR-083). Game terms follow the names the game itself uses there. */
+/** The interface words in Taiwan's Chinese, by their English (ADR-084). Game terms follow the names the game itself uses there. */
 export const phrases: Phrases = {
   Build: "套裝",
   Items: "裝備",
@@ -2731,4 +2731,8 @@ export const phrases: Phrases = {
   " and ": "與",
   "Game names, images and data belong to Garena / Arena of Valor.": "遊戲名稱、圖片與資料屬於 Garena／傳說對決。",
   "Support@@Hỗ trợ": "遊走",
+  "Nothing matches. Try other words or clear the tier.": "沒有符合的項目。請換個關鍵字，或取消選擇的等級。",
+  Intermediate: "中級",
+  Advanced: "高級",
+  "Basic@@Sơ cấp": "初級",
 }

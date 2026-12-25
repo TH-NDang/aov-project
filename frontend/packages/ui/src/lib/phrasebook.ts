@@ -1,6 +1,6 @@
 /**
  * The interface words of the languages the code does not write: every phrase stands in the code in Vietnamese and
- * English, and a phrasebook gives its words in one more language, by the English phrase (ADR-083).
+ * English, and a phrasebook gives its words in one more language, by the English phrase (ADR-084).
  *
  * A phrase with values in it is written once, with `{0}`, `{1}` in the order the English names them:
  * `"{0} of {1} heroes": "{1} 位英雄中的 {0} 位"`. Two uses of one English phrase that need different words are told apart

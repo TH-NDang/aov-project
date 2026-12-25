@@ -1,6 +1,6 @@
 import type { Phrases } from "@aov/ui/lib/phrasebook"
 
-/** The interface words in Indonesian, by their English (ADR-083). Game terms stay English where the Indonesian game leaves them so. */
+/** The interface words in Indonesian, by their English (ADR-084). Game terms stay English where the Indonesian game leaves them so. */
 export const phrases: Phrases = {
   Build: "Build",
   Items: "Item",
@@ -2791,4 +2791,8 @@ export const phrases: Phrases = {
   "Game names, images and data belong to Garena / Arena of Valor.":
     "Nama, gambar, dan data game adalah milik Garena / Arena of Valor.",
   "Support@@Hỗ trợ": "Support",
+  "Nothing matches. Try other words or clear the tier.":
+    "Tidak ada yang cocok. Coba kata lain atau hapus pilihan tingkat.",
+  Intermediate: "Menengah",
+  Advanced: "Lanjutan",
 }

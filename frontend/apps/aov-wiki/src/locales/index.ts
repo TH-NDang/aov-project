@@ -1,7 +1,7 @@
 import { registerPhrases, type Phrases } from "@aov/ui/lib/phrasebook"
 import type { WikiLocale } from "@aov/ui/lib/wiki-routes"
 
-/** The interface words of each language the code does not write itself (ADR-083), each in a file of its own. */
+/** The interface words of each language the code does not write itself (ADR-084), each in a file of its own. */
 const BOOKS: Partial<Record<WikiLocale, () => Promise<{ phrases: Phrases }>>> = {
   "zh-TW": () => import("./zh-tw.ts"),
   "th-TH": () => import("./th-th.ts"),

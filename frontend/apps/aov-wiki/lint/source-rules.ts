@@ -141,7 +141,7 @@ const rules: Rule[] = [
   },
   {
     name: "each language's book has every phrase of the Wiki",
-    hint: "Write the phrase in src/locales/<language>.ts by its English, keeping its {0} and {1} (ADR-083).",
+    hint: "Write the phrase in src/locales/<language>.ts by its English, keeping its {0} and {1} (ADR-084).",
     files: books,
     offenders: (_, path) => problems.get(path) ?? [],
   },

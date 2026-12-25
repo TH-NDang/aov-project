@@ -1,4 +1,4 @@
-// The English phrases a phrasebook needs (ADR-083): everything the reader-facing code says through `text(vi, en)`, in
+// The English phrases a phrasebook needs (ADR-084): everything the reader-facing code says through `text(vi, en)`, in
 // the form the book has it, with `{0}`, `{1}` for the values. A phrase that chooses between forms, such as "1 hero" and
 // "{0} heroes", gives one key for each.
 import { existsSync, readFileSync, statSync } from "node:fs"

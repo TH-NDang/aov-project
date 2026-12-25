@@ -1,4 +1,4 @@
-# ADR-083 — Wiki bằng tiếng Trung, tiếng Thái và tiếng Indonesia
+# ADR-084 — Wiki bằng tiếng Trung, tiếng Thái và tiếng Indonesia
 
 **Trạng thái:** Chấp nhận  
 **Ngày:** 2026-12-25

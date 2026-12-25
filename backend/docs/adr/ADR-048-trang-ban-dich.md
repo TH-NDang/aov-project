@@ -18,7 +18,7 @@ lớn nằm trong code. Lúc đó có hai loại chữ:
 ## Quyết định
 
 - **Giữ chữ giao diện cạnh nhau trong code**, không chuyển sang tệp dịch kiểu khóa (`t("hero.title")`). Người sửa thấy hai
-  ngôn ngữ cùng chỗ; không có khóa nào bị bỏ quên. Ngôn ngữ thứ ba có sổ câu riêng (ADR-083).
+  ngôn ngữ cùng chỗ; không có khóa nào bị bỏ quên. Ngôn ngữ thứ ba có sổ câu riêng (ADR-084).
 - **Một bộ đọc dùng chung** `frontend/packages/ui/lint/ui-text.ts` (TypeScript compiler API) tìm mọi cụm tiếng Việt của một
   tệp và tiếng Anh đặt cạnh nó, hoặc không có. Nó hiểu các kiểu cặp ở trên, phần giữ chỗ (`{count}`), tiếng Anh chọn theo
   số (`count === 1 ? … : …`), tiếng Anh trích một tên tiếng Việt trong `text()` hay `{ vi, en }`. Nó bỏ qua chữ dùng để so

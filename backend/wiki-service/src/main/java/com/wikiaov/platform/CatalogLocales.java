@@ -27,7 +27,7 @@ public final class CatalogLocales {
 
     /**
      * The languages a reader can ask the catalog in. Those beyond {@link #WIKI_LOCALES} have no slugs of their own: the
-     * Wiki writes their addresses with the English ones (ADR-083).
+     * Wiki writes their addresses with the English ones (ADR-084).
      */
     public static final List<String> READER_LOCALES = List.of(DEFAULT, ENGLISH, "zh-TW", "th-TH", "id-ID");
 

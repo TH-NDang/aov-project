@@ -563,7 +563,7 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   // A retired talent stays readable, and appears once even when both lists return it.
   assert.ok(await exists(path.join(distDir, "vi", "kho", "phu-tro", "cam-tru", "index.html")))
   // A language with no slugs of its own has the English addresses under its prefix, and stays out of search results
-  // until its own text is there (ADR-083).
+  // until its own text is there (ADR-084).
   const taiwanese = await readFile(path.join(distDir, "zh-tw", "hero", "airi", "index.html"), "utf8")
   assert.match(taiwanese, /<html lang="zh-TW"/)
   assert.match(taiwanese, /name="robots" content="noindex/)
