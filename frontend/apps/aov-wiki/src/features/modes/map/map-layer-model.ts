@@ -199,3 +199,6 @@ export function countLayers(
   }
   return counts
 }
+
+/** What comes at a mark of the match, in the words of its notes. */
+export const labelsOf = (moment: TempoMoment) => moment.callouts.map(({ label }) => label).join(", ")

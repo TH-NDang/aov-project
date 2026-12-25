@@ -1,10 +1,11 @@
 /*
- * The eyes a reader has planted on the board (map-statues.tsx): a pin in the colour of its side, its point on the ground
+ * The heroes a reader has put on the board (map-statues.tsx): a pin in the colour of its side, its point on the ground
  * and a small round face in its head. Each starts at the board's top left corner and is moved to its place like the
  * markers.
  */
 .wiki-map-statue {
   --edge: var(--blue);
+  --foe: var(--red);
   --head: calc(var(--marker) * 1.15);
   position: absolute;
   z-index: 5;
@@ -23,6 +24,7 @@
 }
 .wiki-map-statue[data-statue="RED"] {
   --edge: var(--red);
+  --foe: var(--blue);
 }
 /* The spot it stands on, seen from the side. */
 .wiki-map-statue::before {
@@ -72,17 +74,48 @@
   z-index: 6;
   cursor: grabbing;
 }
-/* The other side does not see this one. */
-.wiki-map-statue[data-unseen] > i {
-  border: 1.5px dashed var(--edge);
-  background: #10151f;
+/* The enemy sees it there: a ring in the enemy's colour beats round it, and a word says so. */
+.wiki-map-statue > em {
+  font: 700 0.75rem/1rem var(--wiki-font-reading);
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  display: none;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--foe);
+  color: #10151f;
+  white-space: nowrap;
+  translate: -50% 0;
 }
-.wiki-map-statue[data-unseen] > span {
-  background: none;
-  color: var(--edge);
+.wiki-map-statue[data-cover="seen"] > em {
+  display: block;
 }
-.wiki-map-statue[data-unseen] img {
-  opacity: 0.6;
+.wiki-map-statue[data-cover="seen"] > i {
+  box-shadow: 0 0 0 2.5px var(--foe);
+}
+.wiki-map-statue[data-cover="seen"] > i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2.5px var(--foe);
+  animation: wiki-map-statue-seen 1.4s ease-out infinite;
+}
+@keyframes wiki-map-statue-seen {
+  to {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+/* In a bush where the enemy has nobody. */
+.wiki-map-statue[data-cover="hidden"] :is(i, span) {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-map-statue[data-cover="seen"] > i::after {
+    animation: none;
+  }
 }
 .wiki-map-statue:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);

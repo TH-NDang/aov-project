@@ -69,11 +69,7 @@
 }
 @media (max-width: 899.98px) {
   .wiki-map-help-open {
-    position: absolute;
-    z-index: 5;
-    top: 12px;
-    right: 12px;
-    background: rgb(13 17 24 / 0.78);
+    width: 44px;
   }
   .wiki-map-help > div {
     min-height: 40px;

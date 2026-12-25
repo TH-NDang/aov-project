@@ -15,7 +15,7 @@ import {
 } from "../src/features/modes/map/map-formation.ts"
 
 const NOTHING: Written = { sight: null, blue: null, red: null, note: null }
-const EMPTY: Formation = { view: null, statues: [], note: "" }
+const EMPTY: Formation = { fog: false, statues: [], note: "" }
 const places = [
   { x: 10, y: 20 },
   { x: 30, y: 40 },
@@ -23,7 +23,7 @@ const places = [
 
 test("a formation comes back from the address as it was written", () => {
   const formation: Formation = {
-    view: "RED",
+    fog: true,
     statues: [
       { hero: "dieu-thuyen", side: "BLUE", x: 12.3, y: 4 },
       { hero: "max", side: "BLUE", x: 0, y: 100 },
@@ -44,26 +44,23 @@ test("an address without a formation has none, and none leaves the address clean
 
 test("what somebody has bent in the address is left out", () => {
   const read = readFormation({
-    sight: "green",
+    sight: null,
     blue: "max*a*3*<b>*1*2*moren*9999*-5*helen*1",
     red: "",
     note: "x".repeat(900),
   })
-  assert.equal(read.view, null)
   assert.deepEqual(read.statues, [{ hero: "moren", side: "BLUE", x: 100, y: 0 }])
   assert.equal(read.note.length, NOTE)
 })
 
-test("the sight of both sides is asked for by its own word", () => {
-  const both: Formation = { ...EMPTY, view: "BOTH" }
-  assert.equal(writeFormation(both).sight, "both")
-  assert.equal(readFormation(writeFormation(both)).view, "BOTH")
+test("a link to the sight of one side, from when there was one, opens with the fog", () => {
+  for (const sight of ["blue", "red", "both"]) assert.equal(readFormation({ ...NOTHING, sight }).fog, true)
 })
 
-test("an eye is planted without a hero and shows the sight of its side", () => {
+test("a hero is put down without a name and leaves the fog as it is", () => {
   const one = planted(EMPTY, "RED", { x: 10, y: 120 })
-  assert.deepEqual(one, { view: "RED", statues: [{ hero: null, side: "RED", x: 10, y: 100 }], note: "" })
-  assert.equal(planted({ ...one, view: "BLUE" }, "RED", places[1]!).view, "BLUE")
+  assert.deepEqual(one, { fog: false, statues: [{ hero: null, side: "RED", x: 10, y: 100 }], note: "" })
+  assert.equal(planted({ ...one, fog: true }, "RED", places[1]!).fog, true)
 })
 
 test("a side has no more eyes than a team, and the other still has its own", () => {

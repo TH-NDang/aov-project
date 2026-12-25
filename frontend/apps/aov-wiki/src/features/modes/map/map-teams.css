@@ -1,0 +1,182 @@
+/*
+ * The heroes a reader can put on the map (map-teams.tsx), over the foot of the board: what to do next over the five places
+ * of each side, small rounds with a cross to take one off, and a note. On a phone it is part of the page under the board.
+ */
+.wiki-map-teams {
+  position: absolute;
+  z-index: 6;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 10px 20px;
+  align-items: center;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--aov-line-strong);
+  border-radius: 12px 12px 0 0;
+  background: var(--aov-surface);
+  color: var(--aov-text);
+  cursor: auto;
+}
+.wiki-map-teams p {
+  font: var(--wiki-type-meta);
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-map-teams p[data-asked] {
+  color: var(--aov-text);
+  animation: wiki-map-teams-asked 1.2s ease-out;
+}
+@keyframes wiki-map-teams-asked {
+  from {
+    color: var(--aov-accent);
+  }
+}
+.wiki-map-team {
+  --edge: var(--aov-wiki-info);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.wiki-map-team[data-side="RED"] {
+  --edge: var(--aov-wiki-danger);
+}
+.wiki-map-team .wiki-map-team-side {
+  font: 600 0.8125rem/1 var(--wiki-font-reading);
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--edge);
+}
+.wiki-map-team .wiki-map-team-side:hover {
+  background: var(--aov-raised);
+}
+/* The side the next press on the map is for. */
+.wiki-map-team .wiki-map-team-side[aria-pressed="true"] {
+  border-color: var(--aov-accent);
+}
+.wiki-map-team ul {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-map-team li {
+  position: relative;
+}
+.wiki-map-team button {
+  display: grid;
+  padding: 0;
+  place-items: center;
+  cursor: pointer;
+}
+.wiki-map-team button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-map-team-hero {
+  display: block;
+}
+.wiki-map-team-hero > button,
+.wiki-map-team .wiki-map-team-free {
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+  background: #10151f;
+  color: var(--aov-text);
+}
+.wiki-map-team-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-map-team .wiki-map-team-free {
+  border: 1.5px dashed color-mix(in srgb, var(--edge) 70%, transparent);
+  background: none;
+  color: var(--aov-text-soft);
+}
+.wiki-map-team .wiki-map-team-free:disabled {
+  border-color: color-mix(in srgb, var(--edge) 32%, transparent);
+  cursor: default;
+}
+.wiki-map-team .wiki-map-team-free:enabled:hover {
+  border-color: var(--edge);
+  color: var(--aov-text);
+}
+.wiki-map-team .wiki-map-team-off {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 50%;
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+}
+/* What takes a press around it is larger than the cross. */
+.wiki-map-team .wiki-map-team-off::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px -2px -2px;
+}
+.wiki-map-team .wiki-map-team-off:hover {
+  color: var(--aov-text);
+}
+.wiki-map-teams input {
+  font: 400 0.875rem/1.25rem var(--wiki-font-reading);
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--aov-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--aov-text);
+}
+.wiki-map-teams input::placeholder {
+  color: var(--aov-muted);
+}
+.wiki-map-teams input:focus-visible {
+  border-color: var(--wiki-edge-bright);
+  outline: none;
+}
+@media (max-width: 899.98px) {
+  .wiki-map-teams {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 8px;
+    border-radius: 0;
+  }
+  .wiki-map-team {
+    justify-content: space-between;
+  }
+  .wiki-map-team .wiki-map-team-side {
+    min-width: 52px;
+    min-height: 40px;
+  }
+  .wiki-map-team ul {
+    gap: 12px;
+  }
+  .wiki-map-team-hero > button,
+  .wiki-map-team .wiki-map-team-free {
+    width: 40px;
+    height: 40px;
+  }
+  /* A phone's keyboard zooms the page into a field with smaller letters. */
+  .wiki-map-teams input {
+    height: 44px;
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-map-teams p[data-asked] {
+    animation: none;
+  }
+}

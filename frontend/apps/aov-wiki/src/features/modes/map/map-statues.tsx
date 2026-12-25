@@ -2,13 +2,14 @@ import { useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from "
 import { SIDE_NAMES, type MapPoint, type Side } from "@aov/ui/lib/battle-map"
 import type { Statue } from "@aov/ui/lib/map-sight"
 import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
+import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiImage } from "../../../components/wiki-image"
 import { useWikiText } from "../../../context/wiki-context"
 import type { HeroListItem } from "../../../lib/hero-api"
 import { placed } from "./map-names"
 import "./map-statues.css"
 
-/** The heroes by their codes, for the names and pictures of the eyes. */
+/** The heroes by their codes, for the names and pictures of those on the map. */
 export type HeroesByCode = ReadonlyMap<string, HeroListItem>
 
 /** How far a key moves a pin, in pixels of the board. */
@@ -22,25 +23,16 @@ const STEPS: Partial<Record<string, MapPoint>> = {
 /** How far a press may slip before it is a drag, in pixels. */
 const SLIP = 4
 
-export function EyeIcon({ size }: { size: number }) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  )
-}
-
-/** Who watches from an eye: the face of its hero, else the eye itself. */
+/** Who stands there: the face of the hero, else the sign for one still to be chosen. */
 export function StatueFace({ statue, heroes, width }: { statue: Statue; heroes: HeroesByCode; width: number }) {
-  if (!statue.hero) return <EyeIcon size={Math.round(width * 0.7)} />
+  if (!statue.hero) return <WikiIcon name="hero" size={Math.round(width * 0.66)} />
   const hero = heroes.get(statue.hero)
   const face = (hero?.head ?? hero?.portrait)?.currentVersion
   if (!face?.url) return (hero?.name ?? statue.hero).charAt(0)
   return <WikiImage src={face.url} focus={face.focalPoint} frameWidth={width} alt="" draggable={false} />
 }
 
-/** What an eye is called: its hero, else its number in the team. */
+/** What one is called: its hero, else its number in the team. */
 export function useStatueName(statues: readonly Statue[], heroes: HeroesByCode) {
   const text = useWikiText()
   const nth = (statue: Statue) => statues.filter(({ side }) => side === statue.side).indexOf(statue) + 1
@@ -48,13 +40,14 @@ export function useStatueName(statues: readonly Statue[], heroes: HeroesByCode) 
   return (statue: Statue) => {
     if (statue.hero) return heroes.get(statue.hero)?.name ?? statue.hero
     const [vi, en] = colour(statue.side)
-    return text(`Mắt ${vi} ${nth(statue)}`, `${en} eye ${nth(statue)}`)
+    return text(`Tướng ${vi} ${nth(statue)}`, `${en} hero ${nth(statue)}`)
   }
 }
 
 /**
- * The eyes the reader has planted, each a pin in the colour of its side whose point stands on the ground. A press opens
- * the heroes to give it one. It is dragged to another place, beside the wall when that lies in one, or moved with the
+ * The heroes the reader has put on the map, each a pin in the colour of its side whose point stands on the ground. It
+ * says when the enemy sees it there, and is faint in a bush that hides it (use-sight.ts). A press opens the heroes to
+ * choose who it is. It is dragged to another place, beside the wall when that lies in one, or moved with the
  * arrow keys; while it is carried only the board hears of it.
  */
 export function MapStatues({
@@ -76,7 +69,7 @@ export function MapStatues({
   free: (place: MapPoint) => MapPoint
   /** All of them with the one that is carried where it is by now. */
   onCarry: (statues: readonly Statue[]) => void
-  /** Moves the eye at an index of the list, or takes it off without a place. */
+  /** Moves the one at an index of the list, or takes it off without a place. */
   onMove: (index: number, to: MapPoint | null) => void
   onHero: (index: number, hero: string) => void
 }) {
@@ -132,7 +125,7 @@ export function MapStatues({
     return (
       <HeroQuickSwitch
         key={index}
-        label={text("Gán tướng", "Assign a hero")}
+        label={text("Chọn tướng", "Pick a hero")}
         currentHeroId={statue.hero ? heroes.get(statue.hero)?.id : undefined}
         onHero={(hero) => onHero(index, hero)}
         trigger={
@@ -141,7 +134,10 @@ export function MapStatues({
             className="wiki-map-statue"
             data-statue={statue.side}
             data-holds=""
-            aria-label={text(`${name}. Bấm để gán tướng, kéo để đổi chỗ`, `${name}. Press for a hero, drag to move`)}
+            aria-label={text(
+              `${name}. Bấm để chọn tướng, kéo để đổi chỗ`,
+              `${name}. Press to pick the hero, drag to move`,
+            )}
             onPointerDown={(event) => lift(event, statue)}
             onPointerMove={(event) => carry(event, statue)}
             onPointerUp={(event) => drop(event, index)}
@@ -154,6 +150,7 @@ export function MapStatues({
             <span>
               <StatueFace statue={statue} heroes={heroes} width={24} />
             </span>
+            <em>{text("Bị lộ", "Seen")}</em>
           </button>
         }
       />

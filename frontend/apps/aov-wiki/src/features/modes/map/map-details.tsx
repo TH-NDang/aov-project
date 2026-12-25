@@ -67,7 +67,7 @@ export function MapDetails({
   onPick: Pick
   /** Set where the frame around the text has no way of its own to close it. */
   onClose?: () => void
-  /** What can be done with the place on the board, under its facts. */
+  /** What can be done with the place on the board, before all that is said of it. */
   action?: ReactNode
 }) {
   const reference =
@@ -164,6 +164,7 @@ function ObjectDetails({
       />
       {!many && forms}
       <Body>
+        {action}
         {many && forms}
         <Facts facts={facts} />
         {pictures.length > 0 && (
@@ -173,7 +174,6 @@ function ObjectDetails({
             ))}
           </figure>
         )}
-        {action}
         <Sections sections={[{ title: null, body: notes.filter(Boolean).join("\n") }, ...sections]} />
       </Body>
     </>

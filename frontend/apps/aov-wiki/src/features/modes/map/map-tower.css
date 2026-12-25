@@ -1,0 +1,54 @@
+/* How a tower does (map-tower.tsx), first thing in its card: its life over a bar in the colour of its side, and what breaks it. */
+.wiki-map-tower {
+  --edge: var(--aov-wiki-info);
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.wiki-map-tower[data-side="RED"] {
+  --edge: var(--aov-wiki-danger);
+}
+.wiki-map-tower-life {
+  font: var(--wiki-type-meta);
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 8px;
+  align-items: baseline;
+  color: var(--aov-text-soft);
+}
+.wiki-map-tower-life strong {
+  color: var(--aov-text);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.wiki-map-tower-life i {
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: linear-gradient(var(--edge) 0 0) 0 / calc(var(--life) * 100%) 100% no-repeat var(--aov-line);
+}
+.wiki-map-tower button {
+  font: var(--wiki-type-category);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wiki-map-tower button:hover {
+  background: color-mix(in srgb, var(--aov-text) 12%, var(--aov-raised));
+}
+.wiki-map-tower button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}

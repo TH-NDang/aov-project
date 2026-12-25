@@ -23,7 +23,8 @@ import {
 import type { SettledGround } from "@aov/ui/lib/map-grounds"
 import type { PatrolWay } from "@aov/ui/lib/map-patrol"
 import type { LitWay, Role } from "@aov/ui/lib/map-roles"
-import { CELLS, PAST, type Statue, type Watch } from "@aov/ui/lib/map-sight"
+import type { Besieged, Soldier } from "@aov/ui/lib/map-march"
+import { CELLS, PAST, type Watch } from "@aov/ui/lib/map-sight"
 import type { LaneTower } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
 import { MapGround } from "./map-ground"
@@ -109,6 +110,7 @@ export function MapBoard({
   selected,
   onPick,
   onThing,
+  onSiege,
   onGround,
   onPlant,
   highlightArea = null,
@@ -129,8 +131,8 @@ export function MapBoard({
   callouts = NONE,
   dimmed,
   glow = null,
-  watch = null,
-  statues = NONE,
+  watch,
+  fog,
   heroes,
   free,
   onStatue,
@@ -154,11 +156,13 @@ export function MapBoard({
   march: March
   selected: string | null
   onPick: (ref: string) => void
-  /** A press on a soldier or a bush, with where it stood. */
-  onThing: (code: string, place: MapPoint) => void
+  /** A press on a soldier or a bush, with where it stood and the lane a soldier walks. */
+  onThing: (code: string, place: MapPoint, lane?: string) => void
+  /** Hears of the towers under attack with every picture of the soldiers. */
+  onSiege: (besieged: readonly Besieged[]) => void
   /** A press on the ground beside every place. */
   onGround: () => void
-  /** While the reader plants eyes every press on the map is a place for one, whatever stands there. */
+  /** While the reader puts heroes on the map every press on it is a place for one, whatever stands there. */
   onPlant?: (place: MapPoint) => void
   highlightArea?: MapArea | null
   highlightLane?: MapLane | null
@@ -192,10 +196,10 @@ export function MapBoard({
   dimmed?: ReadonlySet<string>
   /** What a list entry under the pointer names, every place of which is lit. */
   glow?: string | null
-  /** The side whose sight the board shows, with the rest of the map in the dark. */
-  watch?: Watch | null
-  /** The eyes the reader has planted, what takes one that was moved, or taken off without a place, and its hero. */
-  statues?: readonly Statue[]
+  /** What there is to see from, with the heroes the reader has put on the map, and whether the rest is dark. */
+  watch: Watch
+  fog: boolean
+  /** What takes one of those heroes that was moved, or taken off without a place, and who it is. */
   heroes: HeroesByCode
   free: (place: MapPoint) => MapPoint
   onStatue: (index: number, to: MapPoint | null) => void
@@ -374,8 +378,16 @@ export function MapBoard({
   const isBush = ({ object }: Marker) => object.glyph === "BUSH"
   const areLit = markers.some((marker) => isBush(marker) && (isNamedBy(marker, glow) || isNamedBy(marker, selected)))
   const litBushes = areLit ? bushes : NONE
-  const sight = useSight(stage, renderer, drawn ?? look === "flat", watch, redraw)
-  const soldiers = useMarch(stage, renderer, drawn, march, sight.put, redraw)
+  const sight = useSight(stage, renderer, drawn ?? look === "flat", watch, fog, redraw)
+  const { put } = sight
+  const step = useCallback(
+    (soldiers: readonly Soldier[], seconds: number, besieged: readonly Besieged[]) => {
+      put(soldiers, seconds, besieged)
+      onSiege(besieged)
+    },
+    [put, onSiege],
+  )
+  const soldiers = useMarch(stage, renderer, drawn, march, step, redraw)
   useBeam(stage, renderer, drawn, ways, redraw)
 
   useEffect(() => {
@@ -462,7 +474,7 @@ export function MapBoard({
   }
   const plantAt = ({ target, detail, clientX, clientY }: MouseEvent<HTMLElement>) => {
     const box = stage.current?.getBoundingClientRect()
-    // The second press of a double click means the eye of the first.
+    // The second press of a double click means the hero of the first.
     if (!box || detail > 1 || !(target as Element).hasAttribute("data-map-ground")) return
     const place = placeAt({ x: clientX - box.left, y: clientY - box.top })
     if (place && Math.min(place.x, place.y, 100 - place.x, 100 - place.y) >= 0) onPlant?.(place)
@@ -474,10 +486,10 @@ export function MapBoard({
     const box = field.getBoundingClientRect()
     const at = { x: clientX - box.left, y: clientY - box.top }
     const soldier = soldierAt(soldiers.current, last.current, at)
-    if (soldier) return { code: soldier.code, place: { x: soldier.x, y: soldier.y } }
+    if (soldier) return { code: soldier.code, place: { x: soldier.x, y: soldier.y }, lane: soldier.lane }
     const bush = markers.find(isBush)
     const place = bush && bushAt(bushes, last.current, at)
-    return place ? { code: bush.object.code, place } : null
+    return place ? { code: bush.object.code, place, lane: undefined } : null
   }
 
   const board = (
@@ -499,7 +511,7 @@ export function MapBoard({
         if (thing) {
           // So the camera does not take it for half of a double click (camera-gestures.ts).
           event.preventDefault()
-          onThing(thing.code, thing.place)
+          onThing(thing.code, thing.place, thing.lane)
         } else if ((event.target as Element).hasAttribute("data-map-ground")) onGround()
       }}
       onPointerMove={(event) =>
@@ -523,7 +535,7 @@ export function MapBoard({
             guns={opened ? [opened] : guns}
             callouts={callouts}
           />
-          {watch && <canvas className="wiki-map-dark" width={CELLS} height={CELLS} style={{ inset: `-${PAST}%` }} />}
+          {fog && <canvas className="wiki-map-dark" width={CELLS} height={CELLS} style={{ inset: `-${PAST}%` }} />}
         </div>
       ) : (
         // A canvas keeps the drawing it was first used for, so each look and each start after a loss gets a new one.
@@ -565,7 +577,7 @@ export function MapBoard({
       <MapRoles roles={roles} open={highlightLane} picked={picked} glow={glow} dim={faintRoles} onPick={onRole} />
 
       <MapStatues
-        statues={statues}
+        statues={watch.statues}
         heroes={heroes}
         footOf={({ x, y }) => {
           if (!last.current) return null

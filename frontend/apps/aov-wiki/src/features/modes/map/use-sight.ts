@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react"
 import type { Besieged, Soldier } from "@aov/ui/lib/map-march"
-import type { MapPoint } from "@aov/ui/lib/battle-map"
-import { blindBushes, CELLS, isSeen, lightOf, seersOf, sidesOf, type Statue, type Watch } from "@aov/ui/lib/map-sight"
+import type { Side } from "@aov/ui/lib/battle-map"
+import { CELLS, coverAt, looksOf, sharedLight, type Statue, type Watch } from "@aov/ui/lib/map-sight"
 import type { ReliefRenderer } from "./relief/gl-kit"
 
 /** How long night takes to fall over the map and to go, in milliseconds. */
@@ -12,63 +12,50 @@ const STATUES = "[data-statue]"
 /** The sheet over the flat drawing (map-board.tsx). */
 const DARK = ".wiki-map-dark"
 
-/** What lies over a place that only the blue or only the red side sees, on the flat drawing. */
-const ALONE = { blue: [64, 140, 255], red: [255, 88, 78] } as const
-
-/** Lays the dark over the flat drawing, which has no light of its own, and a colour where one of two sides sees alone. */
-function shade(canvas: HTMLCanvasElement | null | undefined, light: Uint8Array, other: Uint8Array) {
+/** Lays the dark over the flat drawing, which has no light of its own. */
+function shade(canvas: HTMLCanvasElement | null | undefined, light: Uint8Array) {
   const paint = canvas?.getContext("2d")
   if (!paint) return
   const sheet = paint.createImageData(CELLS, CELLS)
-  for (const [cell, lit] of light.entries()) {
-    const alone = lit - other[cell]!
-    if (alone) sheet.data.set(alone > 0 ? ALONE.blue : ALONE.red, cell * 4)
-    sheet.data[cell * 4 + 3] = Math.max(0.6 * (255 - Math.max(lit, other[cell]!)), 0.32 * Math.abs(alone))
-  }
+  for (const [cell, lit] of light.entries()) sheet.data[cell * 4 + 3] = 0.6 * (255 - lit)
   paint.putImageData(sheet, 0, 0)
 }
 
 /**
- * Darkens what a side does not see and takes the enemy's soldiers off there, as the game does; with the sight of both
- * at once only what neither sees is dark, and everybody stays. `put` stands the soldiers of a moment on the board and
- * works the light out anew around them; `carry` does so for eyes on their way under the reader's finger, before anything
- * else hears of it.
+ * Darkens what neither side sees while there is fog, and marks the heroes the enemy sees and those a bush hides, as
+ * `data-cover`. `put` stands the soldiers of a moment on the board and works both out anew around them, so the light
+ * walks with them; `carry` does so for a hero on its way under the reader's finger, before anything else hears of it.
  */
 export function useSight(
   stage: RefObject<HTMLElement | null>,
   renderer: RefObject<ReliefRenderer | null>,
   ready: unknown,
-  watch: Watch | null,
+  watch: Watch,
+  fog: boolean,
   redraw: () => void,
 ) {
-  /** Whose sight it is, with the eyes where they are by now. */
-  const watched = useRef<Watch | null>(null)
+  /** What there is to see from, with the heroes where they are by now. */
+  const watched = useRef({ watch, fog })
   const last = useRef<Parameters<ReliefRenderer["march"]>>([[], 0, []])
   const dark = useRef(0)
 
   const put = useCallback(
     (soldiers: readonly Soldier[], seconds: number, besieged: readonly Besieged[]) => {
       last.current = [soldiers, seconds, besieged]
+      renderer.current?.march(soldiers, seconds, besieged)
       const now = watched.current
-      if (!now) return renderer.current?.march(soldiers, seconds, besieged)
-      const sights = sidesOf(now.view).map((side) => {
-        const [seers, blind] = [seersOf(now, side, soldiers), blindBushes(now, side, soldiers)]
-        return { side, light: lightOf(seers, blind), sees: (at: MapPoint) => isSeen(seers, blind, at) }
-      })
-      const [first, second = first] = sights
-      renderer.current?.see([first!.light, second!.light], dark.current)
-      if (!renderer.current) shade(stage.current?.querySelector<HTMLCanvasElement>(DARK), first!.light, second!.light)
-      /** Whether the one side that looks does not see something of the other. Who looks for both sees all. */
-      const isHidden = (side: string | undefined, at: MapPoint) =>
-        now.view !== "BOTH" && side !== now.view && !sights[0]!.sees(at)
-      renderer.current?.march(
-        soldiers.filter((soldier) => !isHidden(soldier.side, soldier)),
-        seconds,
-        besieged,
-      )
+      if (!now.fog && !now.watch.statues.length) return
+      const looks = looksOf(now.watch, soldiers)
+      if (now.fog) {
+        const light = sharedLight(looks)
+        if (renderer.current) renderer.current.see(light, dark.current)
+        else shade(stage.current?.querySelector<HTMLCanvasElement>(DARK), light)
+      }
       for (const element of stage.current?.querySelectorAll<HTMLElement>(STATUES) ?? []) {
         const { statue, x, y } = element.dataset
-        element.toggleAttribute("data-unseen", isHidden(statue, { x: Number(x), y: Number(y) }))
+        const cover = coverAt(now.watch, looks, statue as Side, { x: Number(x), y: Number(y) })
+        if (cover) element.dataset.cover = cover
+        else delete element.dataset.cover
       }
     },
     [stage, renderer],
@@ -76,10 +63,9 @@ export function useSight(
 
   useEffect(() => {
     if (!ready) return
-    watched.current = watch
+    watched.current = { watch, fog }
     put(...last.current)
-    if (!watch) for (const one of stage.current?.querySelectorAll(STATUES) ?? []) one.removeAttribute("data-unseen")
-    const [from, to] = [dark.current, watch ? 1 : 0]
+    const [from, to] = [dark.current, fog ? 1 : 0]
     const show = (share: number) => {
       dark.current = from + (to - from) * share
       renderer.current?.see(null, dark.current)
@@ -93,11 +79,11 @@ export function useSight(
       if (share < 1) frame = requestAnimationFrame(step)
     })
     return () => cancelAnimationFrame(frame)
-  }, [stage, renderer, ready, watch, put, redraw])
+  }, [renderer, ready, watch, fog, put, redraw])
 
   const carry = useCallback(
     (statues: readonly Statue[]) => {
-      if (watched.current) watched.current = { ...watched.current, statues }
+      watched.current = { ...watched.current, watch: { ...watched.current.watch, statues } }
       put(...last.current)
     },
     [put],

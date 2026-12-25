@@ -12,7 +12,7 @@ export type ClockSpeed = (typeof CLOCK_SPEEDS)[number]
 export function useMatchClock(tempo: readonly TempoMoment[], end: number, onCross: (moment: TempoMoment) => void) {
   const [seconds, setSeconds] = useState(0)
   const [running, setRunning] = useState(false)
-  const [speed, setSpeed] = useState<ClockSpeed>(1)
+  const [speed, setSpeed] = useState<ClockSpeed>(5)
   const at = useRef(0)
   /** When `at` was read, while the clock runs. */
   const read = useRef(0)

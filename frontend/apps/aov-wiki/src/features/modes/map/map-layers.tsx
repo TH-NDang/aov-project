@@ -3,6 +3,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
+import { BetaMark } from "./map-clearing"
 import { SignIcon } from "./map-marker"
 import { SOLDIERS, type Layer, type LayerGroup } from "./map-layer-model"
 import { MatchTime } from "./map-time"
@@ -169,7 +170,9 @@ function Row({
         <path d="m5 8.2 2.1 2.1L11.2 6" />
       </svg>
       <SignIcon sign={layer} images={images} size={24} />
-      <span>{name ? text(...name) : object?.name}</span>
+      <span>
+        {name ? text(...name) : object?.name} {key === SOLDIERS && <BetaMark />}
+      </span>
       {/* The soldiers walk on every lane: a number of places says nothing of them. */}
       {(key !== SOLDIERS || !count) && (
         <em data-later={!count || undefined}>{count || <MatchTime seconds={seconds} />}</em>

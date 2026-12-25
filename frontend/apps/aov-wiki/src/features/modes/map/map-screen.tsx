@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link, useSearchParams } from "react-router"
 import {
   centre,
@@ -15,7 +15,7 @@ import {
 import { drawFrom, outcomes } from "@aov/ui/lib/map-draw"
 import { groundsOf } from "@aov/ui/lib/map-grounds"
 import { wayOf } from "@aov/ui/lib/map-patrol"
-import { contested, towerOf } from "@aov/ui/lib/map-waves"
+import { buildingOf, contested, laneBy } from "@aov/ui/lib/map-waves"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiShareButton } from "../../../components/wiki-share-button"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
@@ -30,18 +30,21 @@ import { LAYERS_ID, LayersButton, MapLayers } from "./map-layers"
 import { HELP_ID, HelpButton, MapHelp } from "./map-help"
 import { MapReminder } from "./map-parts"
 import { RoleChoice } from "./map-roles"
-import { MapMoment } from "./map-moment"
+import { BattleSaid, LaneClearing } from "./map-clearing"
+import { MapMoment, MomentSaid } from "./map-moment"
 import { panelTitle } from "./map-panel"
-import { MapSight, SIGHT_ID, SightButton, useHeroesByCode } from "./map-sight"
+import { MapTeams, useHeroesByCode } from "./map-teams"
 import { MapTimeline } from "./map-timeline"
-import { MapWaves, WAVES_ID, WavesButton } from "./map-waves"
+import { MapTower } from "./map-tower"
+import { MapViews } from "./map-views"
 import { looksOf, type MapLook } from "./relief/load-relief"
 import type { ReliefView } from "./relief/relief-view"
+import { createLives } from "./tower-lives"
 import { playedBy, useBattle, useLanes } from "./use-battle"
+import { MOST, teamOf } from "./map-formation"
 import { useDismiss } from "./use-dismiss"
 import { useFights } from "./use-fights"
 import { useFormation } from "./use-formation"
-import { useHoverOpen } from "./use-hover-open"
 import { SAMPLE, useMarchOf } from "./use-march"
 import { useMatchClock } from "./use-match-clock"
 import { usePatrolTime } from "./use-patrol"
@@ -61,21 +64,11 @@ const CARD_ROOM = 30 + 8 + 320 + 14
 /** What a docked card leaves free before the first place it speaks of: the body of a big monster there. */
 const BODY_ROOM = 28
 
-/** What answers a press by itself while the words of a mark lie over the board; one anywhere else closes them. */
-const KEEPS_WORDS = ".wiki-map-stage-board, .wiki-map-timeline, .wiki-map-looks"
+/** What answers a press by itself while a mark is lit; one anywhere else puts it out. */
+const KEEPS_MARK = ".wiki-map-stage-board, .wiki-map-timeline, .wiki-map-looks"
 
-/** What is drawn over the ground, which would take the place of the light and the dark of what a side sees. */
+/** What is drawn over the ground, which would take the place of the light and the dark. */
 const DRAWN_OVER = [LANES, AREAS, REACH]
-
-/** What is read for the whole map: what the reader makes of the lanes, what a side sees, what the hands can do. */
-const PANELS = {
-  // By the button that opens it.
-  waves: { id: WAVES_ID, name: ["Tình huống lính", "Minion waves"], docked: "right" },
-  // Eyes are planted all over the board, so this lies over the list instead.
-  sight: { id: SIGHT_ID, name: ["Tầm nhìn", "Vision"], docked: "left" },
-  // Small enough to point at its button.
-  help: { id: HELP_ID, name: ["Thao tác nhanh", "Shortcuts"], docked: undefined },
-} as const
 
 /** No role stands over the board, and no tower shows its reach. */
 const NONE: never[] = []
@@ -109,9 +102,13 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   // Beside the board the list is open from the start; where it would lie over the board it waits to be asked for.
   const beside = useMediaQuery("(min-width: 1200px)")
   const [layersOpen, setLayersOpen] = useState<boolean | null>(null)
-  /** The panel over the board; what a side sees is open for a link that says so. */
-  const [panel, setPanel] = useState<keyof typeof PANELS | null>(() => (params.has("sight") ? "sight" : null))
-  const wavesOpen = panel === "waves"
+  /** What the fog has taken off the ground, to bring that back and nothing else. */
+  const quieted = useRef<readonly string[]>(params.has("sight") ? DRAWN_OVER : [])
+  /** Whether the places of the heroes are open; a link that has some opens with them. */
+  const [placing, setPlacing] = useState(() => ["blue", "red", "note"].some((key) => params.has(key)))
+  const [help, setHelp] = useState(false)
+  /** Whether all that is said of the mark by now is open. */
+  const [more, setMore] = useState(false)
   const layers = layersOpen ?? beside
   const soldiers = !hidden.has(SOLDIERS)
   // Until the reader says otherwise, everything shows while no time of the match is, and only what has come after that.
@@ -121,7 +118,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   // What a list points at, lit on the board.
   const [glow, setGlow] = useState<string | null>(null)
   // Where the soldier or the bush stood whose kind is open: the map has no place of its own for one of them.
-  const [met, setMet] = useState<MapPoint | null>(null)
+  const [met, setMet] = useState<{ place: MapPoint; lane?: string } | null>(null)
+  const [lives] = useState(createLives)
   const looks = useMemo(() => looksOf(content), [content])
   const [look, setLook] = useState<MapLook>(looks[0]!)
   const end = timelineEnd(content.tempo)
@@ -164,7 +162,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const playing = soldiers && ground.touched
   const matchClock = useMatchClock(content.tempo, end, (reached) => {
     if (isDrawn(reached)) drawAgain()
-    if ((playing || panel || params.has("sight")) && !chosen) return
+    if ((playing || placing) && !chosen) return
     update({ t: String(reached.seconds) })
     // The mark opens by itself; while a place is being read instead, a note on the board says so.
     setReminder(chosen ? reached : null)
@@ -185,10 +183,10 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
 
   /** A drawer covers the lower half of a phone, so the board moves up under the header. */
   const raiseBoard = () => compact && stage?.scrollIntoView({ block: "start", behavior: "smooth" })
-  const open = (ref: string, thing: MapPoint | null = null) => {
+  const open = (ref: string, thing: typeof met = null) => {
     if (!chosen) opener.current = document.activeElement as HTMLElement | null
     setMet(thing)
-    setPanel(null)
+    setHelp(false)
     if (!beside) setLayersOpen(false)
     update({ at: ref })
     raiseBoard()
@@ -202,41 +200,50 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const openLayers = (next: boolean) => {
     setLayersOpen(next)
     if (!next || !compact) return
-    setPanel(null)
+    setHelp(false)
     if (chosen || moment) update({ at: null, t: null })
     raiseBoard()
   }
-  /** Takes the roles and the areas off the map for the sight of a side, and brings them back after it. */
-  const quieten = (quiet: boolean) =>
-    setHidden((now) => new Set([...now].filter((key) => !DRAWN_OVER.includes(key)).concat(quiet ? DRAWN_OVER : [])))
-  /** A panel is read alone: what else is open over the board makes room for it. */
-  const openPanel = (next: typeof panel) => {
-    if (!next) return setPanel(null)
-    if (chosen) close()
-    const looks = next === "sight" && !sight.watch
-    const show = () => {
-      setPanel(next)
-      if (!beside) setLayersOpen(false)
-      if (looks) quieten(true)
-      update({ at: null, t: null, ...(looks ? { sight: "blue" } : {}) })
-    }
-    // The address changes in a transition; the panel opens in the same one, so it never stands there with no side.
-    if (looks) startTransition(show)
-    else show()
-    raiseBoard()
+  /** Lets the fog fall, with the roles and the areas off the ground for as long as it lasts, or lifts it. */
+  const setFog = (fog: boolean) => {
+    const off = fog ? DRAWN_OVER.filter((key) => !hidden.has(key)) : quieted.current
+    quieted.current = fog ? off : []
+    setHidden(new Set(fog ? [...hidden, ...off] : [...hidden].filter((key) => !off.includes(key))))
+    team.setFog(fog)
   }
-  const wavesHover = useHoverOpen({
-    open: wavesOpen,
-    peek: (shown) => setPanel((now) => (shown ? (now ?? "waves") : now === "waves" ? null : now)),
-    keep: (kept) => openPanel(kept ? "waves" : null),
-  })
-  const close = () => {
-    update({ at: null })
+  /** Looks at the map again as before a place brought it closer. */
+  const goBack = () => {
     if (before.current) board.current?.back(before.current)
     before.current = null
+  }
+  /** Opens the places of the heroes over the foot of the board, where nothing else can be read meanwhile, or closes them. */
+  const openPlaces = (next: boolean) => {
+    setPlacing(next)
+    if (!next) return
+    if (chosen || moment) update({ at: null, t: null })
+    goBack()
+    setMore(false)
+    setHelp(false)
+    if (!beside) setLayersOpen(false)
+    raiseBoard()
+  }
+  const openHelp = (next: boolean) => {
+    setHelp(next)
+    if (!next) return
+    if (chosen) close()
+    if (!beside) setLayersOpen(false)
+    raiseBoard()
+  }
+  const close = () => {
+    update({ at: null })
+    goBack()
     if (opener.current?.isConnected) opener.current.focus({ preventScroll: true })
   }
-  const closeMoment = () => update({ t: null })
+  /** Puts out the mark that is lit, with all that is said of it. */
+  const closeMoment = () => {
+    setMore(false)
+    update({ t: null })
+  }
 
   /** A place lights itself, a lane its road and an open mark the places it speaks of. */
   const lane = chosen?.kind === "lane" ? chosen.lane : null
@@ -254,8 +261,9 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const time = moment && !carried ? moment.seconds : seconds > 0 || running ? seconds : null
   const showsAll = everything ?? time == null
   const towers = useBattle(ground, time ?? 0)
-  const sight = useFormation(content, params, towers.fallen, update)
-  const heroes = useHeroesByCode(panel === "sight" || sight.formation.statues.length > 0)
+  const team = useFormation(content, params, towers.fallen, update)
+  const { fog, statues } = team.formation
+  const heroes = useHeroesByCode(statues.length > 0)
   const battle = playedBy(towers, matchClock, time != null, () => {
     if (!soldiers) setHidden(new Set([...hidden].filter((key) => key !== SOLDIERS)))
   })
@@ -265,7 +273,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     () => (playing ? towers.lanes.filter((each) => watched == null || each.lane.code === watched) : []),
     [playing, watched, towers.lanes],
   )
-  const fights = useFights(content, towers, time ?? SAMPLE, playing || wavesOpen)
+  const fights = useFights(content, towers, time ?? SAMPLE, playing)
   const noted = useMemo(() => fights.filter((fight) => meets.includes(fight.lane)), [fights, meets])
   const { standings, callouts, absent, ruins, drawn, counts, guns } = useScene({
     content,
@@ -281,13 +289,13 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     fights: noted,
   })
   const stands = chosen && chosen.kind !== "lane" ? placeOf(chosen, standings) : null
-  const soldier = opened?.object.category === "MINION" ? met : null
+  const soldier = opened?.object.category === "MINION" ? (met?.place ?? null) : null
   const monster = opened?.object.category === "EPIC"
   // One that walks the map or may come to either of several pits is read from all of it, not from one place.
   const roams = !!opened && monster && (!!opened.patrol || isRandom(content, opened.head))
   const pits = roams && !opened.patrol ? opened.head.positions : []
   const first = pits.reduce<MapPoint | null>((left, spot) => (left && left.x < spot.x ? left : spot), null)
-  const bush = opened?.object.glyph === "BUSH" ? met : null
+  const bush = opened?.object.glyph === "BUSH" ? (met?.place ?? null) : null
   const place = lane ? role.place : (soldier ?? bush ?? first ?? stands?.point)
   // A later form has no place of its own: the board points at its family's.
   const marked =
@@ -329,8 +337,12 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const walks = time != null && walker?.certain
 
   const route = useMemo(() => patrol && wayOf(patrol), [patrol])
-  // The words of a mark lie over the foot of a wide board, so the whole map steps up to stand clear above them.
-  const covers = !compact && !!shownMoment
+  // The mark whose sentence stands under the board: the one that is lit, else the last that has come.
+  const told = moment ?? (time ? momentAt(content.tempo, time) : null)
+  const said = more && !chosen && !playing ? told : null
+  // What is said of it, or the places of the heroes, lie over the foot of a wide board, so the whole map steps up to
+  // stand clear above them.
+  const covers = !compact && (!!said || placing)
   const words = useRef<HTMLElement>(null)
   useEffect(() => {
     const [shown, was] = [board.current, board.current?.view()]
@@ -339,9 +351,13 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   }, [covers])
   useEffect(() => {
     if (covers) board.current?.above(words.current?.offsetHeight ?? 0)
-  }, [covers, shownMoment])
-  useDismiss(covers, KEEPS_WORDS, closeMoment)
+  }, [covers, said, placing])
+  useDismiss(!compact && (!!said || !!shownMoment), KEEPS_MARK, closeMoment)
+  // A press anywhere else goes on with the page and leaves the heroes to it.
+  useDismiss(placing, "body", () => setPlacing(false))
   const patrolTime = usePatrolTime(walks ? patrol : null, moment ? null : time, clock)
+
+  const shownSeconds = moment && !carried ? moment.seconds : seconds
 
   const calledOut = new Set(callouts.map((callout) => callout.ref))
   const inArea = area && new Set(objectsIn(content, area).map((found) => found.code))
@@ -351,39 +367,55 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     return !!inArea && !inArea.has(object.code)
   }
 
-  const tower = chosen && at && towerOf(towers.lanes, at) ? at : null
-  const fell = !!tower && towers.fallen.has(tower)
-  const gun = useMemo(() => (tower && !fell ? towerOf(towers.lanes, tower) : null), [tower, fell, towers.lanes])
+  const building = useMemo(() => (chosen && at ? buildingOf(towers.lanes, at) : null), [chosen, at, towers.lanes])
+  const fell = !!building && (towers.fallen.has(building.ref) || building.side === towers.lost?.base)
+  const gun = fell ? null : building
+  /** The lane of the soldier the card is about: the one it walks, or for a soldier that is only named, the one it stands on. */
+  const walked =
+    opened?.object.category === "MINION" && place
+      ? (towers.lanes.find(({ lane }) => lane.code === met?.lane) ?? laneBy(towers.lanes, place))
+      : null
   const shownGrounds = useMemo(
     () => grounds.filter(({ kind }) => !hidden.has(kind === "lane" ? LANES : AREAS)),
     [grounds, hidden],
   )
   const stretches = useMemo(() => meets.map((each) => contested(each, towers.fallen)), [meets, towers.fallen])
-  const closePanel = () => setPanel(null)
-  /** With the lanes open a tower breaks where it is pressed; everything else opens its card. */
-  const press = (ref: string) => (wavesOpen && towerOf(towers.lanes, ref) ? battle.press(ref) : open(ref))
-  /** Reads a mark of the match, or puts its words away. */
+  /** Lights a mark of the match on the map, or puts it out. */
   const openMark = (next: TempoMoment | null) => {
     if (playing && !chosen && next) return matchClock.seek(next.seconds)
     // A running clock follows the reader's own match, so reading another mark leaves it alone.
     if (next && !running) matchClock.seek(next.seconds)
     if (chosen) close()
     if (next && next !== moment && isDrawn(next)) drawAgain()
-    setPanel(null)
+    setHelp(false)
+    setPlacing(false)
+    if (!next) setMore(false)
     if (compact) setLayersOpen(false)
     update({ at: null, t: next ? String(next.seconds) : null })
   }
-  const wordsOfMark = shownMoment && (
+  /** What lies over the foot of the board, or on a phone right under it. */
+  const places = placing && (
+    <MapTeams
+      ref={words}
+      formation={team.formation}
+      heroes={heroes}
+      team={team.team}
+      onTeam={team.setTeam}
+      onPlant={team.plant}
+      onHero={team.name}
+      onRemove={(index) => team.move(index, null)}
+      onNote={team.note}
+    />
+  )
+  const wordsOfMark = said && (
     <MapMoment
       ref={words}
       content={content}
       images={images}
-      moment={shownMoment}
-      draw={draw && shownMoment.seconds >= (draw.head.firstSpawn?.seconds ?? 0) ? draw : null}
+      moment={said}
+      draw={draw && said.seconds >= (draw.head.firstSpawn?.seconds ?? 0) ? draw : null}
       onDraw={drawAgain}
-      onStep={openMark}
       onPick={open}
-      onClose={compact ? undefined : closeMoment}
     />
   )
   const list = (
@@ -438,18 +470,23 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             ruins={ruins}
             march={march}
             selected={lane ? lane.code : selected}
-            onPick={(ref) => (ref === at || ref === selected ? close() : press(ref))}
-            onThing={press}
-            onPlant={panel === "sight" ? (place) => sight.plant(sight.team, place) : undefined}
+            onPick={(ref) => (ref === at || ref === selected ? close() : open(ref))}
+            onThing={(ref, place, lane) => open(ref, { place, lane })}
+            onSiege={lives.tell}
+            onPlant={
+              placing && teamOf(team.formation, team.team).length < MOST
+                ? (place) => team.plant(team.team, place)
+                : undefined
+            }
             onGround={() => {
               if (chosen) close()
-              else if (wavesOpen || panel === "help") closePanel()
-              else if (shownMoment) closeMoment()
+              else if (help) setHelp(false)
+              else if (shownMoment || said) closeMoment()
             }}
             highlightArea={area}
             highlightLane={lane}
             ways={role.ways}
-            route={view === "lanes" || area || (sight.watch && !opened) ? null : route}
+            route={view === "lanes" || area || (fog && !opened) ? null : route}
             faintRoute={!opened?.patrol && !walker?.certain}
             patrolTime={patrolTime}
             roles={hidden.has(LANES) && !lane ? NONE : role.roles}
@@ -464,21 +501,19 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             callouts={callouts}
             dimmed={new Set(drawn.filter(faint).map((marker) => marker.ref))}
             glow={view === "map" ? glow : null}
-            watch={sight.watch}
-            statues={sight.formation.statues}
+            watch={team.watch}
+            fog={fog}
             heroes={heroes}
-            free={sight.free}
-            onStatue={sight.move}
-            onHero={sight.name}
+            free={team.free}
+            onStatue={team.move}
+            onHero={team.name}
             anchor={place && { point: cardAt ?? place, height: 4, ref: anchor }}
             tools={
               <>
                 {compact && lookSwitch}
-                <HelpButton
-                  ref={helpButton}
-                  open={panel === "help"}
-                  onOpen={(next) => openPanel(next ? "help" : null)}
-                />
+                <MapViews fog={fog} onFog={setFog} teams={placing} onTeams={openPlaces}>
+                  <HelpButton ref={helpButton} open={help} onOpen={openHelp} />
+                </MapViews>
               </>
             }
           >
@@ -495,40 +530,36 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             )}
           </MapBoard>
           <LayersButton open={layers} onOpen={openLayers} />
-          {!compact && wordsOfMark}
+          {!compact && (places || wordsOfMark)}
         </div>
-        {(content.tempo.length > 0 || towers.lanes.length > 0) && (
-          <MapTimeline
-            content={content}
-            images={images}
-            end={end}
-            seconds={moment && !carried ? moment.seconds : seconds}
-            open={moment}
-            onOpen={openMark}
-            onSeek={(at) => {
-              matchClock.seek(at)
-              if (moment) update({ t: null })
-            }}
-            matchClock={matchClock}
-          >
-            {towers.lanes.length > 0 && (
-              <WavesButton
-                content={content}
-                images={images}
-                changed={towers.changed}
-                short={!compact}
-                open={wavesOpen}
-                actions={wavesHover.button}
-              />
-            )}
-            <SightButton
-              on={!!sight.watch}
-              short={!compact}
-              open={panel === "sight"}
-              onOpen={(next) => openPanel(next ? "sight" : null)}
+        {compact && places}
+        <MapTimeline
+          content={content}
+          images={images}
+          end={end}
+          matchClock={matchClock}
+          seconds={shownSeconds}
+          open={moment}
+          now={told}
+          onOpen={openMark}
+          onSeek={(at) => {
+            matchClock.seek(at)
+            if (moment) update({ t: null })
+          }}
+        >
+          {playing ? (
+            <BattleSaid content={content} images={images} battle={battle} seconds={march.seconds ?? seconds} />
+          ) : (
+            <MomentSaid
+              moment={told}
+              more={!!said}
+              onMore={(next) => {
+                setPlacing(false)
+                setMore(next)
+              }}
             />
-          </MapTimeline>
-        )}
+          )}
+        </MapTimeline>
         {compact && wordsOfMark}
       </div>
       <MapCard
@@ -537,7 +568,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         anchor={anchor}
         clear={monster ? 84 : 30}
         narrow={isRole}
-        docked={roams ? "left" : undefined}
+        docked={roams}
         titled
         stage={stage}
         title={chosen ? text(...nameOf(chosen)) : ""}
@@ -554,19 +585,15 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             action={
               lane && role.open && role.open.spots.length > 1 ? (
                 <RoleChoice role={role.open} picked={role.picked} onPick={(spot) => role.pick(lane.code, spot)} />
+              ) : building ? (
+                <MapTower
+                  tower={building}
+                  lives={lives}
+                  fallen={fell}
+                  onPress={building.object.glyph === "TOWER" ? () => battle.press(building.ref) : undefined}
+                />
               ) : (
-                tower && (
-                  <button
-                    type="button"
-                    className="wiki-map-break"
-                    onClick={() => {
-                      close()
-                      battle.press(tower)
-                    }}
-                  >
-                    {fell ? text("Dựng lại trụ", "Raise the tower") : text("Phá trụ này", "Break this tower")}
-                  </button>
-                )
+                walked && <LaneClearing lane={walked} battle={battle} />
               )
             }
           />
@@ -585,49 +612,18 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         </MapCard>
       )}
       <MapCard
-        open={!!panel}
-        onClose={closePanel}
-        anchor={panel === "help" ? helpButton : anchor}
-        docked={panel ? PANELS[panel].docked : "left"}
+        open={help}
+        onClose={() => setHelp(false)}
+        anchor={helpButton}
         clear={10}
-        narrow={panel === "help"}
-        actions={wavesOpen ? wavesHover.panel : undefined}
+        narrow
         titled
         stage={stage}
-        title={panel ? text(PANELS[panel].name[0], PANELS[panel].name[1]) : ""}
-        labelledBy={panel ? panelTitle(PANELS[panel].id) : undefined}
-        subject={panel ?? ""}
+        title={text("Thao tác nhanh", "Shortcuts")}
+        labelledBy={panelTitle(HELP_ID)}
+        subject="help"
       >
-        {panel === "help" ? (
-          <MapHelp onClose={compact ? undefined : closePanel} />
-        ) : wavesOpen ? (
-          <MapWaves
-            content={content}
-            images={images}
-            battle={battle}
-            fights={fights}
-            seconds={march.seconds ?? seconds}
-            onClose={compact ? undefined : closePanel}
-          />
-        ) : (
-          <MapSight
-            formation={sight.formation}
-            heroes={heroes}
-            watch={sight.watch}
-            team={sight.team}
-            onTeam={sight.setTeam}
-            onView={(next) => {
-              if (!next !== !sight.watch) quieten(!!next)
-              sight.look(next)
-            }}
-            onPlant={sight.plant}
-            onHero={sight.name}
-            onRemove={(index) => sight.move(index, null)}
-            onNote={sight.note}
-            onReset={sight.clear}
-            onClose={compact ? undefined : closePanel}
-          />
-        )}
+        <MapHelp onClose={compact ? undefined : () => setHelp(false)} />
       </MapCard>
     </div>
   )
