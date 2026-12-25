@@ -1,9 +1,8 @@
-import { useMemo, type CSSProperties } from "react"
+import { useMemo } from "react"
 import { Link } from "react-router"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { libraryThumbnail } from "@aov/ui/lib/video-library"
 import { WikiIcon } from "../../components/wiki-icon"
-import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import {
   PASS_VIDEO_KINDS,
@@ -13,12 +12,11 @@ import {
   passYear,
   type BattlePass,
 } from "../../lib/battle-pass"
+import { passTitle } from "../../lib/battle-pass-meta"
 import type { SkinEntry } from "../../lib/skin-api"
-import { passTitle } from "./pass-stage"
+import { coverPictures, PassCover } from "./pass-cover"
+import type { PeekHero } from "./prize-peek"
 import "./pass-index.css"
-
-/** At most this many reward portraits make a card's cover. */
-const COVER_SKINS = 3
 
 interface YearRow {
   key: string
@@ -43,31 +41,49 @@ function byYear(passes: readonly BattlePass<SkinEntry>[]): YearRow[] {
 const headingOf = (key: string) => document.getElementById(`wiki-pass-year-${key}`)
 
 /**
- * One pass as a card that shows what is inside before it is opened: its reward skins side by side as the cover (or,
- * for a pass whose skins the Wiki lacks, the still of its lead video), the number in a socket on the cover's edge, the
- * theme, its reward skins by name (or the kinds of its videos), then the month it opened and its number of videos. The
- * pass on the stage is lit.
+ * What a pass holds, in one line: its reward skins by name, the most valuable first as its cover shows them, the
+ * earlier passes it offered the skins of again, or the kinds of its videos.
  */
-function PassCard({ pass, lit, onPick }: { pass: BattlePass<SkinEntry>; lit: boolean; onPick: () => void }) {
-  const { locale, href } = useWikiContext()
-  const text = useWikiText()
-  const covers = pass.skins
-    .flatMap((skin) => {
-      const url = skin.portrait?.currentVersion?.url ?? skin.head?.currentVersion?.url
-      return url ? [{ skin, url }] : []
-    })
-    .slice(0, COVER_SKINS)
-  const lead = pass.videos[0]?.video ?? pass.shorts[0]
-  const count = pass.videos.length + pass.shorts.length
-  const kinds = PASS_VIDEO_KINDS.filter((kind) => kind !== "other" && pass.videos.some((row) => row.kind === kind)).map(
-    (kind) => passVideoKindName(kind, locale),
-  )
-  const rewardNames = (pass.season?.rewards ?? []).flatMap(({ prize }) =>
-    prize.kind === "skin" ? [prize.skin.name] : prize.kind === "missing" ? [prize.name] : [],
-  )
+function insideOf(pass: BattlePass<SkinEntry>, locale: string, text: ReturnType<typeof useWikiText>) {
+  const again = pass.season?.again
+  if (again && !pass.skins.length)
+    return text(
+      `Chọn lại trang phục Sổ sứ mệnh ${again.from}–${again.to}`,
+      `Skins of passes ${again.from}–${again.to} again`,
+    )
+  const rewardNames = (pass.season?.rewards ?? [])
+    .flatMap(({ prize }) => (prize.kind === "skin" ? [prize.skin.name] : prize.kind === "missing" ? [prize.name] : []))
+    .reverse()
   // Skins of one theme share a name (the three rewards of pass 96): each name once.
   const names = [...new Set(rewardNames.length ? rewardNames : pass.skins.map((skin) => skin.name))]
-  const inside = names.length ? names.join(", ") : kinds.join(", ")
+  if (names.length) return names.join(", ")
+  return PASS_VIDEO_KINDS.filter((kind) => kind !== "other" && pass.videos.some((row) => row.kind === kind))
+    .map((kind) => passVideoKindName(kind, locale))
+    .join(", ")
+}
+
+/**
+ * One pass as a card that shows what is inside before it is opened: its cover (`PassCover`), or for a pass whose skins
+ * the Wiki lacks the still of its lead video, then its number in a socket beside its theme and the month it opened, and
+ * what it holds. The pass on the stage is lit.
+ */
+function PassCard({
+  pass,
+  heroes,
+  lit,
+  onPick,
+}: {
+  pass: BattlePass<SkinEntry>
+  heroes: Map<string, PeekHero>
+  lit: boolean
+  onPick: () => void
+}) {
+  const { locale, href } = useWikiContext()
+  const text = useWikiText()
+  const pictures = coverPictures(pass, heroes)
+  const lead = pass.videos[0]?.video ?? pass.shorts[0]
+  const count = pass.videos.length + pass.shorts.length
+  const inside = insideOf(pass, locale, text)
   const month = pass.season
     ? passOpenMonth(pass.season.from, locale)
     : pass.firstAt
@@ -80,21 +96,17 @@ function PassCard({ pass, lit, onPick }: { pass: BattlePass<SkinEntry>; lit: boo
       preventScrollReset
       aria-current={lit ? "true" : undefined}
       onClick={onPick}
-      data-cover={covers.length ? "skins" : lead ? "video" : "none"}
+      data-cover={pictures.length ? "skins" : lead ? "video" : "none"}
     >
       <span className="wiki-pass-card-cover" aria-hidden="true">
-        {covers.length ? (
-          <span className="wiki-pass-card-skins" style={{ "--cover-count": covers.length } as CSSProperties}>
-            {covers.map(({ skin, url }) => (
-              <WikiImage key={skin.skinKey} frameWidth={140} src={url} alt="" loading="lazy" decoding="async" />
-            ))}
-          </span>
+        {pictures.length ? (
+          <PassCover pictures={pictures} frameWidth={128} />
         ) : lead ? (
           <img src={libraryThumbnail(lead.id, "mq")} alt="" loading="lazy" decoding="async" />
         ) : (
           <WikiIcon name="battlePass" size={36} />
         )}
-        {!covers.length && lead && (
+        {!pictures.length && lead && (
           <span className="wiki-pass-card-play">
             <WikiIcon name="play" size={14} />
           </span>
@@ -104,8 +116,7 @@ function PassCard({ pass, lit, onPick }: { pass: BattlePass<SkinEntry>; lit: boo
         <span className="wiki-frame-socket wiki-pass-card-number" data-lit={lit || undefined}>
           {pass.number}
         </span>
-        <strong className="wiki-pass-card-name">{passTitle(pass, text)}</strong>
-        {inside && <span className="wiki-pass-card-inside">{inside}</span>}
+        <strong className="wiki-pass-card-name">{passTitle(pass, locale)}</strong>
         <MetaFacts
           className="wiki-pass-card-facts"
           look="icons"
@@ -125,6 +136,7 @@ function PassCard({ pass, lit, onPick }: { pass: BattlePass<SkinEntry>; lit: boo
             },
           ]}
         />
+        {inside && <span className="wiki-pass-card-inside">{inside}</span>}
       </span>
     </Link>
   )
@@ -136,10 +148,12 @@ function PassCard({ pass, lit, onPick }: { pass: BattlePass<SkinEntry>; lit: boo
  */
 export function PassIndex({
   passes,
+  heroes,
   current,
   onPick,
 }: {
   passes: readonly BattlePass<SkinEntry>[]
+  heroes: Map<string, PeekHero>
   current: number | undefined
   onPick: () => void
 }) {
@@ -179,7 +193,7 @@ export function PassIndex({
           <ul>
             {row.passes.map((pass) => (
               <li key={pass.number}>
-                <PassCard pass={pass} lit={pass.number === current} onPick={onPick} />
+                <PassCard pass={pass} heroes={heroes} lit={pass.number === current} onPick={onPick} />
               </li>
             ))}
           </ul>

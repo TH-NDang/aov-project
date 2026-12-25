@@ -1,0 +1,259 @@
+/*
+ * The head of the pass being read (pass-stage-head.tsx): the artwork of its most valuable skin, whole and at its own
+ * scale, with the number plate, the theme and the days at its foot, the steps to the passes beside it on top, and whose
+ * skin it is at the lower corner.
+ */
+.wiki-pass-stage-head {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 18px;
+}
+.wiki-pass-stage-head[data-scene] {
+  min-height: 304px;
+  overflow: hidden;
+  padding: 20px 24px;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-wiki-panel-deep);
+}
+/* The art keeps to the right at its own shape, so the character stands whole beside the words, and melts into the
+   panel on their side. */
+.wiki-pass-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 76%;
+  mask-image: linear-gradient(90deg, transparent 6%, #000 58%);
+}
+.wiki-pass-scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+/* The number on a dark shield with one quiet grey edge. */
+.wiki-pass-plate {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 88px;
+  height: 96px;
+  place-content: center;
+  justify-items: center;
+  gap: 0;
+  clip-path: polygon(50% 0, 100% 16%, 100% 80%, 50% 100%, 0 80%, 0 16%);
+  background: color-mix(in srgb, var(--wiki-edge) 40%, transparent);
+}
+.wiki-pass-plate::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  clip-path: inherit;
+  background: var(--aov-wiki-night);
+}
+.wiki-pass-plate small {
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  color: var(--aov-text-soft);
+  white-space: nowrap;
+}
+.wiki-pass-plate strong {
+  font: 700 2.25rem/2.5rem var(--wiki-font-display, var(--wiki-font-reading));
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.wiki-pass-stage-title {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.wiki-pass-stage-title h2 {
+  font: var(--wiki-type-page);
+  margin: 0;
+  color: var(--aov-text);
+  text-shadow: 0 1px 14px var(--aov-bg);
+}
+/* The theme with the share button right after it; a long theme wraps beside the button. */
+.wiki-pass-stage-name {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.wiki-pass-facts {
+  margin-top: 2px;
+}
+/* A word on what set the pass apart. */
+.wiki-pass-note {
+  font: var(--wiki-type-meta);
+  max-width: 60ch;
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-pass-month {
+  font-weight: 600;
+  color: var(--aov-text);
+  cursor: help;
+}
+.wiki-pass-steps {
+  display: flex;
+  grid-area: 1 / 3;
+  gap: 6px;
+  align-self: start;
+  justify-self: end;
+}
+.wiki-pass-step {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 40px;
+  min-height: 40px;
+  justify-content: center;
+  padding: 0 10px 0 6px;
+  border: 1px solid var(--wiki-edge-dark);
+  border-radius: var(--aov-radius-control);
+  background: color-mix(in srgb, var(--aov-bg) 70%, transparent);
+  color: var(--aov-text);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-pass-step:is(a):hover {
+  border-color: var(--wiki-edge-bright);
+}
+span.wiki-pass-step {
+  padding: 0;
+  color: var(--aov-muted);
+  opacity: 0.45;
+}
+.wiki-pass-steps .wiki-pass-step:last-child {
+  padding: 0 6px 0 10px;
+  flex-direction: row-reverse;
+}
+.wiki-pass-steps span.wiki-pass-step:last-child {
+  padding: 0;
+}
+
+/* Whose skin the artwork shows: a small dark plate at the picture's corner. */
+.wiki-pass-scene-skin {
+  display: flex;
+  grid-area: 1 / 3;
+  align-self: end;
+  justify-self: end;
+  align-items: center;
+  gap: 8px;
+  max-width: 260px;
+  padding: 5px 12px 5px 5px;
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--aov-bg) 72%, transparent);
+  color: var(--aov-text);
+  text-align: left;
+  cursor: pointer;
+}
+.wiki-pass-scene-skin:hover,
+.wiki-pass-scene-skin:focus-visible {
+  border-color: var(--wiki-edge-bright);
+}
+.wiki-pass-scene-skin-face {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.wiki-pass-scene-skin > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.wiki-pass-scene-skin strong,
+.wiki-pass-scene-skin small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-pass-scene-skin strong {
+  font: 600 0.8125rem/1.0625rem var(--wiki-font-reading);
+}
+.wiki-pass-scene-skin small {
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+
+/* A pass whose skins the Wiki lacks says so under its facts. */
+.wiki-pass-none {
+  font: var(--wiki-type-meta);
+  margin: 2px 0 0;
+  color: var(--aov-muted);
+}
+
+/* Phones: the plate shrinks beside the title, which stands under the picture. */
+@media (max-width: 899.98px) {
+  .wiki-pass-stage-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px 14px;
+  }
+  /* The picture opens the page: it runs edge to edge up behind the clear header (wiki-library-layout.css pads the page
+     by 12px), and its foot darkens into the page under the words. */
+  .wiki-pass-stage-head[data-scene] {
+    --scene: min(69vw, 380px);
+    min-height: 0;
+    grid-template-rows: calc(var(--scene) - var(--wiki-header-height) - 50px) auto;
+    margin: calc((var(--wiki-header-height) + 12px) * -1) calc(var(--wiki-gutter) * -1) 0;
+    padding: calc(var(--wiki-header-height) + 12px) var(--wiki-gutter) 0;
+    border-radius: 0;
+    background: none;
+  }
+  .wiki-pass-scene {
+    inset: 0 0 auto;
+    width: 100%;
+    height: var(--scene);
+    mask-image: linear-gradient(180deg, #000 48%, transparent);
+  }
+  /* The header's title stands over the art here. */
+  .wiki-pass-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--wiki-header-height) + 24px);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--aov-bg) 78%, transparent), transparent);
+  }
+  .wiki-pass-plate {
+    width: 64px;
+    height: 70px;
+  }
+  .wiki-pass-plate small {
+    display: none;
+  }
+  .wiki-pass-plate strong {
+    font-size: 1.75rem;
+    line-height: 2rem;
+  }
+  /* One pill at each edge, so the character between them stays clear. */
+  .wiki-pass-steps {
+    grid-area: 1 / 1 / auto / -1;
+    justify-self: stretch;
+    justify-content: space-between;
+  }
+  .wiki-pass-step {
+    border-radius: var(--aov-radius-pill);
+  }
+  span.wiki-pass-step {
+    visibility: hidden;
+  }
+  .wiki-pass-stage-name {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .wiki-pass-scene-skin {
+    grid-area: 1 / 1 / auto / -1;
+    max-width: 62%;
+  }
+  .wiki-pass-scene-skin-face {
+    width: 28px;
+    height: 28px;
+  }
+}

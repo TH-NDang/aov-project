@@ -12,11 +12,15 @@ import { SkinPreview } from "../../components/skin-preview"
 import { SlideRow } from "../../components/slide-row"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { readBattlePasses } from "../../lib/battle-pass"
+import { passMetaSource } from "../../lib/battle-pass-meta"
 import { PASS_SEASONS } from "../../lib/battle-pass-seasons"
 import { battlePassVideosQuery } from "../../lib/library-api"
+import { battlePassMeta, notFoundMeta } from "../../lib/seo/page-meta"
+import { usePageHead } from "../../lib/seo/use-page-head"
 import { skinCatalogQuery, type SkinEntry } from "../../lib/skin-api"
 import { PassIndex } from "./pass-index"
 import { PassStage } from "./pass-stage"
+import { usePeekHeroes } from "./prize-peek"
 import "./battle-pass-page.css"
 
 const NO_VIDEOS: LibraryVideo[] = []
@@ -46,6 +50,7 @@ export function BattlePassPage() {
   const wide = usePageLayout() === "wide"
   const { pass: named } = useParams()
   const faces = useHeroFaces()
+  const peeks = usePeekHeroes()
   const watch = useOpenedVideo("watch")
   const short = useOpenedVideo("short")
   const videos = useQuery(battlePassVideosQuery())
@@ -60,13 +65,20 @@ export function BattlePassPage() {
     [videos.data, skins.data],
   )
   const ready = videos.isSuccess && !skins.isPending
-  const index = Math.max(
-    0,
-    book.passes.findIndex((pass) => String(pass.number) === named),
-  )
+  const found = book.passes.findIndex((pass) => String(pass.number) === named)
+  const index = Math.max(0, found)
   const pass = book.passes[index]
   const newer = book.passes[index - 1]
   const older = book.passes[index + 1]
+
+  // The bare address is the section's page and the layout describes it; a pass's own address describes that pass.
+  usePageHead(
+    !named || !ready || !pass
+      ? null
+      : found < 0
+        ? notFoundMeta(scope.locale, `/battle-pass/${encodeURIComponent(named)}`, "battlePass")
+        : battlePassMeta(passMetaSource(pass, scope.locale), scope.locale),
+  )
 
   // The theater plays the list a video was opened from: the pass on the stage, the general videos, or the pass a link
   // names.
@@ -115,11 +127,12 @@ export function BattlePassPage() {
             older={older}
             newer={newer}
             faces={faces}
+            peeks={peeks}
             onOpenSkin={openSkin}
             onOpenVideo={(video) => watch.open(video.id)}
             onOpenShort={(video) => short.open(video.id)}
           />
-          <PassIndex passes={book.passes} current={pass.number} onPick={showStage} />
+          <PassIndex passes={book.passes} heroes={peeks} current={pass.number} onPick={showStage} />
           {book.about.length > 0 && (
             <section className="wiki-pass-about" aria-labelledby="wiki-pass-about-title">
               <h2 id="wiki-pass-about-title">
