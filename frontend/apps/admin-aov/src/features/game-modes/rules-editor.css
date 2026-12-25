@@ -37,6 +37,13 @@
   gap: 0.5rem;
 }
 
+.rls-picture {
+  flex: none;
+  width: 7.5rem;
+  border-radius: var(--aov-radius-control);
+  background: var(--muted);
+}
+
 .rls-rule p + p {
   margin-top: 0.25rem;
 }

@@ -242,24 +242,31 @@ public class SkinFeatures {
         }
     }
 
-    /** Lines as stored: words trimmed, inner runs of spaces made one. */
+    /** Lines as stored: words tidied, and no original kept for a line that gives a blank one. */
     private static List<SkinFeatureLine> lines(List<LineInput> input) {
         if (input.size() > MAX_LINES) {
             throw HeroValidation.invalid("A skin lists at most " + MAX_LINES + " lines.");
         }
         List<SkinFeatureLine> lines = new ArrayList<>();
         for (var line : input) {
-            var text = line.text() == null ? "" : line.text().strip().replaceAll("\\s+", " ");
-            if (text.isEmpty() || text.length() > MAX_TEXT) {
+            var text = tidied(line.text());
+            var translatedFrom = tidied(line.translatedFrom());
+            if (text.isEmpty() || text.length() > MAX_TEXT || translatedFrom.length() > MAX_TEXT) {
                 throw HeroValidation.invalid("Each line has between 1 and " + MAX_TEXT + " characters.");
             }
-            lines.add(new SkinFeatureLine(line.kind(), text));
+            lines.add(new SkinFeatureLine(line.kind(), text, translatedFrom.isEmpty() ? null : translatedFrom));
         }
         return List.copyOf(lines);
     }
 
+    /** Words trimmed, inner runs of spaces made one; empty when there are none. */
+    private static String tidied(@Nullable String words) {
+        return words == null ? "" : words.strip().replaceAll("\\s+", " ");
+    }
+
     private static List<SkinFeatureView.Line> lines(SkinFeatureList list) {
-        return list.getLines().stream().map(line -> new SkinFeatureView.Line(line.getKind(), line.getText()))
+        return list.getLines().stream()
+                .map(line -> new SkinFeatureView.Line(line.getKind(), line.getText(), line.getTranslatedFrom()))
                 .toList();
     }
 

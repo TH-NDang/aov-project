@@ -2610,15 +2610,21 @@ tiết Cờ Liên quân và phần tương tác đội hình. Quyết định v�
   chỗ trong danh sách và Wiki đổi theo ngay (22/12/2026).
 - Mỗi chế độ có `code` (slug), nhóm `PVP` hoặc `ENTERTAINMENT` (giải trí), tên,
   mô tả ngắn, số người/đội hình (ví dụ `5v5`, `8 người`), thời lượng thường gặp tính bằng phút (từ–đến), ảnh
-  chế độ (`GAME_MODE_ART`), các mục luật ngắn, tướng riêng của chế độ (liên kết tướng tùy chọn + tên + ghi chú),
-  vật phẩm riêng (tên, mô tả, icon tùy chọn), nguồn quan sát và `guideKind` (`NONE` hoặc `AUTO_CHESS`).
+  chế độ (`GAME_MODE_ART`), các mục luật ngắn (ảnh minh họa tùy chọn), tướng của chế độ (liên kết tướng tùy chọn, tên,
+  ghi chú, phe hoặc nhóm), vật phẩm riêng (tên, mô tả, icon tùy chọn), nguồn quan sát và `guideKind` (`NONE` hoặc
+  `AUTO_CHESS`).
+- Chế độ có danh sách riêng, như phù hiệu của Thần Ma X Phù Hiệu, ghi từng mục ở vật phẩm riêng với `section` (tên danh
+  sách trong game), `group` (nhóm trong danh sách) và `tier` (`BASIC` Sơ cấp, `INTERMEDIATE` Trung cấp, `ADVANCED` Cao
+  cấp). Ba trường này đều tùy chọn; mục không có `section` nằm trong danh sách "Vật phẩm riêng". Tối đa 300 tướng và 300
+  vật phẩm mỗi chế độ (25/12/2026).
 - Tình trạng mở gồm `status` (`ALWAYS_OPEN` thường trực, `LIMITED` mở hữu hạn, `SPECIAL` mở đặc biệt,
   `CLOSED` tạm đóng, `LOCKED` chưa mở khóa, `UNKNOWN`), nhãn đúng như trong game, ngày bắt đầu/kết thúc nếu
   biết và ngày quan sát. Không suy ra ngày từ nhãn tương đối. Ngày kết thúc không được trước ngày bắt đầu.
   Tình trạng mở chỉ dùng trong Admin; Wiki không hiện và không lọc theo nó (22/12/2026).
 - Tạo chế độ mới chỉ cần mã, tên và nhóm; nháp được lưu thiếu dữ liệu và trả `missingFields`. Xuất bản cần
   tên, nhóm và tình trạng; ảnh, thời lượng, luật là tùy chọn để chế độ mới có thể xuất hiện sớm rồi bổ sung dần.
-  Ảnh đã gắn phải là asset `GAME_MODE_ART` dùng được; vật phẩm riêng dùng `AUTO_CHESS_ICON` hoặc `OTHER`.
+  Ảnh chế độ và ảnh minh họa luật phải là asset `GAME_MODE_ART` hoặc `OTHER` dùng được; vật phẩm riêng dùng
+  `AUTO_CHESS_ICON` hoặc `OTHER`.
 - `guideKind = AUTO_CHESS` chỉ được đặt cho chế độ có cẩm nang Cờ Liên quân; Wiki chỉ hiện cẩm nang khi cẩm
   nang đã xuất bản.
 - Luồng nháp/xuất bản theo mục 9: tối đa một nháp mở mỗi chế độ, `expectedVersion` cho mọi thao tác ghi,

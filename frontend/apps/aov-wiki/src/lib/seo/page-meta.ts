@@ -12,6 +12,7 @@ import {
   type SettingsTopic,
 } from "../game-settings/settings-topics.ts"
 import { isWikiLocale, wikiPrefix } from "@aov/ui/lib/wiki-routes"
+import { everyOtherName, type OtherHeroNames } from "../hero-names.ts"
 import { entryCard, entryCardPath, SHARE_CARD, type EntryCardSource } from "../share-cards.ts"
 
 export const SITE_NAME = "AOV WiKi"
@@ -55,6 +56,8 @@ export interface PageMeta {
   breadcrumbs?: readonly Crumb[]
   /** When an article went live, as a date or timestamp: patch notes are read by their date. */
   published?: string | null
+  /** What the page is about, when it goes by other names too: a hero's former name, or its name in another market. */
+  about?: { name: string; alternateNames: readonly string[] }
 }
 
 export interface Crumb {
@@ -86,6 +89,8 @@ export interface HeroMetaSource {
   hasBuild?: boolean
   /** The language the hero's profile was found in (`actualLocale`). */
   contentLocale?: string
+  /** What else the hero is called, in the page's language and in other markets (ADR-082). */
+  otherNames?: OtherHeroNames
 }
 
 export interface TranslationLike {
@@ -431,7 +436,11 @@ export const heroPositionLabels = (positions: readonly string[] | undefined, loc
 export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
   const form = hero.form && !hero.form.isDefault ? hero.form : undefined
   const named = form ? `${hero.name} (${form.label})` : hero.name
-  const heading = hero.title ? `${named} — ${hero.title}` : named
+  // The best known other name stands beside the name: readers still search "Batman" for the hero renamed Kaine.
+  const known = form ? undefined : hero.otherNames?.known[0]
+  const called = known ? `${named} (${known})` : named
+  const heading = hero.title ? `${called} — ${hero.title}` : called
+  const alternateNames = everyOtherName(hero.otherNames)
   const contents = hero.hasBuild
     ? pick(locale, "lên đồ, bảng ngọc, kỹ năng", "build, arcana and abilities")
     : pick(locale, "kỹ năng, trang phục", "abilities and skins")
@@ -458,7 +467,7 @@ export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
     ? `/hero/${encodeURIComponent(hero.code)}/${encodeURIComponent(form.key)}`
     : `/hero/${encodeURIComponent(hero.code)}`
   return {
-    title: titled(pick(locale, `${named} ${GAME.short[0]}: ${contents}`, `${named} — ${GAME.short[1]} ${contents}`)),
+    title: titled(pick(locale, `${called} ${GAME.short[0]}: ${contents}`, `${called} — ${GAME.short[1]} ${contents}`)),
     heading,
     description: clampDescription(`${identity} ${details}`),
     path,
@@ -467,6 +476,7 @@ export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
     type: "article",
     image: pageImage(hero.media?.SPLASH ?? hero.media?.PORTRAIT ?? hero.media?.HEAD, hero.name) ?? defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb("heroes", locale), { name: named, path }),
+    about: alternateNames.length ? { name: hero.name, alternateNames } : undefined,
   }
 }
 

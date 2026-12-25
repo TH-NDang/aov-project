@@ -16,7 +16,9 @@ import type { BuildHero, CaptureDetail } from "./builds-api"
 import {
   buildSets,
   draftOf,
+  heroName,
   missingParts,
+  nameInGame,
   nextHeroToReview,
   openBuilds,
   RESULT_LABELS,
@@ -122,22 +124,24 @@ export function HeroBuilds({
       variant="ghost"
       disabled={!to}
       aria-label={label}
-      title={to ? `${label}: ${to.nameOnScreen}` : label}
+      title={to ? `${label}: ${heroName(to)}` : label}
       onClick={() => to && onOpen(to.heroId)}
     >
       <Icon />
     </Button>
   )
   const waiting = openBuilds(hero)
+  const inGame = nameInGame(hero)
   return (
     <EntryPage
       key={hero.heroId}
       mark={<HeroFace url={faceUrl} />}
-      name={hero.nameOnScreen}
+      name={heroName(hero)}
       tabs={
         <span className="inline-flex shrink-0 items-center gap-1.5 type-meta">
           <MarketFlag code={capture.regionCode} />
           {marketName(capture.regionCode, "vi-VN")}
+          {inGame && <span className="etp-wide ml-1.5">Trong game: {inGame}</span>}
         </span>
       }
       actions={

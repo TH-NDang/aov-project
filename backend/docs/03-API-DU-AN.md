@@ -2249,9 +2249,10 @@ tướng rồi thứ tự ở trang tướng; hình dáng mặc định của t�
 
 ### 39f. Dòng hiệu ứng của trang phục
 
-[ADR-064](adr/ADR-064-dong-hieu-ung-trang-phuc.md). `Line = {kind?, text}`, `kind` là icon game đặt trước dòng
+[ADR-064](adr/ADR-064-dong-hieu-ung-trang-phuc.md). `Line = {kind?, text, translatedFrom?}`, `kind` là icon game đặt trước dòng
 (`SKILL`, `SOUND`, `VOICE`, `SCENE`, `RECALL`, `FRAME`, `SPARKLE`, `DANCER`, `MASKS`, `LOOK`, `STAR`, `SHADES`, `BURST`,
-`POSE`, `WINGS`, `MONSTER`); không có `kind` là dòng tiêu đề không kèm icon.
+`POSE`, `WINGS`, `MONSTER`); không có `kind` là dòng tiêu đề không kèm icon. `translatedFrom` là chữ gốc của game khi `text` do
+Wiki tự dịch, vì trang phục không có ở thị trường đó; Wiki đặt biểu tượng dịch cạnh danh sách và ghi chú có thể sai.
 
 ```http
 GET /api/wiki/v1/heroes/{heroId}/skin-features?region=VN
@@ -2274,11 +2275,13 @@ PUT    /api/wiki/v1/admin/heroes/{heroId}/skin-features/{skinKey}?region=VN
 DELETE /api/wiki/v1/admin/heroes/{heroId}/skin-features/{skinKey}?region=VN&expectedVersion=N
 ```
 
-Quyền `hero:write`, có hiệu lực ngay. PUT nhận `{lines: [{kind?, text}], almostNone?, expectedVersion?}`, thay cả danh sách
+Quyền `hero:write`, có hiệu lực ngay. PUT nhận `{lines: [Line], almostNone?, expectedVersion?}`, thay cả danh sách
 và trả `Item`: lần ghi đầu không gửi `expectedVersion`, lần sửa gửi đúng `version` đã đọc. DELETE trả 204.
 
 - 0–16 dòng, danh sách rỗng ghi rằng trong game trang phục không có mục hiệu ứng; `text` bỏ khoảng trắng hai đầu, gộp khoảng trắng liền nhau, dài 1–200 ký tự; sai trả 422
   `HERO_INVALID_CONTENT`. `region` phải là 2–16 chữ in hoa, sai trả 400 `INVALID_QUERY_PARAMETER` (cả ở các GET).
+- `translatedFrom` được gọn chữ như `text`, dài tối đa 200 ký tự; để trống được lưu thành null. Dòng không gửi trường này là chữ
+  của chính game, kể cả khi dòng cũ ở đó là tự dịch.
 - Không gửi `almostNone` thì giữ như đã ghi; gửi `true` với danh sách rỗng trả 422 `HERO_INVALID_CONTENT`.
 - Đã có danh sách mà không gửi hoặc gửi sai `expectedVersion` trả 409 `HERO_SKIN_FEATURES_CONFLICT`; chưa có mà gửi
   `expectedVersion`, hoặc DELETE danh sách chưa có, trả 404 `HERO_SKIN_FEATURES_NOT_FOUND`. Tướng không tồn tại trả 404
@@ -3151,6 +3154,12 @@ một tướng trả, để thư viện tướng hiện giá trong khung xem nha
 prices: [{heroId, availability, goldPrice, voucherPrice, capturedOn}]}`, mỗi tướng một dòng, không phân trang. Mốc còn
 chờ xem lại không tính; tướng chưa có mốc đã xác nhận không có dòng. Chỉ nhận `region`; tham số lạ trả 400.
 
+`GET /hero-names?region=VN` công khai (25/12/2026, [ADR-082](adr/ADR-082-ten-tuong-da-ngon-ngu.md)): tên của mọi tướng đã
+xuất bản ở mọi ngôn ngữ, `{region, heroes: [{heroId, names: [{locale, name, aliases}]}]}`, không phân trang. Tên `vi-VN` và
+`en-US` lấy từ hồ sơ tướng; tên ở khu vực khác (`zh-TW`, `th-TH`, `id-ID`) và mọi `aliases` lấy từ bộ thuật ngữ dùng chung.
+Tên trong bộ thuật ngữ không bao giờ thay tên của hồ sơ. Ngôn ngữ chưa có tên không có dòng. Chỉ nhận `region`; tham số lạ
+trả 400. Sửa bằng `PUT /admin/reference-settings`; Admin có trang "Tên tướng" (`/hero-names`).
+
 `GET /hero-releases?region=VN` công khai (10/12/2026, ADR-053): ngày ra mắt của mọi tướng trong thị trường cho thư
 viện tướng, `{region, releases: [{heroId, releasedOn, datePrecision, sourceUrl}]}`, xếp theo `heroId`, không phân
 trang. Tướng nhiều dạng có một dòng cho mỗi dạng, theo id của dạng; tướng chưa ghi ngày không có dòng. `sourceUrl` là
@@ -3406,6 +3415,17 @@ trường: một mục có mặt khi thay đổi `ADDED`/`REMOVED` cuối cùng 
 với chi tiết công khai, là bản đã xuất bản mà người đọc thấy ở bản đã loại mục. Mục được thêm lại sau đó không có mặt.
 Danh sách và chi tiết hiện hành vẫn không trả mục đã bị loại; `/spells/archived` giữ nguyên. Wiki dùng danh sách này
 cho trang riêng của mục, ảnh ở trang bản cập nhật và tìm kiếm; community-service dùng nó cho ván không gắn bản.
+
+### Trang bị bị bỏ trước bản đầu tiên — ADR-083
+
+POST `/admin/items/{id}/changes` nhận `patchVariantId` trống khi `kinds` đúng là `["REMOVED"]` và không có
+`fromRevisionId`. `toRevisionId` là dữ liệu nền (`DATA_BASELINE`) đã xuất bản, và trang bị chưa có revision đã xuất bản nào
+gắn bản; sai thì 422 `ITEM_INVALID_CONTENT`. Câu tóm tắt và nguồn vẫn bắt buộc. Ghi lần thứ hai trả 409 `ITEM_CONFLICT`.
+
+GET `/items/archived?region&locale&page&size` (public, chỉ nhận bốn tham số này) trả PageSlice `{entry, removalSummary}`,
+sắp theo `code`: các trang bị có thay đổi `ADDED`/`REMOVED` cuối cùng tới bản hiện hành là lần bỏ không có bản. `entry` có
+cùng dạng với chi tiết công khai; `removalSummary` là câu tóm tắt của thay đổi theo thứ tự dự phòng ngôn ngữ chung, có thể
+null. Các mục này không có trong `/items`, `/items/{id}`, `/items/removed` hay nhật ký thay đổi theo bản.
 
 GET /admin/spells/{id}/removals?rulesetId trả các sự kiện loại bỏ đã xác nhận.
 POST cùng đường dẫn (spell:publish) nhận revisionId,patchVariantId,sourceUrl,notes?.
@@ -3886,6 +3906,9 @@ GET `/api/wiki/v1/game-modes`
 GET `/api/wiki/v1/game-modes/{code}`
 - Trả chế độ đã xuất bản: `id` (09/12/2026, dùng để đọc video của chế độ) + card + `rules`, `heroes`,
   `specialItems`, `sources`, `publishedAt`. 404 khi chưa xuất bản.
+- Từ 25/12/2026, `rules[]` có thêm `imageAssetId`, `heroes[]` có thêm `group`, `specialItems[]` có thêm `section`, `group`
+  và `tier` (`BASIC`, `INTERMEDIATE`, `ADVANCED`). Tất cả có thể `null`; bản đã lưu trước đó trả `null`. Ảnh luật nằm
+  trong `images` theo `assetId` như các ảnh khác.
 
 GET `/api/wiki/v1/game-modes/{code}/map`
 - Trả bản đồ chiến trường đã xuất bản: `{modeCode, modeName, contentLocale, revisionId, publishedAt, content,

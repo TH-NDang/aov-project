@@ -441,10 +441,29 @@ a.wiki-mode-row:active {
 }
 .wiki-mode-rule {
   display: grid;
+  align-content: start;
   gap: 4px;
 }
-.wiki-mode-rule + .wiki-mode-rule {
-  margin-top: 6px;
+.wiki-mode-rule-items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+/* Rules with pictures: a grid of the game's own pages, each picture over its words. */
+.wiki-mode-rules[data-pictures] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wiki-mode-rules[data-pictures] .wiki-mode-rule-items {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 24px 20px;
+}
+.wiki-mode-rule-picture {
+  width: 100%;
+  height: auto;
+  margin-bottom: 6px;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-surface);
 }
 .wiki-mode-rule > :is(h3, h4) {
   font: var(--wiki-type-entry);
@@ -462,60 +481,6 @@ a.wiki-mode-row:active {
   padding-left: 18px;
   list-style: disc;
 }
-/* Heroes and items of a mode: plain rows with a thin rule between them. */
-.wiki-mode-hero-list,
-.wiki-mode-item-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 0 32px;
-}
-.wiki-mode-hero-list li {
-  font: var(--wiki-type-body);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--aov-line);
-  color: var(--aov-text);
-}
-.wiki-mode-hero-list a {
-  color: var(--aov-text);
-  font-weight: 600;
-}
-.wiki-mode-hero-list a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.wiki-mode-hero-list small {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-mode-item-list li {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--aov-line);
-}
-.wiki-mode-item-list li > img,
-.wiki-mode-item-list li > span {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--aov-radius-card);
-  background: var(--aov-raised);
-  object-fit: cover;
-}
-.wiki-mode-item-list h3 {
-  font: var(--wiki-type-entry);
-  color: var(--aov-text);
-}
-.wiki-mode-item-list p {
-  font: var(--wiki-type-body);
-  color: var(--aov-text-soft);
-  white-space: pre-line;
-}
-
 @media (max-width: 899.98px) {
   /* The list's chips scroll out to the screen's edges. */
   .wiki-mode-page.wiki-mode-index {

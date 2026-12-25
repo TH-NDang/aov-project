@@ -333,6 +333,27 @@ test("another region shows its own builds of the same hero", async () => {
   assert.match(document.querySelector(".etp-head")?.textContent ?? "", /Thái Lan/)
 })
 
+test("a hero goes by the Wiki's name where the game writes another, and is found by both", async () => {
+  builds.state.wikiNames = [["toro", "Toro"]]
+  builds.state.captures = [
+    capture([hero("toro", "牛魔王", [build("t1", 1)]), hero("newcomer", "新英雄", [build("n1", 1)])], {
+      regionCode: "TW",
+    }),
+  ]
+  await builds.open()
+
+  await waitFor(() => opened() === "Toro")
+  assert.deepEqual(
+    heroes().map((link) => link.textContent),
+    ["Toro", "新英雄"],
+  )
+  assert.match(document.querySelector(".etp-head")?.textContent ?? "", /Trong game: 牛魔王/)
+  for (const word of ["tor", "牛魔"]) {
+    await type(document.querySelector<HTMLInputElement>('input[aria-label="Tìm tướng"]')!, word)
+    await waitFor(() => listed().join() === "toro")
+  }
+})
+
 test("a hero the game recommends nothing for says so", async () => {
   builds.state.captures[0]!.heroes[0] = hero("toro", "Toro", [], { result: "NO_BUILDS" })
   await builds.open()

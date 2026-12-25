@@ -20,6 +20,13 @@
   background: var(--aov-raised);
 }
 
+/* Four regions share the width of the narrow list instead of running out of it. */
+.bhs-regions > button {
+  flex: 1 0 auto;
+  max-width: 8rem;
+  padding-inline: 0.25rem;
+}
+
 .bhs-state {
   padding: 1.5rem;
 }

@@ -89,6 +89,10 @@ export function usePublicHeroes<T = PublicHero[]>(select?: (heroes: PublicHero[]
   })
 }
 
+/** Names of the heroes by code, also by a code they had before. */
+export const namesByCode = (heroes: PublicHero[]) =>
+  new Map(heroes.flatMap((hero) => [hero.code, ...(hero.formerCodes ?? [])].map((code) => [code, hero.name] as const)))
+
 /** Faces of the heroes by code, also by a code they had before; a hero without one falls back to its initial. */
 export const headsByCode = (heroes: PublicHero[]) =>
   new Map(

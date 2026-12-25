@@ -5,9 +5,30 @@ import { wikiAccessToken } from "../../lib/wiki-auth"
 import type { GuideContent, LineupUnit, ModeImage, RuleSection } from "./auto-chess-model"
 import { MODE_CARDS_KEY, type ModeDuration } from "../../lib/mode-cards"
 import type { MapContent } from "@aov/ui/lib/battle-map"
+import type { ModeItemTier } from "@aov/ui/lib/game-mode"
 import { WikiApiError, wikiGet, wikiRequest, type WikiRequest } from "../../lib/wiki-api"
 
 export { modeCardsQuery, type ModeCard, type ModeDuration } from "../../lib/mode-cards"
+
+/** A hero the mode lists. `group` is the side or the list the mode puts the hero in. */
+export interface ModeHero {
+  heroCode?: string | null
+  name: string
+  note?: string | null
+  group?: string | null
+}
+
+/** An entry only the mode has: an item, an enchantment card, an ability. */
+export interface ModeItem {
+  name: string
+  description?: string | null
+  iconAssetId?: string | null
+  /** The list the entry belongs to, as the game names it; none for the mode's plain items. */
+  section?: string | null
+  /** The game's own group inside the list. */
+  group?: string | null
+  tier?: ModeItemTier | null
+}
 
 export interface ModeContent {
   name: string
@@ -19,8 +40,8 @@ export interface ModeContent {
   artAssetId?: string | null
   guideKind: "NONE" | "AUTO_CHESS"
   rules: RuleSection[]
-  heroes: { heroCode?: string | null; name: string; note?: string | null }[]
-  specialItems: { name: string; description?: string | null; iconAssetId?: string | null }[]
+  heroes: ModeHero[]
+  specialItems: ModeItem[]
   sources: { label: string; url?: string | null; observedOn?: string | null }[]
 }
 

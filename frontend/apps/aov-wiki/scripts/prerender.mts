@@ -6,6 +6,7 @@
  * and replaces what an earlier run wrote. See backend/docs/adr/ADR-022-wiki-static-prerender.md.
  */
 import type { HeroRole } from "../src/lib/hero-classifications.ts"
+import { otherHeroNames, type HeroNameIndex } from "../src/lib/hero-names.ts"
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -130,8 +131,20 @@ async function readBuildsOnce(read: Reader, heroCode: string): Promise<Published
   }
 }
 
-async function readHeroes(read: Reader, builds: BuildCache) {
+/** What each hero is called in every language; an API from before the endpoint names none (ADR-082). */
+async function readHeroNames(read: Reader) {
+  try {
+    const index = await read<HeroNameIndex>("/hero-names", { region: STATIC_REGION }, false)
+    return new Map(index.heroes.map((entry) => [entry.heroId, entry.names]))
+  } catch (error) {
+    if (error instanceof NotPublic) return new Map<string, HeroNameIndex["heroes"][number]["names"]>()
+    throw error
+  }
+}
+
+async function readHeroes(read: Reader, locale: WikiLocale, builds: BuildCache) {
   const rows = await readPages<HeroListRow>(read, "/heroes", (body) => (body as { page: Slice<HeroListRow> }).page)
+  const names = rows.length ? await readHeroNames(read) : undefined
   const heroes = await mapLimit(rows, DETAIL_CONCURRENCY, async (row): Promise<PublishedHero | null> => {
     try {
       const detail = await read<HeroDetailResponse>(`/heroes/${encodeURIComponent(row.id)}`)
@@ -153,6 +166,7 @@ async function readHeroes(read: Reader, builds: BuildCache) {
       const { actualLocale, ...listed } = row
       return {
         ...listed,
+        otherNames: otherHeroNames(names?.get(row.id), row.name, locale),
         contentLocale: actualLocale,
         forms: undefined,
         title: detail.content.profile?.title,
@@ -202,7 +216,7 @@ export async function readPublishedCatalog(
 ): Promise<PublishedCatalog> {
   const read = apiReader(apiBase, retryDelayMs, locale)
   const [heroes, skins, terms, patches, items, enchantments, arcana, spells, archived, modes] = await Promise.all([
-    readHeroes(read, builds),
+    readHeroes(read, locale, builds),
     readSkins<PublishedCatalog["skins"][number]>(read),
     readTerms(read, locale),
     readPages<PublishedPatch>(read, "/patches"),

@@ -12,7 +12,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
-/** One line of a skin's detail panel: the glyph in front of it, none for a heading, and the game's words. */
+/**
+ * One line of a skin's detail panel: the glyph in front of it, none for a heading, and the game's words. A line the Wiki
+ * translated itself, for a skin the market never sold, also keeps the words it was translated from.
+ */
 @Embeddable
 @Getter
 @EqualsAndHashCode
@@ -25,4 +28,7 @@ public class SkinFeatureLine {
 
     @Column(nullable = false, length = 200)
     private String text;
+
+    @Column(name = "translated_from", length = 200)
+    private @Nullable String translatedFrom;
 }
