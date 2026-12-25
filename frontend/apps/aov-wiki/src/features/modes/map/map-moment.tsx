@@ -46,7 +46,11 @@ export function MapMoment({
   onClose?: () => void
 }) {
   const text = useWikiText()
-  const lines = useMemo(() => linesOf(content.objects, moment.steps, PATROL_BOSS), [content.objects, moment.steps])
+  const patrolName = text(...PATROL_BOSS)
+  const lines = useMemo(
+    () => linesOf(content.objects, moment.steps, [...PATROL_BOSS, patrolName]),
+    [content.objects, moment.steps, patrolName],
+  )
   const at = content.tempo.indexOf(moment)
   /** What marks the line of the monster that has come: on its own line that it did, on that of its way which one it is. */
   const pickedOn = ({ object, patrol }: MomentLine) => {

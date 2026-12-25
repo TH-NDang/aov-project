@@ -8,7 +8,6 @@ import com.wikiaov.gamemode.internal.application.GameModeCommands.UpdateMode;
 import com.wikiaov.gamemode.internal.application.GameModeErrorCode;
 import com.wikiaov.gamemode.internal.application.GameModeImages;
 import com.wikiaov.gamemode.internal.application.RevisionWorkflow;
-import com.wikiaov.gamemode.internal.application.response.GameModeViews;
 import com.wikiaov.gamemode.internal.application.response.GameModeViews.AdminMode;
 import com.wikiaov.gamemode.internal.application.response.GameModeViews.AdminSummary;
 import com.wikiaov.gamemode.internal.application.response.GameModeViews.Card;
@@ -22,6 +21,7 @@ import com.wikiaov.gamemode.internal.catalog.persistence.GameModeRevisionReposit
 import com.wikiaov.gamemode.internal.catalog.persistence.entity.GameMode;
 import com.wikiaov.gamemode.internal.catalog.persistence.entity.GameModeRevision;
 import com.wikiaov.gamemode.internal.domain.GameModeContent;
+import com.wikiaov.gamemode.internal.domain.ModeTexts;
 import com.wikiaov.gamemode.internal.domain.RevisionRecord;
 import com.wikiaov.gamemode.internal.guide.persistence.AutoChessRevisionRepository;
 import com.wikiaov.gamemode.internal.mapguide.persistence.MapGuideRevisionRepository;
@@ -235,6 +235,7 @@ public class GameModeCatalog {
         workflow.rejectInvalid(GameModeContentRules.validate(content));
         workflow.rejectIncomplete(GameModeContentRules.missingFields(content));
         images.requirePublishable(expectedImages(content));
+        draft.setContent(ModeTexts.withoutLeftovers(content));
 
         long before = draft.getVersion();
         workflow.publish(draft, input.changeNote());
@@ -258,8 +259,9 @@ public class GameModeCatalog {
         return adminView(mode, draft);
     }
 
+    /** The published modes, in the words of {@code locale} where they have them. */
     @Transactional(readOnly = true)
-    public CardList cards() {
+    public CardList cards(String locale) {
         var published = revisions.latestPublished();
         var byId = modes.findAllById(published.stream().map(GameModeRevision::getModeId).toList()).stream()
                 .collect(Collectors.toMap(GameMode::getId, Function.identity()));
@@ -271,9 +273,11 @@ public class GameModeCatalog {
         var cards = published.stream().map(revision -> {
             var content = revision.getContent();
             var mode = byId.get(revision.getModeId());
-            return new Card(mode.getCode(), content.name(), content.group(), mode.getDisplayOrder(),
-                    content.summary(),
-                    content.playersLabel(), content.duration(), content.availability(), content.guideKind(),
+            var words = ModeTexts.reader(content, locale);
+            return new Card(mode.getCode(), ModeTexts.localeOf(content, locale), words.apply(content.name()),
+                    content.group(), mode.getDisplayOrder(), words.apply(content.summary()),
+                    words.apply(content.playersLabel()), content.duration(), content.availability(),
+                    content.guideKind(),
                     hasGuide(content, guides.contains(mode.getId())), maps.contains(mode.getId()),
                     content.artAssetId() == null ? null : art.get(content.artAssetId()), revision.getPublishedAt());
         }).sorted(Comparator.comparing((Card card) -> "PVP".equals(card.group()) ? 0 : 1)
@@ -283,14 +287,14 @@ public class GameModeCatalog {
     }
 
     @Transactional(readOnly = true)
-    public PublicMode published(String code) {
+    public PublicMode published(String code, String locale) {
         var mode = requireModeByCode(code);
         var revision = latestPublished(mode.getId()).orElseThrow(GameModeCatalog::notFound);
         var content = revision.getContent();
         boolean guide = !guideRevisions.publishedModeIds(List.of(mode.getId())).isEmpty();
         boolean map = !mapRevisions.publishedModeIds(List.of(mode.getId())).isEmpty();
-        return new PublicMode(mode.getId(), mode.getCode(), GameModeViews.CONTENT_LOCALE,
-                revision.getPublishedAt(), hasGuide(content, guide), map, content,
+        return new PublicMode(mode.getId(), mode.getCode(), ModeTexts.localeOf(content, locale),
+                revision.getPublishedAt(), hasGuide(content, guide), map, ModeTexts.inLocale(content, locale),
                 images.hydrate(GameModeContentRules.assets(content)));
     }
 

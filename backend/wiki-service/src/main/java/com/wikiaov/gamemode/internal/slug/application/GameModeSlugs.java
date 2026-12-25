@@ -7,7 +7,11 @@ import com.wikiaov.access.AuditLog;
 import com.wikiaov.access.CurrentActor;
 import com.wikiaov.gamemode.internal.application.GameModeErrorCode;
 import com.wikiaov.gamemode.internal.catalog.persistence.GameModeRepository;
+import com.wikiaov.gamemode.internal.catalog.persistence.GameModeRevisionRepository;
 import com.wikiaov.gamemode.internal.catalog.persistence.entity.GameMode;
+import com.wikiaov.gamemode.internal.catalog.persistence.entity.GameModeRevision;
+import com.wikiaov.gamemode.internal.domain.GameModeContent;
+import com.wikiaov.gamemode.internal.domain.ModeTexts;
 import com.wikiaov.gamemode.internal.slug.persistence.GameModeSlugRepository;
 import com.wikiaov.gamemode.internal.slug.persistence.entity.GameModeSlug;
 import com.wikiaov.platform.ApiException;
@@ -18,6 +22,7 @@ import com.wikiaov.platform.PublicSlugSource;
 import com.wikiaov.platform.PublicSlugs;
 import com.wikiaov.platform.PublicSlugs.Change;
 import com.wikiaov.platform.RevisionState;
+import com.wikiaov.platform.TranslationCoverage;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
@@ -41,8 +46,8 @@ import org.springframework.transaction.support.TransactionOperations;
 
 /**
  * The public slugs of game modes (owner decision 2026-11-28): every published mode has a current vi-VN slug, its
- * code. Modes have no English content yet, so the fill gives no other Wiki locale a slug and clients use the code
- * there until an editor sets one. A slug changes only when an editor sets another one.
+ * code, and one from its English name once it has one (ADR-086); until then clients use the code. A slug changes only
+ * when an editor sets another one.
  */
 @Service
 @Transactional(readOnly = true)
@@ -52,15 +57,17 @@ public class GameModeSlugs implements PublicSlugSource {
 
     private final GameModeSlugRepository slugs;
     private final GameModeRepository modes;
+    private final GameModeRevisionRepository revisions;
     private final CurrentActor actors;
     private final AuditLog audit;
     private final Clock clock;
     private final TransactionOperations transactions;
 
-    public GameModeSlugs(GameModeSlugRepository slugs, GameModeRepository modes, CurrentActor actors, AuditLog audit,
-            Clock clock, TransactionOperations transactions) {
+    public GameModeSlugs(GameModeSlugRepository slugs, GameModeRepository modes, GameModeRevisionRepository revisions,
+            CurrentActor actors, AuditLog audit, Clock clock, TransactionOperations transactions) {
         this.slugs = slugs;
         this.modes = modes;
+        this.revisions = revisions;
         this.actors = actors;
         this.audit = audit;
         this.clock = clock;
@@ -200,13 +207,16 @@ public class GameModeSlugs implements PublicSlugSource {
         var entries = modes.findAllById(owners).stream()
                 .sorted(Comparator.comparing(GameMode::getCreatedAt).thenComparing(GameMode::getCode)).toList();
 
+        var contents = revisions.latestPublished().stream()
+                .collect(Collectors.toMap(GameModeRevision::getModeId, GameModeRevision::getContent));
+
         Instant now = clock.instant();
         int created = 0;
         for (var mode : entries) {
             for (String locale : CatalogLocales.WIKI_LOCALES) {
                 String base = covered.getOrDefault(mode.getId(), Set.of()).contains(locale)
                         ? null
-                        : candidate(mode, locale);
+                        : candidate(mode, contents.get(mode.getId()), locale);
                 if (base != null) {
                     String slug = claims.claim(locale, base, mode.getId());
                     created += slugs.insertIfFree(UUID.randomUUID(), mode.getId(), locale, slug, now, FILL.issuer(),
@@ -224,11 +234,19 @@ public class GameModeSlugs implements PublicSlugSource {
         return created;
     }
 
-    /** vi-VN: the code, the language of every mode's content; the other Wiki locales: none yet. */
-    private static @Nullable String candidate(GameMode mode, String locale) {
-        return locale.equals(CatalogLocales.DEFAULT) && CatalogSlugs.check(mode.getCode()).isEmpty()
-                ? mode.getCode()
-                : null;
+    /**
+     * vi-VN: the code; the other Wiki locales: the mode's name there, folded, unless it only repeats a Vietnamese
+     * name. A name such as 5v5 is the same in both languages, so it may give both the same slug.
+     */
+    private static @Nullable String candidate(GameMode mode, @Nullable GameModeContent content, String locale) {
+        if (locale.equals(CatalogLocales.DEFAULT)) {
+            return CatalogSlugs.check(mode.getCode()).isEmpty() ? mode.getCode() : null;
+        }
+
+        String name = content == null ? null : ModeTexts.words(content, content.name()).get(locale);
+        return name == null || TranslationCoverage.isCopy(name, content.name())
+                ? null
+                : CatalogSlugs.fold(name).orElse(null);
     }
 
     /** Every mode slug and every mode code. */

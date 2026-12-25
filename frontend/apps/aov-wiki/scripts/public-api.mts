@@ -16,7 +16,7 @@ export class NothingPublished extends Error {}
 
 export function apiReader(apiBase: string, retryDelayMs: number, locale: WikiLocale) {
   const scope = { region: STATIC_REGION, locale }
-  /** `scoped: false` for content that has no region or language variant, such as game modes. */
+  /** `scoped: false` for content that has no region variant, such as game modes, or no language variant either. */
   return async function read<T>(apiPath: string, params: Record<string, string> = {}, scoped = true): Promise<T> {
     const query = new URLSearchParams({ ...(scoped ? scope : {}), ...params })
     const url = `${apiBase.replace(/\/$/, "")}/api/wiki/v1${apiPath}${query.size ? `?${query}` : ""}`

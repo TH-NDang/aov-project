@@ -50,7 +50,12 @@ const catalog = {
   items: [
     entry("giay", "Giày <du mục>", "Boots", { price: 710, categoryCode: "toc-chay" }),
     entry("giay-khac", "Giày khác", "Other boots", { price: 700, categoryCode: "toc-chay" }),
-    entry("kiem", "Quỷ kiếm", "Sword", { price: 2000, categoryCode: "cong" }),
+    entry("kiem", "Quỷ kiếm", "Sword", {
+      price: 2000,
+      categoryCode: "cong",
+      components: [{ itemId: "id-dao", quantity: 1 }],
+    }),
+    entry("dao", "Dao", "Dagger", { price: 290, categoryCode: "cong" }),
   ],
   enchantments: ["a", "b", "c", "d", "e"].map((code) => entry(code, `Phù ${code}`, `Mark ${code}`)),
   arcana: [arcana("do", "Đỏ III", "RED"), arcana("xanh", "Xanh III", "GREEN"), arcana("do-1", "Đỏ I", "RED", 1)],
@@ -160,7 +165,16 @@ test("a shared build keeps what the catalog and the game's rules allow", () => {
     ],
   )
   assert.equal(build.spell, null)
-  assert.deepEqual(build.query, { items: "giay,,kiem", set: null, slots: "do*10,xanh*3", spell: null })
+  assert.deepEqual(build.query, { items: "giay,,kiem", path: null, set: null, slots: "do*10,xanh*3", spell: null })
+})
+
+test("a shared buying path keeps the parts its items use, and stays out of the picture's address", () => {
+  const read = (path: string) =>
+    readSharedBuild(readBuildQuery(new URLSearchParams(`items=giay,kiem&path=${path}`)), catalog, null, "vi-VN")
+  const build = read("la,dao.la")
+  assert.equal(build.query.path, ",dao")
+  assert.equal(read("la,la").query.path, null)
+  assert.match(sharedBuildMeta(build, "vi-VN", "vi").image!.url, /\?items=giay%2Ckiem$/)
 })
 
 test("the preview's text names every piece, in the language of the link", () => {

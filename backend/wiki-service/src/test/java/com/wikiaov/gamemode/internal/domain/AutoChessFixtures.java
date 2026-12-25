@@ -39,7 +39,7 @@ public final class AutoChessFixtures {
                 List.of(), List.of(), null, List.of(), List.of("thanh-kiem")));
         return new AutoChessContent("Bách khoa thử", null, null, List.of(), traits, units,
                 List.of(new ItemGroup("da-do", "Nhóm đá đỏ", 7, null)), items, List.of(), List.of(), lineups,
-                List.of());
+                List.of(), null);
     }
 
     public static Unit unit(String code, String name, int cost, String... traits) {

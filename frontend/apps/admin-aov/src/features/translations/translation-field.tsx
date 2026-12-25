@@ -3,6 +3,7 @@ import { Copy } from "lucide-react"
 import { Link } from "react-router"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
+import { Textarea } from "@aov/ui/components/textarea"
 import { referenceInputPlainText } from "@aov/ui/lib/reference-input-dom"
 import { AdminEntityText } from "@/features/terminology/catalog"
 import { AdminDescriptionField } from "@/features/terminology/rich-text-field"
@@ -60,6 +61,18 @@ export const TranslationField = memo(function TranslationField(props: FieldProps
                 aria-label={label}
                 placeholder={fieldLabel(field)}
                 maxLength={MAX_LENGTH[field] ?? 500}
+                value={value}
+                disabled={disabled}
+                onChange={(event) => type(event.target.value)}
+              />
+            ) : entry.area === "GAME_MODE" ? (
+              // A mode's texts are plain, as its own page writes them.
+              <Textarea
+                data-translate
+                lang={locale}
+                aria-label={label}
+                placeholder={fieldLabel(field)}
+                className="min-h-9"
                 value={value}
                 disabled={disabled}
                 onChange={(event) => type(event.target.value)}

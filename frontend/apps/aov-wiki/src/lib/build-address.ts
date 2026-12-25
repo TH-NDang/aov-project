@@ -4,14 +4,15 @@ import { BUILD_ITEM_SLOTS } from "@aov/ui/lib/build-items"
 /**
  * A build of the armory's Build page, as its address keeps it: the hero in the path (`/warehouse/builds/<hero>`) and
  * the parts in the query, so a link shares the whole build. Items are `items=` codes in buying order, an empty slot
- * being an empty place between commas; enchantments `set=` five codes; arcana `slots=` as the arcana page writes it
+ * being an empty place between commas; `path=` holds the parts bought before each of them where a reader chose their own
+ * (build-path.ts); enchantments `set=` five codes; arcana `slots=` as the arcana page writes it
  * (`code*count`); the talent `spell=`. The hero page links its usual build here, so this lives outside the
  * armory feature.
  */
 export const BUILD_TAB = "builds"
 
 /** The query keys a build is kept in; anything else in the address is not part of the build. */
-export const BUILD_KEYS = ["items", "set", "slots", "spell"] as const
+export const BUILD_KEYS = ["items", "path", "set", "slots", "spell"] as const
 export type BuildKey = (typeof BUILD_KEYS)[number]
 export type BuildQuery = Record<BuildKey, string | null>
 
@@ -28,12 +29,14 @@ export function buildHref(heroCode: string | null | undefined, query: BuildQuery
 
 export const readBuildQuery = (params: URLSearchParams): BuildQuery => ({
   items: params.get("items") || null,
+  path: params.get("path") || null,
   set: params.get("set") || null,
   slots: params.get("slots") || null,
   spell: params.get("spell") || null,
 })
 
-export const isEmptyBuild = (query: BuildQuery) => BUILD_KEYS.every((key) => !query[key])
+/** A build without a piece; a buying path is nothing without its items. */
+export const isEmptyBuild = (query: BuildQuery) => BUILD_KEYS.every((key) => key === "path" || !query[key])
 
 /** The item slots as the address keeps them; the empty slots at the end are left out, and a build without items is null. */
 export function writeBuildItems(items: readonly (string | null)[]) {
@@ -54,6 +57,7 @@ export function buildQueryOf(build: PublicBuild): BuildQuery {
     items: writeBuildItems(
       Array.from({ length: BUILD_ITEM_SLOTS }, (_, at) => items.find((item) => item.slot === at + 1)?.code ?? null),
     ),
+    path: null,
     set: set.length === 5 && set.every(Boolean) ? set.join(",") : null,
     slots: slots.length
       ? slots.map((entry) => (entry.quantity === 1 ? entry.code : `${entry.code}*${entry.quantity}`)).join(",")

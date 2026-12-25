@@ -10,7 +10,8 @@ import {
   type WarehouseItem,
   type WarehouseSpell,
 } from "../use-item-catalog"
-import { pageArcanaOf } from "./build-arcana"
+import { pageArcanaOf } from "./arcana-page-model"
+import { pathItemsOf } from "./build-path"
 
 const NONE: PublishedWarehouseRecord[] = []
 const NO_GROUPS: WarehouseGroup[] = []
@@ -40,6 +41,7 @@ export function useBuildCatalog() {
     return {
       items: itemList,
       item: new Map(itemList.map((entry) => [entry.code, entry])),
+      pathItem: pathItemsOf(itemList),
       enchantment: new Map(enchantmentList.map((entry) => [entry.code, entry])),
       spells: spellList.filter((entry) => !isRetiredSpell(entry)),
       spell: new Map<string, WarehouseSpell>(spellList.map((entry) => [entry.code, entry])),

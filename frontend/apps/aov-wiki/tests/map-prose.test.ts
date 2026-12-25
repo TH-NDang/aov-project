@@ -35,6 +35,23 @@ test("a long line is read as its sentences, and a decimal point ends none", () =
   )
 })
 
+test("a Chinese line has a wide colon and ends its sentences without a space", () => {
+  const [first, second] = [
+    "頭目生成後，先清掉附近的野怪與小兵，再集合全隊一起進攻。",
+    "若敵方人數較多，不要勉強開打，先守住防禦塔，等下一次機會，再回來爭奪。",
+  ]
+  assert.deepEqual(pointsOf(`防禦塔攻擊：${first}${second}`), [
+    { label: "防禦塔攻擊", text: first },
+    { label: null, text: second },
+  ])
+  assert.deepEqual(strong("第 4 分鐘起，小兵移動速度提高 25%，持續 5 秒"), ["第 4 分鐘", "25%", "5 秒"])
+})
+
+test("Thai and Indonesian units stand out with their number", () => {
+  assert.deepEqual(strong("ตั้งแต่นาทีที่ 4 นาน 90 วินาที"), ["นาทีที่ 4", "90 วินาที"])
+  assert.deepEqual(strong("Mulai menit ke-4 selama 90 detik"), ["menit ke-4", "90 detik"])
+})
+
 test("the numbers of a text stand out with their unit", () => {
   assert.deepEqual(strong("Giảm 60% sát thương, kéo dài 5 giây, tối đa 2.5 giây."), ["60%", "5 giây", "2.5 giây"])
   assert.deepEqual(strong("Gây 40-96 sát thương, +150 giáp ở phút thứ 20, từ phút 4"), [

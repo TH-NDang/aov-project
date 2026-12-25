@@ -4,6 +4,7 @@ import com.wikiaov.gamemode.internal.domain.ContentChecks;
 import com.wikiaov.gamemode.internal.domain.GameModeContent;
 import com.wikiaov.gamemode.internal.domain.GameModeContent.RuleSection;
 import com.wikiaov.gamemode.internal.domain.GameModeContent.Source;
+import com.wikiaov.gamemode.internal.domain.ModeTexts;
 import com.wikiaov.platform.ApiFieldError;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -47,6 +48,7 @@ public final class GameModeContentRules {
         heroes(checks, content);
         specialItems(checks, content);
         sources(checks, "sources", content.sources());
+        ModeTexts.validate(checks, content);
 
         return checks.errors();
     }

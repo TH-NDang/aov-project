@@ -1,4 +1,11 @@
-import type { CommunityProfile, CompetitionView, Lane, PlayerContent, TeamContent } from "@aov/community-contracts"
+import type {
+  CommunityProfile,
+  CompetitionView,
+  FeedPost,
+  Lane,
+  PlayerContent,
+  TeamContent,
+} from "@aov/community-contracts"
 import { personRoleLabels } from "@aov/community-contracts/pages"
 import { localeText, type LocaleText } from "@aov/ui/lib/locale-text"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
@@ -11,25 +18,31 @@ import { PEOPLE_PLACE, pageRoleOf } from "../people-lists.ts"
 import { finishPlaces } from "../podium.ts"
 import { plainReferences } from "../reference-model.ts"
 import { LANE_NAMES } from "../tournament-model.ts"
-import { STREAM_SITE_NAME, streamHeadTags, streamPageUrl, type StreamPageMeta } from "../stream-head.ts"
+import { competitionMatches, matchSeriesId } from "../match-model.ts"
+import { matchRound, matchSides } from "../match-schedule.ts"
+import { STREAM_SITE_NAME, streamHeadHtml, streamPageUrl, type StreamPageMeta } from "../stream-head.ts"
 import {
   channelsMeta,
   competitionMeta,
   competitionsMeta,
   creditsMeta,
   homeMeta,
+  matchMeta,
   personMeta,
+  plannedDay,
   playerMeta,
+  postMeta,
   profileKindWords,
   profileMeta,
   profilePath,
+  seriesPath,
   teamMeta,
   teamsMeta,
 } from "./page-meta.ts"
 
 /*
- * One static page for every public address of Stream that does not depend on the reader: the lists, each competition,
- * team, player, person and published page. They are written in Vietnamese, the language Stream opens in, since a
+ * One static page for every public address of Stream that does not depend on the reader: the lists, each competition
+ * and match, team, player, person, published page and post. They are written in Vietnamese, the language Stream opens in, since a
  * reader's language is a setting of their browser and not part of the address (ADR-062).
  */
 
@@ -39,6 +52,8 @@ export interface StreamCatalog {
   competitions: readonly CompetitionView[]
   /** Every published page, its player's name written as Stream shows it. */
   pages: readonly CommunityProfile[]
+  /** Every published post of the public feed, newest first. */
+  posts: readonly FeedPost[]
 }
 
 export interface StreamStaticPage {
@@ -46,6 +61,11 @@ export interface StreamStaticPage {
   body: string
   /** When what the page shows last changed, as the sitemap tells it. */
   lastmod?: string | null
+  /**
+   * Where the file is written when it is not the page's own address: a second address of the same page, such as a
+   * match opened by its series. Its head names the page's own address, and the sitemap leaves it out.
+   */
+  address?: string
 }
 
 export interface StaticPageOptions {
@@ -182,14 +202,19 @@ export function buildStaticPages(catalog: StreamCatalog, options: StaticPageOpti
     seasons.filter(({ view, teamId }) => isTitleSeason({ view, place: place(view, teamId) })).length
   const count = (value: number, words: string) => (value ? `${value} ${words}` : null)
 
-  const pageOf = (meta: StreamPageMeta, content: string, lastmod?: string | null): StreamStaticPage => {
+  const pageOf = (
+    meta: StreamPageMeta,
+    content: string,
+    lastmod?: string | null,
+    { lead = true }: { lead?: boolean } = {},
+  ): StreamStaticPage => {
     const trail = (meta.breadcrumbs ?? []).map((crumb) => link(crumb.path, crumb.name)).join(" › ")
     const sections = [
       ["/competitions", say("Giải đấu", "Tournaments")],
       ...PEOPLE_PLACE.map((entry) => [entry.path, say(...entry.name)] as const),
     ] as const
     const header = `<header>${link("/", STREAM_SITE_NAME)}<nav aria-label="${escapeHtml(say("Mục lục", "Contents"))}">${list(sections.map(([path, name]) => link(path, name)))}</nav></header>`
-    const body = `<div data-prerendered>${header}<main>${trail ? `<p>${trail}</p>` : ""}<h1>${escapeHtml(meta.heading ?? meta.title)}</h1>${meta.description ? `<p>${escapeHtml(meta.description)}</p>` : ""}${content}</main></div>`
+    const body = `<div data-prerendered>${header}<main>${trail ? `<p>${trail}</p>` : ""}<h1>${escapeHtml(meta.heading ?? meta.title)}</h1>${lead && meta.description ? `<p>${escapeHtml(meta.description)}</p>` : ""}${content}</main></div>`
     return { meta, body, lastmod }
   }
 
@@ -317,6 +342,47 @@ export function buildStaticPages(catalog: StreamCatalog, options: StaticPageOpti
     pages.push(pageOf(competitionMeta(view, say), content, view.publishedAt))
   }
 
+  for (const entry of competitionMatches(views)) {
+    const meta = matchMeta(entry, locale)
+    const sides = matchSides(entry, locale)
+    const scored = sides.every((side) => side.score != null)
+    const when = plannedDay(entry, locale)
+    const content = facts([
+      [
+        say("Giải đấu", "Tournament"),
+        link(competitionMeta(entry.competition, say).path, entry.competition.content.tournament.name),
+      ],
+      [say("Vòng", "Round"), matchRound(entry, locale) && escapeHtml(matchRound(entry, locale)!)],
+      [say("Ngày", "Date"), when && escapeHtml(when)],
+      [say("Thể thức", "Format"), escapeHtml(`BO${entry.match.bestOf}`)],
+      [say("Tỷ số", "Score"), scored ? escapeHtml(`${sides[0].score}–${sides[1].score}`) : null],
+      [
+        say("Hai đội", "Teams"),
+        sides
+          .map((side) => (side.known ? teamLink(side.teamId, { name: side.fullName }) : escapeHtml(side.fullName)))
+          .join(" – "),
+      ],
+    ])
+    const page = pageOf(meta, content, entry.competition.publishedAt)
+    pages.push(page)
+    const seriesId = matchSeriesId(entry)
+    if (seriesId) pages.push({ ...page, address: seriesPath(seriesId) })
+  }
+
+  for (const item of catalog.posts) {
+    const { post, page } = item
+    const meta = postMeta(item, locale)
+    const by = page ? link(profilePath(page.code), page.name) : escapeHtml(post.authorName)
+    const content = [
+      paragraphs(plainReferences(post.body ?? "")),
+      facts([
+        [say("Đăng bởi", "Posted by"), by],
+        [say("Ngày đăng", "Published"), day(post.createdAt) && escapeHtml(day(post.createdAt)!)],
+      ]),
+    ].join("")
+    pages.push(pageOf(meta, content, post.createdAt, { lead: false }))
+  }
+
   const teamContent = (id: string, entry: TeamEntry) => {
     const seasons = entry.views.map((view) => ({ view, teamId: id }))
     return [
@@ -434,19 +500,8 @@ export function buildStaticPages(catalog: StreamCatalog, options: StaticPageOpti
   return pages
 }
 
-/** The static tags carry `data-static-head`: the app takes them away once its own head describes the page. */
 function renderHead(page: StreamStaticPage, siteUrl: string, locale: string) {
-  return streamHeadTags({ ...page.meta, locale }, siteUrl)
-    .map(({ tag, attrs, text }) => {
-      const attributes = Object.entries(attrs)
-        .map(([name, value]) => `${name}="${escapeHtml(value)}"`)
-        .join(" ")
-      // streamStructuredData has already made the text safe inside a script tag.
-      return text === undefined
-        ? `<${tag} data-static-head ${attributes} />`
-        : `<${tag} data-static-head ${attributes}>${text}</${tag}>`
-    })
-    .join("\n    ")
+  return streamHeadHtml({ ...page.meta, locale }, siteUrl)
 }
 
 const replaceOnce = (html: string, pattern: RegExp, value: string, label: string) => {
@@ -478,7 +533,7 @@ const sitemapDate = (value: string | null | undefined) =>
 
 export function renderSitemap(pages: readonly StreamStaticPage[], siteUrl: string) {
   const urls = pages
-    .filter((page) => !page.meta.noindex)
+    .filter((page) => !page.meta.noindex && !page.address)
     .map((page) => {
       const lastmod = sitemapDate(page.lastmod)
       return `  <url><loc>${escapeHtml(streamPageUrl(siteUrl, page.meta.path)!)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`
@@ -493,7 +548,7 @@ export function repeatedMeta(pages: readonly StreamStaticPage[]) {
     const seen = new Map<string, string>()
     for (const page of pages) {
       const value = page.meta[field]
-      if (!value || page.meta.noindex) continue
+      if (!value || page.meta.noindex || page.address) continue
       const other = seen.get(value)
       if (other) repeated.push(`${field}: ${other} and ${page.meta.path}`)
       else seen.set(value, page.meta.path)

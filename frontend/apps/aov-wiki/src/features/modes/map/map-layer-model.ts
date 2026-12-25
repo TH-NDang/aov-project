@@ -38,8 +38,11 @@ export function minuteName(seconds: number): Named {
 /** The same as a whole phrase, so nobody takes "15:00" on the clock for an hour of the day. */
 export function momentName(seconds: number): Named {
   if (seconds < 1) return ["Lúc trận bắt đầu", "As the match starts"]
-  const [vi, en] = minuteName(seconds)
-  return [`${vi} của trận`, `${en} of the match`]
+  const [minute, second] = [Math.floor(seconds / 60), Math.floor(seconds % 60)]
+  // Written out rather than built from `minuteName`: a phrase inside another one cannot be found in a phrasebook.
+  if (!second) return [`Phút ${minute} của trận`, `Minute ${minute} of the match`]
+  if (!minute) return [`Giây ${second} của trận`, `Second ${second} of the match`]
+  return [`Phút ${minute} giây ${second} của trận`, `Minute ${minute}, second ${second} of the match`]
 }
 
 /** The name of what a reference leads to. */

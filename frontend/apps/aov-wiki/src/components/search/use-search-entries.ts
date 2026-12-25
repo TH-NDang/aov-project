@@ -23,7 +23,7 @@ export function useSearchEntries(active: boolean) {
   const references = useQuery({ ...wikiReferencesQuery(scope), ...enabled })
   // Every skin and skill in one small read, as the market is today, as the skins page reads skins (ADR-053).
   const index = useQuery({ ...heroSearchIndexQuery({ region: scope.region, locale }), ...enabled })
-  const modes = useQuery({ ...modeCardsQuery(), ...enabled })
+  const modes = useQuery({ ...modeCardsQuery(locale), ...enabled })
   const items = useQuery({ ...warehouseCatalogQuery("items", scope), ...enabled })
   const enchantments = useQuery({ ...warehouseCatalogQuery("enchantments", scope), ...enabled })
   const arcana = useQuery({ ...warehouseCatalogQuery("arcana", scope), ...enabled })

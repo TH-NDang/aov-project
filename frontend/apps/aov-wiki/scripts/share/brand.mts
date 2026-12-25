@@ -1,7 +1,7 @@
 /**
  * The site's logo and name as every drawn picture shows them: the look of the header (the logo in its rounded square,
  * then the wordmark of PublicAppWordmark), read from the same name and logo files, so a new name or logo reaches the
- * pictures with no change here.
+ * pictures with no change here. Stream's own card writes Stream's name in the inks of Stream's top bar.
  */
 import type { Image, SKRSContext2D } from "@napi-rs/canvas"
 import { PRODUCT_WORDS, SITE_BRAND } from "@aov/ui/lib/product-names"
@@ -10,6 +10,22 @@ import { font, tile } from "./canvas.mts"
 /** --aov-brand-wiki-ink and --aov-brand-wiki-accent of tokens.css; `pnpm lint` keeps them equal. */
 export const BRAND_INK = "#f5e6cc"
 export const BRAND_ACCENT = "#e5b566"
+/**
+ * Stream's dark theme: its ink and accent (--aov-stream-snow, --aov-stream-lavender), its page (--aov-stream-night)
+ * and its quiet words (--aov-stream-text-muted); `pnpm lint` keeps them equal to tokens.css.
+ */
+export const STREAM_INK = "#eeeef0"
+export const STREAM_ACCENT = "#b6b9e7"
+export const STREAM_NIGHT = "#101012"
+export const STREAM_SOFT = "#9e9ea1"
+
+/** The apps whose name a picture can carry. */
+export type BrandProduct = "wiki" | "stream"
+
+const INKS: Record<BrandProduct, { ink: string; accent: string }> = {
+  wiki: { ink: BRAND_INK, accent: BRAND_ACCENT },
+  stream: { ink: STREAM_INK, accent: STREAM_ACCENT },
+}
 
 /** The header's logo is 32 pixels with corners of 6 (--aov-radius-control), beside a wordmark of 19. */
 const LOGO_CORNER = 6 / 32
@@ -17,22 +33,24 @@ const LOGO_SCALE = 32 / 19
 const LOGO_GAP = 0.5
 
 /** The wordmark's two parts and the space between them, as public-app-brand.css sets them, in ems. */
-const PARTS = [
-  { words: SITE_BRAND, weight: 700, spacing: -0.03 },
-  { words: PRODUCT_WORDS.wiki, weight: 600, spacing: -0.01 },
-] as const
+const parts = (product: BrandProduct) =>
+  [
+    { words: SITE_BRAND, weight: 700, spacing: -0.03 },
+    { words: PRODUCT_WORDS[product], weight: 600, spacing: -0.01 },
+  ] as const
 const PART_GAP = 0.22
 
 type Align = "left" | "right"
+type Part = ReturnType<typeof parts>[number]
 
-function setPart(context: SKRSContext2D, part: (typeof PARTS)[number], size: number) {
+function setPart(context: SKRSContext2D, part: Part, size: number) {
   context.font = font(part.weight, size)
   context.letterSpacing = `${part.spacing * size}px`
 }
 
-function partWidths(context: SKRSContext2D, size: number) {
+function partWidths(context: SKRSContext2D, size: number, product: BrandProduct) {
   context.save()
-  const widths = PARTS.map((part) => {
+  const widths = parts(product).map((part) => {
     setPart(context, part, size)
     return context.measureText(part.words).width
   })
@@ -41,13 +59,13 @@ function partWidths(context: SKRSContext2D, size: number) {
 }
 
 /** The wordmark's width at a size. */
-export function wordmarkWidth(context: SKRSContext2D, size: number) {
-  return partWidths(context, size).reduce((sum, width) => sum + width, PART_GAP * size)
+export function wordmarkWidth(context: SKRSContext2D, size: number, product: BrandProduct = "wiki") {
+  return partWidths(context, size, product).reduce((sum, width) => sum + width, PART_GAP * size)
 }
 
 /** The largest size, up to `size`, at which the wordmark fits the width. */
-export function fitWordmark(context: SKRSContext2D, size: number, width: number) {
-  const wide = wordmarkWidth(context, size)
+export function fitWordmark(context: SKRSContext2D, size: number, width: number, product: BrandProduct = "wiki") {
+  const wide = wordmarkWidth(context, size, product)
   return wide <= width ? size : Math.floor((size * width) / wide)
 }
 
@@ -62,20 +80,28 @@ function mix(first: string, second: string, share: number) {
  * The site's name as the header's wordmark writes it: the brand bold in the ink, then the product's word in the accent
  * with a light sheen towards the ink. It starts at `x`, or ends there when `align` is "right".
  */
-export function drawWordmark(context: SKRSContext2D, x: number, baseline: number, size: number, align: Align = "left") {
-  const widths = partWidths(context, size)
+export function drawWordmark(
+  context: SKRSContext2D,
+  x: number,
+  baseline: number,
+  size: number,
+  align: Align = "left",
+  product: BrandProduct = "wiki",
+) {
+  const widths = partWidths(context, size, product)
   const whole = widths.reduce((sum, width) => sum + width, PART_GAP * size)
+  const { ink, accent } = INKS[product]
   let at = align === "right" ? x - whole : x
   context.save()
   context.textAlign = "left"
   context.textBaseline = "alphabetic"
-  PARTS.forEach((part, index) => {
+  parts(product).forEach((part, index) => {
     setPart(context, part, size)
-    if (index === 0) context.fillStyle = BRAND_INK
+    if (index === 0) context.fillStyle = ink
     else {
       const sheen = context.createLinearGradient(at, 0, at + widths[index]!, 0)
-      sheen.addColorStop(0.35, BRAND_ACCENT)
-      sheen.addColorStop(1, mix(BRAND_ACCENT, BRAND_INK, 0.55))
+      sheen.addColorStop(0.35, accent)
+      sheen.addColorStop(1, mix(accent, ink, 0.55))
       context.fillStyle = sheen
     }
     context.fillText(part.words, at, baseline)

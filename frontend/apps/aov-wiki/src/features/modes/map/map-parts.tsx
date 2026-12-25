@@ -4,9 +4,12 @@ import { type MapLane, type TempoMoment } from "@aov/ui/lib/battle-map"
 import { MatchTime } from "./map-time"
 import "./map-parts.css"
 
-/** A lane without the word for lane in front, which the row's heading already says. */
+/** The word for lane, before the name or after it. */
+const LANE_WORD = /^Đường | Lane$/
+
+/** A lane without the word for lane, which the row's heading already says. */
 const laneShort = (name: string) => {
-  const word = name.replace(/^Đường /, "")
+  const word = name.replace(LANE_WORD, "")
   return word.charAt(0).toUpperCase() + word.slice(1)
 }
 
