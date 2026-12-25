@@ -246,7 +246,7 @@ test("every section has its own title and description in both languages", () => 
 test("game markup never reaches a description", () => {
   assert.equal(
     plainText("gây 280 <color=#C6633E>(+90%Công vật lý)</color> sát thương"),
-    "gây 280 (+90%Công vật lý) sát thương",
+    "gây 280 (+90% Công vật lý) sát thương",
   )
   assert.equal(
     plainText("<info>Số đầu.</info>\n<example><exampletable>[[1,2]]</exampletable></example>\n<note>Cách nhau.</note>"),

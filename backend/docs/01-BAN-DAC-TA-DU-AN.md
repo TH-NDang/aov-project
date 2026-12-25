@@ -2517,6 +2517,8 @@ thành từng dòng khi hiển thị. Chỉ cách trình bày thay đổi: chữ
   hai phần có tên cạnh nhau (như đánh gần và đánh xa) thì mọi dòng ngang hàng.
 - Tên đứng trước dấu hai chấm in đậm. Ở nội tại, chữ “Nội tại:” đầu mô tả không hiện lại vì tên mục đã nói.
 - Số liệu in đậm, phần trong ngoặc mờ đi; ngoặc game đã tô màu và ngoặc cộng thêm vào con số giữ như cũ.
+- Game thường viết chữ dính vào dấu phần trăm (“+86%Công phép”, có ở hầu hết tướng). Khi hiển thị có thêm khoảng trắng ở
+  đó, trừ chữ Trung và chữ Thái; dữ liệu lưu vẫn như game.
 - Mô tả tự chia khối (`<note>`, `<info>`, `<example>`) hiện như người viết đã trình bày.
 - Quy tắc nằm ở `frontend/packages/ui/src/lib/skill-text.ts`, dùng chung cho Wiki và Admin, đọc được chữ Việt,
   Anh, Trung, Thái và Indonesia. Tiếng Thái không có dấu chấm câu, nên bản dịch tiếng Thái phải tự xuống dòng ở mỗi ý.

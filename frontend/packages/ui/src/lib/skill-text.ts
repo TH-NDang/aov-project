@@ -17,13 +17,19 @@ const BLOCKS = new Set(["note", "info", "example", "exampletable"])
 const BOLD: Tag = { open: "<b>", close: "</b>" }
 const QUIET: Tag = { open: "<muted>", close: "</muted>" }
 
+/** The game often writes a word right against the percentage ahead of it. Chinese and Thai mean to, other languages not. */
+const STUCK_PERCENT = /%(?=\p{Script=Latin})/gu
+const WORD_AHEAD = /^\p{Script=Latin}/u
+
 /** The words of rich text with the tags around each, or null when a tag is left open or lays out a block. */
 function spansOf(source: string): Span[] | null {
   const spans: Span[] = []
   let tags: readonly Tag[] = []
   let cursor = 0
-  const add = (text: string) => {
-    if (text) spans.push({ text, tags })
+  const add = (raw: string) => {
+    if (!raw) return
+    const text = (spans.at(-1)?.text.endsWith("%") ? raw.replace(WORD_AHEAD, " $&") : raw).replace(STUCK_PERCENT, "% ")
+    spans.push({ text, tags })
   }
   for (const { 0: raw, index } of richTextTags(source, { marks: true })) {
     add(source.slice(cursor, index))
@@ -98,8 +104,9 @@ const DAMAGE =
 const PASSIVE_LEAD = /^(?:nội tại|passive|被動|ติดตัว|pasif)$/iu
 
 /**
- * An ability's text, one idea a line, in the words of the game: nothing is reworded or moved. Left out are only a list's
- * own dashes and, at the head of a passive, the word "passive" again. Null when the text lays itself out in blocks.
+ * An ability's text, one idea a line, in the words of the game: nothing is reworded or moved. A space the game forgot
+ * after a percentage is put back; left out are only a list's own dashes and, at the head of a passive, the word "passive"
+ * again. Null when the text lays itself out in blocks.
  */
 export function skillTextLines(description: string | null | undefined, kind?: string | null): SkillTextLine[] | null {
   const spans = spansOf((description ?? "").replace(/\r/g, ""))
