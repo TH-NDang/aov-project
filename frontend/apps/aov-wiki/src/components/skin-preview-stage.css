@@ -59,13 +59,6 @@
   bottom: 14px;
   width: 176px;
 }
-
-/* Beside the picture the text scrolls on its own, so the picture alone sets the viewer's height. */
-@media (min-width: 1100px) {
-  .wiki-skin-stage {
-    max-height: calc(100dvh - 48px - 104px);
-  }
-}
 /*
  * On a phone the picture is swiped and the rail tapped; arrows would only cover the art. The stage is a little taller
  * than the splash, which then loses a sliver at each side: it holds a video at the screen's full width with the bar

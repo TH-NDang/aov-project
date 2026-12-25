@@ -47,8 +47,15 @@
   padding: 6px 20px 20px;
 }
 
-/* Beside the picture the text scrolls on its own, so the picture alone sets the viewer's height. */
+/*
+ * Beside the picture the text scrolls on its own, so the picture alone sets the viewer's height. In a low window the
+ * viewer gets narrower with it, so that the picture keeps its shape and still fills its column.
+ */
 @media (min-width: 1100px) {
+  .wiki-skin-preview[data-slot="dialog-content"] {
+    --skin-stage-height: calc(100dvh - 48px - 104px); /* the window without the margin around it and the rail */
+    width: min(1320px, calc(100vw - 48px), calc(var(--skin-stage-height) * 13 / 8 + 342px));
+  }
   .wiki-skin-preview-info {
     overflow-y: auto;
     overscroll-behavior: contain;

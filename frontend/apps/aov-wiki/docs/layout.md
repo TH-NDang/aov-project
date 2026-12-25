@@ -320,7 +320,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   chì, không phải nút sửa) và đóng. Đầu khung đứng yên khi nội dung cuộn, trên mọi cỡ màn hình (chủ dự án, 25/12/2026).
   Từ 1100px phần ảnh và phần chữ chia hai cột, đầu khung ở đầu cột chữ: tướng và các nút một hàng, tên hàng dưới; chỉ
   phần dưới tên cuộn, nên ảnh cũng đứng yên. Hẹp hơn thì đầu khung nằm trên cùng, trên ảnh, và cả trình xem cuộn dưới nó.
-- **Khung ảnh** theo tỉ lệ 13:8 của ảnh splash trong game và giữ nguyên khi đổi ảnh. Trang phục có video thì góc dưới bên
+- **Khung ảnh** theo tỉ lệ 13:8 của ảnh splash trong game và giữ nguyên khi đổi ảnh; cửa sổ thấp thì cả trình xem hẹp lại
+  để ảnh vẫn kín khung. Trang phục có video thì góc dưới bên
   phải ảnh có thẻ **Video trang phục** (`SkinVideoCard`, dùng chung với trang tướng; trên điện thoại thẻ nhỏ ghi "5 video").
   Bấm thì video phát ngay trong khung, khung không đổi cỡ, và dưới video là một thanh ghi tên video cùng nút **Về ảnh** kèm
   ảnh nhỏ (`videos/art-video-player.tsx`). Bấm ô đang sáng trong dải ảnh cũng về ảnh; sang trang phục khác thì video dừng.
