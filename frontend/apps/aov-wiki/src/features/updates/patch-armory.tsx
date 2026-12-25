@@ -1,6 +1,5 @@
-import { ItemCategoryArtwork } from "@aov/ui/components/item-category-icons"
-import { changeKindLabel, changeKindRank } from "@aov/ui/lib/change-kinds"
-import { useState } from "react"
+import { changeKindLabel } from "@aov/ui/lib/change-kinds"
+import { useState, type ReactNode } from "react"
 import { Link } from "react-router"
 import { ChangeKind } from "../../components/change-list"
 import { ChangeKindMark } from "../../components/change-tag"
@@ -13,15 +12,15 @@ import type { PatchEntryPart, PatchPlace } from "../../lib/patch-address"
 import type { ShopPlace } from "../../lib/patch-shop"
 import { shopRole } from "../../lib/shop-roles"
 import type { PatchChangeRow } from "../../lib/updates-api"
-import type { WarehouseGroup } from "../../lib/warehouse-types"
+import { ArmoryGroupMark } from "./armory-group-mark"
 import { PlaceShareLink } from "./patch-place-link"
 import { PatchPanel } from "./patch-panel"
 import { PatchShopMap, type ShopMapGroup } from "./patch-shop-map"
 import { usePatchPlaces, useShownWhenNamed } from "./use-patch-place"
-import { useShopGroupName } from "./use-shop-group-name"
+import type { ArmoryGroup } from "./use-armory-groups"
 import "./patch-armory.css"
 
-/** An armory entry a patch changed, with its picture, its page, its shop group and its place on the page. */
+/** An armory entry a patch changed, with its picture, its page, its group and its place on the page. */
 export interface ArmoryEntry {
   id: string
   spot: PatchPlace
@@ -29,7 +28,11 @@ export interface ArmoryEntry {
   kind?: string | null
   image?: string
   page?: string | null
+  /** The code of its group: an item's shop group, an enchantment's branch or an arcana's colour. */
   category?: string | null
+  tier?: number | null
+  /** Its place among those of its group and tier. */
+  seat?: number | null
   /** What it does in the game as the patch leaves it, for one that is new or whose note gives no figures. */
   effect?: string
   /** Where the patch's shop sells a new item, when that is recorded. */
@@ -283,11 +286,10 @@ function LargeCard({ entry, group }: { entry: ArmoryEntry; group?: string }) {
 }
 
 /**
- * What a patch changed in one part of the armory, laid out the way players look for it: what came into the shop as
- * framed cards, each with its place there, a map of the shop with the new items, what left it as struck-out tiles, then
- * the changed entries grouped as the shop groups them, each with its stats as chips (old value struck, new value in the
- * colour of what it does). Chips on top filter the shelves. A patch that changed only a few shows each of them large
- * instead.
+ * What a patch changed in one part of the armory, laid out the way players look for it: what came into the game as
+ * framed cards, with a map of the shop for new items; then the changed entries grouped as the game groups them, each
+ * with its stats as chips (old value struck, new value in the colour of what it does); what left the game last, as
+ * struck-out tiles. Chips on top filter the shelves. A patch that changed only a few shows each of them large instead.
  */
 export function PatchArmory({
   part,
@@ -296,9 +298,10 @@ export function PatchArmory({
   shop = [],
 }: {
   part: PatchEntryPart
-  entries: ArmoryEntry[]
-  /** The shop's groups, for items; none for the other parts of the armory. */
-  groups: readonly WarehouseGroup[]
+  /** The entries, in the order of the patch (`inPatchOrder`). */
+  entries: readonly ArmoryEntry[]
+  /** The groups of this part, in the game's order; none for talents. */
+  groups: readonly ArmoryGroup[]
   /** The shop groups that gain an item, as the patch leaves them; none when the places are not recorded. */
   shop?: readonly ShopMapGroup[]
 }) {
@@ -308,43 +311,59 @@ export function PatchArmory({
   useShownWhenNamed(entries, () => setFilter(null))
   const order = groups.map((group) => group.code)
   const shelves = armoryShelves(entries, order)
-  const groupName = useShopGroupName(groups)
+  const groupOf = (code: string | null) => groups.find((group) => group.code === code)
+  const groupName = (code: string | null) => groupOf(code)?.name ?? code ?? text("Khác", "Other")
+  const mark = (code: string | null) => {
+    const group = groupOf(code)
+    return group && <ArmoryGroupMark part={part} group={group} />
+  }
   const kept = (entry: ArmoryEntry) => keepsArmoryEntry(filter, entry, order)
-  const chips: { key: string; label: string; count: number; value: ArmoryFilter; icon?: string | null }[] = [
+  const chips: { key: string; label: string; count: number; value: ArmoryFilter; mark?: ReactNode }[] = [
     ...(shelves.added.length
-      ? [{ key: "added", label: text("Mới", "New"), count: shelves.added.length, value: "added" as const }]
-      : []),
-    ...(shelves.removed.length
-      ? [{ key: "removed", label: text("Đã gỡ", "Removed"), count: shelves.removed.length, value: "removed" as const }]
+      ? [
+          {
+            key: "added",
+            label: text("Mới", "New"),
+            count: shelves.added.length,
+            value: "added" as const,
+            mark: <ChangeKindMark kind="ADDED" size={16} />,
+          },
+        ]
       : []),
     ...shelves.groups.map((group) => ({
       key: group.category ?? "other",
       label: groupName(group.category),
       count: group.entries.length,
       value: { category: group.category },
-      icon: group.category,
+      mark: mark(group.category),
     })),
+    ...(shelves.removed.length
+      ? [
+          {
+            key: "removed",
+            label: text("Đã gỡ", "Removed"),
+            count: shelves.removed.length,
+            value: "removed" as const,
+            mark: <ChangeKindMark kind="REMOVED" size={16} />,
+          },
+        ]
+      : []),
   ]
   const pressed = (value: ArmoryFilter) => JSON.stringify(value) === JSON.stringify(filter)
   const added = shelves.added.filter(kept)
   const removed = shelves.removed.filter(kept)
   const named = groups.length > 0
+  const sold = part === "item"
 
   if (entries.length <= FEW)
     return (
       <PatchPanel part={part}>
         <div className="wiki-armory-few">
-          {[...entries]
-            .sort((a, b) => changeKindRank(a.kind ?? "UPDATED") - changeKindRank(b.kind ?? "UPDATED"))
-            .map((entry) => (
-              <LargeCard
-                key={entry.id}
-                entry={entry}
-                group={named && entry.category ? groupName(entry.category) : undefined}
-              />
-            ))}
+          {entries.map((entry) => (
+            <LargeCard key={entry.id} entry={entry} group={groupOf(entry.category ?? null)?.name} />
+          ))}
         </div>
-        {named && added.length > 0 && <PatchShopMap groups={shop} groupName={groupName} />}
+        {sold && added.length > 0 && <PatchShopMap groups={shop} groupName={groupName} />}
       </PatchPanel>
     )
 
@@ -362,9 +381,7 @@ export function PatchArmory({
               aria-pressed={pressed(chip.value)}
               onClick={() => setFilter(pressed(chip.value) ? null : chip.value)}
             >
-              {chip.value === "added" && <ChangeKindMark kind="ADDED" size={16} />}
-              {chip.value === "removed" && <ChangeKindMark kind="REMOVED" size={16} />}
-              {chip.icon && named && <ItemCategoryArtwork code={chip.icon} size={16} />}
+              {chip.mark}
               {chip.label} <b>{chip.count}</b>
             </button>
           ))}
@@ -386,9 +403,9 @@ export function PatchArmory({
                 <span className="wiki-armory-new-name">
                   <Name entry={entry} />
                 </span>
-                {named && entry.category && (
+                {groupOf(entry.category ?? null) && (
                   <span className="wiki-armory-new-group">
-                    {groupName(entry.category)}
+                    {groupName(entry.category ?? null)}
                     <PlaceWords place={entry.place} />
                   </span>
                 )}
@@ -401,10 +418,31 @@ export function PatchArmory({
           </ul>
         </div>
       )}
-      {named && added.length > 0 && <PatchShopMap groups={shop} groupName={groupName} />}
+      {sold && added.length > 0 && <PatchShopMap groups={shop} groupName={groupName} />}
+      {shelves.groups.map((group) => {
+        const shown = group.entries.filter(kept)
+        if (!shown.length) return null
+        const headed = named || shelves.groups.length > 1 || added.length > 0 || removed.length > 0
+        return (
+          <div className="wiki-armory-shelf" key={group.category ?? "other"}>
+            {headed && (
+              <h3>
+                {mark(group.category)}
+                {named ? groupName(group.category) : text("Thay đổi", "Changed")}
+                <small>{shown.length}</small>
+              </h3>
+            )}
+            <div className="wiki-armory-grid">
+              {shown.map((entry) => (
+                <ArmoryCard key={entry.id} entry={entry} />
+              ))}
+            </div>
+          </div>
+        )
+      })}
       {removed.length > 0 && (
         <div className="wiki-armory-shelf">
-          <h3>{text("Bị gỡ khỏi cửa hàng", "Taken out of the shop")}</h3>
+          <h3>{sold ? text("Bị gỡ khỏi cửa hàng", "Taken out of the shop") : text("Đã gỡ", "Removed")}</h3>
           <ul className="wiki-armory-removed">
             {removed.map((entry) => (
               <li
@@ -424,27 +462,6 @@ export function PatchArmory({
           </ul>
         </div>
       )}
-      {shelves.groups.map((group) => {
-        const shown = group.entries.filter(kept)
-        if (!shown.length) return null
-        const headed = named || shelves.groups.length > 1 || added.length > 0 || removed.length > 0
-        return (
-          <div className="wiki-armory-shelf" key={group.category ?? "other"}>
-            {headed && (
-              <h3>
-                {named && group.category && <ItemCategoryArtwork code={group.category} size={16} />}
-                {named ? groupName(group.category) : text("Thay đổi", "Changed")}
-                <small>{shown.length}</small>
-              </h3>
-            )}
-            <div className="wiki-armory-grid">
-              {shown.map((entry) => (
-                <ArmoryCard key={entry.id} entry={entry} />
-              ))}
-            </div>
-          </div>
-        )
-      })}
     </PatchPanel>
   )
 }

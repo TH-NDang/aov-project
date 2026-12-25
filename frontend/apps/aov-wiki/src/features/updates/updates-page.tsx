@@ -140,10 +140,12 @@ export function UpdatesPage({ unknown }: { unknown?: string }) {
     const portrait = hero.portrait?.currentVersion?.url
     const image = hero.head?.currentVersion?.url ?? portrait
     // A hero with forms has no face of its own in these lists: its pictures are one form's (ADR-024).
-    faces.set(hero.id, hero.forms?.length ? { name: hero.name } : { name: hero.name, image, portrait })
+    const { name, roles } = hero
+    faces.set(hero.id, hero.forms?.length ? { name, roles } : { name, roles, image, portrait })
     for (const form of hero.forms ?? [])
       faces.set(form.id, {
         name: form.name,
+        roles: form.roles,
         image: form.head?.currentVersion?.url ?? form.portrait?.currentVersion?.url,
         portrait: form.portrait?.currentVersion?.url,
       })

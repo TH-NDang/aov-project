@@ -1,25 +1,27 @@
 import type { CSSProperties, ReactNode } from "react"
-import { ItemCategoryArtwork } from "@aov/ui/components/item-category-icons"
 import { changeKindLabel, changeKindRank, changeKindTone } from "@aov/ui/lib/change-kinds"
 import { ChangeKindMark } from "../../components/change-tag"
 import type { PublicVideo } from "../../components/videos/video-model"
 import { VideoThumbnail } from "../../components/videos/video-player"
+import { HeroGlyph } from "../../components/hero-glyph"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { HERO_ROLES, localizedHeroOptions } from "../../lib/hero-classifications"
 import { PATCH_PART_NAMES, type PatchPart } from "../../lib/patch-address"
 import { armoryGroups } from "../../lib/patch-armory"
+import { inRuns } from "../../lib/patch-order"
 import { parseChangeSummary } from "../../lib/wiki-change-format"
-import type { WarehouseGroup } from "../../lib/warehouse-types"
+import { ArmoryGroupMark } from "./armory-group-mark"
 import type { ArmoryEntry } from "./patch-armory"
 import type { FixEntry } from "./patch-fixes"
 import type { HeroEntry } from "./patch-hero-notes"
 import { PatchKind } from "./patch-kind"
 import { PlaceLink } from "./patch-place-link"
 import { PatchPartIcon, type TabEntry } from "./patch-tabs"
+import type { ArmoryGroup } from "./use-armory-groups"
 import { OVERVIEW_ID, usePatchPlaces } from "./use-patch-place"
-import { useShopGroupName } from "./use-shop-group-name"
 import "./patch-overview.css"
 
 /** What a patch brings or makes anew leads the overview with its art; what it tunes follows as faces. */
@@ -30,16 +32,18 @@ const LEADS_BESIDE = 2
 const NAMED = 10
 /** The most icons a kind asks to have side by side; more of them take another line. */
 const ICONS_ACROSS = 7
-/** This many entries of one kind or more are too many for one block: they are parted as the shop parts them. */
+/** This many entries of one kind or more are too many for one block: they are parted as the game groups them. */
 const PARTED = 20
-/** A shop group this small shares a column with the others like it. */
+/** From this many heroes of one kind on, they stand by role under its name; fewer only keep the order of the roles. */
+const BY_ROLE = 8
+/** A group this small shares a column with the others like it. */
 const SMALL_SHELF = 6
 /** How many stills lie on the pile of the videos. */
 const PILE = 3
 /** How much of a note the card of an icon holds. */
 const NOTE = 150
 
-type IconEntry = TabEntry & { note?: string; category?: string | null }
+type IconEntry = TabEntry & { note?: string; category?: string | null; tier?: number | null }
 
 const kindOf = (entry: { kind?: string | null }) => entry.kind ?? "UPDATED"
 
@@ -132,6 +136,46 @@ function Lead({ entry }: { entry: HeroEntry }) {
   )
 }
 
+function Faces({ heroes }: { heroes: readonly HeroEntry[] }) {
+  return (
+    <ul className="wiki-patch-icons">
+      {heroes.map((entry) => (
+        <li key={entry.id}>
+          <EntryIcon entry={{ ...entry, note: entry.summary }} named />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Many heroes of one kind, by role: each role's sign and name over its faces. */
+function Roles({ heroes }: { heroes: readonly HeroEntry[] }) {
+  const { locale } = useWikiContext()
+  const text = useWikiText()
+  const roles = localizedHeroOptions(HERO_ROLES, locale)
+  return (
+    <div className="wiki-patch-roles">
+      {inRuns(heroes, (entry) => entry.role).map(({ part, entries }) => {
+        const role = roles.find(({ value }) => value === part)
+        return (
+          <div
+            key={part ?? "other"}
+            className="wiki-patch-shelf"
+            style={{ "--faces": entries.length } as CSSProperties}
+          >
+            <h5>
+              {role && <HeroGlyph name={role.glyph} />}
+              {role?.label ?? text("Khác", "Other")}
+              <small>{entries.length}</small>
+            </h5>
+            <Faces heroes={entries} />
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function Heroes({ heroes }: { heroes: readonly HeroEntry[] }) {
   // Heroes that all came or were all remade are faces too: art for each would push the rest of the patch away.
   const leads = heroes.filter((entry) => LEADS.has(kindOf(entry)) && (entry.splash || entry.portrait))
@@ -158,13 +202,7 @@ function Heroes({ heroes }: { heroes: readonly HeroEntry[] }) {
                 style={{ "--faces": group.length } as CSSProperties}
               >
                 <PatchKind as="h4" kind={kind} count={group.length} />
-                <ul className="wiki-patch-icons">
-                  {group.map((entry) => (
-                    <li key={entry.id}>
-                      <EntryIcon entry={{ ...entry, note: entry.summary }} named />
-                    </li>
-                  ))}
-                </ul>
+                {group.length < BY_ROLE ? <Faces heroes={group} /> : <Roles heroes={group} />}
               </div>
             ))}
           </div>
@@ -174,9 +212,9 @@ function Heroes({ heroes }: { heroes: readonly HeroEntry[] }) {
   )
 }
 
-function IconRow({ entries }: { entries: readonly IconEntry[] }) {
+function IconRow({ entries, tier }: { entries: readonly IconEntry[]; tier?: number | null }) {
   return (
-    <ul className="wiki-patch-icons">
+    <ul className="wiki-patch-icons" data-tier={tier ?? undefined}>
       {entries.map((entry) => (
         <li key={entry.id}>
           <EntryIcon entry={entry} />
@@ -186,25 +224,41 @@ function IconRow({ entries }: { entries: readonly IconEntry[] }) {
   )
 }
 
-/** Many items of one kind, parted by shop group: a column for each long group, the short ones stacked in the last. */
-function Shelves({ entries, groups }: { entries: readonly IconEntry[]; groups: readonly WarehouseGroup[] }) {
-  const groupName = useShopGroupName(groups)
+/**
+ * Many entries of one kind, parted by group: a column for each long group, the short ones stacked in the last. In a
+ * group the highest tier comes first and largest, and each tier below it is drawn a little smaller.
+ */
+function Shelves({
+  part,
+  entries,
+  groups,
+}: {
+  part: PatchPart
+  entries: readonly IconEntry[]
+  groups: readonly ArmoryGroup[]
+}) {
+  const text = useWikiText()
   const shelves = armoryGroups(
     entries,
     groups.map((group) => group.code),
   )
-  const shelf = ({ category, entries: sold }: (typeof shelves)[number]) => (
-    <div key={category ?? "other"} className="wiki-patch-shelf">
-      <h5>
-        {category && <ItemCategoryArtwork code={category} size={16} />}
-        {groupName(category)}
-        <small>{sold.length}</small>
-      </h5>
-      <IconRow entries={sold} />
-    </div>
-  )
-  const long = shelves.filter(({ entries: sold }) => sold.length > SMALL_SHELF)
-  const short = shelves.filter(({ entries: sold }) => sold.length <= SMALL_SHELF)
+  const shelf = ({ category, entries: held }: (typeof shelves)[number]) => {
+    const group = groups.find(({ code }) => code === category)
+    return (
+      <div key={category ?? "other"} className="wiki-patch-shelf">
+        <h5>
+          {group && <ArmoryGroupMark part={part} group={group} />}
+          {group?.name ?? text("Khác", "Other")}
+          <small>{held.length}</small>
+        </h5>
+        {inRuns(held, (entry) => entry.tier).map(({ part: tier, entries: level }) => (
+          <IconRow key={tier ?? "none"} entries={level} tier={tier} />
+        ))}
+      </div>
+    )
+  }
+  const long = shelves.filter(({ entries: held }) => held.length > SMALL_SHELF)
+  const short = shelves.filter(({ entries: held }) => held.length <= SMALL_SHELF)
   return (
     <div className="wiki-patch-shelves" style={{ "--long": long.length } as CSSProperties}>
       {long.map(shelf)}
@@ -220,19 +274,18 @@ function Icons({
 }: {
   part: PatchPart
   entries: readonly IconEntry[]
-  /** The shop's groups, for items. */
-  groups?: readonly WarehouseGroup[]
+  /** The groups this part is read by, for the armory. */
+  groups?: readonly ArmoryGroup[]
 }) {
   const many = entries.length > NAMED
   const size = many ? "many" : entries.length > 4 ? "some" : "few"
-  // A kind parted by shop group takes the whole width, so it comes after those that stand side by side.
+  // A kind parted by group takes the whole width.
   const parted = (group: readonly IconEntry[]) => groups.length > 0 && group.length >= PARTED
-  const kinds = byKind(entries).sort(([, a], [, b]) => Number(parted(a)) - Number(parted(b)))
   return (
     <Zone part={part} count={entries.length} size={size}>
       {many ? (
         <div className="wiki-patch-groups">
-          {kinds.map(([kind, group]) => (
+          {byKind(entries).map(([kind, group]) => (
             <div
               key={kind}
               className="wiki-patch-group"
@@ -241,19 +294,17 @@ function Icons({
               style={{ "--faces": Math.min(group.length, ICONS_ACROSS) } as CSSProperties}
             >
               <PatchKind as="h4" kind={kind} count={group.length} />
-              {parted(group) ? <Shelves entries={group} groups={groups} /> : <IconRow entries={group} />}
+              {parted(group) ? <Shelves part={part} entries={group} groups={groups} /> : <IconRow entries={group} />}
             </div>
           ))}
         </div>
       ) : (
         <ul className="wiki-patch-icons">
-          {[...entries]
-            .sort((a, b) => changeKindRank(kindOf(a)) - changeKindRank(kindOf(b)))
-            .map((entry) => (
-              <li key={entry.id}>
-                <EntryIcon entry={entry} named marked />
-              </li>
-            ))}
+          {entries.map((entry) => (
+            <li key={entry.id}>
+              <EntryIcon entry={entry} named marked />
+            </li>
+          ))}
         </ul>
       )}
     </Zone>
@@ -281,21 +332,19 @@ function VideoPile({ videos }: { videos: readonly PublicVideo[] }) {
 
 /**
  * The first tab of a patch: everything it changed on one board, as icons. Heroes come first, those it brings or remakes
- * as art and the others as faces sorted by what was done to them; then each part of the armory in the shape its things
- * have in the game, what was fixed and the videos. A long run of changed items is parted by shop group. An icon goes to
+ * as art and the others as faces sorted by what was done to them and by role; then each part of the armory in the shape its things
+ * have in the game, what was fixed and the videos. A long run of changed items is parted by shop group. Every list keeps
+ * the order of the patch (`inPatchOrder`). An icon goes to
  * its own notes, a part's name to its tab, and resting on an icon says what happened to it.
  */
 export function PatchOverview({
   heroes,
   armory,
-  shopGroups,
   fixes,
   videos,
 }: {
   heroes: readonly HeroEntry[]
-  armory: readonly { part: PatchPart; entries: readonly ArmoryEntry[] }[]
-  /** The groups the shop sells items under. */
-  shopGroups: readonly WarehouseGroup[]
+  armory: readonly { part: PatchPart; entries: readonly ArmoryEntry[]; groups: readonly ArmoryGroup[] }[]
   fixes: readonly FixEntry[]
   videos: readonly PublicVideo[]
 }) {
@@ -317,12 +366,12 @@ export function PatchOverview({
         {text("Tổng quan", "Overview")}
       </h2>
       {heroes.length > 0 && <Heroes heroes={heroes} />}
-      {armory.map(({ part, entries }) => (
+      {armory.map(({ part, entries, groups }) => (
         <Icons
           key={part}
           part={part}
-          entries={entries.map((entry) => ({ ...noted(entry), category: entry.category }))}
-          groups={part === "item" ? shopGroups : undefined}
+          entries={entries.map((entry) => ({ ...noted(entry), category: entry.category, tier: entry.tier }))}
+          groups={groups}
         />
       ))}
       {fixes.length > 0 && <Icons part="fixes" entries={fixes.map(noted)} />}

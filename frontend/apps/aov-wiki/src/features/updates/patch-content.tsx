@@ -1,4 +1,3 @@
-import { changeKindRank } from "@aov/ui/lib/change-kinds"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -45,13 +44,11 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
   const { variant, heroes, armory, fixes, videos } = notes
   const season = scope.options?.seasons.find((item) => item.id === variant?.seasonId)
 
-  // A shared link to the patch previews the splash art of the hero it changed most; the test server's page describes
-  // itself.
-  const lead = [...heroes]
-    .sort((a, b) => changeKindRank(a.kind ?? "UPDATED") - changeKindRank(b.kind ?? "UPDATED"))
-    .find((entry) => entry.splash)
+  // The test server's page describes itself.
   const told = toldPatch(notes.shared, locale)
-  usePageHead(testServer ? null : patchMeta({ ...release, told }, locale, lead?.hero?.media.SPLASH?.currentVersion))
+  usePageHead(
+    testServer ? null : patchMeta({ ...release, told }, locale, notes.lead?.hero?.media.SPLASH?.currentVersion),
+  )
 
   const summary = releaseSummary(release.summary)
   const links = patchSourceLinks(release.sources, notes.recordedSource ?? summary.source)
@@ -128,9 +125,7 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
           </p>
         )}
         {tabs.length > 0 && <PatchTabs title={title} tabs={tabs} />}
-        {tabs.length > 0 && (
-          <PatchOverview heroes={heroes} armory={armory} shopGroups={notes.shopGroups} fixes={fixes} videos={videos} />
-        )}
+        {tabs.length > 0 && <PatchOverview heroes={heroes} armory={armory} fixes={fixes} videos={videos} />}
         {videos.length > 0 && (
           <PatchVideos
             variantId={release.variantId}
@@ -147,7 +142,7 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
             key={section.domain}
             part={section.part}
             entries={section.entries}
-            groups={section.domain === "ITEM" ? notes.shopGroups : []}
+            groups={section.groups}
             shop={section.domain === "ITEM" ? notes.shop : []}
           />
         ))}

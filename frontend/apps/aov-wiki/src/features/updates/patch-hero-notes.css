@@ -16,6 +16,8 @@
   gap: 24px;
 }
 .wiki-patch-rail {
+  --wiki-hero-glyph-size: 18px;
+  --wiki-hero-glyph-color: var(--aov-muted);
   position: sticky;
   top: calc(var(--wiki-header-height) + 72px);
   display: grid;
@@ -58,6 +60,9 @@
   border-radius: 8px;
   background: var(--aov-raised);
   object-fit: cover;
+}
+.wiki-patch-rail-role {
+  margin-left: auto;
 }
 .wiki-patch-rail li a:hover {
   background: color-mix(in srgb, var(--aov-text) 6%, transparent);

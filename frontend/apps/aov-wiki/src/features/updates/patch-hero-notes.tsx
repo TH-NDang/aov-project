@@ -6,10 +6,12 @@ import { ChangeDisclosure, ChangeKind, ChangeList } from "../../components/chang
 import { ChangeReason, reasonCovers } from "../../components/change-reason"
 import { ChangeTag } from "../../components/change-tag"
 import { scrollFade } from "../../components/scroll-fade"
+import { HeroGlyph } from "../../components/hero-glyph"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { HeroDetail } from "../../lib/hero-api"
+import { HERO_ROLES, localizedHeroOptions, type HeroRole } from "../../lib/hero-classifications"
 import type { PatchPlace } from "../../lib/patch-address"
 import { pathAtVersion } from "../../lib/test-build"
 import type { PatchChangeRow } from "../../lib/updates-api"
@@ -38,6 +40,8 @@ export interface HeroEntry {
   summary: string
   /** How the change set brings its hero into the game, when it does: the hero's release, or a new form of it. */
   launch?: string | null
+  /** The role it is grouped under. */
+  role?: HeroRole
   /** The page the card opens: the hero's own, or a form's place on its hero's page; none before the hero has one. */
   page?: string
   /** The change set of the part a hero's forms share, which has no pictures of its own. */
@@ -175,8 +179,8 @@ function HeroNotes({
 }
 
 /**
- * The heroes of a patch beside their notes, by kind of change: the one being read is lit, a press goes to its notes,
- * and a kind's heading shows only the heroes of that kind until it is pressed again.
+ * The heroes of a patch beside their notes, by kind of change and then by role, whose sign closes each line: the one
+ * being read is lit, a press goes to its notes, and a kind's heading shows only the heroes of that kind until it is pressed again.
  */
 function HeroRail({
   groups,
@@ -187,7 +191,9 @@ function HeroRail({
   filter: string | null
   onFilter: (kind: string | null) => void
 }) {
+  const { locale } = useWikiContext()
   const text = useWikiText()
+  const roles = new Map(localizedHeroOptions(HERO_ROLES, locale).map((role) => [role.value, role]))
   const { named } = usePatchPlaces()
   const list = useRef<HTMLElement>(null)
   const [watched] = useState(() => (rail: HTMLElement | null) => {
@@ -222,16 +228,24 @@ function HeroRail({
             onClick={() => onFilter(filter === kind ? null : kind)}
           />
           <ul>
-            {heroes.map((entry) => (
-              <li key={entry.id}>
-                <PlaceLink place={entry.spot} aria-current={entry.id === reading ? "location" : undefined}>
-                  <span aria-hidden="true">
-                    {entry.image ? <WikiImage frameWidth={64} src={entry.image} alt="" /> : entry.name.charAt(0)}
-                  </span>
-                  {entry.name}
-                </PlaceLink>
-              </li>
-            ))}
+            {heroes.map((entry) => {
+              const role = entry.role && roles.get(entry.role)
+              return (
+                <li key={entry.id}>
+                  <PlaceLink
+                    place={entry.spot}
+                    title={role?.label}
+                    aria-current={entry.id === reading ? "location" : undefined}
+                  >
+                    <span aria-hidden="true">
+                      {entry.image ? <WikiImage frameWidth={64} src={entry.image} alt="" /> : entry.name.charAt(0)}
+                    </span>
+                    {entry.name}
+                    {role && <HeroGlyph name={role.glyph} className="wiki-patch-rail-role" />}
+                  </PlaceLink>
+                </li>
+              )
+            })}
           </ul>
         </div>
       ))}

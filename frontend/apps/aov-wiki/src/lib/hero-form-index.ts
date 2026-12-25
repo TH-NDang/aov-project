@@ -32,6 +32,10 @@ export function useHeroForms() {
   const holderOf = (row: Pick<PublishedChange, "heroId" | "holderId">) =>
     (row.heroId ? owners.get(row.heroId)?.hero : undefined) ?? (row.holderId ? heroes.get(row.holderId) : undefined)
 
+  /** The roles of a change set's hero or form; undefined for one that is not in the list. */
+  const rolesOf = (row: Pick<PublishedChange, "heroId">) =>
+    row.heroId ? (owners.get(row.heroId)?.form ?? heroes.get(row.heroId))?.roles : undefined
+
   /** What a form is called beside its hero; undefined for a hero without forms. */
   const labelOf = (row: RowSubject): FormLabel | undefined => {
     const holder = holderOf(row)
@@ -100,6 +104,7 @@ export function useHeroForms() {
     holderOf,
     holderIdOf,
     formOrderOf,
+    rolesOf,
     labelOf,
     nameOf,
     launchOf,

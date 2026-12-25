@@ -1,22 +1,22 @@
-/** What a shelf of an update's armory notes needs to know of an entry: the kind of its change and its shop group. */
+/** What a shelf of an update's armory notes needs to know of an entry: the kind of its change and its group. */
 export interface ShelvedEntry {
   kind?: string | null
-  /** The entry's shop group, such as "cong"; null for an entry the shop does not group. */
+  /** The entry's group, such as the shop group "cong" or an enchantment's branch; null for an entry of none. */
   category?: string | null
 }
 
 export interface ArmoryShelves<T> {
-  /** Entries the update brings into the shop. */
+  /** Entries the update brings into the game. */
   added: T[]
-  /** Entries the update takes out of the shop. */
-  removed: T[]
-  /** The changed entries by shop group, in the shop's order; entries of no known group come last. */
+  /** The changed entries by group, in the game's order; entries of no known group come last. */
   groups: { category: string | null; entries: T[] }[]
+  /** Entries the update takes out of the game. */
+  removed: T[]
 }
 
 const isAdded = (kind: string | null | undefined) => kind === "ADDED" || kind === "RELEASE"
 
-/** Entries by shop group, in the shop's order (`order`, by code); those of no known group come last. */
+/** Entries by group, in the game's order (`order`, by code); those of no known group come last. */
 export function armoryGroups<T extends Pick<ShelvedEntry, "category">>(
   entries: readonly T[],
   order: readonly string[],
@@ -33,8 +33,8 @@ export function armoryGroups<T extends Pick<ShelvedEntry, "category">>(
 }
 
 /**
- * An update's armory notes laid out the way readers look for them: what came into the shop first, then what left it,
- * then what changed, grouped as the shop groups it. `order` lists the shop's groups by their codes.
+ * An update's armory notes laid out the way readers look for them: what came into the game first, then what changed,
+ * by group, then what left the game. `order` lists the groups by their codes.
  */
 export function armoryShelves<T extends ShelvedEntry>(
   entries: readonly T[],
@@ -42,15 +42,15 @@ export function armoryShelves<T extends ShelvedEntry>(
 ): ArmoryShelves<T> {
   return {
     added: entries.filter((entry) => isAdded(entry.kind)),
-    removed: entries.filter((entry) => entry.kind === "REMOVED"),
     groups: armoryGroups(
       entries.filter((entry) => !isAdded(entry.kind) && entry.kind !== "REMOVED"),
       order,
     ),
+    removed: entries.filter((entry) => entry.kind === "REMOVED"),
   }
 }
 
-/** Which of an update's armory notes a filter keeps: all of them, the new ones, the removed ones or one shop group. */
+/** Which of an update's armory notes a filter keeps: all of them, the new ones, one group or the removed ones. */
 export type ArmoryFilter = null | "added" | "removed" | { category: string | null }
 
 export function keepsArmoryEntry(filter: ArmoryFilter, entry: ShelvedEntry, order: readonly string[]) {
