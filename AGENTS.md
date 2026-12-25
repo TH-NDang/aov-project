@@ -28,7 +28,8 @@ aov-project/
 │   ├── docs/           Specs (Vietnamese): 01 project, 02 database, 03 API, adr/
 │   ├── wiki-service/   Spring Boot 4.1.1, Java 21, Maven Wrapper — AOV Wiki backend
 │   └── community-service/ Java 21, Maven Wrapper — manual tournament backend; separate DB/API
-├── frontend/           pnpm + Turborepo: apps/aov-wiki, apps/aov-stream, apps/admin-aov, packages/ui
+├── frontend/           pnpm + Turborepo: apps/aov-wiki, apps/aov-stream, apps/admin-aov, apps/dubbing, packages/ui
+├── dubbing/            Dubs videos into other languages (Python, uv); its screen is frontend/apps/dubbing (ADR-088)
 ├── infra/              Production-like Docker Compose: reverse proxy, realm template, backup scripts (guide: infra/README.md)
 ├── research/           Importers and checks for collected data (Python, Node), with unit tests
 └── resources/          Local copies only, git-ignored (ADR-030); resources/README.md says where the data lives.
@@ -184,8 +185,9 @@ These rules apply to new and touched tests; existing tests keep their names and 
 ## Git
 
 - Conventional Commits with a scope from this list: `wiki/<module>`, `community/<module>`, `wiki` or `community` for
-  a change across one service, `fe/admin-aov`, `fe/aov-wiki`, `fe/aov-stream`, `fe/ui`, `fe/community-contracts`, `fe`
-  for the whole frontend workspace, `infra`, `ci`, `hooks`, `spec`, `agents`, `research`, `resources`. Examples:
+  a change across one service, `fe/admin-aov`, `fe/aov-wiki`, `fe/aov-stream`, `fe/dubbing`, `fe/ui`,
+  `fe/community-contracts`, `fe` for the whole frontend workspace, `dubbing`, `infra`, `ci`, `hooks`, `spec`, `agents`,
+  `research`, `resources`. Examples:
   `feat(wiki/hero): ...`, `fix(fe/aov-wiki): ...`, `docs(spec): ...`, `chore(infra): ...`.
 - One logical change per commit. Commit spec changes separately from code.
 - Never commit secrets (`.env`, keys, tokens). Only `.env.example` is tracked.
@@ -195,7 +197,8 @@ These rules apply to new and touched tests; existing tests keep their names and 
   without asking.
 - CI: `.github/workflows/backend.yml` runs `mvnw verify` (with Docker, so Testcontainers tests run), the Python script
   tests and the launcher checks on every push touching `backend/wiki-service`; `community-backend.yml` does the same for
-  community-service, `frontend.yml` runs the frontend checks, `research.yml` the research importer tests, and
+  community-service, `frontend.yml` runs the frontend checks, `research.yml` the research importer tests, `dubbing.yml`
+  the tests of the dubbing program on Linux and Windows, and
   `comments.yml` the English comment check on the pushed commits.
 - A Flyway version number is taken when the branch is merged, not when the migration is written: use the next free
   number on the target branch and rename the file in the merge. A gap is fine. Never reuse or renumber a version that
