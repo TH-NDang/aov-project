@@ -29,6 +29,13 @@
   padding: 0.75rem 0.5rem;
 }
 
+/* A language and its count stay on one line in the narrow field of a phone. */
+.trn-side select {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .trn-areas {
   display: grid;
   gap: 0.125rem;
