@@ -40,7 +40,7 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   `map-march.ts`), không phải đoạn phim hay dữ liệu ghi sẵn. Mỗi con lính tự đi, dừng khi gặp địch trong tầm, chịu đòn rồi
   gục, nên chỗ giao nhau là kết quả chứ không đặt sẵn. Nhịp giao lấy theo bản đồ nhỏ của hai ván AIC 2026
   (24/12/2026, chủ dự án yêu cầu xem các giải), tốc độ theo thao trường và khớp hai ván đó. Cùng một giờ và cùng các trụ thì luôn ra cùng vị trí, nên kéo mốc giờ tới lui được. Người đọc phá hoặc dựng
-  lại trụ ngay trong thẻ của nó hoặc trong bảng “Tình huống lính”; bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Máu, sát thương và tướng không được tính.
+  lại trụ ngay trong thẻ của nó hoặc trong bảng “Tình huống lính”; bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Tướng không được tính, trừ việc dọn lính của bên đẩy.
   Sáu loại lính và trụ vỡ cũng dựng bằng mã, vẽ một lượt cho cả đám và chỉ có bóng tròn dưới chân, để điện thoại vẽ kịp.
   Đúng tỉ lệ thì ở toàn cảnh mỗi con lính chỉ vài điểm ảnh, nên lúc đó lính được vẽ to hơn thật, tối đa 1,8 lần, và về đúng cỡ khi phóng to.
 - **Chỗ lính gặp nhau đổi theo bên đẩy đường** (24/12/2026, chủ dự án yêu cầu). Trong thẻ “Tình huống lính” mỗi đường có một nút
@@ -51,8 +51,16 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - **Dấu chỗ giao lấy từ lính đang đi** (24/12/2026, chủ dự án thấy chỗ giao bị lệch). Trước đó dấu và nhãn tính bằng một công thức
   riêng, đặt ở trụ mà bên đẩy tới được, trong khi lính trên bản đồ giao ở giữa đường rồi bên thắng mới đi vào trụ. Nay
   `map-fights.ts` cho lính của từng đường đi thử 66 giây kể từ đợt gần nhất rồi đọc lại chỗ hai phe đánh nhau, nên dấu không thể lệch
-  với hình. Một đường có thể có hai chỗ giao. Nhãn nói bên đẩy giao trong trụ (chỗ giao nằm trong vòng trụ bắn), giao trước trụ, chỉ vào tầm trụ sau khi thắng ở giữa
+  với hình. Đường có bên đẩy có thể có hai chỗ giao; đường không ai đẩy chỉ có một dấu, ở giữa khoảng mà chỗ giao trôi qua. Nhãn nói bên đẩy giao trong trụ (chỗ giao nằm trong vòng trụ bắn), giao trước trụ, chỉ vào tầm trụ sau khi thắng ở giữa
   đường, hay đã tới nhà. Mỗi nhà chỉ có một nhãn dù cả ba đường cùng tới.
+- **Lính đánh nhau theo số đo trong game** (25/12/2026, chủ dự án yêu cầu làm chỗ giao và lính tự hạ nhau chuẩn hơn). Bản đầu cho hai
+  đợt cân nhau gục cùng lúc, nên lính dồn thành hàng dài và chỗ giao luôn đứng yên ở đúng giữa đường. Nay mỗi con có máu, sức đánh
+  và tầm đánh riêng (`map-strength.ts`), chọn địch gần nhất và đánh tới khi nó gục. Số lấy từ bảng thông tin mục tiêu và thanh máu
+  trong thao trường, từ 0:30 tới 15:20: lính đánh 1,6 giây một đòn, trụ bắn 1 giây một phát, máu và công tăng mỗi 30 giây, đòn lính
+  lên lính mạnh khoảng 2,25 lần so với công thức giáp. Hai con cùng loại vẫn có nhịp đánh lệch nhau cố định theo tên, nên một bên
+  thắng sớm hơn và chỗ giao trôi dần. Độ trôi khớp hai trận thao trường không ai đụng lính: khoảng 2 % đường tới phút 4, rồi 4 % và
+  5 tới 8 % tới phút 9. Lính siêu cấp gặp một đợt thường trước cửa nhà đánh khoảng 16 giây, trận quay là 16 tới 17 giây. Hai số còn đoán:
+  lính siêu cấp cường hóa chưa mở được bảng thông tin, và phát trụ lên pháo đo chưa chắc.
 - **Mỗi đường một tốc độ lính** (24/12/2026). Chủ dự án nhớ rằng có bên lính đi nhanh hơn, nên khi chỉ còn trụ trong thì bên đó giao
   trong trụ, bên chậm giao ngoài trụ. Đo từng đợt lính trên bản đồ nhỏ của năm trận thao trường: hai phe đi như nhau (trung bình
   lệch dưới 0,2 giây), nhưng lính đường giữa tới giữa đường sớm hơn đường biên 0,6 tới 0,7 giây và từ phút 12 sớm hơn 2 giây. Trước đó
@@ -162,6 +170,7 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - `packages/ui/tests/map-waves.test.mjs`: giờ ra lính, thành phần từng đợt, tốc độ của từng đường, phá và dựng trụ, đoạn đường có thể giao, quái nào đã tới giờ.
 - `packages/ui/tests/map-fights.test.mjs`: chỗ giao đọc từ lính đang đi: giữa đường khi hai bên cân nhau hoặc còn trụ ngoài, sâu hơn khi mất trụ, lính siêu cấp ép tới đâu.
 - `packages/ui/tests/map-march.test.mjs`: lính đi, dừng, đánh và gục; chỗ giao theo số đo của giải; chạy tiếp từ trạng thái cũ.
+- `packages/ui/tests/map-strength.test.mjs`: máu, đòn đánh và phát trụ của từng loại lính so với số đọc trong thao trường.
 - `packages/ui/tests/map-patrol.test.mjs`: boss ra cổng, nhảy, đi bộ, quay đầu; cùng một giờ luôn ra cùng một chỗ.
 - `packages/ui/tests/map-grounds.test.mjs`, `map-territory.test.mjs`: bề rộng đường theo vách đá, chỗ dừng trước nhà, chỗ đặt
   tên, viền chung giữa hai hình.
