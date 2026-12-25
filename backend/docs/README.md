@@ -92,6 +92,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [080](adr/ADR-080-so-luat-tinh-hang-giai.md) | Máy chủ giữ sổ các luật tính hạng giải đã dùng, thêm dòng mỗi khi con số hay mốc so sánh đổi; Admin đọc ở trang "Cách tính hạng giải" với luật đang dùng, mốc hiện nay và lý do bỏ từng luật cũ; V060 |
 | [082](adr/ADR-082-ten-tuong-da-ngon-ngu.md) | Tên tướng ở nhiều ngôn ngữ: tên khu vực khác và tên gọi khác nằm trong bộ thuật ngữ dùng chung, `GET /hero-names` trả một lần; trang tướng hiện, ô tìm kiếm tìm được, tiêu đề Google có tên gọi khác đầu tiên; Admin sửa ở trang "Tên tướng" |
 | [083](adr/ADR-083-trang-bi-bo-truoc-ban-dau-tien.md) | Trang bị bị bỏ trước bản cũ nhất của Wiki ghi được mà không cần bản: thay đổi `REMOVED` không có bản, đọc ở `/items/archived`, Wiki xếp vào "Trang bị cũ" kèm năm bị bỏ; V129 |
+| [085](adr/ADR-085-hinh-cu-cua-trang-bi.md) | Hình cũ của trang bị vẫn còn trong game: dữ liệu biên tập cạnh trang bị, thêm hay bỏ có hiệu lực ngay, đọc một lần ở `/items/old-icons`, Wiki hiện mục "Hình cũ" trong chi tiết; V131 |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.
