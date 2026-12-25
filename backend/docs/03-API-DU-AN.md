@@ -3427,6 +3427,16 @@ sắp theo `code`: các trang bị có thay đổi `ADDED`/`REMOVED` cuối cùn
 cùng dạng với chi tiết công khai; `removalSummary` là câu tóm tắt của thay đổi theo thứ tự dự phòng ngôn ngữ chung, có thể
 null. Các mục này không có trong `/items`, `/items/{id}`, `/items/removed` hay nhật ký thay đổi theo bản.
 
+### Hình cũ của trang bị — ADR-085
+
+GET `/items/old-icons` (public, không nhận tham số nào) trả `{items: [{itemId, images}]}`: mỗi trang bị đã xuất bản có ít
+nhất một hình cũ còn dùng được, `images` là các `MediaAssetReference` theo thứ tự thêm. Không phân trang.
+
+GET `/admin/items/{id}/old-icons` (catalog:read) trả `{assetIds}` theo thứ tự thêm. PUT và DELETE
+`/admin/items/{id}/old-icons/{assetId}` (item:publish) thêm và bỏ một hình, có hiệu lực ngay, trả `{assetIds}` sau khi đổi;
+gọi lại lần nữa không đổi gì. Ảnh không phải `ITEM_ICON` đã tải lên trả 422 `ITEM_INVALID_CONTENT`, trang bị không có trả
+404 `ITEM_NOT_FOUND`.
+
 GET /admin/spells/{id}/removals?rulesetId trả các sự kiện loại bỏ đã xác nhận.
 POST cùng đường dẫn (spell:publish) nhận revisionId,patchVariantId,sourceUrl,notes?.
 Revision phải đã xuất bản và là phụ trợ cũ REMOVED; patch phải đã xuất bản cùng ruleset.

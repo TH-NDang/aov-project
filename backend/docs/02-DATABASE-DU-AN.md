@@ -1437,6 +1437,7 @@ item.item_translation / structured children
 item.item_patch_change_set
 item.item_*_change
 item.item_slug
+item.item_old_icon
 ```
 
 Không dùng chung một `catalog_entity` polymorphic khổng lồ làm source-of-truth. Slug công khai theo ngôn ngữ cũng
@@ -1454,6 +1455,12 @@ code
 created_at
 created_by_*
 ```
+
+### `item.item_old_icon` (V131, ADR-085)
+
+Hình trang bị từng có trước hình đang dùng: `id`, `item_id` (FK `item.item`), `asset_id` (tham chiếu logic tới ảnh
+`ITEM_ICON` trong media), `added_at`, `added_by_issuer`, `added_by_subject`. Unique `(item_id, asset_id)`; chỉ mục
+`asset_id` phục vụ câu hỏi ảnh đang dùng ở đâu. Dữ liệu biên tập: thêm và xóa được, không gắn với revision.
 
 ### `item.item_revision`
 
