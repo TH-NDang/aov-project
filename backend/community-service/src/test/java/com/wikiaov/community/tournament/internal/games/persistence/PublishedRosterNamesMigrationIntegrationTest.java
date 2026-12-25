@@ -14,7 +14,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** V065 gives games published before their players' roster lines named them otherwise the names of those lines. */
+/** V067 gives games published before their players' roster lines named them otherwise the names of those lines. */
 @DockerBacked
 class PublishedRosterNamesMigrationIntegrationTest {
     private static final UUID CUP = UUID.randomUUID();
@@ -32,9 +32,9 @@ class PublishedRosterNamesMigrationIntegrationTest {
     private static final PostgreSQLContainer DATABASE = PostgresTestConfiguration.create();
 
     @BeforeAll
-    static void migrateGamesPublishedBeforeV065() throws SQLException {
+    static void migrateGamesPublishedBeforeV067() throws SQLException {
         DATABASE.start();
-        flyway("63").migrate();
+        flyway("65").migrate();
         for (var tournament : new UUID[] {CUP, LEAGUE}) {
             record("tournament", tournament);
         }
