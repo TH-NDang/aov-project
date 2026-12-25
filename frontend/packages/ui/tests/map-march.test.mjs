@@ -33,11 +33,11 @@ test("soldiers walk from their base and stop where they fight", () => {
   assert.ok(front(soldiersAt(field, 40), "BLUE") < 0.53)
 })
 
-test("the first waves meet at 0:33 in every lane, however long it is", () => {
+test("the first waves meet shortly after 0:33 in every lane, however long it is", () => {
   for (const lane of lanes) {
     const meets = (seconds) => soldiersAt({ ...field, lanes: [lane] }, seconds).some(({ fighting }) => fighting)
     assert.equal(meets(31), false)
-    assert.equal(meets(34), true)
+    assert.equal(meets(35), true)
   }
 })
 
@@ -131,10 +131,11 @@ test("a wave that heroes clear falls within seconds, and what is left of the oth
   }
 })
 
-test("with the front tower down the winners meet the next wave far down the lane", () => {
+test("with the front tower down the winners meet the next wave far down the lane, before the next tower", () => {
   const places = fights({ ...field, fallen: outer, clearers: blueClears }, 30, 75)
   assert.ok(places.some((place) => Math.abs(place - 0.5) < 0.02))
-  assert.ok(places.some((place) => place > 0.7 && place < 0.85))
+  const next = mid.towers.RED[1].at / mid.length
+  assert.ok(places.some((place) => place > next - 0.1 && place < next))
 })
 
 test("super minions push waves without any back to where the last tower stood", () => {

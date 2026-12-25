@@ -4,17 +4,12 @@
 // 24/12/2026. No React and no DOM.
 
 import { alongPath, type MapContent, type MapPoint, type Side } from "./battle-map.ts"
+import { blowOf, clearedOf, reachOf, shotOn } from "./map-strength.ts"
 import {
-  CANNON,
-  CROSSBOW,
   departures,
   farthest,
-  GRAND,
   guardOf,
-  MELEE,
   MUSTER,
-  RANGED,
-  SUPER,
   walked,
   waveOf,
   type Clearers,
@@ -48,19 +43,9 @@ export interface Soldier {
   shotBy: LaneTower | null
 }
 
-/**
- * What each kind bears, what a blow of it takes, how many seconds lie between two of its blows and how far it reaches,
- * in percent of the map.
- */
-const KINDS: Record<string, { life: number; blow: number; every: number; reach: number }> = {
-  [MELEE]: { life: 24, blow: 1, every: 1, reach: 1.1 },
-  [RANGED]: { life: 20, blow: 1, every: 1, reach: 4.6 },
-  [CROSSBOW]: { life: 26, blow: 1.4, every: 1.2, reach: 6 },
-  [CANNON]: { life: 30, blow: 1.6, every: 1.2, reach: 6 },
-  [SUPER]: { life: 90, blow: 3, every: 1, reach: 1.3 },
-  [GRAND]: { life: 140, blow: 4, every: 1, reach: 1.3 },
-}
-const PLAIN = KINDS[MELEE]!
+/** The seconds between two blows of a soldier, of whatever kind, and between two shots of a tower or a base. */
+const BLOWS = 1.6
+const SHOTS = 1
 
 /** How far one soldier walks behind another, in seconds, and how near two of a side come to each other. */
 const BEHIND = 1.1
@@ -70,15 +55,9 @@ const BESIDE = 2
 const ASIDE = 1.5
 /** How far a foe may get from a soldier who already fights it before that one looks for another. */
 const HELD = 0.6
-/** How long a soldier takes to begin on a new foe, at most, and how much its blows differ from those of its kind. */
-const BEGINS = 0.6
-const UNEVEN = 0.06
 
-/** What heroes who clear a lane take from every enemy soldier near the front, in a second: a wave falls in about 7. */
-const HEROES = 4
+/** How far from the front heroes who clear a lane still reach its soldiers, in percent of the map. */
 const AROUND = 9
-/** What a tower or a base takes with a shot, and the seconds between two. It keeps to one soldier until that one falls. */
-const SHOT = { blow: 9, every: 1 }
 /** How long a soldier takes to fall, in seconds. */
 const FALLS = 1.2
 
@@ -93,6 +72,7 @@ interface Walker {
   at: number
   /** How far beside the middle of the lane it goes. */
   aside: number
+  /** How much of its life it still has, from 0 to 1. */
   left: number
   /** How long ago it fell. */
   fell: number
@@ -100,7 +80,8 @@ interface Walker {
   /** The enemy soldier it fights, and the seconds to its next blow. */
   foe: string | null
   wait: number
-  /** Its own small difference from the others of its kind, from 0 to 1: without any, two waves would always fall together. */
+  /** Which part of the time between two blows passes before its first one, from 0 to 1: were it one for all, two waves
+   *  would always fall together. */
   luck: number
   shotBy: LaneTower | null
 }
@@ -124,7 +105,6 @@ const other = (side: Side): Side => (side === "BLUE" ? "RED" : "BLUE")
 const lives = ({ left }: Walker) => left > 0
 /** Whether it is on the lane, where others see it. */
 const present = (walker: Walker) => lives(walker) && walker.at > 0
-const kindOf = ({ code }: Walker) => KINDS[code] ?? PLAIN
 
 /** A number from 0 to 1 that is always the same for the same name, so that a match looks alike each time it is watched. */
 function luckOf(name: string) {
@@ -159,13 +139,14 @@ function makeRoom(walkers: readonly Walker[], by: number) {
   }
 }
 
-/** Brings a lane forward by a short moment. All blows of it fall at once, so neither side is ahead. */
+/** Brings a lane forward by a short moment. All steps and blows of it fall at once, so neither side is ahead. */
 function advance(state: LaneState, lane: WaveLane, field: Battlefield, by: number) {
   const pace = walked(lane, state.time, state.time + by)
   const clearer = field.clearers.get(lane.lane.code)
   const there = { BLUE: state.BLUE.filter(present), RED: state.RED.filter(present) }
   const front = (side: Side) => Math.max(0, ...there[side].map(({ at }) => at))
   const apart = lane.length - front("BLUE") - front("RED")
+  const steps: [Walker, number][] = []
   const hurt: [Walker, number][] = []
   for (const side of SIDES) {
     const enemy = other(side)
@@ -177,29 +158,33 @@ function advance(state: LaneState, lane: WaveLane, field: Battlefield, by: numbe
         walker.fell += by
         continue
       }
-      const { reach, blow, every } = kindOf(walker)
+      const reach = reachOf(walker.code)
       const kept = there[enemy].find(({ id }) => id === walker.foe)
       let foe = kept && Math.abs(lane.length - kept.at - walker.at) <= reach + HELD ? kept : null
       if (!foe && walker.at > 0) {
         const near = nearestTo(walker.at, there[enemy], lane.length)
         if (near && near.off <= reach) {
           foe = near.foe
-          walker.wait = BEGINS * walker.luck
+          walker.wait = BLOWS * walker.luck
         }
       }
       walker.foe = foe?.id ?? null
       if (foe) {
         walker.wait -= by
         if (walker.wait <= 0) {
-          hurt.push([foe, blow])
-          walker.wait += every * (1 + UNEVEN * (walker.luck - 0.5))
+          hurt.push([foe, blowOf(walker.code, foe.code, lane, state.time)])
+          walker.wait += BLOWS
         }
-      } else walker.at = Math.max(walker.at, Math.min(walker.at + pace, wall - reach))
+      } else steps.push([walker, Math.max(0, Math.min(pace, wall - reach - walker.at))])
       walker.fighting = walker.at > 0 && (!!foe || walker.at >= wall - reach - 0.01)
-      if (clearer === enemy && apart < AROUND && walker.at > front(side) - AROUND) hurt.push([walker, HEROES * by])
+      if (clearer === enemy && apart < AROUND && walker.at > front(side) - AROUND)
+        hurt.push([walker, clearedOf(walker.code, lane, state.time) * by])
     }
+  }
+  for (const [walker, step] of steps) walker.at += step
+  for (const side of SIDES) {
     makeRoom(there[side], by)
-    shoot(state.aims[side], there[side], lane, side, field, by, hurt)
+    shoot(state, there[side], lane, side, field, by, hurt)
   }
   for (const [walker, blow] of hurt) walker.left -= blow
   for (const side of SIDES) state[side] = state[side].filter((walker) => lives(walker) || walker.fell < FALLS)
@@ -208,7 +193,7 @@ function advance(state: LaneState, lane: WaveLane, field: Battlefield, by: numbe
 
 /** Lets the enemy's front tower, or its base, shoot at the soldiers of a side who have come within its reach. */
 function shoot(
-  aim: Aim,
+  state: LaneState,
   walkers: readonly Walker[],
   lane: WaveLane,
   side: Side,
@@ -216,6 +201,7 @@ function shoot(
   by: number,
   hurt: [Walker, number][],
 ) {
+  const aim = state.aims[side]
   const guard = guardOf(lane, other(side), field.fallen)
   const from = !guard ? Infinity : side === "BLUE" ? guard.covers[0] : lane.length - guard.covers[1]
   const within = walkers.filter(({ at }) => at > from)
@@ -226,8 +212,8 @@ function shoot(
   if (!target) return
   target.shotBy = guard
   if (aim.wait > 0) return
-  hurt.push([target, SHOT.blow])
-  aim.wait += SHOT.every
+  hurt.push([target, shotOn(target.code, lane, state.time)])
+  aim.wait += SHOTS
 }
 
 /** Lets the waves set out whose time has come since a moment. */
@@ -243,7 +229,7 @@ function muster(state: LaneState, lane: WaveLane, field: Battlefield, starts: re
             code,
             at: walked(lane, start + MUSTER, state.time) - index * walked(lane, start, start + BEHIND),
             aside: 0,
-            left: (KINDS[code] ?? PLAIN).life,
+            left: 1,
             fell: 0,
             fighting: false,
             foe: null,

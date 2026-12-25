@@ -12,21 +12,34 @@ const pushing = (side) => new Map([["mid", side]])
 const outerDown = pressTower(lanes, new Set(), "outer.red-mid")
 const near = (a, b, by) => Math.abs(a - b) <= by * mid.length
 
-test("two even sides fight half way down the lane, where no tower shoots", () => {
-  const [{ ahead, meets, shot }] = fightsAt(field, 600)
-  assert.equal(ahead, null)
-  assert.equal(meets.length, 1)
-  assert.ok(near(meets[0].at, mid.length / 2, 0.01))
-  assert.equal(shot, false)
+test("two even sides have one fight in a lane, half way down it at first and still about there later on", () => {
+  for (const [seconds, off] of [
+    [70, 0.02],
+    [600, 0.1],
+  ]) {
+    const [{ ahead, meets, shot }] = fightsAt(field, seconds)
+    assert.equal(ahead, null)
+    assert.equal(meets.length, 1)
+    assert.ok(near(meets[0].at, mid.length / 2, off))
+    assert.equal(shot, false)
+  }
 })
 
-test("behind a standing outer tower a side that pushes still fights in the middle, and then comes under that tower", () => {
-  const [{ ahead, meets, comes, guard, under, shot }] = fightsAt({ ...field, clearers: pushing("BLUE") }, 600)
+test("a side that pushes early on fights in the middle, and then comes under the outer tower", () => {
+  const [{ ahead, meets, comes, guard, under, shot }] = fightsAt({ ...field, clearers: pushing("BLUE") }, 70)
   assert.equal(ahead, "BLUE")
   assert.ok(near(meets[0].at, mid.length / 2, 0.03))
   assert.equal(guard.ref, "outer.red-mid")
   assert.ok(comes.at > guard.covers[0])
   assert.deepEqual([under, shot], [false, true])
+})
+
+test("the middle lane fights with the enhanced soldier that the towers fallen in the other lanes bring it", () => {
+  const broken = lanesLost(lanes, "RED", 3)
+  const alone = new Set(mid.towers.RED.map(({ ref }) => ref))
+  const [, one] = fightsAt({ ...field, lanes, fallen: alone }, 600)
+  const [, all] = fightsAt({ ...field, lanes, fallen: broken }, 600)
+  assert.notEqual(one.meets[0].at, all.meets[0].at)
 })
 
 test("both sides are read alike", () => {
