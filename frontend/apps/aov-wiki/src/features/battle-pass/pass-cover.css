@@ -17,25 +17,38 @@
   position: relative;
   display: grid;
   align-items: end;
-  clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
 }
 .wiki-pass-slice + .wiki-pass-slice {
   margin-left: calc(3px - var(--lean));
 }
-/* The outer edges stand straight along the frame. */
-.wiki-pass-slice:first-child {
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
-}
-.wiki-pass-slice:last-child {
-  clip-path: polygon(var(--lean) 0, 100% 0, 100% 100%, 0 100%);
-}
-.wiki-pass-slice:only-child {
-  clip-path: none;
-}
-/* Out of the flow, so only the name says how narrow a slice may get. */
+/*
+ * Out of the flow, so only the name says how narrow a slice may get. The lean cuts the picture alone: a long name on a
+ * phone may reach the gap, and must not lose the edge of a letter there. The foot under the name is dark.
+ */
 .wiki-pass-slice-art {
   position: absolute;
   inset: 0;
+  clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
+}
+.wiki-pass-slice-art::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent calc(100% - 74px),
+    rgb(0 0 0 / 78%) calc(100% - 28px)
+  ); /* overlay on artwork */
+  content: "";
+}
+/* The outer edges stand straight along the frame. */
+.wiki-pass-slice:first-child .wiki-pass-slice-art {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
+}
+.wiki-pass-slice:last-child .wiki-pass-slice-art {
+  clip-path: polygon(var(--lean) 0, 100% 0, 100% 100%, 0 100%);
+}
+.wiki-pass-slice:only-child .wiki-pass-slice-art {
+  clip-path: none;
 }
 .wiki-pass-slice-art img {
   width: 100%;
@@ -43,17 +56,19 @@
   object-fit: cover;
   object-position: center 18%;
 }
-/* The hero's face over the name, on a dark foot; the foot's right corner is cut off by the lean. */
+/* The hero's face over the name, centred on what the lean leaves of the picture's foot. */
 .wiki-pass-slice-hero {
   position: relative;
   display: grid;
   justify-items: center;
   gap: 3px;
-  padding: 26px calc(var(--lean) + 1px) 6px 2px;
-  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 78%) 62%); /* overlay on artwork */
+  padding: 0 var(--lean) 6px 3px;
   color: var(--aov-text);
   font: 600 0.75rem/0.9375rem var(--wiki-font-reading);
   text-align: center;
+}
+.wiki-pass-slice:first-child .wiki-pass-slice-hero {
+  padding-left: 2px;
 }
 .wiki-pass-slice:last-child .wiki-pass-slice-hero {
   padding-right: 2px;
@@ -65,9 +80,13 @@
   border-radius: 50%;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 45%); /* overlay on artwork */
 }
-/* Where three long names meet on a phone, each may use the slice's padding too. */
+/* Room to spare at each side of the name, for where three long ones meet on a phone. */
 .wiki-pass-slice-name {
   margin: 0 -2px;
-  letter-spacing: -0.02em;
   text-wrap: balance;
+}
+@media (max-width: 899.98px) {
+  .wiki-pass-slice-name {
+    letter-spacing: -0.03em;
+  }
 }
