@@ -379,7 +379,7 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   Bảng ngọc có ô Màu và Chỉ số; ô Màu và Chỉ số mở bảng trượt của riêng nó. Bảng ngọc có ô ✕ ở cuối để bỏ mọi lựa
   chọn; Trang bị hiện chip các chỉ số đang lọc ngay dưới thanh, bấm chip nào bỏ chỉ số đó, nên các tab không đổi chỗ.
   Phù hiệu giữ hàng chip bốn hệ.
-- Chỉ đọc dữ liệu công khai từ bốn API `/items`, `/enchantments`, `/arcana`, `/spells`; phụ trợ cũ đọc thêm `/spells/archived`. Không gọi API admin, không đưa bản nháp vào danh mục. Mục chưa xuất bản có trạng thái trống rõ ràng.
+- Chỉ đọc dữ liệu công khai từ bốn API `/items`, `/enchantments`, `/arcana`, `/spells`; phụ trợ cũ đọc thêm `/spells/archived`. Mục game đã bỏ đọc từ `/{kho}/removed` (có bản đã bỏ), riêng trang bị bỏ trước bản cũ nhất của Wiki đọc thêm `/items/archived` (có câu nói bỏ năm nào), rồi cùng nằm trong nhóm gập "Trang bị cũ". Không gọi API admin, không đưa bản nháp vào danh mục. Mục chưa xuất bản có trạng thái trống rõ ràng.
 - Trang bị/phụ trợ chưa biết patch gốc có thể được xuất bản như dữ liệu nền chưa rõ patch khi nội dung đã đủ. Chi tiết hiển thị rõ trạng thái này, không ghi nhận thành thay đổi mới của mùa hiện tại. Bản cập nhật gắn patch thật được ưu tiên hơn dữ liệu nền; mục còn thiếu nội dung vẫn giữ nháp.
 - TanStack Query giữ cache danh mục 60 giây, metadata nhóm 5 phút, hủy request khi không còn dùng. Danh mục hiện nhỏ nên tải tiếp các trang 100 mục rồi lọc ở client. Dữ liệu đã tải vẫn giữ nếu cập nhật nền lỗi; có nút thử lại. Metadata ảnh có ngay trong map `media` của từng mục; ảnh byte tiếp tục tải lười qua URL phiên bản CDN.
 - Trang bị chỉ có sơ đồ cửa hàng như trong game, trên mọi màn hình (`item-board.tsx`); kiểu xem danh sách đã bỏ

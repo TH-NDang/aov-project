@@ -35,29 +35,30 @@ export function warehouseCatalogQuery(kind: WarehouseKind, scope: WikiCatalogSco
   })
 }
 
-type RemovedRow = {
-  entry: Omit<PublishedWarehouseRecord, "kind">
-  removedInPatchVariantId: string
-  removedInPatchCode: string | null
-}
+type RemovedRow = { entry: Omit<PublishedWarehouseRecord, "kind">; removedInPatchCode: string | null }
+type ArchivedRow = { entry: Omit<PublishedWarehouseRecord, "kind">; removalSummary: string | null }
 
 /**
- * The entries a recorded change took out of the game, each as it was when removed (ADR-065). Only the catalog of today
- * has them: one of a past patch already holds what the game had then.
+ * The entries a recorded change took out of the game, each as it was when removed (ADR-065), and after them the items
+ * removed before the first patch on record (ADR-083). Only the catalog of today has them: one of a past patch already
+ * holds what the game had then.
  */
 export function warehouseRemovedQuery(kind: WarehouseKind, scope: WikiCatalogScope) {
   return queryOptions({
     queryKey: [...warehouseKeys.catalog(kind, scope), "removed"] as const,
     queryFn: async ({ signal }) => {
-      const rows = await wikiGetAll<RemovedRow>(`/${kind}/removed`, wikiCatalogParameters(scope, false), signal)
-      return rows.map(
-        ({ entry, removedInPatchVariantId, removedInPatchCode }) =>
-          ({
-            ...entry,
-            kind,
-            removedIn: { patchVariantId: removedInPatchVariantId, patchCode: removedInPatchCode },
-          }) as PublishedWarehouseRecord,
-      )
+      const parameters = wikiCatalogParameters(scope, false)
+      const [removed, archived] = await Promise.all([
+        wikiGetAll<RemovedRow>(`/${kind}/removed`, parameters, signal),
+        kind === "items" ? wikiGetAll<ArchivedRow>("/items/archived", parameters, signal) : [],
+      ])
+      return [
+        ...removed.map(({ entry, removedInPatchCode }) => ({ entry, removedIn: { patchCode: removedInPatchCode } })),
+        ...archived.map(({ entry, removalSummary }) => ({
+          entry,
+          removedIn: { patchCode: null, summary: removalSummary },
+        })),
+      ].map(({ entry, removedIn }) => ({ ...entry, kind, removedIn }) as PublishedWarehouseRecord)
     },
     enabled: !scope.seasonId && !scope.patchVariantId,
     staleTime: 5 * 60_000,
