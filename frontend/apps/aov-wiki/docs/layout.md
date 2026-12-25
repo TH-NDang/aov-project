@@ -508,9 +508,11 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   nút tìm mọi mục của bản (`PatchIndex`), nút này mang ảnh của mục đang đọc khi hàng tab đã dính. Đổi tab giữ nguyên chỗ
   cuộn, hoặc về đầu tab khi đã cuộn quá đó.
 - Tab Tổng quan (`PatchOverview`) cho thấy mọi thứ có thay đổi bằng biểu tượng. Tướng ra mắt, dạng mới hay làm lại có ô
-  tranh; tướng còn lại là ảnh mặt đứng so le, chia theo loại thay đổi trên nền nhạt màu loại. Mỗi phần kho một khay với
+  tranh; tướng còn lại là ảnh mặt góc vuông đứng so le, chia theo loại thay đổi trên nền nhạt màu loại. Mỗi phần kho một khay với
   hình riêng: trang bị là ô nghiêng, phù hiệu là quả cầu có vành, ngọc là lục giác; lỗi đã sửa là mặt tròn, video là một
-  chồng ảnh. Phần trên mười mục chia theo loại và giấu tên. Rê chuột vào biểu tượng thì có thẻ nói loại và nội dung,
+  chồng ảnh. Phần trên mười mục chia theo loại và giấu tên; loại
+  có từ hai mươi trang bị chia tiếp theo nhóm cửa hàng (Công, Phép, Thủ…), mỗi nhóm một cột, nhóm nhỏ xếp chồng ở cột
+  cuối. Rê chuột vào biểu tượng thì có thẻ nói loại và nội dung,
   bấm thì mở tab và tới đúng mục.
 - Mỗi tab còn lại một kiểu. Video (`PatchVideos`): video nói cả bản đứng lớn, tối đa bốn video bên cạnh, phần còn lại
   thành kệ; ngày ra mắt là một cổng ngang giữa video sau và trước ngày đó; video của tướng mang mặt tướng. Tướng: từ bốn

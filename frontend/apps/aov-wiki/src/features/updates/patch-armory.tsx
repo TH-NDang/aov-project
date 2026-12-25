@@ -13,11 +13,12 @@ import type { PatchEntryPart, PatchPlace } from "../../lib/patch-address"
 import type { ShopPlace } from "../../lib/patch-shop"
 import { shopRole } from "../../lib/shop-roles"
 import type { PatchChangeRow } from "../../lib/updates-api"
-import { warehouseText, type WarehouseGroup } from "../../lib/warehouse-types"
+import type { WarehouseGroup } from "../../lib/warehouse-types"
 import { PlaceShareLink } from "./patch-place-link"
 import { PatchPanel } from "./patch-panel"
 import { PatchShopMap, type ShopMapGroup } from "./patch-shop-map"
 import { usePatchPlaces, useShownWhenNamed } from "./use-patch-place"
+import { useShopGroupName } from "./use-shop-group-name"
 import "./patch-armory.css"
 
 /** An armory entry a patch changed, with its picture, its page, its shop group and its place on the page. */
@@ -283,9 +284,10 @@ function LargeCard({ entry, group }: { entry: ArmoryEntry; group?: string }) {
 
 /**
  * What a patch changed in one part of the armory, laid out the way players look for it: what came into the shop as
- * framed cards, each with its place there, a map of the shop with the new items, what left it as struck-out tiles, then the changed entries grouped as the shop groups them, each with
- * its stats as chips (old value struck, new value in the colour of what it does). Chips on top filter the shelves. A
- * patch that changed only a few shows each of them large instead.
+ * framed cards, each with its place there, a map of the shop with the new items, what left it as struck-out tiles, then
+ * the changed entries grouped as the shop groups them, each with its stats as chips (old value struck, new value in the
+ * colour of what it does). Chips on top filter the shelves. A patch that changed only a few shows each of them large
+ * instead.
  */
 export function PatchArmory({
   part,
@@ -300,17 +302,13 @@ export function PatchArmory({
   /** The shop groups that gain an item, as the patch leaves them; none when the places are not recorded. */
   shop?: readonly ShopMapGroup[]
 }) {
-  const { locale } = useWikiContext()
   const text = useWikiText()
   const [filter, setFilter] = useState<ArmoryFilter>(null)
   const { named: opened } = usePatchPlaces()
   useShownWhenNamed(entries, () => setFilter(null))
   const order = groups.map((group) => group.code)
   const shelves = armoryShelves(entries, order)
-  const groupName = (code: string | null) =>
-    code === null
-      ? text("Khác", "Other")
-      : (warehouseText(groups.find((group) => group.code === code)?.translations ?? [], locale)?.name ?? code)
+  const groupName = useShopGroupName(groups)
   const kept = (entry: ArmoryEntry) => keepsArmoryEntry(filter, entry, order)
   const chips: { key: string; label: string; count: number; value: ArmoryFilter; icon?: string | null }[] = [
     ...(shelves.added.length

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react"
+import { ItemCategoryArtwork } from "@aov/ui/components/item-category-icons"
 import { changeKindLabel, changeKindRank, changeKindTone } from "@aov/ui/lib/change-kinds"
 import { ChangeKindMark } from "../../components/change-tag"
 import type { PublicVideo } from "../../components/videos/video-model"
@@ -8,7 +9,9 @@ import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { PATCH_PART_NAMES, type PatchPart } from "../../lib/patch-address"
+import { armoryGroups } from "../../lib/patch-armory"
 import { parseChangeSummary } from "../../lib/wiki-change-format"
+import type { WarehouseGroup } from "../../lib/warehouse-types"
 import type { ArmoryEntry } from "./patch-armory"
 import type { FixEntry } from "./patch-fixes"
 import type { HeroEntry } from "./patch-hero-notes"
@@ -16,6 +19,7 @@ import { PatchKind } from "./patch-kind"
 import { PlaceLink } from "./patch-place-link"
 import { PatchPartIcon, type TabEntry } from "./patch-tabs"
 import { OVERVIEW_ID, usePatchPlaces } from "./use-patch-place"
+import { useShopGroupName } from "./use-shop-group-name"
 import "./patch-overview.css"
 
 /** What a patch brings or makes anew leads the overview with its art; what it tunes follows as faces. */
@@ -24,12 +28,18 @@ const LEADS = new Set(["RELEASE", "NEW_FORM", "REWORK"])
 const LEADS_BESIDE = 2
 /** This many entries of the armory or fewer keep their names under them; more are sorted by kind, their names on hover. */
 const NAMED = 10
+/** The most icons a kind asks to have side by side; more of them take another line. */
+const ICONS_ACROSS = 7
+/** This many entries of one kind or more are too many for one block: they are parted as the shop parts them. */
+const PARTED = 20
+/** A shop group this small shares a column with the others like it. */
+const SMALL_SHELF = 6
 /** How many stills lie on the pile of the videos. */
 const PILE = 3
 /** How much of a note the card of an icon holds. */
 const NOTE = 150
 
-type IconEntry = TabEntry & { note?: string }
+type IconEntry = TabEntry & { note?: string; category?: string | null }
 
 const kindOf = (entry: { kind?: string | null }) => entry.kind ?? "UPDATED"
 
@@ -164,23 +174,74 @@ function Heroes({ heroes }: { heroes: readonly HeroEntry[] }) {
   )
 }
 
-function Icons({ part, entries }: { part: PatchPart; entries: readonly IconEntry[] }) {
+function IconRow({ entries }: { entries: readonly IconEntry[] }) {
+  return (
+    <ul className="wiki-patch-icons">
+      {entries.map((entry) => (
+        <li key={entry.id}>
+          <EntryIcon entry={entry} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Many items of one kind, parted by shop group: a column for each long group, the short ones stacked in the last. */
+function Shelves({ entries, groups }: { entries: readonly IconEntry[]; groups: readonly WarehouseGroup[] }) {
+  const groupName = useShopGroupName(groups)
+  const shelves = armoryGroups(
+    entries,
+    groups.map((group) => group.code),
+  )
+  const shelf = ({ category, entries: sold }: (typeof shelves)[number]) => (
+    <div key={category ?? "other"} className="wiki-patch-shelf">
+      <h5>
+        {category && <ItemCategoryArtwork code={category} size={16} />}
+        {groupName(category)}
+        <small>{sold.length}</small>
+      </h5>
+      <IconRow entries={sold} />
+    </div>
+  )
+  const long = shelves.filter(({ entries: sold }) => sold.length > SMALL_SHELF)
+  const short = shelves.filter(({ entries: sold }) => sold.length <= SMALL_SHELF)
+  return (
+    <div className="wiki-patch-shelves" style={{ "--long": long.length } as CSSProperties}>
+      {long.map(shelf)}
+      {short.length > 0 && <div className="wiki-patch-shelves-short">{short.map(shelf)}</div>}
+    </div>
+  )
+}
+
+function Icons({
+  part,
+  entries,
+  groups = [],
+}: {
+  part: PatchPart
+  entries: readonly IconEntry[]
+  /** The shop's groups, for items. */
+  groups?: readonly WarehouseGroup[]
+}) {
   const many = entries.length > NAMED
   const size = many ? "many" : entries.length > 4 ? "some" : "few"
+  // A kind parted by shop group takes the whole width, so it comes after those that stand side by side.
+  const parted = (group: readonly IconEntry[]) => groups.length > 0 && group.length >= PARTED
+  const kinds = byKind(entries).sort(([, a], [, b]) => Number(parted(a)) - Number(parted(b)))
   return (
     <Zone part={part} count={entries.length} size={size}>
       {many ? (
         <div className="wiki-patch-groups">
-          {byKind(entries).map(([kind, group]) => (
-            <div key={kind} className="wiki-patch-group">
+          {kinds.map(([kind, group]) => (
+            <div
+              key={kind}
+              className="wiki-patch-group"
+              data-tone={kind === "REMOVED" ? "gone" : changeKindTone(kind)}
+              data-parted={parted(group) || undefined}
+              style={{ "--faces": Math.min(group.length, ICONS_ACROSS) } as CSSProperties}
+            >
               <PatchKind as="h4" kind={kind} count={group.length} />
-              <ul className="wiki-patch-icons">
-                {group.map((entry) => (
-                  <li key={entry.id}>
-                    <EntryIcon entry={entry} />
-                  </li>
-                ))}
-              </ul>
+              {parted(group) ? <Shelves entries={group} groups={groups} /> : <IconRow entries={group} />}
             </div>
           ))}
         </div>
@@ -221,17 +282,20 @@ function VideoPile({ videos }: { videos: readonly PublicVideo[] }) {
 /**
  * The first tab of a patch: everything it changed on one board, as icons. Heroes come first, those it brings or remakes
  * as art and the others as faces sorted by what was done to them; then each part of the armory in the shape its things
- * have in the game, what was fixed and the videos. An icon goes to its own notes, a part's name to its tab, and resting
- * on an icon says what happened to it.
+ * have in the game, what was fixed and the videos. A long run of changed items is parted by shop group. An icon goes to
+ * its own notes, a part's name to its tab, and resting on an icon says what happened to it.
  */
 export function PatchOverview({
   heroes,
   armory,
+  shopGroups,
   fixes,
   videos,
 }: {
   heroes: readonly HeroEntry[]
   armory: readonly { part: PatchPart; entries: readonly ArmoryEntry[] }[]
+  /** The groups the shop sells items under. */
+  shopGroups: readonly WarehouseGroup[]
   fixes: readonly FixEntry[]
   videos: readonly PublicVideo[]
 }) {
@@ -254,7 +318,12 @@ export function PatchOverview({
       </h2>
       {heroes.length > 0 && <Heroes heroes={heroes} />}
       {armory.map(({ part, entries }) => (
-        <Icons key={part} part={part} entries={entries.map(noted)} />
+        <Icons
+          key={part}
+          part={part}
+          entries={entries.map((entry) => ({ ...noted(entry), category: entry.category }))}
+          groups={part === "item" ? shopGroups : undefined}
+        />
       ))}
       {fixes.length > 0 && <Icons part="fixes" entries={fixes.map(noted)} />}
       {videos.length > 0 && <VideoPile videos={videos} />}

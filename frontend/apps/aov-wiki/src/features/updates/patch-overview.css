@@ -20,7 +20,8 @@
 .wiki-patch-zone[data-size="many"] {
   flex: 1 1 100%;
 }
-.wiki-patch-zone[data-part="hero"] {
+/* What has its own blocks stands straight on the page. */
+.wiki-patch-zone:is([data-part="hero"], [data-size="many"]) {
   padding: 0;
   margin-bottom: 8px;
   background: none;
@@ -142,13 +143,68 @@
 .wiki-patch-group[data-tone="new"] {
   --group-tone: var(--aov-text);
 }
-.wiki-patch-zone[data-size="many"] .wiki-patch-group {
-  flex: 0 1 auto;
-  padding: 0;
-  background: none;
+.wiki-patch-group[data-tone="gone"] {
+  --group-tone: var(--aov-muted);
 }
-.wiki-patch-zone[data-size="many"] .wiki-patch-groups {
-  gap: 22px 40px;
+.wiki-patch-zone[data-size="many"] .wiki-patch-group {
+  flex: var(--faces, 1) 1 calc(var(--faces, 1) * 56px + 22px);
+}
+.wiki-patch-zone[data-size="many"] .wiki-patch-group[data-parted] {
+  flex: 1 1 100%;
+}
+/* ---------- A kind parted by shop group ---------- */
+.wiki-patch-shelves {
+  display: grid;
+  grid-template-columns: repeat(var(--long), minmax(0, 1fr)) auto;
+  gap: 0 32px;
+}
+.wiki-patch-shelf {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 10px;
+}
+.wiki-patch-shelf > h5 {
+  font: var(--wiki-type-category);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--aov-text);
+  white-space: nowrap;
+}
+.wiki-patch-shelf > h5 > small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* A hairline between one group and the next, in the gap, so every column keeps the same room. */
+.wiki-patch-shelves > * {
+  position: relative;
+}
+.wiki-patch-shelves > * + *::before {
+  position: absolute;
+  inset: 0 auto 0 -16px;
+  width: 1px;
+  background: var(--aov-line);
+  content: "";
+}
+.wiki-patch-shelves-short {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+/* A group's icons share out the width of its column. */
+.wiki-patch-zone[data-size="many"] .wiki-patch-shelf .wiki-patch-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 8px;
+}
+.wiki-patch-zone[data-size="many"] .wiki-patch-shelf .wiki-patch-icon {
+  --icon: 42px;
+}
+.wiki-patch-zone[data-size="many"] .wiki-patch-shelves-short .wiki-patch-icons {
+  grid-template-columns: repeat(2, 42px);
 }
 /* ---------- Icons ---------- */
 .wiki-patch-icons {
@@ -216,7 +272,10 @@
 .wiki-patch-icon:hover .wiki-patch-icon-name {
   color: var(--aov-text);
 }
-/* Faces stand in a zigzag. */
+/* Faces keep the square corners of the game's own pictures, in a zigzag. */
+.wiki-patch-zone[data-part="hero"] .wiki-patch-icon-art > span:first-child {
+  border-radius: 0;
+}
 .wiki-patch-zone[data-part="hero"] .wiki-patch-icons > li:nth-child(even) {
   translate: 0 10px;
 }
@@ -364,6 +423,32 @@
   }
   .wiki-patch-group {
     padding: 12px 12px 20px;
+  }
+  /* A phone shows the groups one under the other, the short ones side by side. */
+  .wiki-patch-zone[data-size="many"] .wiki-patch-icon {
+    --icon: 44px;
+  }
+  .wiki-patch-zone[data-size="many"] .wiki-patch-icons {
+    gap: 8px;
+  }
+  .wiki-patch-zone[data-size="many"] .wiki-patch-group {
+    flex-basis: calc(var(--faces, 1) * 52px + 16px);
+  }
+  .wiki-patch-shelves {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .wiki-patch-shelves > * + *::before {
+    inset: -14px 0 auto;
+    width: auto;
+    height: 1px;
+  }
+  .wiki-patch-shelves-short {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .wiki-patch-zone[data-size="many"] .wiki-patch-shelves-short .wiki-patch-icons {
+    grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
   }
   .wiki-patch-zone[data-part="hero"] .wiki-patch-icon {
     --icon: 54px;

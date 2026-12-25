@@ -128,7 +128,9 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
           </p>
         )}
         {tabs.length > 0 && <PatchTabs title={title} tabs={tabs} />}
-        {tabs.length > 0 && <PatchOverview heroes={heroes} armory={armory} fixes={fixes} videos={videos} />}
+        {tabs.length > 0 && (
+          <PatchOverview heroes={heroes} armory={armory} shopGroups={notes.shopGroups} fixes={fixes} videos={videos} />
+        )}
         {videos.length > 0 && (
           <PatchVideos
             variantId={release.variantId}
