@@ -885,6 +885,7 @@ không có danh sách.
 | position | INTEGER NOT NULL ≥ 0 |
 | kind | VARCHAR(16) NULL — icon trước dòng: `SKILL`, `SOUND`, `VOICE`, `SCENE`, `RECALL`, `FRAME`, `SPARKLE`, `DANCER`, `MASKS`, `LOOK`, `STAR`, `SHADES`, `BURST`, `POSE`, `WINGS`, `MONSTER`; null là dòng tiêu đề game viết không kèm icon (tên trang phục Quán quân) |
 | text | VARCHAR(200) NOT NULL — chữ của dòng, không rỗng (CHECK) |
+| translated_from | VARCHAR(200) NULL (`V130`) — chữ gốc của game khi `text` là do Wiki tự dịch, không rỗng (CHECK); null là chữ của chính game |
 
 PK `(list_id, position)`. `V119` nạp sẵn dòng của 327 trang phục Việt Nam đọc từ ảnh chụp game ngày 17/12/2026; chỉ
 nạp cho trang phục có thật và chưa có danh sách.

@@ -33,12 +33,14 @@ public final class SkinFeatureView {
     }
 
     /**
-     * @param kind the glyph in front of the line; absent for a heading
+     * @param kind           the glyph in front of the line; absent for a heading
+     * @param translatedFrom the game's words the Wiki translated the line from; absent for a line in the game's own words
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Line(
             @Nullable SkinFeatureKind kind,
-            String text
+            String text,
+            @Nullable String translatedFrom
     ) {
     }
 
