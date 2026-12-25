@@ -81,7 +81,9 @@ export function PatchVideos({
           )}
         </span>
         <span className="wiki-patch-video-words">
-          <span className="wiki-patch-video-about">{hero?.name ?? purposeLabel(video.purpose, locale)}</span>
+          <span className="wiki-patch-video-about" data-faced={hero?.image ? "" : undefined}>
+            {hero?.name ?? purposeLabel(video.purpose, locale)}
+          </span>
           <span className="wiki-video-title" data-weight={large ? "lead" : "quiet"}>
             {video.title}
           </span>
