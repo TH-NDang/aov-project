@@ -1,0 +1,87 @@
+/*
+ * The card that reads one piece of the build right by it: a plain panel with a grey edge and a point towards the piece,
+ * the piece's picture and name on top.
+ */
+.wiki-build-peek[data-slot="popover-content"] {
+  --aov-popover-ground: var(--aov-wiki-panel);
+  --aov-popover-line: var(--aov-wiki-line-strong);
+  width: min(320px, calc(100vw - 24px));
+  border: 1px solid var(--aov-popover-line);
+  border-radius: var(--aov-radius-card);
+  padding: 0;
+  background: var(--aov-popover-ground);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 50%);
+  color: var(--aov-text);
+}
+/* The text scrolls by itself, so that the point can stand over the card's edge. */
+.wiki-build-peek-text {
+  --wiki-warehouse-art-size: 44px;
+  display: grid;
+  max-height: var(--radix-popover-content-available-height);
+  gap: 10px;
+  overflow-y: auto;
+  border-radius: inherit;
+  padding: 14px 16px 16px;
+  scrollbar-width: thin;
+}
+/* While the pointer only rests on a piece, the card lets it pass to the pieces under it. */
+.wiki-build-peek:not([data-held]) {
+  pointer-events: none;
+}
+.wiki-build-peek-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wiki-build-peek-emblem {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  object-fit: contain;
+}
+.wiki-build-peek-head > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.wiki-build-peek-head strong {
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+}
+.wiki-build-peek-head span:not(.aov-gear, .aov-gear *) {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-build-peek-body {
+  display: grid;
+  gap: 8px;
+  font: var(--wiki-type-meta);
+  line-height: 1.55;
+  color: var(--aov-text-soft);
+}
+.wiki-build-peek-body p {
+  margin: 0;
+}
+.wiki-build-peek-body b {
+  font-weight: 600;
+  color: var(--aov-text);
+}
+.wiki-build-peek-facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.wiki-build-peek-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--aov-line);
+  padding-top: 6px;
+}
+.wiki-build-peek-facts dt {
+  color: var(--aov-muted);
+}
+.wiki-build-peek-facts dd {
+  margin: 0;
+  color: var(--aov-text);
+}

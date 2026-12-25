@@ -16,8 +16,21 @@
   font: var(--wiki-type-meta);
   color: var(--aov-text-soft);
 }
-.wiki-build-chosen > strong {
+.wiki-build-chosen > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  background: none;
   font: var(--wiki-type-entry);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-build-chosen > button > svg {
+  color: var(--aov-muted);
+}
+.wiki-build-chosen > button:hover > svg {
   color: var(--aov-text);
 }
 .wiki-build-chosen-price {

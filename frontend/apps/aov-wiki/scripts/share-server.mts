@@ -14,7 +14,7 @@ import { createShareServer } from "./share/server.mts"
 registerFonts()
 
 if (process.argv.includes("--self-check")) {
-  const nothing = { items: null, set: null, slots: null, spell: null }
+  const nothing = { items: null, path: null, set: null, slots: null, spell: null }
   const empty = { query: nothing, hero: null, items: [], enchantments: [], arcana: [], spell: null }
   const card = await drawBuild(empty, "vi-VN", () => Promise.resolve(null))
   console.log(`Draws a card of ${card.length} bytes.`)

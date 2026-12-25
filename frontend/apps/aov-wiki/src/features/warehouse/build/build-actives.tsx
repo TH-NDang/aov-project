@@ -24,19 +24,10 @@ function activesOf(entry: WarehouseItem, locale: string) {
 }
 
 /**
- * The items of the build a player has to press, under the board, each with its cooldown and what it does, so they are
- * not looked for among the passives. On a phone each effect opens from its line, to leave the shop near.
+ * The items of the build a player has to press, with the build's stats, each with its cooldown; what it does opens from
+ * its line.
  */
-export function BuildActives({
-  items,
-  catalog,
-  folded,
-}: {
-  items: readonly (string | null)[]
-  catalog: BuildCatalog
-  /** Each effect stays behind its line until it is opened. */
-  folded: boolean
-}) {
+export function BuildActives({ items, catalog }: { items: readonly (string | null)[]; catalog: BuildCatalog }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
   // An item held in several slots still has one button in the game.
@@ -47,44 +38,31 @@ export function BuildActives({
   if (!actives.length) return null
   const title = text("Trang bị kích hoạt", "Active items")
   return (
-    <section className="wiki-build-actives" data-folded={folded || undefined} aria-label={title}>
+    <section className="wiki-build-actives" aria-label={title}>
       <h2>{title}</h2>
       <ul>
-        {actives.map(({ entry, name, seconds, text: effect }, at) => {
-          const art = <WarehouseArtwork entry={entry} kind="items" />
-          const label = <strong>{warehouseName(entry, locale)}</strong>
-          const cooldown = seconds !== null && (
-            <span className="wiki-build-active-cooldown">
-              <WikiIcon name="clock" size={14} />
-              <span className="sr-only">{text("Hồi chiêu", "Cooldown")}</span>
-              {text(`${formatGameNumber(seconds)} giây`, `${formatGameNumber(seconds)} s`)}
-            </span>
-          )
-          const body = (
-            <p>
-              {name && <b>{name}: </b>}
-              <BuildRichText text={effect} />
-            </p>
-          )
-          return (
-            <li key={`${entry.id}|${at}`}>
-              {folded ? (
-                <Fold icon={art} name={label} end={cooldown}>
-                  {body}
-                </Fold>
-              ) : (
-                <>
-                  <div className="wiki-build-active-head">
-                    {art}
-                    {label}
-                    {cooldown}
-                  </div>
-                  {body}
-                </>
-              )}
-            </li>
-          )
-        })}
+        {actives.map(({ entry, name, seconds, text: effect }, at) => (
+          <li key={`${entry.id}|${at}`}>
+            <Fold
+              icon={<WarehouseArtwork entry={entry} kind="items" />}
+              name={<strong>{warehouseName(entry, locale)}</strong>}
+              end={
+                seconds !== null && (
+                  <span className="wiki-build-active-cooldown">
+                    <WikiIcon name="clock" size={14} />
+                    <span className="sr-only">{text("Hồi chiêu", "Cooldown")}</span>
+                    {text(`${formatGameNumber(seconds)} giây`, `${formatGameNumber(seconds)} s`)}
+                  </span>
+                )
+              }
+            >
+              <p>
+                {name && <b>{name}: </b>}
+                <BuildRichText text={effect} />
+              </p>
+            </Fold>
+          </li>
+        ))}
       </ul>
     </section>
   )

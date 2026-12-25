@@ -1,0 +1,10 @@
+/* The point of a popover (popover-point.tsx). A popover on another ground or with another line says so. */
+.aov-popover-point {
+  display: block;
+  overflow: visible;
+  fill: var(--aov-popover-ground, var(--aov-popover));
+}
+.aov-popover-point > path + path {
+  fill: none;
+  stroke: var(--aov-popover-line, var(--aov-line-strong));
+}
