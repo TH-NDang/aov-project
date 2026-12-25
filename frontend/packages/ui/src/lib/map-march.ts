@@ -49,9 +49,9 @@ const SHOTS = 1
 
 /** How far one soldier walks behind another, in seconds, and how near two of a side come to each other. */
 const BEHIND = 1.1
-const ROOM = 1.1
+const ROOM = 1.5
 /** How far they make way for each other beside the middle of the lane, and how fast, in percent of the map. */
-const BESIDE = 2
+const BESIDE = 2.4
 const ASIDE = 1.5
 /** How far a foe may get from a soldier who already fights it before that one looks for another. */
 const HELD = 0.6

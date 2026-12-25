@@ -13,7 +13,8 @@ interface Strength {
   /** The attack at 0:00 and what each rise adds to it. */
   attack: number
   sharpens: number
-  /** How far it strikes or shoots, in percent of the map. */
+  /** How far it strikes or shoots, in percent of the map. Who strikes stands a little farther off than in the game,
+   *  where it is 1.1: the figures are drawn larger here and would stand in each other. */
   reach: number
 }
 
@@ -21,13 +22,13 @@ interface Strength {
 const AMONG = 2.25
 
 const STRENGTH: Record<string, Strength> = {
-  [MELEE]: { life: 1930, grows: 70, attack: 58.6, sharpens: 0.86, reach: 1.1 },
+  [MELEE]: { life: 1930, grows: 70, attack: 58.6, sharpens: 0.86, reach: 1.8 },
   [RANGED]: { life: 1592, grows: 57.7, attack: 117.1, sharpens: 1.71, reach: 4.6 },
   [CROSSBOW]: { life: 3183, grows: 115.6, attack: 186.4, sharpens: 2.86, reach: 6 },
   [CANNON]: { life: 3860, grows: 140, attack: 295, sharpens: 4.17, reach: 6 },
-  [SUPER]: { life: 3755, grows: 249, attack: 494, sharpens: 6.83, reach: 1.3 },
+  [SUPER]: { life: 3755, grows: 249, attack: 494, sharpens: 6.83, reach: 2.1 },
   // The panel was never open on one of these; they look like super soldiers and stand about half as much again.
-  [GRAND]: { life: 5600, grows: 370, attack: 620, sharpens: 8.5, reach: 1.3 },
+  [GRAND]: { life: 5600, grows: 370, attack: 620, sharpens: 8.5, reach: 2.3 },
 }
 const PLAIN = STRENGTH[MELEE]!
 const GREAT: ReadonlySet<string> = new Set([SUPER, GRAND])
