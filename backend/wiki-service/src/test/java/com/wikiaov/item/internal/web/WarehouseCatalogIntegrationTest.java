@@ -882,6 +882,46 @@ class WarehouseCatalogIntegrationTest {
         assertThat(number(send(get("/api/wiki/v1/arcana/removed"), null, 200), "totalElements")).isZero();
     }
 
+    @Test
+    void anItemRemovedBeforeTheFirstPatchIsArchivedWithoutInventingAPatch() throws Exception {
+        category();
+        var created = send(post(ROOT + "/items"), Map.of("code", "old-shield", "rulesetId", RULESET, "initialLocale",
+                "vi-VN", "name", "Kiếm", "content", itemContent(null)), 201);
+        var published = send(post(draftPath("items", created) + "/publish"), Map.of("expectedVersion", 1), 200);
+        var kept = create("items", "kept-sword", itemContent(null));
+        var keptPublished = send(post(draftPath("items", kept) + "/publish"), Map.of("expectedVersion", 1), 200);
+        when(contexts.resolve(eq("VN"), any())).thenReturn(new GameplayContext(UUID.randomUUID(), "VN", RULESET,
+                "warehouse-tests", PATCH, "baseline", VARIANT, 1, Instant.now()));
+
+        var removal = new HashMap<String, Object>();
+        removal.put("toRevisionId", map(published.get("revision")).get("id"));
+        removal.put("kinds", List.of("REMOVED"));
+        removal.put("translations", List.of(Map.of("locale", "vi-VN", "text", "Bị loại năm 2018")));
+        removal.put("sourceUrl", "not a link");
+        String changes = ROOT + "/items/" + created.get("id") + "/changes";
+        send(post(changes), removal, 422);
+        removal.put("sourceUrl", "https://example.com/old-items");
+        send(post(changes), removal, 201);
+        send(post(changes), removal, 409);
+
+        // An item a patch knows was in the game at that patch, so its removal has to name one.
+        removal.put("toRevisionId", map(keptPublished.get("revision")).get("id"));
+        send(post(ROOT + "/items/" + kept.get("id") + "/changes"), removal, 422);
+
+        var rows = (List<?>) send(get("/api/wiki/v1/items/archived"), null, 200).get("items");
+        assertThat(rows).hasSize(1);
+        assertThat(map(rows.getFirst())).containsEntry("removalSummary", "Bị loại năm 2018");
+        assertThat(map(map(rows.getFirst()).get("entry"))).containsEntry("code", "old-shield");
+        assertThat(number(send(get("/api/wiki/v1/items/removed"), null, 200), "totalElements")).isZero();
+        assertThat(number(send(get("/api/wiki/v1/items"), null, 200), "totalElements")).isEqualTo(1);
+        send(get("/api/wiki/v1/items/" + created.get("id")), null, 404);
+
+        String log = mvc.perform(get(ROOT + "/catalog-changes?rulesetId=" + RULESET + "&domain=ITEM&locale=vi-VN")
+                .with(jwt().authorities(new SimpleGrantedAuthority("catalog:read"))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(log).contains("kept-sword").doesNotContain("old-shield");
+    }
+
     private Map<String, Object> orderNode(Map<String, Object> entry, long version) {
         return Map.of("id", entry.get("id"), "revisionId", map(entry.get("revision")).get("id"), "expectedVersion",
                 version);

@@ -37,10 +37,10 @@ public final class CatalogSnapshotSelector {
     public static <T> List<Snapshot<T>> carriedForward(List<Snapshot<T>> candidates, Set<UUID> selectedPatches,
             Set<UUID> applicablePatches, List<Change> changes, ToLongFunction<UUID> ordinal, boolean includeUnscoped) {
         Map<UUID, Change> latestChanges = changes.stream()
-                .filter(change -> applicablePatches.contains(change.patchVariantId()))
+                .filter(change -> change.patchVariantId() == null
+                        || applicablePatches.contains(change.patchVariantId()))
                 .collect(Collectors.toMap(Change::ownerId, change -> change,
-                        (first, second) -> ordinal.applyAsLong(first.patchVariantId()) >= ordinal
-                                .applyAsLong(second.patchVariantId()) ? first : second));
+                        (first, second) -> ordinal(first, ordinal) >= ordinal(second, ordinal) ? first : second));
         return candidates.stream()
                 .filter(candidate -> candidate.state() == RevisionState.PUBLISHED
                         && (candidate.patchVariantId() == null
@@ -54,10 +54,14 @@ public final class CatalogSnapshotSelector {
     private static boolean survivesRemoval(Snapshot<?> candidate, Change latestChange, Set<UUID> selectedPatches,
             ToLongFunction<UUID> ordinal) {
         return latestChange == null || !latestChange.removed()
-                || selectedPatches.contains(latestChange.patchVariantId())
+                || latestChange.patchVariantId() != null && selectedPatches.contains(latestChange.patchVariantId())
                 || candidate.patchVariantId() != null
-                        && ordinal.applyAsLong(candidate.patchVariantId()) > ordinal
-                                .applyAsLong(latestChange.patchVariantId());
+                        && ordinal.applyAsLong(candidate.patchVariantId()) > ordinal(latestChange, ordinal);
+    }
+
+    /** Where a change stands in its ruleset; a removal without a patch comes before every patch (ADR-083). */
+    private static long ordinal(Change change, ToLongFunction<UUID> ordinal) {
+        return change.patchVariantId() == null ? 0 : ordinal.applyAsLong(change.patchVariantId());
     }
 
     public static <T> Map<UUID, T> latestByOwner(List<Snapshot<T>> candidates, ToLongFunction<UUID> ordinal) {

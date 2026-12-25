@@ -25,8 +25,8 @@ export function removedPatchLabel(entry: WarehouseEntry, locale: string) {
 }
 
 /**
- * The entries the game has removed, folded under the catalog of today (ADR-065). Each keeps its own page and says the
- * patch that removed it; the group opens by itself when the open entry is one of them.
+ * The entries the game has removed, folded under the catalog of today (ADR-065). Each keeps its own page and says when
+ * it was removed; the group opens by itself when the open entry is one of them.
  */
 export function RemovedEntries({
   kind,
@@ -55,6 +55,9 @@ export function RemovedEntries({
         {entries.map((entry) => {
           const name = warehouseName(entry, locale)
           const patch = removedPatchLabel(entry, locale)
+          const when = patch
+            ? wikiText(locale, `Bị loại ở bản ${patch}`, `Removed in the ${patch} patch`)
+            : entry.removedIn?.summary
           return (
             <WarehouseEntryLink
               key={entry.id}
@@ -68,7 +71,7 @@ export function RemovedEntries({
               <WarehouseArtwork entry={entry} kind={kind} />
               <span className="wiki-removed-card-text">
                 <strong>{name}</strong>
-                {patch && <small>{wikiText(locale, `Bị loại ở bản ${patch}`, `Removed in the ${patch} patch`)}</small>}
+                {when && <small>{when}</small>}
               </span>
             </WarehouseEntryLink>
           )
@@ -78,7 +81,10 @@ export function RemovedEntries({
   )
 }
 
-/** What the page of a removed entry says first: the game no longer has it, and the patch that took it out. */
+/**
+ * What the page of a removed entry says first: the game no longer has it, and the patch that took it out. A removal
+ * older than every patch on record says what is known of it instead (ADR-083).
+ */
 export function RemovedNotice({ entry }: { entry: WarehouseEntry }) {
   const { locale, href } = useWikiContext()
   const removed = entry.removedIn
@@ -93,7 +99,7 @@ export function RemovedNotice({ entry }: { entry: WarehouseEntry }) {
           {wikiText(locale, ".", " patch.")}
         </>
       ) : (
-        wikiText(locale, "Đã bị loại khỏi game.", "Removed from the game.")
+        (removed.summary ?? wikiText(locale, "Đã bị loại khỏi game.", "Removed from the game."))
       )}
     </p>
   )
