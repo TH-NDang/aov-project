@@ -16,7 +16,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.14 /uv /usr/local/bin/uv
 WORKDIR /app
-COPY dubbing/pyproject.toml dubbing/uv.lock dubbing/README.md ./
+COPY dubbing/pyproject.toml dubbing/uv.lock dubbing/README.md dubbing/.python-version ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY dubbing/dub ./dub
 COPY --from=screen /repo/dubbing/dub/web ./dub/web

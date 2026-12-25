@@ -182,7 +182,7 @@ class Work:
                 shutil.copyfile(mixed, made[-1])
             if "subtitles" in task["files"]:
                 made.append(out / f"{lang}.srt")
-                made[-1].write_text(srt(said), encoding="utf-8")
+                made[-1].write_text(srt(said), encoding="utf-8", newline="\n")
         progress(steps, steps)
         files = [{"name": file.name, "size": file.stat().st_size} for file in made]
         self.emit("change", op="exported", lang=lang, files=files)

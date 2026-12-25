@@ -7,7 +7,7 @@ Vì sao làm như vậy: [ADR-088](../backend/docs/adr/ADR-088-trinh-long-tieng-
 
 ## Chạy trên máy
 
-Cần có [uv](https://docs.astral.sh/uv/), [FFmpeg](https://ffmpeg.org/), Node.js 22 trở lên và pnpm (chỉ dùng lần đầu, để dựng giao diện).
+Cần có [uv](https://docs.astral.sh/uv/) (tự tải Python), [FFmpeg](https://ffmpeg.org/), Node.js 22 trở lên và pnpm (chỉ dùng lần đầu, để dựng giao diện).
 
 ```powershell
 cd dubbing
