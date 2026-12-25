@@ -2242,8 +2242,8 @@ GET /api/wiki/v1/admin/skins
 ```
 
 Quyền `catalog:read`. Mọi trang phục đã xuất bản để Admin điền hàng loạt: `{skins, badges}`. Mỗi trang phục
-`{heroId, skinKey, rarityCode?, names: [{locale, name}], headUrl?}` lấy từ bản xuất bản mới nhất của tướng, xếp theo mã
-tướng rồi thứ tự ở trang tướng; hình dáng mặc định của tướng không có mặt, như ở `/skins`. `badges` là các bậc đang dùng
+`{heroId, skinKey, rarityCode?, names: [{locale, name}], headUrl?}` lấy từ bản người đọc đang thấy của tướng (chọn như ở
+"Mức dịch nội dung"), xếp theo mã tướng rồi thứ tự ở trang tướng; hình dáng mặc định của tướng không có mặt, như ở `/skins`. `badges` là các bậc đang dùng
 `{code, name, iconUrl?}`, tên tiếng Việt nếu có. Không phân trang, không nhận tham số; ngày ra mắt đọc từ
 `admin/hero-releases`.
 
@@ -4684,11 +4684,13 @@ GET `/admin/translation-coverage`
   - `entries`: theo `area` rồi theo thứ tự của từng danh mục. Mỗi mục `{area, ownerId, ownerCode, partKey, name,
     revisionId, fields}`.
 - `area` và mục được đếm:
-  - `HERO_PROFILE`, `HERO_SKILL`, `HERO_SKIN`: hồ sơ, từng chiêu, từng trang phục trong revision `PUBLISHED` mới nhất
-    của mỗi tướng, ruleset nào cũng được (mới nhất theo `published_at` rồi `publication_sequence`). Dạng của tướng là
-    tướng riêng nên có mục riêng. `partKey` là `skill_key` hoặc `skin_key`.
-  - `ITEM`, `ARCANA`, `ENCHANTMENT`, `SPELL`: revision `PUBLISHED` mới nhất của mỗi mục kho, cùng cách chọn. Phụ trợ có
-    chữ riêng cho từng mục tiêu: `partKey` là `target_key`, `null` với chữ chính.
+  - `HERO_PROFILE`, `HERO_SKILL`, `HERO_SKIN`: hồ sơ, từng chiêu, từng trang phục trong revision người đọc đang thấy của
+    mỗi tướng. Dạng của tướng là tướng riêng nên có mục riêng. `partKey` là `skill_key` hoặc `skin_key`.
+  - `ITEM`, `ARCANA`, `ENCHANTMENT`, `SPELL`: revision người đọc đang thấy của mỗi mục kho. Phụ trợ có chữ riêng cho từng
+    mục tiêu: `partKey` là `target_key`, `null` với chữ chính.
+  - Revision người đọc đang thấy (25/12/2026): `PUBLISHED` của bản cập nhật mới nhất mà một khu vực đang mở đã tới, rồi
+    `publication_sequence` lớn nhất. Revision của bản còn trên máy chủ thử nghiệm (ADR-052) chỉ được đọc khi mục chưa có
+    bản nào khác. Danh sách `GET /admin/skins` chọn cùng cách.
   - `TERM`: thuật ngữ `kind = term` của cấu hình tham chiếu, theo `display_order`. Cấu hình không có revision nên
     `revisionId` là `null`; `ownerCode` là `reference_key`.
   - Bản nháp không được đếm: bản dịch được tính khi đã xuất bản. Chế độ chơi chưa có bản dịch nên chưa có mặt.

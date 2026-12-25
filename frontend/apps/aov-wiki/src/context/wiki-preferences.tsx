@@ -4,7 +4,8 @@ import { PublicCurrencySelect } from "@aov/ui/components/public-currency-select"
 import { PublicTimeZoneSelect } from "@aov/ui/components/public-time-zone-select"
 import { WikiIcon } from "../components/wiki-icon"
 import { useWikiContext } from "./wiki-context"
-import { isEnglishLocale, localeText, marketName } from "@aov/ui/lib/locale-text"
+import { localeText, marketName } from "@aov/ui/lib/locale-text"
+import { isWikiLocale, WIKI_LOCALES } from "@aov/ui/lib/wiki-routes"
 
 const FLAGS = new Set(["VN", "US", "TH", "TW", "ID"])
 
@@ -22,16 +23,12 @@ export function MarketFlag({ code }: { code: string }) {
   )
 }
 
-/** Each language is named in itself, so a reader finds their own whichever language the page is in. */
-export const LANGUAGE_NAMES: Record<string, string> = { "vi-VN": "Tiếng Việt", "en-US": "English" }
-
 /** The settings rows of the phone's "more" sheet: language, time, date, currency and the game market. */
 export function WikiPreferenceControls() {
   const context = useWikiContext()
   const { region, locale, regions, regionsPending, regionsError, setRegion } = context
   const t = localeText(locale)
   const current = regions.find((market) => market.code === region)
-  const english = isEnglishLocale(locale)
 
   return (
     <div className="wiki-preferences-mobile">
@@ -40,7 +37,7 @@ export function WikiPreferenceControls() {
           <WikiIcon name="globe" size={16} />
           {t("Ngôn ngữ", "Language")}
         </span>
-        <LanguageSwitch />
+        <LanguageSelect />
       </div>
       <div className="wiki-preference-row">
         <span>
@@ -88,7 +85,7 @@ export function WikiPreferenceControls() {
             {!current && <SelectItem value={region}>{region}</SelectItem>}
             {regions.map((market) => (
               <SelectItem key={market.code} value={market.code} disabled={!market.available}>
-                {marketName(market.code, english ? "en-US" : "vi-VN", market.displayName)}
+                {marketName(market.code, locale, market.displayName)}
                 {!market.available ? ` (${t("chưa hỗ trợ", "unavailable")})` : ""}
               </SelectItem>
             ))}
@@ -104,17 +101,27 @@ export function WikiPreferenceControls() {
   )
 }
 
-/** The two languages side by side, the current one filled; each is named in itself. */
-function LanguageSwitch() {
+/** The languages, each named in itself, so readers find their own whichever one the page is in. */
+function LanguageSelect() {
   const { locale, setLocale } = useWikiContext()
-  const t = localeText(locale)
+  const title = localeText(locale)("Ngôn ngữ", "Language")
   return (
-    <div className="wiki-preference-segment" role="group" aria-label={t("Ngôn ngữ", "Language")}>
-      {Object.entries(LANGUAGE_NAMES).map(([code, name]) => (
-        <button key={code} type="button" lang={code} aria-pressed={code === locale} onClick={() => setLocale(code)}>
-          {name}
-        </button>
-      ))}
-    </div>
+    <Select
+      value={locale}
+      onValueChange={(next) => {
+        if (isWikiLocale(next)) setLocale(next)
+      }}
+    >
+      <SelectTrigger className="wiki-preference-mobile-select wiki-preference-time-zone-select" aria-label={title}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent drawerTitle={title}>
+        {WIKI_LOCALES.map((language) => (
+          <SelectItem key={language.locale} value={language.locale}>
+            <span lang={language.locale}>{language.name}</span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }

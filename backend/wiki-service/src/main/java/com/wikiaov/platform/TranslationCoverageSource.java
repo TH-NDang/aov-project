@@ -8,7 +8,7 @@ import java.util.List;
  */
 public interface TranslationCoverageSource {
     /**
-     * The entries readers can open, each read from its newest published revision, with the locales each text field is
+     * The entries readers can open, each read from the revision they have now, with the locales each text field is
      * written in. Drafts are not counted: a translation counts once it is published.
      */
     List<TranslationCoverage.Entry> translationCoverage();

@@ -13,6 +13,7 @@ import { AdminReferenceProvider } from "@/features/terminology/catalog"
 import { catalogLanguageName } from "@/features/terminology/catalog-languages"
 import { languageOptions } from "@/features/users/profile-preference-picker"
 import { AreaList } from "./area-list"
+import { TranslationFileButtons } from "./translation-file-buttons"
 import { TranslationRows } from "./translation-rows"
 import { translationApi, translationKeys } from "./translation-api"
 import {
@@ -115,6 +116,15 @@ export function TranslationsPage() {
             ))}
           </NativeSelect>
           <AreaList counts={counts} area={area} onPick={(next) => pick(() => setArea(next))} />
+          {coverage.data && (
+            <TranslationFileButtons
+              coverage={coverage.data}
+              locale={locale}
+              targets={targets}
+              edits={edits}
+              onLanguage={(next) => pick(() => setLanguage(next))}
+            />
+          )}
         </aside>
         <div className="trn-work">
           <div ref={pane} className="trn-list">

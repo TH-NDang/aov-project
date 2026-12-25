@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises"
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http"
 import path from "node:path"
 import { loadImage, type Image } from "@napi-rs/canvas"
-import { readWikiAddress, WIKI_LOCALES, type WikiLocale } from "@aov/ui/lib/wiki-routes"
+import { readWikiAddress, WIKI_LOCALES, wikiPrefix, type WikiLocale } from "@aov/ui/lib/wiki-routes"
 import {
   NO_HERO,
   readSharedBuild,
@@ -16,7 +16,14 @@ import { buildHeroOf } from "../../src/lib/hero-forms.ts"
 import { skinMeta, type SharedSkin } from "../../src/components/shared-skin.ts"
 import { SKIN_PARAM } from "../../src/lib/skin-address.ts"
 import { describePage } from "../../src/lib/seo/static-pages.ts"
-import { ENTRY_CARD_PATH, entryCard, entryCardPath, entryCardStamp, isEntryTab } from "../../src/lib/share-cards.ts"
+import {
+  cardLocale,
+  ENTRY_CARD_PATH,
+  entryCard,
+  entryCardPath,
+  entryCardStamp,
+  isEntryTab,
+} from "../../src/lib/share-cards.ts"
 import { WIKI_LOGO } from "../../src/lib/wiki-logo.ts"
 import {
   BUILDER_TAB,
@@ -193,14 +200,16 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, skinsOf, guideO
       const catalog = await catalogOf(locale)
       const address = readWikiAddress(url.pathname, catalog.lookup)
       if (address.kind !== "page") return html
-      const prefix = WIKI_LOCALES.find((row) => row.locale === locale)!.prefix
+      const prefix = wikiPrefix(locale)
+      // A language that shows the English picture has none of its own to draw ahead.
+      const drawsOwn = cardLocale(locale) === locale
       const mode = address.internalPath.match(LINEUP_PAGE)?.[1]
       if (mode) {
         const guide = await guideOf(decodeURIComponent(mode))
         const lineup = guide && readSharedLineup(url.search, guide)
         if (!lineup?.units.length) return html
-        lineupCardOf(lineup, locale, prefix)?.catch(() => {})
-        const meta = sharedLineupMeta(lineup, locale, prefix)
+        if (drawsOwn) lineupCardOf(lineup, locale, prefix)?.catch(() => {})
+        const meta = sharedLineupMeta(lineup, locale)
         return describePage(html, { ...meta, path: `${address.canonical}?${lineup.query}` }, siteUrl)
       }
       const code = address.internalPath.slice(buildPath().length + 1)
@@ -211,9 +220,9 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, skinsOf, guideO
         locale,
       )
       if (isEmptyBuild(build.query)) return html
-      const meta = sharedBuildMeta(build, locale, prefix)
+      const meta = sharedBuildMeta(build, locale)
       // Drawn already when the app asks for the picture right after the page.
-      buildCardOf(build, locale, prefix)?.catch(() => {})
+      if (drawsOwn) buildCardOf(build, locale, prefix)?.catch(() => {})
       const search = meta.path.slice(meta.path.indexOf("?"))
       return describePage(html, { ...meta, path: `${address.canonical}${search}` }, siteUrl)
     } catch (error) {

@@ -1,3 +1,4 @@
+import { localeText } from "@aov/ui/lib/locale-text"
 import { useSyncExternalStore } from "react"
 import { createAccountPreference } from "@aov/ui/lib/account-preference"
 
@@ -76,13 +77,20 @@ export function usableLocale(locale: string) {
   }
 }
 
+/**
+ * How dates are written in a language. Thai counts Buddhist years unless told otherwise (2026 is 2569), while names in
+ * the same text, such as "APL 2026", keep the common year, so dates keep it too.
+ */
+export const dateFormat = (locale: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(usableLocale(locale), { calendar: "gregory", ...options })
+
 function formatter(locale: string, options: Intl.DateTimeFormatOptions) {
   const key = `${locale}|${JSON.stringify(options)}`
   let cached = formatters.get(key)
   if (!cached) {
     // A stored locale or zone this browser does not know must not take the page down.
     const timeZone = isValidTimeZone(options.timeZone) ? options.timeZone : "UTC"
-    cached = new Intl.DateTimeFormat(usableLocale(locale), { ...options, timeZone })
+    cached = dateFormat(locale, { ...options, timeZone })
     formatters.set(key, cached)
   }
   return cached
@@ -197,7 +205,7 @@ export function timeZoneLabel(timeZone: string, at: TimeValue = Date.now(), loca
   if (zone === "UTC") return "UTC"
   if (!isValidTimeZone(zone)) return timeZone.replaceAll("_", " ")
   const common = COMMON_TIME_ZONES.find((option) => option.value === zone)
-  const name = common ? (locale.startsWith("en") ? common.en : common.vi) : zone.replaceAll("_", " ")
+  const name = common ? localeText(locale)(common.vi, common.en) : zone.replaceAll("_", " ")
   return `${name} (${utcOffsetLabel(zone, at)})`
 }
 
@@ -220,7 +228,7 @@ export const currentTimeZone = () => timeZoneChoice() ?? browserTimeZone()
 export function shownTimeZoneLabel(at: TimeValue = Date.now(), locale = "vi-VN") {
   const chosen = timeZoneChoice()
   if (chosen) return timeZoneLabel(chosen, at, locale)
-  return `${locale.startsWith("en") ? "This device" : "Theo thiết bị"} (${utcOffsetLabel(browserTimeZone(), at)})`
+  return `${localeText(locale)("Theo thiết bị", "This device")} (${utcOffsetLabel(browserTimeZone(), at)})`
 }
 
 export const useTimeZoneChoice = preference.useChoice
@@ -318,7 +326,6 @@ export function formatWithDateChoice(
 
 /** An example of each format, so a person can choose by looking rather than by reading a pattern. */
 export function dateFormatLabel(format: DateFormat, locale = "vi-VN") {
-  const english = locale.startsWith("en")
-  if (format === "AUTO") return english ? "Follow my language" : "Theo ngôn ngữ"
+  if (format === "AUTO") return localeText(locale)("Theo ngôn ngữ", "Follow my language")
   return format === "YMD" ? "2026-12-31" : format === "MDY" ? "12/31/2026" : "31/12/2026"
 }

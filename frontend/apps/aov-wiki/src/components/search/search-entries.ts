@@ -1,6 +1,6 @@
 import { referenceTranslation, type EntityReference, type RichTextSettings } from "@aov/ui/lib/entity-rich-text"
 import { ITEM_STAT_FILTERS, itemStatDefinitionByCode } from "@aov/ui/lib/item-description"
-import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
+import { localeText } from "@aov/ui/lib/locale-text"
 import { SKIN_RANK_LETTERS, type SkinRankKey } from "@aov/ui/components/skin-tier-marks"
 import type { GearKind } from "@aov/ui/components/gear-frame"
 import type { FocalPoint } from "@aov/ui/lib/focal-point"
@@ -199,9 +199,8 @@ function heroEntries(
   const named = heroNames(index)
   const otherNames = (id: string) => [...(aliases.get(`hero:${id}`) ?? []), ...(named.get(id) ?? [])]
   const t = localeText(locale)
-  const english = isEnglishLocale(locale)
   const holders = new Map(heroes.map((hero) => [hero.id, hero]))
-  const label = (option: { label: string; english: string }) => (english ? option.english : option.label)
+  const label = (option: { label: string; english: string }) => t(option.label, option.english)
   // A hero that holds forms is found as each of its forms, never as itself: its picture is one form's (ADR-024).
   return libraryHeroes(heroes).map((hero) => {
     const holder = hero.holderId ? holders.get(hero.holderId) : undefined
@@ -461,14 +460,13 @@ function pageEntries({ href, locale }: SearchSources): SearchEntry[] {
  */
 function filterEntries({ href, locale, index }: SearchSources): SearchEntry[] {
   const t = localeText(locale)
-  const english = isEnglishLocale(locale)
   const heroFilters = [
     ...HERO_ROLES.map((option) => ({ option, key: "role" })),
     ...HERO_POSITIONS.map((option) => ({ option, key: "position" })),
   ].map(({ option, key }) => ({
     key: `filter:hero-${key}-${option.value}`,
     kind: "filter" as const,
-    name: english ? option.english : option.label,
+    name: t(option.label, option.english),
     to: href(`/hero?${key}=${option.value}`),
     search: prepareSearchable({ names: [option.label, option.english] }),
     order: 0,

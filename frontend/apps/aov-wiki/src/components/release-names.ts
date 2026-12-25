@@ -18,5 +18,5 @@ export function releaseFigure(release: Release, locale: string) {
 /** When something came out, as precisely as it is known: a day, a month or a year. */
 export function releaseDateName(release: Release, text: LocaleText, locale: string) {
   if (release.datePrecision === "DAY") return formatCalendarDate(release.releasedOn, undefined, locale)
-  return releaseSectionName(releaseSection(release), text)
+  return releaseSectionName(releaseSection(release), text, locale)
 }

@@ -4,6 +4,7 @@ import static com.wikiaov.hero.internal.web.HeroAuthoringFixture.ROOT;
 import static com.wikiaov.hero.internal.web.HeroAuthoringFixture.heroId;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -13,6 +14,7 @@ import com.wikiaov.MutableClockConfiguration;
 import com.wikiaov.TestcontainersConfiguration;
 import com.wikiaov.hero.internal.web.HeroAuthoringFixture;
 import com.wikiaov.media.MediaAssets;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -102,12 +104,26 @@ class TranslationCoverageIntegrationTest {
     @Test
     void eachEntryNamesTheRevisionItWasReadFrom() throws Exception {
         UUID wukong = heroes.published("wukong", "Ngộ Không");
-        UUID revision = jdbc.sql("SELECT id FROM hero.hero_revision WHERE hero_id=? AND state='PUBLISHED'")
-                .param(wukong).query(UUID.class).single();
 
-        var entries = (List<Map<String, Object>>) read().get("entries");
+        assertThat(profileRevision("wukong")).isEqualTo(published(wukong).toString());
+    }
 
-        assertThat(entry(entries, "HERO_PROFILE", "wukong")).containsEntry("revisionId", revision.toString());
+    @Test
+    void aPatchStillToComeIsReadOnceReadersHaveIt() throws Exception {
+        var comes = Instant.parse("2026-11-01T00:00:00Z");
+        UUID wukong = heroes.published("wukong", "Ngộ Không");
+        UUID current = published(wukong);
+        UUID later = jdbc.sql("SELECT patch_variant_id FROM patch.patch_release WHERE id=?")
+                .param(heroes.scheduledRelease("later-patch", comes)).query(UUID.class).single();
+        UUID ruleset = jdbc.sql("SELECT ruleset_id FROM hero.hero_revision WHERE id=?").param(current)
+                .query(UUID.class).single();
+        var draft = heroes.send(post(ROOT + "/admin/heroes/" + wukong + "/drafts"), Map.of("rulesetId", ruleset,
+                "sourceRevisionId", current, "cause", "GAME_PATCH", "effectiveFromPatchVariantId", later), 201);
+        heroes.publish(draft);
+
+        assertThat(profileRevision("wukong")).isEqualTo(current.toString());
+        clock.set(comes);
+        assertThat(profileRevision("wukong")).isEqualTo(draft.get("id"));
     }
 
     @Test
@@ -122,6 +138,17 @@ class TranslationCoverageIntegrationTest {
 
     private Map<String, Object> read() throws Exception {
         return heroes.send(get(COVERAGE), null, 200);
+    }
+
+    /** The revision the coverage read a hero's profile from. */
+    private Object profileRevision(String code) throws Exception {
+        return entry((List<Map<String, Object>>) read().get("entries"), "HERO_PROFILE", code).get("revisionId");
+    }
+
+    /** The only published revision of a hero. */
+    private UUID published(UUID hero) {
+        return jdbc.sql("SELECT id FROM hero.hero_revision WHERE hero_id=? AND state='PUBLISHED'").param(hero)
+                .query(UUID.class).single();
     }
 
     /** The skills section of the draft as Admin reads it, each skill with an English name beside its Vietnamese. */

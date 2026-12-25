@@ -6,6 +6,7 @@ import { useTypedGuard } from "@/hooks/use-typed-guard"
 import { errorMessage } from "@/lib/api/errors"
 import { createPublishingApi, publishingKeys, type MarketReleases } from "@/lib/api/publishing-api"
 import { formatNumber } from "@/lib/text"
+import { readPublicationOverview } from "@/features/publishing/api/publication-overview"
 import { invalidateHeroCatalogs } from "@/features/publishing/api/publishing-cache"
 import { RELEASE_REGION } from "@/features/publishing/model/release-dates"
 import { translationKeys } from "@/features/translations/translation-api"
@@ -79,7 +80,7 @@ export function useTypedCells() {
         })
       for (const { heroId, skins } of heroes)
         await step(async () => {
-          const where = await saveSkins(api, heroId, skins)
+          const where = await saveSkins(api, heroId, skins, await readPublicationOverview(client))
           result[where === "draft" ? "drafts" : "saved"] += skins.flatMap(({ cells }) => Object.keys(cells)).length
           client.setQueryData<SkinSheet>(skinKeys.sheet, (now) => now && sheetWithEdits(now, skins))
           for (const { row, cells } of skins) take(row.key, cells)

@@ -1,3 +1,4 @@
+import { localeText } from "@aov/ui/lib/locale-text"
 import { itemStatDefinitionByCode } from "@aov/ui/lib/item-description"
 import type { ArcanaContent } from "./warehouse-content"
 
@@ -108,10 +109,9 @@ export function arcanaSymbolRank(color: string | null | undefined, statKeys: rea
  * "Life Steal / Magic Life Steal" in English. The symbol itself has no name in the game.
  */
 export function arcanaSymbolLabel(color: ArcanaColor, symbol: ArcanaSymbol, locale: string) {
-  const english = locale.startsWith("en")
   return (SYMBOL_STATS[color][symbol] ?? [])
     .map((code) => itemStatDefinitionByCode(code))
-    .map((stat) => (stat ? (english ? stat.en : stat.vi) : ""))
+    .map((stat) => (stat ? localeText(locale)(stat.vi, stat.en) : ""))
     .filter(Boolean)
     .join(" / ")
 }

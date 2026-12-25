@@ -34,7 +34,9 @@ import {
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import { localeText, marketName } from "@aov/ui/lib/locale-text"
 import {
+  addressLocale,
   DEFAULT_WIKI_LOCALE,
+  hreflangOf,
   localizeWikiPath,
   wikiPathSubject,
   withWikiPathSubject,
@@ -684,7 +686,7 @@ export function buildStaticPages(catalogs: readonly LocaleCatalog[], options: St
     const locale = page.meta.locale as WikiLocale
     const subject = wikiPathSubject(page.internalPath)
     const entry = subject && lookup?.find(subject.kind, subject.code, locale)
-    for (const slug of entry?.retired?.[locale] ?? [])
+    for (const slug of entry?.retired?.[addressLocale(locale)] ?? [])
       redirect(localizeWikiPath(withWikiPathSubject(page.internalPath, slug), locale), page, {
         [locale]: page.meta.path,
       })
@@ -771,7 +773,7 @@ function sitemapAlternates(page: StaticPage, siteUrl: string) {
   if (!alternates.length) return ""
   const fallback = alternates.find((alternate) => alternate.locale === DEFAULT_WIKI_LOCALE) ?? alternates[0]
   return [
-    ...alternates.map((alternate) => [alternate.locale.split("-")[0], alternate.path] as const),
+    ...alternates.map((alternate) => [hreflangOf(alternate.locale), alternate.path] as const),
     ["x-default", fallback.path] as const,
   ]
     .map(([lang, path]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${escapeHtml(`${siteUrl}${path}`)}"/>`)

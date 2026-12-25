@@ -4,6 +4,7 @@ import type { SharedSkin } from "../../src/components/shared-skin.ts"
 import type { SharedGuide } from "../../src/features/modes/shared-lineup.ts"
 import type { SharedCatalog } from "../../src/features/warehouse/build/shared-build.ts"
 import type { HeroListItem } from "../../src/lib/hero-api.ts"
+import { loadPhrases } from "../../src/locales/index.ts"
 import { apiReader, NotPublic, readPages, readSkins, type Reader, type Slice } from "../public-api.mts"
 
 export interface ShareCatalog extends SharedCatalog {
@@ -48,8 +49,9 @@ function renewed<T>(read: (locale: WikiLocale) => Promise<T>, freshMs: number, w
   function renew(locale: WikiLocale) {
     const started = reading.get(locale)
     if (started) return started
-    const next = read(locale)
-      .then((value) => {
+    // The words of what a link shows come with the reading they are drawn from.
+    const next = Promise.all([read(locale), loadPhrases(locale)])
+      .then(([value]) => {
         known.set(locale, { value, at: Date.now() })
         return value
       })

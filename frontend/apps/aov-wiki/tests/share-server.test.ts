@@ -166,17 +166,20 @@ test("a shared build keeps what the catalog and the game's rules allow", () => {
 test("the preview's text names every piece, in the language of the link", () => {
   const query = readBuildQuery(new URLSearchParams(FULL))
   const hero = { code: "wukong", name: "Ngộ Không" }
-  const vietnamese = sharedBuildMeta(readSharedBuild(query, catalog, hero, "vi-VN"), "vi-VN", "vi")
+  const vietnamese = sharedBuildMeta(readSharedBuild(query, catalog, hero, "vi-VN"), "vi-VN")
   assert.equal(vietnamese.heading, "Build Ngộ Không")
   assert.equal(
     vietnamese.description,
     "Trang bị: Giày <du mục>, Quỷ kiếm. Phụ trợ: Tốc biến. Phù hiệu: Phù a, Phù b, Phù c, Phù d, Phù e. " +
       "Ngọc: Đỏ III ×4, Xanh III ×10.",
   )
-  const english = sharedBuildMeta(readSharedBuild(query, catalog, null, "en-US"), "en-US", "en")
+  const english = sharedBuildMeta(readSharedBuild(query, catalog, null, "en-US"), "en-US")
   assert.equal(english.heading, "Arena of Valor build")
   assert.match(english.description, /^Items: Boots, Sword\. Talent: Flicker\. Enchantments: Mark a/)
   assert.match(english.image!.url, /^\/share\/build\/en\/build\.jpg\?items=/)
+  // The font of the pictures has no Chinese or Thai letters.
+  for (const locale of ["zh-TW", "th-TH", "id-ID"])
+    assert.equal(sharedBuildMeta(readSharedBuild(query, catalog, null, locale), locale).image!.url, english.image!.url)
 })
 
 test("the Build page with a build in its address is served describing that build", async (t) => {
@@ -371,7 +374,7 @@ test("a shared lineup keeps the units and emblems the guide knows, and its text 
       ["Phe A", 2, false],
     ],
   )
-  const meta = sharedLineupMeta(lineup, "vi-VN", "vi")
+  const meta = sharedLineupMeta(lineup, "vi-VN")
   assert.equal(meta.heading, "Đội hình Cờ Liên Quân")
   assert.equal(meta.description, "Quân cờ: Violet (chủ lực), Yorn. Phe & Nghề: Xạ thủ 2.")
   assert.equal(meta.image!.url, `/share/lineup/vi/co-lien-quan.jpg?${lineup.query}`)

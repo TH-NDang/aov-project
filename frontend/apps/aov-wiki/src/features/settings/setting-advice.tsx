@@ -1,4 +1,3 @@
-import { isEnglishLocale } from "@aov/ui/lib/locale-text"
 import { Link } from "react-router"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
@@ -121,7 +120,7 @@ export function SettingAdviceCard({
           <ExhibitActions
             name={name}
             address={link(`${settingsPath()}#${setting.key}`)}
-            summary={why ?? exhibitSummary(setting, isEnglishLocale(locale))}
+            summary={why ?? exhibitSummary(setting, locale)}
             picture={firstArt(setting)}
           />
         </header>

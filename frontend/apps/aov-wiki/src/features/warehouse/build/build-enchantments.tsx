@@ -22,7 +22,7 @@ import "./build-enchantments.css"
 
 /** A branch description that opens with its suitability label reads as the suitability alone. */
 const suitabilityOf = (description: string | null | undefined) =>
-  description?.replace(/^\s*(thích hợp|suits?)\s*:\s*/i, "").trim() || null
+  description?.replace(/^\s*(thích hợp|suits?|cocok untuk|適合|เหมาะกับ)\s*[:：]\s*/i, "").trim() || null
 
 /**
  * The enchantments of a build as the game's set screen: pick a primary branch, its three tiers and two secondary

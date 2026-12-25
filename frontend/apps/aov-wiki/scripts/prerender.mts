@@ -12,6 +12,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { renderRobots } from "../src/lib/seo/head-tags.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
+import { loadPhrases } from "../src/locales/index.ts"
 import { imageResizeMode } from "@aov/ui/lib/sized-image"
 import {
   buildStaticPages,
@@ -270,8 +271,10 @@ export async function prerender({ distDir, siteUrl, apiBase, retryDelayMs, image
   const catalogs: LocaleCatalog[] = []
   const builds: BuildCache = new Map()
   // One language after the other, so the API never answers more than one language's reads at a time.
-  for (const { locale } of WIKI_LOCALES)
+  for (const { locale } of WIKI_LOCALES) {
+    await loadPhrases(locale)
     catalogs.push({ locale, catalog: await readPublishedCatalog(apiBase, retryDelayMs, locale, builds) })
+  }
   const catalog = catalogs[0].catalog
   if (!catalog.heroes.length) throw new NothingPublished("The public API returned no published heroes.")
   const slugs = await apiReader(apiBase, retryDelayMs ?? 1000, catalogs[0].locale)<{ entries: WikiSlugEntry[] }>(

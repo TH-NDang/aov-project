@@ -5,7 +5,7 @@
  */
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { itemReaderContent } from "@aov/ui/lib/item-description"
-import { localeText } from "@aov/ui/lib/locale-text"
+import { isVietnameseLocale, localeText } from "@aov/ui/lib/locale-text"
 import { productName } from "@aov/ui/lib/product-names"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import { WAREHOUSE_TABS } from "./wiki-catalog.ts"
@@ -19,6 +19,12 @@ export const SHARE_CARD = { width: 1200, height: 630, type: "image/jpeg" } as co
  * the picture. `pnpm build` draws both from the site's name and logo (scripts/site-cards.mts).
  */
 export const SITE_CARD_FILES = ["/images/og-default.jpg", "/images/og-default-en.jpg"] as const
+
+/**
+ * The language a page's pictures are drawn in. The font of the cards has neither Chinese nor Thai letters, so the
+ * languages of a phrasebook show the English picture.
+ */
+export const cardLocale = (locale: string) => (isVietnameseLocale(locale) ? "vi-VN" : "en-US")
 
 /** What every drawn card shows of the site. It is part of each card's stamp, so a new name or logo renews them all. */
 const CARD_BRAND = [productName("wiki"), WIKI_LOGO.large]

@@ -12,9 +12,16 @@ import {
   topicEntries,
   type SettingsTopic,
 } from "../game-settings/settings-topics.ts"
-import { isWikiLocale, wikiPrefix } from "@aov/ui/lib/wiki-routes"
+import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { everyOtherName, type OtherHeroNames } from "../hero-names.ts"
-import { entryCard, entryCardPath, SHARE_CARD, SITE_CARD_FILES, type EntryCardSource } from "../share-cards.ts"
+import {
+  cardLocale,
+  entryCard,
+  entryCardPath,
+  SHARE_CARD,
+  SITE_CARD_FILES,
+  type EntryCardSource,
+} from "../share-cards.ts"
 import { WIKI_LOGO } from "../wiki-logo.ts"
 
 export const SITE_NAME = "AOV WiKi"
@@ -135,15 +142,17 @@ export type SectionKey =
 
 const pick = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
-const titled = (heading: string) => `${heading} | ${SITE_NAME}`
+/** A language can put a common noun first, such as "Item Arena of Valor" in Indonesian; a title starts with a capital. */
+const titled = (heading: string) => `${heading.charAt(0).toUpperCase()}${heading.slice(1)} | ${SITE_NAME}`
 
 /** Readers search with the game's name, so every title carries it once. */
-const GAME = { short: ["Liên Quân", "Arena of Valor"], full: ["Liên Quân Mobile", "Arena of Valor"] } as const
-const namesGame = (text: string) => /li[eê]n qu[aâ]n|arena of valor|\baov\b/i.test(text.replace(SITE_NAME, ""))
+const gameName = (locale: string) => pick(locale, "Liên Quân Mobile", "Arena of Valor")
+const namesGame = (text: string) =>
+  /li[eê]n qu[aâ]n|arena of valor|\baov\b|\brov\b|傳說對決/i.test(text.replace(SITE_NAME, ""))
 
 /** An entry named with its section and the game, such as "Cloak — Arena of Valor equipment". */
 const ofGame = (name: string, section: string, locale: string) =>
-  pick(locale, `${name} — ${section} ${GAME.short[0]}`, `${name} — ${GAME.short[1]} ${section.toLowerCase()}`)
+  pick(locale, `${name} — ${section} Liên Quân`, `${name} — Arena of Valor ${section.toLowerCase()}`)
 
 const homeCrumb = (locale: string): Crumb => ({ name: pick(locale, "Trang chủ", "Home"), path: "/" })
 
@@ -337,7 +346,7 @@ export function sectionMeta(key: SectionKey, locale: string): PageMeta {
   const section = SECTIONS[key]
   const heading = pick(locale, ...section.name)
   return {
-    title: titled(pick(locale, `${heading} ${GAME.full[0]}`, `${GAME.full[1]} ${heading.toLowerCase()}`)),
+    title: titled(pick(locale, `${heading} Liên Quân Mobile`, `Arena of Valor ${heading.toLowerCase()}`)),
     heading,
     description: pick(locale, ...section.description),
     path: section.path,
@@ -474,7 +483,7 @@ export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
     ? `/hero/${encodeURIComponent(hero.code)}/${encodeURIComponent(form.key)}`
     : `/hero/${encodeURIComponent(hero.code)}`
   return {
-    title: titled(pick(locale, `${called} ${GAME.short[0]}: ${contents}`, `${called} — ${GAME.short[1]} ${contents}`)),
+    title: titled(pick(locale, `${called} Liên Quân: ${contents}`, `${called} — Arena of Valor ${contents}`)),
     heading,
     description: clampDescription(`${identity} ${details}`),
     path,
@@ -510,7 +519,7 @@ export function warehouseEntryMeta(tab: WarehouseTab, entry: WarehouseEntryLike,
     image: pageImage(icon, name) ?? defaultImage(locale),
     // An icon is a little square, smaller than the apps show; the card draws it large with what the entry gives.
     card: {
-      url: entryCardPath(entryCard(tab, entry, locale), isWikiLocale(locale) ? wikiPrefix(locale) : "vi"),
+      url: entryCardPath(entryCard(tab, entry, cardLocale(locale)), wikiPrefix(cardLocale(locale))),
       ...SHARE_CARD,
       alt: name,
     },
@@ -526,7 +535,7 @@ export function buildMeta(hero: { code: string; name: string }, locale: string):
   const heading = pick(locale, `Build ${hero.name}`, `${hero.name} build`)
   const path = buildPath(hero.code)
   return {
-    title: titled(pick(locale, `${heading} — ${GAME.full[0]}`, `${heading} — ${GAME.full[1]}`)),
+    title: titled(pick(locale, `${heading} — Liên Quân Mobile`, `${heading} — Arena of Valor`)),
     heading,
     description: pick(
       locale,
@@ -646,7 +655,7 @@ export function settingsTopicMeta(topic: SettingsTopic, locale: string): PageMet
     .map((entry) => pick(locale, ...entry.name))
     .join(", ")
   return {
-    title: titled(pick(locale, `${heading} — Cài đặt ${GAME.full[0]}`, `${heading} — ${GAME.full[1]} settings`)),
+    title: titled(pick(locale, `${heading} — Cài đặt Liên Quân Mobile`, `${heading} — Arena of Valor settings`)),
     heading,
     description: clampDescription(
       pick(
@@ -667,7 +676,7 @@ export function settingsSetMeta(locale: string): PageMeta {
   const heading = pick(locale, "Bộ cài đặt", "My setup")
   const path = settingsSetPath
   return {
-    title: titled(pick(locale, `${heading} — Cài đặt ${GAME.full[0]}`, `${heading} — ${GAME.full[1]} settings`)),
+    title: titled(pick(locale, `${heading} — Cài đặt Liên Quân Mobile`, `${heading} — Arena of Valor settings`)),
     heading,
     description: pick(
       locale,
@@ -688,7 +697,7 @@ export function testServerMeta(locale: string): PageMeta {
   const heading = pick(locale, "Máy chủ thử nghiệm", "Test server")
   const path = `/updates/${TEST_SERVER_PAGE}`
   return {
-    title: titled(`${heading} ${pick(locale, ...GAME.full)}`),
+    title: titled(pick(locale, `${heading} Liên Quân Mobile`, `Arena of Valor ${heading.toLowerCase()}`)),
     heading,
     description: pick(
       locale,
@@ -707,7 +716,7 @@ export function patchMeta(patch: PatchLike, locale: string): PageMeta {
   const details = plainText(patch.summary) || plainText(patch.description)
   const path = `/updates/${encodeURIComponent(patch.code)}`
   return {
-    title: titled(namesGame(heading) ? heading : `${heading} — ${pick(locale, ...GAME.full)}`),
+    title: titled(namesGame(heading) ? heading : `${heading} — ${gameName(locale)}`),
     heading,
     description: clampDescription(
       details ||

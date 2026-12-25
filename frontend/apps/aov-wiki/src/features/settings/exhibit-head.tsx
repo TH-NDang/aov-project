@@ -1,4 +1,3 @@
-import { isEnglishLocale } from "@aov/ui/lib/locale-text"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { picturesOf } from "../../lib/game-settings/settings-arrange"
@@ -68,12 +67,7 @@ export function ExhibitHead({
       {import.meta.env.DEV && entry.kind !== "panel" && entry.hintUnread && (
         <span className="wiki-exhibit-unread">{text("? chưa chép", "? not copied")}</span>
       )}
-      <ExhibitActions
-        name={name}
-        address={address}
-        summary={exhibitSummary(entry, isEnglishLocale(locale))}
-        picture={firstArt(entry)}
-      />
+      <ExhibitActions name={name} address={address} summary={exhibitSummary(entry, locale)} picture={firstArt(entry)} />
       {place && <MenuPlace entryKey={entry.key} />}
     </header>
   )

@@ -1,4 +1,4 @@
-import type { LocaleText } from "@aov/ui/lib/locale-text"
+import { isVietnameseLocale, type LocaleText } from "@aov/ui/lib/locale-text"
 import type { SkinEntry } from "./skin-api"
 import { skinStanding } from "./skin-groups.ts"
 
@@ -28,18 +28,22 @@ export function releaseSection(release: Release | null | undefined) {
 export const sectionYear = (key: string) => (key === NO_RELEASE ? NO_RELEASE : key.slice(0, 4))
 
 /** A month of the release view by name ("November 2026" in English), a year alone, or "no date yet". */
-export function releaseSectionName(key: string, text: LocaleText) {
+export function releaseSectionName(key: string, text: LocaleText, locale: string) {
   if (key === NO_RELEASE) return text("Chưa rõ ngày ra mắt", "Release date not known yet")
   const [year, month] = key.split("-")
   if (!month) return text(`Năm ${year}, chưa rõ tháng`, `${year}, month not known`)
-  const named = writtenDate(`${key}-01`, "en-US", { month: "long", year: "numeric" })
-  return text(`Tháng ${Number(month)}/${year}`, `${named}`)
+  // vi-only: the other languages name the month as their calendar does.
+  if (isVietnameseLocale(locale)) return `Tháng ${Number(month)}/${year}`
+  return writtenDate(`${key}-01`, locale, { month: "long", year: "numeric" })
 }
 
 const DAY = { day: "2-digit", month: "2-digit", year: "numeric" } as const
 
 const writtenDate = (day: string, locale: string, options: Intl.DateTimeFormatOptions = DAY) =>
-  new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))
+  // Thai counts the years of the Buddhist calendar unless told not to.
+  new Intl.DateTimeFormat(locale, { ...options, calendar: "gregory", timeZone: "UTC" }).format(
+    new Date(`${day}T00:00:00Z`),
+  )
 
 /**
  * When something came out, as a link to it says: in the date order of the page's language, because anyone may read the
@@ -48,7 +52,7 @@ const writtenDate = (day: string, locale: string, options: Intl.DateTimeFormatOp
 export const sharedReleaseName = (release: Release, text: LocaleText, locale: string) =>
   release.datePrecision === "DAY"
     ? writtenDate(release.releasedOn, locale)
-    : releaseSectionName(releaseSection(release), text)
+    : releaseSectionName(releaseSection(release), text, locale)
 
 /** Newest section first, a year after its months, the skins with no date last. */
 function newerFirst(a: string, b: string) {

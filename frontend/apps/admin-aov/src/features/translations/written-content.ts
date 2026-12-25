@@ -8,14 +8,16 @@ interface LocaleTexts {
   partKey: string | null
   locale: string
   fields: Record<string, string>
+  translatedFrom?: string
 }
 
 function byLocale(texts: readonly TypedText[]): LocaleTexts[] {
   const groups = new Map<string, LocaleTexts>()
-  for (const { entry, locale, field, text } of texts) {
+  for (const { entry, locale, field, text, translatedFrom } of texts) {
     const key = `${entry.area}|${entry.partKey ?? entry.ownerCode}|${locale}`
     const group = groups.get(key) ?? { partKey: entry.partKey, locale, fields: {} }
     group.fields[field] = text.trim()
+    group.translatedFrom ??= translatedFrom
     groups.set(key, group)
   }
   return [...groups.values()]
@@ -67,13 +69,14 @@ export function heroSections(content: Content, texts: readonly TypedText[]) {
       content.SKINS.skins,
       skins,
       (skin) => skin.skinKey,
-      (skin, { locale, fields }) => ({
+      (skin, { locale, fields, translatedFrom }) => ({
         ...skin,
-        translations: withLocale(skin.translations, locale, fields, {
-          name: "",
-          description: null,
-          acquisitionNote: null,
-        }),
+        translations: withLocale(
+          skin.translations,
+          locale,
+          { ...fields, ...(translatedFrom && { translatedFrom }) },
+          { name: "", description: null, acquisitionNote: null },
+        ),
       }),
     )
     sections.push({ section: "SKINS", content: { ...content.SKINS, skins: put } })
