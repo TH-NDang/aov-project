@@ -25,7 +25,7 @@ export function useMatchClock(tempo: readonly TempoMoment[], end: number, onCros
   useEffect(() => {
     if (!running) return
     read.current = performance.now()
-    const timer = window.setInterval(() => {
+    const tick = () => {
       const now = performance.now()
       const next = Math.min(end, at.current + ((now - read.current) / 1000) * speed)
       read.current = now
@@ -36,14 +36,20 @@ export function useMatchClock(tempo: readonly TempoMoment[], end: number, onCros
       const last = passed.at(-1)
       if (last) listener.current(last)
       if (next >= end) setRunning(false)
-    }, 250)
-    return () => window.clearInterval(timer)
+    }
+    const timer = window.setInterval(tick, 250)
+    return () => {
+      window.clearInterval(timer)
+      // It rests where it was last seen, not at the tick before.
+      tick()
+    }
   }, [running, speed, end, tempo])
 
   const seek = (value: number) => {
-    at.current = Math.max(0, Math.min(end, value))
+    // Its own second takes it nowhere, or a clock that runs on would jump back by a part of one.
+    if (value !== Math.floor(at.current)) at.current = Math.max(0, Math.min(end, value))
     read.current = performance.now()
-    setSeconds(at.current)
+    setSeconds(Math.floor(at.current))
   }
   /** The time to a part of a second, for what moves between two ticks. */
   const now = useCallback(

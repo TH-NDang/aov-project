@@ -1,7 +1,7 @@
 // The few steps of WebGL2 both looks of the relief map share: programs, vertex data and pictures.
 
 import type { Side } from "@aov/ui/lib/battle-map"
-import type { Soldier } from "@aov/ui/lib/map-march"
+import type { Besieged, Soldier } from "@aov/ui/lib/map-march"
 import type { LitWay } from "@aov/ui/lib/map-roles"
 import type { Lights } from "./sight-gl"
 
@@ -45,8 +45,8 @@ export interface ReliefRenderer {
    * dark over the rest has come, from 0 to 1.
    */
   see: (lights: Lights | null, dark: number) => void
-  /** Puts the soldiers of a time of the match on the lanes. */
-  march: (soldiers: readonly Soldier[], seconds: number) => void
+  /** Puts the soldiers of a time of the match on the lanes, and shows the life of the towers they besiege. */
+  march: (soldiers: readonly Soldier[], seconds: number, besieged: readonly Besieged[]) => void
   /** How far the big monster standing at a spot reaches up the screen from it, in map units; 0 where none is drawn. */
   headAt: (x: number, y: number) => number
   dispose: () => void

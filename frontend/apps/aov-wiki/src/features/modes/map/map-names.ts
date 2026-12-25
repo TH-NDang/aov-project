@@ -1,6 +1,7 @@
 import type { Category, MapPoint, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
 import type { Ground } from "@aov/ui/lib/map-grounds"
 import { placeLabels, type Box, type LabelSpec, type Point } from "./map-labels"
+import { towerBar } from "./relief/crowd-size"
 import { overhead, project, type Shown } from "./relief/relief-view"
 
 /** A marker's face as a share of the board's --marker, by category (see map-marker.css). */
@@ -185,8 +186,11 @@ export function placeNames(
     const on = callout.ref ? faces.get(callout.ref) : undefined
     const ringed = markers.find(({ ref }) => ref === callout.ref)
     origins.set(calloutLabelId(index), at(callout.x, callout.y, ringed && raise(ringed, callout)))
+    // The life of a tower hangs over it, wider than its sign.
+    const unit = at(callout.x + 0.5, callout.y).x - at(callout.x - 0.5, callout.y).x
+    const wide = ringed?.object.category === "STRUCTURE" ? towerBar(Math.abs(unit)) : 0
     return on
-      ? { centre: on.centre, radius: on.size / 2 + MARKER_RING }
+      ? { centre: on.centre, radius: Math.max(on.size, wide) / 2 + MARKER_RING }
       : { centre: at(callout.x, callout.y), radius: GROUND_RING }
   })
   const notes = callouts.flatMap((_, index): LabelSpec[] => {

@@ -101,7 +101,7 @@ function pickedOut(
 /** What stands on the board at the time shown, and the notes over it. */
 export function useScene({
   content,
-  battle: { lanes, fallen },
+  battle: { lanes, fallen, lost },
   view,
   time,
   everything,
@@ -189,10 +189,19 @@ export function useScene({
         label: text(...(index ? OR : EITHER)),
       }))
     }
+    const down = lanes.flatMap(({ bases }) => (lost?.base && bases[lost.base]) || [])[0]
+    if (down) {
+      const { ref, x, y, side } = down
+      const label =
+        side === "RED"
+          ? text("Nhà đỏ hết máu, xanh thắng", "Blue wins")
+          : text("Nhà xanh hết máu, đỏ thắng", "Red wins")
+      return [{ ref, plain: true, x, y, label }]
+    }
     const notes = fights.flatMap((fight) => notesOf(fight, fallen, text))
     // The lanes end at one base, which needs one note.
     return notes.filter(({ ref }, index) => !ref || notes.findIndex((note) => note.ref === ref) === index)
-  }, [view, content, moment, coming, monster, pick, fights, fallen, text])
+  }, [view, content, moment, coming, monster, pick, fights, lanes, fallen, lost, text])
 
   /** Whether the reader has turned a marker off. What is open or what a note speaks of stays. */
   const isOff = useMemo(() => {

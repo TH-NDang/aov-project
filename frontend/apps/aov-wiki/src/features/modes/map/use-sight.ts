@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react"
-import type { Soldier } from "@aov/ui/lib/map-march"
+import type { Besieged, Soldier } from "@aov/ui/lib/map-march"
 import type { MapPoint } from "@aov/ui/lib/battle-map"
 import { blindBushes, CELLS, isSeen, lightOf, seersOf, sidesOf, type Statue, type Watch } from "@aov/ui/lib/map-sight"
 import type { ReliefRenderer } from "./relief/gl-kit"
@@ -43,14 +43,14 @@ export function useSight(
 ) {
   /** Whose sight it is, with the eyes where they are by now. */
   const watched = useRef<Watch | null>(null)
-  const last = useRef<{ soldiers: readonly Soldier[]; seconds: number }>({ soldiers: [], seconds: 0 })
+  const last = useRef<Parameters<ReliefRenderer["march"]>>([[], 0, []])
   const dark = useRef(0)
 
   const put = useCallback(
-    (soldiers: readonly Soldier[], seconds: number) => {
-      last.current = { soldiers, seconds }
+    (soldiers: readonly Soldier[], seconds: number, besieged: readonly Besieged[]) => {
+      last.current = [soldiers, seconds, besieged]
       const now = watched.current
-      if (!now) return renderer.current?.march(soldiers, seconds)
+      if (!now) return renderer.current?.march(soldiers, seconds, besieged)
       const sights = sidesOf(now.view).map((side) => {
         const [seers, blind] = [seersOf(now, side, soldiers), blindBushes(now, side, soldiers)]
         return { side, light: lightOf(seers, blind), sees: (at: MapPoint) => isSeen(seers, blind, at) }
@@ -64,6 +64,7 @@ export function useSight(
       renderer.current?.march(
         soldiers.filter((soldier) => !isHidden(soldier.side, soldier)),
         seconds,
+        besieged,
       )
       for (const element of stage.current?.querySelectorAll<HTMLElement>(STATUES) ?? []) {
         const { statue, x, y } = element.dataset
@@ -76,7 +77,7 @@ export function useSight(
   useEffect(() => {
     if (!ready) return
     watched.current = watch
-    put(last.current.soldiers, last.current.seconds)
+    put(...last.current)
     if (!watch) for (const one of stage.current?.querySelectorAll(STATUES) ?? []) one.removeAttribute("data-unseen")
     const [from, to] = [dark.current, watch ? 1 : 0]
     const show = (share: number) => {
@@ -97,7 +98,7 @@ export function useSight(
   const carry = useCallback(
     (statues: readonly Statue[]) => {
       if (watched.current) watched.current = { ...watched.current, statues }
-      put(last.current.soldiers, last.current.seconds)
+      put(...last.current)
     },
     [put],
   )

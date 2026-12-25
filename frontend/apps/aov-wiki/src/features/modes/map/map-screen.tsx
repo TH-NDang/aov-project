@@ -37,7 +37,7 @@ import { MapTimeline } from "./map-timeline"
 import { MapWaves, WAVES_ID, WavesButton } from "./map-waves"
 import { looksOf, type MapLook } from "./relief/load-relief"
 import type { ReliefView } from "./relief/relief-view"
-import { playedBy, useBattle } from "./use-battle"
+import { playedBy, useBattle, useLanes } from "./use-battle"
 import { useDismiss } from "./use-dismiss"
 import { useFights } from "./use-fights"
 import { useFormation } from "./use-formation"
@@ -116,7 +116,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const soldiers = !hidden.has(SOLDIERS)
   // Until the reader says otherwise, everything shows while no time of the match is, and only what has come after that.
   const [everything, setEverything] = useState<boolean | null>(null)
-  const towers = useBattle(content)
+  const ground = useLanes(content)
   const [reminder, setReminder] = useState<TempoMoment | null>(null)
   // What a list points at, lit on the board.
   const [glow, setGlow] = useState<string | null>(null)
@@ -160,14 +160,11 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     update({ tab: null, lane: null, ...(oldLane && !at ? { at: oldLane } : {}) })
   }, [oldLane, oldTab, at, update])
 
-  const sight = useFormation(content, params, towers.fallen, update)
-  const heroes = useHeroesByCode(panel === "sight" || sight.formation.statues.length > 0)
-
   // Once the reader has changed the lanes they watch those, so the marks of the match only pass by under the board.
-  const playing = soldiers && towers.changed
+  const playing = soldiers && ground.touched
   const matchClock = useMatchClock(content.tempo, end, (reached) => {
     if (isDrawn(reached)) drawAgain()
-    if ((playing || panel || sight.watch) && !chosen) return
+    if ((playing || panel || params.has("sight")) && !chosen) return
     update({ t: String(reached.seconds) })
     // The mark opens by itself; while a place is being read instead, a note on the board says so.
     setReminder(chosen ? reached : null)
@@ -256,6 +253,9 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const carried = past && !!moment && momentAt(content.tempo, seconds) === moment
   const time = moment && !carried ? moment.seconds : seconds > 0 || running ? seconds : null
   const showsAll = everything ?? time == null
+  const towers = useBattle(ground, time ?? 0)
+  const sight = useFormation(content, params, towers.fallen, update)
+  const heroes = useHeroesByCode(panel === "sight" || sight.formation.statues.length > 0)
   const battle = playedBy(towers, matchClock, time != null, () => {
     if (!soldiers) setHidden(new Set([...hidden].filter((key) => key !== SOLDIERS)))
   })
