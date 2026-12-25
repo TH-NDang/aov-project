@@ -3,7 +3,8 @@ import { wikiGet } from "./wiki-api"
 
 /**
  * The list of game modes, as the Modes section and the Wiki's search both read it. The rest of a mode (its page, its
- * guide, its map) belongs to the Modes section.
+ * guide, its map) belongs to the Modes section. The answers also carry whether a mode is open, which the Wiki does not
+ * show, so it is not declared here.
  */
 
 export interface ModeCredit {
@@ -25,15 +26,6 @@ export interface ModeImage {
   focalPoint?: { x: number; y: number } | null
 }
 
-export interface ModeAvailability {
-  status: "ALWAYS_OPEN" | "LIMITED" | "SPECIAL" | "CLOSED" | "LOCKED" | "UNKNOWN"
-  gameLabel?: string | null
-  startsOn?: string | null
-  endsOn?: string | null
-  observedOn?: string | null
-  note?: string | null
-}
-
 export interface ModeDuration {
   minMinutes?: number | null
   maxMinutes?: number | null
@@ -47,7 +39,6 @@ export interface ModeCard {
   summary?: string | null
   playersLabel?: string | null
   duration?: ModeDuration | null
-  availability?: ModeAvailability | null
   guideKind: "NONE" | "AUTO_CHESS"
   hasGuide: boolean
   hasMap?: boolean

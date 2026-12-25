@@ -1,0 +1,45 @@
+.bdp {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 1rem 1.25rem 1.5rem;
+}
+
+.bdp-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bdp-skins {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.bdp-skin {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.bdp-skin:hover > .type-label {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.bdp-art {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 0.25rem;
+  border-radius: var(--aov-radius-control);
+}
+
+@media (max-width: 899.98px) {
+  .bdp {
+    padding-inline: 1rem;
+  }
+}

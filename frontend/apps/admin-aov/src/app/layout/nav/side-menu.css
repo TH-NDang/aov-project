@@ -1,0 +1,226 @@
+/* The menu of wide screens: every page in one column, or their marks alone. */
+@layer components {
+  .sdm {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: 232px;
+    height: 100svh;
+    border-right: 1px solid var(--sidebar-border);
+    background: var(--sidebar);
+    color: var(--sidebar-foreground);
+  }
+  .sdm[data-narrow] {
+    align-items: center;
+    width: 64px;
+  }
+
+  .sdm-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 8px 8px;
+  }
+  .sdm-brand {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 2px 6px;
+    border-radius: var(--aov-radius-control);
+    color: var(--aov-text);
+    font: 600 16px/24px var(--aov-font-sans);
+    outline: none;
+  }
+  /* The brand mark is drawn for the night, so it brings its own tile of it. */
+  .sdm-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--aov-radius-control);
+    background: var(--aov-wiki-night);
+  }
+  .sdm-mark svg {
+    width: 24px;
+    height: 24px;
+  }
+  .sdm-tool {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--aov-radius-control);
+    color: var(--aov-muted);
+    cursor: pointer;
+    outline: none;
+  }
+  .sdm-tool svg,
+  .sdm-search svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+  .sdm-tool:hover {
+    background: var(--sidebar-accent);
+    color: var(--aov-text);
+  }
+
+  .sdm-search {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    margin: 0 8px 4px;
+    padding: 0 8px 0 11px;
+    border: 1px solid var(--aov-line);
+    border-radius: var(--aov-radius-control);
+    background: var(--background);
+    color: var(--aov-muted);
+    font: 400 14px/20px var(--aov-font-sans);
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+  }
+  .sdm-search:hover {
+    border-color: var(--aov-line-strong);
+    color: var(--aov-text);
+  }
+
+  .sdm-pages {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 8px 8px 12px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .sdm-group > ul {
+    display: grid;
+    gap: 2px;
+  }
+  .sdm-group + .sdm-group {
+    margin-top: 14px;
+  }
+  .sdm-heading {
+    padding: 0 10px 4px;
+    color: var(--aov-muted);
+    font: 500 12px/16px var(--aov-font-sans);
+  }
+  .sdm-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: var(--aov-radius-control);
+    font: 500 14px/20px var(--aov-font-sans);
+    outline: none;
+  }
+  .sdm-row > svg {
+    color: var(--aov-muted);
+  }
+  .sdm-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sdm-row:hover {
+    background: var(--sidebar-accent);
+    color: var(--aov-text);
+  }
+  .sdm-row[aria-current="page"] {
+    background: var(--aov-accent-soft);
+    color: var(--aov-accent-strong);
+  }
+  .sdm-row[aria-current="page"] > svg {
+    color: var(--aov-accent);
+  }
+  .sdm-count {
+    flex: none;
+    color: var(--aov-muted);
+    font: 500 12px/16px var(--aov-font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .sdm-row[aria-current="page"] .sdm-count {
+    color: inherit;
+  }
+  .sdm :is(.sdm-brand, .sdm-tool, .sdm-search, .sdm-row, .sdm-account):focus-visible {
+    box-shadow: inset 0 0 0 2px var(--sidebar-ring);
+  }
+
+  .sdm-foot {
+    flex: none;
+    padding: 8px;
+    border-top: 1px solid var(--sidebar-border);
+  }
+  .sdm-account {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 4px 6px;
+    border-radius: var(--aov-radius-control);
+    color: var(--aov-text);
+    font: 500 14px/20px var(--aov-font-sans);
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+  }
+  .sdm-account:hover,
+  .sdm-account[data-state="open"] {
+    background: var(--sidebar-accent);
+  }
+
+  /* ---------- Marks alone ---------- */
+  .sdm[data-narrow] .sdm-name,
+  .sdm[data-narrow] .sdm-heading {
+    display: none;
+  }
+  .sdm[data-narrow] .sdm-head {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sdm[data-narrow] .sdm-brand {
+    flex: none;
+  }
+  .sdm[data-narrow] .sdm-search {
+    justify-content: center;
+    width: 40px;
+    margin-inline: 0;
+    padding: 0;
+  }
+  .sdm[data-narrow] .sdm-row {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+  }
+  .sdm[data-narrow] .sdm-group + .sdm-group {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--sidebar-border);
+  }
+  .sdm[data-narrow] .sdm-count {
+    position: absolute;
+    top: -2px;
+    left: 24px;
+    min-width: 18px;
+    padding: 0 4px;
+    border-radius: var(--aov-radius-pill);
+    background: var(--aov-raised);
+    box-shadow: 0 0 0 2px var(--sidebar);
+    color: var(--aov-text);
+    text-align: center;
+  }
+  .sdm[data-narrow] .sdm-account {
+    width: auto;
+    padding: 4px;
+  }
+}

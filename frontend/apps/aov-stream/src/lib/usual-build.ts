@@ -64,10 +64,10 @@ function placesOf(builds: HeroBuild[], items: BuildPart[]) {
 }
 
 /**
- * The item a lesser one is shown under, where these builds show it at least as often: one the shop makes of it
- * alone (a long blade becomes a Fenrir's fang), or else the one item it goes into, the most built of them first. A
- * lesser item that goes into several items and is no item's only part says nothing of which one a build was heading
- * for, so it stays a stop of its own; so does one built more often than the item it goes into.
+ * The item a lesser one is shown under. Its candidates are the items it goes into that these builds show; each build
+ * that stopped at it names the one it was likely heading for, the most built of those it does not hold yet, one made
+ * of the lesser item alone first among the equally built; the candidate most builds name wins. A lesser item none of
+ * whose items these builds show stands alone.
  */
 function parentOf(
   place: number,
@@ -75,29 +75,41 @@ function parentOf(
   items: BuildPart[],
   shops: Map<string, ItemShop>,
   games: Map<number, number>,
+  builds: HeroBuild[],
 ) {
   const item = items[place]!
-  const into = shopOf(item, shops)?.into ?? []
+  const into = new Set(shopOf(item, shops)?.into ?? [])
   const madeOfIt = (other: number) => {
     const components = shopOf(items[other]!, shops)?.components ?? []
     return components.length === 1 && components[0] === item.id
   }
-  const made = places.filter((other) => {
+  const candidates = places.filter((other) => {
     const parent = items[other]!
-    if (other === place || !parent.id || !into.includes(parent.id)) return false
-    const higher = item.tier == null || parent.tier == null || parent.tier > item.tier
-    return higher && (games.get(other) ?? 0) >= (games.get(place) ?? 0) && (into.length === 1 || madeOfIt(other))
+    if (other === place || !parent.id || !into.has(parent.id)) return false
+    return item.tier == null || parent.tier == null || parent.tier > item.tier
   })
-  const rank = (other: number) => (madeOfIt(other) ? 0 : 1)
-  return made.sort((x, y) => rank(x) - rank(y) || (games.get(y) ?? 0) - (games.get(x) ?? 0))[0] ?? null
+  if (!candidates.length) return null
+  const ranked = (x: number, y: number) =>
+    (games.get(y) ?? 0) - (games.get(x) ?? 0) ||
+    Number(madeOfIt(y)) - Number(madeOfIt(x)) ||
+    items[x]!.name.localeCompare(items[y]!.name)
+  const named = new Map<number, number>()
+  for (const build of builds) {
+    if (!build.items.includes(place)) continue
+    const open = candidates.filter((other) => !build.items.includes(other))
+    const heading = [...(open.length ? open : candidates)].sort(ranked)[0]!
+    named.set(heading, (named.get(heading) ?? 0) + 1)
+  }
+  return [...named].sort(([x, many], [y, more]) => more - many || ranked(x, y))[0]?.[0] ?? null
 }
 
 const shopOf = ({ id }: BuildPart, shops: Map<string, ItemShop>) => (id ? shops.get(id) : undefined)
 
 /**
  * The items of some games of a hero in the order they usually come. Boots, the jungle item and the support item make a
- * stop each, whichever of their group was built; an item some builds stopped short of sits under the one it becomes;
- * the rest stand alone. Stops come by their mean first place. Protective items are counted apart, most built first.
+ * stop each, whichever of their group was built; an item some builds stopped short of sits under the one it likely
+ * became; the rest stand alone. Stops come by their mean first place. Protective items are counted apart, most built
+ * first.
  */
 export function usualBuild(
   { builds, items }: Pick<HeroBuilds, "builds" | "items">,
@@ -115,7 +127,7 @@ export function usualBuild(
 
   const under = new Map<number, number[]>()
   for (const place of places) {
-    const parent = parentOf(place, places, items, shops, seen)
+    const parent = parentOf(place, places, items, shops, seen, core)
     if (parent != null) under.set(parent, [...(under.get(parent) ?? []), place])
   }
   const attached = new Set([...under.values()].flat())

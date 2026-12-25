@@ -4,8 +4,9 @@ import { competitionChampion, type ChampionTeam } from "./champion-model.ts"
 import { isArea } from "./competition-filters.ts"
 import { competitionStatus } from "./competition-model.ts"
 import { circuitIdOf, seasonRows } from "./directory-model.ts"
+import { nameTag } from "./name-tag.ts"
 import { teamMatches } from "./participant-model.ts"
-import { seasonName } from "./season-name.ts"
+import { circuitShortName } from "./season-name.ts"
 import { teamRecord, type TeamRecord } from "./standings-model.ts"
 
 const DAY = 86_400_000
@@ -40,7 +41,7 @@ function isInternational({ tournament, teams }: CompetitionView["content"]) {
 /** The trophy of a competition, by its tier, its kind and where its teams come from. */
 export function trophyForm({ content }: CompetitionView): TrophyForm {
   const { tier, competitionType } = content.tournament
-  if (competitionType === "SHOWMATCH") return "crystal"
+  if (competitionType === "SHOWMATCH" || competitionType === "SOLO") return "crystal"
   if (tier === "S") return "globe"
   if (isInternational(content)) return competitionType === "LEAGUE" ? "orbit" : "globe"
   if (tier === "B" || tier === "C" || tier === "D") return "shield"
@@ -52,9 +53,10 @@ export type TitleEntry = { key: string; title: string; date?: string | null; com
 
 export type Title = {
   key: string
-  /** The competition's name without the year, and the same with its circuit in short. */
+  /** The competition's name without the year, the same with its circuit in short, and that short name as its tag. */
   name: string
   short: string
+  tag: string | null
   year: string | null
   form: TrophyForm
   /** The competition when it is published here. */
@@ -137,7 +139,7 @@ export function titleList(
     .flatMap((view) => {
       const { circuit, plan } = view.content
       const name = circuit?.name || plan.circuit
-      return name ? [{ name, folded: foldSearchText(name), short: circuit?.shortName, form: trophyForm(view) }] : []
+      return name ? [{ name, folded: foldSearchText(name), shortName: circuit?.shortName, form: trophyForm(view) }] : []
     })
     .sort((a, b) => b.name.length - a.name.length)
   const titles = entries
@@ -148,11 +150,11 @@ export function titleList(
         year ? text.replace(new RegExp(`\\s*\\b${year}\\b\\s*`), " ").trim() || text : text
       const whole = view?.content.tournament.name ?? title
       const circuitOf = named.find(({ folded }) => foldSearchText(whole).startsWith(folded))
-      const season = circuitOf ? seasonName(whole, circuitOf.name) : whole
       const base = {
         key,
         name: timeless(whole),
-        short: timeless(circuitOf?.short && season !== whole ? `${circuitOf.short} ${season}` : whole),
+        short: timeless(circuitShortName(whole, circuitOf)),
+        tag: nameTag(whole, circuitOf?.shortName),
         year,
         date: date ?? "",
         competitionId: competitionId ?? null,

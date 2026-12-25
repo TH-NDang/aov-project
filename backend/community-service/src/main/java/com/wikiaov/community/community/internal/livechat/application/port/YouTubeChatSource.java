@@ -26,11 +26,14 @@ public interface YouTubeChatSource {
     Page messages(String liveChatId, @Nullable String pageToken);
 
     /**
+     * @param title
+     *            what the video is called on YouTube
      * @param chatId
      *            null when the video has no chat that can be read, such as one that ended or one with chat turned off
      */
     record Broadcast(
             String videoId,
+            @Nullable String title,
             boolean live,
             @Nullable String chatId
     ) {

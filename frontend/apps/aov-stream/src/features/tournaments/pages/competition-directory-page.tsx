@@ -7,24 +7,21 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { MoreRows } from "../../../components/more-rows"
 import { PageBar } from "../../../components/page-bar"
-import { PlaceTrail, useSections } from "../../../components/place-trail"
+import { PlaceTitle, useTournamentsPlace } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionStatus } from "../../../lib/competition-model"
 import { aheadCompetitions, circuitGroups } from "../../../lib/directory-model"
-import { championBanners } from "../../../lib/season-map"
-import { competitionCatalogQuery } from "../../../lib/tournament-api"
-import { ChampionRafters } from "../components/champion-rafters"
+import { competitionCardsQuery, competitionSchedulesQuery } from "../../../lib/tournament-api"
+import { CircuitBoard } from "../components/circuit-board"
+import { CircuitHistory } from "../components/circuit-history"
 import { CircuitSection } from "../components/circuit-section"
 import { ScheduleBar, useDirectoryFilters, useDirectorySchedule } from "../components/directory-filters"
-import { RegionChips } from "../components/region-chips"
 import { ComingEvent, EventStage } from "../components/event-stage"
 import { DirectorySkeleton } from "../components/directory-skeleton"
 import { DayStrip } from "../components/day-strip"
 import { ScoreRibbon } from "../../../components/score-ribbon"
-import { SeasonMap } from "../components/season-map"
-import { YearPills } from "../components/year-pills"
 import { ScheduleEmpty, ScheduleList, ScheduleNote } from "../components/schedule-list"
 import { StreamHead } from "../../../components/stream-head"
 import { competitionsMeta } from "../../../lib/seo/page-meta"
@@ -35,17 +32,20 @@ const CIRCUITS = 6
 
 export function CompetitionDirectory() {
   const { text } = useStreamLocale()
-  const query = useQuery(competitionCatalogQuery)
+  const query = useQuery(competitionCardsQuery)
   const items = query.data || []
   const filters = useDirectoryFilters(items)
   const { update, clearFilters } = filters
-  const schedule = useDirectorySchedule(query.data, filters)
-  const whole = schedule.schedule
-  // Every season of every circuit, a page of its own under the directory, which shows the main circuits only.
+  // The schedule of every tournament opens on the matches the short list holds, those around now, and takes in the
+  // years before once they have come.
+  const whole = filters.tab === "schedule"
+  const years = useQuery({ ...competitionSchedulesQuery, enabled: whole })
+  const schedule = useDirectorySchedule(years.data ?? query.data, filters)
+  // Every circuit over all its years, a page of its own under the directory, which shows the main ones of late.
   const seasons = filters.tab === "seasons"
-  const { tournaments } = useSections()
+  const tournaments = useTournamentsPlace()
   const compact = usePageLayout() === "compact"
-  const own = whole ? text("Lịch & kết quả", "Schedule & results") : seasons ? text("Các mùa giải", "Seasons") : null
+  const own = whole ? text("Lịch & kết quả", "Schedule & results") : seasons ? text("Hệ thống giải", "Circuits") : null
   return (
     <StreamShell
       bar={compact && own && <PageBar title={own} up="/competitions" tucks />}
@@ -71,12 +71,17 @@ export function CompetitionDirectory() {
               ),
             }
           : seasons
-            ? { title: text("Các mùa giải — AOV Stream", "Seasons — AOV Stream") }
+            ? { title: text("Hệ thống giải — AOV Stream", "Circuits — AOV Stream") }
             : {})}
       />
       <div className="tn-directory cp-container">
-        <h1 className="sr-only">{own ?? text("Giải đấu", "Tournaments")}</h1>
-        {own && !compact && <PlaceTrail places={[tournaments]} current={own} />}
+        {own && !compact ? (
+          <PlaceTitle up={tournaments} name={own}>
+            {whole && <ScheduleBar filters={filters} schedule={schedule} />}
+          </PlaceTitle>
+        ) : (
+          <h1 className="sr-only">{own ?? text("Giải đấu", "Tournaments")}</h1>
+        )}
         {query.isPending ? (
           <DirectorySkeleton schedule={whole} />
         ) : query.isError && !query.data ? (
@@ -104,22 +109,7 @@ export function CompetitionDirectory() {
               </p>
             )}
             {!own && !filters.searching && <DirectoryLead items={items} />}
-            {seasons && (filters.years.length > 1 || filters.regions.length > 1 || filters.region !== "all") && (
-              <div className="tn-seasons-tools" data-under-bar="">
-                <YearPills
-                  years={filters.years}
-                  value={filters.year}
-                  all={filters.searching}
-                  onChange={(year) => update("year", year)}
-                />
-                <RegionChips
-                  regions={filters.regions}
-                  value={filters.region}
-                  onChange={(value) => update("region", value)}
-                />
-              </div>
-            )}
-            {whole && <ScheduleBar filters={filters} schedule={schedule} />}
+            {whole && compact && <ScheduleBar filters={filters} schedule={schedule} />}
             {filters.search.trim() && (
               <Link className="tn-search-all" to="/" state={{ search: filters.search.trim() }}>
                 {text(
@@ -140,21 +130,30 @@ export function CompetitionDirectory() {
                   competition
                   listKey={schedule.listKey}
                   empty={
-                    <ScheduleEmpty
-                      filtered={schedule.filtered || !!schedule.day}
-                      onClear={schedule.day ? undefined : clearFilters}
-                    />
+                    years.isPending ? (
+                      <MoreRows count={4} height={72} />
+                    ) : (
+                      <ScheduleEmpty
+                        filtered={schedule.filtered || !!schedule.day}
+                        onClear={schedule.day ? undefined : clearFilters}
+                      />
+                    )
                   }
                 />
               </div>
+            ) : filters.searching ? (
+              <Found
+                visible={filters.visible}
+                published={items.length}
+                listKey={filters.listKey}
+                onClear={clearFilters}
+              />
             ) : (
-              (seasons || filters.searching) && (
-                <Seasons
-                  visible={filters.visible}
-                  year={filters.searching || !seasons ? null : Number(filters.year)}
-                  published={items.length}
-                  listKey={filters.listKey}
-                  onClear={clearFilters}
+              seasons && (
+                <CircuitHistory
+                  items={items}
+                  team={filters.params.get("team") ?? ""}
+                  onTeam={(team) => update("team", team)}
                 />
               )
             )}
@@ -167,14 +166,13 @@ export function CompetitionDirectory() {
 
 /**
  * What leads the directory: the events on now, the other matches in one line, the events that start next, then the
- * main circuits with their champions and the way to every season.
+ * main circuits with the champions of their seasons and the way to every one.
  */
 function DirectoryLead({ items }: { items: CompetitionView[] }) {
   const { text } = useStreamLocale()
   const ahead = useMemo(() => aheadCompetitions(items), [items])
   const on = useMemo(() => ahead.filter((entry) => competitionStatus(entry.content) === "ONGOING"), [ahead])
   const coming = ahead.filter((entry) => !on.includes(entry))
-  const banners = useMemo(() => championBanners(items), [items])
   return (
     <>
       {on.length > 0 && (
@@ -200,25 +198,22 @@ function DirectoryLead({ items }: { items: CompetitionView[] }) {
           </div>
         </section>
       )}
-      <ChampionRafters banners={banners} all="/competitions?tab=seasons" />
+      <CircuitBoard items={items} all="/competitions?tab=seasons" />
     </>
   )
 }
 
 /**
- * The seasons of a year as a map, or what a search finds in every year, listed by circuit. `published` counts every
- * competition, to tell an empty catalog from a search that finds nothing.
+ * What a search finds in every year, listed by circuit. `published` counts every competition, to tell an empty catalog
+ * from a search that finds nothing.
  */
-function Seasons({
+function Found({
   visible,
-  year,
   published,
   listKey,
   onClear,
 }: {
   visible: CompetitionView[]
-  /** The year of the map; null for lists. */
-  year: number | null
   published: number
   listKey: string
   onClear: () => void
@@ -236,7 +231,7 @@ function Seasons({
         </h2>
         <p>
           {published
-            ? text("Thử khu vực, năm hoặc từ khóa khác.", "Try another region, year or search.")
+            ? text("Thử từ khóa khác.", "Try another search.")
             : text("Các mùa giải và lịch thi đấu sẽ xuất hiện tại đây.", "Seasons and schedules will appear here.")}
         </p>
         {published > 0 ? (
@@ -250,7 +245,6 @@ function Seasons({
         )}
       </div>
     )
-  if (year) return <SeasonMap views={visible} year={year} />
   return (
     <div className="tn-circuits">
       {rows.map((group) => (

@@ -3,6 +3,7 @@ import { useMemo, useRef } from "react"
 import { useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { VersionHead } from "../../../components/version-head"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import {
@@ -13,17 +14,20 @@ import {
   localizedHeroOptions,
 } from "../../../lib/hero-classifications"
 import { heroFormPath } from "../../../lib/hero-forms"
+import { changedHeroArt } from "../../../lib/published-change-subjects"
+import { testNotesPlace } from "../../../lib/test-build"
+import { useChangedTestBuilds } from "../../../lib/wiki-patch-changes"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { HeroFilterChips } from "../../../components/hero-filter-chips"
+import { CatalogHeading } from "../../../layout/catalog-heading"
 import { HeroGridSkeleton } from "../components/hero-loading"
 import { HeroLetterRail } from "../components/hero-letter-rail"
 import { HeroLibraryGrid } from "../components/hero-library-grid"
 import { HeroPatchBoard, type ChangedHero } from "../components/hero-patch-board"
-import { HeroShowcase } from "../components/hero-showcase"
 import { HeroSortSelect } from "../components/hero-sort-select"
 import { HeroSortBar } from "../components/hero-sort-bar"
 import { HeroFinderPin } from "../components/hero-finder-pin"
-import type { HeroFilterGroup } from "../components/hero-filter-tiles"
+import type { HeroFilterGroup } from "../../../components/hero-filter-tiles"
 import { HeroFilterBar } from "../components/hero-filter-bar"
 import { raiseHeaderTitle, useLendHeaderTitle } from "../../../components/wiki-header-title"
 import { usePinnedFilterBar } from "../../../components/wiki-filter-bar"
@@ -39,7 +43,9 @@ export function HeroDirectory() {
   const t = localeText(locale)
   const [searchParams] = useSearchParams()
   const library = useHeroDirectory()
+  const onTest = !!scope.shownPatch?.onTest
   const { query, changes, heroes, selected, counts, visibleHeroes, hasFilters, toggleFilter, clearFilters } = library
+  const testBuilds = useChangedTestBuilds("HERO").map((test) => test.variant)
   // The list's name stands right above the bar, so it is under the header by the time the bar pins: it rises into it.
   const pinned = usePinnedFilterBar(layout === "compact", raiseHeaderTitle)
   const finder = useRef<HTMLDivElement>(null)
@@ -54,6 +60,7 @@ export function HeroDirectory() {
       heroes.flatMap((hero) => (hero.forms ?? []).map((form) => [form.id, { hero, form }] as const)),
     )
     const list: ChangedHero[] = []
+    const rows = new Map(changes.patches.flatMap((patch) => patch.rows.map((row) => [row.heroId, row] as const)))
     for (const { id, name, kind } of changes.subjects.values()) {
       const owner = publishedForms.get(id)
       const hero = publishedHeroes.get(id) ?? owner?.hero
@@ -70,12 +77,16 @@ export function HeroDirectory() {
           ),
         })
       } else if (name) {
-        // Official notes can precede the first published profile for a hero.
-        list.push({ id, kind, name: name.charAt(0).toLocaleUpperCase(locale) + name.slice(1) })
+        // Official notes can precede the first published profile for a hero. On the test server they carry its pictures,
+        // and the hero opens at its place in them.
+        const row = rows.get(id)
+        const { image, portrait } = changedHeroArt(row ?? {})
+        const href = onTest && row?.heroCode ? scope.href(testNotesPlace("hero", row.heroCode)) : undefined
+        list.push({ id, kind, name: name.charAt(0).toLocaleUpperCase(locale) + name.slice(1), image, portrait, href })
       }
     }
     return list
-  }, [changes.subjects, heroes, locale, scope])
+  }, [changes.patches, changes.subjects, heroes, locale, onTest, scope])
 
   const currentFilters = searchParams.toString()
   const returnPath = `/hero${currentFilters ? `?${currentFilters}` : ""}`
@@ -126,7 +137,6 @@ export function HeroDirectory() {
     toggle: (value: string) => toggleFilter(group.key, value, group.selected as readonly string[]),
   }))
   const filtersLabel = wikiText(locale, "Bộ lọc tướng", "Hero filters")
-  const picker = <WikiVersionPicker changedVariants={changes.changedVariants} appearance="pill" />
   const found = visibleHeroes.length
   const letters =
     layout === "compact" && library.sort === "name" && !hasFilters
@@ -157,9 +167,19 @@ export function HeroDirectory() {
 
   return (
     <div className="wiki-hero-directory">
-      <HeroShowcase heroes={query.data ? heroes : undefined} version={picker} />
+      {layout === "compact" ? (
+        <VersionHead changedVariants={changes.changedVariants} testBuilds={testBuilds} />
+      ) : (
+        <CatalogHeading
+          title={wikiText(locale, "Tướng", "Heroes")}
+          action={
+            <WikiVersionPicker changedVariants={changes.changedVariants} testBuilds={testBuilds} appearance="pill" />
+          }
+        />
+      )}
       {/*
-       * What the version changed comes first and stays whole: it is the version's news, read before looking anything up.
+       * The version leads, on the page's first line. What it changed comes next and stays whole: it is the version's
+       * news, read before looking anything up.
        * The finder follows, right above the list it narrows: on a wide page a box of chips, on a phone a bar of four
        * buttons pinned under the header. The changed heroes wait for the list, which gives them their pictures and
        * their pages.
@@ -173,7 +193,7 @@ export function HeroDirectory() {
       <section id={LIBRARY_ID} className="wiki-hero-library" aria-labelledby="wiki-hero-list-title">
         {layout === "compact" ? (
           <>
-            {/* The name and the count; the way back to every hero and the orders are in the bar under it. */}
+            {/* The way back to every hero and the orders are in the bar under it. */}
             <header className="wiki-hero-list-head">
               <h2 id="wiki-hero-list-title">{title}</h2>
               {count !== undefined && count !== null && <small role="status">{count}</small>}

@@ -1,0 +1,34 @@
+/* One hero in each market (ranking-markets-table.tsx): the market being read in the page's own ink. */
+.wiki-ranking-markets {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-ranking-markets caption {
+  padding-bottom: 6px;
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+  text-align: left;
+}
+.wiki-ranking-markets :is(td, th) {
+  height: 30px;
+  border: 0;
+  border-top: 1px solid var(--aov-line);
+  padding: 0;
+  color: var(--aov-text-soft);
+  font-weight: 400;
+  text-align: right;
+}
+.wiki-ranking-markets thead :is(td, th) {
+  border-top: 0;
+  color: var(--aov-muted);
+}
+.wiki-ranking-markets tbody th {
+  text-align: left;
+}
+.wiki-ranking-markets [data-own] > :is(td, th) {
+  color: var(--aov-text);
+  font-weight: 600;
+}

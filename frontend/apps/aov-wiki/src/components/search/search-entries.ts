@@ -1,6 +1,6 @@
 import { referenceTranslation, type EntityReference, type RichTextSettings } from "@aov/ui/lib/entity-rich-text"
 import { ITEM_STAT_FILTERS, itemStatDefinitionByCode } from "@aov/ui/lib/item-description"
-import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
+import { localeText } from "@aov/ui/lib/locale-text"
 import {
   HERO_NICKNAMES,
   ITEM_NAME_WORDS,
@@ -21,9 +21,11 @@ import type { ModeCard } from "../../lib/mode-cards"
 import type { HeroGlyphName } from "../hero-glyph"
 import type { WikiIconName } from "../wiki-icon"
 import type { HeroListItem } from "../../lib/hero-api"
+import type { HeroNameIndex } from "../../lib/hero-names"
 import { HERO_CHANGE, HERO_POSITIONS, HERO_ROLES } from "../../lib/hero-classifications"
 import { libraryHeroes } from "../../lib/hero-forms"
 import { buildPath } from "../../lib/build-address"
+import { skinPath } from "../../lib/skin-address"
 import { inWikiGlossary } from "../../lib/wiki-references"
 import { plainText } from "../../lib/seo/page-meta"
 import { prepareSearchable, type PreparedSearchable } from "../../lib/site-search"
@@ -117,8 +119,6 @@ export interface SearchEntry {
   name: string
   /** The internal path it opens, as `href` gives it. */
   to: string
-  /** History state the page read, such as the skin the skins page opens at once. */
-  state?: Record<string, string>
   search: PreparedSearchable
   /** Among results that match as well, a lower order comes first. */
   order: number
@@ -153,6 +153,8 @@ export interface SearchSources {
   locale: string
   href: (path: string) => string
   heroes?: readonly HeroListItem[]
+  /** What each hero is called in every language, so a hero is found by the name another market gives it. */
+  names?: HeroNameIndex
   references?: RichTextSettings
   /** Every skin and every skill, by hero (03, hero search index). */
   index?: HeroSearchIndex
@@ -194,11 +196,19 @@ function referenceAliases(references: RichTextSettings | undefined, locale: stri
   return aliases
 }
 
-function heroEntries({ heroes = [], href, locale }: SearchSources, aliases: Map<string, string[]>): SearchEntry[] {
+/** Every name of each hero, by its id. */
+const heroNames = (index: HeroNameIndex | undefined) =>
+  new Map(index?.heroes.map(({ heroId, names }) => [heroId, names.flatMap(({ name, aliases }) => [name, ...aliases])]))
+
+function heroEntries(
+  { heroes = [], names: index, href, locale }: SearchSources,
+  aliases: Map<string, string[]>,
+): SearchEntry[] {
+  const named = heroNames(index)
+  const otherNames = (id: string) => [...(aliases.get(`hero:${id}`) ?? []), ...(named.get(id) ?? [])]
   const t = localeText(locale)
-  const english = isEnglishLocale(locale)
   const holders = new Map(heroes.map((hero) => [hero.id, hero]))
-  const label = (option: { label: string; english: string }) => (english ? option.english : option.label)
+  const label = (option: { label: string; english: string }) => t(option.label, option.english)
   // A hero that holds forms is found as each of its forms, never as itself: its picture is one form's (ADR-024).
   return libraryHeroes(heroes).map((hero) => {
     const holder = hero.holderId ? holders.get(hero.holderId) : undefined
@@ -216,20 +226,9 @@ function heroEntries({ heroes = [], href, locale }: SearchSources, aliases: Map<
       name,
       to: href(page),
       search: prepareSearchable({
-        names: [
-          hero.name,
-          hero.code,
-          ...(hero.formerCodes ?? []),
-          ...(aliases.get(`hero:${hero.id}`) ?? []),
-          ...nicknames,
-        ],
+        names: [hero.name, hero.code, ...(hero.formerCodes ?? []), ...otherNames(hero.id), ...nicknames],
         related: holder
-          ? [
-              holder.name,
-              holder.code,
-              ...(aliases.get(`hero:${holder.id}`) ?? []),
-              ...(HERO_NICKNAMES[holder.code] ?? []),
-            ]
+          ? [holder.name, holder.code, ...otherNames(holder.id), ...(HERO_NICKNAMES[holder.code] ?? [])]
           : [],
       }),
       parts: {
@@ -277,8 +276,7 @@ function skinEntries({ index, href }: SearchSources): SearchEntry[] {
         kind: "skin",
         name: skin.name,
         // The skins page opens the skin at once, among the skins of its hero.
-        to: href(`/skins?hero=${encodeURIComponent(hero.code)}`),
-        state: { openSkin: `${hero.id}:${skin.key}` },
+        to: href(skinPath(skin.key, hero.code)),
         search: prepareSearchable({
           names: [skin.name, skin.key],
           related: [hero.name, `${hero.name} ${skin.name}`, hero.code, ...skinTierWords(hero.name, rank, skin.rarity)],
@@ -529,14 +527,13 @@ function pageEntries({ href, locale }: SearchSources): SearchEntry[] {
  */
 function filterEntries({ href, locale, index }: SearchSources): SearchEntry[] {
   const t = localeText(locale)
-  const english = isEnglishLocale(locale)
   const heroFilters = [
     ...HERO_ROLES.map((option) => ({ option, key: "role", words: ROLE_WORDS[option.value] })),
     ...HERO_POSITIONS.map((option) => ({ option, key: "position", words: LANE_WORDS[option.value] })),
   ].map(({ option, key, words = [] }) => ({
     key: `filter:hero-${key}-${option.value}`,
     kind: "filter" as const,
-    name: english ? option.english : option.label,
+    name: t(option.label, option.english),
     to: href(`/hero?${key}=${option.value}`),
     search: prepareSearchable({
       names: [option.label, option.english, option.short ?? "", option.shortEnglish ?? "", ...words],
@@ -564,7 +561,7 @@ function filterEntries({ href, locale, index }: SearchSources): SearchEntry[] {
           {
             key: `filter:hero-changed-${changedHeroes.value}`,
             kind: "filter" as const,
-            name: english ? changedHeroes.english : changedHeroes.label,
+            name: t(changedHeroes.label, changedHeroes.english),
             to: href(`/hero?changed=${changedHeroes.value}`),
             search: prepareSearchable({
               names: [

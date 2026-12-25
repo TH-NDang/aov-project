@@ -4,10 +4,6 @@
   min-width: 0;
   gap: 40px;
 }
-.tn-stats-heroes {
-  display: grid;
-  gap: 16px;
-}
 /* The way to the search of the games, at the end of the line that says what is counted. */
 .tn-stats-find {
   display: inline-flex;

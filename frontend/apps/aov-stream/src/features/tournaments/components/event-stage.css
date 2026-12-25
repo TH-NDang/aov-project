@@ -136,7 +136,7 @@ svg.tn-coming-logo {
 /* The round under the two teams, on one line, which says what the match is while its teams are still to come. */
 .tn-event-round {
   grid-area: round;
-  margin-top: -4px;
+  margin-top: 0;
   overflow: hidden;
   color: color-mix(in srgb, var(--hub-text) 62%, transparent);
   font-size: 12px;

@@ -1,0 +1,164 @@
+/*
+ * The share panel (share-link.tsx): the link's preview as a chat app draws it, then the ways to pass it on.
+ * Colours come from the app's tokens; Stream's own names win where it has them, as in the bottom sheet.
+ */
+/* A panel taller than the room by its button scrolls inside the window rather than running off it. */
+.aov-share[data-slot="popover-content"] {
+  width: min(380px, calc(100vw - 24px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--hub-border, var(--aov-line));
+  border-radius: var(--aov-radius-card);
+  padding: 12px;
+  background: var(--hub-surface, var(--aov-popover));
+  color: var(--hub-text, var(--aov-text));
+  box-shadow: var(--aov-shadow-lg);
+}
+.aov-share-panel {
+  display: grid;
+  gap: 12px;
+}
+
+/* A plain card with even corners, picture on top, as Messenger, Zalo and Discord show a link. */
+.aov-share-preview {
+  display: grid;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--hub-border, var(--aov-line));
+  border-radius: var(--aov-radius-card);
+  background: var(--hub-sunken, var(--aov-sunken));
+}
+.aov-share-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  background: var(--hub-surface, var(--aov-surface));
+}
+.aov-share-preview figcaption {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  min-width: 0;
+}
+.aov-share-host {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--hub-muted, var(--aov-muted));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aov-share-preview strong,
+.aov-share-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.aov-share-preview strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.aov-share-description {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--hub-text-soft, var(--aov-text-soft));
+}
+
+/* The networks as round marks with their names under them, four to a row, as a phone's share sheet lays them out. */
+.aov-share-targets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aov-share-targets a,
+.aov-share-targets button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  border-radius: var(--aov-radius-control);
+  padding: 4px 0;
+  background: transparent;
+  color: var(--hub-text-soft, var(--aov-text-soft));
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.aov-share-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hub-border, var(--aov-line));
+  border-radius: 50%;
+  background: var(--hub-sunken, var(--aov-sunken));
+  color: var(--hub-text, var(--aov-text));
+}
+.aov-share-mark svg {
+  width: 20px;
+  height: 20px;
+}
+.aov-share-targets a:hover,
+.aov-share-targets button:hover {
+  color: var(--hub-text, var(--aov-text));
+}
+.aov-share-targets a:hover .aov-share-mark,
+.aov-share-targets button:hover .aov-share-mark {
+  border-color: var(--hub-border-strong, var(--aov-line-strong));
+}
+
+/* The address in a field with the copy button at its end, the panel's main action. */
+.aov-share-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  border: 1px solid var(--hub-border, var(--aov-line));
+  border-radius: 999px;
+  padding: 4px 4px 4px 14px;
+  background: var(--hub-sunken, var(--aov-sunken));
+}
+.aov-share-url {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--hub-muted, var(--aov-muted));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aov-share-copy {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 14px;
+  background: var(--hub-action, var(--aov-accent));
+  color: var(--hub-on-action, var(--aov-on-accent));
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.aov-share-targets a:focus-visible,
+.aov-share-targets button:focus-visible,
+.aov-share-copy:focus-visible {
+  outline: 2px solid var(--hub-action, var(--aov-accent));
+  outline-offset: 2px;
+}

@@ -12,6 +12,7 @@ import {
 import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { playerName } from "@aov/ui/lib/player-name"
 import { previewKind } from "@aov/ui/lib/running-text-names"
+import { nameTag } from "../lib/name-tag"
 import { codeName, TIER_NAMES } from "../lib/competition-model"
 import { referenceNamesQuery, referencePreviewQuery } from "../lib/reference-api"
 import { circuitPathOf, firstLine, pageCodeOfPath } from "../lib/reference-model"
@@ -21,6 +22,7 @@ import { RegionMark } from "./region-mark"
 import { StreamIcon } from "./stream-icon"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
+import { TaggedName } from "./two-length-name"
 import "./reference-card.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
@@ -180,8 +182,7 @@ function CardFrame({
       <span className="hub-ref-words">
         <span className="hub-ref-kind">{entityKindLabel(entity.kind, languageTag)}</span>
         <b>
-          {name}
-          {shortName && shortName !== name && <abbr>{shortName}</abbr>}
+          <TaggedName name={name} tag={nameTag(name, shortName)} />
         </b>
         <span className="hub-ref-line">{children}</span>
       </span>

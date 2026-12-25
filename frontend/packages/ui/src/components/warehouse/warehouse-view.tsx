@@ -1,4 +1,5 @@
-import { createContext, useContext, type ComponentType, type ReactNode } from "react"
+import { createContext, useContext, useMemo, type ComponentType, type ReactNode } from "react"
+import { localeText } from "@aov/ui/lib/locale-text"
 import type { CatalogBadgeKind } from "@aov/ui/lib/warehouse-content"
 
 export interface WarehouseImageProps {
@@ -32,12 +33,11 @@ export function cardChangeKinds(kinds: readonly CatalogBadgeKind[] = []) {
   return kinds.filter((kind) => kind !== "INHERITED")
 }
 
-const viText = (vi: string, _en: string) => vi
-const enText = (_vi: string, en: string) => en
 /** The language of the warehouse screen. Admin sets none, so it stays Vietnamese whatever the content locale is. */
-export function useWarehouseLanguage() {
+function useWarehouseLanguage() {
   return useContext(Context)?.language ?? "vi-VN"
 }
 export function useWarehouseText() {
-  return useWarehouseLanguage().startsWith("en") ? enText : viText
+  const language = useWarehouseLanguage()
+  return useMemo(() => localeText(language), [language])
 }

@@ -26,8 +26,7 @@ cách nói "bản này đang ở máy chủ thử nghiệm từ ngày X" và m�
 - **API công khai** (module `query`): `GET /patches/test-server` trả `PageSlice` các patch như danh sách patch, thêm
   `testOpenedOn`, và `effectiveAt` khi lịch của thị trường đã có thời điểm; `GET /patches/test-server/{variantId}/changes`
   trả trang thay đổi theo mảng cùng dạng `/patches/{id}/changes`, 404 khi variant không ở máy chủ thử nghiệm của thị
-  trường. `/patches` và `/patches/{id}` cũng trả `testOpenedOn`. Lịch sử tướng và menu phiên bản vẫn chỉ có bản đã ra
-  mắt; kho và trang tướng mặc định đọc bản hiện hành, nên thay đổi thử nghiệm không lẫn vào số liệu hiện hành.
+  trường. `/patches` và `/patches/{id}` cũng trả `testOpenedOn`. Lịch sử tướng vẫn chỉ có bản đã ra mắt; kho và trang tướng mặc định đọc bản hiện hành, nên thay đổi thử nghiệm không lẫn vào số liệu hiện hành.
 - **Đọc kho và tướng theo bản thử nghiệm** (21/12/2026): trang thử nghiệm dẫn tới từng món và từng tướng, nhưng trang đích
   chỉ biết bản đã ra mắt nên món mới báo không có, món đổi hiện số cũ. Các API danh mục và tướng nhận `patchVariantId` của
   bản đang thử nghiệm theo đúng điều kiện "bản nào hiện trên trang", chỉ khi gọi đích danh: không chọn bản hay chỉ chọn
@@ -36,7 +35,11 @@ cách nói "bản này đang ở máy chủ thử nghiệm từ ngày X" và m�
   chưa ra mắt, vì trang thay đổi của nó có địa chỉ riêng.
 - **Wiki khi đang đọc bản thử nghiệm**: liên kết từ trang thử nghiệm mang `?patch=<variantId>`, trừ món bị gỡ (mở bản hiện
   hành). Bộ chọn phiên bản ghi "Dữ liệu bản thử nghiệm" kèm hình bình thí nghiệm, có mục "Máy chủ thử nghiệm" ở đầu menu
-  và nút về bản hiện tại; menu chỉ có mục này khi trang đang đọc bản thử nghiệm. Chi tiết món có nhãn "Thử nghiệm" vì trên
+  và nút về bản hiện tại. Từ 22/12/2026 (chủ dự án yêu cầu) menu phiên bản của kho và trang tướng có nhóm "Máy chủ
+  thử nghiệm" ở đầu, kèm dòng "Chưa ra mắt, số liệu có thể đổi" và số thay đổi theo loại, để mở thẳng kho hay trang
+  tướng cũng chọn được bản này. Nhóm chỉ hiện ở phần kho có thay đổi của bản thử nghiệm và ở trang tướng mà bản đó đổi;
+  bản đang đọc thì luôn còn trong menu. Trang build không có nhóm này vì build chỉ ghi ở bản đã ra mắt. Ở kho, mỗi ô
+  món mà bản đang đọc thay đổi mang nhãn loại thay đổi, và tiêu đề dải thay đổi đếm từng loại. Chi tiết món có nhãn "Thử nghiệm" vì trên
   điện thoại nó che bộ chọn, và có `noindex`. Trang tướng giữ nội dung hiện hành kèm danh sách thay đổi của bản thử
   nghiệm và dòng báo kỹ năng chưa cập nhật; địa chỉ chuẩn của nó vẫn là trang hiện hành. Sơ đồ cửa hàng ở bản thử nghiệm
   dựng từ cửa hàng hiện hành như mục "Vị trí trong cửa hàng" bên dưới. Tướng hay món không có trang ở bản này (tướng mới

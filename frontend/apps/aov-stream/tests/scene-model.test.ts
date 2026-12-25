@@ -1,0 +1,131 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import type { CompetitionScene, SceneMember, SceneTeam } from "@aov/community-contracts"
+import { leadingRows, sceneLineup, sceneRegions } from "../src/lib/scene-model.ts"
+import { competition, on } from "./fixtures/competition.ts"
+import { tableThenBracket } from "./fixtures/table-then-bracket.ts"
+
+const member = (id: string, extra: Partial<SceneMember> = {}): SceneMember => ({
+  id,
+  name: id.toUpperCase(),
+  lane: "MID",
+  status: "ACTIVE",
+  captain: false,
+  ...extra,
+})
+const team = (id: string, extra: Partial<SceneTeam> = {}): SceneTeam => ({
+  id,
+  name: id.toUpperCase(),
+  region: "VN",
+  competitionId: "competition",
+  players: [member(`${id}1`)],
+  staff: [],
+  ...extra,
+})
+const scene = (...teams: SceneTeam[]): CompetitionScene => ({ since: "2025-12-24", teams, voices: [], resting: 0 })
+const now = Date.parse(on(13)) - 3_600_000
+/** The last two matches of the bracket are still to be played: B waits in the final, C and A meet for the other place. */
+const running = tableThenBracket({ status: "ONGOING", open: ["lf", "gf"] })
+
+test("a team still in the competition comes with its next match, one put out with where it went out", () => {
+  const [region] = sceneRegions(scene(team("f"), team("b"), team("a")), [running], now)
+  assert.deepEqual(
+    region!.rows.map((row) => [row.team.id, row.state, row.next?.match.key ?? row.end?.out?.match.key]),
+    [
+      ["a", "playing", "lf"],
+      ["b", "playing", "gf"],
+      ["f", "out", "lsf"],
+    ],
+  )
+  assert.equal(region!.event, running)
+  assert.equal(region!.inEvent, 3)
+})
+
+test("a team done with its last competition carries the place the record or the podium gives it", () => {
+  const over = tableThenBracket()
+  const later = Date.parse("2026-12-01T00:00:00Z")
+  const [region] = sceneRegions(scene(team("b"), team("c", { place: "2" }), team("h", { place: "7-8" })), [over], later)
+  assert.deepEqual(
+    region!.rows.map((row) => [row.team.id, row.state, row.place]),
+    [
+      ["b", "done", "1"],
+      ["c", "done", "2"],
+      ["h", "done", "7-8"],
+    ],
+  )
+  assert.equal(region!.event, null)
+})
+
+test("a team in a competition under way stands there even when a later one already names it", () => {
+  const ahead = competition([{ key: "m1", a: "a", b: "x", scheduledAt: "2027-01-10T09:00:00Z" }], {
+    id: "ahead",
+    tournament: { startsOn: "2027-01-10", endsOn: "2027-01-12", status: "UPCOMING" },
+  })
+  const teams = scene(team("a", { competitionId: "ahead" }), team("x", { competitionId: "ahead" }))
+  const [region] = sceneRegions(teams, [ahead, running], now)
+  assert.deepEqual(
+    region!.rows.map((row) => [row.team.id, row.view!.id, row.state]),
+    [
+      ["a", "competition", "playing"],
+      ["x", "ahead", "playing"],
+    ],
+  )
+})
+
+test("regions keep one order with teams of no known region last, and lead with the competition under way", () => {
+  const rest = ["p", "q", "r", "s"].map((id) => team(id, { competitionId: "gone" }))
+  const own = ["a", "b", "c", "d", "e"].map((id) => team(id))
+  const regions = sceneRegions(
+    scene(team("z", { region: null }), team("t", { region: "TH" }), ...rest, ...own),
+    [running],
+    now,
+  )
+  assert.deepEqual(
+    regions.map(({ region }) => region),
+    ["VN", "TH", null],
+  )
+  assert.deepEqual(
+    leadingRows(regions[0]!)
+      .map((row) => row.team.id)
+      .sort(),
+    ["a", "b", "c", "d", "e"],
+  )
+  assert.equal(regions[0]!.rows.length, 9)
+})
+
+test("a team with nobody on record follows those with a roster, and unknown competitions leave it without one", () => {
+  const teams = scene(team("p", { competitionId: "gone", players: [] }), team("q", { competitionId: "gone" }))
+  const [region] = sceneRegions(teams, [], now)
+  assert.deepEqual(
+    region!.rows.map((row) => [row.team.id, row.view, row.state]),
+    [
+      ["q", null, "done"],
+      ["p", null, "done"],
+    ],
+  )
+})
+
+test("a roster is read lane by lane, the bench and players of no known lane after it", () => {
+  const { lanes, others } = sceneLineup([
+    member("top", { lane: "TOP" }),
+    member("mid1"),
+    member("mid2"),
+    member("nolane", { lane: null }),
+    member("bench", { status: "SUBSTITUTE", lane: "TOP" }),
+  ])
+  assert.deepEqual(
+    lanes.map(({ lane, players }) => [lane, players.map(({ id }) => id)]),
+    [
+      ["TOP", ["top"]],
+      ["JUNGLE", []],
+      ["MID", ["mid1", "mid2"]],
+      ["DRAGON", []],
+      ["SUPPORT", []],
+    ],
+  )
+  assert.deepEqual(
+    others.map(({ id }) => id),
+    ["nolane", "bench"],
+  )
+  assert.deepEqual(sceneLineup([member("a", { lane: null })]).lanes, [])
+})

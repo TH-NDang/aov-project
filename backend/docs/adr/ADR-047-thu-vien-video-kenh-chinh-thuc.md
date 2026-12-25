@@ -77,3 +77,52 @@ YouTube trên Stream (ADR-034) đã có khóa Data API, ngân sách lượt gọ
   trang đầu thư viện và các lỗi 400/404/401/403 của endpoint công khai; client YouTube nhận ra buổi phát và đọc danh sách
   theo mã kênh.
 - Wiki và Admin chạy thử với dữ liệu giả (Playwright, màn hình rộng và điện thoại); test API của Admin.
+
+## Bổ sung 22/12/2026 — tên tướng trùng từ khác, và video có nội dung cũ
+
+Chủ dự án thấy tướng Max có video quảng cáo iPhone ("Pro Max", "Xs Max"), và muốn video tâm điểm, video về kỹ năng đăng
+trước khi tướng đổi cơ chế hoặc chiêu được nói rõ là nội dung cũ, không còn được gợi ý ở phần tâm điểm. Chủ dự án chốt
+thêm: đổi ngoại hình hay đổi ảnh không làm video cũ đi, thay đổi từ các bản cập nhật mới là phần ảnh hưởng nhiều.
+
+- **Cụm từ không phải tướng** (`NOT_HEROES` trong `TitleReading`): cụm có tên tướng nhưng chỉ thứ khác, như "pro max",
+  "max tầm", tuyển thủ "DCG Yue", đội The Flash. Cụm được che trước khi tìm tên tướng; tên tướng đứng riêng trong cùng
+  tiêu đề vẫn được nhận. Gặp cụm mới thì thêm vào danh sách, video đã lưu tự đúng ở lần khởi động sau.
+- **Video từng chiêu là Hướng dẫn:** "Tướng Max | Kỹ năng | …", "Giới thiệu kỹ năng", "Bộ chiêu thức | …" trước đây vào
+  loại Khác. Ngược lại, "Hướng dẫn nhận …", "Hướng dẫn tham gia sự kiện …" là Sự kiện và "Hướng dẫn tiến hóa …" là Trang
+  phục, vì chúng không dạy chơi tướng.
+- **Mốc thay đổi của tướng** (`lastTurn` trong `src/lib/hero-turn.ts` của Wiki): lần gần nhất một bản cập nhật
+  làm lại tướng hoặc đổi cách một chiêu hoạt động, hay tướng đổi tên, thay tướng cũ kèm bộ chiêu mới (dấu ấn có ngày trong
+  mục Lịch sử, ADR-044). Xem trang ở bản cũ thì chỉ tính các mốc tới bản đó.
+- **Đổi cách chiêu hoạt động** (`changesAbility` trong `src/lib/ability-changes.ts`): dòng "cơ chế" của patch nói một hiệu
+  ứng được thêm, bỏ hoặc xảy ra theo cách khác. Dòng chỉ đổi con số (sát thương, hồi chiêu, tầm đánh), chỉ số cơ bản, vị
+  trí, sửa lỗi không tính. Một số dòng cơ chế thực ra chỉ ghi con số bằng chữ ("Tầm đánh 7m → 6.75m"), nên phân biệt bằng
+  từ ngữ; ghi chú patch luôn viết bằng tiếng Việt. Chỉ số đổi thì để ở dòng thông số của chiêu, đừng ghi vào dòng cơ chế.
+- **Nội dung cũ:** video giới thiệu tướng hoặc dạy chơi (loại Tướng mới, Hướng dẫn; video Wiki chọn thuộc nhóm giới
+  thiệu, cách chơi, minh họa kỹ năng, thay đổi theo bản) đăng trước mốc. Kênh hay đăng tâm điểm của bản mới vài ngày
+  trước khi patch ra, nên video đăng trong 14 ngày trước mốc vẫn là nội dung mới. Video Wiki gắn patch thì so theo patch.
+- **Chỗ hiện:** thẻ "Tâm điểm tướng" trên ảnh chỉ lấy tâm điểm còn đúng, không có thì không hiện thẻ. Tab "Tâm điểm & hướng
+  dẫn" chỉ còn video đúng; video cũ sang tab cuối "Nội dung cũ" có dòng nói tướng đã đổi gì, ngày nào. Trình phát và trang
+  Video khi lọc theo tướng cũng ghi "Nội dung cũ".
+- Dấu này tính khi đọc, không lưu: thêm patch đổi chiêu trong Admin thì video tự đổi theo. Patch trước 01/2021 chưa có
+  trong dữ liệu nên thay đổi chiêu trước đó chưa đánh dấu được.
+
+## Bổ sung 23/12/2026 — nội dung cũ của video hiệu ứng trang phục
+
+Chủ dự án muốn video hiệu ứng trang phục đăng trước khi tướng đổi kỹ năng hoặc ngoại hình rõ cũng có nhãn cũ, để biết
+trang phục nào nên có video mới. Quy tắc của video tướng (mục 22/12) giữ nguyên, trong đó đổi ngoại hình không tính.
+
+- **Mốc của hiệu ứng** (`lastEffectTurn` trong `src/lib/hero-turn.ts` của Wiki): lần gần nhất tướng hoặc một chiêu được
+  làm lại (`REWORK`), tướng đổi tên hay thay tướng cũ kèm bộ chiêu mới, hoặc tướng đổi ngoại hình có ngày. Dòng cơ chế
+  chỉ đổi cách chiêu hoạt động không tính, vì hiệu ứng nhìn vẫn như cũ.
+- **Đổi ngoại hình** là dấu ấn `NEW_LOOK` có ngày trong mục Lịch sử (ADR-044). Dấu ấn có ảnh gắn `skinKey` là ảnh cũ của
+  riêng trang phục đó nên chỉ tính cho trang phục đó; dấu ấn không gắn trang phục nào là ngoại hình của tướng và tính cho
+  mọi trang phục.
+- **Video được xét:** chỉ video hiệu ứng (`SKIN_SHOWCASE`); trailer không cũ đi. Cách so ngày như video Wiki: gắn patch thì
+  so theo patch, không thì so ngày đăng, và 14 ngày trước mốc vẫn là nội dung mới. Video không có ngày đăng thì không xét
+  được, nên không có nhãn: nhập video trang phục phải kèm ngày đăng.
+- **Video cũ vẫn hiện và vẫn xem được.** Danh sách video trong khung xem trang phục ghi "Nội dung cũ" ở từng video cũ và
+  xếp video còn đúng lên trước. Thẻ video trên ảnh trang phục ở trang tướng ghi "Nội dung cũ" khi trang phục không còn
+  video nào mới hơn.
+- **Lời báo cho người xem** (`OutdatedNotice`): khung "Nội dung có thể đã cũ" kèm lý do và ngày tướng thay đổi, đặt trên
+  danh sách video, và ngay dưới trình phát khi đang xem một video cũ. Lời báo không che lên video.
+- Nhãn tính khi đọc, không lưu: thêm video mới, thêm patch làm lại hay ghi ngày cho dấu ấn thì nhãn tự đổi theo.

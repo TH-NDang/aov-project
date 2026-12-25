@@ -150,13 +150,13 @@ const counted = (count: number, text: (vi: string, en: string) => string, unpair
 
 /** The matches of a competition whose teams and days are still open, as one line that opens its schedule. */
 function UndecidedRow({ entry, count, unpaired }: Undecided) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { tournament } = entry.competition.content
   return (
     <Link className="tn-fixture-undecided" to={`/competitions/${entry.competition.id}?tab=matches`}>
       <CompetitionArt content={entry.competition.content} />
       <Tip label={tournament.name} cut>
-        <strong>{shortCompetitionName(entry.competition)}</strong>
+        <strong>{eventName(shortCompetitionName(entry.competition))}</strong>
       </Tip>
       <span>{counted(count, text, unpaired)}</span>
       <StreamIcon name="chevronRight" size={16} />

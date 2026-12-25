@@ -1,7 +1,6 @@
 import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { Link } from "react-router"
-import { TierEmblem } from "@aov/ui/components/tier-emblem"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { dayRange } from "../../../components/community-ui"
 import { CompetitionClock, CompetitionLogo, StatusBadge } from "../../../components/competition-card"
@@ -11,10 +10,12 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamName } from "../../../components/team-name"
 import { competitionChampion, mostTitles } from "../../../lib/champion-model"
-import { codeName, competitionStatus, TIER_NAMES } from "../../../lib/competition-model"
+import { competitionStatus } from "../../../lib/competition-model"
 import type { CircuitGroup, SeasonRow } from "../../../lib/directory-model"
 import { seasonName } from "../../../lib/season-name"
+import { useTeamWord } from "../../../lib/use-team-word"
 import { Tip } from "../../../components/stream-tip"
+import { TierMark } from "../../../components/tier-reason"
 import "./circuit-section.css"
 
 /** Seasons a circuit shows before the rest fold away. */
@@ -22,12 +23,13 @@ const PREVIEW = { wide: 6, compact: 4 }
 
 /** One season on a line: what it was, who won it and against whom; a season not over yet says where it stands. */
 function Season({ row, within }: { row: SeasonRow; within: string | null }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
+  const worded = useTeamWord()
   const { view, part } = row
   const { tournament, plan } = view.content
+  const teams = view.entrantCount ?? plan.entrants.length
   const won = competitionChampion(view)
   const status = competitionStatus(view.content)
-  const tier = codeName(TIER_NAMES, tournament.tier, text)
   return (
     <Link className="tn-season" to={`/competitions/${view.id}`} data-part={part || undefined}>
       <CompetitionLogo
@@ -37,12 +39,12 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
         circuit={view.content.circuit}
       />
       <span className="tn-season-name">
-        <Tip label={tournament.name} cut>
-          <strong>
-            {seasonName(tournament.name, within)}
-            {tier && <TierEmblem tier={tournament.tier} size={18} label={tier} />}
-          </strong>
-        </Tip>
+        <strong>
+          <Tip label={tournament.name} cut>
+            <span>{eventName(seasonName(tournament.name, within))}</span>
+          </Tip>
+          <TierMark entry={view} size={18} />
+        </strong>
         <span>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</span>
       </span>
       {won ? (
@@ -51,13 +53,13 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
           <span>
             <span className="sr-only">{text("Nhà vô địch:", "Champion:")} </span>
             <b>
-              <TeamName team={won.winner} />
+              <TeamName team={won.winner} bare />
             </b>
             {won.runnerUp && (
               <small>
                 {won.score
-                  ? text(`thắng ${won.score} ${won.runnerUp.name}`, `beat ${won.runnerUp.name} ${won.score}`)
-                  : text(`á quân ${won.runnerUp.name}`, `runner-up ${won.runnerUp.name}`)}
+                  ? text(`thắng ${won.score} ${worded(won.runnerUp)}`, `beat ${worded(won.runnerUp)} ${won.score}`)
+                  : text(`á quân ${worded(won.runnerUp)}`, `runner-up ${worded(won.runnerUp)}`)}
               </small>
             )}
           </span>
@@ -68,9 +70,7 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
           <CompetitionClock entry={view} />
         </span>
       ) : null}
-      <span className="tn-season-size">
-        {plan.entrants.length > 1 && text(`${plan.entrants.length} đội`, `${plan.entrants.length} teams`)}
-      </span>
+      <span className="tn-season-size">{teams > 1 && text(`${teams} đội`, `${teams} teams`)}</span>
       <StreamIcon name="chevronRight" size={16} />
     </Link>
   )

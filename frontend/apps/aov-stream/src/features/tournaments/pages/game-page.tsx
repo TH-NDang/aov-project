@@ -3,7 +3,8 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, Navigate, useParams } from "react-router"
 import type { PublishedGame } from "@aov/community-contracts"
 import { useAhead } from "../../../components/on-demand"
-import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../../../components/place-trail"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { PlaceSteps, type Place, type Step } from "../../../components/place-trail"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageSkeleton } from "../../../components/page-skeleton"
@@ -64,7 +65,7 @@ function PublishedGameView({
   siblings: PublishedGame[]
   busy: boolean
 }) {
-  const { text, languageTag } = useStreamLocale()
+  const { text, languageTag, eventName } = useStreamLocale()
   const { number, durationSeconds, seriesId } = game.content
   const competition = useQuery(competitionQuery(game.series.tournamentId))
   const planned = useMemo(
@@ -74,18 +75,20 @@ function PublishedGameView({
   const series = seriesHeadOf(game, languageTag)
   // The round as its match names it, with its weight, once the plan is read; the sides keep the order of the series.
   const head = planned ? { ...series, round: matchHeadOf(planned, languageTag).round } : series
-  const { tournaments } = useSections()
+  const compact = usePageLayout() === "compact"
   const [a, b] = head.teams
-  const places: Place[] = [
-    tournaments,
-    {
-      to: `/competitions/${game.series.tournamentId}?tab=matches`,
-      name: game.tournament.name,
-      short: competition.data && shortCompetitionName(competition.data),
-      mark: competitionMark({ tournament: game.tournament, circuit: competition.data?.content.circuit }),
-    },
-    { to: `/matches/${encodeURIComponent(seriesId)}`, name: `${a.shortName || a.name} – ${b.shortName || b.name}` },
-  ]
+  const of: Place = {
+    to: `/competitions/${game.series.tournamentId}?tab=matches`,
+    name: eventName(game.tournament.name),
+    short: competition.data && eventName(shortCompetitionName(competition.data)),
+    mark: competitionMark({ tournament: game.tournament, circuit: competition.data?.content.circuit }),
+  }
+  // Both teams stand large under it on a computer, so there it says what it leads to rather than their names again.
+  const up: Place = {
+    to: `/matches/${encodeURIComponent(seriesId)}`,
+    name: `${a.shortName || a.name} – ${b.shortName || b.name}`,
+    short: compact ? null : text("Cả trận", "The match"),
+  }
   const near = beside(
     siblings,
     siblings.findIndex((item) => item.id === game.id),
@@ -114,8 +117,9 @@ function PublishedGameView({
           <div className="tn-match-top">
             <MatchHead
               head={head}
-              trail={<PlaceTrail places={places} steps={steps} />}
-              bar={{ places, steps }}
+              bar={{ up, steps }}
+              of={of}
+              besides={false}
               scoreNote={text("Tỷ số trận", "Match score")}
               gameWinner={gameWinner(game)}
               facts={

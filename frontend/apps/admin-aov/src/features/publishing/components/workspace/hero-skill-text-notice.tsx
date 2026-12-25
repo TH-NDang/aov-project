@@ -8,7 +8,7 @@ import { backendRequest } from "@/app/auth/session"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import type { Revision, Skill } from "@/lib/hero-types"
 import { skillLabel } from "../../model/skills/hero-skills"
-import { patchLabel } from "../catalog/timeline-model"
+import { patchLabel } from "@/lib/patch-label"
 import { SKILL_FIELD_LABELS, skillFieldLabel } from "../../model/skills/skill-field-labels"
 import {
   SKILL_TEXT_PLACES,

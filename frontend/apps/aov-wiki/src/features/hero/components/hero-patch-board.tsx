@@ -1,5 +1,5 @@
 import { changeKindLabel, changeKindTone } from "@aov/ui/lib/change-kinds"
-import { memo, useId, useState } from "react"
+import { memo, useId } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Link } from "react-router"
 import {
@@ -22,8 +22,9 @@ export type ChangedHero = ChangedSubject & { portrait?: string }
  * What the version on screen changed in the hero library: one group for each kind of change, named with its mark in
  * the colour readers know it by, and a portrait card for each hero with the same mark in the corner. The colour stays
  * in the marks and a thin line under each card, so the row reads calm. The groups sit side by side, parted by a hairline,
- * and scroll sideways when they do not fit. A hero without a profile yet is listed without a link. On a phone the board
- * folds into one line that names the version and counts the heroes, so the list comes first; the line opens it.
+ * and scroll sideways when they do not fit. A hero without a profile yet is listed without a link, or opens in
+ * the notes of the test server. A phone shows the same groups in one row to swipe, open from the start (owner,
+ * 22/12/2026: the changes are news, so nobody should have to open them).
  */
 export const HeroPatchBoard = memo(function HeroPatchBoard({
   entries,
@@ -39,14 +40,10 @@ export const HeroPatchBoard = memo(function HeroPatchBoard({
 }) {
   const { locale, href } = useWikiContext()
   const titleId = useId()
-  const lanesId = useId()
   const notesPath = usePatchNotesPath()
   const compact = usePageLayout() === "compact"
-  const [open, setOpen] = useState(false)
   const groups = groupedChanges(entries, locale)
-  const fold = compact && entries.length > 0
-  const count = entries.length
-  const notes = notesPath && (
+  const notes = !compact && notesPath && (
     <Link className="wiki-hero-patch-notes" to={href(notesPath)}>
       {wikiText(locale, "Xem ghi chú đầy đủ", "Read the full notes")}
       <WikiIcon name="arrow" size={16} />
@@ -56,32 +53,16 @@ export const HeroPatchBoard = memo(function HeroPatchBoard({
 
   return (
     <section className="wiki-hero-patch" aria-labelledby={titleId} aria-busy={pending || undefined}>
-      <header className="wiki-hero-patch-head">
-        {/* While a phone waits for the changes, only the line's place shows; the title is for screen readers. */}
-        <h2 id={titleId} className={compact && pending && !fold ? "sr-only" : undefined}>
-          {fold ? (
-            <button
-              type="button"
-              className="wiki-hero-patch-toggle"
-              aria-expanded={open}
-              aria-controls={lanesId}
-              onClick={() => setOpen(!open)}
-            >
-              <span>
-                <PatchChangesTitle short />
-                {wikiText(locale, `: ${count} tướng đổi`, `: ${count} ${count === 1 ? "hero" : "heroes"} changed`)}
-              </span>
-              <WikiIcon name="chevron" size={16} />
-            </button>
-          ) : (
-            <PatchChangesTitle />
-          )}
+      {/* On a phone the version's own line stands right above (VersionHead), so the title is for screen readers. */}
+      <header className={compact ? "sr-only" : "wiki-hero-patch-head"}>
+        <h2 id={titleId}>
+          <PatchChangesTitle />
         </h2>
-        {!compact && entries.length > 0 && <small>{entries.length}</small>}
-        {!compact && notes}
+        {entries.length > 0 && <small>{entries.length}</small>}
+        {notes}
       </header>
       {entries.length > 0 ? (
-        <div id={lanesId} className="wiki-hero-patch-lanes" hidden={fold && !open}>
+        <div className="wiki-hero-patch-lanes">
           {groups.map(({ kind, list }) => {
             const tone = changeKindTone(kind)
             const label = changeKindLabel(kind, locale)
@@ -104,7 +85,7 @@ export const HeroPatchBoard = memo(function HeroPatchBoard({
                           )}
                         </span>
                         <span className="wiki-hero-patch-mark" aria-hidden="true">
-                          {changeShortWord(kind, tone)}
+                          {changeShortWord(kind, locale)}
                         </span>
                         <span className="wiki-hero-patch-name">{entry.name}</span>
                         <span className="sr-only">, {label}</span>
@@ -126,14 +107,12 @@ export const HeroPatchBoard = memo(function HeroPatchBoard({
               </section>
             )
           })}
-          {/* On a phone the way to the notes closes the board, where the thumb ends after reading it. */}
-          {compact && notes}
         </div>
       ) : (
         pending && (
-          <div className="wiki-hero-patch-loading" data-line={compact || undefined} role="status">
+          <div className="wiki-hero-patch-loading" role="status">
             <span className="sr-only">{wikiText(locale, "Đang tải thay đổi", "Loading changes")}</span>
-            {Array.from({ length: compact ? 1 : 5 }, (_, index) => (
+            {Array.from({ length: 5 }, (_, index) => (
               <span key={index} className="wiki-skeleton" />
             ))}
           </div>

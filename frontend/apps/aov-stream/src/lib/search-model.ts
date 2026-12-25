@@ -1,15 +1,15 @@
 import type { CompetitionView } from "@aov/community-contracts"
 import { foldSearchText } from "@aov/ui/lib/search-text"
-import { byRecency, competitionStatus } from "./competition-model.ts"
+import { byRecency, competitionStatus, isOver } from "./competition-model.ts"
 import { aheadCompetitions } from "./directory-model.ts"
-import { shortCompetitionName } from "./season-name.ts"
+import { competitionNames } from "./season-name.ts"
 import { searchKey } from "./search-key.ts"
 import { competitionSearches } from "./search-vocabulary.ts"
 
 export { searchKey }
 
 /**
- * How well names answer a search, as the server ranks its lists (V052 of the community service): 0 one of them is it,
+ * How well names answer a search, as the server ranks its lists (V065 of the community service): 0 one of them is it,
  * 1 one starts with it, 2 it starts a word inside one, 3 every word of it starts a word of them in any order, 4 every
  * word is inside them or it is with the spaces of both left out, 5 the server found it by a name or a spelling not
  * shown here, 6 none. A search of one or two letters counts only as a whole name or the start of one.
@@ -42,9 +42,9 @@ export function matchRank(names: readonly (string | null | undefined)[], search:
 export const bestRank = (names: readonly (string | null | undefined)[], searches: readonly string[]) =>
   searches.reduce<MatchRank>((best, search) => Math.min(best, matchRank(names, search)) as MatchRank, NO_MATCH)
 
-const competitionNames = (entry: CompetitionView) => [
-  entry.content.tournament.name,
-  shortCompetitionName(entry),
+/** A competition's names in every wording, its circuit's and their short names. */
+const competitionSearchNames = (entry: CompetitionView) => [
+  ...competitionNames(entry),
   entry.content.plan.circuit,
   entry.content.circuit?.name,
   entry.content.circuit?.shortName,
@@ -52,21 +52,21 @@ const competitionNames = (entry: CompetitionView) => [
 
 /** How well a competition's names, its circuit's and their short names answer a search, short names spelled out. */
 export const competitionRank = (entry: CompetitionView, search: string) =>
-  bestRank(competitionNames(entry), competitionSearches(search))
+  bestRank(competitionSearchNames(entry), competitionSearches(search))
 
 /**
- * Published competitions whose name or circuit holds the search: the closest names first, then those not yet finished,
+ * Published competitions whose name or circuit holds the search: the closest names first, then those not yet over,
  * then the newest season, then the latest to start.
  */
 export function matchingCompetitions(catalog: CompetitionView[], search: string, now = Date.now()) {
-  const finished = (entry: CompetitionView) => Number(competitionStatus(entry.content, now) === "FINISHED")
+  const over = (entry: CompetitionView) => Number(isOver(competitionStatus(entry.content, now)))
   return catalog
     .map((entry) => ({ entry, rank: competitionRank(entry, search) }))
     .filter(({ rank }) => rank < NO_MATCH)
     .sort(
       (a, b) =>
         a.rank - b.rank ||
-        finished(a.entry) - finished(b.entry) ||
+        over(a.entry) - over(b.entry) ||
         (b.entry.content.tournament.year || 0) - (a.entry.content.tournament.year || 0) ||
         byRecency(a.entry, b.entry),
     )

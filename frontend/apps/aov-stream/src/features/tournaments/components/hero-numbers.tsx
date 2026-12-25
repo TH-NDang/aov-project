@@ -1,51 +1,19 @@
 import { useMemo } from "react"
+import { Abbr } from "../../../components/abbr"
 import { EntityPageLink } from "../../../components/go-link"
+import { DamagePerGame, Explained, Kda, KdaWord, ScorePerGame, useFigures } from "../../../components/score-per-game"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import {
-  damageShareOf,
-  heroTally,
-  kdaRatio,
-  perGame,
-  playerLines,
-  sortPlayers,
-  type EndTally,
-} from "../../../lib/end-stats"
+import { damageShareOf, heroTally, playerLines, sortPlayers } from "../../../lib/end-stats"
 import { gamesText } from "../../../lib/feed-words"
 import type { FeedHero } from "../../../lib/game-feed"
+import { damageShareTold } from "../../../lib/score-words"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 import "./hero-numbers.css"
 
 /** Players listed under the figures; the rest are in the players part. */
 const PLAYERS = 5
-
-/** Figures of a tally with one decimal or none, written as the reader writes numbers; a dash where none is known. */
-function useFigures() {
-  const { languageTag } = useStreamLocale()
-  return {
-    tenths: (value: number | null) =>
-      value == null ? "–" : value.toLocaleString(languageTag, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
-    whole: (value: number | null) => (value == null ? "–" : Math.round(value).toLocaleString(languageTag)),
-    percent: (value: number | null) =>
-      value == null ? "–" : value.toLocaleString(languageTag, { style: "percent", maximumFractionDigits: 0 }),
-  }
-}
-
-/** Kills, deaths and assists per game, each with one decimal. */
-function Score({ tally }: { tally: EndTally }) {
-  const figures = useFigures()
-  const each = (total: number) => figures.tenths(perGame(total, tally.scored))
-  return (
-    <>
-      {each(tally.kills)}
-      <i>/</i>
-      {each(tally.deaths)}
-      <i>/</i>
-      {each(tally.assists)}
-    </>
-  )
-}
 
 /**
  * What the end screens of a hero's games add up to: kills, deaths and assists per game, the KDA, the damage dealt and
@@ -72,27 +40,29 @@ export function HeroNumbers({ data, hero }: { data: StatsData; hero: FeedHero })
   const tiles = [
     {
       key: "score",
-      name: text("K/D/A mỗi ván", "K/D/A per game"),
-      value: <Score tally={tally} />,
+      name: text("Hạ gục / chết / hỗ trợ mỗi ván", "Kills / deaths / assists per game"),
+      value: <ScorePerGame numbers={tally} />,
       games: tally.scored,
     },
-    { key: "kda", name: "KDA", value: figures.tenths(kdaRatio(tally)), games: tally.scored },
+    { key: "kda", name: <KdaWord />, value: <Kda numbers={tally} />, games: tally.scored },
     {
       key: "dealt",
       name: text("Sát thương gây ra mỗi ván", "Damage dealt per game"),
-      value: figures.whole(perGame(tally.damageDealt, tally.dealtGames)),
+      value: <DamagePerGame numbers={tally} way="dealt" />,
       games: tally.dealtGames,
     },
     {
       key: "taken",
       name: text("Sát thương nhận vào mỗi ván", "Damage taken per game"),
-      value: figures.whole(perGame(tally.damageTaken, tally.takenGames)),
+      value: <DamagePerGame numbers={tally} way="taken" />,
       games: tally.takenGames,
     },
     {
       key: "share",
       name: text("Phần sát thương của đội", "Share of team damage"),
-      value: figures.percent(damageShareOf(tally)),
+      value: (
+        <Explained told={damageShareTold(tally, text, languageTag)}>{figures.percent(damageShareOf(tally))}</Explained>
+      ),
       games: tally.shared,
     },
   ].filter((tile) => tile.games > 0)
@@ -115,7 +85,12 @@ export function HeroNumbers({ data, hero }: { data: StatsData; hero: FeedHero })
             <tr>
               <th scope="col">{text("Tuyển thủ", "Player")}</th>
               <th scope="col">{text("Ván", "Games")}</th>
-              <th scope="col">K/D/A</th>
+              <th scope="col">
+                <Abbr
+                  short="K/D/A"
+                  long={text("Hạ gục / Chết / Hỗ trợ mỗi ván", "Kills / Deaths / Assists per game")}
+                />
+              </th>
               <th scope="col">{text("Gây ra", "Dealt")}</th>
             </tr>
           </thead>
@@ -145,8 +120,12 @@ export function HeroNumbers({ data, hero }: { data: StatsData; hero: FeedHero })
                     </span>
                   </th>
                   <td>{own.games.toLocaleString(languageTag)}</td>
-                  <td>{own.scored ? <Score tally={own} /> : "–"}</td>
-                  <td>{figures.whole(perGame(own.damageDealt, own.dealtGames))}</td>
+                  <td>
+                    <ScorePerGame numbers={own} />
+                  </td>
+                  <td>
+                    <DamagePerGame numbers={own} way="dealt" />
+                  </td>
                 </tr>
               )
             })}

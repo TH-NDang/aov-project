@@ -279,7 +279,7 @@
 .wiki-hero-role-extras:empty {
   display: none;
 }
-.wiki-hero-role-extras > span {
+.wiki-hero-role-extras > :is(span, button) {
   font: var(--wiki-type-meta);
   display: flex;
   align-items: center;
@@ -288,12 +288,25 @@
   background: color-mix(in srgb, var(--aov-surface) 82%, transparent);
   padding: 5px 9px;
 }
-.wiki-hero-role-extras > span > svg {
+.wiki-hero-role-extras > :is(span, button) > svg {
   flex: none;
   color: var(--aov-muted);
 }
 .wiki-hero-role-extras > .wiki-hero-price {
   gap: 10px;
+}
+/* The price as a button once other markets' are known: its market by flag and words, then a mark that more opens. */
+.wiki-hero-role-extras > button.wiki-hero-price {
+  gap: 8px;
+  color: inherit;
+  transition: background-color 150ms ease-out;
+}
+.wiki-hero-role-extras > button.wiki-hero-price:is(:hover, [data-state]:not([data-state="closed"])) {
+  background: var(--aov-raised);
+}
+.wiki-hero-role-extras > button.wiki-hero-price:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
 }
 /* The release date beside the price: the calendar, a quiet word, the date, then the source as a small link. */
 .wiki-hero-role-extras > .wiki-hero-release {
@@ -311,21 +324,12 @@
   gap: 3px;
   margin-left: 2px;
   color: var(--aov-text-soft);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 .wiki-hero-release-source:hover {
   color: var(--aov-text);
-}
-.wiki-hero-price-amount {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-variant-numeric: tabular-nums;
-}
-.wiki-hero-price-amount > svg {
-  flex: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* The narrowest phones: tighter chips, so the price and the videos still share a line. */
 @media (max-width: 359.98px) {
@@ -333,7 +337,7 @@
   .wiki-hero-role-extras {
     gap: 6px;
   }
-  .wiki-hero-role-extras > span {
+  .wiki-hero-role-extras > :is(span, button) {
     gap: 5px;
     padding-inline: 7px;
   }
@@ -359,5 +363,12 @@
 @keyframes wiki-hero-parallax {
   to {
     transform: translateY(44px) scale(1.05);
+  }
+}
+
+/* The side column of the contents carries the share button once it shows, so the name keeps its line alone. */
+@media (min-width: 1180px) {
+  .wiki-hero-name-share {
+    display: none;
   }
 }

@@ -38,23 +38,3 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/*
- * The years and the regions of the page of every season, on one block over the seasons. On a phone it pins under the
- * page's bar, so the year can change wherever the reader has scrolled to, and slides to the top of the screen with the
- * bar while the bar steps away (page-bar.tsx).
- */
-.tn-seasons-tools {
-  display: grid;
-  gap: 8px;
-}
-@media (max-width: 899.98px) {
-  .tn-seasons-tools {
-    position: sticky;
-    z-index: 3;
-    top: var(--hub-pinned);
-    margin-inline: calc(-1 * var(--hub-gutter));
-    padding: 8px var(--hub-gutter);
-    background: var(--hub-bg);
-    box-shadow: 0 1px 0 var(--hub-border);
-  }
-}

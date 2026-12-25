@@ -88,58 +88,85 @@ function Row({ name, children, more }: { name: string; children: ReactNode; more
 
 const partKey = ({ part }: PartCount) => part.id ?? part.name
 
-/** The items of no group in their usual order, numbered; past `limit` the least built wait behind a button. */
-function InOrder({
+/** The share of the games an item of no group is built in, from which it is a main item. */
+const MAIN = 0.5
+
+/**
+ * The main items, those built in half the games or more, in their usual order and numbered: the number is their place
+ * among the main items, which is what these games agree on, not a place in any one build.
+ */
+function MainItems({ catalog, steps, of }: { catalog: Catalog; steps: UsualStep[]; of: number }) {
+  const { text, languageTag } = useStreamLocale()
+  return (
+    <Row name={text("Món chính", "Main items")}>
+      {steps.map((step, index) => {
+        const at = (index + 1).toLocaleString(languageTag)
+        const [built, all] = [step.parts[0]!.games, of].map((count) => count.toLocaleString(languageTag))
+        const games = text(`Có ở ${built}/${all} ván`, `In ${built} of ${all} games`)
+        return (
+          <li key={partKey(step.parts[0]!)} className="tn-usual-step">
+            <Tip
+              label={text(`Món chính thứ ${at}`, `Main item ${at}`)}
+              line={text(
+                `${games}. Món chính thường mua sớm hơn đứng trước.`,
+                `${games}. Main items usually bought earlier come first.`,
+              )}
+            >
+              <span className="tn-usual-at" tabIndex={0}>
+                {at}
+              </span>
+            </Tip>
+            <Pair catalog={catalog} part={step.parts[0]!} of={of} />
+          </li>
+        )
+      })}
+    </Row>
+  )
+}
+
+/**
+ * The items of no group built in fewer games, which one build takes and another does not: most built first, with no
+ * number, since no order holds between them; past `limit` the least built wait behind a button.
+ */
+function OtherItems({
   catalog,
   steps,
   of,
   limit,
   name,
+  title,
 }: {
   catalog: Catalog
   steps: UsualStep[]
   of: number
   limit: number
   name: string
+  title: string
 }) {
-  const { text, languageTag } = useStreamLocale()
+  const { text } = useStreamLocale()
   const fold = useFold(
-    [...steps].sort((x, y) => y.games - x.games),
+    [...steps].sort((x, y) => y.games - x.games || x.at - y.at),
     limit,
     name,
   )
-  const shown = new Set(fold.rows)
   return (
     <Row
-      name={text("Theo thứ tự lên", "In buying order")}
+      name={title}
       more={<FoldButton fold={fold} more={text(`Xem thêm ${fold.rest} món`, `Show ${fold.rest} more items`)} />}
     >
-      {steps
-        .filter((step) => shown.has(step))
-        .map((step, index) => {
-          const at = (index + 1).toLocaleString(languageTag)
-          return (
-            <li key={partKey(step.parts[0]!)} className="tn-usual-step">
-              <Tip
-                label={text(`Món số ${at} trong thứ tự mua`, `Item ${at} in buying order`)}
-                line={text("Món thường mua sớm hơn đứng trước", "Items usually bought earlier come first")}
-              >
-                <span className="tn-usual-at" tabIndex={0}>
-                  {at}
-                </span>
-              </Tip>
-              <Pair catalog={catalog} part={step.parts[0]!} of={of} />
-            </li>
-          )
-        })}
+      {fold.rows.map((step) => (
+        <li key={partKey(step.parts[0]!)}>
+          <Pair catalog={catalog} part={step.parts[0]!} of={of} />
+        </li>
+      ))}
     </Row>
   )
 }
 
 /**
- * The items of a build by kind: those of no group in the order they usually come, then boots, the jungle item and the
- * support item each in a row of their own, then the protective items. An item some builds stopped short of stands
- * before the one it becomes, an arrow between them.
+ * The items of a build by kind: the main items in the order they usually come, then the items each game chose for
+ * itself, then boots, the jungle item and the support item each in a row of their own, then the protective items. An
+ * item some builds stopped short of stands before the one it likely became, an arrow between them.
  */
 export function UsualItems({
   build,
@@ -156,12 +183,25 @@ export function UsualItems({
 }) {
   const { text } = useStreamLocale()
   const alone = build.steps.filter((step) => !step.group)
+  // An item is main by the games it was finished in; those that only got as far as a lesser item of it do not count.
+  const main = alone.filter((step) => build.of < 2 || step.parts[0]!.games >= build.of * MAIN)
+  const others = alone.filter((step) => !main.includes(step))
   const groups = build.steps.filter((step) => step.group)
-  const usual = alone.filter((step) => !rare(step.games, build.of)).length
+  const usual = others.filter((step) => !rare(step.games, build.of)).length
   const limit = foldRare ? Math.max(usual, 1) : Infinity
   return (
     <div className="tn-usual">
-      {alone.length > 0 && <InOrder catalog={catalog} steps={alone} of={build.of} limit={limit} name={name} />}
+      {main.length > 0 && <MainItems catalog={catalog} steps={main} of={build.of} />}
+      {others.length > 0 && (
+        <OtherItems
+          catalog={catalog}
+          steps={others}
+          of={build.of}
+          limit={limit}
+          name={name}
+          title={main.length ? text("Tùy trận", "By the game") : text("Đã lên", "Built")}
+        />
+      )}
       {groups.map((step) => (
         <Row key={step.group} name={groupName(step.group, text)}>
           {step.parts.map((part) => (

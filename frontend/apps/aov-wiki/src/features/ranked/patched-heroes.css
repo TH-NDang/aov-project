@@ -1,0 +1,103 @@
+/* What the compared patches did to the heroes they changed: one card a hero, its three rates in a small table. */
+.wiki-ranked-patched-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-ranked-patched-card {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 12px;
+  background: var(--aov-surface);
+  color: var(--aov-text);
+  text-align: left;
+  transition: border-color 160ms;
+}
+.wiki-ranked-patched-card:hover {
+  border-color: var(--aov-line-strong);
+}
+.wiki-ranked-patched-card:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-ranked-patched-who {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+.wiki-ranked-patched-who > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.wiki-ranked-patched-who strong {
+  overflow: hidden;
+  font: var(--wiki-type-entry);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-ranked-patched-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.wiki-ranked-patched-rates {
+  display: grid;
+  gap: 4px;
+}
+.wiki-ranked-patched-rates > span {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 1fr auto 56px;
+  gap: 10px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-ranked-patched-rates b {
+  color: var(--aov-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-ranked-patched-more {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-self: center;
+  gap: 4px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+.wiki-ranked-patched-more:hover {
+  color: var(--aov-text);
+}
+.wiki-ranked-patched-waiting {
+  display: block;
+  height: 150px;
+  border-radius: var(--aov-radius-card);
+}
+
+/* A phone swipes the cards from edge to edge, the next one showing at the right. */
+@media (max-width: 899.98px) {
+  .wiki-ranked-patched-slide {
+    margin-inline: calc(-1 * var(--wiki-gutter));
+  }
+  .wiki-ranked-patched-slide .wiki-ranked-patched-list {
+    display: flex;
+    gap: 8px;
+    padding-inline: var(--wiki-gutter);
+    scroll-padding-inline: var(--wiki-gutter);
+    scroll-snap-type: x mandatory;
+  }
+  .wiki-ranked-patched-slide li {
+    width: 212px;
+    flex: none;
+    scroll-snap-align: start;
+  }
+}

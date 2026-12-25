@@ -91,7 +91,7 @@ test("prerender writes a page per public address and the sitemap, and drops what
 
   const { pages } = await prerender({ distDir: dist, siteUrl: SITE, apiBase, retryDelayMs: 1 })
 
-  assert.equal(pages.length, 17)
+  assert.equal(pages.length, 16)
   assert.deepEqual(requests, [
     "/api/community/v1/competitions?page=0&size=25",
     "/api/community/v1/pages?page=0&size=100",
@@ -147,7 +147,7 @@ test("a list that changes while it is read is read again from its start", async 
 test("the job publishes the first build at once, then the pages, and keeps them when the API fails", async () => {
   const site = await folder()
   answer = serving()
-  assert.equal(await runPrerenderJob({ distDir: await built(), siteDir: site, siteUrl: SITE, apiBase }), 17)
+  assert.equal(await runPrerenderJob({ distDir: await built(), siteDir: site, siteUrl: SITE, apiBase }), 16)
   assert.ok(await exists(path.join(site, "teams", "a", "index.html")))
   assert.ok(await exists(path.join(site, "sitemap.xml")))
   assert.ok(await exists(path.join(site, ".published-bundle.json")))

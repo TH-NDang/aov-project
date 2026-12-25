@@ -1,0 +1,36 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { patchNotesPath, pathAtVersion, testBuildPatch, testNotesPlace } from "../src/lib/test-build.ts"
+
+const release = { id: "patch", variantId: "variant", code: "2027-s1", title: "Phiên bản S1 2027" }
+
+test("a patch on the test server reads as a version of its own, after every version that is out", () => {
+  const build = testBuildPatch(release, "aov")
+
+  assert.equal(build.id, "variant")
+  assert.equal(build.patchId, "patch")
+  assert.equal(build.title, "Phiên bản S1 2027")
+  assert.equal(build.rulesetId, "aov")
+  assert.equal(build.onTest, true)
+  assert.equal(build.isCurrent, false)
+  assert.ok(build.ordinal > 1_000_000)
+})
+
+test("the full notes of a test build are on the test server's page, those of a released version on its own", () => {
+  assert.equal(patchNotesPath(testBuildPatch(release, "aov")), "/updates/test-server")
+  assert.equal(patchNotesPath({ code: "2026-12-01" }), "/updates/2026-12-01")
+})
+
+test("a page opens at a version whatever its path already carries", () => {
+  assert.equal(pathAtVersion("/hero/airi", { patchVariantId: "v1" }), "/hero/airi?patch=v1")
+  assert.equal(
+    pathAtVersion("/hero/airi?region=TW#skills", { seasonId: "s4", patchVariantId: "v1" }),
+    "/hero/airi?region=TW&season=s4&patch=v1#skills",
+  )
+  assert.equal(pathAtVersion("/hero/airi", {}), "/hero/airi")
+})
+
+test("what has no page at a test build opens at its place in the notes", () => {
+  assert.equal(testNotesPlace("hero", "oswin"), "/updates/test-server#patch-hero-oswin")
+  assert.equal(testNotesPlace("item", "guom-nguyen-to"), "/updates/test-server#patch-item-guom-nguyen-to")
+})

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { QueryClient } from "@tanstack/react-query"
-import type { EntityIcon } from "@aov/ui/components/entity-rich-text"
+import type { EntityIcon } from "@aov/ui/components/entity-reference-icon"
 import type { EntityKind, EntityReference } from "@aov/ui/lib/entity-rich-text"
 import { withGlobals } from "./fixtures/dom"
 

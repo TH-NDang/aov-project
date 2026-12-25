@@ -25,6 +25,8 @@ interface FeedbackProps {
   revision?: string
   /** `link` draws the trigger as one more link of a list of links, with its name: the footer's. */
   variant?: "icon" | "link"
+  /** Where the icon stands: in the `corner` of a card with the text running round it, or in the `head` of a section. */
+  place?: "corner" | "head"
   fields?: { label: string; value: string; multiline?: boolean }[]
   onCloseInline?: () => void
 }
@@ -49,6 +51,7 @@ export function FeedbackDialog(props: FeedbackProps) {
     "tab",
     "item",
     "hero",
+    "skin",
     "skill",
     "season",
     "patch",
@@ -71,6 +74,7 @@ function Feedback({
   identity,
   revision,
   variant = "icon",
+  place,
   fields = [],
   onCloseInline,
   path,
@@ -94,6 +98,7 @@ function Feedback({
   const original = selected ? referenceInputPlainText(selected.value) : ""
   const proposed = selected ? (values[field] ?? original) : note
   const patch = scope.patchVariantId || (!scope.seasonId && scope.options?.currentPatchVariantId)
+  // The Admin takes these lines apart again (`community/inbox/feedback-text.ts`), so both change together.
   const messagePrefix =
     [target || title, identity, revision && `Revision ${revision}`, path, patch && `Patch ${patch}`]
       .filter(Boolean)
@@ -339,6 +344,7 @@ function Feedback({
             type="button"
             className="wiki-feedback-trigger"
             data-variant={variant}
+            data-place={place}
             aria-label={target ? `${title}: ${target}` : title}
           >
             <WikiIcon name="feedback" size={17} />

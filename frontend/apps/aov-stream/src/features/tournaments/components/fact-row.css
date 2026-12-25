@@ -5,7 +5,8 @@
 .tn-fact-row {
   list-style: none;
 }
-.tn-fact-row > a {
+.tn-fact-row > a,
+.tn-fact-line {
   display: flex;
   min-width: 0;
   min-height: var(--fact-row, 64px);
@@ -25,6 +26,30 @@
 }
 .tn-fact-row > a:focus-visible {
   outline-offset: -2px;
+}
+/*
+ * A line that holds links of its own: the way through the whole line lies under its words and spans the line, and the
+ * words let a pointer through to it everywhere but on those links. Pointed at anywhere, the whole line lights.
+ */
+.tn-fact-row[data-nested] {
+  position: relative;
+}
+.tn-fact-row > .tn-fact-cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  min-height: 0;
+  padding: 0;
+}
+.tn-fact-row[data-nested]:hover > .tn-fact-cover {
+  background: var(--hub-hover);
+}
+.tn-fact-line {
+  position: relative;
+  pointer-events: none;
+}
+.tn-fact-line :is(a, button, [tabindex]) {
+  pointer-events: auto;
 }
 /* A list may set its pictures smaller (`--fact-portrait`) and keep room for more of them (`--fact-art`). */
 .tn-fact-art {
@@ -60,8 +85,18 @@
   line-height: 22px;
 }
 @media (max-width: 899.98px) {
-  .tn-fact-row > a {
+  .tn-fact-row > a,
+  .tn-fact-line {
     gap: 12px;
+  }
+  /* A long strip of a figure takes its own line under the words. */
+  .tn-fact-row[data-wide-figure] > a,
+  .tn-fact-row[data-wide-figure] > .tn-fact-line {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .tn-fact-row[data-wide-figure] .tn-fact-figure {
+    flex-basis: 100%;
   }
   .tn-fact-art {
     --portrait: var(--fact-portrait, 36px);

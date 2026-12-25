@@ -1,92 +1,16 @@
-/* A skin's picture and its small parts, shared by the skin library, the viewer and the hero page. */
-.wiki-skin-art {
-  object-fit: cover;
-  object-position: center 15%;
-}
-.wiki-skin-art-head {
-  object-position: center;
-}
-.wiki-skin-art-art {
-  object-position: 60% center;
-}
-/* The game's own tier label, drawn over a corner of the picture. */
-.wiki-skin-badge {
-  position: absolute;
-  z-index: 3;
-  top: 6px;
-  left: 6px;
-  width: 52px;
-  height: 26px;
-  border-radius: 0;
-  object-fit: contain;
-  object-position: left top;
-  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 70%));
-  pointer-events: none;
-}
-.wiki-skin-hero-head {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  border-radius: 50%;
-  object-fit: cover;
-}
-/* A skin with no picture: a quiet tile with the hero's face dimmed, so a row of them does not read as broken. */
-.wiki-skin-missing {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  align-content: center;
-  justify-items: center;
-  gap: 12px;
-  padding: 8px 8px 24%;
-  background: var(--aov-surface);
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-  text-align: center;
-}
-.wiki-skin-missing[data-preview] {
-  padding-bottom: 8px;
-}
-.wiki-skin-missing .wiki-skin-hero-head {
-  width: min(46%, 96px);
-  height: auto;
-  aspect-ratio: 1;
-  opacity: 0.45;
-  filter: saturate(0.4);
-}
-.wiki-skin-missing-initial {
-  font: 700 1.5rem/1 var(--wiki-font-display);
-  opacity: 0.6;
-}
-
-/* The same picture, blurred and dimmed, fills the sides of a stage when a skin only has a tall portrait. */
-.wiki-skin-preview-backdrop {
-  position: absolute;
-  z-index: 0;
-  inset: -40px;
-  background-position: center;
-  background-size: cover;
-  filter: blur(28px) brightness(0.42);
-}
-.wiki-skin-preview-art {
-  position: relative;
-  z-index: 1;
-  object-fit: contain;
-  object-position: center;
-}
-
 /*
- * The viewer: the picture with the rail of the same list under it, and what is known about the skin beside it.
- * Narrow windows stack the three; phones show them in a bottom drawer.
+ * The viewer: the picture with the rail of the same list under it and, beside them, a title bar over what is known about
+ * the skin, which scrolls alone. Narrow windows stack them under the title bar; phones show them in a bottom sheet. The
+ * parts are laid out here and drawn by their own sheets (skin-preview-*.css).
  */
 .wiki-skin-preview[data-slot="dialog-content"] {
-  --skin-preview-width: min(1320px, calc(100vw - 48px));
   display: grid;
-  width: var(--skin-preview-width);
+  width: min(1320px, calc(100vw - 48px));
   max-width: none;
   max-height: calc(100dvh - 48px);
   grid-template:
-    "stage info" auto
+    "stage head" auto
+    "stage info" minmax(0, 1fr)
     "rail info" auto / minmax(0, 1fr) 340px;
   gap: 0;
   overflow: hidden;
@@ -114,404 +38,44 @@
   --drawer-accent: var(--aov-accent);
   --public-bottom-body-padding: 0 0 env(safe-area-inset-bottom);
 }
-/* On the picture until the viewer is wide enough to give the button a place beside the name. */
-/* The close button: a hexagonal socket on the picture's top right, lit under the pointer. */
-.wiki-skin-preview-close {
-  position: absolute;
-  z-index: 5;
-  top: 10px;
-  right: 10px;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-}
-.wiki-skin-preview-close-socket {
-  --socket-size: 40px;
-  color: var(--aov-text);
-}
-.wiki-skin-preview-close:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: -2px;
-}
-/* The phone drawer closes by a tap above it or a drag down, and keeps the shared drawer's hidden close button. */
-.wiki-skin-preview.public-bottom-drawer .wiki-skin-preview-close {
-  display: none;
-}
-/* The stage has the shape of the game's own splash pictures, so most of them fill it edge to edge. */
-.wiki-skin-preview-image {
-  position: relative;
-  display: grid;
-  min-width: 0;
-  aspect-ratio: 13 / 8;
-  grid-area: stage;
-  place-items: center;
-  overflow: hidden;
-  background: var(--aov-sunken);
-  touch-action: pan-y;
-}
-/* In the phone drawer the stage spans the drawer's width at the splash's height, capped so the name stays in view. */
-.wiki-skin-preview.public-bottom-drawer .wiki-skin-preview-image {
-  width: 100%;
-  height: min(42dvh, calc(100vw * 8 / 13));
-  aspect-ratio: auto;
-}
-.wiki-skin-preview.public-bottom-drawer .wiki-skin-preview-art-art {
-  object-fit: cover;
-}
-.wiki-skin-preview-image > :is(.wiki-skin-preview-art, .wiki-skin-missing) {
-  position: absolute;
-  inset: 0;
-}
-.wiki-skin-preview-step {
-  position: absolute;
-  z-index: 3;
-  top: 0;
-  bottom: 0;
-  display: flex;
-  width: min(18%, 120px);
-  align-items: center;
-  padding-inline: 12px;
-  color: var(--aov-text);
-}
-.wiki-skin-preview-step[data-side="previous"] {
-  left: 0;
-  justify-content: flex-start;
-}
-.wiki-skin-preview-step[data-side="next"] {
-  right: 0;
-  justify-content: flex-end;
-}
-.wiki-skin-preview-step-socket {
-  --socket-size: 46px;
-  color: var(--aov-text);
-  opacity: 0.85;
-  transition: opacity 160ms ease-out;
-}
-.wiki-skin-preview-step:is(:hover, :focus-visible) > .wiki-skin-preview-step-socket {
-  opacity: 1;
-}
-.wiki-skin-preview-step:focus-visible {
-  outline: none;
-}
-.wiki-skin-preview-step:focus-visible > .wiki-skin-preview-step-socket {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: 2px;
-}
-/* On a phone the picture is swiped and the rail tapped; arrows would only cover the art. */
-.wiki-skin-preview.public-bottom-drawer .wiki-skin-preview-step {
-  display: none;
-}
-/* The name, and where the skin stands in the list it belongs to. */
-.wiki-skin-preview-title {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-}
-.wiki-skin-preview-count {
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-  font-variant-numeric: tabular-nums;
-}
-.wiki-skin-preview-set {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  grid-area: rail;
-  gap: 8px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  padding: 10px 14px;
-  background: linear-gradient(180deg, var(--aov-wiki-bar), color-mix(in srgb, var(--aov-wiki-bar) 60%, transparent));
-  scrollbar-width: none;
-  mask-image: linear-gradient(to right, transparent, black 14px, black calc(100% - 14px), transparent);
-}
-.wiki-skin-preview-set::-webkit-scrollbar {
-  display: none;
-}
-/* A small picture for each skin of the list; the one on show carries the accent outline, as on the hero page. */
-/* A small picture for each skin in a chamfered game frame; the one on show has a lit rim and stands brighter. */
-.wiki-skin-thumb {
-  --thumb-shape: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
-  position: relative;
-  display: block;
-  aspect-ratio: 3 / 4;
-  flex: 0 0 56px;
-  background: var(--wiki-frame-rim);
-  clip-path: var(--thumb-shape);
-  opacity: 0.7;
-  transition: opacity 140ms ease-out;
-}
-.wiki-skin-thumb > :is(.wiki-skin-art, .wiki-skin-missing) {
-  position: absolute;
-  inset: 1.5px;
-  width: auto;
-  height: auto;
-  clip-path: var(--thumb-shape);
-}
-.wiki-skin-thumb:is(:hover, :focus-visible) {
-  opacity: 1;
-}
-.wiki-skin-thumb[aria-current="true"] {
-  background: var(--wiki-frame-rim-lit);
-  opacity: 1;
-}
-.wiki-skin-thumb[aria-current="true"] > :is(.wiki-skin-art, .wiki-skin-missing) {
-  inset: 2.5px;
-}
-.wiki-skin-thumb:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: -2px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .wiki-skin-thumb {
-    transition: none;
-  }
-}
 .wiki-skin-preview-info {
   display: flex;
   min-width: 0;
   flex-direction: column;
   grid-area: info;
   gap: 12px;
-  padding: 16px 20px 20px;
-}
-.wiki-skin-preview.public-bottom-drawer .wiki-skin-preview-info {
-  padding: 12px 16px 20px;
-}
-.wiki-skin-preview-info .wiki-skin-preview-heading {
-  align-items: start;
-}
-.wiki-skin-preview-info [data-slot="dialog-title"] {
-  padding-top: 4px;
-  color: var(--aov-wiki-text);
-  font: 700 1.375rem/1.75rem var(--wiki-font-display);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-/* What is known about the skin, one fact a row: a muted name, then the value. */
-.wiki-skin-preview-facts {
-  display: grid;
-  margin: 0;
-}
-/* Rows separated by a thin grey line that fades toward its end; the label in small muted capitals. */
-.wiki-skin-preview-facts > div {
-  display: grid;
-  min-height: 44px;
-  grid-template-columns: 104px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  border-top: 1px solid transparent;
-  border-image: linear-gradient(90deg, color-mix(in srgb, var(--wiki-edge) 40%, transparent), transparent) 1;
-  padding-block: 6px;
-}
-.wiki-skin-preview-facts > div:not(:has(dd > *)) {
-  display: none;
-}
-.wiki-skin-preview-facts dt {
-  color: var(--aov-muted);
-  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
-}
-.wiki-skin-preview-facts dd {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: var(--aov-text);
-  font: var(--wiki-type-body);
-  overflow-wrap: anywhere;
-}
-/* A label in a line of text, such as the tier row of a short look: beside its name, not over a picture's corner. */
-.wiki-skin-badge-inline {
-  position: relative;
-  inset: auto;
-  width: 48px;
-  height: 24px;
-  flex: none;
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 50%));
-}
-.wiki-skin-preview-facts .wiki-skin-badge {
-  position: relative;
-  inset: auto;
-  width: 56px;
-  height: 30px;
-  flex: none;
-  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 50%));
-}
-/* A tier label: its picture and name; a battle pass label is a link to that pass, coloured like the hero's link. */
-.wiki-skin-preview-tier {
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-}
-.wiki-skin-tier-link {
-  display: inline-flex;
-  min-width: 0;
-  min-height: 32px;
-  align-items: center;
-  gap: 8px;
-  color: var(--aov-text);
-  font-weight: 600;
-  text-decoration: none;
-}
-.wiki-skin-tier-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.wiki-skin-tier-link > span {
-  white-space: nowrap;
-}
-/* A quiet link after the release date to the source it rests on. */
-.wiki-skin-preview-source {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--aov-muted);
-  font: 500 0.75rem/1rem var(--wiki-font-reading);
-  text-decoration: none;
-}
-.wiki-skin-preview-source:hover {
-  color: var(--aov-text);
-}
-.wiki-skin-preview-hero {
-  display: inline-flex;
-  min-width: 0;
-  min-height: 32px;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  text-decoration: none;
-}
-a.wiki-skin-preview-hero {
-  color: var(--aov-text);
-}
-a.wiki-skin-preview-hero:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.wiki-skin-preview-hero .wiki-skin-hero-head {
-  width: 24px;
-  height: 24px;
-}
-.wiki-skin-preview-hero > svg {
-  flex: none;
-}
-.wiki-skin-preview-acquisition {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-}
-.wiki-skin-preview-acquisition > svg {
-  flex: none;
-  color: var(--aov-muted);
-}
-/* What the skin's panel lists in the game: the game's glyph in a muted column, then the words; a heading line has
-   no glyph and reads a little stronger. The label matches the fact names above it. */
-.wiki-skin-features {
-  display: grid;
-  gap: 6px;
-  border-top: 1px solid transparent;
-  border-image: linear-gradient(90deg, color-mix(in srgb, var(--wiki-edge) 40%, transparent), transparent) 1;
-  padding-top: 10px;
-}
-.wiki-skin-features > h3 {
-  margin: 0;
-  color: var(--aov-muted);
-  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
-}
-.wiki-skin-features > ul {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-skin-features li {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  align-items: start;
-  gap: 10px;
-  color: var(--aov-text);
-  font: var(--wiki-type-body);
-  overflow-wrap: anywhere;
-}
-.wiki-skin-features li > svg {
-  margin-top: 2px;
-  color: var(--aov-muted);
-}
-.wiki-skin-feature-heading {
-  font-weight: 600;
-}
-/* The source is written out; the button beside it opens the full record of where the picture comes from. */
-.wiki-skin-preview-credit {
-  display: flex;
-  min-height: 28px;
-  align-items: center;
-  gap: 4px;
-  margin: 0;
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-}
-.wiki-skin-preview-credit > button {
-  position: static;
-  width: 36px;
-  height: 36px;
-  margin: -4px;
-  flex: none;
-  border: 0;
-  background: transparent;
-  color: var(--aov-muted);
-  box-shadow: none;
-}
-.wiki-skin-preview-credit > button:hover {
-  background: var(--aov-raised);
-  color: var(--aov-text);
-}
-.wiki-skin-preview.public-bottom-drawer .wiki-skin-preview-credit > button {
-  width: 36px;
-  height: 36px;
+  padding: 6px 20px 20px;
 }
 
-/* Beside the picture the text scrolls on its own, so the picture alone sets the viewer's height. */
+/*
+ * Beside the picture the text scrolls on its own, so the picture alone sets the viewer's height. In a low window the
+ * viewer gets narrower with it, so that the picture keeps its shape and still fills its column.
+ */
 @media (min-width: 1100px) {
-  .wiki-skin-preview[data-slot="dialog-content"] .wiki-skin-preview-image {
-    max-height: calc(100dvh - 48px - 104px);
+  .wiki-skin-preview[data-slot="dialog-content"] {
+    --skin-stage-height: calc(100dvh - 48px - 104px); /* the window without the margin around it and the rail */
+    width: min(1320px, calc(100vw - 48px), calc(var(--skin-stage-height) * 13 / 8 + 342px));
   }
-  .wiki-skin-preview[data-slot="dialog-content"] .wiki-skin-preview-info {
+  .wiki-skin-preview-info {
     overflow-y: auto;
     overscroll-behavior: contain;
     border-left: 1px solid var(--aov-line);
     contain: size;
   }
-  .wiki-skin-preview[data-slot="dialog-content"] .wiki-skin-preview-heading {
-    padding-right: 36px;
-  }
-  .wiki-skin-preview[data-slot="dialog-content"] .wiki-skin-preview-close {
-    top: 12px;
-    right: 12px;
-    border-radius: var(--aov-radius-control);
-    background: transparent;
-    color: var(--aov-muted);
-  }
-  .wiki-skin-preview[data-slot="dialog-content"] .wiki-skin-preview-close:hover {
-    background: var(--aov-raised);
-    color: var(--aov-text);
-  }
 }
 @media (max-width: 1099.98px) {
   .wiki-skin-preview[data-slot="dialog-content"] {
-    --skin-preview-width: min(720px, calc(100vw - 48px));
+    width: min(720px, calc(100vw - 48px));
     grid-template:
+      "head" auto
       "stage" auto
       "rail" auto
       "info" auto / minmax(0, 1fr);
     overflow-y: auto;
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-skin-preview-info {
+    padding: 4px 16px 20px;
   }
 }

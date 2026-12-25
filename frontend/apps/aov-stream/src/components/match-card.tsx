@@ -16,6 +16,7 @@ import { useNow } from "../lib/use-now"
 import "./match-card.css"
 import { BestOf } from "./abbr"
 import { Tip } from "./stream-tip"
+import { TeamName } from "./team-name"
 
 /** Where a match stands: on now, when it starts, or that its result is still to come. */
 export function MatchStatus({ entry, dayNamed }: { entry: CompetitionMatch; dayNamed?: boolean }) {
@@ -27,7 +28,7 @@ export function MatchStatus({ entry, dayNamed }: { entry: CompetitionMatch; dayN
 }
 
 /**
- * One side of a card: its logo, its short name and its score, the winner in full strength. On a phone's line the score
+ * One side of a card: its logo, its name and its score, the winner in full strength. On a phone's line the score
  * stands in the middle instead, and the second side faces the first: name, then logo.
  */
 export function MatchCardSide({ team, line = false }: { team: MatchSide; line?: boolean }) {
@@ -45,7 +46,9 @@ export function MatchCardSide({ team, line = false }: { team: MatchSide; line?: 
         <MaybeLogos teams={team.maybe} className="tn-match-blank" />
       )}
       <Tip label={team.fullName} cut>
-        <strong>{team.brief}</strong>
+        <strong>
+          {team.known ? <TeamName team={{ name: team.fullName, shortName: team.brief }} bare /> : team.brief}
+        </strong>
       </Tip>
       {!line && team.score != null && <b>{team.score}</b>}
     </span>
@@ -89,7 +92,7 @@ export function MatchCard({
   brief?: boolean
   dayNamed?: boolean
 }) {
-  const { languageTag } = useStreamLocale()
+  const { languageTag, eventName } = useStreamLocale()
   const now = useNow()
   const line = usePageLayout() === "compact"
   const sides = matchSides(entry, languageTag)
@@ -125,7 +128,7 @@ export function MatchCard({
             <CompetitionArt content={competition.content} />
             <span>
               <Tip label={tournament.name} cut>
-                <span className="tn-match-competition">{shortCompetitionName(competition)}</span>
+                <span className="tn-match-competition">{eventName(shortCompetitionName(competition))}</span>
               </Tip>
               <RoundLabel entry={entry} label={round} />
             </span>

@@ -22,6 +22,7 @@ import com.wikiaov.hero.internal.history.domain.HeroHistoryDatePrecision;
 import com.wikiaov.hero.internal.release.application.HeroReleaseView;
 import com.wikiaov.hero.internal.release.application.HeroReleases;
 import com.wikiaov.hero.internal.shop.application.HeroShop;
+import com.wikiaov.hero.internal.shop.application.SkinMarkets;
 import com.wikiaov.hero.internal.shop.domain.SkinAcquisitionMethod;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.BadgeText;
@@ -62,8 +63,9 @@ class PublicSkinCatalogTest {
     private final HeroPatchHistory history = mock(HeroPatchHistory.class);
     private final HeroShop shop = mock(HeroShop.class);
     private final HeroReleases releases = mock(HeroReleases.class);
+    private final SkinMarkets markets = mock(SkinMarkets.class);
     private final PublicSkinCatalog catalog = new PublicSkinCatalog(repository, media, Clock.fixed(now, ZoneOffset.UTC),
-            forms, new HeroReadMoments(contexts, history), shop, releases);
+            forms, new HeroReadMoments(contexts, history), shop, releases, markets);
 
     @BeforeEach
     void resolveContext() {
@@ -320,6 +322,24 @@ class PublicSkinCatalogTest {
     }
 
     @Test
+    void tellsWhichNameTheWikiTranslatedItselfAndFromWhat() {
+        var hero = candidate("sinestrea", UUID.randomUUID(), null, 1);
+        UUID skinsId = hero.getSkinsId();
+        when(repository.candidates(context.rulesetId(), now)).thenReturn(List.of(hero));
+        when(repository.skins(List.of(skinsId))).thenReturn(List.of(
+                skin(skinsId, "sinestrea-hand-of-shadow-1", 1, null), skin(skinsId, "sinestrea-ninja-1", 2, null)));
+        when(repository.skinTexts(List.of(skinsId))).thenReturn(List.of(
+                new TextValue(skinsId, "sinestrea-hand-of-shadow-1", "vi-VN", "Bàn tay bóng tối", "陰影之手"),
+                text(skinsId, "sinestrea-ninja-1", "vi-VN", "Ninja")));
+        when(media.findAll(anySet())).thenReturn(Map.of());
+
+        var result = catalog.read("VN", "vi-VN", "", null, null, 0, 24);
+
+        assertThat(result.page().items()).extracting(PublicSkinCatalogView.Entry::translatedFrom)
+                .containsExactly("陰影之手", null);
+    }
+
+    @Test
     void searchIndexListsEverySkinSlimByHeroWithItsFirstUsablePicture() {
         var hero = candidate("airi", UUID.randomUUID(), null, 1);
         when(repository.candidates(context.rulesetId(), now)).thenReturn(List.of(hero));
@@ -357,7 +377,7 @@ class PublicSkinCatalogTest {
                         new HeroSearchIndexView.Picture(asset(later.getPortraitId()).currentVersion().url(), null)));
         assertThat(result.groups()).extracting(PublicSkinCatalogView.Group::code)
                 .containsExactly("rank-a", "theme-thuong-hang");
-        verifyNoInteractions(shop, releases);
+        verifyNoInteractions(shop, releases, markets);
     }
 
     private Candidate candidate(String code, UUID skinsId, UUID variantId, long sequence) {
@@ -381,7 +401,7 @@ class PublicSkinCatalogTest {
     }
 
     private SkinText text(UUID id, String key, String locale, String name) {
-        return new TextValue(id, key, locale, name);
+        return new TextValue(id, key, locale, name, null);
     }
 
     private BadgeText badge(String code, String locale, String name) {
@@ -393,7 +413,7 @@ class PublicSkinCatalogTest {
     }
 
     private static HeroShopView.SkinAcquisition step(String skinKey, SkinAcquisitionMethod method, Integer price) {
-        return new HeroShopView.SkinAcquisition(skinKey, method, price, null, null, null, null);
+        return new HeroShopView.SkinAcquisition(skinKey, method, price, null, null, null, null, null);
     }
 
     private Head head(UUID bindingsId, UUID id) {
@@ -439,7 +459,8 @@ class PublicSkinCatalogTest {
             UUID getSkinsId,
             String getSkinKey,
             String getLocale,
-            String getName
+            String getName,
+            String getTranslatedFrom
     ) implements SkinText {
     }
 

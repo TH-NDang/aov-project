@@ -38,6 +38,7 @@ const acquisition = (key: string, extra: Partial<SkinAcquisition> = {}): SkinAcq
   capturedOn: "2026-09-16",
   needsReview: false,
   note: null,
+  sourceUrl: null,
   ...extra,
 })
 
@@ -78,6 +79,7 @@ async function view(
     at: "2026-11-06T00:00:00Z",
     price: null,
     skins: [acquisition("a"), acquisition("b", { needsReview: true })],
+    otherMarkets: [],
     priceHistory: [],
     skinHistory: [acquisition("a"), acquisition("a", { capturedOn: "2026-01-01", voucherPrice: 20 })],
     ...options.shop,
@@ -122,7 +124,7 @@ async function view(
     if (path === "/admin/me")
       return Response.json({ issuer: "fixture", subject: "editor", type: "HUMAN", capabilities: ["hero:write"] })
     if (path === "/users/me") return Response.json({ locale: "vi-VN" })
-    const shopPath = /^\/admin\/heroes\/hero-1\/shop\/skins\/([^/?]+)\?region=VN$/.exec(path)
+    const shopPath = /^\/admin\/heroes\/hero-1\/shop\/skins\/([^/?]+)\?region=[A-Z]+$/.exec(path)
     if (shopPath && init?.method === "PUT") {
       const body = JSON.parse(String(init.body)) as Record<string, unknown>
       saves.push({ path, body })
@@ -130,7 +132,11 @@ async function view(
       shop = { ...shop, skins: [...shop.skins.filter((row) => row.skinKey !== shopPath[1]), saved] }
       return Response.json(saved)
     }
-    if (path.startsWith("/admin/heroes/hero-1/shop")) return Response.json(shop)
+    if (path === "/admin/heroes/hero-1/shop?region=VN") return Response.json(shop)
+    if (path === "/admin/heroes/hero-1/shop?region=TH")
+      return Response.json({ ...shop, region: "TH", skins: [acquisition("a", { method: "NOT_RELEASED" })] })
+    if (path.startsWith("/admin/heroes/hero-1/shop"))
+      return Response.json({ ...shop, region: path.slice(-2), skins: [], skinHistory: [] })
     const releasePath = /^\/admin\/heroes\/hero-1\/releases\/skins\/([^/?]+)\?region=VN$/.exec(path)
     if (releasePath && init?.method === "PUT") {
       const body = JSON.parse(String(init.body)) as Record<string, unknown>
@@ -153,7 +159,7 @@ async function view(
     if (featurePath && init?.method === "PUT") {
       const body = JSON.parse(String(init.body)) as Record<string, unknown>
       saves.push({ path, body })
-      const saved = { heroId: "hero-1", skinKey: featurePath[1], lines: body.lines, version: 3 } as SkinFeatures
+      const saved = { heroId: "hero-1", skinKey: featurePath[1], ...body, version: 3 } as SkinFeatures
       features = { ...features, skins: [...features.skins.filter((row) => row.skinKey !== featurePath[1]), saved] }
       return Response.json(saved)
     }
@@ -377,6 +383,33 @@ test("the form is on the tab, keeps unsaved work across skins and saves what was
   }
 })
 
+test("each market keeps its own way to get a skin and its own unsaved work", async () => {
+  const ui = await view()
+  const market = (name: string) =>
+    document.querySelector<HTMLButtonElement>(`[aria-label="Khu vực của cách nhận"] [aria-label^="${name}"]`)
+  try {
+    await ui.openPrice()
+    await ui.waitFor(() => ui.priceInput()?.value === "39")
+    await ui.waitFor(() => market("Thái Lan")?.getAttribute("aria-label") === "Thái Lan: Chưa ra mắt")
+    assert.equal(market("Indonesia")?.getAttribute("aria-label"), "Indonesia: chưa ghi")
+    await ui.type(ui.priceInput()!, "120")
+
+    await ui.click(market("Indonesia")!)
+    await ui.waitFor(() => ui.priceInput()?.value === "", "What was typed for Vietnam stays with Vietnam")
+    await ui.click(ui.button("Chưa ra mắt"))
+    await ui.click(ui.button("Lưu"))
+    await ui.waitFor(() => ui.saves.length === 1)
+    assert.equal(ui.saves[0].path, "/admin/heroes/hero-1/shop/skins/a?region=ID")
+    assert.equal(ui.saves[0].body.method, "NOT_RELEASED")
+
+    await ui.click(market("Việt Nam")!)
+    await ui.waitFor(() => ui.priceInput()?.value === "120")
+  } finally {
+    await ui.click(market("Việt Nam")!)
+    await ui.close()
+  }
+})
+
 test("typing a value back to what is stored leaves nothing unsaved", async () => {
   const ui = await view()
   try {
@@ -563,6 +596,7 @@ test("a skin's game lines show with their glyphs and are saved as one list in th
           { kind: "SKILL", text: "Âm hiệu rõ ràng" },
           { kind: "SKILL", text: "Hiệu ứng chiêu thức hoa lệ" },
         ],
+        almostNone: false,
         expectedVersion: 2,
       },
     })
@@ -570,6 +604,84 @@ test("a skin's game lines show with their glyphs and are saved as one list in th
     await ui.click(ui.button("Trang phục sau"))
     await ui.waitFor(() => ui.heading() === "Trang phục B")
     assert.ok(!ui.document.body.textContent?.includes("Thần binh xuất thế"))
+  } finally {
+    await ui.close()
+  }
+})
+
+test("a skin marked as having almost no effects says so and keeps the game's lines", async () => {
+  const ui = await view()
+  try {
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Thần binh xuất thế"))
+    await ui.click(ui.button("Chỉnh sửa hiệu ứng trong game"))
+    await ui.click(ui.document.querySelectorAll('form[aria-label="Hiệu ứng trong game"] [role="checkbox"]')[1]!)
+    await ui.click(ui.button("Lưu"))
+    await ui.waitFor(() => ui.saves.some((save) => save.path.includes("/skin-features/")))
+    assert.deepEqual(ui.saves.at(-1), {
+      path: "/admin/heroes/hero-1/skin-features/a?region=VN",
+      body: {
+        lines: [
+          { kind: "LOOK", text: "Thần binh xuất thế" },
+          { kind: "SKILL", text: "Hiệu ứng chiêu thức hoa lệ" },
+        ],
+        almostNone: true,
+        expectedVersion: 2,
+      },
+    })
+
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Gần như không có hiệu ứng."))
+    assert.ok(ui.document.body.textContent?.includes("Thần binh xuất thế"))
+  } finally {
+    await ui.close()
+  }
+})
+
+test("a line the Wiki translated keeps the game's words, and clearing the box makes the lines the game's own", async () => {
+  const ui = await view()
+  const form = () => ui.document.querySelector('form[aria-label="Hiệu ứng trong game"]')!
+  const translated = () => form().querySelectorAll('[role="checkbox"]')[2]!
+  const lines = [
+    { kind: "LOOK", text: "Thần binh xuất thế" },
+    { kind: "SKILL", text: "Hiệu ứng chiêu thức hoa lệ" },
+  ]
+  const savedLines = () => (ui.saves.at(-1)?.body as { lines: unknown } | undefined)?.lines
+  try {
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Thần binh xuất thế"))
+    await ui.click(ui.button("Chỉnh sửa hiệu ứng trong game"))
+    assert.equal(ui.document.querySelector('input[aria-label="Chữ gốc dòng 1"]'), null)
+    await ui.click(translated())
+    await ui.type(ui.document.querySelector<HTMLInputElement>('input[aria-label="Chữ gốc dòng 1"]')!, " 神兵出世 ")
+    await ui.click(ui.button("Lưu"))
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Tự dịch, có thể sai."))
+    assert.deepEqual(savedLines(), [{ ...lines[0], translatedFrom: "神兵出世" }, lines[1]])
+    assert.ok(ui.document.body.textContent?.includes("神兵出世"))
+
+    await ui.click(ui.button("Chỉnh sửa hiệu ứng trong game"))
+    assert.equal(ui.document.querySelector<HTMLInputElement>('input[aria-label="Chữ gốc dòng 1"]')!.value, "神兵出世")
+    await ui.click(translated())
+    await ui.click(ui.button("Lưu"))
+    await ui.waitFor(() => !ui.document.body.textContent?.includes("Tự dịch, có thể sai."))
+    assert.deepEqual(savedLines(), lines)
+  } finally {
+    await ui.close()
+  }
+})
+
+test("a skin the game shows without a panel is saved with no lines and reads apart from one not recorded", async () => {
+  const ui = await view({ url: "/hero/hero-1?tab=skins&skin=b" })
+  try {
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Chưa ghi."))
+    await ui.click(ui.button("Chỉnh sửa hiệu ứng trong game"))
+    await ui.click(ui.document.querySelector('form[aria-label="Hiệu ứng trong game"] [role="checkbox"]')!)
+    await ui.click(ui.button("Lưu"))
+    await ui.waitFor(() => ui.saves.some((save) => save.path.includes("/skin-features/")))
+    assert.deepEqual(ui.saves.at(-1), {
+      path: "/admin/heroes/hero-1/skin-features/b?region=VN",
+      body: { lines: [], almostNone: false, expectedVersion: null },
+    })
+
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Không có hiệu ứng."))
+    assert.ok(!ui.document.body.textContent?.includes("Chưa ghi."))
   } finally {
     await ui.close()
   }

@@ -1,6 +1,6 @@
 import type { Request } from "@/lib/api/publishing-api"
 import type { PageSlice } from "@/lib/hero-types"
-import type { SkinBadgeRecord } from "./character-image-api"
+import type { SkinBadgeRecord } from "./skin-badges-api"
 import type { components } from "../../publishing/generated/hero-api"
 
 type Schemas = components["schemas"]
@@ -12,7 +12,7 @@ export const badgeGroupLabel = (group: BadgeGroup) => group.displayName || (grou
 export const badgeGroupKindLabels: Record<BadgeGroupKind, string> = { RANK: "Bậc", THEME: "Sự kiện / chủ đề" }
 export const badgeGroupKey = (group: Pick<BadgeGroup, "id">) => group.id ?? "__ungrouped"
 export const badgeGroupKeys = {
-  groups: ["skin-badges", "groups"] as const,
+  all: (locale: string) => ["skin-badges", "all-groups", locale] as const,
   list: (locale: string, q: string) => ["skin-badges", "groups", locale, q.trim()] as const,
   badges: (groupId: string | null, rulesetId: string, locale: string, q: string) =>
     ["skin-badges", "group-items", groupId, rulesetId, locale, q.trim()] as const,

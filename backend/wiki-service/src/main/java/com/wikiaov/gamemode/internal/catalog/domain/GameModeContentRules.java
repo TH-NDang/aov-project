@@ -20,6 +20,15 @@ public final class GameModeContentRules {
 
     public static final Set<String> GUIDE_KINDS = Set.of("NONE", "AUTO_CHESS");
 
+    /** Tiers of the entries only a mode has, from the lowest to the highest. */
+    public static final List<String> ITEM_TIERS = List.of("BASIC", "INTERMEDIATE", "ADVANCED");
+
+    /** A mode with two sides lists nearly every hero of the game. */
+    private static final int MAX_HEROES = 300;
+
+    /** A mode's enchantment list alone holds more than eighty cards. */
+    private static final int MAX_SPECIAL_ITEMS = 300;
+
     private GameModeContentRules() {
     }
 
@@ -29,7 +38,6 @@ public final class GameModeContentRules {
 
         checks.text("name", content.name(), 120, false);
         checks.oneOf("group", content.group(), GROUPS, false);
-        checks.range("order", content.order(), 0, 999, false);
         checks.text("summary", content.summary(), 1000, false);
         checks.text("playersLabel", content.playersLabel(), 40, false);
         checks.oneOf("guideKind", content.guideKind(), GUIDE_KINDS, true);
@@ -64,6 +72,11 @@ public final class GameModeContentRules {
         if (content.artAssetId() != null) {
             ids.add(content.artAssetId());
         }
+        content.rules().forEach(rule -> {
+            if (rule.imageAssetId() != null) {
+                ids.add(rule.imageAssetId());
+            }
+        });
         content.specialItems().forEach(item -> {
             if (item.iconAssetId() != null) {
                 ids.add(item.iconAssetId());
@@ -127,7 +140,7 @@ public final class GameModeContentRules {
     }
 
     private static void heroes(ContentChecks checks, GameModeContent content) {
-        checks.size("heroes", content.heroes(), 40);
+        checks.size("heroes", content.heroes(), MAX_HEROES);
         for (int i = 0; i < content.heroes().size(); i++) {
             var hero = content.heroes().get(i);
             String at = "heroes[" + i + "]";
@@ -137,6 +150,7 @@ public final class GameModeContentRules {
             }
             checks.text(at + ".name", hero.name(), 120, true);
             checks.text(at + ".note", hero.note(), 500, false);
+            checks.text(at + ".group", hero.group(), 120, false);
             if (hero.heroCode() != null && !ContentChecks.CODE.matcher(hero.heroCode()).matches()) {
                 checks.fail(at + ".heroCode", "INVALID_CODE", "Use the hero's catalog code.");
             }
@@ -144,7 +158,7 @@ public final class GameModeContentRules {
     }
 
     private static void specialItems(ContentChecks checks, GameModeContent content) {
-        checks.size("specialItems", content.specialItems(), 60);
+        checks.size("specialItems", content.specialItems(), MAX_SPECIAL_ITEMS);
         for (int i = 0; i < content.specialItems().size(); i++) {
             var item = content.specialItems().get(i);
             String at = "specialItems[" + i + "]";
@@ -154,6 +168,9 @@ public final class GameModeContentRules {
             }
             checks.text(at + ".name", item.name(), 120, true);
             checks.text(at + ".description", item.description(), 1000, false);
+            checks.text(at + ".section", item.section(), 120, false);
+            checks.text(at + ".group", item.group(), 120, false);
+            checks.oneOf(at + ".tier", item.tier(), Set.copyOf(ITEM_TIERS), false);
         }
     }
 }

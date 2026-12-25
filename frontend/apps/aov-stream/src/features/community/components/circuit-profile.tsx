@@ -5,23 +5,25 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
+import { usePagePictures } from "../../../lib/page-pictures"
+import { referenceNamesQuery } from "../../../lib/reference-api"
 import { pageReferenceKey } from "../../../lib/reference-model"
 import { profileMeta } from "../../../lib/seo/page-meta"
 import { regionKey, regionName } from "../../../components/community-ui"
 import { ReferenceText } from "../../../components/reference-text"
-import { useSections } from "../../../components/place-trail"
+import { useTournamentsPlace } from "../../../components/place-trail"
 import { ProfileHead } from "./profile-head"
 import { LiveBlock } from "./profile-home"
 import { PageFollowButton } from "./page-follow"
 import { ProfileOptions } from "./profile-options"
 import { HistoryRows } from "./profile-records"
-import { distinctHistory } from "../model/profile-records-model"
+import { competitionLinks, distinctHistory } from "../model/profile-records-model"
 import { ProfileSocials } from "./profile-socials"
-import { championBanners } from "../../../lib/season-map"
+import { championBanners } from "../../../lib/circuit-rows"
 import { competitionChampion } from "../../../lib/champion-model"
 import { seasonName } from "../../../lib/season-name"
 import { circuitIdOf } from "../../../lib/directory-model"
-import { competitionCatalogQuery } from "../../../lib/tournament-api"
+import { competitionCardsQuery } from "../../../lib/tournament-api"
 import { CircuitHonours } from "./circuit-honours"
 import { Crest } from "../../../components/crest"
 import { StreamHead } from "../../../components/stream-head"
@@ -41,8 +43,9 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
   const history = distinctHistory(content.history)
   // The overview lists the seasons, so `?tab=seasons` and any other unknown tab open it.
   const tab = params.get("tab") === "history" && history.length ? "history" : "overview"
-  const catalog = useQuery(competitionCatalogQuery)
+  const catalog = useQuery(competitionCardsQuery)
   const views = (catalog.data ?? []).filter((view) => circuitIdOf(view) === profile.id)
+  const published = useQuery(referenceNamesQuery).data?.items
   const seasonCount = views.filter((view) => !view.content.tournament.parentTournamentId).length
   const region = regionName(content.country, languageTag)
   const selectTab = (value: "overview" | "history") =>
@@ -53,7 +56,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
       return next
     })
   const compact = usePageLayout() === "compact"
-  const { tournaments } = useSections()
+  const tournaments = useTournamentsPlace()
   const tabRow = history.length > 0 && (
     <nav className="cp-tabs" data-card="" aria-label={text("Nội dung hệ thống giải", "Tournament circuit content")}>
       <button
@@ -73,7 +76,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
       <StreamHead {...profileMeta(profile, text("Hệ thống giải", "Tournament circuit"), text)} />
       <ProfileHead
         profile={profile}
-        places={[tournaments]}
+        up={tournaments}
         kicker={!compact && text("Hệ thống giải", "Tournament circuit")}
         region={region ? { code: regionKey(content.country)!, name: region } : null}
         figures={[
@@ -104,7 +107,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
         aside={<Holder views={views} name={content.name} />}
         actions={
           <>
-            <PageFollowButton profile={profile} />
+            <PageFollowButton id={profile.id} name={content.name} />
             {!compact && <ProfileOptions profile={profile} />}
           </>
         }
@@ -112,7 +115,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
       {tabRow}
       {tab === "history" ? (
         <section aria-label={text("Lịch sử hệ thống giải", "Tournament circuit history")}>
-          <HistoryRows items={history} about={pageReferenceKey(profile)} />
+          <HistoryRows items={history} links={competitionLinks(views, published)} about={pageReferenceKey(profile)} />
         </section>
       ) : (
         <div className="pf-main">
@@ -126,11 +129,11 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
 
 /** The team that holds the circuit now, at the other end of its stage. */
 function Holder({ views, name }: { views: CompetitionView[]; name: string }) {
-  const { text } = useStreamLocale()
-  // The holder keeps the title while the next season is on, though the banner of the directory shows that season.
-  const held = championBanners(views)[0]?.held
+  const { text, eventName } = useStreamLocale()
+  const banner = championBanners(views)[0]
+  const held = banner?.won && banner.view
   const won = held && competitionChampion(held)
-  if (!held || !won) return null
+  if (!won) return null
   return (
     <Link className="pf-holder" to={`/competitions/${held.id}`}>
       <Crest team={won.winner} />
@@ -139,7 +142,7 @@ function Holder({ views, name }: { views: CompetitionView[]; name: string }) {
         <strong>
           <TeamName team={won.winner} />
         </strong>
-        <span>{seasonName(held.content.tournament.name, name)}</span>
+        <span>{eventName(seasonName(held.content.tournament.name, name))}</span>
       </span>
     </Link>
   )
@@ -182,13 +185,14 @@ function CircuitChannelOrganization({ id }: { id: string }) {
     queryKey: communityKeys.publicPage(id),
     queryFn: () => communityApi.page(id),
   })
+  const { avatarUrl } = usePagePictures(organization.data)
   if (organization.isPending) return <span role="status">{text("Đang tải…", "Loading…")}</span>
   if (organization.isError || organization.data.kind !== "ORGANIZATION")
     return <span>{text("Chưa được công bố", "Not published yet")}</span>
   const profile = organization.data
   return (
     <Link className="cp-organizer" to={`/pages/${profile.code}`}>
-      {profile.content?.avatarUrl && <img src={profile.content.avatarUrl} alt="" />}
+      {avatarUrl && <img src={avatarUrl} alt="" />}
       {profile.content?.name || profile.code}
     </Link>
   )

@@ -1,0 +1,302 @@
+/*
+ * The loadout board: the six item slots large on the first line, the other parts on the line under it. The open part
+ * gets a gold name and a gold rule under it, the Wiki's mark for what is chosen.
+ */
+.wiki-build-board {
+  overflow: hidden;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-wiki-bar);
+}
+.wiki-build-board-items {
+  display: grid;
+  gap: 10px;
+  padding: 12px 16px 16px;
+}
+/* The items' name, what they cost, and the way to read the whole build. */
+.wiki-build-board-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wiki-build-board-head > .wiki-build-part-name {
+  margin-inline-end: auto;
+}
+.wiki-build-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: var(--wiki-type-entry);
+  color: var(--aov-accent);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-build-whole {
+  position: relative;
+  flex: none;
+  min-height: 30px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 999px;
+  padding: 0 12px;
+  background: none;
+  color: var(--aov-text);
+  font: var(--wiki-type-meta);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* A larger place to press than the pill drawn. */
+.wiki-build-whole::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.wiki-build-whole:hover {
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+}
+.wiki-build-whole[aria-pressed="true"] {
+  border-color: var(--aov-accent);
+  color: var(--aov-accent);
+}
+.wiki-build-part-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  justify-self: start;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-category);
+  white-space: nowrap;
+  cursor: pointer;
+}
+button.wiki-build-part-name:hover {
+  color: var(--aov-text);
+}
+.wiki-build-part-name > small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+:is(.wiki-build-part[aria-pressed="true"] > .wiki-build-part-name, .wiki-build-part-name[aria-pressed="true"]) {
+  color: var(--aov-accent);
+}
+
+.wiki-build-slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 68px));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-build-slot {
+  position: relative;
+}
+/* The slot is the socket it holds (GearFrame), which draws its rim, lights it when chosen and brightens it when pointed at. */
+.wiki-build-slot-pick {
+  --wiki-warehouse-art-size: 100%;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 22%;
+  padding: 0;
+  background: none;
+  color: var(--aov-muted);
+  cursor: pointer;
+}
+.wiki-build-slot[data-chosen] .wiki-build-slot-pick {
+  color: var(--aov-wiki-gold);
+}
+/* The cross on the corner of the item it takes off: always on the chosen slot, on any other while it is pointed at. */
+.wiki-build-slot-remove {
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 50%;
+  padding: 0;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+/* A larger place to press than the cross drawn. */
+.wiki-build-slot-remove::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.wiki-build-slot-remove:hover {
+  border-color: var(--aov-danger);
+  color: var(--aov-danger);
+}
+.wiki-build-slot:not([data-chosen], :hover, :focus-within) > .wiki-build-slot-remove {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wiki-build-board-rest {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) minmax(124px, 1fr);
+  border-top: 1px solid var(--aov-wiki-line);
+}
+.wiki-build-part {
+  --wiki-warehouse-art-size: 100%;
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--aov-wiki-line);
+  padding: 10px 16px 14px;
+  background: none;
+  color: var(--aov-text);
+  text-align: start;
+  cursor: pointer;
+}
+.wiki-build-part:first-child {
+  border-inline-start: 0;
+}
+.wiki-build-part:hover {
+  background: color-mix(in srgb, var(--aov-text) 4%, transparent);
+}
+.wiki-build-part[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--aov-accent) 8%, transparent);
+}
+/* A gold rule under the open part. */
+.wiki-build-part[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--aov-accent);
+}
+.wiki-build-part-body {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 32px;
+}
+/* A page of many kinds goes on to a second line rather than past its cell. */
+.wiki-build-part[data-part="arcana"] .wiki-build-part-body {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+/* The place of one piece: its socket (GearFrame) fills it, an empty one too. */
+.wiki-build-socket {
+  display: grid;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+}
+/* The primary branch's three, a short dashed rule, then the two secondaries, as in the overview. */
+.wiki-build-part[data-part="enchantments"] .wiki-build-socket:nth-child(4) {
+  position: relative;
+  margin-inline-start: 13px;
+}
+.wiki-build-part[data-part="enchantments"] .wiki-build-socket:nth-child(4)::before {
+  content: "";
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-start: -10px;
+  border-inline-start: 1px dashed var(--aov-line-strong);
+}
+/* One kind of arcana as the game shows it: the stone, and small under it how many of it the page holds. */
+.wiki-build-gem {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+/* A stone's picture leaves a wide rim around its symbol, so it stands a little larger than the other pieces. */
+.wiki-build-part[data-part="arcana"] .wiki-build-socket {
+  width: 30px;
+  height: 30px;
+}
+.wiki-build-gem > small {
+  font: var(--wiki-type-meta);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-build-part-word {
+  overflow: hidden;
+  font: var(--wiki-type-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * Phones: the board has no box of its own, so the item slots can pin under the header while the shop scrolls beneath
+ * them and the build stays in sight as its items are picked. The other parts keep their frame.
+ */
+@media (max-width: 899.98px) {
+  .wiki-build-board {
+    display: contents;
+  }
+  .wiki-build-board-items {
+    gap: 8px;
+    margin: 0 calc(-1 * var(--wiki-gutter));
+    padding: 8px var(--wiki-gutter) 12px;
+    background: var(--aov-wiki-night);
+  }
+  .wiki-build-board-items[data-open] {
+    position: sticky;
+    z-index: 3;
+    top: var(--wiki-sticky-top);
+    box-shadow: 0 1px 0 var(--aov-line);
+  }
+  /* As large as a phone's width allows, and no larger on a wider screen. */
+  .wiki-build-slots {
+    grid-template-columns: repeat(6, minmax(0, 64px));
+    gap: 10px;
+  }
+  .wiki-build-board-rest {
+    overflow: hidden;
+    border: 1px solid var(--aov-line);
+    border-radius: var(--aov-radius-card);
+    background: var(--aov-wiki-bar);
+  }
+  .wiki-build-part {
+    padding-inline: 12px;
+  }
+}
+
+/* A phone, or beside the stats on a small desktop: smaller pieces, so the three parts still share one line. */
+@container wiki-build (max-width: 649.98px) {
+  .wiki-build-part {
+    gap: 6px;
+    padding-block: 10px 12px;
+  }
+  .wiki-build-part-body {
+    gap: 5px;
+    min-height: 28px;
+  }
+  .wiki-build-socket {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* A phone: the enchantments on one line beside their name, the arcana and the talent together under them. */
+@container wiki-build (max-width: 479.98px) {
+  .wiki-build-board-rest {
+    grid-template-columns: minmax(0, auto) minmax(124px, 1fr);
+  }
+  .wiki-build-part[data-part="enchantments"] {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    border-bottom: 1px solid var(--aov-wiki-line);
+    padding-block: 8px;
+  }
+  .wiki-build-part[data-part="arcana"] {
+    border-inline-start: 0;
+  }
+}

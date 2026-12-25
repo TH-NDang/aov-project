@@ -11,7 +11,7 @@ import { usePublicHeroes } from "@/lib/public-heroes"
 import { named } from "../guide-codes"
 import { duplicateAt } from "../auto-chess/guide-model"
 import { FormBlock, Segmented } from "../auto-chess/guide-fields"
-import { DetailHeader, MasterDetail } from "../auto-chess/master-detail"
+import { DetailHeader, MasterDetail, useEntry } from "../auto-chess/master-detail"
 import { HeroCodePicker } from "../entry-controls"
 import { MapCanvas } from "./map-canvas"
 import { emptyLane, fixedMapCodes } from "./map-edit-model"
@@ -71,7 +71,7 @@ function LaneHeroes({ codes, onChange }: { codes: string[]; onChange: (codes: st
 
 /** The lanes and roles of the game's lanes tab: the role's mark, its route on the reader's side and its heroes. */
 export function MapLanesSection({ content, saved, setContent, image }: Omit<MapSectionProps, "upload">) {
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useEntry()
   const [layer, setLayer] = useState<Layer>("positions")
   const [point, setPoint] = useState<number | null>(null)
   const fixed = fixedMapCodes(saved, content)
@@ -134,7 +134,7 @@ export function MapLanesSection({ content, saved, setContent, image }: Omit<MapS
               setSelected(0)
             }}
           />
-          <FormBlock title="Thông tin">
+          <FormBlock>
             <label className="grid gap-1">
               <span className="type-label">Tên</span>
               <Input
@@ -170,7 +170,7 @@ export function MapLanesSection({ content, saved, setContent, image }: Omit<MapS
           </FormBlock>
           <FormBlock
             title="Trên bản đồ"
-            hint="Vẽ cho phe xanh (góc dưới bên trái). Đường đi nối các điểm theo thứ tự chạm; vai trò đi khắp nơi thì bỏ trống."
+            hint="Vẽ cho phe xanh (góc dưới bên trái). Đường đi nối các điểm theo thứ tự chạm. Đi rừng và Trợ thủ bỏ trống đường đi; đặt một biểu tượng ở mỗi chỗ người chơi có thể chọn."
           >
             <Segmented
               label="Đang sửa"

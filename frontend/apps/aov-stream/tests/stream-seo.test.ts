@@ -2,13 +2,14 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { localeText } from "@aov/ui/lib/locale-text"
 import {
+  channelsMeta,
   competitionMeta,
   homeMeta,
-  peopleListMeta,
   playerMeta,
   profileKindWords,
   profileMeta,
   teamMeta,
+  teamsMeta,
 } from "../src/lib/seo/page-meta.ts"
 import { parseStreamUrl, streamBasePath } from "../src/lib/seo/site-url.ts"
 import {
@@ -61,6 +62,7 @@ test("every list, competition, team, player, person and published page gets one 
     .sort()
   assert.deepEqual(paths, [
     "/",
+    "/channels",
     "/competitions",
     "/competitions/c1",
     "/competitions/c2",
@@ -70,9 +72,7 @@ test("every list, competition, team, player, person and published page gets one 
     "/pages/host",
     "/pages/lai",
     "/pages/team-b",
-    "/people",
     "/people/s1",
-    "/players",
     "/players/p1",
     "/teams",
     "/teams/a",
@@ -82,14 +82,31 @@ test("every list, competition, team, player, person and published page gets one 
 
 test("a team, player or person with a published page is linked at that page, which is the only one written", () => {
   const pages = build()
+  // Players and staff stand on the list of teams, as in the app; the lists of their own are gone.
   const teams = byPath(pages, "/teams").body
   assert.ok(teams.includes('<a href="/stream/pages/team-b">Đội B</a>'))
   assert.ok(teams.includes('<a href="/stream/teams/a">Đội A</a>'))
-  assert.ok(byPath(pages, "/players").body.includes('<a href="/stream/pages/lai">LAI</a>'))
-  const people = byPath(pages, "/people").body
-  assert.ok(people.includes('<a href="/stream/pages/host">MC Hai</a>'))
-  assert.ok(people.includes('<a href="/stream/people/s1">Caster Một</a>'))
+  assert.ok(teams.includes('<a href="/stream/pages/lai">LAI</a>'))
+  assert.ok(teams.includes('<a href="/stream/pages/host">MC Hai</a>'))
+  assert.ok(teams.includes('<a href="/stream/people/s1">Caster Một</a>'))
   assert.ok(!pages.some((page) => page.meta.path === "/pages/hidden"), "an unpublished page has none")
+})
+
+test("the channels list holds the organizations' pages, and every page links the two lists", () => {
+  const pages = build()
+  const channels = byPath(pages, "/channels")
+  assert.ok(channels.body.includes('<a href="/stream/pages/garena">Garena</a>'))
+  assert.ok(!channels.body.includes('<a href="/stream/pages/lai">'), "a player is listed with the teams")
+  for (const list of ["/stream/teams", "/stream/channels"])
+    assert.ok(byPath(pages, "/teams/a").body.includes(`<a href="${list}">`), list)
+  assert.deepEqual(
+    byPath(pages, "/players/p1").meta.breadcrumbs?.map((crumb) => crumb.path),
+    ["/", "/teams", "/players/p1"],
+  )
+  assert.deepEqual(
+    byPath(pages, "/pages/garena").meta.breadcrumbs?.map((crumb) => crumb.path),
+    ["/", "/channels", "/pages/garena"],
+  )
 })
 
 test("a competition's page tells its dates, champion, circuit, organizer and teams, with links under the base path", () => {
@@ -171,10 +188,11 @@ test("the app and the static page describe a page alike, and the app can say it 
   const host = catalog.pages.find((profile) => profile.code === "host")!
   assert.deepEqual(profileMeta(host, profileKindWords(host), vi), byPath(pages, "/pages/host").meta)
   assert.deepEqual(homeMeta(vi), byPath(pages, "/").meta)
-  assert.deepEqual(peopleListMeta("TEAM", vi), byPath(pages, "/teams").meta)
+  assert.deepEqual(teamsMeta(vi), byPath(pages, "/teams").meta)
+  assert.deepEqual(channelsMeta(vi), byPath(pages, "/channels").meta)
 
   assert.equal(teamMeta("a", finals!.content.teams.a!, en).title, "Đội A — Team · AOV Stream")
-  assert.equal(peopleListMeta("PLAYER", en).description, "Players of Arena of Valor tournaments on AOV Stream.")
+  assert.equal(teamsMeta(en).description, "The Arena of Valor teams that play now: rosters, coaches and next matches.")
   assert.equal(teamMeta("x", null, vi).description, undefined)
 })
 
@@ -214,7 +232,8 @@ test("the sitemap lists every page at its public address, with the day it last c
   )
   assert.ok(sitemap.includes("<url><loc>https://athahub.com/stream/credits</loc></url>"))
   assert.ok(!sitemap.includes("/teams/b<"))
-  assert.equal(sitemap.match(/<url>/g)?.length, 17)
+  assert.ok(!sitemap.includes("/stream/players<"), "the old list of players only leads to the teams")
+  assert.equal(sitemap.match(/<url>/g)?.length, 16)
 })
 
 test("two pages with one title are reported, so search results do not mix them up", () => {

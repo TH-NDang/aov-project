@@ -61,8 +61,9 @@ class PublicSkinCatalogRepositoryIntegrationTest {
                 values(?,?,'default',0)
                 """, section, hero);
         write("""
-                insert into hero.hero_skin_translation(skin_set_revision_id,skin_key,locale,name)
-                values(?,'default','vi-VN','Mặc định')
+                insert into hero.hero_skin_translation(skin_set_revision_id,skin_key,locale,name,
+                    translated_from)
+                values(?,'default','vi-VN','Mặc định','原始')
                 """, section);
         write("insert into hero.hero_media_binding(media_binding_revision_id,media_role,asset_id) values(?,'HEAD',?)",
                 section, head);
@@ -94,8 +95,10 @@ class PublicSkinCatalogRepositoryIntegrationTest {
                 .satisfies(text -> assertThat(text.getName()).isEqualTo("Tướng thử"));
         assertThat(repository.skins(List.of(section))).singleElement()
                 .satisfies(skin -> assertThat(skin.getSkinKey()).isEqualTo("default"));
-        assertThat(repository.skinTexts(List.of(section))).singleElement()
-                .satisfies(text -> assertThat(text.getName()).isEqualTo("Mặc định"));
+        assertThat(repository.skinTexts(List.of(section))).singleElement().satisfies(text -> {
+            assertThat(text.getName()).isEqualTo("Mặc định");
+            assertThat(text.getTranslatedFrom()).isEqualTo("原始");
+        });
         assertThat(repository.heads(List.of(section))).singleElement()
                 .satisfies(binding -> assertThat(binding.getAssetId()).isEqualTo(head));
         assertThat(repository.badgeTexts(List.of(code))).singleElement().satisfies(text -> {

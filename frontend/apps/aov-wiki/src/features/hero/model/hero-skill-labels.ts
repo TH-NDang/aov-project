@@ -1,4 +1,5 @@
-import { isEnglishLocale } from "@aov/ui/lib/locale-text"
+import { isVietnameseLocale, localeText, wordsIn, type WordPair } from "@aov/ui/lib/locale-text"
+
 /**
  * Skill data keeps some labels exactly as the game shows them in Vietnamese, with no translation of their own: the rows
  * of the level table, the cooldown and cost lines, and the names of forms and states. English readers get them through
@@ -186,13 +187,16 @@ const RANK_LABELS: Record<string, string> = {
 }
 
 /** The cooldown and cost lines under a skill's name: the wording before the colon, then how the amount reads. */
-const COST_LABELS: [pattern: RegExp, english: string][] = [
-  [/^H\.chiêu:\s*(.+)$/, "Cooldown: $1"],
-  [/^N\.lượng:\s*(.+)$/, "Mana: $1"],
-  [/^Nội năng cần:\s*(.+)$/, "Energy needed: $1"],
-  [/^Hao máu:\s*(.+?)% máu hiện tại$/, "HP cost: $1% of current HP"],
-  [/^Tiêu hao đoản thương:\s*(.+)$/, "Short spears used: $1"],
-  [/^Máu dùng:\s*(.+)$/, "HP used: $1"],
+const COST_LABELS: [pattern: RegExp, words: (amount: string) => WordPair][] = [
+  [/^H\.chiêu:\s*(.+)$/, (amount) => [`H.chiêu: ${amount}`, `Cooldown: ${amount}`]],
+  [/^N\.lượng:\s*(.+)$/, (amount) => [`N.lượng: ${amount}`, `Mana: ${amount}`]],
+  [/^Nội năng cần:\s*(.+)$/, (amount) => [`Nội năng cần: ${amount}`, `Energy needed: ${amount}`]],
+  [
+    /^Hao máu:\s*(.+?)% máu hiện tại$/,
+    (amount) => [`Hao máu: ${amount}% máu hiện tại`, `HP cost: ${amount}% of current HP`],
+  ],
+  [/^Tiêu hao đoản thương:\s*(.+)$/, (amount) => [`Tiêu hao đoản thương: ${amount}`, `Short spears used: ${amount}`]],
+  [/^Máu dùng:\s*(.+)$/, (amount) => [`Máu dùng: ${amount}`, `HP used: ${amount}`]],
 ]
 
 /** Form names are descriptions of how the skill is cast; names the project could not verify are left out. */
@@ -252,28 +256,50 @@ function withinTags(value: string, translate: (text: string) => string | undefin
   return translated === undefined ? value : `${match[1]}${translated}${match[3]}`
 }
 
-const english = isEnglishLocale
+/** The words of a label for a reader of another language, or nothing for a label the tables do not list. */
+function translated(label: string, table: Record<string, string>, locale: string) {
+  const english = isVietnameseLocale(locale) ? undefined : table[label]
+  return english && localeText(locale)(label, english)
+}
 
 /** A row label of the level table, such as the base damage row. */
 export function localizedRankLabel(label: string, locale: string) {
-  return english(locale) ? withinTags(label, (text) => RANK_LABELS[text]) : label
+  return withinTags(label, (text) => translated(text, RANK_LABELS, locale))
 }
 
 /** The cooldown or cost line of a skill, such as an 8-second cooldown or a 50 Mana cost. */
 export function localizedSkillCost(display: string, locale: string) {
-  if (!english(locale)) return display
+  if (isVietnameseLocale(locale)) return display
   return withinTags(display, (text) => {
-    for (const [pattern, replacement] of COST_LABELS) if (pattern.test(text)) return text.replace(pattern, replacement)
+    for (const [pattern, words] of COST_LABELS) {
+      const amount = pattern.exec(text)?.[1]
+      if (amount) return wordsIn(locale, words(amount))
+    }
     return undefined
   })
 }
 
+/**
+ * A fact as the game lists it, a short label and a value after a colon, as its label written out and its value; null for
+ * a fact without a label, which is shown as it is.
+ */
+export function labelledFact(display: string, locale: string) {
+  const [, label, value] = /^([^:：]+)[:：]\s*(.+)$/s.exec(display.replace(/<[^>]*>/g, "").trim()) ?? []
+  if (!label || !value) return null
+  return {
+    label: isVietnameseLocale(locale)
+      ? label.replace(/^N\.\s?lượng$/i, "Năng lượng").replace(/^H\.\s?chiêu$/i, "Hồi chiêu")
+      : label,
+    value,
+  }
+}
+
 /** The name of a skill's form, such as its enhanced form. */
 export function localizedFormName(name: string, locale: string) {
-  return (english(locale) && FORM_NAMES[name.trim()]) || name
+  return translated(name.trim(), FORM_NAMES, locale) || name
 }
 
 /** The label of a state that only changes the skill's picture, such as its recast state. */
 export function localizedStateName(name: string, locale: string) {
-  return (english(locale) && STATE_NAMES[name.trim()]) || name
+  return translated(name.trim(), STATE_NAMES, locale) || name
 }

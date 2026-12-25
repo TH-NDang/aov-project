@@ -7,10 +7,11 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { asksAhead } from "../../../components/on-demand"
 import { PageBar } from "../../../components/page-bar"
-import { PlaceBar, PlaceTrail, useSections, type Place } from "../../../components/place-trail"
+import { PlaceBar, UpLink, useTournamentsPlace } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import { EntityFollowButton } from "../../../components/entity-follow"
+import { StreamShareButton } from "../../../components/stream-share-button"
 import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -184,12 +185,12 @@ const StatsPane = memo(function StatsPane({ view }: { view: CompetitionView }) {
 })
 
 export function PublicCompetitionPage() {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { id = "" } = useParams()
   const query = useQuery(competitionQuery(id))
   const statistics = useQuery(statisticsQuery(id))
   const { tab: requested, setTab, openTab, focus, asked, stages } = useTabs()
-  const { tournaments } = useSections()
+  const tournaments = useTournamentsPlace()
   const compact = usePageLayout() === "compact"
   const head = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
@@ -203,15 +204,19 @@ export function PublicCompetitionPage() {
       <StreamShell bar={compact && <PageBar title={text("Giải đấu", "Tournament")} up="/competitions" tucks />}>
         <div className="cp-container">
           {query.isError ? (
-            <>
-              {!compact && <PlaceTrail places={[tournaments]} />}
-              <div className="hub-state" role="alert">
-                <h1>{query.error.message}</h1>
+            <div className="hub-state" role="alert">
+              <h1>{query.error.message}</h1>
+              <div className="hub-state-actions">
                 <button className="cp-button" onClick={() => void query.refetch()}>
                   {text("Thử lại", "Retry")}
                 </button>
+                {!compact && (
+                  <UpLink className="cp-button" to={tournaments.to}>
+                    {text("Về Giải đấu", "Back to Tournaments")}
+                  </UpLink>
+                )}
               </div>
-            </>
+            </div>
           ) : (
             <PageSkeleton shape="competition" label={text("Đang tải giải đấu…", "Loading tournament…")} />
           )}
@@ -220,8 +225,6 @@ export function PublicCompetitionPage() {
     )
   const view = query.data
   const { tournament, circuit } = view.content
-  // The circuit of a season is told in its head, so the way up goes straight to the tournaments.
-  const places: Place[] = [tournaments]
   // Statistics count published games; a competition without any has no such tab. One that cannot tell yet keeps it.
   // Neither has one whose teams could pick a hero again in a series: its heroes are not counted.
   const counted =
@@ -242,9 +245,14 @@ export function PublicCompetitionPage() {
             <CompetitionHead
               view={view}
               head={head}
-              trail={!compact && <PlaceTrail places={places} current={<SeasonSwitch view={view} />} />}
+              up={tournaments}
               stages={stages}
-              actions={<EntityFollowButton kind="competitions" id={view.id} name={tournament.name} />}
+              actions={
+                <>
+                  <StreamShareButton />
+                  <EntityFollowButton kind="competitions" id={view.id} name={eventName(tournament.name)} />
+                </>
+              }
               parts={family && <EventPartRow view={view} family={family} />}
             />
             {compact ? (
@@ -254,8 +262,8 @@ export function PublicCompetitionPage() {
             ) : (
               <PlaceBar
                 head={head}
-                places={places}
-                name={shortCompetitionName(view)}
+                up={tournaments}
+                name={eventName(shortCompetitionName(view))}
                 whole={tournament.name}
                 mark={
                   <StreamImage
@@ -264,6 +272,7 @@ export function PublicCompetitionPage() {
                     logo
                     mark={circuitMarkOf(circuit?.code)}
                     name={tournament.name}
+                    drawn={96}
                   />
                 }
                 tabs={tabRow}

@@ -7,20 +7,26 @@ import com.wikiaov.gamemode.internal.domain.MapGuideContent.Area;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Lane;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.MapObject;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Point;
+import com.wikiaov.gamemode.internal.domain.MapGuideContent.Relief;
+import com.wikiaov.gamemode.internal.domain.MapGuideContent.ReliefFigure;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Section;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Spot;
+import com.wikiaov.gamemode.internal.domain.MapGuideContent.Step;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.TempoMoment;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Terrain;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Timing;
 import com.wikiaov.platform.ApiFieldError;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /** Structural and reference rules of a battlefield map snapshot (spec 01, game modes section). */
 public final class MapGuideContentRules {
@@ -41,6 +47,7 @@ public final class MapGuideContentRules {
     public static final int MAX_OBJECTS = 120;
 
     public static final int MAX_POSITIONS = 12;
+    public static final int MAX_PATROL_POINTS = 24;
 
     public static final int MAX_AREAS = 40;
 
@@ -49,6 +56,15 @@ public final class MapGuideContentRules {
     public static final int MAX_TERRAIN = 200;
 
     public static final int MAX_TERRAIN_OUTLINE = 64;
+
+    /** Points along one side of the grid of heights; more only makes the page heavier. */
+    public static final int MAX_RELIEF_SIZE = 640;
+
+    /** The towers, bases and monsters of both sides and every form of the big monsters fit below this. */
+    public static final int MAX_RELIEF_FIGURES = 64;
+
+    /** A camera is a 3 by 4 matrix. */
+    private static final int CAMERA_VALUES = 12;
 
     /** Spawn times and the timeline stop at two hours, well past any real match. */
     public static final int MAX_SECONDS = 7200;
@@ -68,6 +84,7 @@ public final class MapGuideContentRules {
         lanes(checks, content.lanes(), taken);
         tempo(checks, content.tempo(), spots);
         terrain(checks, content.terrain());
+        relief(checks, content.relief(), spots.keySet());
         GameModeContentRules.sources(checks, "sources", content.sources());
 
         return checks.errors();
@@ -100,6 +117,20 @@ public final class MapGuideContentRules {
                 missing.add("terrain[" + i + "].outline");
             }
         }
+        if (content.relief() != null) {
+            for (int i = 0; i < content.relief().pictures().size(); i++) {
+                var picture = content.relief().pictures().get(i);
+                if (picture != null && picture.assetId() == null) {
+                    missing.add("relief.pictures[" + i + "].assetId");
+                }
+            }
+            for (int i = 0; i < content.relief().figures().size(); i++) {
+                var figure = content.relief().figures().get(i);
+                if (figure != null && figure.assetId() == null) {
+                    missing.add("relief.figures[" + i + "].assetId");
+                }
+            }
+        }
         return missing;
     }
 
@@ -111,6 +142,7 @@ public final class MapGuideContentRules {
         }
         ids.addAll(icons(content));
         ids.addAll(pictures(content));
+        ids.addAll(reliefPictures(content));
         return ids;
     }
 
@@ -122,11 +154,24 @@ public final class MapGuideContentRules {
         return ids;
     }
 
-    /** Pictures of the places of objects. */
+    /** Pictures of the places of objects, those of either side. */
     public static Set<UUID> pictures(MapGuideContent content) {
         var ids = new LinkedHashSet<UUID>();
-        content.objects().stream().filter(o -> o != null && o.pictureAssetId() != null)
-                .forEach(o -> ids.add(o.pictureAssetId()));
+        content.objects().stream().filter(Objects::nonNull)
+                .flatMap(o -> Stream.of(o.pictureAssetId(), o.redPictureAssetId()).filter(Objects::nonNull))
+                .forEach(ids::add);
+        return ids;
+    }
+
+    /** Pictures of the map in three dimensions: those laid over its ground and the monsters standing on it. */
+    public static Set<UUID> reliefPictures(MapGuideContent content) {
+        var ids = new LinkedHashSet<UUID>();
+        if (content.relief() != null) {
+            content.relief().pictures().stream().filter(Objects::nonNull)
+                    .flatMap(p -> Stream.of(p.assetId(), p.bareAssetId()).filter(Objects::nonNull)).forEach(ids::add);
+            content.relief().figures().stream().filter(f -> f != null && f.assetId() != null)
+                    .forEach(f -> ids.add(f.assetId()));
+        }
         return ids;
     }
 
@@ -175,11 +220,14 @@ public final class MapGuideContentRules {
             }
             timing(checks, at + ".firstSpawn", object.firstSpawn());
             timing(checks, at + ".respawn", object.respawn());
+            timing(checks, at + ".leaves", object.leaves());
             sections(checks, at + ".sections", object.sections());
             if (object.change() != null) {
                 section(checks, at + ".change", object.change());
             }
+            patrol(checks, at + ".patrol", object);
             var keys = spots(checks, at + ".positions", object.positions());
+
             if (object.code() != null) {
                 spots.putIfAbsent(object.code(), keys);
             }
@@ -203,6 +251,41 @@ public final class MapGuideContentRules {
         }
 
         return spots;
+    }
+
+    /** Forms walk the way of their family head, so only a head has one. */
+    private static void patrol(ContentChecks checks, String path, MapObject object) {
+        var patrol = object.patrol();
+        if (patrol == null) {
+            return;
+        }
+        if (object.family() != null) {
+            checks.fail(path, "NOT_ALLOWED", "Give the way to the family head; its forms share it.");
+        }
+        checks.range(path + ".seconds", patrol.seconds(), 0, MAX_SECONDS, true);
+        checks.text(path + ".note", patrol.note(), 300, false);
+        if (patrol.path().size() < 2) {
+            checks.fail(path + ".path", "REQUIRED", "A way needs at least two points.");
+        }
+        steps(checks, path + ".path", patrol.path());
+    }
+
+    /** The way of a patrol: walked from point to point, or leapt where a point says so, but walked somewhere. */
+    private static void steps(ContentChecks checks, String path, List<Step> steps) {
+        points(checks, path, steps.stream().map(step -> step == null ? null : new Point(step.x(), step.y())).toList(),
+                MAX_PATROL_POINTS);
+        boolean walks = false;
+        for (int i = 0; i < steps.size(); i++) {
+            var step = steps.get(i);
+            boolean leaps = step != null && Boolean.TRUE.equals(step.leap());
+            if (i == 0 && leaps) {
+                checks.fail(path + "[0].leap", "NOT_ALLOWED", "The way starts here, so nothing leaps to it.");
+            }
+            walks |= i > 0 && !leaps;
+        }
+        if (steps.size() > 1 && !walks) {
+            checks.fail(path, "REQUIRED", "The monster must walk between two points at least.");
+        }
     }
 
     /** Places of one object: a stable key for each when there are several, so references can name one of them. */
@@ -303,6 +386,7 @@ public final class MapGuideContentRules {
                 previous = moment.seconds();
             }
             checks.text(at + ".phase", moment.phase(), 40, false);
+            checks.text(at + ".notice", moment.notice(), 160, false);
             checks.size(at + ".callouts", moment.callouts(), 8);
             for (int c = 0; c < moment.callouts().size(); c++) {
                 var callout = moment.callouts().get(c);
@@ -339,6 +423,82 @@ public final class MapGuideContentRules {
             }
             checks.oneOf(at + ".kind", shape.kind(), TERRAIN_KINDS, true);
             points(checks, at + ".outline", shape.outline(), MAX_TERRAIN_OUTLINE);
+        }
+    }
+
+    private static void relief(ContentChecks checks, Relief relief, Set<String> objects) {
+        if (relief == null) {
+            return;
+        }
+        if (relief.pictures().isEmpty()) {
+            checks.fail("relief.pictures", "REQUIRED", "Give at least one picture.");
+        }
+        checks.size("relief.pictures", relief.pictures(), 2);
+        for (int i = 0; i < relief.pictures().size(); i++) {
+            var picture = relief.pictures().get(i);
+            String at = "relief.pictures[" + i + "]";
+            if (picture == null) {
+                checks.fail(at, "REQUIRED", "A picture entry is required.");
+                continue;
+            }
+            if (picture.camera().size() != CAMERA_VALUES || picture.camera().stream().anyMatch(v -> !finite(v))) {
+                checks.fail(at + ".camera", "INVALID_VALUE", "Give the camera as " + CAMERA_VALUES + " numbers.");
+            }
+        }
+        figures(checks, relief.figures(), objects);
+        between(checks, "relief.margin", relief.margin(), 0, 20);
+        between(checks, "relief.low", relief.low(), -20, 40);
+        between(checks, "relief.high", relief.high(), -20, 40);
+        if (finite(relief.low()) && finite(relief.high()) && relief.low() >= relief.high()) {
+            checks.fail("relief.high", "OUT_OF_ORDER", "The highest point must be above the lowest.");
+        }
+        checks.range("relief.size", relief.size(), 2, MAX_RELIEF_SIZE, true);
+        if (relief.size() != null && relief.size() <= MAX_RELIEF_SIZE
+                && byteCount(relief.heights()) != relief.size() * relief.size()) {
+            checks.fail("relief.heights", "INVALID_VALUE", "Give one height for every point of the grid.");
+        }
+    }
+
+    private static void figures(ContentChecks checks, List<ReliefFigure> figures, Set<String> objects) {
+        checks.size("relief.figures", figures, MAX_RELIEF_FIGURES);
+        var shown = new HashSet<String>();
+        for (int i = 0; i < figures.size(); i++) {
+            var figure = figures.get(i);
+            String at = "relief.figures[" + i + "]";
+            if (figure == null) {
+                checks.fail(at, "REQUIRED", "A figure entry is required.");
+                continue;
+            }
+            if (figure.objectCode() == null || !objects.contains(figure.objectCode())) {
+                checks.fail(at + ".objectCode", "UNKNOWN_REFERENCE", "No object has this code.");
+            } else if (!shown.add(figure.objectCode() + " " + figure.side())) {
+                checks.fail(at + ".objectCode", "DUPLICATE_REFERENCE", "The object has a figure already.");
+            }
+            checks.oneOf(at + ".side", figure.side(), SIDES, false);
+            between(checks, at + ".width", figure.width(), 0, 40);
+            between(checks, at + ".footX", figure.footX(), 0, 1);
+            between(checks, at + ".footY", figure.footY(), 0, 1);
+        }
+    }
+
+    private static void between(ContentChecks checks, String path, Double value, int min, int max) {
+        if (value == null) {
+            checks.fail(path, "REQUIRED", "A value is required.");
+        } else if (!finite(value) || value < min || value > max) {
+            checks.fail(path, "OUT_OF_RANGE", "Use a value from " + min + " to " + max + ".");
+        }
+    }
+
+    private static boolean finite(Double value) {
+        return value != null && Double.isFinite(value);
+    }
+
+    /** How many bytes a base64 text holds, or -1 when it is not one. */
+    private static int byteCount(String text) {
+        try {
+            return text == null ? -1 : Base64.getDecoder().decode(text).length;
+        } catch (IllegalArgumentException notBase64) {
+            return -1;
         }
     }
 

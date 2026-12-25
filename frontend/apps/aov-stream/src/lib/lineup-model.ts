@@ -28,27 +28,43 @@ export function rosterLineup(roster: ProfileMember[]): LineupSeat[] | null {
   return seats.length >= DRAWN ? inLaneOrder(seats) : null
 }
 
+/** The starters a team registered for a competition, lane by lane. */
+function registeredSeats({ content: { rosters, players } }: CompetitionView, teamId: string): LineupSeat[] {
+  const seats = rosters.flatMap((row): LineupSeat[] => {
+    const name = players[row.playerId]?.nickname
+    if (row.teamId !== teamId || row.status !== "ACTIVE" || !row.lane || !name) return []
+    const { playerId, lane, captain } = row
+    return [{ key: playerId, name, lane, captain: captain === true, to: `/players/${playerId}` }]
+  })
+  return inLaneOrder(seats)
+}
+
 export type CompetitionLineup = { view: CompetitionView; seats: LineupSeat[] }
 
 /** The starters a team registered in the newest of its competitions that lists them, lane by lane. */
 export function competitionLineup(views: CompetitionView[], teamId: string): CompetitionLineup | null {
   for (const view of views) {
-    const { rosters, players } = view.content
-    const seats = rosters.flatMap((row): LineupSeat[] =>
-      row.teamId === teamId && row.status === "ACTIVE" && row.lane
-        ? [
-            {
-              key: row.playerId,
-              name: players[row.playerId]?.nickname ?? "",
-              lane: row.lane,
-              captain: row.captain === true,
-              to: `/players/${row.playerId}`,
-            },
-          ]
-        : [],
-    )
-    if (seats.filter((seat) => seat.name).length >= DRAWN)
-      return { view, seats: inLaneOrder(seats.filter((seat) => seat.name)) }
+    const seats = registeredSeats(view, teamId)
+    if (seats.length >= DRAWN) return { view, seats }
   }
   return null
+}
+
+/**
+ * The starters a player was registered with for a competition, lane by lane, without the player; none for a player who
+ * left the team before it was over.
+ */
+export function teammates(view: CompetitionView, teamId: string, playerId: string): LineupSeat[] {
+  const own = view.content.rosters.find((row) => row.teamId === teamId && row.playerId === playerId)
+  if (!own || own.status === "INACTIVE") return []
+  return registeredSeats(view, teamId).filter((seat) => seat.key !== playerId)
+}
+
+/** A roster older than this, in days, says who used to play together, not who does. */
+const CURRENT = 365
+
+/** Whether a competition is recent enough for its rosters to be the teams of today. */
+export function isRecentRoster({ content: { tournament } }: CompetitionView, now: number) {
+  const last = Date.parse(tournament.endsOn || tournament.startsOn || "")
+  return Number.isNaN(last) ? tournament.year === new Date(now).getUTCFullYear() : now - last < CURRENT * 86_400_000
 }

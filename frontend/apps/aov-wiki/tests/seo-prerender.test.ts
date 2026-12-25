@@ -6,6 +6,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { test, type TestContext } from "node:test"
 import { ReleasedWithoutPages, runPrerenderJob } from "../scripts/prerender-job.mts"
+import { OFFICIAL_LINKS_STATUS } from "../src/lib/official-links.ts"
 import { BUNDLE_KEEP_MS, PUBLISHED_BUNDLE, pagesLast, publishSite } from "../scripts/publish-site.mts"
 import { prerender } from "../scripts/prerender.mts"
 import { headTags, renderRobots } from "../src/lib/seo/head-tags.ts"
@@ -20,7 +21,8 @@ import {
   type PublishedCatalog,
   type PublishedEntry,
 } from "../src/lib/seo/static-pages.ts"
-import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
+import { WIKI_LOCALES, wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
+import { NOTE_DOMAINS } from "../src/lib/seo/patch-notes.ts"
 
 const SITE = "https://wiki.example.test"
 const TEMPLATE = `<!doctype html>
@@ -230,6 +232,7 @@ const pageAt = (pagePath: string) => pages.find((page) => page.path === pagePath
 test("every public page exists in each language with one title and description of its own", () => {
   for (const expected of [
     "/vi/",
+    "/vi/link-chinh-thuc",
     "/vi/lien-he",
     "/vi/tuong",
     "/vi/tuong/airi",
@@ -253,6 +256,7 @@ test("every public page exists in each language with one title and description o
     "/vi/che-do/co-lien-quan",
     "/vi/che-do/dau-truong-ulti",
     "/en/",
+    "/en/official-links",
     "/en/contact",
     "/en/hero/airi",
     "/en/armory/items/cloak",
@@ -639,6 +643,18 @@ const PUBLIC_API: Record<string, unknown> = {
       totalElements: 1,
     },
   },
+  "/hero-names": {
+    region: "VN",
+    heroes: [
+      {
+        heroId: "hero-1",
+        names: [
+          { locale: "vi-VN", name: "Airi", aliases: ["Kiếm nữ"] },
+          { locale: "zh-TW", name: "愛里", aliases: [] },
+        ],
+      },
+    ],
+  },
   "/builds": {
     sources: [
       {
@@ -727,7 +743,10 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   await prerender({ distDir, siteUrl: SITE, apiBase: api.url })
 
   const hero = await readFile(path.join(distDir, "vi", "tuong", "airi", "index.html"), "utf8")
-  assert.match(hero, /<title>Airi Liên Quân: lên đồ, bảng ngọc, kỹ năng \| AOV WiKi<\/title>/)
+  assert.match(hero, /<title>Airi \(Kiếm nữ\) Liên Quân: lên đồ, bảng ngọc, kỹ năng \| AOV WiKi<\/title>/)
+  assert.ok(hero.includes('<p>Tên gọi khác: Kiếm nữ. Đài Loan: <span lang="zh-TW">愛里</span>.</p>'))
+  const english = await readFile(path.join(distDir, "en", "hero", "airi", "index.html"), "utf8")
+  assert.ok(english.includes('<p>Taiwan: <span lang="zh-TW">愛里</span>.</p>'))
   assert.match(hero, /property="og:image" content="https:\/\/cdn\.test\/airi\.jpg"/)
 
   const home = await readFile(path.join(distDir, "vi", "index.html"), "utf8")
@@ -736,6 +755,21 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   assert.ok(await exists(path.join(distDir, "en", "armory", "items", "cloak", "index.html")))
   // A retired talent stays readable, and appears once even when both lists return it.
   assert.ok(await exists(path.join(distDir, "vi", "kho", "phu-tro", "cam-tru", "index.html")))
+  // A language with no slugs of its own has the English addresses under its prefix, and stays out of search results
+  // until its own text is there (ADR-084).
+  const taiwanese = await readFile(path.join(distDir, "zh-tw", "hero", "airi", "index.html"), "utf8")
+  assert.match(taiwanese, /<html lang="zh-TW"/)
+  assert.match(taiwanese, /name="robots" content="noindex/)
+  assert.doesNotMatch(english, /hreflang="zh-Hant"/)
+  for (const [folder, lang] of [
+    ["th-th", "th-TH"],
+    ["id-id", "id-ID"],
+  ] as const)
+    assert.ok(
+      (await readFile(path.join(distDir, folder, "hero", "airi", "index.html"), "utf8")).includes(
+        `<html lang="${lang}"`,
+      ),
+    )
   // The addresses from before the languages lead on, the home page among them.
   assert.match(await readFile(path.join(distDir, "index.html"), "utf8"), /address-redirect\.js/)
   assert.match(await readFile(path.join(distDir, "hero", "airi", "index.html"), "utf8"), /address-redirect\.js/)
@@ -746,11 +780,11 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
 
   assert.ok(api.requests.every((url) => url.startsWith("/api/wiki/v1/") && !url.includes("/admin/")))
   // Game modes and the slug index have no region or language variant, and their endpoints accept no scope; builds and
-  // the marks of changed patches vary by market only.
+  // the heroes' names and the marks of changed patches vary by market only.
   const scoped = api.requests.filter(
-    (url) => !/^\/api\/wiki\/v1\/(game-modes|builds|slugs|patches\/changed-variants)\b/.test(url),
+    (url) => !/^\/api\/wiki\/v1\/(game-modes|builds|hero-names|slugs|patches\/changed-variants)\b/.test(url),
   )
-  assert.ok(scoped.every((url) => url.includes("region=VN") && /locale=(vi-VN|en-US)/.test(url)))
+  assert.ok(scoped.every((url) => url.includes("region=VN") && /locale=(vi-VN|en-US|zh-TW|th-TH|id-ID)/.test(url)))
   assert.ok(scoped.some((url) => url.includes("locale=en-US")))
   assert.ok(api.requests.includes("/api/wiki/v1/game-modes"))
   assert.ok(api.requests.includes("/api/wiki/v1/slugs"))
@@ -858,7 +892,7 @@ test("patch notes are read for the newest indexed patches only, and only in the 
   assert.ok(!notes.some((url) => /domain=(ENCHANTMENT|ARCANA|SPELL)/.test(url)))
   // The test server is read in each language, every domain of its patch.
   const testServer = api.requests.filter((url) => url.startsWith("/api/wiki/v1/patches/test-server/"))
-  assert.equal(testServer.length, 10)
+  assert.equal(testServer.length, NOTE_DOMAINS.length * WIKI_LOCALES.length)
 
   const newest = await readFile(path.join(distDir, "vi", "cap-nhat", "p-32", "index.html"), "utf8")
   assert.match(newest, /<title>Bản 32 \(01\/11\/2026\) — Liên Quân Mobile \| AOV WiKi<\/title>/)
@@ -1240,4 +1274,13 @@ test("publishing again touches nothing that did not change and leaves no tempora
 
   assert.equal((await stat(path.join(siteDir, "200.html"))).mtimeMs, before.mtimeMs)
   assert.deepEqual((await readdir(siteDir)).sort(), [PUBLISHED_BUNDLE, "200.html"].sort())
+})
+
+test("a publish leaves what the daily check of the official links wrote", async (t) => {
+  const distDir = await builtSite(t)
+  const siteDir = await liveSite(t, { [OFFICIAL_LINKS_STATUS]: "{}" })
+
+  await publishSite(distDir, siteDir)
+
+  assert.equal(await exists(path.join(siteDir, OFFICIAL_LINKS_STATUS)), true)
 })

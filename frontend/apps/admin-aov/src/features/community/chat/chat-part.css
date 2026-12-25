@@ -1,0 +1,76 @@
+.cht-open {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 0.5rem;
+}
+
+.cht-picture {
+  flex: none;
+  width: 5rem;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-sunken);
+  object-fit: cover;
+}
+
+.cht-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--aov-live);
+}
+
+.cht-room {
+  max-width: 52rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.cht-room > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.cht-message {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  border-bottom: 1px solid var(--border);
+  padding-block: 0.625rem;
+}
+
+.cht-message > button {
+  color: var(--muted-foreground);
+}
+
+.cht-message > button:hover {
+  color: var(--foreground);
+}
+
+.cht-writer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.625rem;
+}
+
+.cht-muted {
+  color: var(--aov-warning);
+}
+
+.cht-text {
+  overflow-wrap: anywhere;
+}
+
+.cht-message[data-hidden] .cht-text {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+}
+
+@media (max-width: 899.98px) {
+  .cht-room {
+    padding: 1rem;
+  }
+}

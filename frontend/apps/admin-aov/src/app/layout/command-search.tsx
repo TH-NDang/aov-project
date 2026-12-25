@@ -4,7 +4,7 @@ import { useHotkeys } from "../hotkeys"
 
 const CommandSearchContext = createContext<{ open: () => void }>({ open: () => {} })
 
-/** One search for the whole Admin: Ctrl K anywhere, or the search button on the rail and in the phone header. */
+/** One search for the whole Admin: Ctrl K anywhere, or the search button of the menu and in the phone header. */
 export function CommandSearchProvider({ children }: { children: ReactNode }) {
   const { enabled } = useHotkeys()
   const [open, setOpen] = useState(false)

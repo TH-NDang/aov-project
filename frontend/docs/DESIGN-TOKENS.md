@@ -9,6 +9,11 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 
 - Mỗi màu dùng `light-dark()`, nên tự theo `color-scheme` mà từng app đang đặt: Wiki luôn tối, Stream và Admin theo lựa
   chọn của người xem hoặc hệ thống. Không viết lại bảng màu cho chế độ tối.
+- Tiện ích hoặc trình duyệt tự làm tối trang tô lại nền sáng theo cách riêng, làm mất đường kẻ, nền nút và màu logo.
+  Khi giao diện sáng mà chữ của trang bị đổi thành sáng, Stream và Admin tự chuyển sang giao diện tối của mình
+  (`@aov/ui/lib/forced-dark`), không cần biết tiện ích nào, rồi đặt thẻ `darkreader-lock` để Dark Reader đứng ngoài;
+  sau đó nút đổi giao diện của trang quyết định. Wiki luôn tối nên có sẵn thẻ này trong `index.html`. Không chỉnh từng
+  màu cho hợp một tiện ích.
 - Màu nhấn là `--aov-accent`: vàng trên Wiki và Admin; Stream dùng oải hương dịu của lông cú (xanh tím đậm ở giao diện
   sáng); vàng mắt cú chỉ còn trong logo. Mỗi màn hình chỉ nên có một nút chính dùng màu này; trên Stream nút chính là
   màu mực (`--hub-action`), xem bên dưới.
@@ -131,7 +136,8 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   bằng vàng trong game. Mọi thứ khác là xám: liên kết và nút chữ dùng chữ sáng (`--aov-text`, gạch chân khi rê chuột),
   biểu tượng nhỏ `--aov-muted`, nhãn `--aov-text-soft`, số liệu `--aov-text`, vòng focus `--wiki-edge-bright`. Không có
   quầng sáng, vệt sáng mờ hay nền loang vàng; tia lửa bay trên ảnh tướng đã bỏ. Màu là dữ liệu game vẫn giữ màu riêng
-  (loại thay đổi, nhóm đặc tính, phe, màu đá, nền bản đồ); loại "mới" của bản cập nhật nay là chữ sáng chứ không vàng.
+  (loại thay đổi, phe, màu đá, nền bản đồ); loại "mới" của bản cập nhật nay là chữ sáng chứ không vàng. Icon của
+  đặc tính không có màu riêng (chủ dự án, 22/12/2026).
 - Ngoại lệ của Wiki (quyết định của chủ dự án, 26/11/2026, làm đơn giản ngày 19/12/2026): Wiki dùng khung vát góc kiểu
   game (`apps/aov-wiki/src/styles/game-frame.css`, component `GameFrame`), nhưng từ 19/12/2026 khung chỉ còn hình vát góc,
   một đường viền xám mảnh 1px và nền phẳng: không còn đường viền trong thứ hai, viên đá giữa cạnh, vành chuyển màu hay
@@ -182,13 +188,13 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 Mục điều hướng của Wiki, Admin và Stream, các danh mục trong bảng thuật ngữ Admin và loại trang hồ sơ dùng icon khối đơn
 sắc của Game Icons (game-icons.net, giấy phép CC BY 3.0), qua `GameIcon` và `gameIcon(name)` trong
 `packages/ui/src/components/game-icons.tsx`. File đó chỉ chép đúng các hình đang dùng, không cài cả bộ; thêm hình thì
-chép đường vẽ của nó từ cùng bộ theo tên trên game-icons.net. Mười mục của Wiki: Trang chủ `family-house`, Tướng
+chép đường vẽ của nó từ cùng bộ theo tên trên game-icons.net. Các mục của Wiki (`SECTION_ICONS` trong `wiki-icon.tsx`) như Trang chủ `family-house`, Tướng
 `samurai-helmet`, Trang phục `robe`, Trang bị `battle-gear`, Phù hiệu `winged-emblem`, Bảng ngọc `gem-pendant`, Phụ trợ
-`magic-swirl`, Chế độ chơi `gamepad`, Ghi chú cập nhật `tied-scroll`, Thuật ngữ `spell-book`; chúng hiện ở sidebar, mục
+`magic-swirl`, Chế độ chơi `gamepad`, Ghi chú cập nhật `tied-scroll`, Thuật ngữ `spell-book`, Link chính thức `wax-seal`; chúng hiện ở sidebar, mục
 lục của điện thoại, bảng tìm kiếm và ô mục trên trang chủ qua `WikiIcon`. Admin (`NAV_ICONS` trong
 `apps/admin-aov/src/app/aov-nav-icon.tsx`) dùng cùng hình cho các mục trùng với Wiki, các mục riêng của Admin có hình
 riêng trong cùng bộ. Hai mục chính của Stream (`stream-shell.tsx`): Bảng tin `newspaper`, Giải đấu `trophy-cup`. Loại trang
-hồ sơ, ở danh bạ Admin: Hệ thống giải `laurels`, Tổ chức `castle`, Đội `meeple-group`,
+hồ sơ, ở Đội và tuyển thủ của Admin: Hệ thống giải `laurels`, Tổ chức `castle`, Đội `meeple-group`,
 Tuyển thủ `swordman`, Ban huấn luyện `teacher`. Hình lấy màu chữ (`currentColor`). Chân trang Wiki, chân trang Stream và
 menu tài khoản của Admin (trên điện thoại là tấm Hệ thống) ghi công Game Icons theo giấy phép; giữ các dòng đó khi còn
 dùng bộ này.
@@ -222,14 +228,25 @@ Tên symbol giữ nguyên, nên chỉ số của tướng, đánh giá tướng 
 đừng vẽ thêm bản có màu. `termIcon(term)` chọn hình cho một thuật ngữ: hình đã chọn lưu dạng `glyph:<tên>` trong trường
 `icon`, không chọn thì theo mặc định của thuật ngữ đó.
 
+Đặc tính của tướng (Lướt, Hồi máu, Khống chế cứng…) mỗi cái một hình riêng trong `heroTraitIcons`
+(`packages/ui/src/components/hero-trait-icons.tsx`), dùng ở Wiki và Admin. Đặc tính trùng với một thuật ngữ hay chỉ số thì
+lấy đúng hình của nó (sát thương chuẩn, hồi máu, hút máu, lá chắn, choáng, kháng hiệu ứng); không đặc tính nào mượn hình
+của một chỉ số nghĩa khác, như giáp cho hồi máu hay tốc chạy cho lướt (chủ dự án, 22/12/2026). Các hình còn lại nằm trong
+sprite `packages/ui/src/assets/trait-art.svg`, chép từ Game Icons theo tên; bốn hình ghép từ bộ đó (`over-wall`,
+`team-heal`, `team-shield`, `team-boost`) và `no-mana` tự vẽ. `heroTraitGroupIcons` chỉ còn cho tiêu đề nhóm ở Admin.
+
 Loại thay đổi của một phiên bản dùng chung `changeKindIcons` (`packages/ui/src/components/change-kind-icons.tsx`) ở Wiki
 và Admin: icon nét của Lucide, riêng "mới" là ngôi sao rơi `falling-star` của Game Icons. Tăng sức mạnh `TrendingUp`,
 giảm `TrendingDown`, điều chỉnh `SlidersVertical`, cân bằng `Scale`, làm lại `Hammer`, sửa lỗi `BugOff`, gỡ bỏ `Minus`;
 Admin thêm `PencilLine` cho chỉnh sửa và `Database` cho lần nhập dữ liệu. Wiki đặt dấu trong một vòng tròn nền nhạt cùng
 màu (`ChangeKindMark` trong `apps/aov-wiki/src/components/change-tag.tsx`): đỏ cho tăng, xanh lá cho giảm, cam cho làm
 lại, vàng cho mới (Wiki từ 19/12/2026: chữ sáng, vì vàng chỉ dành cho thứ đang chọn), xanh dương cho điều chỉnh, đỏ cho gỡ bỏ. Icon lấy cỡ tròn số điểm ảnh để nét không nhòe. `ChangeTag`
-đặt dấu đó trước một chữ ngắn người chơi dùng (Buff, Nerf, Tweak, Fix, Rework, New), `ChangeTally` ghi nhiều loại kèm số
-lượng. Màu theo `patchChangeTone` trong `lib/change-kinds.ts`.
+đặt dấu đó trước một chữ ngắn theo ngôn ngữ người đọc (từ 22/12/2026), không lẫn hai thứ tiếng trên một trang: tiếng Việt
+là tên loại theo bảng thuật ngữ (Mới, Làm lại, Cân bằng, Điều chỉnh, Sửa lỗi, Đã gỡ), riêng tăng và giảm sức mạnh rút
+thành Tăng, Giảm; tiếng Anh là chữ người chơi dùng (New, Rework, Buff, Nerf, Balance, Tweak, Fix, Removed). Chữ và
+lời giải thích nằm ở `apps/aov-wiki/src/lib/change-short-word.ts`. Rê chuột lên nhãn hiện tên đầy đủ và một câu nói
+nghĩa. `ChangeTally` ghi nhiều loại kèm số lượng; ở tiêu đề dải thay đổi (trên điện thoại là dòng ngay trên dải) nó là
+một nút có dấu (i), bấm vào hiện nghĩa của mọi nhãn trong đó. Màu theo `patchChangeTone` trong `lib/change-kinds.ts`.
 
 Ảnh của trang bị, phù hiệu, ngọc và phụ trợ luôn nằm trong ổ của loại đó, `GearFrame`
 (`@aov/ui/components/gear-frame`, `GearReferenceIcon` cho một tham chiếu), ở cả Wiki, Stream và Admin: trang bị là ô
@@ -241,7 +258,7 @@ chọn viền vàng và không có quầng sáng; Stream và Admin giữ viền 
 của loại, nên ảnh lưu kèm nền (phụ trợ trên nền trắng hay khung vuông tối) không lộ góc. Ô trống là ổ viền xám (`empty`),
 ô đang chọn sáng viền (`lit`). Nơi dùng chỉ đặt cỡ; đừng vẽ thêm viền, nền hay bo góc quanh ảnh.
 
-Nhóm trang bị trong cửa hàng, khi nhóm chưa có ảnh tải lên, dùng icon nét của Lucide tô theo màu riêng của nhóm (token trạng thái), qua `ItemCategoryArtwork`.
+Nhóm trang bị trong cửa hàng, khi nhóm chưa có ảnh tải lên, dùng icon nét của Lucide tô theo màu riêng của nhóm (token trạng thái), qua `ItemCategoryArtwork`. Admin vẽ icon này theo màu chữ bên cạnh (`plain`), không dùng màu nhóm (chủ dự án, 23/12/2026).
 
 Chỉ số của trang bị (bộ lọc, thẻ và hàng trang bị) dùng một bộ icon nét Lucide riêng, `ItemStatIcon` trong `components/warehouse/item-stat-icons.tsx`, theo nhóm chỉ số của `ITEM_STAT_FILTERS`; màu của mỗi nhóm do trang đặt qua `data-stat`.
 
@@ -252,12 +269,11 @@ Trạng thái trống và không tìm thấy dùng linh vật kèm một câu n�
 
 ## Admin
 
-Điều hướng nằm trong `src/app/layout/nav/`, khu vực và trang khai báo ở `NAV_AREAS` trong `src/app/nav.ts`. Thanh biểu
-tượng bên trái và thanh dưới trên điện thoại theo theme qua các biến `--adm-rail-*`: ở giao diện tối là màu đêm và viền
-vàng của Wiki (`--aov-wiki-*`), như cột menu trong game; ở giao diện sáng là nền của danh sách trang bên cạnh
-(`--aov-surface`) và màu nhấn (`--aov-accent*`), dấu AOV nằm trên ô màu đêm như ở thanh trên của điện thoại. Khu vực
-của trang đang đọc có ổ biểu tượng viền vàng. Danh sách trang và tấm trượt trên điện thoại theo theme (`--sidebar*`,
-`--aov-accent*`). Kiểu dáng ở `admin-nav.css`, class có tiền tố `adm-`.
+Điều hướng nằm trong `src/app/layout/nav/`, trang và thẻ khai báo ở `NAV_GROUPS` trong `src/app/nav.ts`. Menu bên trái,
+thanh đáy và tấm trượt trên điện thoại theo theme (`--sidebar*`, `--aov-accent*`): trang đang đọc có nền nhấn nhạt và
+biểu tượng màu nhấn, không viền. Dấu AOV vẽ cho nền đêm nên mang theo ô màu đêm ở cả hai theme. Kiểu dáng của menu ở
+`side-menu.css` (class `sdm-`), của thanh đáy và tấm trượt ở `admin-nav.css` (class `adm-`), của hàng thẻ trong trang ở
+`components/page-tabs.css` (class `ptb-`).
 
 ## Trang đăng nhập
 

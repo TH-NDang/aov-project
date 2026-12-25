@@ -1,0 +1,84 @@
+/* What a page or a run of a career won, counted by medal. */
+.pf-medals {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+.pf-medals > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.pf-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 36px;
+  margin: 0;
+}
+.pf-tally > div {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+}
+.pf-tally dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.pf-tally dt {
+  color: var(--hub-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.pf-tally-award {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--hub-surface);
+  color: var(--hub-text-soft);
+}
+@media (max-width: 899.98px) {
+  /* A phone puts the words under each number, so the whole tally stays on one line. */
+  .pf-tally {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 8px;
+  }
+  .pf-tally > div {
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: 2px;
+  }
+  .pf-tally dd {
+    gap: 6px;
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .pf-tally-award {
+    width: 30px;
+    height: 30px;
+  }
+  .pf-tally dt {
+    font-size: 12px;
+    line-height: 16px;
+  }
+}

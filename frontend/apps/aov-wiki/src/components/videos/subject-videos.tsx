@@ -21,6 +21,8 @@ import {
   type VideoPurpose,
   type VideoSubjectKind,
 } from "./video-model"
+import { OutdatedMark, OutdatedNotice } from "./outdated-mark"
+import { useOutdatedVideos } from "./use-outdated-videos"
 import { canPlayHere, VideoThumbnail } from "./video-player"
 import { VideoTheater } from "./video-theater"
 import "./subject-videos.css"
@@ -29,8 +31,11 @@ import "./subject-videos.css"
 function useVersionedVideos(videos: readonly PublicVideo[] | undefined, selectedId?: string | null) {
   const scope = useWikiContext()
   const options = scope.options
+  const testBuild = scope.shownPatch?.onTest ? scope.shownPatch : undefined
   return useMemo(() => {
     const timeline = orderedPatches(options?.patches ?? [], options?.seasons ?? [])
+    // A patch on the test server comes after everything that is out.
+    if (testBuild) timeline.push(testBuild)
     const selected = selectedId || scope.patchVariantId || options?.patches.find((patch) => patch.isCurrent)?.id
     return {
       videos: videosAtVersion(videos ?? [], timeline, selected),
@@ -39,7 +44,7 @@ function useVersionedVideos(videos: readonly PublicVideo[] | undefined, selected
         return patch && <PatchName patch={patch} />
       },
     }
-  }, [options, scope.patchVariantId, selectedId, videos])
+  }, [options, testBuild, scope.patchVariantId, selectedId, videos])
 }
 
 /** Which videos play in turn when a shortcut on the page opens one, whatever the gallery's own filter shows. */
@@ -96,11 +101,13 @@ function videoColumns(count: number) {
 function VideoCard({
   video,
   patchName,
+  outdated,
   showPurpose,
   onOpen,
 }: {
   video: PublicVideo
   patchName?: ReactNode
+  outdated: boolean
   showPurpose: boolean
   onOpen: () => void
 }) {
@@ -112,6 +119,7 @@ function VideoCard({
       <VideoThumbnail video={video} />
       <span className="wiki-video-title">{video.title}</span>
       <span className="wiki-video-meta">
+        {outdated && <OutdatedMark />}
         {showPurpose && <span>{purposeLabel(video.purpose, locale)}</span>}
         {patchName && (
           <span className="wiki-video-patch">
@@ -156,6 +164,7 @@ export function VideoGallery({
   videos,
   heading,
   patchName,
+  outdated,
   limit: wideLimit = 6,
   filters = true,
   headingLevel = 2,
@@ -166,6 +175,8 @@ export function VideoGallery({
   videos: readonly PublicVideo[]
   heading: string
   patchName?: (video: PublicVideo) => ReactNode
+  /** Why a video shows its hero as it no longer is; null for one that still holds. */
+  outdated?: (video: PublicVideo) => string | null
   limit?: number
   filters?: boolean
   headingLevel?: 2 | 3
@@ -226,6 +237,7 @@ export function VideoGallery({
             key={video.id}
             video={video}
             patchName={patchName?.(video)}
+            outdated={!!outdated?.(video)}
             showPurpose={purposes.length > 1}
             onOpen={() => videoParam.open(video)}
           />
@@ -247,6 +259,7 @@ export function VideoGallery({
         playlist={playlist}
         heading={filtered && listed ? purposeLabel(listed, locale) : heading}
         patchName={patchName}
+        outdated={outdated}
         onSelect={videoParam.select}
         onClose={videoParam.close}
       />
@@ -295,13 +308,23 @@ export function useSkinVideos(skin: { heroId: string; skinKey: string } | null) 
     ...subjectVideosQuery("SKIN", skin?.heroId ?? "", skin?.skinKey),
     enabled: !!skin,
   })
-  const { videos } = useVersionedVideos(query.data)
+  const { videos: versioned } = useVersionedVideos(query.data)
+  // The hero's record is only read for a skin that has a video to judge.
+  const { skin: outdated } = useOutdatedVideos(skin && versioned.length ? skin.heroId : null)
+  // A video that still shows the skin right plays first; an old one stays for when there is nothing newer.
+  const videos = useMemo(
+    () => [...versioned.filter((video) => !outdated(video)), ...versioned.filter(outdated)],
+    [versioned, outdated],
+  )
   const current = skin ? `${skin.heroId}:${skin.skinKey}` : ""
   const [choice, setChoice] = useState<{ skin: string; video: string } | null>(null)
+  // Moving to another skin drops the choice, so coming back to this one shows its picture again.
+  if (choice && choice.skin !== current) setChoice(null)
   const playing = choice?.skin === current ? (videos.find((video) => video.id === choice.video) ?? null) : null
   const { next } = neighbours(videos.filter(canPlayHere), playing?.id)
   return {
     videos,
+    outdated,
     playing,
     play: (video: PublicVideo) => setChoice({ skin: current, video: video.id }),
     stop: () => setChoice(null),
@@ -312,11 +335,14 @@ export function useSkinVideos(skin: { heroId: string; skinKey: string } | null) 
 
 export function SkinVideoList({
   videos,
+  outdated,
   playing,
   onPlay,
   onStop,
 }: {
   videos: readonly PublicVideo[]
+  /** Why a video may no longer show the skin right; null for one that still holds. */
+  outdated: (video: PublicVideo) => string | null
   playing: PublicVideo | null
   onPlay: (video: PublicVideo) => void
   onStop: () => void
@@ -324,11 +350,18 @@ export function SkinVideoList({
   const { locale } = useWikiContext()
   const text = useWikiText()
   if (!videos.length) return null
+  const reasons = videos.map(outdated).filter(Boolean)
   return (
     <section className="wiki-skin-videos" aria-label={text("Video trang phục", "Skin videos")}>
       <h3>
         {text("Video trang phục", "Skin videos")} <span>{videos.length}</span>
       </h3>
+      {reasons[0] && (
+        <OutdatedNotice
+          reason={reasons[0]}
+          count={reasons.length < videos.length && `${reasons.length}/${videos.length} video`}
+        />
+      )}
       <ul>
         {videos.map((video) => {
           const active = playing?.id === video.id
@@ -339,6 +372,7 @@ export function SkinVideoList({
                 <span className="wiki-video-title">{video.title}</span>
                 <span className="wiki-video-meta">
                   <span>{active ? text("Đang phát", "Playing") : purposeLabel(video.purpose, locale)}</span>
+                  {outdated(video) && <OutdatedMark />}
                   {video.durationSeconds && <span>{formatDuration(video.durationSeconds)}</span>}
                 </span>
               </span>

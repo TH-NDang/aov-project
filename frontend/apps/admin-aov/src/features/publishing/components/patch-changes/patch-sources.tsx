@@ -11,7 +11,9 @@ import {
   DialogTitle,
 } from "@aov/ui/components/dialog"
 import { Input } from "@aov/ui/components/input"
+import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 import { NativeSelect } from "@/components/native-select"
+import { ErrorState } from "@/components/query-state"
 import { backendRequest } from "@/app/auth/session"
 import { errorMessage } from "@/lib/api/errors"
 import { randomId } from "@/lib/random-id"
@@ -39,60 +41,82 @@ export function usePatchSources(variantId: string) {
   })
 }
 
-/** The links to the official notes of a patch: written once here, they are the source of every change from them. */
-export function PatchSourceStrip({ variantId, canEdit }: { variantId: string; canEdit: boolean }) {
+/**
+ * The links to the official notes of a patch: written once here, they are the source of every change from them. The
+ * button opens the links, or the form at once while there are none.
+ */
+export function PatchSourcesButton({ variantId, canEdit }: { variantId: string; canEdit: boolean }) {
   const query = usePatchSources(variantId)
+  const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
-  if (query.isPending) return null
   const sources = query.data ?? []
+  if (query.isPending || (!canEdit && !sources.length)) return null
+  const edit = () => {
+    setOpen(false)
+    setEditing(true)
+  }
   return (
-    <div role="group" aria-label="Nguồn ghi chú cập nhật" className="flex flex-wrap items-center gap-1.5">
-      <span className="type-label mr-1 inline-flex items-center gap-1.5 text-muted-foreground">
-        <Link2 aria-hidden className="size-4" /> Nguồn
-      </span>
-      {query.isError && <span className="type-meta">Không tải được link nguồn.</span>}
-      {sources.map((source) => {
-        const language = sourceLanguage(source.locale)
-        return (
-          <a
-            key={source.url}
-            href={source.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={source.url}
-            className="type-body inline-flex min-h-8 items-center gap-1.5 rounded-full border bg-background px-3 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {source.region && (
-              <span className="type-label text-foreground" title={source.region}>
-                {source.region}
-              </span>
+    <>
+      {sources.length || query.isError ? (
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button type="button" variant="outline">
+              <Link2 aria-hidden /> Nguồn
+              {sources.length > 0 && <span className="text-muted-foreground tabular-nums">{sources.length}</span>}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" aria-label="Link nguồn của patch" className="w-80 max-w-[calc(100vw-2rem)] p-1">
+            {query.isLoadingError ? (
+              <ErrorState className="p-2" error={query.error} onRetry={() => void query.refetch()} />
+            ) : (
+              <SourceLinks sources={sources} />
             )}
-            {source.label}
-            {language && language !== source.label && <span className="text-muted-foreground">({language})</span>}
-            <ExternalLink aria-hidden className="size-3.5 text-muted-foreground" />
-          </a>
-        )
-      })}
-      {!sources.length && !query.isError && !canEdit && <span className="type-meta">Chưa có link nguồn.</span>}
-      {canEdit && (
-        <Button type="button" size="sm" variant="ghost" aria-haspopup="dialog" onClick={() => setEditing(true)}>
-          {sources.length ? (
-            <>
-              <Pencil aria-hidden className="size-4" /> Sửa nguồn
-            </>
-          ) : (
-            <>
-              <Plus aria-hidden className="size-4" /> Thêm link nguồn
-            </>
-          )}
+            {canEdit && !query.isLoadingError && (
+              <Button type="button" variant="ghost" className="mt-1 w-full justify-start" onClick={edit}>
+                <Pencil aria-hidden /> Sửa nguồn
+              </Button>
+            )}
+          </PopoverContent>
+        </Popover>
+      ) : (
+        <Button type="button" variant="outline" aria-haspopup="dialog" onClick={edit}>
+          <Plus aria-hidden /> Thêm link nguồn
         </Button>
       )}
-      <Dialog open={editing} onOpenChange={(open) => !open && setEditing(false)}>
+      <Dialog open={editing} onOpenChange={setEditing}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
           {editing && <PatchSourcesForm variantId={variantId} saved={sources} onClose={() => setEditing(false)} />}
         </DialogContent>
       </Dialog>
-    </div>
+    </>
+  )
+}
+
+function SourceLinks({ sources }: { sources: readonly PatchSource[] }) {
+  return (
+    <ul>
+      {sources.map((source) => {
+        const language = sourceLanguage(source.locale)
+        return (
+          <li key={source.url}>
+            <a
+              href={source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={source.url}
+              className="type-body flex min-h-10 items-center gap-2 rounded-md px-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {source.region && <span className="type-label w-7 shrink-0">{source.region}</span>}
+              <span className="min-w-0 flex-1 break-words">
+                {source.label}
+                {language && language !== source.label && <span className="text-muted-foreground"> ({language})</span>}
+              </span>
+              <ExternalLink aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            </a>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -264,7 +288,7 @@ function PatchSourcesForm({
       {suggestions.length > 0 && (
         <section aria-labelledby="patch-source-suggestions" className="space-y-2">
           <h3 id="patch-source-suggestions" className="type-label text-muted-foreground">
-            Bài gần đây từ Theo dõi cập nhật
+            Bài cập nhật gần đây
           </h3>
           <ul className="divide-y rounded-lg border">
             {suggestions.map((post) => {

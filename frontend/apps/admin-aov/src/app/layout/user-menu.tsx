@@ -79,8 +79,8 @@ export function IconCredit({ className }: { className?: string }) {
   )
 }
 
-/** The account menu at the foot of the rail, opened from the avatar. Phones list the same choices in the system sheet. */
-export function UserMenu() {
+/** The account menu at the foot of the menu. Phones list the same choices under all pages. */
+export function UserMenu({ named }: { named: boolean }) {
   const [hotkeyHelpOpen, setHotkeyHelpOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const navigate = useNavigate()
@@ -91,14 +91,15 @@ export function UserMenu() {
     <>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <button ref={triggerRef} type="button" className="adm-rail-account" aria-label={`Tài khoản: ${displayName}`}>
+          <button ref={triggerRef} type="button" className="sdm-account" aria-label={`Tài khoản: ${displayName}`}>
             <AccountAvatar />
+            {named && <span className="sdm-name">{displayName}</span>}
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           className="w-60 rounded-lg"
-          side="right"
-          align="end"
+          side={named ? "top" : "right"}
+          align={named ? "start" : "end"}
           sideOffset={8}
           onCloseAutoFocus={(event) => {
             if (hotkeyHelpOpen) event.preventDefault()

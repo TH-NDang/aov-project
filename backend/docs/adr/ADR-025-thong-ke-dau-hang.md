@@ -1,6 +1,6 @@
 # ADR-025 — Bản chụp thống kê đấu hạng
 
-**Trạng thái:** Đề xuất, chờ người dùng duyệt  
+**Trạng thái:** Đang dùng; ADR-068 bỏ `COUNTER_1..3` và `hero_value`, cho xác nhận khi còn giá trị thiếu, thêm chuỗi theo thời gian
 **Ngày:** 2026-11-11
 
 ## Bối cảnh
@@ -103,6 +103,11 @@
 `GET/POST /admin/ranking-snapshots`, `GET/DELETE /admin/ranking-snapshots/{id}`,
 `PUT /admin/ranking-snapshots/{id}/heroes/{heroId}/values/{metric}`, `POST /admin/ranking-snapshots/{id}/confirm`.
 Đọc cần `catalog:read`, ghi cần `hero:write`. Chi tiết ở 03.
+
+**Duyệt trên Admin (22/12/2026).** Trang Meta tướng không còn khung duyệt từng giá trị. Biên tập viên gõ thẳng vào bảng và
+lưu nhiều số một lần; mỗi số vẫn là một `PUT`. Gõ số vào một giá trị đang chờ là duyệt giá trị đó (`needsReview: false`),
+xóa trắng một ô là bỏ giá trị (`number: null, needsReview: true`). Việc bỏ giá trị của bản đã xác nhận làm bản đó trở về
+đang duyệt, nên Admin xác nhận lại ngay với `openValues` mới. Giá trị còn trống không chặn việc đưa lên Wiki (ADR-068).
 
 ### So sánh
 

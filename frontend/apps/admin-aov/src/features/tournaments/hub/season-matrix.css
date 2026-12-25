@@ -1,0 +1,243 @@
+.smx {
+  container: smx / inline-size;
+}
+
+.smx-head {
+  display: none;
+}
+
+.smx-row {
+  display: grid;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 0;
+}
+
+.smx-circuit {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  padding-inline: 1.5rem;
+}
+
+.smx-circuit > h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.smx-circuit > img {
+  flex: none;
+  width: 1.25rem;
+  height: auto;
+}
+
+.smx-circuit > :is(.smx-logo, .tournament-registry-logo) {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--aov-radius-control);
+  background: none;
+}
+
+/* Too narrow for a column each: the years of a circuit stand side by side, the latest first, and scroll. */
+.smx-years {
+  display: flex;
+  gap: 0.375rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-inline: 1.5rem;
+  scrollbar-width: none;
+}
+
+/* Two seasons under each other at most, so that one full year does not leave a hole under all the others. */
+.smx-year {
+  display: grid;
+  flex: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(5.5rem, auto);
+  align-content: start;
+  gap: 0.25rem 0.375rem;
+}
+
+.smx-of {
+  grid-row: 1;
+}
+
+.smx-season:nth-child(even) {
+  grid-row: 2;
+}
+
+.smx-season:nth-child(odd) {
+  grid-row: 3;
+}
+
+.smx-season {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  min-width: 0;
+  height: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--aov-radius-control);
+  padding-inline: 0.5rem;
+  background: var(--card);
+  white-space: nowrap;
+}
+
+.smx-season:hover,
+.smx-season[data-state="open"] {
+  border-color: var(--aov-line-strong);
+  background: var(--aov-raised);
+}
+
+.smx-season:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.smx-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.smx-share {
+  flex: none;
+  margin-inline: auto;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.smx-label + .smx-share {
+  margin-right: 0;
+}
+
+.smx-season[data-level="whole"] {
+  border-color: transparent;
+  background: var(--aov-success-soft);
+}
+
+.smx-season[data-level="whole"] > .smx-share {
+  color: var(--aov-success);
+}
+
+.smx-season[data-level="open"] > .smx-share {
+  color: var(--aov-warning);
+}
+
+.smx-season[data-level="none"] {
+  background: none;
+}
+
+.smx-season[data-level="none"] > .smx-share {
+  color: var(--muted-foreground);
+}
+
+.smx-glance {
+  display: grid;
+  gap: 0.75rem;
+  width: 22rem;
+}
+
+@container smx (min-width: 60rem) {
+  .smx-head,
+  .smx-row {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0;
+    padding-inline: 1.5rem;
+  }
+
+  .smx-head {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    grid-template-columns: 12.5rem repeat(var(--years), minmax(0, 1fr));
+    border-bottom: 1px solid var(--border);
+    padding-block: 0.375rem;
+    background: var(--background);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .smx-head > span + span {
+    padding-left: 0.75rem;
+  }
+
+  .smx-row {
+    padding-block: 0.5rem;
+  }
+
+  .smx-circuit {
+    padding: 0 1rem 0 0;
+  }
+
+  .smx-years {
+    display: grid;
+    grid-template-columns: repeat(var(--years), minmax(0, 1fr));
+    gap: 0;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .smx-year {
+    display: flex;
+    flex-direction: column;
+    grid-row: 1;
+    grid-column: var(--column);
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 0.1875rem;
+  }
+
+  .smx-of {
+    display: none;
+  }
+
+  .smx-season {
+    height: 1.875rem;
+    padding-inline: 0.375rem;
+  }
+}
+
+@container smx (min-width: 90rem) {
+  .smx-row {
+    grid-template-columns: 19rem minmax(0, 1fr);
+  }
+
+  .smx-head {
+    grid-template-columns: 19rem repeat(var(--years), minmax(0, 1fr));
+  }
+}
+
+/* A column too narrow for the name of a season beside its share: the name stands above it. */
+@container smx (min-width: 60rem) and (max-width: 71.98rem) {
+  .smx-season:has(> .smx-label) {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    height: 2.625rem;
+    padding-inline: 0.25rem;
+  }
+
+  .smx-label {
+    max-width: 100%;
+  }
+
+  .smx-label + .smx-share {
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .smx-circuit,
+  .smx-years {
+    padding-inline: 1rem;
+  }
+}

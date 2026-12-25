@@ -170,9 +170,8 @@
   .wiki-changes-track::-webkit-scrollbar {
     display: none;
   }
-  /* The link to the notes closes the row, after the last chip. */
-  .wiki-changes-notes {
-    min-height: 40px;
-    margin-left: 8px;
-  }
+}
+/* On a phone the tally of the row's kinds stands over its chips. */
+.wiki-changes-tally {
+  margin: 0 0 8px;
 }

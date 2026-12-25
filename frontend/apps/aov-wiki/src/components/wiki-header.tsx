@@ -23,7 +23,7 @@ import { useAddressSearch, useSearchShortcut } from "./search/search-entry-point
 import { WikiAccountMenu } from "./wiki-account"
 import { WikiUserMenu } from "./wiki-user-menu"
 import { useWikiAccountPreferences } from "../lib/wiki-auth"
-import { WikiPageMenu } from "./wiki-page-menu"
+import { WIKI_LOGO } from "../lib/wiki-logo"
 import { useHeaderTitle } from "./wiki-header-title"
 
 type IconName = "chevron" | "check" | "chevronRight"
@@ -32,7 +32,7 @@ function Icon({ name, className }: { name: IconName; className?: string }) {
   return <WikiIcon name={name} className={cn("size-5 shrink-0", className)} />
 }
 
-const WIKI_LOGO_URL = "/images/mole-logo-v4-160.png"
+const WIKI_LOGO_URL = WIKI_LOGO.small
 const STREAM_URL = publicSiteUrl(import.meta.env.VITE_STREAM_URL, 5174, window.location.origin)
 
 type Section = {
@@ -94,7 +94,7 @@ function SectionSelector() {
         data-product="wiki"
         aria-label={`${t("Chọn ứng dụng", "Choose application")} — ${current.label}`}
       >
-        <PublicAppWordmark product="Wiki" className="wiki-header-wordmark" />
+        <PublicAppWordmark product="wiki" className="wiki-header-wordmark" />
         <span className="public-app-chevron">
           <Icon name="chevron" />
         </span>
@@ -404,17 +404,12 @@ function WikiHeaderCompact({
         // The hero's name stands large on its artwork just below, so the bar leaves the middle to the picture.
         <span />
       ) : (
-        <PublicAppWordmark product="Wiki" size="small" className="wiki-compact-wordmark" />
+        <PublicAppWordmark product="wiki" size="small" className="wiki-compact-wordmark" />
       )}
-      {backTo ? (
-        <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
-          <WikiPageMenu />
-        </nav>
-      ) : (
-        <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
-          <MoreMenu />
-        </nav>
-      )}
+      {/* The share button stands beside the name of what it shares, in the page, so the bar keeps only its menu. */}
+      <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
+        <MoreMenu />
+      </nav>
     </header>
   )
 }

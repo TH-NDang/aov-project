@@ -23,6 +23,15 @@
   background: var(--aov-raised);
   color: var(--aov-text);
 }
+/* In a card's corner the text runs round it, so it takes no line of its own. */
+.wiki-feedback-trigger[data-place="corner"] {
+  float: right;
+  margin: -6px -10px 0 8px;
+}
+/* Beside a section's title it keeps its reach while the head stays as tall as the other sections'. */
+.wiki-feedback-trigger[data-place="head"] {
+  margin-block: -8px;
+}
 /* The close button sits at the dialog's edge, so its focus ring is drawn inside it. */
 .wiki-feedback-close:focus-visible {
   outline-offset: -2px;

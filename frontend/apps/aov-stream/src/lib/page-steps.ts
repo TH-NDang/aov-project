@@ -11,9 +11,9 @@ const OPENS = ["post"]
 
 /**
  * The kind of panel open over the statistics of a competition, or null on the statistics alone and on the other tabs:
- * every hero, one hero, one player, one team, the search of the games, the games a link names or every player named the
- * best of a game. The games of one link are a page apart from those of another, though not from themselves in another
- * order.
+ * every hero, the heroes in tiers, one hero, one player, one team, the search of the games, the games a link names or
+ * every player named the best of a game. The games of one link are a page apart from those of another, though not from
+ * themselves in another order.
  */
 function statsPage(params: URLSearchParams): string | null {
   if (params.get("tab") !== "stats") return null
@@ -27,7 +27,7 @@ function statsPage(params: URLSearchParams): string | null {
       .map(([key, value]) => `${key}=${value}`)
       .sort()
       .join("&")}`
-  return view === "heroes" || view === "games" || view === "mvps" ? view : null
+  return view === "heroes" || view === "tiers" || view === "games" || view === "mvps" ? view : null
 }
 
 /**

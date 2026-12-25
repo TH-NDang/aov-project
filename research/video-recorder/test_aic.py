@@ -234,5 +234,46 @@ class ArcanaTest(unittest.TestCase):
             self.assertEqual(max(scores, key=scores.get), n + 1)
 
 
+def reading(players, icons=0):
+    return {"players": [{"playerId": str(k)} for k in range(players)], "spells": [{}] * icons, "emblems": []}
+
+
+class BestBoardTest(unittest.TestCase):
+    def test_a_board_naming_few_players_is_another_board(self):
+        self.assertIsNone(aic.best_board([reading(1, 10), None], rosters=True))
+
+    def test_the_board_naming_more_players_is_the_one_on_screen(self):
+        many = reading(10)
+        self.assertIs(aic.best_board([reading(4, 10), many], rosters=True), many)
+
+    def test_without_rosters_a_board_is_judged_by_its_icons(self):
+        icons = reading(0, 8)
+        self.assertIs(aic.best_board([icons, reading(0, 2)], rosters=False), icons)
+
+
+def painted(bgr):
+    picture = np.zeros((16, 16, 3), np.uint8)
+    picture[4:12, 4:12] = bgr
+    return picture
+
+
+class HueTest(unittest.TestCase):
+    def test_a_dark_picture_has_no_hue(self):
+        self.assertIsNone(aic._hue(np.full((16, 16, 3), 30, np.uint8)))
+
+    def test_a_green_emblem_is_not_matched_with_a_yellow_one(self):
+        self.assertFalse(aic._same_hue(aic._hue(painted((40, 200, 60))), aic._hue(painted((30, 200, 230)))))
+
+    def test_red_hues_on_both_ends_of_the_circle_are_one_colour(self):
+        self.assertTrue(aic._same_hue(aic._hue(painted((60, 30, 230))), aic._hue(painted((30, 60, 230)))))
+
+    def test_the_mask_keeps_the_colour_outside_it_out(self):
+        picture = painted((40, 200, 60))
+        picture[0:4] = (30, 200, 230)
+        mask = np.zeros((16, 16), np.uint8)
+        mask[4:12, 4:12] = 255
+        self.assertTrue(aic._same_hue(aic._hue(picture, mask), aic._hue(painted((40, 200, 60)))))
+
+
 if __name__ == "__main__":
     unittest.main()

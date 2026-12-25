@@ -1,12 +1,15 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from "@tanstack/react-query"
 import type {
   Catalog,
+  CompetitionForecasts,
   CompetitionLineups,
+  CompetitionScene,
   CompetitionStatistics,
   CompetitionView,
   CompetitionParticipant,
   FormerLogo,
   HeroBuilds,
+  MatchForecastAnswer,
   PageSlice,
   PlayerStatistics,
   PublishedGame,
@@ -15,10 +18,12 @@ import { nextPageOf } from "@aov/ui/lib/page-slice"
 import {
   competitionPlayerNames,
   competitionsPlayerNames,
+  competitionsProfileNames,
   gamePlayerNames,
   gamesPlayerNames,
   lineupsPlayerNames,
   participantsPlayerNames,
+  scenePlayerNames,
 } from "./player-names"
 import { ApiError } from "./api-client"
 import { itemShops } from "./usual-build"
@@ -26,7 +31,9 @@ import { communityGetAll, communityRequest } from "./stream-api"
 
 /** Every query key of tournaments; reads and invalidation both use these. */
 export const tournamentKeys = {
-  catalog: ["competition-catalog"] as const,
+  cards: ["competition-cards"] as const,
+  schedules: ["competition-schedules"] as const,
+  scene: ["competition-scene"] as const,
   competition: (id: string) => ["competition", id] as const,
   teamCompetitions: (id: string) => ["team-competitions", id] as const,
   teamFormerLogos: (id: string) => ["team-former-logos", id] as const,
@@ -39,6 +46,8 @@ export const tournamentKeys = {
   game: (id: string) => ["community", "game", id] as const,
   statistics: (id: string) => ["competition-statistics", id] as const,
   lineups: (id: string) => ["competition-lineups", id] as const,
+  forecasts: (id: string) => ["competition-forecasts", id] as const,
+  matchForecast: (id: string, matchKey: string, games: string) => ["match-forecast", id, matchKey, games] as const,
   heroBuilds: (id: string, heroId: string) => ["competition-hero-builds", id, heroId] as const,
   playerStatistics: (id: string) => ["player-statistics", id] as const,
   itemShops: ["community", "item-shops"] as const,
@@ -51,14 +60,36 @@ const readPages = <T>(path: string, signal: AbortSignal, cache?: RequestCache) =
   communityGetAll<T>(path, { signal, cache })
 
 /**
- * Every competition as the lists show it. Series, rosters, players and people are left out of it, which is two thirds
- * of the data; the page of a competition reads them with the competition.
+ * Every published competition in one short answer, for lists and searches: a competition that is on, to come or over
+ * for less than a month and a half comes with its schedule and tables; an older one only with what tells its champion.
  */
-export const competitionCatalogQuery = queryOptions({
-  queryKey: tournamentKeys.catalog,
+export const competitionCardsQuery = queryOptions({
+  queryKey: tournamentKeys.cards,
+  queryFn: ({ signal }) =>
+    read<{ items: CompetitionView[] }>("/competitions/cards", signal).then((answer) =>
+      competitionsPlayerNames(answer.items),
+    ),
+  staleTime: 60_000,
+  retry: 1,
+})
+
+/**
+ * Every published competition with all of its matches, however old. Only the schedule of every tournament reads it: it
+ * is ten times the size of the cards.
+ */
+export const competitionSchedulesQuery = queryOptions({
+  queryKey: tournamentKeys.schedules,
   queryFn: ({ signal }) =>
     readPages<CompetitionView>("/competitions?detail=LIST", signal).then(competitionsPlayerNames),
   staleTime: 60_000,
+  retry: 1,
+})
+
+/** Who plays now: the teams of the last year with their people, and the voices of the broadcasts. */
+export const competitionSceneQuery = queryOptions({
+  queryKey: tournamentKeys.scene,
+  queryFn: ({ signal }) => read<CompetitionScene>("/competitions/scene", signal).then(scenePlayerNames),
+  staleTime: 5 * 60_000,
   retry: 1,
 })
 
@@ -130,7 +161,7 @@ export const playerCompetitionsQuery = (id: string) =>
     queryKey: tournamentKeys.playerCompetitions(id),
     queryFn: ({ signal }) =>
       readPages<CompetitionView>(`/competitions?playerId=${encodeURIComponent(id)}`, signal).then(
-        competitionsPlayerNames,
+        competitionsProfileNames,
       ),
     staleTime: 60_000,
     retry: 1,
@@ -193,6 +224,32 @@ export const lineupsQuery = (id: string) =>
     queryFn: ({ signal }) =>
       read<CompetitionLineups>(`/competitions/${encodeURIComponent(id)}/lineups`, signal).then(lineupsPlayerNames),
     staleTime: 5 * 60_000,
+    retry: 1,
+  })
+
+/** Who is likelier to win each match of a competition. */
+export const forecastsQuery = (id: string) =>
+  queryOptions({
+    queryKey: tournamentKeys.forecasts(id),
+    queryFn: ({ signal }) => read<CompetitionForecasts>(`/competitions/${encodeURIComponent(id)}/forecasts`, signal),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  })
+
+/**
+ * What to expect of a match. `games` names its games as they were last published: a match being played is asked about
+ * again when a draft or a result comes in, and shows what was known until the answer is there.
+ */
+export const matchForecastQuery = (id: string, matchKey: string, games: string) =>
+  queryOptions({
+    queryKey: tournamentKeys.matchForecast(id, matchKey, games),
+    queryFn: ({ signal }) =>
+      read<MatchForecastAnswer>(
+        `/competitions/${encodeURIComponent(id)}/matches/${encodeURIComponent(matchKey)}/forecast`,
+        signal,
+      ),
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
     retry: 1,
   })
 

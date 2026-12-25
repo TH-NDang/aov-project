@@ -1,6 +1,7 @@
 import { useState, type ComponentPropsWithRef } from "react"
 import type { CircuitMarkId } from "@aov/ui/lib/circuit-marks"
 import { StreamCircuitMark } from "./stream-circuit-mark"
+import { StoredPicture } from "./stored-picture"
 import { arrivedRef, ThemedLogo } from "./themed-logo"
 
 /**
@@ -14,6 +15,7 @@ export function StreamImage({
   name,
   logo = false,
   mark,
+  drawn,
   className = "",
   ...plate
 }: Omit<ComponentPropsWithRef<"span">, "children" | "className"> & {
@@ -24,6 +26,8 @@ export function StreamImage({
   logo?: boolean
   /** A circuit's mark, drawn on the plate in place of its logo. */
   mark?: CircuitMarkId
+  /** How wide the plate is, in CSS pixels, where it is wider than most (64). */
+  drawn?: number
   className?: string
 }) {
   const [failed, setFailed] = useState<string[]>([])
@@ -51,12 +55,13 @@ export function StreamImage({
       data-ready={ready || undefined}
     >
       {shown && logo ? (
-        <ThemedLogo src={light} darkSrc={dark} alt={name} onLoad={load} onError={fail} />
+        <ThemedLogo src={light} darkSrc={dark} drawn={drawn} alt={name} onLoad={load} onError={fail} />
       ) : shown ? (
-        <img
+        <StoredPicture
           key={shown}
           ref={arrivedRef(() => load(shown))}
           src={shown}
+          drawn={drawn}
           alt={name}
           loading="lazy"
           decoding="async"

@@ -9,7 +9,6 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
 
 /** Requests for in-game ranking snapshots (ADR-025). */
 public final class HeroRankingCommands {
@@ -56,7 +55,6 @@ public final class HeroRankingCommands {
             @NotBlank @Size(max = 16) String metric,
             BigDecimal number,
             @Size(max = 8) String tier,
-            @Size(max = 64) String heroCode,
             @Size(max = 40) String readText,
             boolean needsReview,
             @Size(max = 1000) String note,
@@ -81,14 +79,18 @@ public final class HeroRankingCommands {
             @Positive long expectedVersion,
             BigDecimal number,
             @Size(max = 8) String tier,
-            UUID heroId,
             @NotNull Boolean needsReview,
             @Size(max = 1000) String note
     ) {
     }
 
+    /**
+     * Signs off a snapshot. {@code openValues} is how many values the editor saw waiting for review and leaves out of
+     * what readers see; without it no value may wait.
+     */
     public record ConfirmSnapshot(
-            @Positive long expectedVersion
+            @Positive long expectedVersion,
+            @PositiveOrZero Integer openValues
     ) {
     }
 }

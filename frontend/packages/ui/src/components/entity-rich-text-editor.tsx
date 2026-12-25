@@ -15,7 +15,8 @@ import {
   type TextSelection,
   type EntityReferenceSearch,
 } from "../lib/entity-rich-text-editor"
-import { EntityRichText, type EntityIconResolver } from "./entity-rich-text"
+import { EntityRichText } from "./entity-rich-text"
+import type { EntityIconResolver } from "./entity-reference-icon"
 import { RichTextToolbar, type TextFormat } from "./rich-text-editor/rich-text-toolbar"
 import { SelectionFormatBar, useSelectionBar } from "./rich-text-editor/selection-format-bar"
 import { ReferenceOptionRow, ReferenceSuggestions, useCaretAnchor } from "./rich-text-editor/reference-suggestions"

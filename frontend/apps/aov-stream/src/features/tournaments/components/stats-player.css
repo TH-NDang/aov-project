@@ -50,8 +50,22 @@
 .tn-player-figures {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  gap: 12px 36px;
+  align-items: start;
+  gap: 12px 22px;
+}
+.tn-player-figures > div {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+/* On a line of its own under the figures, over the button on a phone. */
+.tn-player-peers {
+  flex-basis: 100%;
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
 }
 .tn-player-figure {
   display: grid;
@@ -157,15 +171,24 @@
   font-size: 14px;
   font-weight: 600;
 }
-.tn-player-hero > span:last-child,
-.tn-player-rival > span:last-child {
+.tn-player-word {
+  display: grid;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-player-word > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tn-player-word {
-  font-size: 14px;
-  font-weight: 600;
+.tn-player-word > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
 }
 .tn-player-mvp {
   justify-self: end;
@@ -220,13 +243,17 @@
   .tn-player-figures {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px 8px;
+    gap: 12px 4px;
   }
   .tn-player-figure > b {
     font-size: 20px;
     line-height: 26px;
   }
+  .tn-player-figure > small {
+    font-size: 11px;
+  }
   .tn-player-games {
+    order: 1;
     grid-column: 1 / -1;
     justify-content: center;
     margin-left: 0;

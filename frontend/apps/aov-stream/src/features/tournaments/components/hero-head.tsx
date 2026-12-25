@@ -8,6 +8,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { WIKI_URL } from "../../../components/stream-shell"
 import { gamesText, laneName } from "../../../lib/feed-words"
 import { heroLine, laneCounts, type HeroRecord } from "../../../lib/hero-model"
+import { heroTier } from "../../../lib/hero-tiers"
 import { verdict, type HeroFate } from "../../../lib/hero-page-model"
 import { wikiSlugsQuery } from "../../../lib/reference-api"
 import { statsHref } from "../../../lib/statistics-routes"
@@ -15,6 +16,7 @@ import { wikiEntryUrl } from "../../../lib/wiki-links"
 import type { Figure } from "./figure-table"
 import { DID, HEADS, WANTED, figures, heroMvps, type Column } from "./hero-figures"
 import { HeroPortrait } from "./hero-portrait"
+import { HeroTierTip } from "./hero-tier-tip"
 import type { StatsData } from "./stats-data"
 import { Tip } from "../../../components/stream-tip"
 import "./hero-head.css"
@@ -161,6 +163,7 @@ export function HeroHead({ data, record, fate }: Props) {
   const { languageTag } = useStreamLocale()
   const { hero } = record
   const slugs = useQuery(wikiSlugsQuery)
+  const tier = heroTier(heroLine(record), data.counted)
   return (
     <Stage tint={hero.name} lights={[{ src: hero.iconUrl, at: "left" }]} shaded className="tn-hh">
       <span className="tn-hh-art">
@@ -183,6 +186,7 @@ export function HeroHead({ data, record, fate }: Props) {
           ) : (
             hero.name
           )}
+          {tier && <HeroTierTip reading={tier} size={26} />}
         </h2>
         <Lanes data={data} record={record} />
       </div>

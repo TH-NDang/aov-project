@@ -576,6 +576,21 @@ class HeroMediaWorkspaceIntegrationTest {
     }
 
     @Test
+    void aSkinNameKeepsTheGameNameItWasTranslatedFrom() throws Exception {
+        var skin = skin("hand-of-shadow", "Bàn tay bóng tối");
+        skin.put("translations", List.of(
+                Map.of("locale", "vi-VN", "name", "Bàn tay bóng tối", "translatedFrom", " 陰影之手 "),
+                Map.of("locale", "zh-TW", "name", "陰影之手", "translatedFrom", " ")));
+
+        var draft = update(create("sinestrea", "Sinestrea"), "skins", Map.of("skins", List.of(skin)));
+
+        var content = map(send(get(revisionPath(draft)), null, 200).get("content"));
+        var stored = rows(map(content.get("skins")).get("skins")).getFirst();
+        assertThat(rows(stored.get("translations"))).extracting(text -> text.get("translatedFrom"))
+                .containsExactly("陰影之手", null);
+    }
+
+    @Test
     void mappedImportsPersistAllSkinImageRolesAndCandidateLabels() throws Exception {
         var skin = skin("celestial", "Celestial Airi");
         UUID head = asset(MediaSemanticType.HERO_SKIN_ART);

@@ -16,7 +16,6 @@ import com.wikiaov.community.community.internal.domain.PostSubject;
 import com.wikiaov.community.community.internal.domain.Reaction;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
 import com.wikiaov.community.community.internal.pages.application.PageProfiles;
-import com.wikiaov.community.community.internal.social.persistence.CommunityComment;
 import com.wikiaov.community.community.internal.social.persistence.CommunityCommentRepository;
 import com.wikiaov.community.community.internal.social.persistence.CommunityPost;
 import com.wikiaov.community.community.internal.social.persistence.CommunityPostRepository;
@@ -31,6 +30,7 @@ import com.wikiaov.community.platform.CommunityActor;
 import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.platform.PlatformErrorCode;
 import com.wikiaov.community.tournament.CompetitionAssets;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -48,6 +48,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class PageCommunity {
+    /** How long a post of an official page stays above every other post of the feed. */
+    static final Duration OFFICIAL_FIRST = Duration.ofDays(1);
     private final PageAccess access;
     private final CommunityPostRepository posts;
     private final CommunityCommentRepository comments;
@@ -100,9 +102,10 @@ public class PageCommunity {
     }
 
     /**
-     * The public feed across published pages; anonymous readers never see their own likes. A search keeps the posts
-     * holding each of its words, the closest first. {@code about} keeps what others wrote about one subject: the posts
-     * that name it, except those of the page speaking for it.
+     * The public feed across published pages and members; anonymous readers never see their own likes. A post an official
+     * page wrote within {@link #OFFICIAL_FIRST} stands first, the rest newest first. A search keeps the posts holding each
+     * of its words, the closest first. {@code about} keeps what others wrote about one subject: the posts that name it,
+     * except those of the page speaking for it.
      */
     @Transactional(readOnly = true)
     public PageSlice<FeedPost> latest(String kind, String query, @Nullable String about, int page, int size) {
@@ -110,21 +113,23 @@ public class PageCommunity {
         var subject = PageChecks.about(about);
 
         var paging = PageProfiles.paging(page, size);
-        if (subject != null) {
-            var rows = posts.about(subject.kind(), subject.id(), subjects.page(subject), filter,
-                    PageChecks.searchPattern(query), paging);
-            return feedView(rows, null);
-        }
+        Page<CommunityPost> rows;
         var search = PageChecks.searchText(query);
-        return feedView(search == null
-                ? posts.published(null, filter, paging)
-                : posts.search(search, filter, PostStatus.PUBLISHED.name(), PageContent.Kind.CIRCUIT.name(), paging),
-                null);
+        if (subject != null) {
+            rows = posts.about(subject.kind(), subject.id(), subjects.page(subject), filter,
+                    PageChecks.searchPattern(query), paging);
+        } else if (search != null) {
+            rows = posts.search(search, filter, PostStatus.PUBLISHED.name(), PageContent.Kind.CIRCUIT.name(), paging);
+        } else {
+            rows = posts.feed(null, filter, officialSince(), paging);
+        }
+        return feedView(rows, null);
     }
 
     /**
-     * The feed as the account reads it, with its own reactions. {@code about} keeps the posts about one subject, as in
-     * {@link #latest}; it does not go with {@code following}.
+     * The feed as the account reads it, with its own reactions: as in {@link #latest}, and what the account follows
+     * stands above the rest of its day. {@code about} keeps the posts about one subject; it does not go with
+     * {@code following}, which keeps the posts of followed pages and members.
      */
     @Transactional(readOnly = true)
     public PageSlice<FeedPost> timeline(boolean following, String kind, @Nullable String about, int page, int size) {
@@ -138,10 +143,19 @@ public class PageCommunity {
         }
 
         var paging = PageProfiles.paging(page, size);
-        var rows = subject == null
-                ? posts.published(following ? actor.key() : null, filter, paging)
-                : posts.about(subject.kind(), subject.id(), subjects.page(subject), filter, null, paging);
+        Page<CommunityPost> rows;
+        if (subject != null) {
+            rows = posts.about(subject.kind(), subject.id(), subjects.page(subject), filter, null, paging);
+        } else if (following) {
+            rows = posts.published(actor.key(), filter, paging);
+        } else {
+            rows = posts.feed(actor.key(), filter, officialSince(), paging);
+        }
         return feedView(rows, actor);
+    }
+
+    private static Instant officialSince() {
+        return Instant.now().minus(OFFICIAL_FIRST);
     }
 
     /** One published post with its page, if any; {@code personal} reads it as the account, with its reaction. */
@@ -316,14 +330,18 @@ public class PageCommunity {
     @Transactional(readOnly = true)
     public PageSlice<Report> reports(int page, int size) {
         return PageSlice.from(reports.findByResolvedFalseOrderByCreatedAtAsc(PageProfiles.paging(page, size))
-                .map(row -> new Report(row.getId(), row.getPageId(), row.getPostId(), row.getCommentId(),
-                        row.getReason(),
-                        row.getCommentId() != null
-                                ? comments.findById(row.getCommentId()).map(CommunityComment::getBody).orElse("")
-                                : row.getPostId() != null
-                                        ? posts.findById(row.getPostId()).map(CommunityPost::getBody).orElse("")
-                                        : "",
-                        row.getCreatedAt())));
+                .map(this::view));
+    }
+
+    private Report view(CommunityReport row) {
+        var comment = row.getCommentId() == null ? null : comments.findById(row.getCommentId()).orElse(null);
+        var post = comment != null || row.getPostId() == null ? null : posts.findById(row.getPostId()).orElse(null);
+        String author = comment != null ? comment.getAuthorName() : post != null ? post.getAuthorName() : null;
+        String content = comment != null ? comment.getBody() : post != null ? post.getBody() : "";
+
+        return new Report(row.getId(), row.getPageId(),
+                row.getPageId() == null ? null : access.read(row.getPageId()).getContent().name(), row.getPostId(),
+                row.getCommentId(), author, row.getReason(), content, row.getCreatedAt());
     }
 
     public void hide(UUID pageId, UUID postId, UUID commentId, boolean hidden) {

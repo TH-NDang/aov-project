@@ -18,12 +18,14 @@ function Side({ team }: { team: MatchSide }) {
   return (
     <span className="tn-spot-team" data-side={team.side} data-open={!team.known || undefined}>
       {team.known ? (
-        <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+        <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} drawn={72} />
       ) : (
         <MaybeLogos teams={team.maybe} className="tn-spot-blank" />
       )}
       <Tip label={team.fullName} cut>
-        <strong>{team.known ? <TeamName wide={team.fullName} compact={team.brief} /> : team.brief}</strong>
+        <strong>
+          {team.known ? <TeamName team={{ name: team.fullName, shortName: team.brief }} bare /> : team.brief}
+        </strong>
       </Tip>
     </span>
   )

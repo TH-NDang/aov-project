@@ -1,4 +1,6 @@
-// Imports nothing, so the app, the static pages and their tests all describe a page with this one file (ADR-062).
+// Imports only the site's name, so the app, the static pages and their tests all describe a page with this one file
+// (ADR-062).
+import { productName } from "@aov/ui/lib/product-names"
 
 /** One step of the trail from home to a page. */
 export interface StreamCrumb {
@@ -39,7 +41,7 @@ export interface StreamHeadTag {
   text?: string
 }
 
-export const STREAM_SITE_NAME = "AOV Stream"
+export const STREAM_SITE_NAME = productName("stream")
 
 /** The public origin Stream is served from, read from the Wiki address the build knows; null outside a real site. */
 export function streamOrigin(wikiUrl: string | null | undefined) {

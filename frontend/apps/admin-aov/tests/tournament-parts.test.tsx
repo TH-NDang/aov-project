@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { DocumentView, TournamentContent, TournamentPart } from "@aov/community-contracts"
-import { inDom, renderer, withGlobals } from "./fixtures/dom"
+import { withGlobals } from "./fixtures/dom"
 
 const [
   { partLabel, partPhase, partsByMainEvent, partsOnLine },
@@ -129,75 +129,17 @@ test("the form keeps the main event of a part and a new part starts from its mai
   assert.equal(initialRegistryValues(undefined, "tournaments").year, String(new Date().getFullYear()))
 })
 
-test("lists ask for main events and the parts of an event are read on their own", async () => {
+test("the main events and the parts of an event are read apart", async () => {
   const seen: string[] = []
   const api = createTournamentApi(async (path) => {
     seen.push(path)
     return { items: [], totalElements: 0, page: 0, size: 30 } as never
   })
 
-  await api.searchTournaments({ q: "wildcard", level: "MAIN", page: 0 })
-  assert.equal(new URL(seen[0], "http://localhost").searchParams.get("level"), "MAIN")
-  await api.searchTournaments({ q: "wildcard" })
-  assert.equal(new URL(seen[1], "http://localhost").searchParams.has("level"), false, "every tournament by default")
-
-  await api.tournamentFacets({ level: "MAIN", tier: "A", alsoRegions: [] })
-  await api.tournamentFacets()
   await api.tournamentParts("cup")
   await api.tournamentParts()
-  assert.deepEqual(seen.slice(2), [
-    "/admin/tournaments/facets?level=MAIN&tier=A",
-    "/admin/tournaments/facets",
-    "/admin/tournaments/parts?parentId=cup",
-    "/admin/tournaments/parts",
-  ])
+  assert.deepEqual(seen, ["/admin/tournaments/parts?parentId=cup", "/admin/tournaments/parts"])
 
   await api.pick("tournaments", { q: "", level: "MAIN", page: 0 })
-  assert.equal(new URL(seen[6], "http://localhost").searchParams.get("level"), "MAIN", "the main event picker")
-})
-
-test("a main event names its parts under its row and each part opens on its own", async () => {
-  await inDom({ url: "http://localhost:5175/tournaments" }, async ({ document }) => {
-    const { TournamentList } = await import("../src/features/tournaments/components/tournament-list")
-    const { MemoryRouter } = await import("react-router")
-    const draw = renderer()
-    const row = (id: string, name: string): DocumentView<TournamentContent> => ({
-      id,
-      version: 0,
-      createdAt: "",
-      updatedAt: "",
-      missingFields: [],
-      content: { code: id, name, region: "VN", startsOn: "2026-06-18", endsOn: "2026-07-19", status: "FINISHED" },
-    })
-    const names = ["Wildcard", "Queens Showdown", "1v1 Tournament", "Open Qualifier", "Closed Qualifier"]
-    const parts = new Map([["cup", names.map((name, index) => part(`part-${index}`, `Premier League 2026 - ${name}`))]])
-    const render = (search: string) =>
-      draw(
-        <MemoryRouter>
-          <TournamentList
-            entries={[row("cup", "Premier League 2026"), row("solo", "Solo Cup 2026")]}
-            stats={new Map()}
-            parts={parts}
-            search={search}
-          />
-        </MemoryRouter>,
-      )
-    await render("")
-    const rows = [...document.querySelectorAll("tbody tr")]
-    assert.equal(rows.length, 2, "parts are not rows of their own")
-    assert.match(rows[0].textContent ?? "", /5 phần/)
-    assert.doesNotMatch(rows[1].textContent ?? "", /phần/, "an event without parts has no parts line")
-
-    const links = () => [...document.querySelectorAll<HTMLAnchorElement>("tbody tr:first-child a:not([aria-label])")]
-    assert.deepEqual(
-      links().map((link) => link.textContent),
-      ["Wildcard", "Queens Showdown", "1v1 Tournament", "Open Qualifier", "+1 phần khác"],
-    )
-    assert.equal(links()[0].getAttribute("href"), "/tournaments/part-0")
-    assert.match(links()[0].title, /^Premier League 2026 - Wildcard · /, "the full name stays one hover away")
-    assert.equal(links()[4].getAttribute("href"), "/tournaments/cup", "the rest wait inside the main event")
-
-    await render("closed")
-    assert.equal(links()[0].textContent, "Closed Qualifier", "what was searched for leads")
-  })
+  assert.equal(new URL(seen[2], "http://localhost").searchParams.get("level"), "MAIN", "the main event picker")
 })

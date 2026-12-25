@@ -1,0 +1,28 @@
+.cll {
+  padding: 0 0.5rem 1rem;
+}
+
+.cll-kind {
+  padding: 0.75rem 0.625rem 0.25rem;
+}
+
+.cll-row {
+  display: grid;
+  gap: 0.125rem;
+  border-radius: var(--aov-radius-control);
+  padding: 0.5rem 0.625rem;
+  scroll-margin-block: 6rem 1rem;
+}
+
+.cll-row:hover {
+  background: var(--card);
+}
+
+.cll-row[aria-current] {
+  background: var(--aov-raised);
+}
+
+.cll-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}

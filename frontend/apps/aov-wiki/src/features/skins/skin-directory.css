@@ -370,6 +370,12 @@
   /* Lines filled from the start, so a name that fits in two lines is not cut by evening them out. */
   text-wrap: pretty;
 }
+/* The mark of a name the Wiki translated, at the head of the name's first line. */
+.wiki-skin-card-translated {
+  display: inline;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
 /* The lines of a card's tip card, one under the other: the pass level that gave the skin, its estimated rank. */
 .wiki-skin-card-tip-line {
   display: block;
@@ -384,7 +390,22 @@
   filter: drop-shadow(0 1px 3px rgb(0 0 0 / 70%));
   pointer-events: none;
 }
+/* The flags of the markets that have a skin this one lacks, in that same corner, under the medal when there is one. */
+.wiki-skin-card-flags {
+  --wiki-market-flags-direction: column;
+  --wiki-flag-edge: 0 0 0 1px rgb(0 0 0 / 45%);
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  pointer-events: none;
+}
+.wiki-skin-card-flags[data-below] {
+  top: 32px;
+}
 .wiki-skin-card-hero,
+.wiki-skin-card-market,
 .wiki-skin-card-caption > small {
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);

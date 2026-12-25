@@ -17,6 +17,7 @@ import com.wikiaov.community.community.internal.membership.persistence.PageMembe
 import com.wikiaov.community.community.internal.pages.persistence.PageAuditRepository;
 import com.wikiaov.community.community.internal.pages.persistence.PageRecord;
 import com.wikiaov.community.community.internal.pages.persistence.PageRepository;
+import com.wikiaov.community.community.internal.pages.persistence.PageRepository.EntityRow;
 import com.wikiaov.community.community.internal.social.persistence.EntityFollowRepository;
 import com.wikiaov.community.community.internal.social.persistence.PageFollowRepository;
 import com.wikiaov.community.community.internal.social.persistence.PageLiveRepository;
@@ -31,6 +32,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -49,7 +51,7 @@ public class PageProfiles {
     /**
      * What the admin directory is narrowed and ordered by. {@code kind} and {@code personRole} may be null; an empty
      * country or identity list leaves its filter out. {@code relatedPageId} names the page in context, whose related
-     * pages an order by activity shows first.
+     * pages an order by activity shows first; {@code missing} keeps the pages that lack something, only LINKS so far.
      */
     public record DirectoryFilter(
             @Nullable String kind,
@@ -59,7 +61,8 @@ public class PageProfiles {
             List<UUID> entityIds,
             String sort,
             @Nullable UUID relatedPageId,
-            @Nullable UUID organizationId
+            @Nullable UUID organizationId,
+            String missing
     ) {
     }
 
@@ -134,6 +137,9 @@ public class PageProfiles {
         if (!Set.of("RECENT", "NAME", "ACTIVITY", "ACTIVE").contains(filter.sort())) {
             throw PageChecks.invalid("Invalid page order.");
         }
+        if (!Set.of("", "LINKS").contains(filter.missing())) {
+            throw PageChecks.invalid("Invalid page gap.");
+        }
         if (filter.entityIds().size() > MAX_IDENTITY_FILTER) {
             throw PageChecks.invalid("Too many identities.");
         }
@@ -145,7 +151,7 @@ public class PageProfiles {
         var identities = filter.entityIds().stream().map(UUID::toString).collect(Collectors.joining(","));
         var rows = pages.adminDirectory(name(kind), INDIVIDUALS, filter.query(),
                 PageChecks.personRoleFilter(filter.personRole()), filter.country(), identities,
-                owner(filter.organizationId()), filter.sort(), paging(page, size));
+                owner(filter.organizationId()), filter.missing(), filter.sort(), paging(page, size));
         return PageSlice.from(rows.map(row -> view(row, true)));
     }
 
@@ -154,7 +160,8 @@ public class PageProfiles {
         var kinds = kind != null ? Set.of(kind) : roles.isEmpty() ? ACTIVE_KINDS : Set.of(Kind.PLAYER);
         var related = filter.relatedPageId() == null ? "" : filter.relatedPageId().toString();
         var ranked = pages.byActivity(name(kind), String.join(",", Kind.names(kinds)), IDENTITIES, INDIVIDUALS,
-                filter.query(), roles, filter.country(), related, owner(filter.organizationId()), paging(page, size));
+                filter.query(), roles, filter.country(), related, owner(filter.organizationId()), filter.missing(),
+                paging(page, size));
         var rows = pages.findAllById(ranked.map(PageRepository.ActiveRow::getId).toList()).stream()
                 .collect(Collectors.toMap(PageRecord::getId, Function.identity()));
 
@@ -167,7 +174,17 @@ public class PageProfiles {
         if (admin && !CommunityActor.require().capabilities().contains("tournament:read")) {
             throw PageAccess.forbidden();
         }
-        return view(admin ? access.read(id) : access.published(id), admin);
+        var profile = view(admin ? access.read(id) : access.published(id), admin);
+        return admin ? profile : profile.withHistoryTeams(historyTeams(profile.content()));
+    }
+
+    private Map<UUID, UUID> historyTeams(PageContent content) {
+        var related = content.history().stream().map(PageContent.History::relatedPageId).filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        return related.isEmpty()
+                ? Map.of()
+                : pages.teamsBehind(related).stream()
+                        .collect(Collectors.toMap(EntityRow::getId, EntityRow::getEntityId));
     }
 
     @Transactional(readOnly = true)

@@ -595,7 +595,11 @@ locale
 name
 description
 acquisition_note
+translated_from VARCHAR(120) NULL
 ```
+
+`translated_from` (V126) chỉ có khi trang phục chưa từng ra ở thị trường nào dùng ngôn ngữ này nên tên do Wiki tự dịch: nó giữ
+tên trong game đã dùng để dịch (ví dụ `陰影之手` cho "Bàn tay bóng tối"). Null nghĩa là tên của chính game.
 
 Giá/cách sở hữu có cấu trúc nằm ở `hero.hero_shop_price` và `hero.hero_skin_acquisition` bên dưới; không nhét mọi thứ vào `acquisition_note` lâu dài.
 
@@ -605,10 +609,12 @@ Giá và cách nhận đi theo cửa hàng trong game, không đi theo patch, n�
 
 | Bảng | Cột |
 |---|---|
-| `hero_shop_price` | hero_id, region_code, captured_on (khóa chính); availability `ON_SALE`, `NOT_OPEN`, `COMING_SOON`, `UNKNOWN`; gold_price, voucher_price (quân huy); needs_review; note; updated_at |
-| `hero_skin_acquisition` | hero_id, skin_key, region_code, captured_on (khóa chính, FK `hero_skin`); method `VOUCHER`, `EVENT`, `NOT_OPEN`, `OTHER`, `UNKNOWN`; voucher_price (giá gốc, không tính giảm giá; chỉ có khi method là `VOUCHER`); event_name; needs_review; note; updated_at |
+| `hero_shop_price` | hero_id, region_code, captured_on (khóa chính); availability `ON_SALE`, `NOT_OPEN`, `COMING_SOON`, `NOT_RELEASED`, `UNKNOWN`; gold_price, voucher_price (quân huy; cả hai để trống khi `NOT_RELEASED`); needs_review; note; source_url; updated_at |
+| `hero_skin_acquisition` | hero_id, skin_key, region_code, captured_on (khóa chính, FK `hero_skin`); method `VOUCHER`, `EVENT`, `NOT_OPEN`, `OTHER`, `NOT_RELEASED`, `UNKNOWN`; voucher_price (giá gốc, không tính giảm giá; chỉ có khi method là `VOUCHER`); event_name; needs_review; note; source_url; updated_at |
 
 Dòng `needs_review = true` không hiện ra API public cho tới khi biên tập viên xác nhận. V052 nhập dữ liệu đọc từ ảnh cửa hàng ngày 2026-09-16.
+
+`NOT_RELEASED` (V124, [ADR-072](adr/ADR-072-gia-va-trang-phuc-theo-khu-vuc.md)) nói thị trường chưa từng có tướng hay trang phục đó. `NOT_OPEN` là hiện không bán, còn không có dòng là chưa ai kiểm tra; ba điều này không thay nhau. Với trang phục, `UNKNOWN` nghĩa là có ở thị trường đó nhưng chưa rõ cách nhận. `source_url` là trang mà mốc dựa vào. V125 nhập giá niêm yết của Thái Lan, Đài Loan và Indonesia đọc trong cửa hàng của game ngày 24/12/2026 (nơi chỉ bán bằng một loại tiền thì cột kia để trống), 8 giá Việt Nam còn thiếu, và cách nhận trang phục của Dolia, Erin ở ba khu vực đó.
 
 ---
 
@@ -859,6 +865,7 @@ ngay, không đi theo patch.
 | id | UUID PK |
 | hero_id, skin_key | UUID, VARCHAR(64) NOT NULL — FK `(hero_id, skin_key)` → `hero.hero_skin` |
 | region_code | VARCHAR(16) NOT NULL — mã thị trường (`VN`, `TW`…), chữ in hoa (CHECK) |
+| almost_none | BOOLEAN NOT NULL mặc định false (`V122`) — Wiki hiện "Gần như không có hiệu ứng" phía trên các dòng |
 | lock_version | BIGINT NOT NULL — client thấy là `version` / `expectedVersion` |
 | created_at, updated_at | TIMESTAMPTZ |
 | updated_by_issuer, updated_by_subject | TEXT |
@@ -866,6 +873,9 @@ ngay, không đi theo patch.
 `UNIQUE (hero_id, region_code, skin_key)`: một danh sách cho mỗi trang phục và thị trường; Wiki đọc mọi danh sách của
 một tướng trong một thị trường qua chính ràng buộc này. Sửa ghi audit `HERO_SKIN_FEATURES_*` (aggregate
 `HERO_SKIN_FEATURES`, làm mới cache danh mục).
+
+Danh sách không có dòng nào nghĩa là đã xem trong game và trang phục không có mục hiệu ứng; trang phục chưa ai ghi thì
+không có danh sách.
 
 `hero.hero_skin_feature_line`: các dòng theo thứ tự game hiện, xóa theo danh sách (`ON DELETE CASCADE`).
 
@@ -875,6 +885,7 @@ một tướng trong một thị trường qua chính ràng buộc này. Sửa g
 | position | INTEGER NOT NULL ≥ 0 |
 | kind | VARCHAR(16) NULL — icon trước dòng: `SKILL`, `SOUND`, `VOICE`, `SCENE`, `RECALL`, `FRAME`, `SPARKLE`, `DANCER`, `MASKS`, `LOOK`, `STAR`, `SHADES`, `BURST`, `POSE`, `WINGS`, `MONSTER`; null là dòng tiêu đề game viết không kèm icon (tên trang phục Quán quân) |
 | text | VARCHAR(200) NOT NULL — chữ của dòng, không rỗng (CHECK) |
+| translated_from | VARCHAR(200) NULL (`V130`) — chữ gốc của game khi `text` là do Wiki tự dịch, không rỗng (CHECK); null là chữ của chính game |
 
 PK `(list_id, position)`. `V119` nạp sẵn dòng của 327 trang phục Việt Nam đọc từ ảnh chụp game ngày 17/12/2026; chỉ
 nạp cho trang phục có thật và chưa có danh sách.
@@ -916,10 +927,14 @@ SPELL_ICON
 ENCHANTMENT_ICON
 PATCH_ART
 CHIBI_STICKER
+TERM_CLIP
 OTHER
 ```
 
 `CHIBI_STICKER` là sticker chibi do AI tạo cho tướng hoặc trang phục; tướng, trang phục, biểu cảm và ảnh tham chiếu được ghi trong nguồn của ảnh.
+
+`TERM_CLIP` là clip minh họa thuật ngữ hoặc ảnh đứng thay clip đó (ADR-070). Đây là loại duy nhất có version `video/mp4`;
+version video không có bản thu nhỏ nên không vào hàng chờ `copy_*`.
 
 Semantic type không chứa owner ID. Không đặt CHECK cho cột này: thêm loại mới chỉ cần sửa enum `MediaSemanticType`.
 
@@ -1422,6 +1437,7 @@ item.item_translation / structured children
 item.item_patch_change_set
 item.item_*_change
 item.item_slug
+item.item_old_icon
 ```
 
 Không dùng chung một `catalog_entity` polymorphic khổng lồ làm source-of-truth. Slug công khai theo ngôn ngữ cũng
@@ -1439,6 +1455,12 @@ code
 created_at
 created_by_*
 ```
+
+### `item.item_old_icon` (V131, ADR-085)
+
+Hình trang bị từng có trước hình đang dùng: `id`, `item_id` (FK `item.item`), `asset_id` (tham chiếu logic tới ảnh
+`ITEM_ICON` trong media), `added_at`, `added_by_issuer`, `added_by_subject`. Unique `(item_id, asset_id)`; chỉ mục
+`asset_id` phục vụ câu hỏi ảnh đang dùng ở đâu. Dữ liệu biên tập: thêm và xóa được, không gắn với revision.
 
 ### `item.item_revision`
 
@@ -2087,6 +2109,8 @@ kinds JSONB, translations JSONB (locale/text, tách khỏi gameplay), source_url
 Unique(owner_id,patch_variant_id); trigger từ chối UPDATE/DELETE. Projection đọc bổ sung các mốc nền
 và GAME_PATCH chưa phân loại từ revision; không ghi bản sao cho patch không thay đổi.
 REMOVED giữ snapshot quá khứ nhưng loại khỏi phân giải public từ patch đó; ADDED sau đó có thể khôi phục.
+V129 cho `patch_variant_id` của `item.item_patch_change_set` được trống, chỉ khi `kinds = ["REMOVED"]`: trang bị bị bỏ
+trước bản đầu tiên Wiki có (ADR-083), mỗi trang bị một lần trong một ruleset (unique một phần `item_undated_removal`).
 Query tổng hợp chỉ qua public contract CatalogChangeProvider; không truy cập bảng của module khác.
 V027 tạo hero.hero_patch_assessment, PK change_set_id, kind, version và actor/thời điểm cập nhật.
 Đánh giá tổng thể là metadata biên tập có optimistic version và audit, độc lập các typed immutable events.
@@ -2137,6 +2161,11 @@ Schema `terminology` gồm:
   trigger `trg_term_slug_guard` (`terminology.guard_term_slug()`) chặn DELETE và UPDATE ngoài `retired_at`, `version`.
   Chỉ `entry` có `kind = 'term'` và `in_glossary = true` mới được tạo slug. Thuật ngữ bị bỏ khỏi cấu hình vẫn giữ dòng
   và slug của nó không giao cho thuật ngữ khác.
+- `term_clip` (V123, ADR-070): clip minh họa của một thuật ngữ. `reference_key` VARCHAR(128) unique, không có khóa ngoại
+  (cùng lý do như `term_slug`); `video_asset_id`, `still_asset_id` là tham chiếu mềm tới asset `TERM_CLIP` của Media, Media
+  hỏi module này trước khi xóa asset; `speed` NUMERIC(4,2) > 0 là tốc độ so với game (4 là tua nhanh 4 lần, 0,6 là phát
+  chậm); `captions` JSONB `[{locale, sides:[{title, detail?, value, unit?}]}]`, một hoặc hai `sides`, mọi ngôn ngữ cùng số
+  `sides`; `lock_version`, `updated_at`, `updated_by_issuer`, `updated_by_subject`.
 
 V029 tạo 16 thuật ngữ tiếng Việt từ danh mục khởi đầu hiện có. Không thay migration đã áp dụng.
 Cập nhật toàn bộ cấu hình trong một transaction, khóa cấu hình chung và kiểm tra version. Audit không
@@ -2304,6 +2333,7 @@ patch_variant_id IS NOT NULL` cho trang patch.
 Migration V108 (09/12/2026) thêm loại `GAME_MODE` vào `subject_video_subject_kind_check`: `subject_id` là
 `gamemode.game_mode.id`, `subject_key` null, `patch_variant_id` null. Module `gamemode` xác nhận chế độ khi ghi.
 V109 thêm sẵn các video giới thiệu, hướng dẫn chế độ chơi đã chọn từ kênh chính thức và nhà sáng tạo (bỏ qua dòng đã có).
+V127 (25/12/2026) thêm 54 video nữa cho 23 chế độ theo cùng cách, trong đó 7 chế độ trước đó chưa có video nào.
 
 ## Chế độ chơi và Cờ Liên quân — V057 (ADR-023)
 
@@ -2426,7 +2456,7 @@ trang bị được kiểm tra ở ứng dụng. Chỉ mục theo `hero_id`, `ar
 
 `build.build_item (build_id, slot)`: `slot` 1–6, `item_id`. Chỉ mục `item_id` phục vụ tra “bộ nào dùng trang bị này”.
 
-## Thống kê đấu hạng — V068 (ADR-025)
+## Thống kê đấu hạng — V068, V120 (ADR-025, ADR-068)
 
 Migration V068 tạo bốn bảng trong schema `hero`, thuộc capability `ranking` của module `hero`. Một bản chụp là một
 lần chụp Bảng Phân Bậc Tướng của game; mọi giá trị giữ nơi nó được đọc trên ảnh.
@@ -2446,7 +2476,8 @@ lần chụp Bảng Phân Bậc Tướng của game; mọi giá trị giữ nơi
 | `version` | Optimistic version của bản (xác nhận, bỏ xác nhận) |
 | `created_at`, `created_by_*`, `updated_at` | Người nhập và thời điểm |
 
-Chỉ mục `(captured_at DESC, id)` phục vụ danh sách mới nhất trước.
+Chỉ mục `(captured_at DESC, id)` phục vụ danh sách mới nhất trước; chỉ mục một phần `(mode_code, region_code, captured_at
+DESC) WHERE confirmed_at IS NOT NULL` (V120) phục vụ chuỗi bản chụp đã xác nhận của một thị trường.
 
 `hero.ranking_snapshot_image` — ảnh của bản chụp: `snapshot_id` (FK, xóa theo bản), `image_id` (SHA-256 hex của tệp),
 `board` (`RATES`, `FIGURES`), `page_no` (≥ 1), `file_name`, `width`, `height`. Khóa chính `(snapshot_id, image_id)`,
@@ -2462,11 +2493,10 @@ duy nhất trong mỗi bảng của một bản (chỉ mục duy nhất một ph
 | Cột | Ý nghĩa |
 |---|---|
 | `snapshot_id`, `hero_id`, `metric` | Khóa chính; `(snapshot_id, hero_id)` FK `ranking_snapshot_hero`, xóa theo |
-| `metric` | `TIER`, `WIN_RATE`, `PICK_RATE`, `BAN_RATE`, `COUNTER_1`, `COUNTER_2`, `COUNTER_3`, `DAMAGE_DEALT`, `KILLS`, `GOLD`, `DAMAGE_TAKEN`, `ASSISTS` |
+| `metric` | `TIER`, `WIN_RATE`, `PICK_RATE`, `BAN_RATE`, `DAMAGE_DEALT`, `KILLS`, `GOLD`, `DAMAGE_TAKEN`, `ASSISTS` |
 | `number_value` | `NUMERIC(12,2)` cho tỷ lệ (phần trăm) và chỉ số mỗi trận |
 | `tier_value` | `T0`–`T9` cho `TIER` |
-| `hero_value` | FK `hero.hero` cho `COUNTER_*` |
-| `read_text` | Chữ đọc được trên ảnh, giữ nguyên khi biên tập viên sửa; null khi không đọc được hoặc giá trị suy từ ảnh chân dung |
+| `read_text` | Chữ đọc được trên ảnh, giữ nguyên khi biên tập viên sửa; null khi không đọc được |
 | `needs_review`, `note` | Chờ duyệt và lý do/ghi chú (≤ 1000 ký tự) |
 | `image_id`, `box_x`, `box_y`, `box_width`, `box_height` | Ảnh dẫn chứng (FK `(snapshot_id, image_id)` `ranking_snapshot_image`) và vùng theo pixel ảnh; cùng null hoặc cùng có |
 | `reviewed_at`, `reviewed_by_issuer`, `reviewed_by_subject` | Lần xác nhận/sửa gần nhất; xóa khi đánh dấu chờ duyệt lại |
@@ -2475,6 +2505,8 @@ duy nhất trong mỗi bảng của một bản (chỉ mục duy nhất một ph
 Ràng buộc: mỗi chỉ số chỉ dùng đúng một cột giá trị theo loại; giá trị rỗng phải `needs_review = true` (chỉ bỏ cờ được
 bằng cách nhập giá trị). Chỉ mục một phần `(snapshot_id) WHERE needs_review` phục vụ đếm giá trị chờ duyệt. Thao tác
 ghi khóa dòng `ranking_snapshot` bằng `SELECT … FOR UPDATE` trước khi sửa giá trị hoặc xác nhận bản.
+
+V120 xóa các dòng `COUNTER_1..3` (ba tướng "thắng nhiều khi gặp") và bỏ cột `hero_value` chỉ dùng cho chúng (ADR-068).
 
 ## Tệp nguồn riêng tư — V071 (ADR-030)
 

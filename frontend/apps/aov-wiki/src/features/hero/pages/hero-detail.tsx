@@ -1,8 +1,9 @@
-import { resizedImageUrl } from "../../../lib/sized-image"
+import { resizedImageUrl } from "@aov/ui/lib/sized-image"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { useEffect, useState, type CSSProperties } from "react"
 import { Link, Navigate, useLocation, useParams } from "react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { WikiShareButton } from "../../../components/wiki-share-button"
 import { HeroDetailLayout } from "../../../layout/wiki-library-layout"
 import { prerenderedHeroId } from "../../../lib/prerendered-page"
 import {
@@ -10,10 +11,13 @@ import {
   heroBuildsQuery,
   heroCatalogQuery,
   heroDetailQuery,
+  heroNamesQuery,
   type HeroListForm,
   type HeroListItem,
 } from "../../../lib/hero-api"
+import { otherHeroNames } from "../../../lib/hero-names"
 import { HeroFormSwitch } from "../components/hero-form-switch"
+import { HeroOtherNames } from "../components/hero-other-names"
 import {
   currentScope,
   formLabelRole,
@@ -71,6 +75,13 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
   const page = detail && heroWithForm(detail, formDetail)
   // The same reading the builds section shows; the title promises a build only once it is known to exist.
   const builds = useQuery({ ...heroBuildsQuery(page?.code ?? hero.code, scope.region), enabled: !!page })
+  // Names are a small read of their own; without them the page still opens under the hero's name.
+  const names = useQuery(heroNamesQuery(scope.region))
+  const otherNames = otherHeroNames(
+    names.data?.heroes.find((entry) => entry.heroId === hero.id)?.names,
+    hero.name,
+    locale,
+  )
   const media = { ...detail?.media, ...formDetail?.media }
   const gameplay = form ?? hero
   const formRole = form && hero.forms ? formLabelRole(form, hero.forms) : undefined
@@ -144,8 +155,14 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
         <div className="wiki-hero-profile-names">
           <div className="wiki-hero-profile-heading">
             <h1 id="hero-profile-title">{hero.name}</h1>
+            {/*
+             * Below 1180px sharing the hero sits by its name, the mark alone so a long name keeps its line; wider, the
+             * side column carries it with the way to another hero instead (owner, 23/12/2026).
+             */}
+            <WikiShareButton className="wiki-share-pill wiki-hero-name-share" size={22} />
           </div>
           {detail?.content.profile?.title && <p className="wiki-hero-epithet">{detail.content.profile.title}</p>}
+          {otherNames && <HeroOtherNames names={otherNames} />}
         </div>
       </div>
       <HeroFormSwitch hero={hero} current={form} />
@@ -262,7 +279,7 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
   return (
     <HeroDetailLayout
       meta={
-        builds.isPending
+        builds.isPending || names.isPending
           ? null
           : heroMeta(
               {
@@ -273,6 +290,7 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
                 media,
                 form: form && hero.forms ? heroMetaForm(form, hero.forms, locale) : undefined,
                 hasBuild: hasPublishedBuild(builds.data),
+                otherNames,
               },
               locale,
             )

@@ -4,9 +4,10 @@ import type { CommunityProfile, ProfileLink, YouTubeChannel, YouTubeVideo } from
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { channelLinkOf } from "../../../lib/channel-links"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
-import { isYouTubeChannel, splitShorts } from "../model/channel-model"
+import { splitShorts } from "../model/channel-model"
 import { ChannelVideoCard, ShortCard, VideoRow } from "./channel-video-card"
 import { ChannelViewer } from "./channel-viewer"
 import "./profile-channel.css"
@@ -22,7 +23,7 @@ const SHORTS = 10
  * overview read the same answer, and so does the channel panel.
  */
 export function useProfileChannel(profile: CommunityProfile) {
-  const link = profile.content?.links.find((entry) => isYouTubeChannel(entry.url)) ?? null
+  const link = channelLinkOf(profile)
   const channel = useQuery({
     queryKey: communityKeys.youtubeChannel(profile.id, link?.url ?? ""),
     queryFn: () => communityApi.youtubeChannel(profile.id, link!.url),

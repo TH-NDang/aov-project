@@ -4,6 +4,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Abbr } from "../../../components/abbr"
 import { EntityPageLink } from "../../../components/go-link"
+import { DamagePerGame, Explained, Kda, KdaWord, ScorePerGame, useFigures } from "../../../components/score-per-game"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -11,10 +12,8 @@ import { Tip } from "../../../components/stream-tip"
 import {
   damageShareOf,
   enoughGames,
-  kdaRatio,
   killShare,
   orderValue,
-  perGame,
   PLAYER_ORDERS,
   playerLines,
   sortPlayers,
@@ -22,6 +21,7 @@ import {
   type PlayerOrder,
 } from "../../../lib/end-stats"
 import { gamesText } from "../../../lib/feed-words"
+import { damageShareTold, killShareTold } from "../../../lib/score-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { useKeptRows } from "../../../lib/use-kept-rows"
 import { ChoiceMenu } from "./choice-menu"
@@ -36,7 +36,7 @@ const PLAYERS = 30
 const ORDER_NAMES: Record<PlayerOrder, { name: readonly [string, string]; counts: readonly [string, string] }> = {
   kda: {
     name: ["KDA", "KDA"],
-    counts: ["(Hạ gục + Hỗ trợ) / Chết, cộng mọi ván", "(Kills + Assists) / Deaths over all games"],
+    counts: ["(hạ gục + hỗ trợ) ÷ chết, cộng mọi ván", "(kills + assists) ÷ deaths over all games"],
   },
   kills: { name: ["Hạ gục", "Kills"], counts: ["Hạ gục mỗi ván", "Kills per game"] },
   deaths: { name: ["Chết", "Deaths"], counts: ["Số lần chết mỗi ván, ít nhất trước", "Deaths per game, fewest first"] },
@@ -68,18 +68,6 @@ const compactColumns = (by: PlayerOrder): Column[] => {
 const readOrder = (params: URLSearchParams): PlayerOrder =>
   PLAYER_ORDERS.find((order) => order === params.get("by")) ?? "kda"
 
-/** A figure for each game with one decimal, as the reader writes numbers; a dash where no game tells it. */
-function useFigures() {
-  const { languageTag } = useStreamLocale()
-  return {
-    tenths: (value: number | null) =>
-      value == null ? "–" : value.toLocaleString(languageTag, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
-    whole: (value: number | null) => (value == null ? "–" : Math.round(value).toLocaleString(languageTag)),
-    percent: (value: number | null) =>
-      value == null ? "–" : value.toLocaleString(languageTag, { style: "percent", maximumFractionDigits: 0 }),
-  }
-}
-
 /** The player of a line, with the team they played for last. */
 function Who({ data, line }: { data: StatsData; line: PlayerLine }) {
   const { text } = useStreamLocale()
@@ -102,7 +90,7 @@ function Who({ data, line }: { data: StatsData; line: PlayerLine }) {
   )
 }
 
-type LeaderCard = { order: PlayerOrder; title: string; value: (line: PlayerLine) => string; top: PlayerLine[] }
+type LeaderCard = { order: PlayerOrder; title: string; value: (line: PlayerLine) => ReactNode; top: PlayerLine[] }
 
 /**
  * The cards of the players with the highest of a figure, each the leader and the two after; only players with enough
@@ -112,18 +100,17 @@ export function usePlayerLeaders(data: StatsData): { cards: LeaderCard[]; player
   const { text } = useStreamLocale()
   const lines = useMemo(() => playerLines(data.feed.games), [data.feed.games])
   const least = enoughGames(data.feed.games.length)
-  const figures = useFigures()
   const cards: Omit<LeaderCard, "top">[] = [
-    { order: "kda", title: text("KDA cao nhất", "Best KDA"), value: (line) => figures.tenths(kdaRatio(line.tally)) },
+    { order: "kda", title: text("KDA cao nhất", "Best KDA"), value: (line) => <Kda numbers={line.tally} /> },
     {
       order: "dealt",
       title: text("Sát thương mỗi ván", "Damage per game"),
-      value: (line) => figures.whole(perGame(line.tally.damageDealt, line.tally.dealtGames)),
+      value: (line) => <DamagePerGame numbers={line.tally} way="dealt" />,
     },
     {
       order: "taken",
       title: text("Chịu đòn mỗi ván", "Damage taken per game"),
-      value: (line) => figures.whole(perGame(line.tally.damageTaken, line.tally.takenGames)),
+      value: (line) => <DamagePerGame numbers={line.tally} way="taken" />,
     },
   ]
   const shown = cards
@@ -187,7 +174,7 @@ function Head({ column, by }: { column: Column; by: PlayerOrder }) {
   const { text } = useStreamLocale()
   const names: Record<Column, ReactNode> = {
     games: text("Ván", "Games"),
-    kda: "KDA",
+    kda: <KdaWord />,
     score: <Abbr short="K/D/A" long={text("Hạ gục / Chết / Hỗ trợ mỗi ván", "Kills / Deaths / Assists per game")} />,
     kp: (
       <Abbr
@@ -230,20 +217,18 @@ function Row({ data, line, columns }: { data: StatsData; line: PlayerLine; colum
     ) : (
       tally.games.toLocaleString(languageTag)
     ),
-    kda: <b>{figures.tenths(kdaRatio(tally))}</b>,
-    score: tally.scored ? (
-      <span className="tn-ptable-score">
-        {[tally.kills, tally.deaths, tally.assists].map((total, index) => (
-          <span key={index}>{figures.tenths(perGame(total, tally.scored))}</span>
-        ))}
-      </span>
-    ) : (
-      "–"
+    kda: (
+      <b>
+        <Kda numbers={tally} />
+      </b>
     ),
-    kp: figures.percent(killShare(tally)),
-    dealt: figures.whole(perGame(tally.damageDealt, tally.dealtGames)),
-    share: figures.percent(damageShareOf(tally)),
-    taken: figures.whole(perGame(tally.damageTaken, tally.takenGames)),
+    score: <ScorePerGame numbers={tally} />,
+    kp: <Explained told={killShareTold(tally, text, languageTag)}>{figures.percent(killShare(tally))}</Explained>,
+    dealt: <DamagePerGame numbers={tally} way="dealt" />,
+    share: (
+      <Explained told={damageShareTold(tally, text, languageTag)}>{figures.percent(damageShareOf(tally))}</Explained>
+    ),
+    taken: <DamagePerGame numbers={tally} way="taken" />,
   }
   return (
     <tr>

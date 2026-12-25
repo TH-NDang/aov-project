@@ -21,8 +21,17 @@ export interface SkinBadge {
   group?: string | null
 }
 
-/** How the shop gives a skin today, in the market being read. */
-export type SkinAcquisitionMethod = "VOUCHER" | "EVENT" | "NOT_OPEN" | "OTHER"
+/** How the shop gives a skin today, in the market being read; `NOT_RELEASED` is a skin that market never got. */
+export type SkinAcquisitionMethod = "VOUCHER" | "EVENT" | "NOT_OPEN" | "NOT_RELEASED" | "OTHER"
+
+/**
+ * The markets known to have a skin and those known to have never got it (ADR-072). A market in neither list is one
+ * nobody has checked, which is not the same as not having it.
+ */
+export interface SkinMarkets {
+  released: readonly string[]
+  notReleased: readonly string[]
+}
 
 /** A group of skin labels; the Wiki filters by the themes and reads ranks from the label codes. */
 export interface SkinGroup {
@@ -39,6 +48,8 @@ export interface SkinEntry {
   heroHead?: HeroMedia
   skinKey: string
   name: string
+  /** The game's name the Wiki translated `name` from; absent for a name the game gives itself. */
+  translatedFrom?: string | null
   actualLocale: string
   rarityCode?: string
   badge?: SkinBadge
@@ -48,6 +59,8 @@ export interface SkinEntry {
   acquisition?: { method: SkinAcquisitionMethod; voucherPrice?: number | null } | null
   /** When the skin came out in the market being read; absent until recorded (ADR-053). */
   release?: Release | null
+  /** Where the skin came out; absent while no market is recorded. */
+  markets?: SkinMarkets | null
 }
 
 export interface SkinFilterOption {
@@ -90,7 +103,7 @@ export function skinCatalogQuery(scope: WikiCatalogScope) {
       }
     },
     // The largest catalog of the wiki; IndexedDB keeps it whole for the next visit.
-    meta: { storedAnswer: "wiki-skins@3" },
+    meta: { storedAnswer: "wiki-skins@5" },
     staleTime: 60_000,
     retry: 1,
   })

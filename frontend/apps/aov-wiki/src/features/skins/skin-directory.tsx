@@ -1,28 +1,32 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useLocation, useNavigate } from "react-router"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedCount } from "@aov/ui/hooks/use-revealed-rows"
-import { SkinReleases } from "./skin-releases"
+import { CatalogHeading } from "../../layout/catalog-heading"
+import { SkinMonthsLink, SkinReleases, SkinReleasesLoading } from "./skin-releases"
 import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
 import { skinCatalogQuery, type SkinEntry } from "../../lib/skin-api"
 import { heroCatalogQuery } from "../../lib/hero-api"
 import { libraryHeroes } from "../../lib/hero-forms"
 import { formHolders } from "../../lib/hero-list-order"
-import { SkinShowcase } from "./skin-showcase"
 import { useSkinColumns } from "./skin-columns"
 import { groupSkins } from "../../lib/skin-groups"
 import { heroesByName, sectionStarts, skinsByName, skinsByPassLevel, skinsByTier } from "../../lib/skin-sections"
 import { recentSkins, skinsByRelease } from "../../lib/skin-release"
 import { matchesTier, obtainOptions, obtainWays, tierForLabel, tierOptions } from "../../lib/skin-tiers"
-import { SkinPreview, skinId } from "../../components/skin-preview"
+import { marketMark, marketMarksOf } from "../../lib/skin-markets"
+import { sectionMeta } from "../../lib/seo/page-meta"
+import { usePageHead } from "../../lib/seo/use-page-head"
+import { skinMeta } from "../../components/shared-skin"
+import { SkinPreview } from "../../components/skin-preview"
 import { usePassRewardIndex } from "../../components/skin-pass-level"
 import { SkinResults, type SkinListing } from "./skin-results"
 import { SkinMorePlaceholder } from "./skin-loading"
 import { scrollToSection, SkinJumpStrip, useActiveSection } from "./skin-jump"
 import { SkinToolbar } from "./skin-toolbar"
 import type { FilterOption } from "./skin-filters"
+import { useOpenSkin } from "./use-open-skin"
 import { useSkinFilters } from "./use-skin-filters"
 import "./skin-directory.css"
 
@@ -38,15 +42,15 @@ export function SkinDirectory() {
   const layout = usePageLayout()
   const columns = useSkinColumns()
   const filters = useSkinFilters()
-  const { hero, tier, obtain, legacyLabel, view, hasFilters } = filters
+  const { hero, tier, obtain, market, legacyLabel, view, hasFilters } = filters
   // The collection is read as it is today, not as of a patch: the library is arranged by when skins came out (ADR-053).
   const query = useQuery(skinCatalogQuery({ region: scope.region, locale: scope.locale }))
   // Every hero of the hero list, which the hero filter's list reads too. A hero with forms (Flowborn) stands there as each
   // of its forms, as in the hero library, since each form holds its own skins; a link naming the hero shows them all.
   const heroCatalog = useQuery(heroCatalogQuery(scope))
   const holders = useMemo(() => formHolders(heroCatalog.data?.items ?? []), [heroCatalog.data])
-  const [selected, setSelected] = useState<SkinEntry | null>(null)
-  const [previewOpen, setPreviewOpen] = useState(false)
+  const viewer = useOpenSkin(query.data?.items)
+  usePageHead(viewer.open ? skinMeta(viewer.open, scope.locale) : sectionMeta("skins", scope.locale))
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const focusNext = useRef<string | null>(null)
   const pendingJump = useRef<string | null>(null)
@@ -57,9 +61,10 @@ export function SkinDirectory() {
         (skin) =>
           (!hero || skin.heroCode === hero || holders.get(skin.heroCode) === hero) &&
           matchesTier(skin, tier) &&
-          (!obtain || obtainWays(skin).includes(obtain)),
+          (!obtain || obtainWays(skin).includes(obtain)) &&
+          (!market || marketMark(skin.markets, scope.region) === market),
       ),
-    [query.data, hero, holders, tier, obtain],
+    [query.data, hero, holders, tier, obtain, market, scope.region],
   )
   // Each hero's skins finest first; the heroes with the most skins first.
   const groups = useMemo(() => groupSkins(matches, scope.locale), [matches, scope.locale])
@@ -68,8 +73,9 @@ export function SkinDirectory() {
     [query.data, scope.locale],
   )
   const ways = useMemo(() => obtainOptions(query.data?.items ?? []), [query.data])
-  // A tier or a way picks a few skins from many heroes: one grid of them reads better than a row per hero.
-  const mixed = (!!tier || !!obtain) && groups.length > 1
+  const marketMarks = useMemo(() => marketMarksOf(query.data?.items ?? [], scope.region), [query.data, scope.region])
+  // A tier, a way or a market picks a few skins from many heroes: one grid of them reads better than a row per hero.
+  const mixed = (!!tier || !!obtain || !!market) && groups.length > 1
   // Battle pass skins from many heroes stand by the level that gave them instead, once the levels have come.
   const passRewards = usePassRewardIndex(mixed && (tier === BATTLE_PASS_TIER || obtain === "battle-pass"))
 
@@ -119,10 +125,17 @@ export function SkinDirectory() {
           : (heroRows ?? []).flat(),
     [listing, heroRows],
   )
-  const steps = useMemo(() => heroRows ?? [skins], [heroRows, skins])
+  // A link can open a skin that the filters beside it leave out; the reader then steps through its hero's skins.
+  const steps = useMemo(() => {
+    const listed = heroRows ?? [skins]
+    const opened = viewer.shown
+    if (!opened || listed.some((list) => list.includes(opened))) return listed
+    const ofHero = (query.data?.items ?? []).filter((skin) => skin.heroId === opened.heroId)
+    return [...listed, ...groupSkins(ofHero, scope.locale)]
+  }, [heroRows, skins, viewer.shown, query.data, scope.locale])
 
   // A new filter, order or market starts the list again from its first rows.
-  const listKey = [listing.kind, hero, tier, obtain, view, scope.region, scope.locale].join("|")
+  const listKey = [listing.kind, hero, tier, obtain, market, view, scope.region, scope.locale].join("|")
   const [viewed, setViewed] = useState({ list: listKey, count: 0 })
   const step = heroRows ? GROUP_STEP : columns * 6
   const reveal = useRevealedCount(listKey, step, viewed.list === listKey ? viewed.count : 0)
@@ -185,33 +198,9 @@ export function SkinDirectory() {
     })
   }
 
-  function open(entry: SkinEntry) {
-    setSelected(entry)
-    setPreviewOpen(true)
-  }
-
-  // A skin picked in the Wiki's search arrives as history state and opens at once, among its hero's skins. The state
-  // is taken out of the entry first, so going back to the page never opens it again.
-  const location = useLocation()
-  const navigate = useNavigate()
-  const arriving = (location.state as { openSkin?: string } | null)?.openSkin
-  const arrived = arriving ? query.data?.items.find((skin) => skinId(skin) === arriving) : undefined
-  useEffect(() => {
-    if (!arriving || (!arrived && !query.isSuccess)) return
-    void navigate(location.pathname + location.search + location.hash, {
-      replace: true,
-      state: null,
-      preventScrollReset: true,
-    })
-    if (arrived) {
-      setSelected(arrived)
-      setPreviewOpen(true)
-    }
-  }, [arriving, arrived, query.isSuccess, navigate, location.pathname, location.search, location.hash])
-
   /** Keeps the card of the skin on show in the page, so closing the viewer can return to it. */
   function show(entry: SkinEntry) {
-    setSelected(entry)
+    viewer.move(entry)
     if (!heroRows) {
       const index = skins.indexOf(entry)
       if (index >= reveal.count) setViewed({ list: listKey, count: index + 1 })
@@ -252,21 +241,28 @@ export function SkinDirectory() {
   // A hero picked with no skin at all says so, rather than asking the reader to loosen filters that are not the cause.
   const bareHero =
     hero && query.data && !heroCounts.get(hero) ? (heroes.find((option) => option.code === hero)?.name ?? hero) : ""
-  const freshHeroes = useMemo(
-    () => [...new Set(recentSkins(query.data?.items ?? [], scope.locale).map((skin) => skin.heroCode))],
-    [query.data, scope.locale],
-  )
+  const recent = useMemo(() => recentSkins(query.data?.items ?? [], scope.locale), [query.data, scope.locale])
+  const freshHeroes = useMemo(() => [...new Set(recent.map((skin) => skin.heroCode))], [recent])
+  // The view by release opens on the same newest months, so the row would only repeat them there.
+  const showRecent = view !== "release"
+  const showMonths = () => filters.setView("release")
   return (
     <div
       className="wiki-skin-directory"
       style={{ "--skin-columns": columns } as CSSProperties}
       aria-busy={query.isPending}
     >
-      <SkinShowcase skins={query.data?.items} count={query.data?.items.length} onOpen={open} />
-      {/* The view by release opens on the same newest months, so the row would only repeat them there. */}
-      {view !== "release" && (
-        <SkinReleases skins={query.data?.items ?? []} onOpen={open} onShowMonths={() => filters.setView("release")} />
-      )}
+      <CatalogHeading
+        title={text("Trang phục", "Skins")}
+        count={query.data && count(query.data.items.length)}
+        action={showRecent && recent.length > 0 && <SkinMonthsLink onClick={showMonths} />}
+      />
+      {showRecent &&
+        (query.isPending ? (
+          <SkinReleasesLoading />
+        ) : (
+          <SkinReleases skins={recent} onOpen={viewer.show} onShowMonths={showMonths} />
+        ))}
       <SkinToolbar
         layout={layout}
         filters={filters}
@@ -275,6 +271,7 @@ export function SkinDirectory() {
         freshHeroes={freshHeroes}
         tiers={tiers}
         ways={ways}
+        marketMarks={marketMarks}
         skinCount={skins.length}
         strip={
           // A few pass levels need no strip to jump between them.
@@ -284,7 +281,7 @@ export function SkinDirectory() {
         }
         onFiltersCleared={focusFilters}
       />
-      {/* The count under the filters was dropped (owner, 29/11/2026): the scene above already says how many skins there
+      {/* The count under the filters was dropped (owner, 29/11/2026): the title above already says how many skins there
           are, and on a phone the header names the list with its count once the filters pin. Screen readers still hear
           what the filters keep. */}
       <p className="sr-only" role="status" aria-live="polite">
@@ -317,7 +314,7 @@ export function SkinDirectory() {
           filters.clear()
         }}
         onFold={setFolded}
-        onOpen={open}
+        onOpen={viewer.show}
       />
       {!query.isPending && skins.length > 0 && (
         <InfiniteScroll
@@ -327,11 +324,12 @@ export function SkinDirectory() {
         />
       )}
       <SkinPreview
-        skin={selected}
+        skin={viewer.shown}
         groups={steps}
-        open={previewOpen}
-        onClose={() => setPreviewOpen(false)}
+        open={!!viewer.open}
+        onClose={viewer.close}
         onMove={show}
+        addressed
       />
     </div>
   )

@@ -1,0 +1,66 @@
+.sfg {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.25rem;
+  margin: -0.5rem -0.375rem 0;
+}
+
+.sfg-tile {
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--aov-radius-control);
+  padding: 0.375rem;
+  text-align: left;
+}
+
+.sfg-tile:hover {
+  background: var(--card);
+}
+
+.sfg-tile:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* Captures are full screens of the game: shown whole, so their edges can be read. */
+.sfg-art {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 0.25rem;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-sunken);
+}
+
+.sfg-art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sfg-art[data-waiting] > span {
+  visibility: hidden;
+}
+
+.sfg-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sfg-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+@media (max-width: 899.98px) {
+  .sfg {
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  }
+}

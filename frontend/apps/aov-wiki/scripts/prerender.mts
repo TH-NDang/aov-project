@@ -6,6 +6,7 @@
  * and replaces what an earlier run wrote. See backend/docs/adr/ADR-022-wiki-static-prerender.md.
  */
 import type { HeroRole } from "../src/lib/hero-classifications.ts"
+import { otherHeroNames, type HeroNameIndex } from "../src/lib/hero-names.ts"
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -20,7 +21,8 @@ import {
   type PatchNotes,
 } from "../src/lib/seo/patch-notes.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
-import { imageResizeMode, type ImageResize } from "../src/lib/sized-image.ts"
+import { loadPhrases } from "../src/locales/index.ts"
+import { imageResizeMode } from "@aov/ui/lib/sized-image"
 import {
   buildStaticPages,
   renderSitemap,
@@ -38,9 +40,20 @@ import {
 } from "../src/lib/seo/static-pages.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import { WIKI_LOCALES, wikiSlugLookup, type WikiLocale, type WikiSlugEntry } from "@aov/ui/lib/wiki-routes"
+import {
+  apiReader,
+  mapLimit,
+  NothingPublished,
+  NotPublic,
+  readPages,
+  readSkins,
+  type Reader,
+  type Slice,
+} from "./public-api.mts"
+
+export { NothingPublished }
 
 const DETAIL_CONCURRENCY = 4
-const PAGE_SIZE = 100
 /**
  * Patch notes cost a request per domain (and per hundred rows) of every patch, and this job runs after every deploy and
  * every 15 minutes, once per language. So only the newest patches get their full notes, which is what readers and
@@ -53,10 +66,6 @@ const PAGE_SIZE = 100
 const NOTED_PATCHES = 30
 /** The test server rarely holds more than one patch (ADR-052); each one read costs a request per domain. */
 const NOTED_TEST_PATCHES = 3
-const ATTEMPTS = 3
-const REQUEST_TIMEOUT_MS = 30_000
-/** How the public API answers before any patch is live: a new system has no market data to read yet. */
-const NO_GAMEPLAY_CONTEXT = "PATCH_CONTEXT_UNAVAILABLE"
 /**
  * Directories written only by this script; removing them is how unpublished content disappears. The language prefixes
  * hold the pages; the rest hold the files that lead from the addresses before them (ADR-039).
@@ -69,80 +78,10 @@ const OWNED_DIRECTORIES = [
   "terms",
   "updates",
   "modes",
+  "settings",
+  "official-links",
   "contact",
 ]
-
-class NotPublic extends Error {}
-
-/** The API answered, with no hero at all: a new system, or a fault that must not wipe the pages already online. */
-export class NothingPublished extends Error {}
-
-function apiReader(apiBase: string, retryDelayMs: number, locale: WikiLocale) {
-  const scope = { region: STATIC_REGION, locale }
-  /** `scoped: false` for content that has no region or language variant, such as game modes. */
-  return async function read<T>(apiPath: string, params: Record<string, string> = {}, scoped = true): Promise<T> {
-    const query = new URLSearchParams({ ...(scoped ? scope : {}), ...params })
-    const url = `${apiBase.replace(/\/$/, "")}/api/wiki/v1${apiPath}${query.size ? `?${query}` : ""}`
-    let failure: unknown
-    for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
-      try {
-        // No credentials: only what any anonymous reader can see may reach a static page.
-        const response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
-        if (response.ok) return (await response.json()) as T
-        if (response.status === 404) throw new NotPublic(url)
-        if (response.status === 422) {
-          const { code } = (await response.json().catch(() => ({}))) as { code?: string }
-          if (code === NO_GAMEPLAY_CONTEXT) throw new NothingPublished(`The public API has no gameplay context: ${url}`)
-        }
-        failure = new Error(`${url} answered ${response.status}`)
-        if (response.status !== 429 && response.status < 500) break
-      } catch (error) {
-        if (error instanceof NotPublic || error instanceof NothingPublished) throw error
-        failure = error
-      }
-      if (attempt < ATTEMPTS) await new Promise((resolve) => setTimeout(resolve, retryDelayMs * attempt))
-    }
-    throw failure
-  }
-}
-
-type Reader = ReturnType<typeof apiReader>
-
-type Slice<T> = { items: T[]; totalElements: number }
-
-/** Every row of a list; `sliceOf` finds the page in an answer that carries more than the page (GET /heroes). */
-async function readPages<T>(
-  read: Reader,
-  apiPath: string,
-  sliceOf = (body: unknown) => body as Slice<T>,
-  params: Record<string, string> = {},
-) {
-  const items: T[] = []
-  for (let page = 0; ; page++) {
-    const slice = sliceOf(
-      await read<unknown>(apiPath, {
-        ...params,
-        page: String(page),
-        size: String(PAGE_SIZE),
-      }),
-    )
-    items.push(...slice.items)
-    if (!slice.items.length || items.length >= slice.totalElements) return items
-  }
-}
-
-async function mapLimit<T, R>(values: readonly T[], limit: number, map: (value: T) => Promise<R>) {
-  const results: R[] = []
-  let next = 0
-  const worker = async () => {
-    while (next < values.length) {
-      const index = next++
-      results[index] = await map(values[index])
-    }
-  }
-  await Promise.all(Array.from({ length: limit }, worker))
-  return results
-}
 
 interface HeroListRow {
   id: string
@@ -214,8 +153,20 @@ async function readBuildsOnce(read: Reader, heroCode: string): Promise<Published
   }
 }
 
-async function readHeroes(read: Reader, builds: BuildCache) {
+/** What each hero is called in every language; an API from before the endpoint names none (ADR-082). */
+async function readHeroNames(read: Reader) {
+  try {
+    const index = await read<HeroNameIndex>("/hero-names", { region: STATIC_REGION }, false)
+    return new Map(index.heroes.map((entry) => [entry.heroId, entry.names]))
+  } catch (error) {
+    if (error instanceof NotPublic) return new Map<string, HeroNameIndex["heroes"][number]["names"]>()
+    throw error
+  }
+}
+
+async function readHeroes(read: Reader, locale: WikiLocale, builds: BuildCache) {
   const rows = await readPages<HeroListRow>(read, "/heroes", (body) => (body as { page: Slice<HeroListRow> }).page)
+  const names = rows.length ? await readHeroNames(read) : undefined
   const heroes = await mapLimit(rows, DETAIL_CONCURRENCY, async (row): Promise<PublishedHero | null> => {
     try {
       const detail = await read<HeroDetailResponse>(`/heroes/${encodeURIComponent(row.id)}`)
@@ -237,6 +188,7 @@ async function readHeroes(read: Reader, builds: BuildCache) {
       const { actualLocale, ...listed } = row
       return {
         ...listed,
+        otherNames: otherHeroNames(names?.get(row.id), row.name, locale),
         contentLocale: actualLocale,
         forms: undefined,
         title: detail.content.profile?.title,
@@ -254,17 +206,6 @@ async function readHeroes(read: Reader, builds: BuildCache) {
     }
   })
   return heroes.filter((hero) => hero !== null)
-}
-
-async function readSkins(read: Reader) {
-  const items: PublishedCatalog["skins"][number][] = []
-  for (let page = 0; ; page++) {
-    const { page: slice } = await read<{
-      page: { items: PublishedCatalog["skins"][number][]; totalElements: number }
-    }>("/skins", { page: String(page), size: "60" })
-    items.push(...slice.items)
-    if (!slice.items.length || items.length >= slice.totalElements) return items
-  }
 }
 
 async function readTerms(read: Reader, locale: WikiLocale) {
@@ -333,11 +274,10 @@ async function readPatchNotes(
             read,
             `/patches/test-server/${encodeURIComponent(patch.variantId)}/changes`,
             undefined,
-            { domain },
+            { params: { domain } },
           )
         : await readPages<NoteRow>(read, `/patches/${encodeURIComponent(patch.id!)}/changes`, undefined, {
-            domain,
-            patchVariantId: patch.variantId,
+            params: { domain, patchVariantId: patch.variantId },
           })
       if (rows.length) notes[domain] = rows
     } catch (error) {
@@ -392,8 +332,8 @@ export async function readPublishedCatalog(
   const read = apiReader(apiBase, retryDelayMs, locale)
   const [heroes, skins, terms, patches, items, enchantments, arcana, spells, archived, modes, marks] =
     await Promise.all([
-      readHeroes(read, builds),
-      readSkins(read),
+      readHeroes(read, locale, builds),
+      readSkins<PublishedCatalog["skins"][number]>(read),
       readTerms(read, locale),
       readPages<PublishedPatch>(read, "/patches"),
       readPages<PublishedEntry>(read, "/items"),
@@ -439,7 +379,7 @@ export interface PrerenderOptions {
   apiBase: string
   retryDelayMs?: number
   /** How the build asks for resized pictures, so the pages preload those copies. */
-  imageResize?: ImageResize
+  imageResize?: string
 }
 
 export async function prerender({ distDir, siteUrl, apiBase, retryDelayMs, imageResize }: PrerenderOptions) {
@@ -452,8 +392,10 @@ export async function prerender({ distDir, siteUrl, apiBase, retryDelayMs, image
   const builds: BuildCache = new Map()
   const notes: NotesCache = {}
   // One language after the other, so the API never answers more than one language's reads at a time.
-  for (const { locale } of WIKI_LOCALES)
+  for (const { locale } of WIKI_LOCALES) {
+    await loadPhrases(locale)
     catalogs.push({ locale, catalog: await readPublishedCatalog(apiBase, retryDelayMs, locale, builds, notes) })
+  }
   const catalog = catalogs[0].catalog
   if (!catalog.heroes.length) throw new NothingPublished("The public API returned no published heroes.")
   const slugs = await apiReader(apiBase, retryDelayMs ?? 1000, catalogs[0].locale)<{ entries: WikiSlugEntry[] }>(
@@ -461,7 +403,10 @@ export async function prerender({ distDir, siteUrl, apiBase, retryDelayMs, image
     {},
     false,
   )
-  const pages = buildStaticPages(catalogs, { imageResize, lookup: wikiSlugLookup(slugs.entries) })
+  const pages = buildStaticPages(catalogs, {
+    imageResize: imageResizeMode(imageResize),
+    lookup: wikiSlugLookup(slugs.entries),
+  })
   const files = pages.map((page) => ({
     file: staticFile(distDir, page),
     html: renderStaticPage(template, page, siteUrl),
@@ -495,7 +440,7 @@ async function main() {
     distDir: path.join(appRoot, "dist"),
     siteUrl,
     apiBase,
-    imageResize: imageResizeMode(env.VITE_IMAGE_RESIZE),
+    imageResize: env.VITE_IMAGE_RESIZE,
   })
 
   for (const repeated of repeatedMeta(pages)) console.warn(`Repeated ${repeated}`)

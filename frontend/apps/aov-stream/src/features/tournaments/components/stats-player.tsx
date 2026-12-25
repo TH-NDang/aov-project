@@ -2,15 +2,24 @@ import { useMemo, type ReactNode } from "react"
 import { Link } from "react-router"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { EntityPageLink } from "../../../components/go-link"
+import { Kda } from "../../../components/score-per-game"
 import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { TeamName } from "../../../components/team-name"
+import { speaksFor } from "../../../lib/end-stats"
 import { gamesText, laneName } from "../../../lib/feed-words"
 import { stageName } from "../../../lib/match-labels"
-import { laneFoes, seasonGames, type PlayerSeason, type SeasonPart } from "../../../lib/player-lines"
+import {
+  laneFoes,
+  seasonGames,
+  seasonTally,
+  type PlayerSeason,
+  type SeasonGame,
+  type SeasonPart,
+} from "../../../lib/player-lines"
 import { statsHref } from "../../../lib/statistics-routes"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { GameCells } from "./game-marks"
@@ -20,17 +29,21 @@ import { PlayerHeroKit } from "./player-hero-kit"
 import { LaneFoes, SeasonGames } from "./season-games"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
+import { PlayerFigures } from "./stats-player-figures"
 import "./stats-player.css"
 
-/** One figure of the head: a large number, the word under it, and what it counts in a tip. */
-function Figure({ value, unit, tip }: { value: string; unit: string; tip: string }) {
+/** What a row is about, over the KDA of its games where any was read. */
+function RowName({ games, children }: { games: SeasonGame[]; children: ReactNode }) {
+  const tally = seasonTally(games)
   return (
-    <Tip label={tip}>
-      <span className="tn-player-figure" tabIndex={0}>
-        <b>{value}</b>
-        <small>{unit}</small>
-      </span>
-    </Tip>
+    <span className="tn-player-word">
+      <span>{children}</span>
+      {speaksFor(tally.scored, tally.games) && (
+        <small>
+          <Kda numbers={tally} named />
+        </small>
+      )}
+    </span>
   )
 }
 
@@ -125,7 +138,7 @@ function OpenLinks({ links }: { links: { to: string; label: string }[] }) {
 
 /**
  * One player in the games counted, in a panel over the statistics like a hero's or a team's: their team's light behind
- * their name, four figures, then the heroes they played with their games won and lost and their MVPs, their season by
+ * their name and their figures, then the heroes they played with their games won and lost and their MVPs, their season by
  * stage and the teams they met. Each row opens its games underneath, one row at a time; a hero's also tells the heroes
  * met in the lane. The games themselves open from the head.
  */
@@ -145,7 +158,6 @@ export function StatsPlayer({
   const person = view.content.players[line.playerId]
   const name = person?.nickname || text("Chưa rõ tên", "Name not known")
   const team = line.teamId ? view.content.teams[line.teamId] : undefined
-  const number = (value: number) => value.toLocaleString(languageTag)
   const games = (count: number) => gamesText(count, text, languageTag)
   const scope = period?.key
   const played = useMemo(() => seasonGames(feed, line.playerId), [feed, line.playerId])
@@ -169,9 +181,15 @@ export function StatsPlayer({
       >
         <div className="tn-player-who">
           {person?.photoUrl ? (
-            <StreamImage src={person.photoUrl} name={name} />
+            <StreamImage src={person.photoUrl} name={name} drawn={76} />
           ) : (
-            <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
+            <StreamImage
+              src={team?.logoUrl}
+              darkSrc={team?.logoDarkUrl}
+              logo
+              name={team?.shortName || name}
+              drawn={76}
+            />
           )}
           <div>
             <p className="tn-player-where">
@@ -181,42 +199,18 @@ export function StatsPlayer({
                   {laneName(line.lane, text)}
                 </span>
               )}
-              {team && line.teamId && <EntityPageLink kind="TEAM" id={line.teamId} name={team.name} />}
+              {team && line.teamId && (
+                <EntityPageLink kind="TEAM" id={line.teamId} name={team.name}>
+                  <TeamName team={team} />
+                </EntityPageLink>
+              )}
             </p>
             <h2>
               <EntityPageLink kind="PLAYER" id={line.playerId} name={name} still />
             </h2>
           </div>
         </div>
-        <div className="tn-player-figures">
-          <Figure
-            value={number(line.games)}
-            unit={text("ván", "games")}
-            tip={text(`Chơi ${number(line.games)} ván`, `Played ${number(line.games)} games`)}
-          />
-          <Figure
-            value={`${number(line.wins)}–${number(line.games - line.wins)}`}
-            unit={text("thắng–thua", "won–lost")}
-            tip={text(
-              `Thắng ${number(line.wins)}, thua ${number(line.games - line.wins)} ván`,
-              `Won ${number(line.wins)}, lost ${number(line.games - line.wins)} games`,
-            )}
-          />
-          <Figure
-            value={number(line.mvps)}
-            unit="MVP"
-            tip={text(`MVP ở ${number(line.mvps)} ván`, `MVP in ${number(line.mvps)} games`)}
-          />
-          <Figure
-            value={number(heroes.length)}
-            unit={text("tướng", "heroes")}
-            tip={text(`${number(heroes.length)} tướng khác nhau`, `${number(heroes.length)} different heroes`)}
-          />
-          <Link className="tn-player-games" to={statsHref(view.id, { question: { player: line.playerId }, scope })}>
-            {text(`Xem ${number(line.games)} ván`, `See ${number(line.games)} games`)}
-            <StreamIcon name="chevronRight" size={15} />
-          </Link>
-        </div>
+        <PlayerFigures data={data} season={season} games={played} />
         <PlayerForm games={played} />
       </Stage>
       <Section title={text("Tướng đã chơi", "Heroes played")} rank="part">
@@ -230,7 +224,7 @@ export function StatsPlayer({
                 name={
                   <span className="tn-player-hero">
                     <HeroPortrait hero={part.hero} />
-                    <span>{part.hero.name}</span>
+                    <RowName games={mine}>{part.hero.name}</RowName>
                   </span>
                 }
                 part={part}
@@ -271,7 +265,7 @@ export function StatsPlayer({
                 <OpenRow
                   key={part.key}
                   {...row(`stage-${part.key}`)}
-                  name={<span className="tn-player-word">{stage ? stageName(stage.name) : text("Khác", "Other")}</span>}
+                  name={<RowName games={mine}>{stage ? stageName(stage.name) : text("Khác", "Other")}</RowName>}
                   part={part}
                   most={mostStage}
                 >
@@ -295,9 +289,9 @@ export function StatsPlayer({
                 name={
                   <span className="tn-player-rival">
                     <StreamImage src={rival?.logoUrl} darkSrc={rival?.logoDarkUrl} logo name={short} />
-                    <span>
+                    <RowName games={mine}>
                       <TeamName team={rival} fallback={short} />
-                    </span>
+                    </RowName>
                   </span>
                 }
                 part={part}

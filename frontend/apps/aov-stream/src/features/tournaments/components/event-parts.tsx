@@ -31,7 +31,7 @@ export function useEventParts(view: CompetitionView | undefined) {
  * being read is marked; the others open on the same tab.
  */
 export function EventPartRow({ view, family }: { view: CompetitionView; family: EventParts }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const [params] = useSearchParams()
   const tab = params.get("tab")
   const { main, mainId, parts } = family
@@ -58,7 +58,7 @@ export function EventPartRow({ view, family }: { view: CompetitionView; family: 
           title={part.content.tournament.name}
           live={competitionStatus(part.content) === "ONGOING"}
         >
-          {partLabel(part, main)}
+          {eventName(partLabel(part, main))}
         </PartPill>
       ))}
     </nav>
@@ -123,15 +123,15 @@ export function EventPartsSection({ view, family }: { view: CompetitionView; fam
 }
 
 function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { tournament, plan, teams } = part.content
   const status = competitionStatus(part.content)
-  const label = partLabel(part, main)
+  const label = eventName(partLabel(part, main))
   const feeders = partFeeders(part, main)
   const berth = main.content.plan.berths?.find((item) => item.tournamentId === part.id)
   const slots = berth ? (berth.placeTo ?? berth.place) - berth.place + 1 : 0
   const won = !feeders.length && status === "FINISHED" ? competitionChampion(part) : null
-  const into = shortCompetitionName(main)
+  const into = eventName(shortCompetitionName(main))
   return (
     <li className="tn-part-card">
       <div className="tn-part-card-head">
@@ -179,8 +179,10 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
               return (
                 <li key={teamId}>
                   <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
-                  <Tip label={name}>
-                    <b>{team?.shortName || name}</b>
+                  <Tip label={name} cut>
+                    <b>
+                      <TeamName team={team} fallback={name} bare />
+                    </b>
                   </Tip>
                   <PlaceWords place={place} placeTo={placeTo} className="tn-part-place" />
                 </li>
@@ -205,7 +207,7 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
           />
           <span>
             <b>
-              <TeamName wide={won.winner.name} compact={won.winner.shortName || won.winner.name} />
+              <TeamName team={won.winner} bare />
             </b>{" "}
             {text("vô địch", "won it")}
           </span>

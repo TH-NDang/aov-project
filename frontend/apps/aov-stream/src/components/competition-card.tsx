@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
-import { TierEmblem } from "@aov/ui/components/tier-emblem"
 import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { StreamCircuitMark } from "./stream-circuit-mark"
 import { StreamIcon } from "./stream-icon"
@@ -11,14 +10,14 @@ import { TeamName } from "./team-name"
 import { ThemedLogo } from "./themed-logo"
 import { competitionStatusLabels, dayRange, hueOf } from "./community-ui"
 import { competitionChampion } from "../lib/champion-model"
-import { codeName, competitionStatus, TIER_NAMES, type CompetitionStatus } from "../lib/competition-model"
+import { competitionStatus, type CompetitionStatus } from "../lib/competition-model"
 import { daysUntil } from "../lib/countdown"
 import { competitionProgress } from "../lib/stage-phases"
 import { useNow } from "../lib/use-now"
 import "./competition-card.css"
-import { useCompetitionName } from "../lib/use-competition-name"
-import { CompetitionLong } from "./competition-long"
+import { CompetitionName } from "./competition-name"
 import { Tip } from "./stream-tip"
+import { TierMark } from "./tier-reason"
 
 const monogram = (name: string) =>
   name
@@ -95,6 +94,7 @@ export function CompetitionClock({ entry }: { entry: CompetitionView }) {
     const { played, total } = competitionProgress(entry)
     return total > 0 ? <>{text(`${played}/${total} trận đã đấu`, `${played}/${total} matches played`)}</> : null
   }
+  if (status === "CANCELLED") return null
   const days = daysUntil(tournament.startsOn, now, plan.timezone)
   if (days == null || days < 0) return null
   if (days === 0) return <>{text("Khởi tranh hôm nay", "Starts today")}</>
@@ -107,11 +107,9 @@ export function CompetitionClock({ entry }: { entry: CompetitionView }) {
  */
 export function CompetitionCard({ entry }: { entry: CompetitionView }) {
   const { text } = useStreamLocale()
-  const named = useCompetitionName()
   const { tournament } = entry.content
   const status = competitionStatus(entry.content)
   const won = competitionChampion(entry)
-  const tier = codeName(TIER_NAMES, tournament.tier, text)
   return (
     <Link className="tn-card" to={`/competitions/${entry.id}`}>
       <CompetitionLogo
@@ -123,17 +121,18 @@ export function CompetitionCard({ entry }: { entry: CompetitionView }) {
       />
       <span className="tn-card-body">
         <Tip label={tournament.name} cut>
-          <strong>{named(entry)}</strong>
+          <strong>
+            <CompetitionName view={entry} />
+          </strong>
         </Tip>
-        <CompetitionLong view={entry} />
         <span className="tn-card-meta">
-          {tier && <TierEmblem tier={tournament.tier} size={18} label={tier} />}
+          <TierMark entry={entry} size={18} />
           {dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}
         </span>
         {won ? (
           <span className="tn-card-champion">
             <StreamImage src={won.winner.logoUrl} darkSrc={won.winner.logoDarkUrl} logo name={won.winner.name} />
-            <TeamName team={won.winner} />
+            <TeamName team={won.winner} bare />
             <StreamIcon name="trophy" size={14} />
           </span>
         ) : (

@@ -1,0 +1,23 @@
+/* The place after the faces of a tier not shown whole: how many more it has. */
+.tn-tier-more {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-tier-more > b {
+  display: grid;
+  width: var(--portrait);
+  height: var(--portrait);
+  place-items: center;
+  border: 1px dashed var(--hub-border-strong);
+  border-radius: 8px;
+  color: var(--hub-text);
+  font-size: 14px;
+}
+.tn-tier-more:hover {
+  color: var(--hub-text);
+}

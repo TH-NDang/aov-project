@@ -1,7 +1,7 @@
 import type { TournamentContent, TournamentStatus } from "@aov/community-contracts"
 import { calendarDaysBetween, currentTimeZone } from "@aov/ui/lib/time-zone"
 
-export const STATUS_ORDER: TournamentStatus[] = ["ANNOUNCED", "UPCOMING", "ONGOING", "FINISHED", "UNKNOWN"]
+export const STATUS_ORDER: TournamentStatus[] = ["ANNOUNCED", "UPCOMING", "ONGOING", "FINISHED", "CANCELLED", "UNKNOWN"]
 
 type Dates = Pick<TournamentContent, "startsOn" | "endsOn">
 
@@ -20,8 +20,9 @@ export function statusFromDates(
 export type StatusConflict = { status: TournamentStatus; reason: string }
 
 /**
- * The contradiction between a status and the dates, or null. An unknown status claims nothing, and one that says
- * "finished" before the last day may be right: a final can be played early.
+ * The contradiction between a status and the dates, or null. An unknown status claims nothing, a cancelled tournament
+ * keeps the dates it was called off from, and one that says "finished" before the last day may be right: a final can be
+ * played early.
  */
 export function statusConflict(
   content: Dates & Pick<TournamentContent, "status">,
@@ -29,7 +30,7 @@ export function statusConflict(
   timeZone = currentTimeZone(),
 ): StatusConflict | null {
   const { startsOn, endsOn, status } = content
-  if (!status || status === "UNKNOWN") return null
+  if (!status || status === "UNKNOWN" || status === "CANCELLED") return null
 
   const untilStart = startsOn ? calendarDaysBetween(now, startsOn, timeZone) : null
   const untilEnd = endsOn ? calendarDaysBetween(now, endsOn, timeZone) : null
@@ -42,4 +43,9 @@ export function statusConflict(
       : null
   if (status !== "UPCOMING" && status !== "ANNOUNCED") return null
   return { status: "ONGOING", reason: untilStart ? `Lịch đã bắt đầu ${-untilStart} ngày` : "Lịch bắt đầu hôm nay" }
+}
+
+/** The champion a finished tournament has on record. Its final table decides, as on the public pages. */
+export function championName({ result, placements }: Pick<TournamentContent, "result" | "placements">) {
+  return placements?.find((line) => line.place?.trim() === "1")?.teamName || result?.winnerName || null
 }

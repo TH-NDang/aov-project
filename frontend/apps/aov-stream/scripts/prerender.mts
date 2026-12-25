@@ -9,7 +9,7 @@ import type { CommunityProfile, CompetitionView, PageSlice } from "@aov/communit
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { competitionPlayerNames, playerPageName } from "../src/lib/player-names.ts"
+import { competitionsPlayerNames, playerPageName } from "../src/lib/player-names.ts"
 import { parseStreamUrl, streamBasePath } from "../src/lib/seo/site-url.ts"
 import {
   buildStaticPages,
@@ -80,7 +80,7 @@ export async function readCatalog(apiBase: string, retryDelayMs = 1000): Promise
   const competitions = await readAll<CompetitionView>(read, "/competitions", COMPETITION_PAGE_SIZE)
   const pages = await readAll<CommunityProfile>(read, "/pages", PAGE_SIZE)
   return {
-    competitions: competitions.map(competitionPlayerNames),
+    competitions: competitionsPlayerNames(competitions),
     pages: pages.map(playerPageName),
   }
 }

@@ -23,7 +23,8 @@
   "AOV Stream" dạng chữ thường, một dòng mô tả cắt bằng dấu ba chấm. Ứng dụng đang dùng có nền vàng nhạt và dấu tích;
   ứng dụng kia có mũi tên, sáng lên khi rê chuột. Chọn Stream mở frontend Stream trong cùng tab.
 - Giữa: ô tìm kiếm chung, cao 36px, rộng tối đa 420px, nằm giữa phần logo và phần tiện ích, hiện ở mọi bề rộng.
-- Phải: một nút tài khoản và cài đặt (`WikiUserMenu`, `src/components/wiki-user-menu.tsx`). Chủ dự án gộp nút thị
+- Phải: một nút tài khoản và cài đặt (`WikiUserMenu`, `src/components/wiki-user-menu.tsx`). Nút "Chia sẻ" không nằm
+  trên header (chủ dự án, 23/12/2026): nó đứng cạnh tên của thứ được chia sẻ, xem cuối mục điện thoại bên dưới. Chủ dự án gộp nút thị
   trường, ngôn ngữ với nút tài khoản ngày 29/11/2026: nút tròn có ảnh, chữ cái đầu của tên hoặc hình người khi chưa đăng
   nhập, cờ thị trường dữ liệu nhỏ ở góc dưới phải. Bảng rộng 340px, canh mép phải với nút, là một danh sách hàng theo
   kiểu thiết lập trong game (hai ảnh mẫu của chủ dự án): các nhóm có tiêu đề đậm 16px, ngăn bằng đường mảnh; mỗi hàng cao
@@ -72,7 +73,7 @@ Chủ dự án (12/12/2026): các ô tìm riêng trong từng trang là thừa; 
   Trang phục là ô ảnh dọc, lọc nhanh là chip, còn lại là hàng có ảnh, tên (phần khớp tô vàng) và một ghi chú ngắn (vị trí
   của tướng, chiêu nào của tướng nào, giá vàng, màu ngọc, ngày của bản cập nhật); khớp trong nội dung thì ghi chú là đoạn chứa chữ đã gõ. Phụ trợ đã
   gỡ có nhãn "Đã gỡ".
-- Chọn một trang phục thì Trang phục mở với tướng của nó và mở luôn trang phục đó; chọn tướng, trang bị, chế độ… thì mở
+- Chọn một trang phục thì Trang phục mở với tướng của nó và mở luôn trang phục đó (`?hero=…&skin=…`); chọn tướng, trang bị, chế độ… thì mở
   trang của mục.
 - Chưa gõ thì bảng gợi ý có ảnh mở ngay (`WikiSearchStart`): "Tìm gần đây" (6 từ khóa đã chọn kết quả gần nhất, lưu trong
   trình duyệt bởi `recent-searches.ts`, có nút Xóa), "Xem gần đây" (mặt các tướng mở gần nhất), "Thay đổi ở bản này",
@@ -90,18 +91,24 @@ Chủ dự án (12/12/2026): các ô tìm riêng trong từng trang là thừa; 
 
 Một hàng cao 48px (`WikiHeaderCompact`):
 
-- Trái: trang chủ để trống (`home`); Liên hệ, Tài khoản, trang không tìm thấy và các trang danh sách có nút ngôi nhà về
+- Trái: trang chủ để trống (`home`); Liên hệ, Link chính thức, Tài khoản, trang không tìm thấy và các trang danh sách có nút ngôi nhà về
   trang chủ. Một tướng, một chế độ và một bản cập nhật là trang riêng (`backTo`, chủ dự án 29/11/2026): nút quay lại
   thay nút ngôi nhà. Một mục kho (trang bị, phù hiệu, ngọc, phép) vẫn mở trong tấm trượt trên danh mục, header giữ như
   trang danh sách (chủ dự án muốn giữ tấm trượt). Nút quay lại về trang trước nếu người đọc đến từ
   trong Wiki (giữ bộ lọc và chỗ đang cuộn), nếu không thì về trang danh sách của mục.
-- Giữa: chữ AOV WiKi (không có ảnh logo) ở trang chủ, Liên hệ, Tài khoản và trang không tìm thấy; trang chi tiết tướng
+- Giữa: chữ AOV WiKi (không có ảnh logo) ở trang chủ, Liên hệ, Link chính thức, Tài khoản và trang không tìm thấy; trang chi tiết tướng
   để trống vì tên tướng đã lớn ngay trên ảnh bên dưới, rồi hiện nút ảnh, tên tướng và dấu đổi tướng khi tên đã cuộn
   khuất (prop `centre`); các trang khác ghi tên trang, bỏ chữ "Thư viện" ở đầu. Đây là `h1` của trang, trừ trang một chế độ và trang một bản cập nhật: hai
   trang này tự có `h1` mang tên riêng, nên header chỉ ghi tên mục (`pageTitleIsHeading`). Kho trang bị ghi chung "Kho
   trang bị", bốn phần là dãy tab dính ngay dưới header.
-- Phải: tìm kiếm, mục lục và "⋯". Trang riêng chỉ có "⋯" (`WikiPageMenu`, `src/components/wiki-page-menu.tsx`) với
-  "Chia sẻ" (khi trình duyệt hỗ trợ) và "Sao chép liên kết". Tài khoản và cài đặt ở lại "⋯" của các trang danh sách. Bấm tìm kiếm thì cả hàng thành ô nhập bo tròn (kính lúp bên trong, nút × khi đã gõ)
+- Phải: tìm kiếm, mục lục và "⋯" (tài khoản, cài đặt), ở mọi trang. Nút "Chia sẻ" (`WikiShareButton`,
+  `src/components/wiki-share-button.tsx`, ADR-067) nằm trong trang, cạnh tên của thứ được chia sẻ (chủ dự án,
+  23/12/2026): cuối dòng tên của trang danh sách (`CatalogHeading`, trên máy tính), cạnh tên chế độ, tên bản cập nhật và
+  tên bản đồ. Trang tướng: điện thoại đặt nút tròn (chỉ có dấu) cạnh tên tướng trên ảnh; máy tính đặt nút ở đầu cột "Trên
+  trang này" bên phải, cạnh nút đổi tướng (chủ dự án không muốn nó sau tên tướng trên máy tính). Trang một món trong kho,
+  Build và trang xếp đội hình dùng nút trên thanh công cụ của chúng. Dấu là mũi tên viền kín như nút chia sẻ
+  của Facebook. Tấm chia sẻ dùng chung của `@aov/ui` hiện thẻ xem trước đúng như ứng dụng chat sẽ hiện, rồi "Chép liên
+  kết", Facebook và "Ứng dụng khác" (khi trình duyệt có bảng chia sẻ); trên điện thoại tấm mở từ đáy màn hình. Bấm tìm kiếm thì cả hàng thành ô nhập bo tròn (kính lúp bên trong, nút × khi đã gõ)
   và nút chữ "Hủy" ("Cancel") cao 40px ở bên phải, và bên dưới header mở một màn tìm kiếm phủ kín trang: chưa gõ thì là
   bảng gợi ý có ảnh như trên wide (năm mặt tướng một hàng, các mục thành ô vuông dấu trên tên, ba ô một hàng); gõ chữ
   thì bảng kết quả chiếm cả màn, trang phục ba ô một hàng. Màn tìm kiếm là một mục riêng trong lịch sử trình duyệt: "Hủy",
@@ -114,7 +121,7 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   giác xám, tên, nhãn "Mới" cho mục bản đang áp dụng có đổi, như sidebar. Mục đang xem có viền xám sáng và dấu vàng như sidebar; chọn một mục
   thì tấm đóng.
 - Nền: trên wide các trang danh sách có nền đặc. Trên điện thoại, mọi trang thư viện trừ trang một chế độ (`clear`) để
-  thanh trong suốt, trên phần trưng bày hoặc trên chính trang, rồi đặc dần trong 100px cuộn đầu tiên thành nền tối đặc,
+  thanh trong suốt trên nền trang (ở Sổ sứ mệnh là trên ảnh sân khấu của sổ), rồi đặc dần trong 100px cuộn đầu tiên thành nền tối đặc,
   không còn thấy trang bên dưới (chủ dự án 20/12/2026: lớp kính 58% trông mờ mờ); phần ghim ngay dưới (thanh lọc chung
   của các trang danh sách) cũng đặc cùng màu. Trang chủ, trang tướng, trang một chế độ và các trang không thuộc thư viện bắt
   đầu trong suốt rồi đặc dần trong 100px cuộn đầu tiên; ảnh mở đầu của trang chủ và trang tướng nằm ngay dưới header.
@@ -126,9 +133,8 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   kiếm đang mở, khi menu "⋯" hay menu của trang riêng đang mở, và hiện lại khi bàn phím đưa tiêu điểm vào nó
   (`useKeyboardFocus` đọc tiêu điểm lúc nó vào hay rời header, không dùng `:has(:focus-visible)` trong CSS: luật đó
   làm cả trang tính lại kiểu mỗi lần tiêu điểm đổi). Header đặt `data-wiki-header-tucked` lên thẻ gốc; các phần ghim
-  dưới header (thanh lọc chung của Tướng, Trang phục, Kho trang bị và Video, hàng chip Video trên wide, ô build, dãy tab chế độ, thanh mục bản cập nhật, mục
-  lục bản đồ) mang `data-under-header` và dính ở
-  `--wiki-sticky-top`, nên lên sát mép trên khi header ẩn, không hở cũng không chồng. Giá trị lúc ẩn chỉ đặt trên các
+  dưới header (thanh lọc chung của Tướng, Trang phục, Kho trang bị và Video, hàng chip Video trên wide, ô build, dãy tab chế độ, thanh mục bản cập
+  nhật) mang `data-under-header` và dính ở `--wiki-sticky-top`, nên lên sát mép trên khi header ẩn, không hở cũng không chồng. Giá trị lúc ẩn chỉ đặt trên các
   phần mang `data-under-header` (`:root[data-wiki-header-tucked] [data-under-header]`), không đặt trên thẻ gốc: biến
   CSS đổi ở thẻ gốc thì mọi phần tử của trang thừa hưởng, trình duyệt phải tính lại kiểu cả trang ở mỗi lần header ẩn
   hay hiện, làm danh sách tướng khựng trên điện thoại (đo 20/12/2026: khoảng 85-250ms trên laptop mỗi lần). Thanh đáy

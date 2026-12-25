@@ -109,6 +109,13 @@ const MESSAGES: Record<string, string> = {
   HERO_RANKING_VERSION_CONFLICT: "Người khác vừa sửa mục này. Tải lại trang rồi thử lại.",
   HERO_RANKING_REVIEW_OPEN: "Còn giá trị chờ duyệt, nên chưa xác nhận được cả bản chụp.",
   HERO_RANKING_INVALID: "Dữ liệu thống kê chưa hợp lệ.",
+  GAME_MODE_NOT_FOUND: "Không còn chế độ này. Tải lại danh sách.",
+  GAME_MODE_REVISION_NOT_FOUND: "Không còn phiên bản này. Tải lại trang.",
+  GAME_MODE_LINEUP_NOT_FOUND: "Không còn đội hình này. Tải lại danh sách.",
+  GAME_MODE_CONFLICT: "Mục này vừa được đổi ở nơi khác. Tải lại trang rồi thử lại.",
+  GAME_MODE_CODE_TAKEN: "Mã này đã có chế độ khác dùng.",
+  GAME_MODE_INVALID_CONTENT: "Nội dung chưa hợp lệ.",
+  GAME_MODE_FORBIDDEN: "Tài khoản chưa có quyền thực hiện thao tác này.",
   TOURNAMENT_IMAGE_READER_UNAVAILABLE: "Dịch vụ đọc ảnh đang tắt hoặc bận. Thử lại sau ít phút.",
   TOURNAMENT_IMAGE_UNREADABLE: "Không đọc được ảnh này. Dùng ảnh PNG, JPEG hoặc WebP dưới 8 MB.",
 }

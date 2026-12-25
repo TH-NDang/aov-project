@@ -67,7 +67,7 @@ export function HeroPlayers({ data, record }: { data: StatsData; record: HeroRec
                   <span>
                     <b>{name}</b>
                     <small>
-                      <TeamName team={team} />
+                      <TeamName team={team} bare />
                     </small>
                   </span>
                 </Link>

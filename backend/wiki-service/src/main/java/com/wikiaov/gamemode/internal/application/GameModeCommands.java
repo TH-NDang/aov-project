@@ -6,11 +6,13 @@ import com.wikiaov.gamemode.internal.domain.GameModeContent;
 import com.wikiaov.gamemode.internal.guide.domain.AutoChessContentRules;
 import com.wikiaov.platform.CatalogCodes;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import java.util.UUID;
 
 public final class GameModeCommands {
     private GameModeCommands() {
@@ -21,6 +23,12 @@ public final class GameModeCommands {
             @NotBlank @Size(max = 120) String name,
             @NotBlank @Pattern(regexp = "PVP|ENTERTAINMENT") String group,
             GameModeContent content
+    ) {
+    }
+
+    /** Modes of one group from first to last. */
+    public record Reorder(
+            @NotEmpty @Size(max = 200) List<@NotNull UUID> ids
     ) {
     }
 

@@ -39,8 +39,8 @@ export function PatchWatchPage() {
   return (
     <Page>
       <PageHeader
-        title="Theo dõi cập nhật"
-        description="Bài cập nhật mới từ trang chính thức và máy chủ thử nghiệm."
+        title="Bài cập nhật"
+        back={{ to: "/game-configuration", title: "Patch" }}
         actions={
           canWrite && (
             <>

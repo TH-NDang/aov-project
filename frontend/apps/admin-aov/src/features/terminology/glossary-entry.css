@@ -1,0 +1,35 @@
+/* A term: what it means in each language, and beside it how a text shows it. */
+.gle-columns {
+  display: grid;
+  gap: 2rem 2.5rem;
+}
+
+.gle-column {
+  display: grid;
+  align-content: start;
+  gap: 2rem;
+  min-width: 0;
+}
+
+.gle-text {
+  display: grid;
+  gap: 0.375rem;
+}
+
+/* The languages nobody wrote in yet, only a button each. */
+.gle-missing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@container entry-page (min-width: 46rem) {
+  .gle-columns {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    align-items: start;
+  }
+
+  .gle-columns[data-look] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

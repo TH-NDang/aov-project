@@ -7,6 +7,7 @@ import type {
 } from "@aov/community-contracts"
 import { entrantSource, lastPlace, onwardFromPlace, onwardOfTeam, placeOrdinals } from "@aov/community-contracts"
 import { placeSpan } from "@aov/community-contracts/prize-lines"
+import { CircuitCompetitionName } from "../../../components/competition-name"
 import { GoLink } from "../../../components/go-link"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -20,27 +21,26 @@ import { TeamTag } from "./team-tag"
 import "./qualification-links.css"
 
 /**
- * A competition a link names; readers open it only once it is published. `short` names it by its circuit's short name
- * and the season ("AIC 2026 Wildcard"), `season` by the season alone where the circuit stands beside it; the whole name
- * then shows when pointed at.
+ * A competition a link names, by its two lengths; readers open it only once it is published. `short` keeps the short
+ * name on a wide screen too, in the narrow column of a table; the whole name then shows when pointed at.
  */
 export function QualificationName({
   competition,
-  form = "full",
+  short = false,
+  tagged = false,
 }: {
   competition: QualificationCompetition
-  form?: "full" | "short" | "season"
+  short?: boolean
+  /** Where the name stands on a line of its own, with the tag of its circuit. */
+  tagged?: boolean
 }) {
-  const name =
-    form === "full" ? competition.name : circuitShortName(competition.name, competition.circuit, form === "season")
-  const whole = name === competition.name ? undefined : competition.name
-  return competition.published ? (
-    <Tip label={whole}>
-      <GoLink to={`/competitions/${competition.id}`}>{name}</GoLink>
-    </Tip>
-  ) : (
-    <Tip label={whole} cut>
-      <span>{name}</span>
+  const { id, name, circuit, published } = competition
+  const { eventName } = useStreamLocale()
+  const brief = eventName(circuitShortName(name, circuit))
+  const shown = short ? brief : <CircuitCompetitionName name={name} circuit={circuit} bare={!tagged} />
+  return (
+    <Tip label={short && brief === name ? undefined : name} cut={!short || !published}>
+      {published ? <GoLink to={`/competitions/${id}`}>{shown}</GoLink> : <span>{shown}</span>}
     </Tip>
   )
 }
@@ -94,7 +94,7 @@ export function TeamOnward({ view, teamId, place }: { view: CompetitionView; tea
         {targets.map((competition, index) => (
           <span key={competition.id}>
             {index > 0 && ", "}
-            <QualificationName competition={competition} form="short" />
+            <QualificationName competition={competition} />
           </span>
         ))}
       </span>
@@ -162,7 +162,7 @@ function Route({
                   {seat.placeTo && seat.placeTo !== seat.place ? `${seat.place}–${seat.placeTo}` : seat.place}
                 </span>
               </Tip>
-              <TeamTag view={view} id={seat.teamId} />
+              <TeamTag view={view} id={seat.teamId} full />
             </li>
           ))}
           {open > 0 && (
@@ -176,7 +176,7 @@ function Route({
   )
 }
 
-/** A competition at one end of a way: the mark of its circuit, the flag of its region, and its short name. */
+/** A competition at one end of a way: the mark of its circuit, the flag of its region, and its name. */
 function RouteEnd({ competition, stage }: { competition: QualificationCompetition; stage?: string | null }) {
   const circuit = competition.circuit
   return (
@@ -184,7 +184,7 @@ function RouteEnd({ competition, stage }: { competition: QualificationCompetitio
       {circuit && <StreamImage src={circuit.logoUrl} logo mark={circuitMarkOf(circuit.code)} name={circuit.name} />}
       {circuit?.region && <RegionMark code={circuit.region} size={16} />}
       <strong>
-        <QualificationName competition={competition} form="short" />
+        <QualificationName competition={competition} tagged />
       </strong>
       {stage && <small>{stage}</small>}
     </span>
@@ -243,7 +243,7 @@ function onwardRoutes(onward: QualificationOnward[]) {
  * The two kinds are headed apart only where both are there. Absent when neither is recorded.
  */
 export function QualificationSection({ view }: { view: CompetitionView }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { plan, tournament } = view.content
   const links = view.qualification
   const berths = plan.berths ?? []
@@ -304,7 +304,7 @@ export function QualificationSection({ view }: { view: CompetitionView }) {
           <Route
             key={`${line.competition.id}:${index}`}
             view={view}
-            from={<RoutePlaces place={first} placeTo={last} of={tournament.name} />}
+            from={<RoutePlaces place={first} placeTo={last} of={eventName(tournament.name)} />}
             to={
               <RouteEnd
                 competition={line.competition}
@@ -312,7 +312,7 @@ export function QualificationSection({ view }: { view: CompetitionView }) {
               />
             }
             seats={seats}
-            of={tournament.name}
+            of={eventName(tournament.name)}
             open={berth ? Math.max(0, lastPlace(berth) - berth.place + 1 - seats.length) : 0}
           />
         )

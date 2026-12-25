@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { OfficialName } from "./official-name"
+import { NameTag } from "./two-length-name"
 import { useBarName } from "./page-bar"
-import { PlaceBar, PlaceTrail, type Place } from "./place-trail"
+import { PlaceBar, WayBack, type Place } from "./place-trail"
 import { RegionMark } from "./region-mark"
 import { Stage, type StageLight } from "./stage"
 import { useStreamLocale } from "./stream-locale"
@@ -17,17 +18,18 @@ export type HeadFigure = { value: string; label: string; title?: boolean }
  * its channels at the cover's lower right, the mark over the cover's lower edge, the kicker, name, lines and the
  * page's introduction beside it with the page's buttons at the far end, then its figures under a thin line. On a phone
  * the head runs from one edge of the screen to the other, the channels stand beside the buttons, the figures read as
- * one line of words, and the page's own bar (PageBar) names where it stands; on a computer the trail stands above the
- * head and a bar with the name stays in reach once the head scrolls away.
+ * one line of words, and the page's own bar (PageBar) names where it stands; on a computer the way back stands over
+ * the name, and a bar with both stays in reach once the head scrolls away.
  */
 export function PageHead({
   tint,
   lights,
-  places,
+  up,
   coverUrl,
   mark,
   smallMark,
   title,
+  tag,
   live = false,
   kicker,
   official = false,
@@ -42,14 +44,16 @@ export function PageHead({
   /** The name the stage takes a hue from when no logo lights it. */
   tint: string
   lights: StageLight[]
-  /** The pages above this one. */
-  places: Place[]
+  /** The page above this one. */
+  up: Place
   coverUrl?: string | null
   mark: ReactNode
   /** The mark beside the name once the head is scrolled away. */
   smallMark?: ReactNode
   /** The page's name. */
   title: string
+  /** The short name it goes by, beside the name. */
+  tag?: string | null
   live?: boolean
   /** What the page is and where it is from; left out where the page's bar already says it. */
   kicker?: ReactNode
@@ -73,9 +77,10 @@ export function PageHead({
   const compact = usePageLayout() === "compact"
   const head = useRef<HTMLElement>(null)
   const barName = useBarName()
+  // On a computer the way back stands over the name and says what kind of page it is.
+  const repeats = !compact && typeof kicker === "string" && up.name.startsWith(kicker)
   return (
     <>
-      {!compact && <PlaceTrail places={places} />}
       <header ref={head} className="ph" data-place-head="" data-cover={coverUrl ? "" : undefined}>
         <Stage tint={tint} lights={lights} className="ph-cover">
           {coverUrl && <img className="ph-cover-image" src={coverUrl} alt="" />}
@@ -86,9 +91,10 @@ export function PageHead({
             {mark}
           </span>
           <div className="ph-title">
-            {(kicker || live) && (
+            {(!compact || kicker || live) && (
               <p className="ph-kicker">
-                {kicker && <span>{kicker}</span>}
+                {!compact && <WayBack up={up} />}
+                {kicker && !repeats && <span>{kicker}</span>}
                 {live && <span className="tn-live">{text("Trực tiếp", "Live")}</span>}
               </p>
             )}
@@ -97,12 +103,17 @@ export function PageHead({
                 name={title}
                 official={official}
                 tail={
-                  region && (
-                    <Tip label={region.name} cut>
-                      <span className="ph-flag" role="img" aria-label={region.name}>
-                        <RegionMark code={region.code} size={compact ? 18 : 22} />
-                      </span>
-                    </Tip>
+                  (tag || region) && (
+                    <>
+                      {tag && <NameTag>{tag}</NameTag>}
+                      {region && (
+                        <Tip label={region.name} cut>
+                          <span className="ph-flag" role="img" aria-label={region.name}>
+                            <RegionMark code={region.code} size={compact ? 18 : 22} />
+                          </span>
+                        </Tip>
+                      )}
+                    </>
                   )
                 }
               />
@@ -129,7 +140,7 @@ export function PageHead({
           </dl>
         )}
       </header>
-      {wide && <PlaceBar head={head} places={places} name={title} mark={smallMark} />}
+      {wide && <PlaceBar head={head} up={up} name={title} mark={smallMark} />}
     </>
   )
 }

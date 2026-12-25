@@ -1,0 +1,81 @@
+/*
+ * The page's tabs (settings-strip.tsx): flat, in the page's own colour over one grey line, so the bar reads as the
+ * top edge of the page rather than a box on it. The tab being read is in full white with a straight gold line under
+ * it that glides from tab to tab; the others are muted. It stays under the header while the page scrolls.
+ */
+.wiki-settings-strip {
+  position: sticky;
+  top: var(--wiki-header-height);
+  z-index: 5;
+  margin: 0 0 20px;
+  background:
+    linear-gradient(var(--aov-wiki-line), var(--aov-wiki-line)) bottom / 100% 1px no-repeat,
+    color-mix(in srgb, var(--aov-wiki-night) 94%, transparent);
+  backdrop-filter: blur(8px);
+}
+.wiki-settings-strip-row {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+/* An end of the bar that hides tabs fades out. */
+.wiki-settings-strip-row[data-before] {
+  mask-image: linear-gradient(90deg, transparent, #000 32px);
+}
+.wiki-settings-strip-row[data-after] {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+}
+.wiki-settings-strip-row[data-before][data-after] {
+  mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+}
+.wiki-settings-strip-mark {
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-settings-tab {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  height: 48px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  color: var(--aov-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 160ms ease-out;
+}
+.wiki-settings-tab:hover {
+  color: var(--aov-text-soft);
+}
+.wiki-settings-tab[aria-current] {
+  color: var(--aov-text);
+}
+/* The reader's own set is not a topic to read: it stands apart at the end of the bar. */
+.wiki-settings-tab[data-apart] {
+  margin-left: auto;
+}
+.wiki-settings-tab:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -4px;
+}
+/* Phones: edge to edge under the header; the bar scrolls sideways when the tabs do not fit. */
+@media (max-width: 899.98px) {
+  .wiki-settings-strip {
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    margin-bottom: 16px;
+  }
+  .wiki-settings-strip-row {
+    gap: 0;
+    padding-inline: calc(var(--wiki-gutter) - 10px);
+  }
+  .wiki-settings-tab {
+    height: 46px;
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .wiki-settings-tab[data-apart] {
+    margin-left: 0;
+  }
+}

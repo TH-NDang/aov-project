@@ -8,14 +8,12 @@ import java.util.UUID;
  * Editorial content of one game mode revision, stored as JSON. Text is Vietnamese only for now.
  *
  * @param group        {@code PVP} or {@code ENTERTAINMENT}
- * @param order        display order inside the group, as in the game's mode menu
  * @param playersLabel team format as shown to readers, e.g. {@code 5v5} or eight players
  * @param guideKind    {@code NONE} or {@code AUTO_CHESS}; a detailed guide exists only for the matching kind
  */
 public record GameModeContent(
         String name,
         String group,
-        Integer order,
         String summary,
         String playersLabel,
         Duration duration,
@@ -38,7 +36,7 @@ public record GameModeContent(
 
     /** The initial content of a new mode: only what the editor typed when creating it. */
     public static GameModeContent initial(String name, String group) {
-        return new GameModeContent(name, group, null, null, null, null,
+        return new GameModeContent(name, group, null, null, null,
                 new Availability("UNKNOWN", null, null, null, null, null), null, "NONE", List.of(), List.of(),
                 List.of(), List.of());
     }
@@ -64,27 +62,45 @@ public record GameModeContent(
     ) {
     }
 
-    /** A rule paragraph. Lines starting with "- " are rendered as bullet points. */
+    /**
+     * A rule paragraph. Lines starting with "- " are rendered as bullet points.
+     *
+     * @param imageAssetId the picture the game explains this rule with, null when it has none
+     */
     public record RuleSection(
             String group,
             String title,
-            String body
+            String body,
+            UUID imageAssetId
     ) {
     }
 
-    /** A hero that matters for this mode; {@code heroCode} links to the hero catalog when set. */
+    /**
+     * A hero that matters for this mode; {@code heroCode} links to the hero catalog when set. {@code group} is the side
+     * or list the mode puts the hero in, null when the mode has one list.
+     */
     public record ModeHero(
             String heroCode,
             String name,
-            String note
+            String note,
+            String group
     ) {
     }
 
-    /** An item that exists only in this mode. */
+    /**
+     * An entry that exists only in this mode: an item, an enchantment card, an ability.
+     *
+     * @param section the list the entry belongs to as the game names it, null for the mode's plain items
+     * @param group   the game's own group inside the list, null when the list has none
+     * @param tier    {@code BASIC}, {@code INTERMEDIATE} or {@code ADVANCED}, null when the list has no tiers
+     */
     public record SpecialItem(
             String name,
             String description,
-            UUID iconAssetId
+            UUID iconAssetId,
+            String section,
+            String group,
+            String tier
     ) {
     }
 

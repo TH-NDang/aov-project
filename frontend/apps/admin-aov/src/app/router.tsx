@@ -1,3 +1,4 @@
+import type { WarehouseKind } from "@aov/ui/lib/warehouse-content"
 import { createBrowserRouter, createMemoryRouter, Navigate, type RouteObject } from "react-router"
 import { LegacyHeroRedirect } from "./legacy-hero-redirect"
 import { AppShell } from "./layout/app-shell"
@@ -11,6 +12,22 @@ import { setBreadcrumbRoutes } from "./layout/breadcrumb-routes"
 const handle = (crumb: RouteHandle["crumb"]): RouteHandle => ({ crumb })
 const title = (text: string) => handle(() => text)
 
+/** The four catalogs of the armory are one page, which starts afresh on each of them. */
+const armory = async (kind: WarehouseKind) => {
+  const { ArmoryPage } = await import("@/features/warehouse/pages/armory-page")
+  return { Component: () => <ArmoryPage kind={kind} /> }
+}
+
+const community = async (part: "inbox" | "posts" | "chat") => {
+  const { CommunityPage } = await import("@/features/community/community-page")
+  return { Component: () => <CommunityPage part={part} /> }
+}
+
+const videos = async (part: "waiting" | "live") => {
+  const { VideosPage } = await import("@/features/videos/videos-page")
+  return { Component: () => <VideosPage part={part} /> }
+}
+
 const routes: RouteObject[] = [
   {
     element: <AppShell />,
@@ -20,7 +37,7 @@ const routes: RouteObject[] = [
     children: [
       {
         path: "terminology",
-        handle: title("Thuật ngữ & tham chiếu"),
+        handle: title("Thuật ngữ"),
         lazy: async () => ({ Component: (await import("@/features/terminology/terminology-page")).TerminologyPage }),
       },
       {
@@ -29,20 +46,38 @@ const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import("@/features/translations/translations-page")).TranslationsPage }),
       },
       {
-        path: "videos",
-        handle: title("Video"),
-        lazy: async () => ({ Component: (await import("@/features/videos/videos-page")).VideosPage }),
+        path: "hero-names",
+        handle: title("Tên tướng"),
+        lazy: async () => ({ Component: (await import("@/features/hero-names/hero-names-page")).HeroNamesPage }),
       },
       {
-        path: "channel-videos",
-        handle: title("Kênh chính thức"),
+        path: "skins",
+        handle: title("Trang phục"),
+        lazy: async () => ({ Component: (await import("@/features/skins/skins-page")).SkinsPage }),
+      },
+      {
+        path: "skins/badges",
+        handle: title("Bậc trang phục"),
         lazy: async () => ({
-          Component: (await import("@/features/channel-videos/channel-videos-page")).ChannelVideosPage,
+          Component: (await import("@/features/media/pages/badge-library-page")).BadgeLibraryPage,
         }),
       },
+      { path: "release-dates", element: <MovedRedirect to="/skins?show=wait" /> },
+      {
+        path: "videos",
+        handle: title("Video"),
+        lazy: () => videos("waiting"),
+      },
+      {
+        path: "videos/live",
+        handle: title("Video đang hiện"),
+        lazy: () => videos("live"),
+      },
+      // The channels' videos had a page of their own; they are one source of the videos readers see.
+      { path: "channel-videos", element: <MovedRedirect to="/videos/live?source=channels" /> },
       {
         path: "patch-watch",
-        handle: title("Theo dõi cập nhật"),
+        handle: title("Bài cập nhật"),
         lazy: async () => ({ Component: (await import("@/features/patch-watch/patch-watch-page")).PatchWatchPage }),
       },
       {
@@ -54,26 +89,17 @@ const routes: RouteObject[] = [
       { path: "profile", element: <MovedRedirect to="/account" /> },
       { path: "settings", element: <MovedRedirect to="/account" hash="#cai-dat" /> },
       {
-        path: "users",
-        handle: title("Người dùng"),
-        lazy: async () => ({ Component: (await import("@/features/users/users-page")).UsersPage }),
-        // A user opens in a drawer over the list, which stays mounted with its search and scroll.
-        children: [{ path: ":userId", handle: title("Chi tiết người dùng") }],
-      },
-      {
         errorElement: <RouteError />,
         children: [
           {
             index: true,
-            handle: title("Bảng điều khiển"),
-            lazy: async () => ({ Component: (await import("@/features/dashboard/dashboard-page")).DashboardPage }),
+            handle: title("Hôm nay"),
+            lazy: async () => ({ Component: (await import("@/features/today/today-page")).TodayPage }),
           },
           {
             path: "game-configuration",
-            handle: title("Phiên bản và thị trường"),
-            lazy: async () => ({
-              Component: (await import("@/features/publishing/pages/game-configuration-page")).GameConfigurationPage,
-            }),
+            handle: title("Patch"),
+            lazy: async () => ({ Component: (await import("@/features/patch/patch-page")).PatchPage }),
           },
           {
             path: "publishing-media",
@@ -82,10 +108,8 @@ const routes: RouteObject[] = [
           },
           {
             path: "media-contact-requests",
-            handle: title("Liên hệ về hình ảnh"),
-            lazy: async () => ({
-              Component: (await import("@/features/media/pages/media-contact-page")).MediaContactPage,
-            }),
+            handle: { pageTab: false } satisfies RouteHandle,
+            element: <MovedRedirect to="/community?kind=feedback" />,
           },
           {
             // The file manager lived at /image-management before it held more than images.
@@ -95,29 +119,57 @@ const routes: RouteObject[] = [
           },
           {
             path: "files",
-            handle: title("Quản lý tệp"),
-            lazy: async () => ({
-              Component: (await import("@/features/files/file-management-page")).FileManagementPage,
-            }),
+            handle: title("Ảnh và tệp"),
+            lazy: async () => ({ Component: (await import("@/features/files/files-page")).FilesPage }),
           },
+          {
+            path: "files/sources",
+            handle: title("Tệp nguồn"),
+            lazy: async () => ({ Component: (await import("@/features/files/source-files-page")).SourceFilesPage }),
+          },
+          {
+            // The list stays beside the entry, with its search and scroll, while going from one to the next.
+            path: "system/:part?/:userId?",
+            handle: title("Hệ thống"),
+            lazy: async () => ({ Component: (await import("@/features/system/system-page")).SystemPage }),
+          },
+          // The users and the storage were two pages until they became one.
+          { path: "users", element: <MovedRedirect to="/system" /> },
+          {
+            path: "users/:userId",
+            lazy: async () => ({ Component: (await import("@/features/system/system-page")).MovedUser }),
+          },
+          { path: "storage/usage", element: <MovedRedirect to="/system/storage" /> },
           {
             path: "publishing/*",
             handle: { pageTab: false } satisfies RouteHandle,
             element: <LegacyHeroRedirect />,
           },
           {
+            // The list stays beside the hero, with its search and scroll, while going from one hero to the next.
             path: "hero",
             handle: title("Tướng"),
             lazy: async () => ({
-              Component: (await import("@/features/publishing/pages/publishing-page")).PublishingPage,
+              Component: (await import("@/features/publishing/pages/hero-library-page")).HeroLibraryPage,
             }),
-          },
-          {
-            path: "release-dates",
-            handle: title("Ngày ra mắt"),
-            lazy: async () => ({
-              Component: (await import("@/features/release-dates/release-dates-page")).ReleaseDatesPage,
-            }),
+            children: [
+              { index: true, handle: title("Tướng"), element: null },
+              {
+                path: ":heroId/translations",
+                handle: title("Biên dịch tướng"),
+                lazy: async () => {
+                  const { PublishingPage } = await import("@/features/publishing/pages/publishing-page")
+                  return { Component: () => <PublishingPage translationMode /> }
+                },
+              },
+              {
+                path: ":heroId",
+                handle: handle((match) => <HeroCrumb heroId={match.params.heroId} fallback="Tướng" />),
+                lazy: async () => ({
+                  Component: (await import("@/features/publishing/pages/publishing-page")).PublishingPage,
+                }),
+              },
+            ],
           },
           {
             path: "builds",
@@ -126,7 +178,7 @@ const routes: RouteObject[] = [
           },
           {
             path: "ranking",
-            handle: title("Thống kê đấu hạng"),
+            handle: title("Meta tướng"),
             lazy: async () => ({ Component: (await import("@/features/ranking/ranking-page")).RankingPage }),
           },
           {
@@ -146,21 +198,6 @@ const routes: RouteObject[] = [
             handle: title("Tạo tướng"),
             lazy: async () => ({
               Component: (await import("@/features/publishing/pages/create-hero-page")).CreateHeroPage,
-            }),
-          },
-          {
-            path: "hero/:heroId/translations",
-            handle: title("Biên dịch tướng"),
-            lazy: async () => {
-              const { PublishingPage } = await import("@/features/publishing/pages/publishing-page")
-              return { Component: () => <PublishingPage translationMode /> }
-            },
-          },
-          {
-            path: "hero/:heroId",
-            handle: handle((match) => <HeroCrumb heroId={match.params.heroId} fallback="Tướng" />),
-            lazy: async () => ({
-              Component: (await import("@/features/publishing/pages/publishing-page")).PublishingPage,
             }),
           },
           {
@@ -186,59 +223,43 @@ const routes: RouteObject[] = [
           {
             path: "items",
             handle: title("Trang bị"),
-            lazy: async () => ({
-              Component: (await import("@/features/warehouse/pages/backend-items-page")).BackendItemsPage,
-            }),
+            lazy: () => armory("items"),
           },
           {
             path: "enchantments",
             handle: title("Phù hiệu"),
-            lazy: async () => ({
-              Component: (await import("@/features/warehouse/components/secondary/secondary-pages"))
-                .BackendEnchantmentsPage,
-            }),
+            lazy: () => armory("enchantments"),
           },
           {
             path: "arcana",
             handle: title("Bảng ngọc"),
-            lazy: async () => ({
-              Component: (await import("@/features/warehouse/components/secondary/secondary-pages")).BackendArcanaPage,
-            }),
+            lazy: () => armory("arcana"),
           },
           {
-            path: "game-modes",
+            path: "game-modes/:modeId?",
             handle: title("Chế độ chơi"),
             lazy: async () => ({ Component: (await import("@/features/game-modes/game-modes-page")).GameModesPage }),
-          },
-          {
-            path: "game-modes/:modeId",
-            handle: title("Chế độ chơi"),
-            lazy: async () => ({
-              Component: (await import("@/features/game-modes/game-mode-editor")).GameModeEditorPage,
-            }),
           },
           {
             path: "game-modes/:modeId/auto-chess",
             handle: title("Cẩm nang Cờ Liên Quân"),
             lazy: async () => ({
-              Component: (await import("@/features/game-modes/auto-chess-editor")).AutoChessEditorPage,
+              Component: (await import("@/features/game-modes/auto-chess/guide-page")).AutoChessGuidePage,
             }),
           },
           {
             path: "game-modes/:modeId/map",
             handle: title("Bản đồ chiến trường"),
             lazy: async () => ({
-              Component: (await import("@/features/game-modes/map/map-editor-page")).MapEditorPage,
+              Component: (await import("@/features/game-modes/map/map-page")).BattleMapPage,
             }),
           },
           {
             path: "spells",
             handle: title("Phụ trợ"),
-            lazy: async () => ({
-              Component: (await import("@/features/warehouse/components/secondary/secondary-pages")).BackendSpellsPage,
-            }),
+            lazy: () => armory("spells"),
           },
-          // The image workspace became two parts of file management; its addresses keep working.
+          // The image workspace became the image page and the badges beside the skins; its addresses keep working.
           { path: "hero/media", handle: { pageTab: false } satisfies RouteHandle, element: <LegacyMediaRedirect /> },
           { path: "portraits", handle: { pageTab: false } satisfies RouteHandle, element: <LegacyMediaRedirect /> },
           {
@@ -265,7 +286,7 @@ const routes: RouteObject[] = [
             path: "tournaments",
             handle: title("Giải đấu"),
             lazy: async () => ({
-              Component: (await import("@/features/esports/pages/tournament-hub-page")).TournamentHubPage,
+              Component: (await import("@/features/tournaments/hub/tournament-hub-page")).TournamentHubPage,
             }),
           },
           {
@@ -276,18 +297,24 @@ const routes: RouteObject[] = [
             }),
           },
           {
+            path: "tournaments/tiers",
+            handle: title("Cách tính hạng giải"),
+            lazy: async () => ({
+              Component: (await import("@/features/tournaments/tiers/tier-rules-page")).TierRulesPage,
+            }),
+          },
+          {
             path: "tournaments/trash",
             handle: title("Thùng rác giải đấu"),
             lazy: async () => ({
               Component: (await import("@/features/tournaments/pages/trash-page")).TournamentTrashPage,
             }),
           },
+          // Names to link became one of the queues of the first page.
           {
             path: "link-review",
-            handle: title("Liên kết cần xem"),
-            lazy: async () => ({
-              Component: (await import("@/features/tournaments/pages/link-review-page")).LinkReviewPage,
-            }),
+            handle: { pageTab: false } satisfies RouteHandle,
+            element: <MovedRedirect to="/?queue=names" />,
           },
           {
             path: "tournaments/registry",
@@ -299,81 +326,73 @@ const routes: RouteObject[] = [
           },
           {
             path: "teams",
-            handle: title("Đội tuyển"),
+            handle: title("Đội"),
             lazy: async () => {
-              const { PageDirectory } = await import("@/features/community/components/page-directory")
-              return { Component: () => <PageDirectory kind="TEAM" /> }
+              const { ProfilesPage } = await import("@/features/community/profiles/profiles-page")
+              return { Component: () => <ProfilesPage key="teams" part="teams" /> }
             },
           },
           {
             path: "players",
-            handle: title("Tuyển thủ"),
+            handle: title("Người"),
             lazy: async () => {
-              const { PageDirectory } = await import("@/features/community/components/page-directory")
-              return { Component: () => <PageDirectory kind="PLAYER" /> }
+              const { ProfilesPage } = await import("@/features/community/profiles/profiles-page")
+              return { Component: () => <ProfilesPage key="people" part="people" /> }
             },
           },
           {
             path: "organizations",
-            handle: title("Tổ chức"),
+            handle: title("Đơn vị"),
             lazy: async () => {
-              const { PageDirectory } = await import("@/features/community/components/page-directory")
-              return { Component: () => <PageDirectory kind="ORGANIZATION" /> }
+              const { ProfilesPage } = await import("@/features/community/profiles/profiles-page")
+              return { Component: () => <ProfilesPage key="units" part="units" /> }
             },
           },
-          {
-            path: "circuits",
-            handle: title("Hệ thống giải"),
-            lazy: async () => {
-              const { PageDirectory } = await import("@/features/community/components/page-directory")
-              return { Component: () => <PageDirectory kind="CIRCUIT" /> }
-            },
-          },
+          // Each kind of person and of unit had a list of its own.
           {
             path: "coaches",
-            handle: title("Ban huấn luyện"),
-            lazy: async () => {
-              const { PageDirectory } = await import("@/features/community/components/page-directory")
-              return { Component: () => <PageDirectory kind="PERSON" group="COACHING" /> }
-            },
+            handle: { pageTab: false } satisfies RouteHandle,
+            element: <MovedRedirect to="/players?role=COACHING" />,
           },
           {
             path: "broadcast",
-            handle: title("Broadcast"),
-            lazy: async () => {
-              const { PageDirectory } = await import("@/features/community/components/page-directory")
-              return { Component: () => <PageDirectory kind="PERSON" group="BROADCAST" /> }
-            },
+            handle: { pageTab: false } satisfies RouteHandle,
+            element: <MovedRedirect to="/players?role=BROADCAST" />,
           },
           {
             path: "creators",
-            handle: title("Nhà sáng tạo"),
-            lazy: async () => {
-              const { PageDirectory } = await import("@/features/community/components/page-directory")
-              return { Component: () => <PageDirectory kind="PERSON" group="CREATOR" /> }
-            },
+            handle: { pageTab: false } satisfies RouteHandle,
+            element: <MovedRedirect to="/players?role=CREATOR" />,
+          },
+          {
+            path: "circuits",
+            handle: { pageTab: false } satisfies RouteHandle,
+            element: <MovedRedirect to="/organizations?kind=CIRCUIT" />,
           },
           {
             path: "pages/:pageId",
-            handle: title("Hồ sơ công khai"),
-            lazy: async () => ({ Component: (await import("@/features/community/components/page-editor")).PageEditor }),
+            handle: { pageTab: false } satisfies RouteHandle,
+            lazy: async () => ({
+              Component: (await import("@/features/community/profiles/page-redirect")).PageRedirect,
+            }),
           },
+          { path: "community", handle: title("Chờ trả lời"), lazy: () => community("inbox") },
+          { path: "community/posts", handle: title("Bài viết"), lazy: () => community("posts") },
+          { path: "community/chat", handle: title("Chat trực tiếp"), lazy: () => community("chat") },
           {
             path: "page-requests",
-            handle: title("Yêu cầu & kiểm duyệt"),
-            lazy: async () => ({ Component: (await import("@/features/community/components/page-review")).PageReview }),
+            handle: { pageTab: false } satisfies RouteHandle,
+            element: <MovedRedirect to="/community" />,
           },
           {
             path: "posts",
-            handle: title("Bài viết"),
-            lazy: async () => ({ Component: (await import("@/features/community/components/post-desk")).PostDesk }),
+            handle: { pageTab: false } satisfies RouteHandle,
+            element: <MovedRedirect to="/community/posts" />,
           },
           {
             path: "live-chats",
-            handle: title("Chat trực tiếp"),
-            lazy: async () => ({
-              Component: (await import("@/features/community/components/live-chat-moderation")).LiveChatModeration,
-            }),
+            handle: { pageTab: false } satisfies RouteHandle,
+            element: <MovedRedirect to="/community/chat" />,
           },
           {
             path: "tournaments/:tournamentId",
@@ -394,11 +413,8 @@ const routes: RouteObject[] = [
             handle: title("Diễn biến ván"),
             lazy: async () => ({ Component: (await import("@/features/esports/pages/game-page")).GamePage }),
           },
-          {
-            path: "streams",
-            handle: title("Livestream"),
-            lazy: async () => ({ Component: (await import("@/features/placeholders/streams-page")).StreamsPage }),
-          },
+          // A page that never held more than a note that it was to come.
+          { path: "streams", handle: { pageTab: false } satisfies RouteHandle, element: <MovedRedirect to="/" /> },
           {
             path: "*",
             handle: title("Không tìm thấy"),

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArrowDown, ArrowUp, Pencil, Plus, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import { Checkbox } from "@aov/ui/components/checkbox"
 import { Input } from "@aov/ui/components/input"
 import { SkinFeatureIcon } from "@aov/ui/components/skin-feature-icon"
 import type { SkinFeatureKind } from "@aov/ui/lib/skin-features"
@@ -58,7 +59,10 @@ function useSkinFeatures(heroId: string) {
   })
 }
 
-/** A skin's lines as the game lists them: the glyph, or nothing for a heading, then the words. */
+/**
+ * A skin's lines as the game lists them: the glyph, or nothing for a heading, then the words, and after a line the Wiki
+ * translated itself the game's own.
+ */
 function FeatureLines({ lines }: { lines: readonly SkinFeatureLine[] }) {
   return (
     <ul className="sf-lines">
@@ -69,7 +73,10 @@ function FeatureLines({ lines }: { lines: readonly SkinFeatureLine[] }) {
           ) : (
             <span className="sf-line-gap" aria-hidden="true" />
           )}
-          <span>{line.text}</span>
+          <span>
+            {line.text}
+            {line.translatedFrom && <span className="type-meta ml-2">{line.translatedFrom}</span>}
+          </span>
         </li>
       ))}
     </ul>
@@ -78,7 +85,9 @@ function FeatureLines({ lines }: { lines: readonly SkinFeatureLine[] }) {
 
 /**
  * The lines the skin's panel lists in the Vietnamese game, each with its glyph, or the form to change them. They
- * follow the game rather than a patch, so saving needs no draft and the Wiki's skin card shows them at once.
+ * follow the game rather than a patch, so saving needs no draft and the Wiki's skin card shows them at once. A skin the
+ * game shows without a panel reads apart from one nobody has recorded, and one with almost no effects says so above its
+ * lines, as on the Wiki. Lines the Wiki translated itself, for a skin Vietnam never had, say so and keep the game's words.
  */
 export function SkinFeatureEditor({
   heroId,
@@ -102,6 +111,7 @@ export function SkinFeatureEditor({
         heroId={heroId}
         skinKey={skinKey}
         lines={value?.lines ?? []}
+        almostNone={value?.almostNone ?? false}
         version={value?.version ?? null}
         onClose={() => setEditing(false)}
       />
@@ -111,7 +121,12 @@ export function SkinFeatureEditor({
     <div className={cn("sf-block", className)}>
       <div className="sf-head">
         <span className="type-label">Hiệu ứng trong game</span>
-        {!value && <span className="type-meta">{features.isError ? "Chưa tải được." : "Chưa có."}</span>}
+        {!value && !features.isPending && (
+          <span className="type-meta">{features.isError ? "Chưa tải được." : "Chưa ghi."}</span>
+        )}
+        {value && !value.lines.length && <span className="type-meta">Không có hiệu ứng.</span>}
+        {value?.almostNone && <span className="type-meta">Gần như không có hiệu ứng.</span>}
+        {value?.lines.some((line) => line.translatedFrom) && <span className="type-meta">Tự dịch, có thể sai.</span>}
         {canWrite && (
           <Button
             type="button"
@@ -128,7 +143,7 @@ export function SkinFeatureEditor({
           </Button>
         )}
       </div>
-      {value && <FeatureLines lines={value.lines} />}
+      {!!value?.lines.length && <FeatureLines lines={value.lines} />}
     </div>
   )
 }
@@ -136,12 +151,17 @@ export function SkinFeatureEditor({
 interface LineDraft {
   kind: SkinFeatureKindCode | typeof HEADING
   text: string
+  /** The game's words the line was translated from; empty for the game's own words. */
+  translatedFrom: string
 }
+
+const emptyLine = (kind: SkinFeatureKindCode): LineDraft => ({ kind, text: "", translatedFrom: "" })
 
 function SkinFeatureForm({
   heroId,
   skinKey,
   lines,
+  almostNone,
   version,
   onClose,
   className,
@@ -149,6 +169,7 @@ function SkinFeatureForm({
   heroId: string
   skinKey: string
   lines: readonly SkinFeatureLine[]
+  almostNone: boolean
   /** The version recorded now; none for a first list. */
   version: number | null
   onClose: () => void
@@ -157,13 +178,24 @@ function SkinFeatureForm({
   const client = useQueryClient()
   const [rows, setRows] = useState<LineDraft[]>(() =>
     lines.length
-      ? lines.map((line) => ({ kind: line.kind ?? HEADING, text: line.text }))
-      : [{ kind: "LOOK", text: "" }],
+      ? lines.map((line) => ({
+          kind: line.kind ?? HEADING,
+          text: line.text,
+          translatedFrom: line.translatedFrom ?? "",
+        }))
+      : [emptyLine("LOOK")],
   )
+  /** The game shows no panel for the skin: the rows stay as typed, but an empty list is what gets saved. */
+  const [none, setNone] = useState(version !== null && !lines.length)
+  /** The Wiki says above the lines that the skin has almost no effects. */
+  const [almost, setAlmost] = useState(almostNone)
+  /** The Wiki translated the lines itself: each row also takes the game's words, and the Wiki says it may be wrong. */
+  const [translated, setTranslated] = useState(() => lines.some((line) => line.translatedFrom))
   const [problem, setProblem] = useState<string | null>(null)
   const refresh = () => client.invalidateQueries({ queryKey: publishingKeys.skinFeatures(heroId, RELEASE_REGION) })
   const save = useMutation({
-    mutationFn: (body: SkinFeatureLine[]) => api.saveSkinFeatures(heroId, skinKey, RELEASE_REGION, body, version),
+    mutationFn: (body: SkinFeatureLine[]) =>
+      api.saveSkinFeatures(heroId, skinKey, RELEASE_REGION, body, almost && body.length > 0, version),
     meta: { silent: true, successMessage: "Đã lưu hiệu ứng trong game." },
     onSuccess: async () => {
       await refresh()
@@ -191,16 +223,45 @@ function SkinFeatureForm({
     })
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    if (none) return save.mutate([])
     const kept = rows.map((row) => ({ ...row, text: row.text.trim() })).filter((row) => row.text)
-    if (!kept.length) return setProblem("Cần ít nhất một dòng.")
+    if (!kept.length) return setProblem("Cần ít nhất một dòng, hoặc chọn không có mục hiệu ứng.")
     setProblem(null)
-    save.mutate(kept.map((row) => ({ kind: row.kind || null, text: row.text })))
+    save.mutate(
+      kept.map(({ kind, text, translatedFrom }) => ({
+        kind: kind || null,
+        text,
+        ...(translated && translatedFrom.trim() && { translatedFrom: translatedFrom.trim() }),
+      })),
+    )
   }
 
   return (
     <form className={cn("sf-form", className)} aria-label="Hiệu ứng trong game" onSubmit={submit}>
       <p className="type-label">Hiệu ứng trong game</p>
-      <ol className="sf-rows">
+      <label className="type-body flex w-fit items-center gap-2">
+        <Checkbox
+          checked={none}
+          onCheckedChange={(checked) => {
+            setNone(checked === true)
+            setProblem(null)
+          }}
+        />
+        Trong game không có mục hiệu ứng
+      </label>
+      {!none && (
+        <label className="type-body flex w-fit items-center gap-2">
+          <Checkbox checked={almost} onCheckedChange={(checked) => setAlmost(checked === true)} />
+          Gần như không có hiệu ứng (Wiki ghi câu này trên các dòng)
+        </label>
+      )}
+      {!none && (
+        <label className="type-body flex w-fit items-center gap-2">
+          <Checkbox checked={translated} onCheckedChange={(checked) => setTranslated(checked === true)} />
+          Tự dịch từ game nước khác (Wiki nhắc là có thể sai)
+        </label>
+      )}
+      <ol className="sf-rows" hidden={none}>
         {rows.map((row, index) => (
           <li key={index} className="sf-row">
             <span className="sf-row-glyph" aria-hidden="true">
@@ -258,16 +319,26 @@ function SkinFeatureForm({
                 <X className="size-3.5" />
               </Button>
             </span>
+            {translated && (
+              <Input
+                className="sf-row-original"
+                aria-label={`Chữ gốc dòng ${index + 1}`}
+                placeholder="Chữ gốc trong game"
+                value={row.translatedFrom}
+                maxLength={200}
+                onChange={(event) => change(index, { translatedFrom: event.target.value })}
+              />
+            )}
           </li>
         ))}
       </ol>
-      {rows.length < MAX_LINES && (
+      {!none && rows.length < MAX_LINES && (
         <Button
           type="button"
           variant="outline"
           size="sm"
           className="justify-self-start"
-          onClick={() => setRows((current) => [...current, { kind: "SKILL", text: "" }])}
+          onClick={() => setRows((current) => [...current, emptyLine("SKILL")])}
         >
           <Plus className="size-3.5" />
           Thêm dòng
@@ -289,7 +360,7 @@ function SkinFeatureForm({
             onClick={async () => {
               const accepted = await confirmAction({
                 title: "Xóa hiệu ứng trong game?",
-                description: "Wiki sẽ không còn hiện các dòng này ở trang phục.",
+                description: "Trang phục sẽ trở lại là chưa ghi trên Wiki.",
                 confirmLabel: "Xóa",
               })
               if (accepted) remove.mutate(version)

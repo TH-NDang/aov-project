@@ -62,40 +62,17 @@
   background: color-mix(in srgb, var(--aov-wiki-bar) 72%, transparent);
 }
 
+/* A place that needs a smaller flag, such as a card's caption, sets its width; the height follows. One over a picture asks for
+   an edge, or the white half of a flag is lost on a light one. */
 .wiki-preference-flag {
   display: block;
-  width: 20px;
-  height: 14px;
+  width: var(--wiki-flag-width, 20px);
+  height: auto;
+  aspect-ratio: 10 / 7;
   flex-shrink: 0;
   border-radius: 2px;
+  box-shadow: var(--wiki-flag-edge, none);
   object-fit: cover;
-}
-/* The two languages as one control in the phone's settings: a sunken track, the current one raised on it. */
-.wiki-preference-segment {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px;
-  border-radius: var(--aov-radius-control);
-  padding: 3px;
-  background: var(--aov-sunken);
-}
-.wiki-preference-segment > button {
-  font: var(--wiki-type-category);
-  height: 34px;
-  border-radius: calc(var(--aov-radius-control) - 2px);
-  color: var(--aov-text-soft);
-}
-.wiki-preference-segment > button:hover:not([aria-pressed="true"]) {
-  color: var(--aov-text);
-}
-.wiki-preference-segment > button[aria-pressed="true"] {
-  background: var(--aov-raised);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
-  color: var(--aov-text);
-}
-.wiki-preference-segment > button:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: -2px;
 }
 .wiki-preferences-mobile > p {
   font: var(--wiki-type-meta);
@@ -374,15 +351,4 @@
 .wiki-compact-header:is([data-variant="hero"], [data-clear]) .wiki-compact-button::before {
   background: color-mix(in srgb, var(--aov-wiki-bar) calc((1 - var(--header-solid, 0)) * 55%), transparent);
   backdrop-filter: blur(calc((1 - var(--header-solid, 0)) * 4px));
-}
-/* In the phone's settings sheet the language switch takes at least the width of the selects beside it, with taller
-   targets; a language name never breaks over two lines. */
-.wiki-preferences-mobile .wiki-preference-segment {
-  width: auto;
-  min-width: 47%;
-}
-.wiki-preferences-mobile .wiki-preference-segment > button {
-  height: 38px;
-  padding-inline: 10px;
-  white-space: nowrap;
 }

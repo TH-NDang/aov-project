@@ -250,15 +250,11 @@ export function HeroSkillsEditor({
                         </SheetClose>
                       </SheetHeader>
                       <fieldset disabled={uploading} className="min-h-0 min-w-0 space-y-3 overflow-y-auto px-4 pb-4">
-                        <p className="type-meta">
-                          Chọn ảnh cho chiêu, sau đó bấm “Lưu phần này” trong trình sửa kỹ năng.
-                        </p>
                         <AssetPicker
                           semanticType="HERO_SKILL_ICON"
                           value={selected.iconAssetId}
                           onChange={(iconAssetId) => patch({ iconAssetId })}
                           onBusyChange={changeBusy}
-                          directUpload
                         />
                         <div className="border-t pt-4">
                           <SkillStateIconsEditor

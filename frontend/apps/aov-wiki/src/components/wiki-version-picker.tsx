@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import { cn } from "@aov/ui/lib/utils"
-import { LocalTime } from "@aov/ui/components/local-time"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,41 +8,48 @@ import {
 } from "@aov/ui/components/public-overlay"
 import { useWikiContext, type WikiPatch, useWikiText } from "../context/wiki-context"
 import { useMediaQuery } from "../lib/use-media-query"
+import { PatchName } from "./hero-patch-name"
+import { PatchAgo, PatchChangesTitle } from "./patch-changes-row"
 import { WikiIcon } from "./wiki-icon"
 import "./wiki-version-picker.css"
 import { WikiTip } from "./wiki-tip"
 
-/** A version as readers name it: the day it took effect, or its title while that day is not known. */
-function VersionName({ patch, locale }: { patch: WikiPatch; locale: string }) {
-  return <LocalTime value={patch.regionalDate} locale={locale} fallback={patch.title || patch.code} />
-}
-
 /** How long a mouse rests on the version before its menu opens, and how long it may wander off before it closes. */
 const HOVER_OPEN_MS = 120
 const HOVER_CLOSE_MS = 220
+const NO_TESTS: readonly WikiPatch[] = []
 
 /**
  * Says which game version the page shows. The whole line, label included, opens a menu of the versions that changed
  * what the page lists (`changedVariants` names them) with the version shown and the whole season, so a press on any
- * of its words always opens it, even where no other version changed the page. With a mouse the menu opens as soon as
- * the pointer rests on the line and closes once it has left both the line and the menu; touch and the keyboard open it
- * with a press.
+ * of its words always opens it, even where no other version changed the page. Patches still on the test server
+ * (ADR-052) that change what the page shows (`testBuilds`) lead the menu, so a reader can open the test build where it
+ * has something to show; the one being read stays there. With a mouse the menu
+ * opens as soon as the pointer rests on the line and closes once it has left both the line and the menu; touch and the
+ * keyboard open it with a press.
  */
 export function WikiVersionPicker({
   changedVariants,
   className,
   appearance = "line",
   optionDetail,
+  testBuilds = NO_TESTS,
 }: {
   changedVariants?: ReadonlySet<string>
   /** Places the picker in the row that holds it. */
   className?: string
-  /** `pill` draws it as a frosted pill, for a picker that stands over artwork such as a page's showcase. */
-  appearance?: "line" | "pill"
+  /**
+   * `pill` draws it as a frosted pill, for a picker at the end of a page's title or over artwork such as the head of
+   * the Build page. `title` makes the version the title of what follows, its day large with how long ago it was under
+   * it, for the first line of a phone's page.
+   */
+  appearance?: "line" | "pill" | "title"
   /** More to say about a version in the menu, beside its day, such as what it did to the page's subject. */
   optionDetail?: (patch: WikiPatch) => ReactNode
+  /** The patches on the test server that change what the page shows (useChangedTestBuilds); none by default. */
+  testBuilds?: readonly WikiPatch[]
 }) {
-  const { locale, options, optionsPending, seasonId, patchVariantId, setScope } = useWikiContext()
+  const { options, optionsPending, seasonId, patchVariantId, setScope, shownPatch: selectedPatch } = useWikiContext()
   const root = useRef<HTMLDivElement>(null)
   const [align, setAlign] = useState<"start" | "end">("start")
   const [open, setOpen] = useState(false)
@@ -70,16 +76,28 @@ export function WikiVersionPicker({
     },
   }
   const text = useWikiText()
+  const titled = appearance === "title"
   const historical = !!(seasonId || patchVariantId)
   const activePatch = patchVariantId || (!seasonId && options?.currentPatchVariantId) || ""
-  const selectedPatch = options?.patches.find((patch) => patch.id === activePatch)
   const activeSeason = selectedPatch?.seasonId || seasonId || options?.currentSeasonId
-  const seasonLabel = options?.seasons.find((season) => season.id === activeSeason)?.displayName
+  // An address can name a version this market does not have; the season in force would then be the wrong name.
+  const unknown = !!patchVariantId && !selectedPatch
+  const seasonLabel = unknown ? undefined : options?.seasons.find((season) => season.id === activeSeason)?.displayName
+  const onTest = !!selectedPatch?.onTest
+  // The test builds the menu offers: those that change the page, and the one being read even where it changes nothing.
+  const testPatches =
+    onTest && selectedPatch && !testBuilds.some((patch) => patch.id === selectedPatch.id)
+      ? [selectedPatch, ...testBuilds]
+      : testBuilds
   // A whole season is named as a season. The narrowest phones keep only the noun, so the value is never cut short.
   const label = (
     <span className="wiki-version-label">
       <span>{text("Dữ liệu ", "Data from ")}</span>
-      {selectedPatch || optionsPending ? text("bản", "version") : text("mùa", "season")}
+      {onTest
+        ? text("bản", "the")
+        : selectedPatch || unknown || optionsPending
+          ? text("bản", "version")
+          : text("mùa", "season")}
     </span>
   )
 
@@ -90,7 +108,7 @@ export function WikiVersionPicker({
         <span className="wiki-version-loading" aria-hidden="true" />
       </div>
     )
-  if (!seasonLabel && !selectedPatch) return null
+  if (!seasonLabel && !selectedPatch && !unknown) return null
 
   const patches = options?.patches.filter((patch) => changedVariants?.has(patch.id) || patch.id === activePatch) ?? []
   const seasons = (options?.seasons ?? [])
@@ -105,8 +123,9 @@ export function WikiVersionPicker({
   )
   const value = (
     <>
+      {onTest && <WikiIcon className="wiki-version-flask" name="flask" size={16} />}
       <span className="wiki-version-value">
-        {selectedPatch ? <VersionName patch={selectedPatch} locale={locale} /> : seasonLabel}
+        {selectedPatch ? <PatchName patch={selectedPatch} /> : (seasonLabel ?? text("không còn", "not found"))}
       </span>
       {/* A pill keeps only the live dot; the word stays for screen readers and on hover. */}
       {selectedPatch?.isCurrent && (
@@ -121,6 +140,28 @@ export function WikiVersionPicker({
     </>
   )
 
+  const title = (
+    <>
+      <span className="wiki-version-title">
+        {onTest && <WikiIcon className="wiki-version-flask" name="flask" size={16} />}
+        <span className="wiki-version-value">
+          <PatchChangesTitle short />
+        </span>
+        {seasons.length > 0 && <WikiIcon name="chevron" size={18} />}
+      </span>
+      <span className="wiki-version-since" data-live={selectedPatch?.isCurrent || undefined}>
+        {selectedPatch?.isCurrent && <span className="sr-only">{current}, </span>}
+        {onTest
+          ? text("Chưa ra mắt", "Not released yet")
+          : unknown
+            ? text("Không còn", "Not found")
+            : !patchVariantId && seasonId
+              ? text("Cả mùa", "The whole season")
+              : selectedPatch && <PatchAgo patch={selectedPatch} />}
+      </span>
+    </>
+  )
+
   return (
     <div
       ref={root}
@@ -130,7 +171,7 @@ export function WikiVersionPicker({
       aria-label={text("Phiên bản dữ liệu", "Data version")}
       data-historical={historical || undefined}
     >
-      {seasons.length ? null : label}
+      {seasons.length || titled ? null : label}
       {seasons.length ? (
         <DropdownMenu
           modal={false}
@@ -148,9 +189,15 @@ export function WikiVersionPicker({
               if (open && byMouse(event)) event.preventDefault()
             }}
           >
-            {label}
-            {value}
-            <WikiIcon name="chevron" size={16} />
+            {titled ? (
+              title
+            ) : (
+              <>
+                {label}
+                {value}
+                <WikiIcon name="chevron" size={16} />
+              </>
+            )}
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align={align}
@@ -159,6 +206,31 @@ export function WikiVersionPicker({
             {...hover}
             drawerTitle={text("Xem dữ liệu theo phiên bản", "Read the data of a version")}
           >
+            {testPatches.length > 0 && (
+              <div className="wiki-version-season" role="group" aria-label={text("Máy chủ thử nghiệm", "Test server")}>
+                <div className="wiki-version-season-name wiki-version-test-name" aria-hidden="true">
+                  <WikiIcon className="wiki-version-flask" name="flask" size={16} />
+                  {text("Máy chủ thử nghiệm", "Test server")}
+                </div>
+                {testPatches.map((patch) => (
+                  <DropdownMenuItem
+                    key={patch.id}
+                    className="wiki-version-option wiki-version-option-patch"
+                    data-chosen={patch.id === activePatch ? "" : undefined}
+                    onSelect={() => setScope({ seasonId: "", patchVariantId: patch.id, includeUnscoped: false })}
+                  >
+                    <span className="wiki-version-option-name">
+                      {patch.title || patch.code}
+                      {optionDetail?.(patch)}
+                    </span>
+                    {patch.id === activePatch && chosen}
+                    <span className="wiki-version-option-title">
+                      {text("Chưa ra mắt, số liệu có thể đổi", "Not released yet; numbers may change")}
+                    </span>
+                  </DropdownMenuItem>
+                ))}
+              </div>
+            )}
             {seasons.map((season) => (
               <div key={season.id} className="wiki-version-season" role="group" aria-label={season.displayName}>
                 <div className="wiki-version-season-name" aria-hidden="true">
@@ -181,8 +253,14 @@ export function WikiVersionPicker({
                       }
                     >
                       <span className="wiki-version-option-name">
-                        <VersionName patch={patch} locale={locale} />
-                        {patch.isCurrent && <span className="wiki-version-live">{current}</span>}
+                        <PatchName patch={patch} />
+                        {patch.isCurrent ? (
+                          <span className="wiki-version-live">{current}</span>
+                        ) : (
+                          <span className="wiki-version-ago">
+                            <PatchAgo patch={patch} />
+                          </span>
+                        )}
                         {optionDetail?.(patch)}
                       </span>
                       {patch.id === activePatch && chosen}
@@ -212,16 +290,20 @@ export function WikiVersionPicker({
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
-        <span className="wiki-version-static">{value}</span>
+        <span className="wiki-version-static">{titled ? title : value}</span>
       )}
       {historical && (
         <button
           type="button"
           className="wiki-version-reset"
+          aria-label={text("Về bản hiện tại", "Back to current")}
           onClick={() => setScope({ seasonId: "", patchVariantId: "", includeUnscoped: false })}
         >
           <WikiIcon name="reset" size={14} />
-          {text("Về bản hiện tại", "Back to current")}
+          <span className="wiki-version-reset-text">
+            <span>{text("Về bản ", "Back to ")}</span>
+            {text("hiện tại", "current")}
+          </span>
         </button>
       )}
     </div>

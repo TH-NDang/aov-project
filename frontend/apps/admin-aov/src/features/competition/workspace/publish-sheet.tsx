@@ -1,15 +1,14 @@
 import { ExternalLink, Send } from "lucide-react"
-import type { DocumentView, TournamentContent } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { publicSite } from "@/features/community/api/page-api"
 import { ContentChecksPanel } from "./content-check"
 import { DataChecksPanel } from "./data-checks-panel"
-import type { PendingChange, WorkspaceCheck } from "./model"
+import type { PendingChange } from "./model"
 import type { Workspace } from "./parts"
 import { PublishGames } from "./publish-games"
 import { SheetSection, SideSheet } from "./side-sheet"
-import type { DataIssues } from "./use-data-issues"
+import type { WaitingWork } from "./use-waiting-work"
 
 const SHOWN_CHANGES = 8
 
@@ -19,9 +18,7 @@ const SHOWN_CHANGES = 8
  */
 export function PublishSheet({
   ws,
-  record,
-  found,
-  checks,
+  work,
   pending,
   upToDate = false,
   onPublish,
@@ -29,10 +26,8 @@ export function PublishSheet({
   onClose,
 }: {
   ws: Workspace
-  /** The tournament record; absent while it loads. */
-  record?: DocumentView<TournamentContent>
-  found: DataIssues
-  checks: WorkspaceCheck[]
+  /** What still has to be done. */
+  work: WaitingWork
   pending: PendingChange[]
   /** Whether the public page already shows everything the draft holds, so publishing again changes nothing. */
   upToDate?: boolean
@@ -41,14 +36,11 @@ export function PublishSheet({
   onClose: () => void
 }) {
   const { entry, access } = ws
-  const missing = checks
-    .filter((check) => check.state === "todo")
-    .sort((a, b) => Number(b.required) - Number(a.required))
-  const blocked = missing.some((check) => check.required)
+  const blocked = work.rows.some((row) => row.required)
   const published = !!entry.publishedAt
   return (
     <SideSheet
-      title="Kiểm tra và xuất bản"
+      title="Xuất bản"
       about="Việc còn phải làm, thay đổi chưa xuất bản và các ván chờ xuất bản"
       width="wide"
       meta={
@@ -107,7 +99,7 @@ export function PublishSheet({
         )
       }
     >
-      <DataChecksPanel ws={ws} record={record} found={found} missing={missing} />
+      <DataChecksPanel work={work} />
       {pending.length > 0 && (
         <SheetSection title="Thay đổi chưa xuất bản" meta={pending.length}>
           <ul className="space-y-1 px-5 pb-3">

@@ -19,7 +19,7 @@ import {
 import { PAGE_SCOPES, pageSearchQuery, participantSearchQuery, postSearchQuery } from "./search-queries"
 import { searchShortcuts, type SearchShortcutTarget } from "./search-shortcuts"
 import { namesCompetitionSeries } from "./search-vocabulary"
-import { competitionCatalogQuery } from "./tournament-api"
+import { competitionCardsQuery } from "./tournament-api"
 
 /**
  * `twin`: another suggestion of its group bears the same name, so the row says what sets it apart. `wiki`: the
@@ -158,7 +158,7 @@ export function useSearchSuggestions(search: string, size: number, shown: boolea
   }
   const pages = useQueries({ queries: PAGE_SCOPES.map((scope) => ({ ...pageSearchQuery(scope, term), ...options })) })
   const posts = useInfiniteQuery({ ...postSearchQuery(term), ...options })
-  const catalog = useQuery({ ...competitionCatalogQuery, enabled: shown && !!term })
+  const catalog = useQuery({ ...competitionCardsQuery, enabled: shown && !!term })
   // The heroes' names come with the Wiki's catalog, which the texts of Stream read anyway; a hero is named in three
   // letters.
   const wiki = useQuery({ ...wikiCatalogQuery(languageTag), enabled: shown && term.length >= 3 })

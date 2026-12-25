@@ -5,7 +5,7 @@ import { Button } from "@aov/ui/components/button"
 import { confirmAction } from "@/components/confirm-dialog"
 import { RowMenu } from "../entry-controls"
 import { FormBlock, Segmented } from "../auto-chess/guide-fields"
-import { MasterDetail } from "../auto-chess/master-detail"
+import { MasterDetail, useEntry } from "../auto-chess/master-detail"
 import { MapCanvas, TERRAIN_STYLE } from "./map-canvas"
 import { emptyTerrain, mirrorTerrain, percent, TERRAIN_LABEL, terrainName } from "./map-edit-model"
 import type { MapSectionProps } from "./map-objects-section"
@@ -39,25 +39,22 @@ function TerrainOverview({
     terrain.map((shape, index) => ({ shape, index })).filter(({ shape }) => shape.kind === kind),
   )
   return (
-    <div className="grid gap-1 border-t pt-2">
-      <span className="type-label">Chọn trên bản đồ</span>
-      <svg viewBox="0 0 100 100" className="aspect-square w-full rounded-md border bg-muted" aria-hidden="true">
-        {layered.map(({ shape, index }) =>
-          shape.outline.length < 3 ? null : (
-            <path
-              key={index}
-              d={roundedPath(shape.outline, TERRAIN_STYLE[shape.kind].round)}
-              fill={TERRAIN_STYLE[shape.kind].fill}
-              fillOpacity={index === selected ? 0.85 : TERRAIN_STYLE[shape.kind].opacity + 0.15}
-              stroke={index === selected ? "var(--aov-game-gold)" : "none"}
-              strokeWidth="0.8"
-              className="cursor-pointer"
-              onClick={() => onSelect(index)}
-            />
-          ),
-        )}
-      </svg>
-    </div>
+    <svg viewBox="0 0 100 100" className="aspect-square w-full rounded-md border bg-muted" aria-hidden="true">
+      {layered.map(({ shape, index }) =>
+        shape.outline.length < 3 ? null : (
+          <path
+            key={index}
+            d={roundedPath(shape.outline, TERRAIN_STYLE[shape.kind].round)}
+            fill={TERRAIN_STYLE[shape.kind].fill}
+            fillOpacity={index === selected ? 0.85 : TERRAIN_STYLE[shape.kind].opacity + 0.15}
+            stroke={index === selected ? "var(--aov-game-gold)" : "none"}
+            strokeWidth="0.8"
+            className="cursor-pointer"
+            onClick={() => onSelect(index)}
+          />
+        ),
+      )}
+    </svg>
   )
 }
 
@@ -66,7 +63,7 @@ function TerrainOverview({
  * outline of points; the Wiki rounds its corners and raises walls off the floor.
  */
 export function MapTerrainSection({ content, setContent, image }: Omit<MapSectionProps, "upload" | "saved">) {
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useEntry()
   const [corner, setCorner] = useState<number | null>(null)
   const shape = content.terrain[selected]
   const setTerrain = (terrain: MapTerrain[]) => setContent({ ...content, terrain })
@@ -116,11 +113,11 @@ export function MapTerrainSection({ content, setContent, image }: Omit<MapSectio
             }
           }),
       }))}
-      footer={<TerrainOverview terrain={content.terrain} selected={selected} onSelect={select} />}
+      tools={<TerrainOverview terrain={content.terrain} selected={selected} onSelect={select} />}
     >
       {shape ? (
         <>
-          <header className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3">
+          <header className="flex flex-wrap items-center gap-3">
             <Swatch kind={shape.kind} />
             <div className="grid min-w-0 flex-1">
               <h2 className="type-section-title truncate">{name}</h2>
@@ -140,7 +137,7 @@ export function MapTerrainSection({ content, setContent, image }: Omit<MapSectio
                     if (
                       await confirmAction({
                         title: `Xóa ${name}?`,
-                        description: "Hình này sẽ bị xóa khỏi bản nháp. Bạn vẫn có thể bỏ nháp để lấy lại.",
+                        description: "Bản đã lưu chỉ đổi khi bạn lưu.",
                         confirmLabel: "Xóa",
                       })
                     ) {

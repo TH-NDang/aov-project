@@ -38,6 +38,9 @@ export interface ImportResult {
   rejected: { index: number; reason: string }[]
 }
 
+/** Asks how many videos wait to go up, without reading them. */
+export const WAITING_VIDEOS: VideoFilter = { status: "DRAFT", size: 1 }
+
 export const videoKeys = {
   lists: ["admin-videos", "list"] as const,
   list: (filter: VideoFilter) => ["admin-videos", "list", filter] as const,

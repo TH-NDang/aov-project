@@ -1,9 +1,10 @@
 import { useId, useState, type ReactNode } from "react"
-import { BookOpen, ChartNoAxesCombined, Lightbulb, ListChecks, Pencil, Shield } from "lucide-react"
+import { BookOpen, ChartNoAxesCombined, Lightbulb, Pencil, Shield } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@aov/ui/components/dialog"
 import { cn } from "@aov/ui/lib/utils"
 import { AdminEntityText } from "../../../terminology/catalog"
+import { EditOnClick } from "@/components/edit-on-click"
 import { HeroAsset } from "../editing/hero-asset"
 import { HeroPositionBadges, HeroRoleBadge } from "./hero-classification-badges"
 import { HeroShopPanel } from "../skins/hero-shop"
@@ -35,54 +36,28 @@ export interface HeroOverviewProps {
   locale: string
   editable: boolean
   busy: boolean
-  /** Another part of the page is open in its editor; this one waits until it is saved or closed. */
-  locked?: boolean
-  onEdit: (section: Section, profilePart?: ProfileEditorPart) => void
-  /** A revision that cannot change still offers its pencil to someone who can start a draft from it. */
-  onNeedsDraft?: () => void
-  /**
-   * The lore window keeps its own pencil on a draft even while the page reads: in that window it is the one pencil, as
-   * the header's is on the page.
-   */
-  loreEditable?: boolean
+  onEdit: (section: Section, profilePart?: ProfileEditorPart, focus?: string) => void
   /** Prices follow the shop and change without a draft, so they only ask for the right to write. */
   canWrite?: boolean
-  /** What still stands in the way of publishing this draft. */
-  issues?: string[]
   onTranslate?: (target: TranslationTarget) => void
 }
 
-/** The pencils of the overview: who may start editing, what each button says, and what a click opens. */
-function useOverviewEditing({ editable, busy, locked = false, onEdit, onNeedsDraft }: HeroOverviewProps) {
-  const canStartEditing = editable || !!onNeedsDraft
-  const editLabel = (label: string) =>
-    locked
-      ? `Chỉnh sửa ${label} · lưu hoặc hủy phần đang sửa trước`
-      : editable
-        ? `Chỉnh sửa ${label}`
-        : `Chỉnh sửa ${label} · tạo bản nháp trước`
-  const start = (section: Section, part?: ProfileEditorPart) => {
-    if (busy || locked) return
-    if (editable) onEdit(section, part)
-    else onNeedsDraft?.()
-  }
-  const edit = (section: Section, label: string) =>
-    canStartEditing && (
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="size-8 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-        disabled={busy}
-        aria-disabled={locked}
-        aria-label={editLabel(label)}
-        title={editLabel(label)}
-        onClick={() => start(section)}
-      >
-        <Pencil className="size-4" />
-      </Button>
-    )
-  return { canStartEditing, editLabel, start, edit, locked }
+/** The pencil of one part of the overview. */
+function EditPencil({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="size-8 shrink-0"
+      disabled={disabled}
+      aria-label={`Chỉnh sửa ${label}`}
+      title={`Chỉnh sửa ${label}`}
+      onClick={onClick}
+    >
+      <Pencil className="size-4" />
+    </Button>
+  )
 }
 
 // A group of the overview is labelled smaller than the page's sections, so the two levels read apart.
@@ -135,11 +110,9 @@ function OverviewSummary({ text }: { text: string }) {
 
 /** The lore sits behind one icon on the hero card and opens in its own window when someone wants to read it. */
 function LoreButton(props: HeroOverviewProps & { name: string }) {
-  const { content, profile, locale, busy, onTranslate, name } = props
-  const editing = useOverviewEditing({ ...props, editable: props.editable || !!props.loreEditable })
-  const { canStartEditing, editLabel, start, locked } = editing
+  const { content, profile, locale, busy, editable, onEdit, onTranslate, name } = props
   const [open, setOpen] = useState(false)
-  if (!profile?.lore && !canStartEditing) return null
+  if (!profile?.lore && !editable) return null
   const label = profile?.lore ? "Đọc cốt truyện" : "Cốt truyện: chưa có"
   return (
     <>
@@ -171,24 +144,15 @@ function LoreButton(props: HeroOverviewProps & { name: string }) {
               onTranslate={onTranslate}
               disabled={busy}
             />
-            {canStartEditing && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
+            {editable && (
+              <EditPencil
+                label="cốt truyện"
                 disabled={busy}
-                aria-disabled={locked}
-                className="size-8 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-                aria-label={editLabel("cốt truyện")}
-                title={editLabel("cốt truyện")}
                 onClick={() => {
-                  if (locked) return
                   setOpen(false)
-                  start("PROFILE", "lore")
+                  onEdit("PROFILE", "lore")
                 }}
-              >
-                <Pencil className="size-4" />
-              </Button>
+              />
             )}
             <DialogDescription className="sr-only">Cốt truyện của tướng theo ngôn ngữ đang đọc.</DialogDescription>
           </DialogHeader>
@@ -207,25 +171,28 @@ function LoreButton(props: HeroOverviewProps & { name: string }) {
 
 /** The hero as a card: picture, name and title with the shop price under them, roles, summary; the lore behind an icon. */
 export function HeroOverviewCard(props: HeroOverviewProps) {
-  const { content, heroId, profile, locale, busy, onTranslate, canWrite = false } = props
-  const { edit } = useOverviewEditing(props)
+  const { content, heroId, profile, locale, busy, editable, onEdit, onTranslate, canWrite = false } = props
   const name = profile?.name || "Tướng chưa đặt tên"
+  const editText = (field: string) => (editable && !busy ? () => onEdit("PROFILE", "information", field) : undefined)
   return (
     <section id="hero-PROFILE" className="flex min-w-0 flex-1 flex-col" aria-label="Thông tin tướng">
-      <div className="flex items-start gap-3">
+      {/* The shop and release lines are wide, so on a narrow page they take the full width under the picture. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5">
         <HeroAsset
           id={content.MEDIA_BINDINGS?.bindings.HEAD}
           alt={profile?.name ?? "Tướng"}
-          className="size-20 shrink-0 rounded-xl"
+          className="size-16 shrink-0 rounded-xl @min-[30rem]:row-span-2 @min-[30rem]:size-20"
           frameAspectRatio={1}
         />
-        <div className="min-w-0 flex-1 space-y-1.5">
-          <div>
+        <div className="min-w-0">
+          <EditOnClick onEdit={editText("name")}>
             <h3 className="type-section-title break-words">{name}</h3>
-            {profile?.title && <p className="type-body text-muted-foreground">{profile.title}</p>}
-          </div>
-          {heroId && <HeroShopPanel heroId={heroId} canWrite={canWrite} />}
-          {heroId && <ReleaseDateEditor heroId={heroId} canWrite={canWrite} />}
+          </EditOnClick>
+          {profile?.title && (
+            <EditOnClick onEdit={editText("title")}>
+              <p className="type-body text-muted-foreground">{profile.title}</p>
+            </EditOnClick>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <HeroTranslationNotice
@@ -239,10 +206,16 @@ export function HeroOverviewCard(props: HeroOverviewProps) {
           />
           <LoreButton {...props} name={name} />
           <PatchCaptureLink groupKey={captureGroupKeys.overview} name="Tổng quan" />
-          {edit("PROFILE", "Thông tin")}
+          {editable && <EditPencil label="Thông tin" disabled={busy} onClick={() => onEdit("PROFILE")} />}
         </div>
+        {heroId && (
+          <div className="col-span-full min-w-0 space-y-1.5 @min-[30rem]:col-span-2 @min-[30rem]:col-start-2">
+            <HeroShopPanel heroId={heroId} canWrite={canWrite} />
+            <ReleaseDateEditor heroId={heroId} canWrite={canWrite} />
+          </div>
+        )}
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <EditOnClick onEdit={editText("roles")} className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
         {!!content.PROFILE?.roles.length && (
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Vai trò">
             {content.PROFILE.roles.map((role) => (
@@ -251,8 +224,12 @@ export function HeroOverviewCard(props: HeroOverviewProps) {
           </div>
         )}
         <HeroPositionBadges positions={content.PROFILE?.positions ?? []} />
-      </div>
-      {profile?.summary && <OverviewSummary key={profile.summary} text={profile.summary} />}
+      </EditOnClick>
+      {profile?.summary && (
+        <EditOnClick onEdit={editText("summary")}>
+          <OverviewSummary key={profile.summary} text={profile.summary} />
+        </EditOnClick>
+      )}
       <div className="mt-auto pt-2">
         <HeroContentSources sources={content.PROFILE?.sources ?? []} compact />
       </div>
@@ -264,7 +241,7 @@ export function HeroOverviewCard(props: HeroOverviewProps) {
  * The four ratings as small tiles, as on the Wiki: the mark and name, the score (difficulty also as a word), then the
  * game's segments. A rating not recorded yet says so in its tile, so an editor sees the gap.
  */
-function HeroRatingTiles({ ratings }: { ratings: HeroRatings }) {
+function HeroRatingTiles({ ratings, onEdit }: { ratings: HeroRatings; onEdit?: (field: string) => void }) {
   const rows = heroRatingRows(ratings)
   const maximum = rows[0]!.maximum
   return (
@@ -272,9 +249,9 @@ function HeroRatingTiles({ ratings }: { ratings: HeroRatings }) {
       {rows.map((row) => {
         const Icon = gameplayIcons[row.icon]
         return (
-          <div
+          <EditOnClick
             key={row.key}
-            data-rating={row.key}
+            onEdit={onEdit && (() => onEdit(row.key))}
             className="grid min-w-0 content-start gap-1.5 rounded-lg bg-muted/50 px-3 pt-2.5 pb-3"
           >
             <dt className="type-meta flex min-w-0 items-center gap-2 whitespace-nowrap">
@@ -310,14 +287,13 @@ function HeroRatingTiles({ ratings }: { ratings: HeroRatings }) {
                 ))}
               </span>
             </dd>
-          </div>
+          </EditOnClick>
         )
       })}
     </dl>
   )
 }
 
-/** What the hero is weighed by: what still blocks publishing, the ratings, then the combat attributes. */
 /**
  * The ratings and the combat attributes. `part` draws one of them alone, so a page can place the ratings beside the
  * hero card and the attributes in a wider row of their own.
@@ -326,21 +302,10 @@ export function HeroOverviewFacts({
   part = "all",
   ...props
 }: HeroOverviewProps & { part?: "all" | "ratings" | "attributes" }) {
-  const { content, heroId, variantId, statRules, patchCode, referenceError, issues = [] } = props
-  const { edit } = useOverviewEditing(props)
+  const { content, heroId, variantId, statRules, patchCode, referenceError, editable, busy, onEdit } = props
   const ratings = content.OVERVIEW_RATINGS
   return (
     <div className="min-w-0">
-      {part !== "attributes" && issues.length > 0 && (
-        <section className={panel} aria-label="Còn thiếu trước khi xuất bản">
-          <GroupHeader title="Còn thiếu trước khi xuất bản" icon={<ListChecks className="size-3.5" />} />
-          <ul className="type-body list-disc space-y-1 pl-5 text-muted-foreground">
-            {issues.map((issue) => (
-              <li key={issue}>{issue}</li>
-            ))}
-          </ul>
-        </section>
-      )}
       {part !== "attributes" && (
         <section id="hero-OVERVIEW_RATINGS" className={panel} aria-label="Đánh giá tướng">
           <GroupHeader
@@ -349,12 +314,15 @@ export function HeroOverviewFacts({
             action={
               <span className="flex shrink-0 items-center gap-1">
                 <PatchCaptureLink groupKey={captureGroupKeys.overview} name="Đánh giá" />
-                {edit("OVERVIEW_RATINGS", "Đánh giá")}
+                {editable && <EditPencil label="Đánh giá" disabled={busy} onClick={() => onEdit("OVERVIEW_RATINGS")} />}
               </span>
             }
           />
           {ratings ? (
-            <HeroRatingTiles ratings={ratings} />
+            <HeroRatingTiles
+              ratings={ratings}
+              onEdit={editable && !busy ? (field) => onEdit("OVERVIEW_RATINGS", undefined, field) : undefined}
+            />
           ) : (
             <p className="type-meta">Chưa ghi nhận đánh giá trong bản dữ liệu này.</p>
           )}
@@ -368,7 +336,7 @@ export function HeroOverviewFacts({
             action={
               <span className="flex shrink-0 items-center gap-1">
                 <PatchCaptureLink groupKey={captureGroupKeys.attributes} name="Chỉ số" />
-                {edit("COMBAT_STATS", "Chỉ số")}
+                {editable && <EditPencil label="Chỉ số" disabled={busy} onClick={() => onEdit("COMBAT_STATS")} />}
               </span>
             }
           />

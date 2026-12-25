@@ -26,6 +26,7 @@ import { PlayerLeaders, usePlayerLeaders } from "./stats-player-numbers"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 import { StatsGroup } from "./stats-group"
+import { STATS_PLACES } from "./stats-summary"
 import "./stats-players.css"
 
 /** Players each lane shows, the first one large with their heroes. */
@@ -164,9 +165,10 @@ function WidestPools({ data, widest, wide }: { data: StatsData; widest: PlayerLi
               </span>
               <Faces heroes={line.heroes} count={POOL_FACES} />
               <Tip label={text(`${count} tướng khác nhau`, `${count} different heroes`)}>
-                <b className="tn-players-count" tabIndex={0}>
-                  {count}
-                </b>
+                <span className="tn-players-count" tabIndex={0}>
+                  <b>{count}</b>
+                  <small>{text("tướng", line.heroes.length === 1 ? "hero" : "heroes")}</small>
+                </span>
               </Tip>
             </li>
           )
@@ -213,6 +215,7 @@ export function StatsPlayers({ data }: { data: StatsData }) {
   if (!leaders.cards.length && !lanes.length && !signatures.length && !widest.length) return null
   return (
     <StatsGroup
+      id={STATS_PLACES.players}
       title={text("Tuyển thủ", "Players")}
       control={
         named > 0 && (

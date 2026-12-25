@@ -1,0 +1,112 @@
+/* The watch page: the player and what is said of the video, the videos to go on with beside them. */
+.vp {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 32px;
+}
+.vp-main {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+.vp-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--hub-radius);
+  background: #000;
+}
+/* The player puts its own element in here, so what it holds is sized by its place. */
+.vp-video,
+.vp-video > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.vp-title {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 25px;
+  text-wrap: pretty;
+}
+.vp-by {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.vp-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.vp-same {
+  margin-top: 6px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hub-border);
+}
+.vp-next {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.vp-next-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.vp-next-head > h2 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.vp-next > ul {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* On a phone the player runs across the screen and stays there while what stands under it scrolls. */
+@media (max-width: 899.98px) {
+  .vp {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .vp-main {
+    display: contents;
+  }
+  .vp-frame {
+    position: sticky;
+    z-index: 20;
+    top: var(--hub-pinned);
+    margin: calc(-1 * var(--hub-layout-gap)) calc(-1 * var(--hub-gutter)) 0;
+    border-radius: 0;
+  }
+  .vp-title {
+    margin-top: -6px;
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .vp-by {
+    margin-top: -8px;
+  }
+  .vp-same {
+    margin-top: 0;
+  }
+  .vp-next {
+    padding-top: 20px;
+    border-top: 1px solid var(--hub-border);
+  }
+}

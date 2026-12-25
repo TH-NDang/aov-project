@@ -1,7 +1,10 @@
 import { localeText } from "@aov/ui/lib/locale-text"
+import { dateFormat } from "@aov/ui/lib/time-zone"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useQueries, useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
+import { CatalogHeading } from "../../layout/catalog-heading"
+import { SlideRow } from "../../components/slide-row"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, wikiText, useWikiText, type WikiPatch, type WikiSeason } from "../../context/wiki-context"
 import { heroCatalogQuery } from "../../lib/hero-api"
@@ -15,7 +18,7 @@ import {
 } from "../../lib/updates-api"
 import { useHeroForms } from "../../lib/hero-form-index"
 import { PatchRow } from "./patch-row"
-import { UpdatesShowcase, type HeroFace, type HeroRow } from "./updates-showcase"
+import type { HeroFace, HeroRow } from "./hero-rows"
 import "./updates.css"
 
 /** How many patches come into view at a time; each one reads its own notes. */
@@ -68,7 +71,7 @@ function SeasonPlate({
     .filter((day): day is string => !!day)
     .map((day) => Date.parse(day.length === 10 ? `${day}T00:00:00Z` : day))
     .sort((a, b) => a - b)
-  const format = new Intl.DateTimeFormat(scope.locale, DAY)
+  const format = dateFormat(scope.locale, DAY)
   // Oldest patch first. Each form that came out stands on its own: a hero's first form as a new hero, a later one as a
   // new form (ADR-024). The part a hero's forms share never brings the hero.
   const launched = forms
@@ -157,6 +160,8 @@ export function UpdatesPage() {
     )
     return variant.ordinal === first
   }
+  // The patch in force stands larger in the list: the newest one while none is marked.
+  const current = all.find((release) => variants.get(release.variantId)?.isCurrent) ?? all[0]
   const pick = (seasonId: string | null) =>
     setParams(
       (current) => {
@@ -170,22 +175,24 @@ export function UpdatesPage() {
 
   return (
     <>
-      <UpdatesShowcase releases={all} variants={variants} faces={faces} testServer={testServer} />
+      <CatalogHeading title={text("Ghi chú cập nhật", "Patch notes")} count={all.length || undefined} />
       {listed.length > 1 && (
         <nav className="wiki-updates-seasons" aria-label={text("Mùa", "Seasons")}>
-          <button type="button" aria-pressed={!picked} onClick={() => pick(null)}>
-            {text("Tất cả", "All")}
-          </button>
-          {listed.map((season) => (
-            <button
-              key={season.id}
-              type="button"
-              aria-pressed={picked === season.id}
-              onClick={() => pick(picked === season.id ? null : season.id)}
-            >
-              {season.displayName}
+          <SlideRow chosen={picked} row={{ className: "wiki-updates-seasons-row" }}>
+            <button type="button" aria-pressed={!picked} onClick={() => pick(null)}>
+              {text("Tất cả", "All")}
             </button>
-          ))}
+            {listed.map((season) => (
+              <button
+                key={season.id}
+                type="button"
+                aria-pressed={picked === season.id}
+                onClick={() => pick(picked === season.id ? null : season.id)}
+              >
+                {season.displayName}
+              </button>
+            ))}
+          </SlideRow>
         </nav>
       )}
       {testServer && !picked && (
@@ -228,7 +235,7 @@ export function UpdatesPage() {
                     release={release}
                     variant={variants.get(release.variantId)}
                     faces={faces}
-                    weight={opener(release) ? "opener" : "regular"}
+                    weight={opener(release) ? "opener" : release === current ? "current" : "regular"}
                   />
                 ))}
               </ol>

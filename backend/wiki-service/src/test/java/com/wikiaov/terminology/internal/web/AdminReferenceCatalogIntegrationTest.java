@@ -227,6 +227,12 @@ class AdminReferenceCatalogIntegrationTest {
                 revision, "[\"REMOVED\"]", "[{\"locale\":\"vi-VN\",\"text\":\"Removed\"}]",
                 "https://source.test/removed");
         assertThat(items.published(context(2), ordinals)).isEmpty();
+        assertThat(items.published(before, ordinals)).hasSize(2);
+        sql.update("insert into item.item_patch_change_set values (?,?,?,null,null,?,cast(? as jsonb),"
+                + "cast(? as jsonb),?,now(),'test','editor')", UUID.randomUUID(), owner, ruleset, revision,
+                "[\"REMOVED\"]", "[{\"locale\":\"vi-VN\",\"text\":\"Removed long ago\"}]",
+                "https://source.test/removed");
+        assertThat(items.published(before, ordinals)).isEmpty();
         assertThat(heroes.published(context(2), ordinals, Instant.now())).extracting(r -> r.name())
                 .containsExactly("Hero current EN", "Hero current");
     }

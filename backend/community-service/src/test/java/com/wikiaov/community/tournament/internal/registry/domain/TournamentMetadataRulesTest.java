@@ -3,6 +3,7 @@ package com.wikiaov.community.tournament.internal.registry.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.CompetitionType;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.TierPin;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Tournament;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.TournamentAward;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.TournamentLink;
@@ -97,6 +98,20 @@ class TournamentMetadataRulesTest {
         var unsafe = new Tournament("event", "Event", "GLOBAL", 2026, null, null, null, null, light, null, null, null,
                 null, null, null, null, null, null, null, null, null, null, "javascript:alert(1)");
         assertThat(TournamentMetadataRules.violations(unsafe)).anyMatch(message -> message.contains("coverUrl"));
+    }
+
+    @Test
+    void aPinnedTierNamesATierAndSaysWhy() {
+        assertThat(TournamentMetadataRules.violations(pinned(new TierPin(TournamentTier.B, "Played for charity"))))
+                .isEmpty();
+        assertThat(TournamentMetadataRules.violations(pinned(new TierPin(TournamentTier.UNKNOWN, " "))))
+                .anyMatch(message -> message.contains("tierPin.tier"))
+                .anyMatch(message -> message.contains("tierPin.reason"));
+    }
+
+    private static Tournament pinned(TierPin pin) {
+        return new Tournament("event", "Event", "GLOBAL", 2026, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null, null, pin);
     }
 
     private static Tournament tournament(TournamentResult result) {

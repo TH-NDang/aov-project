@@ -4,16 +4,19 @@ import type {
   PlayerContent,
   PlayerStats,
   RosterMembershipContent,
+  RosterStatus,
   SeriesContent,
   Side,
   SideStats,
   SourceCorrection,
+  StaffRole,
   TeamContent,
   TournamentContent,
 } from "./index"
 import type { PersonRole } from "./pages"
 import type { CompetitiveRegion } from "./qualification.ts"
 import { matchName, type MatchTitle, type TitleText } from "./match-titles.ts"
+import type { TierAssessment } from "./tier-points.ts"
 
 export type CompetitionSlot = {
   type: "TEAM" | "SEED" | "WINNER" | "LOSER" | "TBD"
@@ -287,13 +290,61 @@ export type QualificationOnward = {
  * berths and entrants came from; `onward` the competitions that take teams from its places, the earliest first.
  */
 export type QualificationLinks = { sources: Record<string, QualificationCompetition>; onward: QualificationOnward[] }
-/** `qualification` comes with the read of one competition, never in lists. */
+/**
+ * `qualification` comes with the read of one competition, never in lists. `entrantCount` comes with the short list of
+ * all of them, whose content may leave the teams that entered out.
+ */
 export type CompetitionView = {
   id: string
   version: number
   publishedAt?: string | null
+  entrantCount?: number
   content: CompetitionSnapshot
   qualification?: QualificationLinks | null
+  /** What its tier comes from; only the read of one competition carries it, once it has begun. */
+  tierAssessment?: TierAssessment | null
+}
+/** A player of a team as a competition registered them. */
+export type SceneMember = {
+  id: string
+  name: string
+  lane?: Lane | null
+  status: RosterStatus
+  captain: boolean
+}
+/** One of a team's staff; `title` is the wording an editor gave their role. */
+export type SceneCoach = { id: string; name: string; role: StaffRole; title?: string | null }
+/**
+ * A team that plays these days. `competitionId` is the newest competition it entered and `place` its line in that
+ * one's final table, such as "5-6". `players`, the starters first, and `staff` are those of `rosterOf`, the newest
+ * competition that lists them, which may be an earlier one; absent while none does.
+ */
+export type SceneTeam = {
+  id: string
+  name: string
+  shortName?: string | null
+  country?: string | null
+  region?: CompetitiveRegion | null
+  logoUrl?: string | null
+  logoDarkUrl?: string | null
+  competitionId: string
+  place?: string | null
+  rosterOf?: string | null
+  players: SceneMember[]
+  staff: SceneCoach[]
+}
+/** Someone heard or seen on the broadcasts, what they do there, and the newest competition they did. */
+export type SceneVoice = { id: string; name: string; roles: PersonRole[]; competitionId: string }
+/**
+ * Who plays now: the teams of the competitions since the day `since` and the voices of their broadcasts, the latest
+ * seen first. `resting` teams of older competitions are not among them, the first seen in `firstYear`.
+ */
+export type CompetitionScene = {
+  since: string
+  teams: SceneTeam[]
+  voices: SceneVoice[]
+  resting: number
+  firstYear?: number | null
 }
 /**
  * A hero over the published games of a competition; one without an id was recorded by its name only. `wins` are the
@@ -376,11 +427,26 @@ export type PlayerNumbers = {
   takenGames: number
   damageTaken: number
 }
-/** What the published games a player sat in add up to: in all, by hero (most played first), by competition (last first). */
+/** How many of the peers have a lower and a higher number than the player, and the number in the middle of all. */
+export type PlayerStanding = { below: number; above: number; middle: number }
+/** Where a player stands among the `players` who play mostly the same `lane`, one of whom they are. */
+export type PlayerPeers = {
+  lane: Lane
+  players: number
+  kills: PlayerStanding
+  deaths: PlayerStanding
+  assists: PlayerStanding
+  kda: PlayerStanding
+}
+/**
+ * What the published games a player sat in add up to: in all, by hero (most played first), by competition (last first).
+ * `peers` is absent while too few games of the player, or too few players of their lane, were read.
+ */
 export type PlayerStatistics = {
   total: PlayerNumbers
   heroes: { id?: string | null; code?: string | null; name: string; iconUrl?: string | null; numbers: PlayerNumbers }[]
   competitions: { id: string; name?: string | null; numbers: PlayerNumbers }[]
+  peers?: PlayerPeers | null
 }
 export type BuildPart = { id?: string | null; name: string; iconUrl?: string | null; tier?: number | null }
 /**

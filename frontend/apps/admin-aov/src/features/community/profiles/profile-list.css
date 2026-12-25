@@ -1,0 +1,63 @@
+/* The profiles, one narrow row each, under the search and the two choices that narrow them. */
+.pfl-lead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem;
+  background: var(--background);
+}
+
+.pfl-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.pfl-state {
+  padding: 1.5rem;
+}
+
+.pfl-title {
+  padding: 0.875rem 1rem 0.25rem;
+  color: var(--muted-foreground);
+}
+
+.pfl-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+}
+
+.pfl-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.375rem 1rem;
+  scroll-margin-block: 8rem 1rem;
+}
+
+.pfl-row:hover {
+  background: var(--card);
+}
+
+.pfl-row[aria-current] {
+  background: var(--aov-raised);
+}
+
+.pfl-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+@media (max-width: 899.98px) {
+  .pfl-lead {
+    padding: 0.5rem 1rem;
+  }
+
+  .pfl-row {
+    min-height: 3.75rem;
+  }
+}

@@ -192,12 +192,12 @@ export function ScheduleSetup({ ws, stage }: { ws: Workspace; stage: Competition
       )}
       <Tool
         icon={ClipboardPen}
-        title="Mở nhập kết quả"
-        text="Tạo trận cho các cặp đã đủ hai đội, tính cả giải."
-        done={waiting ? undefined : "Mọi cặp đã đủ đội đều đã mở."}
+        title="Tạo trận"
+        text="Cho các cặp đủ hai đội của cả giải, để ghi ván trước khi có tỷ số."
+        done={waiting ? undefined : "Mọi cặp đủ hai đội đều đã có trận."}
       >
         <Button type="button" disabled={ws.busy} onClick={() => ws.run("materialize")}>
-          Mở {waiting} cặp
+          Tạo {waiting} trận
         </Button>
       </Tool>
     </ul>

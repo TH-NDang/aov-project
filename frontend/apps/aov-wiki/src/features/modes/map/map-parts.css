@@ -1,81 +1,38 @@
-/*
- * The parts around the board (map-parts.tsx): the part headings, the areas switch, the lane plates and the reminder
- * that a mark has come.
- */
-.wiki-map-part-title {
-  font: var(--wiki-type-section);
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin: 0 0 12px;
-  color: var(--aov-wiki-text);
-}
-.wiki-map-part-title::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--wiki-edge) 60%, transparent), transparent);
-}
-
-.wiki-map-areas-toggle {
-  font: var(--wiki-type-category);
-  justify-self: start;
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1px dashed var(--aov-wiki-line-strong);
-  border-radius: 999px;
-  background: var(--aov-wiki-panel-deep);
-  color: var(--aov-wiki-text-muted);
-  cursor: pointer;
-}
-.wiki-map-areas-toggle:hover {
-  border-color: var(--aov-wiki-text-muted);
-  color: var(--aov-wiki-text);
-}
-.wiki-map-areas-toggle[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent);
-}
+/* The parts around the board (map-parts.tsx): the lanes and the reminder that a mark has come. */
 
 /* ---------- Lanes ---------- */
 .wiki-map-lanes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
 }
-@media (max-width: 899.98px) {
-  .wiki-map-lanes {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin-inline: calc(-1 * var(--wiki-gutter));
-    padding-inline: var(--wiki-gutter);
-    scrollbar-width: none;
-  }
-}
-.wiki-map-lane-choice {
+.wiki-map-lanes button {
   font: var(--wiki-type-category);
-  display: inline-flex;
-  flex: none;
-  gap: 8px;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--aov-wiki-line-strong);
-  border-radius: 3px;
-  background: var(--aov-wiki-panel-deep);
-  color: var(--aov-wiki-text-soft);
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 10px 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
   cursor: pointer;
 }
-.wiki-map-lane-choice svg {
+.wiki-map-lanes svg {
   color: var(--aov-muted);
 }
-.wiki-map-lane-choice[aria-pressed="true"] {
-  border-color: var(--wiki-edge);
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent);
+.wiki-map-lanes button:hover {
+  color: var(--aov-text);
 }
-.wiki-map-lane-choice[aria-pressed="true"] svg {
+.wiki-map-lanes button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-map-lanes button[aria-pressed="true"] {
+  background: var(--aov-accent-soft);
+}
+.wiki-map-lanes button[aria-pressed="true"],
+.wiki-map-lanes button[aria-pressed="true"] svg {
   color: var(--aov-accent);
 }
 

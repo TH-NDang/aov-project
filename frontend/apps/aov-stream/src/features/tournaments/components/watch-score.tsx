@@ -22,7 +22,7 @@ function Team({ match, team, fate }: { match: WatchMatch; team: WatchTeam; fate:
       <StreamImage className="tn-room-logo" src={logoUrl} darkSrc={logoDarkUrl} logo name={name} />
       <Tip label={name} cut>
         <b>
-          <TeamName wide={name} compact={shortName(match, team)} />
+          <TeamName team={{ name, shortName: shortName(match, team) }} bare />
           {fate === "WON" && <span className="sr-only">{text(", thắng trận", ", won the match")}</span>}
         </b>
       </Tip>

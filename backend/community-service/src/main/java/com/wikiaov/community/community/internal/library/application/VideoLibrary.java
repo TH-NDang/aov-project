@@ -61,6 +61,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class VideoLibrary {
     static final int OVERVIEW_SHORTS = 12;
     static final int OVERVIEW_VIDEOS = 8;
+    /** About three months of long videos; older ones are found by hero, channel or category. */
+    public static final int NEWEST = 300;
     static final int MAX_HEROES = 10;
     static final int MAX_BULK = 200;
     static final int MAX_QUERY = 100;
@@ -102,6 +104,12 @@ public class VideoLibrary {
                 PageRequest.of(page, size));
         var named = publicChannels();
         return PageSlice.from(found).map(row -> view(row, named));
+    }
+
+    /** The {@value #NEWEST} newest published videos of one form, for the feed of Stream (ADR-073). */
+    @Transactional(readOnly = true)
+    public List<LibraryVideo> newest(VideoForm form) {
+        return cache.newest(form, () -> shown(new PublicFilter(form, null, null, null, null, null), 0, NEWEST).items());
     }
 
     /** The channels, the newest Shorts and the newest long videos of every category that has some. */

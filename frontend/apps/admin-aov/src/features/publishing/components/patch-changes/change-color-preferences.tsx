@@ -142,6 +142,14 @@ export function changeTone(kind: string, colors: ChangeColors): string {
   return "border-border bg-muted/40 text-muted-foreground"
 }
 
+/** A kind's own text colour alone, for a word or a mark that stands on the page without a badge. */
+export function changeTextTone(kind: string, colors: ChangeColors): string {
+  return changeTone(kind, colors)
+    .split(" ")
+    .filter((name) => /^(?:dark:)?text-/.test(name))
+    .join(" ")
+}
+
 /** A table cell whose number changed: the tint and text of its kind, without the border a badge draws. */
 export function changeCellTone(kind: string, colors: ChangeColors): string {
   return changeTone(kind, colors)

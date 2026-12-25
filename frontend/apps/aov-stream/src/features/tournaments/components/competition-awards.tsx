@@ -97,12 +97,12 @@ function Award({
                       <EntityPageLink kind="TEAM" id={team.id} name={team.name}>
                         {/* Beside the lane of a line-up, the team goes by its short name, as the logo beside it does. */}
                         <TeamName
-                          wide={(lane && logo?.shortName) || team.name}
-                          compact={logo?.shortName || team.name}
+                          team={{ name: (lane && logo?.shortName) || team.name, shortName: logo?.shortName }}
+                          bare
                         />
                       </EntityPageLink>
                     ) : (
-                      <TeamName wide={team.name} compact={logo?.shortName || team.name} />
+                      <TeamName team={{ name: team.name, shortName: logo?.shortName }} bare />
                     ),
                   },
                 ]}

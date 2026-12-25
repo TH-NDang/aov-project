@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { ChangeKindLabel } from "./patch-changes-row"
 import { WikiIcon } from "./wiki-icon"
+import { WikiTip } from "./wiki-tip"
 import { useWikiContext, wikiText, useWikiText } from "../context/wiki-context"
 import { changeFieldLabel, changeSkillKey, changeSkillLabel, type HeroChangeItem } from "../lib/wiki-change-format"
 import type { HeroDetail, PublicSkill } from "../lib/hero-api"
@@ -9,9 +10,6 @@ import { readChangeValues, writtenForReaders, type LevelTable } from "../lib/cha
 import { changeEffectLabel, changeMovement, fieldPolarity, skillRankCountOfKey } from "@aov/ui/lib/change-direction"
 import { skillRankCount } from "@aov/ui/lib/skill-rank-values"
 import "./change-list.css"
-
-/** A before and an after this short together read as "a → b" on one line; longer ones take a line each. */
-const INLINE_PAIR = 28
 
 export function ChangeKind({ kind, className }: { kind?: string | null; className?: string }) {
   if (!kind) return null
@@ -23,17 +21,17 @@ export function ChangeKind({ kind, className }: { kind?: string | null; classNam
 }
 
 /** "a → b": the old value quiet, the new one strong, in the colour of what it did to the hero when that is known. */
-function Shift({ before, after, effect }: { before: string; after: string; effect?: string | null }) {
+function Shift({ before, after, effect }: { before: ReactNode; after: ReactNode; effect?: string | null }) {
   const { locale } = useWikiContext()
   return (
     <>
       <span className="wiki-change-old">{before}</span>
-      <span aria-hidden="true" className="wiki-change-arrow">
-        →
-      </span>
-      <span className="sr-only">{wikiText(locale, "thành", "to")}</span>
       <span className="wiki-change-new" data-effect={effect || undefined}>
-        {after}
+        <span aria-hidden="true" className="wiki-change-arrow">
+          →
+        </span>
+        <span className="sr-only">{wikiText(locale, "thành", "to")}</span>
+        <span>{after}</span>
       </span>
     </>
   )
@@ -59,32 +57,14 @@ function Formula({ value }: { value: string }) {
 }
 
 /**
- * Before and after, side by side when both are short, otherwise one above the other with the values lined up. The new
- * value takes the colour of what it did to the hero when its numbers say so.
+ * Before and after as "a → b". Where both do not fit one line the arrow takes the new value down to the next with it.
+ * The new value takes the colour of what it did to the hero when its numbers say so.
  */
 function ValuePair({ before, after, effect }: { before: string; after: string; effect?: string | null }) {
-  const text = useWikiText()
-  if (before.length + after.length <= INLINE_PAIR)
-    return (
-      <p className="wiki-change-values">
-        <Shift before={before} after={after} effect={effect} />
-      </p>
-    )
   return (
-    <dl className="wiki-change-compare">
-      <div data-side="before">
-        <dt>{text("Trước", "Before")}</dt>
-        <dd>
-          <Formula value={before} />
-        </dd>
-      </div>
-      <div data-side="after">
-        <dt>{text("Sau", "After")}</dt>
-        <dd data-effect={effect || undefined}>
-          <Formula value={after} />
-        </dd>
-      </div>
-    </dl>
+    <p className="wiki-change-values">
+      <Shift before={<Formula value={before} />} after={<Formula value={after} />} effect={effect} />
+    </p>
   )
 }
 
@@ -224,22 +204,24 @@ function ChangeRow({
     ) : null
   // A value that grows by skill level reads as one line first; its table opens on request.
   const toggle = read?.view === "pair" && read.table && (
-    <button
-      type="button"
-      className="wiki-rank-toggle"
-      aria-pressed={byLevel}
-      aria-label={`${text("Bảng theo cấp chiêu", "Table by ability level")}: ${label}`}
-      onClick={() => setByLevel(!byLevel)}
-    >
-      <WikiIcon name="table" size={14} />
-      {text("Theo cấp", "By level")}
-    </button>
+    <WikiTip title={text("Bảng theo cấp chiêu", "Table by ability level")}>
+      <button
+        type="button"
+        className="wiki-rank-toggle"
+        aria-pressed={byLevel}
+        aria-label={`${text("Bảng theo cấp chiêu", "Table by ability level")}: ${label}`}
+        onClick={() => setByLevel(!byLevel)}
+      >
+        <WikiIcon name="table" size={14} />
+        {text("Theo cấp", "By level")}
+      </button>
+    </WikiTip>
   )
 
   // A note with no name of its own carries its mark at the start of its sentence instead of on a line above it.
   const markInSentence = !label && !!change.description
   return (
-    <li>
+    <li data-pair={(!!values && !table && !!label && !change.description) || undefined}>
       {(label || (mark && !markInSentence) || toggle) && (
         <div className="wiki-change-head">
           <div className="wiki-change-title">
@@ -359,7 +341,7 @@ function kitOrder(key: string) {
 export function ChangeList({
   changes,
   hero,
-  skillAction,
+  skillLink,
   overallKind,
   layout,
   kindMark,
@@ -367,8 +349,8 @@ export function ChangeList({
   changes: HeroChangeItem[]
   /** Supplies skill names and artwork; without it, skills fall back to their slot. */
   hero?: HeroDetail
-  /** Shown beside a skill's heading, such as a way to its full description. */
-  skillAction?: (skillKey: string, skill?: PublicSkill) => ReactNode
+  /** Makes a skill's heading the way to its full description; `children` is the heading's picture and name. */
+  skillLink?: (skillKey: string, skill: PublicSkill | undefined, children: ReactNode) => ReactNode
   /** The kind already shown for the whole set. When every change is of that kind, none repeats it. */
   overallKind?: string | null
   /** `ruled` parts one ability from the next with a thin rule, inside a band of its own. */
@@ -396,19 +378,21 @@ export function ChangeList({
       {ordered.map(([key, rows]) => {
         const skill = skills.find((candidate) => candidate.skillKey === key)
         const title = [changeSkillLabel(key, locale), skill?.name].filter(Boolean).join(": ")
+        const heading = (
+          <>
+            {hero && skill && (
+              <span className="wiki-change-skill-art">
+                <SkillIcon hero={hero} skill={skill} locale={locale} />
+              </span>
+            )}
+            {title || wikiText(locale, "Kỹ năng", "Ability")}
+          </>
+        )
         return (
           <li key={key || "other"} className="wiki-change-group">
             {key && (
               <div className="wiki-change-group-head">
-                <h4>
-                  {hero && skill && (
-                    <span className="wiki-change-skill-art">
-                      <SkillIcon hero={hero} skill={skill} locale={locale} />
-                    </span>
-                  )}
-                  {title || wikiText(locale, "Kỹ năng", "Ability")}
-                </h4>
-                {skillAction?.(key, skill)}
+                <h4>{skillLink?.(key, skill, heading) ?? heading}</h4>
               </div>
             )}
             <ul className="wiki-change-list">

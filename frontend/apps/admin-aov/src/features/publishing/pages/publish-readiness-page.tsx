@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowLeft, ChevronRight, FilePenLine, UserRound } from "lucide-react"
-import { Link, useSearchParams } from "react-router"
-import { WayBackLink } from "@/components/way-back-link"
+import { ChevronRight, FilePenLine, UserRound } from "lucide-react"
+import { Link, useNavigate, useSearchParams } from "react-router"
 import { Badge } from "@aov/ui/components/badge"
 import { Button } from "@aov/ui/components/button"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
@@ -12,15 +11,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { Page, PageHeader } from "@/components/page-header"
 import { SearchField } from "@/components/search-field"
 import { errorMessage } from "@/lib/api/errors"
-import { HeroQuickView } from "../components/catalog/hero-quick-view"
-import {
-  closeHeroLocation,
-  heroFixLocation,
-  heroLocationId,
-  heroSourceLocation,
-  openHeroLocation,
-  patchHeroLocation,
-} from "../model/hero-location"
+import { heroFixLocation, heroRevisionLocation, heroSourceLocation, patchHeroLocation } from "../model/hero-location"
 import { usePublicationOverview, useContentLocale } from "../api/publication-overview"
 import {
   filterReadinessRows,
@@ -50,6 +41,7 @@ const noGaps = new Map<string, HeroSourceGaps>()
 
 export function PublishReadinessPage() {
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
   const locale = useContentLocale()
   const overview = usePublicationOverview()
   const heroes = useQuery({
@@ -80,16 +72,11 @@ export function PublishReadinessPage() {
     return byCaptures ? orderByCaptures(filtered, sourceGaps) : filtered
   }, [rows, filter.q, filter.unpublished, filter.draft, byCaptures, sourceGaps])
   const revealed = useRevealedRows(matching, JSON.stringify(filter))
-  const heroId = heroLocationId(params.get("hero"))
-  const openedHero = heroes.data?.find((hero) => hero.id === heroId) ?? null
   const failure = heroes.error ?? overview.error
   const showRulesets = (overview.data?.rulesets.length ?? 0) > 1
 
   function update(patch: Record<string, string>) {
     setParams((current) => patchHeroLocation(current, patch), { replace: true, preventScrollReset: true })
-  }
-  function open(next: (current: URLSearchParams) => URLSearchParams) {
-    setParams(next, { preventScrollReset: true })
   }
   const toggleDraft = (value: DraftFilter) => update({ draft: filter.draft === value ? "" : value })
 
@@ -97,6 +84,7 @@ export function PublishReadinessPage() {
     <Page className="@container min-w-0">
       <PageHeader
         title="Sẵn sàng xuất bản"
+        back={{ to: "/hero", title: "Tướng" }}
         search={
           <SearchField
             placement="header"
@@ -106,13 +94,6 @@ export function PublishReadinessPage() {
             value={filter.q}
             onChange={(q) => update({ q })}
           />
-        }
-        actions={
-          <Button asChild variant="outline" size="sm">
-            <WayBackLink to="/hero">
-              <ArrowLeft className="size-4" /> Danh sách tướng
-            </WayBackLink>
-          </Button>
         }
       />
       <section className="@container/readiness admin-panel min-w-0 overflow-hidden">
@@ -231,23 +212,18 @@ export function PublishReadinessPage() {
                     <ReadinessTableRow
                       key={row.rowKey}
                       row={row}
-                      active={row.heroId === heroId}
                       ruleset={
                         showRulesets
                           ? overview.data.rulesets.find((rule) => rule.id === row.rulesetId)?.code
                           : undefined
                       }
-                      onOpen={(revisionId) => open((current) => openHeroLocation(current, row.heroId, revisionId))}
-                      onFix={(blocker) =>
-                        open((current) => heroFixLocation(current, row.heroId, row.draft!.id, blocker.key))
-                      }
+                      onOpen={(revisionId) => void navigate(heroRevisionLocation(row.heroId, revisionId))}
+                      onFix={(blocker) => void navigate(heroFixLocation(row.heroId, row.draft!.id, blocker.key))}
                       captures={
                         captureSets ? { sources: sourceGaps.get(row.rowKey), pending: captureSets.pending } : undefined
                       }
                       onOpenGap={(gap) =>
-                        open((current) =>
-                          heroSourceLocation(current, row.heroId, row.draft?.id ?? row.published?.id, gap),
-                        )
+                        void navigate(heroSourceLocation(row.heroId, row.draft?.id ?? row.published?.id, gap))
                       }
                     />
                   ))}
@@ -272,12 +248,6 @@ export function PublishReadinessPage() {
           </>
         )}
       </section>
-      <HeroQuickView
-        heroId={heroId}
-        hero={openedHero}
-        ruleset=""
-        onClose={() => setParams((current) => closeHeroLocation(current), { replace: true, preventScrollReset: true })}
-      />
     </Page>
   )
 }
@@ -306,7 +276,6 @@ const cellClass = "min-w-0 align-top @min-[44rem]/readiness:px-3 @min-[44rem]/re
 
 function ReadinessTableRow({
   row,
-  active,
   ruleset,
   onOpen,
   onFix,
@@ -314,7 +283,6 @@ function ReadinessTableRow({
   onOpenGap,
 }: {
   row: ReadinessRow
-  active: boolean
   ruleset?: string
   onOpen: (revisionId?: string) => void
   onFix: (blocker: PublishBlocker) => void
@@ -323,10 +291,7 @@ function ReadinessTableRow({
   onOpenGap: (gap: SourceGap) => void
 }) {
   return (
-    <tr
-      data-active={active}
-      className="group/hero-row grid grid-cols-2 items-start gap-x-4 gap-y-2 px-3 py-3 hover:bg-muted/35 data-[active=true]:bg-accent @min-[44rem]/readiness:table-row"
-    >
+    <tr className="group/hero-row grid grid-cols-2 items-start gap-x-4 gap-y-2 px-3 py-3 hover:bg-muted/35 @min-[44rem]/readiness:table-row">
       <td className={cn(cellClass, "col-span-2")}>
         <button
           type="button"

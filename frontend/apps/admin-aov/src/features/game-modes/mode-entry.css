@@ -1,0 +1,160 @@
+/* A mode beside its list: its picture and what it is, then its rules and what else it has. */
+.gmp-top {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.gmp-lead {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.gmp-top .fct {
+  grid-template-columns: 7rem minmax(0, 1fr);
+}
+
+.gmp-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--aov-radius-media);
+  overflow: hidden;
+  background: var(--card);
+}
+
+.gmp-art[data-empty] {
+  border: 1px dashed var(--aov-line-strong);
+}
+
+.gmp-art[data-over] {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.gmp-art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gmp-art-pick {
+  position: absolute;
+  right: 0.625rem;
+  bottom: 0.625rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-control);
+  padding: 0.375rem 0.75rem;
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  cursor: pointer;
+}
+
+.gmp-art-pick:hover {
+  background: var(--background);
+}
+
+.gmp-art-pick > svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.gmp-art-pick:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* With no picture the whole place is the button. */
+.gmp-art[data-empty] > .gmp-art-pick {
+  inset: 0;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+.gmp-art[data-empty] > .gmp-art-pick:hover {
+  color: var(--foreground);
+}
+
+.gmp-art[data-empty] > .gmp-art-pick:focus-within {
+  outline-offset: -2px;
+}
+
+.gmp-ways {
+  display: grid;
+  border-block: 1px solid var(--border);
+}
+
+.gmp-way {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 0;
+}
+
+.gmp-way + .gmp-way {
+  border-top: 1px solid var(--border);
+}
+
+.gmp-way > svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--muted-foreground);
+}
+
+a.gmp-way:hover > svg {
+  color: var(--foreground);
+}
+
+a.gmp-way:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+.gmp-list {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.gmp-list + .gmp-list {
+  margin-top: 1rem;
+}
+
+.gmp-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: 0.75rem 1.5rem;
+}
+
+.gmp-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.gmp-cell > :is(img, span[aria-hidden]) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--aov-radius-control);
+  background: var(--muted);
+  object-fit: cover;
+}
+
+@container entry-page (max-width: 36rem) {
+  .gmp-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

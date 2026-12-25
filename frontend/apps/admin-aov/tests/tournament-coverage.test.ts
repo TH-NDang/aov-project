@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { coverageOf, shareOf } from "../src/features/tournaments/model/recording-coverage"
+import { matrixRows, matrixYears } from "../src/features/tournaments/model/season-matrix"
 import { seasonLabel } from "../src/features/tournaments/model/season-name"
-import { overviewRows, overviewYears } from "../src/features/tournaments/model/tournament-overview"
 import { withWork, workCounts } from "../src/features/tournaments/model/tournament-work"
 import { recordingCounts, tournamentRow } from "./fixtures/tournament-list-data"
 
@@ -28,17 +28,38 @@ test("a tournament from before 2021 is not measured by what its games never reco
   assert.equal(coverage.shares.items, null)
 })
 
-test("a tournament whose broadcasts are gone is not measured by what only a video shows", () => {
-  const coverage = coverageOf({ year: 2022, videosLost: true }, counts({ games: 4, result: 4, mvp: 4, picks: 1 }))
+test("a part is measured against what the games are due of it", () => {
+  const due = { picks: 1, players: 0, spells: 0, enchantments: 0, arcana: 0, items: 0 }
+  const coverage = coverageOf({ year: 2022 }, counts({ games: 4, result: 4, mvp: 4, picks: 1, due }))
   assert.equal(coverage.whole, 100)
-  assert.equal(coverage.shares.picks, null)
+  assert.equal(coverage.shares.picks, 100)
   assert.equal(coverage.shares.players, null)
 })
 
-test("the whole is the mean of the parts, the arcana aside", () => {
-  const all = { result: 8, picks: 8, players: 8, mvp: 8, spells: 8, enchantments: 8, items: 8 }
+test("every seat a game holds counts toward its part", () => {
+  const coverage = coverageOf({ year: 2026 }, counts({ games: 2, players: 1.5, result: 1.5 }))
+  assert.equal(coverage.shares.players, 75)
+  assert.equal(coverage.shares.result, 75)
+})
+
+test("the whole is the mean of the parts the games are due", () => {
+  const all = { result: 8, picks: 8, players: 8, mvp: 8, spells: 8, enchantments: 8, items: 8, arcana: 8 }
   assert.equal(shareOf(coverageOf({ year: 2026 }, counts({ games: 8, ...all })), "ALL"), 100)
-  assert.equal(shareOf(coverageOf({ year: 2026 }, counts({ games: 8, ...all, items: 1 })), "ALL"), 88)
+  assert.equal(shareOf(coverageOf({ year: 2026 }, counts({ games: 8, ...all, items: 0 })), "ALL"), 88)
+})
+
+test("a tournament before 2026 is not measured by its arcana, even where some are recorded", () => {
+  const all = { result: 8, picks: 8, players: 8, mvp: 8, spells: 8, enchantments: 8, items: 8 }
+  const coverage = coverageOf({ year: 2025 }, counts({ games: 8, ...all, arcana: 1 }))
+  assert.equal(coverage.shares.arcana, null)
+  assert.equal(coverage.whole, 100)
+})
+
+test("a tournament whose broadcasts never showed the arcana is not measured by them", () => {
+  const all = { result: 8, picks: 8, players: 8, mvp: 8, spells: 8, enchantments: 8, items: 8 }
+  const coverage = coverageOf({ year: 2026 }, counts({ games: 8, ...all, due: { arcana: 0 } }))
+  assert.equal(coverage.shares.arcana, null)
+  assert.equal(coverage.whole, 100)
 })
 
 test("a tournament without games has nothing to measure", () => {
@@ -56,7 +77,7 @@ test("a season is labelled by what sets it apart within its year", () => {
   assert.equal(seasonLabel("Arena of Valor World Cup 2022", 2022), "")
 })
 
-test("the overview has a line for each circuit and for each tournament of none", () => {
+test("the seasons have a line for each circuit and for each tournament of none", () => {
   const entries = [
     tournamentRow("a1", "A 2026", { year: 2026 }),
     tournamentRow("alone", "Friendly Cup", { startsOn: "2024-05-01" }),
@@ -64,7 +85,7 @@ test("the overview has a line for each circuit and for each tournament of none",
     tournamentRow("undated", "Unknown Cup"),
   ]
   const circuit = { id: "a", name: "Circuit A" }
-  const rows = overviewRows(
+  const rows = matrixRows(
     entries,
     new Map([
       ["a1", circuit],
@@ -79,7 +100,7 @@ test("the overview has a line for each circuit and for each tournament of none",
       ["Unknown Cup", "VN", ["undated"]],
     ],
   )
-  assert.deepEqual(overviewYears(entries), [2026, 2025, 2024, null])
+  assert.deepEqual(matrixYears(entries), [2026, 2025, 2024, null])
 })
 
 test("tournaments are told apart by the work they still want", () => {
@@ -88,7 +109,7 @@ test("tournaments are told apart by the work they still want", () => {
     coverage: new Map([["a", coverageOf({ year: 2026 }, counts({ games: 2, changed: 1 }))]]),
     published: new Set(["a"]),
   }
-  assert.deepEqual(workCounts(entries, sources), { CHANGED: 1, MISSING: 0, CONFLICT: 0, DRAFT: 2, PUBLIC: 1 })
+  assert.deepEqual(workCounts(entries, sources), { CHANGED: 1, MISSING: 0, CONFLICT: 0, DRAFT: 2 })
   assert.deepEqual(
     withWork(entries, "DRAFT", sources).map((entry) => entry.id),
     ["b", "c"],

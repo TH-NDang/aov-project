@@ -11,6 +11,7 @@ import { TeamName } from "../../../components/team-name"
 import { gamesText, laneName } from "../../../lib/feed-words"
 import type { FeedHero } from "../../../lib/game-feed"
 import { heroLine, type HeroLine, type HeroRecord } from "../../../lib/hero-model"
+import { heroTier } from "../../../lib/hero-tiers"
 import { heroPlayers } from "../../../lib/hero-page-model"
 import { wikiSlugsQuery } from "../../../lib/reference-api"
 import { ENOUGH_FOR_SHARE, shareText } from "../../../lib/shares"
@@ -19,6 +20,7 @@ import { wikiEntryUrl } from "../../../lib/wiki-links"
 import { wonTone, type Figure } from "./figure-table"
 import { figures, heroMvps, HEADS, type Column } from "./hero-figures"
 import { HeroPortrait } from "./hero-portrait"
+import { HeroTierTip } from "./hero-tier-tip"
 import type { StatsData } from "./stats-data"
 import "./hero-peek.css"
 
@@ -37,6 +39,7 @@ function PeekHead({ data, line }: { data: StatsData; line: HeroLine }) {
   const compact = usePageLayout() === "compact"
   const { view, period } = data
   const { hero } = line
+  const tier = heroTier(line, data.counted)
   return (
     <div className="tn-hero-peek-head">
       <span className="tn-hero-peek-art">
@@ -71,6 +74,7 @@ function PeekHead({ data, line }: { data: StatsData; line: HeroLine }) {
           </span>
         )}
       </span>
+      {tier && <HeroTierTip reading={tier} size={26} />}
     </div>
   )
 }
@@ -121,7 +125,7 @@ function PeekPlayers({ data, record }: { data: StatsData; record: HeroRecord }) 
                 <span className="tn-hero-peek-who">
                   <b>{name}</b>
                   <small>
-                    <TeamName team={team} />
+                    <TeamName team={team} bare />
                   </small>
                 </span>
                 <span className="tn-hero-peek-games">{played}</span>

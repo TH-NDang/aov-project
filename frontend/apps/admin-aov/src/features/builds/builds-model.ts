@@ -1,4 +1,4 @@
-import type { Build, BuildHero, CaptureDetail, ReviewBuild } from "./builds-api"
+import type { Build, BuildHero, CaptureDetail, CaptureSummary, ReviewBuild } from "./builds-api"
 import { normalize } from "@/lib/text"
 
 /** The part of the "Chuan bi" screenshot that shows the build (items, enchantments, arcana, spell), in image pixels. */
@@ -13,11 +13,37 @@ export function panelImageStyle() {
   }
 }
 
+/** The regions something is captured of, in the order the Wiki lists them; one it does not know yet comes last. */
+const REGION_ORDER = ["VN", "TH", "TW", "ID"]
+
+export function regionsOf(captures: CaptureSummary[]): string[] {
+  const place = (code: string) => (REGION_ORDER.includes(code) ? REGION_ORDER.indexOf(code) : REGION_ORDER.length)
+  return [...new Set(captures.map((capture) => capture.regionCode))].sort((a, b) => place(a) - place(b))
+}
+
+/** The newest capture of a region; the list holds the newest first. */
+export const newestOf = (captures: CaptureSummary[], region: string | undefined) =>
+  captures.find((capture) => capture.regionCode === region)
+
+/** Why a hero of the capture has no builds. */
 export const RESULT_LABELS: Record<BuildHero["result"], string> = {
-  COLLECTED: "Đã chụp",
+  COLLECTED: "Không có bộ nào",
   NO_BUILDS: "Game không có bộ đề cử",
   FAILED: "Chụp lỗi",
 }
+
+/** The capture with every hero named as the Wiki names it; one the Wiki does not list keeps the name on the screen. */
+export function namedLikeWiki(detail: CaptureDetail, names: ReadonlyMap<string, string> | undefined): CaptureDetail {
+  if (!names) return detail
+  const heroes = detail.heroes.map((hero) => ({ ...hero, wikiName: names.get(hero.heroCode ?? "") }))
+  return { ...detail, heroes }
+}
+
+export const heroName = (hero: BuildHero) => hero.wikiName ?? hero.nameOnScreen
+
+/** What the game calls the hero, where that is another name than the one shown. */
+export const nameInGame = (hero: BuildHero) =>
+  normalize(hero.nameOnScreen) === normalize(heroName(hero)) ? undefined : hero.nameOnScreen
 
 export interface HeroView {
   query: string
@@ -26,48 +52,43 @@ export interface HeroView {
 
 export const openBuilds = (hero: BuildHero) => hero.builds.filter((build) => build.needsReview).length
 
-/** Heroes in the order they were captured, narrowed by name or code and, if asked, to those with builds in review. */
+/** Heroes in the order they were captured, narrowed by any of its names or code and, if asked, to those with builds in review. */
 export function heroRows(detail: CaptureDetail, view: HeroView): BuildHero[] {
   const query = normalize(view.query.trim())
   return detail.heroes.filter(
     (hero) =>
       (!view.reviewOnly || openBuilds(hero) > 0) &&
-      (!query || normalize(`${hero.nameOnScreen} ${hero.heroCode ?? ""}`).includes(query)),
+      (!query || normalize(`${heroName(hero)} ${hero.nameOnScreen} ${hero.heroCode ?? ""}`).includes(query)),
   )
 }
 
-/** For each build, the earlier positions of the same hero holding exactly the same content. */
-export function sameAs(builds: Build[]): Map<string, number> {
-  const first = new Map<string, number>()
-  const result = new Map<string, number>()
-  for (const build of [...builds].sort((a, b) => a.position - b.position)) {
-    if (!build.contentKey) continue
-    const earlier = first.get(build.contentKey)
-    if (earlier === undefined) first.set(build.contentKey, build.position)
-    else result.set(build.id, earlier)
-  }
-  return result
+/** The builds of a hero that hold exactly the same, read and changed as one, as the Wiki lists them. */
+export interface BuildSet {
+  builds: Build[]
+  /** The places these builds have on the game's screen, in order. */
+  positions: number[]
 }
 
-/**
- * The builds as the Wiki lists them once the capture is confirmed: a build several players chose alike is listed once,
- * at its first place, with every place it was captured at.
- */
-export function wikiBuilds(builds: Build[]): { build: Build; positions: number[] }[] {
-  const listed: { build: Build; positions: number[] }[] = []
-  const byContent = new Map<string, { build: Build; positions: number[] }>()
+export function buildSets(builds: Build[]): BuildSet[] {
+  const sets: BuildSet[] = []
+  const byContent = new Map<string, BuildSet>()
   for (const build of [...builds].sort((a, b) => a.position - b.position)) {
-    const same = build.contentKey ? byContent.get(build.contentKey) : undefined
+    // A build still in review is looked at on its own, whatever it holds.
+    const key = build.needsReview ? null : build.contentKey
+    const same = key ? byContent.get(key) : undefined
     if (same) {
+      same.builds.push(build)
       same.positions.push(build.position)
       continue
     }
-    const entry = { build, positions: [build.position] }
-    listed.push(entry)
-    if (build.contentKey) byContent.set(build.contentKey, entry)
+    const set = { builds: [build], positions: [build.position] }
+    sets.push(set)
+    if (key) byContent.set(key, set)
   }
-  return listed
+  return sets
 }
+
+export const setName = ({ positions }: Pick<BuildSet, "positions">) => `Bộ ${positions.join(", ")}`
 
 /** The next hero (after the given one, wrapping around) that still has a build waiting for review. */
 export function nextHeroToReview(detail: CaptureDetail, heroId: string | null): BuildHero | null {
@@ -109,6 +130,13 @@ export function draftOf(build: Build): BuildDraft {
   }
 }
 
+/** Puts an item in a slot; one the build holds in another slot trades places with what stood here. */
+export function withItem(draft: BuildDraft, slot: number, itemId: string | null): BuildDraft {
+  const from = itemId ? draft.items.indexOf(itemId) : -1
+  const items = draft.items.map((held, at) => (at === slot ? itemId : at === from ? draft.items[slot]! : held))
+  return { ...draft, items }
+}
+
 /** Missing parts that keep a build from leaving review; the arcana page is optional. */
 export function missingParts(draft: BuildDraft): string[] {
   const missing: string[] = []
@@ -120,6 +148,7 @@ export function missingParts(draft: BuildDraft): string[] {
   return missing
 }
 
+/** What is sent for a changed build; one that lacks a part stays in review, as the server asks. */
 export function reviewBodyOf(build: Build, draft: BuildDraft): ReviewBuild {
   const note = draft.note.trim()
   return {
@@ -135,12 +164,7 @@ export function reviewBodyOf(build: Build, draft: BuildDraft): ReviewBuild {
     playerName: build.playerName,
     playerPower: build.playerPower,
     playerWinRate: build.playerWinRate,
-    needsReview: draft.needsReview,
+    needsReview: draft.needsReview || missingParts(draft).length > 0,
     note: note || null,
   }
-}
-
-/** Confirming a build as it is keeps its content and only clears the review flag. */
-export function confirmBodyOf(build: Build): ReviewBuild {
-  return reviewBodyOf(build, { ...draftOf(build), needsReview: false })
 }

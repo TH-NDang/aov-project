@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import com.wikiaov.community.testsupport.ApiCalls;
 import com.wikiaov.community.testsupport.CommunityApplicationTest;
+import com.wikiaov.community.testsupport.CompetitionFixture;
 import com.wikiaov.community.tournament.internal.catalog.application.WikiCatalog;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ResolvedContext;
@@ -34,6 +35,7 @@ import tools.jackson.databind.json.JsonMapper;
 @CommunityApplicationTest
 class PlayerMergeIntegrationTest {
     private static final String[] EDITOR = {"tournament:read", "tournament:write"};
+    private static final String[] PUBLISHER = {"tournament:read", "tournament:write", "tournament:publish"};
     private static final List<String> LANES = List.of("TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT");
 
     @Autowired
@@ -85,7 +87,8 @@ class PlayerMergeIntegrationTest {
     @Test
     void mergingMovesRosterLinesSeatsMvpsAndAwardsAndTrashesTheMergedProfile() throws Exception {
         String kept = player("Kiral " + suffix(), "VN");
-        String merged = player("KiraL " + suffix(), "VN", "allowSameName");
+        String mergedName = "KiraL " + suffix();
+        String merged = player(mergedName, "VN", "allowSameName");
         String tournament = record("tournaments", tournament());
         var series = series(tournament);
         String seriesId = record("series", series);
@@ -105,12 +108,41 @@ class PlayerMergeIntegrationTest {
         assertThat(result.path("moved").path("repeatedRosterLines").asInt()).isEqualTo(1);
         assertThat(read("players", merged).path("deletedAt").isNull()).isFalse();
         assertThat(read("roster-memberships", moved).path("content").path("playerId").asString()).isEqualTo(kept);
+        assertThat(read("roster-memberships", moved).path("content").path("shownName").asString())
+                .isEqualTo(mergedName);
         assertThat(read("roster-memberships", repeated).path("deletedAt").isNull()).isFalse();
         assertThat(read("roster-memberships", shared).path("deletedAt").isNull()).isTrue();
         assertThat(read("games", gameId).path("content").toString()).contains(kept).doesNotContain(merged);
         assertThat(read("series", seriesId).path("content").path("mvpPlayerId").asString()).isEqualTo(kept);
         assertThat(read("tournaments", tournament).path("content").path("awards").get(0).path("playerId")
                 .asString()).isEqualTo(kept);
+    }
+
+    @Test
+    void aProfileThatPublishedGamesNameIsMergedAndItsTournamentShowsItsNameOnceRepublished() throws Exception {
+        var competition = CompetitionFixture.published(api);
+        String merged = competition.player("BLUE", 0);
+        String mergedName = read("players", merged).path("content").path("nickname").asString();
+        String line = roster(competition.id(), competition.team("BLUE"), merged);
+        String gameId = competition.game().drafted().publish();
+        String kept = player("Kept " + suffix(), "VN");
+
+        editor(post(ADMIN + "/players/" + merged + "/merge"), Map.of("version", version("players", merged),
+                "intoId", kept, "intoVersion", version("players", kept)), 200);
+        var before = api.send(get(ApiCalls.ROOT + "/games/" + gameId), null, 200);
+        publisher(post(ADMIN + "/games/" + gameId + "/publish"), Map.of("version", version("games", gameId)));
+        var after = api.send(get(ApiCalls.ROOT + "/games/" + gameId), null, 200);
+
+        assertThat(read("players", merged).path("deletedAt").isNull()).isFalse();
+        assertThat(read("roster-memberships", line).path("content").path("shownName").asString())
+                .isEqualTo(mergedName);
+        assertThat(before.path("players").has(merged)).isTrue();
+        assertThat(after.path("players").has(merged)).isFalse();
+        assertThat(after.path("shownNames").path(kept).asString()).isEqualTo(mergedName);
+        var lineups = api.send(get(ApiCalls.ROOT + "/competitions/" + competition.id() + "/lineups"), null, 200);
+        assertThat(lineups.path("players").valueStream()
+                .filter(player -> player.path("id").asString().equals(kept))
+                .map(player -> player.path("name").asString())).containsExactly(mergedName);
     }
 
     @Test
@@ -194,6 +226,10 @@ class PlayerMergeIntegrationTest {
 
     private JsonNode editor(MockHttpServletRequestBuilder request, Object body, int status) throws Exception {
         return api.send(ApiCalls.as(request, "merge-editor", EDITOR), body, status);
+    }
+
+    private void publisher(MockHttpServletRequestBuilder request, Object body) throws Exception {
+        api.send(ApiCalls.as(request, "merge-publisher", PUBLISHER), body, 200);
     }
 
     private String record(String kind, Map<String, Object> content) throws Exception {

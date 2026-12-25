@@ -1,9 +1,11 @@
 /*
- * The head of the scene's people: the four lists as the title, then the chips that narrow the open one. A phone shows
- * the lists as a switch of four parts, the open part raised, and the chips in one row that swipes.
+ * The head of the scene's people: the two lists as the title, then the chips that narrow the open one. The names are
+ * one size, below that of a page's own name, and the open one is told by its colour. A phone lets the chips swipe in
+ * one row.
  */
 .pp-head {
   display: grid;
+  min-width: 0;
   gap: 12px;
 }
 .pp-kinds {
@@ -13,13 +15,10 @@
   gap: 4px 22px;
 }
 .pp-kinds > a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
   color: var(--hub-muted);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
-  line-height: 32px;
+  line-height: 28px;
   letter-spacing: -0.015em;
 }
 .pp-kinds > a:hover {
@@ -30,61 +29,17 @@
 }
 .pp-kinds h1 {
   margin: 0;
-  font-size: 30px;
-  line-height: 36px;
-  letter-spacing: -0.02em;
-}
-.pp-kinds small {
-  color: var(--hub-muted);
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0;
+  font: inherit;
+  letter-spacing: inherit;
 }
 @media (max-width: 899.98px) {
-  /* Each part as wide as its name asks, the room left shared out, so no name breaks onto two lines. */
-  .pp-kinds {
-    display: flex;
-    gap: 2px;
-    padding: 3px;
-    border: 1px solid var(--hub-border);
-    border-radius: 12px;
-    background: var(--hub-surface);
-  }
+  /* A finger's height, the names no lower on the page for it. */
   .pp-kinds > a {
-    flex: 1 1 auto;
-    justify-content: center;
-    align-items: center;
-    min-width: 0;
-    min-height: 40px;
-    padding: 0 8px;
-    white-space: nowrap;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 16px;
-    letter-spacing: 0;
-    text-align: center;
-    transition:
-      background-color 120ms,
-      color 120ms;
-  }
-  .pp-kinds > a[aria-current] {
-    background: var(--hub-raised);
-    box-shadow: 0 1px 2px color-mix(in srgb, var(--hub-bg) 60%, transparent);
-  }
-  .pp-kinds h1 {
-    font: inherit;
-    letter-spacing: inherit;
-  }
-  /* The open list's count stands in its "all" chip on a phone. */
-  .pp-kinds small {
-    display: none;
+    margin-block: -4px;
+    padding-block: 6px;
   }
   .pp-chips {
-    flex-wrap: nowrap;
     margin-inline: calc(-1 * var(--hub-gutter));
     padding-inline: var(--hub-gutter);
-    overflow-x: auto;
-    scrollbar-width: none;
   }
 }

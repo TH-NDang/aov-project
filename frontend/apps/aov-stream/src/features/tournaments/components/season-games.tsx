@@ -11,6 +11,7 @@ import { stageName } from "../../../lib/match-labels"
 import { matchRound } from "../../../lib/match-schedule"
 import { dayMonth } from "../../../lib/match-time"
 import type { LaneFoe, SeasonGame } from "../../../lib/player-lines"
+import { scoreText } from "../../../lib/score-words"
 import { clock } from "../../../lib/tournament-model"
 import { useFold } from "../../../lib/use-fold"
 import { HeroPortrait } from "./hero-portrait"
@@ -58,18 +59,22 @@ export function LaneFoes({ foes }: { foes: LaneFoe[] }) {
 
 /**
  * One game of a player on a line that opens it: how it went, the team met unless the list is of that team, the hero
- * played unless the list is of that hero, the hero met in the lane, the round and the game, its length and the MVP.
+ * played unless the list is of that hero, the hero met in the lane, the round and the game, the kills, deaths and
+ * assists where they were read, its length and the MVP.
  */
 function GameRow({
   view,
   row,
   hero,
   rival,
+  told,
 }: {
   view: CompetitionView
   row: SeasonGame
   hero: boolean
   rival: boolean
+  /** Whether any line of the list has a score, which every line then keeps the room for. */
+  told: boolean
 }) {
   const { text, languageTag } = useStreamLocale()
   const { game, pick, foe, won, mvp } = row
@@ -80,12 +85,15 @@ function GameRow({
   const number = text(`Ván ${game.number}`, `Game ${game.number}`)
   const length = game.seconds ? clock(game.seconds) : null
   const result = won == null ? null : won ? text("Thắng", "Won") : text("Thua", "Lost")
+  const { kills, deaths, assists } = pick.stats ?? {}
+  const score = kills != null && deaths != null && assists != null ? { kills, deaths, assists } : null
   const said = [
     result,
     text(`gặp ${team?.name ?? short}`, `against ${team?.name ?? short}`),
     text(`với ${pick.hero.name}`, `with ${pick.hero.name}`),
     round,
     number,
+    score && scoreText(score, text, languageTag),
     mvp ? "MVP" : null,
   ]
   return (
@@ -95,6 +103,7 @@ function GameRow({
       aria-label={said.filter(Boolean).join(", ")}
       data-hero={hero || undefined}
       data-rival={rival || undefined}
+      data-told={told || undefined}
     >
       <span className="tn-season-result" data-won={won === true || undefined} data-lost={won === false || undefined}>
         {result ?? "–"}
@@ -132,6 +141,15 @@ function GameRow({
           {game.day ? dayMonth(game.day, languageTag) : null}
         </small>
       </span>
+      {told && (
+        <span className="tn-season-score">
+          {score && (
+            <Tip label={scoreText(score, text, languageTag)}>
+              <span>{`${score.kills}/${score.deaths}/${score.assists}`}</span>
+            </Tip>
+          )}
+        </span>
+      )}
       <span className="tn-season-clock">
         {length && (
           <Tip label={text(`Ván dài ${length}`, `Lasted ${length}`)}>
@@ -168,12 +186,13 @@ export function SeasonGames({
 }) {
   const { text, languageTag } = useStreamLocale()
   const fold = useFold(games, SHOWN, name)
+  const told = games.some(({ pick }) => pick.stats?.kills != null)
   return (
     <div className="tn-season-games">
       <ol>
         {fold.rows.map((row) => (
           <li key={row.game.id}>
-            <GameRow view={view} row={row} hero={hero} rival={rival} />
+            <GameRow view={view} row={row} hero={hero} rival={rival} told={told} />
           </li>
         ))}
       </ol>

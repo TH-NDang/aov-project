@@ -158,7 +158,7 @@ public interface PageApi {
 
     @Operation(operationId = "pageApi_adminPages", summary = "List pages for editors")
     PageSlice<Profile> adminPages(String kind, String q, String personRole, String country, List<UUID> entityIds,
-            String sort, UUID relatedPageId, UUID organizationId, @Min(0) int page,
+            String sort, UUID relatedPageId, UUID organizationId, String missing, @Min(0) int page,
             @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
     @Operation(operationId = "pageApi_byEntity", summary = "Read the published page of a team or player")
@@ -259,11 +259,11 @@ public interface PageApi {
     @Operation(operationId = "pageApi_pinPost", summary = "Pin or unpin a post")
     Post pinPost(UUID id, UUID postId, Pin body);
 
-    @Operation(operationId = "pageApi_latestPosts", summary = "List the latest posts", description = "`about` (`kind:id`, as a post's `subjects` write it) keeps what others wrote about one subject: the posts that name it, except those of the page speaking for it (a team's or a player's page, or the circuit, organization or person page itself), which that page lists itself. A malformed `about` is `INVALID_QUERY_PARAMETER`.")
+    @Operation(operationId = "pageApi_latestPosts", summary = "List the latest posts", description = "Newest first, after what an official page (one a channel of the video library stands for) wrote within a day; with `q`, newest first alone. `about` (`kind:id`, as a post's `subjects` write it) keeps what others wrote about one subject: the posts that name it, except those of the page speaking for it (a team's or a player's page, or the circuit, organization or person page itself), which that page lists itself. A malformed `about` is `INVALID_QUERY_PARAMETER`.")
     PageSlice<FeedPost> latestPosts(String kind, String q, String about, @Min(0) int page,
             @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
-    @Operation(operationId = "pageApi_timeline", summary = "Read the account's feed", description = "`about` keeps the posts about one subject, as in the public list, with the reader's reactions; it does not go with `following` (`INVALID_QUERY_PARAMETER`).")
+    @Operation(operationId = "pageApi_timeline", summary = "Read the account's feed", description = "In the order of the public list, where what the reader follows (pages, members and the subjects a post names) stands above the rest of its day. `following=true` keeps the posts of followed pages and members. `about` keeps the posts about one subject, as in the public list, with the reader's reactions; it does not go with `following` (`INVALID_QUERY_PARAMETER`).")
     PageSlice<FeedPost> timeline(boolean following, String kind, String about, @Min(0) int page,
             @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 

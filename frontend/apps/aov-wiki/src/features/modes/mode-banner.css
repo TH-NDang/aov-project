@@ -55,6 +55,14 @@
   text-shadow: none;
   text-transform: uppercase;
 }
+/* The name and the share button on one line; the button goes under a name too long for it. */
+.wiki-mode-banner-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  text-shadow: none;
+}
 .wiki-mode-banner h1 {
   font: 700 2.25rem/2.75rem var(--wiki-font-display);
   color: var(--aov-wiki-text);

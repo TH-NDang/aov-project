@@ -40,6 +40,7 @@ mỗi bổ sung được người dùng duyệt cùng ngày
   ADR-007 trở thành giới hạn chung cho toàn hệ thống.
 - **Caddy kèm module `caddy-ratelimit`**, vì ADR-007 và 01 mục 3.3 yêu cầu giới hạn tần suất tại proxy mà Caddy gốc không có.
   Chỉ giới hạn các đường đăng nhập và form liên hệ theo IP, không giới hạn đọc wiki để tránh chặn nhầm người dùng chung IP.
+  *Từ 24/12/2026 lượt đọc cũng có giới hạn, xem phần bổ sung.*
 - **Không thêm dịch vụ chạy nền.** Backup và khởi tạo bucket là container chạy một lần rồi thoát (`preflight`, `db-backup`,
   `storage-init`, `media-*`). `rclone` được chọn cho media vì đi qua API S3, dùng được cho cả SeaweedFS và R2.
   *Từ 17/11/2026 không còn `storage-init`; `media-*` chép R2, xem phần bổ sung.*
@@ -520,3 +521,74 @@ mỗi bổ sung được người dùng duyệt cùng ngày
   trong cùng bản, hay khi không có mạng, hiện nút tải lại; lỗi khác giữ thông báo cũ. `GoneFileBoundary` tải lại một lần, chờ
   người đọc khi `holds`, để lỗi khác đi lên, và vẽ lại khi sang trang khác.
 - `packages/ui/tests/new-release.test.mjs`: nhận đúng thông báo lỗi của các trình duyệt và Vite.
+
+## Bổ sung 23/12/2026: kiểm tra link chính thức mỗi ngày
+
+### Bối cảnh
+
+Trang Link chính thức của Wiki ghi ngày mỗi link còn mở được, và chủ dự án muốn được báo khi một link hỏng. Danh sách link
+nằm trong mã nguồn, nên cần một chỗ mở thử link đều đặn và đưa kết quả tới trang.
+
+### Quyết định
+
+- `scheduled.sh pages` chạy thêm `scripts/official-links-check.mts` từ image `aov/web`, mỗi ngày một lần, sau prerender. Kết
+  quả là `official-links-status.json` trong volume `wiki-site`; `publishSite` không xóa file này.
+- Script in một dòng cho mỗi link hỏng, `scheduled.sh` gửi chúng qua `alert.sh` khi các dòng đó đổi. Kiểm tra lỗi không làm
+  lượt `pages` lỗi.
+- Quy tắc nào là hỏng nằm trong `frontend/apps/aov-wiki/docs/official-links.md`.
+
+### Phương án đã cân nhắc
+
+| Phương án | Lý do không chọn |
+|---|---|
+| Bảng trong database và trang Admin | Danh sách đổi vài lần một năm, và mỗi lần đổi cần người kiểm tra nguồn |
+| Workflow theo lịch trên GitHub Actions | Báo được link hỏng nhưng không đổi được ngày trên trang |
+| Timer systemd riêng | Phải cài tay trên VPS; `aov-wiki-pages.timer` đã có sẵn |
+
+### Hệ quả
+
+- Mỗi ngày VPS gọi khoảng 55 trang bên ngoài, tối đa khoảng ba phút, trong lúc giữ khóa của `deploy.sh`.
+- Trang nào chặn chương trình từ máy chủ thì ngày của nó đứng yên ở lần mở gần nhất.
+
+## Bổ sung 24/12/2026: giới hạn lượt đọc và kích thước dữ liệu gửi lên
+
+### Bối cảnh
+
+Lượt đọc công khai không có giới hạn nào. Danh sách giải, trận và ván mất từ 2 đến 9 giây mỗi lượt trên athahub.com với 19.500
+ván, nên vài chục lượt cùng lúc từ một máy giữ hết kết nối database và cả trang chậm theo. Caddy cũng không giới hạn kích
+thước body, và một máy có thể giữ hết 3000 chỗ theo dõi chat trực tiếp. Chủ dự án yêu cầu chặn các đường này.
+
+### Quyết định
+
+- **Sửa chỗ chậm trước**: cột `published_facts` (V055, 04 phần migration) để mỗi lượt đọc chỉ mở ván cần trả. Giới hạn ở proxy
+  chỉ là lớp thứ hai.
+- **Lượt đọc `/api/*`: 1200 mỗi phút cho một IP**, không tính đường `/admin/` vì các đường đó cần tài khoản.
+- **Đọc giải, trận, ván, tuyển thủ của `community-service`: 300 mỗi phút cho một IP**, tính riêng, vì đây là những câu trả lời
+  nặng nhất.
+- Vượt thì 429 kèm `Retry-After`. Wiki và Stream mặc định thử lại ba lần, chờ lâu dần, như với lỗi mạng.
+- **Body tối đa 1 MB**, riêng đường `/admin/` 20 MB (ảnh cho máy đọc hình tới 8 MB, file nhập của cả mùa). Quá thì 413. Ảnh và
+  video đi thẳng lên R2 nên không chịu giới hạn này.
+- **Chat trực tiếp: tối đa 200 người theo dõi từ một IP** (`community.live-chat.max-listeners-per-address`), kiểm tra trong
+  service vì Caddy chỉ đếm được số lượt mở, không đếm số kết nối đang giữ.
+
+Con số chọn theo số lượt gọi đo trên athahub.com: mở trang chủ Wiki lần đầu gọi API 27 lần, trang giải và trang trận của Stream
+6 lần. Quán net và mạng di động ở Việt Nam đặt nhiều người sau một IP, nên giới hạn để rộng hơn nhiều so với một người dùng.
+
+### Phương án đã cân nhắc
+
+| Phương án | Lý do không chọn |
+|---|---|
+| Lưu tạm câu trả lời trong bộ nhớ, bỏ khi có ván công bố | Lúc nhập ván liên tục thì bản lưu bị bỏ liên tục, và mỗi trang, mỗi bộ lọc là một bản riêng |
+| Chỉ giới hạn ở proxy | Vài người đọc bình thường cùng lúc vẫn đủ làm danh sách giải nghẽn |
+| Để Cloudflare đứng trước giới hạn | Tên miền đang trỏ thẳng về VPS; bật proxy còn kéo theo `TRUSTED_PROXIES` và CSP |
+
+### Hệ quả
+
+- Script đọc dữ liệu hàng loạt qua tên miền công khai phải đi chậm hơn giới hạn, hoặc gọi thẳng service trong mạng Compose.
+- Giới hạn tính theo từng IP nên không chặn được tấn công từ nhiều máy cùng lúc; việc đó cần CDN hoặc tường lửa phía trước.
+
+### Kiểm chứng (24/12/2026)
+
+- Chạy Caddyfile bằng image của `infra/proxy/Dockerfile` trước hai service giả: 310 lượt đọc ván thì 10 lượt nhận 429, sau đó
+  `/posts` vẫn trả 200; tới lượt đọc thứ 1201 thì 429 kèm `Retry-After`; 320 lượt đọc `/admin/` đều 200 và ghi vẫn được.
+- Body 0,9 MB trả 200, 1,2 MB trả 413 (cả khi gửi `chunked`); trên `/admin/` 9 MB trả 200, 22 MB trả 413.

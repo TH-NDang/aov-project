@@ -1,0 +1,153 @@
+/*
+ * The card of a mode with a guide, across the top of the list of modes: the art on the right melting into the card on
+ * the left, where the name stands, and the parts of the guide in a row along the foot.
+ */
+.wiki-mode-lead {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  min-height: 196px;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-surface);
+}
+/* Two classes, so the art lies under the card whatever order the mode sheets load in. */
+.wiki-mode-lead > .wiki-mode-lead-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 24%;
+  background: none;
+  mask-image: linear-gradient(90deg, transparent, #000 42%);
+}
+/* The foot darkens under the row of parts, whatever the art holds there. */
+.wiki-mode-lead > .wiki-mode-lead-art::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--aov-wiki-bar) 88%, transparent));
+}
+/* Under the pointer the card's edge lights up in grey, as on the tiles below; nothing moves or zooms. */
+.wiki-mode-lead::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color 0.15s ease;
+}
+.wiki-mode-lead:has(h2 > a:is(:hover, :focus-visible))::after {
+  border-color: var(--wiki-edge-bright);
+}
+.wiki-mode-lead-text {
+  display: grid;
+  align-content: end;
+  gap: 4px;
+  max-width: 420px;
+  padding: 20px 16px 14px;
+  text-shadow: 0 1px 8px var(--aov-wiki-bar);
+}
+.wiki-mode-lead-text > h2 {
+  font: 700 1.625rem/2rem var(--wiki-font-display);
+  color: var(--aov-text);
+  letter-spacing: -0.01em;
+}
+.wiki-mode-lead-text > h2 > a {
+  color: inherit;
+  text-decoration: none;
+}
+.wiki-mode-lead-text > h2 > a:focus-visible {
+  outline: none;
+}
+/* The name's link takes the whole card. */
+.wiki-mode-lead-text > h2 > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.wiki-mode-lead-text > p {
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+}
+/* The parts stand over the name's link, each with its own. */
+.wiki-mode-lead-parts {
+  z-index: 1;
+}
+.wiki-mode-lead-row {
+  display: flex;
+  gap: 6px;
+  padding: 0 16px 16px;
+}
+.wiki-mode-lead-row > li {
+  flex: none;
+}
+.wiki-mode-lead-part {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--aov-text) 12%, transparent);
+  border-radius: var(--aov-radius-control);
+  padding: 0 10px 0 8px;
+  background: color-mix(in srgb, var(--aov-bg) 72%, transparent);
+  color: var(--aov-text);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease;
+}
+.wiki-mode-lead-part > svg {
+  color: var(--aov-text-soft);
+}
+.wiki-mode-lead-part:hover {
+  border-color: var(--wiki-edge-bright);
+  background: color-mix(in srgb, var(--aov-raised) 90%, transparent);
+}
+.wiki-mode-lead-part:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}
+
+@media (max-width: 899.98px) {
+  /*
+   * Phones: the art over the whole width of the card and fading into it, the name on its foot, then the parts as a row
+   * to swipe.
+   */
+  .wiki-mode-lead {
+    min-height: 204px;
+  }
+  .wiki-mode-lead > .wiki-mode-lead-art {
+    inset: 0 0 60px;
+    mask-image: linear-gradient(180deg, #000 45%, transparent);
+  }
+  .wiki-mode-lead > .wiki-mode-lead-art::after {
+    content: none;
+  }
+  .wiki-mode-lead-text {
+    max-width: none;
+    padding: 14px 14px 10px;
+  }
+  .wiki-mode-lead-text > h2 {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+  }
+  .wiki-mode-lead-row {
+    padding: 0 14px 14px;
+  }
+  .wiki-mode-lead-part {
+    min-height: 40px;
+    gap: 8px;
+    padding: 0 12px 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-mode-lead::after,
+  .wiki-mode-lead-part {
+    transition: none;
+  }
+}

@@ -3,15 +3,12 @@
   --stage-light-left: calc(var(--stage-side) + 64px);
   --stage-light-scale: 5.6;
 }
-.tn-head-trail {
-  padding: 14px var(--stage-side) 0;
-}
 .tn-head-main {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: 24px;
-  padding: 12px var(--stage-side) 26px;
+  padding: 22px var(--stage-side) 24px;
 }
 .tn-head-main > :first-child {
   display: grid;
@@ -41,7 +38,7 @@
   font-weight: 600;
   line-height: 20px;
 }
-.tn-head-circuit > :last-child {
+.tn-head-circuit > :last-child:not(:first-child) {
   color: var(--hub-text);
   font-weight: 700;
 }
@@ -60,6 +57,23 @@
   line-height: 40px;
   letter-spacing: -0.025em;
   text-wrap: balance;
+}
+/* On a computer the name runs as text, and what chooses another season ends its last line. */
+@media (min-width: 900px) {
+  .tn-head-circuit > :first-child:not(:last-child) {
+    margin-right: 6px;
+  }
+  .tn-head-name {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 32px;
+    line-height: 40px;
+    text-wrap: balance;
+  }
+  .tn-head-name > h1 {
+    display: inline;
+    margin: 0;
+  }
 }
 .tn-head-whole {
   margin: -8px 0 10px;
@@ -95,6 +109,7 @@
 }
 .tn-head-actions {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
 }
@@ -111,9 +126,6 @@
 }
 /* On a phone the logo and the names share a row; how far it has come takes the whole width under them. */
 @media (max-width: 899.98px) {
-  .tn-head-trail {
-    padding-top: 4px;
-  }
   .tn-head-main {
     align-items: flex-start;
     gap: 14px;

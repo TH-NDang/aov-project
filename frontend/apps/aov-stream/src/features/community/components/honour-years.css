@@ -1,0 +1,121 @@
+/* What a page won, year by year: the year and its medals down one side, its competitions beside them. */
+.pf-years,
+.pf-year-events,
+.pf-year-awards {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-years > li {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--hub-border-strong);
+}
+.pf-years > li > header {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+}
+.pf-years h2 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.pf-year-events {
+  gap: 18px;
+}
+.pf-year-events > li {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 8px;
+}
+.pf-year-mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  color: var(--hub-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.pf-year-words {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.pf-year-words > strong {
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.pf-year-words > strong > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pf-year-events time {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+/* The awards won there: each kind, then the weeks and games it was for. */
+.pf-year-awards {
+  gap: 6px;
+  margin-top: 6px;
+}
+.pf-year-awards > li {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.pf-year-awards > li > span {
+  margin-right: 2px;
+}
+.pf-year-awards small {
+  padding: 1px 8px;
+  border-radius: var(--aov-radius-control);
+  background: var(--hub-surface);
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+@media (max-width: 899.98px) {
+  .pf-years > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px 0 18px;
+  }
+  .pf-years > li > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pf-years h2 {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .pf-year-events {
+    gap: 14px;
+  }
+  .pf-year-words > strong {
+    font-size: 14px;
+  }
+}

@@ -2,13 +2,14 @@ import { type CSSProperties } from "react"
 import { useLocation, useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiFilterBarWaiting } from "../../../components/wiki-filter-bar"
+import { VersionHead } from "../../../components/version-head"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
+import { CatalogHeading } from "../../../layout/catalog-heading"
 import { HeroDetailLayout } from "../../../layout/wiki-library-layout"
 import { heroAppearance } from "../model/hero-appearance"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { HeroFilterChips } from "../../../components/hero-filter-chips"
-import { HeroShowcase } from "./hero-showcase"
 import { HeroPatchBoard } from "./hero-patch-board"
 import "./hero-card.css"
 import "../pages/hero-directory.css"
@@ -25,7 +26,9 @@ export function HeroCardSkeleton() {
       <div className="wiki-hero-card" data-skeleton="">
         <span className="wiki-hero-card-portrait wiki-skeleton" />
         <span className="wiki-hero-card-body">
-          <span className="wiki-hero-card-name" />
+          <span className="wiki-hero-card-head">
+            <span className="wiki-hero-card-name" />
+          </span>
           <span className="wiki-hero-card-roles" />
         </span>
       </div>
@@ -59,7 +62,6 @@ export function HeroDirectoryLoading() {
   const [searchParams] = useSearchParams()
   const compact = usePageLayout() === "compact"
   const filtered = ["role", "position", "difficulty", "changed"].some((key) => searchParams.has(key))
-  const picker = <WikiVersionPicker appearance="pill" />
   const heading = (
     <h2>{filtered ? wikiText(locale, "Kết quả", "Results") : wikiText(locale, "Tất cả tướng", "All heroes")}</h2>
   )
@@ -81,8 +83,11 @@ export function HeroDirectoryLoading() {
   )
   return (
     <div className="wiki-hero-directory">
-      {/* The head has its text and no scene until the heroes arrive. */}
-      <HeroShowcase version={picker} />
+      {compact ? (
+        <VersionHead />
+      ) : (
+        <CatalogHeading title={wikiText(locale, "Tướng", "Heroes")} action={<WikiVersionPicker appearance="pill" />} />
+      )}
       <HeroPatchBoard entries={[]} pending />
       <section className="wiki-hero-library">
         {compact ? (

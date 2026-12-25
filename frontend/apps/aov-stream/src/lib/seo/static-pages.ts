@@ -7,23 +7,24 @@ import { competitionRegionName } from "../competition-filters.ts"
 import { byRecency, codeName, COMPETITION_TYPE_NAMES, TIER_NAMES, VENUE_MODE_NAMES } from "../competition-model.ts"
 import { circuitIdOf } from "../directory-model.ts"
 import { isTitleSeason, newestFirst, personProfile } from "../participant-model.ts"
-import { PEOPLE_LISTS } from "../people-lists.ts"
+import { PEOPLE_PLACE, pageRoleOf } from "../people-lists.ts"
 import { finishPlaces } from "../podium.ts"
 import { plainReferences } from "../reference-model.ts"
 import { LANE_NAMES } from "../tournament-model.ts"
-import { streamHeadTags, streamPageUrl, type StreamPageMeta } from "../stream-head.ts"
+import { STREAM_SITE_NAME, streamHeadTags, streamPageUrl, type StreamPageMeta } from "../stream-head.ts"
 import {
+  channelsMeta,
   competitionMeta,
   competitionsMeta,
   creditsMeta,
   homeMeta,
-  peopleListMeta,
   personMeta,
   playerMeta,
   profileKindWords,
   profileMeta,
   profilePath,
   teamMeta,
+  teamsMeta,
 } from "./page-meta.ts"
 
 /*
@@ -185,9 +186,9 @@ export function buildStaticPages(catalog: StreamCatalog, options: StaticPageOpti
     const trail = (meta.breadcrumbs ?? []).map((crumb) => link(crumb.path, crumb.name)).join(" › ")
     const sections = [
       ["/competitions", say("Giải đấu", "Tournaments")],
-      ...PEOPLE_LISTS.map((entry) => [entry.path, say(...entry.name)] as const),
+      ...PEOPLE_PLACE.map((entry) => [entry.path, say(...entry.name)] as const),
     ] as const
-    const header = `<header>${link("/", "AOV Stream")}<nav aria-label="${escapeHtml(say("Mục lục", "Contents"))}">${list(sections.map(([path, name]) => link(path, name)))}</nav></header>`
+    const header = `<header>${link("/", STREAM_SITE_NAME)}<nav aria-label="${escapeHtml(say("Mục lục", "Contents"))}">${list(sections.map(([path, name]) => link(path, name)))}</nav></header>`
     const body = `<div data-prerendered>${header}<main>${trail ? `<p>${trail}</p>` : ""}<h1>${escapeHtml(meta.heading ?? meta.title)}</h1>${meta.description ? `<p>${escapeHtml(meta.description)}</p>` : ""}${content}</main></div>`
     return { meta, body, lastmod }
   }
@@ -218,32 +219,50 @@ export function buildStaticPages(catalog: StreamCatalog, options: StaticPageOpti
 
   const byName = <T>(rows: readonly (readonly [string, T])[], name: (value: T) => string) =>
     [...rows].sort(([, a], [, b]) => name(a).localeCompare(name(b), locale))
+  // The players and the staff stand with their teams in the app's one list; here each kind gets its own part, so every
+  // page of theirs is a link away from a list.
+  const channels = published.filter(
+    (page) => page.kind === "ORGANIZATION" || (page.kind === "PERSON" && pageRoleOf(page) === "CREATOR"),
+  )
   pages.push(
     pageOf(
-      peopleListMeta("TEAM", say),
-      list(byName([...teams], ({ team }) => team.name).map(([id, { team }]) => link(teamTarget(id), team.name))),
-      newest(allDates),
-    ),
-    pageOf(
-      peopleListMeta("PLAYER", say),
-      list(
-        byName([...players], ({ player }) => player.nickname).map(([id, { player }]) =>
-          link(playerTarget(id), player.nickname),
+      teamsMeta(say),
+      [
+        section(
+          say("Đội tuyển", "Teams"),
+          list(byName([...teams], ({ team }) => team.name).map(([id, { team }]) => link(teamTarget(id), team.name))),
         ),
-      ),
+        section(
+          say("Tuyển thủ", "Players"),
+          list(
+            byName([...players], ({ player }) => player.nickname).map(([id, { player }]) =>
+              link(playerTarget(id), player.nickname),
+            ),
+          ),
+        ),
+        section(
+          say("Nhân sự", "Staff"),
+          list(byName([...people], (name) => name).map(([id, name]) => link(personTarget(id), name))),
+        ),
+      ].join(""),
       newest(allDates),
     ),
     pageOf(
-      peopleListMeta("PERSON", say),
-      list(byName([...people], (name) => name).map(([id, name]) => link(personTarget(id), name))),
-      newest(allDates),
+      channelsMeta(say),
+      list(
+        byName(
+          channels.map((page) => [page.code, page] as const),
+          (page) => page.content!.name,
+        ).map(([code, page]) => link(profilePath(code), page.content!.name)),
+      ),
+      newest(channels.map((page) => page.updatedAt)),
     ),
     pageOf(
       creditsMeta(say),
       paragraphs(
         say(
-          "Logo, tên và nhãn hiệu của đội tuyển, giải đấu và ban tổ chức thuộc về chủ sở hữu tương ứng. AOV Stream dùng chúng để người xem nhận ra đội và giải, không phải để nhận là của mình hay ngụ ý được bảo trợ.",
-          "The logos, names and trademarks of teams, tournaments and organizers belong to their owners. AOV Stream shows them so viewers recognise a team or a tournament, not to claim them or to suggest an endorsement.",
+          `Logo, tên và nhãn hiệu của đội tuyển, giải đấu và ban tổ chức thuộc về chủ sở hữu tương ứng. ${STREAM_SITE_NAME} dùng chúng để người xem nhận ra đội và giải, không phải để nhận là của mình hay ngụ ý được bảo trợ.`,
+          `The logos, names and trademarks of teams, tournaments and organizers belong to their owners. ${STREAM_SITE_NAME} shows them so viewers recognise a team or a tournament, not to claim them or to suggest an endorsement.`,
         ),
       ),
     ),

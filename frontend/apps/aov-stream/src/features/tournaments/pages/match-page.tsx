@@ -3,7 +3,7 @@ import { useArrived } from "@aov/ui/hooks/use-arrived"
 import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { MatchTime } from "../../../components/match-time"
-import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../../../components/place-trail"
+import { PlaceSteps, type Place, type Step } from "../../../components/place-trail"
 import { competitionMark } from "../components/competition-mark"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageSkeleton } from "../../../components/page-skeleton"
@@ -20,6 +20,7 @@ import { MatchCrew, MvpFact } from "../components/competition-people"
 import { MatchBar, MatchHead } from "../components/match-head"
 import { matchStateLabels, matchStatus } from "../components/match-row"
 import { FilmNumbers } from "../components/film-numbers"
+import { MatchForecast } from "../components/match-forecast"
 import { MatchGames, MatchNotes } from "../components/match-games"
 import { MatchGlances } from "../components/match-glances"
 import { NameGlances } from "../components/name-glances"
@@ -57,7 +58,7 @@ function MatchClock({ entry }: { entry: CompetitionMatch }) {
 }
 
 export function MatchPage() {
-  const { text, languageTag } = useStreamLocale()
+  const { text, languageTag, eventName } = useStreamLocale()
   const match = useMatch()
   // What replaces the skeleton fades in rather than jumping into place.
   const arrived = useArrived(match.loading)
@@ -66,17 +67,15 @@ export function MatchPage() {
   const mvp = mvpOf(series?.mvpPlayerId, entry?.competition.content.players, ...list.map((game) => game.players))
   const honour = entry ? seriesHonour(entry) : "POTM"
   const scored = head?.teams.every((team) => team.score != null)
-  const { tournaments } = useSections()
   const competition = entry?.competition
   const up: Place = tournamentId
     ? {
         to: `/competitions/${tournamentId}?tab=matches`,
-        name: competitionName || text("Giải đấu", "Tournament"),
-        short: competition && shortCompetitionName(competition),
+        name: competitionName ? eventName(competitionName) : text("Giải đấu", "Tournament"),
+        short: competition && eventName(shortCompetitionName(competition)),
         mark: competition && competitionMark(competition.content),
       }
     : { to: "/competitions?tab=schedule", name: text("Lịch & kết quả", "Schedule & results") }
-  const places = [tournaments, up]
   const { film, coming, facts, address } = useMatchWatch(match, { up, mvp, honour })
   const { room, none } = useRoom(film, address)
   // A match with a video is watched in its room, which stands in place of its head.
@@ -142,13 +141,12 @@ export function MatchPage() {
                           <RoomStandIn match={shown} />
                         )}
                       </div>
-                      <MatchBar head={head} at={place} bar={{ places, steps }} room />
+                      <MatchBar head={head} at={place} bar={{ up, steps }} room />
                     </>
                   ) : (
                     <MatchHead
                       head={head}
-                      trail={<PlaceTrail places={places} steps={steps} />}
-                      bar={{ places, steps }}
+                      bar={{ up, steps }}
                       center={entry && <MatchClock entry={entry} />}
                       facts={
                         scored &&
@@ -169,9 +167,11 @@ export function MatchPage() {
                 </div>
                 {shown ? (
                   // Beside the video stands the game it is in, and under it its numbers; then what is said of the whole
-                  // match.
+                  // match. While the match is open, what to expect of it comes first.
                   <>
+                    {!scored && <MatchForecast match={match} />}
                     <FilmNumbers match={shown} />
+                    {scored && <MatchForecast match={match} />}
                     <MatchNotes match={match} film={shown} />
                   </>
                 ) : (
@@ -179,11 +179,13 @@ export function MatchPage() {
                     <>
                       {/* Before a match, how the teams came into it is what there is to read; after it, its games are. */}
                       {entry && !scored && <MatchWay entry={entry} />}
+                      {!scored && <MatchForecast match={match} />}
                       {entry && !scored && <TeamsBefore entry={entry} />}
                       <MatchGames match={match} />
                       {list.length > 1 && (
                         <SeriesDraft games={list} teamIds={[list[0]!.series.teamAId, list[0]!.series.teamBId]} />
                       )}
+                      {scored && <MatchForecast match={match} />}
                       {entry && scored && <TeamsBefore entry={entry} />}
                     </>
                   )

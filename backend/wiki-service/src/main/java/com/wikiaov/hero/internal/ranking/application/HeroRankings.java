@@ -7,6 +7,7 @@ import com.wikiaov.access.AuditEntry;
 import com.wikiaov.access.AuditLog;
 import com.wikiaov.access.CurrentActor;
 import com.wikiaov.hero.internal.application.HeroErrorCode;
+import com.wikiaov.hero.internal.application.HeroRankingCommands;
 import com.wikiaov.hero.internal.application.HeroRankingCommands.ConfirmSnapshot;
 import com.wikiaov.hero.internal.application.HeroRankingCommands.ImportSnapshot;
 import com.wikiaov.hero.internal.application.HeroRankingCommands.ReviewValue;
@@ -126,7 +127,7 @@ public class HeroRankings {
         entries.flush();
         values.saveAllAndFlush(request.heroes().stream().flatMap(hero -> hero.values().stream()
                 .map(value -> RankingSnapshotRows.valueRow(snapshot.getId(), heroIds.get(hero.heroCode()), value,
-                        heroIds, now)))
+                        now)))
                 .toList());
 
         var detail = views.detail(snapshot);
@@ -141,13 +142,10 @@ public class HeroRankings {
     public HeroRankingViews.Reviewed review(UUID snapshotId, UUID heroId, String metricName, ReviewValue request) {
         var metric = RankingMetric.parse(metricName).orElseThrow(() -> invalid("Unknown ranking metric."));
         boolean needsReview = request.needsReview();
-        metric.problem(request.number(), blankToNull(request.tier()), request.heroId() != null, needsReview)
+        metric.problem(request.number(), blankToNull(request.tier()), needsReview)
                 .ifPresent(problem -> {
                     throw invalid(problem);
                 });
-        if (request.heroId() != null && !heroes.existsById(request.heroId())) {
-            throw invalid("The counter hero does not exist.");
-        }
 
         var snapshot = snapshots.lockById(snapshotId).orElseThrow(HeroRankings::snapshotNotFound);
         var row = values.findById(new RankingSnapshotValueRow.Key(snapshotId, heroId, metric.name()))
@@ -160,11 +158,9 @@ public class HeroRankings {
         var actor = actors.require();
         var now = clock.instant();
         boolean changed = !Objects.equals(comparable(row.getNumberValue()), comparable(request.number()))
-                || !Objects.equals(row.getTierValue(), blankToNull(request.tier()))
-                || !Objects.equals(row.getHeroValue(), request.heroId());
+                || !Objects.equals(row.getTierValue(), blankToNull(request.tier()));
         row.setNumberValue(request.number());
         row.setTierValue(blankToNull(request.tier()));
-        row.setHeroValue(request.heroId());
         row.setNeedsReview(needsReview);
         row.setNote(blankToNull(request.note()));
         row.setReviewedAt(needsReview ? null : now);
@@ -180,8 +176,7 @@ public class HeroRankings {
         audit.record(new AuditEntry(actor, "HERO_RANKING_VALUE_REVIEWED", AGGREGATE, snapshotId, null,
                 row.getVersion() - 1, row.getVersion(), null,
                 Map.of("heroId", heroId, "metric", metric.name(), "needsReview", needsReview, "changed", changed)));
-        var codes = views.codes(row.getHeroValue() == null ? Set.of() : Set.of(row.getHeroValue()));
-        return new HeroRankingViews.Reviewed(RankingSnapshotViews.value(row, codes), views.summary(snapshot));
+        return new HeroRankingViews.Reviewed(RankingSnapshotViews.value(row), views.summary(snapshot));
     }
 
     @PreAuthorize("hasAuthority('hero:write')")
@@ -195,7 +190,8 @@ public class HeroRankings {
             throw versionConflict(snapshot.getVersion());
         }
         long open = values.countBySnapshotIdAndNeedsReviewTrue(snapshotId);
-        if (open > 0) {
+        int accepted = request.openValues() == null ? 0 : request.openValues();
+        if (open > 0 && open != accepted) {
             throw new ApiException(HeroErrorCode.HERO_RANKING_REVIEW_OPEN,
                     open + " values still wait for review.", Map.of("needsReview", open));
         }
@@ -210,7 +206,8 @@ public class HeroRankings {
         snapshots.flush();
 
         audit.record(new AuditEntry(actor, "HERO_RANKING_SNAPSHOT_CONFIRMED", AGGREGATE, snapshotId, null,
-                snapshot.getVersion() - 1, snapshot.getVersion(), null, Map.of("code", snapshot.getCode())));
+                snapshot.getVersion() - 1, snapshot.getVersion(), null,
+                Map.of("code", snapshot.getCode(), "openValues", open)));
         return views.summary(snapshot);
     }
 
@@ -238,14 +235,10 @@ public class HeroRankings {
         snapshot.setUpdatedAt(now);
     }
 
-    /** Hero ids by every code the request uses, including counters; legacy codes resolve through their alias. */
+    /** Hero ids by every code the request uses; legacy codes resolve through their alias. */
     private Map<String, UUID> resolveHeroes(ImportSnapshot request) {
-        Set<String> codes = new TreeSet<>();
-        for (var hero : request.heroes()) {
-            codes.add(hero.heroCode());
-            hero.values().stream().map(value -> blankToNull(value.heroCode())).filter(Objects::nonNull)
-                    .forEach(codes::add);
-        }
+        Set<String> codes = request.heroes().stream().map(HeroRankingCommands.Hero::heroCode)
+                .collect(Collectors.toCollection(TreeSet::new));
 
         Map<String, UUID> ids = heroes.findByCodeIn(codes).stream()
                 .collect(Collectors.toMap(HeroIdentity::getCode, HeroIdentity::getId));

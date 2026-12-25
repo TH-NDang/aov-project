@@ -91,12 +91,18 @@ export function heroAtPatch(current: HeroDetail, past: HeroDetail): HeroDetail {
     ...current,
     ...skillsOf(current, past),
     context: past.context,
-    laterObservation: past.laterObservation,
+    ...notesOf(past),
     forms: current.forms?.map((form) => {
       const old = pastForms.get(form.formKey)
-      return old ? { ...form, ...skillsOf(form, old), laterObservation: old.laterObservation } : form
+      return old ? { ...form, ...skillsOf(form, old), ...notesOf(old) } : form
     }),
   }
+}
+
+/** What the answer says of its own ability text at the version read: worked back from the notes, or behind them. */
+function notesOf(past: Pick<HeroDetail, "laterObservation" | "derivedSkillText" | "skillTextBehind">) {
+  const { laterObservation, derivedSkillText, skillTextBehind } = past
+  return { laterObservation, derivedSkillText, skillTextBehind }
 }
 
 function skillsOf<T extends Pick<HeroDetail, "content" | "skillMedia" | "skillStateMedia">>(current: T, past: T) {
@@ -151,6 +157,16 @@ export function libraryHeroes(heroes: readonly HeroListItem[]): HeroListItem[] {
       formerCodes: form.formerCodes,
     }))
   })
+}
+
+/**
+ * The hero an address of the Build page names. A build is for one form of a hero with forms (ADR-024), so the code of
+ * the hero holding them names its first form.
+ */
+export function buildHeroOf(heroes: readonly HeroListItem[], name?: string): HeroListItem | undefined {
+  const library = libraryHeroes(heroes)
+  const holder = heroes.find((hero) => hero.forms?.length && (hero.code === name || hero.id === name))
+  return library.find((hero) => (holder ? hero.id === holder.forms![0]!.id : namesHero(hero, name)))
 }
 
 /**

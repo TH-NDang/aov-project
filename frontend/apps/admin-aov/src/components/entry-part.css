@@ -1,0 +1,37 @@
+/* One part of an entry under its heading. */
+.ent-part {
+  flex: 1 1 100%;
+}
+
+.ent-column:empty {
+  display: none;
+}
+
+.ent-part {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  scroll-margin-top: 4rem;
+}
+
+.ent-part-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+}
+
+/* What says nothing yet waits in one row of buttons. */
+.ent-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ent-starters:not(:has(button, a)) {
+  display: none;
+}
+
+.ent-starters > :has(.ent-part) {
+  flex: 1 1 100%;
+}

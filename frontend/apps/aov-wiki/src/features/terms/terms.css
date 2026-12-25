@@ -25,14 +25,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
-  margin-top: 16px;
 }
 .wiki-terms-list > li {
   min-width: 0;
   scroll-margin-top: calc(var(--wiki-header-height) + 24px);
 }
 .wiki-term-skeleton {
-  height: 112px;
+  height: 380px;
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }
@@ -129,53 +128,59 @@
   padding-left: 0;
 }
 /* On a phone a long explanation runs under the picture, so its table has the whole card to fit in. */
-.wiki-terms-list > li[data-wide] .wiki-term {
+.wiki-terms-list > li[data-row] .wiki-term {
   grid-template-areas:
     "art head"
     "body body";
 }
+/* With a clip, the picture and the name head the card and the explanation follows the clip, all from the same edge. */
+.wiki-terms-list .wiki-term[data-clip] {
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "art head"
+    "clip clip"
+    "body body";
+  row-gap: 12px;
+}
+.wiki-term > figure {
+  grid-area: clip;
+  min-width: 0;
+}
 
-/* Two columns, then three. A long explanation takes a whole row, and the last short terms share theirs evenly. */
+/* Two columns. A long explanation takes a whole row, and so does the last short term of an odd number. */
 @media (min-width: 720px) {
   .wiki-terms-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .wiki-terms-list > li[data-wide] {
+  .wiki-terms-list > li[data-row] {
     grid-column: 1 / -1;
   }
-  .wiki-terms-list > li[data-wide] .wiki-term {
+  .wiki-terms-list > li[data-row] .wiki-term:not([data-clip]) {
     grid-template-areas:
       "art head"
       "art body";
+  }
+  /* In a row of its own the clip keeps the width it has on the other cards, with the explanation beside it. */
+  .wiki-terms-list > li[data-row] .wiki-term[data-clip] {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, calc(50% - 5px));
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "art head body"
+      "clip clip body";
+    column-gap: 12px;
+  }
+  .wiki-terms-list > li[data-row] .wiki-term[data-clip] .wiki-term-body {
+    padding-left: 16px;
   }
   /*
    * With a row to itself, the parts of a long explanation stand side by side: the rule, its example, its note. A part
    * is never narrower than an example table needs to keep each level on one line; what does not fit moves down.
    * Running text is never laid out this way: each word run and each reference in it would become a column.
    */
-  .wiki-terms-list > li[data-wide][data-parts] [data-slot="entity-rich-text"] {
+  .wiki-terms-list > li[data-parts] [data-slot="entity-rich-text"] {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     align-items: start;
     gap: 4px 28px;
-  }
-}
-@media (min-width: 720px) and (max-width: 1099.98px) {
-  .wiki-terms-list > li[data-two="full"] {
-    grid-column: 1 / -1;
-  }
-}
-@media (min-width: 1100px) {
-  .wiki-terms-list {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .wiki-terms-list > li {
-    grid-column: span 2;
-  }
-  .wiki-terms-list > li[data-three="half"] {
-    grid-column: span 3;
-  }
-  .wiki-terms-list > li:is([data-wide], [data-three="full"]) {
-    grid-column: 1 / -1;
   }
 }

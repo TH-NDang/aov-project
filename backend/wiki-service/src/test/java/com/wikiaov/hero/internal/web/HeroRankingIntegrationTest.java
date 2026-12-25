@@ -76,7 +76,7 @@ class HeroRankingIntegrationTest {
 
         assertThat(detail).containsEntry("code", "vn-ranked-elite-20261111-0705").containsEntry("regionCode", "VN")
                 .containsEntry("modeLabel", "Đấu hạng (Tinh Anh trở lên)").containsEntry("heroCount", 3)
-                .containsEntry("valueCount", 7).containsEntry("needsReviewCount", 2).containsEntry("version", 1)
+                .containsEntry("valueCount", 6).containsEntry("needsReviewCount", 2).containsEntry("version", 1)
                 .containsEntry("capturedAt", "2026-11-11T00:07:49Z").containsEntry("confirmedAt", null);
         assertThat((List<Map<String, Object>>) detail.get("images")).extracting(i -> i.get("board"))
                 .containsExactly("RATES", "FIGURES");
@@ -84,14 +84,13 @@ class HeroRankingIntegrationTest {
         assertThat(heroes).extracting(h -> h.get("heroCode")).containsExactly("toro", "gildur", "flowborn-ad");
         assertThat(heroes.get(1)).containsEntry("heroId", gildur.toString());
         var toroValues = values(heroes.getFirst());
-        assertThat(toroValues).extracting(v -> v.get("metric")).containsExactly("TIER", "WIN_RATE", "COUNTER_1",
+        assertThat(toroValues).extracting(v -> v.get("metric")).containsExactly("TIER", "WIN_RATE",
                 "DAMAGE_DEALT");
         assertThat(toroValues.get(1)).containsEntry("number", 49.42).containsEntry("readText", "49,42%")
                 .containsEntry("needsReview", false)
                 .containsEntry("source", Map.of("imageId", RATES_PAGE, "x", 955, "y", 410, "width", 190,
                         "height", 112));
-        assertThat(toroValues.get(2)).containsEntry("heroId", gildur.toString()).containsEntry("heroCode", "gildur");
-        assertThat(toroValues.get(3)).containsEntry("number", 62434.26);
+        assertThat(toroValues.get(2)).containsEntry("number", 62434.26);
         assertThat(values(heroes.get(2)).getFirst()).containsEntry("number", null).containsEntry("needsReview", true)
                 .containsEntry("source", null);
 
@@ -174,11 +173,12 @@ class HeroRankingIntegrationTest {
                 Map.of("expectedVersion", 1, "number", 1, "needsReview", false), 409)))
                 .isEqualTo("HERO_RANKING_VERSION_CONFLICT");
 
-        send(put(value + gildur + "/values/COUNTER_1"), Map.of("expectedVersion", 1, "heroId", UUID.randomUUID(),
-                "needsReview", false), 422);
-        var counter = send(put(value + gildur + "/values/COUNTER_1"),
-                Map.of("expectedVersion", 1, "heroId", flowbornAd, "needsReview", false), 200);
-        assertThat((Map<String, Object>) counter.get("value")).containsEntry("heroCode", "flowborn-ad");
+        send(put(value + gildur + "/values/PICK_RATE"),
+                Map.of("expectedVersion", 1, "tier", "T1", "needsReview", false),
+                422);
+        var pick = send(put(value + gildur + "/values/PICK_RATE"),
+                Map.of("expectedVersion", 1, "number", 7.31, "needsReview", false), 200);
+        assertThat((Map<String, Object>) pick.get("value")).containsEntry("number", 7.31).containsEntry("tier", null);
         send(put(value + gildur + "/values/KILLS"), Map.of("expectedVersion", 1, "number", 3, "needsReview", false),
                 404);
         send(put(value + gildur + "/values/SPEED"), Map.of("expectedVersion", 1, "needsReview", false), 422);
@@ -196,6 +196,27 @@ class HeroRankingIntegrationTest {
         assertThat((Map<String, Object>) flagged.get("value")).containsEntry("reviewedAt", null);
         assertThat(jdbc.sql("SELECT count(*) FROM access.audit_event WHERE action='HERO_RANKING_VALUE_REVIEWED' "
                 + "AND aggregate_id=?").param(UUID.fromString(id)).query(Long.class).single()).isEqualTo(3L);
+    }
+
+    @Test
+    void anEditorWhoNamesTheOpenValuesConfirmsTheSnapshotWithoutThem() throws Exception {
+        String id = (String) send(post(ROOT), snapshot("vn-ranked-elite-20261111-0705"), 201).get("id");
+        String confirm = ROOT + "/" + id + "/confirm";
+
+        assertThat(code(send(post(confirm), Map.of("expectedVersion", 1, "openValues", 1), 409)))
+                .isEqualTo("HERO_RANKING_REVIEW_OPEN");
+        send(post(confirm), Map.of("expectedVersion", 1, "openValues", -1), 400);
+
+        assertThat(send(post(confirm), Map.of("expectedVersion", 1, "openValues", 2), 200))
+                .containsEntry("confirmedAt", "2026-11-11T02:00:00Z").containsEntry("needsReviewCount", 2);
+    }
+
+    @Test
+    void aMetricTheBoardsNoLongerKeepIsRefused() throws Exception {
+        var counters = snapshot("counters");
+        valuesOf(counters, 0).add(value("COUNTER_1", 1, null, null, false, null));
+
+        assertThat(code(send(post(ROOT), counters, 422))).isEqualTo("HERO_RANKING_INVALID");
     }
 
     @Test
@@ -223,16 +244,15 @@ class HeroRankingIntegrationTest {
     private static Map<String, Object> snapshot(String code) {
         var heroes = new ArrayList<Map<String, Object>>();
         heroes.add(hero("toro", "Toro", "TANK", 1, 2, new ArrayList<>(List.of(
-                value("TIER", null, "T0", null, "T0", false, box(RATES_PAGE, 735, 410, 115, 112)),
-                value("WIN_RATE", 49.42, null, null, "49,42%", false, box(RATES_PAGE, 955, 410, 190, 112)),
-                value("COUNTER_1", null, null, "gildur", null, false, box(RATES_PAGE, 1825, 422, 88, 88)),
-                value("DAMAGE_DEALT", 62434.26, null, null, "62.434,26", false,
+                value("TIER", null, "T0", "T0", false, box(RATES_PAGE, 735, 410, 115, 112)),
+                value("WIN_RATE", 49.42, null, "49,42%", false, box(RATES_PAGE, 955, 410, 190, 112)),
+                value("DAMAGE_DEALT", 62434.26, null, "62.434,26", false,
                         box(FIGURES_PAGE, 1005, 410, 250, 112))))));
         heroes.add(hero("gildur-old", "Gildur", "MAGE", 2, 1, new ArrayList<>(List.of(
-                value("COUNTER_1", null, null, "toro", null, true, box(RATES_PAGE, 1825, 555, 88, 88)),
-                value("TIER", null, "T0", null, "T0", false, null)))));
+                value("PICK_RATE", null, null, null, true, box(RATES_PAGE, 1180, 555, 190, 112)),
+                value("TIER", null, "T0", "T0", false, null)))));
         heroes.add(hero("flowborn-ad", "Flowborn", "MARKSMAN", 3, null, new ArrayList<>(List.of(
-                value("DAMAGE_DEALT", null, null, null, null, true, null)))));
+                value("DAMAGE_DEALT", null, null, null, true, null)))));
         var snapshot = new LinkedHashMap<String, Object>();
         snapshot.put("code", code);
         snapshot.put("regionCode", "VN");
@@ -265,13 +285,12 @@ class HeroRankingIntegrationTest {
         return hero;
     }
 
-    private static Map<String, Object> value(String metric, Number number, String tier, String heroCode,
-            String readText, boolean needsReview, Map<String, Object> source) {
+    private static Map<String, Object> value(String metric, Number number, String tier, String readText,
+            boolean needsReview, Map<String, Object> source) {
         var value = new HashMap<String, Object>();
         value.put("metric", metric);
         value.put("number", number);
         value.put("tier", tier);
-        value.put("heroCode", heroCode);
         value.put("readText", readText);
         value.put("needsReview", needsReview);
         value.put("note", needsReview ? "Cần xem lại" : null);

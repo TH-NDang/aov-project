@@ -20,11 +20,9 @@ import { PlayerMark } from "../../../components/player-mark"
 import { Stage } from "../../../components/stage"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { bracketRoundName } from "../../../lib/bracket-model"
 import { teamStaff, type StaffEntry } from "../../../lib/crew-model"
-import { stageName } from "../../../lib/match-labels"
+import { teamEndWords } from "../../../lib/end-words"
 import type { CompetitionMatch } from "../../../lib/match-model"
-import { matchRound } from "../../../lib/match-schedule"
 import type { TeamEnd } from "../../../lib/podium"
 import { statsHref } from "../../../lib/statistics-routes"
 import { teamRecord } from "../../../lib/standings-model"
@@ -210,19 +208,9 @@ export function SquadPlace({
       </span>
     )
   if (!end) return null
-  const stage = stageName(end.stage.name)
-  const round = end.round ? bracketRoundName(end.round, languageTag) : end.out && matchRound(end.out, languageTag)
   return (
     <span className="tn-squad-place" data-end={end.ends}>
-      {end.ends === "through"
-        ? text("Đi tiếp", "Through")
-        : round
-          ? text(`Dừng ở ${round}`, `Out in ${round}`)
-          : end.rank != null
-            ? text(`Hạng ${end.rank} ở ${stage}`, `Place ${end.rank} in ${stage}`)
-            : finished
-              ? text(`Dừng ở ${stage}`, `Out in ${stage}`)
-              : text("Bị loại", "Out")}
+      {teamEndWords(end, finished, text, languageTag)}
     </span>
   )
 }
@@ -258,7 +246,7 @@ export function Squad({
   /** Named in the list of the page's parts, where the cards stand one under another. */
   marked?: boolean
 }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const compact = usePageLayout() === "compact"
   const [open, setOpen] = useEntryState<boolean>(`squad:${teamId}`, false)
   const { tournament, plan, teams, rosters, people } = view.content
@@ -292,15 +280,15 @@ export function Squad({
         lights={[{ src: team?.logoUrl, darkSrc: team?.logoDarkUrl, at: "left" }]}
         className="tn-squad-head"
       >
-        <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
+        <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} drawn={76} />
         <div>
           <h2>
             {/* The card is the team's own: a glance at it would show what the card shows. */}
             <EntityPageLink kind="TEAM" id={teamId} name={name} still>
-              <TeamName wide={name} compact={team?.shortName || name} />
+              <TeamName team={team} fallback={name} />
             </EntityPageLink>
           </h2>
-          <SquadPlace place={place} end={end} finished={finished} of={tournament.name} />
+          <SquadPlace place={place} end={end} finished={finished} of={eventName(tournament.name)} />
           {finished && <TeamOnward view={view} teamId={teamId} place={place} />}
           {(region || came) && (
             <small>

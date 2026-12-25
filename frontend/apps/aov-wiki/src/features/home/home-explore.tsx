@@ -19,6 +19,7 @@ const STRIP_SIZE: Partial<Record<HomeSection["key"], number>> = {
   heroes: 8,
   skins: 5,
   enchantments: 8,
+  ranked: 8,
   updates: 8,
   terms: 6,
 }

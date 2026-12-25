@@ -13,4 +13,6 @@ public interface ItemPatchChangeRepository extends JpaRepository<ItemPatchChange
     List<ItemPatchChange> findByOwnerId(UUID ownerId);
 
     boolean existsByOwnerIdAndPatchVariantId(UUID ownerId, UUID patchVariantId);
+
+    boolean existsByOwnerIdAndRulesetIdAndPatchVariantIdIsNull(UUID ownerId, UUID rulesetId);
 }

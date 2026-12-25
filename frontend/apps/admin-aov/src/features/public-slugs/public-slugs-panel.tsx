@@ -5,26 +5,35 @@ import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
 import { cn } from "@aov/ui/lib/utils"
-import { wikiEntryPath, wikiPageUrl, type WikiLocale, type WikiSlugKind } from "@aov/ui/lib/wiki-routes"
+import { wikiEntryPath, wikiPageUrl, type AddressLocale, type WikiSlugKind } from "@aov/ui/lib/wiki-routes"
 import { useSession } from "@/app/auth/auth-gate"
 import { publicSlugApi, publicSlugKeys, publicSlugsQuery, SLUG_PERMISSION, type PublicSlugRow } from "./public-slug-api"
 import { SLUG_MAX_LENGTH, slugErrorMessage, slugProblem } from "./public-slug-model"
 
 const WIKI_URL = publicSiteUrl(import.meta.env?.VITE_WIKI_URL, 5173, window.location.origin)
 
-const LANGUAGES: Record<WikiLocale, string> = { "vi-VN": "Tiếng Việt", "en-US": "English" }
+const LANGUAGES: Record<AddressLocale, string> = { "vi-VN": "Tiếng Việt", "en-US": "English" }
 
 /**
  * The entry's address on the Wiki in each language (ADR-039). A change takes effect at once, with no draft; the
  * earlier slug keeps leading to the entry, and choosing it again brings it back.
  */
-export function PublicSlugsPanel({ kind, id, className }: { kind: WikiSlugKind; id: string; className?: string }) {
+export function PublicSlugsPanel({
+  kind,
+  id,
+  bare,
+}: {
+  kind: WikiSlugKind
+  id: string
+  /** It stands alone in a sheet that already carries its name. */
+  bare?: boolean
+}) {
   const canChange = useSession().actor?.capabilities.includes(SLUG_PERMISSION[kind]) ?? false
   const slugs = useQuery(publicSlugsQuery(kind, id))
   return (
-    <section className={cn("space-y-3 rounded-xl border p-4", className)} aria-label="Đường dẫn trên Wiki">
+    <section className={cn("space-y-3", !bare && "rounded-xl border p-4")} aria-label="Đường dẫn trên Wiki">
       <div className="space-y-0.5">
-        <h2 className="type-section-title">Đường dẫn trên Wiki</h2>
+        {!bare && <h2 className="type-section-title">Đường dẫn trên Wiki</h2>}
         <p className="type-meta">Đổi là có hiệu lực ngay. Đường dẫn cũ vẫn dẫn về đây.</p>
       </div>
       {slugs.isPending ? (

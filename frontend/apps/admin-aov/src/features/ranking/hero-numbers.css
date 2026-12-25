@@ -1,0 +1,43 @@
+.rkh {
+  display: grid;
+  gap: 1rem;
+}
+
+.rkh li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.rkh-name {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rkh-name > [data-problem] {
+  color: var(--aov-danger);
+}
+
+.rkh li > input {
+  flex: none;
+  width: 7rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rkh li > input[data-open] {
+  border-color: var(--aov-warning);
+}
+
+.rkh .rke {
+  height: 1.75rem;
+  max-width: 6rem;
+}
+
+.rkh-save {
+  position: sticky;
+  bottom: 0;
+}

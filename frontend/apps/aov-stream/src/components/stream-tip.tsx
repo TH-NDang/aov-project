@@ -9,12 +9,19 @@ const PRESSABLE = "a, button, [role='button'], [role='link'], label, input, sele
 /** Words as a reader compares them: spaces of any kind and number count as one. */
 const flat = (words: string | null | undefined) => (words ?? "").replace(/\s+/g, " ").trim()
 
+/** The words an element shows, without the tag a name may have after it. */
+function shownWords(element: HTMLElement) {
+  const words = flat(element.innerText)
+  const tag = flat(element.querySelector<HTMLElement>(".name-tag")?.innerText)
+  return tag && words.endsWith(` ${tag}`) ? words.slice(0, -tag.length - 1) : words
+}
+
 /**
  * Whether an element already shows a name whole: the words it shows are the name, and neither it nor any part of it is cut
  * short to fit, by an ellipsis, by lines left out or by being left out itself.
  */
 function showsWhole(element: HTMLElement | null, name: ReactNode) {
-  if (!element || typeof name !== "string" || flat(element.innerText) !== flat(name)) return false
+  if (!element || typeof name !== "string" || shownWords(element) !== flat(name)) return false
   if (isCutShort(element)) return false
   return ![element, ...element.querySelectorAll<HTMLElement>("*")].some(
     (part) =>
@@ -38,6 +45,7 @@ export function Tip({
   line,
   cut = false,
   side = "top",
+  align = "center",
   disabled = false,
   className,
   children,
@@ -47,6 +55,8 @@ export function Tip({
   /** Opens only while the element does not show `label` whole. */
   cut?: boolean
   side?: "top" | "bottom" | "left" | "right"
+  /** Where the card stands along the element: "start" keeps it inside a panel the element is at the edge of. */
+  align?: "start" | "center" | "end"
   /** Leaves the element as it is, for one whose own words already say it. */
   disabled?: boolean
   /** A card of another shape, such as the long form of a short one. */
@@ -74,7 +84,7 @@ export function Tip({
       <TooltipTrigger asChild ref={trigger} onPointerDown={() => (wasOpen.current = open)} onClick={tap}>
         {children}
       </TooltipTrigger>
-      <TooltipContent side={side} sideOffset={6} collisionPadding={8} className={className ?? "hub-tip"}>
+      <TooltipContent side={side} align={align} sideOffset={6} collisionPadding={8} className={className ?? "hub-tip"}>
         <b>{label}</b>
         {line && <span>{line}</span>}
       </TooltipContent>

@@ -74,6 +74,8 @@ export type Workspace = {
   keep: (patch: WorkspaceFocus) => void
   openCopy: (parts?: CopyPart[]) => void
   run: (action: WorkspaceAction) => void
+  /** Makes the record of every match whose two teams are known, and tells how the plan stands then. */
+  openMatches: () => Promise<CompetitionView>
   /** The owner's own checks of each part, shown only in Admin; absent where a step is drawn on its own. */
   verification?: ContentChecks
 }

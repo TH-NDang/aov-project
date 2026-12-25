@@ -248,9 +248,7 @@ button:disabled {
  */
 @media (max-width: 899.98px) {
   :where(.hub-shell)
-    :focus-visible:not(
-      :where(.hub-topbar *, .wy-bar *, .tn-scorebar *, .cp-tabs *, .tn-sticky-tabs *, .tn-seasons-tools *)
-    ) {
+    :focus-visible:not(:where(.hub-topbar *, .wy-bar *, .tn-scorebar *, .cp-tabs *, .tn-sticky-tabs *)) {
     scroll-margin-block: calc(var(--hub-stack, 0px) + 8px) 8px;
   }
 }
@@ -472,6 +470,9 @@ button:disabled {
   align-items: start;
   gap: 48px;
 }
+.hub-content-split[data-aside="wide"] {
+  grid-template-columns: minmax(0, 1fr) 372px;
+}
 /* The right column only takes space when it has something to show. */
 .hub-content-split:not(:has(.hub-aside > *)) {
   grid-template-columns: minmax(0, 1fr);
@@ -497,7 +498,8 @@ button:disabled {
 }
 /* Wide layouts short of room for the side column and the full search field. */
 @media (max-width: 1099.98px) {
-  .hub-content-split {
+  .hub-content-split,
+  .hub-content-split[data-aside="wide"] {
     grid-template-columns: minmax(0, 1fr);
   }
   /* The shared side column only holds shortcuts that the header and the pages also offer, so it is hidden rather
@@ -559,16 +561,6 @@ button:disabled {
   }
   /* The tabs of an event, an icon over each name, and their line (competition-page.css). */
   .hub-shell:has(.tn-sticky-tabs) {
-    --hub-stack: calc(var(--hub-pinned) + 57px);
-  }
-  /*
-   * The years and the regions of the page of every season pin under the bar too: rows of 40px chips, 8px apart and
-   * inside, and the line under them (competition-directory-page.css).
-   */
-  .hub-shell:has(.tn-seasons-tools) {
-    --hub-stack: calc(var(--hub-pinned) + 105px);
-  }
-  .hub-shell:has(.tn-seasons-tools > :only-child) {
     --hub-stack: calc(var(--hub-pinned) + 57px);
   }
   /* A match whose head has gone under the top of the screen has the bar of its score there (match-head.css). */

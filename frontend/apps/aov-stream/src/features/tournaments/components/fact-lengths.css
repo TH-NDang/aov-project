@@ -14,12 +14,56 @@
   color: var(--hub-text);
   font-weight: 600;
 }
-/* A column for every minute from the shortest game to the longest, standing on one line. */
+/*
+ * The colours of the four lengths, from the shortest to the longest: four warm colours that stand apart, none of them
+ * the blue and red of the sides or the green and red of a result. Each length has a strong colour for its columns and
+ * its square, and a faint one for the ground of its zone.
+ */
+.tn-fact-lengths {
+  --band-0: var(--aov-mark-champagne);
+  --band-1: var(--aov-medal-gold);
+  --band-2: var(--aov-mark-gold-deep);
+  --band-3: var(--aov-mark-gold-hot);
+  --zone-0: color-mix(in srgb, var(--band-0) 7%, transparent);
+  --zone-1: color-mix(in srgb, var(--band-1) 9%, transparent);
+  --zone-2: color-mix(in srgb, var(--band-2) 11%, transparent);
+  --zone-3: color-mix(in srgb, var(--band-3) 11%, transparent);
+}
+.tn-fact-lengths [data-band="0"] {
+  --band: var(--band-0);
+  --zone: var(--zone-0);
+}
+.tn-fact-lengths [data-band="1"] {
+  --band: var(--band-1);
+  --zone: var(--zone-1);
+}
+.tn-fact-lengths [data-band="2"] {
+  --band: var(--band-2);
+  --zone: var(--zone-2);
+}
+.tn-fact-lengths [data-band="3"] {
+  --band: var(--band-3);
+  --zone: var(--zone-3);
+}
+/* The chart and the card of a minute's games, which opens under it over what follows. */
+.tn-fact-chart {
+  position: relative;
+}
+/*
+ * A column for every minute from the shortest game to the longest, standing on one line over the zones of the
+ * lengths; the row over them holds the average's words beside its mark. A finger slid across it moves from column to
+ * column; slid up or down, it scrolls the page.
+ */
 .tn-fact-minutes {
+  position: relative;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
   display: grid;
-  height: 120px;
+  height: 168px;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  grid-template-rows: 1fr 20px;
+  grid-template-rows: 26px 1fr 20px;
   column-gap: 2px;
   background: linear-gradient(var(--hub-border-strong), var(--hub-border-strong)) 0 calc(100% - 20px) / 100% 1px
     no-repeat;
@@ -28,31 +72,157 @@
   font-variant-numeric: tabular-nums;
   line-height: 20px;
 }
-.tn-fact-minutes > a {
+.tn-fact-zone {
+  grid-row: 1 / 3;
+  grid-column: var(--from) / var(--to);
+  margin-inline: 1px;
+  border-radius: 6px 6px 0 0;
+  background: var(--zone);
+}
+.tn-fact-column {
   display: flex;
-  grid-row: 1;
+  grid-row: 2;
   grid-column: var(--column);
   align-items: flex-end;
 }
-.tn-fact-minutes > a > i {
+.tn-fact-column > i {
   width: 100%;
   height: max(2px, var(--share) * 100%);
   border-radius: 2px 2px 0 0;
-  background: color-mix(in srgb, var(--hub-text) 30%, transparent);
+  background: var(--band);
+  transition: opacity 120ms;
 }
-.tn-fact-minutes > a:hover > i {
+/* While a minute is picked the other columns step back, and the picked one lights. */
+.tn-fact-minutes[data-picking] .tn-fact-column > i {
+  opacity: 0.4;
+}
+.tn-fact-minutes[data-picking] .tn-fact-column[data-picked] > i {
   background: var(--hub-text);
+  opacity: 1;
 }
-.tn-fact-minutes > span {
-  grid-row: 2;
+/*
+ * A minute's games in a card under the chart, as near under its column as the chart's width lets it stand; it lies
+ * over what follows the chart until the pointer leaves or a touch lands elsewhere.
+ */
+.tn-fact-minute-card {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: clamp(0px, calc(var(--at) * 100% - 150px), calc(100% - 300px));
+  display: grid;
+  width: 300px;
+  max-width: 100%;
+  gap: 4px;
+  padding: 10px 8px 8px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  box-shadow: var(--hub-shadow-lg);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+.tn-fact-minute-card > p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 0 6px 4px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-fact-minute-card > p > b {
+  color: var(--hub-text);
+  font-weight: 600;
+}
+.tn-fact-minute-card ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-fact-minute-card li > a {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  border-radius: var(--aov-radius-control);
+  color: var(--hub-text-soft);
+}
+.tn-fact-minute-card li > a:is(:hover, :focus-visible) {
+  background: var(--hub-hover);
+}
+.tn-fact-minute-card li > a > b {
+  width: 42px;
+  flex: none;
+  color: var(--hub-text);
+  font-weight: 700;
+}
+.tn-fact-minute-teams {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--hub-muted);
+}
+.tn-fact-minute-team {
+  --stream-image-size: 20px;
+  --stream-image-radius: 5px;
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--hub-text);
+  font-weight: 600;
+}
+/* The team that lost steps back. */
+.tn-fact-minute-team[data-lost] {
+  color: var(--hub-text-soft);
+  font-weight: 500;
+}
+.tn-fact-minute-all {
+  padding: 6px 6px 2px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-fact-minute-all:hover {
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The average as a dashed mark from the top of the chart to its line, its words beside it at the top. */
+.tn-fact-average {
+  position: absolute;
+  top: 0;
+  bottom: 20px;
+  left: calc(var(--average) * 100%);
+  border-left: 1px dashed var(--hub-text-soft);
+  pointer-events: none;
+}
+.tn-fact-average > b {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  color: var(--hub-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.tn-fact-tick {
+  grid-row: 3;
   grid-column: var(--column);
   justify-self: center;
   white-space: nowrap;
 }
-.tn-fact-minutes > [data-end="first"] {
+.tn-fact-tick[data-end="first"] {
   justify-self: start;
 }
-.tn-fact-minutes > [data-end="last"] {
+.tn-fact-tick[data-end="last"] {
   justify-self: end;
 }
 .tn-fact-spans {
@@ -68,12 +238,28 @@
   display: grid;
   min-height: 48px;
   align-content: center;
+  grid-template-columns: 10px auto;
+  column-gap: 8px;
   color: var(--hub-muted);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   line-height: 18px;
 }
+/* Each length's square, in the colour of its zone, beside its games. */
+.tn-fact-spans a::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  grid-row: 1;
+  align-self: center;
+  border-radius: 3px;
+  background: var(--band);
+}
+.tn-fact-spans a > * {
+  grid-column: 2;
+}
 .tn-fact-spans b {
+  grid-row: 1;
   color: var(--hub-text);
   font-size: 16px;
   font-weight: 700;
@@ -85,7 +271,7 @@
   text-underline-offset: 3px;
 }
 .tn-fact-extremes {
-  --fact-row: 56px;
+  --fact-row: 40px;
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
@@ -103,24 +289,40 @@
   padding: 0;
 }
 .tn-fact-clock {
-  width: 48px;
+  display: inline-flex;
+  width: 62px;
+  align-items: center;
+  gap: 6px;
   color: var(--hub-text);
   font-size: 16px;
   font-weight: 700;
   line-height: 22px;
 }
+.tn-fact-clock::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 2px;
+  background: var(--band);
+}
 /* Where the room is narrow the shortest and the longest stay side by side, each line closer to its clock. */
 @container tn-highlights (max-width: 1035.98px) {
+  /* A phone stacks the fastest games over the longest, so each stays on one line. */
   .tn-fact-extremes {
     --fact-gap: 10px;
-    gap: 8px 20px;
+    grid-auto-flow: row;
+    gap: 12px;
   }
   .tn-fact-clock {
-    width: 44px;
+    width: 58px;
   }
 }
 @media (forced-colors: active) {
-  .tn-fact-minutes > a > i {
+  .tn-fact-column > i,
+  .tn-fact-zone,
+  .tn-fact-spans a::before,
+  .tn-fact-clock::before {
     forced-color-adjust: none;
   }
 }

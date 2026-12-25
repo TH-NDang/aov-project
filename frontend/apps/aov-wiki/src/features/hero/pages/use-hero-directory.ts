@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 import { useSearchParams } from "react-router"
+import { rankedTier } from "@aov/ui/lib/hero-tier"
+import { unsoldWords } from "../../../components/price-words"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import {
   heroCatalogQuery,
@@ -89,10 +91,10 @@ export function useHeroDirectory() {
   // ---- Order ----
   const standings = useMemo(() => {
     const ranked = new Map<string, HeroStanding>(
-      (board.data?.snapshot ? board.data.entries : []).map(({ heroId, tier, winRate, pickRate, banRate }) => [
-        heroId,
-        { tier, winRate, pickRate, banRate },
-      ]),
+      (board.data?.snapshot ? board.data.entries : []).map(({ heroId, winRate, pickRate, banRate }) => {
+        const rates = { winRate, pickRate, banRate }
+        return [heroId, { ...rates, tier: rankedTier(rates)?.tier ?? null }]
+      }),
     )
     // The game ranks each form of a hero that holds forms, not the hero: its card takes the default form's place.
     for (const hero of heroes) {
@@ -125,7 +127,7 @@ export function useHeroDirectory() {
   const sorts = useMemo(() => {
     const list: HeroSort[] = ["name"]
     if (heroes.some((hero) => typeof hero.difficulty === "number")) list.push("difficulty")
-    if ([...standings.values()].some((standing) => standing.tier)) list.push("tier")
+    if ([...standings.values()].some((standing) => standing.tier !== null)) list.push("tier")
     if ([...standings.values()].some((standing) => typeof standing.winRate === "number")) list.push("winRate")
     for (const currency of ["gold", "voucher"] as const)
       if (heroes.some((hero) => heroPriceIn(prices.get(hero.id), currency) !== null)) list.push(currency)
@@ -144,8 +146,7 @@ export function useHeroDirectory() {
         locale,
         prices,
         priceWords: {
-          NOT_OPEN: wikiText(locale, "Chưa mở bán", "Not on sale"),
-          COMING_SOON: wikiText(locale, "Sắp ra mắt", "Coming soon"),
+          ...unsoldWords((vi, en) => wikiText(locale, vi, en)),
           unpriced: wikiText(locale, "Chưa có giá", "No price"),
         },
         formatAmount: formatGameNumber,

@@ -1,6 +1,6 @@
 package com.wikiaov.community.community.internal.web;
 
-import com.wikiaov.community.community.internal.livechat.application.LiveChats.FollowedRoom;
+import com.wikiaov.community.community.internal.livechat.application.LiveChats.ModeratedRoom;
 import com.wikiaov.community.community.internal.livechat.application.LiveChats.RoomView;
 import com.wikiaov.community.community.internal.livechat.application.ModeratedMessage;
 import com.wikiaov.community.community.internal.livechat.domain.ChatMessage;
@@ -46,8 +46,8 @@ public interface LiveChatApi {
     @Operation(operationId = "liveChatApi_remove", summary = "Take down one's own message")
     void remove(UUID id);
 
-    @Operation(operationId = "liveChatApi_followed", summary = "Rooms followed now", description = "Needs tournament:publish. The rooms viewers follow in this process, with how many.")
-    List<FollowedRoom> followed();
+    @Operation(operationId = "liveChatApi_rooms", summary = "Rooms to moderate", description = "Needs tournament:publish. The rooms viewers follow in this process and those the site's chat was written in within the last 12 hours, the most followed first: {platform,videoId,title?,viewers,messages,lastAt?}.")
+    List<ModeratedRoom> rooms();
 
     @Operation(operationId = "liveChatApi_moderated", summary = "A room as a moderator reads it", description = "Needs tournament:publish. The site's own messages of the last 12 hours, oldest first, taken-down ones included, each with `hiddenAt` and `authorMutedUntil`.")
     List<ModeratedMessage> moderated(String platform, String videoId);

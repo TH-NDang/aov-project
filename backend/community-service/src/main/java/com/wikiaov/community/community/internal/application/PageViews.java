@@ -15,6 +15,10 @@ public final class PageViews {
     private PageViews() {
     }
 
+    /**
+     * {@code historyTeams} names the team behind each team page the history relates to, by that page: a team has its place
+     * on the site from its tournaments, also while nobody published its page. Only a page read alone carries it.
+     */
     public record Profile(
             UUID id,
             Long version,
@@ -28,18 +32,24 @@ public final class PageViews {
             Instant updatedAt,
             Live live,
             @JsonInclude(JsonInclude.Include.NON_NULL) LocalDate lastActiveOn,
-            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean related
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean related,
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<UUID, UUID> historyTeams
     ) {
         public Profile(UUID id, Long version, String code, PageContent.Kind kind, UUID entityId, PageContent content,
                 boolean published, boolean represented, long followers, Instant updatedAt, Live live) {
             this(id, version, code, kind, entityId, content, published, represented, followers, updatedAt, live, null,
-                    null);
+                    null, Map.of());
         }
 
         /** The same page with what explains its place in a list ordered by activity; only admin lists fill these. */
         public Profile ranked(LocalDate activeOn, Boolean relatedToContext) {
             return new Profile(id, version, code, kind, entityId, content, published, represented, followers, updatedAt,
-                    live, activeOn, relatedToContext);
+                    live, activeOn, relatedToContext, historyTeams);
+        }
+
+        public Profile withHistoryTeams(Map<UUID, UUID> teams) {
+            return new Profile(id, version, code, kind, entityId, content, published, represented, followers, updatedAt,
+                    live, lastActiveOn, related, teams);
         }
     }
 
@@ -309,12 +319,17 @@ public final class PageViews {
     ) {
     }
 
-    /** A report waiting for review; {@code pageId} is null for one on a member's own post. */
+    /**
+     * A report waiting for review; {@code pageId} and {@code pageName} are null for one on a member's own post.
+     * {@code authorName} wrote what is reported, null when the report is about the page itself.
+     */
     public record Report(
             UUID id,
             @Nullable UUID pageId,
-            UUID postId,
-            UUID commentId,
+            @Nullable String pageName,
+            @Nullable UUID postId,
+            @Nullable UUID commentId,
+            @Nullable String authorName,
             String reason,
             String reportedContent,
             Instant createdAt

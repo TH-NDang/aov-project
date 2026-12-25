@@ -1,0 +1,122 @@
+/*
+ * The viewer's title bar. The name leads and its hero stands under it, the buttons at the end; in the narrow column
+ * beside the picture the hero and the buttons share the first line, so the name keeps the whole width of the second.
+ */
+.wiki-skin-preview-head {
+  position: sticky;
+  /* Over what scrolls under it; a tier's label stands at 3. */
+  z-index: 5;
+  top: 0;
+  display: grid;
+  min-width: 0;
+  grid-area: head;
+  grid-template:
+    "name actions" auto
+    "hero actions" auto / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  border-bottom: 1px solid var(--aov-line);
+  padding: 12px 12px 12px 20px;
+  background: var(--aov-surface);
+}
+.wiki-skin-preview-name {
+  min-width: 0;
+  grid-area: name;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.wiki-skin-preview-title {
+  /* The mark of a translated name and the count follow its last word. */
+  display: inline;
+  color: var(--aov-wiki-text);
+  font: 700 1.375rem/1.75rem var(--wiki-font-display);
+}
+.wiki-skin-preview-count {
+  margin-left: 8px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wiki-skin-preview-hero {
+  --skin-head-size: 24px;
+  display: inline-flex;
+  min-width: 0;
+  min-height: 32px;
+  grid-area: hero;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  color: var(--aov-text);
+  font: var(--wiki-type-body);
+  font-weight: 600;
+  text-decoration: none;
+}
+a.wiki-skin-preview-hero:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wiki-skin-preview-hero-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-skin-preview-hero > svg {
+  flex: none;
+}
+.wiki-skin-preview-actions {
+  display: flex;
+  grid-area: actions;
+  align-items: center;
+  align-self: start;
+}
+.wiki-skin-preview-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: var(--aov-radius-control);
+  color: var(--aov-muted);
+}
+.wiki-skin-preview-close:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-skin-preview-close:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+
+@media (min-width: 1100px) {
+  .wiki-skin-preview-head {
+    position: relative;
+    grid-template:
+      "hero actions" auto
+      "name name" auto / minmax(0, 1fr) auto;
+    border-left: 1px solid var(--aov-line);
+    padding-top: 10px;
+  }
+  .wiki-skin-preview-actions {
+    align-self: center;
+  }
+}
+
+/* The phone's sheet closes by a tap above it or a drag down, so its bar has no close button. */
+@media (max-width: 899.98px) {
+  .wiki-skin-preview-head {
+    padding: 0 8px 8px 16px;
+  }
+  .wiki-skin-preview-title {
+    font-size: 1.1875rem;
+    line-height: 1.5rem;
+  }
+  .wiki-skin-preview-hero {
+    --skin-head-size: 20px;
+    min-height: 28px;
+    font-size: 0.875rem;
+  }
+  .wiki-skin-preview-close {
+    display: none;
+  }
+}

@@ -8,15 +8,20 @@ import {
   WikiFilterChoices,
   WikiFilterClear,
   WikiFilterField,
+  WikiFilterGroup,
   WikiFilterSheet,
 } from "../../components/wiki-filter-bar"
 import { raiseHeaderTitle, useLendHeaderTitle } from "../../components/wiki-header-title"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import type { MarketMark } from "../../lib/skin-markets"
 import type { SkinView } from "../../lib/skin-sections"
 import type { ObtainWay, TierOption } from "../../lib/skin-tiers"
 import { HeroFilter, type FilterOption } from "./skin-filters"
+import { marketMarkName } from "../../components/skin-markets"
 import {
+  MarketChoices,
+  MarketMarkIcon,
   ObtainChoices,
   ObtainMark,
   PictureFilter,
@@ -66,9 +71,9 @@ function skinViews(
 }
 
 /**
- * The filters, pinned under the header: on wide screens the list's name, then the hero list, the tier and
- * way-to-obtain pickers, the view and a way to clear them all; on phones the Wiki's filter bar with the same four, each
- * opening its own sheet, whose list name rises into the header once the bar pins. A view in sections adds a row of its
+ * The filters, pinned under the header: on wide screens the list's name, then the hero list, the tier,
+ * way-to-obtain and region pickers, the view and a way to clear them all; on phones the Wiki's filter bar with the same ones, each
+ * opening its own sheet (the region shares the one of the ways to get a skin), whose list name rises into the header once the bar pins. A view in sections adds a row of its
  * letters or ranks under them. Finding a skin by name is the header search's job.
  */
 export function SkinToolbar({
@@ -79,6 +84,7 @@ export function SkinToolbar({
   freshHeroes,
   tiers,
   ways,
+  marketMarks,
   skinCount,
   strip,
   onFiltersCleared,
@@ -92,6 +98,8 @@ export function SkinToolbar({
   freshHeroes: readonly string[]
   tiers: TierOption[]
   ways: ObtainWay[]
+  /** The market marks some skin carries; while none does, the region filter stays away. */
+  marketMarks: MarketMark[]
   /** How many skins the filters leave. */
   skinCount: number
   /** The row of letters or ranks of a view in sections, pinned with the filters. */
@@ -100,11 +108,11 @@ export function SkinToolbar({
   onFiltersCleared: () => void
 }) {
   const text = useWikiText()
-  const { locale } = useWikiContext()
+  const { locale, region } = useWikiContext()
   const compact = layout === "compact"
   const [sheet, setSheet] = useState<"tier" | "obtain" | "view" | null>(null)
   const pinned = usePinnedFilterBar(true, compact ? raiseHeaderTitle : undefined, layout)
-  const { hero, tier, obtain, view, activeFilters, hasFilters, update, pathWith, setView, clear } = filters
+  const { hero, tier, obtain, market, view, activeFilters, hasFilters, update, pathWith, setView, clear } = filters
   useLendHeaderTitle(
     hasFilters ? text("Kết quả", "Results") : text("Tất cả trang phục", "All skins"),
     skinCount.toLocaleString(locale),
@@ -115,6 +123,7 @@ export function SkinToolbar({
 
   const tierLabel = text("Bậc", "Tier")
   const obtainLabel = text("Cách sở hữu", "How to get")
+  const marketLabel = text("Khu vực", "Region")
   const heroFilter = (field: boolean) => (
     <HeroFilter
       field={field}
@@ -129,8 +138,8 @@ export function SkinToolbar({
   )
   const chosenTier = tiers.find((option) => option.value === tier)
   const close = (open: boolean) => !open && setSheet(null)
-  // A tier or a way is one choice: picking it applies it and closes the sheet.
-  const choose = (key: "tier" | "obtain") => (value: string) => {
+  // A tier, a way or a region is one choice: picking it applies it and closes the sheet.
+  const choose = (key: "tier" | "obtain" | "market") => (value: string) => {
     update(key, value)
     setSheet(null)
   }
@@ -156,11 +165,21 @@ export function SkinToolbar({
                 onClick={() => setSheet("tier")}
               />
             )}
-            {!!ways.length && (
+            {/* The row has no room for a fifth name, so the region is chosen in the sheet of the ways to get a skin. */}
+            {!!(ways.length || marketMarks.length) && (
               <WikiFilterField
-                mark={obtain ? <ObtainMark way={obtain} size={18} /> : <WikiIcon name="coins" size={16} />}
-                name={obtain ? obtainName(obtain, text) : text("Sở hữu", "Get")}
-                chosen={!!obtain}
+                mark={
+                  obtain ? (
+                    <ObtainMark way={obtain} size={18} />
+                  ) : market ? (
+                    <MarketMarkIcon mark={market} size={16} />
+                  ) : (
+                    <WikiIcon name="coins" size={16} />
+                  )
+                }
+                name={obtain ? obtainName(obtain, text) : market ? marketLabel : text("Sở hữu", "Get")}
+                count={(obtain ? 1 : 0) + (market ? 1 : 0)}
+                chosen={!!(obtain || market)}
                 aria-expanded={sheet === "obtain"}
                 onClick={() => setSheet("obtain")}
               />
@@ -195,11 +214,16 @@ export function SkinToolbar({
             open={sheet === "obtain"}
             onOpenChange={close}
             title={obtainLabel}
-            onClear={() => update("obtain", "")}
-            canClear={!!obtain}
+            onClear={() => clear(["obtain", "market"])}
+            canClear={!!(obtain || market)}
             show={shown}
           >
             <ObtainChoices options={ways} value={obtain} onChange={choose("obtain")} layout="compact" />
+            {!!marketMarks.length && (
+              <WikiFilterGroup label={marketLabel}>
+                <MarketChoices options={marketMarks} value={market} onChange={choose("market")} layout="compact" />
+              </WikiFilterGroup>
+            )}
           </WikiFilterSheet>
           <WikiFilterSheet open={sheet === "view"} onOpenChange={close} title={viewLabel}>
             <WikiFilterChoices
@@ -255,6 +279,24 @@ export function SkinToolbar({
                 onChange={(value) => update("obtain", value)}
               >
                 {(pick) => <ObtainChoices options={ways} value={obtain} onChange={pick} layout="wide" />}
+              </PictureFilter>
+            )}
+            {!!marketMarks.length && (
+              <PictureFilter
+                label={marketLabel}
+                icon={<WikiIcon name="globe" size={16} />}
+                chosen={
+                  market
+                    ? {
+                        mark: <MarketMarkIcon mark={market} size={16} />,
+                        name: marketMarkName(market, region, text),
+                      }
+                    : undefined
+                }
+                value={market}
+                onChange={(value) => update("market", value)}
+              >
+                {(pick) => <MarketChoices options={marketMarks} value={market} onChange={pick} layout="wide" />}
               </PictureFilter>
             )}
             <Popover>

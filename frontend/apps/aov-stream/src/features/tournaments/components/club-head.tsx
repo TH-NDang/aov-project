@@ -47,7 +47,7 @@ export function ClubHead({ data, record }: { data: StatsData; record: TeamRecord
       className="tn-club-head"
     >
       <div className="tn-club-head-team">
-        <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
+        <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} drawn={72} />
         <div>
           {competitionChampion(view)?.winner.id === record.teamId && (
             <p className="tn-club-head-title">

@@ -1,0 +1,27 @@
+.blp-lead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.625rem 0.75rem 0.625rem 1.125rem;
+  background: var(--background);
+}
+
+.blp-search {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+}
+
+@media (max-width: 899.98px) {
+  .blp-lead {
+    padding-inline: 1rem;
+  }
+
+  .blp-search {
+    max-width: none;
+  }
+}

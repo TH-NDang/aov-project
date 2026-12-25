@@ -1,12 +1,13 @@
 import { formLabelRole, formerFormKeys, heroFormPath } from "../hero-forms.ts"
 import type { HeroRole } from "../hero-classifications.ts"
+import type { OtherHeroNames } from "../hero-names.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { buildPath } from "../build-address.ts"
 import { absoluteUrl, headTags } from "./head-tags.ts"
 import { localizedPageMeta } from "./localized-meta.ts"
 import {
   contactMeta,
-  DEFAULT_IMAGE,
+  isDefaultImage,
   heroMeta,
   heroPositionLabels,
   heroRoleLabels,
@@ -18,6 +19,8 @@ import {
   plainText,
   sectionMeta,
   SECTIONS,
+  settingsSetMeta,
+  settingsTopicMeta,
   SITE_NAME,
   termMeta,
   testServerMeta,
@@ -33,19 +36,23 @@ import {
   type WarehouseTab,
 } from "./page-meta.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
-import { localeText } from "@aov/ui/lib/locale-text"
+import { localeText, marketName } from "@aov/ui/lib/locale-text"
 import {
+  addressLocale,
   DEFAULT_WIKI_LOCALE,
+  hreflangOf,
   localizeWikiPath,
   wikiPathSubject,
   withWikiPathSubject,
   type WikiLocale,
   type WikiSlugLookup,
 } from "@aov/ui/lib/wiki-routes"
-import { resizedImageUrl, sizedImageSources, type ImageResize } from "../sized-image.ts"
+import { resizedImageUrl, sizedImageSources, type ImageResize } from "@aov/ui/lib/sized-image"
 import { patchesNewestFirst, renderPatchNotes, type NoteSkill, type PatchNotes } from "./patch-notes.ts"
 import { described, escapeHtml, link, list, paragraph, time, unescapeHtml } from "./static-html.ts"
 import { HOME_BANNERS, HOME_BANNER_WIDTH } from "../home-banners.ts"
+import { SETTINGS_TOPICS, settingsPath, topicEntries } from "../game-settings/settings-topics.ts"
+import { LINK_MARKETS, LINK_NEEDS, NEED_NAMES, OFFICIAL_LINKS, type LinkMarket } from "../official-links.ts"
 
 /**
  * Static pages describe the default market, once per language of the Wiki, each at its own address (ADR-039). The
@@ -166,6 +173,19 @@ type DraftPage = Omit<StaticPage, "internalPath" | "redirect"> & {
   aliases?: readonly string[]
   /** Internal paths the page had in every language before, such as a form's earlier key (ADR-024, V111). */
   formerPaths?: readonly string[]
+}
+
+/** What else a hero is called, each name in a market's own language marked as such. */
+function otherNamesLine(names: OtherHeroNames | undefined, locale: string) {
+  if (!names) return ""
+  const known = names.known.length
+    ? [`${localeText(locale)("Tên gọi khác", "Also called")}: ${escapeHtml(names.known.join(", "))}`]
+    : []
+  const elsewhere = names.elsewhere.map(
+    (other) =>
+      `${escapeHtml(marketName(other.market, locale))}: <span lang="${escapeHtml(other.locale)}">${escapeHtml(other.name)}</span>`,
+  )
+  return `<p>${[...known, ...elsewhere].join(". ")}.</p>`
 }
 
 /**
@@ -313,6 +333,7 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       [
         picture(meta.image),
         paragraph(hero.title),
+        otherNamesLine(hero.otherNames, locale),
         paragraph(plainText(hero.summary)),
         roles.length ? paragraph(`${t("Vai trò", "Roles")}: ${roles.join(", ")}`) : "",
         positions.length ? paragraph(`${t("Vị trí", "Positions")}: ${positions.join(", ")}`) : "",
@@ -364,6 +385,16 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     }
   }
 
+  /** The official pages of one market, need by need. */
+  function marketLinks(market: LinkMarket) {
+    const rows = LINK_NEEDS.flatMap((need) =>
+      (OFFICIAL_LINKS[market][need] ?? []).map(
+        (official) => `${escapeHtml(t(...NEED_NAMES[need]))}: ${link(official.url, t(...official.name))}`,
+      ),
+    )
+    return `<h2>${escapeHtml(marketName(market, locale))}</h2>${list(rows)}`
+  }
+
   function skinsPage(): DraftPage {
     const byHero = new Map<string, { name: string; skins: string[] }>()
     for (const skin of catalog.skins) {
@@ -404,6 +435,8 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     body: page(contact.heading, paragraph(contact.description), contact.path),
     listed: true,
   })
+
+  pages.push(sectionPage("officialLinks", LINK_MARKETS.map(marketLinks).join("")))
 
   pages.push(
     sectionPage(
@@ -471,6 +504,47 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       body: page(
         term.name,
         paragraph(plainText(term.description)) + `<p>${link("/terms", every("terms"))}</p>`,
+        meta.path,
+      ),
+      listed: true,
+    })
+  }
+
+  // The game's Settings menu is the Wiki's own text, so its pages need no published data.
+  pages.push(
+    sectionPage(
+      "settings",
+      list(
+        SETTINGS_TOPICS.map((topic) => described(link(settingsPath(topic.key), t(...topic.name)), t(...topic.blurb))),
+      ),
+    ),
+  )
+  const setMeta = settingsSetMeta(locale)
+  pages.push({
+    path: setMeta.path,
+    meta: setMeta,
+    body: page(
+      setMeta.heading,
+      paragraph(setMeta.description) + `<p>${link("/settings", every("settings"))}</p>`,
+      setMeta.path,
+    ),
+    listed: true,
+  })
+  for (const topic of SETTINGS_TOPICS) {
+    const meta = settingsTopicMeta(topic, locale)
+    const rows = topicEntries(topic).map((entry) => {
+      const about = entry.kind === "panel" ? entry.lines[0] : (entry.explain ?? entry.hint?.lines[0])
+      return described(
+        `<a href="${escapeHtml(`${meta.path}#${entry.key}`)}">${escapeHtml(t(...entry.name))}</a>`,
+        about && t(...about),
+      )
+    })
+    pages.push({
+      path: meta.path,
+      meta,
+      body: page(
+        meta.heading,
+        paragraph(meta.description) + list(rows) + `<p>${link("/settings", every("settings"))}</p>`,
         meta.path,
       ),
       listed: true,
@@ -660,7 +734,7 @@ export function buildStaticPages(catalogs: readonly LocaleCatalog[], options: St
     const locale = page.meta.locale as WikiLocale
     const subject = wikiPathSubject(page.internalPath)
     const entry = subject && lookup?.find(subject.kind, subject.code, locale)
-    for (const slug of entry?.retired?.[locale] ?? [])
+    for (const slug of entry?.retired?.[addressLocale(locale)] ?? [])
       redirect(localizeWikiPath(withWikiPathSubject(page.internalPath, slug), locale), page, {
         [locale]: page.meta.path,
       })
@@ -712,17 +786,21 @@ function renderRedirectPage(page: StaticPage, siteUrl: string) {
 `
 }
 
+/** A page of the Wiki, or the template of one, with its language, title and head describing `meta`. */
+export function describePage(html: string, meta: PageMeta, siteUrl: string, extra?: string) {
+  const inLanguage = html.replace(/<html lang="[^"]*"/, () => `<html lang="${escapeHtml(meta.locale)}"`)
+  return replaceBetween(
+    replaceBetween(inLanguage, /<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(meta.title)}</title>`, "title"),
+    /<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/,
+    `<!-- seo:head -->\n    ${renderHead(meta, siteUrl)}${extra ? `\n    ${extra}` : ""}\n    <!-- /seo:head -->`,
+    "head marker",
+  )
+}
+
 /** The app replaces the body when it starts, so what is written here is only ever read without JavaScript. */
 export function renderStaticPage(template: string, page: StaticPage, siteUrl: string) {
   if (page.redirect) return renderRedirectPage(page, siteUrl)
-  let html = template.replace(/<html lang="[^"]*"/, () => `<html lang="${escapeHtml(page.meta.locale)}"`)
-  html = replaceBetween(html, /<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(page.meta.title)}</title>`, "title")
-  html = replaceBetween(
-    html,
-    /<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/,
-    `<!-- seo:head -->\n    ${renderHead(page.meta, siteUrl)}${page.head ? `\n    ${page.head}` : ""}\n    <!-- /seo:head -->`,
-    "head marker",
-  )
+  const html = describePage(template, page.meta, siteUrl, page.head)
   return replaceBetween(html, /<!-- seo:body -->/, page.body, "body marker")
 }
 
@@ -733,7 +811,7 @@ const sitemapDate = (value: string | null | undefined) =>
 /** A page's own art, for Google Images; the shared preview card is not the page's picture. */
 function sitemapImage(page: StaticPage, siteUrl: string) {
   const url = page.meta.image?.url
-  const image = url && url !== DEFAULT_IMAGE.url ? absoluteUrl(url, siteUrl) : null
+  const image = url && !isDefaultImage(url) ? absoluteUrl(url, siteUrl) : null
   return image ? `<image:image><image:loc>${escapeHtml(image)}</image:loc></image:image>` : ""
 }
 
@@ -743,7 +821,7 @@ function sitemapAlternates(page: StaticPage, siteUrl: string) {
   if (!alternates.length) return ""
   const fallback = alternates.find((alternate) => alternate.locale === DEFAULT_WIKI_LOCALE) ?? alternates[0]
   return [
-    ...alternates.map((alternate) => [alternate.locale.split("-")[0], alternate.path] as const),
+    ...alternates.map((alternate) => [hreflangOf(alternate.locale), alternate.path] as const),
     ["x-default", fallback.path] as const,
   ]
     .map(([lang, path]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${escapeHtml(`${siteUrl}${path}`)}"/>`)

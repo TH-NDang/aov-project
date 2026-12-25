@@ -1,18 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import type {
-  CompetitionView,
-  PlannedMatch,
-  ResolvedMatch,
-  TeamContent,
-  TournamentContent,
-} from "@aov/community-contracts"
+import type { CompetitionView, PlannedMatch, ResolvedMatch, TournamentContent } from "@aov/community-contracts"
 import {
   bySoonest,
-  champion,
   competitionStatus,
   heroesRepeat,
   isElimination,
+  isOver,
   matchRoundLabel,
   matchStrip,
 } from "../src/lib/competition-model.ts"
@@ -51,6 +45,17 @@ test("an edited status wins over the dates", () => {
   const edited = dated("2026-11-17", "2026-11-20", "Asia/Ho_Chi_Minh", "FINISHED")
 
   assert.equal(competitionStatus(edited, AFTER_HANOI_MIDNIGHT), "FINISHED")
+})
+
+test("a competition called off is over, whatever its dates say", () => {
+  const status = competitionStatus(
+    dated("2026-11-17", "2026-11-20", "Asia/Ho_Chi_Minh", "CANCELLED"),
+    AFTER_HANOI_MIDNIGHT,
+  )
+
+  assert.equal(status, "CANCELLED")
+  assert.equal(isOver(status), true)
+  assert.equal(isOver("ONGOING"), false)
 })
 
 test("a status edited as upcoming gives way to the dates once the first day has come", () => {
@@ -167,57 +172,6 @@ test("a stage is a bracket by single and by double elimination", () => {
     formats.filter((format) => isElimination({ format })),
     ["SINGLE_ELIMINATION", "DOUBLE_ELIMINATION"],
   )
-})
-
-const teams: Record<string, TeamContent> = {
-  fpl: { code: "fpl", name: "FPT Polytechnic", shortName: "FPL", logoUrl: "fpl.png" },
-  bme: { code: "bme", name: "BOOM Esports", shortName: "BME" },
-}
-const tournament = (result?: Partial<NonNullable<TournamentContent["result"]>> | null) =>
-  ({
-    code: "aog",
-    name: "Đấu Trường Danh Vọng",
-    region: "VN",
-    result: result && { sourceUrl: "", verification: "PRIMARY", ...result },
-  }) as TournamentContent
-
-test("a competition without a final table or a recorded champion has no champion", () => {
-  assert.equal(champion(tournament(), teams), null)
-  assert.equal(champion(tournament(null), teams), null)
-  assert.equal(champion(tournament({ winnerName: "", runnerUpName: "BOOM Esports" }), teams), null)
-})
-
-test("the champion saved in the final table is matched to its team by id", () => {
-  const finished = {
-    ...tournament(),
-    placements: [
-      { place: "1", teamId: "fpl", teamName: "FPT Polytechnic", lastOpponent: "BOOM Esports", lastScore: "4-2" },
-      { place: "2", teamId: "bme", teamName: "BOOM Esports" },
-    ],
-  }
-
-  const won = champion(finished, teams)
-
-  assert.equal(won?.winner, teams.fpl)
-  assert.equal(won?.runnerUp, teams.bme)
-  assert.equal(won?.score, "4–2")
-})
-
-test("the champion and the runner-up are matched to their teams by full or short name", () => {
-  const won = champion(
-    tournament({ winnerName: "FPT Polytechnic", runnerUpName: "BME", winnerScore: 4, runnerUpScore: 2 }),
-    teams,
-  )
-  assert.equal(won?.winner, teams.fpl)
-  assert.equal(won?.runnerUp, teams.bme)
-  assert.equal(won?.score, "4–2")
-})
-
-test("a champion outside the team list keeps its recorded name, and a missing score stays empty", () => {
-  const won = champion(tournament({ winnerName: "Team Flash", runnerUpName: "", winnerScore: 3 }), teams)
-  assert.deepEqual(won?.winner, { code: "", name: "Team Flash" })
-  assert.equal(won?.runnerUp, null)
-  assert.equal(won?.score, null)
 })
 
 test("coming competitions sort soonest first, with undated ones last", () => {

@@ -81,7 +81,8 @@ final class PlayerTally {
                             entry.getValue().numbers());
                 }).toList(),
                 byCompetition.entrySet().stream().sorted(latest).map(entry -> new CompetitionNumbers(entry.getKey(),
-                        names.get(entry.getKey()), entry.getValue().numbers())).toList());
+                        names.get(entry.getKey()), entry.getValue().numbers())).toList(),
+                null);
     }
 
     private static final class Tally {

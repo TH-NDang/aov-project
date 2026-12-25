@@ -1,7 +1,7 @@
 import type { CommunityProfile, CompetitionView, PlayerContent, TeamContent } from "@aov/community-contracts"
 import { personRoleLabels, profileKindLabels } from "@aov/community-contracts/pages"
 import type { LocaleText } from "@aov/ui/lib/locale-text"
-import { PEOPLE_LISTS } from "../people-lists.ts"
+import { CHANNELS_PATH, PEOPLE_PLACE, profileListPath, TEAMS_PATH } from "../people-lists.ts"
 import { plainReferences } from "../reference-model.ts"
 import { pageSummary, STREAM_SITE_NAME, type StreamCrumb, type StreamPageMeta } from "../stream-head.ts"
 
@@ -10,13 +10,12 @@ import { pageSummary, STREAM_SITE_NAME, type StreamCrumb, type StreamPageMeta } 
  * static pages Vietnamese, so a page reads the same before and after the app starts (ADR-062).
  */
 
-type ListKind = (typeof PEOPLE_LISTS)[number]["kind"]
-
 const HOME: StreamCrumb = { name: STREAM_SITE_NAME, path: "/" }
 const trail = (...steps: StreamCrumb[]) => [HOME, ...steps]
 const tournaments = (say: LocaleText): StreamCrumb => ({ name: say("Giải đấu", "Tournaments"), path: "/competitions" })
-const listCrumb = (kind: ListKind, say: LocaleText): StreamCrumb => {
-  const list = PEOPLE_LISTS.find((entry) => entry.kind === kind)!
+/** One of the lists of the scene's people: the teams with their players and staff, or the channels. */
+const listCrumb = (path: string, say: LocaleText): StreamCrumb => {
+  const list = PEOPLE_PLACE.find((entry) => entry.path === path)!
   return { name: say(...list.name), path: list.path }
 }
 
@@ -35,11 +34,11 @@ export const profilePath = (code: string) => `/pages/${encodeURIComponent(code)}
 
 export function homeMeta(say: LocaleText): StreamPageMeta {
   return {
-    title: say("AOV Stream — Giải đấu Liên Quân Mobile", "AOV Stream — Arena of Valor esports"),
+    title: say(`${STREAM_SITE_NAME} — Giải đấu Liên Quân Mobile`, `${STREAM_SITE_NAME} — Arena of Valor esports`),
     heading: STREAM_SITE_NAME,
     description: say(
-      "Lịch thi đấu, kết quả, bảng xếp hạng, đội tuyển và tuyển thủ các giải đấu Liên Quân Mobile.",
-      "Schedule, results, standings, teams and players of Arena of Valor tournaments.",
+      "Bài viết và video mới về Liên Quân Mobile từ các kênh chính thức, nhà sáng tạo và cộng đồng.",
+      "New posts and videos about Arena of Valor from the official channels, creators and the community.",
     ),
     path: "/",
     home: true,
@@ -49,7 +48,7 @@ export function homeMeta(say: LocaleText): StreamPageMeta {
 export function competitionsMeta(say: LocaleText): StreamPageMeta {
   const crumb = tournaments(say)
   return {
-    title: say("Giải đấu — AOV Stream", "Tournaments — AOV Stream"),
+    title: say(`Giải đấu — ${STREAM_SITE_NAME}`, `Tournaments — ${STREAM_SITE_NAME}`),
     heading: crumb.name,
     description: say(
       "Các giải đấu Liên Quân Mobile: lịch thi đấu, kết quả, bảng xếp hạng và đội tuyển.",
@@ -60,16 +59,30 @@ export function competitionsMeta(say: LocaleText): StreamPageMeta {
   }
 }
 
-/** The list of teams, players or staff. */
-export function peopleListMeta(kind: ListKind, say: LocaleText): StreamPageMeta {
-  const list = PEOPLE_LISTS.find((entry) => entry.kind === kind)!
-  const crumb = listCrumb(kind, say)
+/** The teams that play, with their players and staff. */
+export function teamsMeta(say: LocaleText): StreamPageMeta {
+  const crumb = listCrumb(TEAMS_PATH, say)
   return {
-    title: `${crumb.name} — AOV Stream`,
+    title: `${crumb.name} — ${STREAM_SITE_NAME}`,
     heading: crumb.name,
     description: say(
-      `${list.name[0]} các giải đấu Liên Quân Mobile trên AOV Stream.`,
-      `${list.name[1]} of Arena of Valor tournaments on AOV Stream.`,
+      "Các đội Liên Quân Mobile đang thi đấu: đội hình, huấn luyện viên và trận sắp tới.",
+      "The Arena of Valor teams that play now: rosters, coaches and next matches.",
+    ),
+    path: crumb.path,
+    breadcrumbs: trail(crumb),
+  }
+}
+
+/** The official channels of each region and the creators'. */
+export function channelsMeta(say: LocaleText): StreamPageMeta {
+  const crumb = listCrumb(CHANNELS_PATH, say)
+  return {
+    title: `${crumb.name} — ${STREAM_SITE_NAME}`,
+    heading: crumb.name,
+    description: say(
+      "Các kênh Liên Quân Mobile chính thức của từng khu vực và nhà sáng tạo, cùng video mới nhất của từng kênh.",
+      "The official Arena of Valor channels of each region and the creators, with the newest video of each.",
     ),
     path: crumb.path,
     breadcrumbs: trail(crumb),
@@ -79,11 +92,11 @@ export function peopleListMeta(kind: ListKind, say: LocaleText): StreamPageMeta 
 export function creditsMeta(say: LocaleText): StreamPageMeta {
   const heading = say("Bản quyền và nguồn", "Rights and sources")
   return {
-    title: say("Bản quyền và nguồn — AOV Stream", "Rights and sources — AOV Stream"),
+    title: say(`Bản quyền và nguồn — ${STREAM_SITE_NAME}`, `Rights and sources — ${STREAM_SITE_NAME}`),
     heading,
     description: say(
-      "Nguồn và giấy phép của logo, hình ảnh và dữ liệu dùng trên AOV Stream.",
-      "Sources and licences of the logos, images and data used on AOV Stream.",
+      `Nguồn và giấy phép của logo, hình ảnh và dữ liệu dùng trên ${STREAM_SITE_NAME}.`,
+      `Sources and licences of the logos, images and data used on ${STREAM_SITE_NAME}.`,
     ),
     path: "/credits",
     breadcrumbs: trail({ name: heading, path: "/credits" }),
@@ -108,7 +121,7 @@ export function competitionMeta(view: CompetitionView, say: LocaleText): StreamP
   const [startDate, endDate] = [day(tournament.startsOn), day(tournament.endsOn)]
   const competitors = Object.values(teams).slice(0, COMPETITORS)
   return {
-    title: `${name} — AOV Stream`,
+    title: `${name} — ${STREAM_SITE_NAME}`,
     heading: name,
     description: say(
       `${name}: lịch thi đấu, kết quả, bảng xếp hạng và đội tuyển giải Liên Quân Mobile.`,
@@ -149,16 +162,16 @@ const teamAbout = (team: Pick<TeamContent, "name" | "shortName">, say: LocaleTex
 /** A team without a page of its own, as its competitions show it; null while it is not known. */
 export function teamMeta(teamId: string, team: TeamContent | null, say: LocaleText): StreamPageMeta {
   const path = teamPath(teamId)
-  if (!team) return { title: say("Đội tuyển — AOV Stream", "Team — AOV Stream"), path }
+  if (!team) return { title: say(`Đội tuyển — ${STREAM_SITE_NAME}`, `Team — ${STREAM_SITE_NAME}`), path }
   return {
-    title: say(`${team.name} — Đội tuyển · AOV Stream`, `${team.name} — Team · AOV Stream`),
+    title: say(`${team.name} — Đội tuyển · ${STREAM_SITE_NAME}`, `${team.name} — Team · ${STREAM_SITE_NAME}`),
     heading: team.name,
     description: say(
       `${team.name}, đội tuyển Liên Quân Mobile: đội hình, lịch thi đấu và kết quả các giải.`,
       `${team.name}, Arena of Valor team: roster, schedule and tournament results.`,
     ),
     path,
-    breadcrumbs: trail(listCrumb("TEAM", say), { name: team.name, path }),
+    breadcrumbs: trail(listCrumb(TEAMS_PATH, say), { name: team.name, path }),
     image: team.logoUrl || null,
     about: teamAbout(team, say),
   }
@@ -172,17 +185,17 @@ export function playerMeta(
   say: LocaleText,
 ): StreamPageMeta {
   const path = playerPath(playerId)
-  if (!player) return { title: say("Tuyển thủ — AOV Stream", "Player — AOV Stream"), path }
+  if (!player) return { title: say(`Tuyển thủ — ${STREAM_SITE_NAME}`, `Player — ${STREAM_SITE_NAME}`), path }
   const name = player.nickname
   return {
-    title: say(`${name} — Tuyển thủ · AOV Stream`, `${name} — Player · AOV Stream`),
+    title: say(`${name} — Tuyển thủ · ${STREAM_SITE_NAME}`, `${name} — Player · ${STREAM_SITE_NAME}`),
     heading: name,
     description: say(
       `${name}, tuyển thủ Liên Quân Mobile: đội tuyển, các giải đã thi đấu và thành tích.`,
       `${name}, Arena of Valor player: teams, tournaments played and achievements.`,
     ),
     path,
-    breadcrumbs: trail(listCrumb("PLAYER", say), { name, path }),
+    breadcrumbs: trail(listCrumb(TEAMS_PATH, say), { name, path }),
     about: {
       "@type": "Person",
       name,
@@ -194,16 +207,16 @@ export function playerMeta(
 /** Someone of a broadcast or a team's staff without a published page. */
 export function personMeta(pageId: string, name: string | null, say: LocaleText): StreamPageMeta {
   const path = personPath(pageId)
-  if (!name) return { title: say("Nhân sự — AOV Stream", "Staff — AOV Stream"), path }
+  if (!name) return { title: say(`Nhân sự — ${STREAM_SITE_NAME}`, `Staff — ${STREAM_SITE_NAME}`), path }
   return {
-    title: say(`${name} — Nhân sự · AOV Stream`, `${name} — Staff · AOV Stream`),
+    title: say(`${name} — Nhân sự · ${STREAM_SITE_NAME}`, `${name} — Staff · ${STREAM_SITE_NAME}`),
     heading: name,
     description: say(
       `${name}, nhân sự các giải Liên Quân Mobile: vai trò và các mùa giải đã tham gia.`,
       `${name}, Arena of Valor tournament staff: roles and seasons worked.`,
     ),
     path,
-    breadcrumbs: trail(listCrumb("PERSON", say), { name, path }),
+    breadcrumbs: trail(listCrumb(TEAMS_PATH, say), { name, path }),
     about: { "@type": "Person", name },
   }
 }
@@ -230,7 +243,7 @@ export function profileMeta(profile: CommunityProfile, kind: string, say: Locale
   const image = content.avatarUrl || null
   if (profile.kind === "CIRCUIT")
     return {
-      title: say(`${name} — Hệ thống giải · AOV Stream`, `${name} — Tournament circuit · AOV Stream`),
+      title: say(`${name} — Hệ thống giải · ${STREAM_SITE_NAME}`, `${name} — Tournament circuit · ${STREAM_SITE_NAME}`),
       heading: name,
       description:
         summary ||
@@ -245,22 +258,21 @@ export function profileMeta(profile: CommunityProfile, kind: string, say: Locale
     }
   const title =
     profile.kind === "TEAM"
-      ? say(`${name} — Đội tuyển · AOV Stream`, `${name} — Team · AOV Stream`)
+      ? say(`${name} — Đội tuyển · ${STREAM_SITE_NAME}`, `${name} — Team · ${STREAM_SITE_NAME}`)
       : profile.kind === "PLAYER"
-        ? say(`${name} — Tuyển thủ · AOV Stream`, `${name} — Player · AOV Stream`)
-        : `${name} — AOV Stream`
-  const list = profile.kind === "TEAM" || profile.kind === "PLAYER" || profile.kind === "PERSON" ? profile.kind : null
+        ? say(`${name} — Tuyển thủ · ${STREAM_SITE_NAME}`, `${name} — Player · ${STREAM_SITE_NAME}`)
+        : `${name} — ${STREAM_SITE_NAME}`
   return {
     title,
     heading: name,
     description:
       summary ||
       say(
-        `${name} (${kind}) trên AOV Stream: thông tin, thành tích và các giải Liên Quân Mobile.`,
-        `${name} (${kind}) on AOV Stream: profile, achievements and Arena of Valor tournaments.`,
+        `${name} (${kind}) trên ${STREAM_SITE_NAME}: thông tin, thành tích và các giải Liên Quân Mobile.`,
+        `${name} (${kind}) on ${STREAM_SITE_NAME}: profile, achievements and Arena of Valor tournaments.`,
       ),
     path,
-    breadcrumbs: list ? trail(listCrumb(list, say), own) : trail(own),
+    breadcrumbs: trail(listCrumb(profileListPath(profile), say), own),
     image,
     about:
       profile.kind === "TEAM"

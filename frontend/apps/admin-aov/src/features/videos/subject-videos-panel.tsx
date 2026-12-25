@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Clapperboard, Plus } from "lucide-react"
+import { Plus } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { useSession } from "@/app/auth/auth-gate"
-import { SectionHeading } from "@/components/section-contents"
 import { errorMessage } from "@/lib/api/errors"
 import { videoApi, videoKeys } from "./video-api"
 import { VideoFormDialog } from "./video-form-dialog"
@@ -96,28 +95,21 @@ export function SubjectVideosPanel({
 
   return (
     <section className="grid gap-4" aria-label="Video">
-      <header>
-        <SectionHeading
-          title="Video"
-          icon={Clapperboard}
-          count={list.data?.items.length}
-          description={
-            kind === "HERO"
-              ? "Video kỹ năng: chọn loại Minh họa kỹ năng. Có hiệu lực ngay."
-              : "Có hiệu lực ngay, không cần xuất bản lại mục này."
-          }
-          actions={
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!canAdd}
-              onClick={() => setForm({ video: null, subject: ownSubject })}
-            >
-              <Plus className="size-4" /> Thêm video
-            </Button>
-          }
-        />
+      <header className="flex min-h-8 items-center gap-2">
+        <h2 className="type-section-title min-w-0 flex-1 truncate">
+          Video
+          {!!groups.length && <MetaCount value={list.data!.items.length} />}
+        </h2>
+        {canAdd && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setForm({ video: null, subject: ownSubject })}
+          >
+            <Plus /> Thêm video
+          </Button>
+        )}
       </header>
 
       {[list.error, actions.error].filter(Boolean).map((failure, index) => (
@@ -127,15 +119,7 @@ export function SubjectVideosPanel({
       ))}
       {list.isPending && <p className="type-meta">Đang tải video…</p>}
       {list.isSuccess && !groups.length && (
-        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-8 text-center">
-          <Clapperboard className="size-6 text-muted-foreground" />
-          <p className="type-body">Chưa có video nào.</p>
-          <p className="type-meta">
-            {kind === "HERO"
-              ? "Thêm video cách chơi, kỹ năng, combo hoặc cốt truyện."
-              : "Thêm video hướng dẫn hoặc thay đổi sau một bản cập nhật."}
-          </p>
-        </div>
+        <p className="type-meta">Chưa có video nào. Video thêm ở đây hiện ngay trên Wiki.</p>
       )}
 
       {groups.map((group) => (

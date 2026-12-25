@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from "react"
 import type { CompetitionStage, DocumentView, TournamentContent } from "@aov/community-contracts"
+import { hasTier } from "@aov/community-contracts/tier-points"
 import {
   Building2,
   CalendarDays,
@@ -10,6 +11,7 @@ import {
   Layers,
   ListOrdered,
   MapPin,
+  Medal,
   Mic,
   Plus,
   RadioTower,
@@ -39,6 +41,7 @@ import { hostOf, isLeagueStage, stageProgress } from "./model"
 import { Chip, Panel, type Workspace } from "./parts"
 import { DraftFooter, SideSheet } from "./side-sheet"
 import { StageSheet, stageSummary } from "./stage-sheet"
+import { TierSheet, tierSummary } from "./tier-sheet"
 
 /** The first two of a list, and how many more there are. */
 const some = (names: readonly string[]) =>
@@ -78,6 +81,7 @@ export function SetupStep({
   const dated = stagesByDate(plan)
   const outOfOrder = dated.some((row, index) => row.code !== plan.stages[index]?.code)
   const crew = record?.content.broadcast?.length ?? 0
+  const tiered = record && hasTier(record.content.competitionType) ? record : undefined
   const berths = plan.berths?.length ?? 0
   const draws = plan.draws?.length ?? 0
   const prizes = plan.prizes?.length ?? 0
@@ -89,7 +93,7 @@ export function SetupStep({
         <ul>
           <SetupRow
             icon={Trophy}
-            title="Tên, thời gian, hạng"
+            title="Tên và thời gian"
             onOpen={ws.canEdit ? onEditTournament : undefined}
             summary={[
               tournamentDates(tournament) || "Chưa có thời gian thi đấu",
@@ -97,6 +101,12 @@ export function SetupStep({
             ]
               .filter(Boolean)
               .join(", ")}
+          />
+          <SetupRow
+            icon={Medal}
+            title="Hạng giải"
+            onOpen={tiered && (() => open("tier"))}
+            summary={tierSummary(record?.content ?? tournament, entry.tierAssessment)}
           />
           <SetupRow
             icon={Building2}
@@ -319,6 +329,7 @@ export function SetupStep({
           <OnwardPanel ws={ws} />
         </SideSheet>
       )}
+      {focus.open === "tier" && tiered && <TierSheet ws={ws} tournament={tiered} onClose={close} />}
       {focus.open === "crew" && record && <BroadcastCrewSheet ws={ws} tournament={record} onClose={close} />}
       {focus.open === "parts" && !family.isPart && (
         <EventPartsSheet family={family} canEdit={ws.canEdit} onAdd={onAddPart} onClose={close} />

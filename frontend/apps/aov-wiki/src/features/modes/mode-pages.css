@@ -2,12 +2,6 @@
  * The list of game modes, one mode's page and the overview of the auto-chess guide. What these share with the guide's
  * tabs (the page stack, section headings, chips, the tab row) lives in modes.css, which is loaded first.
  */
-.wiki-mode-group {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  min-width: 0;
-}
 .wiki-mode-clamp {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -40,30 +34,11 @@
   text-underline-offset: 3px;
 }
 
-/* Whether a mode is open: a dot and the game's wording, green while it can be played, muted otherwise. */
-.wiki-mode-state,
-.wiki-mode-tag {
-  font: var(--wiki-type-meta);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--aov-muted);
-  white-space: nowrap;
-}
-.wiki-mode-state::before {
-  content: "";
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.wiki-mode-state[data-tone="open"] {
-  color: var(--aov-success);
-}
 /* Marks a mode that has a guide. */
 .wiki-mode-tag {
+  font: var(--wiki-type-meta);
   color: var(--aov-text-soft);
+  white-space: nowrap;
 }
 
 /* A mode's picture. Without one, the section's emblem sits drained of color on a quiet tone close to the card's. */
@@ -183,10 +158,6 @@ a.wiki-mode-card:is(:hover, :focus-visible)::after {
   white-space: normal;
   backdrop-filter: blur(4px);
 }
-.wiki-mode-card[data-closed] .wiki-mode-art > img,
-.wiki-mode-row[data-closed] .wiki-mode-art > img {
-  filter: saturate(0.4) brightness(0.65);
-}
 .wiki-mode-card-body {
   display: grid;
   gap: 1px;
@@ -210,8 +181,8 @@ a.wiki-mode-card:hover h3 {
 }
 
 /*
- * Compact: a list of strips. The name, the length and the status sit on the left; the art fades in from the right, as
- * the game's own list of modes does.
+ * Compact: a list of strips. The name and the length sit on the left; the art fades in from the right, as the game's
+ * own list of modes does.
  */
 .wiki-mode-list {
   display: grid;
@@ -271,14 +242,6 @@ a.wiki-mode-row:active {
   padding: 10px 14px;
   text-shadow: 0 1px 6px var(--aov-surface);
 }
-.wiki-mode-row-body .wiki-mode-row-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-}
-.wiki-mode-row-tags:empty {
-  display: none;
-}
 @media (prefers-reduced-motion: reduce) {
   .wiki-mode-card::after,
   .wiki-mode-card-art > img {
@@ -286,13 +249,9 @@ a.wiki-mode-row:active {
   }
 }
 
-/* The list of modes: the stage, then the wall by the game's groups. */
+/* The list of modes under the title's line: the card of a mode with a guide, then the wall by the game's groups. */
 .wiki-mode-page.wiki-mode-index {
-  gap: 36px;
-}
-/* The wall's heading sits closer under the stage than sections sit under each other. */
-.wiki-mode-index > .wiki-catalog-showcase + .wiki-mode-group {
-  margin-top: -16px;
+  gap: 24px;
 }
 /* A group of the wall: its name in grey small capitals over a rule that fades out, then its tiles. */
 .wiki-modes-wall-group {
@@ -301,7 +260,7 @@ a.wiki-mode-row:active {
   gap: 10px;
   min-width: 0;
 }
-.wiki-modes-wall-group > h3 {
+.wiki-modes-wall-group > h2 {
   font: 700 0.8125rem/1.25rem var(--wiki-font-reading);
   display: flex;
   align-items: baseline;
@@ -312,15 +271,11 @@ a.wiki-mode-row:active {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.wiki-modes-wall-group > h3 small {
+.wiki-modes-wall-group > h2 small {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
-}
-.wiki-mode-footnote {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
 }
 
 /* One mode on wide screens: the way up, then the banner close under it. */
@@ -365,14 +320,8 @@ a.wiki-mode-row:active {
   gap: 36px;
   min-width: 0;
 }
-/* The mode at a glance: the introduction, then the framed facts; side by side on wide screens. */
+/* The mode at a glance: the introduction, what is not recorded yet and, on wide screens, the sources. */
 .wiki-mode-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  min-width: 0;
-}
-.wiki-mode-intro-body {
   font: var(--wiki-type-body);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -381,7 +330,7 @@ a.wiki-mode-row:active {
   min-width: 0;
   max-width: 72ch;
 }
-.wiki-mode-intro-body:empty {
+.wiki-mode-intro:empty {
   display: none;
 }
 .wiki-mode-intro-lead {
@@ -402,69 +351,13 @@ a.wiki-mode-row:active {
 .wiki-mode-sources {
   font: var(--wiki-type-meta);
 }
-.wiki-mode-intro[data-skeleton] .wiki-mode-intro-body > span {
+.wiki-mode-intro[data-skeleton] > span {
   height: 20px;
   border-radius: var(--aov-radius-control);
   background: var(--aov-surface);
 }
-.wiki-mode-intro[data-skeleton] .wiki-mode-intro-body > span:last-child {
+.wiki-mode-intro[data-skeleton] > span:last-child {
   width: 60%;
-}
-/* The facts on a quiet panel: cells two across on a phone, rows with a label and a value on wide screens. */
-.wiki-mode-facts {
-  align-self: start;
-  min-width: 0;
-  padding: 14px 18px;
-  border-radius: var(--aov-radius-card);
-  background: var(--aov-surface);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 20px;
-}
-.wiki-mode-facts > div {
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  min-width: 0;
-}
-/* A long fact takes two cells. */
-.wiki-mode-facts > [data-wide] {
-  grid-column: span 2;
-}
-.wiki-mode-facts dt {
-  font: 600 0.75rem/1rem var(--wiki-font-reading);
-  color: var(--aov-muted);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.wiki-mode-facts dd {
-  font: var(--wiki-type-body);
-  color: var(--aov-text);
-  overflow-wrap: anywhere;
-}
-.wiki-mode-facts .wiki-mode-state {
-  font: inherit;
-}
-@media (min-width: 900px) {
-  .wiki-mode-intro:has(> .wiki-mode-facts):has(> .wiki-mode-intro-body:not(:empty)) {
-    grid-template-columns: minmax(0, 7fr) minmax(280px, 5fr);
-    gap: 40px;
-  }
-  /* Beside the introduction the facts are rows, a label then its value, with a thin rule between them. */
-  .wiki-mode-facts {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .wiki-mode-facts > div {
-    grid-template-columns: 112px minmax(0, 1fr);
-    grid-column: auto;
-    gap: 16px;
-    align-items: baseline;
-    padding: 9px 0;
-  }
-  .wiki-mode-facts > div + div {
-    border-top: 1px solid var(--aov-line);
-  }
 }
 /* A long part that starts folded: a plain heading row that opens it, under a grey rule that fades out. */
 .wiki-mode-fold {
@@ -548,10 +441,29 @@ a.wiki-mode-row:active {
 }
 .wiki-mode-rule {
   display: grid;
+  align-content: start;
   gap: 4px;
 }
-.wiki-mode-rule + .wiki-mode-rule {
-  margin-top: 6px;
+.wiki-mode-rule-items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+/* Rules with pictures: a grid of the game's own pages, each picture over its words. */
+.wiki-mode-rules[data-pictures] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wiki-mode-rules[data-pictures] .wiki-mode-rule-items {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 24px 20px;
+}
+.wiki-mode-rule-picture {
+  width: 100%;
+  height: auto;
+  margin-bottom: 6px;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-surface);
 }
 .wiki-mode-rule > :is(h3, h4) {
   font: var(--wiki-type-entry);
@@ -569,73 +481,15 @@ a.wiki-mode-row:active {
   padding-left: 18px;
   list-style: disc;
 }
-/* Heroes and items of a mode: plain rows with a thin rule between them. */
-.wiki-mode-hero-list,
-.wiki-mode-item-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 0 32px;
-}
-.wiki-mode-hero-list li {
-  font: var(--wiki-type-body);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--aov-line);
-  color: var(--aov-text);
-}
-.wiki-mode-hero-list a {
-  color: var(--aov-text);
-  font-weight: 600;
-}
-.wiki-mode-hero-list a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.wiki-mode-hero-list small {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-mode-item-list li {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--aov-line);
-}
-.wiki-mode-item-list li > img,
-.wiki-mode-item-list li > span {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--aov-radius-card);
-  background: var(--aov-raised);
-  object-fit: cover;
-}
-.wiki-mode-item-list h3 {
-  font: var(--wiki-type-entry);
-  color: var(--aov-text);
-}
-.wiki-mode-item-list p {
-  font: var(--wiki-type-body);
-  color: var(--aov-text-soft);
-  white-space: pre-line;
-}
-
 @media (max-width: 899.98px) {
   /* The list's chips scroll out to the screen's edges. */
   .wiki-mode-page.wiki-mode-index {
-    gap: 28px;
+    gap: 18px;
   }
   .wiki-mode-index .wiki-mode-filter-bar > .wiki-mode-chip-row {
     max-width: none;
     margin-inline: calc(-1 * var(--wiki-gutter));
     padding-inline: var(--wiki-gutter);
-  }
-  /* Rows of a group sit closer than the cards of the wide grid. */
-  .wiki-mode-group {
-    gap: 12px;
   }
   .wiki-mode-overview {
     gap: 28px;

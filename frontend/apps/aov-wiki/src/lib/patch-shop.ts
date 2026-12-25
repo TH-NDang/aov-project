@@ -103,3 +103,45 @@ export function updatedShop(
     return [{ category, columns, added: arrivals.map((change) => change.id) }]
   })
 }
+
+interface ShelvedItem {
+  id: string
+  content: { shopPositions?: ShopPlace[] }
+}
+
+/**
+ * The items of an update at the rows its shop shows them in. The update records a place only for the items it adds or
+ * moves, so the places the other items carry are still today's and can name the same row (ADR-052).
+ */
+export function shelvedByUpdate<T extends ShelvedItem>(
+  updated: readonly T[],
+  today: readonly ShelvedItem[],
+  order: readonly string[],
+): T[] {
+  const placesOf = (item: ShelvedItem) => item.content.shopPositions ?? []
+  const soldToday = new Set(today.map((item) => item.id))
+  const stays = new Set(updated.map((item) => item.id))
+  const groups = updatedShop(
+    today.map((item) => ({ id: item.id, places: placesOf(item) })),
+    [
+      ...updated.map((item) => ({
+        id: item.id,
+        kind: soldToday.has(item.id) ? undefined : "ADDED",
+        places: placesOf(item),
+      })),
+      ...today.filter((item) => !stays.has(item.id)).map((item) => ({ id: item.id, kind: "REMOVED" })),
+    ],
+    order,
+  )
+  if (!groups.length) return [...updated]
+
+  const columnsOf = new Map(groups.map((group) => [group.category, group.columns]))
+  return updated.map((item) => {
+    const shopPositions = placesOf(item).map((place) => {
+      const cells = place.column === null ? undefined : columnsOf.get(place.categoryCode)?.[place.column]
+      const row = cells?.findIndex((ids) => ids.includes(item.id)) ?? -1
+      return row < 0 ? place : { ...place, row }
+    })
+    return { ...item, content: { ...item.content, shopPositions } }
+  })
+}

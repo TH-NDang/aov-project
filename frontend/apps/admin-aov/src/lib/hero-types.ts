@@ -118,7 +118,12 @@ export interface Skin {
   portraitAssetId?: string | null
   images?: Partial<Record<MediaRole, ImageOption[]>>
   rarityCode: string | null
-  translations: (Translation & { description: string | null; acquisitionNote: string | null })[]
+  translations: (Translation & {
+    description: string | null
+    acquisitionNote: string | null
+    /** The game's name the Wiki translated this one from; empty for a name the game gives itself. */
+    translatedFrom?: string | null
+  })[]
 }
 export interface Skins {
   skins: Skin[]
@@ -152,7 +157,7 @@ export interface Preview {
 }
 /** A row of the Admin hero catalog; `holderId`, `formKey` and `formIds` place it among forms (ADR-024). */
 export type HeroRow = Omit<Schemas["HeroCatalogRow"], "revisions"> & { revisions: Revision[] }
-export type HeroGameplayChange = Schemas["HeroCatalogGameplayChange"]
+type HeroGameplayChange = Schemas["HeroCatalogGameplayChange"]
 export type ChangeSource = HeroGameplayChange["sourceKind"]
 export interface PageSlice<T> {
   items: T[]

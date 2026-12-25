@@ -5,18 +5,7 @@ import type { Request } from "@/lib/api/publishing-api"
 export type RankingBoard = "RATES" | "FIGURES"
 export type RankingRole = "TANK" | "WARRIOR" | "ASSASSIN" | "MAGE" | "MARKSMAN" | "SUPPORT"
 export type RankingMetric =
-  | "TIER"
-  | "WIN_RATE"
-  | "PICK_RATE"
-  | "BAN_RATE"
-  | "COUNTER_1"
-  | "COUNTER_2"
-  | "COUNTER_3"
-  | "DAMAGE_DEALT"
-  | "KILLS"
-  | "GOLD"
-  | "DAMAGE_TAKEN"
-  | "ASSISTS"
+  "WIN_RATE" | "PICK_RATE" | "BAN_RATE" | "DAMAGE_DEALT" | "KILLS" | "GOLD" | "DAMAGE_TAKEN" | "ASSISTS"
 
 /** An area of a screenshot, in the screenshot's own pixels. */
 export interface RankingSource {
@@ -30,10 +19,6 @@ export interface RankingSource {
 export interface RankingValue {
   metric: RankingMetric
   number: number | null
-  tier: string | null
-  /** The hero a counter value points at. */
-  heroId: string | null
-  heroCode: string | null
   readText: string | null
   needsReview: boolean
   note: string | null
@@ -95,8 +80,6 @@ export interface RankingPage {
 export interface ReviewValue {
   expectedVersion: number
   number?: number | null
-  tier?: string | null
-  heroId?: string | null
   needsReview: boolean
   note?: string | null
 }
@@ -130,10 +113,20 @@ export const rankingKeys = {
 /** Snapshots are few (one per capture), so the newest hundred cover the picker and the comparison. */
 const LIST_SIZE = 100
 
+/** Snapshots read before 22/12/2026 also hold the tier the game gave each hero, which no page shows (ADR-068). */
+const withoutGameTier = (detail: RankingDetail): RankingDetail => ({
+  ...detail,
+  heroes: detail.heroes.map((hero) => ({
+    ...hero,
+    values: hero.values.filter((value) => (value.metric as string) !== "TIER"),
+  })),
+})
+
 export function createRankingApi(request: Request = backendRequest) {
   return {
     list: (signal?: AbortSignal) => request<RankingPage>(`/admin/ranking-snapshots?size=${LIST_SIZE}`, { signal }),
-    detail: (id: string, signal?: AbortSignal) => request<RankingDetail>(`/admin/ranking-snapshots/${id}`, { signal }),
+    detail: async (id: string, signal?: AbortSignal) =>
+      withoutGameTier(await request<RankingDetail>(`/admin/ranking-snapshots/${id}`, { signal })),
     importSnapshot: (body: unknown) =>
       request<RankingDetail>("/admin/ranking-snapshots", { method: "POST", body: JSON.stringify(body) }),
     review: (snapshotId: string, heroId: string, metric: RankingMetric, body: ReviewValue) =>
@@ -141,10 +134,14 @@ export function createRankingApi(request: Request = backendRequest) {
         method: "PUT",
         body: JSON.stringify(body),
       }),
+    /** Signs a snapshot off; the values it still waits for stay open, and readers see a gap in their place. */
     confirm: (snapshot: RankingSummary) =>
       request<RankingSummary>(`/admin/ranking-snapshots/${snapshot.id}/confirm`, {
         method: "POST",
-        body: JSON.stringify({ expectedVersion: snapshot.version }),
+        body: JSON.stringify({
+          expectedVersion: snapshot.version,
+          ...(snapshot.needsReviewCount && { openValues: snapshot.needsReviewCount }),
+        }),
       }),
     remove: (snapshot: RankingSummary) =>
       request<void>(`/admin/ranking-snapshots/${snapshot.id}?expectedVersion=${snapshot.version}`, {

@@ -1,25 +1,16 @@
 import { useCallback, useMemo } from "react"
 import { useSearchParams } from "react-router"
-import { arcanaCombatGroup } from "@aov/ui/lib/arcana-stat-colors"
+import { arcanaCombatGroup } from "@aov/ui/lib/arcana-combat-group"
 import { arcanaSymbol, arcanaSymbolOrder } from "@aov/ui/lib/arcana-symbols"
 import {
   ITEM_STAT_FILTERS,
-  itemCardStats,
   itemFilterStats,
   itemMatchesStatFilters,
   itemStatDefinitionByCode,
   itemReaderContent,
   itemStatFilterCounts,
-  type ItemTextStat,
 } from "@aov/ui/lib/item-description"
-import {
-  itemMatchesCategory,
-  NARROW_ITEM_LAYOUT,
-  preferredItemLayout,
-  warehouseItemLayout,
-  type ItemLayout,
-} from "@aov/ui/lib/item-layout"
-import { useMediaQuery } from "../../lib/use-media-query"
+import { itemMatchesCategory, warehouseItemLayout } from "@aov/ui/lib/item-layout"
 import {
   warehouseName,
   warehouseText,
@@ -32,23 +23,8 @@ export type WarehouseItem = Extract<PublishedWarehouseRecord, { kind: "items" }>
 export type WarehouseArcana = Extract<PublishedWarehouseRecord, { kind: "arcana" }>
 export type WarehouseEnchantment = Extract<PublishedWarehouseRecord, { kind: "enchantments" }>
 export type WarehouseSpell = Extract<PublishedWarehouseRecord, { kind: "spells" }>
-export type ItemSort = "tier" | "price-desc" | "price-asc" | "name"
 
-const SORTS: ItemSort[] = ["tier", "price-desc", "price-asc", "name"]
-
-function compareItems(sort: ItemSort, locale: string) {
-  const { compare } = new Intl.Collator(locale, { numeric: true, sensitivity: "base" })
-  const name = (a: WarehouseItem, b: WarehouseItem) => compare(warehouseName(a, locale), warehouseName(b, locale))
-  const price = (item: WarehouseItem) => item.content.price ?? -1
-  return (a: WarehouseItem, b: WarehouseItem) => {
-    if (sort === "name") return name(a, b)
-    if (sort === "price-asc") return price(a) - price(b) || name(a, b)
-    if (sort === "price-desc") return price(b) - price(a) || name(a, b)
-    return (b.content.tier ?? 0) - (a.content.tier ?? 0) || price(b) - price(a) || name(a, b)
-  }
-}
-
-/** The view of the item catalog: what is shown, how, and in which order the detail view steps through it. */
+/** The view of the item catalog: the shop group on the board, the stats filtered on, and the order the detail steps in. */
 export function useItemCatalog({
   items,
   groups,
@@ -63,14 +39,10 @@ export function useItemCatalog({
   locale: string
 }) {
   const [params, setParams] = useSearchParams()
-  const preferred = preferredItemLayout(params.get("layout"), useMediaQuery(NARROW_ITEM_LAYOUT))
-  // The board is drawn per shop group, so it waits for the groups; until then the items read as a list.
-  const layout: ItemLayout = groups.length ? preferred : "list"
-  const sortParam = params.get("sort") as ItemSort | null
-  const sort: ItemSort = sortParam && SORTS.includes(sortParam) ? sortParam : "tier"
   const statsParam = params.get("stats") ?? ""
   const stats = useMemo(() => statsParam.split(",").filter(Boolean), [statsParam])
-  const category = layout === "shop" ? group || selected?.content.categoryCode || groups[0]?.code || "" : group
+  // The board always shows one group: the one asked for, else the open item's, else the shop's first.
+  const category = group || selected?.content.categoryCode || groups[0]?.code || ""
 
   const readingById = useMemo(
     () =>
@@ -81,13 +53,6 @@ export function useItemCatalog({
         ]),
       ),
     [items, locale],
-  )
-  const statsOf = useCallback(
-    (item: WarehouseItem): ItemTextStat[] => {
-      const reading = readingById.get(item.id)
-      return reading ? itemCardStats(reading) : []
-    },
-    [readingById],
   )
   // The filters also count the stats an effect grants, such as the magic pierce of a passive.
   const filterStatsOf = useCallback(
@@ -107,45 +72,25 @@ export function useItemCatalog({
     () => itemStatFilterCounts(items.filter(inCategory).map(filterStatsOf), stats),
     [items, inCategory, filterStatsOf, stats],
   )
-  const listed = useMemo(
-    () => visible.filter(inCategory).sort(compareItems(sort, locale)),
-    [visible, inCategory, sort, locale],
-  )
+  const listed = useMemo(() => visible.filter(inCategory), [visible, inCategory])
   const order = useMemo(
-    () =>
-      layout === "shop" && category
-        ? warehouseItemLayout(listed, category).flatMap((section) => section.entries)
-        : listed,
-    [layout, category, listed],
+    () => (category ? warehouseItemLayout(listed, category).flatMap((section) => section.entries) : listed),
+    [category, listed],
   )
 
-  function change(key: string, value: string | null) {
+  function setStats(value: string[]) {
     setParams(
       (current) => {
         const next = new URLSearchParams(current)
-        if (value) next.set(key, value)
-        else next.delete(key)
+        if (value.length) next.set("stats", value.join(","))
+        else next.delete("stats")
         return next
       },
       { replace: true },
     )
   }
 
-  return {
-    layout,
-    preferred,
-    setLayout: (value: ItemLayout) => change("layout", value),
-    sort,
-    setSort: (value: ItemSort) => change("sort", value === "tier" ? null : value),
-    stats,
-    setStats: (value: string[]) => change("stats", value.join(",") || null),
-    statsOf,
-    counts,
-    category,
-    visible,
-    listed,
-    order,
-  }
+  return { stats, setStats, counts, category, visible, listed, order }
 }
 
 export type ItemCatalogView = ReturnType<typeof useItemCatalog>

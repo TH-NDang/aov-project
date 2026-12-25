@@ -8,7 +8,7 @@ export type Step = { action: "PUSH" | "REPLACE" | "POP"; delta: number; from: st
 const DEPTHS: [RegExp, number][] = [
   [/^\/games\/[^/]+/, 3],
   [/^\/(matches\/[^/]+|competitions\/[^/]+\/matches\/[^/]+)/, 2],
-  [/^\/(competitions|pages|teams|players|people|manage)\/[^/]+/, 1],
+  [/^\/(competitions|pages|teams|players|people|manage|videos|shorts)\/[^/]+/, 1],
 ]
 
 const depthOf = (pathname: string) => DEPTHS.find(([pattern]) => pattern.test(pathname))?.[1] ?? 0

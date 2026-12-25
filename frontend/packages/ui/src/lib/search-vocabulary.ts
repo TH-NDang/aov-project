@@ -20,6 +20,7 @@
 export const SECTION_WORDS: Readonly<Record<string, readonly string[]>> = {
   heroes: ["hero", "heroes", "tướng", "champion"],
   skins: ["skin", "skins"],
+  ranked: ["rank", "xếp hạng", "tỉ lệ thắng", "tỷ lệ thắng", "win rate", "meta", "tier list", "bảng xếp hạng"],
   battlePass: ["battle pass", "ssm"],
   items: ["item", "items", "đồ", "trang bị", "equipment"],
   arcana: ["ngọc", "arcana"],
@@ -27,11 +28,13 @@ export const SECTION_WORDS: Readonly<Record<string, readonly string[]>> = {
   builds: ["build đồ", "lên đồ", "cách lên đồ"],
   modes: ["game mode", "chế độ chơi"],
   map: ["bản đồ", "minimap"],
+  settings: ["setting", "settings", "cài đặt", "thiết lập", "đồ họa", "điều khiển", "fps"],
   // "update" (in either language) and "latest patch" are not here: they ask for the newest patch first (see
   // SEARCH_WORDS), and the section comes right after it.
   updates: ["patch", "patch notes", "bản cập nhật", "phiên bản"],
   terms: ["glossary", "từ điển"],
   videos: ["clip", "youtube"],
+  officialLinks: ["link", "trang chủ game", "tải game", "nạp quân huy", "giftcode", "hỗ trợ", "fanpage", "garena"],
   testServer: [
     "máy chủ thử nghiệm",
     "máy chủ thử",

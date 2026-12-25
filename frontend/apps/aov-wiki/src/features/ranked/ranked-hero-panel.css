@@ -1,0 +1,95 @@
+/* One hero in full (ranked-hero-panel.tsx): the trend beside every figure, then the markets and the way on. */
+.wiki-ranked-panel {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: 16px 28px;
+}
+.wiki-ranked-panel-trend {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 10px;
+}
+.wiki-ranked-panel-figures {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-ranked-panel-figures button {
+  display: grid;
+  width: calc(100% + 16px);
+  min-height: 32px;
+  align-items: baseline;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr) auto auto 60px;
+  gap: 10px;
+  border-radius: var(--aov-radius-control);
+  padding: 4px 8px;
+  margin-inline: -8px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.wiki-ranked-panel-figures button:hover {
+  background: var(--aov-wiki-panel-high);
+}
+.wiki-ranked-panel-figures button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-ranked-panel-figures button[aria-pressed="true"] {
+  background: var(--aov-wiki-panel-high);
+  color: var(--aov-text);
+}
+.wiki-ranked-panel-figures b {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-ranked-panel-before {
+  color: var(--aov-muted);
+}
+.wiki-ranked-panel-before:not(:empty)::after {
+  content: "→";
+  margin-left: 8px;
+}
+.wiki-ranked-panel-more {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  align-self: end;
+  justify-self: end;
+  gap: 4px;
+  color: var(--aov-text);
+  font: var(--wiki-type-meta);
+  font-weight: 600;
+  text-decoration: none;
+  grid-column: -2 / -1;
+}
+.wiki-ranked-panel-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-ranked-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    --ranking-trend-ground: var(--aov-popover);
+  }
+  .wiki-ranked-panel-trend {
+    justify-items: stretch;
+  }
+  .wiki-ranked-panel-figures button {
+    min-height: 40px;
+  }
+  .wiki-ranked-panel-more {
+    min-height: 44px;
+    justify-content: center;
+    justify-self: stretch;
+    border: 1px solid var(--aov-line-strong);
+    border-radius: var(--aov-radius-control);
+  }
+}

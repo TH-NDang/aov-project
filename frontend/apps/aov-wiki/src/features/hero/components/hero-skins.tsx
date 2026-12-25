@@ -1,4 +1,4 @@
-import { resizedImageUrl } from "../../../lib/sized-image"
+import { resizedImageUrl } from "@aov/ui/lib/sized-image"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link, useLocation } from "react-router"
@@ -7,17 +7,20 @@ import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, useWikiText, wikiText } from "../../../context/wiki-context"
 import { heroSkinsQuery, type SkinEntry } from "../../../lib/skin-api"
 import { groupSkins, skinPlace } from "../../../lib/skin-groups"
-import { previewSource, SkinArtwork, SkinPreview, SkinTierLabel, skinId } from "../../../components/skin-preview"
+import { marketMark } from "../../../lib/skin-markets"
+import { previewSource, SkinArtwork, SkinTierLabel, skinId } from "../../../components/skin-artwork"
+import { SkinPreview } from "../../../components/skin-preview"
+import { SkinVideoCard } from "../../../components/skin-video-card"
 import type { HeroDetail } from "../../../lib/hero-api"
 import { currentScope } from "../../../lib/hero-forms"
 import { SkinAcquisitionLabel, useSkinAcquisition } from "../../../components/hero-shop"
+import { SkinMarketMark } from "../../../components/skin-markets"
+import { SkinNameMark } from "../../../components/skin-name-mark"
 import { SkinPassReward, useSkinPassReward } from "../../../components/skin-pass-level"
 import { SKIN_RANK_LETTERS, SkinRankPlate } from "@aov/ui/components/skin-tier-marks"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { OutdatedNotice } from "../../../components/videos/outdated-mark"
 import { useSkinVideos } from "../../../components/videos/subject-videos"
-import { canPlayHere, VideoPlayer } from "../../../components/videos/video-player"
-import { videoThumbnail } from "../../../components/videos/video-model"
-import { ArtVideoCard } from "../../../components/videos/art-video-card"
+import { ArtVideoPlayer } from "../../../components/videos/art-video-player"
 import { HeroSkinRail, HeroSkinRailSkeleton, preloadSkin } from "./hero-skin-rail"
 import "./hero-skins.css"
 
@@ -39,17 +42,21 @@ function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: num
   const text = useWikiText()
   const acquisition = useSkinAcquisition(skin.heroId, skin.skinKey)
   const reward = useSkinPassReward(skin)
+  const market = marketMark(skin.markets, useWikiContext().region)
   const place = skinPlace(skin)
   const guess = place.guessed && place.rank ? SKIN_RANK_LETTERS[place.rank] : null
   return (
     <div className="wiki-hero-skin-caption">
-      <strong aria-live="polite">{skin.name}</strong>
+      <span className="wiki-hero-skin-name">
+        <strong aria-live="polite">{skin.name}</strong>
+        <SkinNameMark skin={skin} />
+      </span>
       {total > 1 && (
         <span className="wiki-hero-skin-count">
           {position}/{total}
         </span>
       )}
-      {(skin.badge || reward || acquisition) && (
+      {(skin.badge || reward || acquisition || market) && (
         <p className="wiki-hero-skin-facts">
           {skin.badge && (
             <SkinTierLabel className="wiki-hero-skin-tier" badge={skin.badge}>
@@ -77,6 +84,7 @@ function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: num
               <SkinAcquisitionLabel acquisition={acquisition} />
             </span>
           )}
+          <SkinMarketMark skin={skin} />
         </p>
       )}
     </div>
@@ -118,10 +126,9 @@ export function HeroSkins({ hero, owner }: { hero: HeroDetail; owner?: string })
   const selected: SkinEntry | undefined = skins[index]
   const move = (delta: number) => setSelectedKey(skins[(index + delta + skins.length) % skins.length].skinKey)
   // The chosen skin's videos play in its picture's place; another skin returns to its picture.
-  const compact = usePageLayout() === "compact"
   const skinVideos = useSkinVideos(selected ?? null)
   const playing = skinVideos.playing
-  const firstVideo = skinVideos.videos.find(canPlayHere)
+  const outdated = playing && skinVideos.outdated(playing)
 
   useEffect(() => {
     // Nothing is chosen until the reader starts browsing, so a page they only pass through stays light.
@@ -184,17 +191,7 @@ export function HeroSkins({ hero, owner }: { hero: HeroDetail; owner?: string })
             }}
           >
             {playing ? (
-              <div className="wiki-hero-skin-player">
-                <VideoPlayer key={playing.id} video={playing} onEnded={skinVideos.onEnded} />
-                <button
-                  type="button"
-                  className="wiki-hero-skin-player-close"
-                  aria-label={text("Về ảnh trang phục", "Back to the skin art")}
-                  onClick={skinVideos.stop}
-                >
-                  <WikiIcon name="close" size={16} />
-                </button>
-              </div>
+              <ArtVideoPlayer video={playing} onBack={skinVideos.stop} onEnded={skinVideos.onEnded} />
             ) : (
               <>
                 {/* Only a skin without wide artwork leaves room around its picture, which the blurred copy fills. */}
@@ -241,28 +238,16 @@ export function HeroSkins({ hero, owner }: { hero: HeroDetail; owner?: string })
                   </>
                 )}
                 {/* The skin's video on its picture, like the hero spotlight on the hero's artwork. */}
-                {firstVideo && (
-                  <ArtVideoCard
-                    className="wiki-hero-skin-video"
-                    still={videoThumbnail(firstVideo, "mq")}
-                    label={compact ? "Video" : text("Video trang phục", "Skin video")}
-                    title={firstVideo.title}
-                    onPlay={() => skinVideos.play(firstVideo)}
-                    // More than one video: the full viewer lists them all.
-                    more={
-                      !compact && skinVideos.videos.length > 1
-                        ? {
-                            label: text(`${skinVideos.videos.length} video`, `${skinVideos.videos.length} videos`),
-                            onClick: () => setViewing(true),
-                          }
-                        : undefined
-                    }
-                    small={compact}
-                  />
-                )}
+                <SkinVideoCard
+                  videos={skinVideos}
+                  className="wiki-hero-skin-video"
+                  // The full viewer lists them all.
+                  onMore={() => setViewing(true)}
+                />
               </>
             )}
           </div>
+          {outdated && <OutdatedNotice reason={outdated} />}
           <SkinCaption skin={selected} position={index + 1} total={skins.length} />
           {skins.length > 1 && (
             <HeroSkinRail

@@ -19,6 +19,8 @@ import java.util.UUID;
  * @param backgroundAssetId optional map art shown under the markers instead of the drawn map
  * @param terrain           shapes of the drawn ground under the markers, such as walls and the river; not shown over
  *                          map art
+ * @param relief            optional ground in three dimensions, coloured by pictures of the game; the Wiki offers it as a
+ *                          second look of the map
  */
 public record MapGuideContent(
         String name,
@@ -30,7 +32,8 @@ public record MapGuideContent(
         List<Lane> lanes,
         List<TempoMoment> tempo,
         List<Source> sources,
-        List<Terrain> terrain
+        List<Terrain> terrain,
+        Relief relief
 ) {
 
     public MapGuideContent {
@@ -43,7 +46,7 @@ public record MapGuideContent(
     }
 
     public static MapGuideContent empty() {
-        return new MapGuideContent(null, null, null, null, null, null, null, null, null, null);
+        return new MapGuideContent(null, null, null, null, null, null, null, null, null, null, null);
     }
 
     private static <T> List<T> copy(List<T> values) {
@@ -57,11 +60,15 @@ public record MapGuideContent(
      * @param glyph     the drawn symbol of the object, see the content rules
      * @param iconAssetId    optional uploaded icon shown instead of the drawn symbol
      * @param pictureAssetId optional picture of the place, shown in the object's details
+     * @param redPictureAssetId optional picture of the red side's, for what looks different on each side; the other
+     *                  picture is then the blue side's
      * @param family    code of the object this one is a form of (the dark Caesar of Caesar); forms have no marker of
      *                  their own and are shown with their family head
      * @param tags      the game's labels, such as the big monster or vision tags
+     * @param leaves    optional time at which it goes away by itself when nobody has taken it
      * @param change    the game's latest change note, shown under its changes switch
      * @param positions where the object stands; empty for forms and for objects without a fixed place
+     * @param patrol    optional way the object and its forms walk from some time on, when they leave their places
      */
     public record MapObject(
             String code,
@@ -70,14 +77,17 @@ public record MapGuideContent(
             String glyph,
             UUID iconAssetId,
             UUID pictureAssetId,
+            UUID redPictureAssetId,
             String family,
             List<String> tags,
             String summary,
             Timing firstSpawn,
             Timing respawn,
+            Timing leaves,
             List<Section> sections,
             Section change,
-            List<Spot> positions
+            List<Spot> positions,
+            Patrol patrol
     ) {
 
         public MapObject {
@@ -94,6 +104,35 @@ public record MapGuideContent(
     public record Timing(
             Integer seconds,
             String note
+    ) {
+    }
+
+    /**
+    * The way a monster walks up and down from a time of the match on.
+    *
+    * @param note optional line about it, shown with the times of the monster
+    * @param path the way in order, starting where the monster comes out
+    */
+    public record Patrol(
+            Integer seconds,
+            String note,
+            List<Step> path
+    ) {
+
+        public Patrol {
+            path = copy(path);
+        }
+    }
+
+    /**
+     * A point of a patrol's way.
+     *
+     * @param leap true when the monster comes here from the point before through a gate, without walking
+     */
+    public record Step(
+            Double x,
+            Double y,
+            Boolean leap
     ) {
     }
 
@@ -174,13 +213,16 @@ public record MapGuideContent(
     /**
      * A mark on the match timeline of the tempo tab.
      *
-     * @param phase    the timeline label that starts at this mark, such as mid game; null when the mark opens none
+     * @param phase    a name for this part of the match in older content, such as mid game; no page shows it any more
+     * @param notice   what a player should watch for from this time on, in one sentence; null when nothing stands out
      * @param callouts labelled points on the map at this time
-     * @param steps    the game's numbered texts for this time, in order
+     * @param steps    the texts for this time, in order; one that begins with an object's name and a colon speaks of
+     *                 that object
      */
     public record TempoMoment(
             Integer seconds,
             String phase,
+            String notice,
             List<Callout> callouts,
             List<String> steps
     ) {
@@ -218,5 +260,68 @@ public record MapGuideContent(
         public Terrain {
             outline = copy(outline);
         }
+    }
+
+    /**
+     * The ground as heights over a square grid, with the pictures laid over it from where they were taken.
+     *
+     * @param pictures one or two pictures; the second shows the ground from the opposite side
+     * @param figures  the big monsters, which the pictures were taken without
+     * @param margin   how far the grid reaches past every edge of the map, in percent of the map
+     * @param size     points along one side of the grid
+     * @param low      height of the lowest byte, in percent of the map
+     * @param high     height of the highest byte
+     * @param heights  one byte a point, row by row from the top left, in base64
+     */
+    public record Relief(
+            List<ReliefPicture> pictures,
+            List<ReliefFigure> figures,
+            Double margin,
+            Integer size,
+            Double low,
+            Double high,
+            String heights
+    ) {
+
+        public Relief {
+            pictures = copy(pictures);
+            figures = copy(figures);
+        }
+    }
+
+    /**
+     * @param bareAssetId the same picture without what stands on the map, for the ground under a model of it
+     * @param camera      the camera that took the picture as a 3 by 4 matrix, row by row: it takes
+     *                    {@code (x, y, height, 1)} to the place in the picture, from 0 to 1 across and down once divided
+     *                    by the third value
+     */
+    public record ReliefPicture(
+            UUID assetId,
+            UUID bareAssetId,
+            List<Double> camera
+    ) {
+
+        public ReliefPicture {
+            camera = copy(camera);
+        }
+    }
+
+    /**
+     * A monster or a building cut out of a game picture, to stand on the photographed ground.
+     *
+     * @param objectCode the object it shows; it stands in the places of that object's family
+     * @param side       {@code BLUE} or {@code RED} when it stands only in that side's places, null for all of them
+     * @param width      how wide the picture is where it stands, in percent of the map
+     * @param footX      the point of the picture that touches the ground, from 0 to 1 across it
+     * @param footY      the same from 0 to 1 down it
+     */
+    public record ReliefFigure(
+            String objectCode,
+            String side,
+            UUID assetId,
+            Double width,
+            Double footX,
+            Double footY
+    ) {
     }
 }

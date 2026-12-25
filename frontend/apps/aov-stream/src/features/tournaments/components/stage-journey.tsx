@@ -45,7 +45,7 @@ function ResultRow({ view, row, first }: { view: CompetitionView; row: StageResu
       ) : (
         <span className="tn-stageway-mark" />
       )}
-      <TeamTag view={view} id={row.teamId} />
+      <TeamTag view={view} id={row.teamId} full />
       {row.record && (
         <Tip
           label={text(

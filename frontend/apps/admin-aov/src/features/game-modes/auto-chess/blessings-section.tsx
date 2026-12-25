@@ -1,9 +1,8 @@
-import { useState } from "react"
 import { Input } from "@aov/ui/components/input"
 import { fixedCodes, named } from "../guide-codes"
 import { type Blessing, type SectionProps, swapAt, duplicateAt } from "./guide-model"
 import { FormBlock, Segmented, RichField } from "./guide-fields"
-import { MasterDetail, DetailHeader } from "./master-detail"
+import { MasterDetail, DetailHeader, useEntry } from "./master-detail"
 
 /** The game's blessing tiers: blue, purple and bronze cards with a brighter title. */
 export const TIER_COLOR: Record<Blessing["tier"], string> = { NORMAL: "#4fb0ff", EPIC: "#e277ff", LEGENDARY: "#ffab45" }
@@ -63,7 +62,7 @@ function BlessingPreview({ blessing, src }: { blessing: Blessing; src?: string }
 }
 
 export function BlessingsSection({ content, saved, setContent, image, upload }: SectionProps) {
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useEntry()
   const fixed = fixedCodes(saved, content)
   const blessing = content.blessings[selected]
   const update = (next: Blessing) => setContent({ ...content, blessings: swapAt(content.blessings, selected, next) })
@@ -137,7 +136,7 @@ export function BlessingsSection({ content, saved, setContent, image, upload }: 
           <FormBlock title="Xem trước" hint="Thẻ chúc phúc như người đọc thấy trên Wiki, theo màu bậc trong game.">
             <BlessingPreview blessing={blessing} src={image(blessing.iconAssetId)} />
           </FormBlock>
-          <FormBlock title="Thông tin">
+          <FormBlock>
             <label className="grid gap-1">
               <span className="type-label">Tên</span>
               <Input value={blessing.name} onChange={(event) => update(named(blessing, event.target.value, fixed))} />

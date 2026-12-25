@@ -18,10 +18,10 @@ const searched = (query: string, rest: Record<string, string> = {}) => {
 /** Every cache key of the post desk; a change to a post refreshes `all`. */
 export const postDeskKeys = {
   all: ["post-desk"] as const,
-  lists: (actorKey: string) => ["post-desk", actorKey, "list"] as const,
-  list: (actorKey: string, shelf: PostShelf, query: string) => ["post-desk", actorKey, "list", shelf, query] as const,
-  allCounts: (actorKey: string) => ["post-desk", actorKey, "counts"] as const,
-  counts: (actorKey: string, query: string) => ["post-desk", actorKey, "counts", query] as const,
+  lists: ["post-desk", "list"] as const,
+  list: (actorKey: string, shelf: PostShelf, query: string) => ["post-desk", "list", actorKey, shelf, query] as const,
+  allCounts: ["post-desk", "counts"] as const,
+  counts: (actorKey: string, query: string) => ["post-desk", "counts", actorKey, query] as const,
 }
 
 /** Admin's post desk (ADR-058): every post of pages and members, what each is about, and whether it shows. */
@@ -32,9 +32,12 @@ export const postDeskApi = {
       `/admin/posts?${searched(query, { state: shelf, page: String(page), size: String(POST_DESK_SIZE) })}`,
     ),
   counts: (query: string) => communityRequest<PostCounts>(`/admin/posts/counts?${searched(query)}`),
-  /** Replaces what the post is about, each `kind:id`; an empty list clears it. */
-  subjects: (id: string, subjects: string[]) =>
-    send<FeedPost>(`/admin/posts/${encodeURIComponent(id)}/subjects`, "PUT", { subjects }),
+  /**
+   * Replaces what the post is about, each `kind:id`. An empty list says it is about nothing, so it stops waiting for a
+   * subject; with `settled` false it waits again.
+   */
+  subjects: (id: string, subjects: readonly string[], settled = true) =>
+    send<FeedPost>(`/admin/posts/${encodeURIComponent(id)}/subjects`, "PUT", { subjects, settled }),
   visibility: (id: string, hidden: boolean) =>
     send<FeedPost>(`/admin/posts/${encodeURIComponent(id)}/visibility`, "POST", { hidden }),
 }

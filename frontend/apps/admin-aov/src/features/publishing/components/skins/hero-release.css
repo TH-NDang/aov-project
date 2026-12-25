@@ -12,6 +12,12 @@
   gap: 0.375rem;
 }
 
+/* What can be done to the date goes to the next line together. */
+.rel-line-actions {
+  display: inline-flex;
+  flex: none;
+}
+
 .rel-mark {
   display: inline-flex;
   align-items: center;

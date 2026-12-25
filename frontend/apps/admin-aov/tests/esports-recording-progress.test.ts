@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { GameContent, Lane, Participant, Side } from "@aov/community-contracts"
 import { DRAFT_ORDER } from "../src/features/esports/model/draft"
-import { recordingProgress } from "../src/features/esports/model/recording-progress"
+import { bansPerSide, recordingProgress } from "../src/features/esports/model/recording-progress"
 import { completeGame, game, seat } from "./fixtures/match-records"
 
 test("recording progress separates required data, source-dependent loadouts and the confirmed state", () => {
@@ -135,6 +135,36 @@ const stepOf = (id: string, change: Partial<GameContent>) => {
   const progress = recordingProgress({ ...complete, content: { ...complete.content, ...change } })
   return progress.steps.find((step) => step.id === id)!
 }
+
+/** A complete game whose sides keep only their first `count` bans. */
+const withBans = (count: number) => {
+  const complete = completeGame(1, "a")
+  const sides = complete.content.sides.map((side) => ({ ...side, bans: side.bans.slice(0, count) }))
+  return { ...complete, content: { ...complete.content, sides } }
+}
+
+test("a match played before 2019 is asked only for as many bans as its games hold", () => {
+  const games = [withBans(3), withBans(2)]
+  assert.equal(bansPerSide(2018, games), 3)
+  const bans = (entry: (typeof games)[number]) =>
+    recordingProgress(entry, 2018, false, bansPerSide(2018, games)).steps.find((step) => step.id === "bans")!
+  assert.equal(bans(games[0]!).status, "done")
+  assert.equal(bans(games[1]!).detail, "4/6")
+})
+
+test("from 2019 every side is asked for four bans", () => {
+  assert.equal(bansPerSide(2019, [withBans(3)]), 4)
+  assert.equal(bansPerSide(null, [withBans(3)]), 4)
+})
+
+test("a match before 2019 whose games hold no ban is not asked for any", () => {
+  const entry = withBans(0)
+  const bans = recordingProgress(entry, 2017, false, bansPerSide(2017, [entry])).steps.find(
+    (step) => step.id === "bans",
+  )!
+  assert.equal(bans.status, "done")
+  assert.equal(bans.detail, "Trận không ghi lượt cấm")
+})
 
 test("a game saved within two seconds of its publication is still the copy that was published", () => {
   const publishedAt = "2026-09-02T00:00:00.000Z"

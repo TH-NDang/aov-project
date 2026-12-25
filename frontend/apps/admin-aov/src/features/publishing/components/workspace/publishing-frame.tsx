@@ -10,14 +10,12 @@ import { PatchCaptureProvider, type PatchCaptureWorkspace } from "@/features/pub
 
 /** The hero page around its content: the references and captures every part reads, and the capture panel beside it. */
 export function PublishingFrame({
-  detail,
   footer,
   revision,
   heroContent,
   captures,
   ...props
 }: ComponentProps<typeof Page> & {
-  detail: boolean
   footer?: ReactNode
   revision?: Revision
   heroContent?: Content
@@ -33,22 +31,18 @@ export function PublishingFrame({
   return (
     <ReferenceRulesetProvider rulesetId={revision?.rulesetId} skills={skills}>
       <PatchCaptureProvider value={captures}>
-        {detail ? (
-          // A container query cannot style its own container, so the split direction lives one level down.
-          <div className="@container/hero-split flex h-full min-h-0 min-w-0 flex-1 flex-col">
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col @5xl/hero-split:flex-row">
-              <div className="@container flex min-h-0 min-w-0 flex-1 flex-col">
-                <div className="relative min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
-                  <Page {...props} />
-                </div>
-                {footer}
+        {/* A container query cannot style its own container, so the split direction lives one level down. */}
+        <div className="@container/hero-split flex h-full min-h-0 min-w-0 flex-1 flex-col">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col @5xl/hero-split:flex-row">
+            <div className="@container flex min-h-0 min-w-0 flex-1 flex-col">
+              <div className="relative min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+                <Page {...props} />
               </div>
-              {captures.open && captures.state.status !== "unavailable" && <PatchCapturePanel captures={captures} />}
+              {footer}
             </div>
+            {captures.open && captures.state.status !== "unavailable" && <PatchCapturePanel captures={captures} />}
           </div>
-        ) : (
-          <Page {...props} />
-        )}
+        </div>
       </PatchCaptureProvider>
     </ReferenceRulesetProvider>
   )

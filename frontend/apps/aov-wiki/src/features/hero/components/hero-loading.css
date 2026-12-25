@@ -17,20 +17,20 @@
 .wiki-hero-loading {
   position: relative;
   display: flex;
-  min-height: 480px;
+  min-height: 430px;
   overflow: hidden;
   padding-top: var(--wiki-header-height);
 }
 .wiki-hero-loading-art {
   position: absolute;
   inset: 0 0 0 auto;
-  width: 66%;
+  width: 88%;
 }
 .wiki-hero-loading-info {
   position: relative;
   display: grid;
   width: min(100%, var(--aov-page-max));
-  align-content: start;
+  align-content: end;
   justify-items: start;
   gap: 14px;
   margin-inline: auto;

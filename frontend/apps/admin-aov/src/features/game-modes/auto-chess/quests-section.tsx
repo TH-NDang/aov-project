@@ -24,16 +24,7 @@ export function QuestsSection({ content, setContent }: Pick<SectionProps, "conte
     return [...counts].sort((a, b) => b[1] - a[1]).map(([reward]) => reward)
   }, [quests])
   return (
-    <section className="grid gap-3 rounded-lg border bg-card p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="type-section-title">
-          Nhiệm vụ <span className="type-meta">{quests.length}</span>
-        </h2>
-        <Button type="button" size="sm" variant="outline" onClick={() => set([...quests, blank()])}>
-          <Plus /> Thêm nhiệm vụ
-        </Button>
-      </div>
-      <p className="type-meta">Ô phần thưởng gợi ý các phần thưởng đã ghi; bấm ⋯ để chuyển chỗ, nhân bản hoặc xóa.</p>
+    <section className="grid max-w-5xl gap-3" aria-label="Nhiệm vụ">
       <div className="grid grid-cols-[32px_minmax(0,3fr)_minmax(0,1.4fr)_auto] items-center gap-x-2 gap-y-1.5">
         <span />
         <span className="type-label">Nhiệm vụ</span>
@@ -90,7 +81,7 @@ export function QuestsSection({ content, setContent }: Pick<SectionProps, "conte
                     if (
                       await confirmAction({
                         title: `Xóa nhiệm vụ ${at + 1}?`,
-                        description: "Nhiệm vụ sẽ bị xóa khỏi bản nháp. Bạn vẫn có thể bỏ nháp để lấy lại.",
+                        description: "Bản đã lưu chỉ đổi khi bạn lưu.",
                         confirmLabel: "Xóa",
                       })
                     )
@@ -102,6 +93,15 @@ export function QuestsSection({ content, setContent }: Pick<SectionProps, "conte
           </div>
         ))}
       </div>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="ms-10 justify-self-start"
+        onClick={() => set([...quests, blank()])}
+      >
+        <Plus /> Thêm nhiệm vụ
+      </Button>
     </section>
   )
 }

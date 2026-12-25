@@ -1,3 +1,4 @@
+import { hreflangOf } from "@aov/ui/lib/wiki-routes"
 import { LOGO_IMAGE, SITE_NAME, type PageMeta } from "./page-meta.ts"
 
 export interface HeadTag {
@@ -38,7 +39,8 @@ function named(name: string, content: string): HeadTag {
 
 /**
  * Schema.org data for search results: the site and its publisher on the home page, the breadcrumb trail on every page
- * below it, and the date of an article that has one. Nothing for a page that must not be indexed.
+ * below it, the other names of what a page is about, and the date of an article that has one. Nothing for a page that
+ * must not be indexed.
  */
 export function structuredData(meta: PageMeta, siteUrl: string | null) {
   if (!siteUrl || meta.noindex) return null
@@ -81,6 +83,15 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
         item: `${siteUrl}${crumb.path}`,
       })),
     })
+  if (meta.about)
+    graph.push({
+      "@type": "WebPage",
+      "@id": canonical,
+      url: canonical,
+      name: meta.heading,
+      inLanguage: meta.locale,
+      about: { "@type": "Thing", name: meta.about.name, alternateName: meta.about.alternateNames },
+    })
   if (meta.type === "article" && meta.published) {
     const image = meta.image && absoluteUrl(meta.image.url, siteUrl)
     graph.push({
@@ -101,9 +112,6 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")
 }
 
-/** The language of an hreflang link: the Wiki has one page per language, not per country. */
-const hreflang = (locale: string) => locale.split("-")[0]
-
 /**
  * The page in each indexed language, the page itself included, and the Vietnamese one for readers of any other language
  * (ADR-039). Only a static page lists them: it knows every language's page.
@@ -116,7 +124,7 @@ function alternateTags(meta: PageMeta, siteUrl: string): HeadTag[] {
   })
   const fallback = meta.alternates.find((alternate) => alternate.locale === "vi-VN") ?? meta.alternates[0]
   return [
-    ...meta.alternates.map((alternate) => link(hreflang(alternate.locale), alternate.path)),
+    ...meta.alternates.map((alternate) => link(hreflangOf(alternate.locale), alternate.path)),
     link("x-default", fallback.path),
   ]
 }
@@ -124,7 +132,6 @@ function alternateTags(meta: PageMeta, siteUrl: string): HeadTag[] {
 /** One list for the static pages and for the browser, so the two cannot describe a page differently. */
 export function headTags(meta: PageMeta, siteUrl: string | null): HeadTag[] {
   const canonical = siteUrl && `${siteUrl}${meta.path}`
-  const image = meta.image && absoluteUrl(meta.image.url, siteUrl)
   // Without a public address nothing here could be canonical, so such a build must never be indexed.
   const hidden = meta.noindex || !siteUrl
   const tags: HeadTag[] = [
@@ -141,16 +148,19 @@ export function headTags(meta: PageMeta, siteUrl: string | null): HeadTag[] {
   if (canonical && !meta.noindex) tags.push({ tag: "link", attrs: { rel: "canonical", href: canonical } })
   if (siteUrl && !hidden) tags.push(...alternateTags(meta, siteUrl))
   if (canonical) tags.push(property("og:url", canonical))
-  if (image) {
-    tags.push(property("og:image", image), named("twitter:image", image))
-    if (meta.image?.alt) tags.push(property("og:image:alt", meta.image.alt), named("twitter:image:alt", meta.image.alt))
-    if (meta.image?.width) tags.push(property("og:image:width", String(meta.image.width)))
-    if (meta.image?.height) tags.push(property("og:image:height", String(meta.image.height)))
-    if (meta.image?.type) tags.push(property("og:image:type", meta.image.type))
+  // A preview shows the card drawn for it where there is one, else the page's own picture.
+  const shown = meta.card ?? meta.image
+  const preview = shown && absoluteUrl(shown.url, siteUrl)
+  if (preview) {
+    tags.push(property("og:image", preview), named("twitter:image", preview))
+    if (shown.alt) tags.push(property("og:image:alt", shown.alt), named("twitter:image:alt", shown.alt))
+    if (shown.width) tags.push(property("og:image:width", String(shown.width)))
+    if (shown.height) tags.push(property("og:image:height", String(shown.height)))
+    if (shown.type) tags.push(property("og:image:type", shown.type))
   }
   // Large cards crop to a wide image, which suits hero artwork but not icons or the square logo.
-  const { width = 0, height = 0 } = meta.image ?? {}
-  tags.push(named("twitter:card", image && width >= 600 && width > height ? "summary_large_image" : "summary"))
+  const { width = 0, height = 0 } = shown ?? {}
+  tags.push(named("twitter:card", preview && width >= 600 && width > height ? "summary_large_image" : "summary"))
   const data = structuredData(meta, siteUrl)
   if (data) tags.push({ tag: "script", attrs: { type: "application/ld+json" }, text: data })
   return tags

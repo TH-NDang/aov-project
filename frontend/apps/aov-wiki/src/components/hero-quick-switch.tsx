@@ -61,6 +61,7 @@ function HeroPicker({
   heroPath,
   clearPath,
   onPick,
+  onHero,
   searchRef,
   shape,
 }: {
@@ -71,6 +72,7 @@ function HeroPicker({
   heroPath?: (code: string) => string
   clearPath?: string
   onPick: () => void
+  onHero?: (code: string) => void
   searchRef: RefObject<HTMLInputElement | null>
 }) {
   const wide = usePageLayout() === "wide"
@@ -161,6 +163,7 @@ function HeroPicker({
       kind={kindOf(hero)}
       note={noteOf(hero)}
       onPick={onPick}
+      onTake={onHero}
     />
   )
 
@@ -241,8 +244,9 @@ function HeroPicker({
               if (event.key !== "Enter" || !first || !needle) return
               event.preventDefault()
               onPick()
-              if (first.id !== currentHeroId)
-                void navigate(scope.href(pathOf(first)), { state: returnTo ? { from: returnTo } : undefined })
+              if (first.id === currentHeroId) return
+              if (onHero) onHero(first.code)
+              else void navigate(scope.href(pathOf(first)), { state: returnTo ? { from: returnTo } : undefined })
             }}
             placeholder={wikiText(locale, "Tìm tên tướng…", "Search hero names…")}
             maxLength={120}
@@ -322,6 +326,7 @@ function HeroPicker({
                       kind={kindOf(hero)}
                       note={noteOf(hero)}
                       onPick={onPick}
+                      onTake={onHero}
                     />
                   ))}
                 </div>
@@ -351,6 +356,7 @@ function HeroPicker({
                       kind={kindOf(hero)}
                       note={noteOf(hero)}
                       onPick={onPick}
+                      onTake={onHero}
                     />
                   ))}
                 </div>
@@ -389,6 +395,7 @@ export function HeroQuickSwitch({
   returnTo,
   named,
   heroPath,
+  onHero,
   clearPath,
   label: ownLabel,
   shape,
@@ -402,6 +409,8 @@ export function HeroQuickSwitch({
   named?: { name: string; head?: string; blank?: boolean }
   /** The internal path a picked hero opens, such as the same page for that hero; by default the hero's own page. */
   heroPath?: (code: string) => string
+  /** Takes the picked hero in place of opening any page, for one that keeps several. */
+  onHero?: (code: string) => void
   /** Where leaving the hero out goes, on a page that stands without one. */
   clearPath?: string
   label?: string
@@ -472,6 +481,7 @@ export function HeroQuickSwitch({
           searchRef={searchRef}
           shape={shape}
           onPick={() => setOpen(false)}
+          onHero={onHero}
         />
       </SheetContent>
     </Sheet>

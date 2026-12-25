@@ -1,0 +1,116 @@
+/* The heroes of a patch, the open one, and how the Wiki shows it. Each pane scrolls by itself on a wide screen. */
+.phc-panes {
+  display: grid;
+  flex: 1 1 auto;
+  container: patch-heroes / inline-size;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  min-height: 0;
+  border-top: 1px solid var(--border);
+}
+
+.phc-pane {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.phc-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+}
+
+.phc-preview {
+  display: none;
+}
+
+.phc-card {
+  max-width: 42rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.phc-back {
+  display: none;
+}
+
+.phc-state {
+  padding: 1.5rem;
+}
+
+/* With room for it, the Wiki's card stays beside the form, so nothing has to be opened to see it. */
+@container patch-heroes (min-width: 68rem) {
+  .phc-main[data-editing] {
+    grid-template-columns: minmax(0, 1fr) clamp(19rem, 28cqi, 26rem);
+  }
+
+  .phc-preview {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    border-left: 1px solid var(--border);
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  .phc-main .phe-more {
+    display: none;
+  }
+}
+
+@media (max-width: 899.98px) {
+  /* The page scrolls as a whole; the list and the open hero take turns in it. */
+  .phc-panes {
+    display: block;
+    container-type: normal;
+    min-height: auto;
+  }
+
+  .phc-pane {
+    overflow: visible;
+  }
+
+  .phc-main {
+    display: none;
+    border-left: 0;
+  }
+
+  .phc-panes[data-open] {
+    display: flex;
+    flex-direction: column;
+    border-top: 0;
+  }
+
+  .phc-panes[data-open] > .phc-list {
+    display: none;
+  }
+
+  .phc-panes[data-open] > .phc-main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+
+  .phc-panes[data-open] .phc-hero {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+
+  .phc-back {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding: 0.375rem 1rem 0.375rem 0.375rem;
+    background: var(--background);
+  }
+
+  .phc-card {
+    padding: 1rem;
+  }
+}

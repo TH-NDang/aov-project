@@ -3,7 +3,8 @@
 #
 #   scheduled.sh pages    prerenders the running release of the Wiki and of Stream again, so what was published since
 #                         the last run gets its page and its line in sitemap.xml; a failed run keeps the pages the
-#                         site had
+#                         site had. Once a day it also opens the pages of the Wiki's official links and mails the
+#                         owner the broken ones
 #   scheduled.sh backup   dumps the databases under the label `daily`, copies the dumps to OFFSITE_BUCKET, then copies
 #                         the new R2 objects
 #   scheduled.sh watch    checks that the site answers, the services run, the disk has room and the backups are
@@ -41,7 +42,35 @@ pages() {
     local failed=0
     docker compose run --rm --no-deps wiki-prerender || failed=1
     docker compose run --rm --no-deps stream-prerender || failed=1
+    official_links || log "The official links were not checked; the next run tries again."
     return "$failed"
+}
+
+# Once a day: opens every page of the Wiki's official links (frontend/apps/aov-wiki/docs/official-links.md). The job
+# writes the days into the site and prints a line for each broken link; the owner gets a mail when those lines change.
+official_links() {
+    local broken checked="$state/official-links" seen="$state/alerts/official-links"
+    if [ -n "$(find "$checked" -mmin -1380 2>/dev/null)" ]; then
+        return 0
+    fi
+    broken=$(docker compose run --rm --no-deps -T wiki-prerender \
+        node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/official-links-check.mts) || return 1
+
+    if [ -z "$broken" ] && [ -f "$seen" ]; then
+        printf 'Every page on the official links page opens again.\n' |
+            bash "$infra/scripts/alert.sh" send "the official links open again" || return 1
+        rm -f "$seen"
+    elif [ -n "$broken" ] && [ "$broken" != "$(cat "$seen" 2>/dev/null)" ]; then
+        printf '%s\n' "$broken"
+        mkdir -p "$(dirname "$seen")"
+        {
+            printf 'These pages of the official links page no longer open:\n\n%s\n\n' "$broken"
+            printf 'The Wiki shows them as broken instead of linking to them. The list is in '
+            printf 'frontend/apps/aov-wiki/src/lib/official-links.ts.\n'
+        } | bash "$infra/scripts/alert.sh" send "an official link is broken" || return 1
+        printf '%s\n' "$broken" >"$seen"
+    fi
+    touch "$checked"
 }
 
 backup() {

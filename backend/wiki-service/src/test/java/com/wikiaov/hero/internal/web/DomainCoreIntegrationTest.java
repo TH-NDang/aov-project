@@ -1719,7 +1719,7 @@ class DomainCoreIntegrationTest {
         assertThat(names(read(ROOT + "/hero-skins-revisions/" + sections.get("skins")).path("content")
                 .path("skins").get(0))).containsExactly("skinKey", "displayOrder", "artAssetId", "rarityCode",
                         "headAssetId", "portraitAssetId", "images", "name", "description", "acquisitionNote",
-                        "actualLocale", "fallbackApplied");
+                        "translatedFrom", "actualLocale", "fallbackApplied");
         assertThat(names(read(ROOT + "/hero-media-binding-revisions/" + sections.get("mediaBindings"))
                 .path("content"))).containsExactly("bindings", "images");
 
@@ -1930,6 +1930,46 @@ class DomainCoreIntegrationTest {
     }
 
     @Test
+    void heroNamesJoinTheProfileWithTheStoredNamesOfOtherMarkets() throws Exception {
+        var draft = create();
+        UUID hero = uuid(draft, "heroId");
+        draft = complete(hero, id(draft), draft);
+        send(post(path(hero, id(draft)) + "/publish"), Map.of("expectedVersion", draft.get("version")), 200);
+        UUID draftOnly = uuid(send(post(ROOT + "/admin/heroes"), Map.of("code", "airi", "initialLocale", "vi-VN",
+                "name", "Airi", "rulesetId", ruleset, "releaseId", releaseId(variant)), 201), "heroId");
+        assertThat(heroNames()).singleElement()
+                .satisfies(entry -> assertThat(entry).containsEntry("heroId", hero.toString()));
+
+        var settings = send(get(ROOT + "/admin/reference-settings"), null, 200);
+        send(put(ROOT + "/admin/reference-settings"), Map.of("expectedVersion", settings.get("version"), "settings",
+                Map.of("schemaVersion", 1, "autoRecognize", true, "fallbackLocale", "vi-VN", "entities", List.of(
+                        Map.of("id", hero.toString(), "kind", "hero", "translations", List.of(
+                                Map.of("locale", "zh-TW", "name", "納克羅斯", "aliases", List.of(), "description", ""),
+                                Map.of("locale", "vi-VN", "name", "Outdated name", "aliases", List.of("Nak"),
+                                        "description", ""))),
+                        Map.of("id", draftOnly.toString(), "kind", "hero", "translations", List.of(
+                                Map.of("locale", "zh-TW", "name", "Hidden", "aliases", List.of(), "description",
+                                        "")))))),
+                200);
+
+        // The profile's own name stays, a stored entry adds its aliases there, and a draft hero is not told of.
+        assertThat(heroNames()).singleElement().satisfies(entry -> {
+            assertThat((List<Map<String, Object>>) entry.get("names")).extracting(name -> name.get("locale"))
+                    .containsExactly("vi-VN", "zh-TW");
+            assertThat((List<Map<String, Object>>) entry.get("names")).first()
+                    .satisfies(name -> assertThat(name).doesNotContainEntry("name", "Outdated name")
+                            .containsEntry("aliases", List.of("Nak")));
+            assertThat((List<Map<String, Object>>) entry.get("names")).last()
+                    .satisfies(name -> assertThat(name).containsEntry("name", "納克羅斯"));
+        });
+        send(get(ROOT + "/hero-names").param("locale", "vi-VN"), null, 400);
+    }
+
+    private List<Map<String, Object>> heroNames() throws Exception {
+        return (List<Map<String, Object>>) send(get(ROOT + "/hero-names"), null, 200).get("heroes");
+    }
+
+    @Test
     void heroShopAppliesWithoutADraftAndKeepsUnreviewedEntriesOffThePublicSite() throws Exception {
         var draft = create();
         UUID hero = uuid(draft, "heroId");
@@ -1976,6 +2016,27 @@ class DomainCoreIntegrationTest {
         send(delete(admin + "/prices/2020-07-10"), null, 204);
         send(delete(admin + "/prices/2020-07-10"), null, 404);
         assertThat((List<?>) send(get(admin), null, 200).get("priceHistory")).hasSize(3);
+
+        // Another market's price stands beside this one and never fills in for it (ADR-072).
+        send(put(admin).param("region", "TW"),
+                Map.of("availability", "ON_SALE", "goldPrice", 20888, "voucherPrice", 590,
+                        "sourceUrl", "https://moba.garena.tw/news/show/5500"),
+                200);
+        send(put(admin).param("region", "TH"), Map.of("availability", "ON_SALE", "goldPrice", 1, "needsReview", true),
+                200);
+        assertThat((List<Map<String, Object>>) send(get(published), null, 200).get("otherMarkets")).singleElement()
+                .satisfies(entry -> {
+                    assertThat(entry).containsEntry("region", "TW");
+                    assertThat((Map<String, Object>) entry.get("price")).containsEntry("goldPrice", 20888)
+                            .containsEntry("sourceUrl", "https://moba.garena.tw/news/show/5500");
+                });
+        assertThat((List<?>) send(get(admin), null, 200).get("otherMarkets")).hasSize(2);
+        var elsewhere = send(get(published).param("region", "ID"), null, 200);
+        assertThat(elsewhere.get("price")).isNull();
+        assertThat((List<?>) elsewhere.get("otherMarkets")).hasSize(2);
+        assertThat(send(put(admin).param("region", "ID"), Map.of("availability", "NOT_RELEASED", "goldPrice", 1), 200))
+                .doesNotContainEntry("goldPrice", 1);
+        send(put(admin), Map.of("availability", "ON_SALE", "sourceUrl", "javascript:alert(1)"), 400);
 
         send(put(admin), Map.of("availability", "SOMETIMES"), 422);
         send(put(admin + "/skins/no-such-skin"), Map.of("method", "EVENT"), 404);

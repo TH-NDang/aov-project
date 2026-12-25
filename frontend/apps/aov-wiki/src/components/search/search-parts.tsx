@@ -1,4 +1,4 @@
-import { EntityReferenceArtwork } from "@aov/ui/components/entity-rich-text"
+import { EntityReferenceArtwork } from "@aov/ui/components/entity-reference-icon"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { GearFrame, type GearKind } from "@aov/ui/components/gear-frame"
 import { SkinRankPlate } from "@aov/ui/components/skin-tier-marks"

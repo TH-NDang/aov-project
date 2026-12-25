@@ -10,6 +10,7 @@ import {
   playerLines,
   sideFigures,
   sortPlayers,
+  speaksFor,
 } from "../src/lib/end-stats.ts"
 import { feedOf, five, type TestGame } from "./fixtures/lineups.ts"
 
@@ -134,4 +135,12 @@ test("deaths put the players who died least first", () => {
 test("a team figure shows where either side knows it", () => {
   assert.deepEqual(sideFigures({ kills: 12, towers: 9 }, { kills: 4, dragons: 1 }), ["kills", "towers", "dragons"])
   assert.deepEqual(sideFigures(null, undefined), [])
+})
+
+test("a figure read in too few games does not speak for all of them", () => {
+  assert.equal(speaksFor(0, 1), false)
+  assert.equal(speaksFor(1, 9), true)
+  assert.equal(speaksFor(2, 12), false)
+  assert.equal(speaksFor(1, 905), false)
+  assert.equal(speaksFor(47, 905), true)
 })

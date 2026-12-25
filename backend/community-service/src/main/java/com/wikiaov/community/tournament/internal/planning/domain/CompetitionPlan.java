@@ -326,6 +326,12 @@ public record CompetitionPlan(
                 berths);
     }
 
+    /** Who runs the competition and where its clock is, with these stages and matches and nothing else of the plan. */
+    public CompetitionPlan listed(List<Stage> stages, List<Match> matches) {
+        return new CompetitionPlan(circuit, organizer, organizerPageId, timezone, prizePool, currency, "", "", null,
+                null, stages, null, matches, circuitPageId, null);
+    }
+
     /** The entrants that play a stage, in entry order. */
     public List<Entry> playing(Stage stage) {
         return entrants.stream().filter(entry -> entry.plays() && stage.includes(entry.teamId())).toList();

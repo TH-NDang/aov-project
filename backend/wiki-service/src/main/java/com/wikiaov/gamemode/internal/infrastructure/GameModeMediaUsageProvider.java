@@ -44,7 +44,6 @@ public class GameModeMediaUsageProvider implements MediaUsageProvider {
         catalog.allUsages().forEach((id, list) -> usages.computeIfAbsent(id, key -> new ArrayList<>()).addAll(list));
         guides.allUsages().forEach((id, list) -> usages.computeIfAbsent(id, key -> new ArrayList<>()).addAll(list));
         maps.allUsages().forEach((id, list) -> usages.computeIfAbsent(id, key -> new ArrayList<>()).addAll(list));
-        usages.replaceAll((id, list) -> list.stream().map(usage -> usage.named(null, null)).toList());
         return usages;
     }
 }

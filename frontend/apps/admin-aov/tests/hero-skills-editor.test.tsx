@@ -258,7 +258,7 @@ test("focused skill editing preserves forms, effects and translations while addi
     )
     assert.equal(referenceInputValue(tagInput), "Đẩy lùi")
     await act(async () => button("Xong").click())
-    assert.equal(document.querySelector('input[aria-label="Tải ảnh mới"]'), null, "The image picker opens on demand")
+    assert.equal(document.querySelector('input[aria-label="Tệp ảnh"]'), null, "The image picker opens on demand")
     await act(async () => button("Lưu phần này").click())
     assert.equal(saved?.skills[1].translations[1].description, "Updated English description")
     const expectedEffects = structuredClone(original.skills[1].effects)
@@ -273,18 +273,18 @@ test("focused skill editing preserves forms, effects and translations while addi
     await act(async () => imageTrigger.click())
     const imageSheet = document.querySelector<HTMLElement>('[role="dialog"]')!
     assert.match(imageSheet.textContent!, /Fox skill/)
-    assert.equal(button("Tải ảnh mới").disabled, true, "Uploading still requires image credit")
-    assert.ok(imageSheet.querySelector('input[aria-label="Tải ảnh mới"]'), "Selected skill supports direct upload")
-    await act(async () => button("Chọn từ kho ảnh").click())
+    await act(async () => button("Chọn từ kho").click())
     await waitFor(() => !!document.querySelector('[aria-label="Chọn ảnh skill-icon"]'))
+    await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="Chọn ảnh skill-icon"]')!.click())
+    assert.equal(current.skills[1].iconAssetId, "skill-icon")
+    await act(async () => button("Tải ảnh mới").click())
+    assert.equal(button("Chọn tệp").disabled, true, "Uploading still requires image credit")
     const downloadUrl = [...imageSheet.querySelectorAll("label")]
-      .find((label) => label.textContent?.trim() === "Liên kết tệp ảnh để tải")!
+      .find((label) => label.textContent?.trim() === "Hoặc liên kết tới tệp ảnh")!
       .querySelector("input")!
     await type(downloadUrl, "unfinished-url")
     assert.equal(downloadUrl.validity.typeMismatch, true)
     assert.equal(button("Lưu phần này").form!.checkValidity(), true)
-    await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="Chọn ảnh skill-icon"]')!.click())
-    assert.equal(current.skills[1].iconAssetId, "skill-icon")
     // New uploads must name their owner first.
     const ownerField = [...imageSheet.querySelectorAll("label")]
       .find((label) => label.textContent?.trim() === "Chủ sở hữu / tên cần ghi công")!
@@ -296,7 +296,7 @@ test("focused skill editing preserves forms, effects and translations while addi
       )
       ownerField.dispatchEvent(new dom.window.Event("input", { bubbles: true }))
     })
-    const fileInput = imageSheet.querySelector<HTMLInputElement>('input[aria-label="Tải ảnh mới"]')!
+    const fileInput = imageSheet.querySelector<HTMLInputElement>('input[aria-label="Tệp ảnh"]')!
     await act(async () => {
       Object.defineProperty(fileInput, "files", {
         configurable: true,
@@ -305,7 +305,8 @@ test("focused skill editing preserves forms, effects and translations while addi
       fileInput.dispatchEvent(new dom.window.Event("change", { bubbles: true }))
     })
     await waitFor(() => !!finishUpload)
-    assert.equal(uploadStates.at(-1), true)
+    // The request leaves a moment before the page hears that it is running.
+    await waitFor(() => uploadStates.at(-1) === true)
     const closeImage = imageSheet.querySelector<HTMLButtonElement>('[aria-label="Đóng chỉnh sửa ảnh"]')!
     assert.equal(closeImage.disabled, true)
     const firstSkill = document.querySelector<HTMLButtonElement>('[aria-label="Chọn kỹ năng"] button')!

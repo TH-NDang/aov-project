@@ -5,11 +5,16 @@
   gap: 16px;
   font-variant-numeric: tabular-nums;
 }
+/* What the games count, four in a row; after what the end screens tell, where they were read. */
 .pn-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
+}
+/* Kills, deaths and assists are short, and the KDA says how they make it. */
+.pn-tiles[data-count="8"] {
+  grid-template-columns: repeat(3, minmax(0, 0.8fr)) minmax(max-content, 1.5fr) repeat(4, minmax(0, 1fr));
 }
 .pn-tiles > div {
   display: grid;
@@ -31,24 +36,86 @@
   font-weight: 700;
   line-height: 28px;
 }
-@media (max-width: 599.98px) {
-  .pn-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* The same words stand in small letters under the numbers of the overview. */
+.pn-tiles dt::first-letter {
+  text-transform: uppercase;
+}
+.pn-tiles > div > .pn-level {
+  font-size: 12px;
+  line-height: 16px;
+}
+.pn-tiles small {
+  margin-left: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pn-tiles > :is([data-tile="dealt"], [data-tile="taken"]) {
+  grid-column: span 2;
+}
+/* With the damage, what the end screens tell fills one line and what the games count the next. */
+@media (min-width: 900px) {
+  .pn-tiles[data-count="10"] {
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+  }
+  .pn-tiles[data-count="10"] > div {
+    grid-column: span 6;
+  }
+  .pn-tiles[data-count="10"] > :nth-child(-n + 6) {
+    grid-column: span 5;
+  }
+  .pn-tiles[data-count="10"] > :nth-child(-n + 3) {
+    grid-column: span 3;
   }
 }
-.pn-score i {
-  margin: 0 2px;
-  color: var(--hub-muted);
-  font-style: normal;
-  font-weight: 400;
+@media (max-width: 899.98px) {
+  .pn-tiles[data-count="8"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599.98px) {
+  .pn-tiles,
+  .pn-tiles[data-count="8"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .pn-tiles > div:nth-child(n) {
+    grid-column: span 3;
+  }
+  .pn-tiles > div:is([data-tile="kills"], [data-tile="deaths"], [data-tile="assists"]):nth-child(n) {
+    grid-column: span 2;
+  }
+  /* A line of its own, with room for how it is worked out beside its number. */
+  .pn-tiles > div[data-tile="kda"]:nth-child(n) {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .pn-tiles > [data-tile="kda"] > .pn-level {
+    grid-column: 1 / -1;
+  }
 }
 .pn-lists {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
   gap: 16px 28px;
 }
+.pn-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+/* Over the column it names, which the damage stands after where that was read. */
+.pn-head > span {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.pn-head > [data-dealt] {
+  padding-right: 86px;
+}
 .pn-lists h3 {
-  margin: 0 0 4px;
+  margin: 0;
   color: var(--hub-text);
   font-size: 15px;
   font-weight: 700;
@@ -59,12 +126,12 @@
   padding: 0;
   list-style: none;
 }
-/* A line: what it is about, then three figures each with the words under it. */
+/* A line: what it is about, then its figures each with the words under it: the games, and what end screens tell. */
 .pn-line {
   --stream-image-size: 32px;
   --stream-image-radius: var(--aov-radius-control);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 76px 104px 76px;
+  grid-template-columns: minmax(0, 1fr) 76px;
   align-items: center;
   gap: 10px;
   min-height: 52px;
@@ -73,6 +140,15 @@
   color: var(--hub-text);
   font-size: 14px;
   line-height: 20px;
+}
+.pn-line[data-kda] {
+  grid-template-columns: minmax(0, 1fr) 76px 104px;
+}
+.pn-line[data-dealt] {
+  grid-template-columns: minmax(0, 1fr) 76px 76px;
+}
+.pn-line[data-kda][data-dealt] {
+  grid-template-columns: minmax(0, 1fr) 76px 104px 76px;
 }
 .pn-line-head {
   display: inline-flex;
@@ -105,10 +181,14 @@
   line-height: 16px;
 }
 @media (max-width: 479.98px) {
-  .pn-line {
+  .pn-line[data-kda],
+  .pn-line[data-kda][data-dealt] {
     grid-template-columns: minmax(0, 1fr) 64px 104px;
   }
-  .pn-line > span.pn-line-dealt {
+  .pn-line[data-kda] > span.pn-line-dealt {
     display: none;
+  }
+  .pn-head > [data-dealt] {
+    padding-right: 0;
   }
 }

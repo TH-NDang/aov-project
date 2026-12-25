@@ -1,0 +1,92 @@
+/* The games already won, a line each: the chance the game began at, then who took it and whether that was foreseen. */
+.tn-calls {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 4px;
+}
+.tn-calls-label {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  gap: 16px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+/* The tick of the bars below, told. */
+.tn-calls-label > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tn-calls-label > span::before {
+  width: 2px;
+  height: 14px;
+  background: var(--hub-text);
+  content: "";
+}
+.tn-calls > ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-calls li {
+  display: grid;
+  grid-template-columns: 56px 40px minmax(0, 1fr) 40px minmax(168px, auto);
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-calls li + li {
+  border-top: 1px solid var(--hub-border);
+}
+.tn-calls-number {
+  color: var(--hub-text-soft);
+  font-weight: 600;
+}
+.tn-calls-share {
+  font-variant-numeric: tabular-nums;
+}
+.tn-calls-share:first-of-type {
+  text-align: right;
+}
+.tn-calls-share[data-ahead] {
+  color: var(--hub-text);
+  font-weight: 700;
+}
+.tn-calls-end {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tn-calls-end > b {
+  color: var(--hub-text-soft);
+  font-weight: 600;
+}
+.tn-calls-end > em {
+  font-style: normal;
+}
+.tn-calls-end[data-right] > em {
+  color: var(--result-won);
+  font-weight: 600;
+}
+@media (max-width: 899.98px) {
+  .tn-calls li {
+    grid-template-columns: 44px 34px minmax(0, 1fr) 34px 74px;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .tn-calls-end {
+    display: grid;
+    justify-items: end;
+    gap: 0;
+  }
+}
