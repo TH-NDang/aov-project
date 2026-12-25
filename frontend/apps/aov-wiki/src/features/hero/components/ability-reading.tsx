@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { SkillStateToggle } from "@aov/ui/components/skill-kit"
+import { SkillText } from "@aov/ui/components/skill-text"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { skillCooldownRange, skillCooldownRanks, skillFormName } from "@aov/ui/lib/skill-kit"
 import { skillSlot } from "@aov/ui/lib/skill-rank-values"
@@ -153,7 +154,7 @@ export function AbilityReading({
           />
           <SkillSummary summary={shown.summary} locale={locale} render={rich} labelDescription={!!shown.description} />
           {shown.description ? (
-            <div className="wiki-skill-prose">{rich(shown.description)}</div>
+            <SkillText className="wiki-skill-prose" text={shown.description} kind={shown.kind} rich={rich} />
           ) : (
             <p>{text("Chưa có mô tả được công bố.", "No description has been published.")}</p>
           )}
