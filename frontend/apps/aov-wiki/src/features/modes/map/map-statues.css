@@ -109,8 +109,8 @@
   }
 }
 /* In a bush where the enemy has nobody. */
-.wiki-map-statue[data-cover="hidden"] :is(i, span) {
-  opacity: 0.5;
+.wiki-map-statue[data-cover="hidden"] > :is(i, span) {
+  opacity: 0.6;
 }
 @media (prefers-reduced-motion: reduce) {
   .wiki-map-statue[data-cover="seen"] > i::after {
