@@ -53,6 +53,10 @@ export function useTypedTexts(coverage: TranslationCoverage | undefined) {
       }),
     [],
   )
+  const fill = (texts: readonly TypedText[]) =>
+    setTyped(
+      (now) => new Map([...now, ...texts.map((text) => [textKey(text.entry, text.locale, text.field), text] as const)]),
+    )
   const take = (texts: readonly TypedText[]) =>
     setTyped((now) => {
       const next = new Map(now)
@@ -113,6 +117,7 @@ export function useTypedTexts(coverage: TranslationCoverage | undefined) {
     waiting,
     progress,
     type,
+    fill,
     drop,
     save: () => ready.length && !save.isPending && save.mutate(ready),
     saving: save.isPending,

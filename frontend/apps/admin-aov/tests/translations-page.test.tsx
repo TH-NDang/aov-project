@@ -200,3 +200,35 @@ test("what is typed for one language stays while another one is looked at", asyn
   await choose(language, "en-US")
   assert.equal(boxes()[0]!.value, "White Kimono")
 })
+
+const choosing = (file: object) =>
+  act(async () => {
+    const input = document.querySelector<HTMLInputElement>('input[aria-label="Tệp bản dịch"]')!
+    const files = [new File([JSON.stringify(file)], "ban-dich.json", { type: "application/json" })]
+    Object.defineProperty(input, "files", { configurable: true, value: files })
+    input.dispatchEvent(new window.Event("change", { bubbles: true }))
+  })
+
+test("a file fills the boxes of its language and is saved like typed text", async () => {
+  await open("/translations?area=HERO_SKIN")
+
+  await choosing({
+    locale: "th-TH",
+    entries: [
+      {
+        area: "HERO_SKIN",
+        code: "airi",
+        part: "white",
+        texts: { name: { source: "Bạch Kiemono", text: "กิโมโนขาว" } },
+      },
+      { area: "HERO_SKIN", code: "airi", part: "bride", texts: { name: { source: "Cô dâu cũ", text: "เจ้าสาว" } } },
+    ],
+  })
+
+  await waitFor(() => status() === "1 bản dịch chưa lưu")
+  assert.equal(document.querySelector<HTMLSelectElement>('select[aria-label="Dịch sang"]')!.value, "th-TH")
+  assert.deepEqual(
+    boxes().map(({ value }) => value),
+    ["กิโมโนขาว", "", ""],
+  )
+})
