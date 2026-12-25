@@ -72,7 +72,6 @@ function ResultRow({
         className={`wiki-search-${look}`}
         data-retired={entry.retired || undefined}
         to={entry.to}
-        state={entry.state}
         replace={replace}
         tabIndex={-1}
         onClick={() => onPick(entry)}
