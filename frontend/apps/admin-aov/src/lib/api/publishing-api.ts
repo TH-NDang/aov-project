@@ -261,6 +261,8 @@ export type SkinFeatureKindCode =
 export interface SkinFeatureLine {
   kind?: SkinFeatureKindCode | null
   text: string
+  /** The words another market's game shows, when the Wiki translated the line itself; empty for the game's own words. */
+  translatedFrom?: string | null
 }
 /** The lines recorded for one skin in a market, none when the game shows no panel for it, with the version to send back. */
 export interface SkinFeatures {
