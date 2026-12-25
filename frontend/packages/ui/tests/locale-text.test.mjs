@@ -8,9 +8,8 @@ test("an English locale picks the English words", () => {
   assert.equal(localeText("en")("Đóng", "Close"), "Close")
 })
 
-test("every other locale reads Vietnamese, the product's language", () => {
+test("Vietnamese is the product's language, and what no locale reads", () => {
   assert.equal(localeText("vi-VN")("Đóng", "Close"), "Đóng")
-  assert.equal(localeText("th-TH")("Đóng", "Close"), "Đóng")
   assert.equal(localeText(undefined)("Đóng", "Close"), "Đóng")
 })
 

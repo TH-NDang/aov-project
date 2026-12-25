@@ -4,7 +4,7 @@ import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-ove
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { FeedHero } from "../../../lib/game-feed"
 import { useGlanceSheet } from "../../../lib/use-glance-sheet"
-import { CardArrow } from "./card-arrow"
+import { CardArrow } from "../../../components/card-arrow"
 import { HeroPeek } from "./hero-peek"
 import type { StatsData } from "./stats-data"
 import "./hero-glances.css"

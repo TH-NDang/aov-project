@@ -8,70 +8,103 @@
  * section words live in one place.
  */
 
-export type WikiLocale = "vi-VN" | "en-US"
+export type WikiLocale = "vi-VN" | "en-US" | "zh-TW" | "th-TH" | "id-ID"
 
-/** Each language of the Wiki and the prefix its addresses start with; the first is the default. */
-export const WIKI_LOCALES: readonly { locale: WikiLocale; prefix: string }[] = [
-  { locale: "vi-VN", prefix: "vi" },
-  { locale: "en-US", prefix: "en" },
+/** The languages addresses are written in, the ones with slugs of their own. */
+export type AddressLocale = "vi-VN" | "en-US"
+
+export interface WikiLanguage {
+  locale: WikiLocale
+  /** What its addresses start with. */
+  prefix: string
+  /** Its name in itself, so readers find their own whichever language the page is in. */
+  name: string
+  /** The language of links between the versions of a page (hreflang). */
+  hreflang: string
+  /**
+   * The language its section words and slugs are written in. Every language beyond Vietnamese and English reads the
+   * English addresses under its own prefix (ADR-084): slugs have no letters outside ASCII (ADR-039), and names in the
+   * Indonesian game are the English ones.
+   */
+  addresses: AddressLocale
+}
+
+/** Each language of the Wiki; the first is the default. */
+export const WIKI_LOCALES: readonly WikiLanguage[] = [
+  // vi-only: each language is named in its own language.
+  { locale: "vi-VN", prefix: "vi", name: "Tiếng Việt", hreflang: "vi", addresses: "vi-VN" },
+  { locale: "en-US", prefix: "en", name: "English", hreflang: "en", addresses: "en-US" },
+  { locale: "zh-TW", prefix: "zh-tw", name: "繁體中文", hreflang: "zh-Hant", addresses: "en-US" },
+  { locale: "th-TH", prefix: "th-th", name: "ไทย", hreflang: "th", addresses: "en-US" },
+  { locale: "id-ID", prefix: "id-id", name: "Bahasa Indonesia", hreflang: "id", addresses: "en-US" },
 ]
 
 export const DEFAULT_WIKI_LOCALE: WikiLocale = "vi-VN"
 
 export const isWikiLocale = (value: unknown): value is WikiLocale => WIKI_LOCALES.some((row) => row.locale === value)
 
-export const wikiPrefix = (locale: WikiLocale) => WIKI_LOCALES.find((row) => row.locale === locale)!.prefix
+const languageOf = (locale: WikiLocale) => WIKI_LOCALES.find((row) => row.locale === locale)!
+
+export const wikiPrefix = (locale: WikiLocale) => languageOf(locale).prefix
+
+/** The language the addresses of a language are written in, which is also the one whose slugs they carry. */
+export const addressLocale = (locale: WikiLocale) => languageOf(locale).addresses
+
+/** The language tag of a link to a page in a locale, such as `zh-Hant` for Taiwan's. */
+export const hreflangOf = (locale: string) =>
+  WIKI_LOCALES.find((row) => row.locale === locale)?.hreflang ?? locale.split("-")[0]!
 
 /** The Wiki language for a reader's language tag: the same one, one of the same language, else the default. */
 export function wikiLocaleOf(value: string | null | undefined): WikiLocale {
   if (isWikiLocale(value)) return value
   const language = value?.split("-")[0]?.toLowerCase()
-  return WIKI_LOCALES.find((row) => row.prefix === language)?.locale ?? DEFAULT_WIKI_LOCALE
+  return WIKI_LOCALES.find((row) => row.locale.split("-")[0] === language)?.locale ?? DEFAULT_WIKI_LOCALE
 }
 
-const words = (vietnamese: string, english: string): Record<WikiLocale, string> => ({
+/** A segment of an address in each language that writes its own. */
+const segment = (vietnamese: string, english: string): Record<AddressLocale, string> => ({
   "vi-VN": vietnamese,
   "en-US": english,
 })
 
 /** The first segment of an internal path, and how each language writes it. */
 const SECTION_WORDS = {
-  hero: words("tuong", "hero"),
-  skins: words("trang-phuc", "skins"),
-  "battle-pass": words("so-su-menh", "battle-pass"),
-  ranked: words("meta-tuong", "hero-meta"),
-  warehouse: words("kho", "armory"),
-  terms: words("thuat-ngu", "glossary"),
-  modes: words("che-do", "modes"),
-  map: words("ban-do", "map"),
-  settings: words("cai-dat", "settings"),
-  updates: words("cap-nhat", "updates"),
-  videos: words("video", "videos"),
-  "official-links": words("link-chinh-thuc", "official-links"),
-  contact: words("lien-he", "contact"),
-  account: words("tai-khoan", "account"),
+  hero: segment("tuong", "hero"),
+  skins: segment("trang-phuc", "skins"),
+  "battle-pass": segment("so-su-menh", "battle-pass"),
+  ranked: segment("meta-tuong", "hero-meta"),
+  warehouse: segment("kho", "armory"),
+  terms: segment("thuat-ngu", "glossary"),
+  modes: segment("che-do", "modes"),
+  map: segment("ban-do", "map"),
+  settings: segment("cai-dat", "settings"),
+  updates: segment("cap-nhat", "updates"),
+  videos: segment("video", "videos"),
+  "official-links": segment("link-chinh-thuc", "official-links"),
+  contact: segment("lien-he", "contact"),
+  account: segment("tai-khoan", "account"),
 } as const
 
 /** The armory's tabs, the segment after its section. */
 const WAREHOUSE_WORDS = {
-  items: words("trang-bi", "items"),
-  enchantments: words("phu-hieu", "enchantments"),
-  arcana: words("ngoc", "arcana"),
-  spells: words("phu-tro", "spells"),
-  builds: words("build", "builds"),
+  items: segment("trang-bi", "items"),
+  enchantments: segment("phu-hieu", "enchantments"),
+  arcana: segment("ngoc", "arcana"),
+  spells: segment("phu-tro", "spells"),
+  builds: segment("build", "builds"),
 } as const
 
 /** Pages of a section with a fixed name, written in each language like the section; entries keep their own words. */
-const PAGE_WORDS: Partial<Record<keyof typeof SECTION_WORDS, Record<string, Record<WikiLocale, string>>>> = {
+const PAGE_WORDS: Partial<Record<keyof typeof SECTION_WORDS, Record<string, Record<AddressLocale, string>>>> = {
   // The patches on the game's test server (ADR-052); a patch's own page is its date code.
-  updates: { "test-server": words("may-chu-thu-nghiem", "test-server") },
+  updates: { "test-server": segment("may-chu-thu-nghiem", "test-server") },
   // The topics of the settings page, which gathers the game's Settings menu by what the player wants to change.
   settings: {
-    controls: words("dieu-khien", "controls"),
-    "picture-network": words("hinh-anh-va-mang", "picture-and-network"),
-    privacy: words("rieng-tu", "privacy"),
+    controls: segment("dieu-khien", "controls"),
+    "picture-network": segment("hinh-anh-va-mang", "picture-and-network"),
+    privacy: segment("rieng-tu", "privacy"),
     // The reader's own set of settings, to send in one link (ADR-075).
-    set: words("bo-cai-dat", "setup"),
+    set: segment("bo-cai-dat", "setup"),
   },
 }
 
@@ -82,7 +115,7 @@ type WarehouseTab = keyof typeof WAREHOUSE_WORDS
 function pageOf(section: Section | undefined, word: string) {
   const pages = section && PAGE_WORDS[section]
   if (!pages) return undefined
-  return Object.keys(pages).find((page) => WIKI_LOCALES.some((row) => pages[page][row.locale] === word))
+  return Object.keys(pages).find((page) => WIKI_LOCALES.some((row) => pages[page]![row.addresses] === word))
 }
 
 /** The kinds of the slug index. */
@@ -170,10 +203,11 @@ export function wikiSlugLookup(entries: readonly WikiSlugEntry[]): WikiSlugLooku
       if (!index) return undefined
       // Slugs are unique per kind and language, and never equal another entry's code. A slug of another language can
       // equal one of this language, so this language goes first.
-      const others = WIKI_LOCALES.map((row) => row.locale).filter((other) => other !== locale)
+      const own = addressLocale(locale)
+      const others = WIKI_LOCALES.map((row) => row.locale).filter((other) => other !== own)
       return (
-        index.current.get(locale)?.get(segment) ??
-        index.retired.get(locale)?.get(segment) ??
+        index.current.get(own)?.get(segment) ??
+        index.retired.get(own)?.get(segment) ??
         index.identifiers.get(segment) ??
         others.map((other) => index.current.get(other)?.get(segment)).find(Boolean) ??
         others.map((other) => index.retired.get(other)?.get(segment)).find(Boolean)
@@ -201,8 +235,8 @@ function splitPath(path: string) {
 function sectionOf(word: string, locale: WikiLocale): Section | undefined {
   const sections = Object.keys(SECTION_WORDS) as Section[]
   return (
-    sections.find((section) => SECTION_WORDS[section][locale] === word) ??
-    sections.find((section) => WIKI_LOCALES.some((row) => SECTION_WORDS[section][row.locale] === word)) ??
+    sections.find((section) => SECTION_WORDS[section][addressLocale(locale)] === word) ??
+    sections.find((section) => WIKI_LOCALES.some((row) => SECTION_WORDS[section][row.addresses] === word)) ??
     sections.find((section) => section === word)
   )
 }
@@ -210,8 +244,8 @@ function sectionOf(word: string, locale: WikiLocale): Section | undefined {
 function tabOf(word: string, locale: WikiLocale): WarehouseTab | undefined {
   const tabs = Object.keys(WAREHOUSE_WORDS) as WarehouseTab[]
   return (
-    tabs.find((tab) => WAREHOUSE_WORDS[tab][locale] === word) ??
-    tabs.find((tab) => WIKI_LOCALES.some((row) => WAREHOUSE_WORDS[tab][row.locale] === word)) ??
+    tabs.find((tab) => WAREHOUSE_WORDS[tab][addressLocale(locale)] === word) ??
+    tabs.find((tab) => WIKI_LOCALES.some((row) => WAREHOUSE_WORDS[tab][row.addresses] === word)) ??
     tabs.find((tab) => tab === word)
   )
 }
@@ -262,19 +296,20 @@ export function localizeWikiPath(path: string, locale: WikiLocale, lookup: WikiS
   if (UNPREFIXED.test(pathname) || wikiAddressLocale(pathname)) return path
   const segments = pathname.split("/").slice(1)
   const prefix = `/${wikiPrefix(locale)}`
+  const own = addressLocale(locale)
   if (!segments[0]) return `${prefix}/${rest}`
   const section = segments[0] in SECTION_WORDS ? (segments[0] as Section) : undefined
   const out = [...segments]
-  if (section) out[0] = SECTION_WORDS[section][locale]
+  if (section) out[0] = SECTION_WORDS[section][own]
   if (section === "warehouse" && segments[1] && segments[1] in WAREHOUSE_WORDS)
-    out[1] = WAREHOUSE_WORDS[segments[1] as WarehouseTab][locale]
+    out[1] = WAREHOUSE_WORDS[segments[1] as WarehouseTab][own]
   const page = section && segments[1] ? PAGE_WORDS[section]?.[segments[1]] : undefined
-  if (page) out[1] = page[locale]
+  if (page) out[1] = page[own]
   const slot = subjectSlot(section, segments[1])
   const segment = slot && segments[slot.at]
   if (slot && segment) {
     const entry = lookup.find(slot.kind, decode(segment), locale)
-    const slug = entry && (entry.slugs[locale] ?? entry.code)
+    const slug = entry && (entry.slugs[own] ?? entry.code)
     if (slug) out[slot.at] = encodeURIComponent(slug)
   }
   return `${prefix}/${out.join("/")}${rest}`

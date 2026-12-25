@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { BuildFitNotes } from "@aov/ui/components/build-fit-notes"
 import { buildFitWarnings } from "@aov/ui/lib/build-fit"
-import { isEnglishLocale } from "@aov/ui/lib/locale-text"
 import { warehouseName } from "@aov/ui/lib/warehouse-content"
 import { useWikiContext } from "../../../context/wiki-context"
 import type { BuildQuery } from "../../../lib/build-address"
@@ -44,7 +43,7 @@ export function BuildFit({
     <BuildFitNotes
       className="wiki-build-fit"
       warnings={warnings}
-      english={isEnglishLocale(locale)}
+      locale={locale}
       names={{
         hero: hero?.name ?? "",
         item: (code) => name(catalog.item.get(code), code),

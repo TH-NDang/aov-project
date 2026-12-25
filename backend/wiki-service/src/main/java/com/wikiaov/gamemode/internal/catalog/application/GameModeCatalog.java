@@ -340,6 +340,13 @@ public class GameModeCatalog {
                         .add(new MediaUsage("GAMEMODE", "GAME_MODE", revision.getModeId(), revision.getId(), "ART",
                                 scope).named(content.name(), null));
             }
+            for (var rule : content.rules()) {
+                if (rule.imageAssetId() != null) {
+                    usages.computeIfAbsent(rule.imageAssetId(), key -> new ArrayList<>())
+                            .add(new MediaUsage("GAMEMODE", "GAME_MODE", revision.getModeId(), revision.getId(),
+                                    "RULE_IMAGE", scope).named(content.name(), rule.title()));
+                }
+            }
             for (var item : content.specialItems()) {
                 if (item.iconAssetId() != null) {
                     usages.computeIfAbsent(item.iconAssetId(), key -> new ArrayList<>())
@@ -372,6 +379,11 @@ public class GameModeCatalog {
         if (content.artAssetId() != null) {
             expected.put(content.artAssetId(), GameModeImages.MODE_ART);
         }
+        content.rules().forEach(rule -> {
+            if (rule.imageAssetId() != null) {
+                expected.put(rule.imageAssetId(), GameModeImages.MODE_ART);
+            }
+        });
         content.specialItems().forEach(item -> {
             if (item.iconAssetId() != null) {
                 expected.put(item.iconAssetId(), GameModeImages.ICONS);

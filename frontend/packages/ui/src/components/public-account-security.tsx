@@ -24,7 +24,7 @@ import {
   type SessionList,
 } from "../lib/account-security"
 import { LocalTime } from "./local-time"
-import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
+import { localeText } from "@aov/ui/lib/locale-text"
 import "./public-account-security.css"
 import { MetaFacts } from "./meta-facts"
 
@@ -188,7 +188,7 @@ function Section({ icon, title, children }: { icon: ReactNode; title: string; ch
 function relative(value: string | null, locale: string) {
   if (!value) return null
   const seconds = Math.round((new Date(value).getTime() - Date.now()) / 1000)
-  const format = new Intl.RelativeTimeFormat(isEnglishLocale(locale) ? "en" : "vi", { numeric: "auto" })
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
   const units: [Intl.RelativeTimeFormatUnit, number][] = [
     ["day", 86400],
     ["hour", 3600],

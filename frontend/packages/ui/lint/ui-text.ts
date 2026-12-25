@@ -138,7 +138,7 @@ function isNotShown(node: ts.Node) {
 }
 
 /** Whether a `// vi-only: …` comment stands before the string's statement, or before any node that holds it. */
-function markedViOnly(node: ts.Node, text: string) {
+export function markedViOnly(node: ts.Node, text: string) {
   for (let current: ts.Node | undefined = node; current && !ts.isSourceFile(current); current = current.parent) {
     const comments = [
       ...(ts.getLeadingCommentRanges(text, current.getFullStart()) ?? []),

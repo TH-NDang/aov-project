@@ -8,7 +8,7 @@ import {
   useTimeZoneSaveFailed,
   utcOffsetLabel,
 } from "../lib/time-zone"
-import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
+import { localeText } from "@aov/ui/lib/locale-text"
 
 const FOLLOW_DEVICE = "device"
 const deviceLabel = (locale: string) =>
@@ -30,8 +30,8 @@ export function PublicTimeZoneSelect({
 }) {
   const choice = useTimeZoneChoice()
   const failed = useTimeZoneSaveFailed()
-  const english = isEnglishLocale(locale)
-  const title = english ? "Time zone" : "Múi giờ"
+  const text = localeText(locale)
+  const title = text("Múi giờ", "Time zone")
   const known = COMMON_TIME_ZONES.some((option) => option.value === choice)
   return (
     <>
@@ -61,9 +61,7 @@ export function PublicTimeZoneSelect({
       </Select>
       {failed && (
         <p className="public-account-error public-time-zone-error" role="alert">
-          {english
-            ? "Could not save to your account. Please try again."
-            : "Chưa lưu được vào tài khoản. Vui lòng thử lại."}
+          {text("Chưa lưu được vào tài khoản. Vui lòng thử lại.", "Could not save to your account. Please try again.")}
         </p>
       )}
     </>

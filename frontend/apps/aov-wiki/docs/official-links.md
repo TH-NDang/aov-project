@@ -1,8 +1,9 @@
 # Trang Link chính thức
 
 `/official-links` (`/vi/link-chinh-thuc`, `/en/official-links`) liệt kê các trang chính thức của game ở Việt Nam, Thái Lan,
-Đài Loan và Indonesia, xếp theo việc người đọc cần làm. Trang chỉ mở từ chân trang, không có trong mục lục (chủ dự án,
-23/12/2026).
+Đài Loan và Indonesia, xếp theo việc người đọc cần làm. Trang là một mục của Wiki, nhóm Tham khảo, dấu con dấu sáp
+`wax-seal` (chủ dự án, 24/12/2026; trước đó chỉ mở từ chân trang): có ở sidebar, mục lục của điện thoại, trang chủ và ô tìm
+kiếm (gõ "giftcode", "nạp quân huy", "fanpage"… cũng ra). Chân trang không nhắc lại mục lục nên không còn link này.
 
 ## Danh sách link
 
@@ -53,8 +54,10 @@ Những trang đã xem và không đưa vào (23 và 24/12/2026):
   dùng thị trường người đọc đang xem, rồi tới Việt Nam. Địa chỉ chuẩn cho máy tìm kiếm luôn là trang không có khu vực.
 - Tên miền gốc được viết sáng, phần còn lại mờ (`site-address.ts`), như thanh địa chỉ của trình duyệt, vì đó là chỗ phân
   biệt trang thật với trang giả. Với mạng xã hội thì tên tài khoản được viết sáng.
-- Máy tính: bốn ô việc chính, các tài khoản mạng xã hội theo đúng bốn cột đó, rồi ba danh sách để đọc. Điện thoại: hai nút cửa hàng, các
-  việc còn lại là một nhóm dòng bấm được, mạng xã hội là hàng nút biểu tượng.
+- Máy tính: bốn ô việc chính xếp hai cột, mỗi trang là một thanh ghi tên và đủ tên miền, không bao giờ cắt bớt tên miền; hai
+  cửa hàng ứng dụng đứng cạnh nhau khi ô đủ rộng. Dưới đó là tài khoản mạng xã hội ba cột (hai cột khi cửa sổ hẹp), rồi ba danh sách để đọc. Điện
+  thoại: header ghi tên trang, dòng nhắc kèm nút chia sẻ, hai nút cửa hàng, các việc còn lại là một nhóm dòng bấm được, mạng
+  xã hội là hàng nút biểu tượng.
 - Ghi chú "Tải từ Việt Nam" nằm ngay dưới các việc chính (điện thoại: ngay dưới hai nút cửa hàng), viền nét đứt và không
   có nền để không lẫn với trang chính thức. Khu vực Việt Nam không có ghi chú này.
 - Ngày cạnh dấu ✓ là ngày gần nhất trang đó còn mở được; ô có nhiều link ghi ngày cũ nhất trong nhóm.

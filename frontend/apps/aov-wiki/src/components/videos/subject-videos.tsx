@@ -318,6 +318,8 @@ export function useSkinVideos(skin: { heroId: string; skinKey: string } | null) 
   )
   const current = skin ? `${skin.heroId}:${skin.skinKey}` : ""
   const [choice, setChoice] = useState<{ skin: string; video: string } | null>(null)
+  // Moving to another skin drops the choice, so coming back to this one shows its picture again.
+  if (choice && choice.skin !== current) setChoice(null)
   const playing = choice?.skin === current ? (videos.find((video) => video.id === choice.video) ?? null) : null
   const { next } = neighbours(videos.filter(canPlayHere), playing?.id)
   return {

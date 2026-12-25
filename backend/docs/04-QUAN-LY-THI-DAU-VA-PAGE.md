@@ -2012,7 +2012,8 @@ Hạng của một giải đã công bố là kết quả của điểm, chấm 
   (`/tournaments/tiers`).
 - **Admin**: tab Thiết lập có dòng "Hạng giải" mở bảng điểm, số liệu còn thiếu (video, tiền thưởng, luật cấm chọn) kèm nút tới
   chỗ ghi, và chỗ ghim. Form sửa giải không còn ô phân hạng; form tạo giải chọn
-  hạng dự kiến. **Stream**: bấm vào hạng ở đầu trang giải để xem giải được điểm nhờ đâu, mất điểm vì đâu.
+  hạng dự kiến. **Stream**: rê chuột vào icon hạng, ở đầu trang giải hay trong danh sách, để xem
+  giải được điểm nhờ đâu, mất điểm vì đâu; trên điện thoại bấm vào hạng ở đầu trang giải.
 
 ## Khu vực đội và suất dự giải quốc tế (06/12/2026, ADR-051)
 

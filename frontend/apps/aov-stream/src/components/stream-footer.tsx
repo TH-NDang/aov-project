@@ -17,7 +17,7 @@ export function StreamFooter() {
       <BackToTop />
       <div className="hub-footer-about">
         <span className="public-app-theme" data-product="stream">
-          <PublicAppWordmark product="Stream" />
+          <PublicAppWordmark product="stream" />
         </span>
         <p>
           {text(

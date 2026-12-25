@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { SKIN_RANK_LETTERS, SkinRankPlate, SkinThemeMedal, type SkinRankKey } from "@aov/ui/components/skin-tier-marks"
-import { useWikiText } from "../../context/wiki-context"
-import { releaseSectionName } from "../../components/release-names"
-import { firstSectionOf, NO_RELEASE, releaseYears, sectionYear } from "../../lib/skin-release"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { firstSectionOf, NO_RELEASE, releaseSectionName, releaseYears, sectionYear } from "../../lib/skin-release"
 import { NO_PASS_LEVEL, sectionKeys, type SkinView } from "../../lib/skin-sections"
 import "./skin-jump.css"
 import { WikiTip } from "../../components/wiki-tip"
@@ -13,8 +12,8 @@ type Text = ReturnType<typeof useWikiText>
 export type SectionMode = "letter" | "tier" | "release" | "pass-level"
 
 /** What a section is called: its rank, "no rank", its month, its pass level, or its letter. */
-function sectionName(key: string, mode: SectionMode, text: Text) {
-  if (mode === "release") return releaseSectionName(key, text)
+function sectionName(key: string, mode: SectionMode, text: Text, locale: string) {
+  if (mode === "release") return releaseSectionName(key, text, locale)
   if (mode === "pass-level")
     return key === NO_PASS_LEVEL ? text("Chưa rõ cấp", "Level unknown") : text(`Cấp ${key}`, `Level ${key}`)
   if (mode === "tier" && key !== "none") {
@@ -76,7 +75,8 @@ export function SkinSectionHead({
   unit: "skins" | "heroes"
 }) {
   const text = useWikiText()
-  const name = sectionName(sectionKey, mode, text)
+  const { locale } = useWikiContext()
+  const name = sectionName(sectionKey, mode, text, locale)
   const amount =
     unit === "heroes"
       ? text(`${count} tướng`, `${count} ${count === 1 ? "hero" : "heroes"}`)
@@ -173,6 +173,7 @@ export function SkinJumpStrip({
   onJump: (key: string) => void
 }) {
   const text = useWikiText()
+  const { locale } = useWikiContext()
   const strip = useRef<HTMLElement>(null)
   const tiers = view === "tier"
   const years = view === "release"
@@ -207,9 +208,9 @@ export function SkinJumpStrip({
         const has = count > 0
         const name = years
           ? key === NO_RELEASE
-            ? releaseSectionName(key, text)
+            ? releaseSectionName(key, text, locale)
             : text(`Năm ${key}`, `${key}`)
-          : sectionName(key, tiers ? "tier" : "letter", text)
+          : sectionName(key, tiers ? "tier" : "letter", text, locale)
         return (
           <WikiTip key={key} title={name} line={has ? text(`${count} trang phục`, `${count} skins`) : undefined}>
             <button

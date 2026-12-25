@@ -261,7 +261,7 @@ class WarehouseSlugsIntegrationTest {
                 List.of("vi-VN", "khien-aegis", true));
         assertThat(indexed("item")).isEmpty();
 
-        warehouse.openAt(later, 2);
+        warehouse.openAt(later, WarehouseFixture.LATER_ORDINAL);
 
         assertThat(indexed("item")).singleElement().satisfies(entry -> assertThat(entry).containsEntry("slugs",
                 Map.of("en-US", "aegis-shield", "vi-VN", "khien-aegis")));

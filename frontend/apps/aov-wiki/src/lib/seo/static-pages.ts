@@ -1,18 +1,18 @@
 import { formLabelRole, formerFormKeys, heroFormPath } from "../hero-forms.ts"
 import type { HeroRole } from "../hero-classifications.ts"
+import type { OtherHeroNames } from "../hero-names.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { buildPath } from "../build-address.ts"
 import { absoluteUrl, headTags } from "./head-tags.ts"
 import { localizedPageMeta } from "./localized-meta.ts"
 import {
   contactMeta,
-  DEFAULT_IMAGE,
+  isDefaultImage,
   heroMeta,
   heroPositionLabels,
   heroRoleLabels,
   homeMeta,
   modeMeta,
-  officialLinksMeta,
   patchMeta,
   plainText,
   sectionMeta,
@@ -34,7 +34,9 @@ import {
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import { localeText, marketName } from "@aov/ui/lib/locale-text"
 import {
+  addressLocale,
   DEFAULT_WIKI_LOCALE,
+  hreflangOf,
   localizeWikiPath,
   wikiPathSubject,
   withWikiPathSubject,
@@ -178,6 +180,19 @@ const list = (rows: readonly string[]) =>
 const paragraph = (text: string | null | undefined) => (text ? `<p>${escapeHtml(text)}</p>` : "")
 /** A linked name with what follows it in a list, when there is something. */
 const described = (label: string, text: string | null | undefined) => (text ? `${label}: ${escapeHtml(text)}` : label)
+
+/** What else a hero is called, each name in a market's own language marked as such. */
+function otherNamesLine(names: OtherHeroNames | undefined, locale: string) {
+  if (!names) return ""
+  const known = names.known.length
+    ? [`${localeText(locale)("Tên gọi khác", "Also called")}: ${escapeHtml(names.known.join(", "))}`]
+    : []
+  const elsewhere = names.elsewhere.map(
+    (other) =>
+      `${escapeHtml(marketName(other.market, locale))}: <span lang="${escapeHtml(other.locale)}">${escapeHtml(other.name)}</span>`,
+  )
+  return `<p>${[...known, ...elsewhere].join(". ")}.</p>`
+}
 
 /**
  * The page's picture for readers without JavaScript. It is lazy: with JavaScript the static page stays hidden until the
@@ -324,6 +339,7 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       [
         picture(meta.image),
         paragraph(hero.title),
+        otherNamesLine(hero.otherNames, locale),
         paragraph(plainText(hero.summary)),
         roles.length ? paragraph(`${t("Vai trò", "Roles")}: ${roles.join(", ")}`) : "",
         positions.length ? paragraph(`${t("Vị trí", "Positions")}: ${positions.join(", ")}`) : "",
@@ -426,17 +442,7 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     listed: true,
   })
 
-  const officialLinks = officialLinksMeta(locale)
-  pages.push({
-    path: officialLinks.path,
-    meta: officialLinks,
-    body: page(
-      officialLinks.heading,
-      paragraph(officialLinks.description) + LINK_MARKETS.map(marketLinks).join(""),
-      officialLinks.path,
-    ),
-    listed: true,
-  })
+  pages.push(sectionPage("officialLinks", LINK_MARKETS.map(marketLinks).join("")))
 
   pages.push(
     sectionPage(
@@ -680,7 +686,7 @@ export function buildStaticPages(catalogs: readonly LocaleCatalog[], options: St
     const locale = page.meta.locale as WikiLocale
     const subject = wikiPathSubject(page.internalPath)
     const entry = subject && lookup?.find(subject.kind, subject.code, locale)
-    for (const slug of entry?.retired?.[locale] ?? [])
+    for (const slug of entry?.retired?.[addressLocale(locale)] ?? [])
       redirect(localizeWikiPath(withWikiPathSubject(page.internalPath, slug), locale), page, {
         [locale]: page.meta.path,
       })
@@ -757,7 +763,7 @@ const sitemapDate = (value: string | null | undefined) =>
 /** A page's own art, for Google Images; the shared preview card is not the page's picture. */
 function sitemapImage(page: StaticPage, siteUrl: string) {
   const url = page.meta.image?.url
-  const image = url && url !== DEFAULT_IMAGE.url ? absoluteUrl(url, siteUrl) : null
+  const image = url && !isDefaultImage(url) ? absoluteUrl(url, siteUrl) : null
   return image ? `<image:image><image:loc>${escapeHtml(image)}</image:loc></image:image>` : ""
 }
 
@@ -767,7 +773,7 @@ function sitemapAlternates(page: StaticPage, siteUrl: string) {
   if (!alternates.length) return ""
   const fallback = alternates.find((alternate) => alternate.locale === DEFAULT_WIKI_LOCALE) ?? alternates[0]
   return [
-    ...alternates.map((alternate) => [alternate.locale.split("-")[0], alternate.path] as const),
+    ...alternates.map((alternate) => [hreflangOf(alternate.locale), alternate.path] as const),
     ["x-default", fallback.path] as const,
   ]
     .map(([lang, path]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${escapeHtml(`${siteUrl}${path}`)}"/>`)

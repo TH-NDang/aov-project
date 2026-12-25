@@ -1,3 +1,5 @@
+import { productName } from "@aov/ui/lib/product-names"
+
 /** What a Stream page says about itself to search engines and link previews. */
 export interface StreamHeadInput {
   title: string
@@ -15,7 +17,7 @@ export interface StreamHeadTag {
   attrs: Record<string, string>
 }
 
-export const STREAM_SITE_NAME = "AOV Stream"
+export const STREAM_SITE_NAME = productName("stream")
 
 /** The public origin Stream is served from, read from the Wiki address the build knows; null outside a real site. */
 export function streamOrigin(wikiUrl: string | null | undefined) {

@@ -1,0 +1,51 @@
+/* A named part of a mode's list: a quiet name over a thin rule; on phones the name is the button that folds it. */
+.wiki-mode-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+.wiki-mode-part > h3 {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--aov-line);
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+}
+.wiki-mode-part > h3 small {
+  margin-left: 4px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-mode-part > h3 > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.wiki-mode-part > h3 > button svg {
+  flex: none;
+  color: var(--aov-muted);
+  transition: transform 0.16s ease;
+}
+.wiki-mode-part > h3 > button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 899.98px) {
+  .wiki-mode-part > h3 {
+    padding-bottom: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-mode-part > h3 > button svg {
+    transition: none;
+  }
+}

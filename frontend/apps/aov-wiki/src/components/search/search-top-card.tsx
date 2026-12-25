@@ -46,7 +46,6 @@ export function SearchTopCard({
         aria-selected={marked === id}
         className="wiki-search-top-main"
         to={entry.to}
-        state={entry.state}
         replace={replace}
         tabIndex={-1}
         onClick={() => onPick(entry)}

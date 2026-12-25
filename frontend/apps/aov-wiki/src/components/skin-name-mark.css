@@ -19,3 +19,8 @@
 .wiki-skin-name-mark:hover {
   color: var(--aov-text);
 }
+/* The game's words of a translated list, one line each. */
+.wiki-translated-words {
+  display: block;
+  color: var(--aov-wiki-text);
+}

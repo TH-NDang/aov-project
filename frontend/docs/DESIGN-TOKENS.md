@@ -188,9 +188,9 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 Mục điều hướng của Wiki, Admin và Stream, các danh mục trong bảng thuật ngữ Admin và loại trang hồ sơ dùng icon khối đơn
 sắc của Game Icons (game-icons.net, giấy phép CC BY 3.0), qua `GameIcon` và `gameIcon(name)` trong
 `packages/ui/src/components/game-icons.tsx`. File đó chỉ chép đúng các hình đang dùng, không cài cả bộ; thêm hình thì
-chép đường vẽ của nó từ cùng bộ theo tên trên game-icons.net. Mười mục của Wiki: Trang chủ `family-house`, Tướng
+chép đường vẽ của nó từ cùng bộ theo tên trên game-icons.net. Các mục của Wiki (`SECTION_ICONS` trong `wiki-icon.tsx`) như Trang chủ `family-house`, Tướng
 `samurai-helmet`, Trang phục `robe`, Trang bị `battle-gear`, Phù hiệu `winged-emblem`, Bảng ngọc `gem-pendant`, Phụ trợ
-`magic-swirl`, Chế độ chơi `gamepad`, Ghi chú cập nhật `tied-scroll`, Thuật ngữ `spell-book`; chúng hiện ở sidebar, mục
+`magic-swirl`, Chế độ chơi `gamepad`, Ghi chú cập nhật `tied-scroll`, Thuật ngữ `spell-book`, Link chính thức `wax-seal`; chúng hiện ở sidebar, mục
 lục của điện thoại, bảng tìm kiếm và ô mục trên trang chủ qua `WikiIcon`. Admin (`NAV_ICONS` trong
 `apps/admin-aov/src/app/aov-nav-icon.tsx`) dùng cùng hình cho các mục trùng với Wiki, các mục riêng của Admin có hình
 riêng trong cùng bộ. Hai mục chính của Stream (`stream-shell.tsx`): Bảng tin `newspaper`, Giải đấu `trophy-cup`. Loại trang

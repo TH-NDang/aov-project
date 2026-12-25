@@ -22,6 +22,7 @@ const SECTION_ICONS = {
   updates: "tied-scroll",
   terms: "spell-book",
   video: "clapperboard",
+  officialLinks: "wax-seal",
   skinTier: "rank-3",
 } satisfies Record<string, GameIconName>
 type SectionIcon = keyof typeof SECTION_ICONS

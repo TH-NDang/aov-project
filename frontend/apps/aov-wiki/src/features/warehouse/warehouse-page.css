@@ -688,6 +688,20 @@
   width: 32px;
   height: 32px;
 }
+/* The old pictures of an item, larger than the one in the head: here the picture is what the section says. */
+.wiki-item-old-icons {
+  --wiki-warehouse-art-size: 72px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.wiki-item-old-icons li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .wiki-warehouse-update {
   display: grid;
   gap: 4px;

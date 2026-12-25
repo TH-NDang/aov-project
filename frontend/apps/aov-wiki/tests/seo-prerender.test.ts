@@ -450,6 +450,18 @@ const PUBLIC_API: Record<string, unknown> = {
       totalElements: 1,
     },
   },
+  "/hero-names": {
+    region: "VN",
+    heroes: [
+      {
+        heroId: "hero-1",
+        names: [
+          { locale: "vi-VN", name: "Airi", aliases: ["Kiếm nữ"] },
+          { locale: "zh-TW", name: "愛里", aliases: [] },
+        ],
+      },
+    ],
+  },
   "/builds": {
     sources: [
       {
@@ -538,7 +550,10 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   await prerender({ distDir, siteUrl: SITE, apiBase: api.url })
 
   const hero = await readFile(path.join(distDir, "vi", "tuong", "airi", "index.html"), "utf8")
-  assert.match(hero, /<title>Airi Liên Quân: lên đồ, bảng ngọc, kỹ năng \| AOV WiKi<\/title>/)
+  assert.match(hero, /<title>Airi \(Kiếm nữ\) Liên Quân: lên đồ, bảng ngọc, kỹ năng \| AOV WiKi<\/title>/)
+  assert.ok(hero.includes('<p>Tên gọi khác: Kiếm nữ. Đài Loan: <span lang="zh-TW">愛里</span>.</p>'))
+  const english = await readFile(path.join(distDir, "en", "hero", "airi", "index.html"), "utf8")
+  assert.ok(english.includes('<p>Taiwan: <span lang="zh-TW">愛里</span>.</p>'))
   assert.match(hero, /property="og:image" content="https:\/\/cdn\.test\/airi\.jpg"/)
 
   const home = await readFile(path.join(distDir, "vi", "index.html"), "utf8")
@@ -547,6 +562,21 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   assert.ok(await exists(path.join(distDir, "en", "armory", "items", "cloak", "index.html")))
   // A retired talent stays readable, and appears once even when both lists return it.
   assert.ok(await exists(path.join(distDir, "vi", "kho", "phu-tro", "cam-tru", "index.html")))
+  // A language with no slugs of its own has the English addresses under its prefix, and stays out of search results
+  // until its own text is there (ADR-084).
+  const taiwanese = await readFile(path.join(distDir, "zh-tw", "hero", "airi", "index.html"), "utf8")
+  assert.match(taiwanese, /<html lang="zh-TW"/)
+  assert.match(taiwanese, /name="robots" content="noindex/)
+  assert.doesNotMatch(english, /hreflang="zh-Hant"/)
+  for (const [folder, lang] of [
+    ["th-th", "th-TH"],
+    ["id-id", "id-ID"],
+  ] as const)
+    assert.ok(
+      (await readFile(path.join(distDir, folder, "hero", "airi", "index.html"), "utf8")).includes(
+        `<html lang="${lang}"`,
+      ),
+    )
   // The addresses from before the languages lead on, the home page among them.
   assert.match(await readFile(path.join(distDir, "index.html"), "utf8"), /address-redirect\.js/)
   assert.match(await readFile(path.join(distDir, "hero", "airi", "index.html"), "utf8"), /address-redirect\.js/)
@@ -556,10 +586,10 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   assert.ok((await readFile(path.join(distDir, "robots.txt"), "utf8")).includes(`Sitemap: ${SITE}/sitemap.xml`))
 
   assert.ok(api.requests.every((url) => url.startsWith("/api/wiki/v1/") && !url.includes("/admin/")))
-  // Game modes and the slug index have no region or language variant, and their endpoints accept no scope; builds vary
-  // by market only.
-  const scoped = api.requests.filter((url) => !/^\/api\/wiki\/v1\/(game-modes|builds|slugs)\b/.test(url))
-  assert.ok(scoped.every((url) => url.includes("region=VN") && /locale=(vi-VN|en-US)/.test(url)))
+  // Game modes and the slug index have no region or language variant, and their endpoints accept no scope; builds and
+  // the heroes' names vary by market only.
+  const scoped = api.requests.filter((url) => !/^\/api\/wiki\/v1\/(game-modes|builds|hero-names|slugs)\b/.test(url))
+  assert.ok(scoped.every((url) => url.includes("region=VN") && /locale=(vi-VN|en-US|zh-TW|th-TH|id-ID)/.test(url)))
   assert.ok(scoped.some((url) => url.includes("locale=en-US")))
   assert.ok(api.requests.includes("/api/wiki/v1/game-modes"))
   assert.ok(api.requests.includes("/api/wiki/v1/slugs"))

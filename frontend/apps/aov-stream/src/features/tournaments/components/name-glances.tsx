@@ -5,7 +5,7 @@ import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-ove
 import { NameGlanceProvider, type NameGlance, type NameKind } from "../../../components/name-glance"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useGlanceSheet } from "../../../lib/use-glance-sheet"
-import { CardArrow } from "./card-arrow"
+import { CardArrow } from "../../../components/card-arrow"
 import { PlayerPeek } from "./player-peek"
 import { TeamPeek } from "./team-peek"
 import "./name-glances.css"

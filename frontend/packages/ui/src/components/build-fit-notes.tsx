@@ -1,5 +1,6 @@
 import { TriangleAlert } from "lucide-react"
 import { buildFitText, type BuildFitWarning, type FitNames } from "@aov/ui/lib/build-fit"
+import { localeText } from "@aov/ui/lib/locale-text"
 import "./build-fit-notes.css"
 
 const WORDS = {
@@ -18,7 +19,7 @@ const WORDS = {
 export function BuildFitNotes({
   warnings,
   names,
-  english = false,
+  locale = "vi-VN",
   kept,
   onKeep,
   onShowKept,
@@ -26,14 +27,15 @@ export function BuildFitNotes({
 }: {
   warnings: readonly BuildFitWarning[]
   names: FitNames
-  english?: boolean
+  locale?: string
   /** The keys of the warnings waved away. */
   kept?: ReadonlySet<string>
   onKeep?: (key: string) => void
   onShowKept?: () => void
   className?: string
 }) {
-  const pick = (text: { vi: string; en: string }) => (english ? text.en : text.vi)
+  const text = localeText(locale)
+  const pick = (words: { vi: string; en: string }) => text(words.vi, words.en)
   const shown = warnings.filter((warning) => !kept?.has(warning.key))
   const hidden = warnings.length - shown.length
   if (!shown.length && !hidden) return null
@@ -44,7 +46,7 @@ export function BuildFitNotes({
           {shown.map((warning) => (
             <li key={warning.key} className="aov-fit-row">
               <TriangleAlert className="aov-fit-sign" size={14} aria-hidden />
-              <span className="aov-fit-text">{buildFitText(warning, names, english)}</span>
+              <span className="aov-fit-text">{buildFitText(warning, names, locale)}</span>
               {onKeep && (
                 <button
                   type="button"

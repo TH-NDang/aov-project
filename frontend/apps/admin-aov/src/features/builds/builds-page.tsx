@@ -4,10 +4,10 @@ import { useSession } from "@/app/auth/auth-gate"
 import { EmptyState, ErrorState, LoadingState } from "@/components/query-state"
 import { SplitPage, useSplit } from "@/components/split-page"
 import { useUrlSearch } from "@/features/tournaments/components/use-url-search"
-import { headsByCode, usePublicHeroes } from "@/lib/public-heroes"
+import { headsByCode, namesByCode, usePublicHeroes } from "@/lib/public-heroes"
 import { BuildHeroes } from "./build-heroes"
 import type { BuildHero, CaptureDetail, CaptureSummary } from "./builds-api"
-import { heroRows, newestOf, openBuilds, regionsOf } from "./builds-model"
+import { heroRows, namedLikeWiki, newestOf, openBuilds, regionsOf } from "./builds-model"
 import { CaptureTools } from "./capture-tools"
 import { HeroBuilds } from "./hero-builds"
 import { RegionTabs } from "./region-tabs"
@@ -113,7 +113,7 @@ function Frame({ tools, regions, children }: { tools: ReactNode; regions: ReactN
 }
 
 function Capture({
-  capture,
+  capture: read,
   captures,
   selected,
   regions,
@@ -131,6 +131,8 @@ function Capture({
   const from = useLocation().state as { fromList?: boolean } | null
   const canWrite = !!useSession().actor?.capabilities.includes("hero:write")
   const heads = usePublicHeroes(headsByCode)
+  const names = usePublicHeroes(namesByCode).data
+  const capture = useMemo(() => namedLikeWiki(read, names), [read, names])
   const pictures = useBuildPictures(capture)
   const { root, split, fits } = useSplit()
   const { search, setSearch, settled: q } = useUrlSearch()

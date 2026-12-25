@@ -51,6 +51,7 @@ export function FeedbackDialog(props: FeedbackProps) {
     "tab",
     "item",
     "hero",
+    "skin",
     "skill",
     "season",
     "patch",
