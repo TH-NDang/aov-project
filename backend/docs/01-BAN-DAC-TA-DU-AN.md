@@ -2518,8 +2518,8 @@ thành từng dòng khi hiển thị. Chỉ cách trình bày thay đổi: chữ
 - Tên đứng trước dấu hai chấm in đậm. Ở nội tại, chữ “Nội tại:” đầu mô tả không hiện lại vì tên mục đã nói.
 - Số liệu in đậm, phần trong ngoặc mờ đi; ngoặc game đã tô màu và ngoặc cộng thêm vào con số giữ như cũ.
 - Mô tả tự chia khối (`<note>`, `<info>`, `<example>`) hiện như người viết đã trình bày.
-- Quy tắc nằm ở `frontend/packages/ui/src/lib/skill-text.ts`, dùng chung cho Wiki và Admin, đọc được chữ Việt và Anh.
-  Ngôn ngữ khác vẫn tách dòng, nhưng mọi dòng ngang hàng cho tới khi thêm từ chỉ điều kiện của ngôn ngữ đó.
+- Quy tắc nằm ở `frontend/packages/ui/src/lib/skill-text.ts`, dùng chung cho Wiki và Admin, đọc được chữ Việt,
+  Anh, Trung, Thái và Indonesia. Tiếng Thái không có dấu chấm câu, nên bản dịch tiếng Thái phải tự xuống dòng ở mỗi ý.
 
 ### Lỗi chữ của chính game trong mô tả kỹ năng (25/12/2026)
 
