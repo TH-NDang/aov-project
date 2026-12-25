@@ -8,7 +8,7 @@
 .dub-editor-work {
   display: grid;
   min-height: 0;
-  grid-template-columns: minmax(400px, 9fr) minmax(0, 11fr);
+  grid-template-columns: minmax(400px, 2fr) minmax(0, 3fr);
   border-block: 1px solid var(--aov-line);
 }
 

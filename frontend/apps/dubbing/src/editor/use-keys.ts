@@ -29,14 +29,20 @@ export function useKeys(editor: Editor) {
     latest.current = editor
   })
   useEffect(() => {
+    // A control reached with Tab answers to Space and Enter itself. One that was clicked is done with: the keys go on
+    // working for the video, so clicking a line and pressing Space plays it.
+    let tabbed = false
+    const point = () => void (tabbed = false)
     function press(event: KeyboardEvent) {
+      if (event.key === "Tab") tabbed = true
       const { player, line, undo, redo, step, speak, split, merge, remove, canSpeak } = latest.current
       const { key, target } = event
       const ctrl = event.ctrlKey || event.metaKey
       // A menu or a dialog has the keyboard to itself.
-      if (event.defaultPrevented || document.querySelector('[role="dialog"], [role="menu"]')) return
+      if (document.querySelector('[role="dialog"], [role="menu"]')) return
       const act = (does: () => void) => {
         event.preventDefault()
+        event.stopPropagation()
         does()
       }
       if (ctrl && !event.altKey && (!isField(target) || isUntouched(target))) {
@@ -49,7 +55,9 @@ export function useKeys(editor: Editor) {
         if (key === "Enter" && line && canSpeak(line.id)) act(() => speak(line.id))
         return
       }
-      const onControl = target instanceof HTMLElement && target.closest("button, a, input, [role=slider]")
+      const control = target instanceof HTMLElement && target.closest<HTMLElement>("button, a, input, [role=slider]")
+      if (control && !tabbed) control.blur()
+      const onControl = control && tabbed
       if (key === " " && !onControl) return act(() => player.toggle())
       if (key === "Enter" && !onControl && line) {
         return act(() => document.querySelector<HTMLElement>(`[data-line="${line.id}"] [data-field="dub"]`)?.focus())
@@ -64,7 +72,12 @@ export function useKeys(editor: Editor) {
       if (key === "m") return act(() => merge(line.id))
       if (key === "Delete") return act(() => remove(line.id))
     }
-    window.addEventListener("keydown", press)
-    return () => window.removeEventListener("keydown", press)
+    // Before the controls themselves: a menu button that was clicked would open again on Space.
+    window.addEventListener("keydown", press, true)
+    window.addEventListener("pointerdown", point, true)
+    return () => {
+      window.removeEventListener("keydown", press, true)
+      window.removeEventListener("pointerdown", point, true)
+    }
   }, [])
 }

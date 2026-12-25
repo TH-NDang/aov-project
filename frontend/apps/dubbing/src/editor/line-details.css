@@ -25,7 +25,7 @@
   height: 32px;
   border: 1px solid var(--aov-line);
   border-radius: 8px;
-  padding-inline: 12px;
+  padding-inline: 10px;
   color: var(--aov-text-soft);
   font-size: 14px;
 }
