@@ -280,7 +280,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   danh sách.
 - Ảnh gốc của tướng được lưu dưới trang phục “Mặc định” không xuất hiện trong danh mục này. Backend loại trước khi tính số kết quả, bộ lọc và phân trang; các ảnh đó vẫn dùng trong trang Tướng.
 - Trang không có ô tìm riêng: một trang phục tìm bằng ô tìm chung trên header, chọn kết quả thì trang này mở với tướng
-  của nó và mở luôn trình xem trang phục đó (trạng thái `openSkin` trong lịch sử).
+  của nó và mở luôn trình xem trang phục đó (`?hero=…&skin=…`).
 - Khu vực (ADR-072): trang phục thị trường đang đọc chưa từng có vẫn nằm trong thư viện. Thẻ ghi "Chưa có ở VN" dưới tên và
   mang cờ các nơi đã có ở góc trên phải; trang tướng ghi cờ và "Chưa có ở Việt Nam" dưới tên trang phục; trình xem có hai
   dòng "Có ở" và "Chưa có ở" với cờ và tên. "Chỉ có ở Việt Nam" chỉ hiện khi mọi nơi khác đã xác nhận là chưa có
@@ -324,20 +324,33 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   đang đọc, tháng mới trước; đầu mục là một tờ lịch (năm trên dải vàng, số tháng lớn), tên tháng và số trang phục. Trang
   phục chỉ biết năm nằm sau các tháng của năm đó; trang phục chưa có ngày ở mục "Chưa rõ ngày ra mắt" cuối danh sách.
   Thanh nhảy dưới thanh công cụ là các năm kèm số trang phục, bấm tới tháng đầu tiên của năm đó.
-- Chọn thẻ mở trình xem bằng Dialog (drawer dưới trên điện thoại), không điều hướng sang trang mới chỉ để xem ảnh. Khung
-  ảnh theo tỉ lệ 13:8 của ảnh splash trong game và giữ nguyên khi đổi ảnh; bên dưới là dải ảnh của cùng danh sách, rồi
-  tên kèm vị trí trong danh sách ("2 / 19"), các thông tin (tướng có liên kết, bậc, cách nhận kèm giá) và nguồn ảnh có
-  nút xem chi tiết. Từ 1100px phần ảnh và phần chữ chia hai cột. Trình xem theo khung kiểu game: trên wide cả trình xem
-  là một khung vát góc vành thép xám; nút đóng và nút trước/sau là ổ lục giác; mỗi ảnh nhỏ trong dải là một
-  khung vát góc, ảnh đang xem có viền sáng; dải kéo được bằng chuột, không hiện thanh cuộn, mờ dần ở hai
-  mép; tên trang phục chữ sáng trơn; nhãn thông tin là chữ hoa nhỏ vàng, các hàng ngăn bằng đường vàng mờ dần; huy hiệu
-  bậc có ánh vàng. Trên drawer điện thoại ảnh trải hết bề ngang (cao tối đa 42% màn hình, ảnh splash phủ kín, không có
-  dải trống), không có nút đóng hiện ra (chạm vùng trang tối phía trên hoặc kéo drawer xuống, kể cả kéo từ ảnh; nút đóng ẩn
-  vẫn có cho trình đọc màn hình), không có nút trước/sau (vuốt ảnh hoặc chạm dải ảnh); kéo dải ảnh sang ngang không kéo
-  drawer. Nút bút chì cạnh tên là
-  Góp ý cho mọi người đọc, không phải nút sửa.
-- Trình xem là một mục riêng trong lịch sử trình duyệt: nút hoặc cử chỉ quay lại đóng trình xem thay vì rời trang; đóng
-  bằng nút thì mục đó được gỡ; bấm liên kết sang trang tướng thì trang tướng thay chỗ mục đó.
+- Chọn thẻ mở trình xem bằng Dialog (drawer dưới trên điện thoại), không điều hướng sang trang mới chỉ để xem ảnh.
+  `components/skin-preview.tsx` chỉ xếp các phần: đầu khung (`skin-preview-head`), khung ảnh (`skin-preview-stage`), dải
+  ảnh (`skin-preview-rail`), thông tin (`skin-preview-facts`), rồi danh sách video.
+- **Đầu khung** ghi tên trang phục kèm vị trí trong danh sách ("10/16"), tướng có liên kết, rồi các nút: chia sẻ, góp ý (bút
+  chì, không phải nút sửa) và đóng. Đầu khung đứng yên khi nội dung cuộn, trên mọi cỡ màn hình (chủ dự án, 25/12/2026).
+  Từ 1100px phần ảnh và phần chữ chia hai cột, đầu khung ở đầu cột chữ: tướng và các nút một hàng, tên hàng dưới; chỉ
+  phần dưới tên cuộn, nên ảnh cũng đứng yên. Hẹp hơn thì đầu khung nằm trên cùng, trên ảnh, và cả trình xem cuộn dưới nó.
+- **Khung ảnh** theo tỉ lệ 13:8 của ảnh splash trong game và giữ nguyên khi đổi ảnh; cửa sổ thấp thì cả trình xem hẹp lại
+  để ảnh vẫn kín khung. Trang phục có video thì góc dưới bên
+  phải ảnh có thẻ **Video trang phục** (`SkinVideoCard`, dùng chung với trang tướng; trên điện thoại thẻ nhỏ ghi "5 video").
+  Bấm thì video phát ngay trong khung, khung không đổi cỡ; trên video là một thanh bắt đầu bằng nút **‹ Về ảnh** rồi tên
+  video (`videos/art-video-player.tsx`), không đặt gì đè lên player. Chủ dự án (25/12/2026): bấm lại ảnh nhỏ chỉ là một
+  cách, nên phím Esc và nút hoặc cử chỉ quay lại cũng về ảnh trước rồi lần sau mới đóng trình xem (`usePlayingEntry`), và
+  video cuối chạy hết thì ảnh hiện lại. Sang trang phục khác thì video dừng, quay lại trang phục cũ vẫn thấy ảnh.
+- Trên wide cả trình xem là một khung vát góc viền thép xám; nút trước/sau là ổ lục giác; ảnh đang xem trong dải có viền
+  sáng; dải kéo được bằng chuột, không hiện thanh cuộn, mờ dần ở hai mép. Trên drawer điện thoại ảnh trải hết bề ngang
+  (cao tối đa 42% màn hình, ảnh splash phủ kín), không có nút đóng hiện ra (chạm vùng trang tối phía trên hoặc kéo drawer
+  xuống, kể cả kéo từ ảnh; nút đóng ẩn vẫn có cho trình đọc màn hình), không có nút trước/sau (vuốt ảnh hoặc chạm dải ảnh);
+  kéo dải ảnh sang ngang không kéo drawer.
+- **Mỗi trang phục có địa chỉ**: `?skin=<mã trang phục>` trên trang này (`lib/skin-address.ts`). Mở trình xem thì mã vào địa
+  chỉ, xem sang trang phục khác thì mã đổi theo, đóng thì mã rời địa chỉ; tiêu đề trang theo trang phục đang xem. Nút chia
+  sẻ chép địa chỉ chỉ có mã, không kèm bộ lọc. Mở bằng liên kết mà bộ lọc không có trang phục đó thì trình xem đi trong
+  các trang phục của tướng; mã lạ thì trang mở bình thường. Trình xem ở trang tướng và Sổ sứ mệnh không đổi địa chỉ của
+  trang, nút chia sẻ ở đó vẫn cho địa chỉ này. Ứng dụng chat đọc địa chỉ thì `share-cards` trả tên, bậc, ngày ra mắt và
+  ảnh của trang phục (ADR-067).
+- Trình xem là một mục riêng trong lịch sử trình duyệt (`components/use-viewer-entry.ts`): nút hoặc cử chỉ quay lại đóng
+  trình xem thay vì rời trang; đóng bằng nút thì mục đó được gỡ; bấm sang trang tướng rồi quay lại thì về thư viện.
 - Trong trình xem có thể xem liên tiếp mà không cần đóng: nút trước/sau, phím ← →, vuốt ngang và dải ảnh. Thứ tự đi trong
   các trang phục của cùng tướng; trong lưới chung nhiều tướng thì đi theo danh sách kết quả. Ảnh kế tiếp được tải trước
   để chuyển không bị nháy. Đóng bằng nút đóng hoặc Escape, focus về thẻ của trang phục xem sau cùng, không phải thẻ đã
@@ -390,7 +403,7 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   Bảng ngọc có ô Màu và Chỉ số; ô Màu và Chỉ số mở bảng trượt của riêng nó. Bảng ngọc có ô ✕ ở cuối để bỏ mọi lựa
   chọn; Trang bị hiện chip các chỉ số đang lọc ngay dưới thanh, bấm chip nào bỏ chỉ số đó, nên các tab không đổi chỗ.
   Phù hiệu giữ hàng chip bốn hệ.
-- Chỉ đọc dữ liệu công khai từ bốn API `/items`, `/enchantments`, `/arcana`, `/spells`; phụ trợ cũ đọc thêm `/spells/archived`. Không gọi API admin, không đưa bản nháp vào danh mục. Mục chưa xuất bản có trạng thái trống rõ ràng.
+- Chỉ đọc dữ liệu công khai từ bốn API `/items`, `/enchantments`, `/arcana`, `/spells`; phụ trợ cũ đọc thêm `/spells/archived`. Mục game đã bỏ đọc từ `/{kho}/removed` (có bản đã bỏ), riêng trang bị bỏ trước bản cũ nhất của Wiki đọc thêm `/items/archived` (có câu nói bỏ năm nào), rồi cùng nằm trong nhóm gập "Trang bị cũ". Không gọi API admin, không đưa bản nháp vào danh mục. Mục chưa xuất bản có trạng thái trống rõ ràng.
 - Trang bị/phụ trợ chưa biết patch gốc có thể được xuất bản như dữ liệu nền chưa rõ patch khi nội dung đã đủ. Chi tiết hiển thị rõ trạng thái này, không ghi nhận thành thay đổi mới của mùa hiện tại. Bản cập nhật gắn patch thật được ưu tiên hơn dữ liệu nền; mục còn thiếu nội dung vẫn giữ nháp.
 - TanStack Query giữ cache danh mục 60 giây, metadata nhóm 5 phút, hủy request khi không còn dùng. Danh mục hiện nhỏ nên tải tiếp các trang 100 mục rồi lọc ở client. Dữ liệu đã tải vẫn giữ nếu cập nhật nền lỗi; có nút thử lại. Metadata ảnh có ngay trong map `media` của từng mục; ảnh byte tiếp tục tải lười qua URL phiên bản CDN.
 - Trang bị chỉ có sơ đồ cửa hàng như trong game, trên mọi màn hình (`item-board.tsx`); kiểu xem danh sách đã bỏ
@@ -402,8 +415,8 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   Chỉ các cột chuyển động, dòng hướng dẫn đứng yên. Đường ghép vẽ dần từ nguyên liệu tới món khi chọn, sau khi các cột
   đã đứng yên; vị trí thẻ đo theo bố cục (`placeOnBoard`) nên không lệch khi cột đang chạy. Trên compact vuốt ngang sơ đồ
   để sang nhóm bên cạnh. Người đọc chọn giảm chuyển động thì sơ đồ đổi ngay.
-- Chi tiết món theo thứ tự: chỉ số, nội tại, mô tả trong game, rồi mới tới Ghép từ và Nâng cấp thành, sau đó là thay đổi
-  theo phiên bản và video.
+- Chi tiết món theo thứ tự: chỉ số, nội tại, mô tả trong game, rồi mới tới Ghép từ và Nâng cấp thành, sau đó là Hình cũ
+  (chỉ món game đã vẽ lại hình, đọc một lần từ `/items/old-icons`), thay đổi theo phiên bản và video.
 - Trong sơ đồ, vị trí cột/hàng lấy từ dữ liệu shop, độc lập cấp trang bị; không tự đưa món cấp III sang cột III. Các vùng món hoàn chỉnh và nguyên liệu thuộc nhóm khác giữ đúng cột, có tên nhóm nguồn. Bấm một món là đọc được ngay, không cần thêm bước mở: đường ghép hiện trên sơ đồ (nguyên liệu trực tiếp nét liền đậm, quan hệ gián tiếp và món có thể tạo thành nét đứt mảnh và nhạt hơn, có mũi tên, nhịp nét đứt căn theo vị trí trên sơ đồ nên các đường chồng nhau vẫn liền mạch; các đường đi ra từ một thẻ chung một trục rồi mới tách nhánh, mỗi thẻ một làn riêng) đồng thời chi tiết hiện ra. Bấm lại món đó, vùng trống hoặc Escape hủy chọn. Đây là giao diện chỉ đọc, không có chốt nối hoặc kéo sửa công thức như admin.
 - Thẻ món hiện chỉ số thật bằng icon và số. Dữ liệu trang bị đang để chỉ số ở dạng chữ trong mô tả (`+60 Công vật lý`, `Hơi thở rồng: ...`), nên `packages/ui/src/lib/item-description.ts` tách mô tả thành chỉ số, nội tại và lời dẫn khi hiển thị, không đổi dữ liệu đã lưu. Chỉ số có cấu trúc (`content.stats`) được ưu tiên nếu có; dòng không nhận dạng được vẫn hiện nguyên văn thành hiệu ứng. Từ ADR-033, món có dữ liệu có cấu trúc chia hai phần: "Chỉ số" là các dòng "+N" của mô tả (`content.stats`), "Từ hiệu ứng" là chỉ số mà hiệu ứng cho thêm (`content.effects[].grants`), ghi tên hiệu ứng, cách tăng, trần, thời gian. Hiệu ứng thứ n ghép với hiệu ứng thứ n của mô tả; bản dịch viết số hiệu ứng khác thì ghép theo mã tên, không khớp thì vẫn liệt kê chỉ số nhưng không ghi tên hiệu ứng. Bộ lọc chỉ số tính cả hai phần; thẻ món hiện thêm chỉ số hiệu ứng chỉ khi đó là một số cố định (như "+60 Tốc chạy" của giày).
 - Chip chỉ số lọc theo thứ người đọc cần mua (`stats`, ví dụ `stats=physical,crit`): chọn nhiều chip nghĩa là món phải
@@ -569,7 +582,14 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
 - Tổng quan gồm giới thiệu, một câu nêu những gì Wiki chưa ghi nhận, nguồn, và khung nhỏ các thông tin còn lại (ngày
   ghi nhận, thời gian mở, phiên bản cẩm nang, ghi chú; nhóm, thời lượng, số người, tình trạng đã có trên banner) trên một tấm nền, hai cột
   trên wide, ô hai cột trên điện thoại. Luật chơi chia nhóm (tên nhóm chữ hoa nhỏ màu chữ mờ trên đường kẻ xám, gấp theo nhóm trên điện
-  thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề chữ sáng dưới một đường kẻ xám mờ dần, bấm để mở. Rồi tướng, vật phẩm riêng khi có.
+  thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề chữ sáng dưới một đường kẻ xám mờ dần, bấm để mở. Luật có hình minh họa đứng
+  thành lưới, hình trên chữ dưới; điện thoại một cột. Rồi vật phẩm riêng và tướng khi có.
+- Vật phẩm riêng (`ModeItems`, `mode-items.tsx`) là một khối cho mỗi danh sách của game, ví dụ "Phù hiệu". Từ 12 mục trở
+  lên có ô tìm và nút lọc theo cấp. Mỗi mục có biểu tượng trong vòng màu của cấp (xanh lá, xanh dương, vàng như viền thẻ
+  trong game), tên kèm cấp, rồi công dụng. Các nhóm (`ModeFold`, `mode-fold.tsx`) mở sẵn trên wide; trên điện thoại chỉ
+  nhóm đầu mở, các nhóm khác bấm mới mở, và đang tìm hoặc lọc thì mở hết.
+- Tướng của chế độ (`ModeHeroes`, `mode-heroes.tsx`) là lưới khuôn mặt chia theo phe, bấm là sang trang tướng; tướng có
+  ghi chú thì đứng thành dòng.
   Khối `Video` (`ModeVideos`) đứng ngay sau giới thiệu và lối vào bản đồ; chế độ có cẩm nang đặt nó sau phần tổng quan
   cẩm nang, trước luật chơi. Khối này xếp video giới thiệu trước rồi đến cách chơi (khác trang tướng), nên thẻ trên banner
   luôn là video đầu tiên khi mở khung xem. Chế độ ít dữ
@@ -661,8 +681,8 @@ Dữ liệu từ `GET /videos`, xem ADR-019. Chỉ hiện khối khi mục có v
   cốt truyện, có bộ lọc theo loại khi có từ hai loại trở lên. Thứ tự theo loại rồi theo thứ tự đặt trong admin. Khi chỉ
   một phần video là cốt truyện, Tổng quan có nút `Video cốt truyện` mở thẳng video đầu tiên của cốt truyện. `Video kỹ
 năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
-- Trang phục: danh sách video nằm trong cột thông tin của trình xem. Bấm phát thì video thay ảnh ở khu vực ảnh; chuyển
-  sang trang phục khác thì quay về ảnh.
+- Trang phục: thẻ video ở góc ảnh của trình xem và danh sách video dưới phần thông tin. Bấm phát thì video thay ảnh ở
+  khu vực ảnh, nút "Về ảnh" trên video hoặc chuyển sang trang phục khác thì quay về ảnh (xem Thư viện Trang phục).
 - Kho trang bị: khối `Video` ở chi tiết mục, trước phần thay đổi.
 - Chế độ chơi: thẻ video nổi bật trên banner và khối `Video` ở Tổng quan (xem Chế độ chơi).
 - Trên wide video là thẻ theo lưới, số cột chọn để hàng cuối không còn một thẻ lẻ; trên compact là hàng dọc, ảnh bên
@@ -673,7 +693,7 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Bấm một thẻ mở trình xem lớn phủ lên trang, trong khung thép cắt góc như các bảng khác của Wiki (`VideoTheater`). Đầu
   khung: tên khối trên tấm biển hai đầu vát, nút ‹ › với số thứ tự video (`3/10`) và nút đóng. Player nằm trong ổ tối viền
   vàng mảnh; dưới player là loại video, tên, kênh, ngày đăng, thời lượng (`MetaFacts` dạng biểu tượng) và nút `Mở trên
-  YouTube`. Cột phải là danh sách phát gồm các video đang lọc, gom theo loại (loại gặp trước đứng trước) và đánh số;
+YouTube`. Cột phải là danh sách phát gồm các video đang lọc, gom theo loại (loại gặp trước đứng trước) và đánh số;
   nút ‹ ›, phím ← → và tự phát đều đi theo đúng thứ tự đó. Video đang phát sáng viền vàng, thay số bằng ba vạch nhảy;
   tên dài hiện tối đa ba dòng. Danh sách từ ba video trở xuống chỉ cao bằng các dòng của nó. Đóng trình xem thì con trỏ
   bàn phím về lại thẻ của video vừa xem (hoặc nút đã mở nó); trang chỉ cuộn khi thẻ đó là thẻ khác và nằm ngoài màn
@@ -834,8 +854,8 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   ảnh nhỏ, rê chuột ghi "Hợp tác · ước lượng ngang SS"; dưới tên ảnh lớn, sau nhãn là dấu "≈" và tấm bậc ước lượng.
 - Trang phục có video thì trên ảnh lớn, góc dưới bên phải cạnh nút nguồn ảnh, có thẻ **Video trang phục** giống thẻ Tâm
   điểm tướng (component chung `ArtVideoCard` trong `src/components/videos/art-video-card.tsx`): ảnh video có dấu phát,
-  bấm là video phát ngay trong khung ảnh, nút X đưa về ảnh; nhiều video thì có dòng `N video` mở trình xem đầy đủ. Trên
-  compact thẻ nhỏ (104px), nhãn chỉ ghi "Video", không có dòng số video. Đổi trang phục khác thì video dừng.
+  bấm là video phát ngay trong khung ảnh, nút "Về ảnh" trên thanh ở đầu video hoặc phím Esc đưa về ảnh; nhiều video thì cạnh nhãn có "Cả 5 ›" mở trình xem đầy đủ. Trên
+  compact thẻ nhỏ (104px), nhãn ghi "Video", hay "5 video" khi có nhiều. Đổi trang phục khác thì video dừng.
 - Đổi ảnh bằng nút trái/phải, vuốt, phím mũi tên hoặc chọn trong dải. Bấm ảnh lớn mở trình xem dùng chung với thư viện
   Trang phục, không có liên kết Xem tướng vì người đọc đang ở chính trang đó. Tướng chưa có trang phục thì mục này và
   dòng tương ứng trong mục lục đều ẩn. Dạng của một tướng hiện trang phục chung của tướng và trang phục riêng của dạng

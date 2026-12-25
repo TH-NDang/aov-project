@@ -6,7 +6,7 @@ import { PublicCurrencySelect } from "./public-currency-select"
 import { PublicDateFormatSelect } from "./public-date-format-select"
 import { PublicTimeZoneSelect } from "./public-time-zone-select"
 import { usePageLayout } from "../hooks/use-page-layout"
-import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
+import { localeText } from "@aov/ui/lib/locale-text"
 import "./public-account-menu.css"
 
 export type PublicAccountOptionsProps = {
@@ -37,8 +37,7 @@ export function PublicAccountMenu(props: Props) {
   const hovered = useRef(false)
   const panel = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
-  const english = isEnglishLocale(locale)
-  const text = (vi: string, en: string) => (english ? en : vi)
+  const text = localeText(locale)
   const cancel = () => clearTimeout(timer.current)
   useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => {

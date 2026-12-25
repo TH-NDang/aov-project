@@ -1,4 +1,4 @@
-import { isEnglishLocale } from "@aov/ui/lib/locale-text"
+import { isVietnameseLocale, localeText } from "@aov/ui/lib/locale-text"
 import { formatPatchValue } from "@aov/ui/lib/patch-value"
 import {
   compareSkillRanks,
@@ -36,8 +36,9 @@ const ENGLISH_RANK_TERMS: [RegExp, string][] = [
 /** Rank values are worded in Vietnamese by the shared formula reader. */
 function rankText(value: string | null, locale: string) {
   if (!value) return "—"
-  if (!isEnglishLocale(locale)) return value
-  return ENGLISH_RANK_TERMS.reduce((text, [term, english]) => text.replace(term, english), value)
+  if (isVietnameseLocale(locale)) return value
+  const text = localeText(locale)
+  return ENGLISH_RANK_TERMS.reduce((words, [term, english]) => words.replace(term, text(english, english)), value)
 }
 
 /** The stat a share is taken from, as the shared formula reader names it. */

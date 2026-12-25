@@ -6,6 +6,8 @@ import { useTypedGuard } from "@/hooks/use-typed-guard"
 import { errorMessage } from "@/lib/api/errors"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { formatNumber } from "@/lib/text"
+import { gameModeApi, gameModeKeys } from "@/features/game-modes/game-mode-api"
+import { readPublicationOverview } from "@/features/publishing/api/publication-overview"
 import { invalidateHeroCatalogs } from "@/features/publishing/api/publishing-cache"
 import { createReferenceSettingsApi, referenceSettingsKeys } from "@/features/terminology/settings-api"
 import { createWarehouseApi, invalidateWarehouseCatalogs } from "@/features/warehouse/api/warehouse-api"
@@ -27,6 +29,7 @@ const stores: TextStores = {
   heroes: createPublishingApi(backendRequest),
   armory: createWarehouseApi(),
   terms: createReferenceSettingsApi(),
+  modes: gameModeApi,
 }
 const NO_ENTRIES: CoverageEntry[] = []
 
@@ -53,6 +56,10 @@ export function useTypedTexts(coverage: TranslationCoverage | undefined) {
       }),
     [],
   )
+  const fill = (texts: readonly TypedText[]) =>
+    setTyped(
+      (now) => new Map([...now, ...texts.map((text) => [textKey(text.entry, text.locale, text.field), text] as const)]),
+    )
   const take = (texts: readonly TypedText[]) =>
     setTyped((now) => {
       const next = new Map(now)
@@ -72,7 +79,7 @@ export function useTypedTexts(coverage: TranslationCoverage | undefined) {
       // One owner after another: each is a version of its own, and one that fails leaves the others saved.
       for (const [index, owner] of owners.entries()) {
         try {
-          const where = await saveTexts(stores, owner)
+          const where = await saveTexts(stores, owner, await readPublicationOverview(client))
           result[where === "draft" ? "drafts" : "published"] += owner.texts.length
           take(owner.texts)
           client.setQueryData<TranslationCoverage>(
@@ -97,8 +104,10 @@ export function useTypedTexts(coverage: TranslationCoverage | undefined) {
       await Promise.all([
         areas.some(isHeroArea) && invalidateHeroCatalogs(client),
         areas.some(isHeroArea) && client.invalidateQueries({ queryKey: publishingKeys.allRevisions }),
-        areas.some((area) => !isHeroArea(area) && area !== "TERM") && invalidateWarehouseCatalogs(client),
+        areas.some((area) => !isHeroArea(area) && area !== "TERM" && area !== "GAME_MODE") &&
+          invalidateWarehouseCatalogs(client),
         areas.includes("TERM") && client.invalidateQueries({ queryKey: referenceSettingsKeys.all }),
+        areas.includes("GAME_MODE") && client.invalidateQueries({ queryKey: gameModeKeys.all }),
       ])
     },
   })
@@ -113,6 +122,7 @@ export function useTypedTexts(coverage: TranslationCoverage | undefined) {
     waiting,
     progress,
     type,
+    fill,
     drop,
     save: () => ready.length && !save.isPending && save.mutate(ready),
     saving: save.isPending,

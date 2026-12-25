@@ -1,0 +1,81 @@
+/* The viewer's picture. It has the shape of the game's own splash pictures, so most of them fill it edge to edge. */
+.wiki-skin-stage {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  aspect-ratio: 13 / 8;
+  grid-area: stage;
+  overflow: hidden;
+  background: var(--aov-sunken);
+  touch-action: pan-y;
+  /* Scrolled back into view from the list of videos, it stops under the title bar. */
+  scroll-margin-top: 88px;
+}
+.wiki-skin-stage-art {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+.wiki-skin-stage-step {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  width: min(18%, 120px);
+  align-items: center;
+  padding-inline: 12px;
+  color: var(--aov-text);
+}
+.wiki-skin-stage-step[data-side="previous"] {
+  left: 0;
+  justify-content: flex-start;
+}
+.wiki-skin-stage-step[data-side="next"] {
+  right: 0;
+  justify-content: flex-end;
+}
+.wiki-skin-stage-step-socket {
+  --socket-size: 46px;
+  color: var(--aov-text);
+  opacity: 0.85;
+  transition: opacity 160ms ease-out;
+}
+.wiki-skin-stage-step:is(:hover, :focus-visible) > .wiki-skin-stage-step-socket {
+  opacity: 1;
+}
+.wiki-skin-stage-step:focus-visible {
+  outline: none;
+}
+.wiki-skin-stage-step:focus-visible > .wiki-skin-stage-step-socket {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+/* The card of the skin's video, over the arrow's long reach. */
+.wiki-skin-stage-video {
+  position: absolute;
+  z-index: 4;
+  right: 16px;
+  bottom: 14px;
+  width: 176px;
+}
+/*
+ * On a phone the picture is swiped and the rail tapped; arrows would only cover the art. The stage is a little taller
+ * than the splash, which then loses a sliver at each side: it holds a video at the screen's full width with the bar
+ * over it, so playing one moves nothing.
+ */
+@media (max-width: 899.98px) {
+  .wiki-skin-stage {
+    --skin-wide-art-fit: cover;
+    height: min(42dvh, calc(100vw * 9 / 16 + 44px));
+    aspect-ratio: auto;
+  }
+  .wiki-skin-stage-step {
+    display: none;
+  }
+  .wiki-skin-stage-video {
+    right: 10px;
+    bottom: 8px;
+    width: 104px;
+  }
+}

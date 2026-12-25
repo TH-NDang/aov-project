@@ -13,7 +13,7 @@ export const referenceKeys = {
   people: ["references", "people"] as const,
   preview: (kind: ReferenceKind, id: string) => ["references", "preview", kind, id] as const,
   wiki: (locale: string) => ["references", "wiki", locale] as const,
-  modes: ["references", "modes"] as const,
+  modes: (locale: string) => ["references", "modes", locale] as const,
   slugs: ["references", "wiki-slugs"] as const,
   patches: (locale: string) => ["references", "wiki-patches", locale] as const,
   patch: (id: string, locale: string) => ["references", "wiki-patch", id, locale] as const,
@@ -64,12 +64,18 @@ export const wikiCatalogQuery = (locale: string) =>
     meta: { storedAnswer: "stream-wiki-references@1" },
   })
 
-export const wikiModesQuery = queryOptions({
-  ...LIST,
-  queryKey: referenceKeys.modes,
-  queryFn: async ({ signal }) => (await wikiPublicRequest<{ items: WikiMode[] }>("/game-modes", { signal })).items,
-  meta: { storedAnswer: "stream-wiki-modes@1" },
-})
+export const wikiModesQuery = (locale: string) =>
+  queryOptions({
+    ...LIST,
+    queryKey: referenceKeys.modes(locale),
+    queryFn: async ({ signal }) =>
+      (
+        await wikiPublicRequest<{ items: WikiMode[] }>(`/game-modes?locale=${encodeURIComponent(locale)}`, {
+          signal,
+        })
+      ).items,
+    meta: { storedAnswer: "stream-wiki-modes@1" },
+  })
 
 /** The Wiki's slug of every entry in each language, so links to the Wiki name entries as the Wiki does (ADR-039). */
 export const wikiSlugsQuery = queryOptions({

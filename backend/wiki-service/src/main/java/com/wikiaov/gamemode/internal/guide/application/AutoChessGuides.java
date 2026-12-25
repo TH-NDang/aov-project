@@ -6,13 +6,14 @@ import com.wikiaov.gamemode.internal.application.GameModeCommands.UpdateGuide;
 import com.wikiaov.gamemode.internal.application.GameModeErrorCode;
 import com.wikiaov.gamemode.internal.application.GameModeImages;
 import com.wikiaov.gamemode.internal.application.RevisionWorkflow;
-import com.wikiaov.gamemode.internal.application.response.GameModeViews;
 import com.wikiaov.gamemode.internal.application.response.GameModeViews.AdminGuide;
 import com.wikiaov.gamemode.internal.application.response.GameModeViews.PublicGuide;
 import com.wikiaov.gamemode.internal.application.response.GameModeViews.Revision;
 import com.wikiaov.gamemode.internal.catalog.application.GameModeCatalog;
 import com.wikiaov.gamemode.internal.catalog.persistence.entity.GameMode;
 import com.wikiaov.gamemode.internal.domain.AutoChessContent;
+import com.wikiaov.gamemode.internal.domain.GameModeContent;
+import com.wikiaov.gamemode.internal.domain.ModeTexts;
 import com.wikiaov.gamemode.internal.guide.domain.AutoChessContentRules;
 import com.wikiaov.gamemode.internal.guide.persistence.AutoChessRevisionRepository;
 import com.wikiaov.gamemode.internal.guide.persistence.entity.AutoChessRevision;
@@ -140,6 +141,7 @@ public class AutoChessGuides {
         workflow.rejectInvalid(AutoChessContentRules.validate(content));
         workflow.rejectIncomplete(AutoChessContentRules.missingFields(content));
         images.requirePublishable(expectedImages(content));
+        draft.setContent(ModeTexts.withoutLeftovers(content));
 
         long before = draft.getVersion();
         workflow.publish(draft, input.changeNote());
@@ -163,7 +165,7 @@ public class AutoChessGuides {
     }
 
     @Transactional(readOnly = true)
-    public PublicGuide published(String modeCode) {
+    public PublicGuide published(String modeCode, String locale) {
         var mode = catalog.requireModeByCode(modeCode);
         var modeRevision = catalog.latestPublished(mode.getId())
                 .filter(r -> AUTO_CHESS.equals(r.getContent().guideKind()))
@@ -172,9 +174,14 @@ public class AutoChessGuides {
         var content = revision.getContent();
         var lineupIds = content.lineups().stream().map(AutoChessContent.Lineup::id).toList();
 
-        return new PublicGuide(mode.getCode(), modeRevision.getContent().name(), GameModeViews.CONTENT_LOCALE,
-                revision.getId(), revision.getPublishedAt(), content,
+        return new PublicGuide(mode.getCode(), modeName(modeRevision.getContent(), locale),
+                ModeTexts.localeOf(content, locale), revision.getId(), revision.getPublishedAt(),
+                ModeTexts.inLocale(content, locale),
                 images.hydrate(AutoChessContentRules.assets(content)), likeCounts.counts(mode.getId(), lineupIds));
+    }
+
+    private static String modeName(GameModeContent mode, String locale) {
+        return ModeTexts.reader(mode, locale).apply(mode.name());
     }
 
     /** The published guide of a published auto-chess mode, for the lineup services of this module. */
@@ -212,6 +219,9 @@ public class AutoChessGuides {
                             : MediaUsageScope.HISTORICAL;
             var content = revision.getContent();
             var edition = content.edition();
+            for (var rule : content.rules()) {
+                add(usages, rule.imageAssetId(), revision, "RULE_IMAGE", scope, edition, rule.title());
+            }
             for (var trait : content.traits()) {
                 add(usages, trait.iconAssetId(), revision, "TRAIT_ICON", scope, edition, trait.name());
             }

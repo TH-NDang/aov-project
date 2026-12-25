@@ -1,4 +1,4 @@
-import { type ComponentType, type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { type ComponentType, type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react"
 import { Clapperboard, History, ImageIcon, LayoutDashboard, ListChecks, Pencil, Shirt, Swords } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { cn } from "@aov/ui/lib/utils"
@@ -92,7 +92,6 @@ function HeroContentBody({
   onSkillLayoutChange,
   reviewTarget,
   onReviewShown,
-  reveal,
   editing,
   sharedTitle = false,
   revision,
@@ -103,8 +102,6 @@ function HeroContentBody({
   revision?: Revision
   /** The editor open on the page, if any. */
   editing?: HeroSectionEditing | null
-  /** A part of the overview to bring into view, such as the one a source image was picked for; `at` makes it new. */
-  reveal?: { section: Section; at: number } | null
   reviewTarget?: HeroReviewItem | null
   onReviewShown?: () => void
   content: Content
@@ -168,19 +165,6 @@ function HeroContentBody({
     element.scrollIntoView?.({ block: "center" })
     onReviewShown?.()
   }, [target, activeSkill, onReviewShown])
-
-  // Runs after the bars have put the tab back where it was left, so the part asked for wins. A short ring shows which
-  // part was meant once the page settles.
-  useEffect(() => {
-    if (!reveal) return
-    const part = contentRef.current?.querySelector<HTMLElement>(`#hero-${reveal.section}`)
-    if (!part) return
-    part.scrollIntoView?.({ block: "center", behavior: "smooth" })
-    part.animate?.([{ boxShadow: "0 0 0 2px var(--primary)" }, { boxShadow: "0 0 0 2px transparent" }], {
-      duration: 1400,
-      easing: "ease-out",
-    })
-  }, [reveal])
 
   // The section open in an editor shows its state instead of the button; another one's button moves the editor there.
   const editAction = (section: Section) => {

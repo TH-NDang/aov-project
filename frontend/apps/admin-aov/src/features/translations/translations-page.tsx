@@ -13,12 +13,13 @@ import { AdminReferenceProvider } from "@/features/terminology/catalog"
 import { catalogLanguageName } from "@/features/terminology/catalog-languages"
 import { languageOptions } from "@/features/users/profile-preference-picker"
 import { AreaList } from "./area-list"
+import { TranslationFileButtons } from "./translation-file-buttons"
 import { TranslationRows } from "./translation-rows"
 import { translationApi, translationKeys } from "./translation-api"
 import {
   coverageLocales,
   entryContext,
-  heroNames,
+  ownerNames,
   matchesEntry,
   missingEntries,
   TRANSLATION_AREAS,
@@ -40,6 +41,7 @@ const DOMAIN: Record<TranslationArea, string> = {
   ENCHANTMENT: "enchantment",
   SPELL: "spell",
   TERM: "hero",
+  GAME_MODE: "gamemode",
 }
 
 /**
@@ -71,10 +73,10 @@ export function TranslationsPage() {
     TRANSLATION_AREAS.find(({ key }) => key === areaParam)?.key ??
     TRANSLATION_AREAS.find(({ key }) => counts.has(key))?.key ??
     "HERO_SKIN"
-  const heroes = useMemo(() => heroNames(entries), [entries])
+  const owners = useMemo(() => ownerNames(entries), [entries])
   const listed = useMemo(
-    () => missing.filter(({ entry }) => entry.area === area && matchesEntry(entry, query, entryContext(entry, heroes))),
-    [missing, area, query, heroes],
+    () => missing.filter(({ entry }) => entry.area === area && matchesEntry(entry, query, entryContext(entry, owners))),
+    [missing, area, query, owners],
   )
   const capabilities = useSession().actor?.capabilities ?? []
   const may = ["write", "publish"].every((action) => capabilities.includes(`${DOMAIN[area]}:${action}`))
@@ -93,7 +95,7 @@ export function TranslationsPage() {
         <SearchField
           shortcut
           className="trn-search"
-          label="Tìm theo tên hoặc tướng"
+          label="Tìm theo tên, tướng hoặc chế độ"
           placeholder="Tìm…"
           value={query}
           onChange={setQuery}
@@ -115,6 +117,15 @@ export function TranslationsPage() {
             ))}
           </NativeSelect>
           <AreaList counts={counts} area={area} onPick={(next) => pick(() => setArea(next))} />
+          {coverage.data && (
+            <TranslationFileButtons
+              coverage={coverage.data}
+              locale={locale}
+              targets={targets}
+              edits={edits}
+              onLanguage={(next) => pick(() => setLanguage(next))}
+            />
+          )}
         </aside>
         <div className="trn-work">
           <div ref={pane} className="trn-list">
@@ -131,7 +142,7 @@ export function TranslationsPage() {
                   rows={listed}
                   scope={`${locale}|${area}|${query}`}
                   locale={locale}
-                  heroes={heroes}
+                  owners={owners}
                   edits={edits}
                   disabled={!may}
                   searching={!!query.trim()}

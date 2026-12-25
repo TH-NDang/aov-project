@@ -94,6 +94,16 @@
   border-radius: var(--hub-radius-sm);
   object-fit: cover;
 }
+/* A page the words of the search ask for: its sign on a soft plate of the accent. */
+.hub-match-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
+}
 /* The closest name, as a card washed with its own logo or the colour of its name. */
 .hub-top-match {
   position: relative;

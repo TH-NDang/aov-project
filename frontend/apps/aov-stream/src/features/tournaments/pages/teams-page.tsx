@@ -6,6 +6,7 @@ import { FollowPlus } from "../../../components/follow-plus"
 import { PeopleKinds } from "../../../components/people-kinds"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamHead } from "../../../components/stream-head"
+import { teamsMeta } from "../../../lib/seo/page-meta"
 import { StreamShell } from "../../../components/stream-shell"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionRegionName } from "../../../lib/competition-filters"
@@ -42,13 +43,7 @@ export function TeamsPage() {
   const choose = (region: string) => setParams(region === "all" ? {} : { region }, { replace: true })
   return (
     <StreamShell>
-      <StreamHead
-        title={text("Đội và tuyển thủ — AOV Stream", "Teams and players — AOV Stream")}
-        description={text(
-          "Các đội Liên Quân Mobile đang thi đấu: đội hình, huấn luyện viên và trận sắp tới.",
-          "The Arena of Valor teams that play now: rosters, coaches and next matches.",
-        )}
-      />
+      <StreamHead {...teamsMeta(text)} />
       <div className="cp-container pp-page">
         <header className="pp-head">
           <PeopleKinds path={TEAMS_PATH} />

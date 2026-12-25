@@ -19,7 +19,7 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { WikiTip } from "../../components/wiki-tip"
 import { marketMark } from "../../lib/skin-markets"
 import { ArtStates, useArtStates } from "../../components/art-states"
-import { HeroHead, SkinArtwork, SkinBadgeImage, skinId } from "../../components/skin-preview"
+import { HeroHead, SkinArtwork, SkinBadgeImage, skinId } from "../../components/skin-artwork"
 import { passRewardWords, useSkinPassReward } from "../../components/skin-pass-level"
 
 type Text = ReturnType<typeof useWikiText>

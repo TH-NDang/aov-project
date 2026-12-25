@@ -1,7 +1,7 @@
 # ADR-048 — Trang Bản dịch: biết phần nào chưa dịch
 
 **Trạng thái:** Chấp nhận  
-**Ngày:** 2026-12-04, sửa 2026-12-22 (gõ bản dịch ngay trong trang)
+**Ngày:** 2026-12-04, sửa 2026-12-22 (gõ bản dịch ngay trong trang), sửa 2026-12-25 (dịch bản người đọc đang thấy)
 
 ## Bối cảnh
 
@@ -18,7 +18,7 @@ lớn nằm trong code. Lúc đó có hai loại chữ:
 ## Quyết định
 
 - **Giữ chữ giao diện cạnh nhau trong code**, không chuyển sang tệp dịch kiểu khóa (`t("hero.title")`). Người sửa thấy hai
-  ngôn ngữ cùng chỗ; không có khóa nào bị bỏ quên. Thêm ngôn ngữ giao diện thứ ba là việc riêng, khi có nhu cầu.
+  ngôn ngữ cùng chỗ; không có khóa nào bị bỏ quên. Ngôn ngữ thứ ba có sổ câu riêng (ADR-084).
 - **Một bộ đọc dùng chung** `frontend/packages/ui/lint/ui-text.ts` (TypeScript compiler API) tìm mọi cụm tiếng Việt của một
   tệp và tiếng Anh đặt cạnh nó, hoặc không có. Nó hiểu các kiểu cặp ở trên, phần giữ chỗ (`{count}`), tiếng Anh chọn theo
   số (`count === 1 ? … : …`), tiếng Anh trích một tên tiếng Việt trong `text()` hay `{ vi, en }`. Nó bỏ qua chữ dùng để so
@@ -49,6 +49,24 @@ chỗ.
 - Bỏ phần **chữ giao diện** của trang: sửa nó là sửa code, Admin chỉ xem được, và lint đã chặn chữ mới thiếu tiếng Anh.
   Muốn biết còn thiếu bao nhiêu thì đọc `lint/known-untranslated.ts`.
 
+## Sửa đổi 2026-12-25: dịch bản người đọc đang thấy
+
+Từ ADR-052, một mục có thể đã xuất bản sẵn cho bản cập nhật còn trên máy chủ thử nghiệm. API và trang Dịch vẫn lấy bản xuất
+bản **sau cùng**, nên ở 79 trang bị và 33 ngọc trang hiện chữ của bản chưa ra mắt, và bản dịch lưu ở đó cũng nằm trong bản
+chưa ai đọc được.
+
+- API chọn bản của bản cập nhật mới nhất mà khu vực đang mở đã tới (`ReachedPatches.current`); mục chỉ có trên máy chủ thử
+  nghiệm thì lấy bản đó, để dịch trước được. Bảng trang phục của Admin (`GET /admin/skins`) chọn cùng cách.
+- Admin tạo bản dịch từ đúng bản ấy (`standing` trong `version-writes.ts`), kể cả khi lưu từ bảng trang phục.
+- Bản của máy chủ thử nghiệm **không** tự nhận bản dịch vừa lưu. Khi bản cập nhật ra mắt, mục đó hiện lại là thiếu ở những
+  ngôn ngữ mà bản mới chưa có chữ; chữ hiệu ứng của nó thường cũng đã khác.
+
+## Sửa đổi 2026-12-25: chế độ chơi có mặt trong trang
+
+Chế độ chơi, cẩm nang Cờ Liên quân và bản đồ chiến trường có bản dịch từ ADR-086, nên trang đếm và nhận chữ của chúng ở loại
+"Chế độ chơi". Một tài liệu dài được chia theo từng phần (một luật, một quân cờ, một vật thể trên bản đồ), và mọi phần lưu cùng
+lúc của một tài liệu nằm trong một revision.
+
 ## Không chọn
 
 - Tệp dịch kiểu khóa cho giao diện: phải đổi hàng nghìn chỗ, chữ xa chỗ dùng, mà chỉ có hai ngôn ngữ.
@@ -59,8 +77,7 @@ chỗ.
 
 ## Hệ quả
 
-- Nội dung chỉ tính khi đã xuất bản; chữ còn nằm trong bản nháp vẫn hiện là thiếu. Chế độ chơi chưa có bản dịch nên chưa có
-  mặt.
+- Nội dung chỉ tính khi đã xuất bản; chữ còn nằm trong bản nháp vẫn hiện là thiếu.
 - Bảng tách rời tiếng Anh sang chỗ khác (ví dụ một bảng tiếng Anh theo mã) bị đọc là thiếu; chuyển chúng về dạng cạnh nhau
   khi động tới, như `hero-classifications.ts` (04/12/2026).
 - Bộ đọc là phỏng đoán theo cú pháp: một cặp lạ có thể bị đếm sai. Sửa bộ đọc kèm test (`packages/ui/tests/ui-text.test.mjs`)

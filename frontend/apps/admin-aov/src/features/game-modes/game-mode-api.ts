@@ -3,6 +3,7 @@ import type { MediaSourceInput } from "@aov/ui/lib/media-credit"
 import { uploadHeroImage, type Request } from "@/lib/api/publishing-api"
 import type { PageSlice } from "@/lib/hero-types"
 import type { MapContent } from "@aov/ui/lib/battle-map"
+import type { ModeItemTier, ModeTranslations } from "@aov/ui/lib/game-mode"
 
 export type ModeGroup = "PVP" | "ENTERTAINMENT"
 export type AvailabilityStatus = "ALWAYS_OPEN" | "LIMITED" | "SPECIAL" | "CLOSED" | "LOCKED" | "UNKNOWN"
@@ -11,6 +12,28 @@ export interface RuleSection {
   group?: string | null
   title: string
   body?: string | null
+  /** The picture the game explains the rule with. */
+  imageAssetId?: string | null
+}
+
+/** A hero the mode lists; `group` is the side or the list the mode puts the hero in. */
+export interface ModeHero {
+  heroCode?: string | null
+  name: string
+  note?: string | null
+  group?: string | null
+}
+
+/** An entry only the mode has: an item, an enchantment card, an ability. */
+export interface ModeItem {
+  name: string
+  description?: string | null
+  iconAssetId?: string | null
+  /** The list the entry belongs to, as the game names it; none for the mode's plain items. */
+  section?: string | null
+  /** The game's own group inside the list. */
+  group?: string | null
+  tier?: ModeItemTier | null
 }
 
 export interface ModeContent {
@@ -30,9 +53,10 @@ export interface ModeContent {
   artAssetId?: string | null
   guideKind: "NONE" | "AUTO_CHESS"
   rules: RuleSection[]
-  heroes: { heroCode?: string | null; name: string; note?: string | null }[]
-  specialItems: { name: string; description?: string | null; iconAssetId?: string | null }[]
+  heroes: ModeHero[]
+  specialItems: ModeItem[]
   sources: { label: string; url?: string | null; observedOn?: string | null }[]
+  translations?: ModeTranslations
 }
 
 export interface Revision {
@@ -139,6 +163,7 @@ export interface GuideContent {
   quests: { code: string; task: string; reward?: string | null }[]
   lineups: GuideLineup[]
   sources: { label: string; url?: string | null; observedOn?: string | null }[]
+  translations?: ModeTranslations
 }
 
 export interface GuideLineup {

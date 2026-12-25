@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, type QueryClient } from "@tanstack/react-query"
 import { backendRequest } from "@/app/auth/session"
 import { useSession } from "@/app/auth/auth-gate"
 import { selfProfile, userKeys } from "../../users/user-api"
@@ -10,14 +10,18 @@ export type Season = components["schemas"]["PublicationSeason"]
 export type Variant = components["schemas"]["PublicationVariant"]
 export type Release = components["schemas"]["PublicationRelease"]
 export type PublicationOverview = components["schemas"]["PublicationOverview"]
-export function usePublicationOverview(enabled = true) {
-  return useQuery({
-    queryKey: publishingKeys.overview,
-    queryFn: () => backendRequest<PublicationOverview>("/admin/publication-overview"),
-    refetchInterval: 60000,
-    enabled,
-  })
+const REFRESH = 60_000
+const overviewQuery = {
+  queryKey: publishingKeys.overview,
+  queryFn: () => backendRequest<PublicationOverview>("/admin/publication-overview"),
 }
+export function usePublicationOverview(enabled = true) {
+  return useQuery({ ...overviewQuery, refetchInterval: REFRESH, enabled })
+}
+/** The patches for a write to go by, read again once they are older than what the pages show. */
+export const readPublicationOverview = (client: QueryClient) =>
+  client.fetchQuery({ ...overviewQuery, staleTime: REFRESH })
+
 function useContentProfile() {
   const { actor } = useSession()
   const profile = useQuery({

@@ -29,24 +29,29 @@ public interface GameModePublicApi {
     @Operation(operationId = "gameModePublicApi_list", summary = "List - game mode public", description = "List for game mode public. Public read endpoint. Unrecognized query parameters are rejected.", responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
-    CardList list(@Parameter(hidden = true) HttpServletRequest request);
+    CardList list(
+            @Parameter(description = "Language to read in, default vi-VN; a text it lacks is given in English, else in Vietnamese.") String locale,
+            @Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(operationId = "gameModePublicApi_read", summary = "Read - game mode public", description = "Read for game mode public. Public read endpoint. Unrecognized query parameters are rejected.", responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     PublicMode read(@Parameter(description = "Game mode code.") String code,
+            @Parameter(description = "Language to read in, default vi-VN; a text it lacks is given in English, else in Vietnamese.") String locale,
             @Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(operationId = "gameModePublicApi_guide", summary = "Guide - game mode public", description = "Guide for game mode public. Public read endpoint. Unrecognized query parameters are rejected.", responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     PublicGuide guide(@Parameter(description = "Game mode code.") String code,
+            @Parameter(description = "Language to read in, default vi-VN; a text it lacks is given in English, else in Vietnamese.") String locale,
             @Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(operationId = "gameModePublicApi_map", summary = "Map - game mode public", description = "Map for game mode public. Public read endpoint. Unrecognized query parameters are rejected.", responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     PublicMap map(@Parameter(description = "Game mode code.") String code,
+            @Parameter(description = "Language to read in, default vi-VN; a text it lacks is given in English, else in Vietnamese.") String locale,
             @Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(operationId = "gameModePublicApi_reliefPicture", summary = "Relief picture - game mode public", description = "The bytes of a picture the published map lays over its ground, from the site's own address so that a page may draw it into WebGL. Public read endpoint. Unrecognized query parameters are rejected.", responses = {

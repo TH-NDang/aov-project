@@ -115,6 +115,7 @@ Không chặn `/api/`, vì Google cần gọi API để render trang.
 - Icon trang bị phần lớn chỉ 100×100, nhỏ hơn mức tối thiểu 200×200 của Facebook, nên có thể không hiện ảnh trên đó.
   Ảnh vẫn lấy đúng từ artwork của mục theo yêu cầu; tạo ảnh xem trước riêng là việc tách biệt.
 - Body tĩnh của ghi chú cập nhật chỉ có tiêu đề và tóm tắt, chưa có danh sách thay đổi. Crawler có chạy JS vẫn thấy đầy đủ.
+  *Từ 18/12/2026, 30 bản mới nhất có đủ danh sách thay đổi: xem bổ sung 18/12/2026.*
 
 ## Khi nào xem xét lại
 
@@ -198,6 +199,87 @@ Trường hợp hệ thống mới chưa xuất bản tướng nào giữ nguyê
   - Site đang ở bundle cũ, xóa liên kết `node_modules/@aov/ui` trong container (lỗi của ngày 19/11/2026): job báo thiếu `@aov/ui`
     rồi vẫn đưa bản mới ra như trên. Lần diễn tập trước khi tách `site-url.ts` cho thấy chính job cũng không nạp được, nên luật lint
     ở quyết định 4 là cần thiết.
+
+## Bổ sung 18/12/2026: ghi chú cập nhật đầy đủ, ngày ra mắt và trang máy chủ thử nghiệm
+
+### Bối cảnh
+
+Google chưa lập chỉ mục trang nào của Wiki. Body tĩnh của một bản cập nhật chỉ có tiêu đề và tóm tắt (khoảng 180 ký tự),
+tiêu đề không có ngày, còn `/updates/test-server` không có trang tĩnh nên rơi về `200.html` có `noindex`.
+
+### Quyết định
+
+1. Trang tĩnh của bản cập nhật liệt kê mọi thay đổi theo đúng nhóm của app: Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ,
+   rồi "Sửa lỗi và tối ưu". Mỗi mục ghi tên (có liên kết khi mục đã xuất bản) và loại thay đổi theo nhãn của app, ví dụ
+   "Tăng sức mạnh (Buff)". Mỗi dòng được đọc bằng chính các hàm của app (`wiki-change-format.ts`, `change-values.ts`,
+   `item-change-lines.ts`, `patch-fixes.ts`); mã dựng nằm ở `src/lib/seo/patch-notes.ts`.
+2. Số request có giới hạn, vì job chạy sau mỗi lần deploy, 15 phút một lần, cho từng ngôn ngữ:
+   - Chỉ 30 bản mới nhất (theo ngày ra mắt ở VN) có danh sách thay đổi; bản cũ hơn giữ tiêu đề, tóm tắt và ngày.
+   - Mỗi bản chỉ đọc những mảng có thay đổi theo `GET /patches/changed-variants` (5 request mỗi lần chạy, dùng chung cho các
+     ngôn ngữ). API chưa có endpoint này (404) thì đọc đủ 5 mảng.
+   - Mỗi ngôn ngữ chỉ đọc những bản mà trang của nó được lập chỉ mục. Trang tiếng Anh của ghi chú tiếng Việt có `noindex`
+     (ADR-039) nên không đọc.
+   - Tối đa 30 × 5 request mỗi ngôn ngữ, cùng lúc không quá `DETAIL_CONCURRENCY` (4), chạy sau các danh sách khác.
+   - 404 khi đọc thay đổi (bản bị gỡ giữa chừng) chỉ bỏ danh sách của bản đó; mọi lỗi khác của API vẫn làm job lỗi và giữ trang
+     cũ như mục "Vận hành".
+3. Ngày của bản cập nhật là ngày ra mắt ở thị trường VN, theo lịch `Asia/Ho_Chi_Minh`: `markets[].effectiveOn`, nếu không có
+   thì `markets[].effectiveAt` đổi sang ngày VN, cuối cùng là `effectiveAt` của patch. Tiêu đề chưa có ngày thì thêm ngày, ví dụ
+   "Điều chỉnh giữa mùa lần 5 (10/12/2026) — Liên Quân Mobile" (tiếng Anh "December 10, 2026"); mô tả mở đầu bằng "Cập nhật
+   Liên Quân Mobile ngày …". `patchMeta` dùng chung cho head của app và trang tĩnh nên hai bên luôn giống nhau. Trang "Ghi chú
+   cập nhật" xếp bản mới nhất trước, mỗi liên kết kèm ngày. `lastmod` là ngày VN và bỏ ngày còn ở tương lai.
+4. Máy chủ thử nghiệm có trang tĩnh được lập chỉ mục (`/vi/cap-nhat/may-chu-thu-nghiem`, `/en/updates/test-server`) và nằm
+   trong sitemap. Mỗi bản có tiêu đề, ngày mở, ngày dự kiến ra mắt và thay đổi; tối đa 3 bản được đọc thay đổi, mỗi bản 5
+   request mỗi ngôn ngữ, cộng 1 request danh sách. Khi trống, trang vẫn được lập chỉ mục với câu "Hiện chưa có bản thử nghiệm."
+   và liên kết tới bản cập nhật mới nhất: đây là địa chỉ cố định người chơi hay tìm, và nội dung không trùng trang khác.
+   `lastmod` là ngày mở mới nhất, hoặc ngày của bản mới nhất khi trống.
+5. JSON-LD `Article` của bản cập nhật ghi đầy đủ `publisher` và `author` là Organization tên "AOV WiKi" (kèm `url`, `logo`),
+   không chỉ tham chiếu `@id`; `datePublished` là thời điểm (hoặc ngày) ra mắt ở VN. Không có `dateModified` vì API không lưu
+   thời điểm sửa ghi chú. Giữ `Article`, không dùng `NewsArticle`: Wiki không phải trang tin.
+
+### Hệ quả
+
+- Mỗi lần chạy thêm tối đa 5 + 150 request cho mỗi ngôn ngữ có ghi chú riêng + 2 × (1 + 15) cho máy chủ thử nghiệm; thường
+  khoảng 5 + 30 × 2–3 + 2 × 6.
+- Trang máy chủ thử nghiệm không có trang phục: dữ liệu thay đổi của API không có mảng trang phục.
+- Tên kỹ năng trong ghi chú tĩnh lấy theo dữ liệu tướng hiện tại, còn app đọc tướng theo đúng bản đó.
+
+### Kiểm chứng (18/12/2026)
+
+`tests/seo-meta.test.ts` và `tests/seo-prerender.test.ts` kiểm tra tiêu đề và mô tả có ngày, JSON-LD, head của app trùng trang
+tĩnh, danh sách thay đổi, thứ tự trang "Ghi chú cập nhật", trang máy chủ thử nghiệm (có bản và trống), sitemap, và chạy script
+thật với API giả để đếm request: 5 request đánh dấu, chỉ 30 bản mới nhất, chỉ mảng có thay đổi, không đọc ghi chú cho trang
+tiếng Anh không được lập chỉ mục. Chưa chạy với API thật của `athahub.com`.
+
+## Bổ sung 18/12/2026: vỏ app có thẻ xem trước
+
+Địa chỉ chưa có trang tĩnh (Video, Sổ sứ mệnh, Bản đồ, trang mới xuất bản giữa hai lần chạy, địa chỉ không tồn tại) nhận
+`200.html`, trước đây chỉ có mô tả: chia sẻ liên kết ra thẻ không có tiêu đề riêng và không có ảnh. Từ nay `seo-shell.mts` ghi vào
+`200.html` lúc build tiêu đề, mô tả và ảnh `/images/og-default.jpg` của Wiki bằng chính `headTags` (`shellMeta` trong
+`page-meta.ts`). `200.html` vẫn `noindex` và không có canonical hay `og:url`: nó đứng thay cho nhiều địa chỉ, nên ứng dụng chia
+sẻ giữ địa chỉ đã được chia sẻ. `index.html` nhận cùng các thẻ, không `noindex` khi có địa chỉ công khai; trang chủ do prerender
+ghi vẫn thay nó như trước. Stream làm tương tự (ADR-062, bổ sung cùng ngày).
+
+Cùng ngày, các trang trước đây rơi về `200.html` có trang tĩnh riêng, và thẻ xem trước của trang tĩnh rõ hơn:
+
+1. Video (`/vi/video`) và Sổ sứ mệnh (`/vi/so-su-menh`) có trang tĩnh với tên, mô tả và ảnh mặc định của mục, được lập chỉ mục.
+   Nội dung của hai trang đọc từ kênh chính thức lúc chạy nên trang tĩnh chỉ ghi mô tả. Link mở một video (`?watch=`) và trang
+   của một mùa (`/so-su-menh/95`) vẫn dùng thẻ của mục.
+2. Bản đồ của mỗi chế độ có bản đồ đã xuất bản (`hasMap` trong `GET /game-modes`) có trang tĩnh, đọc thêm
+   `GET /game-modes/{code}/map` (không theo vùng hay ngôn ngữ, một request mỗi bản đồ mỗi ngôn ngữ). Ảnh xem trước là ảnh nền
+   của bản đồ, mô tả là phần tóm tắt nếu có. `/map` dẫn tới bản đồ đầu tiên như app.
+3. Trang Build của từng tướng (`/vi/kho/build/airi`, mỗi dạng một trang với tướng có nhiều dạng) có trang tĩnh với tiêu đề
+   "Build Airi", build đề cử và liên kết về trang tướng. Trang này vẫn `noindex` và không vào sitemap như `buildMeta` đã quyết
+   định; trang tĩnh chỉ để link chia sẻ có thẻ đúng.
+4. Bản cập nhật có ghi chú thay đổi dùng ảnh nền (splash) của tướng thay đổi mạnh nhất làm ảnh xem trước; app
+   (`patch-detail-page.tsx`) ghi cùng ảnh đó vào head sau khi đọc xong tướng, dù đầu trang không còn vẽ ảnh nền. Bản cũ không
+   đọc ghi chú vẫn dùng ảnh mặc định.
+5. Trang tiếng Anh dùng `/images/og-default-en.jpg`: cùng thẻ mặc định nhưng dòng chữ là "Arena of Valor handbook". Cả hai
+   ảnh vẽ lúc build (ADR-067).
+6. Trang danh sách có tiêu đề thẻ kèm tên game ("Tướng Liên Quân Mobile", "Arena of Valor heroes") thay vì một chữ "Tướng":
+   ứng dụng chia sẻ chỉ hiện `og:title`, không có tên site đi kèm. Tiêu đề trang (`<title>`) không đổi.
+
+Chưa làm: mỗi video một địa chỉ riêng, trang riêng cho từng trang phục, và ảnh 1200×630 sinh riêng cho trang bị, phù hiệu, ngọc,
+phụ trợ (icon 100×100 dưới mức 200×200 của Facebook nên Messenger bỏ ảnh).
 
 ## Bổ sung 25/12/2026: trang riêng cho từng Sổ sứ mệnh
 

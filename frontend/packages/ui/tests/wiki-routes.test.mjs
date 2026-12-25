@@ -199,7 +199,8 @@ test("another site links a page in the reader's language, under the Wiki's own a
     wikiPageUrl("https://athahub.com/", wikiEntryPath("spell", "cap-cuu"), "en", lookup),
     "https://athahub.com/en/armory/spells/heal",
   )
-  assert.equal(wikiPageUrl("https://example.test/wiki", "/contact", "th-TH"), "https://example.test/wiki/vi/lien-he")
+  assert.equal(wikiPageUrl("https://example.test/wiki", "/contact", "th-TH"), "https://example.test/wiki/th-th/contact")
+  assert.equal(wikiPageUrl("https://example.test/wiki", "/contact", "ja-JP"), "https://example.test/wiki/vi/lien-he")
   assert.equal(
     wikiPageUrl("https://athahub.com", wikiEntryPath("item", "a b"), "vi-VN"),
     "https://athahub.com/vi/kho/trang-bi/a%20b",

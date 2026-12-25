@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 public final class PageRules {
     private PageRules() {
@@ -76,12 +77,18 @@ public final class PageRules {
     }
 
     /** An ILIKE pattern for a search text, with its wildcards escaped; blank means no search. */
-    public static String searchPattern(String query) {
+    public static @Nullable String searchPattern(String query) {
+        var text = searchText(query);
+        return text == null ? null : "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+    }
+
+    /** A search text without the spaces around it; blank means no search. */
+    public static @Nullable String searchText(String query) {
         text(query, MAX_LABEL, false);
         if (query == null || query.isBlank()) {
             return null;
         }
-        return "%" + query.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+        return query.strip();
     }
 
     public static void live(String url, String title) {

@@ -486,7 +486,7 @@ hoặc VIDEO (bắt buộc `videoUrl` http/https; nội dung được để tr�
 có tối đa 4 ảnh (`imageUrls`, URL http/https). Ảnh trong kho được giữ như ảnh của page: không gắn được ảnh đã
 thu hồi, và ảnh đang được bài viết (kể cả bài bị ẩn hoặc bản nháp) dùng thì không thu hồi được. Bài cũ được coi
 là TEXT. Bảng tin công khai, bảng tin cá nhân và danh sách bài của page lọc được theo `kind`; bảng tin công khai
-tìm được theo `q` trong tiêu đề và nội dung.
+tìm được theo `q` trong tiêu đề và nội dung, theo cách của mục "Tìm kiếm công khai của Stream".
 
 Ghim bài (03/11/2026): OWNER/EDITOR của page hoặc người có tournament:write ghim một bài đã đăng với tư cách
 page. Mỗi page ghim tối đa một bài; ghim bài mới thì bài cũ bỏ ghim. Bài ghim đứng đầu danh sách bài của page,
@@ -941,10 +941,38 @@ thủ, danh bạ và tìm kiếm của Admin vẫn có đủ; cả hai chỉ dù
 công bố, mỗi mục một lần, theo tên ở giải mới nhất, kèm số giải và giải đó. Tuyển thủ kèm đội trong danh sách đăng ký; nhân
 sự kèm vai trò và đội, `id` là trang PERSON hoặc PLAYER của họ. Không có ảnh và họ tên thật. Stream dùng nó cho tìm kiếm
 và ô tìm đội, tuyển thủ cũ ở cuối trang Đội và tuyển thủ; `/teams/{id}`, `/players/{id}` và `/people/{id}` dựng trang từ
-`GET /competitions` lọc theo `teamId`, `playerId`, `personPageId`, và chuyển sang hồ sơ khi hồ sơ được công bố.
+`GET /competitions` lọc theo `teamId`, `playerId`, `personPageId`, và chuyển sang hồ sơ khi hồ sơ được công bố. Có `q`
+thì tìm theo mục "Tìm kiếm công khai của Stream" bên dưới.
 
 `GET /competitions/scene` trả các đội có thi đấu trong 365 ngày qua kèm đội hình và ban huấn luyện đăng ký gần nhất, và những
 người bình luận, dẫn chương trình của các giải đó (ADR-074). Stream dùng nó cho trang Đội và tuyển thủ (`/teams`).
+
+## Tìm kiếm công khai của Stream (18/12/2026)
+
+Ô tìm kiếm chung của Stream hỏi ba endpoint: `GET /competitions/participants?q=` (đội, tuyển thủ, nhân sự),
+`GET /pages?q=` (hồ sơ đã công bố) và `GET /posts?q=` (bài đã đăng). Cả ba đọc từ khóa theo cùng một cách (V065):
+
+- Từ khóa và tên được gấp bằng `tournament.search_key`: không phân biệt hoa thường, dấu (kể cả "đ") và dấu câu
+  `- _ . · : / ( ) |` giữa các từ. "gau" tìm thấy "Gấu", "lai bang" tìm thấy "Lai Bâng". `%` và `_` không còn là ký tự
+  đại diện.
+- Mọi từ của từ khóa phải có trong tên, theo thứ tự bất kỳ: "phantom saigon" tìm thấy "Saigon Phantom", còn "flash
+  saigon" không tìm thấy "Saigon Phantom".
+- Hạng khớp (`tournament.word_match_rank`, `tournament.search_rank`): 0 trùng nguyên tên; 1 tên bắt đầu bằng từ khóa; 2
+  một từ trong tên bắt đầu bằng từ khóa; 3 mọi từ là đầu một từ trong tên; 4 mọi từ nằm đâu đó trong tên, hoặc từ khóa
+  viết liền hay tách khác tên ("laibang", "sai gon phantom"); 5 viết gần đúng: từ khóa từ 4 ký tự, mỗi từ nằm trong tên
+  hoặc (từ 4 ký tự) có `word_similarity` của pg_trgm từ 0,5 ("saigon fantom", "talen"); 6 không khớp, không trả về. Từ
+  khóa một hoặc hai ký tự chỉ khớp nguyên tên hoặc đầu tên, nên "và" hay "va" không trả về mọi tên có chữ đó. Bài
+  không xét viết gần đúng (không có hạng 5), vì nội dung dài thì từ nào cũng gần một chữ nào đó.
+- Mỗi tên gọi khác, tên ngắn và mã tính là một tên. Đội, tuyển thủ, nhân sự: tên ở giải mới nhất, biệt danh, tên ngắn,
+  mã và tên gọi khác. Hồ sơ: tên, mã và tên ngắn của bản công bố (cột sinh `community.page.published_search_names`).
+  Bài: tiêu đề và nội dung (cột sinh `community.post.search_names`).
+- Thứ tự: hạng khớp, rồi tên ít từ hơn (đội, tuyển thủ, nhân sự, hồ sơ: gõ "flash" thì "Team Flash" trước "Wanin Flash
+  Wolves" dù đội sau đấu gần đây hơn), rồi độ gần đây (giải mới nhất, ngày sửa hồ sơ, ngày đăng bài).
+
+Tên viết tắt của hệ thống giải (ĐTDV, AIC, AWC, APL, RPL), "A vs B" và các từ dẫn tới một trang (lịch thi đấu, kết quả,
+trực tiếp, video, từ về trò chơi mở tìm kiếm của Wiki) do Stream xử lý trên máy người xem với danh mục giải đã tải, xem
+README của aov-stream. Máy chủ không mở rộng tên viết tắt: hồ sơ hệ thống giải nên có tên ngắn (`shortName`) để tìm
+được theo tên đó. Danh sách và ô chọn của Admin không đổi (mục "Tìm kiếm" ở trên).
 
 ## Tham chiếu trong văn bản (24/11/2026)
 
@@ -2304,6 +2332,13 @@ bật và tự hiện, nối với page Stream của kênh khi có.
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
 
+V065 phục vụ "Tìm kiếm công khai của Stream": hàm `tournament.word_match_rank(search_key, search_names)` (hạng 0–4
+theo chữ, 6 khi không khớp), `tournament.search_rank` (thêm hạng 5 viết gần đúng bằng `public.word_similarity` của
+pg_trgm) và `tournament.name_words(name)` (số từ của tên), đều IMMUTABLE; hai cột sinh `community.page.published_search_names`
+(tên, mã và tên ngắn của bản công bố) và `community.post.search_names` (tiêu đề và nội dung), gấp bằng
+`tournament.search_names`. Không đổi dữ liệu và không thêm index: tìm kiếm vẫn quét như trước, hạng tính trên cột đã
+gấp sẵn.
+
 V053 phục vụ "Trang danh sách giải": cột sinh ra `tournament.game.recorded_seats` (smallint[]) ghi ván đã có bao nhiêu
 của từng phần, theo thứ tự: số ghế có tướng, số lượt cấm của bên thứ nhất và bên thứ hai, số ghế có tuyển thủ, phụ trợ,
 phù hiệu, bảng ngọc, trang bị, rồi 1 hay 0 cho đội thắng, thời lượng, MVP và video riêng của ván. Hàm
@@ -2359,7 +2394,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 
 | Endpoint                                                                                                             | Dữ liệu / hành vi                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET /pages?kind=&q=&organizationId=&page=&size=                                                                      | Chỉ bản công bố; tìm theo tên công bố. `organizationId` chỉ giữ hồ sơ đội có tổ chức chủ quản đó                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| GET /pages?kind=&q=&organizationId=&page=&size=                                                                      | Chỉ bản công bố; `q` tìm theo tên, mã và tên ngắn của bản công bố, không phân biệt dấu, mọi từ theo thứ tự bất kỳ, khớp sát nhất trước ("Tìm kiếm công khai của Stream"). `organizationId` chỉ giữ hồ sơ đội có tổ chức chủ quản đó                                                                                                                                                                                                                                                                                             |
 | GET /pages/{id}, /pages/by-code/{code}, /pages/by-entity/{kind}/{id}                                                 | Hồ sơ công khai                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | GET /pages/{id}/youtube-channel?url=                                                                                 | Kênh YouTube sau một link của hồ sơ đã công bố (`url` đúng như hồ sơ ghi): {id,title,handle,description,avatarUrl,bannerUrl,subscriberCount,videoCount,url,videos,more}; `videos` là video mới nhất. 404 `CHANNEL_NOT_FOUND` khi hồ sơ không có link đó hoặc link không phải kênh, 503 `CHANNEL_UNAVAILABLE` khi chưa đọc được YouTube (ADR-034)                                                                                                                                                                                |
 | GET /pages/youtube-channels?ids=                                                                                     | Kênh YouTube của nhiều hồ sơ trong một lần gọi (tối đa 100 id, cách nhau bằng dấu phẩy hoặc lặp tham số): {items:[{pageId,url,channel}]}, theo thứ tự đã hỏi. `url` là link kênh YouTube đầu tiên của hồ sơ, `channel` như lời đáp một kênh, null khi chưa đọc được hoặc YouTube không có kênh đó. Hồ sơ chưa công bố hoặc không có link kênh bị bỏ qua. Dùng cho danh sách Nhà sáng tạo (ADR-034, bổ sung 14/12/2026)                                                                                                          |
@@ -2412,7 +2447,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /me/pages/{id}/invitations; /me/invitations/accept                                                              | {role} trả token; {token} nhận lời mời hoặc mã bàn giao                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | POST /me/pages/{id}/members/{memberId}/revoke hoặc /transfer                                                         | Thu hồi / chuyển owner                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | GET /pages/{id}/posts?kind=, /me/pages/{id}/posts, /me/pages/{id}/feed                                               | Công khai (bài ghim đứng đầu) / quản lý / công khai cùng nháp của chính mình                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| GET /posts?kind=&q=&about=&page=&size=                                                                               | Bảng tin công khai: bài đã đăng của mọi page công khai và của thành viên, bài page chính thức đăng trong 24 giờ đứng đầu rồi mới trước (`q` và `about`: chỉ mới trước), mỗi mục {post,page} (`page` null với bài thành viên); `liked` luôn false. `about` (`kind:id`) chỉ giữ bài nói về thứ đó: bài có thẻ đó và bài của page đứng cho nó; `about` sai dạng trả 400 `INVALID_QUERY_PARAMETER`                                                                                                                                                                                                                                |
+| GET /posts?kind=&q=&about=&page=&size=                                                                               | Bảng tin công khai: bài đã đăng của mọi page công khai và của thành viên, bài page chính thức đăng trong 24 giờ đứng đầu rồi mới trước, mỗi mục {post,page} (`page` null với bài thành viên); `liked` luôn false. `q` tìm mọi từ trong tiêu đề và nội dung, không phân biệt dấu, khớp sát nhất rồi mới nhất; cùng `about` thì `q` lọc theo chuỗi con, mới trước. `about` (`kind:id`) chỉ giữ bài nói về thứ đó: bài có thẻ đó và bài của page đứng cho nó; `about` sai dạng trả 400 `INVALID_QUERY_PARAMETER`                   |
 | GET /me/feed?following=&kind=&page=&size=                                                                            | Bảng tin của người xem, cùng dạng {post,page}, thứ tự như trên nhưng bài của mình và của những gì đang theo dõi tính mới hơn một ngày; `following=true` chỉ lấy bài của page và thành viên đang theo dõi                                                                                                                                                                                                                                                                                                                                                                                                                |
 | POST /me/pages/{id}/posts/{postId}/pin                                                                               | {pinned}; ghim/bỏ ghim bài đã đăng với tư cách page                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | PUT /me/pages/{id}/live; POST /me/pages/{id}/live/end                                                                | {url,title} bật hoặc cập nhật trực tiếp / tắt                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |

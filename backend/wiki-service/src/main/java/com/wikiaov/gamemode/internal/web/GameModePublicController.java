@@ -12,6 +12,7 @@ import com.wikiaov.gamemode.internal.lineup.application.LineupInteractions;
 import com.wikiaov.gamemode.internal.mapguide.application.MapGuides;
 import com.wikiaov.gamemode.internal.mapguide.application.ReliefPictures;
 import com.wikiaov.platform.ApiPaths;
+import com.wikiaov.platform.CatalogLocales;
 import com.wikiaov.platform.PageSlice;
 import com.wikiaov.platform.QueryParameters;
 import jakarta.servlet.http.HttpServletRequest;
@@ -52,30 +53,34 @@ public class GameModePublicController implements GameModePublicApi {
 
     @Override
     @GetMapping(version = "1")
-    public CardList list(HttpServletRequest request) {
-        QueryParameters.requireOnly(request, Set.of());
-        return catalog.cards();
+    public CardList list(@RequestParam(defaultValue = CatalogLocales.DEFAULT) String locale,
+            HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("locale"));
+        return catalog.cards(locale);
     }
 
     @Override
     @GetMapping(path = "/{code}", version = "1")
-    public PublicMode read(@PathVariable String code, HttpServletRequest request) {
-        QueryParameters.requireOnly(request, Set.of());
-        return catalog.published(code);
+    public PublicMode read(@PathVariable String code,
+            @RequestParam(defaultValue = CatalogLocales.DEFAULT) String locale, HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("locale"));
+        return catalog.published(code, locale);
     }
 
     @Override
     @GetMapping(path = "/{code}/auto-chess", version = "1")
-    public PublicGuide guide(@PathVariable String code, HttpServletRequest request) {
-        QueryParameters.requireOnly(request, Set.of());
-        return guides.published(code);
+    public PublicGuide guide(@PathVariable String code,
+            @RequestParam(defaultValue = CatalogLocales.DEFAULT) String locale, HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("locale"));
+        return guides.published(code, locale);
     }
 
     @Override
     @GetMapping(path = "/{code}/map", version = "1")
-    public PublicMap map(@PathVariable String code, HttpServletRequest request) {
-        QueryParameters.requireOnly(request, Set.of());
-        return maps.published(code);
+    public PublicMap map(@PathVariable String code,
+            @RequestParam(defaultValue = CatalogLocales.DEFAULT) String locale, HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("locale"));
+        return maps.published(code, locale);
     }
 
     @Override

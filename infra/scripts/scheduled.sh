@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # The stack's jobs between updates, run by the systemd timers in infra/systemd (ADR-021, addenda of 19/11/2026).
 #
-#   scheduled.sh pages    prerenders the running release of the Wiki again, so what was published since the last run
-#                         gets its page and its line in sitemap.xml; a failed run keeps the pages the site had. Once
-#                         a day it also opens the pages of the Wiki's official links and mails the owner the broken ones
+#   scheduled.sh pages    prerenders the running release of the Wiki and of Stream again, so what was published since
+#                         the last run gets its page and its line in sitemap.xml; a failed run keeps the pages the
+#                         site had. Once a day it also opens the pages of the Wiki's official links and mails the
+#                         owner the broken ones
 #   scheduled.sh backup   dumps the databases under the label `daily`, copies the dumps to OFFSITE_BUCKET, then copies
 #                         the new R2 objects
 #   scheduled.sh watch    checks that the site answers, the services run, the disk has room and the backups are
@@ -22,7 +23,7 @@ log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
 env_value() { sed -n "s/^$1=//p" "$infra/.env" | tail -1; }
 
 pages() {
-    # An update prerenders the Wiki itself; after a check or a backup the next run comes in fifteen minutes.
+    # An update prerenders the Wiki and Stream itself; after a check or a backup the next run comes in fifteen minutes.
     if ! flock --nonblock 9; then
         log "An update or another scheduled job is running, so this run is skipped."
         return 0
@@ -34,11 +35,15 @@ pages() {
     checkout=$(git -C "$repo" rev-parse HEAD)
     if [ "$checkout" != "$deployed" ]; then
         log "The checkout is at ${checkout:0:8} but the stack runs ${deployed:0:8}: an update stopped half way." \
-            "The Wiki keeps its pages until an update succeeds."
+            "The Wiki and Stream keep their pages until an update succeeds."
         return 1
     fi
-    docker compose run --rm --no-deps wiki-prerender
+    # Each site keeps its pages when its own run fails, so one failure does not hold the other back (ADR-062).
+    local failed=0
+    docker compose run --rm --no-deps wiki-prerender || failed=1
+    docker compose run --rm --no-deps stream-prerender || failed=1
     official_links || log "The official links were not checked; the next run tries again."
+    return "$failed"
 }
 
 # Once a day: opens every page of the Wiki's official links (frontend/apps/aov-wiki/docs/official-links.md). The job

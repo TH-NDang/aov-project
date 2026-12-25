@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from "react"
+import { SkillText } from "@aov/ui/components/skill-text"
 import type { SkillVariantKind } from "@aov/ui/lib/skill-kit"
 import type { Skill, Trait } from "@/lib/hero-types"
 import { AdminEntityText } from "../../../terminology/catalog"
 import { skillLabel } from "../../model/skills/hero-skills"
 import { translatedText, sectionTextFields, type TranslationTarget } from "../../model/hero-translation-model"
-import { captureGroupKeys } from "../../model/captures/patch-capture-model"
-import { PatchCaptureLink } from "../captures/patch-capture-panel"
 import { SkillSourceBadges, SkillSourceDetails } from "../import/hero-source-details"
 import { HeroTranslationNotice } from "../workspace/hero-translation-notice"
 import { SkillArtwork } from "./skill-artwork"
@@ -78,7 +77,6 @@ export function SkillDetail({
           entryKey={skill.skillKey}
           onTranslate={onTranslate}
         />
-        <PatchCaptureLink groupKey={captureGroupKeys.skill(skill.skillKey)} name={name} />
         {/* The form switch sits with the name it changes; on a narrow panel it takes its own line. */}
         {states && <div className="basis-full">{states}</div>}
       </header>
@@ -97,9 +95,12 @@ export function SkillDetail({
         <div className="space-y-1">
           {/* Named only beside a summary, to tell the two texts apart. */}
           {text.summary && <p className="type-label text-muted-foreground">Mô tả đầy đủ</p>}
-          <div className="type-body whitespace-pre-wrap break-words leading-7 [overflow-wrap:anywhere]">
-            <AdminEntityText text={text.description} />
-          </div>
+          <SkillText
+            className="type-body break-words leading-6 [overflow-wrap:anywhere]"
+            text={text.description}
+            kind={skill.kind}
+            rich={(value) => <AdminEntityText text={value} />}
+          />
         </div>
       ) : (
         <p className="rounded-lg bg-muted/40 px-3 py-2.5 text-sm text-muted-foreground">

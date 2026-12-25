@@ -5,11 +5,14 @@ import com.wikiaov.hero.internal.authoring.persistence.PublishedHeroRepository.P
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillSnapshotRow;
 import com.wikiaov.hero.internal.skins.persistence.entity.SkinSnapshotRow;
 import com.wikiaov.hero.internal.translation.persistence.HeroTranslationCoverageRepository;
+import com.wikiaov.patch.GameplayContexts;
+import com.wikiaov.patch.ReachedPatches;
 import com.wikiaov.platform.TranslationCoverage;
 import com.wikiaov.platform.TranslationCoverage.Area;
 import com.wikiaov.platform.TranslationCoverage.Entry;
 import com.wikiaov.platform.TranslationCoverage.Texts;
 import com.wikiaov.platform.TranslationCoverageSource;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -21,23 +24,28 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The translation coverage of heroes: the profile, each skill and each skin of every hero's newest published revision,
- * whatever its ruleset. Forms are heroes of their own and are listed like any other hero.
+ * The translation coverage of heroes: the profile, each skill and each skin of the revision readers have now of every
+ * hero, whatever its ruleset. Forms are heroes of their own and are listed like any other hero.
  */
 @Service
 @Transactional(readOnly = true)
 public class HeroTranslationCoverage implements TranslationCoverageSource {
     private final PublishedHeroRepository published;
     private final HeroTranslationCoverageRepository content;
+    private final GameplayContexts contexts;
+    private final Clock clock;
 
-    public HeroTranslationCoverage(PublishedHeroRepository published, HeroTranslationCoverageRepository content) {
+    public HeroTranslationCoverage(PublishedHeroRepository published, HeroTranslationCoverageRepository content,
+            GameplayContexts contexts, Clock clock) {
         this.published = published;
         this.content = content;
+        this.contexts = contexts;
+        this.clock = clock;
     }
 
     @Override
     public List<Entry> translationCoverage() {
-        var heroes = published.newest();
+        var heroes = ReachedPatches.at(contexts, clock.instant()).current(published.published());
 
         var entries = new ArrayList<Entry>();
         entries.addAll(profiles(heroes));
@@ -62,7 +70,7 @@ public class HeroTranslationCoverage implements TranslationCoverageSource {
         for (var hero : heroes) {
             var profile = texts.get(hero.getProfileRevisionId());
             if (profile != null) {
-                entries.add(new Entry(Area.HERO_PROFILE, hero.getHeroId(), hero.getCode(), null,
+                entries.add(new Entry(Area.HERO_PROFILE, hero.getOwnerId(), hero.getCode(), null,
                         profile.name("name", hero.getCode()), hero.getRevisionId(), profile.fields()));
             }
         }
@@ -90,7 +98,7 @@ public class HeroTranslationCoverage implements TranslationCoverageSource {
             var hero = bySkills.get(row.getSkillSetRevisionId());
             var skill = texts.get(row.getSkillSetRevisionId() + "/" + row.getSkillKey());
             if (skill != null) {
-                entries.add(new Entry(Area.HERO_SKILL, hero.getHeroId(), hero.getCode(), row.getSkillKey(),
+                entries.add(new Entry(Area.HERO_SKILL, hero.getOwnerId(), hero.getCode(), row.getSkillKey(),
                         skill.name("name", row.getSkillKey()), hero.getRevisionId(), skill.fields()));
             }
         }
@@ -117,7 +125,7 @@ public class HeroTranslationCoverage implements TranslationCoverageSource {
             var hero = bySkins.get(row.getSkinSetRevisionId());
             var skin = texts.get(row.getSkinSetRevisionId() + "/" + row.getSkinKey());
             if (skin != null) {
-                entries.add(new Entry(Area.HERO_SKIN, hero.getHeroId(), hero.getCode(), row.getSkinKey(),
+                entries.add(new Entry(Area.HERO_SKIN, hero.getOwnerId(), hero.getCode(), row.getSkinKey(),
                         skin.name("name", row.getSkinKey()), hero.getRevisionId(), skin.fields()));
             }
         }

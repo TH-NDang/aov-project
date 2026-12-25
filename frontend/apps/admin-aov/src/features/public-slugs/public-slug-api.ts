@@ -1,10 +1,10 @@
 import { queryOptions } from "@tanstack/react-query"
-import type { WikiLocale, WikiSlugKind } from "@aov/ui/lib/wiki-routes"
+import type { AddressLocale, WikiSlugKind } from "@aov/ui/lib/wiki-routes"
 import { backendRequest } from "@/app/auth/session"
 
 /** One language of an entry's Wiki address (ADR-039): its slug now, and the earlier ones that still lead to it. */
 export interface PublicSlugRow {
-  locale: WikiLocale
+  locale: AddressLocale
   current: string | null
   retired: { slug: string; retiredAt: string }[]
 }
@@ -46,7 +46,7 @@ const slugsPath = (kind: WikiSlugKind, id: string) => `${OWNERS[kind]}/${encodeU
 export const publicSlugApi = {
   read: (kind: WikiSlugKind, id: string, signal?: AbortSignal) =>
     backendRequest<PublicSlugs>(slugsPath(kind, id), { signal }),
-  set: (kind: WikiSlugKind, id: string, locale: WikiLocale, slug: string) =>
+  set: (kind: WikiSlugKind, id: string, locale: AddressLocale, slug: string) =>
     backendRequest<PublicSlugs>(`${slugsPath(kind, id)}/${locale}`, {
       method: "PUT",
       body: JSON.stringify({ slug }),

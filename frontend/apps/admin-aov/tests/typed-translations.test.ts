@@ -13,7 +13,8 @@ import {
   type TypedText,
 } from "../src/features/translations/typed-texts"
 import type { CoverageEntry, TranslationArea } from "../src/features/translations/translation-model"
-import { armoryContent, heroSections, termSettings } from "../src/features/translations/written-content"
+import { catalogOverview } from "./fixtures/catalog-overview"
+import { armoryContent, heroSections, modeContent, termSettings } from "../src/features/translations/written-content"
 
 const entry = (area: TranslationArea, fields: Record<string, string>, change: Partial<CoverageEntry> = {}) => ({
   area,
@@ -166,6 +167,8 @@ function heroStore(states: string[], refuse?: string) {
     rulesetId: "rules",
     state,
     publishedAt: state === "DRAFT" ? null : `2026-12-0${index + 1}T00:00:00Z`,
+    publicationSequence: state === "DRAFT" ? null : index + 1,
+    effectiveFromPatchVariantId: null,
   })) as unknown as Revision[]
   const note = (call: string, id: string) => {
     calls.push(`${call} ${id}`)
@@ -188,20 +191,73 @@ const owner = byOwner([typed(skin, "name", "White")])[0]!
 test("a translation gets a version of its own, made from the one readers see now", async () => {
   const { calls, stores } = heroStore(["SUPERSEDED", "PUBLISHED"])
 
-  assert.equal(await saveTexts(stores, owner), "published")
+  assert.equal(await saveTexts(stores, owner, catalogOverview), "published")
   assert.deepEqual(calls, ["fork airi-2", "save draft", "publish draft"])
 })
 
 test("a draft someone has open takes the translation and stays a draft", async () => {
   const { calls, stores } = heroStore(["PUBLISHED", "DRAFT"])
 
-  assert.equal(await saveTexts(stores, owner), "draft")
+  assert.equal(await saveTexts(stores, owner, catalogOverview), "draft")
   assert.deepEqual(calls, ["save airi-2"])
 })
 
 test("a save that fails leaves no draft of its own behind", async () => {
   const { calls, stores } = heroStore(["PUBLISHED"], "publish")
 
-  await assert.rejects(saveTexts(stores, owner), /refused/)
+  await assert.rejects(saveTexts(stores, owner, catalogOverview), /refused/)
   assert.deepEqual(calls, ["fork airi-1", "save draft", "publish draft", "discard draft"])
+})
+
+const rule = entry(
+  "GAME_MODE",
+  { title: "Cách thắng", body: "- Phá nhà chính" },
+  { ownerId: "mode-1", partKey: "rules[0]" },
+)
+const inMap = entry("GAME_MODE", { name: "Trụ ngoài" }, { ownerId: "mode-1", partKey: "map/objects[0]" })
+const mode = (state: string, change: object = {}) => ({
+  revision: { id: "mode-1-a", state, version: 3 },
+  content: { name: "Đấu thường", rules: [{ title: "Cách thắng", body: "- Phá nhà chính" }], ...change },
+})
+
+test("a text of a mode is saved without the others of its part, a mode and its map apart", () => {
+  const title = typed(rule, "title", "How to win")
+
+  assert.equal(readyTexts(mapOf(title), heroSkills).ready.length, 1)
+  assert.equal(
+    byOwner([title, typed(rule, "body", "- Destroy the base"), typed(inMap, "name", "Outer tower")]).length,
+    2,
+  )
+})
+
+test("a translation of a mode stands under its Vietnamese text beside those it has", () => {
+  const before = { rules: [{ title: "Cách thắng" }], translations: { "Cách thắng": { "th-TH": "วิธีชนะ" } } }
+
+  assert.deepEqual(modeContent(before, [typed(rule, "title", " How to win ")]).translations, {
+    "Cách thắng": { "th-TH": "วิธีชนะ", "en-US": "How to win" },
+  })
+  assert.throws(() => modeContent({ ...before, rules: [] }, [typed(rule, "title", "How to win")]), /không còn/)
+})
+
+test("a mode gets a version for its translation, and an open draft of it stays a draft", async () => {
+  const calls: string[] = []
+  const call = (name: string) => async (id: string) => {
+    calls.push(`${name} ${id}`)
+    return { revision: { id: "draft", version: 1 } }
+  }
+  const revisions = {
+    createDraft: call("draft"),
+    update: call("update"),
+    publish: call("publish"),
+    discard: call("discard"),
+  }
+  const storesOf = (state: string) =>
+    ({ modes: { current: async () => mode(state), modeRevisions: () => revisions } }) as unknown as TextStores
+  const texts = byOwner([typed(rule, "title", "How to win")])[0]!
+
+  assert.equal(await saveTexts(storesOf("PUBLISHED"), texts, catalogOverview), "published")
+  assert.deepEqual(calls, ["draft Thêm bản dịch", "update draft", "publish draft"])
+  calls.length = 0
+  assert.equal(await saveTexts(storesOf("DRAFT"), texts, catalogOverview), "draft")
+  assert.deepEqual(calls, ["update mode-1-a"])
 })

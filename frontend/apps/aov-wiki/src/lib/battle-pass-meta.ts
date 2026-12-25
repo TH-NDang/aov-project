@@ -9,6 +9,8 @@ const NAMED_SKINS = 4
 /** A pass's skin with what a link to the pass shows of it. */
 export interface PassMetaSkin extends PassSkin {
   heroName: string
+  /** The language the name came in: the one asked for, or the one it fell back to. */
+  actualLocale?: string
   art?: MediaLike | null
 }
 
@@ -50,5 +52,6 @@ export function passMetaSource(
         ? { media: pictured.art, alt: `${pictured.name} — ${pictured.heroName}` }
         : null,
     opened: season?.from ?? firstAt,
+    contentLocale: skins[0]?.actualLocale,
   }
 }

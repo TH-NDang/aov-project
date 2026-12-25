@@ -41,7 +41,8 @@ public final class TranslationCoverage {
         ARCANA,
         ENCHANTMENT,
         SPELL,
-        TERM
+        TERM,
+        GAME_MODE
     }
 
     /**
@@ -71,8 +72,8 @@ public final class TranslationCoverage {
      * @param area       the part of the catalogs
      * @param ownerId    the catalog entry: the hero of a profile, skill or skin, the item, the term
      * @param ownerCode  its code; a term's is its reference key
-     * @param partKey    the part of the owner this entry is: a skill or skin key, a spell's target; null for the owner
-     *                   itself
+     * @param partKey    the part of the owner this entry is: a skill or skin key, a spell's target, a rule of a game
+     *                   mode; null for the owner itself
      * @param name       the name readers see, in Vietnamese when it has one
      * @param revisionId the published revision read, which an editor opens; null where content has no revisions
      * @param fields     the text fields, in the order the editor shows them
@@ -145,8 +146,7 @@ public final class TranslationCoverage {
                     if (text == null) {
                         continue;
                     }
-                    if (!locale.equals(CatalogLocales.DEFAULT) && text.equals(vietnamese)
-                            && VIETNAMESE_LETTERS.matcher(text).find()) {
+                    if (!locale.equals(CatalogLocales.DEFAULT) && isCopy(text, vietnamese)) {
                         copied.add(locale);
                     } else {
                         written.add(locale);
@@ -159,6 +159,11 @@ public final class TranslationCoverage {
             }
             return fields;
         }
+    }
+
+    /** Whether a translation only repeats the Vietnamese text, which has letters no other language writes. */
+    public static boolean isCopy(String text, @Nullable String vietnamese) {
+        return text.equals(vietnamese) && VIETNAMESE_LETTERS.matcher(text).find();
     }
 
     /** Starts the texts of an entry whose fields are {@code keys}, in that order. */

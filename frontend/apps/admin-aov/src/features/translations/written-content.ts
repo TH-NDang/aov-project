@@ -1,4 +1,5 @@
 import type { RichTextSettings } from "@aov/ui/lib/entity-rich-text"
+import type { ModeTranslations } from "@aov/ui/lib/game-mode"
 import type { WarehouseContent, WarehouseTranslation } from "@aov/ui/lib/warehouse-content"
 import type { Content, HeroNotes, Section } from "@/lib/hero-types"
 import type { TypedText } from "./typed-texts"
@@ -8,14 +9,16 @@ interface LocaleTexts {
   partKey: string | null
   locale: string
   fields: Record<string, string>
+  translatedFrom?: string
 }
 
 function byLocale(texts: readonly TypedText[]): LocaleTexts[] {
   const groups = new Map<string, LocaleTexts>()
-  for (const { entry, locale, field, text } of texts) {
+  for (const { entry, locale, field, text, translatedFrom } of texts) {
     const key = `${entry.area}|${entry.partKey ?? entry.ownerCode}|${locale}`
     const group = groups.get(key) ?? { partKey: entry.partKey, locale, fields: {} }
     group.fields[field] = text.trim()
+    group.translatedFrom ??= translatedFrom
     groups.set(key, group)
   }
   return [...groups.values()]
@@ -67,13 +70,14 @@ export function heroSections(content: Content, texts: readonly TypedText[]) {
       content.SKINS.skins,
       skins,
       (skin) => skin.skinKey,
-      (skin, { locale, fields }) => ({
+      (skin, { locale, fields, translatedFrom }) => ({
         ...skin,
-        translations: withLocale(skin.translations, locale, fields, {
-          name: "",
-          description: null,
-          acquisitionNote: null,
-        }),
+        translations: withLocale(
+          skin.translations,
+          locale,
+          { ...fields, ...(translatedFrom && { translatedFrom }) },
+          { name: "", description: null, acquisitionNote: null },
+        ),
       }),
     )
     sections.push({ section: "SKINS", content: { ...content.SKINS, skins: put } })
@@ -135,6 +139,22 @@ export function armoryContent<C extends WarehouseContent>(content: C, texts: rea
     (state, text) => ({ ...state, translations: put(state.translations, text) }),
   )
   return { ...content, translations, states }
+}
+
+const holds = (value: unknown, text: string): boolean =>
+  typeof value === "string"
+    ? value.trim() === text
+    : !!value && typeof value === "object" && Object.values(value).some((part) => holds(part, text))
+
+/** A mode, its guide or its map with the texts in it, each beside the Vietnamese text it says in another language. */
+export function modeContent<C extends { translations?: ModeTranslations }>(content: C, texts: readonly TypedText[]): C {
+  const translations = { ...content.translations }
+  for (const { entry, locale, field, text } of texts) {
+    const source = entry.fields.find(({ key }) => key === field)?.source ?? ""
+    if (!holds({ ...content, translations: undefined }, source)) throw missingPart()
+    translations[source] = { ...translations[source], [locale]: text.trim() }
+  }
+  return { ...content, translations }
 }
 
 /** The shared terms with the texts in them. */

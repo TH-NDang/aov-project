@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises"
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http"
 import path from "node:path"
 import { loadImage, type Image } from "@napi-rs/canvas"
-import { readWikiAddress, WIKI_LOCALES, type WikiLocale } from "@aov/ui/lib/wiki-routes"
+import { readWikiAddress, WIKI_LOCALES, wikiPrefix, type WikiLocale } from "@aov/ui/lib/wiki-routes"
 import {
   NO_HERO,
   readSharedBuild,
@@ -13,8 +13,18 @@ import {
 } from "../../src/features/warehouse/build/shared-build.ts"
 import { BUILD_KEYS, buildPath, isEmptyBuild, readBuildQuery } from "../../src/lib/build-address.ts"
 import { buildHeroOf } from "../../src/lib/hero-forms.ts"
+import { skinMeta, type SharedSkin } from "../../src/components/shared-skin.ts"
+import { SKIN_PARAM } from "../../src/lib/skin-address.ts"
 import { describePage } from "../../src/lib/seo/static-pages.ts"
-import { cardStamp, ENTRY_CARD_PATH, entryCard, entryCardPath, isEntryTab } from "../../src/lib/share-cards.ts"
+import {
+  cardLocale,
+  ENTRY_CARD_PATH,
+  entryCard,
+  entryCardPath,
+  entryCardStamp,
+  isEntryTab,
+} from "../../src/lib/share-cards.ts"
+import { WIKI_LOGO } from "../../src/lib/wiki-logo.ts"
 import {
   BUILDER_TAB,
   readSharedLineup,
@@ -43,8 +53,10 @@ export interface ShareServerOptions {
   siteDir: string
   siteUrl: string
   catalogOf: (locale: WikiLocale) => Promise<ShareCatalog>
-  /** The published guide of a mode, null for a mode without one. */
-  guideOf: (code: string) => Promise<SharedGuide | null>
+  /** Every skin by its key. */
+  skinsOf: (locale: WikiLocale) => Promise<ReadonlyMap<string, SharedSkin>>
+  /** The published guide of a mode in a language, null for a mode without one. */
+  guideOf: (code: string, locale: WikiLocale) => Promise<SharedGuide | null>
   picture: PictureReader
 }
 
@@ -63,20 +75,21 @@ interface Card {
  * - `/share/entry/<armory part>/<language>/<code>.jpg`: the picture of an item's, enchantment's, arcana's or talent's
  *   page, which the static page names itself;
  * - the lineup builder of the auto-chess mode with a lineup in its query, and `/share/lineup/<language>/<mode>.jpg`
- *   with the same query, as for a build.
+ *   with the same query, as for a build;
+ * - the skin library with a skin open over it (`?skin=`): its head describes the skin, whose own artwork is the picture.
  */
-export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, picture }: ShareServerOptions) {
+export function createShareServer({ siteDir, siteUrl, catalogOf, skinsOf, guideOf, picture }: ShareServerOptions) {
   const cards = new Recent<Card>(KEPT_CARDS)
   const drawing = new Map<string, Promise<Card>>()
-  let mark: Promise<Image | null> | undefined
-  /** The Wiki's mark, a file of the site it serves; a card is drawn without it as well. */
-  const readMark = () =>
-    (mark ??= readFile(path.join(siteDir, "aov-mark.svg"))
+  let logo: Promise<Image | null> | undefined
+  /** The Wiki's logo, the file of the site it serves that the header shows; a card is drawn without it as well. */
+  const readLogo = () =>
+    (logo ??= readFile(path.join(siteDir, WIKI_LOGO.large))
       .then(loadImage)
       .catch(() => null))
 
   /** The card kept under its address, or the one being drawn; null when too many are being drawn already. */
-  function cardOf(key: string, draw: (picture: PictureReader, mark: Image | null) => Promise<Buffer>) {
+  function cardOf(key: string, draw: (picture: PictureReader, logo: Image | null) => Promise<Buffer>) {
     const held = cards.get(key)
     if (held) return Promise.resolve(held)
     const started = drawing.get(key)
@@ -88,7 +101,7 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, pictur
       if (!found) whole = false
       return found
     }
-    const next = readMark()
+    const next = readLogo()
       .then((own) => draw(pictureOrGap, own))
       .then((image) => {
         const card = { image, whole }
@@ -136,7 +149,7 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, pictur
     const [, prefix, file] = url.pathname.slice(SHARED_LINEUP_PATH.length).match(/^\/([a-z]+)\/([^/]+)\.jpg$/) ?? []
     const locale = WIKI_LOCALES.find((row) => row.prefix === prefix)?.locale
     if (!locale || !url.searchParams.has("u")) return end(response, 404)
-    const guide = await guideOf(decodeURIComponent(file!))
+    const guide = await guideOf(decodeURIComponent(file!), locale)
     if (!guide) return end(response, 404)
     const lineup = readSharedLineup(url.search, guide)
     if (!lineup.units.length) return end(response, 404)
@@ -158,7 +171,7 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, pictur
     const drawn = await cardOf(entryCardPath(card, prefix!), (pictures, own) => drawEntry(card, pictures, own))
     if (!drawn) return end(response, 503, { "retry-after": "5" })
     // The page names the card it was written with; a page newer than the catalog here gets no card to keep.
-    sendCard(response, drawn, url.searchParams.get("v") === cardStamp(card))
+    sendCard(response, drawn, url.searchParams.get("v") === entryCardStamp(card))
   }
 
   /** The page as Caddy looks for it: its own file, else the one for addresses without a file. */
@@ -170,21 +183,33 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, pictur
     )
   }
 
+  /** The library's page describing the skin open over it. Facebook reads the preview again from og:url, so it is named. */
+  async function skinPage(html: string, url: URL, locale: WikiLocale) {
+    const address = readWikiAddress(url.pathname)
+    const skin = (await skinsOf(locale)).get(url.searchParams.get(SKIN_PARAM)!)
+    if (!skin || address.kind !== "page") return html
+    const path = `${address.canonical}?${new URLSearchParams({ [SKIN_PARAM]: skin.skinKey })}`
+    return describePage(html, { ...skinMeta(skin, locale), path, noindex: true }, siteUrl)
+  }
+
   async function describedPage(url: URL) {
     const html = await pageFile(url.pathname)
     try {
       const locale = WIKI_LOCALES.find((row) => url.pathname.startsWith(`/${row.prefix}/`))!.locale
+      if (isSharedSkin(url)) return await skinPage(html, url, locale)
       const catalog = await catalogOf(locale)
       const address = readWikiAddress(url.pathname, catalog.lookup)
       if (address.kind !== "page") return html
-      const prefix = WIKI_LOCALES.find((row) => row.locale === locale)!.prefix
+      const prefix = wikiPrefix(locale)
+      // A language that shows the English picture has none of its own to draw ahead.
+      const drawsOwn = cardLocale(locale) === locale
       const mode = address.internalPath.match(LINEUP_PAGE)?.[1]
       if (mode) {
-        const guide = await guideOf(decodeURIComponent(mode))
+        const guide = await guideOf(decodeURIComponent(mode), locale)
         const lineup = guide && readSharedLineup(url.search, guide)
         if (!lineup?.units.length) return html
-        lineupCardOf(lineup, locale, prefix)?.catch(() => {})
-        const meta = sharedLineupMeta(lineup, locale, prefix)
+        if (drawsOwn) lineupCardOf(lineup, locale, prefix)?.catch(() => {})
+        const meta = sharedLineupMeta(lineup, locale)
         return describePage(html, { ...meta, path: `${address.canonical}?${lineup.query}` }, siteUrl)
       }
       const code = address.internalPath.slice(buildPath().length + 1)
@@ -195,9 +220,9 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, pictur
         locale,
       )
       if (isEmptyBuild(build.query)) return html
-      const meta = sharedBuildMeta(build, locale, prefix)
+      const meta = sharedBuildMeta(build, locale)
       // Drawn already when the app asks for the picture right after the page.
-      buildCardOf(build, locale, prefix)?.catch(() => {})
+      if (drawsOwn) buildCardOf(build, locale, prefix)?.catch(() => {})
       const search = meta.path.slice(meta.path.indexOf("?"))
       return describePage(html, { ...meta, path: `${address.canonical}${search}` }, siteUrl)
     } catch (error) {
@@ -214,7 +239,7 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, pictur
     if (url.pathname.startsWith(`${SHARED_BUILD_PATH}/`)) return answerPicture(url, response)
     if (url.pathname.startsWith(`${ENTRY_CARD_PATH}/`)) return answerEntry(url, response)
     if (url.pathname.startsWith(`${SHARED_LINEUP_PATH}/`)) return answerLineup(url, response)
-    if (!isSharedBuild(url) && !isSharedLineup(url)) return end(response, 404)
+    if (!isSharedBuild(url) && !isSharedLineup(url) && !isSharedSkin(url)) return end(response, 404)
     end(
       response,
       200,
@@ -256,6 +281,15 @@ const LINEUP_PAGE = new RegExp(`^/modes/([^/]+)/${BUILDER_TAB}/?$`)
 function isSharedLineup(url: URL) {
   const address = readWikiAddress(url.pathname)
   return address.kind === "page" && /^\/modes\/[^/]+\//.test(address.internalPath) && url.searchParams.has("u")
+}
+
+/** The skin library, by its internal path. */
+const SKINS_PAGE = "/skins"
+
+/** Whether an address is the skin library, in a language, with a skin open over it. */
+function isSharedSkin(url: URL) {
+  const address = readWikiAddress(url.pathname)
+  return address.kind === "page" && address.internalPath === SKINS_PAGE && !!url.searchParams.get(SKIN_PARAM)
 }
 
 function end(response: ServerResponse, status: number, headers: Record<string, string> = {}, body?: Buffer | string) {

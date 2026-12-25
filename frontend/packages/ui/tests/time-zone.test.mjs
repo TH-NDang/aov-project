@@ -7,6 +7,7 @@ import {
   canonicalTimeZone,
   chooseTimeZone,
   currentTimeZone,
+  dateFormat,
   dayKeyInZone,
   formatCalendarDate,
   formatInZone,
@@ -125,4 +126,11 @@ test("a choice wins over the browser, survives a visit and clears back to the br
   } finally {
     delete globalThis.localStorage
   }
+})
+
+test("a Thai date keeps the common year, as the names of seasons and tournaments do", () => {
+  const month = { month: "short", year: "numeric" }
+  assert.equal(formatCalendarDate("2026-11-06", undefined, "th-TH"), "06/11/2026")
+  assert.match(formatInZone(moment, "UTC", month, "th-TH"), /2026$/)
+  assert.equal(dateFormat("en-US", { ...month, timeZone: "UTC" }).format(new Date(moment)), "Nov 2026")
 })

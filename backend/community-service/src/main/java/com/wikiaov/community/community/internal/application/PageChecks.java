@@ -48,8 +48,12 @@ public final class PageChecks {
         return check(() -> PageRules.postKindFilter(kind));
     }
 
-    public static String searchPattern(String query) {
+    public static @Nullable String searchPattern(String query) {
         return check(() -> PageRules.searchPattern(query));
+    }
+
+    public static @Nullable String searchText(String query) {
+        return check(() -> PageRules.searchText(query));
     }
 
     public static void live(String url, String title) {

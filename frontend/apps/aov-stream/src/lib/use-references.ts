@@ -58,7 +58,7 @@ export function useReferences(text: string, about: readonly string[] = none): Ru
   const enabled = !!text.trim()
   const names = useQuery({ ...referenceNamesQuery, enabled })
   const catalog = useQuery({ ...wikiCatalogQuery(languageTag), enabled })
-  const modes = useQuery({ ...wikiModesQuery, enabled })
+  const modes = useQuery({ ...wikiModesQuery(languageTag), enabled })
   const slugs = useQuery({ ...wikiSlugsQuery, enabled })
   const source = useMemo<Source | undefined>(() => {
     // The text waits for its own site's names; the Wiki's join them when they come.
@@ -96,7 +96,7 @@ export function useReferenceSet(people: boolean, enabled = true): RunningTextRef
   const { languageTag } = useStreamLocale()
   const names = useQuery({ ...referenceNamesQuery, enabled })
   const catalog = useQuery({ ...wikiCatalogQuery(languageTag), enabled })
-  const modes = useQuery({ ...wikiModesQuery, enabled })
+  const modes = useQuery({ ...wikiModesQuery(languageTag), enabled })
   const slugs = useQuery({ ...wikiSlugsQuery, enabled })
   const persons = useQuery({ ...referencePeopleQuery, enabled: enabled && people })
   return useMemo(() => {

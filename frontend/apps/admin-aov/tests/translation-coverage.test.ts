@@ -4,7 +4,8 @@ import {
   coverageLocales,
   editorLink,
   entryContext,
-  heroNames,
+  fieldLabel,
+  ownerNames,
   matchesEntry,
   missingEntries,
   type CoverageEntry,
@@ -72,14 +73,32 @@ test("each entry opens the editor of its kind in the language it misses", () => 
     editorLink(entry({ area: "TERM", ownerCode: "hard-cc" }), "en-US"),
     "/terminology?entry=term%3Ahard-cc&locale=en-US",
   )
+  const part = (partKey: string | null) => entry({ area: "GAME_MODE", ownerId: "mode-1", partKey })
+  assert.equal(editorLink(part("rules[0]"), "en-US"), "/game-modes/mode-1")
+  assert.equal(editorLink(part("auto-chess/units[3]"), "en-US"), "/game-modes/mode-1/auto-chess")
+  assert.equal(editorLink(part("map"), "en-US"), "/game-modes/mode-1/map")
+})
+
+test("a part of a mode names its mode and the document it stands in", () => {
+  const mode = entry({ area: "GAME_MODE", ownerId: "mode-1", ownerCode: "5v5", name: "Đấu thường" })
+  const owners = ownerNames([mode, { ...mode, partKey: "rules[0]", name: "Cách thắng" }])
+  assert.equal(entryContext(mode, owners), null)
+  assert.equal(entryContext({ ...mode, partKey: "rules[0]" }, owners), "Đấu thường")
+  assert.equal(entryContext({ ...mode, partKey: "map/objects[2]" }, owners), "Đấu thường, bản đồ")
+})
+
+test("a field deep in a part is called by its own name", () => {
+  assert.equal(fieldLabel("tiers[1].effect"), "Hiệu ứng")
+  assert.equal(fieldLabel("tags[0]"), "Thẻ")
+  assert.equal(fieldLabel("name"), "Tên")
 })
 
 test("a skill or skin names its hero, a spell its target", () => {
-  const heroes = heroNames([wukong, skill])
-  assert.equal(entryContext(skill, heroes), "Ngộ Không")
-  assert.equal(entryContext(entry({ area: "HERO_SKIN", ownerId: "unknown", ownerCode: "airi" }), heroes), "airi")
-  assert.equal(entryContext(entry({ area: "SPELL", partKey: "valhein" }), heroes), "valhein")
-  assert.equal(entryContext(item, heroes), null)
+  const owners = ownerNames([wukong, skill])
+  assert.equal(entryContext(skill, owners), "Ngộ Không")
+  assert.equal(entryContext(entry({ area: "HERO_SKIN", ownerId: "unknown", ownerCode: "airi" }), owners), "airi")
+  assert.equal(entryContext(entry({ area: "SPELL", partKey: "valhein" }), owners), "valhein")
+  assert.equal(entryContext(item, owners), null)
 })
 
 test("a search ignores accents and also finds an entry by whose it is", () => {

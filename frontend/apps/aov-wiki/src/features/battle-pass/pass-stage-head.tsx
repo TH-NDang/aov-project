@@ -169,7 +169,7 @@ export function PassStageHead({
       <div className="wiki-pass-stage-title">
         <div className="wiki-pass-stage-name">
           <h2 id="wiki-pass-stage-title">
-            <span className="sr-only">{`${name} ${pass.number}: `}</span>
+            <span className="sr-only">{text(`Sổ sứ mệnh ${pass.number}: `, `Battle Pass ${pass.number}: `)}</span>
             {passTitle(pass, locale)}
           </h2>
           <WikiShareButton link={link} worded={wide} />

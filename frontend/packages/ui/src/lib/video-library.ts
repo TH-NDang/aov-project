@@ -1,3 +1,4 @@
+import { localeText, wordsIn } from "@aov/ui/lib/locale-text"
 /**
  * The video library of official YouTube channels (ADR-047), as the Wiki shows it and Admin edits it: answer shapes,
  * names of the categories in both languages, and the small helpers both apps draw it with.
@@ -70,7 +71,7 @@ const CATEGORY_NAMES: Record<LibraryCategory, readonly [string, string]> = {
 }
 
 export function libraryCategoryName(category: LibraryCategory, locale: string) {
-  return CATEGORY_NAMES[category][locale === "en-US" ? 1 : 0]
+  return wordsIn(locale, CATEGORY_NAMES[category])
 }
 
 const DAY = 86_400_000
@@ -172,11 +173,11 @@ export function libraryEmbedUrl(video: Pick<LibraryVideo, "id" | "form">, autopl
 /** A view count in short form, such as "1.2M views". */
 export function compactViews(count: number | null | undefined, locale: string) {
   if (count == null) return null
-  const number = new Intl.NumberFormat(locale === "en-US" ? "en-US" : "vi-VN", {
+  const number = new Intl.NumberFormat(locale, {
     notation: "compact",
     maximumFractionDigits: 1,
   }).format(count)
-  return locale === "en-US" ? `${number} views` : `${number} lượt xem`
+  return localeText(locale)(`${number} lượt xem`, `${number} views`)
 }
 
 const AGO_STEPS: readonly [Intl.RelativeTimeFormatUnit, number][] = [
@@ -191,7 +192,7 @@ const AGO_STEPS: readonly [Intl.RelativeTimeFormatUnit, number][] = [
 /** How long ago a video went up, as YouTube says it, such as "2 weeks ago". */
 export function publishedAgo(publishedAt: string, locale: string, now = Date.now()) {
   const seconds = Math.max(0, (now - Date.parse(publishedAt)) / 1000)
-  const format = new Intl.RelativeTimeFormat(locale === "en-US" ? "en-US" : "vi-VN", { numeric: "auto" })
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
   for (const [unit, size] of AGO_STEPS) {
     if (seconds >= size) return format.format(-Math.floor(seconds / size), unit)
   }
