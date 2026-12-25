@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { blowOf, lifeOf, shotOn } from "../src/lib/map-strength.ts"
+import { blowOf, lifeOf, shotOn, wearOn } from "../src/lib/map-strength.ts"
 import { CANNON, CROSSBOW, MELEE, RANGED, SUPER } from "../src/lib/map-waves.ts"
 
 const side = { middle: false }
@@ -43,4 +43,10 @@ test("a tower fells a ranged soldier of the middle lane with a handful of shots,
   assert.equal(Math.ceil(1 / shotOn(RANGED, middle, at(3, 45))), 4)
   assert.ok(shotOn(MELEE, side, at(5)) < shotOn(RANGED, side, at(5)))
   assert.ok(shotOn(CANNON, side, at(9)) < shotOn(MELEE, side, at(9)))
+})
+
+test("a blow takes from a tower of 6500 lives what its panel showed in training mode", () => {
+  const tower = { object: { glyph: "TOWER" } }
+  within(wearOn(RANGED, tower, at(3, 42)) * 6500, 44, 0.05)
+  within(wearOn(CROSSBOW, tower, at(8, 20)) * 6500, 326, 0.05)
 })

@@ -1,7 +1,7 @@
 // How strong the soldiers and the towers of a battlefield map are, read from the game's own target panel and from damage
 // numbers and life bars in training mode, 25/12/2026. No React and no DOM.
 
-import { CANNON, CROSSBOW, GRAND, MELEE, RANGED, SUPER, type WaveLane } from "./map-waves.ts"
+import { CANNON, CROSSBOW, GRAND, MELEE, RANGED, SUPER, type LaneTower, type WaveLane } from "./map-waves.ts"
 
 /** The seconds after which every soldier on the map gets stronger, those on their way included. */
 const RISES = 30
@@ -44,8 +44,17 @@ const EARLY = { until: 240, times: 0.8 }
 /** What armour leaves of a blow: every soldier has 200 of it, and 400 from 15:00 on. */
 const throughArmour = (seconds: number) => 600 / (600 + (seconds >= 900 ? 400 : 200))
 
-/** The attack of a tower on a soldier. */
+/** The attack of a tower on a soldier, and what a cannon takes of it: 3 to 6 % of its life were seen, half of a full
+ *  shot. */
 const TOWER = 575
+const SHRUGS: Record<string, number> = { [CANNON]: 0.5 }
+/** The life of an outer tower. That of the others and of the base has not been read yet. */
+const STONE = { TOWER: 6500, BASE: 9000 }
+/** What the walls of a tower leave of a blow, and how much more those take who are made to break them. */
+const THROUGH_WALLS = 0.7
+const BREAKS: Record<string, number> = { [CROSSBOW]: 2, [CANNON]: 2 }
+/** Until 4:00 the outer towers take less: a shot of 129 took 43 to 45 at 3:42. */
+const SHELTERED = 0.48
 /** What heroes who clear a lane take from each soldier in a second, in lives of a melee soldier. */
 const HEROES = 0.18
 
@@ -71,7 +80,14 @@ export function blowOf(by: string, on: string, lane: Pick<WaveLane, "middle">, s
 
 /** What a shot of a tower or a base takes from a soldier, as a share of a whole life. */
 export const shotOn = (on: string, lane: Pick<WaveLane, "middle">, seconds: number) =>
-  (TOWER * throughArmour(seconds)) / lifeOf(on, lane, seconds)
+  (TOWER * (SHRUGS[on] ?? 1) * throughArmour(seconds)) / lifeOf(on, lane, seconds)
+
+/** What a blow of a soldier takes from a tower or a base, as a share of a whole life. */
+export function wearOn(by: string, { object }: Pick<LaneTower, "object">, seconds: number) {
+  const { attack, sharpens } = of(by)
+  const blow = (attack + sharpens * rises(seconds)) * THROUGH_WALLS * (BREAKS[by] ?? 1)
+  return (blow * (seconds < EARLY.until ? SHELTERED : 1)) / STONE[object.glyph === "BASE" ? "BASE" : "TOWER"]
+}
 
 /** What heroes who clear a lane take from a soldier in a second, as a share of a whole life: a wave falls in about 8. */
 export const clearedOf = (on: string, lane: Pick<WaveLane, "middle">, seconds: number) =>

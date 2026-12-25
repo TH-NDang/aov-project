@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { marchTo, soldiersAt, soldiersOf } from "../src/lib/map-march.ts"
+import { besiegedOf, marchTo, soldiersAt, soldiersOf } from "../src/lib/map-march.ts"
 import { departures, MELEE, pressTower, steadyTime, waveLanes } from "../src/lib/map-waves.ts"
 import { content, lanesLost } from "./fixtures/lanes-map.mjs"
 
@@ -227,6 +227,47 @@ test("a soldier tells how much of its life is left, all of it until the first bl
   const hit = soldiersAt(field, 40).map(({ left }) => left)
   assert.ok(hit.every((left) => left >= 0 && left <= 1))
   assert.ok(hit.some((left) => left > 0 && left < 1))
+})
+
+/** How much of its life the outer red tower of the middle lane has at each of some times, the lanes played on. */
+function towerLife(on, times) {
+  let march
+  return times.map((seconds) => {
+    march = marchTo(on, seconds, march)
+    return besiegedOf(on, march).find(({ tower }) => tower.ref === "outer.red-mid")?.left ?? 1
+  })
+}
+
+test("soldiers who get to a tower take its life, which never comes back, until nothing of it is left", () => {
+  const pushed = { ...field, clearers: blueClears }
+  const lives = towerLife(
+    pushed,
+    Array.from({ length: 400 }, (_, index) => 490 + index),
+  )
+  assert.ok(lives.every((left, index) => index === 0 || left <= lives[index - 1]))
+  assert.equal(lives.at(-1), 0)
+})
+
+test("a tower that nobody has come to has all of its life", () => {
+  assert.deepEqual(towerLife(field, [40, 60]), [1, 1])
+})
+
+test("a tower found standing at a time of the match has lost only what the last wave took", () => {
+  const pushed = { ...field, clearers: blueClears }
+  assert.ok(towerLife(pushed, [600])[0] > towerLife(pushed, [500, 600])[1])
+})
+
+test("what a shot takes from a soldier stays to be seen for a moment, and then is gone", () => {
+  let march = marchTo({ ...field, clearers: blueClears }, 580)
+  const gaps = []
+  for (let seconds = 580; seconds < 620; seconds += 0.25) {
+    march = marchTo({ ...field, clearers: blueClears }, seconds, march)
+    const shot = soldiersOf([mid], march).find(({ shotBy }) => shotBy)
+    if (shot) gaps.push(shot.had - shot.left)
+  }
+  assert.ok(gaps.every((gap) => gap >= 0))
+  assert.ok(Math.max(...gaps) > 0.05)
+  assert.ok(Math.min(...gaps) < 0.02)
 })
 
 test("a march goes on from an earlier moment as if it had been reckoned at once", () => {
