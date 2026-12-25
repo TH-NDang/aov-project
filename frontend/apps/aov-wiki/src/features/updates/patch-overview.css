@@ -165,7 +165,7 @@
 }
 /* A group is as wide as its icons ask for, and never narrower than its name and some of its line. */
 .wiki-patch-runs > .wiki-patch-shelf {
-  min-width: min(100%, 104px);
+  min-width: min(100%, 112px);
   flex: var(--faces) 1 calc(min(var(--faces), 3) * 47px + 22px);
 }
 .wiki-patch-shelves {
