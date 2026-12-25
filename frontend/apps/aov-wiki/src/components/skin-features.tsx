@@ -4,6 +4,7 @@ import { SKIN_FEATURE_KINDS, type SkinFeatureKind } from "@aov/ui/lib/skin-featu
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { heroSkinFeaturesQuery } from "../lib/hero-api"
 import { skinFeatureReading } from "../lib/skin-feature-reading"
+import { TranslatedMark } from "./skin-name-mark"
 
 const KNOWN = new Set<string>(SKIN_FEATURE_KINDS)
 
@@ -16,7 +17,8 @@ function glyph(kind?: string): SkinFeatureKind | null {
 /**
  * What the skin's panel lists in the game, line by line with the game's glyph in front: skill effects, sounds, voice,
  * scene, recall, frame. A skin with almost no effects says so above its lines. One the game shows without a panel says
- * so, and so does one not recorded yet, so a reader never has to guess what an empty place means.
+ * so, and so does one not recorded yet, so a reader never has to guess what an empty place means. Lines the Wiki
+ * translated itself carry one mark after the heading, which gives the game's words.
  */
 export function SkinFeatureLines({
   heroId,
@@ -36,7 +38,16 @@ export function SkinFeatureLines({
   const reading = skinFeatureReading(data, skinKey)
   return (
     <section className="wiki-skin-features" aria-label={label}>
-      <h3>{label}</h3>
+      <h3>
+        {label}
+        {reading.state === "listed" && reading.translatedFrom.length > 0 && (
+          <TranslatedMark
+            title={text("Hiệu ứng do Wiki tự dịch", "Effects translated by the Wiki")}
+            line={text("Có thể sai. Chữ gốc trong game:", "They may be wrong. The game's words:")}
+            originals={reading.translatedFrom}
+          />
+        )}
+      </h3>
       {reading.state === "listed" && reading.almostNone && (
         <p>{text("Gần như không có hiệu ứng", "Almost no effects")}</p>
       )}

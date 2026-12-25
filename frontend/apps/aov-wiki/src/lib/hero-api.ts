@@ -471,6 +471,8 @@ export interface HeroReleaseIndex {
 export interface SkinFeatureLine {
   kind?: string
   text: string
+  /** The words another market's game shows, when the Wiki translated the line itself; absent for the game's own words. */
+  translatedFrom?: string
 }
 
 /**
