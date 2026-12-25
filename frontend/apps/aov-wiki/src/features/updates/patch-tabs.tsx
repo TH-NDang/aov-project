@@ -135,11 +135,7 @@ export function PatchTabs({ title, tabs }: { title: string; tabs: readonly Patch
           {total > 1 && (
             <Popover open={listed} onOpenChange={setListed}>
               <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  className="wiki-patch-tabs-find"
-                  aria-label={now ? `${now.name}. ${find}` : find}
-                >
+                <button type="button" className="wiki-patch-tabs-find" aria-label={now ? `${now.name}. ${find}` : find}>
                   {now?.image ? (
                     <span className="wiki-patch-tabs-face">
                       <WikiImage frameWidth={64} src={now.image} alt="" />

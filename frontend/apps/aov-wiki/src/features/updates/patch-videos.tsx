@@ -61,7 +61,9 @@ export function PatchVideos({
     <p className="wiki-patch-video-gate" data-coming={coming || undefined}>
       <span>{coming ? text("Dự kiến ra mắt", "Expected") : text("Ra mắt", "Released")}</span>
       <time dateTime={releaseDay}>{patchDayLabel(releaseDay, zone)}</time>
-      {!coming && <small>{text("Bên dưới là video quay trước ngày này", "The videos below came before that day")}</small>}
+      {!coming && (
+        <small>{text("Bên dưới là video quay trước ngày này", "The videos below came before that day")}</small>
+      )}
     </p>
   )
 

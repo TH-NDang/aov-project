@@ -207,7 +207,11 @@ function HeroRail({
     rail.scrollTo({ top, behavior: "smooth" })
   }, [reading])
   return (
-    <nav ref={watched} className="wiki-patch-rail wiki-scroll-fade" aria-label={text("Tướng trong bản này", "Heroes in this update")}>
+    <nav
+      ref={watched}
+      className="wiki-patch-rail wiki-scroll-fade"
+      aria-label={text("Tướng trong bản này", "Heroes in this update")}
+    >
       {groups.map(({ kind, heroes }) => (
         <div key={kind} data-left-out={(filter && filter !== kind) || undefined}>
           <PatchKindChoice

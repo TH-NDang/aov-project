@@ -42,12 +42,7 @@
   background:
     linear-gradient(var(--aov-accent), var(--aov-accent)) bottom / 100% 2px no-repeat,
     linear-gradient(180deg, color-mix(in srgb, var(--aov-accent) 7%, transparent), var(--aov-accent-soft));
-  clip-path: polygon(
-    var(--tab-slant) 0,
-    100% 0,
-    calc(100% - var(--tab-slant)) 100%,
-    0 100%
-  );
+  clip-path: polygon(var(--tab-slant) 0, 100% 0, calc(100% - var(--tab-slant)) 100%, 0 100%);
   content: "";
   transform: translateX(var(--tab-at, 0));
 }

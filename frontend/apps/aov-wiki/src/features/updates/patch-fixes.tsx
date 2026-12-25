@@ -76,10 +76,7 @@ function FixRow({ entry }: { entry: FixEntry }) {
 export function PatchFixes({ entries }: { entries: FixEntry[] }) {
   const text = useWikiText()
   return (
-    <PatchPanel
-      part="fixes"
-      title={text("Sửa lỗi và tối ưu", "Fixes and optimisations")}
-    >
+    <PatchPanel part="fixes" title={text("Sửa lỗi và tối ưu", "Fixes and optimisations")}>
       <ul className="wiki-patch-fix-list">
         {entries.map((entry) => (
           <FixRow key={entry.id} entry={entry} />

@@ -22,7 +22,13 @@ import {
   type PatchRelease,
 } from "../../lib/updates-api"
 import { warehouseCatalogQuery, warehouseGroupsQuery, warehouseRemovedQuery } from "../../lib/warehouse-api"
-import { warehouseImage, warehouseName, warehouseText, type WarehouseEntry, type WarehouseKind } from "../../lib/warehouse-types"
+import {
+  warehouseImage,
+  warehouseName,
+  warehouseText,
+  type WarehouseEntry,
+  type WarehouseKind,
+} from "../../lib/warehouse-types"
 import { pathAtVersion } from "../../lib/test-build"
 import { warehousePath } from "../../lib/wiki-catalog"
 import { changeSetKind, parseChangeSummary } from "../../lib/wiki-change-format"

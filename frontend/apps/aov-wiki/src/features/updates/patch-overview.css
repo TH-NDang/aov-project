@@ -124,7 +124,11 @@
   gap: 12px;
   border-radius: var(--aov-radius-card);
   padding: 14px 16px 20px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--group-tone) 9%, var(--aov-surface)), var(--aov-surface) 88%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--group-tone) 9%, var(--aov-surface)),
+    var(--aov-surface) 88%
+  );
 }
 .wiki-patch-group[data-tone="up"] {
   --group-tone: var(--aov-danger);
