@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { before, beforeEach, test } from "node:test"
 import { act } from "react"
 import type { CoverageEntry, TranslationArea } from "../src/features/translations/translation-model"
+import { catalogOverview } from "./fixtures/catalog-overview"
 import { button, choose, click, flush, QuietResizeObserver, render, type, waitFor, withDom } from "./fixtures/dom"
 import { fakeBackend, json, page, type ApiRequest } from "./fixtures/network"
 import { sessionRoutes, signIn } from "./fixtures/session"
@@ -37,6 +38,7 @@ const version = (id: string, state: string, at: string | null) => ({
 
 let versions: ReturnType<typeof version>[]
 const answer = ({ method, pathname }: ApiRequest) => {
+  if (pathname === "/admin/publication-overview") return json(catalogOverview)
   if (pathname === "/admin/translation-coverage")
     return json({
       locales: ["vi-VN"],

@@ -6,6 +6,7 @@ import { useTypedGuard } from "@/hooks/use-typed-guard"
 import { errorMessage } from "@/lib/api/errors"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { formatNumber } from "@/lib/text"
+import { readPublicationOverview } from "@/features/publishing/api/publication-overview"
 import { invalidateHeroCatalogs } from "@/features/publishing/api/publishing-cache"
 import { createReferenceSettingsApi, referenceSettingsKeys } from "@/features/terminology/settings-api"
 import { createWarehouseApi, invalidateWarehouseCatalogs } from "@/features/warehouse/api/warehouse-api"
@@ -76,7 +77,7 @@ export function useTypedTexts(coverage: TranslationCoverage | undefined) {
       // One owner after another: each is a version of its own, and one that fails leaves the others saved.
       for (const [index, owner] of owners.entries()) {
         try {
-          const where = await saveTexts(stores, owner)
+          const where = await saveTexts(stores, owner, await readPublicationOverview(client))
           result[where === "draft" ? "drafts" : "published"] += owner.texts.length
           take(owner.texts)
           client.setQueryData<TranslationCoverage>(

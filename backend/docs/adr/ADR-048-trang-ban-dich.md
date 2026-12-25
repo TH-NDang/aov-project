@@ -1,7 +1,7 @@
 # ADR-048 — Trang Bản dịch: biết phần nào chưa dịch
 
 **Trạng thái:** Chấp nhận  
-**Ngày:** 2026-12-04, sửa 2026-12-22 (gõ bản dịch ngay trong trang)
+**Ngày:** 2026-12-04, sửa 2026-12-22 (gõ bản dịch ngay trong trang), sửa 2026-12-25 (dịch bản người đọc đang thấy)
 
 ## Bối cảnh
 
@@ -48,6 +48,18 @@ chỗ.
   đang sửa.
 - Bỏ phần **chữ giao diện** của trang: sửa nó là sửa code, Admin chỉ xem được, và lint đã chặn chữ mới thiếu tiếng Anh.
   Muốn biết còn thiếu bao nhiêu thì đọc `lint/known-untranslated.ts`.
+
+## Sửa đổi 2026-12-25: dịch bản người đọc đang thấy
+
+Từ ADR-052, một mục có thể đã xuất bản sẵn cho bản cập nhật còn trên máy chủ thử nghiệm. API và trang Dịch vẫn lấy bản xuất
+bản **sau cùng**, nên ở 79 trang bị và 33 ngọc trang hiện chữ của bản chưa ra mắt, và bản dịch lưu ở đó cũng nằm trong bản
+chưa ai đọc được.
+
+- API chọn bản của bản cập nhật mới nhất mà khu vực đang mở đã tới (`ReachedPatches.current`); mục chỉ có trên máy chủ thử
+  nghiệm thì lấy bản đó, để dịch trước được. Bảng trang phục của Admin (`GET /admin/skins`) chọn cùng cách.
+- Admin tạo bản dịch từ đúng bản ấy (`standing` trong `version-writes.ts`), kể cả khi lưu từ bảng trang phục.
+- Bản của máy chủ thử nghiệm **không** tự nhận bản dịch vừa lưu. Khi bản cập nhật ra mắt, mục đó hiện lại là thiếu ở những
+  ngôn ngữ mà bản mới chưa có chữ; chữ hiệu ứng của nó thường cũng đã khác.
 
 ## Không chọn
 

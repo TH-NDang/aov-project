@@ -521,6 +521,41 @@ class WarehouseCatalogIntegrationTest {
     }
 
     @Test
+    void theTranslationCoverageReadsAnEntryAsReadersHaveItNotAsAPatchToComeLeavesIt() throws Exception {
+        category();
+        warehouse.openAt(VARIANT, 1);
+        UUID later = warehouse.laterVariant();
+        var contents = Map.of("items", itemContent(null), "arcana", arcanaContent(), "spells",
+                availableSpellContent());
+        var current = new HashMap<String, Object>();
+        var coming = new HashMap<String, Object>();
+        for (var path : contents.keySet()) {
+            var entry = create(path, "entry-" + path, contents.get(path));
+            warehouse.publish(path, entry);
+            var next = send(post(ROOT + "/" + path + "/" + entry.get("id") + "/drafts"),
+                    Map.of("rulesetId", RULESET, "sourceRevisionId", map(entry.get("revision")).get("id"), "cause",
+                            "GAME_PATCH", "effectiveFromPatchVariantId", later),
+                    201);
+            warehouse.publish(path, next);
+            current.put("entry-" + path, map(entry.get("revision")).get("id"));
+            coming.put("entry-" + path, map(next.get("revision")).get("id"));
+        }
+
+        assertThat(coveredRevisions()).containsAllEntriesOf(current);
+        warehouse.openAt(later, WarehouseFixture.LATER_ORDINAL);
+        assertThat(coveredRevisions()).containsAllEntriesOf(coming);
+    }
+
+    /** The revision the translation coverage read each entry from, by entry code. */
+    private Map<String, Object> coveredRevisions() throws Exception {
+        var revisions = new HashMap<String, Object>();
+        for (var entry : (List<?>) send(get(ROOT + "/translation-coverage"), null, 200).get("entries")) {
+            revisions.put(map(entry).get("ownerCode").toString(), map(entry).get("revisionId"));
+        }
+        return revisions;
+    }
+
+    @Test
     void aRecordedItemChangeShowsTheNameAndIconOfItsNewestCorrection() throws Exception {
         warehouse.category();
         var content = itemContent(null);
