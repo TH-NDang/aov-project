@@ -1,16 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { fileKeys } from "../files/files-api"
 import {
   buildKeys,
   buildsApi,
   fetchCaptureSets,
   type CaptureDetail,
-  type CaptureImage,
   type CapturePage,
   type CaptureSummary,
   type Reviewed,
 } from "./builds-api"
-import { addCapturePictures } from "./build-image"
 import { draftOf, reviewBodyOf, type BuildDraft } from "./builds-model"
 
 export function useBuildCaptures(enabled = true) {
@@ -39,21 +36,12 @@ function patchSummary(client: ReturnType<typeof useQueryClient>, summary: Captur
   )
 }
 
-/** Puts a saved build in its capture; a screenshot it now points at joins the capture's screenshots. */
-function applyReviewed(
-  client: ReturnType<typeof useQueryClient>,
-  captureId: string,
-  { build, capture }: Reviewed,
-  image?: CaptureImage | null,
-) {
+/** Puts a saved build in its capture. */
+function applyReviewed(client: ReturnType<typeof useQueryClient>, captureId: string, { build, capture }: Reviewed) {
   client.setQueryData<CaptureDetail>(buildKeys.detail(captureId), (detail) =>
     detail
       ? {
           ...detail,
-          images:
-            image && !detail.images.some((entry) => entry.imageId === image.imageId)
-              ? [...detail.images, image]
-              : detail.images,
           heroes: detail.heroes.map((hero) => ({
             ...hero,
             builds: hero.builds.map((item) => (item.id === build.id ? build : item)),
@@ -98,43 +86,6 @@ export function useSaveBuilds(captureId: string) {
     },
     // Someone else changed the build meanwhile, or the capture went: the page shows what the server has.
     onError: () => client.invalidateQueries({ queryKey: buildKeys.detail(captureId) }),
-  })
-}
-
-/**
- * Points a build at another screenshot, or at none. The upload step runs first and hands over the stored screenshot,
- * so a failed upload never touches the build.
- */
-export function useChangeBuildImage(captureId: string) {
-  const client = useQueryClient()
-  return useMutation({
-    scope: { id: `build-capture-${captureId}` },
-    mutationFn: async ({ buildId, image }: { buildId: string; image: (() => Promise<CaptureImage>) | null }) => {
-      const stored = image ? await image() : null
-      const reviewed = await buildsApi.changeImage(captureId, buildId, {
-        expectedVersion: buildIn(client, captureId, buildId).version,
-        image: stored && { ...stored, layout: "PREPARE" },
-      })
-      return { reviewed, stored }
-    },
-    // The progress line of the pictures says what went wrong.
-    meta: { silent: true },
-    onSuccess: ({ reviewed, stored }) => {
-      applyReviewed(client, captureId, reviewed, stored)
-      // The picture may be one the build already named and nobody had stored.
-      if (stored) void client.invalidateQueries({ queryKey: fileKeys.link(stored.imageId) })
-    },
-  })
-}
-
-/** Stores the screenshots of a capture that nobody put in the source files yet; each finds its builds by its bytes. */
-export function useAddPictures(capture: CaptureDetail) {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: ({ files, onStep }: { files: File[]; onStep: (done: number) => void }) =>
-      addCapturePictures({ capture, files, onStep }),
-    meta: { silent: true },
-    onSettled: () => client.invalidateQueries({ queryKey: fileKeys.anyLink }),
   })
 }
 

@@ -27,8 +27,6 @@ export interface ReadinessRow {
   publishedPatch?: Variant
   draft?: Revision
   draftPatch?: Variant
-  /** What the publish rules read from the draft. */
-  facts?: Draft
   status: ReadinessStatus
   blockers: PublishBlocker[]
   /** Set when the draft is waiting for its patch to be published. */
@@ -91,7 +89,6 @@ export function readinessRows(
         publishedPatch: variant(published?.effectiveFromPatchVariantId),
         draft,
         draftPatch,
-        facts: facts || undefined,
         status: !draft ? "NO_DRAFT" : blockers.length ? "BLOCKED" : "READY",
         blockers,
         patchLink: draft ? publicationPatchLink(draft, draftPatch) : undefined,
@@ -105,8 +102,6 @@ export interface ReadinessFilter {
   q: string
   unpublished: boolean
   draft: DraftFilter
-  /** Only heroes with source images still to capture, most useful first. */
-  captures: boolean
 }
 
 export function readinessFilter(params: URLSearchParams): ReadinessFilter {
@@ -115,7 +110,6 @@ export function readinessFilter(params: URLSearchParams): ReadinessFilter {
     q: (params.get("q") ?? "").slice(0, 100),
     unpublished: params.get("published") === "false",
     draft: draft === "ready" || draft === "blocked" ? draft : "",
-    captures: params.get("captures") === "missing",
   }
 }
 
@@ -125,10 +119,7 @@ export function matchesReadinessSearch(row: ReadinessRow, q: string) {
 }
 
 /** Both filters narrow together: not yet published and ready is what can go public next. */
-export function filterReadinessRows(
-  rows: readonly ReadinessRow[],
-  filter: Pick<ReadinessFilter, "q" | "unpublished" | "draft">,
-) {
+export function filterReadinessRows(rows: readonly ReadinessRow[], filter: ReadinessFilter) {
   return rows.filter(
     (row) =>
       matchesReadinessSearch(row, filter.q) &&

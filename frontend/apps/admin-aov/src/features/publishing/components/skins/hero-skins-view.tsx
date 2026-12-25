@@ -1,21 +1,11 @@
-import {
-  Fragment,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-} from "react"
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
-import { AlertTriangle, Check, ChevronLeft, ChevronRight, CircleHelp, Pencil } from "lucide-react"
+import { AlertTriangle, ChevronLeft, ChevronRight, CircleHelp, Pencil } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Kbd } from "@aov/ui/components/kbd"
 import { currentMediaSources } from "@aov/ui/lib/media-credit"
 import { skinRailColumns } from "@aov/ui/lib/skin-rail"
-import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { cn } from "@aov/ui/lib/utils"
 import type { LightboxImage } from "@/components/image-lightbox"
 import { AdminEntityText } from "../../../terminology/catalog"
@@ -27,10 +17,8 @@ import { HeroAsset } from "../editing/hero-asset"
 import { heroContentAssetQuery } from "../../model/assets/hero-content-asset"
 import { patchHeroLocation } from "../../model/hero-location"
 import {
-  readingVoucherPrice,
   SkinAcquisitionEditor,
   SkinAcquisitionSummary,
-  skinAcquisitionDraft,
   skinIsUnknown,
   skinNeedsReview,
   useHeroShop,
@@ -39,31 +27,19 @@ import {
   type SkinWorkFilter,
 } from "./hero-shop"
 import { ReleaseDateEditor } from "./hero-release"
-import { HOME_MARKET, ShopMarketTabs, useShopMarket } from "./shop-market"
+import { ShopMarketTabs, useShopMarket } from "./shop-market"
 import { SkinFeatureEditor } from "./skin-features"
 import { translatedText, sectionTextFields, type TranslationTarget } from "../../model/hero-translation-model"
 import { HeroTranslationNotice } from "../workspace/hero-translation-notice"
 import { ImageCreditSummary } from "../assets/image-credit-summary"
-import {
-  captureGroupKeys,
-  captureLinkLabels,
-  captureSha256,
-  type CaptureImage,
-} from "../../model/captures/patch-capture-model"
-import { CaptureCardThumbnail, PatchCaptureLink } from "../captures/patch-capture-panel"
-import type { SkinAcquisition } from "@/lib/api/publishing-api"
 import type { Skin } from "@/lib/hero-types"
-import { usePatchCaptureContext } from "../../api/use-patch-captures"
-import { useSourceUrls } from "../../../files/source-links"
-import { formatGameNumber } from "@aov/ui/lib/game-number"
 
 /** Arrow keys belong to the form while the editor is in it. */
 const insideForm = (target: EventTarget) => target instanceof HTMLElement && !!target.closest("form")
 
 /**
  * Laid out like the public hero page: one large image and a rail of the other skins. Everything an editor does per skin
- * sits beside it, so the form stays in view while moving through skins. Narrower columns, as when the screenshot panel
- * is open, put the rail on top and the form under a smaller image for the same reason.
+ * sits under it, so the form stays in view while moving through skins. A narrower column puts the rail under the image.
  */
 export function HeroSkinsView({
   skins,
@@ -89,7 +65,6 @@ export function HeroSkinsView({
   const client = useQueryClient()
   const [market, setMarket] = useShopMarket()
   const shop = useHeroShop(heroId, market)
-  const captures = usePatchCaptureContext()
   const [params, setParams] = useSearchParams()
   const [filter, setFilter] = useState<SkinWorkFilter>("all")
   // Kept by market and skin, so what was typed for one market never lands in another.
@@ -124,20 +99,6 @@ export function HeroSkinsView({
   const marketState = useSkinMarketStates(heroId, selectedKey)
   const previous = list[(index - 1 + list.length) % list.length]
   const next = list[index + 1]
-
-  const ownCaptures = selectedKey
-    ? (captures?.groups
-        .find((group) => group.key === captureGroupKeys.skins)
-        ?.images.filter((image) => image.skinKey === selectedKey) ?? [])
-    : []
-  const firstCapture = ownCaptures[0]?.id
-  const panelOpen = !!captures?.open
-  // An open panel follows the skin, without taking the keyboard from the form. Only a new skin or a newly opened panel
-  // moves the picture; choosing another card by hand must stick.
-  const showCapture = useEffectEvent((imageId: string) => captures?.select(captureGroupKeys.skins, imageId))
-  useEffect(() => {
-    if (panelOpen && firstCapture) showCapture(firstCapture)
-  }, [panelOpen, firstCapture])
 
   useEffect(() => {
     const thumb = activeThumb.current
@@ -192,8 +153,8 @@ export function HeroSkinsView({
           in a row under it on a phone; the work on the chosen skin follows. */}
       <div
         className={cn(
-          "grid min-w-0 gap-3 [grid-template-areas:'stage'_'identity'_'rail'_'compare'_'editor']",
-          "@min-[640px]/skin-tab:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] @min-[640px]/skin-tab:grid-rows-[auto_1fr_auto_auto] @min-[640px]/skin-tab:gap-x-5 @min-[640px]/skin-tab:[grid-template-areas:'stage_rail'_'identity_rail'_'compare_compare'_'editor_editor']",
+          "grid min-w-0 gap-3 [grid-template-areas:'stage'_'identity'_'rail'_'editor']",
+          "@min-[640px]/skin-tab:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] @min-[640px]/skin-tab:grid-rows-[auto_1fr_auto] @min-[640px]/skin-tab:gap-x-5 @min-[640px]/skin-tab:[grid-template-areas:'stage_rail'_'identity_rail'_'editor_editor']",
         )}
       >
         <SkinStage
@@ -266,7 +227,6 @@ export function HeroSkinsView({
               onTranslate={onTranslate}
               disabled={busy}
             />
-            <PatchCaptureLink groupKey={captureGroupKeys.skins} skinKey={selected.skinKey} name={selectedName} />
             {onEditSkin && (
               <Button
                 type="button"
@@ -312,25 +272,6 @@ export function HeroSkinsView({
             </p>
           )}
         </div>
-        {/* The screenshots kept so far are of the Vietnamese shop. */}
-        {heroId && market === HOME_MARKET && captures && captures.groups.length > 0 && (
-          <SkinCaptureCompare
-            images={ownCaptures}
-            value={value}
-            draft={draft}
-            canWrite={canWrite}
-            onOpen={(imageId) => captures.reveal(captureGroupKeys.skins, imageId)}
-            onFill={(price, capturedOn) => {
-              setEditingPrice(true)
-              changeDraft({
-                ...(draft ?? skinAcquisitionDraft(value)),
-                method: "VOUCHER",
-                voucherPrice: price.toString(),
-                ...(capturedOn ? { capturedOn } : {}),
-              })
-            }}
-          />
-        )}
         {heroId && (
           <div className="@container/skin-work min-w-0 rounded-xl border bg-card p-3 [grid-area:editor]">
             <div className="mb-2 flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1">
@@ -507,96 +448,5 @@ function SkinStage({
         </>
       )}
     </div>
-  )
-}
-
-/**
- * The shop card next to the form, so a price can be checked without opening the panel. Only prices compare by machine;
- * an event name or a locked card is left to the editor's eye.
- */
-function SkinCaptureCompare({
-  images,
-  value,
-  draft,
-  canWrite,
-  onOpen,
-  onFill,
-}: {
-  images: CaptureImage[]
-  value?: SkinAcquisition
-  draft?: SkinAcquisitionDraft
-  canWrite: boolean
-  onOpen: (imageId: string) => void
-  onFill: (price: number, capturedOn: string | undefined) => void
-}) {
-  const urls = useSourceUrls(images.map(captureSha256))
-  if (!images.length)
-    return (
-      <p className="type-meta rounded-lg bg-muted/40 px-3 py-2 [grid-area:compare]">
-        Ảnh cửa hàng chưa có trang phục này để đối chiếu.
-      </p>
-    )
-  const saved =
-    (draft ?? value)?.method === "VOUCHER"
-      ? draft
-        ? Number(draft.voucherPrice || Number.NaN)
-        : (value?.voucherPrice ?? Number.NaN)
-      : Number.NaN
-  return (
-    <ul className="grid min-w-0 gap-1 [grid-area:compare]" aria-label="Đối chiếu với ảnh cửa hàng">
-      {images.map((image) => {
-        const read = readingVoucherPrice(image.reading)
-        const same = read !== null && read === saved
-        return (
-          <li key={image.id} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-muted/40 p-2">
-            <button
-              type="button"
-              className="shrink-0 overflow-hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label={`Mở ảnh gốc ${image.entryName ?? image.fileName}`}
-              title="Mở trong khung Ảnh gốc"
-              onClick={() => onOpen(image.id)}
-            >
-              {image.box ? (
-                <CaptureCardThumbnail
-                  url={urls.url(captureSha256(image))}
-                  box={image.box}
-                  className="w-8 @min-[900px]/skin-tab:w-12"
-                />
-              ) : (
-                <span className="type-meta block w-12 p-1 text-center">Mở ảnh</span>
-              )}
-            </button>
-            <div className="min-w-0 flex-1">
-              <p className="type-meta truncate" title={captureLinkLabels[image.link]}>
-                Cửa hàng{image.capturedOn ? ` ${formatCalendarDate(image.capturedOn)}` : ""}
-              </p>
-              <p className="type-section-title truncate" title={image.reading}>
-                {image.reading || "Không đọc được nội dung"}
-              </p>
-            </div>
-            {read !== null &&
-              (same ? (
-                <span className="type-meta inline-flex shrink-0 items-center gap-1 text-(--aov-success)">
-                  <Check className="size-3.5" aria-hidden="true" />
-                  Khớp
-                </span>
-              ) : (
-                canWrite && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="xs"
-                    className="shrink-0"
-                    title={`Điền ${formatGameNumber(read)} quân huy vào ô giá`}
-                    onClick={() => onFill(read, image.capturedOn)}
-                  >
-                    Điền theo ảnh
-                  </Button>
-                )
-              ))}
-          </li>
-        )
-      })}
-    </ul>
   )
 }
