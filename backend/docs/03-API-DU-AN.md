@@ -2249,9 +2249,10 @@ tướng rồi thứ tự ở trang tướng; hình dáng mặc định của t�
 
 ### 39f. Dòng hiệu ứng của trang phục
 
-[ADR-064](adr/ADR-064-dong-hieu-ung-trang-phuc.md). `Line = {kind?, text}`, `kind` là icon game đặt trước dòng
+[ADR-064](adr/ADR-064-dong-hieu-ung-trang-phuc.md). `Line = {kind?, text, translatedFrom?}`, `kind` là icon game đặt trước dòng
 (`SKILL`, `SOUND`, `VOICE`, `SCENE`, `RECALL`, `FRAME`, `SPARKLE`, `DANCER`, `MASKS`, `LOOK`, `STAR`, `SHADES`, `BURST`,
-`POSE`, `WINGS`, `MONSTER`); không có `kind` là dòng tiêu đề không kèm icon.
+`POSE`, `WINGS`, `MONSTER`); không có `kind` là dòng tiêu đề không kèm icon. `translatedFrom` là chữ gốc của game khi `text` do
+Wiki tự dịch, vì trang phục không có ở thị trường đó; Wiki đặt biểu tượng dịch cạnh danh sách và ghi chú có thể sai.
 
 ```http
 GET /api/wiki/v1/heroes/{heroId}/skin-features?region=VN
@@ -2274,11 +2275,13 @@ PUT    /api/wiki/v1/admin/heroes/{heroId}/skin-features/{skinKey}?region=VN
 DELETE /api/wiki/v1/admin/heroes/{heroId}/skin-features/{skinKey}?region=VN&expectedVersion=N
 ```
 
-Quyền `hero:write`, có hiệu lực ngay. PUT nhận `{lines: [{kind?, text}], almostNone?, expectedVersion?}`, thay cả danh sách
+Quyền `hero:write`, có hiệu lực ngay. PUT nhận `{lines: [Line], almostNone?, expectedVersion?}`, thay cả danh sách
 và trả `Item`: lần ghi đầu không gửi `expectedVersion`, lần sửa gửi đúng `version` đã đọc. DELETE trả 204.
 
 - 0–16 dòng, danh sách rỗng ghi rằng trong game trang phục không có mục hiệu ứng; `text` bỏ khoảng trắng hai đầu, gộp khoảng trắng liền nhau, dài 1–200 ký tự; sai trả 422
   `HERO_INVALID_CONTENT`. `region` phải là 2–16 chữ in hoa, sai trả 400 `INVALID_QUERY_PARAMETER` (cả ở các GET).
+- `translatedFrom` được gọn chữ như `text`, dài tối đa 200 ký tự; để trống được lưu thành null. Dòng không gửi trường này là chữ
+  của chính game, kể cả khi dòng cũ ở đó là tự dịch.
 - Không gửi `almostNone` thì giữ như đã ghi; gửi `true` với danh sách rỗng trả 422 `HERO_INVALID_CONTENT`.
 - Đã có danh sách mà không gửi hoặc gửi sai `expectedVersion` trả 409 `HERO_SKIN_FEATURES_CONFLICT`; chưa có mà gửi
   `expectedVersion`, hoặc DELETE danh sách chưa có, trả 404 `HERO_SKIN_FEATURES_NOT_FOUND`. Tướng không tồn tại trả 404

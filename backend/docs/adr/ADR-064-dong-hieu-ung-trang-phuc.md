@@ -57,6 +57,19 @@ các trang phục này là "Gần như không có hiệu ứng", vẫn liệt k�
 - Quy ước: đánh dấu trang phục bậc A (kể cả A Hữu hạn) và thưởng hạng mà game chỉ ghi dòng tạo hình (`LOOK`). Trang
   phục cùng bậc có dòng hiệu ứng chiêu (`SKILL`) vẫn là có hiệu ứng. Lúc quyết định có 13 trang phục được đánh dấu.
 
+### Bổ sung 25/12/2026: dòng do Wiki tự dịch
+
+Trang phục không bán ở Việt Nam chỉ có bảng chi tiết trong game của thị trường khác, nên Wiki tự dịch các dòng đó. Tên
+trang phục tự dịch đã có biểu tượng và lời nhắc có thể sai theo yêu cầu của chủ dự án; các dòng hiệu ứng làm theo cách đó.
+
+- Thêm cột `translated_from` vào `hero.hero_skin_feature_line` (`V127`): chữ gốc của game mà dòng được dịch từ đó. Null
+  nghĩa là dòng ghi đúng chữ của game. Ghi theo từng dòng để sau này đối chiếu và sửa được từng câu.
+- Lưu và nhập hàng loạt nhận `translatedFrom` ở từng dòng. Một lần lưu thay cả danh sách, nên dòng gửi không kèm
+  `translatedFrom` được hiểu là chữ của game.
+- Wiki đặt một biểu tượng dịch cạnh tiêu đề "Hiệu ứng", bấm hoặc chỉ vào thì hiện lời nhắc có thể sai và các dòng gốc.
+  Một biểu tượng cho cả danh sách là đủ, vì trong thực tế một trang phục hoặc dịch hết hoặc không dịch dòng nào.
+- Admin ghi "Tự dịch, có thể sai" cạnh tiêu đề và có ô chữ gốc cho từng dòng trong biểu mẫu sửa.
+
 ## Hệ quả
 
 - Có thể so trang phục có hiệu ứng với trang phục có video ngay trong dữ liệu.
@@ -72,5 +85,6 @@ các trang phục này là "Gần như không có hiệu ứng", vẫn liệt k�
 - `V118` và `V119` chạy trên Postgres 16 với một trang phục cố ý bị thiếu: trang phục đó bị bỏ qua, các dòng còn lại
   đúng thứ tự.
 - Admin `hero-skins-view.test.tsx`: hiện dòng kèm icon và lưu cả danh sách theo thứ tự game; ghi trang phục không có mục
-  hiệu ứng.
-- Wiki `skin-feature-reading.test.ts`: phân biệt có dòng, gần như không có hiệu ứng, không có mục hiệu ứng và chưa ghi.
+  hiệu ứng; giữ và sửa chữ gốc của dòng tự dịch.
+- Wiki `skin-feature-reading.test.ts`: phân biệt có dòng, gần như không có hiệu ứng, không có mục hiệu ứng và chưa ghi;
+  nhận ra danh sách tự dịch.
