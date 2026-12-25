@@ -599,10 +599,11 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     trên bản đồ là phá hoặc dựng lại trụ đó, không mở thẻ của trụ. Giữ thẻ này lại thì thẻ khác đóng.
   - "Vùng trụ bắn" là một mục của bảng bật tắt, mặc định bật: vòng tròn màu phe quanh mọi trụ còn đứng và hai nhà chính
     (`shooters` trong `map-waves.ts`, vẽ ở `relief-light.ts`), đậm hơn hẳn màu khu vực để không lẫn. Mở thẻ một trụ thì chỉ còn vòng của
-    trụ đó. Lính trong vòng bị bắn bằng một tia sáng màu phe, có đốm sáng ở
-    đầu trụ và ở con lính (`shots-gl.ts`); bề rộng tính bằng điểm ảnh của trang nên nhìn toàn bản đồ vẫn thấy.
-  - Con lính đã trúng đòn có thanh máu màu phe trên đầu (`life-gl.ts`), rộng theo con lính nhưng luôn từ 16 tới 36 điểm ảnh; con còn đủ
-    máu thì không có.
+    trụ đó. Lính trong vòng bị trụ ngắm bằng một tia mảnh màu phe, mỗi phát là một viên đạn chạy dọc tia và lóe lên
+    khi trúng (`shots-gl.ts`); bề rộng tính bằng điểm ảnh của trang nên nhìn toàn bản đồ vẫn thấy.
+  - Con lính đã trúng đòn có thanh máu màu phe trên đầu (`life-gl.ts`), rộng theo con lính nhưng luôn từ 20 tới 44 điểm ảnh; con còn đủ
+    máu thì không có. Trụ và nhà chính bị đánh hoặc đang bắn có thanh rộng gần gấp đôi trên nóc. Phần máu vừa mất nhạt màu rồi tắt.
+    Nhãn của trụ đứng cách ra để không che thanh máu (`map-names.ts`).
   - Cạnh nút đó là nút "Tầm nhìn" (`map-sight.tsx`): xem Xanh, Đỏ, Cả hai hoặc Tắt. Xem một phe thì phần bản đồ phe đó không thấy tối đi, lính địch
     ở đó biến mất, ghim địch ở đó tối và viền nét đứt; xem cả hai thì chỗ chỉ một phe thấy ngả màu phe đó. Khi bảng mở, bấm lên bản đồ là cắm một
     mắt cho phe đang chọn (tên phe đầu mỗi hàng), tối đa năm mắt mỗi phe; ghim nhọn chỉ xuống đất (`map-statues.tsx`), kéo để đổi chỗ, bấm để gán

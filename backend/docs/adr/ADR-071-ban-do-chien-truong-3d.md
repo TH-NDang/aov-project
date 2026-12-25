@@ -68,14 +68,25 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   tốc độ vẫn khớp. Ba trận đó có một tướng đẩy đường tới lúc chỉ còn trụ trong. Lính xanh sống sót đi tới trụ trước thì đợt đỏ sau
   gặp chúng ngay trong vòng trụ, ở đường biên thấy từ phút 9. Tướng dọn chậm (mỗi đợt 10 tới 25 giây) thì hai bên giằng co trước vòng,
   cách trụ 14 tới 34 đơn vị ở đường biên và 17 tới 23 ở đường giữa. Mô phỏng giữ trường hợp dọn nhanh (khoảng 6 giây một đợt): chỉ
-  còn trụ trong thì hai bên giao ở mép vòng của nó, tới phút 16 đường biên giao hẳn bên trong.
+  còn trụ trong thì hai bên giao ngay bên trong mép vòng của nó.
 - **Trụ và lính giữ trụ** (25/12/2026, chủ dự án chỉ ra ba điều vô lý). Trụ chỉ bắn lính có khoảng cách thật tới nó không quá bán kính
-  vòng; trước đó mọi con đã qua mép vòng đều là mục tiêu, nên trụ vừa dựng lại bắn cả lính ở sâu phía sau. Tướng của bên đẩy không
-  dọn lính đứng trong vòng trụ địch, vì vào đó là ăn đạn trụ; trước đó họ vẫn dọn, nên lính giữ trụ luôn thua dù có trụ bắn cùng. Nay
+  vòng; trước đó mọi con đã qua mép vòng đều là mục tiêu, nên trụ vừa dựng lại bắn cả lính ở sâu phía sau. Tướng của bên đẩy đứng
+  ngoài vòng trụ địch, vì vào đó là ăn đạn trụ, nên chỉ với tới 2 đơn vị ở mép vòng; trước đó họ dọn cả lính đứng sát trụ, nên lính giữ
+  trụ luôn thua dù có trụ bắn cùng. Nay
   hai đợt cân nhau gặp dưới trụ thì bên có trụ thắng, kể cả khi bên kia đang đẩy. Mất trụ ngoài, bên đẩy giao đợt đầu quanh 75 %
-  đường rồi quanh 60 %, gần với 73 tới 75 % và 57 % đo trên hai ván AIC 2026. Phá trụ thì lính đi tiếp từ chỗ đang đứng; dựng lại trụ
+  đường rồi quanh 60 tới 65 %, gần với 73 tới 75 % và 57 % đo trên hai ván AIC 2026. Phá trụ thì lính đi tiếp từ chỗ đang đứng; dựng lại trụ
   hoặc bấm “Làm lại” thì cả ba đường tính lại từ đầu trận tới giờ đang xem, vì trụ coi như chưa từng vỡ, và lính lướt về chỗ mới trong
   1,4 giây. Con nào đã trúng đòn có thanh máu trên đầu như trong game, để thấy ai đang chịu đòn.
+- **Trụ và nhà chính có máu** (25/12/2026, chủ dự án yêu cầu). Trụ ngoài đầy là 6500 máu, đọc ở bảng mục tiêu trong thao trường; một
+  phát lính xa lúc 3:42 lấy 43 tới 45, một phát nỏ lúc 8:20 lấy 324 tới 328. Mô phỏng dùng đúng các số đó, nỏ và pháo đánh trụ gấp đôi như
+  bách khoa trong game ghi. Chưa đọc được máu trụ giữa, trụ trong (tạm dùng 6500) và nhà chính (tạm dùng 9000), và chưa mô phỏng nhà
+  chính tự hồi máu. Pháo chỉ chịu nửa phát trụ: bách khoa ghi 50 %, trên hình thấy 3 tới 6 % mỗi phát. Trụ hết máu thì tự vỡ và lính đi
+  tiếp; một đường bị đẩy thường mất một trụ sau nửa phút tới một phút rưỡi, trận quay là 30 tới 48 giây; thỉnh thoảng trụ giữ được
+  vài phút, nhất là sau phút 15, vì tướng tự đánh trụ thì chưa mô phỏng. Trụ do lính phá chỉ vỡ từ giờ đó trở đi, kéo
+  mốc giờ về trước thì nó còn đứng. Nhảy tới một giờ bất kỳ thì trụ mới mất phần máu của đợt lính gần nhất, vì không ai biết trận
+  trước đó ra sao. Nhà chính hết máu thì lính dừng lại và bản đồ ghi bên thắng; đồng hồ vẫn chạy, vì người đọc có thể đang chạy nó theo
+  trận của mình. Mỗi phát của trụ là một viên đạn riêng, và phần máu vừa mất nhạt màu trong chốc lát: trước đó tia sáng liên tục và
+  thanh máu nhỏ khiến chủ dự án tưởng trụ bắn không mất máu.
 - **Vùng trụ bắn được vẽ thành vòng tròn** (24/12/2026, chủ dự án thấy không rõ lính đã vào tầm trụ chưa). Vẽ mọi trụ còn đứng
   và hai nhà chính, vì tướng có thể băng trụ phía sau mà không qua trụ ngoài (chủ dự án yêu cầu; lúc đầu chỉ vẽ trụ đứng đầu mỗi
   đường). Lính thì vẫn chỉ bị trụ đứng đầu bắn, mất hết trụ thì tới nhà chính. Bán kính trụ là 7,9 đơn vị và nhà chính 9,5,

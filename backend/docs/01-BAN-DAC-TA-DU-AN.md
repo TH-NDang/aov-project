@@ -2760,9 +2760,12 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
 - Đẩy đường (24/12/2026): người đọc chọn cho từng đường, hoặc cả ba đường một lượt, là phe xanh đẩy, phe đỏ đẩy hay không phe nào.
   Tướng của phe đẩy dọn lính địch, nên lính của phe đó đi tiếp tới trụ địch còn đứng, hết trụ thì tới nhà địch. Còn trụ ngoài thì những
   phút đầu hai đợt lính giao ở giữa đường, bên thắng rồi mới vào tầm trụ; càng về sau càng nhiều lính sống sót, nên chỗ giao tiến gần trụ đó. Mất trụ ngoài thì một đường có thể có hai chỗ giao: gần trụ kế tiếp và
-  giữa đường. Chỉ còn trụ trong thì hai bên giao ở mép vòng trụ bắn. Tướng phe đẩy không dọn lính trong vòng trụ địch, nên lính giữ trụ
+  giữa đường. Chỉ còn trụ trong thì hai bên giao ngay trong mép vòng trụ bắn. Tướng phe đẩy đứng ngoài vòng trụ địch, nên lính giữ trụ
   cùng trụ thắng một đợt cân sức. Trụ chỉ bắn lính trong vòng của nó. Dựng lại trụ hoặc bấm “Làm lại” thì lính tính lại từ đầu trận tới
   giờ đang xem, không con nào kẹt sau trụ. Dấu và nhãn chỗ giao trên bản đồ lấy từ chính lính đang mô phỏng.
+- Máu của trụ và nhà chính (25/12/2026): lính đánh thì trụ mất máu, hết máu thì trụ tự vỡ từ giờ đó và lính đi tiếp; nhà chính vỡ thì lính
+  dừng và bản đồ ghi bên thắng. Thanh máu hiện khi trụ bị đánh hoặc đang bắn, và khi lính đã trúng đòn. Kéo về trước giờ vỡ thì trụ còn
+  đứng; bấm trụ để dựng lại hoặc “Làm lại” thì đầy máu.
 - Hình của đường và khu vực (24/12/2026): Wiki vẽ khu vực theo `outline`, hai hình cạnh nhau chung một viền cong; còn đường theo `path` với bề rộng đo tới `terrain` loại
   `WALL` hoặc `JUNGLE` gần nhất (tối đa 4,8 đơn vị mỗi bên), dừng ở mép khu vực có nhà chính. Đi rừng và trợ thủ
   không có hình đường. Bấm vào tên khu vực trên bản đồ là mở thẻ của khu vực đó.
