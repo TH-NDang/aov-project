@@ -1,0 +1,52 @@
+/*
+ * The link mark after a name: a grey chain on a spot of its own, taking no room from the line. A wide screen shows it
+ * under the pointer; a phone, which has none, keeps it in view, softer than the name.
+ */
+.wiki-place-link-spot {
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+.wiki-place-link {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  margin-block: -6px;
+  place-items: center;
+  border-radius: var(--aov-radius-pill);
+  color: var(--aov-muted);
+  opacity: 0;
+  transition:
+    opacity 120ms ease-out,
+    background 120ms ease-out,
+    color 120ms ease-out;
+}
+[data-place-host]:hover .wiki-place-link,
+.wiki-place-link:focus-visible,
+.wiki-place-link[data-state="open"] {
+  opacity: 1;
+}
+.wiki-place-link:hover,
+.wiki-place-link:active,
+.wiki-place-link[data-state="open"] {
+  background: color-mix(in srgb, var(--aov-text) 10%, transparent);
+  color: var(--aov-text);
+}
+.wiki-place-link:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+@media (max-width: 899.98px) {
+  .wiki-place-link {
+    width: 40px;
+    height: 40px;
+    margin-block: -10px;
+    opacity: 0.8;
+  }
+}
+/* A screen without a pointer, whatever its width, never hovers. */
+@media (hover: none) {
+  .wiki-place-link {
+    opacity: 0.8;
+  }
+}

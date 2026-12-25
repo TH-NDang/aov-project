@@ -2,13 +2,14 @@ import { changeKindLabel, changeKindTone } from "@aov/ui/lib/change-kinds"
 import { ChangeKindMark } from "../../components/change-tag"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { useJump } from "./use-patch-place"
+import type { PatchPlace } from "../../lib/patch-address"
+import { PlaceLink } from "./patch-place-link"
 import "./patch-kinds.css"
 
 /** The heroes of one kind of change, each going to its notes. */
 export interface PatchKind {
   kind: string
-  heroes: { id: string; name: string; image?: string }[]
+  heroes: { spot: PatchPlace; name: string; image?: string }[]
 }
 
 /**
@@ -18,7 +19,6 @@ export interface PatchKind {
 export function PatchKinds({ kinds }: { kinds: PatchKind[] }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  const jump = useJump()
   return (
     <ul className="wiki-patch-kinds" aria-label={text("Tướng theo loại thay đổi", "Heroes by kind of change")}>
       {kinds.map(({ kind, heroes }) => (
@@ -30,13 +30,13 @@ export function PatchKinds({ kinds }: { kinds: PatchKind[] }) {
           </h2>
           <ul>
             {heroes.map((hero) => (
-              <li key={hero.id}>
-                <a href={`#${hero.id}`} onClick={(event) => jump(event, hero.id)}>
+              <li key={hero.spot.entry}>
+                <PlaceLink place={hero.spot}>
                   <span className="wiki-patch-kind-face" aria-hidden="true">
                     {hero.image ? <WikiImage frameWidth={64} src={hero.image} alt="" /> : hero.name.charAt(0)}
                   </span>
                   {hero.name}
-                </a>
+                </PlaceLink>
               </li>
             ))}
           </ul>

@@ -9,8 +9,12 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { HeroDetail } from "../../lib/hero-api"
+import type { PatchPlace } from "../../lib/patch-address"
 import { pathAtVersion } from "../../lib/test-build"
 import type { PatchChangeRow } from "../../lib/updates-api"
+import { PlaceShareLink } from "./patch-place-link"
+import { PatchSection } from "./patch-section"
+import { usePatchPlaces, useShownWhenNamed } from "./use-patch-place"
 import { HeroPatchVideoButton } from "./patch-videos"
 import "./patch-hero-notes.css"
 
@@ -18,6 +22,7 @@ import "./patch-hero-notes.css"
 export interface HeroEntry {
   key: string
   id: string
+  spot: PatchPlace
   name: string
   kind?: string | null
   /** The round head picture. */
@@ -63,6 +68,7 @@ function HeroNotes({
   const scope = useWikiContext()
   const layout = usePageLayout()
   const text = useWikiText()
+  const { named } = usePatchPlaces()
   const { row, hero, name, kind } = entry
   const variant = scope.options?.patches.find((patch) => patch.id === variantId)
   const count = row.changes?.length ?? 0
@@ -81,6 +87,8 @@ function HeroNotes({
       id={entry.id}
       tabIndex={-1}
       aria-labelledby={nameId}
+      data-place-host=""
+      data-named={named?.id === entry.id || undefined}
       data-tone={kind ? changeKindTone(kind) : undefined}
       hidden={hidden}
     >
@@ -101,7 +109,10 @@ function HeroNotes({
           </span>
         )}
         <div>
-          <h3 id={nameId}>{page ? <Link to={page}>{name}</Link> : name}</h3>
+          <div className="wiki-patch-hero-name">
+            <h3 id={nameId}>{page ? <Link to={page}>{name}</Link> : name}</h3>
+            <PlaceShareLink place={entry.spot} name={name} />
+          </div>
           <p className="wiki-patch-hero-meta">
             {entry.shared && <span>{text("Phần chung của các dạng", "Shared by every form")}</span>}
             {entry.launch && kind !== entry.launch && <ChangeKind kind={entry.launch} />}
@@ -157,14 +168,10 @@ function HeroNotes({
  * changes at once, and a card per hero with its splash art washed across its head.
  */
 export function PatchHeroes({
-  id,
-  title,
   heroes,
   variantId,
   sharedSummary,
 }: {
-  id: string
-  title: string
   heroes: HeroEntry[]
   variantId: string
   /** One sentence every hero of the update carries, said once under the title. */
@@ -196,20 +203,21 @@ export function PatchHeroes({
       }),
     [],
   )
+  useShownWhenNamed(heroes, (entry) => {
+    setKindFilter(null)
+    setOpenHeroes((current) => new Set(current).add(entry.key))
+  })
   const longKeys = heroes.filter((entry) => longHeroes.has(entry.key)).map((entry) => entry.key)
   const shownHere = (entry: HeroEntry) => !kindFilter || (entry.kind ?? "UPDATED") === kindFilter
   const allOpen = longKeys.length > 0 && longKeys.every((key) => openHeroes.has(key))
 
   return (
-    <section id={id} tabIndex={-1} className="wiki-patch-section" aria-labelledby={`${id}-title`}>
-      <header className="wiki-updates-heading">
-        <div>
-          <h2 id={`${id}-title`}>
-            {title} <small>{heroes.length}</small>
-          </h2>
-          {sharedSummary && <p lang={heroes[0]?.row.actualLocale ?? undefined}>{sharedSummary}</p>}
-        </div>
-        {longKeys.length > 0 && (
+    <PatchSection
+      part="hero"
+      count={heroes.length}
+      note={sharedSummary && <p lang={heroes[0]?.row.actualLocale ?? undefined}>{sharedSummary}</p>}
+      action={
+        longKeys.length > 0 && (
           <button
             type="button"
             className="wiki-patch-expand"
@@ -218,8 +226,9 @@ export function PatchHeroes({
           >
             {allOpen ? text("Thu gọn tất cả", "Collapse all") : text("Mở rộng tất cả", "Expand all")}
           </button>
-        )}
-      </header>
+        )
+      }
+    >
       {kinds.length > 1 && heroes.length > READ_THROUGH && (
         <div className="wiki-patch-filter" role="group" aria-label={text("Lọc theo loại thay đổi", "Filter by kind")}>
           <button type="button" aria-pressed={!kindFilter} onClick={() => setKindFilter(null)}>
@@ -253,6 +262,6 @@ export function PatchHeroes({
           />
         ))}
       </div>
-    </section>
+    </PatchSection>
   )
 }

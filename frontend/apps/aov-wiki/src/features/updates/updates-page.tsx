@@ -2,12 +2,16 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { dateFormat } from "@aov/ui/lib/time-zone"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useQueries, useQuery } from "@tanstack/react-query"
-import { useSearchParams } from "react-router"
+import { Link, useSearchParams } from "react-router"
 import { CatalogHeading } from "../../layout/catalog-heading"
 import { SlideRow } from "../../components/slide-row"
+import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, wikiText, useWikiText, type WikiPatch, type WikiSeason } from "../../context/wiki-context"
 import { heroCatalogQuery } from "../../lib/hero-api"
+import { patchPath } from "../../lib/patch-address"
+import { nearestPatch } from "../../lib/patch-places"
+import { patchRelease } from "../../lib/seo/page-meta"
 import { useKeptRows } from "../../lib/use-scroll-memory"
 import {
   patchChangesQuery,
@@ -103,7 +107,22 @@ function SeasonPlate({
   )
 }
 
-export function UpdatesPage() {
+/** Says that no patch has the name in the address, over the whole list, and leads to the one nearest that day. */
+function UnknownPatch({ name, releases }: { name: string; releases: readonly PatchRelease[] }) {
+  const { href } = useWikiContext()
+  const text = useWikiText()
+  const near = nearestPatch(name, releases, (release) => patchRelease(release)?.day)
+  return (
+    <p className="wiki-updates-unknown" role="status">
+      <WikiIcon name="info" size={16} />
+      <span>{text("Chưa có bản cập nhật nào mang tên trong link.", "No update has the name in the link.")}</span>
+      {near && <Link to={href(patchPath(near))}>{text(`Gần nhất: ${near.title}`, `Nearest: ${near.title}`)}</Link>}
+    </p>
+  )
+}
+
+/** `unknown` is the name of a patch that is not there: its address shows the list, with a line about it. */
+export function UpdatesPage({ unknown }: { unknown?: string }) {
   const scope = useWikiContext()
   const { locale } = scope
   const t = localeText(locale)
@@ -176,6 +195,7 @@ export function UpdatesPage() {
   return (
     <>
       <CatalogHeading title={text("Ghi chú cập nhật", "Patch notes")} count={all.length || undefined} />
+      {unknown !== undefined && <UnknownPatch name={unknown} releases={all} />}
       {listed.length > 1 && (
         <nav className="wiki-updates-seasons" aria-label={text("Mùa", "Seasons")}>
           <SlideRow chosen={picked} row={{ className: "wiki-updates-seasons-row" }}>

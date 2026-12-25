@@ -9,11 +9,14 @@ import { purposeLabel, videoWatchUrl, type PublicVideo } from "../../components/
 import { canPlayHere, VideoThumbnail } from "../../components/videos/video-player"
 import { VideoTheater } from "../../components/videos/video-theater"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { placeId } from "../../lib/patch-address"
 import type { PatchMarketRelease } from "../../lib/updates-api"
 import { releaseMoment, splitAtRelease, videoMoment } from "../../lib/patch-video-timeline"
+import { PlaceShareLink } from "./patch-place-link"
 import "./patch-videos.css"
 
-export const PATCH_VIDEOS_ID = "wiki-patch-videos"
+/** The videos' place on the page of their patch. */
+const PATCH_VIDEOS_ID = placeId({ part: "video" })
 
 export function usePatchVideos(variantId: string) {
   return useQuery(subjectVideosQuery("PATCH", variantId))
@@ -72,11 +75,14 @@ export function PatchVideoTimeline({
 
   return (
     <section className="wiki-patch-videos" id={PATCH_VIDEOS_ID} tabIndex={-1} aria-label={heading}>
-      <h2>
-        <WikiIcon name="play" size={14} />
-        {heading}
-        <small>{ordered.length}</small>
-      </h2>
+      <div className="wiki-patch-videos-head" data-place-host="">
+        <h2>
+          <WikiIcon name="play" size={14} />
+          {heading}
+          <small>{ordered.length}</small>
+        </h2>
+        <PlaceShareLink place={{ part: "video" }} name={heading} />
+      </div>
       <SlideRow as="ol" row={{ className: "wiki-patch-video-track" }}>
         {firstAfter === 0 && gate}
         {ordered.map((video, index) => {

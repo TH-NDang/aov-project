@@ -1,6 +1,7 @@
 /*
- * The bar of a patch's sections: it stays under the header while the notes scroll. Tabs on the left with their counts,
- * the section being read lit like a chosen frame; the heroes' faces on the right, scrolling sideways when they are many.
+ * The bar of a patch: it stays under the header while the notes scroll. Tabs on the left with their counts, the part
+ * being read lit like a chosen frame; on the right the patch's name, then the entry being read. On a phone the tabs
+ * slide under that entry's button, which stands at the end of the bar as its picture alone.
  */
 .wiki-patch-bar {
   position: sticky;
@@ -18,9 +19,11 @@
     0 8px 18px -12px rgb(0 0 0 / 0.7);
   backdrop-filter: blur(10px);
 }
+.wiki-patch-bar > nav {
+  min-width: 0;
+}
 .wiki-patch-bar-tabs {
   display: flex;
-  flex: none;
   gap: 4px;
   margin: 0;
   padding: 0;
@@ -51,7 +54,8 @@
   color: var(--aov-accent);
 }
 .wiki-patch-bar-tabs a:focus-visible,
-.wiki-patch-bar-faces a:focus-visible {
+.wiki-patch-bar-title:focus-visible,
+.wiki-patch-bar-now:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
 }
@@ -60,52 +64,87 @@
   color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
 }
-.wiki-patch-bar-faces {
-  display: flex;
+/* The patch's name once the page's head has gone: it leads back to the top, and gives way to the tabs. */
+.wiki-patch-bar-title {
+  font: var(--wiki-type-meta);
   min-width: 0;
   flex: 1;
-  justify-content: flex-end;
-  gap: 4px;
-  margin: 0;
-  padding: 3px;
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: none;
+  overflow: hidden;
+  color: var(--aov-muted);
+  text-align: right;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease-out;
 }
-.wiki-patch-bar-faces a {
-  font: var(--wiki-type-meta);
-  display: grid;
-  width: 30px;
-  height: 30px;
+.wiki-patch-bar[data-stuck] .wiki-patch-bar-title {
+  opacity: 1;
+  pointer-events: auto;
+}
+.wiki-patch-bar-title:hover {
+  color: var(--aov-text);
+}
+/* The entry being read, opening the list of all of them. */
+.wiki-patch-bar-now {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  height: 36px;
+  max-width: 240px;
   flex: none;
-  place-items: center;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-control);
+  padding: 0 10px 0 4px;
+  background: var(--aov-surface);
+  color: var(--aov-text);
+}
+.wiki-patch-bar-now > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-patch-bar-now > svg:first-child {
+  margin-left: 6px;
+}
+.wiki-patch-bar-face {
+  width: 28px;
+  height: 28px;
+  flex: none;
   overflow: hidden;
   border-radius: var(--aov-radius-control);
-  background: var(--aov-raised);
-  color: var(--aov-muted);
   object-fit: cover;
-  opacity: 0.72;
-  transition:
-    opacity 140ms ease-out,
-    box-shadow 140ms ease-out;
 }
-.wiki-patch-bar-faces a:hover,
-.wiki-patch-bar-faces a[aria-current] {
-  opacity: 1;
+.wiki-patch-bar-word {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.wiki-patch-bar-faces a[aria-current] {
-  box-shadow: 0 0 0 2px var(--wiki-edge-bright);
+.wiki-patch-bar-now:hover,
+.wiki-patch-bar-now[data-state="open"] {
+  border-color: var(--wiki-edge);
 }
 @media (max-width: 899.98px) {
   .wiki-patch-bar {
+    gap: 6px;
     margin-inline: calc(var(--wiki-gutter) * -1);
     border-radius: 0;
     padding: 6px var(--wiki-gutter);
-    overflow-x: auto;
-    scrollbar-width: none;
+  }
+  .wiki-patch-bar > nav {
+    flex: 1;
   }
   .wiki-patch-bar-tabs a {
     min-height: 40px;
     padding: 0 12px;
+  }
+  .wiki-patch-bar-now {
+    height: 40px;
+    gap: 4px;
+    padding: 0 8px 0 4px;
+  }
+  .wiki-patch-bar-word {
+    display: none;
   }
 }

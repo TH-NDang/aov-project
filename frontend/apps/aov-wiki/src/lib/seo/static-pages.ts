@@ -53,7 +53,8 @@ import {
   type WikiSlugLookup,
 } from "@aov/ui/lib/wiki-routes"
 import { resizedImageUrl, sizedImageSources, type ImageResize } from "@aov/ui/lib/sized-image"
-import { patchesNewestFirst, renderPatchNotes, type NoteSkill, type PatchNotes } from "./patch-notes.ts"
+import type { NoteSkill } from "../patch-note-lines.ts"
+import { patchesNewestFirst, renderPatchNotes, type PatchNotes } from "./patch-notes.ts"
 import { described, escapeHtml, link, list, paragraph, time, unescapeHtml } from "./static-html.ts"
 import { HOME_BANNERS, HOME_BANNER_WIDTH } from "../home-banners.ts"
 import { changeSetKind } from "../wiki-change-format.ts"
@@ -708,7 +709,7 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
 
   // The test server's patches (ADR-052): what each one is trying before it comes out, or where to read the last one.
   const testServer = catalog.testServer ?? []
-  const testMeta = testServerMeta(locale)
+  const testMeta = testServerMeta(locale, testServer[0]?.code)
   const testPatches = testServer.map((patch) => {
     const expected = dayOf(patch)
     const facts = [

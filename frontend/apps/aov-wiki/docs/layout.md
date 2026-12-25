@@ -488,10 +488,23 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   tranh hay thẻ tướng: liên kết lên “‹ Ghi chú cập nhật” (chỉ wide), tên bản với nhãn trạng thái, mùa và ngày, hàng chip thị
   trường (`PatchMarketChips`: cờ, tên, ngày, "sớm/muộn N ngày", liên kết nguồn trong chip; nguồn không thuộc thị trường
   thành chip riêng). Dưới tóm tắt là danh sách tướng duy nhất trước phần ghi chú (`PatchKinds`): mỗi loại thay đổi một
-  dòng, dấu và chữ của loại bên trái, ảnh và tên tướng bên phải, bấm để tới ghi chú của tướng. Rồi tới thanh mục dính dưới
-  header (`PatchSectionBar`): một thẻ cho mỗi phần kèm số (Tướng, từng phần kho, Sửa lỗi, Video), sáng phần đang đọc, và
-  trên wide hàng ảnh tướng để nhảy tới từng tướng. Dải video đứng cuối trang, sau ghi chú. Nhảy tới một mục ghi vị trí đó
-  vào địa chỉ để chia sẻ được.
+  dòng, dấu và chữ của loại bên trái, ảnh và tên tướng bên phải, bấm để tới ghi chú của tướng. Dải video đứng cuối
+  trang, sau ghi chú.
+- Thanh mục dính dưới header của trang một bản (`PatchSectionBar`, 25/12/2026): một thẻ cho mỗi phần kèm số (Tướng, từng
+  phần kho, Sửa lỗi, Video), sáng phần đang đọc; cuối thanh là một nút ghi mục đang đọc (chưa tới mục nào thì "Tìm trong
+  bản này"), bấm ra danh sách mọi mục của bản xếp theo phần, có ô tìm khi quá mười hai mục (`PatchIndex`). Khi thanh đã
+  dính, tên bản hiện ở đầu thanh trên wide và nằm trong header trên compact. Trên compact các thẻ trượt ngang
+  (`SlideRow`), nút thu còn ảnh của mục đang đọc, và danh sách là tấm mở từ đáy màn hình.
+- Mỗi phần và mỗi mục của một bản có link riêng (ADR-087): rê chuột hay đưa focus vào đầu phần (`PatchSection`) hoặc đầu
+  thẻ thì dấu mắt xích hiện cạnh tên, bấm mở tấm chia sẻ với ảnh xem trước của đúng chỗ đó (`PlaceShareLink`); màn hình
+  cảm ứng luôn hiện dấu. Địa chỉ là trang của bản kèm tên trong query: `?part=item`, `?hero=<mã>`, `?item=<mã>`,
+  `?fix=<mã>` (`src/lib/patch-address.ts`). Bấm thẻ của thanh, một tướng ở đầu trang hay một mục trong danh sách thì ghi
+  chỗ đó vào địa chỉ, thay mục hiện có trong lịch sử. Link mở ra thì trang cuộn tới chỗ được nhắc, mở phần đang gấp, bỏ
+  lọc đang giấu nó, và mục đó có viền sáng hơn.
+- Link không bao giờ dẫn tới trang trống: `src/lib/patch-places.ts` tìm theo tên hiện tại, tên cũ, id, rồi phần khác của
+  bản; không còn mục đó thì mở phần chứa nó với dòng "Bản này không có mục mà link nhắc tới.". Mã bản lạ thì mở danh sách
+  kèm bản gần ngày đó nhất. Link máy chủ thử nghiệm mang mã bản (`?patch=`), nên khi bản ra mắt thì link chuyển sang
+  trang của bản đó. Link cũ dạng `#patch-hero-…` được viết lại thành query.
 - Máy chủ thử nghiệm (ADR-052, 10/12/2026): khi có bản ở máy chủ thử nghiệm (`GET /patches/test-server`), phần trưng
   bày có nút "Thử nghiệm" viền nét đứt màu cảnh báo ở góc (cạnh số bản cập nhật trên điện thoại), và dòng thời gian mở
   đầu bằng thẻ của bản đó (`PatchRow` với `testServer`): nền sọc, viền nét đứt, nhãn Máy chủ thử nghiệm, ngày mở thử

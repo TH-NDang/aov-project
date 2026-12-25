@@ -14,10 +14,13 @@ import {
 } from "../game-settings/settings-topics.ts"
 import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { everyOtherName, type OtherHeroNames } from "../hero-names.ts"
+import type { PatchPlace } from "../patch-address.ts"
+import { releaseSummary } from "../patch-summary.ts"
 import {
   cardLocale,
   entryCard,
   entryCardPath,
+  patchCardPath,
   SHARE_CARD,
   SITE_CARD_FILES,
   type EntryCardSource,
@@ -725,8 +728,11 @@ export function settingsSetMeta(locale: string): PageMeta {
 
 export const TEST_SERVER_PAGE = "test-server"
 
-/** The page of the patches on the game's test server, under the patch notes (ADR-052). */
-export function testServerMeta(locale: string): PageMeta {
+/**
+ * The page of the patches on the game's test server, under the patch notes (ADR-052); `onTest` is the code of the patch
+ * it opens with, whose picture previews it.
+ */
+export function testServerMeta(locale: string, onTest?: string): PageMeta {
   const heading = pick(locale, "Máy chủ thử nghiệm", "Test server")
   const path = `/updates/${TEST_SERVER_PAGE}`
   return {
@@ -740,9 +746,23 @@ export function testServerMeta(locale: string): PageMeta {
     path,
     locale,
     image: defaultImage(locale),
+    card: onTest ? patchPicture(onTest, null, heading, locale) : undefined,
     breadcrumbs: crumbs(locale, sectionCrumb("updates", locale), { name: heading, path }),
   }
 }
+
+/** The picture the share service draws of a patch, or of one place in its notes, for the page's preview. */
+export const patchPicture = (
+  code: string,
+  place: PatchPlace | null,
+  alt: string,
+  locale: string,
+  stamp?: string,
+): PageImage => ({
+  url: patchCardPath(code, place, wikiPrefix(cardLocale(locale)), stamp),
+  ...SHARE_CARD,
+  alt,
+})
 
 /**
  * Patch notes are dated on the calendar of the Vietnamese market, whose players the Wiki writes for and whose day the
@@ -807,7 +827,8 @@ export function patchMeta(
   const release = patchRelease(patch)
   const day = release && patchDayText(release.day, locale)
   const heading = day && !namesDay(named) ? `${named} (${day})` : named
-  const details = plainText(patch.summary) || plainText(patch.description)
+  // Without the line an imported patch keeps for its editors.
+  const details = plainText(releaseSummary(patch.summary).text) || plainText(patch.description)
   const path = `/updates/${encodeURIComponent(patch.code)}`
   const fallback = day
     ? pick(
@@ -830,6 +851,7 @@ export function patchMeta(
     contentLocale: patch.actualLocale ?? "vi-VN",
     type: "article",
     image: art ? { url: art.url, width: art.width, height: art.height, alt: heading } : defaultImage(locale),
+    card: patchPicture(patch.code, null, heading, locale),
     breadcrumbs: crumbs(locale, sectionCrumb("updates", locale), { name: heading, path }),
     published: release?.at ?? patch.effectiveAt,
   }

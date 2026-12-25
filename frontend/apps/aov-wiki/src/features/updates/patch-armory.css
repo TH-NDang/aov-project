@@ -127,13 +127,13 @@
   color: var(--aov-text);
 }
 .wiki-armory-new-name a,
-.wiki-armory-removed a,
+.wiki-armory-removed s a,
 .wiki-armory-card h4 a {
   color: inherit;
   text-decoration: none;
 }
 .wiki-armory-new-name a:hover,
-.wiki-armory-removed a:hover,
+.wiki-armory-removed s a:hover,
 .wiki-armory-card h4 a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -150,6 +150,12 @@
   position: absolute;
   top: 10px;
   right: 14px;
+}
+/* The link mark in the other corner, as the tile's middle belongs to the picture and the name. */
+.wiki-armory-new-link {
+  position: absolute;
+  top: 10px;
+  left: 6px;
 }
 /* Removed entries: dim dashed tiles with the name struck. */
 .wiki-armory-removed {
@@ -198,6 +204,14 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 10%, transparent);
   scroll-margin-top: calc(var(--wiki-header-height) + 68px);
 }
+/* The entry a link names keeps a brighter edge than its neighbours. */
+.wiki-armory-card[data-named],
+.wiki-armory-new > li[data-named] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge-bright) 60%, transparent);
+}
+.wiki-armory-removed > li[data-named] {
+  border-color: color-mix(in srgb, var(--wiki-edge-bright) 60%, transparent);
+}
 .wiki-armory-card:focus,
 .wiki-armory-new > li:focus,
 .wiki-armory-removed > li:focus {
@@ -209,10 +223,15 @@
   min-width: 0;
   gap: 8px;
 }
+.wiki-armory-card-name {
+  display: flex;
+  min-height: 22px;
+  align-items: center;
+  gap: 4px;
+  padding-right: 26px;
+}
 .wiki-armory-card h4 {
   font: var(--wiki-type-entry);
-  min-height: 22px;
-  padding-right: 26px;
   color: var(--aov-text);
 }
 .wiki-armory-kind {

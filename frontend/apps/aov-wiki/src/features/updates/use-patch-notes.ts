@@ -2,7 +2,15 @@ import { useQueries, useQuery } from "@tanstack/react-query"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { heroDetailQuery } from "../../lib/hero-api"
 import { useHeroForms } from "../../lib/hero-form-index"
+import {
+  PATCH_PART_NAMES,
+  placeId,
+  type PatchEntryPart,
+  type PatchPart,
+  type PatchPlace,
+} from "../../lib/patch-address"
 import { FIX_KIND, isCatalogFix, splitHeroFixes } from "../../lib/patch-fixes"
+import type { NoteRow } from "../../lib/patch-note-lines"
 import { updatedShop } from "../../lib/patch-shop"
 import { changedHeroArt, changeKind } from "../../lib/published-change-subjects"
 import { shopRole } from "../../lib/shop-roles"
@@ -22,13 +30,15 @@ import type { ArmoryEntry } from "./patch-armory"
 import type { FixEntry } from "./patch-fixes"
 import type { HeroEntry } from "./patch-hero-notes"
 import type { ShopMapGroup } from "./patch-shop-map"
+import { usePatchVideos } from "./patch-videos"
+import { readSharedPatch, type SharedChange } from "./shared-patch"
 
-export const DOMAINS: { domain: ChangeDomain; title: [string, string]; tab?: WarehouseKind }[] = [
-  { domain: "HERO", title: ["Tướng", "Heroes"] },
-  { domain: "ITEM", title: ["Trang bị", "Equipment"], tab: "items" },
-  { domain: "ENCHANTMENT", title: ["Phù hiệu", "Enchantments"], tab: "enchantments" },
-  { domain: "ARCANA", title: ["Bảng ngọc", "Arcana"], tab: "arcana" },
-  { domain: "SPELL", title: ["Phụ trợ", "Talents"], tab: "spells" },
+const DOMAINS: { domain: ChangeDomain; part: PatchEntryPart; tab?: WarehouseKind }[] = [
+  { domain: "HERO", part: "hero" },
+  { domain: "ITEM", part: "item", tab: "items" },
+  { domain: "ENCHANTMENT", part: "enchantment", tab: "enchantments" },
+  { domain: "ARCANA", part: "arcana", tab: "arcana" },
+  { domain: "SPELL", part: "spell", tab: "spells" },
 ]
 
 const titleCase = (code: string) => code.charAt(0).toUpperCase() + code.slice(1)
@@ -40,7 +50,8 @@ const shopGroupOf = (content: { categoryCode?: string | null; shopPositions?: { 
 /**
  * Everything the notes of one patch show, read from the patch's changes in each domain: its heroes as they were then
  * (as they are now for a patch still on test, ADR-052), its armory entries with their pictures, pages and shop groups,
- * and what it fixed. Each entry gets a place on the page of its own. The pages of a patch still on test open at that
+ * and what it fixed. Each entry gets a place on the page of its own, named as the links into the notes name it
+ * (`shared`, ADR-087). The pages of a patch still on test open at that
  * patch, so they show its numbers; what it takes out of the shop opens as it is today.
  */
 export function usePatchNotes(release: PatchRelease, testServer: boolean) {
@@ -66,7 +77,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       domain.domain === "HERO"
         ? splitHeroFixes(all)
         : { main: all.filter((row) => !isCatalogFix(row)), fixes: all.filter(isCatalogFix) }
-    return { ...domain, id: `patch-${domain.domain.toLowerCase()}`, all, rows: split.main, fixes: split.fixes }
+    return { ...domain, all, rows: split.main, fixes: split.fixes }
   })
 
   // The armory as of this update gives each entry its picture and shop group; read only for the kinds it changed.
@@ -91,7 +102,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
   })
   const itemSection = sections.find((section) => section.domain === "ITEM")
   const shopGroups = useQuery({ ...warehouseGroupsQuery("items", scope.locale), enabled: !!itemSection?.rows.length })
-  const catalogEntry = (domain: ChangeDomain, row: PatchChangeRow) => {
+  const catalogEntry = (domain: ChangeDomain, row: Pick<PatchChangeRow, "subject" | "spellId">) => {
     const id = row.subject?.id ?? row.spellId
     const index = shelved.findIndex((section) => section.domain === domain)
     if (!id || index < 0) return undefined
@@ -121,16 +132,8 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       enabled: drawn,
     })),
   })
-  const taken = new Set<string>()
-  // A place on the page for each entry; a hero listed twice in one update still gets a place of its own.
-  const place = (wanted: string) => {
-    let id = wanted
-    for (let copy = 2; taken.has(id); copy++) id = `${wanted}-${copy}`
-    taken.add(id)
-    return id
-  }
   const detailOf = new Map(heroIds.map((heroId, index) => [heroId, details[index]]))
-  const heroLook = (row: PatchChangeRow) => {
+  const heroLook = (row: Pick<PatchChangeRow, "heroId" | "heroCode" | "media">) => {
     const read = row.heroId ? detailOf.get(row.heroId) : undefined
     const hero = read?.data
     return {
@@ -140,6 +143,44 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       ...changedHeroArt(row, hero?.media),
     }
   }
+
+  const videos = usePatchVideos(release.variantId).data ?? []
+  const known = (row: NoteRow) => {
+    if (row.heroId) {
+      const look = heroLook(row)
+      return { name: look.hero && look.name, image: look.image, art: look.portrait }
+    }
+    const entry = shelved.map(({ domain }) => catalogEntry(domain, row)).find(Boolean)
+    return { image: entry && warehouseImage(entry) }
+  }
+  const changesOf = Object.fromEntries(sections.map(({ domain, all }) => [domain, all]))
+  const shared = readSharedPatch(release, changesOf, known, { onTest: testServer, videos: videos.length > 0 })
+  /** The places of the rows of a list, which the links' reading of the notes keeps in the same order. */
+  const placed = (rows: readonly PatchChangeRow[], named: readonly SharedChange[], part?: PatchPart) =>
+    new Map(
+      rows.map((row, index): [PatchChangeRow, PatchPlace] => [
+        row,
+        { part: part ?? named[index]!.part, entry: named[index]!.entry },
+      ]),
+    )
+  const spots = new Map([
+    ...sections.flatMap(({ rows, part }) => [
+      ...placed(
+        rows,
+        shared.entries.filter((entry) => entry.part === part),
+      ),
+    ]),
+    ...placed(
+      sections.flatMap((section) => section.fixes),
+      shared.fixes,
+      "fixes",
+    ),
+  ])
+  const spotOf = (row: PatchChangeRow) => {
+    const spot = spots.get(row)!
+    return { spot, id: placeId(spot) }
+  }
+
   // A hero with forms (ADR-024): each form is a card of its own under its full name and with its own pictures, as
   // any other hero's, without a way to its other forms. The part they share has no pictures of its own, since the
   // hero's are one form's. The forms of a hero stand next to each other, in the hero's order.
@@ -154,7 +195,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       ...(shared ? { image: undefined, splash: undefined } : {}),
       name: formed ? forms.nameOf(row) || look.name : look.name,
       key: String(row.id ?? index),
-      id: place(`patch-hero-${row.heroCode ?? index}`),
+      ...spotOf(row),
       row,
       kind: own === "RELEASE" ? forms.kindOf(row) : own,
       launch: forms.launchOf(row),
@@ -173,12 +214,12 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
     .filter((section) => section.domain !== "HERO" && section.rows.length)
     .map((section) => ({
       ...section,
-      entries: section.rows.map((row, index): ArmoryEntry => {
+      entries: section.rows.map((row): ArmoryEntry => {
         const entry = catalogEntry(section.domain, row)
         const target = row.subject?.id ?? row.spellId
         const kind = changeKind(row)
         return {
-          id: place(`${section.id}-${row.subject?.code ?? row.code ?? index}`),
+          ...spotOf(row),
           name: row.subject?.displayName ?? row.name ?? row.subject?.code ?? row.code ?? "",
           kind,
           image: armoryImage(row, entry),
@@ -218,7 +259,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
               const entry = entryOf.get(id)
               const sold = entry?.row.subject?.shopPositions?.find((place) => place.categoryCode === category)
               return added.includes(id) && entry
-                ? { id, name: entry.name, image: entry.image, entryId: entry.id, role: shopRole(sold?.variant) }
+                ? { id, name: entry.name, image: entry.image, spot: entry.spot, role: shopRole(sold?.variant) }
                 : { id, name: item ? warehouseName(item, scope.locale) : "", image: item && warehouseImage(item) }
             }),
           ),
@@ -226,12 +267,12 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       }))
 
   const fixes = sections.flatMap((section) =>
-    section.fixes.map((row, index): FixEntry => {
+    section.fixes.map((row): FixEntry => {
       if (section.domain === "HERO") {
         const look = heroLook(row)
         return {
           ...look,
-          id: place(`patch-fix-${row.heroCode ?? index}`),
+          ...spotOf(row),
           kind: FIX_KIND,
           page: look.hero ? pageOf(`/hero/${look.hero.code}`) : null,
           row,
@@ -240,12 +281,12 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       const target = row.subject?.id ?? row.spellId
       const entry = catalogEntry(section.domain, row)
       return {
-        id: place(`patch-fix-${row.subject?.code ?? row.code ?? index}`),
+        ...spotOf(row),
         name: row.subject?.displayName ?? row.name ?? row.subject?.code ?? row.code ?? "",
         kind: FIX_KIND,
         image: armoryImage(row, entry),
         page: target && section.tab ? pageOf(warehousePath(section.tab, target)) : null,
-        domainLabel: text(...section.title),
+        domainLabel: text(...PATCH_PART_NAMES[section.part]),
         row,
       }
     }),
@@ -260,13 +301,17 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
 
   return {
     variant,
-    heroSection,
+    shared,
+    /** The abilities of a hero as this update left them, which its changes are read with. */
+    skillsOf: (heroId: string | undefined) =>
+      (heroId ? detailOf.get(heroId)?.data?.content.skills?.skills : undefined) ?? [],
     heroes,
     sharedSummary,
     armory,
     shop,
     shopGroups: shopGroups.data ?? [],
     fixes,
+    videos,
     recordedSource,
     pending: results.some((result) => result.isPending),
     failed: results.some((result) => result.isError),

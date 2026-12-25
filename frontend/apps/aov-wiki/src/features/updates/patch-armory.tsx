@@ -8,16 +8,21 @@ import { NewMark } from "../../components/wiki-marks"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { itemChangeLines, type ItemChangeLine } from "../../lib/item-change-lines"
 import { armoryShelves, keepsArmoryEntry, type ArmoryFilter } from "../../lib/patch-armory"
+import type { PatchEntryPart, PatchPlace } from "../../lib/patch-address"
 import type { ShopPlace } from "../../lib/patch-shop"
 import { shopRole } from "../../lib/shop-roles"
 import type { PatchChangeRow } from "../../lib/updates-api"
 import { warehouseText, type WarehouseGroup } from "../../lib/warehouse-types"
+import { PlaceShareLink } from "./patch-place-link"
+import { PatchSection } from "./patch-section"
 import { PatchShopMap, type ShopMapGroup } from "./patch-shop-map"
+import { usePatchPlaces, useShownWhenNamed } from "./use-patch-place"
 import "./patch-armory.css"
 
 /** An armory entry a patch changed, with its picture, its page, its shop group and its place on the page. */
 export interface ArmoryEntry {
   id: string
+  spot: PatchPlace
   name: string
   kind?: string | null
   image?: string
@@ -134,18 +139,28 @@ function Line({ line }: { line: WordLine }) {
 /** A changed entry: its picture, name and kind, its stats as chips, then its passives, notes and recipe. */
 function ArmoryCard({ entry }: { entry: ArmoryEntry }) {
   const { locale } = useWikiContext()
+  const { named } = usePatchPlaces()
   const lines = itemChangeLines(entry.row.summary)
   const chips = lines.filter((line): line is ChipLine => CHIPS.has(line.kind))
   const words = lines.filter((line): line is WordLine => !CHIPS.has(line.kind))
   // The recipe closes the card, after the passives and the notes.
   const ordered = [...words.filter((line) => line.kind !== "recipe"), ...words.filter((line) => line.kind === "recipe")]
   return (
-    <article className="wiki-armory-card" id={entry.id} tabIndex={-1}>
+    <article
+      className="wiki-armory-card"
+      id={entry.id}
+      tabIndex={-1}
+      data-place-host=""
+      data-named={named?.id === entry.id || undefined}
+    >
       <Art entry={entry} />
       <div className="wiki-armory-card-body" lang={entry.row.actualLocale ?? undefined}>
-        <h4>
-          <Name entry={entry} />
-        </h4>
+        <div className="wiki-armory-card-name">
+          <h4>
+            <Name entry={entry} />
+          </h4>
+          <PlaceShareLink place={entry.spot} name={entry.name} />
+        </div>
         {entry.kind && (
           <span className="wiki-armory-kind" title={changeKindLabel(entry.kind, locale)}>
             <ChangeKindMark kind={entry.kind} size={18} />
@@ -173,14 +188,12 @@ function ArmoryCard({ entry }: { entry: ArmoryEntry }) {
  * its stats as chips (old value struck, new value in the colour of what it does). Chips on top filter the shelves.
  */
 export function PatchArmory({
-  id,
-  title,
+  part,
   entries,
   groups,
   shop = [],
 }: {
-  id: string
-  title: string
+  part: PatchEntryPart
   entries: ArmoryEntry[]
   /** The shop's groups, for items; none for the other parts of the armory. */
   groups: readonly WarehouseGroup[]
@@ -190,6 +203,8 @@ export function PatchArmory({
   const { locale } = useWikiContext()
   const text = useWikiText()
   const [filter, setFilter] = useState<ArmoryFilter>(null)
+  const { named: opened } = usePatchPlaces()
+  useShownWhenNamed(entries, () => setFilter(null))
   const order = groups.map((group) => group.code)
   const shelves = armoryShelves(entries, order)
   const groupName = (code: string | null) =>
@@ -218,12 +233,7 @@ export function PatchArmory({
   const named = groups.length > 0
 
   return (
-    <section id={id} tabIndex={-1} className="wiki-patch-section" aria-labelledby={`${id}-title`}>
-      <header className="wiki-updates-heading">
-        <h2 id={`${id}-title`}>
-          {title} <small>{entries.length}</small>
-        </h2>
-      </header>
+    <PatchSection part={part} count={entries.length}>
       {entries.length >= FILTER_FROM && chips.length > 1 && (
         <div className="wiki-armory-filter" role="group" aria-label={text("Lọc", "Filter")}>
           <button type="button" aria-pressed={filter === null} onClick={() => setFilter(null)}>
@@ -249,7 +259,13 @@ export function PatchArmory({
           <h3>{text("Món mới", "New")}</h3>
           <ul className="wiki-armory-new">
             {added.map((entry) => (
-              <li key={entry.id} id={entry.id} tabIndex={-1}>
+              <li
+                key={entry.id}
+                id={entry.id}
+                tabIndex={-1}
+                data-place-host=""
+                data-named={opened?.id === entry.id || undefined}
+              >
                 <Art entry={entry} />
                 <span className="wiki-armory-new-name">
                   <Name entry={entry} />
@@ -261,6 +277,9 @@ export function PatchArmory({
                   </span>
                 )}
                 <NewMark className="wiki-armory-new-tag" />
+                <span className="wiki-armory-new-link">
+                  <PlaceShareLink place={entry.spot} name={entry.name} />
+                </span>
               </li>
             ))}
           </ul>
@@ -272,11 +291,18 @@ export function PatchArmory({
           <h3>{text("Bị gỡ khỏi cửa hàng", "Taken out of the shop")}</h3>
           <ul className="wiki-armory-removed">
             {removed.map((entry) => (
-              <li key={entry.id} id={entry.id} tabIndex={-1}>
+              <li
+                key={entry.id}
+                id={entry.id}
+                tabIndex={-1}
+                data-place-host=""
+                data-named={opened?.id === entry.id || undefined}
+              >
                 <Art entry={entry} />
                 <s>
                   <Name entry={entry} />
                 </s>
+                <PlaceShareLink place={entry.spot} name={entry.name} />
               </li>
             ))}
           </ul>
@@ -303,6 +329,6 @@ export function PatchArmory({
           </div>
         )
       })}
-    </section>
+    </PatchSection>
   )
 }

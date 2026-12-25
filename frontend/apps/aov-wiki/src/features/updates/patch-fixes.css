@@ -14,7 +14,18 @@
   align-items: start;
   gap: 12px;
   padding-block: 12px;
-  scroll-margin-top: calc(var(--wiki-header-height) + 12px);
+  scroll-margin-top: calc(var(--wiki-header-height) + 68px);
+}
+/* The one a link names: a light ground, as the row has no frame of its own to brighten. */
+.wiki-patch-fix[data-named] {
+  margin-inline: -8px;
+  padding-inline: 8px;
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+}
+.wiki-patch-fix-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 .wiki-patch-fix + .wiki-patch-fix {
   border-top: 1px solid var(--aov-line);

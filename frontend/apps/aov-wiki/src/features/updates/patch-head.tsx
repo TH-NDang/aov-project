@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { WikiShareButton } from "../../components/wiki-share-button"
 import { WikiWayUp } from "../../components/wiki-way-up"
+import { usePatchPlaces } from "./use-patch-place"
 import "./patch-head.css"
 
 /**
@@ -25,13 +26,15 @@ export function PatchHead({
   markets?: ReactNode
   wide: boolean
 }) {
+  const { linkOf } = usePatchPlaces()
   return (
     <header className="wiki-patch-head">
       {wide && <WikiWayUp className="wiki-patch-head-way-up" {...up} />}
       <div className="wiki-patch-head-title">
         <h1>{title}</h1>
         {tag}
-        <WikiShareButton worded />
+        {/* The whole patch, whichever place of it the address names. */}
+        <WikiShareButton worded link={() => linkOf(null)} />
       </div>
       <div className="wiki-patch-head-facts">
         {facts}

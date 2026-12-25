@@ -4,7 +4,8 @@ import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiText } from "../../context/wiki-context"
 import type { ShopRole } from "../../lib/shop-roles"
-import { useJump } from "./use-patch-place"
+import type { PatchPlace } from "../../lib/patch-address"
+import { PlaceLink } from "./patch-place-link"
 import "./patch-shop-map.css"
 
 /** An item on the map; a new one leads to its own entry on the page. */
@@ -12,8 +13,8 @@ export interface ShopMapItem {
   id: string
   name: string
   image?: string
-  /** The entry of an item the update adds; left out for an item that was in the shop already. */
-  entryId?: string
+  /** The place of an item the update adds; left out for an item that was in the shop already. */
+  spot?: PatchPlace
   /** The one role that finds the item here; left out for an item every hero finds. */
   role?: ShopRole
 }
@@ -115,9 +116,8 @@ function RoleCell({ items, elsewhere }: { items: ShopMapItem[]; elsewhere: strin
 
 function Cell({ items, elsewhere }: { items: ShopMapItem[]; elsewhere: string[] }) {
   const text = useWikiText()
-  const jump = useJump()
   const first = items[0]
-  const target = first?.entryId
+  const target = first?.spot
   if (!first) return null
   if (target && items.some((item) => item.role)) return <RoleCell items={items} elsewhere={elsewhere} />
   if (!target)
@@ -131,13 +131,9 @@ function Cell({ items, elsewhere }: { items: ShopMapItem[]; elsewhere: string[] 
   return (
     <li className="wiki-shop-map-cell" data-new>
       <WikiTip title={names}>
-        <a
-          href={`#${target}`}
-          aria-label={text(`Món mới: ${names}`, `New: ${names}`)}
-          onClick={(event) => jump(event, target)}
-        >
+        <PlaceLink place={target} aria-label={text(`Món mới: ${names}`, `New: ${names}`)}>
           <Picture item={first} />
-        </a>
+        </PlaceLink>
       </WikiTip>
     </li>
   )

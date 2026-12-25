@@ -487,10 +487,12 @@ test("a map previews the drawing it is laid over, with its own words when it has
   assert.match(bare.description, /^Bản đồ chế độ Đại chiến 5v5: vị trí trụ/)
 })
 
-test("a patch previews the art its head is drawn over, else the site's card", () => {
+test("a patch previews its drawn picture and keeps the art of its head for search", () => {
   const patch = { code: "2026-12-10", title: "Điều chỉnh giữa mùa lần 5" }
   const art = patchMeta(patch, "vi-VN", splash.currentVersion)
-  assert.equal(tagOf(art, "og:image"), "https://cdn.test/airi.jpg")
+  assert.equal(art.image?.url, "https://cdn.test/airi.jpg")
+  assert.equal(tagOf(art, "og:image"), `${SITE}/share/patch/vi/2026-12-10.jpg`)
   assert.equal(tagOf(art, "og:image:alt"), "Điều chỉnh giữa mùa lần 5")
-  assert.equal(tagOf(patchMeta(patch, "vi-VN"), "og:image"), `${SITE}/images/og-default.jpg`)
+  // The pictures have no Chinese or Thai letters, so those languages show the English one.
+  assert.equal(tagOf(patchMeta(patch, "th-TH"), "og:image"), `${SITE}/share/patch/en/2026-12-10.jpg`)
 })

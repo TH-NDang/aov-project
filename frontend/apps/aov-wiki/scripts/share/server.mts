@@ -14,11 +14,23 @@ import {
 import { BUILD_KEYS, buildPath, isEmptyBuild, readBuildQuery } from "../../src/lib/build-address.ts"
 import { buildHeroOf } from "../../src/lib/hero-forms.ts"
 import { skinMeta, type SharedSkin } from "../../src/components/shared-skin.ts"
+import {
+  patchCard,
+  sharedEntry,
+  sharedLines,
+  sharedPatchMeta,
+  type PatchCard,
+} from "../../src/features/updates/shared-patch.ts"
+import { PATCH_PLACE_PARAMS, readPlace, TEST_PATCH_PARAM } from "../../src/lib/patch-address.ts"
+import { alsoCalled, findPlace } from "../../src/lib/patch-places.ts"
 import { SKIN_PARAM } from "../../src/lib/skin-address.ts"
+import { localizedPageMeta } from "../../src/lib/seo/localized-meta.ts"
 import { describePage } from "../../src/lib/seo/static-pages.ts"
 import {
   cardLocale,
+  drawnStamp,
   ENTRY_CARD_PATH,
+  PATCH_CARD_PATH,
   entryCard,
   entryCardPath,
   entryCardStamp,
@@ -38,6 +50,8 @@ import type { ShareCatalog } from "./catalog.mts"
 import { drawBuild } from "./draw-build.mts"
 import { drawEntry } from "./draw-entry.mts"
 import { drawLineup } from "./draw-lineup.mts"
+import { drawPatch } from "./draw-patch.mts"
+import type { SharePatches } from "./patches.mts"
 import type { PictureReader } from "./pictures.mts"
 import { Recent } from "./recent.mts"
 
@@ -45,6 +59,8 @@ import { Recent } from "./recent.mts"
 const KEPT_CARDS = 200
 /** Cards drawn at once; past this a request is turned away instead of piling up. */
 const MOST_DRAWING = 12
+const DAY_S = 86_400
+const MOMENT_S = 300
 /** A real build's query stays far below this; a longer one is not read. */
 const LONGEST_QUERY = 4_000
 
@@ -57,6 +73,7 @@ export interface ShareServerOptions {
   skinsOf: (locale: WikiLocale) => Promise<ReadonlyMap<string, SharedSkin>>
   /** The published guide of a mode in a language, null for a mode without one. */
   guideOf: (code: string, locale: WikiLocale) => Promise<SharedGuide | null>
+  patches: SharePatches
   picture: PictureReader
 }
 
@@ -76,9 +93,12 @@ interface Card {
  *   page, which the static page names itself;
  * - the lineup builder of the auto-chess mode with a lineup in its query, and `/share/lineup/<language>/<mode>.jpg`
  *   with the same query, as for a build;
- * - the skin library with a skin open over it (`?skin=`): its head describes the skin, whose own artwork is the picture.
+ * - the skin library with a skin open over it (`?skin=`): its head describes the skin, whose own artwork is the picture;
+ * - the page of a patch with a place in its notes named by its query (`?hero=`, `?part=`, ADR-087), and
+ *   `/share/patch/<language>/<code>.jpg` with the same query, or with none for the patch as a whole.
  */
-export function createShareServer({ siteDir, siteUrl, catalogOf, skinsOf, guideOf, picture }: ShareServerOptions) {
+export function createShareServer(options: ShareServerOptions) {
+  const { siteDir, siteUrl, catalogOf, skinsOf, guideOf, patches, picture } = options
   const cards = new Recent<Card>(KEPT_CARDS)
   const drawing = new Map<string, Promise<Card>>()
   let logo: Promise<Image | null> | undefined
@@ -118,14 +138,18 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, skinsOf, guideO
   const lineupCardOf = (lineup: SharedLineup, locale: WikiLocale, prefix: string) =>
     cardOf(sharedLineupPicture(lineup, prefix), (pictures, own) => drawLineup(lineup, locale, pictures, own))
 
-  /** A card kept a day where it is whole and current; one missing a picture, or older than the page, is drawn again. */
-  function sendCard(response: ServerResponse, card: Card, current = true) {
+  /**
+   * A card kept a day where it is whole and current; one missing a picture, or older than the page, is drawn again.
+   * One asked for without the page's stamp is kept for a moment only.
+   */
+  function sendCard(response: ServerResponse, card: Card, current: boolean | "moment" = true) {
     end(
       response,
       200,
       {
         "content-type": "image/jpeg",
-        "cache-control": card.whole && current ? "public, max-age=86400" : "no-store",
+        "cache-control":
+          card.whole && current ? `public, max-age=${current === "moment" ? MOMENT_S : DAY_S}` : "no-store",
       },
       card.image,
     )
@@ -174,6 +198,49 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, skinsOf, guideO
     sendCard(response, drawn, url.searchParams.get("v") === entryCardStamp(card))
   }
 
+  /** What a link into the patch notes opens, and what its picture shows; null for a patch nobody published. */
+  async function patchLink(name: string, query: URLSearchParams, locale: WikiLocale) {
+    const [shared, catalog] = await Promise.all([patches.find(name, query, locale), catalogOf(locale)])
+    if (!shared) return null
+    const wanted = readPlace(query)
+    const place = wanted ? findPlace(wanted, shared, alsoCalled(catalog.lookup, locale)).place : null
+    const entry = sharedEntry(shared, place)
+    const heroId = entry?.part === "hero" && entry.row.heroId
+    const lines = entry ? sharedLines(entry, heroId ? await patches.skills(heroId, shared, locale) : [], locale) : []
+    return { shared, place, lines, card: patchCard(shared, place, locale, lines) }
+  }
+
+  const patchCardOf = (card: PatchCard, locale: WikiLocale) =>
+    cardOf(`${PATCH_CARD_PATH} ${locale} ${JSON.stringify(card)}`, (pictures, own) =>
+      drawPatch(card, locale, pictures, own),
+    )
+
+  async function answerPatch(url: URL, response: ServerResponse) {
+    const [, prefix, file] = url.pathname.slice(PATCH_CARD_PATH.length).match(/^\/([a-z]+)\/([^/]+)\.jpg$/) ?? []
+    const locale = WIKI_LOCALES.find((row) => row.prefix === prefix)?.locale
+    const link = locale && (await patchLink(decodeURIComponent(file!), url.searchParams, locale))
+    if (!link) return end(response, 404)
+    const drawn = await patchCardOf(link.card, locale)
+    if (!drawn) return end(response, 503, { "retry-after": "5" })
+    // The app shows a reader the picture before its page has a stamp of it, so that address keeps it for a moment.
+    const stamp = url.searchParams.get("v")
+    sendCard(response, drawn, stamp === null ? "moment" : stamp === drawnStamp(link.card))
+  }
+
+  /** The page of a patch describing the place its query names, in the words of the app's share panel. */
+  async function patchPage(html: string, url: URL, name: string, locale: WikiLocale) {
+    const link = await patchLink(name, url.searchParams, locale)
+    if (!link) return html
+    const { shared, place, lines } = link
+    // The picture is in English where the language has none of its own, so its stamp is the English card's.
+    const drawnIn = cardLocale(locale)
+    const card = drawnIn === locale ? link.card : (await patchLink(name, url.searchParams, drawnIn))?.card
+    if (card) patchCardOf(card, drawnIn)?.catch(() => {})
+    const meta = sharedPatchMeta(shared, place, locale, { lines, card })
+    // The way down names its pages by their internal paths, as every page's does.
+    return describePage(html, { ...localizedPageMeta(meta, undefined), noindex: true }, siteUrl)
+  }
+
   /** The page as Caddy looks for it: its own file, else the one for addresses without a file. */
   async function pageFile(pathname: string) {
     const own = path.resolve(siteDir, `.${decodeURIComponent(pathname)}`, "index.html")
@@ -197,6 +264,8 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, skinsOf, guideO
     try {
       const locale = WIKI_LOCALES.find((row) => url.pathname.startsWith(`/${row.prefix}/`))!.locale
       if (isSharedSkin(url)) return await skinPage(html, url, locale)
+      const patch = sharedPatchName(url)
+      if (patch) return await patchPage(html, url, patch, locale)
       const catalog = await catalogOf(locale)
       const address = readWikiAddress(url.pathname, catalog.lookup)
       if (address.kind !== "page") return html
@@ -239,7 +308,9 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, skinsOf, guideO
     if (url.pathname.startsWith(`${SHARED_BUILD_PATH}/`)) return answerPicture(url, response)
     if (url.pathname.startsWith(`${ENTRY_CARD_PATH}/`)) return answerEntry(url, response)
     if (url.pathname.startsWith(`${SHARED_LINEUP_PATH}/`)) return answerLineup(url, response)
-    if (!isSharedBuild(url) && !isSharedLineup(url) && !isSharedSkin(url)) return end(response, 404)
+    if (url.pathname.startsWith(`${PATCH_CARD_PATH}/`)) return answerPatch(url, response)
+    if (!isSharedBuild(url) && !isSharedLineup(url) && !isSharedSkin(url) && !sharedPatchName(url))
+      return end(response, 404)
     end(
       response,
       200,
@@ -290,6 +361,14 @@ const SKINS_PAGE = "/skins"
 function isSharedSkin(url: URL) {
   const address = readWikiAddress(url.pathname)
   return address.kind === "page" && address.internalPath === SKINS_PAGE && !!url.searchParams.get(SKIN_PARAM)
+}
+
+/** The patch an address opens at a place of its notes, by the name in its path; nothing for any other address. */
+function sharedPatchName(url: URL) {
+  const address = readWikiAddress(url.pathname)
+  const name = address.kind === "page" && address.internalPath.match(/^\/updates\/([^/]+)$/)?.[1]
+  const named = [...PATCH_PLACE_PARAMS, TEST_PATCH_PARAM].some((param) => url.searchParams.get(param))
+  return name && named ? decodeURIComponent(name) : undefined
 }
 
 function end(response: ServerResponse, status: number, headers: Record<string, string> = {}, body?: Buffer | string) {

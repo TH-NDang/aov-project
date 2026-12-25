@@ -22,6 +22,11 @@
 .wiki-patch-hero:focus {
   outline: none;
 }
+/* The hero a link names keeps a brighter edge than its neighbours, over its splash art too. */
+.wiki-patch-hero[data-named] {
+  outline: 1px solid color-mix(in srgb, var(--wiki-edge-bright) 60%, transparent);
+  outline-offset: -1px;
+}
 .wiki-patch-hero[hidden] {
   display: none;
 }
@@ -65,6 +70,12 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 35%, transparent);
   color: var(--aov-muted);
   object-fit: cover;
+}
+.wiki-patch-hero-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
 }
 .wiki-patch-hero-head h3 {
   font: var(--wiki-type-section);
