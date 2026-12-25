@@ -53,8 +53,16 @@
   nó điều khiển, cũng không đặt bộ lọc của danh sách trên phần thay đổi mà nó không lọc. Trang chọn theo mùa hay theo sổ
   cũng vậy: các mùa đứng trên dòng thời gian, nút sang sổ khác đứng trên sổ đang xem.
 - Tranh trang phục chỉ dùng làm hình, ở đúng tỷ lệ và đủ rõ để nhận ra nhân vật, không phóng to rồi làm mờ thành nền dưới
-  chữ và thẻ (chủ dự án, 22/12/2026). Ở Sổ sứ mệnh (`PassStage`), tranh của phần thưởng cấp cao nhất nằm riêng ở đầu
+  chữ và thẻ (chủ dự án, 22/12/2026). Ở Sổ sứ mệnh (`PassStageHead`), tranh của phần thưởng cấp cao nhất nằm riêng ở đầu
   trang cùng số sổ, tên và ngày; mọi thứ bên dưới đứng trên nền trơn. Sổ không có tranh thì bỏ phần hình.
+- Trang phục là phần chính của một sổ, nên chỗ nào có ảnh của sổ thì ưu tiên trang phục giá trị nhất (chủ dự án,
+  25/12/2026). `passShowcase` trong `src/lib/battle-pass.ts` xếp thứ tự đó: phần thưởng từ cấp cao xuống, rồi trang phục
+  khác của sổ. Thẻ ở "Các mùa" và ô xem nhanh khi rê chuột vào nút sang sổ khác cùng dùng `PassCover`: tối đa ba lát, lát
+  đầu là trang phục cấp cao nhất và rộng nhất, chân mỗi lát có mặt và tên tướng; lát quá hẹp (hai lát sau trên điện
+  thoại) chỉ giữ mặt. Tranh đầu trang có thẻ nhỏ ghi trang phục và tướng, bấm vào mở ảnh lớn. Sổ chỉ có một trang phục
+  thì thêm chân dung tướng mà sổ tặng.
+- Sổ Hồi Ức (74 và 86) không có trang phục riêng: mỗi cấp thưởng cho chọn lại một trang phục của các sổ trước. Dòng của sổ
+  trong `battle-pass-seasons.ts` ghi các sổ đó ở `again`, trang lấy ảnh từ chúng và liệt kê theo cấp (`PassAgainRewards`).
 - Sau đầu trang là bộ lọc; tìm theo tên là việc của ô tìm chung trên header (`docs/header.md`), trang danh sách không
   có ô tìm riêng (chủ dự án, 12/12/2026). Trên compact bộ lọc là thanh lọc ghim dưới header (`WikiFilterBar` trong
   `src/components/wiki-filter-bar.tsx`, chủ dự án 20/12/2026): một hàng ô có khung, mỗi ô một nhóm và bấm thì mở bảng

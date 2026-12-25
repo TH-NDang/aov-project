@@ -198,3 +198,15 @@ Trường hợp hệ thống mới chưa xuất bản tướng nào giữ nguyê
   - Site đang ở bundle cũ, xóa liên kết `node_modules/@aov/ui` trong container (lỗi của ngày 19/11/2026): job báo thiếu `@aov/ui`
     rồi vẫn đưa bản mới ra như trên. Lần diễn tập trước khi tách `site-url.ts` cho thấy chính job cũng không nạp được, nên luật lint
     ở quyết định 4 là cần thiết.
+
+## Bổ sung 25/12/2026: trang riêng cho từng Sổ sứ mệnh
+
+Link tới một sổ (`/vi/so-su-menh/95`) trước đây chỉ có thẻ mô tả chung của mục, nên người nhận link không biết là sổ nào.
+
+- Mỗi sổ có trang riêng, dựng từ cùng dữ liệu với trang trong app (`readBattlePasses`): danh sách sổ và phần thưởng ở
+  `battle-pass-seasons.ts`, trang phục ở wiki-service, tên sổ trong tiêu đề video ở community-service.
+- Job vì vậy đọc thêm một service (`COMMUNITY_API_TARGET`). Tên sổ là phần duy nhất lấy từ đó, nên community-service không trả lời
+  thì job ghi cảnh báo và gọi sổ theo số thay vì dừng: quy tắc "API lỗi thì giữ trang cũ" chỉ áp dụng cho wiki-service. Job cũng
+  không chờ community-service healthy.
+- Đã cân nhắc ghi tên sổ vào `battle-pass-seasons.ts` để khỏi đọc thêm service: tên khi đó nằm ở hai nơi và sổ mới phải chờ một bản
+  phát hành mới có tên, trong khi video của kênh có trước ngày sổ mở vài ngày.
