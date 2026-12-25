@@ -42,6 +42,8 @@ export interface RuleSection {
   group?: string | null
   title: string
   body?: string | null
+  /** The picture the game explains the rule with. */
+  imageAssetId?: string | null
 }
 
 export interface TraitTier {

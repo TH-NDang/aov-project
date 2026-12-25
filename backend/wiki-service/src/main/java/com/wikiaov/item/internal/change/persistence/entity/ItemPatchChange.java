@@ -13,6 +13,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Getter
@@ -23,7 +24,8 @@ public class ItemPatchChange {
     private UUID id;
     private UUID ownerId;
     private UUID rulesetId;
-    private UUID patchVariantId;
+    /** The patch the change came with; absent for a removal older than the first patch on record (ADR-083). */
+    private @Nullable UUID patchVariantId;
     private UUID fromRevisionId;
     private UUID toRevisionId;
     @JdbcTypeCode(SqlTypes.JSON)

@@ -2,7 +2,7 @@ import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useWikiContext } from "../../context/wiki-context"
 import { modeCardsQuery } from "../../lib/mode-cards"
-import { heroCatalogQuery } from "../../lib/hero-api"
+import { heroCatalogQuery, heroNamesQuery } from "../../lib/hero-api"
 import { heroSearchIndexQuery } from "../../lib/hero-search-index"
 import { warehouseCatalogQuery, warehouseRemovedQuery } from "../../lib/warehouse-api"
 import type { PublishedWarehouseRecord } from "../../lib/warehouse-types"
@@ -18,6 +18,8 @@ export function useSearchEntries(active: boolean) {
   const { locale, href, options } = scope
   const enabled = { enabled: active }
   const heroes = useQuery({ ...heroCatalogQuery(scope), ...enabled })
+  // The names of other markets join when they arrive; the search never waits for them.
+  const names = useQuery({ ...heroNamesQuery(scope.region), ...enabled })
   const references = useQuery({ ...wikiReferencesQuery(scope), ...enabled })
   // Every skin and skill in one small read, as the market is today, as the skins page reads skins (ADR-053).
   const index = useQuery({ ...heroSearchIndexQuery({ region: scope.region, locale }), ...enabled })
@@ -39,6 +41,7 @@ export function useSearchEntries(active: boolean) {
         locale,
         href,
         heroes: heroes.data?.items,
+        names: names.data,
         references: references.data,
         index: index.data,
         modes: modes.data?.items,
@@ -54,6 +57,7 @@ export function useSearchEntries(active: boolean) {
       locale,
       href,
       heroes.data,
+      names.data,
       references.data,
       index.data,
       modes.data,

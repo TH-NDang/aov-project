@@ -46,6 +46,11 @@ const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import("@/features/translations/translations-page")).TranslationsPage }),
       },
       {
+        path: "hero-names",
+        handle: title("Tên tướng"),
+        lazy: async () => ({ Component: (await import("@/features/hero-names/hero-names-page")).HeroNamesPage }),
+      },
+      {
         path: "skins",
         handle: title("Trang phục"),
         lazy: async () => ({ Component: (await import("@/features/skins/skins-page")).SkinsPage }),

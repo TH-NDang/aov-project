@@ -5,9 +5,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.wikiaov.gamemode.internal.domain.GameModeContent;
 import com.wikiaov.gamemode.internal.domain.GameModeContent.Availability;
 import com.wikiaov.gamemode.internal.domain.GameModeContent.Duration;
+import com.wikiaov.gamemode.internal.domain.GameModeContent.ModeHero;
+import com.wikiaov.gamemode.internal.domain.GameModeContent.RuleSection;
+import com.wikiaov.gamemode.internal.domain.GameModeContent.SpecialItem;
 import com.wikiaov.platform.ApiFieldError;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class GameModeContentRulesTest {
@@ -42,5 +47,44 @@ class GameModeContentRulesTest {
         assertThat(GameModeContentRules.validate(content)).isEmpty();
         assertThat(content.availability().startsOn()).isNull();
         assertThat(content.guideKind()).isEqualTo("NONE");
+    }
+
+    @Test
+    void acceptsALongEnchantmentListWithItsGroupsAndTiers() {
+        var cards = IntStream.range(0, 120)
+                .mapToObj(i -> new SpecialItem("Card " + i, null, null, "Enchantments", "Critical", "ADVANCED"))
+                .toList();
+
+        assertThat(GameModeContentRules.validate(withLists(List.of(), List.of(), cards))).isEmpty();
+    }
+
+    @Test
+    void rejectsAnUnknownTierAndTooLongGroupNames() {
+        var hero = new ModeHero("zip", "Zip", null, "x".repeat(121));
+        var card = new SpecialItem("Card", null, null, "x".repeat(121), "x".repeat(121), "GOLD");
+
+        assertThat(GameModeContentRules.validate(withLists(List.of(), List.of(hero), List.of(card))))
+                .extracting(ApiFieldError::path)
+                .containsExactlyInAnyOrder("heroes[0].group", "specialItems[0].section", "specialItems[0].group",
+                        "specialItems[0].tier");
+    }
+
+    @Test
+    void countsThePicturesOfTheRulesAmongTheAssets() {
+        var picture = UUID.randomUUID();
+        var icon = UUID.randomUUID();
+        var content = withLists(
+                List.of(new RuleSection(null, "With a picture", null, picture),
+                        new RuleSection(null, "Without a picture", null, null)),
+                List.of(), List.of(new SpecialItem("Card", null, icon, null, null, null)));
+
+        assertThat(GameModeContentRules.assets(content)).containsExactly(picture, icon);
+    }
+
+    private static GameModeContent withLists(List<RuleSection> rules, List<ModeHero> heroes,
+            List<SpecialItem> specialItems) {
+        return new GameModeContent("Mode", "ENTERTAINMENT", null, null, null,
+                new Availability("LIMITED", null, null, null, null, null), null, null, rules, heroes, specialItems,
+                List.of());
     }
 }

@@ -90,6 +90,8 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [078](adr/ADR-078-hang-giai-tu-tinh.md) | Hạng giải tự tính theo điểm từng mùa, thay nghĩa hạng của ADR-076: vai trò 30, các đội 20, tiền thưởng 20, luật cấm chọn 10, video xem lại 10, năm 10; mốc so sánh lấy từ giải quốc tế ba năm gần nhất nên tự đổi theo thời gian; giải bị hủy có trạng thái riêng và mất điểm theo phần chưa đấu; ghim hạng kèm lý do cho trường hợp đặc biệt; V059 |
 | [079](adr/ADR-079-tam-nhin-tren-ban-do.md) | Tầm nhìn trên bản đồ 5v5: bán kính đo từ ảnh thao trường, luật bụi cỏ, cắm mắt hai phe và giữ cả thế đứng trong địa chỉ trang |
 | [080](adr/ADR-080-so-luat-tinh-hang-giai.md) | Máy chủ giữ sổ các luật tính hạng giải đã dùng, thêm dòng mỗi khi con số hay mốc so sánh đổi; Admin đọc ở trang "Cách tính hạng giải" với luật đang dùng, mốc hiện nay và lý do bỏ từng luật cũ; V060 |
+| [082](adr/ADR-082-ten-tuong-da-ngon-ngu.md) | Tên tướng ở nhiều ngôn ngữ: tên khu vực khác và tên gọi khác nằm trong bộ thuật ngữ dùng chung, `GET /hero-names` trả một lần; trang tướng hiện, ô tìm kiếm tìm được, tiêu đề Google có tên gọi khác đầu tiên; Admin sửa ở trang "Tên tướng" |
+| [083](adr/ADR-083-trang-bi-bo-truoc-ban-dau-tien.md) | Trang bị bị bỏ trước bản cũ nhất của Wiki ghi được mà không cần bản: thay đổi `REMOVED` không có bản, đọc ở `/items/archived`, Wiki xếp vào "Trang bị cũ" kèm năm bị bỏ; V129 |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.

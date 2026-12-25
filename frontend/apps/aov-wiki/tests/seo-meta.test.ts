@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { absoluteUrl, applyPageHead, headTags } from "../src/lib/seo/head-tags.ts"
+import { absoluteUrl, applyPageHead, headTags, structuredData } from "../src/lib/seo/head-tags.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
 import {
   clampDescription,
@@ -90,6 +90,25 @@ test("a hero with a published build is titled by what readers search for", () =>
   assert.equal(meta.title, "Airi Liên Quân: lên đồ, bảng ngọc, kỹ năng | AOV WiKi")
   assert.ok(meta.title.length <= 60)
   assert.equal(heroMeta({ ...hero, hasBuild: true, summary: "" }, "vi-VN").description.includes("lên đồ"), true)
+})
+
+test("a renamed hero is still found by the old name, and by the names of other markets", () => {
+  const otherNames = { known: ["Batman", "Dơi"], elsewhere: [{ locale: "zh-TW", market: "TW", name: "凱恩" }] }
+  const renamed = { ...hero, name: "Kaine", hasBuild: true, otherNames }
+  const meta = heroMeta(renamed, "vi-VN")
+  assert.equal(meta.title, "Kaine (Batman) Liên Quân: lên đồ, bảng ngọc, kỹ năng | AOV WiKi")
+  assert.match(meta.description, /^Kaine \(Batman\) — Ninja rồng: tướng/)
+  assert.equal(meta.breadcrumbs?.at(-1)?.name, "Kaine")
+
+  const page = JSON.parse(structuredData(meta, SITE)!)["@graph"].find(
+    (node: { "@type": string }) => node["@type"] === "WebPage",
+  )
+  assert.deepEqual(page.about, { "@type": "Thing", name: "Kaine", alternateName: ["Batman", "Dơi", "凱恩"] })
+
+  // A name of another market alone changes no title, and a form keeps its role in the brackets.
+  assert.match(heroMeta({ ...renamed, otherNames: { ...otherNames, known: [] } }, "vi-VN").title, /^Kaine Liên Quân/)
+  const form = { key: "mid", label: "Pháp sư", isDefault: false }
+  assert.match(heroMeta({ ...renamed, form }, "vi-VN").title, /^Kaine \(Pháp sư\) Liên Quân/)
 })
 
 test("a preview card names the site as the style guide writes it", () => {
