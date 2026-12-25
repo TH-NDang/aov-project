@@ -17,7 +17,7 @@ Hai điều kiện ràng buộc:
 ## Quyết định
 
 1. **Một chương trình riêng ở `dubbing/`, không thuộc hai backend.** Nó không đọc và không ghi dữ liệu của Wiki hay Stream, không
-   có trong `infra/compose.yaml`, và tắt đi thì không trang nào đổi. `uv run dub` mở trang trên trình duyệt; `uv run dub video.mp4`
+   có trong `infra/compose.yaml`, và tắt đi thì không trang nào đổi. `uv run -m dub` mở trang trên trình duyệt; `uv run -m dub video.mp4`
    làm trọn việc không cần giao diện.
 2. **Python cho phần xử lý**, vì các bộ tách giọng, ghi lời và tạo giọng chỉ có thư viện sẵn ở đó. Không dùng PyTorch: sherpa-onnx và
    CrispASR đọc mô hình đã nén, nên cài đặt nhẹ và bản giống người nói cần khoảng 4 GB bộ nhớ thay vì 8 GB card.

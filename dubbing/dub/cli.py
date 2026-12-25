@@ -16,7 +16,7 @@ WEB = Path(__file__).parent / "web"
 
 
 def main() -> None:
-    ask = argparse.ArgumentParser(prog="dub", description=__doc__)
+    ask = argparse.ArgumentParser(prog="uv run -m dub", description=__doc__)
     ask.add_argument("video", nargs="?", type=Path, help="dub this file right here instead of opening the screen")
     ask.add_argument("--to", nargs="+", choices=list(LANGUAGES), default=["en"], help="languages to dub into")
     ask.add_argument(

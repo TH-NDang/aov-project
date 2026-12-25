@@ -12,10 +12,13 @@ dựng giao diện; bản đóng gói sẵn thì không cần.
 
 ```powershell
 cd dubbing
-uv run dub
+uv run -m dub
 ```
 
 Trình duyệt tự mở <http://127.0.0.1:8790>. Bấm **Mở video mẫu** để thử màn sửa mà chưa phải tải gì. Ctrl+C là tắt.
+
+Windows bật Smart App Control chặn bản Python mà uv tự tải ("An Application Control policy has blocked this file"). Cài một bản có
+chữ ký rồi chạy lại: `winget install Python.Python.3.13`, xóa thư mục `.venv` nếu đã có.
 
 Dịch cần tài khoản Claude API. Đăng nhập một lần:
 
@@ -29,8 +32,8 @@ tạo giọng được.
 ### Không cần giao diện
 
 ```powershell
-uv run dub video.mp4 --to en th --consent       # giọng giống người nói
-uv run dub video.mp4 --to en --voice light      # giọng có sẵn, nhanh
+uv run -m dub video.mp4 --to en th --consent       # giọng giống người nói
+uv run -m dub video.mp4 --to en --voice light      # giọng có sẵn, nhanh
 ```
 
 Tệp xuất nằm cạnh video: `video.en.mp4`, `video.en.m4a`, `video.en.srt`. Thêm `--consent` nghĩa là chủ giọng đã đồng ý.
@@ -102,7 +105,7 @@ dub/
 └── sample/       Video mẫu
 ```
 
-Giao diện ở `frontend/apps/dubbing`. Sửa giao diện: chạy `uv run dub --no-open`, rồi `pnpm --filter @aov/dubbing dev` trong
+Giao diện ở `frontend/apps/dubbing`. Sửa giao diện: chạy `uv run -m dub --no-open`, rồi `pnpm --filter @aov/dubbing dev` trong
 `frontend/` và mở <http://localhost:5177>. Dựng lại bản dùng thật: `pnpm --filter @aov/dubbing build`.
 
 ```powershell

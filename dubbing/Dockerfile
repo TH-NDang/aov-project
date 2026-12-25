@@ -16,7 +16,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.14 /uv /usr/local/bin/uv
 WORKDIR /app
-COPY dubbing/pyproject.toml dubbing/uv.lock dubbing/README.md dubbing/.python-version ./
+COPY dubbing/pyproject.toml dubbing/uv.lock dubbing/README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY dubbing/dub ./dub
 COPY --from=screen /repo/dubbing/dub/web ./dub/web
@@ -28,4 +28,4 @@ ENV DUB_HOME=/data \
 USER dub
 VOLUME /data
 EXPOSE 8790
-CMD ["/app/.venv/bin/dub", "--host", "0.0.0.0", "--no-open"]
+CMD ["/app/.venv/bin/python", "-m", "dub", "--host", "0.0.0.0", "--no-open"]
