@@ -555,6 +555,8 @@ services:
       VITE_WIKI_URL: ${PUBLIC_ORIGIN:?set in .env}
       VITE_IMAGE_RESIZE: ${IMAGE_RESIZE:-}
       WIKI_API_TARGET: http://wiki-service:8080
+      # The themes of the battle passes come from its video titles; while it is away their pages go by their numbers.
+      COMMUNITY_API_TARGET: http://community-service:8082
       WIKI_SITE_DIR: /site
     volumes:
       - wiki-site:/site

@@ -39,6 +39,10 @@ import {
   type PublishedPatch,
   type StaticPage,
 } from "../src/lib/seo/static-pages.ts"
+import { BATTLE_PASS_WORDS, passLeadHero, readBattlePasses } from "../src/lib/battle-pass.ts"
+import { passMetaSource, type PassMetaSkin } from "../src/lib/battle-pass-meta.ts"
+import { PASS_SEASONS } from "../src/lib/battle-pass-seasons.ts"
+import type { LibraryVideo } from "@aov/ui/lib/video-library"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import { WIKI_LOCALES, wikiSlugLookup, type WikiLocale, type WikiSlugEntry } from "@aov/ui/lib/wiki-routes"
 import {
@@ -362,18 +366,45 @@ async function readMaps(read: Reader, modes: readonly PublishedMode[], locale: W
   return maps.filter((map) => map !== null)
 }
 
+/** The most the video library gives per page. */
+const VIDEO_PAGE_SIZE = 48
+
+/**
+ * The official videos whose titles name the battle pass, from community-service. They only give the passes their
+ * themes, so a service that does not answer leaves the passes with their numbers instead of failing the run.
+ */
+async function readPassVideos(communityBase: string | undefined, retryDelayMs: number): Promise<LibraryVideo[]> {
+  if (!communityBase) return []
+  const read = apiReader(communityBase, retryDelayMs, WIKI_LOCALES[0].locale, "community")
+  const videos: LibraryVideo[] = []
+  try {
+    for (const words of BATTLE_PASS_WORDS)
+      for (let page = 0; ; page++) {
+        const query = { q: words, page: String(page), size: String(VIDEO_PAGE_SIZE) }
+        const slice = await read<Slice<LibraryVideo>>("/videos", query, false)
+        videos.push(...slice.items)
+        if (!slice.items.length || (page + 1) * VIDEO_PAGE_SIZE >= slice.totalElements) break
+      }
+    return videos
+  } catch (error) {
+    console.warn(`Battle passes go out without their themes: ${error instanceof Error ? error.message : String(error)}`)
+    return []
+  }
+}
+
 export async function readPublishedCatalog(
   apiBase: string,
   retryDelayMs = 1000,
   locale: WikiLocale = WIKI_LOCALES[0].locale,
   builds: BuildCache = new Map(),
   notesCache: NotesCache = {},
+  passVideos: readonly LibraryVideo[] = [],
 ): Promise<PublishedCatalog> {
   const read = apiReader(apiBase, retryDelayMs, locale)
   const [heroes, skins, terms, patches, items, enchantments, arcana, spells, archived, modes, marks] =
     await Promise.all([
       readHeroes(read, locale, builds),
-      readSkins<PublishedCatalog["skins"][number]>(read),
+      readSkins<PublishedCatalog["skins"][number] & PassMetaSkin>(read),
       readTerms(read, locale),
       readPages<PublishedPatch>(read, "/patches"),
       readPages<PublishedEntry>(read, "/items"),
@@ -398,6 +429,11 @@ export async function readPublishedCatalog(
     testServer,
     modes,
     maps,
+    battlePasses: readBattlePasses(passVideos, skins, PASS_SEASONS).passes.map((pass) => {
+      const code = passLeadHero(pass)
+      const lead = heroes.find((hero) => hero.code === code)
+      return passMetaSource(pass, locale, lead && { name: lead.name, art: lead.media?.SPLASH ?? lead.media?.PORTRAIT })
+    }),
     warehouse: {
       items,
       enchantments,
@@ -419,12 +455,21 @@ export interface PrerenderOptions {
   distDir: string
   siteUrl: string
   apiBase: string
+  /** Root of community-service, for the themes of the battle passes; without it they go by their numbers. */
+  communityBase?: string
   retryDelayMs?: number
   /** How the build asks for resized pictures, so the pages preload those copies. */
   imageResize?: string
 }
 
-export async function prerender({ distDir, siteUrl, apiBase, retryDelayMs, imageResize }: PrerenderOptions) {
+export async function prerender({
+  distDir,
+  siteUrl,
+  apiBase,
+  communityBase,
+  retryDelayMs,
+  imageResize,
+}: PrerenderOptions) {
   const template = await readFile(path.join(distDir, "200.html"), "utf8").catch(() => {
     throw new Error(`${distDir} has no 200.html. Run the Wiki build first.`)
   })
@@ -432,11 +477,15 @@ export async function prerender({ distDir, siteUrl, apiBase, retryDelayMs, image
   // Everything is prepared before anything is touched, so a failing API leaves the previous pages online.
   const catalogs: LocaleCatalog[] = []
   const builds: BuildCache = new Map()
+  const passVideos = await readPassVideos(communityBase, retryDelayMs ?? 1000)
   const notes: NotesCache = {}
   // One language after the other, so the API never answers more than one language's reads at a time.
   for (const { locale } of WIKI_LOCALES) {
     await loadPhrases(locale)
-    catalogs.push({ locale, catalog: await readPublishedCatalog(apiBase, retryDelayMs, locale, builds, notes) })
+    catalogs.push({
+      locale,
+      catalog: await readPublishedCatalog(apiBase, retryDelayMs, locale, builds, notes, passVideos),
+    })
   }
   const catalog = catalogs[0].catalog
   if (!catalog.heroes.length) throw new NothingPublished("The public API returned no published heroes.")
@@ -482,6 +531,7 @@ async function main() {
     distDir: path.join(appRoot, "dist"),
     siteUrl,
     apiBase,
+    communityBase: env.COMMUNITY_API_TARGET,
     imageResize: env.VITE_IMAGE_RESIZE,
   })
 

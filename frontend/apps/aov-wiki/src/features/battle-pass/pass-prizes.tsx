@@ -11,14 +11,23 @@ import "./pass-prizes.css"
 
 type OpenSkin = (skin: SkinEntry, row: readonly SkinEntry[]) => void
 
-/** A level as the pass draws it: a small gold tag, the word over the number. */
-export function LevelTag({ level, className }: { level: number; className?: string }) {
-  const text = useWikiText()
+/** A small dark tag with cut corners, a word over a number: the level that gives a prize, or the pass that gave it. */
+function NumberTag({ word, number, className }: { word: string; number: number; className?: string }) {
   return (
     <span className={className ? `wiki-pass-level ${className}` : "wiki-pass-level"}>
-      <small>{text("Cấp", "Lv")}</small> <strong>{level}</strong>
+      <small>{word}</small> <strong>{number}</strong>
     </span>
   )
+}
+
+/** The level of the pass that gives a prize. */
+export function LevelTag({ level, className }: { level: number; className?: string }) {
+  return <NumberTag word={useWikiText()("Cấp", "Lv")} number={level} className={className} />
+}
+
+/** The earlier pass that gave a skin first. */
+export function PassNumberTag({ pass, className }: { pass: number; className?: string }) {
+  return <NumberTag word={useWikiText()("SSM", "Pass")} number={pass} className={className} />
 }
 
 /** The Wiki skins among some prizes, for the skin viewer to step through. */

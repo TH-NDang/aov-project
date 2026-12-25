@@ -1,6 +1,9 @@
 import { localeText } from "@aov/ui/lib/locale-text"
 import { useSyncExternalStore } from "react"
 import { createAccountPreference } from "@aov/ui/lib/account-preference"
+import { dateFormat } from "@aov/ui/lib/date-format"
+
+export { dateFormat, usableLocale } from "@aov/ui/lib/date-format"
 
 /** The zones offered in settings. A value outside this list stays selectable where it is already stored. */
 export const COMMON_TIME_ZONES: readonly { value: string; vi: string; en: string }[] = [
@@ -68,21 +71,6 @@ export function browserTimeZone() {
 }
 
 const formatters = new Map<string, Intl.DateTimeFormat>()
-
-export function usableLocale(locale: string) {
-  try {
-    return Intl.getCanonicalLocales(locale)[0] ?? "vi-VN"
-  } catch {
-    return "vi-VN"
-  }
-}
-
-/**
- * How dates are written in a language. Thai counts Buddhist years unless told otherwise (2026 is 2569), while names in
- * the same text, such as "APL 2026", keep the common year, so dates keep it too.
- */
-export const dateFormat = (locale: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat(usableLocale(locale), { calendar: "gregory", ...options })
 
 function formatter(locale: string, options: Intl.DateTimeFormatOptions) {
   const key = `${locale}|${JSON.stringify(options)}`
