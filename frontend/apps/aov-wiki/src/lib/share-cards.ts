@@ -6,11 +6,22 @@
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { itemReaderContent } from "@aov/ui/lib/item-description"
 import { localeText } from "@aov/ui/lib/locale-text"
+import { productName } from "@aov/ui/lib/product-names"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import { WAREHOUSE_TABS } from "./wiki-catalog.ts"
+import { WIKI_LOGO } from "./wiki-logo.ts"
 
 /** The 1.91:1 that every app shows as a large card. */
 export const SHARE_CARD = { width: 1200, height: 630, type: "image/jpeg" } as const
+
+/**
+ * The site's own card, for pages without a picture of their own, in Vietnamese and in English: its words are part of
+ * the picture. `pnpm build` draws both from the site's name and logo (scripts/site-cards.mts).
+ */
+export const SITE_CARD_FILES = ["/images/og-default.jpg", "/images/og-default-en.jpg"] as const
+
+/** What every drawn card shows of the site. It is part of each card's stamp, so a new name or logo renews them all. */
+const CARD_BRAND = [productName("wiki"), WIKI_LOGO.large]
 
 /** Where an armory entry's picture is drawn: `/share/entry/items/vi/kiem-truy-hon.jpg?v=…`. */
 export const ENTRY_CARD_PATH = "/share/entry"
@@ -118,7 +129,10 @@ export function cardStamp(value: unknown) {
   return hash.toString(36)
 }
 
+/** The stamp of an entry's card: what it shows of the entry and of the site. */
+export const entryCardStamp = (card: EntryCard) => cardStamp([card, CARD_BRAND])
+
 /** The address of an entry's card, for a language named by the prefix of its addresses (`vi`). */
 export function entryCardPath(card: EntryCard, prefix: string) {
-  return `${ENTRY_CARD_PATH}/${card.tab}/${prefix}/${encodeURIComponent(card.code)}.jpg?v=${cardStamp(card)}`
+  return `${ENTRY_CARD_PATH}/${card.tab}/${prefix}/${encodeURIComponent(card.code)}.jpg?v=${entryCardStamp(card)}`
 }

@@ -14,7 +14,8 @@ import {
 import { BUILD_KEYS, buildPath, isEmptyBuild, readBuildQuery } from "../../src/lib/build-address.ts"
 import { buildHeroOf } from "../../src/lib/hero-forms.ts"
 import { describePage } from "../../src/lib/seo/static-pages.ts"
-import { cardStamp, ENTRY_CARD_PATH, entryCard, entryCardPath, isEntryTab } from "../../src/lib/share-cards.ts"
+import { ENTRY_CARD_PATH, entryCard, entryCardPath, entryCardStamp, isEntryTab } from "../../src/lib/share-cards.ts"
+import { WIKI_LOGO } from "../../src/lib/wiki-logo.ts"
 import {
   BUILDER_TAB,
   readSharedLineup,
@@ -68,15 +69,15 @@ interface Card {
 export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, picture }: ShareServerOptions) {
   const cards = new Recent<Card>(KEPT_CARDS)
   const drawing = new Map<string, Promise<Card>>()
-  let mark: Promise<Image | null> | undefined
-  /** The Wiki's mark, a file of the site it serves; a card is drawn without it as well. */
-  const readMark = () =>
-    (mark ??= readFile(path.join(siteDir, "aov-mark.svg"))
+  let logo: Promise<Image | null> | undefined
+  /** The Wiki's logo, the file of the site it serves that the header shows; a card is drawn without it as well. */
+  const readLogo = () =>
+    (logo ??= readFile(path.join(siteDir, WIKI_LOGO.large))
       .then(loadImage)
       .catch(() => null))
 
   /** The card kept under its address, or the one being drawn; null when too many are being drawn already. */
-  function cardOf(key: string, draw: (picture: PictureReader, mark: Image | null) => Promise<Buffer>) {
+  function cardOf(key: string, draw: (picture: PictureReader, logo: Image | null) => Promise<Buffer>) {
     const held = cards.get(key)
     if (held) return Promise.resolve(held)
     const started = drawing.get(key)
@@ -88,7 +89,7 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, pictur
       if (!found) whole = false
       return found
     }
-    const next = readMark()
+    const next = readLogo()
       .then((own) => draw(pictureOrGap, own))
       .then((image) => {
         const card = { image, whole }
@@ -158,7 +159,7 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, pictur
     const drawn = await cardOf(entryCardPath(card, prefix!), (pictures, own) => drawEntry(card, pictures, own))
     if (!drawn) return end(response, 503, { "retry-after": "5" })
     // The page names the card it was written with; a page newer than the catalog here gets no card to keep.
-    sendCard(response, drawn, url.searchParams.get("v") === cardStamp(card))
+    sendCard(response, drawn, url.searchParams.get("v") === entryCardStamp(card))
   }
 
   /** The page as Caddy looks for it: its own file, else the one for addresses without a file. */
