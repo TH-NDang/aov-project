@@ -73,6 +73,19 @@ public final class CatalogSnapshotScenarios {
                 List.of(removal)));
     }
 
+    static void aRemovalWithoutAPatchHidesTheUnplacedSnapshotUntilALaterChange() {
+        var unplaced = snapshot(1, OWNER, null, 1, RevisionState.PUBLISHED, CatalogCause.DATA_BASELINE);
+        var other = snapshot(2, OTHER_OWNER, null, 1, RevisionState.PUBLISHED, CatalogCause.DATA_BASELINE);
+        var returned = snapshot(3, OWNER, SECOND_PATCH, 2, RevisionState.PUBLISHED, CatalogCause.GAME_PATCH);
+        var removal = new Change(OWNER, null, true);
+
+        equal(List.of(other), CatalogSnapshots.carriedForward(List.of(unplaced, other), Set.of(FIRST_PATCH),
+                Set.of(FIRST_PATCH), List.of(removal), CatalogSnapshotScenarios::ordinal, true));
+        equal(List.of(unplaced, returned), CatalogSnapshots.carriedForward(List.of(unplaced, returned),
+                Set.of(SECOND_PATCH), Set.of(FIRST_PATCH, SECOND_PATCH),
+                List.of(removal, new Change(OWNER, SECOND_PATCH, false)), CatalogSnapshotScenarios::ordinal, true));
+    }
+
     static void newerSnapshotsAndLaterChangesRestoreVisibility() {
         var old = snapshot(1, OWNER, FIRST_PATCH, 1, RevisionState.PUBLISHED, CatalogCause.DATA_BASELINE);
         var newer = snapshot(2, OWNER, THIRD_PATCH, 2, RevisionState.PUBLISHED, CatalogCause.GAME_PATCH);

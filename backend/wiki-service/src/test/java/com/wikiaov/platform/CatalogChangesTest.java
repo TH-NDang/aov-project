@@ -52,6 +52,15 @@ class CatalogChangesTest {
     }
 
     @Test
+    void onlyARemovalAloneMayNameNoPatch() {
+        assertThat(CatalogChanges.undatedRemoval(undated(List.of(Kind.REMOVED)))).isTrue();
+        assertThat(CatalogChanges.undatedRemoval(record(null, List.of(Kind.REMOVED)))).isFalse();
+        assertThat(CatalogChanges.undatedRemoval(undated(List.of(Kind.REMOVED, Kind.NERF)))).isFalse();
+        assertThat(CatalogChanges.undatedRemoval(undated(List.of(Kind.ADDED)))).isFalse();
+        assertThat(CatalogChanges.undatedRemoval(undated(null))).isFalse();
+    }
+
+    @Test
     void evidenceIsOneShortSummaryPerLocaleAndAnHttpSource() {
         assertThat(CatalogChanges.evidenceProblem(evidence(List.of(), SOURCE)))
                 .isEqualTo("A localized change summary is required.");
@@ -64,6 +73,10 @@ class CatalogChangesTest {
 
     private static Record record(UUID fromRevisionId, List<Kind> kinds) {
         return new Record(PATCH, TARGET, fromRevisionId, kinds, SUMMARY, SOURCE);
+    }
+
+    private static Record undated(List<Kind> kinds) {
+        return new Record(null, TARGET, null, kinds, SUMMARY, SOURCE);
     }
 
     private static Record evidence(List<Summary> translations, String sourceUrl) {
