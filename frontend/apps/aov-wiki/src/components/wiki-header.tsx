@@ -24,6 +24,7 @@ import { useAddressSearch, useSearchShortcut } from "./search/search-entry-point
 import { WikiAccountMenu } from "./wiki-account"
 import { WikiUserMenu } from "./wiki-user-menu"
 import { useWikiAccountPreferences } from "../lib/wiki-auth"
+import { WIKI_LOGO } from "../lib/wiki-logo"
 import { useHeaderTitle } from "./wiki-header-title"
 
 type IconName = "chevron" | "check" | "chevronRight"
@@ -32,7 +33,7 @@ function Icon({ name, className }: { name: IconName; className?: string }) {
   return <WikiIcon name={name} className={cn("size-5 shrink-0", className)} />
 }
 
-const WIKI_LOGO_URL = "/images/mole-logo-v4-160.png"
+const WIKI_LOGO_URL = WIKI_LOGO.small
 const STREAM_URL = publicSiteUrl(import.meta.env.VITE_STREAM_URL, 5174, window.location.origin)
 
 type Section = {

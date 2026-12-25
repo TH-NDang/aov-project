@@ -184,13 +184,19 @@ export const NAV_GROUPS: NavGroup[] = [
       parted({
         title: "Ngôn ngữ",
         icon: "glossary",
-        description: "Bản dịch còn thiếu, thuật ngữ và tên gọi khác",
+        description: "Bản dịch còn thiếu, tên tướng theo khu vực và thuật ngữ",
         tabs: [
           {
             title: "Dịch",
             icon: "translations",
             to: "/translations",
             description: "Gõ bản dịch còn thiếu của tướng, trang bị, thuật ngữ",
+          },
+          {
+            title: "Tên tướng",
+            icon: "heroes",
+            to: "/hero-names",
+            description: "Tên ở Đài Loan, Thái Lan, Indonesia và tên gọi khác của từng tướng",
           },
           {
             title: "Thuật ngữ",

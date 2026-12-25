@@ -450,6 +450,18 @@ const PUBLIC_API: Record<string, unknown> = {
       totalElements: 1,
     },
   },
+  "/hero-names": {
+    region: "VN",
+    heroes: [
+      {
+        heroId: "hero-1",
+        names: [
+          { locale: "vi-VN", name: "Airi", aliases: ["Kiếm nữ"] },
+          { locale: "zh-TW", name: "愛里", aliases: [] },
+        ],
+      },
+    ],
+  },
   "/builds": {
     sources: [
       {
@@ -538,7 +550,10 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   await prerender({ distDir, siteUrl: SITE, apiBase: api.url })
 
   const hero = await readFile(path.join(distDir, "vi", "tuong", "airi", "index.html"), "utf8")
-  assert.match(hero, /<title>Airi Liên Quân: lên đồ, bảng ngọc, kỹ năng \| AthaHub Wiki<\/title>/)
+  assert.match(hero, /<title>Airi \(Kiếm nữ\) Liên Quân: lên đồ, bảng ngọc, kỹ năng \| AthaHub Wiki<\/title>/)
+  assert.ok(hero.includes('<p>Tên gọi khác: Kiếm nữ. Đài Loan: <span lang="zh-TW">愛里</span>.</p>'))
+  const english = await readFile(path.join(distDir, "en", "hero", "airi", "index.html"), "utf8")
+  assert.ok(english.includes('<p>Taiwan: <span lang="zh-TW">愛里</span>.</p>'))
   assert.match(hero, /property="og:image" content="https:\/\/cdn\.test\/airi\.jpg"/)
 
   const home = await readFile(path.join(distDir, "vi", "index.html"), "utf8")
@@ -556,9 +571,9 @@ test("prerendering writes each page, the sitemap and robots.txt from anonymous p
   assert.ok((await readFile(path.join(distDir, "robots.txt"), "utf8")).includes(`Sitemap: ${SITE}/sitemap.xml`))
 
   assert.ok(api.requests.every((url) => url.startsWith("/api/wiki/v1/") && !url.includes("/admin/")))
-  // Game modes and the slug index have no region or language variant, and their endpoints accept no scope; builds vary
-  // by market only.
-  const scoped = api.requests.filter((url) => !/^\/api\/wiki\/v1\/(game-modes|builds|slugs)\b/.test(url))
+  // Game modes and the slug index have no region or language variant, and their endpoints accept no scope; builds and
+  // the heroes' names vary by market only.
+  const scoped = api.requests.filter((url) => !/^\/api\/wiki\/v1\/(game-modes|builds|hero-names|slugs)\b/.test(url))
   assert.ok(scoped.every((url) => url.includes("region=VN") && /locale=(vi-VN|en-US)/.test(url)))
   assert.ok(scoped.some((url) => url.includes("locale=en-US")))
   assert.ok(api.requests.includes("/api/wiki/v1/game-modes"))

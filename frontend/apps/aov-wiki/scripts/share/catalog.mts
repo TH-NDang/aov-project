@@ -1,9 +1,10 @@
 /** What the share service knows of the game: the public catalog of one language, read again every few minutes. */
 import { wikiSlugLookup, type WikiLocale, type WikiSlugEntry, type WikiSlugLookup } from "@aov/ui/lib/wiki-routes"
+import type { SharedSkin } from "../../src/components/shared-skin.ts"
 import type { SharedGuide } from "../../src/features/modes/shared-lineup.ts"
 import type { SharedCatalog } from "../../src/features/warehouse/build/shared-build.ts"
 import type { HeroListItem } from "../../src/lib/hero-api.ts"
-import { apiReader, NotPublic, readPages, type Reader, type Slice } from "../public-api.mts"
+import { apiReader, NotPublic, readPages, readSkins, type Reader, type Slice } from "../public-api.mts"
 
 export interface ShareCatalog extends SharedCatalog {
   heroes: readonly HeroListItem[]
@@ -37,34 +38,57 @@ async function readCatalog(read: Reader): Promise<ShareCatalog> {
 }
 
 /**
- * The catalog of a language. The first caller waits for it; later ones get the one at hand, which is read again behind
- * them once it is old, and stays when that reading fails.
+ * What a language's readings give. The first caller waits for one; later ones get the one at hand, which is read again
+ * behind them once it is old, and stays when that reading fails.
  */
-export function shareCatalogs(apiBase: string, freshMs = FRESH_MS) {
-  const known = new Map<WikiLocale, { catalog: ShareCatalog; at: number }>()
-  const reading = new Map<WikiLocale, Promise<ShareCatalog>>()
+function renewed<T>(read: (locale: WikiLocale) => Promise<T>, freshMs: number, what: string) {
+  const known = new Map<WikiLocale, { value: T; at: number }>()
+  const reading = new Map<WikiLocale, Promise<T>>()
 
   function renew(locale: WikiLocale) {
     const started = reading.get(locale)
     if (started) return started
-    const next = readCatalog(apiReader(apiBase, RETRY_DELAY_MS, locale))
-      .then((catalog) => {
-        known.set(locale, { catalog, at: Date.now() })
-        return catalog
+    const next = read(locale)
+      .then((value) => {
+        known.set(locale, { value, at: Date.now() })
+        return value
       })
       .finally(() => reading.delete(locale))
     reading.set(locale, next)
     return next
   }
 
-  return async (locale: WikiLocale): Promise<ShareCatalog> => {
+  return async (locale: WikiLocale): Promise<T> => {
     const held = known.get(locale)
     if (!held) return renew(locale)
     if (Date.now() - held.at > freshMs)
-      renew(locale).catch((error: unknown) => console.error("The catalog could not be read again:", error))
-    return held.catalog
+      renew(locale).catch((error: unknown) => console.error(`${what} could not be read again:`, error))
+    return held.value
   }
 }
+
+/** The catalog of a language. */
+export const shareCatalogs = (apiBase: string, freshMs = FRESH_MS) =>
+  renewed((locale) => readCatalog(apiReader(apiBase, RETRY_DELAY_MS, locale)), freshMs, "The catalog")
+
+/**
+ * Every skin of a language by its key, with only what its preview tells. They are apart from the catalog, which builds
+ * and armory pages are described from, so that no one waits for the longest list of the Wiki but a link to a skin.
+ */
+export const shareSkins = (apiBase: string, freshMs = FRESH_MS) =>
+  renewed(
+    async (locale) => {
+      const skins = await readSkins<SharedSkin>(apiReader(apiBase, RETRY_DELAY_MS, locale))
+      return new Map(
+        skins.map(({ skinKey, name, heroName, badge, release, art, portrait }) => [
+          skinKey,
+          { skinKey, name, heroName, badge, release, art, portrait } satisfies SharedSkin,
+        ]),
+      )
+    },
+    freshMs,
+    "The skins",
+  )
 
 /**
  * The published guide of a mode with one (the auto-chess mode), read again every few minutes as the catalog is; null

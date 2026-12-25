@@ -119,6 +119,16 @@ a.gmp-way:focus-visible {
   outline: 2px solid var(--ring);
 }
 
+.gmp-list {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.gmp-list + .gmp-list {
+  margin-top: 1rem;
+}
+
 .gmp-cells {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { absoluteUrl, applyPageHead, headTags } from "../src/lib/seo/head-tags.ts"
+import { absoluteUrl, applyPageHead, headTags, structuredData } from "../src/lib/seo/head-tags.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
 import {
   clampDescription,
@@ -92,6 +92,25 @@ test("a hero with a published build is titled by what readers search for", () =>
   assert.equal(heroMeta({ ...hero, hasBuild: true, summary: "" }, "vi-VN").description.includes("lên đồ"), true)
 })
 
+test("a renamed hero is still found by the old name, and by the names of other markets", () => {
+  const otherNames = { known: ["Batman", "Dơi"], elsewhere: [{ locale: "zh-TW", market: "TW", name: "凱恩" }] }
+  const renamed = { ...hero, name: "Kaine", hasBuild: true, otherNames }
+  const meta = heroMeta(renamed, "vi-VN")
+  assert.equal(meta.title, "Kaine (Batman) Liên Quân: lên đồ, bảng ngọc, kỹ năng | AthaHub Wiki")
+  assert.match(meta.description, /^Kaine \(Batman\) — Ninja rồng: tướng/)
+  assert.equal(meta.breadcrumbs?.at(-1)?.name, "Kaine")
+
+  const page = JSON.parse(structuredData(meta, SITE)!)["@graph"].find(
+    (node: { "@type": string }) => node["@type"] === "WebPage",
+  )
+  assert.deepEqual(page.about, { "@type": "Thing", name: "Kaine", alternateName: ["Batman", "Dơi", "凱恩"] })
+
+  // A name of another market alone changes no title, and a form keeps its role in the brackets.
+  assert.match(heroMeta({ ...renamed, otherNames: { ...otherNames, known: [] } }, "vi-VN").title, /^Kaine Liên Quân/)
+  const form = { key: "mid", label: "Pháp sư", isDefault: false }
+  assert.match(heroMeta({ ...renamed, form }, "vi-VN").title, /^Kaine \(Pháp sư\) Liên Quân/)
+})
+
 test("a preview card names the site as the style guide writes it", () => {
   assert.equal(attribute(headTags(heroMeta(hero, "en-US"), SITE), "og:site_name"), "AthaHub Wiki")
 })
@@ -156,11 +175,10 @@ test("a page that shows another language's text stays out of the index", () => {
 
 test("library pages take their description from the address alone", () => {
   assert.equal(libraryPageMeta("/hero", "vi-VN")?.title, "Tướng Liên Quân Mobile | AthaHub Wiki")
-  assert.equal(libraryPageMeta("/skins", "vi-VN")?.path, "/skins")
   assert.equal(libraryPageMeta("/warehouse", "vi-VN")?.path, "/warehouse/items")
   assert.equal(libraryPageMeta("/warehouse/spells", "vi-VN")?.title, "Phụ trợ Liên Quân Mobile | AthaHub Wiki")
-  for (const detail of ["/hero/airi", "/warehouse/items/ao-choang", "/terms/giap", "/updates/2026-10-30", "/"])
-    assert.equal(libraryPageMeta(detail, "vi-VN"), null)
+  const described = ["/hero/airi", "/skins", "/warehouse/items/ao-choang", "/terms/giap", "/updates/2026-10-30", "/"]
+  for (const detail of described) assert.equal(libraryPageMeta(detail, "vi-VN"), null)
 })
 
 test("every section has its own title and description in both languages", () => {

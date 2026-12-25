@@ -133,7 +133,7 @@ export function WikiSearch({
     }
     const target = option.to ?? option.entry?.to
     if (!target) return
-    void navigate(target, { replace, state: option.to ? undefined : option.entry?.state })
+    void navigate(target, { replace })
     // A section offered when nothing was found is no search worth remembering.
     finish(!!option.entry)
   }

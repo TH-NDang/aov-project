@@ -1,6 +1,9 @@
 /**
- * What the site and its apps call themselves. A name is written the same in every language; only the words after it (what
- * the app is for, and the game's name) are written per language, because the game goes by another name in each market.
+/**
+ * What the site and its apps call themselves. The header's wordmark, the pictures drawn for shared links and the site's
+ * own link card all read these, so a new name is one change here. A name is written the same in every language; only the
+ * line after it (what the app is for, with the game's name) is written per language, because the game goes by another
+ * name in each market.
  *
  * The keys are the apps' code names, which folders, addresses and OAuth clients keep: `stream` is the app readers know
  * as Live.

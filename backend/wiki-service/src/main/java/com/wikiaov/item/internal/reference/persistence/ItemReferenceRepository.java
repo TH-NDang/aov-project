@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -27,23 +28,25 @@ public interface ItemReferenceRepository extends Repository<ItemRevision, UUID>,
 
         var lifecycle = new HashMap<UUID, Lifecycle>();
         for (var fact : findLifecycle(context.rulesetId())) {
-            long ordinal = ordinals.getOrDefault(fact.getPatchVariantId(), Long.MAX_VALUE);
-            if (ordinal > context.rulesetOrdinal()
+            if (ordinal(fact, ordinals) > context.rulesetOrdinal()
                     || !fact.getKinds().contains(Kind.ADDED) && !fact.getKinds().contains(Kind.REMOVED)) {
                 continue;
             }
 
             lifecycle.merge(fact.getOwnerId(), fact,
-                    (first, second) -> ordinals.get(first.getPatchVariantId()) >= ordinals
-                            .get(second.getPatchVariantId())
-                                    ? first
-                                    : second);
+                    (first, second) -> ordinal(first, ordinals) >= ordinal(second, ordinals) ? first : second);
         }
 
         return rows.stream().filter(row -> {
             var fact = lifecycle.get(row.id());
             return fact == null || !fact.getKinds().contains(Kind.REMOVED);
         }).toList();
+    }
+
+    /** Where a fact stands in its ruleset; a removal without a patch comes before every patch (ADR-083). */
+    private static long ordinal(Lifecycle fact, Map<UUID, Long> ordinals) {
+        UUID patch = fact.getPatchVariantId();
+        return patch == null ? 0 : ordinals.getOrDefault(patch, Long.MAX_VALUE);
     }
 
     @Query("""
@@ -55,6 +58,7 @@ public interface ItemReferenceRepository extends Repository<ItemRevision, UUID>,
     interface Lifecycle {
         UUID getOwnerId();
 
+        @Nullable
         UUID getPatchVariantId();
 
         List<Kind> getKinds();

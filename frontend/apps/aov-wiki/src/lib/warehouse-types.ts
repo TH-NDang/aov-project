@@ -79,8 +79,11 @@ export interface WarehouseEntry<C extends WarehouseContent = WarehouseContent> {
   }
   content: C
   media?: Record<string, HeroMedia>
-  /** The patch that took the entry out of the game (ADR-065); absent for everything still in it. */
-  removedIn?: { patchVariantId: string; patchCode: string | null }
+  /**
+   * The patch that took the entry out of the game (ADR-065), or what is known of a removal older than every patch on
+   * record (ADR-083); absent for everything still in the game.
+   */
+  removedIn?: { patchCode: string | null; summary?: string | null }
   /** What the version on screen did to the entry, set by the page that reads that version's changes. */
   changeKinds?: CatalogBadgeKind[]
 }

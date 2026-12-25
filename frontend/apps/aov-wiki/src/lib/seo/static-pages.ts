@@ -1,5 +1,6 @@
 import { formLabelRole, formerFormKeys, heroFormPath } from "../hero-forms.ts"
 import type { HeroRole } from "../hero-classifications.ts"
+import type { OtherHeroNames } from "../hero-names.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { buildPath } from "../build-address.ts"
 import { absoluteUrl, headTags } from "./head-tags.ts"
@@ -178,6 +179,19 @@ const paragraph = (text: string | null | undefined) => (text ? `<p>${escapeHtml(
 /** A linked name with what follows it in a list, when there is something. */
 const described = (label: string, text: string | null | undefined) => (text ? `${label}: ${escapeHtml(text)}` : label)
 
+/** What else a hero is called, each name in a market's own language marked as such. */
+function otherNamesLine(names: OtherHeroNames | undefined, locale: string) {
+  if (!names) return ""
+  const known = names.known.length
+    ? [`${localeText(locale)("Tên gọi khác", "Also called")}: ${escapeHtml(names.known.join(", "))}`]
+    : []
+  const elsewhere = names.elsewhere.map(
+    (other) =>
+      `${escapeHtml(marketName(other.market, locale))}: <span lang="${escapeHtml(other.locale)}">${escapeHtml(other.name)}</span>`,
+  )
+  return `<p>${[...known, ...elsewhere].join(". ")}.</p>`
+}
+
 /**
  * The page's picture for readers without JavaScript. It is lazy: with JavaScript the static page stays hidden until the
  * app replaces it, and a hidden lazy picture is never fetched, so the full-size file does not compete with the copy the
@@ -323,6 +337,7 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       [
         picture(meta.image),
         paragraph(hero.title),
+        otherNamesLine(hero.otherNames, locale),
         paragraph(plainText(hero.summary)),
         roles.length ? paragraph(`${t("Vai trò", "Roles")}: ${roles.join(", ")}`) : "",
         positions.length ? paragraph(`${t("Vị trí", "Positions")}: ${positions.join(", ")}`) : "",

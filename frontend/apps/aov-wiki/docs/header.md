@@ -73,7 +73,7 @@ Chủ dự án (12/12/2026): các ô tìm riêng trong từng trang là thừa; 
   Trang phục là ô ảnh dọc, lọc nhanh là chip, còn lại là hàng có ảnh, tên (phần khớp tô vàng) và một ghi chú ngắn (vị trí
   của tướng, chiêu nào của tướng nào, giá vàng, màu ngọc, ngày của bản cập nhật); khớp trong nội dung thì ghi chú là đoạn chứa chữ đã gõ. Phụ trợ đã
   gỡ có nhãn "Đã gỡ".
-- Chọn một trang phục thì Trang phục mở với tướng của nó và mở luôn trang phục đó; chọn tướng, trang bị, chế độ… thì mở
+- Chọn một trang phục thì Trang phục mở với tướng của nó và mở luôn trang phục đó (`?hero=…&skin=…`); chọn tướng, trang bị, chế độ… thì mở
   trang của mục.
 - Chưa gõ thì bảng gợi ý có ảnh mở ngay (`WikiSearchStart`): "Tìm gần đây" (6 từ khóa đã chọn kết quả gần nhất, lưu trong
   trình duyệt bởi `recent-searches.ts`, có nút Xóa), "Xem gần đây" (mặt các tướng mở gần nhất), "Thay đổi ở bản này",

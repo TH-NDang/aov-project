@@ -9,9 +9,11 @@ import type { ModeCard } from "../../lib/mode-cards"
 import type { HeroGlyphName } from "../hero-glyph"
 import type { WikiIconName } from "../wiki-icon"
 import type { HeroListItem } from "../../lib/hero-api"
+import type { HeroNameIndex } from "../../lib/hero-names"
 import { HERO_POSITIONS, HERO_ROLES } from "../../lib/hero-classifications"
 import { libraryHeroes } from "../../lib/hero-forms"
 import { buildPath } from "../../lib/build-address"
+import { skinPath } from "../../lib/skin-address"
 import { inWikiGlossary } from "../../lib/wiki-references"
 import { plainText } from "../../lib/seo/page-meta"
 import { prepareSearchable, type PreparedSearchable } from "../../lib/site-search"
@@ -104,8 +106,6 @@ export interface SearchEntry {
   name: string
   /** The internal path it opens, as `href` gives it. */
   to: string
-  /** History state the page read, such as the skin the skins page opens at once. */
-  state?: Record<string, string>
   search: PreparedSearchable
   /** Among results that match as well, a lower order comes first. */
   order: number
@@ -134,6 +134,8 @@ export interface SearchSources {
   locale: string
   href: (path: string) => string
   heroes?: readonly HeroListItem[]
+  /** What each hero is called in every language, so a hero is found by the name another market gives it. */
+  names?: HeroNameIndex
   references?: RichTextSettings
   /** Every skin and every skill, by hero (03, hero search index). */
   index?: HeroSearchIndex
@@ -186,7 +188,16 @@ function referenceAliases(references: RichTextSettings | undefined, locale: stri
   return aliases
 }
 
-function heroEntries({ heroes = [], href, locale }: SearchSources, aliases: Map<string, string[]>): SearchEntry[] {
+/** Every name of each hero, by its id. */
+const heroNames = (index: HeroNameIndex | undefined) =>
+  new Map(index?.heroes.map(({ heroId, names }) => [heroId, names.flatMap(({ name, aliases }) => [name, ...aliases])]))
+
+function heroEntries(
+  { heroes = [], names: index, href, locale }: SearchSources,
+  aliases: Map<string, string[]>,
+): SearchEntry[] {
+  const named = heroNames(index)
+  const otherNames = (id: string) => [...(aliases.get(`hero:${id}`) ?? []), ...(named.get(id) ?? [])]
   const t = localeText(locale)
   const english = isEnglishLocale(locale)
   const holders = new Map(heroes.map((hero) => [hero.id, hero]))
@@ -202,8 +213,8 @@ function heroEntries({ heroes = [], href, locale }: SearchSources, aliases: Map<
       name: hero.name,
       to: href(hero.path ?? `/hero/${hero.code}`),
       search: prepareSearchable({
-        names: [hero.name, hero.code, ...(hero.formerCodes ?? []), ...(aliases.get(`hero:${hero.id}`) ?? [])],
-        related: holder ? [holder.name, holder.code, ...(aliases.get(`hero:${holder.id}`) ?? [])] : [],
+        names: [hero.name, hero.code, ...(hero.formerCodes ?? []), ...otherNames(hero.id)],
+        related: holder ? [holder.name, holder.code, ...otherNames(holder.id)] : [],
       }),
       order: 0,
       picture: { type: "image", src: hero.head?.currentVersion?.url, shape: "round" },
@@ -232,8 +243,7 @@ function skinEntries({ index, href }: SearchSources): SearchEntry[] {
         kind: "skin",
         name: skin.name,
         // The skins page opens the skin at once, among the skins of its hero.
-        to: href(`/skins?hero=${encodeURIComponent(hero.code)}`),
-        state: { openSkin: `${hero.id}:${skin.key}` },
+        to: href(skinPath(skin.key, hero.code)),
         search: prepareSearchable({
           names: [skin.name, skin.key],
           related: [hero.name, `${hero.name} ${skin.name}`, hero.code],

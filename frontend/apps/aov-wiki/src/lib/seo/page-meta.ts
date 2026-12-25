@@ -2,7 +2,7 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../hero-classifications.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { BUILD_TAB, buildPath } from "../build-address.ts"
-import { GAME_LOCAL_NAMES, productName } from "@aov/ui/lib/product-names"
+import { GAME_LOCAL_NAMES, PRODUCT_ABOUT, productName } from "@aov/ui/lib/product-names"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import {
   SET_SEGMENT,
@@ -13,7 +13,9 @@ import {
   type SettingsTopic,
 } from "../game-settings/settings-topics.ts"
 import { isWikiLocale, wikiPrefix } from "@aov/ui/lib/wiki-routes"
-import { entryCard, entryCardPath, SHARE_CARD, type EntryCardSource } from "../share-cards.ts"
+import { everyOtherName, type OtherHeroNames } from "../hero-names.ts"
+import { entryCard, entryCardPath, SHARE_CARD, SITE_CARD_FILES, type EntryCardSource } from "../share-cards.ts"
+import { WIKI_LOGO } from "../wiki-logo.ts"
 
 export const SITE_NAME = productName("wiki")
 const DESCRIPTION_LENGTH = 160
@@ -56,6 +58,8 @@ export interface PageMeta {
   breadcrumbs?: readonly Crumb[]
   /** When an article went live, as a date or timestamp: patch notes are read by their date. */
   published?: string | null
+  /** What the page is about, when it goes by other names too: a hero's former name, or its name in another market. */
+  about?: { name: string; alternateNames: readonly string[] }
 }
 
 export interface Crumb {
@@ -87,6 +91,8 @@ export interface HeroMetaSource {
   hasBuild?: boolean
   /** The language the hero's profile was found in (`actualLocale`). */
   contentLocale?: string
+  /** What else the hero is called, in the page's language and in other markets (ADR-082). */
+  otherNames?: OtherHeroNames
 }
 
 export interface TranslationLike {
@@ -148,29 +154,28 @@ const sectionCrumb = (key: SectionKey, locale: string): Crumb => ({
 
 const crumbs = (locale: string, ...rest: Crumb[]) => [homeCrumb(locale), ...rest]
 
+/** What the site is, as its home page and its own card say it. */
+const siteTitle = (locale: string) => `${SITE_NAME} — ${pick(locale, ...PRODUCT_ABOUT.wiki)}`
+
 /** The wide card for pages without art of their own: link previews crop to about 1.91:1. */
 export const DEFAULT_IMAGE: PageImage = {
-  url: "/images/og-default.jpg",
-  width: 1200,
-  height: 630,
-  type: "image/jpeg",
-  alt: `${SITE_NAME} — Cẩm nang Liên Quân Mobile`,
+  url: SITE_CARD_FILES[0],
+  ...SHARE_CARD,
+  alt: siteTitle("vi-VN"),
 }
 
-const ENGLISH_DEFAULT_IMAGE_URL = "/images/og-default-en.jpg"
-
 /** Whether a picture is the site's own card rather than one of the page. */
-export const isDefaultImage = (url: string) => url === DEFAULT_IMAGE.url || url === ENGLISH_DEFAULT_IMAGE_URL
+export const isDefaultImage = (url: string) => (SITE_CARD_FILES as readonly string[]).includes(url)
 
 /** The wide card in the page's language: its words are part of the picture. */
 const defaultImage = (locale: string): PageImage => ({
   ...DEFAULT_IMAGE,
-  url: pick(locale, DEFAULT_IMAGE.url, ENGLISH_DEFAULT_IMAGE_URL),
-  alt: pick(locale, DEFAULT_IMAGE.alt!, `${SITE_NAME} — Arena of Valor handbook`),
+  url: pick(locale, ...SITE_CARD_FILES),
+  alt: siteTitle(locale),
 })
 
-/** The square mark, for structured data that asks for a logo. */
-export const LOGO_IMAGE = "/images/mole-logo-v4.png"
+/** The square logo, for structured data that asks for one. */
+export const LOGO_IMAGE = WIKI_LOGO.large
 
 export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]; description: [string, string] }> = {
   map: {
@@ -321,7 +326,7 @@ export function clampDescription(value: string, limit = DESCRIPTION_LENGTH) {
   return `${(lastSpace > limit / 2 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.–—-]+$/u, "")}…`
 }
 
-const pageImage = (media: MediaLike | null | undefined, alt: string): PageImage | undefined => {
+export const pageImage = (media: MediaLike | null | undefined, alt: string): PageImage | undefined => {
   const version = media?.currentVersion
   return version
     ? { url: version.url, width: version.width, height: version.height, type: version.mimeType, alt }
@@ -343,7 +348,7 @@ export function sectionMeta(key: SectionKey, locale: string): PageMeta {
 }
 
 export function homeMeta(locale: string): PageMeta {
-  const heading = pick(locale, `${SITE_NAME} — Cẩm nang Liên Quân Mobile`, `${SITE_NAME} — Arena of Valor handbook`)
+  const heading = siteTitle(locale)
   return {
     title: heading,
     heading,
@@ -396,12 +401,14 @@ export function notFoundMeta(locale: string, path: string, section?: SectionKey)
   }
 }
 
-/** The library pages whose description does not depend on loaded data; pages about one thing describe themselves. */
+/**
+ * The library pages whose description does not depend on loaded data; pages about one thing describe themselves, and so
+ * does the skin library, for the skin open over it.
+ */
 export function libraryPageMeta(pathname: string, locale: string): PageMeta | null {
   const segments = pathname.split("/").filter(Boolean)
   const [root, tab, entry] = segments
   if (root === "hero" && !tab) return sectionMeta("heroes", locale)
-  if (root === "skins") return sectionMeta("skins", locale)
   if (root === "updates" && !tab) return sectionMeta("updates", locale)
   if (root === "updates" && tab === TEST_SERVER_PAGE) return testServerMeta(locale)
   if (root === "terms" && !tab) return sectionMeta("terms", locale)
@@ -436,7 +443,11 @@ export const heroPositionLabels = (positions: readonly string[] | undefined, loc
 export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
   const form = hero.form && !hero.form.isDefault ? hero.form : undefined
   const named = form ? `${hero.name} (${form.label})` : hero.name
-  const heading = hero.title ? `${named} — ${hero.title}` : named
+  // The best known other name stands beside the name: readers still search "Batman" for the hero renamed Kaine.
+  const known = form ? undefined : hero.otherNames?.known[0]
+  const called = known ? `${named} (${known})` : named
+  const heading = hero.title ? `${called} — ${hero.title}` : called
+  const alternateNames = everyOtherName(hero.otherNames)
   const contents = hero.hasBuild
     ? pick(locale, "lên đồ, bảng ngọc, kỹ năng", "build, arcana and abilities")
     : pick(locale, "kỹ năng, trang phục", "abilities and skins")
@@ -463,7 +474,7 @@ export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
     ? `/hero/${encodeURIComponent(hero.code)}/${encodeURIComponent(form.key)}`
     : `/hero/${encodeURIComponent(hero.code)}`
   return {
-    title: titled(pick(locale, `${named} ${GAME.short[0]}: ${contents}`, `${named} — ${GAME.short[1]} ${contents}`)),
+    title: titled(pick(locale, `${called} ${GAME.short[0]}: ${contents}`, `${called} — ${GAME.short[1]} ${contents}`)),
     heading,
     description: clampDescription(`${identity} ${details}`),
     path,
@@ -472,6 +483,7 @@ export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
     type: "article",
     image: pageImage(hero.media?.SPLASH ?? hero.media?.PORTRAIT ?? hero.media?.HEAD, hero.name) ?? defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb("heroes", locale), { name: named, path }),
+    about: alternateNames.length ? { name: hero.name, alternateNames } : undefined,
   }
 }
 

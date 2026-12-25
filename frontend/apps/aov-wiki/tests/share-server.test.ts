@@ -8,15 +8,16 @@ import { test, type TestContext } from "node:test"
 import { fileURLToPath } from "node:url"
 import { loadImage } from "@napi-rs/canvas"
 import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
-import { shareCatalogs, type ShareCatalog } from "../scripts/share/catalog.mts"
+import { shareCatalogs, shareSkins, type ShareCatalog } from "../scripts/share/catalog.mts"
 import { registerFonts } from "../scripts/share/canvas.mts"
 import { pictureReader } from "../scripts/share/pictures.mts"
 import { Recent } from "../scripts/share/recent.mts"
 import { createShareServer, type ShareServerOptions } from "../scripts/share/server.mts"
+import { skinMeta, type SharedSkin } from "../src/components/shared-skin.ts"
 import { readSharedLineup, sharedLineupMeta, type SharedGuide } from "../src/features/modes/shared-lineup.ts"
 import { readSharedBuild, sharedBuildMeta } from "../src/features/warehouse/build/shared-build.ts"
 import { readBuildQuery } from "../src/lib/build-address.ts"
-import { cardStamp, entryCard, entryCardPath } from "../src/lib/share-cards.ts"
+import { entryCard, entryCardPath, entryCardStamp } from "../src/lib/share-cards.ts"
 
 const SITE = "https://wiki.example.test"
 const TEMPLATE = `<!doctype html>
@@ -101,6 +102,19 @@ const guide: SharedGuide = {
   },
 }
 
+const skin: SharedSkin = {
+  skinKey: "tulen-hoa-than-long-toc-1",
+  name: "Hỏa thần <long tộc>",
+  heroName: "Tulen",
+  badge: { code: "ss", name: "Bậc SS", actualLocale: "vi-VN" },
+  release: { releasedOn: "2021-05-01", datePrecision: "MONTH" },
+  art: media("https://img.test/tulen.jpg", 1386, 852),
+  portrait: media("https://img.test/tulen-portrait.jpg", 278, 436),
+}
+function media(url: string, width: number, height: number) {
+  return { assetId: url, semanticType: "HERO_SKIN_ART", currentVersion: { versionId: url, width, height, url } }
+}
+
 const FULL = "items=giay,,kiem&set=a,b,c,d,e&slots=xanh*10,do*4&spell=toc-bien"
 /** A 1×1 PNG, standing for any picture of the catalog. */
 const TEMPLATE_PICTURE =
@@ -114,6 +128,7 @@ async function serve(t: TestContext, options: Partial<ShareServerOptions> = {}) 
     siteDir,
     siteUrl: SITE,
     catalogOf: () => Promise.resolve(catalog),
+    skinsOf: () => Promise.resolve(new Map([[skin.skinKey, skin]])),
     guideOf: (code) => Promise.resolve(code === guide.modeCode ? guide : null),
     picture: () => Promise.resolve(null),
     ...options,
@@ -330,7 +345,7 @@ test("an armory entry's picture is kept a day only when the page names the curre
   assert.deepEqual([picture.width, picture.height], [1200, 630])
   assert.deepEqual(asked, ["https://img.test/kiem.png"])
   assert.equal((await get("/share/entry/items/vi/kiem.jpg?v=old")).headers.get("cache-control"), "no-store")
-  assert.equal(cardStamp(card), entryCardPath(card, "vi").split("v=")[1])
+  assert.equal(entryCardStamp(card), entryCardPath(card, "vi").split("v=")[1])
   for (const address of [
     "/share/entry/items/vi/la.jpg",
     "/share/entry/heroes/vi/kiem.jpg",
@@ -383,6 +398,52 @@ test("the lineup builder with a lineup in its address is served describing it, w
   ])
     assert.equal((await get(address)).status, 404, address)
   assert.equal(await (await get("/vi/che-do/co-lien-quan/builder?u=la")).text(), TEMPLATE)
+})
+
+test("a skin's preview names its hero, its tier once and its release, with its own picture", () => {
+  const meta = skinMeta(skin, "vi-VN")
+  assert.equal(meta.heading, "Hỏa thần <long tộc> — Tulen")
+  assert.equal(meta.description, "Bậc: SS. Ra mắt: Tháng 5/2021. Trang phục của Tulen trong Liên Quân Mobile.")
+  assert.equal(meta.image!.url, "https://img.test/tulen.jpg")
+  const bare = skinMeta({ ...skin, badge: undefined, release: null, art: undefined }, "en-US")
+  assert.equal(bare.description, "A skin of Tulen in Arena of Valor.")
+  assert.equal(bare.image!.url, "https://img.test/tulen-portrait.jpg")
+})
+
+test("the skin library with a skin in its address is served describing that skin", async (t) => {
+  const { get } = await serve(t)
+  const html = await (await get(`/vi/trang-phuc?hero=tulen&skin=${skin.skinKey}`)).text()
+  assert.equal(content(html, "og:title"), "Hỏa thần &lt;long tộc&gt; — Tulen")
+  assert.equal(content(html, "og:url"), `${SITE}/vi/trang-phuc?skin=${skin.skinKey}`)
+  assert.equal(content(html, "og:image"), "https://img.test/tulen.jpg")
+  assert.equal(content(html, "robots"), "noindex")
+  assert.match(
+    content(await (await get(`/en/skins?skin=${skin.skinKey}`)).text(), "og:description")!,
+    /A skin of Tulen/,
+  )
+})
+
+test("a skin nobody knows keeps the library's own preview, and the library alone is not served", async (t) => {
+  const { get } = await serve(t)
+  assert.equal(await (await get("/vi/trang-phuc?skin=la")).text(), TEMPLATE)
+  for (const address of ["/vi/trang-phuc", "/vi/trang-phuc?skin=", "/vi/trang-phuc?hero=tulen"])
+    assert.equal((await get(address)).status, 404, address)
+})
+
+test("every page of the skins is read, keeping only what a preview tells", async (t) => {
+  const asked: string[] = []
+  const api = createServer((request, response) => {
+    asked.push(request.url!)
+    const page = Number(new URL(request.url!, "http://api.test").searchParams.get("page"))
+    const items = [{ ...skin, skinKey: `skin-${page}`, heroId: "hero", markets: null }]
+    response.end(JSON.stringify({ page: { items, totalElements: 2 } }))
+  })
+  await new Promise<void>((resolve) => api.listen(0, "127.0.0.1", resolve))
+  t.after(() => new Promise((resolve) => api.close(resolve)))
+  const skins = await shareSkins(`http://127.0.0.1:${(api.address() as AddressInfo).port}`)("vi-VN")
+  assert.deepEqual([...skins.keys()], ["skin-0", "skin-1"])
+  assert.deepEqual(skins.get("skin-1"), { ...skin, skinKey: "skin-1" })
+  assert.equal(asked.length, 2)
 })
 
 test("the value unused for longest leaves first", () => {

@@ -12,6 +12,9 @@
   --drawer-muted: var(--hub-muted, var(--aov-muted));
   --drawer-line: var(--hub-border, var(--aov-line));
   --drawer-accent: var(--hub-accent, var(--aov-accent));
+  /* What the sheet's own content sets for itself, such as running to the edges, is not the page's. */
+  --public-bottom-body-padding: initial;
+  --public-bottom-body-surface: initial;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;

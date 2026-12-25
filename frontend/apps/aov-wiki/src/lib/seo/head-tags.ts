@@ -39,7 +39,8 @@ function named(name: string, content: string): HeadTag {
 
 /**
  * Schema.org data for search results: the site and its publisher on the home page, the breadcrumb trail on every page
- * below it, and the date of an article that has one. Nothing for a page that must not be indexed.
+ * below it, the other names of what a page is about, and the date of an article that has one. Nothing for a page that
+ * must not be indexed.
  */
 export function structuredData(meta: PageMeta, siteUrl: string | null) {
   if (!siteUrl || meta.noindex) return null
@@ -77,6 +78,15 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
         name: crumb.name,
         item: `${siteUrl}${crumb.path}`,
       })),
+    })
+  if (meta.about)
+    graph.push({
+      "@type": "WebPage",
+      "@id": canonical,
+      url: canonical,
+      name: meta.heading,
+      inLanguage: meta.locale,
+      about: { "@type": "Thing", name: meta.about.name, alternateName: meta.about.alternateNames },
     })
   if (meta.type === "article" && meta.published) {
     const image = meta.image && absoluteUrl(meta.image.url, siteUrl)

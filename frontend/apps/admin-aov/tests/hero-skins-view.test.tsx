@@ -636,6 +636,37 @@ test("a skin marked as having almost no effects says so and keeps the game's lin
   }
 })
 
+test("a line the Wiki translated keeps the game's words, and clearing the box makes the lines the game's own", async () => {
+  const ui = await view()
+  const form = () => ui.document.querySelector('form[aria-label="Hiệu ứng trong game"]')!
+  const translated = () => form().querySelectorAll('[role="checkbox"]')[2]!
+  const lines = [
+    { kind: "LOOK", text: "Thần binh xuất thế" },
+    { kind: "SKILL", text: "Hiệu ứng chiêu thức hoa lệ" },
+  ]
+  const savedLines = () => (ui.saves.at(-1)?.body as { lines: unknown } | undefined)?.lines
+  try {
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Thần binh xuất thế"))
+    await ui.click(ui.button("Chỉnh sửa hiệu ứng trong game"))
+    assert.equal(ui.document.querySelector('input[aria-label="Chữ gốc dòng 1"]'), null)
+    await ui.click(translated())
+    await ui.type(ui.document.querySelector<HTMLInputElement>('input[aria-label="Chữ gốc dòng 1"]')!, " 神兵出世 ")
+    await ui.click(ui.button("Lưu"))
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Tự dịch, có thể sai."))
+    assert.deepEqual(savedLines(), [{ ...lines[0], translatedFrom: "神兵出世" }, lines[1]])
+    assert.ok(ui.document.body.textContent?.includes("神兵出世"))
+
+    await ui.click(ui.button("Chỉnh sửa hiệu ứng trong game"))
+    assert.equal(ui.document.querySelector<HTMLInputElement>('input[aria-label="Chữ gốc dòng 1"]')!.value, "神兵出世")
+    await ui.click(translated())
+    await ui.click(ui.button("Lưu"))
+    await ui.waitFor(() => !ui.document.body.textContent?.includes("Tự dịch, có thể sai."))
+    assert.deepEqual(savedLines(), lines)
+  } finally {
+    await ui.close()
+  }
+})
+
 test("a skin the game shows without a panel is saved with no lines and reads apart from one not recorded", async () => {
   const ui = await view({ url: "/hero/hero-1?tab=skins&skin=b" })
   try {
