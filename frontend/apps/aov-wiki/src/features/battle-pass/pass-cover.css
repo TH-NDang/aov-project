@@ -1,13 +1,15 @@
 /*
  * A pass in pictures (pass-cover.tsx): slices that lean the way the fan of skins at the page's top does, a thin dark gap
- * between them, the first and most valuable one the widest. Whose skin it is stands at each slice's foot, always with
- * the hero's name: a slice never gets narrower than the name, which is what lets three of them fit on a phone's card.
+ * between them, the most valuable one first. Whose skin it is stands at each slice's foot: the hero's face over the
+ * name. Names keep to one line, so the faces of a card stand in one row. A slice never gets narrower than its name,
+ * which is what lets three of them fit on a phone's card.
  */
 .wiki-pass-cover {
   --lean: 10px;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: minmax(min-content, 1.4fr);
+  /* The slices after the first reach back under its lean; this much more for the first puts the faces at even steps. */
+  grid-template-columns: minmax(min-content, 1.2fr);
   grid-auto-columns: minmax(min-content, 1fr);
   grid-auto-flow: column;
   width: 100%;
@@ -83,10 +85,27 @@
 /* Room to spare at each side of the name, for where three long ones meet on a phone. */
 .wiki-pass-slice-name {
   margin: 0 -2px;
-  text-wrap: balance;
+  white-space: nowrap;
 }
 @media (max-width: 899.98px) {
   .wiki-pass-slice-name {
     letter-spacing: -0.03em;
+  }
+}
+/* Below 360px three long names no longer fit: the longest give way first and end in dots. */
+@media (max-width: 359.98px) {
+  .wiki-pass-cover {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, auto);
+  }
+  .wiki-pass-slice,
+  .wiki-pass-slice-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .wiki-pass-slice-name {
+    max-width: calc(100% + 4px);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

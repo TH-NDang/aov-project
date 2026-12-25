@@ -58,8 +58,9 @@
 - Trang phục là phần chính của một sổ, nên chỗ nào có ảnh của sổ thì ưu tiên trang phục giá trị nhất (chủ dự án,
   25/12/2026). `passShowcase` trong `src/lib/battle-pass.ts` xếp thứ tự đó: phần thưởng từ cấp cao xuống, rồi trang phục
   khác của sổ. Thẻ ở "Các mùa" và ô xem nhanh khi rê chuột vào nút sang sổ khác cùng dùng `PassCover`: tối đa ba lát, lát
-  đầu là trang phục cấp cao nhất và rộng nhất, chân mỗi lát có mặt và tên tướng. Tên luôn hiện, kể cả trên điện thoại:
-  lát không hẹp hơn tên của nó. Tranh đầu trang có thẻ nhỏ ghi trang phục và tướng, bấm vào mở ảnh lớn.
+  đầu là trang phục cấp cao nhất, chân mỗi lát có mặt và tên tướng. Tên luôn hiện và nằm một dòng, nên các mặt trong
+  một thẻ thẳng hàng và cách đều nhau (chủ dự án, 25/12/2026). Lát không hẹp hơn tên của nó; chỉ màn hình dưới 360px mới
+  cắt tên dài bằng dấu ba chấm. Tranh đầu trang có thẻ nhỏ ghi trang phục và tướng, bấm vào mở ảnh lớn.
 - Cấp cao hơn luôn đứng trước, kể cả khi cấp cao nhất tặng tướng (chủ dự án, 25/12/2026): sổ 2 tặng Richter ở cấp 60 và
   một trang phục ở cấp 1, nên tranh đầu trang, thẻ và link chia sẻ đều mở bằng Richter (`passLeadHero`), thẻ nhỏ trên
   tranh dẫn tới trang tướng. Tướng tặng ở cấp thấp hơn không vào ảnh của sổ. Danh sách tướng không có tranh ngang nên
