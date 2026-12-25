@@ -5,8 +5,6 @@ import type { Skill, Trait } from "@/lib/hero-types"
 import { AdminEntityText } from "../../../terminology/catalog"
 import { skillLabel } from "../../model/skills/hero-skills"
 import { translatedText, sectionTextFields, type TranslationTarget } from "../../model/hero-translation-model"
-import { captureGroupKeys } from "../../model/captures/patch-capture-model"
-import { PatchCaptureLink } from "../captures/patch-capture-panel"
 import { SkillSourceBadges, SkillSourceDetails } from "../import/hero-source-details"
 import { HeroTranslationNotice } from "../workspace/hero-translation-notice"
 import { SkillArtwork } from "./skill-artwork"
@@ -79,7 +77,6 @@ export function SkillDetail({
           entryKey={skill.skillKey}
           onTranslate={onTranslate}
         />
-        <PatchCaptureLink groupKey={captureGroupKeys.skill(skill.skillKey)} name={name} />
         {/* The form switch sits with the name it changes; on a narrow panel it takes its own line. */}
         {states && <div className="basis-full">{states}</div>}
       </header>

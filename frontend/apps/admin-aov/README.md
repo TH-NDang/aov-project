@@ -62,7 +62,8 @@ Fixture kiểm tra trực quan: `/tests/fixtures/hero-workspace.html` khi Vite d
 - **Bộ giống hệt nhau gộp một** ("Bộ 1, 3") như trên Wiki, đổi một lần cho cả nhóm. Bộ chờ duyệt đứng riêng.
 - **Duyệt** xong một bộ thì con trỏ sang bộ chờ duyệt kế tiếp, hết bộ của tướng thì mở tướng kế tiếp. Bộ còn thiếu ô nói rõ thiếu gì và chưa duyệt được. `?show=review` chỉ hiện tướng còn bộ chờ duyệt, và mở lần chụp có bộ chờ; Hôm nay dẫn tới đây.
 - **Đưa lên Wiki** hiện khi mọi bộ đã duyệt. Lần chụp đang trên Wiki mà có bộ phải duyệt lại thì cả lần chụp rời Wiki, nên trang hỏi trước.
-- **Ảnh gốc** mở cạnh bộ, đã cắt sẵn phần build. Lần chụp chỉ ghi ảnh bằng SHA-256; ảnh chưa có trong Tệp nguồn thì "Thêm ảnh gốc" (menu ⋯ của trang hoặc của bộ) nhận cả thư mục một lượt và tự tìm bộ theo nội dung ảnh. Chọn hoặc thả đúng một ảnh lạ vào một bộ thì ảnh đó thay ảnh của bộ.
+- **Các bộ đứng cạnh nhau** khi khung đủ chỗ cho hai, để so bộ này với bộ kia mà không phải cuộn; khung hẹp thì xếp dọc.
+- Trang không còn hiện ảnh chụp màn Chuẩn bị (từ 25/12/2026); bộ nào còn ngờ thì mở game xem lại.
 
 ## Trang Meta tướng
 
@@ -278,82 +279,23 @@ muốn nhiều replica cần cấu hình/thiết kế bổ sung theo ADR-007.
 Auth và mọi trang dữ liệu nối backend thật qua `backendRequest` (Bearer token). JSON storage (`/storage`) vẫn là
 công cụ phát triển cục bộ, không phải API production có phân quyền.
 
-## Ảnh gốc của patch
+## Dữ liệu đọc từ ảnh chụp game
 
-Nút **Ảnh gốc** ở đầu trang tướng mở khung xem ảnh chụp gốc nằm cạnh dữ liệu đã nhập, tự theo mục đang xem.
-Ảnh và danh mục ảnh nằm trong bucket riêng tư `aov-source-private` (ADR-030), ở bộ tệp nguồn loại **Ảnh tướng theo patch**.
-Admin đọc `capture-manifest.json` của bộ qua link ký sẵn, rồi xin link cho các ảnh đang mở theo SHA-256. Bytes đi thẳng từ R2
-tới trình duyệt, nên bản build triển khai dùng được như Vite dev. Tài khoản không có `catalog:read` không thấy nút.
+Build đề cử và Meta tướng nhập bộ dữ liệu đã đọc từ ảnh chụp game. Bộ nằm trong bucket riêng tư `aov-source-private`
+(ADR-030), ở **Ảnh và tệp › Tệp nguồn**; mục **Nhập** trong menu ⋯ của hai trang liệt kê các bộ đã công bố. Đẩy một bộ lên
+từ `apps/admin-aov`:
 
-- Manifest được dựng trên máy có tệp rà soát, từ `resources/extracted/<mùa>/<patch>/`; ảnh lấy từ ZIP lồng trong
-  `resources/raw/`. Đẩy ảnh lên trước (`pnpm sources:sync push`, ảnh trong ZIP thành `raw/<ZIP>/<ZIP con>/<tệp>`), rồi chạy
-  trong `apps/admin-aov`:
+```powershell
+pnpm sources:sync publish-captures ../../../resources/extracted/builds/<ngày> --collection <bộ tệp nguồn> --apply
+```
 
-  ```powershell
-  pnpm sources:sync publish-captures ../../../resources/extracted/2026-s4/2026-10-30 --collection hero-capture-2026-10-30 --apply
-  ```
+Meta tướng làm y như vậy với `extracted/ranking/<ngày>`. Lệnh từ chối khi còn ảnh chưa có trong bộ, hoặc có nhưng khác bytes.
+Bỏ `--apply` để xem trước mà không ghi gì.
 
-  Lệnh từ chối khi còn ảnh chưa có trong bộ, hoặc có nhưng khác bytes. Sửa bản rà soát thì chạy lại: manifest chỉ được thay
-  khi nội dung đổi. Bỏ `--apply` để xem trước mà không ghi gì.
+Từ 25/12/2026 trang tướng không còn khung **Ảnh gốc** (ảnh chụp chiêu, chỉ số và cửa hàng đặt cạnh dữ liệu), và trang **Sẵn
+sàng xuất bản** không còn cột **Ảnh gốc cần chụp**. Mô tả chiêu, giá và cách nhận cần kiểm tra thì mở game xem lại.
 
-- Lượt chụp bổ sung cho cùng patch được ghi vào `supplements` của `source-manifest.json` (tên ZIP trong `resources/raw/`,
-  SHA-256 và danh sách ZIP con). Ảnh của ZIP con có tên trong danh sách đó nằm dưới thư mục của ZIP bổ sung; hai lượt không
-  được trùng tên ZIP con.
-- Lượt bổ sung ghi `screen: "IN_MATCH"` là ảnh chụp trong trận (ví dụ bảng Chiêu thức của dạng sóc nhỏ của Aya, chỉ có
-  trong trận). Ảnh này có ghi chú riêng, không vẽ vùng bấm hay tự phóng to theo bố cục trang tướng dù cùng tỉ lệ 20:9, và
-  giữ đúng định dạng JPEG hoặc PNG đã lưu.
-- Một ảnh có thể là nguồn đã rà của nhiều kỹ năng (bảng Chiêu thức trong trận liệt kê mọi kỹ năng): khi nhiều kỹ năng trong
-  `manual/import-rows.json` cùng nêu ảnh đó, ảnh nằm ở kỹ năng đầu tiên và các kỹ năng sau trong `alsoSkillKeys`, và hiện ở
-  nhóm của từng kỹ năng.
-- Mỗi ảnh nối theo bản rà soát (`manual/import-rows.json`, `manual-attribute-sources.json`, `manual/source-gaps.json`),
-  chỉ ảnh tổng quan nối theo tên tệp. Ảnh bị loại hoặc chưa rõ mục không bao giờ gắn vào kỹ năng trùng tên.
-- `capture-manifest.json` gồm: tỉ lệ nối và danh sách ảnh chưa nối (`coverage`); cho từng tướng, ảnh của từng mục
-  (`sources`): ảnh tổng quan, ảnh thuộc tính kèm số đã đọc được (`manual/observed-attributes.json`, giá trị `null` hoặc thiếu
-  là không nhìn thấy), từng kỹ năng với ảnh đã rà soát, ảnh mang tên kỹ năng nhưng bị loại, mô tả bị cắt, có thấy bảng cấp
-  hay không và lời dặn chụp lại (`recapture-requests.review.json`); và ảnh của từng tướng kèm SHA-256 và đường dẫn trong bộ
-  (`heroes`).
-- Link ảnh sống 10 phút; khung ảnh xin lại khi link cũ hết hạn. Manifest chỉ tải lại khi SHA-256 của nó đổi.
-
-### Vùng trên ảnh và điều hướng (09/11/2026)
-
-Ảnh chụp màn hình thông tin tướng trong game giữ một bố cục cố định trên ảnh tỉ lệ 20:9. Các vùng đo trên ảnh 2400 × 1080
-của patch 2026-10-30 nằm trong `captureRegions` và `captureFocusBox` (`src/features/publishing/model/captures/patch-capture-model.ts`),
-tính theo tỉ lệ của ảnh. Ảnh có tỉ lệ khác, ảnh cửa hàng và ảnh chưa nối mục không được đoán vùng.
-
-- **Phóng sẵn vào phần cần đọc:** ảnh tổng quan mở ở cột chi tiết bên trái (sở trường, 4 icon chiêu, vai trò); ảnh chỉ số mở
-  ở bảng thuộc tính; ảnh kỹ năng mở ở khung mô tả. Nút **Phóng vào phần cần đọc** quay lại vùng đó, **Vừa khung** xem cả ảnh.
-- **Vùng dẫn tới trang:** rê chuột lên ảnh thì các vùng hiện viền, rê vào một vùng thì hiện nhãn "Đi tới …". Bấm (không kéo)
-  để mở mục tương ứng ở trang tướng:
-  - Sở trường → Đánh giá.
-  - Icon nội tại và 3 chiêu → kỹ năng đó; khung ảnh cũng chuyển sang ảnh của kỹ năng.
-  - Tên tướng, dòng giới thiệu → thẻ tướng.
-  - Bảng thuộc tính → Thuộc tính chiến đấu.
-  - Khung mô tả → kỹ năng của ảnh.
-    Khi đang phóng to, kéo để di chuyển vẫn dùng được; chỉ một lần bấm không di chuyển mới tính là chọn vùng.
-- **Điều hướng hai chiều:** trang tướng đổi mục thì khung ảnh theo, như trước. Ngược lại, chọn nhóm ảnh (Tổng quan, Chỉ số,
-  Giá tướng, từng kỹ năng, Trang phục), dùng mũi tên sang nhóm khác hoặc sang trang phục khác thì trang tướng mở đúng tab, đúng
-  kỹ năng hoặc trang phục, và cuộn tới phần đó (một viền sáng ngắn chỉ ra phần vừa mở). Ảnh khác của cùng một mục không làm
-  trang đổi chỗ.
-  - Khi đang sửa một phần, hoặc đang ở Bản dịch, Lịch sử, Theo patch, Phiên bản, trang không bị kéo đi; chỉ khung ảnh đổi.
-  - Chỉ số và Giá tướng nằm chung tab Tổng quan với thẻ tướng, nên khung ảnh ghi nhớ nhóm đã chọn cho tới khi đổi tab nội dung.
-
-### Ảnh gốc cần chụp
-
-Trang **Sẵn sàng xuất bản** có thêm cột **Ảnh gốc cần chụp** và bộ lọc **Cần chụp ảnh gốc**: với mỗi tướng, mục nào chưa có
-ảnh, ảnh nào không cho thấy điều cần thấy, cần mở màn hình nào trong game và ảnh đó giúp đối chiếu dữ liệu gì. Bản nháp được
-đối chiếu với bộ ảnh của patch của nó; patch chưa có bộ ảnh thì dùng bộ mới nhất. Cách tính nằm ở
-`src/features/publishing/model/captures/source-image-gaps.ts`:
-
-- **Chỉ số**: không có ảnh thuộc tính, ảnh chỉ chụp trang tướng (mọi số đều không thấy) hoặc bị che một phần. Tướng mà
-  màn Thuộc tính không có dòng tài nguyên (như Charlotte) ghi `noResource: true` trong bản đọc, nên không bị tính là che.
-- **Trang tướng**: không có cả ảnh tổng quan lẫn ảnh thuộc tính, nên không đối chiếu được đánh giá và sở trường.
-- **Kỹ năng**: chưa có ảnh, ảnh mang tên kỹ năng nhưng chụp màn hình khác, mô tả bị cắt, hoặc chưa thấy bảng cấp chiêu.
-  Kỹ năng chưa có trong bản nháp nhưng bộ ảnh có nhắc tới (ví dụ nội tại bị loại khi rà soát) cũng được liệt kê.
-
-Mỗi mục có một mức: **Gỡ chặn xuất bản** (điều kiện xuất bản đang thiếu chỉ ảnh này cung cấp được), **Thiếu dữ liệu**,
-**Chưa đối chiếu được** và **Nên xem lại**. Bộ lọc xếp tướng mà chụp xong là đủ điều kiện xuất bản lên đầu, rồi tướng chưa
-xuất bản, rồi tướng cần ít ảnh hơn. Trang xem lại danh sách bộ ảnh mỗi 30 giây và khi quay lại cửa sổ, nên bộ vừa công bố
-bằng `publish-captures` hiện ra mà không cần tải lại trang.
+## Dữ liệu theo thị trường ở trang tướng
 
 ### Ngày ra mắt
 
@@ -374,29 +316,6 @@ từng khu vực.
 - **Chưa ra mắt** là khu vực đó chưa từng có tướng hay trang phục. Chỉ chọn khi đã kiểm tra; chưa kiểm tra thì để trống.
 - Trang phục có ở một khu vực mà chưa rõ cách nhận thì chọn **Có, chưa rõ cách nhận**.
 - **Nguồn** nhận link bài chính thức. Không điền giá của khu vực này cho khu vực khác.
-- Ảnh cửa hàng để đối chiếu hiện chỉ có của Việt Nam.
-
-### Ảnh cửa hàng
-
-Giá tướng và cách nhận trang phục đọc từ ảnh chụp cửa hàng trong game cũng đối chiếu trong khung **Ảnh gốc**, ở nhóm
-**Giá tướng** và **Trang phục**, kể cả khi patch đang xem chưa có bộ ảnh. Nút ảnh cạnh giá và cạnh từng trang phục mở đúng
-thẻ đó: phần còn lại của ảnh được làm tối, **Vừa khung** để xem cả màn hình. Ảnh và danh mục nằm trong bộ tệp nguồn loại
-**Ảnh cửa hàng**, đọc qua link ký sẵn như ảnh patch; lượt chụp mới nhất đứng trước.
-
-- Ảnh nằm ở `resources/raw/shop/<ngày chụp>/{tuong,trang-phuc}/`, kết quả đọc và bảng nối nằm ở
-  `resources/extracted/shop/<ngày chụp>/` (`shop-manifest.json`). Hai thư mục này không commit: đẩy chúng lên bộ
-  `shop-<ngày chụp>` rồi chạy `pnpm sources:sync publish-captures ../../../resources/extracted/shop/<ngày chụp>
---collection shop-<ngày chụp> --apply`. Build đề cử và Meta tướng làm y như vậy với `extracted/builds/<ngày>` và
-  `extracted/ranking/<ngày>`; mục **Nhập** trong menu ⋯ của hai trang đó liệt kê các bộ đã công bố.
-- Sau một lần chụp mới, chạy trong `apps/admin-aov`:
-
-  ```powershell
-  pnpm run shop-captures:import <thư mục> --date yyyy-mm-dd --rows <crop-results.csv>
-  ```
-
-  `<thư mục>` có `ket-qua/` (`tuong-gia-vang.json`, `trang-phuc-cach-nhan.json`), `tuong/` và `trang-phuc/`. Chỉ ảnh được
-  nêu trong kết quả mới được copy. Tệp đã có được so khớp, không ghi đè. `--rows` (cột `File`, `X`, `Y`) cho biết hàng thẻ đầu
-  tiên bắt đầu ở đâu trên từng ảnh; ảnh không có thông tin này vẫn xem được nhưng không đánh dấu thẻ.
 
 ## Kiểm tra sau thay đổi
 

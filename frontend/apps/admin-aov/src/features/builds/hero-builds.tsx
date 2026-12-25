@@ -9,7 +9,6 @@ import { EntryPage } from "@/components/entry-page"
 import { HeroFace } from "@/components/hero-line"
 import { EmptyState } from "@/components/query-state"
 import { MarketFlag } from "@/features/publishing/components/setup/market-badge"
-import { useSourceUrls } from "../files/source-links"
 import { BuildSetView, type ChangeSet } from "./build-set"
 import { useBuildReferences } from "./build-references"
 import type { BuildHero, CaptureDetail } from "./builds-api"
@@ -25,8 +24,8 @@ import {
   type BuildDraft,
 } from "./builds-model"
 import { useBuildFit } from "./use-build-fit"
-import type { BuildPictures } from "./use-build-pictures"
 import { useSaveBuilds } from "./use-builds"
+import "./build-set.css"
 
 const TOAST = "build-saved"
 
@@ -41,7 +40,6 @@ export function HeroBuilds({
   hero,
   faceUrl,
   around,
-  pictures,
   canWrite,
   onOpen,
   onBack,
@@ -51,7 +49,6 @@ export function HeroBuilds({
   faceUrl?: string
   /** The heroes before and after this one in the list as it is narrowed. */
   around: { before?: BuildHero; after?: BuildHero }
-  pictures: BuildPictures
   canWrite: boolean
   onOpen: (heroId: string) => void
   onBack: () => void
@@ -60,7 +57,6 @@ export function HeroBuilds({
   const fit = useBuildFit()
   const save = useSaveBuilds(capture.id)
   const sets = useMemo(() => buildSets(hero.builds), [hero.builds])
-  const urls = useSourceUrls(hero.builds.map((build) => build.imageId))
 
   // Approving goes from one build to the next with the same key, also into the next hero. One with a piece missing
   // cannot be approved yet, so it is only gone to.
@@ -153,21 +149,24 @@ export function HeroBuilds({
       }
       onBack={onBack}
     >
-      <div ref={root} className="grid gap-6">
-        {sets.map((set) => (
-          <BuildSetView
-            key={set.builds[0]!.id}
-            set={set}
-            hero={hero}
-            references={references}
-            fit={fit}
-            urls={urls}
-            withArcana={buildsHaveArcana(hero.builds)}
-            pictures={pictures}
-            onChange={canWrite ? change : undefined}
-          />
-        ))}
-        {!sets.length && <EmptyState>{RESULT_LABELS[hero.result]}</EmptyState>}
+      <div ref={root} className="bst-room">
+        {sets.length ? (
+          <div className="bst-sets">
+            {sets.map((set) => (
+              <BuildSetView
+                key={set.builds[0]!.id}
+                set={set}
+                hero={hero}
+                references={references}
+                fit={fit}
+                withArcana={buildsHaveArcana(hero.builds)}
+                onChange={canWrite ? change : undefined}
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyState>{RESULT_LABELS[hero.result]}</EmptyState>
+        )}
       </div>
     </EntryPage>
   )

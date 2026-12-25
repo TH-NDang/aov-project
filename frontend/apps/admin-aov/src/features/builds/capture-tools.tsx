@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { CircleCheck, FileUp, ImagePlus, Info, Trash2 } from "lucide-react"
+import { CircleCheck, FileUp, Info, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@aov/ui/components/button"
 import { DropdownMenuItem, DropdownMenuSeparator } from "@aov/ui/components/dropdown-menu"
@@ -15,7 +15,6 @@ import { captureDay } from "@/lib/capture-day"
 import type { CaptureDetail, CaptureSummary } from "./builds-api"
 import { nextHeroToReview } from "./builds-model"
 import { ImportDialog } from "./import-dialog"
-import type { BuildPictures } from "./use-build-pictures"
 import { useCaptureActions } from "./use-builds"
 
 const DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }
@@ -33,15 +32,12 @@ export function CaptureTools({
   captures,
   selected,
   detail,
-  pictures,
   onSelect,
   onHero,
 }: {
   captures: CaptureSummary[]
   selected: CaptureSummary | null
   detail: CaptureDetail | undefined
-  /** None until the capture has loaded. */
-  pictures: BuildPictures | null
   onSelect: (id: string | null) => void
   onHero: (heroId: string) => void
 }) {
@@ -65,7 +61,7 @@ export function CaptureTools({
   const remove = async (capture: CaptureSummary) => {
     const accepted = await confirmAction({
       title: "Xóa lần chụp này?",
-      description: "Mọi bộ và ghi chú của lần chụp sẽ mất. Ảnh gốc trong Tệp nguồn vẫn còn.",
+      description: "Mọi bộ và ghi chú của lần chụp sẽ mất.",
       confirmLabel: "Xóa lần chụp",
     })
     if (accepted) actions.remove.mutate(capture, { onSuccess: () => onSelect(null) })
@@ -127,9 +123,6 @@ export function CaptureTools({
         </DropdownMenuItem>
         {selected && (
           <>
-            <DropdownMenuItem disabled={!canWrite || !pictures || pictures.busy} onSelect={() => pictures?.pick()}>
-              <ImagePlus /> Thêm ảnh gốc
-            </DropdownMenuItem>
             <DropdownMenuItem disabled={!detail} onSelect={() => setOpen("about")}>
               <Info /> Về lần chụp này
             </DropdownMenuItem>
