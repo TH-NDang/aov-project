@@ -124,8 +124,9 @@ site.
     thì không vẽ.
   - Trang phục: quạt bốn chân dung trang phục mới ra nhất, bộ mới nhất nằm trên, góc mỗi thẻ có mặt tròn của tướng
     (`heroHead`) để biết trang phục của ai.
-  - Tướng: bốn lát chân dung cắt chéo như màn chọn tướng, lần lượt từng vai trò. Chân dung (278×436) vẽ gần đúng cỡ gốc
-    từ trên xuống, phần dưới chìm vào nền, để không bị phóng to mà mờ.
+  - Tướng: bốn lát chân dung cắt chéo như màn chọn tướng, bốn tướng ra mắt gần nhất trước (đọc `/hero-releases` của
+    khu vực trang tĩnh; tướng có dạng tính theo dạng đầu tiên), thiếu ngày thì lần lượt từng vai trò. Chân dung
+    (278×436) vẽ gần đúng cỡ gốc từ trên xuống, phần dưới chìm vào nền, để không bị phóng to mà mờ.
   - Build: khung sáu ô, vài trang bị đã vào ô và một món đang bay vào ô kế tiếp.
   - Mục khác (Chế độ chơi, Bản đồ, Thuật ngữ, Video, …) và mục mà danh mục trống: biểu tượng của mục trong menu Wiki vẽ
     lớn, nghiêng, tràn mép dưới. Hình Game Icons nằm ở `packages/ui/src/lib/game-icon-paths.ts` (không có React) để dịch

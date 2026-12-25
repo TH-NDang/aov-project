@@ -503,6 +503,13 @@ test("each section's card has a scene of its own, made of what the section is kn
     kind: "slices",
     portraits: ["arthur", "aoi", "zill"].map((code) => `https://img.test/${code}.png`),
   })
+  // With release dates, the newest heroes first, then the undated ones every role in turn.
+  const released = (heroId: string, releasedOn: string) => ({ heroId, releasedOn, datePrecision: "DAY" as const })
+  const dated = { ...roster, heroReleases: [released("zill", "2026-10-15"), released("arthur", "2017-02-01")] }
+  assert.deepEqual(
+    scenePictures(scene("heroes", "vi-VN", dated as ShareCatalog)).map((url) => url.replace("https://img.test/", "")),
+    ["zill.png", "arthur.png", "aoi.png"],
+  )
   // A section with nothing to show, or whose entries the catalog lacks, stands with its menu mark.
   assert.equal(scene("ranked").kind, "mark")
   assert.equal(scene("enchantments", "vi-VN", { ...catalog, branches: [] }).kind, "mark")

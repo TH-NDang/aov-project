@@ -2,7 +2,7 @@
  * What the card of a section's page shows (ADR-067): the section's name, a line that says why to open it, and a scene
  * of its own, so each section looks like itself: the shop's wall of items, the enchantment branches as banners, the
  * three arcana colors, the talents players reach for most, the newest skins fanned out with their heroes' faces,
- * heroes as slanted slices as on a pick screen and a build being put together. A section the catalog has no pictures of shows its mark from the Wiki's menu. Entries are
+ * the newest heroes as slanted slices as on a pick screen and a build being put together. A section the catalog has no pictures of shows its mark from the Wiki's menu. Entries are
  * chosen the same way on every reading, so a card stays the same between changes to the catalog.
  */
 import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
@@ -11,6 +11,7 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { warehouseName, warehouseText } from "@aov/ui/lib/warehouse-content"
 import type { SharedSkin } from "../../src/components/shared-skin.ts"
 import { SECTIONS, type CardSectionKey } from "../../src/lib/seo/page-meta.ts"
+import { newerRelease, type Release } from "../../src/lib/skin-release.ts"
 import type { ShareCatalog } from "./catalog.mts"
 
 export type ArcanaColor = "RED" | "PURPLE" | "GREEN"
@@ -171,10 +172,26 @@ function newestSkins(all: Iterable<SharedSkin>) {
     }))
 }
 
-/** Heroes of every role, one role after another. */
+/**
+ * The heroes that came out last, newest first; a hero with forms comes out with its first form. Heroes with no recorded
+ * release follow, every role in turn.
+ */
 function heroPortraits(catalog: ShareCatalog) {
+  const releases = new Map((catalog.heroReleases ?? []).map((row) => [row.heroId, row]))
+  const releaseOf = (hero: ShareCatalog["heroes"][number]) =>
+    [hero.id, ...(hero.forms ?? []).map((form) => form.id)]
+      .map((id) => releases.get(id))
+      .filter((row): row is Release & { heroId: string } => Boolean(row))
+      .sort(newerRelease)
+      .at(-1)
   const shown = catalog.heroes.filter((hero) => hero.portrait?.currentVersion?.url)
-  return inTurn(shown, (hero) => hero.roles?.[0] ?? "", MOST.heroes).map((hero) => hero.portrait!.currentVersion!.url)
+  const dated = shown.filter(releaseOf).sort((a, b) => newerRelease(releaseOf(a)!, releaseOf(b)!))
+  const undated = inTurn(
+    shown.filter((hero) => !releaseOf(hero)),
+    (hero) => hero.roles?.[0] ?? "",
+    MOST.heroes,
+  )
+  return [...dated, ...undated].slice(0, MOST.heroes).map((hero) => hero.portrait!.currentVersion!.url)
 }
 
 function sceneOf(key: CardSectionKey, catalog: ShareCatalog, skinsOf: () => Iterable<SharedSkin>, locale: string) {

@@ -3,7 +3,8 @@ import { wikiSlugLookup, type WikiLocale, type WikiSlugEntry, type WikiSlugLooku
 import type { SharedSkin } from "../../src/components/shared-skin.ts"
 import type { SharedGuide } from "../../src/features/modes/shared-lineup.ts"
 import type { SharedCatalog } from "../../src/features/warehouse/build/shared-build.ts"
-import type { HeroListItem } from "../../src/lib/hero-api.ts"
+import type { HeroListItem, HeroReleaseIndex } from "../../src/lib/hero-api.ts"
+import { STATIC_REGION } from "../../src/lib/seo/static-pages.ts"
 import type { WarehouseGroup } from "../../src/lib/warehouse-types.ts"
 import { loadPhrases } from "../../src/locales/index.ts"
 import { apiReader, NotPublic, readPages, readSkins, type Reader, type Slice } from "../public-api.mts"
@@ -12,6 +13,8 @@ export interface ShareCatalog extends SharedCatalog {
   heroes: readonly HeroListItem[]
   /** The enchantments' branches, with their emblems; none when they could not be read. */
   branches?: readonly WarehouseGroup[]
+  /** When each hero came out in the market the pages are written for; none when it could not be read. */
+  heroReleases?: HeroReleaseIndex["releases"]
   /** Finds the hero an address names by its slug. */
   lookup: WikiSlugLookup
 }
@@ -21,7 +24,7 @@ const FRESH_MS = 5 * 60_000
 const RETRY_DELAY_MS = 200
 
 async function readCatalog(read: Reader, locale: WikiLocale): Promise<ShareCatalog> {
-  const [heroes, items, enchantments, arcana, spells, archived, slugs, branches] = await Promise.all([
+  const [heroes, items, enchantments, arcana, spells, archived, slugs, branches, heroReleases] = await Promise.all([
     readPages<HeroListItem>(read, "/heroes", (body) => (body as { page: Slice<HeroListItem> }).page),
     readPages<ShareCatalog["items"][number]>(read, "/items"),
     readPages<ShareCatalog["enchantments"][number]>(read, "/enchantments"),
@@ -32,6 +35,10 @@ async function readCatalog(read: Reader, locale: WikiLocale): Promise<ShareCatal
     read<{ entries: WikiSlugEntry[] }>("/slugs", {}, false),
     // Only the card of the enchantments' page shows them, so it alone goes without them when they cannot be read.
     read<WarehouseGroup[]>("/enchantment-branches", { locale }, false).catch(() => []),
+    // Only the heroes' card puts the newest first; without the dates it shows every role in turn.
+    read<HeroReleaseIndex>("/hero-releases", { region: STATIC_REGION }, false)
+      .then((index) => index.releases)
+      .catch(() => []),
   ])
   return {
     heroes,
@@ -40,6 +47,7 @@ async function readCatalog(read: Reader, locale: WikiLocale): Promise<ShareCatal
     arcana,
     spells: [...spells, ...archived],
     branches,
+    heroReleases,
     lookup: wikiSlugLookup(slugs.entries),
   }
 }
