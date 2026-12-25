@@ -1,11 +1,11 @@
-/* A video in a picture's place: the player, then a bar with its title and the way back to the picture. */
+/* A video in a picture's place: a bar with the way back to the picture and the video's title, then the player. */
 .wiki-art-player {
   --art-player-bar: 48px;
   position: absolute;
   z-index: 6;
   inset: 0;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) var(--art-player-bar);
+  grid-template-rows: var(--art-player-bar) minmax(0, 1fr);
   background: #000;
 }
 .wiki-art-player-screen {
@@ -16,9 +16,8 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-inline: 16px 8px;
+  gap: 14px;
+  padding-inline: 14px 16px;
   background: var(--aov-surface);
 }
 .wiki-art-player-title {
@@ -31,12 +30,13 @@
 }
 .wiki-art-player-back {
   display: inline-flex;
-  height: 36px;
+  height: 34px;
   flex: none;
   align-items: center;
-  gap: 8px;
-  border-radius: var(--aov-radius-control);
-  padding: 0 12px 0 4px;
+  gap: 4px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 999px;
+  padding: 0 16px 0 8px;
   background: var(--aov-raised);
   color: var(--aov-text);
   font: var(--wiki-type-category);
@@ -48,29 +48,24 @@
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
-.wiki-art-player-back img {
-  width: 48px;
-  height: 28px;
-  border-radius: 4px;
-  object-fit: cover;
-}
 
-/* A phone keeps the player as large as it can: a lower bar, its button still a finger's width through the bar. */
+/* A phone keeps the player as large as it can: a lower bar, whose button takes a finger over the bar's whole height. */
 @media (max-width: 899.98px) {
   .wiki-art-player {
-    --art-player-bar: 36px;
+    --art-player-bar: 44px;
   }
   .wiki-art-player-bar {
     gap: 12px;
-    padding-inline: 16px 0;
+    padding-inline: 12px 16px;
   }
   .wiki-art-player-back {
-    height: 36px;
-    border-radius: 0;
-    padding: 0 16px 0 6px;
+    position: relative;
+    height: 30px;
+    padding: 0 14px 0 6px;
   }
-  .wiki-art-player-back img {
-    width: 40px;
-    height: 24px;
+  .wiki-art-player-back::after {
+    position: absolute;
+    inset: -8px -6px -8px -12px;
+    content: "";
   }
 }

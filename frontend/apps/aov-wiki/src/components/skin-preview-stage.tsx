@@ -13,7 +13,7 @@ import "./skin-preview-stage.css"
 
 /**
  * The viewer's large picture, with the way to the skins beside it. A skin with a video carries a card for it in the
- * lower right corner; the video then plays here, and the way back to the picture stands in the same corner.
+ * lower right corner; the video then plays here, under a bar with the way back to the picture.
  */
 export function SkinPreviewStage({
   skin,
@@ -50,12 +50,7 @@ export function SkinPreviewStage({
       }}
     >
       {videos.playing ? (
-        <ArtVideoPlayer
-          video={videos.playing}
-          picture={source && resizedImageUrl(source, 128)}
-          onBack={videos.stop}
-          onEnded={videos.onEnded}
-        />
+        <ArtVideoPlayer video={videos.playing} onBack={videos.stop} onEnded={videos.onEnded} />
       ) : (
         <>
           {/* A skin with only a tall portrait leaves the stage's sides empty; a blurred copy fills them. */}

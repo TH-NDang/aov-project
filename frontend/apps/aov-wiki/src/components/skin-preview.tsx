@@ -9,7 +9,7 @@ import { SkinPreviewFacts } from "./skin-preview-facts"
 import { SkinPreviewHead } from "./skin-preview-head"
 import { SkinPreviewRail } from "./skin-preview-rail"
 import { SkinPreviewStage } from "./skin-preview-stage"
-import { useViewerEntry } from "./use-viewer-entry"
+import { usePlayingEntry, useViewerEntry } from "./use-viewer-entry"
 import { OutdatedNotice } from "./videos/outdated-mark"
 import { SkinVideoList, useSkinVideos } from "./videos/subject-videos"
 import "./skin-preview.css"
@@ -53,6 +53,7 @@ export function SkinPreview({
   const reportShown = useCallback((media: HeroMedia | undefined) => setShown({ skin: current, media }), [current])
   const media = (shown?.skin === current ? shown.media : undefined) ?? (skin ? previewMedia(skin) : undefined)
   const { inHistory, close } = useViewerEntry({ open, held: !addressed, onClose })
+  const leaveVideo = usePlayingEntry(open && !!skinVideos.playing, skinVideos.stop)
 
   function step(delta: number) {
     onMove(list[(index + delta + list.length) % list.length])
@@ -89,12 +90,18 @@ export function SkinPreview({
       // Its entry of the history is the page's or the one it opens through the router (`useViewerEntry`).
       historyEntry={false}
       onOpenChange={(open) => {
-        if (!open) close()
+        if (!open) leaveVideo(close)
       }}
     >
       <DialogContent
         className={wide ? "wiki-skin-preview wiki-frame" : "wiki-skin-preview"}
         showCloseButton={false}
+        onEscapeKeyDown={(event) => {
+          // From a video, Escape returns to the picture first, as the back button does.
+          if (!skinVideos.playing) return
+          event.preventDefault()
+          skinVideos.stop()
+        }}
         onOpenAutoFocus={(event) => {
           // The viewer itself takes the focus: on its first button, a tip would open over the name.
           event.preventDefault()

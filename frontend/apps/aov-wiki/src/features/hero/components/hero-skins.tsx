@@ -191,12 +191,7 @@ export function HeroSkins({ hero, owner }: { hero: HeroDetail; owner?: string })
             }}
           >
             {playing ? (
-              <ArtVideoPlayer
-                video={playing}
-                picture={previewSource(selected) && resizedImageUrl(previewSource(selected)!, 128)}
-                onBack={skinVideos.stop}
-                onEnded={skinVideos.onEnded}
-              />
+              <ArtVideoPlayer video={playing} onBack={skinVideos.stop} onEnded={skinVideos.onEnded} />
             ) : (
               <>
                 {/* Only a skin without wide artwork leaves room around its picture, which the blurred copy fills. */}

@@ -62,12 +62,12 @@
 /*
  * On a phone the picture is swiped and the rail tapped; arrows would only cover the art. The stage is a little taller
  * than the splash, which then loses a sliver at each side: it holds a video at the screen's full width with the bar
- * under it, so playing one moves nothing.
+ * over it, so playing one moves nothing.
  */
 @media (max-width: 899.98px) {
   .wiki-skin-stage {
     --skin-wide-art-fit: cover;
-    height: min(42dvh, calc(100vw * 9 / 16 + 36px));
+    height: min(42dvh, calc(100vw * 9 / 16 + 44px));
     aspect-ratio: auto;
   }
   .wiki-skin-stage-step {

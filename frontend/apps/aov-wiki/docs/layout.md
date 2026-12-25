@@ -323,8 +323,10 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - **Khung ảnh** theo tỉ lệ 13:8 của ảnh splash trong game và giữ nguyên khi đổi ảnh; cửa sổ thấp thì cả trình xem hẹp lại
   để ảnh vẫn kín khung. Trang phục có video thì góc dưới bên
   phải ảnh có thẻ **Video trang phục** (`SkinVideoCard`, dùng chung với trang tướng; trên điện thoại thẻ nhỏ ghi "5 video").
-  Bấm thì video phát ngay trong khung, khung không đổi cỡ, và dưới video là một thanh ghi tên video cùng nút **Về ảnh** kèm
-  ảnh nhỏ (`videos/art-video-player.tsx`). Bấm ô đang sáng trong dải ảnh cũng về ảnh; sang trang phục khác thì video dừng.
+  Bấm thì video phát ngay trong khung, khung không đổi cỡ; trên video là một thanh bắt đầu bằng nút **‹ Về ảnh** rồi tên
+  video (`videos/art-video-player.tsx`), không đặt gì đè lên player. Chủ dự án (25/12/2026): bấm lại ảnh nhỏ chỉ là một
+  cách, nên phím Esc và nút hoặc cử chỉ quay lại cũng về ảnh trước rồi lần sau mới đóng trình xem (`usePlayingEntry`), và
+  video cuối chạy hết thì ảnh hiện lại. Sang trang phục khác thì video dừng, quay lại trang phục cũ vẫn thấy ảnh.
 - Trên wide cả trình xem là một khung vát góc viền thép xám; nút trước/sau là ổ lục giác; ảnh đang xem trong dải có viền
   sáng; dải kéo được bằng chuột, không hiện thanh cuộn, mờ dần ở hai mép. Trên drawer điện thoại ảnh trải hết bề ngang
   (cao tối đa 42% màn hình, ảnh splash phủ kín), không có nút đóng hiện ra (chạm vùng trang tối phía trên hoặc kéo drawer
@@ -662,7 +664,7 @@ Dữ liệu từ `GET /videos`, xem ADR-019. Chỉ hiện khối khi mục có v
   một phần video là cốt truyện, Tổng quan có nút `Video cốt truyện` mở thẳng video đầu tiên của cốt truyện. `Video kỹ
 năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Trang phục: thẻ video ở góc ảnh của trình xem và danh sách video dưới phần thông tin. Bấm phát thì video thay ảnh ở
-  khu vực ảnh, nút "Về ảnh" dưới video hoặc chuyển sang trang phục khác thì quay về ảnh (xem Thư viện Trang phục).
+  khu vực ảnh, nút "Về ảnh" trên video hoặc chuyển sang trang phục khác thì quay về ảnh (xem Thư viện Trang phục).
 - Kho trang bị: khối `Video` ở chi tiết mục, trước phần thay đổi.
 - Chế độ chơi: thẻ video nổi bật trên banner và khối `Video` ở Tổng quan (xem Chế độ chơi).
 - Trên wide video là thẻ theo lưới, số cột chọn để hàng cuối không còn một thẻ lẻ; trên compact là hàng dọc, ảnh bên
@@ -834,7 +836,7 @@ YouTube`. Cột phải là danh sách phát gồm các video đang lọc, gom th
   ảnh nhỏ, rê chuột ghi "Hợp tác · ước lượng ngang SS"; dưới tên ảnh lớn, sau nhãn là dấu "≈" và tấm bậc ước lượng.
 - Trang phục có video thì trên ảnh lớn, góc dưới bên phải cạnh nút nguồn ảnh, có thẻ **Video trang phục** giống thẻ Tâm
   điểm tướng (component chung `ArtVideoCard` trong `src/components/videos/art-video-card.tsx`): ảnh video có dấu phát,
-  bấm là video phát ngay trong khung ảnh, nút "Về ảnh" trên thanh dưới video đưa về ảnh; nhiều video thì cạnh nhãn có "Cả 5 ›" mở trình xem đầy đủ. Trên
+  bấm là video phát ngay trong khung ảnh, nút "Về ảnh" trên thanh ở đầu video hoặc phím Esc đưa về ảnh; nhiều video thì cạnh nhãn có "Cả 5 ›" mở trình xem đầy đủ. Trên
   compact thẻ nhỏ (104px), nhãn ghi "Video", hay "5 video" khi có nhiều. Đổi trang phục khác thì video dừng.
 - Đổi ảnh bằng nút trái/phải, vuốt, phím mũi tên hoặc chọn trong dải. Bấm ảnh lớn mở trình xem dùng chung với thư viện
   Trang phục, không có liên kết Xem tướng vì người đọc đang ở chính trang đó. Tướng chưa có trang phục thì mục này và

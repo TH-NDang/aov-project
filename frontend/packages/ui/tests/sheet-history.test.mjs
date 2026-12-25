@@ -46,6 +46,19 @@ test("a sheet that closes by itself takes its entry back out", async () => {
   assert.equal(router.heard, 0)
 })
 
+test("a step asked for as a sheet closes by itself starts from the page under it", async () => {
+  const { tab, sheets, router } = openApp("https://wiki.example.test/hero")
+  router.push("/skins")
+  const sheet = openSheet(sheets)
+  sheet.release()
+  sheets.afterStep(() => tab.history.back())
+  await tab.settled()
+  assert.equal(tab.place.at, 0)
+  assert.equal(router.url, "https://wiki.example.test/hero")
+  sheets.afterStep(() => router.push("/items"))
+  assert.equal(tab.location.href, "https://wiki.example.test/items")
+})
+
 test("a link followed from a sheet takes the place of its entry, so the next Back reaches the page under it", async () => {
   const { tab, sheets, router } = openApp("https://wiki.example.test/hero")
   const sheet = openSheet(sheets)
