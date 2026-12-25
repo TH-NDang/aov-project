@@ -9,6 +9,8 @@ export interface March {
   lanes: readonly WaveLane[]
   fallen: ReadonlySet<string>
   clearers: Clearers
+  /** Goes up whenever the soldiers begin anew, however far they have come. */
+  round: number
   /** The time of the match while the clock rests, or null for no soldiers. */
   seconds: number | null
   /** The running clock, to walk by. */
@@ -16,33 +18,45 @@ export interface March {
 }
 
 /** What a reader has made of the lanes: the towers broken and the side that clears the waves. */
+export type Made = Pick<March, "fallen" | "clearers" | "round">
+
+export const UNTOUCHED: Made = { fallen: new Set(), clearers: new Map(), round: 0 }
+
+/**
+ * Breaks a standing tower or raises a fallen one. Soldiers walk on over a tower that breaks; one that stands again has
+ * always stood, so nobody is left behind it.
+ */
+export const pressed = (made: Made, lanes: readonly WaveLane[], ref: string): Made => ({
+  ...made,
+  fallen: pressTower(lanes, made.fallen, ref),
+  round: made.round + (made.fallen.has(ref) ? 1 : 0),
+})
+
+/** Lets the heroes of a side clear the enemy's soldiers in some lanes, or nobody. */
+export function cleared(made: Made, codes: readonly string[], side: Side | null): Made {
+  const clearers = new Map(made.clearers)
+  for (const code of codes) {
+    if (side) clearers.set(code, side)
+    else clearers.delete(code)
+  }
+  return { ...made, clearers }
+}
+
 export function useBattle(content: MapContent) {
   const lanes = useMemo(() => waveLanes(content), [content])
-  const [fallen, setFallen] = useState<ReadonlySet<string>>(() => new Set())
-  const [clearers, setClearers] = useState<Clearers>(() => new Map())
+  const [made, setMade] = useState(UNTOUCHED)
+  const { fallen, clearers, round } = made
   return {
     lanes,
     fallen,
     clearers,
+    round,
     /** Whether the lanes are not as a match begins. */
     changed: fallen.size > 0 || clearers.size > 0,
-    /** Breaks a standing tower or raises a fallen one. */
-    press: (ref: string) => setFallen((now) => pressTower(lanes, now, ref)),
-    /** Raises every tower and lets nobody clear the waves. */
-    reset: () => {
-      setFallen(new Set())
-      setClearers(new Map())
-    },
-    /** Lets the heroes of a side clear the enemy's soldiers in some lanes, or nobody. */
-    clear: (codes: readonly string[], side: Side | null) =>
-      setClearers((now) => {
-        const next = new Map(now)
-        for (const code of codes) {
-          if (side) next.set(code, side)
-          else next.delete(code)
-        }
-        return next
-      }),
+    press: (ref: string) => setMade((now) => pressed(now, lanes, ref)),
+    /** Raises every tower, lets nobody clear the waves and begins them anew. */
+    reset: () => setMade((now) => ({ ...UNTOUCHED, round: now.round + 1 })),
+    clear: (codes: readonly string[], side: Side | null) => setMade((now) => cleared(now, codes, side)),
   }
 }
 

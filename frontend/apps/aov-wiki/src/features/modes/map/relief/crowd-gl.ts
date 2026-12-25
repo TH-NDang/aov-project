@@ -3,23 +3,13 @@
 
 import { refOf, type MapContent } from "@aov/ui/lib/battle-map"
 import type { Soldier } from "@aov/ui/lib/map-march"
+import { GROWN } from "./crowd-size"
 import { buildProgram } from "./gl-kit"
 import { eyeOf, type Matrix } from "./relief-view"
+import { createLives } from "./life-gl"
 import { createShots } from "./shots-gl"
 import { SIGHT_FRAGMENT, type Sight } from "./sight-gl"
 import { RUIN, type SoldierFigure } from "./model/soldiers"
-
-/** How many pixels a unit of a soldier has at least, and how much larger than life that may make one. */
-const READABLE = 10
-const MOST = 1.8
-
-// On the whole map a soldier of its true size is a few pixels, so there it is drawn larger; closer it is true again.
-const GROWN = `
-/** The pixels a unit across takes on the screen, one unit from the eye. */
-uniform float across;
-float grown(vec4 foot) {
-  return clamp(${READABLE.toFixed(1)} * foot.w / across, 1., ${MOST.toFixed(1)});
-}`
 
 const VERTEX = `#version 300 es
 in vec3 point;
@@ -123,6 +113,8 @@ const WIDE = 8
 /** Where a line of fire leaves a tower or a base and where it meets a soldier, in map units over the ground. */
 const MUZZLE = 4.6
 const CHEST = 0.8
+/** How high the head of a soldier of common size is over its foot. */
+const HEAD = 2.3
 
 /** How fast legs go over the ground, and how fast blows fall, in turns of the sine a unit walked and a second. */
 const STEPS = 3.4
@@ -134,7 +126,7 @@ export interface Crowd {
   /** How much is left of each tower, by its place, and which of them leave a ruin; what is not named stands. */
   fell: (towers: ReadonlyMap<string, number>, ruins: ReadonlySet<string>) => void
   paint: (view: Matrix) => void
-  /** Draws what the towers shoot, over all that stands on the ground. */
+  /** Draws what the towers shoot and the life of who is hit, over all that stands on the ground. */
   shoot: (view: Matrix) => void
 }
 
@@ -213,6 +205,7 @@ export function createCrowd(
   }
   const readSight = sight.readerOf(program)
   const shots = createShots(gl)
+  const lives = createLives(gl)
 
   return {
     march(soldiers, seconds) {
@@ -238,6 +231,15 @@ export function createCrowd(
           : [],
       )
       shots?.aim(aimed, seconds)
+      lives?.show(
+        soldiers
+          .filter(({ left, shown }) => left > 0 && left < 1 && shown === 1)
+          .map(({ code, side, x, y, left }) => {
+            const color = colorOf(side)
+            const tall = HEAD * (kinds.get(`${code}.${color}`)?.size ?? 1)
+            return [[x, y, heightAt(x, y)], left, TINTS[color], tall]
+          }),
+      )
     },
     fell(left, ruins) {
       for (const color of ["blue", "red"])
@@ -279,6 +281,9 @@ export function createCrowd(
       gl.disable(gl.BLEND)
       gl.bindVertexArray(null)
     },
-    shoot: (view) => shots?.paint(view),
+    shoot(view) {
+      shots?.paint(view)
+      lives?.paint(view, acrossOf(view))
+    },
   }
 }

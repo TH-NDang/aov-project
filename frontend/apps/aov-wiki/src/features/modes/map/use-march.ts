@@ -33,7 +33,7 @@ export const soldierAt = (soldiers: readonly Soldier[], shown: Shown, at: MapPoi
 /** The soldiers of the shown time, if any are to be seen: by the running clock when it is the one the board follows. */
 export function useMarchOf(
   content: MapContent,
-  { lanes, fallen, clearers }: Battle,
+  { lanes, fallen, clearers, round }: Battle,
   time: number | null,
   everything: boolean,
   clock: MatchClock | null,
@@ -45,8 +45,8 @@ export function useMarchOf(
   // While the clock runs its seconds say nothing here, so its ticks start nothing again.
   const seconds = live || !shown ? null : (time ?? (everything ? SAMPLE : null))
   return useMemo(
-    () => ({ content, lanes, fallen, clearers, seconds, live }),
-    [content, lanes, fallen, clearers, seconds, live],
+    () => ({ content, lanes, fallen, clearers, round, seconds, live }),
+    [content, lanes, fallen, clearers, round, seconds, live],
   )
 }
 
@@ -60,44 +60,52 @@ function between(from: readonly Soldier[], to: readonly Soldier[], share: number
     before.delete(soldier.id)
     const mixed = (key: "x" | "y" | "shown" | "stride") =>
       (was?.[key] ?? 0) + (soldier[key] - (was?.[key] ?? 0)) * share
-    if (!was) return { ...soldier, shown: soldier.shown * share }
-    return { ...soldier, x: mixed("x"), y: mixed("y"), shown: mixed("shown"), stride: mixed("stride") }
+    if (!was) return { ...soldier, shown: soldier.shown * share, shotBy: null }
+    return { ...soldier, shotBy: null, x: mixed("x"), y: mixed("y"), shown: mixed("shown"), stride: mixed("stride") }
   })
   return [...staying, ...[...before.values()].map((soldier) => ({ ...soldier, shown: soldier.shown * (1 - share) }))]
 }
 
 /**
  * Walks the soldiers over the relief with the running clock, which takes them on from where they are whatever the reader
- * breaks. While the clock rests, a change takes them over to where they would be. They rest while nobody can see them.
+ * breaks. While the clock rests or when they begin anew, a change takes them over to where they would be. They rest
+ * while nobody can see them.
  * `put` stands them on the board. Returns those last drawn.
  */
 export function useMarch(
   stage: RefObject<HTMLElement | null>,
   renderer: RefObject<ReliefRenderer | null>,
   ready: unknown,
-  { content, lanes, fallen, clearers, seconds, live }: March,
+  { content, lanes, fallen, clearers, round, seconds, live }: March,
   put: (soldiers: readonly Soldier[], seconds: number) => void,
   redraw: () => void,
 ): RefObject<readonly Soldier[]> {
   /** The lanes as last reckoned with the running clock, and the soldiers as last drawn. */
   const reckoned = useRef<Reckoned>(undefined)
   const drawn = useRef<readonly Soldier[]>([])
+  const played = useRef(round)
   useEffect(() => {
     if (!ready || !renderer.current) return
     const field = { content, lanes, fallen, clearers }
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const from = drawn.current
     const goal = live || seconds == null ? [] : soldiersOf(lanes, marchTo(field, seconds))
-    const moves = !live && !still && from.length > 0 && goal.length > 0
+    const anew = played.current !== round
+    if (anew) reckoned.current = undefined
+    played.current = round
+    const moves = !still && from.length > 0 && (live ? anew : goal.length > 0)
     const start = performance.now()
     const show = (now: number) => {
       let time = seconds
+      let there = goal
       if (live) {
         const at = live.now()
         time = live.speed >= BLUR ? steadyTime(content, at) : at
         reckoned.current = marchTo(field, time, reckoned.current)
-        drawn.current = soldiersOf(lanes, reckoned.current)
-      } else drawn.current = moves ? between(from, goal, eased(Math.min(1, (now - start) / SHIFT))) : goal
+        there = soldiersOf(lanes, reckoned.current)
+      }
+      const share = (now - start) / SHIFT
+      drawn.current = moves && share < 1 ? between(from, there, eased(Math.max(0, share))) : there
       put(drawn.current, time ?? 0)
       redraw()
     }
@@ -117,6 +125,6 @@ export function useMarch(
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [stage, renderer, ready, content, lanes, fallen, clearers, seconds, live, put, redraw])
+  }, [stage, renderer, ready, content, lanes, fallen, clearers, round, seconds, live, put, redraw])
   return drawn
 }
