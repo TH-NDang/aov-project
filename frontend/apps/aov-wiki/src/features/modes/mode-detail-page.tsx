@@ -35,9 +35,9 @@ export function ModeDetailPage() {
   const { href, locale } = useWikiContext()
   const text = useWikiText()
   const layout = usePageLayout()
-  const mode = useQuery(modeQuery(code))
+  const mode = useQuery(modeQuery(code, locale))
   const hasGuide = !!mode.data?.hasGuide
-  const guide = useQuery({ ...guideQuery(code), enabled: hasGuide })
+  const guide = useQuery({ ...guideQuery(code, locale), enabled: hasGuide })
   const videos = useModeVideos(mode.data?.id)
   // Every tab shares the mode's address as canonical: only the mode page itself is prerendered.
   const headArt = mode.data?.content.artAssetId ? mode.data.images[mode.data.content.artAssetId] : null
@@ -53,6 +53,7 @@ export function ModeDetailPage() {
         ? modeMeta(
             {
               code: mode.data.code,
+              contentLocale: mode.data.contentLocale,
               name: mode.data.content.name,
               summary: mode.data.content.summary,
               hasGuide,
@@ -229,7 +230,8 @@ function Sources({ content, edition }: { content: ModeContent; edition?: string 
 /** A mode with little recorded still leads somewhere: four more modes of its group, those with art first. */
 function OtherModes({ code, group }: { code: string; group: ModeContent["group"] }) {
   const text = useWikiText()
-  const modes = useQuery(modeCardsQuery())
+  const { locale } = useWikiContext()
+  const modes = useQuery(modeCardsQuery(locale))
   const peers = (modes.data?.items ?? []).filter((mode) => mode.group === group)
   const at = peers.findIndex((mode) => mode.code === code)
   // Starting after this mode and wrapping around gives every page different neighbours.

@@ -8,6 +8,7 @@ import com.wikiaov.gamemode.internal.domain.AutoChessContent.LineupUnit;
 import com.wikiaov.gamemode.internal.domain.AutoChessContent.Unit;
 import com.wikiaov.gamemode.internal.domain.AutoChessContent.UnitStats;
 import com.wikiaov.gamemode.internal.domain.ContentChecks;
+import com.wikiaov.gamemode.internal.domain.ModeTexts;
 import com.wikiaov.platform.ApiFieldError;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -67,6 +68,7 @@ public final class AutoChessContentRules {
         var blessingCodes = blessings(checks, content);
         quests(checks, content);
         lineups(checks, content, unitCodes, itemCodes, traitCodes, blessingCodes);
+        ModeTexts.validate(checks, content);
 
         return checks.errors();
     }

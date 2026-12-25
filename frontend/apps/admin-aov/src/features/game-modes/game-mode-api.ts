@@ -3,7 +3,7 @@ import type { MediaSourceInput } from "@aov/ui/lib/media-credit"
 import { uploadHeroImage, type Request } from "@/lib/api/publishing-api"
 import type { PageSlice } from "@/lib/hero-types"
 import type { MapContent } from "@aov/ui/lib/battle-map"
-import type { ModeItemTier } from "@aov/ui/lib/game-mode"
+import type { ModeItemTier, ModeTranslations } from "@aov/ui/lib/game-mode"
 
 export type ModeGroup = "PVP" | "ENTERTAINMENT"
 export type AvailabilityStatus = "ALWAYS_OPEN" | "LIMITED" | "SPECIAL" | "CLOSED" | "LOCKED" | "UNKNOWN"
@@ -56,6 +56,7 @@ export interface ModeContent {
   heroes: ModeHero[]
   specialItems: ModeItem[]
   sources: { label: string; url?: string | null; observedOn?: string | null }[]
+  translations?: ModeTranslations
 }
 
 export interface Revision {
@@ -162,6 +163,7 @@ export interface GuideContent {
   quests: { code: string; task: string; reward?: string | null }[]
   lineups: GuideLineup[]
   sources: { label: string; url?: string | null; observedOn?: string | null }[]
+  translations?: ModeTranslations
 }
 
 export interface GuideLineup {

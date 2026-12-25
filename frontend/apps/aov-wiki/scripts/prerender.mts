@@ -341,7 +341,7 @@ export async function readPublishedCatalog(
       readPages<PublishedEntry>(read, "/arcana"),
       readPages<PublishedEntry>(read, "/spells"),
       readPages<PublishedEntry>(read, "/spells/archived"),
-      read<{ items: PublishedMode[] }>("/game-modes", {}, false).then((answer) => answer.items),
+      read<{ items: PublishedMode[] }>("/game-modes", { locale }, false).then((answer) => answer.items),
       (notesCache.marks ??= readChangeMarks(read)),
     ])
   // The notes come after the lists, so they add no more than DETAIL_CONCURRENCY requests at a time to the API's load.

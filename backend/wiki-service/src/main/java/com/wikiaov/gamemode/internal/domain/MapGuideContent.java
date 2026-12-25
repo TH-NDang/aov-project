@@ -1,9 +1,12 @@
 package com.wikiaov.gamemode.internal.domain;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.wikiaov.gamemode.internal.domain.GameModeContent.Source;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One consistent snapshot of the in-game battlefield encyclopedia of a mode: the objects on the map, named areas, the
@@ -23,9 +26,9 @@ import java.util.UUID;
  *                          second look of the map
  */
 public record MapGuideContent(
-        String name,
+        @ReaderText String name,
         LocalDate observedOn,
-        String summary,
+        @ReaderText String summary,
         UUID backgroundAssetId,
         List<MapObject> objects,
         List<Area> areas,
@@ -33,8 +36,9 @@ public record MapGuideContent(
         List<TempoMoment> tempo,
         List<Source> sources,
         List<Terrain> terrain,
-        Relief relief
-) {
+        Relief relief,
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, Map<String, String>> translations
+) implements TranslatedContent<MapGuideContent> {
 
     public MapGuideContent {
         objects = copy(objects);
@@ -43,10 +47,22 @@ public record MapGuideContent(
         tempo = copy(tempo);
         sources = copy(sources);
         terrain = copy(terrain);
+        translations = translations == null ? Map.of() : Map.copyOf(translations);
     }
 
     public static MapGuideContent empty() {
-        return new MapGuideContent(null, null, null, null, null, null, null, null, null, null, null);
+        return new MapGuideContent(null, null, null, null, null, null, null, null, null, null, null, null);
+    }
+
+    @Override
+    public MapGuideContent withTranslations(Map<String, Map<String, String>> replacement) {
+        return new MapGuideContent(name, observedOn, summary, backgroundAssetId, objects, areas, lanes, tempo, sources,
+                terrain, relief, replacement);
+    }
+
+    @Override
+    public @Nullable String leadText() {
+        return summary == null || summary.isBlank() ? name : summary;
     }
 
     private static <T> List<T> copy(List<T> values) {
@@ -72,15 +88,15 @@ public record MapGuideContent(
      */
     public record MapObject(
             String code,
-            String name,
+            @ReaderText String name,
             String category,
             String glyph,
             UUID iconAssetId,
             UUID pictureAssetId,
             UUID redPictureAssetId,
             String family,
-            List<String> tags,
-            String summary,
+            @ReaderText List<String> tags,
+            @ReaderText String summary,
             Timing firstSpawn,
             Timing respawn,
             Timing leaves,
@@ -103,7 +119,7 @@ public record MapGuideContent(
      */
     public record Timing(
             Integer seconds,
-            String note
+            @ReaderText String note
     ) {
     }
 
@@ -115,7 +131,7 @@ public record MapGuideContent(
     */
     public record Patrol(
             Integer seconds,
-            String note,
+            @ReaderText String note,
             List<Step> path
     ) {
 
@@ -137,8 +153,8 @@ public record MapGuideContent(
     }
 
     public record Section(
-            String title,
-            String body
+            @ReaderText String title,
+            @ReaderText String body
     ) {
     }
 
@@ -159,7 +175,7 @@ public record MapGuideContent(
     public record Spot(
             String key,
             String side,
-            String label,
+            @ReaderText String label,
             Double x,
             Double y
     ) {
@@ -173,9 +189,9 @@ public record MapGuideContent(
      */
     public record Area(
             String code,
-            String name,
+            @ReaderText String name,
             String side,
-            String summary,
+            @ReaderText String summary,
             List<Point> outline
     ) {
 
@@ -195,9 +211,9 @@ public record MapGuideContent(
      */
     public record Lane(
             String code,
-            String name,
+            @ReaderText String name,
             String glyph,
-            String body,
+            @ReaderText String body,
             List<String> heroCodes,
             List<Point> positions,
             List<Point> path
@@ -222,9 +238,9 @@ public record MapGuideContent(
     public record TempoMoment(
             Integer seconds,
             String phase,
-            String notice,
+            @ReaderText String notice,
             List<Callout> callouts,
-            List<String> steps
+            @ReaderText List<String> steps
     ) {
 
         public TempoMoment {
@@ -238,7 +254,7 @@ public record MapGuideContent(
      * its places the label marks.
      */
     public record Callout(
-            String label,
+            @ReaderText String label,
             String objectCode,
             String spotKey,
             Double x,

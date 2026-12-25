@@ -94,25 +94,25 @@ export const shareSkins = (apiBase: string, freshMs = FRESH_MS) =>
 
 /**
  * The published guide of a mode with one (the auto-chess mode), read again every few minutes as the catalog is; null
- * for a mode without one. Guides have no language variant.
+ * for a mode without one.
  */
 export function shareGuides(apiBase: string, freshMs = FRESH_MS) {
-  const read = apiReader(apiBase, RETRY_DELAY_MS, "vi-VN")
   const known = new Map<string, { guide: Promise<SharedGuide | null>; at: number }>()
-  return (code: string): Promise<SharedGuide | null> => {
-    const held = known.get(code)
+  return (code: string, locale: WikiLocale): Promise<SharedGuide | null> => {
+    const key = `${locale} ${code}`
+    const held = known.get(key)
     if (held && Date.now() - held.at <= freshMs) return held.guide
-    const guide = read<SharedGuide>(`/game-modes/${encodeURIComponent(code)}/auto-chess`, {}, false).catch(
-      (error: unknown) => {
-        if (error instanceof NotPublic) return null
-        // A failed reading keeps the last guide, and is tried again by the next asker.
-        if (held) known.set(code, held)
-        else known.delete(code)
-        if (held) return held.guide
-        throw error
-      },
-    )
-    known.set(code, { guide, at: Date.now() })
+    const read = apiReader(apiBase, RETRY_DELAY_MS, locale)
+    const address = `/game-modes/${encodeURIComponent(code)}/auto-chess`
+    const guide = read<SharedGuide>(address, { locale }, false).catch((error: unknown) => {
+      if (error instanceof NotPublic) return null
+      // A failed reading keeps the last guide, and is tried again by the next asker.
+      if (held) known.set(key, held)
+      else known.delete(key)
+      if (held) return held.guide
+      throw error
+    })
+    known.set(key, { guide, at: Date.now() })
     return guide
   }
 }

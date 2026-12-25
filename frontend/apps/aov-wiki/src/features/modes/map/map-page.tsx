@@ -12,9 +12,9 @@ import "./map-page.css"
 export function MapPage() {
   const { code } = useParams()
   const { search } = useLocation()
-  const { href } = useWikiContext()
+  const { href, locale } = useWikiContext()
   const text = useWikiText()
-  const cards = useQuery({ ...modeCardsQuery(), enabled: !code })
+  const cards = useQuery({ ...modeCardsQuery(locale), enabled: !code })
   if (code) return <MapView key={code} code={code} />
   if (cards.isPending) return <MapSkeleton />
   const first = cards.data?.items.find((card) => card.hasMap)
@@ -32,11 +32,19 @@ export function MapPage() {
 function MapView({ code }: { code: string }) {
   const { href, locale } = useWikiContext()
   const text = useWikiText()
-  const map = useQuery(mapQuery(code))
+  const map = useQuery(mapQuery(code, locale))
   const missing = map.error instanceof WikiApiError && map.error.status === 404
   usePageHead(
     map.data
-      ? mapMeta({ code, modeName: map.data.modeName, name: map.data.content.name }, locale)
+      ? mapMeta(
+          {
+            code,
+            contentLocale: map.data.contentLocale,
+            modeName: map.data.modeName,
+            name: map.data.content.name,
+          },
+          locale,
+        )
       : missing
         ? notFoundMeta(locale, `/map/${encodeURIComponent(code)}`, "map")
         : null,

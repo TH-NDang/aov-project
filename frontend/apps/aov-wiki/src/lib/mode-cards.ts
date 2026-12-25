@@ -33,6 +33,8 @@ export interface ModeDuration {
 
 export interface ModeCard {
   code: string
+  /** The language the card is written in: the reader's, else one it falls back to. */
+  contentLocale: string
   name: string
   group: "PVP" | "ENTERTAINMENT"
   order?: number | null
@@ -46,12 +48,12 @@ export interface ModeCard {
   publishedAt: string
 }
 
-/** The key of the list; every other key of a mode lives beside it in the Modes section. */
+/** The start of the list's keys, one a language; every other key of a mode lives beside it in the Modes section. */
 export const MODE_CARDS_KEY = ["wiki", "game-modes"] as const
 
-export const modeCardsQuery = () =>
+export const modeCardsQuery = (locale: string) =>
   queryOptions({
-    queryKey: MODE_CARDS_KEY,
-    queryFn: ({ signal }) => wikiGet<{ items: ModeCard[] }>("/game-modes", signal),
+    queryKey: [...MODE_CARDS_KEY, locale],
+    queryFn: ({ signal }) => wikiGet<{ items: ModeCard[] }>(`/game-modes?locale=${encodeURIComponent(locale)}`, signal),
     staleTime: 60_000,
   })

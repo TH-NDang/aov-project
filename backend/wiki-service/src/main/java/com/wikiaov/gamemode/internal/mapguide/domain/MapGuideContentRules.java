@@ -15,6 +15,7 @@ import com.wikiaov.gamemode.internal.domain.MapGuideContent.Step;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.TempoMoment;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Terrain;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Timing;
+import com.wikiaov.gamemode.internal.domain.ModeTexts;
 import com.wikiaov.platform.ApiFieldError;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -86,6 +87,7 @@ public final class MapGuideContentRules {
         terrain(checks, content.terrain());
         relief(checks, content.relief(), spots.keySet());
         GameModeContentRules.sources(checks, "sources", content.sources());
+        ModeTexts.validate(checks, content);
 
         return checks.errors();
     }

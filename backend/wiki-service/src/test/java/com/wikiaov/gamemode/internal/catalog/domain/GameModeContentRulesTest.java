@@ -31,7 +31,7 @@ class GameModeContentRulesTest {
         var content = new GameModeContent("Vua tốc độ", "CASUAL", null, null, new Duration(9, 5),
                 new Availability("SOON", "Mở hữu hạn 14 giờ", LocalDate.of(2026, 11, 9), LocalDate.of(2026, 11, 8),
                         null, null),
-                null, "MOBA", null, null, null, null);
+                null, "MOBA", null, null, null, null, null);
 
         assertThat(GameModeContentRules.validate(content)).extracting(ApiFieldError::path)
                 .containsExactlyInAnyOrder("group", "guideKind", "duration.maxMinutes", "availability.status",
@@ -42,7 +42,7 @@ class GameModeContentRulesTest {
     void keepsTheGameLabelWithoutDerivingDates() {
         var availability = new Availability("LIMITED", "Mở hữu hạn 14 giờ", null, null, null, null);
         var content = new GameModeContent("Đấu móc", "ENTERTAINMENT", null, null, new Duration(5, 9), availability,
-                null, null, List.of(), List.of(), List.of(), List.of());
+                null, null, List.of(), List.of(), List.of(), List.of(), null);
 
         assertThat(GameModeContentRules.validate(content)).isEmpty();
         assertThat(content.availability().startsOn()).isNull();
@@ -85,6 +85,6 @@ class GameModeContentRulesTest {
             List<SpecialItem> specialItems) {
         return new GameModeContent("Mode", "ENTERTAINMENT", null, null, null,
                 new Availability("LIMITED", null, null, null, null, null), null, null, rules, heroes, specialItems,
-                List.of());
+                List.of(), null);
     }
 }
