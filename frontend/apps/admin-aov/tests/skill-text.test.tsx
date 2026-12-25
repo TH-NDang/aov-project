@@ -117,16 +117,23 @@ test("Chinese, Thai and Indonesian text is read the same way", () => {
   )
 })
 
+test("a word the game writes right against a percentage gets its space, except in Chinese and Thai", () => {
+  assert.deepEqual(texts("Gây 375 (+86%Công phép) sát thương phép."), ["Gây 375 (+86% Công phép) sát thương phép."])
+  assert.deepEqual(texts("Hồi <b>2%</b>máu tối đa, tăng 20%."), ["Hồi <b>2%</b> máu tối đa, tăng 20%."])
+  assert.deepEqual(texts("造成200（+50%物理攻擊）點物理傷害。"), ["造成200（+50%物理攻擊）點物理傷害。"])
+  assert.deepEqual(texts("เพิ่มความเร็ว 30%นาน 2 วินาที"), ["เพิ่มความเร็ว 30%นาน 2 วินาที"])
+})
+
 test("figures come forward and brackets step back, while the game's colours stay", () => {
   assert.equal(
     skillRichLine("Gây 200 <color=#C6633E>(+100%Công vật lý)</color> trong 1.5 giây (giảm nửa với lính)."),
-    "Gây <b>200</b> <color=#C6633E>(+100%Công vật lý)</color> trong <b>1.5 giây</b> <muted>(giảm nửa với lính)</muted>.",
+    "Gây <b>200</b> <color=#C6633E>(+100% Công vật lý)</color> trong <b>1.5 giây</b> <muted>(giảm nửa với lính)</muted>.",
   )
   assert.equal(
     skillRichLine("Tăng 3/4/5 giây và 40%~68% tốc đánh"),
     "Tăng <b>3/4/5 giây</b> và <b>40%~68%</b> tốc đánh",
   )
-  assert.equal(skillRichLine("Gây 5%Máu tối đa"), "Gây <b>5%</b>Máu tối đa")
+  assert.equal(skillRichLine("Gây 5%Máu tối đa"), "Gây <b>5%</b> Máu tối đa")
   assert.equal(
     skillRichLine("Nhận <color=#5AADC9>15% miễn thương</color>"),
     "Nhận <color=#5AADC9><b>15%</b> miễn thương</color>",
