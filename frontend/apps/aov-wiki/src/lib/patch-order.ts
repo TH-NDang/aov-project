@@ -13,9 +13,6 @@ export interface ChangeStanding {
   place?: number | null
 }
 
-/** From this many entries of one kind on, they stand in groups under the groups' names; fewer only keep their order. */
-export const GROUPED_FROM = 6
-
 const last = Number.MAX_SAFE_INTEGER
 
 /**

@@ -204,6 +204,30 @@
 .wiki-armory-removed s {
   text-decoration-color: color-mix(in srgb, var(--aov-danger) 70%, transparent);
 }
+/* The tiers of a group, highest first, each under its name on a short quiet line. */
+.wiki-armory-tier + .wiki-armory-tier {
+  margin-top: 16px;
+}
+.wiki-armory-tier-name {
+  font: var(--wiki-type-meta);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--aov-text-soft);
+  font-weight: 600;
+}
+.wiki-armory-tier-name > small {
+  color: var(--aov-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-armory-tier-name::after {
+  width: 72px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--aov-line-strong), transparent);
+  content: "";
+}
 /* Changed entries: cards in two columns. */
 .wiki-armory-grid {
   display: grid;

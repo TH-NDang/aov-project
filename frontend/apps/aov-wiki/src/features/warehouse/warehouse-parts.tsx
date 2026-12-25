@@ -5,10 +5,6 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import type { ArcanaColor } from "./use-item-catalog"
 
-const ROMAN_TIERS = ["I", "II", "III"]
-/** A tier as the game writes it. */
-export const romanTier = (tier: number) => ROMAN_TIERS[tier - 1] ?? String(tier)
-
 const ARCANA_COLOR_NAMES: Record<ArcanaColor, [string, string]> = {
   RED: ["Đỏ", "Red"],
   PURPLE: ["Tím", "Purple"],

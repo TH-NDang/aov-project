@@ -8,7 +8,8 @@ import { NewMark } from "../../components/wiki-marks"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { itemChangeLines, type ItemChangeLine } from "../../lib/item-change-lines"
 import { armoryGroups, armoryShelves, keepsArmoryEntry, type ArmoryFilter } from "../../lib/patch-armory"
-import { GROUPED_FROM } from "../../lib/patch-order"
+import { inRuns } from "../../lib/patch-order"
+import { romanTier } from "../../lib/tier-names"
 import type { PatchEntryPart, PatchPlace } from "../../lib/patch-address"
 import type { ShopPlace } from "../../lib/patch-shop"
 import { shopRole } from "../../lib/shop-roles"
@@ -289,7 +290,8 @@ function LargeCard({ entry, group }: { entry: ArmoryEntry; group?: string }) {
 }
 
 /** A new entry as a framed tile with the "New" mark, its picture over its name. */
-function NewTile({ entry, group }: { entry: ArmoryEntry; group?: string }) {
+function NewTile({ entry }: { entry: ArmoryEntry }) {
+  const text = useWikiText()
   const { named } = usePatchPlaces()
   return (
     <div
@@ -304,7 +306,7 @@ function NewTile({ entry, group }: { entry: ArmoryEntry; group?: string }) {
         <Name entry={entry} />
       </span>
       <span className="wiki-armory-new-group">
-        {group}
+        {entry.tier ? `${text("Cấp", "Tier")} ${romanTier(entry.tier)}` : null}
         <PlaceWords place={entry.place} />
       </span>
       <NewMark className="wiki-armory-new-tag" />
@@ -316,8 +318,8 @@ function NewTile({ entry, group }: { entry: ArmoryEntry; group?: string }) {
 }
 
 /**
- * What came into the game. A few tiles each say their group; many stand group by group, the tiles running on from line
- * to line under a rail in the colour of their group, which names it where the group or a line begins.
+ * What came into the game, group by group: the tiles run on from line to line under a rail in the colour of their
+ * group, which names it where the group or a line begins.
  */
 function NewTiles({
   part,
@@ -330,13 +332,12 @@ function NewTiles({
 }) {
   const text = useWikiText()
   const [grid, columns] = useGridColumns()
-  const groupOf = (code: string | null | undefined) => groups.find((group) => group.code === code)
-  if (!groups.length || entries.length < GROUPED_FROM)
+  if (!groups.length)
     return (
       <ul className="wiki-armory-new">
         {entries.map((entry) => (
           <li key={entry.id}>
-            <NewTile entry={entry} group={groupOf(entry.category)?.name} />
+            <NewTile entry={entry} />
           </li>
         ))}
       </ul>
@@ -349,7 +350,7 @@ function NewTiles({
   return (
     <div ref={grid} className="wiki-armory-new" data-grouped="">
       {runs.map(({ category, entries: held }, run) => {
-        const group = groupOf(category)
+        const group = groups.find(({ code }) => code === category)
         const name = group?.name ?? text("Khác", "Other")
         return (
           <ul key={category ?? "other"} aria-label={name}>
@@ -440,6 +441,8 @@ export function PatchArmory({
   const added = shelves.added.filter(kept)
   const removed = shelves.removed.filter(kept)
   const named = groups.length > 0
+  // Where every changed entry is of one tier, naming it would say nothing.
+  const tiered = new Set(shelves.groups.flatMap((group) => group.entries.map((entry) => entry.tier))).size > 1
   const sold = part === "item"
 
   if (entries.length <= FEW)
@@ -494,11 +497,21 @@ export function PatchArmory({
                 <small>{shown.length}</small>
               </h3>
             )}
-            <div className="wiki-armory-grid">
-              {shown.map((entry) => (
-                <ArmoryCard key={entry.id} entry={entry} />
-              ))}
-            </div>
+            {inRuns(shown, (entry) => (tiered ? entry.tier : null)).map(({ part: tier, entries: level }) => (
+              <div key={tier ?? "none"} className="wiki-armory-tier">
+                {tier && (
+                  <p className="wiki-armory-tier-name">
+                    {text("Cấp", "Tier")} {romanTier(tier)}
+                    <small>{level.length}</small>
+                  </p>
+                )}
+                <div className="wiki-armory-grid">
+                  {level.map((entry) => (
+                    <ArmoryCard key={entry.id} entry={entry} />
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         )
       })}

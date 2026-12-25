@@ -510,11 +510,12 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
 - Tab Tổng quan (`PatchOverview`) cho thấy mọi thứ có thay đổi bằng biểu tượng. Tướng ra mắt, dạng mới hay làm lại có ô
   tranh; tướng còn lại là ảnh mặt góc vuông đứng thẳng hàng, chia theo loại thay đổi trên nền nhạt màu loại. Mỗi phần kho một khay với
   hình riêng: trang bị là ô nghiêng, phù hiệu là quả cầu có vành, ngọc là lục giác; lỗi đã sửa là mặt tròn, video là một
-  chồng ảnh. Phần kho trên mười mục chia theo loại và giấu tên. Loại nào có từ sáu mục (`GROUPED_FROM`), kể cả loại Mới,
-  chia tiếp theo nhóm: tướng theo vai trò, trang bị theo Công, Phép, Thủ… Tên nhóm đứng trên, sau tên là đường kẻ màu
-  của nhóm chạy hết các mục của nhóm rồi mờ dần (`GroupRail`), như đường kẻ bậc ở trang Trang phục. Loại có từ hai mươi
-  mục kho thì mỗi nhóm một cột, nhóm nhỏ xếp chồng ở cột cuối, cấp cao nhất đứng trên và to nhất, mỗi cấp dưới nhỏ hơn
-  một chút. Rê chuột vào biểu tượng thì có thẻ nói loại và nội dung, bấm thì
+  chồng ảnh. Phần kho có tới bốn mục nằm chung một khay, nhiều hơn thì chia theo loại, trên mười mục thì giấu tên. Mọi
+  loại, kể cả Mới, Tăng và Giảm, chia tiếp theo nhóm: tướng theo vai trò, trang bị theo Công, Phép, Thủ… Tên nhóm đứng
+  trên, sau tên là đường kẻ màu của nhóm chạy hết các mục của nhóm rồi mờ dần (`GroupRail`), như đường kẻ bậc ở trang
+  Trang phục. Trong nhóm, mỗi cấp có số La Mã ở lề (`TierMark`), cấp cao nhất đứng đầu và to nhất, mỗi cấp dưới nhỏ hơn
+  một chút; phần chỉ có một cấp thì không ghi. Loại có từ hai mươi mục kho thì mỗi nhóm một cột, nhóm nhỏ xếp chồng ở
+  cột cuối. Rê chuột vào biểu tượng thì có thẻ nói loại và nội dung, bấm thì
   mở tab và tới đúng mục.
 - Thứ tự các mục của một bản (chủ dự án, 25/12/2026; `inPatchOrder` trong `src/lib/patch-order.ts`) giống nhau ở mọi
   bản, mọi tab, danh sách tìm và các cụm tướng ở trang danh sách: trước hết theo loại (ra mắt, dạng mới, mới, làm lại,
@@ -527,8 +528,8 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
 - Mỗi tab còn lại một kiểu. Video (`PatchVideos`): video nói cả bản đứng lớn, tối đa bốn video bên cạnh, phần còn lại
   thành kệ; ngày ra mắt là một cổng ngang giữa video sau và trước ngày đó; video của tướng mang mặt tướng. Tướng: từ bốn
   tướng trở lên thì wide có danh sách theo loại dính bên trái (`HeroRail`), mỗi tướng kèm dấu vai trò, sáng tướng đang
-  đọc, bấm tên loại để lọc. Kho: món mới đứng đầu (từ sáu món thì nối nhau theo nhóm, mỗi thẻ mang một đoạn đường kẻ
-  của nhóm, tên nhóm lặp lại ở đầu mỗi hàng), rồi từng nhóm, món đã gỡ ở cuối;
+  đọc, bấm tên loại để lọc. Kho: món mới đứng đầu (nối nhau theo nhóm, mỗi thẻ mang một đoạn đường kẻ của nhóm, tên nhóm
+  lặp lại ở đầu mỗi hàng), rồi từng nhóm với các cấp tách riêng, món đã gỡ ở cuối;
   tối đa bốn mục thì mỗi mục một thẻ lớn có hình theo phần, kèm chỉ số và hiệu ứng khi mục mới hoặc chưa có số liệu thay
   đổi. Sửa lỗi: thẻ hai cột, ảnh có dấu tích.
 - Mỗi phần và mỗi mục của một bản có link riêng (ADR-087): rê chuột hay đưa focus vào đầu thẻ thì

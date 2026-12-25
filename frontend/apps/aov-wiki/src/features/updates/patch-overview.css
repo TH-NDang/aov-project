@@ -16,12 +16,11 @@
   padding: 14px 18px 18px;
   background: var(--aov-surface);
 }
-.wiki-patch-zone[data-part="hero"],
-.wiki-patch-zone[data-size="many"] {
+.wiki-patch-zone:is([data-part="hero"], [data-size="many"], [data-size="sorted"]) {
   flex: 1 1 100%;
 }
 /* What has its own blocks stands straight on the page. */
-.wiki-patch-zone:is([data-part="hero"], [data-size="many"]) {
+.wiki-patch-zone:is([data-part="hero"], [data-size="many"], [data-size="sorted"]) {
   padding: 0;
   margin-bottom: 8px;
   background: none;
@@ -152,6 +151,12 @@
 .wiki-patch-zone[data-size="many"] .wiki-patch-group[data-parted] {
   flex: 1 1 100%;
 }
+.wiki-patch-zone[data-size="sorted"] .wiki-patch-group {
+  flex: var(--faces, 1) 1 calc(var(--faces, 1) * 80px + 32px);
+}
+.wiki-patch-zone[data-size="sorted"] .wiki-patch-runs > .wiki-patch-shelf {
+  flex-basis: calc(min(var(--faces), 4) * 80px + 22px);
+}
 /* ---------- A kind parted by group, each group under its rail (group-rail.css) ---------- */
 .wiki-patch-runs {
   display: flex;
@@ -160,12 +165,12 @@
 }
 /* A group is as wide as its icons ask for, and never narrower than its name and some of its line. */
 .wiki-patch-runs > .wiki-patch-shelf {
-  min-width: min(100%, 118px);
-  flex: var(--faces) 1 calc(min(var(--faces), 3) * 56px);
+  min-width: min(100%, 104px);
+  flex: var(--faces) 1 calc(min(var(--faces), 3) * 47px + 22px);
 }
 .wiki-patch-shelves {
   display: grid;
-  grid-template-columns: repeat(var(--long), minmax(0, 1fr)) minmax(136px, auto);
+  grid-template-columns: repeat(var(--long), minmax(0, 1fr)) 128px;
   gap: 0 24px;
 }
 .wiki-patch-shelf {
@@ -180,20 +185,36 @@
   align-content: start;
   gap: 20px;
 }
-/* The highest tier is drawn largest, and each one below it smaller, on lines of its own. */
-.wiki-patch-zone[data-size="many"] .wiki-patch-shelf .wiki-patch-icons {
-  --tile: 44px;
-  gap: 7px;
+/* The tiers of a group follow each other along a line where there is room; in a column each takes lines of its own. */
+.wiki-patch-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
-.wiki-patch-zone[data-size="many"] .wiki-patch-shelf .wiki-patch-icons[data-tier="2"] {
-  --tile: 38px;
+.wiki-patch-shelves .wiki-patch-tiers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
-.wiki-patch-zone[data-size="many"] .wiki-patch-shelf .wiki-patch-icons[data-tier="1"] {
-  --tile: 32px;
+/* A tier stands beside its lines of icons. The highest is drawn largest and each one below it a little smaller. */
+.wiki-patch-tier {
+  --tile: 41px;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 6px;
 }
-.wiki-patch-zone[data-size="many"] .wiki-patch-shelf .wiki-patch-icon {
+.wiki-patch-tier[data-tier="2"] {
+  --tile: 36px;
+}
+.wiki-patch-tier[data-tier="1"] {
+  --tile: 31px;
+}
+.wiki-patch-zone[data-size="many"] .wiki-patch-tier .wiki-patch-icon {
   --icon: var(--tile);
 }
+.wiki-patch-zone[data-size="many"] .wiki-patch-tier .wiki-patch-icons {
+  gap: 5px;
+}
+/* The few of a short group stand two by two. */
 .wiki-patch-zone[data-size="many"] .wiki-patch-shelves-short .wiki-patch-icons {
   max-width: 96px;
 }
@@ -305,7 +326,7 @@
 .wiki-patch-zone[data-part="item"] li:nth-child(3n) .wiki-patch-icon-art > span:first-child {
   rotate: -2deg;
 }
-.wiki-patch-zone[data-part="item"]:not([data-size="many"]) li:nth-child(even) {
+.wiki-patch-zone[data-part="item"]:is([data-size="few"], [data-size="some"]) li:nth-child(even) {
   translate: 0 8px;
 }
 /* Enchantments: orbs, the ring of the board turning behind them. */
@@ -377,11 +398,6 @@
   margin-top: 2px;
 }
 @media (min-width: 900px) {
-  /* Three groups or more share a line, so each folds its icons into two even rows. */
-  .wiki-patch-zone[data-size="many"] .wiki-patch-runs > :nth-last-child(n + 3) .wiki-patch-icons,
-  .wiki-patch-zone[data-size="many"] .wiki-patch-runs > :nth-last-child(n + 3) ~ * .wiki-patch-icons {
-    max-width: calc(max(3, var(--faces) / 2 + 0.5) * 56px);
-  }
   .wiki-patch-board[data-leads="1"] {
     grid-template-columns: minmax(280px, 30%) minmax(0, 1fr);
   }
@@ -444,8 +460,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
-  .wiki-patch-zone[data-size="many"] .wiki-patch-shelf .wiki-patch-icons:not([data-tier="1"], [data-tier="2"]) {
-    --tile: 41px;
+  /* Seven of the highest tier to a line. */
+  .wiki-patch-tier[data-tier="3"] {
+    --tile: 40px;
   }
   /* Five faces to a line, so a role of five is one line, and a role of three has room for one more beside it. */
   .wiki-patch-runs {
