@@ -1481,7 +1481,8 @@ một hồ sơ cho mỗi tên.
 - Công bố: bản công bố kế hoạch chép dòng đội hình nên có `shownName`. Bản công bố ván có thêm `shownNames`
   {playerId: tên}, lấy từ dòng đội hình của đội mà người đó ngồi ở giải của ván; không có tên ở giải thì không có mục.
   Bản chép hồ sơ trong `players` vẫn là hồ sơ, tên thi đấu giữ nguyên. Ván và kế hoạch công bố trước khi đổi tên ở giải
-  hiện tên cũ cho tới lần công bố sau.
+  hiện tên cũ cho tới lần công bố sau. Riêng các ván đã công bố trước 25/12/2026 nhận tên ở giải một lần qua
+  V065, không cần công bố lại; lịch sử công bố giữ tên đã hiện lúc đó.
 - Stream: trong một giải (trang giải, trận, ván, đội hình của đội theo mùa) người chơi mang tên ở giải; thống kê theo
   ván (`/competitions/{id}/lineups`, thống kê của một tuyển thủ) cũng vậy. Trang tuyển thủ mang tên ở giải của giải gần
   nhất người đó tham dự (không có thì tên thi đấu của hồ sơ); mỗi dòng giải mang tên khác tên đó thì ghi "Thi đấu với
