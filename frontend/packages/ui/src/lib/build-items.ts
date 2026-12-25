@@ -15,6 +15,16 @@ export const ROLE_ITEM_GROUPS = ["di-rung", "phu-tro"] as const
 /** The shop groups (Wiki item category codes) a hero holds one item of: boots, the jungle item, the support item. */
 export const ONE_PER_BUILD_GROUPS = ["toc-chay", ...ROLE_ITEM_GROUPS] as const
 
+/**
+ * The shop groups whose items a player buys a step at a time, the first step at the start of the match: boots and the
+ * jungle item. A buying path shows their steps by itself; the other items are mostly bought whole.
+ */
+const STEPPED_GROUPS = ["toc-chay", "di-rung"] as const
+
+/** Whether the items of the group are bought a step at a time. */
+export const boughtInSteps = (group: string | null | undefined) =>
+  !!group && STEPPED_GROUPS.some((code) => code === group)
+
 /** Whether a hero holds one item of the group at most. */
 export const onePerBuild = (group: string | null | undefined) =>
   !!group && ONE_PER_BUILD_GROUPS.some((code) => code === group)

@@ -1,68 +1,166 @@
 /*
- * A build without enchantments starts at its primary branch: the four branches as tall banners in their own colours,
- * the emblem on top, as the game offers them before a set is built.
+ * The enchantment set on the game's stage, right on the page: the primary branch and its tiers on a line in the
+ * branch's colour, the two secondary ones under a dashed rule. Every picture has one ring and nothing around it, and
+ * every spot a head of one height, so the lines run through the middle of the pictures.
  */
-.wiki-build-branches {
-  display: grid;
-  gap: 12px;
+.wiki-build-set {
+  --set-spot: 104px;
+  --set-head: 92px;
+  --set-art: 64px;
+  --set-top: 84px;
+  padding: 4px 0;
 }
-.wiki-build-branches > p {
-  margin: 0;
-  font: var(--wiki-type-body);
-  color: var(--aov-muted);
+.wiki-build-set-row {
+  display: flex;
+  align-items: flex-start;
 }
-.wiki-build-branches > ul {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.wiki-build-set-row[data-side] {
+  --set-head: 76px;
+  --set-art: 56px;
+  border-top: 1px dashed var(--aov-line-strong);
+  margin-top: 16px;
+  padding-top: 12px;
 }
-.wiki-build-branches button {
+.wiki-build-set-pair {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: flex-start;
+}
+.wiki-build-set-pair + .wiki-build-set-pair {
+  margin-inline-start: 44px;
+}
+.wiki-build-set-spot {
+  --wiki-warehouse-art-size: var(--set-art);
   display: grid;
+  width: var(--set-spot);
+  flex: none;
+  grid-template-rows: var(--set-head) minmax(20px, auto);
   justify-items: center;
-  align-content: start;
-  gap: 8px;
-  width: 100%;
-  height: 100%;
-  border: 1px solid color-mix(in srgb, var(--branch) 35%, var(--aov-line));
-  border-radius: var(--aov-radius-card);
-  padding: 18px 12px 16px;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--branch) 22%, transparent), transparent 75%), var(--aov-surface);
-  color: var(--aov-text);
-  text-align: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--aov-text-soft);
   cursor: pointer;
 }
-.wiki-build-branches button:hover {
-  border-color: color-mix(in srgb, var(--branch) 75%, transparent);
+.wiki-build-set-spot[data-top] {
+  --set-art: var(--set-top);
 }
-.wiki-build-branch-art {
+.wiki-build-set-art,
+.wiki-build-set-emblem {
+  position: relative;
   display: grid;
+  align-self: center;
+  border-radius: 50%;
+}
+.wiki-build-set-emblem {
+  width: var(--set-art);
+  height: var(--set-art);
+  border: 1px solid color-mix(in srgb, var(--set-tone, var(--aov-muted)) 55%, transparent);
   place-items: center;
-  width: 64px;
-  height: 64px;
 }
-.wiki-build-branch-art img {
-  width: 100%;
-  height: 100%;
+.wiki-build-set-emblem:empty {
+  border: 1px dashed var(--aov-line-strong);
+}
+.wiki-build-set-emblem > * {
+  width: 74%;
+  height: 74%;
   object-fit: contain;
-  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--branch) 45%, transparent));
 }
-.wiki-build-branches strong {
-  font: var(--wiki-type-entry);
-}
-.wiki-build-branches button > span:last-child:not(.wiki-build-branch-art) {
+.wiki-build-set-tier {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  display: grid;
+  min-width: 22px;
+  height: 17px;
+  border: 1px solid color-mix(in srgb, var(--set-tone, var(--aov-muted)) 60%, var(--aov-wiki-bar));
+  border-radius: 9px;
+  padding: 0 5px;
+  background: var(--aov-wiki-bar);
+  color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
-  color: var(--aov-muted);
+  font-weight: 600;
+  line-height: 1;
+  place-items: center;
+  transform: translateX(-50%);
 }
-@media (max-width: 899.98px) {
-  .wiki-build-branches > ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.wiki-build-set-name {
+  padding-top: 4px;
+  font: var(--wiki-type-category);
+  text-align: center;
+  text-wrap: balance;
+}
+[data-kind="branch"] > .wiki-build-set-name {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+[aria-expanded="true"] > .wiki-build-set-name {
+  color: var(--aov-text);
+}
+/* From the edge of one picture to the edge of the next, through the room beside them in their spots. */
+.wiki-build-set-line {
+  --line-reach: calc((var(--set-art) - var(--set-spot)) / 2 - 1px);
+  height: 2px;
+  min-width: 8px;
+  flex: 1;
+  margin: calc(var(--set-head) / 2 - 1px) var(--line-reach) 0;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--set-tone, var(--aov-muted)) 65%, transparent);
+}
+.wiki-build-set-line[data-top] {
+  margin-inline-end: calc((var(--set-top) - var(--set-spot)) / 2 - 1px);
+}
+/* An empty place that waits for its first enchantment. */
+.wiki-build-set-plus {
+  width: 16px;
+  height: 16px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+}
+/* A branch's emblem in the picker's list, in the room of an enchantment's picture. */
+.wiki-build-set-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+.wiki-build-set-mark > * {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+@media (hover: hover) {
+  .wiki-build-set-spot:hover > .wiki-build-set-name {
+    color: var(--aov-text);
   }
-  .wiki-build-branch-art {
-    width: 52px;
-    height: 52px;
+}
+
+@container wiki-build (max-width: 559.98px) {
+  .wiki-build-set {
+    --set-spot: 24%;
+    --set-head: 76px;
+    --set-art: 52px;
+    --set-top: 68px;
+  }
+  .wiki-build-set-row[data-side] {
+    --set-head: 66px;
+    --set-art: 48px;
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .wiki-build-set-pair + .wiki-build-set-pair {
+    margin-inline-start: 10px;
+  }
+  .wiki-build-set-pair {
+    --set-spot: 48%;
+  }
+  .wiki-build-set-name {
+    font: var(--wiki-type-meta);
+    font-weight: 600;
+  }
+  [data-kind="branch"] > .wiki-build-set-name {
+    font-weight: 400;
   }
 }

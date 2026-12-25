@@ -301,12 +301,13 @@
 /* ---------- Artwork ---------- */
 /*
  * An entry's picture sits in the socket of its kind (GearFrame), which draws its shape and rim. A catalog's rows, nodes
- * and cards size it with --wiki-warehouse-art-size.
+ * and cards size it with --wiki-warehouse-art-size, and dim it with --wiki-warehouse-art-opacity.
  */
 .wiki-warehouse-art {
   width: var(--wiki-warehouse-art-size, 44px);
   height: var(--wiki-warehouse-art-size, 44px);
   flex-shrink: 0;
+  opacity: var(--wiki-warehouse-art-opacity, 1);
 }
 
 /* ---------- Loading ---------- */

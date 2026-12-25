@@ -42,11 +42,12 @@ const recommended: PublicBuild = {
 test("a build's address keeps the hero in the path and each part in the query", () => {
   assert.equal(buildPath(), "/warehouse/builds")
   assert.equal(
-    buildHref("airi", { items: "a,,b", set: null, slots: "do*10", spell: "cap-cuu" }),
-    "/warehouse/builds/airi?items=a%2C%2Cb&slots=do*10&spell=cap-cuu",
+    buildHref("airi", { items: "a,,b", path: "c", set: null, slots: "do*10", spell: "cap-cuu" }),
+    "/warehouse/builds/airi?items=a%2C%2Cb&path=c&slots=do*10&spell=cap-cuu",
   )
   assert.deepEqual(readBuildQuery(new URLSearchParams("items=a&spell=&part=arcana")), {
     items: "a",
+    path: null,
     set: null,
     slots: null,
     spell: null,
@@ -56,6 +57,7 @@ test("a build's address keeps the hero in the path and each part in the query", 
 test("a recommended build reads as the address keeps it, items by slot and enchantments in order", () => {
   assert.deepEqual(buildQueryOf(recommended), {
     items: "giay,kiem-b,sach-thanh,sach-thanh",
+    path: null,
     set: "ph-1,ph-2,ph-3,ph-4,ph-5",
     slots: null,
     spell: "toc-bien",
@@ -79,7 +81,7 @@ test("an item goes to the slot asked for, and the next slot is the next empty on
 })
 
 test("two builds are the same whatever order the arcana were placed in", () => {
-  const base = { items: "a", set: null, spell: "x" }
+  const base = { items: "a", path: null, set: null, spell: "x" }
   assert.ok(sameBuild({ ...base, slots: "r*10,p*10" }, { ...base, slots: "p*10,r*10" }))
   assert.ok(!sameBuild({ ...base, slots: "r*10" }, { ...base, slots: "r*9" }))
 })
@@ -94,7 +96,7 @@ test("an enchantment set is read only when its five codes are known", () => {
 test("a pasted Build link opens its hero and parts; a link without parts opens nothing", () => {
   assert.deepEqual(pastedBuild("https://athahub.com/vi/kho/build/ngo-khong?items=a,b&spell=x"), {
     hero: "ngo-khong",
-    query: { items: "a,b", set: null, slots: null, spell: "x" },
+    query: { items: "a,b", path: null, set: null, slots: null, spell: "x" },
   })
   assert.deepEqual(pastedBuild("https://athahub.com/vi/kho/ngoc?view=page&slots=do*10")?.query.slots, "do*10")
   assert.equal(pastedBuild("https://athahub.com/vi/kho/build/airi"), null)
