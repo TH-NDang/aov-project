@@ -43,7 +43,8 @@ export interface PageMeta {
   description: string
   /**
    * The internal path of the page (ADR-039), never with a query string, because scope only changes the view. Its
-   * address in the page's language is the canonical URL: `localizedPageMeta` puts that address here.
+   * address in the page's language is the canonical URL: `localizedPageMeta` puts that address here. Empty for the
+   * app shell, which stands for many addresses.
    */
   path: string
   locale: string
@@ -184,7 +185,7 @@ export const DEFAULT_IMAGE: PageImage = {
 }
 
 /** Whether a picture is the site's own card rather than one of the page. */
-export const isDefaultImage = (url: string) => (SITE_CARD_FILES as readonly string[]).includes(url)
+export const isDefaultImage = (url: string | undefined) => !!url && (SITE_CARD_FILES as readonly string[]).includes(url)
 
 /** The wide card in the page's language: its words are part of the picture. */
 const defaultImage = (locale: string): PageImage => ({
@@ -354,9 +355,11 @@ export const pageImage = (media: MediaLike | null | undefined, alt: string): Pag
 
 export function sectionMeta(key: SectionKey, locale: string): PageMeta {
   const section = SECTIONS[key]
-  const heading = pick(locale, ...section.name)
+  const name = pick(locale, ...section.name)
+  // A shared link shows the heading alone, and a bare "Heroes" does not say which game.
+  const heading = pick(locale, `${name} Liên Quân Mobile`, `Arena of Valor ${name.toLowerCase()}`)
   return {
-    title: titled(pick(locale, `${heading} Liên Quân Mobile`, `Arena of Valor ${heading.toLowerCase()}`)),
+    title: titled(heading),
     heading,
     description: pick(locale, ...section.description),
     path: section.path,
@@ -381,6 +384,14 @@ export function homeMeta(locale: string): PageMeta {
     home: true,
     image: defaultImage(locale),
   }
+}
+
+/**
+ * The app shell, served for any address without a page of its own: the site's words and wide card, so a shared link
+ * still shows what it leads to. It names no address and is never indexed.
+ */
+export function shellMeta(locale: string): PageMeta {
+  return { ...homeMeta(locale), path: "", home: false, noindex: true }
 }
 
 export function contactMeta(locale: string): PageMeta {
@@ -631,27 +642,35 @@ export interface MapMetaSource {
   contentLocale?: string
   modeName: string
   name?: string | null
+  /** The map's own words about itself, when it has them. */
+  summary?: string | null
+  /** The drawing the map is laid over; a link to the map previews it. */
+  art?: { url: string; width?: number; height?: number } | null
 }
 
 /** One mode's battlefield map; its tabs and chosen places share this address. */
 export function mapMeta(map: MapMetaSource, locale: string): PageMeta {
   const section = pick(locale, ...SECTIONS.map.name)
   const name = map.name || section
+  const heading = `${name} — ${map.modeName}`
   const path = `/map/${encodeURIComponent(map.code)}`
   return {
     title: titled(ofGame(`${name} ${map.modeName}`, section, locale)),
-    heading: `${name} — ${map.modeName}`,
+    heading,
     description: clampDescription(
-      pick(
-        locale,
-        `${name} chế độ ${map.modeName}: vị trí trụ, quái rừng, Caesar, Rồng, thời điểm xuất hiện, các đường và nhịp điệu trận đấu Liên Quân Mobile.`,
-        `${name} of ${map.modeName}: where towers, jungle monsters, Caesar and the dragon stand, when they spawn, the lanes and the tempo of an Arena of Valor match.`,
-      ),
+      plainText(map.summary) ||
+        pick(
+          locale,
+          `${name} chế độ ${map.modeName}: vị trí trụ, quái rừng, Caesar, Rồng, thời điểm xuất hiện, các đường và nhịp điệu trận đấu Liên Quân Mobile.`,
+          `${name} of ${map.modeName}: where towers, jungle monsters, Caesar and the dragon stand, when they spawn, the lanes and the tempo of an Arena of Valor match.`,
+        ),
     ),
     path,
     locale,
     contentLocale: map.contentLocale,
-    image: defaultImage(locale),
+    image: map.art
+      ? { url: map.art.url, width: map.art.width, height: map.art.height, alt: heading }
+      : defaultImage(locale),
     breadcrumbs: crumbs(
       locale,
       sectionCrumb("modes", locale),
@@ -775,7 +794,15 @@ const DATED =
   /\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b|\b\d{1,2}[/-]\d{4}\b|\b(?:ngày|tháng)\s+\d{1,2}|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i
 export const namesDay = (text: string) => DATED.test(text)
 
-export function patchMeta(patch: PatchLike, locale: string): PageMeta {
+/**
+ * A patch page; `art` is the picture its head is drawn over, the splash of the hero it changed most, when the caller
+ * knows it. Without it the page previews the site's card.
+ */
+export function patchMeta(
+  patch: PatchLike,
+  locale: string,
+  art?: { url: string; width?: number; height?: number } | null,
+): PageMeta {
   const named = plainText(patch.title) || patch.code
   const release = patchRelease(patch)
   const day = release && patchDayText(release.day, locale)
@@ -802,7 +829,7 @@ export function patchMeta(patch: PatchLike, locale: string): PageMeta {
     locale,
     contentLocale: patch.actualLocale ?? "vi-VN",
     type: "article",
-    image: defaultImage(locale),
+    image: art ? { url: art.url, width: art.width, height: art.height, alt: heading } : defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb("updates", locale), { name: heading, path }),
     published: release?.at ?? patch.effectiveAt,
   }

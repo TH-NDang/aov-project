@@ -34,6 +34,7 @@ function MapView({ code }: { code: string }) {
   const text = useWikiText()
   const map = useQuery(mapQuery(code, locale))
   const missing = map.error instanceof WikiApiError && map.error.status === 404
+  const background = map.data?.content.backgroundAssetId
   usePageHead(
     map.data
       ? mapMeta(
@@ -42,6 +43,8 @@ function MapView({ code }: { code: string }) {
             contentLocale: map.data.contentLocale,
             modeName: map.data.modeName,
             name: map.data.content.name,
+            summary: map.data.content.summary,
+            art: background ? map.data.images[background] : null,
           },
           locale,
         )
