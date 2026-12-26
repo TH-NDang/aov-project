@@ -30,7 +30,7 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 hoặc ghi `ANTHROPIC_API_KEY=...` vào tệp `~/.dub/.env`. Chưa có khóa thì vẫn lấy lời, tự gõ bản dịch và tạo giọng được.
 
 Bước nào hỏng hoặc bị dừng thì bấm **Thử lại**, chương trình chạy tiếp từ bước đó, không làm lại phần đã xong. Lỗi được ghi vào
-`~/.dub/errors.log`. Tách giọng là bước nặng nhất trước khi tạo giọng, cần khoảng 5 GB bộ nhớ.
+`~/.dub/errors.log`.
 
 ### Không cần giao diện
 
@@ -99,7 +99,8 @@ dub/
 ├── jobs.py       Hàng đợi; việc nặng chạy ở tiến trình con để dừng được ngay và trả lại bộ nhớ
 ├── worker.py     Tiến trình con
 ├── work.py       Các bước: tách, nghe, dịch, tạo giọng, xuất
-├── listen.py     Tách giọng khỏi nền, tìm chỗ nói, ghi lời
+├── split.py      Tách giọng khỏi nền
+├── listen.py     Tìm chỗ nói, ghi lời
 ├── translate.py  Chia câu và dịch bằng Claude
 ├── voice.py      Hai bộ tạo giọng
 ├── fit.py        Khớp giọng với chỗ trống

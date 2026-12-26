@@ -3,13 +3,12 @@ import json
 import os
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from types import SimpleNamespace
 
 import numpy as np
 import pytest
 import soundfile as sf
 
-from dub import claude, config, fit, listen, models, translate
+from dub import claude, config, fit, listen, models, split, translate
 from dub.config import DubError
 from dub.models import Model
 from dub.work import srt
@@ -36,33 +35,31 @@ def test_lines_from_speech():
 
 
 def test_a_split_goes_on_where_it_was_broken_off(tmp_path, monkeypatch):
-    rate = listen.RATE
-    sound = np.random.default_rng(1).uniform(-0.5, 0.5, (30 * rate, 2))
+    rate = split.RATE
+    sound = np.random.default_rng(1).uniform(-0.4, 0.4, (30 * rate, 2))
     sf.write(tmp_path / "whole.wav", sound, rate, subtype="FLOAT")
-    pieces = []
+    windows, last = [], [3]
 
-    class Engine:
-        broken = True
+    def half(spectrum):
+        """A model that hears half of everything as the voice, and gives out in the middle."""
+        windows.append(spectrum.shape)
+        if len(windows) == last[0]:
+            raise RuntimeError("out of power")
+        return spectrum / 2
 
-        def process(self, sample_rate, samples):
-            assert sample_rate == rate
-            pieces.append(samples.shape[1] // rate)
-            if self.broken and len(pieces) == 3:
-                raise RuntimeError("out of power")
-            return SimpleNamespace(stems=[SimpleNamespace(data=samples), SimpleNamespace(data=samples / 2)])
-
-    monkeypatch.setattr(listen.sherpa_onnx, "OfflineSourceSeparation", lambda _: Engine())
+    monkeypatch.setattr(split, "load", lambda: half)
     voice, bed = tmp_path / "voice.wav", tmp_path / "bed.wav"
     with pytest.raises(RuntimeError):
-        listen.separate(tmp_path / "whole.wav", voice, bed, lambda *_: None)
+        split.separate(tmp_path / "whole.wav", voice, bed, lambda *_: None)
     assert not voice.exists()
 
-    Engine.broken = False
-    listen.separate(tmp_path / "whole.wav", voice, bed, lambda *_: None)
-    assert pieces == [10, 11, 11, 11, 4]
+    last[0] = 0
+    split.separate(tmp_path / "whole.wav", voice, bed, lambda *_: None)
+    assert windows == [(1, 4, 3072, 256)] * 7  # two, the one that failed, and the other four
     assert sf.info(voice).duration == sf.info(bed).duration == 30
-    assert np.allclose(sf.read(voice)[0], sound.mean(axis=1), atol=1e-4)
-    assert np.allclose(sf.read(bed)[0], sound / 2, atol=1e-4)
+    # The highest pitch is not heard by the model, so the two halves differ by a hair.
+    assert np.allclose(sf.read(voice)[0], sound.mean(axis=1) / 2, atol=0.01)
+    assert np.allclose(sf.read(bed)[0], sound / 2, atol=0.02)
     assert not list(tmp_path.glob("*.pcm"))
 
 

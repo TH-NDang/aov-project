@@ -1,7 +1,6 @@
-"""From the sound of a video to its lines: voice apart from the match, then who said what, when."""
+"""From the voice of a video to its lines: when someone speaks, and what is said."""
 
 import itertools
-import wave
 from collections.abc import Callable
 from pathlib import Path
 
@@ -14,12 +13,6 @@ from .config import SAMPLE_RATE, DubError, threads
 from .models import MODELS
 from .translate import Word
 
-RATE = 44_100
-"""What the splitter was taught at. It answers at this rate whatever it is given, so it is given this."""
-CHUNK = 9
-"""Seconds split at once. With the margins this fills two windows of the model; 30 would take 7 GB of memory, not 5."""
-MARGIN = 1
-"""Seconds heard on both sides of a chunk and thrown away, so the seams cannot be heard."""
 PAUSE = 0.4
 """A shorter pause does not end a line."""
 SHORTEST = 1.5
@@ -29,46 +22,6 @@ LONGEST = 11.0
 """Seconds after which a line is cut at its widest pause: longer ones are hard to translate to length."""
 
 Progress = Callable[[float, float], None]
-
-
-def separate(sound: Path, voice: Path, bed: Path, progress: Progress) -> None:
-    """Splits a sound at RATE into the voice (one channel) and everything else, a little at a time to save memory.
-
-    What is split is kept as it goes: a try that was broken off is taken up at the piece it had reached. The two files
-    are there only once all of it is done."""
-    model = sherpa_onnx.OfflineSourceSeparationModelConfig(
-        uvr=sherpa_onnx.OfflineSourceSeparationUvrModelConfig(model=str(MODELS["separate"].path)), num_threads=threads()
-    )
-    engine = sherpa_onnx.OfflineSourceSeparation(sherpa_onnx.OfflineSourceSeparationConfig(model=model))
-    voice_raw, bed_raw = voice.with_suffix(".pcm"), bed.with_suffix(".pcm")
-    with sf.SoundFile(sound) as source, voice_raw.open("ab") as voice_out, bed_raw.open("ab") as bed_out:
-        total, size = source.frames, CHUNK * RATE
-        done = min(voice_out.tell() // 2, bed_out.tell() // 4, total) // size * size
-        voice_out.truncate(done * 2)
-        bed_out.truncate(done * 4)
-        for start in range(done, total, size):
-            first = max(0, start - MARGIN * RATE)
-            source.seek(first)
-            block = source.read((start - first) + size + MARGIN * RATE, dtype="float32", always_2d=True)
-            stems = engine.process(sample_rate=RATE, samples=np.ascontiguousarray(block.T)).stems
-            keep = slice(start - first, start - first + min(size, total - start))
-            for out, stem in ((voice_out, np.array(stems[0].data).mean(axis=0)), (bed_out, np.array(stems[1].data).T)):
-                out.write((np.clip(stem[keep], -1, 1) * 32767).round().astype("<i2").tobytes())
-                out.flush()
-            progress(min(total, start + size) / RATE, total / RATE)
-    _as_wav(voice_raw, voice, 1)
-    _as_wav(bed_raw, bed, 2)
-    voice_raw.unlink()
-    bed_raw.unlink()
-
-
-def _as_wav(raw: Path, target: Path, channels: int) -> None:
-    aside = target.with_suffix(".part")
-    with raw.open("rb") as source, wave.open(str(aside), "wb") as out:
-        out.setparams((channels, 2, RATE, 0, "NONE", ""))
-        while block := source.read(1 << 22):
-            out.writeframesraw(block)
-    aside.replace(target)
 
 
 def speech_runs(sound: np.ndarray) -> list[tuple[float, float]]:

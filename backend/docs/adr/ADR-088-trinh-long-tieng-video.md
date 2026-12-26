@@ -21,6 +21,7 @@ Hai điều kiện ràng buộc:
    làm trọn việc không cần giao diện.
 2. **Python cho phần xử lý**, vì các bộ tách giọng, ghi lời và tạo giọng chỉ có thư viện sẵn ở đó. Không dùng PyTorch: sherpa-onnx và
    CrispASR đọc mô hình đã nén, nên cài đặt nhẹ và bản giống người nói cần khoảng 4 GB bộ nhớ thay vì 8 GB card.
+   Riêng bước tách giọng gọi thẳng ONNX Runtime: chạy qua sherpa-onnx nó giữ 5–8 GB bộ nhớ, gọi thẳng cần khoảng 1,5 GB.
 3. **Giao diện là một app trong `frontend/`** (`@aov/dubbing`), dùng `@aov/ui` như ba app kia. Bản dựng nằm trong gói Python nên máy
    chủ chỉ chạy một tiến trình.
 4. **Việc nặng chạy ở tiến trình con**, từng việc một. Bấm Dừng là tắt tiến trình đó, có hiệu lực ngay và trả lại bộ nhớ. Để yên một

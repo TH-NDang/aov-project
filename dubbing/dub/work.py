@@ -11,7 +11,7 @@ from pathlib import Path
 
 import soundfile as sf
 
-from . import claude, fit, listen, media, models, translate, voice
+from . import claude, fit, listen, media, models, split, translate, voice
 from .config import SAMPLE_RATE, DubError
 
 Emit = Callable[..., None]
@@ -69,8 +69,8 @@ class Work:
         said, bed, whole = folder / "voice.wav", folder / "bed.wav", folder / "whole.wav"
         # The whole sound is there only while it is being split.
         if whole.exists() or not (said.exists() and bed.exists()):
-            media.run("-i", source, "-map", "0:a:0", "-ac", 2, "-ar", listen.RATE, whole)
-            listen.separate(whole, said, bed, self._step("separate"))
+            media.run("-i", source, "-map", "0:a:0", "-ac", 2, "-ar", split.RATE, whole)
+            split.separate(whole, said, bed, self._step("separate"))
             whole.unlink()
         once(folder / "bed.m4a", lambda file: media.bed_copy(bed, file))
         self.emit("change", op="outline", peaks=media.peaks(media.samples(said), 16_000))

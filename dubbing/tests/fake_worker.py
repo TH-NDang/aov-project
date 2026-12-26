@@ -6,7 +6,7 @@ import time
 
 import numpy as np
 
-from dub import claude, listen, models, translate, voice, worker
+from dub import claude, listen, models, split, translate, voice, worker
 
 
 def separate(sound, voice_file, bed, progress):
@@ -48,7 +48,7 @@ class Voices:
         return (0.3 * np.sin(2 * np.pi * 220 * at)).astype(np.float32), 24_000
 
 
-listen.separate = separate
+split.separate = separate
 listen.words = words
 claude.ready = lambda: False
 translate.translate = translated
