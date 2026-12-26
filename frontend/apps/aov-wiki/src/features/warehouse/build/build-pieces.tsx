@@ -100,16 +100,17 @@ interface Piece {
 
 /**
  * The pieces of a part on a phone, one at a time as a hero's abilities are read: their pictures in a row with a line
- * under the one being read, and a swipe or a press for the next. However much they say, the next part stays near.
+ * under the one being read, and a swipe or a press for the next. The pictures and the line follow the finger, and a
+ * finger along the pictures runs through them all. However much they say, the next part stays near.
  */
 function SwipedPieces({ name, pieces }: { name: string; pieces: readonly Piece[] }) {
   const { locale } = useWikiContext()
-  const marker = useRef<HTMLElement>(null)
+  const tabs = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState(0)
   const chosen = Math.min(at, pieces.length - 1)
   return (
     <div className="wiki-build-swiped">
-      <div role="group" aria-label={name} style={{ "--wiki-build-pieces": pieces.length } as CSSProperties}>
+      <div ref={tabs} role="group" aria-label={name} style={{ "--wiki-build-pieces": pieces.length } as CSSProperties}>
         {pieces.map(({ entry, apart }, index) => (
           <button
             key={entry.id}
@@ -117,16 +118,18 @@ function SwipedPieces({ name, pieces }: { name: string; pieces: readonly Piece[]
             aria-label={warehouseName(entry, locale)}
             aria-pressed={index === chosen}
             data-apart={apart || undefined}
+            style={{ "--wiki-swipe-pane": index } as CSSProperties}
             onClick={() => setAt(index)}
           >
             <WarehouseArtwork entry={entry} kind={entry.kind} />
           </button>
         ))}
-        <i ref={marker} aria-hidden="true" />
+        <i aria-hidden="true" />
       </div>
       <SwipePanes
         chosen={chosen}
-        marker={marker}
+        marker={tabs}
+        tabs={tabs}
         onChoose={setAt}
         panes={pieces.map(({ entry, reading }) => (
           <article key={entry.id} className="wiki-build-piece">

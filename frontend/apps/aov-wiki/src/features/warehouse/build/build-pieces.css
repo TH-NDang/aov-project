@@ -104,7 +104,10 @@ li.wiki-build-piece {
   color: var(--aov-text-soft);
   font-weight: 400;
 }
-/* The pictures take equal shares of the row, so the line under them moves by whole shares with the finger. */
+/*
+ * The pictures take equal shares of the row, so the line under them moves by whole shares with the finger. A picture
+ * grows and lights up as its text comes in, and its text with it, by how near it is: 0 far away, 1 on screen.
+ */
 .wiki-build-swiped {
   --wiki-warehouse-art-size: 44px;
   display: grid;
@@ -116,6 +119,16 @@ li.wiki-build-piece {
   display: grid;
   grid-template-columns: repeat(var(--wiki-build-pieces), minmax(0, 1fr));
   max-width: calc(var(--wiki-build-pieces) * 76px);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.wiki-build-swiped button,
+.wiki-build-swiped .wiki-build-piece {
+  --near: max(
+    0,
+    1 - max(var(--wiki-swipe-at, 0) - var(--wiki-swipe-pane), var(--wiki-swipe-pane) - var(--wiki-swipe-at, 0))
+  );
 }
 .wiki-build-swiped button {
   display: grid;
@@ -128,15 +141,11 @@ li.wiki-build-piece {
   cursor: pointer;
 }
 .wiki-build-swiped button > * {
-  opacity: 0.6;
-  scale: 0.86;
-  transition:
-    opacity 180ms ease-out,
-    scale 180ms ease-out;
+  opacity: calc(0.55 + 0.45 * var(--near));
+  scale: calc(0.84 + 0.16 * var(--near));
 }
-.wiki-build-swiped button[aria-pressed="true"] > * {
-  opacity: 1;
-  scale: 1;
+.wiki-build-swiped .wiki-build-piece {
+  opacity: calc(0.15 + 0.85 * var(--near));
 }
 .wiki-build-swiped button[data-apart] {
   border-inline-start: 1px dashed var(--aov-line-strong);
@@ -156,9 +165,4 @@ li.wiki-build-piece {
   inset: 0 18%;
   border-radius: 1px;
   background: var(--aov-accent);
-}
-@media (prefers-reduced-motion: reduce) {
-  .wiki-build-swiped button > * {
-    transition: none;
-  }
 }
