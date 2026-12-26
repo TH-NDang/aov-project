@@ -2,6 +2,7 @@ package com.wikiaov.item.internal.change.persistence;
 
 import com.wikiaov.item.internal.change.persistence.entity.ItemPatchChange;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -12,7 +13,7 @@ public interface ItemPatchChangeRepository extends JpaRepository<ItemPatchChange
 
     List<ItemPatchChange> findByOwnerId(UUID ownerId);
 
-    boolean existsByOwnerIdAndPatchVariantId(UUID ownerId, UUID patchVariantId);
+    Optional<ItemPatchChange> findByOwnerIdAndPatchVariantId(UUID ownerId, UUID patchVariantId);
 
     boolean existsByOwnerIdAndRulesetIdAndPatchVariantIdIsNull(UUID ownerId, UUID rulesetId);
 }
