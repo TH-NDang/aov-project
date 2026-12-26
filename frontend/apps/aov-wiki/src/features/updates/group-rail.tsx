@@ -18,32 +18,10 @@ export function GroupRail({
   count: number
 }) {
   return (
-    <Tag className="wiki-patch-group-rail" data-tail="">
+    <Tag className="wiki-patch-group-rail">
       {mark}
       {name}
       {count > 1 && <small>{count}</small>}
     </Tag>
-  )
-}
-
-/**
- * The part of a group's line over one tile, for tiles that run on from one line of a grid to the next: named where the
- * run or a line of the grid begins, faded where the run ends.
- */
-export function TileRail({ mark, name, head, tail }: { mark?: ReactNode; name: string; head: boolean; tail: boolean }) {
-  return (
-    <span
-      className="wiki-patch-group-rail"
-      data-joined={!head || undefined}
-      data-tail={tail || undefined}
-      aria-hidden="true"
-    >
-      {head && (
-        <>
-          {mark}
-          {name}
-        </>
-      )}
-    </span>
   )
 }

@@ -1,4 +1,6 @@
+import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { changeKindLabel } from "@aov/ui/lib/change-kinds"
+import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { useState, type CSSProperties, type ReactNode } from "react"
 import { Link } from "react-router"
 import { ChangeKindMark } from "../../components/change-tag"
@@ -6,6 +8,7 @@ import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { itemChangeLines, type ItemChangeLine } from "../../lib/item-change-lines"
 import { changeShortWord } from "../../lib/change-short-word"
+import type { EntryContents } from "../../lib/entry-contents"
 import { armoryGroups, armoryKinds, keepsArmoryEntry, zoneRows, type ArmoryFilter } from "../../lib/patch-armory"
 import { inRuns } from "../../lib/patch-order"
 import type { PatchEntryPart, PatchPlace } from "../../lib/patch-address"
@@ -13,14 +16,13 @@ import type { ShopPlace } from "../../lib/patch-shop"
 import { shopRole } from "../../lib/shop-roles"
 import type { PatchChangeRow } from "../../lib/updates-api"
 import { ArmoryGroupMark } from "./armory-group-mark"
-import { GroupRail, TileRail } from "./group-rail"
+import { GroupRail } from "./group-rail"
 import { KindZone } from "./patch-kind"
 import { PlaceShareLink } from "./patch-place-link"
 import { PatchPanel } from "./patch-panel"
 import { PatchShopMap, type ShopMapGroup } from "./patch-shop-map"
 import { usePatchPlaces, useShownWhenNamed } from "./use-patch-place"
 import type { ArmoryGroup } from "./use-armory-groups"
-import { useGridColumns } from "./use-grid-columns"
 import { TierMark } from "./tier-mark"
 import { useTierName } from "./use-tier-name"
 import "./patch-armory.css"
@@ -38,8 +40,8 @@ export interface ArmoryEntry {
   tier?: number | null
   /** Its place among those of its group and tier. */
   seat?: number | null
-  /** What it does in the game as the patch leaves it, for one that is new or whose note gives no figures. */
-  effect?: string
+  /** What it gives in the game as the patch leaves it, for one that is new or whose note gives no figures. */
+  gives?: EntryContents
   /** Where the patch's shop sells a new item, when that is recorded. */
   place?: ShopPlace | null
   row: PatchChangeRow
@@ -155,9 +157,7 @@ function Line({ line }: { line: WordLine }) {
 /** A changed entry: its picture and name, its stats as chips, then its passives, notes and recipe. */
 function ArmoryCard({ entry, as: Title }: { entry: ArmoryEntry; as: "h4" | "h5" }) {
   const { named } = usePatchPlaces()
-  const lines = itemChangeLines(entry.row.summary)
-  const chips = lines.filter((line): line is ChipLine => CHIPS.has(line.kind))
-  const words = lines.filter((line): line is WordLine => !CHIPS.has(line.kind))
+  const { chips, words } = noteLines(entry)
   // The recipe closes the card, after the passives and the notes.
   const ordered = [...words.filter((line) => line.kind !== "recipe"), ...words.filter((line) => line.kind === "recipe")]
   return (
@@ -176,13 +176,7 @@ function ArmoryCard({ entry, as: Title }: { entry: ArmoryEntry; as: "h4" | "h5" 
           </Title>
           <PlaceShareLink place={entry.spot} name={entry.name} />
         </div>
-        {chips.length > 0 && (
-          <div className="wiki-armory-chips">
-            {chips.map((line, index) => (
-              <Chip key={index} line={line} />
-            ))}
-          </div>
-        )}
+        <Chips lines={chips} />
         {ordered.map((line, index) => (
           <Line key={index} line={line} />
         ))}
@@ -191,45 +185,86 @@ function ArmoryCard({ entry, as: Title }: { entry: ArmoryEntry; as: "h4" | "h5" 
   )
 }
 
-/** A stat of an item's description, a line of its own such as "+50 Attack". */
-const STAT = /^([+−-]\s?[\d.,]+%?)\s+(.+)$/
-/** What opens a line of a description: the name of an effect before its colon. */
-const EFFECT_NAME = /^([^:.]{2,48}):\s+(.+)$/s
-
-/** What an entry does: the stats it gives as chips, then its effects, each led by its name. */
-function Effect({ words }: { words: string }) {
-  const lines = words
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean)
-  const stats = lines.filter((line) => STAT.test(line))
+/** What an entry gives: its stats, amounts first, then what it does, each effect led by its name. */
+function Contents({ gives }: { gives: EntryContents }) {
   return (
     <>
-      {stats.length > 0 && (
-        <div className="wiki-armory-chips">
-          {stats.map((line) => {
-            const [, amount, label] = STAT.exec(line)!
-            return (
-              <span key={line} className="wiki-armory-chip">
-                <b>{amount}</b>
-                <span>{label}</span>
-              </span>
-            )
-          })}
-        </div>
+      {gives.stats.length > 0 && (
+        <p className="wiki-armory-stats">
+          {gives.stats.map(({ label, amount }) => (
+            <span key={label}>
+              <b>{amount}</b> {label}
+            </span>
+          ))}
+        </p>
       )}
-      {lines
-        .filter((line) => !stats.includes(line))
-        .map((line) => {
-          const [, name, does] = EFFECT_NAME.exec(line) ?? []
-          return (
-            <p key={line} className="wiki-armory-effect">
-              {name && <b>{name}: </b>}
-              {does ?? line}
-            </p>
-          )
-        })}
+      {gives.effects.map(({ lead, text }, index) => (
+        <p key={index} className="wiki-armory-effect">
+          {lead && <b>{lead}: </b>}
+          {text}
+        </p>
+      ))}
     </>
+  )
+}
+
+/** What a new item is built from, each part with its picture. */
+function Parts({ gives }: { gives: EntryContents }) {
+  const text = useWikiText()
+  if (!gives.parts.length) return null
+  return (
+    <p className="wiki-armory-parts">
+      {text("Ghép từ", "Built from")}
+      {gives.parts.map(({ id, name, image, quantity }) => (
+        <span key={id}>
+          {image && <WikiImage className="wiki-armory-part-art" frameWidth={32} src={image} alt="" />}
+          {name}
+          {quantity > 1 && ` ×${quantity}`}
+        </span>
+      ))}
+    </p>
+  )
+}
+
+/** What a new entry costs and where its shop sells it, after the group when its card stands under no group's name. */
+function Facts({ entry, group }: { entry: ArmoryEntry; group?: string }) {
+  const text = useWikiText()
+  const price = entry.kind === "ADDED" ? entry.gives?.price : undefined
+  if (!group && !entry.place && !price) return null
+  return (
+    <p className="wiki-armory-facts">
+      {price && (
+        <b>
+          <GameCurrencyIcon currency="gold" size={16} title={text("Giá vàng", "Gold price")} />
+          {formatGameNumber(price)}
+        </b>
+      )}
+      {group && <span>{group}</span>}
+      <PlaceWords place={entry.place} />
+    </p>
+  )
+}
+
+/**
+ * The note of an entry as the lines a card shows: its figures as chips, then the rest. A new entry whose contents are
+ * known needs none, as its note only says that it is new and where it stands.
+ */
+function noteLines({ kind, gives, row }: ArmoryEntry) {
+  const lines = kind === "ADDED" && gives ? [] : itemChangeLines(row.summary)
+  return {
+    chips: lines.filter((line): line is ChipLine => CHIPS.has(line.kind)),
+    words: lines.filter((line): line is WordLine => !CHIPS.has(line.kind)),
+  }
+}
+
+function Chips({ lines }: { lines: readonly ChipLine[] }) {
+  if (!lines.length) return null
+  return (
+    <div className="wiki-armory-chips">
+      {lines.map((line, index) => (
+        <Chip key={index} line={line} />
+      ))}
+    </div>
   )
 }
 
@@ -237,9 +272,8 @@ function Effect({ words }: { words: string }) {
 function LargeCard({ entry, group }: { entry: ArmoryEntry; group?: string }) {
   const text = useWikiText()
   const { named } = usePatchPlaces()
-  const lines = itemChangeLines(entry.row.summary)
-  const chips = lines.filter((line): line is ChipLine => CHIPS.has(line.kind))
-  const words = lines.filter((line): line is WordLine => !CHIPS.has(line.kind))
+  const { chips, words } = noteLines(entry)
+  const { gives } = entry
   return (
     <article
       className="wiki-armory-large"
@@ -257,114 +291,60 @@ function LargeCard({ entry, group }: { entry: ArmoryEntry; group?: string }) {
           </h4>
           <PlaceShareLink place={entry.spot} name={entry.name} />
         </div>
-        {(group || entry.place) && (
-          <p className="wiki-armory-large-group">
-            {group && <span>{group}</span>}
-            <PlaceWords place={entry.place} />
-          </p>
-        )}
-        {chips.length > 0 && (
-          <div className="wiki-armory-chips">
-            {chips.map((line, index) => (
-              <Chip key={index} line={line} />
-            ))}
-          </div>
-        )}
-        {!lines.length && (
+        <Facts entry={entry} group={group} />
+        <Chips lines={chips} />
+        {!chips.length && !words.length && !(entry.kind === "ADDED" && gives) && (
           <p className="wiki-armory-quiet">
-            {entry.effect
+            {gives
               ? text("Chưa ghi số liệu thay đổi. Công dụng hiện tại:", "The figures are not recorded yet. It gives:")
               : text("Chưa ghi số liệu thay đổi.", "The figures are not recorded yet.")}
           </p>
         )}
-        {entry.effect && <Effect words={entry.effect} />}
+        {gives && <Contents gives={gives} />}
         {words.map((line, index) => (
           <Line key={index} line={line} />
         ))}
+        {entry.kind === "ADDED" && gives && <Parts gives={gives} />}
       </div>
     </article>
   )
 }
 
-/** A new entry as a framed tile, its picture over its name. */
-function NewTile({ entry }: { entry: ArmoryEntry }) {
-  const nameOf = useTierName()
+/**
+ * A new entry as a card with cut corners, read as the shop of the game shows it: its picture, name and price on top, then
+ * all it gives, and what it is built from at the foot. Until its contents are known, its note stands there.
+ */
+function NewCard({ entry, as: Title }: { entry: ArmoryEntry; as: "h4" | "h5" }) {
   const { named } = usePatchPlaces()
+  const { chips, words } = noteLines(entry)
+  const { gives } = entry
   return (
-    <div
-      className="wiki-armory-new-tile"
+    <article
+      className="wiki-armory-new"
       id={entry.id}
       tabIndex={-1}
       data-place-host=""
       data-named={named?.id === entry.id || undefined}
     >
-      <Art entry={entry} />
-      <span className="wiki-armory-new-name">
-        <Name entry={entry} />
-      </span>
-      <span className="wiki-armory-new-group">
-        {entry.tier ? nameOf(entry.tier) : null}
-        <PlaceWords place={entry.place} />
-      </span>
-      <span className="wiki-armory-new-link">
-        <PlaceShareLink place={entry.spot} name={entry.name} />
-      </span>
-    </div>
-  )
-}
-
-/**
- * What came into the game, group by group: the tiles run on from line to line under the rail of their group, which
- * names it where the group or a line begins.
- */
-function NewTiles({
-  part,
-  entries,
-  groups,
-}: {
-  part: PatchEntryPart
-  entries: readonly ArmoryEntry[]
-  groups: readonly ArmoryGroup[]
-}) {
-  const text = useWikiText()
-  const [grid, columns] = useGridColumns()
-  if (!groups.length)
-    return (
-      <ul className="wiki-armory-new">
-        {entries.map((entry) => (
-          <li key={entry.id}>
-            <NewTile entry={entry} />
-          </li>
-        ))}
-      </ul>
-    )
-  const runs = armoryGroups(
-    entries,
-    groups.map((group) => group.code),
-  )
-  const firstOf = (run: number) => runs.slice(0, run).reduce((count, { entries: held }) => count + held.length, 0)
-  return (
-    <div ref={grid} className="wiki-armory-new" data-grouped="">
-      {runs.map(({ category, entries: held }, run) => {
-        const group = groups.find(({ code }) => code === category)
-        const name = group?.name ?? text("Khác", "Other")
-        return (
-          <ul key={category ?? "other"} aria-label={name}>
-            {held.map((entry, index) => (
-              <li key={entry.id}>
-                <TileRail
-                  mark={group && <ArmoryGroupMark part={part} group={group} />}
-                  name={name}
-                  head={index === 0 || (firstOf(run) + index) % columns === 0}
-                  tail={index === held.length - 1}
-                />
-                <NewTile entry={entry} />
-              </li>
-            ))}
-          </ul>
-        )
-      })}
-    </div>
+      <header>
+        <Art entry={entry} />
+        <div>
+          <Title className="wiki-armory-card-title">
+            <Name entry={entry} />
+          </Title>
+          <Facts entry={entry} />
+        </div>
+        <span className="wiki-armory-new-link">
+          <PlaceShareLink place={entry.spot} name={entry.name} />
+        </span>
+      </header>
+      {gives && <Contents gives={gives} />}
+      <Chips lines={chips} />
+      {words.map((line, index) => (
+        <Line key={index} line={line} />
+      ))}
+      {gives && <Parts gives={gives} />}
+    </article>
   )
 }
 
@@ -392,13 +372,19 @@ function RemovedTiles({ entries }: { entries: readonly ArmoryEntry[] }) {
   )
 }
 
-/** What a patch changed in one way, group by group under their rails, each tier of a group beside its numeral. */
-function ChangedCards({
+/** What a patch did in one way, group by group under their rails, each tier of a group beside its numeral. */
+function GroupedCards({
+  card: Card,
+  columns = false,
   part,
   entries,
   groups,
   tiered,
 }: {
+  /** The card of an entry. */
+  card: typeof ArmoryCard
+  /** Whether each group is a column of its own, for cards that hold much. */
+  columns?: boolean
   part: PatchEntryPart
   entries: readonly ArmoryEntry[]
   groups: readonly ArmoryGroup[]
@@ -410,13 +396,13 @@ function ChangedCards({
   const cards = (held: readonly ArmoryEntry[]) => (
     <div className="wiki-armory-grid">
       {held.map((entry) => (
-        <ArmoryCard key={entry.id} entry={entry} as={groups.length ? "h5" : "h4"} />
+        <Card key={entry.id} entry={entry} as={groups.length ? "h5" : "h4"} />
       ))}
     </div>
   )
   if (!groups.length) return cards(entries)
   return (
-    <div className="wiki-armory-groups">
+    <div className="wiki-armory-groups" data-columns={columns || undefined}>
       {armoryGroups(
         entries,
         groups.map((group) => group.code),
@@ -493,9 +479,13 @@ export function PatchArmory({
           ))}
         </div>
       )
-    if (kind === "ADDED") return <NewTiles part={part} entries={held} groups={groups} />
     if (kind === "REMOVED") return <RemovedTiles entries={held} />
-    return <ChangedCards part={part} entries={held} groups={groups} tiered={tiered} />
+    const shared = { part, entries: held, groups, tiered }
+    return kind === "ADDED" ? (
+      <GroupedCards card={NewCard} columns {...shared} />
+    ) : (
+      <GroupedCards card={ArmoryCard} {...shared} />
+    )
   }
   const chip = (value: NonNullable<ArmoryFilter>, count: number, name: ReactNode) => {
     const pressed = JSON.stringify(value) === JSON.stringify(filter)

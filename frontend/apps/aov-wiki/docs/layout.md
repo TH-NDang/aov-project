@@ -567,8 +567,10 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   gỡ. Vùng có tới tám mục đứng hai vùng một hàng, Tăng luôn cạnh Giảm; vùng nhiều hơn, hoặc vùng Mới của trang bị kèm sơ
   đồ cửa hàng, lấy cả bề ngang (`zoneRows` trong `src/lib/patch-armory.ts`). Trong vùng, các mục chia theo nhóm (nhóm cửa
   hàng từ `GET /item-categories`, hệ phù hiệu, màu ngọc; không rõ nhóm ở "Khác"), rồi mỗi cấp một đợt với số La Mã ở lề,
-  cấp cao trước. Vùng rộng xếp hai hệ phù hiệu cạnh nhau và ba màu ngọc thành ba cột. Mục mới là thẻ góc vát nối nhau theo
-  nhóm, tên nhóm lặp lại ở đầu mỗi hàng; mục bị gỡ là ô nét đứt gạch tên. Bản chỉ đổi tối đa bốn mục của phần đó thì mỗi
+  cấp cao trước. Vùng rộng xếp hai hệ phù hiệu cạnh nhau và ba màu ngọc thành ba cột. Mục mới hiện luôn nội
+  dung (chủ dự án, 26/12/2026) trong thẻ góc vát, mỗi nhóm một cột như cửa hàng trong game: ảnh, tên, giá và chỗ bán,
+  chỉ số, nội tại hay hiệu ứng, rồi các món ghép thành (`src/lib/entry-contents.ts`). Mục mới của bản đang thử nghiệm đọc
+  từ danh mục kho tại chính bản đó; chưa có nội dung thì thẻ hiện ghi chú của thay đổi. Mục bị gỡ là ô nét đứt gạch tên. Bản chỉ đổi tối đa bốn mục của phần đó thì mỗi
   mục một thẻ lớn có hình theo phần, kèm chỉ số và hiệu ứng khi mục mới hoặc chưa có số liệu thay đổi. Ghi chú của mỗi món được đọc thành dòng
   (`src/lib/item-change-lines.ts`): "Nhãn: a → b" thành chip giá trị cũ gạch và giá trị mới theo màu tác dụng (Giá và
   Hồi chiêu ngược chiều), "Thêm/Bỏ N Nhãn" thành chip "+N"/"−N", nội tại thêm/bỏ/đổi ghi tên, "Công thức" xuống cuối

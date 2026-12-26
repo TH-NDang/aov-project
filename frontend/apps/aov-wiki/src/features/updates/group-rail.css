@@ -1,7 +1,6 @@
 /*
- * A group's name over its entries, with a quiet line over all of them. The entries of a group may stand
- * under one rail, or each tile carries its own part of the line; the parts then meet across `--rail-gap`. In a narrow
- * place `--rail-count-display` leaves the count out.
+ * A group's name over its entries, with a quiet line over all of them, fading where they end. In a narrow place
+ * `--rail-count-display` leaves the count out.
  */
 .wiki-patch-group-rail {
   --rail-line: color-mix(in srgb, var(--aov-text) 24%, transparent);
@@ -29,12 +28,6 @@
   height: 1px;
   min-width: 14px;
   flex: 1;
-  background: var(--rail-line);
-  content: "";
-}
-.wiki-patch-group-rail[data-joined]::after {
-  margin-left: calc(-1 * var(--rail-gap, 0px));
-}
-.wiki-patch-group-rail[data-tail]::after {
   background: linear-gradient(90deg, var(--rail-line) 40%, transparent);
+  content: "";
 }

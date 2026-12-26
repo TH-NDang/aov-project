@@ -8,6 +8,7 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { contentsWords, type EntryContents } from "../../lib/entry-contents"
 import { HERO_ROLES, localizedHeroOptions } from "../../lib/hero-classifications"
 import { PATCH_PART_NAMES, type PatchPart } from "../../lib/patch-address"
 import { armoryGroups } from "../../lib/patch-armory"
@@ -433,9 +434,11 @@ export function PatchOverview({
 }) {
   const text = useWikiText()
   const { open } = usePatchPlaces()
-  const noted = <T extends TabEntry & { effect?: string; row: { summary?: string | null } }>(entry: T): IconEntry => ({
+  const noted = <T extends TabEntry & { gives?: EntryContents; row: { summary?: string | null } }>(
+    entry: T,
+  ): IconEntry => ({
     ...entry,
-    note: entry.effect ?? parseChangeSummary(entry.row.summary).text,
+    note: entry.gives ? contentsWords(entry.gives) : parseChangeSummary(entry.row.summary).text,
   })
   // Trays share lines, so they close the board together instead of standing alone between the parts with much to show.
   const parts = [...armory].sort(

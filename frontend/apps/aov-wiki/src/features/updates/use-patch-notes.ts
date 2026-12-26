@@ -1,6 +1,6 @@
 import { useQueries } from "@tanstack/react-query"
-import { referenceInputPlainText } from "@aov/ui/lib/reference-input-dom"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { entryContents } from "../../lib/entry-contents"
 import { heroDetailQuery, type HeroDetail } from "../../lib/hero-api"
 import { useHeroForms } from "../../lib/hero-form-index"
 import {
@@ -23,13 +23,7 @@ import {
   type PatchRelease,
 } from "../../lib/updates-api"
 import { warehouseCatalogQuery, warehouseRemovedQuery } from "../../lib/warehouse-api"
-import {
-  warehouseImage,
-  warehouseName,
-  warehouseText,
-  type WarehouseEntry,
-  type WarehouseKind,
-} from "../../lib/warehouse-types"
+import { warehouseImage, warehouseName, type WarehouseEntry, type WarehouseKind } from "../../lib/warehouse-types"
 import { pathAtVersion } from "../../lib/test-build"
 import { warehousePath } from "../../lib/wiki-catalog"
 import { changeSetKind, parseChangeSummary } from "../../lib/wiki-change-format"
@@ -133,24 +127,30 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
     })),
   })
   const groupsOf = useArmoryGroups(sections.filter((section) => section.all.length > 0).map(({ domain }) => domain))
-  const catalogEntry = (domain: ChangeDomain, row: Pick<PatchChangeRow, "subject" | "spellId">) => {
-    const id = row.subject?.id ?? row.spellId
+  // What a patch still on test brings in is in no armory of today: it is read at that patch, once published for it.
+  const arrivals = useQueries({
+    queries: shelved.map((section) => ({
+      ...warehouseCatalogQuery(section.tab ?? "items", {
+        region: scope.region,
+        locale: scope.locale,
+        patchVariantId: release.variantId,
+      }),
+      meta: undefined,
+      enabled: testServer && !!section.tab && section.all.some((row) => changeKind(row) === "ADDED"),
+    })),
+  })
+  const armoryItem = (domain: ChangeDomain, id: string | null | undefined) => {
     const index = shelved.findIndex((section) => section.domain === domain)
     if (!id || index < 0) return undefined
-    return (
-      catalogs[index]?.data?.find((item) => item.id === id) ?? removedLists[index]?.data?.find((item) => item.id === id)
-    )
+    return [catalogs, arrivals, removedLists]
+      .map((lists) => lists[index]?.data?.find((item) => item.id === id))
+      .find(Boolean)
   }
-  // An entry that is not out yet is in no armory, so its change brings the picture along.
+  const catalogEntry = (domain: ChangeDomain, row: Pick<PatchChangeRow, "subject" | "spellId">) =>
+    armoryItem(domain, row.subject?.id ?? row.spellId)
+  // Until its content is published, an entry that is not out yet has the picture its change brings along.
   const armoryImage = (row: PatchChangeRow, entry: WarehouseEntry | undefined) =>
     (entry && warehouseImage(entry)) ?? row.subject?.icon?.currentVersion?.url
-
-  // What an entry does, for one that is new or whose note says nothing: today's words for a patch still on test.
-  const effectOf = (entry: WarehouseEntry) => {
-    const words = warehouseText(entry.content.translations, scope.locale)
-    const effects = words?.effects?.map(({ name, description }) => [name, description].filter(Boolean).join(": "))
-    return referenceInputPlainText(words?.description || effects?.join("\n") || words?.summary || "") || undefined
-  }
 
   const heroSection = sections.find((section) => section.domain === "HERO")
   const heroRows = heroSection?.all ?? []
@@ -273,8 +273,11 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
           page: target && section.tab ? pageOf(warehousePath(section.tab, target), kind === "REMOVED") : null,
           ...armoryPlace(entry, row),
           place: row.subject?.shopPositions?.[0] ?? null,
-          effect:
-            entry && drawn && (kind === "ADDED" || !parseChangeSummary(row.summary).text) ? effectOf(entry) : undefined,
+          // For one that is new or whose note gives no figures; a patch still on test has the words of today for the rest.
+          gives:
+            entry && drawn && (kind === "ADDED" || !parseChangeSummary(row.summary).text)
+              ? entryContents(entry, scope.locale, (id) => armoryItem(section.domain, id))
+              : undefined,
           row,
         }
       })
