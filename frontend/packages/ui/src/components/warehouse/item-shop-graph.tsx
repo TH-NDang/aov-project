@@ -70,8 +70,8 @@ interface Props {
    * has a card of its own, as Admin needs to move and link them one by one.
    */
   renderVariants?: (cell: ShopVariantCell) => ReactNode
-  /** Draws what an item gives in place of the board's own line of stats. */
-  renderStats?: (item: Entry) => ReactNode
+  /** Draws what a card says of its item in place of the board's own picture, words and marks. */
+  renderFace?: (item: Entry) => ReactNode
 }
 
 /**
@@ -97,7 +97,7 @@ export function ItemShopGraph({
   columnLabels,
   toolbar,
   renderVariants,
-  renderStats,
+  renderFace,
 }: Props) {
   const t = useWarehouseText()
   const [variant, setVariant] = useState("")
@@ -151,6 +151,7 @@ export function ItemShopGraph({
     placements,
     external,
     extraRows: more,
+    ports: editable,
     onReset: cancelConnection,
   })
   useClearOnEmptyClick(scrollArea, connections, onFocus)
@@ -185,7 +186,7 @@ export function ItemShopGraph({
       region={region}
       dimmed={!!matches && !matches.has(placement.item.id)}
       showOpenButton={showOpenButton}
-      renderStats={renderStats}
+      renderFace={renderFace}
     />
   )
 

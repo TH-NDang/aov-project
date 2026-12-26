@@ -1,16 +1,20 @@
-/* What an item gives, on its card of the board (item-given.tsx). */
+/* What an item gives, along the foot of its card (item-given.tsx): three stats to a line, two on a narrow card. */
 .wiki-item-given {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   color: var(--aov-text-soft);
-  font: 400 0.75rem/1.125rem var(--wiki-font-reading);
   font-variant-numeric: tabular-nums;
 }
+@container warehouse (min-width: 580px) {
+  .wiki-item-given {
+    grid-template-columns: repeat(3, minmax(max-content, 1fr));
+    column-gap: 8px;
+  }
+}
 .wiki-item-given > span {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 .wiki-item-given svg {
   flex: none;
@@ -25,9 +29,4 @@
 }
 .wiki-item-given > span[data-picked] > svg {
   color: inherit;
-}
-/* Given only at times, or more of it by level: not to be read as the figures beside it. */
-.wiki-item-given > span[data-at-times] {
-  color: var(--aov-text-soft);
-  font-style: italic;
 }

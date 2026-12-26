@@ -83,3 +83,10 @@
 .wiki-role-folder-option[data-chosen] .wiki-role-folder-option-name {
   color: var(--aov-wiki-gold);
 }
+
+/* Where a card tells what its item gives, a folder tells how many versions a press lists. */
+.wiki-role-folder-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

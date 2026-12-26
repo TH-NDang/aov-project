@@ -1675,7 +1675,7 @@ export const phrases: Phrases = {
   "Pick an item to read it and see its recipe lines.": "เลือกไอเทมเพื่ออ่านและดูเส้นสูตรผสม",
   "Equipment category": "หมวดไอเทม",
   "{0}: {1} versions by role ({2}), pick one": "{0}: {1} แบบตามตำแหน่ง ({2}) เลือกหนึ่งแบบ",
-  "{0} versions: {1}": "{0} แบบ: {1}",
+  "{0} versions": "{0} แบบ",
   "One version for each role": "หนึ่งแบบต่อตำแหน่ง",
   Unchanged: "ไม่เปลี่ยน",
   "No stats recorded": "ยังไม่บันทึกค่าสถานะ",

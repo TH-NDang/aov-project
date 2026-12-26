@@ -1,0 +1,97 @@
+/*
+ * What a card of the shop board says of an item (item-face.tsx). The words beside the picture always take the height of
+ * two lines of name and two of summary, so the strip under them starts at the same height in every card.
+ */
+.wiki-item-face {
+  --wiki-item-face-picture: 44px;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: var(--wiki-item-face-picture) minmax(0, 1fr);
+  grid-template-rows: var(--wiki-item-face-picture) 22px 1fr;
+  gap: 2px 10px;
+  text-align: left;
+}
+.wiki-item-face-picture {
+  position: relative;
+  display: grid;
+  width: var(--wiki-item-face-picture);
+  height: var(--wiki-item-face-picture);
+}
+.wiki-item-face-picture > :first-child {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.wiki-item-face-mark {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  display: flex;
+  border-radius: 50%;
+  background: var(--aov-bg);
+}
+.wiki-item-face-price {
+  grid-area: 2 / 1;
+  color: var(--aov-text-soft);
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.wiki-item-face-words {
+  display: block;
+  height: 68px;
+  min-width: 0;
+  grid-area: 1 / 2 / 3 / 3;
+}
+.wiki-item-face-name,
+.wiki-item-face-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.wiki-item-face-name {
+  color: var(--aov-text);
+  font: 600 0.875rem/1.125rem var(--wiki-font-reading);
+}
+.wiki-item-face-summary {
+  color: var(--aov-muted);
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
+}
+/* The strip runs from edge to edge of the card, down to its foot where a card of the row has more lines. */
+.wiki-item-face-foot {
+  min-height: 29px;
+  grid-column: 1 / -1;
+  margin: 6px calc(-1 * var(--wiki-item-card-pad, 8px)) calc(-1 * var(--wiki-item-card-pad, 8px));
+  border-top: 1px solid color-mix(in srgb, var(--aov-text) 12%, transparent);
+  padding: 5px var(--wiki-item-card-pad, 8px);
+  color: var(--aov-text-soft);
+  font: 400 0.75rem/1.125rem var(--wiki-font-reading);
+}
+/* On a phone the board is the shop at a glance: picture, price and name. The rest is one tap away. */
+@container warehouse (max-width: 500px) {
+  .wiki-item-face {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    justify-items: center;
+    align-content: start;
+    text-align: center;
+  }
+  .wiki-item-face-price,
+  .wiki-item-face-words {
+    grid-area: auto;
+  }
+  .wiki-item-face-words {
+    width: 100%;
+    height: auto;
+  }
+  .wiki-item-face-name {
+    font-size: 0.8125rem;
+    -webkit-line-clamp: 3;
+  }
+  .wiki-item-face-summary,
+  .wiki-item-face-foot {
+    display: none;
+  }
+}

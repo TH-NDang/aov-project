@@ -1,7 +1,7 @@
 /*
  * The shop board of one item group (item-board.tsx). It comes from the shared catalog of the editors; here it is dressed
- * for readers: the items stand on the page itself, words and figures in one colour, so the pictures carry the board. Only
- * the chosen item is filled, and only what its recipe passes through is framed. The wires are light grey.
+ * for readers: each item in a square frame, words and figures in one colour, so the pictures carry the board. Only the
+ * chosen item is filled, and what its recipe passes through has a lighter frame. The wires are light grey.
  */
 .wiki-item-board {
   --recipe-wire-direct: var(--aov-wiki-text-soft);
@@ -106,26 +106,16 @@
 .wiki-warehouse-page .wiki-item-board .shop-viewport {
   --shop-gap: 24px;
   /* Room between rows for a recipe wire to pass midway, clear of the cards above and below it. */
-  --shop-row-gap: 8px;
+  --shop-row-gap: 12px;
   --shop-padding: 0px;
   --shop-column-width: clamp(87px, calc((100cqi + 4px - 2 * var(--shop-gap)) / 3), 400px);
   width: auto;
   max-width: calc(100% + 4px);
   margin-inline: -2px;
 }
-/* On a phone the board is the shop at a glance: picture, price and name. The rest is one tap away. */
 @container warehouse (max-width: 500px) {
   .wiki-warehouse-page .wiki-item-board .shop-viewport {
     --shop-gap: 22px;
-  }
-  .wiki-item-board .shop-item-select > span:last-child > .shop-item-summary {
-    display: none;
-  }
-  .wiki-item-board .shop-item-select {
-    gap: 2px;
-  }
-  .wiki-item-board .shop-item-select > span:last-child > * {
-    justify-content: center;
   }
 }
 /* Each column is headed by its name, tier pips and how many items it holds; the light pips tell the tier. */
@@ -193,14 +183,16 @@
 /* Below the shared utilities, so the outline of the chosen item and of its ingredients still shows. */
 @layer components {
   .wiki-item-board :is([data-item-node], .wiki-role-folder) {
-    border-color: transparent;
+    border-color: var(--aov-line);
   }
 }
-/* A cell of role versions is one card of the board too (item-role-folder.tsx). */
+/* A card is a square frame on the page, and so is a cell of role versions (item-role-folder.tsx). What it says is laid
+   out by item-face.css. */
 .wiki-item-board :is([data-item-node], .wiki-role-folder) {
-  min-height: 60px;
-  border-radius: var(--aov-radius-card);
-  padding: 6px;
+  --wiki-item-card-pad: 8px;
+  min-height: 0;
+  border-radius: 0;
+  padding: var(--wiki-item-card-pad);
   background: none;
   box-shadow: none;
   /* A stat filter dims the cards it does not match, and lights them again, in place. */
@@ -209,12 +201,16 @@
     opacity 220ms ease-out,
     filter 220ms ease-out;
 }
-.wiki-item-board :is([data-item-node]:has(> .shop-item-select[aria-pressed="true"]), .wiki-role-folder[data-chosen]) {
-  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
-  background: var(--aov-raised);
+.wiki-item-board .shop-item-select {
+  align-self: stretch;
+  align-items: stretch;
 }
-.wiki-item-board .shop-item-select[aria-pressed="true"] > span:last-child > .shop-item-summary {
-  color: var(--aov-text-soft);
+.wiki-item-board .shop-item-select::after {
+  border-radius: 0;
+}
+.wiki-item-board :is([data-item-node]:has(> .shop-item-select[aria-pressed="true"]), .wiki-role-folder[data-chosen]) {
+  border-color: var(--wiki-edge);
+  background: var(--aov-raised);
 }
 @media (hover: hover) {
   .wiki-item-board
@@ -224,52 +220,6 @@
     ):hover {
     background: var(--aov-surface);
   }
-}
-@container warehouse (min-width: 500.02px) {
-  .wiki-item-board .shop-item-select {
-    gap: 10px;
-  }
-}
-/* The price stands under the picture, as in the game's shop, instead of over it. */
-.wiki-item-board .shop-item-art {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-}
-.wiki-item-board .shop-item-art > :first-child {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--aov-radius-control);
-}
-/* The versions of a role folder have an edge each; the place they share draws none. */
-.wiki-item-board .shop-item-art > :first-child:not(.wiki-role-folder-art) {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--aov-text) 18%, transparent);
-}
-.wiki-item-board .shop-item-price {
-  position: static;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--aov-text-soft);
-  font: 400 0.75rem/1rem var(--wiki-font-reading);
-  font-variant-numeric: tabular-nums;
-}
-/* The name, then what the item is for, then its stats: one weight and colour each. */
-.wiki-item-board .shop-item-select > span:last-child > span:first-child {
-  font: var(--wiki-type-category);
-  color: var(--aov-text);
-}
-.wiki-item-board .shop-item-select > span:last-child > span:first-child[data-condensed] {
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-}
-.wiki-item-board .shop-item-select > span:last-child > .shop-item-summary {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-item-board .shop-item-select > span:last-child > .shop-item-summary[data-condensed] {
-  font-size: 0.75rem;
-  line-height: 1rem;
 }
 /* The question mark beside a region's label keeps a target a finger can hit. */
 .wiki-item-board button[data-item-region-help] {

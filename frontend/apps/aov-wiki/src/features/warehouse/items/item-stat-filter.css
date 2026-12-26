@@ -1,6 +1,6 @@
 /*
- * The stats to filter the shop on, above its groups (item-stat-filter.tsx): plain words in columns, only the chosen
- * ones filled. On a phone they run three to a line under their name.
+ * The stats to filter the shop on, above its groups (item-stat-filter.tsx): plain words in columns on a wide screen,
+ * only the chosen ones filled, and one line of chips on a phone.
  */
 .wiki-item-stat-filter {
   min-width: 0;
@@ -33,7 +33,7 @@
 .wiki-item-stat-filter [role="group"] {
   display: grid;
   /* As wide as the longest name of each, sharing what is left. */
-  grid-template-columns: repeat(3, minmax(0, auto));
+  grid-template-columns: repeat(4, minmax(0, auto));
   grid-column: 1 / -1;
   gap: 0 4px;
   /* The marks stand on the line of the page, the fill of a chosen one a step outside it. */
@@ -52,7 +52,7 @@
   text-align: left;
   touch-action: manipulation;
 }
-/* A long name takes two lines on a narrow phone, within the button's height. */
+/* A long name takes two lines where the columns are narrow, within the button's height. */
 .wiki-item-stat-filter [role="group"] > button > span {
   min-width: 0;
   line-height: 1rem;
@@ -82,11 +82,6 @@
     text-underline-offset: 3px;
   }
 }
-@container wiki-item-stat-filter (min-width: 520px) {
-  .wiki-item-stat-filter [role="group"] {
-    grid-template-columns: repeat(4, minmax(0, auto));
-  }
-}
 /* Two lines of six with their name at the head of them, the way back under it. */
 @container wiki-item-stat-filter (min-width: 860px) {
   .wiki-item-stat-filter > div {
@@ -107,4 +102,69 @@
     grid-area: 1 / 2 / 3 / 3;
     margin-left: 0;
   }
+}
+
+/*
+ * On a phone: one line of chips from edge to edge of the screen, which a finger slides. While it filters the line ends
+ * short of the way back; what the line gives up is taken from the room after its last chip, so no chip moves.
+ */
+.wiki-item-stat-line {
+  position: relative;
+  margin: 0 calc(-1 * var(--wiki-gutter)) 6px;
+}
+.wiki-item-stat-line[data-filtering] > .wiki-item-stat-line-slide {
+  margin-right: 48px;
+}
+.wiki-item-stat-line-row {
+  display: flex;
+  gap: 6px;
+  padding: 2px 56px 2px var(--wiki-gutter);
+  overscroll-behavior-x: contain;
+}
+.wiki-item-stat-line[data-filtering] .wiki-item-stat-line-row {
+  padding-right: 8px;
+}
+.wiki-item-stat-line-row > button {
+  display: flex;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-pill);
+  padding: 0 12px 0 10px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.wiki-item-stat-line-row > button > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-item-stat-line-row > button[aria-pressed="true"] {
+  border-color: var(--wiki-edge);
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-item-stat-line-row > button[aria-pressed="true"] > svg {
+  color: inherit;
+}
+.wiki-item-stat-line-row > button:disabled {
+  opacity: 0.35;
+}
+.wiki-item-stat-line-row > button:focus-visible {
+  outline-offset: -2px;
+}
+.wiki-item-stat-line-clear {
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--aov-raised);
+  color: var(--aov-text);
 }

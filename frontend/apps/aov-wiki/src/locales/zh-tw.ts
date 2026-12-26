@@ -1663,7 +1663,7 @@ export const phrases: Phrases = {
   "Pick an item to read it and see its recipe lines.": "點選裝備可閱讀說明並查看合成路線。",
   "Equipment category": "裝備分類",
   "{0}: {1} versions by role ({2}), pick one": "{0}：依定位有 {1} 個版本（{2}），選一個",
-  "{0} versions: {1}": "{0} 個版本：{1}",
+  "{0} versions": "{0} 個版本",
   "One version for each role": "每個定位一個版本",
   Unchanged: "無變更",
   "No stats recorded": "尚無屬性記錄",

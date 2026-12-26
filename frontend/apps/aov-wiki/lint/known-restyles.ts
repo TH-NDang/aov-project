@@ -50,8 +50,6 @@ export const knownRestyles = [
   "features/skins/skin-directory.css .wiki-skin-missing",
   "features/warehouse/item-board.css .shop-cell",
   "features/warehouse/item-board.css .shop-column-label",
-  "features/warehouse/item-board.css .shop-item-art",
-  "features/warehouse/item-board.css .shop-item-price",
   "features/warehouse/item-board.css .shop-item-select",
   "features/warehouse/item-board.css .shop-legend",
   "features/warehouse/item-board.css .shop-viewport",

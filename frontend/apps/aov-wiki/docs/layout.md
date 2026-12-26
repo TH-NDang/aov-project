@@ -409,10 +409,13 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   (22/12/2026), tham số `layout` và `sort` của link cũ không còn tác dụng. Mỗi lúc sơ đồ hiện một nhóm (`group`): nhóm trong
   địa chỉ, không có thì nhóm của món đang mở, không có nữa thì nhóm đầu. Sơ đồ cần danh sách nhóm nên chờ cả hai; một
   trong hai lỗi thì hiện ô thử lại.
-- Sơ đồ đứng thẳng trên nền trang (chủ dự án, 26/12/2026: giữ cách hiện cũ, bớt màu, bớt nền khung): thẻ món không có
-  khung và không có nền, chỉ món đang chọn có nền, chỉ các món trên đường ghép của nó có khung. Biểu tượng nhóm, chỉ số
-  và giá đều một màu chữ; màu đến từ ảnh món, vàng chỉ còn ở giá trong chi tiết. Món có nhiều bản theo vai trò vẫn là một
-  thẻ (`item-role-folder.tsx`), hai bản thì hai ảnh xếp chéo nhau.
+- Mỗi món trong sơ đồ là một khung vuông góc, không bo, không nền (chủ dự án, 26/12/2026); chỉ món đang chọn có nền, các
+  món trên đường ghép của nó có viền sáng hơn. Mỗi thứ trên thẻ có một chỗ cố định (`items/item-face.tsx`): giá dưới ảnh,
+  tên rồi công dụng bên cạnh, chỉ số trên một dải ở chân thẻ. Phần tên và công dụng luôn cao bằng hai dòng tên cộng hai
+  dòng công dụng, nên dải chỉ số của mọi thẻ bắt đầu ở cùng một độ cao. Dấu thay đổi của bản đang xem ở góc ảnh. Ở điện
+  thoại thẻ chỉ có ảnh, giá và tên.
+- Biểu tượng nhóm, chỉ số và giá đều một màu chữ; màu đến từ ảnh món, vàng chỉ còn ở giá trong chi tiết. Món có nhiều bản
+  theo vai trò vẫn là một thẻ (`item-role-folder.tsx`), hai bản thì hai ảnh xếp chéo nhau, chân thẻ ghi số bản.
 - Đổi nhóm có chuyển động: vạch của tab đang chọn (`GlideMark`) trượt sang tab mới, ba cột
   của sơ đồ mới chạy vào từ phía tab mới còn sơ đồ cũ chạy ra phía ngược lại, cột trước cột sau (`item-board-turn.ts`).
   Chỉ các cột chuyển động, dòng hướng dẫn đứng yên. Đường ghép vẽ dần từ nguyên liệu tới món khi chọn, sau khi các cột
@@ -428,9 +431,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   vẽ lại hình có hình cũ ở góc phần đầu, bấm để đổi chỗ với hình mới (đọc một lần từ `/items/old-icons`).
 - Dữ liệu trang bị đang để chỉ số ở dạng chữ trong mô tả (`+60 Công vật lý`, `Hơi thở rồng: ...`), nên `packages/ui/src/lib/item-description.ts` tách mô tả thành chỉ số, nội tại và lời dẫn khi hiển thị, không đổi dữ liệu đã lưu. Chỉ số có cấu trúc (`content.stats`) được ưu tiên nếu có; dòng không nhận dạng được vẫn hiện nguyên văn thành hiệu ứng. Từ ADR-033, món có dữ liệu có cấu trúc chia hai phần: `content.stats` là các dòng "+N" của mô tả, `content.effects[].grants` là chỉ số mà hiệu ứng cho thêm. Hiệu ứng thứ n ghép với hiệu ứng thứ n của mô tả; bản dịch viết số hiệu ứng khác thì ghép theo mã tên. Chi tiết của Wiki không liệt kê lại chỉ số từ hiệu ứng, vì lời của hiệu ứng ngay bên dưới đã nói; chỉ số luôn có (như "+60 Tốc chạy" của giày) thì nằm cùng các chỉ số chính.
 - Phần "Lọc theo chỉ số" (`items/item-stat-filter.tsx`, `stats`, ví dụ `stats=physical,crit`) mở sẵn trên hàng tab nhóm,
-  ở cả hai bố cục, vì nó lọc cả cửa hàng: đủ mười hai chỉ số, mỗi chỉ số một nút gồm dấu và tên (sáu một hàng, bốn hoặc
-  ba khi hẹp), chọn nhiều nghĩa là món phải có đủ; chỉ số không còn món nào thì mờ và không bấm được. Các nút không đổi
-  theo nhóm và nút "Bỏ lọc" có chỗ riêng, nên bật tắt không đẩy gì bên dưới. Sơ đồ làm mờ món không khớp nhưng giữ bố
+  ở cả hai bố cục, vì nó lọc cả cửa hàng: đủ mười hai chỉ số, mỗi chỉ số một nút gồm dấu và tên (trên wide sáu một hàng,
+  bốn khi hẹp; trên compact một hàng vuốt ngang, ô ✕ ở cuối khi đang lọc), chọn nhiều nghĩa là món phải có đủ; chỉ số không còn món nào thì mờ và không bấm được. Các nút không đổi
+  theo nhóm và nút bỏ lọc có chỗ riêng, nên bật tắt không đẩy gì bên dưới. Sơ đồ làm mờ món không khớp nhưng giữ bố
   cục, trên thẻ chỉ số đang lọc sáng lên còn các chỉ số khác mờ đi (`items/item-given.tsx`); số món trên mỗi tab nhóm là
   số còn khớp, nhóm không còn món nào thì mờ đi.
 - Phù hiệu có màu/icon từng hệ, đường nối liên tục từ biểu tượng hệ qua I–III. Bảng ngọc lọc như Trang bị: nút "Chỉ số" (trên compact là ô Chỉ số

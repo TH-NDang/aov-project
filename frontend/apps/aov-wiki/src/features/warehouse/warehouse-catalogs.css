@@ -694,14 +694,15 @@
   text-align: left;
   transition: var(--wiki-entry-transition);
 }
-/* Under the item board, whose cards stand on the page itself, the removed items do too. */
+/* Under the item board, whose cards are square frames, the removed items are too. */
 .wiki-warehouse-items .wiki-removed-card {
-  border-color: transparent;
-  padding: 6px 8px;
+  border-color: var(--aov-line);
+  border-radius: 0;
+  padding: 8px;
   background: none;
 }
 .wiki-warehouse-items .wiki-removed-card[aria-current="true"] {
-  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  border-color: var(--wiki-edge);
   background: var(--aov-raised);
 }
 .wiki-removed-card-text {

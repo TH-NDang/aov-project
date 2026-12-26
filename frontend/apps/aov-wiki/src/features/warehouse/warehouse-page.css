@@ -50,7 +50,8 @@
 }
 @media (max-width: 899.98px) {
   .wiki-item-stat-filter-waiting {
-    height: 166px;
+    height: 40px;
+    margin-bottom: 6px;
   }
 }
 /* Second line of the controls: its chips wrap as one group that starts at the same left edge on every line. */
@@ -340,8 +341,12 @@
 }
 /* The board's columns start under its one line of hints and the names of the columns. */
 .wiki-warehouse-skeleton[data-kind="items"] {
-  gap: 12px 24px;
-  padding-top: 72px;
+  gap: 16px 24px;
+  padding-top: 81px;
+}
+.wiki-warehouse-skeleton[data-kind="items"] > span {
+  height: 115px;
+  border-radius: 0;
 }
 /* Below the tier heading the arcana take a title per color and a label per stat family before their first row. */
 .wiki-warehouse-skeleton[data-kind="arcana"] {
@@ -857,10 +862,11 @@
     padding-inline: var(--wiki-gutter);
   }
   .wiki-warehouse-skeleton[data-kind="items"] {
-    gap: 12px 22px;
+    gap: 16px 22px;
+    padding-top: 77px;
   }
   .wiki-warehouse-skeleton[data-kind="items"] > span {
-    height: 96px;
+    height: 100px;
   }
 }
 /* A side panel on wide screens; on a phone the shared bottom sheet sizes it to the entry. */

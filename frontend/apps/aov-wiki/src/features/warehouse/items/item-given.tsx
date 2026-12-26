@@ -4,9 +4,9 @@ import type { GivenStat } from "./item-given-model"
 import "./item-given.css"
 
 /**
- * What an item gives, under its name on the board: each stat's mark and figure, in one colour. They keep their order
- * whatever is filtered on; the filtered ones only come forward. What an effect gives only at times is left to the
- * detail, unless the reader is filtering on it.
+ * What an item gives, along the foot of its card on the board: each stat's mark and figure in columns, in one colour.
+ * They keep their places whatever is filtered on; the filtered ones only come forward. What an effect gives only at
+ * times is left to the detail.
  */
 export function ItemGiven({
   given,
@@ -20,19 +20,14 @@ export function ItemGiven({
   return (
     <span className="wiki-item-given" data-picking={picked.length ? "" : undefined}>
       {given
-        .filter(({ filter, amount, always }) => (always && amount) || picked.includes(filter.key))
-        .map(({ filter, amount, always }) => {
+        .filter(({ amount, always }) => always && amount)
+        .map(({ filter, amount }) => {
           const Icon = gameplayIcons[filter.icon]
-          const name = text(filter.vi, filter.en)
           return (
-            <span
-              key={filter.key}
-              data-picked={picked.includes(filter.key) || undefined}
-              data-at-times={!always || undefined}
-            >
-              <Icon size={13} />
+            <span key={filter.key} data-picked={picked.includes(filter.key) || undefined}>
+              <Icon size={12} />
               {amount}
-              <span className="sr-only">{name}</span>
+              <span className="sr-only">{text(filter.vi, filter.en)}</span>
             </span>
           )
         })}

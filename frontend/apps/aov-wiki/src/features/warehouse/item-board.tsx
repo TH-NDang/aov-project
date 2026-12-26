@@ -8,11 +8,15 @@ import {
   type RefObject,
 } from "react"
 import { ItemShopGraph } from "@aov/ui/components/warehouse/item-shop-graph"
+import { ItemIcon } from "@aov/ui/components/warehouse/item-shop/graph-card"
+import { cardChangeKinds } from "@aov/ui/components/warehouse/warehouse-view"
 import { bringContentTop } from "@aov/ui/lib/content-top"
+import { ChangeKindMark } from "../../components/change-tag"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
-import { warehouseText, type WarehouseEntry, type WarehouseGroup } from "../../lib/warehouse-types"
+import { warehouseName, warehouseText, type WarehouseEntry, type WarehouseGroup } from "../../lib/warehouse-types"
 import { boardWay, neighbourGroup, swipeStep, type BoardWay } from "./item-board-turn"
 import { ItemRoleFolder } from "./item-role-folder"
+import { ItemFace } from "./items/item-face"
 import { ItemGiven } from "./items/item-given"
 import type { ItemCatalogView, WarehouseItem } from "./use-item-catalog"
 import { warehouseViewGroups } from "./warehouse-view"
@@ -132,7 +136,20 @@ function BoardFace({
         showOpenButton={false}
         columnLabels={columns}
         renderVariants={(cell) => <ItemRoleFolder {...cell} />}
-        renderStats={(item) => <ItemGiven given={view.given(item.id)} picked={view.stats} />}
+        renderFace={(item) => {
+          const [change] = cardChangeKinds(item.changeKinds)
+          return (
+            <ItemFace
+              picture={<ItemIcon item={item} />}
+              mark={change && <ChangeKindMark kind={change} size={16} />}
+              price={item.content.price}
+              name={warehouseName(item, locale)}
+              summary={warehouseText(item.content.translations, locale)?.summary?.trim()}
+            >
+              <ItemGiven given={view.given(item.id)} picked={view.stats} />
+            </ItemFace>
+          )
+        }}
       />
     </div>
   )

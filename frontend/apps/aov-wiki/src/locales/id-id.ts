@@ -1689,7 +1689,7 @@ export const phrases: Phrases = {
   "Pick an item to read it and see its recipe lines.": "Pilih item untuk membacanya dan melihat garis resepnya.",
   "Equipment category": "Kategori item",
   "{0}: {1} versions by role ({2}), pick one": "{0}: {1} versi menurut peran ({2}), pilih satu",
-  "{0} versions: {1}": "{0} versi: {1}",
+  "{0} versions": "{0} versi",
   "One version for each role": "Satu versi untuk tiap peran",
   Unchanged: "Tidak berubah",
   "No stats recorded": "Atribut belum dicatat",
