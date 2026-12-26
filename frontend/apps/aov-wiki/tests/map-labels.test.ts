@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { placeLabels, type Box, type LabelSpec } from "../src/features/modes/map/map-labels.ts"
+import { arrowOf, placeLabels, type Box, type LabelSpec } from "../src/features/modes/map/map-labels.ts"
 
 const board: Box = { x: 0, y: 0, width: 500, height: 500 }
 const marker = (x: number, y: number, size = 28): Box => ({
@@ -99,4 +99,14 @@ test("a name would rather touch a marker than lie under a note", () => {
   const note: Box = { x: 150, y: 270, width: 200, height: 24 }
   const placed = placeLabels(board, [own, marker(250, 212, 10)], [label], new Map(), [note])
   assert.ok(!overlaps(boxOf(placed.get("giant"), label), note))
+})
+
+test("the arrow of a note leaves the edge that faces its place and stops short of it", () => {
+  const note = { width: 100, height: 20 }
+  assert.deepEqual(arrowOf({ x: 40, y: -10 }, note), { from: { x: 0, y: 10 }, long: 27, turn: 180 })
+  assert.deepEqual(arrowOf({ x: -50, y: 40 }, note), { from: { x: 50, y: 0 }, long: 27, turn: -90 })
+})
+
+test("a note that lies on its place has no arrow", () => {
+  assert.equal(arrowOf({ x: -50, y: -10 }, { width: 100, height: 20 }).long, 0)
 })

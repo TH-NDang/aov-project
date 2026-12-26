@@ -1,12 +1,86 @@
 /*
- * The heroes of a patch: a card per hero on the page's surface, its splash art washed across its head and fading into
- * the card from the left, so the face, the name and the kind stand on a quiet ground. The kind shows in its tag; the
+ * The heroes of a patch: a card per hero on the page's surface, its splash art across its head, quieter on the left and
+ * fading into the card below, so the face, the name and the kind stand on a calm ground. The kind shows in its tag; the
  * card has no coloured edge.
  */
-.wiki-patch-heroes {
+.wiki-patch-hero-list {
   display: grid;
+  min-width: 0;
+  align-content: start;
   gap: 12px;
 }
+.wiki-patch-hero + h3 {
+  margin-top: 18px;
+}
+/* ---------- The heroes beside their notes ---------- */
+.wiki-patch-heroes[data-railed] {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+}
+.wiki-patch-rail {
+  --wiki-hero-glyph-size: 18px;
+  --wiki-hero-glyph-color: var(--aov-muted);
+  position: sticky;
+  top: calc(var(--wiki-header-height) + 72px);
+  display: grid;
+  max-height: calc(100dvh - var(--wiki-header-height) - 96px);
+  align-self: start;
+  gap: 16px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.wiki-patch-rail > div {
+  transition: opacity 140ms ease-out;
+}
+.wiki-patch-rail > [data-left-out] {
+  opacity: 0.45;
+}
+.wiki-patch-rail ul {
+  display: grid;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-patch-rail li a {
+  font: var(--wiki-type-meta);
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 8px;
+  color: var(--aov-text-soft);
+  text-decoration: none;
+}
+.wiki-patch-rail li a > span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--aov-raised);
+  object-fit: cover;
+}
+.wiki-patch-rail-role {
+  margin-left: auto;
+}
+.wiki-patch-rail li a:hover {
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+  color: var(--aov-text);
+}
+.wiki-patch-rail li a[aria-current] {
+  background: color-mix(in srgb, var(--aov-text) 9%, transparent);
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-patch-rail :is(a, button):focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+/* ---------- The cards ---------- */
 .wiki-patch-hero {
   position: relative;
   display: grid;
@@ -17,10 +91,15 @@
   padding: 0 0 14px;
   background: var(--aov-surface);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 12%, transparent);
-  scroll-margin-top: calc(var(--wiki-header-height) + 68px);
+  scroll-margin-top: calc(var(--wiki-header-height) + 70px);
 }
 .wiki-patch-hero:focus {
   outline: none;
+}
+/* The hero a link names keeps a brighter edge than its neighbours, over its splash art too. */
+.wiki-patch-hero[data-named] {
+  outline: 1px solid color-mix(in srgb, var(--wiki-edge-bright) 60%, transparent);
+  outline-offset: -1px;
 }
 .wiki-patch-hero[hidden] {
   display: none;
@@ -30,28 +109,44 @@
   isolation: isolate;
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: end;
   gap: 12px;
-  min-height: 68px;
-  padding: 12px 20px 8px;
+  min-height: 176px;
+  padding: 12px 20px 10px;
 }
 .wiki-patch-hero-splash {
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent 22%, #000 70%);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.16), #000 58%);
 }
 .wiki-patch-hero-splash-art {
   object-fit: cover;
-  object-position: 62% 24%;
-  opacity: 0.5;
+  object-position: 62% 14%;
+  opacity: 0.9;
 }
 .wiki-patch-hero-splash::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 40%, var(--aov-surface));
+  background: linear-gradient(180deg, transparent 34%, var(--aov-surface) 98%);
   content: "";
+}
+/* A hero the patch brings or remakes: its art stands clear over its name. */
+.wiki-patch-hero[data-whole] .wiki-patch-hero-head {
+  min-height: 232px;
+  align-items: end;
+  padding-bottom: 12px;
+}
+.wiki-patch-hero[data-whole] .wiki-patch-hero-splash {
+  mask-image: none;
+}
+.wiki-patch-hero[data-whole] .wiki-patch-hero-splash-art {
+  object-position: 50% 22%;
+  opacity: 1;
+}
+.wiki-patch-hero[data-whole] .wiki-patch-hero-splash::after {
+  background: linear-gradient(180deg, transparent 38%, var(--aov-surface) 97%);
 }
 .wiki-patch-hero-face {
   font: var(--wiki-type-entry);
@@ -66,22 +161,38 @@
   color: var(--aov-muted);
   object-fit: cover;
 }
-.wiki-patch-hero-head h3 {
+.wiki-patch-hero-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+.wiki-patch-hero-head h4 {
   font: var(--wiki-type-section);
   color: var(--aov-text);
   text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
 }
 /* The name leads to the hero: its target is taller than its line without moving anything. */
-.wiki-patch-hero-head h3 a {
+.wiki-patch-hero-head h4 a {
   display: inline-block;
   margin-block: -8px;
   padding-block: 8px;
   color: inherit;
   text-decoration: none;
 }
-.wiki-patch-hero-head h3 a:hover {
+.wiki-patch-hero-head h4 a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* The epithet of a hero the patch brings in, beside its name. */
+.wiki-patch-hero-title {
+  font: var(--wiki-type-meta);
+  overflow: hidden;
+  margin-left: 6px;
+  color: var(--aov-text-soft);
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
+  white-space: nowrap;
 }
 .wiki-patch-hero-meta {
   font: var(--wiki-type-meta);
@@ -163,7 +274,7 @@
 }
 .wiki-patch-filter > button[aria-pressed="true"] {
   border-color: var(--wiki-edge);
-  background: color-mix(in srgb, var(--aov-accent) 12%, var(--aov-surface));
+  background: var(--aov-raised);
   color: var(--aov-text);
 }
 .wiki-patch-filter > button > b {
@@ -174,8 +285,11 @@
 @media (max-width: 899.98px) {
   .wiki-patch-hero-head {
     grid-template-columns: 44px minmax(0, 1fr);
-    min-height: 64px;
-    padding: 10px 14px 6px;
+    min-height: 148px;
+    padding: 10px 14px 8px;
+  }
+  .wiki-patch-hero[data-whole] .wiki-patch-hero-head {
+    min-height: 208px;
   }
   .wiki-patch-hero-body {
     padding: 0 14px;

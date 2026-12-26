@@ -58,41 +58,49 @@ public final class ModeTexts {
      * One thing of a document with its texts, such as a rule or an item.
      *
      * @param path  where it stands, such as {@code rules[2]}; null for the document's own texts
+     * @param code  the code that names it wherever it stands, for things that have one
      * @param name  what it is called: its name or title, else its first text
      * @param texts its texts by their place in it, such as {@code body} or {@code tiers[1].effect}
      */
     public record Part(
             @Nullable String path,
+            @Nullable String code,
             String name,
             Map<String, String> texts
     ) {
+        /** The place of one of its texts in the document, such as {@code rules[2].body}. */
+        public String at(String text) {
+            return path == null ? text : path + "." + text;
+        }
     }
 
     private ModeTexts() {
     }
 
-    /** The document as a reader of {@code locale} sees it, without the words of the other languages. */
+    /** The document as a reader of {@code locale} sees it, without the words beside its texts. */
     public static <C extends Record & TranslatedContent<C>> C inLocale(C content, String locale) {
         var plain = content.withTranslations(Map.of());
-        return content.translations().isEmpty() || locale.equals(CatalogLocales.DEFAULT)
-                ? plain
-                : replaced(plain, reader(content, locale));
+        return content.translations().isEmpty() ? plain : replaced(plain, reader(content, locale));
     }
 
-    /** Finds what a text of the document says for a reader of {@code locale}: there, else in English, else as it is. */
+    /**
+     * Finds what a text of the document says for a reader of {@code locale}: there, else in English, else in the Wiki's
+     * own Vietnamese wording, else as it is.
+     */
     public static UnaryOperator<@Nullable String> reader(TranslatedContent<?> content, String locale) {
         var order = CatalogLocales.fallbackOrder(locale);
         return text -> {
             var words = words(content, text);
             for (String each : order) {
                 if (each.equals(CatalogLocales.DEFAULT)) {
-                    return text;
+                    break;
                 }
                 if (words.containsKey(each)) {
                     return words.get(each);
                 }
             }
-            return text;
+            var wording = wording(content, text);
+            return wording == null ? text : wording;
         };
     }
 
@@ -106,6 +114,21 @@ public final class ModeTexts {
 
     /** The words of a text in the other languages, by locale. */
     public static Map<String, String> words(TranslatedContent<?> content, @Nullable String text) {
+        var all = beside(content, text);
+        if (!all.containsKey(CatalogLocales.DEFAULT)) {
+            return all;
+        }
+        var others = new LinkedHashMap<>(all);
+        others.remove(CatalogLocales.DEFAULT);
+        return others;
+    }
+
+    /** How the Wiki says a text in Vietnamese, for a text it does not show in the game's own words. */
+    public static @Nullable String wording(TranslatedContent<?> content, @Nullable String text) {
+        return beside(content, text).get(CatalogLocales.DEFAULT);
+    }
+
+    private static Map<String, String> beside(TranslatedContent<?> content, @Nullable String text) {
         return text == null ? Map.of() : content.translations().getOrDefault(text.strip(), Map.of());
     }
 
@@ -119,13 +142,13 @@ public final class ModeTexts {
                 for (int i = 0; i < things.size(); i++) {
                     var texts = new LinkedHashMap<String, String>();
                     collect(things.get(i), "", texts);
-                    add(parts, component.name() + "[" + i + "]", texts);
+                    add(parts, component.name() + "[" + i + "]", code(things.get(i)), texts);
                 }
             } else {
                 collect(component, value, component.name(), own);
             }
         }
-        add(parts, null, own);
+        add(parts, null, null, own);
         return List.copyOf(parts);
     }
 
@@ -147,8 +170,8 @@ public final class ModeTexts {
         content.translations().forEach((text, words) -> {
             String at = "translations[" + (text.length() > 60 ? text.substring(0, 60) + "…" : text) + "]";
             words.forEach((locale, translation) -> {
-                if (!CatalogLocales.isValid(locale) || locale.equals(CatalogLocales.DEFAULT)) {
-                    checks.fail(at, "INVALID_LOCALE", "Use a language other than Vietnamese, such as en-US.");
+                if (!CatalogLocales.isValid(locale)) {
+                    checks.fail(at, "INVALID_LOCALE", "Use a language such as en-US.");
                 }
                 checks.text(at + "." + locale, translation, MAX_LENGTH, true);
             });
@@ -172,13 +195,22 @@ public final class ModeTexts {
                 && COMPONENTS.get(each).stream().anyMatch(component -> component.holds() != Holds.NOTHING);
     }
 
-    private static void add(List<Part> parts, @Nullable String path, Map<String, String> texts) {
+    private static @Nullable String code(@Nullable Object thing) {
+        return !(thing instanceof Record record)
+                ? null
+                : COMPONENTS.get(record.getClass()).stream().filter(component -> component.name().equals("code"))
+                        .map(component -> component.of(record)).filter(String.class::isInstance)
+                        .map(String.class::cast).findFirst().orElse(null);
+    }
+
+    private static void add(List<Part> parts, @Nullable String path, @Nullable String code,
+            Map<String, String> texts) {
         if (texts.isEmpty()) {
             return;
         }
         String name = Stream.of("name", "title").map(texts::get).filter(Objects::nonNull).findFirst()
                 .orElseGet(() -> texts.values().iterator().next());
-        var part = new Part(path, name, texts);
+        var part = new Part(path, code, name, texts);
         if (path == null) {
             parts.addFirst(part);
         } else {

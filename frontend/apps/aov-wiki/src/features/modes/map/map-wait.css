@@ -1,0 +1,45 @@
+/*
+ * The word that the map is on its way, over the foot of the board (map-wait.tsx), with a thin line under it that grows
+ * as the parts come in. A map that is here at once never shows it.
+ */
+.wiki-map-wait {
+  font: var(--wiki-type-category);
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  gap: 8px;
+  width: 216px;
+  margin: 0;
+  padding: 8px 14px 12px;
+  border-radius: var(--aov-radius-control);
+  background: rgb(11 15 18 / 0.72);
+  text-align: center;
+  color: var(--aov-text);
+  pointer-events: none;
+  translate: -50% 0;
+  animation: wiki-map-wait 240ms ease-out 250ms both;
+}
+.wiki-map-wait i {
+  position: relative;
+  overflow: hidden;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.14);
+}
+.wiki-map-wait i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--aov-text);
+  transform-origin: 0 50%;
+  scale: max(var(--come, 0), 0.04) 1;
+  transition: scale 400ms ease-out;
+}
+@keyframes wiki-map-wait {
+  from {
+    opacity: 0;
+  }
+}

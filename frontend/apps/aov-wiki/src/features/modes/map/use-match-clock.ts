@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { crossed, type TempoMoment } from "@aov/ui/lib/battle-map"
 
-export const CLOCK_SPEEDS = [1, 5, 60] as const
+/** Each is about twice the one before it, so no step makes the match rush off. */
+export const CLOCK_SPEEDS = [1, 2, 5, 10, 20] as const
 export type ClockSpeed = (typeof CLOCK_SPEEDS)[number]
 
 /**
@@ -12,7 +13,7 @@ export type ClockSpeed = (typeof CLOCK_SPEEDS)[number]
 export function useMatchClock(tempo: readonly TempoMoment[], end: number, onCross: (moment: TempoMoment) => void) {
   const [seconds, setSeconds] = useState(0)
   const [running, setRunning] = useState(false)
-  const [speed, setSpeed] = useState<ClockSpeed>(1)
+  const [speed, setSpeed] = useState<ClockSpeed>(5)
   const at = useRef(0)
   /** When `at` was read, while the clock runs. */
   const read = useRef(0)
@@ -25,7 +26,7 @@ export function useMatchClock(tempo: readonly TempoMoment[], end: number, onCros
   useEffect(() => {
     if (!running) return
     read.current = performance.now()
-    const timer = window.setInterval(() => {
+    const tick = () => {
       const now = performance.now()
       const next = Math.min(end, at.current + ((now - read.current) / 1000) * speed)
       read.current = now
@@ -36,14 +37,20 @@ export function useMatchClock(tempo: readonly TempoMoment[], end: number, onCros
       const last = passed.at(-1)
       if (last) listener.current(last)
       if (next >= end) setRunning(false)
-    }, 250)
-    return () => window.clearInterval(timer)
+    }
+    const timer = window.setInterval(tick, 250)
+    return () => {
+      window.clearInterval(timer)
+      // It rests where it was last seen, not at the tick before.
+      tick()
+    }
   }, [running, speed, end, tempo])
 
   const seek = (value: number) => {
-    at.current = Math.max(0, Math.min(end, value))
+    // Its own second takes it nowhere, or a clock that runs on would jump back by a part of one.
+    if (value !== Math.floor(at.current)) at.current = Math.max(0, Math.min(end, value))
     read.current = performance.now()
-    setSeconds(at.current)
+    setSeconds(Math.floor(at.current))
   }
   /** The time to a part of a second, for what moves between two ticks. */
   const now = useCallback(

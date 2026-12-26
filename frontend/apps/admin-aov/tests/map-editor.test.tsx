@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { act } from "react"
 import type { MapContent } from "@aov/ui/lib/battle-map"
-import { button, click, menu, waitFor } from "./fixtures/dom"
+import { button, click, menu, type, waitFor } from "./fixtures/dom"
 import { gameModesTests } from "./fixtures/game-modes-page"
 
 const modes = gameModesTests()
@@ -38,7 +38,9 @@ const calls = () => modes.writes().map(({ call }) => call)
 const map = () => modes.newest<MapContent>("5v5/map").content
 
 /** Opens the map of a mode at one of its parts, over a draft that holds the content above. */
-async function open(part = "objects", shown = () => !!button("Hủy bản nháp")) {
+const open = (part?: string, shown?: () => boolean) => openWith({}, part, shown)
+
+async function openWith(changes: Partial<MapContent>, part = "objects", shown = () => !!button("Hủy bản nháp")) {
   modes.state.versions["5v5/map"] = [
     {
       revision: {
@@ -49,7 +51,7 @@ async function open(part = "objects", shown = () => !!button("Hủy bản nháp"
         createdAt: "2026-11-27T00:00:00Z",
         updatedAt: "2026-11-27T00:00:00Z",
       },
-      content: structuredClone(content),
+      content: structuredClone({ ...content, ...changes }),
     },
   ]
   const page = await modes.open(`${MAP}?part=${part}`)
@@ -138,6 +140,34 @@ test("someone who may only read opens every entry but cannot change one", async 
   await menu("Thao tác khác", "Xem JSON")
   const text = await waitFor(() => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="JSON"]'))
   assert.equal(text.readOnly, true)
+})
+
+test("the Wiki's wording stands beside the game's text and is offered again when that text changes", async () => {
+  await openWith({
+    objects: [
+      {
+        ...emptyObject("STRUCTURE"),
+        code: "tru-trong",
+        name: "Trụ trong",
+        sections: [{ title: "Giới thiệu", body: "Trực chỉ nhà chính" }],
+      },
+    ],
+    translations: { "Trực chỉ nhà chính": { "vi-VN": "Đi thẳng tới nhà chính", "en-US": "Marches on the base" } },
+  })
+  const field = (name: string) =>
+    document.querySelector<HTMLTextAreaElement>(`[aria-label="Đoạn 1, nội dung: ${name}"]`)!
+  assert.equal(field("Wiki hiện").value, "Đi thẳng tới nhà chính")
+
+  await type(field("trong game"), "Trực chỉ trụ giữa")
+  assert.equal(field("Wiki hiện").value, "")
+  assert.match(document.body.textContent, /Chữ trong game đã đổi\. Bản viết lại cũ:Đi thẳng tới nhà chính/)
+
+  await click(button("Lấy lại bản cũ"))
+  await type(field("Wiki hiện"), "Đi thẳng tới trụ giữa")
+  assert.doesNotMatch(document.body.textContent, /Chữ trong game đã đổi/)
+  await save()
+  assert.equal(map().objects[0]!.sections[0]!.body, "Trực chỉ trụ giữa")
+  assert.equal(map().translations?.["Trực chỉ trụ giữa"]?.["vi-VN"], "Đi thẳng tới trụ giữa")
 })
 
 test("a mode without a map starts one from an empty page", async () => {

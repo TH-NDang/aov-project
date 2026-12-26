@@ -23,10 +23,13 @@ import {
 import type { SettledGround } from "@aov/ui/lib/map-grounds"
 import type { PatrolWay } from "@aov/ui/lib/map-patrol"
 import type { LitWay, Role } from "@aov/ui/lib/map-roles"
-import { CELLS, PAST, type Statue, type Watch } from "@aov/ui/lib/map-sight"
+import type { Soldier } from "@aov/ui/lib/map-march"
+import type { Besieged } from "@aov/ui/lib/map-siege"
+import { CELLS, PAST, type Viewer, type Watch } from "@aov/ui/lib/map-sight"
 import type { LaneTower } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
 import { MapGround } from "./map-ground"
+import { arrowOf } from "./map-labels"
 import { MapMarker, PIN } from "./map-marker"
 import { MapWalker } from "./map-walker"
 import type { ReliefRenderer } from "./relief/gl-kit"
@@ -52,10 +55,12 @@ import { usePatrol, type PatrolTime } from "./use-patrol"
 import { useSight } from "./use-sight"
 import { useStanding } from "./use-standing"
 import { useThinned } from "./use-thinned"
-import { isNamedBy, PATROL_BOSS, RANDOM_BOSS } from "./map-layer-model"
-import { calloutLabelId, groundLabelId, markerLabelId, placed, placeNames, raisedAt } from "./map-names"
+import { isNamedBy, PATROL_BOSS, PRESSES, RANDOM_BOSS } from "./map-layer-model"
+import { asideOf, calloutLabelId, groundLabelId, markerLabelId, placed, placeNames, raisedAt } from "./map-names"
 import { MapRoles } from "./map-roles"
+import { MapOver } from "./map-over"
 import { MapStatues, type HeroesByCode } from "./map-statues"
+import { MapWait } from "./map-wait"
 import { MapWord } from "./map-word"
 import "./map-board.css"
 
@@ -67,9 +72,24 @@ const PLANE = 1400
 
 /** How close to the upper edge the signs of a walking monster come, in pixels: it starts in the far corner. */
 const TOP = 40
+/** The same for the plate of a role on a phone, whose board has its buttons along that edge, and how wide that is. */
+const TOP_PHONE = 70
+const PHONE = 600
+/** How far under its place such a plate goes before it leaves the board with it. */
+const SINK = 14
 
 /** How long the view must rest before the names look for new places, in milliseconds. */
 const REST = 140
+
+/** How far from their marker its soldiers are looked for, in pixels. */
+const AMONG = 90
+
+/** Where the soldier or the bush stood whose kind is open, and which soldier it was. */
+export interface Met {
+  place: MapPoint
+  soldier?: Pick<Soldier, "id" | "lane" | "side">
+}
+const metOf = ({ code, x, y, id, lane, side }: Soldier) => ({ code, place: { x, y }, soldier: { id, lane, side } })
 
 export interface MapBoardHandle {
   /** Brings a place into the open part of the board, `at` across and down it. */
@@ -109,6 +129,7 @@ export function MapBoard({
   selected,
   onPick,
   onThing,
+  onSiege,
   onGround,
   onPlant,
   highlightArea = null,
@@ -118,6 +139,7 @@ export function MapBoard({
   faintRoute = false,
   patrolTime = null,
   roles = NONE,
+  openRole = null,
   picked = 0,
   onRole,
   faintRoles = false,
@@ -129,8 +151,8 @@ export function MapBoard({
   callouts = NONE,
   dimmed,
   glow = null,
-  watch = null,
-  statues = NONE,
+  watch,
+  fog,
   heroes,
   free,
   onStatue,
@@ -154,11 +176,13 @@ export function MapBoard({
   march: March
   selected: string | null
   onPick: (ref: string) => void
-  /** A press on a soldier or a bush, with where it stood. */
-  onThing: (code: string, place: MapPoint) => void
+  /** A press on a soldier or a bush, with where it stood and the lane a soldier walks. */
+  onThing: (code: string, met: Met) => void
+  /** Hears of the towers under attack with every picture of the soldiers. */
+  onSiege: (besieged: readonly Besieged[]) => void
   /** A press on the ground beside every place. */
   onGround: () => void
-  /** While the reader plants eyes every press on the map is a place for one, whatever stands there. */
+  /** While the reader puts heroes on the map every press on it is a place for one, whatever stands there. */
   onPlant?: (place: MapPoint) => void
   highlightArea?: MapArea | null
   highlightLane?: MapLane | null
@@ -172,9 +196,10 @@ export function MapBoard({
   patrolTime?: PatrolTime
   /** The roles shown over the places they play. */
   roles?: readonly Role[]
+  openRole?: Role | null
   /** Which of its places the open role has taken. */
   picked?: number
-  onRole?: (code: string, spot: number) => void
+  onRole?: (role: Role, spot: number) => void
   /** Draws them faint while the board speaks of something else. */
   faintRoles?: boolean
   /** The lanes and areas drawn on the ground, each with its name. */
@@ -192,10 +217,10 @@ export function MapBoard({
   dimmed?: ReadonlySet<string>
   /** What a list entry under the pointer names, every place of which is lit. */
   glow?: string | null
-  /** The side whose sight the board shows, with the rest of the map in the dark. */
-  watch?: Watch | null
-  /** The eyes the reader has planted, what takes one that was moved, or taken off without a place, and its hero. */
-  statues?: readonly Statue[]
+  /** What there is to see from, with the heroes the reader has put on the map, and whether the rest is dark. */
+  watch: Watch
+  fog: Viewer | null
+  /** What takes one of those heroes that was moved, or taken off without a place, and who it is. */
   heroes: HeroesByCode
   free: (place: MapPoint) => MapPoint
   onStatue: (index: number, to: MapPoint | null) => void
@@ -221,6 +246,9 @@ export function MapBoard({
   const placedIn = useRef("")
   const rest = useRef(0)
   const [drawn, setDrawn] = useState<MapLook | null>(null)
+  /** Whether the flat drawing lies there for a relief on its way, until that has faded in over it. */
+  const [sketched, setSketched] = useState(true)
+  const wait = useRef<HTMLParagraphElement>(null)
   const [turn, setTurn] = useState(0)
   /** How often the browser has given the drawing back after it took it away, as it does with a tab left behind. */
   const [regained, setRegained] = useState(0)
@@ -262,7 +290,7 @@ export function MapBoard({
     const moved = seen !== placedIn.current
     placedIn.current = seen
     for (const element of places.current) {
-      const { x, y, h, head, monster, label, walks, lift } = element.dataset
+      const { x, y, h, head, monster, label, walks, lift, kept } = element.dataset
       if (!moved && walks == null) continue
       const spot = { x: Number(x), y: Number(y) }
       const body = monster ? renderer.current?.headAt(spot.x, spot.y) : Number(head ?? 0)
@@ -270,12 +298,18 @@ export function MapBoard({
       const top = raisedAt(last.current, spot, raised)
       const offset = label ? names.current.get(label) : undefined
       if (label) element.toggleAttribute("data-placed", !!offset)
+      if (offset && element.dataset.fight) {
+        const { from, long, turn } = arrowOf(offset, { width: element.offsetWidth, height: element.offsetHeight })
+        const arrow = { x: `${from.x}px`, y: `${from.y}px`, long: `${long}px`, turn: `${turn}deg` }
+        for (const [name, value] of Object.entries(arrow)) element.style.setProperty(`--arrow-${name}`, value)
+      }
       const across = top.x + (offset?.x ?? 0)
-      const down = lift ? Math.max(TOP, top.y - Number(lift)) : top.y + (offset?.y ?? 0)
+      const foot = project(matrix, spot.x, spot.y).y * height
+      const under = kept == null ? -Infinity : Math.min(width < PHONE ? TOP_PHONE : TOP, foot + SINK)
+      const down = lift ? Math.max(TOP, top.y - Number(lift)) : Math.max(under, top.y + (offset?.y ?? 0))
       element.style.transform = `translate3d(${across.toFixed(1)}px, ${down.toFixed(1)}px, 0)`
       if (!raised.up && !raised.head) continue
-      const foot = project(matrix, spot.x, spot.y).y * height
-      element.style.setProperty("--stem", `${Math.max(0, foot - top.y).toFixed(1)}px`)
+      element.style.setProperty("--stem", `${Math.max(0, foot - Math.max(under, top.y)).toFixed(1)}px`)
     }
     if (!moved) return
     setTurn(Math.round(view.turn))
@@ -300,7 +334,13 @@ export function MapBoard({
       const seen = [...matrix, width, height].join()
       const before = seen === namedIn.current ? names.current : undefined
       namedIn.current = seen
-      const stood = roles.flatMap(({ spots }) => spots.map(({ place }) => ({ ...place, choice: spots.length > 1 })))
+      const stood = roles.flatMap((role) =>
+        role.spots.map((spot) => ({
+          ...spot.place,
+          choice: role.spots.length > 1,
+          aside: asideOf(content, role, spot, roles),
+        })),
+      )
       const resting = markers.filter((marker) => marker !== walker)
       const shown = {
         markers: resting,
@@ -344,11 +384,13 @@ export function MapBoard({
     const back = () => {
       if (leave.signal.aborted) return
       setDrawn(null)
+      setSketched(true)
       setRegained((times) => times + 1)
     }
     picture.addEventListener("webglcontextlost", lost)
     picture.addEventListener("webglcontextrestored", back)
-    void loadRelief(look, picture, code, content, leave.signal, replace)
+    const tell = (share: number) => wait.current?.style.setProperty("--come", `${share}`)
+    void loadRelief(look, picture, code, content, leave.signal, replace, tell)
       .catch(() => null)
       .then((ready) => {
         if (leave.signal.aborted) return ready?.dispose()
@@ -363,6 +405,7 @@ export function MapBoard({
       picture.removeEventListener("webglcontextrestored", back)
       renderer.current = null
       setDrawn(null)
+      setSketched(true)
       made?.dispose()
     }
   }, [look, code, content, replace, regained])
@@ -374,8 +417,16 @@ export function MapBoard({
   const isBush = ({ object }: Marker) => object.glyph === "BUSH"
   const areLit = markers.some((marker) => isBush(marker) && (isNamedBy(marker, glow) || isNamedBy(marker, selected)))
   const litBushes = areLit ? bushes : NONE
-  const sight = useSight(stage, renderer, drawn ?? look === "flat", watch, redraw)
-  const soldiers = useMarch(stage, renderer, drawn, march, sight.put, redraw)
+  const sight = useSight(stage, renderer, drawn ?? look === "flat", watch, fog, redraw)
+  const { put, inSight } = sight
+  const step = useCallback(
+    (soldiers: readonly Soldier[], seconds: number, besieged: readonly Besieged[]) => {
+      put(soldiers, seconds, besieged)
+      onSiege(besieged)
+    },
+    [put, onSiege],
+  )
+  useMarch(stage, renderer, drawn, march, step, redraw)
   useBeam(stage, renderer, drawn, ways, redraw)
 
   useEffect(() => {
@@ -443,6 +494,10 @@ export function MapBoard({
   /** What a marker shows: its object in the form it has at the time shown, or null for one of several at random. */
   const faceOf = ({ object, forms = [object] }: Marker) => (forms.length === 1 ? forms[0]! : null)
   const titleOf = (marker: Marker) => faceOf(marker)?.name ?? text(...("patrol" in marker ? PATROL_BOSS : RANDOM_BOSS))
+  const pressOf = ({ object, ref }: Marker) => {
+    if (object.category === "MINION") return text(...PRESSES.soldier)
+    return object.glyph === "TOWER" ? text(...(absent.has(ref) ? PRESSES.ruin : PRESSES.tower)) : null
+  }
   /** The big monsters whose name is written beside them, but not next to a note that says it. */
   const named = markers.filter(
     (marker) =>
@@ -462,22 +517,36 @@ export function MapBoard({
   }
   const plantAt = ({ target, detail, clientX, clientY }: MouseEvent<HTMLElement>) => {
     const box = stage.current?.getBoundingClientRect()
-    // The second press of a double click means the eye of the first.
+    // The second press of a double click means the hero of the first.
     if (!box || detail > 1 || !(target as Element).hasAttribute("data-map-ground")) return
     const place = placeAt({ x: clientX - box.left, y: clientY - box.top })
     if (place && Math.min(place.x, place.y, 100 - place.x, 100 - place.y) >= 0) onPlant?.(place)
   }
+  /** The soldier a press at a point of the board means; while heroes are placed a press means them. */
+  const soldierUnder = (at: MapPoint) =>
+    (last.current && !onPlant && soldierAt(inSight.current, last.current, at)) || null
   /** The soldier or bush under the pointer: they are drawn with the ground and have no button of their own. */
   const under = ({ target, clientX, clientY }: MouseEvent<HTMLElement>) => {
     const field = stage.current
     if (!field || !last.current || onPlant || !(target as Element).hasAttribute("data-map-ground")) return null
     const box = field.getBoundingClientRect()
     const at = { x: clientX - box.left, y: clientY - box.top }
-    const soldier = soldierAt(soldiers.current, last.current, at)
-    if (soldier) return { code: soldier.code, place: { x: soldier.x, y: soldier.y } }
+    const soldier = soldierUnder(at)
+    if (soldier) return metOf(soldier)
     const bush = markers.find(isBush)
     const place = bush && bushAt(bushes, last.current, at)
     return place ? { code: bush.object.code, place } : null
+  }
+  /** The marker of the soldiers stands among them, so a press on it means the one it is nearest to. */
+  const pick = (marker: Marker, { currentTarget, detail, clientX, clientY }: MouseEvent<HTMLElement>) => {
+    const box = stage.current?.getBoundingClientRect()
+    if (marker.object.category !== "MINION" || !box || !last.current) return onPick(marker.ref)
+    const mark = currentTarget.getBoundingClientRect()
+    // A key presses it without a pointer.
+    const at = detail ? { x: clientX, y: clientY } : { x: mark.x + mark.width / 2, y: mark.bottom }
+    const soldier = soldierAt(inSight.current, last.current, { x: at.x - box.left, y: at.y - box.top }, AMONG)
+    if (soldier) onThing(soldier.code, metOf(soldier))
+    else onPick(marker.ref)
   }
 
   const board = (
@@ -487,6 +556,7 @@ export function MapBoard({
       data-close={camera.close || undefined}
       data-drag={camera.drag}
       data-ready={drawn || flat ? "" : undefined}
+      data-arriving={(sketched && !flat) || undefined}
       data-figures={figures || undefined}
       data-planting={onPlant ? "" : undefined}
       onClick={(event) => {
@@ -499,7 +569,7 @@ export function MapBoard({
         if (thing) {
           // So the camera does not take it for half of a double click (camera-gestures.ts).
           event.preventDefault()
-          onThing(thing.code, thing.place)
+          onThing(thing.code, thing)
         } else if ((event.target as Element).hasAttribute("data-map-ground")) onGround()
       }}
       onPointerMove={(event) =>
@@ -507,25 +577,39 @@ export function MapBoard({
         event.currentTarget.toggleAttribute("data-over", !event.buttons && !!under(event))
       }
     >
-      {flat ? (
-        <div className="wiki-map-plane" ref={plane} style={{ width: PLANE, height: PLANE }} data-map-ground="">
-          <MapGround
-            content={content}
-            images={images}
-            highlightArea={highlightArea}
-            highlightLane={highlightLane}
-            ways={ways}
-            route={route}
-            faintRoute={faintRoute}
-            bushes={bushes}
-            litBushes={litBushes}
-            grounds={grounds}
-            guns={opened ? [opened] : guns}
-            callouts={callouts}
-          />
-          {watch && <canvas className="wiki-map-dark" width={CELLS} height={CELLS} style={{ inset: `-${PAST}%` }} />}
+      {(flat || sketched) && (
+        <div
+          className="wiki-map-plane"
+          ref={plane}
+          style={{ width: PLANE, height: PLANE }}
+          data-map-ground=""
+          data-sketch={!flat || undefined}
+          onTransitionEnd={({ target, currentTarget }) => target === currentTarget && drawn && setSketched(false)}
+        >
+          {flat ? (
+            <MapGround
+              content={content}
+              images={images}
+              highlightArea={highlightArea}
+              highlightLane={highlightLane}
+              ways={ways}
+              route={route}
+              faintRoute={faintRoute}
+              bushes={bushes}
+              litBushes={litBushes}
+              grounds={grounds}
+              guns={opened ? [opened] : guns}
+              callouts={callouts}
+            />
+          ) : (
+            <MapGround content={content} images={images} bushes={bushes} />
+          )}
+          {flat && fog && (
+            <canvas className="wiki-map-dark" width={CELLS} height={CELLS} style={{ inset: `-${PAST}%` }} />
+          )}
         </div>
-      ) : (
+      )}
+      {!flat && (
         // A canvas keeps the drawing it was first used for, so each look and each start after a loss gets a new one.
         <canvas
           key={`${look}-${regained}`}
@@ -535,6 +619,7 @@ export function MapBoard({
           aria-hidden="true"
         />
       )}
+      {!flat && !drawn && <MapWait ref={wait} />}
 
       {markers.map((marker) => (
         <MapMarker
@@ -542,6 +627,7 @@ export function MapBoard({
           marker={marker}
           face={faceOf(marker)}
           title={titleOf(marker)}
+          hint={pressOf(marker)}
           images={images}
           dim={dimmed?.has(marker.ref)}
           lit={isNamedBy(marker, glow)}
@@ -550,7 +636,7 @@ export function MapBoard({
           called={calledOut.has(marker.ref)}
           fallen={marker.object.category === "STRUCTURE" && absent.has(marker.ref)}
           chosen={isNamedBy(marker, selected)}
-          onPick={onPick}
+          onPick={(event) => pick(marker, event)}
         />
       ))}
       {walker && (
@@ -562,10 +648,18 @@ export function MapBoard({
         />
       )}
 
-      <MapRoles roles={roles} open={highlightLane} picked={picked} glow={glow} dim={faintRoles} onPick={onRole} />
+      <MapRoles
+        content={content}
+        roles={roles}
+        open={openRole}
+        picked={picked}
+        glow={glow}
+        dim={faintRoles}
+        onPick={onRole}
+      />
 
       <MapStatues
-        statues={statues}
+        statues={watch.statues}
         heroes={heroes}
         footOf={({ x, y }) => {
           if (!last.current) return null
@@ -619,10 +713,12 @@ export function MapBoard({
             key={index}
             className="wiki-map-callout"
             data-other={callout.other || undefined}
+            data-fight={callout.fight || undefined}
             data-label={calloutLabelId(index)}
             {...placed(callout, ringed ? PIN[ringed.object.category] : 0, ringed?.object.category === "EPIC")}
           >
             {callout.label}
+            {callout.fight && <i />}
           </span>
         )
       })}
@@ -637,6 +733,18 @@ export function MapBoard({
       )}
 
       {children}
+      <MapOver
+        stage={stage}
+        shown={last}
+        content={content}
+        guns={opened ? [opened] : guns}
+        bushes={bushes}
+        grounds={grounds}
+        heroes={heroes}
+        statues={watch.statues}
+        seenFrom={sight.seenBy}
+        soldierAt={soldierUnder}
+      />
       <MapWord word={camera.word} />
     </div>
   )

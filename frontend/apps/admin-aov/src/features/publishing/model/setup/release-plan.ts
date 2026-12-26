@@ -1,3 +1,4 @@
+import { MARKET_TIME_ZONES } from "@aov/ui/lib/time-zone"
 import type { Market, Release } from "../../api/publication-overview"
 
 /**
@@ -36,15 +37,7 @@ export interface PlannedRelease {
   sourceUrl?: string
 }
 
-/** The zone of each market as the server keeps it (patch.region); a market missing here is shown in UTC. */
-export const MARKET_TIME_ZONES: Record<string, string> = {
-  VN: "Asia/Ho_Chi_Minh",
-  TH: "Asia/Bangkok",
-  TW: "Asia/Taipei",
-  ID: "Asia/Jakarta",
-  GLOBAL: "UTC",
-}
-
+/** The zone a market writes its releases in; a market without one is shown in UTC. */
 export const marketTimeZone = (code: string) => MARKET_TIME_ZONES[code] ?? "UTC"
 
 const EMPTY: PlanMoment = { date: "", time: "" }

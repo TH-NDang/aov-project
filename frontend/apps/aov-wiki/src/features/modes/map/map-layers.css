@@ -162,7 +162,7 @@
   border-radius: 0;
   object-fit: contain;
 }
-.wiki-map-layers [role="checkbox"] > :nth-child(2) {
+.wiki-map-layers [role="checkbox"] > :is(img, svg):nth-child(2) {
   width: 24px;
   height: 24px;
   transition: opacity 160ms ease-out;
@@ -181,8 +181,25 @@
 .wiki-map-layers [aria-checked="false"] > svg:first-child path {
   visibility: hidden;
 }
-.wiki-map-layers [aria-checked="false"] > :nth-child(2) {
+.wiki-map-layers [aria-checked="false"] > :is(img, svg):nth-child(2) {
   opacity: 0.35;
+}
+/* The two sides of one kind, on a row of their own under its icon. */
+.wiki-map-layers-sides {
+  display: flex;
+  gap: 2px;
+  padding-left: 24px;
+}
+.wiki-map-layers .wiki-map-layers-sides button {
+  grid-template-columns: 16px auto;
+  gap: 6px;
+  width: auto;
+}
+.wiki-map-layers-sides [data-side="BLUE"][aria-checked="true"] {
+  color: var(--aov-wiki-info);
+}
+.wiki-map-layers-sides [data-side="RED"][aria-checked="true"] {
+  color: var(--aov-wiki-danger);
 }
 .wiki-map-layers .wiki-map-layers-every {
   font: var(--wiki-type-category);
@@ -265,6 +282,15 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 16px;
   }
+  .wiki-map-layers li[data-sided] {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .wiki-map-layers-sides {
+    justify-content: space-between;
+    padding-left: 0;
+  }
   .wiki-map-layers h3 button {
     min-height: 40px;
     padding-inline: 0;
@@ -308,7 +334,7 @@
     min-height: 24px;
     padding-block: 0;
   }
-  .wiki-map-layers [role="checkbox"] > :nth-child(2) {
+  .wiki-map-layers [role="checkbox"] > :is(img, svg):nth-child(2) {
     width: 22px;
     height: 22px;
   }

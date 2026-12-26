@@ -2661,6 +2661,10 @@ tiết Cờ Liên quân và phần tương tác đội hình. Quyết định v�
   của nó hết hiệu lực. Người đọc thấy ngôn ngữ đang chọn, không có thì tiếng Anh, không có nữa thì tiếng Việt;
   `contentLocale` là ngôn ngữ của mô tả ngắn, không có mô tả thì của tên. Trang chưa có chữ của ngôn ngữ mình không
   cho Google đọc (ADR-084).
+- Chữ chép từ game giữ nguyên trong tài liệu; cách Wiki viết lại cho dễ hiểu nằm trong `translations` với mã `vi-VN`
+  (26/12/2026, ADR-090). Người đọc thấy câu viết lại, không có thì thấy câu của game. Câu của game đổi thì câu viết lại
+  cũ thôi hiện ngay, và bản đồ không xuất bản được cho tới khi câu đó được viết lại, được giữ bản viết lại cũ, hoặc
+  được chọn dùng chữ trong game.
 
 ### Cẩm nang Cờ Liên quân
 
@@ -2790,29 +2794,39 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   các trụ đứng trước nó. Phe có một đường mất hết trụ thì mỗi đợt của phe kia ở đường đó có 1 `linh-sieu-cap` thay chỗ nỏ hoặc pháo
   công thành; mất cả ba đường thì ở đường giữa là 1 `linh-sieu-cap-cuong-hoa` thay cho lính siêu cấp thường. Từng con lính tự
   đi với tốc độ đo trong thao trường và khớp hai ván AIC 2026, hai phe như nhau. Số giây tới giữa đường của đường biên là 21,9;
-  từ phút 8 là 19,9; từ phút 12 là 19,1; từ phút 15 là 17,5. Của đường giữa là 21,2; 19,3; 17,1 và 16,2. Lính dừng khi gặp địch trong tầm và gục khi hết máu mô phỏng. Hai đợt cân nhau gặp ở giữa đường; đường chỉ một phe có lính siêu cấp
+  từ phút 8 là 19,9; từ phút 12 là 19,1; từ phút 15 là 17,5. Của đường giữa là 21,2; 19,3; 17,1 và 16,2. Lính dừng khi gặp địch trong tầm và gục khi hết máu. Máu, sức đánh, tầm và nhịp đánh của từng loại lấy theo số đọc trong
+  thao trường (25/12/2026). Hai đợt cân nhau gặp ở giữa đường, từ khoảng phút 4 chỗ gặp trôi dần về một bên; đường chỉ một phe có lính siêu cấp
   thì gặp nhau ở chỗ trụ trong đã vỡ.
 - Vùng trụ bắn (đo 25/12/2026): trụ ngoài, trụ giữa và trụ trong đều bắn trong bán kính 7,9 đơn vị, nhà chính 9,5. Trụ đầu tiên còn đứng của mỗi
   phe trên mỗi đường, hoặc nhà chính khi mất hết trụ, bắn con lính địch gần nhất trong vòng. Bản đồ
   vẽ vòng của mọi trụ còn đứng và hai nhà chính, tắt được ở mục “Vùng trụ bắn”. Không còn trụ nào thì lính đi tới tận nhà chính.
-- Đẩy đường (24/12/2026): người đọc chọn cho từng đường, hoặc cả ba đường một lượt, là phe xanh đẩy, phe đỏ đẩy hay không phe nào.
-  Tướng của phe đẩy dọn lính địch, nên lính của phe đó đi tiếp tới trụ địch còn đứng, hết trụ thì tới nhà địch. Còn trụ ngoài thì hai
-  đợt lính vẫn giao ở giữa đường, bên thắng rồi mới vào tầm trụ. Mất trụ ngoài thì một đường có thể có hai chỗ giao: gần trụ kế tiếp và
-  giữa đường. Chỉ còn trụ trong thì đường giữa giao trong vòng trụ bắn, hai đường biên giao trước vòng tới khoảng phút 9 rồi cũng giao trong vòng. Dấu và nhãn
-  chỗ giao trên bản đồ lấy từ chính lính đang mô phỏng.
+- Hạ lính (24/12/2026, đổi 25/12/2026): bấm một con lính rồi bấm “Hạ” cạnh tên nó thì cả nhóm lính cùng phe đang đi sát nhau quanh con đó gục
+  ngay tại giờ trận đang xem; con đó đã gục thì là nhóm đi đầu của phe ấy trên đường ấy. Kéo giờ về trước lúc hạ thì chúng sống lại. Lính của phe kia đi tiếp tới khi
+  gặp đợt sau, hết lính địch thì tới trụ địch còn đứng, hết trụ thì tới nhà địch. Còn trụ ngoài thì những
+  phút đầu hai đợt lính giao ở giữa đường, bên thắng rồi mới vào tầm trụ; càng về sau càng nhiều lính sống sót, nên chỗ giao tiến gần trụ đó. Mất trụ ngoài thì một đường có thể có hai chỗ giao: gần trụ kế tiếp và
+  giữa đường. Chỉ còn trụ trong thì hai bên giao ngay trong mép vòng trụ bắn. Tướng phe đẩy đứng ngoài vòng trụ địch, nên lính giữ trụ
+  cùng trụ thắng một đợt cân sức. Trụ chỉ bắn lính trong vòng của nó. Dựng lại trụ hoặc bấm “Làm lại” thì lính tính lại từ đầu trận tới
+  giờ đang xem, không con nào kẹt sau trụ. Dấu và nhãn chỗ giao trên bản đồ lấy từ chính lính đang mô phỏng.
+- Máu của trụ và nhà chính (25/12/2026): lính đánh thì trụ mất máu, hết máu thì trụ tự vỡ từ giờ đó và lính đi tiếp; nhà chính vỡ thì lính
+  dừng và bản đồ ghi bên thắng. Thanh máu hiện khi trụ bị đánh hoặc đang bắn, và khi lính đã trúng đòn. Kéo về trước giờ vỡ thì trụ còn
+  đứng; bấm trụ rồi “Dựng lại” hoặc bấm “Làm lại” thì đầy máu. Thẻ của trụ và nhà chính ghi máu đang còn bằng số
+  (đầy: trụ ngoài 6500, trụ giữa 7750, trụ trong và nhà chính 9000) và mức tối đa 1000 sát thương mỗi đòn của tướng. Nhà chính không bị đánh
+  trong 8 giây thì hồi 36 máu mỗi giây, trụ không hồi. Nút “Phá trụ” trong thẻ phá luôn các trụ đứng trước nó.
 - Hình của đường và khu vực (24/12/2026): Wiki vẽ khu vực theo `outline`, hai hình cạnh nhau chung một viền cong; còn đường theo `path` với bề rộng đo tới `terrain` loại
   `WALL` hoặc `JUNGLE` gần nhất (tối đa 4,8 đơn vị mỗi bên), dừng ở mép khu vực có nhà chính. Đi rừng và trợ thủ
   không có hình đường. Bấm vào tên khu vực trên bản đồ là mở thẻ của khu vực đó.
-- Biểu tượng vai (24/12/2026): mỗi `lanes` có một biểu tượng nổi trên chỗ của nó, bấm vào mở thẻ và hiện đường sáng từ nhà xanh.
+- Biểu tượng vai (24/12/2026, cả hai phe từ 26/12/2026): mỗi `lanes` có một biểu tượng cho mỗi phe, nổi trên chỗ của nó, bấm vào mở thẻ ghi tên
+  phe và hiện đường sáng từ nhà của phe đó. Mỗi phe bật tắt riêng dưới mục “Đường”; mới mở trang thì phe đỏ và mục “Khu vực” đang tắt. `positions` là chỗ của phe xanh; chỗ của phe đỏ là `(100 - x, 100 - y)`.
   Vai có đường lính đứng ở điểm trên `path` gần `positions` đầu tiên nhất. Vai `JUNGLE` và `SUPPORT` đứng ở từng điểm của
   `positions`, `path` của chúng không dùng tới vì đường được tìm vòng qua `WALL` và trụ. Có từ hai điểm thì đó là các chỗ người chơi
   chọn: viền nét đứt, thẻ có hàng “Chọn 1 chỗ” ghi phía Caesar hay phía Rồng, và chỗ chưa chọn vẫn hiện bằng nét đứt.
-- Tầm nhìn (24/12/2026, ADR-079): người đọc xem phe xanh, phe đỏ hoặc cả hai thấy gì. Tướng thấy trong bán kính 12 đơn vị, lính 11,8, trụ
-  còn đứng 9, nhà chính 33,7 (đo 25/12/2026); vách đá không chắn. Phần không thấy thì tối, lính địch ở đó ẩn đi. Bụi cỏ (`terrain` loại `BUSH`) không có
-  ai của phe đang xem bên trong thì người địch trong bụi không bị thấy. Mỗi phe cắm được tối đa 5 mắt ở chỗ bất kỳ ngoài vách đá (bấm vào vách
-  thì mắt sang chỗ trống gần nhất), mắt nhìn xa bằng một tướng và gán tướng sau cũng được; kèm một ghi chú tối đa 280 ký tự. Thế đứng
-  nằm trong địa chỉ trang: `sight` là phe đang xem (`blue`, `red` hoặc `both`), `blue` và `red` là các mắt dạng `mã tướng*x*y` nối bằng `*`
-  với tọa độ tính bằng phần mười đơn vị và `-` thay cho mã khi chưa gán tướng, `note` là ghi chú. Mắt tinh linh chưa được tính.
+- Tầm nhìn (24/12/2026, đổi 25/12/2026, ADR-079): nút “Sương mù” làm tối chỗ phe xanh, phe đỏ hoặc cả hai phe không nhìn tới, tùy người đọc chọn; lính đi tới
+  đâu sáng tới đó. Xem vùng sáng của một phe thì tướng và lính phe kia đứng ngoài vùng đó không hiện. Tướng thấy trong bán kính 12 đơn vị, lính 11,8, trụ còn đứng 9, nhà chính 33,7 (đo 25/12/2026); vách đá không chắn. Bụi cỏ
+  (`terrain` loại `BUSH`) không có ai của một phe bên trong thì phe đó không thấy người trong bụi. Mỗi phe cắm được tối đa 5 tướng ở chỗ
+  bất kỳ ngoài vách đá (bấm vào vách thì sang chỗ trống gần nhất), chọn là tướng nào sau cũng được; kèm một ghi chú tối đa 280 ký tự. Tướng
+  bị phe địch thấy có dấu “Bị lộ”, tướng nấp trong bụi mà địch không thấy thì mờ đi. Chỗ chưa chọn tướng gọi là B1 tới B5 và R1 tới R5. Thế đứng nằm trong địa chỉ trang: `sight` là vùng sáng đang xem
+  (`blue`, `red` hoặc `both`), `blue` và `red` là các tướng dạng `mã tướng*x*y` nối bằng `*` với tọa độ tính bằng
+  phần mười đơn vị và `-` thay cho mã khi chưa chọn tướng, `note` là ghi chú. Mắt tinh linh chưa được tính.
 - Nhịp điệu (`tempo`, tối đa 20 mốc): giây (tăng dần, không trùng), nhãn giai đoạn (`phase`, còn trong dữ liệu cũ, không hiện ở đâu),
   một câu cần chú ý (`notice`, tối đa 160 ký tự, không bắt buộc), tối đa 8 điểm chú thích trên bản đồ (có thể trỏ tới
   vật thể và một vị trí của nó qua `spotKey`) và tối đa 10 đoạn chữ. Đoạn bắt đầu bằng tên một vật thể và dấu hai chấm

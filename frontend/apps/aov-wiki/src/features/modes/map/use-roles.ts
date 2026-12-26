@@ -1,14 +1,18 @@
 import { useMemo, useState } from "react"
-import type { MapContent, MapLane, MapPoint } from "@aov/ui/lib/battle-map"
-import { litWays, rolesOf, type LitWay } from "@aov/ui/lib/map-roles"
+import type { MapContent, MapLane, MapPoint, Side } from "@aov/ui/lib/battle-map"
+import { litWays, rolesOf, type LitWay, type Role } from "@aov/ui/lib/map-roles"
 
 const NO_WAYS: readonly LitWay[] = []
 
-/** The roles of a map, and for the one that is open which of its places the reader has picked and the ways there. */
+/**
+ * The roles of both sides of a map, and for the one that is open whose it is, which of its places the reader has picked
+ * and the ways there. Another role opens for the side that was pressed last, at first the blue one.
+ */
 export function useRoles(content: MapContent, lane: MapLane | null) {
   const roles = useMemo(() => rolesOf(content), [content])
-  const [choice, setChoice] = useState<{ code: string; spot: number } | null>(null)
-  const open = lane && roles.find((role) => role.lane === lane)
+  const [choice, setChoice] = useState<{ code: string; side: Side; spot: number } | null>(null)
+  const side = choice?.side ?? "BLUE"
+  const open = lane && roles.find((role) => role.lane === lane && role.side === side)
   const picked = choice && choice.code === lane?.code ? choice.spot : 0
   const ways = useMemo(() => (open ? litWays(open, picked) : NO_WAYS), [open, picked])
   // The card stands beside the place furthest to the right, so it hides none of them and stays when another is picked.
@@ -18,7 +22,7 @@ export function useRoles(content: MapContent, lane: MapLane | null) {
     roles,
     open,
     picked,
-    pick: (code: string, spot: number) => setChoice({ code, spot }),
+    pick: ({ lane: { code }, side }: Role, spot: number) => setChoice({ code, side, spot }),
     ways,
     place: open?.spots[picked]?.place ?? null,
     beside,

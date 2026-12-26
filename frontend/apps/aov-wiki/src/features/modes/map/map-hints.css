@@ -1,0 +1,74 @@
+/*
+ * What can be done with the map (map-hints.tsx): a row of small marks with a few words each under the line of the match
+ * until it runs, and once a visit a note over the foot of the board when the first soldiers walk.
+ */
+.wiki-map-hints {
+  font: 400 0.875rem/1.25rem var(--wiki-font-reading);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  align-items: center;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--aov-text-soft);
+}
+.wiki-map-hints li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.wiki-map-hints i {
+  display: grid;
+  flex: none;
+  color: var(--aov-text);
+}
+.wiki-map-walking {
+  font: var(--wiki-type-category);
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--aov-wiki-line-strong);
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-wiki-panel);
+  box-shadow: 0 8px 16px rgb(0 0 0 / 45%);
+  color: var(--aov-wiki-text);
+  pointer-events: none;
+  translate: -50% 0;
+  animation: wiki-map-walking 9s ease-out both;
+}
+.wiki-map-walking svg {
+  flex: none;
+}
+@keyframes wiki-map-walking {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  94% {
+    opacity: 1;
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-map-hints {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 10px;
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-map-walking {
+    animation: none;
+  }
+}

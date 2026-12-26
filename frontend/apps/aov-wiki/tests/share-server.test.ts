@@ -160,6 +160,7 @@ async function serve(t: TestContext, options: Partial<ShareServerOptions> = {}) 
     catalogOf: () => Promise.resolve(catalog),
     skinsOf: () => Promise.resolve(new Map([[skin.skinKey, skin]])),
     guideOf: (code) => Promise.resolve(code === guide.modeCode ? guide : null),
+    patches: { find: () => Promise.resolve(null), skills: () => Promise.resolve([]) },
     picture: () => Promise.resolve(null),
     ...options,
   })

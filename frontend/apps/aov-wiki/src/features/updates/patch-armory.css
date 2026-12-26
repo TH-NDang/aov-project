@@ -1,16 +1,22 @@
 /*
- * What a patch changed in the armory. New entries stand as framed cards with a "New" mark, removed ones as dim
- * dashed tiles with their names struck, the changed ones as cards in two columns grouped as the shop groups them. A
- * stat is a chip: its label muted, the old value struck, the new one in the colour of what it does (a buff reads red and
- * a nerf green, as players here read rises and falls).
+ * What a patch changed in the armory: a zone for each kind of change, on one quiet ground (patch-kind.css). New entries
+ * and changed ones stand in it as cards by group and tier, the new ones with cut corners and all they give, the removed
+ * ones as dashed tiles with their names struck. A stat is a chip: its label muted, the old value struck, the new one alone in the colour of what it does (a buff
+ * reads red and a nerf green, as players here read rises and falls).
  */
 .wiki-armory-filter {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 28px;
   margin: 4px 0 16px;
 }
-.wiki-armory-filter > button {
+/* The kinds of change, then the groups. */
+.wiki-armory-filter > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wiki-armory-filter button {
   font: var(--wiki-type-meta);
   display: inline-flex;
   min-height: 36px;
@@ -25,44 +31,129 @@
     border-color 140ms ease-out,
     background 140ms ease-out;
 }
-.wiki-armory-filter > button:hover {
+.wiki-armory-filter button:hover {
   border-color: var(--aov-line-strong);
 }
-.wiki-armory-filter > button[aria-pressed="true"] {
+.wiki-armory-filter button[aria-pressed="true"] {
   border-color: var(--wiki-edge);
-  background: color-mix(in srgb, var(--aov-accent) 12%, var(--aov-surface));
+  background: var(--aov-raised);
   color: var(--aov-text);
 }
-.wiki-armory-filter > button > b {
+.wiki-armory-filter button > b {
   color: var(--aov-muted);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.wiki-armory-shelf + .wiki-armory-shelf {
-  margin-top: 22px;
+/* ---------- The zones: a large one takes the whole width, small ones share it ---------- */
+.wiki-armory-zones,
+.wiki-armory-stack {
+  --card-ground: color-mix(in srgb, var(--aov-text) 4.5%, transparent);
 }
-/* A shelf's name: small capitals on a rule that runs to the right edge. */
-.wiki-armory-shelf > h3 {
-  font: var(--wiki-type-category);
+.wiki-armory-zones {
+  --zone-gap: 16px;
+  --zone-side: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--zone-gap);
+}
+.wiki-armory-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: var(--zone-gap);
+}
+.wiki-armory-zone {
+  container: armory-zone / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  padding: 16px var(--zone-side) 18px;
+}
+/* The groups of a zone run on side by side, each as wide as its longest line of cards asks for. */
+.wiki-armory-groups {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-  color: var(--aov-text-soft);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  flex-wrap: wrap;
+  gap: 20px 18px;
 }
-.wiki-armory-shelf > h3::after {
-  height: 1px;
-  flex: 1;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--wiki-edge) 30%, transparent), transparent);
-  content: "";
+.wiki-armory-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+  flex: var(--across) 1 calc(min(var(--across), 2) * 340px + 26px);
+  align-content: start;
+  gap: 10px;
 }
-.wiki-armory-shelf > h3 small {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-  letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
+/* The tiers of a group, highest first, each beside its numeral. */
+.wiki-armory-level {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+}
+/*
+ * Groups whose entries are of several tiers stand side by side on shared rows: their names, then a row for each tier,
+ * so a tier starts at one height in all of them. The room between rows belongs to the levels, so a tier that none of
+ * the groups in line holds takes none.
+ */
+.wiki-armory-groups[data-tiered] {
+  --foot: 24px;
+  --column: 290px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column)), 1fr));
+  gap: 0 20px;
+  margin-bottom: calc(var(--foot) * -1);
+}
+/* Four short groups stand two by two rather than leave the last one alone. */
+.wiki-armory-groups[data-pairs] {
+  --column: 400px;
+}
+[data-tiered] > .wiki-armory-group {
+  max-width: none;
+  align-content: stretch;
+  grid-row: span var(--rows);
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  padding-bottom: var(--foot);
+}
+[data-tiered] .wiki-armory-level {
+  align-items: stretch;
+  padding-top: 10px;
+}
+[data-tiered] .wiki-armory-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  align-content: start;
+}
+/* A tier a group has nothing of: its line runs on past it, dashed until the first one it holds. */
+.wiki-armory-run {
+  width: 1px;
+  margin: -2px 0 0 7.5px;
+  background: var(--aov-line-strong);
+}
+.wiki-armory-run[data-lead] {
+  margin-top: 10px;
+  background: repeating-linear-gradient(180deg, var(--aov-line-strong) 0 4px, transparent 4px 9px);
+}
+@container armory-zone (min-width: 620px) {
+  [data-tiered] > .wiki-armory-group[data-broad]:not(:only-child) {
+    grid-column: span 2;
+  }
+}
+@container armory-zone (min-width: 820px) {
+  /* The colours of the arcana side by side as on their page. */
+  [data-part="arcana"] .wiki-armory-groups:not([data-columns]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+  }
+}
+/* New entries stand in a column for each group, as the shop of the game keeps them. */
+.wiki-armory-groups[data-columns] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 22px 20px;
+}
+.wiki-armory-groups[data-columns] .wiki-armory-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
 }
 /* An entry's picture: a square socket; an entry without one yet shows a question mark in a dashed socket. */
 .wiki-armory-art {
@@ -86,70 +177,126 @@
   outline: 1px dashed color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   outline-offset: -1px;
 }
-/* New entries: cards in a row, cut corners, one quiet grey edge, the "New" mark on the top right. */
-.wiki-armory-new {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* Outside the shop a picture keeps the shape it has in the game: enchantments round, arcana on no plate at all. */
+[data-part="enchantment"] .wiki-armory-art {
+  border-radius: 50%;
 }
-.wiki-armory-new > li {
+[data-part="arcana"] .wiki-armory-art:not([data-blank]) {
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+/* New entries: cards with cut corners, the picture on a light of its own, then all they give across the whole card. */
+.wiki-armory-new {
+  --cut: 12px;
   position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 6px;
-  min-height: 132px;
-  padding: 18px 10px 14px;
-  background: var(--aov-surface);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 26%, transparent);
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background:
+    radial-gradient(150px 130px at 44px 44px, color-mix(in srgb, var(--aov-text) 11%, transparent), transparent 72%),
+    var(--card-ground);
   clip-path: polygon(
-    10px 0,
-    calc(100% - 10px) 0,
-    100% 10px,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    10px 100%,
-    0 calc(100% - 10px),
-    0 10px
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
   );
-  text-align: center;
   scroll-margin-top: calc(var(--wiki-header-height) + 68px);
 }
+.wiki-armory-new > header {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+.wiki-armory-new > header > div {
+  display: grid;
+  gap: 2px;
+}
 .wiki-armory-new .wiki-armory-art {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
 }
-.wiki-armory-new-name {
-  font: var(--wiki-type-category);
+/* The link mark in the corner, as the name takes the whole line beside the picture. */
+.wiki-armory-new-link {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+.wiki-armory-new > p {
+  font: var(--wiki-type-meta);
+  max-width: 72ch;
+  color: var(--aov-text-soft);
+}
+/* What an entry costs and where it is sold. */
+.wiki-armory-facts {
+  font: var(--wiki-type-meta);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--aov-muted);
+}
+.wiki-armory-facts > b {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--aov-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
-.wiki-armory-new-name a,
-.wiki-armory-removed a,
-.wiki-armory-card h4 a {
+/* What an entry gives: the amounts stand out, their names step back. */
+.wiki-armory-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.wiki-armory-stats b {
+  color: var(--aov-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* The parts of a new item at the foot of its card. */
+.wiki-armory-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.wiki-armory-parts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.wiki-armory-part-art {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 6px;
+}
+.wiki-armory-new > .wiki-armory-parts {
+  margin-top: auto;
+  border-top: 1px solid var(--aov-line);
+  padding-top: 10px;
+  color: var(--aov-muted);
+}
+.wiki-armory-removed s a,
+.wiki-armory-card-title a {
   color: inherit;
   text-decoration: none;
 }
-.wiki-armory-new-name a:hover,
-.wiki-armory-removed a:hover,
-.wiki-armory-card h4 a:hover {
+.wiki-armory-removed s a:hover,
+.wiki-armory-card-title a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.wiki-armory-new-group {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-armory-new-group > span {
-  display: block;
-}
-.wiki-armory-new-tag {
-  --aov-mark-size: 12px;
-  position: absolute;
-  top: 10px;
-  right: 14px;
 }
 /* Removed entries: dim dashed tiles with the name struck. */
 .wiki-armory-removed {
@@ -179,9 +326,14 @@
   filter: grayscale(0.8);
 }
 .wiki-armory-removed s {
-  text-decoration-color: color-mix(in srgb, var(--aov-danger) 70%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--aov-muted) 80%, transparent);
 }
-/* Changed entries: cards in two columns. */
+/* The entries of a tier one under another in their drawer. */
+.wiki-armory-stack {
+  display: grid;
+  gap: 10px;
+}
+/* Changed entries: cards on the zone's ground. */
 .wiki-armory-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
@@ -194,12 +346,19 @@
   gap: 12px;
   border-radius: var(--aov-radius-card);
   padding: 14px 14px 14px 12px;
-  background: var(--aov-surface);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 10%, transparent);
+  background: var(--card-ground);
   scroll-margin-top: calc(var(--wiki-header-height) + 68px);
 }
+/* The entry a link names keeps a brighter edge than its neighbours. */
+.wiki-armory-card[data-named],
+.wiki-armory-new[data-named] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge-bright) 60%, transparent);
+}
+.wiki-armory-removed > li[data-named] {
+  border-color: color-mix(in srgb, var(--wiki-edge-bright) 60%, transparent);
+}
 .wiki-armory-card:focus,
-.wiki-armory-new > li:focus,
+.wiki-armory-new:focus,
 .wiki-armory-removed > li:focus {
   outline: none;
 }
@@ -209,16 +368,15 @@
   min-width: 0;
   gap: 8px;
 }
-.wiki-armory-card h4 {
-  font: var(--wiki-type-entry);
+.wiki-armory-card-name {
+  display: flex;
   min-height: 22px;
-  padding-right: 26px;
-  color: var(--aov-text);
+  align-items: center;
+  gap: 4px;
 }
-.wiki-armory-kind {
-  position: absolute;
-  top: 1px;
-  right: 0;
+.wiki-armory-card-title {
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
 }
 .wiki-armory-chips {
   display: flex;
@@ -234,7 +392,7 @@
   gap: 5px;
   border-radius: var(--aov-radius-control);
   padding: 4px 8px;
-  background: color-mix(in srgb, var(--effect) 9%, var(--aov-raised));
+  background: color-mix(in srgb, var(--aov-text) 5%, transparent);
   color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -275,9 +433,100 @@
 .wiki-armory-card-body > .wiki-armory-recipe {
   color: var(--aov-muted);
 }
+/* A part with few changes: each entry large, its picture in the shape it has in the game, on a light of its own. */
+.wiki-armory-few {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 14px;
+}
+.wiki-armory-large {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+  border-radius: var(--aov-radius-card);
+  padding: 18px 18px 18px 14px;
+  background:
+    radial-gradient(200px 180px at 70px 72px, color-mix(in srgb, var(--aov-text) 9%, transparent), transparent 72%),
+    var(--card-ground);
+  scroll-margin-top: calc(var(--wiki-header-height) + 76px);
+}
+.wiki-armory-large:focus {
+  outline: none;
+}
+.wiki-armory-large[data-named] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge-bright) 60%, transparent);
+}
+.wiki-armory-large .wiki-armory-art {
+  width: 104px;
+  height: 104px;
+  margin: 4px;
+  border-radius: 12px;
+  transition: rotate 200ms ease-out;
+}
+[data-part="item"] .wiki-armory-large .wiki-armory-art {
+  rotate: -5deg;
+}
+[data-part="item"] .wiki-armory-large:hover .wiki-armory-art {
+  rotate: 0deg;
+}
+[data-part="enchantment"] .wiki-armory-large .wiki-armory-art,
+[data-part="arcana"] .wiki-armory-large .wiki-armory-art {
+  border-radius: 50%;
+  outline: 1px dashed color-mix(in srgb, var(--wiki-edge) 40%, transparent);
+  outline-offset: 7px;
+}
+[data-part="spell"] .wiki-armory-large .wiki-armory-art {
+  border-radius: 26px;
+}
+.wiki-armory-large[data-kind="REMOVED"] .wiki-armory-art {
+  filter: grayscale(0.85);
+  opacity: 0.6;
+}
+.wiki-armory-large .wiki-armory-card-title {
+  font: var(--wiki-type-section);
+}
+.wiki-armory-card-body > :is(.wiki-armory-facts, .wiki-armory-parts) {
+  color: var(--aov-muted);
+}
+.wiki-armory-card-body > :is(.wiki-armory-stats, .wiki-armory-effect) {
+  font: var(--wiki-type-body);
+}
+.wiki-armory-effect > b {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-armory-large .wiki-armory-card-body > p:not([class]),
+.wiki-armory-card-body > .wiki-armory-quiet {
+  color: var(--aov-muted);
+}
 @media (max-width: 899.98px) {
+  .wiki-armory-zones {
+    --zone-gap: 12px;
+    --zone-side: 12px;
+  }
+  .wiki-armory-zone {
+    padding-block: 12px 14px;
+  }
+  .wiki-armory-level {
+    grid-template-columns: 14px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .wiki-armory-run {
+    display: none;
+  }
+  .wiki-armory-large {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 14px;
+    padding: 12px;
+  }
+  .wiki-armory-large .wiki-armory-art {
+    width: 68px;
+    height: 68px;
+  }
   .wiki-armory-filter {
     flex-wrap: nowrap;
+    gap: 20px;
     margin-inline: calc(var(--wiki-gutter) * -1);
     padding-inline: var(--wiki-gutter);
     overflow-x: auto;
@@ -285,22 +534,12 @@
     position: relative;
     scrollbar-width: none;
   }
-  .wiki-armory-filter > button {
+  .wiki-armory-filter > span {
     flex: none;
+    flex-wrap: nowrap;
   }
-  /* New entries as a row that scrolls sideways. */
   .wiki-armory-new {
-    display: flex;
-    margin-inline: calc(var(--wiki-gutter) * -1);
-    padding-inline: var(--wiki-gutter);
-    overflow-x: auto;
-    /* Holds its screen-reader words (absolutely placed), or they widen the page past the row's clip. */
-    position: relative;
-    scrollbar-width: none;
-  }
-  .wiki-armory-new > li {
-    width: 112px;
-    flex: none;
+    padding: 14px 12px;
   }
   .wiki-armory-card {
     grid-template-columns: 40px minmax(0, 1fr);

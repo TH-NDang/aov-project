@@ -1,16 +1,28 @@
-// Where the roles of a battlefield map play and the way each takes there from the blue base. A role of a lane has one
-// place; one that roams may have several, of which its player picks one. No React and no DOM.
+// Where the roles of a battlefield map play and the way each takes there from the base of its side. A role of a lane has
+// one place; one that roams may have several, of which its player picks one. No React and no DOM.
 
-import { alongPath, inside, isWalked, terrainOf, type MapContent, type MapLane, type MapPoint } from "./battle-map.ts"
+import {
+  alongPath,
+  inside,
+  isWalked,
+  terrainOf,
+  type MapContent,
+  type MapLane,
+  type MapPoint,
+  type Side,
+} from "./battle-map.ts"
 import { lengthOf, nearest } from "./map-waves.ts"
 
 export interface RoleSpot {
   place: MapPoint
   /** From the base to the place. */
   way: MapPoint[]
+  /** The same role of the other side goes there too. */
+  shared: boolean
 }
 export interface Role {
   lane: MapLane
+  side: Side
   /** More than one where the player chooses. */
   spots: RoleSpot[]
 }
@@ -116,13 +128,13 @@ function smooth(steps: readonly MapPoint[]) {
   return line
 }
 
-/** Finds the way from the blue base around walls and towers; straight there where a map shows no way. */
-function guide(content: Pick<MapContent, "objects" | "terrain">) {
+/** Finds the way from the base of a side around walls and towers; straight there where a map shows no way. */
+function guide(content: Pick<MapContent, "objects">, cost: Float32Array, side: Side) {
   const bases = content.objects.filter(({ glyph }) => glyph === "BASE").flatMap(({ positions }) => positions)
-  const base = bases.find(({ side }) => side === "BLUE")
+  const base = bases.find((each) => each.side === side)
   if (!base) return (place: MapPoint) => [place]
   const home = { x: base.x, y: base.y }
-  const before = spread(footing(content), cellAt(home))
+  const before = spread(cost, cellAt(home))
   return (place: MapPoint) => {
     const steps: MapPoint[] = []
     for (let cell = before[cellAt(place)]!; cell >= 0; cell = before[cell]!) steps.unshift(middleOf(cell))
@@ -130,20 +142,43 @@ function guide(content: Pick<MapContent, "objects" | "terrain">) {
   }
 }
 
-/** The part of a lane from the base to the place of its role, which stands on the lane's line. */
-function alongLane({ path, positions }: MapLane): MapPoint[] {
+/** The part of a lane from the base of a side to the place of its role, which stands on the lane's line. */
+function alongLane({ path, positions }: MapLane, side: Side): MapPoint[] {
   const { at } = nearest(path, positions[0] ?? alongPath(path, 0.3))
   const steps = Math.max(2, Math.ceil(at / 2))
   const share = at / lengthOf(path)
-  return Array.from({ length: steps + 1 }, (_, step) => alongPath(path, (share * step) / steps))
+  const own = side === "BLUE" ? path : [...path].reverse()
+  return Array.from({ length: steps + 1 }, (_, step) => alongPath(own, (share * step) / steps))
 }
 
-/** The roles of a map with their places, in the order of its lanes. */
+/** The place that is to the red side what this one is to the blue side: the map looks the same turned half around. */
+const across = ({ x, y }: MapPoint): MapPoint => ({ x: 100 - x, y: 100 - y })
+/** How near two places are one and the same. */
+const SAME = 2
+
+/**
+ * The roles of both sides with their places, in the order of the lanes, blue before red. A map gives the places of the
+ * blue side; the red ones lie across from them.
+ */
 export function rolesOf(content: Pick<MapContent, "lanes" | "objects" | "terrain">): Role[] {
-  const wayTo = guide(content)
-  return content.lanes.map((lane) => {
-    const ways = isWalked(lane) ? [alongLane(lane)] : lane.positions.map(({ x, y }) => wayTo({ x, y }))
-    return { lane, spots: ways.map((way) => ({ place: way.at(-1)!, way })) }
+  const cost = footing(content)
+  const guides = { BLUE: guide(content, cost, "BLUE"), RED: guide(content, cost, "RED") }
+  return content.lanes.flatMap((lane) => {
+    const blue = lane.positions.map(({ x, y }) => ({ x, y }))
+    const isAmong = (places: readonly MapPoint[]) => (place: MapPoint) =>
+      places.some(({ x, y }) => Math.hypot(place.x - x, place.y - y) < SAME)
+    // Where both sides go to the same places, on the river, the first of them is the first for both.
+    const red = blue.map(across)
+    const places = { BLUE: blue, RED: red.every(isAmong(blue)) ? blue : red }
+    const waysOf = (side: Side) =>
+      isWalked(lane) ? [alongLane(lane, side)] : places[side].map((place) => guides[side](place))
+    const ways = { BLUE: waysOf("BLUE"), RED: waysOf("RED") }
+    const role = (side: Side, others: MapPoint[][]): Role => {
+      const isShared = isAmong(others.map((way) => way.at(-1)!))
+      const spots = ways[side].map((way) => ({ place: way.at(-1)!, way, shared: isShared(way.at(-1)!) }))
+      return { lane, side, spots }
+    }
+    return [role("BLUE", ways.RED), role("RED", ways.BLUE)]
   })
 }
 

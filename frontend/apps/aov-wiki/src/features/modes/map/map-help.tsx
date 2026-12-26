@@ -1,11 +1,18 @@
 import { useEffect, useRef, type ReactNode, type Ref } from "react"
+import { GroundMark } from "@aov/ui/components/battle-map-glyph"
+import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import { useMediaQuery } from "../../../lib/use-media-query"
+import { PlayMark } from "./map-clock"
+import { CloudMark } from "./map-fog"
 import { MapPanel } from "./map-panel"
+import { SwordMark } from "./map-soldiers"
+import { BrokenTowerMark } from "./map-tower"
 import "./map-help.css"
 
 export const HELP_ID = "wiki-map-help"
+export const HELP_NAME = ["Cách dùng bản đồ", "How to use the map"] as const
 
 type Words = readonly [string, string]
 /** One gesture: its drawing, the key held down for it, its name and what the map does. */
@@ -36,6 +43,45 @@ const BY_TOUCH: Hand[] = [
   },
 ]
 
+/** What the map can do that shows only once it is pressed, each with the mark it has on the page. */
+const ON_THE_MAP: { mark: ReactNode; does: Words; gives: Words }[] = [
+  {
+    mark: <PlayMark />,
+    does: ["Bấm nút chạy", "Press play"],
+    gives: ["Lính ra đường, gặp nhau và đánh trụ", "Minions set out, meet and hit the towers"],
+  },
+  { mark: <SwordMark />, does: ["Bấm lính", "Press a minion"], gives: ["Hạ cả nhóm đi cùng", "Kill its whole group"] },
+  {
+    mark: <BrokenTowerMark size={20} />,
+    does: ["Bấm trụ", "Press a tower"],
+    gives: ["Xem máu, phá, dựng lại", "See its life, break or raise it"],
+  },
+  {
+    mark: <GroundMark of="lanes" size={18} />,
+    does: ["Bấm biểu tượng đường", "Press a lane icon"],
+    gives: ["Xem đường đi từ nhà", "See the way from the base"],
+  },
+  {
+    mark: <CloudMark />,
+    does: ["Bấm đám mây", "Press the cloud"],
+    gives: ["Xem chỗ sáng, chỗ tối", "See what is lit and dark"],
+  },
+  {
+    mark: <WikiIcon name="hero" size={20} />,
+    does: ["Bấm biểu tượng tướng", "Press the hero icon"],
+    gives: ["Cắm tướng, xem có bị lộ không", "Place heroes, see who is seen"],
+  },
+  {
+    mark: (
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M3 12h18M10 6v12" strokeLinecap="round" />
+      </svg>
+    ),
+    does: ["Kéo thanh giờ", "Drag the match line"],
+    gives: ["Tua tới phút cần xem", "Go to any minute"],
+  },
+]
+
 /** The way to the list, among the tools of the board; the "?" key opens and closes it as well. */
 export function HelpButton({
   ref,
@@ -60,12 +106,12 @@ export function HelpButton({
     return () => document.removeEventListener("keydown", press)
   }, [])
   return (
-    <WikiTip title={text("Thao tác nhanh", "Shortcuts")}>
+    <WikiTip title={text(...HELP_NAME)}>
       <button
         ref={ref}
         type="button"
         className="wiki-map-help-open"
-        aria-label={text("Thao tác nhanh", "Shortcuts")}
+        aria-label={text(...HELP_NAME)}
         aria-keyshortcuts="?"
         aria-expanded={open}
         aria-controls={open ? HELP_ID : undefined}
@@ -89,12 +135,27 @@ export function HelpButton({
   )
 }
 
-/** The gestures of this page that are worth telling, for the hands the reader has: a mouse and keys, or fingers. */
+/**
+ * What of this page is worth telling: what a press on the map does, and the gestures that move it, for the hands the
+ * reader has: a mouse and keys, or fingers.
+ */
 export function MapHelp({ onClose }: { onClose?: () => void }) {
   const text = useWikiText()
   const touch = useMediaQuery("(pointer: coarse)")
   return (
-    <MapPanel id={HELP_ID} title={text("Thao tác nhanh", "Shortcuts")} onClose={onClose}>
+    <MapPanel id={HELP_ID} title={text(...HELP_NAME)} onClose={onClose}>
+      <dl className="wiki-map-help">
+        {ON_THE_MAP.map(({ mark, does, gives }) => (
+          <div key={does[1]}>
+            <dt>
+              <i aria-hidden="true">{mark}</i>
+              <span>{text(...does)}</span>
+            </dt>
+            <dd>{text(...gives)}</dd>
+          </div>
+        ))}
+      </dl>
+      <h3 className="wiki-map-help-moves">{text("Di chuyển bản đồ", "Move the map")}</h3>
       <dl className="wiki-map-help">
         {(touch ? BY_TOUCH : BY_MOUSE).map(({ mark, held, does, gives }) => (
           <div key={mark + (held ?? "")}>

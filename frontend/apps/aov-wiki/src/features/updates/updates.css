@@ -1,4 +1,4 @@
-/* Patch notes: what the list of patches and one patch's page share, and the list's seasons. */
+/* Patch notes: what the list of patches and one patch's page share. */
 /* ---------- States shared by the list and the patch page ---------- */
 .wiki-updates-state {
   font: var(--wiki-type-body);
@@ -34,66 +34,25 @@
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }
-/* ---------- Section heading: the season of a list, the kind of thing a patch changed ---------- */
-.wiki-updates-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid transparent;
-  background: var(--wiki-section-rule);
-}
-.wiki-updates-heading h2 {
-  font: var(--wiki-type-section);
+/* The address names a patch that is not there: a quiet line over the whole list. */
+.wiki-updates-unknown {
+  font: var(--wiki-type-meta);
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 14px;
+  border-radius: var(--aov-radius-control);
+  padding: 10px 14px;
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+}
+.wiki-updates-unknown a {
   color: var(--aov-text);
-}
-.wiki-updates-heading h2 small {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-updates-heading p {
-  font: var(--wiki-type-meta);
-  margin-top: 2px;
-  color: var(--aov-muted);
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
 /* ---------- The list of patches: a timeline by season ---------- */
-/* Season chips, one season at a time or all of them, on one line that slides sideways. */
-.wiki-updates-seasons {
-  margin: 0 0 16px;
-}
-.wiki-updates-seasons-row {
-  display: flex;
-  gap: 6px;
-}
-.wiki-updates-seasons button {
-  font: var(--wiki-type-category);
-  flex: none;
-  min-height: 34px;
-  border-radius: var(--aov-radius-control);
-  padding: 0 12px;
-  color: var(--aov-text-soft);
-  transition:
-    background 140ms ease-out,
-    color 140ms ease-out;
-}
-.wiki-updates-seasons button:hover {
-  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
-  color: var(--aov-text);
-}
-.wiki-updates-seasons button[aria-pressed="true"] {
-  background: var(--aov-raised);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 50%, transparent);
-  color: var(--aov-text);
-}
-.wiki-updates-seasons button:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: -2px;
-}
 .wiki-updates-test {
   margin: 0 0 22px;
   padding: 0;
@@ -197,28 +156,10 @@
 .wiki-patch-main {
   min-width: 0;
 }
-.wiki-patch-section {
-  scroll-margin-top: calc(var(--wiki-header-height) + 64px);
-}
-.wiki-patch-section + .wiki-patch-section {
-  margin-top: 36px;
-}
-.wiki-patch-section:focus {
-  outline: none;
-}
 /* ---------- Compact screens ---------- */
 @media (max-width: 899.98px) {
   .wiki-updates-skeleton > span:not(.sr-only) {
     height: 140px;
-  }
-  .wiki-updates-seasons {
-    margin-inline: calc(var(--wiki-gutter) * -1);
-  }
-  .wiki-updates-seasons-row {
-    padding-inline: var(--wiki-gutter);
-  }
-  .wiki-updates-seasons button {
-    min-height: 38px;
   }
   .wiki-updates-plate {
     margin-inline: calc(var(--wiki-gutter) * -1);
@@ -230,8 +171,5 @@
   }
   .wiki-updates-plate-new {
     margin-left: 0;
-  }
-  .wiki-patch-section + .wiki-patch-section {
-    margin-top: 28px;
   }
 }

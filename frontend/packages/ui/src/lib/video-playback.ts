@@ -172,9 +172,10 @@ export function videoCanSeek(video: VideoSource, pageHostname: string) {
   return !!playback && /[?&#](?:start|t|time)=/.test(playback.src)
 }
 
-export function videoThumbnail(video: Pick<VideoSource, "providerVideoId">, size: "mq" | "hq" = "hq") {
+export function videoThumbnail(video: Pick<VideoSource, "providerVideoId">, size: "mq" | "hq" | "hq720" = "hq") {
+  const file = size === "hq720" ? size : `${size}default`
   return video.providerVideoId
-    ? `https://i.ytimg.com/vi/${encodeURIComponent(video.providerVideoId)}/${size}default.jpg`
+    ? `https://i.ytimg.com/vi/${encodeURIComponent(video.providerVideoId)}/${file}.jpg`
     : null
 }
 

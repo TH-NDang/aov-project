@@ -3,23 +3,13 @@
 
 import { refOf, type MapContent } from "@aov/ui/lib/battle-map"
 import type { Soldier } from "@aov/ui/lib/map-march"
+import type { Besieged } from "@aov/ui/lib/map-siege"
+import { createBlows } from "./blows-gl"
+import { GROWN } from "./crowd-size"
 import { buildProgram } from "./gl-kit"
 import { eyeOf, type Matrix } from "./relief-view"
-import { createShots } from "./shots-gl"
 import { SIGHT_FRAGMENT, type Sight } from "./sight-gl"
 import { RUIN, type SoldierFigure } from "./model/soldiers"
-
-/** How many pixels a unit of a soldier has at least, and how much larger than life that may make one. */
-const READABLE = 10
-const MOST = 1.8
-
-// On the whole map a soldier of its true size is a few pixels, so there it is drawn larger; closer it is true again.
-const GROWN = `
-/** The pixels a unit across takes on the screen, one unit from the eye. */
-uniform float across;
-float grown(vec4 foot) {
-  return clamp(${READABLE.toFixed(1)} * foot.w / across, 1., ${MOST.toFixed(1)});
-}`
 
 const VERTEX = `#version 300 es
 in vec3 point;
@@ -120,21 +110,17 @@ const TINTS = { blue: [0.45, 0.78, 1], red: [1, 0.42, 0.34] } as const
 /** How many numbers a soldier takes: where it stands and which way, then its pose. */
 const WIDE = 8
 
-/** Where a line of fire leaves a tower or a base and where it meets a soldier, in map units over the ground. */
-const MUZZLE = 4.6
-const CHEST = 0.8
-
 /** How fast legs go over the ground, and how fast blows fall, in turns of the sine a unit walked and a second. */
 const STEPS = 3.4
 const BLOWS = 7
 
 export interface Crowd {
-  /** The soldiers of the next drawing, at a time of the match. */
-  march: (soldiers: readonly Soldier[], seconds: number) => void
+  /** The soldiers of the next drawing, at a time of the match, and the towers they besiege. */
+  march: (soldiers: readonly Soldier[], seconds: number, besieged: readonly Besieged[]) => void
   /** How much is left of each tower, by its place, and which of them leave a ruin; what is not named stands. */
   fell: (towers: ReadonlyMap<string, number>, ruins: ReadonlySet<string>) => void
   paint: (view: Matrix) => void
-  /** Draws what the towers shoot, over all that stands on the ground. */
+  /** Draws what the towers shoot and the life of who is hit, over all that stands on the ground. */
   shoot: (view: Matrix) => void
 }
 
@@ -212,32 +198,28 @@ export function createCrowd(
     return (Math.hypot(view[0]!, view[1]!, view[2]!) * gl.drawingBufferWidth) / 2 / dense
   }
   const readSight = sight.readerOf(program)
-  const shots = createShots(gl)
+  const keyOf = ({ code, side }: Soldier) => `${code}.${colorOf(side)}`
+  const blows = createBlows(
+    gl,
+    heightAt,
+    (side) => TINTS[colorOf(side)],
+    (soldier) => kinds.get(keyOf(soldier))?.size ?? 1,
+  )
 
   return {
-    march(soldiers, seconds) {
+    march(soldiers, seconds, besieged) {
       const lines = new Map<string, number[]>(
         [...kinds.keys()].filter((key) => !key.startsWith(RUIN)).map((k) => [k, []]),
       )
-      for (const [index, { code, side, x, y, turn, shown, stride, fighting }] of soldiers.entries()) {
-        const key = `${code}.${colorOf(side)}`
+      for (const [index, soldier] of soldiers.entries()) {
+        const { x, y, turn, shown, stride, fighting } = soldier
+        const key = keyOf(soldier)
         const step = fighting ? seconds * BLOWS + index * 1.7 : stride * STEPS + index
         const size = kinds.get(key)?.size ?? 1
         lines.get(key)?.push(x, y, heightAt(x, y), (turn * Math.PI) / 180, size, shown, step, fighting ? 1 : 0)
       }
       for (const [key, values] of lines) set(key, values)
-      const aimed = soldiers.flatMap(({ x, y, shotBy, shown }) =>
-        shotBy && shown > 0.5
-          ? [
-              [
-                [shotBy.x, shotBy.y, heightAt(shotBy.x, shotBy.y) + MUZZLE],
-                [x, y, heightAt(x, y) + CHEST],
-                TINTS[colorOf(shotBy.side)],
-              ] as const,
-            ]
-          : [],
-      )
-      shots?.aim(aimed, seconds)
+      blows.show(soldiers, besieged)
     },
     fell(left, ruins) {
       for (const color of ["blue", "red"])
@@ -279,6 +261,8 @@ export function createCrowd(
       gl.disable(gl.BLEND)
       gl.bindVertexArray(null)
     },
-    shoot: (view) => shots?.paint(view),
+    shoot(view) {
+      blows.paint(view, acrossOf(view))
+    },
   }
 }

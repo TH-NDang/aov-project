@@ -1,7 +1,8 @@
 /*
  * The roles over the board (map-roles.tsx): a square plate that floats over the place of its role, a beam down to a ring
- * on the ground and a glow that rises from it. Blue like everything of the reader's side; the open one is gold and larger, like the light that leads to it.
- * The plate's size is also in map-names.ts.
+ * on the ground and a glow that rises from it, all in the colour of the side; the open one is gold and larger, like the
+ * light that leads to it. The plate's size, and how far aside it stands where both sides share a place, are also in
+ * map-names.ts.
  */
 .wiki-map-role {
   --tone: var(--blue);
@@ -16,9 +17,12 @@
   background: none;
   color: #fff;
   cursor: pointer;
-  translate: -50% -50%;
+  translate: calc(-50% + var(--aside, 0) * (100% + 12px)) -50%;
   transition: opacity 200ms ease-out;
   -webkit-tap-highlight-color: transparent;
+}
+.wiki-map-role[data-side="RED"] {
+  --tone: var(--red);
 }
 .wiki-map-role::before {
   content: "";
@@ -129,4 +133,10 @@
 .wiki-map-role:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 6px;
+}
+.wiki-map-role-side {
+  color: var(--aov-wiki-info);
+}
+.wiki-map-role-side[data-side="RED"] {
+  color: var(--aov-wiki-danger);
 }
