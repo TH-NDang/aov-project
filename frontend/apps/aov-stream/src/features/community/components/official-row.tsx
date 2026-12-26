@@ -8,6 +8,8 @@ import { regionFor } from "../../../lib/home-region"
 import { officialRegions } from "../../../lib/live-model"
 import { OFFICIAL_PATH } from "../../../lib/people-lists"
 import { useHomeRegion } from "../../../lib/use-home-region"
+import { useWatchedVideos } from "../../../lib/use-watched-videos"
+import { progressOf } from "../../../lib/watched-videos"
 import { SlidePart } from "./slide-part"
 import { VideoCard } from "./video-card"
 import "./feed-slides.css"
@@ -16,14 +18,21 @@ import "./feed-slides.css"
 const MOST = 8
 const PLACES = 4
 
-/** The newest videos of the official channels of the reader's region; every region's where it has none of its own. */
-export function useOfficialRow() {
+/**
+ * The newest videos of the official channels of the reader's region, or every region's where it has none of its own,
+ * without those the reader has seen to the end. `above` are the videos of the row over it, undefined while it is read.
+ */
+export function useOfficialRow(above: ReadonlySet<string> | undefined) {
   const home = useHomeRegion()
   const channels = useQuery(officialChannelsQuery)
   const known = home !== undefined && !channels.isPending
   const region = known ? regionFor(home, officialRegions(channels.data?.items ?? [], home)) : null
   const videos = useInfiniteQuery({ ...officialVideosQuery("VIDEO", { region }), enabled: known })
-  return { region, videos: videos.data?.pages[0]?.items.slice(0, MOST), reading: !known || videos.isPending }
+  const watched = useWatchedVideos()
+  const fresh = videos.data?.pages[0]?.items.filter(
+    (video) => !above?.has(video.id) && progressOf(watched, video)?.part !== 1,
+  )
+  return { region, videos: fresh?.slice(0, MOST), reading: !above || !known || videos.isPending }
 }
 
 /** The official channels of the reader's region as a row that slides, under the broadcasts of the feed. */

@@ -24,7 +24,7 @@
   --stream-image-size: 72px;
   --stream-image-radius: 50%;
 }
-/* The mark and the viewers are one plate: the red half says it is on, the dark half how many are there. */
+/* The mark is one plate: the red half says it is on, the dark half how many are there. One that is over has a white half. */
 .lc-mark {
   position: absolute;
   top: 8px;
@@ -56,6 +56,11 @@
   border-radius: 50%;
   background: currentColor;
   content: "";
+}
+.lc-over {
+  padding: 2px 8px;
+  background: #fff;
+  color: #18181b;
 }
 .lc-viewers {
   display: inline-flex;

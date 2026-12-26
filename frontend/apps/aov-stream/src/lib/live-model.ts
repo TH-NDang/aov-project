@@ -1,5 +1,6 @@
 import type { FeedVideo, LiveNow, LiveVideo, OfficialChannel } from "@aov/community-contracts"
 import { GLOBAL_REGION } from "./home-region.ts"
+import { progressOf, type WatchedVideos } from "./watched-videos.ts"
 
 /** The region a channel is filed under. */
 export const regionOf = ({ channel }: Pick<FeedVideo, "channel">) => channel.region ?? GLOBAL_REGION
@@ -14,18 +15,43 @@ export function withoutLiveWord(title: string) {
 }
 
 /**
- * The broadcasts that are on, those of the reader's region first; each side keeps the service's order, by viewers. Two
- * channels of a region often carry the same one under the same title: the second comes after all others.
+ * Broadcasts, those of the reader's region first; each side keeps the order they came in. Two channels of a region
+ * often carry the same one under the same title: the second comes after all others.
  */
-export function homeFirst(items: readonly LiveVideo[], home: string | null | undefined) {
+export function homeFirst<T extends Pick<FeedVideo, "title" | "channel">>(
+  items: readonly T[],
+  home: string | null | undefined,
+) {
   const titles = new Set<string>()
-  const again = new Set<LiveVideo>()
+  const again = new Set<T>()
   for (const one of items) {
     if (titles.has(one.title)) again.add(one)
     titles.add(one.title)
   }
-  const place = (one: LiveVideo) => (again.has(one) ? 2 : home && regionOf(one) !== home ? 1 : 0)
+  const place = (one: T) => (again.has(one) ? 2 : home && regionOf(one) !== home ? 1 : 0)
   return [...items].sort((a, b) => place(a) - place(b))
+}
+
+/** Broadcasts the row of the feed holds; the page behind it has them all. */
+const MOST = 12
+/** A row with fewer on goes on with those that ended lately, up to this many cards. */
+const FILLED = 6
+/** How long after its end a broadcast still counts as one that ended lately: an evening's, until the next evening. */
+const LATELY = 24 * 60 * 60 * 1000
+
+/**
+ * The broadcasts of the feed's row: those on now and, while they are few, recordings of the last day that the reader
+ * has not seen to the end, the ones not begun first.
+ */
+export function liveRow({ live, ended, checkedAt }: LiveNow, home: string | null | undefined, watched: WatchedVideos) {
+  const on = homeFirst(live, home).slice(0, MOST)
+  const since = Date.parse(checkedAt ?? "") - LATELY
+  const left = ended.flatMap((video) => {
+    const part = progressOf(watched, video)?.part ?? 0
+    return part < 1 && Date.parse(video.publishedAt) > since ? [{ video, begun: part > 0 }] : []
+  })
+  const unseenFirst = left.sort((a, b) => Number(a.begun) - Number(b.begun)).map(({ video }) => video)
+  return { live: on, ended: homeFirst(unseenFirst, home).slice(0, Math.max(0, FILLED - on.length)) }
 }
 
 /** The regions named in some lists, the one named most first. */

@@ -1,9 +1,11 @@
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import type { YouTubeVideo } from "@aov/community-contracts"
 import { currentTimeZone, formatInZone } from "@aov/ui/lib/time-zone"
 import { roughAgo } from "../../../components/community-ui"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { useWatchedVideos } from "../../../lib/use-watched-videos"
+import { progressOf } from "../../../lib/watched-videos"
 import { compactCount, videoLength, videoPicture } from "../model/channel-model"
 import "./channel-video-card.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
@@ -109,12 +111,30 @@ export function ShortCard({ video, playing, onPlay }: CardProps) {
   )
 }
 
-/** A stream that is on, or one announced, says so; any other video shows its length. */
-export function VideoCorner({ video }: { video: Pick<YouTubeVideo, "broadcast" | "durationSeconds"> }) {
+/**
+ * What a picture says of its video: that a stream is on or announced, that the reader has seen it to its end, else how
+ * long it is and how much of it was watched.
+ */
+export function VideoCorner({
+  video,
+}: {
+  video: Pick<YouTubeVideo, "id" | "broadcast" | "durationSeconds" | "publishedAt">
+}) {
   const { text } = useStreamLocale()
+  const part = progressOf(useWatchedVideos(), video)?.part
   if (video.broadcast === "LIVE") return <span className="pf-video-live">{text("Trực tiếp", "Live")}</span>
   if (video.broadcast === "UPCOMING") return <span className="pf-video-length">{text("Sắp phát", "Upcoming")}</span>
-  return video.durationSeconds ? <span className="pf-video-length">{videoLength(video.durationSeconds)}</span> : null
+  if (part === 1) return <span className="pf-video-length">{text("Đã xem", "Watched")}</span>
+  return (
+    <>
+      {!!video.durationSeconds && <span className="pf-video-length">{videoLength(video.durationSeconds)}</span>}
+      {part && (
+        <span className="pf-video-watched" style={{ "--watched": part } as CSSProperties}>
+          <span className="sr-only">{text("Đang xem dở", "Partly watched")}</span>
+        </span>
+      )}
+    </>
+  )
 }
 
 /** The 1280px picture where one exists; YouTube answers a missing one with a 120px blank, which the small one replaces. */

@@ -30,6 +30,14 @@ chưa có chỗ nào ngoài trang của từng kênh.
    duyệt, máy chủ không biết và không lưu.
 6. **Một video không xuất hiện hai lần trên Bảng tin**: danh sách bên dưới bỏ qua video đã có trong hàng kênh chính thức.
    Hai kênh phát cùng một buổi dưới cùng một tên thì kênh thứ hai xuống cuối hàng.
+7. **Ít kênh đang phát thì hàng trực tiếp thêm buổi vừa phát xong** (chủ dự án yêu cầu cùng ngày): dưới 6 buổi thì thêm bản
+   ghi kết thúc trong 24 giờ cho đủ 6 thẻ, khu vực của người xem trước. Thẻ ghi "Xem lại" và giờ kết thúc. Không còn ai
+   phát thì hàng mang tên "Vừa phát xong". Máy chủ thấy một buổi đã tắt thì đưa ngay vào phần vừa phát xong khi YouTube có
+   độ dài của bản ghi, không chờ lượt đọc danh sách kênh kế tiếp.
+8. **Trình duyệt nhớ video đã xem tới đâu**, 300 video gần nhất, không gửi lên máy chủ (`lib/watched-videos.ts`). Video xem
+   dở có vạch ở chân ảnh và mở lại thì chạy tiếp từ đó; video đã xem hết ghi "Đã xem" và không còn trong hai hàng kéo ngang.
+   Buổi trực tiếp được nhớ theo giờ người xem rời đi, vì trình phát YouTube đếm giây của buổi đang phát không khớp với bản
+   ghi; bản ghi có giờ đăng là giờ kết thúc, nên từ đó tính ra chỗ xem tiếp.
 
 ## Phương án đã cân nhắc
 
@@ -37,15 +45,18 @@ chưa có chỗ nào ngoài trang của từng kênh.
   lượt cho 59 kênh đã gần 6.000 trong ngân sách 8.000 của cả ngày.
 - **Đưa mọi kênh chính thức vào thư viện video.** Thư viện là phần của Wiki, tự đăng video lên Wiki và đọc trọn kho cũ. Video
   tiếng Thái hay tiếng Trung không thuộc Wiki tiếng Việt.
+- **Lưu lịch sử xem vào tài khoản.** Đồng bộ được giữa máy tính và điện thoại, nhưng cần bảng mới, và là dữ liệu riêng tư
+  phải có chỗ xem và xóa. Khách không có tài khoản vẫn cần bản trong trình duyệt, nên bản này làm trước.
 - **Hỏi vị trí theo địa chỉ IP.** Cần thêm dịch vụ và một dữ liệu cá nhân mới chỉ để đoán điều người xem tự chọn được.
 
 ## Đánh đổi
 
 - Buổi phát mới có thể hiện muộn tới khoảng nửa giờ.
 - Hàng trực tiếp chỉ gồm kênh có page trên Stream.
+- Video đã xem không theo người dùng sang máy khác, và mất khi xóa dữ liệu trình duyệt.
 - Đọc trạng thái mỗi 5 phút suốt ngày tốn tối đa khoảng 600 đơn vị, kênh chính thức khoảng 400, trong ngân sách 8.000 một ngày.
 
 ## Kiểm chứng
 
 - `LiveBroadcastsTest`, `OfficialUploadsTest`, `ChannelRegionTest`, `YouTubeClientTest` và `FeedApiIntegrationTest`.
-- Stream: `live-model.test.ts` (thứ tự, khu vực, tên buổi phát), `feed-order.test.ts` (không lặp video).
+- Stream: `live-model.test.ts` (thứ tự, khu vực, tên buổi phát, thêm buổi vừa xong), `watched-videos.test.ts` (xem dở, xem hết), `feed-order.test.ts` (không lặp video).

@@ -88,6 +88,18 @@ class LiveBroadcastsTest {
     }
 
     @Test
+    void aBroadcastThatEndedSinceItsChannelWasReadIsARecordingAtOnce() {
+        channels(on("over", Broadcast.LIVE), on("cutShort", Broadcast.LIVE), on("notReady", Broadcast.LIVE),
+                ended("earlier", 1, 3600));
+        when(source.videos(anyCollection())).thenReturn(List.of(over("over", 4 * 3600), over("cutShort", 300),
+                over("notReady", null)));
+
+        assertThat(read().live()).isEmpty();
+        assertThat(broadcasts.now().ended()).extracting(FeedVideo::id).containsExactly("over", "earlier");
+        assertThat(broadcasts.now().ended().getFirst().durationSeconds()).isEqualTo(4 * 3600);
+    }
+
+    @Test
     void whatTheChannelSaidStandsWhileYouTubeCannotBeAsked() {
         channels(on("live", Broadcast.LIVE), on("soon", Broadcast.UPCOMING));
         when(source.videos(anyCollection())).thenThrow(new Unavailable("Quota.", true, null));
@@ -117,6 +129,10 @@ class LiveBroadcastsTest {
 
     private static Video ended(String id, int daysAgo, int seconds) {
         return new Video(id, id, NOW.minus(Duration.ofDays(daysAgo)), seconds, 1L, null, false, true);
+    }
+
+    private static VideoFacts over(String id, Integer seconds) {
+        return new VideoFacts(id, id, NOW, seconds, 1L, null, "UC1", "Garena", true, null, NOW);
     }
 
     private static VideoFacts fact(String id, Broadcast broadcast, Instant startedAt, Long watching) {

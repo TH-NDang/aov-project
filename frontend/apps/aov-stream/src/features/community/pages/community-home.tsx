@@ -13,7 +13,7 @@ import { ActivePages } from "../components/active-pages"
 import { CommunityAside } from "../components/community-aside"
 import { FeedList } from "../components/feed-list"
 import { FeedLane } from "../components/feed-rows"
-import { LiveRow } from "../components/live-row"
+import { LiveRow, useLiveRow } from "../components/live-row"
 import { OfficialRow, useOfficialRow } from "../components/official-row"
 import { PostComposer } from "../components/post-composer"
 import "../components/community.css"
@@ -75,12 +75,16 @@ export function CommunityHome() {
 /** The feed about everything. */
 function WholeFeed() {
   const signedIn = useCommunitySession().status === "authenticated"
-  const official = useOfficialRow()
-  const shown = official.reading ? undefined : new Set(official.videos?.map(({ id }) => id))
+  const live = useLiveRow()
+  const above = live.reading ? undefined : new Set(live.ended.map(({ id }) => id))
+  const official = useOfficialRow(above)
+  const shown = official.reading
+    ? undefined
+    : new Set([...(above ?? []), ...(official.videos ?? []).map(({ id }) => id)])
   return (
     <>
       <ActivePages />
-      <LiveRow />
+      <LiveRow live={live.live} ended={live.ended} />
       <OfficialRow region={official.region} videos={official.reading ? undefined : (official.videos ?? [])} />
       {signedIn && <PostComposer />}
       <FeedList shown={shown} />

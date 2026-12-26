@@ -2,7 +2,15 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { FeedVideo, LiveNow, LiveVideo, OfficialChannel } from "@aov/community-contracts"
 import { guessedRegion, regionFor } from "../src/lib/home-region.ts"
-import { asFeedVideo, homeFirst, liveOf, officialRegions, regionsOf, withoutLiveWord } from "../src/lib/live-model.ts"
+import {
+  asFeedVideo,
+  homeFirst,
+  liveOf,
+  liveRow,
+  officialRegions,
+  regionsOf,
+  withoutLiveWord,
+} from "../src/lib/live-model.ts"
 
 const live = (id: string, region: string | null, viewers = 1) =>
   ({ id, title: id, startsAt: null, viewers, channel: { id, region } }) as LiveVideo & { id: string }
@@ -21,6 +29,38 @@ test("a broadcast two channels carry under one title does not stand beside itsel
   const on = [same("esports", "VN"), same("game", "VN"), live("th", "TH"), live("tw", "TW")]
   assert.deepEqual(ids(homeFirst(on, "VN")), ["esports", "th", "tw", "game"])
   assert.deepEqual(ids(homeFirst(on, "TW")), ["tw", "esports", "th", "game"])
+})
+
+test("a row with few broadcasts on goes on with the ones of the last day the reader has not seen", () => {
+  const over = (id: string, region: string, hoursAgo: number) => ({
+    ...ended(id, region),
+    broadcast: null,
+    durationSeconds: 7200,
+    publishedAt: new Date(Date.parse("2026-12-26T05:00:00Z") - hoursAgo * 3_600_000).toISOString(),
+  })
+  const now: LiveNow = {
+    live: [live("on", "TH")],
+    upcoming: [],
+    ended: [
+      over("th", "TH", 1),
+      over("begun", "VN", 2),
+      over("seen", "VN", 3),
+      over("vn", "VN", 9),
+      over("old", "VN", 30),
+    ],
+    checkedAt: "2026-12-26T05:00:00Z",
+  }
+  const watched = new Map([
+    ["begun", { second: 600 }],
+    ["seen", { second: 0, done: true as const }],
+  ])
+  const row = liveRow(now, "VN", watched)
+  assert.deepEqual([ids(row.live), ids(row.ended)], [["on"], ["vn", "begun", "th"]])
+
+  const busy = liveRow({ ...now, live: Array.from({ length: 5 }, (_, at) => live(`on${at}`, "VN")) }, "VN", new Map())
+  assert.deepEqual(ids(busy.ended), ["begun"])
+  const full = liveRow({ ...now, live: Array.from({ length: 15 }, (_, at) => live(`on${at}`, "VN")) }, "VN", new Map())
+  assert.deepEqual([full.live.length, full.ended.length], [12, 0])
 })
 
 test("a live title drops the word the mark on its picture says, and keeps one that belongs to it", () => {

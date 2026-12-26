@@ -95,6 +95,8 @@ class LiveBroadcasts {
                 live.add(view);
             } else if (broadcast == Broadcast.UPCOMING && soon(view.startsAt(), now)) {
                 upcoming.add(view);
+            } else if (fact != null && broadcast == null && recording(recorded(fact), now)) {
+                recordings.add(CreatorUploads.view(recorded(fact), known.channel(), titles));
             }
         }
 
@@ -132,6 +134,12 @@ class LiveBroadcasts {
         var title = fact == null || fact.title().isBlank() ? video.title() : fact.title();
         return new LiveVideo(video.id(), title, fact == null ? null : fact.startedAt(),
                 fact == null ? null : fact.watching(), known.channel());
+    }
+
+    /** A broadcast that has ended since its channel's list was read, as that list will have it. */
+    private static Video recorded(VideoFacts fact) {
+        return new Video(fact.id(), fact.title(), fact.publishedAt(), fact.durationSeconds(), fact.viewCount(), null,
+                false, true);
     }
 
     private static boolean recording(Video video, Instant now) {

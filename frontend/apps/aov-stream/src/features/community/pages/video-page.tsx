@@ -100,7 +100,7 @@ export function VideoPage() {
 function Stage({ video, onEnded }: { video: FeedVideo; onEnded: () => void }) {
   const host = useRef<HTMLDivElement>(null)
   const player = useRef<YouTubePlayer | null>(null)
-  const { failure } = useVideoFrame(host, { id: video.id, title: feedVideoTitle(video) }, player, onEnded)
+  const { failure } = useVideoFrame(host, { ...video, title: feedVideoTitle(video) }, player, onEnded)
   return (
     <div className="vp-frame">
       <div ref={host} className="vp-video" />
