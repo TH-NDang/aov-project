@@ -6,13 +6,17 @@ export type Scored = { scored: number; kills: number; deaths: number; assists: n
 /** Damage added up over the games that know it, dealt and taken apart. */
 export type Dealt = { dealtGames: number; damageDealt: number; takenGames: number; damageTaken: number }
 
+/** Damage added up over the games whose length is known too, with the seconds those games lasted. */
+export type Paced = { dealtTimed: number; dealtSeconds: number; takenTimed: number; takenSeconds: number }
+
 /**
  * What some games of a player or of a hero add up to. The numbers read when a game ended count only where they were
  * read: `scored` games know kills, deaths and assists, and the kill participation is out of the `teamed` among them,
  * whose team's kills are known too. `shared` games know the damage of the whole team, which the damage share is out of.
  */
 export type EndTally = Scored &
-  Dealt & {
+  Dealt &
+  Paced & {
     games: number
     wins: number
     losses: number
@@ -38,6 +42,10 @@ export const emptyTally = (): EndTally => ({
   damageDealt: 0,
   takenGames: 0,
   damageTaken: 0,
+  dealtTimed: 0,
+  dealtSeconds: 0,
+  takenTimed: 0,
+  takenSeconds: 0,
   shared: 0,
   damageShare: 0,
 })
@@ -55,7 +63,7 @@ export function teamDamage(stats: (PlayerStats | null | undefined)[]): number | 
 }
 
 /** Adds one game of a pick to a tally. */
-export function addGame(tally: EndTally, game: Pick<FeedGame, "winner">, side: FeedSide, pick: FeedPick) {
+export function addGame(tally: EndTally, game: Pick<FeedGame, "winner" | "seconds">, side: FeedSide, pick: FeedPick) {
   tally.games += 1
   if (game.winner) tally[game.winner === side.side ? "wins" : "losses"] += 1
   const own = pick.stats
@@ -76,6 +84,10 @@ export function addGame(tally: EndTally, game: Pick<FeedGame, "winner">, side: F
   if (known(damageDealt)) {
     tally.dealtGames += 1
     tally.damageDealt += damageDealt
+    if (game.seconds) {
+      tally.dealtTimed += damageDealt
+      tally.dealtSeconds += game.seconds
+    }
     const team = teamDamage(side.picks.map((seat) => seat.stats))
     if (team) {
       tally.shared += 1
@@ -85,6 +97,10 @@ export function addGame(tally: EndTally, game: Pick<FeedGame, "winner">, side: F
   if (known(damageTaken)) {
     tally.takenGames += 1
     tally.damageTaken += damageTaken
+    if (game.seconds) {
+      tally.takenTimed += damageTaken
+      tally.takenSeconds += game.seconds
+    }
   }
 }
 
@@ -94,6 +110,9 @@ export const kdaRatio = ({ scored, kills, deaths, assists }: Scored): number | n
 
 /** A number for each game that knows it, or null while none does. */
 export const perGame = (total: number, games: number): number | null => (games ? total / games : null)
+
+/** A number for each minute of the seconds it was gathered in, or null while no length is known. */
+export const perMinute = (total: number, seconds: number): number | null => (seconds ? (total * 60) / seconds : null)
 
 /** How many of the team's kills a player took part in, between nothing and one; null while no game tells. */
 export const killShare = ({ teamed, involved, teamKills }: EndTally): number | null =>
@@ -160,9 +179,9 @@ export function orderValue({ tally }: PlayerLine, by: PlayerOrder): number | nul
     case "assists":
       return perGame(tally.assists, tally.scored)
     case "dealt":
-      return perGame(tally.damageDealt, tally.dealtGames)
+      return perMinute(tally.dealtTimed, tally.dealtSeconds)
     case "taken":
-      return perGame(tally.damageTaken, tally.takenGames)
+      return perMinute(tally.takenTimed, tally.takenSeconds)
     case "share":
       return damageShareOf(tally)
     case "games":

@@ -1,0 +1,21 @@
+/* The button that names what is counted and opens the menu of it; the lanes of the tiers have the same on a phone. */
+.tn-part-menu {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 14px;
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--hub-text) 7%, transparent);
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.tn-part-menu:is(:hover, [data-state="open"]) {
+  background: color-mix(in srgb, var(--hub-text) 12%, transparent);
+}
+.tn-part-menu > svg {
+  color: var(--hub-muted);
+}

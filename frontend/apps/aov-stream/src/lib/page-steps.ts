@@ -9,10 +9,13 @@ export type Address = { pathname?: string; search?: string }
 /** Keys of the address that open a view of their own over a page, which Back closes: a post read over the feed. */
 const OPENS = ["post"]
 
+/** The panels a view opens by its name alone. */
+const LISTS = ["heroes", "tiers", "players", "clubs", "games", "mvps"]
+
 /**
  * The kind of panel open over the statistics of a competition, or null on the statistics alone and on the other tabs:
- * every hero, the heroes in tiers, one hero, one player, one team, the search of the games, the games a link names or
- * every player named the best of a game. The games of one link are a page apart from those of another, though not from
+ * every hero, the heroes in tiers, one hero, every player in numbers, one player, one team, every team in numbers, the
+ * search of the games, the games a link names or every player named the best of a game. The games of one link are a page apart from those of another, though not from
  * themselves in another order.
  */
 function statsPage(params: URLSearchParams): string | null {
@@ -27,7 +30,7 @@ function statsPage(params: URLSearchParams): string | null {
       .map(([key, value]) => `${key}=${value}`)
       .sort()
       .join("&")}`
-  return view === "heroes" || view === "tiers" || view === "games" || view === "mvps" ? view : null
+  return LISTS.find((list) => list === view) ?? null
 }
 
 /**

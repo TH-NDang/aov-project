@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
-import { kdaRatio, perGame, type Dealt, type Scored } from "../lib/end-stats"
-import { damageTold, kdaRule, kdaTold, scoreTold, winsTold, type Told } from "../lib/score-words"
+import { kdaRatio, perGame, perMinute, type Dealt, type Paced, type Scored } from "../lib/end-stats"
+import { damageTold, kdaRule, kdaTold, paceTold, scoreTold, winsTold, type Told } from "../lib/score-words"
 import { Abbr } from "./abbr"
 import { useStreamLocale } from "./stream-locale"
 import { Tip } from "./stream-tip"
@@ -71,6 +71,17 @@ export function DamagePerGame({ numbers, way }: { numbers: Dealt & { games: numb
       ? perGame(numbers.damageDealt, numbers.dealtGames)
       : perGame(numbers.damageTaken, numbers.takenGames)
   return <Explained told={damageTold(numbers, way, text, languageTag)}>{whole(each)}</Explained>
+}
+
+/** The damage dealt or taken per minute, which a long game does not raise; a dash while no length is known. */
+export function DamagePerMinute({ numbers, way }: { numbers: Paced; way: "dealt" | "taken" }) {
+  const { text, languageTag } = useStreamLocale()
+  const { whole } = useFigures()
+  const each =
+    way === "dealt"
+      ? perMinute(numbers.dealtTimed, numbers.dealtSeconds)
+      : perMinute(numbers.takenTimed, numbers.takenSeconds)
+  return <Explained told={paceTold(numbers, way, text, languageTag)}>{whole(each)}</Explained>
 }
 
 /** The share of some games that were won, with its word: "62% won". */

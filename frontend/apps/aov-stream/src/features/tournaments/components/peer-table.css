@@ -1,0 +1,136 @@
+/* A player or a team set against others: the chart of their places on one plate with the figures behind it. */
+.tn-peers {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px 36px;
+  padding: 18px 24px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-peers-side {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+.tn-peers-table {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+.tn-peers-table :is(th, td) {
+  height: 46px;
+  padding: 0 0 0 12px;
+  border-bottom: 1px solid var(--hub-border);
+  text-align: right;
+  vertical-align: middle;
+}
+.tn-peers-table tbody > tr:last-child > * {
+  border-bottom: 0;
+}
+.tn-peers-table :is(thead, tbody) > tr > :first-child {
+  width: 30%;
+  padding-left: 0;
+  text-align: left;
+}
+/* The last column is the widest: its head is the button that names who is in it. */
+.tn-peers-table :is(thead, tbody) > tr > :last-child {
+  width: 42%;
+}
+.tn-peers-table tbody > tr > th {
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-peers-table small {
+  display: block;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.tn-peers-table td > b {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+}
+/* The better of the two is the bolder one. */
+.tn-peers-table td[data-better] > b {
+  font-weight: 700;
+}
+.tn-peers-table tr[data-lead] > * {
+  height: 58px;
+}
+.tn-peers-table tr[data-lead] > th {
+  color: var(--hub-text);
+  font-size: 15px;
+}
+.tn-peers-table tr[data-lead] > td > b {
+  font-size: 24px;
+  line-height: 28px;
+}
+/* Who a column is of, with the line their shape is drawn in: whole, dashed, or the dots of the middle ring. */
+.tn-peers-who {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+span.tn-peers-who,
+.tn-peers-who > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-peers-who::before {
+  width: 18px;
+  flex: none;
+  border-top: 2px solid var(--hub-text);
+  content: "";
+}
+.tn-peers-who[data-kind="other"]::before {
+  border-top: 2px dashed var(--hub-accent);
+}
+.tn-peers-who[data-kind="middle"]::before {
+  border-top: 2px dotted var(--hub-muted);
+}
+button.tn-peers-who {
+  min-height: 36px;
+  margin-right: -10px;
+  padding: 0 10px;
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--hub-text) 7%, transparent);
+}
+button.tn-peers-who:is(:hover, [data-state="open"]) {
+  background: color-mix(in srgb, var(--hub-text) 12%, transparent);
+}
+.tn-peers-who > svg {
+  flex: none;
+  color: var(--hub-muted);
+}
+@media (max-width: 899.98px) {
+  .tn-peers {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 14px;
+  }
+  .tn-peers-side {
+    width: 100%;
+  }
+  .tn-peers-table :is(th, td) {
+    padding-left: 8px;
+  }
+  .tn-peers-who {
+    gap: 6px;
+  }
+  .tn-peers-who::before {
+    width: 14px;
+  }
+}

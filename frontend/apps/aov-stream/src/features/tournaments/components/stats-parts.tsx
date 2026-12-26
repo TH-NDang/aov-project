@@ -11,6 +11,7 @@ export const PART_NAMES: Record<StatsPart, readonly [string, string]> = {
   tiers: ["Bảng tier", "Tier list"],
   players: ["Tuyển thủ", "Players"],
   teams: ["Đội", "Teams"],
+  clubs: ["Số liệu các đội", "Teams in numbers"],
   games: ["Tìm ván", "Find games"],
   found: ["Các ván", "Games"],
   mvps: ["MVP", "MVPs"],

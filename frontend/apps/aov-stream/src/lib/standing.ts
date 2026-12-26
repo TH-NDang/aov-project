@@ -49,7 +49,8 @@ export function lanePeers({ games }: Pick<GameFeed, "games">, playerId: string):
   }
 }
 
-const LANE_PLAYERS: Record<Lane, readonly [string, string]> = {
+/** The players of a lane in words: "junglers". */
+export const LANE_PLAYERS: Record<Lane, readonly [string, string]> = {
   TOP: ["người đi đường Caesar", "Dark Slayer laners"],
   JUNGLE: ["người đi rừng", "junglers"],
   MID: ["người đi đường giữa", "mid laners"],

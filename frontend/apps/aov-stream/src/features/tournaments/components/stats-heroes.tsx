@@ -1,13 +1,12 @@
 import { useDeferredValue, useMemo } from "react"
 import { Link, useNavigate } from "react-router"
 import type { Lane } from "@aov/community-contracts"
-import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { InfoPip } from "@aov/ui/components/info-pip"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { laneName, shownText } from "../../../lib/feed-words"
-import { heroLines, needsBans, type HeroOrder } from "../../../lib/hero-model"
+import { shownText } from "../../../lib/feed-words"
+import { heroLines, needsBans } from "../../../lib/hero-model"
 import {
   heroesHref,
   heroOrders,
@@ -22,10 +21,10 @@ import { LANE_WORDS } from "../../../lib/question-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { LANES } from "../../../lib/tournament-model"
 import { useEntryState } from "../../../lib/use-entry-state"
-import { ChoiceMenu } from "./choice-menu"
-import { ChoiceTrack } from "./choice-track"
 import { FewGames } from "./fact-few"
 import { HeroBoard } from "./hero-board"
+import { LaneChoice } from "./lane-choice"
+import { OrderMenu } from "./order-menu"
 import type { StatsData } from "./stats-data"
 import { Tip } from "../../../components/stream-tip"
 import "./stats-heroes.css"
@@ -79,17 +78,16 @@ export function StatsHeroes({ data, params }: { data: StatsData; params: URLSear
               aria-label={text("Tìm tướng", "Find a hero")}
             />
           </label>
-          {lanes.length > 0 &&
-            (compact ? (
-              <LaneMenu lanes={lanes} lane={lane} href={href} />
-            ) : (
-              <LaneTrack lanes={lanes} lane={lane} href={href} />
-            ))}
+          {lanes.length > 0 && <LaneChoice lanes={lanes} lane={lane} href={(next) => href({ lane: next })} />}
           {!compact && lane && <LaneRule heroes={inLane.length} lane={lane} />}
         </div>
         {compact && (
           <div className="tn-heroes-orders">
-            <OrderMenu orders={orders} by={by} href={href} />
+            <OrderMenu
+              orders={orders.map((order) => ({ key: order, name: text(...ORDER_WORDS[order].name) }))}
+              by={by}
+              href={(order) => href({ by: order })}
+            />
             {lane && <LaneRule heroes={inLane.length} lane={lane} />}
           </div>
         )}
@@ -131,30 +129,6 @@ function NoHeroes({ data }: { data: StatsData }) {
   )
 }
 
-type LaneChoice = { lanes: Lane[]; lane: Lane | null; href: Href }
-
-/** The lanes as their marks; the lane in use lets go when pressed again. */
-function LaneTrack({ lanes, lane, href }: LaneChoice) {
-  const { text } = useStreamLocale()
-  return (
-    <ChoiceTrack
-      label={text("Đường", "Lane")}
-      replace
-      value={lane}
-      choices={[
-        { key: null, name: text("Mọi đường", "All lanes"), to: href({ lane: null }) },
-        ...lanes.map((item) => ({
-          key: item,
-          name: <HeroLaneIcon lane={item} size={20} />,
-          label: laneName(item, text),
-          title: laneName(item, text),
-          to: href({ lane: lane === item ? null : item }),
-        })),
-      ]}
-    />
-  )
-}
-
 /**
  * Which heroes a lane holds and what their figures count, behind an "i" beside the order: the title of the panel says
  * the lane and how many heroes it holds already.
@@ -168,58 +142,5 @@ function LaneRule({ heroes, lane }: { heroes: number; lane: Lane }) {
         <InfoPip size={14} />
       </span>
     </Tip>
-  )
-}
-
-/** On a phone the lanes are a menu named by the one in use. */
-function LaneMenu({ lanes, lane, href }: LaneChoice) {
-  const { text } = useStreamLocale()
-  const navigate = useNavigate()
-  const all = text("Mọi đường", "All lanes")
-  return (
-    <ChoiceMenu
-      title={text("Đường", "Lane")}
-      value={lane}
-      choices={[
-        { key: null, name: all, mark: null },
-        ...lanes.map((item) => ({
-          key: item,
-          name: laneName(item, text),
-          mark: <HeroLaneIcon lane={item} size={18} />,
-        })),
-      ]}
-      onChoose={(item) => void navigate(href({ lane: item }), { replace: true })}
-    >
-      <button type="button" className="tn-heroes-lane">
-        {lane && <HeroLaneIcon lane={lane} size={16} />}
-        {lane ? laneName(lane, text) : all}
-        <StreamIcon name="chevronRight" size={14} />
-      </button>
-    </ChoiceMenu>
-  )
-}
-
-/**
- * The order of the heroes behind one button that names the one in use, as the lane is chosen on a phone: a row of
- * order words would read as a row of tabs.
- */
-function OrderMenu({ orders, by, href }: { orders: HeroOrder[]; by: HeroOrder; href: Href }) {
-  const { text } = useStreamLocale()
-  const navigate = useNavigate()
-  const title = text("Xếp theo", "Order by")
-  return (
-    <ChoiceMenu
-      title={title}
-      align="start"
-      value={by}
-      choices={orders.map((order) => ({ key: order, name: text(...ORDER_WORDS[order].name) }))}
-      onChoose={(order) => void navigate(href({ by: order }), { replace: true })}
-    >
-      <button type="button" className="tn-heroes-order">
-        <span>{title}</span>
-        {text(...ORDER_WORDS[by].name)}
-        <StreamIcon name="chevronDown" size={14} />
-      </button>
-    </ChoiceMenu>
   )
 }

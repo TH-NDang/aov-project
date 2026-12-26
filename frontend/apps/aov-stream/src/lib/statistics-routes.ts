@@ -3,10 +3,10 @@ import type { FeedHero } from "./game-feed.ts"
 
 /**
  * The places of a competition's statistics: the overview, which the address leaves out, the list of every hero, the
- * heroes in tiers, every player in numbers, the teams, whose pages stand among them, the search of the games by their
- * draft, the games a link names, only to be read, and every player named the best of a game.
+ * heroes in tiers, every player in numbers, the teams, whose pages stand among them, every team in numbers, the search of
+ * the games by their draft, the games a link names, only to be read, and every player named the best of a game.
  */
-const STATS_PARTS = ["overview", "heroes", "tiers", "players", "teams", "games", "found", "mvps"] as const
+const STATS_PARTS = ["overview", "heroes", "tiers", "players", "teams", "clubs", "games", "found", "mvps"] as const
 export type StatsPart = (typeof STATS_PARTS)[number]
 
 /** What an address of the statistics opens: a part, or one hero or one team on a page of its own. */
@@ -24,6 +24,8 @@ export type StatsPlace = {
   player?: string | null
   /** The row of the player's page that opens with it, such as one hero's games. */
   row?: string | null
+  /** The player or the team that the one opened is set against. */
+  versus?: string | null
 }
 /** Games a hero was picked or banned in, or a team played; or every hero that stood beside a hero, or against it. */
 export type StatsList = "picks" | "bans" | "games" | "with" | "against"
@@ -36,6 +38,7 @@ export const STATS_KEYS: string[] = [
   "profile",
   "row",
   "club",
+  "beside",
   "list",
   "rel",
   "game",
@@ -61,6 +64,7 @@ export function statsPlace(params: URLSearchParams): StatsPlace {
     scope: params.get("in"),
     player: params.get("profile"),
     row: params.get("profile") ? params.get("row") : null,
+    versus: params.get("beside"),
   }
 }
 
@@ -85,7 +89,7 @@ export function inStatistics(address: string, competitionId: string) {
  */
 export function statsHref(
   competitionId: string,
-  { part, hero, team, list, game, scope, question, sort, player, row }: Target = {},
+  { part, hero, team, list, game, scope, question, sort, player, row, versus }: Target = {},
 ) {
   const params = new URLSearchParams({ tab: "stats" })
   const opened = question ? (part === "games" ? "games" : "found") : part
@@ -96,6 +100,7 @@ export function statsHref(
     if (row) params.set("row", row)
   }
   if (team && opened === "teams") params.set("club", team)
+  if (versus && (params.has("profile") || params.has("club"))) params.set("beside", versus)
   if (list && (hero || team)) params.set("list", list)
   if (game && params.has("club")) params.set("game", game)
   for (const [key, value] of question ? writeQuestion(question) : []) params.set(key, value)
@@ -106,13 +111,14 @@ export function statsHref(
 
 /**
  * What is open over the statistics, each in a panel of its own: every hero, the heroes in tiers, one hero, every player
- * in numbers, one team, the search of the games, the games a link names, every player named the best of a game or one
- * player.
+ * in numbers, one team, every team in numbers, the search of the games, the games a link names, every player named the
+ * best of a game or one player.
  */
-export type StatsPanel = "heroes" | "tiers" | "hero" | "players" | "team" | "games" | "found" | "mvps" | "player"
+export type StatsPanel =
+  "heroes" | "tiers" | "hero" | "players" | "team" | "clubs" | "games" | "found" | "mvps" | "player"
 
 /** The panels an address opens by their name alone. */
-const PANELS = ["heroes", "tiers", "players", "games", "found", "mvps"] as const
+const PANELS = ["heroes", "tiers", "players", "clubs", "games", "found", "mvps"] as const
 
 export function statsPanel(params: URLSearchParams): StatsPanel | null {
   if (params.get("tab") !== "stats") return null
@@ -136,6 +142,7 @@ export function statsBehind(competitionId: string, params: URLSearchParams) {
       "profile",
       "row",
       "club",
+      "beside",
       "list",
       "game",
       "rel",

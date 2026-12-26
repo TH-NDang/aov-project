@@ -1,0 +1,98 @@
+/*
+ * Figures of one player or team as a shape, in the page's ink; one it is set against lies over it in the accent, dashed,
+ * so the two are told apart without the colour. The rim, the spokes and the ring of the middle stay behind them.
+ */
+.radar {
+  display: block;
+  max-width: none;
+  overflow: visible;
+}
+.radar-rim {
+  fill: color-mix(in srgb, var(--hub-text) 3%, transparent);
+  stroke: color-mix(in srgb, var(--hub-text) 22%, transparent);
+}
+.radar-spoke {
+  stroke: color-mix(in srgb, var(--hub-text) 10%, transparent);
+}
+.radar-middle {
+  fill: none;
+  stroke: var(--hub-muted);
+  stroke-dasharray: 2 4;
+}
+.radar-shape > polygon {
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.radar-shape[data-kind="own"] > polygon {
+  fill: color-mix(in srgb, var(--hub-text) 16%, transparent);
+  stroke: var(--hub-text);
+}
+.radar-shape[data-kind="other"] > polygon {
+  fill: none;
+  stroke: var(--hub-accent);
+  stroke-dasharray: 6 4;
+}
+.radar-shape > circle {
+  stroke: var(--hub-surface);
+  stroke-width: 2;
+}
+.radar-shape[data-kind="own"] > circle {
+  fill: var(--hub-text);
+}
+.radar-shape[data-kind="other"] > circle {
+  fill: var(--hub-accent);
+}
+/* An axis answers the pointer along its outer half, though only its name shows. */
+.radar-axis {
+  cursor: help;
+}
+.radar-axis > line {
+  stroke: transparent;
+  stroke-linecap: round;
+  stroke-width: 24;
+}
+.radar-axis > text {
+  fill: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+.radar-axis[data-quiet] > text {
+  fill: var(--hub-muted);
+  font-weight: 500;
+}
+.radar-axis:hover > text {
+  fill: var(--hub-text);
+}
+.radar-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  list-style: none;
+}
+.radar-key > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.radar-key > li::before {
+  width: 18px;
+  border-top: 2px solid var(--hub-text);
+  content: "";
+}
+.radar-key > li[data-kind="other"]::before {
+  border-top: 2px dashed var(--hub-accent);
+}
+.radar-key > li[data-kind="middle"] {
+  color: var(--hub-muted);
+  font-weight: 500;
+}
+.radar-key > li[data-kind="middle"]::before {
+  border-top: 2px dotted var(--hub-muted);
+}

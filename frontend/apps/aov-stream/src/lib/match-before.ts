@@ -1,6 +1,6 @@
 import { playedOrder } from "@aov/community-contracts/match-honours"
 import { matchWinner } from "./competition-model.ts"
-import type { CompetitionMatch } from "./match-model.ts"
+import { matchSeriesId, type CompetitionMatch } from "./match-model.ts"
 import { meetings, teamForm, teamRecord, type FormMark, type TeamRecord } from "./standings-model.ts"
 
 const startOf = ({ match }: CompetitionMatch) => {
@@ -55,4 +55,10 @@ export function meetingsBefore(before: CompetitionMatch[], one: string, other: s
     const first = (entry.result?.teamAId || entry.match.a.teamId) === one ? "a" : "b"
     return { entry, won: winner === first }
   })
+}
+
+/** The games of a competition that were played in the given matches. */
+export function gamesOf<Game extends { seriesId: string }>(games: Game[], entries: CompetitionMatch[]): Game[] {
+  const series = new Set(entries.map(matchSeriesId))
+  return games.filter((game) => series.has(game.seriesId))
 }

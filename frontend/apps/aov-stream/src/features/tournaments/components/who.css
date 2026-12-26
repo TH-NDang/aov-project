@@ -1,0 +1,50 @@
+/* A player or a team in a list: the logo, the name and a short line under it. */
+.tn-who {
+  --stream-image-size: 32px;
+  --stream-image-radius: var(--aov-radius-control);
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+.tn-who > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.tn-who strong {
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-who small {
+  overflow: hidden;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-who-marks {
+  display: none;
+}
+@media (max-width: 899.98px) {
+  .tn-who {
+    --stream-image-size: 28px;
+    gap: 6px;
+  }
+  .tn-who strong {
+    font-size: 14px;
+  }
+  .tn-who-words {
+    display: none;
+  }
+  .tn-who-marks {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+}

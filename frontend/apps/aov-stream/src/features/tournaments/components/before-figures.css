@@ -1,0 +1,126 @@
+/*
+ * What two teams did before a match, set against the whole field: their shapes on one chart in the middle, the figures
+ * of each on its own side. A phone has the chart first, then the figures with their names in the middle.
+ */
+.tn-figures {
+  grid-column: 1 / -1;
+  padding: 8px 20px 16px;
+}
+.tn-figures[data-form="sides"] {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) auto minmax(0, 300px);
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+.tn-figures-room {
+  grid-column: 1 / -1;
+  height: 330px;
+  margin: 12px 20px;
+}
+.tn-figures-chart {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.tn-figures[data-form="sides"] > .tn-figures-chart {
+  grid-row: 1;
+  grid-column: 2;
+}
+.tn-figures-side {
+  margin: 0;
+}
+.tn-figures-side[data-slot="a"] {
+  grid-column: 1;
+}
+.tn-figures-side[data-slot="b"] {
+  grid-column: 3;
+}
+.tn-figures-side > div {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.tn-figures-side[data-slot="b"] > div {
+  flex-direction: row-reverse;
+}
+.tn-figures-side > div + div {
+  border-top: 1px solid var(--hub-border);
+}
+.tn-figures-side dt {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-figures-side dd {
+  margin: 0;
+}
+.tn-figures-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+/* The figure stands next to the chart, its place on the far side of it. */
+.tn-figures-value > strong {
+  min-width: 3.4em;
+  color: var(--hub-text-soft);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-figures-value[data-slot="a"] {
+  flex-direction: row-reverse;
+}
+.tn-figures-value[data-slot="a"] > strong {
+  text-align: right;
+}
+.tn-figures-value[data-ahead] > strong {
+  color: var(--hub-text);
+  font-weight: 700;
+}
+.tn-figures-value > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tn-figures-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(84px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+}
+.tn-figures-row + .tn-figures-row {
+  border-top: 1px solid var(--hub-border);
+}
+.tn-figures-row > span[aria-hidden] {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+@media (max-width: 899.98px) {
+  .tn-figures {
+    padding: 6px 12px 10px;
+  }
+  .tn-figures-chart {
+    margin-bottom: 8px;
+  }
+  .tn-figures-value {
+    display: grid;
+    justify-items: start;
+    gap: 0;
+  }
+  .tn-figures-value[data-slot="a"] {
+    justify-items: end;
+  }
+  .tn-figures-value > strong {
+    min-width: 0;
+    font-size: 15px;
+    line-height: 20px;
+  }
+}

@@ -48,6 +48,7 @@ function panelAt(data: StatsData, address: string | null, text: (vi: string, en:
   if (panel === "player") return namesOf(data.view, text).player(params.get("profile")!)
   if (panel === "team") return namesOf(data.view, text).team(params.get("club")!)
   if (panel === "players") return text("Tuyển thủ", "Players")
+  if (panel === "clubs") return text("Các đội", "Teams")
   if (panel === "mvps") return "MVP"
   if (panel === "found") return text("Các ván", "Games")
   return panel === "games" ? text("Tìm ván", "Find games") : null

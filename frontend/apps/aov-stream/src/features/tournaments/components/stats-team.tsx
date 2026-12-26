@@ -11,6 +11,7 @@ import { statsHref, type StatsList, type StatsPlace } from "../../../lib/statist
 import { teamRecords, type TeamRecord } from "../../../lib/team-draft-model"
 import { useGameOrder } from "../../../lib/use-game-order"
 import { ClubBans } from "./club-bans"
+import { ClubField } from "./club-field"
 import { ClubGames } from "./club-games"
 import { ClubHead } from "./club-head"
 import { ClubPicks } from "./club-picks"
@@ -22,11 +23,12 @@ import { StatsWhole } from "./stats-whole"
 import "./stats-team.css"
 
 /** What the games of a team add up to. A part nothing is recorded for is left out. */
-function Analysis({ data, record }: { data: StatsData; record: TeamRecord }) {
+function Analysis({ data, record, versus }: { data: StatsData; record: TeamRecord; versus: string | null }) {
   const { text } = useStreamLocale()
   const heroes = record.games.some(({ side }) => side.picks.length > 0)
   return (
     <div className="tn-club-analysis">
+      <ClubField data={data} teamId={record.teamId} versus={versus} />
       {!heroes && (
         <p className="tn-quiet">
           {text("Chưa ghi tướng của các ván này.", "The heroes of these games are not recorded yet.")}
@@ -65,8 +67,8 @@ export function useTeamSteps(data: StatsData, record: TeamRecord | null, place: 
 }
 
 /**
- * One team in the games counted, in its panel over the statistics: its season on a stage, then what it picks and bans
- * and how it won and lost; or the list of its games, which the button under its head opens.
+ * One team in the games counted, in its panel over the statistics: its season on a stage, then how it stands among the
+ * teams, what it picks and bans and how it won and lost; or the list of its games, which the button under its head opens.
  */
 export function StatsTeam({ data, record, place }: { data: StatsData; record: TeamRecord; place: StatsPlace }) {
   const { text, languageTag } = useStreamLocale()
@@ -97,7 +99,7 @@ export function StatsTeam({ data, record, place }: { data: StatsData; record: Te
                 {text(`Xem ${games} của ${names.team(teamId)}`, `See the ${games} of ${names.team(teamId)}`)}
                 <StreamIcon name="chevronRight" size={16} />
               </Link>
-              <Analysis data={data} record={record} />
+              <Analysis data={data} record={record} versus={place.versus ?? null} />
             </>
           )}
         </>

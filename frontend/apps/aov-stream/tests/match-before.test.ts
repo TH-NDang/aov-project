@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { matchesBefore, meetingsBefore, sideBefore } from "../src/lib/match-before.ts"
+import { gamesOf, matchesBefore, meetingsBefore, sideBefore } from "../src/lib/match-before.ts"
 import type { CompetitionMatch } from "../src/lib/match-model.ts"
 import { competition, matchesOf, on, stage, type TestMatch } from "./fixtures/competition.ts"
 
@@ -76,4 +76,14 @@ test("meetings before say whether the first team won each", () => {
     ],
   )
   assert.deepEqual(meetingsBefore(matchesBefore(match("today"), entries), "a", "c").length, 2)
+})
+
+test("the games before a match are those of the matches before it", () => {
+  const recorded = entries.map((entry) => ({ ...entry, match: { ...entry.match, seriesId: `s-${entry.match.key}` } }))
+  const before = matchesBefore(
+    recorded.find((entry) => entry.match.key === "r3")!,
+    recorded,
+  )
+  const games = recorded.map(({ match: { seriesId } }) => ({ seriesId }))
+  assert.deepEqual(gamesOf(games, before), [{ seriesId: "s-r1" }, { seriesId: "s-r2" }])
 })

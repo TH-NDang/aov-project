@@ -11,6 +11,7 @@ import { GameTallyLegend } from "./game-marks"
 import { StatsGroup } from "./stats-group"
 import type { StatsData } from "./stats-data"
 import { STATS_PLACES } from "./stats-summary"
+import { TeamLeaders } from "./stats-team-leaders"
 import "./stats-teams.css"
 
 /** Teams a phone shows before the button that brings the rest: each stands about as tall as a third of its screen. */
@@ -18,8 +19,8 @@ const PHONE_SHOWN = 5
 
 /**
  * Every team of the games counted, in the order the competition left them, with the place each holds where the
- * competition has settled it and its games won and lost stage by stage, one bar a stage. Below it those named the best of a
- * game most often. On a phone, where each team takes several lines, the first ones show until the reader asks for all.
+ * competition has settled it and its games won and lost stage by stage, one bar a stage; then the teams that lead in the
+ * end-of-game numbers. On a phone, where each team takes several lines, the first ones show until the reader asks for all.
  */
 export function StatsTeams({ data }: { data: StatsData }) {
   const { text } = useStreamLocale()
@@ -74,6 +75,7 @@ export function StatsTeams({ data }: { data: StatsData }) {
           more={text(`Xem thêm ${fold.rest} đội`, `Show ${fold.rest} more ${fold.rest === 1 ? "team" : "teams"}`)}
         />
       </div>
+      <TeamLeaders data={data} records={records} />
     </StatsGroup>
   )
 }
