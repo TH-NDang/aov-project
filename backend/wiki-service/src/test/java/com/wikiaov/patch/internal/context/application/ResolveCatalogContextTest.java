@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.wikiaov.patch.GameplayContext;
+import com.wikiaov.patch.PatchVariantReference;
 import com.wikiaov.patch.internal.application.PatchErrorCode;
 import com.wikiaov.patch.internal.authoring.persistence.PatchVariantRepository;
 import com.wikiaov.patch.internal.authoring.persistence.entity.GamePatch;
@@ -24,7 +25,10 @@ import com.wikiaov.patch.internal.ruleset.persistence.RegionRepository;
 import com.wikiaov.patch.internal.ruleset.persistence.entity.Region;
 import com.wikiaov.patch.internal.season.persistence.RankedSeasonRepository;
 import com.wikiaov.platform.ApiException;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageRequest;
 
 class ResolveCatalogContextTest {
+    private final Instant now = Instant.parse("2026-10-26T00:00:00Z");
     private final GameplayContextRepository repository = mock(GameplayContextRepository.class);
     private final RegionRepository regions = mock(RegionRepository.class);
     private final PatchVariantRepository variants = mock(PatchVariantRepository.class);
@@ -40,8 +45,7 @@ class ResolveCatalogContextTest {
     private final GameplayRulesetRepository rulesets = mock(GameplayRulesetRepository.class);
     private final TestServerVariants testServer = mock(TestServerVariants.class);
     private final ResolveGameplayContext resolver = new ResolveGameplayContext(repository, regions, variants, seasons,
-            rulesets, testServer);
-    private final Instant now = Instant.parse("2026-10-26T00:00:00Z");
+            rulesets, testServer, Clock.fixed(now, ZoneOffset.UTC));
     private final GameplayContext current = new GameplayContext(UUID.randomUUID(), "VN", UUID.randomUUID(),
             "aov-standard", UUID.randomUUID(), "2026-10-15", UUID.randomUUID(), 3, now.minusSeconds(60));
 
@@ -114,9 +118,28 @@ class ResolveCatalogContextTest {
         assertThat(result.patchId()).isEqualTo(next.patch().getId());
         assertThat(result.patchCode()).isEqualTo("next-test");
         assertThat(result.rulesetId()).isEqualTo(current.rulesetId());
-        assertThat(result.rulesetOrdinal()).isEqualTo(4);
+        assertThat(result.rulesetOrdinal()).isEqualTo(next.variant().readingOrdinal(now));
         assertThat(result.effectiveAt()).isNull();
         assertThat(resolver.resolveCatalog("VN", now, season, next.variant().getId())).isEqualTo(result);
+    }
+
+    @Test
+    void otherModulesReadATestBuildAfterThePatchesThatAreOutWhateverItsStoredPlace() {
+        var build = onTestServer("next-test", 4, null).variant();
+        build.setRulesetId(current.rulesetId());
+        var hotfix = new PatchVariant();
+        hotfix.setId(UUID.randomUUID());
+        hotfix.setRulesetId(current.rulesetId());
+        hotfix.setRulesetOrdinal(5);
+        when(variants.findById(build.getId())).thenReturn(Optional.of(build));
+        when(variants.findByRulesetId(current.rulesetId())).thenReturn(List.of(build, hotfix));
+
+        assertThat(resolver.variant(build.getId()).rulesetOrdinal()).isGreaterThan(5);
+        assertThat(resolver.rulesetVariants(current.rulesetId())).extracting(PatchVariantReference::rulesetOrdinal)
+                .containsExactly(resolver.variant(build.getId()).rulesetOrdinal(), 5L);
+
+        build.setOutAt(now);
+        assertThat(resolver.variant(build.getId()).rulesetOrdinal()).isEqualTo(4);
     }
 
     @Test
@@ -144,6 +167,7 @@ class ResolveCatalogContextTest {
         variant.setPatchId(patch.getId());
         variant.setSeasonId(season);
         variant.setRulesetOrdinal(ordinal);
+        variant.setTestOpenedOn(LocalDate.of(2026, 10, 20));
         return new TestServerVariant(patch, variant);
     }
 

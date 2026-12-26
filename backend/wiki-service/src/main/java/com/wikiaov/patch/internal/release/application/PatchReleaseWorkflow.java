@@ -60,7 +60,7 @@ public class PatchReleaseWorkflow {
         var variant = releases.lockAndReadVariant(variantId);
         requirePublished(variant, "Publish the variant before scheduling a release.");
         if (input.effectiveAt() != null) {
-            requireConsistentTimeline(input.regionId(), variantId, variant, input.effectiveAt());
+            requireConsistentTimeline(input.regionId(), variantId, input.effectiveAt());
         }
 
         var release = createRelease(variantId, input, seasonId);
@@ -86,7 +86,7 @@ public class PatchReleaseWorkflow {
         var appliedAt = activationInstant(release, region, now,
                 seasons.scheduleStart(release.getSeasonId(), target.regionId()).orElse(null));
         seasons.requireRelease(release.getSeasonId(), target.regionId(), appliedAt);
-        requireConsistentTimeline(target.regionId(), target.variantId(), variant, appliedAt);
+        requireConsistentTimeline(target.regionId(), target.variantId(), appliedAt);
 
         markApplied(release, appliedAt);
         record("PATCH_RELEASE_CONFIRMED", releaseId);
@@ -135,7 +135,7 @@ public class PatchReleaseWorkflow {
 
             if (row.effectiveAt() != null) {
                 seasons.requireRelease(seasonId, row.regionId(), row.effectiveAt());
-                requireConsistentTimeline(row.regionId(), variantId, variant, row.effectiveAt());
+                requireConsistentTimeline(row.regionId(), variantId, row.effectiveAt());
             } else {
                 seasons.requireReleaseDate(seasonId, row.regionId(), row.effectiveOn());
             }
@@ -203,8 +203,8 @@ public class PatchReleaseWorkflow {
         }
     }
 
-    private void requireConsistentTimeline(UUID regionId, UUID variantId, VariantSnapshot variant,
-            Instant effectiveAt) {
+    private void requireConsistentTimeline(UUID regionId, UUID variantId, Instant effectiveAt) {
+        var variant = releases.placeAmongTestBuilds(regionId, variantId, effectiveAt, clock.instant());
         if (!releases.regionUsesRulesetAt(regionId, variant.rulesetId(), effectiveAt)) {
             throw invalid("The region does not use this ruleset at the release time.");
         }

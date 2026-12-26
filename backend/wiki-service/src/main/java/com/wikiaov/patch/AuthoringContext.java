@@ -15,4 +15,8 @@ public record AuthoringContext(
         long rulesetOrdinal,
         Instant effectiveAt
 ) {
+    public AuthoringContext withRulesetOrdinal(long ordinal) {
+        return new AuthoringContext(contextId, regionId, regionCode, seasonId, seasonName, rulesetId, patchVariantId,
+                patchCode, ordinal, effectiveAt);
+    }
 }

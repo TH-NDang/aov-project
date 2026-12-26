@@ -47,8 +47,8 @@ public interface GameplayContexts {
     List<PatchVariantTitle> variantTitles();
 
     /**
-     * Where a variant stands in its ruleset; later patches have higher numbers and an observation without a patch is
-     * 0. The four warehouse catalogs order their revisions with it (ADR-031).
+     * Where a variant stands in its ruleset; later patches have higher numbers, a test build that is not out has the
+     * highest (ADR-091), and an observation without a patch is 0. The four warehouse catalogs order their revisions with it (ADR-031).
      */
     static long rulesetOrdinal(GameplayContexts contexts, @Nullable UUID variantId) {
         return variantId == null ? 0 : contexts.variant(variantId).rulesetOrdinal();

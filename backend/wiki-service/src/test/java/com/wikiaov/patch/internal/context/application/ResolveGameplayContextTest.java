@@ -16,7 +16,9 @@ import com.wikiaov.patch.internal.ruleset.persistence.RegionRepository;
 import com.wikiaov.patch.internal.ruleset.persistence.entity.Region;
 import com.wikiaov.patch.internal.season.persistence.RankedSeasonRepository;
 import com.wikiaov.platform.ApiException;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,12 +26,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageRequest;
 
 class ResolveGameplayContextTest {
+    private final Instant now = Instant.parse("2026-11-18T00:00:00Z");
     private final GameplayContextRepository repository = mock(GameplayContextRepository.class);
     private final RegionRepository regions = mock(RegionRepository.class);
     private final ResolveGameplayContext resolver = new ResolveGameplayContext(repository, regions,
             mock(PatchVariantRepository.class), mock(RankedSeasonRepository.class),
-            mock(GameplayRulesetRepository.class), mock(TestServerVariants.class));
-    private final Instant now = Instant.parse("2026-11-18T00:00:00Z");
+            mock(GameplayRulesetRepository.class), mock(TestServerVariants.class), Clock.fixed(now, ZoneOffset.UTC));
 
     @Test
     void findsNothingForAnOpenRegionWithoutAVerifiedContextWhileResolveRejectsIt() {

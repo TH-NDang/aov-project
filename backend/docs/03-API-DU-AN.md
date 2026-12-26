@@ -531,6 +531,8 @@ Chọn mùa không bắt buộc chọn patch: backend lấy patch công bố cu�
 Nếu gửi cả hai, patch phải thuộc mùa; patch ngoài ruleset/thị trường, chưa công bố hoặc ở tương lai bị từ chối.
 Ngoại lệ (21/12/2026, ADR-052): `patchVariantId` của một bản đang ở máy chủ thử nghiệm (mục 11.2) được nhận khi gọi đích
 danh; `context` trả về mang patch và variant của bản đó, `effectiveAt` là null. Chỉ gửi `seasonId` thì không ra bản này.
+Bản thử nghiệm chưa ra mắt luôn đứng sau mọi bản đã ra (ADR-091), nên một bản chính thức ghi sau nó không kế thừa số liệu
+của nó.
 Bản ghi không thay đổi được kế thừa đến ordinal đã chọn, không chỉ trả các mục thay đổi trong patch.
 
 Ở mốc lịch sử, tướng chưa có revision đã xuất bản ở hoặc trước mốc được đọc từ quan sát sau: revision đã xuất bản
@@ -3552,7 +3554,10 @@ change set, sai trả 422 `HERO_INVALID_CONTENT`; change set không tồn tại 
 - `PUT /admin/patch-variants/{id}/test-server` (10/12/2026, ADR-052): quyền `patch:publish`, body `{ openedOn: "yyyy-mm-dd" | null }`.
   Đặt, đổi hoặc bỏ ngày máy chủ thử nghiệm mở variant; trả 204, variant không có trả 404. Ghi nhật ký
   `PATCH_VARIANT_TEST_SERVER_SET` hoặc `PATCH_VARIANT_TEST_SERVER_CLEARED`; gửi lại cùng ngày không ghi gì.
-  `GET /admin/publication-overview` trả `testOpenedOn` trong mỗi variant.
+  Bỏ ngày của bản chưa ra mắt khi đã có bản ghi sau nó ra mắt trả 422 `PATCH_TEST_DAY_IN_USE` (ADR-091): bỏ ngày thì số
+  thử nghiệm sẽ thành số của bản đó. Đổi sang ngày khác vẫn được.
+  `GET /admin/publication-overview` trả `testOpenedOn` trong mỗi variant; `rulesetOrdinal` ở đây là chỗ đứng khi đọc, nên
+  bản thử nghiệm chưa ra mắt có số lớn nhất.
 - Publication overview bổ sung `dataReviewState`, `dataReviewVersion`, `dataReviewedAt` trên variant. Trạng thái này tách khỏi trạng thái xuất bản và trạng thái đang áp dụng của thị trường.
 
 

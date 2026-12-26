@@ -1,10 +1,10 @@
 package com.wikiaov.patch.internal.authoring.persistence;
 
-import com.wikiaov.patch.PatchVariantReference;
 import com.wikiaov.patch.PatchVariantTitle;
 import com.wikiaov.patch.internal.authoring.persistence.entity.PatchVariant;
 import com.wikiaov.patch.internal.domain.PatchVariantStatus;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -13,9 +13,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 public interface PatchVariantRepository extends JpaRepository<PatchVariant, UUID> {
-    @Query("select new com.wikiaov.patch.PatchVariantReference(v.id,v.patchId,v.rulesetId,v.seasonId,"
-            + "v.rulesetOrdinal,v.status=com.wikiaov.patch.internal.domain.PatchVariantStatus.PUBLISHED) from PatchVariant v where v.rulesetId=:rulesetId")
-    List<PatchVariantReference> referencesByRuleset(UUID rulesetId);
+    List<PatchVariant> findByRulesetId(UUID rulesetId);
 
     @Query("select p.code from PatchVariant v join GamePatch p on p.id=v.patchId where v.id=:variantId")
     Optional<String> patchCode(UUID variantId);
@@ -50,6 +48,17 @@ public interface PatchVariantRepository extends JpaRepository<PatchVariant, UUID
             + "from PatchVariant v where v.id=:id")
     Optional<Snapshot> snapshotById(UUID id);
 
+    /** Whether a patch placed after {@code ordinal} is already out in an open market. */
+    @Query("select count(v)>0 from PatchVariant v "
+            + "where v.rulesetId=:rulesetId and v.rulesetOrdinal>:ordinal and v.outAt<=:at")
+    boolean laterPatchOut(UUID rulesetId, long ordinal, Instant at);
+
+    /** The place of the first test build of the season, after {@code after}, that no open market has at {@code at}. */
+    @Query("select min(v.rulesetOrdinal) from PatchVariant v where v.rulesetId=:rulesetId and v.id<>:variantId "
+            + "and v.seasonId=:seasonId and v.rulesetOrdinal>:after and v.testOpenedOn is not null "
+            + "and (v.outAt is null or v.outAt>:at)")
+    Optional<Long> firstTestBuildNotOut(UUID rulesetId, UUID variantId, UUID seasonId, long after, Instant at);
+
     interface Snapshot {
         UUID getRulesetId();
 
@@ -65,5 +74,12 @@ public interface PatchVariantRepository extends JpaRepository<PatchVariant, UUID
             // Descending flushes avoid transient collisions with the unique ruleset ordinal.
             flush();
         }
+    }
+
+    /** Puts a variant at {@code ordinal}; the patches from there on move one place back. */
+    default void move(PatchVariant variant, long ordinal) {
+        makeOrdinalSpace(variant.getRulesetId(), ordinal);
+        variant.setRulesetOrdinal(ordinal);
+        flush();
     }
 }

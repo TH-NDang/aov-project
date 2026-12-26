@@ -76,10 +76,11 @@ class PatchPublicationOverview {
                         (first, ignored) -> first));
     }
 
-    List<VariantView> variants(Timeline timeline) {
+    /** Newest first; a test build that is not out leads its ruleset, as readers of the catalog place it (ADR-091). */
+    List<VariantView> variants(Timeline timeline, Instant now) {
         return timeline.variants().stream()
-                .sorted(Comparator.comparingLong(PatchVariant::getRulesetOrdinal).reversed())
-                .map(variant -> variantView(variant, timeline)).toList();
+                .sorted(Comparator.<PatchVariant>comparingLong(variant -> variant.readingOrdinal(now)).reversed())
+                .map(variant -> variantView(variant, timeline, now)).toList();
     }
 
     List<ReleaseView> releases(Timeline timeline, Set<UUID> currentReleaseIds, Instant now) {
@@ -87,12 +88,12 @@ class PatchPublicationOverview {
                 .map(release -> releaseView(release, timeline, currentReleaseIds, now)).toList();
     }
 
-    private static VariantView variantView(PatchVariant variant, Timeline timeline) {
+    private static VariantView variantView(PatchVariant variant, Timeline timeline, Instant now) {
         var review = timeline.reviewsById().get(variant.getId());
         return new VariantView(variant.getId(), variant.getPatchId(),
                 timeline.patchesById().get(variant.getPatchId()).getCode(),
                 timeline.titlesByPatch().get(variant.getPatchId()), variant.getRulesetId(),
-                variant.getRulesetOrdinal(), variant.getSeasonId(), variant.getStatus(),
+                variant.readingOrdinal(now), variant.getSeasonId(), variant.getStatus(),
                 review == null ? PatchDataReviewState.IN_PROGRESS : review.getState(),
                 review == null ? 0L : review.getVersion(),
                 review == null ? null : review.getCompletedAt(), variant.getTestOpenedOn());

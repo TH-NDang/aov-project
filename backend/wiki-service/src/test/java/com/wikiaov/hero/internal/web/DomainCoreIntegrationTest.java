@@ -1474,6 +1474,89 @@ class DomainCoreIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void anOfficialPatchAfterATestBuildOfItsSeasonDoesNotTakeTheValuesOfTheBuild() throws Exception {
+        var baseline = create();
+        UUID hero = uuid(baseline, "heroId"), played = uuid(baseline, "id");
+        baseline = complete(hero, played, baseline);
+        send(post(path(hero, played) + "/publish"), Map.of("expectedVersion", number(baseline, "version")), 200);
+        UUID build = seasonPatch(seasonId(), "test-build");
+        send(put(ROOT + "/admin/patch-variants/" + build + "/test-server"), Map.of("openedOn", "2026-10-14"), 204);
+        UUID tried = heroRevision(hero, played, build, 3600);
+        UUID hotfix = seasonPatch(seasonId(), "hotfix");
+        String detail = ROOT + "/heroes/" + hero, onBuild = "?patchVariantId=" + build;
+
+        send(post(ROOT + "/admin/heroes/" + hero + "/drafts"), Map.of("rulesetId", ruleset, "sourceRevisionId", tried,
+                "cause", "GAME_PATCH", "effectiveFromPatchVariantId", hotfix), 422);
+        release(hotfix, VN, "2026-10-16T00:00:00Z", 201);
+        clock.set(Instant.parse("2026-10-16T00:00:01Z"));
+
+        var official = read(detail);
+        assertThat(official.path("context").path("patch").path("code").asString()).isEqualTo("hotfix");
+        assertThat(official.path("revisionId").asString()).isEqualTo(played.toString());
+        assertThat(read(detail + onBuild).path("revisionId").asString()).isEqualTo(tried.toString());
+        assertThat(read(ROOT + "/patches/test-server").path("items").get(0).path("variantId").asString())
+                .isEqualTo(build.toString());
+        assertThat(read(ROOT + "/catalog-context").toString()).contains(hotfix.toString())
+                .doesNotContain(build.toString());
+
+        release(build, VN, "2026-10-20T00:00:00Z", 201);
+        clock.set(Instant.parse("2026-10-20T00:00:01Z"));
+        assertThat(read(detail).path("context").path("patch").path("code").asString()).isEqualTo("test-build");
+        assertThat(read(detail).path("revisionId").asString()).isEqualTo(tried.toString());
+        assertThat(read(ROOT + "/patches/test-server").path("items").isEmpty()).isTrue();
+        assertThat(read(ROOT + "/heroes/" + hero + "?patchVariantId=" + hotfix).path("revisionId").asString())
+                .isEqualTo(played.toString());
+    }
+
+    @Test
+    void anOfficialPatchOfTheSameSeasonComesOutAheadOfAScheduledTestBuild() throws Exception {
+        seedImportSeason();
+        UUID build = seasonPatch(seasonId(), "test-build");
+        send(put(ROOT + "/admin/patch-variants/" + build + "/test-server"), Map.of("openedOn", "2026-10-14"), 204);
+        release(build, VN, "2026-10-20T00:00:00Z", 201);
+        UUID hotfix = seasonPatch(seasonId(), "hotfix");
+
+        release(hotfix, VN, "2026-10-16T00:00:00Z", 201);
+
+        assertThat(ordinal(hotfix)).isLessThan(ordinal(build));
+        assertThat(ordinal(variant)).isLessThan(ordinal(hotfix));
+    }
+
+    @Test
+    void theTestDayOfABuildStaysOnceALaterPatchIsOut() throws Exception {
+        seedImportSeason();
+        UUID build = seasonPatch(seasonId(), "test-build");
+        String testServer = ROOT + "/admin/patch-variants/" + build + "/test-server";
+        var cleared = new HashMap<String, Object>();
+        cleared.put("openedOn", null);
+        send(put(testServer), Map.of("openedOn", "2026-10-14"), 204);
+        send(put(testServer), cleared, 204);
+        send(put(testServer), Map.of("openedOn", "2026-10-14"), 204);
+        release(seasonPatch(seasonId(), "hotfix"), VN, "2026-10-16T00:00:00Z", 201);
+        clock.set(Instant.parse("2026-10-16T00:00:01Z"));
+
+        jdbc.sql("UPDATE patch.patch_variant SET ruleset_ordinal=90 WHERE variant_code='hotfix'").update();
+        assertThat(send(put(testServer), cleared, 422)).containsEntry("code", "PATCH_TEST_DAY_IN_USE");
+        send(put(testServer), Map.of("openedOn", "2026-10-13"), 204);
+    }
+
+    /** The hero's revision for {@code patchVariant}, forked from {@code source} with another HP, published. */
+    private UUID heroRevision(UUID hero, UUID source, UUID patchVariant, int hp) throws Exception {
+        var fork = send(post(ROOT + "/admin/heroes/" + hero + "/drafts"), Map.of("rulesetId", ruleset,
+                "sourceRevisionId", source, "cause", "GAME_PATCH", "effectiveFromPatchVariantId", patchVariant), 201);
+        UUID id = uuid(fork, "id");
+        fork = send(put(path(hero, id) + "/combat-stats"), Map.of("expectedDraftVersion", number(fork, "version"),
+                "values", List.of(Map.of("statKey", "HP", "baseValue", hp, "unit", "POINT"))), 200);
+        send(post(path(hero, id) + "/publish"), Map.of("expectedVersion", number(fork, "version")), 200);
+        return id;
+    }
+
+    private long ordinal(UUID patchVariant) {
+        return jdbc.sql("SELECT ruleset_ordinal FROM patch.patch_variant WHERE id=?").param(patchVariant)
+                .query(Long.class).single();
+    }
+
     private Map<String, Object> notes(UUID hero, List<Map<String, Object>> changes) {
         return Map.of("heroId", hero, "sourceKind", "PATCH_NOTES",
                 "summaryTranslations", List.of(Map.of("locale", "vi-VN", "summary", "Theo ghi chú cập nhật")),

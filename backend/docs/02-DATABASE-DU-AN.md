@@ -1272,6 +1272,10 @@ V107 (10/12/2026, ADR-052) thêm `test_opened_on DATE NULL`: ngày máy chủ th
 không lên máy chủ thử nghiệm. Từ ngày đó (theo múi giờ của thị trường) tới khi thị trường lên bản, Wiki hiện variant ở
 trang Máy chủ thử nghiệm, kể cả khi variant còn `DRAFT`.
 
+Từ 26/12/2026 (ADR-091), `ruleset_ordinal` của variant có `test_opened_on` mà chưa thị trường đang mở nào có chỉ là chỗ
+ghi: khi đọc và khi viết, nó đứng sau mọi variant khác của ruleset. Lúc một bản có lịch phát hành, backend tự đổi chỗ ghi
+của nó so với các bản thử nghiệm chưa ra trong cùng mùa cho đúng thứ tự ra mắt.
+
 ---
 
 ### Ghi chú bổ sung của variant
@@ -1878,7 +1882,7 @@ Cross-module MediaAsset references trong diagram là logical references dù data
 
 V010 bổ sung DATA_BASELINE vào constraint cause của hero_revision. Không đổi hoặc suy đoán mốc cho dữ liệu legacy. Không sửa migration cũ. DATA_BASELINE tạo qua luồng mới luôn có effective_from_patch_variant_id; section chưa biết chỉ nằm trong draft, publication vẫn giữ validation đầy đủ.
 
-ruleset_ordinal là thứ tự so sánh, không phải ID hay tên mùa. Chèn trước một variant dịch các ordinal từ vị trí đó theo thứ tự giảm dần trong cùng transaction khóa ruleset để giữ unique constraint. Các FK vẫn dùng UUID, không thay đổi liên kết revision/release. Thứ tự tương đối của các variant đã tồn tại không đổi.
+ruleset_ordinal là thứ tự so sánh, không phải ID hay tên mùa. Chèn trước một variant dịch các ordinal từ vị trí đó theo thứ tự giảm dần trong cùng transaction khóa ruleset để giữ unique constraint. Các FK vẫn dùng UUID, không thay đổi liên kết revision/release. Thứ tự tương đối của các variant đã tồn tại không đổi, trừ chỗ của bản thử nghiệm chưa ra mắt (ADR-091).
 
 
 ### Bảng `hero.import_job`

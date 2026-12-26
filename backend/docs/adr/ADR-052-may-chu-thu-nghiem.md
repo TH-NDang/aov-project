@@ -20,7 +20,7 @@ cách nói "bản này đang ở máy chủ thử nghiệm từ ngày X" và m�
   ghi chú, video `PATCH`); khi bản ra mắt thì những gì đã ghi chính là thay đổi chính thức, sửa tại chỗ nếu khác lúc thử
   nghiệm (như quyết định sửa đè của ADR-016).
 - **Bản nào hiện trên trang**: variant có `test_opened_on` không sau hôm nay (theo múi giờ của thị trường), thuộc ruleset
-  đang áp dụng ở thị trường, `ruleset_ordinal` lớn hơn variant đang áp dụng, patch không `ARCHIVED`. Variant có thể
+  đang áp dụng ở thị trường, đứng sau variant đang áp dụng (bản chưa ra mắt luôn đứng sau, ADR-091), patch không `ARCHIVED`. Variant có thể
   `DRAFT` hoặc `PUBLISHED`. Mới nhất trước. Khi thị trường lên bản đó (variant đang áp dụng có ordinal bằng hoặc lớn hơn),
   bản tự rời trang thử nghiệm và hiện ở trang bản cập nhật như thường.
 - **API công khai** (module `query`): `GET /patches/test-server` trả `PageSlice` các patch như danh sách patch, thêm

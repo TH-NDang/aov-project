@@ -17,6 +17,7 @@ import com.wikiaov.patch.internal.ruleset.persistence.GameplayRulesetRepository;
 import com.wikiaov.patch.internal.ruleset.persistence.RegionRepository;
 import com.wikiaov.patch.internal.season.persistence.RankedSeasonRepository;
 import com.wikiaov.platform.ApiException;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -34,16 +35,18 @@ public class ResolveGameplayContext implements GameplayContexts {
     private final RankedSeasonRepository seasons;
     private final GameplayRulesetRepository rulesets;
     private final TestServerVariants testServer;
+    private final Clock clock;
 
     public ResolveGameplayContext(GameplayContextRepository contexts, RegionRepository regions,
             PatchVariantRepository variants, RankedSeasonRepository seasons, GameplayRulesetRepository rulesets,
-            TestServerVariants testServer) {
+            TestServerVariants testServer, Clock clock) {
         this.contexts = contexts;
         this.regions = regions;
         this.variants = variants;
         this.seasons = seasons;
         this.rulesets = rulesets;
         this.testServer = testServer;
+        this.clock = clock;
     }
 
     @Override
@@ -99,7 +102,7 @@ public class ResolveGameplayContext implements GameplayContexts {
                 .findFirst()
                 .map(entry -> new GameplayContext(current.regionId(), current.regionCode(), current.rulesetId(),
                         current.rulesetCode(), entry.patch().getId(), entry.patch().getCode(), patchVariantId,
-                        entry.variant().getRulesetOrdinal(), null));
+                        entry.variant().readingOrdinal(at), null));
     }
 
     @Override
@@ -153,29 +156,37 @@ public class ResolveGameplayContext implements GameplayContexts {
 
     @Override
     public List<PatchVariantReference> rulesetVariants(UUID rulesetId) {
-        return variants.referencesByRuleset(rulesetId);
+        return variants.findByRulesetId(rulesetId).stream().map(this::variantView).toList();
     }
 
     @Override
     public List<AuthoringContext> authoring(UUID regionId, UUID seasonId) {
-        return regionId == null ? contexts.authoringBySeason(seasonId) : contexts.authoringByMarket(regionId, seasonId);
+        var found = regionId == null
+                ? contexts.authoringBySeason(seasonId)
+                : contexts.authoringByMarket(regionId, seasonId);
+        return found.stream().map(this::inReadingOrder).toList();
     }
 
     @Override
     public AuthoringContext authoringContext(UUID contextId) {
         var shared = contexts.sharedAuthoringContext(contextId);
         if (!shared.isEmpty()) {
-            return shared.getFirst();
+            return inReadingOrder(shared.getFirst());
         }
         // Keep accepted jobs using legacy release IDs executable after migration.
-        return contexts.legacyAuthoringContext(contextId).stream().findFirst()
+        return contexts.legacyAuthoringContext(contextId).stream().findFirst().map(this::inReadingOrder)
                 .orElseThrow(() -> new ApiException(PatchErrorCode.PATCH_CONTEXT_UNAVAILABLE,
                         "Choose a patch within a known season."));
     }
 
+    /** The projection holds the stored place; writers compare it with {@link #variant}, so it has to follow suit. */
+    private AuthoringContext inReadingOrder(AuthoringContext context) {
+        return context.withRulesetOrdinal(variant(context.patchVariantId()).rulesetOrdinal());
+    }
+
     private PatchVariantReference variantView(PatchVariant variant) {
         return new PatchVariantReference(variant.getId(), variant.getPatchId(), variant.getRulesetId(),
-                variant.getSeasonId(), variant.getRulesetOrdinal(),
+                variant.getSeasonId(), variant.readingOrdinal(clock.instant()),
                 variant.getStatus() == PatchVariantStatus.PUBLISHED);
     }
 }

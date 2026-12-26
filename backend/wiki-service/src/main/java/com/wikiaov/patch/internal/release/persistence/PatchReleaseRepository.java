@@ -34,6 +34,12 @@ public interface PatchReleaseRepository extends JpaRepository<PatchRelease, UUID
             + "or (r.effectiveAt>=:at and v.rulesetOrdinal<=:ordinal))")
     boolean contradictsTimeline(UUID regionId, UUID rulesetId, UUID variantId, Instant at, long ordinal);
 
+    /** The latest place in the ruleset of another patch the region has had by {@code at}. */
+    @Query("select max(v.rulesetOrdinal) from PatchRelease r join PatchVariant v on v.id=r.patchVariantId "
+            + "where r.regionId=:regionId and r.status=com.wikiaov.patch.internal.domain.PatchReleaseStatus.SCHEDULED "
+            + "and v.rulesetId=:rulesetId and r.patchVariantId<>:variantId and r.effectiveAt<=:at")
+    Optional<Long> latestOrdinalBefore(UUID regionId, UUID rulesetId, UUID variantId, Instant at);
+
     interface Target {
         UUID getRegionId();
 
