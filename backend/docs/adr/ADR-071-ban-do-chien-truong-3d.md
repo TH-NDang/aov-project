@@ -85,10 +85,13 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   đường rồi quanh 60 tới 65 %, gần với 73 tới 75 % và 57 % đo trên hai ván AIC 2026. Phá trụ thì lính đi tiếp từ chỗ đang đứng; dựng lại trụ
   hoặc bấm “Làm lại” thì cả ba đường tính lại từ đầu trận tới giờ đang xem, vì trụ coi như chưa từng vỡ, và lính lướt về chỗ mới trong
   1,4 giây. Con nào đã trúng đòn có thanh máu trên đầu như trong game, để thấy ai đang chịu đòn.
-- **Trụ và nhà chính có máu** (25/12/2026, chủ dự án yêu cầu). Trụ ngoài đầy là 6500 máu, đọc ở bảng mục tiêu trong thao trường; một
-  phát lính xa lúc 3:42 lấy 43 tới 45, một phát nỏ lúc 8:20 lấy 324 tới 328. Mô phỏng dùng đúng các số đó, nỏ và pháo đánh trụ gấp đôi như
-  bách khoa trong game ghi. Chưa đọc được máu trụ giữa, trụ trong (tạm dùng 6500) và nhà chính (tạm dùng 9000), và chưa mô phỏng nhà
-  chính tự hồi máu. Pháo chỉ chịu nửa phát trụ: bách khoa ghi 50 %, trên hình thấy 3 tới 6 % mỗi phát. Trụ hết máu thì tự vỡ và lính đi
+- **Trụ và nhà chính có máu** (25/12/2026, chủ dự án yêu cầu; đo lại đủ bốn loại ngày 26/12/2026). Số đọc ở bảng mục tiêu trong thao trường:
+  trụ ngoài 6500 máu, trụ giữa 7750, trụ trong 9000, nhà chính 9000, giáp đều 250. Máu không tăng theo giờ. Công lúc đầu là 510 ở trụ ngoài
+  và trụ giữa, 700 ở trụ trong, 600 ở nhà chính, từ 1:00 tăng 2,5 % mức đầu mỗi 30 giây tới 5:30 thì dừng ở mức cao hơn 25 %. Một
+  phát lính xa lúc 3:42 lấy 43 tới 45, một phát nỏ lúc 8:20 lấy 324 tới 328; siêu lính lúc 17:23 lấy 1136, cứ 1,05 giây một phát. Mô phỏng dùng
+  đúng các số đó. Trước 4:00 chỉ trụ ngoài được giảm sát thương. Nhà chính không bị lính nào đánh trong 8 giây thì hồi 36 máu mỗi giây, trụ thì
+  không hồi. Một đòn của tướng lên trụ hoặc nhà chính gây tối đa 1000 sát thương (số 1000 hiện đúng bảy lần, của hai tướng) và không
+  chí mạng; thẻ của trụ ghi mức này. Lính không bị chặn, và tướng tự đánh trụ thì chưa mô phỏng. Pháo chỉ chịu nửa phát trụ: bách khoa ghi 50 %, trên hình thấy 3 tới 6 % mỗi phát. Trụ hết máu thì tự vỡ và lính đi
   tiếp; một đường bị đẩy thường mất một trụ sau nửa phút tới một phút rưỡi, trận quay là 30 tới 48 giây; thỉnh thoảng trụ giữ được
   vài phút, nhất là sau phút 15, vì tướng tự đánh trụ thì chưa mô phỏng. Trụ do lính phá chỉ vỡ từ giờ đó trở đi, kéo
   mốc giờ về trước thì nó còn đứng. Nhảy tới một giờ bất kỳ thì trụ mới mất phần máu của đợt lính gần nhất, vì không ai biết trận

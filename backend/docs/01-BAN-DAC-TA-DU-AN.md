@@ -2805,8 +2805,9 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   giờ đang xem, không con nào kẹt sau trụ. Dấu và nhãn chỗ giao trên bản đồ lấy từ chính lính đang mô phỏng.
 - Máu của trụ và nhà chính (25/12/2026): lính đánh thì trụ mất máu, hết máu thì trụ tự vỡ từ giờ đó và lính đi tiếp; nhà chính vỡ thì lính
   dừng và bản đồ ghi bên thắng. Thanh máu hiện khi trụ bị đánh hoặc đang bắn, và khi lính đã trúng đòn. Kéo về trước giờ vỡ thì trụ còn
-  đứng; bấm trụ rồi “Dựng lại” hoặc bấm “Làm lại” thì đầy máu. Thẻ của trụ ghi máu đang còn: trụ ngoài bằng số (đầy là 6500), trụ khác và nhà
-  chính bằng phần trăm vì chưa đọc được máu đầy; nút “Phá trụ” trong thẻ phá luôn các trụ đứng trước nó.
+  đứng; bấm trụ rồi “Dựng lại” hoặc bấm “Làm lại” thì đầy máu. Thẻ của trụ và nhà chính ghi máu đang còn bằng số
+  (đầy: trụ ngoài 6500, trụ giữa 7750, trụ trong và nhà chính 9000) và mức tối đa 1000 sát thương mỗi đòn của tướng. Nhà chính không bị đánh
+  trong 8 giây thì hồi 36 máu mỗi giây, trụ không hồi. Nút “Phá trụ” trong thẻ phá luôn các trụ đứng trước nó.
 - Hình của đường và khu vực (24/12/2026): Wiki vẽ khu vực theo `outline`, hai hình cạnh nhau chung một viền cong; còn đường theo `path` với bề rộng đo tới `terrain` loại
   `WALL` hoặc `JUNGLE` gần nhất (tối đa 4,8 đơn vị mỗi bên), dừng ở mép khu vực có nhà chính. Đi rừng và trợ thủ
   không có hình đường. Bấm vào tên khu vực trên bản đồ là mở thẻ của khu vực đó.

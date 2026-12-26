@@ -635,8 +635,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     (`packages/ui/src/lib/map-draw.ts`); hang kia trống, có vòng nét đứt "Hoặc ở đây". Dòng của con vừa ra có nhãn "Lần này". Nút hình
     xúc xắc ở đầu dải rút lại, không bao giờ trùng lần trước. Mốc 20:00 giữ nguyên con đó. Khi hiện tất cả cùng lúc thì vẫn cho thấy mọi khả năng.
   - Phá trụ nằm trong thẻ của trụ (`map-tower.tsx`): thanh máu tụt theo từng đòn của lính trong lúc trận chạy (`tower-lives.ts`), cạnh đó
-    là nút "Phá trụ" với hình trụ vỡ, trụ đã vỡ thì nút là "Dựng lại". Trụ ngoài ghi số máu đo trong game, các trụ khác và nhà chính ghi
-    phần trăm vì chưa đọc được số máu đầy. Nhà chính chỉ có thanh máu. Dưới thanh máu ghi phá trụ này thì sao: trụ phía trước vỡ theo, đường có lính siêu cấp.
+    là nút "Phá trụ" với hình trụ vỡ, trụ đã vỡ thì nút là "Dựng lại". Trụ và nhà chính đều ghi máu bằng số đo trong game.
+    Nhà chính chỉ có thanh máu, tụt rồi hồi lại khi hết lính đánh. Dưới thanh máu ghi phá trụ này thì sao: trụ phía trước vỡ theo, đường có lính siêu cấp.
+    Dòng cuối ghi mức tối đa mỗi đòn của tướng.
   - Hạ lính nằm trong thẻ của lính (`map-soldiers.tsx`): bấm một con lính trên bản đồ thì dưới tên ghi lính phe nào, đường nào, cạnh tên có
     một nút thanh gươm "Hạ" cho nhóm lính phe đó; dưới tiêu đề là một câu ghi nút đó làm gì. Không dùng từ "dọn" (chủ dự án yêu cầu
     25/12/2026). Thẻ của lính đỏ mở về bên trái, vì hạ xong lính xanh đi tiếp sang phải. Ô "Hạ luôn các đợt sau" và nhãn "Beta" đã bỏ (chủ dự án yêu cầu
