@@ -1,26 +1,35 @@
-/* The time now in each main region: a tile each, the flag and how far its clock is from the reader's over the time. */
+/*
+ * The time now in the main regions, as one band straight on the page like the rows under it: the regions stand at even
+ * steps from the column's edge, with a hairline in the gap between two.
+ */
 .rc {
   display: grid;
   margin: 0;
   padding: 0;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 24px;
   list-style: none;
 }
 .rc > li {
   position: relative;
   display: grid;
   min-width: 0;
-  padding: 10px 8px 10px 10px;
   align-items: center;
-  border-radius: 12px;
-  background: var(--hub-surface);
+  column-gap: 6px;
   grid-template-areas:
     "flag apart"
     "clock clock"
     "name name";
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: 16px;
+}
+.rc > li + li::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -12px;
+  width: 1px;
+  background: var(--hub-border);
+  content: "";
 }
 .rc-flag {
   display: flex;
@@ -32,7 +41,6 @@
   font-weight: 600;
   grid-area: apart;
   line-height: 16px;
-  text-align: end;
   white-space: nowrap;
 }
 .rc-clock {
@@ -65,19 +73,29 @@
   white-space: nowrap;
 }
 
-/* One line over the feed, where there is no column beside it (side-column.css); it slides where it does not fit. */
+/*
+ * One line over the feed, where there is no column beside it (side-column.css): from edge to edge on a phone, with each
+ * hairline half way between two regions. It slides where it does not fit.
+ */
 .rc[data-strip] {
-  grid-template-columns: repeat(4, minmax(max-content, 1fr));
-  gap: 6px;
+  display: flex;
+  max-width: 480px;
+  gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
 .rc[data-strip] > li {
   display: flex;
-  padding: 6px 4px;
-  justify-content: center;
-  gap: 6px;
-  border-radius: 10px;
+  flex: none;
+  gap: 4px;
+}
+.rc[data-strip] > li + li {
+  flex: 1 0 auto;
+}
+.rc[data-strip] > li + li::before {
+  position: static;
+  height: 14px;
+  margin-inline: auto;
 }
 .rc[data-strip] .rc-clock {
   margin: 0;

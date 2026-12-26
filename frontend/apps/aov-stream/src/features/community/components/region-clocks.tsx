@@ -7,7 +7,7 @@ import { regionClocks } from "../model/region-clocks"
 import "./region-clocks.css"
 
 /**
- * What time it is now in the game's main regions: a tile each at the top of the column beside the feed. `strip` is the
+ * What time it is now in the game's main regions: one band at the top of the column beside the feed. `strip` is the
  * one line over the feed where the screen has no such column; the flags alone name the regions there.
  */
 export function RegionClocks({ strip }: { strip?: boolean }) {
