@@ -2797,8 +2797,8 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   phe trên mỗi đường, hoặc nhà chính khi mất hết trụ, bắn con lính địch gần nhất trong vòng. Bản đồ
   vẽ vòng của mọi trụ còn đứng và hai nhà chính, tắt được ở mục “Vùng trụ bắn”. Không còn trụ nào thì lính đi tới tận nhà chính.
 - Hạ lính (24/12/2026, đổi 25/12/2026): bấm một con lính rồi bấm “Hạ” cạnh tên nó thì cả nhóm lính cùng phe đang đi sát nhau quanh con đó gục
-  ngay tại giờ trận đang xem; con đó đã gục thì là nhóm đi đầu của phe ấy trên đường ấy. Kéo giờ về trước lúc hạ thì chúng sống lại. Đánh dấu
-  “Hạ luôn các đợt sau” thì mọi đợt của phe đó trên đường đó đều bị tướng phe kia (phe đẩy) hạ, nên lính của phe đẩy đi tiếp tới trụ địch còn đứng, hết trụ thì tới nhà địch. Còn trụ ngoài thì những
+  ngay tại giờ trận đang xem; con đó đã gục thì là nhóm đi đầu của phe ấy trên đường ấy. Kéo giờ về trước lúc hạ thì chúng sống lại. Lính của phe kia đi tiếp tới khi
+  gặp đợt sau, hết lính địch thì tới trụ địch còn đứng, hết trụ thì tới nhà địch. Còn trụ ngoài thì những
   phút đầu hai đợt lính giao ở giữa đường, bên thắng rồi mới vào tầm trụ; càng về sau càng nhiều lính sống sót, nên chỗ giao tiến gần trụ đó. Mất trụ ngoài thì một đường có thể có hai chỗ giao: gần trụ kế tiếp và
   giữa đường. Chỉ còn trụ trong thì hai bên giao ngay trong mép vòng trụ bắn. Tướng phe đẩy đứng ngoài vòng trụ địch, nên lính giữ trụ
   cùng trụ thắng một đợt cân sức. Trụ chỉ bắn lính trong vòng của nó. Dựng lại trụ hoặc bấm “Làm lại” thì lính tính lại từ đầu trận tới
@@ -2811,7 +2811,7 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   `WALL` hoặc `JUNGLE` gần nhất (tối đa 4,8 đơn vị mỗi bên), dừng ở mép khu vực có nhà chính. Đi rừng và trợ thủ
   không có hình đường. Bấm vào tên khu vực trên bản đồ là mở thẻ của khu vực đó.
 - Biểu tượng vai (24/12/2026, cả hai phe từ 26/12/2026): mỗi `lanes` có một biểu tượng cho mỗi phe, nổi trên chỗ của nó, bấm vào mở thẻ ghi tên
-  phe và hiện đường sáng từ nhà của phe đó. `positions` là chỗ của phe xanh; chỗ của phe đỏ là `(100 - x, 100 - y)`.
+  phe và hiện đường sáng từ nhà của phe đó. Mỗi phe bật tắt riêng dưới mục “Đường”; mới mở trang thì phe đỏ và mục “Khu vực” đang tắt. `positions` là chỗ của phe xanh; chỗ của phe đỏ là `(100 - x, 100 - y)`.
   Vai có đường lính đứng ở điểm trên `path` gần `positions` đầu tiên nhất. Vai `JUNGLE` và `SUPPORT` đứng ở từng điểm của
   `positions`, `path` của chúng không dùng tới vì đường được tìm vòng qua `WALL` và trụ. Có từ hai điểm thì đó là các chỗ người chơi
   chọn: viền nét đứt, thẻ có hàng “Chọn 1 chỗ” ghi phía Caesar hay phía Rồng, và chỗ chưa chọn vẫn hiện bằng nét đứt.

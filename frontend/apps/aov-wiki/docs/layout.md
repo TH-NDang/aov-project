@@ -600,7 +600,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   [ADR-071](../../../../backend/docs/adr/ADR-071-ban-do-chien-truong-3d.md)) là một trang với đúng một thanh cuộn. Mọi nội dung đọc
   ngay trên bản đồ, dưới bản đồ không có danh sách nào (24/12/2026). Từ trên xuống:
   - Bảng bật tắt nằm bên trái bàn bản đồ: từng nhóm có nút mắt, từng mục có vòng tick viền mảnh, biểu tượng và số vị trí. Dưới 1200px bảng mở đè lên bản đồ, trên
-    điện thoại là ngăn kéo. Bật tắt không làm gì trên trang xê dịch. Đầu bảng là công tắc "Hiện theo giờ trận".
+    điện thoại là ngăn kéo. Bật tắt không làm gì trên trang xê dịch. Đầu bảng là công tắc "Hiện theo giờ trận". Dưới "Đường" có hai ô con
+    "Phe xanh" và "Phe đỏ" cho biểu tượng vai của từng phe (`lanesOf`). Mới mở trang thì phe đỏ và "Khu vực" tắt (`AT_FIRST_OFF`, chủ dự án
+    yêu cầu 26/12/2026). Mục cha đang tắt mà bấm một ô con thì chỉ phe đó hiện lại.
   - Bàn bản đồ (`map-board.tsx`) rộng hết trang: kéo để xoay, khi đã phóng to thì kéo để di chuyển, giữ Ctrl hoặc chuột phải rồi
     kéo để xoay, lăn chuột kèm Ctrl hoặc chụm hai ngón để tới gần, vặn hai ngón để xoay. Nút đang sáng luôn là việc mà lần kéo kế
     tiếp sẽ làm. Các nút nằm ở góc trên phải, trên điện thoại là một hàng dưới bản đồ
@@ -615,27 +617,31 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     thành từng chặng ở mỗi mốc. Mỗi chặng dài đúng số phút của nó (`stretchesOf`) và mang biểu tượng của thứ xuất hiện ở mốc mở đầu;
     bấm cả chặng là mở mốc, kéo ngang là tua giờ, phần đã qua tô vàng nhạt tới cây kim. Trước thanh là nút chạy, giờ, và tốc độ với một nút
     chậm lại, một nút nhanh hơn (×1, ×2, ×5, ×10, ×20, không xoay vòng, `map-clock.tsx`). Dưới thanh luôn có một câu (`map-said.tsx`): lời của mốc đang mở, đã phá mấy trụ, đã hạ lính
-    phe nào kèm nút "Làm lại", hoặc cách bắt đầu khi chưa có gì. Câu này luôn giữ chỗ nên trang không xê dịch.
+    phe nào kèm nút "Làm lại". Khi trận chưa chạy, chỗ đó là hàng gợi ý ba thao tác (`map-hints.tsx`): chạy trận, bấm lính, bấm trụ. Câu này luôn giữ
+    chỗ nên trang không xê dịch.
+  - Thao tác không nhìn thấy được thì phải có lời chỉ (chủ dự án yêu cầu 26/12/2026). Rê vào trụ, lính hoặc nút chạy thì thẻ nhỏ có thêm một dòng ghi bấm
+    vào sẽ ra sao (`hint` của `WikiTip`, lời nằm ở `PRESSES`). Đợt lính đầu tiên bắt đầu đi thì chân bàn bản đồ hiện "Bấm lính để hạ, bấm trụ để phá"
+    trong 9 giây, mỗi lần mở trang một lần.
   - Lời của mốc đang mở (`map-moment.tsx`): câu dưới thanh thời gian ghi phút và điều cần chú ý, nút "Xem thêm" mở mỗi đối tượng một
     dòng, bấm vào dòng là mở thẻ của nó. Trên máy tính các dòng là dải thấp ở chân bàn bản đồ, và cả bản đồ thu lên phía trên dải
     (`below` của góc nhìn); trên điện thoại chúng nằm ngay dưới câu đó, không phải ngăn kéo, nên các mốc vẫn bấm được. Đóng bằng cách
     bấm lại mốc, bấm ra ngoài hoặc phím Esc (`use-dismiss.ts`).
   - Nút đám mây "Sương mù", nút tướng "Cắm tướng" và nút "?" (`map-views.tsx`, `map-help.tsx`) nằm dưới bộ công cụ của bản đồ, trên
-    điện thoại là một hàng ở góc trên bên phải; phím `?` mở và đóng nút "?". Thẻ nhỏ của nó mở
-    ngay cạnh nút, chỉ ghi những thao tác người đọc khó tự đoán (khoảng năm dòng), theo tay của họ: chuột và phím, hoặc ngón tay
-    (`pointer: coarse`). Bấm vào hình, kéo bản đồ, chụm hai ngón, Esc thì không ghi. Đổi thao tác trong `relief/camera-gestures.ts`
-    thì sửa bảng này cùng lúc.
+    điện thoại là một hàng ở góc trên bên phải; phím `?` mở và đóng nút "?". Thẻ "Cách dùng bản đồ" mở
+    ngay cạnh nút và có hai phần: bấm vào từng thứ trên bản đồ thì được gì (`ON_THE_MAP`), rồi cách di chuyển bản đồ theo tay của người đọc: chuột và phím,
+    hoặc ngón tay (`pointer: coarse`). Kéo bản đồ, chụm hai ngón, Esc thì không ghi. Đổi thao tác trong `relief/camera-gestures.ts` hoặc thêm
+    một thứ bấm được thì sửa bảng này cùng lúc.
   - Boss ngẫu nhiên: mở mốc 15:00 (hoặc đồng hồ chạy qua đó) là rút một con ở một hang như một trận thật
     (`packages/ui/src/lib/map-draw.ts`); hang kia trống, có vòng nét đứt "Hoặc ở đây". Dòng của con vừa ra có nhãn "Lần này". Nút hình
     xúc xắc ở đầu dải rút lại, không bao giờ trùng lần trước. Mốc 20:00 giữ nguyên con đó. Khi hiện tất cả cùng lúc thì vẫn cho thấy mọi khả năng.
   - Phá trụ nằm trong thẻ của trụ (`map-tower.tsx`): thanh máu tụt theo từng đòn của lính trong lúc trận chạy (`tower-lives.ts`), cạnh đó
     là nút "Phá trụ" với hình trụ vỡ, trụ đã vỡ thì nút là "Dựng lại". Trụ ngoài ghi số máu đo trong game, các trụ khác và nhà chính ghi
-    phần trăm vì chưa đọc được số máu đầy. Nhà chính chỉ có thanh máu.
+    phần trăm vì chưa đọc được số máu đầy. Nhà chính chỉ có thanh máu. Dưới thanh máu ghi phá trụ này thì sao: trụ phía trước vỡ theo, đường có lính siêu cấp.
   - Hạ lính nằm trong thẻ của lính (`map-soldiers.tsx`): bấm một con lính trên bản đồ thì dưới tên ghi lính phe nào, đường nào, cạnh tên có
-    một nút thanh gươm "Hạ" cho nhóm lính phe đó; dưới tiêu đề là ô "Hạ luôn các đợt sau". Không dùng từ "dọn" (chủ dự án yêu cầu
-    25/12/2026). Thẻ của lính đỏ mở về bên trái, vì hạ xong lính xanh đi tiếp sang phải. Nhãn "Beta" viền nét đứt đứng cuối dòng ô đó và ở mục "Lính"
-    của bảng bật tắt: rê hoặc bấm vào thì hiện lời báo đây là tính năng thử nghiệm, còn sai sót (chủ dự án yêu cầu 24/12/2026). Dấu chỗ
-    lính giao nhau và nhãn trên bản đồ đọc từ lính đang mô phỏng (`use-fights.ts`).
+    một nút thanh gươm "Hạ" cho nhóm lính phe đó; dưới tiêu đề là một câu ghi nút đó làm gì. Không dùng từ "dọn" (chủ dự án yêu cầu
+    25/12/2026). Thẻ của lính đỏ mở về bên trái, vì hạ xong lính xanh đi tiếp sang phải. Ô "Hạ luôn các đợt sau" và nhãn "Beta" đã bỏ (chủ dự án yêu cầu
+    26/12/2026). Dấu chỗ lính giao nhau và nhãn trên bản đồ đọc từ lính đang mô phỏng (`use-fights.ts`). Nhãn đó nền trong để vẫn thấy mặt đất, đứng cách chỗ giao
+    và có mũi tên trắng mảnh chỉ vào (`arrowOf`).
   - "Vùng trụ bắn" là một mục của bảng bật tắt, mặc định bật: vòng tròn màu phe quanh mọi trụ còn đứng và hai nhà chính
     (`shooters` trong `map-waves.ts`, vẽ ở `relief-light.ts`), đậm hơn hẳn màu khu vực để không lẫn. Mở thẻ một trụ thì chỉ còn vòng của
     trụ đó. Lính trong vòng bị trụ ngắm bằng một tia mảnh màu phe, mỗi phát là một viên đạn chạy dọc tia và lóe lên
@@ -673,6 +679,10 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     `?tab=` và `?lane=` được đổi sang hai tham số này.
   - Vàng chỉ dành cho nơi đang chọn. Chú thích của mốc khoanh chính ký hiệu nó nói tới (`placeCallouts`), tên các nơi tránh nhau
     khi bản đồ hẹp (`map-labels.ts`). Không vẽ được WebGL2 thì bàn bản đồ hiện bản vẽ phẳng (`map-ground.tsx`).
+  - Lúc đang tải (chủ dự án yêu cầu 26/12/2026): khung trang (`map-skeleton.tsx`) đi cùng gói chính nên hiện ngay, có bảng, bàn bản đồ và thanh thời gian
+    đúng chỗ, cỡ của chúng đặt ở `.wiki-map-page`. Có dữ liệu rồi thì bản vẽ phẳng nằm mờ ở đúng chỗ của bản đồ, kèm "Đang tải bản đồ" và một vạch dài
+    dần theo phần đã tải (`map-wait.tsx`, `relief/load-progress.ts`). Biểu tượng đợi mặt đất rồi hiện cùng lúc; tải quá 7 giây thì biểu tượng hiện trước trên bản
+    vẽ để người đọc dùng được. Mô hình được dựng trong lúc ảnh còn đang tải, và mã vẽ được gọi ngay khi mở trang (`askRelief`).
 - Cẩm nang Cờ Liên quân có các tab Tổng quan, Quân cờ, Phe & Nghề, Trang bị, Chúc phúc, Nhiệm vụ, Đội hình, Xếp đội hình,
   Phân tích (`auto-chess-guide.tsx`, mỗi tab một file `guide-*.tsx`). Trong lúc cẩm nang tải, tab giữ khung gồm tiêu đề,
   hàng điều khiển và lưới mục. Trên điện thoại ba bước "Mỗi hiệp" của Tổng quan là một hàng vuốt ngang, dừng từng

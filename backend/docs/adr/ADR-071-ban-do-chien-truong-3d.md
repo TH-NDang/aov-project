@@ -19,7 +19,8 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   tam giác; mã nằm trong `apps/aov-wiki/src/features/modes/map/relief/` và chỉ tải khi mở trang bản đồ.
 - **Các đối tượng 3D dựng hoàn toàn bằng mã** (`relief/model/`), từ chính dữ liệu bản đồ đã xuất bản. Không có mô hình nào
   của game. Đối tượng có hình riêng theo mã; mã lạ thì theo ký hiệu (`glyph`); không có cả hai thì giữ biểu tượng trên bản
-  đồ. Việc dựng chạy trong Web Worker, khoảng một giây.
+  đồ. Việc dựng chạy trong Web Worker, khoảng một giây, cùng lúc với việc tải ảnh nền đất (26/12/2026; trước đó nó đợi ảnh xong mới
+  bắt đầu, dù chỉ cần lưới độ cao đã có sẵn trong dữ liệu).
 - **Nền đất của mô hình là ảnh trong game đã xóa đồ vật** (`bareAssetId` của từng ảnh phủ). Bản đầu dựng cả nền đất bằng mã
   nhưng sai và thiếu chi tiết ở vách đá, hang và lòng sông (chủ dự án nhận xét 23/12/2026). Bản đồ chưa có ảnh nền trống thì
   nền đất vẫn dựng bằng mã như cũ.
@@ -51,7 +52,8 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   lính thì cạnh tên nó có một thanh gươm "Hạ". Bấm lính đỏ là hạ lính đỏ, bấm lính xanh là hạ lính xanh, vì chỗ bấm đã nói rõ phe nào.
   Bản đầu có hai nút "Xanh dọn" và "Đỏ dọn"; người đọc phải nghĩ ngược (muốn lính đỏ chết thì bấm nút xanh), và chủ dự án không muốn dùng
   từ "dọn" ở đây. Một cú bấm hạ đúng nhóm lính đang đi sát nhau quanh con được bấm, tại giờ trận lúc đó, nên kéo giờ về trước là chúng
-  sống lại. Ô "Hạ luôn các đợt sau" giữ cách đẩy đường liên tục. Trước đó cả hai nằm trong một mục riêng dưới bản đồ, vẽ lại ba
+  sống lại. Từng có ô "Hạ luôn các đợt sau" để đẩy đường liên tục; chủ dự án bỏ ngày 26/12/2026 vì thừa, muốn đẩy tiếp thì bấm đợt
+  sau. Trước đó cả hai nằm trong một mục riêng dưới bản đồ, vẽ lại ba
   đường với đủ các trụ, và chủ dự án thấy khó hiểu vì phải tìm trên hình nhỏ thứ đang đứng sẵn trên bản đồ. Cách đặt cả ba đường một lượt
   đã bỏ, muốn có thì bấm từng đường.
 - **Dấu chỗ giao lấy từ lính đang đi** (24/12/2026, chủ dự án thấy chỗ giao bị lệch). Trước đó dấu và nhãn tính bằng một công thức
