@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react"
+import { pageLink, ShareLink, ShareLinkTrigger } from "@aov/ui/components/share-link"
 import { DialogTrigger, Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiTip } from "../../../components/wiki-tip"
@@ -11,7 +12,8 @@ import "./build-tools.css"
 
 /**
  * The build's own address carries the whole build, so sharing it is passing the link on, and opening a shared one is
- * pasting it. The share sheet shows the picture the link gets (ADR-066, ADR-092). Starting over keeps the hero.
+ * pasting it. The share sheet shows the picture the link gets (ADR-066, ADR-092); with nothing put in yet, the page
+ * itself is shared as any other page is. Starting over keeps the hero.
  */
 export function BuildTools({
   sharing,
@@ -44,6 +46,14 @@ export function BuildTools({
   const shareLabel = text("Chia sẻ", "Share")
   const pasteLabel = text("Dán link", "Paste link")
   const resetLabel = text("Làm lại", "Start over")
+  const shareFace = (
+    <>
+      <WikiIcon name="share" size={16} />
+      <span className="wiki-build-tools-label" data-cut>
+        {shareLabel}
+      </span>
+    </>
+  )
 
   return (
     <div className="wiki-build-tools">
@@ -57,16 +67,19 @@ export function BuildTools({
           </button>
         </WikiTip>
       )}
-      <BuildShare {...sharing}>
-        <WikiTip title={shareLabel} side="bottom" cut>
-          <DialogTrigger className="wiki-build-tools-trigger" disabled={empty}>
-            <WikiIcon name="share" size={16} />
-            <span className="wiki-build-tools-label" data-cut>
-              {shareLabel}
-            </span>
-          </DialogTrigger>
-        </WikiTip>
-      </BuildShare>
+      {empty ? (
+        <ShareLink link={() => pageLink(window.location.origin + window.location.pathname)}>
+          <WikiTip title={shareLabel} side="bottom" cut>
+            <ShareLinkTrigger className="wiki-build-tools-trigger">{shareFace}</ShareLinkTrigger>
+          </WikiTip>
+        </ShareLink>
+      ) : (
+        <BuildShare {...sharing}>
+          <WikiTip title={shareLabel} side="bottom" cut>
+            <DialogTrigger className="wiki-build-tools-trigger">{shareFace}</DialogTrigger>
+          </WikiTip>
+        </BuildShare>
+      )}
       <Popover
         open={pasting}
         onOpenChange={(next) => {

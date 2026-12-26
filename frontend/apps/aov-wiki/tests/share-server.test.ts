@@ -25,7 +25,7 @@ import {
 } from "../src/features/warehouse/build/shared-build.ts"
 import { readBuildQuery } from "../src/lib/build-address.ts"
 import { readBuildLook } from "../src/lib/build-look.ts"
-import { sectionCard } from "../src/lib/seo/page-meta.ts"
+import { buildMeta, sectionCard } from "../src/lib/seo/page-meta.ts"
 import { entryCard, entryCardPath, entryCardStamp } from "../src/lib/share-cards.ts"
 
 const SITE = "https://wiki.example.test"
@@ -556,6 +556,12 @@ test("a section the catalog has no pictures of is drawn with its words alone", a
   assert.deepEqual(asked, [])
 })
 
+test("a hero's Build page with nothing put in shows the card of the Build section", () => {
+  const hero = buildMeta({ code: "violet", name: "Violet" }, "vi-VN")
+  assert.equal(hero.card?.url, sectionCard("builds", "vi-VN").url)
+  assert.equal(hero.card?.alt, "Build Violet")
+})
+
 test("only the sections whose pages name a card of their own are drawn, in the languages cards are drawn in", async (t) => {
   const { get } = await serve(t)
   assert.equal((await get(sectionCard("spells", "en-US").url)).status, 200)
@@ -643,6 +649,30 @@ test("each section's card has a scene of its own, made of what the section is kn
     scenePictures(scene("heroes", "vi-VN", dated as ShareCatalog)).map((url) => url.replace("https://img.test/", "")),
     ["zill.png", "arthur.png", "aoi.png"],
   )
+  // Builds: the board's items, then strong enchantments of two branches, Flicker and one arcana of each color.
+  const strong = (code: string, content: object) => entry(code, code, code, { tier: 3, ...content })
+  const pieces = {
+    ...catalog,
+    enchantments: [
+      strong("ma-tinh", { branchCode: "vuc" }),
+      strong("ma-chu", { branchCode: "vuc" }),
+      strong("yeu", { branchCode: "thap", tier: 1 }),
+      strong("than-quang", { branchCode: "thap" }),
+    ],
+    arcana: [
+      strong("do", { color: "RED" }),
+      strong("do-khac", { color: "RED" }),
+      strong("tim", { color: "PURPLE" }),
+      strong("xanh", { color: "GREEN" }),
+    ],
+    spells: [strong("toc-bien", {})],
+  } as unknown as ShareCatalog
+  const picture = (code: string) => `https://img.test/${code}.png`
+  assert.deepEqual((scene("builds", "vi-VN", pieces) as Extract<SectionScene, { kind: "board" }>).loose, {
+    enchantments: ["ma-tinh", "than-quang"].map(picture),
+    spell: picture("toc-bien"),
+    arcana: ["do", "tim", "xanh"].map(picture),
+  })
   // A section with nothing to show, or whose entries the catalog lacks, stands with its menu mark.
   assert.equal(scene("ranked").kind, "mark")
   assert.equal(scene("enchantments", "vi-VN", { ...catalog, branches: [] }).kind, "mark")
