@@ -247,7 +247,7 @@ export default function WarehousePage() {
       name,
       kind,
       image: subject?.icon?.currentVersion?.url,
-      href: subject && scope.href(testNotesPlace("item", subject.code)),
+      href: subject && scope.href(testNotesPlace("item", subject.code, scope.shownPatch?.code ?? "")),
     })
   }
 

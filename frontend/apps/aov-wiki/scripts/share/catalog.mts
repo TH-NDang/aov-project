@@ -19,9 +19,9 @@ export interface ShareCatalog extends SharedCatalog {
   lookup: WikiSlugLookup
 }
 
-const FRESH_MS = 5 * 60_000
+export const FRESH_MS = 5 * 60_000
 /** A preview is asked for by an app that waits a few seconds at most, so a failing read is not tried for long. */
-const RETRY_DELAY_MS = 200
+export const RETRY_DELAY_MS = 200
 
 async function readCatalog(read: Reader, locale: WikiLocale): Promise<ShareCatalog> {
   const [heroes, items, enchantments, arcana, spells, archived, slugs, branches, heroReleases] = await Promise.all([
@@ -56,7 +56,7 @@ async function readCatalog(read: Reader, locale: WikiLocale): Promise<ShareCatal
  * What a language's readings give. The first caller waits for one; later ones get the one at hand, which is read again
  * behind them once it is old, and stays when that reading fails.
  */
-function renewed<T>(read: (locale: WikiLocale) => Promise<T>, freshMs: number, what: string) {
+export function renewed<T>(read: (locale: WikiLocale) => Promise<T>, freshMs: number, what: string) {
   const known = new Map<WikiLocale, { value: T; at: number }>()
   const reading = new Map<WikiLocale, Promise<T>>()
 

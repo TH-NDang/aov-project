@@ -6,7 +6,7 @@ import {
   type KitSkill,
   type SkillKitGroup,
   type SkillVariantKind,
-} from "./skill-kit"
+} from "./skill-kit.ts"
 
 /** What a skill record carries for its variants to be read against each other. */
 export interface VariantSkill extends KitSkill {

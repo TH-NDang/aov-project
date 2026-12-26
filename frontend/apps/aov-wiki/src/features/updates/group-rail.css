@@ -1,0 +1,33 @@
+/*
+ * A group's name over its entries, with a quiet line over all of them, fading where they end. In a narrow place
+ * `--rail-count-display` leaves the count out.
+ */
+.wiki-patch-group-rail {
+  --rail-line: color-mix(in srgb, var(--aov-text) 24%, transparent);
+  font: var(--wiki-type-category);
+  display: flex;
+  min-width: 0;
+  min-height: 20px;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--aov-text-soft);
+  white-space: nowrap;
+}
+.wiki-patch-group-rail > :is(svg, img) {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-patch-group-rail > small {
+  display: var(--rail-count-display, inline);
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-patch-group-rail::after {
+  height: 1px;
+  min-width: 14px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--rail-line) 40%, transparent);
+  content: "";
+}

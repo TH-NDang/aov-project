@@ -43,7 +43,7 @@ export function HeroDirectory() {
   const t = localeText(locale)
   const [searchParams] = useSearchParams()
   const library = useHeroDirectory()
-  const onTest = !!scope.shownPatch?.onTest
+  const testBuild = scope.shownPatch?.onTest ? scope.shownPatch.code : undefined
   const { query, changes, heroes, selected, counts, visibleHeroes, hasFilters, toggleFilter, clearFilters } = library
   const testBuilds = useChangedTestBuilds("HERO").map((test) => test.variant)
   // The list's name stands right above the bar, so it is under the header by the time the bar pins: it rises into it.
@@ -81,12 +81,13 @@ export function HeroDirectory() {
         // and the hero opens at its place in them.
         const row = rows.get(id)
         const { image, portrait } = changedHeroArt(row ?? {})
-        const href = onTest && row?.heroCode ? scope.href(testNotesPlace("hero", row.heroCode)) : undefined
+        const href =
+          testBuild && row?.heroCode ? scope.href(testNotesPlace("hero", row.heroCode, testBuild)) : undefined
         list.push({ id, kind, name: name.charAt(0).toLocaleUpperCase(locale) + name.slice(1), image, portrait, href })
       }
     }
     return list
-  }, [changes.patches, changes.subjects, heroes, locale, onTest, scope])
+  }, [changes.patches, changes.subjects, heroes, locale, testBuild, scope])
 
   const currentFilters = searchParams.toString()
   const returnPath = `/hero${currentFilters ? `?${currentFilters}` : ""}`

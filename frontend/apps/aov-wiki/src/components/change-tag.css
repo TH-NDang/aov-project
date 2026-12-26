@@ -1,4 +1,7 @@
-/* A version's change as its mark and one short word, in the kind's colour: a buff red and a nerf green. */
+/*
+ * A version's change as its mark and one short word, in the kind's colour: a buff red and a nerf green. `--change-word`
+ * gives the word another colour where the mark is to carry it alone.
+ */
 .wiki-change-tag {
   --change-tone: var(--aov-info);
   display: inline-flex;
@@ -9,6 +12,7 @@
   white-space: nowrap;
 }
 .wiki-change-tag-word {
+  color: var(--change-word, var(--change-tone));
   font: italic 700 0.75rem/1 var(--wiki-font-display);
   letter-spacing: 0.02em;
 }

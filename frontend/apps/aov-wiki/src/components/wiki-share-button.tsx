@@ -14,6 +14,7 @@ export function WikiShareButton({
   link,
   className = "wiki-share-pill",
   worded = false,
+  words,
   size = 18,
   disabled,
 }: {
@@ -21,11 +22,13 @@ export function WikiShareButton({
   link?: () => SharedLink
   className?: string
   worded?: boolean
+  /** The word beside the mark, when it is not the page as a whole that is shared. */
+  words?: string
   size?: number
   disabled?: boolean
 }) {
   const text = useWikiText()
-  const label = text("Chia sẻ", "Share")
+  const label = words ?? text("Chia sẻ", "Share")
   return (
     <ShareLink link={link}>
       <WikiTip title={label} side="bottom" disabled={worded}>

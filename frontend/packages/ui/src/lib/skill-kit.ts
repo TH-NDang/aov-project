@@ -1,5 +1,5 @@
-import { skillSlot, type RankSkill } from "./skill-rank-values"
-import { referenceInputPlainText } from "./reference-input-dom"
+import { skillSlot, type RankSkill } from "./skill-rank-values.ts"
+import { referenceInputPlainText } from "./reference-input-dom.ts"
 
 /**
  * How the variants of one slot come about: forms the hero switches between, an enhanced version the skill turns into

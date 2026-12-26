@@ -1,11 +1,13 @@
-/* The head of a patch page: straight on the page, its name on one line and everything about its release on the next. */
+/* The head of a patch page: straight on the page, its name with the share button across from it, its facts under it. */
 .wiki-patch-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
   padding: 4px 0 14px;
 }
 .wiki-patch-head-way-up {
+  grid-column: 1 / -1;
   justify-self: start;
 }
 .wiki-patch-head-title {
@@ -21,17 +23,20 @@
   text-wrap: balance;
 }
 .wiki-patch-head-facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 24px;
-}
-.wiki-patch-head-facts > * {
+  grid-column: 1 / -1;
   min-width: 0;
-  max-width: 100%;
 }
 @media (max-width: 899.98px) {
+  .wiki-patch-head {
+    align-items: start;
+    gap: 6px 10px;
+    padding-bottom: 12px;
+  }
   .wiki-patch-head h1 {
     font: var(--wiki-type-page);
+  }
+  /* The mark has room around it for a finger; the arrow itself ends where the page does. */
+  .wiki-patch-head-share {
+    margin: -5px -10px 0 0;
   }
 }
