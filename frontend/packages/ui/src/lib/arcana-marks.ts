@@ -19,6 +19,9 @@ export const ARCANA_MARK_TONES: Record<
   GREEN: { glow: "#06576d", disc: "#093c50", edge: "#003246", line: "#007189", top: "#0096b1", bottom: "#00829e" },
 }
 
+/** The gold rim around a whole color's disc, from its lit top to its foot. */
+export const ARCANA_DISC_RIM = ["#d2ad82", "#8c6747", "#5e412d"] as const
+
 /** How far the line around a symbol keeps from it, and how wide it is, as parts of the side of the symbol's box. */
 export const ARCANA_SYMBOL_LINE = { gap: 0.04, width: 0.04 } as const
 

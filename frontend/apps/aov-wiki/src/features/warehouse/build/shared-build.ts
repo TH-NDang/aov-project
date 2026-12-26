@@ -132,6 +132,8 @@ export function sharedBuildMeta(build: SharedBuild, locale: string): PageMeta {
     heading,
     description: parts.flatMap(([part, named]) => (named ? [`${part}: ${named}.`] : [])).join(" "),
     path: buildHref(build.hero?.code, build.query),
+    // The build's own picture, not the card of the Build section.
+    card: undefined,
     image: {
       url: sharedBuildPicture(build, wikiPrefix(cardLocale(locale))),
       ...SHARED_BUILD_CARD,
