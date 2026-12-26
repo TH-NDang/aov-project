@@ -1109,7 +1109,6 @@ export const phrases: Phrases = {
   "In-game picture": "ภาพในเกม",
   "3D model": "โมเดล 3D",
   Drawing: "ภาพวาด",
-  Vision: "การมองเห็น",
   "Map style": "รูปแบบแผนที่",
   Map: "แผนที่",
   "{0} more": "อีก {0} รายการ",

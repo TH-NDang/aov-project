@@ -1100,7 +1100,6 @@ export const phrases: Phrases = {
   "In-game picture": "遊戲內圖片",
   "3D model": "3D 模型",
   Drawing: "手繪圖",
-  Vision: "視野",
   "Map style": "地圖樣式",
   Map: "地圖",
   "{0} more": "還有 {0} 項",

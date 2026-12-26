@@ -1122,7 +1122,6 @@ export const phrases: Phrases = {
   "In-game picture": "Gambar dalam game",
   "3D model": "Model 3D",
   Drawing: "Ilustrasi",
-  Vision: "Visi",
   "Map style": "Gaya peta",
   Map: "Peta",
   "{0} more": "{0} lagi",
