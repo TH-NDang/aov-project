@@ -3,12 +3,13 @@ export interface ShelvedEntry {
   kind?: string | null
   /** The entry's group, such as the shop group "cong" or an enchantment's branch; null for an entry of none. */
   category?: string | null
+  tier?: number | null
 }
 
 export interface ArmoryShelves<T> {
   /** Entries the update brings into the game. */
   added: T[]
-  /** The changed entries by group, in the game's order; entries of no known group come last. */
+  /** The changed entries by group, in the game's order, highest tier first; entries of no known group come last. */
   groups: { category: string | null; entries: T[] }[]
   /** Entries the update takes out of the game. */
   removed: T[]
@@ -40,12 +41,11 @@ export function armoryShelves<T extends ShelvedEntry>(
   entries: readonly T[],
   order: readonly string[],
 ): ArmoryShelves<T> {
+  // A shelf is read by tier. The patch lists its entries by kind of change first, an order that stays within a tier.
+  const byTier = (held: readonly T[]) => [...held].sort((a, b) => (b.tier ?? 0) - (a.tier ?? 0))
   return {
     added: entries.filter((entry) => isAdded(entry.kind)),
-    groups: armoryGroups(
-      entries.filter((entry) => !isAdded(entry.kind) && entry.kind !== "REMOVED"),
-      order,
-    ),
+    groups: armoryGroups(byTier(entries.filter((entry) => !isAdded(entry.kind) && entry.kind !== "REMOVED")), order),
     removed: entries.filter((entry) => entry.kind === "REMOVED"),
   }
 }

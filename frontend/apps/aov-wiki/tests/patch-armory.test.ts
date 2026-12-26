@@ -32,6 +32,23 @@ test("new and removed entries stand apart, and the rest group in the shop's orde
   )
 })
 
+test("a group runs from its highest tier down, a tier keeping the order of the patch", () => {
+  const shelves = armoryShelves(
+    [
+      { name: "Cường công", kind: "BUFF", category: "phep", tier: 2 },
+      { name: "Ma hỏa", kind: "BUFF", category: "phep", tier: 1 },
+      { name: "Đấu khí", kind: "NERF", category: "phep", tier: 3 },
+      { name: "Bất diệt", kind: "NERF", category: "phep", tier: null },
+      { name: "Cố thủ", kind: "NERF", category: "phep", tier: 2 },
+    ],
+    ORDER,
+  )
+  assert.deepEqual(
+    shelves.groups[0].entries.map((entry) => entry.name),
+    ["Đấu khí", "Cường công", "Cố thủ", "Ma hỏa", "Bất diệt"],
+  )
+})
+
 test("a group filter keeps only the changed entries of that group", () => {
   const kept = entries.filter((entry) => keepsArmoryEntry({ category: "cong" }, entry, ORDER))
   assert.deepEqual(

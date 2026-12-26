@@ -38,10 +38,35 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.wiki-armory-shelf + .wiki-armory-shelf {
+.wiki-armory-shelf + :is(.wiki-armory-shelf, .wiki-armory-shelves),
+.wiki-armory-shelves + .wiki-armory-shelf {
   margin-top: 22px;
 }
-/* A shelf's name: small capitals on a rule that runs to the right edge. */
+/*
+ * The shelves of the changed entries: one under the other, with room for more the branches of the enchantments two by
+ * two and the colours of the arcana side by side as on their page. A shelf alone takes the whole width.
+ */
+.wiki-armory-shelves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.wiki-armory-shelves > .wiki-armory-shelf {
+  margin-top: 0;
+}
+@media (min-width: 900px) {
+  [data-part="enchantment"] .wiki-armory-shelves {
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    align-items: start;
+    gap: 28px 24px;
+  }
+  [data-part="arcana"] .wiki-armory-shelves {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    align-items: start;
+    gap: 22px 18px;
+  }
+}
+/* A shelf's name: small capitals on a rule in the colour of its group that runs to the right edge. */
 .wiki-armory-shelf > h3 {
   font: var(--wiki-type-category);
   display: flex;
@@ -55,7 +80,11 @@
 .wiki-armory-shelf > h3::after {
   height: 1px;
   flex: 1;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--wiki-edge) 30%, transparent), transparent);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--shelf-tone, var(--wiki-edge)) 55%, transparent),
+    transparent
+  );
   content: "";
 }
 .wiki-armory-shelf > h3 small {
@@ -86,6 +115,16 @@
   outline: 1px dashed color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   outline-offset: -1px;
 }
+/* Outside the shop a picture keeps the shape it has in the game: enchantments round, arcana on no plate at all. */
+[data-part="enchantment"] .wiki-armory-art {
+  border-radius: 50%;
+}
+[data-part="arcana"] .wiki-armory-art:not([data-blank]) {
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
 /* New entries: cards in a row, cut corners, one quiet grey edge, the "New" mark on the top right. */
 .wiki-armory-new {
   --rail-gap: 10px;
@@ -95,6 +134,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* The names of the branches and of the arcana are longer than those of the shop. */
+:is([data-part="enchantment"], [data-part="arcana"]) .wiki-armory-new {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
 }
 /* Tiles by group: the lists of the groups share one grid, each tile under its part of its group's rail. */
 .wiki-armory-new[data-grouped] {
@@ -460,6 +503,9 @@
   .wiki-armory-new li {
     width: 112px;
     flex: none;
+  }
+  :is([data-part="enchantment"], [data-part="arcana"]) .wiki-armory-new li {
+    width: 160px;
   }
   .wiki-armory-card {
     grid-template-columns: 40px minmax(0, 1fr);

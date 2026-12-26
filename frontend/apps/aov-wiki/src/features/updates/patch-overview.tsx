@@ -341,6 +341,10 @@ function Shelves({
   )
 }
 
+/** Whether a part changed so little that its icons stand in one tray, unsorted. */
+const fitsTray = (entries: readonly unknown[], groups: readonly ArmoryGroup[]) =>
+  entries.length <= TRAY || (entries.length <= NAMED && !groups.length)
+
 function Icons({
   part,
   entries,
@@ -352,7 +356,7 @@ function Icons({
   groups?: readonly ArmoryGroup[]
 }) {
   const named = entries.length <= NAMED
-  if (entries.length <= TRAY || (named && !groups.length))
+  if (fitsTray(entries, groups))
     return (
       <Zone part={part} count={entries.length} size={entries.length > TRAY ? "some" : "few"}>
         <ul className="wiki-patch-icons">
@@ -433,6 +437,10 @@ export function PatchOverview({
     ...entry,
     note: entry.effect ?? parseChangeSummary(entry.row.summary).text,
   })
+  // Trays share lines, so they close the board together instead of standing alone between the parts with much to show.
+  const parts = [...armory].sort(
+    (a, b) => Number(fitsTray(a.entries, a.groups)) - Number(fitsTray(b.entries, b.groups)),
+  )
   return (
     <section
       id={OVERVIEW_ID}
@@ -445,7 +453,7 @@ export function PatchOverview({
         {text("Tổng quan", "Overview")}
       </h2>
       {heroes.length > 0 && <Heroes heroes={heroes} />}
-      {armory.map(({ part, entries, groups }) => (
+      {parts.map(({ part, entries, groups }) => (
         <Icons
           key={part}
           part={part}

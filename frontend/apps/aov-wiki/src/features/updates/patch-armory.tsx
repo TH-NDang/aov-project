@@ -1,5 +1,5 @@
 import { changeKindLabel } from "@aov/ui/lib/change-kinds"
-import { useState, type ReactNode } from "react"
+import { useState, type CSSProperties, type ReactNode } from "react"
 import { Link } from "react-router"
 import { ChangeKind } from "../../components/change-list"
 import { ChangeKindMark } from "../../components/change-tag"
@@ -50,6 +50,15 @@ const FILTER_FROM = 8
 const FEW = 4
 
 const MINUS = "−"
+
+/** What the new entries of each part are called. */
+const NEW_ENTRIES: Record<PatchEntryPart, readonly [string, string]> = {
+  hero: ["Tướng mới", "New"],
+  item: ["Món mới", "New"],
+  enchantment: ["Phù hiệu mới", "New"],
+  arcana: ["Ngọc mới", "New"],
+  spell: ["Phụ trợ mới", "New"],
+}
 
 type ChipLine = Extract<ItemChangeLine, { kind: "stat" | "gain" | "loss" }>
 type WordLine = Exclude<ItemChangeLine, ChipLine>
@@ -276,7 +285,7 @@ function LargeCard({ entry, group }: { entry: ArmoryEntry; group?: string }) {
         {!lines.length && (
           <p className="wiki-armory-quiet">
             {entry.effect
-              ? text("Chưa ghi số liệu thay đổi. Món này có:", "The figures are not recorded yet. It gives:")
+              ? text("Chưa ghi số liệu thay đổi. Công dụng hiện tại:", "The figures are not recorded yet. It gives:")
               : text("Chưa ghi số liệu thay đổi.", "The figures are not recorded yet.")}
           </p>
         )}
@@ -445,6 +454,10 @@ export function PatchArmory({
   // Where every changed entry is of one tier, naming it would say nothing.
   const tiered = new Set(shelves.groups.flatMap((group) => group.entries.map((entry) => entry.tier))).size > 1
   const sold = part === "item"
+  const changed = shelves.groups
+    .map(({ category, entries: held }) => ({ category, shown: held.filter(kept) }))
+    .filter(({ shown }) => shown.length > 0)
+  const headed = named || changed.length > 1 || added.length > 0 || removed.length > 0
 
   if (entries.length <= FEW)
     return (
@@ -480,42 +493,45 @@ export function PatchArmory({
       )}
       {added.length > 0 && (
         <div className="wiki-armory-shelf">
-          <h3>{text("Món mới", "New")}</h3>
+          <h3>{text(...NEW_ENTRIES[part])}</h3>
           <NewTiles part={part} entries={added} groups={groups} />
         </div>
       )}
       {sold && added.length > 0 && <PatchShopMap groups={shop} groupName={groupName} />}
-      {shelves.groups.map((group) => {
-        const shown = group.entries.filter(kept)
-        if (!shown.length) return null
-        const headed = named || shelves.groups.length > 1 || added.length > 0 || removed.length > 0
-        return (
-          <div className="wiki-armory-shelf" key={group.category ?? "other"}>
-            {headed && (
-              <h3>
-                {mark(group.category)}
-                {named ? groupName(group.category) : text("Thay đổi", "Changed")}
-                <small>{shown.length}</small>
-              </h3>
-            )}
-            {inRuns(shown, (entry) => (tiered ? entry.tier : null)).map(({ part: tier, entries: level }) => (
-              <div key={tier ?? "none"} className="wiki-armory-tier">
-                {tier && (
-                  <p className="wiki-armory-tier-name">
-                    {nameOf(tier)}
-                    <small>{level.length}</small>
-                  </p>
-                )}
-                <div className="wiki-armory-grid">
-                  {level.map((entry) => (
-                    <ArmoryCard key={entry.id} entry={entry} />
-                  ))}
+      {changed.length > 0 && (
+        <div className="wiki-armory-shelves">
+          {changed.map(({ category, shown }) => (
+            <div
+              className="wiki-armory-shelf"
+              key={category ?? "other"}
+              style={{ "--shelf-tone": groupOf(category)?.tone } as CSSProperties}
+            >
+              {headed && (
+                <h3>
+                  {mark(category)}
+                  {named ? groupName(category) : text("Thay đổi", "Changed")}
+                  <small>{shown.length}</small>
+                </h3>
+              )}
+              {inRuns(shown, (entry) => (tiered ? entry.tier : null)).map(({ part: tier, entries: level }) => (
+                <div key={tier ?? "none"} className="wiki-armory-tier">
+                  {tier && (
+                    <p className="wiki-armory-tier-name">
+                      {nameOf(tier)}
+                      <small>{level.length}</small>
+                    </p>
+                  )}
+                  <div className="wiki-armory-grid">
+                    {level.map((entry) => (
+                      <ArmoryCard key={entry.id} entry={entry} />
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )
-      })}
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
       {removed.length > 0 && (
         <div className="wiki-armory-shelf">
           <h3>{sold ? text("Bị gỡ khỏi cửa hàng", "Taken out of the shop") : text("Đã gỡ", "Removed")}</h3>

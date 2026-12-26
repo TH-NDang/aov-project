@@ -10,6 +10,8 @@
   gap: 14px;
 }
 .wiki-patch-zone {
+  /* What the longest name of a group takes with its sign and the start of its line. */
+  --rail-room: 112px;
   min-width: 0;
   flex: var(--things, 1) 1 max(200px, var(--things, 1) * 90px + 36px);
   border-radius: var(--aov-radius-card);
@@ -24,6 +26,9 @@
   padding: 0;
   margin-bottom: 8px;
   background: none;
+}
+.wiki-patch-zone[data-part="enchantment"] {
+  --rail-room: 188px;
 }
 .wiki-patch-zone > h3 {
   font: var(--wiki-type-category);
@@ -148,6 +153,9 @@
 .wiki-patch-zone[data-size="many"] .wiki-patch-group {
   flex: var(--faces, 1) 1 calc(var(--faces, 1) * 56px + 22px);
 }
+.wiki-patch-zone:is([data-size="many"], [data-size="sorted"]):not([data-part="hero"]) .wiki-patch-group {
+  min-width: min(100%, calc(var(--rail-room) + 32px));
+}
 .wiki-patch-zone[data-size="many"] .wiki-patch-group[data-parted] {
   container: patch-kind / inline-size;
   flex: 1 1 100%;
@@ -166,7 +174,7 @@
 }
 /* A group is as wide as its icons ask for, and never narrower than its name and some of its line. */
 .wiki-patch-runs > .wiki-patch-shelf {
-  min-width: min(100%, 112px);
+  min-width: min(100%, var(--rail-room));
   flex: var(--faces) 1 calc(min(var(--faces), 3) * 47px + 22px);
 }
 .wiki-patch-shelf {
