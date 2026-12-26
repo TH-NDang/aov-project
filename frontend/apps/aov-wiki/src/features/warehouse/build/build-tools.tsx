@@ -5,6 +5,7 @@ import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { BuildQuery } from "../../../lib/build-address"
+import { BUILD_PANEL_ID, PART_NAMES } from "./build-board"
 import { pastedBuild } from "./build-model"
 import "./build-tools.css"
 
@@ -15,12 +16,15 @@ import "./build-tools.css"
 export function BuildTools({
   link,
   empty,
+  whole,
   onPaste,
   onReset,
 }: {
   /** The full address of the build on screen. */
   link: string
   empty: boolean
+  /** The way to the overview of the whole build, where no stats stand beside the board to hold it. */
+  whole?: { open: boolean; onToggle: () => void }
   onPaste: (build: { hero: string | null; query: BuildQuery }) => void
   onReset: () => void
 }) {
@@ -43,6 +47,16 @@ export function BuildTools({
 
   return (
     <div className="wiki-build-tools">
+      {whole && (
+        <WikiTip title={text(...PART_NAMES.overview)} side="bottom" cut>
+          <button type="button" aria-pressed={whole.open} aria-controls={BUILD_PANEL_ID} onClick={whole.onToggle}>
+            <WikiIcon name="overview" size={16} />
+            <span className="wiki-build-tools-label" data-cut>
+              {text(...PART_NAMES.overview)}
+            </span>
+          </button>
+        </WikiTip>
+      )}
       <ShareLink link={() => pageLink(link)}>
         <WikiTip title={shareLabel} side="bottom" cut>
           <ShareLinkTrigger className="wiki-build-tools-trigger" disabled={empty}>

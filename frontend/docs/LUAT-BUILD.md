@@ -71,8 +71,13 @@ Trang Build trên Wiki (`build-enchantments.tsx`, luật ở `build-set.ts`) gi�
 - `set=` ghi năm mã, ô trống để trống giữa hai dấu phẩy. Nhánh chưa có phù hiệu nào ghi bằng mã nhánh ở ô đầu của hàng.
 
 Bộ chọn (`build-set-picker.tsx`) trên máy tính là danh sách kèm nội dung của mục đang đứng: phím lên xuống hoặc rê chuột đổi
-mục, Enter hoặc bấm là lắp, Delete là bỏ. Trên điện thoại là ngăn kéo có cả bộ ở trên, mỗi phù hiệu hiện đủ nội dung, chạm
-là lắp.
+mục, Enter hoặc bấm là lắp, Delete là bỏ.
+
+Trên điện thoại (`build-set-strip.tsx`) không có vòng nhánh. Bộ chia thành hai thanh "Nhánh chính" và "Nhánh phụ", chỉ gồm
+năm phù hiệu. Ngăn kéo có hai thanh đó ở trên, dưới là tên các nhánh để xem, rồi từng phù hiệu với đủ nội dung, chạm là lắp:
+
+- Xem nhánh khác chưa đổi gì. Lấy một phù hiệu của nhánh đó thì hàng mới sang nhánh đó, theo luật đổi nhánh ở trên.
+- Bỏ phù hiệu cuối cùng của một nhánh thì nhánh cũng hết, trừ khi phù hiệu phụ bậc II bên cạnh còn cần nó.
 
 ## Lộ trình lên đồ: `build-path.ts` của Wiki
 

@@ -8,9 +8,11 @@ import { heroCatalogQuery } from "../../../lib/hero-api"
 import { buildHeroOf } from "../../../lib/hero-forms"
 import { BUILD_KEYS, buildHref, buildPath, isEmptyBuild, readBuildQuery } from "../../../lib/build-address"
 import { buildMeta, notFoundMeta } from "../../../lib/seo/page-meta"
+import { useMediaQuery } from "../../../lib/use-media-query"
 import { usePageHead } from "../../../lib/seo/use-page-head"
 import { SECTION_NAMES } from "../../../lib/wiki-sections"
-import { BuildBench, type BuildChange } from "./build-bench"
+import { BuildBench, STATS_BESIDE, type BuildChange } from "./build-bench"
+import { revealBuildPanel } from "./build-board"
 import { BuildHead } from "./build-head"
 import { isBuildPart, readBuildItems } from "./build-model"
 import { BuildPicks } from "./build-picks"
@@ -29,6 +31,7 @@ export default function BuildPage() {
   const { locale } = scope
   const text = useWikiText()
   const wide = usePageLayout() === "wide"
+  const beside = useMediaQuery(STATS_BESIDE)
   const navigate = useNavigate()
   const { heroCode } = useParams()
   const [params, setParams] = useSearchParams()
@@ -92,6 +95,11 @@ export default function BuildPage() {
     )
   }
 
+  function toggleOverview() {
+    change({ part: part === "overview" ? null : "overview" })
+    if (!wide) revealBuildPanel()
+  }
+
   // Another hero keeps the build and the open part: only the path changes.
   const search = params.size ? `?${params}` : ""
   const heroHead = (hero?.head ?? hero?.portrait)?.currentVersion?.url
@@ -120,6 +128,7 @@ export default function BuildPage() {
           <BuildTools
             link={new URL(share, window.location.origin).href}
             empty={empty}
+            whole={beside ? undefined : { open: part === "overview", onToggle: toggleOverview }}
             onReset={() => change(Object.fromEntries(BUILD_KEYS.map((key) => [key, null])))}
             onPaste={(build) => void navigate(scope.href(buildHref(build.hero ?? hero?.code ?? heroCode, build.query)))}
           />

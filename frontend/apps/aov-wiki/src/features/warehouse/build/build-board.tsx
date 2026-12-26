@@ -18,6 +18,15 @@ import "./build-board.css"
 /** The id of the panel under the board, which every part of the board opens itself in. */
 export const BUILD_PANEL_ID = "wiki-build-panel"
 
+/** Brings the panel into view where it opens under the board, unless the reader is about there already. */
+export function revealBuildPanel() {
+  requestAnimationFrame(() => {
+    const panel = document.getElementById(BUILD_PANEL_ID)
+    if (!panel || panel.getBoundingClientRect().top < 240) return
+    panel.scrollIntoView({ block: "start", behavior: "smooth" })
+  })
+}
+
 export const PART_NAMES: Record<BuildPart, readonly [string, string]> = {
   items: ["Trang bị", "Items"],
   enchantments: BUILD_PART_NAMES.enchantments,
@@ -82,7 +91,7 @@ function ItemSlot({
 /**
  * The build at a glance, as the game's loadout lays it out, and the way into each of its parts: the item slots
  * themselves, then enchantments, arcana and talent. A part opens under the board. The overview reads them all, so its way
- * in stands at the head of the board, not among the parts.
+ * in is not here among the parts but with what is about the whole build: the stats beside the board, or the head's tools.
  */
 export function BuildBoard({
   query,
@@ -149,15 +158,6 @@ export function BuildBoard({
               <span className="sr-only">{text(" vàng", " gold")}</span>
             </span>
           )}
-          <button
-            type="button"
-            className="wiki-build-whole"
-            aria-pressed={part === "overview"}
-            aria-controls={BUILD_PANEL_ID}
-            onClick={() => onPart("overview")}
-          >
-            {text(...PART_NAMES.overview)}
-          </button>
         </div>
         <ol className="wiki-build-slots" aria-label={text("Sáu ô đồ", "Six item slots")}>
           {items.map((code, at) => (

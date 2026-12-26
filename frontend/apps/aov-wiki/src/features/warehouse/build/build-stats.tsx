@@ -1,8 +1,10 @@
 import { useId, useState, type ReactNode } from "react"
 import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import { MAX_HERO_LEVEL, type StatGroup } from "../../../lib/hero-stat-analysis"
+import { BUILD_PANEL_ID, PART_NAMES } from "./build-board"
 import { StatHint } from "./build-stat-hint"
 import { StatConditions, StatMoments, StatSources } from "./build-stat-sources"
 import {
@@ -144,7 +146,12 @@ export function BuildStats({
   pending,
   hasSet,
   catalog,
-}: BuildStatsReading & { catalog: BuildCatalog }) {
+  whole,
+}: BuildStatsReading & {
+  catalog: BuildCatalog
+  /** The way to the overview of the whole build, where the stats stand beside the board. */
+  whole?: { open: boolean; onToggle: () => void }
+}) {
   const text = useWikiText()
   const title = text("Chỉ số sau lắp", "Stats with the build")
   const changes = after && loadoutChanges(stats, after)
@@ -163,6 +170,19 @@ export function BuildStats({
       <header className="wiki-build-stats-head">
         <h2>{title}</h2>
         {counted && <span>{text(`Cấp ${MAX_HERO_LEVEL}`, `Level ${MAX_HERO_LEVEL}`)}</span>}
+        {whole && (
+          <WikiTip title={text(...PART_NAMES.overview)}>
+            <button
+              type="button"
+              aria-label={text(...PART_NAMES.overview)}
+              aria-pressed={whole.open}
+              aria-controls={BUILD_PANEL_ID}
+              onClick={whole.onToggle}
+            >
+              <WikiIcon name="overview" size={18} />
+            </button>
+          </WikiTip>
+        )}
       </header>
       {pending ? (
         <div className="wiki-build-stats-waiting" aria-busy="true" />

@@ -12,18 +12,39 @@
 }
 .wiki-build-stats-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: 12px;
 }
 .wiki-build-stats-head > h2 {
   margin: 0;
+  margin-inline-end: auto;
   font: var(--wiki-type-entry);
   color: var(--aov-text);
 }
 .wiki-build-stats-head > span {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
+}
+/* The overview of the whole build, gold while it is open. */
+.wiki-build-stats-head > button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 50%;
+  margin-block: -4px;
+  padding: 0;
+  background: none;
+  color: var(--aov-text-soft);
+  cursor: pointer;
+  place-items: center;
+}
+.wiki-build-stats-head > button:hover {
+  color: var(--aov-text);
+}
+.wiki-build-stats-head > button[aria-pressed="true"] {
+  border-color: var(--aov-accent);
+  color: var(--aov-accent);
 }
 .wiki-build-stats-group > h3 {
   margin: 0 0 2px;

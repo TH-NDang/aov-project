@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react"
+import { useMemo, useState } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiText } from "../../../context/wiki-context"
@@ -7,7 +7,7 @@ import type { HeroListItem } from "../../../lib/hero-api"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { BuildActives } from "./build-actives"
 import { BuildArcana } from "./build-arcana"
-import { BUILD_PANEL_ID, BuildBoard, PART_NAMES } from "./build-board"
+import { BUILD_PANEL_ID, BuildBoard, PART_NAMES, revealBuildPanel } from "./build-board"
 import { BuildEnchantments } from "./build-enchantments"
 import { BuildFit } from "./build-fit"
 import { BuildItems } from "./build-items"
@@ -25,7 +25,7 @@ import "./build-bench.css"
 export type BuildChange = Partial<Record<keyof BuildQuery | "part", string | null>>
 
 /** Room for a column of stats beside the board; with less, a bar at the foot of the screen holds them. */
-const STATS_BESIDE = "(min-width: 1180px)"
+export const STATS_BESIDE = "(min-width: 1180px)"
 
 /**
  * Where a build is made: the board of its parts, the editor of the open one under it, and what comes of it, the hero's
@@ -49,7 +49,6 @@ export function BuildBench({
   const text = useWikiText()
   const wide = usePageLayout() === "wide"
   const beside = useMediaQuery(STATS_BESIDE)
-  const panel = useRef<HTMLElement>(null)
   // The item slot the shop fills; a build opened from a link starts at its first free one.
   const [slot, setSlot] = useState(() => Math.max(0, items.indexOf(null)))
   // The items panel shows the order they are bought in, in place of the shop.
@@ -70,20 +69,10 @@ export function BuildBench({
     hasSet: readBuildSet(query.set, (code) => catalog.enchantment.has(code)).some(Boolean),
   }
 
-  /** On a phone the editor sits under the board; it comes into view unless the reader is about there already. */
-  function reveal() {
-    if (wide) return
-    requestAnimationFrame(() => {
-      const editor = panel.current
-      if (!editor || editor.getBoundingClientRect().top < 240) return
-      editor.scrollIntoView({ block: "start", behavior: "smooth" })
-    })
-  }
-
   function openPart(next: BuildPart) {
     setTried(null)
     onChange({ part: next === "items" ? null : next })
-    reveal()
+    if (!wide) revealBuildPanel()
   }
 
   function pickSlot(at: number) {
@@ -127,7 +116,6 @@ export function BuildBench({
         />
         <BuildFit hero={hero} query={query} items={items} catalog={catalog} />
         <section
-          ref={panel}
           id={BUILD_PANEL_ID}
           className="wiki-build-panel"
           data-part={part}
@@ -183,7 +171,14 @@ export function BuildBench({
       {beside ? (
         <aside className="wiki-build-bench-stats" data-under-header>
           <div>
-            <BuildStats {...reading} catalog={catalog} />
+            <BuildStats
+              {...reading}
+              catalog={catalog}
+              whole={{
+                open: part === "overview",
+                onToggle: () => openPart(part === "overview" ? "items" : "overview"),
+              }}
+            />
           </div>
           <BuildActives items={items} catalog={catalog} />
         </aside>

@@ -1,16 +1,21 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
+  clearPiece,
   clearPlace,
   heldIn,
   nextEmptyPlace,
+  nextEmptySlot,
+  offeredBranch,
   placeInSet,
+  placePiece,
   readStageSet,
   rowBranches,
   slotEntries,
   tierAt,
   writeStageSet,
   type SetPlace,
+  type SetSlot,
 } from "../src/features/warehouse/build/build-set.ts"
 
 /** Three branches of two enchantments a tier: `rung-2b` is the second one of the forest's tier II. */
@@ -73,4 +78,37 @@ test("filling a place goes on to the next empty one", () => {
   assert.equal(nextEmptyPlace(read(FULL), "slot-5"), null)
   assert.equal(heldIn(read(FULL), "branch-4"), "vuc")
   assert.equal(heldIn(read(FULL), "slot-5"), "vuc-2a")
+})
+
+test("on a phone a piece brings its branch along and goes on from the row it took over", () => {
+  const put = (value: string | null, slot: SetSlot, branch: string, code: string) => {
+    const before = read(value)
+    const after = placePiece(before, slot, branch, code, ENTRIES)
+    return [writeStageSet(after), nextEmptySlot(after, before, slot)]
+  }
+  assert.deepEqual(put(null, 1, "rung", "rung-1a"), ["rung-1a", 2])
+  assert.deepEqual(put(null, 3, "rung", "rung-3b"), [",,rung-3b", 1])
+  assert.deepEqual(put("rung-1a,rung-2a", 3, "rung", "rung-3a"), ["rung-1a,rung-2a,rung-3a", 4])
+  assert.deepEqual(put(FULL, 3, "thap", "thap-3a"), [",,thap-3a,vuc-1a,vuc-2a", 1])
+  assert.deepEqual(put("rung-1a,rung-2a,rung-3a,vuc-1a", 5, "vuc", "vuc-2b"), [
+    "rung-1a,rung-2a,rung-3a,vuc-1a,vuc-2b",
+    null,
+  ])
+  assert.deepEqual(put(FULL, 5, "thap", "thap-1b"), ["rung-1a,rung-2a,rung-3a,vuc-1a,thap-1b", null])
+})
+
+test("on a phone a branch goes with its last piece, unless another piece still needs it", () => {
+  const off = (value: string, slot: SetSlot) => writeStageSet(clearPiece(read(value), slot, ENTRIES))
+  assert.equal(off("rung-1a", 1), null)
+  assert.equal(off("rung-1a,rung-2a", 1), ",rung-2a")
+  // The tier II beside it stands on the branch of the first secondary slot, and lets go of it in turn.
+  assert.equal(off(FULL, 4), "rung-1a,rung-2a,rung-3a,vuc,vuc-2a")
+  assert.equal(off("rung-1a,,,vuc,vuc-2a", 5), "rung-1a")
+})
+
+test("a slot of a phone first offers its own branch, then the one of the other secondary slot", () => {
+  assert.equal(offeredBranch(read(null), 1, BRANCHES), "rung")
+  assert.equal(offeredBranch(read("rung-1a"), 4, BRANCHES), "vuc")
+  assert.equal(offeredBranch(read("rung-1a,,,thap-1a"), 5, BRANCHES), "thap")
+  assert.equal(offeredBranch(read(FULL), 5, BRANCHES), "vuc")
 })

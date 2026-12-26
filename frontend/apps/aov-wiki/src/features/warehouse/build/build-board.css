@@ -14,7 +14,7 @@
   gap: 10px;
   padding: 12px 16px 16px;
 }
-/* The items' name, what they cost, and the way to read the whole build. */
+/* The items' name and what they cost. */
 .wiki-build-board-head {
   display: flex;
   align-items: center;
@@ -23,7 +23,7 @@
 .wiki-build-board-head > .wiki-build-part-name {
   margin-inline-end: auto;
 }
-/* The whole part opens the items, as the parts under it do; the slots and the overview's button stand over it. */
+/* The whole part opens the items, as the parts under it do; the slots stand over it. */
 .wiki-build-board-head > .wiki-build-part-name::after {
   position: absolute;
   inset: 0;
@@ -36,32 +36,6 @@
   font: var(--wiki-type-entry);
   color: var(--aov-accent);
   font-variant-numeric: tabular-nums;
-}
-.wiki-build-whole {
-  position: relative;
-  flex: none;
-  min-height: 30px;
-  border: 1px solid var(--aov-line-strong);
-  border-radius: 999px;
-  padding: 0 12px;
-  background: none;
-  color: var(--aov-text);
-  font: var(--wiki-type-meta);
-  font-weight: 600;
-  cursor: pointer;
-}
-/* A larger place to press than the pill drawn. */
-.wiki-build-whole::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-}
-.wiki-build-whole:hover {
-  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
-}
-.wiki-build-whole[aria-pressed="true"] {
-  border-color: var(--aov-accent);
-  color: var(--aov-accent);
 }
 .wiki-build-part-name {
   display: flex;

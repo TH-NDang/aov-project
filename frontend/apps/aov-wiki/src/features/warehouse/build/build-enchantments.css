@@ -167,39 +167,46 @@
   }
 }
 
-/*
- * The whole set over the choices of the phone's drawer: what is in it so far, with a gold ring around the place whose
- * choices stand under it.
- */
-.wiki-build-set-strip {
-  --set-spot: 100%;
-  --set-head: 56px;
-  --set-art: clamp(30px, 9.4cqi, 40px);
-  container-type: inline-size;
-  display: flex;
-  flex: none;
-  border-bottom: 1px solid var(--aov-line);
-  margin: 0 0 6px;
-  padding: 0 12px 8px;
-  list-style: none;
+/* A phone names the branches over two bars, and gives their room to the pieces. */
+.wiki-build-set-bar {
+  --set-spot: 30%;
+  --set-head: 88px;
+  --set-art: 64px;
+  --set-top: 78px;
+  max-width: 480px;
+  margin-inline: auto;
 }
-.wiki-build-set-strip .wiki-build-set-spot > :first-child {
+.wiki-build-set-bar + .wiki-build-set-bar {
+  --set-spot: 46%;
+  --set-head: 76px;
+  --set-art: 56px;
+  border-top: 1px dashed var(--aov-line-strong);
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.wiki-build-set-bar > h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 4px;
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+}
+.wiki-build-set-bar > h3 > small {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  text-align: end;
+}
+/* Two secondary pieces of different branches do not stand on one line. */
+.wiki-build-set-line[data-apart] {
+  visibility: hidden;
+}
+/* The piece whose choices the drawer shows. */
+[data-vaul-drawer] .wiki-build-set-spot > :first-child {
   grid-template-rows: var(--set-head);
 }
-.wiki-build-set-strip > li {
-  position: relative;
-  flex: 1;
-  max-width: 60px;
-}
-/* A dashed rule before each secondary branch, as between the rows of the stage. */
-.wiki-build-set-strip > :is(:nth-child(5), :nth-child(7))::before {
-  position: absolute;
-  inset-block: 14px;
-  inset-inline-start: 0;
-  border-inline-start: 1px dashed var(--aov-line-strong);
-  content: "";
-}
-.wiki-build-set-strip [aria-expanded="true"] > :first-child {
+[data-vaul-drawer] .wiki-build-set-spot > [aria-expanded="true"] > :first-child {
   outline: 2px solid var(--aov-accent);
   outline-offset: 2px;
 }

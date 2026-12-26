@@ -11,11 +11,15 @@ import { BuildPeek, type PeekProps } from "./build-peek"
 import { BranchCard, branchSuitability, EnchantmentCard, EnchantmentText } from "./build-readings"
 import { BuildRemove } from "./build-remove"
 import {
+  clearPiece,
   clearPlace,
   heldIn,
   isBranch,
   nextEmptyPlace,
+  nextEmptySlot,
+  offeredBranch,
   placeInSet,
+  placePiece,
   readStageSet,
   rowBranches,
   rowOf,
@@ -25,9 +29,11 @@ import {
   tierAt,
   writeStageSet,
   type SetPlace,
+  type SetSlot,
   type StageSet,
 } from "./build-set"
-import { SetPicker } from "./build-set-picker"
+import { SetPicker, type SetChoice } from "./build-set-picker"
+import { SetStrip, useSetBars } from "./build-set-strip"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-enchantments.css"
 
@@ -93,8 +99,11 @@ function Spot({
  * The enchantments of a build on the stage of the game's set screen: the primary branch with its three tiers, then the
  * two secondary ones under a dashed rule. The set is put together one place at a time: a press on a place opens what it
  * can take (`SetPicker`), and filling an empty one goes on to the next empty one. Nothing is placed but what the reader
- * takes, and the cross on a piece takes it off again. A mouse resting on a piece reads it. `value` is the set as the
- * address writes it (`set=`, build-set.ts).
+ * takes, and the cross on a piece takes it off again. A mouse resting on a piece reads it.
+ *
+ * A phone shows two bars of pieces without the branches: a piece is taken from any branch and brings it along.
+ *
+ * `value` is the set as the address writes it (`set=`, build-set.ts).
  */
 export function BuildEnchantments({
   catalog,
@@ -108,10 +117,13 @@ export function BuildEnchantments({
   const { locale } = useWikiContext()
   const text = useWikiText()
   const wide = usePageLayout() === "wide"
+  const bars = useSetBars()
   const stage = useRef<HTMLDivElement>(null)
   // The place the picker stands at. It keeps it while it closes, so that its content stays to the end.
   const [picking, setPicking] = useState<{ place: SetPlace; at: HTMLElement } | null>(null)
   const [open, setOpen] = useState(false)
+  // The branch a phone's drawer shows the pieces of, once the reader looked at another than the slot's own.
+  const [seen, setSeen] = useState<string | null>(null)
   // What was just written, until the address has it: the picker goes on at once and must not show the set before it.
   const [written, setWritten] = useState<{ value: string | null } | null>(null)
   useEffect(() => setWritten(null), [value])
@@ -150,20 +162,39 @@ export function BuildEnchantments({
     setWritten({ value: written })
     onChange(written)
   }
-  const clear = (place: SetPlace) => write(clearPlace(set, place, entries))
+  /** The branch whose pieces a phone shows for a slot. */
+  const branchShown = (slot: SetSlot) =>
+    (picking?.place === `slot-${slot}` ? seen : null) ?? offeredBranch(set, slot, codes)
+  function clear(place: SetPlace) {
+    if (wide) return write(clearPlace(set, place, entries))
+    setSeen(branchShown(slotOf(place)))
+    write(clearPiece(set, slotOf(place), entries))
+  }
   function show(place: SetPlace) {
     const at = stage.current?.querySelector<HTMLElement>(`[data-set-place="${place}"] > button`)
     if (!at) return
     setPicking({ place, at })
+    setSeen(null)
     setOpen(true)
   }
 
   /** The place whose choices a press on `place` opens: its own, or first the branch of its row when that has none. */
   const askedAt = (place: SetPlace): SetPlace => {
     const row = rowOf(slotOf(place))
-    return set.branches[row] ? place : `branch-${row}`
+    return set.branches[row] || !wide ? place : `branch-${row}`
+  }
+  function takePiece(slot: SetSlot, code: string) {
+    const held = set.slots[slot - 1]
+    const branch = branchShown(slot)
+    if (code === held || !branch) return setOpen(false)
+    const next = placePiece(set, slot, branch, code, entries)
+    write(next)
+    const on = held && branch === set.branches[rowOf(slot)] ? null : nextEmptySlot(next, set, slot)
+    if (on) show(`slot-${on}`)
+    else setOpen(false)
   }
   function take(place: SetPlace, code: string) {
+    if (!wide) return takePiece(slotOf(place), code)
     const asked = askedAt(place)
     const held = heldIn(set, asked)
     const next = placeInSet(set, asked, code, entries)
@@ -186,7 +217,7 @@ export function BuildEnchantments({
       ? text(`Phù hiệu phụ ${second}`, `Secondary ${second}`)
       : text(`Phù hiệu chính bậc ${TIERS[slot]}`, `Primary tier ${TIERS[slot]}`)
   }
-  const choicesOf = (place: SetPlace) => {
+  const choicesOf = (place: SetPlace): SetChoice[] => {
     const held = heldIn(set, place)
     const slot = slotOf(place)
     if (isBranch(place))
@@ -201,7 +232,8 @@ export function BuildEnchantments({
           chosen: code === held,
         }
       })
-    return slotEntries(set, slot, entries).flatMap(({ id }) => {
+    const offered = wide ? slotEntries(set, slot, entries) : slotEntries(set, slot, entries, branchShown(slot))
+    return offered.flatMap(({ id }) => {
       const entry = catalog.enchantment.get(id)
       if (!entry) return []
       return {
@@ -228,6 +260,7 @@ export function BuildEnchantments({
       )
     }
     const entry = code ? catalog.enchantment.get(code) : undefined
+    const slot = slotOf(place)
     return (
       <span className="wiki-build-set-art">
         {entry ? (
@@ -235,7 +268,9 @@ export function BuildEnchantments({
         ) : (
           <EmptyArtwork kind="enchantments" mark={plus} />
         )}
-        <span className="wiki-build-set-tier">{TIERS[entry?.content.tier ?? tierAt(set, slotOf(place))]}</span>
+        <span className="wiki-build-set-tier">
+          {TIERS[entry?.content.tier ?? tierAt(set, slot, wide ? undefined : branchShown(slot))]}
+        </span>
       </span>
     )
   }
@@ -259,9 +294,19 @@ export function BuildEnchantments({
       </Spot>
     )
   }
-  const line = (place: SetPlace) => (
-    <span className="wiki-build-set-line" data-top={place === "slot-3" || undefined} style={tone(place)} aria-hidden />
+  const line = (place: SetPlace, apart = false) => (
+    <span
+      className="wiki-build-set-line"
+      data-top={place === "slot-3" || undefined}
+      data-apart={apart || undefined}
+      style={tone(place)}
+      aria-hidden
+    />
   )
+  /** The names of the branches a bar has pieces of. */
+  const branchesIn = (slots: readonly SetSlot[]) =>
+    [...new Set(slots.map((slot) => set.branches[rowOf(slot)]))].flatMap((code) => branchNamed(code) ?? [])
+  const sideApart = !!set.branches[4] && !!set.branches[5] && set.branches[4] !== set.branches[5]
   const asked = picking && askedAt(picking.place)
 
   return (
@@ -279,6 +324,27 @@ export function BuildEnchantments({
         {(peek) => {
           // A press belongs to the picker; the card only reads what the mouse rests on.
           const hover: Hover = (piece) => (wide ? peek(piece) : {})
+          if (!wide)
+            return (
+              <div ref={stage} className="wiki-build-set">
+                {bars.map(({ name, slots }) => (
+                  <section key={name} className="wiki-build-set-bar">
+                    <h3>
+                      {name}
+                      <small>{branchesIn(slots).map(branchName).join(", ")}</small>
+                    </h3>
+                    <div className="wiki-build-set-row">
+                      {slots.map((slot, at) => (
+                        <Fragment key={slot}>
+                          {at > 0 && line(`slot-${slot}`, slot === 5 && sideApart)}
+                          {spot(`slot-${slot}`, hover)}
+                        </Fragment>
+                      ))}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            )
           return (
             <div ref={stage} className="wiki-build-set">
               <div className="wiki-build-set-row">
@@ -305,7 +371,7 @@ export function BuildEnchantments({
       </BuildPeek>
       {picking && asked && (
         <SetPicker
-          place={`${picking.place} ${asked}`}
+          place={`${picking.place} ${wide ? asked : branchShown(slotOf(asked))}`}
           at={picking.at}
           room={stage.current}
           title={labelOf(asked)}
@@ -315,22 +381,32 @@ export function BuildEnchantments({
           onPick={(code) => take(picking.place, code)}
           onClear={heldIn(set, asked) ? () => clear(asked) : undefined}
           strip={
-            <ol className="wiki-build-set-strip">
-              {SET_PLACES.map((place) => (
-                <li key={place}>
-                  <Spot
-                    place={place}
-                    name={nameIn(place)}
-                    label={labelOf(place)}
-                    open={place === asked}
-                    style={tone(place)}
-                    onOpen={() => show(place)}
-                  >
-                    {face(place)}
-                  </Spot>
-                </li>
-              ))}
-            </ol>
+            !wide && (
+              <SetStrip
+                slot={slotOf(asked)}
+                branches={rowBranches(set, rowOf(slotOf(asked)), codes).flatMap((code) => {
+                  const branch = branchNamed(code)
+                  return branch ? { code, name: branchName(branch) } : []
+                })}
+                branch={branchShown(slotOf(asked))}
+                onBranch={setSeen}
+                spot={(slot) => {
+                  const place: SetPlace = `slot-${slot}`
+                  return (
+                    <Spot
+                      place={place}
+                      name={nameIn(place)}
+                      label={labelOf(place)}
+                      open={place === asked}
+                      style={tone(place)}
+                      onOpen={() => show(place)}
+                    >
+                      {face(place)}
+                    </Spot>
+                  )
+                }}
+              />
+            )
           }
         />
       )}

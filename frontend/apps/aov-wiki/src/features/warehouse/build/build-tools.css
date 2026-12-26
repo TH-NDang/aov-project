@@ -24,6 +24,10 @@
   border-color: var(--aov-line-strong);
   color: var(--aov-text);
 }
+.wiki-build-tools > button[aria-pressed="true"] {
+  border-color: var(--aov-accent);
+  color: var(--aov-accent);
+}
 .wiki-build-tools > button:disabled {
   cursor: default;
   opacity: 0.5;

@@ -1,4 +1,11 @@
-import { emptySet, PRIMARY_SLOTS, tierOf, type EnchantmentSet, type SetEnchantment } from "@aov/ui/lib/enchantment-set"
+import {
+  emptySet,
+  PRIMARY_SLOTS,
+  SECONDARY_SLOTS,
+  tierOf,
+  type EnchantmentSet,
+  type SetEnchantment,
+} from "@aov/ui/lib/enchantment-set"
 import { writeBuildSlots } from "../../../lib/build-address.ts"
 
 /** The rows of the stage, by the slot their branch comes before: the primary branch, then one for each secondary slot. */
@@ -38,19 +45,20 @@ export const rowOf = (slot: SetSlot): SetRow => (slot <= PRIMARY_SLOTS.length ? 
 export const slotOf = (place: SetPlace) => Number(place.slice(-1)) as SetSlot
 export const isBranch = (place: SetPlace) => place.startsWith("branch")
 
-/** The tier a slot takes: the primary branch's by its number; a secondary one is tier I, or II beside its own branch. */
-export const tierAt = (set: StageSet, slot: SetSlot) =>
-  slot <= PRIMARY_SLOTS.length ? slot : slot === 5 && set.branches[4] === set.branches[5] ? 2 : 1
+/**
+ * The tier a slot takes from a branch, its own row's unless told: the primary branch's by its number; a secondary one is
+ * tier I, or II beside its own branch.
+ */
+export const tierAt = (set: StageSet, slot: SetSlot, branch = set.branches[rowOf(slot)]) =>
+  slot <= PRIMARY_SLOTS.length ? slot : slot === 5 && branch === set.branches[4] ? 2 : 1
 
 /** The branches a row may take: any for the primary one, any other for a secondary one. */
 export const rowBranches = (set: StageSet, row: SetRow, branches: readonly string[]) =>
   row === 1 ? [...branches] : branches.filter((code) => code !== set.branches[1])
 
-/** What a slot may take, none before its row has a branch. */
-export function slotEntries(set: StageSet, slot: SetSlot, entries: Entries) {
-  const branch = set.branches[rowOf(slot)]
-  return branch ? tierOf(entries, branch, tierAt(set, slot)) : []
-}
+/** What a slot may take from a branch, its own row's unless told; none before there is one. */
+export const slotEntries = (set: StageSet, slot: SetSlot, entries: Entries, branch = set.branches[rowOf(slot)]) =>
+  branch ? tierOf(entries, branch, tierAt(set, slot, branch)) : []
 
 /**
  * Reads a set from the address (`set=`): five codes with an empty place for each empty slot. A branch nothing is taken
@@ -112,3 +120,38 @@ export const heldIn = (set: StageSet, place: SetPlace) =>
 /** The next empty place after one, none when everything after it is filled. */
 export const nextEmptyPlace = (set: StageSet, from: SetPlace) =>
   SET_PLACES.slice(SET_PLACES.indexOf(from) + 1).find((place) => !heldIn(set, place)) ?? null
+
+/*
+ * A phone has no places for the branches: a piece brings its own along, and a row lets go of its branch with its last
+ * piece.
+ */
+
+/** Puts a piece of a branch in a slot. Another branch than the row had takes the row over. */
+export function placePiece(set: StageSet, slot: SetSlot, branch: string, code: string, entries: Entries) {
+  const row = rowOf(slot)
+  const ready = set.branches[row] === branch ? set : placeInSet(set, `branch-${row}`, branch, entries)
+  return placeInSet(ready, `slot-${slot}`, code, entries)
+}
+
+/** Empties a slot, and lets go of every branch that no piece stands on. */
+export function clearPiece(set: StageSet, slot: SetSlot, entries: Entries) {
+  const without = clearPlace(set, `slot-${slot}`, entries)
+  return SET_ROWS.reduce((left, row) => {
+    const freed = clearPlace(left, `branch-${row}`, entries)
+    return freed.slots.every((code, at) => code === left.slots[at]) ? freed : left
+  }, without)
+}
+
+/** The branch a slot first offers on a phone: its row's, else the other secondary one's, whose tier II may follow. */
+export function offeredBranch(set: StageSet, slot: SetSlot, branches: readonly string[]) {
+  const row = rowOf(slot)
+  const beside = row === 1 ? null : set.branches[row === 5 ? 4 : 5]
+  return set.branches[row] ?? beside ?? rowBranches(set, row, branches)[0] ?? null
+}
+
+/** The slot a phone goes on to once a piece stands in one: the next empty one, from the start of a row just taken over. */
+export function nextEmptySlot(set: StageSet, before: StageSet, slot: SetSlot): SetSlot | null {
+  const row = rowOf(slot)
+  const from = set.branches[row] === before.branches[row] ? slot : row
+  return [...PRIMARY_SLOTS, ...SECONDARY_SLOTS].find((other) => other >= from && !set.slots[other - 1]) ?? null
+}

@@ -169,7 +169,7 @@ function ChoiceCards({ choices, onPick, onClear }: ChoicesProps) {
 
 /**
  * What a place of the build can take: a popover at the place, or a drawer from below on a phone, where `strip` stands
- * over the choices with the whole set. One picker serves every place, so it goes from one to the next (`place`).
+ * over the choices. One picker serves every place, so it goes from one to the next (`place`).
  */
 export function SetPicker({
   place,
