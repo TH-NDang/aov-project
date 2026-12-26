@@ -33,6 +33,22 @@
   font: var(--wiki-type-entry);
   color: var(--aov-text);
 }
+.wiki-build-overview-part[data-part="hero"] h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wiki-build-overview-face {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.wiki-build-overview-part > header > span {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
 .wiki-build-overview-part > header > button {
   height: 32px;
   border: 1px solid var(--aov-line);

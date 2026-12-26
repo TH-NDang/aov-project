@@ -2,12 +2,15 @@ import { useState } from "react"
 import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiTip } from "../../../components/wiki-tip"
-import { useWikiText } from "../../../context/wiki-context"
+import { useWikiContext, useWikiText } from "../../../context/wiki-context"
+import type { HeroListItem } from "../../../lib/hero-api"
 import { MAX_HERO_LEVEL, type StatGroup } from "../../../lib/hero-stat-analysis"
 import { BUILD_PANEL_ID, PART_NAMES } from "./build-board"
 import { Fold, FoldHead, useFolds } from "./build-fold"
+import { BuildPeek } from "./build-peek"
+import { sourceCard, sourceKind } from "./build-source-card"
 import { StatHint } from "./build-stat-hint"
-import { StatConditions, StatMoments, StatSources } from "./build-stat-sources"
+import { StatConditions, StatMoments, StatSources, type SourcePeek } from "./build-stat-sources"
 import {
   loadoutChanges,
   loadoutReading,
@@ -30,11 +33,15 @@ export interface BuildStatsReading {
   /** The stats with the shop's item under the pointer in the open slot; null while none is pointed at. */
   after: LoadoutStat[] | null
   moments: LoadoutMoment[]
-  heroName: string | undefined
+  hero: HeroListItem | undefined
+  /** The hero's own stats with nothing on. */
+  own: LoadoutStat[]
+  /** The arcana page as the address writes it. */
+  slots: string | null
   /** The hero's own stats count in `stats`. */
   counted: boolean
   pending: boolean
-  /** The build has enchantments, which the sums leave out. */
+  /** The build has enchantments, of which the sums count only what simply gives a stat. */
   hasSet: boolean
 }
 
@@ -42,15 +49,17 @@ export interface BuildStatsReading {
 function StatLine({
   stat,
   change,
-  heroName,
+  hero,
   catalog,
+  peek,
   fold,
 }: {
   stat: LoadoutStat
   /** What the pointed item would change. */
   change: { value: number; percent: number } | undefined
-  heroName: string
+  hero: HeroListItem | undefined
   catalog: BuildCatalog
+  peek: SourcePeek
   fold: { open: boolean; onToggle: () => void }
 }) {
   const text = useWikiText()
@@ -80,7 +89,7 @@ function StatLine({
           </>
         }
       >
-        <StatSources sources={stat.sources} heroName={heroName} catalog={catalog} />
+        <StatSources sources={stat.sources} hero={hero} catalog={catalog} peek={peek} />
       </Fold>
       {stat.wasted > 0 && (
         <p className="wiki-build-stat-condition" data-over>
@@ -100,14 +109,16 @@ function StatList({
   name,
   stats,
   changes,
-  heroName,
+  hero,
   catalog,
+  peek,
 }: {
   name: string
   stats: readonly LoadoutStat[]
   changes: ReturnType<typeof loadoutChanges> | null
-  heroName: string
+  hero: HeroListItem | undefined
   catalog: BuildCatalog
+  peek: SourcePeek
 }) {
   const folds = useFolds(stats.map((stat) => stat.key))
   return (
@@ -121,8 +132,9 @@ function StatList({
             key={stat.key}
             stat={stat}
             change={changes?.get(stat.key)}
-            heroName={heroName}
+            hero={hero}
             catalog={catalog}
+            peek={peek}
             fold={folds.line(stat.key)}
           />
         ))}
@@ -140,7 +152,9 @@ export function BuildStats({
   stats,
   after,
   moments,
-  heroName,
+  hero,
+  own,
+  slots,
   counted,
   pending,
   hasSet,
@@ -151,6 +165,7 @@ export function BuildStats({
   /** The way to the overview of the whole build, where the stats stand beside the board. */
   whole?: { open: boolean; onToggle: () => void }
 }) {
+  const { locale } = useWikiContext()
   const text = useWikiText()
   const [stacksOpen, setStacksOpen] = useState(false)
   const title = text("Chỉ số sau lắp", "Stats with the build")
@@ -187,48 +202,59 @@ export function BuildStats({
       {pending ? (
         <div className="wiki-build-stats-waiting" aria-busy="true" />
       ) : (
-        <>
-          {!counted && (
-            <p className="wiki-build-stats-note">
-              {heroName
-                ? text("Chưa có chỉ số gốc của tướng này.", "This hero's own stats are not recorded yet.")
-                : text("Chọn tướng để cộng cả chỉ số gốc.", "Pick a hero to add their own stats.")}
-            </p>
+        <BuildPeek
+          card={(piece) => sourceCard(piece, { hero, own, slots, catalog }, locale)}
+          sheet={(piece) => text(...sourceKind(piece))}
+        >
+          {(peek) => (
+            <>
+              {!counted && (
+                <p className="wiki-build-stats-note">
+                  {hero
+                    ? text("Chưa có chỉ số gốc của tướng này.", "This hero's own stats are not recorded yet.")
+                    : text("Chọn tướng để cộng cả chỉ số gốc.", "Pick a hero to add their own stats.")}
+                </p>
+              )}
+              {GROUPS.map((group) => {
+                const members = inGroup(group.key)
+                return (
+                  members.length > 0 && (
+                    <StatList
+                      key={group.key}
+                      name={text(...group.name)}
+                      stats={members}
+                      changes={changes}
+                      hero={hero}
+                      catalog={catalog}
+                      peek={peek}
+                    />
+                  )
+                )
+              })}
+              {moments.length > 0 && (
+                <div className="wiki-build-stats-group">
+                  <Fold
+                    open={stacksOpen}
+                    onToggle={() => setStacksOpen(!stacksOpen)}
+                    icon={<WikiIcon name="spark" size={16} />}
+                    name={text("Cộng dồn, có điều kiện", "Stacks and conditions")}
+                    end={<strong>{moments.length}</strong>}
+                  >
+                    <StatMoments moments={moments} catalog={catalog} peek={peek} />
+                  </Fold>
+                </div>
+              )}
+              {hasSet && (
+                <p className="wiki-build-stats-note">
+                  {text(
+                    "Phù hiệu chỉ tính phần cộng thẳng chỉ số.",
+                    "Of the enchantments, only plain stats are counted.",
+                  )}
+                </p>
+              )}
+            </>
           )}
-          {GROUPS.map((group) => {
-            const members = inGroup(group.key)
-            return (
-              members.length > 0 && (
-                <StatList
-                  key={group.key}
-                  name={text(...group.name)}
-                  stats={members}
-                  changes={changes}
-                  heroName={heroName ?? ""}
-                  catalog={catalog}
-                />
-              )
-            )
-          })}
-          {moments.length > 0 && (
-            <div className="wiki-build-stats-group">
-              <Fold
-                open={stacksOpen}
-                onToggle={() => setStacksOpen(!stacksOpen)}
-                icon={<WikiIcon name="spark" size={16} />}
-                name={text("Cộng dồn, có điều kiện", "Stacks and conditions")}
-                end={<strong>{moments.length}</strong>}
-              >
-                <StatMoments moments={moments} catalog={catalog} />
-              </Fold>
-            </div>
-          )}
-          {hasSet && (
-            <p className="wiki-build-stats-note">
-              {text("Chưa tính hiệu ứng phù hiệu.", "Enchantment effects are not counted.")}
-            </p>
-          )}
-        </>
+        </BuildPeek>
       )}
     </section>
   )

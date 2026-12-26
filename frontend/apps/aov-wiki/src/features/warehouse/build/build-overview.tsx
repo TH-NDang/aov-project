@@ -1,21 +1,25 @@
 import { useState, type ReactNode } from "react"
 import { ArcanaPageCard } from "@aov/ui/components/arcana-page-card"
-import { arcanaPageLevel, arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
+import { arcanaPageLevel } from "@aov/ui/lib/arcana-totals"
 import { PRIMARY_SLOTS } from "@aov/ui/lib/enchantment-set"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { WikiImage } from "../../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { BuildQuery } from "../../../lib/build-address"
+import { MAX_HERO_LEVEL } from "../../../lib/hero-stat-analysis"
 import { warehouseImage, warehouseName, warehouseText } from "../../../lib/warehouse-types"
 import type { WarehouseEnchantment, WarehouseItem } from "../use-item-catalog"
 import { arcanaStatName } from "../warehouse-arcana"
 import { WarehouseArtwork } from "../warehouse-artwork"
-import { byColor, readArcanaPage, statsOf } from "./arcana-page-model"
+import { byColor, readArcanaPage } from "./arcana-page-model"
 import { PART_NAMES } from "./build-board"
 import { ItemFacts, ItemStats } from "./build-item-facts"
 import { readBuildSet, type BuildPart } from "./build-model"
 import { BuildPathList } from "./build-path-list"
 import { BuildPeek, type PeekProps } from "./build-peek"
 import { EnchantmentCard, EnchantmentEffect, ItemCard, ItemEffects, SpellCooldown, SpellLines } from "./build-readings"
+import { HeroTotals, PartTotals } from "./build-totals"
+import { loadoutShares, type LoadoutStat } from "./loadout-stats"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-overview.css"
 
@@ -106,17 +110,26 @@ function EnchantmentLine({ entry, full, peek }: { entry: WarehouseEnchantment; f
 }
 
 /**
- * The whole build in one look: the order it is bought in, each item with its stats and what it is for, then the
- * enchantments beside the arcana page and the talent. A piece opens its full text beside it, and one button writes
- * every text out for a reader who wants to go through them all.
+ * The whole build in one look: the hero's own stats, the order the items are bought in, each item with its stats and
+ * what it is for, then the enchantments beside the arcana page and the talent. Under each part stands what it adds up
+ * to. A piece opens its full text beside it, and one button writes every text out for a reader who wants to go through
+ * them all.
  */
 export function BuildOverview({
   query,
+  hero,
+  own,
+  stats,
   items,
   catalog,
   onEdit,
 }: {
   query: BuildQuery
+  hero: { name: string; head: string | undefined } | undefined
+  /** The hero's own stats, none until they are known. */
+  own: readonly LoadoutStat[]
+  /** The stats with the build on, which know what each part adds. */
+  stats: readonly LoadoutStat[]
   items: readonly (string | null)[]
   catalog: BuildCatalog
   onEdit: (part: BuildPart) => void
@@ -159,6 +172,27 @@ export function BuildOverview({
     >
       {(peek) => (
         <div className="wiki-build-overview" data-full={full || undefined}>
+          {hero && own.length > 0 && (
+            <section className="wiki-build-overview-part" data-part="hero" aria-label={hero.name}>
+              <header>
+                <h3>
+                  {hero.head && (
+                    <WikiImage
+                      className="wiki-build-overview-face"
+                      src={hero.head}
+                      frameWidth={64}
+                      alt=""
+                      width="32"
+                      height="32"
+                    />
+                  )}
+                  {hero.name}
+                </h3>
+                <span>{text(`Chỉ số gốc cấp ${MAX_HERO_LEVEL}`, `Own stats at level ${MAX_HERO_LEVEL}`)}</span>
+              </header>
+              <HeroTotals stats={own} />
+            </section>
+          )}
           {held.length > 0 && (
             <section className="wiki-build-overview-part" aria-label={text("Lộ trình lên đồ", "Build path")}>
               <header>
@@ -184,6 +218,7 @@ export function BuildOverview({
                 <ItemLine key={entry.id} entry={entry} count={count} full={full} peek={peek(entry.code)} />
               ))}
             </ul>
+            <PartTotals shares={loadoutShares(stats, ["item", "effect"])} />
           </Part>
           <div className="wiki-build-overview-pair">
             <Part part="enchantments" empty={!hasSet} onEdit={onEdit}>
@@ -194,12 +229,13 @@ export function BuildOverview({
                   ))}
                 </ul>
               ))}
+              <PartTotals shares={loadoutShares(stats, ["enchantment"])} />
             </Part>
             <div>
               <Part part="arcana" empty={!page.length} onEdit={onEdit}>
                 <ArcanaPageCard
                   level={arcanaPageLevel(page, () => tier)}
-                  totals={arcanaPageTotals(page, statsOf(arcana))}
+                  totals={[]}
                   pieces={page.flatMap((piece) => {
                     const entry = pool.find((candidate) => candidate.code === piece.id)
                     return entry
@@ -215,6 +251,7 @@ export function BuildOverview({
                   untitled
                   locale={locale}
                 />
+                <PartTotals shares={loadoutShares(stats, ["arcana"])} />
               </Part>
               <Part part="spell" empty={!spell} onEdit={onEdit}>
                 {spell && (

@@ -55,7 +55,7 @@ export function BuildBench({
   const [ordering, setOrdering] = useState(false)
   // The item of the shop the reader points at.
   const [tried, setTried] = useState<string | null>(null)
-  const loadout = useLoadout({ hero, slots: query.slots, catalog })
+  const loadout = useLoadout({ hero, set: query.set, slots: query.slots, catalog })
   const { read, readMoments } = loadout
   const stats = useMemo(() => read(items), [read, items])
   const after = useMemo(() => (tried ? read(placeItem(items, tried, slot).items) : null), [read, items, tried, slot])
@@ -63,7 +63,9 @@ export function BuildBench({
     stats,
     after,
     moments: useMemo(() => readMoments(items), [readMoments, items]),
-    heroName: hero?.name,
+    hero,
+    own: loadout.own,
+    slots: query.slots,
     counted: loadout.counted,
     pending: loadout.pending,
     hasSet: readBuildSet(query.set, (code) => catalog.enchantment.has(code)).some(Boolean),
@@ -163,7 +165,15 @@ export function BuildBench({
                   <BuildActives items={items} catalog={catalog} />
                 </>
               )}
-              <BuildOverview query={query} items={items} catalog={catalog} onEdit={openPart} />
+              <BuildOverview
+                query={query}
+                hero={hero && { name: hero.name, head: (hero.head ?? hero.portrait)?.currentVersion?.url }}
+                own={loadout.own}
+                stats={stats}
+                items={items}
+                catalog={catalog}
+                onEdit={openPart}
+              />
             </>
           )}
         </section>

@@ -18,11 +18,12 @@ import {
   type StatGroup,
   type StatNumbers,
 } from "../../../lib/hero-stat-analysis.ts"
+import type { EnchantmentGift } from "./enchantment-stats.ts"
 
 /**
  * What a hero's stats read once a build is on: the hero's own at a level, then what the items, the effects that always
- * hold and the arcana page add. frontend/docs/LUAT-BUILD.md tells the rules in words. Enchantments are recorded as text
- * alone, so they add nothing here.
+ * hold, the enchantments that simply give a stat and the arcana page add. frontend/docs/LUAT-BUILD.md tells the rules
+ * in words.
  */
 
 /** What the sums read of an item. */
@@ -44,16 +45,18 @@ export interface Loadout {
   /** What every hero shares for a stat, with its cap. */
   rules?: readonly SharedStat[]
   items: readonly (LoadoutItem | null | undefined)[]
+  enchantments?: readonly { code: string; gifts: readonly EnchantmentGift[] }[]
   arcana: readonly ArcanaStat[]
 }
 
 /** One thing that adds to a stat. A `percent` amount on a stat counted in points raises the whole of it. */
 export interface LoadoutSource {
-  from: "hero" | "item" | "effect" | "arcana"
+  from: "hero" | "item" | "effect" | "enchantment" | "arcana"
   /** The item, for an item's own stat and for an effect. */
   item?: string
   /** The key of the effect. */
   effect?: string
+  enchantment?: string
   /** How many of the item the build holds, when each adds the same. */
   count: number
   amount: number
@@ -171,13 +174,20 @@ function effectsAtWork(items: readonly LoadoutItem[], level: number) {
 interface Part extends LoadoutSource {
   key: string
   grant?: ItemStatGrantData
+  /** The amount is a percent of what the items give of the stat, until the stat is worked out. */
+  ofItems?: boolean
 }
 
 const sameSource = (a: Part, b: Part) =>
-  a.key === b.key && a.from === b.from && a.item === b.item && a.effect === b.effect && a.percent === b.percent
+  a.key === b.key &&
+  a.from === b.from &&
+  a.item === b.item &&
+  a.effect === b.effect &&
+  a.enchantment === b.enchantment &&
+  a.percent === b.percent
 
 /** The stats of the hero with the build on, in the order of the attribute screen; a stat at nothing is left out. */
-export function loadoutStats({ level, hero, rules, items, arcana }: Loadout): LoadoutStat[] {
+export function loadoutStats({ level, hero, rules, items, enchantments = [], arcana }: Loadout): LoadoutStat[] {
   const held = items.filter((item): item is LoadoutItem => !!item)
   const parts: Part[] = []
   const add = (stat: string, part: Omit<Part, "key">) => {
@@ -205,6 +215,9 @@ export function loadoutStats({ level, hero, rules, items, arcana }: Loadout): Lo
         grant,
       })
     }
+  for (const { code, gifts } of enchantments)
+    for (const { stat, amount, percent, ofItems } of gifts)
+      add(stat, { from: "enchantment", enchantment: code, count: 1, amount, percent: percent && !ofItems, ofItems })
   for (const stat of arcana)
     add(stat.key, { from: "arcana", count: 1, amount: stat.value, percent: isPercent(stat.unit) })
 
@@ -227,7 +240,7 @@ export function loadoutStats({ level, hero, rules, items, arcana }: Loadout): Lo
     let points = 0
     let percent = 0
     for (const part of parts) {
-      if (part.key !== key) continue
+      if (part.key !== key || part.ofItems) continue
       const scaled = (part.grant?.scalings ?? []).reduce(
         (sum, scaling) => sum + scaling.value * (isPercent(scaling.unit) ? sourceOf(scaling.source) / 100 : level),
         part.amount,
@@ -235,6 +248,12 @@ export function loadoutStats({ level, hero, rules, items, arcana }: Loadout): Lo
       part.amount = Math.min(scaled, part.grant?.cap ?? Infinity)
       if (part.percent && !inPercent(key)) percent += part.amount
       else points += part.amount
+    }
+    const fromItems = parts.filter((part) => part.key === key && part.item && !part.percent)
+    for (const part of parts) {
+      if (part.key !== key || !part.ofItems) continue
+      part.amount = (part.amount / 100) * fromItems.reduce((sum, { amount }) => sum + amount, 0)
+      points += part.amount
     }
     // Without a hero there is nothing for a percent to raise, so it stays a figure of its own.
     const total = APART.has(key) || !hero ? base + points : (base + points) * (1 + percent / 100)
@@ -302,10 +321,11 @@ export function loadoutStats({ level, hero, rules, items, arcana }: Loadout): Lo
         percent: hero && BLOCKING.has(key) ? blockedShare(value) : beside ? Math.round(beside * 10) / 10 : null,
         limit,
         wasted: over ? tidy(total - limit) : 0,
-        sources: sources.map(({ from, item, effect, count, amount, percent }) => ({
+        sources: sources.map(({ from, item, effect, enchantment, count, amount, percent }) => ({
           from,
           item,
           effect,
+          enchantment,
           count,
           amount: tidy(amount),
           percent,
@@ -343,6 +363,24 @@ export function loadoutMoments(items: readonly (LoadoutItem | null | undefined)[
       ]
     }),
   )
+}
+
+/** A stat of one part of a build: what the part adds to it in all, and beside it what it raises it by. */
+export interface LoadoutShare extends Pick<LoadoutStat, "key" | "vi" | "en" | "icon" | "inPercent"> {
+  amount: number
+  percent: number
+}
+
+/** What one part of the build adds up to, such as its items with their effects, in the order of the stats. */
+export function loadoutShares(stats: readonly LoadoutStat[], from: readonly LoadoutSource["from"][]): LoadoutShare[] {
+  return stats.flatMap(({ key, vi, en, icon, inPercent, sources }) => {
+    const own = sources.filter((source) => from.includes(source.from))
+    const sum = (percent: boolean) =>
+      tidy(own.reduce((total, source) => (source.percent === percent ? total + source.amount : total), 0))
+    const amount = sum(inPercent)
+    const percent = inPercent ? 0 : sum(true)
+    return amount || percent ? [{ key, vi, en, icon, inPercent, amount, percent }] : []
+  })
 }
 
 /** Whether a kit's skills grow with ability power more than with attack damage; a mage's do when they are even. */

@@ -24,6 +24,11 @@
   padding: 14px 16px 16px;
   scrollbar-width: thin;
 }
+/* As a sheet, or a page of one, the text keeps to the sheet's own edges and scrolls with it. */
+.wiki-build-peek:not([data-slot="popover-content"]) .wiki-build-peek-text {
+  overflow: visible;
+  padding: 0;
+}
 /* While the pointer only rests on a piece, the card lets it pass to the pieces under it. */
 .wiki-build-peek:not([data-held]) {
   pointer-events: none;
@@ -38,6 +43,13 @@
   height: 44px;
   flex: none;
   object-fit: contain;
+}
+.wiki-build-peek-face {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
 }
 .wiki-build-peek-head > div {
   display: grid;

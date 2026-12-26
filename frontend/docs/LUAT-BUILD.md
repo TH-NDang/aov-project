@@ -103,7 +103,7 @@ ghép của món này rồi hoàn thiện món khác trước.
 ## Chỉ số tướng sau khi lắp: `loadout-stats.ts` của Wiki
 
 Trang Build của Wiki cộng chỉ số gốc của tướng (`GET /hero-stats` và `GET /hero-stat-rules`) với trang bị, hiệu ứng luôn
-có và bảng ngọc. Luôn tính ở cấp 15: build đủ đồ là lúc trận đã muộn, tướng cấp thấp không có vàng để lắp hết. Chưa chọn
+có, phù hiệu cộng thẳng chỉ số và bảng ngọc. Luôn tính ở cấp 15: build đủ đồ là lúc trận đã muộn, tướng cấp thấp không có vàng để lắp hết. Chưa chọn
 tướng thì chỉ hiện phần build cho thêm.
 
 - **Chỉ số cộng thẳng**: gốc theo cấp + trang bị + hiệu ứng + ngọc. Phần trăm trên một chỉ số tính bằng điểm (như "+35%
@@ -121,8 +121,16 @@ tướng thì chỉ hiện phần build cho thêm.
 - **Trần** lấy từ `GET /hero-stat-rules` (tốc đánh, giảm hồi chiêu, tỷ lệ chí mạng, tốc chạy); chạm trần thì ghi "tối đa",
   vượt trần thì ghi thêm "Giới hạn 200%, dư 22%". Dấu i cạnh tên chỉ số nói chỉ số đó làm gì (câu đầu của thuật ngữ) và
   trần; chỉ số chưa có trần trong dữ liệu ghi "Chưa ghi nhận giới hạn" (điền thêm ở Admin, phần giới hạn chỉ số).
-- **Chưa tính**: phù hiệu (dữ liệu chỉ có chữ) và phần riêng cho tướng đánh xa hay đánh gần (dữ liệu tướng chưa ghi tầm
-  đánh). Trang ghi rõ hai điều này ngay tại chỗ.
+- **Phù hiệu**: dữ liệu chỉ có chữ, nên `enchantment-stats.ts` liệt kê bốn phù hiệu luôn cho chỉ số (Cường công, Cố thủ,
+  Xuyên tâm, Bí quyết) kèm tên chỉ số, còn con số đọc từ chính câu mô tả, lấy mức cuối ("10–38" là 38). Bí quyết tăng
+  công phép theo phần trang bị cho, không tính ngọc. Mô tả đổi khác cách viết này thì không cộng gì. Phù hiệu chỉ có tác
+  dụng lúc giao tranh, cộng dồn hay có điều kiện không tính.
+- **Chưa tính**: phần riêng cho tướng đánh xa hay đánh gần (dữ liệu tướng chưa ghi tầm đánh). Trang ghi rõ ngay tại chỗ.
+- **Tổng quan** có tổng riêng của từng phần (`loadoutShares`): mỗi chỉ số cộng các nguồn của phần đó, điểm và phần trăm
+  tách nhau ("+60 +5%"), và một mục chỉ số gốc cấp 15 của tướng.
+- **Nguồn của một chỉ số** (mở dòng chỉ số ra): mỗi dòng mở thẻ xem nhanh của tướng, trang bị, phù hiệu hay bảng ngọc, có
+  lối sang trang Wiki của mục đó (`build-source-card.tsx`). Máy tính: rê chuột vào là hiện, đi chuột vào thẻ được. Điện
+  thoại: thẻ là một trang của ngăn kéo, có nút trở lại.
 
 Đổi cách tính thì sửa `loadout-stats.ts` và `tests/loadout-stats.test.ts`.
 
@@ -154,12 +162,12 @@ hiện lại. Đổi ngưỡng hay thêm luật thì sửa `build-fit.ts` và `p
 
 ## Nơi dùng
 
-| Nơi | Ngọc | Trang bị | Phù hiệu | Cảnh báo |
-|---|---|---|---|---|
-| Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-path-list.tsx`, `build-bench.tsx`, `build-model.ts` | `build-enchantments.tsx` | `build-fit.tsx` |
-| Admin, Build đề cử | `build-arcana-page.tsx` | `build-pieces.tsx` | `EnchantmentSetBuilder` (dùng chung) | `build-set.tsx`, `use-build-fit.ts` |
-| Admin, phần ghi trận | `arcana-editor.tsx`, `model/loadout.ts` | `item-picker.tsx`, `build-path.tsx`, `model/build.ts` | `enchantment-editor.tsx` | `pages/tools/seat-fit.tsx` |
-| Stream, xem build | `lib/build-view.ts` | `lib/build-view.ts` | | |
+| Nơi                  | Ngọc                                    | Trang bị                                                                      | Phù hiệu                             | Cảnh báo                            |
+| -------------------- | --------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------- |
+| Wiki, trang Build    | `build-arcana.tsx`                      | `build-items.tsx`, `build-path-list.tsx`, `build-bench.tsx`, `build-model.ts` | `build-enchantments.tsx`             | `build-fit.tsx`                     |
+| Admin, Build đề cử   | `build-arcana-page.tsx`                 | `build-pieces.tsx`                                                            | `EnchantmentSetBuilder` (dùng chung) | `build-set.tsx`, `use-build-fit.ts` |
+| Admin, phần ghi trận | `arcana-editor.tsx`, `model/loadout.ts` | `item-picker.tsx`, `build-path.tsx`, `model/build.ts`                         | `enchantment-editor.tsx`             | `pages/tools/seat-fit.tsx`          |
+| Stream, xem build    | `lib/build-view.ts`                     | `lib/build-view.ts`                                                           |                                      |                                     |
 
 ## Kiểm tra tự động
 

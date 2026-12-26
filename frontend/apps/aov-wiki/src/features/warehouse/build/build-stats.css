@@ -174,21 +174,42 @@ li[data-change="down"] .wiki-build-stat-end > :is(small, strong) {
   border-bottom: 1px solid var(--aov-line);
   background: var(--aov-sunken);
 }
-.wiki-build-stat-sources > li {
+.wiki-build-stat-sources button {
   display: flex;
+  width: 100%;
   align-items: center;
   gap: 8px;
+  border: 0;
   padding: 4px 8px;
+  background: none;
   font: var(--wiki-type-meta);
   color: var(--aov-text-soft);
+  text-align: start;
+  cursor: pointer;
 }
-.wiki-build-stat-sources > li > :first-child {
+.wiki-build-stat-sources button:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-build-stat-sources button > :is(:first-child, svg) {
   flex: none;
 }
-.wiki-build-stat-sources > li > svg {
+.wiki-build-stat-face {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.wiki-build-stat-sources button > svg:first-child {
   width: 22px;
 }
-.wiki-build-stat-sources > li > span:not(.wiki-warehouse-art) {
+/* On a phone the line goes on to a page of the sheet, and says so. */
+.wiki-build-stat-sources button > svg:last-child {
+  display: none;
+  color: var(--aov-muted);
+  rotate: -90deg;
+}
+.wiki-build-stat-sources button > span:not(.wiki-warehouse-art, .wiki-build-stat-face) {
   flex: 1;
   min-width: 0;
 }
@@ -223,8 +244,12 @@ li[data-change="down"] .wiki-build-stat-end > :is(small, strong) {
   .wiki-build-stat-hint::after {
     inset: -10px;
   }
-  .wiki-build-stat-sources > li {
+  .wiki-build-stat-sources button {
+    min-height: 40px;
     padding-block: 6px;
+  }
+  .wiki-build-stat-sources button > svg:last-child {
+    display: block;
   }
 }
 @media (prefers-reduced-motion: reduce) {
