@@ -1,29 +1,36 @@
 import {
+  memo,
+  useCallback,
+  useDeferredValue,
   useEffect,
-  useLayoutEffect,
+  useMemo,
   useRef,
-  useState,
   type CSSProperties,
-  type PointerEvent,
-  type RefObject,
+  type ReactNode,
 } from "react"
 import { ItemShopGraph } from "@aov/ui/components/warehouse/item-shop-graph"
 import { ItemIcon } from "@aov/ui/components/warehouse/item-shop/graph-card"
 import { cardChangeKinds } from "@aov/ui/components/warehouse/warehouse-view"
-import { bringContentTop } from "@aov/ui/lib/content-top"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { ChangeKindMark } from "../../components/change-tag"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
-import { warehouseName, warehouseText, type WarehouseEntry, type WarehouseGroup } from "../../lib/warehouse-types"
-import { boardWay, neighbourGroup, swipeStep, type BoardWay } from "./item-board-turn"
+import {
+  warehouseName,
+  warehouseText,
+  type PublishedWarehouseRecord,
+  type WarehouseEntry,
+  type WarehouseGroup,
+} from "../../lib/warehouse-types"
 import { ItemRoleFolder } from "./item-role-folder"
 import { ItemFace } from "./items/item-face"
 import { ItemGiven } from "./items/item-given"
+import { useBoardStart, useBoardTurn, useKeptBoards } from "./use-board-turn"
 import type { ItemCatalogView, WarehouseItem } from "./use-item-catalog"
 import { warehouseViewGroups } from "./warehouse-view"
 import "./item-board.css"
 
 interface BoardProps {
-  items: WarehouseItem[]
+  entries: readonly PublishedWarehouseRecord[]
   groups: WarehouseGroup[]
   view: ItemCatalogView
   selectedId: string | null
@@ -33,69 +40,72 @@ interface BoardProps {
   onGroupChange: (group: string) => void
 }
 
-/** A turn of the board from one group to another: which one it leaves and the way it runs, until both have come to rest. */
-interface Turn {
-  group: string
-  leaving: string | null
-  way: BoardWay | null
-}
-
-/** The boards on screen: the group's own and, while the board turns to it, the one before it on its way out. */
-function useBoardTurn(group: string, groups: readonly WarehouseGroup[]) {
-  const root = useRef<HTMLDivElement>(null)
-  const [turn, setTurn] = useState<Turn>({ group, leaving: null, way: null })
-  if (turn.group !== group) {
-    const way = boardWay(groups, turn.group, group)
-    setTurn({ group, leaving: way && turn.group, way })
-  }
-  // The turn is over once every column has stopped; a reader who asked for less motion has none to wait for.
-  useLayoutEffect(() => {
-    if (!turn.way || !root.current) return
-    let current = true
-    const columns = [...root.current.querySelectorAll("[data-shop-column]")]
-    void Promise.allSettled(columns.flatMap((column) => column.getAnimations()).map((run) => run.finished)).then(() => {
-      if (current) setTurn({ group, leaving: null, way: null })
-    })
-    return () => {
-      current = false
-    }
-  }, [group, turn.way, turn.leaving])
-  return { root, turn }
-}
-
 /**
- * Another group's board starts from its first row. On a phone a board whose start still shows under the pinned bar stays
- * where it is: moving it would call the header back and slide the tabs away from under the finger.
+ * One group's three columns, with the recipe of the chosen item drawn across them. Drawn again only when what it shows
+ * changes: a board that a finger brings in, or that becomes the one being read, is there already.
  */
-function useBoardStart(root: RefObject<HTMLElement | null>, group: string) {
-  const shown = useRef(group)
-  useLayoutEffect(() => {
-    if (shown.current === group) return
-    shown.current = group
-    const board = root.current
-    if (!board) return
-    const bar = board.closest(".wiki-warehouse-page")?.querySelector(".wiki-filter-bar")
-    if (bar && board.getBoundingClientRect().top >= bar.getBoundingClientRect().bottom) return
-    bringContentTop(board)
-  }, [root, group])
-}
-
-/** One group's board: its three columns with the recipe of the chosen item drawn across them. */
-function BoardFace({
+const GroupBoard = memo(function GroupBoard({
   items,
   groups,
-  view,
   group,
-  leaving,
+  visible,
+  given,
+  stats,
   selectedId,
-  onSelect,
-  onClear,
+  onOpen,
   onGroupChange,
-}: BoardProps & {
+}: {
+  items: WarehouseItem[]
   group: string
-  leaving: boolean
-}) {
+  /** Opens an item; null puts the open one away. */
+  onOpen: (id: string | null) => void
+} & Pick<ItemCatalogView, "visible" | "given" | "stats"> &
+  Pick<BoardProps, "groups" | "selectedId" | "onGroupChange">) {
   const { locale } = useWikiContext()
+  // The shop's three columns, as a player reads them: what an item starts from, what it passes through, what it ends as.
+  const columns = [
+    wikiText(locale, "Cơ bản", "Basic"),
+    wikiText(locale, "Nâng cấp", "Upgraded"),
+    wikiText(locale, "Hoàn chỉnh", "Finished"),
+  ]
+  return (
+    <ItemShopGraph
+      items={items}
+      categories={warehouseViewGroups(groups)}
+      locale={locale}
+      category={group}
+      selectedId={selectedId && items.some((item) => item.id === selectedId) ? selectedId : null}
+      onFocus={onOpen}
+      matches={visible.length < items.length ? new Set(visible.map((item) => item.id)) : null}
+      onSelect={onOpen}
+      onCategory={onGroupChange}
+      editable={false}
+      showOpenButton={false}
+      columnLabels={columns}
+      renderVariants={(cell) => <ItemRoleFolder {...cell} />}
+      renderFace={(item) => {
+        const [change] = cardChangeKinds(item.changeKinds)
+        return (
+          <ItemFace
+            picture={<ItemIcon item={item} />}
+            mark={change && <ChangeKindMark kind={change} size={16} />}
+            price={item.content.price}
+            name={warehouseName(item, locale)}
+            summary={warehouseText(item.content.translations, locale)?.summary?.trim()}
+          >
+            <ItemGiven given={given(item.id)} picked={stats} />
+          </ItemFace>
+        )
+      }}
+    />
+  )
+})
+
+/** Not the board being read: one on its way out, one a finger brings in from the side, or one kept ready for that. */
+type Passing = "leaving" | "beside" | "kept"
+
+/** The place of one group's board. */
+function BoardFace({ passing, children }: { passing: Passing | null; children: ReactNode }) {
   const face = useRef<HTMLDivElement>(null)
   // The branch choice, in a group that has branches, sits at the end of the board's first line; the hint, or the legend
   // once an item is chosen, keeps clear of however much room it takes.
@@ -109,99 +119,92 @@ function BoardFace({
     observer.observe(end)
     return () => observer.disconnect()
   }, [])
-  // The shop's three columns, as a player reads them: what an item starts from, what it passes through, what it ends as.
-  const columns = [
-    wikiText(locale, "Cơ bản", "Basic"),
-    wikiText(locale, "Nâng cấp", "Upgraded"),
-    wikiText(locale, "Hoàn chỉnh", "Finished"),
-  ]
-  const open = (id: string | null) => {
-    const entry = id ? items.find((item) => item.id === id) : undefined
-    if (entry) onSelect(entry, document.activeElement instanceof HTMLElement ? document.activeElement : undefined)
-    else onClear?.()
-  }
   return (
-    <div ref={face} className="wiki-item-board-face" data-leaving={leaving || undefined} inert={leaving}>
-      <ItemShopGraph
-        items={items}
-        categories={warehouseViewGroups(groups)}
-        locale={locale}
-        category={group}
-        selectedId={!leaving && selectedId && items.some((item) => item.id === selectedId) ? selectedId : null}
-        onFocus={open}
-        matches={view.visible.length < items.length ? new Set(view.visible.map((item) => item.id)) : null}
-        onSelect={open}
-        onCategory={onGroupChange}
-        editable={false}
-        showOpenButton={false}
-        columnLabels={columns}
-        renderVariants={(cell) => <ItemRoleFolder {...cell} />}
-        renderFace={(item) => {
-          const [change] = cardChangeKinds(item.changeKinds)
-          return (
-            <ItemFace
-              picture={<ItemIcon item={item} />}
-              mark={change && <ChangeKindMark kind={change} size={16} />}
-              price={item.content.price}
-              name={warehouseName(item, locale)}
-              summary={warehouseText(item.content.translations, locale)?.summary?.trim()}
-            >
-              <ItemGiven given={view.given(item.id)} picked={view.stats} />
-            </ItemFace>
-          )
-        }}
-      />
+    <div
+      ref={face}
+      className="wiki-item-board-face"
+      data-leaving={passing === "leaving" || undefined}
+      data-beside={passing === "beside" || undefined}
+      data-kept={passing === "kept" || undefined}
+      inert={!!passing}
+    >
+      {children}
     </div>
   )
 }
 
 /**
  * The game's shop, one group at a time. Another group runs in from the side its tab stands on while the one before it
- * runs out the other way, column after column. On a phone a swipe across the board turns it to the next group too.
+ * runs out the other way, column after column. On a phone a finger carries the board aside, the group beside with it.
  */
 export function ItemBoard(props: BoardProps) {
-  const { groups, view, onGroupChange } = props
+  const { entries, groups, view, selectedId } = props
   const { locale } = useWikiContext()
-  const { root, turn } = useBoardTurn(view.category, groups)
-  const swipe = useRef<{ x: number; y: number } | null>(null)
-  useBoardStart(root, view.category)
+  const items = useMemo(() => entries.filter((entry): entry is WarehouseItem => entry.kind === "items"), [entries])
+  // What the page does with a press is new each time the page is drawn; the boards are handed one way to it that lasts,
+  // so they are not drawn again with it.
+  const page = useRef(props)
+  useEffect(() => {
+    page.current = props
+  })
+  const open = useCallback(
+    (id: string | null) => {
+      const entry = id ? items.find((item) => item.id === id) : undefined
+      const button = document.activeElement
+      if (entry) page.current.onSelect(entry, button instanceof HTMLElement ? button : undefined)
+      else page.current.onClear?.()
+    },
+    [items],
+  )
+  const choose = useCallback((group: string) => page.current.onGroupChange(group), [])
+
+  const touch = usePageLayout() === "compact"
+  const { root, turn, swipe, handlers } = useBoardTurn({ group: view.category, groups, touch, onGroup: choose })
+  useBoardStart(root, turn.group)
+  const kept = useKeptBoards(turn.group, groups, touch)
+  const faces = new Map<string, Passing | null>(kept.map((group) => [group, "kept"]))
+  const beside = swipe ? swipe.beside : turn.leaving
+  if (beside) faces.set(beside, swipe ? "beside" : "leaving")
+  faces.set(turn.group, null)
+  // The boards out of sight follow a filter after the one being read, so a press on it answers at once.
+  const visible = useDeferredValue(view.visible)
+  const stats = useDeferredValue(view.stats)
+
   const hint = wikiText(
     locale,
-    "Chọn một trang bị để xem chi tiết và đường ghép.",
-    "Pick an item to read it and see its recipe lines.",
+    "Chạm một món để xem, vuốt ngang để đổi nhóm.",
+    "Tap an item to read it, swipe to change group.",
   )
   const board = groups.find((group) => group.code === view.category)
-
-  function endSwipe(event: PointerEvent) {
-    const start = swipe.current
-    swipe.current = null
-    const step = start && swipeStep(event.clientX - start.x, event.clientY - start.y)
-    const next = step && neighbourGroup(groups, view.category, step)
-    if (next) onGroupChange(next)
-  }
-  const faces = turn.leaving ? [turn.leaving, view.category] : [view.category]
   return (
     <div
       ref={root}
       className="wiki-item-board"
       data-warehouse-density="compact"
       data-way={turn.way ?? undefined}
+      data-swiping={swipe ? "" : undefined}
       style={{ "--board-hint": JSON.stringify(hint) } as CSSProperties}
-      onPointerDown={(event) => {
-        swipe.current = event.pointerType === "mouse" ? null : { x: event.clientX, y: event.clientY }
-      }}
-      onPointerCancel={() => {
-        swipe.current = null
-      }}
-      onPointerUp={endSwipe}
+      {...handlers}
     >
       {/* The board's columns and branches carry headings of their own; this one names the board above them. */}
       <h2 className="sr-only">
         {(board && warehouseText(board.translations, locale)?.name) || wikiText(locale, "Trang bị", "Items")}
       </h2>
       {/* A group starts from its own branches: its board keeps the chosen branch in its own state. */}
-      {faces.map((group) => (
-        <BoardFace key={group} {...props} group={group} leaving={group !== view.category} />
+      {[...faces].map(([group, passing]) => (
+        <BoardFace key={group} passing={passing}>
+          <GroupBoard
+            items={items}
+            groups={groups}
+            group={group}
+            visible={passing ? visible : view.visible}
+            given={view.given}
+            stats={passing ? stats : view.stats}
+            selectedId={passing ? null : selectedId}
+            onOpen={open}
+            onGroupChange={choose}
+          />
+        </BoardFace>
       ))}
     </div>
   )

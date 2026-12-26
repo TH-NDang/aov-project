@@ -419,8 +419,12 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
 - Đổi nhóm có chuyển động: vạch của tab đang chọn (`GlideMark`) trượt sang tab mới, ba cột
   của sơ đồ mới chạy vào từ phía tab mới còn sơ đồ cũ chạy ra phía ngược lại, cột trước cột sau (`item-board-turn.ts`).
   Chỉ các cột chuyển động, dòng hướng dẫn đứng yên. Đường ghép vẽ dần từ nguyên liệu tới món khi chọn, sau khi các cột
-  đã đứng yên; vị trí thẻ đo theo bố cục (`placeOnBoard`) nên không lệch khi cột đang chạy. Trên compact vuốt ngang sơ đồ
-  để sang nhóm bên cạnh. Người đọc chọn giảm chuyển động thì sơ đồ đổi ngay.
+  đã đứng yên; vị trí thẻ đo theo bố cục (`placeOnBoard`) nên không lệch khi cột đang chạy. Người đọc chọn giảm chuyển
+  động thì sơ đồ đổi ngay.
+- Trên compact vuốt ngang để sang nhóm bên cạnh (chủ dự án, 26/12/2026): sơ đồ chạy theo ngón tay, sơ đồ nhóm bên đi
+  liền mép (`use-board-turn.ts`). Buông tay khi đã quá một phần ba bề ngang, hoặc hất nhanh, thì sang nhóm; không thì
+  về chỗ cũ; ở nhóm đầu và cuối sơ đồ chỉ nhích một chút. Đang ở sâu trong một nhóm dài thì nhóm bên hiện từ hàng đầu.
+  Sơ đồ của hai nhóm bên được vẽ sẵn lúc trang rảnh (`useKeptBoards`), nên kéo là có ngay.
 - Trên wide, chi tiết đứng cạnh sơ đồ ngay từ đầu, cách bằng một vạch, và mở sẵn món hoàn chỉnh đầu tiên (đang lọc thì
   món khớp đầu tiên), nên chọn món không làm sơ đồ xê dịch; phím ← → đi theo thứ tự các cột. Trên compact, chi tiết là
   tấm trượt (từ dưới lên ở điện thoại), có nút sang món trước và món sau.
@@ -432,9 +436,10 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
 - Dữ liệu trang bị đang để chỉ số ở dạng chữ trong mô tả (`+60 Công vật lý`, `Hơi thở rồng: ...`), nên `packages/ui/src/lib/item-description.ts` tách mô tả thành chỉ số, nội tại và lời dẫn khi hiển thị, không đổi dữ liệu đã lưu. Chỉ số có cấu trúc (`content.stats`) được ưu tiên nếu có; dòng không nhận dạng được vẫn hiện nguyên văn thành hiệu ứng. Từ ADR-033, món có dữ liệu có cấu trúc chia hai phần: `content.stats` là các dòng "+N" của mô tả, `content.effects[].grants` là chỉ số mà hiệu ứng cho thêm. Hiệu ứng thứ n ghép với hiệu ứng thứ n của mô tả; bản dịch viết số hiệu ứng khác thì ghép theo mã tên. Chi tiết của Wiki không liệt kê lại chỉ số từ hiệu ứng, vì lời của hiệu ứng ngay bên dưới đã nói; chỉ số luôn có (như "+60 Tốc chạy" của giày) thì nằm cùng các chỉ số chính.
 - Phần "Lọc theo chỉ số" (`items/item-stat-filter.tsx`, `stats`, ví dụ `stats=physical,crit`) mở sẵn trên hàng tab nhóm,
   ở cả hai bố cục, vì nó lọc cả cửa hàng: đủ mười hai chỉ số, mỗi chỉ số một nút gồm dấu và tên (trên wide sáu một hàng,
-  bốn khi hẹp; trên compact một hàng vuốt ngang, ô ✕ ở cuối khi đang lọc), chọn nhiều nghĩa là món phải có đủ; chỉ số không còn món nào thì mờ và không bấm được. Các nút không đổi
-  theo nhóm và nút bỏ lọc có chỗ riêng, nên bật tắt không đẩy gì bên dưới. Sơ đồ làm mờ món không khớp nhưng giữ bố
-  cục, trên thẻ chỉ số đang lọc sáng lên còn các chỉ số khác mờ đi (`items/item-given.tsx`); số món trên mỗi tab nhóm là
+  bốn khi hẹp; trên compact một hàng vuốt ngang, cuối hàng là nút mở tấm trượt có đủ mười hai chỉ số kèm số món còn
+  lại, nơi có nút bỏ chọn hết), chọn nhiều nghĩa là món phải có đủ; chỉ số không còn món nào thì mờ và không bấm được.
+  Các nút không đổi theo nhóm và nút bỏ lọc có chỗ riêng, nên bật tắt không đẩy gì bên dưới. Sơ đồ làm mờ món không
+  khớp nhưng giữ bố cục, trên thẻ chỉ số đang lọc sáng lên còn các chỉ số khác mờ đi (`items/item-given.tsx`); số món trên mỗi tab nhóm là
   số còn khớp, nhóm không còn món nào thì mờ đi.
 - Phù hiệu có màu/icon từng hệ, đường nối liên tục từ biểu tượng hệ qua I–III. Bảng ngọc lọc như Trang bị: nút "Chỉ số" (trên compact là ô Chỉ số
   của thanh lọc) dùng chung các nhóm chỉ số của Trang bị (`stats=`), chọn được nhiều nhóm, mỗi nhóm có số ngọc sẽ còn lại, và trên

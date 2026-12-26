@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { boardWay, neighbourGroup, swipeStep } from "../src/features/warehouse/item-board-turn.ts"
+import { boardWay, fingerPath, goesOver, neighbourGroup } from "../src/features/warehouse/item-board-turn.ts"
 
 const groups = ["cong", "phep", "thu"].map((code) => ({ code }))
 
@@ -22,9 +22,19 @@ test("a swipe reaches the group beside, and stops at either end of the tabs", ()
   assert.equal(neighbourGroup(groups, "gone", 1), null)
 })
 
-test("only a long, mostly sideways path counts as a swipe", () => {
-  assert.equal(swipeStep(-120, 20), 1)
-  assert.equal(swipeStep(120, -20), -1)
-  assert.equal(swipeStep(-40, 0), null)
-  assert.equal(swipeStep(-120, 90), null)
+test("a finger turns the board once it has gone sideways, and leaves a scroll to the page", () => {
+  assert.equal(fingerPath(-4, 3), null)
+  assert.equal(fingerPath(-14, 3), "turn")
+  assert.equal(fingerPath(14, -3), "turn")
+  assert.equal(fingerPath(3, 14), "scroll")
+  assert.equal(fingerPath(14, 12), "scroll")
+})
+
+test("the board goes over when carried far enough or flicked that way, else it comes back", () => {
+  assert.equal(goesOver(-150, 0, 390), true)
+  assert.equal(goesOver(-60, 0, 390), false)
+  assert.equal(goesOver(-60, -0.6, 390), true)
+  assert.equal(goesOver(60, 0.6, 390), true)
+  // Carried far, then flicked back.
+  assert.equal(goesOver(-200, 0.6, 390), false)
 })

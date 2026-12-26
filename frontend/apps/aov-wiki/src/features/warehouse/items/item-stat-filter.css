@@ -105,24 +105,21 @@
 }
 
 /*
- * On a phone: one line of chips from edge to edge of the screen, which a finger slides. While it filters the line ends
- * short of the way back; what the line gives up is taken from the room after its last chip, so no chip moves.
+ * On a phone: one line of chips from the edge of the screen, which a finger slides, up to the button that opens all of
+ * them in a sheet. The button is always there, so nothing moves as stats go on and off.
  */
 .wiki-item-stat-line {
-  position: relative;
-  margin: 0 calc(-1 * var(--wiki-gutter)) 6px;
-}
-.wiki-item-stat-line[data-filtering] > .wiki-item-stat-line-slide {
-  margin-right: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px calc(-1 * var(--wiki-gutter));
 }
 .wiki-item-stat-line-row {
   display: flex;
   gap: 6px;
-  padding: 2px 56px 2px var(--wiki-gutter);
+  padding: 2px 0 2px var(--wiki-gutter);
   overscroll-behavior-x: contain;
-}
-.wiki-item-stat-line[data-filtering] .wiki-item-stat-line-row {
-  padding-right: 8px;
 }
 .wiki-item-stat-line-row > button {
   display: flex;
@@ -138,33 +135,88 @@
   white-space: nowrap;
   touch-action: manipulation;
 }
-.wiki-item-stat-line-row > button > svg {
+:is(.wiki-item-stat-line-row, .wiki-item-stat-sheet-row) > button > svg {
   flex: none;
   color: var(--aov-muted);
 }
-.wiki-item-stat-line-row > button[aria-pressed="true"] {
+:is(.wiki-item-stat-line-row, .wiki-item-stat-sheet-row) > button[aria-pressed="true"] {
   border-color: var(--wiki-edge);
   background: var(--aov-raised);
   color: var(--aov-text);
 }
-.wiki-item-stat-line-row > button[aria-pressed="true"] > svg {
+:is(.wiki-item-stat-line-row, .wiki-item-stat-sheet-row) > button[aria-pressed="true"] > svg {
   color: inherit;
 }
-.wiki-item-stat-line-row > button:disabled {
-  opacity: 0.35;
+:is(.wiki-item-stat-line-row, .wiki-item-stat-sheet-row) > button:disabled {
+  opacity: 0.5;
 }
 .wiki-item-stat-line-row > button:focus-visible {
   outline-offset: -2px;
 }
-.wiki-item-stat-line-clear {
-  position: absolute;
-  top: 2px;
-  right: 8px;
+.wiki-item-stat-line-all {
+  position: relative;
   display: grid;
   width: 36px;
   height: 36px;
   place-items: center;
+  border: 1px solid var(--aov-line);
   border-radius: 50%;
+  color: var(--aov-text-soft);
+  touch-action: manipulation;
+}
+.wiki-item-stat-line-all[data-filtering] {
+  border-color: var(--wiki-edge);
   background: var(--aov-raised);
   color: var(--aov-text);
+}
+/* How many stats are on, on the corner of the button. */
+.wiki-item-stat-line-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  min-width: 16px;
+  height: 16px;
+  place-items: center;
+  border-radius: var(--aov-radius-pill);
+  padding: 0 4px;
+  background: var(--aov-text);
+  color: var(--aov-bg);
+  font: 600 0.6875rem/1rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+}
+/* The sheet of every stat: three groups, two stats to a line, each with how many items it would leave. */
+.wiki-item-stat-sheet {
+  display: grid;
+  gap: 16px;
+}
+.wiki-item-stat-sheet-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.wiki-item-stat-sheet-row > button {
+  display: flex;
+  min-width: 0;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-control);
+  padding: 0 12px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-body);
+  text-align: left;
+  touch-action: manipulation;
+}
+/* A long name takes two lines on a narrow phone, within the button's height. */
+.wiki-item-stat-sheet-row > button > span {
+  min-width: 0;
+  line-height: 1.125rem;
+}
+.wiki-item-stat-sheet-row > button > small {
+  margin-left: auto;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
 }

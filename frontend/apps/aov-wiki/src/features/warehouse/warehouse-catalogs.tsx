@@ -1,6 +1,6 @@
 import { ArcanaCatalog } from "./warehouse-arcana"
 import { ItemBoard } from "./item-board"
-import type { ItemCatalogView, WarehouseItem } from "./use-item-catalog"
+import type { ItemCatalogView } from "./use-item-catalog"
 import { EnchantmentCatalog } from "./warehouse-enchantments"
 import { SpellCatalog } from "./warehouse-spells"
 import type { PublishedWarehouseRecord, WarehouseEntry, WarehouseGroup, WarehouseKind } from "../../lib/warehouse-types"
@@ -44,7 +44,7 @@ export function WarehouseCatalog(props: CatalogProps) {
     )
   return (
     <ItemBoard
-      items={entries.filter((entry): entry is WarehouseItem => entry.kind === "items")}
+      entries={entries}
       groups={groups}
       view={props.itemView}
       selectedId={selectedId}

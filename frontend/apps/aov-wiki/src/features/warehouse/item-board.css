@@ -17,6 +17,12 @@
   .wiki-item-board {
     /* Clear of the filter bar pinned under the header. */
     scroll-margin-top: calc(var(--wiki-header-height) + 66px);
+    /* A finger carries the board aside, right to the edges of the screen; up and down still scrolls the page. */
+    --board-edge: var(--wiki-gutter);
+    margin-inline: calc(-1 * var(--board-edge));
+    padding-inline: var(--board-edge);
+    overflow-x: clip;
+    touch-action: pan-y pinch-zoom;
   }
 }
 /* The groups are chosen in the page's own controls. In a group with branches the board's first line ends with the
@@ -108,7 +114,7 @@
   /* Room between rows for a recipe wire to pass midway, clear of the cards above and below it. */
   --shop-row-gap: 12px;
   --shop-padding: 0px;
-  --shop-column-width: clamp(87px, calc((100cqi + 4px - 2 * var(--shop-gap)) / 3), 400px);
+  --shop-column-width: clamp(80px, calc((100cqi + 4px - 2 * var(--shop-gap)) / 3), 400px);
   width: auto;
   max-width: calc(100% + 4px);
   margin-inline: -2px;
@@ -116,6 +122,11 @@
 @container warehouse (max-width: 500px) {
   .wiki-warehouse-page .wiki-item-board .shop-viewport {
     --shop-gap: 22px;
+  }
+}
+@container warehouse (max-width: 310px) {
+  .wiki-warehouse-page .wiki-item-board .shop-viewport {
+    --shop-gap: 16px;
   }
 }
 /* Each column is headed by its name, tier pips and how many items it holds; the light pips tell the tier. */
@@ -167,6 +178,12 @@
   }
   .wiki-item-board .shop-column-label > span {
     display: none;
+  }
+}
+/* No room for the pips on the narrowest phones: the name alone keeps to its column. */
+@container warehouse (max-width: 310px) {
+  .wiki-item-board .shop-column-label::before {
+    content: none;
   }
 }
 /* The cards of a row share its height. Where a cell holds two items, a card alone in the next cell keeps its own
@@ -249,12 +266,20 @@
  * three columns follow one another, the one in front first. Only the columns move; the line above them stays. The board
  * clips them at its edges, and nothing stays applied once they have come to rest.
  */
+.wiki-item-board-face:is([data-leaving], [data-beside], [data-kept]) {
+  position: absolute;
+  inset: 0 var(--board-edge, 0px) auto;
+  pointer-events: none;
+}
+/* Laid out already, so a finger that brings it in does not wait for that; cut off, so it adds no height to the page. */
+.wiki-item-board-face[data-kept] {
+  bottom: 0;
+  overflow: clip;
+  visibility: hidden;
+}
 .wiki-item-board-face[data-leaving] {
   --board-hint: "";
-  position: absolute;
-  inset: 0 0 auto;
   display: none;
-  pointer-events: none;
 }
 .wiki-item-board-face[data-leaving] > section > div:first-child {
   visibility: hidden;
@@ -327,9 +352,12 @@
   stroke-width: 2.4;
 }
 
-/* On a phone a swipe across the board turns it to the next group; up and down still scrolls the page. Where even the
-   narrowest columns do not fit, the sideways swipe stays with the board, to reach the rest of it. */
-@container warehouse (min-width: 302px) and (max-width: 899.98px) {
+.wiki-item-board[data-swiping] > .wiki-item-board-face {
+  will-change: transform;
+}
+
+/* Where even the narrowest columns do not fit, the sideways swipe stays with the board, to reach the rest of it. */
+@container warehouse (min-width: 268px) and (max-width: 899.98px) {
   .wiki-item-board .shop-viewport {
     touch-action: pan-y pinch-zoom;
   }
