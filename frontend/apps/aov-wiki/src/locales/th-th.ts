@@ -871,6 +871,7 @@ export const phrases: Phrases = {
   "View {0}": "ดู{0}",
   "{0} is a carry": "{0} เป็นตัวแบก",
   "Carry (M)": "ตัวแบก (M)",
+  Remove: "ถอด",
   "Remove {0}": "นำ {0} ออก",
   "Remove from the lineup": "นำออกจากทีม",
   Emblems: "ตรา",

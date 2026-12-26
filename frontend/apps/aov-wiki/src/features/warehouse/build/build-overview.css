@@ -121,7 +121,7 @@ button.wiki-build-overview-piece:hover > strong {
   color: var(--aov-text);
 }
 /* The two secondary enchantments after a dashed rule, as on the board. */
-.wiki-build-overview-list[data-side="secondary"] {
+.wiki-build-overview-list + .wiki-build-overview-list[data-side="secondary"] {
   border-top: 1px dashed var(--aov-line-strong);
   padding-top: 14px;
 }

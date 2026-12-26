@@ -867,6 +867,7 @@ export const phrases: Phrases = {
   "View {0}": "查看{0}",
   "{0} is a carry": "{0}是主力",
   "Carry (M)": "主力 (M)",
+  Remove: "移除",
   "Remove {0}": "移除{0}",
   "Remove from the lineup": "從陣容移除",
   Emblems: "徽章",

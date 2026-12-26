@@ -1,0 +1,41 @@
+/*
+ * The cross that takes a piece off the build, on the corner of its picture. The box around both says where that corner is
+ * (--wiki-build-remove-top and -right) when it is not the box's own.
+ */
+.wiki-build-remove {
+  position: absolute;
+  z-index: 1;
+  top: var(--wiki-build-remove-top, -7px);
+  right: var(--wiki-build-remove-right, -7px);
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 50%;
+  padding: 0;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-build-remove:not([data-held]) {
+  opacity: 0;
+  pointer-events: none;
+}
+/* A larger place to press than the cross drawn. */
+.wiki-build-remove::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.wiki-build-remove:hover {
+  border-color: var(--aov-danger);
+  color: var(--aov-danger);
+}
+/* A finger points at nothing before it presses, so a cross that came up under it would take its press. */
+@media (hover: hover) {
+  :is(:hover, :focus-within) > .wiki-build-remove {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

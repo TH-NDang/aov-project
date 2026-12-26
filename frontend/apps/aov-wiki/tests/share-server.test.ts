@@ -174,14 +174,17 @@ const content = (html: string, name: string) =>
 
 test("a shared build keeps what the catalog and the game's rules allow", () => {
   const query = readBuildQuery(
-    new URLSearchParams("items=giay,giay-khac,kiem,la&set=a,b&slots=do*14,do-1*2,xanh*3&spell=la"),
+    new URLSearchParams("items=giay,giay-khac,kiem,la&set=a,la,b&slots=do*14,do-1*2,xanh*3&spell=la"),
   )
   const build = readSharedBuild(query, catalog, null, "vi-VN")
   assert.deepEqual(
     build.items.map((item) => item?.name ?? null),
     ["Giày <du mục>", null, "Quỷ kiếm", null, null, null],
   )
-  assert.deepEqual(build.enchantments, [])
+  assert.deepEqual(
+    build.enchantments.map((piece) => piece?.name ?? null),
+    ["Phù a", null, "Phù b", null, null],
+  )
   assert.deepEqual(
     build.arcana.map((piece) => [piece.name, piece.count]),
     [
@@ -190,7 +193,7 @@ test("a shared build keeps what the catalog and the game's rules allow", () => {
     ],
   )
   assert.equal(build.spell, null)
-  assert.deepEqual(build.query, { items: "giay,,kiem", path: null, set: null, slots: "do*10,xanh*3", spell: null })
+  assert.deepEqual(build.query, { items: "giay,,kiem", path: null, set: "a,,b", slots: "do*10,xanh*3", spell: null })
 })
 
 test("a shared buying path keeps the parts its items use, and stays out of the picture's address", () => {

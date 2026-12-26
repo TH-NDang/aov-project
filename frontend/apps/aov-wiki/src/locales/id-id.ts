@@ -878,6 +878,7 @@ export const phrases: Phrases = {
   "View {0}": "Lihat {0}",
   "{0} is a carry": "{0} jadi carry",
   "Carry (M)": "Carry (M)",
+  Remove: "Lepas",
   "Remove {0}": "Keluarkan {0}",
   "Remove from the lineup": "Keluarkan dari susunan",
   Emblems: "Emblem",

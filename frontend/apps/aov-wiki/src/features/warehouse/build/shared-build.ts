@@ -2,11 +2,11 @@ import { ARCANA_PAGE_TIER } from "@aov/ui/lib/arcana-page"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { warehouseName, type WarehouseContents } from "@aov/ui/lib/warehouse-content"
-import { buildHref, buildPath, writeBuildItems, type BuildQuery } from "../../../lib/build-address.ts"
+import { buildHref, buildPath, writeBuildSlots, type BuildQuery } from "../../../lib/build-address.ts"
 import { buildMeta, sectionMeta, type PageMeta } from "../../../lib/seo/page-meta.ts"
 import { cardLocale } from "../../../lib/share-cards.ts"
 import { byColor, readArcanaPage, writeArcanaPage, type PageArcana } from "./arcana-page-model.ts"
-import { readBuildItems, setIdsOf } from "./build-model.ts"
+import { readBuildItems, readBuildSet } from "./build-model.ts"
 import { pathItemsOf, readBuildPath, writeBuildPath } from "./build-path.ts"
 
 /**
@@ -19,8 +19,8 @@ export interface SharedBuild {
   hero: SharedHero | null
   /** The six slots in buying order. */
   items: (SharedPiece | null)[]
-  /** The three of the primary branch, then the two of the secondary one; none unless the link names all five. */
-  enchantments: SharedPiece[]
+  /** The three of the primary branch, then the two secondary ones, with the places left empty. */
+  enchantments: (SharedPiece | null)[]
   arcana: (SharedPiece & { count: number })[]
   spell: SharedPiece | null
 }
@@ -73,7 +73,8 @@ export function readSharedBuild(
   const codes = items.map((entry) => entry?.code ?? null)
   const pathItem = pathItemsOf(catalog.items)
 
-  const enchantments = setIdsOf(query.set, catalog.enchantments) ?? []
+  const enchantmentOf = (code: string | null) => catalog.enchantments.find((entry) => entry.code === code)
+  const set = readBuildSet(query.set, (code) => !!enchantmentOf(code))
   const pool = catalog.arcana.filter((entry) => entry.content.tier === ARCANA_PAGE_TIER)
   const pageArcana: PageArcana[] = pool.map(({ code, content }) => ({
     code,
@@ -85,15 +86,18 @@ export function readSharedBuild(
 
   return {
     query: {
-      items: writeBuildItems(codes),
+      items: writeBuildSlots(codes),
       path: writeBuildPath(readBuildPath(query.path, codes, pathItem), codes, pathItem).path,
-      set: enchantments.length ? query.set : null,
+      set: writeBuildSlots(set),
       slots: writeArcanaPage(arcana) || null,
       spell: spell?.code ?? null,
     },
     hero,
     items: items.map((entry) => entry && piece(entry)),
-    enchantments: enchantments.map((id) => piece(catalog.enchantments.find((entry) => entry.id === id)!)),
+    enchantments: set.map((code) => {
+      const entry = enchantmentOf(code)
+      return entry ? piece(entry) : null
+    }),
     arcana: arcana.map(({ id, count }) => ({
       ...piece(pool.find((entry) => entry.code === id)!),
       count,

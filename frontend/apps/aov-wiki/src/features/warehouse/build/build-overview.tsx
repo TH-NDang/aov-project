@@ -12,7 +12,7 @@ import { WarehouseArtwork } from "../warehouse-artwork"
 import { byColor, readArcanaPage, statsOf } from "./arcana-page-model"
 import { PART_NAMES } from "./build-board"
 import { ItemFacts, ItemStats } from "./build-item-facts"
-import type { BuildPart } from "./build-model"
+import { readBuildSet, type BuildPart } from "./build-model"
 import { BuildPathList } from "./build-path-list"
 import { BuildPeek, type PeekProps } from "./build-peek"
 import { EnchantmentCard, EnchantmentEffect, ItemCard, ItemEffects, SpellCooldown, SpellLines } from "./build-readings"
@@ -129,14 +129,24 @@ export function BuildOverview({
     const entry = code ? catalog.item.get(code) : undefined
     return entry ? [{ entry, count: items.filter((other) => other === code).length }] : []
   })
-  const set = (query.set ?? "").split(",").flatMap((code) => catalog.enchantment.get(code) ?? [])
+  const set = readBuildSet(query.set, (code) => catalog.enchantment.has(code))
+  const hasSet = set.some(Boolean)
+  const entriesOf = (codes: typeof set) => codes.flatMap((code) => (code && catalog.enchantment.get(code)) || [])
   const { arcana, pool, tier } = catalog.arcana
   const page = byColor(readArcanaPage(query.slots, arcana), arcana)
   const spell = query.spell ? catalog.spell.get(query.spell) : undefined
   const sides = [
-    { key: "primary", name: text("Nhánh chính", "Primary branch"), entries: set.slice(0, PRIMARY_SLOTS.length) },
-    { key: "secondary", name: text("Nhánh phụ", "Secondary branches"), entries: set.slice(PRIMARY_SLOTS.length) },
-  ]
+    {
+      key: "primary",
+      name: text("Nhánh chính", "Primary branch"),
+      entries: entriesOf(set.slice(0, PRIMARY_SLOTS.length)),
+    },
+    {
+      key: "secondary",
+      name: text("Nhánh phụ", "Secondary branches"),
+      entries: entriesOf(set.slice(PRIMARY_SLOTS.length)),
+    },
+  ].filter((side) => side.entries.length)
 
   return (
     <BuildPeek
@@ -162,7 +172,7 @@ export function BuildOverview({
             empty={!held.length}
             onEdit={onEdit}
             end={
-              (held.length > 0 || set.length === 5) && (
+              (held.length > 0 || hasSet) && (
                 <button type="button" aria-pressed={full} onClick={() => setFull(!full)}>
                   {full ? text("Thu gọn mô tả", "Short texts") : text("Xem đủ mô tả", "Full texts")}
                 </button>
@@ -176,7 +186,7 @@ export function BuildOverview({
             </ul>
           </Part>
           <div className="wiki-build-overview-pair">
-            <Part part="enchantments" empty={set.length !== 5} onEdit={onEdit}>
+            <Part part="enchantments" empty={!hasSet} onEdit={onEdit}>
               {sides.map((side) => (
                 <ul key={side.key} className="wiki-build-overview-list" data-side={side.key} aria-label={side.name}>
                   {side.entries.map((entry) => (

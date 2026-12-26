@@ -10,7 +10,8 @@ import { warehouseName, type WarehouseEntry, type WarehouseKind } from "../../..
 import { ARCANA_COLORS } from "../use-item-catalog"
 import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
 import { byColor, readArcanaPage } from "./arcana-page-model"
-import { buildGold, type BuildPart } from "./build-model"
+import { buildGold, readBuildSet, type BuildPart } from "./build-model"
+import { BuildRemove } from "./build-remove"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-board.css"
 
@@ -73,20 +74,7 @@ function ItemSlot({
           )}
         </button>
       </WikiTip>
-      {entry && (
-        <button
-          type="button"
-          className="wiki-build-slot-remove"
-          aria-label={text(`Bỏ ${name}`, `Remove ${name}`)}
-          onClick={(event) => {
-            // The cross goes with the item, so a key press on it hands the focus to the slot.
-            if (event.detail === 0) pick.current?.focus()
-            onRemove()
-          }}
-        >
-          <WikiIcon name="close" size={12} />
-        </button>
-      )}
+      {name && <BuildRemove name={name} held={chosen} piece={pick} onRemove={onRemove} />}
     </li>
   )
 }
@@ -118,8 +106,7 @@ export function BuildBoard({
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  const set = (query.set ?? "").split(",").map((code) => catalog.enchantment.get(code))
-  const hasSet = set.length === 5 && set.every(Boolean)
+  const set = readBuildSet(query.set, (code) => catalog.enchantment.has(code))
   const page = byColor(readArcanaPage(query.slots, catalog.arcana.arcana), catalog.arcana.arcana)
   const spell = query.spell ? catalog.spell.get(query.spell) : undefined
   const filled = items.filter(Boolean).length
@@ -188,7 +175,9 @@ export function BuildBoard({
       <div className="wiki-build-board-rest">
         {cell(
           "enchantments",
-          [0, 1, 2, 3, 4].map((at) => <Socket key={at} entry={hasSet ? set[at] : undefined} kind="enchantments" />),
+          set.map((code, at) => (
+            <Socket key={at} entry={code ? catalog.enchantment.get(code) : undefined} kind="enchantments" />
+          )),
         )}
         {cell(
           "arcana",

@@ -1,11 +1,10 @@
 /*
- * What a place of the build can take: a popover with a point towards the place, or the phone's drawer. A line of the
- * list has the picture, the name and a few words, and the ring that takes it at its end, with a gold dot in the chosen one.
+ * What a place of the build can take: a popover with a point towards the place, or the phone's drawer. A choice has its
+ * picture, its name with a few words, and a ring at its end, with a gold dot in the chosen one.
  */
 .wiki-build-picker[data-slot="popover-content"] {
   --aov-popover-ground: var(--aov-wiki-panel);
   --aov-popover-line: var(--aov-wiki-line-strong);
-  width: min(340px, calc(100vw - 24px));
   border: 1px solid var(--aov-popover-line);
   border-radius: var(--aov-radius-card);
   padding: 0;
@@ -13,130 +12,175 @@
   box-shadow: 0 12px 32px rgb(0 0 0 / 50%);
   color: var(--aov-text);
 }
+/* The set stays in place over the choices, which scroll by themselves. */
 .wiki-build-picker[data-vaul-drawer] {
-  --public-bottom-body-padding: 0 8px max(16px, env(safe-area-inset-bottom));
+  --public-bottom-body-display: flex;
+  --public-bottom-body-overflow: hidden;
+  --public-bottom-body-padding: 0;
 }
-/* The content scrolls by itself, so that the point can stand over the popover's edge. */
-.wiki-build-picker-body {
-  --wiki-warehouse-art-size: 44px;
-  border-radius: inherit;
-  padding: 6px;
-}
-[data-slot="popover-content"] > .wiki-build-picker-body {
-  max-height: var(--radix-popover-content-available-height);
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.wiki-build-picker-body > h3 {
-  margin: 0;
-  padding: 8px 10px 6px;
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-}
-.wiki-build-picker-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-build-picker-list > li {
-  display: flex;
-  align-items: center;
-  border-radius: var(--aov-radius-control);
-}
+
 .wiki-build-picker-line {
+  --wiki-warehouse-art-size: 44px;
   display: grid;
   min-width: 0;
-  flex: 1;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-content: center;
+  align-items: center;
   gap: 1px 12px;
   min-height: 60px;
   border: 0;
-  padding: 6px 0 6px 10px;
+  border-radius: var(--aov-radius-control);
+  padding: 6px 12px 6px 10px;
   background: none;
   color: var(--aov-text);
   text-align: start;
   cursor: pointer;
 }
-.wiki-build-picker-line > :first-child {
+.wiki-build-picker-line > :first-child,
+.wiki-build-picker-ring {
   grid-row: 1 / span 2;
-  align-self: center;
 }
 .wiki-build-picker-line > strong {
-  align-self: end;
+  grid-column: 2;
   font: var(--wiki-type-entry);
 }
+.wiki-build-picker-line > strong:not(:has(+ small)) {
+  grid-row: 1 / span 2;
+}
 .wiki-build-picker-line > small {
-  overflow: hidden;
+  grid-column: 2;
+  align-self: start;
   color: var(--aov-muted);
   font: var(--wiki-type-meta);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.wiki-build-picker-mark {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  min-width: 48px;
-  min-height: 48px;
-  justify-content: center;
-  border: 0;
-  padding: 0 10px;
-  background: none;
-  color: var(--aov-text-soft);
-  font: var(--wiki-type-category);
-  cursor: pointer;
+.wiki-build-picker-line > strong:has(+ small) {
+  align-self: end;
 }
-.wiki-build-picker-mark > span {
+.wiki-build-picker-ring {
   display: grid;
-  width: 22px;
-  height: 22px;
+  grid-column: 3;
+  width: 20px;
+  height: 20px;
   border: 2px solid var(--aov-line-strong);
   border-radius: 50%;
   place-items: center;
 }
-.wiki-build-picker-mark[aria-pressed="true"] > span {
+.wiki-build-picker-ring[data-chosen] {
   border-color: var(--aov-accent);
 }
-.wiki-build-picker-mark[aria-pressed="true"] > span::before {
+.wiki-build-picker-ring[data-chosen]::before {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--aov-accent);
   content: "";
 }
-.wiki-build-picker-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+
+/* The choices, and beside them the text of the one the reader is at. */
+.wiki-build-picker-browser {
+  display: grid;
+  max-height: var(--radix-popover-content-available-height);
+  border-radius: inherit;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
-.wiki-build-picker-back {
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  gap: 4px;
+.wiki-build-picker-browser:has(> .wiki-build-picker-texts) {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+.wiki-build-picker-list {
+  display: grid;
+  align-content: start;
+  padding: 6px;
+  outline: none;
+}
+.wiki-build-picker-list > h3 {
+  margin: 0;
+  padding: 8px 10px 6px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-build-picker-line[data-at] {
+  background: var(--aov-surface);
+}
+.wiki-build-picker-texts {
+  display: grid;
+  border-inline-start: 1px solid var(--aov-line);
+  padding: 14px 16px 16px;
+}
+.wiki-build-picker-texts > div {
+  display: grid;
+  grid-area: 1 / 1;
+  align-content: start;
+  gap: 8px;
+}
+.wiki-build-picker-texts > :not([data-at]) {
+  visibility: hidden;
+}
+.wiki-build-picker-texts strong {
+  color: var(--aov-text);
+  font: var(--wiki-type-entry);
+}
+.wiki-build-picker-texts,
+.wiki-build-picker-cards {
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  line-height: 1.55;
+}
+:is(.wiki-build-picker-texts, .wiki-build-picker-cards) p {
+  margin: 0;
+}
+
+/* A card of the drawer is one place to tap; only a term in its text opens its own meaning. */
+.wiki-build-picker-cards {
+  display: grid;
+  height: min(56dvh, 430px);
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  margin: 0;
+  padding: 0 6px max(12px, env(safe-area-inset-bottom));
+  list-style: none;
+}
+.wiki-build-picker-cards > li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  border-radius: var(--aov-radius-control);
+  padding-bottom: 12px;
+}
+.wiki-build-picker-cards > li > .wiki-build-picker-line::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.wiki-build-picker-cards > li > div {
+  display: grid;
+  gap: 8px;
+  padding: 0 12px 0 66px;
+}
+.wiki-build-picker-cards > li > div :is(a, button) {
+  position: relative;
+  z-index: 1;
+}
+/* Takes the chosen one off, beside its ring. */
+.wiki-build-picker-clear {
+  position: absolute;
+  top: 8px;
+  right: 38px;
+  z-index: 1;
+  min-width: 44px;
+  min-height: 44px;
   border: 0;
-  padding: 0 12px 0 6px;
+  padding: 0 8px;
   background: none;
   color: var(--aov-text-soft);
   font: var(--wiki-type-category);
   cursor: pointer;
 }
-.wiki-build-picker-text {
-  display: grid;
-  gap: 10px;
-  padding: 4px 10px 12px;
+.wiki-build-picker-cards > li[data-chosen] > .wiki-build-picker-line > :is(strong, small) {
+  padding-inline-end: 44px;
 }
-@media (hover: hover) {
-  .wiki-build-picker-list > li:hover {
-    background: var(--aov-surface);
-  }
-  .wiki-build-picker-back:hover,
-  .wiki-build-picker-mark:hover {
-    color: var(--aov-text);
-  }
-  .wiki-build-picker-mark:hover > span {
-    border-color: var(--aov-accent);
-  }
+.wiki-build-picker-cards > li:active {
+  background: var(--aov-surface);
 }

@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiText } from "../../../context/wiki-context"
-import { writeBuildItems, type BuildQuery } from "../../../lib/build-address"
+import { writeBuildSlots, type BuildQuery } from "../../../lib/build-address"
 import type { HeroListItem } from "../../../lib/hero-api"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { BuildActives } from "./build-actives"
@@ -11,7 +11,7 @@ import { BUILD_PANEL_ID, BuildBoard, PART_NAMES } from "./build-board"
 import { BuildEnchantments } from "./build-enchantments"
 import { BuildFit } from "./build-fit"
 import { BuildItems } from "./build-items"
-import { nextSlot, placeItem, setIdsOf, type BuildPart } from "./build-model"
+import { nextSlot, placeItem, readBuildSet, type BuildPart } from "./build-model"
 import { BuildOverview } from "./build-overview"
 import { carryBuildPath } from "./build-path"
 import { BuildPathList } from "./build-path-list"
@@ -67,7 +67,7 @@ export function BuildBench({
     heroName: hero?.name,
     counted: loadout.counted,
     pending: loadout.pending,
-    hasSet: !!setIdsOf(query.set, catalog.enchantmentEntries),
+    hasSet: readBuildSet(query.set, (code) => catalog.enchantment.has(code)).some(Boolean),
   }
 
   /** On a phone the editor sits under the board; it comes into view unless the reader is about there already. */
@@ -94,7 +94,7 @@ export function BuildBench({
 
   /** The items with one slot changed, and the reader's own buying path brought along. */
   const changed = (next: (string | null)[]) => ({
-    items: writeBuildItems(next),
+    items: writeBuildSlots(next),
     path: carryBuildPath(query.path, items, next, catalog.pathItem),
   })
 
@@ -155,7 +155,7 @@ export function BuildBench({
                   items={items}
                   value={query.path}
                   catalog={catalog}
-                  onChange={({ items: next, path }) => onChange({ items: writeBuildItems(next), path })}
+                  onChange={({ items: next, path }) => onChange({ items: writeBuildSlots(next), path })}
                 />
               ) : (
                 <BuildItems items={items} slot={slot} catalog={catalog} onPut={put} onTry={setTried} />

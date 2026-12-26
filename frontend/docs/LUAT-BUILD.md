@@ -59,9 +59,20 @@ Bằng chứng cho luật một món: 154 bộ "Đề cử" của game (lấy ng
 
 Hàm chính: `secondaryOffer` (ô phụ đưa ra nhánh nào, cấp nào), `pairsWith` (hai ô phụ có đi với nhau không), `slotChoices`.
 
-Trang Build trên Wiki (`build-enchantments.tsx`) giữ khung hai hàng của game. Bấm một ô thì danh sách ô đó nhận được mở
-ngay tại ô, trên điện thoại là ngăn kéo từ dưới lên (`build-set-picker.tsx`). Bấm một dòng để đọc đủ mô tả, vòng tròn để
-chọn. Build chưa có bộ phù hiệu thì hỏi nhánh chính trước, chọn xong các ô còn lại được điền sẵn theo luật trên.
+Trang Build trên Wiki (`build-enchantments.tsx`, luật ở `build-set.ts`) giữ khung hai hàng của game và lắp **từng chỗ một**:
+
+- Chỉ có phù hiệu người đọc tự chọn, không ô nào được điền sẵn. Chọn nhánh thì nhánh đó đứng một mình cho tới khi lấy
+  phù hiệu của nó.
+- Lắp xong một chỗ đang trống thì bộ chọn sang chỗ trống kế tiếp. Đổi phù hiệu đang có thì bộ chọn đóng lại.
+- Đổi nhánh chính thì ba bậc của nhánh cũ bị bỏ, nhánh phụ trùng nhánh chính mới cũng bị bỏ. Đổi nhánh phụ 1 làm phù hiệu
+  phụ 2 sai bậc thì phù hiệu đó bị bỏ, nhánh của nó ở lại.
+- Dấu x ở góc phù hiệu bỏ riêng nó; bỏ một nhánh là bỏ cả hàng của nhánh.
+- Hai nhánh phụ chọn theo thứ tự nào cũng được. Bậc của ô phụ thứ hai tính theo hai nhánh đang chọn.
+- `set=` ghi năm mã, ô trống để trống giữa hai dấu phẩy. Nhánh chưa có phù hiệu nào ghi bằng mã nhánh ở ô đầu của hàng.
+
+Bộ chọn (`build-set-picker.tsx`) trên máy tính là danh sách kèm nội dung của mục đang đứng: phím lên xuống hoặc rê chuột đổi
+mục, Enter hoặc bấm là lắp, Delete là bỏ. Trên điện thoại là ngăn kéo có cả bộ ở trên, mỗi phù hiệu hiện đủ nội dung, chạm
+là lắp.
 
 ## Lộ trình lên đồ: `build-path.ts` của Wiki
 
