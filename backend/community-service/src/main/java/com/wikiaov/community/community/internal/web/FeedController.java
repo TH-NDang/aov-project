@@ -62,10 +62,7 @@ class FeedController implements FeedApi {
     public ResponseEntity<LiveNow> live() {
         QueryParameters.requireOnly(request, Set.of());
         var live = feed.live();
-        // Until the first reading is done the answer is not worth keeping: a reader asks again in a moment.
-        return live.checkedAt() == null
-                ? ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(live)
-                : kept(live);
+        return live.checkedAt() == null ? unread(live) : kept(live);
     }
 
     @Override
@@ -75,16 +72,15 @@ class FeedController implements FeedApi {
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "24") int size) {
         QueryParameters.requireOnly(request, Set.of("form", "region", "channel", "page", "size"));
         var videos = feed.officialVideos(form == VideoForm.LIVE ? null : form, region, channel, page, size);
-        return videos.totalElements() == 0
-                ? ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(videos)
-                : kept(videos);
+        return videos.totalElements() == 0 ? unread(videos) : kept(videos);
     }
 
     @Override
     @GetMapping(path = ApiPaths.ROOT + "/feed/official/channels", version = "1")
     public ResponseEntity<OfficialChannels> officialChannels() {
         QueryParameters.requireOnly(request, Set.of());
-        return kept(feed.officialChannels());
+        var channels = feed.officialChannels();
+        return channels.items().stream().allMatch(row -> row.latestAt() == null) ? unread(channels) : kept(channels);
     }
 
     @Override
@@ -99,6 +95,11 @@ class FeedController implements FeedApi {
     public ResponseEntity<Topics> topics() {
         QueryParameters.requireOnly(request, Set.of());
         return kept(feed.topics());
+    }
+
+    /** What stands in until the first reading after a start is done: a reader asks again in a moment. */
+    private static <T> ResponseEntity<T> unread(T body) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body);
     }
 
     private static <T> ResponseEntity<T> kept(T body) {

@@ -149,8 +149,8 @@ class FeedApiIntegrationTest {
 
     @Test
     void theOfficialVideosAreListedByRegionWithEveryVideoOfADay() throws Exception {
-        var newest = libraryVideo("VIDEO", "Patch 1.60", Duration.ofMinutes(10), null);
-        var sameDay = libraryVideo("VIDEO", "Trailer", Duration.ofMinutes(20), null);
+        var newest = libraryVideo("VIDEO", "Patch 1.60", Duration.ofHours(75), null);
+        var sameDay = libraryVideo("VIDEO", "Trailer", Duration.ofHours(76), null);
         officialPage();
         api.send(as(post(ADMIN + "/videos/retag"), "editor", STAFF), null, 200);
 
