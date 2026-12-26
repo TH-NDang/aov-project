@@ -95,7 +95,7 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   tiếp; một đường bị đẩy thường mất một trụ sau nửa phút tới một phút rưỡi, trận quay là 30 tới 48 giây; thỉnh thoảng trụ giữ được
   vài phút, nhất là sau phút 15, vì tướng tự đánh trụ thì chưa mô phỏng. Trụ do lính phá chỉ vỡ từ giờ đó trở đi, kéo
   mốc giờ về trước thì nó còn đứng. Nhảy tới một giờ bất kỳ thì trụ mới mất phần máu của đợt lính gần nhất, vì không ai biết trận
-  trước đó ra sao. Nhà chính hết máu thì lính dừng lại và bản đồ ghi bên thắng; đồng hồ vẫn chạy, vì người đọc có thể đang chạy nó theo
+  trước đó ra sao; nhà chính thì còn đầy máu, nếu không nó vỡ ngay khi người đọc vừa phá trụ trong. Nhà chính hết máu thì lính dừng lại và bản đồ ghi bên thắng; đồng hồ vẫn chạy, vì người đọc có thể đang chạy nó theo
   trận của mình. Mỗi phát của trụ là một viên đạn riêng, và phần máu vừa mất nhạt màu trong chốc lát: trước đó tia sáng liên tục và
   thanh máu nhỏ khiến chủ dự án tưởng trụ bắn không mất máu.
 - **Vùng trụ bắn được vẽ thành vòng tròn** (24/12/2026, chủ dự án thấy không rõ lính đã vào tầm trụ chưa). Vẽ mọi trụ còn đứng
