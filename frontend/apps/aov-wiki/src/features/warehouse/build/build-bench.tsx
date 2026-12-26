@@ -10,11 +10,13 @@ import { BuildArcana } from "./build-arcana"
 import { BUILD_PANEL_ID, BuildBoard, PART_NAMES, revealBuildPanel } from "./build-board"
 import { BuildEnchantments } from "./build-enchantments"
 import { BuildFit } from "./build-fit"
+import { BuildHeld } from "./build-held"
 import { BuildItems } from "./build-items"
 import { nextSlot, placeItem, readBuildSet, type BuildPart } from "./build-model"
 import { BuildOverview } from "./build-overview"
 import { carryBuildPath } from "./build-path"
 import { BuildPathList } from "./build-path-list"
+import { BuildPutNote } from "./build-put-note"
 import { BuildSpell } from "./build-spell"
 import { BuildStats, type BuildStatsReading } from "./build-stats"
 import { BuildStatsBar } from "./build-stats-bar"
@@ -55,6 +57,8 @@ export function BuildBench({
   const [ordering, setOrdering] = useState(false)
   // The item of the shop the reader points at.
   const [tried, setTried] = useState<string | null>(null)
+  // The item just put in from the shop, and the build before it, while a phone tells of it.
+  const [put, setPut] = useState<{ code: string; slot: number; before: (string | null)[] } | null>(null)
   const loadout = useLoadout({ hero, set: query.set, slots: query.slots, catalog })
   const { read, readMoments } = loadout
   const stats = useMemo(() => read(items), [read, items])
@@ -73,6 +77,7 @@ export function BuildBench({
 
   function openPart(next: BuildPart) {
     setTried(null)
+    setPut(null)
     onChange({ part: next === "items" ? null : next })
     if (!wide) revealBuildPanel()
   }
@@ -89,16 +94,26 @@ export function BuildBench({
     path: carryBuildPath(query.path, items, next, catalog.pathItem),
   })
 
-  function put(code: string) {
+  function putIn(code: string) {
     const placed = placeItem(items, code, slot)
     setTried(null)
+    setPut({ code, slot, before: items })
     setSlot(nextSlot(placed.items, slot))
     onChange(changed(placed.items))
+  }
+
+  /** Takes the item just put in back out: the slot holds what it held before and is open again. */
+  function undo() {
+    if (!put) return
+    setSlot(put.slot)
+    setPut(null)
+    onChange(changed(put.before))
   }
 
   /** Empties a slot and leaves the shop open on it, so its next item is one press away. */
   function remove(at: number) {
     setTried(null)
+    setPut(null)
     setSlot(at)
     onChange({ ...changed(items.map((code, other) => (other === at ? null : code))), part: null })
   }
@@ -133,6 +148,7 @@ export function BuildBench({
                 <button type="button" aria-pressed={ordering} onClick={() => setOrdering(true)}>
                   {text("Lộ trình", "Build path")}
                 </button>
+                {!ordering && <BuildHeld code={items[slot] ?? null} catalog={catalog} />}
                 {ordering && query.path !== null && (
                   <button type="button" data-reset="" onClick={() => onChange({ path: null })}>
                     <WikiIcon name="reset" size={14} />
@@ -148,7 +164,7 @@ export function BuildBench({
                   onChange={({ items: next, path }) => onChange({ items: writeBuildSlots(next), path })}
                 />
               ) : (
-                <BuildItems items={items} slot={slot} catalog={catalog} onPut={put} onTry={setTried} />
+                <BuildItems hero={hero} items={items} slot={slot} catalog={catalog} onPut={putIn} onTry={setTried} />
               )}
             </>
           ) : part === "enchantments" ? (
@@ -193,7 +209,17 @@ export function BuildBench({
           <BuildActives items={items} catalog={catalog} />
         </aside>
       ) : (
-        part !== "overview" && <BuildStatsBar {...reading} items={items} catalog={catalog} />
+        part !== "overview" &&
+        (put && !wide ? (
+          <BuildPutNote
+            key={`${put.slot} ${put.code}`}
+            entry={catalog.item.get(put.code)}
+            onUndo={undo}
+            onDone={() => setPut(null)}
+          />
+        ) : (
+          <BuildStatsBar {...reading} items={items} catalog={catalog} />
+        ))
       )}
     </div>
   )

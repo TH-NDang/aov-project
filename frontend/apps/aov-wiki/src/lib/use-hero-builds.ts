@@ -10,14 +10,14 @@ import type { WarehouseContent } from "./warehouse-types"
 /**
  * What the top players of every market usually build on a hero (ADR-026), one build for each way the hero is played,
  * and `shared`, the arcana of all ways where they fill it alike.
- * `readings` are the markets it was added up from, the reader's own first.
+ * `readings` are the markets it was added up from, the reader's own first. Without a hero there is nothing to read.
  */
 export function useUsualBuilds(heroCode: string) {
   const scope = useWikiContext()
   const items = useQuery(warehouseCatalogQuery("items", scope))
   const enchantments = useQuery(warehouseCatalogQuery("enchantments", scope))
   const arcana = useQuery(warehouseCatalogQuery("arcana", scope))
-  const own = useQuery(heroBuildsQuery(heroCode, scope.region))
+  const own = useQuery({ ...heroBuildsQuery(heroCode, scope.region), enabled: !!heroCode })
   const markets = [...(own.data?.markets ?? [])].sort(
     (a, b) => marketRank(a, scope.region) - marketRank(b, scope.region),
   )

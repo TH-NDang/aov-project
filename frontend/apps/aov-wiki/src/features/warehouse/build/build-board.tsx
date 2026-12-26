@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { BUILD_PART_NAMES } from "@aov/ui/lib/hero-builds"
@@ -121,6 +121,19 @@ export function BuildBoard({
   const filled = items.filter(Boolean).length
   const gold = buildGold(items, (code) => catalog.item.get(code)?.content.price)
 
+  // On a phone the slots stay pinned over the shop, and the shop's own bar pins right under them (build-shop-bar.css).
+  const slots = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = slots.current
+    const page = box?.closest<HTMLElement>(".wiki-build-bench")
+    if (!box || !page) return
+    const size = new ResizeObserver(() =>
+      page.style.setProperty("--wiki-build-slots-height", `${Math.floor(box.offsetHeight)}px`),
+    )
+    size.observe(box, { box: "border-box" })
+    return () => size.disconnect()
+  }, [])
+
   const cell = (key: BuildPart, body: ReactNode) => (
     <button
       type="button"
@@ -137,7 +150,7 @@ export function BuildBoard({
 
   return (
     <div className="wiki-build-board" role="group" aria-label={text("Các phần của build", "Parts of the build")}>
-      <div className="wiki-build-board-items" data-open={part === "items" || undefined} data-under-header>
+      <div ref={slots} className="wiki-build-board-items" data-open={part === "items" || undefined} data-under-header>
         <div className="wiki-build-board-head">
           <button
             type="button"

@@ -1,53 +1,47 @@
 /*
- * The hero's recommended builds as cards in a row: a card per build, the six items large, enchantments and talent
- * small under them. The build on the board lights its card. Phones slide them sideways, a card and a part of the next.
+ * The hero's usual builds, a line for each way to play it, so the board starts high on the page: the six items, small
+ * beside them the enchantments and the talent, and at the end what a press does. A phone keeps the name and the items.
  */
 .wiki-build-picks {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-build-pick {
-  --wiki-warehouse-art-size: 34px;
-  display: grid;
-  gap: 8px;
-  width: 100%;
-  height: 100%;
+  overflow: hidden;
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
-  padding: 10px 12px 12px;
+  margin: 0;
+  padding: 0;
   background: var(--aov-surface);
+  list-style: none;
+}
+.wiki-build-picks > li + li {
+  border-top: 1px dashed var(--aov-line-strong);
+}
+.wiki-build-pick {
+  --wiki-warehouse-art-size: 30px;
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  gap: 16px;
+  border: 0;
+  padding: 7px 16px;
+  background: none;
   color: var(--aov-text);
   text-align: start;
   cursor: pointer;
 }
 .wiki-build-pick:hover {
-  border-color: var(--aov-line-strong);
+  background: color-mix(in srgb, var(--aov-text) 4%, transparent);
 }
-.wiki-build-pick[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
-  background: color-mix(in srgb, var(--aov-accent) 8%, var(--aov-surface));
+.wiki-build-pick:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
 }
-.wiki-build-pick-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+.wiki-build-pick-name {
   font: var(--wiki-type-category);
+  white-space: nowrap;
 }
-.wiki-build-pick-state {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 4px;
-  font: var(--wiki-type-meta);
-  color: var(--aov-text-soft);
-}
-.wiki-build-pick-state[data-on] {
-  color: var(--aov-wiki-success);
+/* Of several ways to play, the items start on one line. */
+.wiki-build-picks > li:not(:only-child) .wiki-build-pick-name {
+  min-width: 168px;
 }
 .wiki-build-pick-items {
   display: flex;
@@ -66,15 +60,30 @@
   align-items: center;
   gap: 5px;
   min-width: 0;
-  margin-inline-start: auto;
+  margin-inline-start: 12px;
   overflow: hidden;
   font: var(--wiki-type-meta);
   color: var(--aov-text-soft);
   white-space: nowrap;
 }
+.wiki-build-pick-state {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+}
+.wiki-build-pick:hover .wiki-build-pick-state:not([data-on]) {
+  color: var(--aov-text);
+}
+.wiki-build-pick-state[data-on] {
+  color: var(--aov-wiki-success);
+}
 .wiki-build-pick-loading {
-  height: 104px;
-  border-radius: var(--aov-radius-card);
+  display: block;
+  height: 46px;
   background: var(--aov-raised);
   animation: wiki-build-pick-pulse 1.2s ease-in-out infinite alternate;
 }
@@ -85,22 +94,28 @@
 }
 
 @media (max-width: 899.98px) {
-  .wiki-build-picks {
-    grid-auto-columns: min(82%, 300px);
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    margin: 0 calc(-1 * var(--wiki-gutter));
-    overflow-x: auto;
-    padding: 0 var(--wiki-gutter) 4px;
-    scroll-padding-inline: var(--wiki-gutter);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+  .wiki-build-pick {
+    /* The narrower the phone, the smaller the items, so the line never breaks. */
+    --wiki-warehouse-art-size: clamp(20px, 13vw - 23px, 28px);
+    gap: 10px;
+    padding: 8px 12px;
   }
-  .wiki-build-picks > * {
-    scroll-snap-align: start;
+  .wiki-build-pick-items {
+    gap: 4px;
+  }
+  .wiki-build-picks > li:not(:only-child) .wiki-build-pick-name {
+    min-width: 64px;
+  }
+  .wiki-build-pick-rest,
+  .wiki-build-pick-state[data-on] > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .wiki-build-pick {
-    --wiki-warehouse-art-size: 36px;
+    position: relative;
   }
 }
 @media (prefers-reduced-motion: reduce) {

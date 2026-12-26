@@ -49,6 +49,16 @@ và `stats` của mục ngọc trong danh mục giải đấu (`arcanaPageOf` �
 
 Hàm chính: `itemFits`, `itemChoices`, `fitBuildSlots`, `boughtInSteps`.
 
+Màn chọn đồ của trang Build trên Wiki (`build-shop.ts`):
+
+- Hàng "Thường lên cho {tướng}" lấy từ build thường lên của tướng đó (ADR-026): món build chưa có và còn lắp được, nhiều
+  người dùng trước, kèm phần trăm người chơi đã lên món đó. Tướng có nhiều cách chơi thì lấy cách giống build đang lắp nhất.
+- Mỗi món cho biết các chỉ số nó cộng bằng icon, mỗi loại một icon. Chỉ số chỉ có khi hiệu ứng kích hoạt thì
+  không hiện icon.
+- Hàng icon dưới tên nhóm để lọc theo một chỉ số: chỉ còn các món cộng chỉ số đó, món cộng nhiều đứng trước, và mỗi món ghi
+  luôn con số. Món chỉ cộng khi có điều kiện (ví dụ sau khi hạ gục) đứng cuối, không ghi số.
+- Đồ thành phần gập lại dưới đồ hoàn chỉnh. Đang tìm theo tên, hoặc nhóm không có đồ hoàn chỉnh nào, thì mở sẵn.
+
 Bằng chứng cho luật một món: 154 bộ "Đề cử" của game (lấy ngày 10/12/2026) có giày ở 151 bộ, đồ đi rừng ở 28 bộ, đồ phụ trợ ở 40 bộ, và không bộ nào có hai món cùng một trong ba nhóm này.
 
 ## Phù hiệu: `@aov/ui/lib/enchantment-set`
@@ -167,7 +177,7 @@ hiện lại. Đổi ngưỡng hay thêm luật thì sửa `build-fit.ts` và `p
 
 | Nơi                  | Ngọc                                    | Trang bị                                                                      | Phù hiệu                             | Cảnh báo                            |
 | -------------------- | --------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------- |
-| Wiki, trang Build    | `build-arcana.tsx`                      | `build-items.tsx`, `build-path-list.tsx`, `build-bench.tsx`, `build-model.ts` | `build-enchantments.tsx`             | `build-fit.tsx`                     |
+| Wiki, trang Build    | `build-arcana.tsx`                      | `build-items.tsx`, `build-shop.ts`, `build-path-list.tsx`, `build-bench.tsx`, `build-model.ts` | `build-enchantments.tsx`             | `build-fit.tsx`                     |
 | Admin, Build đề cử   | `build-arcana-page.tsx`                 | `build-pieces.tsx`                                                            | `EnchantmentSetBuilder` (dùng chung) | `build-set.tsx`, `use-build-fit.ts` |
 | Admin, phần ghi trận | `arcana-editor.tsx`, `model/loadout.ts` | `item-picker.tsx`, `build-path.tsx`, `model/build.ts`                         | `enchantment-editor.tsx`             | `pages/tools/seat-fit.tsx`          |
 | Stream, xem build    | `lib/build-view.ts`                     | `lib/build-view.ts`                                                           |                                      |                                     |

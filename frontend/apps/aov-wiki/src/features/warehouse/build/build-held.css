@@ -1,0 +1,33 @@
+/* The name of the open slot's item, at the end of the line that holds the shop's tabs. */
+.wiki-build-held {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  margin-inline-start: auto;
+}
+.wiki-build-held > button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 40px;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-build-held > button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-build-held > button > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-build-held > button:hover,
+.wiki-build-held > button:hover > svg {
+  color: var(--aov-text);
+}
