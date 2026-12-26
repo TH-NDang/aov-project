@@ -145,6 +145,10 @@ tướng thì chỉ hiện phần build cho thêm.
   lối sang trang Wiki của mục đó (`build-source-card.tsx`). Máy tính: rê chuột vào là hiện, đi chuột vào thẻ được. Điện
   thoại: thẻ là một trang của ngăn kéo, có nút trở lại.
 
+- **Ảnh chia sẻ build** (ADR-092) kể vài chỉ số chính, cộng bằng đúng các hàm trên (`mainStats` ở `build-loadout.ts`): máu,
+  loại công mà build dựa vào, rồi những chỉ số build có cộng thêm theo thứ tự tốc đánh, chí mạng, xuyên giáp (của loại
+  công đó), giảm hồi chiêu, giáp, giáp phép, hút máu, tốc chạy. Ảnh ngang năm chỉ số, ảnh dọc sáu.
+
 Đổi cách tính thì sửa `loadout-stats.ts` và `tests/loadout-stats.test.ts`.
 
 ## Cảnh báo build không hợp tướng: `@aov/ui/lib/build-fit`

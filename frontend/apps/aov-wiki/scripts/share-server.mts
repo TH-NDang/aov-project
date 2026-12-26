@@ -17,7 +17,10 @@ registerFonts()
 
 if (process.argv.includes("--self-check")) {
   const nothing = { items: null, path: null, set: null, slots: null, spell: null }
-  const empty = { query: nothing, hero: null, items: [], enchantments: [], arcana: [], spell: null }
+  const empty = {
+    ...{ query: nothing, hero: null, items: [], enchantments: [], arcana: [], spell: null },
+    ...{ look: null, skin: null },
+  }
   const card = await drawBuild(empty, "vi-VN", () => Promise.resolve(null))
   console.log(`Draws a card of ${card.length} bytes.`)
   process.exit(0)

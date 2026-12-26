@@ -21,7 +21,7 @@ import { loadoutShares, type LoadoutStat } from "./loadout-stats"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-overview.css"
 
-/** One part of the build: its name and what it holds, or the way to add it. */
+/** One part of the build: its name and what it holds, or the way to add it; a build only to read leaves it out. */
 function Part({
   part,
   empty,
@@ -30,10 +30,11 @@ function Part({
 }: {
   part: BuildPart
   empty: boolean
-  onEdit: (part: BuildPart) => void
+  onEdit?: (part: BuildPart) => void
   children: ReactNode
 }) {
   const text = useWikiText()
+  if (empty && !onEdit) return null
   const name = text(...PART_NAMES[part])
   return (
     <section className="wiki-build-overview-part" data-part={part} aria-label={name}>
@@ -41,7 +42,7 @@ function Part({
         <h3>{name}</h3>
       </header>
       {empty ? (
-        <button type="button" className="wiki-build-overview-add" onClick={() => onEdit(part)}>
+        <button type="button" className="wiki-build-overview-add" onClick={() => onEdit?.(part)}>
           <WikiIcon name="plus" size={16} />
           {text(`Lắp ${name.toLowerCase()}`, `Add ${name.toLowerCase()}`)}
         </button>
@@ -73,7 +74,8 @@ export function BuildOverview({
   stats: readonly LoadoutStat[]
   items: readonly (string | null)[]
   catalog: BuildCatalog
-  onEdit: (part: BuildPart) => void
+  /** Opens a part to fill it; without it the build is only read. */
+  onEdit?: (part: BuildPart) => void
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
@@ -140,7 +142,7 @@ export function BuildOverview({
         <SetPieces sides={sides} />
         <PartTotals shares={loadoutShares(stats, ["enchantment"])} />
       </Part>
-      <div className="wiki-build-overview-pair">
+      <div className="wiki-build-overview-pair" hidden={!onEdit && !page.length && !spell}>
         <Part part="arcana" empty={!page.length} onEdit={onEdit}>
           <ArcanaPageCard
             level={arcanaPageLevel(page, () => tier)}

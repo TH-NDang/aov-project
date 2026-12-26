@@ -1,27 +1,27 @@
 import { useState, type FormEvent } from "react"
-import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
-import { pageLink, ShareLink, ShareLinkTrigger } from "@aov/ui/components/share-link"
+import { DialogTrigger, Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { BuildQuery } from "../../../lib/build-address"
 import { BUILD_PANEL_ID, PART_NAMES } from "./build-board"
 import { pastedBuild } from "./build-model"
+import { BuildShare, type BuildShareSource } from "./build-share"
 import "./build-tools.css"
 
 /**
  * The build's own address carries the whole build, so sharing it is passing the link on, and opening a shared one is
- * pasting it. The share panel shows the preview the link gets (ADR-066). Starting over keeps the hero.
+ * pasting it. The share sheet shows the picture the link gets (ADR-066, ADR-092). Starting over keeps the hero.
  */
 export function BuildTools({
-  link,
+  sharing,
   empty,
   whole,
   onPaste,
   onReset,
 }: {
-  /** The full address of the build on screen. */
-  link: string
+  /** The build on screen, and how it is shown to others. */
+  sharing: BuildShareSource
   empty: boolean
   /** The way to the overview of the whole build, where no stats stand beside the board to hold it. */
   whole?: { open: boolean; onToggle: () => void }
@@ -57,16 +57,16 @@ export function BuildTools({
           </button>
         </WikiTip>
       )}
-      <ShareLink link={() => pageLink(link)}>
+      <BuildShare {...sharing}>
         <WikiTip title={shareLabel} side="bottom" cut>
-          <ShareLinkTrigger className="wiki-build-tools-trigger" disabled={empty}>
+          <DialogTrigger className="wiki-build-tools-trigger" disabled={empty}>
             <WikiIcon name="share" size={16} />
             <span className="wiki-build-tools-label" data-cut>
               {shareLabel}
             </span>
-          </ShareLinkTrigger>
+          </DialogTrigger>
         </WikiTip>
-      </ShareLink>
+      </BuildShare>
       <Popover
         open={pasting}
         onOpenChange={(next) => {

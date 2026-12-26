@@ -1,0 +1,108 @@
+/*
+ * The head of a build someone sent: the hero's artwork over the right of it, which goes into the page's color where the
+ * words stand. On a phone the picture fills the head to the screen's edges and the words stand on its foot.
+ */
+.wiki-build-view-head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 268px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 18px;
+  overflow: hidden;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 22px 24px;
+  background: var(--aov-wiki-bar);
+}
+.wiki-build-view-head:not([data-art]) {
+  min-height: 0;
+}
+.wiki-build-view-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 64%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: 50% 22%;
+  mask-image: linear-gradient(90deg, transparent, #000 48%);
+}
+.wiki-build-view-head[data-art="upright"] > .wiki-build-view-art {
+  width: min(420px, 60%);
+  object-position: 50% 12%;
+}
+.wiki-build-view-words {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  max-width: 60%;
+}
+.wiki-build-view-words h1 {
+  margin: 0;
+  font: var(--wiki-type-hero);
+  color: var(--aov-text);
+}
+.wiki-build-view-words p {
+  margin: 0;
+  font: var(--wiki-type-section);
+  color: var(--aov-text);
+  overflow-wrap: anywhere;
+}
+.wiki-build-view-words span {
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+}
+.wiki-build-view-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wiki-build-view-ways > :is(a, button) {
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-pill);
+  padding: 0 18px;
+  background: color-mix(in srgb, var(--aov-popover) 82%, transparent);
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+  text-decoration: none;
+  cursor: pointer;
+}
+.wiki-build-view-ways > [data-main] {
+  border-color: transparent;
+  background: var(--aov-accent);
+  color: var(--aov-on-accent);
+}
+.wiki-build-view-ways > :is(a, button):focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+@media (max-width: 899.98px) {
+  .wiki-build-view-head {
+    min-height: min(340px, 88vw);
+    gap: 14px;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    padding: 16px var(--wiki-gutter);
+  }
+  .wiki-build-view-art {
+    width: 100%;
+    mask-image: linear-gradient(#000 38%, transparent 98%);
+  }
+  .wiki-build-view-head[data-art="upright"] > .wiki-build-view-art {
+    width: 72%;
+    mask-image: linear-gradient(90deg, transparent, #000 60%), linear-gradient(#000 38%, transparent 98%);
+    mask-composite: intersect;
+  }
+  .wiki-build-view-words {
+    max-width: 100%;
+    text-shadow: 0 0 10px var(--aov-wiki-bar);
+  }
+}

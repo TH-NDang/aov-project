@@ -72,18 +72,15 @@ export function ShareLink({
 /** The button that opens the share panel around it. */
 export const ShareLinkTrigger = PopoverTrigger
 
-export function SharePanel({ link }: { link: SharedLink }) {
-  const text = useLocaleText()
+/** Copies a link, and says for a moment how that went. */
+export function useLinkCopy(url: string) {
   const [copied, setCopied] = useState<"done" | "failed" | null>(null)
-  const [pictureFailed, setPictureFailed] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
-  const canShare = typeof navigator.share === "function"
-  const host = URL.parse(link.url)?.host ?? ""
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(link.url)
+      await navigator.clipboard.writeText(url)
       setCopied("done")
     } catch {
       setCopied("failed")
@@ -91,6 +88,23 @@ export function SharePanel({ link }: { link: SharedLink }) {
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setCopied(null), COPIED_FOR)
   }
+
+  return { copied, copy: () => void copy() }
+}
+
+/** The device's own share sheet; undefined where the browser has none. */
+export const deviceShare = (link: Pick<SharedLink, "title" | "url">) =>
+  typeof navigator.share === "function"
+    ? // A share the reader called off is not a failure.
+      () => void navigator.share({ title: link.title, url: link.url }).catch(() => {})
+    : undefined
+
+export function SharePanel({ link }: { link: SharedLink }) {
+  const text = useLocaleText()
+  const { copied, copy } = useLinkCopy(link.url)
+  const [pictureFailed, setPictureFailed] = useState(false)
+  const share = deviceShare(link)
+  const host = URL.parse(link.url)?.host ?? ""
 
   const copyLabel =
     copied === "done"
@@ -114,7 +128,7 @@ export function SharePanel({ link }: { link: SharedLink }) {
       </figure>
       <div className="aov-share-link">
         <span className="aov-share-url">{link.url.replace(/^https?:\/\//, "")}</span>
-        <button type="button" className="aov-share-copy" onClick={() => void copy()} aria-live="polite">
+        <button type="button" className="aov-share-copy" onClick={copy} aria-live="polite">
           <ShareGlyph name={copied === "done" ? "check" : "copy"} />
           {copyLabel}
         </button>
@@ -134,14 +148,9 @@ export function SharePanel({ link }: { link: SharedLink }) {
             </a>
           </li>
         ))}
-        {canShare && (
+        {share && (
           <li>
-            <button
-              type="button"
-              aria-label={text("Ứng dụng khác", "Other apps")}
-              // A share the reader called off is not a failure.
-              onClick={() => void navigator.share({ title: link.title, url: link.url }).catch(() => {})}
-            >
+            <button type="button" aria-label={text("Ứng dụng khác", "Other apps")} onClick={share}>
               <span className="aov-share-mark">
                 <ShareGlyph name="more" />
               </span>
@@ -183,7 +192,8 @@ const GLYPHS: Record<ShareTarget | "copy" | "check" | "more", ReactNode> = {
   ),
 }
 
-function ShareGlyph({ name }: { name: keyof typeof GLYPHS }) {
+/** The mark of a network, or of one of the panel's own actions. */
+export function ShareGlyph({ name }: { name: keyof typeof GLYPHS }) {
   return (
     <svg
       viewBox="0 0 24 24"

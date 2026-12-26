@@ -126,6 +126,9 @@
 .wiki-build-overview-part[data-part="arcana"] {
   --aov-arcana-card-width: 100%;
 }
+.wiki-build-overview-pair[hidden] {
+  display: none;
+}
 @container wiki-build (min-width: 560px) {
   .wiki-build-overview-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -1,14 +1,11 @@
 import { useCallback, useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
 import { useWikiContext } from "../../../context/wiki-context"
 import { heroKitIndexQuery, heroStatIndexQuery, heroStatRulesQuery, type HeroListItem } from "../../../lib/hero-api"
 import { MAX_HERO_LEVEL } from "../../../lib/hero-stat-analysis"
 import { warehouseText } from "../../../lib/warehouse-types"
-import { readArcanaPage, statsOf } from "./arcana-page-model"
-import { readBuildSet } from "./build-model"
-import { enchantmentGifts } from "./enchantment-stats"
-import { growsWithMagic, loadoutMoments, loadoutStats, type LoadoutItem } from "./loadout-stats"
+import { loadoutArcana, loadoutEnchantments, loadoutItems } from "./build-loadout"
+import { growsWithMagic, loadoutMoments, loadoutStats } from "./loadout-stats"
 import type { BuildCatalog } from "./use-build-catalog"
 
 /**
@@ -35,24 +32,17 @@ export function useLoadout({
   const heroCode = hero?.code
   const stats = index.data?.heroes.find((entry) => entry.code === heroCode)?.stats
   const kit = kits.data?.heroes.find((entry) => entry.code === heroCode)
-  const arcana = useMemo(
-    () => arcanaPageTotals(readArcanaPage(slots, catalog.arcana.arcana), statsOf(catalog.arcana.arcana)),
-    [slots, catalog.arcana],
-  )
+  const arcana = useMemo(() => loadoutArcana(slots, catalog.arcana.arcana), [slots, catalog.arcana])
   const enchantments = useMemo(
     () =>
-      readBuildSet(set, (code) => catalog.enchantment.has(code)).flatMap((code) => {
-        const words = code && warehouseText(catalog.enchantment.get(code)?.content.translations ?? [], locale)
-        return words ? [{ code: code!, gifts: enchantmentGifts(code!, words.description) }] : []
-      }),
+      loadoutEnchantments(
+        set,
+        (code) => warehouseText(catalog.enchantment.get(code)?.content.translations ?? [], locale)?.description,
+      ),
     [set, catalog.enchantment, locale],
   )
   const itemsOf = useCallback(
-    (codes: readonly (string | null)[]) =>
-      codes.map((code): LoadoutItem | null => {
-        const content = code ? catalog.item.get(code)?.content : undefined
-        return code && content ? { code, stats: content.stats, effects: content.effects } : null
-      }),
+    (codes: readonly (string | null)[]) => loadoutItems(codes, (code) => catalog.item.get(code)?.content),
     [catalog.item],
   )
   const shared = rules.data

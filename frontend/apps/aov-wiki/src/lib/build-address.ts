@@ -1,5 +1,6 @@
 import type { PublicBuild } from "./hero-api"
 import { BUILD_ITEM_SLOTS } from "@aov/ui/lib/build-items"
+import { writeBuildLook, type BuildLook } from "./build-look.ts"
 
 /**
  * A build of the armory's Build page, as its address keeps it: the hero in the path (`/warehouse/builds/<hero>`) and
@@ -20,10 +21,11 @@ export type BuildQuery = Record<BuildKey, string | null>
 export const buildPath = (heroCode?: string | null) =>
   `/warehouse/${BUILD_TAB}${heroCode ? `/${encodeURIComponent(heroCode)}` : ""}`
 
-/** The internal path and query of a build. */
-export function buildHref(heroCode: string | null | undefined, query: BuildQuery) {
+/** The internal path and query of a build; with a look, of the build as it is shown to others. */
+export function buildHref(heroCode: string | null | undefined, query: BuildQuery, look?: BuildLook | null) {
   const search = new URLSearchParams()
   for (const key of BUILD_KEYS) if (query[key]) search.set(key, query[key])
+  for (const [key, value] of look ? writeBuildLook(look) : []) search.set(key, value)
   return `${buildPath(heroCode)}${search.size ? `?${search}` : ""}`
 }
 
