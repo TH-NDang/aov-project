@@ -213,32 +213,39 @@ function LanguageTabs({ changes }: { changes: LanguageChange[] }) {
   )
 }
 
-/** One field of a language: the text itself when only one side has it, or its edits word by word. */
+/** One field of a language under its name. */
 function TextField({ field }: { field: TextChange }) {
   return (
     <div className="min-w-0 space-y-1 p-3">
       <h5 className="type-meta break-words">{field.label}</h5>
-      <p className="type-body whitespace-pre-wrap [overflow-wrap:anywhere]">
-        {field.before === null || field.after === null ? (
-          <span className={field.after === null ? "text-muted-foreground line-through" : undefined}>
-            {field.after ?? field.before}
-          </span>
-        ) : (
-          wordDiff(field.before, field.after).map((piece, index) =>
-            piece.kind === "same" ? (
-              <span key={index}>{piece.text}</span>
-            ) : piece.kind === "removed" ? (
-              <del key={index} className="rounded-sm bg-destructive/10 text-destructive">
-                {piece.text}
-              </del>
-            ) : (
-              <ins key={index} className="rounded-sm bg-(--aov-success-soft) text-(--aov-success) no-underline">
-                {piece.text}
-              </ins>
-            ),
-          )
-        )}
-      </p>
+      <TextEdits field={field} />
     </div>
+  )
+}
+
+/** The text itself when only one side has it, or its edits word by word. */
+export function TextEdits({ field }: { field: TextChange }) {
+  return (
+    <p className="type-body whitespace-pre-wrap [overflow-wrap:anywhere]">
+      {field.before === null || field.after === null ? (
+        <span className={field.after === null ? "text-muted-foreground line-through" : undefined}>
+          {field.after ?? field.before}
+        </span>
+      ) : (
+        wordDiff(field.before, field.after).map((piece, index) =>
+          piece.kind === "same" ? (
+            <span key={index}>{piece.text}</span>
+          ) : piece.kind === "removed" ? (
+            <del key={index} className="rounded-sm bg-destructive/10 text-destructive">
+              {piece.text}
+            </del>
+          ) : (
+            <ins key={index} className="rounded-sm bg-(--aov-success-soft) text-(--aov-success) no-underline">
+              {piece.text}
+            </ins>
+          ),
+        )
+      )}
+    </p>
   )
 }

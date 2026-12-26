@@ -16,6 +16,7 @@ import {
   changeDomain,
   type CatalogChangeKind,
 } from "./catalog-changes"
+import { onTestServer } from "../../../publishing/components/setup/patch-test-server"
 import { ChangeKindSelect } from "../../../publishing/components/patch-changes/change-kind-select"
 import { CAUSE_NAMES } from "@/lib/version-causes"
 import { invalidateWarehouseCatalogs, useWarehouseRevisions } from "../../api/warehouse-api"
@@ -53,12 +54,16 @@ export function WarehouseChangeHistory({
   const changes = useCatalogChanges(kind, rulesetId, locale)
   const overview = usePublicationOverview()
   const history = useWarehouseRevisions(kind, entryId)
+  const recordedAt = (patchId: string | null) =>
+    changes.data?.find((c) => c.ownerId === entryId && c.patchVariantId === patchId && c.confirmed)
   const [selectedTarget, setTarget] = useState("")
   const [patch, setPatch] = useState(patchContext?.variantId ?? "")
-  const [selectedFrom, setFrom] = useState("")
-  const [classification, setClassification] = useState<CatalogChangeKind>("UPDATED")
-  const [summary, setSummary] = useState("")
-  const [source, setSource] = useState(patchContext?.sourceUrl ?? "")
+  // Recording again starts from what is recorded.
+  const [before] = useState(() => (patchContext ? recordedAt(patchContext.variantId) : undefined))
+  const [selectedFrom, setFrom] = useState(before?.fromRevisionId ?? "")
+  const [classification, setClassification] = useState<CatalogChangeKind>(before?.kinds[0] ?? "UPDATED")
+  const [summary, setSummary] = useState(before?.summary ?? "")
+  const [source, setSource] = useState(before?.sourceUrl ?? patchContext?.sourceUrl ?? "")
   const [message, setMessage] = useState("")
   const [editing, setEditing] = useState(!!patchContext)
   const mutation = useMutation({ mutationFn: (action: () => Promise<void>) => action(), meta: { silent: true } })
@@ -101,10 +106,30 @@ export function WarehouseChangeHistory({
       ordinal(revision.effectiveFromPatchVariantId) < ordinal(patch)
     )
   })
-  const confirmed = changes.data?.some((c) => c.ownerId === entryId && c.patchVariantId === patch && c.confirmed)
+  const confirmed = recordedAt(patch)
+  /** What is recorded for a patch no market has yet follows the test server, which changes it until the release. */
+  const isOpen = (patchId: string | null) => {
+    const variant = variants.find(({ id }) => id === patchId)
+    return !!variant && onTestServer(variant, overview.data!)
+  }
+  const locked = !!confirmed && !isOpen(patch)
   const from =
     patchContext && needsComparison && comparisonRevisions.length === 1 ? comparisonRevisions[0].id : selectedFrom
   const targetAllowed = targetRevision && eligibleTarget(targetRevision)
+  /** Opens the form under a patch of the timeline, with what is recorded there already in it. */
+  const startAt = (patchId: string) => {
+    const at = revisions.find((revision) => revision.effectiveFromPatchVariantId === patchId)
+    const recorded = recordedAt(patchId)
+    setPatch(patchId)
+    setTarget(at?.id ?? "")
+    setFrom(recorded?.fromRevisionId ?? "")
+    if (recorded) {
+      setClassification(recorded.kinds[0])
+      setSummary(recorded.summary ?? "")
+      setSource(recorded.sourceUrl ?? "")
+    }
+    setEditing(true)
+  }
   const classField = patchContext ? (
     <fieldset className="min-w-0 space-y-1">
       <legend className="type-label">Phân loại</legend>
@@ -258,9 +283,15 @@ export function WarehouseChangeHistory({
             Tăng/giảm cần đánh giá tác động gameplay. Loại bỏ giữ nguyên hồ sơ quá khứ. Lịch sử đã xác nhận không bị kéo
             đổi patch.
           </p>
-          {confirmed && <p className="text-xs text-muted-foreground">Patch này đã có lịch sử được xác nhận.</p>}
+          {confirmed && (
+            <p className="text-xs text-muted-foreground">
+              {locked
+                ? "Patch này đã có lịch sử được xác nhận."
+                : "Bản thử nghiệm còn đổi, nên lưu ở đây sẽ thay nội dung đã ghi."}
+            </p>
+          )}
           {patchContext &&
-            !confirmed &&
+            !locked &&
             !history.isPending &&
             (!targets.length || (needsComparison && !comparisonRevisions.length)) && (
               <p className="type-meta">
@@ -279,7 +310,7 @@ export function WarehouseChangeHistory({
               (needsComparison && !comparisonRevisions.some((revision) => revision.id === from)) ||
               !summary.trim() ||
               !/^https?:\/\/\S+$/i.test(source.trim()) ||
-              confirmed ||
+              locked ||
               mutation.isPending
             }
             onClick={() =>
@@ -291,7 +322,7 @@ export function WarehouseChangeHistory({
                       patchVariantId: patch,
                       toRevisionId: target,
                       fromRevisionId: !patchContext || needsComparison ? from || null : null,
-                      kinds: [classification],
+                      kinds: confirmed?.kinds[0] === classification ? confirmed.kinds : [classification],
                       translations: [{ locale, text: summary }],
                       sourceUrl: source.trim(),
                     }),
@@ -306,7 +337,7 @@ export function WarehouseChangeHistory({
             }
           >
             <Save className="size-4" />
-            Xác nhận lịch sử
+            {confirmed && !locked ? "Thay nội dung đã ghi" : "Xác nhận lịch sử"}
           </Button>
         </>
       )}
@@ -408,23 +439,13 @@ export function WarehouseChangeHistory({
               {!node.changes.length && node.patchId && <p className="type-meta">Chưa ghi nhận thay đổi ở patch này.</p>}
               {canRecord &&
                 node.patchId &&
-                !node.changes.some((change) => change.confirmed) &&
+                (!node.changes.some((change) => change.confirmed) || isOpen(node.patchId)) &&
                 (editing && patch === node.patchId ? (
                   <div className="space-y-3 rounded-xl border bg-background p-3">{recordForm}</div>
                 ) : (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      const at = revisions.find((revision) => revision.effectiveFromPatchVariantId === node.patchId)
-                      setPatch(node.patchId!)
-                      setTarget(at?.id ?? "")
-                      setFrom("")
-                      setEditing(true)
-                    }}
-                  >
+                  <Button variant="ghost" size="sm" onClick={() => startAt(node.patchId!)}>
                     <PenLine className="size-4" />
-                    Ghi nhận thay đổi
+                    {recordedAt(node.patchId) ? "Ghi lại thay đổi" : "Ghi nhận thay đổi"}
                   </Button>
                 ))}
             </li>

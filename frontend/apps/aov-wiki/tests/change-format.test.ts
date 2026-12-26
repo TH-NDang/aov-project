@@ -40,6 +40,7 @@ test("skill keys and field keys become labels with a readable fallback", () => {
   assert.equal(changeSkillLabel("capture-1", "vi-VN"), null)
   assert.equal(changeFieldLabel("trueDamage", "vi-VN"), "Sát thương chuẩn")
   assert.equal(changeFieldLabel("slowDurationSeconds", "en-US"), "Slow duration seconds")
+  assert.equal(changeFieldLabel("chargeSeconds", "vi-VN"), "Hồi mỗi lần tích (giây)")
   assert.equal(changeFieldLabel(null, "vi-VN"), "Thay đổi")
   assert.equal(changeFieldLabel("passive.empoweredPhysicalDamage", "vi-VN"), "Sát thương vật lý cường hóa")
   assert.equal(changeFieldLabel("skill_2.magicDamage", "vi-VN"), "Sát thương phép")

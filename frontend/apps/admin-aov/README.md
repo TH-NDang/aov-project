@@ -92,6 +92,8 @@ Fixture kiểm tra trực quan: `/tests/fixtures/hero-workspace.html` khi Vite d
 - **Tướng.** Danh sách bên trái gom theo đánh giá đã lưu, ở giữa là một form duy nhất (đánh giá, tóm tắt, các dòng, lý do của nhà phát triển), bên phải là thẻ đúng như Wiki sẽ hiện. Một nút lưu hết rồi mở tướng kế tiếp; `Ctrl Enter` làm y vậy cả khi đang gõ, `↑` `↓` chuyển tướng khi không nhập liệu.
 - **Bản đang viết** giữ ở trang (`use-hero-drafts.ts`), nên đổi tướng, đổi thẻ hay đổi patch không mất chữ. Lưu chạy phía sau, lần lượt từng tướng và chỉ gửi phần đã đổi; lưu hỏng thì tướng có chấm đỏ, chữ còn nguyên. Rời trang khi chưa lưu sẽ hỏi lại.
 - **Nhãn của một dòng** tự lấy theo số liệu khi chưa chọn; chọn ngược số liệu thì có nhắc dưới dòng.
+- **So với bản chính** (`patch-compare.tsx`, `tab=compare`) có ở patch đang trên máy chủ thử nghiệm. Đầu bảng đọc danh sách công khai như người xem Wiki nhận được và báo có mục nào của bản chính lấy số thử nghiệm không; `Đọc lại` đọc lần nữa. Dưới đó là từng mục đã ghi với số bản chính cạnh số thử nghiệm.
+- **Ghi lại.** Mục kho đã ghi ở bản thử nghiệm ghi lại được cho tới khi bản ra mắt; form mở sẵn nội dung cũ và lưu sẽ thay nó (ADR-052).
 - **Địa chỉ.** `season`, `patch`, `domain`, `hero` chỉ đúng chỗ đang mở (`hero` có thể là tướng patch chưa có, như link từ trang tướng); `tab=markets` mở bảng thị trường; `open` là tướng đang mở trên điện thoại.
 - Trên điện thoại danh sách và tướng thay nhau chiếm màn hình; nút lùi của máy trở về danh sách.
 
