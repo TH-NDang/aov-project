@@ -170,7 +170,12 @@
     padding: 10px 8px;
   }
   .wiki-shop-map-group h5 {
-    gap: 4px;
+    flex-wrap: wrap;
+    gap: 0 4px;
+  }
+  .wiki-shop-map-group h5 small {
+    flex-basis: 100%;
+    margin-left: 0;
   }
   .wiki-shop-map-columns {
     gap: 6px;

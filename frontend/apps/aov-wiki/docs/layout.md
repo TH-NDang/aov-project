@@ -554,7 +554,7 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   bản cùng thử nghiệm thì có hàng chọn bản (`?patch=`); không có bản nào thì trang nói vậy và dẫn về Ghi chú cập nhật.
 - Mọi nhãn loại thay đổi (Tăng sức mạnh, Giảm sức mạnh, Làm lại, Sửa lỗi…) đi kèm hình vẽ riêng, trên Wiki và Admin.
 - Mỗi tướng là một thẻ trên nền bề mặt, không có viền màu bên cạnh (`patch-hero-notes.tsx`): đầu thẻ có ảnh nền của
-  tướng, tối dần về bên trái và xuống dưới, cao 152px trên wide và 132px trên compact (tướng ra mắt hay làm lại 232px và
+  tướng, tối dần về bên trái và xuống dưới, cao 176px trên wide và 148px trên compact (tướng ra mắt hay làm lại 232px và
   208px, tranh hiện rõ hết), trên đó là ảnh mặt, tên, loại thay đổi và số thay đổi (trên wide thêm "Trang tướng →"), bên dưới là tóm tắt
   và các thay đổi trải hết bề ngang. Tóm tắt được bỏ khi lý do của nhà phát triển đã nói đủ mọi chữ trong đó
   (`reasonCovers`). Tiêu đề kỹ năng là liên kết tới mô tả đầy đủ. Trên wide mỗi thay đổi là một dòng: tên thông số, rồi

@@ -111,7 +111,7 @@
   grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: end;
   gap: 12px;
-  min-height: 152px;
+  min-height: 176px;
   padding: 12px 20px 10px;
 }
 .wiki-patch-hero-splash {
@@ -123,7 +123,7 @@
 }
 .wiki-patch-hero-splash-art {
   object-fit: cover;
-  object-position: 62% 22%;
+  object-position: 62% 14%;
   opacity: 0.9;
 }
 .wiki-patch-hero-splash::after {
@@ -275,7 +275,7 @@
 @media (max-width: 899.98px) {
   .wiki-patch-hero-head {
     grid-template-columns: 44px minmax(0, 1fr);
-    min-height: 132px;
+    min-height: 148px;
     padding: 10px 14px 8px;
   }
   .wiki-patch-hero[data-whole] .wiki-patch-hero-head {
