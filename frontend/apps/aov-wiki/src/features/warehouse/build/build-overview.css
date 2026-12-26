@@ -1,6 +1,6 @@
 /*
- * The whole build in one look: the buying path on top, the items two to a row, then the enchantments beside the arcana
- * page and the talent. The page's `wiki-build` container gives the width.
+ * The whole build in one look: the hero's own stats on top, the items two to a row with their buying path under them,
+ * then the enchantments beside the arcana page and the talent. The page's `wiki-build` container gives the width.
  */
 .wiki-build-overview {
   display: grid;
@@ -16,7 +16,7 @@
   border-top: 1px solid var(--aov-line);
   padding-top: 14px;
 }
-/* With no item there is no path above the first part, whose rule would double the frame's edge. */
+/* The rule of the first part would double the frame's edge. */
 .wiki-build-overview > .wiki-build-overview-part:first-child {
   border-top: 0;
   padding-top: 0;

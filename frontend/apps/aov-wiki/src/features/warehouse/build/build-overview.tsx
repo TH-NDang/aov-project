@@ -110,8 +110,8 @@ function EnchantmentLine({ entry, full, peek }: { entry: WarehouseEnchantment; f
 }
 
 /**
- * The whole build in one look: the hero's own stats, the order the items are bought in, each item with its stats and
- * what it is for, then the enchantments beside the arcana page and the talent. Under each part stands what it adds up
+ * The whole build in one look: the hero's own stats, each item with its stats and what it is for, the order they are
+ * bought in, then the enchantments beside the arcana page and the talent. Under each part stands what it adds up
  * to. A piece opens its full text beside it, and one button writes every text out for a reader who wants to go through
  * them all.
  */
@@ -193,14 +193,6 @@ export function BuildOverview({
               <HeroTotals stats={own} />
             </section>
           )}
-          {held.length > 0 && (
-            <section className="wiki-build-overview-part" aria-label={text("Lộ trình lên đồ", "Build path")}>
-              <header>
-                <h3>{text("Lộ trình lên đồ", "Build path")}</h3>
-              </header>
-              <BuildPathList items={items} value={query.path} catalog={catalog} />
-            </section>
-          )}
           <Part
             part="items"
             empty={!held.length}
@@ -220,6 +212,14 @@ export function BuildOverview({
             </ul>
             <PartTotals shares={loadoutShares(stats, ["item", "effect"])} />
           </Part>
+          {held.length > 0 && (
+            <section className="wiki-build-overview-part" aria-label={text("Lộ trình lên đồ", "Build path")}>
+              <header>
+                <h3>{text("Lộ trình lên đồ", "Build path")}</h3>
+              </header>
+              <BuildPathList items={items} value={query.path} catalog={catalog} />
+            </section>
+          )}
           <div className="wiki-build-overview-pair">
             <Part part="enchantments" empty={!hasSet} onEdit={onEdit}>
               {sides.map((side) => (
