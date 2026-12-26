@@ -31,12 +31,12 @@
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
   text-align: left;
-  white-space: nowrap;
   touch-action: manipulation;
 }
+/* A long name takes two lines on a narrow phone, within the button's height. */
 .wiki-item-stat-filter > div > button > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+  line-height: 1rem;
 }
 .wiki-item-stat-filter > div > button > svg {
   flex: none;
