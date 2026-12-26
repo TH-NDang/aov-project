@@ -1,0 +1,74 @@
+/* The stats to filter the shelves on (item-stat-filter.tsx): plain words in columns, only the chosen ones filled. */
+.wiki-item-stat-filter > h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 6px;
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+}
+.wiki-item-stat-filter > h3 > button {
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+.wiki-item-stat-filter > div {
+  display: grid;
+  /* As wide as the longest name of each, sharing what is left. */
+  grid-template-columns: repeat(3, minmax(0, auto));
+  gap: 2px 4px;
+  /* The marks stand on the line of the headings, the fill of a chosen one a step outside it. */
+  margin-inline: -8px;
+}
+.wiki-item-stat-filter > div > button {
+  display: flex;
+  min-width: 0;
+  height: 36px;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 6px 0 8px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  text-align: left;
+  touch-action: manipulation;
+}
+/* A long name takes two lines on a narrow phone, within the button's height. */
+.wiki-item-stat-filter > div > button > span {
+  min-width: 0;
+  line-height: 1rem;
+}
+.wiki-item-stat-filter > div > button > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-item-stat-filter > div > button[aria-pressed="true"] {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-item-stat-filter > div > button[aria-pressed="true"] > svg {
+  color: inherit;
+}
+.wiki-item-stat-filter > div > button:disabled {
+  opacity: 0.35;
+}
+@media (hover: hover) {
+  .wiki-item-stat-filter > div > button:not([aria-pressed="true"], :disabled):hover {
+    background: var(--aov-surface);
+    color: var(--aov-text);
+  }
+  .wiki-item-stat-filter > h3 > button:hover {
+    color: var(--aov-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+/* Four to a line where they fit, but for nine, which would leave one alone on the third. */
+@container wiki-warehouse (min-width: 480px) {
+  .wiki-item-stat-filter > div:not(:has(> :nth-child(9):last-child)) {
+    grid-template-columns: repeat(4, minmax(0, auto));
+  }
+  .wiki-item-stat-filter > div > button {
+    height: 34px;
+  }
+}

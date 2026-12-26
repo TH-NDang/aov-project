@@ -1,6 +1,6 @@
 import { ArcanaCatalog } from "./warehouse-arcana"
-import { ItemBoard } from "./item-board"
-import type { ItemCatalogView, WarehouseItem } from "./use-item-catalog"
+import { ItemShelves } from "./items/item-shelves"
+import type { ItemCatalogView } from "./use-item-catalog"
 import { EnchantmentCatalog } from "./warehouse-enchantments"
 import { SpellCatalog } from "./warehouse-spells"
 import type { PublishedWarehouseRecord, WarehouseEntry, WarehouseGroup, WarehouseKind } from "../../lib/warehouse-types"
@@ -14,7 +14,6 @@ interface CatalogProps {
   params: URLSearchParams
   selectedId: string | null
   onSelect: (entry: WarehouseEntry, button?: HTMLElement) => void
-  onClear: () => void
   onGroupChange: (group: string) => void
   /** Changes values kept in the address, such as the arcana filters. */
   onFilters: (changes: Record<string, string | null>) => void
@@ -22,7 +21,7 @@ interface CatalogProps {
 }
 
 export function WarehouseCatalog(props: CatalogProps) {
-  const { kind, entries, group, groups, params, selectedId, onSelect, onClear, onGroupChange } = props
+  const { kind, entries, group, groups, params, selectedId, onSelect, onGroupChange } = props
   if (kind === "spells")
     return <SpellCatalog entries={entries} params={params} selectedId={selectedId} onSelect={onSelect} />
   if (kind === "arcana")
@@ -42,13 +41,11 @@ export function WarehouseCatalog(props: CatalogProps) {
       <EnchantmentCatalog entries={entries} groups={groups} group={group} selectedId={selectedId} onSelect={onSelect} />
     )
   return (
-    <ItemBoard
-      items={entries.filter((entry): entry is WarehouseItem => entry.kind === "items")}
+    <ItemShelves
       groups={groups}
       view={props.itemView}
       selectedId={selectedId}
       onSelect={onSelect}
-      onClear={onClear}
       onGroupChange={onGroupChange}
     />
   )

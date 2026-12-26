@@ -1,8 +1,5 @@
 import { SECTION_NAMES } from "../../lib/wiki-sections"
-import { ItemOverview } from "@aov/ui/components/warehouse/item-overview"
-import { ItemPrice } from "@aov/ui/components/warehouse/item-price"
 import { arcanaGroupLabel } from "@aov/ui/lib/arcana-names"
-import { warehouseViewGroups } from "./warehouse-view"
 import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
 import { enchantmentUseFacts } from "@aov/ui/lib/enchantment-use"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -23,7 +20,8 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { TestServerMark } from "../../components/wiki-marks"
 import { scrollFade } from "../../components/scroll-fade"
 import { WikiImageCredit } from "../../components/wiki-image-credit"
-import { ItemOldIcons } from "./item-old-icons"
+import { ItemHead, useOldPictures } from "./items/item-head"
+import { ItemReading, ItemWording } from "./items/item-reading"
 import { WarehouseUpdates } from "./warehouse-updates"
 import { WarehouseArtwork } from "./warehouse-artwork"
 import { RemovedNotice } from "./warehouse-removed"
@@ -32,6 +30,7 @@ import { SubjectVideos } from "../../components/videos/subject-videos"
 import { useWikiReferences } from "../../lib/use-wiki-references"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { arcanaTitle } from "./warehouse-arcana"
+import { itemRole } from "../../lib/shop-roles"
 import { romanTier } from "../../lib/tier-names"
 import { SpellEffects } from "@aov/ui/components/spell-effects"
 import { spellCooldownText, spellEffectLines, spellKeepsCharges, spellRichLine } from "@aov/ui/lib/spell-text"
@@ -53,6 +52,11 @@ import { WikiShareButton } from "../../components/wiki-share-button"
 /** The panel shows the entry the address names, so its name is the page's h1; the section above is only context. */
 function PanelTitle(props: ComponentProps<"h1">) {
   return <h1 data-slot="sheet-title" {...props} />
+}
+
+/** The panel shows an entry the reader has not asked for yet, under the section's own h1. */
+function PanelSubtitle(props: ComponentProps<"h2">) {
+  return <h2 data-slot="sheet-title" {...props} />
 }
 
 function SheetPageTitle({ children, ...props }: ComponentProps<typeof SheetTitle>) {
@@ -83,8 +87,14 @@ function eyebrow(
     value ? [{ key: "tier", value: `${wikiText(locale, "Cấp", "Tier")} ${romanTier(value)}` }] : []
   if (entry.kind === "arcana")
     return [{ key: "group", value: arcanaGroupLabel(entry.content.color, entry.content.tier, locale) }]
-  if (entry.kind === "items")
-    return [{ key: "group", value: groupName(entry.content.categoryCode) ?? kindName }, ...tier(entry.content.tier)]
+  if (entry.kind === "items") {
+    const role = itemRole(entry)
+    return [
+      { key: "group", value: groupName(entry.content.categoryCode) ?? kindName },
+      ...tier(entry.content.tier),
+      ...(role ? [{ key: "role", value: wikiText(locale, role.label, role.english) }] : []),
+    ]
+  }
   if (entry.kind === "enchantments")
     return [{ key: "group", value: groupName(entry.content.branchCode) ?? kindName }, ...tier(entry.content.tier)]
   return [{ key: "group", value: kindName }]
@@ -135,7 +145,9 @@ function DetailContent({
   const states = content.states ?? []
   const state = states.find((state) => state.key === stateKey) ?? states[0]
   const artworkId = state?.iconAssetId ?? content.iconAssetId
-  const artwork = artworkId ? entry.media?.[artworkId] : undefined
+  const old = useOldPictures(entry.id, entry.kind === "items")
+  const [oldShown, setOldShown] = useState<string | null>(null)
+  const artwork = old.find(({ assetId }) => assetId === oldShown) ?? (artworkId ? entry.media?.[artworkId] : undefined)
   const baseText = warehouseText(content.translations, scope.locale)
   const text = kind === "spells" && state ? (warehouseText(state.translations, scope.locale) ?? baseText) : baseText
   // A state of a talent often carries only its name; what it leaves out is the talent's own text.
@@ -222,6 +234,9 @@ function DetailContent({
         ]
       : []
 
+  // On a phone the detail covers the version picker, so it says for itself that nothing here is final.
+  const testMark = onTest && <TestServerMark className="wiki-warehouse-detail-test" />
+
   function rich(value: string, locale: string = scope.locale) {
     return (
       <EntityRichText
@@ -270,19 +285,19 @@ function DetailContent({
         {close}
       </div>
       <div ref={scrollFade} className="wiki-warehouse-detail-scroll wiki-scroll-fade">
-        <div className="wiki-warehouse-detail-identity" data-branch={branchTone ? "" : undefined} style={toneStyle}>
-          <WarehouseArtwork entry={entry} kind={kind} assetId={artworkId} />
-          <div>
-            <Title>{entryTitle(entry, scope.locale)}</Title>
-            {(entry.kind === "items" || onTest) && (
-              <div className="wiki-warehouse-detail-price">
-                {entry.kind === "items" && <ItemPrice amount={entry.content.price} />}
-                {/* On a phone the detail covers the version picker, so it says for itself that nothing here is final. */}
-                {onTest && <TestServerMark className="wiki-warehouse-detail-test" />}
-              </div>
-            )}
+        {entry.kind === "items" ? (
+          <ItemHead item={entry} Title={Title} old={old} shown={oldShown} onShow={setOldShown}>
+            {testMark}
+          </ItemHead>
+        ) : (
+          <div className="wiki-warehouse-detail-identity" data-branch={branchTone ? "" : undefined} style={toneStyle}>
+            <WarehouseArtwork entry={entry} kind={kind} assetId={artworkId} />
+            <div>
+              <Title>{entryTitle(entry, scope.locale)}</Title>
+              {testMark && <div className="wiki-warehouse-detail-price">{testMark}</div>}
+            </div>
           </div>
-        </div>
+        )}
         {!editing && <RemovedNotice entry={entry} />}
         {editing ? (
           <FeedbackDialog
@@ -327,7 +342,7 @@ function DetailContent({
             ]}
           />
         ) : (
-          <div className="wiki-warehouse-detail-body">
+          <div className="wiki-warehouse-detail-body" data-kind={kind}>
             {kind === "spells" && states.length > 1 && (
               <div
                 className="wiki-warehouse-state-switch"
@@ -348,16 +363,7 @@ function DetailContent({
               </div>
             )}
             {entry.kind === "items" ? (
-              <ItemOverview
-                readerView
-                entry={entry}
-                items={items}
-                relatedItems={items}
-                onView={onSelect}
-                categories={warehouseViewGroups(groups)}
-                locale={scope.locale}
-                renderText={rich}
-              />
+              <ItemReading item={entry} items={items} renderText={rich} onView={onSelect} />
             ) : (
               <>
                 {spellFacts.length > 0 && <Facts rows={spellFacts} />}
@@ -413,9 +419,9 @@ function DetailContent({
                 )}
               </>
             )}
-            {entry.kind === "items" && <ItemOldIcons id={entry.id} name={name} />}
             <WarehouseUpdates entry={entry} />
             <SubjectVideos kind={VIDEO_KINDS[entry.kind]} id={entry.id} />
+            {entry.kind === "items" && <ItemWording item={entry} renderText={rich} />}
             {/* Where the data comes from matters to an editor, not to a reader choosing an item. */}
             {!entry.revision.effectiveFromPatchVariantId && entry.kind !== "items" && (
               <p className="wiki-warehouse-detail-note">
@@ -474,6 +480,7 @@ function DetailStepper({
 
 export function WarehouseDetail({
   selectedId,
+  named,
   entries,
   order,
   kind,
@@ -485,6 +492,8 @@ export function WarehouseDetail({
   returnFocus,
 }: {
   selectedId: string | null
+  /** The address names the entry, rather than the page showing its first. */
+  named: boolean
   entries: PublishedWarehouseRecord[]
   /** The entries as the catalog currently lays them out, for stepping from one to the next. */
   order: PublishedWarehouseRecord[]
@@ -493,7 +502,8 @@ export function WarehouseDetail({
   loading: boolean
   /** Stand beside the catalog as a panel instead of opening over it. */
   inline: boolean
-  onClose: () => void
+  /** Left out where the detail always stands beside the catalog. */
+  onClose?: () => void
   onSelect: (entry: PublishedWarehouseRecord) => void
   returnFocus: RefObject<HTMLElement | null>
 }) {
@@ -517,7 +527,7 @@ export function WarehouseDetail({
       // Controls that use the arrow keys themselves keep them, as do the video player and menus over the page.
       if (
         target.closest(
-          "input, textarea, select, [contenteditable='true'], [role='tab'], [role='listbox'], [role='menu'], [role='slider'], .shop-viewport, .wiki-video-theater, [data-radix-popper-content-wrapper]",
+          "input, textarea, select, [contenteditable='true'], [role='tab'], [role='listbox'], [role='menu'], [role='slider'], .wiki-video-theater, [data-radix-popper-content-wrapper]",
         )
       )
         return
@@ -545,7 +555,7 @@ export function WarehouseDetail({
 
   if (inline) {
     if (!selectedId) return null
-    const close = (
+    const close = onClose && (
       <WikiTip title={closeLabel}>
         <button
           type="button"
@@ -574,10 +584,11 @@ export function WarehouseDetail({
               entries={entries}
               groups={groups}
               onSelect={onSelect}
-              Title={PanelTitle}
+              Title={named ? PanelTitle : PanelSubtitle}
               close={close}
             />
-            <DetailStepper current={selected} order={order} onSelect={onSelect} />
+            {/* Beside the item shelves every item is a press away, and the arrow keys step through them. */}
+            {kind !== "items" && <DetailStepper current={selected} order={order} onSelect={onSelect} />}
           </>
         ) : (
           <>
@@ -600,7 +611,7 @@ export function WarehouseDetail({
     <Sheet
       open={!!selectedId}
       onOpenChange={(open) => {
-        if (!open) onClose()
+        if (!open) onClose?.()
       }}
     >
       <SheetContent

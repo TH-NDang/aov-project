@@ -1,5 +1,4 @@
-import type { CSSProperties } from "react"
-import { ItemCategoryArtwork, itemCategoryTone } from "@aov/ui/components/item-category-icons"
+import { ItemCategoryArtwork } from "@aov/ui/components/item-category-icons"
 import { itemMatchesCategory } from "@aov/ui/lib/item-layout"
 import { GlideMark } from "../../components/glide-mark"
 import { SlideRow } from "../../components/slide-row"
@@ -10,7 +9,7 @@ import type { ItemCatalogView } from "./use-item-catalog"
 import "./item-groups.css"
 
 /**
- * The shop's groups as tabs over the board, which always shows one of them. On a wide screen each is its picture, name
+ * The shop's groups as tabs over the shelves, which always show one of them. On a wide screen each is its picture, name
  * and how many items it holds; on a phone all six stand side by side, the picture over the name, each one tap away.
  * While a stat filter is on, the counts are what it leaves and a group it leaves nothing in steps back.
  */
@@ -39,7 +38,7 @@ export function ItemGroups({
         "data-filtered": view.stats.length ? "" : undefined,
       }}
     >
-      <GlideMark className="wiki-item-groups-mark" chosen={view.category} tone={itemCategoryTone(view.category)} />
+      <GlideMark className="wiki-item-groups-mark" chosen={view.category} />
       {groups.map((group) => {
         const icon = group.icon?.currentVersion?.url
         const chosen = view.category === group.code
@@ -51,19 +50,15 @@ export function ItemGroups({
             className="wiki-item-group"
             aria-pressed={chosen}
             data-empty={(!loading && !count && !chosen) || undefined}
-            style={{ "--group-tone": itemCategoryTone(group.code) } as CSSProperties}
             onClick={() => {
               if (!chosen) onChoose(group.code)
             }}
           >
-            {/* One tile for the uploaded picture and the drawn fallback alike. */}
-            <span className="wiki-item-group-tile">
-              {icon ? (
-                <WikiImage src={icon} alt="" width="22" height="22" />
-              ) : (
-                <ItemCategoryArtwork code={group.code} size={22} />
-              )}
-            </span>
+            {icon ? (
+              <WikiImage src={icon} alt="" width="20" height="20" />
+            ) : (
+              <ItemCategoryArtwork code={group.code} size={20} plain />
+            )}
             <span className="wiki-item-group-name">
               {warehouseText(group.translations, locale)?.name || group.code}
             </span>

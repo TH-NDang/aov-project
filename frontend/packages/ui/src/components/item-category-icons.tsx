@@ -11,7 +11,7 @@ function tinted(Icon: LucideIcon, tone: string): CategoryIcon {
   }
 }
 
-/** Each shop group's own colour, from the status tokens; its icon is drawn in it and a page may mark the group with it. */
+/** Each shop group's own colour, from the status tokens; its icon is drawn in it. */
 const TONES: Record<string, string> = {
   cong: "var(--aov-warning)",
   phep: "var(--aov-game-magic)",
@@ -19,10 +19,6 @@ const TONES: Record<string, string> = {
   "toc-chay": "var(--aov-wiki-success)",
   "di-rung": "var(--aov-success)",
   "phu-tro": "var(--aov-danger)",
-}
-
-export function itemCategoryTone(code: string | null | undefined): string | undefined {
-  return code ? TONES[code] : undefined
 }
 
 /** Uploaded group artwork takes priority over these shared category icons. */

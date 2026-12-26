@@ -1,16 +1,12 @@
 import type { ReactNode } from "react"
-import { Hourglass, Layers } from "lucide-react"
 import { cn } from "@aov/ui/lib/utils"
-import { formatGameNumber } from "@aov/ui/lib/game-number"
 import {
   formatItemGrantAmount,
   formatItemStatValue,
-  itemEffectFacts,
   itemGrantConditions,
   itemGrantScalings,
   ITEM_STAT_FILTERS,
   type ItemGrantedStat,
-  type ItemTextContent,
   type ItemTextStat,
 } from "@aov/ui/lib/item-description"
 import { statShifts } from "@aov/ui/lib/stat-shifts"
@@ -35,16 +31,6 @@ function PassiveTag({ children, strong = false }: { children: ReactNode; strong?
         strong ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground",
       )}
     >
-      {children}
-    </span>
-  )
-}
-
-/** A figure pulled out of an effect, such as its cooldown, as a small chip under its text. */
-function EffectFact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full border bg-background/60 px-2 py-0.5 text-xs text-foreground tabular-nums [&_svg]:size-3.5 [&_svg]:text-muted-foreground">
-      {icon}
       {children}
     </span>
   )
@@ -161,78 +147,5 @@ export function ItemStatChips({
         </span>
       ))}
     </span>
-  )
-}
-
-/** Passive effects with their names pulled out, followed by any flavour text. */
-export function ItemPassiveList({
-  content,
-  renderText,
-  language,
-}: {
-  content: Pick<ItemTextContent, "passives" | "notes">
-  renderText: (value: string, locale: string) => ReactNode
-  language: string
-}) {
-  const t = useWarehouseText()
-  return (
-    <div className="space-y-2">
-      {content.passives.map((passive, index) => {
-        // Gameplay entered for the effect wins over the figures read from its text.
-        const read = itemEffectFacts(passive.text)
-        const cooldown = passive.gameplay?.cooldownSeconds
-        const facts = {
-          cooldownSeconds: cooldown != null ? formatGameNumber(cooldown) : read.cooldownSeconds,
-          maxStacks: passive.gameplay?.maxStacks ?? read.maxStacks,
-        }
-        const grants = passive.grants ?? []
-        return (
-          <div key={index} className="space-y-1.5 rounded-lg border bg-muted/20 p-3">
-            <h4 className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">
-              {passive.name}
-              <PassiveTag strong={passive.active}>
-                {passive.active ? t("Kích hoạt", "Active") : t("Nội tại", "Passive")}
-              </PassiveTag>
-              {passive.unique && <UniqueTag />}
-            </h4>
-            <div className="type-body">{renderText(passive.text, language)}</div>
-            {(facts.cooldownSeconds || facts.maxStacks || grants.length > 0) && (
-              <div className="flex flex-wrap gap-1.5 pt-0.5">
-                {grants.map((grant, grantIndex) => (
-                  <EffectFact key={grantIndex} icon={<StatArt stat={grant} size={14} />}>
-                    {formatItemGrantAmount(grant)
-                      ? `${formatItemGrantAmount(grant)} ${grant.label}`
-                      : `${grant.label} (${itemGrantScalings(grant).join(", ")})`}
-                  </EffectFact>
-                ))}
-                {facts.cooldownSeconds && (
-                  <EffectFact icon={<Hourglass aria-hidden />}>
-                    {t(`Hồi chiêu ${facts.cooldownSeconds} giây`, `Cooldown ${facts.cooldownSeconds} s`)}
-                  </EffectFact>
-                )}
-                {facts.maxStacks && (
-                  <EffectFact icon={<Layers aria-hidden />}>
-                    {t(`Cộng dồn tối đa ${facts.maxStacks} lần`, `Stacks up to ${facts.maxStacks} times`)}
-                  </EffectFact>
-                )}
-              </div>
-            )}
-          </div>
-        )
-      })}
-      {content.passives.some((passive) => passive.unique) && (
-        <p className="type-meta">
-          {t(
-            "Duy nhất: nhiều món cùng nội tại này không cộng dồn.",
-            "Unique: several items with this passive do not stack.",
-          )}
-        </p>
-      )}
-      {content.notes.map((note, index) => (
-        <p key={index} className="type-meta italic">
-          {note}
-        </p>
-      ))}
-    </div>
   )
 }

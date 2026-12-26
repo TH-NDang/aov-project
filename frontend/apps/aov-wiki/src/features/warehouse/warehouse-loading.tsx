@@ -10,11 +10,11 @@ import { VersionHead } from "../../components/version-head"
 import { WarehouseHeading } from "./warehouse-heading"
 
 /** How many placeholders stand in for each catalog, close to what its first screen holds. */
-const PLACEHOLDERS: Record<WarehouseKind, number> = { items: 15, enchantments: 4, arcana: 18, spells: 9 }
+const PLACEHOLDERS: Record<WarehouseKind, number> = { items: 20, enchantments: 4, arcana: 18, spells: 9 }
 
 /**
- * The catalog's place while it loads, in the grid its entries will take: the item board's three columns under its hint
- * line, or the arcana under the heading of their first group.
+ * The catalog's place while it loads, in the grid its entries will take: the items under their filters and the heading
+ * of their first shelf, or the arcana under that of their first group.
  */
 export function WarehouseSkeleton({ kind }: { kind: WarehouseKind }) {
   const { locale } = useWikiContext()
@@ -25,10 +25,24 @@ export function WarehouseSkeleton({ kind }: { kind: WarehouseKind }) {
       aria-label={wikiText(locale, "Đang tải kho trang bị", "Loading armory")}
       role="status"
     >
-      {kind === "arcana" && <span className="wiki-warehouse-skeleton-heading wiki-skeleton" aria-hidden="true" />}
+      {kind === "items" && <span className="wiki-warehouse-skeleton-filter wiki-skeleton" aria-hidden="true" />}
+      {(kind === "arcana" || kind === "items") && (
+        <span className="wiki-warehouse-skeleton-heading wiki-skeleton" aria-hidden="true" />
+      )}
       {Array.from({ length: PLACEHOLDERS[kind] }, (_, index) => (
         <span className="wiki-skeleton" key={index} aria-hidden="true" />
       ))}
+    </div>
+  )
+}
+
+/** The place of an item's detail beside the shelves, where it stands from the start. */
+export function ItemDetailWaiting() {
+  return (
+    <div className="wiki-warehouse-detail wiki-warehouse-panel wiki-item-detail-waiting" aria-hidden="true">
+      <span className="wiki-skeleton" />
+      <span className="wiki-skeleton" />
+      <span className="wiki-skeleton" />
     </div>
   )
 }
@@ -68,8 +82,11 @@ export function WarehouseRouteLoading() {
     <div className={`wiki-warehouse-page wiki-warehouse-${kind}`} aria-busy="true">
       {wide ? <WarehouseHeading title={wikiText(locale, ...SECTION_NAMES[kind]!)} /> : <VersionHead />}
       <ControlsWaiting kind={kind} />
-      <div className="wiki-warehouse-main">
-        <WarehouseSkeleton kind={kind} />
+      <div className="wiki-warehouse-body" data-detail={wide && kind === "items" ? kind : undefined}>
+        <div className="wiki-warehouse-main">
+          <WarehouseSkeleton kind={kind} />
+        </div>
+        {wide && kind === "items" && <ItemDetailWaiting />}
       </div>
     </div>
   )
