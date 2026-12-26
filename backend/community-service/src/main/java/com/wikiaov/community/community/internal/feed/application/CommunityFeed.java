@@ -3,14 +3,22 @@ package com.wikiaov.community.community.internal.feed.application;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.wikiaov.community.community.internal.application.PageChecks;
+import com.wikiaov.community.community.internal.application.PageViews.Profile;
+import com.wikiaov.community.community.internal.channels.application.ChannelViews.Broadcast;
+import com.wikiaov.community.community.internal.domain.PageContent;
 import com.wikiaov.community.community.internal.domain.PostSubject;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.ActivePage;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.ActivePages;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedChannel;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideo;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideos;
+import com.wikiaov.community.community.internal.feed.application.FeedViews.LiveNow;
+import com.wikiaov.community.community.internal.feed.application.FeedViews.LiveVideo;
+import com.wikiaov.community.community.internal.feed.application.FeedViews.OfficialChannel;
+import com.wikiaov.community.community.internal.feed.application.FeedViews.OfficialChannels;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.Topic;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.Topics;
+import com.wikiaov.community.community.internal.feed.domain.ChannelRegion;
 import com.wikiaov.community.community.internal.library.application.LibraryCommands.PublicFilter;
 import com.wikiaov.community.community.internal.library.application.LibraryViews.LibraryVideo;
 import com.wikiaov.community.community.internal.library.application.VideoLibrary;
@@ -18,11 +26,13 @@ import com.wikiaov.community.community.internal.library.domain.VideoForm;
 import com.wikiaov.community.community.internal.library.persistence.VideoChannelRecord;
 import com.wikiaov.community.community.internal.library.persistence.VideoChannelRepository;
 import com.wikiaov.community.community.internal.pages.application.PageProfiles;
+import com.wikiaov.community.community.internal.social.application.PageBroadcasts;
 import com.wikiaov.community.community.internal.social.persistence.CommunityPostRepository;
 import com.wikiaov.community.platform.PageSlice;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -32,15 +42,18 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * What the feed shows between and beside its posts (ADR-073): the videos of the official channels and of creators, the
- * pages that published lately, and the heroes several voices talk about. Everything is read from what this service
- * already keeps, so no answer waits for YouTube.
+ * pages that published lately, the heroes several voices talk about, what the channels broadcast now and what the
+ * official channels of each region put out. Everything is read from what this service already keeps, so no answer waits
+ * for YouTube.
  */
 public class CommunityFeed {
     /** How long a page's last post or upload counts as new. */
@@ -49,22 +62,33 @@ public class CommunityFeed {
     static final int VOICES = 3;
     static final int MAX_TOPICS = 8;
     static final int MAX_PAGES = 24;
+    /** Broadcasts that pages announced by hand, joined to those found on the channels. */
+    static final int MAX_ANNOUNCED = 24;
+    private static final Pattern YOUTUBE_ID = Pattern
+            .compile("(?:[?&]v=|youtu\\.be/|/live/|/embed/|/shorts/)([\\w-]{11})(?![\\w-])");
     private static final String KEY = "feed";
     private static final Duration KEPT = Duration.ofMinutes(2);
 
     private final VideoLibrary library;
     private final VideoChannelRepository officialChannels;
     private final CreatorUploads creators;
+    private final OfficialUploads regional;
+    private final LiveBroadcasts broadcasts;
+    private final PageBroadcasts announced;
     private final PageProfiles profiles;
     private final CommunityPostRepository posts;
     private final Clock clock;
     private final Cache<String, Topics> topics;
 
     CommunityFeed(VideoLibrary library, VideoChannelRepository officialChannels, CreatorUploads creators,
-            PageProfiles profiles, CommunityPostRepository posts, Clock clock) {
+            OfficialUploads regional, LiveBroadcasts broadcasts, PageBroadcasts announced, PageProfiles profiles,
+            CommunityPostRepository posts, Clock clock) {
         this.library = library;
         this.officialChannels = officialChannels;
         this.creators = creators;
+        this.regional = regional;
+        this.broadcasts = broadcasts;
+        this.announced = announced;
         this.profiles = profiles;
         this.posts = posts;
         this.clock = clock;
@@ -82,17 +106,64 @@ public class CommunityFeed {
         var subject = PageChecks.about(about);
         var merged = VideoOrder.merged(Boolean.FALSE.equals(official) ? List.of() : fromLibrary(form, subject),
                 Boolean.TRUE.equals(official) ? List.of() : fromCreators(form, subject));
-        var found = subject != null || form == VideoForm.SHORT ? merged : VideoOrder.spaced(merged);
-
-        int from = Math.min(found.size(), Math.multiplyExact(page, size));
-        return new PageSlice<>(found.subList(from, Math.min(found.size(), from + size)), page, size, found.size());
+        return slice(subject != null || form == VideoForm.SHORT ? merged : VideoOrder.spaced(merged), page, size);
     }
 
-    /** One video of the feed by its YouTube id; {@code LIBRARY_VIDEO_NOT_FOUND} when neither side has it. */
+    /** One video of the feed by its YouTube id; {@code LIBRARY_VIDEO_NOT_FOUND} when no side has it. */
     @Transactional(readOnly = true)
     public FeedVideo one(String youtubeId) {
-        return creators.videos().stream().filter(video -> video.id().equals(youtubeId)).findFirst()
+        var broadcast = live();
+        return Stream
+                .of(broadcast.live().stream().map(video -> watched(video, Broadcast.LIVE)),
+                        broadcast.upcoming().stream().map(video -> watched(video, Broadcast.UPCOMING)),
+                        creators.videos().stream(), regional.videos().stream(), broadcast.ended().stream())
+                .flatMap(Function.identity()).filter(video -> youtubeId.equals(video.id())).findFirst()
                 .orElseGet(() -> view(library.one(youtubeId), officialPages()));
+    }
+
+    /**
+     * The videos of the official channels of every region, newest first: the Vietnamese ones from the library, the
+     * others as they are kept. {@code region} is a two-letter code, or {@code GLOBAL} for the channels of no single
+     * region; {@code channel} is one channel's YouTube id.
+     */
+    @Transactional(readOnly = true)
+    public PageSlice<FeedVideo> officialVideos(@Nullable VideoForm form, @Nullable String region,
+            @Nullable String channel, int page, int size) {
+        var found = everyOfficial(form).stream()
+                .filter(video -> ChannelRegion.matches(region, video.channel().region()))
+                .filter(video -> channel == null || channel.equals(video.channel().id())).toList();
+
+        return slice(found, page, size);
+    }
+
+    /** The official channels that still publish, the most subscribed first; the library's alone right after a start. */
+    @Transactional(readOnly = true)
+    public OfficialChannels officialChannels() {
+        var kept = regional.channels();
+        return new OfficialChannels(kept.isEmpty()
+                ? officialPages().values().stream().map(channel -> new OfficialChannel(channel, null, null))
+                        .sorted(Comparator.comparing(row -> row.channel().name())).toList()
+                : kept);
+    }
+
+    /**
+     * What the site's channels broadcast now, are about to and just finished, with the broadcasts pages announced by
+     * hand. One of those that a channel's own list has too is shown once, as the channel has it.
+     */
+    @Transactional(readOnly = true)
+    public LiveNow live() {
+        var read = broadcasts.now();
+        var live = new ArrayList<>(read.live());
+        var known = live.stream().map(LiveVideo::id).collect(Collectors.toSet());
+        for (var page : announced.active(0, MAX_ANNOUNCED).items()) {
+            var one = announcedBy(page);
+            if (one.id() == null || known.add(one.id())) {
+                live.add(one);
+            }
+        }
+
+        return new LiveNow(live, read.upcoming().stream().filter(video -> !known.contains(video.id())).toList(),
+                read.ended(), read.checkedAt());
     }
 
     /** What to watch after a long video. */
@@ -100,7 +171,9 @@ public class CommunityFeed {
     public FeedVideos next(String youtubeId, int size) {
         var watched = one(youtubeId);
 
-        var candidates = VideoOrder.merged(official(VideoForm.VIDEO), uploads(VideoForm.VIDEO));
+        var candidates = VideoOrder.merged(watched.channel().official()
+                ? sameRegion(watched.channel().region())
+                : official(VideoForm.VIDEO), uploads(VideoForm.VIDEO));
         for (var key : watched.subjects()) {
             var subject = PostSubject.parse(key);
             candidates = VideoOrder.merged(candidates, VideoOrder.merged(fromLibrary(VideoForm.VIDEO, subject),
@@ -198,6 +271,40 @@ public class CommunityFeed {
                 .stream().map(video -> view(video, pages)).toList();
     }
 
+    /** The official channels' videos of every region; null keeps both forms. */
+    private List<FeedVideo> everyOfficial(@Nullable VideoForm form) {
+        return VideoOrder.merged(official(form),
+                regional.videos().stream().filter(video -> form == null || video.form() == form).toList());
+    }
+
+    /** The official long videos of one region, which go on from one of them. */
+    private List<FeedVideo> sameRegion(@Nullable String region) {
+        return everyOfficial(VideoForm.VIDEO).stream()
+                .filter(video -> Objects.equals(video.channel().region(), region)).toList();
+    }
+
+    /** A broadcast as the watch page plays it. */
+    private FeedVideo watched(LiveVideo video, Broadcast broadcast) {
+        return new FeedVideo(video.id(), VideoForm.VIDEO, video.title(),
+                video.startsAt() == null ? clock.instant() : video.startsAt(), null, video.viewers(), broadcast,
+                List.of(), video.channel());
+    }
+
+    /** A broadcast its page's managers announced, on YouTube or elsewhere. */
+    private static LiveVideo announcedBy(Profile page) {
+        var live = page.live();
+        var video = YOUTUBE_ID.matcher(live.url());
+        return new LiveVideo(video.find() ? video.group(1) : null, live.title(), live.startedAt(), null,
+                new FeedChannel(page.id().toString(), page.content().name(), page.content().avatarUrl(), live.url(),
+                        page.kind() == PageContent.Kind.ORGANIZATION, page.id(), page.code(),
+                        ChannelRegion.of(page.content().country())));
+    }
+
+    private static PageSlice<FeedVideo> slice(List<FeedVideo> videos, int page, int size) {
+        int from = Math.min(videos.size(), Math.multiplyExact(page, size));
+        return new PageSlice<>(videos.subList(from, Math.min(videos.size(), from + size)), page, size, videos.size());
+    }
+
     /** The creators' uploads, or those that name the subject. */
     private List<FeedVideo> fromCreators(@Nullable VideoForm form, @Nullable PostSubject subject) {
         return uploads(form).stream().filter(video -> subject == null || video.subjects().contains(subject.key()))
@@ -231,13 +338,11 @@ public class CommunityFeed {
         var pages = new HashMap<String, FeedChannel>();
         for (var row : rows) {
             var card = row.getPageId() == null ? null : cards.get(row.getPageId());
-            var avatar = card == null || card.avatarUrl() == null || card.avatarUrl().isBlank()
-                    ? row.getAvatarUrl()
-                    : card.avatarUrl();
+            var avatar = card == null ? row.getAvatarUrl() : ChannelBook.picture(card, row.getAvatarUrl());
             pages.put(row.getChannelId(), new FeedChannel(row.getChannelId(),
                     card == null ? row.getTitle() : card.name(), avatar,
                     "https://www.youtube.com/channel/" + row.getChannelId(), true, card == null ? null : card.id(),
-                    card == null ? null : card.code()));
+                    card == null ? null : card.code(), card == null ? null : ChannelRegion.of(card.country())));
         }
         return pages;
     }
@@ -249,7 +354,7 @@ public class CommunityFeed {
                 channel != null
                         ? channel
                         : new FeedChannel(video.channel().id(), video.channel().title(), video.channel().avatarUrl(),
-                                video.channel().url(), true, null, null));
+                                video.channel().url(), true, null, null, null));
     }
 
     private static String voice(FeedChannel channel) {

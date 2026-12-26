@@ -101,7 +101,7 @@ export function LiveControl({ profile }: { profile: CommunityProfile }) {
   const [title, setTitle] = useState("")
   const refresh = async () => {
     await client.invalidateQueries({ queryKey: communityKeys.publicPageAll })
-    await client.invalidateQueries({ queryKey: communityKeys.livePageAll })
+    await client.invalidateQueries({ queryKey: communityKeys.liveNow })
   }
   const start = useMutation({
     mutationFn: () => communityApi.startLive(profile.id, { url, title }),

@@ -35,6 +35,12 @@ test("the videos left over follow once the posts have ended, and a day without p
   assert.deepEqual(names(feedEntries([], false, [videos])), [])
 })
 
+test("a video of the rows above the list is not in it again", () => {
+  assert.deepEqual(names(feedEntries(posts(4), true, [videos], new Set(["a"]))), [
+    ...["post 1", "post 2", "post 3", "post 4", "b", "c"],
+  ])
+})
+
 test("a post or a video that a newer one pushed onto the next page is shown once", () => {
   assert.deepEqual(names(feedEntries([post("1"), post("2"), post("1")], true, [])), ["post 1", "post 2"])
   assert.deepEqual(

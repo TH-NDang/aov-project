@@ -15,7 +15,9 @@ import type {
   FollowState,
   FollowedEntity,
   Liking,
+  LiveNow,
   MemberSettings,
+  OfficialChannel,
   PageClaim,
   PageManager,
   PageSlice,
@@ -52,7 +54,6 @@ export const communityApi = {
     communityRequest<PageSlice<CommunityProfile>>(
       list("/pages", { kind: "TEAM", organizationId, page: String(page), size: String(size) }),
     ),
-  livePages: (size: number) => communityRequest<PageSlice<CommunityProfile>>(list("/live", { size: String(size) })),
   posts: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/posts", query)),
   feed: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/me/feed", query)),
   /** The videos of the feed (ADR-073): `form` and, for those about one subject, `about`. */
@@ -61,6 +62,11 @@ export const communityApi = {
   /** The videos to watch after one: of its show, about its hero, of its channel, then the newest. */
   videosAfter: (videoId: string, size: number) =>
     communityRequest<{ items: FeedVideo[] }>(list(`/feed/videos/${id(videoId)}/next`, { size: String(size) })),
+  /** What the site's channels broadcast now, soon and lately (ADR-089). */
+  liveNow: () => communityRequest<LiveNow>("/feed/live"),
+  /** The official channels' videos: `region` (or `GLOBAL`) and `channel` narrow them. */
+  officialVideos: (query: Query) => communityRequest<PageSlice<FeedVideo>>(list("/feed/official/videos", query)),
+  officialChannels: () => communityRequest<{ items: OfficialChannel[] }>("/feed/official/channels"),
   /** The pages that posted or published a video lately. */
   activePages: () => communityRequest<{ items: ActivePage[] }>("/feed/pages"),
   /** The heroes several voices talk about this week. */

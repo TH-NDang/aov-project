@@ -1,0 +1,59 @@
+/* The page of broadcasts: one large, the others four across, a programme of what is due and the recordings. */
+.lp {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+:is(ul.lp-others, ul.lp-ended) {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 26px 20px;
+  list-style: none;
+}
+.lp-part {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 8px;
+}
+.lp-part > h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.lp-ghosts {
+  display: grid;
+  gap: 28px;
+}
+.lp-ghosts > span {
+  height: 240px;
+}
+.lp-ghosts > span:first-child {
+  height: 420px;
+}
+
+@media (max-width: 899.98px) {
+  .lp {
+    gap: 20px;
+  }
+  .lp-chips {
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+  }
+  ul.lp-others {
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  ul.lp-ended {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+  .lp-ghosts > span:first-child {
+    height: 260px;
+  }
+}

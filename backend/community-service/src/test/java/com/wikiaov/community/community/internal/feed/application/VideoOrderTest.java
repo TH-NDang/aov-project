@@ -60,6 +60,6 @@ class VideoOrderTest {
     private static FeedVideo video(String id, String channel, int hoursAgo, String title, String... subjects) {
         return new FeedVideo(id, VideoForm.VIDEO, title, NOW.minus(Duration.ofHours(hoursAgo)), 600, 10L, null,
                 List.of(subjects), new FeedChannel(channel, channel, null, "https://youtube.com/" + channel, false,
-                        null, null));
+                        null, null, null));
     }
 }

@@ -37,7 +37,8 @@ public final class FeedViews {
 
     /**
      * Who published a video: the channel, with the page it belongs to on the site. {@code official} marks the channels
-     * of the video library, the game's own.
+     * of the video library, the game's own, and those of the other regions' official pages. {@code region} is the
+     * two-letter code of the country its page names, absent for a channel of no single region.
      */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record FeedChannel(
@@ -47,8 +48,59 @@ public final class FeedViews {
             String url,
             boolean official,
             @Nullable UUID pageId,
-            @Nullable String pageCode
+            @Nullable String pageCode,
+            @Nullable String region
     ) {
+    }
+
+    /** An official channel that still publishes: how many subscribe, and when it last put something out. */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record OfficialChannel(
+            FeedChannel channel,
+            @Nullable Long subscribers,
+            @Nullable Instant latestAt
+    ) {
+    }
+
+    public record OfficialChannels(
+            List<OfficialChannel> items
+    ) {
+        public OfficialChannels {
+            items = List.copyOf(items);
+        }
+    }
+
+    /**
+     * A broadcast that is on or announced. {@code id} is its YouTube id, absent for one a page announced elsewhere,
+     * which is watched on that page. {@code startsAt} is when it began or is due to, {@code viewers} how many watch it
+     * now; both are absent when the platform does not say.
+     */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record LiveVideo(
+            @Nullable String id,
+            String title,
+            @Nullable Instant startsAt,
+            @Nullable Long viewers,
+            FeedChannel channel
+    ) {
+    }
+
+    /**
+     * What the channels broadcast: on now with the most watched first, announced with the soonest first, and the
+     * recordings of the last days. {@code checkedAt} is when it was read, absent until the first reading is done.
+     */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record LiveNow(
+            List<LiveVideo> live,
+            List<LiveVideo> upcoming,
+            List<FeedVideo> ended,
+            @Nullable Instant checkedAt
+    ) {
+        public LiveNow {
+            live = List.copyOf(live);
+            upcoming = List.copyOf(upcoming);
+            ended = List.copyOf(ended);
+        }
     }
 
     /** A page that posted or uploaded lately, with when it last did. */

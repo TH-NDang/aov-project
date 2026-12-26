@@ -1,0 +1,95 @@
+/* Broadcasts to come, as a programme: the hour, the picture and what it is, two side by side where there is room. */
+.ub {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
+  list-style: none;
+}
+.ub > li {
+  min-width: 0;
+  border-top: 1px solid var(--hub-border);
+}
+.ub-item {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 76px 128px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding-block: 14px;
+  color: var(--hub-text);
+}
+.ub-when {
+  display: grid;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+.ub-when > strong {
+  color: var(--hub-text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.ub-picture {
+  --stream-image-size: 48px;
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--hub-raised);
+}
+.ub-picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ub-words {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.ub-words > strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  clip-path: inset(0 0 2px);
+}
+.ub-item:hover .ub-words > strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ub-words > span {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@media (max-width: 899.98px) {
+  .ub {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ub-item {
+    grid-template-columns: 64px minmax(0, 1fr) 104px;
+    gap: 12px;
+  }
+  .ub-picture {
+    order: 1;
+  }
+  .ub-when > strong {
+    font-size: 18px;
+    line-height: 24px;
+  }
+}

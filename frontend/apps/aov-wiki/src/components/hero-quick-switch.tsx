@@ -26,7 +26,7 @@ import {
   type HeroRole,
 } from "../lib/hero-classifications"
 import { HeroFilterChips } from "./hero-filter-chips"
-import { useDragScroll } from "../lib/use-drag-scroll"
+import { useDragScroll } from "@aov/ui/hooks/use-drag-scroll"
 import "./hero-quick-switch.css"
 
 /** Two rows of recent heroes on a phone, one on a wide panel. */

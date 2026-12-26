@@ -8,7 +8,7 @@ import type { SkinEntry, SkinGroup } from "../../../lib/skin-api"
 import { skinPlace, skinShelves, type SkinShelf } from "../../../lib/skin-groups"
 import { previewSource, SkinArtwork, skinId } from "../../../components/skin-artwork"
 import { preloadPicture } from "@aov/ui/lib/sized-image"
-import { useDragScroll } from "../../../lib/use-drag-scroll"
+import { useDragScroll } from "@aov/ui/hooks/use-drag-scroll"
 import "./hero-skin-rail.css"
 
 /** Loads a skin's large picture ahead of the reader choosing it. */

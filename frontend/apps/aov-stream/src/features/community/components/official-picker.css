@@ -1,0 +1,85 @@
+/* The official channels as round pictures with their names, each a choice and, at its end, the way to its page. */
+.op {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.op-channel {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-surface);
+}
+.op-channel[data-chosen] {
+  background: var(--hub-accent-soft);
+}
+.op-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px 6px 6px;
+  color: var(--hub-text);
+  text-align: left;
+}
+.op-avatar {
+  --stream-image-size: 40px;
+  --stream-image-radius: 50%;
+}
+.op-words {
+  display: grid;
+  min-width: 0;
+}
+.op-words > strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  white-space: nowrap;
+}
+.op-channel[data-chosen] strong {
+  color: var(--hub-accent-strong);
+}
+.op-words > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.op-open {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  margin-right: 6px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--hub-muted);
+}
+.op-open:hover {
+  background: var(--hub-hover);
+  color: var(--hub-text);
+}
+
+/* A phone swipes them in one line. */
+@media (max-width: 899.98px) {
+  .op {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .op-channel {
+    max-width: none;
+    flex: none;
+  }
+}

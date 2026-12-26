@@ -2,6 +2,7 @@
 .fd-part {
   display: grid;
   min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .fd-head {
@@ -17,9 +18,20 @@
   gap: 8px;
   margin: 0;
   color: var(--hub-text);
-  font-size: 15px;
+  font-size: var(--fd-name, 15px);
   font-weight: 700;
   line-height: 22px;
+}
+.fd-note {
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.fd-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
 }
 .fd-more {
   display: inline-flex;
@@ -34,4 +46,10 @@
 .fd-more:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* Beside the buttons that slide the part, the link's own arrow would be a third one. */
+@media (hover: hover) and (pointer: fine) {
+  .fd-more:not(:last-child) svg {
+    display: none;
+  }
 }
