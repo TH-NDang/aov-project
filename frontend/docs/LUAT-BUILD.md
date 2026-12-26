@@ -128,6 +128,9 @@ tướng thì chỉ hiện phần build cho thêm.
 - **Chưa tính**: phần riêng cho tướng đánh xa hay đánh gần (dữ liệu tướng chưa ghi tầm đánh). Trang ghi rõ ngay tại chỗ.
 - **Tổng quan** có tổng riêng của từng phần (`loadoutShares`): mỗi chỉ số cộng các nguồn của phần đó, điểm và phần trăm
   tách nhau ("+60 +5%"), và một mục chỉ số gốc cấp 15 của tướng.
+- **Kích hoạt và bị động** (`build-effects.tsx`, `build-effect-lines.ts`) đứng dưới tổng của trang bị và của phù hiệu ở
+  Tổng quan: cái phải bấm trước, cái tự có tác dụng sau, mỗi hiệu ứng một dòng kèm ảnh món mang nó và thời gian hồi.
+  Hiệu ứng duy nhất mà nhiều món cùng có thì chỉ ghi một lần, ở mức mạnh nhất, đúng như cách cộng chỉ số.
 - **Nguồn của một chỉ số** (mở dòng chỉ số ra): mỗi dòng mở thẻ xem nhanh của tướng, trang bị, phù hiệu hay bảng ngọc, có
   lối sang trang Wiki của mục đó (`build-source-card.tsx`). Máy tính: rê chuột vào là hiện, đi chuột vào thẻ được. Điện
   thoại: thẻ là một trang của ngăn kéo, có nút trở lại.

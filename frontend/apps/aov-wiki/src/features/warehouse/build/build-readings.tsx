@@ -16,7 +16,7 @@ import { BuildRichText } from "./build-rich-text"
 import type { BuildCatalog } from "./use-build-catalog"
 
 /** Every effect of an item in the game's own words, a paragraph each. */
-export function ItemEffects({ entry }: { entry: WarehouseItem }) {
+function ItemEffects({ entry }: { entry: WarehouseItem }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
   const reader = itemReaderContent(entry.content, warehouseText(entry.content.translations, locale), locale)
@@ -35,7 +35,7 @@ export function ItemEffects({ entry }: { entry: WarehouseItem }) {
 }
 
 /** What an enchantment does. */
-export function EnchantmentEffect({ entry }: { entry: WarehouseEnchantment }) {
+function EnchantmentEffect({ entry }: { entry: WarehouseEnchantment }) {
   const { locale } = useWikiContext()
   const copy = warehouseText(entry.content.translations, locale)
   return (

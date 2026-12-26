@@ -1,6 +1,6 @@
 /*
  * The whole build in one look: the hero's own stats on top, the items two to a row with their buying path under them,
- * then the enchantments beside the arcana page and the talent. The page's `wiki-build` container gives the width.
+ * the enchantments, then the arcana page beside the talent. The page's `wiki-build` container gives the width.
  */
 .wiki-build-overview {
   display: grid;
@@ -48,20 +48,6 @@
 .wiki-build-overview-part > header > span {
   color: var(--aov-muted);
   font: var(--wiki-type-meta);
-}
-.wiki-build-overview-part > header > button {
-  height: 32px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-pill);
-  padding: 0 14px;
-  background: none;
-  color: var(--aov-text-soft);
-  font: var(--wiki-type-meta);
-  cursor: pointer;
-}
-.wiki-build-overview-part > header > button:hover {
-  border-color: var(--aov-line-strong);
-  color: var(--aov-text);
 }
 .wiki-build-overview-add {
   display: flex;
@@ -136,13 +122,32 @@ button.wiki-build-overview-piece:hover > strong {
   font-weight: 600;
   color: var(--aov-text);
 }
-/* The two secondary enchantments after a dashed rule, as on the board. */
-.wiki-build-overview-list + .wiki-build-overview-list[data-side="secondary"] {
-  border-top: 1px dashed var(--aov-line-strong);
-  padding-top: 14px;
+/* The set in a row, as on the board: the primary branch's three, a short dashed rule, then the two secondary ones. */
+.wiki-build-overview-set {
+  --wiki-warehouse-art-size: 40px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
-.wiki-build-overview-pair,
-.wiki-build-overview-pair > div {
+.wiki-build-overview-set > ul {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-build-overview-set > ul + ul {
+  border-inline-start: 1px dashed var(--aov-line-strong);
+  padding-inline-start: 14px;
+}
+.wiki-build-overview-set button {
+  display: block;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.wiki-build-overview-pair {
   display: grid;
   align-content: start;
   gap: 22px 28px;
@@ -157,7 +162,7 @@ button.wiki-build-overview-piece:hover > strong {
   .wiki-build-overview-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .wiki-build-overview[data-full] .wiki-build-overview-part[data-part="items"] > .wiki-build-overview-list {
-    grid-template-columns: minmax(0, 1fr);
+  .wiki-build-overview-part {
+    --wiki-build-effects-columns: repeat(2, minmax(0, 1fr));
   }
 }

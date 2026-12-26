@@ -1560,8 +1560,6 @@ export const phrases: Phrases = {
   "Build path": "出裝順序",
   Usual: "預設",
   "Secondary branches": "副系",
-  "Short texts": "精簡說明",
-  "Full texts": "完整說明",
   "Becomes {0}": "升級為{0}",
   "Buy first": "先買",
   "No items yet.": "尚未選擇裝備。",

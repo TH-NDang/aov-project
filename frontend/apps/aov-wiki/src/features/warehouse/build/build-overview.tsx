@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import { ArcanaPageCard } from "@aov/ui/components/arcana-page-card"
 import { arcanaPageLevel } from "@aov/ui/lib/arcana-totals"
 import { PRIMARY_SLOTS } from "@aov/ui/lib/enchantment-set"
@@ -7,17 +7,18 @@ import { WikiImage } from "../../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { BuildQuery } from "../../../lib/build-address"
 import { MAX_HERO_LEVEL } from "../../../lib/hero-stat-analysis"
-import { warehouseImage, warehouseName, warehouseText } from "../../../lib/warehouse-types"
-import type { WarehouseEnchantment, WarehouseItem } from "../use-item-catalog"
+import { warehouseImage, warehouseName } from "../../../lib/warehouse-types"
+import type { WarehouseItem } from "../use-item-catalog"
 import { arcanaStatName } from "../warehouse-arcana"
 import { WarehouseArtwork } from "../warehouse-artwork"
 import { byColor, readArcanaPage } from "./arcana-page-model"
 import { PART_NAMES } from "./build-board"
-import { ItemFacts, ItemStats } from "./build-item-facts"
+import { PartEffects } from "./build-effects"
+import { ItemFacts } from "./build-item-facts"
 import { readBuildSet, type BuildPart } from "./build-model"
 import { BuildPathList } from "./build-path-list"
 import { BuildPeek, type PeekProps } from "./build-peek"
-import { EnchantmentCard, EnchantmentEffect, ItemCard, ItemEffects, SpellCooldown, SpellLines } from "./build-readings"
+import { EnchantmentCard, ItemCard, SpellCooldown, SpellLines } from "./build-readings"
 import { HeroTotals, PartTotals } from "./build-totals"
 import { loadoutShares, type LoadoutStat } from "./loadout-stats"
 import type { BuildCatalog } from "./use-build-catalog"
@@ -27,14 +28,11 @@ import "./build-overview.css"
 function Part({
   part,
   empty,
-  end,
   onEdit,
   children,
 }: {
   part: BuildPart
   empty: boolean
-  /** What the head says at its end. */
-  end?: ReactNode
   onEdit: (part: BuildPart) => void
   children: ReactNode
 }) {
@@ -44,7 +42,6 @@ function Part({
     <section className="wiki-build-overview-part" data-part={part} aria-label={name}>
       <header>
         <h3>{name}</h3>
-        {end}
       </header>
       {empty ? (
         <button type="button" className="wiki-build-overview-add" onClick={() => onEdit(part)}>
@@ -58,18 +55,8 @@ function Part({
   )
 }
 
-/** An item in a glance: its stats and, in a few words, what its effects do; in full, every effect. */
-function ItemLine({
-  entry,
-  count,
-  full,
-  peek,
-}: {
-  entry: WarehouseItem
-  count: number
-  full: boolean
-  peek: PeekProps
-}) {
+/** An item in a glance: its stats and, in a few words, what its effects do. */
+function ItemLine({ entry, count, peek }: { entry: WarehouseItem; count: number; peek: PeekProps }) {
   const { locale } = useWikiContext()
   return (
     <li>
@@ -81,39 +68,15 @@ function ItemLine({
         </strong>
       </button>
       <div>
-        {full ? (
-          <>
-            <ItemStats entry={entry} />
-            <ItemEffects entry={entry} />
-          </>
-        ) : (
-          <ItemFacts entry={entry} />
-        )}
+        <ItemFacts entry={entry} />
       </div>
-    </li>
-  )
-}
-
-/** An enchantment in a glance: what it is for; in full, what it does. */
-function EnchantmentLine({ entry, full, peek }: { entry: WarehouseEnchantment; full: boolean; peek: PeekProps }) {
-  const { locale } = useWikiContext()
-  const copy = warehouseText(entry.content.translations, locale)
-  return (
-    <li>
-      <button type="button" className="wiki-build-overview-piece" {...peek}>
-        <WarehouseArtwork entry={entry} kind="enchantments" />
-        <strong>{warehouseName(entry, locale)}</strong>
-      </button>
-      <div>{full ? <EnchantmentEffect entry={entry} /> : copy?.summary && <p>{copy.summary}</p>}</div>
     </li>
   )
 }
 
 /**
  * The whole build in one look: the hero's own stats, each item with its stats and what it is for, the order they are
- * bought in, then the enchantments beside the arcana page and the talent. Under each part stands what it adds up
- * to. A piece opens its full text beside it, and one button writes every text out for a reader who wants to go through
- * them all.
+ * bought in, the enchantments, then the arcana page beside the talent. Under each part stands what it adds up to, then the effects the player presses and the ones that work by themselves. A piece opens its card beside it.
  */
 export function BuildOverview({
   query,
@@ -136,7 +99,6 @@ export function BuildOverview({
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  const [full, setFull] = useState(false)
   // An item held in several slots is read once.
   const held = [...new Set(items)].flatMap((code) => {
     const entry = code ? catalog.item.get(code) : undefined
@@ -171,7 +133,7 @@ export function BuildOverview({
       }}
     >
       {(peek) => (
-        <div className="wiki-build-overview" data-full={full || undefined}>
+        <div className="wiki-build-overview">
           {hero && own.length > 0 && (
             <section className="wiki-build-overview-part" data-part="hero" aria-label={hero.name}>
               <header>
@@ -193,24 +155,14 @@ export function BuildOverview({
               <HeroTotals stats={own} />
             </section>
           )}
-          <Part
-            part="items"
-            empty={!held.length}
-            onEdit={onEdit}
-            end={
-              (held.length > 0 || hasSet) && (
-                <button type="button" aria-pressed={full} onClick={() => setFull(!full)}>
-                  {full ? text("Thu gọn mô tả", "Short texts") : text("Xem đủ mô tả", "Full texts")}
-                </button>
-              )
-            }
-          >
+          <Part part="items" empty={!held.length} onEdit={onEdit}>
             <ul className="wiki-build-overview-list">
               {held.map(({ entry, count }) => (
-                <ItemLine key={entry.id} entry={entry} count={count} full={full} peek={peek(entry.code)} />
+                <ItemLine key={entry.id} entry={entry} count={count} peek={peek(entry.code)} />
               ))}
             </ul>
             <PartTotals shares={loadoutShares(stats, ["item", "effect"])} />
+            <PartEffects entries={held.map(({ entry }) => entry)} peek={peek} />
           </Part>
           {held.length > 0 && (
             <section className="wiki-build-overview-part" aria-label={text("Lộ trình lên đồ", "Build path")}>
@@ -220,61 +172,66 @@ export function BuildOverview({
               <BuildPathList items={items} value={query.path} catalog={catalog} />
             </section>
           )}
-          <div className="wiki-build-overview-pair">
-            <Part part="enchantments" empty={!hasSet} onEdit={onEdit}>
+          <Part part="enchantments" empty={!hasSet} onEdit={onEdit}>
+            <div className="wiki-build-overview-set">
               {sides.map((side) => (
-                <ul key={side.key} className="wiki-build-overview-list" data-side={side.key} aria-label={side.name}>
+                <ul key={side.key} aria-label={side.name}>
                   {side.entries.map((entry) => (
-                    <EnchantmentLine key={entry.id} entry={entry} full={full} peek={peek(entry.code)} />
+                    <li key={entry.id}>
+                      <button type="button" aria-label={warehouseName(entry, locale)} {...peek(entry.code)}>
+                        <WarehouseArtwork entry={entry} kind="enchantments" />
+                      </button>
+                    </li>
                   ))}
                 </ul>
               ))}
-              <PartTotals shares={loadoutShares(stats, ["enchantment"])} />
-            </Part>
-            <div>
-              <Part part="arcana" empty={!page.length} onEdit={onEdit}>
-                <ArcanaPageCard
-                  level={arcanaPageLevel(page, () => tier)}
-                  totals={[]}
-                  pieces={page.flatMap((piece) => {
-                    const entry = pool.find((candidate) => candidate.code === piece.id)
-                    return entry
-                      ? {
-                          key: entry.code,
-                          name: arcanaStatName(entry, locale),
-                          iconUrl: warehouseImage(entry, entry.content.iconAssetId),
-                          count: piece.count,
-                          stats: entry.content.stats,
-                        }
-                      : []
-                  })}
-                  untitled
-                  locale={locale}
-                />
-                <PartTotals shares={loadoutShares(stats, ["arcana"])} />
-              </Part>
-              <Part part="spell" empty={!spell} onEdit={onEdit}>
-                {spell && (
-                  <ul className="wiki-build-overview-list">
-                    <li>
-                      <div className="wiki-build-overview-piece">
-                        <WarehouseArtwork entry={spell} kind="spells" />
-                        <strong>
-                          {warehouseName(spell, locale)}{" "}
-                          <small>
-                            <span className="sr-only">{text("Hồi chiêu", "Cooldown")} </span>
-                            <SpellCooldown entry={spell} />
-                          </small>
-                        </strong>
-                      </div>
-                      <div>
-                        <SpellLines entry={spell} />
-                      </div>
-                    </li>
-                  </ul>
-                )}
-              </Part>
             </div>
+            <PartTotals shares={loadoutShares(stats, ["enchantment"])} />
+            <PartEffects entries={sides.flatMap((side) => side.entries)} peek={peek} />
+          </Part>
+          <div className="wiki-build-overview-pair">
+            <Part part="arcana" empty={!page.length} onEdit={onEdit}>
+              <ArcanaPageCard
+                level={arcanaPageLevel(page, () => tier)}
+                totals={[]}
+                pieces={page.flatMap((piece) => {
+                  const entry = pool.find((candidate) => candidate.code === piece.id)
+                  return entry
+                    ? {
+                        key: entry.code,
+                        name: arcanaStatName(entry, locale),
+                        iconUrl: warehouseImage(entry, entry.content.iconAssetId),
+                        count: piece.count,
+                        stats: entry.content.stats,
+                      }
+                    : []
+                })}
+                untitled
+                locale={locale}
+              />
+              <PartTotals shares={loadoutShares(stats, ["arcana"])} />
+            </Part>
+            <Part part="spell" empty={!spell} onEdit={onEdit}>
+              {spell && (
+                <ul className="wiki-build-overview-list">
+                  <li>
+                    <div className="wiki-build-overview-piece">
+                      <WarehouseArtwork entry={spell} kind="spells" />
+                      <strong>
+                        {warehouseName(spell, locale)}{" "}
+                        <small>
+                          <span className="sr-only">{text("Hồi chiêu", "Cooldown")} </span>
+                          <SpellCooldown entry={spell} />
+                        </small>
+                      </strong>
+                    </div>
+                    <div>
+                      <SpellLines entry={spell} />
+                    </div>
+                  </li>
+                </ul>
+              )}
+            </Part>
           </div>
         </div>
       )}

@@ -1569,8 +1569,6 @@ export const phrases: Phrases = {
   "Build path": "ลำดับการออกไอเทม",
   Usual: "ค่าเริ่มต้น",
   "Secondary branches": "สายรอง",
-  "Short texts": "คำอธิบายย่อ",
-  "Full texts": "คำอธิบายเต็ม",
   "Becomes {0}": "อัปเกรดเป็น {0}",
   "Buy first": "ซื้อก่อน",
   "No items yet.": "ยังไม่มีไอเทม",

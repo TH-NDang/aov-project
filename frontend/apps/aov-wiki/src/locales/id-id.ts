@@ -1584,8 +1584,6 @@ export const phrases: Phrases = {
   "Build path": "Urutan beli item",
   Usual: "Bawaan",
   "Secondary branches": "Cabang kedua",
-  "Short texts": "Teks singkat",
-  "Full texts": "Teks lengkap",
   "Becomes {0}": "Menjadi {0}",
   "Buy first": "Beli dulu",
   "No items yet.": "Belum ada item.",

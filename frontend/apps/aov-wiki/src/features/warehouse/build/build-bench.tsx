@@ -159,12 +159,7 @@ export function BuildBench({
             <BuildSpell value={query.spell} catalog={catalog} onChange={(spell) => onChange({ spell })} />
           ) : (
             <>
-              {!beside && (
-                <>
-                  <BuildStats {...reading} catalog={catalog} />
-                  <BuildActives items={items} catalog={catalog} />
-                </>
-              )}
+              {!beside && <BuildStats {...reading} catalog={catalog} />}
               <BuildOverview
                 query={query}
                 hero={hero && { name: hero.name, head: (hero.head ?? hero.portrait)?.currentVersion?.url }}

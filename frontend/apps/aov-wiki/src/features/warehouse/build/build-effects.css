@@ -1,0 +1,67 @@
+/*
+ * What the pieces of a part do beyond their stats, under its total and set off by the same dashed rule: a line per
+ * effect, the picture of what brings it before its name, its cooldown and its text.
+ */
+.wiki-build-effects {
+  --wiki-warehouse-art-size: 28px;
+  display: grid;
+  gap: 10px;
+  border-top: 1px dashed var(--aov-line-strong);
+  padding-top: 12px;
+}
+.wiki-build-effects > h4 {
+  margin: 0;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-build-effects > ul {
+  display: grid;
+  grid-template-columns: var(--wiki-build-effects-columns, minmax(0, 1fr));
+  gap: 12px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-build-effects li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+.wiki-build-effects li > div {
+  display: grid;
+  gap: 4px;
+}
+/* The picture opens the card of the piece; its place to press is larger than it looks. */
+.wiki-build-effects button {
+  position: relative;
+  display: block;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.wiki-build-effects button::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.wiki-build-effects p {
+  margin: 0;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+.wiki-build-effects p > b {
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+}
+.wiki-build-effects p > small {
+  margin-inline-start: 8px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-build-effects p > span {
+  display: block;
+  margin-top: 2px;
+}
