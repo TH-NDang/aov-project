@@ -443,34 +443,6 @@
   font-weight: 600;
 }
 /* ---------- The feed's side column ---------- */
-.cp-join > section {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-  padding: 22px 22px 18px;
-}
-.cp-join img {
-  margin-bottom: 4px;
-}
-.cp-join h2 {
-  margin: 0;
-  color: var(--hub-text);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 24px;
-}
-.cp-join p {
-  margin: 0 0 6px;
-  color: color-mix(in srgb, var(--hub-text) 80%, transparent);
-  font-size: 14px;
-  line-height: 21px;
-}
-.cp-join .cp-primary {
-  width: 100%;
-}
-.cp-join .cp-text-button {
-  justify-self: center;
-}
 /* Followed and suggested pages: rows like the competitions above them (tn-mini-list). */
 .cp-page-rows > li {
   display: flex;
