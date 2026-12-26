@@ -1,0 +1,15 @@
+/* The board's first line; a phone's board has no box, so the line stands by itself on the page. */
+.wiki-build-lead {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+}
+@media (max-width: 899.98px) {
+  .wiki-build-lead {
+    gap: 6px;
+    padding: 0;
+  }
+}

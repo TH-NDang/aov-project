@@ -18,8 +18,9 @@ dự án muốn phần chia sẻ phong phú hơn, như chọn trang phục của
 - **Có `show=` thì link mở ra trang để đọc**: ảnh trang phục, tên build, cả build kèm chỉ số sau lắp, nút "Mở trong
   Build" đi tiếp tới trang ráp với đúng các món. Link cũ và link chép từ thanh địa chỉ không có `show=` nên vẫn mở trang
   ráp. Trang đọc hiện đủ build dù ảnh giấu bớt phần nào.
-- **Chưa lắp gì thì chia sẻ chính trang Build**: nút Chia sẻ mở bảng chia sẻ chung của Wiki với link trang (có hay không
-  có tướng), ảnh là thẻ của mục Build (ADR-067): hàng ô đồ đang lắp, quanh nó là phù hiệu, phụ trợ và ngọc.
+- **Chia sẻ trang tách khỏi chia sẻ build**: nút Chia sẻ cùng hàng tên trang luôn gửi link trang Build, dù trên bảng đang
+  có gì, ảnh là thẻ của mục Build (ADR-067): hàng ô đồ đang lắp, quanh nó là phù hiệu, phụ trợ và ngọc. Nút Chia sẻ build
+  nằm trên bảng build, cạnh tướng của build.
 - **Ảnh vẫn do `share-cards` vẽ**, nên bảng chia sẻ hiện đúng ảnh mà ứng dụng chat sẽ hiện, không vẽ lần thứ hai bằng
   CSS. Ảnh ngang 1200×630 là ảnh của link; ảnh dọc 1080×1350 (`tall=1`) chỉ để tải về đăng bảng tin.
 - **Trang phục phải là của tướng đó**: service đối chiếu với danh sách trang phục công khai. Dạng của một tướng mặc được

@@ -11,9 +11,9 @@ import { readBuildLook, WHOLE_LOOK, type BuildLook } from "../../../lib/build-lo
 import { buildMeta, notFoundMeta } from "../../../lib/seo/page-meta"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { usePageHead } from "../../../lib/seo/use-page-head"
-import { SECTION_NAMES } from "../../../lib/wiki-sections"
 import { BuildBench, STATS_BESIDE, type BuildChange } from "./build-bench"
 import { revealBuildPanel } from "./build-board"
+import { BuildLead } from "./build-lead"
 import { BuildHead } from "./build-head"
 import { isBuildPart, readBuildItems } from "./build-model"
 import { BuildPicks } from "./build-picks"
@@ -129,34 +129,26 @@ export default function BuildPage() {
       </div>
     )
 
-  return (
-    <div className="wiki-build-page">
-      <BuildHead
-        title={text(...SECTION_NAMES.builds!)}
-        wide={wide}
-        picker={
-          // The same switch as the hero page, opening this page for the hero picked.
-          <HeroQuickSwitch
-            currentHeroId={hero?.id}
-            named={
-              hero ? { name: hero.name, head: heroHead } : { name: text("Chọn tướng", "Pick a hero"), blank: true }
-            }
-            label={text("Chọn tướng cho build", "Pick the build's hero")}
-            // Another hero keeps the build and the open part: only the path changes.
-            heroPath={(code) => `${buildPath(code)}${search}`}
-            clearPath={`${buildPath()}${search}`}
-          />
-        }
-        tools={
-          <BuildTools
-            sharing={sharing}
-            empty={empty}
-            whole={beside ? undefined : { open: part === "overview", onToggle: toggleOverview }}
-            onReset={() => change(Object.fromEntries(BUILD_KEYS.map((key) => [key, null])))}
-            onPaste={(build) => void navigate(scope.href(buildHref(build.hero ?? hero?.code ?? heroCode, build.query)))}
-          />
-        }
-      />
+  const top = (
+    <>
+      <BuildLead>
+        {/* The same switch as the hero page, opening this page for the hero picked. */}
+        <HeroQuickSwitch
+          currentHeroId={hero?.id}
+          named={hero ? { name: hero.name, head: heroHead } : { name: text("Chọn tướng", "Pick a hero"), blank: true }}
+          label={text("Chọn tướng cho build", "Pick the build's hero")}
+          // Another hero keeps the build and the open part: only the path changes.
+          heroPath={(code) => `${buildPath(code)}${search}`}
+          clearPath={`${buildPath()}${search}`}
+        />
+        <BuildTools
+          sharing={sharing}
+          empty={empty}
+          whole={beside ? undefined : { open: part === "overview", onToggle: toggleOverview }}
+          onReset={() => change(Object.fromEntries(BUILD_KEYS.map((key) => [key, null])))}
+          onPaste={(build) => void navigate(scope.href(buildHref(build.hero ?? hero?.code ?? heroCode, build.query)))}
+        />
+      </BuildLead>
       {heroCode && (
         <BuildPicks
           heroCode={hero?.code ?? heroCode}
@@ -165,6 +157,12 @@ export default function BuildPage() {
           onApply={(next) => change({ ...next })}
         />
       )}
+    </>
+  )
+
+  return (
+    <div className="wiki-build-page">
+      <BuildHead wide={wide} />
       {catalog.failed ? (
         <div className="wiki-build-state" role="status">
           <p>{text("Chưa tải được kho trang bị.", "The armory could not be loaded.")}</p>
@@ -178,7 +176,7 @@ export default function BuildPage() {
           <span className="wiki-build-state-panel" />
         </div>
       ) : (
-        <BuildBench hero={hero} query={query} items={items} part={part} catalog={catalog} onChange={change} />
+        <BuildBench {...{ hero, query, items, part, catalog, top }} onChange={change} />
       )}
     </div>
   )

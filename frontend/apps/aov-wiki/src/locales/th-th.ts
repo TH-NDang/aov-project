@@ -1649,7 +1649,6 @@ export const phrases: Phrases = {
   "Usual as support": "นิยมสำหรับซัพพอร์ต",
   "Usual in lane": "นิยมในเลน",
   "In use": "กำลังใช้",
-  "Use it": "ใช้ชุดนี้",
   "Usual builds": "บิลด์ยอดนิยม",
   " between casts": " ระหว่างการใช้แต่ละครั้ง",
   "Each point turns into 1 Attack Damage or 2 Ability Power, by the hero.":

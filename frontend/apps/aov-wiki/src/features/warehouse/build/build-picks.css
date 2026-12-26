@@ -1,14 +1,12 @@
 /*
- * The hero's usual builds, a line for each way to play it, so the board starts high on the page: the six items, small
- * beside them the enchantments and the talent, and at the end what a press does. A phone keeps the name and the items.
+ * The hero's usual builds, a line for each way to play it under the hero on the board: the six items, small beside them
+ * the enchantments and the talent, and at the end what a press does. A phone keeps the name and the items, in a card of
+ * their own.
  */
 .wiki-build-picks {
-  overflow: hidden;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-card);
+  border-top: 1px dashed var(--aov-line-strong);
   margin: 0;
   padding: 0;
-  background: var(--aov-surface);
   list-style: none;
 }
 .wiki-build-picks > li + li {
@@ -93,7 +91,28 @@
   }
 }
 
+/* Beside the stats the line has room for the talent's picture, and on a small desktop for the items alone. */
+@container wiki-build (max-width: 719.98px) {
+  .wiki-build-pick {
+    gap: 12px;
+  }
+  .wiki-build-pick-spell > span:last-child:not(:first-child) {
+    display: none;
+  }
+}
+@container wiki-build (max-width: 559.98px) {
+  .wiki-build-pick-rest {
+    display: none;
+  }
+}
+
 @media (max-width: 899.98px) {
+  .wiki-build-picks {
+    overflow: hidden;
+    border: 1px solid var(--aov-line);
+    border-radius: var(--aov-radius-card);
+    background: var(--aov-surface);
+  }
   .wiki-build-pick {
     /* The narrower the phone, the smaller the items, so the line never breaks. */
     --wiki-warehouse-art-size: clamp(20px, 13vw - 23px, 28px);

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiText } from "../../../context/wiki-context"
@@ -40,6 +40,7 @@ export function BuildBench({
   part,
   catalog,
   onChange,
+  top,
 }: {
   hero: HeroListItem | undefined
   query: BuildQuery
@@ -47,6 +48,8 @@ export function BuildBench({
   part: BuildPart
   catalog: BuildCatalog
   onChange: (values: BuildChange) => void
+  /** The board's head: the hero, what is done with the whole build and the builds to start from. */
+  top: ReactNode
 }) {
   const text = useWikiText()
   const wide = usePageLayout() === "wide"
@@ -122,6 +125,7 @@ export function BuildBench({
     <div className="wiki-build-bench">
       <div className="wiki-build-bench-main">
         <BuildBoard
+          top={top}
           query={query}
           items={items}
           part={part}

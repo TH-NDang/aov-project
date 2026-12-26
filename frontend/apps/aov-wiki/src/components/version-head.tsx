@@ -15,11 +15,14 @@ export function VersionHead({
   changedVariants,
   optionDetail,
   testBuilds,
+  action,
 }: {
   changedVariants?: ReadonlySet<string>
   optionDetail?: (patch: WikiPatch) => ReactNode
   /** The patches on the test server that change what the page lists, which the menu offers. */
   testBuilds?: readonly WikiPatch[]
+  /** The page's own button at the end of the line, such as the one that shares it. */
+  action?: ReactNode
 }) {
   const { href } = useWikiContext()
   const text = useWikiText()
@@ -38,6 +41,7 @@ export function VersionHead({
           <WikiIcon name="arrow" size={16} />
         </Link>
       )}
+      {action}
     </div>
   )
 }

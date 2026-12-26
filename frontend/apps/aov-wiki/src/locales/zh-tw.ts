@@ -1638,7 +1638,6 @@ export const phrases: Phrases = {
   "Usual as support": "輔助常用",
   "Usual in lane": "對線常用",
   "In use": "使用中",
-  "Use it": "使用這套",
   "Usual builds": "常用套裝",
   " between casts": " 施放間隔",
   "Each point turns into 1 Attack Damage or 2 Ability Power, by the hero.": "每點依英雄轉為 1 物理攻擊或 2 魔法攻擊。",

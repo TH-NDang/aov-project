@@ -28,14 +28,12 @@ function Pick({
   build,
   label,
   current,
-  wide,
   catalog,
   onApply,
 }: {
   build: PublicBuild
   label: string
   current: boolean
-  wide: boolean
   catalog: BuildCatalog
   onApply: (query: BuildQuery) => void
 }) {
@@ -66,7 +64,7 @@ function Pick({
           ))}
           <span className="wiki-build-pick-spell">
             <Art entry={spell} kind="spells" />
-            {spell && warehouseName(spell, locale)}
+            {spell && <span>{warehouseName(spell, locale)}</span>}
           </span>
         </span>
         <span className="sr-only">{names.join(", ")}</span>
@@ -76,8 +74,6 @@ function Pick({
               <WikiIcon name="check" size={14} />
               <span>{text("Đang dùng", "In use")}</span>
             </>
-          ) : wide ? (
-            text("Dùng bộ này", "Use it")
           ) : (
             text("Dùng", "Use")
           )}
@@ -127,7 +123,6 @@ export function BuildPicks({
                 ? text("Build thường lên", "Usual build")
                 : text("Thường lên", "Usual")
           }
-          wide={wide}
           current={sameBuild(buildQueryOf(build), current)}
           catalog={catalog}
           onApply={onApply}

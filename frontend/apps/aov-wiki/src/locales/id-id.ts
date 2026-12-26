@@ -1663,7 +1663,6 @@ export const phrases: Phrases = {
   "Usual as support": "Umum sebagai Support",
   "Usual in lane": "Umum di lane",
   "In use": "Sedang dipakai",
-  "Use it": "Pakai",
   "Usual builds": "Build yang umum",
   " between casts": " antarpemakaian",
   "Each point turns into 1 Attack Damage or 2 Ability Power, by the hero.":

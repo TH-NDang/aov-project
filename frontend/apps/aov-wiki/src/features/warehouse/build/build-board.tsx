@@ -94,6 +94,7 @@ function ItemSlot({
  * in is not here among the parts but with what is about the whole build: the stats beside the board, or the head's tools.
  */
 export function BuildBoard({
+  top,
   query,
   items,
   part,
@@ -103,6 +104,8 @@ export function BuildBoard({
   onRemove,
   catalog,
 }: {
+  /** What stands over the parts, about the build as a whole. */
+  top: ReactNode
   query: BuildQuery
   items: readonly (string | null)[]
   part: BuildPart
@@ -150,6 +153,7 @@ export function BuildBoard({
 
   return (
     <div className="wiki-build-board" role="group" aria-label={text("Các phần của build", "Parts of the build")}>
+      {top}
       <div ref={slots} className="wiki-build-board-items" data-open={part === "items" || undefined} data-under-header>
         <div className="wiki-build-board-head">
           <button
