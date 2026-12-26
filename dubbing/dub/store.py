@@ -167,6 +167,7 @@ def apply_news(project: dict, news: dict) -> None:
                 # Words the recogniser heard are corrected; words a person typed are left as they are.
                 if line["heard"] and answer["vietnamese"].strip():
                     line.update(text=answer["vietnamese"].strip(), heard=False)
+                    line["unsure"] = [words for words in line.get("unsure", []) if words in line["text"]]
                 dub = dubs.setdefault(line["id"], {})
                 dub.update(text=answer["text"], other=answer["short"], mood=answer["mood"], of=line["text"])
             outdate(project, news["lang"])
