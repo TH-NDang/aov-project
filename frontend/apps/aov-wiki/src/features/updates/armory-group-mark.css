@@ -1,0 +1,7 @@
+/* A group's own picture beside its name, as small as the drawn signs of the other groups. */
+.wiki-armory-group-picture {
+  width: var(--side);
+  height: var(--side);
+  flex: none;
+  object-fit: contain;
+}

@@ -1,0 +1,142 @@
+/*
+ * The list of everything a patch changed, opened from its bar: two columns of small rows by part, the parts' names kept
+ * in view while their rows scroll. On a phone it fills the sheet, with rows tall enough for a thumb.
+ */
+.wiki-patch-index {
+  display: flex;
+  width: 440px;
+  max-width: calc(100vw - 24px);
+  max-height: min(560px, var(--radix-popover-content-available-height, 70vh));
+  flex-direction: column;
+  gap: 8px;
+  border-color: var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 10px 0 0;
+  background: var(--aov-wiki-panel);
+}
+.wiki-patch-index-find {
+  display: flex;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline: 12px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-control);
+  padding-inline: 12px 10px;
+  background: var(--aov-surface);
+  color: var(--aov-muted);
+}
+.wiki-patch-index-find:focus-within {
+  border-color: var(--wiki-edge);
+}
+.wiki-patch-index-find > svg {
+  flex: none;
+}
+.wiki-patch-index-find input {
+  font: var(--wiki-type-body);
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--aov-text);
+}
+.wiki-patch-index-list {
+  min-height: 0;
+  padding: 0 12px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.wiki-patch-index-list h3 {
+  font: var(--wiki-type-meta);
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 8px 6px 6px;
+  background: var(--aov-wiki-panel);
+  color: var(--aov-text-soft);
+  font-weight: 600;
+}
+.wiki-patch-index-list h3 small {
+  color: var(--aov-muted);
+  font-size: inherit;
+  font-weight: 500;
+}
+.wiki-patch-index-list ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-patch-index-list a {
+  font: var(--wiki-type-meta);
+  display: grid;
+  min-height: 40px;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--aov-radius-control);
+  padding: 4px 8px 4px 5px;
+  color: var(--aov-text);
+  text-decoration: none;
+}
+.wiki-patch-index-list a:hover {
+  background: color-mix(in srgb, var(--aov-text) 7%, transparent);
+}
+.wiki-patch-index-list a[aria-current] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+}
+.wiki-patch-index-list a:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-patch-index-face {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-raised);
+  color: var(--aov-muted);
+  object-fit: cover;
+}
+.wiki-patch-index-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-patch-index-list > p {
+  font: var(--wiki-type-meta);
+  padding: 14px 6px;
+  color: var(--aov-muted);
+}
+@media (max-width: 899.98px) {
+  .wiki-patch-index {
+    width: auto;
+    max-width: none;
+    max-height: none;
+    padding-top: 0;
+  }
+  .wiki-patch-index-find {
+    height: 40px;
+    margin-inline: 0;
+  }
+  .wiki-patch-index-list {
+    padding-inline: 0;
+  }
+  /* The sheet scrolls as a whole, so its names stand on its own colour. */
+  .wiki-patch-index-list h3 {
+    position: static;
+    background: none;
+  }
+  .wiki-patch-index-list a {
+    min-height: 44px;
+  }
+}

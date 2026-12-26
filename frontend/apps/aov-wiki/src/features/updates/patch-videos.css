@@ -1,57 +1,13 @@
 /*
- * The videos of a patch on one track, oldest first. Cards before the release sit on a dimmer rim, cards after it on the
- * lit rim of the game frame, and the release itself is a narrow gate between them, so the reader sees at once what
- * was a preview and what was played. The track slides without a scrollbar (`SlideRow`); a phone swipes it out to the
- * screen's edges.
+ * The videos of a patch: the one that tells all of it large, a few beside it, the rest on a shelf. The release is a
+ * gate across the page: what was played after it stands above, what was said before it below. A hero's video wears
+ * the hero's face on the corner of its still.
  */
-.wiki-patch-videos {
-  display: grid;
-  min-width: 0;
-  gap: 10px;
-  margin: 0 0 28px;
-  scroll-margin-top: calc(var(--wiki-header-height) + 12px);
-}
-.wiki-patch-videos:focus {
-  outline: none;
-}
-.wiki-patch-videos h2 {
-  font: var(--wiki-type-category);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: var(--aov-text);
-}
-.wiki-patch-videos h2 svg {
-  color: var(--aov-muted);
-}
-.wiki-patch-videos h2 small {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-  font-variant-numeric: tabular-nums;
-}
-.wiki-patch-video-track {
-  --patch-video-card: calc((100% - 3 * 14px - 56px) / 3.5);
-  display: flex;
-  gap: 14px;
-  margin: 0;
-  padding: 4px 2px 10px;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 2px;
-  list-style: none;
-}
 .wiki-patch-video {
-  flex: 0 0 var(--patch-video-card);
-  min-width: 0;
-  scroll-snap-align: start;
-}
-.wiki-patch-video > :is(button, a) {
   display: grid;
-  align-content: start;
-  gap: 6px;
   width: 100%;
-  height: 100%;
+  align-content: start;
+  gap: 8px;
   padding: 0;
   border: 0;
   background: none;
@@ -60,73 +16,129 @@
   text-decoration: none;
   cursor: pointer;
 }
-.wiki-patch-video > :is(button, a):focus-visible {
+.wiki-patch-video:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 3px;
 }
 .wiki-patch-video-frame {
-  --wiki-video-thumb-shape: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
-  --wiki-video-thumb-radius: 0;
+  position: relative;
   display: block;
-  padding: 1.5px;
-  background: var(--wiki-frame-rim);
-  clip-path: var(--wiki-video-thumb-shape);
-  transition: background 140ms ease-out;
+  min-width: 0;
 }
-.wiki-patch-video[data-side="after"] .wiki-patch-video-frame {
-  background: var(--wiki-frame-rim-lit);
+.wiki-patch-video:hover {
+  --wiki-video-thumb-zoom: 1.03;
+  --wiki-video-title-tone: var(--aov-text);
 }
-@media (hover: hover) {
-  .wiki-patch-video > :is(button, a):hover .wiki-patch-video-frame {
-    background: var(--wiki-frame-rim-lit);
-  }
-}
-.wiki-patch-video-tag {
-  font: var(--wiki-type-meta);
-  justify-self: start;
-  max-width: 100%;
+.wiki-patch-video-hero {
+  position: absolute;
+  bottom: -10px;
+  left: 10px;
+  width: 40px;
+  height: 40px;
   overflow: hidden;
-  border-radius: var(--aov-radius-pill);
-  padding: 0 8px;
-  background: var(--aov-surface);
-  box-shadow: inset 0 0 0 1px var(--aov-line);
-  color: var(--aov-muted);
+  border-radius: 50%;
+  background: var(--aov-raised);
+  box-shadow: 0 0 0 3px var(--aov-bg);
+}
+.wiki-patch-video-words {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 2px;
+}
+/* A hero's name starts beside the face that hangs over the still's edge. */
+.wiki-patch-video-about[data-faced] {
+  padding-left: var(--face-room, 58px);
+}
+.wiki-patch-video-about {
+  font: var(--wiki-type-meta);
+  overflow: hidden;
+  color: var(--aov-text);
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.wiki-patch-video-tag[data-hero] {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 40%, transparent);
-  color: var(--aov-text);
+/* ---------- The large one and what stands beside it ---------- */
+.wiki-patch-video[data-large] {
+  --wiki-video-thumb-radius: var(--aov-radius-card);
 }
-/* The release: a narrow upright gate with the day, the width of a thumb on a phone. */
-.wiki-patch-video-gate {
+.wiki-patch-video-stage ul,
+.wiki-patch-video-shelf {
   display: grid;
-  flex: 0 0 56px;
-  align-content: center;
-  justify-items: center;
-  gap: 6px;
-  align-self: stretch;
-  scroll-snap-align: center;
-  border-inline: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-patch-video-stage ul {
+  align-content: start;
+  gap: 18px;
+}
+.wiki-patch-video-stage ul[data-look="rows"] .wiki-patch-video {
+  --face-room: 0px;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 12px;
+}
+.wiki-patch-video-stage ul[data-look="rows"] .wiki-patch-video-hero {
+  bottom: -6px;
+  left: -6px;
+  width: 36px;
+  height: 36px;
+}
+.wiki-patch-video-shelf {
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: 22px 16px;
+  margin-top: 24px;
+}
+/* The release, across the page: a pennant with its day, then a line to the other side. */
+.wiki-patch-video-gate {
+  font: var(--wiki-type-meta);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 20px;
+  color: var(--aov-muted);
+}
+.wiki-patch-video-gate > :is(span, time) {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  padding: 0 14px;
   background: var(--aov-raised);
   color: var(--aov-text);
 }
-/* A release still to come: a dashed gate, the way ahead not yet open. */
-.wiki-patch-video-gate[data-coming] {
-  border-inline-style: dashed;
-  background: none;
-  color: var(--aov-muted);
+.wiki-patch-video-gate > span {
+  padding-right: 0;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
 }
-.wiki-patch-video-gate span {
-  font: var(--wiki-type-meta);
-  writing-mode: vertical-rl;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transform: rotate(180deg);
-}
-.wiki-patch-video-gate time {
-  font: var(--wiki-type-entry);
+.wiki-patch-video-gate > time {
+  margin-left: -12px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
   font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.wiki-patch-video-gate::after {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--wiki-edge) 40%, transparent), transparent);
+  content: "";
+}
+/* A release still to come is not open yet. */
+.wiki-patch-video-gate[data-coming] > :is(span, time) {
+  background: color-mix(in srgb, var(--aov-raised) 45%, transparent);
+  color: var(--aov-text-soft);
+}
+@media (min-width: 900px) {
+  .wiki-patch-video-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .wiki-patch-video-stage:has(> [data-look="cards"]) {
+    grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+  }
+  .wiki-patch-video-stage[data-alone] {
+    grid-template-columns: minmax(0, 760px);
+  }
 }
 .wiki-patch-hero-video {
   font: var(--wiki-type-meta);
@@ -146,15 +158,43 @@
   outline-offset: 2px;
 }
 @media (max-width: 899.98px) {
-  .wiki-patch-video-track {
-    --patch-video-card: min(68vw, 260px);
-    gap: 10px;
-    margin-inline: calc(-1 * var(--aov-gutter));
-    padding-inline: var(--aov-gutter);
-    scroll-padding-inline: var(--aov-gutter);
+  .wiki-patch-video-stage {
+    display: grid;
+    gap: 22px;
+  }
+  /* The large one runs to the edges of the screen; the others are rows. */
+  .wiki-patch-video[data-large] .wiki-patch-video-frame {
+    margin-inline: calc(var(--wiki-gutter) * -1);
+  }
+  .wiki-patch-video[data-large] {
+    --wiki-video-thumb-radius: 0;
+  }
+  .wiki-patch-video-stage ul,
+  .wiki-patch-video-shelf {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .wiki-patch-video-shelf {
+    margin-top: 14px;
+  }
+  .wiki-patch-video:not([data-large]) {
+    --face-room: 0px;
+    grid-template-columns: 136px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .wiki-patch-video:not([data-large]) .wiki-patch-video-hero {
+    bottom: -5px;
+    left: -5px;
+    width: 34px;
+    height: 34px;
   }
   .wiki-patch-video-gate {
-    flex-basis: 48px;
+    flex-wrap: wrap;
+    margin: 24px 0 14px;
+  }
+  .wiki-patch-video-gate > small {
+    order: 1;
+    flex-basis: 100%;
   }
   .wiki-patch-hero-video {
     min-height: 32px;

@@ -1,5 +1,5 @@
 import { LocalTime } from "@aov/ui/components/local-time"
-import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { MetaFacts, type MetaFact } from "@aov/ui/components/meta-facts"
 import { WikiIcon } from "../../components/wiki-icon"
 import { TestServerMark } from "../../components/wiki-marks"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
@@ -22,11 +22,14 @@ export function TestServerLead({
   release,
   look = "pairs",
   tag = true,
+  more,
 }: {
   release: PatchRelease
   look?: "pairs" | "icons"
   /** False when the test server mark stands elsewhere, such as above a page's title. */
   tag?: boolean
+  /** One more fact, after the days. */
+  more?: MetaFact | false
 }) {
   const { locale, region, regions } = useWikiContext()
   const text = useWikiText()
@@ -53,6 +56,7 @@ export function TestServerLead({
             icon: <WikiIcon name="clock" size={14} />,
             value: <LocalTime value={expected} sourceTimeZone={zone} format={DAY} locale={locale} />,
           },
+          more,
         ]}
       />
       {tag && <TestServerMark className="wiki-test-mark" />}

@@ -12,14 +12,9 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { renderRobots } from "../src/lib/seo/head-tags.ts"
 import { inOwnLanguage } from "../src/lib/seo/localized-meta.ts"
+import { knownSubjects, readSharedPatch, toldPatch } from "../src/features/updates/shared-patch.ts"
 import { patchMeta } from "../src/lib/seo/page-meta.ts"
-import {
-  NOTE_DOMAINS,
-  patchesNewestFirst,
-  type NoteDomain,
-  type NoteRow,
-  type PatchNotes,
-} from "../src/lib/seo/patch-notes.ts"
+import { NOTE_DOMAINS, patchesNewestFirst, type NoteDomain } from "../src/lib/seo/patch-notes.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
 import { loadPhrases } from "../src/locales/index.ts"
 import { imageResizeMode } from "@aov/ui/lib/sized-image"
@@ -55,6 +50,7 @@ import {
   type Reader,
   type Slice,
 } from "./public-api.mts"
+import { readPatchNotes } from "./patch-notes-api.mts"
 
 export { NothingPublished }
 
@@ -266,38 +262,13 @@ async function readChangeMarks(read: Reader): Promise<ChangeMarks> {
   return new Map(marks)
 }
 
-/** What a patch changed in the given domains; a patch withdrawn meanwhile, or gone from the test server, has none. */
-async function readPatchNotes(
-  read: Reader,
-  patch: PublishedPatch,
-  domains: readonly NoteDomain[],
-  testServer: boolean,
-) {
-  const notes: PatchNotes = {}
-  if (!patch.variantId || (!testServer && !patch.id)) return notes
-  for (const domain of domains) {
-    try {
-      const rows = testServer
-        ? await readPages<NoteRow>(
-            read,
-            `/patches/test-server/${encodeURIComponent(patch.variantId)}/changes`,
-            undefined,
-            { params: { domain } },
-          )
-        : await readPages<NoteRow>(read, `/patches/${encodeURIComponent(patch.id!)}/changes`, undefined, {
-            params: { domain, patchVariantId: patch.variantId },
-          })
-      if (rows.length) notes[domain] = rows
-    } catch (error) {
-      if (error instanceof NotPublic) return {}
-      throw error
-    }
-  }
-  return notes
-}
-
 /** The newest patches whose page this language indexes, each with what it changed (see NOTED_PATCHES). */
-async function withNotes(read: Reader, patches: PublishedPatch[], locale: WikiLocale, marks: ChangeMarks) {
+async function withNotes(
+  read: Reader,
+  { patches, heroes }: Pick<PublishedCatalog, "patches" | "heroes">,
+  locale: WikiLocale,
+  marks: ChangeMarks,
+) {
   const noted = patchesNewestFirst(patches)
     .filter((patch) => inOwnLanguage(patchMeta(patch, locale), undefined))
     .slice(0, NOTED_PATCHES)
@@ -310,7 +281,13 @@ async function withNotes(read: Reader, patches: PublishedPatch[], locale: WikiLo
       return [patch, await readPatchNotes(read, patch, domains, false)] as const
     }),
   )
-  return patches.map((patch) => (notes.has(patch) ? { ...patch, notes: notes.get(patch) } : patch))
+  const known = knownSubjects(heroes, [])
+  return patches.map((patch): PublishedPatch => {
+    const changed = notes.get(patch)
+    return changed
+      ? { ...patch, notes: changed, told: toldPatch(readSharedPatch(patch, changed, known), locale) }
+      : patch
+  })
 }
 
 /** The patches on the test server, the first few with what they change; none when the API has no test server. */
@@ -416,7 +393,7 @@ export async function readPublishedCatalog(
       (notesCache.marks ??= readChangeMarks(read)),
     ])
   // The notes come after the lists, so they add no more than DETAIL_CONCURRENCY requests at a time to the API's load.
-  const noted = await withNotes(read, patches, locale, marks)
+  const noted = await withNotes(read, { patches, heroes }, locale, marks)
   const testServer = await readTestServer(read)
   const maps = await readMaps(read, modes, locale)
   // Retired talents stay readable in the wiki, so they keep their pages too.

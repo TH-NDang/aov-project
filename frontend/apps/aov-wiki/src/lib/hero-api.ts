@@ -180,7 +180,14 @@ export interface HeroDetail {
   /** State pictures by asset ID, as listed under each skill's `stateIcons`. */
   skillStateMedia?: Record<string, HeroMedia>
   content: {
-    profile?: { name: string; roles: HeroRole[]; title?: string | null; summary?: string | null; lore?: string | null }
+    profile?: {
+      name: string
+      roles: HeroRole[]
+      positions?: HeroPosition[]
+      title?: string | null
+      summary?: string | null
+      lore?: string | null
+    }
     overviewRatings?: {
       scaleCode?: string | null
       survivability?: number | null

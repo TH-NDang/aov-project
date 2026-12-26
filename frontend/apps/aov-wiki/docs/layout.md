@@ -482,10 +482,11 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
 
 ## Ghi chú cập nhật
 
-- `/updates` mở bằng dòng tiêu đề chung với tổng số bản cập nhật, rồi hàng chip mùa trên một dòng cuộn ngang.
-- Dưới hàng chip là dòng thời gian theo mùa (chủ dự án yêu cầu làm lại trang 10/12/2026, hướng A): mỗi mùa (chip
-  đang chọn lưu ở `?season=`) một tấm biển góc vát ghi tên mùa, ngày bản đầu và bản cuối, số
-  bản cập nhật và các tướng mới mùa đó. Mỗi bản (`PatchRow`, `patch-row.tsx`) có ngày lớn (dd/mm) và năm bên trái, một
+- `/updates` mở bằng dòng tiêu đề chung với tổng số bản cập nhật, rồi vào thẳng danh sách; hàng chip mùa đã bỏ (chủ dự
+  án, 25/12/2026). Cuộn tới gần cuối thì các bản cũ hơn tự hiện thêm (`InfiniteScroll`); quay lại trang thì danh sách
+  còn dài như lúc rời đi (`useKeptRows`).
+- Danh sách là dòng thời gian theo mùa (chủ dự án yêu cầu làm lại trang 10/12/2026, hướng A): mỗi mùa một tấm biển
+  góc vát ghi tên mùa, ngày bản đầu và bản cuối, số bản cập nhật và các tướng mới mùa đó. Mỗi bản (`PatchRow`, `patch-row.tsx`) có ngày lớn (dd/mm) và năm bên trái, một
   mốc hình thoi trên đường dọc (sáng cho bản đang áp dụng, nét đứt cho máy chủ thử nghiệm), rồi một thẻ: tên bản, nhãn
   Đang áp dụng, tóm tắt của bản (bỏ dòng "Nguồn đối chiếu"), các chữ kèm biểu tượng đếm số tướng và số mục mỗi phần
   kho đã đổi ("81 trang bị", "2 phù hiệu"; đọc từ `GET /patches/changed-variants` nên chỉ bản có thay đổi mới tải ghi
@@ -496,38 +497,99 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   wide, năm dưới phần chữ trên compact); thẻ này thay phần tâm điểm trên banner chọn ngày 10/12/2026. Bản đầu mùa là thẻ ảnh "Mở mùa" với ảnh nền của tướng ra mắt (không có thì tướng đầu tiên); bản đổi tối
   đa hai thứ và không có tóm tắt thu thành một dòng nét đứt. Hàng hiện dần khi cuộn.
 - `/updates/:code` hiển thị thay đổi của một bản (`PatchContent`, dữ liệu gom trong `use-patch-notes.ts`). Nguồn lấy từ
-  `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Đầu trang (`PatchHead`) đặt thẳng trên nền, không có
-  tranh hay thẻ tướng: liên kết lên “‹ Ghi chú cập nhật” (chỉ wide), tên bản với nhãn trạng thái, mùa và ngày, hàng chip thị
-  trường (`PatchMarketChips`: cờ, tên, ngày, "sớm/muộn N ngày", liên kết nguồn trong chip; nguồn không thuộc thị trường
-  thành chip riêng). Dưới tóm tắt là danh sách tướng duy nhất trước phần ghi chú (`PatchKinds`): mỗi loại thay đổi một
-  dòng, dấu và chữ của loại bên trái, ảnh và tên tướng bên phải, bấm để tới ghi chú của tướng. Rồi tới thanh mục dính dưới
-  header (`PatchSectionBar`): một thẻ cho mỗi phần kèm số (Tướng, từng phần kho, Sửa lỗi, Video), sáng phần đang đọc, và
-  trên wide hàng ảnh tướng để nhảy tới từng tướng. Dải video đứng cuối trang, sau ghi chú. Nhảy tới một mục ghi vị trí đó
-  vào địa chỉ để chia sẻ được.
+  `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Đầu trang (`PatchHead`) đặt thẳng trên nền:
+  liên kết lên “‹ Ghi chú cập nhật” (chỉ wide), tên bản với nhãn trạng thái, nút chia sẻ ở mép phải, rồi một dòng Mùa,
+  Áp dụng, Khu vực. Tên bỏ phần mùa trong ngoặc vì mùa đã ghi ngay bên dưới (`patchTitle`); tiêu đề trình duyệt và link
+  chia sẻ giữ tên đủ. Khu vực là một nút mang cờ các thị trường (`PatchMarkets`): rê chuột thì mở ngày, giờ, "sớm/muộn N
+  ngày" và liên kết nguồn của từng thị trường, bấm thì giữ mở; trên compact bấm để mở tấm từ đáy màn hình.
+- Trang một bản chia thành tab thật (chủ dự án, 25/12/2026; `PatchTabs`): Tổng quan, Video, Tướng, từng phần kho, Sửa
+  lỗi, chỉ hiện tab có nội dung, kèm số. Tab đang mở nằm trên một tấm vát trượt theo lựa chọn; hàng tab dính dưới header.
+  Trên compact mỗi tab là biểu tượng trên tên, hàng trượt ngang (`SlideRow`). Cuối hàng là link của tab đang mở (wide) và
+  nút tìm mọi mục của bản (`PatchIndex`), nút này mang ảnh của mục đang đọc khi hàng tab đã dính. Đổi tab giữ nguyên chỗ
+  cuộn, hoặc về đầu tab khi đã cuộn quá đó.
+- Tab Tổng quan (`PatchOverview`) cho thấy mọi thứ có thay đổi bằng biểu tượng. Tướng ra mắt, dạng mới hay làm lại có ô
+  tranh; tướng còn lại là ảnh mặt góc vuông đứng thẳng hàng, mỗi loại thay đổi một vùng nền riêng (`KindZone`). Mỗi phần
+  kho một khay với hình riêng: trang bị là ô nghiêng, phù hiệu là quả cầu có vành, ngọc là lục giác; lỗi đã sửa là mặt
+  tròn, video là một chồng ảnh. Phần kho có tới bốn mục nằm chung một khay, nhiều hơn thì chia theo loại, trên mười mục
+  thì giấu tên. Các khay đứng cuối, sau những phần có nhiều mục, để chung hàng với nhau. Mọi loại, kể cả Mới, Tăng và
+  Giảm, chia tiếp theo nhóm: tướng theo vai trò, trang bị theo Công, Phép, Thủ… Tên nhóm đứng trên, sau tên là đường kẻ
+  xám chạy hết các mục của nhóm rồi mờ dần (`GroupRail`), như đường kẻ bậc ở trang Trang phục. Trong nhóm, mỗi
+  cấp có số La Mã ở lề (`TierMark`), cấp cao nhất đứng đầu và to nhất, mỗi cấp dưới nhỏ hơn một chút; phần chỉ có một
+  cấp thì không ghi. Loại có từ hai mươi mục kho trở lên, khi khối rộng từ 860px, là một bảng: mỗi nhóm một cột, mỗi cấp
+  một hàng ngang có tên "Cấp III" ở đầu hàng (chủ dự án chọn, 25/12/2026). Hẹp hơn thì các nhóm xếp chồng và giữ số ở
+  lề. Rê chuột vào biểu tượng thì có thẻ nói loại và nội dung, bấm thì mở tab và tới đúng mục.
+- Màu trong trang một bản (chủ dự án, 26/12/2026: nhiều màu quá thì khó nhìn): chỉ dấu của loại thay đổi và giá trị mới
+  mang màu. Nền vùng, đường kẻ, tên loại, tên nhóm và chữ ngắn cạnh dấu ("Tăng", "Giảm") đều trung tính; các thẻ chữ
+  dùng chung với trang tướng nhận màu chữ qua `--change-word` đặt ở `.wiki-patch-panel`. Vàng chỉ ở tab đang mở.
+- Thứ tự các mục của một bản (chủ dự án, 25/12/2026; `inPatchOrder` trong `src/lib/patch-order.ts`) giống nhau ở mọi
+  bản, mọi tab, danh sách tìm và các cụm tướng ở trang danh sách: trước hết theo loại (ra mắt, dạng mới, mới, làm lại,
+  tăng, giảm, điều chỉnh, cân bằng, sửa lỗi, cập nhật, đã gỡ), rồi theo nhóm, rồi cấp cao xuống thấp. Nhóm của tướng là
+  vai trò theo thứ tự của thư viện tướng; tướng có hai vai trò đứng ở vai trò trội hơn (`leadRole`). Dữ liệu không ghi vai
+  trò nào là chính, nên đường tướng hay đi quyết định: Đấu sĩ kiêm Sát thủ chỉ đi rừng là Sát thủ (Butterfly), đi đường
+  Caesar là Đấu sĩ (Airi). Ba tướng mà đường đi nói sai được ghi riêng trong `LEAD_ROLES` (Roxie, Wiro là Đỡ đòn, Gildur
+  là Trợ thủ). Nhóm của trang bị là nhóm cửa hàng, của phù hiệu là hệ, của ngọc là màu (`useArmoryGroups`);
+  món chưa ra mắt lấy cấp theo cột nó đứng trong cửa hàng. Các mục ngang nhau giữ thứ tự ghi trong Admin.
+- Mỗi tab còn lại một kiểu. Video (`PatchVideos`): video nói cả bản đứng lớn, tối đa bốn video bên cạnh, phần còn lại
+  thành kệ; ngày ra mắt là một cổng ngang giữa video sau và trước ngày đó; video của tướng mang mặt tướng. Tướng: từ bốn
+  tướng trở lên thì wide có danh sách theo loại dính bên trái (`HeroRail`), mỗi tướng kèm dấu vai trò, sáng tướng đang
+  đọc, bấm tên loại để lọc; các thẻ tướng cũng chia theo loại, tên loại đứng trên mỗi đợt. Kho: mỗi loại thay đổi một
+  vùng, xem `PatchArmory` bên dưới. Sửa lỗi: thẻ hai cột, ảnh có dấu tích.
+- Mỗi phần và mỗi mục của một bản có link riêng (ADR-087): rê chuột hay đưa focus vào đầu thẻ thì
+  dấu mắt xích hiện cạnh tên, bấm mở tấm chia sẻ với ảnh xem trước của đúng chỗ đó (`PlaceShareLink`); màn hình cảm ứng
+  luôn hiện dấu, và cuối mỗi tab trên compact có nút "Chia sẻ mục này". Địa chỉ là trang của bản kèm tên trong query: `?part=item`, `?hero=<mã>`, `?item=<mã>`,
+  `?fix=<mã>` (`src/lib/patch-address.ts`). Bấm một tab, một biểu tượng hay một mục trong danh sách thì ghi
+  chỗ đó vào địa chỉ, thay mục hiện có trong lịch sử. Link mở ra thì trang mở tab của chỗ được nhắc, cuộn tới nó, mở phần
+  đang gấp, bỏ lọc đang giấu nó, và mục đó có viền sáng hơn.
+- Link không bao giờ dẫn tới trang trống: `src/lib/patch-places.ts` tìm theo tên hiện tại, tên cũ, id, rồi phần khác của
+  bản; không còn mục đó thì mở tab chứa nó với dòng "Bản này không có mục mà link nhắc tới.". Mã bản lạ thì mở danh sách
+  kèm bản gần ngày đó nhất. Link máy chủ thử nghiệm mang mã bản (`?patch=`), nên khi bản ra mắt thì link chuyển sang
+  trang của bản đó. Link cũ dạng `#patch-hero-…` được viết lại thành query.
 - Máy chủ thử nghiệm (ADR-052, 10/12/2026): khi có bản ở máy chủ thử nghiệm (`GET /patches/test-server`), phần trưng
   bày có nút "Thử nghiệm" viền nét đứt màu cảnh báo ở góc (cạnh số bản cập nhật trên điện thoại), và dòng thời gian mở
   đầu bằng thẻ của bản đó (`PatchRow` với `testServer`): nền sọc, viền nét đứt, nhãn Máy chủ thử nghiệm, ngày mở thử
   nghiệm ở cột ngày, đếm cả tướng và kho. Cả hai mở `/updates/test-server` (`TestServerPage`), trang dùng lại thân của
   trang một bản (`PatchContent` với `testServer`): nhãn ở trên tên bản, dưới
-  tên là ngày mở và ngày dự kiến, đầu nội dung có lời nhắc "Có thể thay đổi trước khi ra mắt." trên nền sọc, dải video cuối trang
-  tên "Video trải nghiệm" với cổng "Dự kiến" nét đứt ở ngày ra mắt; tướng và kho vẽ theo hiện tại vì bản chưa ra. Nhiều
+  tên là ngày mở và ngày dự kiến, đầu nội dung có lời nhắc "Có thể thay đổi trước khi ra mắt." trên nền sọc, tab Video có
+  cổng "Dự kiến" nét đứt ở ngày ra mắt; tướng và kho vẽ theo hiện tại vì bản chưa ra. Nhiều
   bản cùng thử nghiệm thì có hàng chọn bản (`?patch=`); không có bản nào thì trang nói vậy và dẫn về Ghi chú cập nhật.
 - Mọi nhãn loại thay đổi (Tăng sức mạnh, Giảm sức mạnh, Làm lại, Sửa lỗi…) đi kèm hình vẽ riêng, trên Wiki và Admin.
 - Mỗi tướng là một thẻ trên nền bề mặt, không có viền màu bên cạnh (`patch-hero-notes.tsx`): đầu thẻ có ảnh nền của
-  tướng mờ dần từ trái, ảnh mặt, tên, loại thay đổi và số thay đổi (trên wide thêm "Trang tướng →"), bên dưới là tóm tắt
+  tướng, tối dần về bên trái và xuống dưới, cao 176px trên wide và 148px trên compact (tướng ra mắt hay làm lại 232px và
+  208px, tranh hiện rõ hết), trên đó là ảnh mặt, tên, loại thay đổi và số thay đổi (trên wide thêm "Trang tướng →"), bên dưới là tóm tắt
   và các thay đổi trải hết bề ngang. Tóm tắt được bỏ khi lý do của nhà phát triển đã nói đủ mọi chữ trong đó
   (`reasonCovers`). Tiêu đề kỹ năng là liên kết tới mô tả đầy đủ. Trên wide mỗi thay đổi là một dòng: tên thông số, rồi
-  "cũ → mới", cuối dòng là nút bảng theo cấp; không đủ chỗ thì giá trị mới xuống dòng cùng mũi tên. Bản có trên tám tướng
+  "cũ → mới", cuối dòng là nút bảng theo cấp; không đủ chỗ thì giá trị mới xuống dòng cùng mũi tên. Trên compact, bản có trên tám tướng
   có hàng chip lọc theo loại ("Tất cả" rồi mỗi loại có trong bản kèm số tướng, dạng thẻ chữ Buff, Nerf, Tweak, Fix, Rework,
-  New) phía trên các thẻ; chọn một chip chỉ giữ các tướng loại đó, chọn lại để bỏ lọc. Trên compact hàng chip cuộn ngang
-  tới mép màn hình.
-- Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ (`PatchArmory`, `patch-armory.tsx`): món mới thành hàng thẻ khung góc vát có
-  nhãn "Mới", món bị gỡ thành ô nét đứt gạch tên, còn lại chia theo nhóm cửa hàng (`GET /item-categories`, thứ tự của
-  cửa hàng; món không rõ nhóm ở "Khác") thành thẻ hai cột. Ghi chú của mỗi món được đọc thành dòng
+  New) phía trên các thẻ; chọn một chip chỉ giữ các tướng loại đó, chọn lại để bỏ lọc. Hàng chip cuộn ngang tới mép
+  màn hình.
+- Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ (`PatchArmory`, `patch-armory.tsx`) chia theo loại thay đổi trước (chủ dự án,
+  26/12/2026): mỗi loại một vùng nền riêng với tên loại cỡ lớn ở đầu, theo thứ tự Mới, Làm lại, Tăng, Giảm, Cân bằng, Đã
+  gỡ. Vùng có tới tám mục đứng hai vùng một hàng, Tăng luôn cạnh Giảm; vùng nhiều hơn, vùng có từ hai nhóm chia theo cấp,
+  hoặc vùng Mới của trang bị kèm sơ đồ cửa hàng, lấy cả bề ngang (`zoneRows` trong `src/lib/patch-armory.ts`). Trong vùng, các mục chia theo nhóm (nhóm cửa
+  hàng từ `GET /item-categories`, hệ phù hiệu, màu ngọc; không rõ nhóm ở "Khác"), rồi mỗi cấp một đợt với số La Mã ở lề,
+  cấp cao trước. Các nhóm đứng cạnh nhau, mỗi nhóm một cột, và cân theo cấp (chủ dự án, 26/12/2026): cấp III, II, I của
+  mọi nhóm bắt đầu ở cùng độ cao (`tierRows`, hàng chung bằng `subgrid`), còn đường kẻ cạnh số La Mã vẫn chạy xuống
+  trong từng nhóm, qua cả cấp mà nhóm không có. Nhóm bắt đầu dưới cấp cao nhất có nét đứt dẫn từ tên nhóm xuống. Bốn
+  nhóm ngắn xếp hai cột. Ba màu ngọc thành ba cột. Trên compact các nhóm xếp chồng; trang bị dưới cấp cao nhất, khi có từ
+  hai món, nằm một hàng kéo ngang (`TierStrip`) với nút "Xem dọc" mở bảng trượt liệt kê đúng các món đó theo chiều dọc;
+  link tới một món trong hàng thì hàng tự kéo tới món đó. Mục mới hiện luôn nội
+  dung (chủ dự án, 26/12/2026) trong thẻ góc vát, mỗi nhóm một cột như cửa hàng trong game: ảnh, tên, giá và chỗ bán,
+  chỉ số, nội tại hay hiệu ứng, rồi các món ghép thành (`src/lib/entry-contents.ts`). Mục mới của bản đang thử nghiệm đọc
+  từ danh mục kho tại chính bản đó; chưa có nội dung thì thẻ hiện ghi chú của thay đổi. Mục bị gỡ là ô nét đứt gạch tên. Bản chỉ đổi tối đa bốn mục của phần đó thì mỗi
+  mục một thẻ lớn có hình theo phần, kèm chỉ số và hiệu ứng khi mục mới hoặc chưa có số liệu thay đổi. Ghi chú của mỗi món được đọc thành dòng
   (`src/lib/item-change-lines.ts`): "Nhãn: a → b" thành chip giá trị cũ gạch và giá trị mới theo màu tác dụng (Giá và
   Hồi chiêu ngược chiều), "Thêm/Bỏ N Nhãn" thành chip "+N"/"−N", nội tại thêm/bỏ/đổi ghi tên, "Công thức" xuống cuối
-  thẻ; câu khác giữ nguyên. Phần có từ tám mục có hàng chip lọc (Tất cả, Mới, Đã gỡ, từng nhóm). Ảnh lấy từ danh mục
+  thẻ; câu khác giữ nguyên. Phần có từ tám mục có hàng chip lọc: Tất cả, từng loại thay đổi, rồi từng nhóm. Ảnh lấy từ danh mục
   kho đúng phiên bản của bản cập nhật (`warehouseCatalogQuery` không lưu vào trình duyệt); mục chưa có ảnh hiện "?".
+- Tướng hoặc dạng tướng mới ra mắt hiện luôn bộ kỹ năng trong thẻ của mình (`NewHero`, `new-hero.tsx`; chủ dự án,
+  26/12/2026): biệt danh cạnh tên, vai trò, vị trí, bốn điểm đánh giá, lối chơi, rồi từng chiêu đi xuống theo một đường
+  kẻ với ảnh, tên, hồi chiêu từ cấp đầu tới cấp cuối và công dụng. Tướng hai dạng có hai cột hai bên đường kẻ, cùng một
+  chiêu nằm ngang hàng. Trên compact thẻ chỉ giữ phần cơ bản (`NewHeroGlance`): tóm tắt, vai trò, vị trí, độ khó và hàng
+  ảnh chiêu, ảnh của dạng thứ hai nấp sau dạng đầu. Bấm "Xem đầy đủ" hoặc một chiêu thì mở bảng trượt có đủ mọi phần, đứng
+  sẵn ở chiêu vừa bấm; nút đổi dạng dính trên đầu bảng và giữ người đọc ở đúng chiêu đang xem, "Trang tướng" nằm ở chân
+  bảng. Chữ công dụng bỏ màu của game
+  cho đỡ rối, số liệu in đậm. Kỹ năng đọc đúng tại bản đó (`src/lib/new-hero-kit.ts`); ghi chú chỉ kể lại một chiêu thì
+  bỏ, vì bộ kỹ năng đã nói đủ, còn ghi chú khác (giá, ngày bán) vẫn hiện.
 - Thay đổi của tướng dùng chung `ChangeList` (`src/components/change-list.tsx`) cho trang này và trang tướng. Mỗi
   tướng có đánh giá tổng thể (hoặc nhãn suy ra khi chưa đánh giá), số thay đổi và tóm tắt; các thay đổi gom theo từng kỹ
   năng, có ảnh và tên kỹ năng khi tướng đã có hồ sơ công khai. Mỗi thay đổi mang thẻ loại riêng của nó (dấu và chữ ngắn như Buff, Nerf, Tweak, Fix), kể cả khi trùng loại của cả tướng. Giá trị ngắn hiện thành "cũ → mới" trên một dòng, giá trị dài xếp hai dòng Trước/Sau. Giá trị đổi theo cấp chiêu
