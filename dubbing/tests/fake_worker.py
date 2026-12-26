@@ -17,7 +17,7 @@ def separate(sound, voice_file, bed, progress):
     progress(1, 1)
 
 
-def words(_voice, progress):
+def words(_voice, spoken, progress):
     if "FAKE_DEAF" in os.environ:
         raise RuntimeError("cannot hear")
     if "FAKE_BLOCKED" in os.environ:
@@ -25,15 +25,16 @@ def words(_voice, progress):
         error.winerror = 4551
         raise error
     progress(1, 1)
-    said = [(0.5, 2.0, "câu thứ nhất"), (2.5, 4.0, "câu thứ hai"), (4.5, 5.5, "câu thứ ba")]
-    return {"lines": [[(text, start, end)] for start, end, text in said], "otherwise": []}
+    texts = ["câu thứ nhất", "câu thứ hai", "câu thứ ba"] if spoken == "vi" else [f"{spoken} {n}" for n in range(3)]
+    times = [(0.5, 2.0), (2.5, 4.0), (4.5, 5.5)]
+    return {"lines": [[(text, *time)] for text, time in zip(texts, times, strict=True)], "otherwise": []}
 
 
-def translated(asked, language, wanted, done, before):
+def translated(asked, _spoken, language, wanted, done, before):
     answers = [
         {
             "id": line["id"],
-            "vietnamese": line["text"] + ".",
+            "said": line["text"] + ".",
             "text": f"{language} {line['text']} a long one",
             "short": f"{language} short",
             "mood": "excited",
@@ -45,9 +46,9 @@ def translated(asked, language, wanted, done, before):
 
 
 class Voices:
-    def say(self, engine, text, language, mood, reference, seed):
+    def say(self, _engine, ask):
         time.sleep(float(os.environ.get("FAKE_SLOW", "0")))
-        seconds = 1.0 if "short" in text else float(os.environ.get("FAKE_SECONDS", "3"))
+        seconds = 1.0 if "short" in ask.text else float(os.environ.get("FAKE_SECONDS", "3"))
         at = np.arange(int(24_000 * seconds)) / 24_000
         return (0.3 * np.sin(2 * np.pi * 220 * at)).astype(np.float32), 24_000
 

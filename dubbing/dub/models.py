@@ -11,6 +11,7 @@ from pathlib import Path
 from .config import DubError, models_dir
 
 SHERPA = "https://github.com/k2-fsa/sherpa-onnx/releases/download"
+HUGGING = "https://huggingface.co"
 
 
 @dataclass(frozen=True)
@@ -20,11 +21,36 @@ class Model:
     sha256: str
     folder: str = ""
     """The folder an archive unpacks to; empty for a single file."""
+    beside: str = ""
+    """The folder of a single file that belongs with others."""
 
     @property
     def path(self) -> Path:
-        return models_dir() / (self.folder or self.url.rsplit("/", 1)[-1])
+        return models_dir() / (self.folder or Path(self.beside, self._name))
 
+    @property
+    def part(self) -> Path:
+        """What has come of it so far."""
+        return models_dir() / self.beside / f"{self._name}.part"
+
+    @property
+    def _name(self) -> str:
+        return self.url.rsplit("/", 1)[-1]
+
+
+def _together(folder: str, source: str, files: list[tuple[str, int, str]]) -> dict[str, Model]:
+    """The files of a model that comes as several, each named by its folder and its own name."""
+    made = [Model(f"{source}/{name}", size, sha256, beside=folder) for name, size, sha256 in files]
+    return {f"{folder}/{model.path.name}": model for model in made}
+
+
+WORDS_ABROAD = "qwen3-asr-0.6b"
+VOICE_VI = "vieneu-v3-turbo"
+_QWEN = (
+    f"{HUGGING}/csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/resolve/68818b2313fe77bd06f6a7c5068ff3ef59d02b8a"
+)
+_VIENEU = f"{HUGGING}/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7"
+_MOSS = f"{HUGGING}/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae"
 
 MODELS = {
     "separate": Model(
@@ -60,7 +86,95 @@ MODELS = {
         2_827_049_792,
         "142f29c4dff1c0ad3f71d9353a03f7cbf08080bee3ab73c577c0219e4094fc4b",
     ),
+    **_together(
+        WORDS_ABROAD,
+        _QWEN,
+        [
+            ("conv_frontend.onnx", 44_148_281, "d22dc4423e0940e49884e903d2ea2f7e5567c14fc1aed97e4e26d6b8f208ef9e"),
+            ("encoder.int8.onnx", 182_491_662, "60748d3e6744a57c9c91e1b17424a6c2990567e8adceb0783940c03ed98fa9d9"),
+            ("decoder.int8.onnx", 755_914_231, "4f6885be5959ae26af3089d38ee7972c5fafbeeb1cf8d5e76eab6d8b61ca5771"),
+        ],
+    ),
+    **_together(
+        f"{WORDS_ABROAD}/tokenizer",
+        f"{_QWEN}/tokenizer",
+        [
+            ("merges.txt", 1_671_853, "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"),
+            ("tokenizer_config.json", 12_487, "4942d005604266809309cabc9f4e9cb89ce855d59b14681fdc0e1cc62ea26c4c"),
+            ("vocab.json", 2_776_833, "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"),
+        ],
+    ),
+    **_together(
+        VOICE_VI,
+        f"{_VIENEU}/onnx_update",
+        [
+            ("config.json", 2_152, "17d89d414ee302a82db7b330bf57b4cdf8541569392119c81f552178cafcb79b"),
+            ("tokenizer.json", 22_320, "6cc6bcbe380b8c37bd9f2514e37c5dfa3e00e122c6e3125dae5c4afe48e39158"),
+            ("vieneu_prefill.onnx", 324_499, "27f8b064f6b57b5448e95d095f1959588c005d614678045c2b97ecccf3b7a0f7"),
+            ("vieneu_decode_step.onnx", 306_134, "bedc379cea61ea5d616312750d95ad3924e055856662d19187a889a5edc24ceb"),
+            (
+                "vieneu_acoustic_cached.onnx",
+                7_207_223,
+                "f631e3387c788c3d8b9a5ac5df94952af5bc4c4d1049ff8a751e76a246fff2d4",
+            ),
+            ("vieneu_v3_heads.npz", 52_219_622, "fb22484baa424bbb775133a6e5f0d00d6299b2b256fbe3312a864b85b9aed01e"),
+            (
+                "vieneu_backbone_shared.data",
+                415_319_040,
+                "c7c072193db33d0542457e2612c7272c44c4279d1cafaf0aa4c379964911db2f",
+            ),
+        ],
+    ),
+    **_together(
+        VOICE_VI,
+        _VIENEU,
+        [("speaker_encoder.onnx", 28_303_423, "a6ac6a63997761ae2997373e2ee1c47040854b4b759ea41ec48e4e42df0f4d73")],
+    ),
+    **_together(
+        VOICE_VI,
+        _MOSS,
+        [
+            (
+                "codec_browser_onnx_meta.json",
+                17_036,
+                "3e291c883bb7d11ff2fe8e964e3e495519760358859f35c951254c7741592731",
+            ),
+            (
+                "moss_audio_tokenizer_encode.onnx",
+                815_775,
+                "eadea4a645abdcf98714c7aead122ee2ce7da6e080f9f80b977cd1ca8e19473a",
+            ),
+            (
+                "moss_audio_tokenizer_encode.data",
+                44_507_136,
+                "aa751265b2bab2887eac224484546b194875aa7494b607115439b3dc6b228a2c",
+            ),
+            (
+                "moss_audio_tokenizer_decode_step.onnx",
+                351_400,
+                "9527c86a29e1837edec1f74db57d5eeaadb3a715af3382703566460afed25855",
+            ),
+            (
+                "moss_audio_tokenizer_decode_shared.data",
+                44_198_912,
+                "e69d52e0f4e84ca27850557ee54face46632d3a5a16c89bd246c7c408466dcad",
+            ),
+        ],
+    ),
+    # Its list of words is all that is used of it: Windows refuses the library.
+    "sounds-vi": Model(
+        "https://files.pythonhosted.org/packages/2a/29/3bd81e1c639266a86b5749cb812867d5ddeb42876fd933abf23f91dee934/"
+        "sea_g2p-0.13.1.tar.gz",
+        29_866_732,
+        "324b93f0ca7782ec796e521ba74c80423e76844d9ea5ca9d30f15e8b538665bc",
+        "sea_g2p-0.13.1",
+    ),
 }
+
+
+def parts_of(folder: str) -> list[str]:
+    """The names of the files that make up one model."""
+    return [name for name in MODELS if name.startswith(f"{folder}/")]
 
 
 def missing(names: list[str]) -> list[str]:
@@ -74,8 +188,8 @@ def fetch(names: list[str], progress: Callable[[int, int], None]) -> None:
     before = 0
     for name in wanted:
         model = MODELS[name]
-        models_dir().mkdir(parents=True, exist_ok=True)
-        part = models_dir() / (model.url.rsplit("/", 1)[-1] + ".part")
+        part = model.part
+        part.parent.mkdir(parents=True, exist_ok=True)
         try:
             _download(model, part, lambda done, before=before: progress(before + done, total))
         except OSError as error:

@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from dub import claude, config, fit, listen, models, names, split, translate
+from dub import claude, config, fit, listen, models, names, split, translate, vietnamese
 from dub.config import DubError
 from dub.models import Model
 from dub.work import srt
@@ -31,8 +31,35 @@ def test_lines_from_speech():
     assert listen.joined([(0, 10.5), (11, 12)]) == [(0, 10.5), (11, 12)]
     starts = [i * 0.5 + (2 if i > 11 else 0) for i in range(24)]
     parts = listen.cut_long([(f"w{i}", start, start + 0.4) for i, start in enumerate(starts)])
-    assert [listen.as_line(part)["text"].split()[-1] for part in parts] == ["w11", "w23"]
-    assert listen.as_line(parts[1])["start"] == starts[12]
+    assert [listen.as_line(part, "vi")["text"].split()[-1] for part in parts] == ["w11", "w23"]
+    assert listen.as_line(parts[1], "vi")["start"] == starts[12]
+
+
+def test_a_long_run_is_cut_where_it_is_quiet():
+    sound = np.ones(16 * 16_000, np.float32)
+    sound[int(7.2 * 16_000) : int(7.4 * 16_000)] = 0.01
+    first, second = listen.cut_run(sound, (1.0, 15.0))
+    assert (first[0], second[1]) == (1.0, 15.0)
+    assert 7.2 < first[1] == second[0] < 7.4
+    assert listen.cut_run(sound, (1.0, 11.0)) == [(1.0, 11.0)]
+
+
+def test_words_without_times_are_laid_over_the_speech():
+    said = listen.spread(listen.parts_of("Hi there. It is 100 now", "en"), [(1.0, 2.0), (3.0, 5.0)])
+    assert [word for word, _, _ in said] == ["Hi", "there.", "It", "is", "100", "now"]
+    # The pause falls where the sentence ends, though by length alone it would come later.
+    assert said[1][2] == 2.0
+    assert said[2][1] == 3.0
+    assert said[-1][2] == 5.0
+    assert said[4][2] - said[4][1] > said[5][2] - said[5][1]
+
+
+def test_languages_without_spaces_come_in_pieces():
+    assert listen.parts_of("先抓Nakroth，再打龍。", "zh") == ["先抓Nakroth，", "再打龍。"]
+    thai = listen.parts_of("น้ำเปล่าที่นี่", "th")
+    assert "".join(thai) == "น้ำเปล่าที่นี่"
+    assert not any(part[0] in "\u0e31\u0e34\u0e35\u0e48\u0e49" for part in thai)
+    assert listen.as_line([("再打", 0, 1), ("龍。", 1, 2)], "zh")["text"] == "再打龍。"
 
 
 def test_a_split_goes_on_where_it_was_broken_off(tmp_path, monkeypatch):
@@ -62,6 +89,59 @@ def test_a_split_goes_on_where_it_was_broken_off(tmp_path, monkeypatch):
     assert np.allclose(sf.read(voice)[0], sound.mean(axis=1) / 2, atol=0.01)
     assert np.allclose(sf.read(bed)[0], sound / 2, atol=0.02)
     assert not list(tmp_path.glob("*.pcm"))
+
+
+@pytest.mark.parametrize(
+    ("written", "said"),
+    [
+        ("AIC 2026", "ây ai xi hai không hai sáu"),
+        ("S4 2026, đội FPT thắng 3-0", "ét bốn hai không hai sáu, đội ép pê tê thắng ba không"),
+        ("chiêu 3-2 ở 15:30", "chiêu ba hai ở mười lăm phút ba mươi"),
+        ("tăng 10-15% dame", "tăng mười đến mười lăm phần trăm dame"),
+        ("4.500 vàng, 1,5 giây", "bốn nghìn năm trăm vàng, một phẩy năm giây"),
+        ("105, 21, 24, 1.000.000", "một trăm linh năm, hai mươi mốt, hai mươi tư, một triệu"),
+        ("Q&A BO7 x2!", "kiu en ây bê ô bảy nhân hai!"),
+        ("GAM và BOOM lên OK", "GAM và BOOM lên ô kê"),
+    ],
+)
+def test_how_numbers_and_short_names_are_said(written, said):
+    assert vietnamese.spoken(written) == said
+
+
+def words_file(folder, one: dict[str, str], both: dict[str, tuple[str, str]]):
+    """A list of words laid out as SEA-G2P does: numbers of texts, the texts, and two tables in order."""
+    texts = sorted({*one, *one.values(), *both, *(said for pair in both.values() for said in pair)}, key=str.encode)
+    offsets, whole = [], b""
+    for text in texts:
+        offsets.append(len(whole))
+        whole += text.encode() + b"\0"
+    number = {text: index for index, text in enumerate(texts)}
+    rows = [[number[word], number[one[word]]] for word in sorted(one, key=str.encode)]
+    rows_both = [[number[word], *map(number.get, both[word])] for word in sorted(both, key=str.encode)]
+    at = 48 + len(whole)
+    head = [2, len(texts), len(rows), len(rows_both), at, at + 4 * len(texts)]
+    head.append(head[-1] + 8 * len(rows))
+    numbers = [*offsets, *(value for row in [*rows, *rows_both] for value in row)]
+    (folder / "python/sea_g2p").mkdir(parents=True)
+    (folder / "src/lang/en").mkdir(parents=True)
+    (folder / "src/lang/en/top_words.rs").write_text('["home", "tune"]')
+    (folder / "python/sea_g2p/sea_g2p.bin").write_bytes(
+        b"SEAP" + struct.pack("<7I", *head).ljust(44, b"\0") + whole + struct.pack(f"<{len(numbers)}I", *numbers)
+    )
+
+
+def test_how_words_sound(tmp_path):
+    words_file(
+        tmp_path,
+        {"anh": "ˈan", "đi": "ɗˈi", "combat": "<en>kˈɑːmbæt", "vin": "<en>vˈɪn", "homes": "<en>hˈoʊmz", "b": "bˈe"},
+        {"top": ("tˈɔp", "<en>tˈɑːp"), "do": ("zˈɔ", "<en>dˈuː")},
+    )
+    sounds = vietnamese.Sounds(tmp_path)
+    # A word of both languages is said as the nearest word that only one of them has.
+    assert sounds("Anh đi top") == "ˈan ɗˈi tˈɔp."
+    assert sounds("combat top, anh!") == "kˈɑːmbæt tˈɑːp, ˈan!"
+    assert sounds("Vinhomes?") == "vˈɪn hˈoʊmz?"
+    assert sounds("anh (bb) …") == "ˈan bˈebˈe."
 
 
 def test_subtitles():
@@ -110,6 +190,12 @@ def test_a_download_goes_on_where_it_stopped(server, tmp_path, monkeypatch):
     assert asked == ["bytes=1000000-"]
     assert model.path.read_bytes() == content
     assert models.missing(["test"]) == []
+
+    # A file that belongs with others keeps what has come of it beside them.
+    small = Model(f"{server.address}/config.json", len(content), model.sha256, beside="some-voice")
+    monkeypatch.setitem(models.MODELS, "some-voice/config.json", small)
+    models.fetch(models.parts_of("some-voice"), lambda done, total: None)
+    assert (tmp_path / "some-voice" / "config.json").read_bytes() == content
 
     monkeypatch.setitem(models.MODELS, "wrong", Model(f"{server.address}/other.bin", len(content), "0" * 64))
     with pytest.raises(DubError) as failed:
@@ -205,14 +291,12 @@ def test_translation_asks_and_reads(claude_says):
     words = {"text": "text", "short": "short", "mood": "odd"}
     asked = claude_says(
         lambda question: {
-            "lines": [
-                {"id": line["id"], "vietnamese": line["vietnamese"], **words} for line in json.loads(question)["lines"]
-            ]
+            "lines": [{"id": line["id"], "said": line["said"], **words} for line in json.loads(question)["lines"]]
         }
     )
     got = []
     wanted, before = {line["id"] for line in lines[2:]}, {lines[0]["id"]: "sentence 0"}
-    translate.translate(lines, "th", wanted, lambda some, done, total: got.extend(some), before)
+    translate.translate(lines, "vi", "th", wanted, lambda some, done, total: got.extend(some), before)
     assert len(asked) == 2
     assert asked[0]["model"] == "claude-opus-5-6"
     assert "Thai" in asked[0]["system"][0]["text"]
@@ -232,13 +316,15 @@ def test_sentences_out_of_words(claude_says):
     asked = claude_says(
         lambda _: {
             "lines": [
-                {"first": 0, "last": 2, "vietnamese": "Anh em ơi!", "unsure": []},
-                {"first": 4, "last": 6, "vietnamese": "Đầu tiên là giáp.", "unsure": ["giáp", "not there"]},
+                {"first": 0, "last": 2, "said": "Anh em ơi!", "unsure": []},
+                {"first": 4, "last": 6, "said": "Đầu tiên là giáp.", "unsure": ["giáp", "not there"]},
             ]
         }
     )
     reached = []
-    lines = translate.sentences(words, lambda *at: reached.append(at), [(0.0, "anh em"), (2.2, "đầu tiên là ráp")])
+    lines = translate.sentences(
+        words, "vi", lambda *at: reached.append(at), [(0.0, "anh em"), (2.2, "đầu tiên là ráp")]
+    )
     question = asked[0]["messages"][0]["content"]
     assert question.startswith("(or: anh em) 0:anh 1:em")
     assert "2:ơi (1.1s) \n(or: đầu tiên là ráp) 3:đầu" in question
@@ -258,9 +344,9 @@ def test_a_long_video_is_written_down_in_parts(claude_says, monkeypatch):
     monkeypatch.setattr(translate, "WORDS", 4)
     words = [(word, float(i), i + 0.5) for i, word in enumerate(["một", "hai", "ba", "bốn", "năm", "sáu"])]
     asked = claude_says(
-        lambda question: {"lines": [{"first": 0, "last": 9, "vietnamese": f"Phần {len(asked)}.", "unsure": []}]}
+        lambda question: {"lines": [{"first": 0, "last": 9, "said": f"Phần {len(asked)}.", "unsure": []}]}
     )
-    lines = translate.sentences(words, lambda *_: None, [(4.0, "lăm")])
+    lines = translate.sentences(words, "vi", lambda *_: None, [(4.0, "lăm")])
     assert [line["text"] for line in lines] == ["Phần 1.", "Phần 2."]
     assert (lines[0]["start"], lines[-1]["end"]) == (0, 5.5)
     second = asked[1]["messages"][0]["content"]
@@ -271,18 +357,49 @@ def test_a_long_video_is_written_down_in_parts(claude_says, monkeypatch):
 def test_names_a_person_added_come_first(tmp_path, monkeypatch):
     monkeypatch.setenv("DUB_HOME", str(tmp_path))
     names.keep_own("FPT: em p, ép pê\n\nTiên Di\n")
-    assert names.sheet().splitlines()[0] == "Names of this channel: FPT (heard as em p, ép pê); Tiên Di"
+    assert names.sheet("vi").splitlines()[0] == "Names of this channel: FPT (heard as em p, ép pê); Tiên Di"
     assert names.listened_for()[:3] == ["FPT", "F P T", "TIÊN DI"]
-    assert names.abroad("Tiên Di cầm Lữ Bố của FPT", "zh") == {"FPT": "FPT", "Tiên Di": "Tiên Di", "Lữ Bố": "呂布"}
+    assert names.abroad("Tiên Di cầm Lữ Bố của FPT", "vi", "zh") == {
+        "FPT": "FPT",
+        "Tiên Di": "Tiên Di",
+        "Lữ Bố": "呂布",
+    }
     names.keep_own("")
-    assert names.sheet().startswith("Heroes: ")
+    assert names.sheet("vi").startswith("Heroes: ")
+
+
+def test_names_of_a_foreign_video():
+    assert names.abroad("Kahlii used Dash with SGP", "en", "vi") == {"SGP": "SGP", "Kahlii": "Kahlii"}
+    assert names.abroad("敵方呂布來了", "zh", "vi") == {"呂布": "Lữ Bố"}
+    assert "呂布" in names.sheet("zh")
+    assert "Lữ Bố" not in names.sheet("zh")
+
+
+def test_a_foreign_video_is_asked_about_in_its_language(claude_says):
+    asked = claude_says(lambda _: {"lines": [{"first": 0, "last": 0, "said": "呂布！", "unsure": []}]})
+    words = [("你不", 0.0, 0.5), ("來了", 0.5, 1.0), ("嗎", 1.0, 1.2)]
+    lines = translate.sentences(words, "zh", lambda *_: None)
+    assert [line["text"] for line in lines] == ["呂布！", "來了嗎"]
+    rules = asked[0]["system"][0]["text"]
+    assert "Traditional Chinese" in rules
+    assert "without spaces" in rules
+    assert "mắt rọt" not in rules
+
+    asked = claude_says(lambda _: {"lines": []})
+    translate.translate([{"id": "00000001", "start": 0, "end": 1, "text": "Hi"}], "en", "vi", {"00000001"}, print)
+    assert "anh em" in asked[-1]["system"][0]["text"]
 
 
 def test_every_name_of_the_game_is_whole():
     known = names.of_the_game()
     assert {name.kind for name in known} == set(names.KINDS) - {"own"}
     assert len({(name.kind, name.vi) for name in known}) == len(known)
-    assert all(called.strip() == called and called for name in known for called in name.called)
+    assert all(
+        called.strip() == called and called
+        for name in known
+        for spoken in config.LANGUAGES
+        for called in name.called(spoken)
+    )
     assert not {"SGP", "NAKROTH", "GIÀY KIÊN CƯỜNG"} - set(names.listened_for())
 
 
@@ -312,5 +429,5 @@ def test_translation_that_is_refused(server, monkeypatch, status, code):
     server.answer = answer
     line = {"id": "00000001", "start": 0, "end": 1, "text": "câu"}
     with pytest.raises(DubError) as failed:
-        translate.translate([line], "en", {line["id"]}, lambda *_: None)
+        translate.translate([line], "vi", "en", {line["id"]}, lambda *_: None)
     assert failed.value.code == code

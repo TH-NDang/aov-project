@@ -28,6 +28,7 @@ class Job:
     lang: str = ""
     lines: list[str] = field(default_factory=list)
     engine: str = ""
+    """The kind of voice; of a setup, the model that is fetched."""
     again: bool = False
     files: list[str] = field(default_factory=list)
     onward: bool = False

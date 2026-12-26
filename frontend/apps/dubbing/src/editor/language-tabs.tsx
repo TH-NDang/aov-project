@@ -20,7 +20,7 @@ export function LanguageTabs() {
   const { project, lang, setLang, change } = useEditor()
   const { data: program } = useQuery({ queryKey: dubKeys.state, queryFn: dubApi.state })
   const compact = usePageLayout() === "compact"
-  const others = LANGS.filter((one) => !project.targets.includes(one))
+  const others = LANGS.filter((one) => one !== project.spoken && !project.targets.includes(one))
   return (
     <nav className="dub-langs" role="tablist" aria-label="Tiếng lồng">
       {project.targets.map((one) => {

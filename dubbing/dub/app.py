@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from . import claude, models, names, sample, voice, work
-from .config import DubError, keep_key, password, translate_model, voice_url
+from .config import DubError, keep_key, password, translate_model
 from .jobs import Job, Jobs
 from .store import Store, apply_edit
 
@@ -24,8 +24,10 @@ VIDEO_ENDINGS = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v", ".ts", ".flv"}
 STATUS = {"NOT_FOUND": 404, "BAD_EDIT": 422, "NO_KEY": 409}
 THIS_MACHINE = ("127.0.0.1", "localhost", "::1")
 
-Language = Literal["en", "th", "id", "zh"]
+Language = Literal["vi", "en", "th", "id", "zh"]
 EngineName = Literal["clone", "near", "light"]
+SpeakerName = Literal["hai-dang", "truc-ly", "quang-son", "ngoc-tran", "minh-triet", "thuy-dung"]
+VoiceName = Literal["voxcpm", "pocket", "supertonic", "vieneu"]
 Mood = Literal["clear", "excited", "surprised", "playful", "calm", "warm"]
 LineId = Annotated[str, Field(pattern=r"^[0-9a-f]{8}$")]
 
@@ -58,8 +60,10 @@ class ProjectEdit(BaseModel):
     kind: Literal["project"]
     name: str | None = Field(None, min_length=1, max_length=200)
     bed: float | None = Field(None, ge=0, le=2)
+    spoken: Language | None = None
     targets: list[Language] | None = Field(None, min_length=1)
     engine: EngineName | None = None
+    speaker: SpeakerName | None = None
     consent: Literal[True] | None = None
 
 
@@ -76,7 +80,7 @@ class JobAsk(BaseModel):
 
 
 class SetupAsk(BaseModel):
-    engine: EngineName
+    voice: VoiceName
 
 
 class SignIn(BaseModel):
@@ -109,7 +113,7 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
         app.state.store.empty_bin()
         app.state.jobs = Jobs(app.state.store, worker)
         # The first look at each of these loads a big library; the first page should not wait for them.
-        for look in (claude.ready, lambda: voice.blocked("clone")):
+        for look in (claude.ready, lambda: voice.blocked("voxcpm")):
             threading.Thread(target=look, daemon=True).start()
         yield
         app.state.jobs.close()
@@ -147,19 +151,20 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
 
     @app.get("/api/state")
     def state() -> dict:
-        def engine(name: str) -> dict:
-            need = models.missing(voice.models_for(name))
+        def shown(name: str) -> dict:
+            need = models.missing(voice.files_for(name))
             return {
                 "id": name,
-                "languages": voice.ENGINES[name].languages,
+                "engines": voice.VOICES[name].engines,
+                "languages": voice.VOICES[name].languages,
                 "ready": not need,
                 "download": sum(models.MODELS[model].size for model in need),
-                "elsewhere": name == "clone" and bool(voice_url()),
+                "elsewhere": voice.elsewhere(name),
                 "blocked": voice.blocked(name),
             }
 
         return {
-            "engines": [engine(name) for name in voice.ENGINES],
+            "voices": [shown(name) for name in voice.VOICES],
             "translate": {"ready": claude.ready(), "model": translate_model(), "here": local_only},
             "sample": sample.there(),
             "jobs": jobs().shown(""),
@@ -186,7 +191,7 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
 
     @app.post("/api/setup")
     def setup(ask: SetupAsk) -> dict:
-        return jobs().add(Job("setup", engine=ask.engine)).news()
+        return jobs().add(Job("setup", engine=ask.voice)).news()
 
     @app.get("/api/projects")
     def projects() -> list[dict]:
@@ -198,17 +203,21 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
         request: Request,
         name: Annotated[str, Query(min_length=1, max_length=200)],
         targets: Annotated[list[Language], Query(min_length=1)],
+        spoken: Language = "vi",
         engine: EngineName = "clone",
+        speaker: SpeakerName = "hai-dang",
         consent: bool = False,
     ) -> dict:
         """The video itself is the body, so that a big file goes straight to the disk."""
         file = Path(name)
         if file.suffix.lower() not in VIDEO_ENDINGS:
             raise DubError("NOT_A_VIDEO", "not a kind of video known here")
-        if voice.ENGINES[engine].follows and not consent:
+        if engine in voice.FOLLOWS and not consent:
             raise DubError("NO_CONSENT", "the person who speaks has to agree to a voice that follows theirs")
+        if spoken in targets:
+            raise DubError("BAD_EDIT", "a video is not dubbed into its own language")
         source, languages = f"source{file.suffix.lower()}", list(dict.fromkeys(targets))
-        project = store().create(file.stem, source, languages, engine, consent)
+        project = store().create(file.stem, source, languages, engine, consent, spoken, speaker)
         try:
             with (store().folder(project["id"]) / project["source"]).open("wb") as out:
                 async for block in request.stream():

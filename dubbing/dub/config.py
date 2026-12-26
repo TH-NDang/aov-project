@@ -4,7 +4,16 @@ import os
 import shutil
 from pathlib import Path
 
-LANGUAGES = {"en": "English", "th": "Thai", "id": "Indonesian", "zh": "Traditional Chinese (Taiwan)"}
+LANGUAGES = {
+    "vi": "Vietnamese",
+    "en": "English",
+    "th": "Thai",
+    "id": "Indonesian",
+    "zh": "Traditional Chinese (Taiwan)",
+}
+"""What a video can be in, and what it can be dubbed into."""
+UNSPACED = ("th", "zh")
+"""Languages that write their words without spaces between them."""
 SAMPLE_RATE = 48_000
 KEY = "ANTHROPIC_API_KEY"
 

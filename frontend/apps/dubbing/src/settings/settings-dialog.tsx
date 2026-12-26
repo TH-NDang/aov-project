@@ -9,15 +9,10 @@ import { dubApi, dubKeys } from "@/api/dubbing-api"
 import { ApiError } from "@/lib/api"
 import { Panel } from "@/lib/panel"
 import { setTheme, useTheme, type Theme } from "@/lib/theme"
-import type { Engine, EngineId, Job } from "@/model/project"
+import type { Job, Voice } from "@/model/project"
 import { failure, jobFailure, modelName, size } from "@/model/words"
 import { OwnNames } from "./own-names"
-
-export const ENGINE_NAMES: Record<EngineId, [name: string, what: string]> = {
-  clone: ["Giống người nói", "Theo giọng và cảm xúc của từng câu gốc. Đủ bốn thứ tiếng, chạy chậm."],
-  near: ["Gần giống", "Phỏng theo giọng người nói. Chỉ tiếng Anh, chạy nhanh."],
-  light: ["Giọng có sẵn", "Một giọng đọc chung. Chỉ tiếng Anh và Indonesia, chạy nhanh."],
-}
+import { VOICE_NAMES } from "./voices"
 
 const THEMES: [Theme, string][] = [
   ["system", "Theo máy"],
@@ -37,7 +32,7 @@ export function SettingsDialog({ open, onClose, children }: SettingsProps) {
   return (
     <Panel title="Cài đặt" open={open} onClose={onClose}>
       {children}
-      <Engines />
+      <Voices />
       <Translation />
       <OwnNames />
       <section className="flex items-center justify-between gap-4">
@@ -54,7 +49,7 @@ export function SettingsDialog({ open, onClose, children }: SettingsProps) {
   )
 }
 
-function Engines() {
+function Voices() {
   const client = useQueryClient()
   const { data } = useQuery({
     queryKey: dubKeys.state,
@@ -66,12 +61,12 @@ function Engines() {
   const stop = useMutation({ mutationFn: dubApi.stopJob, onSettled: refresh })
   return (
     <section className="grid gap-4">
-      {data?.engines.map((engine) => (
-        <EngineRow
-          key={engine.id}
-          engine={engine}
-          job={data.jobs.find((job) => job.engine === engine.id)}
-          onFetch={() => fetchModel.mutate(engine.id)}
+      {data?.voices.map((voice) => (
+        <VoiceRow
+          key={voice.id}
+          voice={voice}
+          job={data.jobs.find((job) => job.engine === voice.id)}
+          onFetch={() => fetchModel.mutate(voice.id)}
           onStop={(job) => stop.mutate(job.id)}
         />
       ))}
@@ -79,10 +74,10 @@ function Engines() {
   )
 }
 
-type RowProps = { engine: Engine; job?: Job; onFetch: () => void; onStop: (job: Job) => void }
+type RowProps = { voice: Voice; job?: Job; onFetch: () => void; onStop: (job: Job) => void }
 
-function EngineRow({ engine, job, onFetch, onStop }: RowProps) {
-  const [name, what] = ENGINE_NAMES[engine.id]
+function VoiceRow({ voice, job, onFetch, onStop }: RowProps) {
+  const [name, what] = VOICE_NAMES[voice.id]
   const working = job && job.state !== "failed"
   return (
     <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2">
@@ -90,11 +85,11 @@ function EngineRow({ engine, job, onFetch, onStop }: RowProps) {
         <h3 className="text-sm font-medium">{name}</h3>
         <p className="text-sm text-muted-foreground">{what}</p>
       </div>
-      {engine.elsewhere ? (
+      {voice.elsewhere ? (
         <span className="text-sm text-muted-foreground">Máy khác tạo</span>
-      ) : engine.blocked ? (
+      ) : voice.blocked ? (
         <span className="text-sm text-muted-foreground">Windows chặn</span>
-      ) : engine.ready ? (
+      ) : voice.ready ? (
         <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <Check className="size-4" /> Đã có
         </span>
@@ -104,7 +99,7 @@ function EngineRow({ engine, job, onFetch, onStop }: RowProps) {
         </Button>
       ) : (
         <Button variant="outline" size="sm" onClick={onFetch}>
-          <Download /> Tải {size(engine.download)}
+          <Download /> Tải {size(voice.download)}
         </Button>
       )}
       {working && <Progress className="col-span-2 h-1" value={(100 * job.done) / (job.total || 1)} />}

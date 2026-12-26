@@ -215,6 +215,44 @@ def test_the_voice_of_a_video_can_change(client, video):
     assert (takes[0]["engine"], takes[-1]["engine"]) == ("light", "clone")
 
 
+def test_a_foreign_video_into_vietnamese(client, video):
+    asked = {"name": video.name, "spoken": "th", "targets": "vi", "engine": "light", "speaker": "truc-ly"}
+    refused = client.post("/api/projects", params={**asked, "targets": ["vi", "th"]}, content=b"")
+    assert refused.json()["code"] == "BAD_EDIT"
+    made = client.post("/api/projects", params=asked, content=video.read_bytes()).json()["id"]
+    project = settle(client, made)
+    assert [line["text"] for line in project["lines"]] == ["Th 0.", "Th 1.", "Th 2."]
+    dub = of(project, "vi", 0)
+    assert (dub["text"], dub["takes"][0]["speaker"]) == ("vi short", "truc-ly")
+
+    address = f"/api/projects/{made}"
+    change = {"kind": "project", "speaker": "minh-triet"}
+    assert client.patch(address, json={"edits": [change]}).json()["speaker"] == "minh-triet"
+    # The language it was said to be in turns out to be another one, and into that one it is not dubbed.
+    change = {"kind": "project", "spoken": "vi"}
+    assert client.patch(address, json={"edits": [change]}).json()["code"] == "BAD_EDIT"
+    changed = client.patch(address, json={"edits": [{**change, "targets": ["en"]}]}).json()
+    assert (changed["spoken"], changed["targets"]) == ("vi", ["en"])
+
+
+def test_a_project_from_before_there_were_other_languages(client, dubbed, tmp_path):
+    client.app.state.store._open.clear()
+    file = tmp_path / "home" / "projects" / dubbed["id"] / "project.json"
+    kept = json.loads(file.read_text(encoding="utf-8"))
+    file.write_text(json.dumps({key: kept[key] for key in kept if key not in ("spoken", "speaker")}))
+    again = client.get(f"/api/projects/{dubbed['id']}").json()
+    assert (again["spoken"], again["speaker"]) == ("vi", "hai-dang")
+
+
+def test_what_each_voice_is_for(client):
+    voices = {voice["id"]: voice for voice in client.get("/api/state").json()["voices"]}
+    assert voices["vieneu"]["engines"] == ["clone", "light"]
+    assert voices["vieneu"]["languages"] == ["vi"]
+    # Every language has a voice of its own but Thai and Chinese, and every one can follow the narrator.
+    for engine, spoken in (("clone", {"vi", "en", "th", "id", "zh"}), ("light", {"vi", "en", "id"})):
+        assert {lang for one in voices.values() if engine in one["engines"] for lang in one["languages"]} == spoken
+
+
 def test_removing_and_bringing_back(client, dubbed):
     client.delete(f"/api/projects/{dubbed['id']}")
     assert client.get(f"/api/projects/{dubbed['id']}").status_code == 404
@@ -225,7 +263,7 @@ def test_removing_and_bringing_back(client, dubbed):
 
 def test_who_may_use_it(client, dubbed, monkeypatch):
     assert client.get("/api/projects", headers={"Host": "evil.example"}).status_code == 403
-    assert client.post("/api/setup", json={"engine": "light"}, headers={"X-Dub": ""}).status_code == 200
+    assert client.post("/api/setup", json={"voice": "supertonic"}, headers={"X-Dub": ""}).status_code == 200
     del client.headers["X-Dub"]
     assert client.delete(f"/api/projects/{dubbed['id']}").json()["code"] == "WRONG_CALLER"
     client.headers["X-Dub"] = "test"

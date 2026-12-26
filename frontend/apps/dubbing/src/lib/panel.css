@@ -6,6 +6,16 @@
   gap: 12px;
 }
 
+@media (min-width: 900px) {
+  .dub-panel-foot {
+    position: sticky;
+    bottom: -24px;
+    margin-block: -12px -24px;
+    padding-block: 12px 24px;
+    background: var(--aov-popover);
+  }
+}
+
 @media (max-width: 899.98px) {
   .dub-panel-foot {
     flex-wrap: wrap;

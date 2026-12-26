@@ -10,7 +10,7 @@ import webbrowser
 from pathlib import Path
 
 from .config import LANGUAGES, DubError, home, password, read_env_files, tool
-from .voice import ENGINES
+from .voice import ENGINES, FOLLOWS, SPEAKERS
 
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 WEB = Path(__file__).parent / "web"
@@ -19,13 +19,15 @@ WEB = Path(__file__).parent / "web"
 def main() -> None:
     ask = argparse.ArgumentParser(prog="uv run -m dub", description=__doc__)
     ask.add_argument("video", nargs="?", type=Path, help="dub this file right here instead of opening the screen")
-    ask.add_argument("--to", nargs="+", choices=list(LANGUAGES), default=["en"], help="languages to dub into")
+    ask.add_argument("--from", dest="spoken", choices=list(LANGUAGES), default="vi", help="what is spoken in it")
+    ask.add_argument("--to", nargs="+", choices=list(LANGUAGES), help="languages to dub into")
     ask.add_argument(
         "--voice",
-        choices=list(ENGINES),
+        choices=ENGINES,
         default="clone",
         help="follow the narrator, follow them roughly with a small voice (English only), or a voice of its own",
     )
+    ask.add_argument("--speaker", choices=SPEAKERS, default=SPEAKERS[0], help="which voice of its own, in Vietnamese")
     ask.add_argument("--consent", action="store_true", help="the narrator agreed to a voice that follows theirs")
     ask.add_argument("--host", default="127.0.0.1")
     ask.add_argument("--port", type=int, default=8790)
@@ -36,11 +38,14 @@ def main() -> None:
         for name in ("ffmpeg", "ffprobe"):
             tool(name)
         if asked.video:
-            if ENGINES[asked.voice].follows and not asked.consent:
+            languages = asked.to or ["en" if asked.spoken == "vi" else "vi"]
+            if asked.spoken in languages:
+                sys.exit("A video is not dubbed into its own language: change --from or --to.")
+            if asked.voice in FOLLOWS and not asked.consent:
                 sys.exit(
                     "Add --consent once the narrator has agreed to a voice that follows theirs, or use --voice light."
                 )
-            dub_file(asked.video, asked.to, asked.voice)
+            dub_file(asked.video, asked.spoken, languages, asked.voice, asked.speaker)
         else:
             serve(asked.host, asked.port, not asked.no_open)
     except DubError as error:
@@ -75,7 +80,7 @@ def build_screen() -> None:
     subprocess.run([pnpm, "--filter", "@aov/dubbing", "build"], cwd=FRONTEND, check=True)
 
 
-def dub_file(video: Path, languages: list[str], engine: str) -> None:
+def dub_file(video: Path, spoken: str, languages: list[str], engine: str, speaker: str) -> None:
     from .jobs import Job, Jobs
     from .store import Store
 
@@ -83,9 +88,10 @@ def dub_file(video: Path, languages: list[str], engine: str) -> None:
         sys.exit(f"No such file: {video}")
     store = Store()
     jobs = Jobs(store)
-    project = store.create(video.stem, f"source{video.suffix.lower()}", languages, engine, True)["id"]
+    source = f"source{video.suffix.lower()}"
+    project = store.create(video.stem, source, languages, engine, True, spoken, speaker)["id"]
     folder = store.folder(project)
-    shutil.copyfile(video, folder / f"source{video.suffix.lower()}")
+    shutil.copyfile(video, folder / source)
 
     def do(job: Job) -> None:
         jobs.add(job)

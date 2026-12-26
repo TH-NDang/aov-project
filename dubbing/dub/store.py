@@ -11,7 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from .config import DubError, projects_dir
-from .voice import ENGINES
+from .voice import FOLLOWS, SPEAKERS
 
 ID = re.compile(r"[0-9a-f]{12}")
 
@@ -35,7 +35,12 @@ class Store:
                 path = self.folder(project) / "project.json"
                 if not path.exists():
                     raise DubError("NOT_FOUND", "no such project")
-                self._open[project] = json.loads(path.read_text(encoding="utf-8"))
+                # Videos from before other languages could be spoken in them say nothing about it.
+                self._open[project] = {
+                    "spoken": "vi",
+                    "speaker": SPEAKERS[0],
+                    **json.loads(path.read_text(encoding="utf-8")),
+                }
             return self._open[project]
 
     def snapshot(self, project: str) -> dict:
@@ -48,7 +53,16 @@ class Store:
             found = [path.parent.name for path in projects_dir().glob("*/project.json")]
             return sorted((summary(self.get(p)) for p in found if ID.fullmatch(p)), key=lambda p: -p["updated"])
 
-    def create(self, name: str, source: str, targets: list[str], engine: str, consent: bool = False) -> dict:
+    def create(
+        self,
+        name: str,
+        source: str,
+        targets: list[str],
+        engine: str,
+        consent: bool = False,
+        spoken: str = "vi",
+        speaker: str = SPEAKERS[0],
+    ) -> dict:
         now = time.time()
         project = {
             "id": uuid.uuid4().hex[:12],
@@ -63,7 +77,9 @@ class Store:
             "height": 9,
             "peaks": "",
             "bed": 1.0,
+            "spoken": spoken,
             "engine": engine,
+            "speaker": speaker,
             "consent": now if consent else None,
             "targets": targets,
             "lines": [],
@@ -165,8 +181,8 @@ def apply_news(project: dict, news: dict) -> None:
                 if not line:  # taken away while it was being translated
                     continue
                 # Words the recogniser heard are corrected; words a person typed are left as they are.
-                if line["heard"] and answer["vietnamese"].strip():
-                    line.update(text=answer["vietnamese"].strip(), heard=False)
+                if line["heard"] and answer["said"].strip():
+                    line.update(text=answer["said"].strip(), heard=False)
                     line["unsure"] = [words for words in line.get("unsure", []) if words in line["text"]]
                 dub = dubs.setdefault(line["id"], {})
                 dub.update(text=answer["text"], other=answer["short"], mood=answer["mood"], of=line["text"])
@@ -202,9 +218,12 @@ def apply_edit(project: dict, edit: dict) -> None:
         case "project":
             if given.get("consent") and not project["consent"]:
                 project["consent"] = time.time()
-            if "engine" in given and ENGINES[edit["engine"]].follows and not project["consent"]:
+            if given.get("engine") in FOLLOWS and not project["consent"]:
                 raise DubError("NO_CONSENT", "the person who speaks has to agree to a voice that follows theirs")
-            project.update({key: given[key] for key in ("name", "bed", "targets", "engine") if key in given})
+            whole = ("name", "bed", "spoken", "targets", "engine", "speaker")
+            project.update({key: given[key] for key in whole if key in given})
+            if project["spoken"] in project["targets"]:
+                raise DubError("BAD_EDIT", "a video is not dubbed into its own language")
             if "bed" in given:
                 outdate(project)
 

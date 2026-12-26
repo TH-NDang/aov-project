@@ -11,6 +11,8 @@ import soundfile as sf
 from .config import SAMPLE_RATE, DubError, tool
 
 PEAKS_PER_SECOND = 50
+TRACK_LANGUAGES = {"vi": "vie", "en": "eng", "th": "tha", "id": "ind", "zh": "zho"}
+"""MP4 only takes the names of three letters."""
 
 
 def run(*args: object, feed: bytes | None = None) -> bytes:
@@ -193,7 +195,7 @@ def with_sound(source: Path, sound: Path, language: str, target: Path) -> None:
         "-c",
         "copy",
         "-metadata:s:a:0",
-        f"language={language}",
+        f"language={TRACK_LANGUAGES[language]}",
         "-movflags",
         "+faststart",
         target,

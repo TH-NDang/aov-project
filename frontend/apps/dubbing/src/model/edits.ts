@@ -1,10 +1,29 @@
 // Every change a person makes, as the API takes it, with the change that takes it back.
-import { dubOf, LANGS, type Dub, type EngineId, type Lang, type Line, type Mood, type Project } from "./project"
+import {
+  dubOf,
+  LANGS,
+  type Dub,
+  type EngineId,
+  type Lang,
+  type Line,
+  type Mood,
+  type Project,
+  type SpeakerId,
+} from "./project"
 
 export type Edit =
   | { kind: "lines"; lines: Line[] }
   | { kind: "dub"; lang: Lang; line: string; text?: string; other?: string; mood?: Mood; take?: string }
-  | { kind: "project"; name?: string; bed?: number; targets?: Lang[]; engine?: EngineId; consent?: true }
+  | {
+      kind: "project"
+      name?: string
+      bed?: number
+      spoken?: Lang
+      targets?: Lang[]
+      engine?: EngineId
+      speaker?: SpeakerId
+      consent?: true
+    }
 
 /** `key` joins a run of small changes of one thing, such as dragging a slider, into one step back. */
 export type Step = { forth: Edit[]; back: Edit[]; key?: string }

@@ -1,7 +1,8 @@
 # Lồng tiếng video
 
-Chương trình lấy lời trong một video tiếng Việt, dịch, tạo giọng mới bằng tiếng Anh, Thái, Indonesia hoặc Trung (Đài Loan), rồi
-xuất ra đường tiếng cho YouTube, video đã lồng tiếng và phụ đề. Tất cả chạy trên máy của mình, trừ bước dịch gọi Claude.
+Chương trình lấy lời trong một video, dịch, tạo giọng mới bằng tiếng khác, rồi xuất ra đường tiếng cho YouTube, video đã lồng tiếng và
+phụ đề. Video gốc nói tiếng Việt, Anh, Thái, Indonesia hoặc Trung (Đài Loan), và lồng được sang bốn tiếng còn lại. Tất cả chạy trên máy
+của mình, trừ bước dịch gọi Claude.
 
 Vì sao làm như vậy: [ADR-088](../backend/docs/adr/ADR-088-trinh-long-tieng-video.md).
 
@@ -38,13 +39,26 @@ Bước nào hỏng hoặc bị dừng thì bấm **Thử lại**, chương trì
 uv run -m dub video.mp4 --to en th --consent       # giọng giống người nói
 uv run -m dub video.mp4 --to en --voice near --consent   # gần giống người nói, tiếng Anh, nhanh
 uv run -m dub video.mp4 --to en --voice light      # giọng có sẵn, nhanh
+uv run -m dub video.mp4 --from th --to vi --voice light --speaker minh-triet   # video tiếng Thái sang tiếng Việt
 ```
 
 Tệp xuất nằm cạnh video: `video.en.mp4`, `video.en.m4a`, `video.en.srt`. Thêm `--consent` nghĩa là chủ giọng đã đồng ý.
 
+## Video tiếng nước ngoài
+
+Khi thêm video, chọn **Tiếng trong video**, chương trình tự đặt đích là tiếng Việt và giọng có sẵn. Chọn nhầm tiếng thì mở video, vào
+**Cài đặt > Lời video này > Ghi lại** và chọn lại.
+
+Lời tiếng Anh, Thái, Indonesia và Trung do Qwen3-ASR 0.6B ghi (tải 987 MB lần đầu, cần khoảng 1,8 GB bộ nhớ trống). Bộ này không cho
+biết từng từ nói lúc nào, nên giờ của mỗi câu được ước theo độ dài chữ và chỗ nghỉ: thử bốn video mẫu lệch dưới nửa giây, trừ vài
+câu. Câu nào lệch thì kéo trên dải thời gian.
+
+Bản dịch tiếng Việt viết số và tên tắt như phụ đề ("AIC 2026", "chiêu 3-2", "40%"); giọng tự đọc ra lời. Muốn đọc khác thì viết hẳn
+bằng chữ. Cách đọc nằm ở `dub/vietnamese.py`.
+
 ## Ghi lời: tên và số
 
-Máy nghe kèm một danh sách khoảng 430 tên (tướng, trang bị, phép bổ trợ, phù hiệu, đội tuyển, giải đấu, từ trong trận) ở
+Với video tiếng Việt, máy nghe kèm một danh sách khoảng 430 tên (tướng, trang bị, phép bổ trợ, phù hiệu, đội tuyển, giải đấu, từ trong trận) ở
 `dub/names.json`, nghe thêm một lượt không có danh sách để không đoán ra tên không ai nói, rồi Claude so hai lượt và sửa lại tên, số,
 tiếng lóng theo cả đoạn. Chỗ Claude phải đoán hiện **Chưa chắc** dưới câu: bấm
 **Nghe** để nghe lại tiếng gốc, sửa chữ hoặc bấm **Đúng rồi**.
@@ -55,17 +69,18 @@ tiếng lóng theo cả đoạn. Chỗ Claude phải đoán hiện **Chưa chắ
 - Có tướng, đội hay đội hình mới thì sửa `dub/names.json`. `vi` là cách viết, `also` là cách gọi khác, `en`/`th`/`id`/`zh` là tên ở
   nước đó, `players` là tuyển thủ (chỉ gửi cho Claude, không đưa vào bộ nghe vì nhiều tên trùng từ thường).
 
-## Ba loại giọng
+## Các giọng
 
-| | Giống người nói | Gần giống | Giọng có sẵn |
-|---|---|---|---|
-| Tiếng | Anh, Thái, Indonesia, Trung | Anh | Anh, Indonesia |
-| Bộ tạo giọng | VoxCPM2, 2,8 GB | Pocket TTS, 98 MB | Supertonic, 129 MB |
-| Cần | Khoảng 4 GB bộ nhớ trống | Dưới 1 GB | Dưới 1 GB |
-| Một giây giọng mất | Khoảng 5 giây (bộ xử lý 4 nhân) | Dưới 1 giây | Dưới 1 giây |
+| | Tiếng | Bộ tạo giọng | Bộ nhớ trống | Một giây giọng mất |
+|---|---|---|---|---|
+| Giống người nói | Việt | VieNeu v3 Turbo, 624 MB | Khoảng 1,2 GB | Dưới 1 giây |
+| Giống người nói | Anh, Thái, Indonesia, Trung | VoxCPM2, 2,8 GB | Khoảng 4 GB | Khoảng 5 giây (bộ xử lý 4 nhân) |
+| Gần giống | Anh | Pocket TTS, 98 MB | Dưới 1 GB | Dưới 1 giây |
+| Giọng có sẵn | Việt: sáu giọng nam nữ ba miền | VieNeu v3 Turbo, chung với trên | Khoảng 1,2 GB | Dưới 1 giây |
+| Giọng có sẵn | Anh, Indonesia | Supertonic, 129 MB | Dưới 1 GB | Dưới 1 giây |
 
-**Giống người nói** chạy bằng thư viện CrispASR chưa có chữ ký, nên Windows bật Smart App Control chặn nó; chương trình tự nhận ra và
-ghi **Windows chặn**. Đừng tắt lớp bảo vệ đó: dùng hai giọng kia, hoặc để máy khác tạo giọng bằng `DUB_VOICE_URL`.
+**Giống người nói** ở bốn tiếng nước ngoài chạy bằng thư viện CrispASR chưa có chữ ký, nên Windows bật Smart App Control chặn nó; chương trình tự nhận ra và
+ghi **Windows chặn**. Đừng tắt lớp bảo vệ đó: dùng giọng khác, hoặc để máy khác tạo giọng bằng `DUB_VOICE_URL`.
 
 Đổi giọng của một video đã thêm: mở video, vào **Cài đặt**, chọn ở dòng **Giọng video này**. Câu nói bằng giọng khác hiện
 **Giọng cũ** và được tạo lại khi bấm **Tạo giọng**.
@@ -108,8 +123,9 @@ docker run -d --name dubbing -p 127.0.0.1:8790:8790 -v dubbing-data:/data \
 
 - Chỉ làm giọng giống một người khi người đó đồng ý. Chương trình hỏi trước khi bắt đầu và không bỏ qua được.
 - Dùng tệp gốc do kênh gửi, không tải video từ YouTube.
-- Khi đăng, bật nhãn nội dung do AI tạo. Giọng **Giống người nói** có dấu AI không nghe thấy; đừng gỡ. Hai giọng kia không có dấu
-  đó.
+- Khi đăng, bật nhãn nội dung do AI tạo. Giọng **Giống người nói** ở bốn tiếng nước ngoài có dấu AI không nghe thấy; đừng gỡ.
+  Các giọng khác, cả giọng Việt, không có dấu đó.
+- Lồng tiếng Việt cho video của kênh nước ngoài cũng cần kênh đó cho phép dịch và đăng lại, dù dùng giọng có sẵn.
 
 ## Bên trong
 
@@ -124,7 +140,9 @@ dub/
 ├── listen.py     Tìm chỗ nói, ghi lời
 ├── translate.py  Chia câu và dịch bằng Claude
 ├── names.py      Tên trong game và tên riêng (`names.json`, `~/.dub/names.txt`)
-├── voice.py      Ba bộ tạo giọng
+├── voice.py      Các bộ tạo giọng
+├── vieneu.py     Giọng tiếng Việt, chạy thẳng trên ONNX Runtime (sáu giọng có sẵn ở `speakers.npz`)
+├── vietnamese.py Cách đọc số, tên tắt và âm của từng từ
 ├── fit.py        Khớp giọng với chỗ trống
 ├── media.py      FFmpeg
 ├── store.py      Mỗi video một thư mục với `project.json`
@@ -140,7 +158,7 @@ uv run ruff check .
 uv run ruff format .
 ```
 
-Giấy phép: VoxCPM2 Apache 2.0, Silero VAD và CrispASR MIT, Pocket TTS CC BY 4.0 (ghi nguồn Kyutai), Supertonic OpenRAIL-M (có điều
+Giấy phép: VoxCPM2, VieNeu-TTS (cả sáu giọng có sẵn), MOSS Audio Tokenizer, SEA-G2P và Qwen3-ASR Apache 2.0, Silero VAD và CrispASR MIT, Pocket TTS CC BY 4.0 (ghi nguồn Kyutai), Supertonic OpenRAIL-M (có điều
 khoản sử dụng).
 
 **Bộ ghi lời Zipformer-30M là CC BY-NC-ND 4.0, không cho dùng thương mại.** Dùng thử cho mình thì được; trước khi làm video có thu

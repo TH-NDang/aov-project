@@ -152,7 +152,7 @@ function PhoneLine({ line }: { line: Line }) {
         <LineText
           className="dub-row-original"
           field="original"
-          lang="vi"
+          lang={LANG_TAGS[project.spoken]}
           label="Lời gốc"
           placeholder="Lời gốc"
           value={line.text}

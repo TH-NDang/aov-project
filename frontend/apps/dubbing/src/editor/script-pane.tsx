@@ -82,7 +82,7 @@ function ScriptRow({ line, index }: { line: Line; index: number }) {
         <LineText
           className="dub-row-original"
           field="original"
-          lang="vi"
+          lang={LANG_TAGS[project.spoken]}
           label={`Lời gốc câu ${index + 1}`}
           placeholder="Lời gốc"
           value={line.text}

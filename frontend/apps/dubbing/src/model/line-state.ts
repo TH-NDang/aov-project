@@ -1,5 +1,5 @@
 import { EASY, LIMIT, slot } from "./fit"
-import { dubOf, takeOf, type Job, type Lang, type Project } from "./project"
+import { dubOf, hasSpeakers, takeOf, type Job, type Lang, type Project } from "./project"
 
 export type LineState =
   | { kind: "making" }
@@ -32,7 +32,9 @@ export function lineState(project: Project, lang: Lang, index: number, jobs: Job
   if (dub.of !== line.text) return { kind: "outdated" }
   const take = takeOf(dub)
   if (!take) return { kind: "silent" }
-  if (take.text !== dub.text || take.mood !== dub.mood || take.engine !== project.engine) return { kind: "changed" }
+  const sameVoice =
+    take.engine === project.engine && (!hasSpeakers(take.engine, [lang]) || take.speaker === project.speaker)
+  if (take.text !== dub.text || take.mood !== dub.mood || !sameVoice) return { kind: "changed" }
   const room = slot(project.lines, index, project.duration)
   const ratio = take.duration / room
   if (ratio > LIMIT) return { kind: "over", seconds: Math.round((take.duration / LIMIT - room) * 10) / 10 }

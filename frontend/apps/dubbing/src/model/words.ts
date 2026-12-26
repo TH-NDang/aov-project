@@ -9,7 +9,7 @@ const FAILURES: Record<string, string> = {
   NO_KEY: "Chưa có khóa Claude nên chưa dịch được.",
   WRONG_KEY: "Khóa này không dùng được. Kiểm tra lại khóa.",
   NO_CONSENT: "Cần chủ giọng đồng ý trước khi làm giọng giống họ.",
-  NO_VOICE: "Giọng có sẵn chưa nói được tiếng này. Đổi giọng trong Cài đặt.",
+  NO_VOICE: "Giọng này chưa nói được tiếng đó. Đổi giọng trong Cài đặt.",
   NOTHING_SAID: "Chưa câu nào có giọng.",
   BLOCKED: "Windows chặn giọng này. Đổi sang giọng khác trong Cài đặt.",
   NO_MEMORY: "Máy hết bộ nhớ. Đóng bớt chương trình rồi thử lại.",

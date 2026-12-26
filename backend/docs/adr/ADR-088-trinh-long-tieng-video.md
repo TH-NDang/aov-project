@@ -45,6 +45,14 @@ Hai điều kiện ràng buộc:
 12. **Giọng thứ ba "Gần giống"** (Pocket TTS, chỉ tiếng Anh) chạy trên sherpa-onnx. Windows bật Smart App Control chặn thư viện chưa ký
     của giọng giống người nói; tắt lớp bảo vệ đó không phải là cách, nên chương trình báo giọng nào bị chặn và có giọng thay thế.
     (Bổ sung 26/12/2026.)
+13. **Video gốc nói được năm thứ tiếng, và tiếng Việt là một đích.** Mỗi video ghi tiếng gốc của nó; video cũ coi là tiếng Việt. Lời
+    tiếng nước ngoài do Qwen3-ASR ghi, có dấu câu nhưng không có giờ từng từ, nên giờ được ước theo độ dài chữ rồi khớp vào chỗ nghỉ.
+    Tên trong game tra được cả hai chiều. Video nước ngoài mặc định dùng giọng có sẵn, vì ít khi đã hỏi ý người nói.
+    (Bổ sung 27/12/2026.)
+14. **Giọng Việt là VieNeu v3 Turbo, chạy bằng mã của mình trên ONNX Runtime.** Gói gốc kéo theo hai thư viện chưa ký mà Windows chặn
+    (`sea_g2p`, `kaldi_native_fbank`). Hai phần đó được viết lại bằng Python theo mã nguồn mở của chúng, không chạy hay lách tệp bị chặn:
+    âm của từng từ ra đúng như bản gốc trên 472 dòng thử, phần phổ âm lệch không quá 0,0006. Trọng số để nguyên trong tệp nên bộ nhớ riêng
+    còn khoảng 300 MB thay vì 1.150 MB, đổi lại chậm hơn khoảng một phần sáu. (Bổ sung 27/12/2026.)
 
 ## Phương án đã cân nhắc
 
@@ -55,6 +63,10 @@ Hai điều kiện ràng buộc:
 - **Bộ ghi lời khác** (thử 25 câu có tên và số, 26/12/2026): Zipformer-30M kèm danh sách tên sai 23% số từ và đúng 40/61 tên; không
   kèm danh sách 30% và 21/61. Zipformer Apache 2.0 kèm danh sách 30% và 29/61. Qwen3-ASR 0.6B 41% và Parakeet tiếng Việt 32%, đều nặng
   hơn nhiều.
+- **Bộ ghi lời cho tiếng nước ngoài** (7 đoạn FLEURS mỗi tiếng, 26/12/2026). Qwen3-ASR 0.6B sai 9,7% chữ tiếng Thái, 12,6% từ tiếng
+  Indonesia, 10,2% chữ tiếng Trung, 3,7% từ tiếng Anh. Whisper turbo sai 14,4%, 9,4% và 10,5% ở ba tiếng đầu, chậm hơn và cần tới 2,9 GB.
+  Nemotron 3.5 nhanh nhưng tiếng Thái và Indonesia không dùng được.
+- **Supertonic 3 cho tiếng Việt.** Chậm và khó nghe ra lời.
 - **Tính năng tự lồng tiếng của YouTube.** Miễn phí nhưng tiếng Việt chỉ sang được tiếng Anh, và không sửa được từng câu.
 
 ## Đánh đổi
@@ -73,4 +85,5 @@ Hai điều kiện ràng buộc:
 - `dubbing/tests`: chương trình thật với bộ xử lý giả (tạo, sửa, dừng, hoàn tác, xuất, chặn trang lạ, mật khẩu), khớp thời gian, chia
   câu và dịch với máy chủ giả, tải tiếp khi đứt. Chạy trên Linux và Windows ở `dubbing.yml`, cùng bước dựng ảnh Docker.
 - `frontend/apps/dubbing/tests`: sửa và hoàn tác, trạng thái từng câu, chữ hiển thị.
-- Đã chạy thật trọn một video 45 giây bằng cả ba loại giọng trên bộ xử lý. Chưa chạy trên card, và chưa có người bản ngữ nghe.
+- Đã chạy thật trọn một video 45 giây bằng cả ba loại giọng trên bộ xử lý, và một video tiếng Thái sang tiếng Việt. Chưa chạy trên card, và
+  chưa có người bản ngữ nghe.

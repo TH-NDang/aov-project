@@ -12,6 +12,8 @@ dependencies = [
   "onnxruntime>=1.24,<2",
   "sherpa-onnx>=1.12",
   "soundfile>=0.13",
+  # 1.0 is another library with another way of asking.
+  "tokenizers>=0.22,<1",
   "uvicorn>=0.58,<1",
 ]
 

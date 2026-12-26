@@ -34,6 +34,17 @@ test("a voice the video no longer uses is an old one", () => {
   assert.equal(lineState(project({ engine: "light" }), "en", 0, []).kind, "changed")
 })
 
+test("another ready voice of Vietnamese makes the old ones out of date, and only those", () => {
+  const says = (lang: "vi" | "en") => {
+    const said = { ...take("t1", "một"), engine: "light" as const, speaker: "truc-ly" as const }
+    const dub = { text: "một", mood: "clear" as const, of: "một hai ba bốn", take: "t1", takes: [said] }
+    return project({ engine: "light", targets: [lang], dubs: { [lang]: { a: dub } } })
+  }
+  assert.equal(lineState(says("vi"), "vi", 0, []).kind, "changed")
+  assert.equal(lineState({ ...says("vi"), speaker: "truc-ly" }, "vi", 0, []).kind, "ready")
+  assert.equal(lineState(says("en"), "en", 0, []).kind, "ready")
+})
+
 test("a voice a little too long tells how much faster it is played", () => {
   assert.deepEqual(first({ takes: [take("t1", "one two", 3.456)] }), { kind: "fast", percent: 20 })
 })

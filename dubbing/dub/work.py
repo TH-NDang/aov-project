@@ -44,7 +44,7 @@ class Work:
             models.fetch(names, self._step("download"))
 
     def setup(self, task: dict) -> None:
-        self._have(voice.models_for(task["engine"]))
+        self._have(voice.files_for(task["engine"]))
 
     def prepare(self, task: dict) -> None:
         """Opens the video, takes the voice out of its sound and writes down what is said. A step whose file is there
@@ -65,7 +65,9 @@ class Work:
             play=source.name if info["playable"] else "play.mp4",
         )
 
-        self._have(["separate", "speech", "words-vi"])
+        spoken = task["project"]["spoken"]
+        hears = ["words-vi"] if spoken == "vi" else models.parts_of(models.WORDS_ABROAD)
+        self._have(["separate", "speech", *hears])
         said, bed, whole = folder / "voice.wav", folder / "bed.wav", folder / "whole.wav"
         # The whole sound is there only while it is being split.
         if whole.exists() or not (said.exists() and bed.exists()):
@@ -80,21 +82,23 @@ class Work:
             heard.unlink(missing_ok=True)
         once(
             heard,
-            lambda file: file.write_text(json.dumps(listen.words(said, self._step("listen"))), encoding="utf-8"),
+            lambda file: file.write_text(
+                json.dumps(listen.words(said, spoken, self._step("listen"))), encoding="utf-8"
+            ),
         )
-        self.emit("change", op="lines", **self._script(json.loads(heard.read_text(encoding="utf-8"))))
+        self.emit("change", op="lines", **self._script(json.loads(heard.read_text(encoding="utf-8")), spoken))
 
-    def _script(self, heard: listen.Heard) -> dict:
+    def _script(self, heard: listen.Heard, spoken: str) -> dict:
         """The lines of the narrator: whole sentences when Claude can be asked, cut at the pauses otherwise."""
         if claude.ready():
             try:
                 words = [word for line in heard["lines"] for word in line]
-                lines = translate.sentences(words, self._step("sentences"), heard["otherwise"])
+                lines = translate.sentences(words, spoken, self._step("sentences"), heard["otherwise"])
                 return {"lines": lines, "heard": False}
             except DubError as error:
                 # Not worth stopping for: what is wrong is told when the lines are translated.
                 print(f"lines are cut at the pauses: {error.code} {error.detail}", file=sys.stderr)
-        return {"lines": [listen.as_line(line) for line in heard["lines"]], "heard": True}
+        return {"lines": [listen.as_line(line, spoken) for line in heard["lines"]], "heard": True}
 
     def translate(self, task: dict) -> None:
         progress = self._step("translate")
@@ -105,14 +109,12 @@ class Work:
 
         project, lang = task["project"], task["lang"]
         before = {line: dub.get("text", "") for line, dub in project["dubs"].get(lang, {}).items()}
-        translate.translate(project["lines"], lang, set(task["lines"]), done, before)
+        translate.translate(project["lines"], project["spoken"], lang, set(task["lines"]), done, before)
 
     def speak(self, task: dict) -> None:
         """Says each line in the time it has: another try, then the shorter of its texts, then a little faster."""
         folder, project, lang, engine = Path(task["folder"]), task["project"], task["lang"], task["engine"]
-        if lang not in voice.ENGINES[engine].languages:
-            raise DubError("NO_VOICE", f"{engine} does not speak {lang}")
-        self._have(voice.models_for(engine))
+        self._have(voice.files_for(voice.voice_for(engine, lang)))
         progress = self._step("speak")
         lines, dubs = project["lines"], project["dubs"].get(lang, {})
         wanted = [
@@ -127,7 +129,7 @@ class Work:
                 # Always told, unlike other steps: the screen marks the line that is being made.
                 self.emit("progress", stage="speak", done=count, total=len(wanted), line=line["id"])
                 original = None
-                if voice.ENGINES[engine].follows:
+                if engine in voice.FOLLOWS:
                     original = Path(aside) / f"{line['id']}.wav"
                     listen.reference(folder / "voice.wav", line["start"], line["end"], original)
                 room = fit.slot(lines, index, project["duration"])
@@ -142,13 +144,16 @@ class Work:
             text = dub.get(version) or ""
             if not text or (version == "other" and len(text) >= len(dub["text"])):
                 continue
-            sound, rate = self.voices.say(task["engine"], text, task["lang"], mood, original, 21 + already + seed)
+            speaker = task["project"]["speaker"]
+            ask = voice.Ask(text, task["lang"], mood, 21 + already + seed, original, speaker)
+            sound, rate = self.voices.say(task["engine"], ask)
             sound = media.tidy_take(sound, rate)
             take = {
                 "id": uuid.uuid4().hex[:12],
                 "text": text,
                 "engine": task["engine"],
                 "mood": mood,
+                "speaker": speaker,
                 "duration": round(len(sound) / SAMPLE_RATE, 3),
                 "peaks": media.peaks(sound, SAMPLE_RATE),
             }
@@ -203,9 +208,11 @@ class Work:
 
     def voice(self, task: dict) -> None:
         """One line for another machine that has no graphics card."""
-        self._have(voice.models_for("clone"))
+        self._have(voice.files_for(voice.voice_for("clone", task["lang"])))
         reference = Path(task["reference"]) if task.get("reference") else None
-        sound, rate = self.voices.say("clone", task["text"], task["lang"], task["mood"], reference, task["seed"])
+        sound, rate = self.voices.say(
+            "clone", voice.Ask(task["text"], task["lang"], task["mood"], task["seed"], reference)
+        )
         sf.write(task["target"], sound, rate, subtype="PCM_16")
 
 
