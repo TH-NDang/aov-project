@@ -45,7 +45,8 @@ Tệp xuất nằm cạnh video: `video.en.mp4`, `video.en.m4a`, `video.en.srt`.
 ## Ghi lời: tên và số
 
 Máy nghe kèm một danh sách khoảng 430 tên (tướng, trang bị, phép bổ trợ, phù hiệu, đội tuyển, giải đấu, từ trong trận) ở
-`dub/names.json`, rồi Claude sửa lại tên, số và tiếng lóng theo cả đoạn. Chỗ Claude phải đoán hiện **Chưa chắc** dưới câu: bấm
+`dub/names.json`, nghe thêm một lượt không có danh sách để không đoán ra tên không ai nói, rồi Claude so hai lượt và sửa lại tên, số,
+tiếng lóng theo cả đoạn. Chỗ Claude phải đoán hiện **Chưa chắc** dưới câu: bấm
 **Nghe** để nghe lại tiếng gốc, sửa chữ hoặc bấm **Đúng rồi**.
 
 - Tên chưa có trong danh sách: thêm ở **Cài đặt > Tên riêng**, mỗi dòng một tên, sau dấu hai chấm là chữ máy hay ghi nhầm

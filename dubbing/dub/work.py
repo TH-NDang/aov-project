@@ -75,7 +75,7 @@ class Work:
         once(folder / "bed.m4a", lambda file: media.bed_copy(bed, file))
         self.emit("change", op="outline", peaks=media.peaks(media.samples(said), 16_000))
         # Asked to write it down anew: the names it listens for may have changed since.
-        heard = folder / "words.json"
+        heard = folder / "heard.json"
         if task["again"]:
             heard.unlink(missing_ok=True)
         once(
@@ -84,16 +84,17 @@ class Work:
         )
         self.emit("change", op="lines", **self._script(json.loads(heard.read_text(encoding="utf-8"))))
 
-    def _script(self, found: list[list[translate.Word]]) -> dict:
+    def _script(self, heard: listen.Heard) -> dict:
         """The lines of the narrator: whole sentences when Claude can be asked, cut at the pauses otherwise."""
         if claude.ready():
             try:
-                words = [word for line in found for word in line]
-                return {"lines": translate.sentences(words, self._step("sentences")), "heard": False}
+                words = [word for line in heard["lines"] for word in line]
+                lines = translate.sentences(words, self._step("sentences"), heard["otherwise"])
+                return {"lines": lines, "heard": False}
             except DubError as error:
                 # Not worth stopping for: what is wrong is told when the lines are translated.
                 print(f"lines are cut at the pauses: {error.code} {error.detail}", file=sys.stderr)
-        return {"lines": [listen.as_line(line) for line in found], "heard": True}
+        return {"lines": [listen.as_line(line) for line in heard["lines"]], "heard": True}
 
     def translate(self, task: dict) -> None:
         progress = self._step("translate")

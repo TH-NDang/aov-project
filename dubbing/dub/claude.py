@@ -1,6 +1,7 @@
 """Asking Claude for an answer of a fixed shape, with its failures as codes the screen explains."""
 
-from typing import TypeVar
+from collections.abc import Callable
+from typing import Literal, TypeVar
 
 from pydantic import BaseModel
 
@@ -40,13 +41,21 @@ def check_key(key: str) -> None:
         raise DubError("TRANSLATE_FAILED", str(error)) from error
 
 
-def ask(rules: str, question: str, shape: type[Shape]) -> Shape:
+def ask(
+    rules: str,
+    question: str,
+    shape: type[Shape],
+    effort: Literal["medium", "high"] = "medium",
+    written: Callable[[str], None] | None = None,
+) -> Shape:
+    """`written` is told the answer as far as it has come."""
     import anthropic
 
     try:
-        reply = anthropic.Anthropic().beta.messages.parse(
+        with anthropic.Anthropic().beta.messages.stream(
             model=translate_model(),
-            max_tokens=16_000,
+            max_tokens=48_000,
+            output_config={"effort": effort},
             # The rules carry every name of the game; a video asks them several times, and pays for them once.
             system=[{"type": "text", "text": rules, "cache_control": {"type": "ephemeral"}}],
             messages=[{"role": "user", "content": question}],
@@ -54,7 +63,11 @@ def ask(rules: str, question: str, shape: type[Shape]) -> Shape:
             # A request the model declines is answered by another one instead of stopping the work.
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
-        )
+        ) as coming:
+            for event in coming:
+                if event.type == "text" and written:
+                    written(event.snapshot)
+            reply = coming.get_final_message()
     except anthropic.AuthenticationError as error:
         raise DubError("NO_KEY", str(error)) from error
     except anthropic.RateLimitError as error:

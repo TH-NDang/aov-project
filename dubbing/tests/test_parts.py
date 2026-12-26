@@ -129,20 +129,38 @@ def claude_says(server, monkeypatch):
         def answer(request):
             body = json.loads(request.rfile.read(int(request.headers["Content-Length"])))
             asked.append(body)
-            reply = {
+            text = json.dumps(say(body["messages"][0]["content"]))
+            message = {
                 "id": "msg_1",
                 "type": "message",
                 "role": "assistant",
                 "model": body["model"],
-                "content": [{"type": "text", "text": json.dumps(say(body["messages"][0]["content"]))}],
-                "stop_reason": "end_turn",
+                "content": [],
+                "stop_reason": None,
                 "stop_sequence": None,
                 "usage": {"input_tokens": 1, "output_tokens": 1},
             }
+            half = len(text) // 2
+            events = [
+                {"type": "message_start", "message": message},
+                {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
+                *(
+                    {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": part}}
+                    for part in (text[:half], text[half:])
+                ),
+                {"type": "content_block_stop", "index": 0},
+                {
+                    "type": "message_delta",
+                    "delta": {"stop_reason": "end_turn", "stop_sequence": None},
+                    "usage": {"output_tokens": 1},
+                },
+                {"type": "message_stop"},
+            ]
             request.send_response(200)
-            request.send_header("Content-Type", "application/json")
+            request.send_header("Content-Type", "text/event-stream")
             request.end_headers()
-            request.wfile.write(json.dumps(reply).encode())
+            for event in events:
+                request.wfile.write(f"event: {event['type']}\ndata: {json.dumps(event)}\n\n".encode())
 
         server.answer = answer
         return asked
@@ -183,7 +201,7 @@ def test_a_profile_nobody_signed_in_to_is_not_a_sign_in(tmp_path, monkeypatch):
 
 def test_translation_asks_and_reads(claude_says):
     lines = [{"id": f"{i:08x}", "start": i, "end": i + 0.9, "text": f"câu {i}"} for i in range(40)]
-    lines[5]["text"] = "Vân ca lên giày kiên cường"
+    lines[5] |= {"text": "Vân ca lên giày kiên cường", "unsure": ["Vân ca"]}
     words = {"text": "text", "short": "short", "mood": "odd"}
     asked = claude_says(
         lambda question: {
@@ -200,6 +218,7 @@ def test_translation_asks_and_reads(claude_says):
     assert "Thai" in asked[0]["system"][0]["text"]
     first, second = (json.loads(one["messages"][0]["content"]) for one in asked)
     assert (first["said_before"], first["translated_before"]) == ("câu 0 câu 1", "sentence 0")
+    assert [line.get("unsure") for line in first["lines"][2:5]] == [None, ["Vân ca"], None]
     assert first["names"] == {"Vân ca": "Zanis", "Giày kiên cường": "Gilded Greaves"}
     assert second["translated_before"] == " ".join(["text"] * 6)
     assert [line["id"] for line in got] == [line["id"] for line in lines[2:]]
@@ -218,8 +237,13 @@ def test_sentences_out_of_words(claude_says):
             ]
         }
     )
-    lines = translate.sentences(words, lambda *_: None)
-    assert "2:ơi (1.1s) 3:đầu" in asked[0]["messages"][0]["content"]
+    reached = []
+    lines = translate.sentences(words, lambda *at: reached.append(at), [(0.0, "anh em"), (2.2, "đầu tiên là ráp")])
+    question = asked[0]["messages"][0]["content"]
+    assert question.startswith("(or: anh em) 0:anh 1:em")
+    assert "2:ơi (1.1s) \n(or: đầu tiên là ráp) 3:đầu" in question
+    assert asked[0]["output_config"]["effort"] == "high"
+    assert reached[-2:] == [(6, 9), (9, 9)]
     assert "Nakroth" in asked[0]["system"][0]["text"]
     assert [line.get("unsure") for line in lines] == [[], ["giáp"], None]
     assert [line["text"] for line in lines] == ["Anh em ơi!", "Đầu tiên là giáp.", "tiếp theo"]
@@ -228,6 +252,20 @@ def test_sentences_out_of_words(claude_says):
         (words[3][1], words[6][2]),
         (words[7][1], words[8][2]),
     ]
+
+
+def test_a_long_video_is_written_down_in_parts(claude_says, monkeypatch):
+    monkeypatch.setattr(translate, "WORDS", 4)
+    words = [(word, float(i), i + 0.5) for i, word in enumerate(["một", "hai", "ba", "bốn", "năm", "sáu"])]
+    asked = claude_says(
+        lambda question: {"lines": [{"first": 0, "last": 9, "vietnamese": f"Phần {len(asked)}.", "unsure": []}]}
+    )
+    lines = translate.sentences(words, lambda *_: None, [(4.0, "lăm")])
+    assert [line["text"] for line in lines] == ["Phần 1.", "Phần 2."]
+    assert (lines[0]["start"], lines[-1]["end"]) == (0, 5.5)
+    second = asked[1]["messages"][0]["content"]
+    assert second.startswith("Written down so far:\nPhần 1.\n\nGo on with:\n")
+    assert "(or: lăm)" in second
 
 
 def test_names_a_person_added_come_first(tmp_path, monkeypatch):

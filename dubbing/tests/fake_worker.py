@@ -26,7 +26,7 @@ def words(_voice, progress):
         raise error
     progress(1, 1)
     said = [(0.5, 2.0, "câu thứ nhất"), (2.5, 4.0, "câu thứ hai"), (4.5, 5.5, "câu thứ ba")]
-    return [[(text, start, end)] for start, end, text in said]
+    return {"lines": [[(text, start, end)] for start, end, text in said], "otherwise": []}
 
 
 def translated(asked, language, wanted, done, before):

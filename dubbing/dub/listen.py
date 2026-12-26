@@ -5,6 +5,7 @@ import struct
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
+from typing import TypedDict
 
 import numpy as np
 import sherpa_onnx
@@ -91,6 +92,17 @@ NAMES_WEIGHT = 4.0
 names heard right from 21 to 40 of 61, and made no name out of plain words in the sample."""
 
 
+def _plain_recogniser() -> sherpa_onnx.OfflineRecognizer:
+    folder = MODELS["words-vi"].path
+    return sherpa_onnx.OfflineRecognizer.from_transducer(
+        encoder=str(folder / "encoder.int8.onnx"),
+        decoder=str(folder / "decoder.onnx"),
+        joiner=str(folder / "joiner.int8.onnx"),
+        tokens=str(folder / "tokens.txt"),
+        num_threads=threads(),
+    )
+
+
 def _recogniser() -> sherpa_onnx.OfflineRecognizer:
     folder = MODELS["words-vi"].path
     with tempfile.TemporaryDirectory(prefix="dub-", ignore_cleanup_errors=True) as aside:
@@ -143,24 +155,41 @@ def _number(data: bytes, at: int) -> tuple[int, int]:
             return value, at
 
 
-def words(voice: Path, progress: Progress) -> list[list[Word]]:
-    """What the narrator says, word by word, in lines cut at the pauses. There is no punctuation in it."""
-    engine = _recogniser()
+class Heard(TypedDict):
+    lines: list[list[Word]]
+    """Word by word, cut at the pauses. There is no punctuation in it."""
+    otherwise: list[tuple[float, str]]
+    """What is heard without listening for names, where it differs, by the moment it begins at. Listening for names
+    finds more of them, and now and then one that nobody said."""
+
+
+def words(voice: Path, progress: Progress) -> Heard:
+    """What the narrator says."""
+    engine, plain = _recogniser(), _plain_recogniser()
     sound = media.samples(voice)
     found: list[list[Word]] = []
+    otherwise: list[tuple[float, str]] = []
     runs = joined(speech_runs(sound))
     for index, (start, end) in enumerate(runs):
         first = max(0.0, start - 0.15)
-        stream = engine.create_stream()
-        stream.accept_waveform(16_000, sound[int(first * 16_000) : int((end + 0.15) * 16_000)])
-        engine.decode_stream(stream)
-        said = _words(stream.result, first, start, end)
+        part = sound[int(first * 16_000) : int((end + 0.15) * 16_000)]
+        said, as_well = (_words(_hear(one, part), first, start, end) for one in (engine, plain))
         if said:
             found += cut_long(said)
+            text = " ".join(word for word, _, _ in as_well)
+            if text and text != " ".join(word for word, _, _ in said):
+                otherwise.append((said[0][1], text))
         progress(index + 1, len(runs))
     if not found:
         raise DubError("NO_SPEECH", "nobody speaks in this video")
-    return found
+    return {"lines": found, "otherwise": otherwise}
+
+
+def _hear(engine: sherpa_onnx.OfflineRecognizer, sound: np.ndarray) -> object:
+    stream = engine.create_stream()
+    stream.accept_waveform(16_000, sound)
+    engine.decode_stream(stream)
+    return stream.result
 
 
 def as_line(words: list[Word]) -> dict:

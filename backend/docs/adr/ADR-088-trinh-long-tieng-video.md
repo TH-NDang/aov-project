@@ -38,7 +38,8 @@ Hai điều kiện ràng buộc:
    được giữ lại, và bước xuất nhắc bật nhãn AI.
 10. **Mặc định chỉ máy này mở được.** Mở ra ngoài bắt buộc có mật khẩu. Máy khác có card có thể tạo giọng thay qua `DUB_VOICE_URL`.
 
-11. **Tên và số được sửa ở hai chỗ.** Bộ nghe ưu tiên một danh sách tên trong game; Claude nhận cùng danh sách đó, cách nói số và tiếng
+11. **Tên và số được sửa ở hai chỗ.** Bộ nghe chạy hai lượt, một lượt ưu tiên danh sách tên trong game và một lượt không: ưu
+    tiên tên thì nghe đúng nhiều tên hơn nhưng có lúc đoán ra tên không ai nói. Claude nhận cả hai lượt, cùng danh sách đó, cách nói số và tiếng
     lóng, rồi sửa theo cả đoạn. Claude báo từ nào nó phải đoán để người dùng nghe lại, không tự chọn cho khớp danh sách. Người dùng
     thêm tên riêng một lần cho mọi video. (Bổ sung 26/12/2026.)
 12. **Giọng thứ ba "Gần giống"** (Pocket TTS, chỉ tiếng Anh) chạy trên sherpa-onnx. Windows bật Smart App Control chặn thư viện chưa ký

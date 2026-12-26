@@ -152,8 +152,8 @@ def test_a_library_windows_does_not_let_run(client, video, monkeypatch):
 
 def test_writing_down_anew(client, dubbed, tmp_path):
     before = {line["id"] for line in dubbed["lines"]}
-    heard = tmp_path / "home" / "projects" / dubbed["id"] / "words.json"
-    heard.write_text('[[["cũ", 0.5, 1.0]]]', encoding="utf-8")
+    heard = tmp_path / "home" / "projects" / dubbed["id"] / "heard.json"
+    heard.write_text('{"lines": [[["cũ", 0.5, 1.0]]], "otherwise": []}', encoding="utf-8")
     client.post(f"/api/projects/{dubbed['id']}/jobs", json={"kind": "prepare", "again": True})
     anew = settle(client, dubbed["id"])
     assert [line["text"] for line in anew["lines"]] == [line["text"] for line in dubbed["lines"]]
