@@ -17,7 +17,17 @@ export function SlideRow({ label, className, children }: { label: string; classN
   }
   return (
     <div className={className ? `sl ${className}` : "sl"}>
-      <ul ref={ref} className="sl-cards" aria-label={label} {...handlers}>
+      <ul
+        ref={ref}
+        className="sl-cards"
+        aria-label={label}
+        {...handlers}
+        onFocus={({ target }) => {
+          // Browsers leave a card that is half hidden where it is. A press of the mouse must not move it either.
+          if (target.matches(":focus-visible"))
+            target.closest("li")?.scrollIntoView({ block: "nearest", inline: "nearest" })
+        }}
+      >
         {children}
       </ul>
       {(["start", "end"] as const).map((end) => (

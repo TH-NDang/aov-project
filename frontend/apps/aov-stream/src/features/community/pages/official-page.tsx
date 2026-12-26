@@ -23,7 +23,7 @@ import "../components/community.css"
 import "./official-page.css"
 
 /** Videos at the head of the page: the newest large and the ones after it as lines beside it. */
-const LEAD = 5
+const LEAD = 6
 const ALL = "all"
 
 /**

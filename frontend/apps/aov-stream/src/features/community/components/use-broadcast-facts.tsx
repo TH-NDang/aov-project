@@ -19,7 +19,8 @@ export function useBroadcastFacts({
   const { text, languageTag } = useStreamLocale()
   const timeZone = useUserTimeZone()
   const now = useNow()
-  const ago = startsAt && roughAgo(startsAt, now, languageTag)
+  // It ends a phrase here, so a day it names ("Yesterday") takes a small letter.
+  const ago = startsAt && roughAgo(startsAt, now, languageTag).replace(/^\p{Lu}/u, (letter) => letter.toLowerCase())
   const when =
     startsAt &&
     (due

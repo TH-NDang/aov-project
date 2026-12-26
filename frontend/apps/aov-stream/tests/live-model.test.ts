@@ -2,7 +2,14 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { FeedVideo, LiveNow, LiveVideo, OfficialChannel } from "@aov/community-contracts"
 import { guessedRegion, regionFor } from "../src/lib/home-region.ts"
-import { asFeedVideo, homeFirst, liveOf, officialRegions, regionsOf } from "../src/lib/live-model.ts"
+import {
+  asFeedVideo,
+  homeFirst,
+  liveOf,
+  officialRegions,
+  regionsOf,
+  withoutLiveWord,
+} from "../src/lib/live-model.ts"
 
 const live = (id: string, region: string | null, viewers = 1) =>
   ({ id, title: id, startsAt: null, viewers, channel: { id, region } }) as LiveVideo & { id: string }
@@ -14,6 +21,21 @@ test("the broadcasts of the reader's region come first, each side by viewers as 
   assert.deepEqual(ids(homeFirst(on, "VN")), ["vn", "vn2", "th", "global"])
   assert.deepEqual(ids(homeFirst(on, "GLOBAL")), ["global", "th", "vn", "vn2"])
   assert.deepEqual(ids(homeFirst(on, null)), ids(on))
+})
+
+test("a broadcast two channels carry under one title does not stand beside itself", () => {
+  const same = (id: string, region: string) => ({ ...live(id, region), title: "ANK vs FPL" })
+  const on = [same("esports", "VN"), same("game", "VN"), live("th", "TH"), live("tw", "TW")]
+  assert.deepEqual(ids(homeFirst(on, "VN")), ["esports", "th", "tw", "game"])
+  assert.deepEqual(ids(homeFirst(on, "TW")), ["tw", "esports", "th", "game"])
+})
+
+test("a live title drops the word the mark on its picture says, and keeps one that belongs to it", () => {
+  assert.equal(withoutLiveWord("TRỰC TIẾP: ANK GAMING vs FPT POLYTECHNIC"), "ANK GAMING vs FPT POLYTECHNIC")
+  assert.equal(withoutLiveWord("LIVE：AIC 2026 四強賽"), "AIC 2026 四強賽")
+  assert.equal(withoutLiveWord("𝐋𝐈𝐕𝐄 งานออฟไลน์ RoV"), "งานออฟไลน์ RoV")
+  assert.equal(withoutLiveWord("Live 484: Kéo Rank"), "Live 484: Kéo Rank")
+  assert.equal(withoutLiveWord("LIVE"), "LIVE")
 })
 
 test("the regions of the page are those with something on, due or recorded, and one narrows all three", () => {
@@ -48,10 +70,10 @@ test("a region without a channel of its own reads the one it plays with, then th
   assert.equal(regionFor("PH", ["VN", "TH"]), null)
 })
 
-test("the reader's region leads the regions of the official channels, which keep their order", () => {
+test("the reader's region leads the regions of the official channels and the global one ends them", () => {
   const channels = ["VN", "TH", "VN", null, "TW"].map((region) => ({ channel: { region } }) as OfficialChannel)
   assert.deepEqual(officialRegions(channels, "TW"), ["TW", "VN", "TH", "GLOBAL"])
-  assert.deepEqual(officialRegions(channels, "PH"), ["VN", "TH", "GLOBAL", "TW"])
+  assert.deepEqual(officialRegions(channels, "PH"), ["VN", "TH", "TW", "GLOBAL"])
 })
 
 test("a broadcast opens on the watch page with its title, its channel and who follows it", () => {

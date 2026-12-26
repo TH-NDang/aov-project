@@ -5,7 +5,7 @@ import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { regionOf } from "../../../lib/live-model"
+import { regionOf, withoutLiveWord } from "../../../lib/live-model"
 import { videoPath } from "../../../lib/video-paths"
 import { compactCount } from "../model/channel-model"
 import { VideoPicture } from "./channel-video-card"
@@ -15,8 +15,9 @@ import "./live-card.css"
 export const livePath = ({ id, channel }: LiveVideo) =>
   id ? videoPath({ id, form: "VIDEO" }) : `/pages/${encodeURIComponent(channel.pageCode ?? "")}`
 
-/** Its title without the channel's name at the end, which stands beside it. */
-export const liveTitle = ({ title, channel }: LiveVideo) => libraryTitle({ title, channel: { title: channel.name } })
+/** Its title without the channel's name at the end, which stands beside it, and without the word for live. */
+export const liveTitle = ({ title, channel }: LiveVideo) =>
+  withoutLiveWord(libraryTitle({ title, channel: { title: channel.name } }))
 
 /** The picture of a broadcast, or its channel's where YouTube has none. */
 export function LivePicture({ video, sharp = true }: { video: LiveVideo; sharp?: boolean }) {

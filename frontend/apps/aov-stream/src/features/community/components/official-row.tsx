@@ -14,7 +14,7 @@ import { VideoCard } from "./video-card"
 import "./feed-slides.css"
 
 /** Videos the row holds; the page behind "See more" goes on. */
-const MOST = 12
+const MOST = 8
 const PLACES = 4
 
 /** The newest videos of the official channels of the reader's region; every region's where it has none of its own. */
