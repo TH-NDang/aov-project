@@ -21,6 +21,7 @@ Nội dung của một chế độ là tài liệu JSON trong revision: chính c
    - Sửa chữ tiếng Việt thì bản dịch cũ hết khớp và người đọc thấy tiếng Anh, rồi tiếng Việt. Không bao giờ hiện bản dịch của
      một câu đã đổi nghĩa.
    - Câu không còn trong tài liệu thì bản dịch của nó bị bỏ khi lưu nháp, không phải là lỗi.
+   - Từ 26/12/2026 mã `vi-VN` trong cùng chỗ này là cách Wiki viết lại câu chép từ game (ADR-090).
 2. **Trường nào là chữ cho người đọc thì đánh dấu `@ReaderText`** ngay ở record. `ModeTexts` đọc dấu đó để thay chữ, để đếm và để
    kiểm tra, nên một trường mới chỉ cần đánh dấu ở một chỗ.
 3. **API công khai nhận `?locale=`**, mặc định `vi-VN`. Chữ thay theo thứ tự ngôn ngữ được hỏi, tiếng Anh, tiếng Việt (ADR-052 và

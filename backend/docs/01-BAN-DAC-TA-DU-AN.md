@@ -2661,6 +2661,10 @@ tiết Cờ Liên quân và phần tương tác đội hình. Quyết định v�
   của nó hết hiệu lực. Người đọc thấy ngôn ngữ đang chọn, không có thì tiếng Anh, không có nữa thì tiếng Việt;
   `contentLocale` là ngôn ngữ của mô tả ngắn, không có mô tả thì của tên. Trang chưa có chữ của ngôn ngữ mình không
   cho Google đọc (ADR-084).
+- Chữ chép từ game giữ nguyên trong tài liệu; cách Wiki viết lại cho dễ hiểu nằm trong `translations` với mã `vi-VN`
+  (26/12/2026, ADR-090). Người đọc thấy câu viết lại, không có thì thấy câu của game. Câu của game đổi thì câu viết lại
+  cũ thôi hiện ngay, và bản đồ không xuất bản được cho tới khi câu đó được viết lại, được giữ bản viết lại cũ, hoặc
+  được chọn dùng chữ trong game.
 
 ### Cẩm nang Cờ Liên quân
 
