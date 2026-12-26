@@ -2,14 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { FeedVideo, LiveNow, LiveVideo, OfficialChannel } from "@aov/community-contracts"
 import { guessedRegion, regionFor } from "../src/lib/home-region.ts"
-import {
-  asFeedVideo,
-  homeFirst,
-  liveOf,
-  officialRegions,
-  regionsOf,
-  withoutLiveWord,
-} from "../src/lib/live-model.ts"
+import { asFeedVideo, homeFirst, liveOf, officialRegions, regionsOf, withoutLiveWord } from "../src/lib/live-model.ts"
 
 const live = (id: string, region: string | null, viewers = 1) =>
   ({ id, title: id, startsAt: null, viewers, channel: { id, region } }) as LiveVideo & { id: string }
