@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react"
-import type { Besieged } from "@aov/ui/lib/map-march"
+import type { Besieged } from "@aov/ui/lib/map-siege"
 
 /**
  * How much life the towers have on the board, from the walk of the soldiers to the card of one: the walk tells it with

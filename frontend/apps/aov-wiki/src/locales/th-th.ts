@@ -1186,6 +1186,7 @@ export const phrases: Phrases = {
   "The towers before it fall too.": "ป้อมด้านหน้าจะพังไปด้วย",
   "This lane then gets super minions.": "จากนั้นเลนนี้จะมีซูเปอร์มินเนี่ยน",
   "Minions then walk on to the next tower.": "จากนั้นมินเนี่ยนจะเดินต่อไปที่ป้อมถัดไป",
+  "One blow of a hero deals {0} damage at most.": "การโจมตีหนึ่งครั้งของฮีโร่ทำความเสียหายได้สูงสุด {0}",
   "Blue side": "ฝั่งน้ำเงิน",
   "Red side": "ฝั่งแดง",
   "More in each wave": "เพิ่มในแต่ละระลอก",

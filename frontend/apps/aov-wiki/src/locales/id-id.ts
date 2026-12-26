@@ -1199,6 +1199,7 @@ export const phrases: Phrases = {
   "The towers before it fall too.": "Tower di depannya ikut hancur.",
   "This lane then gets super minions.": "Lane ini lalu mendapat super minion.",
   "Minions then walk on to the next tower.": "Minion lalu maju ke tower berikutnya.",
+  "One blow of a hero deals {0} damage at most.": "Satu serangan hero memberi paling banyak {0} damage.",
   "Blue side": "Sisi biru",
   "Red side": "Sisi merah",
   "More in each wave": "Tambahan di tiap gelombang",

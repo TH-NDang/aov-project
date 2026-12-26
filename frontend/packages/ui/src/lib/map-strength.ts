@@ -1,5 +1,5 @@
 // How strong the soldiers and the towers of a battlefield map are, read from the game's own target panel and from damage
-// numbers and life bars in training mode, 25/12/2026. No React and no DOM.
+// numbers and life bars in training mode, 25 and 26/12/2026. No React and no DOM.
 
 import { CANNON, CROSSBOW, GRAND, MELEE, RANGED, SUPER, type LaneTower, type WaveLane } from "./map-waves.ts"
 
@@ -44,17 +44,35 @@ const EARLY = { until: 240, times: 0.8 }
 /** What armour leaves of a blow: every soldier has 200 of it, and 400 from 15:00 on. */
 const throughArmour = (seconds: number) => 600 / (600 + (seconds >= 900 ? 400 : 200))
 
-/** The attack of a tower on a soldier, and what a cannon takes of it: 3 to 6 % of its life were seen, half of a full
- *  shot. */
-const TOWER = 575
+/** A tower or the base: its life, and its attack at 0:00. */
+interface Stone {
+  life: number
+  attack: number
+  /** Whether it takes less until 4:00. */
+  sheltered?: boolean
+}
+
+/** The towers and the base by the target panel of training mode, 26/12/2026, alike in both lanes read. */
+const OUTER: Stone = { life: 6500, attack: 510, sheltered: true }
+const STONES: Record<string, Stone> = {
+  "tru-ngoai": OUTER,
+  "tru-giua": { life: 7750, attack: 510 },
+  "tru-trong": { life: 9000, attack: 700 },
+  "nha-chinh": { life: 9000, attack: 600 },
+}
+const stoneOf = ({ object }: Pick<LaneTower, "object">) => STONES[object.code] ?? OUTER
+/** Their life stays, but each rise from 1:00 on adds this much of the first attack, up to so much. */
+const HARDENS = { each: 0.025, most: 0.25 }
+/** What a base wins back in a second, as a share of its life (36 of 9000), once nobody has struck it for so long. */
+export const MENDS = { each: 36 / 9000, after: 8 }
+/** The most one blow of a hero takes from a tower or a base; soldiers have no such bound. */
+export const HERO_BLOW = 1000
+
+/** What a cannon takes of a tower's shot. The encyclopedia says the same of a crossbow, but its bar lost a full one. */
 const SHRUGS: Record<string, number> = { [CANNON]: 0.5 }
-/** The life of an outer tower. That of the others and of the base has not been read yet. */
-const STONE = { TOWER: 6500, BASE: 9000 }
-/** The object whose life was read. */
-const READ = "tru-ngoai"
 /** What the walls of a tower leave of a blow, and how much more those take who are made to break them. */
-const THROUGH_WALLS = 0.7
-const BREAKS: Record<string, number> = { [CROSSBOW]: 2, [CANNON]: 2 }
+const THROUGH_WALLS = 600 / (600 + 250)
+const BREAKS: Record<string, number> = { [CROSSBOW]: 2, [CANNON]: 2, [SUPER]: 2.4, [GRAND]: 2.4 }
 /** Until 4:00 the outer towers take less: a shot of 129 took 43 to 45 at 3:42. */
 const SHELTERED = 0.48
 /** What heroes who clear a lane take from each soldier in a second, in lives of a melee soldier. */
@@ -81,18 +99,27 @@ export function blowOf(by: string, on: string, lane: Pick<WaveLane, "middle">, s
 }
 
 /** What a shot of a tower or a base takes from a soldier, as a share of a whole life. */
-export const shotOn = (on: string, lane: Pick<WaveLane, "middle">, seconds: number) =>
-  (TOWER * (SHRUGS[on] ?? 1) * throughArmour(seconds)) / lifeOf(on, lane, seconds)
-
-/** What a blow of a soldier takes from a tower or a base, as a share of a whole life. */
-export function wearOn(by: string, { object }: Pick<LaneTower, "object">, seconds: number) {
-  const { attack, sharpens } = of(by)
-  const blow = (attack + sharpens * rises(seconds)) * THROUGH_WALLS * (BREAKS[by] ?? 1)
-  return (blow * (seconds < EARLY.until ? SHELTERED : 1)) / STONE[object.glyph === "BASE" ? "BASE" : "TOWER"]
+export function shotOn(on: string, lane: Pick<WaveLane, "middle">, seconds: number, by: Pick<LaneTower, "object">) {
+  const hardened = Math.min(HARDENS.most, HARDENS.each * Math.max(0, rises(seconds) - 1))
+  const shot = stoneOf(by).attack * (1 + hardened) * (SHRUGS[on] ?? 1)
+  return (shot * throughArmour(seconds)) / lifeOf(on, lane, seconds)
 }
 
-/** The life of a building where it has been read in the game, for who wants to know it; null where it is a guess. */
-export const lifeRead = ({ object }: Pick<LaneTower, "object">) => (object.code === READ ? STONE.TOWER : null)
+/** The seconds between two blows of a soldier, of whatever kind. */
+export const BLOWS = 1.6
+/** The same on a tower or a base: super soldiers get faster there late in the match (17:23, blow by blow). */
+export const battersEvery = (by: string, seconds: number) => (GREAT.has(by) && seconds >= 900 ? 1.05 : BLOWS)
+
+/** What a blow of a soldier takes from a tower or a base, as a share of a whole life. */
+export function wearOn(by: string, on: Pick<LaneTower, "object">, seconds: number) {
+  const { attack, sharpens } = of(by)
+  const { life, sheltered } = stoneOf(on)
+  const blow = (attack + sharpens * rises(seconds)) * THROUGH_WALLS * (BREAKS[by] ?? 1)
+  return (blow * (sheltered && seconds < EARLY.until ? SHELTERED : 1)) / life
+}
+
+/** The whole life of a tower or a base. */
+export const wholeLife = (building: Pick<LaneTower, "object">) => stoneOf(building).life
 
 /** What heroes who clear a lane take from a soldier in a second, as a share of a whole life: a wave falls in about 8. */
 export const clearedOf = (on: string, lane: Pick<WaveLane, "middle">, seconds: number) =>

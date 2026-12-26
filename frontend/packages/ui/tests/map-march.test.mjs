@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { besiegedOf, marchTo, settled, soldiersAt, soldiersOf } from "../src/lib/map-march.ts"
+import { marchTo, settled, soldiersAt, soldiersOf } from "../src/lib/map-march.ts"
+import { besiegedOf } from "../src/lib/map-siege.ts"
 import { departures, MELEE, pressTower, waveLanes } from "../src/lib/map-waves.ts"
 import { content, lanesLost } from "./fixtures/lanes-map.mjs"
 

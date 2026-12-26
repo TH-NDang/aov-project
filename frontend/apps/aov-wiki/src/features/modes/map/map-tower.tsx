@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react"
-import { lifeRead } from "@aov/ui/lib/map-strength"
+import { HERO_BLOW, wholeLife } from "@aov/ui/lib/map-strength"
 import type { LaneTower, WaveLane } from "@aov/ui/lib/map-waves"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { useLife, type Lives } from "./tower-lives"
@@ -44,13 +44,9 @@ export function MapTower({
   const { locale } = useWikiContext()
   const standing = useLife(lives, tower.ref)
   const life = fallen ? 0 : standing
-  const whole = lifeRead(tower)
+  const whole = wholeLife(tower)
   const number = (value: number) => value.toLocaleString(locale)
-  const words = fallen
-    ? text("Đã vỡ", "Broken")
-    : whole
-      ? `${number(Math.ceil(life * whole))} / ${number(whole)}`
-      : `${Math.ceil(life * 100)}%`
+  const words = fallen ? text("Đã vỡ", "Broken") : `${number(Math.ceil(life * whole))} / ${number(whole)}`
   return (
     <div className="wiki-map-tower" data-side={tower.side}>
       <div className="wiki-map-tower-life">
@@ -72,6 +68,14 @@ export function MapTower({
         </button>
       )}
       {onPress && !fallen && <Breaks tower={tower} lanes={lanes} down={down} />}
+      {!fallen && (
+        <p>
+          {text(
+            `Mỗi đòn của tướng gây tối đa ${number(HERO_BLOW)} sát thương.`,
+            `One blow of a hero deals ${number(HERO_BLOW)} damage at most.`,
+          )}
+        </p>
+      )}
     </div>
   )
 }

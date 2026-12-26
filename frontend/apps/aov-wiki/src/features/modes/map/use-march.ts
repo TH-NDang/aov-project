@@ -1,14 +1,7 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react"
 import type { MapContent, MapPoint } from "@aov/ui/lib/battle-map"
-import {
-  besiegedOf,
-  marchTo,
-  settled,
-  soldiersOf,
-  type Besieged,
-  type Reckoned,
-  type Soldier,
-} from "@aov/ui/lib/map-march"
+import { marchTo, settled, soldiersOf, type Reckoned, type Soldier } from "@aov/ui/lib/map-march"
+import { besiegedOf, type Besieged } from "@aov/ui/lib/map-siege"
 import type { ReliefRenderer } from "./relief/gl-kit"
 import { nearest, type Shown } from "./relief/relief-view"
 import { SAMPLE, type Battle, type March } from "./use-battle"

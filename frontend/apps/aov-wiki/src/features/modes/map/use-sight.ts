@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react"
-import type { Besieged, Soldier } from "@aov/ui/lib/map-march"
+import type { Soldier } from "@aov/ui/lib/map-march"
+import type { Besieged } from "@aov/ui/lib/map-siege"
 import type { MapPoint, Side } from "@aov/ui/lib/battle-map"
 import {
   CELLS,

@@ -2,7 +2,8 @@
 // to two hundred of them and they move all the time, so every kind is drawn in one go and none throws a true shadow.
 
 import { refOf, type MapContent } from "@aov/ui/lib/battle-map"
-import type { Besieged, Soldier } from "@aov/ui/lib/map-march"
+import type { Soldier } from "@aov/ui/lib/map-march"
+import type { Besieged } from "@aov/ui/lib/map-siege"
 import { createBlows } from "./blows-gl"
 import { GROWN } from "./crowd-size"
 import { buildProgram } from "./gl-kit"

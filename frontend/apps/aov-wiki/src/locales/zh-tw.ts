@@ -1175,6 +1175,7 @@ export const phrases: Phrases = {
   "The towers before it fall too.": "前方的防禦塔也會一併摧毀。",
   "This lane then gets super minions.": "之後這一路會出現超級兵。",
   "Minions then walk on to the next tower.": "之後小兵會走向下一座塔。",
+  "One blow of a hero deals {0} damage at most.": "英雄每次攻擊最多造成 {0} 點傷害。",
   "Blue side": "藍方",
   "Red side": "紅方",
   "More in each wave": "每波增加",

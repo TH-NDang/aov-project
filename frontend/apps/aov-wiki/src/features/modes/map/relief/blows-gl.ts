@@ -1,7 +1,8 @@
 // What happens to who is in a fight, over all that stands on the ground: the shots of the towers and the life of the
 // soldiers and of the towers they besiege.
 
-import type { Besieged, Soldier } from "@aov/ui/lib/map-march"
+import type { Soldier } from "@aov/ui/lib/map-march"
+import type { Besieged } from "@aov/ui/lib/map-siege"
 import { createLives, type Life } from "./life-gl"
 import type { Matrix } from "./relief-view"
 import { createShots, type Shot } from "./shots-gl"
