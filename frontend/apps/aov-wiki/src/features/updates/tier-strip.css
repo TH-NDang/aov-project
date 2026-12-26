@@ -32,6 +32,7 @@
   display: grid;
   grid-auto-columns: min(272px, 88%);
   grid-auto-flow: column;
+  align-items: start;
   gap: 8px;
   margin-right: calc(var(--zone-side) * -1);
   padding-right: var(--zone-side);
