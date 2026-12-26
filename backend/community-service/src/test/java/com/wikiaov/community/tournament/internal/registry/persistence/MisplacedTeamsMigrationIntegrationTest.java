@@ -18,6 +18,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * V062 joins the other teams an import split, moves the tournaments that stand with another team to their own team, and
  * has the careers of players and staff name the team that is left. V063 repairs the empty lists of the teams it founds.
+ * V066 keeps the edit time of the games a merge rewrites.
  */
 @DockerBacked
 class MisplacedTeamsMigrationIntegrationTest {
@@ -30,6 +31,8 @@ class MisplacedTeamsMigrationIntegrationTest {
     private static final UUID FIGHTING_FISH = UUID.randomUUID();
     private static final UUID WORLD_CUP = UUID.randomUUID();
     private static final UUID SERIES_B = UUID.randomUUID();
+    private static final UUID PUBLISHED = UUID.randomUUID();
+    private static final UUID EDITED = UUID.randomUUID();
     private static final UUID JAPANESE = UUID.randomUUID();
     private static final UUID VIETNAMESE = UUID.randomUUID();
     private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -48,7 +51,9 @@ class MisplacedTeamsMigrationIntegrationTest {
         team(FIGHTING_FISH, "workpoint-fighting-fish", "workpoint fighting fish", "null", "TH");
         event(WORLD_CUP, "arena-of-valor-world-cup-2021");
         event(SERIES_B, "arena-of-glory-series-b-2022-spring");
-        match(WORLD_CUP, Z9, SMG_BRACKET);
+        var played = match(WORLD_CUP, Z9, SMG_BRACKET);
+        game(PUBLISHED, played, 1, "null", "null");
+        game(EDITED, played, 2, "\"new\"", "\"old\"");
         match(SERIES_B, Z9, AKT);
         plan(SERIES_B, Z9);
         player(JAPANESE);
@@ -132,6 +137,26 @@ class MisplacedTeamsMigrationIntegrationTest {
         assertThat(value("SELECT count(*) FROM tournament.team WHERE deleted_at IS NOT NULL")).isEqualTo("2");
     }
 
+    @Test
+    void aGameTheMergeRewroteIsNotAnEditedOneUnlessItsDraftHoldsMore() throws SQLException {
+        assertThat(value("SELECT CAST(content AS text) FROM tournament.game WHERE id='" + PUBLISHED + "'"))
+                .contains(SMG.toString());
+        assertThat(value("SELECT updated_at=published_at FROM tournament.game WHERE id='" + PUBLISHED + "'"))
+                .isEqualTo("t");
+        assertThat(value("SELECT updated_at>published_at FROM tournament.game WHERE id='" + EDITED + "'"))
+                .isEqualTo("t");
+    }
+
+    @Test
+    void aLaterMergeLeavesTheEditTimeOfTheGames() throws SQLException {
+        execute("SELECT tournament.hand_over_events(ARRAY['" + WORLD_CUP + "'::uuid],'" + SMG + "','" + AKT + "')");
+        assertThat(value("SELECT CAST(content AS text) FROM tournament.game WHERE id='" + PUBLISHED + "'"))
+                .contains(AKT.toString());
+        assertThat(value("SELECT updated_at=published_at FROM tournament.game WHERE id='" + PUBLISHED + "'"))
+                .isEqualTo("t");
+        execute("SELECT tournament.hand_over_events(ARRAY['" + WORLD_CUP + "'::uuid],'" + AKT + "','" + SMG + "')");
+    }
+
     private static void team(UUID id, String code, String name, String shortName, String country) throws SQLException {
         execute("INSERT INTO tournament.team (id,version,code,name,content,created_at,updated_at,edited_by) VALUES ('"
                 + id + "',0,'" + code + "','" + name + "','{\"code\":\"" + code + "\",\"name\":\"" + name
@@ -145,11 +170,21 @@ class MisplacedTeamsMigrationIntegrationTest {
                 + "VALUES ('" + id + "',0,'" + code + "','x','{\"code\":\"" + code + "\"}',now(),now(),'import')");
     }
 
-    private static void match(UUID event, UUID a, UUID b) throws SQLException {
+    private static UUID match(UUID event, UUID a, UUID b) throws SQLException {
         var id = UUID.randomUUID();
         execute("INSERT INTO tournament.series (id,version,code,name,content,created_at,updated_at,edited_by) VALUES ('"
                 + id + "',0,'" + id + "','x','{\"tournamentId\":\"" + event + "\",\"teamAId\":\"" + a
                 + "\",\"teamBId\":\"" + b + "\"}',now(),now(),'import')");
+        return id;
+    }
+
+    /** A game published yesterday with the bracket's name of SMG; publishing filled in its season. */
+    private static void game(UUID id, UUID match, int number, String note, String publishedNote) throws SQLException {
+        var content = "{\"seriesId\":\"" + match + "\",\"sides\":[{\"teamId\":\"" + SMG_BRACKET + "\"}],\"note\":";
+        execute("INSERT INTO tournament.game (id,version,series_id,game_number,content,published_snapshot,published_at,"
+                + "created_at,updated_at,edited_by) VALUES ('" + id + "',0,'" + match + "'," + number + ",'" + content
+                + note + ",\"seasonId\":null}','{\"content\":" + content + publishedNote
+                + ",\"seasonId\":\"2021\"}}',now()-interval '1 day',now(),now()-interval '1 day','import')");
     }
 
     private static void plan(UUID event, UUID entrant) throws SQLException {

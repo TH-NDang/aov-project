@@ -6,6 +6,7 @@ import { Textarea } from "@aov/ui/components/textarea"
 import { ruleBlocks } from "@aov/ui/lib/game-mode"
 import { confirmAction } from "@/components/confirm-dialog"
 import { EditOnClick } from "@/components/edit-on-click"
+import { IconUpload } from "./auto-chess/guide-fields"
 import { RowMenu } from "./entry-controls"
 import type { RuleSection } from "./game-mode-api"
 import "./rules-editor.css"
@@ -13,7 +14,13 @@ import "./rules-editor.css"
 const NEW_GROUP = "Nhóm mới"
 const UNGROUPED = "Chưa xếp nhóm"
 const groupOf = (rule: RuleSection) => rule.group ?? ""
-const blank = (rule: RuleSection) => !rule.title.trim() && !rule.body?.trim()
+const blank = (rule: RuleSection) => !rule.title.trim() && !rule.body?.trim() && !rule.imageAssetId
+
+/** The pictures beside the rules: how one is shown, and how a new one is kept. */
+export interface RulePictures {
+  of: (assetId?: string | null) => string | undefined
+  upload: (file: File) => Promise<string>
+}
 
 /** Moves one rule past its neighbour in the same group; rules of other groups keep their places. */
 function moveWithin(rules: RuleSection[], at: number, delta: -1 | 1) {
@@ -31,9 +38,11 @@ function moveWithin(rules: RuleSection[], at: number, delta: -1 | 1) {
  */
 export function RulesEditor({
   rules,
+  pictures,
   onChange,
 }: {
   rules: RuleSection[]
+  pictures: RulePictures
   /** None for someone who may only read. */
   onChange?: (rules: RuleSection[]) => void
 }) {
@@ -85,12 +94,16 @@ export function RulesEditor({
                   <li key={at}>
                     <RuleForm
                       rule={rule}
+                      pictures={pictures}
                       onChange={(next) => onChange(rules.map((other, index) => (index === at ? next : other)))}
                       onDone={close}
                     />
                   </li>
                 ) : (
                   <li key={at} className="rls-rule">
+                    {rule.imageAssetId && (
+                      <img className="rls-picture" src={pictures.of(rule.imageAssetId)} alt="" loading="lazy" />
+                    )}
                     <EditOnClick className="min-w-0 flex-1" onEdit={onChange && (() => setEditing(at))}>
                       <h4 className="rls-title type-body">{rule.title || "Chưa có tiêu đề"}</h4>
                       <RuleBody body={rule.body} />
@@ -215,10 +228,12 @@ function GroupName({ name, onRename }: { name: string; onRename?: (name: string)
 
 function RuleForm({
   rule,
+  pictures,
   onChange,
   onDone,
 }: {
   rule: RuleSection
+  pictures: RulePictures
   onChange: (rule: RuleSection) => void
   onDone: () => void
 }) {
@@ -240,6 +255,18 @@ function RuleForm({
         value={rule.body ?? ""}
         onChange={(event) => onChange({ ...rule, body: event.target.value })}
       />
+      <div className="flex items-center gap-2">
+        <IconUpload
+          src={pictures.of(rule.imageAssetId)}
+          label={rule.imageAssetId ? "Đổi ảnh minh họa" : "Tải ảnh minh họa"}
+          onFile={async (file) => onChange({ ...rule, imageAssetId: await pictures.upload(file) })}
+        />
+        {rule.imageAssetId && (
+          <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ ...rule, imageAssetId: null })}>
+            Bỏ ảnh
+          </Button>
+        )}
+      </div>
       <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={onDone}>
         <Check /> Xong
       </Button>

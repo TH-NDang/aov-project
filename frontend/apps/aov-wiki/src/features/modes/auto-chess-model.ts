@@ -42,6 +42,8 @@ export interface RuleSection {
   group?: string | null
   title: string
   body?: string | null
+  /** The picture the game explains the rule with. */
+  imageAssetId?: string | null
 }
 
 export interface TraitTier {
@@ -189,9 +191,13 @@ export const MAX_EMBLEMS = 3
 
 /** A label in Vietnamese and in English; pages pick one with `wikiText(locale, ...names)`. */
 export type LabelNames = readonly [vietnamese: string, english: string]
+/**
+ * The Vietnamese game files Fighter, Tank, Mage… under the tab the server knows as FACTION. The games of the other
+ * markets call those classes and the rest factions, so only the Vietnamese name follows the tab.
+ */
 export const TRAIT_KIND_NAMES: Record<Trait["kind"], LabelNames> = {
-  FACTION: ["Phe", "Faction"],
-  CLASS: ["Nghề", "Class"],
+  FACTION: ["Phe", "Class"],
+  CLASS: ["Nghề", "Faction"],
 }
 export const BLESSING_TIER_NAMES: Record<Blessing["tier"], LabelNames> = {
   NORMAL: ["Thường", "Common"],

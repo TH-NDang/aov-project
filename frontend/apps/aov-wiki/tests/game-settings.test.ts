@@ -146,15 +146,15 @@ test("a plain setting holding settings with words of their own gets a row", () =
 
 test("a piece's link preview says what it does in the Wiki's words", () => {
   assert.equal(
-    exhibitSummary(settingOf("attack-mode"), true),
+    exhibitSummary(settingOf("attack-mode"), "en-US"),
     "Minions and Towers adds two small buttons by the attack button: one hits only minions, one only towers. Pick the target adds a minion button and a hero button.",
   )
 })
 
 test("a piece without words of the Wiki previews the game's first line, else its options", () => {
-  assert.ok(exhibitSummary(settingOf("chase-while-moving"), false).startsWith("Khi chọn mở"))
-  assert.equal(exhibitSummary(settingOf("minimap-ping"), false), "Ấn gửi; Ấn lâu gửi")
-  assert.equal(exhibitSummary(settingOf("wifi-and-4g"), true), "On or off.")
+  assert.ok(exhibitSummary(settingOf("chase-while-moving"), "vi-VN").startsWith("Khi chọn mở"))
+  assert.equal(exhibitSummary(settingOf("minimap-ping"), "vi-VN"), "Ấn gửi; Ấn lâu gửi")
+  assert.equal(exhibitSummary(settingOf("wifi-and-4g"), "en-US"), "On or off.")
 })
 
 test("a topic's path segment leads back to it, and a setting's address to its row", () => {

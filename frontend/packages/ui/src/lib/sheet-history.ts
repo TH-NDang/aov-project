@@ -173,6 +173,11 @@ export function sheetHistory(win: HistoryWindow) {
         else drop(layer)
       }
     },
+    /** Does what steps through the history itself, once a sheet's entry on its way out has been left. */
+    afterStep(run: () => void) {
+      if (step) waiting.push(run)
+      else run()
+    },
   }
 }
 
@@ -186,3 +191,6 @@ export function connectSheetHistory() {
 
 /** Adds an entry of the history for an open sheet; see `sheetHistory().hold`. */
 export const holdSheetEntry = (left: () => void) => connectSheetHistory().hold(left)
+
+/** Steps through the history after the entry of a sheet that has just closed; see `sheetHistory().afterStep`. */
+export const afterSheetStep = (run: () => void) => connectSheetHistory().afterStep(run)

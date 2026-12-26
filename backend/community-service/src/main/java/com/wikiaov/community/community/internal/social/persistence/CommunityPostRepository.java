@@ -51,8 +51,7 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
 
     /**
      * Published posts of published pages and of members, newest first; circuits have none. {@code follower} limits
-     * them to the pages and members that account follows, {@code kind} to one post kind and {@code pattern} (an escaped ILIKE
-     * pattern) to matching titles or text.
+     * them to the pages and members that account follows and {@code kind} to one post kind.
      */
     @Query("""
             select p from CommunityPost p left join PageRecord g on g.id = p.pageId
@@ -62,10 +61,34 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
                 select 1 from MemberFollow mf, CommunityMember m
                 where p.pageId is null and m.actor = p.actor and mf.memberId = m.id and mf.actor = :follower))
               and (:kind is null or p.kind = :kind)
-              and (:pattern is null or p.body ilike :pattern escape '\\' or p.title ilike :pattern escape '\\')
             order by p.createdAt desc, p.id
             """)
-    Page<CommunityPost> published(@Nullable String follower, @Nullable String kind, @Nullable String pattern,
+    Page<CommunityPost> published(@Nullable String follower, @Nullable String kind, Pageable pageable);
+
+    /**
+     * The posts of {@link #published} whose title and text hold every word of {@code query}, in any order, accents and
+     * case aside ({@code word_match_rank} of V065): a title or text that starts with the search comes first, then one
+     * where it starts a word, then the posts holding each word, the newest first among equals. {@code published} and
+     * {@code circuit} are the names of the published status and of the circuit kind. Native: ranks with the SQL search
+     * functions.
+     */
+    @Query(value = """
+            SELECT p.* FROM community.post p
+            LEFT JOIN community.page g ON g.id = p.page_id
+            CROSS JOIN LATERAL (
+              SELECT tournament.word_match_rank(tournament.search_key(:query), p.search_names) AS match) m
+            WHERE p.status = :published AND (p.page_id IS NULL OR (g.published_content IS NOT NULL AND g.kind <> :circuit))
+              AND (:kind IS NULL OR p.kind = :kind)
+              AND m.match < 6
+            ORDER BY m.match, p.created_at DESC, p.id
+            """, countQuery = """
+            SELECT count(*) FROM community.post p
+            LEFT JOIN community.page g ON g.id = p.page_id
+            WHERE p.status = :published AND (p.page_id IS NULL OR (g.published_content IS NOT NULL AND g.kind <> :circuit))
+              AND (:kind IS NULL OR p.kind = :kind)
+              AND tournament.word_match_rank(tournament.search_key(:query), p.search_names) < 6
+            """, nativeQuery = true)
+    Page<CommunityPost> search(String query, @Nullable String kind, String published, String circuit,
             Pageable pageable);
 
     /**

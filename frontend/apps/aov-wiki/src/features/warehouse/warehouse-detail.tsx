@@ -23,6 +23,7 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { TestServerMark } from "../../components/wiki-marks"
 import { scrollFade } from "../../components/scroll-fade"
 import { WikiImageCredit } from "../../components/wiki-image-credit"
+import { ItemOldIcons } from "./item-old-icons"
 import { WarehouseUpdates } from "./warehouse-updates"
 import { WarehouseArtwork } from "./warehouse-artwork"
 import { RemovedNotice } from "./warehouse-removed"
@@ -412,6 +413,7 @@ function DetailContent({
                 )}
               </>
             )}
+            {entry.kind === "items" && <ItemOldIcons id={entry.id} name={name} />}
             <WarehouseUpdates entry={entry} />
             <SubjectVideos kind={VIDEO_KINDS[entry.kind]} id={entry.id} />
             {/* Where the data comes from matters to an editor, not to a reader choosing an item. */}

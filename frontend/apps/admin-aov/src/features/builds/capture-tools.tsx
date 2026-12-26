@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { CircleCheck, FileUp, ImagePlus, Info, Trash2 } from "lucide-react"
+import { CircleCheck, FileUp, Info, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@aov/ui/components/button"
 import { DropdownMenuItem, DropdownMenuSeparator } from "@aov/ui/components/dropdown-menu"
@@ -15,24 +15,16 @@ import { captureDay } from "@/lib/capture-day"
 import type { CaptureDetail, CaptureSummary } from "./builds-api"
 import { nextHeroToReview } from "./builds-model"
 import { ImportDialog } from "./import-dialog"
-import type { BuildPictures } from "./use-build-pictures"
 import { useCaptureActions } from "./use-builds"
 
 const DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }
 
-/** Captures by their day, with only the source or the server that tells some of them apart. */
+/** The captures of a region by their day, with the source only where it tells some of them apart. */
 function captureNames(captures: CaptureSummary[], zone: string) {
   const differ = (of: (capture: CaptureSummary) => string) => new Set(captures.map(of)).size > 1
   const sources = differ((capture) => capture.sourceLabel)
-  const regions = differ((capture) => capture.regionCode)
   return (capture: CaptureSummary) =>
-    [
-      `Chụp ${captureDay(capture.capturedAt, zone)}`,
-      sources && capture.sourceLabel,
-      regions && marketName(capture.regionCode, "vi-VN"),
-    ]
-      .filter(Boolean)
-      .join(", ")
+    [`Chụp ${captureDay(capture.capturedAt, zone)}`, sources && capture.sourceLabel].filter(Boolean).join(", ")
 }
 
 /** Which capture is read, its way to the Wiki, and what is done to it now and then. */
@@ -40,15 +32,12 @@ export function CaptureTools({
   captures,
   selected,
   detail,
-  pictures,
   onSelect,
   onHero,
 }: {
   captures: CaptureSummary[]
   selected: CaptureSummary | null
   detail: CaptureDetail | undefined
-  /** None until the capture has loaded. */
-  pictures: BuildPictures | null
   onSelect: (id: string | null) => void
   onHero: (heroId: string) => void
 }) {
@@ -58,12 +47,13 @@ export function CaptureTools({
   const canPublish = capabilities.includes("hero:publish")
   const actions = useCaptureActions()
   const [open, setOpen] = useState<"import" | "about" | null>(null)
-  const nameOf = captureNames(captures, zone)
+  const ofRegion = captures.filter((capture) => capture.regionCode === selected?.regionCode)
+  const nameOf = captureNames(ofRegion, zone)
 
   const publish = async (capture: CaptureSummary) => {
     const accepted = await confirmAction({
       title: "Đưa lần chụp này lên Wiki?",
-      description: `${capture.buildCount} bộ của ${capture.heroCount} tướng sẽ hiện ở trang tướng, thay cho lần chụp trước.`,
+      description: `${capture.buildCount} bộ của ${capture.heroCount} tướng sẽ hiện ở trang tướng, thay cho lần chụp trước của ${marketName(capture.regionCode, "vi-VN")}.`,
       confirmLabel: "Đưa lên Wiki",
     })
     if (accepted) actions.confirm.mutate(capture, { onSuccess: () => toast.success("Build đề cử đã lên Wiki") })
@@ -71,7 +61,7 @@ export function CaptureTools({
   const remove = async (capture: CaptureSummary) => {
     const accepted = await confirmAction({
       title: "Xóa lần chụp này?",
-      description: "Mọi bộ và ghi chú của lần chụp sẽ mất. Ảnh gốc trong Tệp nguồn vẫn còn.",
+      description: "Mọi bộ và ghi chú của lần chụp sẽ mất.",
       confirmLabel: "Xóa lần chụp",
     })
     if (accepted) actions.remove.mutate(capture, { onSuccess: () => onSelect(null) })
@@ -84,14 +74,14 @@ export function CaptureTools({
     <>
       {selected && (
         <>
-          {captures.length > 1 ? (
+          {ofRegion.length > 1 ? (
             <NativeSelect
               aria-label="Lần chụp"
               className="max-w-64 shrink"
               value={selected.id}
               onChange={(event) => onSelect(event.target.value)}
             >
-              {captures.map((capture) => (
+              {ofRegion.map((capture) => (
                 <option key={capture.id} value={capture.id}>
                   {nameOf(capture)}
                 </option>
@@ -133,9 +123,6 @@ export function CaptureTools({
         </DropdownMenuItem>
         {selected && (
           <>
-            <DropdownMenuItem disabled={!canWrite || !pictures || pictures.busy} onSelect={() => pictures?.pick()}>
-              <ImagePlus /> Thêm ảnh gốc
-            </DropdownMenuItem>
             <DropdownMenuItem disabled={!detail} onSelect={() => setOpen("about")}>
               <Info /> Về lần chụp này
             </DropdownMenuItem>
@@ -167,7 +154,7 @@ function AboutCapture({ capture }: { capture: CaptureDetail }) {
   const facts = [
     { label: "Chụp lúc", value: <LocalTime value={capture.capturedAt} sourceTimeZone={capture.sourceTimeZone} /> },
     { label: "Nguồn", value: capture.sourceLabel },
-    { label: "Máy chủ", value: marketName(capture.regionCode, "vi-VN") },
+    { label: "Khu vực", value: marketName(capture.regionCode, "vi-VN") },
     {
       label: "Patch",
       value: capture.patchCode ? (

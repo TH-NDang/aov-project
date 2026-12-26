@@ -12,6 +12,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Getter
@@ -35,6 +36,9 @@ public class SkinTranslationRow extends AssignedIdentifierEntity<SkinTranslation
     private String description;
 
     private String acquisitionNote;
+
+    /** The game's name the Wiki translated this one from; null for a name the game gives itself. */
+    private @Nullable String translatedFrom;
 
     @Override
     public Key getId() {

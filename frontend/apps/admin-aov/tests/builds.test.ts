@@ -12,7 +12,6 @@ import {
   heroRows,
   missingParts,
   nextHeroToReview,
-  panelImageStyle,
   reviewBodyOf,
   setName,
   withItem,
@@ -78,13 +77,6 @@ test("an unknown item slot keeps the build in review while arcana stay optional"
   assert.equal(body.note, "Ô 4 chưa có trong Kho")
   assert.deepEqual(body.arcana, [])
   assert.equal(reviewBodyOf(partial, { ...draft, needsReview: false }).needsReview, true)
-})
-
-test("the panel crop shows only the build part of a 2400 x 1080 screenshot", () => {
-  const style = panelImageStyle()
-  assert.equal(style.width, `${(2400 / 855) * 100}%`)
-  assert.equal(style.left, `${(-1410 / 855) * 100}%`)
-  assert.equal(style.top, `${(-170 / 760) * 100}%`)
 })
 
 test("a published set offers its import body, and a screenshot that changed is never published", async () => {

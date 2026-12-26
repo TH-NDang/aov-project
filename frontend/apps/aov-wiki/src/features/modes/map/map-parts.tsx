@@ -1,21 +1,15 @@
-import type { ReactNode } from "react"
 import { useWikiText } from "../../../context/wiki-context"
 import { LaneMark } from "@aov/ui/components/battle-map-glyph"
-import { clock, type MapLane, type TempoMoment } from "@aov/ui/lib/battle-map"
+import { type MapLane, type TempoMoment } from "@aov/ui/lib/battle-map"
+import { MatchTime } from "./map-time"
 import "./map-parts.css"
 
-/** The heading of a kind of places. */
-export function PartTitle({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <h2 id={id} className="wiki-map-part-title">
-      {children}
-    </h2>
-  )
-}
+/** The word for lane, before the name or after it. */
+const LANE_WORD = /^Đường | Lane$/
 
-/** A lane without the word for lane in front, which the row's heading already says. */
+/** A lane without the word for lane, which the row's heading already says. */
 const laneShort = (name: string) => {
-  const word = name.replace(/^Đường /, "")
+  const word = name.replace(LANE_WORD, "")
   return word.charAt(0).toUpperCase() + word.slice(1)
 }
 
@@ -57,8 +51,10 @@ export function MapReminder({
   return (
     <div className="wiki-map-reminder" role="status">
       <button type="button" className="wiki-map-reminder-body" onClick={onOpen}>
-        <strong>{clock(moment.seconds)}</strong>
-        <span>{labels.length ? labels.join(", ") : (moment.phase ?? text("Mốc mới", "New mark"))}</span>
+        <strong>
+          <MatchTime seconds={moment.seconds} />
+        </strong>
+        <span>{labels.length ? labels.join(", ") : text("Mốc mới", "New mark")}</span>
       </button>
       <button
         type="button"

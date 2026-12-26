@@ -34,7 +34,7 @@ function guideReferences(
 ): EntityReference[] {
   const text = (vi: string, en: string) => wikiText(locale, vi, en)
   const base = `/modes/${encodeURIComponent(modeCode)}`
-  const translation = (name: string, description: string) => [{ locale: "vi-VN", name, aliases: [], description }]
+  const translation = (name: string, description: string) => [{ locale, name, aliases: [], description }]
   return [
     ...index.content.traits.map((trait) => ({
       id: `guide-trait-${trait.code}`,

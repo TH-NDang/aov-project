@@ -109,7 +109,7 @@ Service tự tạo slug còn thiếu cho mục công khai. Ứng viên theo lo�
 | Tướng (không phải dạng) | Tên `vi-VN` bỏ dấu của hồ sơ đã xuất bản mới nhất có bản dịch `vi-VN` (publication sequence cao nhất, mọi ruleset; tướng đã công khai: chỉ revision người đọc thấy được); không có thì mã | Mã, tức tên quốc tế (ADR-010) |
 | Trang bị, bảng ngọc, phụ trợ, phù hiệu | Mã; mã sai quy tắc slug thì tên `vi-VN` bỏ dấu | Tên `en-US` bỏ dấu của revision đã xuất bản mới nhất (phụ trợ: bản dịch có `target_key = ''`; mục đã công khai: chỉ revision người đọc thấy được); không có thì tên `en-US` mà cấu hình tham chiếu đặt cho mục (V088, ví dụ Cấp cứu → "Heal"), đọc qua `terminology.CatalogNameOverlays`; không có thì chưa có slug |
 | Thuật ngữ | `reference_key` khi đúng quy tắc slug; không thì tên `vi-VN` bỏ dấu | Tên `en-US` bỏ dấu; không có thì chưa có slug |
-| Chế độ chơi | Mã | Chưa có slug: chế độ chưa có nội dung tiếng Anh |
+| Chế độ chơi | Mã | Tên `en-US` bỏ dấu của revision đã xuất bản mới nhất; không có thì chưa có slug (từ ADR-086, 25/12/2026) |
 
 - Tên `en-US` bỏ dấu giống tên `vi-VN` bỏ dấu là bản chép, không phải bản dịch: không tạo slug `en-US`. Ví dụ trang bị
   `bang-nhan-skadi` chưa có slug `en-US`.

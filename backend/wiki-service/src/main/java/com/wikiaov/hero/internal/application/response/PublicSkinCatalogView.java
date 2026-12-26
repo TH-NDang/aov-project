@@ -56,6 +56,7 @@ public record PublicSkinCatalogView(
     }
 
     /**
+     * @param translatedFrom the game's name the Wiki translated {@code name} from; absent for the game's own
      * @param release when the skin came out in the market read; absent until recorded (ADR-053)
      * @param markets where the skin exists; absent while no market is recorded
      */
@@ -66,6 +67,7 @@ public record PublicSkinCatalogView(
             MediaAssetReference heroHead,
             String skinKey,
             String name,
+            @Nullable String translatedFrom,
             String actualLocale,
             String rarityCode,
             Badge badge,

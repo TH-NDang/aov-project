@@ -1,0 +1,95 @@
+/*
+ * The card of a chosen place over the board (map-card.tsx). On wide screens it stands beside the place inside the
+ * board, never taller than it; on phones it is a low drawer, so the place it speaks of stays in view above it. A titled
+ * content keeps its title bar in place and scrolls under it by itself (map-details.css).
+ */
+.wiki-map-card[data-slot="popover-content"] {
+  display: flex;
+  width: min(360px, 44vw);
+  max-height: min(var(--radix-popover-content-available-height), 620px);
+  padding: 0;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 12px;
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+}
+/* A titled card is dragged by its title bar, which a small bar at its top says, as on a phone's drawer. */
+.wiki-map-card[data-titled] {
+  --map-details-grip: grab;
+  --map-details-touch: none;
+  --map-details-head-top: 14px;
+}
+.wiki-map-card[data-titled]::before {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: 50%;
+  width: 32px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--aov-muted);
+  opacity: 0.45;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 160ms ease-out;
+  content: "";
+}
+.wiki-map-card[data-titled]:hover::before {
+  opacity: 0.9;
+}
+.wiki-map-card[data-dragging] {
+  --map-details-grip: grabbing;
+  user-select: none;
+}
+.wiki-map-card[data-slot="popover-content"][data-narrow] {
+  width: min(320px, 44vw);
+}
+.wiki-map-card > .wiki-map-card-body,
+.wiki-map-drawer[data-titled] .wiki-map-card-body {
+  display: flex;
+  overflow: hidden;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: inherit;
+}
+.wiki-map-card-arrow {
+  fill: var(--aov-line-strong);
+}
+.wiki-map-drawer.public-bottom-drawer[data-vaul-drawer] {
+  --public-bottom-body-padding: 4px 16px max(20px, env(safe-area-inset-bottom));
+  min-height: 0;
+  max-height: var(--map-card-size, 54dvh);
+  box-shadow: 0 -12px 32px rgb(0 0 0 / 0.45);
+}
+/* Pulled by its title bar it is as high as the finger, let go it settles to one of its sizes (use-sheet-size.ts). */
+.wiki-map-drawer.public-bottom-drawer[data-titled]:not([data-pulled]) {
+  transition: max-height 220ms ease-out;
+}
+.wiki-map-drawer.public-bottom-drawer[data-size="low"] {
+  --map-details-touch-all: none;
+}
+/* The grabber lies on the title bar, so both read as the top of one sheet. */
+.wiki-map-drawer.public-bottom-drawer[data-titled] {
+  --public-bottom-body-display: flex;
+  --public-bottom-body-overflow: hidden;
+  --public-bottom-body-padding: 0;
+  --public-bottom-body-surface: var(--aov-surface);
+  --map-details-gutter: 16px;
+  --map-details-touch: none;
+  --map-details-end: max(20px, env(safe-area-inset-bottom));
+  background: var(--aov-raised);
+}
+/* A phone on its side is too low for half a screen. */
+@media (max-height: 480px) {
+  .wiki-map-drawer.public-bottom-drawer[data-vaul-drawer] {
+    max-height: var(--map-card-size, 80dvh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-map-drawer.public-bottom-drawer[data-titled]:not([data-pulled]) {
+    transition: none;
+  }
+}

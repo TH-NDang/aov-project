@@ -25,6 +25,7 @@ import {
   type WikiSlugLookup,
 } from "@aov/ui/lib/wiki-routes"
 import { resolveWikiAddress } from "../lib/address-resolution"
+import { preparePhrases, usePhrasesReady } from "../lib/phrasebooks"
 import { slugIndexQuery } from "../lib/slug-index-api"
 import { readBrowsingPreferences } from "../lib/browsing-preferences"
 import { prerenderedInternalPath } from "../lib/prerendered-page"
@@ -110,14 +111,20 @@ export function WikiRouter({ children }: { children: ReactNode }) {
   const switchLocale = useCallback(
     (to: WikiLocale) => {
       if (!location || to === locale) return
-      history.push(localizeWikiPath(createPath(location), to, lookup), location.state)
+      // The page stays as it is until the other language's words are there.
+      void preparePhrases(to).then(() =>
+        history.push(localizeWikiPath(createPath(location), to, lookup), location.state),
+      )
     },
     [history, location, locale, lookup],
   )
   const value = useMemo(() => ({ locale, address, switchLocale, lookup }), [locale, address, switchLocale, lookup])
 
-  // A redirect, or an address waiting for the slug index, shows nothing for the moment it takes.
-  if (!location || resolved.kind !== "render") return null
+  const ready = usePhrasesReady(locale)
+
+  // A redirect, an address waiting for the slug index or a language waiting for its words shows nothing for the moment
+  // it takes.
+  if (!location || resolved.kind !== "render" || !ready) return null
   return (
     <Router location={location} navigationType={state.action} navigator={navigator}>
       <WikiAddressContext.Provider value={value}>{children}</WikiAddressContext.Provider>

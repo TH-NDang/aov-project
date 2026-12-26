@@ -96,3 +96,15 @@ test("the label and colour of a cost line are shared by every skill, each keepin
   assert.equal(cooldown(2)!.seconds, 5, "Other details of the line stay")
   assert.equal(cooldown(2)!.label, "Hồi chiêu")
 })
+
+test("a kept edit holds the game's name a skin name was translated from", async () => {
+  const { heroWorkingSchema } = await import("../src/features/publishing/model/hero-working-copy")
+  const { fixtureContent } = await import("./fixtures/hero-workspace-data")
+  const shadow = skin("sinestrea-hand-of-shadow-1", "Bàn tay bóng tối")
+  shadow.translations[0]!.translatedFrom = "陰影之手"
+  const content = { ...fixtureContent, SKINS: { skins: [shadow], sources: [] } }
+
+  const kept = heroWorkingSchema.parse({ content, notes: {} })
+
+  assert.equal(kept.content.SKINS?.skins[0]?.translations[0]?.translatedFrom, "陰影之手")
+})

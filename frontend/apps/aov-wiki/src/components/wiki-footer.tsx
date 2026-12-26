@@ -4,6 +4,7 @@ import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { FeedbackDialog } from "./feedback-dialog"
 import { WikiIcon } from "./wiki-icon"
 import { SITE_NAME } from "../lib/seo/page-meta"
+import { WIKI_LOGO } from "../lib/wiki-logo"
 import "./wiki-footer.css"
 
 const STREAM_URL = publicSiteUrl(import.meta.env.VITE_STREAM_URL, 5174, window.location.origin)
@@ -17,7 +18,7 @@ export function WikiFooter() {
       <div className="wiki-footer-main">
         <div className="wiki-footer-about">
           <Link to={href("/")} className="wiki-footer-brand">
-            <img src="/images/mole-logo-v4-160.png" width="28" height="28" alt="" /> {SITE_NAME}
+            <img src={WIKI_LOGO.small} width="28" height="28" alt="" /> {SITE_NAME}
           </Link>
           <p>
             {text(
@@ -31,12 +32,6 @@ export function WikiFooter() {
           <ul>
             <li>
               <FeedbackDialog variant="link" />
-            </li>
-            <li>
-              <Link to={href("/official-links")}>
-                <WikiIcon name="globe" size={18} />
-                {text("Link chính thức", "Official links")}
-              </Link>
             </li>
             <li>
               <Link to={href("/contact")}>

@@ -40,8 +40,7 @@
 /* The page's own shape while it loads, so nothing moves when the map arrives. */
 .wiki-map-skeleton-title,
 .wiki-map-skeleton-filter,
-.wiki-map-skeleton-board,
-.wiki-map-skeleton-side {
+.wiki-map-skeleton-board {
   border-radius: 8px;
   background: var(--aov-wiki-panel);
   animation: wiki-map-pulse 1.4s ease-in-out infinite;
@@ -54,12 +53,6 @@
   width: min(100%, 560px);
   height: 36px;
 }
-.wiki-map-skeleton-board {
-  aspect-ratio: 1;
-}
-.wiki-map-skeleton-side {
-  height: 480px;
-}
 @keyframes wiki-map-pulse {
   50% {
     opacity: 0.6;
@@ -68,8 +61,7 @@
 @media (prefers-reduced-motion: reduce) {
   .wiki-map-skeleton-title,
   .wiki-map-skeleton-filter,
-  .wiki-map-skeleton-board,
-  .wiki-map-skeleton-side {
+  .wiki-map-skeleton-board {
     animation: none;
   }
 }

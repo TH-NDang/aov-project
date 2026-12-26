@@ -27,7 +27,6 @@ export interface BuildArcana {
 export interface Build {
   id: string
   position: number
-  imageId: string | null
   items: BuildItem[]
   enchantmentSetId: string | null
   enchantments: BuildEnchantment[]
@@ -48,7 +47,10 @@ export interface Build {
 export interface BuildHero {
   heroId: string
   heroCode: string | null
+  /** What the game of that region writes, so Chinese characters in the Taiwanese one. */
   nameOnScreen: string
+  /** The Wiki's own name of the hero, put in by `namedLikeWiki`. */
+  wikiName?: string
   captureOrder: number
   result: CaptureResult
   builds: Build[]
@@ -75,17 +77,7 @@ export interface CaptureDetail extends CaptureSummary {
   sourceRun: string
   sourceNote: string | null
   createdAt: string
-  images: CaptureImage[]
   heroes: BuildHero[]
-}
-
-/** A screenshot of the capture, kept in the private source bucket by its SHA-256 (ADR-030). */
-export interface CaptureImage {
-  imageId: string
-  fileName: string
-  width: number
-  height: number
-  layout: string
 }
 
 export interface CapturePage {
@@ -149,16 +141,6 @@ export function createBuildsApi(request: Request = backendRequest) {
       request<CaptureDetail>("/admin/build-captures", { method: "POST", body: JSON.stringify(body) }),
     review: (captureId: string, buildId: string, body: ReviewBuild) =>
       request<Reviewed>(`/admin/build-captures/${captureId}/builds/${buildId}`, {
-        method: "PUT",
-        body: JSON.stringify(body),
-      }),
-    /** Points one build at another screenshot of the preparation screen, or at none. */
-    changeImage: (
-      captureId: string,
-      buildId: string,
-      body: { expectedVersion: number; image: (Omit<CaptureImage, "layout"> & { layout: "PREPARE" }) | null },
-    ) =>
-      request<Reviewed>(`/admin/build-captures/${captureId}/builds/${buildId}/image`, {
         method: "PUT",
         body: JSON.stringify(body),
       }),

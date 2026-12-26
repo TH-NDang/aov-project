@@ -1,3 +1,4 @@
+import { localeText } from "@aov/ui/lib/locale-text"
 import * as React from "react"
 import { ArrowUpRight, ChevronLeft, X } from "lucide-react"
 import {
@@ -78,8 +79,8 @@ export function EntityReferenceCard({
   const { matched, name, description: written } = entryText(entry, locale, fallbackLocale)
   const skill = skillReferenceContext(entity, locale, matched)
   // The card's own words follow the screen: the Wiki reads in the page language, Admin stays Vietnamese for any content.
-  const english = context === "wiki" && locale.startsWith("en")
-  const description = written || (english ? "No description for this entry yet." : "Chưa có mô tả cho mục này.")
+  const text = localeText(context === "wiki" ? locale : "vi-VN")
+  const description = written || text("Chưa có mô tả cho mục này.", "No description for this entry yet.")
   const nodes = React.useMemo(() => parseRichText(description, index, { autoRecognize: false }), [description, index])
   const route = safeLinkUrl(resolveEntityRoute(entity, context, locale))
   const previousName = previous && entryText(previous, locale, fallbackLocale).name
@@ -88,7 +89,7 @@ export function EntityReferenceCard({
       {previousName && (
         <button
           type="button"
-          aria-label={english ? `Back to ${previousName}` : `Quay lại ${previousName}`}
+          aria-label={text(`Quay lại ${previousName}`, `Back to ${previousName}`)}
           className="flex min-h-10 shrink-0 items-center gap-1 border-b px-3 text-left text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
           onClick={onBack}
         >
@@ -115,7 +116,7 @@ export function EntityReferenceCard({
         </div>
         <button
           type="button"
-          aria-label={english ? `Close ${name}` : `Đóng thông tin ${name}`}
+          aria-label={text(`Đóng thông tin ${name}`, `Close ${name}`)}
           className="-mr-2 -mt-2 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
           onClick={onClose}
         >
@@ -125,18 +126,18 @@ export function EntityReferenceCard({
       <div
         ref={regionRef}
         role="region"
-        aria-label={english ? `About ${name}` : `Mô tả ${name}`}
+        aria-label={text(`Mô tả ${name}`, `About ${name}`)}
         tabIndex={0}
         className="max-h-64 min-h-12 space-y-3 overflow-y-auto overscroll-contain p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         {skill && entity.iconSource === "LIBRARY" && (
           <div className="text-xs text-muted-foreground">
-            {english ? "Reference picture from the ability library" : "Ảnh tham khảo từ thư viện kỹ năng"}
+            {text("Ảnh tham khảo từ thư viện kỹ năng", "Reference picture from the ability library")}
           </div>
         )}
         {matched.toLowerCase() !== locale.toLowerCase() && (
           <div className="text-xs text-muted-foreground">
-            {english ? "Shown in" : "Ngôn ngữ dự phòng:"} {matched}
+            {text("Ngôn ngữ dự phòng:", "Shown in")} {matched}
           </div>
         )}
         <p id={descriptionId} className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
@@ -169,7 +170,7 @@ export function EntityReferenceCard({
             href={route}
             className="flex min-h-10 items-center justify-between gap-3 rounded-md border px-3 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
           >
-            {english ? "Open" : "Mở trang"} {name}
+            {text(`Mở trang ${name}`, `Open ${name}`)}
             <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
           </a>
         </div>

@@ -5,12 +5,29 @@
  */
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { itemReaderContent } from "@aov/ui/lib/item-description"
-import { localeText } from "@aov/ui/lib/locale-text"
+import { isVietnameseLocale, localeText } from "@aov/ui/lib/locale-text"
+import { productName } from "@aov/ui/lib/product-names"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import { WAREHOUSE_TABS } from "./wiki-catalog.ts"
+import { WIKI_LOGO } from "./wiki-logo.ts"
 
 /** The 1.91:1 that every app shows as a large card. */
 export const SHARE_CARD = { width: 1200, height: 630, type: "image/jpeg" } as const
+
+/**
+ * The site's own card, for pages without a picture of their own, in Vietnamese and in English: its words are part of
+ * the picture. `pnpm build` draws both from the site's name and logo (scripts/site-cards.mts).
+ */
+export const SITE_CARD_FILES = ["/images/og-default.jpg", "/images/og-default-en.jpg"] as const
+
+/**
+ * The language a page's pictures are drawn in. The font of the cards has neither Chinese nor Thai letters, so the
+ * languages of a phrasebook show the English picture.
+ */
+export const cardLocale = (locale: string) => (isVietnameseLocale(locale) ? "vi-VN" : "en-US")
+
+/** What every drawn card shows of the site. It is part of each card's stamp, so a new name or logo renews them all. */
+const CARD_BRAND = [productName("wiki"), WIKI_LOGO.large]
 
 /** Where an armory entry's picture is drawn: `/share/entry/items/vi/kiem-truy-hon.jpg?v=…`. */
 export const ENTRY_CARD_PATH = "/share/entry"
@@ -118,7 +135,27 @@ export function cardStamp(value: unknown) {
   return hash.toString(36)
 }
 
+/** The stamp of an entry's card: what it shows of the entry and of the site. */
+export const entryCardStamp = (card: EntryCard) => cardStamp([card, CARD_BRAND])
+
 /** The address of an entry's card, for a language named by the prefix of its addresses (`vi`). */
 export function entryCardPath(card: EntryCard, prefix: string) {
-  return `${ENTRY_CARD_PATH}/${card.tab}/${prefix}/${encodeURIComponent(card.code)}.jpg?v=${cardStamp(card)}`
+  return `${ENTRY_CARD_PATH}/${card.tab}/${prefix}/${encodeURIComponent(card.code)}.jpg?v=${entryCardStamp(card)}`
 }
+
+/** Where a section's picture is drawn: `/share/section/arcana/vi.jpg?v=…`. */
+export const SECTION_CARD_PATH = "/share/section"
+
+/**
+ * The drawing of the sections' cards, with the line each card says; a new one renews every section page's picture.
+ * What a card shows of the catalog changes its picture but not its address: an overview need not be fetched again for
+ * each new entry, and a page names its card without reading the catalog.
+ */
+const SECTION_CARD_LOOK = 3
+
+/** The stamp of a section's card: its section, its name in the card's language, its drawing and the site. */
+export const sectionCardStamp = (key: string, name: string) => cardStamp([key, name, SECTION_CARD_LOOK, CARD_BRAND])
+
+/** The address of a section's card, for a language named by the prefix of its addresses (`vi`). */
+export const sectionCardPath = (key: string, name: string, prefix: string) =>
+  `${SECTION_CARD_PATH}/${key}/${prefix}.jpg?v=${sectionCardStamp(key, name)}`

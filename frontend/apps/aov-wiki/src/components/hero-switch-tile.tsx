@@ -21,6 +21,7 @@ export const HeroSwitchTile = memo(function HeroSwitchTile({
   kind,
   note,
   onPick,
+  onTake,
 }: {
   hero: HeroListItem
   /** The internal path the tile opens; the hero's own page unless given. */
@@ -37,6 +38,8 @@ export const HeroSwitchTile = memo(function HeroSwitchTile({
   note?: { value: string; label: string; empty?: boolean }
   /** Told when the tile is picked, such as to close the list it sits in. */
   onPick?: () => void
+  /** Takes the hero in place of opening its page. */
+  onTake?: (code: string) => void
 }) {
   const { href, locale } = useWikiContext()
   const [failed, setFailed] = useState<string[]>([])
@@ -49,7 +52,8 @@ export const HeroSwitchTile = memo(function HeroSwitchTile({
   function pick(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     // Picking the hero already open only closes the list.
-    if (current) event.preventDefault()
+    if (current || onTake) event.preventDefault()
+    if (!current) onTake?.(hero.code)
     onPick?.()
   }
 

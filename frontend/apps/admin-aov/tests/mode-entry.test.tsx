@@ -226,3 +226,19 @@ test("rows that were added and never filled in are not sent", async () => {
     ["Găng móc"],
   )
 })
+
+test("an enchantment keeps the list, the group and the tier it is filed under", async () => {
+  await open("dau-moc")
+  await click(button("Vật phẩm riêng"))
+  await type(await field("Tên vật phẩm"), "Bùa lực sĩ")
+  await type(await field("Danh sách của vật phẩm"), "Phù hiệu")
+  await type(await field("Nhóm vật phẩm"), "Thông dụng")
+  await choose(await field<HTMLSelectElement>("Cấp vật phẩm"), "BASIC")
+  await click(button("Thêm", document.querySelector("[data-part-form]")!))
+  await save()
+
+  assert.deepEqual(
+    modes.newest("dau-moc").content.specialItems.map(({ name, section, group, tier }) => [name, section, group, tier]),
+    [["Bùa lực sĩ", "Phù hiệu", "Thông dụng", "BASIC"]],
+  )
+})

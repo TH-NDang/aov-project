@@ -14,12 +14,17 @@ export class NotPublic extends Error {}
 /** The API answered, with no hero at all: a new system, or a fault that must not wipe the pages already online. */
 export class NothingPublished extends Error {}
 
-export function apiReader(apiBase: string, retryDelayMs: number, locale: WikiLocale) {
+export function apiReader(
+  apiBase: string,
+  retryDelayMs: number,
+  locale: WikiLocale,
+  service: "wiki" | "community" = "wiki",
+) {
   const scope = { region: STATIC_REGION, locale }
-  /** `scoped: false` for content that has no region or language variant, such as game modes. */
+  /** `scoped: false` for content that has no region variant, such as game modes, or no language variant either. */
   return async function read<T>(apiPath: string, params: Record<string, string> = {}, scoped = true): Promise<T> {
     const query = new URLSearchParams({ ...(scoped ? scope : {}), ...params })
-    const url = `${apiBase.replace(/\/$/, "")}/api/wiki/v1${apiPath}${query.size ? `?${query}` : ""}`
+    const url = `${apiBase.replace(/\/$/, "")}/api/${service}/v1${apiPath}${query.size ? `?${query}` : ""}`
     let failure: unknown
     for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
       try {
@@ -47,14 +52,31 @@ export type Reader = ReturnType<typeof apiReader>
 
 export type Slice<T> = { items: T[]; totalElements: number }
 
-/** Every row of a list; `sliceOf` finds the page in an answer that carries more than the page (GET /heroes). */
-export async function readPages<T>(read: Reader, apiPath: string, sliceOf = (body: unknown) => body as Slice<T>) {
+/** The list of skins answers no longer page than this. */
+const SKIN_PAGE_SIZE = 60
+
+/** Every skin of the library, with its hero, in the language of the reader. */
+export function readSkins<T>(read: Reader) {
+  return readPages<T>(read, "/skins", (body) => (body as { page: Slice<T> }).page, { size: SKIN_PAGE_SIZE })
+}
+
+/**
+ * Every row of a list; `sliceOf` finds the page in an answer that carries more than the page (GET /heroes), and
+ * `params` narrows the list (the domain of a patch's changes).
+ */
+export async function readPages<T>(
+  read: Reader,
+  apiPath: string,
+  sliceOf = (body: unknown) => body as Slice<T>,
+  { size = PAGE_SIZE, params = {} }: { size?: number; params?: Record<string, string> } = {},
+) {
   const items: T[] = []
   for (let page = 0; ; page++) {
     const slice = sliceOf(
       await read<unknown>(apiPath, {
+        ...params,
         page: String(page),
-        size: String(PAGE_SIZE),
+        size: String(size),
       }),
     )
     items.push(...slice.items)

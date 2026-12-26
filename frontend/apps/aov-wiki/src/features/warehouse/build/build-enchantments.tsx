@@ -1,122 +1,235 @@
-import { useMemo, type CSSProperties } from "react"
-import {
-  EnchantmentSetBuilder,
-  type SetBuilderBranch,
-  type SetBuilderEnchantment,
-} from "@aov/ui/components/warehouse/enchantment-set-builder"
+import { Fragment, useMemo, useState, type CSSProperties } from "react"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
-import { startSet, type EnchantmentSet } from "@aov/ui/lib/enchantment-set"
-import { WikiImage } from "../../../components/wiki-image"
-import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import {
-  warehouseName,
-  warehouseText,
-  type PublishedWarehouseRecord,
-  type WarehouseGroup,
-} from "../../../lib/warehouse-types"
-import { WarehouseArtwork } from "../warehouse-artwork"
-import type { WarehouseEnchantment } from "../use-item-catalog"
+  chooseEnchantment,
+  choosePrimaryBranch,
+  chooseSecondaryBranch,
+  PRIMARY_SLOTS,
+  SECONDARY_SLOTS,
+  secondaryBranches,
+  slotChoices,
+  startSet,
+  type EnchantmentSet,
+} from "@aov/ui/lib/enchantment-set"
+import { WikiImage } from "../../../components/wiki-image"
+import { useWikiContext, useWikiText } from "../../../context/wiki-context"
+import { warehouseName, warehouseText } from "../../../lib/warehouse-types"
+import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
 import { setIdsOf } from "./build-model"
-import { BuildRichText } from "./build-rich-text"
+import { BuildPeek, type PeekProps } from "./build-peek"
+import { BranchCard, branchSuitability, EnchantmentCard } from "./build-readings"
+import { SetPicker } from "./build-set-picker"
+import type { BuildCatalog } from "./use-build-catalog"
 import "./build-enchantments.css"
 
-/** A branch description that opens with its suitability label reads as the suitability alone. */
-const suitabilityOf = (description: string | null | undefined) =>
-  description?.replace(/^\s*(thích hợp|suits?)\s*:\s*/i, "").trim() || null
+const TIERS = ["", "I", "II", "III"]
+
+type Slot = (typeof PRIMARY_SLOTS)[number] | (typeof SECONDARY_SLOTS)[number]
+type Branch = BuildCatalog["branches"][number]
+/** A place of the stage: the branch of a slot, or the slot itself. */
+type Place = `${"branch" | "slot"}-${Slot}`
+type Hover = (piece: string) => Partial<PeekProps>
+
+const isPrimary = (slot: Slot) => slot <= PRIMARY_SLOTS.length
 
 /**
- * The enchantments of a build as the game's set screen: pick a primary branch, its three tiers and two secondary
- * enchantments, and read each one beside the set. `value` is the set as the address writes it (`set=`, five codes); a
- * build without a set first asks for its primary branch.
+ * The enchantments of a build on the stage of the game's set screen: the primary branch with its three tiers, then the
+ * two secondary ones under a dashed rule. A press on a place opens what it can take right there (`SetPicker`); a mouse
+ * resting on it reads what stands in it. A build without a set is asked for its primary branch first, which fills the
+ * other places with what fits. `value` is the set as the address writes it (`set=`, five codes).
  */
 export function BuildEnchantments({
-  entries,
-  groups,
-  value: codesInAddress,
+  catalog,
+  value,
   onChange,
 }: {
-  entries: PublishedWarehouseRecord[]
-  groups: WarehouseGroup[]
+  catalog: BuildCatalog
   value: string | null
   onChange: (set: string | null) => void
 }) {
-  const scope = useWikiContext()
-  const text = (vi: string, en: string) => wikiText(scope.locale, vi, en)
+  const { locale } = useWikiContext()
+  const text = useWikiText()
+  const wide = usePageLayout() === "wide"
+  const [open, setOpen] = useState<Place | null>(null)
+  const records = useMemo(() => [...catalog.enchantment.values()], [catalog.enchantment])
+  const entries = useMemo(() => records.map(({ id, content }) => ({ id, ...content })), [records])
+  const branches = useMemo(
+    () => [...catalog.branches].sort((a, b) => a.displayOrder - b.displayOrder),
+    [catalog.branches],
+  )
+  if (!branches.length || !records.length) return null
 
-  const records = useMemo(
-    () => entries.filter((entry): entry is WarehouseEnchantment => entry.kind === "enchantments"),
-    [entries],
-  )
-  const branches: SetBuilderBranch[] = useMemo(
-    () =>
-      groups.map((group) => {
-        const copy = warehouseText(group.translations, scope.locale)
-        const icon = group.icon?.currentVersion?.url
-        return {
-          code: group.code,
-          name: copy?.name || group.code,
-          color: enchantmentBranchColor(group),
-          suitability: suitabilityOf(copy?.description),
-          icon: icon ? <WikiImage src={icon} alt="" width="84" height="84" /> : null,
-        }
-      }),
-    [groups, scope.locale],
-  )
-  const enchantments: SetBuilderEnchantment[] = useMemo(
-    () =>
-      records.map((entry) => {
-        const copy = warehouseText(entry.content.translations, scope.locale)
-        return {
-          id: entry.id,
-          branchCode: entry.content.branchCode,
-          tier: entry.content.tier,
-          position: entry.content.position,
-          name: warehouseName(entry, scope.locale),
-          summary: copy?.summary,
-          description: copy?.description,
-          icon: <WarehouseArtwork entry={entry} kind="enchantments" />,
-          use: entry.content,
-        }
-      }),
-    [records, scope.locale],
-  )
-
-  // The set is read from its codes. A build without one starts from the primary branch the reader picks.
   const codes = branches.map((branch) => branch.code)
-  const value = setIdsOf(codesInAddress, records)
+  const set = setIdsOf(value, records)
+  const recordAt = (at: Slot) => set && records.find((entry) => entry.id === set[at - 1])
+  const branchAt = (at: Slot) => {
+    const code = recordAt(isPrimary(at) ? 1 : at)?.content.branchCode
+    return branches.find((branch) => branch.code === code)
+  }
+  const branchName = (branch: Branch) => warehouseText(branch.translations, locale)?.name || branch.code
+  const tone = (at: Slot) => {
+    const branch = branchAt(at)
+    return (branch ? { "--set-tone": enchantmentBranchColor(branch) } : {}) as CSSProperties
+  }
   const write = (next: EnchantmentSet) =>
     onChange(next.map((id) => records.find((entry) => entry.id === id)?.code ?? "").join(",") || null)
 
-  if (!branches.length || !enchantments.length) return null
-  if (!value)
+  const emblem = (branch: Branch) => {
+    const icon = branch.icon?.currentVersion?.url
+    return icon && <WikiImage src={icon} alt="" width={84} height={84} />
+  }
+  const branchChoices = (offered: readonly string[], chosen: Branch | undefined) =>
+    branches
+      .filter((branch) => offered.includes(branch.code))
+      .map((branch) => ({
+        id: branch.code,
+        art: <span className="wiki-build-set-mark">{emblem(branch)}</span>,
+        name: branchName(branch),
+        line: branchSuitability(branch, locale),
+        card: <BranchCard branch={branch} />,
+        chosen: branch === chosen,
+      }))
+
+  /** What a place offers and what a choice there does. */
+  function offerOf(place: Place, at: Slot) {
+    if (!set)
+      return {
+        title: text("Nhánh chính", "Primary branch"),
+        choices: branchChoices(codes, undefined),
+        pick: (code: string) => {
+          write(startSet(code, entries, codes))
+          // A tier pressed first goes on to what the branch has for it.
+          if (place.startsWith("branch")) setOpen(null)
+        },
+      }
+    if (place.startsWith("branch"))
+      return {
+        title: isPrimary(at)
+          ? text("Nhánh chính", "Primary branch")
+          : text(`Nhánh phụ ${at - 3}`, `Secondary branch ${at - 3}`),
+        choices: branchChoices(isPrimary(at) ? codes : secondaryBranches(set, entries, codes), branchAt(at)),
+        pick: (code: string) => {
+          if (code !== branchAt(at)?.code)
+            write(
+              isPrimary(at)
+                ? choosePrimaryBranch(set, code, entries, codes)
+                : chooseSecondaryBranch(set, at as 4 | 5, code, entries),
+            )
+          setOpen(null)
+        },
+      }
+    return {
+      title: isPrimary(at)
+        ? text(`Phù hiệu chính bậc ${TIERS[at]}`, `Primary tier ${TIERS[at]}`)
+        : text(`Phù hiệu phụ ${at - 3}`, `Secondary ${at - 3}`),
+      choices: slotChoices(set, at, entries).flatMap(({ id }) => {
+        const entry = records.find((candidate) => candidate.id === id)
+        if (!entry) return []
+        return {
+          id,
+          art: <WarehouseArtwork entry={entry} kind="enchantments" />,
+          name: warehouseName(entry, locale),
+          line: warehouseText(entry.content.translations, locale)?.summary,
+          card: <EnchantmentCard entry={entry} branches={branches} />,
+          chosen: id === set[at - 1],
+        }
+      }),
+      pick: (id: string) => {
+        write(chooseEnchantment(set, at, id, entries))
+        setOpen(null)
+      },
+    }
+  }
+
+  const spot = (kind: "branch" | "slot", at: Slot, hover: Hover) => {
+    const place: Place = `${kind}-${at}`
+    const offer = offerOf(place, at)
+    const branch = kind === "branch" ? branchAt(at) : undefined
+    const entry = kind === "slot" ? recordAt(at) : undefined
+    const name = branch ? branchName(branch) : entry && warehouseName(entry, locale)
+    const piece = branch?.code ?? entry?.id
     return (
-      <div className="wiki-build-branches">
-        <p>{text("Chọn nhánh chính để bắt đầu bộ phù hiệu.", "Pick the primary branch to start the set.")}</p>
-        <ul>
-          {branches.map((branch) => (
-            <li key={branch.code}>
-              <button
-                type="button"
-                style={{ "--branch": branch.color } as CSSProperties}
-                onClick={() => write(startSet(branch.code, enchantments, codes))}
-              >
-                <span className="wiki-build-branch-art">{branch.icon}</span>
-                <strong>{branch.name}</strong>
-                {branch.suitability && <span>{branch.suitability}</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <SetPicker
+        title={offer.title}
+        choices={offer.choices}
+        open={open === place}
+        // A press on another place opens that one first and closes this one after.
+        onOpenChange={(next) => setOpen((current) => (next ? place : current === place ? null : current))}
+        onPick={offer.pick}
+      >
+        <button
+          type="button"
+          className="wiki-build-set-spot"
+          data-kind={kind}
+          data-top={at === PRIMARY_SLOTS.length ? "" : undefined}
+          data-peek-side="top"
+          aria-label={name ? `${offer.title}: ${name}` : offer.title}
+          style={tone(at)}
+          {...(piece ? hover(piece) : {})}
+        >
+          {kind === "branch" ? (
+            <span className="wiki-build-set-emblem">{branch && emblem(branch)}</span>
+          ) : (
+            <span className="wiki-build-set-art">
+              {entry ? (
+                <WarehouseArtwork entry={entry} kind="enchantments" />
+              ) : (
+                <EmptyArtwork kind="enchantments" mark={<span className="wiki-build-set-plus" />} />
+              )}
+              <span className="wiki-build-set-tier">{TIERS[entry?.content.tier ?? (isPrimary(at) ? at : at - 3)]}</span>
+            </span>
+          )}
+          <span className="wiki-build-set-name">{name}</span>
+        </button>
+      </SetPicker>
     )
-  return (
-    <EnchantmentSetBuilder
-      branches={branches}
-      enchantments={enchantments}
-      value={value}
-      onChange={write}
-      text={text}
-      renderText={(body) => <BuildRichText text={body} />}
+  }
+  const line = (at: Slot) => (
+    <span
+      className="wiki-build-set-line"
+      data-top={at === PRIMARY_SLOTS.length ? "" : undefined}
+      style={tone(at)}
+      aria-hidden
     />
+  )
+
+  return (
+    <BuildPeek
+      card={(piece) => {
+        if (open) return undefined
+        const entry = records.find((candidate) => candidate.id === piece)
+        if (entry) return <EnchantmentCard entry={entry} branches={branches} />
+        const branch = branches.find((candidate) => candidate.code === piece)
+        return branch && <BranchCard branch={branch} />
+      }}
+    >
+      {(peek) => {
+        // A press belongs to the picker; the card only reads what the mouse rests on.
+        const hover: Hover = (piece) => (wide ? { ...peek(piece), onClick: undefined } : {})
+        return (
+          <div className="wiki-build-set">
+            <div className="wiki-build-set-row">
+              {spot("branch", 1, hover)}
+              {PRIMARY_SLOTS.map((at) => (
+                <Fragment key={at}>
+                  {line(at)}
+                  {spot("slot", at, hover)}
+                </Fragment>
+              ))}
+            </div>
+            <div className="wiki-build-set-row" data-side="">
+              {SECONDARY_SLOTS.map((at) => (
+                <div key={at} className="wiki-build-set-pair">
+                  {spot("branch", at, hover)}
+                  {line(at)}
+                  {spot("slot", at, hover)}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      }}
+    </BuildPeek>
   )
 }

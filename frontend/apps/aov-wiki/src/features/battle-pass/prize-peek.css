@@ -32,19 +32,10 @@
   object-fit: cover;
 }
 
-/* The next pass's rewards side by side, as its card in the list draws them. */
-.wiki-pass-peek-strip {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  height: 96px;
+/* The next pass's cover, as its card in the list draws it. */
+.wiki-pass-peek-cover {
+  height: 148px;
   background: var(--aov-wiki-night);
-}
-.wiki-pass-peek-strip img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
 }
 
 .wiki-pass-peek-body {

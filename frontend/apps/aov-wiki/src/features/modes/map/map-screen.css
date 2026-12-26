@@ -24,33 +24,76 @@
   color: var(--aov-text);
 }
 
+/*
+ * The board with the match under it, and the list of what it shows at the side of both. The first screen shows all of
+ * it: the header, the page's name and the line of the match under the board take 240px. Nothing the reader turns on or
+ * off changes a height here, so the board never jumps.
+ */
 .wiki-map-stage {
-  --stage-top: calc(var(--wiki-header-height, 64px) + 14px);
+  --stage-top: calc(var(--wiki-header-height, 64px) + 12px);
   scroll-margin-top: var(--stage-top);
+  --board-height: max(484px, min(64vw, 820px, calc(100dvh - 240px)));
+  --layers-width: 240px;
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, min(440px, 44%));
-  gap: 24px;
-  align-items: start;
+  grid-template-columns: auto minmax(0, 1fr);
+  /* Clipped and not hidden, so that nothing can scroll it sideways. */
+  overflow: clip;
+  border-radius: 12px;
 }
-/* The board never outgrows the window. */
-.wiki-map-stage-board {
-  position: sticky;
-  top: var(--stage-top);
-  max-width: min(760px, calc(100vh - var(--stage-top) - 16px));
-}
-.wiki-map-side {
+/* Weighs nothing, so that the list beside the board (map-layers.css) can say its own column. */
+:where(.wiki-map-stage) > * {
+  grid-column: 1 / -1;
   min-width: 0;
-  outline: none;
+}
+.wiki-map-stage > .wiki-map-stage-board {
+  position: relative;
+}
+@media (min-width: 1200px) {
+  :where(.wiki-map-stage) > * {
+    grid-column: 2;
+  }
 }
 
+/* ---------- How the board is drawn, at the end of the page's name ---------- */
+.wiki-map-looks {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--aov-raised);
+}
+.wiki-map-looks button {
+  font: var(--wiki-type-category);
+  min-height: 34px;
+  padding: 0 clamp(8px, 3vw, 12px);
+  border: 0;
+  border-radius: 6px;
+  white-space: nowrap;
+  background: none;
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-map-looks button:hover {
+  color: var(--aov-text);
+}
+.wiki-map-looks button[aria-pressed="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+}
+.wiki-map-looks button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
 @media (max-width: 899.98px) {
   .wiki-map-stage {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-  .wiki-map-stage-board {
-    position: static;
-    max-width: none;
+    --stage-top: var(--wiki-header-height, 56px);
+    --board-height: max(300px, min(104vw, 62dvh));
     margin-inline: calc(-1 * var(--wiki-gutter));
+    border-radius: 0;
+  }
+  .wiki-map-looks {
+    margin-left: 0;
   }
 }

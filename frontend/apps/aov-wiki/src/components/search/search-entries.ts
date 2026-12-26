@@ -1,6 +1,18 @@
 import { referenceTranslation, type EntityReference, type RichTextSettings } from "@aov/ui/lib/entity-rich-text"
 import { ITEM_STAT_FILTERS, itemStatDefinitionByCode } from "@aov/ui/lib/item-description"
-import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
+import { localeText } from "@aov/ui/lib/locale-text"
+import {
+  HERO_NICKNAMES,
+  ITEM_NAME_WORDS,
+  LANE_WORDS,
+  LIMITED_SKIN_CODE,
+  ROLE_WORDS,
+  SECTION_WORDS,
+  SKIN_TIER_WORDS,
+  SPELL_WORDS,
+  STAT_WORDS,
+} from "@aov/ui/lib/search-vocabulary"
+import { foldSearchText } from "@aov/ui/lib/search-text"
 import { SKIN_RANK_LETTERS, type SkinRankKey } from "@aov/ui/components/skin-tier-marks"
 import type { GearKind } from "@aov/ui/components/gear-frame"
 import type { FocalPoint } from "@aov/ui/lib/focal-point"
@@ -9,12 +21,15 @@ import type { ModeCard } from "../../lib/mode-cards"
 import type { HeroGlyphName } from "../hero-glyph"
 import type { WikiIconName } from "../wiki-icon"
 import type { HeroListItem } from "../../lib/hero-api"
-import { HERO_POSITIONS, HERO_ROLES } from "../../lib/hero-classifications"
+import type { HeroNameIndex } from "../../lib/hero-names"
+import { HERO_CHANGE, HERO_POSITIONS, HERO_ROLES } from "../../lib/hero-classifications"
 import { libraryHeroes } from "../../lib/hero-forms"
 import { buildPath } from "../../lib/build-address"
+import { skinPath } from "../../lib/skin-address"
 import { inWikiGlossary } from "../../lib/wiki-references"
 import { plainText } from "../../lib/seo/page-meta"
 import { prepareSearchable, type PreparedSearchable } from "../../lib/site-search"
+import type { HeroPart, NewsSubject, SearchSection } from "../../lib/search-intent"
 import { SECTION_NAMES, wikiSections } from "../../lib/wiki-sections"
 import type { HeroSearchIndex } from "../../lib/hero-search-index"
 import { SKIN_RANKS, skinRankOf, tierOptions } from "../../lib/skin-tiers"
@@ -104,8 +119,6 @@ export interface SearchEntry {
   name: string
   /** The internal path it opens, as `href` gives it. */
   to: string
-  /** History state the page read, such as the skin the skins page opens at once. */
-  state?: Record<string, string>
   search: PreparedSearchable
   /** Among results that match as well, a lower order comes first. */
   order: number
@@ -128,12 +141,20 @@ export interface SearchEntry {
   links?: SearchLink[]
   /** Out of the game now: it is still found, after what is in it. */
   retired?: boolean
+  /** A hero's pages a search can ask for with its name ("build raz"), each with the name and address it opens. */
+  parts?: Partial<Record<Exclude<HeroPart, "changes">, { name: string; to: string }>>
+  /** What a search for something new finds here: a list of the newest heroes, an item the newest patch changed. */
+  news?: readonly NewsSubject[]
+  /** The section it is, for a search that names the section. */
+  section?: SearchSection
 }
 
 export interface SearchSources {
   locale: string
   href: (path: string) => string
   heroes?: readonly HeroListItem[]
+  /** What each hero is called in every language, so a hero is found by the name another market gives it. */
+  names?: HeroNameIndex
   references?: RichTextSettings
   /** Every skin and every skill, by hero (03, hero search index). */
   index?: HeroSearchIndex
@@ -155,22 +176,12 @@ const ARCANA_COLORS: Record<string, readonly [string, string]> = {
   GREEN: ["Ngọc xanh", "Green arcana"],
 }
 
-/** Other words a reader may type for a section. */
-const SECTION_ALIASES: Partial<Record<string, string[]>> = {
-  heroes: ["hero", "tuong", "champion"],
-  skins: ["skin"],
-  ranked: ["rank", "xep hang", "ti le thang", "ty le thang", "win rate", "meta", "tier list", "bang xep hang"],
-  battlePass: ["battle pass", "ssm"],
-  items: ["item", "do", "trang bi"],
-  arcana: ["ngoc", "arcana"],
-  spells: ["phep bo tro", "bo tro", "spell"],
-  builds: ["build do", "len do"],
-  modes: ["game mode", "che do choi"],
-  map: ["ban do", "minimap"],
-  settings: ["setting", "cai dat", "thiet lap", "do hoa", "dieu khien", "fps"],
-  updates: ["patch", "ban cap nhat", "phien ban", "patch notes"],
-  terms: ["glossary", "tu dien"],
-  videos: ["clip", "youtube"],
+/** The sections a search for something new may name, by the key of their section. */
+const SEARCH_SECTIONS: Partial<Record<string, SearchSection>> = {
+  heroes: "heroes",
+  skins: "skins",
+  items: "items",
+  updates: "updates",
 }
 
 /** The aliases of each reference, by kind and id, so a hero or an item is also found by them. */
@@ -185,41 +196,75 @@ function referenceAliases(references: RichTextSettings | undefined, locale: stri
   return aliases
 }
 
-function heroEntries({ heroes = [], href, locale }: SearchSources, aliases: Map<string, string[]>): SearchEntry[] {
+/** Every name of each hero, by its id. */
+const heroNames = (index: HeroNameIndex | undefined) =>
+  new Map(index?.heroes.map(({ heroId, names }) => [heroId, names.flatMap(({ name, aliases }) => [name, ...aliases])]))
+
+function heroEntries(
+  { heroes = [], names: index, href, locale }: SearchSources,
+  aliases: Map<string, string[]>,
+): SearchEntry[] {
+  const named = heroNames(index)
+  const otherNames = (id: string) => [...(aliases.get(`hero:${id}`) ?? []), ...(named.get(id) ?? [])]
   const t = localeText(locale)
-  const english = isEnglishLocale(locale)
   const holders = new Map(heroes.map((hero) => [hero.id, hero]))
-  const label = (option: { label: string; english: string }) => (english ? option.english : option.label)
+  const label = (option: { label: string; english: string }) => t(option.label, option.english)
   // A hero that holds forms is found as each of its forms, never as itself: its picture is one form's (ADR-024).
   return libraryHeroes(heroes).map((hero) => {
     const holder = hero.holderId ? holders.get(hero.holderId) : undefined
     const lanes = HERO_POSITIONS.filter((option) => hero.positions?.includes(option.value))
     const roles = HERO_ROLES.filter((option) => hero.roles.includes(option.value))
+    const nicknames = [hero.code, ...(hero.formerCodes ?? [])].flatMap((code) => HERO_NICKNAMES[code] ?? [])
+    const page = hero.path ?? `/hero/${hero.code}`
+    const build = buildPath(hero.code)
+    const skins = href(`/skins?hero=${encodeURIComponent(holder?.code ?? hero.code)}`)
+    const videos = `/videos?hero=${encodeURIComponent(hero.id)}`
+    const name = hero.name
     return {
       key: `hero:${hero.id}`,
       kind: "hero",
-      name: hero.name,
-      to: href(hero.path ?? `/hero/${hero.code}`),
+      name,
+      to: href(page),
       search: prepareSearchable({
-        names: [hero.name, hero.code, ...(hero.formerCodes ?? []), ...(aliases.get(`hero:${hero.id}`) ?? [])],
-        related: holder ? [holder.name, holder.code, ...(aliases.get(`hero:${holder.id}`) ?? [])] : [],
+        names: [hero.name, hero.code, ...(hero.formerCodes ?? []), ...otherNames(hero.id), ...nicknames],
+        related: holder
+          ? [holder.name, holder.code, ...otherNames(holder.id), ...(HERO_NICKNAMES[holder.code] ?? [])]
+          : [],
       }),
+      parts: {
+        build: { name: t(`Build ${name}`, `${name} build`), to: href(build) },
+        arcana: { name: t(`Bảng ngọc ${name}`, `${name} arcana`), to: href(`${build}?part=arcana`) },
+        enchantments: { name: t(`Phù hiệu ${name}`, `${name} enchantments`), to: href(`${build}?part=enchantments`) },
+        spell: { name: t(`Phụ trợ ${name}`, `${name} talent`), to: href(`${build}?part=spell`) },
+        skins: { name: t(`Trang phục ${name}`, `${name} skins`), to: skins },
+        videos: { name: t(`Video ${name}`, `${name} videos`), to: href(videos) },
+        guide: { name: t(`Hướng dẫn ${name}`, `${name} guides`), to: href(`${videos}&show=guide`) },
+        // The kit is the one part of the hero page an address scrolls to.
+        kit: { name: t(`Kỹ năng ${name}`, `${name} abilities`), to: href(`${page}#wiki-kit-title`) },
+      },
       order: 0,
       picture: { type: "image", src: hero.head?.currentVersion?.url, shape: "round" },
       note: { type: "glyphs", glyphs: lanes.map((option) => ({ glyph: option.glyph, label: label(option) })) },
       art: hero.portrait?.currentVersion?.url,
       marks: [...roles, ...lanes].map((option) => ({ glyph: option.glyph, label: label(option) })),
       links: [
-        {
-          label: t("Trang phục", "Skins"),
-          icon: "skin",
-          to: href(`/skins?hero=${encodeURIComponent(holder?.code ?? hero.code)}`),
-        },
-        { label: t("Build", "Builds"), icon: "builds", to: href(buildPath(hero.code)) },
-        { label: t("Video", "Videos"), icon: "video", to: href(`/videos?hero=${encodeURIComponent(hero.id)}`) },
+        { label: t("Trang phục", "Skins"), icon: "skin", to: skins },
+        { label: t("Build", "Builds"), icon: "builds", to: href(build) },
+        { label: t("Video", "Videos"), icon: "video", to: href(videos) },
       ],
     } satisfies SearchEntry
   })
+}
+
+/**
+ * The words of a skin's tier, with its hero's name, as players type them ("SSS tier raz", "raz SSS"): the word for a
+ * tier, its letters, and the word for a skin sold for a limited time where its label is one.
+ */
+function skinTierWords(heroName: string, rank: SkinRankKey | null, rarity: string | undefined) {
+  const limited = rarity?.includes(LIMITED_SKIN_CODE) ? SKIN_TIER_WORDS.limited : []
+  if (!rank && !limited.length) return []
+  const letters = rank ? [...SKIN_TIER_WORDS.tier, SKIN_RANK_LETTERS[rank]] : []
+  return [[heroName, ...letters, ...limited].join(" ")]
 }
 
 function skinEntries({ index, href }: SearchSources): SearchEntry[] {
@@ -231,11 +276,10 @@ function skinEntries({ index, href }: SearchSources): SearchEntry[] {
         kind: "skin",
         name: skin.name,
         // The skins page opens the skin at once, among the skins of its hero.
-        to: href(`/skins?hero=${encodeURIComponent(hero.code)}`),
-        state: { openSkin: `${hero.id}:${skin.key}` },
+        to: href(skinPath(skin.key, hero.code)),
         search: prepareSearchable({
           names: [skin.name, skin.key],
-          related: [hero.name, `${hero.name} ${skin.name}`, hero.code],
+          related: [hero.name, `${hero.name} ${skin.name}`, hero.code, ...skinTierWords(hero.name, rank, skin.rarity)],
         }),
         // The finest skins first among those that match as well.
         order: rank ? SKIN_RANKS.indexOf(rank) : SKIN_RANKS.length,
@@ -306,8 +350,36 @@ function statNames(entry: PublishedWarehouseRecord) {
   })
 }
 
-function warehouseEntries({ warehouse, href, locale }: SearchSources, aliases: Map<string, string[]>): SearchEntry[] {
+/**
+ * Other names of an entry of the armory: its names in the other language, a talent's names from other games
+ * (`SPELL_WORDS`), and the words players type for a word of an item's name (`ITEM_NAME_WORDS`).
+ */
+function otherNames(entry: PublishedWarehouseRecord, shown: string) {
+  const names = entry.content.translations.map((translation) => translation.name).filter((name) => name !== shown)
+  if (entry.kind === "spells") names.push(...(SPELL_WORDS[entry.code] ?? []))
+  if (entry.kind === "items") {
+    const words = new Set(foldSearchText(shown).split(/\s+/u))
+    for (const { word, also } of ITEM_NAME_WORDS) if (words.has(foldSearchText(word))) names.push(...also)
+  }
+  return names
+}
+
+/** The newest published patch, whose changes a search for something new lists. */
+function newestPatch(patches: readonly WikiPatch[] = []) {
+  let newest: WikiPatch | undefined
+  for (const patch of patches) if (patch.published && (!newest || patch.ordinal > newest.ordinal)) newest = patch
+  return newest
+}
+
+function warehouseEntries(
+  { warehouse, href, locale, patches }: SearchSources,
+  aliases: Map<string, string[]>,
+): SearchEntry[] {
   const t = localeText(locale)
+  const newest = newestPatch(patches)
+  // What the newest patch changed, as the patch notes read it from the armory (`usePublishedChanges`).
+  const changed = (entry: PublishedWarehouseRecord) =>
+    !!newest && entry.revision.cause === "GAME_PATCH" && entry.revision.effectiveFromPatchVariantId === newest.id
   return (Object.keys(WAREHOUSE_KIND) as WarehouseKind[]).flatMap((tab) => {
     const kind = WAREHOUSE_KIND[tab]
     return (warehouse[tab] ?? []).map((entry) => {
@@ -327,13 +399,14 @@ function warehouseEntries({ warehouse, href, locale }: SearchSources, aliases: M
       ]
         .filter(Boolean)
         .join(" · ")
+      const name = warehouseName(entry, locale)
       return {
         key: `${kind}:${entry.id}`,
         kind,
-        name: warehouseName(entry, locale),
+        name,
         to: href(warehousePath(tab, entry.code)),
         search: prepareSearchable({
-          names: [warehouseName(entry, locale), entry.code, ...(aliases.get(`${kind}:${entry.id}`) ?? [])],
+          names: [name, entry.code, ...(aliases.get(`${kind}:${entry.id}`) ?? []), ...otherNames(entry, name)],
           text: found,
         }),
         // Finished items before their parts, among items that match as well.
@@ -348,6 +421,7 @@ function warehouseEntries({ warehouse, href, locale }: SearchSources, aliases: M
         text: summary || undefined,
         found: found || undefined,
         retired,
+        news: changed(entry) ? (entry.kind === "items" ? ["items", "changes"] : ["changes"]) : undefined,
       } satisfies SearchEntry
     })
   })
@@ -427,19 +501,22 @@ function pageEntries({ href, locale }: SearchSources): SearchEntry[] {
       kind: "page" as const,
       name: t(vi, en),
       to: href(section.path),
-      search: prepareSearchable({ names: [vi, en, ...(SECTION_ALIASES[section.key] ?? [])] }),
+      search: prepareSearchable({ names: [vi, en, ...(SECTION_WORDS[section.key] ?? [])] }),
       order: 0,
       picture: { type: "icon" as const, icon: section.icon },
+      section: SEARCH_SECTIONS[section.key],
     }
   })
+  const [vi, en] = ["Máy chủ thử nghiệm", "Test server"] as const
   const testServer = {
     key: "page:test-server",
     kind: "page" as const,
-    name: t("Máy chủ thử nghiệm", "Test server"),
+    name: t(vi, en),
     to: href("/updates/test-server"),
-    search: prepareSearchable({ names: ["Máy chủ thử nghiệm", "Test server", "advance server", "may chu thu"] }),
+    search: prepareSearchable({ names: [vi, en, ...(SECTION_WORDS.testServer ?? [])] }),
     order: 1,
     picture: { type: "icon" as const, icon: "flask" as const },
+    section: "testServer" as const,
   }
   return [...sections, testServer]
 }
@@ -450,20 +527,69 @@ function pageEntries({ href, locale }: SearchSources): SearchEntry[] {
  */
 function filterEntries({ href, locale, index }: SearchSources): SearchEntry[] {
   const t = localeText(locale)
-  const english = isEnglishLocale(locale)
   const heroFilters = [
-    ...HERO_ROLES.map((option) => ({ option, key: "role" })),
-    ...HERO_POSITIONS.map((option) => ({ option, key: "position" })),
-  ].map(({ option, key }) => ({
+    ...HERO_ROLES.map((option) => ({ option, key: "role", words: ROLE_WORDS[option.value] })),
+    ...HERO_POSITIONS.map((option) => ({ option, key: "position", words: LANE_WORDS[option.value] })),
+  ].map(({ option, key, words = [] }) => ({
     key: `filter:hero-${key}-${option.value}`,
     kind: "filter" as const,
-    name: english ? option.english : option.label,
+    name: t(option.label, option.english),
     to: href(`/hero?${key}=${option.value}`),
-    search: prepareSearchable({ names: [option.label, option.english] }),
+    search: prepareSearchable({
+      names: [option.label, option.english, option.short ?? "", option.shortEnglish ?? "", ...words],
+    }),
     order: 0,
     picture: { type: "glyph" as const, glyph: option.glyph },
     note: { type: "text" as const, text: t("Tướng", "Heroes") },
   }))
+  // The lists a search for something new opens: the newest heroes and skins, the heroes the newest patch changed.
+  const [changedHeroes] = HERO_CHANGE
+  const newest = [
+    {
+      key: "filter:hero-newest",
+      kind: "filter" as const,
+      name: t("Tướng mới ra", "Newest heroes"),
+      to: href("/hero?sort=release"),
+      search: prepareSearchable({ names: [t("Tướng mới ra", "Newest heroes")] }),
+      order: 0,
+      picture: { type: "icon" as const, icon: "hero" as const },
+      note: { type: "text" as const, text: t("Tướng", "Heroes") },
+      news: ["heroes"] as const,
+    },
+    ...(changedHeroes
+      ? [
+          {
+            key: `filter:hero-changed-${changedHeroes.value}`,
+            kind: "filter" as const,
+            name: t(changedHeroes.label, changedHeroes.english),
+            to: href(`/hero?changed=${changedHeroes.value}`),
+            search: prepareSearchable({
+              names: [
+                changedHeroes.label,
+                changedHeroes.english,
+                changedHeroes.short ?? "",
+                changedHeroes.shortEnglish ?? "",
+              ],
+            }),
+            order: 1,
+            picture: { type: "glyph" as const, glyph: changedHeroes.glyph },
+            note: { type: "text" as const, text: t("Tướng", "Heroes") },
+            news: ["heroes", "changes"] as const,
+          },
+        ]
+      : []),
+    {
+      key: "filter:skin-newest",
+      kind: "filter" as const,
+      name: t("Trang phục mới ra", "Newest skins"),
+      to: href("/skins?sort=release"),
+      search: prepareSearchable({ names: [t("Trang phục mới ra", "Newest skins")] }),
+      order: 2,
+      picture: { type: "icon" as const, icon: "skin" as const },
+      note: { type: "text" as const, text: t("Trang phục", "Skins") },
+      news: ["skins"] as const,
+    },
+  ]
   const skins = (index?.heroes ?? []).flatMap((hero) =>
     hero.skins.map((skin) => ({ rarityCode: skin.rarity, badge: { group: skin.group } })),
   )
@@ -489,13 +615,13 @@ function filterEntries({ href, locale, index }: SearchSources): SearchEntry[] {
       kind: "filter" as const,
       name: t(filter.vi, filter.en),
       to: href(`${warehousePath(tab)}?stats=${filter.key}`),
-      search: prepareSearchable({ names: [filter.vi, filter.en] }),
+      search: prepareSearchable({ names: [filter.vi, filter.en, ...(STAT_WORDS[filter.key] ?? [])] }),
       order: 2,
       picture: { type: "icon" as const, icon: tab === "items" ? ("items" as const) : ("arcana" as const) },
       note: { type: "text" as const, text: tab === "items" ? t("Trang bị", "Equipment") : t("Bảng ngọc", "Arcana") },
     })),
   )
-  return [...heroFilters, ...tiers, ...stats]
+  return [...heroFilters, ...newest, ...tiers, ...stats]
 }
 
 /** Everything the search can find, from the answers the Wiki keeps. */

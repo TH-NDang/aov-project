@@ -61,14 +61,13 @@ import {
 
 import { usePublicationOverview, useContentLocale } from "@/features/publishing/api/publication-overview"
 import { publicationPatchLink, publishBlockers, usesObservedStats } from "@/features/publishing/model/publish-rules"
-import { SECTIONS, type Content, type Preview, type Revision, type Section, type Skill } from "@/lib/hero-types"
+import { SECTIONS, type Content, type Preview, type Revision, type Section } from "@/lib/hero-types"
 import {
   heroListLocation,
   heroLocationId,
   heroPageLocation,
   readHeroLocation,
   switchHeroLocation,
-  type HeroContentTab,
   type HeroWorkspaceView,
 } from "@/features/publishing/model/hero-location"
 import { useHeroLocation } from "@/features/publishing/components/workspace/use-hero-location"
@@ -78,9 +77,6 @@ import { draftKey, draftRepository } from "@/app/drafts/draft-store"
 import { HeroChangesSheet, savedHeroSections } from "@/features/publishing/components/patch-changes/hero-draft-changes"
 import { PublishButton } from "@/features/publishing/components/workspace/publish-button"
 import { EntryTabs } from "@/components/entry-tabs"
-import { captureFocus, type CaptureTarget } from "@/features/publishing/model/captures/patch-capture-model"
-import { PatchCaptureMenuItem } from "@/features/publishing/components/captures/patch-capture-panel"
-import { usePatchCaptureWorkspace } from "@/features/publishing/api/use-patch-captures"
 import {
   dirtyHeroSections,
   emptyHeroContent,
@@ -107,7 +103,6 @@ import { PublishingFrame } from "./publishing-frame"
 const api = createPublishingApi(backendRequest)
 const WIKI_URL = publicSiteUrl(import.meta.env?.VITE_WIKI_URL, 5173, window.location.origin)
 const heroForm = (heroId: string, revisionId: string) => `hero:${heroId}:${revisionId}`
-const noSkills: Skill[] = []
 /** Under the pinned header, in pixels: an editor that starts higher is partly behind it. */
 const EDITOR_TOP = 120
 const DRAFT_CAUSES = ["CONTENT_CORRECTION", "TRANSLATION", "VISUAL_UPDATE", "IMPORT_CORRECTION", "OTHER"] as const
@@ -139,9 +134,6 @@ export function PublishingWorkspace({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [reviewTarget, setReviewTarget] = useState<HeroReviewItem | null>(null)
-  // What the capture panel last led the page to, while the page stays on that tab.
-  const [capturePin, setCapturePin] = useState<{ tab: HeroContentTab; group: string } | null>(null)
-  const [contentReveal, setContentReveal] = useState<{ section: Section; at: number } | null>(null)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [publishFailure, setPublishFailure] = useState("")
   const [publishing, setPublishing] = useState(false)
@@ -235,35 +227,6 @@ export function PublishingWorkspace({
     focusedProfile && profilePart === "lore" ? "Cốt truyện" : SECTIONS.find(([key]) => key === section)![2]
   const heroName =
     translatedText(preview?.content.PROFILE?.translations ?? [], location.readLocale, ["name"])?.name || "Hồ sơ tướng"
-  // The capture panel can lead the page: picking a group or a part of a screenshot opens what it is the source of.
-  const followCapture = (target: CaptureTarget) => {
-    if (editing || view !== "overview") return
-    setCapturePin(target.tab === "overview" ? { tab: target.tab, group: target.group } : null)
-    updateLocation({
-      tab: target.tab === "overview" ? null : target.tab,
-      ...(target.skill ? { skill: target.skill } : {}),
-      ...(target.skin ? { skin: target.skin } : {}),
-    })
-    setContentReveal(target.section ? { section: target.section, at: Date.now() } : null)
-  }
-  const captures = usePatchCaptureWorkspace({
-    heroId,
-    heroName: preview?.content.PROFILE ? heroName : "",
-    patchCode: statPatch?.patchCode,
-    skills: preview?.content.SKILLS?.skills ?? noSkills,
-    locale: location.readLocale,
-    ready: !!preview && !overview.isPending,
-    focus: captureFocus({
-      view,
-      tab: location.tab,
-      editing,
-      section,
-      skillKey: heroLocationId(urlParams.get("skill")),
-      skills: preview?.content.SKILLS?.skills ?? noSkills,
-      pinned: capturePin?.tab === location.tab ? capturePin.group : undefined,
-    }),
-    onNavigate: followCapture,
-  })
   // Comparing two versions opens on request, or straight away when a link asks for a comparison.
   const [comparing, setComparing] = useState(() => !!urlParams.get("compare"))
   const publicationPatch = overview.data?.variants.find(
@@ -707,7 +670,7 @@ export function PublishingWorkspace({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
-        {/* What used to sit around the name: the version, the reading language and the original screenshots. */}
+        {/* What used to sit around the name: the version and the reading language. */}
         {revision && <VersionMenuItem revision={revision} disabled={busy} onOpen={() => setVersionsOpen(true)} />}
         {preview && revision && !translating && (
           <LanguageMenuItem
@@ -717,7 +680,6 @@ export function PublishingWorkspace({
             onOpen={() => setLanguageOpen(true)}
           />
         )}
-        <PatchCaptureMenuItem />
         {preview && revision && (
           <DropdownMenuItem disabled={busy} onSelect={() => setAiTemplateOpen(true)}>
             <Sparkles />
@@ -935,7 +897,6 @@ export function PublishingWorkspace({
     <PublishingFrame
       footer={draftBar}
       revision={revision}
-      captures={captures}
       heroContent={view === "overview" || translating ? preview?.content : undefined}
       className="@container mx-auto w-full max-w-6xl min-w-0"
     >
@@ -1098,7 +1059,6 @@ export function PublishingWorkspace({
                   patchCode={statPatch?.patchCode}
                   reviewTarget={reviewTarget}
                   onReviewShown={() => setReviewTarget(null)}
-                  reveal={contentReveal}
                   content={preview.content}
                   locale={locale}
                   editable={canWrite && (editable || !!openDraft)}

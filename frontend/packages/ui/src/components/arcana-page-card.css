@@ -1,14 +1,15 @@
 /*
  * An arcana page in one card (arcana-page-card.tsx), shown when its level ring is pointed at. The ring and the stones
  * keep the proportions of the game's Prepare screen: a stone a little over three quarters of the ring's width, the
- * stones a quarter of the ring's height apart, the count small under each, as tall together as the ring.
+ * stones a quarter of the ring's height apart, the count small under each, as tall together as the ring. A place that
+ * gives the card a column sets --aov-arcana-card-width.
  */
 .aov-arcana-card {
   display: grid;
   gap: 8px;
-  width: max-content;
+  width: var(--aov-arcana-card-width, max-content);
   min-width: min(236px, calc(100vw - 40px));
-  max-width: min(340px, calc(100vw - 40px));
+  max-width: var(--aov-arcana-card-width, min(340px, calc(100vw - 40px)));
   color: var(--aov-text);
   font-size: 14px;
   line-height: 20px;

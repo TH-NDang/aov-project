@@ -84,7 +84,8 @@ public class HeroSkinSnapshots implements HeroSectionSnapshots {
             }
         });
         translations.saveAll(skin.translations().stream().map(t -> new SkinTranslationRow(revisionId,
-                skin.skinKey(), t.locale(), t.name(), t.description(), t.acquisitionNote())).toList());
+                skin.skinKey(), t.locale(), t.name(), t.description(), t.acquisitionNote(), t.translatedFrom()))
+                .toList());
     }
 
     private void ensureBadge(String code, Instant at) {
@@ -118,7 +119,7 @@ public class HeroSkinSnapshots implements HeroSectionSnapshots {
                 .map(s -> new Skin(s.getSkinKey(), s.getDisplayOrder(), s.getArtAssetId(), s.getRarityCode(),
                         texts.getOrDefault(s.getSkinKey(), List.of()).stream()
                                 .map(t -> new SkinTranslation(t.getLocale(), t.getName(), t.getDescription(),
-                                        t.getAcquisitionNote()))
+                                        t.getAcquisitionNote(), t.getTranslatedFrom()))
                                 .toList(),
                         s.getHeadAssetId(), s.getPortraitAssetId(),
                         images(options.getOrDefault(s.getSkinKey(), List.of()))))

@@ -3,6 +3,8 @@ import { Copy } from "lucide-react"
 import { Link } from "react-router"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
+import { Textarea } from "@aov/ui/components/textarea"
+import { referenceInputPlainText } from "@aov/ui/lib/reference-input-dom"
 import { AdminEntityText } from "@/features/terminology/catalog"
 import { AdminDescriptionField } from "@/features/terminology/rich-text-field"
 import { editorLink, fieldLabel, type CoverageEntry } from "./translation-model"
@@ -63,6 +65,18 @@ export const TranslationField = memo(function TranslationField(props: FieldProps
                 disabled={disabled}
                 onChange={(event) => type(event.target.value)}
               />
+            ) : entry.area === "GAME_MODE" ? (
+              // A mode's texts are plain, as its own page writes them.
+              <Textarea
+                data-translate
+                lang={locale}
+                aria-label={label}
+                placeholder={fieldLabel(field)}
+                className="min-h-9"
+                value={value}
+                disabled={disabled}
+                onChange={(event) => type(event.target.value)}
+              />
             ) : (
               <LongBox
                 label={label}
@@ -99,7 +113,10 @@ export const TranslationField = memo(function TranslationField(props: FieldProps
   )
 })
 
-/** The shared description editor, built only for the boxes being written in: a list shows forty of them at once. */
+/**
+ * The shared description editor, built only for the boxes being written in: a list shows forty of them at once. A text
+ * that came from a file or the original is read in the closed box.
+ */
 function LongBox({
   label,
   called,
@@ -121,18 +138,20 @@ function LongBox({
     if (opened) box.current?.querySelector<HTMLElement>("[contenteditable=true], textarea")?.focus()
   }, [opened])
 
-  if (!opened && !value)
+  if (!opened)
     return (
       <button
         type="button"
         data-translate
         className="trr-closed"
+        data-filled={!!value || undefined}
+        lang={value ? locale : undefined}
         aria-label={label}
         disabled={disabled}
         onFocus={() => setOpened(true)}
         onClick={() => setOpened(true)}
       >
-        <span className="type-body">{called}</span>
+        <span className="type-body">{value ? referenceInputPlainText(value) : called}</span>
       </button>
     )
   return (

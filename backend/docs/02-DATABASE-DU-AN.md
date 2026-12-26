@@ -595,7 +595,11 @@ locale
 name
 description
 acquisition_note
+translated_from VARCHAR(120) NULL
 ```
+
+`translated_from` (V126) chỉ có khi trang phục chưa từng ra ở thị trường nào dùng ngôn ngữ này nên tên do Wiki tự dịch: nó giữ
+tên trong game đã dùng để dịch (ví dụ `陰影之手` cho "Bàn tay bóng tối"). Null nghĩa là tên của chính game.
 
 Giá/cách sở hữu có cấu trúc nằm ở `hero.hero_shop_price` và `hero.hero_skin_acquisition` bên dưới; không nhét mọi thứ vào `acquisition_note` lâu dài.
 
@@ -881,6 +885,7 @@ không có danh sách.
 | position | INTEGER NOT NULL ≥ 0 |
 | kind | VARCHAR(16) NULL — icon trước dòng: `SKILL`, `SOUND`, `VOICE`, `SCENE`, `RECALL`, `FRAME`, `SPARKLE`, `DANCER`, `MASKS`, `LOOK`, `STAR`, `SHADES`, `BURST`, `POSE`, `WINGS`, `MONSTER`; null là dòng tiêu đề game viết không kèm icon (tên trang phục Quán quân) |
 | text | VARCHAR(200) NOT NULL — chữ của dòng, không rỗng (CHECK) |
+| translated_from | VARCHAR(200) NULL (`V130`) — chữ gốc của game khi `text` là do Wiki tự dịch, không rỗng (CHECK); null là chữ của chính game |
 
 PK `(list_id, position)`. `V119` nạp sẵn dòng của 327 trang phục Việt Nam đọc từ ảnh chụp game ngày 17/12/2026; chỉ
 nạp cho trang phục có thật và chưa có danh sách.
@@ -1432,6 +1437,7 @@ item.item_translation / structured children
 item.item_patch_change_set
 item.item_*_change
 item.item_slug
+item.item_old_icon
 ```
 
 Không dùng chung một `catalog_entity` polymorphic khổng lồ làm source-of-truth. Slug công khai theo ngôn ngữ cũng
@@ -1449,6 +1455,12 @@ code
 created_at
 created_by_*
 ```
+
+### `item.item_old_icon` (V131, ADR-085)
+
+Hình trang bị từng có trước hình đang dùng: `id`, `item_id` (FK `item.item`), `asset_id` (tham chiếu logic tới ảnh
+`ITEM_ICON` trong media), `added_at`, `added_by_issuer`, `added_by_subject`. Unique `(item_id, asset_id)`; chỉ mục
+`asset_id` phục vụ câu hỏi ảnh đang dùng ở đâu. Dữ liệu biên tập: thêm và xóa được, không gắn với revision.
 
 ### `item.item_revision`
 
@@ -2097,6 +2109,8 @@ kinds JSONB, translations JSONB (locale/text, tách khỏi gameplay), source_url
 Unique(owner_id,patch_variant_id); trigger từ chối UPDATE/DELETE. Projection đọc bổ sung các mốc nền
 và GAME_PATCH chưa phân loại từ revision; không ghi bản sao cho patch không thay đổi.
 REMOVED giữ snapshot quá khứ nhưng loại khỏi phân giải public từ patch đó; ADDED sau đó có thể khôi phục.
+V129 cho `patch_variant_id` của `item.item_patch_change_set` được trống, chỉ khi `kinds = ["REMOVED"]`: trang bị bị bỏ
+trước bản đầu tiên Wiki có (ADR-083), mỗi trang bị một lần trong một ruleset (unique một phần `item_undated_removal`).
 Query tổng hợp chỉ qua public contract CatalogChangeProvider; không truy cập bảng của module khác.
 V027 tạo hero.hero_patch_assessment, PK change_set_id, kind, version và actor/thời điểm cập nhật.
 Đánh giá tổng thể là metadata biên tập có optimistic version và audit, độc lập các typed immutable events.
@@ -2319,6 +2333,7 @@ patch_variant_id IS NOT NULL` cho trang patch.
 Migration V108 (09/12/2026) thêm loại `GAME_MODE` vào `subject_video_subject_kind_check`: `subject_id` là
 `gamemode.game_mode.id`, `subject_key` null, `patch_variant_id` null. Module `gamemode` xác nhận chế độ khi ghi.
 V109 thêm sẵn các video giới thiệu, hướng dẫn chế độ chơi đã chọn từ kênh chính thức và nhà sáng tạo (bỏ qua dòng đã có).
+V127 (25/12/2026) thêm 54 video nữa cho 23 chế độ theo cùng cách, trong đó 7 chế độ trước đó chưa có video nào.
 
 ## Chế độ chơi và Cờ Liên quân — V057 (ADR-023)
 

@@ -118,7 +118,12 @@ export interface Skin {
   portraitAssetId?: string | null
   images?: Partial<Record<MediaRole, ImageOption[]>>
   rarityCode: string | null
-  translations: (Translation & { description: string | null; acquisitionNote: string | null })[]
+  translations: (Translation & {
+    description: string | null
+    acquisitionNote: string | null
+    /** The game's name the Wiki translated this one from; empty for a name the game gives itself. */
+    translatedFrom?: string | null
+  })[]
 }
 export interface Skins {
   skins: Skin[]

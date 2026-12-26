@@ -1,3 +1,4 @@
+import { wordsIn, type WordPair } from "@aov/ui/lib/locale-text"
 import { isParagraphStyle, readExampleTable, type ParagraphStyle } from "./rich-text-blocks"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import { referenceKinds, type EntityKind } from "@aov/ui/lib/reference-kinds"
@@ -12,46 +13,34 @@ import {
   type RecognizableName,
 } from "./reference-names"
 
-export const entityKindLabels = {
-  hero: "Tướng",
-  skill: "Kỹ năng",
-  item: "Trang bị",
-  enchantment: "Phù hiệu",
-  arcana: "Bảng ngọc",
-  spell: "Phụ trợ",
-  mode: "Chế độ chơi",
-  circuit: "Hệ thống giải",
-  organization: "Tổ chức",
-  competition: "Giải đấu",
-  team: "Đội tuyển",
-  player: "Tuyển thủ",
-  person: "Nhân sự",
-  country: "Quốc gia / khu vực",
-  term: "Thuật ngữ",
-} as const satisfies Record<EntityKind, string>
-export type { EntityKind }
-const entityKindEnglish: Record<EntityKind, string> = {
-  hero: "Hero",
-  skill: "Ability",
-  item: "Item",
-  enchantment: "Enchantment",
-  arcana: "Arcana",
-  spell: "Talent",
-  mode: "Game mode",
-  circuit: "Tournament circuit",
-  organization: "Organization",
-  competition: "Tournament",
-  team: "Team",
-  player: "Player",
-  person: "Personnel",
-  country: "Country / region",
-  term: "Term",
+const entityKindWords: Record<EntityKind, WordPair> = {
+  hero: ["Tướng", "Hero"],
+  skill: ["Kỹ năng", "Ability"],
+  item: ["Trang bị", "Item"],
+  enchantment: ["Phù hiệu", "Enchantment"],
+  arcana: ["Bảng ngọc", "Arcana"],
+  spell: ["Phụ trợ", "Talent"],
+  mode: ["Chế độ chơi", "Game mode"],
+  circuit: ["Hệ thống giải", "Tournament circuit"],
+  organization: ["Tổ chức", "Organization"],
+  competition: ["Giải đấu", "Tournament"],
+  team: ["Đội tuyển", "Team"],
+  player: ["Tuyển thủ", "Player"],
+  person: ["Nhân sự", "Personnel"],
+  country: ["Quốc gia / khu vực", "Country / region"],
+  term: ["Thuật ngữ", "Term"],
 }
+
+/** What kind of thing a reference is, in Vietnamese. */
+export const entityKindLabels = Object.fromEntries(
+  Object.entries(entityKindWords).map(([kind, [vietnamese]]) => [kind, vietnamese]),
+) as Record<EntityKind, string>
+export type { EntityKind }
 
 /** What kind of thing a reference is, in the reader's language. Kinds this version does not know read as terms. */
 export function entityKindLabel(kind: string, locale = "vi-VN") {
   const known = (Object.hasOwn(entityKindLabels, kind) ? kind : "term") as EntityKind
-  return locale.startsWith("en") ? entityKindEnglish[known] : entityKindLabels[known]
+  return wordsIn(locale, entityKindWords[known])
 }
 
 /**
@@ -193,6 +182,15 @@ const hex = /^#(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i
 const identifier = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/
 const localePattern = /^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*$/
 const word = /[\p{L}\p{N}\p{M}_]/u
+const unspaced = /[\p{Script=Han}\p{Script=Thai}]/u
+/** What Thai writes after a consonant as part of it, and the vowels it writes before one. */
+const thaiTail = /[\p{M}ะาำๅ]/u
+const thaiLead = /[เแโใไ]/u
+/** Whether two characters in a row belong to one word. Chinese and Thai write words without a space between them. */
+const joined = (before: string, after: string) =>
+  word.test(before) &&
+  word.test(after) &&
+  (!(unspaced.test(before) || unspaced.test(after)) || thaiTail.test(after) || thaiLead.test(before))
 const skillIdentity = /^([a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12})\.([a-z0-9]+(?:-[a-z0-9]+)*)$/
 
 export function validSkillReference(entity: EntityReference): boolean {
@@ -651,9 +649,9 @@ const richTextTokens = new RegExp(
 const markedTokens = new RegExp(`${richTextTokens.source}|<mark>|<\\/mark>`, "gi")
 const referenceTokens = new RegExp(`<ref=(?:${referenceKinds}):[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}>|<\\/ref>`, "gi")
 
-/** The markup tags of rich text in `text`, in order, as `parseRichText` reads them. */
-export function richTextTags(text: string): RegExpMatchArray[] {
-  return Array.from(text.matchAll(richTextTokens))
+/** The markup tags of rich text in `text`, in order, as `parseRichText` reads them; `marks` counts highlights too. */
+export function richTextTags(text: string, options: { marks?: boolean } = {}) {
+  return Array.from(text.matchAll(options.marks ? markedTokens : richTextTokens))
 }
 
 export function parseRichText(input: string, index: EntityIndex, options: RichTextOptions = {}): RichTextNode[] {
@@ -773,15 +771,20 @@ function parseParagraph(input: string, index: EntityIndex, options: RichTextOpti
     }
     const nodes: RichTextNode[] = []
     let cursor = 0
+    /** Running text reads its names word by word, so there a name never starts or ends inside unspaced writing. */
+    const insideWord = (at: number) =>
+      index.names
+        ? word.test(chars[at - 1]?.char ?? " ") && word.test(chars[at]?.char ?? " ")
+        : joined(chars[at - 1]?.char ?? " ", chars[at]?.char ?? " ")
     for (let start = 0; start < chars.length && references < maxReferences; start++) {
-      if (start > 0 && word.test(chars[start - 1]!.char)) continue
+      if (insideWord(start)) continue
       let node = index.root
       let best: { match: Match; end: number } | undefined
       for (let end = start; end < chars.length && end - start < 200; end++) {
         const next = node.children.get(chars[end]!.char)
         if (!next) break
         node = next
-        if (chars[end + 1] && word.test(chars[end + 1]!.char)) continue
+        if (insideWord(end + 1)) continue
         let match = node.match
         if (node.localSkill) {
           const previous = nodes.at(-1)

@@ -17,6 +17,7 @@ import com.wikiaov.patch.internal.context.persistence.GameplayContextRepository.
 import com.wikiaov.patch.internal.context.persistence.SeasonUpdatesRepository;
 import com.wikiaov.patch.internal.ruleset.application.Regions;
 import com.wikiaov.platform.ApiException;
+import com.wikiaov.platform.CatalogLocales;
 import com.wikiaov.platform.PlatformErrorCode;
 import java.time.Clock;
 import java.time.Instant;
@@ -60,7 +61,8 @@ class CatalogContextsTest {
         var result = service.read("VN", "en-US");
 
         assertThat(result.regions()).hasSize(2).anySatisfy(market -> assertThat(market.available()).isFalse());
-        assertThat(result.locales()).extracting(locale -> locale.code()).containsExactly("vi-VN", "en-US");
+        assertThat(result.locales()).extracting(locale -> locale.code())
+                .containsExactlyElementsOf(CatalogLocales.READER_LOCALES);
         assertThat(result.current().rulesetId()).isEqualTo(ruleset);
         assertThat(result.current().seasonId()).isEqualTo(currentSeason);
         assertThat(result.current().patchVariantId()).isEqualTo(currentVariant);
@@ -88,7 +90,8 @@ class CatalogContextsTest {
         var vietnamese = service.read("VN", "vi-VN");
         var english = service.read("VN", "en-US");
 
-        assertThat(vietnamese.locales()).containsExactly(new Language("vi-VN"), new Language("en-US"));
+        assertThat(vietnamese.locales()).startsWith(new Language("vi-VN"), new Language("en-US"))
+                .contains(new Language("zh-TW"));
         assertThat(english.locales()).isEqualTo(vietnamese.locales());
     }
 

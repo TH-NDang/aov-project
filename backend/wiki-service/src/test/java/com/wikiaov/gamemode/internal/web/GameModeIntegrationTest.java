@@ -180,6 +180,42 @@ class GameModeIntegrationTest {
     }
 
     @Test
+    void readersGetTheWordsOfTheirLanguageAndAChangedTextLosesThem() throws Exception {
+        String id = publishedMode("NONE");
+        String translated = content(1, null, "NONE").replace("\"group\": \"ENTERTAINMENT\",", """
+                "group": "ENTERTAINMENT", "translations": {
+                  "Cờ Liên quân": {"en-US": "Carano Chess", "zh-TW": "傳說自走棋"},
+                  "Lối chơi": {"en-US": "How to play"}, "Câu đã bỏ": {"en-US": "A text that is gone"}},
+                """);
+        publishDraft(id, translated);
+
+        mvc.perform(get(PUBLIC).param("locale", "zh-TW"))
+                .andExpect(jsonPath("$.items[0].name").value("傳說自走棋"))
+                .andExpect(jsonPath("$.items[0].contentLocale").value("zh-TW"))
+                .andExpect(jsonPath("$.items[0].playersLabel").value("8 người"));
+        mvc.perform(get(PUBLIC + "/" + code).param("locale", "zh-TW"))
+                .andExpect(jsonPath("$.contentLocale").value("zh-TW"))
+                .andExpect(jsonPath("$.content.name").value("傳說自走棋"))
+                .andExpect(jsonPath("$.content.rules[0].title").value("How to play"))
+                .andExpect(jsonPath("$.content.translations").doesNotExist());
+        mvc.perform(get(PUBLIC + "/" + code)).andExpect(jsonPath("$.contentLocale").value("vi-VN"))
+                .andExpect(jsonPath("$.content.name").value("Cờ Liên quân"));
+        mvc.perform(get(ADMIN + "/" + id).with(editor()))
+                .andExpect(jsonPath("$.content.translations['Lối chơi']['en-US']").value("How to play"))
+                .andExpect(jsonPath("$.content.translations['Câu đã bỏ']").doesNotExist());
+        mvc.perform(get("/api/wiki/v1/admin/translation-coverage").with(editor()))
+                .andExpect(jsonPath("$.entries[?(@.area == 'GAME_MODE' && @.partKey == null)].ownerCode",
+                        contains(code)))
+                .andExpect(jsonPath("$.entries[?(@.area == 'GAME_MODE' && @.partKey == 'rules[0]')].name",
+                        contains("Lối chơi")));
+
+        publishDraft(id, translated.replace("\"title\": \"Lối chơi\"", "\"title\": \"Cách chơi\""));
+        mvc.perform(get(PUBLIC + "/" + code).param("locale", "en-US"))
+                .andExpect(jsonPath("$.content.name").value("Carano Chess"))
+                .andExpect(jsonPath("$.content.rules[0].title").value("Cách chơi"));
+    }
+
+    @Test
     void theGuideNeedsAnAutoChessModeConsistentReferencesAndKeepsLineupIds() throws Exception {
         String id = publishedMode("NONE");
         send(post(ADMIN + "/" + id + "/auto-chess/drafts"), "{\"content\": " + GUIDE + "}", editor())
@@ -240,6 +276,9 @@ class GameModeIntegrationTest {
                 .andExpect(jsonPath("$.content.objects[2].positions[1].key").value("do-giua"))
                 .andExpect(jsonPath("$.content.areas[0].code").value("hang-caesar"))
                 .andExpect(jsonPath("$.content.tempo[0].callouts[0].objectCode").value("caesar"));
+        // Only the pictures of the published map are read through this address.
+        mvc.perform(get(PUBLIC + "/" + code + "/map/relief-pictures/" + LINEUP_ID)).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("GAME_MODE_MAP_NOT_FOUND"));
         mvc.perform(get(ADMIN).with(editor())).andExpect(jsonPath("$[0].map.published.revisionNo").value(1));
         send(post(ADMIN + "/" + id + "/map/drafts"), "{\"content\": " + MAP + "}", editor())
                 .andExpect(status().isConflict());
@@ -375,6 +414,14 @@ class GameModeIntegrationTest {
         send(post(ADMIN + "/" + id + "/drafts/" + draft + "/publish"), "{\"expectedVersion\": 2}", publisher())
                 .andExpect(status().isOk());
         return id;
+    }
+
+    private void publishDraft(String id, String body) throws Exception {
+        JsonNode draft = json.readTree(send(post(ADMIN + "/" + id + "/drafts"), "{}", editor())
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        String path = ADMIN + "/" + id + "/drafts/" + draft.at("/revision/id").asText();
+        send(put(path), body, editor()).andExpect(status().isOk());
+        send(post(path + "/publish"), "{\"expectedVersion\": 2}", publisher()).andExpect(status().isOk());
     }
 
     private JsonNode createMode(String modeCode, String name) throws Exception {

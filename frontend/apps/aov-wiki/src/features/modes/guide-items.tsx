@@ -10,7 +10,8 @@ import "./guide-items.css"
  * stone is part of the game's artwork, so its colors live here.
  */
 function stoneColor(code: string, name: string) {
-  const key = foldSearchText(`${code} ${name}`)
+  // The code tells the colour in every language; the name does where an older group has another code.
+  const key = foldSearchText(`${code.replaceAll("-", " ")} ${name}`)
   // "xanh lam" contains "xanh la", so blue is checked first.
   if (key.includes("xanh lam") || key.includes("xanh duong")) return "#3fa2f0"
   if (key.includes("xanh la")) return "#a9c63b"

@@ -7,7 +7,7 @@ import {
   useCurrencyChoice,
   useCurrencySaveFailed,
 } from "../lib/currency"
-import { isEnglishLocale } from "@aov/ui/lib/locale-text"
+import { localeText } from "@aov/ui/lib/locale-text"
 
 const FOLLOW_DEVICE = "device"
 
@@ -27,8 +27,8 @@ export function PublicCurrencySelect({
 }) {
   const choice = useCurrencyChoice()
   const failed = useCurrencySaveFailed()
-  const english = isEnglishLocale(locale)
-  const title = english ? "Currency" : "Tiền tệ"
+  const text = localeText(locale)
+  const title = text("Tiền tệ", "Currency")
   return (
     <>
       <Select
@@ -47,7 +47,7 @@ export function PublicCurrencySelect({
           sideOffset={4}
         >
           <SelectItem value={FOLLOW_DEVICE}>
-            {`${english ? "This device" : "Theo thiết bị"} (${deviceCurrency()})`}
+            {`${text("Theo thiết bị", "This device")} (${deviceCurrency()})`}
           </SelectItem>
           {COMMON_CURRENCIES.map((option) => (
             <SelectItem key={option.code} value={option.code}>
@@ -58,9 +58,7 @@ export function PublicCurrencySelect({
       </Select>
       {failed && (
         <p className="public-account-error public-time-zone-error" role="alert">
-          {english
-            ? "Could not save to your account. Please try again."
-            : "Chưa lưu được vào tài khoản. Vui lòng thử lại."}
+          {text("Chưa lưu được vào tài khoản. Vui lòng thử lại.", "Could not save to your account. Please try again.")}
         </p>
       )}
     </>

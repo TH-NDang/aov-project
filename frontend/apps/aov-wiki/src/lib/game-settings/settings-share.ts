@@ -1,3 +1,4 @@
+import { wordsIn } from "@aov/ui/lib/locale-text"
 import type { Setting, SettingOption, SettingsPanel, Words } from "./settings-types.ts"
 
 /** The marks the game puts on an option, in words. */
@@ -20,8 +21,8 @@ export function optionLine(option: SettingOption, say: (words: Words) => string)
  * One setting or panel in a line, for the preview of its shared link: what it does in the Wiki's words, else the
  * game's first line about it, else its options.
  */
-export function exhibitSummary(entry: Setting | SettingsPanel, english: boolean): string {
-  const say = (words: Words) => (english ? words[1] : words[0])
+export function exhibitSummary(entry: Setting | SettingsPanel, locale: string): string {
+  const say = (words: Words) => wordsIn(locale, words)
   if (entry.kind === "panel") return entry.lines.map(say).join(" ")
   if (entry.explain) return say(entry.explain)
   const gameLine = entry.hint?.lines[0]

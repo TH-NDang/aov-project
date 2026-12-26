@@ -2,7 +2,7 @@
 .bpc-parts {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: 1rem 2.5rem;
+  gap: 1rem 1.25rem;
 }
 
 .bpc-part {
@@ -34,7 +34,7 @@
   min-width: 1.125rem;
   height: 1.125rem;
   border-radius: var(--aov-radius-pill);
-  background: var(--background);
+  background: var(--bpc-ground, var(--background));
   color: var(--muted-foreground);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
@@ -94,7 +94,14 @@
   gap: 0.125rem;
 }
 
-@container build-set (max-width: 36rem) {
+@container build-set (min-width: 40rem) {
+  .bpc-parts {
+    column-gap: 2.5rem;
+  }
+}
+
+/* Under this the six items and the stones no longer stand on one line beside each other. */
+@container build-set (max-width: 34.5rem) {
   .bpc-parts {
     grid-template-columns: minmax(0, 1fr);
   }

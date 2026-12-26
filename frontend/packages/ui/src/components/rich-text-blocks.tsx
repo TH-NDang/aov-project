@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react"
 import { paragraphStyles, tableLimits, type ParagraphStyle } from "../lib/rich-text-blocks"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./dialog"
 import { Button } from "./button"
+import { localeText } from "../lib/locale-text"
 
 export function RichParagraph({
   style,
@@ -17,7 +18,7 @@ export function RichParagraph({
     <span className={names.classes}>
       {style !== "note" && (
         <span className="block text-xs font-semibold text-foreground">
-          {locale.startsWith("en") ? names.labelEnglish : names.label}
+          {localeText(locale)(names.label, names.labelEnglish)}
         </span>
       )}
       {children}
@@ -31,7 +32,7 @@ export function ExampleTable({ rows, locale = "vi-VN" }: { rows: string[][]; loc
     <span className="my-2 block max-w-full overflow-x-auto rounded-md border text-left text-sm text-foreground">
       <span
         role="table"
-        aria-label={locale.startsWith("en") ? "Example table" : "Bảng ví dụ"}
+        aria-label={localeText(locale)("Bảng ví dụ", "Example table")}
         className="table w-full border-collapse tabular-nums"
       >
         {rows.map((row, r) => (

@@ -45,9 +45,9 @@ class SkinFeaturesTest {
     private static final Instant NOW = Instant.parse("2026-12-19T15:00:00Z");
     private static final Actor EDITOR = new Actor("issuer", "editor", ActorType.HUMAN, null, Set.of("hero:write"));
     private static final List<LineInput> PANEL = List.of(
-            new LineInput(SkinFeatureKind.WINGS, " Độc tôn siêu VIP:   Thay đổi hình ảnh rồng Tiểu lam "),
-            new LineInput(SkinFeatureKind.LOOK, "Chủ nhiệm giáo vụ tiêu sái kiên cường"),
-            new LineInput(null, "Trang phục Quán quân 2019"));
+            new LineInput(SkinFeatureKind.WINGS, " Độc tôn siêu VIP:   Thay đổi hình ảnh rồng Tiểu lam ", null),
+            new LineInput(SkinFeatureKind.LOOK, "Chủ nhiệm giáo vụ tiêu sái kiên cường", null),
+            new LineInput(null, "Trang phục Quán quân 2019", null));
 
     private final SkinFeatureListRepository lists = mock(SkinFeatureListRepository.class);
     private final HeroIdentityRepository heroes = mock(HeroIdentityRepository.class);
@@ -74,9 +74,10 @@ class SkinFeaturesTest {
         var saved = service.save(HERO, SKIN, "VN", new SaveFeaturesCommand(PANEL, null, null));
 
         assertThat(saved.lines()).containsExactly(
-                new SkinFeatureView.Line(SkinFeatureKind.WINGS, "Độc tôn siêu VIP: Thay đổi hình ảnh rồng Tiểu lam"),
-                new SkinFeatureView.Line(SkinFeatureKind.LOOK, "Chủ nhiệm giáo vụ tiêu sái kiên cường"),
-                new SkinFeatureView.Line(null, "Trang phục Quán quân 2019"));
+                new SkinFeatureView.Line(SkinFeatureKind.WINGS, "Độc tôn siêu VIP: Thay đổi hình ảnh rồng Tiểu lam",
+                        null),
+                new SkinFeatureView.Line(SkinFeatureKind.LOOK, "Chủ nhiệm giáo vụ tiêu sái kiên cường", null),
+                new SkinFeatureView.Line(null, "Trang phục Quán quân 2019", null));
         assertThat(audited).singleElement().satisfies(entry -> {
             assertThat(entry.action()).isEqualTo("HERO_SKIN_FEATURES_SAVED");
             assertThat(entry.metadata()).containsEntry("region", "VN").containsEntry("skinKey", SKIN)
@@ -121,12 +122,12 @@ class SkinFeaturesTest {
 
     @Test
     void aSkinMarkedAlmostNoneKeepsItsLinesForReadersToTellApart() {
-        var recorded = list(List.of(new SkinFeatureLine(SkinFeatureKind.LOOK, "Bảo Bình trí tuệ")));
+        var recorded = list(List.of(new SkinFeatureLine(SkinFeatureKind.LOOK, "Bảo Bình trí tuệ", null)));
         when(lists.findByHeroIdInAndRegionCode(List.of(HERO), "VN")).thenReturn(List.of(recorded));
         when(lists.findByHeroIdAndRegionCodeOrderBySkinKey(HERO, "VN")).thenReturn(List.of(recorded));
         when(queries.currentRevisionIds(Set.of(HERO), NOW)).thenReturn(Set.of(UUID.randomUUID()));
         var rows = List.of(new ImportedFeatures(HERO, SKIN,
-                List.of(new LineInput(SkinFeatureKind.LOOK, "Bảo Bình trí tuệ")), true));
+                List.of(new LineInput(SkinFeatureKind.LOOK, "Bảo Bình trí tuệ", null)), true));
 
         var marked = service.importFeatures("VN", new ImportFeaturesCommand(true, rows));
         var again = service.importFeatures("VN", new ImportFeaturesCommand(true, rows));
@@ -134,13 +135,14 @@ class SkinFeaturesTest {
         assertThat(marked).isEqualTo(new SkinFeatureView.ImportResult(0, 1, 0, 0));
         assertThat(again).isEqualTo(new SkinFeatureView.ImportResult(0, 0, 1, 0));
         assertThat(service.published(HERO, "VN").skins()).containsExactly(new SkinFeatureView.PublicSkin(SKIN,
-                List.of(new SkinFeatureView.Line(SkinFeatureKind.LOOK, "Bảo Bình trí tuệ")), true));
+                List.of(new SkinFeatureView.Line(SkinFeatureKind.LOOK, "Bảo Bình trí tuệ", null)), true));
     }
 
     @Test
     void aSaveThatDoesNotMentionTheMarkKeepsIt() {
         var recorded = SkinFeatureList.record(HERO, SKIN, "VN",
-                List.of(new SkinFeatureLine(SkinFeatureKind.LOOK, "Bảo Bình trí tuệ")), true, "issuer", "editor", NOW);
+                List.of(new SkinFeatureLine(SkinFeatureKind.LOOK, "Bảo Bình trí tuệ", null)), true, "issuer", "editor",
+                NOW);
         when(lists.findByHeroIdAndSkinKeyAndRegionCode(HERO, SKIN, "VN")).thenReturn(Optional.of(recorded));
 
         var corrected = service.save(HERO, SKIN, "VN", new SaveFeaturesCommand(PANEL, null, 0L));
@@ -153,7 +155,8 @@ class SkinFeaturesTest {
     @Test
     void aSkinWithoutLinesIsNeverAlmostNone() {
         var recorded = SkinFeatureList.record(HERO, SKIN, "VN",
-                List.of(new SkinFeatureLine(SkinFeatureKind.LOOK, "Bảo Bình trí tuệ")), true, "issuer", "editor", NOW);
+                List.of(new SkinFeatureLine(SkinFeatureKind.LOOK, "Bảo Bình trí tuệ", null)), true, "issuer", "editor",
+                NOW);
         when(lists.findByHeroIdAndSkinKeyAndRegionCode(HERO, SKIN, "VN")).thenReturn(Optional.of(recorded));
 
         assertThatThrownBy(() -> service.save(HERO, SKIN, "VN", new SaveFeaturesCommand(List.of(), true, 0L)))
@@ -165,7 +168,7 @@ class SkinFeaturesTest {
 
     @Test
     void aCorrectionMadeFromAnOlderReadIsRefused() {
-        var recorded = list(List.of(new SkinFeatureLine(SkinFeatureKind.SKILL, "Hiệu ứng chiêu hoa lệ rực rỡ")));
+        var recorded = list(List.of(new SkinFeatureLine(SkinFeatureKind.SKILL, "Hiệu ứng chiêu hoa lệ rực rỡ", null)));
         when(lists.findByHeroIdAndSkinKeyAndRegionCode(HERO, SKIN, "VN")).thenReturn(Optional.of(recorded));
 
         assertThatThrownBy(() -> service.save(HERO, SKIN, "VN", new SaveFeaturesCommand(PANEL, null, 3L)))
@@ -183,9 +186,37 @@ class SkinFeaturesTest {
     }
 
     @Test
+    void aLineTheWikiTranslatedKeepsTheGamesWordsForReaders() {
+        when(lists.findByHeroIdAndSkinKeyAndRegionCode(HERO, SKIN, "VN")).thenReturn(Optional.empty());
+        var input = List.of(new LineInput(SkinFeatureKind.LOOK, "Kỵ sĩ chính nghĩa kiên định", " 堅定正義的騎士 "),
+                new LineInput(SkinFeatureKind.SKILL, "Hiệu ứng chiêu thức hoa lệ", "  "));
+
+        var saved = service.save(HERO, SKIN, "VN", new SaveFeaturesCommand(input, null, null));
+
+        assertThat(saved.lines()).containsExactly(
+                new SkinFeatureView.Line(SkinFeatureKind.LOOK, "Kỵ sĩ chính nghĩa kiên định", "堅定正義的騎士"),
+                new SkinFeatureView.Line(SkinFeatureKind.SKILL, "Hiệu ứng chiêu thức hoa lệ", null));
+    }
+
+    @Test
+    void anImportThatOnlyAddsTheGamesWordsOfALineRewritesTheList() {
+        var recorded = list(List.of(new SkinFeatureLine(SkinFeatureKind.LOOK, "Kỵ sĩ chính nghĩa kiên định", null)));
+        when(lists.findByHeroIdInAndRegionCode(List.of(HERO), "VN")).thenReturn(List.of(recorded));
+        var rows = List.of(new ImportedFeatures(HERO, SKIN,
+                List.of(new LineInput(SkinFeatureKind.LOOK, "Kỵ sĩ chính nghĩa kiên định", "堅定正義的騎士")), null));
+
+        var marked = service.importFeatures("VN", new ImportFeaturesCommand(true, rows));
+        var again = service.importFeatures("VN", new ImportFeaturesCommand(true, rows));
+
+        assertThat(marked).isEqualTo(new SkinFeatureView.ImportResult(0, 1, 0, 0));
+        assertThat(again).isEqualTo(new SkinFeatureView.ImportResult(0, 0, 1, 0));
+    }
+
+    @Test
     void aBlankOrOverlongLineIsRefusedBeforeAnythingIsLocked() {
-        var blank = List.of(new LineInput(SkinFeatureKind.SOUND, "   "));
-        var tooMany = Collections.nCopies(SkinFeatures.MAX_LINES + 1, new LineInput(SkinFeatureKind.SOUND, "Âm hiệu"));
+        var blank = List.of(new LineInput(SkinFeatureKind.SOUND, "   ", null));
+        var tooMany = Collections.nCopies(SkinFeatures.MAX_LINES + 1,
+                new LineInput(SkinFeatureKind.SOUND, "Âm hiệu", null));
 
         assertThatThrownBy(() -> service.save(HERO, SKIN, "VN", new SaveFeaturesCommand(blank, null, null)))
                 .isInstanceOf(ApiException.class);
@@ -196,7 +227,7 @@ class SkinFeaturesTest {
 
     @Test
     void anImportKeepsWhatWasRecordedUnlessAskedToReplaceIt() {
-        var recorded = list(List.of(new SkinFeatureLine(SkinFeatureKind.SKILL, "Hiệu ứng chiêu hoa lệ rực rỡ")));
+        var recorded = list(List.of(new SkinFeatureLine(SkinFeatureKind.SKILL, "Hiệu ứng chiêu hoa lệ rực rỡ", null)));
         when(lists.findByHeroIdInAndRegionCode(List.of(HERO), "VN")).thenReturn(List.of(recorded));
         var rows = List.of(new ImportedFeatures(HERO, SKIN, PANEL, null));
 
@@ -215,11 +246,12 @@ class SkinFeaturesTest {
     @Test
     void anImportThatSaysWhatIsRecordedChangesNothing() {
         var recorded = list(
-                List.of(new SkinFeatureLine(SkinFeatureKind.LOOK, "Chủ nhiệm giáo vụ tiêu sái kiên cường")));
+                List.of(new SkinFeatureLine(SkinFeatureKind.LOOK, "Chủ nhiệm giáo vụ tiêu sái kiên cường", null)));
         when(lists.findByHeroIdInAndRegionCode(List.of(HERO), "VN")).thenReturn(List.of(recorded));
 
         var same = service.importFeatures("VN", new ImportFeaturesCommand(true, List.of(new ImportedFeatures(HERO,
-                SKIN, List.of(new LineInput(SkinFeatureKind.LOOK, "Chủ nhiệm giáo vụ tiêu sái kiên cường")), null))));
+                SKIN, List.of(new LineInput(SkinFeatureKind.LOOK, "Chủ nhiệm giáo vụ tiêu sái kiên cường", null)),
+                null))));
 
         assertThat(same).isEqualTo(new SkinFeatureView.ImportResult(0, 0, 1, 0));
         assertThat(audited).isEmpty();
@@ -236,8 +268,9 @@ class SkinFeaturesTest {
 
     @Test
     void readersSeeEachSkinsLinesInTheGamesOrder() {
-        var recorded = list(List.of(new SkinFeatureLine(SkinFeatureKind.LOOK, "Chủ nhiệm giáo vụ tiêu sái kiên cường"),
-                new SkinFeatureLine(SkinFeatureKind.FRAME, "Viền siêu VIP độc tôn")));
+        var recorded = list(
+                List.of(new SkinFeatureLine(SkinFeatureKind.LOOK, "Chủ nhiệm giáo vụ tiêu sái kiên cường", null),
+                        new SkinFeatureLine(SkinFeatureKind.FRAME, "Viền siêu VIP độc tôn", null)));
         when(lists.findByHeroIdAndRegionCodeOrderBySkinKey(HERO, "VN")).thenReturn(List.of(recorded));
         when(queries.currentRevisionIds(Set.of(HERO), NOW)).thenReturn(Set.of(UUID.randomUUID()));
 

@@ -1,3 +1,4 @@
+import { isVietnameseLocale, localeText } from "@aov/ui/lib/locale-text"
 import { useSyncExternalStore } from "react"
 
 /** Keycloak application-initiated actions used by account settings (ADR-028). */
@@ -47,9 +48,10 @@ export function safeAuthReturnPath(value: unknown, fallback: string) {
 }
 
 export function publicAuthError(locale = "vi") {
-  return locale.startsWith("en")
-    ? "Sign-in could not be completed. Please try again."
-    : "Chưa hoàn tất đăng nhập. Vui lòng thử lại."
+  return localeText(locale)(
+    "Chưa hoàn tất đăng nhập. Vui lòng thử lại.",
+    "Sign-in could not be completed. Please try again.",
+  )
 }
 
 const SILENT_MESSAGE = "aov-silent-login"
@@ -126,7 +128,7 @@ export function createPublicAuth(config: Config) {
       state,
       code_challenge: challenge,
       code_challenge_method: "S256",
-      ui_locales: config.locale().startsWith("en") ? "en" : "vi",
+      ui_locales: isVietnameseLocale(config.locale()) ? "vi" : "en",
     })
   }
 

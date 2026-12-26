@@ -129,19 +129,6 @@ export const heroFixLocation = (heroId: string, revisionId: string, key: Publish
     fix: key,
   })
 
-/** Opens a hero where the data a missing source image would check is shown: a skill on its own, the rest on the overview. */
-export const heroSourceLocation = (
-  heroId: string,
-  revisionId: string | undefined,
-  item: { area: "OVERVIEW" | "STATS" | "SKILL"; skillKey?: string },
-) =>
-  heroAddress(heroId, {
-    revision: revisionId,
-    view: "overview",
-    tab: item.area === "SKILL" ? "skills" : "overview",
-    skill: item.area === "SKILL" ? heroLocationId(item.skillKey ?? null) : "",
-  })
-
 /** Keep the working context while dropping identities that belong to the previous hero. */
 export function switchHeroLocation(params: URLSearchParams) {
   return patchHeroLocation(params, {

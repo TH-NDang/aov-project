@@ -46,6 +46,13 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
   const heroTitle = text("Tướng", "Heroes")
   const heroId = notes.heroSection?.id ?? "patch-hero"
 
+  // A shared link to the patch previews the splash art of the hero it changed most; the test server's page describes
+  // itself.
+  const lead = [...heroes]
+    .sort((a, b) => changeKindRank(a.kind ?? "UPDATED") - changeKindRank(b.kind ?? "UPDATED"))
+    .find((entry) => entry.splash)
+  usePageHead(testServer ? null : patchMeta(release, locale, lead?.hero?.media.SPLASH?.currentVersion))
+
   const summary = releaseSummary(release.summary)
   const links = patchSourceLinks(release.sources, notes.recordedSource ?? summary.source)
   const markets =
@@ -206,12 +213,11 @@ export function PatchDetailPage() {
   const { patchCode } = useParams()
   const releases = useQuery(patchReleasesQuery(scope))
   const release = releases.data?.find((item) => item.code === patchCode || item.id === patchCode)
+  // The patch's own head comes from PatchContent, which knows the art it is drawn over.
   usePageHead(
-    release
-      ? patchMeta(release, locale)
-      : releases.isSuccess
-        ? notFoundMeta(locale, `/updates/${encodeURIComponent(patchCode ?? "")}`, "updates")
-        : null,
+    !release && releases.isSuccess
+      ? notFoundMeta(locale, `/updates/${encodeURIComponent(patchCode ?? "")}`, "updates")
+      : null,
   )
 
   return (

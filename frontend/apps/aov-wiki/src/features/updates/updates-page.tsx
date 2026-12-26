@@ -1,4 +1,5 @@
 import { localeText } from "@aov/ui/lib/locale-text"
+import { dateFormat } from "@aov/ui/lib/time-zone"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useQueries, useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
@@ -70,7 +71,7 @@ function SeasonPlate({
     .filter((day): day is string => !!day)
     .map((day) => Date.parse(day.length === 10 ? `${day}T00:00:00Z` : day))
     .sort((a, b) => a - b)
-  const format = new Intl.DateTimeFormat(scope.locale, DAY)
+  const format = dateFormat(scope.locale, DAY)
   // Oldest patch first. Each form that came out stands on its own: a hero's first form as a new hero, a later one as a
   // new form (ADR-024). The part a hero's forms share never brings the hero.
   const launched = forms

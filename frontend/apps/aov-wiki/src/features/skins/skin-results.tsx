@@ -1,6 +1,6 @@
 import type { RefObject } from "react"
 import type { PageLayout } from "@aov/ui/hooks/use-page-layout"
-import { skinId } from "../../components/skin-preview"
+import { skinId } from "../../components/skin-artwork"
 import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
 import type { SkinEntry, SkinGroup } from "../../lib/skin-api"
 import { revealedSections, type SkinSection } from "../../lib/skin-sections"

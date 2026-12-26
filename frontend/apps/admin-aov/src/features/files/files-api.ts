@@ -157,7 +157,6 @@ export const fileKeys = {
   allFiles: ["source-files"] as const,
   file: (id: string) => ["source-file", id] as const,
   link: (sha256: string) => ["source-link", sha256] as const,
-  anyLink: ["source-link"] as const,
   anyFile: ["source-file"] as const,
   orphans: ["source-orphans"] as const,
   links: (sha256s: readonly string[]) => ["source-links", ...sha256s] as const,

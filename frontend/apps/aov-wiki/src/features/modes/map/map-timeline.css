@@ -1,0 +1,200 @@
+/*
+ * The match under the board (map-timeline.tsx): play and the clock's speed over its time, then the match itself, cut at
+ * its marks into stretches as long as their minutes, each wearing what comes then over its time. It takes all the width
+ * the rest can spare. Gold is the time by now, the time already gone, the open mark and the one just reached.
+ */
+.wiki-map-timeline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 8px 12px;
+  background: #10151f;
+}
+.wiki-map-timeline-play {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-map-timeline-play[data-running] {
+  background: var(--aov-accent);
+  color: var(--aov-on-accent);
+}
+/* Two rows as high as those of the stretches, so its time stands in line with theirs. */
+.wiki-map-timeline-clock {
+  display: grid;
+  grid-template-rows: 32px 1rem;
+  grid-template-columns: 40px 28px;
+  gap: 3px 2px;
+  place-items: center;
+}
+.wiki-map-timeline-clock output {
+  font: 700 0.875rem/1rem var(--wiki-font-reading);
+  grid-row: 2;
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-map-timeline-speed {
+  font: var(--wiki-type-meta);
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--aov-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wiki-map-timeline-speed::after {
+  content: "";
+  position: absolute;
+  inset: -8px -6px;
+}
+.wiki-map-timeline-speed:hover {
+  color: var(--aov-text);
+}
+.wiki-map-timeline button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+/* What opens a panel over the board. */
+.wiki-map-timeline-panels {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 6px;
+}
+
+/* Both its needle and its stretches are drawn by their share of the match. */
+.wiki-map-timeline-rail {
+  position: relative;
+  height: 51px;
+}
+/* The input is there for the keys: over it the stretches take every press and drag. */
+.wiki-map-timeline-rail input {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  opacity: 0;
+}
+.wiki-map-timeline-rail > i {
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  left: calc(var(--at) * 100%);
+  width: 3px;
+  height: 40px;
+  border-radius: 2px;
+  background: var(--aov-accent);
+  box-shadow: 0 0 0 2px #10151f;
+  pointer-events: none;
+  translate: -50% 0;
+}
+.wiki-map-timeline-rail input:focus-visible + i {
+  box-shadow:
+    0 0 0 2px #10151f,
+    0 0 0 5px var(--aov-accent-soft);
+}
+.wiki-map-timeline-rail ol {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-map-timeline-rail li {
+  position: absolute;
+  top: 0;
+  left: calc(var(--from) * 100%);
+  width: calc((var(--to) - var(--from)) * 100%);
+}
+.wiki-map-timeline-rail li button {
+  font: 700 0.8125rem/1rem var(--wiki-font-reading);
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 0 3px 0 0;
+  border: 0;
+  background: none;
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+/* The part of a stretch that has gone is filled. */
+.wiki-map-timeline-rail li span {
+  --gone: calc((var(--at) - var(--from)) / (var(--to) - var(--from)) * 100%);
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 5px;
+  overflow: hidden;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 6px;
+  background: linear-gradient(to right, #39342a var(--gone), #1b2230 var(--gone));
+  color: var(--aov-text-soft);
+}
+.wiki-map-timeline-rail li :is(img, svg) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.wiki-map-timeline-rail li :is(img, svg) + :is(img, svg) {
+  margin-left: -8px;
+}
+.wiki-map-timeline-rail li button:hover span {
+  border-color: var(--aov-muted);
+}
+.wiki-map-timeline-rail li button:is([aria-pressed="true"], [data-now]) {
+  color: var(--aov-accent);
+}
+.wiki-map-timeline-rail li button[aria-pressed="true"] span {
+  border-color: var(--aov-accent);
+}
+@media (max-width: 899.98px) {
+  .wiki-map-timeline {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding: 8px 12px;
+  }
+  .wiki-map-timeline-play {
+    width: 40px;
+    height: 40px;
+  }
+  .wiki-map-timeline-clock {
+    display: flex;
+    gap: 10px;
+  }
+  .wiki-map-timeline-clock output {
+    font: 700 1.125rem/1.25rem var(--wiki-font-reading);
+  }
+  .wiki-map-timeline-rail {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+/* On a phone two minutes are as wide as an icon and a half. */
+@media (max-width: 519.98px) {
+  .wiki-map-timeline-rail li button {
+    font-size: 0.75rem;
+    letter-spacing: -0.02em;
+  }
+  .wiki-map-timeline-rail li span {
+    padding: 0 3px;
+  }
+  .wiki-map-timeline-rail li :is(img, svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .wiki-map-timeline-rail li :is(img, svg) + :is(img, svg) {
+    margin-left: -11px;
+  }
+}

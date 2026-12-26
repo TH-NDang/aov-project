@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link, Navigate, useLocation, useParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
 import { WikiWayUp } from "../../components/wiki-way-up"
@@ -17,6 +16,8 @@ import { WikiApiError } from "../../lib/wiki-api"
 import { guideQuery, modeCardsQuery, modeQuery, type ModeContent } from "./mode-api"
 import { ModeCards } from "./mode-cards"
 import { modeMissingParts, type ModeMissingPart } from "@aov/ui/lib/game-mode"
+import { ModeHeroes } from "./mode-heroes"
+import { ModeItems } from "./mode-items"
 import { ModeHeading, RuleList } from "./mode-ui"
 import { ModeSpotlight, ModeVideos, useModeVideos } from "./mode-videos"
 import { BUILDER_TAB, readSharedLineup, sharedLineupMeta } from "./shared-lineup"
@@ -34,9 +35,9 @@ export function ModeDetailPage() {
   const { href, locale } = useWikiContext()
   const text = useWikiText()
   const layout = usePageLayout()
-  const mode = useQuery(modeQuery(code))
+  const mode = useQuery(modeQuery(code, locale))
   const hasGuide = !!mode.data?.hasGuide
-  const guide = useQuery({ ...guideQuery(code), enabled: hasGuide })
+  const guide = useQuery({ ...guideQuery(code, locale), enabled: hasGuide })
   const videos = useModeVideos(mode.data?.id)
   // Every tab shares the mode's address as canonical: only the mode page itself is prerendered.
   const headArt = mode.data?.content.artAssetId ? mode.data.images[mode.data.content.artAssetId] : null
@@ -47,11 +48,12 @@ export function ModeDetailPage() {
       : null
   usePageHead(
     lineup?.units.length
-      ? sharedLineupMeta(lineup, locale, wikiPrefix(locale))
+      ? sharedLineupMeta(lineup, locale)
       : mode.data
         ? modeMeta(
             {
               code: mode.data.code,
+              contentLocale: mode.data.contentLocale,
               name: mode.data.content.name,
               summary: mode.data.content.summary,
               hasGuide,
@@ -99,6 +101,7 @@ export function ModeDetailPage() {
   // A guide's rules repeat and extend the mode's, so the page shows one list: the longer one.
   const guideRules = guide.data?.content.rules ?? []
   const rules = guideRules.length > content.rules.length ? guideRules : content.rules
+  const ruleImages = rules === guideRules ? guide.data?.images : images
   const edition = guide.data?.content.edition
 
   return (
@@ -156,60 +159,17 @@ export function ModeDetailPage() {
                   {text("Luật chơi đầy đủ", "Full rules")}
                   <WikiIcon name="chevron" size={20} />
                 </summary>
-                <RuleList rules={rules} collapsible={layout === "compact"} />
+                <RuleList rules={rules} images={ruleImages} collapsible={layout === "compact"} />
               </details>
             ) : (
               <section className="wiki-mode-section" aria-labelledby="wiki-mode-rules">
                 <ModeHeading id="wiki-mode-rules" title={text("Luật chơi", "Rules")} />
-                <RuleList rules={rules} collapsible={layout === "compact"} />
+                <RuleList rules={rules} images={ruleImages} collapsible={layout === "compact"} />
               </section>
             ))}
 
-          {content.heroes.length > 0 && (
-            <section className="wiki-mode-section" aria-labelledby="mode-heroes">
-              <ModeHeading
-                id="mode-heroes"
-                title={text("Tướng của chế độ", "Heroes of this mode")}
-                count={content.heroes.length}
-              />
-              <ul className="wiki-mode-hero-list">
-                {content.heroes.map((hero) => (
-                  <li key={hero.name}>
-                    {hero.heroCode ? (
-                      <Link to={href(`/hero/${hero.heroCode}`)}>{hero.name}</Link>
-                    ) : (
-                      <span>{hero.name}</span>
-                    )}
-                    {hero.note && <small>{hero.note}</small>}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {content.specialItems.length > 0 && (
-            <section className="wiki-mode-section" aria-labelledby="mode-items">
-              <ModeHeading
-                id="mode-items"
-                title={text("Vật phẩm riêng", "Special items")}
-                count={content.specialItems.length}
-              />
-              <ul className="wiki-mode-item-list">
-                {content.specialItems.map((item) => {
-                  const icon = item.iconAssetId ? images[item.iconAssetId] : null
-                  return (
-                    <li key={item.name}>
-                      {icon ? <img src={icon.url} alt="" loading="lazy" /> : <span aria-hidden="true" />}
-                      <div>
-                        <h3>{item.name}</h3>
-                        {item.description && <p>{item.description}</p>}
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
-          )}
+          <ModeItems items={content.specialItems} images={images} />
+          <ModeHeroes heroes={content.heroes} />
 
           {layout === "compact" && <Sources content={content} edition={edition} />}
           {!hasGuide && <OtherModes code={code} group={content.group} />}
@@ -270,7 +230,8 @@ function Sources({ content, edition }: { content: ModeContent; edition?: string 
 /** A mode with little recorded still leads somewhere: four more modes of its group, those with art first. */
 function OtherModes({ code, group }: { code: string; group: ModeContent["group"] }) {
   const text = useWikiText()
-  const modes = useQuery(modeCardsQuery())
+  const { locale } = useWikiContext()
+  const modes = useQuery(modeCardsQuery(locale))
   const peers = (modes.data?.items ?? []).filter((mode) => mode.group === group)
   const at = peers.findIndex((mode) => mode.code === code)
   // Starting after this mode and wrapping around gives every page different neighbours.

@@ -1,4 +1,4 @@
-import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
+import { localeText } from "@aov/ui/lib/locale-text"
 import { formulaText, mechanicSkillKey } from "@aov/ui/lib/skill-rank-values"
 import type { PublicSkill } from "./hero-api"
 /** Readable wording for published hero change records. Unknown keys and formulas stay as the source wrote them. */
@@ -45,9 +45,8 @@ export function changeFieldLabel(key: string | null | undefined, locale: string)
   const field = key.slice(key.lastIndexOf(".") + 1)
   const known = FIELDS[field]
   if (known) return text(locale, ...known)
-  if (!isEnglishLocale(locale)) return "Thông số"
   const words = field.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase()
-  return words.charAt(0).toUpperCase() + words.slice(1)
+  return text(locale, "Thông số", words.charAt(0).toUpperCase() + words.slice(1))
 }
 
 /** Skill keys follow skill-{slot}-{form}; slot 0 is the passive. */

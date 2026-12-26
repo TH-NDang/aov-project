@@ -91,6 +91,31 @@ export function MapGlyph({ glyph, size = 20 }: { glyph?: Glyph | null; size?: nu
   return <Drawing size={size}>{(glyph && GLYPHS[glyph]) || fallback}</Drawing>
 }
 
+/** A big monster that walks up and down: the crown of a boss over the way it goes. */
+export function PatrolMark({ size = 20 }: { size?: number }) {
+  return (
+    <Drawing size={size}>
+      <path d="M6.5 13.5h11l.9-7-3.6 2.4L12 4 9.2 8.9 5.6 6.5Z" />
+      <path d="M3 19h18M5.5 16.7 3 19l2.5 2.3M18.5 16.7 21 19l-2.5 2.3" />
+    </Drawing>
+  )
+}
+
+const GROUND_MARKS = {
+  lanes: "M4 20V8a4 4 0 0 1 4-4h12M20 4v12a4 4 0 0 1-4 4H4M4 20 20 4",
+  areas: "M4 5.5 9.5 4l5.5 2 5-1.5v14L15 20l-5.5-2L4 19.5ZM4 13l5.5-2.5 5 3L20 11",
+  reach: "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17M12 8.5l3 1.8v3.4l-3 1.8-3-1.8v-3.4Z",
+}
+
+/** The ways of a map, its areas and how far its towers shoot, as they are drawn on the ground. */
+export function GroundMark({ of, size = 20 }: { of: keyof typeof GROUND_MARKS; size?: number }) {
+  return (
+    <Drawing size={size}>
+      <path d={GROUND_MARKS[of]} />
+    </Drawing>
+  )
+}
+
 /** A map lane wears the mark of the hero lane it stands for, so a lane reads the same on the map and on a hero. */
 export function LaneMark({ lane, size = 20 }: { lane: Pick<MapLane, "glyph" | "positions" | "path">; size?: number }) {
   return <HeroLaneIcon lane={heroLaneOf(lane)} size={size} />

@@ -10,7 +10,7 @@ import org.springframework.http.ResponseEntity;
 
 @Tag(name = "build")
 public interface BuildPublicApi {
-    @Operation(operationId = "buildPublicApi_heroBuilds", summary = "Recommended builds of a hero", description = "For each game tab, the builds of the newest confirmed capture of the market that lists the hero. Builds with equal content are merged with every place they hold in the game's list. Unrecognized query parameters are rejected.", responses = {
+    @Operation(operationId = "buildPublicApi_heroBuilds", summary = "Recommended builds of a hero", description = "For each game tab, the builds of the newest confirmed capture of the market that lists the hero. Builds with equal content are merged with every place they hold in the game's list. markets names every market that has builds of the hero. Unrecognized query parameters are rejected.", responses = {
             @ApiResponse(responseCode = "200", description = "Recommended builds.", useReturnTypeSchema = true)
     })
     ResponseEntity<BuildViews.HeroBuilds> heroBuilds(

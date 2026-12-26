@@ -7,7 +7,7 @@ export const TOURNAMENT_MODE = "5v5"
 
 /** Every query key of the Wiki's battlefield maps. */
 export const battleMapKeys = {
-  map: (mode: string) => ["battle-map", mode] as const,
+  map: (mode: string, locale: string) => ["battle-map", mode, locale] as const,
 }
 
 /** A published battlefield map: its content and the uploaded pictures it names, by asset. */
@@ -16,12 +16,13 @@ export interface BattleMap {
   images: Record<string, { url: string }>
 }
 
-/** The published battlefield map of a mode, as the Wiki shows it; it changes only when an editor publishes. */
-export const battleMapQuery = (mode: string) =>
+/** The published battlefield map of a mode in the reader's language, as the Wiki shows it; it changes only when an editor publishes. */
+export const battleMapQuery = (mode: string, locale: string) =>
   queryOptions({
-    queryKey: battleMapKeys.map(mode),
+    queryKey: battleMapKeys.map(mode, locale),
     queryFn: async ({ signal }) => {
-      const map = await wikiPublicRequest<BattleMap>(`/game-modes/${encodeURIComponent(mode)}/map`, { signal })
+      const address = `/game-modes/${encodeURIComponent(mode)}/map?locale=${encodeURIComponent(locale)}`
+      const map = await wikiPublicRequest<BattleMap>(address, { signal })
       return { content: map.content, images: map.images ?? {} } satisfies BattleMap
     },
     staleTime: 60 * 60_000,

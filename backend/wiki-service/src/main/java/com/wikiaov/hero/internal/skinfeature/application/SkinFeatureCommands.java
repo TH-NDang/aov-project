@@ -33,12 +33,15 @@ public final class SkinFeatureCommands {
     /**
      * One line of a panel.
      *
-     * @param kind the glyph in front of it; absent for a heading the game writes without a glyph
-     * @param text the game's words for it
+     * @param kind           the glyph in front of it; absent for a heading the game writes without a glyph
+     * @param text           the game's words for it
+     * @param translatedFrom the words another market's game shows, when the Wiki translated the line itself; absent for
+     *                       the game's own words
      */
     public record LineInput(
             @Nullable SkinFeatureKind kind,
-            @NotBlank @Size(max = SkinFeatures.MAX_TEXT) String text
+            @NotBlank @Size(max = SkinFeatures.MAX_TEXT) String text,
+            @Nullable @Size(max = SkinFeatures.MAX_TEXT) String translatedFrom
     ) {
     }
 

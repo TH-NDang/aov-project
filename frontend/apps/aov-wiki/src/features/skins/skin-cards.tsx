@@ -14,10 +14,12 @@ import type { SkinEntry, SkinGroup } from "../../lib/skin-api"
 import { skinPlace } from "../../lib/skin-groups"
 import { SkinIcon } from "../../components/skin-icon"
 import { foundElsewhere, marketMarkName, SkinMarketFlags } from "../../components/skin-markets"
+import { translatedNameLine } from "../../components/skin-name-mark"
+import { WikiIcon } from "../../components/wiki-icon"
 import { WikiTip } from "../../components/wiki-tip"
 import { marketMark } from "../../lib/skin-markets"
 import { ArtStates, useArtStates } from "../../components/art-states"
-import { HeroHead, SkinArtwork, SkinBadgeImage, skinId } from "../../components/skin-preview"
+import { HeroHead, SkinArtwork, SkinBadgeImage, skinId } from "../../components/skin-artwork"
 import { passRewardWords, useSkinPassReward } from "../../components/skin-pass-level"
 
 type Text = ReturnType<typeof useWikiText>
@@ -96,9 +98,10 @@ export function SkinCard({
   const text = useWikiText()
   const reward = useSkinPassReward(skin)
   const market = marketMark(skin.markets, region)
-  // What the card does not write over its picture: the battle pass level that gave the skin, its estimated rank, the
-  // names of the markets whose flags it wears.
+  // What the card does not write over its picture: that the Wiki translated its name itself, the battle pass level that
+  // gave the skin, its estimated rank, the names of the markets whose flags it wears.
   const more = [
+    translatedNameLine(skin, text),
     reward && passRewardWords(reward, text),
     estimate?.line,
     foundElsewhere(skin, region, locale, text),
@@ -124,6 +127,8 @@ export function SkinCard({
       <span className="wiki-skin-card-caption">
         {showHero && <span className="wiki-skin-card-hero">{skin.heroName}</span>}
         <span className="wiki-skin-card-name" data-cut="">
+          {/* Ahead of the name, which may be cut short at its end. */}
+          {skin.translatedFrom && <WikiIcon className="wiki-skin-card-translated" name="translated" size={14} />}
           {skin.name}
         </span>
         {market && <span className="wiki-skin-card-market">{marketMarkName(market, region, text, true)}</span>}

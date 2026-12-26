@@ -125,6 +125,8 @@ public final class BuildViews {
             UUID heroId,
             String heroCode,
             String regionCode,
+            /** Every market whose newest captures hold a build of the hero, by code. */
+            List<String> markets,
             List<Source> sources
     ) {
     }

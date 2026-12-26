@@ -1,19 +1,24 @@
 import { formLabelRole, formerFormKeys, heroFormPath } from "../hero-forms.ts"
 import type { HeroRole } from "../hero-classifications.ts"
+import type { OtherHeroNames } from "../hero-names.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { buildPath } from "../build-address.ts"
-import { absoluteUrl, headTags } from "./head-tags.ts"
+import { absoluteUrl, renderHeadTags } from "./head-tags.ts"
 import { localizedPageMeta } from "./localized-meta.ts"
 import {
+  battlePassMeta,
+  buildMeta,
   contactMeta,
-  DEFAULT_IMAGE,
   heroMeta,
   heroPositionLabels,
   heroRoleLabels,
   homeMeta,
+  isDefaultImage,
+  mapMeta,
   modeMeta,
-  officialLinksMeta,
+  patchDayText,
   patchMeta,
+  patchRelease,
   plainText,
   sectionMeta,
   SECTIONS,
@@ -21,8 +26,13 @@ import {
   settingsTopicMeta,
   SITE_NAME,
   termMeta,
+  testServerMeta,
+  TEST_SERVER_PAGE,
   warehouseEntryMeta,
+  type BattlePassMetaSource,
   type HeroMetaSource,
+  type MapMetaSource,
+  type MediaVersionLike,
   type ModeMetaSource,
   type PageImage,
   type PageMeta,
@@ -32,9 +42,12 @@ import {
   type WarehouseTab,
 } from "./page-meta.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
+import { changeKindRank } from "@aov/ui/lib/change-kinds"
 import { localeText, marketName } from "@aov/ui/lib/locale-text"
 import {
+  addressLocale,
   DEFAULT_WIKI_LOCALE,
+  hreflangOf,
   localizeWikiPath,
   wikiPathSubject,
   withWikiPathSubject,
@@ -42,7 +55,10 @@ import {
   type WikiSlugLookup,
 } from "@aov/ui/lib/wiki-routes"
 import { resizedImageUrl, sizedImageSources, type ImageResize } from "@aov/ui/lib/sized-image"
+import { patchesNewestFirst, renderPatchNotes, type NoteSkill, type PatchNotes } from "./patch-notes.ts"
+import { described, escapeHtml, link, list, paragraph, time, unescapeHtml } from "./static-html.ts"
 import { HOME_BANNERS, HOME_BANNER_WIDTH } from "../home-banners.ts"
+import { changeSetKind } from "../wiki-change-format.ts"
 import { SETTINGS_TOPICS, settingsPath, topicEntries } from "../game-settings/settings-topics.ts"
 import { LINK_MARKETS, LINK_NEEDS, NEED_NAMES, OFFICIAL_LINKS, type LinkMarket } from "../official-links.ts"
 
@@ -64,7 +80,8 @@ export interface PublishedBuild {
 export interface PublishedHero extends HeroMetaSource {
   id: string
   positions?: readonly string[]
-  skills: readonly { name?: string | null; description?: string | null }[]
+  /** Each skill's key, kind and order also place a patch note's change in the kit. */
+  skills: readonly (NoteSkill & { description?: string | null })[]
   skins: readonly { name?: string | null }[]
   /** The first build of each source; older callers may leave them out. */
   builds?: readonly PublishedBuild[]
@@ -94,7 +111,15 @@ export interface PublishedEntry extends WarehouseEntryLike {
 }
 
 export interface PublishedPatch extends PatchLike {
+  id?: string
+  /** The order patches were created in; it settles two patches of one day. */
+  sequence?: number | null
+  variantId?: string
   effectiveAt?: string | null
+  /** The day the game's test server opened the patch (ADR-052). */
+  testOpenedOn?: string | null
+  /** What the patch changed, read for the newest patches only; without it the page shows the patch's own text. */
+  notes?: PatchNotes
 }
 
 /** What the public API shows in one language. */
@@ -104,12 +129,24 @@ export interface PublishedCatalog {
   warehouse: Record<WarehouseTab, readonly PublishedEntry[]>
   terms: readonly { id: string; name: string; description?: string | null; locale?: string }[]
   patches: readonly PublishedPatch[]
+  /** The patches on the game's test server, newest first (ADR-052); older callers may leave them out. */
+  testServer?: readonly PublishedPatch[]
   /** Published game modes; older callers may leave them out. */
   modes?: readonly PublishedMode[]
+  /** The battlefield maps of the modes that have one, in the order of the modes; older callers may leave them out. */
+  maps?: readonly PublishedMap[]
+  /** The battle passes, newest first; older callers may leave them out. */
+  battlePasses?: readonly BattlePassMetaSource[]
 }
 
 export interface PublishedMode extends ModeMetaSource {
   group: string
+  publishedAt?: string | null
+  /** Whether the mode has a published battlefield map (GET /game-modes/{code}/map). */
+  hasMap?: boolean
+}
+
+export interface PublishedMap extends MapMetaSource {
   publishedAt?: string | null
 }
 
@@ -156,28 +193,18 @@ type DraftPage = Omit<StaticPage, "internalPath" | "redirect"> & {
   formerPaths?: readonly string[]
 }
 
-const escapeHtml = (value: string) =>
-  value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;")
-
-const unescapeHtml = (value: string) =>
-  value
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&")
-
-const link = (href: string, text: string) => `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`
-const list = (rows: readonly string[]) =>
-  rows.length ? `<ul>${rows.map((row) => `<li>${row}</li>`).join("")}</ul>` : ""
-const paragraph = (text: string | null | undefined) => (text ? `<p>${escapeHtml(text)}</p>` : "")
-/** A linked name with what follows it in a list, when there is something. */
-const described = (label: string, text: string | null | undefined) => (text ? `${label}: ${escapeHtml(text)}` : label)
+/** What else a hero is called, each name in a market's own language marked as such. */
+function otherNamesLine(names: OtherHeroNames | undefined, locale: string) {
+  if (!names) return ""
+  const known = names.known.length
+    ? [`${localeText(locale)("Tên gọi khác", "Also called")}: ${escapeHtml(names.known.join(", "))}`]
+    : []
+  const elsewhere = names.elsewhere.map(
+    (other) =>
+      `${escapeHtml(marketName(other.market, locale))}: <span lang="${escapeHtml(other.locale)}">${escapeHtml(other.name)}</span>`,
+  )
+  return `<p>${[...known, ...elsewhere].join(". ")}.</p>`
+}
 
 /**
  * The page's picture for readers without JavaScript. It is lazy: with JavaScript the static page stays hidden until the
@@ -223,6 +250,29 @@ export function homeBannerPreload(options: StaticPageOptions) {
 function latest(values: readonly (string | null | undefined)[], now = new Date().toISOString()) {
   const passed = values.filter((value): value is string => !!value && value <= now)
   return passed.length ? passed.reduce((newest, value) => (value > newest ? value : newest)) : null
+}
+
+/**
+ * The splash art a patch page's head is drawn over (patch-detail-page.tsx): that of the first hero with the strongest
+ * kind of change. A hero that holds forms has no picture of its own there; each form has its own (ADR-024).
+ */
+function patchArt(patch: PublishedPatch, heroes: readonly PublishedHero[]): MediaVersionLike | null {
+  const splashes = new Map<string, MediaVersionLike>()
+  for (const hero of heroes) {
+    const own = hero.forms?.length ? null : hero.media?.SPLASH?.currentVersion
+    if (own) splashes.set(hero.id, own)
+    for (const form of hero.forms ?? []) {
+      const splash = form.media?.SPLASH?.currentVersion
+      if (splash) splashes.set(form.id, splash)
+    }
+  }
+  const rank = (row: { overallKind?: string | null }) => changeKindRank(changeSetKind(row) ?? "UPDATED")
+  const rows = [...(patch.notes?.HERO ?? [])].sort((a, b) => rank(a) - rank(b))
+  for (const row of rows) {
+    const splash = row.heroId ? splashes.get(row.heroId) : undefined
+    if (splash) return splash
+  }
+  return null
 }
 
 /** Writes the pages of one language. Every path in them is internal; `buildStaticPages` gives them their addresses. */
@@ -324,6 +374,7 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       [
         picture(meta.image),
         paragraph(hero.title),
+        otherNamesLine(hero.otherNames, locale),
         paragraph(plainText(hero.summary)),
         roles.length ? paragraph(`${t("Vai trò", "Roles")}: ${roles.join(", ")}`) : "",
         positions.length ? paragraph(`${t("Vị trí", "Positions")}: ${positions.join(", ")}`) : "",
@@ -361,6 +412,37 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       lastmod: entry.revision?.publishedAt,
       aliases: [warehousePath(tab, entry.id)],
     }
+  }
+
+  /**
+   * The Build page made for one hero (build-page.tsx). It stays out of search, as buildMeta says, but a link to it still
+   * previews as that hero's build. A hero that holds forms builds one form at a time; its own address opens the first.
+   */
+  function heroBuildPages(hero: PublishedHero, names: EntryNames): DraftPage[] {
+    const builders = hero.forms?.length
+      ? hero.forms.map((form, index) => ({
+          code: form.code,
+          name: form.name,
+          builds: form.builds ?? [],
+          aliases: index === 0 ? [buildPath(hero.code)] : undefined,
+        }))
+      : [{ code: hero.code, name: hero.name, builds: hero.builds ?? [], aliases: undefined }]
+    return builders.map(({ code, name, builds, aliases }) => {
+      const meta = buildMeta({ code, name }, locale)
+      return {
+        path: meta.path,
+        meta,
+        body: page(
+          meta.heading,
+          paragraph(meta.description) +
+            buildSection(builds, names) +
+            `<p>${link(`/hero/${encodeURIComponent(hero.code)}`, hero.name)}</p>`,
+          meta.path,
+        ),
+        listed: false,
+        aliases,
+      }
+    })
   }
 
   /** A section's own page: its description and a line per entry. */
@@ -426,17 +508,7 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     listed: true,
   })
 
-  const officialLinks = officialLinksMeta(locale)
-  pages.push({
-    path: officialLinks.path,
-    meta: officialLinks,
-    body: page(
-      officialLinks.heading,
-      paragraph(officialLinks.description) + LINK_MARKETS.map(marketLinks).join(""),
-      officialLinks.path,
-    ),
-    listed: true,
-  })
+  pages.push(sectionPage("officialLinks", LINK_MARKETS.map(marketLinks).join("")))
 
   pages.push(
     sectionPage(
@@ -485,6 +557,7 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       list(catalog.heroes.filter((hero) => hero.builds?.length).map((hero) => link(buildPath(hero.code), hero.name))),
     ),
   )
+  pages.push(...catalog.heroes.flatMap((hero) => heroBuildPages(hero, names)))
 
   pages.push(
     sectionPage(
@@ -551,6 +624,30 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     })
   }
 
+  const passes = (catalog.battlePasses ?? []).map((pass) => ({ pass, meta: battlePassMeta(pass, locale) }))
+  pages.push(
+    sectionPage(
+      "battlePass",
+      list(passes.map(({ meta }) => link(meta.path, meta.heading))),
+      latest(passes.map(({ pass }) => pass.opened)),
+    ),
+  )
+  for (const { pass, meta } of passes)
+    pages.push({
+      path: meta.path,
+      meta,
+      body: page(
+        meta.heading,
+        picture(pass.art ? meta.image : undefined) +
+          paragraph(meta.description) +
+          list(pass.skins.map((skin) => escapeHtml(`${skin.name} (${skin.heroName})`))) +
+          `<p>${link("/battle-pass", every("battlePass"))}</p>`,
+        meta.path,
+      ),
+      listed: true,
+      lastmod: latest([pass.opened]),
+    })
+
   const modes = catalog.modes ?? []
   pages.push(
     sectionPage(
@@ -573,34 +670,110 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       lastmod: mode.publishedAt,
     })
   }
-
-  pages.push(
-    sectionPage(
-      "updates",
-      list(
-        catalog.patches.map((patch) =>
-          link(`/updates/${encodeURIComponent(patch.code)}`, plainText(patch.title) || patch.code),
-        ),
-      ),
-      latest(catalog.patches.map((patch) => patch.effectiveAt)),
-    ),
-  )
-  for (const patch of catalog.patches) {
-    const meta = patchMeta(patch, locale)
+  // Each mode's battlefield map, previewed by the drawing it is laid over; a bare /map opened the first one.
+  for (const [index, map] of (catalog.maps ?? []).entries()) {
+    const meta = mapMeta(map, locale)
     pages.push({
       path: meta.path,
       meta,
       body: page(
         meta.heading,
-        paragraph(plainText(patch.summary)) +
+        picture(isDefaultImage(meta.image?.url) ? undefined : meta.image) +
+          paragraph(meta.description) +
+          `<p>${link(`/modes/${encodeURIComponent(map.code)}`, map.modeName)}</p>`,
+        meta.path,
+      ),
+      listed: true,
+      lastmod: map.publishedAt,
+      aliases: index === 0 ? ["/map"] : undefined,
+    })
+  }
+
+  // The videos are read from the official channels while the page runs: the page says what they are, so a link to it
+  // names it.
+  pages.push(sectionPage("videos", ""))
+
+  // Patch notes, newest first, each dated by the day it reached Vietnamese players.
+  const patches = patchesNewestFirst(catalog.patches)
+  const patchPath = (patch: PublishedPatch) => `/updates/${encodeURIComponent(patch.code)}`
+  const dayOf = (patch: PublishedPatch) => patchRelease(patch)?.day ?? null
+  const dated = (day: string | null | undefined) => (day ? time(day, patchDayText(day, locale)) : "")
+  const noteLinks = { heroes: catalog.heroes, entries: names }
+  const testServerPath = `/updates/${TEST_SERVER_PAGE}`
+  pages.push(
+    sectionPage(
+      "updates",
+      `<p>${link(testServerPath, t("Máy chủ thử nghiệm", "Test server"))}</p>` +
+        list(
+          patches.map((patch) => {
+            const day = dayOf(patch)
+            const name = link(patchPath(patch), plainText(patch.title) || patch.code)
+            return day ? `${name} — ${dated(day)}` : name
+          }),
+        ),
+      latest(patches.map(dayOf)),
+    ),
+  )
+  for (const patch of patches) {
+    const meta = patchMeta(patch, locale, patchArt(patch, catalog.heroes))
+    const day = dayOf(patch)
+    pages.push({
+      path: meta.path,
+      meta,
+      body: page(
+        meta.heading,
+        (day ? `<p>${escapeHtml(t("Ngày cập nhật", "Released"))}: ${dated(day)}</p>` : "") +
+          paragraph(plainText(patch.summary)) +
           paragraph(plainText(patch.description)) +
+          renderPatchNotes(patch.notes, noteLinks, locale) +
           `<p>${link("/updates", every("updates"))}</p>`,
         meta.path,
       ),
       listed: true,
-      lastmod: patch.effectiveAt,
+      lastmod: latest([day ?? patch.effectiveAt]),
     })
   }
+
+  // The test server's patches (ADR-052): what each one is trying before it comes out, or where to read the last one.
+  const testServer = catalog.testServer ?? []
+  const testMeta = testServerMeta(locale)
+  const testPatches = testServer.map((patch) => {
+    const expected = dayOf(patch)
+    const facts = [
+      patch.testOpenedOn && `${escapeHtml(t("Mở từ", "Open since"))}: ${dated(patch.testOpenedOn)}`,
+      expected && `${escapeHtml(t("Dự kiến ra mắt", "Expected"))}: ${dated(expected)}`,
+    ].filter(Boolean)
+    return (
+      `<h2>${escapeHtml(plainText(patch.title) || patch.code)}</h2>` +
+      (facts.length ? `<p>${facts.join(" · ")}</p>` : "") +
+      paragraph(t("Có thể thay đổi trước khi ra mắt.", "May change before release.")) +
+      paragraph(plainText(patch.summary)) +
+      paragraph(plainText(patch.description)) +
+      renderPatchNotes(patch.notes, noteLinks, locale, 3)
+    )
+  })
+  const newest = patches[0]
+  const nothingOnTest =
+    paragraph(t("Hiện chưa có bản thử nghiệm.", "Nothing on the test server right now.")) +
+    (newest
+      ? `<p>${escapeHtml(t("Bản cập nhật mới nhất", "Latest patch notes"))}: ${link(patchPath(newest), plainText(newest.title) || newest.code)}${dayOf(newest) ? ` — ${dated(dayOf(newest))}` : ""}</p>`
+      : "")
+  pages.push({
+    path: testMeta.path,
+    meta: testMeta,
+    body: page(
+      testMeta.heading,
+      paragraph(testMeta.description) +
+        (testPatches.length ? testPatches.join("") : nothingOnTest) +
+        `<p>${link("/updates", every("updates"))}</p>`,
+      testMeta.path,
+    ),
+    listed: true,
+    // The page changes when a patch opens on the test server; while none is there, when the last one came out.
+    lastmod: testServer.length
+      ? latest(testServer.map((patch) => patch.testOpenedOn))
+      : latest([newest && dayOf(newest)]),
+  })
   return pages
 }
 
@@ -680,7 +853,7 @@ export function buildStaticPages(catalogs: readonly LocaleCatalog[], options: St
     const locale = page.meta.locale as WikiLocale
     const subject = wikiPathSubject(page.internalPath)
     const entry = subject && lookup?.find(subject.kind, subject.code, locale)
-    for (const slug of entry?.retired?.[locale] ?? [])
+    for (const slug of entry?.retired?.[addressLocale(locale)] ?? [])
       redirect(localizeWikiPath(withWikiPathSubject(page.internalPath, slug), locale), page, {
         [locale]: page.meta.path,
       })
@@ -688,19 +861,7 @@ export function buildStaticPages(catalogs: readonly LocaleCatalog[], options: St
   return [...pages, ...redirects.values()]
 }
 
-function renderHead(meta: PageMeta, siteUrl: string) {
-  return headTags(meta, siteUrl)
-    .map(({ tag, attrs, text }) => {
-      const attributes = Object.entries(attrs)
-        .map(([name, value]) => `${name}="${escapeHtml(value)}"`)
-        .join(" ")
-      // structuredData has already made the text safe inside a script tag.
-      return text === undefined
-        ? `<${tag} data-seo ${attributes} />`
-        : `<${tag} data-seo ${attributes}>${text}</${tag}>`
-    })
-    .join("\n    ")
-}
+const renderHead = (meta: PageMeta, siteUrl: string) => renderHeadTags(meta, siteUrl)
 
 const replaceBetween = (html: string, pattern: RegExp, value: string, label: string) => {
   if (!pattern.test(html)) throw new Error(`The page template has no ${label}.`)
@@ -757,7 +918,7 @@ const sitemapDate = (value: string | null | undefined) =>
 /** A page's own art, for Google Images; the shared preview card is not the page's picture. */
 function sitemapImage(page: StaticPage, siteUrl: string) {
   const url = page.meta.image?.url
-  const image = url && url !== DEFAULT_IMAGE.url ? absoluteUrl(url, siteUrl) : null
+  const image = url && !isDefaultImage(url) ? absoluteUrl(url, siteUrl) : null
   return image ? `<image:image><image:loc>${escapeHtml(image)}</image:loc></image:image>` : ""
 }
 
@@ -767,7 +928,7 @@ function sitemapAlternates(page: StaticPage, siteUrl: string) {
   if (!alternates.length) return ""
   const fallback = alternates.find((alternate) => alternate.locale === DEFAULT_WIKI_LOCALE) ?? alternates[0]
   return [
-    ...alternates.map((alternate) => [alternate.locale.split("-")[0], alternate.path] as const),
+    ...alternates.map((alternate) => [hreflangOf(alternate.locale), alternate.path] as const),
     ["x-default", fallback.path] as const,
   ]
     .map(([lang, path]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${escapeHtml(`${siteUrl}${path}`)}"/>`)

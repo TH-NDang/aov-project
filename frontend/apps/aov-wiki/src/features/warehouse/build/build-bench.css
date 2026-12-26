@@ -33,17 +33,64 @@
   padding: 0;
   background: none;
 }
-/* The stats stay beside the shop as it scrolls, and scroll by themselves when a small screen cannot hold them. */
+/* The shop or the order the items are bought in, the open one in the accent; the way back to the usual order at the end. */
+.wiki-build-items-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--aov-line);
+  margin-top: -6px;
+}
+.wiki-build-items-tabs > button {
+  min-height: 40px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 0;
+  background: none;
+  color: var(--aov-muted);
+  font: var(--wiki-type-entry);
+  cursor: pointer;
+}
+.wiki-build-items-tabs > button:hover {
+  color: var(--aov-text);
+}
+.wiki-build-items-tabs > button[aria-pressed="true"] {
+  border-color: var(--aov-accent);
+  color: var(--aov-text);
+}
+.wiki-build-items-tabs > button[data-reset] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+/*
+ * The stats stay beside the shop as it scrolls. When a small screen cannot hold them they scroll by themselves, and the
+ * active items keep their place under them.
+ */
 .wiki-build-bench-stats {
   position: sticky;
   top: calc(var(--wiki-sticky-top) + 12px);
+  display: flex;
   max-height: calc(100dvh - var(--wiki-sticky-top) - 24px);
-  overflow-y: auto;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
-  padding: 14px 16px 16px;
   background: var(--aov-wiki-bar);
+}
+.wiki-build-bench-stats > * {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 14px 16px 16px;
   scrollbar-width: thin;
+}
+.wiki-build-bench-stats > :nth-child(2) {
+  max-height: 45%;
+  flex: none;
+  border-top: 1px solid var(--aov-line);
 }
 @media (min-width: 1180px) {
   .wiki-build-bench {
@@ -53,6 +100,7 @@
 @media (max-width: 899.98px) {
   /* The header tucks away as the page moves down to the editor. */
   .wiki-build-panel {
+    --wiki-build-panel-edge: 12px;
     padding: 14px 12px;
     scroll-margin-top: 12px;
   }
@@ -62,6 +110,7 @@
   }
   /* The overview is a page to read, not a tool: it takes the full width. */
   .wiki-build-panel[data-part="overview"] {
+    --wiki-build-panel-edge: 0px;
     border: 0;
     padding: 4px 0 0;
     background: none;

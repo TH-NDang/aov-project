@@ -2476,7 +2476,7 @@ giữ nguyên vì mô tả, video, giá và ảnh thư viện tham chiếu nó.
 
 ### Tóm tắt dễ hiểu của kỹ năng (13/11/2026)
 
-Mô tả kỹ năng là nguyên văn của game: dài, nhiều con số và từ riêng. Mỗi bản dịch của kỹ năng có thêm **tóm tắt**
+Mô tả kỹ năng theo lời của game: dài, nhiều con số và từ riêng. Mỗi bản dịch của kỹ năng có thêm **tóm tắt**
 (`summary`) tùy chọn: một đoạn ngắn nói chiêu làm gì và điều cần nhớ khi dùng, để người mới đọc là hiểu. Mô tả đầy đủ
 không đổi và vẫn là dữ liệu gốc; tóm tắt là nội dung biên tập viết thêm, không thay mô tả.
 
@@ -2505,6 +2505,33 @@ không đổi và vẫn là dữ liệu gốc; tóm tắt là nội dung biên t
 - Import: dữ liệu nhập là chữ của game nên thường không có tóm tắt. Khi nhập ghi đè mảng kỹ năng, tóm tắt đang có được
   giữ theo `skillKey` và ngôn ngữ nếu dữ liệu nhập không mang tóm tắt; nếu mô tả của bản dịch đó đổi, preview cảnh báo
   cần xem lại tóm tắt.
+
+### Cách trình bày mô tả kỹ năng (25/12/2026)
+
+Mô tả đầy đủ là một đoạn văn dài (trung vị 314 ký tự, hơn nửa số kỹ năng không xuống dòng), nên Wiki và Admin tách nó
+thành từng dòng khi hiển thị. Chỉ cách trình bày thay đổi: chữ, số và màu của game giữ nguyên, dữ liệu lưu không đổi.
+
+- Mỗi ý một dòng: hết câu hoặc hết dòng của game là sang dòng mới. Câu nằm trong ngoặc ở lại với câu nó giải thích.
+- Chiêu làm gì đứng trên, chữ lớn. Từ điều kiện, ngoại lệ hoặc phần có tên riêng đầu tiên trở đi, các dòng nhỏ hơn và
+  thụt vào. Câu có sát thương đầu tiên của chiêu vẫn là dòng chính dù mở đầu bằng “Khi…”, “Nếu…”. Chiêu mở đầu bằng
+  hai phần có tên cạnh nhau (như đánh gần và đánh xa) thì mọi dòng ngang hàng.
+- Tên đứng trước dấu hai chấm in đậm. Ở nội tại, chữ “Nội tại:” đầu mô tả không hiện lại vì tên mục đã nói.
+- Số liệu in đậm, phần trong ngoặc mờ đi; ngoặc game đã tô màu và ngoặc cộng thêm vào con số giữ như cũ.
+- Game thường viết chữ dính vào dấu phần trăm (“+86%Công phép”, có ở hầu hết tướng). Khi hiển thị có thêm khoảng trắng ở
+  đó, trừ chữ Trung và chữ Thái; dữ liệu lưu vẫn như game.
+- Mô tả tự chia khối (`<note>`, `<info>`, `<example>`) hiện như người viết đã trình bày.
+- Quy tắc nằm ở `frontend/packages/ui/src/lib/skill-text.ts`, dùng chung cho Wiki và Admin, đọc được chữ Việt,
+  Anh, Trung, Thái và Indonesia. Tiếng Thái không có dấu chấm câu, nên bản dịch tiếng Thái phải tự xuống dòng ở mỗi ý.
+
+### Lỗi chữ của chính game trong mô tả kỹ năng (25/12/2026)
+
+Mô tả trong game có dấu thừa, từ lặp và lỗi chính tả. Wiki sửa những lỗi đó, không chép lại điều vô lý:
+
+- Sửa ngay khi chỉ có một cách hiểu: dấu thừa (“20%%”), từ lặp, sai chính tả, thiếu dấu cách, tên chiêu hay tên tướng ghi
+  sai so với chính trang tướng đó.
+- Con số, công thức hay ý nghĩa đáng ngờ thì đối chiếu với game trước, kể cả bản game của khu vực khác. Chưa có căn cứ thì
+  giữ như game và không đoán.
+- Không viết lại câu đã đúng cho hay hơn; bản dễ hiểu là tóm tắt.
 
 ### Loại biến thể và điều kiện của kỹ năng (01/12/2026)
 
@@ -2610,20 +2637,30 @@ tiết Cờ Liên quân và phần tương tác đội hình. Quyết định v�
   chỗ trong danh sách và Wiki đổi theo ngay (22/12/2026).
 - Mỗi chế độ có `code` (slug), nhóm `PVP` hoặc `ENTERTAINMENT` (giải trí), tên,
   mô tả ngắn, số người/đội hình (ví dụ `5v5`, `8 người`), thời lượng thường gặp tính bằng phút (từ–đến), ảnh
-  chế độ (`GAME_MODE_ART`), các mục luật ngắn, tướng riêng của chế độ (liên kết tướng tùy chọn + tên + ghi chú),
-  vật phẩm riêng (tên, mô tả, icon tùy chọn), nguồn quan sát và `guideKind` (`NONE` hoặc `AUTO_CHESS`).
+  chế độ (`GAME_MODE_ART`), các mục luật ngắn (ảnh minh họa tùy chọn), tướng của chế độ (liên kết tướng tùy chọn, tên,
+  ghi chú, phe hoặc nhóm), vật phẩm riêng (tên, mô tả, icon tùy chọn), nguồn quan sát và `guideKind` (`NONE` hoặc
+  `AUTO_CHESS`).
+- Chế độ có danh sách riêng, như phù hiệu của Thần Ma X Phù Hiệu, ghi từng mục ở vật phẩm riêng với `section` (tên danh
+  sách trong game), `group` (nhóm trong danh sách) và `tier` (`BASIC` Sơ cấp, `INTERMEDIATE` Trung cấp, `ADVANCED` Cao
+  cấp). Ba trường này đều tùy chọn; mục không có `section` nằm trong danh sách "Vật phẩm riêng". Tối đa 300 tướng và 300
+  vật phẩm mỗi chế độ (25/12/2026).
 - Tình trạng mở gồm `status` (`ALWAYS_OPEN` thường trực, `LIMITED` mở hữu hạn, `SPECIAL` mở đặc biệt,
   `CLOSED` tạm đóng, `LOCKED` chưa mở khóa, `UNKNOWN`), nhãn đúng như trong game, ngày bắt đầu/kết thúc nếu
   biết và ngày quan sát. Không suy ra ngày từ nhãn tương đối. Ngày kết thúc không được trước ngày bắt đầu.
   Tình trạng mở chỉ dùng trong Admin; Wiki không hiện và không lọc theo nó (22/12/2026).
 - Tạo chế độ mới chỉ cần mã, tên và nhóm; nháp được lưu thiếu dữ liệu và trả `missingFields`. Xuất bản cần
   tên, nhóm và tình trạng; ảnh, thời lượng, luật là tùy chọn để chế độ mới có thể xuất hiện sớm rồi bổ sung dần.
-  Ảnh đã gắn phải là asset `GAME_MODE_ART` dùng được; vật phẩm riêng dùng `AUTO_CHESS_ICON` hoặc `OTHER`.
+  Ảnh chế độ và ảnh minh họa luật phải là asset `GAME_MODE_ART` hoặc `OTHER` dùng được; vật phẩm riêng dùng
+  `AUTO_CHESS_ICON` hoặc `OTHER`.
 - `guideKind = AUTO_CHESS` chỉ được đặt cho chế độ có cẩm nang Cờ Liên quân; Wiki chỉ hiện cẩm nang khi cẩm
   nang đã xuất bản.
 - Luồng nháp/xuất bản theo mục 9: tối đa một nháp mở mỗi chế độ, `expectedVersion` cho mọi thao tác ghi,
-  bản xuất bản bất biến, tạo nháp mới từ bản xuất bản gần nhất, audit cùng transaction. Nội dung hiện chỉ có
-  tiếng Việt và trả `contentLocale = vi-VN`.
+  bản xuất bản bất biến, tạo nháp mới từ bản xuất bản gần nhất, audit cùng transaction.
+- Nội dung viết bằng tiếng Việt và dịch được sang mọi ngôn ngữ của Wiki (25/12/2026, ADR-086). Bản dịch nằm trong
+  `translations` của chính tài liệu (chế độ, cẩm nang, bản đồ), theo câu tiếng Việt: câu tiếng Việt đổi thì bản dịch
+  của nó hết hiệu lực. Người đọc thấy ngôn ngữ đang chọn, không có thì tiếng Anh, không có nữa thì tiếng Việt;
+  `contentLocale` là ngôn ngữ của mô tả ngắn, không có mô tả thì của tên. Trang chưa có chữ của ngôn ngữ mình không
+  cho Google đọc (ADR-084).
 
 ### Cẩm nang Cờ Liên quân
 
@@ -2632,7 +2669,9 @@ Một revision cẩm nang là ảnh chụp toàn bộ Bách khoa tại một th�
 - Thông tin chung: tên phiên bản (ví dụ “Bách khoa 08/11/2026”), ngày quan sát, mô tả, các mục luật cơ bản
   (nhóm, tiêu đề, nội dung; dòng bắt đầu bằng “- ” là gạch đầu dòng).
 - Phe/Nghề (`traits`): mã, loại `FACTION` (game gọi “Phe”) hoặc `CLASS` (game gọi “Nghề”), tên, mô tả, icon,
-  các mốc kích hoạt `{count, effect}` tăng dần, ghi chú biên tập.
+  các mốc kích hoạt `{count, effect}` tăng dần, ghi chú biên tập. Game Việt Nam xếp Đấu sĩ, Đỡ đòn, Phù thủy… vào
+  “Phe”; game ở các nơi khác gọi nhóm đó là lớp nhân vật. Vì vậy Wiki ngoài tiếng Việt ghi `FACTION` là "Class" và
+  `CLASS` là "Faction" (25/12/2026).
 - Quân cờ (`units`): mã, tên, giá 1–6 vàng, 0–3 mã Phe/Nghề (game có quân không thuộc Phe/Nghề nào), ảnh,
   liên kết tướng tùy chọn, chiêu (tên, mô tả, icon, nhãn giá trị và 3 giá trị theo sao), chỉ số theo 1/2/3 sao
   (máu, công vật lý, giáp, giáp phép), cờ
@@ -2690,7 +2729,8 @@ thể hiện gì, tệp gốc trong bộ thu thập, màn hình Bách khoa đã 
 Phạm vi theo yêu cầu ngày 27/11/2026: chép màn “Bách khoa chiến trường” trong game (tab Bản đồ, Đường, Nhịp điệu)
 thành dữ liệu để Wiki vẽ bản đồ tương tác. Wiki tự vẽ bản đồ sơ đồ và ký hiệu cho từng vật thể; Admin có thể gắn ảnh
 nền (`backgroundAssetId`), icon thay ký hiệu (`iconAssetId`, asset `MAP_ICON` hoặc `OTHER`) và ảnh nơi đặt vật thể
-(`pictureAssetId`, asset `GAME_MODE_ART` hoặc `OTHER`). Mỗi chế độ có tối đa một bản đồ, theo luồng
+(`pictureAssetId`, asset `GAME_MODE_ART` hoặc `OTHER`). Hai phe khác hình thì ảnh của phe đỏ nằm ở `redPictureAssetId` (tùy chọn,
+24/12/2026), cùng loại asset, và `pictureAssetId` là ảnh của phe xanh. Mỗi chế độ có tối đa một bản đồ, theo luồng
 nháp/xuất bản như cẩm nang (revision riêng, không phụ thuộc `guideKind`).
 
 Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời điểm, gồm:
@@ -2706,19 +2746,81 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   Wiki hiện chúng trong bảng của đầu họ để chuyển qua lại. Đầu họ không được là dạng của họ khác (`NESTED_FAMILY`).
 - Đường (`lanes`, tối đa 10): mã, tên, ký hiệu theo đường của tướng `TOP` (đường Caesar), `JUNGLE`, `MID`, `DRAGON`
   (đường Rồng), `SUPPORT` để Wiki và Admin vẽ bằng đúng biểu tượng đường của tướng, nội dung, tướng gợi ý (mã trong
-  danh mục tướng), vị trí điểm và tuyến đường phía người xem. Ký hiệu cũ `LANE` vẫn hợp lệ, là một trong hai đường
+  danh mục tướng), vị trí điểm (tối đa 4) và tuyến đường phía người xem. Ký hiệu cũ `LANE` vẫn hợp lệ, là một trong hai đường
   biên: điểm đầu nằm trên đường chéo `x + y = 100` là đường Caesar, nằm dưới là đường Rồng.
 - Khu vực (`areas`, tối đa 40): mã, tên, phe tùy chọn, mô tả ngắn và đa giác 3–16 điểm, ví dụ hang Rồng, sông, rừng
   xanh phía Caesar. Khu vực không có trong game; người biên tập đặt để nội dung khác tham chiếu.
 - Địa hình (`terrain`, tối đa 200 hình): loại `JUNGLE` (nền rừng), `RIVER` (sông), `BUSH` (bụi cỏ) hoặc `WALL`
   (tường) và đa giác 3–64 điểm. Wiki vẽ lần lượt nền rừng, sông, bụi cỏ rồi tường nổi khối, bo tròn góc, và bỏ qua
   địa hình khi bản đồ có ảnh nền. Địa hình chỉ để vẽ; nội dung khác tham chiếu khu vực chứ không tham chiếu địa hình.
-- Nhịp điệu (`tempo`, tối đa 20 mốc): giây (tăng dần, không trùng), nhãn giai đoạn bắt đầu tại mốc (“Giữa trận”),
-  tối đa 8 điểm chú thích trên bản đồ (có thể trỏ tới vật thể và một vị trí của nó qua `spotKey`) và tối đa 10 đoạn
-  chữ theo thứ tự của game.
+- Ảnh phủ 3D (`relief`, tùy chọn, 23/12/2026, ADR-071): 1–2 ảnh chụp trong game (`assetId` loại `GAME_MODE_ART` hoặc `OTHER`,
+  `camera` là ma trận 12 số đưa một điểm của bản đồ về chỗ của nó trên ảnh) và lưới độ cao vuông `size`×`size` (tối đa 640), một
+  byte mỗi điểm, base64 trong `heights`, từ `low` tới `high`, phủ thêm `margin` phần trăm quanh bản đồ. Có `relief` thì Wiki có
+  thêm kiểu “Ảnh trong game” bên cạnh mô hình 3D dựng từ địa hình. Mỗi ảnh có thể kèm `bareAssetId`: cùng ảnh đó nhưng đã
+  xóa trụ, quái, bụi cỏ, để mô hình 3D đứng trên nền đất thật. `figures` (tối đa 64) là ảnh tách nền của trụ, nhà
+  chính và quái cho kiểu ảnh trong game: `objectCode`, `side` (`BLUE`, `RED` hoặc bỏ trống khi dùng cho mọi vị trí), `assetId`,
+  bề ngang `width` tính theo đơn vị bản đồ (tối đa 40) và điểm chân `footX`, `footY` (0–1) trên ảnh. Nhiều đối tượng được dùng
+  chung một ảnh. Nháp được thiếu ảnh; xuất bản thì không.
+- Quái trong hang theo giờ trận (23/12/2026): ở mỗi vị trí, Wiki hiện quái to (`EPIC`) có giờ ra gần nhất trước thời điểm đang
+  xem, ở dạng mới nhất của nó; nhiều vật thể cùng giờ ra ở cùng chỗ là một nhóm ngẫu nhiên, thay nhau hiện và mang tên
+  “Boss ngẫu nhiên”. Nhóm ngẫu nhiên có từ hai hang thì chỉ ra ở một trong số đó: khi hiện tất cả, mỗi hang mang thêm nhãn giờ ra viền
+  nét đứt và nhóm này thay phiên con đang ở hang (24/12/2026); thẻ ghi các hang nối bằng “hoặc”.
+- Giờ tự rời đi (`leaves`, tùy chọn, 23/12/2026) của một đối tượng: cùng dạng với `firstSpawn` và `respawn`. Tới giờ đó mà
+  chưa ai hạ thì chỗ đứng của nó để trống cho tới khi con kế tiếp ra; thẻ ghi thêm dòng "Tự rời đi". Vật thể không phải quái to
+  (Cổng dịch chuyển, Linh vũ thú, Bọ ánh sáng; 24/12/2026) biến mất khỏi bản đồ từ giờ đó khi bản đồ hiện theo giờ.
+- Đường đi tuần (`patrol`, tùy chọn, 23/12/2026) của một quái to đứng đầu nhóm dạng: `seconds` là lúc nó và các dạng của nó
+  rời hang, `path` là 2–24 điểm từ chỗ bước ra, `note` là lời ghi trong thẻ. Điểm có `leap` là chỗ nó nhảy tới qua cổng
+  thay vì đi bộ (24/12/2026); điểm đầu không có `leap`, và phải còn ít nhất một đoạn đi bộ. Từ lúc đó hai hang trống, bản đồ vẽ đoạn
+  đi bộ bằng nét đứt có mũi tên hai đầu, đoạn nhảy bằng chấm tím giữa hai cổng, và con quái đi tới lui trên đường ấy: đúng tốc
+  độ đo được khi đồng hồ trận chạy, nhanh hơn ở lúc khác. Dạng khác không có `patrol` riêng.
+- Hiện theo giờ (23/12/2026): công tắc “Hiện theo giờ trận” ở đầu bộ lọc. Bật thì vật thể có `firstSpawn.seconds` chỉ hiện từ giờ đó,
+  quái to theo quy tắc hang ở trên, lính theo mô phỏng, còn công trình và bụi cỏ luôn hiện. Mắt tinh linh (`glyph` `EYE`) của một phe
+  hiện khi trụ ngoài đường giữa của phe đó đã vỡ. Vật thể đang mở hoặc được mốc giờ nhắc tới thì luôn hiện. Tắt thì không hang nào
+  trống và quái có `patrol` cũng đứng trên đường đi tuần ở mọi giờ, mang tên “Boss đi tuần”; đường đó vẽ mờ khi chưa tới `seconds`.
+- Bộ lọc bật tắt (24/12/2026): Wiki xếp những gì hiện trên bản đồ thành bốn nhóm: “Địa hình” (đường; khu vực; bụi cỏ), “Quái to” (mỗi quái một mục theo giờ ra, kèm
+  “Boss ngẫu nhiên” và “Boss đi tuần”), “Lính và công trình” (lính; cả ba tầng trụ; nhà chính cùng tế đàn; gói máu; mắt tinh linh), “Quái rừng”. Mỗi mục có
+  số vị trí đang hiện, hoặc giờ ra khi chưa tới. Tắt một mục thì biểu tượng, hình 3D và đường đi tuần của nó cùng biến mất; vật thể
+  đang mở hoặc được mốc giờ nhắc tới vẫn hiện. Vật thể cơ chế (`MECHANIC`) mỗi loại một mục, không có nhóm riêng. Dưới
+  bản đồ không có danh sách: mọi vật thể, kể cả lính đang đi, đọc bằng cách bấm vào nó trên bản đồ. Lúc hiện đủ mọi thứ, tắt con quái đang chiếm một hang thì hang đó hiện con kế tiếp.
+- Boss ngẫu nhiên theo giờ trận (24/12/2026): khi bản đồ ở một giờ cụ thể, Wiki rút một con của họ boss có nhiều dạng ra cùng lúc (`firstSpawn` bằng
+  nhau) và một trong các `positions`, mỗi khả năng như nhau. Từ giờ đi tuần, con đi dọc sông chính là con đã rút. Kết quả chỉ nằm trên trang, không
+  lưu và không đưa vào địa chỉ.
+- Mô phỏng lính (23/12/2026): lính của hai phe đi dọc `path` của mỗi đường. Giờ ra đợt đầu và nhịp ra lấy từ
+  `linh-can-chien` và `no-cong-thanh`; trụ của một đường là các vật thể `glyph` `TOWER` đứng cạnh `path` của nó. Phá một trụ là phá luôn
+  các trụ đứng trước nó. Phe có một đường mất hết trụ thì mỗi đợt của phe kia ở đường đó có 1 `linh-sieu-cap` thay chỗ nỏ hoặc pháo
+  công thành; mất cả ba đường thì ở đường giữa là 1 `linh-sieu-cap-cuong-hoa` thay cho lính siêu cấp thường. Từng con lính tự
+  đi với tốc độ đo trong thao trường và khớp hai ván AIC 2026, hai phe như nhau. Số giây tới giữa đường của đường biên là 21,9;
+  từ phút 8 là 19,9; từ phút 12 là 19,1; từ phút 15 là 17,5. Của đường giữa là 21,2; 19,3; 17,1 và 16,2. Lính dừng khi gặp địch trong tầm và gục khi hết máu mô phỏng. Hai đợt cân nhau gặp ở giữa đường; đường chỉ một phe có lính siêu cấp
+  thì gặp nhau ở chỗ trụ trong đã vỡ.
+- Vùng trụ bắn (đo 25/12/2026): trụ ngoài, trụ giữa và trụ trong đều bắn trong bán kính 7,9 đơn vị, nhà chính 9,5. Trụ đầu tiên còn đứng của mỗi
+  phe trên mỗi đường, hoặc nhà chính khi mất hết trụ, bắn con lính địch gần nhất trong vòng. Bản đồ
+  vẽ vòng của mọi trụ còn đứng và hai nhà chính, tắt được ở mục “Vùng trụ bắn”. Không còn trụ nào thì lính đi tới tận nhà chính.
+- Đẩy đường (24/12/2026): người đọc chọn cho từng đường, hoặc cả ba đường một lượt, là phe xanh đẩy, phe đỏ đẩy hay không phe nào.
+  Tướng của phe đẩy dọn lính địch, nên lính của phe đó đi tiếp tới trụ địch còn đứng, hết trụ thì tới nhà địch. Còn trụ ngoài thì hai
+  đợt lính vẫn giao ở giữa đường, bên thắng rồi mới vào tầm trụ. Mất trụ ngoài thì một đường có thể có hai chỗ giao: gần trụ kế tiếp và
+  giữa đường. Chỉ còn trụ trong thì đường giữa giao trong vòng trụ bắn, hai đường biên giao trước vòng tới khoảng phút 9 rồi cũng giao trong vòng. Dấu và nhãn
+  chỗ giao trên bản đồ lấy từ chính lính đang mô phỏng.
+- Hình của đường và khu vực (24/12/2026): Wiki vẽ khu vực theo `outline`, hai hình cạnh nhau chung một viền cong; còn đường theo `path` với bề rộng đo tới `terrain` loại
+  `WALL` hoặc `JUNGLE` gần nhất (tối đa 4,8 đơn vị mỗi bên), dừng ở mép khu vực có nhà chính. Đi rừng và trợ thủ
+  không có hình đường. Bấm vào tên khu vực trên bản đồ là mở thẻ của khu vực đó.
+- Biểu tượng vai (24/12/2026): mỗi `lanes` có một biểu tượng nổi trên chỗ của nó, bấm vào mở thẻ và hiện đường sáng từ nhà xanh.
+  Vai có đường lính đứng ở điểm trên `path` gần `positions` đầu tiên nhất. Vai `JUNGLE` và `SUPPORT` đứng ở từng điểm của
+  `positions`, `path` của chúng không dùng tới vì đường được tìm vòng qua `WALL` và trụ. Có từ hai điểm thì đó là các chỗ người chơi
+  chọn: viền nét đứt, thẻ có hàng “Chọn 1 chỗ” ghi phía Caesar hay phía Rồng, và chỗ chưa chọn vẫn hiện bằng nét đứt.
+- Tầm nhìn (24/12/2026, ADR-079): người đọc xem phe xanh, phe đỏ hoặc cả hai thấy gì. Tướng thấy trong bán kính 12 đơn vị, lính 11,8, trụ
+  còn đứng 9, nhà chính 33,7 (đo 25/12/2026); vách đá không chắn. Phần không thấy thì tối, lính địch ở đó ẩn đi. Bụi cỏ (`terrain` loại `BUSH`) không có
+  ai của phe đang xem bên trong thì người địch trong bụi không bị thấy. Mỗi phe cắm được tối đa 5 mắt ở chỗ bất kỳ ngoài vách đá (bấm vào vách
+  thì mắt sang chỗ trống gần nhất), mắt nhìn xa bằng một tướng và gán tướng sau cũng được; kèm một ghi chú tối đa 280 ký tự. Thế đứng
+  nằm trong địa chỉ trang: `sight` là phe đang xem (`blue`, `red` hoặc `both`), `blue` và `red` là các mắt dạng `mã tướng*x*y` nối bằng `*`
+  với tọa độ tính bằng phần mười đơn vị và `-` thay cho mã khi chưa gán tướng, `note` là ghi chú. Mắt tinh linh chưa được tính.
+- Nhịp điệu (`tempo`, tối đa 20 mốc): giây (tăng dần, không trùng), nhãn giai đoạn (`phase`, còn trong dữ liệu cũ, không hiện ở đâu),
+  một câu cần chú ý (`notice`, tối đa 160 ký tự, không bắt buộc), tối đa 8 điểm chú thích trên bản đồ (có thể trỏ tới
+  vật thể và một vị trí của nó qua `spotKey`) và tối đa 10 đoạn chữ. Đoạn bắt đầu bằng tên một vật thể và dấu hai chấm
+  (“Rồng: …”) nói về vật thể đó; Wiki hiện biểu tượng và mở thẻ của nó.
 
 Tham chiếu ổn định: nội dung khác (ghi chú giải đấu, bài viết) trỏ tới một chỗ trên bản đồ bằng mã vật thể, khu vực
-hoặc đường (`rong`, `hang-rong`, `duong-giua`), hoặc `mã.key` cho một vị trí (`tru-ngoai.xanh-giua`). Vật thể, khu vực
+hoặc đường (`rong`, `hang-rong`, `duong-giua`), hoặc `mã.key` cho một vị trí (`tru-ngoai.xanh-giua`). Quái có `patrol` còn
+có `mã.patrol` cho lúc nó đi tuần (`caesar-bao-chua.patrol`), nên không đặt `key` nào là `patrol`. Vật thể, khu vực
 và đường dùng chung một không gian mã nên một tham chiếu chỉ trỏ tới một chỗ. Không đổi mã hay `key` sau khi đã xuất
 bản. Phe xanh là phe có nhà ở góc dưới trái, phe đỏ ở góc trên phải. Một vị trí trên đường mang tên đường theo phe của
 nó: trụ đường Caesar của phe xanh nằm ở cạnh trái, của phe đỏ ở cạnh trên.
@@ -2744,7 +2846,8 @@ Admin sửa bản đồ ở trang riêng của chế độ (Chế độ → “M
 Địa hình, Đường, Nhịp điệu và JSON. Vị trí, góc khu vực và tuyến đường đặt bằng cách chạm lên bản đồ nhỏ và kéo để dời;
 nút đối xứng thêm điểm ở phe kia tại `(100 − x, 100 − y)` và đổi phe, `key`, nhãn theo cặp từ xanh↔đỏ, Caesar↔Rồng
 (`xanh-caesar` thành `do-rong`); khu vực và hình địa hình cũng tạo được bản đối xứng. Ảnh tải lên thay ký hiệu vẽ; bỏ
-ảnh thì Wiki dùng lại ký hiệu. Đổi mã một vật thể thì các dạng trong họ và nhãn nhịp điệu trỏ tới nó đổi theo; đổi `key`
+ảnh thì Wiki dùng lại ký hiệu. Ảnh phủ 3D ở tab Giới thiệu: chọn tệp địa hình (JSON do script đo góc máy và độ cao ghi ra),
+rồi tải ảnh của từng góc chụp; đổi tệp địa hình giữ ảnh đã tải. Đổi mã một vật thể thì các dạng trong họ và nhãn nhịp điệu trỏ tới nó đổi theo; đổi `key`
 một vị trí thì nhãn nhịp điệu trỏ tới vị trí đó đổi theo. Khi lưu, mốc nhịp điệu được xếp theo thời gian. Chế độ chưa có
 bản đồ thì bắt đầu từ nháp trống hoặc nhập tệp JSON (ví dụ bản tải xuống từ tab JSON của chế độ khác).
 

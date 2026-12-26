@@ -21,6 +21,7 @@ export const warehouseKeys = {
   revision: (kind: string, entryId: string, revisionId: string) =>
     ["warehouse", "revision", kind, entryId, revisionId] as const,
   removals: (id: string, rulesetId: string) => ["warehouse", "removals", id, rulesetId] as const,
+  oldIcons: (itemId: string) => ["warehouse", "old-icons", itemId] as const,
 }
 export function invalidateWarehouseCatalogs(client: QueryClient) {
   return Promise.all([client.invalidateQueries({ queryKey: warehouseKeys.all }), invalidateReferenceCatalog(client)])
@@ -46,6 +47,9 @@ export interface WarehouseScope {
   patchVariantId?: string
   includeUnchanged?: boolean
   includeUnscoped?: boolean
+}
+export interface ItemOldIcons {
+  assetIds: string[]
 }
 export function createWarehouseApi(request: Request = backendRequest) {
   const send = <T>(path: string, method: string, body: unknown) =>
@@ -139,6 +143,13 @@ export function createWarehouseApi(request: Request = backendRequest) {
       id: string,
       value: { revisionId: string; patchVariantId: string; sourceUrl: string; notes: string | null },
     ) => send<SpellRemoval>(`/admin/spells/${id}/removals`, "POST", value),
+    /** The pictures an item had before this one; adding or removing one shows on the Wiki at once (ADR-085). */
+    oldIcons: (itemId: string, signal?: AbortSignal) =>
+      request<ItemOldIcons>(`/admin/items/${itemId}/old-icons`, { signal }),
+    addOldIcon: (itemId: string, assetId: string) =>
+      request<ItemOldIcons>(`/admin/items/${itemId}/old-icons/${assetId}`, { method: "PUT" }),
+    removeOldIcon: (itemId: string, assetId: string) =>
+      request<ItemOldIcons>(`/admin/items/${itemId}/old-icons/${assetId}`, { method: "DELETE" }),
     metadata: (kind: "items" | "enchantments") =>
       request<WarehouseMetadata[]>(`/admin/${kind === "items" ? "item-categories" : "enchantment-branches"}`),
     reorderBranches: (entries: WarehouseMetadata[]) =>

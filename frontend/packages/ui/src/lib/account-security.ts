@@ -1,3 +1,4 @@
+import { isVietnameseLocale } from "@aov/ui/lib/locale-text"
 /** Client for /users/me/security on wiki-service (ADR-028), shared by the public apps. */
 
 export type SecurityOverview = {
@@ -92,14 +93,14 @@ export function createAccountSecurityApi(accessToken: () => Promise<string>, bas
   return {
     overview: () => call<SecurityOverview>("GET", ""),
     startPasswordChange: (language: string) =>
-      call<PasswordChallenge>("POST", "/password-change", { language: language.startsWith("en") ? "en" : "vi" }),
+      call<PasswordChallenge>("POST", "/password-change", { language: isVietnameseLocale(language) ? "vi" : "en" }),
     confirmPasswordChange: (
       challengeId: string,
       body: { code: string; newPassword: string; signOutOtherSessions: boolean; language: string },
     ) =>
       call<PasswordChangeResult>("POST", `/password-change/${encodeURIComponent(challengeId)}/confirm`, {
         ...body,
-        language: body.language.startsWith("en") ? "en" : "vi",
+        language: isVietnameseLocale(body.language) ? "vi" : "en",
       }),
     sessions: () => call<SessionList>("GET", "/sessions"),
     signOutSession: (sessionId: string) => call<void>("DELETE", `/sessions/${encodeURIComponent(sessionId)}`),

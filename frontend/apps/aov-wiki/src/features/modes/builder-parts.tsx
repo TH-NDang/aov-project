@@ -129,7 +129,7 @@ export function EmblemDialog({
           <section key={kind} className="wiki-mode-section" aria-labelledby={`emblem-kind-${kind}`}>
             <ModeHeading
               id={`emblem-kind-${kind}`}
-              title={kind === "FACTION" ? text("Phe", "Faction") : text("Nghề", "Class")}
+              title={kind === "FACTION" ? text("Phe", "Class") : text("Nghề", "Faction")}
             />
             <div className="wiki-guide-trait-index-grid">
               {index.content.traits
@@ -308,7 +308,7 @@ export function BuilderEmblems({
         <span className="wiki-mode-meta">
           {text(
             "+1 vào một Phe/Nghề, như khi có chúc phúc “Trái tim…”",
-            "+1 to a Faction/Class, as with a “Trái tim…” blessing",
+            "+1 to a Faction/Class, as with a “… Heart” blessing",
           )}
         </span>
         <button

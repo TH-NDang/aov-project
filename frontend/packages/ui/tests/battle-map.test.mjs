@@ -1,26 +1,30 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
+  alongPath,
   CATEGORIES,
   centre,
   clock,
   crossed,
   epicCalls,
-  frameWallPath,
   familyOf,
+  frameWallPath,
   grownAt,
   heroLaneOf,
   inside,
+  laterAt,
   markers,
   momentAt,
   objectiveIcons,
   objectsIn,
+  patrolForms,
+  picturesOf,
   placeCallouts,
-  railAt,
-  railTime,
   resolveRef,
   roundedPath,
-  spawnClock,
+  standingAt,
+  standingTimes,
+  stretchesOf,
   terrainOf,
   timingText,
 } from "../src/lib/battle-map.ts"
@@ -125,8 +129,6 @@ test("times read as the game writes them", () => {
   assert.equal(timingText({ seconds: 120, note: "Phút thứ 2" }), "Phút thứ 2")
   assert.equal(timingText({ seconds: 180 }), "3:00")
   assert.equal(timingText(null), null)
-  assert.equal(spawnClock({ seconds: 30, note: "Giây thứ 30" }), "0:30")
-  assert.equal(spawnClock({ note: "Khi nhà lính bị phá" }), null)
 })
 
 test("the clock passes each mark of the timeline once and never going back", () => {
@@ -165,11 +167,17 @@ test("an old side lane is the Caesar lane above the middle diagonal and the drag
   assert.equal(heroLaneOf({ glyph: null, positions: [], path: [{ x: 90, y: 95 }] }), "DRAGON")
 })
 
-test("the rail gives the first minutes more room and maps back to the same time", () => {
-  assert.equal(railAt(0, 1200), 0)
-  assert.equal(railAt(300, 1200), 0.5)
-  assert.equal(railAt(5000, 1200), 1)
-  assert.equal(railTime(0.5, 1200), 300)
+test("each mark opens a stretch of the timeline as long as its minutes, the last up to the end", () => {
+  const tempo = [0, 120, 240, 900].map((seconds) => ({ seconds, callouts: [], steps: [] }))
+  assert.deepEqual(
+    stretchesOf(tempo, 1200).map(({ from, to }) => [from, to]),
+    [
+      [0, 0.1],
+      [0.1, 0.2],
+      [0.2, 0.75],
+      [0.75, 1],
+    ],
+  )
 })
 
 test("terrain is drawn by kind and skips shapes that are not yet an outline", () => {
@@ -271,4 +279,216 @@ test("an objective grows from the 8th minute where the map is not read", () => {
 test("towers and the base do not grow", () => {
   assert.equal(grownAt("TURRET", null), null)
   assert.equal(grownAt("BASE", null), null)
+})
+
+const pits = {
+  ...map,
+  objects: [
+    object("caesar", { firstSpawn: { seconds: 120 }, positions: [{ x: 32.9, y: 28.1 }] }),
+    object("caesar-hac-am", { family: "caesar", firstSpawn: { seconds: 480 } }),
+    object("rong", { firstSpawn: { seconds: 120 }, positions: [{ x: 67.1, y: 71.9 }] }),
+    object("caesar-bao-chua", {
+      firstSpawn: { seconds: 900 },
+      positions: [
+        { key: "caesar", x: 32.9, y: 28.1 },
+        { key: "rong", x: 67.1, y: 71.9 },
+      ],
+    }),
+    object("king-kong", { family: "caesar-bao-chua", firstSpawn: { seconds: 900 } }),
+  ],
+}
+const shown = (seconds, chosen) =>
+  standingAt(pits, seconds, chosen).map(({ ref, forms, certain }) => [ref, forms.map(({ code }) => code), certain])
+
+test("each pit shows the monster that came last, in the form it has by then", () => {
+  assert.deepEqual(standingTimes(pits), [120, 480, 900])
+  assert.deepEqual(shown(null), [
+    ["caesar", ["caesar"], true],
+    ["rong", ["rong"], true],
+  ])
+  assert.deepEqual(shown(60), [
+    ["caesar", ["caesar"], false],
+    ["rong", ["rong"], false],
+  ])
+  assert.deepEqual(shown(480), [
+    ["caesar", ["caesar-hac-am"], true],
+    ["rong", ["rong"], true],
+  ])
+})
+
+test("monsters that come at the same time in the same pits are one random group", () => {
+  assert.deepEqual(shown(900), [
+    ["caesar-bao-chua.caesar", ["caesar-bao-chua", "king-kong"], false],
+    ["caesar-bao-chua.rong", ["caesar-bao-chua", "king-kong"], false],
+  ])
+})
+
+test("a chosen monster takes its places whatever the time is, a random one both without being certain", () => {
+  const kong = pits.objects.at(-1)
+  assert.deepEqual(shown(null, kong), [
+    ["caesar-bao-chua.caesar", ["king-kong"], false],
+    ["caesar-bao-chua.rong", ["king-kong"], false],
+  ])
+  assert.deepEqual(shown(900, pits.objects[1])[0], ["caesar", ["caesar-hac-am"], true])
+})
+
+test("a random group yet to come is told at each pit it may come to, until it holds them", () => {
+  const later = (seconds, chosen) => laterAt(pits, standingAt(pits, seconds, chosen, { everything: true }), seconds)
+  assert.deepEqual(
+    later(null).map((marker) => [marker.ref, marker.later, marker.forms.length, marker.certain]),
+    [
+      ["caesar-bao-chua.caesar", 900, 2, false],
+      ["caesar-bao-chua.rong", 900, 2, false],
+    ],
+  )
+  assert.equal(later(480).length, 2)
+  assert.deepEqual(later(900), [])
+  assert.deepEqual(later(null, pits.objects.at(-1)), [], "a reader has it open, so it stands in both")
+})
+
+test("a pit is empty from the time its monster goes away by itself until the next one comes", () => {
+  const leaving = {
+    ...pits,
+    objects: pits.objects.map((object) =>
+      object.code === "caesar-hac-am" ? { ...object, leaves: { seconds: 840 } } : object,
+    ),
+  }
+  const refs = (seconds, chosen) => standingAt(leaving, seconds, chosen).map(({ ref }) => ref)
+  assert.deepEqual(standingTimes(leaving), [120, 480, 840, 900])
+  assert.deepEqual(refs(839), ["caesar", "rong"])
+  assert.deepEqual(refs(840), ["rong"])
+  assert.deepEqual(refs(900), ["caesar-bao-chua.caesar", "caesar-bao-chua.rong"])
+  assert.deepEqual(refs(840, leaving.objects[1]), ["caesar", "rong"], "a reader looks at it")
+})
+
+test("monsters on patrol leave their pits for one place on their way", () => {
+  const path = [
+    { x: 0, y: 0 },
+    { x: 60, y: 0 },
+    { x: 60, y: 40 },
+  ]
+  const walking = {
+    ...pits,
+    objects: pits.objects.map((object) =>
+      object.code === "caesar-bao-chua" ? { ...object, patrol: { seconds: 1200, path } } : object,
+    ),
+  }
+  const before = standingAt(walking, 900)
+  assert.equal(before.length, 2)
+  assert.ok(before.every(({ patrol }) => !patrol))
+  const [walker, ...others] = standingAt(walking, 1200)
+  assert.deepEqual(others, [])
+  assert.deepEqual([walker.ref, walker.certain, walker.spot.x, walker.spot.y], ["caesar-bao-chua.patrol", true, 60, 35])
+  assert.deepEqual(standingTimes(walking), [120, 480, 900, 1200])
+  const call = { label: "", objectCode: "king-kong", x: 50, y: 50 }
+  assert.deepEqual(
+    placeCallouts(walking, [call], [walker]).map(({ x, y, ref }) => [x, y, ref]),
+    [[60, 35, "caesar-bao-chua.patrol"]],
+  )
+  assert.deepEqual(alongPath(path, 0.8), { x: 60, y: 20 })
+})
+
+test("a map that shows everything has the monster on patrol beside the ones in the pits, at any time", () => {
+  const path = [
+    { x: 0, y: 0 },
+    { x: 100, y: 0 },
+  ]
+  const walking = {
+    ...pits,
+    objects: pits.objects.map((object) => {
+      if (object.code !== "caesar-bao-chua") return object
+      return { ...object, leaves: { seconds: 1140 }, patrol: { seconds: 1200, path } }
+    }),
+  }
+  const all = (seconds, chosen) =>
+    standingAt(walking, seconds, chosen, { everything: true }).map(({ ref, forms, certain }) => [
+      ref,
+      forms.map(({ code }) => code),
+      certain,
+    ])
+  const trio = ["caesar-bao-chua", "king-kong"]
+  assert.deepEqual(all(null), [
+    ["caesar", ["caesar"], true],
+    ["rong", ["rong"], true],
+    ["caesar-bao-chua.patrol", trio, true],
+  ])
+  assert.deepEqual(all(480)[2], ["caesar-bao-chua.patrol", trio, false], "it has yet to set out")
+  assert.deepEqual(
+    all(1200).map(([ref]) => ref),
+    ["caesar-bao-chua.caesar", "caesar-bao-chua.rong", "caesar-bao-chua.patrol"],
+  )
+  assert.deepEqual(all(null, walking.objects.at(-1))[2], ["caesar-bao-chua.patrol", ["king-kong"], true])
+})
+
+test("a note about a monster in its pit stays there while the same one is shown on patrol ahead of its time", () => {
+  const walking = {
+    ...pits,
+    objects: pits.objects.map((object) =>
+      object.code === "caesar-bao-chua"
+        ? {
+            ...object,
+            patrol: {
+              seconds: 1200,
+              path: [
+                { x: 0, y: 0 },
+                { x: 100, y: 0 },
+              ],
+            },
+          }
+        : object,
+    ),
+  }
+  const call = { label: "", objectCode: "caesar-bao-chua", x: 32, y: 28 }
+  const [note] = placeCallouts(walking, [call], standingAt(walking, 900, null, { everything: true }))
+  assert.equal(note.ref, "caesar-bao-chua.caesar")
+})
+
+test("a monster left out of the pits makes room for the next one that comes there", () => {
+  const refs = (without) =>
+    standingAt(pits, null, null, { everything: true, without: new Set(without) }).map(({ ref }) => ref)
+  assert.deepEqual(refs(["caesar"]), ["caesar-bao-chua.caesar", "rong"])
+  assert.deepEqual(refs(["caesar", "caesar-bao-chua"]), ["rong"])
+})
+
+test("a reference names a monster on its way only when it goes on patrol", () => {
+  const patrol = {
+    seconds: 1200,
+    path: [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+    ],
+  }
+  const walking = {
+    ...pits,
+    objects: pits.objects.map((object) => (object.code === "caesar-bao-chua" ? { ...object, patrol } : object)),
+  }
+  assert.equal(resolveRef(walking, "caesar-bao-chua.patrol").patrol, patrol)
+  assert.equal(resolveRef(walking, "caesar-bao-chua.caesar").patrol, null)
+  assert.equal(resolveRef(walking, "caesar.patrol"), null)
+})
+
+test("the forms that go on patrol are the latest a family has by then", () => {
+  const patrol = { seconds: 1200, path: [] }
+  const objects = pits.objects.map((object) => (object.code === "caesar-bao-chua" ? { ...object, patrol } : object))
+  const forms = (code) =>
+    patrolForms(
+      { ...pits, objects },
+      objects.find((object) => object.code === code),
+    ).map(({ code }) => code)
+  assert.ok(forms("caesar-bao-chua").length > 1)
+  assert.deepEqual(forms("king-kong"), forms("caesar-bao-chua"))
+  assert.deepEqual(forms("caesar"), [])
+})
+
+test("a tower shows the picture of its own side, a soldier of either side shows both", () => {
+  const object = { pictureAssetId: "blue", redPictureAssetId: "red" }
+  assert.deepEqual(picturesOf(object, "RED"), ["red"])
+  assert.deepEqual(picturesOf(object, "BLUE"), ["blue"])
+  assert.deepEqual(picturesOf(object), ["blue", "red"])
+})
+
+test("an object with one picture shows it for either side", () => {
+  assert.deepEqual(picturesOf({ pictureAssetId: "one" }, "RED"), ["one"])
+  assert.deepEqual(picturesOf({ pictureAssetId: "one" }), ["one"])
+  assert.deepEqual(picturesOf({}, "BLUE"), [])
 })

@@ -5,21 +5,17 @@ import { Page } from "@/components/page-header"
 
 import { type Content, type Revision } from "@/lib/hero-types"
 import { ReferenceRulesetProvider } from "@/features/terminology/catalog"
-import { PatchCapturePanel } from "@/features/publishing/components/captures/patch-capture-panel"
-import { PatchCaptureProvider, type PatchCaptureWorkspace } from "@/features/publishing/api/use-patch-captures"
 
-/** The hero page around its content: the references and captures every part reads, and the capture panel beside it. */
+/** The hero page around its content: the references every part reads, and the draft bar that stays under it. */
 export function PublishingFrame({
   footer,
   revision,
   heroContent,
-  captures,
   ...props
 }: ComponentProps<typeof Page> & {
   footer?: ReactNode
   revision?: Revision
   heroContent?: Content
-  captures: PatchCaptureWorkspace
 }) {
   const images = useHeroSkillImages(
     heroContent?.SKILLS?.skills.some((skill) => !skill.iconAssetId) ? revision?.heroId : undefined,
@@ -30,20 +26,12 @@ export function PublishingFrame({
   )
   return (
     <ReferenceRulesetProvider rulesetId={revision?.rulesetId} skills={skills}>
-      <PatchCaptureProvider value={captures}>
-        {/* A container query cannot style its own container, so the split direction lives one level down. */}
-        <div className="@container/hero-split flex h-full min-h-0 min-w-0 flex-1 flex-col">
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col @5xl/hero-split:flex-row">
-            <div className="@container flex min-h-0 min-w-0 flex-1 flex-col">
-              <div className="relative min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
-                <Page {...props} />
-              </div>
-              {footer}
-            </div>
-            {captures.open && captures.state.status !== "unavailable" && <PatchCapturePanel captures={captures} />}
-          </div>
+      <div className="@container flex h-full min-h-0 min-w-0 flex-1 flex-col">
+        <div className="relative min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+          <Page {...props} />
         </div>
-      </PatchCaptureProvider>
+        {footer}
+      </div>
     </ReferenceRulesetProvider>
   )
 }

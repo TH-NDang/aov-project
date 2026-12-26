@@ -4,7 +4,7 @@ import { Link } from "react-router"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import type { HeroFace } from "../../components/official-videos/use-hero-faces"
 import { SkinAcquisitionLabel, useSkinAcquisition } from "../../components/hero-shop"
-import { SkinTierLabel } from "../../components/skin-preview"
+import { SkinTierLabel } from "../../components/skin-artwork"
 import { SkinPassReward, useSkinPassReward } from "../../components/skin-pass-level"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
@@ -15,6 +15,7 @@ import { heroCatalogQuery, heroPricesQuery, type HeroListItem } from "../../lib/
 import type { HeroPrice } from "../../lib/hero-order"
 import type { SkinEntry } from "../../lib/skin-api"
 import { HeroPreview } from "../../components/hero-preview"
+import { coverPictures, PassCover } from "./pass-cover"
 import "./prize-peek.css"
 
 /** A hero a pass gives, with what the hero library's preview shows of it. */
@@ -232,31 +233,24 @@ export function MissingPeek({
   )
 }
 
-/** How many reward pictures a pass shows on hover. */
-const PASS_PEEK_PICTURES = 4
-
 /**
- * The pass before or after, on hover over the step to it: its number and name, its days, and its rewards side by
- * side, so the reader knows where the step goes.
+ * The pass before or after, on hover over the step to it: its number and name, its days, and its cover as the
+ * list of passes draws it, so the reader knows where the step goes.
  */
 export function PassPeek({
   pass,
   title,
+  heroes,
   children,
 }: {
   pass: BattlePass<SkinEntry>
   title: string
+  heroes: Map<string, PeekHero>
   children: ReactNode
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  const rewards = (pass.season?.rewards ?? []).flatMap(({ prize }) => (prize.kind === "skin" ? [prize.skin] : []))
-  const pictures = (rewards.length ? rewards : pass.skins)
-    .flatMap((skin) => {
-      const url = skin.portrait?.currentVersion?.url ?? skin.head?.currentVersion?.url
-      return url ? [{ key: skin.skinKey, url }] : []
-    })
-    .slice(0, PASS_PEEK_PICTURES)
+  const pictures = coverPictures(pass, heroes)
   const when = pass.season
     ? passDays(pass.season.from, pass.season.to, locale)
     : pass.firstAt
@@ -267,11 +261,9 @@ export function PassPeek({
       <HoverCardTrigger asChild>{children}</HoverCardTrigger>
       <HoverCardContent side="bottom" align="end" sideOffset={8} className="wiki-pass-peek" data-kind="pass">
         {pictures.length > 0 && (
-          <span className="wiki-pass-peek-strip">
-            {pictures.map((picture) => (
-              <WikiImage key={picture.key} frameWidth={80} src={picture.url} alt="" loading="lazy" decoding="async" />
-            ))}
-          </span>
+          <div className="wiki-pass-peek-cover">
+            <PassCover pictures={pictures} frameWidth={128} />
+          </div>
         )}
         <div className="wiki-pass-peek-body">
           <p className="wiki-pass-peek-kicker">{text(`Sổ sứ mệnh ${pass.number}`, `Battle Pass ${pass.number}`)}</p>

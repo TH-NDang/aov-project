@@ -1,10 +1,13 @@
 import { ARCANA_PAGE_TIER } from "@aov/ui/lib/arcana-page"
 import { localeText } from "@aov/ui/lib/locale-text"
+import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { warehouseName, type WarehouseContents } from "@aov/ui/lib/warehouse-content"
 import { buildHref, buildPath, writeBuildItems, type BuildQuery } from "../../../lib/build-address.ts"
 import { buildMeta, sectionMeta, type PageMeta } from "../../../lib/seo/page-meta.ts"
+import { cardLocale } from "../../../lib/share-cards.ts"
 import { byColor, readArcanaPage, writeArcanaPage, type PageArcana } from "./arcana-page-model.ts"
 import { readBuildItems, setIdsOf } from "./build-model.ts"
+import { pathItemsOf, readBuildPath, writeBuildPath } from "./build-path.ts"
 
 /**
  * A build as the preview of its link tells it: names in the page's language and pictures, nothing to click. The share
@@ -67,6 +70,9 @@ export function readSharedBuild(
     return entry && { group: entry.content.categoryCode }
   }).map((code) => itemOf(code) ?? null)
 
+  const codes = items.map((entry) => entry?.code ?? null)
+  const pathItem = pathItemsOf(catalog.items)
+
   const enchantments = setIdsOf(query.set, catalog.enchantments) ?? []
   const pool = catalog.arcana.filter((entry) => entry.content.tier === ARCANA_PAGE_TIER)
   const pageArcana: PageArcana[] = pool.map(({ code, content }) => ({
@@ -79,7 +85,8 @@ export function readSharedBuild(
 
   return {
     query: {
-      items: writeBuildItems(items.map((entry) => entry?.code ?? null)),
+      items: writeBuildItems(codes),
+      path: writeBuildPath(readBuildPath(query.path, codes, pathItem), codes, pathItem).path,
       set: enchantments.length ? query.set : null,
       slots: writeArcanaPage(arcana) || null,
       spell: spell?.code ?? null,
@@ -95,9 +102,12 @@ export function readSharedBuild(
   }
 }
 
-/** The address of the build's picture, for a language named by the prefix of its addresses (`vi`). */
+/**
+ * The address of the build's picture, for a language named by the prefix of its addresses (`vi`). The picture does not
+ * show the buying path, so builds that differ in it alone share one.
+ */
 export function sharedBuildPicture(build: SharedBuild, prefix: string) {
-  const search = buildHref(null, build.query).slice(buildPath().length)
+  const search = buildHref(null, { ...build.query, path: null }).slice(buildPath().length)
   return `${SHARED_BUILD_PATH}/${prefix}/${encodeURIComponent(build.hero?.code ?? NO_HERO)}.jpg${search}`
 }
 
@@ -106,7 +116,7 @@ export function sharedBuildPicture(build: SharedBuild, prefix: string) {
  * show text and for readers who cannot see the picture. The path keeps the build, unlike other pages: Facebook reads
  * the preview again from `og:url`, and without the build there it would show the hero's empty page.
  */
-export function sharedBuildMeta(build: SharedBuild, locale: string, prefix: string): PageMeta {
+export function sharedBuildMeta(build: SharedBuild, locale: string): PageMeta {
   const text = localeText(locale)
   const page = build.hero ? buildMeta(build.hero, locale) : sectionMeta("builds", locale)
   const names = (pieces: readonly (SharedPiece | null)[]) => pieces.flatMap((piece) => piece?.name ?? []).join(", ")
@@ -122,8 +132,10 @@ export function sharedBuildMeta(build: SharedBuild, locale: string, prefix: stri
     heading,
     description: parts.flatMap(([part, named]) => (named ? [`${part}: ${named}.`] : [])).join(" "),
     path: buildHref(build.hero?.code, build.query),
+    // The build's own picture, not the card of the Build section.
+    card: undefined,
     image: {
-      url: sharedBuildPicture(build, prefix),
+      url: sharedBuildPicture(build, wikiPrefix(cardLocale(locale))),
       ...SHARED_BUILD_CARD,
       type: "image/jpeg",
       alt: heading,

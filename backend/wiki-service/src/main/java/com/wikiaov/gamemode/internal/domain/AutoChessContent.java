@@ -1,19 +1,22 @@
 package com.wikiaov.gamemode.internal.domain;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.wikiaov.gamemode.internal.domain.GameModeContent.RuleSection;
 import com.wikiaov.gamemode.internal.domain.GameModeContent.Source;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One consistent snapshot of the in-game auto-chess encyclopedia: rules, traits, units, items, blessings, quests and the
  * editors' recommended lineups. Units and lineups refer to other entries by code inside the same snapshot.
  */
 public record AutoChessContent(
-        String edition,
+        @ReaderText String edition,
         LocalDate observedOn,
-        String summary,
+        @ReaderText String summary,
         List<RuleSection> rules,
         List<Trait> traits,
         List<Unit> units,
@@ -22,8 +25,9 @@ public record AutoChessContent(
         List<Blessing> blessings,
         List<Quest> quests,
         List<Lineup> lineups,
-        List<Source> sources
-) {
+        List<Source> sources,
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, Map<String, String>> translations
+) implements TranslatedContent<AutoChessContent> {
 
     public AutoChessContent {
         rules = copy(rules);
@@ -35,15 +39,27 @@ public record AutoChessContent(
         quests = copy(quests);
         lineups = copy(lineups);
         sources = copy(sources);
+        translations = translations == null ? Map.of() : Map.copyOf(translations);
     }
 
     public static AutoChessContent empty() {
-        return new AutoChessContent(null, null, null, null, null, null, null, null, null, null, null, null);
+        return new AutoChessContent(null, null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
     public AutoChessContent withLineups(List<Lineup> replacement) {
         return new AutoChessContent(edition, observedOn, summary, rules, traits, units, itemGroups, items, blessings,
-                quests, replacement, sources);
+                quests, replacement, sources, translations);
+    }
+
+    @Override
+    public AutoChessContent withTranslations(Map<String, Map<String, String>> replacement) {
+        return new AutoChessContent(edition, observedOn, summary, rules, traits, units, itemGroups, items, blessings,
+                quests, lineups, sources, replacement);
+    }
+
+    @Override
+    public @Nullable String leadText() {
+        return summary;
     }
 
     private static <T> List<T> copy(List<T> values) {
@@ -58,11 +74,11 @@ public record AutoChessContent(
     public record Trait(
             String code,
             String kind,
-            String name,
-            String description,
+            @ReaderText String name,
+            @ReaderText String description,
             UUID iconAssetId,
             List<TraitTier> tiers,
-            String note
+            @ReaderText String note
     ) {
 
         public Trait {
@@ -72,7 +88,7 @@ public record AutoChessContent(
 
     public record TraitTier(
             int count,
-            String effect
+            @ReaderText String effect
     ) {
     }
 
@@ -83,7 +99,7 @@ public record AutoChessContent(
      */
     public record Unit(
             String code,
-            String name,
+            @ReaderText String name,
             Integer cost,
             List<String> traitCodes,
             UUID portraitAssetId,
@@ -91,7 +107,7 @@ public record AutoChessContent(
             Skill skill,
             UnitStats stats,
             boolean complete,
-            String note
+            @ReaderText String note
     ) {
 
         public Unit {
@@ -101,10 +117,10 @@ public record AutoChessContent(
 
     /** The unit's skill; {@code values} holds the 1, 2 and 3 star value of {@code valueLabel}, or nothing. */
     public record Skill(
-            String name,
-            String description,
+            @ReaderText String name,
+            @ReaderText String description,
             UUID iconAssetId,
-            String valueLabel,
+            @ReaderText String valueLabel,
             List<String> values
     ) {
 
@@ -135,7 +151,7 @@ public record AutoChessContent(
      */
     public record ItemGroup(
             String code,
-            String name,
+            @ReaderText String name,
             Integer slotCount,
             UUID iconAssetId
     ) {
@@ -143,8 +159,8 @@ public record AutoChessContent(
 
     public record Item(
             String code,
-            String name,
-            String effect,
+            @ReaderText String name,
+            @ReaderText String effect,
             String groupCode,
             Integer slot,
             UUID iconAssetId
@@ -155,16 +171,16 @@ public record AutoChessContent(
     public record Blessing(
             String code,
             String tier,
-            String name,
-            String description,
+            @ReaderText String name,
+            @ReaderText String description,
             UUID iconAssetId
     ) {
     }
 
     public record Quest(
             String code,
-            String task,
-            String reward
+            @ReaderText String task,
+            @ReaderText String reward
     ) {
     }
 
@@ -182,7 +198,7 @@ public record AutoChessContent(
     public record LineupStage(
             String stage,
             List<String> unitCodes,
-            String note
+            @ReaderText String note
     ) {
 
         public LineupStage {
@@ -193,14 +209,14 @@ public record AutoChessContent(
     public record Lineup(
             UUID id,
             String code,
-            String name,
+            @ReaderText String name,
             String tier,
             String difficulty,
-            String summary,
+            @ReaderText String summary,
             List<LineupUnit> units,
             List<String> emblems,
             List<String> blessingCodes,
-            String notes,
+            @ReaderText String notes,
             List<LineupStage> stages,
             List<String> priorityItemCodes
     ) {

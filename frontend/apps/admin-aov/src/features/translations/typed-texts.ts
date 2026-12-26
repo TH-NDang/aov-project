@@ -1,5 +1,7 @@
 import {
+  fieldName,
   isMissing,
+  modeDocument,
   type CoverageEntry,
   type CoverageField,
   type TranslationArea,
@@ -12,6 +14,8 @@ export interface TypedText {
   locale: string
   field: string
   text: string
+  /** The name of a skin in another language that `text` was made from, when no official one exists in this language. */
+  translatedFrom?: string
 }
 export type TypedTexts = ReadonlyMap<string, TypedText>
 
@@ -19,8 +23,19 @@ export const textKey = (entry: CoverageEntry, locale: string, field: string) =>
   [locale, entry.area, entry.ownerId, entry.partKey ?? "", field].join("|")
 
 /** Typed on one line, so Enter goes to the next box; the rest are paragraphs with colours and references. */
-const SHORT_FIELDS = new Set(["name", "title", "acquisitionNote", "variantCondition"])
-export const isShort = (field: string) => SHORT_FIELDS.has(field)
+const SHORT_FIELDS = new Set([
+  "name",
+  "title",
+  "acquisitionNote",
+  "variantCondition",
+  "group",
+  "label",
+  "playersLabel",
+  "section",
+  "tags",
+  "valueLabel",
+])
+export const isShort = (field: string) => SHORT_FIELDS.has(fieldName(field))
 
 /** The words of effects belong to numbers of their own, so they are written on the page of the entry. */
 export const isTypedHere = (field: string) => field !== "effects"
@@ -34,8 +49,9 @@ export const isCopy = (text: string, source: string) =>
 /** Whether a name is written alike in every language, such as that of a hero. */
 export const readsAlike = (source: string) => !VIETNAMESE_LETTERS.test(source.normalize("NFC"))
 
-/** Text the server asks for beside any other text of the entry in the same language. */
-const needed = (area: TranslationArea) => (area === "HERO_SKILL" ? ["name", "description"] : ["name"])
+/** Text the server asks for beside any other text of the entry in the same language; a mode takes each on its own. */
+const needed = (area: TranslationArea) =>
+  area === "HERO_SKILL" ? ["name", "description"] : area === "GAME_MODE" ? [] : ["name"]
 
 const has = (typed: TypedTexts, entry: CoverageEntry, locale: string, field: CoverageField) =>
   !isMissing(field, locale) || field.copied.includes(locale) || typed.has(textKey(entry, locale, field.key))
@@ -78,7 +94,10 @@ export function readyTexts(typed: TypedTexts, skills: ReadonlyMap<string, Covera
   return { ready, waiting: all.length - ready.length }
 }
 
-/** The texts one version or document holds: a hero's, those of an armory entry, or all the terms together. */
+/**
+ * The texts one version or document holds: a hero's, those of an armory entry, of a mode, its guide or its map, or all
+ * the terms together.
+ */
 export interface OwnerTexts {
   area: TranslationArea
   ownerId: string
@@ -92,7 +111,14 @@ export function byOwner(texts: readonly TypedText[]): OwnerTexts[] {
   const owners = new Map<string, OwnerTexts>()
   for (const typed of texts) {
     const { area, ownerId } = typed.entry
-    const key = area === "TERM" ? area : isHeroArea(area) ? `HERO|${ownerId}` : `${area}|${ownerId}`
+    const key =
+      area === "TERM"
+        ? area
+        : isHeroArea(area)
+          ? `HERO|${ownerId}`
+          : area === "GAME_MODE"
+            ? `${area}|${ownerId}|${modeDocument(typed.entry)}`
+            : `${area}|${ownerId}`
     const owner = owners.get(key) ?? { area, ownerId, texts: [] }
     owner.texts.push(typed)
     owners.set(key, owner)
