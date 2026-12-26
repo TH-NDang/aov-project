@@ -3,9 +3,9 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react"
 import { clock, type MapObject, type MapSection, type MapTiming } from "@aov/ui/lib/battle-map"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
-import { Textarea } from "@aov/ui/components/textarea"
 import { moveAt } from "../auto-chess/guide-model"
 import { readClock } from "./map-edit-model"
+import { GameText } from "./map-wiki-words"
 
 /** A time as m:ss; what does not read as a time stays in the field and is not saved until it does. */
 export function ClockInput({
@@ -67,11 +67,11 @@ export function TimingFields({
           seconds={timing?.seconds}
           onChange={(seconds) => set({ ...timing, seconds })}
         />
-        <Input
-          aria-label={`${title}: lời trong game`}
+        <GameText
+          name={title}
           placeholder="Lời trong game, vd. Phút thứ 2"
           value={timing?.note ?? ""}
-          onChange={(event) => set({ ...timing, note: event.target.value || null })}
+          onChange={(note) => set({ ...timing, note: note || null })}
         />
       </div>
     </div>
@@ -104,17 +104,19 @@ function SectionFields({
 }) {
   return (
     <div className="grid gap-2">
-      <Input
-        aria-label={`${name}: tiêu đề`}
+      <GameText
+        label
+        name={`${name}, tiêu đề`}
         placeholder="Tiêu đề, vd. Lợi ích hạ"
         value={section.title}
-        onChange={(event) => onChange({ ...section, title: event.target.value })}
+        onChange={(title) => onChange({ ...section, title })}
       />
-      <Textarea
-        aria-label={`${name}: nội dung`}
+      <GameText
+        multiline
+        name={`${name}, nội dung`}
         placeholder="Nội dung. Dòng bắt đầu bằng “- ” là một gạch đầu dòng."
         value={section.body}
-        onChange={(event) => onChange({ ...section, body: event.target.value })}
+        onChange={(body) => onChange({ ...section, body })}
       />
     </div>
   )

@@ -2,7 +2,6 @@ import { X } from "lucide-react"
 import { CATEGORIES, type MapContent, type MapObject } from "@aov/ui/lib/battle-map"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
-import { Textarea } from "@aov/ui/components/textarea"
 import { NativeSelect } from "@/components/native-select"
 import { named } from "../guide-codes"
 import { duplicateAt } from "../auto-chess/guide-model"
@@ -13,6 +12,7 @@ import { ObjectPatrol } from "./map-object-patrol"
 import { ObjectPlaces } from "./map-object-places"
 import { ObjectChange, ObjectSections, ObjectTimings } from "./map-object-texts"
 import { CATEGORY_COLOR, GlyphPicker, ObjectThumb } from "./map-thumbs"
+import { GameText } from "./map-wiki-words"
 
 export interface MapSectionProps {
   content: MapContent
@@ -209,14 +209,17 @@ export function MapObjectsSection({ content, saved, setContent, image, upload }:
                 onBlur={() => update({ ...object, tags: object.tags.map((tag) => tag.trim()).filter(Boolean) })}
               />
             </label>
-            <label className="grid gap-1">
+            <div className="grid gap-2">
               <span className="type-label">Tóm tắt</span>
-              <Textarea
+              <GameText
+                label
+                multiline
+                name="Tóm tắt"
                 value={object.summary ?? ""}
                 placeholder="Một câu, vd. Bùa xanh"
-                onChange={(event) => update({ ...object, summary: event.target.value || null })}
+                onChange={(summary) => update({ ...object, summary: summary || null })}
               />
-            </label>
+            </div>
           </FormBlock>
           <FormBlock
             title="Thời gian"
@@ -246,7 +249,10 @@ export function MapObjectsSection({ content, saved, setContent, image, upload }:
               )}
             </>
           )}
-          <FormBlock title="Giới thiệu">
+          <FormBlock
+            title="Giới thiệu"
+            hint="Giữ nguyên chữ trong game ở một bên. Bên kia là cách Wiki nói lại cho dễ hiểu; để trống thì Wiki hiện chữ trong game."
+          >
             <ObjectSections object={object} onChange={update} />
           </FormBlock>
           <FormBlock title="Thay đổi" hint="Ghi chú thay đổi mới nhất của game; để trống nếu không có.">
