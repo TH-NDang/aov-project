@@ -91,9 +91,6 @@
   color: var(--aov-text);
   text-align: start;
 }
-button.wiki-build-overview-piece {
-  cursor: pointer;
-}
 .wiki-build-overview-piece > :first-child {
   position: absolute;
   top: 0;
@@ -101,9 +98,6 @@ button.wiki-build-overview-piece {
 }
 .wiki-build-overview-piece > strong {
   font: var(--wiki-type-category);
-}
-button.wiki-build-overview-piece:hover > strong {
-  color: var(--aov-accent);
 }
 .wiki-build-overview-piece small {
   font: var(--wiki-type-meta);
@@ -122,31 +116,6 @@ button.wiki-build-overview-piece:hover > strong {
   font-weight: 600;
   color: var(--aov-text);
 }
-/* The set in a row, as on the board: the primary branch's three, a short dashed rule, then the two secondary ones. */
-.wiki-build-overview-set {
-  --wiki-warehouse-art-size: 40px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.wiki-build-overview-set > ul {
-  display: flex;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-build-overview-set > ul + ul {
-  border-inline-start: 1px dashed var(--aov-line-strong);
-  padding-inline-start: 14px;
-}
-.wiki-build-overview-set button {
-  display: block;
-  border: 0;
-  padding: 0;
-  background: none;
-  cursor: pointer;
-}
 .wiki-build-overview-pair {
   display: grid;
   align-content: start;
@@ -158,11 +127,7 @@ button.wiki-build-overview-piece:hover > strong {
   --aov-arcana-card-width: 100%;
 }
 @container wiki-build (min-width: 560px) {
-  .wiki-build-overview-part[data-part="items"] > .wiki-build-overview-list,
   .wiki-build-overview-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .wiki-build-overview-part {
-    --wiki-build-effects-columns: repeat(2, minmax(0, 1fr));
   }
 }

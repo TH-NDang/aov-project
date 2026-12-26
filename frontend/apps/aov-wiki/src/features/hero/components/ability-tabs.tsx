@@ -20,7 +20,7 @@ export interface AbilityTab {
 /**
  * The kit as one row over the ability being read: a picture and a slot each, with the name where the page is wide. A
  * line under the row marks the chosen one; given `marker`, that line follows the finger on the abilities below
- * (`AbilitySwipe`) instead of moving by itself.
+ * (`SwipePanes`) instead of moving by itself.
  */
 export function AbilityTabs({
   hero,
@@ -84,7 +84,7 @@ export function AbilityTabs({
         className="wiki-kit-marker"
         ref={marker}
         data-follows={marker ? "" : undefined}
-        style={marker ? undefined : ({ "--wiki-kit-at": chosen } as React.CSSProperties)}
+        style={marker ? undefined : ({ "--wiki-swipe-at": chosen } as React.CSSProperties)}
         aria-hidden="true"
       />
     </div>

@@ -9,7 +9,7 @@ export type EffectUse = "ACTIVE" | "PASSIVE" | "TALENT_UPGRADE"
 /** An effect a part of the build brings, with its cooldown apart from its text, which then leaves it out. */
 export interface BuildEffect {
   use: EffectUse
-  /** An effect the game leaves without a name goes by the name of what brings it. */
+  /** Some effects have no name in the game. */
   name: string | null
   /** The first and the last cooldown, for one that grows with each use; none for an effect always at hand. */
   seconds: readonly number[]
@@ -19,9 +19,6 @@ export interface BuildEffect {
   /** The most a unique effect adds to a stat, which tells the strongest. */
   amount?: number
 }
-
-/** An effect with everything in the part that brings it, the piece it is told for first. */
-export type PartEffect<Piece> = BuildEffect & { from: readonly Piece[] }
 
 /** The text without its sentence on the cooldown, which a cooldown that grows writes as "100–310 seconds". */
 function withoutCooldown(text: string, first: number | null, last: number | null = null) {
@@ -35,13 +32,19 @@ export function itemEffects(entry: WarehouseItem, locale: string): BuildEffect[]
   return reader.passives.map(({ name, text, active, gameplay }) => {
     const written = itemEffectFacts(text).cooldownSeconds
     const seconds = gameplay?.cooldownSeconds ?? (written === null ? null : Number(written))
+    const kept = withoutCooldown(text, seconds)
     const amounts = (gameplay?.grants ?? []).map((grant) => grant.maxValue ?? grant.value ?? 0)
     return {
       use: active || gameplay?.activation === "ACTIVE" ? "ACTIVE" : "PASSIVE",
       name,
-      seconds: seconds === null ? [] : [seconds],
-      text: withoutCooldown(text, seconds),
-      ...(gameplay?.unique && amounts.length > 0 && { unique: gameplay.key, amount: Math.max(...amounts) }),
+      // A cooldown told in brackets inside a sentence stays there, so it is not told again.
+      seconds: seconds === null || Number(itemEffectFacts(kept).cooldownSeconds) === seconds ? [] : [seconds],
+      text: kept,
+      // Without amounts nothing tells which of two is stronger, so there only the same words are the same effect.
+      ...(gameplay?.unique &&
+        (amounts.length
+          ? { unique: gameplay.key, amount: Math.max(...amounts) }
+          : { unique: `${gameplay.key}|${text}` })),
     }
   })
 }
@@ -58,17 +61,22 @@ export function enchantmentEffect(entry: WarehouseEnchantment, locale: string): 
   }
 }
 
-/** Tells an effect once, however many pieces bring it: one in the same words, or a unique one at its strongest. */
-export function effectsOnce<Piece>(told: readonly PartEffect<Piece>[]): PartEffect<Piece>[] {
-  const once: PartEffect<Piece>[] = []
-  for (const effect of told) {
-    const at = once.findIndex((other) =>
-      effect.unique ? other.unique === effect.unique : other.name === effect.name && other.text === effect.text,
-    )
-    const same = once[at]
-    if (!same) once.push(effect)
-    else if ((effect.amount ?? 0) > (same.amount ?? 0)) once[at] = { ...effect, from: [...effect.from, ...same.from] }
-    else once[at] = { ...same, from: [...same.from, ...effect.from] }
+/**
+ * The effects among those of several pieces that add nothing, each with the piece whose same effect works in its place:
+ * of a unique effect only the strongest works, and of two alike the first.
+ */
+export function idleEffects<Piece>(pieces: readonly { piece: Piece; effects: readonly BuildEffect[] }[]) {
+  const working = new Map<string, { piece: Piece; effect: BuildEffect }>()
+  const idle = new Map<BuildEffect, Piece>()
+  const told = pieces.flatMap(({ piece, effects }) => effects.map((effect) => ({ piece, effect })))
+  for (const next of told) {
+    if (!next.effect.unique) continue
+    const other = working.get(next.effect.unique)
+    if (!other || (next.effect.amount ?? 0) > (other.effect.amount ?? 0)) working.set(next.effect.unique, next)
   }
-  return once
+  for (const { effect } of told) {
+    const strongest = effect.unique && working.get(effect.unique)
+    if (strongest && strongest.effect !== effect) idle.set(effect, strongest.piece)
+  }
+  return idle
 }

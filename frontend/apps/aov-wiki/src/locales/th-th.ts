@@ -2525,6 +2525,7 @@ export const phrases: Phrases = {
   "No stats yet.": "ยังไม่มีค่าสถานะ",
   "Read from the description; not saved as structured stats yet.":
     "อ่านจากคำอธิบาย ยังไม่ได้บันทึกเป็นค่าสถานะแบบมีโครงสร้าง",
+  "Does not stack with {0}": "ไม่ซ้อนกับ {0}",
   "Active effects": "ผลเมื่อกดใช้",
   "Passives and actives": "ติดตัวและกดใช้",
   Passives: "ติดตัว",

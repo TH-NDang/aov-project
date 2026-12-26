@@ -2495,6 +2495,7 @@ export const phrases: Phrases = {
   "Unique: several items with this passive do not stack.": "唯一：多件具有此被動的裝備不會疊加。",
   "No stats yet.": "尚無屬性。",
   "Read from the description; not saved as structured stats yet.": "由說明讀出，尚未儲存為結構化屬性。",
+  "Does not stack with {0}": "與{0}不疊加",
   "Active effects": "主動效果",
   "Passives and actives": "被動與主動",
   Passives: "被動",

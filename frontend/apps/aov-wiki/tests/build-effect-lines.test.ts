@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
-  effectsOnce,
   enchantmentEffect,
+  idleEffects,
   itemEffects,
   type BuildEffect,
 } from "../src/features/warehouse/build/build-effect-lines.ts"
@@ -39,7 +39,8 @@ test("tells how an item's effect comes to work, with its cooldown out of its tex
     ),
     "vi-VN",
   )
-  assert.deepEqual(effects, [
+  const told = effects.map(({ use, name, seconds, text }) => ({ use, name, seconds, text }))
+  assert.deepEqual(told, [
     { use: "ACTIVE", name: "Xạ Nhật", seconds: [60], text: "Tăng tầm bắn trong 5 giây." },
     {
       use: "PASSIVE",
@@ -65,22 +66,38 @@ test("gives both ends of a cooldown that grows, and none where there is none", (
   assert.deepEqual(enchantmentEffect(enchantment("Nhận công phép.", {}), "vi-VN").seconds, [])
 })
 
-test("tells a unique effect once, at its strongest, with every item that carries it", () => {
-  const [told, ...others] = effectsOnce([
-    { ...piercing(10), from: ["huyet-cung"] },
-    { ...piercing(20), from: ["diet-than-cung"] },
-  ])
-  assert.equal(told?.text, "+20% Xuyên giáp")
-  assert.deepEqual(told?.from, ["diet-than-cung", "huyet-cung"])
-  assert.equal(others.length, 0)
+test("leaves a cooldown told in brackets where it stands, and does not tell it again", () => {
+  const [effect] = itemEffects(
+    item("Nội tại duy nhất – Hậu cần: Hút vàng trên toàn bản đồ (hồi chiêu: 10 giây). Dùng được một lần.", [
+      { key: "hau-can", unique: false, cooldownSeconds: 10, grants: [] },
+    ]),
+    "vi-VN",
+  )
+  assert.match(effect!.text, /hồi chiêu: 10 giây/)
+  assert.deepEqual(effect!.seconds, [])
 })
 
-test("keeps effects of one name apart when their words differ", () => {
-  const effect = (text: string, from: string) =>
-    ({ use: "PASSIVE", name: "Hồi phục", seconds: [], text, from: [from] }) as const
-  const told = effectsOnce([effect("Hồi 2% máu.", "a"), effect("Hồi 3% máu.", "b"), effect("Hồi 2% máu.", "c")])
-  assert.deepEqual(
-    told.map(({ from }) => from),
-    [["a", "c"], ["b"]],
+test("only the strongest of a unique effect works, and of two alike the first", () => {
+  const weak = piercing(10)
+  const strong = piercing(20)
+  const again = piercing(20)
+  const idle = idleEffects([
+    { piece: "huyet-cung", effects: [weak] },
+    { piece: "diet-than-cung", effects: [strong] },
+    { piece: "cung-khac", effects: [again] },
+  ])
+  assert.equal(idle.get(weak), "diet-than-cung")
+  assert.equal(idle.get(strong), undefined)
+  assert.equal(idle.get(again), "diet-than-cung")
+})
+
+test("an effect that is not unique works on every item that has it", () => {
+  const swap = (): BuildEffect => ({ use: "PASSIVE", name: null, seconds: [], text: "Hoán đổi miễn phí." })
+  assert.equal(
+    idleEffects([
+      { piece: "a", effects: [swap()] },
+      { piece: "b", effects: [swap()] },
+    ]).size,
+    0,
   )
 })

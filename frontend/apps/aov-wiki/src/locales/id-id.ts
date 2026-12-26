@@ -2553,6 +2553,7 @@ export const phrases: Phrases = {
   "No stats yet.": "Belum ada atribut.",
   "Read from the description; not saved as structured stats yet.":
     "Dibaca dari deskripsi; belum disimpan sebagai atribut terstruktur.",
+  "Does not stack with {0}": "Tidak bertumpuk dengan {0}",
   "Active effects": "Efek aktif",
   "Passives and actives": "Pasif dan aktif",
   Passives: "Pasif",
