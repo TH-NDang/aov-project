@@ -527,7 +527,7 @@ export function WarehouseDetail({
       // Controls that use the arrow keys themselves keep them, as do the video player and menus over the page.
       if (
         target.closest(
-          "input, textarea, select, [contenteditable='true'], [role='tab'], [role='listbox'], [role='menu'], [role='slider'], .wiki-video-theater, [data-radix-popper-content-wrapper]",
+          "input, textarea, select, [contenteditable='true'], [role='tab'], [role='listbox'], [role='menu'], [role='slider'], .shop-viewport, .wiki-video-theater, [data-radix-popper-content-wrapper]",
         )
       )
         return
@@ -587,7 +587,7 @@ export function WarehouseDetail({
               Title={named ? PanelTitle : PanelSubtitle}
               close={close}
             />
-            {/* Beside the item shelves every item is a press away, and the arrow keys step through them. */}
+            {/* Beside the item board every item is a press away, and the arrow keys step through them. */}
             {kind !== "items" && <DetailStepper current={selected} order={order} onSelect={onSelect} />}
           </>
         ) : (

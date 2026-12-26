@@ -12,10 +12,8 @@ import { WarehouseArtwork } from "./warehouse-artwork"
 import { WarehouseEntryLink } from "./warehouse-entry-link"
 import { FoldedGroup } from "./warehouse-parts"
 
-/** The catalogs that fold what the game has removed under today's; the others list it among their own. */
-type FoldedKind = Exclude<WarehouseKind, "spells" | "items">
-
-const TITLES: Record<FoldedKind, [string, string]> = {
+const TITLES: Record<Exclude<WarehouseKind, "spells">, [string, string]> = {
+  items: ["Trang bị cũ", "Removed items"],
   enchantments: ["Phù hiệu cũ", "Removed emblems"],
   arcana: ["Ngọc cũ", "Removed arcana"],
 }
@@ -24,14 +22,6 @@ const TITLES: Record<FoldedKind, [string, string]> = {
 export function removedPatchLabel(entry: WarehouseEntry, locale: string) {
   const code = entry.removedIn?.patchCode
   return code ? formatCalendarDate(code, undefined, locale) : null
-}
-
-/** When the game removed an entry, in a few words; one that went before every patch on record says what is known. */
-export function removedWhen(entry: WarehouseEntry, locale: string) {
-  const patch = removedPatchLabel(entry, locale)
-  return patch
-    ? wikiText(locale, `Bị loại ở bản ${patch}`, `Removed in the ${patch} patch`)
-    : (entry.removedIn?.summary ?? null)
 }
 
 /**
@@ -44,7 +34,7 @@ export function RemovedEntries({
   selectedId,
   onSelect,
 }: {
-  kind: FoldedKind
+  kind: Exclude<WarehouseKind, "spells">
   entries: PublishedWarehouseRecord[]
   selectedId: string | null
   onSelect: (entry: WarehouseEntry, button?: HTMLElement) => void
@@ -64,7 +54,10 @@ export function RemovedEntries({
       <div className="wiki-removed-grid">
         {entries.map((entry) => {
           const name = warehouseName(entry, locale)
-          const when = removedWhen(entry, locale)
+          const patch = removedPatchLabel(entry, locale)
+          const when = patch
+            ? wikiText(locale, `Bị loại ở bản ${patch}`, `Removed in the ${patch} patch`)
+            : entry.removedIn?.summary
           return (
             <WarehouseEntryLink
               key={entry.id}

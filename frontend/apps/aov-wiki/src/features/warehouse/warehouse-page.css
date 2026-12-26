@@ -33,14 +33,25 @@
   gap: 8px;
   margin-left: auto;
 }
-/* The item groups with the stat filter at the end of their line, on one rule that runs the full width: the tabs sit like
-   a lid on the board below. */
+/* The item groups on one rule that runs the full width: the tabs sit like a lid on the board below. */
 .wiki-item-controls-line {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: 12px;
   border-bottom: 1px solid var(--aov-line);
+}
+/* The stats' place while the page's code arrives, as tall as item-stat-filter.css draws them. */
+.wiki-item-stat-filter-waiting {
+  height: 72px;
+  margin-bottom: 12px;
+  border-radius: var(--aov-radius-card);
+  background-color: var(--aov-surface);
+}
+@media (max-width: 899.98px) {
+  .wiki-item-stat-filter-waiting {
+    height: 166px;
+  }
 }
 /* Second line of the controls: its chips wrap as one group that starts at the same left edge on every line. */
 .wiki-warehouse-subbar {
@@ -327,22 +338,10 @@
   margin-bottom: 17px;
   border-radius: var(--aov-radius-control);
 }
-/* The first shelf: its heading, then rows in the shelf's own columns (item-shelves.css). */
+/* The board's columns start under its one line of hints and the names of the columns. */
 .wiki-warehouse-skeleton[data-kind="items"] {
-  grid-template-columns: repeat(auto-fill, minmax(min(236px, 100%), 1fr));
-  gap: 8px 16px;
-}
-.wiki-warehouse-skeleton[data-kind="items"] > span:not(.wiki-warehouse-skeleton-heading) {
-  height: 52px;
-}
-.wiki-warehouse-skeleton[data-kind="items"] > .wiki-warehouse-skeleton-heading {
-  margin-bottom: 8px;
-}
-/* The stats to filter on, over the first shelf (item-stat-filter.css). */
-.wiki-warehouse-skeleton[data-kind="items"] > span.wiki-warehouse-skeleton-filter {
-  height: 144px;
-  grid-column: 1 / -1;
-  margin-bottom: 12px;
+  gap: 12px 24px;
+  padding-top: 72px;
 }
 /* Below the tier heading the arcana take a title per color and a label per stat family before their first row. */
 .wiki-warehouse-skeleton[data-kind="arcana"] {
@@ -397,9 +396,9 @@
 .wiki-warehouse-body[data-detail] {
   grid-template-columns: minmax(0, 1fr) clamp(320px, 31%, 380px);
 }
-/* The items' detail stands beside the shelves from the start and is read as much as they are, so the two share the page. */
+/* The items' detail stands beside the board from the start: wide enough to read, with room left for three columns. */
 .wiki-warehouse-body[data-detail="items"] {
-  grid-template-columns: minmax(0, 1fr) clamp(320px, 43%, 440px);
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 37%, 400px);
 }
 .wiki-warehouse-main {
   min-width: 0;
@@ -416,7 +415,7 @@
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }
-/* Beside the shelves the detail stands on the page itself, a line between the two: no box of its own, so what it says
+/* Beside the board the detail stands on the page itself, a line between the two: no box of its own, so what it says
    runs to the page's edge. */
 [data-detail="items"] > .wiki-warehouse-panel {
   border-left: 1px solid var(--aov-line);
@@ -856,6 +855,12 @@
   .wiki-warehouse-controls > .wiki-warehouse-chips {
     margin-inline: calc(-1 * var(--wiki-gutter));
     padding-inline: var(--wiki-gutter);
+  }
+  .wiki-warehouse-skeleton[data-kind="items"] {
+    gap: 12px 22px;
+  }
+  .wiki-warehouse-skeleton[data-kind="items"] > span {
+    height: 96px;
   }
 }
 /* A side panel on wide screens; on a phone the shared bottom sheet sizes it to the entry. */

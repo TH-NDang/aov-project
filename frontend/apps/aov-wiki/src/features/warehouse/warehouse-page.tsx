@@ -43,7 +43,7 @@ const NO_ENTRIES: PublishedWarehouseRecord[] = []
 const NO_GROUPS: WarehouseGroup[] = []
 /** The entry of the catalog that is open, in whichever catalog is on screen. */
 const OPEN_ENTRY =
-  ':is(.wiki-item-row, .wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card)[aria-current="true"]'
+  '.shop-item-select[aria-pressed="true"], :is(.wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card)[aria-current="true"]'
 
 /**
  * What one version did in a section, counted by kind: "Buff 2 · Nerf 1". It renders only while the version menu is
@@ -77,7 +77,7 @@ export default function WarehousePage() {
   const catalog = useQuery(warehouseCatalogQuery(kind, scope))
   const metadata = useQuery(warehouseGroupsQuery(kind, scope.locale))
   const groups = metadata.data ?? NO_GROUPS
-  // A patch on the test server records only the places it changes, so its shelves are filled from today's shop.
+  // A patch on the test server records only the places it changes, so its board is drawn from today's shop.
   const onTest = kind === "items" && !!scope.shownPatch?.onTest
   const today = useQuery({
     ...warehouseCatalogQuery(kind, { ...scope, seasonId: null, patchVariantId: null }),
@@ -85,7 +85,7 @@ export default function WarehousePage() {
     meta: undefined,
     enabled: onTest,
   })
-  // The items are shown per shop group, so the items wait for the groups too and cannot be shown without them.
+  // The item board is drawn per shop group, so the items wait for the groups too and cannot be shown without them.
   const shop = kind === "items" ? metadata : null
   const reading = catalog.isPending || (onTest && today.isPending) || !!shop?.isPending
   const failed = [catalog, shop].filter((query) => query?.isError && !query.data)
@@ -136,13 +136,8 @@ export default function WarehousePage() {
         : null,
   )
   const items = useMemo(() => entries.filter((entry): entry is WarehouseItem => entry.kind === "items"), [entries])
-  const removedItems = useMemo(
-    () => removed.filter((entry): entry is WarehouseItem => entry.kind === "items"),
-    [removed],
-  )
   const itemView = useItemCatalog({
     items,
-    removed: removedItems,
     groups,
     group,
     selected: selectedEntry?.kind === "items" ? selectedEntry : undefined,
@@ -151,10 +146,10 @@ export default function WarehousePage() {
   const order: PublishedWarehouseRecord[] =
     kind === "items" ? itemView.order : warehouseReadingOrder(kind, entries, group, groups, params, scope.locale)
 
-  // Items are read one after another, so on a wide screen the detail stands beside the shelves from the start, open on
-  // the first item: choosing one never moves the shelves.
+  // Items are read one after another, so on a wide screen the detail stands beside the board from the start, open on a
+  // finished item: choosing one never moves the board.
   const beside = wide && kind === "items"
-  const readId = selectedId ?? (beside ? (itemView.order[0]?.id ?? null) : null)
+  const readId = selectedId ?? (beside ? (itemView.first?.id ?? null) : null)
 
   /** Remembers where an entry of the catalog stands, so it can be put back there once the layout has changed. */
   function hold(element: HTMLElement | null | undefined) {
@@ -196,12 +191,12 @@ export default function WarehousePage() {
     if (button && main.current?.contains(button)) hold(button)
     else stepped.current = wide && !!selectedId
     const positions = entry.content.shopPositions ?? []
-    const shown = itemView.category
+    const board = itemView.category
     const next = new URLSearchParams(params)
-    // Keep to the group on screen while it holds the item, else turn to the item's own, so its tile stands lit.
+    // Keep the board on a category that shows the item, so its recipe lines stay visible.
     if (kind === "items") {
-      const here = positions.some((position) => position.categoryCode === shown)
-      const home = here ? shown : (entry.content.categoryCode ?? positions[0]?.categoryCode)
+      const onBoard = positions.some((position) => position.categoryCode === board)
+      const home = onBoard ? board : (entry.content.categoryCode ?? positions[0]?.categoryCode)
       if (home) next.set("group", home)
     }
     void navigate(
@@ -216,7 +211,7 @@ export default function WarehousePage() {
     const open = main.current?.querySelector<HTMLElement>(OPEN_ENTRY)
     if (open) trigger.current = open
     hold(open)
-    // An item opened from a link chose the group; the shelves stay on it once the item closes.
+    // An item opened from a link chose the board; the board stays on it once the item closes.
     const next = new URLSearchParams(params)
     if (kind === "items" && itemView.category) next.set("group", itemView.category)
     void navigate({ pathname: warehousePath(kind), search: `?${next}` }, { replace: true })
@@ -396,11 +391,11 @@ export default function WarehousePage() {
                 onGroupChange={(value) => changeFilters({ group: value || null })}
                 onFilters={changeFilters}
                 onSelect={select}
+                onClear={beside ? undefined : clearSelection}
                 itemView={itemView}
               />
             )}
-            {/* The talents and the items list what the game has removed among their own. */}
-            {(kind === "arcana" || kind === "enchantments") && !catalog.isPending && (
+            {kind !== "spells" && !catalog.isPending && (
               <RemovedEntries
                 key={`removed-${kind}`}
                 kind={kind}

@@ -1,0 +1,33 @@
+/* What an item gives, on its card of the board (item-given.tsx). */
+.wiki-item-given {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  color: var(--aov-text-soft);
+  font: 400 0.75rem/1.125rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-item-given > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.wiki-item-given svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+/* While stats are filtered on, they are what the reader compares: the rest of the line steps back. */
+.wiki-item-given[data-picking] > span {
+  color: var(--aov-muted);
+}
+.wiki-item-given > span[data-picked] {
+  color: var(--aov-text);
+}
+.wiki-item-given > span[data-picked] > svg {
+  color: inherit;
+}
+/* Given only at times, or more of it by level: not to be read as the figures beside it. */
+.wiki-item-given > span[data-at-times] {
+  color: var(--aov-text-soft);
+  font-style: italic;
+}

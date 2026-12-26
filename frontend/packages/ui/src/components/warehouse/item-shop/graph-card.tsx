@@ -91,6 +91,7 @@ export function GraphCard({
   locked = false,
   dimmed = false,
   showOpenButton = true,
+  renderStats,
 }: {
   item: Entry
   index: number
@@ -111,6 +112,7 @@ export function GraphCard({
   /** Does not match the current search. */
   dimmed?: boolean
   showOpenButton?: boolean
+  renderStats?: (item: Entry) => ReactNode
 }) {
   const t = useWarehouseText()
   const reference = region === "external"
@@ -179,7 +181,11 @@ export function GraphCard({
             <ShopCardText text={name} />
           </span>
           {summary && <ShopCardText text={summary} summary />}
-          <ItemStatChips stats={stats} locale={locale} limit={3} className="shop-item-stats" />
+          {renderStats ? (
+            <span className="shop-item-stats">{renderStats(item)}</span>
+          ) : (
+            <ItemStatChips stats={stats} locale={locale} limit={3} className="shop-item-stats" />
+          )}
           {!!changeKinds.length && <CatalogChangeBadges kinds={changeKinds} compact />}
           <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground empty:hidden">
             {region !== "completed" && item.content.tier !== null && item.content.tier !== column + 1 && (

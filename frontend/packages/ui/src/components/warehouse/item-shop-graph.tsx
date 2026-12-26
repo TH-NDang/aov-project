@@ -70,6 +70,8 @@ interface Props {
    * has a card of its own, as Admin needs to move and link them one by one.
    */
   renderVariants?: (cell: ShopVariantCell) => ReactNode
+  /** Draws what an item gives in place of the board's own line of stats. */
+  renderStats?: (item: Entry) => ReactNode
 }
 
 /**
@@ -95,6 +97,7 @@ export function ItemShopGraph({
   columnLabels,
   toolbar,
   renderVariants,
+  renderStats,
 }: Props) {
   const t = useWarehouseText()
   const [variant, setVariant] = useState("")
@@ -182,6 +185,7 @@ export function ItemShopGraph({
       region={region}
       dimmed={!!matches && !matches.has(placement.item.id)}
       showOpenButton={showOpenButton}
+      renderStats={renderStats}
     />
   )
 
