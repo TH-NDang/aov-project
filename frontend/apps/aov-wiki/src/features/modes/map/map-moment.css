@@ -1,7 +1,7 @@
 /*
- * The words of a mark of the match (map-moment.tsx): its time and name, the one thing to watch for beside them, and a
- * line for each thing it speaks of, with the names in one column so they read as a list. Over the foot of the board on
- * a wide screen, no higher than its lines; on a phone it follows the line of the match as part of the page.
+ * All that is said of a mark of the match (map-moment.tsx): a line for each thing it speaks of, with the names in one
+ * column so they read as a list. Over the foot of the board on a wide screen, no higher than its lines; on a phone it
+ * follows the sentence of the mark as part of the page.
  */
 .wiki-map-moment {
   container-type: inline-size;
@@ -23,61 +23,6 @@
   scrollbar-width: thin;
   cursor: auto;
   user-select: text;
-}
-.wiki-map-moment header {
-  display: grid;
-  grid-template-areas: "name steps" "notice notice";
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 12px;
-  align-items: center;
-  padding: 4px 8px 8px 16px;
-  background: var(--aov-raised);
-}
-.wiki-map-moment h2 {
-  font: var(--wiki-type-entry);
-  grid-area: name;
-  margin: 0;
-  color: var(--aov-accent);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.wiki-map-moment header p {
-  font: var(--wiki-type-entry);
-  display: flex;
-  grid-area: notice;
-  gap: 8px;
-  align-items: start;
-  margin: 0;
-  padding-right: 8px;
-  color: var(--aov-text);
-}
-.wiki-map-moment header p svg {
-  flex: none;
-  margin-top: 2px;
-}
-.wiki-map-moment nav {
-  display: flex;
-  grid-area: steps;
-}
-.wiki-map-moment nav button {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--aov-text-soft);
-  cursor: pointer;
-}
-.wiki-map-moment nav button:hover {
-  background: color-mix(in srgb, var(--aov-text) 10%, transparent);
-  color: var(--aov-text);
-}
-.wiki-map-moment nav button:disabled {
-  background: none;
-  color: var(--aov-line-strong);
-  cursor: default;
 }
 .wiki-map-moment ul {
   display: grid;
@@ -183,17 +128,21 @@
   grid-row: 1;
   grid-column: 2 / -2;
 }
-/* The one thing to watch for goes on the line of the name. */
-@container (min-width: 640px) {
-  .wiki-map-moment header {
-    grid-template-areas: "name notice steps";
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    min-height: 44px;
-    padding-block: 4px;
-  }
-  .wiki-map-moment header p {
-    font: var(--wiki-type-category);
-    padding-left: 12px;
-    border-left: 1px solid var(--aov-line-strong);
-  }
+/* Has the game pick again. */
+.wiki-map-moment > button {
+  font: var(--wiki-type-category);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 36px;
+  margin: 0 16px 10px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-map-moment > button:hover {
+  background: color-mix(in srgb, var(--aov-text) 12%, var(--aov-raised));
 }

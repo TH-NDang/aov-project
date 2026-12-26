@@ -8,7 +8,7 @@ import "./map-parts.css"
 const LANE_WORD = /^Đường | Lane$/
 
 /** A lane without the word for lane, which the row's heading already says. */
-const laneShort = (name: string) => {
+export const laneShort = (name: string) => {
   const word = name.replace(LANE_WORD, "")
   return word.charAt(0).toUpperCase() + word.slice(1)
 }

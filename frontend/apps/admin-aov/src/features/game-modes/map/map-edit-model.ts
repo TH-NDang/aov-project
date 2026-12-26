@@ -2,6 +2,7 @@
 import {
   CATEGORIES,
   CATEGORY_NAMES,
+  clock,
   type Category,
   type Glyph,
   type MapArea,
@@ -326,7 +327,18 @@ export function missingMapLabel(path: string, content: MapContent) {
   const figure = /^relief\.figures\[(\d+)]\.assetId$/.exec(path)
   const shown = figure && content.relief?.figures?.[Number(figure[1])]
   if (shown) return `ảnh đứng trên nền 3D: ${figureName(content, shown)}`
-  return path
+  return outdatedLabel(path, content) ?? path
+}
+
+/** Names a text the game changed since the Wiki reworded it. */
+function outdatedLabel(path: string, content: MapContent) {
+  const [, list, index, rest = ""] = /^(objects|areas|lanes|tempo)\[(\d+)]\.(.+)$/.exec(path) ?? []
+  if (!list) return undefined
+  const at = Number(index)
+  const thing = list === "tempo" ? undefined : content[list as "objects" | "areas" | "lanes"][at]?.name
+  const section = /^sections\[(\d+)]/.exec(rest)?.[1]
+  const place = section ? `, đoạn ${Number(section) + 1}` : ""
+  return `${thing || `Mốc ${clock(content.tempo[at]?.seconds ?? 0)}`}${place}: chữ trong game đã đổi, viết lại phần Wiki hiện`
 }
 
 /** Whose side a picture of the relief was taken from: the first from the blue base, the second from the red. */

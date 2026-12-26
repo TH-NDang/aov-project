@@ -19,7 +19,8 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   tam giác; mã nằm trong `apps/aov-wiki/src/features/modes/map/relief/` và chỉ tải khi mở trang bản đồ.
 - **Các đối tượng 3D dựng hoàn toàn bằng mã** (`relief/model/`), từ chính dữ liệu bản đồ đã xuất bản. Không có mô hình nào
   của game. Đối tượng có hình riêng theo mã; mã lạ thì theo ký hiệu (`glyph`); không có cả hai thì giữ biểu tượng trên bản
-  đồ. Việc dựng chạy trong Web Worker, khoảng một giây.
+  đồ. Việc dựng chạy trong Web Worker, khoảng một giây, cùng lúc với việc tải ảnh nền đất (26/12/2026; trước đó nó đợi ảnh xong mới
+  bắt đầu, dù chỉ cần lưới độ cao đã có sẵn trong dữ liệu).
 - **Nền đất của mô hình là ảnh trong game đã xóa đồ vật** (`bareAssetId` của từng ảnh phủ). Bản đầu dựng cả nền đất bằng mã
   nhưng sai và thiếu chi tiết ở vách đá, hang và lòng sông (chủ dự án nhận xét 23/12/2026). Bản đồ chưa có ảnh nền trống thì
   nền đất vẫn dựng bằng mã như cũ.
@@ -40,27 +41,63 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   `map-march.ts`), không phải đoạn phim hay dữ liệu ghi sẵn. Mỗi con lính tự đi, dừng khi gặp địch trong tầm, chịu đòn rồi
   gục, nên chỗ giao nhau là kết quả chứ không đặt sẵn. Nhịp giao lấy theo bản đồ nhỏ của hai ván AIC 2026
   (24/12/2026, chủ dự án yêu cầu xem các giải), tốc độ theo thao trường và khớp hai ván đó. Cùng một giờ và cùng các trụ thì luôn ra cùng vị trí, nên kéo mốc giờ tới lui được. Người đọc phá hoặc dựng
-  lại trụ ngay trong thẻ của nó hoặc trong bảng “Tình huống lính”; bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Máu, sát thương và tướng không được tính.
+  lại trụ ngay trong thẻ của nó; bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Tướng không được tính, trừ việc hạ lính cho bên đẩy.
   Sáu loại lính và trụ vỡ cũng dựng bằng mã, vẽ một lượt cho cả đám và chỉ có bóng tròn dưới chân, để điện thoại vẽ kịp.
   Đúng tỉ lệ thì ở toàn cảnh mỗi con lính chỉ vài điểm ảnh, nên lúc đó lính được vẽ to hơn thật, tối đa 1,8 lần, và về đúng cỡ khi phóng to.
-- **Chỗ lính gặp nhau đổi theo bên đẩy đường** (24/12/2026, chủ dự án yêu cầu). Trong thẻ “Tình huống lính” mỗi đường có một nút
-  đẩy cho mỗi phe ở hai đầu, hàng đầu tiên đặt cả ba đường một lượt. Trước đó chỉ chọn được một bên cho cả ba đường, nên trụ của
-  bên kia không bao giờ có lính để bắn, và chủ dự án tưởng trụ xanh bị lỗi. Thẻ của vai không có lựa chọn này, vì chỉ vai có đường
-  lính mới có nên năm vai mở ra không giống nhau. Lính của bên đẩy đi tiếp và gặp đợt sau của địch, xa nhất là tới trụ địch còn đứng
-  hoặc tới nhà, nên mất thêm trụ là chỗ gặp nhau lùi thêm. Đoạn đường hai phe có thể gặp nhau được tô sáng.
+- **Chỗ lính gặp nhau đổi theo bên bị hạ lính** (24/12/2026, chủ dự án yêu cầu). Mỗi đường chọn riêng lính phe nào bị hạ. Trước đó chỉ chọn
+  được một bên cho cả ba đường, nên trụ của bên kia không bao giờ có lính để bắn, và chủ dự án tưởng trụ xanh bị lỗi. Thẻ của vai không
+  có lựa chọn này, vì chỉ vai có đường lính mới có nên năm vai mở ra không giống nhau. Lính của bên kia đi tiếp và gặp đợt sau của địch,
+  xa nhất là tới trụ địch còn đứng hoặc tới nhà, nên mất thêm trụ là chỗ gặp nhau lùi thêm. Đoạn đường hai phe có thể gặp nhau được tô sáng.
+- **Phá trụ và hạ lính nằm ngay trên thứ được bấm** (25/12/2026, chủ dự án yêu cầu). Bấm trụ thì thẻ có thanh máu và nút phá trụ; bấm
+  lính thì cạnh tên nó có một thanh gươm "Hạ". Bấm lính đỏ là hạ lính đỏ, bấm lính xanh là hạ lính xanh, vì chỗ bấm đã nói rõ phe nào.
+  Bản đầu có hai nút "Xanh dọn" và "Đỏ dọn"; người đọc phải nghĩ ngược (muốn lính đỏ chết thì bấm nút xanh), và chủ dự án không muốn dùng
+  từ "dọn" ở đây. Một cú bấm hạ đúng nhóm lính đang đi sát nhau quanh con được bấm, tại giờ trận lúc đó, nên kéo giờ về trước là chúng
+  sống lại. Từng có ô "Hạ luôn các đợt sau" để đẩy đường liên tục; chủ dự án bỏ ngày 26/12/2026 vì thừa, muốn đẩy tiếp thì bấm đợt
+  sau. Trước đó cả hai nằm trong một mục riêng dưới bản đồ, vẽ lại ba
+  đường với đủ các trụ, và chủ dự án thấy khó hiểu vì phải tìm trên hình nhỏ thứ đang đứng sẵn trên bản đồ. Cách đặt cả ba đường một lượt
+  đã bỏ, muốn có thì bấm từng đường.
 - **Dấu chỗ giao lấy từ lính đang đi** (24/12/2026, chủ dự án thấy chỗ giao bị lệch). Trước đó dấu và nhãn tính bằng một công thức
   riêng, đặt ở trụ mà bên đẩy tới được, trong khi lính trên bản đồ giao ở giữa đường rồi bên thắng mới đi vào trụ. Nay
   `map-fights.ts` cho lính của từng đường đi thử 66 giây kể từ đợt gần nhất rồi đọc lại chỗ hai phe đánh nhau, nên dấu không thể lệch
-  với hình. Một đường có thể có hai chỗ giao. Nhãn nói bên đẩy giao trong trụ (chỗ giao nằm trong vòng trụ bắn), giao trước trụ, chỉ vào tầm trụ sau khi thắng ở giữa
+  với hình. Đường có bên đẩy có thể có hai chỗ giao; đường không ai đẩy chỉ có một dấu, ở giữa khoảng mà chỗ giao trôi qua. Nhãn nói bên đẩy giao trong trụ (chỗ giao nằm trong vòng trụ bắn), giao trước trụ, chỉ vào tầm trụ sau khi thắng ở giữa
   đường, hay đã tới nhà. Mỗi nhà chỉ có một nhãn dù cả ba đường cùng tới.
+- **Lính đánh nhau theo số đo trong game** (25/12/2026, chủ dự án yêu cầu làm chỗ giao và lính tự hạ nhau chuẩn hơn). Bản đầu cho hai
+  đợt cân nhau gục cùng lúc, nên lính dồn thành hàng dài và chỗ giao luôn đứng yên ở đúng giữa đường. Nay mỗi con có máu, sức đánh
+  và tầm đánh riêng (`map-strength.ts`), chọn địch gần nhất và đánh tới khi nó gục. Số lấy từ bảng thông tin mục tiêu và thanh máu
+  trong thao trường, từ 0:30 tới 15:20: lính đánh 1,6 giây một đòn, trụ bắn 1 giây một phát, máu và công tăng mỗi 30 giây, đòn lính
+  lên lính mạnh khoảng 2,25 lần so với công thức giáp. Hai con cùng loại vẫn có nhịp đánh lệch nhau cố định theo tên, nên một bên
+  thắng sớm hơn và chỗ giao trôi dần. Độ trôi khớp hai trận thao trường không ai đụng lính: khoảng 2 % đường tới phút 4, rồi 4 % và
+  5 tới 8 % tới phút 9. Lính siêu cấp gặp một đợt thường trước cửa nhà đánh khoảng 16 giây, trận quay là 16 tới 17 giây. Hai số còn đoán:
+  lính siêu cấp cường hóa chưa mở được bảng thông tin, và phát trụ lên pháo đo chưa chắc.
 - **Mỗi đường một tốc độ lính** (24/12/2026). Chủ dự án nhớ rằng có bên lính đi nhanh hơn, nên khi chỉ còn trụ trong thì bên đó giao
   trong trụ, bên chậm giao ngoài trụ. Đo từng đợt lính trên bản đồ nhỏ của năm trận thao trường: hai phe đi như nhau (trung bình
   lệch dưới 0,2 giây), nhưng lính đường giữa tới giữa đường sớm hơn đường biên 0,6 tới 0,7 giây và từ phút 12 sớm hơn 2 giây. Trước đó
   cả ba đường dùng chung số trung bình của hai ván AIC 2026. Ngày 25/12/2026 đo lại trên ba trận khác, thêm mười hai đợt từ phút 15,
   tốc độ vẫn khớp. Ba trận đó có một tướng đẩy đường tới lúc chỉ còn trụ trong. Lính xanh sống sót đi tới trụ trước thì đợt đỏ sau
   gặp chúng ngay trong vòng trụ, ở đường biên thấy từ phút 9. Tướng dọn chậm (mỗi đợt 10 tới 25 giây) thì hai bên giằng co trước vòng,
-  cách trụ 14 tới 34 đơn vị ở đường biên và 17 tới 23 ở đường giữa. Mô phỏng giữ trường hợp dọn nhanh (khoảng 6 giây một đợt): đường
-  giữa giao trong vòng trụ trong, đường biên giao ở mép vòng quanh phút 8 tới 9 rồi vào hẳn bên trong.
+  cách trụ 14 tới 34 đơn vị ở đường biên và 17 tới 23 ở đường giữa. Mô phỏng giữ trường hợp dọn nhanh (khoảng 6 giây một đợt): chỉ
+  còn trụ trong thì hai bên giao ngay bên trong mép vòng của nó.
+- **Trụ và lính giữ trụ** (25/12/2026, chủ dự án chỉ ra ba điều vô lý). Trụ chỉ bắn lính có khoảng cách thật tới nó không quá bán kính
+  vòng; trước đó mọi con đã qua mép vòng đều là mục tiêu, nên trụ vừa dựng lại bắn cả lính ở sâu phía sau. Tướng của bên đẩy đứng
+  ngoài vòng trụ địch, vì vào đó là ăn đạn trụ, nên chỉ với tới 2 đơn vị ở mép vòng; trước đó họ dọn cả lính đứng sát trụ, nên lính giữ
+  trụ luôn thua dù có trụ bắn cùng. Nay
+  hai đợt cân nhau gặp dưới trụ thì bên có trụ thắng, kể cả khi bên kia đang đẩy. Mất trụ ngoài, bên đẩy giao đợt đầu quanh 75 %
+  đường rồi quanh 60 tới 65 %, gần với 73 tới 75 % và 57 % đo trên hai ván AIC 2026. Phá trụ thì lính đi tiếp từ chỗ đang đứng; dựng lại trụ
+  hoặc bấm “Làm lại” thì cả ba đường tính lại từ đầu trận tới giờ đang xem, vì trụ coi như chưa từng vỡ, và lính lướt về chỗ mới trong
+  1,4 giây. Con nào đã trúng đòn có thanh máu trên đầu như trong game, để thấy ai đang chịu đòn.
+- **Trụ và nhà chính có máu** (25/12/2026, chủ dự án yêu cầu; đo lại đủ bốn loại ngày 26/12/2026). Số đọc ở bảng mục tiêu trong thao trường:
+  trụ ngoài 6500 máu, trụ giữa 7750, trụ trong 9000, nhà chính 9000, giáp đều 250. Máu không tăng theo giờ. Công lúc đầu là 510 ở trụ ngoài
+  và trụ giữa, 700 ở trụ trong, 600 ở nhà chính, từ 1:00 tăng 2,5 % mức đầu mỗi 30 giây tới 5:30 thì dừng ở mức cao hơn 25 %. Một
+  phát lính xa lúc 3:42 lấy 43 tới 45, một phát nỏ lúc 8:20 lấy 324 tới 328; siêu lính lúc 17:23 lấy 1136, cứ 1,05 giây một phát. Mô phỏng dùng
+  đúng các số đó. Trước 4:00 chỉ trụ ngoài được giảm sát thương. Nhà chính không bị lính nào đánh trong 8 giây thì hồi 36 máu mỗi giây, trụ thì
+  không hồi. Một đòn của tướng lên trụ hoặc nhà chính gây tối đa 1000 sát thương (số 1000 hiện đúng bảy lần, của hai tướng) và không
+  chí mạng; thẻ của trụ ghi mức này. Lính không bị chặn, và tướng tự đánh trụ thì chưa mô phỏng. Pháo chỉ chịu nửa phát trụ: bách khoa ghi 50 %, trên hình thấy 3 tới 6 % mỗi phát. Trụ hết máu thì tự vỡ và lính đi
+  tiếp; một đường bị đẩy thường mất một trụ sau nửa phút tới một phút rưỡi, trận quay là 30 tới 48 giây; thỉnh thoảng trụ giữ được
+  vài phút, nhất là sau phút 15, vì tướng tự đánh trụ thì chưa mô phỏng. Trụ do lính phá chỉ vỡ từ giờ đó trở đi, kéo
+  mốc giờ về trước thì nó còn đứng. Nhảy tới một giờ bất kỳ thì trụ mới mất phần máu của đợt lính gần nhất, vì không ai biết trận
+  trước đó ra sao; nhà chính thì còn đầy máu, nếu không nó vỡ ngay khi người đọc vừa phá trụ trong. Nhà chính hết máu thì lính dừng lại và bản đồ ghi bên thắng; đồng hồ vẫn chạy, vì người đọc có thể đang chạy nó theo
+  trận của mình. Mỗi phát của trụ là một viên đạn riêng, và phần máu vừa mất nhạt màu trong chốc lát: trước đó tia sáng liên tục và
+  thanh máu nhỏ khiến chủ dự án tưởng trụ bắn không mất máu.
 - **Vùng trụ bắn được vẽ thành vòng tròn** (24/12/2026, chủ dự án thấy không rõ lính đã vào tầm trụ chưa). Vẽ mọi trụ còn đứng
   và hai nhà chính, vì tướng có thể băng trụ phía sau mà không qua trụ ngoài (chủ dự án yêu cầu; lúc đầu chỉ vẽ trụ đứng đầu mỗi
   đường). Lính thì vẫn chỉ bị trụ đứng đầu bắn, mất hết trụ thì tới nhà chính. Bán kính trụ là 7,9 đơn vị và nhà chính 9,5,
@@ -79,6 +116,9 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   Mỗi chỗ một biểu tượng viền nét đứt, đứng thấp ngay trên bụi cỏ của chỗ đó. Khi mở, chỗ đang chọn có dải sáng, các chỗ còn lại giữ nét đứt vàng cùng đường nét đứt, và
   thẻ có hàng “Chọn 1 chỗ”. Đường tới từng chỗ do mã tìm quanh vách đá và trụ (`packages/ui/src/lib/map-roles.ts`), nên Admin chỉ
   đặt biểu tượng, dời biểu tượng là đường đổi theo. Bản đồ dịch sang một bên khi cần để thẻ không che chỗ nào.
+- **Cả hai phe đều có đủ năm vai** (26/12/2026, chủ dự án yêu cầu). Biểu tượng mang màu của phe, bấm vào thì đường sáng chạy từ nhà
+  của phe đó. Dữ liệu vẫn chỉ ghi chỗ của phe xanh: bản đồ xoay nửa vòng thì trùng với chính nó, nên chỗ của phe đỏ là điểm đối
+  xứng qua tâm, và Admin không phải nhập hai lần. Hai bụi trên sông của Trợ thủ trùng nhau khi xoay, nên hai biểu tượng đứng cạnh nhau.
 - **Boss ngẫu nhiên được rút như một trận thật** (24/12/2026, chủ dự án yêu cầu). Mở mốc 15:00 thì chỉ một con ra ở một hang, bấm xúc
   xắc để rút lại; mốc 20:00 là chính con đó đi tuần. Lúc chưa chọn giờ thì bản đồ vẫn hiện cả hai hang, để người đọc biết mọi khả năng.
 - **Quái và lính hiện theo giờ khi bật “Hiện theo giờ trận”.** Lúc chưa chọn giờ nào thì bản đồ hiện đủ mọi thứ; khi đồng hồ chạy hoặc
@@ -93,12 +133,14 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   mục của nhóm “Địa hình”, Gói máu và Mắt tinh linh nằm trong “Lính và công trình”. “Boss đi tuần” là một mục và một thẻ riêng, tham chiếu `mã.patrol`.
 - **Dưới bản đồ không còn danh sách** (24/12/2026, chủ dự án yêu cầu khi bản đồ đã đủ nội dung). Mọi mục đọc trong thẻ mở từ bản
   đồ. Lính đang đi vì vậy cũng bấm được: trang tìm con lính gần chỗ bấm nhất và mở thẻ của loại đó.
-- **Dưới bản đồ chỉ còn một hàng** (24/12/2026, chủ dự án muốn phần này gọn hơn). Mỗi mốc của trận mang biểu tượng của quái hoặc
-  vật thể xuất hiện lúc đó thay cho tên giai đoạn. Tình huống lính (phá trụ, bên nào đẩy đường) nằm trong thẻ mở từ nút cuối hàng, vì
-  không phải ai cũng cần và ba đường lính cần nhiều chỗ hơn một hàng. Nút chỉ có hình con lính và mở khi rê chuột, để vạch thời gian dài thêm
-  (chủ dự án yêu cầu). Công tắc hiện theo giờ về đầu bộ lọc, nơi chọn thứ được hiện.
+- **Dưới bản đồ chỉ còn diễn biến trận** (24/12/2026, chủ dự án muốn phần này gọn hơn; 25/12/2026 bỏ nốt hai mục còn lại). Mỗi mốc của
+  trận mang biểu tượng của quái hoặc vật thể xuất hiện lúc đó thay cho tên giai đoạn. Phá trụ, hạ lính và tầm nhìn làm thẳng trên bản đồ,
+  nên dưới thanh thời gian chỉ có một câu nói điều đang xảy ra. Đã dựng thử ba nút có tên (Diễn biến, Phá trụ, Tầm nhìn) đứng cạnh nhau rồi
+  bỏ, vì người đọc vẫn phải rời mắt khỏi bản đồ. Công tắc hiện theo giờ về đầu bộ lọc, nơi chọn thứ được hiện.
+- **Tốc độ trận tăng giảm từng nấc** (25/12/2026, chủ dự án yêu cầu): ×1, ×2, ×5, ×10, ×20, một nút chậm lại và một nút nhanh hơn, tới đầu thì
+  dừng. Trước đó là một nút nhỏ xoay vòng ×1, ×5, ×60; bấm lố một lần là trận vọt qua đúng mốc đang chờ xem. Muốn đi xa thì kéo thanh thời gian.
 - **Lời của một mốc là dải thấp, có câu cần chú ý đứng đầu** (24/12/2026, chủ dự án nhận xét chữ thô, không biết nên chú ý
-  điều gì và phải bấm nút X mới đóng được). Mỗi mốc có thêm `notice`, một câu tối đa 160 ký tự; mỗi đoạn trong `steps` là một dòng, bắt đầu
+  điều gì và phải bấm nút X mới đóng được). Mỗi mốc có thêm `notice`, một câu tối đa 160 ký tự, đứng ngay dưới thanh thời gian; phần còn lại mở bằng “Xem thêm”. Mỗi đoạn trong `steps` là một dòng, bắt đầu
   bằng tên vật thể và dấu hai chấm thì có biểu tượng và mở được thẻ của vật thể đó. Hai cách khác đã dựng thử: ô chữ cố định
   dưới vạch thời gian làm bản đồ luôn thấp đi một phần ba, thẻ nhỏ chỉ vào mốc thì che đúng chỗ đang nói tới. Các mốc trên vạch cách
   đều nhau vì khoảng cách theo giờ làm mốc đầu trận chen nhau, nhất là trên điện thoại.
@@ -162,6 +204,7 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - `packages/ui/tests/map-waves.test.mjs`: giờ ra lính, thành phần từng đợt, tốc độ của từng đường, phá và dựng trụ, đoạn đường có thể giao, quái nào đã tới giờ.
 - `packages/ui/tests/map-fights.test.mjs`: chỗ giao đọc từ lính đang đi: giữa đường khi hai bên cân nhau hoặc còn trụ ngoài, sâu hơn khi mất trụ, lính siêu cấp ép tới đâu.
 - `packages/ui/tests/map-march.test.mjs`: lính đi, dừng, đánh và gục; chỗ giao theo số đo của giải; chạy tiếp từ trạng thái cũ.
+- `packages/ui/tests/map-strength.test.mjs`: máu, đòn đánh và phát trụ của từng loại lính so với số đọc trong thao trường.
 - `packages/ui/tests/map-patrol.test.mjs`: boss ra cổng, nhảy, đi bộ, quay đầu; cùng một giờ luôn ra cùng một chỗ.
 - `packages/ui/tests/map-grounds.test.mjs`, `map-territory.test.mjs`: bề rộng đường theo vách đá, chỗ dừng trước nhà, chỗ đặt
   tên, viền chung giữa hai hình.

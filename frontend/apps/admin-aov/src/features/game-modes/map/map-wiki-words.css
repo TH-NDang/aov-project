@@ -1,0 +1,56 @@
+/* The game's text and the Wiki's wording of it, side by side where there is room for both. */
+.gmt-room {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.gmt {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.gmt textarea {
+  height: 100%;
+}
+
+.gmt-wiki {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+
+/* A narrow place has no room to spare for the wording of a text that is not there yet. */
+.gmt[data-empty] :is(.gmt-wiki, .gmt-name) {
+  display: none;
+}
+
+@container (min-width: 30rem) {
+  .gmt {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gmt[data-empty] .gmt-wiki {
+    display: grid;
+  }
+
+  .gmt[data-empty] .gmt-name {
+    display: revert;
+  }
+
+  .gmt:not([data-heads]) .gmt-name {
+    display: none;
+  }
+}
+
+/* The wording of a text the game has changed. */
+.gmt-old {
+  display: grid;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+}
+
+.gmt-old q {
+  color: var(--muted-foreground);
+  quotes: none;
+  white-space: pre-line;
+}

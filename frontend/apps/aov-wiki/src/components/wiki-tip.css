@@ -1,6 +1,7 @@
 /*
  * The tooltip card of a mark or a picture: the sidebar's tooltip look, a dark panel with a grey edge and a soft
- * shadow, the name in bold and a muted line under it. It fades in after the shared tooltip's short wait.
+ * shadow, the name in bold, a muted line under it and in
+ * plain white what a press does. It fades in after the shared tooltip's short wait.
  */
 .wiki-tip[data-slot="tooltip-content"] {
   padding: 0;
@@ -33,4 +34,8 @@
 .wiki-tip-line {
   font: var(--wiki-type-meta);
   color: var(--aov-wiki-text-soft);
+}
+.wiki-tip-hint {
+  font: var(--wiki-type-meta);
+  color: var(--aov-wiki-text);
 }

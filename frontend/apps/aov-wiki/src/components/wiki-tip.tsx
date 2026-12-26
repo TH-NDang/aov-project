@@ -13,12 +13,15 @@ import "./wiki-tip.css"
  * element is cut short or not shown, and gives the whole name, so a name that shows whole needs no card. It stands in for the
  * browser's own plain title box, which the Wiki does not use.
  *
+ * A `hint` under both says what a press does, where nobody would guess it.
+ *
  * With `press`, the card is what the element is for: a tap, a click or a key opens and closes it as well, so a reader
  * on a touch screen gets it too.
  */
 export function WikiTip({
   title,
   line,
+  hint,
   disabled = false,
   cut = false,
   press = false,
@@ -27,6 +30,7 @@ export function WikiTip({
 }: {
   title: ReactNode
   line?: ReactNode
+  hint?: ReactNode
   /** Leaves the element as it is, for one whose own words already say it. */
   disabled?: boolean
   /** Opens only while a part marked `data-cut` inside the element is cut short. */
@@ -68,6 +72,7 @@ export function WikiTip({
         <span className="wiki-tip-card">
           <strong>{title}</strong>
           {line && <span className="wiki-tip-line">{line}</span>}
+          {hint && <span className="wiki-tip-hint">{hint}</span>}
         </span>
       </TooltipContent>
     </Tooltip>

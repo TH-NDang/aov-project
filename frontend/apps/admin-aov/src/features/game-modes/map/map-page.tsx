@@ -20,6 +20,7 @@ import { MapReliefPart } from "./map-relief-part"
 import { StartMap } from "./map-start"
 import { MapTempoSection } from "./map-tempo-section"
 import { MapTerrainSection } from "./map-terrain-section"
+import { WikiWordsProvider } from "./map-wiki-words"
 
 const TITLE = "Bản đồ chiến trường"
 
@@ -111,10 +112,16 @@ function BattleMap({
       file={`ban-do-${current.modeCode}`}
       readJson={readMapJson}
     >
-      {part === "objects" && <MapObjectsSection {...section} />}
+      <WikiWordsProvider
+        content={content}
+        outdated={current.outdatedWordings}
+        onChange={change && ((translations) => change({ translations }))}
+      >
+        {part === "objects" && <MapObjectsSection {...section} />}
+        {part === "lanes" && <MapLanesSection {...section} />}
+      </WikiWordsProvider>
       {part === "areas" && <MapAreasSection {...section} />}
       {part === "terrain" && <MapTerrainSection {...section} />}
-      {part === "lanes" && <MapLanesSection {...section} />}
       {part === "tempo" && <MapTempoSection {...section} />}
       {part === "intro" && (
         // Saved, every part is closed again.

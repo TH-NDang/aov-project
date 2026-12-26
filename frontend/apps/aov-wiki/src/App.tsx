@@ -22,6 +22,7 @@ import { TooltipProvider } from "@aov/ui/components/tooltip"
 import { useScrollMemory } from "./lib/use-scroll-memory"
 import { useTrail } from "./lib/use-way-up"
 import { WikiPageFiles } from "./components/wiki-page-gone"
+import { MapSkeleton } from "./features/modes/map/map-skeleton"
 import { OnDemandPage, pageFile, usePagesAhead, type PageFile } from "./components/page-files"
 
 /*
@@ -261,7 +262,7 @@ export default function App() {
                   key={path}
                   path={path}
                   element={
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<MapSkeleton />}>
                       <OnDemandPage file={pages.map} />
                     </Suspense>
                   }

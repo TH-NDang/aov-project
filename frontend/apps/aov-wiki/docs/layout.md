@@ -662,47 +662,70 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   [ADR-071](../../../../backend/docs/adr/ADR-071-ban-do-chien-truong-3d.md)) là một trang với đúng một thanh cuộn. Mọi nội dung đọc
   ngay trên bản đồ, dưới bản đồ không có danh sách nào (24/12/2026). Từ trên xuống:
   - Bảng bật tắt nằm bên trái bàn bản đồ: từng nhóm có nút mắt, từng mục có vòng tick viền mảnh, biểu tượng và số vị trí. Dưới 1200px bảng mở đè lên bản đồ, trên
-    điện thoại là ngăn kéo. Bật tắt không làm gì trên trang xê dịch. Đầu bảng là công tắc "Hiện theo giờ trận".
+    điện thoại là ngăn kéo. Bật tắt không làm gì trên trang xê dịch. Đầu bảng là công tắc "Hiện theo giờ trận". Dưới "Đường" có hai ô con
+    "Phe xanh" và "Phe đỏ" cho biểu tượng vai của từng phe (`lanesOf`). Mới mở trang thì phe đỏ và "Khu vực" tắt (`AT_FIRST_OFF`, chủ dự án
+    yêu cầu 26/12/2026). Mục cha đang tắt mà bấm một ô con thì chỉ phe đó hiện lại.
   - Bàn bản đồ (`map-board.tsx`) rộng hết trang: kéo để xoay, khi đã phóng to thì kéo để di chuyển, giữ Ctrl hoặc chuột phải rồi
     kéo để xoay, lăn chuột kèm Ctrl hoặc chụm hai ngón để tới gần, vặn hai ngón để xoay. Nút đang sáng luôn là việc mà lần kéo kế
     tiếp sẽ làm. Các nút nằm ở góc trên phải, trên điện thoại là một hàng dưới bản đồ
     (`map-controls.tsx`). Công tắc "Mô hình 3D" / "Ảnh trong game" nằm cuối hàng tên trang, trên điện thoại
     nằm trong bàn bản đồ. Trong mô hình, đối tượng đã có hình 3D thì biểu tượng của nó chỉ hiện khi trỏ vào hoặc chọn. Biểu tượng
     của từng nơi là `map-marker.tsx`; boss đi tuần là `map-walker.tsx`, đi theo giờ do `use-patrol.ts` tính.
-  - Dưới bàn bản đồ chỉ có một hàng: diễn biến trận (`map-timeline.tsx`), cắt thành từng chặng ở mỗi mốc. Mỗi chặng dài đúng số
-    phút của nó (`stretchesOf`) và mang biểu tượng của thứ xuất hiện ở mốc mở đầu; bấm cả chặng là mở mốc, kéo ngang là tua giờ,
-    phần đã qua tô vàng nhạt tới cây kim.
-  - Lời của mốc đang mở (`map-moment.tsx`): giờ và tên mốc, một câu cần chú ý, rồi mỗi đối tượng một dòng, bấm vào dòng là mở thẻ
-    của nó. Trên máy tính đó là dải thấp ở chân bàn bản đồ, và cả bản đồ thu lên phía trên dải (`below` của góc nhìn); trên điện thoại
-    nó nằm ngay dưới thanh thời gian, không phải ngăn kéo, nên các mốc vẫn bấm được. Đóng bằng cách bấm lại mốc, bấm ra
-    ngoài, phím Esc hoặc nút đóng (`use-dismiss.ts`).
-  - Nút "?" (`map-help.tsx`) nằm dưới bộ công cụ của bản đồ, trên điện thoại ở góc trên bên phải; phím `?` mở và đóng nó. Thẻ nhỏ mở
-    ngay cạnh nút, chỉ ghi những thao tác người đọc khó tự đoán (khoảng năm dòng), theo tay của họ: chuột và phím, hoặc ngón tay
-    (`pointer: coarse`). Bấm vào hình, kéo bản đồ, chụm hai ngón, Esc thì không ghi. Đổi thao tác trong `relief/camera-gestures.ts`
-    thì sửa bảng này cùng lúc.
+  - Biểu tượng năm vai (`map-roles.tsx`, `use-roles.ts`) có cho cả hai phe, mang màu của phe (26/12/2026). Hai phe tới cùng một chỗ thì
+    hai biểu tượng đứng cạnh nhau; biểu tượng đứng ngay sau quái to thì lệch sang bên để không che nó (`asideOf`); biểu tượng ở sát
+    mép trên bàn thì hạ xuống, trên điện thoại hạ dưới hàng nút (`data-kept`). Thẻ của vai ghi phe dưới tên. Phe đỏ đi từ góc trên bên phải
+    nên thẻ của nó neo ở góc dưới bên trái, thẻ của phe xanh đứng cạnh biểu tượng.
+  - Dưới bàn bản đồ chỉ có diễn biến trận (`map-timeline.tsx`), không có nút hay mục nào khác (25/12/2026). Thanh thời gian cắt
+    thành từng chặng ở mỗi mốc. Mỗi chặng dài đúng số phút của nó (`stretchesOf`) và mang biểu tượng của thứ xuất hiện ở mốc mở đầu;
+    bấm cả chặng là mở mốc, kéo ngang là tua giờ, phần đã qua tô vàng nhạt tới cây kim. Trước thanh là nút chạy, giờ, và tốc độ với một nút
+    chậm lại, một nút nhanh hơn (×1, ×2, ×5, ×10, ×20, không xoay vòng, `map-clock.tsx`). Dưới thanh luôn có một câu (`map-said.tsx`): lời của mốc đang mở, đã phá mấy trụ, đã hạ lính
+    phe nào kèm nút "Làm lại". Khi trận chưa chạy, chỗ đó là hàng gợi ý ba thao tác (`map-hints.tsx`): chạy trận, bấm lính, bấm trụ. Câu này luôn giữ
+    chỗ nên trang không xê dịch.
+  - Thao tác không nhìn thấy được thì phải có lời chỉ (chủ dự án yêu cầu 26/12/2026). Rê vào trụ, lính hoặc nút chạy thì thẻ nhỏ có thêm một dòng ghi bấm
+    vào sẽ ra sao (`hint` của `WikiTip`, lời nằm ở `PRESSES`). Đợt lính đầu tiên bắt đầu đi thì chân bàn bản đồ hiện "Bấm lính để hạ, bấm trụ để phá"
+    trong 9 giây, mỗi lần mở trang một lần.
+  - Lời của mốc đang mở (`map-moment.tsx`): câu dưới thanh thời gian ghi phút và điều cần chú ý, nút "Xem thêm" mở mỗi đối tượng một
+    dòng, bấm vào dòng là mở thẻ của nó. Trên máy tính các dòng là dải thấp ở chân bàn bản đồ, và cả bản đồ thu lên phía trên dải
+    (`below` của góc nhìn); trên điện thoại chúng nằm ngay dưới câu đó, không phải ngăn kéo, nên các mốc vẫn bấm được. Đóng bằng cách
+    bấm lại mốc, bấm ra ngoài hoặc phím Esc (`use-dismiss.ts`).
+  - Nút đám mây "Sương mù", nút tướng "Cắm tướng" và nút "?" (`map-views.tsx`, `map-help.tsx`) nằm dưới bộ công cụ của bản đồ, trên
+    điện thoại là một hàng ở góc trên bên phải; phím `?` mở và đóng nút "?". Thẻ "Cách dùng bản đồ" mở
+    ngay cạnh nút và có hai phần: bấm vào từng thứ trên bản đồ thì được gì (`ON_THE_MAP`), rồi cách di chuyển bản đồ theo tay của người đọc: chuột và phím,
+    hoặc ngón tay (`pointer: coarse`). Kéo bản đồ, chụm hai ngón, Esc thì không ghi. Đổi thao tác trong `relief/camera-gestures.ts` hoặc thêm
+    một thứ bấm được thì sửa bảng này cùng lúc.
   - Boss ngẫu nhiên: mở mốc 15:00 (hoặc đồng hồ chạy qua đó) là rút một con ở một hang như một trận thật
     (`packages/ui/src/lib/map-draw.ts`); hang kia trống, có vòng nét đứt "Hoặc ở đây". Dòng của con vừa ra có nhãn "Lần này". Nút hình
     xúc xắc ở đầu dải rút lại, không bao giờ trùng lần trước. Mốc 20:00 giữ nguyên con đó. Khi hiện tất cả cùng lúc thì vẫn cho thấy mọi khả năng.
-  - Thanh thời gian chiếm hết bề ngang còn lại. Trước nó là nút chạy nhỏ cùng tốc độ ("×1"), số giờ nằm ngay dưới nút, ngang hàng
-    với giờ của các mốc.
-  - Cuối hàng đó là nút "Tình huống lính" (`map-waves.tsx`), chỉ có hình con lính và chữ "Beta" bên dưới. Rê chuột vào là mở thẻ ngay trên nút, ở góc dưới
-    phải; rời chuột khỏi cả nút lẫn thẻ thì thẻ đóng, bấm vào nút hoặc vào thẻ thì thẻ ở lại (`use-hover-open.ts`). Trên điện thoại nút
-    có thêm chữ và bấm mới mở ngăn kéo. Thẻ có ba đường lính với từng trụ để phá và dấu chéo ở
-    mỗi chỗ lính giao nhau; đường màu xanh tới chỗ lính xanh tới được, phần còn lại màu đỏ. Dấu này và nhãn trên bản đồ đều đọc từ
-    lính đang mô phỏng (`use-fights.ts`). Cạnh tên thẻ có nhãn "Beta" viền nét đứt: rê hoặc bấm vào thì hiện lời báo đây
-    là tính năng thử nghiệm, còn sai sót (chủ dự án yêu cầu 24/12/2026). Hai đầu mỗi đường là nút cho phe đó đẩy (bấm lại là thôi), hàng đầu đặt cả ba đường một lượt. Dòng cuối là gợi ý
-    hoặc số lính siêu cấp mỗi đợt; dòng này luôn giữ chỗ nên thẻ không đổi chiều cao. Chữ trong thẻ cỡ 13px. Khi thẻ mở, bấm một trụ
-    trên bản đồ là phá hoặc dựng lại trụ đó, không mở thẻ của trụ. Giữ thẻ này lại thì thẻ khác đóng.
+  - Phá trụ nằm trong thẻ của trụ (`map-tower.tsx`): thanh máu tụt theo từng đòn của lính trong lúc trận chạy (`tower-lives.ts`), cạnh đó
+    là nút "Phá trụ" với hình trụ vỡ, trụ đã vỡ thì nút là "Dựng lại". Trụ và nhà chính đều ghi máu bằng số đo trong game.
+    Nhà chính chỉ có thanh máu, tụt rồi hồi lại khi hết lính đánh. Dưới thanh máu ghi phá trụ này thì sao: trụ phía trước vỡ theo, đường có lính siêu cấp.
+    Dòng cuối ghi mức tối đa mỗi đòn của tướng.
+  - Hạ lính nằm trong thẻ của lính (`map-soldiers.tsx`): bấm một con lính trên bản đồ thì dưới tên ghi lính phe nào, đường nào, cạnh tên có
+    một nút thanh gươm "Hạ" cho nhóm lính phe đó; dưới tiêu đề là một câu ghi nút đó làm gì. Không dùng từ "dọn" (chủ dự án yêu cầu
+    25/12/2026). Thẻ của lính đỏ mở về bên trái, vì hạ xong lính xanh đi tiếp sang phải. Ô "Hạ luôn các đợt sau" và nhãn "Beta" đã bỏ (chủ dự án yêu cầu
+    26/12/2026). Dấu chỗ lính giao nhau và nhãn trên bản đồ đọc từ lính đang mô phỏng (`use-fights.ts`). Nhãn đó nền trong để vẫn thấy mặt đất, đứng cách chỗ giao
+    và có mũi tên trắng mảnh chỉ vào (`arrowOf`).
   - "Vùng trụ bắn" là một mục của bảng bật tắt, mặc định bật: vòng tròn màu phe quanh mọi trụ còn đứng và hai nhà chính
     (`shooters` trong `map-waves.ts`, vẽ ở `relief-light.ts`), đậm hơn hẳn màu khu vực để không lẫn. Mở thẻ một trụ thì chỉ còn vòng của
-    trụ đó. Lính trong vòng bị bắn bằng một tia sáng màu phe, có đốm sáng ở
-    đầu trụ và ở con lính (`shots-gl.ts`); bề rộng tính bằng điểm ảnh của trang nên nhìn toàn bản đồ vẫn thấy.
-  - Cạnh nút đó là nút "Tầm nhìn" (`map-sight.tsx`): xem Xanh, Đỏ, Cả hai hoặc Tắt. Xem một phe thì phần bản đồ phe đó không thấy tối đi, lính địch
-    ở đó biến mất, ghim địch ở đó tối và viền nét đứt; xem cả hai thì chỗ chỉ một phe thấy ngả màu phe đó. Khi bảng mở, bấm lên bản đồ là cắm một
-    mắt cho phe đang chọn (tên phe đầu mỗi hàng), tối đa năm mắt mỗi phe; ghim nhọn chỉ xuống đất (`map-statues.tsx`), kéo để đổi chỗ, bấm để gán
-    tướng, không đứng trong vách đá. Tất cả nằm trong
-    địa chỉ (`?sight=`, `?blue=`, `?red=`, `?note=`), nên chép liên kết là gửi được cả thế đứng. Đường và khu vực tự ẩn lúc này để
-    vùng sáng tối dễ đọc. Bán kính và luật bụi cỏ nằm ở `packages/ui/src/lib/map-sight.ts`.
+    trụ đó. Lính trong vòng bị trụ ngắm bằng một tia mảnh màu phe, mỗi phát là một viên đạn chạy dọc tia và lóe lên
+    khi trúng (`shots-gl.ts`); bề rộng tính bằng điểm ảnh của trang nên nhìn toàn bản đồ vẫn thấy.
+  - Con lính đã trúng đòn có thanh máu màu phe trên đầu (`life-gl.ts`), rộng theo con lính nhưng luôn từ 20 tới 44 điểm ảnh; con còn đủ
+    máu thì không có. Trụ và nhà chính bị đánh hoặc đang bắn có thanh rộng gần gấp đôi trên nóc. Phần máu vừa mất nhạt màu rồi tắt.
+    Nhãn của trụ đứng cách ra để không che thanh máu (`map-names.ts`).
+  - Nút đám mây (`map-fog.tsx`, `use-sight.ts`) làm tối phần bản đồ không nhìn tới. Rê vào thì hiện bảng "Vùng sáng của": phe xanh, phe đỏ hoặc
+    cả hai phe; trên điện thoại bấm nút là vừa bật vừa mở bảng. Chỉ có sáng và tối, không nhuộm màu phe; chấm nhỏ trên nút cho biết đang
+    xem phe nào. Xem một phe thì tướng và lính phe kia trong chỗ tối không hiện. Lính đi qua chỗ tối thì chỗ đó sáng lên theo. Đường, khu vực và vùng trụ bắn tự ẩn lúc này để vùng sáng tối dễ đọc, tắt sương mù thì hiện lại.
+  - Rê chuột vào mặt đất thì có thẻ nhỏ đi theo con trỏ ghi tên vùng (`map-over.tsx`): "Vùng trụ bắn" kèm trụ nào của phe nào, bụi cỏ, đường,
+    khu vực. Khi sương mù bật, thẻ ghi ai đang nhìn thấy chỗ đó, là công trình, lính hoặc tướng gần nhất; chỗ tối không có thẻ. Nhà chính nhìn xa
+    gần gấp bốn lần trụ, nên mỗi phe có hai mảng rừng sáng dù không có trụ hay lính ở đó.
+  - Nút tướng mở dải năm chỗ cho mỗi phe (`map-teams.tsx`): trên máy tính dải trượt lên ở chân bàn bản đồ và bản đồ thu lên phía trên
+    nó, trên điện thoại dải nằm giữa bản đồ và thanh thời gian. Dải mở thì bấm lên bản đồ là cắm một tướng cho phe đang chọn (tên phe
+    đầu mỗi hàng); ghim nhọn chỉ xuống đất (`map-statues.tsx`), kéo để đổi chỗ, bấm để chọn tướng, không đứng trong vách đá. Chỗ chưa có tướng ghi
+    B1 tới B5 và R1 tới R5 ở mọi ngôn ngữ.
+  - Ghim ở chỗ địch nhìn thấy có vòng nhấp nháy và chữ "Bị lộ" màu của phe địch; ghim trong bụi cỏ mà địch không thấy thì mờ đi một nửa.
+    Dấu này đổi ngay khi kéo ghim, khi lính đi ngang hoặc khi trụ vỡ, dù sương mù bật hay tắt.
+  - Sương mù, tướng và ghi chú nằm trong địa chỉ (`?sight=`, `?blue=`, `?red=`, `?note=`), nên chép liên kết là gửi được cả thế đứng. Bán
+    kính và luật bụi cỏ nằm ở `packages/ui/src/lib/map-sight.ts`.
   - Bấm một nơi trên bản đồ mở thẻ nổi cạnh nơi đó (`map-card.tsx`), trên điện thoại là ngăn kéo từ dưới lên. Thẻ không che thanh
     thời gian, bản đồ vẫn dùng được, trang không dời chỗ. Boss đi tuần và boss ngẫu nhiên trải khắp bản đồ, nên thẻ của chúng nằm ở
     góc dưới trái và bản đồ lùi về toàn cảnh để thấy trọn đường đi cùng cả hai hang.
@@ -712,13 +735,17 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     một cỡ chữ vừa với tên dài nhất (nhỏ nhất 12px, quá thì xuống dòng thứ hai rồi cắt). Rê chuột vào giờ nào của trận cũng
     có thẻ nhỏ ghi rõ phút ("Phút 15 của trận", `MatchTime`), vì "15:00" dễ hiểu là giờ trong ngày.
   - Trong thẻ: các ô số liệu, ảnh, rồi nội dung chia thành ý ngắn, phần dài phía sau gập lại (`map-sections.tsx`).
-  - Lính đang đi cũng bấm được, thẻ mở đúng loại lính đó.
+  - Lính đang đi cũng bấm được, thẻ mở đúng loại lính đó và nhớ phe cùng đường của nó.
   - Ảnh minh họa giữ nguyên khung 16:9, không có chữ nằm trên ảnh; trụ và nhà của phe nào hiện ảnh phe đó, vật thể không rõ phe hiện
-    hai ảnh cạnh nhau; nguồn ảnh là nút ⓘ cạnh nút chép liên kết.
+    hai ảnh cạnh nhau; nguồn ảnh là nút ⓘ cạnh nút chép liên kết (thẻ mở từ một con lính không có nút chép, vì liên kết chỉ dẫn tới loại lính).
   - Nơi đang chọn nằm ở `?at=` (mã vật thể, khu vực, đường, hoặc `mã.key`), mốc đang mở ở `?t=` (giây). Liên kết cũ có
     `?tab=` và `?lane=` được đổi sang hai tham số này.
   - Vàng chỉ dành cho nơi đang chọn. Chú thích của mốc khoanh chính ký hiệu nó nói tới (`placeCallouts`), tên các nơi tránh nhau
     khi bản đồ hẹp (`map-labels.ts`). Không vẽ được WebGL2 thì bàn bản đồ hiện bản vẽ phẳng (`map-ground.tsx`).
+  - Lúc đang tải (chủ dự án yêu cầu 26/12/2026): khung trang (`map-skeleton.tsx`) đi cùng gói chính nên hiện ngay, có bảng, bàn bản đồ và thanh thời gian
+    đúng chỗ, cỡ của chúng đặt ở `.wiki-map-page`. Có dữ liệu rồi thì bản vẽ phẳng nằm mờ ở đúng chỗ của bản đồ, kèm "Đang tải bản đồ" và một vạch dài
+    dần theo phần đã tải (`map-wait.tsx`, `relief/load-progress.ts`). Biểu tượng đợi mặt đất rồi hiện cùng lúc; tải quá 7 giây thì biểu tượng hiện trước trên bản
+    vẽ để người đọc dùng được. Mô hình được dựng trong lúc ảnh còn đang tải, và mã vẽ được gọi ngay khi mở trang (`askRelief`).
 - Cẩm nang Cờ Liên quân có các tab Tổng quan, Quân cờ, Phe & Nghề, Trang bị, Chúc phúc, Nhiệm vụ, Đội hình, Xếp đội hình,
   Phân tích (`auto-chess-guide.tsx`, mỗi tab một file `guide-*.tsx`). Trong lúc cẩm nang tải, tab giữ khung gồm tiêu đề,
   hàng điều khiển và lưới mục. Trên điện thoại ba bước "Mỗi hiệp" của Tổng quan là một hàng vuốt ngang, dừng từng

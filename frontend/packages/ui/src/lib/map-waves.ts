@@ -139,6 +139,12 @@ export function waveLanes(content: Pick<MapContent, "lanes" | "objects">): WaveL
 export const towerOf = (lanes: readonly WaveLane[], ref: string): LaneTower | null =>
   lanes.flatMap(({ towers }) => [...towers.BLUE, ...towers.RED]).find((tower) => tower.ref === ref) ?? null
 
+/** The tower or the base that a reference names, or null for anything else. */
+export const buildingOf = (lanes: readonly WaveLane[], ref: string): LaneTower | null =>
+  towerOf(lanes, ref) ??
+  lanes.flatMap(({ bases }) => [bases.BLUE ?? [], bases.RED ?? []].flat()).find((base) => base.ref === ref) ??
+  null
+
 /**
  * The fallen towers once a reader has pressed one: a standing tower falls with every tower before it, since the game
  * lets nobody past those, and a fallen one stands again with every tower behind it.
@@ -225,13 +231,6 @@ export function departures(content: Pick<MapContent, "objects">, seconds: number
   every(first, Math.min(seconds, late - 0.001), early)
   return times
 }
-
-/** How long after a wave has set out it stands and fights in every lane, in seconds. */
-const FIGHTS = 26
-
-/** A time near this one at which every lane shows its fight, for a clock too fast to follow a wave by. */
-export const steadyTime = (content: Pick<MapContent, "objects">, seconds: number) =>
-  (departures(content, seconds, 1)[0] ?? 0) + FIGHTS
 
 /** How far a wave walks down a lane between two times of the match, in percent of the map. */
 export function walked({ length, middle }: Pick<WaveLane, "length" | "middle">, from: number, to: number) {

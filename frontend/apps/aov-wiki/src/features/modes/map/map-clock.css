@@ -1,0 +1,87 @@
+/*
+ * The clock of the match beside its line (map-clock.tsx): play and the time over the speed with a step each way, all in
+ * one row on a phone. Gold while it runs.
+ */
+.wiki-map-clock {
+  display: grid;
+  grid-template-columns: auto minmax(48px, auto);
+  gap: 6px 8px;
+  align-items: center;
+}
+.wiki-map-clock-play {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-map-clock-play:hover {
+  background: color-mix(in srgb, var(--aov-text) 12%, var(--aov-raised));
+}
+.wiki-map-clock-play[data-running] {
+  background: var(--aov-accent);
+  color: var(--aov-on-accent);
+}
+.wiki-map-clock output {
+  font: 700 1rem/1.25rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-map-clock-speed {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 32px 1fr 32px;
+  align-items: center;
+  border-radius: 8px;
+  background: var(--aov-raised);
+}
+.wiki-map-clock-speed output {
+  font: 600 0.8125rem/1 var(--wiki-font-reading);
+  text-align: center;
+}
+.wiki-map-clock-speed button {
+  display: grid;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-map-clock-speed button:enabled:hover {
+  background: color-mix(in srgb, var(--aov-text) 12%, var(--aov-raised));
+  color: var(--aov-text);
+}
+.wiki-map-clock-speed button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.wiki-map-clock button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+@media (max-width: 899.98px) {
+  .wiki-map-clock {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .wiki-map-clock output {
+    font-size: 1.125rem;
+  }
+  .wiki-map-clock-speed {
+    grid-template-columns: 48px 40px 48px;
+    margin-left: auto;
+  }
+  .wiki-map-clock-speed output {
+    font-size: 1rem;
+  }
+  .wiki-map-clock-speed button {
+    height: 44px;
+  }
+}

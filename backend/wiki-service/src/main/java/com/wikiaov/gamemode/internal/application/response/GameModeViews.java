@@ -4,6 +4,7 @@ import com.wikiaov.gamemode.internal.domain.AutoChessContent;
 import com.wikiaov.gamemode.internal.domain.AutoChessContent.LineupUnit;
 import com.wikiaov.gamemode.internal.domain.GameModeContent;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent;
+import com.wikiaov.gamemode.internal.domain.OutdatedWordings.Outdated;
 import com.wikiaov.gamemode.internal.domain.RevisionRecord;
 import com.wikiaov.gamemode.internal.lineup.domain.LineupInsights;
 import com.wikiaov.gamemode.internal.lineup.domain.LineupStatus;
@@ -135,6 +136,10 @@ public final class GameModeViews {
     ) {
     }
 
+    /**
+     * @param missingFields    what publishing waits for, with the places of the outdated wordings last
+     * @param outdatedWordings texts of the draft the game changed since the published map, whose wording is due again
+     */
     public record AdminMap(
             UUID modeId,
             String modeCode,
@@ -142,6 +147,7 @@ public final class GameModeViews {
             boolean hasPublished,
             MapGuideContent content,
             List<String> missingFields,
+            List<Outdated> outdatedWordings,
             Map<UUID, Image> images
     ) {
     }
