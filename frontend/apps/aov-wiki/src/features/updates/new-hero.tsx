@@ -4,7 +4,7 @@ import { SkillText } from "@aov/ui/components/skill-text"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { createEntityIndex, parseRichText } from "@aov/ui/lib/entity-rich-text"
 import { heroRatingRows } from "@aov/ui/lib/hero-rating-scale"
-import { useState, type CSSProperties } from "react"
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react"
 import { Link } from "react-router"
 import { HeroGlyph } from "../../components/hero-glyph"
 import { SkillIcon } from "../../components/hero-skill-icon"
@@ -32,8 +32,8 @@ function Words({ value }: { value: string }) {
   )
 }
 
-/** What kind of hero it is: its roles and lanes, then the four ratings of the game. */
-function Traits({ hero }: { hero: HeroDetail }) {
+/** What kind of hero it is: its roles and lanes, then the four ratings of the game, or how hard it is to play alone. */
+export function NewHeroTraits({ hero, brief = false }: { hero: HeroDetail; brief?: boolean }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
   const { profile, overviewRatings } = hero.content
@@ -41,9 +41,11 @@ function Traits({ hero }: { hero: HeroDetail }) {
     ...localizedHeroOptions(HERO_ROLES, locale).filter(({ value }) => profile?.roles?.includes(value)),
     ...localizedHeroOptions(HERO_POSITIONS, locale).filter(({ value }) => profile?.positions?.includes(value)),
   ]
-  const ratings = overviewRatings ? heroRatingRows(overviewRatings) : []
+  const ratings = (overviewRatings ? heroRatingRows(overviewRatings) : []).filter(
+    ({ key }) => !brief || key === "difficulty",
+  )
   return (
-    <div className="wiki-new-hero-traits">
+    <div className="wiki-new-hero-traits" data-brief={brief || undefined}>
       {traits.length > 0 && (
         <ul>
           {traits.map(({ value, label, glyph }) => (
@@ -139,9 +141,26 @@ function FormHead({ form }: { form: KitForm }) {
 }
 
 /**
+ * Before a drawer's kit turns to another form: takes down which slot is being read, and gives what brings that slot
+ * back to its place once the other form is drawn, or to its start when it had been read past it.
+ */
+function keepSlot(kit: HTMLElement) {
+  const sheet = kit.closest(".wiki-new-hero-sheet")
+  const line = sheet?.querySelector(".wiki-new-hero-bar")?.getBoundingClientRect().bottom
+  if (!sheet || line === undefined) return null
+  const slot = [...kit.children].find((element) => element.getBoundingClientRect().bottom > line + 1)
+  if (!slot) return null
+  const top = Math.max(line, slot.getBoundingClientRect().top)
+  return () => {
+    sheet.scrollTop += slot.getBoundingClientRect().top - top
+  }
+}
+
+/**
  * A hero a patch brings in, told on the spot: what kind of hero it is, how it is played and its whole kit going down a
  * line, slot by slot. Where the hero switches between two forms, a wide screen stands them on either side of the line,
- * so a slot reads across in both; a phone, and a hero of more forms, shows one form at a time.
+ * so a slot reads across in both; a phone, and a hero of more forms, shows one form at a time. On a phone all of it
+ * stands in the drawer the hero's card opens, where the choice of form stays in reach (NewHeroGlance).
  */
 export function NewHero({ hero, pathOf }: { hero: HeroDetail; pathOf?: (skillKey: string) => string }) {
   const { locale } = useWikiContext()
@@ -151,9 +170,19 @@ export function NewHero({ hero, pathOf }: { hero: HeroDetail; pathOf?: (skillKey
   const { forms, slots } = newHeroKit(hero.content.skills?.skills ?? [])
   const [chosen, setChosen] = useState(0)
   const facing = wide && forms.length === 2
+  const kit = useRef<HTMLOListElement>(null)
+  const kept = useRef<(() => void) | null>(null)
+  const choose = (index: number) => {
+    kept.current = kit.current && keepSlot(kit.current)
+    setChosen(index)
+  }
+  useLayoutEffect(() => {
+    kept.current?.()
+    kept.current = null
+  }, [chosen])
   return (
     <div className="wiki-new-hero">
-      <Traits hero={hero} />
+      <NewHeroTraits hero={hero} />
       {profile?.summary && (
         <p className="wiki-new-hero-play">
           <b>{text("Lối chơi", "Playstyle")}: </b>
@@ -169,22 +198,24 @@ export function NewHero({ hero, pathOf }: { hero: HeroDetail; pathOf?: (skillKey
       )}
       {forms.length > 0 && !facing && (
         <>
-          <div className="wiki-new-hero-switch" role="group" aria-label={text("Dạng của tướng", "Hero form")}>
-            {forms.map((form, index) => (
-              <button key={form.key} type="button" aria-pressed={index === chosen} onClick={() => setChosen(index)}>
-                {localizedFormName(form.name, locale)}
-              </button>
-            ))}
+          <div className="wiki-new-hero-bar">
+            <div className="wiki-new-hero-switch" role="group" aria-label={text("Dạng của tướng", "Hero form")}>
+              {forms.map((form, index) => (
+                <button key={form.key} type="button" aria-pressed={index === chosen} onClick={() => choose(index)}>
+                  {localizedFormName(form.name, locale)}
+                </button>
+              ))}
+            </div>
           </div>
           {forms[chosen]?.condition && <p className="wiki-new-hero-enter">{kitWords(forms[chosen].condition)}</p>}
         </>
       )}
-      <ol className="wiki-new-hero-kit" data-facing={facing || undefined}>
+      <ol ref={kit} className="wiki-new-hero-kit" data-facing={facing || undefined}>
         {slots.map(({ key, faces, upgrades }) => {
           const label = changeSkillLabel(faces[0]!.skillKey, locale)
           const shown = facing ? faces : [faces[chosen] ?? faces[0]!]
           return (
-            <li key={key} data-shared={(facing && faces.length === 1) || undefined}>
+            <li key={key} data-kit-slot={key} data-shared={(facing && faces.length === 1) || undefined}>
               {facing && <small className="wiki-new-hero-slot">{label}</small>}
               {shown.map((skill) => (
                 <Skill

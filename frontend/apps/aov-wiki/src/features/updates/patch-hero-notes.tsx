@@ -18,6 +18,7 @@ import { pathAtVersion } from "../../lib/test-build"
 import type { PatchChangeRow } from "../../lib/updates-api"
 import type { HeroChangeItem } from "../../lib/wiki-change-format"
 import { NewHero } from "./new-hero"
+import { NewHeroGlance } from "./new-hero-glance"
 import { PatchKind, PatchKindChoice } from "./patch-kind"
 import { PlaceLink, PlaceShareLink } from "./patch-place-link"
 import { PatchPanel } from "./patch-panel"
@@ -101,6 +102,29 @@ function HeroNotes({
     const target = pathAtVersion(page ?? "", at)
     return `${target}${target.includes("?") ? "&" : "?"}skill=${encodeURIComponent(key)}#wiki-kit-title`
   }
+  const told = showSummary && entry.summary && !reasonCovers(row.reason, entry.summary)
+  const reason = <ChangeReason reason={row.reason} />
+  const notes = (
+    <ChangeList
+      changes={changes}
+      hero={hero}
+      overallKind={kind}
+      kindMark={(change) => <ChangeTag kind={change} />}
+      skillLink={
+        hero && page
+          ? (key, _skill, heading) => (
+              <Link className="wiki-change-skill-link" to={abilities(key)}>
+                {heading}
+                <WikiIcon name="chevronRight" size={14} />
+              </Link>
+            )
+          : undefined
+      }
+    />
+  )
+  // A phone's card says in a sentence what a new hero is, and the rest opens with its kit in a drawer.
+  const glance = introduced && layout !== "wide"
+  const later = glance && told
   const nameId = `${entry.id}-name`
   const face = entry.image ? <WikiImage frameWidth={64} src={entry.image} alt="" /> : name.charAt(0)
   return (
@@ -161,31 +185,20 @@ function HeroNotes({
         )}
       </header>
       <div className="wiki-patch-hero-body">
-        {showSummary && entry.summary && !reasonCovers(row.reason, entry.summary) && (
-          <p lang={row.actualLocale ?? undefined}>{entry.summary}</p>
-        )}
-        <ChangeReason reason={row.reason} />
-        {count > 0 && (
+        {told && <p lang={row.actualLocale ?? undefined}>{entry.summary}</p>}
+        {!later && reason}
+        {count > 0 && !later && (
           <ChangeDisclosure count={count} open={open} onToggle={onToggle} onLongChange={onLongChange}>
-            <ChangeList
-              changes={changes}
-              hero={hero}
-              overallKind={kind}
-              kindMark={(change) => <ChangeTag kind={change} />}
-              skillLink={
-                hero && page
-                  ? (key, _skill, heading) => (
-                      <Link className="wiki-change-skill-link" to={abilities(key)}>
-                        {heading}
-                        <WikiIcon name="chevronRight" size={14} />
-                      </Link>
-                    )
-                  : undefined
-              }
-            />
+            {notes}
           </ChangeDisclosure>
         )}
-        {introduced && hero && <NewHero hero={hero} pathOf={page ? abilities : undefined} />}
+        {introduced && hero && !glance && <NewHero hero={hero} pathOf={page ? abilities : undefined} />}
+        {glance && hero && (
+          <NewHeroGlance hero={hero} name={name} page={page} pathOf={page ? abilities : undefined}>
+            {later && reason}
+            {later && count > 0 && notes}
+          </NewHeroGlance>
+        )}
       </div>
     </article>
   )

@@ -583,8 +583,11 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   kho đúng phiên bản của bản cập nhật (`warehouseCatalogQuery` không lưu vào trình duyệt); mục chưa có ảnh hiện "?".
 - Tướng hoặc dạng tướng mới ra mắt hiện luôn bộ kỹ năng trong thẻ của mình (`NewHero`, `new-hero.tsx`; chủ dự án,
   26/12/2026): biệt danh cạnh tên, vai trò, vị trí, bốn điểm đánh giá, lối chơi, rồi từng chiêu đi xuống theo một đường
-  kẻ với ảnh, tên, hồi chiêu từ cấp đầu tới cấp cuối và công dụng. Bộ kỹ năng không gấp lại. Tướng hai dạng trên wide có
-  hai cột hai bên đường kẻ, cùng một chiêu nằm ngang hàng; trên compact có nút đổi dạng. Chữ công dụng bỏ màu của game
+  kẻ với ảnh, tên, hồi chiêu từ cấp đầu tới cấp cuối và công dụng. Tướng hai dạng có hai cột hai bên đường kẻ, cùng một
+  chiêu nằm ngang hàng. Trên compact thẻ chỉ giữ phần cơ bản (`NewHeroGlance`): tóm tắt, vai trò, vị trí, độ khó và hàng
+  ảnh chiêu, ảnh của dạng thứ hai nấp sau dạng đầu. Bấm "Xem đầy đủ" hoặc một chiêu thì mở bảng trượt có đủ mọi phần, đứng
+  sẵn ở chiêu vừa bấm; nút đổi dạng dính trên đầu bảng và giữ người đọc ở đúng chiêu đang xem, "Trang tướng" nằm ở chân
+  bảng. Chữ công dụng bỏ màu của game
   cho đỡ rối, số liệu in đậm. Kỹ năng đọc đúng tại bản đó (`src/lib/new-hero-kit.ts`); ghi chú chỉ kể lại một chiêu thì
   bỏ, vì bộ kỹ năng đã nói đủ, còn ghi chú khác (giá, ngày bán) vẫn hiện.
 - Thay đổi của tướng dùng chung `ChangeList` (`src/components/change-list.tsx`) cho trang này và trang tướng. Mỗi
