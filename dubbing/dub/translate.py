@@ -21,10 +21,10 @@ You write down {game}, cut into lines for dubbing.
 
 You get what a speech recogniser heard: the words, each with its number, and the pauses between them in seconds. It
 gives no punctuation, and it writes what it does not know the way it sounds in Vietnamese, or as a plain word that is
-near. English words, names and letters said one by one come out worst: "đam" is dame (damage), "tanh" is tank, "phích" is
-fix, "xe mi" is semi, "gom bô" is combo, "đấu tranh" and "ranh đơn" are đấu rank and rank đơn, "abeta" is out meta,
-"q c" is Q&A, "mắt rọt" is Nakroth, "em p" may be em FPT. "Chiêu" comes out as "chương", "chiều" or "chữ". Read the whole
-text first: what is said once clearly tells what the same sounds are elsewhere.
+near. English words, names and letters said one by one come out worst: "đam" is dame (damage), "tanh" is tank, "phích"
+is fix, "xe mi" is semi, "gom bô" is combo, "đấu tranh" and "ranh đơn" are đấu rank and rank đơn, "abeta" is out meta,
+"q c" is Q&A, "mắt rọt" is Nakroth, "em p" may be em FPT. "Chiêu" comes out as "chương", "chiều" or "chữ". Read the
+whole text first: what is said once clearly tells what the same sounds are elsewhere.
 
 Give the lines in order:
 - first and last: the numbers of its first and last word. Every word belongs to exactly one line.
