@@ -2110,7 +2110,9 @@ ruleset. Sự kiện được bổ sung riêng, không đổi applicability củ
 V026 tạo `<module>.<module>_patch_change_set` riêng cho item, arcana, spell, enchantment.
 Bảng chứa owner_id, ruleset_id, patch_variant_id, from_revision_id nullable, to_revision_id,
 kinds JSONB, translations JSONB (locale/text, tách khỏi gameplay), source_url và actor/thời điểm.
-Unique(owner_id,patch_variant_id); trigger từ chối UPDATE/DELETE. Projection đọc bổ sung các mốc nền
+Unique(owner_id,patch_variant_id); trigger từ chối UPDATE/DELETE. V132 cho UPDATE khi patch là bản thử nghiệm chưa thị
+trường nào có (`test_opened_on` có giá trị và không có release `SCHEDULED` đã tới giờ ở thị trường `ACTIVE`), miễn id,
+owner, ruleset và patch giữ nguyên: số của bản thử nghiệm còn đổi cho tới ngày ra mắt (ADR-052). Projection đọc bổ sung các mốc nền
 và GAME_PATCH chưa phân loại từ revision; không ghi bản sao cho patch không thay đổi.
 REMOVED giữ snapshot quá khứ nhưng loại khỏi phân giải public từ patch đó; ADDED sau đó có thể khôi phục.
 V129 cho `patch_variant_id` của `item.item_patch_change_set` được trống, chỉ khi `kinds = ["REMOVED"]`: trang bị bị bỏ

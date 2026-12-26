@@ -125,6 +125,11 @@ public class ResolveGameplayContext implements GameplayContexts {
     }
 
     @Override
+    public boolean isTestBuildNotOut(UUID variantId) {
+        return variants.findById(variantId).filter(variant -> variant.isTestBuildNotOut(clock.instant())).isPresent();
+    }
+
+    @Override
     public Optional<PatchVariantReference> findVariant(UUID variantId) {
         return variants.findById(variantId).map(this::variantView);
     }
@@ -156,7 +161,7 @@ public class ResolveGameplayContext implements GameplayContexts {
 
     @Override
     public List<PatchVariantReference> rulesetVariants(UUID rulesetId) {
-        return variants.findByRulesetId(rulesetId).stream().map(this::variantView).toList();
+        return variants.referencesByRuleset(rulesetId, clock.instant());
     }
 
     @Override

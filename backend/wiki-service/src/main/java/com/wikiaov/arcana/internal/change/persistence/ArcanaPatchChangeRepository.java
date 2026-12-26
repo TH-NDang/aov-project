@@ -2,6 +2,7 @@ package com.wikiaov.arcana.internal.change.persistence;
 
 import com.wikiaov.arcana.internal.change.persistence.entity.ArcanaPatchChange;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -12,5 +13,5 @@ public interface ArcanaPatchChangeRepository extends JpaRepository<ArcanaPatchCh
 
     List<ArcanaPatchChange> findByOwnerId(UUID ownerId);
 
-    boolean existsByOwnerIdAndPatchVariantId(UUID ownerId, UUID patchVariantId);
+    Optional<ArcanaPatchChange> findByOwnerIdAndPatchVariantId(UUID ownerId, UUID patchVariantId);
 }

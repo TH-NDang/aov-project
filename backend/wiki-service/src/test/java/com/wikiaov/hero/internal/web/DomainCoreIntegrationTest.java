@@ -1521,6 +1521,8 @@ class DomainCoreIntegrationTest {
 
         assertThat(ordinal(hotfix)).isLessThan(ordinal(build));
         assertThat(ordinal(variant)).isLessThan(ordinal(hotfix));
+        assertThat(contexts.rulesetVariants(ruleset)).hasSizeGreaterThanOrEqualTo(3)
+                .allSatisfy(patch -> assertThat(patch).isEqualTo(contexts.variant(patch.id())));
     }
 
     @Test

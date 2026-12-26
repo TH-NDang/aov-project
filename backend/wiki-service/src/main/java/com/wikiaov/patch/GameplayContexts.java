@@ -43,6 +43,12 @@ public interface GameplayContexts {
      */
     Optional<PatchVariantReference> findVariant(UUID variantId);
 
+    /**
+     * Whether the patch is a build of the test server that no open market has got yet (ADR-091), so what is recorded
+     * for it may still change.
+     */
+    boolean isTestBuildNotOut(UUID variantId);
+
     /** The titles of every patch variant in every locale, for pickers and matching imported data. */
     List<PatchVariantTitle> variantTitles();
 

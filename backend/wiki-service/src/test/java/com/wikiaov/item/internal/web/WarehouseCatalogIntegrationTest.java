@@ -29,6 +29,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -614,6 +615,72 @@ class WarehouseCatalogIntegrationTest {
 
     private void currentWarehouseContext() {
         warehouse.currentContext();
+    }
+
+    @Test
+    void theRecordedChangeOfATestBuildIsReplacedUntilAMarketGetsTheBuild() throws Exception {
+        warehouse.category();
+        send(put(ROOT + "/enchantment-branches/forest"), Map.of("expectedVersion", 0, "displayOrder", 0,
+                "translations", List.of(text("vi-VN", "Forest", "Source"))), 200);
+        UUID build = warehouse.laterVariant();
+        when(contexts.isTestBuildNotOut(build)).thenReturn(true);
+        jdbc.sql("UPDATE patch.patch_variant SET test_opened_on='2026-12-03' WHERE id=?").param(build).update();
+        var enchantment = Map.<String, Object>of("branchCode", "forest", "tier", 1, "position", 0, "iconAssetId",
+                icon(MediaSemanticType.ENCHANTMENT_ICON), "translations", List.of(text("vi-VN", "Phù hiệu", "Mô tả")));
+        var contents = Map.of("items", itemContent(null), "arcana", arcanaContent(), "spells",
+                availableSpellContent(), "enchantments", enchantment);
+        var tables = Map.of("items", "item.item", "arcana", "arcana.arcana", "spells", "spell.spell", "enchantments",
+                "enchantment.enchantment");
+        for (var path : contents.keySet()) {
+            var entry = create(path, "tested-" + path, contents.get(path));
+            warehouse.publish(path, entry);
+            var first = forTheBuild(path, entry, entry, build);
+            var recorded = send(post(ROOT + "/" + path + "/" + entry.get("id") + "/changes"),
+                    changeOf(build, entry, first, "180 → 150"), 201);
+
+            var second = forTheBuild(path, entry, first, build);
+            var replaced = send(post(ROOT + "/" + path + "/" + entry.get("id") + "/changes"),
+                    changeOf(build, entry, second, "180 → 160"), 201);
+            assertThat(replaced).isEqualTo(recorded);
+            assertThat(catalogChanges(tables.get(path).split("\\.")[1].toUpperCase(Locale.ROOT)).stream()
+                    .map(WarehouseCatalogIntegrationTest::map)
+                    .filter(row -> row.get("patchVariantId").equals(build.toString()))).singleElement()
+                    .satisfies(row -> assertThat(row).containsEntry("summary", "180 → 160")
+                            .containsEntry("toRevisionId", map(second.get("revision")).get("id")));
+
+            when(contexts.isTestBuildNotOut(build)).thenReturn(false);
+            send(post(ROOT + "/" + path + "/" + entry.get("id") + "/changes"),
+                    changeOf(build, entry, second, "180 → 170"), 409);
+            when(contexts.isTestBuildNotOut(build)).thenReturn(true);
+
+            // The database keeps the rule by itself once a market has the build.
+            UUID release = UUID.randomUUID();
+            jdbc.sql("INSERT INTO patch.patch_release(id,patch_variant_id,region_id,effective_at,created_at) "
+                    + "SELECT ?,?,id,'2000-01-01',now() FROM patch.region WHERE code='VN'").params(release, build)
+                    .update();
+            assertThatThrownBy(() -> jdbc.sql("UPDATE " + tables.get(path)
+                    + "_patch_change_set SET source_url='https://example.com/other' WHERE id=?")
+                    .param(UUID.fromString((String) recorded.get("id"))).update()).hasMessageContaining("immutable");
+            jdbc.sql("DELETE FROM patch.patch_release WHERE id=?").param(release).update();
+        }
+    }
+
+    /** A published snapshot of the entry as the build has it, made from the snapshot {@code source} holds. */
+    private Map<String, Object> forTheBuild(String path, Map<String, Object> entry, Map<String, Object> source,
+            UUID build) throws Exception {
+        var next = send(post(ROOT + "/" + path + "/" + entry.get("id") + "/drafts"),
+                Map.of("rulesetId", RULESET, "sourceRevisionId", map(source.get("revision")).get("id"), "cause",
+                        "GAME_PATCH", "effectiveFromPatchVariantId", build),
+                201);
+        warehouse.publish(path, next);
+        return next;
+    }
+
+    private static Map<String, Object> changeOf(UUID variant, Map<String, Object> from, Map<String, Object> to,
+            String summary) {
+        return Map.of("patchVariantId", variant, "fromRevisionId", map(from.get("revision")).get("id"),
+                "toRevisionId", map(to.get("revision")).get("id"), "kinds", List.of("BALANCE"), "translations",
+                List.of(Map.of("locale", "vi-VN", "text", summary)), "sourceUrl", "https://example.com/test-build");
     }
 
     private Map<String, Object> availableSpellContent() {

@@ -11,7 +11,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.wikiaov.patch.GameplayContext;
-import com.wikiaov.patch.PatchVariantReference;
 import com.wikiaov.patch.internal.application.PatchErrorCode;
 import com.wikiaov.patch.internal.authoring.persistence.PatchVariantRepository;
 import com.wikiaov.patch.internal.authoring.persistence.entity.GamePatch;
@@ -126,17 +125,9 @@ class ResolveCatalogContextTest {
     @Test
     void otherModulesReadATestBuildAfterThePatchesThatAreOutWhateverItsStoredPlace() {
         var build = onTestServer("next-test", 4, null).variant();
-        build.setRulesetId(current.rulesetId());
-        var hotfix = new PatchVariant();
-        hotfix.setId(UUID.randomUUID());
-        hotfix.setRulesetId(current.rulesetId());
-        hotfix.setRulesetOrdinal(5);
         when(variants.findById(build.getId())).thenReturn(Optional.of(build));
-        when(variants.findByRulesetId(current.rulesetId())).thenReturn(List.of(build, hotfix));
 
         assertThat(resolver.variant(build.getId()).rulesetOrdinal()).isGreaterThan(5);
-        assertThat(resolver.rulesetVariants(current.rulesetId())).extracting(PatchVariantReference::rulesetOrdinal)
-                .containsExactly(resolver.variant(build.getId()).rulesetOrdinal(), 5L);
 
         build.setOutAt(now);
         assertThat(resolver.variant(build.getId()).rulesetOrdinal()).isEqualTo(4);

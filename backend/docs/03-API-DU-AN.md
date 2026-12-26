@@ -990,6 +990,9 @@ bị còn có `shopPositions` (`categoryCode`, `row`, `column`, `variant`; hàng
 `/patches/{id}/changes?patchVariantId=` trả 404 cho variant chưa ra mắt. Để đọc kho và tướng ở bản thử nghiệm, gửi
 `patchVariantId` của nó cho các API danh mục.
 
+Khi chưa thị trường nào có bản thử nghiệm, POST `/admin/{items|arcana|spells|enchantments}/{id}/changes` cho mục đã ghi ở
+bản đó thay nội dung đã ghi, trả 201 với cùng `id`; sau khi ra mắt trả 409 như các patch khác.
+
 ---
 
 # PHẦN C — PUBLIC CATALOG PATTERN

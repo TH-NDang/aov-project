@@ -19,7 +19,7 @@ import org.hibernate.annotations.Formula;
 @Table(schema = "patch", name = "patch_variant")
 public class PatchVariant {
     /** Added to the place of a test build that is not out, so it stands after every patch of its ruleset. */
-    private static final long NOT_OUT = 1_000_000_000L;
+    public static final long NOT_OUT = 1_000_000_000L;
 
     @Id
     private UUID id;

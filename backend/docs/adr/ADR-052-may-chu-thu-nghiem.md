@@ -49,6 +49,10 @@ cách nói "bản này đang ở máy chủ thử nghiệm từ ngày X" và m�
   nháp mới nhất của tướng; gắn ảnh vào bản nháp của tướng đó là công khai ảnh trên trang thử nghiệm. Dòng các mảng kho có
   `subject.icon`. Wiki vẫn ưu tiên ảnh của trang tướng và kho khi đã có. Thay đổi của trang bị lấy tên và ảnh ở bản sửa nội
   dung mới nhất cùng patch, nên thay ảnh tạm hay sửa tên bằng một bản sửa là đủ, không phải ghi lại thay đổi.
+- **Ghi lại thay đổi của kho** (26/12/2026): bản thử nghiệm được chỉnh nhiều lần trước khi ra mắt, nên khi chưa thị trường
+  nào có bản đó, `POST /admin/{items|arcana|spells|enchantments}/{id}/changes` cho cùng mục và cùng patch thay nội dung đã
+  ghi (giữ nguyên id, vì liên kết chia sẻ trỏ tới nó) thay vì trả 409. Từ lúc một thị trường đang mở có bản, thay đổi khóa
+  lại như mọi patch khác; database tự giữ luật này (V132). Tướng đã sửa được tại chỗ từ trước (ADR-016).
 - **Vị trí trong cửa hàng** (20/12/2026): dòng trang bị có `subject.shopPositions` lấy ở bản mới nhất cùng patch. Mục "Món
   mới" ghi nhóm, cột và hàng của từng món; dưới đó là sơ đồ các nhóm có món mới. Sơ đồ dựng từ cửa hàng hiện hành: bỏ món
   bị gỡ, đặt món mới và món đổi chỗ vào đúng hàng đã ghi, các món còn lại giữ thứ tự và lấp phần trống. Vì vậy chỉ cần ghi

@@ -1,5 +1,6 @@
 package com.wikiaov.patch.internal.authoring.persistence;
 
+import com.wikiaov.patch.PatchVariantReference;
 import com.wikiaov.patch.PatchVariantTitle;
 import com.wikiaov.patch.internal.authoring.persistence.entity.PatchVariant;
 import com.wikiaov.patch.internal.domain.PatchVariantStatus;
@@ -13,7 +14,13 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 public interface PatchVariantRepository extends JpaRepository<PatchVariant, UUID> {
-    List<PatchVariant> findByRulesetId(UUID rulesetId);
+    /** The variants of a ruleset where readers place them at {@code at}: {@link PatchVariant#readingOrdinal}. */
+    @Query("select new com.wikiaov.patch.PatchVariantReference(v.id,v.patchId,v.rulesetId,v.seasonId,"
+            + "case when v.testOpenedOn is not null and (v.outAt is null or v.outAt>:at) then v.rulesetOrdinal+"
+            + PatchVariant.NOT_OUT + "L else v.rulesetOrdinal end,"
+            + "v.status=com.wikiaov.patch.internal.domain.PatchVariantStatus.PUBLISHED) "
+            + "from PatchVariant v where v.rulesetId=:rulesetId")
+    List<PatchVariantReference> referencesByRuleset(UUID rulesetId, Instant at);
 
     @Query("select p.code from PatchVariant v join GamePatch p on p.id=v.patchId where v.id=:variantId")
     Optional<String> patchCode(UUID variantId);
