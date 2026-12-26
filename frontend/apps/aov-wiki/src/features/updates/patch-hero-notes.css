@@ -184,6 +184,16 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* The epithet of a hero the patch brings in, beside its name. */
+.wiki-patch-hero-title {
+  font: var(--wiki-type-meta);
+  overflow: hidden;
+  margin-left: 6px;
+  color: var(--aov-text-soft);
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
+  white-space: nowrap;
+}
 .wiki-patch-hero-meta {
   font: var(--wiki-type-meta);
   display: flex;

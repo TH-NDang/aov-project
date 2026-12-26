@@ -33,6 +33,27 @@ export function armoryGroups<T extends Pick<PlacedEntry, "category">>(entries: r
     .map(([category, grouped]) => ({ category, entries: grouped }))
 }
 
+/** The tiers entries are told apart by, highest first; none when they are all of one, as naming it would say nothing. */
+export function armoryTiers(entries: readonly { tier?: number | null }[]) {
+  const tiers = [...new Set(entries.map((entry) => entry.tier ?? 0))].sort((a, b) => b - a)
+  return tiers.length > 1 ? tiers : []
+}
+
+/**
+ * The tiers a group holds, each with its row in a table of all `tiers`, whose first row is the group's name, and the row
+ * of what comes `next` in the group, its foot after the last. `late` marks a group that starts below the highest tier.
+ */
+export function tierRows<T extends { tier?: number | null }>(entries: readonly T[], tiers: readonly number[]) {
+  const held = tiers
+    .map((tier, index) => ({ tier, row: index + 2, entries: entries.filter((entry) => (entry.tier ?? 0) === tier) }))
+    .filter((level) => level.entries.length > 0)
+  return held.map((level, index) => ({
+    ...level,
+    next: held[index + 1]?.row ?? tiers.length + 2,
+    late: index === 0 && level.row > 2,
+  }))
+}
+
 /**
  * The kinds of change in rows, in their order: one that needs the whole width alone, the others two by two. What was
  * strengthened and what was weakened always share a row, so the two read against each other.

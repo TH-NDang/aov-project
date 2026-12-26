@@ -1,7 +1,8 @@
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { changeKindLabel } from "@aov/ui/lib/change-kinds"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
-import { useState, type CSSProperties, type ReactNode } from "react"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { Fragment, useState, type CSSProperties, type ReactNode } from "react"
 import { Link } from "react-router"
 import { ChangeKindMark } from "../../components/change-tag"
 import { WikiImage } from "../../components/wiki-image"
@@ -9,8 +10,15 @@ import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { itemChangeLines, type ItemChangeLine } from "../../lib/item-change-lines"
 import { changeShortWord } from "../../lib/change-short-word"
 import type { EntryContents } from "../../lib/entry-contents"
-import { armoryGroups, armoryKinds, keepsArmoryEntry, zoneRows, type ArmoryFilter } from "../../lib/patch-armory"
-import { inRuns } from "../../lib/patch-order"
+import {
+  armoryGroups,
+  armoryKinds,
+  armoryTiers,
+  keepsArmoryEntry,
+  tierRows,
+  zoneRows,
+  type ArmoryFilter,
+} from "../../lib/patch-armory"
 import type { PatchEntryPart, PatchPlace } from "../../lib/patch-address"
 import type { ShopPlace } from "../../lib/patch-shop"
 import { shopRole } from "../../lib/shop-roles"
@@ -24,6 +32,7 @@ import { PatchShopMap, type ShopMapGroup } from "./patch-shop-map"
 import { usePatchPlaces, useShownWhenNamed } from "./use-patch-place"
 import type { ArmoryGroup } from "./use-armory-groups"
 import { TierMark } from "./tier-mark"
+import { TierStrip } from "./tier-strip"
 import { useTierName } from "./use-tier-name"
 import "./patch-armory.css"
 
@@ -55,6 +64,8 @@ const FEW = 4
 const MINUS = "−"
 /** A kind of change that covers more entries than this takes the whole width; those with fewer share it. */
 const SHARES_WIDTH = 8
+/** Of two groups side by side, one with this many entries in a tier takes twice the width of the other. */
+const BROAD = 3
 
 type ChipLine = Extract<ItemChangeLine, { kind: "stat" | "gain" | "loss" }>
 type WordLine = Exclude<ItemChangeLine, ChipLine>
@@ -154,27 +165,40 @@ function Line({ line }: { line: WordLine }) {
   return <p>{line.text}</p>
 }
 
-/** A changed entry: its picture and name, its stats as chips, then its passives, notes and recipe. */
-function ArmoryCard({ entry, as: Title }: { entry: ArmoryEntry; as: "h4" | "h5" }) {
+interface CardProps {
+  entry: ArmoryEntry
+  as: "h4" | "h5"
+  /** Shown a second time, in a drawer: the place on the page and its link belong to the first. */
+  copy?: boolean
+}
+
+/** What makes a card a place on the page: its id, and the brighter edge of the one a link names. */
+function usePlaceProps({ entry, copy }: Pick<CardProps, "entry" | "copy">) {
   const { named } = usePatchPlaces()
+  if (copy) return {}
+  return {
+    id: entry.id,
+    tabIndex: -1,
+    "data-place-host": "",
+    "data-named": named?.id === entry.id || undefined,
+  }
+}
+
+/** A changed entry: its picture and name, its stats as chips, then its passives, notes and recipe. */
+function ArmoryCard({ entry, as: Title, copy }: CardProps) {
+  const place = usePlaceProps({ entry, copy })
   const { chips, words } = noteLines(entry)
   // The recipe closes the card, after the passives and the notes.
   const ordered = [...words.filter((line) => line.kind !== "recipe"), ...words.filter((line) => line.kind === "recipe")]
   return (
-    <article
-      className="wiki-armory-card"
-      id={entry.id}
-      tabIndex={-1}
-      data-place-host=""
-      data-named={named?.id === entry.id || undefined}
-    >
+    <article className="wiki-armory-card" {...place}>
       <Art entry={entry} />
       <div className="wiki-armory-card-body" lang={entry.row.actualLocale ?? undefined}>
         <div className="wiki-armory-card-name">
           <Title className="wiki-armory-card-title">
             <Name entry={entry} />
           </Title>
-          <PlaceShareLink place={entry.spot} name={entry.name} />
+          {!copy && <PlaceShareLink place={entry.spot} name={entry.name} />}
         </div>
         <Chips lines={chips} />
         {ordered.map((line, index) => (
@@ -314,18 +338,12 @@ function LargeCard({ entry, group }: { entry: ArmoryEntry; group?: string }) {
  * A new entry as a card with cut corners, read as the shop of the game shows it: its picture, name and price on top, then
  * all it gives, and what it is built from at the foot. Until its contents are known, its note stands there.
  */
-function NewCard({ entry, as: Title }: { entry: ArmoryEntry; as: "h4" | "h5" }) {
-  const { named } = usePatchPlaces()
+function NewCard({ entry, as: Title, copy }: CardProps) {
+  const place = usePlaceProps({ entry, copy })
   const { chips, words } = noteLines(entry)
   const { gives } = entry
   return (
-    <article
-      className="wiki-armory-new"
-      id={entry.id}
-      tabIndex={-1}
-      data-place-host=""
-      data-named={named?.id === entry.id || undefined}
-    >
+    <article className="wiki-armory-new" {...place}>
       <header>
         <Art entry={entry} />
         <div>
@@ -334,9 +352,11 @@ function NewCard({ entry, as: Title }: { entry: ArmoryEntry; as: "h4" | "h5" }) 
           </Title>
           <Facts entry={entry} />
         </div>
-        <span className="wiki-armory-new-link">
-          <PlaceShareLink place={entry.spot} name={entry.name} />
-        </span>
+        {!copy && (
+          <span className="wiki-armory-new-link">
+            <PlaceShareLink place={entry.spot} name={entry.name} />
+          </span>
+        )}
       </header>
       {gives && <Contents gives={gives} />}
       <Chips lines={chips} />
@@ -372,60 +392,82 @@ function RemovedTiles({ entries }: { entries: readonly ArmoryEntry[] }) {
   )
 }
 
-/** What a patch did in one way, group by group under their rails, each tier of a group beside its numeral. */
+/**
+ * What a patch did in one way, group by group under their names. The tiers of a part share their rows: a tier starts at
+ * the same height in every group side by side, and its line runs down to the group's next one, so a group reads from
+ * its highest tier to its lowest while a row reads across the groups. On a phone the groups stand one under another,
+ * and the items below the highest tier slide sideways.
+ */
 function GroupedCards({
   card: Card,
   columns = false,
   part,
   entries,
   groups,
-  tiered,
+  tiers,
 }: {
   /** The card of an entry. */
-  card: typeof ArmoryCard
+  card: (props: CardProps) => ReactNode
   /** Whether each group is a column of its own, for cards that hold much. */
   columns?: boolean
   part: PatchEntryPart
   entries: readonly ArmoryEntry[]
   groups: readonly ArmoryGroup[]
-  /** Whether the entries of the part are told apart by tier. */
-  tiered: boolean
+  /** The tiers the entries of the part are told apart by, highest first; none where they are all of one. */
+  tiers: readonly number[]
 }) {
   const text = useWikiText()
   const nameOf = useTierName()
-  const cards = (held: readonly ArmoryEntry[]) => (
-    <div className="wiki-armory-grid">
-      {held.map((entry) => (
-        <Card key={entry.id} entry={entry} as={groups.length ? "h5" : "h4"} />
-      ))}
-    </div>
+  const compact = usePageLayout() === "compact"
+  const cards = (held: readonly ArmoryEntry[], copy = false) =>
+    held.map((entry) => <Card key={entry.id} entry={entry} as={groups.length ? "h5" : "h4"} copy={copy} />)
+  if (!groups.length) return <div className="wiki-armory-grid">{cards(entries)}</div>
+  const tiered = tiers.length > 0
+  const standing = armoryGroups(
+    entries,
+    groups.map((group) => group.code),
   )
-  if (!groups.length) return cards(entries)
   return (
-    <div className="wiki-armory-groups" data-columns={columns || undefined}>
-      {armoryGroups(
-        entries,
-        groups.map((group) => group.code),
-      ).map(({ category, entries: held }) => {
+    <div
+      className="wiki-armory-groups"
+      data-columns={(columns && !tiered) || undefined}
+      data-tiered={tiered || undefined}
+      data-pairs={(standing.length === 4 && entries.length <= SHARES_WIDTH) || undefined}
+      style={{ "--rows": tiers.length + 1 } as CSSProperties}
+    >
+      {standing.map(({ category, entries: held }) => {
         const group = groups.find(({ code }) => code === category)
-        const levels = tiered ? inRuns(held, (entry) => entry.tier ?? 0) : []
-        const across = Math.max(...(tiered ? levels.map(({ entries: level }) => level.length) : [held.length]))
+        const name = group?.name ?? text("Khác", "Other")
+        const levels = tierRows(held, tiers)
+        const across = Math.max(...(tiered ? levels : [{ entries: held }]).map((level) => level.entries.length))
         return (
-          <div key={category ?? "other"} className="wiki-armory-group" style={{ "--across": across } as CSSProperties}>
+          <div
+            key={category ?? "other"}
+            className="wiki-armory-group"
+            data-broad={(standing.length === 2 && across >= BROAD) || undefined}
+            style={{ "--across": across } as CSSProperties}
+          >
             <GroupRail
               as="h4"
               mark={group && <ArmoryGroupMark part={part} group={group} />}
-              name={group?.name ?? text("Khác", "Other")}
+              name={name}
               count={held.length}
             />
-            {tiered
-              ? levels.map(({ part: tier = 0, entries: level }) => (
-                  <div key={tier} className="wiki-armory-level" role="group" aria-label={nameOf(tier)}>
-                    <TierMark tier={tier} />
-                    {cards(level)}
-                  </div>
-                ))
-              : cards(held)}
+            {!tiered && <div className="wiki-armory-grid">{cards(held)}</div>}
+            {levels.map(({ tier, entries: level, row, next, late }) => (
+              <Fragment key={tier}>
+                {late && <span className="wiki-armory-run" data-lead="" style={{ gridRow: `2 / ${row}` }} />}
+                <div className="wiki-armory-level" role="group" aria-label={nameOf(tier)} style={{ gridRow: row }}>
+                  <TierMark tier={tier} />
+                  {compact && part === "item" && tier < tiers[0]! && level.length > 1 ? (
+                    <TierStrip group={name} tier={tier} count={level.length} cards={(copy) => cards(level, copy)} />
+                  ) : (
+                    <div className="wiki-armory-grid">{cards(level)}</div>
+                  )}
+                </div>
+                {next > row + 1 && <span className="wiki-armory-run" style={{ gridRow: `${row + 1} / ${next}` }} />}
+              </Fragment>
+            ))}
           </div>
         )
       })}
@@ -466,10 +508,15 @@ export function PatchArmory({
 
   const kinds = armoryKinds(entries)
   const parts = groups.length > 0 ? armoryGroups(entries, order) : []
-  // Where every changed entry is of one tier, naming it would say nothing.
-  const tiered = new Set(entries.map((entry) => entry.tier)).size > 1
+  const tiers = armoryTiers(entries)
   const zones = armoryKinds(entries.filter((entry) => keepsArmoryEntry(filter, entry, order)))
-  const rows = zoneRows(zones, ({ kind, entries: held }) => held.length > SHARES_WIDTH || !!map(kind))
+  // Groups whose tiers read across them need room to stand side by side.
+  const across = (held: readonly ArmoryEntry[]) =>
+    tiers.length > 0 && entries.length > FEW && armoryGroups(held, order).length > 1
+  const rows = zoneRows(
+    zones,
+    ({ kind, entries: held }) => held.length > SHARES_WIDTH || (kind !== "REMOVED" && across(held)) || !!map(kind),
+  )
   const contents = (kind: string, held: readonly ArmoryEntry[]) => {
     if (entries.length <= FEW)
       return (
@@ -480,7 +527,7 @@ export function PatchArmory({
         </div>
       )
     if (kind === "REMOVED") return <RemovedTiles entries={held} />
-    const shared = { part, entries: held, groups, tiered }
+    const shared = { part, entries: held, groups, tiers }
     return kind === "ADDED" ? (
       <GroupedCards card={NewCard} columns {...shared} />
     ) : (

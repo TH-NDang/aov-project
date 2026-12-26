@@ -12,9 +12,12 @@ import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { HeroDetail } from "../../lib/hero-api"
 import { HERO_ROLES, localizedHeroOptions, type HeroRole } from "../../lib/hero-classifications"
+import { toldByKit } from "../../lib/new-hero-kit"
 import type { PatchPlace } from "../../lib/patch-address"
 import { pathAtVersion } from "../../lib/test-build"
 import type { PatchChangeRow } from "../../lib/updates-api"
+import type { HeroChangeItem } from "../../lib/wiki-change-format"
+import { NewHero } from "./new-hero"
 import { PatchKind, PatchKindChoice } from "./patch-kind"
 import { PlaceLink, PlaceShareLink } from "./patch-place-link"
 import { PatchPanel } from "./patch-panel"
@@ -85,7 +88,12 @@ function HeroNotes({
   const { named } = usePatchPlaces()
   const { row, hero, name, kind } = entry
   const variant = scope.options?.patches.find((patch) => patch.id === variantId)
-  const count = row.changes?.length ?? 0
+  // A hero or form the patch brings in shows its whole kit, so notes that only retell its skills are left out.
+  const kit = (entry.launch && hero?.content.skills?.skills) || []
+  const introduced = kit.length > 0
+  const noted: readonly HeroChangeItem[] = row.changes ?? []
+  const changes = noted.filter((change) => !introduced || !toldByKit(change, kit))
+  const count = changes.length
   const page = entry.page
   // The abilities are read as this update left them; a page of a patch on test already opens at that patch.
   const abilities = (key: string) => {
@@ -125,6 +133,9 @@ function HeroNotes({
         <div>
           <div className="wiki-patch-hero-name">
             <h4 id={nameId}>{page ? <Link to={page}>{name}</Link> : name}</h4>
+            {introduced && hero?.content.profile?.title && (
+              <span className="wiki-patch-hero-title">{hero.content.profile.title}</span>
+            )}
             <PlaceShareLink place={entry.spot} name={name} />
           </div>
           <p className="wiki-patch-hero-meta">
@@ -136,7 +147,9 @@ function HeroNotes({
                 <ChangeKind kind={kind} />
               </>
             )}
-            {count > 0 && <span>{text(`${count} thay đổi`, count === 1 ? "1 change" : `${count} changes`)}</span>}
+            {count > 0 && !introduced && (
+              <span>{text(`${count} thay đổi`, count === 1 ? "1 change" : `${count} changes`)}</span>
+            )}
             <HeroPatchVideoButton variantId={variantId} heroId={row.heroId ?? hero?.id} />
           </p>
         </div>
@@ -155,7 +168,7 @@ function HeroNotes({
         {count > 0 && (
           <ChangeDisclosure count={count} open={open} onToggle={onToggle} onLongChange={onLongChange}>
             <ChangeList
-              changes={row.changes ?? []}
+              changes={changes}
               hero={hero}
               overallKind={kind}
               kindMark={(change) => <ChangeTag kind={change} />}
@@ -172,6 +185,7 @@ function HeroNotes({
             />
           </ChangeDisclosure>
         )}
+        {introduced && hero && <NewHero hero={hero} pathOf={page ? abilities : undefined} />}
       </div>
     </article>
   )

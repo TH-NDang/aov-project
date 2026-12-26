@@ -564,10 +564,15 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   màn hình.
 - Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ (`PatchArmory`, `patch-armory.tsx`) chia theo loại thay đổi trước (chủ dự án,
   26/12/2026): mỗi loại một vùng nền riêng với tên loại cỡ lớn ở đầu, theo thứ tự Mới, Làm lại, Tăng, Giảm, Cân bằng, Đã
-  gỡ. Vùng có tới tám mục đứng hai vùng một hàng, Tăng luôn cạnh Giảm; vùng nhiều hơn, hoặc vùng Mới của trang bị kèm sơ
-  đồ cửa hàng, lấy cả bề ngang (`zoneRows` trong `src/lib/patch-armory.ts`). Trong vùng, các mục chia theo nhóm (nhóm cửa
+  gỡ. Vùng có tới tám mục đứng hai vùng một hàng, Tăng luôn cạnh Giảm; vùng nhiều hơn, vùng có từ hai nhóm chia theo cấp,
+  hoặc vùng Mới của trang bị kèm sơ đồ cửa hàng, lấy cả bề ngang (`zoneRows` trong `src/lib/patch-armory.ts`). Trong vùng, các mục chia theo nhóm (nhóm cửa
   hàng từ `GET /item-categories`, hệ phù hiệu, màu ngọc; không rõ nhóm ở "Khác"), rồi mỗi cấp một đợt với số La Mã ở lề,
-  cấp cao trước. Vùng rộng xếp hai hệ phù hiệu cạnh nhau và ba màu ngọc thành ba cột. Mục mới hiện luôn nội
+  cấp cao trước. Các nhóm đứng cạnh nhau, mỗi nhóm một cột, và cân theo cấp (chủ dự án, 26/12/2026): cấp III, II, I của
+  mọi nhóm bắt đầu ở cùng độ cao (`tierRows`, hàng chung bằng `subgrid`), còn đường kẻ cạnh số La Mã vẫn chạy xuống
+  trong từng nhóm, qua cả cấp mà nhóm không có. Nhóm bắt đầu dưới cấp cao nhất có nét đứt dẫn từ tên nhóm xuống. Bốn
+  nhóm ngắn xếp hai cột. Ba màu ngọc thành ba cột. Trên compact các nhóm xếp chồng; trang bị dưới cấp cao nhất, khi có từ
+  hai món, nằm một hàng kéo ngang (`TierStrip`) với nút "Xem dọc" mở bảng trượt liệt kê đúng các món đó theo chiều dọc;
+  link tới một món trong hàng thì hàng tự kéo tới món đó. Mục mới hiện luôn nội
   dung (chủ dự án, 26/12/2026) trong thẻ góc vát, mỗi nhóm một cột như cửa hàng trong game: ảnh, tên, giá và chỗ bán,
   chỉ số, nội tại hay hiệu ứng, rồi các món ghép thành (`src/lib/entry-contents.ts`). Mục mới của bản đang thử nghiệm đọc
   từ danh mục kho tại chính bản đó; chưa có nội dung thì thẻ hiện ghi chú của thay đổi. Mục bị gỡ là ô nét đứt gạch tên. Bản chỉ đổi tối đa bốn mục của phần đó thì mỗi
@@ -576,6 +581,12 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   Hồi chiêu ngược chiều), "Thêm/Bỏ N Nhãn" thành chip "+N"/"−N", nội tại thêm/bỏ/đổi ghi tên, "Công thức" xuống cuối
   thẻ; câu khác giữ nguyên. Phần có từ tám mục có hàng chip lọc: Tất cả, từng loại thay đổi, rồi từng nhóm. Ảnh lấy từ danh mục
   kho đúng phiên bản của bản cập nhật (`warehouseCatalogQuery` không lưu vào trình duyệt); mục chưa có ảnh hiện "?".
+- Tướng hoặc dạng tướng mới ra mắt hiện luôn bộ kỹ năng trong thẻ của mình (`NewHero`, `new-hero.tsx`; chủ dự án,
+  26/12/2026): biệt danh cạnh tên, vai trò, vị trí, bốn điểm đánh giá, lối chơi, rồi từng chiêu đi xuống theo một đường
+  kẻ với ảnh, tên, hồi chiêu từ cấp đầu tới cấp cuối và công dụng. Bộ kỹ năng không gấp lại. Tướng hai dạng trên wide có
+  hai cột hai bên đường kẻ, cùng một chiêu nằm ngang hàng; trên compact có nút đổi dạng. Chữ công dụng bỏ màu của game
+  cho đỡ rối, số liệu in đậm. Kỹ năng đọc đúng tại bản đó (`src/lib/new-hero-kit.ts`); ghi chú chỉ kể lại một chiêu thì
+  bỏ, vì bộ kỹ năng đã nói đủ, còn ghi chú khác (giá, ngày bán) vẫn hiện.
 - Thay đổi của tướng dùng chung `ChangeList` (`src/components/change-list.tsx`) cho trang này và trang tướng. Mỗi
   tướng có đánh giá tổng thể (hoặc nhãn suy ra khi chưa đánh giá), số thay đổi và tóm tắt; các thay đổi gom theo từng kỹ
   năng, có ảnh và tên kỹ năng khi tướng đã có hồ sơ công khai. Mỗi thay đổi mang thẻ loại riêng của nó (dấu và chữ ngắn như Buff, Nerf, Tweak, Fix), kể cả khi trùng loại của cả tướng. Giá trị ngắn hiện thành "cũ → mới" trên một dòng, giá trị dài xếp hai dòng Trước/Sau. Giá trị đổi theo cấp chiêu

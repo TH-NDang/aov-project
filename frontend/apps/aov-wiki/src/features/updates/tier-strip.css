@@ -1,0 +1,47 @@
+/*
+ * The items of a lower tier on a phone, in a row that slides sideways to the edge of its zone. The next card always
+ * shows a part of itself, which says that there is more.
+ */
+.wiki-tier-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.wiki-tier-strip > p {
+  font: var(--wiki-type-meta);
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--aov-muted);
+}
+.wiki-tier-strip > p > button {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  margin-block: -10px;
+  color: var(--aov-text);
+}
+.wiki-tier-strip > p > button > svg {
+  color: var(--aov-muted);
+}
+.wiki-tier-strip-row {
+  position: relative;
+  display: grid;
+  grid-auto-columns: min(272px, 88%);
+  grid-auto-flow: column;
+  gap: 8px;
+  margin-right: calc(var(--zone-side) * -1);
+  padding-right: var(--zone-side);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.wiki-tier-strip-row[data-touched] {
+  scroll-snap-type: x proximity;
+}
+.wiki-tier-strip-row > * {
+  scroll-snap-align: start;
+}

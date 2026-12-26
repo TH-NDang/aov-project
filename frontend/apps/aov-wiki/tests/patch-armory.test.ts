@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { armoryKind, armoryKinds, keepsArmoryEntry, zoneRows } from "../src/lib/patch-armory.ts"
+import { armoryKind, armoryKinds, armoryTiers, keepsArmoryEntry, tierRows, zoneRows } from "../src/lib/patch-armory.ts"
 
 const ORDER = ["cong", "phep", "thu"]
 const entries = [
@@ -57,4 +57,28 @@ test("small zones stand two by two, the buffs always beside the nerfs, and a lar
     ["REMOVED"],
   ])
   assert.deepEqual(rows(["REWORK", 1], ["BUFF", 3], ["NERF", 12]), [["REWORK", "BUFF"], ["NERF"]])
+})
+
+test("tiers run from high to low, and are not named where every entry is of one", () => {
+  assert.deepEqual(armoryTiers([{ tier: 1 }, { tier: 3 }, { tier: 1 }, { tier: null }]), [3, 1, 0])
+  assert.deepEqual(armoryTiers([{ tier: 2 }, { tier: 2 }]), [])
+})
+
+test("a tier stands on one row in every group, and a group knows what it leaves out", () => {
+  const rows = (...tiers: number[]) =>
+    tierRows(
+      tiers.map((tier) => ({ tier })),
+      [3, 2, 1],
+    ).map(({ tier, row, next, late, entries: held }) => [tier, held.length, row, next, late])
+  assert.deepEqual(rows(3, 3, 2, 1), [
+    [3, 2, 2, 3, false],
+    [2, 1, 3, 4, false],
+    [1, 1, 4, 5, false],
+  ])
+  // Nothing of the second tier: the first one's line runs on to the third.
+  assert.deepEqual(rows(3, 1), [
+    [3, 1, 2, 4, false],
+    [1, 1, 4, 5, false],
+  ])
+  assert.deepEqual(rows(1), [[1, 1, 4, 5, true]])
 })

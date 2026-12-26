@@ -107,8 +107,9 @@ export function useNamedPlace(shared: SharedPatch, ready: boolean) {
       return window.scrollY > top ? holdPlace(() => topOf(element)) : undefined
     }
     if (stepped) element.focus({ preventScroll: true })
+    // Looked for again each time: an entry is drawn anew under its tier once the shop says which one that is.
     // Instant on purpose: an animated scroll stops partway when pictures load in the sections it passes.
-    return holdPlace(() => topOf(element), SETTLE_MS)
+    return holdPlace(() => topOf(document.getElementById(id) ?? element), SETTLE_MS)
   })
   useEffect(() => {
     if (!starts) return

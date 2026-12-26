@@ -45,8 +45,11 @@
   font-variant-numeric: tabular-nums;
 }
 /* ---------- The zones: a large one takes the whole width, small ones share it ---------- */
-.wiki-armory-zones {
+.wiki-armory-zones,
+.wiki-armory-stack {
   --card-ground: color-mix(in srgb, var(--aov-text) 4.5%, transparent);
+}
+.wiki-armory-zones {
   --zone-gap: 16px;
   --zone-side: 18px;
   display: grid;
@@ -87,15 +90,60 @@
   grid-template-columns: 16px minmax(0, 1fr);
   gap: 10px;
 }
-@container armory-zone (min-width: 820px) {
-  /* The branches of the enchantments two by two, the colours of the arcana side by side as on their page. */
-  :is([data-part="enchantment"], [data-part="arcana"]) .wiki-armory-groups:not([data-columns]) {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-    gap: 24px;
+/*
+ * Groups whose entries are of several tiers stand side by side on shared rows: their names, then a row for each tier,
+ * so a tier starts at one height in all of them. The room between rows belongs to the levels, so a tier that none of
+ * the groups in line holds takes none.
+ */
+.wiki-armory-groups[data-tiered] {
+  --foot: 24px;
+  --column: 290px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column)), 1fr));
+  gap: 0 20px;
+  margin-bottom: calc(var(--foot) * -1);
+}
+/* Four short groups stand two by two rather than leave the last one alone. */
+.wiki-armory-groups[data-pairs] {
+  --column: 400px;
+}
+[data-tiered] > .wiki-armory-group {
+  max-width: none;
+  align-content: stretch;
+  grid-row: span var(--rows);
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  padding-bottom: var(--foot);
+}
+[data-tiered] .wiki-armory-level {
+  align-items: stretch;
+  padding-top: 10px;
+}
+[data-tiered] .wiki-armory-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  align-content: start;
+}
+/* A tier a group has nothing of: its line runs on past it, dashed until the first one it holds. */
+.wiki-armory-run {
+  width: 1px;
+  margin: -2px 0 0 7.5px;
+  background: var(--aov-line-strong);
+}
+.wiki-armory-run[data-lead] {
+  margin-top: 10px;
+  background: repeating-linear-gradient(180deg, var(--aov-line-strong) 0 4px, transparent 4px 9px);
+}
+@container armory-zone (min-width: 620px) {
+  [data-tiered] > .wiki-armory-group[data-broad]:not(:only-child) {
+    grid-column: span 2;
   }
+}
+@container armory-zone (min-width: 820px) {
+  /* The colours of the arcana side by side as on their page. */
   [data-part="arcana"] .wiki-armory-groups:not([data-columns]) {
+    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
   }
 }
 /* New entries stand in a column for each group, as the shop of the game keeps them. */
@@ -280,6 +328,11 @@
 .wiki-armory-removed s {
   text-decoration-color: color-mix(in srgb, var(--aov-muted) 80%, transparent);
 }
+/* The entries of a tier one under another in their drawer. */
+.wiki-armory-stack {
+  display: grid;
+  gap: 10px;
+}
 /* Changed entries: cards on the zone's ground. */
 .wiki-armory-grid {
   display: grid;
@@ -458,6 +511,9 @@
   .wiki-armory-level {
     grid-template-columns: 14px minmax(0, 1fr);
     gap: 8px;
+  }
+  .wiki-armory-run {
+    display: none;
   }
   .wiki-armory-large {
     grid-template-columns: 72px minmax(0, 1fr);
