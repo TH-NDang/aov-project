@@ -5,6 +5,7 @@ import type { Draw } from "@aov/ui/lib/map-draw"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
 import { labelsOf, minuteName, PATROL_BOSS } from "./map-layer-model"
+import { MapHints } from "./map-hints"
 import { ObjectIcon } from "./map-marker"
 import { linesOf, runsOf, type MomentLine } from "./map-prose"
 import { MapSaid } from "./map-said"
@@ -115,15 +116,7 @@ export function MomentSaid({
   onMore: (more: boolean) => void
 }) {
   const text = useWikiText()
-  if (!moment)
-    return (
-      <MapSaid>
-        {text(
-          "Bấm một mốc giờ để xem lúc đó có gì. Bấm trụ hoặc lính trên bản đồ để phá trụ, hạ lính.",
-          "Press a time to see what comes then. Press a tower or a minion on the map to take it down.",
-        )}
-      </MapSaid>
-    )
+  if (!moment) return <MapHints />
   const name = more ? text("Thu gọn", "Show less") : text("Xem thêm", "Show more")
   return (
     <MapSaid

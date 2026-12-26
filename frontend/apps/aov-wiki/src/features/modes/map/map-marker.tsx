@@ -53,6 +53,7 @@ export function MapMarker({
   marker,
   face,
   title,
+  hint,
   images,
   dim,
   lit,
@@ -66,6 +67,8 @@ export function MapMarker({
   /** What stands there, or null for one of several at random. */
   face: MapObject | null
   title: string
+  /** What a press does, where that is more than opening its card. */
+  hint?: string | null
   images: Record<string, ModeImage>
   dim?: boolean
   /** A list entry under the pointer names it. */
@@ -87,7 +90,7 @@ export function MapMarker({
   const from = waits ? text(...momentName(later)).toLowerCase() : null
   return (
     // A big monster's name is already written beside it.
-    <WikiTip title={title} line={[place, from].filter(Boolean).join(", ")} disabled={big && !waits}>
+    <WikiTip title={title} line={[place, from].filter(Boolean).join(", ")} hint={hint} disabled={big && !waits}>
       <button
         type="button"
         className="wiki-map-marker"

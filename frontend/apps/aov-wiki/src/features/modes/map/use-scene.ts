@@ -53,15 +53,15 @@ function notesOf(
 ): PlacedCallout[] {
   const [deepest, ...rest] = meets
   if (!deepest) return []
-  const ring = ({ x, y }: MapPoint, label = ""): PlacedCallout => ({ ref: null, x, y, label })
+  const ring = ({ x, y }: MapPoint, label = ""): PlacedCallout => ({ ref: null, x, y, label, fight: true })
   if (!ahead) {
     const covered = guards([lane], fallen).some(({ covers: [from, to] }) => deepest.at >= from && deepest.at <= to)
     return [
       ring(
         deepest,
         covered
-          ? text("Gặp nhau trong tầm trụ", "They meet in tower range")
-          : text("Gặp nhau ngoài tầm trụ", "They meet out of tower range"),
+          ? text("Gặp trong tầm trụ", "They meet in tower range")
+          : text("Gặp ngoài tầm trụ", "They meet out of tower range"),
       ),
     ]
   }
@@ -70,7 +70,14 @@ function notesOf(
   if (!guard) return [ring(deepest)]
   const others = rest.map((place) => ring(place))
   // What they come up to has its reach drawn round it, so nothing rings it.
-  const at = (label: string): PlacedCallout => ({ ref: guard.ref, plain: true, x: guard.x, y: guard.y, label })
+  const at = (label: string): PlacedCallout => ({
+    ref: guard.ref,
+    plain: true,
+    x: guard.x,
+    y: guard.y,
+    label,
+    fight: true,
+  })
   const apart = Math.abs(guard.at - deepest.at) > guard.reach
   if (guard.object.glyph !== "TOWER")
     return [

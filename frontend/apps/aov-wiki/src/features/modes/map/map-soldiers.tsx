@@ -12,34 +12,22 @@ import type { Battle, PlayedBattle } from "./use-battle"
 import "./map-soldiers.css"
 
 type Named = readonly [string, string]
-/** What is said of killing the soldiers of a side, and which side does it. */
-const KILLED: Record<Side, { by: Side; now: Named; always: Named }> = {
+/** What is said of killing the soldiers of a side: its name, and what comes of it. */
+const KILLED: Record<Side, { now: Named; then: Named }> = {
   BLUE: {
-    by: "RED",
     now: ["Hạ lính xanh", "Kill the blue minions"],
-    always: ["Hạ luôn các đợt lính xanh sau", "Kill the next blue waves too"],
+    then: [
+      "Hạ cả nhóm lính xanh đi cùng, lính đỏ sẽ tiến lên.",
+      "Kills the blue minions around it, so the red ones walk on.",
+    ],
   },
   RED: {
-    by: "BLUE",
     now: ["Hạ lính đỏ", "Kill the red minions"],
-    always: ["Hạ luôn các đợt lính đỏ sau", "Kill the next red waves too"],
+    then: [
+      "Hạ cả nhóm lính đỏ đi cùng, lính xanh sẽ tiến lên.",
+      "Kills the red minions around it, so the blue ones walk on.",
+    ],
   },
-}
-
-/** Says that the soldiers are still on trial, until the owner of the site finds them right. */
-export function BetaMark() {
-  const text = useWikiText()
-  return (
-    <WikiTip
-      title={text("Tính năng thử nghiệm", "Experimental feature")}
-      line={text(
-        "Cách lính đi và giao nhau còn sai sót so với trong trận.",
-        "How the minions walk and fight still differs from a real match.",
-      )}
-    >
-      <small className="wiki-map-beta">Beta</small>
-    </WikiTip>
-  )
 }
 
 interface Pressed {
@@ -79,32 +67,19 @@ export function KillButton({ soldier, battle }: Pressed) {
   )
 }
 
-/** Has every wave to come killed too, so the soldiers of the other side walk on into the towers. */
-export function KillAlways({ soldier: { side }, lane: { lane }, battle }: Pressed) {
+/** What the sword does, for a reader who has not tried it. */
+export function KillNote({ side }: { side: Side }) {
   const text = useWikiText()
-  const { by, always } = KILLED[side]
-  return (
-    <div className="wiki-map-always">
-      <label>
-        <input
-          type="checkbox"
-          checked={battle.clearers.get(lane.code) === by}
-          onChange={(event) => battle.clear(lane.code, event.target.checked ? side : null)}
-        />
-        {text(...always)}
-      </label>
-      <BetaMark />
-    </div>
-  )
+  return <p className="wiki-map-kill-note">{text(...KILLED[side].then)}</p>
 }
 
 /** A sword in the middle of its blow. */
-function SwordMark() {
+export function SwordMark({ size = 18 }: { size?: number }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      width="18"
-      height="18"
+      width={size}
+      height={size}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.7"
@@ -122,7 +97,7 @@ function SwordMark() {
 export function BattleSaid({
   content,
   images,
-  battle: { lanes, fallen, clearers, kills, reset },
+  battle: { lanes, fallen, kills, reset },
   seconds,
 }: {
   content: MapContent
@@ -131,25 +106,15 @@ export function BattleSaid({
   seconds: number
 }) {
   const text = useWikiText()
-  const deaths = SIDES.flatMap((side) => {
-    const { by } = KILLED[side]
-    const among = (dies: (code: string) => boolean) =>
-      lanes.flatMap(({ lane }) => (dies(lane.code) ? laneShort(lane.name) : [])).join(", ")
-    const always = among((code) => clearers.get(code) === by)
-    const once = among(
-      (code) => clearers.get(code) !== by && kills.some((kill) => kill.lane === code && kill.side === side),
-    )
-    const blue = side === "BLUE"
-    return [
-      once &&
-        (blue
-          ? text(`Đã hạ lính xanh: ${once}.`, `Blue minions killed: ${once}.`)
-          : text(`Đã hạ lính đỏ: ${once}.`, `Red minions killed: ${once}.`)),
-      always &&
-        (blue
-          ? text(`Hạ mọi đợt lính xanh: ${always}.`, `Every blue wave killed: ${always}.`)
-          : text(`Hạ mọi đợt lính đỏ: ${always}.`, `Every red wave killed: ${always}.`)),
-    ]
+  const deaths = SIDES.map((side) => {
+    const where = lanes
+      .filter(({ lane }) => kills.some((kill) => kill.lane === lane.code && kill.side === side))
+      .map(({ lane }) => laneShort(lane.name))
+      .join(", ")
+    if (!where) return null
+    return side === "BLUE"
+      ? text(`Đã hạ lính xanh: ${where}.`, `Blue minions killed: ${where}.`)
+      : text(`Đã hạ lính đỏ: ${where}.`, `Red minions killed: ${where}.`)
   })
   const down = fallen.size > 0 && text(`Đã phá ${fallen.size} trụ.`, `Towers broken: ${fallen.size}.`)
   const strong = SIDES.flatMap((side) => {

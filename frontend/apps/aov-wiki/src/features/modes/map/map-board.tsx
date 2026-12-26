@@ -28,6 +28,7 @@ import { CELLS, PAST, type Viewer, type Watch } from "@aov/ui/lib/map-sight"
 import type { LaneTower } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
 import { MapGround } from "./map-ground"
+import { arrowOf } from "./map-labels"
 import { MapMarker, PIN } from "./map-marker"
 import { MapWalker } from "./map-walker"
 import type { ReliefRenderer } from "./relief/gl-kit"
@@ -53,11 +54,12 @@ import { usePatrol, type PatrolTime } from "./use-patrol"
 import { useSight } from "./use-sight"
 import { useStanding } from "./use-standing"
 import { useThinned } from "./use-thinned"
-import { isNamedBy, PATROL_BOSS, RANDOM_BOSS } from "./map-layer-model"
+import { isNamedBy, PATROL_BOSS, PRESSES, RANDOM_BOSS } from "./map-layer-model"
 import { asideOf, calloutLabelId, groundLabelId, markerLabelId, placed, placeNames, raisedAt } from "./map-names"
 import { MapRoles } from "./map-roles"
 import { MapOver } from "./map-over"
 import { MapStatues, type HeroesByCode } from "./map-statues"
+import { MapWait } from "./map-wait"
 import { MapWord } from "./map-word"
 import "./map-board.css"
 
@@ -243,6 +245,9 @@ export function MapBoard({
   const placedIn = useRef("")
   const rest = useRef(0)
   const [drawn, setDrawn] = useState<MapLook | null>(null)
+  /** Whether the flat drawing lies there for a relief on its way, until that has faded in over it. */
+  const [sketched, setSketched] = useState(true)
+  const wait = useRef<HTMLParagraphElement>(null)
   const [turn, setTurn] = useState(0)
   /** How often the browser has given the drawing back after it took it away, as it does with a tab left behind. */
   const [regained, setRegained] = useState(0)
@@ -292,6 +297,11 @@ export function MapBoard({
       const top = raisedAt(last.current, spot, raised)
       const offset = label ? names.current.get(label) : undefined
       if (label) element.toggleAttribute("data-placed", !!offset)
+      if (offset && element.dataset.fight) {
+        const { from, long, turn } = arrowOf(offset, { width: element.offsetWidth, height: element.offsetHeight })
+        const arrow = { x: `${from.x}px`, y: `${from.y}px`, long: `${long}px`, turn: `${turn}deg` }
+        for (const [name, value] of Object.entries(arrow)) element.style.setProperty(`--arrow-${name}`, value)
+      }
       const across = top.x + (offset?.x ?? 0)
       const foot = project(matrix, spot.x, spot.y).y * height
       const under = kept == null ? -Infinity : Math.min(width < PHONE ? TOP_PHONE : TOP, foot + SINK)
@@ -327,7 +337,7 @@ export function MapBoard({
         role.spots.map((spot) => ({
           ...spot.place,
           choice: role.spots.length > 1,
-          aside: asideOf(content, role, spot),
+          aside: asideOf(content, role, spot, roles),
         })),
       )
       const resting = markers.filter((marker) => marker !== walker)
@@ -373,11 +383,13 @@ export function MapBoard({
     const back = () => {
       if (leave.signal.aborted) return
       setDrawn(null)
+      setSketched(true)
       setRegained((times) => times + 1)
     }
     picture.addEventListener("webglcontextlost", lost)
     picture.addEventListener("webglcontextrestored", back)
-    void loadRelief(look, picture, code, content, leave.signal, replace)
+    const tell = (share: number) => wait.current?.style.setProperty("--come", `${share}`)
+    void loadRelief(look, picture, code, content, leave.signal, replace, tell)
       .catch(() => null)
       .then((ready) => {
         if (leave.signal.aborted) return ready?.dispose()
@@ -392,6 +404,7 @@ export function MapBoard({
       picture.removeEventListener("webglcontextrestored", back)
       renderer.current = null
       setDrawn(null)
+      setSketched(true)
       made?.dispose()
     }
   }, [look, code, content, replace, regained])
@@ -480,6 +493,10 @@ export function MapBoard({
   /** What a marker shows: its object in the form it has at the time shown, or null for one of several at random. */
   const faceOf = ({ object, forms = [object] }: Marker) => (forms.length === 1 ? forms[0]! : null)
   const titleOf = (marker: Marker) => faceOf(marker)?.name ?? text(...("patrol" in marker ? PATROL_BOSS : RANDOM_BOSS))
+  const pressOf = ({ object, ref }: Marker) => {
+    if (object.category === "MINION") return text(...PRESSES.soldier)
+    return object.glyph === "TOWER" ? text(...(absent.has(ref) ? PRESSES.ruin : PRESSES.tower)) : null
+  }
   /** The big monsters whose name is written beside them, but not next to a note that says it. */
   const named = markers.filter(
     (marker) =>
@@ -504,13 +521,16 @@ export function MapBoard({
     const place = placeAt({ x: clientX - box.left, y: clientY - box.top })
     if (place && Math.min(place.x, place.y, 100 - place.x, 100 - place.y) >= 0) onPlant?.(place)
   }
+  /** The soldier a press at a point of the board means; while heroes are placed a press means them. */
+  const soldierUnder = (at: MapPoint) =>
+    (last.current && !onPlant && soldierAt(inSight.current, last.current, at)) || null
   /** The soldier or bush under the pointer: they are drawn with the ground and have no button of their own. */
   const under = ({ target, clientX, clientY }: MouseEvent<HTMLElement>) => {
     const field = stage.current
     if (!field || !last.current || onPlant || !(target as Element).hasAttribute("data-map-ground")) return null
     const box = field.getBoundingClientRect()
     const at = { x: clientX - box.left, y: clientY - box.top }
-    const soldier = soldierAt(inSight.current, last.current, at)
+    const soldier = soldierUnder(at)
     if (soldier) return metOf(soldier)
     const bush = markers.find(isBush)
     const place = bush && bushAt(bushes, last.current, at)
@@ -535,6 +555,7 @@ export function MapBoard({
       data-close={camera.close || undefined}
       data-drag={camera.drag}
       data-ready={drawn || flat ? "" : undefined}
+      data-arriving={(sketched && !flat) || undefined}
       data-figures={figures || undefined}
       data-planting={onPlant ? "" : undefined}
       onClick={(event) => {
@@ -555,25 +576,39 @@ export function MapBoard({
         event.currentTarget.toggleAttribute("data-over", !event.buttons && !!under(event))
       }
     >
-      {flat ? (
-        <div className="wiki-map-plane" ref={plane} style={{ width: PLANE, height: PLANE }} data-map-ground="">
-          <MapGround
-            content={content}
-            images={images}
-            highlightArea={highlightArea}
-            highlightLane={highlightLane}
-            ways={ways}
-            route={route}
-            faintRoute={faintRoute}
-            bushes={bushes}
-            litBushes={litBushes}
-            grounds={grounds}
-            guns={opened ? [opened] : guns}
-            callouts={callouts}
-          />
-          {fog && <canvas className="wiki-map-dark" width={CELLS} height={CELLS} style={{ inset: `-${PAST}%` }} />}
+      {(flat || sketched) && (
+        <div
+          className="wiki-map-plane"
+          ref={plane}
+          style={{ width: PLANE, height: PLANE }}
+          data-map-ground=""
+          data-sketch={!flat || undefined}
+          onTransitionEnd={({ target, currentTarget }) => target === currentTarget && drawn && setSketched(false)}
+        >
+          {flat ? (
+            <MapGround
+              content={content}
+              images={images}
+              highlightArea={highlightArea}
+              highlightLane={highlightLane}
+              ways={ways}
+              route={route}
+              faintRoute={faintRoute}
+              bushes={bushes}
+              litBushes={litBushes}
+              grounds={grounds}
+              guns={opened ? [opened] : guns}
+              callouts={callouts}
+            />
+          ) : (
+            <MapGround content={content} images={images} bushes={bushes} />
+          )}
+          {flat && fog && (
+            <canvas className="wiki-map-dark" width={CELLS} height={CELLS} style={{ inset: `-${PAST}%` }} />
+          )}
         </div>
-      ) : (
+      )}
+      {!flat && (
         // A canvas keeps the drawing it was first used for, so each look and each start after a loss gets a new one.
         <canvas
           key={`${look}-${regained}`}
@@ -583,6 +618,7 @@ export function MapBoard({
           aria-hidden="true"
         />
       )}
+      {!flat && !drawn && <MapWait ref={wait} />}
 
       {markers.map((marker) => (
         <MapMarker
@@ -590,6 +626,7 @@ export function MapBoard({
           marker={marker}
           face={faceOf(marker)}
           title={titleOf(marker)}
+          hint={pressOf(marker)}
           images={images}
           dim={dimmed?.has(marker.ref)}
           lit={isNamedBy(marker, glow)}
@@ -675,10 +712,12 @@ export function MapBoard({
             key={index}
             className="wiki-map-callout"
             data-other={callout.other || undefined}
+            data-fight={callout.fight || undefined}
             data-label={calloutLabelId(index)}
             {...placed(callout, ringed ? PIN[ringed.object.category] : 0, ringed?.object.category === "EPIC")}
           >
             {callout.label}
+            {callout.fight && <i />}
           </span>
         )
       })}
@@ -703,6 +742,7 @@ export function MapBoard({
         heroes={heroes}
         statues={watch.statues}
         seenFrom={sight.seenBy}
+        soldierAt={soldierUnder}
       />
       <MapWord word={camera.word} />
     </div>

@@ -4,6 +4,14 @@ import { useWikiText } from "../../../context/wiki-context"
 import { CLOCK_SPEEDS, type MatchClock } from "./use-match-clock"
 import "./map-clock.css"
 
+export function PlayMark({ running = false }: { running?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+      {running ? <path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" /> : <path d="m8 5 11 7-11 7Z" />}
+    </svg>
+  )
+}
+
 /** Runs the match over the board: play or pause, the time the board shows, and under them how fast it goes. */
 export function MapClock({ seconds, matchClock }: { seconds: number; matchClock: MatchClock }) {
   const text = useWikiText()
@@ -11,7 +19,10 @@ export function MapClock({ seconds, matchClock }: { seconds: number; matchClock:
   const play = running ? text("Dừng", "Pause") : text("Chạy trận", "Play the match")
   return (
     <div className="wiki-map-clock">
-      <WikiTip title={play}>
+      <WikiTip
+        title={play}
+        line={!running && text("Lính ra đường, gặp nhau và đánh trụ", "Minions set out, meet and hit the towers")}
+      >
         <button
           type="button"
           className="wiki-map-clock-play"
@@ -22,9 +33,7 @@ export function MapClock({ seconds, matchClock }: { seconds: number; matchClock:
             matchClock.toggle()
           }}
         >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-            {running ? <path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" /> : <path d="m8 5 11 7-11 7Z" />}
-          </svg>
+          <PlayMark running={running} />
         </button>
       </WikiTip>
       <WikiTip

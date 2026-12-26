@@ -1,15 +1,14 @@
 import { useCallback, useMemo, useState } from "react"
 import type { MapContent, Side } from "@aov/ui/lib/battle-map"
 import type { Kill } from "@aov/ui/lib/map-march"
-import { pressTower, waveLanes, type Clearers, type LaneTower, type WaveLane } from "@aov/ui/lib/map-waves"
+import { pressTower, waveLanes, type LaneTower, type WaveLane } from "@aov/ui/lib/map-waves"
 import type { MatchClock } from "./use-match-clock"
 
-/** The soldiers the board draws: whose lanes they walk, which towers have fallen, who kills them, and when. */
+/** The soldiers the board draws: whose lanes they walk, which towers have fallen, who was killed, and when. */
 export interface March {
   content: MapContent
   lanes: readonly WaveLane[]
   fallen: ReadonlySet<string>
-  clearers: Clearers
   kills: readonly Kill[]
   /** Goes up whenever the soldiers begin anew, however far they have come. */
   round: number
@@ -30,11 +29,11 @@ interface Broken {
 }
 
 /** What has been made of the lanes: the towers a reader has broken, those that soldiers have, and who was killed. */
-export interface Made extends Pick<March, "fallen" | "clearers" | "kills" | "round"> {
+export interface Made extends Pick<March, "fallen" | "kills" | "round"> {
   broken: ReadonlyMap<string, Broken>
 }
 
-export const UNTOUCHED: Made = { fallen: new Set(), clearers: new Map(), kills: [], broken: new Map(), round: 0 }
+export const UNTOUCHED: Made = { fallen: new Set(), kills: [], broken: new Map(), round: 0 }
 
 const brokenBy = ({ broken }: Made, seconds: number) => [...broken].filter(([, { at }]) => at <= seconds)
 /** The towers down at a time of the match. What soldiers break later in it still stands. */
@@ -70,14 +69,6 @@ function goingOn(made: Made, seconds: number): Made {
   }
 }
 
-/** Has every wave of a side of a lane killed from a time of the match on, or none, by the heroes of the other side. */
-export function cleared(made: Made, code: string, side: Side | null, seconds: number): Made {
-  const clearers = new Map(made.clearers)
-  if (side) clearers.set(code, side === "RED" ? "BLUE" : "RED")
-  else clearers.delete(code)
-  return { ...goingOn(made, seconds), clearers }
-}
-
 /** Kills a group of soldiers once. */
 export function killed(made: Made, kill: Kill): Made {
   const now = goingOn(made, kill.at)
@@ -102,7 +93,7 @@ export function useLanes(content: MapContent) {
     [],
   )
   /** Whether the reader has done something to them. */
-  const touched = made.fallen.size > 0 || made.clearers.size > 0 || made.kills.length > 0
+  const touched = made.fallen.size > 0 || made.kills.length > 0
   return { lanes, made, setMade, onFall, touched }
 }
 
@@ -111,11 +102,10 @@ export function useBattle({ lanes, made, setMade, onFall, touched }: ReturnType<
   // The time says something only when it passes the end of a tower, so what follows from the towers stays until then.
   const last = Math.max(-1, ...brokenBy(made, seconds).map(([, { at }]) => at))
   const fallen = useMemo(() => fallenBy(made, last), [made, last])
-  const { clearers, kills, round } = made
+  const { kills, round } = made
   return {
     lanes,
     fallen,
-    clearers,
     kills,
     round,
     onFall,
@@ -126,7 +116,6 @@ export function useBattle({ lanes, made, setMade, onFall, touched }: ReturnType<
     press: (ref: string) => setMade((now) => pressed(now, lanes, ref, seconds)),
     /** Raises every tower, lets nobody be killed and begins the waves anew. */
     reset: () => setMade((now) => ({ ...UNTOUCHED, round: now.round + 1 })),
-    clear: (code: string, side: Side | null) => setMade((now) => cleared(now, code, side, seconds)),
     kill: (kill: Kill) => setMade((now) => killed(now, kill)),
   }
 }
@@ -163,11 +152,6 @@ export function playedBy(
       onChange()
       if (!battle.fallen.has(ref)) start(CANNONS, CANNONS_MEET)
       battle.press(ref)
-    },
-    clear: (code: string, side: Side | null) => {
-      onChange()
-      if (side) start(SAMPLE)
-      battle.clear(code, side)
     },
     /** Kills the group around a soldier the reader has pressed, at the moment they see. */
     kill: (soldier: Omit<Kill, "at">) => {

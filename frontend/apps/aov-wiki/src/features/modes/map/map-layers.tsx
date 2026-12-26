@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from "react"
+import { SIDE_NAMES } from "@aov/ui/lib/battle-map"
+import { SIDES } from "@aov/ui/lib/map-sight"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
 import { SignIcon } from "./map-marker"
-import { SOLDIERS, type Layer, type LayerGroup } from "./map-layer-model"
+import { keysOf, lanesOf, SOLDIERS, type Layer, type LayerGroup } from "./map-layer-model"
 import { MatchTime } from "./map-time"
-import { BetaMark } from "./map-soldiers"
 import "./map-layers.css"
 
 /** The groups that wait closed where the list would be taller than the board: the longest, then the ground as well. */
@@ -16,6 +17,10 @@ const GROUND = "ground"
 const EYE =
   "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12ZM12 9.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4"
 const SHUT_EYE = "M3 9.5c2 2.8 5 4.7 9 4.7s7-1.9 9-4.7M12 14.2v3.3M6.3 12.7 4.5 15.5M17.7 12.7l1.8 2.8"
+
+/** What stays hidden once these show. */
+const without = (hidden: ReadonlySet<string>, ...keys: string[]) =>
+  new Set([...hidden].filter((key) => !keys.includes(key)))
 
 /** The panel's own id, for the button that opens it. */
 export const LAYERS_ID = "wiki-map-layers"
@@ -55,17 +60,11 @@ export function MapLayers({
   const shortest = useMediaQuery("(min-width: 900px) and (max-width: 1199.98px) and (max-height: 799.98px)")
   /** The groups the reader has folded or opened by hand. */
   const [folded, setFolded] = useState<ReadonlyMap<string, boolean>>(new Map())
-  const every = groups.flatMap(({ layers }) => layers.map(({ key }) => key))
+  const every = groups.flatMap(({ layers }) => layers.flatMap(keysOf))
   const none = every.every((key) => hidden.has(key))
 
-  const show = (keys: readonly string[], on: boolean) => {
-    const next = new Set(hidden)
-    for (const key of keys) {
-      if (on) next.delete(key)
-      else next.add(key)
-    }
-    onHidden(next)
-  }
+  const show = (keys: readonly string[], on: boolean) =>
+    onHidden(on ? without(hidden, ...keys) : new Set([...hidden, ...keys]))
 
   return (
     <div className="wiki-map-layers">
@@ -81,7 +80,7 @@ export function MapLayers({
           <i />
         </button>
         {groups.map(({ key, name, layers }) => {
-          const keys = layers.map((layer) => layer.key)
+          const keys = layers.flatMap(keysOf)
           const some = keys.some((each) => !hidden.has(each))
           const shut = folded.get(key) ?? ((key === LONGEST && (short || compact)) || (key === GROUND && shortest))
           const title = text(...name)
@@ -112,7 +111,7 @@ export function MapLayers({
               <div className="wiki-map-layers-fold" data-shut={shut || undefined} inert={shut}>
                 <ul>
                   {layers.map((layer) => (
-                    <li key={layer.key}>
+                    <li key={layer.key} data-sided={layer.sided || undefined}>
                       <Row
                         layer={layer}
                         images={images}
@@ -121,6 +120,31 @@ export function MapLayers({
                         onToggle={() => show([layer.key], hidden.has(layer.key))}
                         onHover={onHover}
                       />
+                      {layer.sided && (
+                        <div className="wiki-map-layers-sides" role="group" aria-label={text(...layer.name!)}>
+                          {SIDES.map((side) => {
+                            const [own, off] = [lanesOf(side), hidden.has(layer.key)]
+                            const on = !off && !hidden.has(own)
+                            return (
+                              <button
+                                type="button"
+                                role="checkbox"
+                                key={side}
+                                aria-checked={on}
+                                data-side={side}
+                                // With the whole kind off, a press asks for this side of it alone.
+                                onClick={() => {
+                                  const next = new Set(off ? [...hidden, ...keysOf(layer)] : hidden)
+                                  onHidden(on ? next.add(own) : without(next, layer.key, own))
+                                }}
+                              >
+                                <TickMark />
+                                <span>{text(...SIDE_NAMES[side])}</span>
+                              </button>
+                            )
+                          })}
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -133,6 +157,16 @@ export function MapLayers({
         {none ? text("Chọn hết", "Select all") : text("Bỏ chọn hết", "Clear all")}
       </button>
     </div>
+  )
+}
+
+/** A thin ring, with a tick while its row is on (map-layers.css). */
+function TickMark() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="7" />
+      <path d="m5 8.2 2.1 2.1L11.2 6" />
+    </svg>
   )
 }
 
@@ -165,14 +199,9 @@ function Row({
       onFocus={(event) => event.target.matches(":focus-visible") && onHover(key)}
       onBlur={() => onHover(null)}
     >
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <circle cx="8" cy="8" r="7" />
-        <path d="m5 8.2 2.1 2.1L11.2 6" />
-      </svg>
+      <TickMark />
       <SignIcon sign={layer} images={images} size={24} />
-      <span>
-        {name ? text(...name) : object?.name} {key === SOLDIERS && <BetaMark />}
-      </span>
+      <span>{name ? text(...name) : object?.name}</span>
       {/* The soldiers walk on every lane: a number of places says nothing of them. */}
       {(key !== SOLDIERS || !count) && (
         <em data-later={!count || undefined}>{count || <MatchTime seconds={seconds} />}</em>

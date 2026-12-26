@@ -1,10 +1,11 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from "react"
 import { inside, SIDE_NAMES, type MapContent, type MapPoint, type Side } from "@aov/ui/lib/battle-map"
 import type { SettledGround } from "@aov/ui/lib/map-grounds"
+import type { Soldier } from "@aov/ui/lib/map-march"
 import type { Seer, Statue } from "@aov/ui/lib/map-sight"
 import type { LaneTower } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
-import { TOWER_RANGE } from "./map-layer-model"
+import { PRESSES, TOWER_RANGE } from "./map-layer-model"
 import { statueName, type HeroesByCode } from "./map-statues"
 import { groundAt, type ScreenPoint, type Shown } from "./relief/relief-view"
 import { bushAt } from "./use-bushes"
@@ -12,6 +13,8 @@ import "./map-over.css"
 
 /** How long the pointer rests on the map before the first name comes, in milliseconds. */
 const WAIT = 200
+/** How often who walks under a resting pointer is looked for, in milliseconds. */
+const WALKS = 250
 /** How far the name keeps from the pointer above and below it, and from the edge of the board, in pixels. */
 const ABOVE = 14
 const BELOW = 24
@@ -20,6 +23,8 @@ const EDGE = 8
 interface Note {
   title: string
   line?: string | null
+  /** What a press does. */
+  hint?: string
 }
 
 /** Stands the note over the pointer, or under it where the board ends above, and inside the board either way. */
@@ -33,7 +38,7 @@ function stand(note: HTMLElement | null, { x, y }: ScreenPoint) {
 }
 
 /**
- * Names the ground under a mouse: the tower that shoots there while the ranges are drawn, a bush, a lane or an area, and
+ * Names what is under a mouse: a soldier, with what a press does to it, and the ground: the tower that shoots there while the ranges are drawn, a bush, a lane or an area, and
  * in the fog who sees the place. What has a marker is named by that. The note walks with the pointer and hears of it by
  * itself, so the board is not drawn again with every step.
  */
@@ -47,6 +52,7 @@ export function MapOver({
   heroes,
   statues,
   seenFrom,
+  soldierAt,
 }: {
   stage: RefObject<HTMLElement | null>
   /** The view the board was last drawn in. */
@@ -60,6 +66,8 @@ export function MapOver({
   statues: readonly Statue[]
   /** Who sees a place, or null in the dark and without fog. */
   seenFrom: (at: MapPoint) => { side: Side; seer: Seer } | null
+  /** The soldier under a point of the board, where a press means it. */
+  soldierAt: (at: ScreenPoint) => Pick<Soldier, "code" | "side"> | null
 }) {
   const text = useWikiText()
   const [note, setNote] = useState<Note | null>(null)
@@ -67,8 +75,11 @@ export function MapOver({
   const pointer = useRef<ScreenPoint>({ x: 0, y: 0 })
 
   const ofSide = (name: string, side: Side) => `${name}, ${text(...SIDE_NAMES[side]).toLowerCase()}`
+  const nameOf = (code: string) => content.objects.find((object) => object.code === code)?.name ?? ""
   const noteAt = (at: ScreenPoint): Note | null => {
     if (!shown.current) return null
+    const soldier = soldierAt(at)
+    if (soldier) return { title: ofSide(nameOf(soldier.code), soldier.side), hint: text(...PRESSES.soldier) }
     const { matrix, width, height } = shown.current
     const place = groundAt(matrix, { x: at.x / width, y: at.y / height })
     if (!place) return null
@@ -77,7 +88,6 @@ export function MapOver({
     if (gun) return { title: text(...TOWER_RANGE), line: ofSide(gun.object.name, gun.side) }
     const seen = seenFrom(place)
     const { who } = seen?.seer ?? {}
-    const nameOf = (code: string) => content.objects.find((object) => object.code === code)?.name ?? ""
     const seer =
       seen && who && ofSide(typeof who === "string" ? nameOf(who) : statueName(who, statues, heroes), seen.side)
     const ground = bushAt(bushes, shown.current, at)
@@ -125,12 +135,20 @@ export function MapOver({
     }
   }, [stage])
   useLayoutEffect(() => stand(card.current, pointer.current), [note])
+  // Soldiers walk out from under a pointer that rests.
+  const walks = !!note?.hint
+  useEffect(() => {
+    if (!walks) return
+    const timer = window.setInterval(() => look(), WALKS)
+    return () => window.clearInterval(timer)
+  }, [walks])
 
   return (
     note && (
       <div className="wiki-map-over" ref={card} aria-hidden="true">
         <strong>{note.title}</strong>
         {note.line && <span>{note.line}</span>}
+        {note.hint && <em>{note.hint}</em>}
       </div>
     )
   )

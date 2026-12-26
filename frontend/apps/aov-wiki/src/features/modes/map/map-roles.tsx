@@ -49,7 +49,12 @@ export function MapRoles({
       const choice = spots.length > 1
       const half = text(...halfName(spot))
       return (
-        <WikiTip key={`${lane.code}.${side}.${index}`} title={name} line={choice && `${text(...PICK_ONE)}: ${half}`}>
+        <WikiTip
+          key={`${lane.code}.${side}.${index}`}
+          title={name}
+          line={choice && `${text(...PICK_ONE)}: ${half}`}
+          hint={text("Bấm để xem đường đi", "Press to see the way there")}
+        >
           <button
             type="button"
             className="wiki-map-role"
@@ -60,7 +65,7 @@ export function MapRoles({
             data-other={(open === role && picked !== index) || undefined}
             data-glow={glow === lane.code || undefined}
             data-dim={dim || undefined}
-            style={{ "--aside": asideOf(content, role, spot) } as CSSProperties}
+            style={{ "--aside": asideOf(content, role, spot, roles) } as CSSProperties}
             onClick={() => onPick?.(role, index)}
             {...placedRole(spot.place, choice)}
           >

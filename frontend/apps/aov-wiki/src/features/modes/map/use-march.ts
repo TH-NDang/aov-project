@@ -38,7 +38,7 @@ export const soldierAt = (soldiers: readonly Soldier[], shown: Shown, at: MapPoi
 /** The soldiers of the shown time, if any are to be seen: by the running clock when it is the one the board follows. */
 export function useMarchOf(
   content: MapContent,
-  { lanes, fallen, clearers, kills, round, lost, onFall }: Battle,
+  { lanes, fallen, kills, round, lost, onFall }: Battle,
   time: number | null,
   everything: boolean,
   clock: MatchClock | null,
@@ -50,8 +50,8 @@ export function useMarchOf(
   // While the clock runs its seconds say nothing here, so its ticks start nothing again.
   const seconds = live || !shown ? null : (over ?? time ?? (everything ? SAMPLE : null))
   return useMemo(
-    () => ({ content, lanes, fallen, clearers, kills, round, seconds, live, over: over != null, onFall }),
-    [content, lanes, fallen, clearers, kills, round, seconds, live, over, onFall],
+    () => ({ content, lanes, fallen, kills, round, seconds, live, over: over != null, onFall }),
+    [content, lanes, fallen, kills, round, seconds, live, over, onFall],
   )
 }
 
@@ -72,7 +72,7 @@ function between(from: readonly Soldier[], to: readonly Soldier[], share: number
 }
 
 /** The lanes as last reckoned with the running clock, when, and what had been made of them then. */
-interface Played extends Pick<March, "fallen" | "clearers" | "kills"> {
+interface Played extends Pick<March, "fallen" | "kills"> {
   march: Reckoned
   at: number
 }
@@ -87,7 +87,7 @@ export function useMarch(
   stage: RefObject<HTMLElement | null>,
   renderer: RefObject<ReliefRenderer | null>,
   ready: unknown,
-  { content, lanes, fallen, clearers, kills, round, seconds, live, over, onFall }: March,
+  { content, lanes, fallen, kills, round, seconds, live, over, onFall }: March,
   put: (soldiers: readonly Soldier[], seconds: number, besieged: readonly Besieged[]) => void,
   redraw: () => void,
 ) {
@@ -96,7 +96,7 @@ export function useMarch(
   const drawn = useRef<readonly Soldier[]>([])
   useEffect(() => {
     if (!ready || !renderer.current) return
-    const field = { content, lanes, fallen, clearers, kills }
+    const field = { content, lanes, fallen, kills }
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const from = drawn.current
     const anew = begun.current.round !== round
@@ -105,13 +105,13 @@ export function useMarch(
     if (anew) played.current = undefined
     const was = played.current
     const near = !live && seconds != null && was && Math.abs(was.at - seconds) < SAME ? was.march : undefined
-    const same = near && was?.fallen === fallen && was.clearers === clearers
+    const same = near && was?.fallen === fallen
     const held = same && was.kills === kills ? near : undefined
     // Whom the reader kills falls where the soldiers stand by now, and nobody of the others moves.
     const at = Math.max(seconds ?? 0, same ? was.at : 0)
     const rest = live || seconds == null ? undefined : (held ?? settled(marchTo(field, at, same ? near : undefined)))
     // The dead are not seen again once the clock goes on.
-    if (rest && struck) played.current = { march: rest, at, fallen, clearers, kills }
+    if (rest && struck) played.current = { march: rest, at, fallen, kills }
     const goal = (rest ? soldiersOf(lanes, rest) : []).map((soldier) => (over ? { ...soldier, shotBy: null } : soldier))
     // A tower keeps its wounds when another one is broken beside it.
     const siege = rest ? besiegedOf(field, near ?? rest) : []
@@ -122,7 +122,7 @@ export function useMarch(
       if (live) {
         time = live.now()
         const march = marchTo(field, time, played.current?.march)
-        played.current = { march, at: time, fallen, clearers, kills }
+        played.current = { march, at: time, fallen, kills }
         there = soldiersOf(lanes, march)
         besieged = besiegedOf(field, march)
         const down = besieged.flatMap(({ tower, left }) => (left > 0 ? [] : [tower]))
@@ -149,5 +149,5 @@ export function useMarch(
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [stage, renderer, ready, content, lanes, fallen, clearers, kills, round, seconds, live, over, onFall, put, redraw])
+  }, [stage, renderer, ready, content, lanes, fallen, kills, round, seconds, live, over, onFall, put, redraw])
 }

@@ -23,6 +23,8 @@ export const groundLabelId = (ref: string) => `ground:${ref}`
 /** The room a note leaves round what it points at, in pixels. */
 const MARKER_RING = 7
 const GROUND_RING = 16
+/** How much further off a note of a fight stands, for the arrow between them. */
+const ARROW = 18
 
 /** How far around a figure without its icon a press still means it, in pixels (.wiki-map-marker::after is wider). */
 const TARGET = 3
@@ -59,11 +61,16 @@ const CLEAR = 5.9
 const ROOM = 6.9
 
 /**
- * How far a plate steps aside, as a share of its room: where the same role of both sides goes to one place they stand
- * side by side, and one behind a big monster leaves that one's icon free.
+ * How far a plate steps aside, as a share of its room, among the roles that show: where the same role of both sides goes
+ * to one place they stand side by side while both show, and one behind a big monster leaves that one's icon free.
  */
-export function asideOf({ objects }: Pick<MapContent, "objects">, { side, spots }: Role, { place, shared }: RoleSpot) {
-  if (shared) return side === "BLUE" ? -0.5 : 0.5
+export function asideOf(
+  { objects }: Pick<MapContent, "objects">,
+  { side, spots }: Role,
+  { place, shared }: RoleSpot,
+  roles: readonly Role[],
+) {
+  if (shared && roles.some((role) => role.side !== side)) return side === "BLUE" ? -0.5 : 0.5
   if (spots.length < 2) return 0
   const before = objects
     .filter(({ category }) => category === "EPIC")
@@ -218,9 +225,10 @@ export function placeNames(
     // The life of a tower hangs over it, wider than its sign.
     const unit = at(callout.x + 0.5, callout.y).x - at(callout.x - 0.5, callout.y).x
     const wide = ringed?.object.category === "STRUCTURE" ? towerBar(Math.abs(unit)) : 0
+    const off = callout.fight ? ARROW : 0
     return on
-      ? { centre: on.centre, radius: Math.max(on.size, wide) / 2 + MARKER_RING }
-      : { centre: at(callout.x, callout.y), radius: GROUND_RING }
+      ? { centre: on.centre, radius: Math.max(on.size, wide) / 2 + MARKER_RING + off }
+      : { centre: at(callout.x, callout.y), radius: GROUND_RING + off }
   })
   const notes = callouts.flatMap((_, index): LabelSpec[] => {
     const id = calloutLabelId(index)

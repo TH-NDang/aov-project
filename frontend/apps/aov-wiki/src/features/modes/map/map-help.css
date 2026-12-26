@@ -1,6 +1,6 @@
 /*
- * What the hands can do on the page (map-help.tsx), in its panel: a small drawing of the hand, its name and what the map
- * does. The button stands under the tools of the board, and on a phone at the board's top right corner.
+ * What can be done on the page (map-help.tsx), in its panel: first what a press on the map does, under the mark it has
+ * there, then what the hands do: a small drawing, its name and what the map does. The button stands under the tools of the board, and on a phone at the board's top right corner.
  */
 .wiki-map-help-open {
   display: grid;
@@ -49,6 +49,19 @@
 }
 .wiki-map-help dt svg {
   flex: none;
+  color: var(--aov-text-soft);
+}
+.wiki-map-help dt > i {
+  display: grid;
+  flex: none;
+  width: 28px;
+  place-items: center;
+}
+.wiki-map-help-moves {
+  font: var(--wiki-type-category);
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--aov-line);
   color: var(--aov-text-soft);
 }
 .wiki-map-help-lit {

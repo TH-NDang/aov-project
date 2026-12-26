@@ -1,15 +1,7 @@
 /*
- * The soldiers of a lane (map-soldiers.tsx): in the card of one whose it is, a sword beside its name that kills it and
- * a tick for the waves after it, and under the line of the match what that and the broken towers bring.
+ * The soldiers of a lane (map-soldiers.tsx): in the card of one whose it is, a sword beside its name that kills it
+ * and what comes of that, and under the line of the match what that and the broken towers bring.
  */
-.wiki-map-beta {
-  display: inline-block;
-  font: 500 0.75rem/1rem var(--wiki-font-reading);
-  padding: 0 5px;
-  border: 1px dashed var(--aov-line-strong);
-  border-radius: 5px;
-  color: var(--aov-muted);
-}
 .wiki-map-soldier {
   color: var(--aov-wiki-info);
 }
@@ -47,27 +39,11 @@
 .wiki-map-kill:active svg {
   rotate: -24deg;
 }
-.wiki-map-always {
+.wiki-map-kill-note {
   font: var(--wiki-type-meta);
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--aov-text-soft);
-}
-.wiki-map-always label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 28px;
-  cursor: pointer;
-}
-.wiki-map-always input {
-  width: 18px;
-  height: 18px;
   margin: 0;
-  accent-color: var(--aov-accent);
-  cursor: pointer;
+  padding-bottom: 8px;
+  color: var(--aov-text-soft);
 }
 .wiki-map-strong {
   display: inline-flex;
@@ -88,9 +64,6 @@
 @media (max-width: 899.98px) {
   .wiki-map-kill {
     height: 40px;
-  }
-  .wiki-map-always label {
-    min-height: 40px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

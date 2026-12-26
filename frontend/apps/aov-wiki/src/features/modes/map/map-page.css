@@ -1,8 +1,12 @@
 /*
- * The battlefield map page (map-page.tsx): the page column, and what shows before the map has loaded or when there is
- * none. The map itself is laid out by map-screen.css.
+ * The battlefield map page (map-page.tsx): the page column with the sizes of its board, and what shows before the map
+ * has loaded or when there is none. The map itself is laid out by map-screen.css.
+ *
+ * The first screen shows all of the map: the header, the page's name and the match under the board take 284px.
  */
 .wiki-map-page {
+  --board-height: max(484px, min(64vw, 820px, calc(100dvh - 284px)));
+  --layers-width: 240px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
@@ -11,6 +15,7 @@
 }
 @media (max-width: 899.98px) {
   .wiki-map-page {
+    --board-height: max(300px, min(104vw, 62dvh));
     padding-top: 4px;
   }
 }
@@ -37,31 +42,103 @@
   cursor: pointer;
 }
 
-/* The page's own shape while it loads, so nothing moves when the map arrives. */
-.wiki-map-skeleton-title,
-.wiki-map-skeleton-filter,
-.wiki-map-skeleton-board {
-  border-radius: 8px;
-  background: var(--aov-wiki-panel);
-  animation: wiki-map-pulse 1.4s ease-in-out infinite;
-}
-.wiki-map-skeleton-title {
-  width: min(100%, 320px);
+/*
+ * The page's own shape while it loads (map-skeleton.tsx): what stands in for a text or a button is a bar that breathes,
+ * and the board is there at once in the colour it has behind the map.
+ */
+.wiki-map-waiting-head {
+  display: flex;
+  justify-content: space-between;
   height: 36px;
 }
-.wiki-map-skeleton-filter {
-  width: min(100%, 560px);
-  height: 36px;
+:is(.wiki-map-waiting-head, .wiki-map-waiting-list, .wiki-map-waiting-match) i {
+  border-radius: 6px;
+  background: var(--aov-raised);
+  animation: wiki-map-waiting 1.6s ease-in-out infinite;
 }
-@keyframes wiki-map-pulse {
+.wiki-map-waiting-head i:first-child {
+  width: min(56%, 330px);
+}
+.wiki-map-waiting-head i:last-child {
+  width: 236px;
+}
+.wiki-map-waiting {
+  display: grid;
+  grid-template-columns: var(--layers-width) minmax(0, 1fr);
+  grid-template-rows: var(--board-height) 119px;
+  overflow: clip;
+  border-radius: 12px;
+  background: #10151f;
+}
+.wiki-map-waiting-list {
+  display: grid;
+  grid-row: 1 / -1;
+  gap: 16px;
+  align-content: start;
+  padding: 58px 16px 0;
+}
+.wiki-map-waiting-list > div {
+  display: grid;
+  gap: 10px;
+}
+.wiki-map-waiting-list i {
+  width: 168px;
+  height: 12px;
+  margin-left: 24px;
+}
+.wiki-map-waiting-list i:first-child {
+  width: 104px;
+  height: 14px;
+  margin-left: 0;
+}
+.wiki-map-waiting-board {
+  background: radial-gradient(ellipse at 50% 42%, #26324a, #131a29 72%);
+}
+.wiki-map-waiting-match {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px;
+}
+.wiki-map-waiting-match i {
+  height: 32px;
+}
+@keyframes wiki-map-waiting {
   50% {
-    opacity: 0.6;
+    opacity: 0.45;
+  }
+}
+@media (max-width: 1199.98px) {
+  .wiki-map-waiting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wiki-map-waiting-list {
+    display: none;
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-map-waiting-head {
+    height: 52px;
+    align-items: center;
+  }
+  .wiki-map-waiting-head i {
+    height: 36px;
+  }
+  .wiki-map-waiting-head i:last-child {
+    width: 96px;
+  }
+  .wiki-map-waiting {
+    grid-template-rows: var(--board-height) 177px;
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    border-radius: 0;
+  }
+  .wiki-map-waiting-match {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wiki-map-skeleton-title,
-  .wiki-map-skeleton-filter,
-  .wiki-map-skeleton-board {
+  .wiki-map-waiting i {
     animation: none;
   }
 }

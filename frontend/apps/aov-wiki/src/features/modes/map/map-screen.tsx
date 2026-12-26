@@ -9,6 +9,7 @@ import {
   timelineEnd,
   type MapPoint,
   type Resolved,
+  type Side,
   type Standing,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
@@ -17,7 +18,7 @@ import { groundsOf } from "@aov/ui/lib/map-grounds"
 import { wayOf } from "@aov/ui/lib/map-patrol"
 import type { Role } from "@aov/ui/lib/map-roles"
 import type { Viewer } from "@aov/ui/lib/map-sight"
-import { buildingOf, contested } from "@aov/ui/lib/map-waves"
+import { buildingOf, contested, departures } from "@aov/ui/lib/map-waves"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiShareButton } from "../../../components/wiki-share-button"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
@@ -27,14 +28,15 @@ import { MapBoard, type MapBoardHandle, type Met } from "./map-board"
 import { DOCK, MapCard } from "./map-card"
 import { MapDetails } from "./map-details"
 import { DETAILS_NAME } from "./map-details-parts"
-import { AREAS, LANES, layerGroups, nameOf, REACH, SOLDIERS } from "./map-layer-model"
+import { AREAS, AT_FIRST_OFF, LANES, lanesOf, layerGroups, nameOf, REACH, SOLDIERS } from "./map-layer-model"
 import { LAYERS_ID, LayersButton, MapLayers } from "./map-layers"
-import { HELP_ID, HelpButton, MapHelp } from "./map-help"
+import { HELP_ID, HELP_NAME, HelpButton, MapHelp } from "./map-help"
+import { WalkingNote } from "./map-hints"
 import { MapReminder } from "./map-parts"
 import { RoleChoice, RoleSide } from "./map-roles"
 import { MapMoment, MomentSaid } from "./map-moment"
 import { panelTitle } from "./map-panel"
-import { BattleSaid, KillAlways, KillButton, SoldierLine } from "./map-soldiers"
+import { BattleSaid, KillButton, KillNote, SoldierLine } from "./map-soldiers"
 import { MapTeams, useHeroesByCode } from "./map-teams"
 import { MapTimeline } from "./map-timeline"
 import { MapTower } from "./map-tower"
@@ -72,7 +74,7 @@ const KEEPS_MARK = ".wiki-map-stage-board, .wiki-map-timeline, .wiki-map-looks"
 /** What is drawn over the ground, which would take the place of the light and the dark. */
 const DRAWN_OVER = [LANES, AREAS, REACH]
 
-/** No role stands over the board, and no tower shows its reach. */
+/** No tower shows its reach. */
 const NONE: never[] = []
 
 /** Where the board looks for a chosen area or thing, and the marker there when it is a monster out of its pit. */
@@ -100,12 +102,16 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const { content, images } = map
   const groups = useMemo(() => layerGroups(content), [content])
   const grounds = useMemo(() => groundsOf(content), [content])
-  const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set(params.has("sight") ? DRAWN_OVER : []))
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(
+    () => new Set([...AT_FIRST_OFF, ...(params.has("sight") ? DRAWN_OVER : [])]),
+  )
   // Beside the board the list is open from the start; where it would lie over the board it waits to be asked for.
   const beside = useMediaQuery("(min-width: 1200px)")
   const [layersOpen, setLayersOpen] = useState<boolean | null>(null)
   /** What the fog has taken off the ground, to bring that back and nothing else. */
-  const quieted = useRef<readonly string[]>(params.has("sight") ? DRAWN_OVER : [])
+  const quieted = useRef<readonly string[]>(
+    params.has("sight") ? DRAWN_OVER.filter((key) => !AT_FIRST_OFF.includes(key)) : [],
+  )
   /** Whether the places of the heroes are open; a link that has some opens with them. */
   const [placing, setPlacing] = useState(() => ["blue", "red", "note"].some((key) => params.has(key)))
   const [help, setHelp] = useState(false)
@@ -338,6 +344,9 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   }, [placeX, placeY, isRole, roams, isChoice, isRed, cardAt, ahead, compact, stage])
 
   const clock = live ? matchClock : null
+  /** Whether soldiers walk by the clock on a board the reader has nothing else open on, and has not touched yet. */
+  const walking =
+    live && soldiers && !playing && !chosen && !placing && !help && !!departures(content, seconds, 1).length
   const march = useMarchOf(content, towers, time, showsAll, clock, soldiers)
 
   // A monster shows its way while it walks on the board, brightly when it is there by the time shown or open.
@@ -387,6 +396,11 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     () => grounds.filter(({ kind }) => !hidden.has(kind === "lane" ? LANES : AREAS)),
     [grounds, hidden],
   )
+  /** Those of the sides that are on, and of the side whose role is open. */
+  const shownRoles = useMemo(() => {
+    const isOn = (side: Side) => !hidden.has(LANES) && !hidden.has(lanesOf(side))
+    return role.roles.filter(({ side }) => isOn(side) || side === role.open?.side)
+  }, [role.roles, role.open, hidden])
   const stretches = useMemo(() => meets.map((each) => contested(each, towers.fallen)), [meets, towers.fallen])
   /** Lights a mark of the match on the map, or puts it out. */
   const openMark = (next: TempoMoment | null) => {
@@ -497,7 +511,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             route={view === "lanes" || area || (fog && !opened) ? null : route}
             faintRoute={!opened?.patrol && !walker?.certain}
             patrolTime={patrolTime}
-            roles={hidden.has(LANES) && !lane ? NONE : role.roles}
+            roles={shownRoles}
             openRole={role.open}
             picked={role.picked}
             onRole={openRole}
@@ -526,6 +540,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
               </>
             }
           >
+            {walking && <WalkingNote />}
             {reminder && chosen && (
               <MapReminder
                 moment={reminder}
@@ -599,11 +614,13 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
                 <MapTower
                   tower={building}
                   lives={lives}
+                  lanes={towers.lanes}
+                  down={towers.fallen}
                   fallen={fell}
                   onPress={building.object.glyph === "TOWER" ? () => battle.press(building.ref) : undefined}
                 />
               ) : (
-                its && <KillAlways {...its} />
+                its && <KillNote side={its.soldier.side} />
               )
             }
             line={its ? <SoldierLine {...its} /> : role.open && <RoleSide role={role.open} />}
@@ -631,7 +648,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         narrow
         titled
         stage={stage}
-        title={text("Thao tác nhanh", "Shortcuts")}
+        title={text(...HELP_NAME)}
         labelledBy={panelTitle(HELP_ID)}
         subject="help"
       >

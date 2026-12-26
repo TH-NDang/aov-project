@@ -11,8 +11,10 @@ import {
   type MapObject,
   type Marker,
   type Resolved,
+  type Side,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
+import { SIDES } from "@aov/ui/lib/map-sight"
 
 export type Named = readonly [vi: string, en: string]
 
@@ -21,6 +23,12 @@ export const RANDOM_BOSS: Named = ["Boss ngẫu nhiên", "Random boss"]
 export const PATROL_BOSS: Named = ["Boss đi tuần", "Boss on patrol"]
 /** The ground a tower or a base shoots at. */
 export const TOWER_RANGE: Named = ["Vùng trụ bắn", "Tower range"]
+/** What a press does to a soldier, to a standing tower and to a fallen one, for a pointer that rests on them. */
+export const PRESSES: Record<"soldier" | "tower" | "ruin", Named> = {
+  soldier: ["Bấm để hạ lính", "Press to kill it"],
+  tower: ["Bấm để phá trụ", "Press to break it"],
+  ruin: ["Bấm để dựng lại trụ", "Press to raise it again"],
+}
 
 /** The places a random monster may come to as one phrase, joined by `or`: "Caesar pit or Dragon pit". */
 export const eitherPlace = ({ positions }: MapObject, or: string) =>
@@ -63,6 +71,14 @@ export const LANES = "lanes"
 export const AREAS = "areas"
 /** How far the towers shoot. */
 export const REACH = "reach"
+/** The roles of a side over its lanes, shown only while the lanes are. */
+export const lanesOf = (side: Side) => `${LANES}.${side}`
+
+/** What a layer turns on and off: itself, and the part of each side under it. */
+export const keysOf = ({ key, sided }: Pick<Layer, "key" | "sided">) => (sided ? [key, ...SIDES.map(lanesOf)] : [key])
+
+/** What a reader has to ask for: the map is quieter without it. */
+export const AT_FIRST_OFF: readonly string[] = [lanesOf("RED"), AREAS]
 
 /** One thing the reader shows or hides on the board. */
 export interface Layer {
@@ -75,6 +91,8 @@ export interface Layer {
   mark: "random" | "patrol" | "lanes" | "areas" | "reach" | null
   /** When it first comes, for the time before; 0 for what is always there. */
   seconds: number
+  /** Whether each side has a part of its own to show or hide under it, see `lanesOf`. */
+  sided?: boolean
 }
 
 /** What a sign shows: the icon of an object, or that of a thing no single object stands for. */
@@ -142,7 +160,7 @@ export function layerGroups(content: MapContent): LayerGroup[] {
   ].filter((layer) => !!layer)
 
   const ground = [
-    content.lanes.length > 0 && drawn(LANES, ["Đường", "Lanes"], "lanes"),
+    content.lanes.length > 0 && { ...drawn(LANES, ["Đường", "Lanes"], "lanes"), sided: true },
     content.areas.length > 0 && drawn(AREAS, ["Khu vực", "Areas"], "areas"),
     ...mechanics.filter(isBush).map(plain),
   ].filter((layer) => !!layer)

@@ -2,11 +2,18 @@
 .wiki-map-tower {
   --edge: var(--aov-wiki-info);
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 8px 14px;
   align-items: center;
 }
 .wiki-map-tower[data-side="RED"] {
   --edge: var(--aov-wiki-danger);
+}
+.wiki-map-tower > p {
+  font: var(--wiki-type-meta);
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--aov-text-soft);
 }
 .wiki-map-tower-life {
   font: var(--wiki-type-meta);

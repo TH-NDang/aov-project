@@ -23,7 +23,8 @@ export interface Battlefield {
   content: Pick<MapContent, "objects">
   lanes: readonly WaveLane[]
   fallen: ReadonlySet<string>
-  clearers: Clearers
+  /** Whose heroes kill every wave of a lane. No reader asks for it; it is how a pushed lane is measured and tested. */
+  clearers?: Clearers
   kills?: readonly Kill[]
 }
 
@@ -122,7 +123,7 @@ const other = (side: Side): Side => (side === "BLUE" ? "RED" : "BLUE")
 /** Brings a lane forward by a short moment. All steps and blows of it fall at once, so neither side is ahead. */
 function advance(state: LaneState, lane: WaveLane, field: Battlefield, by: number) {
   const pace = walked(lane, state.time, state.time + by)
-  const clearer = field.clearers.get(lane.lane.code)
+  const clearer = field.clearers?.get(lane.lane.code)
   const there = { BLUE: state.BLUE.filter(present), RED: state.RED.filter(present) }
   const front = (side: Side) => Math.max(0, ...there[side].map(({ at }) => at))
   const apart = lane.length - front("BLUE") - front("RED")

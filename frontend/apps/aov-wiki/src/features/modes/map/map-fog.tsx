@@ -15,6 +15,19 @@ const NAMES: Record<Viewer, readonly [string, string]> = {
 const OPENS = 60
 const CLOSES = 240
 
+export function CloudMark() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" aria-hidden="true">
+      <path
+        d="M7.2 15.5a3.7 3.7 0 0 1-.3-7.4 5.2 5.2 0 0 1 10-.9 4.2 4.2 0 0 1-.4 8.3ZM5 19h9M17 19h2"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 /**
  * The cloud that lays the dark over the map, and beside it through whose eyes the map is seen: a pointer that rests on
  * it opens the choices. A press turns the fog on as it was last, or off; where nothing hovers it opens the choices as
@@ -57,14 +70,7 @@ export function FogButton({ fog, onFog }: { fog: Viewer | null; onFog: (fog: Vie
           setOpen(!off)
         }}
       >
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" aria-hidden="true">
-          <path
-            d="M7.2 15.5a3.7 3.7 0 0 1-.3-7.4 5.2 5.2 0 0 1 10-.9 4.2 4.2 0 0 1-.4 8.3ZM5 19h9M17 19h2"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <CloudMark />
       </button>
       {open && (
         <div className="wiki-map-fog-choices" role="group" aria-label={text("Vùng sáng của", "Seen by")}>

@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link, Navigate, useLocation, useParams } from "react-router"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
@@ -6,6 +7,8 @@ import { mapMeta, notFoundMeta } from "../../../lib/seo/page-meta"
 import { usePageHead } from "../../../lib/seo/use-page-head"
 import { mapQuery, modeCardsQuery } from "../mode-api"
 import { MapScreen } from "./map-screen"
+import { MapSkeleton } from "./map-skeleton"
+import { askRelief } from "./relief/load-relief"
 import "./map-page.css"
 
 /** `/map` opens the first mode that has a published map; `/map/:code` opens that mode's map. */
@@ -35,6 +38,7 @@ function MapView({ code }: { code: string }) {
   const map = useQuery(mapQuery(code, locale))
   const missing = map.error instanceof WikiApiError && map.error.status === 404
   const background = map.data?.content.backgroundAssetId
+  useEffect(askRelief, [])
   usePageHead(
     map.data
       ? mapMeta(
@@ -74,16 +78,4 @@ function MapView({ code }: { code: string }) {
       </div>
     )
   return <MapScreen code={code} map={map.data} />
-}
-
-function MapSkeleton() {
-  return (
-    <div className="wiki-map-page" aria-busy="true">
-      <div className="wiki-map-skeleton-title" />
-      <div className="wiki-map-skeleton-filter" />
-      <div className="wiki-map-stage">
-        <div className="wiki-map-stage-board wiki-map-skeleton-board" />
-      </div>
-    </div>
-  )
 }

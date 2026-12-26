@@ -73,7 +73,7 @@ export function fightsAt(field: Battlefield, seconds: number): LaneFight[] {
   const marches = watched(field, departures(field.content, seconds, 1)[0] ?? 0)
   return field.lanes.map((lane) => {
     const strong = (["BLUE", "RED"] as const).filter((side) => opened(lane, other(side), fallen))
-    const ahead = clearers.get(lane.lane.code) ?? (strong.length === 1 ? strong[0]! : null)
+    const ahead = clearers?.get(lane.lane.code) ?? (strong.length === 1 ? strong[0]! : null)
     const guard = ahead && guardOf(lane, other(ahead), fallen)
     const deeper = (a: number, b: number) => (ahead === "RED" ? a - b : b - a)
     const place = (at: number): LanePlace => ({ at, ...alongPath(lane.lane.path, at / lane.length) })
