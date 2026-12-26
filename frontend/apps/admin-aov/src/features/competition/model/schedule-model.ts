@@ -77,6 +77,10 @@ export function scoreFromGames(series: SeriesContent, games: readonly DocumentVi
 export const decidesSeries = (bestOf: number, score: { a: number; b: number }) =>
   resultProblem(bestOf, score.a, score.b, "https://example.org") === null
 
+/** Whether every recorded game of a match has a video of its own, so the match needs no link. */
+export const gamesHaveVideos = (games: readonly DocumentView<GameContent>[]) =>
+  games.length > 0 && games.every(({ content }) => !!youtubeVideoId(content.sourceUrl))
+
 export function matchPasses(facts: MatchFacts, filter: MatchFilter): boolean {
   const { match, row, series, games } = facts
   const scored = hasScore(row)
@@ -88,7 +92,9 @@ export function matchPasses(facts: MatchFacts, filter: MatchFilter): boolean {
     case "NO_TIME":
       return !match.scheduledAt
     case "NO_VIDEO":
-      return !!series && !youtubeVideoId(series.content.sourceUrl)
+      return (
+        !!series && !series.content.videoLost && !youtubeVideoId(series.content.sourceUrl) && !gamesHaveVideos(games)
+      )
     case "GAMES_MISSING":
       return facts.gamesKnown && scored && games.length < row!.scoreA! + row!.scoreB!
     case "SCORE_DIFFERS": {
@@ -115,12 +121,28 @@ export const filterCounts = (facts: readonly MatchFacts[]) =>
 
 /* ---- Quick results ---- */
 
-export type QuickResult = { scoreA: string; scoreB: string; video: string }
+/** `lost`: the match has no video left. */
+export type QuickResult = { scoreA: string; scoreB: string; video: string; lost: boolean }
 
 export const quickResultOf = (series?: SeriesContent): QuickResult => ({
   scoreA: series?.result ? String(series.result.scoreA) : "",
   scoreB: series?.result ? String(series.result.scoreB) : "",
   video: series?.sourceUrl ?? "",
+  lost: !!series?.videoLost && !youtubeVideoId(series.sourceUrl),
+})
+
+/** A quick line with another link: a match that has a video again is not one without any left. */
+export const lineWithLink = (line: QuickResult, video: string): QuickResult => ({
+  ...line,
+  video,
+  lost: line.lost && !youtubeVideoId(video),
+})
+
+/** A quick line whose match has no video left, or may have one: a video's link goes, the page of a source stays. */
+export const lineWithLost = (line: QuickResult, lost: boolean): QuickResult => ({
+  ...line,
+  video: lost && youtubeVideoId(line.video) ? "" : line.video,
+  lost,
 })
 
 /** What is wrong with one quick line; null when it can be saved, or has nothing to save. */
@@ -135,7 +157,10 @@ export function quickResultProblem(bestOf: number, line: QuickResult, before: Qu
 const toScore = (value: string) => (value === "" ? null : Number(value))
 
 export const quickResultChanged = (line: QuickResult, before: QuickResult) =>
-  line.scoreA !== before.scoreA || line.scoreB !== before.scoreB || line.video.trim() !== before.video.trim()
+  line.scoreA !== before.scoreA ||
+  line.scoreB !== before.scoreB ||
+  line.video.trim() !== before.video.trim() ||
+  line.lost !== before.lost
 
 /** Scores of pasted lines such as "3-1", "3 : 1" or a spreadsheet's two columns; null for a line without one. */
 export function pastedScores(text: string): ({ a: string; b: string } | null)[] {

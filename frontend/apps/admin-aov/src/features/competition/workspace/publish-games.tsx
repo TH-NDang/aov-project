@@ -129,8 +129,8 @@ export function PublishGames({ ws }: { ws: Workspace }) {
               )}
               {lost.length > 0 && (
                 <GameGroup
-                  title={`${lost.length} ván không còn video`}
-                  gaps="Kênh đã ẩn hoặc xoá video nên không ghi thêm được tướng; trận vẫn có kết quả."
+                  title={`${lost.length} ván không có video`}
+                  gaps="Trận không còn video để xem lại nên không ghi thêm được tướng; trận vẫn có kết quả."
                 />
               )}
             </ul>

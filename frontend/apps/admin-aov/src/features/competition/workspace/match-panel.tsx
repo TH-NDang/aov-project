@@ -24,6 +24,7 @@ import {
   zonedInputInstant,
   zonedInputTime,
 } from "./model"
+import { gamesHaveVideos } from "../model/schedule-model"
 import { sideName } from "../schedule/match-names"
 import { MatchPeople } from "./match-people"
 import { BestOfField, SlotEditor } from "./plan-fields"
@@ -82,6 +83,9 @@ export function MatchPanel({
   const record = ws.series.find((row) => row.id === match.seriesId)
   const result = record?.content.result
   const video = youtubeVideoId(record?.content.sourceUrl)
+  const lost = !video && !!record?.content.videoLost
+  const own = ws.games?.filter(({ content }) => content.seriesId === match.seriesId) ?? []
+  const withVideo = own.filter(({ content }) => youtubeVideoId(content.sourceUrl)).length
   const others = record?.content.otherVideos ?? []
   const origins = useVideoOrigins(video ? ws.entry.id : null, [record?.content.sourceUrl])
   const origin = origins.of(record?.content.sourceUrl)
@@ -145,7 +149,13 @@ export function MatchPanel({
       <dl>
         {record &&
           (mode === "video" ? (
-            <VideoForm ws={ws} match={match} keptLabel={origin?.channelTitle ?? null} onDone={done} />
+            <VideoForm
+              ws={ws}
+              match={match}
+              keptLabel={origin?.channelTitle ?? null}
+              asksLost={lost || !gamesHaveVideos(own)}
+              onDone={done}
+            />
           ) : (
             <Fact
               label="Video"
@@ -153,7 +163,7 @@ export function MatchPanel({
                 ws.canEdit && (
                   <EditFact
                     label="Đổi video"
-                    empty={video ? undefined : "Gắn video"}
+                    empty={video || lost ? undefined : "Gắn video"}
                     onClick={() => setMode("video")}
                   />
                 )
@@ -171,8 +181,10 @@ export function MatchPanel({
                   </a>
                 ) : record.content.sourceUrl ? (
                   <a className="underline" href={record.content.sourceUrl} target="_blank" rel="noreferrer">
-                    Chưa có video ({hostOf(record.content.sourceUrl)})
+                    {lost ? "Không còn video" : "Chưa có video"} ({hostOf(record.content.sourceUrl)})
                   </a>
+                ) : lost ? (
+                  "Không còn video"
                 ) : (
                   "Chưa có"
                 )}
@@ -183,6 +195,13 @@ export function MatchPanel({
                 ))}
               </span>
               {video && <VideoOriginNote origin={origin} />}
+              {!video && withVideo > 0 && (
+                <p className="type-meta mt-1">
+                  {withVideo === own.length
+                    ? "Mọi ván đã có video riêng."
+                    : `${withVideo}/${own.length} ván có video riêng.`}
+                </p>
+              )}
             </Fact>
           ))}
         {record && (
@@ -205,18 +224,22 @@ export function MatchPanel({
 /**
  * The match's video links on their own, so a video can be attached before or after the score is known. The main video is
  * the one the games' seconds are counted on; other videos, such as a re-stream with other commentators, are links to
- * watch beside it, and the main video a new one replaces joins them unless the editor says otherwise.
+ * watch beside it, and the main video a new one replaces joins them unless the editor says otherwise. A match whose
+ * channel hid or deleted the video is marked so, which a new video takes back.
  */
 function VideoForm({
   ws,
   match,
   keptLabel,
+  asksLost,
   onDone,
 }: {
   ws: Workspace
   match: PlannedMatch
   /** The name the main video keeps among the other videos once replaced: the channel that published it. */
   keptLabel: string | null
+  /** The match can be marked as having no video left: not all its games have one of their own. */
+  asksLost: boolean
   onDone: () => void
 }) {
   const client = useQueryClient()
@@ -225,6 +248,9 @@ function VideoForm({
   const [url, setUrl] = useState(current)
   const [others, setOthers] = useState(record.content.otherVideos ?? [])
   const [keep, setKeep] = useState(true)
+  const wasLost = !youtubeVideoId(current) && !!record.content.videoLost
+  const [marked, setMarked] = useState(wasLost)
+  const lost = marked && !youtubeVideoId(url)
   const [problem, setProblem] = useState("")
   // Asked only where the main video goes and is not listed among the others yet.
   const replaces =
@@ -237,8 +263,9 @@ function VideoForm({
         ...record.content,
         sourceUrl: url.trim() || undefined,
         otherVideos: nextOthers(),
+        videoLost: lost || null,
       }),
-    meta: { silent: true, successMessage: "Đã lưu link video." },
+    meta: { silent: true, successMessage: "Đã lưu video của trận." },
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: tournamentKeys.all })
       onDone()
@@ -250,7 +277,7 @@ function VideoForm({
     const invalid = next && !isWebLink(next) ? "Link cần bắt đầu bằng https:// hoặc http://." : ""
     setProblem(invalid)
     if (invalid) return
-    if (next === current && sameLinks(nextOthers(), record.content.otherVideos)) return onDone()
+    if (next === current && lost === wasLost && sameLinks(nextOthers(), record.content.otherVideos)) return onDone()
     if (youtubeVideoId(current) && next !== current) {
       const confirmed = await confirmAction({
         title: next ? "Đổi video của trận?" : "Gỡ video của trận?",
@@ -275,6 +302,20 @@ function VideoForm({
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={keep} onCheckedChange={(checked) => setKeep(checked === true)} />
           Giữ video cũ ở Video khác
+        </label>
+      )}
+      {asksLost && (
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox
+            checked={lost}
+            disabled={save.isPending}
+            onCheckedChange={(checked) => {
+              setMarked(checked === true)
+              // The link of a video that is gone goes with it; the page of a source stays.
+              if (checked === true && youtubeVideoId(url)) setUrl("")
+            }}
+          />
+          Không còn video: kênh đã ẩn hoặc xóa
         </label>
       )}
       <div className="space-y-1.5">

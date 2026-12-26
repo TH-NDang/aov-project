@@ -140,3 +140,13 @@ test("an unknown filter in a link shows every game", () => {
   assert.equal(boardFilterOf("SOMETHING"), "ALL")
   assert.equal(boardFilterOf("spells"), "spells")
 })
+
+test("a match without any video left lacks nothing only a video shows", () => {
+  const [first, second] = [matches[1]!, matches[0]!]
+  const marked = { ...first, content: { ...first.content, videoLost: true } }
+
+  const totals = boardTotals(boardOf([marked, second]))
+
+  assert.deepEqual(totals.parts.spells, { done: 2, total: 3 })
+  assert.deepEqual(totals.parts.result, boardTotals(boardOf()).parts.result)
+})

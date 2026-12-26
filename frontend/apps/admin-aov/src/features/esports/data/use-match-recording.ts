@@ -317,13 +317,13 @@ export function useMatchViews({
   players,
   recording,
   year,
-  videosLost = false,
+  excused,
 }: {
   tournamentId: string
   /** The year whose rules the games follow, see `recordingYear`. */
   year: number | null
-  /** The tournament's broadcasts are gone: a game without a video asks for nothing only a video shows. */
-  videosLost?: boolean
+  /** Nobody asks for the video of the match, see `videoExcused`. */
+  excused: boolean
   games: DocumentView<GameContent>[]
   teams: Parameters<typeof buildGameView>[1]
   players: Parameters<typeof buildGameView>[2]
@@ -343,8 +343,8 @@ export function useMatchViews({
   const events = useMemo(() => broadcastEvents(chapters, isMajorMoment(lookups)), [chapters, lookups])
   const progressOf = useMemo(() => {
     const banLimit = bansPerSide(year, games)
-    return Object.fromEntries(games.map((game) => [game.id, recordingProgress(game, year, videosLost, banLimit)]))
-  }, [games, year, videosLost])
+    return Object.fromEntries(games.map((game) => [game.id, recordingProgress(game, year, excused, banLimit)]))
+  }, [games, year, excused])
   const issues = useMemo(() => timingIssues(chapters, videoDuration), [chapters, videoDuration])
   return {
     catalog: catalog.data,

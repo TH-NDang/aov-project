@@ -71,6 +71,7 @@ export const RECORDING_RULES: readonly string[] = [
   "Thể thức BO đọc từ nguồn (bảng điểm, trang giải), không suy ra từ số ván đã đấu.",
   "Ảnh tướng lạ: so với ảnh cũ và trang phục của tướng; không chắc thì để trống, không đoán.",
   "Mortos ở video cũ nay là trang phục Lãnh chúa xương của Arthur.",
+  "Giải trước 2023: trận không có video thì không tính là thiếu phần chỉ video mới cho thấy. Từ 2023, trận mà kênh đã ẩn hoặc xóa video thì đánh dấu “Không còn video” ở mục Video của trận.",
   "Tạm dừng: từ AIC 2026 ghi cả đội xin dừng; ván trước đó để trống.",
   "Phần máy đọc từ video chỉ điền vào ô còn trống, ở dạng bản nháp; không ghi đè phần đã kiểm và không tự xuất bản.",
 ]

@@ -5,17 +5,18 @@ import { MemoryRouter } from "react-router"
 import type { DocumentView, SeriesContent } from "@aov/community-contracts"
 import type { Workspace } from "../src/features/competition/workspace/parts"
 import { setFetch } from "./fixtures/dispatch-fetch"
-import { button, click, render, waitFor, withDom } from "./fixtures/dom"
+import { answerConfirm, button, click, QuietResizeObserver, render, waitFor, withDom } from "./fixtures/dom"
 import { match, team } from "./fixtures/match-records"
 
-withDom({ url: "http://localhost:5175/tournaments/t" })
+withDom({ url: "http://localhost:5175/tournaments/t", globals: () => ({ ResizeObserver: QuietResizeObserver }) })
 setFetch(async () => new Response(JSON.stringify([]), { headers: { "content-type": "application/json" } }))
 
 const { MatchPanel } = await import("../src/features/competition/workspace/match-panel")
+const { tournamentApi } = await import("../src/features/tournaments/api/tournament-api")
 
-/** A pair whose two teams are known, in a tournament whose matches nobody made yet. */
-function Panel({ refuse = false }: { refuse?: boolean }) {
-  const [series, setSeries] = useState<DocumentView<SeriesContent>[]>([])
+/** A pair whose two teams are known, in a tournament whose matches nobody made yet unless a record is given. */
+function Panel({ refuse = false, record }: { refuse?: boolean; record?: DocumentView<SeriesContent> }) {
+  const [series, setSeries] = useState<DocumentView<SeriesContent>[]>(record ? [record] : [])
   const pair = {
     key: "SF1",
     stageCode: "PO",
@@ -56,4 +57,30 @@ test("a match that could not be made keeps the way to its score", async () => {
   await click(button("Nhập tỷ số"))
   assert.equal(scores().length, 0)
   assert.ok(button("Nhập tỷ số"))
+})
+
+test("a match whose channel hid its video is marked so and loses the dead link", async () => {
+  const saved: SeriesContent[] = []
+  const { save } = tournamentApi
+  tournamentApi.save = (async (_kind: string, entry: DocumentView<SeriesContent>, content: SeriesContent) => {
+    saved.push(content)
+    return { ...entry, content }
+  }) as unknown as typeof tournamentApi.save
+  const record = match([3, 1], { sourceUrl: "https://www.youtube.com/watch?v=LMwyudO4a94" })
+
+  await render(<Panel record={record} />, { wrap })
+  await click(document.querySelector('button[aria-label="Đổi video"]'), "the video's pencil")
+  await click(document.querySelector('form[aria-label="Video của trận"] [role="checkbox"]'), "the mark")
+  await click(button("Lưu video"))
+  await answerConfirm("Gỡ video")
+  await waitFor(() => saved.length === 1, "The mark is saved")
+  tournamentApi.save = save
+
+  assert.deepEqual([saved[0]!.videoLost, saved[0]!.sourceUrl], [true, undefined])
+})
+
+test("a match without any video left says so", async () => {
+  await render(<Panel record={match([3, 1], { videoLost: true })} />, { wrap })
+
+  assert.match(document.body.textContent ?? "", /Không còn video/)
 })
