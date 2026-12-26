@@ -29,6 +29,7 @@ public interface GameplayContextRepository extends Repository<PatchRelease, UUID
             """)
     List<GameplayContext> effective(String region, Instant at, Pageable page);
 
+    /** The patches a market may read up to {@code cutoff}; a test build that is not out is none of them (ADR-091). */
     @Query("""
             select v.id as id,p.id as patchId,p.code as code,v.rulesetId as rulesetId,
                 v.rulesetOrdinal as ordinal,v.seasonId as seasonId,s.code as seasonCode,
@@ -37,6 +38,7 @@ public interface GameplayContextRepository extends Repository<PatchRelease, UUID
             left join RankedSeason s on s.id=v.seasonId
             where v.rulesetId=:rulesetId and v.status=com.wikiaov.patch.internal.domain.PatchVariantStatus.PUBLISHED and p.status=com.wikiaov.patch.internal.domain.PatchStatus.PUBLISHED
                 and v.publishedAt<=:at and v.rulesetOrdinal<=:cutoff
+                and (v.testOpenedOn is null or v.outAt<=:at)
                 and (:seasonId is null or v.seasonId=:seasonId)
                 and (:patchVariantId is null or v.id=:patchVariantId)
             order by v.rulesetOrdinal desc,v.id

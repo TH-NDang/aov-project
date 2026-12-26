@@ -1272,6 +1272,10 @@ V107 (10/12/2026, ADR-052) thêm `test_opened_on DATE NULL`: ngày máy chủ th
 không lên máy chủ thử nghiệm. Từ ngày đó (theo múi giờ của thị trường) tới khi thị trường lên bản, Wiki hiện variant ở
 trang Máy chủ thử nghiệm, kể cả khi variant còn `DRAFT`.
 
+Từ 26/12/2026 (ADR-091), `ruleset_ordinal` của variant có `test_opened_on` mà chưa thị trường đang mở nào có chỉ là chỗ
+ghi: khi đọc và khi viết, nó đứng sau mọi variant khác của ruleset. Lúc một bản có lịch phát hành, backend tự đổi chỗ ghi
+của nó so với các bản thử nghiệm chưa ra trong cùng mùa cho đúng thứ tự ra mắt.
+
 ---
 
 ### Ghi chú bổ sung của variant
@@ -1878,7 +1882,7 @@ Cross-module MediaAsset references trong diagram là logical references dù data
 
 V010 bổ sung DATA_BASELINE vào constraint cause của hero_revision. Không đổi hoặc suy đoán mốc cho dữ liệu legacy. Không sửa migration cũ. DATA_BASELINE tạo qua luồng mới luôn có effective_from_patch_variant_id; section chưa biết chỉ nằm trong draft, publication vẫn giữ validation đầy đủ.
 
-ruleset_ordinal là thứ tự so sánh, không phải ID hay tên mùa. Chèn trước một variant dịch các ordinal từ vị trí đó theo thứ tự giảm dần trong cùng transaction khóa ruleset để giữ unique constraint. Các FK vẫn dùng UUID, không thay đổi liên kết revision/release. Thứ tự tương đối của các variant đã tồn tại không đổi.
+ruleset_ordinal là thứ tự so sánh, không phải ID hay tên mùa. Chèn trước một variant dịch các ordinal từ vị trí đó theo thứ tự giảm dần trong cùng transaction khóa ruleset để giữ unique constraint. Các FK vẫn dùng UUID, không thay đổi liên kết revision/release. Thứ tự tương đối của các variant đã tồn tại không đổi, trừ chỗ của bản thử nghiệm chưa ra mắt (ADR-091).
 
 
 ### Bảng `hero.import_job`
@@ -2106,7 +2110,9 @@ ruleset. Sự kiện được bổ sung riêng, không đổi applicability củ
 V026 tạo `<module>.<module>_patch_change_set` riêng cho item, arcana, spell, enchantment.
 Bảng chứa owner_id, ruleset_id, patch_variant_id, from_revision_id nullable, to_revision_id,
 kinds JSONB, translations JSONB (locale/text, tách khỏi gameplay), source_url và actor/thời điểm.
-Unique(owner_id,patch_variant_id); trigger từ chối UPDATE/DELETE. Projection đọc bổ sung các mốc nền
+Unique(owner_id,patch_variant_id); trigger từ chối UPDATE/DELETE. V132 cho UPDATE khi patch là bản thử nghiệm chưa thị
+trường nào có (`test_opened_on` có giá trị và không có release `SCHEDULED` đã tới giờ ở thị trường `ACTIVE`), miễn id,
+owner, ruleset và patch giữ nguyên: số của bản thử nghiệm còn đổi cho tới ngày ra mắt (ADR-052). Projection đọc bổ sung các mốc nền
 và GAME_PATCH chưa phân loại từ revision; không ghi bản sao cho patch không thay đổi.
 REMOVED giữ snapshot quá khứ nhưng loại khỏi phân giải public từ patch đó; ADDED sau đó có thể khôi phục.
 V129 cho `patch_variant_id` của `item.item_patch_change_set` được trống, chỉ khi `kinds = ["REMOVED"]`: trang bị bị bỏ
