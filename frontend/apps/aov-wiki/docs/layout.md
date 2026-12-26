@@ -607,6 +607,10 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     (`map-controls.tsx`). Công tắc "Mô hình 3D" / "Ảnh trong game" nằm cuối hàng tên trang, trên điện thoại
     nằm trong bàn bản đồ. Trong mô hình, đối tượng đã có hình 3D thì biểu tượng của nó chỉ hiện khi trỏ vào hoặc chọn. Biểu tượng
     của từng nơi là `map-marker.tsx`; boss đi tuần là `map-walker.tsx`, đi theo giờ do `use-patrol.ts` tính.
+  - Biểu tượng năm vai (`map-roles.tsx`, `use-roles.ts`) có cho cả hai phe, mang màu của phe (26/12/2026). Hai phe tới cùng một chỗ thì
+    hai biểu tượng đứng cạnh nhau; biểu tượng đứng ngay sau quái to thì lệch sang bên để không che nó (`asideOf`); biểu tượng ở sát
+    mép trên bàn thì hạ xuống, trên điện thoại hạ dưới hàng nút (`data-kept`). Thẻ của vai ghi phe dưới tên. Phe đỏ đi từ góc trên bên phải
+    nên thẻ của nó neo ở góc dưới bên trái, thẻ của phe xanh đứng cạnh biểu tượng.
   - Dưới bàn bản đồ chỉ có diễn biến trận (`map-timeline.tsx`), không có nút hay mục nào khác (25/12/2026). Thanh thời gian cắt
     thành từng chặng ở mỗi mốc. Mỗi chặng dài đúng số phút của nó (`stretchesOf`) và mang biểu tượng của thứ xuất hiện ở mốc mở đầu;
     bấm cả chặng là mở mốc, kéo ngang là tua giờ, phần đã qua tô vàng nhạt tới cây kim. Trước thanh là nút chạy, giờ, và tốc độ với một nút

@@ -2810,7 +2810,8 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
 - Hình của đường và khu vực (24/12/2026): Wiki vẽ khu vực theo `outline`, hai hình cạnh nhau chung một viền cong; còn đường theo `path` với bề rộng đo tới `terrain` loại
   `WALL` hoặc `JUNGLE` gần nhất (tối đa 4,8 đơn vị mỗi bên), dừng ở mép khu vực có nhà chính. Đi rừng và trợ thủ
   không có hình đường. Bấm vào tên khu vực trên bản đồ là mở thẻ của khu vực đó.
-- Biểu tượng vai (24/12/2026): mỗi `lanes` có một biểu tượng nổi trên chỗ của nó, bấm vào mở thẻ và hiện đường sáng từ nhà xanh.
+- Biểu tượng vai (24/12/2026, cả hai phe từ 26/12/2026): mỗi `lanes` có một biểu tượng cho mỗi phe, nổi trên chỗ của nó, bấm vào mở thẻ ghi tên
+  phe và hiện đường sáng từ nhà của phe đó. `positions` là chỗ của phe xanh; chỗ của phe đỏ là `(100 - x, 100 - y)`.
   Vai có đường lính đứng ở điểm trên `path` gần `positions` đầu tiên nhất. Vai `JUNGLE` và `SUPPORT` đứng ở từng điểm của
   `positions`, `path` của chúng không dùng tới vì đường được tìm vòng qua `WALL` và trụ. Có từ hai điểm thì đó là các chỗ người chơi
   chọn: viền nét đứt, thẻ có hàng “Chọn 1 chỗ” ghi phía Caesar hay phía Rồng, và chỗ chưa chọn vẫn hiện bằng nét đứt.

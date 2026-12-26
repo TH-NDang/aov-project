@@ -111,6 +111,9 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   Mỗi chỗ một biểu tượng viền nét đứt, đứng thấp ngay trên bụi cỏ của chỗ đó. Khi mở, chỗ đang chọn có dải sáng, các chỗ còn lại giữ nét đứt vàng cùng đường nét đứt, và
   thẻ có hàng “Chọn 1 chỗ”. Đường tới từng chỗ do mã tìm quanh vách đá và trụ (`packages/ui/src/lib/map-roles.ts`), nên Admin chỉ
   đặt biểu tượng, dời biểu tượng là đường đổi theo. Bản đồ dịch sang một bên khi cần để thẻ không che chỗ nào.
+- **Cả hai phe đều có đủ năm vai** (26/12/2026, chủ dự án yêu cầu). Biểu tượng mang màu của phe, bấm vào thì đường sáng chạy từ nhà
+  của phe đó. Dữ liệu vẫn chỉ ghi chỗ của phe xanh: bản đồ xoay nửa vòng thì trùng với chính nó, nên chỗ của phe đỏ là điểm đối
+  xứng qua tâm, và Admin không phải nhập hai lần. Hai bụi trên sông của Trợ thủ trùng nhau khi xoay, nên hai biểu tượng đứng cạnh nhau.
 - **Boss ngẫu nhiên được rút như một trận thật** (24/12/2026, chủ dự án yêu cầu). Mở mốc 15:00 thì chỉ một con ra ở một hang, bấm xúc
   xắc để rút lại; mốc 20:00 là chính con đó đi tuần. Lúc chưa chọn giờ thì bản đồ vẫn hiện cả hai hang, để người đọc biết mọi khả năng.
 - **Quái và lính hiện theo giờ khi bật “Hiện theo giờ trận”.** Lúc chưa chọn giờ nào thì bản đồ hiện đủ mọi thứ; khi đồng hồ chạy hoặc
