@@ -181,9 +181,6 @@ export function coverAt(
   return terrainOf(content, "BUSH").some(({ outline }) => inside(at, outline)) ? "hidden" : null
 }
 
-/** The same place on the other side of the river: the two halves of the map lie across it from each other. */
-export const mirrored = <Place extends MapPoint>(place: Place): Place => ({ ...place, x: place.y, y: place.x })
-
 /** How far out free ground is looked for, in what steps and in how many directions. */
 const SEARCH = { far: 12, step: 0.4, ways: 32 }
 /** How far from a wall somebody stands. */

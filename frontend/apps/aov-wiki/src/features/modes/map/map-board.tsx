@@ -54,7 +54,7 @@ import { useSight } from "./use-sight"
 import { useStanding } from "./use-standing"
 import { useThinned } from "./use-thinned"
 import { isNamedBy, PATROL_BOSS, RANDOM_BOSS } from "./map-layer-model"
-import { calloutLabelId, groundLabelId, markerLabelId, placed, placeNames, raisedAt } from "./map-names"
+import { asideOf, calloutLabelId, groundLabelId, markerLabelId, placed, placeNames, raisedAt } from "./map-names"
 import { MapRoles } from "./map-roles"
 import { MapOver } from "./map-over"
 import { MapStatues, type HeroesByCode } from "./map-statues"
@@ -69,6 +69,11 @@ const PLANE = 1400
 
 /** How close to the upper edge the signs of a walking monster come, in pixels: it starts in the far corner. */
 const TOP = 40
+/** The same for the plate of a role on a phone, whose board has its buttons along that edge, and how wide that is. */
+const TOP_PHONE = 70
+const PHONE = 600
+/** How far under its place such a plate goes before it leaves the board with it. */
+const SINK = 14
 
 /** How long the view must rest before the names look for new places, in milliseconds. */
 const REST = 140
@@ -131,6 +136,7 @@ export function MapBoard({
   faintRoute = false,
   patrolTime = null,
   roles = NONE,
+  openRole = null,
   picked = 0,
   onRole,
   faintRoles = false,
@@ -187,9 +193,10 @@ export function MapBoard({
   patrolTime?: PatrolTime
   /** The roles shown over the places they play. */
   roles?: readonly Role[]
+  openRole?: Role | null
   /** Which of its places the open role has taken. */
   picked?: number
-  onRole?: (code: string, spot: number) => void
+  onRole?: (role: Role, spot: number) => void
   /** Draws them faint while the board speaks of something else. */
   faintRoles?: boolean
   /** The lanes and areas drawn on the ground, each with its name. */
@@ -277,7 +284,7 @@ export function MapBoard({
     const moved = seen !== placedIn.current
     placedIn.current = seen
     for (const element of places.current) {
-      const { x, y, h, head, monster, label, walks, lift } = element.dataset
+      const { x, y, h, head, monster, label, walks, lift, kept } = element.dataset
       if (!moved && walks == null) continue
       const spot = { x: Number(x), y: Number(y) }
       const body = monster ? renderer.current?.headAt(spot.x, spot.y) : Number(head ?? 0)
@@ -286,11 +293,12 @@ export function MapBoard({
       const offset = label ? names.current.get(label) : undefined
       if (label) element.toggleAttribute("data-placed", !!offset)
       const across = top.x + (offset?.x ?? 0)
-      const down = lift ? Math.max(TOP, top.y - Number(lift)) : top.y + (offset?.y ?? 0)
+      const foot = project(matrix, spot.x, spot.y).y * height
+      const under = kept == null ? -Infinity : Math.min(width < PHONE ? TOP_PHONE : TOP, foot + SINK)
+      const down = lift ? Math.max(TOP, top.y - Number(lift)) : Math.max(under, top.y + (offset?.y ?? 0))
       element.style.transform = `translate3d(${across.toFixed(1)}px, ${down.toFixed(1)}px, 0)`
       if (!raised.up && !raised.head) continue
-      const foot = project(matrix, spot.x, spot.y).y * height
-      element.style.setProperty("--stem", `${Math.max(0, foot - top.y).toFixed(1)}px`)
+      element.style.setProperty("--stem", `${Math.max(0, foot - Math.max(under, top.y)).toFixed(1)}px`)
     }
     if (!moved) return
     setTurn(Math.round(view.turn))
@@ -315,7 +323,13 @@ export function MapBoard({
       const seen = [...matrix, width, height].join()
       const before = seen === namedIn.current ? names.current : undefined
       namedIn.current = seen
-      const stood = roles.flatMap(({ spots }) => spots.map(({ place }) => ({ ...place, choice: spots.length > 1 })))
+      const stood = roles.flatMap((role) =>
+        role.spots.map((spot) => ({
+          ...spot.place,
+          choice: role.spots.length > 1,
+          aside: asideOf(content, role, spot),
+        })),
+      )
       const resting = markers.filter((marker) => marker !== walker)
       const shown = {
         markers: resting,
@@ -596,7 +610,15 @@ export function MapBoard({
         />
       )}
 
-      <MapRoles roles={roles} open={highlightLane} picked={picked} glow={glow} dim={faintRoles} onPick={onRole} />
+      <MapRoles
+        content={content}
+        roles={roles}
+        open={openRole}
+        picked={picked}
+        glow={glow}
+        dim={faintRoles}
+        onPick={onRole}
+      />
 
       <MapStatues
         statues={watch.statues}

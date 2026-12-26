@@ -94,7 +94,7 @@ export function MapDetails({
       {chosen.kind === "area" ? (
         <AreaDetails {...shared} area={chosen.area} />
       ) : chosen.kind === "lane" ? (
-        <LaneDetails {...shared} lane={chosen.lane} action={action} />
+        <LaneDetails {...shared} lane={chosen.lane} action={action} line={line} />
       ) : chosen.patrol ? (
         <PatrolDetails {...shared} object={chosen.head} patrol={chosen.patrol} />
       ) : (
@@ -225,7 +225,14 @@ function AreaDetails({ content, images, area, onPick, tools }: TextProps & { are
   )
 }
 
-function LaneDetails({ content, lane, onPick, tools, action }: TextProps & { lane: MapLane; action: ReactNode }) {
+function LaneDetails({
+  content,
+  lane,
+  onPick,
+  tools,
+  action,
+  line,
+}: TextProps & { lane: MapLane; action: ReactNode; line: ReactNode }) {
   const text = useWikiText()
   const scope = useWikiContext()
   const heroes = useQuery({ ...heroCatalogQuery(scope), enabled: lane.heroCodes.length > 0 })
@@ -239,6 +246,7 @@ function LaneDetails({ content, lane, onPick, tools, action }: TextProps & { lan
           </span>
         }
         name={lane.name}
+        line={line}
         tools={tools}
       />
       <Tabs>

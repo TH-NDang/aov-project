@@ -1,5 +1,6 @@
-import type { Category, MapPoint, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
+import type { Category, MapContent, MapPoint, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
 import type { Ground } from "@aov/ui/lib/map-grounds"
+import type { Role, RoleSpot } from "@aov/ui/lib/map-roles"
 import { placeLabels, type Box, type LabelSpec, type Point } from "./map-labels"
 import { towerBar } from "./relief/crowd-size"
 import { overhead, project, type Shown } from "./relief/relief-view"
@@ -49,6 +50,29 @@ const ROLE: Raised = { up: 0, head: 4.5 }
 const PICKED: Raised = { up: 0, head: 1.1 }
 const raisedRole = (choice: boolean) => (choice ? PICKED : ROLE)
 const ROLE_FACE = 1.2
+const BETWEEN = 12
+
+/** How near behind a big monster its icon floats over a low plate, and how far beside it the plate is clear, in map units. */
+const BEHIND = 6.5
+const CLEAR = 5.9
+/** The room of a plate, as wide as this on the whole map. */
+const ROOM = 6.9
+
+/**
+ * How far a plate steps aside, as a share of its room: where the same role of both sides goes to one place they stand
+ * side by side, and one behind a big monster leaves that one's icon free.
+ */
+export function asideOf({ objects }: Pick<MapContent, "objects">, { side, spots }: Role, { place, shared }: RoleSpot) {
+  if (shared) return side === "BLUE" ? -0.5 : 0.5
+  if (spots.length < 2) return 0
+  const before = objects
+    .filter(({ category }) => category === "EPIC")
+    .flatMap(({ positions }) => positions)
+    .find(({ x, y }) => y > place.y && y - place.y < BEHIND && Math.abs(x - place.x) < CLEAR)
+  if (!before) return 0
+  const off = place.x - before.x
+  return ((off < 0 ? -1 : 1) * (CLEAR - Math.abs(off))) / ROOM
+}
 
 /**
  * The numbers an element over the ground is placed by. What belongs to a big monster is marked, since its icon floats
@@ -66,6 +90,7 @@ export const placed = (point: Point, height = 0, monster = false) => ({
 export const placedRole = (point: Point, choice: boolean) => ({
   ...placed(point),
   "data-head": raisedRole(choice).head,
+  "data-kept": "",
 })
 
 /** The place of an icon on the board, in its pixels. */
@@ -105,7 +130,7 @@ export function placeNames(
     /** Where soldiers walk to a fight: a note beside it leaves them in sight. */
     stretches: readonly (readonly MapPoint[])[]
     /** The places of the roles, each under its plate. */
-    roles: readonly (Point & { choice: boolean })[]
+    roles: readonly (Point & { choice: boolean; aside: number })[]
     /** The areas that wear their name. */
     grounds: readonly Ground[]
     raise: (marker: Marker, spot: Point) => Raised
@@ -159,8 +184,12 @@ export function placeNames(
       size: face * (shares[marker.object.category] ?? 1),
     })
   }
-  const plates = roles.flatMap(({ x, y, choice }): Box[] => {
-    const [top, foot, side] = [at(x, y, raisedRole(choice)), at(x, y), face * ROLE_FACE]
+  const plates = roles.flatMap(({ x, y, choice, aside }): Box[] => {
+    const side = face * ROLE_FACE
+    const [top, foot] = [at(x, y, raisedRole(choice)), at(x, y)].map((spot) => ({
+      x: spot.x + aside * (side + BETWEEN),
+      y: spot.y,
+    })) as [Point, Point]
     return [square(top, side + 4), { x: foot.x - 7, y: top.y, width: 14, height: Math.max(0, foot.y - top.y) }]
   })
   const obstacles = [

@@ -2,7 +2,9 @@
 .wiki-map-choice {
   font: var(--wiki-type-category);
   display: flex;
-  gap: 10px;
+  /* Thai and Indonesian name the two halves in more words than the card is wide. */
+  flex-wrap: wrap;
+  gap: 6px 10px;
   align-items: center;
   justify-content: space-between;
   color: var(--aov-text);

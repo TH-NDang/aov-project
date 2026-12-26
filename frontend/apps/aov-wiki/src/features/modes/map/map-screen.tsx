@@ -15,6 +15,7 @@ import {
 import { drawFrom, outcomes } from "@aov/ui/lib/map-draw"
 import { groundsOf } from "@aov/ui/lib/map-grounds"
 import { wayOf } from "@aov/ui/lib/map-patrol"
+import type { Role } from "@aov/ui/lib/map-roles"
 import type { Viewer } from "@aov/ui/lib/map-sight"
 import { buildingOf, contested } from "@aov/ui/lib/map-waves"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -30,7 +31,7 @@ import { AREAS, LANES, layerGroups, nameOf, REACH, SOLDIERS } from "./map-layer-
 import { LAYERS_ID, LayersButton, MapLayers } from "./map-layers"
 import { HELP_ID, HelpButton, MapHelp } from "./map-help"
 import { MapReminder } from "./map-parts"
-import { RoleChoice } from "./map-roles"
+import { RoleChoice, RoleSide } from "./map-roles"
 import { MapMoment, MomentSaid } from "./map-moment"
 import { panelTitle } from "./map-panel"
 import { BattleSaid, KillAlways, KillButton, SoldierLine } from "./map-soldiers"
@@ -193,10 +194,10 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     raiseBoard()
   }
   /** Lights the way to a place of a role; the one that is lit already closes. */
-  const openRole = (ref: string, spot: number) => {
-    if (ref === lane?.code && spot === role.picked) return close()
-    role.pick(ref, spot)
-    if (ref !== lane?.code) open(ref)
+  const openRole = (next: Role, spot: number) => {
+    if (next === role.open && spot === role.picked) return close()
+    role.pick(next, spot)
+    if (next.lane !== lane) open(next.lane.code)
   }
   const openLayers = (next: boolean) => {
     setLayersOpen(next)
@@ -314,6 +315,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const isRole = !!lane
   // Once red soldiers are killed the blue ones walk on to the right, so the card keeps off that way.
   const ahead = soldier && met?.soldier?.side === "RED"
+  // A red role comes from the upper right, so its card stands in the other corner instead of over the way.
+  const isRed = role.open?.side === "RED"
   const { beside: cardAt, isChoice } = role
   useEffect(() => {
     if (placeX == null || placeY == null) return
@@ -324,7 +327,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     }
     // A role is read from its base to its place, so the map stays as it is unless that place is out of sight.
     if (isRole && board.current?.sees({ x: placeX, y: placeY })) {
-      if (compact || !isChoice || !cardAt) return
+      if (compact || isRed || !isChoice || !cardAt) return
       before.current ??= board.current.view()
       return board.current.makeRoom(cardAt, CARD_ROOM)
     }
@@ -332,7 +335,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     // Off the middle on a wide screen, away from the side the card opens to; high on a phone, above the drawer.
     const spot = compact ? { x: 0.5, y: 0.42 } : { x: ahead ? 0.64 : placeX > 70 ? 0.6 : 0.4, y: 0.52 }
     board.current?.show({ x: placeX, y: placeY }, spot, isRole ? 1 : compact ? 1.9 : 1.6)
-  }, [placeX, placeY, isRole, roams, isChoice, cardAt, ahead, compact, stage])
+  }, [placeX, placeY, isRole, roams, isChoice, isRed, cardAt, ahead, compact, stage])
 
   const clock = live ? matchClock : null
   const march = useMarchOf(content, towers, time, showsAll, clock, soldiers)
@@ -495,6 +498,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             faintRoute={!opened?.patrol && !walker?.certain}
             patrolTime={patrolTime}
             roles={hidden.has(LANES) && !lane ? NONE : role.roles}
+            openRole={role.open}
             picked={role.picked}
             onRole={openRole}
             faintRoles={view === "tempo" || !!area}
@@ -574,7 +578,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         clear={monster ? 84 : its ? 64 : 30}
         side={ahead ? "left" : "right"}
         narrow={isRole}
-        docked={roams}
+        docked={roams || isRed}
         titled
         stage={stage}
         title={chosen ? text(...nameOf(chosen)) : ""}
@@ -590,7 +594,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             onClose={compact ? undefined : close}
             action={
               lane && role.open && role.open.spots.length > 1 ? (
-                <RoleChoice role={role.open} picked={role.picked} onPick={(spot) => role.pick(lane.code, spot)} />
+                <RoleChoice role={role.open} picked={role.picked} onPick={(spot) => role.pick(role.open!, spot)} />
               ) : building ? (
                 <MapTower
                   tower={building}
@@ -602,7 +606,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
                 its && <KillAlways {...its} />
               )
             }
-            line={its && <SoldierLine {...its} />}
+            line={its ? <SoldierLine {...its} /> : role.open && <RoleSide role={role.open} />}
             beside={its && <KillButton {...its} />}
           />
         )}

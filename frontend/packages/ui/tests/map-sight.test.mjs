@@ -10,7 +10,6 @@ import {
   lightFor,
   lightOf,
   looksOf,
-  mirrored,
   posts,
   REACH,
   seenFrom,
@@ -153,10 +152,6 @@ test("a hero in a bush is hidden until an enemy steps into the same bush", () =>
   }
   assert.equal(cover({ x: 47, y: 42 }), "hidden")
   assert.equal(cover({ x: 41, y: 41 }), "seen")
-})
-
-test("a place has its like across the river", () => {
-  assert.deepEqual(mirrored({ x: 8, y: 92, hero: "a" }), { x: 92, y: 8, hero: "a" })
 })
 
 test("who would stand in a wall stands beside it, and anybody else where asked", () => {
