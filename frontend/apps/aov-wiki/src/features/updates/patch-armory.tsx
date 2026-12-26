@@ -1,26 +1,27 @@
 import { changeKindLabel } from "@aov/ui/lib/change-kinds"
 import { useState, type CSSProperties, type ReactNode } from "react"
 import { Link } from "react-router"
-import { ChangeKind } from "../../components/change-list"
 import { ChangeKindMark } from "../../components/change-tag"
 import { WikiImage } from "../../components/wiki-image"
-import { NewMark } from "../../components/wiki-marks"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { itemChangeLines, type ItemChangeLine } from "../../lib/item-change-lines"
-import { armoryGroups, armoryShelves, keepsArmoryEntry, type ArmoryFilter } from "../../lib/patch-armory"
+import { changeShortWord } from "../../lib/change-short-word"
+import { armoryGroups, armoryKinds, keepsArmoryEntry, zoneRows, type ArmoryFilter } from "../../lib/patch-armory"
 import { inRuns } from "../../lib/patch-order"
 import type { PatchEntryPart, PatchPlace } from "../../lib/patch-address"
 import type { ShopPlace } from "../../lib/patch-shop"
 import { shopRole } from "../../lib/shop-roles"
 import type { PatchChangeRow } from "../../lib/updates-api"
 import { ArmoryGroupMark } from "./armory-group-mark"
-import { TileRail } from "./group-rail"
+import { GroupRail, TileRail } from "./group-rail"
+import { KindZone } from "./patch-kind"
 import { PlaceShareLink } from "./patch-place-link"
 import { PatchPanel } from "./patch-panel"
 import { PatchShopMap, type ShopMapGroup } from "./patch-shop-map"
 import { usePatchPlaces, useShownWhenNamed } from "./use-patch-place"
 import type { ArmoryGroup } from "./use-armory-groups"
 import { useGridColumns } from "./use-grid-columns"
+import { TierMark } from "./tier-mark"
 import { useTierName } from "./use-tier-name"
 import "./patch-armory.css"
 
@@ -46,19 +47,12 @@ export interface ArmoryEntry {
 
 /** How many entries a section holds before its filter chips are worth showing. */
 const FILTER_FROM = 8
-/** This many entries or fewer are shown large, each with what it does, instead of on shelves. */
+/** This many entries or fewer are shown large, each with what it does, instead of by group. */
 const FEW = 4
 
 const MINUS = "−"
-
-/** What the new entries of each part are called. */
-const NEW_ENTRIES: Record<PatchEntryPart, readonly [string, string]> = {
-  hero: ["Tướng mới", "New"],
-  item: ["Món mới", "New"],
-  enchantment: ["Phù hiệu mới", "New"],
-  arcana: ["Ngọc mới", "New"],
-  spell: ["Phụ trợ mới", "New"],
-}
+/** A kind of change that covers more entries than this takes the whole width; those with fewer share it. */
+const SHARES_WIDTH = 8
 
 type ChipLine = Extract<ItemChangeLine, { kind: "stat" | "gain" | "loss" }>
 type WordLine = Exclude<ItemChangeLine, ChipLine>
@@ -158,9 +152,8 @@ function Line({ line }: { line: WordLine }) {
   return <p>{line.text}</p>
 }
 
-/** A changed entry: its picture, name and kind, its stats as chips, then its passives, notes and recipe. */
-function ArmoryCard({ entry }: { entry: ArmoryEntry }) {
-  const { locale } = useWikiContext()
+/** A changed entry: its picture and name, its stats as chips, then its passives, notes and recipe. */
+function ArmoryCard({ entry, as: Title }: { entry: ArmoryEntry; as: "h4" | "h5" }) {
   const { named } = usePatchPlaces()
   const lines = itemChangeLines(entry.row.summary)
   const chips = lines.filter((line): line is ChipLine => CHIPS.has(line.kind))
@@ -178,17 +171,11 @@ function ArmoryCard({ entry }: { entry: ArmoryEntry }) {
       <Art entry={entry} />
       <div className="wiki-armory-card-body" lang={entry.row.actualLocale ?? undefined}>
         <div className="wiki-armory-card-name">
-          <h4>
+          <Title className="wiki-armory-card-title">
             <Name entry={entry} />
-          </h4>
+          </Title>
           <PlaceShareLink place={entry.spot} name={entry.name} />
         </div>
-        {entry.kind && (
-          <span className="wiki-armory-kind" title={changeKindLabel(entry.kind, locale)}>
-            <ChangeKindMark kind={entry.kind} size={18} />
-            <span className="sr-only">{changeKindLabel(entry.kind, locale)}</span>
-          </span>
-        )}
         {chips.length > 0 && (
           <div className="wiki-armory-chips">
             {chips.map((line, index) => (
@@ -265,16 +252,17 @@ function LargeCard({ entry, group }: { entry: ArmoryEntry; group?: string }) {
       <Art entry={entry} large />
       <div className="wiki-armory-card-body" lang={entry.row.actualLocale ?? undefined}>
         <div className="wiki-armory-card-name">
-          <h3>
+          <h4 className="wiki-armory-card-title">
             <Name entry={entry} />
-          </h3>
+          </h4>
           <PlaceShareLink place={entry.spot} name={entry.name} />
         </div>
-        <p className="wiki-armory-large-kind">
-          <ChangeKind kind={entry.kind ?? "UPDATED"} />
-          {group && <span>{group}</span>}
-          <PlaceWords place={entry.place} />
-        </p>
+        {(group || entry.place) && (
+          <p className="wiki-armory-large-group">
+            {group && <span>{group}</span>}
+            <PlaceWords place={entry.place} />
+          </p>
+        )}
         {chips.length > 0 && (
           <div className="wiki-armory-chips">
             {chips.map((line, index) => (
@@ -298,7 +286,7 @@ function LargeCard({ entry, group }: { entry: ArmoryEntry; group?: string }) {
   )
 }
 
-/** A new entry as a framed tile with the "New" mark, its picture over its name. */
+/** A new entry as a framed tile, its picture over its name. */
 function NewTile({ entry }: { entry: ArmoryEntry }) {
   const nameOf = useTierName()
   const { named } = usePatchPlaces()
@@ -318,7 +306,6 @@ function NewTile({ entry }: { entry: ArmoryEntry }) {
         {entry.tier ? nameOf(entry.tier) : null}
         <PlaceWords place={entry.place} />
       </span>
-      <NewMark className="wiki-armory-new-tag" />
       <span className="wiki-armory-new-link">
         <PlaceShareLink place={entry.spot} name={entry.name} />
       </span>
@@ -327,8 +314,8 @@ function NewTile({ entry }: { entry: ArmoryEntry }) {
 }
 
 /**
- * What came into the game, group by group: the tiles run on from line to line under a rail in the colour of their
- * group, which names it where the group or a line begins.
+ * What came into the game, group by group: the tiles run on from line to line under the rail of their group, which
+ * names it where the group or a line begins.
  */
 function NewTiles({
   part,
@@ -368,7 +355,6 @@ function NewTiles({
                 <TileRail
                   mark={group && <ArmoryGroupMark part={part} group={group} />}
                   name={name}
-                  tone={group?.tone}
                   head={index === 0 || (firstOf(run) + index) % columns === 0}
                   tail={index === held.length - 1}
                 />
@@ -382,11 +368,90 @@ function NewTiles({
   )
 }
 
+/** What a patch takes out of the game: dim tiles with their names struck. */
+function RemovedTiles({ entries }: { entries: readonly ArmoryEntry[] }) {
+  const { named } = usePatchPlaces()
+  return (
+    <ul className="wiki-armory-removed">
+      {entries.map((entry) => (
+        <li
+          key={entry.id}
+          id={entry.id}
+          tabIndex={-1}
+          data-place-host=""
+          data-named={named?.id === entry.id || undefined}
+        >
+          <Art entry={entry} />
+          <s>
+            <Name entry={entry} />
+          </s>
+          <PlaceShareLink place={entry.spot} name={entry.name} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** What a patch changed in one way, group by group under their rails, each tier of a group beside its numeral. */
+function ChangedCards({
+  part,
+  entries,
+  groups,
+  tiered,
+}: {
+  part: PatchEntryPart
+  entries: readonly ArmoryEntry[]
+  groups: readonly ArmoryGroup[]
+  /** Whether the entries of the part are told apart by tier. */
+  tiered: boolean
+}) {
+  const text = useWikiText()
+  const nameOf = useTierName()
+  const cards = (held: readonly ArmoryEntry[]) => (
+    <div className="wiki-armory-grid">
+      {held.map((entry) => (
+        <ArmoryCard key={entry.id} entry={entry} as={groups.length ? "h5" : "h4"} />
+      ))}
+    </div>
+  )
+  if (!groups.length) return cards(entries)
+  return (
+    <div className="wiki-armory-groups">
+      {armoryGroups(
+        entries,
+        groups.map((group) => group.code),
+      ).map(({ category, entries: held }) => {
+        const group = groups.find(({ code }) => code === category)
+        const levels = tiered ? inRuns(held, (entry) => entry.tier ?? 0) : []
+        const across = Math.max(...(tiered ? levels.map(({ entries: level }) => level.length) : [held.length]))
+        return (
+          <div key={category ?? "other"} className="wiki-armory-group" style={{ "--across": across } as CSSProperties}>
+            <GroupRail
+              as="h4"
+              mark={group && <ArmoryGroupMark part={part} group={group} />}
+              name={group?.name ?? text("Khác", "Other")}
+              count={held.length}
+            />
+            {tiered
+              ? levels.map(({ part: tier = 0, entries: level }) => (
+                  <div key={tier} className="wiki-armory-level" role="group" aria-label={nameOf(tier)}>
+                    <TierMark tier={tier} />
+                    {cards(level)}
+                  </div>
+                ))
+              : cards(held)}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 /**
- * What a patch changed in one part of the armory, laid out the way players look for it: what came into the game as
- * framed cards, with a map of the shop for new items; then the changed entries grouped as the game groups them, each
- * with its stats as chips (old value struck, new value in the colour of what it does); what left the game last, as
- * struck-out tiles. Chips on top filter the shelves. A patch that changed only a few shows each of them large instead.
+ * What a patch changed in one part of the armory, first by what was done, as players look for it: a zone for all that is
+ * new, with a map of the shop for new items, then one for what was remade, buffed, nerfed and balanced, and one for what
+ * left the game. A zone holds its entries by group and tier, or each of them large when the patch changed only a few;
+ * zones with little in them stand two by two, the buffs beside the nerfs. Chips on top leave one kind of change or one group.
  */
 export function PatchArmory({
   part,
@@ -402,158 +467,98 @@ export function PatchArmory({
   /** The shop groups that gain an item, as the patch leaves them; none when the places are not recorded. */
   shop?: readonly ShopMapGroup[]
 }) {
+  const { locale } = useWikiContext()
   const text = useWikiText()
-  const nameOf = useTierName()
   const [filter, setFilter] = useState<ArmoryFilter>(null)
-  const { named: opened } = usePatchPlaces()
   useShownWhenNamed(entries, () => setFilter(null))
   const order = groups.map((group) => group.code)
-  const shelves = armoryShelves(entries, order)
-  const groupOf = (code: string | null) => groups.find((group) => group.code === code)
+  const groupOf = (code: string | null | undefined) => groups.find((group) => group.code === code)
   const groupName = (code: string | null) => groupOf(code)?.name ?? code ?? text("Khác", "Other")
-  const mark = (code: string | null) => {
-    const group = groupOf(code)
-    return group && <ArmoryGroupMark part={part} group={group} />
-  }
-  const kept = (entry: ArmoryEntry) => keepsArmoryEntry(filter, entry, order)
-  const chips: { key: string; label: string; count: number; value: ArmoryFilter; mark?: ReactNode }[] = [
-    ...(shelves.added.length
-      ? [
-          {
-            key: "added",
-            label: text("Mới", "New"),
-            count: shelves.added.length,
-            value: "added" as const,
-            mark: <ChangeKindMark kind="ADDED" size={16} />,
-          },
-        ]
-      : []),
-    ...shelves.groups.map((group) => ({
-      key: group.category ?? "other",
-      label: groupName(group.category),
-      count: group.entries.length,
-      value: { category: group.category },
-      mark: mark(group.category),
-    })),
-    ...(shelves.removed.length
-      ? [
-          {
-            key: "removed",
-            label: text("Đã gỡ", "Removed"),
-            count: shelves.removed.length,
-            value: "removed" as const,
-            mark: <ChangeKindMark kind="REMOVED" size={16} />,
-          },
-        ]
-      : []),
-  ]
-  const pressed = (value: ArmoryFilter) => JSON.stringify(value) === JSON.stringify(filter)
-  const added = shelves.added.filter(kept)
-  const removed = shelves.removed.filter(kept)
-  const named = groups.length > 0
-  // Where every changed entry is of one tier, naming it would say nothing.
-  const tiered = new Set(shelves.groups.flatMap((group) => group.entries.map((entry) => entry.tier))).size > 1
   const sold = part === "item"
-  const changed = shelves.groups
-    .map(({ category, entries: held }) => ({ category, shown: held.filter(kept) }))
-    .filter(({ shown }) => shown.length > 0)
-  const headed = named || changed.length > 1 || added.length > 0 || removed.length > 0
+  const map = (kind: string) =>
+    sold && kind === "ADDED" && shop.length > 0 && <PatchShopMap groups={shop} groupName={groupName} />
 
-  if (entries.length <= FEW)
-    return (
-      <PatchPanel part={part}>
+  const kinds = armoryKinds(entries)
+  const parts = groups.length > 0 ? armoryGroups(entries, order) : []
+  // Where every changed entry is of one tier, naming it would say nothing.
+  const tiered = new Set(entries.map((entry) => entry.tier)).size > 1
+  const zones = armoryKinds(entries.filter((entry) => keepsArmoryEntry(filter, entry, order)))
+  const rows = zoneRows(zones, ({ kind, entries: held }) => held.length > SHARES_WIDTH || !!map(kind))
+  const contents = (kind: string, held: readonly ArmoryEntry[]) => {
+    if (entries.length <= FEW)
+      return (
         <div className="wiki-armory-few">
-          {entries.map((entry) => (
-            <LargeCard key={entry.id} entry={entry} group={groupOf(entry.category ?? null)?.name} />
+          {held.map((entry) => (
+            <LargeCard key={entry.id} entry={entry} group={groupOf(entry.category)?.name} />
           ))}
         </div>
-        {sold && added.length > 0 && <PatchShopMap groups={shop} groupName={groupName} />}
-      </PatchPanel>
+      )
+    if (kind === "ADDED") return <NewTiles part={part} entries={held} groups={groups} />
+    if (kind === "REMOVED") return <RemovedTiles entries={held} />
+    return <ChangedCards part={part} entries={held} groups={groups} tiered={tiered} />
+  }
+  const chip = (value: NonNullable<ArmoryFilter>, count: number, name: ReactNode) => {
+    const pressed = JSON.stringify(value) === JSON.stringify(filter)
+    return (
+      <button
+        key={JSON.stringify(value)}
+        type="button"
+        aria-pressed={pressed}
+        onClick={() => setFilter(pressed ? null : value)}
+      >
+        {name} <b>{count}</b>
+      </button>
     )
-
+  }
   return (
     <PatchPanel part={part}>
-      {entries.length >= FILTER_FROM && chips.length > 1 && (
+      {entries.length >= FILTER_FROM && (kinds.length > 1 || parts.length > 1) && (
         <div className="wiki-armory-filter" role="group" aria-label={text("Lọc", "Filter")}>
-          <button type="button" aria-pressed={filter === null} onClick={() => setFilter(null)}>
-            {text("Tất cả", "All")} <b>{entries.length}</b>
-          </button>
-          {chips.map((chip) => (
-            <button
-              key={chip.key}
-              type="button"
-              aria-pressed={pressed(chip.value)}
-              onClick={() => setFilter(pressed(chip.value) ? null : chip.value)}
-            >
-              {chip.mark}
-              {chip.label} <b>{chip.count}</b>
+          <span>
+            <button type="button" aria-pressed={filter === null} onClick={() => setFilter(null)}>
+              {text("Tất cả", "All")} <b>{entries.length}</b>
             </button>
-          ))}
-        </div>
-      )}
-      {added.length > 0 && (
-        <div className="wiki-armory-shelf">
-          <h3>{text(...NEW_ENTRIES[part])}</h3>
-          <NewTiles part={part} entries={added} groups={groups} />
-        </div>
-      )}
-      {sold && added.length > 0 && <PatchShopMap groups={shop} groupName={groupName} />}
-      {changed.length > 0 && (
-        <div className="wiki-armory-shelves">
-          {changed.map(({ category, shown }) => (
-            <div
-              className="wiki-armory-shelf"
-              key={category ?? "other"}
-              style={{ "--shelf-tone": groupOf(category)?.tone } as CSSProperties}
-            >
-              {headed && (
-                <h3>
-                  {mark(category)}
-                  {named ? groupName(category) : text("Thay đổi", "Changed")}
-                  <small>{shown.length}</small>
-                </h3>
+            {kinds.length > 1 &&
+              kinds.map(({ kind, entries: held }) =>
+                chip(
+                  { kind },
+                  held.length,
+                  <>
+                    <ChangeKindMark kind={kind} size={16} />
+                    <span title={changeKindLabel(kind, locale)}>{changeShortWord(kind, locale)}</span>
+                  </>,
+                ),
               )}
-              {inRuns(shown, (entry) => (tiered ? entry.tier : null)).map(({ part: tier, entries: level }) => (
-                <div key={tier ?? "none"} className="wiki-armory-tier">
-                  {tier && (
-                    <p className="wiki-armory-tier-name">
-                      {nameOf(tier)}
-                      <small>{level.length}</small>
-                    </p>
-                  )}
-                  <div className="wiki-armory-grid">
-                    {level.map((entry) => (
-                      <ArmoryCard key={entry.id} entry={entry} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ))}
+          </span>
+          {parts.length > 1 && (
+            <span>
+              {parts.map(({ category, entries: held }) => {
+                const group = groupOf(category)
+                return chip(
+                  { category },
+                  held.length,
+                  <>
+                    {group && <ArmoryGroupMark part={part} group={group} />}
+                    {groupName(category)}
+                  </>,
+                )
+              })}
+            </span>
+          )}
         </div>
       )}
-      {removed.length > 0 && (
-        <div className="wiki-armory-shelf">
-          <h3>{sold ? text("Bị gỡ khỏi cửa hàng", "Taken out of the shop") : text("Đã gỡ", "Removed")}</h3>
-          <ul className="wiki-armory-removed">
-            {removed.map((entry) => (
-              <li
-                key={entry.id}
-                id={entry.id}
-                tabIndex={-1}
-                data-place-host=""
-                data-named={opened?.id === entry.id || undefined}
-              >
-                <Art entry={entry} />
-                <s>
-                  <Name entry={entry} />
-                </s>
-                <PlaceShareLink place={entry.spot} name={entry.name} />
-              </li>
+      <div className="wiki-armory-zones">
+        {rows.map((row) => (
+          <div key={row[0].kind} className="wiki-armory-row">
+            {row.map(({ kind, entries: held }) => (
+              <KindZone key={kind} as="h3" kind={kind} count={held.length} className="wiki-armory-zone">
+                {contents(kind, held)}
+                {map(kind)}
+              </KindZone>
             ))}
-          </ul>
-        </div>
-      )}
+          </div>
+        ))}
+      </div>
     </PatchPanel>
   )
 }

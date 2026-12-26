@@ -1440,7 +1440,6 @@ export const phrases: Phrases = {
   Recipe: "สูตรผสม",
   "New passive": "สกิลติดตัวใหม่",
   "Removed passive": "สกิลติดตัวที่ถูกนำออก",
-  "Taken out of the shop": "นำออกจากร้านค้า",
   "Fixes and optimisations": "แก้บั๊กและปรับปรุง",
   Season: "ซีซัน",
   "In effect": "มีผล",

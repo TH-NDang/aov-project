@@ -2,6 +2,11 @@
  * The shop groups that gain an item, side by side and laid out as the game's shop: three columns read from top to
  * bottom. The items that were there already stand back, so the ringed new ones are found at a glance.
  */
+.wiki-shop-map-part > h4 {
+  font: var(--wiki-type-meta);
+  margin: 0 0 8px;
+  color: var(--aov-muted);
+}
 .wiki-shop-map {
   display: flex;
   flex-wrap: wrap;
@@ -11,10 +16,9 @@
   width: 168px;
   border-radius: var(--aov-radius-card);
   padding: 12px;
-  background: var(--aov-surface);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 10%, transparent);
+  background: color-mix(in srgb, var(--aov-text) 4%, transparent);
 }
-.wiki-shop-map-group h4 {
+.wiki-shop-map-group h5 {
   font: var(--wiki-type-category);
   display: flex;
   align-items: center;
@@ -22,10 +26,10 @@
   margin: 0 0 10px;
   color: var(--aov-text);
 }
-.wiki-shop-map-group h4 small {
+.wiki-shop-map-group h5 small {
   font: var(--wiki-type-meta);
   margin-left: auto;
-  color: var(--aov-mark-jade);
+  color: var(--aov-text-soft);
 }
 .wiki-shop-map-columns {
   display: grid;
@@ -65,12 +69,12 @@
   place-items: center;
   border-radius: inherit;
   color: inherit;
-  outline: 2px solid var(--aov-mark-jade);
+  outline: 2px solid var(--aov-text-soft);
   outline-offset: 1px;
   text-decoration: none;
 }
 .wiki-shop-map-cell[data-new] > a:hover {
-  outline-color: var(--aov-mark-jade-top);
+  outline-color: var(--aov-text);
 }
 .wiki-shop-map-cell[data-new] > a:focus-visible {
   outline-width: 3px;
@@ -91,12 +95,12 @@
   background: color-mix(in srgb, var(--aov-text) 16%, var(--aov-raised));
   color: inherit;
   cursor: help;
-  outline: 2px solid var(--aov-mark-jade);
+  outline: 2px solid var(--aov-text-soft);
   outline-offset: 1px;
 }
 .wiki-shop-folder:is(:hover, [data-state$="open"]) {
   background: color-mix(in srgb, var(--aov-text) 26%, var(--aov-raised));
-  outline-color: var(--aov-mark-jade-top);
+  outline-color: var(--aov-text);
 }
 .wiki-shop-folder:focus-visible {
   outline-width: 3px;
@@ -122,8 +126,8 @@
   height: 16px;
   place-items: center;
   border-radius: var(--aov-radius-pill);
-  background: var(--aov-mark-jade);
-  color: var(--aov-mark-jade-ink);
+  background: var(--aov-text-soft);
+  color: var(--aov-wiki-night);
 }
 /* What the folder opens: each item with the role that finds it. */
 .wiki-shop-roles {
@@ -165,7 +169,7 @@
     max-width: 168px;
     padding: 10px 8px;
   }
-  .wiki-shop-map-group h4 {
+  .wiki-shop-map-group h5 {
     gap: 4px;
   }
   .wiki-shop-map-columns {

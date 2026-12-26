@@ -1,6 +1,6 @@
-import { changeKindLabel, changeKindRank, changeKindTone } from "@aov/ui/lib/change-kinds"
+import { changeKindLabel, changeKindRank } from "@aov/ui/lib/change-kinds"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { Fragment, useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import { ChangeDisclosure, ChangeKind, ChangeList } from "../../components/change-list"
 import { ChangeReason, reasonCovers } from "../../components/change-reason"
@@ -15,7 +15,7 @@ import { HERO_ROLES, localizedHeroOptions, type HeroRole } from "../../lib/hero-
 import type { PatchPlace } from "../../lib/patch-address"
 import { pathAtVersion } from "../../lib/test-build"
 import type { PatchChangeRow } from "../../lib/updates-api"
-import { PatchKindChoice } from "./patch-kind"
+import { PatchKind, PatchKindChoice } from "./patch-kind"
 import { PlaceLink, PlaceShareLink } from "./patch-place-link"
 import { PatchPanel } from "./patch-panel"
 import { usePatchPlaces, useReadingPlace, useShownWhenNamed } from "./use-patch-place"
@@ -55,7 +55,7 @@ export interface HeroEntry {
 const READ_THROUGH = 8
 /** From this many heroes on, a wide screen lists them beside their notes. */
 const LISTED = 4
-/** What a patch brings or remakes opens with its art in full; the others with a wash of it. */
+/** What a patch brings or remakes opens with its art in full; the others with a band of it. */
 const SHOWN_WHOLE = new Set(["RELEASE", "NEW_FORM", "REWORK"])
 
 const kindOf = (entry: HeroEntry) => entry.kind ?? "UPDATED"
@@ -103,7 +103,6 @@ function HeroNotes({
       aria-labelledby={nameId}
       data-place-host=""
       data-named={named?.id === entry.id || undefined}
-      data-tone={kind ? changeKindTone(kind) : undefined}
       data-whole={(entry.splash && SHOWN_WHOLE.has(kindOf(entry))) || undefined}
       hidden={hidden}
     >
@@ -125,7 +124,7 @@ function HeroNotes({
         )}
         <div>
           <div className="wiki-patch-hero-name">
-            <h3 id={nameId}>{page ? <Link to={page}>{name}</Link> : name}</h3>
+            <h4 id={nameId}>{page ? <Link to={page}>{name}</Link> : name}</h4>
             <PlaceShareLink place={entry.spot} name={name} />
           </div>
           <p className="wiki-patch-hero-meta">
@@ -254,7 +253,7 @@ function HeroRail({
 }
 
 /**
- * The heroes of a patch, a card each with its splash art across its head. A wide screen lists them beside the cards; on
+ * The heroes of a patch by kind of change, a card each with its splash art across its head. A wide screen lists them beside the cards; on
  * a phone a long patch has a chip per kind of change, which shows only those heroes. One button opens every long list
  * of changes at once.
  */
@@ -341,20 +340,23 @@ export function PatchHeroes({
       <div className="wiki-patch-heroes" data-railed={railed || undefined}>
         {railed && <HeroRail groups={groups} filter={kindFilter} onFilter={setKindFilter} />}
         <div className="wiki-patch-hero-list">
-          {groups
-            .flatMap((group) => group.heroes)
-            .map((entry) => (
-              <HeroNotes
-                key={entry.key}
-                entry={entry}
-                variantId={variantId}
-                showSummary={!sharedSummary}
-                open={openHeroes.has(entry.key)}
-                onToggle={() => toggleHero(entry.key)}
-                onLongChange={(long) => markLong(entry.key, long)}
-                hidden={!shownHere(entry)}
-              />
-            ))}
+          {groups.map(({ kind, heroes: held }) => (
+            <Fragment key={kind}>
+              {(!kindFilter || kindFilter === kind) && <PatchKind as="h3" kind={kind} count={held.length} lined />}
+              {held.map((entry) => (
+                <HeroNotes
+                  key={entry.key}
+                  entry={entry}
+                  variantId={variantId}
+                  showSummary={!sharedSummary}
+                  open={openHeroes.has(entry.key)}
+                  onToggle={() => toggleHero(entry.key)}
+                  onLongChange={(long) => markLong(entry.key, long)}
+                  hidden={!shownHere(entry)}
+                />
+              ))}
+            </Fragment>
+          ))}
         </div>
       </div>
     </PatchPanel>

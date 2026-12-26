@@ -65,8 +65,8 @@ a.wiki-patch-fix-art:hover {
   height: 20px;
   place-items: center;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--aov-success) 24%, var(--aov-wiki-night));
-  color: var(--aov-success);
+  background: color-mix(in srgb, var(--aov-text) 16%, var(--aov-wiki-night));
+  color: var(--aov-text);
 }
 .wiki-patch-fix-body {
   display: grid;

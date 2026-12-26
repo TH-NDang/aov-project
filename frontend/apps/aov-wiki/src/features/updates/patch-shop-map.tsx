@@ -154,16 +154,16 @@ export function PatchShopMap({
   if (!groups.length) return null
   const byRoleHere = groups.filter((group) => group.columns.flat(2).some((item) => item.role))
   return (
-    <div className="wiki-armory-shelf">
-      <h3>{text("Vị trí trong cửa hàng", "Places in the shop")}</h3>
+    <div className="wiki-shop-map-part">
+      <h4>{text("Vị trí trong cửa hàng", "Places in the shop")}</h4>
       <div className="wiki-shop-map">
         {groups.map((group) => (
           <section key={group.category} className="wiki-shop-map-group" aria-label={groupName(group.category)}>
-            <h4>
-              <ItemCategoryArtwork code={group.category} size={16} />
+            <h5>
+              <ItemCategoryArtwork code={group.category} size={16} plain />
               {groupName(group.category)}
               <small>{text(`${group.added} mới`, `${group.added} new`)}</small>
-            </h4>
+            </h5>
             <div className="wiki-shop-map-columns">
               {group.columns.map((cells, column) => (
                 <ol key={column} aria-label={text(`Cột ${column + 1}`, `Column ${column + 1}`)}>

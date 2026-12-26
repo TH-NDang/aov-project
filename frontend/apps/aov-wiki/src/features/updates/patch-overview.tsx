@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react"
-import { changeKindLabel, changeKindRank, changeKindTone } from "@aov/ui/lib/change-kinds"
+import { changeKindLabel, changeKindRank } from "@aov/ui/lib/change-kinds"
 import { ChangeKindMark } from "../../components/change-tag"
 import type { PublicVideo } from "../../components/videos/video-model"
 import { VideoThumbnail } from "../../components/videos/video-player"
@@ -8,7 +8,7 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { HERO_ROLE_TONES, HERO_ROLES, localizedHeroOptions } from "../../lib/hero-classifications"
+import { HERO_ROLES, localizedHeroOptions } from "../../lib/hero-classifications"
 import { PATCH_PART_NAMES, type PatchPart } from "../../lib/patch-address"
 import { armoryGroups } from "../../lib/patch-armory"
 import { inRuns } from "../../lib/patch-order"
@@ -18,7 +18,7 @@ import { GroupRail } from "./group-rail"
 import type { ArmoryEntry } from "./patch-armory"
 import type { FixEntry } from "./patch-fixes"
 import type { HeroEntry } from "./patch-hero-notes"
-import { PatchKind } from "./patch-kind"
+import { KindZone, PatchKind } from "./patch-kind"
 import { PlaceLink } from "./patch-place-link"
 import { PatchPartIcon, type TabEntry } from "./patch-tabs"
 import type { ArmoryGroup } from "./use-armory-groups"
@@ -172,7 +172,6 @@ function Roles({ heroes }: { heroes: readonly HeroEntry[] }) {
               mark={role && <HeroGlyph name={role.glyph} />}
               name={role?.label ?? text("Khác", "Other")}
               count={entries.length}
-              tone={part && HERO_ROLE_TONES[part]}
             />
             <Faces heroes={entries} />
           </div>
@@ -201,15 +200,16 @@ function Heroes({ heroes }: { heroes: readonly HeroEntry[] }) {
         {tuned.length > 0 && (
           <div className="wiki-patch-groups">
             {byKind(tuned).map(([kind, group]) => (
-              <div
+              <KindZone
                 key={kind}
+                as="h4"
+                kind={kind}
+                count={group.length}
                 className="wiki-patch-group"
-                data-tone={changeKindTone(kind)}
                 style={{ "--faces": group.length } as CSSProperties}
               >
-                <PatchKind as="h4" kind={kind} count={group.length} />
                 <Roles heroes={group} />
-              </div>
+              </KindZone>
             ))}
           </div>
         )}
@@ -298,7 +298,6 @@ function Shelves({
           mark={group && <ArmoryGroupMark part={part} group={group} />}
           name={group?.name ?? text("Khác", "Other")}
           count={held.length}
-          tone={group?.tone}
         />
         <div className="wiki-patch-tiers">
           {inRuns(held, (entry) => (tiered ? (entry.tier ?? 0) : undefined)).map(({ part: tier, entries: level }) => (
@@ -374,20 +373,21 @@ function Icons({
     <Zone part={part} count={entries.length} size={named ? "sorted" : "many"}>
       <div className="wiki-patch-groups">
         {byKind(entries).map(([kind, group]) => (
-          <div
+          <KindZone
             key={kind}
+            as="h4"
+            kind={kind}
+            count={group.length}
             className="wiki-patch-group"
-            data-tone={kind === "REMOVED" ? "gone" : changeKindTone(kind)}
             data-parted={(groups.length > 0 && group.length >= PARTED) || undefined}
             style={{ "--faces": Math.min(group.length, ICONS_ACROSS) } as CSSProperties}
           >
-            <PatchKind as="h4" kind={kind} count={group.length} />
             {groups.length > 0 ? (
               <Shelves part={part} entries={group} groups={groups} tiered={tiered} named={named} />
             ) : (
               <IconRow entries={group} named={named} />
             )}
-          </div>
+          </KindZone>
         ))}
       </div>
     </Zone>

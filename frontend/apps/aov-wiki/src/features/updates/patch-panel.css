@@ -1,5 +1,7 @@
 /* The tab of one part of a patch. Its start stops under the header and the bar of the tabs. */
 .wiki-patch-panel {
+  /* A patch holds very many changes: the marks and the new values carry the colours, the words stay quiet. */
+  --change-word: var(--aov-text-soft);
   min-width: 0;
   scroll-margin-top: calc(var(--wiki-header-height) + 76px);
 }

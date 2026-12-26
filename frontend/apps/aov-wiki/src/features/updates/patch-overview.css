@@ -1,6 +1,6 @@
 /*
  * The overview of a patch: a board of icons. Heroes take its full width, the art of what is new or remade beside faces
- * on a ground faintly tinted by their kind of change. Every other part is a tray as wide as it
+ * on a quiet ground for each kind of change. Every other part is a tray as wide as it
  * has things to show, and draws them in a shape of their own: items as tilted tiles, enchantments as orbs, arcana as
  * cut stones, talents as round-cornered keys, videos as a pile of stills.
  */
@@ -119,7 +119,6 @@
   gap: 14px;
 }
 .wiki-patch-group {
-  --group-tone: var(--aov-info);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
@@ -127,28 +126,7 @@
   flex: 1 1 calc(var(--faces, 1) * 72px + 32px);
   align-content: start;
   gap: 12px;
-  border-radius: var(--aov-radius-card);
   padding: 14px 16px 20px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--group-tone) 9%, var(--aov-surface)),
-    var(--aov-surface) 88%
-  );
-}
-.wiki-patch-group[data-tone="up"] {
-  --group-tone: var(--aov-danger);
-}
-.wiki-patch-group[data-tone="down"] {
-  --group-tone: var(--aov-success);
-}
-.wiki-patch-group[data-tone="rework"] {
-  --group-tone: var(--aov-warning);
-}
-.wiki-patch-group[data-tone="new"] {
-  --group-tone: var(--aov-text);
-}
-.wiki-patch-group[data-tone="gone"] {
-  --group-tone: var(--aov-muted);
 }
 .wiki-patch-zone[data-size="many"] .wiki-patch-group {
   flex: var(--faces, 1) 1 calc(var(--faces, 1) * 56px + 22px);

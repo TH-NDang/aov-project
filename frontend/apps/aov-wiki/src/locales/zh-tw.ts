@@ -1431,7 +1431,6 @@ export const phrases: Phrases = {
   Recipe: "合成配方",
   "New passive": "新增被動",
   "Removed passive": "移除被動",
-  "Taken out of the shop": "從商店移除",
   "Fixes and optimisations": "修正與最佳化",
   Season: "賽季",
   "In effect": "生效日期",

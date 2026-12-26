@@ -1,30 +1,30 @@
-/** What a shelf of an update's armory notes needs to know of an entry: the kind of its change and its group. */
-export interface ShelvedEntry {
+/** What the armory notes of an update need to know of an entry to place it: the kind of its change and its group. */
+export interface PlacedEntry {
   kind?: string | null
   /** The entry's group, such as the shop group "cong" or an enchantment's branch; null for an entry of none. */
   category?: string | null
-  tier?: number | null
-}
-
-export interface ArmoryShelves<T> {
-  /** Entries the update brings into the game. */
-  added: T[]
-  /** The changed entries by group, in the game's order, highest tier first; entries of no known group come last. */
-  groups: { category: string | null; entries: T[] }[]
-  /** Entries the update takes out of the game. */
-  removed: T[]
 }
 
 const isAdded = (kind: string | null | undefined) => kind === "ADDED" || kind === "RELEASE"
 
+/** The kind of change an entry is read under: all that is new together, and what has no kind as an update. */
+export const armoryKind = ({ kind }: Pick<PlacedEntry, "kind">) => (isAdded(kind) ? "ADDED" : (kind ?? "UPDATED"))
+
+/** Entries by kind of change, each kind once, in the order the update lists them. */
+export function armoryKinds<T extends Pick<PlacedEntry, "kind">>(entries: readonly T[]) {
+  const kinds = new Map<string, T[]>()
+  for (const entry of entries) kinds.set(armoryKind(entry), [...(kinds.get(armoryKind(entry)) ?? []), entry])
+  return [...kinds].map(([kind, held]) => ({ kind, entries: held }))
+}
+
+const groupOf = ({ category }: Pick<PlacedEntry, "category">, order: readonly string[]) =>
+  category && order.includes(category) ? category : null
+
 /** Entries by group, in the game's order (`order`, by code); those of no known group come last. */
-export function armoryGroups<T extends Pick<ShelvedEntry, "category">>(
-  entries: readonly T[],
-  order: readonly string[],
-) {
+export function armoryGroups<T extends Pick<PlacedEntry, "category">>(entries: readonly T[], order: readonly string[]) {
   const groups = new Map<string | null, T[]>()
   for (const entry of entries) {
-    const category = entry.category && order.includes(entry.category) ? entry.category : null
+    const category = groupOf(entry, order)
     groups.set(category, [...(groups.get(category) ?? []), entry])
   }
   const rank = (category: string | null) => (category === null ? order.length : order.indexOf(category))
@@ -34,30 +34,31 @@ export function armoryGroups<T extends Pick<ShelvedEntry, "category">>(
 }
 
 /**
- * An update's armory notes laid out the way readers look for them: what came into the game first, then what changed,
- * by group, then what left the game. `order` lists the groups by their codes.
+ * The kinds of change in rows, in their order: one that needs the whole width alone, the others two by two. What was
+ * strengthened and what was weakened always share a row, so the two read against each other.
  */
-export function armoryShelves<T extends ShelvedEntry>(
-  entries: readonly T[],
-  order: readonly string[],
-): ArmoryShelves<T> {
-  // A shelf is read by tier. The patch lists its entries by kind of change first, an order that stays within a tier.
-  const byTier = (held: readonly T[]) => [...held].sort((a, b) => (b.tier ?? 0) - (a.tier ?? 0))
-  return {
-    added: entries.filter((entry) => isAdded(entry.kind)),
-    groups: armoryGroups(byTier(entries.filter((entry) => !isAdded(entry.kind) && entry.kind !== "REMOVED")), order),
-    removed: entries.filter((entry) => entry.kind === "REMOVED"),
-  }
+export function zoneRows<T extends { kind: string }>(zones: readonly T[], needsWidth: (zone: T) => boolean): T[][] {
+  const rows: T[][] = []
+  let open = false
+  zones.forEach((zone, index) => {
+    const alone = needsWidth(zone)
+    const next = zones[index + 1]
+    const paired = zone.kind === "BUFF" && next?.kind === "NERF" && !needsWidth(next)
+    if (open && !alone && !paired) {
+      rows[rows.length - 1].push(zone)
+      open = false
+      return
+    }
+    rows.push([zone])
+    open = !alone
+  })
+  return rows
 }
 
-/** Which of an update's armory notes a filter keeps: all of them, the new ones, one group or the removed ones. */
-export type ArmoryFilter = null | "added" | "removed" | { category: string | null }
+/** Which of an update's armory notes a filter keeps: all of them, those of one kind of change or those of one group. */
+export type ArmoryFilter = null | { kind: string } | { category: string | null }
 
-export function keepsArmoryEntry(filter: ArmoryFilter, entry: ShelvedEntry, order: readonly string[]) {
+export function keepsArmoryEntry(filter: ArmoryFilter, entry: PlacedEntry, order: readonly string[]) {
   if (filter === null) return true
-  if (filter === "added") return isAdded(entry.kind)
-  if (filter === "removed") return entry.kind === "REMOVED"
-  if (isAdded(entry.kind) || entry.kind === "REMOVED") return false
-  const category = entry.category && order.includes(entry.category) ? entry.category : null
-  return category === filter.category
+  return "kind" in filter ? armoryKind(entry) === filter.kind : groupOf(entry, order) === filter.category
 }

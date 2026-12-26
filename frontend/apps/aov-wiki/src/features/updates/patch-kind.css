@@ -1,31 +1,34 @@
-/* A kind of change by name, in its colour: a heading over the entries it covers, or a button that leaves only them. */
+/*
+ * A kind of change by name, its colour in its mark alone: a heading over the entries it covers, or a button that leaves only them; and
+ * the ground they stand on.
+ */
 .wiki-patch-kind {
-  --kind-tone: var(--aov-info);
   font: var(--wiki-type-category);
   display: flex;
   align-items: center;
   gap: 7px;
-  color: var(--kind-tone);
+  color: var(--aov-text);
+}
+/* Over a zone or a run of cards it is what the eye finds first, above the names of the groups. */
+.wiki-patch-kind[data-large] {
+  font: var(--wiki-type-section);
+  gap: 9px;
 }
 .wiki-patch-kind > small {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
 }
-.wiki-patch-kind[data-tone="up"] {
-  --kind-tone: var(--aov-danger);
+.wiki-patch-kind[data-lined]::after {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--aov-line-strong), transparent);
+  content: "";
 }
-.wiki-patch-kind[data-tone="down"] {
-  --kind-tone: var(--aov-success);
-}
-.wiki-patch-kind[data-tone="rework"] {
-  --kind-tone: var(--aov-warning);
-}
-.wiki-patch-kind[data-tone="new"] {
-  --kind-tone: var(--aov-text);
-}
-.wiki-patch-kind[data-tone="gone"] {
-  --kind-tone: var(--aov-muted);
+/* The ground everything of one kind stands on. */
+.wiki-patch-ground {
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-surface);
 }
 .wiki-patch-kind[data-choice] {
   width: 100%;
@@ -38,5 +41,5 @@
 }
 .wiki-patch-kind[data-choice]:enabled:hover,
 .wiki-patch-kind[data-choice][aria-pressed="true"] {
-  background: color-mix(in srgb, var(--kind-tone) 12%, transparent);
+  background: color-mix(in srgb, var(--aov-text) 8%, transparent);
 }

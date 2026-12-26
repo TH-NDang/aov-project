@@ -1455,7 +1455,6 @@ export const phrases: Phrases = {
   Recipe: "Resep",
   "New passive": "Pasif baru",
   "Removed passive": "Pasif yang dihapus",
-  "Taken out of the shop": "Dikeluarkan dari toko",
   "Fixes and optimisations": "Perbaikan dan optimasi",
   Season: "Musim",
   "In effect": "Berlaku",
