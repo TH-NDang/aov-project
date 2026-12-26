@@ -41,6 +41,8 @@ const pages = {
   teams: pageFile(() => import("./features/tournaments/pages/teams-page"), "TeamsPage"),
   video: pageFile(() => import("./features/community/pages/video-page"), "VideoPage"),
   shorts: pageFile(() => import("./features/community/pages/shorts-page"), "ShortsPage"),
+  live: pageFile(() => import("./features/community/pages/live-page"), "LivePage"),
+  official: pageFile(() => import("./features/community/pages/official-page"), "OfficialPage"),
   channels: pageFile(() => import("./features/community/pages/channels-page"), "ChannelsPage"),
   credits: pageFile(() => import("./features/tournaments/pages/credits-page"), "CreditsPage"),
 }
@@ -60,6 +62,8 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
   ["/games/:id", pages.game],
   ["/videos/:id", pages.video],
   ["/shorts/:id", pages.shorts],
+  ["/live", pages.live],
+  ["/official", pages.official],
   ["/pages/:code", pages.profile],
   ["/members/:id", pages.member],
   ["/posts/:id", pages.post],
@@ -72,6 +76,8 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
 const WARM = [
   pages.video,
   pages.shorts,
+  pages.live,
+  pages.official,
   pages.directory,
   pages.competition,
   pages.match,
@@ -94,6 +100,8 @@ const SHAPES: readonly (readonly [string, PageShape, [string, string]?, string?]
   ["/pages/:code", "profile", ["Trang", "Page"]],
   ["/pages", "page", ["Trang", "Pages"]],
   ["/videos/:id", "page", ["Bảng tin", "Feed"]],
+  ["/live", "page", ["Đang trực tiếp", "Live now"]],
+  ["/official", "page", ["Kênh chính thức", "Official channels"]],
 ]
 
 export default function App() {

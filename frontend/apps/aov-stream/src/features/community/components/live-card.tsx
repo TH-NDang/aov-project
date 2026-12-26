@@ -1,0 +1,69 @@
+import { Link } from "react-router"
+import type { LiveVideo } from "@aov/community-contracts"
+import { libraryTitle } from "@aov/ui/lib/video-library"
+import { RegionMark } from "../../../components/region-mark"
+import { StreamIcon } from "../../../components/stream-icon"
+import { StreamImage } from "../../../components/stream-image"
+import { useStreamLocale } from "../../../components/stream-locale"
+import { regionOf } from "../../../lib/live-model"
+import { videoPath } from "../../../lib/video-paths"
+import { compactCount } from "../model/channel-model"
+import { VideoPicture } from "./channel-video-card"
+import "./live-card.css"
+
+/** Where a broadcast is watched: here for one on YouTube, on the page that announced it for one elsewhere. */
+export const livePath = ({ id, channel }: LiveVideo) =>
+  id ? videoPath({ id, form: "VIDEO" }) : `/pages/${encodeURIComponent(channel.pageCode ?? "")}`
+
+/** Its title without the channel's name at the end, which stands beside it. */
+export const liveTitle = ({ title, channel }: LiveVideo) => libraryTitle({ title, channel: { title: channel.name } })
+
+/** The picture of a broadcast, or its channel's where YouTube has none. */
+export function LivePicture({ video, sharp = true }: { video: LiveVideo; sharp?: boolean }) {
+  return video.id ? (
+    <VideoPicture videoId={video.id} sharp={sharp} />
+  ) : (
+    <StreamImage src={video.channel.avatarUrl} name={video.channel.name} className="lc-channel" />
+  )
+}
+
+/** That a broadcast is on, and how many follow it where its channel tells; `large` on a large picture. */
+export function LiveMark({ viewers, large = false }: { viewers: number | null; large?: boolean }) {
+  const { text, languageTag } = useStreamLocale()
+  return (
+    <span className="lc-mark" data-large={large || undefined}>
+      <span className="lc-on">{text("Trực tiếp", "Live")}</span>
+      {viewers !== null && (
+        <span className="lc-viewers">
+          <StreamIcon name="eye" size={13} />
+          <span className="sr-only">{text("Đang xem", "Watching")}</span>
+          {compactCount(viewers, languageTag)}
+        </span>
+      )}
+    </span>
+  )
+}
+
+/**
+ * A broadcast that is on: its picture under the mark, then what it is and whose, with the flag of its region. On a
+ * phone one that is a `line` of a list has its picture at the left, so that several fit on the screen.
+ */
+export function LiveCard({ video, line = false }: { video: LiveVideo; line?: boolean }) {
+  const { name, avatarUrl } = video.channel
+  return (
+    <Link className="lc" data-line={line || undefined} to={livePath(video)}>
+      <span className="lc-picture">
+        <LivePicture video={video} />
+        <LiveMark viewers={video.viewers} />
+      </span>
+      <span className="lc-words">
+        <strong className="lc-title">{liveTitle(video)}</strong>
+        <span className="lc-by">
+          <StreamImage src={avatarUrl} name={name} className="lc-avatar" />
+          <span>{name}</span>
+          <RegionMark code={regionOf(video)} size={14} />
+        </span>
+      </span>
+    </Link>
+  )
+}

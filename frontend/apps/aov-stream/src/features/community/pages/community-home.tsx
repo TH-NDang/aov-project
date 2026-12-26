@@ -11,9 +11,10 @@ import { useCommunitySession } from "../../../lib/stream-auth"
 import { AboutHead } from "../components/about-head"
 import { ActivePages } from "../components/active-pages"
 import { CommunityAside } from "../components/community-aside"
-import { LiveRow } from "../components/community-live"
 import { FeedList } from "../components/feed-list"
 import { FeedLane } from "../components/feed-rows"
+import { LiveRow } from "../components/live-row"
+import { OfficialRow, useOfficialRow } from "../components/official-row"
 import { PostComposer } from "../components/post-composer"
 import "../components/community.css"
 import "./community-home.css"
@@ -25,13 +26,13 @@ const OLD_TABS: Record<string, string> = {
 }
 
 /**
- * The feed, without tabs: the channels that posted lately as round pictures, under them what people and the official
- * pages publish, and beside that a column for Shorts and creators. With `?about=` (`kind:id`) it holds one subject, with the way back to all of it.
+ * The feed, without tabs: the channels that posted lately as round pictures, what is broadcast now and the newest of
+ * the official channels as rows that slide, under them what people and the official pages publish, and beside that a
+ * column for Shorts and creators. With `?about=` (`kind:id`) it holds one subject, with the way back to all of it.
  */
 export function CommunityHome() {
   const { text } = useStreamLocale()
   const compact = usePageLayout() === "compact"
-  const signedIn = useCommunitySession().status === "authenticated"
   const [params, setParams] = useSearchParams()
   const tab = params.get("tab")
   // The page directory once lived here; old links keep their search and kind (people-lists.ts).
@@ -58,17 +59,31 @@ export function CommunityHome() {
       <div className="cp-container">
         <div className="fh">
           {about ? (
-            <AboutHead about={about} onClear={() => setParams({})} />
-          ) : (
             <>
-              <ActivePages />
-              <LiveRow />
-              {signedIn && <PostComposer />}
+              <AboutHead about={about} onClear={() => setParams({})} />
+              <FeedList key={about} about={about} />
             </>
+          ) : (
+            <WholeFeed />
           )}
-          <FeedList key={about} about={about} />
         </div>
       </div>
     </StreamShell>
+  )
+}
+
+/** The feed about everything. */
+function WholeFeed() {
+  const signedIn = useCommunitySession().status === "authenticated"
+  const official = useOfficialRow()
+  const shown = official.reading ? undefined : new Set(official.videos?.map(({ id }) => id))
+  return (
+    <>
+      <ActivePages />
+      <LiveRow />
+      <OfficialRow region={official.region} videos={official.reading ? undefined : (official.videos ?? [])} />
+      {signedIn && <PostComposer />}
+      <FeedList shown={shown} />
+    </>
   )
 }

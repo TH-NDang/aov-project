@@ -1,0 +1,134 @@
+/* The first broadcast: a large picture, and beside it whose it is, its title and the way in. */
+.ls {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  color: var(--hub-text);
+}
+.ls-picture {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  border-radius: var(--hub-radius);
+  background: var(--hub-raised);
+}
+.ls-picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ls-play {
+  position: absolute;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 160ms;
+}
+.ls:is(:hover, :focus-visible) .ls-play {
+  opacity: 1;
+}
+.ls-words {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 16px;
+}
+.ls-by {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+.ls-by > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.ls-by strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.ls-by small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.ls-avatar {
+  --stream-image-size: 44px;
+  --stream-image-radius: 50%;
+}
+.ls-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.ls-facts {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.ls-watch {
+  min-height: 42px;
+  padding-inline: 18px;
+  font-size: 14px;
+}
+
+/* On a phone the picture runs across the screen and is the way in, so there is no button under it. */
+@media (max-width: 899.98px) {
+  .ls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .ls-picture {
+    margin-inline: calc(-1 * var(--hub-gutter));
+    border-radius: 0;
+  }
+  .ls-words {
+    gap: 10px;
+  }
+  .ls-title {
+    order: -1;
+    font-size: 19px;
+    line-height: 26px;
+  }
+  .ls-avatar {
+    --stream-image-size: 36px;
+  }
+  .ls-by {
+    gap: 10px;
+  }
+  .ls-by strong {
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .ls-by small {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .ls-watch {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-play {
+    transition: none;
+  }
+}

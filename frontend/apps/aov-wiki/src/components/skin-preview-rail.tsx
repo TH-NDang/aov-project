@@ -1,7 +1,7 @@
 import { useCallback } from "react"
 import { useWikiText } from "../context/wiki-context"
 import type { SkinEntry } from "../lib/skin-api"
-import { useDragScroll } from "../lib/use-drag-scroll"
+import { useDragScroll } from "@aov/ui/hooks/use-drag-scroll"
 import { SkinArtwork, skinId } from "./skin-artwork"
 import { WikiTip } from "./wiki-tip"
 import "./skin-preview-rail.css"

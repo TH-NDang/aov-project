@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiText } from "../../context/wiki-context"
-import { useDragScroll } from "../../lib/use-drag-scroll"
+import { useDragScroll } from "@aov/ui/hooks/use-drag-scroll"
 import { SideSteps } from "./side-steps"
 import { useSideScroll } from "./use-side-scroll"
 

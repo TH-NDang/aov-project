@@ -1,0 +1,45 @@
+/* A video as a card in a row that slides or a grid. */
+.vc {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 6px;
+}
+.vc-picture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 2px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-raised);
+}
+.vc-picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vc-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 19px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  /* Titles in capitals stack two accents, which would peek in from the line that is cut off. */
+  clip-path: inset(0 0 2px);
+}
+.vc-title > a {
+  color: var(--hub-text);
+}
+.vc-title > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.vc-facts {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}

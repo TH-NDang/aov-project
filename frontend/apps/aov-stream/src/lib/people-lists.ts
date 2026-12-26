@@ -44,8 +44,13 @@ export const pageRoleOf = (profile: { kind: string; content?: { personRoles?: Pe
   return roles.find((role) => role !== "CREATOR") ?? roles[0] ?? null
 }
 
+/** What the feed's rows of broadcasts and of the official channels lead to: all of each, with room for it. */
+export const LIVE_PATH = "/live"
+export const OFFICIAL_PATH = "/official"
+
 /** Whether an address belongs to the feed: its posts and their members, and its videos. */
-export const inFeedPlace = (path: string) => path === "/" || /^\/(posts|members|videos|shorts)(\/|$)/.test(path)
+export const inFeedPlace = (path: string) =>
+  path === "/" || /^\/(posts|members|videos|shorts|live|official)(\/|$)/.test(path)
 
 /**
  * Where a page's kind is listed: teams, players, competition staff and creators in the place of the scene's people,

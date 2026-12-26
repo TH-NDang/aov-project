@@ -1,8 +1,12 @@
+import type { YouTubeBroadcast } from "./channels"
 import type { ProfileKind } from "./pages"
 
 /** How a video of the feed is watched: across the screen, or upright in a list that swipes. */
 export type FeedVideoForm = "VIDEO" | "SHORT"
-/** Who published a video of the feed; `pageId` and `pageCode` name the channel's page on Stream, when it has one. */
+/**
+ * Who published a video of the feed; `pageId` and `pageCode` name the channel's page on Stream, when it has one, and
+ * `region` the region that page names, as a two-letter code; null for a channel of no single region.
+ */
 export type FeedVideoChannel = {
   id: string
   name: string
@@ -11,10 +15,11 @@ export type FeedVideoChannel = {
   official: boolean
   pageId: string | null
   pageCode: string | null
+  region: string | null
 }
 /**
  * A video of the feed (03, ADR-073): of an official channel or of a creator's page. `id` is its YouTube id and
- * `subjects` the heroes its title names, each `hero:id`.
+ * `subjects` the heroes its title names, each `hero:id`. `viewCount` of a broadcast that is on is how many follow it.
  */
 export type FeedVideo = {
   id: string
@@ -23,7 +28,7 @@ export type FeedVideo = {
   publishedAt: string
   durationSeconds: number | null
   viewCount: number | null
-  broadcast: "LIVE" | null
+  broadcast: YouTubeBroadcast | null
   subjects: string[]
   channel: FeedVideoChannel
 }
@@ -39,3 +44,18 @@ export type ActivePage = {
 }
 /** A subject several voices talk about this week: how many they are, and in how many videos and posts. */
 export type FeedTopic = { subject: string; voices: number; videos: number; posts: number }
+/**
+ * A broadcast that is on or due (ADR-089). `id` is its YouTube id, null for one a page announced elsewhere; `viewers`
+ * is how many follow it now, where its channel tells.
+ */
+export type LiveVideo = {
+  id: string | null
+  title: string
+  startsAt: string | null
+  viewers: number | null
+  channel: FeedVideoChannel
+}
+/** What the site's channels broadcast now, soon and lately; `checkedAt` is null until the service has asked YouTube. */
+export type LiveNow = { live: LiveVideo[]; upcoming: LiveVideo[]; ended: FeedVideo[]; checkedAt: string | null }
+/** An official channel that still publishes; the counts are null until the service has read it from YouTube. */
+export type OfficialChannel = { channel: FeedVideoChannel; subscribers: number | null; latestAt: string | null }

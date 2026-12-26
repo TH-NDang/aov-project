@@ -21,6 +21,11 @@
   font-weight: 700;
   line-height: 22px;
 }
+.fd-note {
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
 .fd-more {
   display: inline-flex;
   flex: none;

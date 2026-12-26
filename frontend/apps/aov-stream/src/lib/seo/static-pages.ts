@@ -27,7 +27,9 @@ import {
   competitionsMeta,
   creditsMeta,
   homeMeta,
+  liveMeta,
   matchMeta,
+  officialMeta,
   personMeta,
   plannedDay,
   playerMeta,
@@ -249,6 +251,14 @@ export function buildStaticPages(catalog: StreamCatalog, options: StaticPageOpti
   const channels = published.filter(
     (page) => page.kind === "ORGANIZATION" || (page.kind === "PERSON" && pageRoleOf(page) === "CREATOR"),
   )
+  const channelList = (rows: typeof channels) =>
+    list(
+      byName(
+        rows.map((page) => [page.code, page] as const),
+        (page) => page.content!.name,
+      ).map(([code, page]) => link(profilePath(code), page.content!.name)),
+    )
+  const official = channels.filter(({ kind }) => kind === "ORGANIZATION")
   pages.push(
     pageOf(
       teamsMeta(say),
@@ -272,16 +282,10 @@ export function buildStaticPages(catalog: StreamCatalog, options: StaticPageOpti
       ].join(""),
       newest(allDates),
     ),
-    pageOf(
-      channelsMeta(say),
-      list(
-        byName(
-          channels.map((page) => [page.code, page] as const),
-          (page) => page.content!.name,
-        ).map(([code, page]) => link(profilePath(code), page.content!.name)),
-      ),
-      newest(channels.map((page) => page.updatedAt)),
-    ),
+    pageOf(channelsMeta(say), channelList(channels), newest(channels.map((page) => page.updatedAt))),
+    // What is on changes by the minute, so these two name the channels whose broadcasts and videos they show.
+    pageOf(liveMeta(say), channelList(channels), newest(channels.map((page) => page.updatedAt))),
+    pageOf(officialMeta(say), channelList(official), newest(official.map((page) => page.updatedAt))),
     pageOf(
       creditsMeta(say),
       paragraphs(

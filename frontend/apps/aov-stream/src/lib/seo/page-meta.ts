@@ -11,7 +11,7 @@ import { localeText, type LocaleText } from "@aov/ui/lib/locale-text"
 import { formatInZone, isValidTimeZone } from "@aov/ui/lib/time-zone"
 import { competitionMatchHref, type CompetitionMatch } from "../match-model.ts"
 import { matchRound, matchSides } from "../match-schedule.ts"
-import { CHANNELS_PATH, PEOPLE_PLACE, profileListPath, TEAMS_PATH } from "../people-lists.ts"
+import { CHANNELS_PATH, LIVE_PATH, OFFICIAL_PATH, PEOPLE_PLACE, profileListPath, TEAMS_PATH } from "../people-lists.ts"
 import { videoEmbed, videoPoster } from "../post-media-model.ts"
 import { plainReferences } from "../reference-model.ts"
 import {
@@ -108,6 +108,36 @@ export function channelsMeta(say: LocaleText): StreamPageMeta {
     description: say(
       "Các kênh Liên Quân Mobile chính thức của từng khu vực và nhà sáng tạo, cùng video mới nhất của từng kênh.",
       "The official Arena of Valor channels of each region and the creators, with the newest video of each.",
+    ),
+    path: crumb.path,
+    breadcrumbs: trail(crumb),
+  }
+}
+
+/** What the channels broadcast now, soon and lately. */
+export function liveMeta(say: LocaleText): StreamPageMeta {
+  const crumb = { name: say("Đang trực tiếp", "Live now"), path: LIVE_PATH }
+  return {
+    title: `${crumb.name} — ${STREAM_SITE_NAME}`,
+    heading: crumb.name,
+    description: say(
+      "Các buổi phát trực tiếp Liên Quân Mobile của kênh chính thức và nhà sáng tạo: đang phát, sắp phát và vừa xong.",
+      "Arena of Valor broadcasts of the official channels and creators: live now, coming up and just ended.",
+    ),
+    path: crumb.path,
+    breadcrumbs: trail(crumb),
+  }
+}
+
+/** The videos of the official channels, by region. */
+export function officialMeta(say: LocaleText): StreamPageMeta {
+  const crumb = { name: say("Kênh chính thức", "Official channels"), path: OFFICIAL_PATH }
+  return {
+    title: `${crumb.name} — ${STREAM_SITE_NAME}`,
+    heading: crumb.name,
+    description: say(
+      "Video và Shorts mới nhất từ kênh Liên Quân Mobile chính thức của Việt Nam, Thái Lan, Đài Loan và Indonesia.",
+      "The newest videos and Shorts of the official Arena of Valor channels of Vietnam, Thailand, Taiwan and Indonesia.",
     ),
     path: crumb.path,
     breadcrumbs: trail(crumb),
