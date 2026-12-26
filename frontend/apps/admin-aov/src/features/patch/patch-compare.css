@@ -1,0 +1,159 @@
+/* A patch on the test server beside the version in play. */
+.pcm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.pcm-verdict {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+  align-items: start;
+  border: 1px solid var(--border);
+  border-radius: var(--aov-radius-card);
+  padding: 0.75rem;
+}
+
+.pcm-verdict > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--aov-success);
+}
+
+.pcm-verdict[data-leaked] > svg {
+  color: var(--destructive);
+}
+
+/* The strip lies on the sheet itself, so the open part needs a surface of its own to stand out. */
+.pcm-kinds > [aria-pressed="true"] {
+  background: var(--aov-raised);
+}
+
+.pcm-leaked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.pcm-leaked a,
+.pcm-entry a {
+  text-underline-offset: 4px;
+}
+
+.pcm-leaked a:hover,
+.pcm-entry a:hover {
+  text-decoration: underline;
+}
+
+.pcm-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+/* Which column is which stays in sight down a long list. */
+.pcm-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--background);
+  padding: 0.375rem 0.75rem 0.375rem 0;
+  font-weight: 500;
+}
+
+.pcm-table thead th:first-child {
+  width: 34%;
+}
+
+.pcm-table tbody {
+  border-top: 1px solid var(--border);
+}
+
+.pcm-table tbody > tr > * {
+  padding: 0.1875rem 0.75rem 0.1875rem 0;
+  vertical-align: top;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.pcm-table tbody > tr > th[scope="row"] {
+  color: var(--muted-foreground);
+}
+
+.pcm-table tbody > tr > td:last-child:not([colspan]) {
+  font-weight: 600;
+}
+
+.pcm-table tbody > tr:first-child > * {
+  padding-block: 0.75rem 0.375rem;
+}
+
+.pcm-table tbody > tr:last-child > * {
+  padding-bottom: 0.75rem;
+}
+
+.pcm-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+}
+
+.pcm-words > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pcm-words > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pcm-words > summary > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  transition: transform 150ms;
+}
+
+.pcm-words[open] > summary > svg {
+  rotate: 90deg;
+}
+
+.pcm-words > summary:hover {
+  color: var(--foreground);
+}
+
+.pcm-words > p {
+  padding-top: 0.375rem;
+}
+
+@media (max-width: 899.98px) {
+  /* The button leaves the words their full width. */
+  .pcm-verdict {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .pcm-verdict > button {
+    grid-column: 2;
+    justify-self: start;
+    height: 2.75rem;
+    margin-top: 0.375rem;
+  }
+
+  .pcm-table tbody > tr > * {
+    padding-right: 0.5rem;
+  }
+
+  .pcm-entry a,
+  .pcm-words > summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
