@@ -10,7 +10,7 @@ import type { ItemCatalogView } from "./use-item-catalog"
 import "./item-groups.css"
 
 /**
- * The shop's groups as tabs over the board, which always shows one of them. On a wide screen each is its picture, name
+ * The shop's groups as tabs over the shelves, which always show one of them. On a wide screen each is its picture, name
  * and how many items it holds; on a phone all six stand side by side, the picture over the name, each one tap away.
  * While a stat filter is on, the counts are what it leaves and a group it leaves nothing in steps back.
  */

@@ -6,9 +6,10 @@ import { ITEM_STAT_FILTERS } from "@aov/ui/lib/item-description"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { ARCANA_COLORS, arcanaFilters, arcanaRows, arcanaStatCounts, type ItemCatalogView } from "./use-item-catalog"
+import { ItemStatRow } from "./items/item-stat-row"
 import { ChosenStats, StatFilterButton, type StatFilterState } from "./warehouse-stat-filter"
 import { ItemGroups, ItemGroupsWaiting } from "./item-groups"
-import { ArcanaFilterBar, ItemFilterBar, itemStatOptions } from "./warehouse-filter-bar"
+import { ArcanaFilterBar, ItemFilterBar } from "./warehouse-filter-bar"
 import { ArcanaColorArt, arcanaColorName } from "./warehouse-parts"
 import {
   warehouseText,
@@ -77,23 +78,18 @@ function ChipGroup({ label, children }: { label: string; children: ReactNode }) 
 
 function ItemControls({ groups, onFilters, itemView: view, loading }: ControlsProps) {
   const compact = usePageLayout() === "compact"
-  const stats = itemStatOptions(view)
   const choose = (code: string) => onFilters({ group: code })
-  // The groups as tabs right above the board they switch, with the stat filter at the end of their line; the stats
-  // being filtered on follow.
+  // The groups as tabs right above the shelves they switch, the stats to filter on under them.
   const tabs = groups.length ? (
     <ItemGroups view={view} groups={groups} onChoose={choose} loading={loading} />
   ) : (
     loading && <ItemGroupsWaiting />
   )
-  if (compact) return <ItemFilterBar view={view} tabs={tabs} stats={stats} />
+  if (compact) return <ItemFilterBar tabs={tabs} stats={<ItemStatRow view={view} />} />
   return (
     <div className="wiki-warehouse-controls">
-      <div className="wiki-item-controls-line">
-        {tabs}
-        {stats.length > 0 && <StatFilterButton view={view} options={stats} />}
-      </div>
-      <ChosenStats view={view} options={stats} />
+      <div className="wiki-item-controls-line">{tabs}</div>
+      <ItemStatRow view={view} />
     </div>
   )
 }

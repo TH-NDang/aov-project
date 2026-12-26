@@ -14,7 +14,7 @@ import { RemovedEntries } from "./warehouse-removed"
 import { WarehouseCatalog } from "./warehouse-catalogs"
 import { ArcanaColors, ArcanaStatFilter, WarehouseControls } from "./warehouse-controls"
 import { WarehouseDetail } from "./warehouse-detail"
-import { WarehouseSkeleton } from "./warehouse-loading"
+import { ItemDetailWaiting, WarehouseSkeleton } from "./warehouse-loading"
 import { ArcanaChangesSwitch } from "./arcana-changes-switch"
 import { lowerTierChanges } from "./arcana-change-model"
 import { useItemCatalog, warehouseReadingOrder, type WarehouseItem } from "./use-item-catalog"
@@ -43,7 +43,7 @@ const NO_ENTRIES: PublishedWarehouseRecord[] = []
 const NO_GROUPS: WarehouseGroup[] = []
 /** The entry of the catalog that is open, in whichever catalog is on screen. */
 const OPEN_ENTRY =
-  '.shop-item-select[aria-pressed="true"], :is(.wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card)[aria-current="true"]'
+  ':is(.wiki-item-tile, .wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card)[aria-current="true"]'
 
 /**
  * What one version did in a section, counted by kind: "Buff 2 · Nerf 1". It renders only while the version menu is
@@ -77,7 +77,7 @@ export default function WarehousePage() {
   const catalog = useQuery(warehouseCatalogQuery(kind, scope))
   const metadata = useQuery(warehouseGroupsQuery(kind, scope.locale))
   const groups = metadata.data ?? NO_GROUPS
-  // A patch on the test server records only the places it changes, so its board is drawn from today's shop.
+  // A patch on the test server records only the places it changes, so its shelves are filled from today's shop.
   const onTest = kind === "items" && !!scope.shownPatch?.onTest
   const today = useQuery({
     ...warehouseCatalogQuery(kind, { ...scope, seasonId: null, patchVariantId: null }),
@@ -85,7 +85,7 @@ export default function WarehousePage() {
     meta: undefined,
     enabled: onTest,
   })
-  // The item board is drawn per shop group, so the items wait for the groups too and cannot be shown without them.
+  // The items are shown per shop group, so the items wait for the groups too and cannot be shown without them.
   const shop = kind === "items" ? metadata : null
   const reading = catalog.isPending || (onTest && today.isPending) || !!shop?.isPending
   const failed = [catalog, shop].filter((query) => query?.isError && !query.data)
@@ -146,6 +146,11 @@ export default function WarehousePage() {
   const order: PublishedWarehouseRecord[] =
     kind === "items" ? itemView.order : warehouseReadingOrder(kind, entries, group, groups, params, scope.locale)
 
+  // Items are read one after another, so on a wide screen the detail stands beside the shelves from the start, open on
+  // the first item: choosing one never moves the shelves.
+  const beside = wide && kind === "items"
+  const readId = selectedId ?? (beside ? (itemView.order[0]?.id ?? null) : null)
+
   /** Remembers where an entry of the catalog stands, so it can be put back there once the layout has changed. */
   function hold(element: HTMLElement | null | undefined) {
     held.current = wide && element ? { element, top: element.getBoundingClientRect().top } : null
@@ -186,12 +191,12 @@ export default function WarehousePage() {
     if (button && main.current?.contains(button)) hold(button)
     else stepped.current = wide && !!selectedId
     const positions = entry.content.shopPositions ?? []
-    const board = itemView.category
+    const shown = itemView.category
     const next = new URLSearchParams(params)
-    // Keep the board on a category that shows the item, so its recipe lines stay visible.
+    // Keep to the group on screen while it holds the item, else turn to the item's own, so its tile stands lit.
     if (kind === "items") {
-      const onBoard = positions.some((position) => position.categoryCode === board)
-      const home = onBoard ? board : (entry.content.categoryCode ?? positions[0]?.categoryCode)
+      const here = positions.some((position) => position.categoryCode === shown)
+      const home = here ? shown : (entry.content.categoryCode ?? positions[0]?.categoryCode)
       if (home) next.set("group", home)
     }
     void navigate(
@@ -206,7 +211,7 @@ export default function WarehousePage() {
     const open = main.current?.querySelector<HTMLElement>(OPEN_ENTRY)
     if (open) trigger.current = open
     hold(open)
-    // An item opened from a link chose the board; the board stays on it once the item closes.
+    // An item opened from a link chose the group; the shelves stay on it once the item closes.
     const next = new URLSearchParams(params)
     if (kind === "items" && itemView.category) next.set("group", itemView.category)
     void navigate({ pathname: warehousePath(kind), search: `?${next}` }, { replace: true })
@@ -329,7 +334,7 @@ export default function WarehousePage() {
             </button>
           </div>
         )}
-        <div className="wiki-warehouse-body" data-detail={wide && selectedId ? "" : undefined}>
+        <div className="wiki-warehouse-body" data-detail={(wide && readId) || (beside && reading) ? kind : undefined}>
           <div ref={main} className="wiki-warehouse-main">
             {reading ? (
               <WarehouseSkeleton kind={kind} />
@@ -382,11 +387,10 @@ export default function WarehousePage() {
                 groups={groups}
                 group={group}
                 params={params}
-                selectedId={selectedEntry?.id ?? selectedId}
+                selectedId={selectedEntry?.id ?? readId}
                 onGroupChange={(value) => changeFilters({ group: value || null })}
                 onFilters={changeFilters}
                 onSelect={select}
-                onClear={clearSelection}
                 itemView={itemView}
               />
             )}
@@ -400,15 +404,17 @@ export default function WarehousePage() {
               />
             )}
           </div>
+          {beside && reading && <ItemDetailWaiting />}
           <WarehouseDetail
-            selectedId={selectedId}
+            selectedId={beside && reading ? null : readId}
+            named={!!selectedId}
             entries={known}
             order={order}
             kind={kind}
             groups={groups}
             loading={reading || !removedSettled}
             inline={wide}
-            onClose={clearSelection}
+            onClose={beside ? undefined : clearSelection}
             onSelect={select}
             returnFocus={trigger}
           />

@@ -1,0 +1,80 @@
+/* The shelves of one shop group (item-shelves.tsx): a heading and a grid of tiles each. */
+.wiki-item-shelves {
+  min-width: 0;
+  /* Clear of the removed items folded under them. */
+  padding-bottom: 14px;
+  /* Where the shelves start again when another group is chosen from further down: under the header. */
+  scroll-margin-top: calc(var(--wiki-header-height) + 16px);
+}
+.wiki-item-shelves-run {
+  display: grid;
+  gap: 22px;
+}
+.wiki-item-shelf > h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  border-bottom: 1px solid var(--aov-line);
+  padding-bottom: 8px;
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+}
+.wiki-item-shelf > h3 > small {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-item-shelf > h3 > .wiki-item-shelf-order {
+  margin-left: auto;
+}
+.wiki-item-shelf > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-item-shelf li {
+  display: grid;
+  min-width: 0;
+}
+.wiki-item-shelves-none {
+  margin: 0;
+  padding: 48px 16px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-body);
+  text-align: center;
+}
+@media (max-width: 899.98px) {
+  .wiki-item-shelves {
+    /* Clear of the filter bar pinned under the header. */
+    scroll-margin-top: calc(var(--wiki-header-height) + 104px);
+    touch-action: pan-y pinch-zoom;
+  }
+  .wiki-item-shelves-run {
+    gap: 18px;
+  }
+  .wiki-item-shelf > ul {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  }
+}
+@keyframes wiki-item-shelf-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--shelf-run));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wiki-item-shelves-run[data-way] {
+    --shelf-run: 72px;
+  }
+  .wiki-item-shelves-run[data-way="prev"] {
+    --shelf-run: -72px;
+  }
+  .wiki-item-shelves-run[data-way] > .wiki-item-shelf {
+    animation: wiki-item-shelf-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--shelf) * 45ms);
+  }
+}

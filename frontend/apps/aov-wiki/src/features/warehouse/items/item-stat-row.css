@@ -1,0 +1,61 @@
+/* The stats to filter the shelves on (item-stat-row.tsx): named on a wide screen, marks alone on a phone. */
+.wiki-item-stat-row {
+  display: flex;
+  min-width: 0;
+  /* As tall before the items have arrived. */
+  min-height: 34px;
+  flex-wrap: wrap;
+  gap: 4px 0;
+}
+.wiki-item-stat-row > button {
+  display: inline-flex;
+  height: 34px;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  border-radius: var(--aov-radius-pill);
+  padding: 0 7px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.wiki-item-stat-row > button > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-item-stat-row > button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+}
+.wiki-item-stat-row > button[aria-pressed="true"] > svg {
+  color: inherit;
+}
+.wiki-item-stat-row > button:disabled {
+  opacity: 0.35;
+}
+@media (hover: hover) {
+  .wiki-item-stat-row > button:not([aria-pressed="true"], :disabled):hover {
+    background: var(--aov-surface);
+    color: var(--aov-text);
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-item-stat-row {
+    min-height: 36px;
+    flex-wrap: nowrap;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .wiki-item-stat-row > button {
+    height: 36px;
+    min-width: 0;
+    flex: 0 1 38px;
+    justify-content: center;
+    padding: 0;
+  }
+  .wiki-item-stat-row > button > svg {
+    color: inherit;
+  }
+}

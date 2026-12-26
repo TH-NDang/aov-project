@@ -1,18 +1,18 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { boardWay, neighbourGroup, swipeStep } from "../src/features/warehouse/item-board-turn.ts"
+import { groupWay, neighbourGroup, swipeStep } from "../src/features/warehouse/items/item-group-turn.ts"
 
 const groups = ["cong", "phep", "thu"].map((code) => ({ code }))
 
-test("the board runs the way its tab lies from the one before", () => {
-  assert.equal(boardWay(groups, "cong", "thu"), "next")
-  assert.equal(boardWay(groups, "thu", "phep"), "prev")
+test("the shelves run the way its tab lies from the one before", () => {
+  assert.equal(groupWay(groups, "cong", "thu"), "next")
+  assert.equal(groupWay(groups, "thu", "phep"), "prev")
 })
 
-test("the board changes without running where a group has no tab or stays the same", () => {
-  assert.equal(boardWay(groups, "", "cong"), null)
-  assert.equal(boardWay(groups, "cong", "gone"), null)
-  assert.equal(boardWay(groups, "phep", "phep"), null)
+test("the shelves change without running where a group has no tab or stays the same", () => {
+  assert.equal(groupWay(groups, "", "cong"), null)
+  assert.equal(groupWay(groups, "cong", "gone"), null)
+  assert.equal(groupWay(groups, "phep", "phep"), null)
 })
 
 test("a swipe reaches the group beside, and stops at either end of the tabs", () => {

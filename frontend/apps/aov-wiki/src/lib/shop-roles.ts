@@ -31,32 +31,8 @@ export function shopRole(variant: string | null | undefined): ShopRole | undefin
   return value ? ROLES.find((role) => role.role === value) : undefined
 }
 
-/**
- * The name the versions of one item share: the words their names start with, such as "Light Badge" for "Light Badge
- * (assassin)" and "Light Badge (marksman)". Names with no word in common give the first one.
- */
-export function sharedItemName(names: readonly string[]) {
-  const [first = [], ...rest] = names.map((name) => name.trim().split(/\s+/))
-  let length = first.length
-  for (const words of rest) {
-    let same = 0
-    while (same < Math.min(length, words.length) && words[same].toLocaleLowerCase() === first[same].toLocaleLowerCase())
-      same++
-    length = same
-  }
-  return first.slice(0, length || first.length).join(" ")
-}
-
-/**
- * What a version did to each of an item's role versions, read together for the one card that holds them. When every
- * version changed alike (or none did) the card says it once with `shared`; when they changed apart, `apart` is set and
- * `counts` says how many versions took each kind, so the card can tell which way they went without picking one.
- */
-export function roleVersionChanges<Kind extends string>(kindsOfVersions: readonly (readonly Kind[])[]) {
-  const keys = new Set(kindsOfVersions.map((kinds) => [...kinds].sort().join()))
-  const apart = keys.size > 1
-  const shared = apart ? [] : [...(kindsOfVersions[0] ?? [])]
-  const counts = new Map<Kind, number>()
-  for (const kinds of kindsOfVersions) for (const kind of kinds) counts.set(kind, (counts.get(kind) ?? 0) + 1)
-  return { apart, shared, counts }
+/** The role an item's own version is for, or undefined for an item every hero finds. */
+export function itemRole(item: { content: { shopPositions?: readonly { variant?: string | null }[] | null } }) {
+  const [role, ...others] = new Set((item.content.shopPositions ?? []).map(({ variant }) => shopRole(variant)))
+  return others.length ? undefined : role
 }
