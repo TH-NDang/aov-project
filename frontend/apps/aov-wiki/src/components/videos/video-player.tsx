@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { WikiIcon } from "../wiki-icon"
 import {
   formatDuration,
@@ -104,28 +104,52 @@ export function VideoPlayer({
   )
 }
 
+/** YouTube answers for a sharp still that a video does not have with a small grey one, this wide. */
+const NO_SHARP_STILL = 120
+
 export function VideoThumbnail({
   video,
   compact,
+  large = false,
+  bare,
   playing,
 }: {
   video: PublicVideo
   compact?: boolean
+  /** Drawn wider than the usual still: takes the sharp one where the video has it. */
+  large?: boolean
+  /** The still alone, as one of a pile where another one carries the play mark. */
+  bare?: boolean
   /** The video on screen: its still loses the play mark, which would ask to start it again. */
   playing?: boolean
 }) {
-  const thumbnail = videoThumbnail(video)
+  const [usual, setUsual] = useState(!large)
+  const thumbnail = videoThumbnail(video, usual ? "hq" : "hq720")
   const playable = canPlayHere(video)
   return (
-    <span className="wiki-video-thumb" data-compact={compact || undefined} data-playing={playing || undefined}>
+    <span
+      className="wiki-video-thumb"
+      data-compact={compact || undefined}
+      data-large={large || undefined}
+      data-playing={playing || undefined}
+    >
       {thumbnail ? (
-        <img src={thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" />
+        <img
+          src={thumbnail}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onLoad={(event) => !usual && event.currentTarget.naturalWidth <= NO_SHARP_STILL && setUsual(true)}
+          onError={() => !usual && setUsual(true)}
+        />
       ) : (
         <span className="wiki-video-thumb-provider">{providerName(video) || "Video"}</span>
       )}
-      <span className="wiki-video-thumb-action" data-icon={playable ? "play" : "link"} aria-hidden="true">
-        <WikiIcon name={playable ? "play" : "external"} size={compact ? 16 : 22} />
-      </span>
+      {!bare && (
+        <span className="wiki-video-thumb-action" data-icon={playable ? "play" : "link"} aria-hidden="true">
+          <WikiIcon name={playable ? "play" : "external"} size={compact ? 16 : large ? 30 : 22} />
+        </span>
+      )}
       {!compact && video.durationSeconds && (
         <span className="wiki-video-duration">{formatDuration(video.durationSeconds)}</span>
       )}

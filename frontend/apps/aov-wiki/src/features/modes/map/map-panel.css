@@ -1,70 +1,5 @@
-/*
- * A panel over the board that is read for the whole map (map-panel.tsx), in a card at the corner of the board or a
- * phone's drawer, and the button at the end of the line of the match that opens it.
- */
-.wiki-map-panel-open {
-  font: var(--wiki-type-category);
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 12px 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--aov-raised);
-  color: var(--aov-text);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.wiki-map-panel-open :is(img, svg) {
-  width: 20px;
-  height: 20px;
-}
-.wiki-map-panel-open[data-bare] {
-  flex-direction: column;
-  gap: 0;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-}
-.wiki-map-panel-open[data-bare] :is(img, svg) {
-  width: 26px;
-  height: 26px;
-}
-.wiki-map-panel-open > span {
-  display: grid;
-  line-height: 16px;
-}
-.wiki-map-panel-open small {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 14px;
-  color: var(--aov-muted);
-}
-.wiki-map-panel-open:hover {
-  background: color-mix(in srgb, var(--aov-text) 10%, var(--aov-raised));
-}
-@media (max-width: 899.98px) {
-  .wiki-map-panel-open {
-    gap: 6px;
-    min-height: 40px;
-    padding: 0 10px 0 8px;
-  }
-}
-.wiki-map-panel-open :is(img, svg) {
-  color: var(--aov-text-soft);
-}
-.wiki-map-panel-open:is([aria-expanded="true"], [data-on]) {
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent);
-}
-.wiki-map-panel-open:is([aria-expanded="true"], [data-on]) svg {
-  color: inherit;
-}
+/* What is read for the whole map (map-panel.tsx), in a card beside its button or a phone's drawer. */
 .wiki-map-panel {
-  --blue: var(--aov-wiki-info);
-  --red: var(--aov-wiki-danger);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -89,14 +24,9 @@
   touch-action: var(--map-details-touch, auto);
   user-select: none;
 }
-.wiki-map-panel > header > div {
-  display: flex;
-  flex: 1;
-  gap: 8px;
-  align-items: center;
-}
 .wiki-map-panel > header h2 {
   font: var(--wiki-type-entry);
+  flex: 1;
   margin: 0;
 }
 .wiki-map-panel > header button {
@@ -109,29 +39,9 @@
   background: rgb(255 255 255 / 0.06);
   color: var(--aov-text);
 }
-.wiki-map-panel-open:focus-visible,
 .wiki-map-panel > header button:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 1px;
-}
-/* Dashed like all that is not certain on this page. */
-.wiki-map-panel > header .wiki-map-panel-beta {
-  min-height: 24px;
-  padding: 0 7px;
-  border: 1px dashed var(--aov-line-strong);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--aov-text-soft);
-}
-.wiki-map-panel-reset {
-  font: var(--wiki-type-category);
-  min-height: 32px;
-  padding: 0 10px;
-  color: var(--aov-text-soft);
-}
-/* It keeps its room, so nothing beside it moves with the first change. */
-.wiki-map-panel-reset:disabled {
-  visibility: hidden;
 }
 .wiki-map-panel-close {
   display: grid;

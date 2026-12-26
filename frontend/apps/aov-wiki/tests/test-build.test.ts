@@ -17,7 +17,7 @@ test("a patch on the test server reads as a version of its own, after every vers
 })
 
 test("the full notes of a test build are on the test server's page, those of a released version on its own", () => {
-  assert.equal(patchNotesPath(testBuildPatch(release, "aov")), "/updates/test-server")
+  assert.equal(patchNotesPath(testBuildPatch(release, "aov")), `/updates/test-server?patch=${release.code}`)
   assert.equal(patchNotesPath({ code: "2026-12-01" }), "/updates/2026-12-01")
 })
 
@@ -31,6 +31,9 @@ test("a page opens at a version whatever its path already carries", () => {
 })
 
 test("what has no page at a test build opens at its place in the notes", () => {
-  assert.equal(testNotesPlace("hero", "oswin"), "/updates/test-server#patch-hero-oswin")
-  assert.equal(testNotesPlace("item", "guom-nguyen-to"), "/updates/test-server#patch-item-guom-nguyen-to")
+  assert.equal(testNotesPlace("hero", "oswin", "2027-s1"), "/updates/test-server?patch=2027-s1&hero=oswin")
+  assert.equal(
+    testNotesPlace("item", "guom-nguyen-to", "2027-s1"),
+    "/updates/test-server?patch=2027-s1&item=guom-nguyen-to",
+  )
 })

@@ -2,8 +2,8 @@
 
 import type { Side } from "@aov/ui/lib/battle-map"
 import type { Soldier } from "@aov/ui/lib/map-march"
+import type { Besieged } from "@aov/ui/lib/map-siege"
 import type { LitWay } from "@aov/ui/lib/map-roles"
-import type { Lights } from "./sight-gl"
 
 /** A big monster where the board has it stand: which one, where, and how much of it shows from 0 to 1. */
 export interface StandingFigure {
@@ -40,13 +40,10 @@ export interface ReliefRenderer {
   lay: (ways: readonly LitWay[]) => void
   /** How much of that light is there, from 0 to 1, and a clock in seconds for its flow. */
   flow: (grown: number, time: number) => void
-  /**
-   * What the two sides see from here on, twice the same for the sight of one, or null for as before; and how far the
-   * dark over the rest has come, from 0 to 1.
-   */
-  see: (lights: Lights | null, dark: number) => void
-  /** Puts the soldiers of a time of the match on the lanes. */
-  march: (soldiers: readonly Soldier[], seconds: number) => void
+  /** The light over the map from here on, or null for as before, and how far the dark over the rest has come, from 0 to 1. */
+  see: (light: Uint8Array | null, dark: number) => void
+  /** Puts the soldiers of a time of the match on the lanes, and shows the life of the towers they besiege. */
+  march: (soldiers: readonly Soldier[], seconds: number, besieged: readonly Besieged[]) => void
   /** How far the big monster standing at a spot reaches up the screen from it, in map units; 0 where none is drawn. */
   headAt: (x: number, y: number) => number
   dispose: () => void

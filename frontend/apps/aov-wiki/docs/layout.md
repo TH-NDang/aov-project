@@ -482,10 +482,11 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
 
 ## Ghi chú cập nhật
 
-- `/updates` mở bằng dòng tiêu đề chung với tổng số bản cập nhật, rồi hàng chip mùa trên một dòng cuộn ngang.
-- Dưới hàng chip là dòng thời gian theo mùa (chủ dự án yêu cầu làm lại trang 10/12/2026, hướng A): mỗi mùa (chip
-  đang chọn lưu ở `?season=`) một tấm biển góc vát ghi tên mùa, ngày bản đầu và bản cuối, số
-  bản cập nhật và các tướng mới mùa đó. Mỗi bản (`PatchRow`, `patch-row.tsx`) có ngày lớn (dd/mm) và năm bên trái, một
+- `/updates` mở bằng dòng tiêu đề chung với tổng số bản cập nhật, rồi vào thẳng danh sách; hàng chip mùa đã bỏ (chủ dự
+  án, 25/12/2026). Cuộn tới gần cuối thì các bản cũ hơn tự hiện thêm (`InfiniteScroll`); quay lại trang thì danh sách
+  còn dài như lúc rời đi (`useKeptRows`).
+- Danh sách là dòng thời gian theo mùa (chủ dự án yêu cầu làm lại trang 10/12/2026, hướng A): mỗi mùa một tấm biển
+  góc vát ghi tên mùa, ngày bản đầu và bản cuối, số bản cập nhật và các tướng mới mùa đó. Mỗi bản (`PatchRow`, `patch-row.tsx`) có ngày lớn (dd/mm) và năm bên trái, một
   mốc hình thoi trên đường dọc (sáng cho bản đang áp dụng, nét đứt cho máy chủ thử nghiệm), rồi một thẻ: tên bản, nhãn
   Đang áp dụng, tóm tắt của bản (bỏ dòng "Nguồn đối chiếu"), các chữ kèm biểu tượng đếm số tướng và số mục mỗi phần
   kho đã đổi ("81 trang bị", "2 phù hiệu"; đọc từ `GET /patches/changed-variants` nên chỉ bản có thay đổi mới tải ghi
@@ -496,38 +497,99 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   wide, năm dưới phần chữ trên compact); thẻ này thay phần tâm điểm trên banner chọn ngày 10/12/2026. Bản đầu mùa là thẻ ảnh "Mở mùa" với ảnh nền của tướng ra mắt (không có thì tướng đầu tiên); bản đổi tối
   đa hai thứ và không có tóm tắt thu thành một dòng nét đứt. Hàng hiện dần khi cuộn.
 - `/updates/:code` hiển thị thay đổi của một bản (`PatchContent`, dữ liệu gom trong `use-patch-notes.ts`). Nguồn lấy từ
-  `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Đầu trang (`PatchHead`) đặt thẳng trên nền, không có
-  tranh hay thẻ tướng: liên kết lên “‹ Ghi chú cập nhật” (chỉ wide), tên bản với nhãn trạng thái, mùa và ngày, hàng chip thị
-  trường (`PatchMarketChips`: cờ, tên, ngày, "sớm/muộn N ngày", liên kết nguồn trong chip; nguồn không thuộc thị trường
-  thành chip riêng). Dưới tóm tắt là danh sách tướng duy nhất trước phần ghi chú (`PatchKinds`): mỗi loại thay đổi một
-  dòng, dấu và chữ của loại bên trái, ảnh và tên tướng bên phải, bấm để tới ghi chú của tướng. Rồi tới thanh mục dính dưới
-  header (`PatchSectionBar`): một thẻ cho mỗi phần kèm số (Tướng, từng phần kho, Sửa lỗi, Video), sáng phần đang đọc, và
-  trên wide hàng ảnh tướng để nhảy tới từng tướng. Dải video đứng cuối trang, sau ghi chú. Nhảy tới một mục ghi vị trí đó
-  vào địa chỉ để chia sẻ được.
+  `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Đầu trang (`PatchHead`) đặt thẳng trên nền:
+  liên kết lên “‹ Ghi chú cập nhật” (chỉ wide), tên bản với nhãn trạng thái, nút chia sẻ ở mép phải, rồi một dòng Mùa,
+  Áp dụng, Khu vực. Tên bỏ phần mùa trong ngoặc vì mùa đã ghi ngay bên dưới (`patchTitle`); tiêu đề trình duyệt và link
+  chia sẻ giữ tên đủ. Khu vực là một nút mang cờ các thị trường (`PatchMarkets`): rê chuột thì mở ngày, giờ, "sớm/muộn N
+  ngày" và liên kết nguồn của từng thị trường, bấm thì giữ mở; trên compact bấm để mở tấm từ đáy màn hình.
+- Trang một bản chia thành tab thật (chủ dự án, 25/12/2026; `PatchTabs`): Tổng quan, Video, Tướng, từng phần kho, Sửa
+  lỗi, chỉ hiện tab có nội dung, kèm số. Tab đang mở nằm trên một tấm vát trượt theo lựa chọn; hàng tab dính dưới header.
+  Trên compact mỗi tab là biểu tượng trên tên, hàng trượt ngang (`SlideRow`). Cuối hàng là link của tab đang mở (wide) và
+  nút tìm mọi mục của bản (`PatchIndex`), nút này mang ảnh của mục đang đọc khi hàng tab đã dính. Đổi tab giữ nguyên chỗ
+  cuộn, hoặc về đầu tab khi đã cuộn quá đó.
+- Tab Tổng quan (`PatchOverview`) cho thấy mọi thứ có thay đổi bằng biểu tượng. Tướng ra mắt, dạng mới hay làm lại có ô
+  tranh; tướng còn lại là ảnh mặt góc vuông đứng thẳng hàng, mỗi loại thay đổi một vùng nền riêng (`KindZone`). Mỗi phần
+  kho một khay với hình riêng: trang bị là ô nghiêng, phù hiệu là quả cầu có vành, ngọc là lục giác; lỗi đã sửa là mặt
+  tròn, video là một chồng ảnh. Phần kho có tới bốn mục nằm chung một khay, nhiều hơn thì chia theo loại, trên mười mục
+  thì giấu tên. Các khay đứng cuối, sau những phần có nhiều mục, để chung hàng với nhau. Mọi loại, kể cả Mới, Tăng và
+  Giảm, chia tiếp theo nhóm: tướng theo vai trò, trang bị theo Công, Phép, Thủ… Tên nhóm đứng trên, sau tên là đường kẻ
+  xám chạy hết các mục của nhóm rồi mờ dần (`GroupRail`), như đường kẻ bậc ở trang Trang phục. Trong nhóm, mỗi
+  cấp có số La Mã ở lề (`TierMark`), cấp cao nhất đứng đầu và to nhất, mỗi cấp dưới nhỏ hơn một chút; phần chỉ có một
+  cấp thì không ghi. Loại có từ hai mươi mục kho trở lên, khi khối rộng từ 860px, là một bảng: mỗi nhóm một cột, mỗi cấp
+  một hàng ngang có tên "Cấp III" ở đầu hàng (chủ dự án chọn, 25/12/2026). Hẹp hơn thì các nhóm xếp chồng và giữ số ở
+  lề. Rê chuột vào biểu tượng thì có thẻ nói loại và nội dung, bấm thì mở tab và tới đúng mục.
+- Màu trong trang một bản (chủ dự án, 26/12/2026: nhiều màu quá thì khó nhìn): chỉ dấu của loại thay đổi và giá trị mới
+  mang màu. Nền vùng, đường kẻ, tên loại, tên nhóm và chữ ngắn cạnh dấu ("Tăng", "Giảm") đều trung tính; các thẻ chữ
+  dùng chung với trang tướng nhận màu chữ qua `--change-word` đặt ở `.wiki-patch-panel`. Vàng chỉ ở tab đang mở.
+- Thứ tự các mục của một bản (chủ dự án, 25/12/2026; `inPatchOrder` trong `src/lib/patch-order.ts`) giống nhau ở mọi
+  bản, mọi tab, danh sách tìm và các cụm tướng ở trang danh sách: trước hết theo loại (ra mắt, dạng mới, mới, làm lại,
+  tăng, giảm, điều chỉnh, cân bằng, sửa lỗi, cập nhật, đã gỡ), rồi theo nhóm, rồi cấp cao xuống thấp. Nhóm của tướng là
+  vai trò theo thứ tự của thư viện tướng; tướng có hai vai trò đứng ở vai trò trội hơn (`leadRole`). Dữ liệu không ghi vai
+  trò nào là chính, nên đường tướng hay đi quyết định: Đấu sĩ kiêm Sát thủ chỉ đi rừng là Sát thủ (Butterfly), đi đường
+  Caesar là Đấu sĩ (Airi). Ba tướng mà đường đi nói sai được ghi riêng trong `LEAD_ROLES` (Roxie, Wiro là Đỡ đòn, Gildur
+  là Trợ thủ). Nhóm của trang bị là nhóm cửa hàng, của phù hiệu là hệ, của ngọc là màu (`useArmoryGroups`);
+  món chưa ra mắt lấy cấp theo cột nó đứng trong cửa hàng. Các mục ngang nhau giữ thứ tự ghi trong Admin.
+- Mỗi tab còn lại một kiểu. Video (`PatchVideos`): video nói cả bản đứng lớn, tối đa bốn video bên cạnh, phần còn lại
+  thành kệ; ngày ra mắt là một cổng ngang giữa video sau và trước ngày đó; video của tướng mang mặt tướng. Tướng: từ bốn
+  tướng trở lên thì wide có danh sách theo loại dính bên trái (`HeroRail`), mỗi tướng kèm dấu vai trò, sáng tướng đang
+  đọc, bấm tên loại để lọc; các thẻ tướng cũng chia theo loại, tên loại đứng trên mỗi đợt. Kho: mỗi loại thay đổi một
+  vùng, xem `PatchArmory` bên dưới. Sửa lỗi: thẻ hai cột, ảnh có dấu tích.
+- Mỗi phần và mỗi mục của một bản có link riêng (ADR-087): rê chuột hay đưa focus vào đầu thẻ thì
+  dấu mắt xích hiện cạnh tên, bấm mở tấm chia sẻ với ảnh xem trước của đúng chỗ đó (`PlaceShareLink`); màn hình cảm ứng
+  luôn hiện dấu, và cuối mỗi tab trên compact có nút "Chia sẻ mục này". Địa chỉ là trang của bản kèm tên trong query: `?part=item`, `?hero=<mã>`, `?item=<mã>`,
+  `?fix=<mã>` (`src/lib/patch-address.ts`). Bấm một tab, một biểu tượng hay một mục trong danh sách thì ghi
+  chỗ đó vào địa chỉ, thay mục hiện có trong lịch sử. Link mở ra thì trang mở tab của chỗ được nhắc, cuộn tới nó, mở phần
+  đang gấp, bỏ lọc đang giấu nó, và mục đó có viền sáng hơn.
+- Link không bao giờ dẫn tới trang trống: `src/lib/patch-places.ts` tìm theo tên hiện tại, tên cũ, id, rồi phần khác của
+  bản; không còn mục đó thì mở tab chứa nó với dòng "Bản này không có mục mà link nhắc tới.". Mã bản lạ thì mở danh sách
+  kèm bản gần ngày đó nhất. Link máy chủ thử nghiệm mang mã bản (`?patch=`), nên khi bản ra mắt thì link chuyển sang
+  trang của bản đó. Link cũ dạng `#patch-hero-…` được viết lại thành query.
 - Máy chủ thử nghiệm (ADR-052, 10/12/2026): khi có bản ở máy chủ thử nghiệm (`GET /patches/test-server`), phần trưng
   bày có nút "Thử nghiệm" viền nét đứt màu cảnh báo ở góc (cạnh số bản cập nhật trên điện thoại), và dòng thời gian mở
   đầu bằng thẻ của bản đó (`PatchRow` với `testServer`): nền sọc, viền nét đứt, nhãn Máy chủ thử nghiệm, ngày mở thử
   nghiệm ở cột ngày, đếm cả tướng và kho. Cả hai mở `/updates/test-server` (`TestServerPage`), trang dùng lại thân của
   trang một bản (`PatchContent` với `testServer`): nhãn ở trên tên bản, dưới
-  tên là ngày mở và ngày dự kiến, đầu nội dung có lời nhắc "Có thể thay đổi trước khi ra mắt." trên nền sọc, dải video cuối trang
-  tên "Video trải nghiệm" với cổng "Dự kiến" nét đứt ở ngày ra mắt; tướng và kho vẽ theo hiện tại vì bản chưa ra. Nhiều
+  tên là ngày mở và ngày dự kiến, đầu nội dung có lời nhắc "Có thể thay đổi trước khi ra mắt." trên nền sọc, tab Video có
+  cổng "Dự kiến" nét đứt ở ngày ra mắt; tướng và kho vẽ theo hiện tại vì bản chưa ra. Nhiều
   bản cùng thử nghiệm thì có hàng chọn bản (`?patch=`); không có bản nào thì trang nói vậy và dẫn về Ghi chú cập nhật.
 - Mọi nhãn loại thay đổi (Tăng sức mạnh, Giảm sức mạnh, Làm lại, Sửa lỗi…) đi kèm hình vẽ riêng, trên Wiki và Admin.
 - Mỗi tướng là một thẻ trên nền bề mặt, không có viền màu bên cạnh (`patch-hero-notes.tsx`): đầu thẻ có ảnh nền của
-  tướng mờ dần từ trái, ảnh mặt, tên, loại thay đổi và số thay đổi (trên wide thêm "Trang tướng →"), bên dưới là tóm tắt
+  tướng, tối dần về bên trái và xuống dưới, cao 176px trên wide và 148px trên compact (tướng ra mắt hay làm lại 232px và
+  208px, tranh hiện rõ hết), trên đó là ảnh mặt, tên, loại thay đổi và số thay đổi (trên wide thêm "Trang tướng →"), bên dưới là tóm tắt
   và các thay đổi trải hết bề ngang. Tóm tắt được bỏ khi lý do của nhà phát triển đã nói đủ mọi chữ trong đó
   (`reasonCovers`). Tiêu đề kỹ năng là liên kết tới mô tả đầy đủ. Trên wide mỗi thay đổi là một dòng: tên thông số, rồi
-  "cũ → mới", cuối dòng là nút bảng theo cấp; không đủ chỗ thì giá trị mới xuống dòng cùng mũi tên. Bản có trên tám tướng
+  "cũ → mới", cuối dòng là nút bảng theo cấp; không đủ chỗ thì giá trị mới xuống dòng cùng mũi tên. Trên compact, bản có trên tám tướng
   có hàng chip lọc theo loại ("Tất cả" rồi mỗi loại có trong bản kèm số tướng, dạng thẻ chữ Buff, Nerf, Tweak, Fix, Rework,
-  New) phía trên các thẻ; chọn một chip chỉ giữ các tướng loại đó, chọn lại để bỏ lọc. Trên compact hàng chip cuộn ngang
-  tới mép màn hình.
-- Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ (`PatchArmory`, `patch-armory.tsx`): món mới thành hàng thẻ khung góc vát có
-  nhãn "Mới", món bị gỡ thành ô nét đứt gạch tên, còn lại chia theo nhóm cửa hàng (`GET /item-categories`, thứ tự của
-  cửa hàng; món không rõ nhóm ở "Khác") thành thẻ hai cột. Ghi chú của mỗi món được đọc thành dòng
+  New) phía trên các thẻ; chọn một chip chỉ giữ các tướng loại đó, chọn lại để bỏ lọc. Hàng chip cuộn ngang tới mép
+  màn hình.
+- Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ (`PatchArmory`, `patch-armory.tsx`) chia theo loại thay đổi trước (chủ dự án,
+  26/12/2026): mỗi loại một vùng nền riêng với tên loại cỡ lớn ở đầu, theo thứ tự Mới, Làm lại, Tăng, Giảm, Cân bằng, Đã
+  gỡ. Vùng có tới tám mục đứng hai vùng một hàng, Tăng luôn cạnh Giảm; vùng nhiều hơn, vùng có từ hai nhóm chia theo cấp,
+  hoặc vùng Mới của trang bị kèm sơ đồ cửa hàng, lấy cả bề ngang (`zoneRows` trong `src/lib/patch-armory.ts`). Trong vùng, các mục chia theo nhóm (nhóm cửa
+  hàng từ `GET /item-categories`, hệ phù hiệu, màu ngọc; không rõ nhóm ở "Khác"), rồi mỗi cấp một đợt với số La Mã ở lề,
+  cấp cao trước. Các nhóm đứng cạnh nhau, mỗi nhóm một cột, và cân theo cấp (chủ dự án, 26/12/2026): cấp III, II, I của
+  mọi nhóm bắt đầu ở cùng độ cao (`tierRows`, hàng chung bằng `subgrid`), còn đường kẻ cạnh số La Mã vẫn chạy xuống
+  trong từng nhóm, qua cả cấp mà nhóm không có. Nhóm bắt đầu dưới cấp cao nhất có nét đứt dẫn từ tên nhóm xuống. Bốn
+  nhóm ngắn xếp hai cột. Ba màu ngọc thành ba cột. Trên compact các nhóm xếp chồng; trang bị dưới cấp cao nhất, khi có từ
+  hai món, nằm một hàng kéo ngang (`TierStrip`) với nút "Xem dọc" mở bảng trượt liệt kê đúng các món đó theo chiều dọc;
+  link tới một món trong hàng thì hàng tự kéo tới món đó. Mục mới hiện luôn nội
+  dung (chủ dự án, 26/12/2026) trong thẻ góc vát, mỗi nhóm một cột như cửa hàng trong game: ảnh, tên, giá và chỗ bán,
+  chỉ số, nội tại hay hiệu ứng, rồi các món ghép thành (`src/lib/entry-contents.ts`). Mục mới của bản đang thử nghiệm đọc
+  từ danh mục kho tại chính bản đó; chưa có nội dung thì thẻ hiện ghi chú của thay đổi. Mục bị gỡ là ô nét đứt gạch tên. Bản chỉ đổi tối đa bốn mục của phần đó thì mỗi
+  mục một thẻ lớn có hình theo phần, kèm chỉ số và hiệu ứng khi mục mới hoặc chưa có số liệu thay đổi. Ghi chú của mỗi món được đọc thành dòng
   (`src/lib/item-change-lines.ts`): "Nhãn: a → b" thành chip giá trị cũ gạch và giá trị mới theo màu tác dụng (Giá và
   Hồi chiêu ngược chiều), "Thêm/Bỏ N Nhãn" thành chip "+N"/"−N", nội tại thêm/bỏ/đổi ghi tên, "Công thức" xuống cuối
-  thẻ; câu khác giữ nguyên. Phần có từ tám mục có hàng chip lọc (Tất cả, Mới, Đã gỡ, từng nhóm). Ảnh lấy từ danh mục
+  thẻ; câu khác giữ nguyên. Phần có từ tám mục có hàng chip lọc: Tất cả, từng loại thay đổi, rồi từng nhóm. Ảnh lấy từ danh mục
   kho đúng phiên bản của bản cập nhật (`warehouseCatalogQuery` không lưu vào trình duyệt); mục chưa có ảnh hiện "?".
+- Tướng hoặc dạng tướng mới ra mắt hiện luôn bộ kỹ năng trong thẻ của mình (`NewHero`, `new-hero.tsx`; chủ dự án,
+  26/12/2026): biệt danh cạnh tên, vai trò, vị trí, bốn điểm đánh giá, lối chơi, rồi từng chiêu đi xuống theo một đường
+  kẻ với ảnh, tên, hồi chiêu từ cấp đầu tới cấp cuối và công dụng. Tướng hai dạng có hai cột hai bên đường kẻ, cùng một
+  chiêu nằm ngang hàng. Trên compact thẻ chỉ giữ phần cơ bản (`NewHeroGlance`): tóm tắt, vai trò, vị trí, độ khó và hàng
+  ảnh chiêu, ảnh của dạng thứ hai nấp sau dạng đầu. Bấm "Xem đầy đủ" hoặc một chiêu thì mở bảng trượt có đủ mọi phần, đứng
+  sẵn ở chiêu vừa bấm; nút đổi dạng dính trên đầu bảng và giữ người đọc ở đúng chiêu đang xem, "Trang tướng" nằm ở chân
+  bảng. Chữ công dụng bỏ màu của game
+  cho đỡ rối, số liệu in đậm. Kỹ năng đọc đúng tại bản đó (`src/lib/new-hero-kit.ts`); ghi chú chỉ kể lại một chiêu thì
+  bỏ, vì bộ kỹ năng đã nói đủ, còn ghi chú khác (giá, ngày bán) vẫn hiện.
 - Thay đổi của tướng dùng chung `ChangeList` (`src/components/change-list.tsx`) cho trang này và trang tướng. Mỗi
   tướng có đánh giá tổng thể (hoặc nhãn suy ra khi chưa đánh giá), số thay đổi và tóm tắt; các thay đổi gom theo từng kỹ
   năng, có ảnh và tên kỹ năng khi tướng đã có hồ sơ công khai. Mỗi thay đổi mang thẻ loại riêng của nó (dấu và chữ ngắn như Buff, Nerf, Tweak, Fix), kể cả khi trùng loại của cả tướng. Giá trị ngắn hiện thành "cũ → mới" trên một dòng, giá trị dài xếp hai dòng Trước/Sau. Giá trị đổi theo cấp chiêu
@@ -600,47 +662,70 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   [ADR-071](../../../../backend/docs/adr/ADR-071-ban-do-chien-truong-3d.md)) là một trang với đúng một thanh cuộn. Mọi nội dung đọc
   ngay trên bản đồ, dưới bản đồ không có danh sách nào (24/12/2026). Từ trên xuống:
   - Bảng bật tắt nằm bên trái bàn bản đồ: từng nhóm có nút mắt, từng mục có vòng tick viền mảnh, biểu tượng và số vị trí. Dưới 1200px bảng mở đè lên bản đồ, trên
-    điện thoại là ngăn kéo. Bật tắt không làm gì trên trang xê dịch. Đầu bảng là công tắc "Hiện theo giờ trận".
+    điện thoại là ngăn kéo. Bật tắt không làm gì trên trang xê dịch. Đầu bảng là công tắc "Hiện theo giờ trận". Dưới "Đường" có hai ô con
+    "Phe xanh" và "Phe đỏ" cho biểu tượng vai của từng phe (`lanesOf`). Mới mở trang thì phe đỏ và "Khu vực" tắt (`AT_FIRST_OFF`, chủ dự án
+    yêu cầu 26/12/2026). Mục cha đang tắt mà bấm một ô con thì chỉ phe đó hiện lại.
   - Bàn bản đồ (`map-board.tsx`) rộng hết trang: kéo để xoay, khi đã phóng to thì kéo để di chuyển, giữ Ctrl hoặc chuột phải rồi
     kéo để xoay, lăn chuột kèm Ctrl hoặc chụm hai ngón để tới gần, vặn hai ngón để xoay. Nút đang sáng luôn là việc mà lần kéo kế
     tiếp sẽ làm. Các nút nằm ở góc trên phải, trên điện thoại là một hàng dưới bản đồ
     (`map-controls.tsx`). Công tắc "Mô hình 3D" / "Ảnh trong game" nằm cuối hàng tên trang, trên điện thoại
     nằm trong bàn bản đồ. Trong mô hình, đối tượng đã có hình 3D thì biểu tượng của nó chỉ hiện khi trỏ vào hoặc chọn. Biểu tượng
     của từng nơi là `map-marker.tsx`; boss đi tuần là `map-walker.tsx`, đi theo giờ do `use-patrol.ts` tính.
-  - Dưới bàn bản đồ chỉ có một hàng: diễn biến trận (`map-timeline.tsx`), cắt thành từng chặng ở mỗi mốc. Mỗi chặng dài đúng số
-    phút của nó (`stretchesOf`) và mang biểu tượng của thứ xuất hiện ở mốc mở đầu; bấm cả chặng là mở mốc, kéo ngang là tua giờ,
-    phần đã qua tô vàng nhạt tới cây kim.
-  - Lời của mốc đang mở (`map-moment.tsx`): giờ và tên mốc, một câu cần chú ý, rồi mỗi đối tượng một dòng, bấm vào dòng là mở thẻ
-    của nó. Trên máy tính đó là dải thấp ở chân bàn bản đồ, và cả bản đồ thu lên phía trên dải (`below` của góc nhìn); trên điện thoại
-    nó nằm ngay dưới thanh thời gian, không phải ngăn kéo, nên các mốc vẫn bấm được. Đóng bằng cách bấm lại mốc, bấm ra
-    ngoài, phím Esc hoặc nút đóng (`use-dismiss.ts`).
-  - Nút "?" (`map-help.tsx`) nằm dưới bộ công cụ của bản đồ, trên điện thoại ở góc trên bên phải; phím `?` mở và đóng nó. Thẻ nhỏ mở
-    ngay cạnh nút, chỉ ghi những thao tác người đọc khó tự đoán (khoảng năm dòng), theo tay của họ: chuột và phím, hoặc ngón tay
-    (`pointer: coarse`). Bấm vào hình, kéo bản đồ, chụm hai ngón, Esc thì không ghi. Đổi thao tác trong `relief/camera-gestures.ts`
-    thì sửa bảng này cùng lúc.
+  - Biểu tượng năm vai (`map-roles.tsx`, `use-roles.ts`) có cho cả hai phe, mang màu của phe (26/12/2026). Hai phe tới cùng một chỗ thì
+    hai biểu tượng đứng cạnh nhau; biểu tượng đứng ngay sau quái to thì lệch sang bên để không che nó (`asideOf`); biểu tượng ở sát
+    mép trên bàn thì hạ xuống, trên điện thoại hạ dưới hàng nút (`data-kept`). Thẻ của vai ghi phe dưới tên. Phe đỏ đi từ góc trên bên phải
+    nên thẻ của nó neo ở góc dưới bên trái, thẻ của phe xanh đứng cạnh biểu tượng.
+  - Dưới bàn bản đồ chỉ có diễn biến trận (`map-timeline.tsx`), không có nút hay mục nào khác (25/12/2026). Thanh thời gian cắt
+    thành từng chặng ở mỗi mốc. Mỗi chặng dài đúng số phút của nó (`stretchesOf`) và mang biểu tượng của thứ xuất hiện ở mốc mở đầu;
+    bấm cả chặng là mở mốc, kéo ngang là tua giờ, phần đã qua tô vàng nhạt tới cây kim. Trước thanh là nút chạy, giờ, và tốc độ với một nút
+    chậm lại, một nút nhanh hơn (×1, ×2, ×5, ×10, ×20, không xoay vòng, `map-clock.tsx`). Dưới thanh luôn có một câu (`map-said.tsx`): lời của mốc đang mở, đã phá mấy trụ, đã hạ lính
+    phe nào kèm nút "Làm lại". Khi trận chưa chạy, chỗ đó là hàng gợi ý ba thao tác (`map-hints.tsx`): chạy trận, bấm lính, bấm trụ. Câu này luôn giữ
+    chỗ nên trang không xê dịch.
+  - Thao tác không nhìn thấy được thì phải có lời chỉ (chủ dự án yêu cầu 26/12/2026). Rê vào trụ, lính hoặc nút chạy thì thẻ nhỏ có thêm một dòng ghi bấm
+    vào sẽ ra sao (`hint` của `WikiTip`, lời nằm ở `PRESSES`). Đợt lính đầu tiên bắt đầu đi thì chân bàn bản đồ hiện "Bấm lính để hạ, bấm trụ để phá"
+    trong 9 giây, mỗi lần mở trang một lần.
+  - Lời của mốc đang mở (`map-moment.tsx`): câu dưới thanh thời gian ghi phút và điều cần chú ý, nút "Xem thêm" mở mỗi đối tượng một
+    dòng, bấm vào dòng là mở thẻ của nó. Trên máy tính các dòng là dải thấp ở chân bàn bản đồ, và cả bản đồ thu lên phía trên dải
+    (`below` của góc nhìn); trên điện thoại chúng nằm ngay dưới câu đó, không phải ngăn kéo, nên các mốc vẫn bấm được. Đóng bằng cách
+    bấm lại mốc, bấm ra ngoài hoặc phím Esc (`use-dismiss.ts`).
+  - Nút đám mây "Sương mù", nút tướng "Cắm tướng" và nút "?" (`map-views.tsx`, `map-help.tsx`) nằm dưới bộ công cụ của bản đồ, trên
+    điện thoại là một hàng ở góc trên bên phải; phím `?` mở và đóng nút "?". Thẻ "Cách dùng bản đồ" mở
+    ngay cạnh nút và có hai phần: bấm vào từng thứ trên bản đồ thì được gì (`ON_THE_MAP`), rồi cách di chuyển bản đồ theo tay của người đọc: chuột và phím,
+    hoặc ngón tay (`pointer: coarse`). Kéo bản đồ, chụm hai ngón, Esc thì không ghi. Đổi thao tác trong `relief/camera-gestures.ts` hoặc thêm
+    một thứ bấm được thì sửa bảng này cùng lúc.
   - Boss ngẫu nhiên: mở mốc 15:00 (hoặc đồng hồ chạy qua đó) là rút một con ở một hang như một trận thật
     (`packages/ui/src/lib/map-draw.ts`); hang kia trống, có vòng nét đứt "Hoặc ở đây". Dòng của con vừa ra có nhãn "Lần này". Nút hình
     xúc xắc ở đầu dải rút lại, không bao giờ trùng lần trước. Mốc 20:00 giữ nguyên con đó. Khi hiện tất cả cùng lúc thì vẫn cho thấy mọi khả năng.
-  - Thanh thời gian chiếm hết bề ngang còn lại. Trước nó là nút chạy nhỏ cùng tốc độ ("×1"), số giờ nằm ngay dưới nút, ngang hàng
-    với giờ của các mốc.
-  - Cuối hàng đó là nút "Tình huống lính" (`map-waves.tsx`), chỉ có hình con lính và chữ "Beta" bên dưới. Rê chuột vào là mở thẻ ngay trên nút, ở góc dưới
-    phải; rời chuột khỏi cả nút lẫn thẻ thì thẻ đóng, bấm vào nút hoặc vào thẻ thì thẻ ở lại (`use-hover-open.ts`). Trên điện thoại nút
-    có thêm chữ và bấm mới mở ngăn kéo. Thẻ có ba đường lính với từng trụ để phá và dấu chéo ở
-    mỗi chỗ lính giao nhau; đường màu xanh tới chỗ lính xanh tới được, phần còn lại màu đỏ. Dấu này và nhãn trên bản đồ đều đọc từ
-    lính đang mô phỏng (`use-fights.ts`). Cạnh tên thẻ có nhãn "Beta" viền nét đứt: rê hoặc bấm vào thì hiện lời báo đây
-    là tính năng thử nghiệm, còn sai sót (chủ dự án yêu cầu 24/12/2026). Hai đầu mỗi đường là nút cho phe đó đẩy (bấm lại là thôi), hàng đầu đặt cả ba đường một lượt. Dòng cuối là gợi ý
-    hoặc số lính siêu cấp mỗi đợt; dòng này luôn giữ chỗ nên thẻ không đổi chiều cao. Chữ trong thẻ cỡ 13px. Khi thẻ mở, bấm một trụ
-    trên bản đồ là phá hoặc dựng lại trụ đó, không mở thẻ của trụ. Giữ thẻ này lại thì thẻ khác đóng.
+  - Phá trụ nằm trong thẻ của trụ (`map-tower.tsx`): thanh máu tụt theo từng đòn của lính trong lúc trận chạy (`tower-lives.ts`), cạnh đó
+    là nút "Phá trụ" với hình trụ vỡ, trụ đã vỡ thì nút là "Dựng lại". Trụ và nhà chính đều ghi máu bằng số đo trong game.
+    Nhà chính chỉ có thanh máu, tụt rồi hồi lại khi hết lính đánh. Dưới thanh máu ghi phá trụ này thì sao: trụ phía trước vỡ theo, đường có lính siêu cấp.
+    Dòng cuối ghi mức tối đa mỗi đòn của tướng.
+  - Hạ lính nằm trong thẻ của lính (`map-soldiers.tsx`): bấm một con lính trên bản đồ thì dưới tên ghi lính phe nào, đường nào, cạnh tên có
+    một nút thanh gươm "Hạ" cho nhóm lính phe đó; dưới tiêu đề là một câu ghi nút đó làm gì. Không dùng từ "dọn" (chủ dự án yêu cầu
+    25/12/2026). Thẻ của lính đỏ mở về bên trái, vì hạ xong lính xanh đi tiếp sang phải. Ô "Hạ luôn các đợt sau" và nhãn "Beta" đã bỏ (chủ dự án yêu cầu
+    26/12/2026). Dấu chỗ lính giao nhau và nhãn trên bản đồ đọc từ lính đang mô phỏng (`use-fights.ts`). Nhãn đó nền trong để vẫn thấy mặt đất, đứng cách chỗ giao
+    và có mũi tên trắng mảnh chỉ vào (`arrowOf`).
   - "Vùng trụ bắn" là một mục của bảng bật tắt, mặc định bật: vòng tròn màu phe quanh mọi trụ còn đứng và hai nhà chính
     (`shooters` trong `map-waves.ts`, vẽ ở `relief-light.ts`), đậm hơn hẳn màu khu vực để không lẫn. Mở thẻ một trụ thì chỉ còn vòng của
-    trụ đó. Lính trong vòng bị bắn bằng một tia sáng màu phe, có đốm sáng ở
-    đầu trụ và ở con lính (`shots-gl.ts`); bề rộng tính bằng điểm ảnh của trang nên nhìn toàn bản đồ vẫn thấy.
-  - Cạnh nút đó là nút "Tầm nhìn" (`map-sight.tsx`): xem Xanh, Đỏ, Cả hai hoặc Tắt. Xem một phe thì phần bản đồ phe đó không thấy tối đi, lính địch
-    ở đó biến mất, ghim địch ở đó tối và viền nét đứt; xem cả hai thì chỗ chỉ một phe thấy ngả màu phe đó. Khi bảng mở, bấm lên bản đồ là cắm một
-    mắt cho phe đang chọn (tên phe đầu mỗi hàng), tối đa năm mắt mỗi phe; ghim nhọn chỉ xuống đất (`map-statues.tsx`), kéo để đổi chỗ, bấm để gán
-    tướng, không đứng trong vách đá. Tất cả nằm trong
-    địa chỉ (`?sight=`, `?blue=`, `?red=`, `?note=`), nên chép liên kết là gửi được cả thế đứng. Đường và khu vực tự ẩn lúc này để
-    vùng sáng tối dễ đọc. Bán kính và luật bụi cỏ nằm ở `packages/ui/src/lib/map-sight.ts`.
+    trụ đó. Lính trong vòng bị trụ ngắm bằng một tia mảnh màu phe, mỗi phát là một viên đạn chạy dọc tia và lóe lên
+    khi trúng (`shots-gl.ts`); bề rộng tính bằng điểm ảnh của trang nên nhìn toàn bản đồ vẫn thấy.
+  - Con lính đã trúng đòn có thanh máu màu phe trên đầu (`life-gl.ts`), rộng theo con lính nhưng luôn từ 20 tới 44 điểm ảnh; con còn đủ
+    máu thì không có. Trụ và nhà chính bị đánh hoặc đang bắn có thanh rộng gần gấp đôi trên nóc. Phần máu vừa mất nhạt màu rồi tắt.
+    Nhãn của trụ đứng cách ra để không che thanh máu (`map-names.ts`).
+  - Nút đám mây (`map-fog.tsx`, `use-sight.ts`) làm tối phần bản đồ không nhìn tới. Rê vào thì hiện bảng "Vùng sáng của": phe xanh, phe đỏ hoặc
+    cả hai phe; trên điện thoại bấm nút là vừa bật vừa mở bảng. Chỉ có sáng và tối, không nhuộm màu phe; chấm nhỏ trên nút cho biết đang
+    xem phe nào. Xem một phe thì tướng và lính phe kia trong chỗ tối không hiện. Lính đi qua chỗ tối thì chỗ đó sáng lên theo. Đường, khu vực và vùng trụ bắn tự ẩn lúc này để vùng sáng tối dễ đọc, tắt sương mù thì hiện lại.
+  - Rê chuột vào mặt đất thì có thẻ nhỏ đi theo con trỏ ghi tên vùng (`map-over.tsx`): "Vùng trụ bắn" kèm trụ nào của phe nào, bụi cỏ, đường,
+    khu vực. Khi sương mù bật, thẻ ghi ai đang nhìn thấy chỗ đó, là công trình, lính hoặc tướng gần nhất; chỗ tối không có thẻ. Nhà chính nhìn xa
+    gần gấp bốn lần trụ, nên mỗi phe có hai mảng rừng sáng dù không có trụ hay lính ở đó.
+  - Nút tướng mở dải năm chỗ cho mỗi phe (`map-teams.tsx`): trên máy tính dải trượt lên ở chân bàn bản đồ và bản đồ thu lên phía trên
+    nó, trên điện thoại dải nằm giữa bản đồ và thanh thời gian. Dải mở thì bấm lên bản đồ là cắm một tướng cho phe đang chọn (tên phe
+    đầu mỗi hàng); ghim nhọn chỉ xuống đất (`map-statues.tsx`), kéo để đổi chỗ, bấm để chọn tướng, không đứng trong vách đá. Chỗ chưa có tướng ghi
+    B1 tới B5 và R1 tới R5 ở mọi ngôn ngữ.
+  - Ghim ở chỗ địch nhìn thấy có vòng nhấp nháy và chữ "Bị lộ" màu của phe địch; ghim trong bụi cỏ mà địch không thấy thì mờ đi một nửa.
+    Dấu này đổi ngay khi kéo ghim, khi lính đi ngang hoặc khi trụ vỡ, dù sương mù bật hay tắt.
+  - Sương mù, tướng và ghi chú nằm trong địa chỉ (`?sight=`, `?blue=`, `?red=`, `?note=`), nên chép liên kết là gửi được cả thế đứng. Bán
+    kính và luật bụi cỏ nằm ở `packages/ui/src/lib/map-sight.ts`.
   - Bấm một nơi trên bản đồ mở thẻ nổi cạnh nơi đó (`map-card.tsx`), trên điện thoại là ngăn kéo từ dưới lên. Thẻ không che thanh
     thời gian, bản đồ vẫn dùng được, trang không dời chỗ. Boss đi tuần và boss ngẫu nhiên trải khắp bản đồ, nên thẻ của chúng nằm ở
     góc dưới trái và bản đồ lùi về toàn cảnh để thấy trọn đường đi cùng cả hai hang.
@@ -650,13 +735,17 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     một cỡ chữ vừa với tên dài nhất (nhỏ nhất 12px, quá thì xuống dòng thứ hai rồi cắt). Rê chuột vào giờ nào của trận cũng
     có thẻ nhỏ ghi rõ phút ("Phút 15 của trận", `MatchTime`), vì "15:00" dễ hiểu là giờ trong ngày.
   - Trong thẻ: các ô số liệu, ảnh, rồi nội dung chia thành ý ngắn, phần dài phía sau gập lại (`map-sections.tsx`).
-  - Lính đang đi cũng bấm được, thẻ mở đúng loại lính đó.
+  - Lính đang đi cũng bấm được, thẻ mở đúng loại lính đó và nhớ phe cùng đường của nó.
   - Ảnh minh họa giữ nguyên khung 16:9, không có chữ nằm trên ảnh; trụ và nhà của phe nào hiện ảnh phe đó, vật thể không rõ phe hiện
-    hai ảnh cạnh nhau; nguồn ảnh là nút ⓘ cạnh nút chép liên kết.
+    hai ảnh cạnh nhau; nguồn ảnh là nút ⓘ cạnh nút chép liên kết (thẻ mở từ một con lính không có nút chép, vì liên kết chỉ dẫn tới loại lính).
   - Nơi đang chọn nằm ở `?at=` (mã vật thể, khu vực, đường, hoặc `mã.key`), mốc đang mở ở `?t=` (giây). Liên kết cũ có
     `?tab=` và `?lane=` được đổi sang hai tham số này.
   - Vàng chỉ dành cho nơi đang chọn. Chú thích của mốc khoanh chính ký hiệu nó nói tới (`placeCallouts`), tên các nơi tránh nhau
     khi bản đồ hẹp (`map-labels.ts`). Không vẽ được WebGL2 thì bàn bản đồ hiện bản vẽ phẳng (`map-ground.tsx`).
+  - Lúc đang tải (chủ dự án yêu cầu 26/12/2026): khung trang (`map-skeleton.tsx`) đi cùng gói chính nên hiện ngay, có bảng, bàn bản đồ và thanh thời gian
+    đúng chỗ, cỡ của chúng đặt ở `.wiki-map-page`. Có dữ liệu rồi thì bản vẽ phẳng nằm mờ ở đúng chỗ của bản đồ, kèm "Đang tải bản đồ" và một vạch dài
+    dần theo phần đã tải (`map-wait.tsx`, `relief/load-progress.ts`). Biểu tượng đợi mặt đất rồi hiện cùng lúc; tải quá 7 giây thì biểu tượng hiện trước trên bản
+    vẽ để người đọc dùng được. Mô hình được dựng trong lúc ảnh còn đang tải, và mã vẽ được gọi ngay khi mở trang (`askRelief`).
 - Cẩm nang Cờ Liên quân có các tab Tổng quan, Quân cờ, Phe & Nghề, Trang bị, Chúc phúc, Nhiệm vụ, Đội hình, Xếp đội hình,
   Phân tích (`auto-chess-guide.tsx`, mỗi tab một file `guide-*.tsx`). Trong lúc cẩm nang tải, tab giữ khung gồm tiêu đề,
   hàng điều khiển và lưới mục. Trên điện thoại ba bước "Mỗi hiệp" của Tổng quan là một hàng vuốt ngang, dừng từng

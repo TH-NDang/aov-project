@@ -62,7 +62,30 @@ test("a way goes around a wall and past a tower, not through them", () => {
 
 test("a role keeps its place on a map that shows no base", () => {
   const [{ spots }] = rolesOf({ ...map(roaming("jungle", "JUNGLE", [20, 60])), objects: [] })
-  assert.deepEqual(spots, [{ place: { x: 20, y: 60 }, way: [{ x: 20, y: 60 }] }])
+  assert.deepEqual(spots, [{ place: { x: 20, y: 60 }, way: [{ x: 20, y: 60 }], shared: false }])
+})
+
+test("the red side has the same roles across the map, each with its way from the red base", () => {
+  const low = { ...content.lanes[2], positions: [{ x: 60, y: 90 }] }
+  const roles = rolesOf(map(low, roaming("jungle", "JUNGLE", [10, 60])))
+  assert.deepEqual(
+    roles.map(({ lane, side }) => `${lane.glyph} ${side}`),
+    ["DRAGON BLUE", "DRAGON RED", "JUNGLE BLUE", "JUNGLE RED"],
+  )
+  const [blue, red, , jungle] = roles.map(({ spots }) => spots[0])
+  assert.deepEqual(red.way[0], low.path.at(-1))
+  assert.ok(Math.abs(red.place.x - 96) < 0.01 && Math.abs(red.place.y - 60) < 0.01, JSON.stringify(red.place))
+  assert.ok(!blue.shared && !red.shared)
+  assert.deepEqual(jungle.way[0], { x: 90, y: 10 })
+  assert.deepEqual(jungle.place, { x: 90, y: 40 })
+})
+
+test("a place both sides go to is known as shared", () => {
+  const roles = rolesOf(map(roaming("support", "SUPPORT", [60, 60], [40, 40]), roaming("jungle", "JUNGLE", [20, 60])))
+  assert.deepEqual(
+    roles.map(({ spots }) => spots.map(({ shared }) => shared)),
+    [[true, true], [true, true], [false], [false]],
+  )
 })
 
 test("a role without a place stands nowhere", () => {

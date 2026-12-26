@@ -1,0 +1,184 @@
+import { localeText } from "@aov/ui/lib/locale-text"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import type { SharedLink } from "@aov/ui/components/share-link"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { patchPath, type PatchPart, type PatchPlace } from "../../lib/patch-address"
+import { releaseSummary } from "../../lib/patch-summary"
+import { patchTitle } from "../../lib/patch-title"
+import { patchSourceLinks } from "../../lib/patch-sources"
+import { patchMeta, SITE_NAME } from "../../lib/seo/page-meta"
+import { usePageHead } from "../../lib/seo/use-page-head"
+import { releaseDateValue, type PatchRelease } from "../../lib/updates-api"
+import { PatchArmory } from "./patch-armory"
+import { PatchFixes } from "./patch-fixes"
+import { PatchHead } from "./patch-head"
+import { PatchHeroes } from "./patch-hero-notes"
+import { PatchMarkets } from "./patch-markets"
+import { PatchOverview } from "./patch-overview"
+import { MissingPlace } from "./patch-panel"
+import { PatchTabs, type PatchTab, type TabEntry } from "./patch-tabs"
+import { PatchVideos } from "./patch-videos"
+import { ReleaseDate } from "./release-date"
+import { TestServerMark } from "../../components/wiki-marks"
+import { TestServerLead, TestServerNote } from "./test-server-lead"
+import { sharedEntry, sharedLines, sharedPatchMeta, toldPatch } from "./shared-patch"
+import { usePatchNotes } from "./use-patch-notes"
+import { PatchPlacesProvider, useNamedPlace } from "./use-patch-place"
+import "./updates.css"
+
+/**
+ * The notes of one patch: a plain head with its season, its day and its markets, then tabs. The first is the overview,
+ * everything the patch changed as icons; the videos, the heroes, each part of the armory and the fixes have one each,
+ * drawn the way that suits them. A patch on the game's test server (ADR-052) reads the same way: its changes come from
+ * the test server's notes, and its heroes and armory are drawn as they are now, since the patch has not come out yet.
+ * Each tab and each entry has a link of its own (ADR-087), which the address names once the reader goes there.
+ */
+export function PatchContent({ release, testServer = false }: { release: PatchRelease; testServer?: boolean }) {
+  const scope = useWikiContext()
+  const { locale, href, link } = scope
+  const t = localeText(locale)
+  const text = useWikiText()
+  const wide = usePageLayout() === "wide"
+  const notes = usePatchNotes(release, testServer)
+  const { variant, heroes, armory, fixes, videos } = notes
+  const season = scope.options?.seasons.find((item) => item.id === variant?.seasonId)
+
+  // The test server's page describes itself.
+  const told = toldPatch(notes.shared, locale)
+  usePageHead(
+    testServer ? null : patchMeta({ ...release, told }, locale, notes.lead?.hero?.media.SPLASH?.currentVersion),
+  )
+
+  const summary = releaseSummary(release.summary)
+  const links = patchSourceLinks(release.sources, notes.recordedSource ?? summary.source)
+  const markets = release.markets ?? []
+  const regions = (markets.length > 0 || links.length > 0) && {
+    key: "regions",
+    label:
+      markets.length > 0 || links.some((link) => link.region) ? text("Khu vực", "Regions") : text("Nguồn", "Source"),
+    value: <PatchMarkets markets={markets} sources={links} />,
+  }
+  const facts = testServer ? (
+    <TestServerLead release={release} tag={false} more={regions} />
+  ) : (
+    <MetaFacts
+      look="pairs"
+      facts={[
+        season?.displayName && { key: "season", label: text("Mùa", "Season"), value: season.displayName },
+        releaseDateValue(variant?.regionalDate, release.effectiveAt) && {
+          key: "date",
+          label: text("Áp dụng", "In effect"),
+          value: <ReleaseDate regionalDate={variant?.regionalDate} effectiveAt={release.effectiveAt} />,
+        },
+        regions,
+      ]}
+    />
+  )
+  const tag = testServer ? (
+    <TestServerMark className="wiki-test-mark" />
+  ) : variant?.isCurrent ? (
+    <span className="wiki-updates-current">{text("Đang áp dụng", "Current")}</span>
+  ) : null
+
+  const listed = (part: PatchPart, entries: readonly TabEntry[]): PatchTab[] =>
+    entries.length ? [{ part, count: entries.length, entries }] : []
+  const tabs: PatchTab[] = [
+    ...(videos.length ? [{ part: "video" as const, count: videos.length, entries: [] }] : []),
+    ...listed("hero", heroes),
+    ...armory.flatMap((section) => listed(section.part, section.entries)),
+    ...listed("fixes", fixes),
+  ]
+  const heroOf = new Map(heroes.map((entry) => [entry.row.heroId ?? entry.hero?.id ?? "", entry]))
+  const videoMarket =
+    release.markets?.find((market) => market.region === "VN") ??
+    (scope.region === "VN" && release.effectiveAt
+      ? { region: "VN", timeZone: "Asia/Ho_Chi_Minh", effectiveAt: release.effectiveAt }
+      : undefined)
+
+  const { open, named, missing, stepTo } = useNamedPlace(notes.shared, !notes.pending)
+  const addressOf = (place: PatchPlace | null) =>
+    new URL(link(patchPath({ code: release.code, onTest: testServer }, place)), window.location.origin).href
+  const linkOf = (place: PatchPlace | null): SharedLink => {
+    const entry = sharedEntry(notes.shared, place)
+    const lines = entry ? sharedLines(entry, notes.skillsOf(entry.row.heroId), locale) : []
+    const { heading, description, card } = sharedPatchMeta(notes.shared, place, locale, { lines })
+    return { url: addressOf(place), title: heading, description, image: card?.url, site: SITE_NAME }
+  }
+  const title = patchTitle(release)
+  const empty = !notes.pending && !notes.failed && !heroes.length && !armory.length && !fixes.length
+  return (
+    <PatchPlacesProvider value={{ open, named, missing, stepTo, addressOf, linkOf }}>
+      <PatchHead
+        title={title}
+        up={{ label: t("Ghi chú cập nhật", "Patch notes"), to: href("/updates") }}
+        tag={tag}
+        facts={facts}
+        wide={wide}
+      />
+      <div className="wiki-patch-main">
+        {missing?.openedAt === null && <MissingPlace />}
+        {testServer && <TestServerNote />}
+        {summary.text && (
+          <p className="wiki-patch-summary" lang={release.actualLocale ?? undefined}>
+            {summary.text}
+          </p>
+        )}
+        {tabs.length > 0 && <PatchTabs title={title} tabs={tabs} />}
+        {tabs.length > 0 && <PatchOverview heroes={heroes} armory={armory} fixes={fixes} videos={videos} />}
+        {videos.length > 0 && (
+          <PatchVideos
+            variantId={release.variantId}
+            release={videoMarket}
+            heroOf={(heroId) => heroOf.get(heroId)}
+            heading={testServer ? text("Video trải nghiệm", "Test server videos") : undefined}
+          />
+        )}
+        {heroes.length > 0 && (
+          <PatchHeroes heroes={heroes} variantId={release.variantId} sharedSummary={notes.sharedSummary} />
+        )}
+        {armory.map((section) => (
+          <PatchArmory
+            key={section.domain}
+            part={section.part}
+            entries={section.entries}
+            groups={section.groups}
+            shop={section.domain === "ITEM" ? notes.shop : []}
+          />
+        ))}
+        {fixes.length > 0 && <PatchFixes entries={fixes} />}
+        {notes.pending &&
+          (tabs.length ? (
+            <p role="status" className="wiki-updates-state">
+              {t("Đang tải…", "Loading…")}
+            </p>
+          ) : (
+            <div className="wiki-updates-skeleton" role="status">
+              <span className="sr-only">{t("Đang tải…", "Loading…")}</span>
+              <span />
+              <span />
+              <span />
+            </div>
+          ))}
+        {notes.failed && (
+          <div role="status" className="wiki-updates-state">
+            <p>{text("Chưa tải được hết ghi chú của bản cập nhật.", "Some notes could not be loaded.")}</p>
+            <button type="button" onClick={notes.retry}>
+              {t("Thử lại", "Retry")}
+            </button>
+          </div>
+        )}
+        {empty && open === null && (
+          <p role="status" className="wiki-updates-state wiki-mascot-state">
+            {testServer
+              ? text("Chưa có thay đổi nào được ghi.", "No changes recorded yet.")
+              : text(
+                  "Bản cập nhật này chưa có ghi chú gameplay được công bố.",
+                  "This update has no published gameplay notes yet.",
+                )}
+          </p>
+        )}
+      </div>
+    </PatchPlacesProvider>
+  )
+}

@@ -10,11 +10,12 @@ import { exploreTarget, CHANNELS_PATH } from "../../../lib/people-lists"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { AboutHead } from "../components/about-head"
 import { ActivePages } from "../components/active-pages"
-import { CommunityAside } from "../components/community-aside"
 import { LiveRow } from "../components/community-live"
 import { FeedList } from "../components/feed-list"
 import { FeedLane } from "../components/feed-rows"
+import { FollowSuggestions } from "../components/follow-suggestions"
 import { PostComposer } from "../components/post-composer"
+import { RegionClocks } from "../components/region-clocks"
 import "../components/community.css"
 import "./community-home.css"
 
@@ -26,7 +27,8 @@ const OLD_TABS: Record<string, string> = {
 
 /**
  * The feed, without tabs: the channels that posted lately as round pictures, under them what people and the official
- * pages publish, and beside that a column for Shorts and creators. With `?about=` (`kind:id`) it holds one subject, with the way back to all of it.
+ * pages publish, and beside that a column for the time in the main regions, Shorts and creators. With `?about=`
+ * (`kind:id`) it holds one subject, with the way back to all of it.
  */
 export function CommunityHome() {
   const { text } = useStreamLocale()
@@ -49,8 +51,9 @@ export function CommunityHome() {
       asideWide
       aside={
         <>
+          <RegionClocks />
           <FeedLane />
-          <CommunityAside />
+          {signedIn && <FollowSuggestions />}
         </>
       }
     >
@@ -61,6 +64,7 @@ export function CommunityHome() {
             <AboutHead about={about} onClear={() => setParams({})} />
           ) : (
             <>
+              <RegionClocks strip />
               <ActivePages />
               <LiveRow />
               {signedIn && <PostComposer />}

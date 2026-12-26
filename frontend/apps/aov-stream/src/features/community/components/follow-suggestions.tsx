@@ -1,51 +1,18 @@
 import { Link } from "react-router"
-import owlMark from "../../../assets/stream-owl.svg"
 import { OfficialName } from "../../../components/official-name"
 import { ProfileMark } from "../../../components/page-mark"
-import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { signIn, useCommunitySession } from "../../../lib/stream-auth"
 import { useFollowPage, useSuggestions } from "../../../lib/community-queries"
 import { ProfileFacts } from "../../../components/community-ui"
 import { CHANNELS_PATH } from "../../../lib/people-lists"
 import { Tip } from "../../../components/stream-tip"
 
 /**
- * Beside the feed: visitors get the invitation to sign in, signed-in readers pages to follow next. The pages they
- * follow already are the round pictures over the feed (active-pages.tsx).
+ * Pages to follow next, for a signed-in reader. The pages they follow already are the round pictures over the feed
+ * (active-pages.tsx).
  */
-export function CommunityAside() {
-  const session = useCommunitySession()
-  const signedIn = session.status === "authenticated"
-  return signedIn ? <FollowSuggestions /> : <GuestCard />
-}
-
-function GuestCard() {
-  const { text } = useStreamLocale()
-  return (
-    <Stage tint="AOV Stream" className="cp-join">
-      <section aria-labelledby="join-title">
-        <img src={owlMark} alt="" width={56} height={56} />
-        <h2 id="join-title">{text("Tham gia cộng đồng", "Join the community")}</h2>
-        <p>
-          {text(
-            "Ai cũng đọc được bài viết. Đăng nhập để theo dõi trang, nhận thông báo, thích và bình luận.",
-            "Anyone can read posts. Sign in to follow pages, get notifications, like and comment.",
-          )}
-        </p>
-        <button className="cp-button cp-primary" onClick={() => void signIn()}>
-          {text("Đăng nhập", "Sign in")}
-        </button>
-        <button className="cp-text-button" onClick={() => void signIn(true)}>
-          {text("Tạo tài khoản", "Create account")}
-        </button>
-      </section>
-    </Stage>
-  )
-}
-
-function FollowSuggestions() {
+export function FollowSuggestions() {
   const { text } = useStreamLocale()
   const pages = useSuggestions(5)
   const follow = useFollowPage()

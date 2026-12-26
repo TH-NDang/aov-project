@@ -27,6 +27,18 @@ export const COMMON_TIME_ZONES: readonly { value: string; vi: string; en: string
   { value: "UTC", vi: "UTC", en: "UTC" },
 ]
 
+/**
+ * The zone of each game market, as the server keeps it (patch.region). Indonesia spans three zones; Jakarta's stands
+ * for it.
+ */
+export const MARKET_TIME_ZONES: Readonly<Record<string, string>> = {
+  VN: "Asia/Ho_Chi_Minh",
+  TH: "Asia/Bangkok",
+  TW: "Asia/Taipei",
+  ID: "Asia/Jakarta",
+  GLOBAL: "UTC",
+}
+
 /** Browsers still report some legacy names, for example Chrome's Asia/Saigon for Vietnam. */
 const ZONE_ALIASES: Record<string, string> = {
   "Asia/Saigon": "Asia/Ho_Chi_Minh",
@@ -175,16 +187,23 @@ export function calendarDaysBetween(from: TimeValue, to: TimeValue, timeZone: st
   return Math.round((end - start) / 86_400_000)
 }
 
-/** The offset of a zone at a moment, such as UTC+7 or UTC-4; it depends on the moment where clocks change. */
-export function utcOffsetLabel(timeZone: string, at: TimeValue = Date.now()) {
+/** How many minutes a zone is ahead of UTC at a moment; it depends on the moment where clocks change. */
+export function utcOffsetMinutes(timeZone: string, at: TimeValue = Date.now()) {
   const date = toInstant(at) ?? new Date()
   const name = formatter("en-US", { timeZone, timeZoneName: "longOffset" })
     .formatToParts(date)
     .find((part) => part.type === "timeZoneName")?.value
   const match = name?.match(/GMT([+-])(\d{2}):(\d{2})/)
-  if (!match) return "UTC+0"
-  const hours = Number(match[2])
-  return `UTC${match[1]}${hours}${match[3] === "00" ? "" : `:${match[3]}`}`
+  if (!match) return 0
+  return (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3]))
+}
+
+/** The offset of a zone at a moment, such as UTC+7 or UTC-4. */
+export function utcOffsetLabel(timeZone: string, at: TimeValue = Date.now()) {
+  const offset = utcOffsetMinutes(timeZone, at)
+  const minutes = Math.abs(offset) % 60
+  const hours = Math.floor(Math.abs(offset) / 60)
+  return `UTC${offset < 0 ? "-" : "+"}${hours}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}`
 }
 
 /** A readable zone name with its offset: "Vietnam (UTC+7)", "UTC", or the IANA name outside the common list. */

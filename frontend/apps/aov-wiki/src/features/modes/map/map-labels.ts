@@ -135,6 +135,22 @@ function besideMarker({ centre, radius, width, height }: LabelSpec & { kind: "ma
   return places.map(([x, y, cost]) => ({ box: { x, y, width, height }, cost }))
 }
 
+/** How near to the middle of what it points at the arrow comes. */
+const SHY = 13
+
+/**
+ * The arrow from a note to what it is about, whose place lies `offset` before the note's corner: where on the note it
+ * begins, how long it is and which way it goes, in pixels and degrees.
+ */
+export function arrowOf(offset: Point, { width, height }: Omit<Box, keyof Point>) {
+  const from = {
+    x: Math.min(Math.max(-offset.x, 0), width),
+    y: Math.min(Math.max(-offset.y, 0), height),
+  }
+  const [x, y] = [-offset.x - from.x, -offset.y - from.y]
+  return { from, long: Math.max(0, Math.hypot(x, y) - SHY), turn: (Math.atan2(y, x) * 180) / Math.PI }
+}
+
 /** The area two boxes share. */
 function overlap(a: Box, b: Box) {
   const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)

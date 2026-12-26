@@ -306,12 +306,13 @@ export const HERO_TRAITS: readonly HeroTraitInfo[] = [
     shortEn: "Ally boost",
   },
   {
+    // Both kinds of sight: an enemy that is hit or near stays revealed, or an area is lit up.
     code: "VISION",
     group: "TEAM",
-    vi: "Soi tầm nhìn",
-    en: "Reveals vision",
-    shortVi: "Soi tầm nhìn",
-    shortEn: "Vision",
+    vi: "Lộ diện, soi tầm nhìn",
+    en: "Reveals enemies or an area",
+    shortVi: "Lộ diện, soi tầm nhìn",
+    shortEn: "Reveal, vision",
   },
   {
     // A trait of the whole kit: no ability costs mana, whatever else it spends.

@@ -6,7 +6,8 @@ import { enchantmentColumn } from "@aov/ui/lib/warehouse-content"
 import { enchantmentRows, type WarehouseEnchantment } from "./use-item-catalog"
 import { WarehouseArtwork } from "./warehouse-artwork"
 import { WarehouseEntryLink } from "./warehouse-entry-link"
-import { EmptyGroup, romanTier } from "./warehouse-parts"
+import { EmptyGroup } from "./warehouse-parts"
+import { romanTier } from "../../lib/tier-names"
 import {
   warehouseName,
   warehouseText,

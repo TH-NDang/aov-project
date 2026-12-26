@@ -25,12 +25,14 @@ export function Head({
   mark,
   name,
   line,
+  beside,
   tools,
   credit,
 }: {
   mark?: ReactNode
   name: string
-  line?: string | null
+  line?: ReactNode
+  beside?: ReactNode
   tools: ReactNode
   /** Where the picture comes from; beside the name, so nothing lies on the picture. */
   credit?: ReactNode
@@ -42,6 +44,7 @@ export function Head({
         <h2 id={DETAILS_NAME}>{name}</h2>
         {line && <p>{line}</p>}
       </div>
+      {beside}
       <span className="wiki-map-details-tools">
         {credit}
         {tools}

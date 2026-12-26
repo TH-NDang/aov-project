@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
-import { localizedRankLabel } from "../model/hero-skill-labels"
+import { localizedRankLabel } from "../../../lib/hero-skill-labels"
 import { rowKey, type LevelTable } from "@aov/ui/lib/skill-variants"
 import "./skill-rank-table.css"
 

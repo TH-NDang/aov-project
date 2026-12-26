@@ -37,7 +37,7 @@ public class PublicationOverview {
                 .collect(Collectors.toSet());
 
         return new Snapshot(now, currentMarkets, markets.rulesets(rules), markets.assignments(rules),
-                seasons.seasons(calendar), seasons.schedules(calendar, now), patches.variants(timeline),
+                seasons.seasons(calendar), seasons.schedules(calendar, now), patches.variants(timeline, now),
                 patches.releases(timeline, currentReleaseIds, now));
     }
 }

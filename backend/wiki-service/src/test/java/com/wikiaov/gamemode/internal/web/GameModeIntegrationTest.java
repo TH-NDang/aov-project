@@ -285,6 +285,43 @@ class GameModeIntegrationTest {
     }
 
     @Test
+    void readersOfTheMapGetTheWikisWordingUntilTheGameChangesItsText() throws Exception {
+        String id = publishedMode("NONE");
+        String game = "- Caesar tiên phong có năng lực đẩy đường rất mạnh.";
+        String worded = MAP.replaceFirst("\\{", """
+                {"translations": {"%s": {"vi-VN": "Caesar tiên phong đẩy đường rất mạnh.", "en-US": "Strong pushers."}},
+                """.formatted(game));
+        String drafts = ADMIN + "/" + id + "/map/drafts";
+        String first = json.readTree(send(post(drafts), "{\"content\": " + worded + "}", editor())
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).at("/revision/id")
+                .asText();
+        send(post(drafts + "/" + first + "/publish"), "{\"expectedVersion\": 1}", publisher())
+                .andExpect(status().isOk()).andExpect(jsonPath("$.content.objects[0].sections[0].body").value(game));
+        mvc.perform(get(PUBLIC + "/" + code + "/map"))
+                .andExpect(jsonPath("$.content.objects[0].sections[0].body")
+                        .value("Caesar tiên phong đẩy đường rất mạnh."));
+
+        String next = json.readTree(send(post(drafts), "{}", editor()).andReturn().getResponse().getContentAsString())
+                .at("/revision/id").asText();
+        String changed = "- Caesar tiên phong đẩy hai đường.";
+        send(put(drafts + "/" + next),
+                "{\"expectedVersion\": 1, \"content\": "
+                        + worded.replace("\"body\": \"" + game, "\"body\": \"" + changed)
+                        + "}",
+                editor()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.missingFields", contains("objects[0].sections[0].body")))
+                .andExpect(jsonPath("$.outdatedWordings[0].before").value(game))
+                .andExpect(jsonPath("$.outdatedWordings[0].wording").value("Caesar tiên phong đẩy đường rất mạnh."));
+        send(post(drafts + "/" + next + "/publish"), "{\"expectedVersion\": 2}", publisher())
+                .andExpect(status().isUnprocessableContent());
+
+        send(put(drafts + "/" + next), "{\"expectedVersion\": 2, \"content\": " + worded.replace(game, changed) + "}",
+                editor()).andExpect(jsonPath("$.missingFields").isEmpty());
+        send(post(drafts + "/" + next + "/publish"), "{\"expectedVersion\": 3}", publisher())
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void likesNeedAPersonCountOncePerReaderAndAreIdempotent() throws Exception {
         publishedGuide();
         String like = READER + "/" + code + "/auto-chess/likes/" + LINEUP_ID;

@@ -9,8 +9,8 @@ interface Duration {
 }
 
 /**
- * The words of a mode, its guide or its map in other languages: by the Vietnamese text, then by locale (ADR-086). A
- * text that is changed has none until it is translated again.
+ * The words of a mode, its guide or its map in other languages: by the Vietnamese text, then by locale (ADR-086). Under
+ * vi-VN stands how the Wiki says a text of the game (ADR-090). A text that is changed has none until it is written again.
  */
 export type ModeTranslations = Record<string, Record<string, string>>
 

@@ -6,6 +6,7 @@ import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
 import { StreamBrand } from "./stream-brand"
 import { StreamAppSwitcher } from "./stream-app-switcher"
 import { StreamFooter } from "./stream-footer"
+import { SideColumn } from "./side-column"
 import { GameIcon, type GameIconName } from "@aov/ui/components/game-icons"
 import { StreamIcon } from "./stream-icon"
 import { ListSearch, StreamSearch, type PageSearch } from "./stream-search"
@@ -64,8 +65,8 @@ const destinations: Destination[] = [
 ]
 
 /**
- * The portal frame: a top bar with the main tabs, the page content and, on wide screens, an `aside` column that
- * follows the content on narrower ones. `lead` runs across the full width above both. On phones the main places, the
+ * The portal frame: a top bar with the main tabs, the page content and, on wide screens, an `aside` column beside it
+ * (side-column.tsx). `lead` runs across the full width above both. On phones the main places, the
  * search and the account are in a bar at the bottom of the screen (stream-phone-dock.tsx), and the top bar scrolls
  * away with the page. A page with a list of its own passes `search`: on wide screens the bar's field then searches
  * that list as the reader types, so no page needs a second search; on a phone the search finds anything on Stream. A
@@ -234,11 +235,7 @@ export function StreamShell({
             data-aside={asideWide ? "wide" : undefined}
           >
             <div className="hub-main">{children}</div>
-            {aside && (
-              <aside className="hub-aside" aria-label={text("Gợi ý và tài khoản", "Suggestions and account")}>
-                {aside}
-              </aside>
-            )}
+            {aside && <SideColumn>{aside}</SideColumn>}
           </div>
         </main>
         <StreamFooter />

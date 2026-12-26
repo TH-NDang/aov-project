@@ -20,8 +20,8 @@ import {
   EmptyGroup,
   FoldedGroup,
   GroupHeading,
-  romanTier,
 } from "./warehouse-parts"
+import { romanTier } from "../../lib/tier-names"
 import {
   warehouseName,
   warehouseStatLabel,

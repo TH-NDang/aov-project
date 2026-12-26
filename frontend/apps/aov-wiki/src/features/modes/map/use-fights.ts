@@ -9,13 +9,13 @@ const NONE: readonly LaneFight[] = []
 /** Where the soldiers of every lane fight around a time of the match, reckoned anew with each wave; none when not shown. */
 export function useFights(
   content: MapContent,
-  { lanes, fallen, clearers }: Battle,
+  { lanes, fallen, kills }: Battle,
   seconds: number,
   shown: boolean,
 ): readonly LaneFight[] {
   const wave = departures(content, seconds, 1)[0] ?? 0
   return useMemo(
-    () => (shown ? fightsAt({ content, lanes, fallen, clearers }, wave) : NONE),
-    [content, lanes, fallen, clearers, wave, shown],
+    () => (shown ? fightsAt({ content, lanes, fallen, kills }, wave) : NONE),
+    [content, lanes, fallen, kills, wave, shown],
   )
 }

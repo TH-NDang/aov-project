@@ -531,6 +531,8 @@ Chọn mùa không bắt buộc chọn patch: backend lấy patch công bố cu�
 Nếu gửi cả hai, patch phải thuộc mùa; patch ngoài ruleset/thị trường, chưa công bố hoặc ở tương lai bị từ chối.
 Ngoại lệ (21/12/2026, ADR-052): `patchVariantId` của một bản đang ở máy chủ thử nghiệm (mục 11.2) được nhận khi gọi đích
 danh; `context` trả về mang patch và variant của bản đó, `effectiveAt` là null. Chỉ gửi `seasonId` thì không ra bản này.
+Bản thử nghiệm chưa ra mắt luôn đứng sau mọi bản đã ra (ADR-091), nên một bản chính thức ghi sau nó không kế thừa số liệu
+của nó.
 Bản ghi không thay đổi được kế thừa đến ordinal đã chọn, không chỉ trả các mục thay đổi trong patch.
 
 Ở mốc lịch sử, tướng chưa có revision đã xuất bản ở hoặc trước mốc được đọc từ quan sát sau: revision đã xuất bản
@@ -987,6 +989,9 @@ bị còn có `shopPositions` (`categoryCode`, `row`, `column`, `variant`; hàng
 (null khi bản không lên máy chủ thử nghiệm). Lịch sử tướng và mục 11.1 không tính bản chưa ra mắt, và
 `/patches/{id}/changes?patchVariantId=` trả 404 cho variant chưa ra mắt. Để đọc kho và tướng ở bản thử nghiệm, gửi
 `patchVariantId` của nó cho các API danh mục.
+
+Khi chưa thị trường nào có bản thử nghiệm, POST `/admin/{items|arcana|spells|enchantments}/{id}/changes` cho mục đã ghi ở
+bản đó thay nội dung đã ghi, trả 201 với cùng `id`; sau khi ra mắt trả 409 như các patch khác.
 
 ---
 
@@ -3552,7 +3557,10 @@ change set, sai trả 422 `HERO_INVALID_CONTENT`; change set không tồn tại 
 - `PUT /admin/patch-variants/{id}/test-server` (10/12/2026, ADR-052): quyền `patch:publish`, body `{ openedOn: "yyyy-mm-dd" | null }`.
   Đặt, đổi hoặc bỏ ngày máy chủ thử nghiệm mở variant; trả 204, variant không có trả 404. Ghi nhật ký
   `PATCH_VARIANT_TEST_SERVER_SET` hoặc `PATCH_VARIANT_TEST_SERVER_CLEARED`; gửi lại cùng ngày không ghi gì.
-  `GET /admin/publication-overview` trả `testOpenedOn` trong mỗi variant.
+  Bỏ ngày của bản chưa ra mắt khi đã có bản ghi sau nó ra mắt trả 422 `PATCH_TEST_DAY_IN_USE` (ADR-091): bỏ ngày thì số
+  thử nghiệm sẽ thành số của bản đó. Đổi sang ngày khác vẫn được.
+  `GET /admin/publication-overview` trả `testOpenedOn` trong mỗi variant; `rulesetOrdinal` ở đây là chỗ đứng khi đọc, nên
+  bản thử nghiệm chưa ra mắt có số lớn nhất.
 - Publication overview bổ sung `dataReviewState`, `dataReviewVersion`, `dataReviewedAt` trên variant. Trạng thái này tách khỏi trạng thái xuất bản và trạng thái đang áp dụng của thị trường.
 
 
@@ -3900,7 +3908,8 @@ POST `/api/wiki/v1/admin/videos/import`
 ## Chế độ chơi và Cờ Liên quân (ADR-023)
 
 Từ 25/12/2026 (ADR-086), các GET công khai trả danh sách, chi tiết, bản đồ và cẩm nang nhận `locale` (mặc định
-`vi-VN`). Mỗi câu trả về bằng ngôn ngữ được hỏi, không có thì `en-US`, không có nữa thì tiếng Việt. `contentLocale` là
+`vi-VN`). Mỗi câu trả về bằng ngôn ngữ được hỏi, không có thì `en-US`, không có nữa thì tiếng Việt (câu viết lại
+`vi-VN` nếu có, ADR-090). `contentLocale` là
 ngôn ngữ của câu giới thiệu (`summary`, không có thì `name`), nên khác `locale` nghĩa là tài liệu chưa được dịch. Phần
 `translations` của tài liệu không có trong phản hồi công khai. Ảnh trả dạng `{assetId, url, width, height, credits}` chỉ khi asset dùng
 được; asset thiếu hoặc chưa sẵn sàng bị bỏ qua thay vì lỗi. Mã lỗi thuộc `GameModeErrorCode`:
@@ -3995,8 +4004,8 @@ Mọi thao tác ghi có `expectedVersion` trừ tạo mới và xếp thứ tự
 - PUT `/api/wiki/v1/admin/game-modes/{id}/drafts/{revisionId}` — body `{expectedVersion, content, changeNote}`.
   `content.translations` (25/12/2026, ADR-086) là `{"<câu tiếng Việt>": {"en-US": "…", "zh-TW": "…"}}`: tối đa 5.000 câu, mỗi
   bản dịch 8.000 ký tự; câu tiếng Việt viết đúng như trong tài liệu, bỏ khoảng trắng đầu cuối. Bỏ trống trường này là xóa mọi
-  bản dịch, nên trình sửa gửi lại phần đang có. `INVALID_LOCALE` khi mã ngôn ngữ sai hoặc là `vi-VN`. Cẩm nang và bản đồ dùng
-  cùng dạng.
+  bản dịch, nên trình sửa gửi lại phần đang có. `INVALID_LOCALE` khi mã ngôn ngữ sai. Từ 26/12/2026 (ADR-090)
+  mã `vi-VN` là cách Wiki viết lại câu đó bằng tiếng Việt. Cẩm nang và bản đồ dùng cùng dạng.
 - POST `/api/wiki/v1/admin/game-modes/{id}/drafts/{revisionId}/publish` và `/discard` — body
   `{expectedVersion, changeNote}`.
 - Cẩm nang Cờ Liên quân dùng cùng bộ endpoint dưới `/api/wiki/v1/admin/game-modes/{id}/auto-chess`
@@ -4006,7 +4015,10 @@ Mọi thao tác ghi có `expectedVersion` trừ tạo mới và xếp thứ tự
 - Bản đồ chiến trường dùng cùng bộ endpoint dưới `/api/wiki/v1/admin/game-modes/{id}/map`; POST `drafts` nhận
   `content` chỉ khi chưa có bản xuất bản (409 `GAME_MODE_CONFLICT` nếu đã có), không có `content` thì sao bản xuất
   bản gần nhất hoặc revision gần nhất. Mọi chế độ đều có thể có bản đồ. Phản hồi admin gồm `modeId`, `modeCode`,
-  `revision`, `hasPublished`, `content`, `missingFields`, `images`. 422 `GAME_MODE_INVALID_CONTENT` với lỗi theo
+  `revision`, `hasPublished`, `content`, `missingFields`, `outdatedWordings`, `images`. `outdatedWordings` (26/12/2026,
+  ADR-090) là các câu của game trong nháp đã đổi so với bản xuất bản gần nhất mà chưa viết lại:
+  `[{path, text, before, wording}]` với `text` là câu mới, `before` là câu cũ, `wording` là câu Wiki viết cho câu cũ;
+  `path` cũng nằm trong `missingFields`, nên xuất bản trả 422 cho tới khi câu mới có `vi-VN`. 422 `GAME_MODE_INVALID_CONTENT` với lỗi theo
   đường dẫn (`objects[2].family UNKNOWN_REFERENCE`, `tempo[1].seconds OUT_OF_ORDER`…). Audit
   `MAP_GUIDE_DRAFT_CREATED`, `MAP_GUIDE_DRAFT_UPDATED`, `MAP_GUIDE_PUBLISHED`, `MAP_GUIDE_DRAFT_DISCARDED`.
 - GET `/api/wiki/v1/admin/game-modes/{id}/auto-chess/community-lineups` — query `status`, `page`, `size`;

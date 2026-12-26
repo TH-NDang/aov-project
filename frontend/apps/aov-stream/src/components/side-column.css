@@ -1,0 +1,34 @@
+/*
+ * The column beside the page. Its track is as tall as the page, and what it holds is pinned in it: under the bar while
+ * it fits the window, else by its foot on the way down and by its head on the way up (use-tall-column.ts).
+ */
+.hub-aside {
+  --held-line: calc(var(--hub-stack) + var(--hub-layout-gap));
+  min-width: 0;
+  align-self: stretch;
+}
+/* The part of the track above what it holds, which keeps its place each time the reader turns round. */
+.hub-aside::before {
+  display: block;
+  height: var(--held-from, 0px);
+  content: "";
+}
+.hub-aside-held {
+  position: sticky;
+  top: min(var(--held-line), 100dvh - var(--held-height, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-bottom: var(--hub-layout-gap);
+}
+.hub-aside-held[data-held="head"] {
+  top: auto;
+  bottom: calc(100dvh - var(--held-line) - var(--held-height, 0px));
+}
+/* The side column only holds shortcuts that the header and the pages also offer, so on a screen too narrow for it it is
+   hidden rather than stacked under the content. */
+@media (max-width: 1099.98px) {
+  .hub-aside {
+    display: none;
+  }
+}

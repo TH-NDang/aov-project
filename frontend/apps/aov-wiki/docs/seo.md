@@ -116,6 +116,10 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
   `scripts/share/draw-entry.mts`. JSON-LD và sitemap vẫn dùng icon (`image`). Link tới trang Xếp đội hình có `u=` có
   thẻ và ảnh của đội hình (`features/modes/shared-lineup.ts`, `scripts/share/draw-lineup.mts`) theo cùng đường với link
   build.
+- Trang một bản cập nhật dùng ảnh vẽ riêng làm `og:image`, còn JSON-LD giữ tranh của tướng (ADR-087). Link tới một phần
+  hay một mục của bản (`?part=`, `?hero=`, …) có thẻ và ảnh của đúng chỗ đó: chữ ở `features/updates/shared-patch.ts`, bố
+  cục ở `scripts/share/draw-patch.mts`, ảnh ở `/share/patch/<ngôn ngữ>/<mã bản>.jpg?hero=…`. Máy tìm
+  kiếm chỉ lập chỉ mục trang của bản: link có query mang `noindex`.
 - Sitemap ghi `image:image` cho ảnh của trang, và `lastmod` của trang danh sách theo mục mới nhất trong đó.
 
 ## Stream

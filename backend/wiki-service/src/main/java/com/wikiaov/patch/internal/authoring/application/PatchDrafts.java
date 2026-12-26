@@ -20,6 +20,7 @@ import com.wikiaov.patch.internal.ruleset.persistence.GameplayRulesetRepository;
 import com.wikiaov.platform.ApiException;
 import com.wikiaov.platform.CatalogAggregates;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
@@ -144,12 +145,22 @@ public class PatchDrafts {
 
     /**
      * Records the day the game's test server opened the patch, or clears it (ADR-052). The day may move while the patch
-     * waits; the Wiki lists the patch on its test server page until the market reaches it.
+     * waits; the Wiki lists the patch on its test server page until the market reaches it. The day of a build that is
+     * not out cannot go once a later patch is: it is what keeps the build's values out of that patch (ADR-091).
      */
     public void testServer(UUID variantId, @Nullable LocalDate openedOn) {
+        var snapshot = variants.snapshotById(variantId).orElseThrow(PatchDrafts::notFound);
+        rulesets.lockById(snapshot.getRulesetId()).orElseThrow(PatchDrafts::notFound);
         var variant = variants.lockById(variantId).orElseThrow(PatchDrafts::notFound);
         if (Objects.equals(variant.getTestOpenedOn(), openedOn)) {
             return;
+        }
+
+        Instant now = clock.instant();
+        if (openedOn == null && variant.isTestBuildNotOut(now)
+                && variants.laterPatchOut(variant.getRulesetId(), variant.getRulesetOrdinal(), now)) {
+            throw new ApiException(PatchErrorCode.PATCH_TEST_DAY_IN_USE,
+                    "A later patch is already out; without its test server day this build would change it.");
         }
 
         variant.setTestOpenedOn(openedOn);

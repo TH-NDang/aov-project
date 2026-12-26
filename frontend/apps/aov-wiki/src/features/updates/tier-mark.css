@@ -1,0 +1,20 @@
+/*
+ * A tier's numeral on a hairline that runs down its lines of entries, so the tiers of a group read apart. Where the
+ * tiers are named otherwise, `--tier-mark-display` leaves it out.
+ */
+.wiki-patch-tier-mark {
+  font: 700 0.75rem/1 var(--wiki-font-display);
+  display: var(--tier-mark-display, grid);
+  position: relative;
+  justify-items: center;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 5px;
+  padding-block: 5px 2px;
+  color: var(--aov-text-soft);
+}
+.wiki-patch-tier-mark::after {
+  width: 1px;
+  height: 100%;
+  background: var(--aov-line-strong);
+  content: "";
+}

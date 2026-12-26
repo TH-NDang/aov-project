@@ -1,0 +1,295 @@
+/*
+ * A hero a patch brings in, told on its card: marks of its roles and lanes beside four small meters, how it is played,
+ * then its kit down one line. The two forms of a hero face each other across that line, each slot named on it.
+ */
+.wiki-new-hero {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+.wiki-new-hero-traits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+  border-block: 1px solid var(--aov-line);
+  padding-block: 12px;
+}
+/* Nothing stands over them to be parted from. */
+.wiki-new-hero:first-child > .wiki-new-hero-traits {
+  border-top: 0;
+  padding-top: 0;
+}
+/* On the page of a phone: what the hero is, beside how hard it is. */
+.wiki-new-hero-traits[data-brief] {
+  flex-wrap: nowrap;
+  align-items: start;
+  border: 0;
+  padding: 0;
+}
+.wiki-new-hero-traits > ul {
+  --wiki-hero-glyph-size: 20px;
+  --wiki-hero-glyph-color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  color: var(--aov-text);
+  font-weight: 600;
+  list-style: none;
+}
+.wiki-new-hero-traits li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.wiki-new-hero-traits > dl {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, minmax(0, auto));
+  justify-content: end;
+  gap: 10px 22px;
+  margin: 0;
+}
+.wiki-new-hero-traits dt {
+  font: var(--wiki-type-meta);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--aov-text-soft);
+  white-space: nowrap;
+}
+.wiki-new-hero-traits dt > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+/* The steps are cut out of one bar, filled as far as the rating goes. */
+.wiki-new-hero-traits dd {
+  --step: calc(100% / var(--steps));
+  height: 4px;
+  margin: 6px 0 0;
+  background: linear-gradient(
+    90deg,
+    var(--aov-text-soft) calc(var(--rating) * 100%),
+    color-mix(in srgb, var(--aov-text) 12%, transparent) 0
+  );
+  mask: linear-gradient(90deg, #000 calc(100% - 3px), transparent 0) 0 0 / var(--step) 100%;
+}
+.wiki-new-hero-play {
+  font: var(--wiki-type-body);
+  max-width: 72ch;
+  color: var(--aov-text-soft);
+}
+.wiki-new-hero-play > b {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+/* ---------- The kit: one line down through every slot ---------- */
+.wiki-new-hero-kit {
+  --icon: 44px;
+  position: relative;
+  display: grid;
+  gap: 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-new-hero-kit::before {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--icon) / 2);
+  width: 1px;
+  background: linear-gradient(180deg, var(--aov-line-strong) 88%, transparent);
+  content: "";
+}
+.wiki-new-hero-kit > li {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+.wiki-new-hero-skill {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: var(--icon) minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 14px;
+}
+.wiki-new-hero-icon {
+  display: grid;
+  width: var(--icon);
+  height: var(--icon);
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--aov-raised);
+  box-shadow: 0 0 0 5px var(--aov-surface);
+  color: var(--aov-muted);
+}
+.wiki-new-hero-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-new-hero-skill-head {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+}
+.wiki-new-hero-skill-head > small {
+  font: var(--wiki-type-meta);
+  flex: 1 0 100%;
+  color: var(--aov-muted);
+}
+.wiki-new-hero-skill-head > h5 {
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+}
+.wiki-new-hero-skill-head a {
+  color: inherit;
+  text-decoration: none;
+}
+.wiki-new-hero-skill-head a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wiki-new-hero-cooldown {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 5px;
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wiki-new-hero-cooldown > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-new-hero-words {
+  font: var(--wiki-type-body);
+  grid-column: 2;
+  max-width: 72ch;
+  color: var(--aov-text-soft);
+}
+/* ---------- Two forms on either side of the line ---------- */
+.wiki-new-hero-forms,
+.wiki-new-hero-kit[data-facing] > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px 14px;
+}
+.wiki-new-hero-forms > :last-child {
+  grid-column: 3;
+}
+.wiki-new-hero-form {
+  display: grid;
+  gap: 2px;
+}
+.wiki-new-hero-form > b {
+  font: var(--wiki-type-section);
+  color: var(--aov-text);
+}
+.wiki-new-hero-form > span {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-new-hero-kit[data-facing]::before {
+  left: 50%;
+}
+.wiki-new-hero-slot {
+  font: var(--wiki-type-meta);
+  z-index: 1;
+  display: grid;
+  min-height: var(--icon);
+  grid-column: 2;
+  grid-row: 1;
+  place-content: center;
+  justify-self: center;
+  align-self: start;
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wiki-new-hero-kit[data-facing] .wiki-new-hero-skill:last-child {
+  grid-column: 3;
+}
+.wiki-new-hero-kit[data-facing] .wiki-new-hero-words {
+  grid-column: 1 / -1;
+}
+/* A slot both forms share stands under its name, across the line. */
+.wiki-new-hero-kit[data-facing] > [data-shared] .wiki-new-hero-skill {
+  grid-column: 1 / -1;
+  background: var(--aov-surface);
+}
+/* ---------- One form at a time ---------- */
+.wiki-new-hero-switch {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 3px;
+  border-radius: var(--aov-radius-control);
+  padding: 3px;
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+}
+.wiki-new-hero-switch > button {
+  font: var(--wiki-type-category);
+  min-height: 40px;
+  border-radius: calc(var(--aov-radius-control) - 2px);
+  padding: 4px 10px;
+  color: var(--aov-text-soft);
+}
+.wiki-new-hero-switch > button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--aov-text) 13%, transparent);
+  color: var(--aov-text);
+}
+.wiki-new-hero-enter {
+  font: var(--wiki-type-meta);
+  margin-top: -6px;
+  color: var(--aov-muted);
+}
+@media (max-width: 899.98px) {
+  .wiki-new-hero-traits > dl {
+    flex: 1 0 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+  }
+  .wiki-new-hero-traits[data-brief] > dl {
+    flex: none;
+    grid-template-columns: none;
+  }
+  /* In the drawer the choice of form stays over the skills it turns. */
+  .wiki-new-hero-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-block: 6px;
+    background: var(--drawer-surface);
+  }
+  .wiki-new-hero-kit {
+    --icon: 40px;
+    gap: 22px;
+  }
+  /* The words take the whole width, so no line runs down beside them. */
+  .wiki-new-hero-kit::before {
+    display: none;
+  }
+  .wiki-new-hero-kit > li + li {
+    border-top: 1px solid var(--aov-line);
+    padding-top: 18px;
+  }
+  .wiki-new-hero-skill {
+    gap: 10px 12px;
+  }
+  .wiki-new-hero-words {
+    grid-column: 1 / -1;
+  }
+}

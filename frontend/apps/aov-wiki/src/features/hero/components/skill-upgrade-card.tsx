@@ -5,7 +5,7 @@ import { markChangedWords } from "@aov/ui/lib/rich-text-diff"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { SkillIcon } from "../../../components/hero-skill-icon"
 import type { HeroDetail, PublicSkill } from "../../../lib/hero-api"
-import { localizedFormName, localizedRankLabel } from "../model/hero-skill-labels"
+import { localizedFormName, localizedRankLabel } from "../../../lib/hero-skill-labels"
 import type { HeroTrait } from "../model/hero-trait-list"
 import {
   levelTable,

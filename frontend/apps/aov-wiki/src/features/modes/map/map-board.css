@@ -69,6 +69,35 @@
 .wiki-map-plane > * {
   pointer-events: none;
 }
+/*
+ * While the relief is on its way the flat drawing holds its place, faint, and what stands on the map comes with the
+ * ground. Where that takes long the signs come alone, over the drawing, so the map can be used.
+ */
+.wiki-map-plane[data-sketch] {
+  opacity: 0.5;
+  transition: opacity 500ms ease-out;
+  animation: wiki-map-come 400ms ease-out;
+}
+.wiki-map-board[data-ready] .wiki-map-plane[data-sketch] {
+  opacity: 0;
+}
+.wiki-map-board[data-arriving]:not([data-ready]) > [data-map-place] {
+  animation: wiki-map-late 400ms ease-out 7s backwards;
+}
+.wiki-map-board[data-arriving][data-ready] > [data-map-place]:not(.wiki-map-callout) {
+  animation: wiki-map-come 400ms ease-out;
+}
+@keyframes wiki-map-come {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wiki-map-late {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
 /* What a side does not see of the flat drawing; the relief darkens by itself. */
 .wiki-map-dark {
   position: absolute;
@@ -155,6 +184,42 @@
 .wiki-map-callout[data-other] {
   border: 1px dashed var(--aov-text-soft);
   color: var(--aov-text-soft);
+}
+/* Where soldiers meet: the ground shows through it, and a thin arrow leads from it to the fight. */
+.wiki-map-callout[data-fight] {
+  font-weight: 500;
+  padding: 1px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: rgb(11 15 18 / 0.42);
+  color: #fff;
+  text-shadow:
+    0 0 3px #0b0f12,
+    0 1px 2px #0b0f12;
+}
+.wiki-map-callout > i {
+  position: absolute;
+  top: var(--arrow-y);
+  left: var(--arrow-x);
+  width: var(--arrow-long);
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: #fff;
+  filter: drop-shadow(0 0 1.5px #0b0f12) drop-shadow(0 0 1px #0b0f12);
+  rotate: var(--arrow-turn);
+  transform-origin: 0 50%;
+}
+.wiki-map-callout > i::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 7px;
+  height: 7px;
+  border: solid #fff;
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg;
+  translate: 0 -50%;
 }
 @keyframes wiki-map-callout-in {
   from {
