@@ -38,18 +38,32 @@ Hai điều kiện ràng buộc:
    được giữ lại, và bước xuất nhắc bật nhãn AI.
 10. **Mặc định chỉ máy này mở được.** Mở ra ngoài bắt buộc có mật khẩu. Máy khác có card có thể tạo giọng thay qua `DUB_VOICE_URL`.
 
+11. **Tên và số được sửa ở hai chỗ.** Bộ nghe ưu tiên một danh sách tên trong game; Claude nhận cùng danh sách đó, cách nói số và tiếng
+    lóng, rồi sửa theo cả đoạn. Claude báo từ nào nó phải đoán để người dùng nghe lại, không tự chọn cho khớp danh sách. Người dùng
+    thêm tên riêng một lần cho mọi video. (Bổ sung 26/12/2026.)
+12. **Giọng thứ ba "Gần giống"** (Pocket TTS, chỉ tiếng Anh) chạy trên sherpa-onnx. Windows bật Smart App Control chặn thư viện chưa ký
+    của giọng giống người nói; tắt lớp bảo vệ đó không phải là cách, nên chương trình báo giọng nào bị chặn và có giọng thay thế.
+    (Bổ sung 26/12/2026.)
+
 ## Phương án đã cân nhắc
 
 - **Thêm module vào backend Java.** Phải gọi ra tiến trình Python dù sao, và kéo mô hình vài GB vào máy chủ của Wiki.
 - **Dịch vụ lồng tiếng trả tiền** (ElevenLabs, HeyGen). Nhanh và hay hơn ở vài thứ tiếng, nhưng trái yêu cầu tự chạy và giữ giọng của
   kênh ở bên thứ ba.
 - **OmniVoice, IndexTTS-2.5, Fish S2, Qwen3-TTS.** Giấy phép không cho dùng thương mại hoặc thiếu tiếng Thái và Indonesia.
+- **Bộ ghi lời khác** (thử 25 câu có tên và số, 26/12/2026): Zipformer-30M kèm danh sách tên sai 23% số từ và đúng 40/61 tên; không
+  kèm danh sách 30% và 21/61. Zipformer Apache 2.0 kèm danh sách 30% và 29/61. Qwen3-ASR 0.6B 41% và Parakeet tiếng Việt 32%, đều nặng
+  hơn nhiều.
 - **Tính năng tự lồng tiếng của YouTube.** Miễn phí nhưng tiếng Việt chỉ sang được tiếng Anh, và không sửa được từng câu.
 
 ## Đánh đổi
 
 - Repo có thêm một ngôn ngữ chạy thật (trước nay Python chỉ ở `research/`), một workflow CI và một app giao diện.
 - Trên bộ xử lý, giọng giống người nói mất khoảng 5 giây cho mỗi giây nói: video 10 phút, một thứ tiếng, chạy gần một giờ.
+- Bộ ghi lời đang dùng không cho dùng thương mại (CC BY-NC-ND 4.0). Trước khi có thu tiền phải đổi sang bản Apache 2.0 kém chính xác
+  hơn, hoặc xin phép.
+- Giọng "Gần giống" chỉ hơi giống người nói (độ giống đo được 0,34; giọng giống người nói khoảng 0,6; giọng có sẵn 0,12) và không có
+  dấu AI ẩn.
 - Một hàng đợi và một mật khẩu chung. Muốn mở cho nhiều kênh cùng dùng thì cần tài khoản và hàng đợi thật, bằng ADR khác.
 - Video mẫu làm repo nặng thêm khoảng 4 MB.
 
@@ -58,4 +72,4 @@ Hai điều kiện ràng buộc:
 - `dubbing/tests`: chương trình thật với bộ xử lý giả (tạo, sửa, dừng, hoàn tác, xuất, chặn trang lạ, mật khẩu), khớp thời gian, chia
   câu và dịch với máy chủ giả, tải tiếp khi đứt. Chạy trên Linux và Windows ở `dubbing.yml`, cùng bước dựng ảnh Docker.
 - `frontend/apps/dubbing/tests`: sửa và hoàn tác, trạng thái từng câu, chữ hiển thị.
-- Đã chạy thật trọn một video 45 giây bằng cả hai loại giọng trên bộ xử lý. Chưa chạy trên card, và chưa có người bản ngữ nghe.
+- Đã chạy thật trọn một video 45 giây bằng cả ba loại giọng trên bộ xử lý. Chưa chạy trên card, và chưa có người bản ngữ nghe.

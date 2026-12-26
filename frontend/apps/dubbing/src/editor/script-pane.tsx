@@ -9,6 +9,7 @@ import { clock } from "@/model/words"
 import { LineMenu } from "./line-menu"
 import { LineStateMark } from "./line-state-mark"
 import { LineText } from "./line-text"
+import { UnsureWords } from "./unsure-words"
 import { useEditor } from "./use-editor"
 import { WorkStrip } from "./work-strip"
 import "./script-pane.css"
@@ -88,6 +89,7 @@ function ScriptRow({ line, index }: { line: Line; index: number }) {
           onSave={(text) => change(writeLine(project, line.id, text))}
           onFocus={() => select(line.id)}
         />
+        <UnsureWords line={line} />
         <LineText
           className="dub-row-dub"
           field="dub"

@@ -1,15 +1,16 @@
+/* Low enough for every choice to be seen without scrolling. */
 .dub-new-video {
   width: 100%;
+  max-height: 21dvh;
   aspect-ratio: 16 / 9;
   border-radius: 10px;
   background: #000;
   object-fit: contain;
 }
 
-/* Low enough on a phone for every choice to be seen without scrolling. */
 @media (max-width: 899.98px) {
   .dub-new-video {
-    height: 148px;
+    height: 124px;
     aspect-ratio: auto;
   }
 }

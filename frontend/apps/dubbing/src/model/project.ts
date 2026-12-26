@@ -1,11 +1,11 @@
 // What the program in dubbing/ knows about a video, as its API sends it.
 
 export type Lang = "en" | "th" | "id" | "zh"
-export type EngineId = "clone" | "light"
+export type EngineId = "clone" | "near" | "light"
 export type Mood = "clear" | "excited" | "surprised" | "playful" | "calm" | "warm"
 
-/** One line of the narrator. `heard` marks words nobody has looked at yet. */
-export type Line = { id: string; start: number; end: number; text: string; heard: boolean }
+/** One line of the narrator. `heard` marks words nobody has looked at yet, `unsure` the ones that were guessed at. */
+export type Line = { id: string; start: number; end: number; text: string; heard: boolean; unsure?: string[] }
 
 export type Take = { id: string; text: string; engine: EngineId; mood: Mood; duration: number; peaks: string }
 
@@ -66,7 +66,15 @@ export type ProjectSummary = {
   jobs: Job[]
 }
 
-export type Engine = { id: EngineId; languages: Lang[]; ready: boolean; download: number; elsewhere: boolean }
+export type Engine = {
+  id: EngineId
+  languages: Lang[]
+  ready: boolean
+  download: number
+  elsewhere: boolean
+  /** Windows keeps its library from running on this machine. */
+  blocked: boolean
+}
 
 export type ProgramState = {
   engines: Engine[]
@@ -79,6 +87,12 @@ export type ProgramState = {
 /** Whether a voice speaks a language; it is taken to until the program has answered. */
 export const speaks = (program: ProgramState | undefined, engine: EngineId, lang: Lang) =>
   program?.engines.find(({ id }) => id === engine)?.languages.includes(lang) ?? true
+
+export const isBlocked = (program: ProgramState | undefined, engine: EngineId) =>
+  program?.engines.find(({ id }) => id === engine)?.blocked ?? false
+
+/** Whether a voice takes after the person who speaks, who has to agree to that. */
+export const follows = (engine: EngineId) => engine !== "light"
 
 export const LANGS: Lang[] = ["en", "th", "id", "zh"]
 

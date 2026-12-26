@@ -5,7 +5,7 @@ import { Button } from "@aov/ui/components/button"
 import { Progress } from "@aov/ui/components/progress"
 import { dubApi, dubKeys } from "@/api/dubbing-api"
 import { Panel } from "@/lib/panel"
-import { LANGS, shortName, speaks, type EngineId, type Lang } from "@/model/project"
+import { follows, isBlocked, LANGS, shortName, speaks, type EngineId, type Lang } from "@/model/project"
 import { size } from "@/model/words"
 import { Consent } from "@/settings/consent"
 import { ENGINE_NAMES } from "@/settings/settings-dialog"
@@ -17,7 +17,8 @@ export function NewVideoDialog({ file, onClose }: { file: File; onClose: () => v
   const navigate = useNavigate()
   const { data: state } = useQuery({ queryKey: dubKeys.state, queryFn: dubApi.state })
   const [targets, setTargets] = useState<Lang[]>(["en"])
-  const [engine, setEngine] = useState<EngineId>("clone")
+  const [picked, setPicked] = useState<EngineId | null>(null)
+  const engine = picked ?? (isBlocked(state, "clone") ? "near" : "clone")
   const [consent, setConsent] = useState(false)
   const [sent, setSent] = useState(0)
   const stop = useRef<AbortController>(null)
@@ -35,7 +36,7 @@ export function NewVideoDialog({ file, onClose }: { file: File; onClose: () => v
   const download = state?.engines.find(({ id }) => id === engine)?.download ?? 0
 
   function choose(next: EngineId) {
-    setEngine(next)
+    setPicked(next)
     const able = targets.filter((lang) => speaks(state, next, lang))
     setTargets(able.length > 0 ? able : ["en"])
   }
@@ -60,7 +61,7 @@ export function NewVideoDialog({ file, onClose }: { file: File; onClose: () => v
             )
           )}
           <Button
-            disabled={upload.isPending || chosen.length === 0 || (engine === "clone" && !consent)}
+            disabled={upload.isPending || chosen.length === 0 || (follows(engine) && !consent)}
             onClick={() => upload.mutate()}
           >
             Bắt đầu
@@ -98,14 +99,15 @@ export function NewVideoDialog({ file, onClose }: { file: File; onClose: () => v
                 name="engine"
                 className="sr-only"
                 checked={engine === id}
+                disabled={isBlocked(state, id)}
                 onChange={() => choose(id)}
               />
               {ENGINE_NAMES[id][0]}
-              <span>{ENGINE_NAMES[id][1]}</span>
+              <span>{isBlocked(state, id) ? "Windows chặn giọng này trên máy bạn." : ENGINE_NAMES[id][1]}</span>
             </label>
           ))}
         </div>
-        <Consent given={consent} onChange={setConsent} aria-hidden={engine !== "clone"} />
+        <Consent given={consent} onChange={setConsent} aria-hidden={!follows(engine)} />
       </fieldset>
     </Panel>
   )

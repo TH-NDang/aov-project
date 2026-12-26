@@ -164,8 +164,8 @@ def test_writing_down_anew(client, dubbed, tmp_path):
 
 def test_names_are_kept(client, tmp_path):
     assert client.get("/api/names").json() == {"text": ""}
-    assert client.put("/api/names", json={"text": "FPT: em p\n"}).json() == {"text": "FPT: em p\n"}
-    assert (tmp_path / "home" / "names.txt").read_text(encoding="utf-8") == "FPT: em p\n"
+    assert client.put("/api/names", json={"text": "FPT: em p\n"}).json() == {"text": "FPT: em p"}
+    assert (tmp_path / "home" / "names.txt").read_text(encoding="utf-8") == "FPT: em p"
 
 
 def test_a_key_is_checked_and_kept_but_never_shown(client, tmp_path, monkeypatch):

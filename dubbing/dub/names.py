@@ -61,13 +61,13 @@ def own_file() -> Path:
 
 def own_text() -> str:
     file = own_file()
-    return file.read_text(encoding="utf-8-sig") if file.is_file() else ""
+    return file.read_text(encoding="utf-8-sig").strip() if file.is_file() else ""
 
 
 def keep_own(text: str) -> None:
     file = own_file()
     file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_text(text.strip() + "\n", encoding="utf-8")
+    file.write_text(text.strip(), encoding="utf-8")
 
 
 def own() -> list[Name]:

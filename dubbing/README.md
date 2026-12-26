@@ -36,21 +36,37 @@ Bước nào hỏng hoặc bị dừng thì bấm **Thử lại**, chương trì
 
 ```powershell
 uv run -m dub video.mp4 --to en th --consent       # giọng giống người nói
+uv run -m dub video.mp4 --to en --voice near --consent   # gần giống người nói, tiếng Anh, nhanh
 uv run -m dub video.mp4 --to en --voice light      # giọng có sẵn, nhanh
 ```
 
 Tệp xuất nằm cạnh video: `video.en.mp4`, `video.en.m4a`, `video.en.srt`. Thêm `--consent` nghĩa là chủ giọng đã đồng ý.
 
-## Hai loại giọng
+## Ghi lời: tên và số
 
-| | Giống người nói | Giọng có sẵn |
-|---|---|---|
-| Tiếng | Anh, Thái, Indonesia, Trung | Anh, Indonesia |
-| Bộ tạo giọng | VoxCPM2, 2,8 GB | Supertonic, 129 MB |
-| Cần | Khoảng 4 GB bộ nhớ trống | Dưới 1 GB |
-| Một giây giọng mất | Khoảng 5 giây (bộ xử lý 4 nhân) | Dưới 1 giây |
+Máy nghe kèm một danh sách khoảng 430 tên (tướng, trang bị, phép bổ trợ, phù hiệu, đội tuyển, giải đấu, từ trong trận) ở
+`dub/names.json`, rồi Claude sửa lại tên, số và tiếng lóng theo cả đoạn. Chỗ Claude phải đoán hiện **Chưa chắc** dưới câu: bấm
+**Nghe** để nghe lại tiếng gốc, sửa chữ hoặc bấm **Đúng rồi**.
 
-Đổi giọng của một video đã thêm: mở video, vào **Cài đặt**, chọn ở dòng **Giọng video này**. Câu nói bằng giọng kia hiện
+- Tên chưa có trong danh sách: thêm ở **Cài đặt > Tên riêng**, mỗi dòng một tên, sau dấu hai chấm là chữ máy hay ghi nhầm
+  (`FPT: em p, ép pê`). Danh sách này nằm ở `~/.dub/names.txt` và dùng cho mọi video.
+- Video đã ghi lời từ trước: mở video, **Cài đặt > Lời video này > Ghi lại**. Bản dịch và giọng cũ của video đó mất.
+- Có tướng, đội hay đội hình mới thì sửa `dub/names.json`. `vi` là cách viết, `also` là cách gọi khác, `en`/`th`/`id`/`zh` là tên ở
+  nước đó, `players` là tuyển thủ (chỉ gửi cho Claude, không đưa vào bộ nghe vì nhiều tên trùng từ thường).
+
+## Ba loại giọng
+
+| | Giống người nói | Gần giống | Giọng có sẵn |
+|---|---|---|---|
+| Tiếng | Anh, Thái, Indonesia, Trung | Anh | Anh, Indonesia |
+| Bộ tạo giọng | VoxCPM2, 2,8 GB | Pocket TTS, 98 MB | Supertonic, 129 MB |
+| Cần | Khoảng 4 GB bộ nhớ trống | Dưới 1 GB | Dưới 1 GB |
+| Một giây giọng mất | Khoảng 5 giây (bộ xử lý 4 nhân) | Dưới 1 giây | Dưới 1 giây |
+
+**Giống người nói** chạy bằng thư viện CrispASR chưa có chữ ký, nên Windows bật Smart App Control chặn nó; chương trình tự nhận ra và
+ghi **Windows chặn**. Đừng tắt lớp bảo vệ đó: dùng hai giọng kia, hoặc để máy khác tạo giọng bằng `DUB_VOICE_URL`.
+
+Đổi giọng của một video đã thêm: mở video, vào **Cài đặt**, chọn ở dòng **Giọng video này**. Câu nói bằng giọng khác hiện
 **Giọng cũ** và được tạo lại khi bấm **Tạo giọng**.
 
 Bộ tạo giọng chỉ tải một lần, vào `~/.dub/models`. Tải đứt thì lần sau tải tiếp phần còn thiếu.
@@ -91,7 +107,8 @@ docker run -d --name dubbing -p 127.0.0.1:8790:8790 -v dubbing-data:/data \
 
 - Chỉ làm giọng giống một người khi người đó đồng ý. Chương trình hỏi trước khi bắt đầu và không bỏ qua được.
 - Dùng tệp gốc do kênh gửi, không tải video từ YouTube.
-- Khi đăng, bật nhãn nội dung do AI tạo. Giọng giống người nói có dấu AI không nghe thấy; đừng gỡ.
+- Khi đăng, bật nhãn nội dung do AI tạo. Giọng **Giống người nói** có dấu AI không nghe thấy; đừng gỡ. Hai giọng kia không có dấu
+  đó.
 
 ## Bên trong
 
@@ -105,7 +122,8 @@ dub/
 ├── split.py      Tách giọng khỏi nền
 ├── listen.py     Tìm chỗ nói, ghi lời
 ├── translate.py  Chia câu và dịch bằng Claude
-├── voice.py      Hai bộ tạo giọng
+├── names.py      Tên trong game và tên riêng (`names.json`, `~/.dub/names.txt`)
+├── voice.py      Ba bộ tạo giọng
 ├── fit.py        Khớp giọng với chỗ trống
 ├── media.py      FFmpeg
 ├── store.py      Mỗi video một thư mục với `project.json`
@@ -121,4 +139,9 @@ uv run ruff check .
 uv run ruff format .
 ```
 
-Giấy phép: VoxCPM2 và Zipformer Apache 2.0, Silero VAD và CrispASR MIT, Supertonic OpenRAIL-M (có điều khoản sử dụng).
+Giấy phép: VoxCPM2 Apache 2.0, Silero VAD và CrispASR MIT, Pocket TTS CC BY 4.0 (ghi nguồn Kyutai), Supertonic OpenRAIL-M (có điều
+khoản sử dụng).
+
+**Bộ ghi lời Zipformer-30M là CC BY-NC-ND 4.0, không cho dùng thương mại.** Dùng thử cho mình thì được; trước khi làm video có thu
+tiền phải đổi sang bản Apache 2.0 `sherpa-onnx-zipformer-vi-int8-2025-04-20` (thử 25 câu: nghe đúng 29/61 tên thay vì 40/61) hoặc xin
+phép tác giả.

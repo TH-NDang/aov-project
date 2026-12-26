@@ -5,6 +5,7 @@ import {
   applyEdits,
   changeDub,
   changeProject,
+  confirmLine,
   mergeWithNext,
   removeLine,
   retime,
@@ -35,9 +36,36 @@ test("a line is not split so near its edge that nothing is left", () => {
 
 test("a merged line takes the words of both in every language and gives up its old voice", () => {
   const merged = done(project(), mergeWithNext(project(), "a"))
-  assert.deepEqual(merged.lines[0], { id: "a", start: 0, end: 5, text: "một hai ba bốn năm sáu", heard: false })
+  assert.deepEqual(merged.lines[0], {
+    id: "a",
+    start: 0,
+    end: 5,
+    text: "một hai ba bốn năm sáu",
+    heard: false,
+    unsure: [],
+  })
   assert.equal(merged.dubs.en!.a!.text, "one two five")
   assert.equal(merged.dubs.en!.a!.take, "")
+})
+
+const guessed = () => {
+  const one = project()
+  one.lines[0]!.unsure = ["ba"]
+  one.lines[1]!.unsure = ["sáu"]
+  return one
+}
+
+test("guessed words stay with the part of a line they are in", () => {
+  const { lines } = done(guessed(), splitLine(guessed(), "a", 1))
+  assert.deepEqual([lines[0]!.unsure, lines[1]!.unsure], [[], ["ba"]])
+  assert.deepEqual(done(guessed(), mergeWithNext(guessed(), "a")).lines[0]!.unsure, ["ba", "sáu"])
+})
+
+test("guessed words are settled by writing the line over or by saying they are right", () => {
+  assert.deepEqual(done(guessed(), writeLine(guessed(), "a", "một hai bà bốn")).lines[0]!.unsure, [])
+  const settled = done(guessed(), confirmLine(guessed(), "a"))
+  assert.deepEqual([settled.lines[0]!.unsure, settled.lines[0]!.text], [[], "một hai ba bốn"])
+  assert.deepEqual(undone(guessed(), confirmLine(guessed(), "a")).lines, guessed().lines)
 })
 
 test("the last line has none to merge with", () => {

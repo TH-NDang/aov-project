@@ -21,6 +21,19 @@ export function progressWords(job: Job) {
   return words + share + (job.left ? `, ${timeLeft(job.left)}` : "")
 }
 
+/** How many lines hold guessed words. A press goes to the next of them, and after the last to the first again. */
+function UnsureLines() {
+  const { project, line, select } = useEditor()
+  const unsure = project.lines.filter((one) => one.unsure?.length)
+  if (unsure.length === 0) return null
+  const next = unsure.find((one) => one.start > (line?.start ?? 0)) ?? unsure[0]!
+  return (
+    <button type="button" className="dub-strip-unsure" onClick={() => select(next.id)}>
+      {unsure.length} câu chưa chắc
+    </button>
+  )
+}
+
 export function WorkStrip() {
   const { project, lang, jobs, settled, ask, stop } = useEditor()
   const [signIn, setSignIn] = useState(false)
@@ -109,8 +122,9 @@ export function WorkStrip() {
 
   return (
     <div className="dub-strip">
-      <span className="text-muted-foreground">
+      <span className="flex flex-wrap items-center gap-x-3 text-muted-foreground">
         {left.speak.length > 0 ? `Còn ${left.speak.length} câu` : `Đủ giọng cả ${project.lines.length} câu`}
+        <UnsureLines />
       </span>
       {left.speak.length > 0 && (
         <Button size="sm" onClick={dub}>

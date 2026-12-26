@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { dubApi, dubKeys } from "@/api/dubbing-api"
 import { changeProject } from "@/model/edits"
-import { speaks, type EngineId } from "@/model/project"
+import { follows, isBlocked, speaks, type EngineId } from "@/model/project"
 import { Consent } from "@/settings/consent"
 import { ENGINE_NAMES } from "@/settings/settings-dialog"
 import { useEditor } from "./use-editor"
@@ -11,16 +11,16 @@ import { useEditor } from "./use-editor"
 export function VideoVoice() {
   const { project, change } = useEditor()
   const { data: program } = useQuery({ queryKey: dubKeys.state, queryFn: dubApi.state })
-  const [asking, setAsking] = useState(false)
+  const [asking, setAsking] = useState<EngineId | null>(null)
 
   function choose(engine: EngineId) {
-    const unasked = engine === "clone" && !project.consent
-    setAsking(unasked)
+    const unasked = follows(engine) && !project.consent
+    setAsking(unasked ? engine : null)
     if (!unasked && engine !== project.engine) change(changeProject(project, { engine }))
   }
-  function agree() {
-    setAsking(false)
-    change(changeProject(project, { engine: "clone", consent: true }))
+  function agree(engine: EngineId) {
+    setAsking(null)
+    change(changeProject(project, { engine, consent: true }))
   }
 
   return (
@@ -32,8 +32,8 @@ export function VideoVoice() {
             <button
               key={id}
               type="button"
-              aria-pressed={id === (asking ? "clone" : project.engine)}
-              disabled={!project.targets.every((lang) => speaks(program, id, lang))}
+              aria-pressed={id === (asking ?? project.engine)}
+              disabled={isBlocked(program, id) || !project.targets.every((lang) => speaks(program, id, lang))}
               onClick={() => choose(id)}
             >
               {ENGINE_NAMES[id][0]}
@@ -41,7 +41,7 @@ export function VideoVoice() {
           ))}
         </div>
       </div>
-      {asking && <Consent given={false} onChange={agree} />}
+      {asking && <Consent given={false} onChange={() => agree(asking)} />}
     </section>
   )
 }

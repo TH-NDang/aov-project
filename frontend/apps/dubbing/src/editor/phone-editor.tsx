@@ -24,8 +24,10 @@ import { LineText } from "./line-text"
 import { FirstSteps } from "./script-pane"
 import { Stage } from "./stage"
 import { Timeline } from "./timeline"
+import { UnsureNote, UnsureWords } from "./unsure-words"
 import { useEditor } from "./use-editor"
 import { VideoVoice } from "./video-voice"
+import { VideoWords } from "./video-words"
 import { WorkStrip } from "./work-strip"
 import "./phone-editor.css"
 
@@ -90,6 +92,7 @@ function PhoneBar() {
       </Button>
       <SettingsDialog open={open === "settings"} onClose={close}>
         <VideoVoice />
+        <VideoWords onAsked={close} />
       </SettingsDialog>
       <ExportDialog open={open === "export"} onClose={close} />
     </header>
@@ -112,6 +115,7 @@ function PhoneLines({ onWrite }: { onWrite: () => void }) {
             <span className="dub-row-time">{clock(line.start)}</span>
             <button type="button" className="dub-phone-line" onClick={() => (chosen ? onWrite() : select(line.id))}>
               <span className="dub-row-original">{line.text}</span>
+              <UnsureNote line={line} />
               {text && (
                 <span className="dub-row-dub" lang={LANG_TAGS[lang]}>
                   {text}
@@ -154,6 +158,7 @@ function PhoneLine({ line }: { line: Line }) {
           value={line.text}
           onSave={(text) => change(writeLine(project, line.id, text))}
         />
+        <UnsureWords line={line} />
         <LineText
           className="dub-row-dub"
           field="dub"

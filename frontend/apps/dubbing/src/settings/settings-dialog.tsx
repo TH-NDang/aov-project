@@ -11,9 +11,11 @@ import { Panel } from "@/lib/panel"
 import { setTheme, useTheme, type Theme } from "@/lib/theme"
 import type { Engine, EngineId, Job } from "@/model/project"
 import { failure, jobFailure, modelName, size } from "@/model/words"
+import { OwnNames } from "./own-names"
 
 export const ENGINE_NAMES: Record<EngineId, [name: string, what: string]> = {
   clone: ["Giống người nói", "Theo giọng và cảm xúc của từng câu gốc. Đủ bốn thứ tiếng, chạy chậm."],
+  near: ["Gần giống", "Phỏng theo giọng người nói. Chỉ tiếng Anh, chạy nhanh."],
   light: ["Giọng có sẵn", "Một giọng đọc chung. Chỉ tiếng Anh và Indonesia, chạy nhanh."],
 }
 
@@ -37,6 +39,7 @@ export function SettingsDialog({ open, onClose, children }: SettingsProps) {
       {children}
       <Engines />
       <Translation />
+      <OwnNames />
       <section className="flex items-center justify-between gap-4">
         <h3 className="text-sm font-medium">Giao diện</h3>
         <div className="dub-choice">
@@ -89,6 +92,8 @@ function EngineRow({ engine, job, onFetch, onStop }: RowProps) {
       </div>
       {engine.elsewhere ? (
         <span className="text-sm text-muted-foreground">Máy khác tạo</span>
+      ) : engine.blocked ? (
+        <span className="text-sm text-muted-foreground">Windows chặn</span>
       ) : engine.ready ? (
         <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <Check className="size-4" /> Đã có

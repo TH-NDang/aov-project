@@ -10,6 +10,7 @@ import { KeysDialog } from "./keys-dialog"
 import { LanguageTabs } from "./language-tabs"
 import { useEditor } from "./use-editor"
 import { VideoVoice } from "./video-voice"
+import { VideoWords } from "./video-words"
 import "./editor-bar.css"
 
 export function EditorBar() {
@@ -60,6 +61,7 @@ export function EditorBar() {
       </div>
       <SettingsDialog open={open === "settings"} onClose={close}>
         <VideoVoice />
+        <VideoWords onAsked={close} />
       </SettingsDialog>
       <KeysDialog open={open === "keys"} onClose={close} />
       <ExportDialog open={open === "export"} onClose={close} />

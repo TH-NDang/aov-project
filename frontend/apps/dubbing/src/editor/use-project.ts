@@ -67,6 +67,8 @@ export function useProject(id: string) {
   const refresh = () => client.invalidateQueries({ queryKey: dubKeys.pulse(id) })
   const ask = useMutation({
     mutationFn: async (jobs: JobAsk[]) => {
+      // The lines written down anew are others, so there is no way back to what was changed in the old ones.
+      if (jobs.some((job) => job.kind === "prepare" && job.again)) setHistory(NO_HISTORY)
       // Asked for after the last change is written, so the work sees it.
       while (client.isMutating({ mutationKey: dubKeys.edits(id) }) > 0)
         await new Promise((next) => setTimeout(next, 30))

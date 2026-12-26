@@ -13,6 +13,13 @@
   font-size: 14px;
 }
 
+.dub-strip-unsure {
+  min-height: 32px;
+  color: var(--aov-warning);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .dub-strip-share {
   position: absolute;
   inset: auto 0 -1px;

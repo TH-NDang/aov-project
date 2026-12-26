@@ -68,6 +68,11 @@ export class Player {
     return this.video?.currentTime ?? 0
   }
 
+  /** Whether it plays one line only, and stops at its end. */
+  get oneLine() {
+    return this.until !== null
+  }
+
   setScript(voices: Voice[], bedVolume: number) {
     this.voices = voices
     this.bedVolume = bedVolume
@@ -105,8 +110,9 @@ export class Player {
   }
 
   pause() {
-    this.until = null
     this.video?.pause()
+    this.stopped()
+    this.until = null
   }
 
   toggle() {

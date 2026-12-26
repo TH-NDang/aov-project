@@ -34,7 +34,15 @@ function linesStep(project: Project, lines: Line[], key?: string): Step {
 export function writeLine(project: Project, id: string, text: string): Step {
   return linesStep(
     project,
-    project.lines.map((line) => (line.id === id ? { ...line, text, heard: false } : line)),
+    project.lines.map((line) => (line.id === id ? { ...line, text, heard: false, unsure: [] } : line)),
+  )
+}
+
+/** The words that were guessed at are right as they stand. */
+export function confirmLine(project: Project, id: string): Step {
+  return linesStep(
+    project,
+    project.lines.map((line) => (line.id === id ? { ...line, unsure: [] } : line)),
   )
 }
 
@@ -91,13 +99,19 @@ export function splitLine(project: Project, id: string, at: number): (Step & { a
   const share = Math.round((words.length * (at - line.start)) / (line.end - line.start))
   const cut = Math.min(Math.max(share, words.length > 1 ? 1 : 0), Math.max(words.length - 1, 0))
   const added = newId()
+  const part = (text: string, change: Partial<Line>): Line => ({
+    ...line,
+    ...change,
+    text,
+    unsure: line.unsure?.filter((guess) => text.includes(guess)),
+  })
   const step = linesStep(
     project,
     project.lines.flatMap((one) =>
       one === line
         ? [
-            { ...line, end: round(at), text: words.slice(0, cut).join(" ") },
-            { ...line, id: added, start: round(at), text: words.slice(cut).join(" ") },
+            part(words.slice(0, cut).join(" "), { end: round(at) }),
+            part(words.slice(cut).join(" "), { id: added, start: round(at) }),
           ]
         : [one],
     ),
@@ -111,11 +125,15 @@ export function mergeWithNext(project: Project, id: string): Step | null {
   const [line, next] = [project.lines[index], project.lines[index + 1]]
   if (!line || !next) return null
   const join = (...parts: (string | undefined)[]) => parts.filter((part) => part?.trim()).join(" ")
+  const merged: Line = {
+    ...line,
+    end: next.end,
+    text: join(line.text, next.text),
+    unsure: [...(line.unsure ?? []), ...(next.unsure ?? [])],
+  }
   const step = linesStep(
     project,
-    project.lines.flatMap((one) =>
-      one === next ? [] : one === line ? [{ ...line, end: next.end, text: join(line.text, next.text) }] : [one],
-    ),
+    project.lines.flatMap((one) => (one === next ? [] : one === line ? [merged] : [one])),
   )
   for (const lang of LANGS) {
     const [first, second] = [dubOf(project, lang, line.id), dubOf(project, lang, next.id)]

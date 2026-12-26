@@ -4,6 +4,7 @@ import type { EngineId, Job, Lang, ProgramState, Project, ProjectSummary } from 
 
 export const dubKeys = {
   state: ["state"] as const,
+  names: ["names"] as const,
   projects: ["projects"] as const,
   project: (id: string) => ["project", id] as const,
   pulse: (id: string) => ["pulse", id] as const,
@@ -14,7 +15,7 @@ export const dubKeys = {
 export type NewVideo = { file: File; targets: Lang[]; engine: EngineId; consent: boolean }
 
 export type JobAsk =
-  | { kind: "prepare" }
+  | { kind: "prepare"; again?: boolean }
   | { kind: "translate"; lang: Lang; lines: string[] }
   | { kind: "speak"; lang: Lang; lines: string[]; again?: boolean }
   | { kind: "export"; lang: Lang; files: ("video" | "sound" | "subtitles")[] }
@@ -23,6 +24,9 @@ export const dubApi = {
   signIn: (password: string) => call("POST", "/api/sign-in", { password }),
   state: () => call<ProgramState>("GET", "/api/state"),
   putKey: (key: string) => call("PUT", "/api/key", { key }),
+  /** The names a person added, one a line, for every video. */
+  names: () => call<{ text: string }>("GET", "/api/names"),
+  putNames: (text: string) => call<{ text: string }>("PUT", "/api/names", { text }),
   setup: (engine: EngineId) => call<Job>("POST", "/api/setup", { engine }),
   projects: () => call<ProjectSummary[]>("GET", "/api/projects"),
   addSample: () => call<Project>("POST", "/api/sample"),

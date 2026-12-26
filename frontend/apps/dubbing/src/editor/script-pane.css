@@ -43,6 +43,26 @@
   line-height: 20px;
 }
 
+.dub-unsure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-inline-start: 6px;
+}
+
+.dub-unsure > button {
+  height: 24px;
+  padding-inline: 8px;
+  font-size: 12px;
+}
+
+.dub-unsure-note {
+  margin-inline-end: 4px;
+  color: var(--aov-warning);
+  font-size: 12px;
+  line-height: 16px;
+}
+
 .dub-row-dub {
   font-size: 15px;
   line-height: 24px;
@@ -120,6 +140,15 @@
 
   .dub-row-tools {
     opacity: 1;
+  }
+
+  .dub-unsure > button {
+    height: 36px;
+    font-size: 13px;
+  }
+
+  .dub-unsure-note {
+    font-size: 13px;
   }
 
   .dub-row .dub-state {

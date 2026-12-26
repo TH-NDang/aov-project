@@ -15,9 +15,9 @@ export function useEditorState(editing: Editing & { project: Project }) {
   const { lines } = project
   const line = lines.find(({ id }) => id === selected) ?? lines[0]
 
-  // While it plays, the line being said is the line in hand, unless someone is writing.
+  // While it plays, the line being said is the line in hand, unless someone is writing or has one line played.
   useFrame(player, (time) => {
-    if (!player.playing || document.activeElement instanceof HTMLTextAreaElement) return
+    if (!player.playing || player.oneLine || document.activeElement instanceof HTMLTextAreaElement) return
     const said = lines.findLast((one) => one.start <= time + 0.05)
     if (said && said.id !== selected) setSelected(said.id)
   })
@@ -41,6 +41,18 @@ export function useEditorState(editing: Editing & { project: Project }) {
       player.play(picked.start, voice ? picked.start + voice.lasts + 0.1 : picked.end + 0.1)
     },
     [lang, lines, player, project],
+  )
+
+  /** Plays what the narrator said in one line. */
+  const playOriginal = useCallback(
+    (id: string) => {
+      const picked = lines.find((one) => one.id === id)
+      if (!picked) return
+      setSelected(id)
+      player.setMode("original")
+      player.play(picked.start, picked.end + 0.1)
+    },
+    [lines, player],
   )
 
   const commands = useMemo(() => {
@@ -96,6 +108,7 @@ export function useEditorState(editing: Editing & { project: Project }) {
     states,
     select,
     playLine,
+    playOriginal,
     player,
     video,
     bed,
