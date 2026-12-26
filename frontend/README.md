@@ -1,6 +1,6 @@
 # AOV frontend
 
-Monorepo React + TypeScript + Vite, pnpm workspace và Turborepo. Các component shadcn/ui (style new-york) được cài trong packages/ui. `aov-wiki` là Wiki công khai, `aov-stream` là trang cộng đồng và giải đấu, `admin-aov` là giao diện quản trị (xem mục bên dưới).
+Monorepo React + TypeScript + Vite, pnpm workspace và Turborepo. Các component shadcn/ui (style new-york) được cài trong packages/ui. `aov-wiki` là Wiki công khai, `aov-stream` là trang cộng đồng và giải đấu, `admin-aov` là giao diện quản trị (xem mục bên dưới), `dubbing` là giao diện của trình lồng tiếng.
 
 ## Cấu trúc
 
@@ -9,6 +9,7 @@ apps/
   aov-wiki/       # localhost:5173
   aov-stream/     # localhost:5174
   admin-aov/      # localhost:5175
+  dubbing/        # localhost:5177, cần chương trình ở dubbing/ (xem ../dubbing/README.md)
 packages/
   ui/            # Cấu hình shadcn/ui dùng chung
   typescript-config/

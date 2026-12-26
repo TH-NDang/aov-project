@@ -1,0 +1,44 @@
+/* One line above the script: what is still to do, or how far the work is. Its height never changes. */
+.dub-strip {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 52px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-block-end: 1px solid var(--aov-line);
+  padding-inline: 20px 12px;
+  font-size: 14px;
+}
+
+.dub-strip-unsure {
+  min-height: 32px;
+  color: var(--aov-warning);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.dub-strip-share {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  transform-origin: left;
+  background: var(--dub-voice);
+  transition: transform 300ms linear;
+}
+
+@media (max-width: 899.98px) {
+  .dub-strip {
+    height: auto;
+    min-height: 60px;
+    border-block: 1px solid var(--aov-line);
+    padding: 8px 16px max(8px, env(safe-area-inset-bottom));
+    background: var(--aov-surface);
+  }
+
+  .dub-strip-share {
+    inset: -1px 0 auto;
+  }
+}

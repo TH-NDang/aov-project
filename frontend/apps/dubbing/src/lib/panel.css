@@ -1,0 +1,18 @@
+.dub-panel-foot {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+@media (max-width: 899.98px) {
+  .dub-panel-foot {
+    flex-wrap: wrap;
+  }
+
+  .dub-panel-foot > button {
+    height: 44px;
+    flex: 1;
+  }
+}

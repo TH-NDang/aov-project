@@ -22,10 +22,19 @@ updates:
       npm-minor-and-patch:
         update-types: [minor, patch]
 
+  - package-ecosystem: uv
+    directory: /dubbing
+    schedule:
+      interval: weekly
+    groups:
+      uv-minor-and-patch:
+        update-types: [minor, patch]
+
   - package-ecosystem: docker
     directories:
       - /backend/wiki-service
       - /backend/community-service
+      - /dubbing
       - /infra/keycloak
       - /infra/proxy
       - /infra/web

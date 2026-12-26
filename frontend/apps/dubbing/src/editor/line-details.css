@@ -1,0 +1,101 @@
+.dub-details {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  align-content: start;
+  gap: 16px;
+  overflow-y: auto;
+  padding: 16px 20px 24px;
+}
+
+.dub-details h3 {
+  margin-bottom: 8px;
+  color: var(--aov-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dub-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dub-moods > button {
+  height: 32px;
+  border: 1px solid var(--aov-line);
+  border-radius: 8px;
+  padding-inline: 10px;
+  color: var(--aov-text-soft);
+  font-size: 14px;
+}
+
+.dub-moods > button:hover {
+  border-color: var(--aov-line-strong);
+}
+
+.dub-moods > button[aria-checked="true"] {
+  border-color: var(--aov-text);
+  color: var(--aov-text);
+  box-shadow: inset 0 0 0 1px var(--aov-text);
+}
+
+.dub-moods > button:focus-visible,
+.dub-take:focus-visible {
+  outline: 2px solid var(--aov-text);
+  outline-offset: 2px;
+}
+
+.dub-takes {
+  display: grid;
+  gap: 2px;
+  margin-inline: -8px;
+}
+
+.dub-take {
+  display: grid;
+  width: 100%;
+  height: 40px;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  border-radius: 8px;
+  padding-inline: 8px;
+  color: var(--aov-muted);
+  font-size: 13px;
+  text-align: start;
+}
+
+.dub-take:hover {
+  background: var(--aov-raised);
+}
+
+.dub-take[aria-checked="true"] {
+  color: var(--aov-text);
+}
+
+.dub-take > canvas {
+  width: 100%;
+  height: 24px;
+  color: var(--aov-line-strong);
+}
+
+.dub-take[aria-checked="true"] > canvas {
+  color: var(--dub-voice);
+}
+
+.dub-time-field {
+  width: 74px;
+  height: 32px;
+  border: 1px solid var(--aov-line);
+  border-radius: 8px;
+  background: none;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  text-align: center;
+}
+
+.dub-time-field:focus {
+  border-color: var(--aov-text);
+}
