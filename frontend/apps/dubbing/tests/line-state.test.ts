@@ -30,6 +30,10 @@ test("a voice in another mood is an old one", () => {
   assert.equal(first({ mood: "calm" }).kind, "changed")
 })
 
+test("a voice the video no longer uses is an old one", () => {
+  assert.equal(lineState(project({ engine: "light" }), "en", 0, []).kind, "changed")
+})
+
 test("a voice a little too long tells how much faster it is played", () => {
   assert.deepEqual(first({ takes: [take("t1", "one two", 3.456)] }), { kind: "fast", percent: 20 })
 })

@@ -26,6 +26,8 @@ export type Project = {
   peaks: string
   bed: number
   engine: EngineId
+  /** When the person who speaks agreed to a voice that follows theirs. */
+  consent: number | true | null
   targets: Lang[]
   lines: Line[]
   dubs: Partial<Record<Lang, Record<string, Dub>>>
@@ -73,6 +75,10 @@ export type ProgramState = {
   sample: boolean
   jobs: Job[]
 }
+
+/** Whether a voice speaks a language; it is taken to until the program has answered. */
+export const speaks = (program: ProgramState | undefined, engine: EngineId, lang: Lang) =>
+  program?.engines.find(({ id }) => id === engine)?.languages.includes(lang) ?? true
 
 export const LANGS: Lang[] = ["en", "th", "id", "zh"]
 

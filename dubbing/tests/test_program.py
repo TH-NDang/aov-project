@@ -170,6 +170,18 @@ def test_a_voice_that_follows_someone_needs_their_word(client, video):
     assert client.post("/api/projects", params=asked, content=b"").json()["code"] == "NO_CONSENT"
 
 
+def test_the_voice_of_a_video_can_change(client, video):
+    asked = {"name": video.name, "targets": "en", "engine": "light"}
+    made = client.post("/api/projects", params=asked, content=video.read_bytes()).json()
+    address, line = f"/api/projects/{made['id']}", settle(client, made["id"])["lines"][0]["id"]
+    clone = {"kind": "project", "engine": "clone"}
+    assert client.patch(address, json={"edits": [clone]}).json()["code"] == "NO_CONSENT"
+    assert client.patch(address, json={"edits": [{**clone, "consent": True}]}).json()["engine"] == "clone"
+    client.post(f"{address}/jobs", json={"kind": "speak", "lang": "en", "lines": [line]})
+    takes = of(settle(client, made["id"]), "en", 0)["takes"]
+    assert (takes[0]["engine"], takes[-1]["engine"]) == ("light", "clone")
+
+
 def test_removing_and_bringing_back(client, dubbed):
     client.delete(f"/api/projects/{dubbed['id']}")
     assert client.get(f"/api/projects/{dubbed['id']}").status_code == 404

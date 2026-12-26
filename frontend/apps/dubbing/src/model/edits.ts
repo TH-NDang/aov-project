@@ -4,7 +4,7 @@ import { dubOf, LANGS, type Dub, type EngineId, type Lang, type Line, type Mood,
 export type Edit =
   | { kind: "lines"; lines: Line[] }
   | { kind: "dub"; lang: Lang; line: string; text?: string; other?: string; mood?: Mood; take?: string }
-  | { kind: "project"; name?: string; bed?: number; targets?: Lang[]; engine?: EngineId }
+  | { kind: "project"; name?: string; bed?: number; targets?: Lang[]; engine?: EngineId; consent?: true }
 
 /** `key` joins a run of small changes of one thing, such as dragging a slider, into one step back. */
 export type Step = { forth: Edit[]; back: Edit[]; key?: string }

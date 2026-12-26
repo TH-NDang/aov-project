@@ -7,7 +7,7 @@ export type LineState =
   /** No translation yet, or one of words that have changed since. */
   | { kind: "untranslated" }
   | { kind: "outdated" }
-  /** No voice yet, or one that says something else. */
+  /** No voice yet, or one that says something else or is not the voice of this video any more. */
   | { kind: "silent" }
   | { kind: "changed" }
   | { kind: "over"; seconds: number }
@@ -32,7 +32,7 @@ export function lineState(project: Project, lang: Lang, index: number, jobs: Job
   if (dub.of !== line.text) return { kind: "outdated" }
   const take = takeOf(dub)
   if (!take) return { kind: "silent" }
-  if (take.text !== dub.text || take.mood !== dub.mood) return { kind: "changed" }
+  if (take.text !== dub.text || take.mood !== dub.mood || take.engine !== project.engine) return { kind: "changed" }
   const room = slot(project.lines, index, project.duration)
   const ratio = take.duration / room
   if (ratio > LIMIT) return { kind: "over", seconds: Math.round((take.duration / LIMIT - room) * 10) / 10 }

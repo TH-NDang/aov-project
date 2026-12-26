@@ -18,7 +18,8 @@ def there() -> bool:
 
 def add(store: Store) -> dict:
     kept = json.loads((FOLDER / "project.json").read_text(encoding="utf-8"))
-    project = store.create(kept["name"], kept["source"], kept["targets"], kept["engine"])["id"]
+    # Its narrator is a made voice, nobody's own.
+    project = store.create(kept["name"], kept["source"], kept["targets"], kept["engine"], consent=True)["id"]
     target = store.folder(project)
     (target / "takes").mkdir()
     for name in (kept["source"], "poster.jpg"):

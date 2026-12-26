@@ -25,6 +25,7 @@ import { FirstSteps } from "./script-pane"
 import { Stage } from "./stage"
 import { Timeline } from "./timeline"
 import { useEditor } from "./use-editor"
+import { VideoVoice } from "./video-voice"
 import { WorkStrip } from "./work-strip"
 import "./phone-editor.css"
 
@@ -87,7 +88,9 @@ function PhoneBar() {
       <Button size="sm" onClick={() => setOpen("export")} disabled={project.lines.length === 0}>
         Xuất
       </Button>
-      <SettingsDialog open={open === "settings"} onClose={close} />
+      <SettingsDialog open={open === "settings"} onClose={close}>
+        <VideoVoice />
+      </SettingsDialog>
       <ExportDialog open={open === "export"} onClose={close} />
     </header>
   )

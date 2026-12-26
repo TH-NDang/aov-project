@@ -9,6 +9,7 @@ import { ExportDialog } from "./export-dialog"
 import { KeysDialog } from "./keys-dialog"
 import { LanguageTabs } from "./language-tabs"
 import { useEditor } from "./use-editor"
+import { VideoVoice } from "./video-voice"
 import "./editor-bar.css"
 
 export function EditorBar() {
@@ -57,7 +58,9 @@ export function EditorBar() {
           Xuất
         </Button>
       </div>
-      <SettingsDialog open={open === "settings"} onClose={close} />
+      <SettingsDialog open={open === "settings"} onClose={close}>
+        <VideoVoice />
+      </SettingsDialog>
       <KeysDialog open={open === "keys"} onClose={close} />
       <ExportDialog open={open === "export"} onClose={close} />
     </header>

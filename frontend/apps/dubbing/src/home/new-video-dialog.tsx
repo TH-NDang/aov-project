@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "react-router"
 import { Button } from "@aov/ui/components/button"
-import { Checkbox } from "@aov/ui/components/checkbox"
 import { Progress } from "@aov/ui/components/progress"
 import { dubApi, dubKeys } from "@/api/dubbing-api"
 import { Panel } from "@/lib/panel"
-import { LANGS, shortName, type EngineId, type Lang } from "@/model/project"
+import { LANGS, shortName, speaks, type EngineId, type Lang } from "@/model/project"
 import { size } from "@/model/words"
+import { Consent } from "@/settings/consent"
 import { ENGINE_NAMES } from "@/settings/settings-dialog"
 import "./new-video-dialog.css"
 
@@ -31,14 +31,13 @@ export function NewVideoDialog({ file, onClose }: { file: File; onClose: () => v
       void navigate(`/video/${project.id}`)
     },
   })
-  const speaks = (lang: Lang) => state?.engines.find(({ id }) => id === engine)?.languages.includes(lang) ?? true
-  const chosen = targets.filter(speaks)
+  const chosen = targets.filter((lang) => speaks(state, engine, lang))
   const download = state?.engines.find(({ id }) => id === engine)?.download ?? 0
 
   function choose(next: EngineId) {
     setEngine(next)
-    const able = state?.engines.find(({ id }) => id === next)?.languages ?? LANGS
-    setTargets((now) => (now.some((lang) => able.includes(lang)) ? now.filter((lang) => able.includes(lang)) : ["en"]))
+    const able = targets.filter((lang) => speaks(state, next, lang))
+    setTargets(able.length > 0 ? able : ["en"])
   }
 
   function close() {
@@ -78,8 +77,8 @@ export function NewVideoDialog({ file, onClose }: { file: File; onClose: () => v
               <input
                 type="checkbox"
                 className="sr-only"
-                checked={targets.includes(lang) && speaks(lang)}
-                disabled={!speaks(lang)}
+                checked={chosen.includes(lang)}
+                disabled={!speaks(state, engine, lang)}
                 onChange={(event) =>
                   setTargets((now) => (event.target.checked ? [...now, lang] : now.filter((one) => one !== lang)))
                 }
@@ -106,13 +105,7 @@ export function NewVideoDialog({ file, onClose }: { file: File; onClose: () => v
             </label>
           ))}
         </div>
-        <label
-          className="mt-1 flex h-6 items-center gap-2.5 text-sm aria-hidden:invisible"
-          aria-hidden={engine !== "clone"}
-        >
-          <Checkbox checked={consent} onCheckedChange={(checked) => setConsent(checked === true)} />
-          Chủ giọng đã đồng ý cho làm giọng giống họ
-        </label>
+        <Consent given={consent} onChange={setConsent} aria-hidden={engine !== "clone"} />
       </fieldset>
     </Panel>
   )

@@ -24,6 +24,7 @@ export const project = (change: Partial<Project> = {}): Project => ({
   peaks: "",
   bed: 1,
   engine: "clone",
+  consent: 1,
   targets: ["en"],
   lines: [line("a", 0, 2, "một hai ba bốn"), line("b", 3, 5, "năm sáu"), line("c", 6, 8, "bảy")],
   dubs: {

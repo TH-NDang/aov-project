@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Check, Download } from "lucide-react"
 import { toast } from "sonner"
@@ -23,10 +23,18 @@ const THEMES: [Theme, string][] = [
   ["dark", "Tối"],
 ]
 
-export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+type SettingsProps = {
+  open: boolean
+  onClose: () => void
+  /** What is set for the video on screen alone. */
+  children?: ReactNode
+}
+
+export function SettingsDialog({ open, onClose, children }: SettingsProps) {
   const theme = useTheme()
   return (
     <Panel title="Cài đặt" open={open} onClose={onClose}>
+      {children}
       <Engines />
       <Translation />
       <section className="flex items-center justify-between gap-4">

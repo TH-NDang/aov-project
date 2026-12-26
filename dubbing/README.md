@@ -50,6 +50,9 @@ Tệp xuất nằm cạnh video: `video.en.mp4`, `video.en.m4a`, `video.en.srt`.
 | Cần | Khoảng 4 GB bộ nhớ trống | Dưới 1 GB |
 | Một giây giọng mất | Khoảng 5 giây (bộ xử lý 4 nhân) | Dưới 1 giây |
 
+Đổi giọng của một video đã thêm: mở video, vào **Cài đặt**, chọn ở dòng **Giọng video này**. Câu nói bằng giọng kia hiện
+**Giọng cũ** và được tạo lại khi bấm **Tạo giọng**.
+
 Bộ tạo giọng chỉ tải một lần, vào `~/.dub/models`. Tải đứt thì lần sau tải tiếp phần còn thiếu.
 
 ## Đưa lên máy chủ

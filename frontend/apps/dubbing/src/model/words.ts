@@ -38,6 +38,8 @@ const STAGES: Record<string, string> = {
 
 /** A failure nobody named is told as it came, with the step it came from, so it can be passed on. */
 export function jobFailure({ code, stage, detail }: Pick<Job, "code" | "stage" | "detail">) {
+  if (code === "NO_MEMORY" && stage === "speak")
+    return "Máy hết bộ nhớ. Đóng bớt chương trình hoặc đổi giọng trong Cài đặt."
   const step = STAGES[stage]?.replace("Đang ", "")
   return FAILURES[code] || !step || !detail ? failure(code) : `Lỗi khi ${step}: ${detail}`
 }

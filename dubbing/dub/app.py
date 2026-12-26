@@ -59,6 +59,7 @@ class ProjectEdit(BaseModel):
     bed: float | None = Field(None, ge=0, le=2)
     targets: list[Language] | None = Field(None, min_length=1)
     engine: EngineName | None = None
+    consent: Literal[True] | None = None
 
 
 class Edits(BaseModel):

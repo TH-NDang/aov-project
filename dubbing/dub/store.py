@@ -196,6 +196,10 @@ def apply_edit(project: dict, edit: dict) -> None:
                 dub["of"] = next((line["text"] for line in project["lines"] if line["id"] == edit["line"]), "")
             outdate(project, edit["lang"])
         case "project":
+            if given.get("consent") and not project["consent"]:
+                project["consent"] = time.time()
+            if given.get("engine") == "clone" and not project["consent"]:
+                raise DubError("NO_CONSENT", "the person who speaks has to agree to a voice that follows theirs")
             project.update({key: given[key] for key in ("name", "bed", "targets", "engine") if key in given})
             if "bed" in given:
                 outdate(project)

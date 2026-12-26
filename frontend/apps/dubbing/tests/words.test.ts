@@ -36,6 +36,11 @@ test("a model is called as people call it", () => {
   assert.equal(modelName("other"), "other")
 })
 
+test("out of memory while speaking, a lighter voice is named as a way on", () => {
+  assert.equal(jobFailure({ code: "NO_MEMORY", stage: "separate", detail: "" }), failure("NO_MEMORY"))
+  assert.match(jobFailure({ code: "NO_MEMORY", stage: "speak", detail: "" }), /đổi giọng trong Cài đặt/)
+})
+
 test("a failure nobody named still says what to do", () => {
   assert.equal(failure("SOMETHING"), "Có lỗi, chưa làm được. Thử lại.")
   assert.equal(jobFailure({ code: "NO_SPEECH", stage: "listen", detail: "x" }), failure("NO_SPEECH"))
