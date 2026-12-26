@@ -272,7 +272,7 @@ const empty = (time: number): LaneState => ({
 /**
  * The lanes at a time of the match. From an earlier moment on it goes on, with whatever towers stand now; without one,
  * it begins some waves back as if the lanes had always been this way. The towers it finds standing then have lost only
- * what the last wave took from them.
+ * what the last wave took from them, and a base, which super soldiers would have brought down by then, nothing.
  */
 export function marchTo(field: Battlefield, seconds: number, from?: Reckoned): Reckoned {
   const starts = departures(field.content, seconds, BACK).reverse()
@@ -296,6 +296,7 @@ export function marchTo(field: Battlefield, seconds: number, from?: Reckoned): R
         kill()
         if (!near && state.time <= starts.at(-1)!) state.worn.clear()
       }
+      if (!near) for (const side of SIDES) state.worn.delete(lane.bases[side]?.ref ?? "")
       return [lane.lane.code, state]
     }),
   )

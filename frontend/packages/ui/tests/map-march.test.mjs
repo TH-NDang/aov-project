@@ -258,6 +258,21 @@ test("a tower found standing at a time of the match has lost only what the last 
   assert.ok(towerLife(pushed, [600])[0] > towerLife(pushed, [500, 600])[1])
 })
 
+test("a base found standing behind broken towers is whole, whatever has walked to it before", () => {
+  const open = { ...field, fallen: pressTower(lanes, new Set(), "inner.red-mid") }
+  for (const seconds of [300, 480, 605, 900, 1000]) {
+    const march = marchTo(open, seconds)
+    assert.ok(besiegedOf(open, march).every(({ tower, left }) => tower.ref !== "base.red" || left === 1))
+  }
+})
+
+test("super soldiers who get to a base take its life", () => {
+  const open = { ...field, fallen: pressTower(lanes, new Set(), "inner.red-mid") }
+  let march = marchTo(open, 900)
+  for (let seconds = 900; seconds < 960; seconds += 0.25) march = marchTo(open, seconds, march)
+  assert.ok(besiegedOf(open, march).find(({ tower }) => tower.ref === "base.red").left < 0.9)
+})
+
 test("what a shot takes from a soldier stays to be seen for a moment, and then is gone", () => {
   let march = marchTo({ ...field, clearers: blueClears }, 580)
   const gaps = []
