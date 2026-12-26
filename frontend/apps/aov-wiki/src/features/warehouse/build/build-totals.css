@@ -1,10 +1,13 @@
-/* What a part of the build adds up to: small columns, a figure with its mark over the name of the stat. */
+/*
+ * What a part of the build adds up to: small columns, a figure with its mark over the name of the stat. A dashed rule
+ * sets them off from what they add up, as they belong to it; a solid one parts one part of the build from another.
+ */
 .wiki-build-totals {
   display: grid;
   gap: 8px;
 }
 .wiki-build-totals[data-apart] {
-  border-top: 1px solid var(--aov-line);
+  border-top: 1px dashed var(--aov-line-strong);
   padding-top: 12px;
 }
 .wiki-build-totals > h4 {
@@ -44,7 +47,7 @@
   font: var(--wiki-type-meta);
 }
 .wiki-build-totals-none {
-  border-top: 1px solid var(--aov-line);
+  border-top: 1px dashed var(--aov-line-strong);
   margin: 0;
   padding-top: 12px;
   color: var(--aov-muted);

@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-top: 1px solid var(--aov-line);
+  border-top: 1px dashed var(--aov-line-strong);
   margin-bottom: -8px;
   padding-top: 8px;
   color: var(--aov-text);
@@ -29,7 +29,7 @@
   list-style: none;
 }
 .wiki-build-source-arcana > li + li {
-  border-top: 1px solid var(--aov-line);
+  border-top: 1px dashed var(--aov-line-strong);
 }
 .wiki-build-source-arcana a {
   display: flex;
