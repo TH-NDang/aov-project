@@ -76,7 +76,7 @@ export function figureChanges(
     .filter((row) => row.live !== row.coming)
 }
 
-/** The lines of an item's text that repeat its stats, such as "+150 Công phép". */
+/** The lines of an item's text that repeat its stats, such as "+150 Ability Power". */
 const STAT_LINE = /^\s*\+\s*\d.*$\n?/gm
 const withoutStats = (text: string | null) => text?.replace(STAT_LINE, "").trim() || null
 /** Two texts that differ in their line breaks alone read the same. */
