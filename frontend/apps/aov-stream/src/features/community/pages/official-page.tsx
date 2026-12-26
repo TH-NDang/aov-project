@@ -6,7 +6,6 @@ import { MoreRows } from "../../../components/more-rows"
 import { PageBar } from "../../../components/page-bar"
 import { PlaceTitle } from "../../../components/place-trail"
 import { RegionChips } from "../../../components/region-chips"
-import { SlideRow } from "../../../components/slide-row"
 import { StreamHead } from "../../../components/stream-head"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShell } from "../../../components/stream-shell"
@@ -15,9 +14,11 @@ import { regionFor } from "../../../lib/home-region"
 import { officialRegions, regionOf } from "../../../lib/live-model"
 import { officialMeta } from "../../../lib/seo/page-meta"
 import { useHomeRegion } from "../../../lib/use-home-region"
+import { FeedPart } from "../components/feed-part"
 import { OfficialLead } from "../components/official-lead"
 import { OfficialPicker } from "../components/official-picker"
 import { ShortTile } from "../components/shorts-row"
+import { SlidePart } from "../components/slide-part"
 import { VideoCard } from "../components/video-card"
 import "../components/community.css"
 import "./official-page.css"
@@ -107,20 +108,16 @@ export function OfficialPage() {
             <>
               <OfficialLead videos={items.slice(0, LEAD)} />
               {vertical.length > 0 && (
-                <section className="of-part" aria-labelledby="of-shorts">
-                  <h2 id="of-shorts">Shorts</h2>
-                  <SlideRow key={`${region} ${channel}`} label="Shorts" className="of-shorts">
-                    {vertical.map((video) => (
-                      <li key={video.id}>
-                        <ShortTile video={video} />
-                      </li>
-                    ))}
-                  </SlideRow>
-                </section>
+                <SlidePart key={`${region} ${channel}`} name="Shorts" cards="of-shorts">
+                  {vertical.map((video) => (
+                    <li key={video.id}>
+                      <ShortTile video={video} />
+                    </li>
+                  ))}
+                </SlidePart>
               )}
               {items.length > LEAD && (
-                <section className="of-part" aria-labelledby="of-videos">
-                  <h2 id="of-videos">{text("Video trước đó", "Earlier videos")}</h2>
+                <FeedPart name={text("Video trước đó", "Earlier videos")}>
                   <ul className="of-videos">
                     {items.slice(LEAD).map((video) => (
                       <li key={video.id}>
@@ -128,7 +125,7 @@ export function OfficialPage() {
                       </li>
                     ))}
                   </ul>
-                </section>
+                </FeedPart>
               )}
               <InfiniteScroll
                 query={videos}

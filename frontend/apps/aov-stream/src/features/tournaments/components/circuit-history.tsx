@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, type CSSProperties } from "react"
 import type { CompetitionView } from "@aov/community-contracts"
 import { Crest } from "../../../components/crest"
-import { StreamIcon } from "../../../components/stream-icon"
+import { SlideWay } from "../../../components/slide-way"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { circuitHistory, winnerKey, type HistoryGroup, type RowSeason } from "../../../lib/circuit-rows"
 import { useSlideEnds } from "../../../lib/use-slide-ends"
@@ -71,7 +71,6 @@ export function CircuitHistory({
       small
     />
   )
-  const slide = (way: 1 | -1) => box.current?.scrollBy({ left: way * box.current.clientWidth * 0.6 })
   return (
     <div className="tn-history" style={{ "--years": years.length } as CSSProperties}>
       {teams.length > 1 && (
@@ -93,26 +92,13 @@ export function CircuitHistory({
               </button>
             ))}
           </div>
-          {(ends.start || ends.end) && (
-            <div className="tn-history-way">
-              <button
-                type="button"
-                disabled={!ends.start}
-                aria-label={text("Các năm gần đây hơn", "Later years")}
-                onClick={() => slide(-1)}
-              >
-                <StreamIcon name="chevronLeft" size={16} />
-              </button>
-              <button
-                type="button"
-                disabled={!ends.end}
-                aria-label={text("Các năm trước đó", "Earlier years")}
-                onClick={() => slide(1)}
-              >
-                <StreamIcon name="chevronRight" size={16} />
-              </button>
-            </div>
-          )}
+          <SlideWay
+            box={box}
+            ends={ends}
+            back={text("Các năm gần đây hơn", "Later years")}
+            on={text("Các năm trước đó", "Earlier years")}
+            step={0.6}
+          />
         </div>
       )}
       <div

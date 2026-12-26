@@ -1,7 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import type { FeedVideo } from "@aov/community-contracts"
 import { RegionMark } from "../../../components/region-mark"
-import { SlideRow } from "../../../components/slide-row"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionRegionName } from "../../../lib/competition-filters"
 import { officialChannelsQuery, officialVideosQuery } from "../../../lib/feed-queries"
@@ -9,7 +8,7 @@ import { regionFor } from "../../../lib/home-region"
 import { officialRegions } from "../../../lib/live-model"
 import { OFFICIAL_PATH } from "../../../lib/people-lists"
 import { useHomeRegion } from "../../../lib/use-home-region"
-import { FeedPart } from "./feed-part"
+import { SlidePart } from "./slide-part"
 import { VideoCard } from "./video-card"
 import "./feed-slides.css"
 
@@ -31,28 +30,26 @@ export function useOfficialRow() {
 export function OfficialRow({ region, videos }: { region: string | null; videos: readonly FeedVideo[] | undefined }) {
   const { text, languageTag } = useStreamLocale()
   if (videos?.length === 0) return null
-  const name = text("Kênh chính thức", "Official channels")
   const several = new Set(videos?.map(({ channel }) => channel.id)).size > 1
   return (
-    <FeedPart
-      name={name}
+    <SlidePart
+      name={text("Kênh chính thức", "Official channels")}
       mark={region && <RegionMark code={region} size={20} />}
       note={region && competitionRegionName(region, languageTag)}
       more={{ to: OFFICIAL_PATH, label: text("Xem thêm", "See more") }}
+      cards="fs-official"
     >
-      <SlideRow label={name} className="fs-official">
-        {videos
-          ? videos.map((video) => (
-              <li key={video.id}>
-                <VideoCard video={video} by={several} />
-              </li>
-            ))
-          : Array.from({ length: PLACES }, (_, at) => (
-              <li key={at} aria-hidden="true">
-                <span className="hub-skeleton fs-ghost" />
-              </li>
-            ))}
-      </SlideRow>
-    </FeedPart>
+      {videos
+        ? videos.map((video) => (
+            <li key={video.id}>
+              <VideoCard video={video} by={several} />
+            </li>
+          ))
+        : Array.from({ length: PLACES }, (_, at) => (
+            <li key={at} aria-hidden="true">
+              <span className="hub-skeleton fs-ghost" />
+            </li>
+          ))}
+    </SlidePart>
   )
 }

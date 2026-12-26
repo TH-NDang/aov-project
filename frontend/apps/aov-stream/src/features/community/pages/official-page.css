@@ -1,5 +1,6 @@
 /* The official channels' own page: who they are, the newest videos, the Shorts and all that came before. */
 .of {
+  --fd-name: 16px;
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
@@ -11,21 +12,8 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
-.of-part {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-}
-.of-part > h2 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 22px;
-}
 .of-shorts {
   --sl-card: 152px;
-  --sl-middle: 114px;
 }
 ul.of-videos {
   display: grid;

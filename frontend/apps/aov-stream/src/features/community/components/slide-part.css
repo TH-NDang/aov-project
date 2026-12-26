@@ -1,10 +1,9 @@
 /* Cards side by side that slide. The next one is cut at the edge, which says that there are more. */
 .sl {
+  /* What a card places over its picture is cut off with the card. */
   position: relative;
-  min-width: 0;
-}
-.sl-cards {
   display: grid;
+  min-width: 0;
   margin: 0;
   /* Room for the focus ring of a card, which the row would cut off. */
   padding: 3px;
@@ -13,61 +12,33 @@
   grid-auto-columns: var(--sl-card, 240px);
   grid-auto-flow: column;
   justify-content: start;
-  gap: var(--sl-gap, 14px);
+  gap: 14px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   list-style: none;
   scrollbar-width: none;
 }
-.sl-cards::-webkit-scrollbar {
+.sl::-webkit-scrollbar {
   display: none;
 }
-.sl-cards[data-dragging] {
+.sl[data-dragging] {
   cursor: grabbing;
 }
-.sl-cards[data-dragging] a {
+.sl[data-dragging] a {
   pointer-events: none;
-}
-/* The arrow stands over the middle of the picture at the top of a card, a wide one unless `--sl-middle` says. */
-.sl-arrow {
-  position: absolute;
-  top: var(--sl-middle, calc(var(--sl-card, 240px) * 9 / 32));
-  display: grid;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: var(--hub-text);
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.35);
-  color: var(--hub-surface);
-  translate: 0 -50%;
-}
-.sl-arrow[hidden] {
-  display: none;
-}
-.sl-arrow[data-end="start"] {
-  left: -12px;
-}
-.sl-arrow[data-end="end"] {
-  right: -12px;
 }
 
 /* A finger swipes the row, which runs to both edges of the screen and stops at a card. */
 @media (hover: none), (pointer: coarse) {
-  .sl-arrow {
-    display: none;
-  }
-  .sl-cards {
+  .sl {
     scroll-snap-type: x proximity;
   }
-  .sl-cards > * {
+  .sl > * {
     scroll-snap-align: start;
   }
 }
 @media (max-width: 899.98px) {
-  .sl-cards {
+  .sl {
     margin-inline: calc(-1 * var(--hub-gutter));
     padding-inline: var(--hub-gutter);
     gap: 12px;
