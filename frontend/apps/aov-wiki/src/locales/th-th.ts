@@ -1137,6 +1137,8 @@ export const phrases: Phrases = {
   "{0} eye {1}": "วอร์ด {1} ของ{0}",
   "{0}. Press for a hero, drag to move": "{0} กดเพื่อเลือกฮีโร่ ลากเพื่อย้าย",
   "Real time": "เวลาจริง",
+  "Fast ×5": "เร็ว ×5",
+  "Skim ×60": "กรอ ×60",
   "With your match": "ไปพร้อมแมตช์ของคุณ",
   "1 s = 5 s": "1 วิ = 5 วิ",
   "1 s = 1 min": "1 วิ = 1 นาที",

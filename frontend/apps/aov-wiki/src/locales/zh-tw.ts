@@ -1128,6 +1128,8 @@ export const phrases: Phrases = {
   "{0} eye {1}": "{0}視野 {1}",
   "{0}. Press for a hero, drag to move": "{0}。點一下指定英雄，拖曳可移動",
   "Real time": "實際時間",
+  "Fast ×5": "快速 ×5",
+  "Skim ×60": "快轉 ×60",
   "With your match": "與你的對戰同步",
   "1 s = 5 s": "1 秒 = 5 秒",
   "1 s = 1 min": "1 秒 = 1 分鐘",
