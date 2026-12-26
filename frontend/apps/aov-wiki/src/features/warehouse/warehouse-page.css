@@ -327,16 +327,22 @@
   margin-bottom: 17px;
   border-radius: var(--aov-radius-control);
 }
-/* The first shelf: its heading, then tiles in the shelf's own grid (item-shelves.css). */
+/* The first shelf: its heading, then rows in the shelf's own columns (item-shelves.css). */
 .wiki-warehouse-skeleton[data-kind="items"] {
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(min(236px, 100%), 1fr));
+  gap: 8px 16px;
 }
 .wiki-warehouse-skeleton[data-kind="items"] > span:not(.wiki-warehouse-skeleton-heading) {
-  height: 124px;
+  height: 52px;
 }
 .wiki-warehouse-skeleton[data-kind="items"] > .wiki-warehouse-skeleton-heading {
   margin-bottom: 8px;
+}
+/* The stats to filter on, over the first shelf (item-stat-filter.css). */
+.wiki-warehouse-skeleton[data-kind="items"] > span.wiki-warehouse-skeleton-filter {
+  height: 144px;
+  grid-column: 1 / -1;
+  margin-bottom: 12px;
 }
 /* Below the tier heading the arcana take a title per color and a label per stat family before their first row. */
 .wiki-warehouse-skeleton[data-kind="arcana"] {
@@ -393,7 +399,7 @@
 }
 /* The items' detail stands beside the shelves from the start and is read as much as they are, so the two share the page. */
 .wiki-warehouse-body[data-detail="items"] {
-  grid-template-columns: minmax(0, 1fr) clamp(320px, 45%, 460px);
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 43%, 440px);
 }
 .wiki-warehouse-main {
   min-width: 0;
@@ -410,11 +416,24 @@
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }
+/* Beside the shelves the detail stands on the page itself, a line between the two: no box of its own, so what it says
+   runs to the page's edge. */
+[data-detail="items"] > .wiki-warehouse-panel {
+  border-left: 1px solid var(--aov-line);
+  border-radius: 0;
+  background: none;
+}
+[data-detail="items"] > .wiki-warehouse-panel > .wiki-warehouse-detail-bar {
+  padding-right: 0;
+}
+[data-detail="items"] > .wiki-warehouse-panel > .wiki-warehouse-detail-scroll {
+  padding-right: 0;
+}
 /* The detail's place while the items load: its picture, its figures, then its effects. */
 .wiki-item-detail-waiting {
   height: 520px;
   gap: 24px;
-  padding: 60px 20px 20px;
+  padding: 60px 0 20px 20px;
 }
 .wiki-item-detail-waiting > span {
   height: 80px;
@@ -837,9 +856,6 @@
   .wiki-warehouse-controls > .wiki-warehouse-chips {
     margin-inline: calc(-1 * var(--wiki-gutter));
     padding-inline: var(--wiki-gutter);
-  }
-  .wiki-warehouse-skeleton[data-kind="items"] {
-    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
   }
 }
 /* A side panel on wide screens; on a phone the shared bottom sheet sizes it to the entry. */

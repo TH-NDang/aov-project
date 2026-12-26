@@ -709,10 +709,7 @@
 }
 .wiki-removed-notice {
   font: var(--wiki-type-body);
-  margin: 0;
-  border: 1px solid var(--wiki-entry-line);
-  border-radius: var(--aov-radius-card);
-  padding: 10px 14px;
+  margin: 14px 0 0;
   color: var(--aov-text-soft);
 }
 .wiki-removed-notice a {

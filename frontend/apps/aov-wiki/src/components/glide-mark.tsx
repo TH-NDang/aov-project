@@ -13,13 +13,10 @@ const GLIDE: KeyframeAnimationOptions = { duration: 340, easing: "cubic-bezier(0
 export function GlideMark({
   className,
   chosen,
-  tone,
 }: {
   className: string
   /** What is chosen; a new value sends the mark to it. */
   chosen: string
-  /** The colour it takes over the chosen one, as `currentColor`. */
-  tone?: string
 }) {
   const mark = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
@@ -52,5 +49,5 @@ export function GlideMark({
     for (const each of row.children) if (each !== element) resize.observe(each)
     return () => resize.disconnect()
   }, [chosen])
-  return <span ref={mark} className={`wiki-glide-mark ${className}`} style={{ color: tone }} aria-hidden="true" />
+  return <span ref={mark} className={`wiki-glide-mark ${className}`} aria-hidden="true" />
 }

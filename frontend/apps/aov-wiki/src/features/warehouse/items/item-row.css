@@ -1,0 +1,120 @@
+/*
+ * One item of a shelf (item-row.tsx). It draws no frame and no fill at rest: the picture already has a frame, and the
+ * only filled row of the list is the one being read.
+ */
+.wiki-item-row {
+  --wiki-warehouse-art-size: 44px;
+  display: grid;
+  min-width: 0;
+  min-height: 60px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: baseline;
+  gap: 1px 8px;
+  border-radius: var(--aov-radius-control);
+  padding: 7px 8px;
+  color: var(--aov-text);
+  text-align: left;
+  touch-action: manipulation;
+  transition: background 140ms;
+}
+.wiki-item-row-picture {
+  position: relative;
+  display: grid;
+  grid-row: span 2;
+  align-self: center;
+  margin-right: 4px;
+}
+.wiki-item-row[aria-current="true"] {
+  background: var(--aov-raised);
+}
+.wiki-item-row:focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .wiki-item-row:not([aria-current="true"]):hover {
+    background: var(--aov-surface);
+  }
+}
+.wiki-item-row-name {
+  overflow: hidden;
+  font: 600 0.875rem/1.375rem var(--wiki-font-reading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-item-row-price {
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-item-row-stats {
+  display: flex;
+  min-height: 1lh;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  gap: 0 9px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-item-row-stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.wiki-item-row-stats svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+/* Two items to a line: four stats still take one line, so the rows of a shelf keep one height. */
+@container wiki-warehouse (min-width: 464px) {
+  .wiki-item-row-stats {
+    gap: 0 6px;
+    font: 400 0.75rem/1.125rem var(--wiki-font-reading);
+  }
+  .wiki-item-row-stats svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+/* While stats are filtered on, they are what the reader compares: the rest of the line steps back. */
+.wiki-item-row-stats[data-picking] > span {
+  color: var(--aov-muted);
+}
+.wiki-item-row-stats > span[data-picked] {
+  color: var(--aov-text);
+}
+.wiki-item-row-stats > span[data-picked] > svg {
+  color: inherit;
+}
+/* Given only at times, or more of it by level: not to be read as the figures beside it. */
+.wiki-item-row-stats > span[data-at-times] {
+  color: var(--aov-text-soft);
+  font-style: italic;
+}
+.wiki-item-row-role {
+  --wiki-hero-glyph-size: 13px;
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 1px solid var(--aov-line);
+  border-radius: 50%;
+  background: var(--aov-bg);
+}
+.wiki-item-row-change {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  display: flex;
+  border-radius: 50%;
+  background: var(--aov-bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-item-row {
+    transition: none;
+  }
+}

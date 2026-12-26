@@ -400,10 +400,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   đang xem (`PatchChangesRow`, không hiện khi bản không đổi phần này), rồi hàng bộ lọc của phần đó (Phụ trợ không có bộ
   lọc), rồi tới danh mục. Trên compact dòng này được thay bằng dòng phiên bản (`VersionHead`). Cũng trên compact,
   đầu trang ghi Kho trang bị và bốn phần Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ là dãy tab dính bên dưới; bộ lọc là
-  thanh lọc chung ghim dưới header (`warehouse-filter-bar.tsx`): Trang bị có sáu tab nhóm (hình trên tên) và hàng dấu chỉ
-  số ngay dưới; Bảng ngọc có ô Màu và Chỉ số, mỗi ô mở bảng trượt của riêng nó, và ô ✕ ở cuối để bỏ mọi lựa chọn. Phù
+  thanh lọc chung ghim dưới header (`warehouse-filter-bar.tsx`): Trang bị có sáu tab nhóm (hình trên tên); Bảng ngọc có ô Màu và Chỉ số, mỗi ô mở bảng trượt của riêng nó, và ô ✕ ở cuối để bỏ mọi lựa chọn. Phù
   hiệu giữ hàng chip bốn hệ.
-- Chỉ đọc dữ liệu công khai từ bốn API `/items`, `/enchantments`, `/arcana`, `/spells`; phụ trợ cũ đọc thêm `/spells/archived`. Mục game đã bỏ đọc từ `/{kho}/removed` (có bản đã bỏ), riêng trang bị bỏ trước bản cũ nhất của Wiki đọc thêm `/items/archived` (có câu nói bỏ năm nào), rồi cùng nằm trong nhóm gập "Trang bị cũ". Không gọi API admin, không đưa bản nháp vào danh mục. Mục chưa xuất bản có trạng thái trống rõ ràng.
+- Chỉ đọc dữ liệu công khai từ bốn API `/items`, `/enchantments`, `/arcana`, `/spells`; phụ trợ cũ đọc thêm `/spells/archived`. Mục game đã bỏ đọc từ `/{kho}/removed` (có bản đã bỏ), riêng trang bị bỏ trước bản cũ nhất của Wiki đọc thêm `/items/archived` (có câu nói bỏ năm nào), rồi nằm ở kệ "Trang bị cũ" cuối nhóm nó từng thuộc về; phù hiệu và ngọc đã bỏ nằm trong một nhóm gập cuối danh mục. Không gọi API admin, không đưa bản nháp vào danh mục. Mục chưa xuất bản có trạng thái trống rõ ràng.
 - Trang bị/phụ trợ chưa biết patch gốc có thể được xuất bản như dữ liệu nền chưa rõ patch khi nội dung đã đủ. Chi tiết hiển thị rõ trạng thái này, không ghi nhận thành thay đổi mới của mùa hiện tại. Bản cập nhật gắn patch thật được ưu tiên hơn dữ liệu nền; mục còn thiếu nội dung vẫn giữ nháp.
 - TanStack Query giữ cache danh mục 60 giây, metadata nhóm 5 phút, hủy request khi không còn dùng. Danh mục hiện nhỏ nên tải tiếp các trang 100 mục rồi lọc ở client. Dữ liệu đã tải vẫn giữ nếu cập nhật nền lỗi; có nút thử lại. Metadata ảnh có ngay trong map `media` của từng mục; ảnh byte tiếp tục tải lười qua URL phiên bản CDN.
 - Trang bị nằm trong `features/warehouse/items/`. Mỗi lúc hiện một nhóm (`group`): nhóm trong địa chỉ, không có thì nhóm của
@@ -412,10 +411,14 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
 - Các món của nhóm xếp trên ba kệ (`item-shelves.tsx`, từ 26/12/2026, thay sơ đồ ba cột): Hoàn chỉnh, Nâng cấp, Cơ bản.
   Món không là nguyên liệu của món nào thì hoàn chỉnh, món vừa ghép từ món khác vừa là nguyên liệu thì nâng cấp, còn lại
   là cơ bản (`item-shelves-model.ts`, tính theo công thức của mọi nhóm, không theo cấp hay cột của cửa hàng). Trong một
-  kệ, món đắt đứng trước. Ô của món (`item-tile.tsx`) chỉ có ảnh, giá, tên; không có khung riêng, trừ món đang chọn.
-  Góc trên của ảnh có dấu thay đổi của bản đang xem; món bán riêng cho một vai trò có dấu vai trò ở góc dưới.
-- Đổi nhóm có chuyển động: vạch của tab đang chọn (`GlideMark`) trượt sang tab mới và đổi sang màu của nhóm đó, các kệ
-  chạy vào từ phía tab mới (`item-group-turn.ts`). Trên compact vuốt ngang các kệ để sang nhóm bên cạnh. Người đọc chọn
+  kệ, món đắt đứng trước. Mỗi món một dòng (`item-row.tsx`): ảnh, tên, giá ở cuối dòng, dưới tên là các chỉ số luôn có.
+  Hai món một hàng khi cột rộng từ 464px, hẹp hơn thì một. Dòng không có khung và không có nền, chỉ dòng đang mở có nền.
+  Góc trên của ảnh có dấu thay đổi của bản đang xem; món bán riêng cho một vai trò có dấu vai trò ở góc dưới. Món game đã
+  bỏ xếp ở kệ cuối "Trang bị cũ" của nhóm nó, dưới tên ghi bỏ khi nào thay cho giá và chỉ số.
+- Màu của danh sách chỉ đến từ ảnh món (chủ dự án, 26/12/2026: bớt màu, bớt nền khung): biểu tượng nhóm, dấu chỉ số và
+  giá đều một màu chữ; vàng chỉ còn ở giá trong chi tiết. Chi tiết trên wide đứng thẳng trên nền trang, cách danh sách
+  bằng một vạch.
+- Đổi nhóm có chuyển động: vạch của tab đang chọn (`GlideMark`) trượt sang tab mới, các kệ chạy vào từ phía tab mới (`item-group-turn.ts`). Trên compact vuốt ngang các kệ để sang nhóm bên cạnh. Người đọc chọn
   giảm chuyển động thì kệ đổi ngay.
 - Trên wide, chi tiết đứng cạnh các kệ ngay từ đầu và mở sẵn món đầu tiên, nên chọn món không làm các kệ xê dịch; phím
   ← → đi theo thứ tự trên kệ. Trên compact, chi tiết là tấm trượt (từ dưới lên ở điện thoại), có nút sang món trước và món sau.
@@ -424,11 +427,12 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   (`item-recipe-tree.tsx`); Nâng cấp thành; thay đổi theo phiên bản; video; nguyên văn trong game thì gập lại. Món game đã
   vẽ lại hình có hình cũ ở góc phần đầu, bấm để đổi chỗ với hình mới (đọc một lần từ `/items/old-icons`).
 - Dữ liệu trang bị đang để chỉ số ở dạng chữ trong mô tả (`+60 Công vật lý`, `Hơi thở rồng: ...`), nên `packages/ui/src/lib/item-description.ts` tách mô tả thành chỉ số, nội tại và lời dẫn khi hiển thị, không đổi dữ liệu đã lưu. Chỉ số có cấu trúc (`content.stats`) được ưu tiên nếu có; dòng không nhận dạng được vẫn hiện nguyên văn thành hiệu ứng. Từ ADR-033, món có dữ liệu có cấu trúc chia hai phần: `content.stats` là các dòng "+N" của mô tả, `content.effects[].grants` là chỉ số mà hiệu ứng cho thêm. Hiệu ứng thứ n ghép với hiệu ứng thứ n của mô tả; bản dịch viết số hiệu ứng khác thì ghép theo mã tên. Chi tiết của Wiki không liệt kê lại chỉ số từ hiệu ứng, vì lời của hiệu ứng ngay bên dưới đã nói; chỉ số luôn có (như "+60 Tốc chạy" của giày) thì nằm cùng các chỉ số chính.
-- Hàng chỉ số (`item-stat-row.tsx`, `stats`, ví dụ `stats=physical,crit`) lọc theo thứ người đọc cần mua: chọn nhiều chỉ số
-  nghĩa là món phải có đủ. Trên wide mỗi chỉ số có tên và chỉ hiện chỉ số nhóm đang xem có; trên compact cả 12 dấu nằm
-  một hàng, dấu không món nào có thì mờ tại chỗ. Khi lọc, món không khớp rời kệ, giá nhường chỗ cho lượng chỉ số đang
-  lọc, kệ xếp theo chỉ số chọn đầu tiên, nhiều nhất trước; lượng chỉ có lúc hiệu ứng chạy hoặc tăng theo cấp thì mờ hơn
-  và đứng sau. Số món trên mỗi tab nhóm là số còn khớp, nhóm không còn món nào thì mờ đi.
+- Phần "Lọc theo chỉ số" (`item-stat-filter.tsx`, `stats`, ví dụ `stats=physical,crit`) mở sẵn ngay trên các kệ, ở cả hai
+  bố cục: mỗi chỉ số nhóm đang xem có là một nút gồm dấu và tên, xếp thành cột (ba cột, bốn khi đủ rộng), chọn nhiều chỉ số
+  nghĩa là món phải có đủ. Nút "Bỏ lọc" ở cuối dòng tiêu đề, chỉ hiện khi đang lọc, nên bật tắt không đẩy gì. Khi lọc,
+  món không khớp rời kệ (kể cả ở kệ Trang bị cũ, kệ này lúc đó hiện chỉ số), chỉ số đang lọc sáng lên tại chỗ còn các chỉ
+  số khác mờ đi, kệ xếp theo chỉ số chọn đầu tiên, nhiều nhất trước; lượng chỉ có lúc hiệu ứng chạy hoặc tăng theo cấp thì
+  viết nghiêng và đứng sau. Số món trên mỗi tab nhóm là số còn khớp, nhóm không còn món nào thì mờ đi.
 - Phù hiệu có màu/icon từng hệ, đường nối liên tục từ biểu tượng hệ qua I–III. Bảng ngọc lọc như Trang bị: nút "Chỉ số" (trên compact là ô Chỉ số
   của thanh lọc) dùng chung các nhóm chỉ số của Trang bị (`stats=`), chọn được nhiều nhóm, mỗi nhóm có số ngọc sẽ còn lại, và trên
   wide các nhóm đã chọn hiện thành chip dưới dòng tiêu đề, nơi có các chip màu (trên compact là ô Màu). Không có bộ lọc bậc. Mỗi bậc chia cột theo

@@ -1,12 +1,14 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react"
+import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import { bringContentTop } from "@aov/ui/lib/content-top"
 import { ITEM_STAT_FILTERS } from "@aov/ui/lib/item-description"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { warehouseText, type WarehouseEntry, type WarehouseGroup } from "../../../lib/warehouse-types"
-import type { ItemCatalogView } from "../use-item-catalog"
+import type { ItemCatalogView, WarehouseItem } from "../use-item-catalog"
+import { removedWhen } from "../warehouse-removed"
 import { groupWay, neighbourGroup, swipeStep, type GroupWay } from "./item-group-turn"
 import type { ShelfKey } from "./item-shelves-model"
-import { ItemTile } from "./item-tile"
+import { ItemStatFilter } from "./item-stat-filter"
+import { ItemRow } from "./item-row"
 import "./item-shelves.css"
 
 const SHELF_NAMES: Record<ShelfKey, [string, string]> = {
@@ -31,9 +33,38 @@ function useShelvesStart(group: string) {
   return root
 }
 
+/** One shelf: its name, how many items stand on it, what it runs by, and the items in columns. */
+function Shelf({
+  name,
+  items,
+  order,
+  children,
+}: {
+  name: string
+  items: readonly WarehouseItem[]
+  order?: string | false
+  children: (item: WarehouseItem) => ReactNode
+}) {
+  return (
+    <section className="wiki-item-shelf">
+      <h3>
+        {name}
+        <small>{items.length}</small>
+        {order && <small className="wiki-item-shelf-order">{order}</small>}
+      </h3>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>{children(item)}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /**
- * The items of one shop group on three shelves, the finished ones on top. Another group runs in from the side its tab
- * stands on; on a phone a swipe across the shelves turns to the group beside it.
+ * The items of one shop group on three shelves, the finished ones on top, under the stats to filter them on; the
+ * items the game has removed from the group come last. Another group runs in from the side its tab stands on; on a phone
+ * a swipe across the shelves turns to the group beside it.
  */
 export function ItemShelves({
   view,
@@ -84,31 +115,36 @@ export function ItemShelves({
       <h2 className="sr-only">
         {(group && warehouseText(group.translations, locale)?.name) || text("Trang bị", "Items")}
       </h2>
+      <ItemStatFilter view={view} />
       <div key={view.category} className="wiki-item-shelves-run" data-way={turn.way ?? undefined}>
-        {view.shelves.map(({ key, items }, index) => (
-          <section key={key} className="wiki-item-shelf" style={{ "--shelf": index } as CSSProperties}>
-            <h3>
-              {text(...SHELF_NAMES[key])}
-              <small>{items.length}</small>
-              {leading && <small className="wiki-item-shelf-order">{leading}</small>}
-            </h3>
-            <ul>
-              {items.map((item) => (
-                <li key={item.id}>
-                  <ItemTile
-                    item={item}
-                    chosen={item.id === selectedId}
-                    told={view.stats.flatMap(
-                      (stat) => view.given(item).find(({ filter }) => filter.key === stat) ?? [],
-                    )}
-                    onSelect={onSelect}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
+        {view.shelves.map(({ key, items }) => (
+          <Shelf key={key} name={text(...SHELF_NAMES[key])} items={items} order={leading}>
+            {(item) => (
+              <ItemRow
+                item={item}
+                chosen={item.id === selectedId}
+                given={view.given(item)}
+                picked={view.stats}
+                onSelect={onSelect}
+              />
+            )}
+          </Shelf>
         ))}
-        {!view.shelves.length && (
+        {view.gone.length > 0 && (
+          <Shelf name={text("Trang bị cũ", "Removed items")} items={view.gone}>
+            {(item) => (
+              <ItemRow
+                item={item}
+                chosen={item.id === selectedId}
+                given={view.given(item)}
+                picked={view.stats}
+                gone={removedWhen(item, locale)}
+                onSelect={onSelect}
+              />
+            )}
+          </Shelf>
+        )}
+        {!view.shelves.length && !view.gone.length && (
           <p className="wiki-item-shelves-none" role="status">
             {text("Không có món nào khớp.", "No item matches.")}
           </p>

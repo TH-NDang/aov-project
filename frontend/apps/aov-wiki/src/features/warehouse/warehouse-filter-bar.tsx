@@ -52,15 +52,12 @@ function StatTiles({ view, options }: { view: StatFilterState; options: readonly
   )
 }
 
-/**
- * The item catalog's controls on a phone, on the Wiki's filter bar pinned under the header: the shop groups as tabs and
- * the stats to filter on under them, each one tap away.
- */
-export function ItemFilterBar({ tabs, stats }: { tabs: ReactNode; stats: ReactNode }) {
+/** The item catalog's shop groups on a phone, as tabs on the Wiki's filter bar pinned under the header. */
+export function ItemFilterBar({ tabs }: { tabs: ReactNode }) {
   const text = useWikiText()
   const pinned = usePinnedFilterBar(true)
   return (
-    <WikiFilterBar ref={pinned.bar} label={text("Lọc trang bị", "Filter equipment")} below={stats}>
+    <WikiFilterBar ref={pinned.bar} label={text("Lọc trang bị", "Filter equipment")}>
       {tabs}
     </WikiFilterBar>
   )

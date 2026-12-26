@@ -43,7 +43,7 @@ const NO_ENTRIES: PublishedWarehouseRecord[] = []
 const NO_GROUPS: WarehouseGroup[] = []
 /** The entry of the catalog that is open, in whichever catalog is on screen. */
 const OPEN_ENTRY =
-  ':is(.wiki-item-tile, .wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card)[aria-current="true"]'
+  ':is(.wiki-item-row, .wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card)[aria-current="true"]'
 
 /**
  * What one version did in a section, counted by kind: "Buff 2 · Nerf 1". It renders only while the version menu is
@@ -136,8 +136,13 @@ export default function WarehousePage() {
         : null,
   )
   const items = useMemo(() => entries.filter((entry): entry is WarehouseItem => entry.kind === "items"), [entries])
+  const removedItems = useMemo(
+    () => removed.filter((entry): entry is WarehouseItem => entry.kind === "items"),
+    [removed],
+  )
   const itemView = useItemCatalog({
     items,
+    removed: removedItems,
     groups,
     group,
     selected: selectedEntry?.kind === "items" ? selectedEntry : undefined,
@@ -394,7 +399,8 @@ export default function WarehousePage() {
                 itemView={itemView}
               />
             )}
-            {kind !== "spells" && !catalog.isPending && (
+            {/* The talents and the items list what the game has removed among their own. */}
+            {(kind === "arcana" || kind === "enchantments") && !catalog.isPending && (
               <RemovedEntries
                 key={`removed-${kind}`}
                 kind={kind}

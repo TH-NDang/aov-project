@@ -1,20 +1,21 @@
-/* The shelves of one shop group (item-shelves.tsx): a heading and a grid of tiles each. */
+/* The shelves of one shop group (item-shelves.tsx): a heading and its items in columns each. */
 .wiki-item-shelves {
+  display: grid;
   min-width: 0;
-  /* Clear of the removed items folded under them. */
-  padding-bottom: 14px;
+  gap: 20px;
   /* Where the shelves start again when another group is chosen from further down: under the header. */
   scroll-margin-top: calc(var(--wiki-header-height) + 16px);
 }
 .wiki-item-shelves-run {
   display: grid;
-  gap: 22px;
+  min-width: 0;
+  gap: 24px;
 }
 .wiki-item-shelf > h3 {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin: 0 0 8px;
+  margin: 0 0 4px;
   border-bottom: 1px solid var(--aov-line);
   padding-bottom: 8px;
   color: var(--aov-text);
@@ -30,9 +31,10 @@
 }
 .wiki-item-shelf > ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-  gap: 4px;
-  margin: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(236px, 100%), 1fr));
+  gap: 0 8px;
+  /* The pictures stand on the line of the heading, the fill of the open row a step outside it. */
+  margin: 0 -8px;
   padding: 0;
   list-style: none;
 }
@@ -50,14 +52,8 @@
 @media (max-width: 899.98px) {
   .wiki-item-shelves {
     /* Clear of the filter bar pinned under the header. */
-    scroll-margin-top: calc(var(--wiki-header-height) + 104px);
+    scroll-margin-top: calc(var(--wiki-header-height) + 68px);
     touch-action: pan-y pinch-zoom;
-  }
-  .wiki-item-shelves-run {
-    gap: 18px;
-  }
-  .wiki-item-shelf > ul {
-    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
   }
 }
 @keyframes wiki-item-shelf-in {
@@ -75,6 +71,8 @@
   }
   .wiki-item-shelves-run[data-way] > .wiki-item-shelf {
     animation: wiki-item-shelf-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    animation-delay: calc(var(--shelf) * 45ms);
+  }
+  .wiki-item-shelves-run[data-way] > .wiki-item-shelf + .wiki-item-shelf {
+    animation-delay: 45ms;
   }
 }

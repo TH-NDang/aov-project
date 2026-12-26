@@ -6,7 +6,6 @@ import { ITEM_STAT_FILTERS } from "@aov/ui/lib/item-description"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { ARCANA_COLORS, arcanaFilters, arcanaRows, arcanaStatCounts, type ItemCatalogView } from "./use-item-catalog"
-import { ItemStatRow } from "./items/item-stat-row"
 import { ChosenStats, StatFilterButton, type StatFilterState } from "./warehouse-stat-filter"
 import { ItemGroups, ItemGroupsWaiting } from "./item-groups"
 import { ArcanaFilterBar, ItemFilterBar } from "./warehouse-filter-bar"
@@ -79,17 +78,16 @@ function ChipGroup({ label, children }: { label: string; children: ReactNode }) 
 function ItemControls({ groups, onFilters, itemView: view, loading }: ControlsProps) {
   const compact = usePageLayout() === "compact"
   const choose = (code: string) => onFilters({ group: code })
-  // The groups as tabs right above the shelves they switch, the stats to filter on under them.
+  // The groups as tabs over the shelves they switch; the stats to filter on stand with the shelves (item-shelves.tsx).
   const tabs = groups.length ? (
     <ItemGroups view={view} groups={groups} onChoose={choose} loading={loading} />
   ) : (
     loading && <ItemGroupsWaiting />
   )
-  if (compact) return <ItemFilterBar tabs={tabs} stats={<ItemStatRow view={view} />} />
+  if (compact) return <ItemFilterBar tabs={tabs} />
   return (
     <div className="wiki-warehouse-controls">
       <div className="wiki-item-controls-line">{tabs}</div>
-      <ItemStatRow view={view} />
     </div>
   )
 }
