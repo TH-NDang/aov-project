@@ -92,7 +92,10 @@ const catalog = {
     },
   ],
   heroes: [
-    { id: "hero-1", code: "wukong", name: "Ngộ Không", roles: [] },
+    {
+      ...{ id: "hero-1", code: "wukong", name: "Ngộ Không", roles: [] },
+      head: { currentVersion: { url: "https://img.test/mat-ngo-khong.png" } },
+    },
     {
       id: "hero-2",
       code: "flowborn",
@@ -314,7 +317,7 @@ test("the picture is a 1200×630 JPEG, asked for again while one of its pictures
 })
 
 /** A link as the share sheet makes it: the hero in a skin, the build under a name of its own. */
-const LOOK = `show=set,stats&skin=wukong-ma-vuong-1&name=${encodeURIComponent('Hủy <diệt> "nhanh"')}`
+const LOOK = `show=set,stats&skin=wukong-ma-vuong-1&name=${encodeURIComponent('Hủy <diệt> "nhanh"')}&note=${encodeURIComponent("Vào <sau> đồng đội")}&day=2026-12-10`
 const worn: SharedSkin = {
   ...skin,
   skinKey: "wukong-ma-vuong-1",
@@ -329,10 +332,12 @@ test("a build shared in a skin and under a name says so in its preview, and its 
   const { get } = await serve(t, { skinsOf: wardrobe })
   const html = await (await get(`/vi/kho/build/ngo-khong?${LOOK}&${FULL}`)).text()
   assert.equal(content(html, "og:title"), "Hủy &lt;diệt&gt; &quot;nhanh&quot; — Build Ngộ Không")
+  assert.match(content(html, "og:description")!, /^Vào &lt;sau&gt; đồng đội\. Trang bị: /)
   assert.ok(!html.includes("<diệt>"))
   const kept = new URLSearchParams({
     ...{ items: "giay,,kiem", set: "a,b,c,d,e", slots: "do*4,xanh*10", spell: "toc-bien" },
     ...{ show: "set,stats", skin: "wukong-ma-vuong-1", name: 'Hủy <diệt> "nhanh"' },
+    ...{ note: "Vào <sau> đồng đội", day: "2026-12-10" },
   })
   assert.equal(content(html, "og:url"), `${SITE}/vi/kho/build/ngo-khong?${kept}`)
   assert.equal(content(html, "og:image"), `${SITE}/share/build/vi/wukong.jpg?${kept}`)
@@ -347,7 +352,9 @@ test("the picture shows the skin's artwork and only the parts asked for, wide fo
   assert.match(wide.headers.get("cache-control")!, /max-age=86400/)
   assert.deepEqual(
     asked.sort(),
-    ["a", "b", "c", "d", "e", "giay", "kiem"].map((code) => `https://img.test/${code}.png`).concat(worn.art!.assetId),
+    ["a", "b", "c", "d", "e", "giay", "kiem"]
+      .map((code) => `https://img.test/${code}.png`)
+      .concat(worn.art!.assetId, "https://img.test/mat-ngo-khong.png"),
   )
   const tall = await get(`/share/build/vi/wukong.jpg?${FULL}&${LOOK}&tall=1`)
   assert.match(tall.headers.get("cache-control")!, /max-age=86400/)

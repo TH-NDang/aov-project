@@ -4,6 +4,7 @@ import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { warehouseName, warehouseText, type WarehouseContents } from "@aov/ui/lib/warehouse-content"
 import { buildHref, buildPath, writeBuildSlots, type BuildQuery } from "../../../lib/build-address.ts"
 import type { BuildLook } from "../../../lib/build-look.ts"
+import type { HeroListItem } from "../../../lib/hero-api"
 import { MAX_HERO_LEVEL, type SharedStat, type StatNumbers } from "../../../lib/hero-stat-analysis.ts"
 import type { SkinEntry } from "../../../lib/skin-api"
 import { buildMeta, sectionMeta, SITE_NAME, type PageMeta } from "../../../lib/seo/page-meta.ts"
@@ -58,6 +59,8 @@ export interface SharedHero {
   code: string
   name: string
   art?: string
+  /** The round face of the hero, which tells who wears a skin. */
+  head?: string
 }
 
 /** A catalog entry as the public API answers it. */
@@ -143,6 +146,19 @@ export function readSharedBuild(
   }
 }
 
+/** A hero of the public list as their build shows them. */
+export const sharedHero = ({
+  code,
+  name,
+  portrait,
+  head,
+}: Pick<HeroListItem, "code" | "name" | "portrait" | "head">): SharedHero => ({
+  code,
+  name,
+  art: portrait?.currentVersion?.url,
+  head: head?.currentVersion?.url,
+})
+
 /** A skin of the public list as the build it dresses shows it: its wide artwork, or the portrait where it has none. */
 export function sharedBuildSkin({
   skinKey,
@@ -218,7 +234,10 @@ export function sharedBuildMeta(build: SharedBuild, locale: string): PageMeta {
     ...page,
     title: name ? `${heading} | ${SITE_NAME}` : page.title,
     heading,
-    description: parts.flatMap(([part, named]) => (named ? [`${part}: ${named}.`] : [])).join(" "),
+    description: [
+      ...(build.look?.note ? [build.look.note.replace(/[^.!?…]$/u, "$&.")] : []),
+      ...parts.flatMap(([part, named]) => (named ? [`${part}: ${named}.`] : [])),
+    ].join(" "),
     path: buildHref(build.hero?.code, build.query, build.look),
     // The build's own picture, not the card of the Build section.
     card: undefined,

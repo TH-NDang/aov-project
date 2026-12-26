@@ -2,7 +2,7 @@ import { isEmptyBuild, type BuildQuery } from "../../../lib/build-address"
 import type { BuildLook } from "../../../lib/build-look"
 import type { HeroListItem } from "../../../lib/hero-api"
 import type { SkinEntry } from "../../../lib/skin-api"
-import { readSharedBuild, sharedBuildSkin, type SharedBuild, type SharedCatalog } from "./shared-build"
+import { readSharedBuild, sharedBuildSkin, sharedHero, type SharedBuild, type SharedCatalog } from "./shared-build"
 import type { BuildCatalog } from "./use-build-catalog"
 
 /**
@@ -24,12 +24,9 @@ export function readPageBuild(
     spells: [...catalog.spell.values()],
   } as unknown as SharedCatalog
   const skin = shown?.look?.skin && shown.skins.find((entry) => entry.skinKey === shown.look!.skin)
-  const build = readSharedBuild(
-    query,
-    entries,
-    hero ? { code: hero.code, name: hero.name, art: hero.portrait?.currentVersion?.url } : null,
-    locale,
-    { look: shown?.look ?? null, skin: skin ? sharedBuildSkin(skin) : null },
-  )
+  const build = readSharedBuild(query, entries, hero ? sharedHero(hero) : null, locale, {
+    look: shown?.look ?? null,
+    skin: skin ? sharedBuildSkin(skin) : null,
+  })
   return isEmptyBuild(build.query) ? null : build
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@aov/ui/components/public-overlay"
-import { deviceShare, ShareGlyph, useLinkCopy } from "@aov/ui/components/share-link"
+import { deviceShare, ShareGlyph, useCopy, useLinkCopy } from "@aov/ui/components/share-link"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { SHARE_TARGET_NAMES, SHARE_TARGETS, shareTargetUrl, type ShareTarget } from "@aov/ui/lib/share-targets"
 import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
@@ -10,8 +10,10 @@ import { WikiImage } from "../../../components/wiki-image"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { buildHref, type BuildQuery } from "../../../lib/build-address"
-import { BUILD_NAME_LENGTH, type BuildLook, type LookPart } from "../../../lib/build-look"
+import { BUILD_NAME_LENGTH, BUILD_NOTE_LENGTH, type BuildLook, type LookPart } from "../../../lib/build-look"
+import { canCopyPictures, copyPicture } from "../../../lib/copy-picture"
 import type { HeroListItem } from "../../../lib/hero-api"
+import { patchDay } from "../../../lib/history-days"
 import { cardLocale } from "../../../lib/share-cards"
 import { readPageBuild } from "./page-build"
 import {
@@ -33,7 +35,7 @@ const PARTS: readonly { part: LookPart; name: readonly [string, string]; has: (b
   { part: "stats", name: ["Chỉ số", "Stats"], has: (build) => !!build.hero },
 ]
 
-/** How long the name rests before the picture is drawn with it. */
+/** How long the words rest before the picture is drawn with them. */
 const TYPED_MS = 450
 
 export interface BuildShareSource {
@@ -47,8 +49,8 @@ export interface BuildShareSource {
 }
 
 /**
- * What shares a build: the picture its link will show, live as the hero's skin, the build's name and the parts to show
- * are chosen, then the ways to pass it on. The children hold the button that opens it; on a phone it is a bottom sheet.
+ * What shares a build: the picture its link will show, live as the hero's skin, the build's name and note and the parts to
+ * show are chosen, then the ways to pass it on. The children hold the button that opens it; on a phone it is a bottom sheet.
  */
 export function BuildShare({ children, ...source }: BuildShareSource & { children: ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -63,16 +65,19 @@ export function BuildShare({ children, ...source }: BuildShareSource & { childre
 }
 
 function ShareSheet({ hero, heroes, query, catalog, look, onLook }: BuildShareSource) {
-  const { locale, link } = useWikiContext()
+  const { locale, link, shownPatch } = useWikiContext()
   const text = useWikiText()
   const [tall, setTall] = useState(false)
   const { skins, pending } = useBuildSkins(hero, heroes, true)
   const drawnName = useRested(look.name, TYPED_MS)
-  const build = readPageBuild(query, catalog, hero, locale, { look, skins })
+  const drawnNote = useRested(look.note, TYPED_MS)
+  // A build passed on as it came keeps the version it was made on.
+  const day = look.day ?? patchDay(shownPatch, shownPatch?.code)
+  const build = readPageBuild(query, catalog, hero, locale, { look: { ...look, day }, skins })
   if (!build) return null
 
   const address = new URL(link(buildHref(hero?.code, build.query, build.look)), window.location.origin).href
-  const drawn = { ...build, look: { ...build.look!, name: drawnName } }
+  const drawn = { ...build, look: { ...build.look!, name: drawnName, note: drawnNote } }
   const picture = sharedBuildPicture(drawn, wikiPrefix(cardLocale(locale)), tall)
 
   const offered = PARTS.filter(({ has }) => has(build))
@@ -127,6 +132,17 @@ function ShareSheet({ hero, heroes, query, catalog, look, onLook }: BuildShareSo
               enterKeyHint="done"
               placeholder={text("Ví dụ: Chí mạng cuối trận", "Such as: Late game crit")}
               onChange={(event) => onLook({ ...look, name: event.target.value || null })}
+            />
+          </label>
+          <label className="wiki-build-share-field">
+            <span>{text("Ghi chú", "Note")}</span>
+            <input
+              value={look.note ?? ""}
+              maxLength={BUILD_NOTE_LENGTH}
+              autoComplete="off"
+              enterKeyHint="done"
+              placeholder={text("Ví dụ: Giữ Tốc biến để thoát", "Such as: Keep Flicker to escape")}
+              onChange={(event) => onLook({ ...look, note: event.target.value || null })}
             />
           </label>
           {offered.length > 0 && (
@@ -248,7 +264,7 @@ function SharePicture({ address, tall }: { address: string; tall: boolean }) {
   )
 }
 
-/** The ways to pass the build on: its link to copy, its picture to keep, then the networks and the device's own list. */
+/** The ways to pass the build on: its link to copy, its picture to paste or to keep, then the networks and the device's own list. */
 function ShareWays({
   address,
   title,
@@ -264,8 +280,16 @@ function ShareWays({
   const compact = usePageLayout() === "compact"
   const { copied, copy } = useLinkCopy(address)
   const more = deviceShare({ title, url: address })
-  // A phone's own list holds every app the reader has, so only the most used network stands beside it.
-  const targets: readonly ShareTarget[] = compact && more ? ["facebook"] : SHARE_TARGETS
+  const copiesPicture = canCopyPictures()
+  const { copied: pictureCopied, copy: onCopyPicture } = useCopy(() => copyPicture(picture))
+  // A phone's own list holds every app the reader has, so it stands in for the networks.
+  const targets: readonly ShareTarget[] = compact && more ? [] : SHARE_TARGETS
+  const pictureLabel =
+    pictureCopied === "done"
+      ? text("Đã chép", "Copied")
+      : pictureCopied === "failed"
+        ? text("Không chép được", "Not copied")
+        : text("Chép ảnh", "Copy picture")
   return (
     <footer className="wiki-build-share-ways">
       <button type="button" className="wiki-build-share-copy" onClick={copy} aria-live="polite">
@@ -276,6 +300,21 @@ function ShareWays({
             ? text("Không chép được", "Not copied")
             : text("Sao chép link", "Copy link")}
       </button>
+      {copiesPicture && (
+        <button
+          type="button"
+          className="wiki-build-share-picture"
+          aria-label={pictureLabel}
+          aria-live="polite"
+          onClick={onCopyPicture}
+        >
+          <WikiIcon
+            name={pictureCopied === "done" ? "check" : pictureCopied === "failed" ? "close" : "picture"}
+            size={18}
+          />
+          <span>{pictureLabel}</span>
+        </button>
+      )}
       <a
         className="wiki-build-share-save"
         href={picture}

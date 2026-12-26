@@ -50,6 +50,13 @@ const PATHS = {
       <path d="m4 17 5-5 4 4 3-3 5 5M16 7h4m-2-2v4" />
     </>
   ),
+  picture: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <circle cx="8.5" cy="9.5" r="1.5" />
+      <path d="m4 17.5 5-5 4 4 3-3 4.5 4.5" />
+    </>
+  ),
   season: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="2" />

@@ -37,23 +37,43 @@
 .wiki-build-view-words {
   display: grid;
   justify-items: start;
-  gap: 4px;
+  gap: 6px;
   max-width: 60%;
 }
 .wiki-build-view-words h1 {
   margin: 0;
-  font: var(--wiki-type-hero);
-  color: var(--aov-text);
-}
-.wiki-build-view-words p {
-  margin: 0;
-  font: var(--wiki-type-section);
+  font: var(--wiki-type-page);
   color: var(--aov-text);
   overflow-wrap: anywhere;
 }
-.wiki-build-view-words span {
-  font: var(--wiki-type-meta);
+.wiki-build-view-words p {
+  margin: 0;
+  font: var(--wiki-type-body);
+  color: var(--aov-text);
+  overflow-wrap: anywhere;
+}
+/* Who plays the build, in which skin, and the version it was made on. */
+.wiki-build-view-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 2px;
   color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+.wiki-build-view-facts > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+}
+.wiki-build-view-facts img {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 50%;
 }
 .wiki-build-view-ways {
   display: flex;

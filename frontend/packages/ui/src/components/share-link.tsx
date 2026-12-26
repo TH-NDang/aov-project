@@ -72,15 +72,15 @@ export function ShareLink({
 /** The button that opens the share panel around it. */
 export const ShareLinkTrigger = PopoverTrigger
 
-/** Copies a link, and says for a moment how that went. */
-export function useLinkCopy(url: string) {
+/** Puts something on the clipboard, and says for a moment how that went. */
+export function useCopy(write: () => Promise<void>) {
   const [copied, setCopied] = useState<"done" | "failed" | null>(null)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(url)
+      await write()
       setCopied("done")
     } catch {
       setCopied("failed")
@@ -91,6 +91,9 @@ export function useLinkCopy(url: string) {
 
   return { copied, copy: () => void copy() }
 }
+
+/** Copies a link. */
+export const useLinkCopy = (url: string) => useCopy(() => navigator.clipboard.writeText(url))
 
 /** The device's own share sheet; undefined where the browser has none. */
 export const deviceShare = (link: Pick<SharedLink, "title" | "url">) =>

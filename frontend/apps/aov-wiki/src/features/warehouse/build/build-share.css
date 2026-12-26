@@ -83,7 +83,7 @@
 }
 .wiki-build-share-body {
   display: grid;
-  height: 520px;
+  height: 572px;
   max-height: 100%;
   min-height: 0;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) 332px;
@@ -106,7 +106,7 @@
 }
 .wiki-build-share-look[data-tall] > figure {
   width: auto;
-  height: 480px;
+  height: 532px;
   max-height: 100%;
   aspect-ratio: 1080 / 1350;
 }
@@ -201,7 +201,7 @@
 .wiki-build-share-skins {
   position: relative;
   display: grid;
-  max-height: 236px;
+  max-height: 204px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-rows: max-content;
   gap: 8px;
@@ -291,7 +291,7 @@
   background: var(--aov-accent);
   color: var(--aov-on-accent);
 }
-.wiki-build-share-ways > .wiki-build-share-save {
+.wiki-build-share-ways > :is(.wiki-build-share-picture, .wiki-build-share-save) {
   order: 2;
   padding: 0 18px;
 }
@@ -372,12 +372,12 @@
     order: 0;
     flex: 1 1 auto;
   }
-  .wiki-build-share-ways > .wiki-build-share-save {
+  .wiki-build-share-ways > :is(.wiki-build-share-picture, .wiki-build-share-save) {
     width: 44px;
     order: 1;
     padding: 0;
   }
-  .wiki-build-share-save > span {
+  :is(.wiki-build-share-picture, .wiki-build-share-save) > span {
     display: none;
   }
   .wiki-build-share-ways > ul {
@@ -406,6 +406,12 @@
   .wiki-build-share-shapes span {
     display: none;
   }
+  .wiki-build-share-ways > .wiki-build-share-copy {
+    min-width: 0;
+    flex-basis: 0;
+    padding: 0 6px;
+  }
+  .wiki-build-share-ways > :is(.wiki-build-share-picture, .wiki-build-share-save),
   .wiki-build-share-ways li > :is(a, button) {
     width: 42px;
     height: 42px;

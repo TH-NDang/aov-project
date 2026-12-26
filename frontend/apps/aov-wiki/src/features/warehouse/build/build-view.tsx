@@ -4,6 +4,8 @@ import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiImage } from "../../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { buildHref } from "../../../lib/build-address"
+import { patchDay } from "../../../lib/history-days"
+import { versionDay } from "../../../lib/build-look"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { STATS_BESIDE } from "./build-bench"
 import { BuildActives } from "./build-actives"
@@ -18,8 +20,8 @@ import "./build-bench.css"
 import "./build-view.css"
 
 /**
- * A build someone sent, as a page to read (ADR-092): the hero in the skin its maker chose with the build's name, then
- * the whole build and what it adds up to. "Open in Build" goes on to the editor with the same pieces.
+ * A build someone sent, as a page to read (ADR-092): the hero in the skin its maker chose with the build's name and
+ * note, then the whole build and what it adds up to. "Open in Build" goes on to the editor with the same pieces.
  */
 export function BuildView({
   build,
@@ -30,7 +32,7 @@ export function BuildView({
   items: readonly (string | null)[]
 }) {
   const { hero, query, catalog } = source
-  const { href } = useWikiContext()
+  const { href, options } = useWikiContext()
   const text = useWikiText()
   const beside = useMediaQuery(STATS_BESIDE)
   const loadout = useLoadout({ hero, set: query.set, slots: query.slots, catalog })
@@ -46,6 +48,18 @@ export function BuildView({
     pending: loadout.pending,
     hasSet: readBuildSet(query.set, (code) => catalog.enchantment.has(code)).some(Boolean),
   }
+  const { name = null, day = null } = build.look ?? {}
+  const current = options?.patches.find((patch) => patch.isCurrent)
+  const today = patchDay(current, current?.code)
+  // A build made before the version in force says so: what it adds up to is read by the game of today.
+  const version =
+    day &&
+    (today && day < today
+      ? text(
+          `Bản ${versionDay(day)}, nay đã là bản ${versionDay(today)}`,
+          `Version ${versionDay(day)}, now on version ${versionDay(today)}`,
+        )
+      : text(`Bản ${versionDay(day)}`, `Version ${versionDay(day)}`))
   const art = build.skin?.art ?? (build.hero?.art ? { url: build.hero.art } : undefined)
   // Artwork is wide; a portrait, and a picture whose size is not known, stands upright at the edge.
   const wide = !!art?.width && !!art.height && art.width > art.height
@@ -65,9 +79,20 @@ export function BuildView({
           />
         )}
         <div className="wiki-build-view-words">
-          <h1>{build.hero?.name ?? text("Build", "Build")}</h1>
-          {build.look?.name && <p>{build.look.name}</p>}
-          {build.skin && <span>{build.skin.name}</span>}
+          <h1>{name ?? build.hero?.name ?? text("Build", "Build")}</h1>
+          {build.look?.note && <p>{build.look.note}</p>}
+          {((name && build.hero) || build.skin || version) && (
+            <div className="wiki-build-view-facts">
+              {name && build.hero && (
+                <strong>
+                  {build.hero.head && <WikiImage src={build.hero.head} frameWidth={28} loading="eager" alt="" />}
+                  {build.hero.name}
+                </strong>
+              )}
+              {build.skin && <span>{build.skin.name}</span>}
+              {version && <span>{version}</span>}
+            </div>
+          )}
         </div>
         <div className="wiki-build-view-ways">
           <Link to={href(buildHref(hero?.code, query))} data-main="">

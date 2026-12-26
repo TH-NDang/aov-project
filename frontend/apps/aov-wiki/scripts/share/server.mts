@@ -12,6 +12,7 @@ import {
   sharedBuildPicture,
   sharedBuildSkin,
   sharedBuildStats,
+  sharedHero,
   type SharedBuild,
 } from "../../src/features/warehouse/build/shared-build.ts"
 import { BUILD_KEYS, buildPath, isEmptyBuild, readBuildQuery } from "../../src/lib/build-address.ts"
@@ -153,13 +154,10 @@ export function createShareServer(options: ShareServerOptions) {
     const skins = entry && look?.skin ? await skinsOf(locale).catch(() => null) : null
     const skin = skins?.get(look!.skin!)
     const worn = entry && skin && skinOwnersOf(catalog.heroes, entry).includes(skin.heroCode)
-    return readSharedBuild(
-      readBuildQuery(params),
-      catalog,
-      entry ? { code: entry.code, name: entry.name, art: entry.portrait?.currentVersion?.url } : null,
-      locale,
-      { look, skin: worn ? sharedBuildSkin(skin) : null },
-    )
+    return readSharedBuild(readBuildQuery(params), catalog, entry ? sharedHero(entry) : null, locale, {
+      look,
+      skin: worn ? sharedBuildSkin(skin) : null,
+    })
   }
 
   /** What the picture tells of the build's stats: nothing for a build of no hero, null when they could not be read. */
