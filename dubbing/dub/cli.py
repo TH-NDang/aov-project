@@ -10,6 +10,7 @@ import webbrowser
 from pathlib import Path
 
 from .config import LANGUAGES, DubError, home, password, read_env_files, tool
+from .voice import ENGINES
 
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 WEB = Path(__file__).parent / "web"
@@ -20,7 +21,10 @@ def main() -> None:
     ask.add_argument("video", nargs="?", type=Path, help="dub this file right here instead of opening the screen")
     ask.add_argument("--to", nargs="+", choices=list(LANGUAGES), default=["en"], help="languages to dub into")
     ask.add_argument(
-        "--voice", choices=["clone", "light"], default="clone", help="follow the narrator, or a small voice"
+        "--voice",
+        choices=list(ENGINES),
+        default="clone",
+        help="follow the narrator, follow them roughly with a small voice (English only), or a voice of its own",
     )
     ask.add_argument("--consent", action="store_true", help="the narrator agreed to a voice that follows theirs")
     ask.add_argument("--host", default="127.0.0.1")
@@ -32,7 +36,7 @@ def main() -> None:
         for name in ("ffmpeg", "ffprobe"):
             tool(name)
         if asked.video:
-            if asked.voice == "clone" and not asked.consent:
+            if ENGINES[asked.voice].follows and not asked.consent:
                 sys.exit(
                     "Add --consent once the narrator has agreed to a voice that follows theirs, or use --voice light."
                 )

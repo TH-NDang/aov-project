@@ -11,6 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from .config import DubError, projects_dir
+from .voice import ENGINES
 
 ID = re.compile(r"[0-9a-f]{12}")
 
@@ -154,6 +155,8 @@ def apply_news(project: dict, news: dict) -> None:
         case "lines":
             found = [{"id": uuid.uuid4().hex[:8], "heard": news["heard"], **line} for line in news["lines"]]
             project["lines"] = tidy_lines(found, project["duration"])
+            project["dubs"] = {}  # they belonged to the lines before
+            outdate(project)
         case "translated":
             dubs = project["dubs"].setdefault(news["lang"], {})
             lines = {line["id"]: line for line in project["lines"]}
@@ -198,7 +201,7 @@ def apply_edit(project: dict, edit: dict) -> None:
         case "project":
             if given.get("consent") and not project["consent"]:
                 project["consent"] = time.time()
-            if given.get("engine") == "clone" and not project["consent"]:
+            if "engine" in given and ENGINES[edit["engine"]].follows and not project["consent"]:
                 raise DubError("NO_CONSENT", "the person who speaks has to agree to a voice that follows theirs")
             project.update({key: given[key] for key in ("name", "bed", "targets", "engine") if key in given})
             if "bed" in given:

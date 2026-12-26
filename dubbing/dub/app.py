@@ -14,7 +14,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from . import claude, models, sample, voice, work
+from . import claude, models, names, sample, voice, work
 from .config import DubError, keep_key, password, translate_model, voice_url
 from .jobs import Job, Jobs
 from .store import Store, apply_edit
@@ -25,7 +25,7 @@ STATUS = {"NOT_FOUND": 404, "BAD_EDIT": 422, "NO_KEY": 409}
 THIS_MACHINE = ("127.0.0.1", "localhost", "::1")
 
 Language = Literal["en", "th", "id", "zh"]
-EngineName = Literal["clone", "light"]
+EngineName = Literal["clone", "near", "light"]
 Mood = Literal["clear", "excited", "surprised", "playful", "calm", "warm"]
 LineId = Annotated[str, Field(pattern=r"^[0-9a-f]{8}$")]
 
@@ -36,6 +36,7 @@ class LineEdit(BaseModel):
     end: float = Field(ge=0)
     text: str = Field(max_length=2000)
     heard: bool = False
+    unsure: list[Annotated[str, Field(max_length=200)]] = Field([], max_length=50)
 
 
 class LinesEdit(BaseModel):
@@ -86,6 +87,10 @@ class KeyAsk(BaseModel):
     key: str = Field(min_length=8, max_length=400, pattern=r"^[\x21-\x7e]+$")
 
 
+class NamesAsk(BaseModel):
+    text: str = Field(max_length=20_000)
+
+
 class VoiceAsk(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
     lang: Language
@@ -103,8 +108,9 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
         app.state.store = Store()
         app.state.store.empty_bin()
         app.state.jobs = Jobs(app.state.store, worker)
-        # The first look for a sign-in loads a big library; the first page should not wait for it.
-        threading.Thread(target=claude.ready, daemon=True).start()
+        # The first look at each of these loads a big library; the first page should not wait for them.
+        for look in (claude.ready, lambda: voice.blocked("clone")):
+            threading.Thread(target=look, daemon=True).start()
         yield
         app.state.jobs.close()
 
@@ -149,6 +155,7 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
                 "ready": not need,
                 "download": sum(models.MODELS[model].size for model in need),
                 "elsewhere": name == "clone" and bool(voice_url()),
+                "blocked": voice.blocked(name),
             }
 
         return {
@@ -166,6 +173,16 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
         claude.check_key(ask.key)
         keep_key(ask.key)
         return {"ok": True}
+
+    @app.get("/api/names")
+    def read_names() -> dict:
+        return {"text": names.own_text()}
+
+    @app.put("/api/names")
+    def write_names(ask: NamesAsk) -> dict:
+        """Names of this channel, which are listened for and spelled this way in every video from now on."""
+        names.keep_own(ask.text)
+        return {"text": names.own_text()}
 
     @app.post("/api/setup")
     def setup(ask: SetupAsk) -> dict:
@@ -188,7 +205,7 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
         file = Path(name)
         if file.suffix.lower() not in VIDEO_ENDINGS:
             raise DubError("NOT_A_VIDEO", "not a kind of video known here")
-        if engine == "clone" and not consent:
+        if voice.ENGINES[engine].follows and not consent:
             raise DubError("NO_CONSENT", "the person who speaks has to agree to a voice that follows theirs")
         source, languages = f"source{file.suffix.lower()}", list(dict.fromkeys(targets))
         project = store().create(file.stem, source, languages, engine, consent)

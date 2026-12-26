@@ -20,12 +20,16 @@ def separate(sound, voice_file, bed, progress):
 def words(_voice, progress):
     if "FAKE_DEAF" in os.environ:
         raise RuntimeError("cannot hear")
+    if "FAKE_BLOCKED" in os.environ:
+        error = OSError("An Application Control policy has blocked this file")
+        error.winerror = 4551
+        raise error
     progress(1, 1)
     said = [(0.5, 2.0, "câu thứ nhất"), (2.5, 4.0, "câu thứ hai"), (4.5, 5.5, "câu thứ ba")]
     return [[(text, start, end)] for start, end, text in said]
 
 
-def translated(asked, language, wanted, done):
+def translated(asked, language, wanted, done, before):
     answers = [
         {
             "id": line["id"],

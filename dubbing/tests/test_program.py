@@ -57,6 +57,12 @@ def test_the_finished_files(client, dubbed, tmp_path):
     assert edited["exports"]["th"]["old"] is True
 
 
+def test_words_to_listen_to_again(client, dubbed):
+    lines = [{**line, "unsure": ["nhất"]} if at == 0 else line for at, line in enumerate(dubbed["lines"])]
+    edited = client.patch(f"/api/projects/{dubbed['id']}", json={"edits": [{"kind": "lines", "lines": lines}]}).json()
+    assert [line["unsure"] for line in edited["lines"]] == [["nhất"], [], []]
+
+
 def test_edits_and_one_more_take(client, dubbed):
     line = dubbed["lines"][0]["id"]
     before = of(dubbed, "en", 0)
@@ -136,6 +142,32 @@ def test_trying_again_goes_on_from_the_step_that_failed(client, video, tmp_path,
     assert (tmp_path / "home" / "projects" / made / "splits").read_text() == "x"
 
 
+def test_a_library_windows_does_not_let_run(client, video, monkeypatch):
+    monkeypatch.setenv("FAKE_BLOCKED", "1")
+    asked = {"name": video.name, "targets": "en", "engine": "light"}
+    made = client.post("/api/projects", params=asked, content=video.read_bytes()).json()["id"]
+    settle(client, made)
+    assert client.get(f"/api/projects/{made}/pulse").json()["jobs"][0]["code"] == "BLOCKED"
+
+
+def test_writing_down_anew(client, dubbed, tmp_path):
+    before = {line["id"] for line in dubbed["lines"]}
+    heard = tmp_path / "home" / "projects" / dubbed["id"] / "words.json"
+    heard.write_text('[[["cũ", 0.5, 1.0]]]', encoding="utf-8")
+    client.post(f"/api/projects/{dubbed['id']}/jobs", json={"kind": "prepare", "again": True})
+    anew = settle(client, dubbed["id"])
+    assert [line["text"] for line in anew["lines"]] == [line["text"] for line in dubbed["lines"]]
+    after = {line["id"] for line in anew["lines"]}
+    assert not before & after
+    assert set(anew["dubs"]["en"]) == set(anew["dubs"]["th"]) == after
+
+
+def test_names_are_kept(client, tmp_path):
+    assert client.get("/api/names").json() == {"text": ""}
+    assert client.put("/api/names", json={"text": "FPT: em p\n"}).json() == {"text": "FPT: em p\n"}
+    assert (tmp_path / "home" / "names.txt").read_text(encoding="utf-8") == "FPT: em p\n"
+
+
 def test_a_key_is_checked_and_kept_but_never_shown(client, tmp_path, monkeypatch):
     def check(key):
         if key != "sk-ant-right":
@@ -175,7 +207,8 @@ def test_the_voice_of_a_video_can_change(client, video):
     made = client.post("/api/projects", params=asked, content=video.read_bytes()).json()
     address, line = f"/api/projects/{made['id']}", settle(client, made["id"])["lines"][0]["id"]
     clone = {"kind": "project", "engine": "clone"}
-    assert client.patch(address, json={"edits": [clone]}).json()["code"] == "NO_CONSENT"
+    for engine in ("near", "clone"):
+        assert client.patch(address, json={"edits": [{**clone, "engine": engine}]}).json()["code"] == "NO_CONSENT"
     assert client.patch(address, json={"edits": [{**clone, "consent": True}]}).json()["engine"] == "clone"
     client.post(f"{address}/jobs", json={"kind": "speak", "lang": "en", "lines": [line]})
     takes = of(settle(client, made["id"]), "en", 0)["takes"]

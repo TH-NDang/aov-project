@@ -74,8 +74,12 @@ class Work:
             whole.unlink()
         once(folder / "bed.m4a", lambda file: media.bed_copy(bed, file))
         self.emit("change", op="outline", peaks=media.peaks(media.samples(said), 16_000))
-        heard = once(
-            folder / "words.json",
+        # Asked to write it down anew: the names it listens for may have changed since.
+        heard = folder / "words.json"
+        if task["again"]:
+            heard.unlink(missing_ok=True)
+        once(
+            heard,
             lambda file: file.write_text(json.dumps(listen.words(said, self._step("listen"))), encoding="utf-8"),
         )
         self.emit("change", op="lines", **self._script(json.loads(heard.read_text(encoding="utf-8"))))
@@ -98,7 +102,9 @@ class Work:
             self.emit("change", op="translated", lang=task["lang"], lines=answers)
             progress(count, total)
 
-        translate.translate(task["project"]["lines"], task["lang"], set(task["lines"]), done)
+        project, lang = task["project"], task["lang"]
+        before = {line: dub.get("text", "") for line, dub in project["dubs"].get(lang, {}).items()}
+        translate.translate(project["lines"], lang, set(task["lines"]), done, before)
 
     def speak(self, task: dict) -> None:
         """Says each line in the time it has: another try, then the shorter of its texts, then a little faster."""
@@ -120,7 +126,7 @@ class Work:
                 # Always told, unlike other steps: the screen marks the line that is being made.
                 self.emit("progress", stage="speak", done=count, total=len(wanted), line=line["id"])
                 original = None
-                if engine == "clone":
+                if voice.ENGINES[engine].follows:
                     original = Path(aside) / f"{line['id']}.wav"
                     listen.reference(folder / "voice.wav", line["start"], line["end"], original)
                 room = fit.slot(lines, index, project["duration"])

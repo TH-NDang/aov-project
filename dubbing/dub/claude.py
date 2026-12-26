@@ -47,7 +47,8 @@ def ask(rules: str, question: str, shape: type[Shape]) -> Shape:
         reply = anthropic.Anthropic().beta.messages.parse(
             model=translate_model(),
             max_tokens=16_000,
-            system=rules,
+            # The rules carry every name of the game; a video asks them several times, and pays for them once.
+            system=[{"type": "text", "text": rules, "cache_control": {"type": "ephemeral"}}],
             messages=[{"role": "user", "content": question}],
             output_format=shape,
             # A request the model declines is answered by another one instead of stopping the work.

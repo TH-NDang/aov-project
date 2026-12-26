@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import struct
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -8,7 +9,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from dub import claude, config, fit, listen, models, split, translate
+from dub import claude, config, fit, listen, models, names, split, translate
 from dub.config import DubError
 from dub.models import Model
 from dub.work import srt
@@ -182,6 +183,7 @@ def test_a_profile_nobody_signed_in_to_is_not_a_sign_in(tmp_path, monkeypatch):
 
 def test_translation_asks_and_reads(claude_says):
     lines = [{"id": f"{i:08x}", "start": i, "end": i + 0.9, "text": f"câu {i}"} for i in range(40)]
+    lines[5]["text"] = "Vân ca lên giày kiên cường"
     words = {"text": "text", "short": "short", "mood": "odd"}
     asked = claude_says(
         lambda question: {
@@ -191,11 +193,15 @@ def test_translation_asks_and_reads(claude_says):
         }
     )
     got = []
-    translate.translate(lines, "th", {line["id"] for line in lines[2:]}, lambda some, done, total: got.extend(some))
+    wanted, before = {line["id"] for line in lines[2:]}, {lines[0]["id"]: "sentence 0"}
+    translate.translate(lines, "th", wanted, lambda some, done, total: got.extend(some), before)
     assert len(asked) == 2
     assert asked[0]["model"] == "claude-opus-5-6"
-    assert "Thai" in asked[0]["system"]
-    assert json.loads(asked[0]["messages"][0]["content"])["said_before"] == "câu 0 câu 1"
+    assert "Thai" in asked[0]["system"][0]["text"]
+    first, second = (json.loads(one["messages"][0]["content"]) for one in asked)
+    assert (first["said_before"], first["translated_before"]) == ("câu 0 câu 1", "sentence 0")
+    assert first["names"] == {"Vân ca": "Zanis", "Giày kiên cường": "Gilded Greaves"}
+    assert second["translated_before"] == " ".join(["text"] * 6)
     assert [line["id"] for line in got] == [line["id"] for line in lines[2:]]
     assert {line["mood"] for line in got} == {"clear"}
 
@@ -207,19 +213,50 @@ def test_sentences_out_of_words(claude_says):
     asked = claude_says(
         lambda _: {
             "lines": [
-                {"first": 0, "last": 2, "vietnamese": "Anh em ơi!"},
-                {"first": 4, "last": 6, "vietnamese": "Đầu tiên là giáp."},
+                {"first": 0, "last": 2, "vietnamese": "Anh em ơi!", "unsure": []},
+                {"first": 4, "last": 6, "vietnamese": "Đầu tiên là giáp.", "unsure": ["giáp", "not there"]},
             ]
         }
     )
     lines = translate.sentences(words, lambda *_: None)
     assert "2:ơi (1.1s) 3:đầu" in asked[0]["messages"][0]["content"]
+    assert "Nakroth" in asked[0]["system"][0]["text"]
+    assert [line.get("unsure") for line in lines] == [[], ["giáp"], None]
     assert [line["text"] for line in lines] == ["Anh em ơi!", "Đầu tiên là giáp.", "tiếp theo"]
     assert [(line["start"], line["end"]) for line in lines] == [
         (words[0][1], words[2][2]),
         (words[3][1], words[6][2]),
         (words[7][1], words[8][2]),
     ]
+
+
+def test_names_a_person_added_come_first(tmp_path, monkeypatch):
+    monkeypatch.setenv("DUB_HOME", str(tmp_path))
+    names.keep_own("FPT: em p, ép pê\n\nTiên Di\n")
+    assert names.sheet().splitlines()[0] == "Names of this channel: FPT (heard as em p, ép pê); Tiên Di"
+    assert names.listened_for()[:3] == ["FPT", "F P T", "TIÊN DI"]
+    assert names.abroad("Tiên Di cầm Lữ Bố của FPT", "zh") == {"FPT": "FPT", "Tiên Di": "Tiên Di", "Lữ Bố": "呂布"}
+    names.keep_own("")
+    assert names.sheet().startswith("Heroes: ")
+
+
+def test_every_name_of_the_game_is_whole():
+    known = names.of_the_game()
+    assert {name.kind for name in known} == set(names.KINDS) - {"own"}
+    assert len({(name.kind, name.vi) for name in known}) == len(known)
+    assert all(called.strip() == called and called for name in known for called in name.called)
+    assert not {"SGP", "NAKROTH", "GIÀY KIÊN CƯỜNG"} - set(names.listened_for())
+
+
+def test_word_pieces_out_of_a_model_file():
+    def piece(text: str, score: float) -> bytes:
+        inside = b"\x0a" + bytes([len(text.encode())]) + text.encode() + b"\x15" + struct.pack("<f", score)
+        return b"\x0a" + bytes([len(inside)]) + inside
+
+    long = "▁" + "A" * 130  # its size takes two bytes
+    inside = b"\x0a\x85\x01" + long.encode() + b"\x15" + struct.pack("<f", -2.0) + b"\x18\x01"
+    model = piece("<blk>", 0) + piece("▁HAI", -4.5) + b"\x0a\x8f\x01" + inside + b"\x12\x03abc"
+    assert listen.word_pieces(model) == [("<blk>", 0), ("▁HAI", -4.5), (long, -2.0)]
 
 
 @pytest.mark.parametrize(("status", "code"), [(401, "NO_KEY"), (400, "TRANSLATE_FAILED")])

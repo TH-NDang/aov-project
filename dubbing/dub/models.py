@@ -49,6 +49,12 @@ MODELS = {
         "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427",
         "sherpa-onnx-supertonic-3-tts-int8-2026-05-11",
     ),
+    "voice-near": Model(
+        f"{SHERPA}/tts-models/sherpa-onnx-pocket-tts-int8-2026-01-26.tar.bz2",
+        98_337_865,
+        "f4da7c7bd465f7b91e89191487fe90504396a51d6f0bcf94d0787633e2657293",
+        "sherpa-onnx-pocket-tts-int8-2026-01-26",
+    ),
     "voice-clone": Model(
         "https://huggingface.co/cstr/voxcpm2-GGUF/resolve/fb5f9e6c592f86638e474b7076ac684e0491d854/voxcpm2-q8_0.gguf",
         2_827_049_792,
