@@ -6,8 +6,8 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { warehouseName, warehouseText } from "../../../lib/warehouse-types"
 import type { WarehouseItem } from "../use-item-catalog"
 import { WarehouseArtwork } from "../warehouse-artwork"
+import { Fold, FoldHead, useFolds } from "./build-fold"
 import { BuildRichText } from "./build-rich-text"
-import { Fold } from "./build-stats"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-actives.css"
 
@@ -33,17 +33,21 @@ export function BuildActives({ items, catalog }: { items: readonly (string | nul
   // An item held in several slots still has one button in the game.
   const actives = [...new Set(items)].flatMap((code) => {
     const entry = code ? catalog.item.get(code) : undefined
-    return entry ? activesOf(entry, locale).map((active) => ({ ...active, entry })) : []
+    return entry ? activesOf(entry, locale).map((active, at) => ({ ...active, entry, key: `${entry.id}|${at}` })) : []
   })
+  const folds = useFolds(actives.map((active) => active.key))
   if (!actives.length) return null
   const title = text("Trang bị kích hoạt", "Active items")
   return (
     <section className="wiki-build-actives" aria-label={title}>
-      <h2>{title}</h2>
+      <h2>
+        <FoldHead title={title} folds={folds} />
+      </h2>
       <ul>
-        {actives.map(({ entry, name, seconds, text: effect }, at) => (
-          <li key={`${entry.id}|${at}`}>
+        {actives.map(({ entry, key, name, seconds, text: effect }) => (
+          <li key={key}>
             <Fold
+              {...folds.line(key)}
               icon={<WarehouseArtwork entry={entry} kind="items" />}
               name={<strong>{warehouseName(entry, locale)}</strong>}
               end={
