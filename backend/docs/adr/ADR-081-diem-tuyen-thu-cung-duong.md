@@ -51,11 +51,13 @@ phút vì ván dài làm tổng sát thương phình ra.
 
 ## So với đội hình tiêu biểu của ban tổ chức
 
-Trang Facebook của giải đăng "Best line-up" của AIC 2026, mỗi người một điểm ghi là "MVP" và số lần POM. LiTing có 2 POM, mà ANK chỉ
-có 2 trận đấu loại, nên bảng ấy tính vòng đấu loại tới hết 20/12/2026. Bảng cuối ván trên sóng của AIC không chiếu điểm này nên
-Stream không tính lại được. Với cùng 45 ván, người đứng đầu đường theo điểm của Stream trùng 2 trong 5 người (đường Caesar, đi
-rừng); ba người còn lại đứng thứ 2 (hỗ trợ), thứ 3 (đường Rồng) và thứ 4 (đường giữa) trong 7 đến 8 người.
-Tính cả giải thì cả năm người đều đứng thứ nhất hoặc thứ hai của đường.
+Trang Facebook của giải đăng "Best line-up" của AIC 2026, mỗi người một điểm ghi là "MVP" và số lần POM. LiTing có 2 POM, mà
+ANK chỉ có 2 trận đấu loại, nên bảng ấy tính vòng đấu loại tới hết 20/12/2026. Nhiều khả năng đó là trung bình "MVP POINT"
+của mọi ván: Sindhu có 7,49 dù không được MVP ván nào, và điểm của cả ba người FPL trong bảng khớp khi chia cho 9 ván họ đã
+đánh. Sóng của AIC chỉ chiếu điểm này trên thẻ của người được MVP, còn bảng cuối ván thì không, nên Stream không tính lại
+được. Với cùng 45 ván, người đứng đầu đường theo điểm của Stream trùng 2 trong 5 người (đường Caesar, đi rừng); ba người còn
+lại đứng thứ 2 (hỗ trợ), thứ 3 (đường Rồng) và thứ 4 (đường giữa) trong 7 đến 8 người. Tính cả giải thì cả năm người đều đứng
+thứ nhất hoặc thứ hai của đường.
 
 ## Hệ quả
 
