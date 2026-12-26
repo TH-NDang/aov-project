@@ -47,7 +47,7 @@ export function LiveMark({ viewers, large = false }: { viewers: number | null; l
 }
 
 /**
- * A broadcast that is on: its picture under the mark, then what it is and whose, with the flag of its region. On a
+ * A broadcast that is on: its picture under the mark, then whose it is, with the flag of its region, and what. On a
  * phone one that is a `line` of a list has its picture at the left, so that several fit on the screen.
  */
 export function LiveCard({ video, line = false }: { video: LiveVideo; line?: boolean }) {
@@ -80,16 +80,17 @@ export function EndedCard({ video }: { video: FeedVideo }) {
   )
 }
 
+/** The title comes last, as it takes one line or two: the channels of cards side by side stand on one height. */
 function LiveWords({ video }: { video: Pick<FeedVideo, "title" | "channel"> }) {
   const { name, avatarUrl } = video.channel
   return (
     <span className="lc-words">
-      <strong className="lc-title">{liveTitle(video)}</strong>
       <span className="lc-by">
         <StreamImage src={avatarUrl} name={name} className="lc-avatar" />
         <span>{name}</span>
         <RegionMark code={regionOf(video)} size={14} />
       </span>
+      <strong className="lc-title">{liveTitle(video)}</strong>
     </span>
   )
 }

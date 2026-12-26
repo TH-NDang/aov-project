@@ -8,7 +8,7 @@
 .fs-ghost {
   display: block;
   aspect-ratio: 16 / 9;
-  margin-bottom: 62px;
+  margin-bottom: 94px;
   border-radius: var(--hub-radius-sm);
 }
 @media (max-width: 899.98px) {

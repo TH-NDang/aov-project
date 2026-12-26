@@ -7,7 +7,11 @@ import { useVideoFacts, VideoCorner, VideoPicture } from "./channel-video-card"
 import { VideoBy } from "./video-by"
 import "./video-card.css"
 
-/** A video as a card: its picture, its title and its facts; `by` names the channel where the list has several. */
+/**
+ * A video as a card: its picture, when it came out and how often it was watched, then its title; `by` names the channel
+ * over those facts where the list has several. The title comes last, as it takes one line or two: cards side by side
+ * have everything else on one height.
+ */
 export function VideoCard({ video, by = false }: { video: FeedVideo; by?: boolean }) {
   const facts = useVideoFacts(video, "narrow")
   const to = videoPath(video)
@@ -17,11 +21,11 @@ export function VideoCard({ video, by = false }: { video: FeedVideo; by?: boolea
         <VideoPicture videoId={video.id} sharp />
         <VideoCorner video={video} />
       </Link>
+      {by && <VideoBy video={video} small />}
+      <MetaFacts className="vc-facts" facts={facts} oneLine />
       <h3 className="vc-title">
         <Link to={to}>{feedVideoTitle(video)}</Link>
       </h3>
-      {by && <VideoBy video={video} small />}
-      <MetaFacts className="vc-facts" facts={facts} oneLine />
     </article>
   )
 }

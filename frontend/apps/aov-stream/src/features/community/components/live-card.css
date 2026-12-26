@@ -1,4 +1,4 @@
-/* A broadcast that is on: a wide picture under its mark, then its title and channel. */
+/* A broadcast that is on: a wide picture under its mark, then its channel and title. */
 .lc {
   display: grid;
   min-width: 0;
