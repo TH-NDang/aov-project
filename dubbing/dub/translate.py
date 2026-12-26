@@ -66,7 +66,11 @@ WRITTEN_VI = """\
 HEARD_ABROAD = """\
 It knows the language well and the game badly: names of heroes, items, teams and players come out as plain words, or as
 other names that sound alike. Its punctuation is a guess. Read the whole text first: what is said once clearly tells
-what the same sounds are elsewhere."""
+what the same sounds are elsewhere, and a hero the lines around are about is likelier than one nobody else mentions.
+A mistake keeps the sound: in Chinese the characters are others and are read nearly the same ("互加" is 護甲). Where a
+word makes no sense in a video about this game, say it aloud and look for a word or a name of the list that sounds so.
+Over laughter, music and shouting it may write a sentence that nobody said, often in another language: all of that line
+is unsure."""
 
 HEARD_UNSPACED = """
 Words are written without spaces in this language, so a number stands before every few letters, and may stand in the
@@ -91,7 +95,8 @@ For every line give:
   change no other word.
 - text: the translation into {language}, as a lively creator of that country would say it out loud. It has to be said in
   the seconds given, so keep it about as long as the original when spoken. {manner}
-- short: the same meaning in clearly fewer words, for when text turns out too long.
+- short: the same meaning in clearly fewer words, for when text turns out too long. What a number counts stays clear in
+  both: losing 70 health is not having 70 left.
 - mood: how the line is said, one of {moods}.
 
 `names` has what the game calls the heroes, items and words of these lines in that country. Use them where a line means
@@ -107,7 +112,7 @@ MANNER = "Write numbers the way they are spoken."
 MANNER_VI = """\
 Speak as Vietnamese players do among themselves: "mình" and "anh em", the English words they use themselves (combat,
   gank, carry, buff, "dame" for damage), and no sentence that sounds translated. Write numbers and short names as in
-  subtitles: "40%", "4.500 vàng", "1,5 giây", "thắng 3-0", "chiêu 2", "AIC 2026"."""
+  subtitles: "40%", "4.500 vàng", "1,5 giây", "thắng 3-0", "chiêu 2", "chiêu cuối", "AIC 2026"."""
 
 
 class Sentence(BaseModel):
