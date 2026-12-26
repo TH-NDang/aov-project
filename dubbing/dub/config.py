@@ -6,6 +6,7 @@ from pathlib import Path
 
 LANGUAGES = {"en": "English", "th": "Thai", "id": "Indonesian", "zh": "Traditional Chinese (Taiwan)"}
 SAMPLE_RATE = 48_000
+KEY = "ANTHROPIC_API_KEY"
 
 
 class DubError(Exception):
@@ -26,6 +27,16 @@ def read_env_files() -> None:
             name, equals, value = line.partition("=")
             if equals and not name.lstrip().startswith("#"):
                 os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
+
+
+def keep_key(key: str) -> None:
+    """Writes the Claude key into the `.env` of the program's home, in the place of the one before it."""
+    file = home() / ".env"
+    lines = file.read_text(encoding="utf-8-sig").splitlines() if file.is_file() else []
+    kept = [line for line in lines if line.partition("=")[0].strip() != KEY]
+    file.touch(mode=0o600)
+    file.write_text("\n".join([*kept, f"{KEY}={key}", ""]), encoding="utf-8")
+    os.environ[KEY] = key
 
 
 def home() -> Path:

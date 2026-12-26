@@ -12,10 +12,14 @@ from dub import claude, listen, models, translate, voice, worker
 def separate(sound, voice_file, bed, progress):
     shutil.copyfile(sound, voice_file)
     shutil.copyfile(sound, bed)
+    with voice_file.with_name("splits").open("a") as splits:
+        splits.write("x")
     progress(1, 1)
 
 
 def words(_voice, progress):
+    if "FAKE_DEAF" in os.environ:
+        raise RuntimeError("cannot hear")
     progress(1, 1)
     said = [(0.5, 2.0, "câu thứ nhất"), (2.5, 4.0, "câu thứ hai"), (4.5, 5.5, "câu thứ ba")]
     return [[(text, start, end)] for start, end, text in said]

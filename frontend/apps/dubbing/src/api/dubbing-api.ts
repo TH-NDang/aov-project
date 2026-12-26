@@ -22,6 +22,7 @@ export type JobAsk =
 export const dubApi = {
   signIn: (password: string) => call("POST", "/api/sign-in", { password }),
   state: () => call<ProgramState>("GET", "/api/state"),
+  putKey: (key: string) => call("PUT", "/api/key", { key }),
   setup: (engine: EngineId) => call<Job>("POST", "/api/setup", { engine }),
   projects: () => call<ProjectSummary[]>("GET", "/api/projects"),
   addSample: () => call<Project>("POST", "/api/sample"),

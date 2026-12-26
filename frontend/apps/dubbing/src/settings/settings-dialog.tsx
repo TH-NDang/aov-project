@@ -1,14 +1,16 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Check, Copy, Download } from "lucide-react"
+import { Check, Download } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@aov/ui/components/button"
+import { Input } from "@aov/ui/components/input"
 import { Progress } from "@aov/ui/components/progress"
 import { dubApi, dubKeys } from "@/api/dubbing-api"
+import { ApiError } from "@/lib/api"
 import { Panel } from "@/lib/panel"
 import { setTheme, useTheme, type Theme } from "@/lib/theme"
 import type { Engine, EngineId, Job } from "@/model/project"
-import { failure, modelName, size } from "@/model/words"
+import { failure, jobFailure, modelName, size } from "@/model/words"
 
 export const ENGINE_NAMES: Record<EngineId, [name: string, what: string]> = {
   clone: ["Giống người nói", "Theo giọng và cảm xúc của từng câu gốc. Đủ bốn thứ tiếng, chạy chậm."],
@@ -93,58 +95,97 @@ function EngineRow({ engine, job, onFetch, onStop }: RowProps) {
         </Button>
       )}
       {working && <Progress className="col-span-2 h-1" value={(100 * job.done) / (job.total || 1)} />}
-      {job?.state === "failed" && <p className="col-span-2 text-sm text-destructive">{failure(job.code)}</p>}
+      {job?.state === "failed" && <p className="col-span-2 text-sm text-destructive">{jobFailure(job)}</p>}
     </div>
   )
 }
 
-const COMMANDS = ["ant auth login", "ANTHROPIC_API_KEY=…"]
+/** Where a key is made. */
+const KEYS = "https://platform.claude.com/keys/api-keys"
 
 export function Translation() {
   const client = useQueryClient()
   const { data } = useQuery({ queryKey: dubKeys.state, queryFn: dubApi.state })
-  // Signing in happens in a terminal; coming back to this page looks again.
+  const [changing, setChanging] = useState(false)
+  const refresh = () => client.invalidateQueries({ queryKey: dubKeys.state })
+  const putKey = useMutation({
+    mutationFn: dubApi.putKey,
+    meta: { silent: true },
+    onSuccess: async () => {
+      await refresh()
+      setChanging(false)
+      toast("Đã lưu khóa")
+    },
+  })
+  // A key can be written down elsewhere too; coming back to this page looks again.
   useEffect(() => {
     const look = () => void client.invalidateQueries({ queryKey: dubKeys.state })
     window.addEventListener("focus", look)
     return () => window.removeEventListener("focus", look)
   }, [client])
   if (!data) return null
+  const { ready, model, here } = data.translate
   return (
-    <section className="grid gap-2">
-      <div className="flex items-center justify-between gap-4">
+    <section className="grid gap-3">
+      <div className="flex min-h-8 items-center justify-between gap-4">
         <h3 className="text-sm font-medium">Dịch bằng Claude</h3>
         <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          {data.translate.ready ? (
+          {ready ? (
             <>
-              <Check className="size-4" /> {modelName(data.translate.model)}
+              <Check className="size-4" /> {modelName(model)}
+              {here && !changing && (
+                <Button variant="ghost" size="sm" className="-mr-2" onClick={() => setChanging(true)}>
+                  Đổi khóa
+                </Button>
+              )}
             </>
           ) : (
-            "Chưa đăng nhập"
+            "Chưa có khóa"
           )}
         </span>
       </div>
-      {!data.translate.ready && (
-        <>
-          <p className="text-sm text-muted-foreground">
-            Chạy lệnh đầu trong cửa sổ lệnh, hoặc ghi dòng sau vào tệp .env cạnh chương trình rồi mở lại.
+      {!here && !ready && (
+        <p className="text-sm text-muted-foreground">Đặt ANTHROPIC_API_KEY ở máy chủ rồi mở lại chương trình.</p>
+      )}
+      {here && (changing || !ready) && (
+        <form
+          className="grid gap-2"
+          onSubmit={(event) => {
+            event.preventDefault()
+            putKey.mutate(String(new FormData(event.currentTarget).get("key")).trim())
+          }}
+        >
+          <div className="flex gap-2">
+            <Input
+              name="key"
+              type="password"
+              aria-label="Khóa Claude API"
+              placeholder="Dán khóa sk-ant-…"
+              autoComplete="off"
+              aria-invalid={putKey.isError}
+              aria-describedby="key-note"
+              minLength={8}
+              required
+            />
+            <Button type="submit" disabled={putKey.isPending}>
+              {putKey.isPending ? "Đang thử" : "Lưu"}
+            </Button>
+          </div>
+          <p id="key-note" role="status" className="text-sm text-muted-foreground">
+            {putKey.isError ? (
+              <span className="text-destructive">
+                {failure(putKey.error instanceof ApiError ? putKey.error.code : "")}
+              </span>
+            ) : (
+              <>
+                Khóa chỉ nằm trên máy này.{" "}
+                <a className="underline underline-offset-4" href={KEYS} target="_blank" rel="noreferrer">
+                  Tạo khóa
+                </a>
+              </>
+            )}
           </p>
-          {COMMANDS.map((command) => (
-            <div key={command} className="flex items-center justify-between rounded-md bg-muted py-1 pr-1 pl-3">
-              <code className="text-sm">{command}</code>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`Chép ${command}`}
-                onClick={() =>
-                  void navigator.clipboard.writeText(command.replace("…", "")).then(() => toast("Đã chép"))
-                }
-              >
-                <Copy />
-              </Button>
-            </div>
-          ))}
-        </>
+        </form>
       )}
     </section>
   )

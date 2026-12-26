@@ -1,6 +1,7 @@
 """The queue: one job at a time, in a process that is started when there is work and let go when there is none."""
 
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -11,7 +12,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from . import claude
-from .config import DubError
+from .config import KEY, DubError, home
 from .store import Store, apply_news
 
 IDLE = 60
@@ -64,6 +65,7 @@ class Jobs:
         self._recent: deque[Job] = deque(maxlen=60)
         self._running: Job | None = None
         self._process: subprocess.Popen | None = None
+        self._key: str | None = None
         self._wake = threading.Condition()
         self._closed = False
         threading.Thread(target=self._loop, name="dub-jobs", daemon=True).start()
@@ -192,15 +194,23 @@ class Jobs:
             elif event == "change" and job.state == "running":
                 self.store.change(job.project, lambda project, news=news: apply_news(project, news))
             elif event == "failed":
+                note_failure(job, news)
                 raise DubError(news["code"], news["detail"])
             elif event == "done":
                 return
         # It ended without an answer: stopped by a person, or by the system when memory ran out.
+        code = process.wait()
         self._let_go()
+        if job.state == "running":
+            note_failure(job, {"code": "NO_MEMORY", "detail": f"the working process ended with {code & 0xFFFFFFFF:#x}"})
         raise DubError("NO_MEMORY", "the working process was ended by the system")
 
     def _start(self) -> subprocess.Popen:
+        key = os.environ.get(KEY)
+        if key != self._key:  # the process knows only the key it was started with
+            self._let_go()
         if not self._process or self._process.poll() is not None:
+            self._key = key
             self._process = subprocess.Popen(
                 self._command,
                 stdin=subprocess.PIPE,
@@ -214,3 +224,10 @@ class Jobs:
             self._process.kill()
             self._process.wait()
             self._process = None
+
+
+def note_failure(job: Job, news: dict) -> None:
+    """Kept in a file, so that what went wrong can still be read after the window is closed."""
+    with (home() / "errors.log").open("a", encoding="utf-8") as log:
+        log.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {job.kind}/{job.stage} {job.project} {news['code']}\n")
+        log.write(f"{news.get('trace') or news['detail']}\n\n")

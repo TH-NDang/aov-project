@@ -53,6 +53,10 @@ export function leftToDo(project: Project, lang: Lang, jobs: Job[]) {
   return { translate, speak }
 }
 
+/** Lines cut at the pauses, without Claude, that nobody has worked on: with Claude there they are better cut anew. */
+export const isRough = (project: Project) =>
+  project.lines.length > 0 && project.lines.every((line) => line.heard) && Object.keys(project.dubs).length === 0
+
 export function voicedCount(project: Project, lang: Lang) {
   return project.lines.filter((line) => takeOf(dubOf(project, lang, line.id))).length
 }

@@ -1,5 +1,6 @@
 """The slow work, one job at a time. Runs in a process of its own, so it can be stopped at once and frees its memory."""
 
+import json
 import shutil
 import sys
 import tempfile
@@ -46,14 +47,15 @@ class Work:
         self._have(voice.models_for(task["engine"]))
 
     def prepare(self, task: dict) -> None:
-        """Opens the video, takes the voice out of its sound and writes down what is said."""
+        """Opens the video, takes the voice out of its sound and writes down what is said. A step whose file is there
+        from an earlier try is not done again."""
         folder = Path(task["folder"])
         source = folder / task["project"]["source"]
         self._step("open")
         info = media.probe(source)
         if not info["playable"]:
-            media.playable_copy(source, folder / "play.mp4")
-        media.poster(source, min(info["duration"] * 0.2, 20), folder / "poster.jpg")
+            once(folder / "play.mp4", lambda file: media.playable_copy(source, file))
+        once(folder / "poster.jpg", lambda file: media.poster(source, min(info["duration"] * 0.2, 20), file))
         self.emit(
             "change",
             op="media",
@@ -64,17 +66,22 @@ class Work:
         )
 
         self._have(["separate", "speech", "words-vi"])
-        whole = folder / "whole.wav"
-        media.run("-i", source, "-map", "0:a:0", "-ac", 2, "-ar", SAMPLE_RATE, whole)
-        listen.separate(whole, folder / "voice.wav", folder / "bed.wav", self._step("separate"))
-        whole.unlink()
-        media.bed_copy(folder)
-        self.emit("change", op="outline", peaks=media.peaks(media.samples(folder / "voice.wav"), 16_000))
-        self.emit("change", op="lines", **self._script(folder / "voice.wav"))
+        said, bed, whole = folder / "voice.wav", folder / "bed.wav", folder / "whole.wav"
+        # The whole sound is there only while it is being split.
+        if whole.exists() or not (said.exists() and bed.exists()):
+            media.run("-i", source, "-map", "0:a:0", "-ac", 2, "-ar", listen.RATE, whole)
+            listen.separate(whole, said, bed, self._step("separate"))
+            whole.unlink()
+        once(folder / "bed.m4a", lambda file: media.bed_copy(bed, file))
+        self.emit("change", op="outline", peaks=media.peaks(media.samples(said), 16_000))
+        heard = once(
+            folder / "words.json",
+            lambda file: file.write_text(json.dumps(listen.words(said, self._step("listen"))), encoding="utf-8"),
+        )
+        self.emit("change", op="lines", **self._script(json.loads(heard.read_text(encoding="utf-8"))))
 
-    def _script(self, said: Path) -> dict:
+    def _script(self, found: list[list[translate.Word]]) -> dict:
         """The lines of the narrator: whole sentences when Claude can be asked, cut at the pauses otherwise."""
-        found = listen.words(said, self._step("listen"))
         if claude.ready():
             try:
                 words = [word for line in found for word in line]
@@ -195,15 +202,22 @@ class Work:
         sf.write(task["target"], sound, rate, subtype="PCM_16")
 
 
+def once(target: Path, make: Callable[[Path], object]) -> Path:
+    """A file made by an earlier try is used again. It gets its name when it is finished, so half a file never is."""
+    if not target.exists():
+        aside = target.with_name(f"part-{target.name}")
+        make(aside)
+        aside.replace(target)
+    return target
+
+
 def paced(folder: Path, take: str, pace: float) -> Path:
     """The file of a take at a pace; made once, since the screen and the finished file ask for the same one."""
     original = folder / "takes" / f"{take}.wav"
     if pace <= 1.001:
         return original
     quicker = folder / "takes" / f"{take}@{round(pace * 1000)}.wav"
-    if not quicker.exists():
-        media.faster(original, pace, quicker)
-    return quicker
+    return once(quicker, lambda file: media.faster(original, pace, file))
 
 
 def srt(said: list[tuple[float, float, str]]) -> str:

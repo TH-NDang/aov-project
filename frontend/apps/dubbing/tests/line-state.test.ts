@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { leftToDo, lineState, voicedCount } from "../src/model/line-state.ts"
+import { isRough, leftToDo, lineState, voicedCount } from "../src/model/line-state.ts"
 import type { Dub, Job } from "../src/model/project.ts"
 import { job, project, take } from "./fixtures/project.ts"
 
@@ -61,4 +61,14 @@ test("what is left is translated first, then said", () => {
 test("the lines with a voice are counted by language", () => {
   assert.equal(voicedCount(project(), "en"), 2)
   assert.equal(voicedCount(project(), "th"), 0)
+})
+
+test("lines are rough until Claude or a person has worked on one", () => {
+  const heard = project()
+  heard.lines = heard.lines.map((line) => ({ ...line, heard: true }))
+  assert.equal(isRough(heard), false)
+  assert.equal(isRough({ ...heard, dubs: {} }), true)
+  assert.equal(isRough({ ...heard, dubs: {}, lines: [] }), false)
+  const [first, ...rest] = heard.lines
+  assert.equal(isRough({ ...heard, dubs: {}, lines: [{ ...first!, heard: false }, ...rest] }), false)
 })

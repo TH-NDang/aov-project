@@ -32,6 +32,6 @@ def add(store: Store) -> dict:
         for part in ("-map", index, (target / sound.relative_to(FOLDER)).with_suffix(".wav"))
     ]
     media.run(*inputs, *outputs)
-    media.bed_copy(target)
+    media.bed_copy(target / "bed.wav", target / "bed.m4a")
     store.change(project, lambda p: p.update({key: value for key, value in kept.items() if key not in OWN}))
     return store.snapshot(project)

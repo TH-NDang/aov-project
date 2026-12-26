@@ -6,7 +6,8 @@ const FAILURES: Record<string, string> = {
   NOT_A_VIDEO: "Tệp này không phải video đọc được.",
   NO_SOUND: "Video này không có tiếng.",
   NO_SPEECH: "Không nghe thấy ai nói trong video.",
-  NO_KEY: "Chưa đăng nhập Claude nên chưa dịch được.",
+  NO_KEY: "Chưa có khóa Claude nên chưa dịch được.",
+  WRONG_KEY: "Khóa này không dùng được. Kiểm tra lại khóa.",
   NO_CONSENT: "Cần chủ giọng đồng ý trước khi làm giọng giống họ.",
   NO_VOICE: "Giọng có sẵn chưa nói được tiếng này. Đổi giọng trong Cài đặt.",
   NOTHING_SAID: "Chưa câu nào có giọng.",
@@ -33,6 +34,12 @@ const STAGES: Record<string, string> = {
   translate: "Đang dịch",
   speak: "Đang tạo giọng",
   export: "Đang xuất",
+}
+
+/** A failure nobody named is told as it came, with the step it came from, so it can be passed on. */
+export function jobFailure({ code, stage, detail }: Pick<Job, "code" | "stage" | "detail">) {
+  const step = STAGES[stage]?.replace("Đang ", "")
+  return FAILURES[code] || !step || !detail ? failure(code) : `Lỗi khi ${step}: ${detail}`
 }
 
 export const stage = (job: Job) => (job.state === "waiting" ? "Đang chờ" : (STAGES[job.stage] ?? "Đang chuẩn bị"))

@@ -81,10 +81,9 @@ def poster(source: Path, at: float, target: Path) -> None:
     run("-ss", at, "-i", source, "-frames:v", "1", "-vf", "scale=640:-2", "-q:v", "4", target)
 
 
-def bed_copy(folder: Path) -> None:
+def bed_copy(bed: Path, target: Path) -> None:
     """The background as the screen plays it, small enough to send."""
-    aac = ("-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart")
-    run("-i", folder / "bed.wav", *aac, folder / "bed.m4a")
+    run("-i", bed, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", target)
 
 
 def samples(path: Path, rate: int = 16_000, start: float = 0, seconds: float | None = None) -> np.ndarray:
@@ -141,9 +140,7 @@ def tidy_take(sound: np.ndarray, rate: int) -> np.ndarray:
 
 
 def faster(source: Path, rate: float, target: Path) -> None:
-    aside = target.with_suffix(".part.wav")
-    run("-i", source, "-af", f"atempo={rate:.3f}", aside)
-    aside.replace(target)
+    run("-i", source, "-af", f"atempo={rate:.3f}", target)
 
 
 def voice_track(parts: list[tuple[float, Path, float | None]], total: float, target: Path) -> None:
@@ -169,7 +166,7 @@ def mix(voice: Path, bed: Path, bed_volume: float, target: Path) -> None:
         "-i",
         bed,
         "-filter_complex",
-        f"[0:a]aformat=channel_layouts=stereo,asplit[v][k];[1:a]volume={bed_volume:.2f}[q];"
+        f"[0:a]aformat=channel_layouts=stereo,asplit[v][k];[1:a]aresample=48000,volume={bed_volume:.2f}[q];"
         "[q][k]sidechaincompress=threshold=0.02:ratio=2.5:attack=30:release=350[b];"
         "[b][v]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000",
         "-c:a",

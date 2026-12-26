@@ -17,7 +17,11 @@ async function answered<T>(response: Response): Promise<T> {
 // The program asks for this header on every change, so a page of another site cannot make one.
 const OURS = { "X-Dub": "screen" }
 
-export async function call<T>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T> {
+export async function call<T>(
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
+  path: string,
+  body?: unknown,
+): Promise<T> {
   let response: Response
   try {
     response = await fetch(path, {

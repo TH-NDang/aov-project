@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { clock, failure, modelName, readTime, size, timeLeft } from "../src/model/words.ts"
+import { clock, failure, jobFailure, modelName, readTime, size, timeLeft } from "../src/model/words.ts"
 
 test("a moment is written in minutes, with hours only once there are some", () => {
   assert.equal(clock(67.9), "1:07")
@@ -38,4 +38,9 @@ test("a model is called as people call it", () => {
 
 test("a failure nobody named still says what to do", () => {
   assert.equal(failure("SOMETHING"), "Có lỗi, chưa làm được. Thử lại.")
+  assert.equal(jobFailure({ code: "NO_SPEECH", stage: "listen", detail: "x" }), failure("NO_SPEECH"))
+  assert.equal(
+    jobFailure({ code: "FAILED", stage: "listen", detail: "RuntimeError: x" }),
+    "Lỗi khi ghi lời: RuntimeError: x",
+  )
 })

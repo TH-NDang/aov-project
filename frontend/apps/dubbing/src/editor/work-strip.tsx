@@ -5,9 +5,9 @@ import { Button } from "@aov/ui/components/button"
 import { dubApi, dubKeys } from "@/api/dubbing-api"
 import { Panel } from "@/lib/panel"
 import { IconButton } from "@/lib/tip"
-import { leftToDo } from "@/model/line-state"
+import { isRough, leftToDo } from "@/model/line-state"
 import type { Job } from "@/model/project"
-import { failure, stage, timeLeft } from "@/model/words"
+import { jobFailure, stage, timeLeft } from "@/model/words"
 import { Translation } from "@/settings/settings-dialog"
 import { useEditor } from "./use-editor"
 import "./work-strip.css"
@@ -35,6 +35,11 @@ export function WorkStrip() {
       setSignIn(true)
       return
     }
+    // What was heard is kept, so only the cutting is done again; translating and speaking follow by themselves.
+    if (left.translate.length > 0 && isRough(project)) {
+      ask({ kind: "prepare" })
+      return
+    }
     ask(...(left.translate.length > 0 ? [{ kind: "translate" as const, lang, lines: left.translate }] : []), {
       kind: "speak",
       lang,
@@ -48,7 +53,7 @@ export function WorkStrip() {
 
   const signInFirst = (
     <Panel
-      title="Cần đăng nhập Claude để dịch"
+      title="Cần khóa Claude để dịch"
       note="Bạn cũng có thể tự gõ bản dịch vào từng câu rồi tạo giọng."
       open={signIn}
       onClose={() => setSignIn(false)}
@@ -75,7 +80,7 @@ export function WorkStrip() {
   if (failed) {
     return (
       <div className="dub-strip" role="alert">
-        <span className="line-clamp-2 text-destructive">{failure(failed.code)}</span>
+        <span className="line-clamp-2 text-destructive">{jobFailure(failed)}</span>
         <span className="flex shrink-0 gap-1">
           <Button variant="outline" size="sm" onClick={() => retry(failed)}>
             Thử lại

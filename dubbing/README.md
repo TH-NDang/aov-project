@@ -20,14 +20,17 @@ Trình duyệt tự mở <http://127.0.0.1:8790>. Bấm **Mở video mẫu** đ�
 Windows bật Smart App Control chặn bản Python mà uv tự tải ("An Application Control policy has blocked this file"). Cài một bản có
 chữ ký rồi chạy lại: `winget install Python.Python.3.13`, xóa thư mục `.venv` nếu đã có.
 
-Dịch cần tài khoản Claude API. Đăng nhập một lần:
+Dịch cần khóa Claude API. Dán khóa vào **Cài đặt > Dịch bằng Claude**, chương trình thử khóa rồi ghi vào `~/.dub/.env` trên máy.
+Không dùng giao diện thì đăng nhập một lần:
 
 ```powershell
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
-hoặc ghi `ANTHROPIC_API_KEY=...` vào tệp `dubbing/.env` (git bỏ qua tệp này). Chưa đăng nhập thì vẫn lấy lời, tự gõ bản dịch và
-tạo giọng được.
+hoặc ghi `ANTHROPIC_API_KEY=...` vào tệp `~/.dub/.env`. Chưa có khóa thì vẫn lấy lời, tự gõ bản dịch và tạo giọng được.
+
+Bước nào hỏng hoặc bị dừng thì bấm **Thử lại**, chương trình chạy tiếp từ bước đó, không làm lại phần đã xong. Lỗi được ghi vào
+`~/.dub/errors.log`. Tách giọng là bước nặng nhất trước khi tạo giọng, cần khoảng 5 GB bộ nhớ.
 
 ### Không cần giao diện
 

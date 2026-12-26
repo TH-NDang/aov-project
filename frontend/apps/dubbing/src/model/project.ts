@@ -68,7 +68,8 @@ export type Engine = { id: EngineId; languages: Lang[]; ready: boolean; download
 
 export type ProgramState = {
   engines: Engine[]
-  translate: { ready: boolean; model: string }
+  /** `here`: this machine is where the program runs, so its key can be written down from the screen. */
+  translate: { ready: boolean; model: string; here: boolean }
   sample: boolean
   jobs: Job[]
 }

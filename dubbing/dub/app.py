@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from . import claude, models, sample, voice, work
-from .config import DubError, password, translate_model, voice_url
+from .config import DubError, keep_key, password, translate_model, voice_url
 from .jobs import Job, Jobs
 from .store import Store, apply_edit
 
@@ -79,6 +79,10 @@ class SetupAsk(BaseModel):
 
 class SignIn(BaseModel):
     password: str
+
+
+class KeyAsk(BaseModel):
+    key: str = Field(min_length=8, max_length=400, pattern=r"^[\x21-\x7e]+$")
 
 
 class VoiceAsk(BaseModel):
@@ -148,10 +152,19 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
 
         return {
             "engines": [engine(name) for name in voice.ENGINES],
-            "translate": {"ready": claude.ready(), "model": translate_model()},
+            "translate": {"ready": claude.ready(), "model": translate_model(), "here": local_only},
             "sample": sample.there(),
             "jobs": jobs().shown(""),
         }
+
+    @app.put("/api/key")
+    def put_key(ask: KeyAsk) -> dict:
+        """The key is written down on this machine and never sent back. A server gets its key when it is started."""
+        if not local_only:
+            raise DubError("NOT_HERE", "set ANTHROPIC_API_KEY where the program is started")
+        claude.check_key(ask.key)
+        keep_key(ask.key)
+        return {"ok": True}
 
     @app.post("/api/setup")
     def setup(ask: SetupAsk) -> dict:

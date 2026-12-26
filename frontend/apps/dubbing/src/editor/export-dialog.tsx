@@ -7,7 +7,7 @@ import { exportUrl } from "@/api/dubbing-api"
 import { Panel } from "@/lib/panel"
 import { voicedCount } from "@/model/line-state"
 import { shortName } from "@/model/project"
-import { failure, size } from "@/model/words"
+import { jobFailure, size } from "@/model/words"
 import { useEditor } from "./use-editor"
 
 const FILES = [
@@ -37,7 +37,7 @@ export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => 
       onClose={onClose}
       foot={
         <>
-          {job?.state === "failed" && <p className="flex-1 text-sm text-destructive">{failure(job.code)}</p>}
+          {job?.state === "failed" && <p className="flex-1 text-sm text-destructive">{jobFailure(job)}</p>}
           {working ? (
             <>
               <Progress className="h-1 flex-1" value={(100 * job.done) / (job.total || 1)} aria-label="Đang xuất" />

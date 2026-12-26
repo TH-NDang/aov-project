@@ -28,8 +28,7 @@ def main() -> None:
         except MemoryError:
             emit("failed", code="NO_MEMORY", detail="out of memory")
         except Exception as error:
-            traceback.print_exc()
-            emit("failed", code="FAILED", detail=f"{type(error).__name__}: {error}")
+            emit("failed", code="FAILED", detail=f"{type(error).__name__}: {error}", trace=traceback.format_exc())
 
 
 if __name__ == "__main__":

@@ -3,11 +3,13 @@ import json
 import os
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
+import soundfile as sf
 
-from dub import config, fit, listen, models, translate
+from dub import claude, config, fit, listen, models, translate
 from dub.config import DubError
 from dub.models import Model
 from dub.work import srt
@@ -31,6 +33,37 @@ def test_lines_from_speech():
     parts = listen.cut_long([(f"w{i}", start, start + 0.4) for i, start in enumerate(starts)])
     assert [listen.as_line(part)["text"].split()[-1] for part in parts] == ["w11", "w23"]
     assert listen.as_line(parts[1])["start"] == starts[12]
+
+
+def test_a_split_goes_on_where_it_was_broken_off(tmp_path, monkeypatch):
+    rate = listen.RATE
+    sound = np.random.default_rng(1).uniform(-0.5, 0.5, (30 * rate, 2))
+    sf.write(tmp_path / "whole.wav", sound, rate, subtype="FLOAT")
+    pieces = []
+
+    class Engine:
+        broken = True
+
+        def process(self, sample_rate, samples):
+            assert sample_rate == rate
+            pieces.append(samples.shape[1] // rate)
+            if self.broken and len(pieces) == 3:
+                raise RuntimeError("out of power")
+            return SimpleNamespace(stems=[SimpleNamespace(data=samples), SimpleNamespace(data=samples / 2)])
+
+    monkeypatch.setattr(listen.sherpa_onnx, "OfflineSourceSeparation", lambda _: Engine())
+    voice, bed = tmp_path / "voice.wav", tmp_path / "bed.wav"
+    with pytest.raises(RuntimeError):
+        listen.separate(tmp_path / "whole.wav", voice, bed, lambda *_: None)
+    assert not voice.exists()
+
+    Engine.broken = False
+    listen.separate(tmp_path / "whole.wav", voice, bed, lambda *_: None)
+    assert pieces == [10, 11, 11, 11, 4]
+    assert sf.info(voice).duration == sf.info(bed).duration == 30
+    assert np.allclose(sf.read(voice)[0], sound.mean(axis=1), atol=1e-4)
+    assert np.allclose(sf.read(bed)[0], sound / 2, atol=1e-4)
+    assert not list(tmp_path.glob("*.pcm"))
 
 
 def test_subtitles():
@@ -129,6 +162,25 @@ def test_env_file_fills_in_only_what_is_missing(tmp_path, monkeypatch):
     assert config.threads() == 3
     assert config.translate_model() == "some-model"
     assert "# DUB_PASSWORD" not in os.environ
+
+
+def test_a_profile_nobody_signed_in_to_is_not_a_sign_in(tmp_path, monkeypatch):
+    """What a removed sign-in leaves behind: the client is made without a word and only fails when it asks."""
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("DUB_HOME", str(tmp_path))
+    monkeypatch.setenv("ANTHROPIC_CONFIG_DIR", str(tmp_path))
+    (tmp_path / "configs").mkdir()
+    (tmp_path / "configs" / "default.json").write_text('{"authentication": {"type": "user_oauth"}}')
+    assert not claude.ready()
+    with pytest.raises(DubError) as failed:
+        claude.ask("rules", "question", translate.Script)
+    assert failed.value.code == "NO_KEY"
+
+    (tmp_path / ".env").write_text("ANTHROPIC_API_KEY=for-the-test\n")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "placeholder")
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    assert claude.ready()
 
 
 def test_translation_asks_and_reads(claude_says):

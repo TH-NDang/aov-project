@@ -4,7 +4,7 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
-from .config import DubError, translate_model
+from .config import DubError, read_env_files, translate_model
 
 Shape = TypeVar("Shape", bound=BaseModel)
 
@@ -13,11 +13,31 @@ def ready() -> bool:
     """Whether this machine is signed in to the Claude API, by key or by `ant auth login`."""
     import anthropic
 
+    read_env_files()  # a key may have been written down since the program started
     try:
         client = anthropic.Anthropic()
+        if client.api_key or client.auth_token:
+            return True
+        # A profile can be set up with nobody signed in to it, which only shows when its token is read.
+        return bool(client.credentials and client.credentials().token)
+    except anthropic.APIConnectionError:
+        return True
     except anthropic.AnthropicError:
         return False
-    return bool(client.api_key or client.auth_token or client.credentials)
+
+
+def check_key(key: str) -> None:
+    """Asks for the list of models, which costs nothing."""
+    import anthropic
+
+    try:
+        anthropic.Anthropic(api_key=key).models.list(limit=1)
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as error:
+        raise DubError("WRONG_KEY", str(error)) from error
+    except anthropic.APIConnectionError as error:
+        raise DubError("TRANSLATE_OFFLINE", str(error)) from error
+    except anthropic.APIError as error:
+        raise DubError("TRANSLATE_FAILED", str(error)) from error
 
 
 def ask(rules: str, question: str, shape: type[Shape]) -> Shape:
@@ -42,6 +62,10 @@ def ask(rules: str, question: str, shape: type[Shape]) -> Shape:
         raise DubError("TRANSLATE_FAILED", f"{error.status_code}: {error.message}") from error
     except anthropic.APIConnectionError as error:
         raise DubError("TRANSLATE_OFFLINE", str(error)) from error
+    except anthropic.APIError as error:
+        raise DubError("TRANSLATE_FAILED", str(error)) from error
+    except anthropic.AnthropicError as error:  # a sign-in that ran out or cannot be read
+        raise DubError("NO_KEY", str(error)) from error
     except ValueError as error:
         raise DubError("TRANSLATE_FAILED", "the answer was cut off") from error
     if reply.stop_reason != "end_turn" or not reply.parsed_output:

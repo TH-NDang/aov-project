@@ -14,11 +14,11 @@ import { Input } from "@aov/ui/components/input"
 import { dubApi, dubKeys, mediaUrl } from "@/api/dubbing-api"
 import { Panel } from "@/lib/panel"
 import { shortName, type ProjectSummary } from "@/model/project"
-import { clock, failure, stage } from "@/model/words"
+import { clock, jobFailure, stage } from "@/model/words"
 
 function status(project: ProjectSummary) {
   const failed = project.jobs.find((job) => job.state === "failed")
-  if (failed) return failure(failed.code)
+  if (failed) return jobFailure(failed)
   const running = project.jobs.find((job) => job.state === "running") ?? project.jobs[0]
   if (running) {
     const share = running.total ? ` ${Math.round((100 * running.done) / running.total)}%` : ""

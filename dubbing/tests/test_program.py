@@ -6,6 +6,9 @@ import time
 
 from conftest import settle
 
+from dub import claude
+from dub.config import DubError
+
 
 def of(project: dict, lang: str, index: int) -> dict:
     return project["dubs"][lang][project["lines"][index]["id"]]
@@ -115,6 +118,38 @@ def test_stopping_a_job_and_going_on(client, dubbed, monkeypatch):
     time.sleep(0.2)
     client.post(f"/api/projects/{dubbed['id']}/jobs", json={"kind": "export", "lang": "en"})
     assert "en" in settle(client, dubbed["id"])["exports"]
+
+
+def test_trying_again_goes_on_from_the_step_that_failed(client, video, tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_DEAF", "1")
+    asked = {"name": video.name, "targets": "en", "engine": "light"}
+    made = client.post("/api/projects", params=asked, content=video.read_bytes()).json()["id"]
+    assert settle(client, made)["lines"] == []
+    job = client.get(f"/api/projects/{made}/pulse").json()["jobs"][0]
+    assert (job["code"], job["stage"], job["detail"]) == ("FAILED", "listen", "RuntimeError: cannot hear")
+    assert "in words" in (tmp_path / "home" / "errors.log").read_text(encoding="utf-8")
+
+    client.app.state.jobs._let_go()
+    monkeypatch.delenv("FAKE_DEAF")
+    client.post(f"/api/projects/{made}/jobs", json={"kind": "prepare"})
+    assert len(settle(client, made)["lines"]) == 3
+    assert (tmp_path / "home" / "projects" / made / "splits").read_text() == "x"
+
+
+def test_a_key_is_checked_and_kept_but_never_shown(client, tmp_path, monkeypatch):
+    def check(key):
+        if key != "sk-ant-right":
+            raise DubError("WRONG_KEY")
+
+    monkeypatch.setattr(claude, "check_key", check)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    env = tmp_path / "home" / ".env"
+    env.write_text("DUB_THREADS=3\nANTHROPIC_API_KEY=old\n")
+    assert client.put("/api/key", json={"key": "sk-ant-wrong"}).json()["code"] == "WRONG_KEY"
+    assert "old" in env.read_text()
+    assert client.put("/api/key", json={"key": "sk-ant-right"}).json() == {"ok": True}
+    assert env.read_text() == "DUB_THREADS=3\nANTHROPIC_API_KEY=sk-ant-right\n"
+    assert "sk-ant" not in client.get("/api/state").text
 
 
 def test_a_file_that_is_no_video(client):
