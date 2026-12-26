@@ -1,116 +1,50 @@
-/*
- * The item shop of the open slot: a line about the item in it, then the items by group, each a tile with its picture,
- * name and price.
- */
+/* The item shop of the open slot: what is usual on the hero, then the items by group as tiles (build-ware.css). */
 .wiki-build-items {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
-.wiki-build-chosen {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  min-height: 24px;
-  font: var(--wiki-type-meta);
-  color: var(--aov-text-soft);
+.wiki-build-shelves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
 }
-.wiki-build-chosen > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  padding: 0;
-  background: none;
-  font: var(--wiki-type-entry);
-  color: var(--aov-text);
-  cursor: pointer;
-}
-.wiki-build-chosen > button > svg {
-  color: var(--aov-muted);
-}
-.wiki-build-chosen > button:hover > svg {
-  color: var(--aov-text);
-}
-.wiki-build-chosen-price {
-  display: inline-flex;
-  align-self: center;
-  align-items: center;
-  gap: 4px;
-  color: var(--aov-accent);
-  font-variant-numeric: tabular-nums;
-}
-.wiki-build-shop-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border-top: 1px solid var(--aov-line);
-  padding-top: 14px;
-}
-.wiki-build-shop-groups {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.wiki-build-shop-groups > button {
-  height: 34px;
-  border: 1px solid var(--aov-line);
-  border-radius: 999px;
-  padding: 0 14px;
-  background: none;
-  color: var(--aov-text-soft);
-  font: var(--wiki-type-category);
-  cursor: pointer;
-}
-.wiki-build-shop-groups > button:hover {
-  border-color: var(--aov-line-strong);
-  color: var(--aov-text);
-}
-.wiki-build-shop-groups > button[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
-  background: var(--aov-accent-soft);
-  color: var(--aov-text);
-}
-.wiki-build-shop-search {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 1 1 130px;
-  min-width: 0;
-  max-width: 240px;
-  border: 1px solid var(--aov-line);
-  border-radius: 999px;
-  padding: 0 12px;
-  background: var(--aov-sunken);
-  color: var(--aov-muted);
-}
-.wiki-build-shop-search:focus-within {
-  border-color: var(--wiki-edge-bright);
-}
-.wiki-build-shop-search > input {
-  flex: 1;
-  min-width: 0;
-  height: 34px;
-  border: 0;
-  background: transparent;
-  color: var(--aov-text);
-  font: var(--wiki-type-body);
-  outline: none;
-}
-
 .wiki-build-shop {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
-.wiki-build-shop > h3 {
+.wiki-build-shop > h3,
+.wiki-build-shop > h3 > button {
   margin: 0;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+/* The parts fold away under their name, a whole line to press. */
+.wiki-build-shop > h3 > button {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-top: 1px dashed var(--aov-line-strong);
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.wiki-build-shop > h3 > button:hover {
+  color: var(--aov-text);
+}
+.wiki-build-shop > h3 > button > svg {
+  margin-inline-start: auto;
+  transition: rotate 160ms;
+}
+.wiki-build-shop > h3 > button[aria-expanded="true"] > svg {
+  rotate: 180deg;
 }
 .wiki-build-shop > ul {
   display: grid;
@@ -120,50 +54,18 @@
   padding: 0;
   list-style: none;
 }
-.wiki-build-ware {
-  --wiki-warehouse-art-size: 52px;
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 4px;
-  width: 100%;
-  height: 100%;
-  border: 1px solid transparent;
-  border-radius: var(--aov-radius-control);
-  padding: 8px 4px;
-  background: var(--aov-surface);
-  color: var(--aov-text);
-  cursor: pointer;
+/* The usual items stay on one row, apart from the shop they come from by a dashed rule. */
+.wiki-build-shop[data-usual] {
+  border-bottom: 1px dashed var(--aov-line-strong);
+  padding-bottom: 14px;
 }
-.wiki-build-ware:hover {
-  border-color: var(--aov-line-strong);
+.wiki-build-shop[data-usual] > ul {
+  display: flex;
 }
-.wiki-build-ware[data-in] {
-  border-color: color-mix(in srgb, var(--wiki-edge) 60%, transparent);
-}
-.wiki-build-ware-count {
-  position: absolute;
-  top: 4px;
-  right: 6px;
-  border-radius: 999px;
-  padding: 1px 6px;
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent-strong);
-  font: 600 0.75rem/1.2 var(--wiki-font-reading);
-}
-.wiki-build-ware-name {
-  display: -webkit-box;
-  overflow: hidden;
-  font: var(--wiki-type-meta);
-  text-align: center;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.wiki-build-ware-price {
-  font: var(--wiki-type-meta);
-  color: var(--aov-wiki-gold);
-  font-variant-numeric: tabular-nums;
+.wiki-build-shop[data-usual] > ul > li {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 120px;
 }
 .wiki-build-shop-none {
   margin: 0;
@@ -171,30 +73,35 @@
   color: var(--aov-muted);
 }
 
-/* Phones: the groups slide sideways and the search takes its own line. */
 @media (max-width: 899.98px) {
-  .wiki-build-shop-groups {
-    flex: 1 1 100%;
-    flex-wrap: nowrap;
-    min-width: 0;
-    /* To the edges of the editor's frame, whose padding is 12px on phones. */
-    margin: 0 -12px;
-    overflow-x: auto;
-    padding: 0 12px;
-    scrollbar-width: none;
-  }
-  .wiki-build-shop-groups > button {
-    flex-shrink: 0;
-  }
-  .wiki-build-shop-search {
-    max-width: none;
-  }
   /* Tiles keep about their phone size on a wider screen: more of them to a row, not four stretched ones. */
   .wiki-build-shop > ul {
     grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
     gap: 6px;
   }
-  .wiki-build-ware {
-    --wiki-warehouse-art-size: 46px;
+  .wiki-build-items {
+    gap: 8px;
+  }
+  /* A group read from its top starts under the header, which comes back on the way up, the slots and the shop's bar. */
+  .wiki-build-shop-list {
+    scroll-margin-top: calc(var(--wiki-header-height) + var(--wiki-build-slots-height, 98px) + 96px);
+  }
+  /* The usual items slide sideways to the edges of the editor's frame. */
+  .wiki-build-shop[data-usual] {
+    padding-bottom: 12px;
+  }
+  .wiki-build-shop[data-usual] > ul {
+    margin: 0 -12px;
+    overflow-x: auto;
+    padding: 0 12px;
+    scrollbar-width: none;
+  }
+  .wiki-build-shop[data-usual] > ul > li {
+    flex: 0 0 78px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-build-shop > h3 > button > svg {
+    transition: none;
   }
 }

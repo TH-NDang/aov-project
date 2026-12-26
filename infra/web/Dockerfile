@@ -45,6 +45,8 @@ COPY --from=frontend /workspace/frontend/apps/aov-wiki/src ./src
 # lives in packages/ui and node_modules holds a link to it; Node follows the link to the real path.
 COPY --from=frontend /workspace/frontend/packages/ui/package.json ./packages/ui/
 COPY --from=frontend /workspace/frontend/packages/ui/src/lib ./packages/ui/src/lib
+# The silhouettes of the stats, which share-cards draws beside a build's figures.
+COPY --from=frontend /workspace/frontend/packages/ui/src/assets/gameplay-art.svg ./packages/ui/src/assets/
 RUN mkdir -p node_modules/@aov && ln -s ../../packages/ui node_modules/@aov/ui
 COPY --from=frontend /share/node_modules ./node_modules
 COPY --from=frontend /share/fonts ./fonts

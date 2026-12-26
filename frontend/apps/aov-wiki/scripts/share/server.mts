@@ -4,15 +4,19 @@ import path from "node:path"
 import { loadImage, type Image } from "@napi-rs/canvas"
 import { readWikiAddress, WIKI_LOCALES, wikiPrefix, type WikiLocale } from "@aov/ui/lib/wiki-routes"
 import {
+  isTallCard,
   NO_HERO,
   readSharedBuild,
   SHARED_BUILD_PATH,
   sharedBuildMeta,
   sharedBuildPicture,
+  sharedBuildSkin,
+  sharedBuildStats,
   type SharedBuild,
 } from "../../src/features/warehouse/build/shared-build.ts"
 import { BUILD_KEYS, buildPath, isEmptyBuild, readBuildQuery } from "../../src/lib/build-address.ts"
-import { buildHeroOf } from "../../src/lib/hero-forms.ts"
+import { readBuildLook, WHOLE_LOOK } from "../../src/lib/build-look.ts"
+import { buildHeroOf, skinOwnersOf } from "../../src/lib/hero-forms.ts"
 import { skinMeta, type SharedSkin } from "../../src/components/shared-skin.ts"
 import {
   patchCard,
@@ -94,7 +98,8 @@ interface Card {
  * the Wiki:
  *
  * - the Build page itself with a build in its query: the page Caddy would serve, its head describing that build;
- * - `/share/build/<language>/<hero>.jpg` with the same query: the picture that head names;
+ * - `/share/build/<language>/<hero>.jpg` with the same query: the picture that head names, the hero in the skin the
+ *   link chose (`skin=`, ADR-092), or with `tall=1` the upright one its maker saves;
  * - `/share/entry/<armory part>/<language>/<code>.jpg`: the picture of an item's, enchantment's, arcana's or talent's
  *   page, which the static page names itself;
  * - `/share/section/<section>/<language>.jpg`: the picture of a section's page (the heroes, the arcana…), which the
@@ -141,8 +146,40 @@ export function createShareServer(options: ShareServerOptions) {
     return next
   }
 
-  const buildCardOf = (build: SharedBuild, locale: WikiLocale, prefix: string) =>
-    cardOf(sharedBuildPicture(build, prefix), (pictures, own) => drawBuild(build, locale, pictures, own))
+  /** The build a link keeps, its hero in the skin the link names when that skin is one of the hero's. */
+  async function buildOf(params: URLSearchParams, catalog: ShareCatalog, code: string, locale: WikiLocale) {
+    const entry = code ? buildHeroOf(catalog.heroes, code) : undefined
+    const look = readBuildLook(params)
+    const skins = entry && look?.skin ? await skinsOf(locale).catch(() => null) : null
+    const skin = skins?.get(look!.skin!)
+    const worn = entry && skin && skinOwnersOf(catalog.heroes, entry).includes(skin.heroCode)
+    return readSharedBuild(
+      readBuildQuery(params),
+      catalog,
+      entry ? { code: entry.code, name: entry.name, art: entry.portrait?.currentVersion?.url } : null,
+      locale,
+      { look, skin: worn ? sharedBuildSkin(skin) : null },
+    )
+  }
+
+  /** What the picture tells of the build's stats: nothing for a build of no hero, null when they could not be read. */
+  function statsOf(build: SharedBuild, catalog: ShareCatalog, locale: WikiLocale) {
+    if (!build.hero || !(build.look ?? WHOLE_LOOK).parts.includes("stats")) return []
+    const own = catalog.stats?.heroes.find((hero) => hero.code === build.hero!.code)
+    if (!catalog.stats) return null
+    if (!own) return []
+    const kit = catalog.stats.kits.find((hero) => hero.code === own.code)
+    return sharedBuildStats(build.query, catalog, { stats: own.stats, rules: catalog.stats.rules, kit }, locale)
+  }
+
+  function buildCardOf(build: SharedBuild, catalog: ShareCatalog, locale: WikiLocale, prefix: string, tall = false) {
+    const stats = statsOf(build, catalog, locale)
+    // A patch changes what a build's stats read while its address stays.
+    const told = JSON.stringify(stats?.map(({ key, value, percent }) => [key, value, percent]))
+    return cardOf(`${sharedBuildPicture(build, prefix, tall)}#${told}`, (pictures, logo) =>
+      drawBuild(build, locale, pictures, { stats, logo, tall }),
+    )
+  }
   const lineupCardOf = (lineup: SharedLineup, locale: WikiLocale, prefix: string) =>
     cardOf(sharedLineupPicture(lineup, prefix), (pictures, own) => drawLineup(lineup, locale, pictures, own))
 
@@ -166,15 +203,16 @@ export function createShareServer(options: ShareServerOptions) {
   async function answerPicture(url: URL, response: ServerResponse) {
     const [, prefix, file] = url.pathname.slice(SHARED_BUILD_PATH.length).match(/^\/([a-z]+)\/([^/]+)\.jpg$/) ?? []
     const locale = WIKI_LOCALES.find((row) => row.prefix === prefix)?.locale
-    const query = readBuildQuery(url.searchParams)
-    if (!locale || isEmptyBuild(query)) return end(response, 404)
+    if (!locale || isEmptyBuild(readBuildQuery(url.searchParams))) return end(response, 404)
     const catalog = await catalogOf(locale)
     const code = decodeURIComponent(file!)
-    const build = readSharedBuild(query, catalog, code === NO_HERO ? null : heroOf(catalog, code), locale)
+    const build = await buildOf(url.searchParams, catalog, code === NO_HERO ? "" : code, locale)
     if (isEmptyBuild(build.query)) return end(response, 404)
-    const card = await buildCardOf(build, locale, prefix!)
+    const card = await buildCardOf(build, catalog, locale, prefix!, isTallCard(url.searchParams))
     if (!card) return end(response, 503, { "retry-after": "5" })
-    sendCard(response, card)
+    // One without the skin or the stats it was asked to show is drawn again for the next reader.
+    const asked = readBuildLook(url.searchParams)?.skin
+    sendCard(response, card, (!asked || !!build.skin) && statsOf(build, catalog, locale) !== null)
   }
 
   async function answerLineup(url: URL, response: ServerResponse) {
@@ -309,16 +347,11 @@ export function createShareServer(options: ShareServerOptions) {
         return describePage(html, { ...meta, path: `${address.canonical}?${lineup.query}` }, siteUrl)
       }
       const code = address.internalPath.slice(buildPath().length + 1)
-      const build = readSharedBuild(
-        readBuildQuery(url.searchParams),
-        catalog,
-        heroOf(catalog, decodeURIComponent(code)),
-        locale,
-      )
+      const build = await buildOf(url.searchParams, catalog, decodeURIComponent(code), locale)
       if (isEmptyBuild(build.query)) return html
       const meta = sharedBuildMeta(build, locale)
       // Drawn already when the app asks for the picture right after the page.
-      if (drawsOwn) buildCardOf(build, locale, prefix)?.catch(() => {})
+      if (drawsOwn) buildCardOf(build, catalog, locale, prefix)?.catch(() => {})
       const search = meta.path.slice(meta.path.indexOf("?"))
       return describePage(html, { ...meta, path: `${address.canonical}${search}` }, siteUrl)
     } catch (error) {
@@ -356,11 +389,6 @@ export function createShareServer(options: ShareServerOptions) {
       else end(response, 503)
     })
   })
-}
-
-const heroOf = (catalog: ShareCatalog, code: string) => {
-  const hero = code ? buildHeroOf(catalog.heroes, code) : undefined
-  return hero ? { code: hero.code, name: hero.name, art: hero.portrait?.currentVersion?.url } : null
 }
 
 /** Whether an address is the Build page, in a language, with a part of a build in its query. */

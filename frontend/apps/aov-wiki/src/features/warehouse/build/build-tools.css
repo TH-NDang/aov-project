@@ -1,8 +1,7 @@
-/* Copy, paste and start over: quiet buttons at the end of the head's line, as the armory's other tools are. */
+/* Share, paste and start over: quiet words at the end of the board's first line, with a faint fill under the pointer. */
 .wiki-build-tools {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  gap: 2px;
 }
 .wiki-build-tools > button,
 .wiki-build-tools-trigger {
@@ -10,23 +9,32 @@
   align-items: center;
   gap: 6px;
   height: 36px;
-  border: 1px solid var(--aov-line);
+  border: 1px solid transparent;
   border-radius: 999px;
-  padding: 0 14px;
-  background: var(--aov-surface);
+  padding: 0 10px;
+  background: none;
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
+  white-space: nowrap;
   cursor: pointer;
 }
 .wiki-build-tools > button:hover:not(:disabled),
-.wiki-build-tools-trigger:hover,
+.wiki-build-tools-trigger:hover:not(:disabled),
 .wiki-build-tools-trigger[data-state="open"] {
-  border-color: var(--aov-line-strong);
+  background: color-mix(in srgb, var(--aov-text) 8%, transparent);
   color: var(--aov-text);
 }
-.wiki-build-tools > button:disabled {
+.wiki-build-tools > button[aria-pressed="true"] {
+  color: var(--aov-accent);
+}
+.wiki-build-tools > button:disabled,
+.wiki-build-tools-trigger:disabled {
   cursor: default;
   opacity: 0.5;
+}
+
+.wiki-build-tools-short {
+  display: none;
 }
 
 .wiki-build-paste[data-slot="popover-content"] {
@@ -84,11 +92,11 @@
   cursor: default;
   opacity: 0.5;
 }
-/* Where the title's line has no room for the words, the three are round icons; each still names itself, in a card under
-   the pointer and to assistive technology. */
-@media (max-width: 1023.98px) {
+/* Where the line has no room for the words, the three are round icons; each still names itself, in a card under the
+   pointer and to assistive technology. */
+@container wiki-build (max-width: 599.98px) {
   .wiki-build-tools {
-    flex-wrap: nowrap;
+    gap: 0;
   }
   .wiki-build-tools > button,
   .wiki-build-tools-trigger {
@@ -108,9 +116,34 @@
 @media (max-width: 899.98px) {
   .wiki-build-tools > button,
   .wiki-build-tools-trigger {
-    width: 40px;
     height: 40px;
   }
+  .wiki-build-tools-trigger[data-share] {
+    border-color: var(--aov-line);
+  }
+}
+/* The share button still says what it shares, in one word on a small phone and by its mark alone on the narrowest. */
+@container wiki-build (min-width: 320px) and (max-width: 599.98px) {
+  .wiki-build-tools-trigger[data-share] {
+    width: auto;
+    padding: 0 10px;
+  }
+}
+@container wiki-build (min-width: 320px) and (max-width: 349.98px) {
+  .wiki-build-tools-short {
+    display: inline;
+  }
+}
+@container wiki-build (min-width: 350px) and (max-width: 599.98px) {
+  .wiki-build-tools-trigger[data-share] > .wiki-build-tools-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+@media (max-width: 899.98px) {
   .wiki-build-paste-form {
     padding: 0 4px 12px;
   }

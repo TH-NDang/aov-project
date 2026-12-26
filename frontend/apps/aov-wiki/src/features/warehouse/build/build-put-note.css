@@ -1,0 +1,87 @@
+/* The note of an item just put in stands where the bar of stats does (build-stats-bar.css) and as see-through. */
+.wiki-build-put {
+  --wiki-warehouse-art-size: 42px;
+  position: fixed;
+  z-index: 30;
+  right: var(--wiki-gutter);
+  bottom: calc(12px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
+  left: var(--wiki-gutter);
+  display: flex;
+  max-width: 480px;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-card);
+  margin-inline: auto;
+  padding: 8px 10px 8px 8px;
+  background: color-mix(in srgb, var(--aov-popover) 90%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--aov-text);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--aov-bg) 45%, transparent);
+  transition: translate var(--phone-dock-motion);
+  animation: wiki-build-put-in 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes wiki-build-put-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+:root[data-phone-dock-tucked] .wiki-build-put {
+  translate: 0 var(--phone-dock-drop);
+}
+.wiki-build-put > button {
+  flex: none;
+  height: 36px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 999px;
+  padding: 0 14px;
+  background: none;
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+  cursor: pointer;
+}
+.wiki-build-put > button:first-of-type {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: var(--aov-radius-control);
+  padding: 0;
+  font: var(--wiki-type-meta);
+  text-align: start;
+}
+.wiki-build-put > button > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.wiki-build-put strong {
+  font: var(--wiki-type-category);
+}
+.wiki-build-put-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-build-put-stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.wiki-build-put-stats svg {
+  color: var(--aov-text-soft);
+}
+/* Room under the page's last links, as much as the bar of stats asks for (build-stats-bar.css). */
+body:has(.wiki-build-put) {
+  --wiki-floating-button-space: 68px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-build-put {
+    animation: none;
+    transition: none;
+  }
+}

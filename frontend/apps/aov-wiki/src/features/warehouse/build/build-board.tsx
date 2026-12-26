@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { BUILD_PART_NAMES } from "@aov/ui/lib/hero-builds"
@@ -10,12 +10,22 @@ import { warehouseName, type WarehouseEntry, type WarehouseKind } from "../../..
 import { ARCANA_COLORS } from "../use-item-catalog"
 import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
 import { byColor, readArcanaPage } from "./arcana-page-model"
-import { buildGold, type BuildPart } from "./build-model"
+import { buildGold, readBuildSet, type BuildPart } from "./build-model"
+import { BuildRemove } from "./build-remove"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-board.css"
 
 /** The id of the panel under the board, which every part of the board opens itself in. */
 export const BUILD_PANEL_ID = "wiki-build-panel"
+
+/** Brings the panel into view where it opens under the board, unless the reader is about there already. */
+export function revealBuildPanel() {
+  requestAnimationFrame(() => {
+    const panel = document.getElementById(BUILD_PANEL_ID)
+    if (!panel || panel.getBoundingClientRect().top < 240) return
+    panel.scrollIntoView({ block: "start", behavior: "smooth" })
+  })
+}
 
 export const PART_NAMES: Record<BuildPart, readonly [string, string]> = {
   items: ["Trang bị", "Items"],
@@ -73,20 +83,7 @@ function ItemSlot({
           )}
         </button>
       </WikiTip>
-      {entry && (
-        <button
-          type="button"
-          className="wiki-build-slot-remove"
-          aria-label={text(`Bỏ ${name}`, `Remove ${name}`)}
-          onClick={(event) => {
-            // The cross goes with the item, so a key press on it hands the focus to the slot.
-            if (event.detail === 0) pick.current?.focus()
-            onRemove()
-          }}
-        >
-          <WikiIcon name="close" size={12} />
-        </button>
-      )}
+      {name && <BuildRemove name={name} held={chosen} piece={pick} onRemove={onRemove} />}
     </li>
   )
 }
@@ -94,9 +91,10 @@ function ItemSlot({
 /**
  * The build at a glance, as the game's loadout lays it out, and the way into each of its parts: the item slots
  * themselves, then enchantments, arcana and talent. A part opens under the board. The overview reads them all, so its way
- * in stands at the head of the board, not among the parts.
+ * in is not here among the parts but with what is about the whole build: the stats beside the board, or the head's tools.
  */
 export function BuildBoard({
+  top,
   query,
   items,
   part,
@@ -106,6 +104,8 @@ export function BuildBoard({
   onRemove,
   catalog,
 }: {
+  /** What stands over the parts, about the build as a whole. */
+  top: ReactNode
   query: BuildQuery
   items: readonly (string | null)[]
   part: BuildPart
@@ -118,12 +118,24 @@ export function BuildBoard({
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  const set = (query.set ?? "").split(",").map((code) => catalog.enchantment.get(code))
-  const hasSet = set.length === 5 && set.every(Boolean)
+  const set = readBuildSet(query.set, (code) => catalog.enchantment.has(code))
   const page = byColor(readArcanaPage(query.slots, catalog.arcana.arcana), catalog.arcana.arcana)
   const spell = query.spell ? catalog.spell.get(query.spell) : undefined
   const filled = items.filter(Boolean).length
   const gold = buildGold(items, (code) => catalog.item.get(code)?.content.price)
+
+  // On a phone the slots stay pinned over the shop, and the shop's own bar pins right under them (build-shop-bar.css).
+  const slots = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = slots.current
+    const page = box?.closest<HTMLElement>(".wiki-build-bench")
+    if (!box || !page) return
+    const size = new ResizeObserver(() =>
+      page.style.setProperty("--wiki-build-slots-height", `${Math.floor(box.offsetHeight)}px`),
+    )
+    size.observe(box, { box: "border-box" })
+    return () => size.disconnect()
+  }, [])
 
   const cell = (key: BuildPart, body: ReactNode) => (
     <button
@@ -141,7 +153,8 @@ export function BuildBoard({
 
   return (
     <div className="wiki-build-board" role="group" aria-label={text("Các phần của build", "Parts of the build")}>
-      <div className="wiki-build-board-items" data-open={part === "items" || undefined} data-under-header>
+      {top}
+      <div ref={slots} className="wiki-build-board-items" data-open={part === "items" || undefined} data-under-header>
         <div className="wiki-build-board-head">
           <button
             type="button"
@@ -162,15 +175,6 @@ export function BuildBoard({
               <span className="sr-only">{text(" vàng", " gold")}</span>
             </span>
           )}
-          <button
-            type="button"
-            className="wiki-build-whole"
-            aria-pressed={part === "overview"}
-            aria-controls={BUILD_PANEL_ID}
-            onClick={() => onPart("overview")}
-          >
-            {text(...PART_NAMES.overview)}
-          </button>
         </div>
         <ol className="wiki-build-slots" aria-label={text("Sáu ô đồ", "Six item slots")}>
           {items.map((code, at) => (
@@ -188,7 +192,9 @@ export function BuildBoard({
       <div className="wiki-build-board-rest">
         {cell(
           "enchantments",
-          [0, 1, 2, 3, 4].map((at) => <Socket key={at} entry={hasSet ? set[at] : undefined} kind="enchantments" />),
+          set.map((code, at) => (
+            <Socket key={at} entry={code ? catalog.enchantment.get(code) : undefined} kind="enchantments" />
+          )),
         )}
         {cell(
           "arcana",

@@ -2,8 +2,8 @@
  * What the card of a section's page shows (ADR-067): the section's name, a line that says why to open it, and a scene
  * of its own, so each section looks like itself: the shop's wall of items, the enchantment branches as banners, the
  * three arcana colors, the talents players reach for most, the newest skins fanned out with their heroes' faces,
- * the newest heroes as slanted slices as on a pick screen and a build being put together. A section the catalog has no pictures of shows its mark from the Wiki's menu. Entries are
- * chosen the same way on every reading, so a card stays the same between changes to the catalog.
+ * the newest heroes as slanted slices as on a pick screen and the pieces of a build coming together.
+ * A section the catalog has no pictures of shows its mark from the Wiki's menu. Entries are chosen the same way on every reading, so a card stays the same between changes to the catalog.
  */
 import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
 import type { GameIconName } from "@aov/ui/lib/game-icon-paths"
@@ -23,7 +23,12 @@ export type SectionScene =
   | { kind: "trio"; spells: { name: string; tag: string; icon: string }[] }
   | { kind: "fan"; skins: { name: string; portrait: string; face?: string }[] }
   | { kind: "slices"; portraits: string[] }
-  | { kind: "board"; items: string[] }
+  | {
+      kind: "board"
+      items: string[]
+      /** The other pieces of a build, on their way to the board. */
+      loose: { enchantments: string[]; spell?: string; arcana: string[] }
+    }
   | { kind: "mark"; mark: GameIconName }
 
 export interface SectionCard {
@@ -158,6 +163,20 @@ function featuredSpells(catalog: ShareCatalog, locale: string) {
   })
 }
 
+/** What a build has beside its items: strong enchantments of two branches, the talent most take and an arcana of each color. */
+function loosePieces(catalog: ShareCatalog) {
+  const strongest = <T extends Entry & { content: { tier?: number | null } }>(rows: readonly T[]) =>
+    rows.filter((row) => row.content.tier === 3 && iconOf(row))
+  const spell = catalog.spells.find((row) => row.code === "toc-bien")
+  return {
+    enchantments: inTurn(strongest(catalog.enchantments), (row) => row.content.branchCode ?? "", 2).map((row) =>
+      iconOf(row)!,
+    ),
+    spell: spell && iconOf(spell),
+    arcana: inTurn(strongest(catalog.arcana), (row) => row.content.color ?? "", 3).map((row) => iconOf(row)!),
+  }
+}
+
 /** The newest skins that have a portrait, newest first. */
 function newestSkins(all: Iterable<SharedSkin>) {
   return [...all]
@@ -210,7 +229,7 @@ function sceneOf(key: CardSectionKey, catalog: ShareCatalog, skinsOf: () => Iter
     case "heroes":
       return { kind: "slices", portraits: heroPortraits(catalog) } as const
     case "builds":
-      return { kind: "board", items: shopItems(catalog, MOST.board) } as const
+      return { kind: "board", items: shopItems(catalog, MOST.board), loose: loosePieces(catalog) } as const
     default:
       return null
   }
@@ -244,7 +263,12 @@ export function scenePictures(scene: SectionScene): string[] {
     case "slices":
       return scene.portraits
     case "board":
-      return scene.items
+      return [
+        ...scene.items,
+        ...scene.loose.enchantments,
+        ...(scene.loose.spell ? [scene.loose.spell] : []),
+        ...scene.loose.arcana,
+      ]
     default:
       return []
   }

@@ -53,7 +53,6 @@ export function useBuildCatalog() {
     ...catalog,
     itemGroups: itemGroups.data ?? NO_GROUPS,
     branches: branches.data ?? NO_GROUPS,
-    enchantmentEntries,
     arcanaEntries,
     loading: queries.some((query) => query.isPending),
     failed: queries.some((query) => query.isError && !query.data),

@@ -6,7 +6,7 @@ import {
   buildQueryOf,
   legacyBuildTarget,
   readBuildQuery,
-  writeBuildItems,
+  writeBuildSlots,
 } from "../src/lib/build-address.ts"
 import {
   buildGold,
@@ -14,8 +14,8 @@ import {
   pastedBuild,
   placeItem,
   readBuildItems,
+  readBuildSet,
   sameBuild,
-  setIdsOf,
 } from "../src/features/warehouse/build/build-model.ts"
 import type { PublicBuild } from "../src/lib/hero-api.ts"
 
@@ -67,8 +67,8 @@ test("a recommended build reads as the address keeps it, items by slot and encha
 test("six item slots come from the address, an unknown item or a second pair of boots leaving its slot empty", () => {
   assert.deepEqual(readBuildItems("a,,gone,a", known), ["a", null, null, "a", null, null])
   assert.deepEqual(readBuildItems("giay,a,giay-2", known), ["giay", "a", null, null, null, null])
-  assert.equal(writeBuildItems(["a", null, "b", null, null, null]), "a,,b")
-  assert.equal(writeBuildItems([null, null, null, null, null, null]), null)
+  assert.equal(writeBuildSlots(["a", null, "b", null, null, null]), "a,,b")
+  assert.equal(writeBuildSlots([null, null, null, null, null, null]), null)
 })
 
 test("an item goes to the slot asked for, and the next slot is the next empty one", () => {
@@ -86,11 +86,11 @@ test("two builds are the same whatever order the arcana were placed in", () => {
   assert.ok(!sameBuild({ ...base, slots: "r*10" }, { ...base, slots: "r*9" }))
 })
 
-test("an enchantment set is read only when its five codes are known", () => {
-  const records = ["a", "b", "c", "d", "e"].map((code) => ({ id: `id-${code}`, code }))
-  assert.deepEqual(setIdsOf("a,b,c,d,e", records), ["id-a", "id-b", "id-c", "id-d", "id-e"])
-  assert.equal(setIdsOf("a,b,c,d", records), null)
-  assert.equal(setIdsOf("a,b,c,d,zz", records), null)
+test("the five enchantments come from the address, an empty place or an unknown code leaving its own empty", () => {
+  const known = (code: string) => "abcde".includes(code)
+  assert.deepEqual(readBuildSet("a,b,c,d,e", known), ["a", "b", "c", "d", "e"])
+  assert.deepEqual(readBuildSet("a,,zz,d", known), ["a", null, null, "d", null])
+  assert.deepEqual(readBuildSet(null, known), [null, null, null, null, null])
 })
 
 test("a pasted Build link opens its hero and parts; a link without parts opens nothing", () => {

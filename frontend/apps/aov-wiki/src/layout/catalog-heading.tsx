@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import type { SharedLink } from "@aov/ui/components/share-link"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiShareButton } from "../components/wiki-share-button"
 import { WikiWayUp } from "../components/wiki-way-up"
@@ -22,6 +23,8 @@ interface CatalogHeadingProps {
   titleIsHeading?: boolean
   /** The share button at the end of the line; false where the page shares from its own tools. */
   share?: boolean
+  /** What the button shares, when not the page as it is on screen. */
+  shareLink?: () => SharedLink
 }
 
 /**
@@ -41,6 +44,7 @@ export function CatalogHeading({
   compact = false,
   titleIsHeading = true,
   share = true,
+  shareLink,
 }: CatalogHeadingProps) {
   if (usePageLayout() === "compact" && !compact) return null
   const Title = titleIsHeading ? "h1" : "p"
@@ -56,7 +60,7 @@ export function CatalogHeading({
         {(action || share) && (
           <div className="wiki-catalog-action">
             {action}
-            {share && <WikiShareButton worded />}
+            {share && <WikiShareButton worded link={shareLink} />}
           </div>
         )}
       </div>

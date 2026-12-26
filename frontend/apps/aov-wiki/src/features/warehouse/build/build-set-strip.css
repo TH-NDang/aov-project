@@ -1,0 +1,69 @@
+/*
+ * Over the choices of the phone's drawer: the set in its two bars with a gold ring around the piece whose choices stand
+ * under it, then the names of the branches, which slide sideways.
+ */
+.wiki-build-strip {
+  flex: none;
+  border-bottom: 1px solid var(--aov-line);
+  padding-bottom: 12px;
+}
+.wiki-build-strip-bars {
+  display: grid;
+  max-width: 480px;
+  grid-template-columns: 3fr 2fr;
+  padding: 0 6px;
+}
+.wiki-build-strip-bars > section {
+  --set-spot: 100%;
+  --set-head: 62px;
+  --set-art: 44px;
+  --set-top: 52px;
+  min-width: 0;
+}
+.wiki-build-strip-bars > section + section {
+  border-inline-start: 1px dashed var(--aov-line-strong);
+}
+.wiki-build-strip-bars > section > span {
+  display: block;
+  padding-inline-start: 10px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-build-strip-bars > section[data-at] > span {
+  color: var(--aov-text);
+}
+.wiki-build-strip-bars ol {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-build-strip-bars li {
+  min-width: 0;
+  flex: 1;
+}
+.wiki-build-strip-branches {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  overflow-x: auto;
+  padding: 0 16px;
+  scrollbar-width: none;
+}
+.wiki-build-strip-branches > button {
+  height: 34px;
+  flex: none;
+  border: 1px solid var(--aov-line);
+  border-radius: 999px;
+  padding: 0 14px;
+  background: none;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-category);
+  cursor: pointer;
+}
+.wiki-build-strip-branches > button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  background: var(--aov-accent-soft);
+  color: var(--aov-text);
+}

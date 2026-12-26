@@ -1,4 +1,4 @@
-/* The Build page, top to bottom in the order a build is made: the hero, their recommended builds, then the bench. */
+/* The Build page: its head, then the bench. */
 .wiki-build-page > :not(:first-child) {
   margin-top: 16px;
 }
@@ -29,7 +29,7 @@
   animation: wiki-build-state-pulse 1.2s ease-in-out infinite alternate;
 }
 .wiki-build-state-bar {
-  height: 92px;
+  height: 260px;
 }
 .wiki-build-state-panel {
   height: 320px;

@@ -1,0 +1,56 @@
+# ADR-092 — Chế độ chia sẻ build
+
+**Trạng thái:** Đề xuất  
+**Ngày:** 2026-12-26
+
+## Bối cảnh
+
+Link build đã có ảnh xem trước (ADR-066), nhưng người gửi không chọn được gì: ảnh luôn là hình mặc định của tướng với đủ
+mọi phần. Người nhận mở link thì vào thẳng trang ráp build, nơi mọi ô đều bấm sửa được, trong khi họ chỉ muốn đọc. Chủ
+dự án muốn phần chia sẻ phong phú hơn, như chọn trang phục của tướng, và có trang riêng cho build được chia sẻ
+(26/12/2026).
+
+## Quyết định
+
+- **Cách hiện của build nằm trong link**, sau chính build đó (`src/lib/build-look.ts`):
+  - `show=` kể các phần hiện trên ảnh ngoài sáu món: `set`, `slots`, `spell`, `stats`; `items` khi chỉ hiện sáu món;
+  - `skin=` là khoá trang phục; `name=` là tên build do người gửi đặt, một dòng, tối đa 40 ký tự.
+- **Có `show=` thì link mở ra trang để đọc**: ảnh trang phục, tên build, cả build kèm chỉ số sau lắp, nút "Mở trong
+  Build" đi tiếp tới trang ráp với đúng các món. Link cũ và link chép từ thanh địa chỉ không có `show=` nên vẫn mở trang
+  ráp. Trang đọc hiện đủ build dù ảnh giấu bớt phần nào.
+- **Chia sẻ trang tách khỏi chia sẻ build**: nút Chia sẻ cùng hàng tên trang luôn gửi link trang Build, dù trên bảng đang
+  có gì, ảnh là thẻ của mục Build (ADR-067): hàng ô đồ đang lắp, quanh nó là phù hiệu, phụ trợ và ngọc. Nút Chia sẻ build
+  nằm trên bảng build, cạnh tướng của build.
+- **Ảnh vẫn do `share-cards` vẽ**, nên bảng chia sẻ hiện đúng ảnh mà ứng dụng chat sẽ hiện, không vẽ lần thứ hai bằng
+  CSS. Ảnh ngang 1200×630 là ảnh của link; ảnh dọc 1080×1350 (`tall=1`) chỉ để tải về đăng bảng tin.
+- **Trang phục phải là của tướng đó**: service đối chiếu với danh sách trang phục công khai. Dạng của một tướng mặc được
+  trang phục riêng của nó và trang phục chung mọi dạng (ADR-024). Không khớp thì bỏ, tướng hiện hình mặc định.
+- **Chỉ số trên ảnh tính bằng đúng hàm của trang** (`loadout-stats.ts`, `build-loadout.ts`), đọc `/hero-stats`,
+  `/hero-stat-rules` và `/hero-kits` cùng lúc với kho đồ. Không đọc được thì ảnh vẫn vẽ, chỉ thiếu hàng chỉ số và không
+  được giữ lại.
+- **Tên build là chữ của người gửi**, nên được lọc ký tự ẩn và ký tự điều khiển, cắt độ dài, và thoát ký tự HTML như mọi
+  chữ khác trong thẻ mô tả. Trang có build trong địa chỉ vốn không cho máy tìm kiếm đọc.
+
+## Phương án khác
+
+- **Lưu build đã chia sẻ vào database, link ngắn**: link gọn hơn, nhưng cần quyền ghi cho người chưa đăng nhập, dọn dữ
+  liệu cũ và chặn phá. Link hiện dài khoảng 400 ký tự, ứng dụng chat vẫn nhận.
+- **Vẽ ảnh ngay trong trình duyệt**: không tốn máy chủ khi xem thử, nhưng ảnh của link vẫn phải do service vẽ, nên sẽ có
+  hai bản vẽ dễ lệch nhau.
+- **Mọi link build đều mở trang đọc**: người lưu link để sửa tiếp build của mình phải bấm thêm một lần.
+
+## Hệ quả
+
+- Mỗi lần đổi trang phục, tên hay phần hiện là một ảnh mới; tên chỉ được vẽ khi người gõ dừng 0,45 giây. Giới hạn 12 ảnh
+  cùng lúc và 120 lượt một phút của ADR-066 vẫn giữ nguyên.
+- Font của ảnh chỉ có chữ Latin: tên build bằng chữ khác hay biểu tượng cảm xúc còn trong tiêu đề và trên trang, không có
+  trong ảnh.
+- Image `aov/web` chứa thêm `gameplay-art.svg` của `@aov/ui`, để ảnh dùng đúng hình chỉ số của trang.
+
+## Kiểm chứng
+
+- `tests/build-look.test.ts`: đọc và viết cách hiện, lọc tên, chọn chỉ số để kể.
+- `tests/share-server.test.ts`: thẻ mô tả có tên và trang phục, ký tự HTML trong tên, trang phục của tướng khác, dạng của
+  tướng, phần nào được hỏi ảnh, cỡ ảnh dọc, lúc thiếu danh sách trang phục hay chỉ số.
+- `tests/image-jobs.test.ts`: service chạy được với đúng các file có trong image.
+- Chưa thử với ứng dụng chat thật: athahub.com đang chỉ mở cho địa chỉ IP của chủ dự án.

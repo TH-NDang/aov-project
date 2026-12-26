@@ -1,11 +1,12 @@
 import type { PublicBuild } from "./hero-api"
 import { BUILD_ITEM_SLOTS } from "@aov/ui/lib/build-items"
+import { writeBuildLook, type BuildLook } from "./build-look.ts"
 
 /**
  * A build of the armory's Build page, as its address keeps it: the hero in the path (`/warehouse/builds/<hero>`) and
  * the parts in the query, so a link shares the whole build. Items are `items=` codes in buying order, an empty slot
  * being an empty place between commas; `path=` holds the parts bought before each of them where a reader chose their own
- * (build-path.ts); enchantments `set=` five codes; arcana `slots=` as the arcana page writes it
+ * (build-path.ts); enchantments `set=` five codes in the same way (build-set.ts); arcana `slots=` as the arcana page writes it
  * (`code*count`); the talent `spell=`. The hero page links its usual build here, so this lives outside the
  * armory feature.
  */
@@ -20,10 +21,11 @@ export type BuildQuery = Record<BuildKey, string | null>
 export const buildPath = (heroCode?: string | null) =>
   `/warehouse/${BUILD_TAB}${heroCode ? `/${encodeURIComponent(heroCode)}` : ""}`
 
-/** The internal path and query of a build. */
-export function buildHref(heroCode: string | null | undefined, query: BuildQuery) {
+/** The internal path and query of a build; with a look, of the build as it is shown to others. */
+export function buildHref(heroCode: string | null | undefined, query: BuildQuery, look?: BuildLook | null) {
   const search = new URLSearchParams()
   for (const key of BUILD_KEYS) if (query[key]) search.set(key, query[key])
+  for (const [key, value] of look ? writeBuildLook(look) : []) search.set(key, value)
   return `${buildPath(heroCode)}${search.size ? `?${search}` : ""}`
 }
 
@@ -38,10 +40,10 @@ export const readBuildQuery = (params: URLSearchParams): BuildQuery => ({
 /** A build without a piece; a buying path is nothing without its items. */
 export const isEmptyBuild = (query: BuildQuery) => BUILD_KEYS.every((key) => key === "path" || !query[key])
 
-/** The item slots as the address keeps them; the empty slots at the end are left out, and a build without items is null. */
-export function writeBuildItems(items: readonly (string | null)[]) {
+/** The codes of a part's slots as the address keeps them; the empty slots at the end are left out, and a part without a piece is null. */
+export function writeBuildSlots(codes: readonly (string | null)[]) {
   return (
-    items
+    codes
       .map((code) => code ?? "")
       .join(",")
       .replace(/,+$/, "") || null
@@ -54,7 +56,7 @@ export function buildQueryOf(build: PublicBuild): BuildQuery {
   const set = [...build.enchantments].sort((a, b) => a.slot - b.slot).map((entry) => entry.code)
   const slots = build.arcana.filter((entry) => entry.code && entry.quantity > 0)
   return {
-    items: writeBuildItems(
+    items: writeBuildSlots(
       Array.from({ length: BUILD_ITEM_SLOTS }, (_, at) => items.find((item) => item.slot === at + 1)?.code ?? null),
     ),
     path: null,

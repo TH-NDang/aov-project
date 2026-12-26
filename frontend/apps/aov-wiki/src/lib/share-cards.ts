@@ -164,7 +164,7 @@ export const SECTION_CARD_PATH = "/share/section"
  * What a card shows of the catalog changes its picture but not its address: an overview need not be fetched again for
  * each new entry, and a page names its card without reading the catalog.
  */
-const SECTION_CARD_LOOK = 3
+const SECTION_CARD_LOOK = 4
 
 /** The stamp of a section's card: its section, its name in the card's language, its drawing and the site. */
 export const sectionCardStamp = (key: string, name: string) => cardStamp([key, name, SECTION_CARD_LOOK, CARD_BRAND])

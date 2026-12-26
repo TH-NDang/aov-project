@@ -612,6 +612,8 @@ export function buildMeta(hero: { code: string; name: string }, locale: string):
     ),
     path,
     locale,
+    // Nothing is put in yet, so the picture is the Build section's.
+    card: { ...sectionCard("builds", locale), alt: heading },
     image: defaultImage(locale),
     noindex: true,
     breadcrumbs: crumbs(locale, sectionCrumb("builds", locale), { name: hero.name, path }),

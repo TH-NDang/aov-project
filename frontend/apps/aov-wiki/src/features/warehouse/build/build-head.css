@@ -1,8 +1,0 @@
-/* Phones: the hero the build is for at one end of the line, the build's actions at the other. */
-.wiki-build-head-row {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}

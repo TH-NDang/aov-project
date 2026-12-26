@@ -1,0 +1,55 @@
+/*
+ * What a part of the build adds up to: small columns, a figure with its mark over the name of the stat. A dashed rule
+ * sets them off from what they add up, as they belong to it; a solid one parts one part of the build from another.
+ */
+.wiki-build-totals {
+  display: grid;
+  gap: 8px;
+}
+.wiki-build-totals[data-apart] {
+  border-top: 1px dashed var(--aov-line-strong);
+  padding-top: 12px;
+}
+.wiki-build-totals > h4 {
+  margin: 0;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-build-totals > dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px 10px;
+  margin: 0;
+}
+.wiki-build-totals > dl > div {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 2px;
+}
+.wiki-build-totals dd {
+  display: flex;
+  order: -1;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wiki-build-totals dd > svg {
+  flex: none;
+  color: var(--aov-text-soft);
+}
+.wiki-build-totals dt {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-build-totals-none {
+  border-top: 1px dashed var(--aov-line-strong);
+  margin: 0;
+  padding-top: 12px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}

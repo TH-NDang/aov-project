@@ -1,3 +1,4 @@
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { enchantmentBranches } from "@aov/ui/lib/hero-builds"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
@@ -11,18 +12,19 @@ import { sameBuild } from "./build-model"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-picks.css"
 
-const WAYS: Record<HeroWay, readonly [string, string]> = {
-  JUNGLE: ["Thường lên khi đi rừng", "Usual in the jungle"],
-  SUPPORT: ["Thường lên khi trợ thủ", "Usual as support"],
-  LANE: ["Thường lên khi đi đường", "Usual in lane"],
+/** What each way to play is called on a wide page and, shorter, on a phone, whose line has little room for it. */
+const WAYS: Record<HeroWay, { wide: readonly [string, string]; short: readonly [string, string] }> = {
+  JUNGLE: { wide: ["Thường lên khi đi rừng", "Usual in the jungle"], short: ["Đi rừng", "Jungle"] },
+  SUPPORT: { wide: ["Thường lên khi trợ thủ", "Usual as support"], short: ["Trợ thủ", "Support"] },
+  LANE: { wide: ["Thường lên khi đi đường", "Usual in lane"], short: ["Đi đường", "Lane"] },
 }
 
 function Art({ entry, kind }: { entry: WarehouseEntry | undefined; kind: WarehouseKind }) {
   return entry ? <WarehouseArtwork entry={entry} kind={kind} /> : <EmptyArtwork kind={kind} />
 }
 
-/** One usual build as a card that puts it on the board: its six items, then its enchantments and talent. */
-function PickCard({
+/** One usual build on a line that puts it on the board: its six items, then its enchantments and talent. */
+function Pick({
   build,
   label,
   current,
@@ -50,17 +52,7 @@ function PickCard({
         aria-pressed={current}
         onClick={() => onApply(buildQueryOf(build))}
       >
-        <span className="wiki-build-pick-head">
-          <span>{label}</span>
-          {current ? (
-            <span className="wiki-build-pick-state" data-on="">
-              <WikiIcon name="check" size={14} />
-              {text("Đang dùng", "In use")}
-            </span>
-          ) : (
-            <span className="wiki-build-pick-state">{text("Dùng bộ này", "Use it")}</span>
-          )}
-        </span>
+        <span className="wiki-build-pick-name">{label}</span>
         <span className="wiki-build-pick-items" aria-hidden="true">
           {items.map((entry, at) => (
             <Art key={at} entry={entry} kind="items" />
@@ -72,17 +64,27 @@ function PickCard({
           ))}
           <span className="wiki-build-pick-spell">
             <Art entry={spell} kind="spells" />
-            {spell && warehouseName(spell, locale)}
+            {spell && <span>{warehouseName(spell, locale)}</span>}
           </span>
         </span>
         <span className="sr-only">{names.join(", ")}</span>
+        <span className="wiki-build-pick-state" data-on={current ? "" : undefined}>
+          {current ? (
+            <>
+              <WikiIcon name="check" size={14} />
+              <span>{text("Đang dùng", "In use")}</span>
+            </>
+          ) : (
+            text("Dùng", "Use")
+          )}
+        </span>
       </button>
     </li>
   )
 }
 
 /**
- * What top players usually build on the hero, as the hero page shows it (ADR-026), one card for each way to play it,
+ * What top players usually build on the hero, as the hero page shows it (ADR-026), one line for each way to play it,
  * ready to put on the board. The one on the board is marked, so a reader sees which build they changed. A hero without
  * any takes no room.
  */
@@ -98,12 +100,12 @@ export function BuildPicks({
   onApply: (query: BuildQuery) => void
 }) {
   const text = useWikiText()
+  const wide = usePageLayout() === "wide"
   const { pending, usual } = useUsualBuilds(heroCode)
 
   if (pending)
     return (
       <div className="wiki-build-picks" aria-busy="true">
-        <span className="wiki-build-pick-loading" />
         <span className="wiki-build-pick-loading" />
       </div>
     )
@@ -111,10 +113,16 @@ export function BuildPicks({
   return (
     <ol className="wiki-build-picks" aria-label={text("Build thường lên", "Usual builds")}>
       {usual.map(({ way, build }) => (
-        <PickCard
+        <Pick
           key={way}
           build={build}
-          label={usual.length > 1 ? text(...WAYS[way]) : text("Build thường lên", "Usual build")}
+          label={
+            usual.length > 1
+              ? text(...WAYS[way][wide ? "wide" : "short"])
+              : wide
+                ? text("Build thường lên", "Usual build")
+                : text("Thường lên", "Usual")
+          }
           current={sameBuild(buildQueryOf(build), current)}
           catalog={catalog}
           onApply={onApply}

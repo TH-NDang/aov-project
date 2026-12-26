@@ -16,9 +16,16 @@ import { Recent } from "../scripts/share/recent.mts"
 import { createShareServer, type ShareServerOptions } from "../scripts/share/server.mts"
 import { skinMeta, type SharedSkin } from "../src/components/shared-skin.ts"
 import { readSharedLineup, sharedLineupMeta, type SharedGuide } from "../src/features/modes/shared-lineup.ts"
-import { readSharedBuild, sharedBuildMeta } from "../src/features/warehouse/build/shared-build.ts"
+import {
+  readSharedBuild,
+  sharedBuildMeta,
+  sharedBuildPicture,
+  sharedBuildSkin,
+  sharedBuildStats,
+} from "../src/features/warehouse/build/shared-build.ts"
 import { readBuildQuery } from "../src/lib/build-address.ts"
-import { sectionCard } from "../src/lib/seo/page-meta.ts"
+import { readBuildLook } from "../src/lib/build-look.ts"
+import { buildMeta, sectionCard } from "../src/lib/seo/page-meta.ts"
 import { entryCard, entryCardPath, entryCardStamp } from "../src/lib/share-cards.ts"
 
 const SITE = "https://wiki.example.test"
@@ -97,6 +104,20 @@ const catalog = {
       ],
     },
   ],
+  stats: {
+    rules: [],
+    kits: [],
+    heroes: [
+      {
+        id: "hero-1",
+        code: "wukong",
+        stats: [
+          { statKey: "HP", baseValue: 3000, percentValue: null, growthPerLevel: 200, unit: "POINT" },
+          { statKey: "ARMOR", baseValue: 100, percentValue: null, growthPerLevel: 10, unit: "POINT" },
+        ],
+      },
+    ],
+  },
   lookup: wikiSlugLookup([
     { kind: "hero", id: "hero-1", code: "wukong", slugs: { "vi-VN": "ngo-khong", "en-US": "wukong" } },
     { kind: "mode", id: "mode-1", code: "co-lien-quan", slugs: { "vi-VN": "co-lien-quan", "en-US": "auto-chess" } },
@@ -134,6 +155,7 @@ const guide: SharedGuide = {
 const skin: SharedSkin = {
   skinKey: "tulen-hoa-than-long-toc-1",
   name: "Hỏa thần <long tộc>",
+  heroCode: "tulen",
   heroName: "Tulen",
   heroHead: media("https://img.test/tulen-head.png", 120, 120),
   badge: { code: "ss", name: "Bậc SS", actualLocale: "vi-VN" },
@@ -175,14 +197,17 @@ const content = (html: string, name: string) =>
 
 test("a shared build keeps what the catalog and the game's rules allow", () => {
   const query = readBuildQuery(
-    new URLSearchParams("items=giay,giay-khac,kiem,la&set=a,b&slots=do*14,do-1*2,xanh*3&spell=la"),
+    new URLSearchParams("items=giay,giay-khac,kiem,la&set=a,la,b&slots=do*14,do-1*2,xanh*3&spell=la"),
   )
   const build = readSharedBuild(query, catalog, null, "vi-VN")
   assert.deepEqual(
     build.items.map((item) => item?.name ?? null),
     ["Giày <du mục>", null, "Quỷ kiếm", null, null, null],
   )
-  assert.deepEqual(build.enchantments, [])
+  assert.deepEqual(
+    build.enchantments.map((piece) => piece?.name ?? null),
+    ["Phù a", null, "Phù b", null, null],
+  )
   assert.deepEqual(
     build.arcana.map((piece) => [piece.name, piece.count]),
     [
@@ -191,7 +216,7 @@ test("a shared build keeps what the catalog and the game's rules allow", () => {
     ],
   )
   assert.equal(build.spell, null)
-  assert.deepEqual(build.query, { items: "giay,,kiem", path: null, set: null, slots: "do*10,xanh*3", spell: null })
+  assert.deepEqual(build.query, { items: "giay,,kiem", path: null, set: "a,,b", slots: "do*10,xanh*3", spell: null })
 })
 
 test("a shared buying path keeps the parts its items use, and stays out of the picture's address", () => {
@@ -286,6 +311,113 @@ test("the picture is a 1200×630 JPEG, asked for again while one of its pictures
   // The same build, its arcana placed in another order.
   await whole.get("/share/build/vi/wukong.jpg?spell=toc-bien&slots=do*4,xanh*10&set=a,b,c,d,e&items=giay,,kiem")
   assert.equal(asked.length, first)
+})
+
+/** A link as the share sheet makes it: the hero in a skin, the build under a name of its own. */
+const LOOK = `show=set,stats&skin=wukong-ma-vuong-1&name=${encodeURIComponent('Hủy <diệt> "nhanh"')}`
+const worn: SharedSkin = {
+  ...skin,
+  skinKey: "wukong-ma-vuong-1",
+  name: "Ma vương",
+  heroCode: "wukong",
+  heroName: "Ngộ Không",
+  art: media("https://img.test/ma-vuong.jpg", 1386, 852),
+}
+const wardrobe = () => Promise.resolve(new Map([skin, worn].map((entry) => [entry.skinKey, entry])))
+
+test("a build shared in a skin and under a name says so in its preview, and its links keep them", async (t) => {
+  const { get } = await serve(t, { skinsOf: wardrobe })
+  const html = await (await get(`/vi/kho/build/ngo-khong?${LOOK}&${FULL}`)).text()
+  assert.equal(content(html, "og:title"), "Hủy &lt;diệt&gt; &quot;nhanh&quot; — Build Ngộ Không")
+  assert.ok(!html.includes("<diệt>"))
+  const kept = new URLSearchParams({
+    ...{ items: "giay,,kiem", set: "a,b,c,d,e", slots: "do*4,xanh*10", spell: "toc-bien" },
+    ...{ show: "set,stats", skin: "wukong-ma-vuong-1", name: 'Hủy <diệt> "nhanh"' },
+  })
+  assert.equal(content(html, "og:url"), `${SITE}/vi/kho/build/ngo-khong?${kept}`)
+  assert.equal(content(html, "og:image"), `${SITE}/share/build/vi/wukong.jpg?${kept}`)
+  assert.equal(content(html, "robots"), "noindex")
+})
+
+test("the picture shows the skin's artwork and only the parts asked for, wide for the link and tall to keep", async (t) => {
+  const asked: string[] = []
+  const picture = (url: string) => (asked.push(url), loadImage(Buffer.from(TEMPLATE_PICTURE, "base64")))
+  const { get } = await serve(t, { skinsOf: wardrobe, picture })
+  const wide = await get(`/share/build/vi/wukong.jpg?${FULL}&${LOOK}`)
+  assert.match(wide.headers.get("cache-control")!, /max-age=86400/)
+  assert.deepEqual(
+    asked.sort(),
+    ["a", "b", "c", "d", "e", "giay", "kiem"].map((code) => `https://img.test/${code}.png`).concat(worn.art!.assetId),
+  )
+  const tall = await get(`/share/build/vi/wukong.jpg?${FULL}&${LOOK}&tall=1`)
+  assert.match(tall.headers.get("cache-control")!, /max-age=86400/)
+  const card = await loadImage(Buffer.from(await tall.arrayBuffer()))
+  assert.deepEqual([card.width, card.height], [1080, 1350])
+})
+
+test("another hero's skin is left out, and a picture without what it was asked to show is not kept", async (t) => {
+  const picture = () => loadImage(Buffer.from(TEMPLATE_PICTURE, "base64"))
+  const strange = `${FULL}&show=set&skin=${skin.skinKey}`
+  const { get } = await serve(t, { skinsOf: wardrobe, picture })
+  assert.ok(!(await (await get(`/vi/kho/build/ngo-khong?${strange}`)).text()).includes(skin.skinKey))
+  assert.equal((await get(`/share/build/vi/wukong.jpg?${strange}`)).headers.get("cache-control"), "no-store")
+
+  t.mock.method(console, "error", () => {})
+  const away = await serve(t, {
+    catalogOf: () => Promise.resolve({ ...catalog, stats: null }),
+    skinsOf: () => Promise.reject(new Error("the skins are away")),
+    picture,
+  })
+  for (const look of [LOOK, "show=stats", "show=set&skin=wukong-ma-vuong-1"]) {
+    const answer = await away.get(`/share/build/vi/wukong.jpg?${FULL}&${look}`)
+    assert.equal(answer.status, 200)
+    assert.equal(answer.headers.get("cache-control"), "no-store", look)
+  }
+  // A build that tells no stats does not wait for them.
+  const plain = await away.get(`/share/build/vi/wukong.jpg?${FULL}&show=set`)
+  assert.match(plain.headers.get("cache-control")!, /max-age=86400/)
+})
+
+test("a form wears its own skins and those every form shares, not the ones of another form", async (t) => {
+  const own = (heroCode: string): SharedSkin => ({ ...skin, skinKey: `s-${heroCode}`, heroCode })
+  const skins = ["flowborn", "flowborn-marksman", "flowborn-mage"].map(own)
+  const { get } = await serve(t, {
+    skinsOf: () => Promise.resolve(new Map(skins.map((entry) => [entry.skinKey, entry]))),
+  })
+  const kept = async (key: string) =>
+    content(
+      await (await get(`/vi/kho/build/flowborn-marksman?${FULL}&show=set&skin=${key}`)).text(),
+      "og:image",
+    )!.includes(`skin=${key}`)
+  assert.deepEqual(await Promise.all(skins.map((entry) => kept(entry.skinKey))), [true, true, false])
+})
+
+test("the picture's stats are the page's: the hero's own at the last level with what the build adds", () => {
+  const items = catalog.items.map((entry) =>
+    entry.code === "kiem" ? { ...entry, content: { ...entry.content, stats: [{ key: "armor", value: 60 }] } } : entry,
+  )
+  const [hero] = catalog.stats!.heroes
+  const read = sharedBuildStats(
+    readBuildQuery(new URLSearchParams(FULL)),
+    { ...catalog, items } as ShareCatalog,
+    { stats: hero!.stats, rules: [] },
+    "vi-VN",
+  )
+  const value = (key: string) => read.find((stat) => stat.key === key)?.value
+  assert.equal(value("HP"), 3000 + 200 * 14)
+  // The sword's 60, then a point from each of the fourteen arcana.
+  assert.equal(value("ARMOR"), 100 + 10 * 14 + 60 + 14)
+})
+
+test("the tall picture has an address of its own, and a look without a skin or a name leaves them out", () => {
+  const params = new URLSearchParams(`${FULL}&show=la`)
+  const build = readSharedBuild(readBuildQuery(params), catalog, null, "vi-VN", {
+    look: readBuildLook(params),
+    skin: sharedBuildSkin(worn),
+  })
+  assert.match(sharedBuildPicture(build, "vi"), /&show=items&skin=wukong-ma-vuong-1$/)
+  assert.equal(sharedBuildPicture(build, "vi", true), `${sharedBuildPicture(build, "vi")}&tall=1`)
+  assert.equal(build.skin?.art?.url, "https://img.test/ma-vuong.jpg")
 })
 
 test("a hero with forms is drawn as its first form", async (t) => {
@@ -424,6 +556,12 @@ test("a section the catalog has no pictures of is drawn with its words alone", a
   assert.deepEqual(asked, [])
 })
 
+test("a hero's Build page with nothing put in shows the card of the Build section", () => {
+  const hero = buildMeta({ code: "violet", name: "Violet" }, "vi-VN")
+  assert.equal(hero.card?.url, sectionCard("builds", "vi-VN").url)
+  assert.equal(hero.card?.alt, "Build Violet")
+})
+
 test("only the sections whose pages name a card of their own are drawn, in the languages cards are drawn in", async (t) => {
   const { get } = await serve(t)
   assert.equal((await get(sectionCard("spells", "en-US").url)).status, 200)
@@ -511,6 +649,30 @@ test("each section's card has a scene of its own, made of what the section is kn
     scenePictures(scene("heroes", "vi-VN", dated as ShareCatalog)).map((url) => url.replace("https://img.test/", "")),
     ["zill.png", "arthur.png", "aoi.png"],
   )
+  // Builds: the board's items, then strong enchantments of two branches, Flicker and one arcana of each color.
+  const strong = (code: string, content: object) => entry(code, code, code, { tier: 3, ...content })
+  const pieces = {
+    ...catalog,
+    enchantments: [
+      strong("ma-tinh", { branchCode: "vuc" }),
+      strong("ma-chu", { branchCode: "vuc" }),
+      strong("yeu", { branchCode: "thap", tier: 1 }),
+      strong("than-quang", { branchCode: "thap" }),
+    ],
+    arcana: [
+      strong("do", { color: "RED" }),
+      strong("do-khac", { color: "RED" }),
+      strong("tim", { color: "PURPLE" }),
+      strong("xanh", { color: "GREEN" }),
+    ],
+    spells: [strong("toc-bien", {})],
+  } as unknown as ShareCatalog
+  const picture = (code: string) => `https://img.test/${code}.png`
+  assert.deepEqual((scene("builds", "vi-VN", pieces) as Extract<SectionScene, { kind: "board" }>).loose, {
+    enchantments: ["ma-tinh", "than-quang"].map(picture),
+    spell: picture("toc-bien"),
+    arcana: ["do", "tim", "xanh"].map(picture),
+  })
   // A section with nothing to show, or whose entries the catalog lacks, stands with its menu mark.
   assert.equal(scene("ranked").kind, "mark")
   assert.equal(scene("enchantments", "vi-VN", { ...catalog, branches: [] }).kind, "mark")
