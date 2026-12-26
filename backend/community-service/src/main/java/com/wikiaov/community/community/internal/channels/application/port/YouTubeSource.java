@@ -31,6 +31,11 @@ public interface YouTubeSource {
      */
     Optional<UploadPage> playlist(String playlistId, @Nullable String pageToken, int size);
 
+    /** A channel's own list of its long videos, without its broadcasts and Shorts; or of its Shorts. */
+    static String uploadsOf(String channelId, boolean shorts) {
+        return (shorts ? "UUSH" : "UULF") + channelId.substring(2);
+    }
+
     /** The public videos among these ids (at most 50); private and removed ones are left out. One unit. */
     List<VideoFacts> videos(Collection<String> ids);
 
@@ -78,6 +83,7 @@ public interface YouTubeSource {
     /**
      * {@code channelId} and {@code channelTitle} name the channel that published the video; {@code streamed} says it
      * is, or was, a live broadcast, and {@code startedAt} when it began (or is due to begin, while it is announced).
+     * {@code watching} is how many follow a broadcast that is on now, absent when its channel hides it.
      */
     record VideoFacts(
             String id,
@@ -90,8 +96,17 @@ public interface YouTubeSource {
             @Nullable String channelTitle,
             boolean streamed,
             @Nullable String description,
-            @Nullable Instant startedAt
+            @Nullable Instant startedAt,
+            @Nullable Long watching
     ) {
+        public VideoFacts(String id, String title, Instant publishedAt, @Nullable Integer durationSeconds,
+                @Nullable Long viewCount, @Nullable Broadcast broadcast, @Nullable String channelId,
+                @Nullable String channelTitle, boolean streamed, @Nullable String description,
+                @Nullable Instant startedAt) {
+            this(id, title, publishedAt, durationSeconds, viewCount, broadcast, channelId, channelTitle, streamed,
+                    description, startedAt, null);
+        }
+
         public VideoFacts(String id, String title, Instant publishedAt, @Nullable Integer durationSeconds,
                 @Nullable Long viewCount, @Nullable Broadcast broadcast, @Nullable String channelId,
                 @Nullable String channelTitle, boolean streamed) {

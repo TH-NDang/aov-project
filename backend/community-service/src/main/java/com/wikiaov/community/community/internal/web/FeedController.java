@@ -4,6 +4,8 @@ import com.wikiaov.community.community.internal.feed.application.CommunityFeed;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.ActivePages;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideo;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideos;
+import com.wikiaov.community.community.internal.feed.application.FeedViews.LiveNow;
+import com.wikiaov.community.community.internal.feed.application.FeedViews.OfficialChannels;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.Topics;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
 import com.wikiaov.community.platform.ApiPaths;
@@ -53,6 +55,36 @@ class FeedController implements FeedApi {
             @RequestParam(defaultValue = "12") int size) {
         QueryParameters.requireOnly(request, Set.of("size"));
         return kept(feed.next(youtubeId, size));
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/feed/live", version = "1")
+    public ResponseEntity<LiveNow> live() {
+        QueryParameters.requireOnly(request, Set.of());
+        var live = feed.live();
+        // Until the first reading is done the answer is not worth keeping: a reader asks again in a moment.
+        return live.checkedAt() == null
+                ? ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(live)
+                : kept(live);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/feed/official/videos", version = "1")
+    public ResponseEntity<PageSlice<FeedVideo>> officialVideos(@RequestParam(required = false) VideoForm form,
+            @RequestParam(required = false) String region, @RequestParam(required = false) String channel,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "24") int size) {
+        QueryParameters.requireOnly(request, Set.of("form", "region", "channel", "page", "size"));
+        var videos = feed.officialVideos(form == VideoForm.LIVE ? null : form, region, channel, page, size);
+        return videos.totalElements() == 0
+                ? ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(videos)
+                : kept(videos);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/feed/official/channels", version = "1")
+    public ResponseEntity<OfficialChannels> officialChannels() {
+        QueryParameters.requireOnly(request, Set.of());
+        return kept(feed.officialChannels());
     }
 
     @Override

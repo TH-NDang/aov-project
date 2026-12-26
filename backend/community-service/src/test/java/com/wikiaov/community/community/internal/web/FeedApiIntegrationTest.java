@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
 import com.wikiaov.community.community.internal.library.domain.TitleReading.HeroName;
@@ -16,6 +17,7 @@ import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -146,6 +148,46 @@ class FeedApiIntegrationTest {
     }
 
     @Test
+    void theOfficialVideosAreListedByRegionWithEveryVideoOfADay() throws Exception {
+        var newest = libraryVideo("VIDEO", "Patch 1.60", Duration.ofMinutes(10), null);
+        var sameDay = libraryVideo("VIDEO", "Trailer", Duration.ofMinutes(20), null);
+        officialPage();
+        api.send(as(post(ADMIN + "/videos/retag"), "editor", STAFF), null, 200);
+
+        var home = api.send(official("VN"), null, 200);
+        assertThat(ids(home)).contains(newest, sameDay);
+        assertThat(home.path("items").get(0).path("channel").path("region").asString()).isEqualTo("VN");
+        assertThat(ids(api.send(official("TH"), null, 200))).isEmpty();
+        assertThat(ids(api.send(official("GLOBAL"), null, 200))).doesNotContain(newest, sameDay);
+        assertThat(ids(api.send(official("VN").param("channel", GARENA_CHANNEL), null, 200))).contains(newest);
+        assertThat(ids(api.send(official("VN").param("channel", "UC" + "x".repeat(22)), null, 200))).isEmpty();
+        api.send(official("Vietnam"), null, 400);
+
+        var channels = api.send(get(ROOT + "/feed/official/channels"), null, 200).path("items");
+        var listed = new ArrayList<String>();
+        channels.forEach(row -> listed.add(row.path("channel").path("id").asString()));
+        assertThat(listed).contains(GARENA_CHANNEL);
+    }
+
+    @Test
+    void aBroadcastAPageAnnouncedIsAmongTheLiveOnes() throws Exception {
+        String page = publishedPage();
+        String elsewhere = publishedPage();
+        announce(page, "https://www.youtube.com/live/AbCdEfGhI-1?feature=share", "Semi-final");
+        announce(elsewhere, "https://example.com/live", "Show match");
+
+        var live = api.send(get(ROOT + "/feed/live"), null, 200).path("live");
+
+        var found = new HashMap<String, JsonNode>();
+        live.forEach(video -> found.put(video.path("channel").path("pageId").asString(), video));
+        assertThat(found.get(page).path("id").asString()).isEqualTo("AbCdEfGhI-1");
+        assertThat(found.get(page).path("title").asString()).isEqualTo("Semi-final");
+        assertThat(found.get(elsewhere).path("id").isNull()).isTrue();
+        assertThat(api.send(get(ROOT + "/feed/videos/AbCdEfGhI-1"), null, 200).path("broadcast").asString())
+                .isEqualTo("LIVE");
+    }
+
+    @Test
     void aSubjectWithoutVideosAndBadQueriesAreAnsweredPlainly() throws Exception {
         assertThat(api.send(get(ROOT + "/feed/videos").param("about", "team:" + UUID.randomUUID()), null, 200)
                 .path("totalElements").asInt()).isZero();
@@ -221,6 +263,14 @@ class FeedApiIntegrationTest {
                 UUID.fromString(post));
     }
 
+    private MockHttpServletRequestBuilder official(String region) {
+        return get(ROOT + "/feed/official/videos").param("form", "VIDEO").param("region", region);
+    }
+
+    private void announce(String page, String url, String title) throws Exception {
+        api.send(as(put(ADMIN + "/pages/" + page + "/live"), "editor", STAFF), Map.of("url", url, "title", title), 200);
+    }
+
     /** A new page the first official channel stands for from now on. */
     private String officialPage() throws Exception {
         String page = publishedPage();
@@ -230,8 +280,9 @@ class FeedApiIntegrationTest {
 
     private String publishedPage() throws Exception {
         var page = api.send(as(post(ADMIN + "/pages"), "editor", STAFF), Map.of("kind", "ORGANIZATION", "code",
-                "feed-" + UUID.randomUUID(), "content", Map.of("name", "Page " + UUID.randomUUID(), "sources",
-                        List.of(Map.of("label", "Official", "url", "https://example.com")))),
+                "feed-" + UUID.randomUUID(), "content",
+                Map.of("name", "Page " + UUID.randomUUID(), "country", "Việt Nam",
+                        "sources", List.of(Map.of("label", "Official", "url", "https://example.com")))),
                 200);
         return api.send(as(post(ADMIN + "/pages/" + page.path("id").asString() + "/publish"), "editor", STAFF),
                 Map.of("version", page.path("version").asLong()), 200).path("id").asString();

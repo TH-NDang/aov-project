@@ -51,7 +51,8 @@ class CreatorUploadsTest {
     private final HeroNames heroNames = mock(HeroNames.class);
     private final ArrayDeque<Runnable> behind = new ArrayDeque<>();
     private final Ticking clock = new Ticking();
-    private final CreatorUploads uploads = new CreatorUploads(pages, profiles, channels, heroNames, behind::add, clock);
+    private final CreatorUploads uploads = new CreatorUploads(new ChannelBook(pages, profiles, channels), heroNames,
+            behind::add, clock);
 
     @BeforeEach
     void oneCreator() {
@@ -86,6 +87,8 @@ class CreatorUploadsTest {
         assertThat(video.channel().name()).isEqualTo("VuxGaming");
         assertThat(video.channel().avatarUrl()).isEqualTo("https://yt3.ggpht.com/vux");
         assertThat(video.channel().pageCode()).isEqualTo("vux");
+        assertThat(video.channel().region()).isEqualTo("VN");
+        assertThat(video.channel().official()).isFalse();
         assertThat(uploads.videos().get(1).form()).isEqualTo(VideoForm.SHORT);
         assertThat(behind).isEmpty();
     }
