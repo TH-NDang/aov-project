@@ -73,10 +73,11 @@ public interface GameRepository extends JpaRepository<GameRecord, UUID> {
      * counted by how much of it a game holds: a game with nine players of ten counts 0.9 for the players, one with a
      * winner and no duration 0.5 for the result. The picks weigh ten heroes and the bans a game should have: four a
      * side from 2019, before that as many as the most any game of the match holds, since older stages banned two, three
-     * or four heroes and the 2017 sources hardly record any. Where a tournament's broadcasts are gone, a game without a
-     * video of its own is not asked for what only a video shows unless it holds it whole. A tournament is asked for its
-     * arcana only once a game of it holds arcana the broadcast showed, since only some broadcasts from 2026 show them
-     * (V054). `due` is how many games each part is counted of: the games there are and those only the score of a match
+     * or four heroes and the 2017 sources hardly record any. Where the broadcasts are gone, a game without a video of its
+     * own is only asked for as much of what only a video shows as it holds, so a gap nobody can fill never lowers a share:
+     * the games of a tournament marked so, of a match without a video marked so, and of every match without a video in a
+     * tournament before 2023. A tournament is asked for its arcana only once a game of it holds arcana the broadcast
+     * showed, since only some broadcasts from 2026 show them (V054). `due` is how many games each part is counted of: the games there are and those only the score of a match
      * tells of, which hold nothing. The database keeps what each game holds beside its content (V053), so the count
      * opens no game's content. The bans each match holds are grouped once, not looked up per match, which scanned every
      * game for each match. A game was changed after its publication when it was written more than two seconds later,
@@ -94,10 +95,12 @@ public interface GameRepository extends JpaRepository<GameRecord, UUID> {
             SELECT s.id, s.tournament_id,
                    CASE WHEN score.games IS NULL THEN 0
                         ELSE least(score.games, CAST(s.content->>'bestOf' AS integer)) END AS told,
-                   coalesce(CAST(t.content->>'videosLost' AS boolean), false) AS lost,
-                   CASE WHEN coalesce(t.season_year, CAST(extract(year FROM t.starts_on) AS integer), 9999) >= 2019
-                        THEN 4
-                        ELSE coalesce(held.bans, 0) END AS bans
+                   coalesce(CAST(t.content->>'videosLost' AS boolean), false)
+                       OR (coalesce(s.content->>'sourceUrl', '')
+                               !~ '^https://(www[.]|m[.]|)(youtube[.]com/(watch|live/|embed/|shorts/)|youtu[.]be/)'
+                           AND (played.year < 2023
+                                OR coalesce(CAST(s.content->>'videoLost' AS boolean), false))) AS lost,
+                   CASE WHEN played.year >= 2019 THEN 4 ELSE coalesce(held.bans, 0) END AS bans
               FROM tournament.series s
               JOIN tournament.tournament t ON t.id = s.tournament_id
               LEFT JOIN (SELECT series_id, max(greatest(seats[2], seats[3])) AS bans
@@ -105,6 +108,9 @@ public interface GameRepository extends JpaRepository<GameRecord, UUID> {
              CROSS JOIN LATERAL (
                    SELECT CAST(s.content->'result'->>'scoreA' AS integer)
                             + CAST(s.content->'result'->>'scoreB' AS integer) AS games) AS score
+             CROSS JOIN LATERAL (
+                   SELECT coalesce(t.season_year, CAST(extract(year FROM t.starts_on) AS integer), 9999)
+                              AS year) AS played
              WHERE s.deleted_at IS NULL),
         part AS (
             SELECT match.id, match.tournament_id, match.told, match.lost, game.series_id, game.published_at,
@@ -124,18 +130,18 @@ public interface GameRepository extends JpaRepository<GameRecord, UUID> {
                    count(series_id) FILTER (WHERE NOT unseen) AS seen,
                    coalesce(sum(result), 0) AS result,
                    coalesce(sum(mvp), 0) AS mvp,
-                   coalesce(sum(CASE WHEN unseen THEN floor(picks) ELSE picks END), 0) AS picks,
-                   coalesce(sum(CASE WHEN unseen THEN floor(players) ELSE players END), 0) AS players,
-                   coalesce(sum(CASE WHEN unseen THEN floor(spells) ELSE spells END), 0) AS spells,
-                   coalesce(sum(CASE WHEN unseen THEN floor(enchantments) ELSE enchantments END), 0) AS enchantments,
-                   coalesce(sum(CASE WHEN unseen THEN floor(arcana) ELSE arcana END), 0) AS arcana,
-                   coalesce(sum(CASE WHEN unseen THEN floor(items) ELSE items END), 0) AS items,
-                   coalesce(sum(floor(picks)) FILTER (WHERE unseen), 0) AS whole_picks,
-                   coalesce(sum(floor(players)) FILTER (WHERE unseen), 0) AS whole_players,
-                   coalesce(sum(floor(spells)) FILTER (WHERE unseen), 0) AS whole_spells,
-                   coalesce(sum(floor(enchantments)) FILTER (WHERE unseen), 0) AS whole_enchantments,
-                   coalesce(sum(floor(arcana)) FILTER (WHERE unseen), 0) AS whole_arcana,
-                   coalesce(sum(floor(items)) FILTER (WHERE unseen), 0) AS whole_items,
+                   coalesce(sum(picks), 0) AS picks,
+                   coalesce(sum(players), 0) AS players,
+                   coalesce(sum(spells), 0) AS spells,
+                   coalesce(sum(enchantments), 0) AS enchantments,
+                   coalesce(sum(arcana), 0) AS arcana,
+                   coalesce(sum(items), 0) AS items,
+                   coalesce(sum(picks) FILTER (WHERE unseen), 0) AS held_picks,
+                   coalesce(sum(players) FILTER (WHERE unseen), 0) AS held_players,
+                   coalesce(sum(spells) FILTER (WHERE unseen), 0) AS held_spells,
+                   coalesce(sum(enchantments) FILTER (WHERE unseen), 0) AS held_enchantments,
+                   coalesce(sum(arcana) FILTER (WHERE unseen), 0) AS held_arcana,
+                   coalesce(sum(items) FILTER (WHERE unseen), 0) AS held_items,
                    coalesce(sum(arcana_shown), 0) AS arcana_shown
               FROM part
              GROUP BY id, tournament_id, told, lost),
@@ -157,14 +163,14 @@ public interface GameRepository extends JpaRepository<GameRecord, UUID> {
                CAST(sum(arcana) AS double precision) AS arcana,
                CAST(sum(items) AS double precision) AS items,
                CAST(sum(games + untold) AS double precision) AS dueResult,
-               CAST(sum(seen + whole_picks + unseen_untold) AS double precision) AS duePicks,
-               CAST(sum(seen + whole_players + unseen_untold) AS double precision) AS duePlayers,
+               CAST(sum(seen + held_picks + unseen_untold) AS double precision) AS duePicks,
+               CAST(sum(seen + held_players + unseen_untold) AS double precision) AS duePlayers,
                CAST(sum(games + untold) AS double precision) AS dueMvp,
-               CAST(sum(seen + whole_spells + unseen_untold) AS double precision) AS dueSpells,
-               CAST(sum(seen + whole_enchantments + unseen_untold) AS double precision) AS dueEnchantments,
-               CAST(CASE WHEN sum(arcana_shown) > 0 THEN sum(seen + whole_arcana + unseen_untold) ELSE 0 END
+               CAST(sum(seen + held_spells + unseen_untold) AS double precision) AS dueSpells,
+               CAST(sum(seen + held_enchantments + unseen_untold) AS double precision) AS dueEnchantments,
+               CAST(CASE WHEN sum(arcana_shown) > 0 THEN sum(seen + held_arcana + unseen_untold) ELSE 0 END
                     AS double precision) AS dueArcana,
-               CAST(sum(seen + whole_items + unseen_untold) AS double precision) AS dueItems
+               CAST(sum(seen + held_items + unseen_untold) AS double precision) AS dueItems
           FROM due
          GROUP BY tournament_id
         """)
