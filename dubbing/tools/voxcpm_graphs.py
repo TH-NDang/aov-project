@@ -161,35 +161,31 @@ def in_turn(graph: Graph, x: str, name: str, layers: int, bits: int, places: boo
 
 def at_once(graph: Graph, x: str, name: str, layers: int, bits: int, size: int) -> str:
     """Layers for sequences of a fixed small size, in which everything sees everything."""
-    cos, sin = (graph.tensor(f"{wave} {size}", (size, HEAD // 2)) for wave in ("cos", "sin"))
+    waves = [graph.tensor(f"{wave} {size}", (size, HEAD // 2)) for wave in ("cos", "sin")]
 
-    def heads(y: str, count: int) -> str:
-        y = graph.op("Reshape", y, graph.number([-1, size, count, HEAD]))
-        return graph.op("Transpose", y, perm=[0, 2, 1, 3])
+    def shaped(y: str, *shape: int) -> str:
+        return graph.op("Reshape", y, graph.number(shape))
 
-    def placed(y: str) -> str:
-        a, b = graph.cut(y, 0, HEAD // 2, -1), graph.cut(y, HEAD // 2, HEAD, -1)
-        first = graph.op("Sub", graph.op("Mul", a, cos), graph.op("Mul", b, sin))
-        second = graph.op("Add", graph.op("Mul", b, cos), graph.op("Mul", a, sin))
-        return graph.op("Concat", first, second, axis=-1)
+    def placed(y: str, count: int) -> str:
+        y = shaped(y, -1, size, count * HEAD)
+        return graph.op("RotaryEmbedding", y, graph.number([0]), *waves, domain=MICROSOFT)
+
+    def shared(y: str) -> str:
+        """Eight heads that ask share one that answers."""
+        y = graph.op("Transpose", shaped(y, -1, size, KEYS, 1, HEAD), perm=[0, 2, 3, 1, 4])
+        return shaped(graph.op("Expand", y, graph.number([1, 1, HEADS // KEYS, 1, 1])), -1, HEADS, size, HEAD)
 
     # All sequences go through the big multiplications as one, which takes less time.
-    x = graph.op("Reshape", x, graph.number([1, -1, SMALL]))
+    x = shaped(x, 1, -1, SMALL)
     for i in range(layers):
         layer = f"{name}.blk.{i}"
         y = graph.norm(x, f"{layer}.attn_norm")
-        ask = placed(heads(graph.linear(y, f"{layer}.attn_q", bits), HEADS))
-        key = placed(heads(graph.linear(y, f"{layer}.attn_k", bits), KEYS))
-        value = heads(graph.linear(y, f"{layer}.attn_v", bits), KEYS)
-        # Eight heads share one key: they stand below each other in one matrix.
-        ask = graph.op("Reshape", ask, graph.number([-1, KEYS, HEADS // KEYS * size, HEAD]))
-        ask = graph.op("Mul", ask, graph.number(HEAD**-0.5, np.float32))
-        share = graph.op("Softmax", graph.op("MatMul", ask, graph.op("Transpose", key, perm=[0, 1, 3, 2])), axis=-1)
-        y = graph.op("Reshape", graph.op("MatMul", share, value), graph.number([-1, HEADS, size, HEAD]))
-        y = graph.op("Reshape", graph.op("Transpose", y, perm=[0, 2, 1, 3]), graph.number([1, -1, HEADS * HEAD]))
+        ask, key, value = (graph.linear(y, f"{layer}.attn_{part}", bits) for part in "qkv")
+        given = placed(ask, HEADS), shared(placed(key, KEYS)), shared(value)
+        y = shaped(graph.op("MultiHeadAttention", *given, domain=MICROSOFT, num_heads=HEADS), 1, -1, HEADS * HEAD)
         x = graph.op("Add", x, graph.linear(y, f"{layer}.attn_output", bits))
         x = graph.forward(x, layer, bits)
-    return graph.op("Reshape", graph.norm(x, f"{name}.output_norm"), graph.number([-1, size, SMALL]))
+    return shaped(graph.norm(x, f"{name}.output_norm"), -1, size, SMALL)
 
 
 def hear(graph: Graph) -> bytes:

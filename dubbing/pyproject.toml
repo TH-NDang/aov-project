@@ -9,6 +9,8 @@ dependencies = [
   "fastapi>=0.168,<1",
   "numpy>=2.1,<3",
   "onnxruntime>=1.32,<2",
+  # Microsoft's add-on that lets it use the graphics card.
+  "onnxruntime-ep-webgpu>=0.6,<1; sys_platform == 'win32'",
   "sherpa-onnx>=1.12",
   "soundfile>=0.13",
   # 1.0 is another library with another way of asking.

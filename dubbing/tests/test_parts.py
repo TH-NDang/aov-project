@@ -2,15 +2,17 @@ import io
 import json
 import os
 import struct
+import sys
 import threading
 import zipfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 import soundfile as sf
 
-from dub import claude, config, fit, listen, models, names, split, translate, vietnamese, voice, voxcpm_files
+from dub import claude, config, fit, listen, models, names, split, translate, vietnamese, voice, voxcpm, voxcpm_files
 from dub.config import SAMPLE_RATE, DubError
 from dub.models import Model
 from dub.work import Work, srt
@@ -293,6 +295,67 @@ def test_the_cloning_voice_is_made_from_its_file():
         assert set(graphs.namelist()) == {"tensors.json", *(f"{name}.onnx" for name in lists)}
     ways = {asked.split(" ")[0] for tensors in lists.values() for _, asked in tensors}
     assert all(hasattr(make, f"_{way}") for way in ways)
+
+
+def a_device(maker="WebGPU", **facts):
+    return SimpleNamespace(ep_name=maker, device=SimpleNamespace(metadata=facts))
+
+
+@pytest.mark.parametrize(
+    ("devices", "place"),
+    [
+        ([], None),
+        ([a_device(Discrete="0", DxgiVideoMemory="8000 MB", DxgiHighPerformanceIndex="0")], None),
+        ([a_device(Discrete="1", DxgiVideoMemory="2010 MB", DxgiHighPerformanceIndex="0")], None),
+        (
+            [
+                a_device("CPU"),
+                a_device(Discrete="0", DxgiVideoMemory="483 MB", DxgiHighPerformanceIndex="1"),
+                a_device(Discrete="1", DxgiVideoMemory="3962 MB", DxgiHighPerformanceIndex="0"),
+            ],
+            "0",
+        ),
+    ],
+)
+def test_which_graphics_card_is_used(monkeypatch, devices, place):
+    add_on = SimpleNamespace(get_ep_name=lambda: "WebGPU", get_library_path=lambda: "")
+    monkeypatch.setitem(sys.modules, "onnxruntime_ep_webgpu", add_on)
+    monkeypatch.setattr(voxcpm.sys, "platform", "win32")
+    monkeypatch.setattr(voxcpm.ort, "get_ep_devices", lambda: devices)
+    monkeypatch.setattr(voxcpm.ort, "register_execution_provider_library", lambda *_: None)
+    card = voxcpm.find_card()
+    assert (card and card.place) == place
+    monkeypatch.setenv("DUB_CARD", "0")
+    assert voxcpm.find_card() is None
+
+
+def test_a_card_that_fails_is_done_without(monkeypatch, capsys):
+    class Model:
+        def __init__(self, *_paths_and_threads, card=None):
+            self.card = card
+
+        def leave_card(self):
+            self.card = None
+
+        def say(self, text, *_):
+            if self.card:
+                raise RuntimeError("the card is lost")
+            return np.full(4, len(text), np.float32)
+
+    monkeypatch.setattr(voxcpm, "VoxCPM", lambda *given: Model(*given[:3], card=given[3] if given[3:] else None))
+    monkeypatch.setattr(voxcpm, "find_card", lambda: "a card")
+    voices = voice.Voices()
+    for _ in range(2):
+        assert voices.say("clone", voice.Ask("Tell me", "en", "calm", 1))[0][0] == len("Tell me")
+    assert capsys.readouterr().err.count("the card is lost") == 1
+
+    def unknown():
+        raise ImportError("blocked")
+
+    monkeypatch.setattr(voxcpm, "find_card", unknown)
+    longer = voice.Voices().say("clone", voice.Ask("Tell me what you think of it", "en", "calm", 1))
+    assert longer[0][0] == len("(calm, friendly, explaining)Tell me what you think of it")
+    assert "blocked" in capsys.readouterr().err
 
 
 def test_chinese_for_the_voice_is_simplified():

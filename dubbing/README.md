@@ -115,6 +115,7 @@ docker run -d --name dubbing -p 127.0.0.1:8790:8790 -v dubbing-data:/data \
 | `DUB_HOME` | `~/.dub` | Nơi giữ video và kết quả |
 | `DUB_MODELS` | `$DUB_HOME/models` | Nơi giữ các bộ xử lý đã tải |
 | `DUB_THREADS` | nửa số luồng, từ 2 đến 8 | Số luồng được dùng |
+| `DUB_CARD` | tự tìm | `0` để giọng giống người nói không dùng card đồ họa |
 | `DUB_PASSWORD` | trống | Mật khẩu vào trang, và giữa hai máy |
 | `DUB_VOICE_URL` | trống | Máy khác tạo giọng giống người nói |
 | `DUB_TRANSLATE_MODEL` | `claude-opus-5-6` | Mô hình dịch; mô hình này cần tài khoản cho lưu dữ liệu 30 ngày |

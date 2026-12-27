@@ -3,6 +3,7 @@
 import io
 import json
 import math
+import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -110,21 +111,43 @@ class Voices:
 
 
 def _open_voxcpm():
-    from .voxcpm import VoxCPM
+    from . import voxcpm
 
-    return VoxCPM(MODELS["voice-clone"].path, MODELS["voice-clone-words"].path, threads())
+    given = MODELS["voice-clone"].path, MODELS["voice-clone-words"].path, threads()
+    try:
+        if card := voxcpm.find_card():
+            return voxcpm.VoxCPM(*given, card)
+    except Exception as error:
+        _without_card(error)
+    return voxcpm.VoxCPM(*given)
 
 
 def _say_voxcpm(model, ask: Ask) -> tuple[np.ndarray, int]:
     from .voxcpm import HEARS, RATE
 
-    followed = model.follow(media.samples(ask.reference, HEARS)) if ask.reference else None
+    recording = media.samples(ask.reference, HEARS) if ask.reference else None
     text = simplified(ask.text) if ask.language == "zh" else ask.text
     seconds = len(text) / (4.5 if ask.language == "zh" else 12)
     # The feeling, told in words, drowns a text of two or three of them. Those take it from the recording alone.
     told = f"({MOODS[ask.mood]}){text}" if seconds > 2 else text
-    # Three times as long as people take for it, and a little for a breath.
-    return model.say(told, 2 + 3 * seconds, ask.seed, followed, ask.useless), RATE
+
+    def said() -> np.ndarray:
+        followed = None if recording is None else model.follow(recording)
+        # Three times as long as people take for it, and a little for a breath.
+        return model.say(told, 2 + 3 * seconds, ask.seed, followed, ask.useless)
+
+    try:
+        return said(), RATE
+    except Exception as error:
+        if not model.card:
+            raise
+        _without_card(error)
+        model.leave_card()
+        return said(), RATE
+
+
+def _without_card(error: Exception) -> None:
+    print(f"the voice goes on without the graphics card: {type(error).__name__}: {error}", file=sys.stderr)
 
 
 def simplified(text: str) -> str:
