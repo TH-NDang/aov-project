@@ -1,0 +1,61 @@
+# ADR-095 — Bản đồ đội tuyển: mỗi nước chia theo tầm ảnh hưởng của các đội
+
+**Trạng thái:** Chấp nhận  
+**Ngày:** 2026-12-27
+
+## Bối cảnh
+
+Chủ dự án yêu cầu ngày 27/12/2026 một trang trong mục Cộng đồng, tên tạm thời là "Bản đồ đội tuyển": thao tác như bản đồ
+thật, mỗi đội có một vùng, vùng rộng hay hẹp theo tầm ảnh hưởng (ví dụ thành tích), và biểu tượng của các đội ghép lại thành
+đúng hình dạng đất nước.
+
+Dữ liệu có sẵn: đội thuộc nước nào, hạng của đội ở từng giải, hạng giải S tới D (ADR-078), logo của đội. Không có thành phố
+hay tọa độ của đội.
+
+## Quyết định
+
+1. **Trang `/team-map`, danh sách thứ ba của Cộng đồng**, cạnh Kênh và Đội và tuyển thủ. Bốn nước được chia là bốn khu vực
+   chính: Việt Nam, Thái Lan, Đài Loan, Indonesia. Trang mở ở khu vực của người xem; `region`, `year` và `team` nằm trong
+   địa chỉ.
+2. **Tầm ảnh hưởng là tổng giá trị các hạng 1 tới 4** ở giải chính thức đã xong (`lib/team-influence.ts`):
+   - giải bậc S 100 điểm, A 60, B 25, C 10; bậc D, vòng loại và giao hữu không tính;
+   - hạng nhất nhận đủ, hạng nhì 60%, hạng ba 40%, hạng tư 30%; hạng chung như "3–4" lấy trung bình;
+   - sau mỗi năm còn một nửa, sau ba năm thì hết.
+
+   Đội có ít nhất 1,2% nước mình để còn nhìn ra logo. Năm nay chia cho các đội đang thi đấu (`GET /competitions/scene`); một
+   năm đã qua chia cho các đội có hạng trong 12 tháng trước đó. Đội tuyển quốc gia không có đất.
+3. **Diện tích đúng với tỉ lệ.** Mỗi nước được chia bằng biểu đồ lũy thừa có ràng buộc diện tích trên lưới khoảng 14.000 ô
+   (`model/territories.ts`), sai lệch dưới 0,5% diện tích nước. Biên giữa hai đội uốn theo một trường nhiễu cố định để trông
+   như biên thật. Năm trước được chia từ năm sau nó, bắt đầu từ hiện tại, nên một đội giữ chỗ khi xem qua các năm.
+4. **Vị trí trong nước chỉ là cách sắp xếp**, trang nói rõ điều này ở nút "i". Chỉ ba đội mang tên nơi mình ở có chỗ định sẵn:
+   Buriram United, Saigon Phantom, FPT Polytechnic.
+5. **Vẽ bằng Canvas 2D, không dùng thư viện bản đồ và không tải ô bản đồ từ dịch vụ ngoài.** Đường bờ biển lấy từ Natural
+   Earth 1:10m (phạm vi công cộng), rút gọn một lần bằng `scripts/team-map-lands.mjs` thành tệp 47 KB nén, chỉ tải cùng
+   trang này. Màu vùng đất lấy từ logo bằng chế độ hòa màu, không đọc điểm ảnh, vì ảnh ở `img.athahub.com` không cho đọc.
+6. **Quần đảo Hoàng Sa và quần đảo Trường Sa luôn có trên bản đồ và luôn có tên**, biển ghi "Biển Đông". Bản đồ hiện ở Việt
+   Nam bắt buộc như vậy (Nghị định 228/2026/NĐ-CP phạt việc thể hiện không đủ chủ quyền). Natural Earth ghi các đảo này dưới
+   tên khác, nên script bỏ chúng khỏi dữ liệu và trang tự vẽ theo tọa độ. Không đội nào có đất ở hai quần đảo.
+7. **`GET /competitions/cards` giữ hạng 1 tới 4 của giải cũ**, không chỉ hai hạng đầu, và giữ nhánh đấu cuối khi bảng chung
+   cuộc mới có một dòng (`CompetitionCard`). Với dữ liệu ngày 27/12/2026 có 412 kết quả được tính, bằng đúng số tính từ bản
+   đầy đủ; quy tắc cũ chỉ để lại 294. Câu trả lời tăng từ 116 lên 138 KB khi nén.
+
+## Phương án đã cân nhắc
+
+- **MapLibre hoặc Leaflet với ô bản đồ thật.** Có sẵn thao tác, nhưng phụ thuộc máy chủ ô bản đồ, riêng MapLibre thêm hơn
+  200 KB khi nén, và ô bản đồ quốc tế thường ghi tên hai quần đảo sai với luật Việt Nam.
+- **Chia theo tỉnh.** Tỉnh to nhỏ khác nhau nên diện tích không theo được tầm ảnh hưởng, và đội không có dữ liệu tỉnh.
+- **Bong bóng logo trên bản đồ.** Dễ làm, nhưng không có vùng của từng đội như yêu cầu.
+- **Tính ở máy chủ.** Chia một nước mất khoảng 0,1 giây trên máy người xem và chỉ dùng dữ liệu công khai đã tải sẵn cho các
+  trang khác, nên không cần thêm endpoint.
+
+## Đánh đổi
+
+- Bản đồ chỉ biết giải có hạng đã nhập; giải thiếu hạng ba, tư thì các đội đó không được tính.
+- Đội mạnh ở nước ít đội có phần đất lớn hơn đội mạnh ngang ở nước nhiều đội: diện tích chỉ so được trong một nước.
+- Người dùng trình đọc màn hình đọc danh sách đội bên cạnh, không đọc được hình vẽ.
+
+## Kiểm chứng
+
+- `CompetitionCardTest`; Stream: `tests/team-influence.test.ts` (điểm, giảm theo năm, giải không tính),
+  `tests/team-map.test.ts` (diện tích đúng tỉ lệ ở cả bốn nước, giữ chỗ qua các năm, logo nằm trong đất của đội, hai quần
+  đảo, thao tác thu phóng), `tests/stream-seo.test.ts` (trang tĩnh liệt kê đội theo nước).

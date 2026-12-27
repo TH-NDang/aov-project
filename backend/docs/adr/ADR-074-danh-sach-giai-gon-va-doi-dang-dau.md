@@ -18,18 +18,20 @@
 
 1. **`GET /competitions/cards`** trả mọi giải đã công bố trong một câu trả lời, mỗi giải chỉ còn thứ danh sách nói tới
    (`CompetitionCard`). Giải đang diễn ra, sắp diễn ra hoặc mới xong trong 45 ngày giữ lịch và bảng; giải cũ hơn chỉ giữ tên,
-   ngày, hệ thống giải và thứ cho biết nhà vô địch: hai hạng đầu, hoặc nhánh đấu cuối khi chưa có bảng chung cuộc.
+   ngày, hệ thống giải và thứ cho biết nhà vô địch: bốn hạng đầu (hai hạng đầu tới ADR-095), hoặc nhánh đấu cuối khi chưa có
+   bảng chung cuộc.
    `entrantCount` giữ số đội vì danh sách đội đã bị cắt.
 2. **`GET /competitions/scene`** trả các đội có thi đấu trong 365 ngày qua (`CompetitionScene`): giải mới nhất của đội, hạng ở
    giải đó, đội hình và ban huấn luyện của giải mới nhất có đăng ký, cùng những người bình luận và dẫn chương trình. Người
    đăng ký với trạng thái INACTIVE không có trong đội hình. `resting` là số đội còn lại, `firstYear` là năm đầu tiên.
 3. **Máy chủ giữ bản đã tính** (`KeptReading`) tới khi có giải được công bố, thu hồi, hoặc sang ngày mới. Snapshot của mọi
    giải là nhiều MB JSON nên chỉ mở lại khi cần, mỗi lần 50 giải.
-4. **Stream còn hai danh sách ở Cộng đồng**: Kênh (`/channels`), Đội và tuyển thủ (`/teams`). Kênh có các kênh Liên Quân
-   chính thức đứng đầu, vì một nơi tên là Cộng đồng mà thiếu tiếng nói của trò chơi thì khó hiểu (chủ dự án, 24/12/2026);
-   kênh của khu vực người đọc hiện lớn, kênh không ra video hơn một năm bị ẩn. Mỗi đội là một thẻ có đội hình; đội và tuyển
-   thủ lâu không thi đấu tìm bằng một ô ở cuối trang (`/competitions/participants`). `/creators`, `/pages`, `/players`,
-   `/people` và `/explore` cũ chuyển sang trang mới; trang riêng của từng người không đổi.
+4. **Stream còn hai danh sách ở Cộng đồng** (ADR-095 thêm Bản đồ đội tuyển): Kênh (`/channels`), Đội và tuyển thủ
+   (`/teams`). Kênh có các kênh Liên Quân chính thức đứng đầu, vì một nơi tên là Cộng đồng mà thiếu tiếng nói của trò chơi
+   thì khó hiểu (chủ dự án, 24/12/2026); kênh của khu vực người đọc hiện lớn, kênh không ra video hơn một năm bị ẩn. Mỗi
+   đội là một thẻ có đội hình; đội và tuyển thủ lâu không thi đấu tìm bằng một ô ở cuối trang
+   (`/competitions/participants`). `/creators`, `/pages`, `/players`, `/people` và `/explore` cũ chuyển sang trang mới;
+   trang riêng của từng người không đổi.
 5. **Logo lấy bản thu nhỏ** đã có cạnh ảnh gốc (ADR-055). Cách dựng địa chỉ chuyển từ Wiki sang `@aov/ui/lib/sized-image`.
 
 ## Đánh đổi
