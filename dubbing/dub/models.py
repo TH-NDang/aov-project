@@ -65,11 +65,11 @@ def _together(folder: str, source: str, files: list[tuple[str, int, str]]) -> di
 
 WORDS_ABROAD = "qwen3-asr-0.6b"
 VOICE_VI = "vieneu-v3-turbo"
-TONGUE = "whisper-tiny"
+TONGUE = "whisper-base"
 _QWEN = (
     f"{HUGGING}/csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/resolve/68818b2313fe77bd06f6a7c5068ff3ef59d02b8a"
 )
-_WHISPER = f"{HUGGING}/csukuangfj/sherpa-onnx-whisper-tiny/resolve/65176e2deb88badc814a94058666cadccc29b61c"
+_WHISPER = f"{HUGGING}/csukuangfj/sherpa-onnx-whisper-base/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc"
 _VIENEU = f"{HUGGING}/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7"
 _MOSS = f"{HUGGING}/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae"
 
@@ -119,8 +119,8 @@ MODELS = {
         TONGUE,
         _WHISPER,
         [
-            ("tiny-encoder.int8.onnx", 12_937_772, "d24fb083ae3b1041fc24e97971d60e280c9342201fbb67b0ab428a8b4a51a434"),
-            ("tiny-decoder.int8.onnx", 89_855_401, "d2fece8dd42771f1df975c6c0445770d0c292bf7547c2cae04a6c0cc57540925"),
+            ("base-encoder.int8.onnx", 29_120_534, "0b8fb1304b6109976038efff5ace81720e00386f3ff6b54ee8c75291ca0a1e11"),
+            ("base-decoder.int8.onnx", 130_672_026, "9759d217388a01b3a4c7c15533201067b48ae819c4daafc8624e64b9409dc02d"),
         ],
     ),
     **_together(

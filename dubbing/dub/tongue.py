@@ -1,9 +1,11 @@
 """Which language is spoken in a video, told from a few pieces of its own sound before any other work is done.
 
-It is Whisper's smallest model, which names the language before it writes anything down; only that first answer is asked
-for. The game may go on playing behind the voice, so nothing has to be split first.
+Whisper names the language before it writes anything down, and only that first answer is asked for. The game may go on
+playing behind the voice, so nothing has to be split first. Its smallest model would do for most videos, but takes Thai
+for Vietnamese now and then.
 """
 
+import math
 from collections.abc import Callable
 from pathlib import Path
 from typing import TypedDict
@@ -51,11 +53,12 @@ def recognise(video: Path, progress: Callable[[float, float], None]) -> Guess:
 
 
 def places(duration: float) -> list[float]:
-    """Where the pieces start: spread over the video, the ones nearest to its middle first, for a video opens and ends
-    with music."""
-    pieces = min(PIECES, max(1, round(duration / SECONDS)))
+    """Where the pieces start: spread over the video, the ones nearest to its middle first, for a long one opens and
+    ends with music."""
     room = max(0.0, duration - SECONDS)
-    starts = [round(room * (n + 0.5) / pieces, 2) for n in range(pieces)]
+    edge = min(SECONDS, room / 8)
+    pieces = min(PIECES, math.ceil(duration / SECONDS))
+    starts = [round(float(start), 2) for start in np.linspace(edge, room - edge, pieces)]
     return sorted(starts, key=lambda start: abs(start - room / 2))
 
 
@@ -72,7 +75,7 @@ class Ears:
         options.intra_op_num_threads = threads()
         options.enable_cpu_mem_arena = False
         self._hear, self._name = (
-            ort.InferenceSession(str(folder / f"tiny-{part}.int8.onnx"), options, providers=["CPUExecutionProvider"])
+            ort.InferenceSession(str(folder / f"base-{part}.int8.onnx"), options, providers=["CPUExecutionProvider"])
             for part in ("encoder", "decoder")
         )
         told = self._hear.get_modelmeta().custom_metadata_map

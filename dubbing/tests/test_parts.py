@@ -132,9 +132,10 @@ def test_the_language_of_a_video(monkeypatch, pieces, guess, listened):
 
 def test_where_the_language_is_listened_for():
     assert tongue.places(12) == [0]
-    assert tongue.places(45) == [3.75, 11.25]
+    assert tongue.places(46) == [2, 14]
     whole = tongue.places(600)
-    assert len(whole) == 8 and set(whole[:2]) == {249.38, 320.62} and min(whole) > 30 and max(whole) < 540
+    assert len(whole) == 8 and (min(whole), max(whole)) == (30, 540)
+    assert whole == sorted(whole, key=lambda start: abs(start - 285))
 
 
 def test_sound_as_whisper_reads_it():

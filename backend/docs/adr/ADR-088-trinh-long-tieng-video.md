@@ -66,7 +66,7 @@ Hai điều kiện ràng buộc:
     nghe lại ngang nhau. Phần nghe giọng gốc và phần ra tiếng vẫn để bộ xử lý làm: đưa cả hai lên card thì còn 0,9 giây nhưng card đầy 3,9 GB và máy
     mất thêm 2 GB bộ nhớ. Card lỗi hay hết chỗ thì tự quay về bộ xử lý. (Bổ sung 27/12/2026.)
 17. **Tiếng trong video được tự nhận biết trước khi hỏi gì khác.** Video được gửi ngay khi chọn và nằm ở `.received`, chưa phải dự án, cho
-    tới khi bấm Bắt đầu. Whisper tiny (int8, 103 MB, khoảng 0,35 GB bộ nhớ, MIT) chạy bằng mã của mình trên ONNX Runtime, chỉ được hỏi
+    tới khi bấm Bắt đầu. Whisper base (int8, 160 MB, khoảng 0,45 GB bộ nhớ, MIT) chạy bằng mã của mình trên ONNX Runtime, chỉ được hỏi
     đó là tiếng gì, và nghe thẳng tiếng gốc còn lẫn tiếng game. Xác suất của các đoạn được cộng lại nên đoạn không ai nói gần như không
     có phiếu. Việc này có hàng đợi riêng để không phải chờ video khác đang lồng. Không chắc thì nói là không chắc, không nhận ra thì để người dùng chọn.
     (Bổ sung 27/12/2026.)
@@ -83,7 +83,9 @@ Hai điều kiện ràng buộc:
 - **Bộ ghi lời cho tiếng nước ngoài** (7 đoạn FLEURS mỗi tiếng, 26/12/2026). Qwen3-ASR 0.6B sai 9,7% chữ tiếng Thái, 12,6% từ tiếng
   Indonesia, 10,2% chữ tiếng Trung, 3,7% từ tiếng Anh. Whisper turbo sai 14,4%, 9,4% và 10,5% ở ba tiếng đầu, chậm hơn và cần tới 2,9 GB.
   Nemotron 3.5 nhanh nhưng tiếng Thái và Indonesia không dùng được.
-- **Bộ nhận biết tiếng khác** (27/12/2026). Whisper base cũng đúng hết khi gộp vài đoạn, nhưng nặng 160 MB và chậm gần gấp đôi. Qwen3-ASR có sẵn cho video nước ngoài thì nặng 987 MB, mất 15–20 giây và hay ghi tiếng Thái thành tiếng Quảng.
+- **Bộ nhận biết tiếng khác** (27/12/2026). Whisper tiny nhẹ hơn (103 MB) và đúng hết ở video dài, nhưng ở video 41 giây tiếng
+  Thái có lúc nhầm sang tiếng Việt (2 trên 28) và phải nghe nhiều đoạn hơn mới chắc. Qwen3-ASR có sẵn cho video nước ngoài thì nặng
+  987 MB, mất 15–20 giây và hay ghi tiếng Thái thành tiếng Quảng.
 - **Supertonic 3 cho tiếng Việt.** Chậm và khó nghe ra lời.
 - **Tính năng tự lồng tiếng của YouTube.** Miễn phí nhưng tiếng Việt chỉ sang được tiếng Anh, và không sửa được từng câu.
 
