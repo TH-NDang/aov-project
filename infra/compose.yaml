@@ -475,7 +475,8 @@ services:
       COMMUNITY_TRANSLATION_HOURLY: ${COMMUNITY_TRANSLATION_HOURLY:-30}
       # Reads pictures for the match recorder (ADR-045); empty turns the reading off.
       IMAGE_READER_URL: http://image-reader:8096
-    mem_limit: ${COMMUNITY_MEM_LIMIT:-768m}
+    # Half of it is the Java heap (see the Dockerfile); below 1 GiB the service runs out while games are published in bulk.
+    mem_limit: ${COMMUNITY_MEM_LIMIT:-1536m}
     stop_grace_period: 40s
     depends_on:
       db-backup:

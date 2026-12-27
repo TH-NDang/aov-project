@@ -131,6 +131,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  scale: var(--wiki-video-thumb-zoom, 1);
+  transition: scale 320ms ease-out;
 }
 .wiki-video-thumb-provider {
   font: var(--wiki-type-meta);
@@ -163,6 +165,10 @@
   width: 16px;
   height: 16px;
 }
+.wiki-video-thumb[data-large] .wiki-video-thumb-action {
+  width: 64px;
+  height: 64px;
+}
 .wiki-video-duration {
   font: var(--wiki-type-meta);
   position: absolute;
@@ -184,6 +190,14 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow-wrap: anywhere;
+}
+/* Among many stills the title steps back behind what the video is about; under a large one it leads. */
+.wiki-video-title[data-weight="quiet"] {
+  font: var(--wiki-type-meta);
+  color: var(--wiki-video-title-tone, var(--aov-text-soft));
+}
+.wiki-video-title[data-weight="lead"] {
+  font: var(--wiki-type-section);
 }
 .wiki-video-meta {
   font: var(--wiki-type-meta);

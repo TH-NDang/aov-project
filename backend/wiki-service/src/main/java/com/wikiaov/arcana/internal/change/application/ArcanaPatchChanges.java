@@ -155,6 +155,10 @@ public class ArcanaPatchChanges implements CatalogChangeProvider {
         return result;
     }
 
+    /**
+     * Records what a patch did to an entry, once per entry and patch. A build of the test server keeps changing until a
+     * market gets it, so until then recording again replaces what is on record (ADR-052).
+     */
     @Transactional
     @PreAuthorize("hasAuthority('arcana:publish') and hasAuthority('patch:write')")
     public UUID record(UUID ownerId, CatalogChanges.Record input) {
@@ -187,12 +191,13 @@ public class ArcanaPatchChanges implements CatalogChangeProvider {
 
         reject(CatalogChanges.evidenceProblem(input));
 
-        if (changes.existsByOwnerIdAndPatchVariantId(ownerId, input.patchVariantId())) {
+        var recorded = changes.findByOwnerIdAndPatchVariantId(ownerId, input.patchVariantId());
+        if (recorded.isPresent() && !contexts.isTestBuildNotOut(input.patchVariantId())) {
             throw new ApiException(ArcanaErrorCode.ARCANA_CONFLICT,
                     "A confirmed change already exists for this entry and patch.");
         }
 
-        return save(ownerId, input, target);
+        return save(recorded.orElseGet(ArcanaPatchChanges::unrecorded), ownerId, input, target);
     }
 
     /** The previous snapshot a change names is an earlier published snapshot of the same entry and ruleset. */
@@ -213,11 +218,15 @@ public class ArcanaPatchChanges implements CatalogChangeProvider {
         }
     }
 
-    /** Stores the confirmed change, marks the patch data for review and records the audit entry. */
-    private UUID save(UUID ownerId, CatalogChanges.Record input, ArcanaRevision target) {
-        var actor = actors.require();
+    private static ArcanaPatchChange unrecorded() {
         var fact = new ArcanaPatchChange();
         fact.setId(UUID.randomUUID());
+        return fact;
+    }
+
+    /** Stores the confirmed change, marks the patch data for review and records the audit entry. */
+    private UUID save(ArcanaPatchChange fact, UUID ownerId, CatalogChanges.Record input, ArcanaRevision target) {
+        var actor = actors.require();
         fact.setOwnerId(ownerId);
         fact.setRulesetId(target.getRulesetId());
         fact.setPatchVariantId(input.patchVariantId());

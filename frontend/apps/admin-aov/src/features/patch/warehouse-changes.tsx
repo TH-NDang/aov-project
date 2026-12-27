@@ -5,6 +5,7 @@ import { Button } from "@aov/ui/components/button"
 import { warehouseName, type WarehouseKind } from "@aov/ui/lib/warehouse-content"
 import { useSession } from "@/app/auth/auth-gate"
 import type { PublicationOverview, Variant } from "@/features/publishing/api/publication-overview"
+import { onTestServer } from "@/features/publishing/components/setup/patch-test-server"
 import { usePatchSources } from "@/features/publishing/components/patch-changes/patch-sources"
 import { preferredSourceUrl } from "@/features/publishing/model/patch-changes/patch-source-model"
 import { useWarehouseCatalog } from "@/features/warehouse/api/warehouse-api"
@@ -64,6 +65,7 @@ function RecordEntry({ kind, variant, data, locale }: Parameters<typeof Warehous
   const recorded = new Set(
     changes.data?.filter((row) => row.patchVariantId === variant.id && row.confirmed).map((row) => row.ownerId),
   )
+  const testing = onTestServer(variant, data)
   // An item keeps a source link of its own; it starts from the patch's.
   const sourceUrl =
     preferredSourceUrl(sources, locale) ??
@@ -80,7 +82,8 @@ function RecordEntry({ kind, variant, data, locale }: Parameters<typeof Warehous
         }
         entries={entries}
         note={(entry) => (recorded.has(entry.id) ? "Đã ghi" : null)}
-        isDisabled={(entry) => recorded.has(entry.id)}
+        // The test server changes an entry more than once, so what is recorded for it can be recorded again.
+        isDisabled={(entry) => recorded.has(entry.id) && !testing}
         open={picking}
         onOpenChange={setPicking}
         onPick={setEntryId}

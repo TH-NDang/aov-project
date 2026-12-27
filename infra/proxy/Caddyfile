@@ -283,8 +283,17 @@ http://127.0.0.1:2020 {
 		reverse_proxy share-cards:8097
 	}
 
-	# The pictures those previews show, and those of the armory's pages (ADR-067). A miss is only a preview without its
-	# picture.
+	# And the page of a patch with a place in its notes, such as one hero's changes (ADR-087).
+	@shared_patch {
+		path_regexp ^/(vi/cap-nhat|(en|zh-tw|th-th|id-id)/updates)/[^/]+/?$
+		expression `{query}.matches("(^|&)(part|hero|item|enchantment|arcana|spell|fix|patch)=") && ({header.Sec-Fetch-Mode} != "navigate" || {header.User-Agent}.matches("(?i)bot|externalhit"))`
+	}
+	handle @shared_patch {
+		reverse_proxy share-cards:8097
+	}
+
+	# The pictures those previews show, and those of the armory's pages (ADR-067) and of the patch notes. A miss is only
+	# a preview without its picture.
 	handle /share/* {
 		reverse_proxy share-cards:8097
 	}
@@ -306,7 +315,7 @@ http://127.0.0.1:2020 {
 
 	# share-cards away (starting, or stopped): the page opens as any other, with the preview every build had before.
 	handle_errors 5xx {
-		@shared_page path_regexp ^/((vi/kho/build|(en|zh-tw|th-th|id-id)/armory/builds)(/[^/]+)?|(vi/che-do|(en|zh-tw|th-th|id-id)/modes)/[^/]+/builder|vi/trang-phuc|(en|zh-tw|th-th|id-id)/skins)/?$
+		@shared_page path_regexp ^/((vi/kho/build|(en|zh-tw|th-th|id-id)/armory/builds)(/[^/]+)?|(vi/che-do|(en|zh-tw|th-th|id-id)/modes)/[^/]+/builder|vi/trang-phuc|(en|zh-tw|th-th|id-id)/skins|(vi/cap-nhat|(en|zh-tw|th-th|id-id)/updates)/[^/]+)/?$
 		handle @shared_page {
 			root * /srv/wiki
 			header Cache-Control "no-cache"

@@ -54,11 +54,11 @@ class ModeTextsTest {
     @Test
     void namesEachThingOfAModeWithItsTexts() {
         assertThat(ModeTexts.parts(mode(Map.of()))).containsExactly(
-                new Part(null, "Đấu móc", Map.of("name", "Đấu móc", "summary", "Kéo địch về phía mình.")),
-                new Part("rules[0]", "Lối chơi",
+                new Part(null, null, "Đấu móc", Map.of("name", "Đấu móc", "summary", "Kéo địch về phía mình.")),
+                new Part("rules[0]", null, "Lối chơi",
                         Map.of("group", "Quy trình", "title", "Lối chơi", "body", "- Một câu")),
-                new Part("heroes[0]", "Bên trái", Map.of("group", "Bên trái")),
-                new Part("specialItems[0]", "Móc sắt", Map.of("name", "Móc sắt")));
+                new Part("heroes[0]", null, "Bên trái", Map.of("group", "Bên trái")),
+                new Part("specialItems[0]", null, "Móc sắt", Map.of("name", "Móc sắt")));
     }
 
     @Test
@@ -70,6 +70,20 @@ class ModeTextsTest {
     }
 
     @Test
+    void aVietnameseReaderGetsTheWikisWordingOfATextTheGameSaysBadly() {
+        var content = mode(Map.of("Kéo địch về phía mình.",
+                Map.of("vi-VN", "Dùng móc kéo địch lại gần.", "en-US", "Pull enemies to your side."), "- Một câu",
+                Map.of("vi-VN", "- Câu dễ hiểu")));
+
+        assertThat(ModeTexts.inLocale(content, "vi-VN").summary()).isEqualTo("Dùng móc kéo địch lại gần.");
+        assertThat(ModeTexts.inLocale(content, "vi-VN").name()).isEqualTo("Đấu móc");
+        assertThat(ModeTexts.inLocale(content, "en-US").summary()).isEqualTo("Pull enemies to your side.");
+        assertThat(ModeTexts.inLocale(content, "en-US").rules().getFirst().body()).isEqualTo("- Câu dễ hiểu");
+        assertThat(ModeTexts.localeOf(content, "vi-VN")).isEqualTo("vi-VN");
+        assertThat(ModeTexts.words(content, content.summary())).containsOnlyKeys("en-US");
+    }
+
+    @Test
     void dropsTheWordsOfATextThatIsGone() {
         var content = mode(Map.of("Đấu móc", Map.of("en-US", "Hook Wars"), "Câu cũ", Map.of("en-US", "Old text")));
 
@@ -78,14 +92,14 @@ class ModeTextsTest {
     }
 
     @Test
-    void refusesALanguageThatIsVietnameseOrUnknownAndAnEmptyText() {
+    void refusesAnUnknownLanguageAndAnEmptyText() {
         var checks = new ContentChecks();
 
         ModeTexts.validate(checks,
                 mode(Map.of("Đấu móc", Map.of("vi-VN", "Đấu móc", "english", "Hook", "en-US", " "))));
 
         assertThat(checks.errors()).extracting(ApiFieldError::code)
-                .containsExactlyInAnyOrder("INVALID_LOCALE", "INVALID_LOCALE", "REQUIRED");
+                .containsExactlyInAnyOrder("INVALID_LOCALE", "REQUIRED");
     }
 
     private static GameModeContent mode(Map<String, Map<String, String>> translations) {

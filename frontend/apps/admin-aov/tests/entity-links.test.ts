@@ -216,7 +216,7 @@ test("saving a tournament from its editor keeps its broadcast crew and team staf
   assert.deepEqual(kept.staff, stored.staff)
 })
 
-test("saving a match from its editor keeps its title, MVP and broadcast", () => {
+test("saving a match from its editor keeps what the form does not show", () => {
   const stored: SeriesContent = {
     code: "final",
     tournamentId: "event",
@@ -226,9 +226,11 @@ test("saving a match from its editor keeps its title, MVP and broadcast", () => 
     title: { kind: "GRAND_FINAL" },
     mvpPlayerId: "mvp",
     broadcast: [{ pageId: "caster", role: "CASTER" }],
+    otherVideos: [{ url: "https://www.youtube.com/watch?v=LMwyudO4a94", label: "Kênh khác" }],
+    videoLost: true,
   }
   const kept = keptSeriesFields({ code: "final", tournamentId: "event", teamAId: "a", teamBId: "b", bestOf: 7 }, stored)
-  assert.deepEqual([kept.title, kept.mvpPlayerId, kept.broadcast], [stored.title, stored.mvpPlayerId, stored.broadcast])
+  assert.deepEqual(kept, stored)
 })
 
 test("a deletion blocked by a final table or a team staff says where the record is named", () => {

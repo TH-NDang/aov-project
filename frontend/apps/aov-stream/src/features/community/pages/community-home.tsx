@@ -10,12 +10,13 @@ import { exploreTarget, CHANNELS_PATH } from "../../../lib/people-lists"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { AboutHead } from "../components/about-head"
 import { ActivePages } from "../components/active-pages"
-import { CommunityAside } from "../components/community-aside"
 import { FeedList } from "../components/feed-list"
 import { FeedLane } from "../components/feed-rows"
+import { FollowSuggestions } from "../components/follow-suggestions"
 import { LiveRow, useLiveRow } from "../components/live-row"
 import { OfficialRow, useOfficialRow } from "../components/official-row"
 import { PostComposer } from "../components/post-composer"
+import { RegionClocks } from "../components/region-clocks"
 import "../components/community.css"
 import "./community-home.css"
 
@@ -28,11 +29,13 @@ const OLD_TABS: Record<string, string> = {
 /**
  * The feed, without tabs: the channels that posted lately as round pictures, what is broadcast now and the newest of
  * the official channels as rows that slide, under them what people and the official pages publish, and beside that a
- * column for Shorts and creators. With `?about=` (`kind:id`) it holds one subject, with the way back to all of it.
+ * column for the time in the main regions, Shorts and creators. With `?about=` (`kind:id`) it holds one subject, with
+ * the way back to all of it.
  */
 export function CommunityHome() {
   const { text } = useStreamLocale()
   const compact = usePageLayout() === "compact"
+  const signedIn = useCommunitySession().status === "authenticated"
   const [params, setParams] = useSearchParams()
   const tab = params.get("tab")
   // The page directory once lived here; old links keep their search and kind (people-lists.ts).
@@ -50,8 +53,9 @@ export function CommunityHome() {
       asideWide
       aside={
         <>
+          <RegionClocks />
           <FeedLane />
-          <CommunityAside />
+          {signedIn && <FollowSuggestions />}
         </>
       }
     >
@@ -83,6 +87,7 @@ function WholeFeed() {
     : new Set([...(above ?? []), ...(official.videos ?? []).map(({ id }) => id)])
   return (
     <>
+      <RegionClocks strip />
       <ActivePages />
       <LiveRow live={live.live} ended={live.ended} />
       <OfficialRow region={official.region} videos={official.reading ? undefined : (official.videos ?? [])} />

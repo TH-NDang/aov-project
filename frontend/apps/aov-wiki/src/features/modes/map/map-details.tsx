@@ -60,6 +60,8 @@ export function MapDetails({
   onPick,
   onClose,
   action,
+  line,
+  beside,
 }: {
   content: MapContent
   images: Images
@@ -67,8 +69,11 @@ export function MapDetails({
   onPick: Pick
   /** Set where the frame around the text has no way of its own to close it. */
   onClose?: () => void
-  /** What can be done with the place on the board, under its facts. */
+  /** What can be done with the place on the board, before all that is said of it. */
   action?: ReactNode
+  /** Which one of its kind was pressed, under its name, and what can be done with that one, beside the name. */
+  line?: ReactNode
+  beside?: ReactNode
 }) {
   const reference =
     chosen.kind === "object"
@@ -78,7 +83,8 @@ export function MapDetails({
         : chosen.lane.code
   const tools = (
     <>
-      <CopyLink reference={reference} />
+      {/* No link leads to the one that was pressed, only to its kind. */}
+      {!beside && <CopyLink reference={reference} />}
       {onClose && <CloseButton onClose={onClose} />}
     </>
   )
@@ -88,11 +94,18 @@ export function MapDetails({
       {chosen.kind === "area" ? (
         <AreaDetails {...shared} area={chosen.area} />
       ) : chosen.kind === "lane" ? (
-        <LaneDetails {...shared} lane={chosen.lane} action={action} />
+        <LaneDetails {...shared} lane={chosen.lane} action={action} line={line} />
       ) : chosen.patrol ? (
         <PatrolDetails {...shared} object={chosen.head} patrol={chosen.patrol} />
       ) : (
-        <ObjectDetails {...shared} object={chosen.object} spot={chosen.spot} action={action} />
+        <ObjectDetails
+          {...shared}
+          object={chosen.object}
+          spot={chosen.spot}
+          action={action}
+          line={line}
+          beside={beside}
+        />
       )}
     </article>
   )
@@ -106,10 +119,14 @@ function ObjectDetails({
   onPick,
   tools,
   action,
+  line,
+  beside,
 }: TextProps & {
   object: MapObject
   spot: MapSpot | null
   action: ReactNode
+  line: ReactNode
+  beside: ReactNode
 }) {
   const text = useWikiText()
   const pictures = picturesOf(object, spot?.side).flatMap((id) => images[id] ?? [])
@@ -158,12 +175,14 @@ function ObjectDetails({
           </span>
         }
         name={object.name}
-        line={object.summary ?? (tags.join(", ") || null)}
+        line={line ?? object.summary ?? (tags.join(", ") || null)}
+        beside={beside}
         tools={tools}
         credit={pictures[0] && <WikiImageCredit sources={pictures.flatMap(({ credits }) => credits)} />}
       />
       {!many && forms}
       <Body>
+        {action}
         {many && forms}
         <Facts facts={facts} />
         {pictures.length > 0 && (
@@ -173,7 +192,6 @@ function ObjectDetails({
             ))}
           </figure>
         )}
-        {action}
         <Sections sections={[{ title: null, body: notes.filter(Boolean).join("\n") }, ...sections]} />
       </Body>
     </>
@@ -207,7 +225,14 @@ function AreaDetails({ content, images, area, onPick, tools }: TextProps & { are
   )
 }
 
-function LaneDetails({ content, lane, onPick, tools, action }: TextProps & { lane: MapLane; action: ReactNode }) {
+function LaneDetails({
+  content,
+  lane,
+  onPick,
+  tools,
+  action,
+  line,
+}: TextProps & { lane: MapLane; action: ReactNode; line: ReactNode }) {
   const text = useWikiText()
   const scope = useWikiContext()
   const heroes = useQuery({ ...heroCatalogQuery(scope), enabled: lane.heroCodes.length > 0 })
@@ -221,6 +246,7 @@ function LaneDetails({ content, lane, onPick, tools, action }: TextProps & { lan
           </span>
         }
         name={lane.name}
+        line={line}
         tools={tools}
       />
       <Tabs>

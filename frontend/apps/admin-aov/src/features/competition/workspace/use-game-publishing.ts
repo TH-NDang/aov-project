@@ -4,6 +4,7 @@ import { confirmAction } from "@/components/confirm-dialog"
 import { publishGames } from "@/features/esports/data/match-publishing"
 import { commonGaps, publishRows, type PublishRow } from "@/features/esports/model/match-publishing"
 import { recordingYear } from "@/features/esports/model/recording-eras"
+import { videoExcused } from "@/features/esports/model/recording-progress"
 import { tournamentApi, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { gameFieldWords } from "@/features/tournaments/model/game-field-words"
 import type { Workspace } from "./parts"
@@ -26,7 +27,11 @@ export function useGamePublishing(ws: Workspace) {
   const run = usePublishRun(tournamentId)
   const games = ws.games
   const year = recordingYear(ws.entry.content.tournament)
-  const rows = games ? publishRows(games, year, !!ws.entry.content.tournament.videosLost) : []
+  const videosLost = !!ws.entry.content.tournament.videosLost
+  const excused = new Set(
+    ws.series.filter(({ content }) => videoExcused(content, year, videosLost)).map(({ id }) => id),
+  )
+  const rows = games ? publishRows(games, year, ({ seriesId }) => excused.has(seriesId)) : []
   const ready = rows.filter((row) => row.state === "ready")
   const partial = rows.filter((row) => row.state === "partial")
   const blocked = rows.filter((row) => row.state === "blocked")

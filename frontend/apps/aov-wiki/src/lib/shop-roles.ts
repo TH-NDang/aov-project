@@ -60,3 +60,9 @@ export function roleVersionChanges<Kind extends string>(kindsOfVersions: readonl
   for (const kinds of kindsOfVersions) for (const kind of kinds) counts.set(kind, (counts.get(kind) ?? 0) + 1)
   return { apart, shared, counts }
 }
+
+/** The role an item's own version is for, or undefined for an item every hero finds. */
+export function itemRole(item: { content: { shopPositions?: readonly { variant?: string | null }[] | null } }) {
+  const [role, ...others] = new Set((item.content.shopPositions ?? []).map(({ variant }) => shopRole(variant)))
+  return others.length ? undefined : role
+}

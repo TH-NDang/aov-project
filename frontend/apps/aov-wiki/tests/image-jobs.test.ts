@@ -23,6 +23,7 @@ test("the prerender job and the share service start with what the web image carr
     cp(path.join(app, "src"), path.join(job, "src"), { recursive: true }),
     cp(path.join(ui, "package.json"), path.join(job, "packages/ui/package.json")),
     cp(path.join(ui, "src/lib"), path.join(job, "packages/ui/src/lib"), { recursive: true }),
+    cp(path.join(ui, "src/assets/gameplay-art.svg"), path.join(job, "packages/ui/src/assets/gameplay-art.svg")),
     mkdir(path.join(job, "node_modules/@aov"), { recursive: true }),
     mkdir(path.join(job, "node_modules/@napi-rs"), { recursive: true }),
   ])

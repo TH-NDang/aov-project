@@ -94,6 +94,30 @@ public class PatchReleaseStore {
         return releases.contradictsTimeline(regionId, variant.rulesetId(), variantId, effectiveAt, variant.ordinal());
     }
 
+    /**
+     * Puts a patch that is getting a release where the region gets it, when only a test build that is not out stands in
+     * the way (ADR-091): ahead of such a build of its season, or, when it is such a build itself, right after the last
+     * patch the region had before it. The caller holds the ruleset lock.
+     *
+     * @return the patch as it stands afterwards
+     */
+    public VariantSnapshot placeAmongTestBuilds(UUID regionId, UUID variantId, Instant effectiveAt, Instant now) {
+        var variant = variants.lockById(variantId).orElseThrow(PatchReleaseStore::notFound);
+        var placed = snapshot(variantId);
+        long before = releases.latestOrdinalBefore(regionId, placed.rulesetId(), variantId, effectiveAt).orElse(0L);
+        if (placed.ordinal() <= before) {
+            if (variant.isTestBuildNotOut(now)) {
+                variants.move(variant, before + 1);
+            }
+        } else if (variant.getSeasonId() != null) {
+            variants.firstTestBuildNotOut(placed.rulesetId(), variantId, variant.getSeasonId(), before, now)
+                    .filter(build -> build < placed.ordinal())
+                    .ifPresent(build -> variants.move(variant, build));
+        }
+
+        return snapshot(variantId);
+    }
+
     /** Locks every market in id order, so a writer of several markets never waits on one that waits on it. */
     public List<Region> lockAllRegions() {
         return regions.lockAll();

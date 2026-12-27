@@ -91,6 +91,7 @@ export function GraphCard({
   locked = false,
   dimmed = false,
   showOpenButton = true,
+  renderFace,
 }: {
   item: Entry
   index: number
@@ -111,6 +112,7 @@ export function GraphCard({
   /** Does not match the current search. */
   dimmed?: boolean
   showOpenButton?: boolean
+  renderFace?: (item: Entry) => ReactNode
 }) {
   const t = useWarehouseText()
   const reference = region === "external"
@@ -169,65 +171,71 @@ export function GraphCard({
         aria-label={`${t("Chọn trang bị", "Select item")} ${name}`}
         aria-pressed={selected}
       >
-        <span className="shop-item-art relative shrink-0">
-          <ItemIcon item={item} />
-          <ItemPrice amount={item.content.price} badge />
-        </span>
-        <span className="min-w-0 flex-1 space-y-0.5">
-          {/* A long name stops before the button in the corner. */}
-          <span className={cn("shop-item-name block", showOpenButton && "pr-5")}>
-            <ShopCardText text={name} />
-          </span>
-          {summary && <ShopCardText text={summary} summary />}
-          <ItemStatChips stats={stats} locale={locale} limit={3} className="shop-item-stats" />
-          {!!changeKinds.length && <CatalogChangeBadges kinds={changeKinds} compact />}
-          <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground empty:hidden">
-            {region !== "completed" && item.content.tier !== null && item.content.tier !== column + 1 && (
-              <span
-                className="rounded bg-muted px-1.5 py-0.5 text-xs"
-                title={t(
-                  `Trang bị cấp ${item.content.tier}, hiển thị ở cột ${column + 1}`,
-                  `Tier ${item.content.tier} item, shown in column ${column + 1}`,
+        {renderFace ? (
+          renderFace(item)
+        ) : (
+          <>
+            <span className="shop-item-art relative shrink-0">
+              <ItemIcon item={item} />
+              <ItemPrice amount={item.content.price} badge />
+            </span>
+            <span className="min-w-0 flex-1 space-y-0.5">
+              {/* A long name stops before the button in the corner. */}
+              <span className={cn("shop-item-name block", showOpenButton && "pr-5")}>
+                <ShopCardText text={name} />
+              </span>
+              {summary && <ShopCardText text={summary} summary />}
+              <ItemStatChips stats={stats} locale={locale} limit={3} className="shop-item-stats" />
+              {!!changeKinds.length && <CatalogChangeBadges kinds={changeKinds} compact />}
+              <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground empty:hidden">
+                {region !== "completed" && item.content.tier !== null && item.content.tier !== column + 1 && (
+                  <span
+                    className="rounded bg-muted px-1.5 py-0.5 text-xs"
+                    title={t(
+                      `Trang bị cấp ${item.content.tier}, hiển thị ở cột ${column + 1}`,
+                      `Tier ${item.content.tier} item, shown in column ${column + 1}`,
+                    )}
+                  >
+                    {t("Cấp", "Tier")} {item.content.tier}
+                  </span>
                 )}
-              >
-                {t("Cấp", "Tier")} {item.content.tier}
-              </span>
-            )}
-            {!locked && (
-              <span
-                className="rounded bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300"
-                title={t("Bản nháp chưa xuất bản", "Unpublished draft")}
-              >
-                {t("Nháp", "Draft")}
-              </span>
-            )}
-            {!locked && !item.revision.effectiveFromPatchVariantId && (
-              <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{t("Chưa gắn patch", "No patch yet")}</span>
-            )}
-            {item.revision.state === "PUBLISHED" && !item.revision.effectiveFromPatchVariantId && (
-              <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{t("Chưa rõ patch", "Patch unknown")}</span>
-            )}
-            {item.content.recipeStatus === "UNKNOWN" && (
-              <span
-                className="rounded bg-muted px-1.5 py-0.5 text-xs"
-                title={t("Công thức chưa xác nhận", "Recipe not confirmed")}
-              >
-                {t("Công thức?", "Recipe?")}
-              </span>
-            )}
-            {missing > 0 && (
-              <span
-                className="rounded bg-amber-500/10 px-1.5 py-0.5 text-xs text-amber-700 dark:text-amber-300"
-                title={t(
-                  `Còn thiếu ${missing} mục bắt buộc để xuất bản`,
-                  `${missing} required ${missing === 1 ? "field is" : "fields are"} still missing before publishing`,
+                {!locked && (
+                  <span
+                    className="rounded bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300"
+                    title={t("Bản nháp chưa xuất bản", "Unpublished draft")}
+                  >
+                    {t("Nháp", "Draft")}
+                  </span>
                 )}
-              >
-                {t("Thiếu", "Missing")} {missing}
+                {!locked && !item.revision.effectiveFromPatchVariantId && (
+                  <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{t("Chưa gắn patch", "No patch yet")}</span>
+                )}
+                {item.revision.state === "PUBLISHED" && !item.revision.effectiveFromPatchVariantId && (
+                  <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{t("Chưa rõ patch", "Patch unknown")}</span>
+                )}
+                {item.content.recipeStatus === "UNKNOWN" && (
+                  <span
+                    className="rounded bg-muted px-1.5 py-0.5 text-xs"
+                    title={t("Công thức chưa xác nhận", "Recipe not confirmed")}
+                  >
+                    {t("Công thức?", "Recipe?")}
+                  </span>
+                )}
+                {missing > 0 && (
+                  <span
+                    className="rounded bg-amber-500/10 px-1.5 py-0.5 text-xs text-amber-700 dark:text-amber-300"
+                    title={t(
+                      `Còn thiếu ${missing} mục bắt buộc để xuất bản`,
+                      `${missing} required ${missing === 1 ? "field is" : "fields are"} still missing before publishing`,
+                    )}
+                  >
+                    {t("Thiếu", "Missing")} {missing}
+                  </span>
+                )}
               </span>
-            )}
-          </span>
-        </span>
+            </span>
+          </>
+        )}
       </button>
       {showOpenButton && (
         // Always in view; on the chosen card it grows into a labelled button, the obvious next step.

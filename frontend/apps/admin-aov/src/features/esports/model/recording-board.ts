@@ -4,6 +4,7 @@ import { recordingYear } from "./recording-eras"
 import {
   bansPerSide,
   recordingProgress,
+  videoExcused,
   type ProgressStep,
   type RecordingState,
   type StepStatus,
@@ -122,7 +123,7 @@ export function recordingBoard({
   /** The year of the tournament, where it is known; else each match follows its own. */
   year: number | null
   now: number
-  /** The tournament's broadcasts are gone: a game without a video asks for nothing only a video shows. */
+  /** The tournament's broadcasts are gone. */
   videosLost?: boolean
 }): BoardMatch[] {
   const bySeries = new Map<string, DocumentView<GameContent>[]>()
@@ -139,7 +140,8 @@ export function recordingBoard({
       if (!own.length && !content.result && startOf(record) > now) return []
       const rules = year ?? recordingYear(null, content)
       const banLimit = bansPerSide(rules, own)
-      const rows = own.map((entry) => boardGame(content, entry, rules, videosLost, banLimit))
+      const excused = videoExcused(content, rules, videosLost)
+      const rows = own.map((entry) => boardGame(content, entry, rules, excused, banLimit))
       const missing = missingGameNumbers(content, own)
       return rows.length || missing.length ? [{ record, games: rows, missing }] : []
     })
@@ -149,10 +151,10 @@ function boardGame(
   series: SeriesContent,
   entry: DocumentView<GameContent>,
   year: number | null,
-  videosLost: boolean,
+  excused: boolean,
   banLimit: number,
 ): BoardGame {
-  const progress = recordingProgress(entry, year, videosLost, banLimit)
+  const progress = recordingProgress(entry, year, excused, banLimit)
   const need = progress.steps.find((step) => step.required && step.status !== "done") ?? null
   return {
     id: entry.id,

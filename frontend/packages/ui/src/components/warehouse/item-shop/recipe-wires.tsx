@@ -105,6 +105,7 @@ export function useRecipeWires({
   placements,
   external,
   extraRows,
+  ports,
   onReset,
 }: {
   canvas: RefObject<HTMLDivElement | null>
@@ -114,6 +115,8 @@ export function useRecipeWires({
   placements: ItemShopLayout["placements"]
   external: ItemShopLayout["external"]
   extraRows: number
+  /** The cards carry the dots that links are drawn from, so the wires end at those; without them, at the cards' edges. */
+  ports: boolean
   /** Runs when the board is laid out again, which ends any link being dragged. */
   onReset: () => void
 }) {
@@ -121,6 +124,7 @@ export function useRecipeWires({
   useLayoutEffect(() => {
     const element = canvas.current
     if (!element) return
+    const reach = ports ? portInset - portRadius : 0
     if (!edges.length) {
       setPaths((previous) => (previous.length ? [] : previous))
       return
@@ -158,9 +162,9 @@ export function useRecipeWires({
             route = routes.get(edge)
           if (!source || !target || !route) return []
           const points = straightenWire([
-            { x: source.right - portInset + portRadius, y: (source.top + source.bottom) / 2 },
+            { x: source.right - reach, y: (source.top + source.bottom) / 2 },
             ...route,
-            { x: target.left + portInset - portRadius, y: (target.top + target.bottom) / 2 },
+            { x: target.left + reach, y: (target.top + target.bottom) / 2 },
           ])
           return points
             ? [
@@ -192,7 +196,7 @@ export function useRecipeWires({
       cancelAnimationFrame(frame)
       onReset()
     }
-  }, [canvas, placements, external, edges, byId, locale, extraRows, onReset])
+  }, [canvas, placements, external, edges, byId, locale, extraRows, ports, onReset])
   return paths
 }
 

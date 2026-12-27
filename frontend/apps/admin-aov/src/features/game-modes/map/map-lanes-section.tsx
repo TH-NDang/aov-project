@@ -5,7 +5,6 @@ import { LaneMark } from "@aov/ui/components/battle-map-glyph"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
-import { Textarea } from "@aov/ui/components/textarea"
 import { LANE_LABELS, LANE_ORDER } from "@/lib/lanes"
 import { usePublicHeroes } from "@/lib/public-heroes"
 import { named } from "../guide-codes"
@@ -16,6 +15,7 @@ import { HeroCodePicker } from "../entry-controls"
 import { MapCanvas } from "./map-canvas"
 import { emptyLane, fixedMapCodes } from "./map-edit-model"
 import type { MapSectionProps } from "./map-objects-section"
+import { GameText } from "./map-wiki-words"
 
 type Layer = "positions" | "path"
 
@@ -156,14 +156,17 @@ export function MapLanesSection({ content, saved, setContent, image }: Omit<MapS
                 }))}
               />
             </div>
-            <label className="grid gap-1">
+            <div className="grid gap-2">
               <span className="type-label">Giới thiệu</span>
-              <Textarea
+              <GameText
+                label
+                multiline
+                name="Giới thiệu"
                 value={lane.body ?? ""}
                 placeholder="Dòng bắt đầu bằng “- ” là một gạch đầu dòng."
-                onChange={(event) => update({ ...lane, body: event.target.value || null })}
+                onChange={(body) => update({ ...lane, body: body || null })}
               />
-            </label>
+            </div>
           </FormBlock>
           <FormBlock title="Tướng gợi ý">
             <LaneHeroes codes={lane.heroCodes} onChange={(heroCodes) => update({ ...lane, heroCodes })} />

@@ -18,7 +18,7 @@ export interface PhraseKey {
 const HELPERS = new Set(["text", "t", "say", "ui", "pick", "words", "link", "added", "wikiText", "localeText"])
 
 /** Vietnamese words of the tables that no mark tells apart from English. */
-const PLAIN_VIETNAMESE = new Set(["Xanh", "Cao", "Xa", "Camera", "Khung camera", "FPS", "Nhanh ×5", "Tua ×60"])
+const PLAIN_VIETNAMESE = new Set(["Xanh", "Phe xanh", "Cao", "Xa", "Camera", "Khung camera", "FPS"])
 
 /** Whether a pair is the two addresses of a thing, such as `outline` and `health-bar-colors`: no words for the reader. */
 const isAddress = (pair: string[]) => pair.every((part) => /^[a-z0-9-]+$/.test(part)) && pair.join("").includes("-")

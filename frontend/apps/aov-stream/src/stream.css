@@ -460,8 +460,7 @@ button:disabled {
   outline: none;
 }
 .hub-content,
-.hub-main,
-.hub-aside {
+.hub-main {
   min-width: 0;
 }
 .hub-content-split {
@@ -474,23 +473,9 @@ button:disabled {
   grid-template-columns: minmax(0, 1fr) 372px;
 }
 /* The right column only takes space when it has something to show. */
-.hub-content-split:not(:has(.hub-aside > *)) {
+.hub-content-split:not(:has(.hub-aside-held > *)) {
   grid-template-columns: minmax(0, 1fr);
 }
-/* The column stays in reach while the content beside it scrolls; taller than the window, it scrolls by itself. */
-.hub-aside {
-  position: sticky;
-  top: calc(var(--hub-stack) + var(--hub-layout-gap));
-  display: flex;
-  max-height: calc(100dvh - var(--hub-stack) - var(--hub-layout-gap));
-  flex-direction: column;
-  gap: 32px;
-  margin-inline: -10px;
-  padding: 0 10px var(--hub-layout-gap);
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-
 @media (min-width: 900px) {
   .hub-shell:has(.wy-bar) {
     --hub-stack: calc(var(--hub-topbar) + 48px);
@@ -501,11 +486,6 @@ button:disabled {
   .hub-content-split,
   .hub-content-split[data-aside="wide"] {
     grid-template-columns: minmax(0, 1fr);
-  }
-  /* The shared side column only holds shortcuts that the header and the pages also offer, so it is hidden rather
-     than stacked under the content. */
-  .hub-aside {
-    display: none;
   }
   .hub-topbar .hub-search-link {
     display: inline-grid;

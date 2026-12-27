@@ -17,11 +17,24 @@ export function neighbourGroup(groups: readonly Group[], from: string, step: 1 |
   return index < 0 ? null : (groups[index + step]?.code ?? null)
 }
 
-/** A finger has to travel this far across the board, in pixels, and mostly sideways. */
-const SWIPE = 56
+/** How far a finger travels, in pixels, before its path says whether it turns the board or scrolls the page. */
+const SLOP = 10
 
-/** What a finger's path over the board asks for: the next group as it moves left, the one before as it moves right. */
-export function swipeStep(dx: number, dy: number): 1 | -1 | null {
-  if (Math.abs(dx) < SWIPE || Math.abs(dx) < Math.abs(dy) * 2) return null
-  return dx < 0 ? 1 : -1
+/** What a finger's path from where it came down asks for; null while it is too short to tell. */
+export function fingerPath(dx: number, dy: number): "turn" | "scroll" | null {
+  if (Math.abs(dy) >= SLOP && Math.abs(dy) >= Math.abs(dx)) return "scroll"
+  if (Math.abs(dx) < SLOP) return null
+  return Math.abs(dx) > Math.abs(dy) * 1.5 ? "turn" : "scroll"
+}
+
+/** A flick this fast, in pixels a millisecond, turns the board however short it is. */
+const FLICK = 0.35
+
+/**
+ * Whether the board goes on to the next group once the finger lets go of it, or back: on when it was carried past a
+ * third of its width, or flicked that way; back when the finger was already on its way back.
+ */
+export function goesOver(dx: number, speed: number, width: number): boolean {
+  if (Math.abs(speed) >= FLICK) return Math.sign(speed) === Math.sign(dx)
+  return Math.abs(dx) > width / 3
 }

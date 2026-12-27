@@ -11,6 +11,8 @@ import com.wikiaov.gamemode.internal.catalog.application.GameModeCatalog;
 import com.wikiaov.gamemode.internal.catalog.persistence.entity.GameMode;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent;
 import com.wikiaov.gamemode.internal.domain.ModeTexts;
+import com.wikiaov.gamemode.internal.domain.OutdatedWordings;
+import com.wikiaov.gamemode.internal.domain.OutdatedWordings.Outdated;
 import com.wikiaov.gamemode.internal.mapguide.domain.MapGuideContentRules;
 import com.wikiaov.gamemode.internal.mapguide.persistence.MapGuideRevisionRepository;
 import com.wikiaov.gamemode.internal.mapguide.persistence.entity.MapGuideRevision;
@@ -27,6 +29,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -129,7 +132,7 @@ public class MapGuides {
         var draft = workflow.requireEditableDraft(requireRevision(modeId, revisionId), input.expectedVersion());
         var content = draft.getContent();
         workflow.rejectInvalid(MapGuideContentRules.validate(content));
-        workflow.rejectIncomplete(MapGuideContentRules.missingFields(content));
+        workflow.rejectIncomplete(missingFields(content, outdated(modeId, content)));
         images.requirePublishable(expectedImages(content));
         draft.setContent(ModeTexts.withoutLeftovers(content));
 
@@ -278,9 +281,23 @@ public class MapGuides {
 
     private AdminMap adminView(GameMode mode, MapGuideRevision revision) {
         var content = revision.getContent();
+        var outdated = revision.getState() == RevisionState.DRAFT
+                ? outdated(mode.getId(), content)
+                : List.<Outdated>of();
         return new AdminMap(mode.getId(), mode.getCode(), Revision.of(revision),
-                latestPublished(mode.getId()).isPresent(), content, MapGuideContentRules.missingFields(content),
+                latestPublished(mode.getId()).isPresent(), content, missingFields(content, outdated), outdated,
                 images.hydrate(MapGuideContentRules.assets(content)));
+    }
+
+    private List<Outdated> outdated(UUID modeId, MapGuideContent content) {
+        return latestPublished(modeId).map(before -> OutdatedWordings.between(before.getContent(), content))
+                .orElse(List.of());
+    }
+
+    /** What publishing waits for: the required fields, then the texts the game changed since they were reworded. */
+    private static List<String> missingFields(MapGuideContent content, List<Outdated> outdated) {
+        return Stream.concat(MapGuideContentRules.missingFields(content).stream(),
+                outdated.stream().map(Outdated::path)).toList();
     }
 
     private static ApiException mapNotFound() {

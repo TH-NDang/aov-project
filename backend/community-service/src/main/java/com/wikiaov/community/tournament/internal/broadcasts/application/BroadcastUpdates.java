@@ -511,6 +511,7 @@ public class BroadcastUpdates {
                 sighting.kind(), sighting.day(), null, sighting.stageHint(), sighting.fixtures());
     }
 
+    /** The series with the videos found for it; one marked as having no video left has one again. */
     private static Series withVideos(Series value, String sourceUrl, List<VideoLink> otherVideos) {
         return new Series(value.code(), value.tournamentId(), value.name(), value.stage(), value.teamAId(),
                 value.teamBId(), value.bestOf(), value.scheduledAt(), sourceUrl, value.note(), value.result(),

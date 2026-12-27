@@ -29,8 +29,9 @@ public class TestServerVariants {
 
     /**
      * Patches of the market's ruleset that come after the one in force and have a test server day that has come in the
-     * market's calendar, newest first. A patch the market already reached is in force or older, so the order alone
-     * leaves it out.
+     * market's calendar, newest first. A build no open market has got comes after every patch that is out, so an
+     * official patch recorded after it does not take it off the list (ADR-091); one the market already reached is in
+     * force or older, so the order leaves it out.
      *
      * @param current the patch in force in the market at {@code now}
      */
@@ -40,9 +41,9 @@ public class TestServerVariants {
 
         return variants.findByTestOpenedOnIsNotNull().stream()
                 .filter(variant -> variant.getRulesetId().equals(current.rulesetId())
-                        && variant.getRulesetOrdinal() > current.rulesetOrdinal()
+                        && variant.readingOrdinal(now) > current.rulesetOrdinal()
                         && !variant.getTestOpenedOn().isAfter(today))
-                .sorted(Comparator.comparingLong(PatchVariant::getRulesetOrdinal).reversed())
+                .sorted(Comparator.<PatchVariant>comparingLong(variant -> variant.readingOrdinal(now)).reversed())
                 .flatMap(variant -> patches.findById(variant.getPatchId())
                         .filter(patch -> patch.getStatus() != PatchStatus.ARCHIVED)
                         .map(patch -> new TestServerVariant(patch, variant)).stream())

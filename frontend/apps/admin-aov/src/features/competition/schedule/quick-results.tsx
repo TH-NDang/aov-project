@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CompetitionView, ResultVerification } from "@aov/community-contracts"
-import { Check, CircleAlert, Save, Swords } from "lucide-react"
+import { Check, CircleAlert, Save, Swords, VideoOff } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { LocalTime } from "@aov/ui/components/local-time"
@@ -14,6 +14,9 @@ import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tourn
 import { RESULT_VERIFICATIONS } from "@/features/tournaments/components/tournament-metadata"
 import {
   decidesSeries,
+  gamesHaveVideos,
+  lineWithLink,
+  lineWithLost,
   pastedLinks,
   pastedScores,
   quickResultChanged,
@@ -39,7 +42,8 @@ function openedSeries(opened: CompetitionView | undefined, key: string) {
 /**
  * Scores and videos of many matches in one table. A typed digit moves on to the next score, Enter to the next match,
  * and pasted lines fill the rows below. Nothing is written before saving, which lists the scores it would replace. A
- * match takes a score as soon as its two teams are known: saving makes the record it is kept in.
+ * match takes a score as soon as its two teams are known: saving makes the record it is kept in. A match whose channel
+ * hid or deleted the video is marked as having none left instead of given a link.
  */
 export function QuickResults({
   ws,
@@ -87,7 +91,10 @@ export function QuickResults({
     if (cell === "video" ? !text.includes("\n") : !/\d\s*[-:–—\s]\s*\d/.test(text) && !text.includes("\n")) return
     event.preventDefault()
     if (cell === "video") {
-      pastedLinks(text).forEach((video, at) => video && rows[index + at] && set(rows[index + at]!, { video }))
+      pastedLinks(text).forEach((video, at) => {
+        const row = rows[index + at]
+        if (video && row) set(row, lineWithLink(line(row), video))
+      })
       return
     }
     pastedScores(text).forEach(
@@ -117,6 +124,7 @@ export function QuickResults({
           await tournamentApi.save("series", series, {
             ...content,
             sourceUrl: next.video.trim() || undefined,
+            videoLost: next.lost || null,
             result: scored
               ? {
                   scoreA: Number(next.scoreA),
@@ -277,18 +285,40 @@ export function QuickResults({
                   <TeamLogo team={ws.team(row.series?.content.teamBId ?? row.row?.teamBId)} size={24} />
                   <span className="type-body truncate">{names[1]}</span>
                 </span>
-                <Input
-                  data-cell={`${index}:video`}
-                  aria-label={`Video ${names[0]} gặp ${names[1]}`}
-                  className="bg-background"
-                  type="url"
-                  placeholder="Link video"
-                  disabled={save.isPending || !ws.canEdit}
-                  value={value.video}
-                  onChange={(event) => set(row, { video: event.target.value })}
-                  onKeyDown={(event) => onKey(event, index, "video")}
-                  onPaste={(event) => onPaste(event, index, "video")}
-                />
+                <span className="flex min-w-0 items-center gap-1">
+                  {value.lost ? (
+                    <span className="type-body flex h-9 min-w-0 flex-1 items-center rounded-md border border-dashed px-3 text-muted-foreground">
+                      <span className="truncate">Không còn video</span>
+                    </span>
+                  ) : (
+                    <Input
+                      data-cell={`${index}:video`}
+                      aria-label={`Video ${names[0]} gặp ${names[1]}`}
+                      className="min-w-0 flex-1 bg-background"
+                      type="url"
+                      placeholder="Link video"
+                      disabled={save.isPending || !ws.canEdit}
+                      value={value.video}
+                      onChange={(event) => set(row, lineWithLink(value, event.target.value))}
+                      onKeyDown={(event) => onKey(event, index, "video")}
+                      onPaste={(event) => onPaste(event, index, "video")}
+                    />
+                  )}
+                  <Button
+                    type="button"
+                    variant={value.lost ? "secondary" : "ghost"}
+                    size="icon"
+                    aria-pressed={value.lost}
+                    aria-label={`Không còn video ${names[0]} gặp ${names[1]}`}
+                    title={value.lost ? "Bỏ đánh dấu không còn video" : "Không còn video: kênh đã ẩn hoặc xóa"}
+                    // A match whose games all have videos of their own is not without one.
+                    className={cn(!value.lost && gamesHaveVideos(row.games) && "invisible")}
+                    disabled={save.isPending || !ws.canEdit}
+                    onClick={() => set(row, lineWithLost(value, !value.lost))}
+                  >
+                    <VideoOff aria-hidden />
+                  </Button>
+                </span>
                 {problem ? (
                   <CircleAlert className="size-4 text-destructive" aria-hidden />
                 ) : row.series?.content.result && !touched ? (

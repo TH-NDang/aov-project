@@ -7,7 +7,7 @@ import { sharedReleaseName } from "../lib/skin-release.ts"
 /** What the link of a skin says of it; the public list of skins answers all of this. */
 export type SharedSkin = Pick<
   SkinEntry,
-  "skinKey" | "name" | "heroName" | "heroHead" | "badge" | "release" | "art" | "portrait"
+  "skinKey" | "name" | "heroCode" | "heroName" | "heroHead" | "badge" | "release" | "art" | "portrait"
 >
 
 /**

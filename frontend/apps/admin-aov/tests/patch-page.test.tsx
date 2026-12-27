@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { act } from "react"
 import { button, click, flush, type, waitFor } from "./fixtures/dom"
-import { itemChange, patchPageTests } from "./fixtures/patch-page"
+import { itemChange, patchPageTests, TEST_BUILD } from "./fixtures/patch-page"
 
 const patch = patchPageTests()
 
@@ -105,6 +105,44 @@ test("an item is picked first, then its change is written with the patch's own l
     },
   })
   await waitFor(() => !dialog(), "The sheet closes after saving")
+})
+
+test("what is recorded for a patch on the test server can be recorded again", async () => {
+  patch.state.patches = [TEST_BUILD]
+  patch.state.items = [
+    itemChange({
+      ownerId: "shield",
+      patchVariantId: "test",
+      kinds: ["ADDED"],
+      summary: "Giá 900",
+      sourceUrl: "https://www.rov.in.th/notes",
+    }),
+  ]
+  await patch.open("/game-configuration?patch=test&domain=items")
+
+  await click(await waitFor(() => !button("Thêm trang bị")?.disabled && button("Thêm trang bị")), "add item")
+  const recorded = await waitFor(() =>
+    [...document.querySelectorAll('[role="option"]')].find((option) => option.textContent?.includes("Đã ghi")),
+  )
+  assert.notEqual(recorded.getAttribute("aria-disabled"), "true")
+  await click(recorded, "item")
+  const summary = await waitFor(() => document.querySelector<HTMLTextAreaElement>('[aria-label="Tóm tắt thay đổi"]'))
+  assert.equal(summary.value, "Giá 900")
+  await type(summary, "Giá 850")
+  await click(
+    await waitFor(() => !button("Thay nội dung đã ghi")?.disabled && button("Thay nội dung đã ghi")),
+    "replace",
+  )
+
+  await waitFor(() => patch.writes().length === 1, "The change is sent")
+  assert.deepEqual(patch.writes()[0].body, {
+    patchVariantId: "test",
+    toRevisionId: "shield-test-revision",
+    fromRevisionId: null,
+    kinds: ["ADDED"],
+    translations: [{ locale: "vi-VN", text: "Giá 850" }],
+    sourceUrl: "https://www.rov.in.th/notes",
+  })
 })
 
 test("editors write the other notes where readers read them", async () => {

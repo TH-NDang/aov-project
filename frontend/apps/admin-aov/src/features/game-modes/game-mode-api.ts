@@ -199,6 +199,16 @@ export interface AdminGuide extends Versioned<GuideContent> {
 export interface AdminMap extends Versioned<MapContent> {
   modeId: string
   modeCode: string
+  /** Texts of the draft the game changed since the published map; publishing waits for their new wording. */
+  outdatedWordings?: OutdatedWording[]
+}
+
+/** A text whose Vietnamese wording was written for what the game said before. */
+export interface OutdatedWording {
+  path: string
+  text: string
+  before: string
+  wording: string
 }
 
 export interface AdminLineup {

@@ -1,4 +1,5 @@
 import type { WikiPatch } from "../context/wiki-context"
+import { patchPath } from "./patch-address.ts"
 import type { PatchRelease } from "./updates-api"
 
 /**
@@ -25,12 +26,11 @@ export function testBuildPatch(
 }
 
 /** The page of a version's full notes; a test build's are on the page of the test server. */
-export const patchNotesPath = (patch: Pick<WikiPatch, "code" | "onTest">) =>
-  patch.onTest ? "/updates/test-server" : `/updates/${patch.code}`
+export const patchNotesPath = ({ code, onTest }: Pick<WikiPatch, "code" | "onTest">) => patchPath({ code, onTest })
 
 /** Where the notes of a test build tell about something that has no page of its own yet, or none any more. */
-export const testNotesPlace = (kind: "hero" | "item", code: string) =>
-  `/updates/test-server#patch-${kind}-${encodeURIComponent(code)}`
+export const testNotesPlace = (kind: "hero" | "item", code: string, build: string) =>
+  patchPath({ code: build, onTest: true }, { part: kind, entry: code })
 
 /** The path of a page read at one version, also when the path already carries a query or an anchor. */
 export function pathAtVersion(path: string, version: { seasonId?: string | null; patchVariantId?: string | null }) {

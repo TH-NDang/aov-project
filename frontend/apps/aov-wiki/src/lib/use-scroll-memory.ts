@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import { useLocation, useNavigationType } from "react-router"
+import { useLocation, useNavigationType, type Location, type NavigationType } from "react-router"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { entryName, keptRows, placeMemory, scrollArrival } from "./scroll-places"
 
@@ -27,11 +27,12 @@ function documentReturned() {
 }
 
 /**
- * Holds the window at `top` while the page grows back to that height (rows drawn late, pictures, a list that reveals
- * more as its end comes into view), until it has stood there for a moment, the reader moves or the wait runs out.
- * Gives back what ends the hold early.
+ * Holds the window at the height `topOf` gives while the page grows (rows drawn late, pictures, a list that reveals
+ * more as its end comes into view), until it has stood there for `settle`, the reader moves or the wait runs out. The
+ * height is asked for again each time, so a part of the page stays in view while what is above it grows. Gives back
+ * what ends the hold early.
  */
-function holdPlace(top: number) {
+export function holdPlace(topOf: () => number, settle = SETTLE) {
   const started = performance.now()
   let settling = 0
   const watch = new ResizeObserver(() => stand())
@@ -42,14 +43,27 @@ function holdPlace(top: number) {
     for (const input of inputs) window.removeEventListener(input, stop)
   }
   const stand = () => {
+    const top = topOf()
     window.scrollTo(0, top)
-    if (Math.abs(window.scrollY - top) < 2) settling ||= window.setTimeout(stop, SETTLE)
+    if (Math.abs(window.scrollY - top) < 2) settling ||= window.setTimeout(stop, settle)
     else if (performance.now() - started > PATIENCE) stop()
   }
   for (const input of inputs) window.addEventListener(input, stop, { passive: true })
   watch.observe(document.body)
   stand()
   return stop
+}
+
+/** Whether the reader has gone from the page the document opened with to another one. */
+let stepped = false
+
+/**
+ * Whether a page opens where the reader left it, after a reload or a step back or forward: one that would go to a part
+ * its address names leaves the scroll alone then.
+ */
+export function opensWhereLeft(location: Location, action: NavigationType) {
+  if (memory.recall(entryName(location))?.top === undefined) return false
+  return stepped ? action === "POP" : documentReturned()
 }
 
 /**
@@ -68,7 +82,7 @@ export function useScrollMemory(scrollKey: string) {
     const before = window.history.scrollRestoration
     window.history.scrollRestoration = "manual"
     const first = memory.recall(here.current.entry)?.top
-    if (first && !window.location.hash && documentReturned()) release.current = holdPlace(first)
+    if (first && !window.location.hash && documentReturned()) release.current = holdPlace(() => first)
     const write = () => memory.remember(here.current.entry, { top: window.scrollY })
     const keep = () => {
       try {
@@ -91,12 +105,13 @@ export function useScrollMemory(scrollKey: string) {
   useLayoutEffect(() => {
     const from = here.current
     if (from.entry === entry) return
+    stepped = true
     here.current = { entry, scrollKey }
     release.current?.()
     release.current = null
     const place = memory.recall(entry)?.top
     const arrival = scrollArrival({ action, pageChanged: from.scrollKey !== scrollKey, hash: location.hash, place })
-    if (arrival === "restore" && place !== undefined) release.current = holdPlace(place)
+    if (arrival === "restore" && place !== undefined) release.current = holdPlace(() => place)
     else if (arrival === "top") window.scrollTo(0, 0)
   }, [entry, scrollKey, action, location.hash])
 }

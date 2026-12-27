@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useNavigationType } from "react-router"
 import type { PlannedMatch } from "@aov/community-contracts"
-import { ChevronDown, ChevronRight, PlayCircle } from "lucide-react"
+import { ChevronDown, ChevronRight, PlayCircle, VideoOff } from "lucide-react"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { dayKeyInZone, formatInZone } from "@aov/ui/lib/time-zone"
 import { cn } from "@aov/ui/lib/utils"
@@ -174,8 +174,12 @@ function MatchLine({
       {isToday && <Chip tone="info">Hôm nay</Chip>}
       {unpublished && <Chip tone="warn">Chưa công bố</Chip>}
       {games != null && games > 0 && <Chip>{games} ván</Chip>}
-      {youtubeVideoId(record?.content.sourceUrl) && (
+      {youtubeVideoId(record?.content.sourceUrl) ? (
         <PlayCircle className="size-4 text-muted-foreground" role="img" aria-label="Có video" />
+      ) : (
+        record?.content.videoLost && (
+          <VideoOff className="size-4 text-muted-foreground" role="img" aria-label="Không còn video" />
+        )
       )}
     </>
   )

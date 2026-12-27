@@ -1,0 +1,135 @@
+/*
+ * The cloud among the tools of the board and the choice of whose light the map shows (map-fog.tsx): a small card left of
+ * the tools, on a phone a row under them. Gold is the choice; the dot on the cloud says which side it is.
+ */
+.wiki-map-fog {
+  position: relative;
+}
+.wiki-map-fog > .wiki-map-fog-cloud {
+  position: relative;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-map-fog > .wiki-map-fog-cloud:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-map-fog > .wiki-map-fog-cloud[aria-pressed="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+}
+.wiki-map-fog-cloud:is([data-viewer="BLUE"], [data-viewer="RED"])::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #10151f;
+  border-radius: 50%;
+  background: var(--aov-wiki-info);
+}
+.wiki-map-fog-cloud[data-viewer="RED"]::after {
+  background: var(--aov-wiki-danger);
+}
+.wiki-map-fog button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-map-fog-choices {
+  position: absolute;
+  top: -8px;
+  right: calc(100% + 10px);
+  display: grid;
+  gap: 2px;
+  min-width: 132px;
+  padding: 8px 6px 6px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 10px;
+  background: var(--aov-surface);
+  color: var(--aov-text);
+  animation: wiki-map-fog-choices 120ms ease-out;
+}
+@keyframes wiki-map-fog-choices {
+  from {
+    opacity: 0;
+    translate: 4px 0;
+  }
+}
+/* The way from the cloud to the choices belongs to them, or they would close under a pointer that crosses it. */
+.wiki-map-fog-choices::before {
+  content: "";
+  position: absolute;
+  inset: 0 -14px 0 100%;
+}
+.wiki-map-fog-choices p {
+  font: var(--wiki-type-meta);
+  margin: 0;
+  padding: 0 8px 4px;
+  color: var(--aov-muted);
+}
+.wiki-map-fog-choices button {
+  font: var(--wiki-type-category);
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--aov-text);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wiki-map-fog-choices button[data-viewer="BLUE"] {
+  color: var(--aov-wiki-info);
+}
+.wiki-map-fog-choices button[data-viewer="RED"] {
+  color: var(--aov-wiki-danger);
+}
+.wiki-map-fog-choices button:hover {
+  background: var(--aov-raised);
+}
+.wiki-map-fog-choices button[aria-pressed="true"] {
+  border-color: var(--aov-accent);
+  background: var(--aov-accent-soft);
+}
+@media (max-width: 899.98px) {
+  /* The row of tools carries the choices, so they end at the edge of the board. */
+  .wiki-map-fog {
+    position: static;
+  }
+  .wiki-map-fog > .wiki-map-fog-cloud {
+    width: 44px;
+    height: 40px;
+  }
+  .wiki-map-fog-choices {
+    top: calc(100% + 8px);
+    right: 0;
+    grid-template-columns: repeat(3, auto);
+    padding: 8px;
+  }
+  .wiki-map-fog-choices::before {
+    display: none;
+  }
+  .wiki-map-fog-choices p {
+    grid-column: 1 / -1;
+    padding: 0 4px 4px;
+  }
+  .wiki-map-fog-choices button {
+    height: 40px;
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-map-fog-choices {
+    animation: none;
+  }
+}

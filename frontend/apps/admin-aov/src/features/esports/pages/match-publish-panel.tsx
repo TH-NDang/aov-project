@@ -38,14 +38,14 @@ export function MatchPublishPanel({
   canPublish,
   beforePublish,
   year,
-  videosLost = false,
+  excused = false,
   onOpenStep,
 }: {
   games: DocumentView<GameContent>[]
   /** The year whose rules the games follow, see `recordingYear`. */
   year: number | null
-  /** The tournament's broadcasts are gone: a game without a video asks for nothing only a video shows. */
-  videosLost?: boolean
+  /** Nobody asks for the video of the match, see `videoExcused`. */
+  excused?: boolean
   team: (id: string) => TeamView
   canPublish: boolean
   /** Waits for edits of the open game that are still being saved, so the published copy has them. */
@@ -53,7 +53,7 @@ export function MatchPublishPanel({
   onOpenStep: (gameId: string, step: ProgressStep) => void
 }) {
   const client = useQueryClient()
-  const rows = publishRows(games, year, videosLost)
+  const rows = publishRows(games, year, excused)
   const ready = rows.filter((row) => row.state === "ready")
   const partial = rows.filter((row) => row.state === "partial")
   const [results, setResults] = useState<Record<number, PublishResult>>({})
@@ -191,7 +191,7 @@ function PublishLine({
           ) : row.state === "partial" ? (
             "Xuất bản được, còn thiếu"
           ) : row.state === "lost" ? (
-            "Không còn video"
+            "Không có video"
           ) : (
             `${row.progress.done}/${row.progress.total} mục cần ghi`
           )}

@@ -53,15 +53,15 @@ function notesOf(
 ): PlacedCallout[] {
   const [deepest, ...rest] = meets
   if (!deepest) return []
-  const ring = ({ x, y }: MapPoint, label = ""): PlacedCallout => ({ ref: null, x, y, label })
+  const ring = ({ x, y }: MapPoint, label = ""): PlacedCallout => ({ ref: null, x, y, label, fight: true })
   if (!ahead) {
     const covered = guards([lane], fallen).some(({ covers: [from, to] }) => deepest.at >= from && deepest.at <= to)
     return [
       ring(
         deepest,
         covered
-          ? text("Gặp nhau trong tầm trụ", "They meet in tower range")
-          : text("Gặp nhau ngoài tầm trụ", "They meet out of tower range"),
+          ? text("Gặp trong tầm trụ", "They meet in tower range")
+          : text("Gặp ngoài tầm trụ", "They meet out of tower range"),
       ),
     ]
   }
@@ -70,7 +70,14 @@ function notesOf(
   if (!guard) return [ring(deepest)]
   const others = rest.map((place) => ring(place))
   // What they come up to has its reach drawn round it, so nothing rings it.
-  const at = (label: string): PlacedCallout => ({ ref: guard.ref, plain: true, x: guard.x, y: guard.y, label })
+  const at = (label: string): PlacedCallout => ({
+    ref: guard.ref,
+    plain: true,
+    x: guard.x,
+    y: guard.y,
+    label,
+    fight: true,
+  })
   const apart = Math.abs(guard.at - deepest.at) > guard.reach
   if (guard.object.glyph !== "TOWER")
     return [
@@ -101,7 +108,7 @@ function pickedOut(
 /** What stands on the board at the time shown, and the notes over it. */
 export function useScene({
   content,
-  battle: { lanes, fallen },
+  battle: { lanes, fallen, lost },
   view,
   time,
   everything,
@@ -189,10 +196,19 @@ export function useScene({
         label: text(...(index ? OR : EITHER)),
       }))
     }
+    const down = lanes.flatMap(({ bases }) => (lost?.base && bases[lost.base]) || [])[0]
+    if (down) {
+      const { ref, x, y, side } = down
+      const label =
+        side === "RED"
+          ? text("Nhà đỏ hết máu, xanh thắng", "Blue wins")
+          : text("Nhà xanh hết máu, đỏ thắng", "Red wins")
+      return [{ ref, plain: true, x, y, label }]
+    }
     const notes = fights.flatMap((fight) => notesOf(fight, fallen, text))
     // The lanes end at one base, which needs one note.
     return notes.filter(({ ref }, index) => !ref || notes.findIndex((note) => note.ref === ref) === index)
-  }, [view, content, moment, coming, monster, pick, fights, fallen, text])
+  }, [view, content, moment, coming, monster, pick, fights, lanes, fallen, lost, text])
 
   /** Whether the reader has turned a marker off. What is open or what a note speaks of stays. */
   const isOff = useMemo(() => {

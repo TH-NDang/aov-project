@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
-import type { DocumentView, TournamentContent, TournamentPart } from "@aov/community-contracts"
+import type { DocumentView, TournamentContent } from "@aov/community-contracts"
 import type { CircuitMarkId } from "@aov/ui/lib/circuit-marks"
 import { competitionApi, competitionKeys } from "@/features/competition/competition-api"
 import { useCircuitMarks, useCircuitPages } from "@/features/competition/use-circuit-marks"
@@ -23,23 +23,20 @@ export type HubEvent = {
   /** Matches with a score, of all its matches. */
   played: number
   matches: number
-  parts: readonly TournamentPart[]
+  /** The tournaments that are parts of it, each recorded and measured on its own. */
+  parts: readonly HubEvent[]
   /** The mark of its circuit, which stands where its logo would. */
   mark?: CircuitMarkId
 }
 
-const NONE: readonly TournamentPart[] = []
-
-/** Every main event with its counts, read once: the registry holds a few hundred, and the hub shows them together. */
+/**
+ * Every main event and its parts with their counts, read once: the registry holds a few hundred, and the hub shows them
+ * together.
+ */
 export function useTournamentHub(actorKey: string) {
   const events = useQuery({
-    queryKey: tournamentKeys.mainEvents(actorKey),
-    queryFn: ({ signal }) => tournamentApi.list("tournaments", signal, { level: "MAIN", sort: "RECENT" }),
-    staleTime: 30_000,
-  })
-  const parts = useQuery({
-    queryKey: tournamentKeys.parts(actorKey, "every"),
-    queryFn: ({ signal }) => tournamentApi.tournamentParts(undefined, signal),
+    queryKey: tournamentKeys.hub(actorKey),
+    queryFn: ({ signal }) => tournamentApi.list("tournaments", signal, { sort: "RECENT" }),
     staleTime: 30_000,
   })
   const plans = useQuery({ queryKey: competitionKeys.summaries(actorKey), queryFn: competitionApi.summaries })
@@ -53,8 +50,8 @@ export function useTournamentHub(actorKey: string) {
   const circuitPages = useCircuitPages()
   const marks = useCircuitMarks()
 
-  const entries = useMemo(() => events.data ?? [], [events.data])
-  const partsOf = useMemo(() => partsByMainEvent(parts.data ?? []), [parts.data])
+  const entries = useMemo(() => (events.data ?? []).filter((entry) => !entry.content.parentTournamentId), [events.data])
+  const partsOf = useMemo(() => partsByMainEvent(events.data ?? []), [events.data])
   const published = useMemo(
     () => plans.data && new Set(plans.data.filter((plan) => plan.publishedAt).map((plan) => plan.id)),
     [plans.data],
@@ -62,8 +59,8 @@ export function useTournamentHub(actorKey: string) {
   const coverage = useMemo(() => {
     if (!recording.data) return undefined
     const counts = new Map(recording.data.map((row) => [row.tournamentId, row]))
-    return new Map(entries.map((entry) => [entry.id, coverageOf(entry.content, counts.get(entry.id))]))
-  }, [recording.data, entries])
+    return new Map((events.data ?? []).map((entry) => [entry.id, coverageOf(entry.content, counts.get(entry.id))]))
+  }, [recording.data, events.data])
   const circuits = useMemo(() => {
     const codes = new Map((circuitPages.data?.items ?? []).map((page) => [page.id, page.code]))
     const result = new Map<string, CircuitRef>()
@@ -80,7 +77,7 @@ export function useTournamentHub(actorKey: string) {
     const played = new Map((counters.data ?? []).map((row) => [row.tournamentId, row]))
     const planned = new Map((plans.data ?? []).map((plan) => [plan.id, plan]))
     const checked = new Map((checks.data ?? []).map((row) => [row.tournamentId, row.parts]))
-    return (entry: Entry): HubEvent => ({
+    const about = (entry: Entry): HubEvent => ({
       entry,
       coverage: coverage?.get(entry.id),
       published: published?.has(entry.id),
@@ -88,9 +85,10 @@ export function useTournamentHub(actorKey: string) {
       played: played.get(entry.id)?.played ?? 0,
       // The plan also has the matches nobody made a record for yet.
       matches: planned.get(entry.id)?.matches ?? played.get(entry.id)?.matches ?? 0,
-      parts: partsOf.get(entry.id) ?? NONE,
+      parts: (partsOf.get(entry.id) ?? []).map(about),
       mark: marks.get(entry.id),
     })
+    return about
   }, [counters.data, plans.data, checks.data, coverage, published, partsOf, marks])
 
   return {

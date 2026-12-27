@@ -53,26 +53,44 @@
   scrollbar-width: none;
 }
 
-/* Two seasons under each other at most, so that one full year does not leave a hole under all the others. */
 .smx-year {
   display: grid;
   flex: none;
+  align-content: start;
+  gap: 0.25rem;
+}
+
+/* Two seasons under each other at most, so that one full year does not leave a hole under all the others. */
+.smx-seasons,
+.smx-event {
+  display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(5.5rem, auto);
-  align-content: start;
+}
+
+.smx-seasons {
+  grid-template-rows: repeat(2, auto);
   gap: 0.25rem 0.375rem;
 }
 
-.smx-of {
-  grid-row: 1;
+/* A main event and its parts: one block, whose seasons only a hairline parts. */
+.smx-event {
+  grid-row: span 2;
+  grid-template-rows: repeat(2, 1fr);
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-control);
+  background: var(--border);
 }
 
-.smx-season:nth-child(even) {
-  grid-row: 2;
+.smx-event > :last-child:nth-child(odd) {
+  grid-row: span 2;
 }
 
-.smx-season:nth-child(odd) {
-  grid-row: 3;
+.smx-event > .smx-season {
+  height: auto;
+  min-height: 2.25rem;
 }
 
 .smx-season {
@@ -98,6 +116,12 @@
 .smx-season:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 1px;
+}
+
+.smx-more {
+  min-height: 1.875rem;
+  padding-inline: 0.5rem;
+  white-space: nowrap;
 }
 
 .smx-label {
@@ -139,6 +163,32 @@
   color: var(--muted-foreground);
 }
 
+/* Opaque, since the block's own color draws the hairlines. */
+.smx-event > :is(.smx-season, .smx-more) {
+  border: 0;
+  border-radius: 0;
+  background: var(--background);
+}
+
+.smx-event > .smx-season[data-level="whole"] {
+  background: linear-gradient(var(--aov-success-soft), var(--aov-success-soft)), var(--background);
+}
+
+.smx-event > :is(.smx-season, .smx-more):hover,
+.smx-event > .smx-season[data-state="open"] {
+  background: var(--aov-raised);
+}
+
+.smx-event > :is(.smx-season, .smx-more):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.smx-event > .smx-season:first-child > .smx-label {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
 .smx-glance {
   display: grid;
   gap: 0.75rem;
@@ -171,6 +221,7 @@
   }
 
   .smx-row {
+    align-items: var(--smx-stand, center);
     padding-block: 0.5rem;
   }
 
@@ -187,13 +238,23 @@
   }
 
   .smx-year {
-    display: flex;
-    flex-direction: column;
     grid-row: 1;
     grid-column: var(--column);
-    justify-content: center;
+    align-content: var(--smx-stand, center);
     min-width: 0;
     padding-inline: 0.1875rem;
+  }
+
+  /* With blocks in the line, the main events stand level across the years, and unfolding one moves no other. */
+  .smx-row:has(.smx-event) {
+    --smx-stand: start;
+  }
+
+  .smx-seasons,
+  .smx-event {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
 
   .smx-of {
@@ -203,6 +264,10 @@
   .smx-season {
     height: 1.875rem;
     padding-inline: 0.375rem;
+  }
+
+  .smx-event > .smx-season {
+    min-height: 1.875rem;
   }
 }
 
@@ -216,9 +281,12 @@
   }
 }
 
-/* A column too narrow for the name of a season beside its share: the name stands above it. */
+/*
+ * A column too narrow for the name of a season beside its share: the name stands above it. The parts of a main event
+ * have the longer names, so theirs do so in wider columns too.
+ */
 @container smx (min-width: 60rem) and (max-width: 71.98rem) {
-  .smx-season:has(> .smx-label) {
+  .smx-seasons > .smx-season:has(> .smx-label) {
     flex-direction: column;
     justify-content: center;
     gap: 0;
@@ -226,12 +294,27 @@
     padding-inline: 0.25rem;
   }
 
-  .smx-label {
+  .smx-seasons > .smx-season > .smx-label {
     max-width: 100%;
   }
 
-  .smx-label + .smx-share {
+  .smx-seasons > .smx-season > .smx-label + .smx-share {
     margin-right: auto;
+  }
+}
+
+@container smx (min-width: 60rem) and (max-width: 99.98rem) {
+  .smx-event > .smx-season {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    min-height: 2.625rem;
+  }
+
+  .smx-event > .smx-season > :is(.smx-label, .smx-share) {
+    max-width: 100%;
+    margin: 0;
   }
 }
 

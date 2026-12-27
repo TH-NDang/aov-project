@@ -19,9 +19,11 @@ COPY --from=build /extracted/dependencies/ ./
 COPY --from=build /extracted/spring-boot-loader/ ./
 COPY --from=build /extracted/snapshot-dependencies/ ./
 COPY --from=build /extracted/application/ ./
+# The service needs about 420 MiB beside the heap (classes, compiled code, threads, buffers). Half of the container leaves
+# room for that; with 75 percent the heap alone could push a 1 GiB container over its limit and get it killed.
 ENV SPRING_PROFILES_ACTIVE=prod \
     SERVER_PORT=8082 \
-    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError"
 USER app
 EXPOSE 8082
 # Flyway migrates during startup, so a first start on an empty database takes the longest.

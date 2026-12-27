@@ -9,8 +9,10 @@ import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText, type WikiPatch } from "../../context/wiki-context"
 import { heroDetailQuery } from "../../lib/hero-api"
 import { faceShares } from "../../lib/face-shares"
+import { inPatchOrder, roleStanding } from "../../lib/patch-order"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { releaseSummary } from "../../lib/patch-summary"
+import { patchTitle } from "../../lib/patch-title"
 import { releaseDateValue, type PatchRelease } from "../../lib/updates-api"
 import { useHeroForms } from "../../lib/hero-form-index"
 import { TestServerMark } from "../../components/wiki-marks"
@@ -129,17 +131,15 @@ export function PatchRow({
   const year = released ? patchDayLabel(released, zone, "year") : null
   const summary = releaseSummary(release.summary).text
   // Each form of a hero with forms is a hero of its own here, with its own face (ADR-024).
-  const heroes = forms
-    .together(tally.heroes)
-    .map((row) => ({
-      kind: forms.kindOf(row),
-      heroId: row.heroId,
-      introduces: !!forms.launchOf(row),
-      holder: forms.holderIdOf(row),
-      formOrder: forms.formOrderOf(row),
-      hero: faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? ""),
-    }))
-    .sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind))
+  const changed = forms.together(tally.heroes).map((row) => ({
+    kind: forms.kindOf(row),
+    heroId: row.heroId,
+    introduces: !!forms.launchOf(row),
+    holder: forms.holderIdOf(row),
+    formOrder: forms.formOrderOf(row),
+    hero: faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? ""),
+  }))
+  const heroes = inPatchOrder(changed, ({ kind, hero }) => ({ kind, group: roleStanding(hero?.role) }))
   // The opener's art: the hero it brought, else the first hero it changed.
   const spotlight = heroes.find((entry) => entry.introduces || entry.kind === "RELEASE") ?? heroes[0]
   const art = useQuery({
@@ -147,11 +147,11 @@ export function PatchRow({
     enabled: weight === "opener" && !!spotlight?.heroId,
   })
   const splash = art.data?.media.SPLASH?.currentVersion?.url
-  const changed = heroes.length + tally.counts.reduce((total, { count }) => total + count, 0)
+  const things = heroes.length + tally.counts.reduce((total, { count }) => total + count, 0)
   const shape =
     weight !== "regular"
       ? weight
-      : !testServer && !tally.pending && !tally.failed && !summary && changed > 0 && changed <= SLIM
+      : !testServer && !tally.pending && !tally.failed && !summary && things > 0 && things <= SLIM
         ? "slim"
         : "regular"
   const cast = shape === "current" ? castOf(heroes) : []
@@ -204,7 +204,7 @@ export function PatchRow({
           {shape === "opener" && <span className="wiki-updates-opener">{text("Mở mùa", "Season opener")}</span>}
           {testServer && <TestServerMark inside />}
           <span className="wiki-updates-title">
-            <strong>{release.title || release.code}</strong>
+            <strong>{patchTitle(release)}</strong>
             {variant?.isCurrent && <span className="wiki-updates-current">{text("Đang áp dụng", "Current")}</span>}
           </span>
           {summary && shape !== "slim" && <span className="wiki-updates-brief">{summary}</span>}

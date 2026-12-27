@@ -1,4 +1,5 @@
 import { BUILD_ITEM_SLOTS, fitBuildSlots, type BuildItemGroup } from "@aov/ui/lib/build-items"
+import { SET_SLOTS } from "@aov/ui/lib/enchantment-set"
 import { isEmptyBuild, readBuildQuery, type BuildQuery } from "../../../lib/build-address.ts"
 
 /**
@@ -59,10 +60,13 @@ export function buildGold(items: readonly (string | null)[], priceOf: (code: str
   return items.reduce((total, code) => total + (code ? (priceOf(code) ?? 0) : 0), 0)
 }
 
-/** The ids of an enchantment set from its five codes, or null when the codes do not name five known enchantments. */
-export function setIdsOf(codes: string | null, records: readonly { id: string; code: string }[]) {
-  const found = (codes ?? "").split(",").map((code) => records.find((entry) => entry.code === code)?.id)
-  return found.length === 5 && found.every(Boolean) ? (found as string[]) : null
+/**
+ * The five enchantments from the address (`set=`), an unknown code leaving its place empty. A branch chosen before any of
+ * its enchantments stands there by its own code (build-set.ts), which names no piece either.
+ */
+export function readBuildSet(value: string | null, known: (code: string) => boolean): (string | null)[] {
+  const codes = (value ?? "").split(",")
+  return Array.from({ length: SET_SLOTS }, (_, at) => (codes[at] && known(codes[at]) ? codes[at] : null))
 }
 
 /**

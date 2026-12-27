@@ -8,6 +8,7 @@ import { itemReaderContent } from "@aov/ui/lib/item-description"
 import { isVietnameseLocale, localeText } from "@aov/ui/lib/locale-text"
 import { productName } from "@aov/ui/lib/product-names"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
+import { placeSearch, type PatchPlace } from "./patch-address.ts"
 import { WAREHOUSE_TABS } from "./wiki-catalog.ts"
 import { WIKI_LOGO } from "./wiki-logo.ts"
 
@@ -28,6 +29,16 @@ export const cardLocale = (locale: string) => (isVietnameseLocale(locale) ? "vi-
 
 /** What every drawn card shows of the site. It is part of each card's stamp, so a new name or logo renews them all. */
 const CARD_BRAND = [productName("wiki"), WIKI_LOGO.large]
+
+/** Where the pictures of the patch notes are drawn (ADR-087): `/share/patch/vi/2026-11-17.jpg?hero=dyadia&v=…`. */
+export const PATCH_CARD_PATH = "/share/patch"
+
+/** The address of the picture of a patch, or of a place in its notes; without a stamp it is kept for a few minutes. */
+export function patchCardPath(code: string, place: PatchPlace | null, prefix: string, stamp?: string) {
+  const query = new URLSearchParams(placeSearch(place))
+  if (stamp) query.set("v", stamp)
+  return `${PATCH_CARD_PATH}/${prefix}/${encodeURIComponent(code)}.jpg${query.size ? `?${query}` : ""}`
+}
 
 /** Where an armory entry's picture is drawn: `/share/entry/items/vi/kiem-truy-hon.jpg?v=…`. */
 export const ENTRY_CARD_PATH = "/share/entry"
@@ -135,8 +146,10 @@ export function cardStamp(value: unknown) {
   return hash.toString(36)
 }
 
-/** The stamp of an entry's card: what it shows of the entry and of the site. */
-export const entryCardStamp = (card: EntryCard) => cardStamp([card, CARD_BRAND])
+/** The stamp of a drawn card: what it shows of its subject and of the site. */
+export const drawnStamp = (card: unknown) => cardStamp([card, CARD_BRAND])
+
+export const entryCardStamp = (card: EntryCard) => drawnStamp(card)
 
 /** The address of an entry's card, for a language named by the prefix of its addresses (`vi`). */
 export function entryCardPath(card: EntryCard, prefix: string) {
@@ -151,7 +164,7 @@ export const SECTION_CARD_PATH = "/share/section"
  * What a card shows of the catalog changes its picture but not its address: an overview need not be fetched again for
  * each new entry, and a page names its card without reading the catalog.
  */
-const SECTION_CARD_LOOK = 3
+const SECTION_CARD_LOOK = 4
 
 /** The stamp of a section's card: its section, its name in the card's language, its drawing and the site. */
 export const sectionCardStamp = (key: string, name: string) => cardStamp([key, name, SECTION_CARD_LOOK, CARD_BRAND])

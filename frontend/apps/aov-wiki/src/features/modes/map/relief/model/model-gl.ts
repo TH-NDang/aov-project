@@ -395,7 +395,7 @@ export function createModelRenderer(
     lay: (ways) => beam?.lay(ways),
     flow: (grown, time) => beam?.flow(grown, time),
     see: sight.see,
-    march: (walkers, seconds) => crowd?.march(walkers, seconds),
+    march: (...moment) => crowd?.march(...moment),
     light: (picture) => lit && fillTexture(gl, 2, lit, picture),
     dispose: () => release(gl),
   }

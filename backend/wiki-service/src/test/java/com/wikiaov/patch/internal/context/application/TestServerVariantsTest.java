@@ -44,10 +44,23 @@ class TestServerVariantsTest {
         var next = variant(current.rulesetId(), 6, TODAY, PatchStatus.DRAFT);
         var later = variant(current.rulesetId(), 7, TODAY.minusDays(3), PatchStatus.PUBLISHED);
         var reached = variant(current.rulesetId(), 5, TODAY.minusDays(30), PatchStatus.PUBLISHED);
+        reached.setOutAt(now.minusSeconds(60));
         when(variants.findByTestOpenedOnIsNotNull()).thenReturn(List.of(next, reached, later));
 
         assertThat(testServer.ahead(current, now)).extracting(entry -> entry.variant().getId())
                 .containsExactly(later.getId(), next.getId());
+    }
+
+    @Test
+    void keepsABuildListedWhenAnOfficialPatchRecordedAfterItComesOut() {
+        var build = variant(current.rulesetId(), 4, TODAY.minusDays(3), PatchStatus.PUBLISHED);
+        when(variants.findByTestOpenedOnIsNotNull()).thenReturn(List.of(build));
+
+        assertThat(testServer.ahead(current, now)).extracting(entry -> entry.variant().getId())
+                .containsExactly(build.getId());
+
+        build.setOutAt(now);
+        assertThat(testServer.ahead(current, now)).isEmpty();
     }
 
     @Test

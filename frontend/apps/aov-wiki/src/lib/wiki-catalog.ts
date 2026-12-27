@@ -81,7 +81,8 @@ export function wikiScopeHref(path: string, scope: WikiCatalogScope) {
   const values = {
     region: scope.implied?.region !== scope.region && scope.region,
     season: sameSection && scope.seasonId,
-    patch: sameSection && scope.patchVariantId,
+    // The test server's page names its patch by code in the same place, which is no version to read a page at.
+    patch: sameSection && scope.section !== "updates" && scope.patchVariantId,
     unscoped: sameSection && scope.includeUnscoped ? "1" : null,
   }
   for (const [key, value] of Object.entries(values))

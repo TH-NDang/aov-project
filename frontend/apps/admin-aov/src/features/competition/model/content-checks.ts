@@ -89,6 +89,7 @@ const SERIES_FIELDS = [
   "note",
   "result",
   "mvpPlayerId",
+  "videoLost",
 ] as const satisfies readonly (keyof SeriesContent)[]
 
 const pick = <T extends object, K extends keyof T>(value: T, keys: readonly K[]) =>

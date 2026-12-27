@@ -84,17 +84,28 @@ function strayLogos(text: string, path: string) {
   ]
 }
 
-/** The brand colors of the drawn pictures that differ from tokens.css. */
-function brandColorDrift(text: string) {
-  const tokens = readFileSync(join(app, "../../packages/ui/src/styles/tokens.css"), "utf8")
-  return [
+/** The colors a canvas cannot read from tokens.css, by the file that writes them again. */
+const DRAWN_COLORS: Record<string, readonly (readonly [constant: string, token: string])[]> = {
+  "scripts/share/brand.mts": [
     ["BRAND_INK", "--aov-brand-wiki-ink"],
     ["BRAND_ACCENT", "--aov-brand-wiki-accent"],
     ["STREAM_INK", "--aov-stream-snow"],
     ["STREAM_ACCENT", "--aov-stream-lavender"],
     ["STREAM_NIGHT", "--aov-stream-night"],
     ["STREAM_SOFT", "--aov-stream-text-muted"],
-  ].flatMap(([constant, token]) => {
+  ],
+  "scripts/share/change-marks.mts": [
+    ["STRONGER", "--aov-wiki-danger"],
+    ["WEAKER", "--aov-wiki-success"],
+    ["REWORKED", "--aov-wiki-warning"],
+    ["ADJUSTED", "--aov-wiki-info"],
+  ],
+}
+
+/** The colors of the drawn pictures that differ from tokens.css. */
+function drawnColorDrift(text: string, path: string) {
+  const tokens = readFileSync(join(app, "../../packages/ui/src/styles/tokens.css"), "utf8")
+  return DRAWN_COLORS[relative(app, path).split(sep).join("/")]!.flatMap(([constant, token]) => {
     const drawn = text.match(new RegExp(`${constant} = "(#[0-9a-f]{6})"`, "i"))?.[1]
     const declared = tokens.match(new RegExp(`${token}: (#[0-9a-f]{6});`, "i"))?.[1]
     return drawn && drawn.toLowerCase() === declared?.toLowerCase()
@@ -146,12 +157,13 @@ const rules: Rule[] = [
     offenders: strayLogos,
   },
   {
-    name: "the drawn pictures use the brand colors of tokens.css",
+    name: "the drawn pictures use the colors of tokens.css",
     hint:
-      "Set the colors of scripts/share/brand.mts to the tokens named beside them: BRAND_INK and BRAND_ACCENT to " +
-      "--aov-brand-wiki-ink and --aov-brand-wiki-accent, the STREAM_ ones to Stream's dark theme.",
-    files: [join(app, "scripts/share/brand.mts")],
-    offenders: brandColorDrift,
+      "Set each color to its token (DRAWN_COLORS in lint/source-rules.ts): BRAND_INK and BRAND_ACCENT to " +
+      "--aov-brand-wiki-ink and --aov-brand-wiki-accent, the STREAM_ ones to Stream's dark theme, those of the kinds " +
+      "of change to the Wiki's.",
+    files: Object.keys(DRAWN_COLORS).map((path) => join(app, path)),
+    offenders: drawnColorDrift,
   },
   {
     name: "no card draws a coloured stripe down one side",

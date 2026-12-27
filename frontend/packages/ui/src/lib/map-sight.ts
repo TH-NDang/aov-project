@@ -1,5 +1,5 @@
-// What a side sees of a battlefield map: the light around its buildings, its soldiers and its heroes, and the bushes
-// nobody of it stands in. No React and no DOM.
+// What is seen of a battlefield map: the light around the buildings, the soldiers and the heroes of each side, the bushes
+// nobody of it stands in, and who is found out. No React and no DOM.
 
 import { inside, refOf, terrainOf, type MapContent, type MapPoint, type Side } from "./battle-map.ts"
 import type { Soldier } from "./map-march.ts"
@@ -15,25 +15,27 @@ const EDGE = 1.5
 /** How much of the light a bush keeps while nobody of the side stands in it: the ground shows, who hides there does not. */
 const HIDDEN = 0.45
 
-/** An eye the reader has planted on the map: a hero who watches a place, or nobody in particular yet. */
+/** A hero the reader has put on the map, or the place of one who has no name yet. */
 export interface Statue extends MapPoint {
   hero: string | null
   side: Side
 }
 
-/** Whose sight is asked for: that of one side, or of both at once. */
-export type View = Side | "BOTH"
-export const sidesOf = (view: View): readonly Side[] => (view === "BOTH" ? ["BLUE", "RED"] : [view])
+export const SIDES: readonly Side[] = ["BLUE", "RED"]
+
+/** Through whose eyes the map is seen: those of one side, or of both together. */
+export type Viewer = Side | "BOTH"
 
 /** Something that sees, and how far. */
 export interface Seer extends MapPoint {
   reach: number
+  /** The hero the reader has put there, or the code of the building or the soldier. */
+  who: Statue | string
 }
 
-/** Whose sight is asked for and what there is on the map. */
+/** What there is on the map to see from. */
 export interface Watch {
   content: Pick<MapContent, "objects" | "terrain">
-  view: View
   /** The places whose building has fallen. */
   fallen: ReadonlySet<string>
   statues: readonly Statue[]
@@ -51,7 +53,7 @@ export function posts({ content, fallen }: Pick<Watch, "content" | "fallen">, si
     if (!reach) return []
     return positions
       .filter((spot) => spot.side === side && !fallen.has(refOf(code, spot.key)))
-      .map(({ x, y }) => ({ x, y, reach }))
+      .map(({ x, y }) => ({ x, y, reach, who: code }))
   })
 }
 
@@ -60,10 +62,12 @@ const isThere = ({ shown }: Soldier) => shown > 0.5
 /** Everyone of a side who sees, with the soldiers on their way. */
 export const seersOf = (watch: Watch, side: Side, soldiers: readonly Soldier[]): Seer[] => [
   ...posts(watch, side),
-  ...watch.statues.filter((statue) => statue.side === side).map(({ x, y }) => ({ x, y, reach: REACH.hero })),
+  ...watch.statues
+    .filter((statue) => statue.side === side)
+    .map((statue) => ({ x: statue.x, y: statue.y, reach: REACH.hero, who: statue })),
   ...soldiers
     .filter((soldier) => soldier.side === side && isThere(soldier))
-    .map(({ x, y }) => ({ x, y, reach: REACH.soldier })),
+    .map(({ x, y, code }) => ({ x, y, reach: REACH.soldier, who: code })),
 ]
 
 /** How well one of them sees a place so far away, from 0 to 1. */
@@ -130,17 +134,52 @@ export function lightOf(seers: readonly Seer[], blind: readonly (readonly MapPoi
   return light
 }
 
-/** How much of the map lies in that light, in percent. */
-export function shareLit(light: Uint8Array): number {
-  const [first, last] = between(0, 100)
-  let lit = 0
-  for (let row = first; row <= last; row++)
-    for (let column = first; column <= last; column++) if (light[row * CELLS + column]! >= 128) lit++
-  return (100 * lit) / (last - first + 1) ** 2
+/** What each side sees at a moment, for the light over the map and for who is found out. */
+export const looksOf = (watch: Watch, soldiers: readonly Soldier[]) =>
+  SIDES.map((side) => ({ side, seers: seersOf(watch, side, soldiers), blind: blindBushes(watch, side, soldiers) }))
+
+/** The light a viewer has. Of both sides, whichever sees a place better: only what nobody sees stays dark. */
+export function lightFor(looks: ReturnType<typeof looksOf>, viewer: Viewer): Uint8Array<ArrayBuffer> {
+  const [light, ...others] = looks
+    .filter(({ side }) => viewer === "BOTH" || side === viewer)
+    .map(({ seers, blind }) => lightOf(seers, blind))
+  for (const other of others)
+    for (let cell = 0; cell < other.length; cell++) light![cell] = Math.max(light![cell]!, other[cell]!)
+  return light!
 }
 
-/** The same place on the other side of the river: the two halves of the map lie across it from each other. */
-export const mirrored = <Place extends MapPoint>(place: Place): Place => ({ ...place, x: place.y, y: place.x })
+/** Whether a viewer sees somebody of a side at a place: a side always sees its own. */
+export function isShownTo(looks: ReturnType<typeof looksOf>, viewer: Viewer, side: Side, at: MapPoint) {
+  if (viewer === "BOTH" || viewer === side) return true
+  return looks.some((look) => look.side === viewer && isSeen(look.seers, look.blind, at))
+}
+
+/** Who of a viewer's sees a place and the side that is on: the nearest of them all, or null where it lies in the dark. */
+export function seenFrom(looks: ReturnType<typeof looksOf>, viewer: Viewer, at: MapPoint) {
+  const far = ({ seer: { x, y } }: { seer: Seer }) => Math.hypot(at.x - x, at.y - y)
+  return (
+    looks
+      .filter(({ side }) => viewer === "BOTH" || side === viewer)
+      .flatMap(({ side, seers, blind }) =>
+        seers.filter((seer) => isSeen([seer], blind, at)).map((seer) => ({ side, seer })),
+      )
+      .sort((one, other) => far(one) - far(other))[0] ?? null
+  )
+}
+
+/** How somebody stands: found out by the enemy, hidden from it in a bush, or neither. */
+export type Cover = "seen" | "hidden" | null
+
+/** How somebody of a side stands at a place, by what the other side sees. */
+export function coverAt(
+  { content }: Pick<Watch, "content">,
+  looks: ReturnType<typeof looksOf>,
+  side: Side,
+  at: MapPoint,
+): Cover {
+  if (looks.some((look) => look.side !== side && isSeen(look.seers, look.blind, at))) return "seen"
+  return terrainOf(content, "BUSH").some(({ outline }) => inside(at, outline)) ? "hidden" : null
+}
 
 /** How far out free ground is looked for, in what steps and in how many directions. */
 const SEARCH = { far: 12, step: 0.4, ways: 32 }

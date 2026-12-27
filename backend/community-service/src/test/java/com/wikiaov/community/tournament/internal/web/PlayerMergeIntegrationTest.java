@@ -146,6 +146,33 @@ class PlayerMergeIntegrationTest {
     }
 
     @Test
+    void theAddressOfAMergedProfileLeadsToTheProfileThatStaysEvenWhenThatOneIsMergedLater() throws Exception {
+        String first = player("First " + suffix(), "VN");
+        String second = player("Second " + suffix(), "VN");
+        String last = player("Last " + suffix(), "VN");
+
+        merge(first, second);
+        String afterOne = address(first);
+        merge(second, last);
+
+        assertThat(afterOne).isEqualTo(second);
+        assertThat(address(first)).isEqualTo(last);
+        assertThat(address(second)).isEqualTo(last);
+        assertThat(address(last)).isEqualTo(last);
+    }
+
+    @Test
+    void aMergedProfileTakenOutOfTheTrashIsReadUnderItsOwnIdAgain() throws Exception {
+        String merged = player("Back " + suffix(), "VN");
+        String kept = player("Stays " + suffix(), "VN");
+        merge(merged, kept);
+
+        editor(post(ADMIN + "/players/" + merged + "/restore"), Map.of("version", version("players", merged)), 200);
+
+        assertThat(address(merged)).isEqualTo(merged);
+    }
+
+    @Test
     void twoProfilesSeatedInTheSameGameAreTwoPeopleAndAreNotMerged() throws Exception {
         String first = player("Sun " + suffix(), "VN");
         String second = player("Sun " + suffix(), "VN");
@@ -159,6 +186,15 @@ class PlayerMergeIntegrationTest {
 
         assertThat(refused.path("code").asString()).isEqualTo("TOURNAMENT_INVALID_CONTENT");
         assertThat(read("players", second).path("deletedAt").isNull()).isTrue();
+    }
+
+    private void merge(String source, String into) throws Exception {
+        editor(post(ADMIN + "/players/" + source + "/merge"), Map.of("version", version("players", source), "intoId",
+                into, "intoVersion", version("players", into)), 200);
+    }
+
+    private String address(String player) throws Exception {
+        return api.send(get(ApiCalls.ROOT + "/players/" + player + "/address"), null, 200).path("playerId").asString();
     }
 
     private String player(String nickname, String country, String... flags) throws Exception {

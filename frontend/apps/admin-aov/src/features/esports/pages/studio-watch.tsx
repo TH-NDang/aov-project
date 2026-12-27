@@ -62,11 +62,12 @@ function useMarkHold(onMoving: (moving: boolean) => void) {
 /** The row in the place of a video: takes the link of one while recording, else says there is none. */
 function LinkRow({ studio }: { studio: Studio }) {
   const { link, linking } = studio
+  const words = studio.series.content.videoLost ? "Trận không còn video" : "Trận chưa có video"
   if (!studio.editable)
     return (
       <div className="esp-linkrow type-body text-muted-foreground">
         <Youtube size={18} aria-hidden />
-        Trận chưa có video.{studio.access.canWrite && " Bật Ghi để gắn video."}
+        {words}.{studio.access.canWrite && " Bật Ghi để gắn video."}
       </div>
     )
   return (
@@ -78,7 +79,7 @@ function LinkRow({ studio }: { studio: Studio }) {
       }}
     >
       <span className="esp-linkrow-label">
-        <Youtube size={18} aria-hidden /> Trận chưa có video
+        <Youtube size={18} aria-hidden /> {words}
       </span>
       <Input
         value={link}

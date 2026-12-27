@@ -73,6 +73,8 @@ const MESSAGES: Record<string, string> = {
   PATCH_CONTEXT_UNAVAILABLE: "Vùng chưa có bộ quy tắc và lịch phát hành có hiệu lực.",
   PATCH_CONFLICT: "Dữ liệu patch trùng hoặc dòng thời gian chồng lấn với dữ liệu đã có.",
   PATCH_INVALID: "Thông tin patch chưa hợp lệ. Kiểm tra bộ quy tắc, thứ tự và dòng thời gian của vùng.",
+  PATCH_TEST_DAY_IN_USE:
+    "Đã có bản cập nhật ra sau bản thử nghiệm này nên chưa bỏ ngày được. Muốn ẩn khỏi Wiki, đổi sang một ngày chưa tới.",
   FORBIDDEN: "Tài khoản chưa có quyền thực hiện thao tác này.",
   VERSION_CONFLICT: "Dữ liệu vừa được người khác thay đổi. Hãy tải lại rồi chỉnh tiếp.",
   NOT_FOUND: "Không tìm thấy dữ liệu.",

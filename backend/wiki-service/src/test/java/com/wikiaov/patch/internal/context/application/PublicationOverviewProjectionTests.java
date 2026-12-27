@@ -86,7 +86,7 @@ class PublicationOverviewProjectionTests {
                 .containsExactly("AWAITING_CONFIRMATION", "CANCELLED", "UPCOMING", "CURRENT", "PAST");
         assertThat(views.getFirst().effectiveAt()).isNull();
         assertThat(views.getFirst().effectiveOn()).isEqualTo(announcement.getEffectiveOn());
-        assertThat(renderer.variants(timeline)).singleElement().satisfies(value -> {
+        assertThat(renderer.variants(timeline, now)).singleElement().satisfies(value -> {
             assertThat(value.dataReviewState()).isEqualTo(PatchDataReviewState.IN_PROGRESS);
             assertThat(value.dataReviewVersion()).isZero();
             assertThat(value.dataReviewedAt()).isNull();

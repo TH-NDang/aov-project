@@ -1,10 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { SharedStat, StatNumbers } from "../src/lib/hero-stat-analysis.ts"
+import { enchantmentGifts } from "../src/features/warehouse/build/enchantment-stats.ts"
 import {
   growsWithMagic,
   loadoutChanges,
   loadoutMoments,
+  loadoutShares,
   loadoutStats,
   type Loadout,
   type LoadoutItem,
@@ -243,4 +245,55 @@ test("critical damage shown with the first critical chance counts as no change o
   const before = loadoutStats(loadout({}))
   const after = loadoutStats(loadout({ items: [item("bow", [["critical-chance", 10, "%"]])] }))
   assert.deepEqual([...loadoutChanges(before, after)], [["CRITICAL_CHANCE", { value: 10, percent: 0 }]])
+})
+
+test("an enchantment that simply gives a stat adds what its text says at the last level", () => {
+  assert.deepEqual(
+    enchantmentGifts("cuong-cong", "Gain 10–38 Attack Damage and 15–57 Ability Power.").map((gift) => gift.amount),
+    [38, 57],
+  )
+  assert.deepEqual(
+    enchantmentGifts("co-thu", "Nhận được 12.5% kháng hiệu ứng.").map(({ amount, percent }) => [amount, percent]),
+    [[12.5, true]],
+  )
+  // One amount stands for both kinds of pierce.
+  assert.deepEqual(
+    enchantmentGifts("xuyen-tam", "Nhận 18–60 xuyên giáp/xuyên giáp phép.").map((gift) => [gift.stat, gift.amount]),
+    [
+      ["armor-penetration", 60],
+      ["magic-penetration", 60],
+    ],
+  )
+})
+
+test("an enchantment that works at moments, or whose text no longer reads as known, gives nothing", () => {
+  assert.deepEqual(enchantmentGifts("am-kich", "Gây thêm 20% sát thương trong 3 giây."), [])
+  assert.deepEqual(enchantmentGifts("co-thu", "Nhận 12.5% kháng hiệu ứng trong 3 giây."), [])
+  assert.deepEqual(enchantmentGifts("co-thu", null), [])
+})
+
+test("an enchantment that raises what the items give reads the items alone", () => {
+  const blessing = {
+    code: "bi-quyet",
+    gifts: enchantmentGifts("bi-quyet", "Gain an extra 16% Critical Chance and 8% more Ability Power from items."),
+  }
+  const items = [item("staff", [["magic-attack", 200]]), item("crown", [["magic-attack", 35, "%"]])]
+  const arcana = [{ key: "magic-attack", value: 50, unit: null }]
+  const power = read({ items, arcana, enchantments: [blessing] }, "ABILITY_POWER")!
+  assert.equal(power.value, Math.floor((200 + 16 + 50) * 1.35))
+  assert.equal(power.sources.find((source) => source.from === "enchantment")!.amount, 16)
+  assert.equal(read({ enchantments: [blessing] }, "CRITICAL_CHANCE")!.value, 16)
+})
+
+test("each part of the build adds up on its own, points and percents apart", () => {
+  const items = [steelBoots, item("cloak", [["movement-speed", 5, "%"]]), item("plate", [["armor", 90]])]
+  const whole = loadoutStats(loadout({ items, arcana: [{ key: "movement-speed", value: 10, unit: "%" }] }))
+  const read = (from: Parameters<typeof loadoutShares>[1]) =>
+    loadoutShares(whole, from).map(({ key, amount, percent }) => [key, amount, percent])
+  assert.deepEqual(read(["item", "effect"]), [
+    ["ARMOR", 200, 0],
+    ["MOVEMENT_SPEED", 60, 5],
+  ])
+  assert.deepEqual(read(["arcana"]), [["MOVEMENT_SPEED", 0, 10]])
+  assert.deepEqual(read(["enchantment"]), [])
 })

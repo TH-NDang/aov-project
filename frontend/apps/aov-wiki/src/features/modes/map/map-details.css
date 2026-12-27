@@ -166,21 +166,6 @@
 }
 
 /* ---------- What can be done with the place on the board ---------- */
-.wiki-map-break {
-  font: var(--wiki-type-category);
-  justify-self: start;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--aov-raised);
-  color: var(--aov-text);
-  cursor: pointer;
-}
-.wiki-map-break:hover {
-  background: color-mix(in srgb, var(--aov-text) 10%, var(--aov-raised));
-}
-
 /* ---------- The forms of a family: one row, or two columns for many such as the minions ---------- */
 .wiki-map-forms {
   display: grid;

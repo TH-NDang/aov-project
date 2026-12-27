@@ -3,6 +3,7 @@ package com.wikiaov.patch.internal.release.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -62,6 +63,7 @@ class PatchReleaseWorkflowTests {
     @BeforeEach
     void authenticate() {
         when(actors.require()).thenReturn(actor);
+        when(releases.placeAmongTestBuilds(any(), eq(variantId), any(), eq(NOW))).thenReturn(published);
     }
 
     @Test
@@ -79,6 +81,7 @@ class PatchReleaseWorkflowTests {
         order.verify(releases).lockVariantWithinRuleset(variantId);
         order.verify(seasons).requireRelease(seasonId, regionId, NOW);
         order.verify(releases).lockAndReadVariant(variantId);
+        order.verify(releases).placeAmongTestBuilds(regionId, variantId, NOW, NOW);
         order.verify(releases).regionUsesRulesetAt(regionId, rulesetId, NOW);
         order.verify(releases).contradictsTimeline(regionId, variantId, published, NOW);
         order.verify(releases).insert(saved.capture());

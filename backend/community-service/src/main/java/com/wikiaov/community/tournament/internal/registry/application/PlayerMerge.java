@@ -23,7 +23,8 @@ import org.springframework.stereotype.Service;
  * Folds a second profile of one person into the profile that stays (spec 04, merging players): its roster lines,
  * seats, MVPs and awards move over, its names become aliases, and the second profile goes to the trash. A moved roster
  * line keeps the second profile's nickname as the name shown in its tournament. Published games and plans keep naming
- * the second profile until they are published again. Runs inside the transaction of the facade that calls it, so a
+ * the second profile until they are published again. The second profile remembers the one that stays, so its address
+ * on Stream still opens a page. Runs inside the transaction of the facade that calls it, so a
  * refused step leaves both profiles as they were.
  */
 @Service
@@ -64,7 +65,9 @@ public class PlayerMerge {
         kept.setContent(combined, actor);
         var merged = repository.findById(sourceId).orElseThrow(TournamentErrors::missing);
         archives.trashMerged(RegistryKind.PLAYER, merged, actor);
+        merged.setMergedInto(targetId);
         repository.flush();
+        repository.moveMerged(sourceId, targetId);
 
         return new Result(TournamentViews.view(kept, kept.getContent()), moved);
     }

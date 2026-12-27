@@ -1,0 +1,528 @@
+/*
+ * The overview of a patch: a board of icons. Heroes take its full width, the art of what is new or remade beside faces
+ * on a quiet ground for each kind of change. Every other part is a tray as wide as it
+ * has things to show, and draws them in a shape of their own: items as tilted tiles, enchantments as orbs, arcana as
+ * cut stones, talents as round-cornered keys, videos as a pile of stills.
+ */
+.wiki-patch-overview:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.wiki-patch-zone {
+  /* What the longest name of a group takes with its sign and the start of its line. */
+  --rail-room: 112px;
+  min-width: 0;
+  flex: var(--things, 1) 1 max(200px, var(--things, 1) * 90px + 36px);
+  border-radius: var(--aov-radius-card);
+  padding: 14px 18px 18px;
+  background: var(--aov-surface);
+}
+.wiki-patch-zone:is([data-part="hero"], [data-size="many"], [data-size="sorted"]) {
+  flex: 1 1 100%;
+}
+/* What has its own blocks stands straight on the page. */
+.wiki-patch-zone:is([data-part="hero"], [data-size="many"], [data-size="sorted"]) {
+  padding: 0;
+  margin-bottom: 8px;
+  background: none;
+}
+.wiki-patch-zone[data-part="enchantment"] {
+  --rail-room: 188px;
+}
+.wiki-patch-zone > h3 {
+  font: var(--wiki-type-category);
+  margin-bottom: 12px;
+}
+.wiki-patch-zone > h3 a {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 8px;
+  color: var(--aov-text);
+  text-decoration: none;
+}
+.wiki-patch-zone > h3 small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-patch-zone > h3 svg {
+  color: var(--aov-muted);
+  transition: translate 140ms ease-out;
+}
+.wiki-patch-zone > h3 a:hover svg:last-child {
+  translate: 3px 0;
+  color: var(--aov-text);
+}
+.wiki-patch-zone a:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+  border-radius: var(--aov-radius-control);
+}
+.wiki-patch-zone :is(ul, h4) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* ---------- Heroes ---------- */
+.wiki-patch-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.wiki-patch-leads {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.wiki-patch-leads > li {
+  display: grid;
+  min-width: 0;
+}
+.wiki-patch-lead {
+  position: relative;
+  display: grid;
+  min-height: 176px;
+  overflow: hidden;
+  align-items: end;
+  isolation: isolate;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-surface);
+  color: var(--aov-text);
+  text-decoration: none;
+}
+.wiki-patch-lead-art {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  object-fit: cover;
+  object-position: 50% 22%;
+  transition: scale 320ms ease-out;
+}
+.wiki-patch-lead:hover > .wiki-patch-lead-art {
+  scale: 1.04;
+}
+.wiki-patch-lead-words {
+  display: grid;
+  gap: 2px;
+  padding: 44px 16px 14px;
+  background: linear-gradient(transparent, rgb(8 11 17 / 88%) 72%);
+}
+.wiki-patch-lead-words strong {
+  font: 700 1.375rem/1.2 var(--wiki-font-display);
+  letter-spacing: -0.01em;
+}
+.wiki-patch-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: stretch;
+  gap: 14px;
+}
+.wiki-patch-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 calc(var(--faces, 1) * 72px + 32px);
+  align-content: start;
+  gap: 12px;
+  padding: 14px 16px 20px;
+}
+.wiki-patch-zone[data-size="many"] .wiki-patch-group {
+  flex: var(--faces, 1) 1 calc(var(--faces, 1) * 56px + 22px);
+}
+.wiki-patch-zone:is([data-size="many"], [data-size="sorted"]):not([data-part="hero"]) .wiki-patch-group {
+  min-width: min(100%, calc(var(--rail-room) + 32px));
+}
+.wiki-patch-zone[data-size="many"] .wiki-patch-group[data-parted] {
+  container: patch-kind / inline-size;
+  flex: 1 1 100%;
+}
+.wiki-patch-zone[data-size="sorted"] .wiki-patch-group {
+  flex: var(--faces, 1) 1 calc(var(--faces, 1) * 80px + 32px);
+}
+.wiki-patch-zone[data-size="sorted"] .wiki-patch-runs > .wiki-patch-shelf {
+  flex-basis: calc(min(var(--faces), 4) * 80px + 22px);
+}
+/* ---------- A kind parted by group, each group under its rail (group-rail.css) ---------- */
+.wiki-patch-runs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 18px;
+}
+/* A group is as wide as its icons ask for, and never narrower than its name and some of its line. */
+.wiki-patch-runs > .wiki-patch-shelf {
+  min-width: min(100%, var(--rail-room));
+  flex: var(--faces) 1 calc(min(var(--faces), 3) * 47px + 22px);
+}
+.wiki-patch-shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  align-content: start;
+  gap: 10px;
+}
+/* The tiers of a group follow each other along a line where there is room; among very many each has lines of its own. */
+.wiki-patch-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.wiki-patch-table .wiki-patch-tiers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+/* A tier stands beside its lines of icons. The highest is drawn largest and each one below it a little smaller. */
+.wiki-patch-tier {
+  --tile: 41px;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 6px;
+}
+.wiki-patch-tier[data-tier="2"] {
+  --tile: 36px;
+}
+.wiki-patch-tier[data-tier="1"] {
+  --tile: 31px;
+}
+.wiki-patch-zone[data-size="many"] .wiki-patch-tier .wiki-patch-icon {
+  --icon: var(--tile);
+}
+.wiki-patch-zone[data-size="many"] .wiki-patch-tier .wiki-patch-icons {
+  gap: 5px;
+}
+/*
+ * Very many entries of one kind. In a narrow place the groups stand one under the other, small ones side by side and
+ * two icons to a line; with more room two groups share a line, a pair of small ones taking the place of one.
+ */
+.wiki-patch-table {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 16px;
+}
+.wiki-patch-table > .wiki-patch-shelf:not([data-small]) {
+  grid-column: span 2;
+}
+.wiki-patch-zone[data-size="many"] .wiki-patch-table > [data-small] .wiki-patch-icons {
+  max-width: 96px;
+}
+.wiki-patch-table-row {
+  display: none;
+}
+@container patch-kind (min-width: 560px) {
+  .wiki-patch-table {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* The table: every group shares the rows of the tiers, each row named at its start under a hairline from edge to edge. */
+@container patch-kind (min-width: 860px) {
+  .wiki-patch-table {
+    --tier-mark-display: none;
+    --rail-count-display: none;
+    grid-template-columns: var(--columns);
+    gap: 0 14px;
+  }
+  .wiki-patch-table > .wiki-patch-shelf:nth-child(n) {
+    grid-column: var(--column);
+    grid-row: 1 / span var(--rows);
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .wiki-patch-table .wiki-patch-tiers {
+    display: contents;
+  }
+  .wiki-patch-table .wiki-patch-tier {
+    --tile: 38px;
+    grid-row: var(--row);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding-block: 12px;
+  }
+  .wiki-patch-table .wiki-patch-tier[data-tier="2"] {
+    --tile: 34px;
+  }
+  .wiki-patch-table .wiki-patch-tier[data-tier="1"] {
+    --tile: 30px;
+  }
+  .wiki-patch-zone[data-size="many"] .wiki-patch-table .wiki-patch-icons {
+    gap: 4px;
+  }
+  .wiki-patch-table-row {
+    font: var(--wiki-type-meta);
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: var(--row);
+    padding-top: 21px;
+    color: var(--aov-text-soft);
+    font-weight: 600;
+  }
+  .wiki-patch-table-row + .wiki-patch-table-row {
+    border-top: 1px solid var(--aov-line-strong);
+  }
+}
+/* Roles are only as wide as their faces, so the next one begins where the last ends. */
+.wiki-patch-zone[data-part="hero"] .wiki-patch-runs {
+  --wiki-hero-glyph-size: 18px;
+  --wiki-hero-glyph-color: var(--aov-text-soft);
+}
+.wiki-patch-zone[data-part="hero"] .wiki-patch-runs > .wiki-patch-shelf {
+  flex: 0 1 calc(var(--faces) * 80px);
+}
+/* ---------- Icons ---------- */
+.wiki-patch-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 2px;
+}
+/* As many faces to a line as fit, no wider apart than they need; the first one flush with what stands over it. */
+.wiki-patch-zone[data-part="hero"] .wiki-patch-icons {
+  display: grid;
+  max-width: calc(var(--faces) * 80px);
+  margin-left: -8px;
+  grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+}
+.wiki-patch-icon {
+  --icon: 60px;
+  display: grid;
+  width: calc(var(--icon) + 20px);
+  justify-items: center;
+  gap: 6px;
+  color: var(--aov-text-soft);
+  text-decoration: none;
+}
+.wiki-patch-icon-art {
+  position: relative;
+  display: block;
+  width: var(--icon);
+  height: var(--icon);
+  transition: translate 160ms ease-out;
+}
+.wiki-patch-icon:hover .wiki-patch-icon-art {
+  translate: 0 -3px;
+}
+.wiki-patch-icon-art > span:first-child {
+  font: var(--wiki-type-section);
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--aov-raised);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 32%, transparent);
+  color: var(--aov-muted);
+  object-fit: cover;
+}
+.wiki-patch-icon:hover .wiki-patch-icon-art > span:first-child {
+  box-shadow: 0 0 0 1px var(--wiki-edge-bright);
+}
+.wiki-patch-icon-mark {
+  position: absolute;
+  z-index: 1;
+  right: -7px;
+  bottom: -5px;
+  display: grid;
+  border-radius: 50%;
+  background: var(--aov-wiki-night);
+}
+.wiki-patch-icon-name {
+  font: var(--wiki-type-meta);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-wrap: balance;
+}
+.wiki-patch-icon:hover .wiki-patch-icon-name {
+  color: var(--aov-text);
+}
+/* Faces keep the square corners of the game's own pictures. */
+.wiki-patch-zone[data-part="hero"] .wiki-patch-icon-art > span:first-child {
+  border-radius: 0;
+}
+.wiki-patch-zone[data-part="hero"] .wiki-patch-icon {
+  width: auto;
+}
+.wiki-patch-zone[data-size="few"] .wiki-patch-icon {
+  --icon: 72px;
+}
+.wiki-patch-zone[data-size="few"] .wiki-patch-icons,
+.wiki-patch-zone[data-size="some"] .wiki-patch-icons {
+  gap: 14px;
+  padding-top: 2px;
+}
+.wiki-patch-zone[data-size="many"] .wiki-patch-icon {
+  --icon: 46px;
+  width: var(--icon);
+}
+.wiki-patch-zone[data-size="many"] .wiki-patch-icons {
+  gap: 10px;
+}
+/* Items: tiles thrown on the board, each at its own angle. */
+.wiki-patch-zone[data-part="item"] .wiki-patch-icon-art > span:first-child {
+  border-radius: 8px;
+  rotate: -5deg;
+}
+.wiki-patch-zone[data-part="item"] li:nth-child(2n) .wiki-patch-icon-art > span:first-child {
+  rotate: 4deg;
+}
+.wiki-patch-zone[data-part="item"] li:nth-child(3n) .wiki-patch-icon-art > span:first-child {
+  rotate: -2deg;
+}
+.wiki-patch-zone[data-part="item"]:is([data-size="few"], [data-size="some"]) li:nth-child(even) {
+  translate: 0 8px;
+}
+/* Enchantments: orbs, the ring of the board turning behind them. */
+.wiki-patch-zone[data-part="enchantment"] .wiki-patch-icon-art > span:first-child,
+.wiki-patch-zone[data-part="fixes"] .wiki-patch-icon-art > span:first-child {
+  border-radius: 50%;
+}
+.wiki-patch-zone[data-part="enchantment"]:not([data-size="many"]) .wiki-patch-icon-art::before {
+  position: absolute;
+  inset: -6px;
+  border: 1px dashed color-mix(in srgb, var(--wiki-edge) 34%, transparent);
+  border-radius: 50%;
+  content: "";
+}
+/* Arcana: cut stones. */
+.wiki-patch-zone[data-part="arcana"] .wiki-patch-icon-art > span:first-child {
+  border-radius: 0;
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+.wiki-patch-zone [data-kind="REMOVED"] .wiki-patch-icon-art > span:first-child {
+  filter: grayscale(0.85);
+  opacity: 0.6;
+}
+/* ---------- Videos ---------- */
+.wiki-patch-pile {
+  position: relative;
+  display: block;
+  width: min(100%, 236px);
+  aspect-ratio: 16 / 10;
+  margin: 4px 0 0 6px;
+}
+.wiki-patch-pile > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 80%;
+  border-radius: var(--aov-radius-control);
+  box-shadow:
+    0 0 0 2px var(--aov-surface),
+    0 6px 14px -6px rgb(0 0 0 / 70%);
+  transform-origin: 20% 100%;
+  transition: transform 180ms ease-out;
+}
+.wiki-patch-pile > span:nth-child(1) {
+  z-index: 3;
+  transform: translateY(8px) rotate(-3deg);
+}
+.wiki-patch-pile > span:nth-child(2) {
+  z-index: 2;
+  transform: translate(12%, 5px) rotate(4deg);
+}
+.wiki-patch-pile > span:nth-child(3) {
+  z-index: 1;
+  transform: translate(20%, 4px) rotate(9deg);
+}
+.wiki-patch-pile:hover > span:nth-child(2) {
+  transform: translate(15%, 4px) rotate(6deg);
+}
+.wiki-patch-pile:hover > span:nth-child(3) {
+  transform: translate(23%, 3px) rotate(11deg);
+}
+/* ---------- The card of an icon ---------- */
+.wiki-patch-tip-kind {
+  display: block;
+  color: var(--aov-wiki-text);
+}
+.wiki-patch-tip-note {
+  display: block;
+  margin-top: 2px;
+}
+@media (min-width: 900px) {
+  .wiki-patch-board[data-leads="1"] {
+    grid-template-columns: minmax(280px, 30%) minmax(0, 1fr);
+  }
+  .wiki-patch-board[data-leads="2"] {
+    grid-template-columns: minmax(420px, 46%) minmax(0, 1fr);
+  }
+  .wiki-patch-board[data-leads="2"] .wiki-patch-leads,
+  .wiki-patch-board[data-leads="row"] .wiki-patch-leads {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  .wiki-patch-board[data-leads="row"] .wiki-patch-lead {
+    min-height: 210px;
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-patch-overview:not([hidden]) {
+    gap: 12px;
+  }
+  .wiki-patch-zone {
+    flex-basis: max(150px, var(--things, 1) * 74px + 28px);
+    padding: 12px 14px 16px;
+  }
+  .wiki-patch-zone > h3 {
+    margin-bottom: 10px;
+  }
+  .wiki-patch-leads {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .wiki-patch-lead {
+    min-height: 168px;
+  }
+  .wiki-patch-lead-words {
+    padding: 36px 12px 10px;
+  }
+  .wiki-patch-lead-words strong {
+    font-size: 1.125rem;
+  }
+  .wiki-patch-groups {
+    gap: 12px;
+  }
+  .wiki-patch-group {
+    padding: 12px 12px 20px;
+  }
+  /* A phone shows the groups one under the other, the short ones side by side. */
+  .wiki-patch-zone[data-size="many"] .wiki-patch-icon {
+    --icon: 44px;
+  }
+  .wiki-patch-zone[data-size="many"] .wiki-patch-icons {
+    gap: 8px;
+  }
+  .wiki-patch-zone[data-size="many"] .wiki-patch-group {
+    flex-basis: calc(var(--faces, 1) * 52px + 16px);
+  }
+  /* Seven of the highest tier to a line. */
+  .wiki-patch-tier[data-tier="3"] {
+    --tile: 40px;
+  }
+  /* Five faces to a line, so a role of five is one line, and a role of three has room for one more beside it. */
+  .wiki-patch-runs {
+    gap: 18px 10px;
+  }
+  .wiki-patch-zone[data-part="hero"] .wiki-patch-icon {
+    --icon: 52px;
+    width: auto;
+  }
+  .wiki-patch-zone[data-part="hero"] .wiki-patch-icons {
+    max-width: calc(var(--faces) * 66px);
+    margin-left: -6px;
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  }
+  .wiki-patch-zone[data-part="hero"] .wiki-patch-runs > .wiki-patch-shelf {
+    min-width: 108px;
+    flex-basis: calc(var(--faces) * 66px);
+  }
+  .wiki-patch-zone[data-size="few"] .wiki-patch-icon {
+    --icon: 60px;
+    width: 70px;
+  }
+  .wiki-patch-zone[data-size="few"] .wiki-patch-icons {
+    gap: 12px 10px;
+  }
+  .wiki-patch-pile {
+    width: min(100%, 200px);
+  }
+}

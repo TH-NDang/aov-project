@@ -571,6 +571,8 @@ export interface PlacedCallout extends MapCallout {
   plain?: boolean
   /** It could have been here, but this time it is not. */
   other?: boolean
+  /** It tells of soldiers who meet: it stands off them, with an arrow to where they fight. */
+  fight?: boolean
 }
 
 /** How far from a place its callout may stand and still be about that place, in percent of the map. */

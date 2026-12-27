@@ -73,6 +73,13 @@ export function label(context: SKRSContext2D, words: string, x: number, y: numbe
   context.fillText(words, x, y + 20)
 }
 
+/** Fills a frame with a picture as wide as it is, or wider, keeping its top: where a portrait holds the face. */
+export function cover(context: SKRSContext2D, image: Image, x: number, y: number, width: number, height: number) {
+  const scale = Math.max(width / image.width, height / image.height)
+  const [cutWidth, cutHeight] = [width / scale, height / scale]
+  context.drawImage(image, (image.width - cutWidth) / 2, 0, cutWidth, cutHeight, x, y, width, height)
+}
+
 /** A square picture in a rounded frame; an empty slot keeps the frame. */
 export function tile(context: SKRSContext2D, image: Image | null, x: number, y: number, size: number, radius: number) {
   context.save()
