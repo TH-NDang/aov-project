@@ -2,6 +2,8 @@ import type { QueryClient } from "@tanstack/react-query"
 
 /** The query string of a community list. */
 export type Query = Record<string, string>
+/** The two kinds of what a reader saw, as their history's addresses name them. */
+export type HistoryKind = "posts" | "videos"
 
 /**
  * Every query key of the community feature; reads and invalidation both use these. A name ending in `all` is the
@@ -80,6 +82,9 @@ export const communityKeys = {
   notificationAll: ["notifications"] as const,
   notifications: (revision: number, page: number, size: number) => ["notifications", revision, page, size] as const,
   inbox: (revision: number, size: number) => ["notifications", revision, "inbox", size] as const,
+  historyAll: ["history"] as const,
+  history: (revision: number, kind?: HistoryKind) => ["history", revision, kind ?? null] as const,
+  watchedPlaces: (revision: number) => ["watched-places", revision] as const,
   translationStatus: ["translation-status"] as const,
   /** A post's text changes its version, so an edited post is translated again. */
   postTranslation: (postId: string, version: number, locale: string) =>

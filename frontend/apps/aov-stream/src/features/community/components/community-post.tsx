@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
+import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CommunityPost, PageCard, PageRole, PostTranslation, Reaction } from "@aov/community-contracts"
 import {
@@ -26,6 +26,7 @@ import { PostCommentsSheet } from "./post-comments-sheet"
 import { CommentBox, PostComments, type ReplyTarget, type SentComment } from "./post-comments"
 import { PostAbout } from "./post-about"
 import { PostHead } from "./post-head"
+import { usePostReading } from "./use-post-reading"
 import { PostDetail } from "./post-detail"
 import { PostDraftActions, PostEditForm, PostReportForm } from "./post-forms"
 import { PostImageNotes, PostTranslationBar, usePostTranslationState } from "./post-translation"
@@ -39,7 +40,8 @@ import "./community-post.css"
  * On a phone a list passes `opens`: a tap on the words, the pictures or the comments opens the post on its own page,
  * where it is drawn with `detail`, the way back, and its menu moves from the head to the page's bar. `besides` is the
  * subject a list of posts about one thing stands on (`kind:id`): its chip would repeat on every post. `lead` sets a
- * post apart on a block of its own in the feed, whose other posts stand on the page with a line between them.
+ * post apart on a block of its own in the feed, whose other posts stand on the page with a line between them. A post the
+ * reader came to by itself is `opened`, as one with `detail` is, and counts as read at once (use-post-reading.ts).
  */
 /** What in a post does something of its own when tapped, so a tap there does not open the post. */
 const INTERACTIVE = "a, button, input, textarea, select, label, iframe, [role='button'], [role='menuitem']"
@@ -54,6 +56,7 @@ export function PostCard({
   detail,
   besides,
   lead = false,
+  opened = false,
 }: {
   post: CommunityPost
   role: PageRole | ""
@@ -64,11 +67,21 @@ export function PostCard({
   detail?: () => void
   besides?: string
   lead?: boolean
+  opened?: boolean
 }) {
   const signedIn = useSignedInAction()
   const client = useQueryClient()
   const { text, languageTag } = useStreamLocale()
   const translation = usePostTranslationState(post)
+  const { read, views, watch: watchReading } = usePostReading(post, opened || !!detail)
+  const { watch: watchTranslation } = translation
+  const watch = useCallback(
+    (element: HTMLElement | null) => {
+      watchTranslation(element)
+      watchReading(element)
+    },
+    [watchTranslation, watchReading],
+  )
   const [commenting, setCommenting] = useState(false)
   // On the post's own page: the comment that just went out, to bring into view, the reply being written, and the box at
   // the foot, which the list and the box share.
@@ -169,7 +182,7 @@ export function PostCard({
       data-detail={detail ? "" : undefined}
       data-lead={lead || undefined}
       data-opens={opens ? "" : undefined}
-      ref={translation.watch}
+      ref={watch}
       // On a phone a tap anywhere in the post opens its page, except on what does something of its own. A sheet or
       // menu the post opened is drawn elsewhere in the page; its taps reach here through React and are left alone.
       onClick={
@@ -187,6 +200,7 @@ export function PostCard({
         following={following}
         menu={!opens && !detail && menu}
         detail={!!detail}
+        views={views}
       />
       <div className="ps-main">
         {!published && (
@@ -201,6 +215,7 @@ export function PostCard({
           bar={!editing && <PostTranslationBar state={translation} post={post} />}
           opens={opens}
           whole={!!detail}
+          onRead={read}
         />
         {!editing && <PostAbout subjects={post.subjects} besides={besides} />}
         {editing && <PostEditForm post={post} onClose={() => setEditing(false)} />}
@@ -238,7 +253,11 @@ export function PostCard({
                 `${post.comments.toLocaleString(languageTag)} ${post.comments === 1 ? "comment" : "comments"}`,
               )}
               disabled={!published}
-              onClick={() => (detail ? box.current?.querySelector("textarea")?.focus() : setCommenting(true))}
+              onClick={() => {
+                if (detail) return box.current?.querySelector("textarea")?.focus()
+                setCommenting(true)
+                read()
+              }}
             >
               <StreamIcon name="message" size={20} />
               {post.comments > 0 && <span>{post.comments.toLocaleString(languageTag)}</span>}
@@ -326,7 +345,8 @@ export function PostCard({
 /**
  * What the post says: the headline and the words, the line about their translation (`bar`), then the video or the
  * pictures. News stands on the page's stage, its picture at the foot. A `translation` replaces the words and adds what
- * the pictures say under them. `opens` and `whole` are the post's way to its own page and that page (PostCard).
+ * the pictures say under them. `opens` and `whole` are the post's way to its own page and that page (PostCard);
+ * `onRead` hears of the reader opening what is folded, the pictures or the video in place.
  */
 function PostContent({
   post,
@@ -335,6 +355,7 @@ function PostContent({
   bar,
   opens,
   whole,
+  onRead,
 }: {
   post: CommunityPost
   page?: PageCard | null
@@ -342,6 +363,7 @@ function PostContent({
   bar: ReactNode
   opens?: () => void
   whole: boolean
+  onRead: () => void
 }) {
   const { text, languageTag } = useStreamLocale()
   const news = postForm(post) === "news"
@@ -356,14 +378,15 @@ function PostContent({
         <PostVideo
           url={post.videoUrl}
           title={post.title || text(`Video của ${post.authorName}`, `Video by ${post.authorName}`)}
+          onPlay={onRead}
         />
       )}
-      <PostImages urls={images} alt={post.title || post.authorName} all={whole} onOpen={opens} />
+      <PostImages urls={images} alt={post.title || post.authorName} all={whole} onOpen={opens} onView={onRead} />
       {translation && <PostImageNotes translation={translation} count={Math.min(images.length, 4)} />}
     </>
   )
   const words = (shownTitle || shownBody) && (
-    <PostWords title={shownTitle} body={shownBody} lang={lang} whole={whole} onOpen={opens} />
+    <PostWords title={shownTitle} body={shownBody} lang={lang} whole={whole} onOpen={opens} onUnfold={onRead} />
   )
   if (news)
     return (
@@ -387,7 +410,8 @@ function PostContent({
 /**
  * The headline and the words of a post, two lines of each until the reader asks for the rest, by "Show more" or a tap
  * on them; "Show more" shows only when either runs past its two lines. The words also open for a keyboard that reaches
- * a hidden link. `onOpen` takes the reader to the post's own page instead; there the words are `whole`.
+ * a hidden link. `onOpen` takes the reader to the post's own page instead; there the words are `whole`. `onUnfold`
+ * hears of the rest being opened.
  */
 function PostWords({
   title,
@@ -395,15 +419,21 @@ function PostWords({
   lang,
   whole,
   onOpen,
+  onUnfold,
 }: {
   title?: string | null
   body: string
   lang?: string
   whole: boolean
   onOpen?: () => void
+  onUnfold: () => void
 }) {
   const { text } = useStreamLocale()
   const [unfolded, setOpen] = useState(false)
+  const unfold = () => {
+    setOpen(true)
+    onUnfold()
+  }
   const open = whole || unfolded
   const [overflows, setOverflows] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -422,7 +452,7 @@ function PostWords({
   const opens = !whole && !onOpen && !open && overflows
   // A tap on the folded words opens them, as "Show more" does; a name inside still opens its own page.
   const tap = (event: MouseEvent) => {
-    if (opens && !(event.target as Element).closest("a, button")) (onOpen ?? (() => setOpen(true)))()
+    if (opens && !(event.target as Element).closest("a, button")) (onOpen ?? unfold)()
   }
   return (
     <>
@@ -446,7 +476,7 @@ function PostWords({
           data-folded={!open || undefined}
           data-opens={opens || undefined}
           onFocus={(event) => {
-            if (focusesFoldedLink(event)) setOpen(true)
+            if (focusesFoldedLink(event)) unfold()
           }}
           onClick={tap}
         >
@@ -457,7 +487,7 @@ function PostWords({
         <button
           className="cp-text-button ps-fold"
           aria-expanded={open}
-          onClick={() => (onOpen && !open ? onOpen() : setOpen(!open))}
+          onClick={() => (open ? setOpen(false) : (onOpen ?? unfold)())}
         >
           {open ? text("Thu gọn", "Show less") : text("Xem thêm", "Show more")}
         </button>

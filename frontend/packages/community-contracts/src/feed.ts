@@ -1,5 +1,5 @@
 import type { YouTubeBroadcast } from "./channels"
-import type { ProfileKind } from "./pages"
+import type { FeedPost, ProfileKind } from "./pages"
 
 /** How a video of the feed is watched: across the screen, or upright in a list that swipes. */
 export type FeedVideoForm = "VIDEO" | "SHORT"
@@ -59,3 +59,10 @@ export type LiveVideo = {
 export type LiveNow = { live: LiveVideo[]; upcoming: LiveVideo[]; ended: FeedVideo[]; checkedAt: string | null }
 /** An official channel that still publishes; the counts are null until the service has read it from YouTube. */
 export type OfficialChannel = { channel: FeedVideoChannel; subscribers: number | null; latestAt: string | null }
+/** What the reader's history holds (ADR-093): a post they read or a video they watched, never both. */
+export type SeenItem = { seenAt: string; post: FeedPost | null; video: FeedVideo | null }
+/**
+ * How far the account watched a video: the second it was left at, when a broadcast that was on was left, and whether it
+ * was once seen to its end.
+ */
+export type WatchedPlace = { id: string; second: number; leftAt: string | null; done: boolean; seenAt: string }

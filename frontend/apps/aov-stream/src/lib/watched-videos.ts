@@ -1,7 +1,7 @@
-import type { FeedVideo } from "@aov/community-contracts"
+import type { FeedVideo, WatchedPlace } from "@aov/community-contracts"
 
 /**
- * How far this browser has watched a video: the second it was left at or, for a broadcast that was on, the moment it
+ * How far the reader has watched a video: the second it was left at or, for a broadcast that was on, the moment it
  * was left, as a player counts the seconds of one in its own way. `done` once it was seen to its end, and from then on.
  */
 export type Watched = { second: number; leftAt?: number; done?: true }
@@ -9,7 +9,12 @@ export type WatchedVideos = ReadonlyMap<string, Watched>
 /** Where a video goes on from, and how much of it is behind the reader: 1 for one seen to its end. */
 export type Progress = { second: number; part: number }
 
-const KEY = "aov-stream-watched-videos"
+/**
+ * Where the browser keeps what a guest watched, and what the account signed in here did. The account's is a copy of
+ * what the service holds, there so that a page opened anew knows at once, and leaves the browser with the account.
+ */
+const KEYS = { guest: "aov-stream-watched-videos", account: "aov-stream-account-videos" }
+type Whose = keyof typeof KEYS
 /** Videos remembered, those watched last. */
 const KEPT = 300
 /** A video left within these first seconds has not begun; an advertisement before it counts from its own 0. */
@@ -83,21 +88,36 @@ export function progressOf(
   return { second: Math.floor(second), part: second / durationSeconds }
 }
 
-const stored = () => {
+/** What the account watched as the service tells it, the video watched last at the end. */
+export const watchedPlaces = (places: readonly WatchedPlace[]): WatchedVideos =>
+  new Map(
+    [...places]
+      .reverse()
+      .map(({ id, second, leftAt, done }): [string, Watched] => [
+        id,
+        { second, ...(leftAt && { leftAt: Date.parse(leftAt) }), ...(done && { done }) },
+      ]),
+  )
+
+const stored = (whose: Whose) => {
   try {
-    return localStorage.getItem(KEY)
+    return localStorage.getItem(KEYS[whose])
   } catch {
     return null
   }
 }
 
-let text = stored()
+// Whether someone is signed in is known only after a moment; an account's copy says that someone was.
+let whose: Whose = stored("account") === null ? "guest" : "account"
+let text = stored(whose)
 let videos = readWatched(text)
+/** When this page last noted each video, for what the service did not know yet when it told. */
+let noted = new Map<string, number>()
 const listeners = new Set<() => void>()
 
 /** Takes in what another tab has written since. */
 function recall() {
-  const now = stored()
+  const now = stored(whose)
   if (now !== null && now !== text) {
     text = now
     videos = readWatched(now)
@@ -105,12 +125,26 @@ function recall() {
   return videos
 }
 
-/** The videos watched in this browser. Storage is optional: without it they last as long as the page. */
+function hold(next: WatchedVideos) {
+  videos = next
+  try {
+    localStorage.setItem(KEYS[whose], JSON.stringify([...next]))
+    text = stored(whose)
+  } catch {
+    /* The page still knows them. */
+  }
+  for (const listener of listeners) listener()
+}
+
+/**
+ * The videos the reader watched: a guest's in this browser alone, an account's as `useWatchedAccount` brings them from
+ * the service. Storage is optional: without it they last as long as the page.
+ */
 export const watchedVideos = {
   all: () => videos,
   subscribe(listener: () => void) {
     const heard = ({ key }: StorageEvent) => {
-      if (key !== KEY) return
+      if (key !== KEYS[whose]) return
       recall()
       listener()
     }
@@ -121,16 +155,45 @@ export const watchedVideos = {
       window.removeEventListener("storage", heard)
     }
   },
-  keep(video: Parameters<typeof withWatched>[1], at: Parameters<typeof withWatched>[2]) {
+  /** Notes how far a video was watched, and answers what is remembered of it now, or null where nothing is new. */
+  keep(video: Parameters<typeof withWatched>[1], at: Parameters<typeof withWatched>[2]): Watched | null {
     const next = withWatched(recall(), video, at)
-    if (!next) return
-    videos = next
-    try {
-      localStorage.setItem(KEY, JSON.stringify([...next]))
-      text = stored()
-    } catch {
-      /* The page still knows them. */
-    }
+    if (!next) return null
+    noted.set(video.id, at.now)
+    hold(next)
+    return next.get(video.id)!
+  },
+  /** Turns to what a guest or the account watched; an account's copy goes once nobody is signed in. */
+  turnTo(reader: Whose) {
+    if (reader === whose) return
+    if (reader === "guest")
+      try {
+        localStorage.removeItem(KEYS.account)
+      } catch {
+        /* Nothing was kept. */
+      }
+    whose = reader
+    noted = new Map()
+    text = stored(whose)
+    videos = readWatched(text)
     for (const listener of listeners) listener()
+  },
+  /** Takes the account's videos from the service, with what this page noted after the service did. */
+  take(places: readonly WatchedPlace[]) {
+    if (whose !== "account") return
+    const told = new Map(places.map(({ id, seenAt }) => [id, Date.parse(seenAt)]))
+    const later = [...videos].filter(([id]) => (noted.get(id) ?? 0) > (told.get(id) ?? 0))
+    const next = new Map(watchedPlaces(places))
+    for (const [id, watched] of later) {
+      next.delete(id)
+      next.set(id, watched)
+    }
+    hold(next)
+  },
+  /** Forgets one video, or all of them. */
+  forget(id?: string) {
+    if (id === undefined) noted.clear()
+    else noted.delete(id)
+    hold(id === undefined ? NONE : new Map([...recall()].filter(([other]) => other !== id)))
   },
 }

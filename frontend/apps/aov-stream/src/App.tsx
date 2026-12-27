@@ -9,6 +9,7 @@ import { Travel } from "./components/travel"
 import { MusicDeck } from "./components/music-deck"
 import { MUSIC_SHOWN } from "./lib/music-switch"
 import { useTrail } from "./lib/use-way-up"
+import { useWatchedAccount } from "./lib/watched-account"
 import { exploreTarget, oldCreatorsTarget, oldPeopleTarget, TEAMS_PATH, type OldAddress } from "./lib/people-lists"
 import { VideoFrame } from "./components/video-frame"
 import { OnDemandPage, pageFile, usePagesAhead, type PageFile } from "./components/page-files"
@@ -107,6 +108,7 @@ const SHAPES: readonly (readonly [string, PageShape, [string, string]?, string?]
 export default function App() {
   // Each page is written down under its entry of the history, so a link up to it goes back to it (place-trail.tsx).
   useTrail()
+  useWatchedAccount()
   usePagesAhead(PAGE_ROUTES, WARM)
   return (
     <>

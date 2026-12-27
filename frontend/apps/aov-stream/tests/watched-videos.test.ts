@@ -1,7 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { FeedVideo } from "@aov/community-contracts"
-import { progressOf, readWatched, withWatched, type WatchedVideos } from "../src/lib/watched-videos.ts"
+import {
+  progressOf,
+  readWatched,
+  watchedPlaces,
+  watchedVideos,
+  withWatched,
+  type WatchedVideos,
+} from "../src/lib/watched-videos.ts"
 
 const HOUR = 3600
 const END = "2026-12-26T05:00:00Z"
@@ -59,4 +66,34 @@ test("what is remembered is read back, without what cannot be read, and the olde
   let many = NONE
   for (let i = 0; i < 305; i++) many = withWatched(many, recording(`v${i}`), at(60))!
   assert.deepEqual([many.size, many.has("v4"), many.has("v5")], [300, false, true])
+})
+
+test("an account's videos are the service's, with what this page noted since, and leave with it", () => {
+  const place = (id: string, second: number, more: object = {}) => ({
+    ...{ id, second, leftAt: null, done: false, seenAt: "2026-12-26T04:00:00Z" },
+    ...more,
+  })
+  const places = [place("late", 90), place("live", 0, { leftAt: END }), place("seen", 0, { done: true })]
+  assert.deepEqual(
+    [...watchedPlaces(places)],
+    [
+      ["seen", { second: 0, done: true }],
+      ["live", { second: 0, leftAt: Date.parse(END) }],
+      ["late", { second: 90 }],
+    ],
+  )
+
+  watchedVideos.keep(recording("guest"), at(60))
+  watchedVideos.turnTo("account")
+  assert.equal(watchedVideos.all().has("guest"), false)
+  watchedVideos.keep(recording("late"), at(400))
+  watchedVideos.take([...places, place("here", 50, { seenAt: "2026-12-26T06:00:00Z" })])
+  assert.deepEqual([...watchedVideos.all().keys()], ["here", "seen", "live", "late"])
+  assert.deepEqual(watchedVideos.all().get("late"), { second: 400 })
+  watchedVideos.forget("late")
+  assert.equal(watchedVideos.all().has("late"), false)
+
+  watchedVideos.turnTo("guest")
+  watchedVideos.take(places)
+  assert.equal(watchedVideos.all().has("seen"), false)
 })

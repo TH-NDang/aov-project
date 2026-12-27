@@ -1,0 +1,14 @@
+/* One day of a list by time: its name over its lines. */
+.dp {
+  display: grid;
+  gap: 8px;
+}
+.dp > h3 {
+  margin: 4px 0 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
