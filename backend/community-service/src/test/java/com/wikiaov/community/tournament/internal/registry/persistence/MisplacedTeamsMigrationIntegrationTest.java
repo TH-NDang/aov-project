@@ -19,6 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
  * V062 joins the other teams an import split, moves the tournaments that stand with another team to their own team, and
  * has the careers of players and staff name the team that is left. V063 repairs the empty lists of the teams it founds.
  * V066 keeps the edit time of the games a merge rewrites.
+ * V070 joins the duplicate pages that were left.
  */
 @DockerBacked
 class MisplacedTeamsMigrationIntegrationTest {
@@ -29,7 +30,12 @@ class MisplacedTeamsMigrationIntegrationTest {
     private static final UUID Z9 = UUID.randomUUID();
     private static final UUID WOLVES = UUID.fromString("547effe2-ce6d-4c17-a26b-51ed8b949c4a");
     private static final UUID FIGHTING_FISH = UUID.randomUUID();
+    private static final UUID MVP = UUID.randomUUID();
+    private static final UUID MVP_BRACKET = UUID.randomUUID();
+    private static final UUID EVOS = UUID.randomUUID();
+    private static final UUID EVOS_TH = UUID.randomUUID();
     private static final UUID WORLD_CUP = UUID.randomUUID();
+    private static final UUID ROAD_TO_APL = UUID.randomUUID();
     private static final UUID SERIES_B = UUID.randomUUID();
     private static final UUID PUBLISHED = UUID.randomUUID();
     private static final UUID EDITED = UUID.randomUUID();
@@ -49,12 +55,20 @@ class MisplacedTeamsMigrationIntegrationTest {
         team(AKT_BRACKET, "team-akt", "Team AKT", "\"AKT\"", "SG");
         team(Z9, "z9-gaming", "Z9 Gaming", "\"Z9\"", "VN");
         team(FIGHTING_FISH, "workpoint-fighting-fish", "workpoint fighting fish", "null", "TH");
+        team(MVP, "mvp", "MVP", "null", "KR");
+        team(MVP_BRACKET, "mvp-ea3db5ef", "mvp <!--", "null", "KR");
+        team(EVOS, "evos-esports", "EVOS Esports", "null", "ID");
+        team(EVOS_TH, "evos-esports-th", "EVOS Esports TH", "null", "TH");
         event(WORLD_CUP, "arena-of-valor-world-cup-2021");
+        event(ROAD_TO_APL, "arena-of-valor-premier-league-2020-thailand");
         event(SERIES_B, "arena-of-glory-series-b-2022-spring");
         var played = match(WORLD_CUP, Z9, SMG_BRACKET);
         game(PUBLISHED, played, 1, "null", "null");
         game(EDITED, played, 2, "\"new\"", "\"old\"");
         match(SERIES_B, Z9, AKT);
+        match(WORLD_CUP, MVP_BRACKET, EVOS);
+        place(ROAD_TO_APL, EVOS);
+        place(WORLD_CUP, EVOS);
         plan(SERIES_B, Z9);
         player(JAPANESE);
         player(VIETNAMESE);
@@ -134,7 +148,23 @@ class MisplacedTeamsMigrationIntegrationTest {
                 + " WHERE id='" + AKT + "'")).isEqualTo("AKT/ID");
         assertThat(value("SELECT CAST(content->'aliases' AS text) FROM tournament.team WHERE id='" + SMG + "'"))
                 .isEqualTo("[\"smg\"]");
-        assertThat(value("SELECT count(*) FROM tournament.team WHERE deleted_at IS NOT NULL")).isEqualTo("2");
+        assertThat(value("SELECT count(*) FROM tournament.team WHERE deleted_at IS NOT NULL")).isEqualTo("3");
+    }
+
+    @Test
+    void aTeamWhoseMatchesStoodOnAnotherPageGetsThemWithoutTheMarkupInItsNames() throws SQLException {
+        assertThat(value("SELECT count(*) FROM tournament.series WHERE '" + MVP + "' IN (team_a_id,team_b_id)"))
+                .isEqualTo("1");
+        assertThat(value("SELECT CAST(content->'aliases' AS text) FROM tournament.team WHERE id='" + MVP + "'"))
+                .isEqualTo("[]");
+    }
+
+    @Test
+    void onlyTheThaiQualifierNamesTheThaiTeamOfEvos() throws SQLException {
+        assertThat(value("SELECT content->'placements'->0->>'teamId' FROM tournament.tournament WHERE id='"
+                + ROAD_TO_APL + "'")).isEqualTo(EVOS_TH.toString());
+        assertThat(value("SELECT content->'placements'->0->>'teamId' FROM tournament.tournament WHERE id='"
+                + WORLD_CUP + "'")).isEqualTo(EVOS.toString());
     }
 
     @Test
@@ -185,6 +215,11 @@ class MisplacedTeamsMigrationIntegrationTest {
                 + "created_at,updated_at,edited_by) VALUES ('" + id + "',0,'" + match + "'," + number + ",'" + content
                 + note + ",\"seasonId\":null}','{\"content\":" + content + publishedNote
                 + ",\"seasonId\":\"2021\"}}',now()-interval '1 day',now(),now()-interval '1 day','import')");
+    }
+
+    private static void place(UUID event, UUID team) throws SQLException {
+        execute("UPDATE tournament.tournament SET content=content||'{\"placements\":[{\"place\":\"4\",\"teamId\":\""
+                + team + "\"}]}' WHERE id='" + event + "'");
     }
 
     private static void plan(UUID event, UUID entrant) throws SQLException {
