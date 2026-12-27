@@ -78,8 +78,11 @@ chính giải đó giữ tên đủ trên cả hai (`whole`). Chỗ chỉ nhắc
 thì bỏ phần viết tắt đi kèm (`bare`); tên viết tắt đã nằm trong tên đủ (GAM Esports) cũng không ghi lại. Giải chỉ biết tên thì
 dùng `RecordedCompetitionName`; tên đội trong câu thì `useTeamWord`. Chỗ xếp sát nhau giữ tên viết tắt trên cả hai: nhánh đấu,
 ô đội của vòng Swiss, dải tỷ số, kệ có nhiều cúp, bảng tiền thưởng. `pnpm lint` báo chỗ viết thẳng tên đội, tên giải vào markup.
-Đổi tab, lọc, sắp xếp hay chọn ván trong cùng một trang không thêm bước vào lịch sử trình duyệt (`lib/page-history.ts`);
-bài viết mở trên Bảng tin vẫn là một bước. Nhờ vậy Back luôn về trang trước. Trang nằm dưới một trang khác
+Mỗi tab chính của một trang (giải, đội, tuyển thủ, hồ sơ, tài khoản, lịch) có đường dẫn riêng, nên mở tab là một bước của
+lịch sử trình duyệt: Back về đúng tab trước, ở chỗ đang đọc (chủ dự án 27/12/2026, cùng quy tắc với Wiki). Bài viết mở trên
+Bảng tin và khung mở trên Thống kê cũng là một bước. Lọc, sắp xếp hay chọn ván trong một tab không thêm bước
+(`lib/page-steps.ts`). Mũi tên `‹` trên thanh của trang ở điện thoại rời hẳn trang, không dừng lại ở từng tab đã xem
+(`useWayOut`). Trang nằm dưới một trang khác
 chỉ có một lối về (`components/place-trail.tsx`), không có breadcrumb. Bấm lối về mà lượt xem đã đi xuống từ trang ấy thì
 quay lại đúng bước đó của lịch sử: trang đứng như lúc rời, giữ tab đang mở và vị trí đã cuộn (`lib/use-way-up.ts`);
 trang chưa đọc trong lượt xem thì mở mới, ở đầu trang. Lối về không bao giờ chiếm một dòng riêng ở đầu trang trên máy

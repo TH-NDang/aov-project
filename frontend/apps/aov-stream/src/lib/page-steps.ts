@@ -1,5 +1,5 @@
 /**
- * The history of a visit as the reader moves through it: one entry for each page read, whatever was done on it. The
+ * The history of a visit as the reader moves through it: one entry for each page read and for each tab opened on it. The
  * page each entry holds, for the way back to it, is kept by `@aov/ui/lib/page-trail`.
  */
 
@@ -31,15 +31,16 @@ function statsPage(params: URLSearchParams): string | null {
 }
 
 /**
- * Whether a step from `from` to `to` adds an entry to the history: it does for another page, for a view of its own
- * opened over the same one, and for a panel of the statistics of another kind than the one in view, so that Back from
- * a hero comes back to the statistics it was opened over, and Back from a player to the hero they were opened from.
- * Another tab, filter, order or game of the page in view, and another hero, player or team beside the one in view, take
- * the place of its entry, so Back leaves the page in one step however much was done on it.
+ * Whether a step from `from` to `to` adds an entry to the history: it does for another page, for another tab of the one
+ * in view, for a view of its own opened over it, and for a panel of the statistics of another kind than the one in view,
+ * so that Back from a tab comes back to the tab before, from a hero to the statistics it was opened over, and from a
+ * player to the hero they were opened from. Another filter, order or game of the tab in view, and another hero, player or
+ * team beside the one in view, take the place of its entry, so Back leaves the tab in one step however much was done on it.
  */
 export function addsEntry(from: Address, to: Address): boolean {
   if ((to.pathname ?? from.pathname) !== from.pathname) return true
   const [before, after] = [new URLSearchParams(from.search), new URLSearchParams(to.search)]
+  if (after.get("tab") !== before.get("tab")) return true
   if (OPENS.some((key) => after.has(key) && after.get(key) !== before.get(key))) return true
   const page = statsPage(after)
   return page !== null && page !== statsPage(before)

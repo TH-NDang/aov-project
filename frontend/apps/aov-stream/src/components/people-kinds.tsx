@@ -16,7 +16,7 @@ export function PeopleKinds({ path }: { path: string }) {
       {PEOPLE_PLACE.map((entry) => {
         const open = entry.path === path
         return (
-          <Link key={entry.path} to={entry.path} replace aria-current={open ? "page" : undefined}>
+          <Link key={entry.path} to={entry.path} aria-current={open ? "page" : undefined}>
             {open ? <h1>{text(...entry.name)}</h1> : text(...entry.name)}
           </Link>
         )

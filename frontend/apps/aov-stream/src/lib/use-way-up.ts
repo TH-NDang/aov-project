@@ -31,6 +31,19 @@ export function useWayUp() {
 }
 
 /**
+ * The way out of the page in view to the one read before it, past the tabs opened on it, which stands as the reader left
+ * it; null where the visit began on this page.
+ */
+export function useWayOut() {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  return () => {
+    const step = trail.stepBackTo((address) => pathOf(address) !== pathname)
+    return step == null ? null : () => void navigate(step)
+  }
+}
+
+/**
  * The way back to the entry just before the one in view where `came` says the reader came from it, as Back would go;
  * null where they came from elsewhere or the visit began here.
  */

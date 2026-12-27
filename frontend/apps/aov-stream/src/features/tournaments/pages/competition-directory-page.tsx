@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { Link } from "react-router"
+import { Link, useNavigate } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
@@ -13,6 +13,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionStatus } from "../../../lib/competition-model"
 import { aheadCompetitions, circuitGroups } from "../../../lib/directory-model"
+import { hasPageBefore } from "../../../lib/page-history"
 import { competitionCardsQuery, competitionSchedulesQuery } from "../../../lib/tournament-api"
 import { CircuitBoard } from "../components/circuit-board"
 import { CircuitHistory } from "../components/circuit-history"
@@ -35,6 +36,7 @@ export function CompetitionDirectory() {
   const query = useQuery(competitionCardsQuery)
   const items = query.data || []
   const filters = useDirectoryFilters(items)
+  const navigate = useNavigate()
   const { update, clearFilters } = filters
   // The schedule of every tournament opens on the matches the short list holds, those around now, and takes in the
   // years before once they have come.
@@ -46,9 +48,11 @@ export function CompetitionDirectory() {
   const tournaments = useTournamentsPlace()
   const compact = usePageLayout() === "compact"
   const own = whole ? text("Lịch & kết quả", "Schedule & results") : seasons ? text("Hệ thống giải", "Circuits") : null
+  // The schedule and the circuits stand under the directory at its own path, so "‹" goes one step back, not out of it.
+  const leave = () => void (hasPageBefore() ? navigate(-1) : navigate("/competitions"))
   return (
     <StreamShell
-      bar={compact && own && <PageBar title={own} up="/competitions" tucks />}
+      bar={compact && own && <PageBar title={own} back={leave} tucks />}
       search={{
         value: filters.search,
         onChange: (value) => update("q", value),

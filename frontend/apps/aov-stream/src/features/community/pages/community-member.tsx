@@ -109,7 +109,7 @@ export function CommunityMemberPage() {
                     key={value}
                     type="button"
                     aria-current={tab === value ? "page" : undefined}
-                    onClick={() => setParams(value === first ? {} : { tab: value }, { replace: true })}
+                    onClick={() => setParams(value === first ? {} : { tab: value })}
                   >
                     <StreamIcon name={icon} size={16} />
                     {text(...label)}

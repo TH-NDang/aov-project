@@ -1,3 +1,5 @@
+import { PEOPLE_PLACE } from "./people-lists.ts"
+
 /** How a reader moves between two pages: deeper into something, back out of it, or within the page they are on. */
 export type Way = "in" | "out" | "stay"
 
@@ -13,9 +15,12 @@ const DEPTHS: [RegExp, number][] = [
 
 const depthOf = (pathname: string) => DEPTHS.find(([pattern]) => pattern.test(pathname))?.[1] ?? 0
 
+/** Whether an address is one of the lists of the scene's people, which stand beside each other as the tabs of one place. */
+const isPeopleList = (pathname: string) => PEOPLE_PLACE.some(({ path }) => path === pathname)
+
 /** Which way a step goes. Going up by a link leaves a page as much as going back does. */
 export function wayOf({ action, delta, from, to }: Step): Way {
-  if (from === to || action === "REPLACE") return "stay"
+  if (from === to || action === "REPLACE" || (isPeopleList(from) && isPeopleList(to))) return "stay"
   if (action === "POP") return delta < 0 ? "out" : delta > 0 ? "in" : "stay"
   return depthOf(to) < depthOf(from) ? "out" : "in"
 }
