@@ -68,6 +68,32 @@ class RowsTest(unittest.TestCase):
         self.assertTrue(all(abs(r.x - x) <= 2 for r in found))
 
 
+class UpgradedPunishTest(unittest.TestCase):
+    def setUp(self):
+        self.upgraded = cv2.imread(observer_panel.PUNISH_UPGRADED)
+        green, ring = np.zeros((72, 72, 3), np.uint8), np.zeros((72, 72, 3), np.uint8)
+        cv2.circle(green, (36, 36), 20, (120, 200, 60), -1)
+        cv2.ellipse(ring, (36, 50), (24, 8), 0, 0, 360, (250, 120, 200), 4)
+        icons = {"punish": cv2.imencode(".png", green)[1].tobytes(),
+                 "teleport": cv2.imencode(".png", ring)[1].tobytes()}
+        with mock.patch.object(observer_panel.catalog, "icon_fetch", icons.__getitem__):
+            self.kit = observer_panel.PanelKit([
+                {"kind": "spell", "id": "p", "name": "Punish", "code": "trung-tri", "icons": ["punish"]},
+                {"kind": "spell", "id": "t", "name": "Teleport", "code": "dich-chuyen", "icons": ["teleport"]}])
+
+    def test_the_upgraded_picture_is_read_as_punish(self):
+        area = np.full((44, 44, 3), 25, np.uint8)
+        area[5:39, 5:39] = self.upgraded
+
+        ranked = observer_panel._ranked(area, self.kit, "spells", ["p", "t"], (30, 32, 34, 36), 8)
+
+        self.assertEqual(ranked[0][3], "p")
+        self.assertGreater(ranked[0][0], 0.9)
+
+    def test_only_punish_has_a_second_picture(self):
+        self.assertEqual({spell: len(pictures) for spell, pictures in self.kit.spells.items()}, {"p": 2, "t": 1})
+
+
 class SettleTest(unittest.TestCase):
     def test_the_one_hero_left_goes_to_the_one_name_left(self):
         rows = [row("GGL NTzz", 100, "a"), row("GGL HoangTD", 190, "b"), row("GGL x1", 280, "c"),
