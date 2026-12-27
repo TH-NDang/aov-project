@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import type { Official } from "../lib/official"
 import { OfficialName } from "./official-name"
 import { NameTag } from "./two-length-name"
 import { useBarName } from "./page-bar"
@@ -31,7 +32,7 @@ export function PageHead({
   tag,
   live = false,
   kicker,
-  official = false,
+  official = null,
   lines,
   figures = [],
   actions,
@@ -54,8 +55,8 @@ export function PageHead({
   live?: boolean
   /** What the page is and where it is from; left out where the page's bar already says it. */
   kicker?: ReactNode
-  /** The page speaks for itself through a verified representative: a mark after its name. */
-  official?: boolean
+  /** Why the page carries the official mark, after its name. */
+  official?: Official | null
   /** Rows under the name, such as a player's team. */
   lines?: ReactNode
   /** Already without the ones the page does not have. */

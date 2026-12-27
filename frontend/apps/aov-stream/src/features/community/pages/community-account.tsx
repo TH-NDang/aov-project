@@ -42,6 +42,7 @@ import {
   useUnreadCount,
 } from "../../../lib/community-queries"
 import { ProfileFacts, profileKindEnglish, TimeAgo } from "../../../components/community-ui"
+import { OfficialName } from "../../../components/official-name"
 import { ProfileMark } from "../../../components/page-mark"
 import { AuthorMark } from "../components/post-comments"
 import { notificationText } from "../../../lib/notification-text"
@@ -50,6 +51,7 @@ import { AccountCard } from "../components/account-card"
 import owlMark from "../../../assets/stream-owl.svg"
 import "./community-account.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { officialOf } from "../../../lib/official"
 import { CHANNELS_PATH } from "../../../lib/people-lists"
 import { Tip } from "../../../components/stream-tip"
 
@@ -226,7 +228,7 @@ function FollowedPages() {
               <li key={profile.id} className="ac-follow">
                 <ProfileMark profile={profile} size={48} />
                 <Link to={`/pages/${profile.code}`} className="ac-follow-name">
-                  {name}
+                  <OfficialName name={name} official={officialOf(profile)} />
                 </Link>
                 <small className="ac-follow-meta">
                   <ProfileFacts profile={profile} live={!!profile.live} zero />
@@ -380,7 +382,9 @@ function ManagedPages() {
                 <li key={profile.id} className="ac-page">
                   <ProfileMark profile={profile} size={52} />
                   <span className="ac-page-words">
-                    <strong>{profile.content?.name || profile.code}</strong>
+                    <strong>
+                      <OfficialName name={profile.content?.name || profile.code} official={officialOf(profile)} />
+                    </strong>
                     <small>
                       <ProfileFacts profile={profile} zero />
                     </small>
@@ -591,11 +595,16 @@ function Manager({ profile, viewer }: { profile: CommunityProfile; viewer: PageV
           <ProfileMark profile={profile} size={56} />
           <div>
             {!compact && <PlaceLink up={up} />}
-            <h1>{name}</h1>
+            <h1>
+              <OfficialName name={name} official={officialOf(profile)} />
+            </h1>
             <p>
               <MetaFacts
                 facts={[
-                  { key: "kind", value: text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind]) },
+                  officialOf(profile) !== "CHANNEL" && {
+                    key: "kind",
+                    value: text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind]),
+                  },
                   viewer.role && {
                     key: "role",
                     icon: <StreamIcon name="user" size={13} />,

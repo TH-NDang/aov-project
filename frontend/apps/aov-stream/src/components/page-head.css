@@ -115,6 +115,10 @@
   vertical-align: -0.08em;
   cursor: help;
 }
+/* Beside the round mark the flag stands at the middle of the name, as the mark does. */
+.official-mark + .ph-flag {
+  vertical-align: 0.11em;
+}
 /* What stands under the name: a team, a run of results. */
 .ph-line {
   display: flex;

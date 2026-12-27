@@ -5,6 +5,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useFollowPage, useSuggestions } from "../../../lib/community-queries"
 import { ProfileFacts } from "../../../components/community-ui"
+import { officialOf } from "../../../lib/official"
 import { CHANNELS_PATH } from "../../../lib/people-lists"
 import { Tip } from "../../../components/stream-tip"
 
@@ -50,7 +51,7 @@ export function FollowSuggestions() {
                   <ProfileMark profile={profile} size={40} />
                   <span>
                     <strong>
-                      <OfficialName name={name} official={profile.represented} />
+                      <OfficialName name={name} official={officialOf(profile)} />
                     </strong>
                     <small>
                       <ProfileFacts profile={profile} />

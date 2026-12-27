@@ -2,9 +2,9 @@ import { useEffect, useRef, type RefObject } from "react"
 import type { ProfileLink, YouTubeChannel, YouTubeVideo } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
-import { OfficialBadge } from "@aov/ui/components/official-badge"
 import { SocialPlatformIcon } from "@aov/ui/components/social-platform-icon"
 import type { YouTubePlayer } from "@aov/ui/lib/youtube-player"
+import { OfficialMark } from "../../../components/official-name"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -145,7 +145,7 @@ export function WatchScreen({
           <span>
             <strong>
               <span>{name}</span>
-              {link.official && <OfficialBadge label={text("Kênh chính thức", "Official channel")} />}
+              {link.official && <OfficialMark official="CHANNEL" />}
             </strong>
             {channel?.subscriberCount != null && (
               <small>

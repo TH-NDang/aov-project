@@ -42,6 +42,9 @@ hình rộng, cả màn hình trên điện thoại (nút quay lại thay cho X)
 phát dính ở trên khi cuộn; cuộn tới cuối thì tải video cũ hơn. Rê chuột lên icon đã bắt đầu tải kênh.
 Menu “⋯” của trang chứa nguồn thông tin, đề xuất chỉnh sửa và yêu cầu/quyền quản lý trang.
 Nguồn được xem công khai trong hộp thoại; gửi đề xuất hoặc yêu cầu đại diện vẫn cần đăng nhập.
+Kênh chính thức (tổ chức có link kênh chính thức) không ghi chữ “Tổ chức”: tên mang dấu chính chủ, rê chuột hoặc chạm vào
+dấu mới hiện lời giải thích. Trang có đại diện đã xác minh cũng mang dấu này. Cách chọn nằm ở `lib/official.ts`, dấu và lời
+ở `components/official-name.tsx`; đừng gắn `OfficialBadge` trần trên Stream mà không có chú giải của nó.
 
 Các popup trên mobile (dưới 768px) của Wiki và Stream dùng drawer dưới qua `public-overlay` và `public-select`:
 thông tin kênh/nguồn ảnh, menu trang/bài viết, thông báo, lời nhắc đăng nhập, biểu mẫu và danh sách chọn.

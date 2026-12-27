@@ -1,10 +1,11 @@
 import type { ComponentProps } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { isCommunityProfile, isIndividualProfile, type CommunityProfile } from "@aov/community-contracts"
+import { isIndividualProfile, type CommunityProfile } from "@aov/community-contracts"
 import { PageHead } from "../../../components/page-head"
 import { ProfileMark } from "../../../components/page-mark"
 import type { StageLight } from "../../../components/stage"
 import { nameTag } from "../../../lib/name-tag"
+import { officialOf } from "../../../lib/official"
 import "./community.css"
 
 /**
@@ -42,7 +43,7 @@ export function ProfileHead({
       coverUrl={coverUrl}
       mark={mark || <ProfileMark profile={profile} size={compact ? 76 : 104} />}
       live={!!profile.live}
-      official={profile.represented && isCommunityProfile(profile.kind)}
+      official={officialOf(profile)}
     />
   )
 }

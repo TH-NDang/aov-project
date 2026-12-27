@@ -6,6 +6,7 @@ import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 import { CompetitionLogo, StatusBadge } from "./competition-card"
 import { dayRange, hueOf, personRoleEnglish, profileKindEnglish, regionKey, regionName, TimeAgo } from "./community-ui"
 import { MatchStatus } from "./match-card"
+import { OfficialMark } from "./official-name"
 import { PageMark, ProfileMark } from "./page-mark"
 import { PlayerMark } from "./player-mark"
 import { RegionMark } from "./region-mark"
@@ -15,6 +16,7 @@ import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
 import { WIKI_URL } from "./stream-shell"
 import { competitionStatus } from "../lib/competition-model"
+import { officialOf } from "../lib/official"
 import { pageRoleOf } from "../lib/people-lists"
 import { videoThumbnail } from "../lib/post-media-model"
 import { usePagePictures } from "../lib/page-pictures"
@@ -206,7 +208,11 @@ function SuggestionMeta({ suggestion, named }: { suggestion: Suggestion; named?:
           facts={[
             role && !(named && role === "CREATOR")
               ? { key: "kind", value: text(personRoleLabels[role], personRoleEnglish[role]) }
-              : !named && { key: "kind", value: text(profileKindLabels[kind], profileKindEnglish[kind]) },
+              : !named &&
+                officialOf(suggestion.profile) !== "CHANNEL" && {
+                  key: "kind",
+                  value: text(profileKindLabels[kind], profileKindEnglish[kind]),
+                },
             region && {
               key: "region",
               icon: <RegionMark code={regionKey(content?.country)} size={14} />,
@@ -292,6 +298,7 @@ function TopMatch({
   const wash = washOf(suggestion, page.avatarUrl)
   const kind = suggestion.kind === "PAGE" ? suggestion.profile.kind : suggestion.kind
   const role = suggestion.kind === "PAGE" ? pageRoleOf(suggestion.profile) : null
+  const channel = suggestion.kind === "PAGE" && officialOf(suggestion.profile) === "CHANNEL"
   const kindName =
     kind === "COMPETITION"
       ? text("Giải đấu", "Tournament")
@@ -320,7 +327,7 @@ function TopMatch({
         <SuggestionMark suggestion={suggestion} size={60} />
       </span>
       <span className="hub-top-match-text">
-        <small>{kindName}</small>
+        {!channel && <small>{kindName}</small>}
         <strong>
           <SuggestionName suggestion={suggestion} search={search} />
         </strong>
@@ -380,9 +387,16 @@ function ShortcutRow({
 }
 
 /** The name a suggestion shows: a competition's in the words of the reader, which a search finds it by too. */
-function SuggestionName({ suggestion: { kind, name }, search }: { suggestion: Suggestion; search: string }) {
+function SuggestionName({ suggestion, search }: { suggestion: Suggestion; search: string }) {
   const { eventName } = useStreamLocale()
-  return <Marked name={kind === "COMPETITION" ? eventName(name) : name} search={search} />
+  const { kind, name } = suggestion
+  const official = kind === "PAGE" ? officialOf(suggestion.profile) : null
+  return (
+    <>
+      <Marked name={kind === "COMPETITION" ? eventName(name) : name} search={search} />
+      {official && <OfficialMark official={official} />}
+    </>
+  )
 }
 
 function MatchRow({

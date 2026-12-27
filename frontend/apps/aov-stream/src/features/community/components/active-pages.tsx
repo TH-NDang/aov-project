@@ -1,7 +1,7 @@
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { ActivePage } from "@aov/community-contracts"
-import { OfficialBadge } from "@aov/ui/components/official-badge"
+import { OfficialMark } from "../../../components/official-name"
 import { PageMark } from "../../../components/page-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -70,7 +70,7 @@ function Round({ page, fresh }: { page: ActivePage; fresh: boolean }) {
         </span>
         {page.official && (
           <span className="ap-tick">
-            <OfficialBadge label={text("Kênh chính thức", "Official channel")} />
+            <OfficialMark official="CHANNEL" />
           </span>
         )}
       </span>
