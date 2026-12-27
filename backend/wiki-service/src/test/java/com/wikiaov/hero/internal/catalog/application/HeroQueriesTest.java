@@ -26,6 +26,11 @@ import com.wikiaov.hero.internal.domain.HeroContent.MediaRole;
 import com.wikiaov.hero.internal.domain.HeroContent.Profile;
 import com.wikiaov.hero.internal.domain.HeroContent.ProfileTranslation;
 import com.wikiaov.hero.internal.domain.HeroContent.Role;
+import com.wikiaov.hero.internal.domain.HeroContent.Skill;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillKind;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillTranslation;
+import com.wikiaov.hero.internal.domain.HeroContent.Skills;
+import com.wikiaov.hero.internal.domain.HeroContent.Skins;
 import com.wikiaov.hero.internal.domain.HeroSection;
 import com.wikiaov.hero.internal.forms.application.HeroForms;
 import com.wikiaov.hero.internal.forms.domain.HeroFormStructure;
@@ -261,6 +266,42 @@ class HeroQueriesTest {
     }
 
     @Test
+    void anOlderPatchNamesAHeroAndItsSkillsInTheLanguagesTranslatedSince() {
+        UUID earlier = UUID.randomUUID();
+        var selected = new GameplayContext(context.regionId(), "VN", context.rulesetId(), "aov-standard",
+                UUID.randomUUID(), "2026-09-29", earlier, 1, at);
+        when(contexts.resolveCatalog("VN", at, null, earlier)).thenReturn(selected);
+        when(contexts.rulesetVariants(context.rulesetId()))
+                .thenReturn(List.of(variant(earlier, 1), variant(context.patchVariantId(), 2)));
+        var hero = hero("roxie", Map.of());
+        UUID id = hero.identity().getId();
+        when(store.heroes(false)).thenReturn(List.of(hero.identity()));
+        when(store.requireHero(id)).thenReturn(hero.identity());
+        var written = new SkillTranslation("vi-VN", "Ba lô lửa", "Gây 100 sát thương.");
+        var old = revision(hero, earlier, List.of(new ProfileTranslation("vi-VN", "Roxie", null, null, null)),
+                List.of(written));
+        var now = revision(hero, context.patchVariantId(),
+                List.of(new ProfileTranslation("vi-VN", "Roxie", null, "Đỡ đòn.", null),
+                        new ProfileTranslation("zh-TW", "諾可西", null, "坦克。", null)),
+                List.of(new SkillTranslation("vi-VN", "Ba lô lửa", "Gây 180 sát thương."),
+                        new SkillTranslation("zh-TW", "烈焰背包", "造成180點傷害。")));
+        when(store.revisions(id)).thenReturn(List.of(old, now));
+
+        assertThat(items(queries.list("VN", "zh-TW", 0, 20, "", null, "code,asc", null, earlier, false, false)))
+                .singleElement().satisfies(item -> assertThat(item).containsEntry("name", "諾可西")
+                        .containsEntry("revisionId", old.id()));
+        assertThat(skillShown(queries.detail(id, "VN", "zh-TW", false, null, earlier, false)))
+                .extracting(HeroSectionPages.SkillContent::name, HeroSectionPages.SkillContent::description,
+                        HeroSectionPages.SkillContent::actualLocale)
+                .containsExactly("烈焰背包", "Gây 100 sát thương.", "vi-VN");
+
+        clearInvocations(sections);
+        assertThat(skillShown(queries.detail(id, "VN", "vi-VN", false, null, earlier, false)).name())
+                .isEqualTo("Ba lô lửa");
+        verify(sections, never()).content(HeroSection.SKILLS, now.sections().get(HeroSection.SKILLS));
+    }
+
+    @Test
     void currentCatalogNeverReadsALaterObservation() {
         var hero = hero("airi", Map.of());
         when(contexts.rulesetVariants(context.rulesetId()))
@@ -319,6 +360,30 @@ class HeroQueriesTest {
         when(store.revisions(hero.identity().getId())).thenReturn(List.of(new HeroRevisionView(revision.id(),
                 revision.heroId(), revision.rulesetId(), 1, RevisionState.PUBLISHED, 1, 1L, at.minusSeconds(60),
                 Cause.DATA_BASELINE, null, variantId, revision.sections())));
+    }
+
+    /** A published revision of the hero at a patch, with these texts of its profile and of its one skill. */
+    private HeroRevisionView revision(CatalogHero hero, UUID variantId, List<ProfileTranslation> profile,
+            List<SkillTranslation> skill) {
+        UUID profileId = UUID.randomUUID();
+        UUID skillsId = UUID.randomUUID();
+        UUID skinsId = UUID.randomUUID();
+        when(sections.content(HeroSection.PROFILE, profileId))
+                .thenReturn(new Profile(profile, Set.of(Role.TANK), List.of()));
+        when(sections.content(HeroSection.SKILLS, skillsId)).thenReturn(new Skills(
+                List.of(new Skill("skill-2-1", SkillKind.ACTIVE, null, 1, null, skill, List.of())), List.of()));
+        when(sections.content(HeroSection.SKINS, skinsId)).thenReturn(new Skins(List.of(), List.of()));
+        return new HeroRevisionView(UUID.randomUUID(), hero.identity().getId(), context.rulesetId(), 1,
+                RevisionState.PUBLISHED, 1, 1L, at.minusSeconds(60), Cause.GAME_PATCH, null, variantId,
+                Map.of(HeroSection.PROFILE, profileId, HeroSection.SKILLS, skillsId, HeroSection.SKINS, skinsId,
+                        HeroSection.MEDIA_BINDINGS, hero.bindingsId()));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static HeroSectionPages.SkillContent skillShown(Map<String, Object> detail) {
+        var skills = (HeroSectionPages.SkillsContent) ((Map<String, Object>) detail.get("content")).get("skills");
+        assertThat(skills.skills()).hasSize(1);
+        return skills.skills().getFirst();
     }
 
     private PatchVariantReference variant(UUID id, long ordinal) {
