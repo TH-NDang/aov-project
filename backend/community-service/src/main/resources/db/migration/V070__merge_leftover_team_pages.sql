@@ -30,7 +30,7 @@ UPDATE tournament.team
    SET content = jsonb_set(content, '{aliases}', (
            SELECT coalesce(jsonb_agg(alias.name ORDER BY alias.position), '[]')
              FROM jsonb_array_elements_text(content -> 'aliases') WITH ORDINALITY AS alias(name, position)
-            WHERE alias.name !~ '<!--|\.winner$|hồ sơ trùng')),
+            WHERE alias.name !~ 'hồ sơ trùng|\.winner$|<!-')),
        version = version + 1, updated_at = now()
  WHERE code IN ('mvp', 'xt', 'purple-mood-e-sport', 'nc-lions-33a29bd9')
-   AND CAST(content -> 'aliases' AS text) ~ '<!--|\.winner"|hồ sơ trùng';
+   AND CAST(content -> 'aliases' AS text) ~ 'hồ sơ trùng|\.winner"|<!-';
