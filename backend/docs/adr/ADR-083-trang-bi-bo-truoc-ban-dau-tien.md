@@ -34,3 +34,9 @@ Phụ trợ cũ đã có lối riêng cho việc này (`legacy`, `availability=R
   có những món này thì đọc thêm `/items/archived` và cần một dấu "đã bỏ" không dựa vào mã bản.
 - Admin chưa có nút ghi việc bỏ không có bản; ghi qua API `POST /admin/items/{id}/changes` với `patchVariantId` trống.
 - Phù hiệu, ngọc và phụ trợ giữ quy tắc cũ. Khi cần, chúng dùng lại `CatalogChanges.undatedRemoval`.
+
+## Bổ sung 27/12/2026 — câu tóm tắt ở mọi ngôn ngữ
+
+14 câu đầu tiên được ghi trước khi Wiki có tiếng Trung (Đài Loan), Thái và Indonesia (ADR-084), nên người đọc ba ngôn
+ngữ này gặp câu tiếng Anh. V133 thêm ba bản dịch vào các câu đã ghi, không đổi chữ nào đã có. Đây là lần duy nhất chốt
+"không sửa được" được mở; việc bỏ ghi từ nay cần đủ năm ngôn ngữ ngay lúc ghi.

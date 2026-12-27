@@ -2117,6 +2117,7 @@ và GAME_PATCH chưa phân loại từ revision; không ghi bản sao cho patch 
 REMOVED giữ snapshot quá khứ nhưng loại khỏi phân giải public từ patch đó; ADDED sau đó có thể khôi phục.
 V129 cho `patch_variant_id` của `item.item_patch_change_set` được trống, chỉ khi `kinds = ["REMOVED"]`: trang bị bị bỏ
 trước bản đầu tiên Wiki có (ADR-083), mỗi trang bị một lần trong một ruleset (unique một phần `item_undated_removal`).
+V133 thêm tiếng Trung (Đài Loan), Thái và Indonesia vào câu tóm tắt của các lần bỏ này, không đổi chữ đã ghi.
 Query tổng hợp chỉ qua public contract CatalogChangeProvider; không truy cập bảng của module khác.
 V027 tạo hero.hero_patch_assessment, PK change_set_id, kind, version và actor/thời điểm cập nhật.
 Đánh giá tổng thể là metadata biên tập có optimistic version và audit, độc lập các typed immutable events.

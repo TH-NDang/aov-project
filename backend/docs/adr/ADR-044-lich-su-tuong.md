@@ -88,3 +88,10 @@ chỉ là đây là ảnh cũ. Một số ảnh còn là trang phục đã bị 
   "Ảnh cũ" cạnh ngày.
 - Công cụ `research/hero-old-art` ghi tiêu đề "Ảnh cũ"/"Old art" và không ghi phần mô tả. Ảnh trang phục đã bị bỏ khỏi
   game giữ tên tiếng Anh của Liquipedia.
+
+## Bổ sung 27/12/2026 — nhãn ảnh theo ngôn ngữ người đọc
+
+`label` của ảnh chỉ lưu một lần, bằng tiếng Việt, nên trang ở ngôn ngữ khác hiện "Chiêu 1" hay "Hình nền mặc định cũ".
+Wiki có bảng các nhãn chung ("Nội tại", "Chiêu 1–3", "Chiêu cuối", "Hình nền mặc định cũ", "Gương mặt cũ") và hiện chúng
+theo ngôn ngữ đang đọc. Tên riêng và khoảng năm giữ nguyên ở mọi ngôn ngữ. Thêm một nhãn chung mới thì thêm vào
+`PICTURE_WORDS` trong `hero-history-timeline.ts`; nhãn chưa có trong bảng vẫn hiện như đã lưu.

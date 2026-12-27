@@ -2681,6 +2681,8 @@ export const phrases: Phrases = {
   Replaced: "Digantikan",
   Renamed: "Ganti nama",
   "Old art": "Gambar lama",
+  "Old default art": "Gambar bawaan lama",
+  "Old face": "Wajah lama",
   Moment: "Momen",
   "Damage taken": "Damage diterima",
   Strengths: "Kelebihan",
