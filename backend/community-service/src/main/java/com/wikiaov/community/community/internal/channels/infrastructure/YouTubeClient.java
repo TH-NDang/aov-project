@@ -214,7 +214,8 @@ class YouTubeClient implements YouTubeSource {
                 item.statistics() == null ? null : YouTubeFeedReader.count(item.statistics().viewCount()),
                 broadcast, blank(snippet.channelId()) ? null : snippet.channelId().strip(),
                 blank(snippet.channelTitle()) ? null : snippet.channelTitle().strip(), streamed,
-                blank(snippet.description()) ? null : snippet.description().strip(), started));
+                blank(snippet.description()) ? null : snippet.description().strip(), started,
+                live == null ? null : YouTubeFeedReader.count(live.concurrentViewers())));
     }
 
     /** An ISO 8601 length such as {@code PT1H2M3S}; a stream that has not ended has {@code P0D}, which is none. */
@@ -394,7 +395,8 @@ class YouTubeClient implements YouTubeSource {
     @JsonIgnoreProperties(ignoreUnknown = true)
     record LiveDetails(
             String actualStartTime,
-            String scheduledStartTime
+            String scheduledStartTime,
+            String concurrentViewers
     ) {
     }
 

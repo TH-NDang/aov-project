@@ -280,7 +280,7 @@ public class PageChannels {
         }
         return new Video(upload.id(), facts.title().isBlank() ? upload.title() : facts.title(), upload.publishedAt(),
                 facts.durationSeconds(), facts.viewCount() != null ? facts.viewCount() : upload.viewCount(),
-                facts.broadcast(), upload.shortForm());
+                facts.broadcast(), upload.shortForm(), facts.streamed());
     }
 
     /**

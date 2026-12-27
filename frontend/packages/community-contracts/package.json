@@ -15,9 +15,11 @@
     "./pages": "./src/pages.ts",
     "./stage-legs": "./src/stage-legs.ts",
     "./prize-lines": "./src/prize-lines.ts",
+    "./post-figures": "./src/post-figures.ts",
     "./post-subjects": "./src/post-subjects.ts",
     "./prize-money": "./src/prize-money.ts",
     "./qualification": "./src/qualification.ts",
+    "./reactions": "./src/reactions.ts",
     "./roster-members": "./src/roster-members.ts",
     "./source-corrections": "./src/source-corrections.ts",
     "./tier-points": "./src/tier-points.ts"

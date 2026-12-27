@@ -63,7 +63,7 @@ test("a page sits under the list of its kind: who plays with the teams, creators
 })
 
 test("every address belongs to one main place", () => {
-  for (const path of ["/", "/posts/1", "/members/1", "/videos/1", "/shorts/1"]) {
+  for (const path of ["/", "/posts/1", "/members/1", "/live", "/official", "/videos/1", "/shorts/1"]) {
     assert.equal(inFeedPlace(path), true, path)
     assert.equal(inPeoplePlace(path), false, path)
   }

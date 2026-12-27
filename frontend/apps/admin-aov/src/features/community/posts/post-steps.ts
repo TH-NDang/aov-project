@@ -7,7 +7,7 @@ type Subjects = (item: FeedPost) => readonly string[]
 
 /** What the staff do with posts from a list; each step can take itself back. */
 export function postSteps(client: QueryClient, api: Pick<typeof postDeskApi, "subjects" | "visibility"> = postDeskApi) {
-  /** Puts a post into every list read so far, without reading them again. */
+  /** Puts a post into every list read so far, without reading them again; what a list adds to its posts stays. */
   const show = (next: FeedPost) =>
     client.setQueriesData<InfiniteData<PageSlice<FeedPost>>>({ queryKey: postDeskKeys.lists }, (data) =>
       data
@@ -15,7 +15,7 @@ export function postSteps(client: QueryClient, api: Pick<typeof postDeskApi, "su
             ...data,
             pages: data.pages.map((slice) => ({
               ...slice,
-              items: slice.items.map((item) => (item.post.id === next.post.id ? next : item)),
+              items: slice.items.map((item) => (item.post.id === next.post.id ? { ...item, ...next } : item)),
             })),
           }
         : data,

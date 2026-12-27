@@ -30,13 +30,17 @@ function distinct<T>(items: readonly T[], keyOf: (item: T) => string) {
 
 /**
  * The entries of the feed: posts, with a video after every fourth; once the posts end (`ended`), the videos left over.
+ * Those already `shown` above the list are not in it again.
  */
 export function feedEntries(
   posts: readonly FeedPost[],
   ended: boolean,
   videos: readonly (readonly FeedVideo[])[],
+  shown?: ReadonlySet<string>,
 ): FeedEntry[] {
-  const left = distinct(videos.flat(), ({ id }) => id).map((video) => ({ kind: "video" as const, video }))
+  const left = distinct(videos.flat(), ({ id }) => id)
+    .filter(({ id }) => !shown?.has(id))
+    .map((video) => ({ kind: "video" as const, video }))
   const entries: FeedEntry[] = []
   distinct(posts, ({ post }) => post.id).forEach((item, at) => {
     entries.push({ kind: "post", item })

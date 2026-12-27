@@ -25,6 +25,7 @@ class SecurityConfiguration {
                         .requestMatchers(HttpMethod.OPTIONS, "/api/community/**").permitAll()
                         .requestMatchers("/api/community/*/admin/**").hasAuthority("tournament:read")
                         .requestMatchers("/api/community/*/me", "/api/community/*/me/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/community/*/posts/*/views").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/community/*/**").permitAll().anyRequest().denyAll())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(
                         new CommunityJwtAuthenticationConverter(capabilityClients)))

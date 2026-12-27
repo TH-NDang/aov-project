@@ -1,0 +1,28 @@
+/* Two small round buttons at the end of a line: one step back, one on. */
+.sw {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  margin-left: auto;
+}
+.sw > button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--hub-border);
+  border-radius: 50%;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+}
+.sw > button:hover:enabled {
+  background: var(--hub-hover);
+}
+.sw > button:disabled {
+  opacity: 0.35;
+}
+@media (hover: none), (pointer: coarse) {
+  .sw {
+    display: none;
+  }
+}

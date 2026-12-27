@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import type { Reaction } from "@aov/community-contracts"
+import { REACTIONS, reactionEmoji, reactionLabels } from "@aov/community-contracts/reactions"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { pressed, REACTIONS, reactionEmoji, reactionLabels, topReactions, type ReactionState } from "../model/reactions"
+import { pressed, topReactions, type ReactionState } from "../model/reactions"
 import { Tip } from "../../../components/stream-tip"
 import "./reaction-picker.css"
 

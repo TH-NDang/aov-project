@@ -38,9 +38,10 @@ function useFeedPosts(about: string | undefined) {
 /**
  * The feed's list, without tabs: posts, the official pages' first, and a video of the official channels after every
  * fourth, which go on once the posts end. What stands beside it on a wide screen (`FeedLane`) has fixed places in it
- * elsewhere (`withRows`). With `about` it holds what is said and shown of one subject, by anyone.
+ * elsewhere (`withRows`). With `about` it holds what is said and shown of one subject, by anyone. `shown` are the videos
+ * of the rows above it, which are not repeated; undefined while they are read.
  */
-export function FeedList({ about }: { about?: string }) {
+export function FeedList({ about, shown }: { about?: string; shown?: ReadonlySet<string> }) {
   const { text } = useStreamLocale()
   const followed = useFollowedIds()
   const now = useNow()
@@ -51,7 +52,7 @@ export function FeedList({ about }: { about?: string }) {
   const items = posts.data?.pages.flatMap((page) => page.items) ?? []
 
   // Posts alone still make a feed, so only their failure stops it; videos that cannot be read are left out.
-  if (posts.isPending || videos.isPending) return <FeedLoading />
+  if (posts.isPending || videos.isPending || (!about && !shown)) return <FeedLoading />
   if (posts.isLoadingError)
     return (
       <div className="hub-state" role="alert">
@@ -62,7 +63,7 @@ export function FeedList({ about }: { about?: string }) {
         </button>
       </div>
     )
-  const entries = feedEntries(items, !posts.hasNextPage, videos.data?.pages.map((page) => page.items) ?? [])
+  const entries = feedEntries(items, !posts.hasNextPage, videos.data?.pages.map((page) => page.items) ?? [], shown)
   if (!entries.length && about) return <NothingYet about />
 
   const official = new Set(pages?.filter((page) => page.official).map(({ id }) => id))

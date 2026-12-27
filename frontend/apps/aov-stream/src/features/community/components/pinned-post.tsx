@@ -29,7 +29,7 @@ export function PinnedPost({
   const { text, languageTag } = useStreamLocale()
   const zone = useUserTimeZone()
   const [open, setOpen] = useState(false)
-  if (open) return <PostCard post={post} role={role} page={page} onPage besides={besides} />
+  if (open) return <PostCard post={post} role={role} page={page} onPage besides={besides} opened />
   const { picture, headline } = pinnedSummary(post)
   return (
     <article className="ps-post">

@@ -1,0 +1,47 @@
+/* Cards side by side that slide. The next one is cut at the edge, which says that there are more. */
+.sl {
+  /* What a card places over its picture is cut off with the card. */
+  position: relative;
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  /* Room for the focus ring of a card, which the row would cut off. */
+  padding: 3px;
+  margin-block: -3px;
+  margin-inline: -3px;
+  grid-auto-columns: var(--sl-card, 240px);
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  list-style: none;
+  scrollbar-width: none;
+}
+.sl::-webkit-scrollbar {
+  display: none;
+}
+.sl[data-dragging] {
+  cursor: grabbing;
+}
+.sl[data-dragging] a {
+  pointer-events: none;
+}
+
+/* A finger swipes the row, which runs to both edges of the screen and stops at a card. */
+@media (hover: none), (pointer: coarse) {
+  .sl {
+    scroll-snap-type: x proximity;
+  }
+  .sl > * {
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 899.98px) {
+  .sl {
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    gap: 12px;
+    scroll-padding-inline: var(--hub-gutter);
+  }
+}
