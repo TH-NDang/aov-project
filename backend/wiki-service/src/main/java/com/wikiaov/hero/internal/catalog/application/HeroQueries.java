@@ -16,6 +16,7 @@ import com.wikiaov.hero.internal.domain.HeroContent.Role;
 import com.wikiaov.hero.internal.domain.HeroContent.Skills;
 import com.wikiaov.hero.internal.domain.HeroContent.Skins;
 import com.wikiaov.hero.internal.domain.HeroSection;
+import com.wikiaov.hero.internal.domain.LaterTranslations;
 import com.wikiaov.hero.internal.forms.application.HeroForms;
 import com.wikiaov.hero.internal.forms.domain.HeroFormStructure;
 import com.wikiaov.hero.internal.ratings.persistence.HeroRatingSnapshots;
@@ -136,7 +137,7 @@ public class HeroQueries {
         var choice = choose(heroId, moment, at).orElseThrow(() -> new ApiException(HeroErrorCode.HERO_NOT_FOUND,
                 "No published hero is available in this context."));
 
-        var result = detail(choice.revision(), context, locale, manifest);
+        var result = detail(choice, context, locale, manifest);
         markLaterObservation(result, choice);
         addSkillText(result, choice, moment, locale, manifest);
         addForms(result, heroId, moment, at, locale, manifest);
@@ -193,7 +194,7 @@ public class HeroQueries {
         if (manifest || !(entry.get("content") instanceof Map<?, ?> content)) {
             return;
         }
-        var skills = (Skills) sections.content(HeroSection.SKILLS, skillsId);
+        var skills = skills(choice, locale);
         skillText.earlier(revision.heroId(), skills, observed, target, moment.ordinals()).ifPresent(derived -> {
             ((Map<String, Object>) content).put(sectionKey(HeroSection.SKILLS),
                     HeroSectionPages.content(HeroSection.SKILLS, derived.skills(), locale));
@@ -216,7 +217,7 @@ public class HeroQueries {
             List<Map<String, Object>> entries = new ArrayList<>();
             for (var form : structure.formsOf(heroId)) {
                 choose(form.heroId(), moment, at).ifPresent(formChoice -> {
-                    var entry = detail(formChoice.revision(), moment.context(), locale, manifest);
+                    var entry = detail(formChoice, moment.context(), locale, manifest);
                     markLaterObservation(entry, formChoice);
                     addSkillText(entry, formChoice, moment, locale, manifest);
                     var formContext = (Map<String, Object>) entry.remove("context");
@@ -239,7 +240,12 @@ public class HeroQueries {
     }
 
     @SuppressWarnings("unchecked")
-    private Map<String, Object> detail(HeroRevisionView rev, GameplayContext ctx, String locale, boolean manifest) {
+    private Map<String, Object> detail(HeroReadMoments.Choice<HeroRevisionView> choice, GameplayContext ctx,
+            String locale, boolean manifest) {
+        var rev = choice.revision();
+        var profile = LaterTranslations.profile(
+                (Profile) sections.content(HeroSection.PROFILE, rev.sections().get(HeroSection.PROFILE)),
+                (Profile) newest(choice, HeroSection.PROFILE, locale), locale);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("context", context(ctx, locale));
         result.put("id", rev.heroId());
@@ -253,8 +259,11 @@ public class HeroQueries {
 
         if (!manifest) {
             Map<String, Object> content = new LinkedHashMap<>();
-            rev.sections().forEach((s, id) -> content.put(sectionKey(s),
-                    HeroSectionPages.content(s, sections.content(s, id), locale)));
+            rev.sections().forEach((s, id) -> content.put(sectionKey(s), HeroSectionPages.content(s, switch (s) {
+                case PROFILE -> profile;
+                case SKILLS -> skills(choice, locale);
+                default -> sections.content(s, id);
+            }, locale)));
             result.put("content", content);
 
             addHeroMedia(result, rev);
@@ -262,13 +271,34 @@ public class HeroQueries {
             addSkinMedia(result, rev);
         }
 
-        var profile = (Profile) sections.content(HeroSection.PROFILE, rev.sections().get(HeroSection.PROFILE));
         String actual = translationLocale(profile.translations().stream().map(ProfileTranslation::locale).toList(),
                 locale);
         ((Map<String, Object>) result.get("context")).put("actualLocale", actual);
         ((Map<String, Object>) result.get("context")).put("fallbackApplied", !locale.equals(actual));
 
         return result;
+    }
+
+    /** The skills of the chosen revision, with the names and texts translated since. */
+    private Skills skills(HeroReadMoments.Choice<HeroRevisionView> choice, String locale) {
+        return LaterTranslations.skills(
+                (Skills) sections.content(HeroSection.SKILLS, choice.revision().sections().get(HeroSection.SKILLS)),
+                (Skills) newest(choice, HeroSection.SKILLS, locale), locale);
+    }
+
+    /** The section of the hero's newest revision that may hold a language the chosen one lacks. */
+    private @Nullable Object newest(HeroReadMoments.Choice<HeroRevisionView> choice, HeroSection section,
+            String locale) {
+        return newestId(choice, section, locale).map(id -> sections.content(section, id)).orElse(null);
+    }
+
+    /** Empty when the chosen revision holds the same section, or for Vietnamese, which every text is written in. */
+    private static Optional<UUID> newestId(HeroReadMoments.Choice<HeroRevisionView> choice, HeroSection section,
+            String locale) {
+        return choice.newest() == null || locale.equals(CatalogLocales.DEFAULT)
+                ? Optional.empty()
+                : Optional.ofNullable(choice.newest().sections().get(section))
+                        .filter(id -> !id.equals(choice.revision().sections().get(section)));
     }
 
     private void addHeroMedia(Map<String, Object> result, HeroRevisionView rev) {
@@ -353,14 +383,20 @@ public class HeroQueries {
                     .ifPresent(choice -> choices.put(hero.getId(), choice));
         }
         var profiles = sections.contents(HeroSection.PROFILE, choices.values().stream()
-                .map(choice -> choice.revision().sections().get(HeroSection.PROFILE)).filter(Objects::nonNull)
+                .flatMap(choice -> Stream.concat(
+                        Stream.ofNullable(choice.revision().sections().get(HeroSection.PROFILE)),
+                        newestId(choice, HeroSection.PROFILE, locale).stream()))
                 .toList());
 
         Map<UUID, Published> published = new LinkedHashMap<>();
         for (var hero : heroes) {
             var choice = choices.get(hero.getId());
             if (choice != null) {
-                var profile = (Profile) profiles.get(choice.revision().sections().get(HeroSection.PROFILE));
+                var profile = LaterTranslations.profile(
+                        (Profile) profiles.get(choice.revision().sections().get(HeroSection.PROFILE)),
+                        newestId(choice, HeroSection.PROFILE, locale).map(id -> (Profile) profiles.get(id))
+                                .orElse(null),
+                        locale);
                 published.put(hero.getId(), published(hero, choice, profile, locale));
             }
         }

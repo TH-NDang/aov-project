@@ -22,6 +22,7 @@ import com.wikiaov.platform.CatalogChangeProvider;
 import com.wikiaov.platform.CatalogChanges;
 import com.wikiaov.platform.CatalogChanges.Entry;
 import com.wikiaov.platform.CatalogChanges.Kind;
+import com.wikiaov.platform.CatalogSnapshot;
 import com.wikiaov.platform.CatalogText;
 import com.wikiaov.platform.RevisionState;
 import java.time.Clock;
@@ -96,7 +97,10 @@ public class EnchantmentPatchChanges implements CatalogChangeProvider {
         return result;
     }
 
-    /** The changes editors confirmed, each with the name and icon of the snapshot it points at. */
+    /**
+     * The changes editors confirmed, each with the name and icon its snapshot has now: a correction published for the
+     * same patch may have replaced them.
+     */
     private List<Entry> recordedEntries(List<EnchantmentPatchChange> facts, Map<UUID, EnchantmentRevision> byId,
             Map<UUID, List<EnchantmentTranslation>> names, Map<UUID, EnchantmentIdentity> owners, UUID rulesetId,
             String locale) {
@@ -106,13 +110,14 @@ public class EnchantmentPatchChanges implements CatalogChangeProvider {
             if (r == null) {
                 continue;
             }
+            var shown = CatalogSnapshot.corrected(r, byId.values());
             var copy = CatalogText.select(
-                    names.getOrDefault(r.getId(), List.of()).stream().map(EnchantmentTranslation::content).toList(),
+                    names.getOrDefault(shown.getId(), List.of()).stream().map(EnchantmentTranslation::content).toList(),
                     locale);
             var summary = CatalogChanges.summary(fact.getTranslations(), locale);
             var owner = owners.get(r.getOwnerId());
             result.add(new Entry(fact.getId(), domain(), owner.getId(), owner.getCode(),
-                    copy.isEmpty() ? owner.getCode() : copy.getFirst().name(), r.getIconAssetId(), rulesetId,
+                    copy.isEmpty() ? owner.getCode() : copy.getFirst().name(), shown.getIconAssetId(), rulesetId,
                     fact.getPatchVariantId(), fact.getFromRevisionId(), r.getId(), fact.getKinds(),
                     summary == null ? null : summary.text(), summary == null ? null : summary.locale(),
                     fact.getSourceUrl(), true, fact.getRecordedAt()));
@@ -146,11 +151,12 @@ public class EnchantmentPatchChanges implements CatalogChangeProvider {
 
         for (var r : grouped.values()) {
             var owner = owners.get(r.getOwnerId());
+            var shown = CatalogSnapshot.corrected(r, snapshots);
             var copy = CatalogText.select(
-                    names.getOrDefault(r.getId(), List.of()).stream().map(EnchantmentTranslation::content).toList(),
+                    names.getOrDefault(shown.getId(), List.of()).stream().map(EnchantmentTranslation::content).toList(),
                     locale);
             result.add(new Entry(r.getId(), domain(), owner.getId(), owner.getCode(),
-                    copy.isEmpty() ? owner.getCode() : copy.getFirst().name(), r.getIconAssetId(), rulesetId,
+                    copy.isEmpty() ? owner.getCode() : copy.getFirst().name(), shown.getIconAssetId(), rulesetId,
                     r.getEffectiveFromPatchVariantId(), r.getSourceRevisionId(), r.getId(),
                     List.of(r.getCause() == CatalogCause.DATA_BASELINE ? Kind.DATA_BASELINE : Kind.UPDATED),
                     null, null, null, false, r.getPublishedAt()));

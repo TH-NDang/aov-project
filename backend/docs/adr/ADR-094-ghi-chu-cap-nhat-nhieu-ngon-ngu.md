@@ -30,6 +30,17 @@ bộ đọc công thức nhận tên chỉ số tiếng Việt.
    người đọc từ công thức; chỉ giá trị bộ đọc không hiểu mới cần chữ riêng.
 7. **Lời giới thiệu của bản cập nhật** đi cùng tên: `PUT admin/patches/{id}/title` nhận thêm `summary`.
 
+### Bổ sung ngày 2026-12-27: tên trong bản cập nhật cũ
+
+Trang bản cập nhật đọc tướng ở đúng patch đó. Revision cũ được ghi trước khi có bản dịch, nên trên trang không phải tiếng Việt
+còn 238 tên chiêu hiện tiếng Việt, và ở trang tiếng Trung 299 lượt tên tướng hiện tên tiếng Anh hoặc tiếng Việt. Cả 400 tên
+chiêu thiếu bản dịch đều trùng từng chữ với tên hiện nay.
+
+- Khi đọc ở mốc lịch sử, revision mới nhất mà thị trường đã tới cho revision cũ mượn bản dịch, theo quy tắc 1: chữ tiếng Việt
+  phải y hệt. Mô tả đã đổi thì chỉ mượn tên, không bao giờ mượn mô tả mang số của bản khác.
+- Không ghi thêm revision nào. Dịch thêm một ngôn ngữ cho revision hiện hành là mọi bản cũ có theo.
+- Không áp dụng cho trang phục và đặc điểm; người đọc tiếng Việt không tốn thêm truy vấn.
+
 ## Phương án đã cân nhắc
 
 - **Thêm cột ngôn ngữ vào từng bảng dòng thay đổi** (`mechanic_change_translation`, `other_change_translation`…). Bốn bảng mới,
@@ -52,3 +63,5 @@ bộ đọc công thức nhận tên chỉ số tiếng Việt.
 - Backend: `HeroChangeTextsTest` (thay chữ, thứ tự ngôn ngữ, ghi, thay, xóa, từ chối), `DomainCoreIntegrationTest` (ghi rồi đọc ở
   trang bản cập nhật và lịch sử tướng, Admin vẫn đọc chữ đã ghi).
 - Wiki: `change-words.test.ts` (dòng hiện chữ của người đọc, chữ gốc vẫn xếp chiêu và nhận ra chiêu đổi cách hoạt động).
+- Bổ sung 2026-12-27: `LaterTranslationsTest` (mượn trọn, chỉ mượn tên, không mượn khi tên đã đổi), `HeroQueriesTest` (đọc một patch
+  cũ bằng tiếng Trung và tiếng Việt).

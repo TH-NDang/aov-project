@@ -2,6 +2,7 @@ package com.wikiaov.enchantment.internal.catalog.persistence.entity;
 
 import com.wikiaov.enchantment.internal.domain.EnchantmentContent;
 import com.wikiaov.platform.CatalogCause;
+import com.wikiaov.platform.CatalogSnapshot;
 import com.wikiaov.platform.RevisionState;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -20,7 +21,7 @@ import org.hibernate.type.SqlTypes;
 @Getter
 @Setter
 @Table(schema = "enchantment", name = "enchantment_revision")
-public class EnchantmentRevision {
+public class EnchantmentRevision implements CatalogSnapshot {
     @Id
     private UUID id;
     private UUID ownerId;
