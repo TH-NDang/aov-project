@@ -296,6 +296,11 @@ export type SeriesContent = {
   mvpPlayerId?: string | null
   /** Videos of the match besides `sourceUrl`, such as a re-stream with other commentators. */
   otherVideos?: VideoLink[]
+  /**
+   * No video of the match is left, as its channel hid or deleted it: nothing only a video shows is asked of its games.
+   * It says nothing once the match has a video again.
+   */
+  videoLost?: boolean | null
 }
 /**
  * Another video of a match or a game than its `sourceUrl`, such as a re-stream by commentators of another language.

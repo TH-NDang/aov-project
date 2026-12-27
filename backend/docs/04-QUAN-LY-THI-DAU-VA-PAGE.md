@@ -1303,9 +1303,10 @@ góp từ 0 đến 1:
   cấm 2, 3 hay 4 tướng, còn nguồn của 2017 hầu như không ghi lượt cấm (xem "Giải thể thức cũ và giải mất video"); trận
   không ván nào ghi lượt cấm thì chỉ cần mười tướng. Bảng Ghi ván và màn ghi trận đếm lượt cấm theo cùng cách này.
 - **Kết quả:** đội thắng và thời lượng, mỗi thứ nửa ván. **MVP:** có hay không.
-- **Giải mất video** (`videosLost`): ván không có video riêng không bị đòi phần chỉ video mới cho thấy (cấm chọn, tuyển thủ,
-  phụ trợ, phù hiệu, bảng ngọc, trang bị); phần nào ván đã có đủ thì vẫn được tính. Ván chỉ có trong tỷ số của giải đó
-  cũng chỉ bị đòi kết quả và MVP.
+- **Trận không còn video:** ván không có video riêng không bị đòi phần chỉ video mới cho thấy (cấm chọn, tuyển thủ, phụ
+  trợ, phù hiệu, bảng ngọc, trang bị). Phần nào ván đã có, kể cả mới có một ít, thì được tính đúng bằng phần đó, nên chỗ
+  trống không ai điền được không bao giờ kéo phần trăm xuống. Ván chỉ có trong tỷ số của trận đó cũng chỉ bị đòi kết quả
+  và MVP. Trận nào thuộc loại này: xem "Trận không còn video (26/12/2026)".
 
 `due` cho biết mỗi phần được tính trên bao nhiêu ván: các ván đã ghi và các ván chỉ có trong tỷ số, trừ những ván không bị
 đòi phần đó. Phần trăm của một phần là tổng đã có chia `due`; phần không còn ván nào phải ghi thì không có phần trăm. "Tất
@@ -1406,6 +1407,27 @@ tướng cấm mỗi bên, và một số kênh chính thức đã ẩn hoặc x
   còn video" thay vì "chưa xuất bản được", không tính vào tiến độ xuất bản và không làm giải bị coi là thiếu tướng trong
   danh sách giải. Admin sửa trường này trong thông tin giải ("Video phát sóng").
 - **Máy đọc video:** video của 2017–2019 và của các giải cho chọn lại tướng được rút khỏi hàng đợi.
+
+## Trận không còn video (26/12/2026)
+
+Chủ dự án quyết định ngày 26/12/2026: thiếu link video ở các giải trước 2023 là chấp nhận được và không tính vào phần
+trăm, và cần chỗ ghi một trận không có video vì kênh có thể đã ẩn hoặc xóa. Trước đó chỉ đánh dấu được cả giải
+(`videosLost`), nên một trận mất video trong giải còn video vẫn bị đòi mãi.
+
+- **Trận được miễn video** khi có một trong các điều sau:
+  1. giải có `videosLost`;
+  2. trận có `videoLost` (chỉ giữ `true`) và chưa có video;
+  3. giải trước 2023 và trận chưa có video. Không cần đánh dấu gì.
+
+  "Chưa có video" là `sourceUrl` của trận không phải link YouTube; trang nguồn như Liquipedia không phải video. Năm là năm
+  của giải, chưa có năm thì lấy ngày bắt đầu. Trận gắn lại video thì dấu `videoLost` hết tác dụng, và Admin bỏ dấu khi lưu.
+- **Ván của trận đó** mà không có video riêng thì không bị đòi những gì chỉ video mới cho thấy, như ở "Giải mất video". Ván
+  có video riêng vẫn được đòi đủ. Ván còn thiếu tướng vẫn không công bố được, và được đếm riêng là "ván không có video".
+- **Admin:** mục Video của trận có ô "Không còn video: kênh đã ẩn hoặc xóa". Đánh dấu thì link video đã hỏng được gỡ, còn
+  link trang nguồn giữ nguyên. Bảng nhập nhanh có nút cùng việc ở cuối mỗi dòng, để đánh dấu nhiều trận trong một lần lưu.
+  Bộ lọc "Chưa có video" của lịch bỏ qua trận đã đánh dấu và trận mà mọi ván đã có video riêng; trận như vậy cũng không
+  có chỗ đánh dấu, vì vẫn còn video. Màn ghi trận ghi "Trận không còn video".
+- **Không đổi:** cấp giải vẫn tính số ván còn video để xem lại như trước (ADR-078), và Stream không hiện dấu này.
 
 ## Ván đang cấm chọn của trận đang đấu (07/12/2026)
 

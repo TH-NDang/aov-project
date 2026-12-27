@@ -193,3 +193,17 @@ test("a match one of whose teams is not known yet takes no score", async () => {
   assert.match(document.body.textContent ?? "", /Chưa trận nào ở đây biết đủ hai đội/)
   await rendered.unmount()
 })
+
+test("a match is marked as having no video left and keeps its score", async () => {
+  saved.length = 0
+  const rendered = await table()
+
+  await click(document.querySelectorAll('button[aria-label="Không còn video Alpha gặp Beta"]')[1], "the mark")
+  assert.equal(cell("1:video"), null)
+  await click(button("Lưu 1 trận"), "save")
+  await waitFor(() => saved.length === 1, "The mark is saved")
+
+  assert.equal(saved[0]!.content.videoLost, true)
+  assert.equal(saved[0]!.content.result?.scoreA, 3)
+  await rendered.unmount()
+})

@@ -553,6 +553,10 @@ public final class TournamentContent {
         }
     }
 
+    /**
+     * {@code videoLost}: no video of the match is left, as its channel hid or deleted it, so nothing only a video shows
+     * is asked of its games. It says nothing once the match has a video again.
+     */
     public record Series(
             String code,
             UUID tournamentId,
@@ -569,11 +573,21 @@ public final class TournamentContent {
             @Nullable MatchTitle title,
             List<CrewMember> broadcast,
             @Nullable UUID mvpPlayerId,
-            List<VideoLink> otherVideos
+            List<VideoLink> otherVideos,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean videoLost
     ) {
         public Series {
             broadcast = broadcast == null ? List.of() : List.copyOf(broadcast);
             otherVideos = otherVideos == null ? List.of() : List.copyOf(otherVideos);
+            videoLost = Boolean.TRUE.equals(videoLost) ? true : null;
+        }
+
+        public Series(String code, UUID tournamentId, String name, String stage, UUID teamAId, UUID teamBId,
+                Integer bestOf, Instant scheduledAt, String sourceUrl, String note, SeriesResult result,
+                boolean repeatPicksAllowed, @Nullable MatchTitle title, List<CrewMember> broadcast,
+                @Nullable UUID mvpPlayerId, List<VideoLink> otherVideos) {
+            this(code, tournamentId, name, stage, teamAId, teamBId, bestOf, scheduledAt, sourceUrl, note, result,
+                    repeatPicksAllowed, title, broadcast, mvpPlayerId, otherVideos, null);
         }
 
         public Series(String code, UUID tournamentId, String name, String stage, UUID teamAId, UUID teamBId,
@@ -594,7 +608,7 @@ public final class TournamentContent {
         /** The same series moved to where its planned match now stands; who played and who worked it stay. */
         public Series planned(String name, String stage, Instant scheduledAt, @Nullable MatchTitle title) {
             return new Series(code, tournamentId, name, stage, teamAId, teamBId, bestOf, scheduledAt, sourceUrl, note,
-                    result, repeatPicksAllowed, title, broadcast, mvpPlayerId, otherVideos);
+                    result, repeatPicksAllowed, title, broadcast, mvpPlayerId, otherVideos, videoLost);
         }
 
         /**

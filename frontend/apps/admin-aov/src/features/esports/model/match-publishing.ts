@@ -44,20 +44,21 @@ export const commonBlocks = (rows: readonly PublishRow[], issueLabel: (field: st
   })
 
 /**
- * Every game of a match in order, with what still keeps it from being published. `year` is the year whose rules the
- * games follow (see `recordingYear`): games before 2021 do not ask for spells. `videosLost` says the tournament's
- * broadcasts are gone, so a game without a video of its own asks for nothing only a video shows.
+ * Every game of a match or a tournament in order, with what still keeps it from being published. `year` is the year
+ * whose rules the games follow (see `recordingYear`): games before 2021 do not ask for spells. Where the video of its
+ * match is `excused` (see `videoExcused`), a game without a video of its own asks for nothing only a video shows.
  */
 export function publishRows(
   games: readonly DocumentView<GameContent>[],
   year?: number | null,
-  videosLost = false,
+  excused: boolean | ((game: GameContent) => boolean) = false,
 ): PublishRow[] {
   const banLimit = bansPerSide(year, games)
   return [...games]
     .sort((a, b) => a.content.number - b.content.number)
     .map((entry) => {
-      const progress = recordingProgress(entry, year, videosLost, banLimit)
+      const ownExcused = typeof excused === "function" ? excused(entry.content) : excused
+      const progress = recordingProgress(entry, year, ownExcused, banLimit)
       const complete = progress.done === progress.total
       const lost = progress.state !== "confirmed" && !progress.publishable && progress.lost
       return {
