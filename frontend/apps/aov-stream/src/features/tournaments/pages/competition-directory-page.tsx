@@ -7,7 +7,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { MoreRows } from "../../../components/more-rows"
 import { PageBar } from "../../../components/page-bar"
-import { PlaceTitle, useTournamentsPlace } from "../../../components/place-trail"
+import { PlaceTitle } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -45,7 +45,6 @@ export function CompetitionDirectory() {
   const schedule = useDirectorySchedule(years.data ?? query.data, filters)
   // Every circuit over all its years, a page of its own under the directory, which shows the main ones of late.
   const seasons = filters.tab === "seasons"
-  const tournaments = useTournamentsPlace()
   const compact = usePageLayout() === "compact"
   const own = whole ? text("Lịch & kết quả", "Schedule & results") : seasons ? text("Hệ thống giải", "Circuits") : null
   // The schedule and the circuits stand under the directory at its own path, so "‹" goes one step back, not out of it.
@@ -80,9 +79,7 @@ export function CompetitionDirectory() {
       />
       <div className="tn-directory cp-container">
         {own && !compact ? (
-          <PlaceTitle up={tournaments} name={own}>
-            {whole && <ScheduleBar filters={filters} schedule={schedule} />}
-          </PlaceTitle>
+          <PlaceTitle name={own}>{whole && <ScheduleBar filters={filters} schedule={schedule} />}</PlaceTitle>
         ) : (
           <h1 className="sr-only">{own ?? text("Giải đấu", "Tournaments")}</h1>
         )}

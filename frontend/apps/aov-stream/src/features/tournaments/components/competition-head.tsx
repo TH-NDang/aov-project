@@ -16,7 +16,6 @@ import { shortCompetitionName } from "../../../lib/season-name"
 import { PhaseMeter, type StageDoor } from "./phase-meter"
 import { RegionCircuit } from "./region-circuit"
 import { Tip } from "../../../components/stream-tip"
-import { WayBack, type Place } from "../../../components/place-trail"
 import { SeasonSwitch } from "./season-switch"
 import { TierReason } from "../../../components/tier-reason"
 import "./competition-head.css"
@@ -29,7 +28,6 @@ import "./competition-head.css"
  */
 export function CompetitionHead({
   view,
-  up,
   head,
   stages,
   actions,
@@ -37,7 +35,6 @@ export function CompetitionHead({
 }: {
   view: CompetitionView
   /** The page above; a phone has a bar of its own with the way back instead. */
-  up: Place
   head: RefObject<HTMLDivElement | null>
   stages: StageDoor
   /** The competition's buttons, such as Follow. */
@@ -77,11 +74,10 @@ export function CompetitionHead({
             />
           </span>
           <div className="tn-head-title">
-            {(circuit || !compact) && (
+            {circuit && (
               <p className="tn-head-circuit">
-                {!compact && <WayBack up={up} />}
-                {circuit && <span>{text("Thuộc hệ thống giải", "A season of")}</span>}
-                {!circuit ? null : circuit.published ? (
+                <span>{text("Thuộc hệ thống giải", "A season of")}</span>
+                {circuit.published ? (
                   <RegionCircuit
                     view={view}
                     circuit={{

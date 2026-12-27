@@ -20,7 +20,7 @@ import {
 } from "@aov/ui/components/public-overlay"
 import { SOCIAL_PLATFORM_NAMES, SocialPlatformIcon, socialPlatformName } from "@aov/ui/components/social-platform-icon"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
-import { BackButton, PhoneWayBack, type Place } from "../../../components/place-trail"
+import { PhoneWayBack, PlaceLink, type Place } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
 import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -592,9 +592,9 @@ function Manager({ profile, viewer }: { profile: CommunityProfile; viewer: PageV
       {compact && <PhoneWayBack up={up} />}
       <header className="tn-page-head cp-manage-head">
         <div className="cp-manage-identity">
-          {!compact && <BackButton up={up} />}
           <ProfileMark profile={profile} size={56} />
           <div>
+            {!compact && <PlaceLink up={up} />}
             <h1>{name}</h1>
             <p>
               <MetaFacts

@@ -125,7 +125,6 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
       <PageHead
         tint={team.name}
         lights={[{ src: team.logoUrl, darkSrc: team.logoDarkUrl, at: "left" }]}
-        up={{ to: TEAMS_PATH, name: text("Đội và tuyển thủ", "Teams and players") }}
         mark={
           <span className="pt-mark">
             <StreamImage

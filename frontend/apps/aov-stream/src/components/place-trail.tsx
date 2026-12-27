@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode, type RefObject } from "react"
-import { Link, type LinkProps } from "react-router"
-import { useWayUp } from "../lib/use-way-up"
+import { Link, useNavigate, type LinkProps } from "react-router"
+import { useWayOut, useWayUp } from "../lib/use-way-up"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
 import { Tip } from "./stream-tip"
@@ -46,16 +46,15 @@ export function UpLink({ to, ...props }: Omit<LinkProps, "to" | "onClick"> & { t
 }
 
 /**
- * The one way back of a page on a computer: "‹", the mark and the name of the page above. It takes a place in a line
- * the head has anyway (over the name, beside the round of a match), never a row of its own.
+ * The page above on a computer, by its mark and name, in a line the head has anyway. It says what the page belongs to and
+ * leads there; it carries no arrow, since going back is the browser's own there and leads to the page before, which may be
+ * another one. A page whose place the main tabs already show has none.
  */
-export function WayBack({ up }: { up: Place }) {
-  const { text } = useStreamLocale()
+export function PlaceLink({ up }: { up: Place }) {
   const name = up.short || up.name
   return (
     <Tip label={name !== up.name ? up.name : undefined}>
-      <UpLink className="wy-up" to={up.to} aria-label={text(`Về ${name}`, `Back to ${name}`)}>
-        <StreamIcon name="chevronLeft" size={16} />
+      <UpLink className="wy-up" to={up.to}>
         {up.mark && <span className="wy-back-mark">{up.mark}</span>}
         <span>{name}</span>
       </UpLink>
@@ -63,45 +62,53 @@ export function WayBack({ up }: { up: Place }) {
   )
 }
 
-/** The way back as "‹" alone, before the name of a page; where it leads is its tip. */
-export function BackButton({ up }: { up: Place }) {
-  const { text } = useStreamLocale()
-  const label = text(`Về ${up.name}`, `Back to ${up.name}`)
-  return (
-    <Tip label={label}>
-      <UpLink className="wy-round" to={up.to} aria-label={label}>
-        <StreamIcon name="chevronLeft" size={20} />
-      </UpLink>
-    </Tip>
-  )
-}
-
-/** The head of a list under a section, on a computer: the way back, its name and its first filters on one line. */
-export function PlaceTitle({ up, name, children }: { up: Place; name: string; children?: ReactNode }) {
+/** The head of a list under a section, on a computer: its name and its first filters on one line. */
+export function PlaceTitle({ name, children }: { name: string; children?: ReactNode }) {
   return (
     <div className="wy-titled">
-      <BackButton up={up} />
       <h1>{name}</h1>
       <div className="wy-titled-filters">{children}</div>
     </div>
   )
 }
 
+/** "‹" of a phone: the page the reader came from, as they left it, or the page above where the visit began here. */
+export function PhoneBack({ up, className = "wy-arrow" }: { up: Place; className?: string }) {
+  const { text } = useStreamLocale()
+  const navigate = useNavigate()
+  const wayOut = useWayOut()
+  const label = text("Trở lại", "Back")
+  return (
+    <Tip label={label}>
+      <button
+        type="button"
+        className={className}
+        aria-label={label}
+        onClick={() => (wayOut() ?? (() => void navigate(up.to)))()}
+      >
+        <StreamIcon name="chevronLeft" size={22} />
+      </button>
+    </Tip>
+  )
+}
+
 /**
- * The line over the head on a phone: the one way back, "‹" and the page above, as the bar of a page of its own has.
- * `steps` lead to the pages beside this one.
+ * The line over the head on a phone: "‹" back to the page before, then the page above by its mark and name. `steps` lead
+ * to the pages beside this one.
  */
 export function PhoneWayBack({ up, steps }: { up: Place; steps?: ReactNode }) {
   const { text } = useStreamLocale()
   return (
     <nav className="wy" aria-label={text("Vị trí của trang", "Where this page is")}>
-      <Tip label={up.name}>
-        <UpLink className="wy-back" to={up.to}>
-          <StreamIcon name="chevronLeft" size={20} />
-          {up.mark && <span className="wy-back-mark">{up.mark}</span>}
-          <span>{up.short || up.name}</span>
-        </UpLink>
-      </Tip>
+      <span className="wy-lead">
+        <PhoneBack up={up} />
+        <Tip label={up.name}>
+          <UpLink className="wy-back" to={up.to}>
+            {up.mark && <span className="wy-back-mark">{up.mark}</span>}
+            <span>{up.short || up.name}</span>
+          </UpLink>
+        </Tip>
+      </span>
       {steps}
     </nav>
   )
@@ -159,13 +166,12 @@ export function usePassed(head: RefObject<HTMLElement | null>, reach?: number) {
 }
 
 /**
- * The head of a page once it has been scrolled away, on a wide layout: the way up, the page's own name, which goes back
- * to the top, its `tabs` and its `steps`. With tabs it stands under the head from the start and stays in reach; without
+ * The head of a page once it has been scrolled away, on a wide layout: the page's own name, which goes back to the
+ * top, its `tabs` and its `steps`. With tabs it stands under the head from the start and stays in reach; without
  * them it comes when the head goes.
  */
 export function PlaceBar({
   head,
-  up,
   name,
   whole,
   mark,
@@ -173,7 +179,6 @@ export function PlaceBar({
   steps,
 }: {
   head: RefObject<HTMLElement | null>
-  up: Place
   name: string
   /** The whole name, when `name` is a short form of it. */
   whole?: string
@@ -194,7 +199,6 @@ export function PlaceBar({
     >
       <div className="wy-bar-inner">
         <div className="wy-bar-place" inert={!passed}>
-          <BackButton up={up} />
           <Tip label={text("Về đầu trang", "Back to the top")}>
             <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
               {mark}

@@ -3,7 +3,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { OfficialName } from "./official-name"
 import { NameTag } from "./two-length-name"
 import { useBarName } from "./page-bar"
-import { PlaceBar, WayBack, type Place } from "./place-trail"
+import { PlaceBar } from "./place-trail"
 import { RegionMark } from "./region-mark"
 import { Stage, type StageLight } from "./stage"
 import { useStreamLocale } from "./stream-locale"
@@ -24,7 +24,6 @@ export type HeadFigure = { value: string; label: string; title?: boolean }
 export function PageHead({
   tint,
   lights,
-  up,
   coverUrl,
   mark,
   smallMark,
@@ -44,8 +43,6 @@ export function PageHead({
   /** The name the stage takes a hue from when no logo lights it. */
   tint: string
   lights: StageLight[]
-  /** The page above this one. */
-  up: Place
   coverUrl?: string | null
   mark: ReactNode
   /** The mark beside the name once the head is scrolled away. */
@@ -77,8 +74,6 @@ export function PageHead({
   const compact = usePageLayout() === "compact"
   const head = useRef<HTMLElement>(null)
   const barName = useBarName()
-  // On a computer the way back stands over the name and says what kind of page it is.
-  const repeats = !compact && typeof kicker === "string" && up.name.startsWith(kicker)
   return (
     <>
       <header ref={head} className="ph" data-place-head="" data-cover={coverUrl ? "" : undefined}>
@@ -91,10 +86,9 @@ export function PageHead({
             {mark}
           </span>
           <div className="ph-title">
-            {(!compact || kicker || live) && (
+            {(kicker || live) && (
               <p className="ph-kicker">
-                {!compact && <WayBack up={up} />}
-                {kicker && !repeats && <span>{kicker}</span>}
+                {kicker && <span>{kicker}</span>}
                 {live && <span className="tn-live">{text("Trực tiếp", "Live")}</span>}
               </p>
             )}
@@ -140,7 +134,7 @@ export function PageHead({
           </dl>
         )}
       </header>
-      {wide && <PlaceBar head={head} up={up} name={title} mark={smallMark} />}
+      {wide && <PlaceBar head={head} name={title} mark={smallMark} />}
     </>
   )
 }
