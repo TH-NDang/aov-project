@@ -1,5 +1,6 @@
 """The queue: one job at a time, in a process that is started when there is work and let go when there is none."""
 
+import ctypes
 import json
 import os
 import subprocess
@@ -13,7 +14,9 @@ from pathlib import Path
 
 from . import claude
 from .config import KEY, DubError, home
-from .store import Store, apply_news
+from .costs import spend
+from .store import Store, apply_news, voice_of
+from .voice import voice_key
 
 IDLE = 60
 """Seconds without work after which the process ends and gives its memory back."""
@@ -31,6 +34,7 @@ class Job:
     lines: list[str] = field(default_factory=list)
     engine: str = ""
     """The kind of voice; of a setup, the model that is fetched."""
+    speaker: str = ""
     again: bool = False
     files: list[str] = field(default_factory=list)
     onward: bool = False
@@ -55,7 +59,7 @@ class Job:
         shown = asdict(self)
         for hidden in ("extra", "since", "onward", "again"):
             shown.pop(hidden)
-        spent = time.monotonic() - self.since
+        spent = awake() - self.since
         running = self.state == "running" and self.done and self.total and spent > 3
         return {**shown, "left": round(spent / self.done * (self.total - self.done)) if running else None}
 
@@ -147,10 +151,13 @@ class Jobs:
                     self._let_go()
                     continue
                 job = self._running = self._waiting.popleft()
-                job.state, job.since = "running", time.monotonic()
+                job.state, job.since = "running", awake()
             code, detail = "", ""
             try:
-                self._run(job)
+                try:
+                    self._run(job)
+                finally:
+                    self._note_time(job)
             except DubError as error:
                 code, detail = error.code, error.detail
             except Exception as error:  # a job must never take the queue down with it
@@ -169,10 +176,19 @@ class Jobs:
         if claude.ready():
             for lang in project["targets"]:
                 self.add(Job("translate", job.project, lang, lines))
-                self.add(Job("speak", job.project, lang, lines, project["engine"]))
+                self.add(Job("speak", job.project, lang, lines, **voice_of(project, lang)))
+
+    def _note_time(self, job: Job) -> None:
+        """Writes down how long the step that ends here took. Fetching a model is no work on this video."""
+        if not job.project or job.stage in ("", "download"):
+            return
+        said = voice_key(job.engine, job.speaker, job.lang) if job.stage == "speak" else ""
+        seconds = awake() - job.since
+        self.store.change(job.project, lambda project: spend(project, job.stage, job.lang, said, seconds))
 
     def _run(self, job: Job) -> None:
-        task = {key: getattr(job, key) for key in ("kind", "lang", "lines", "engine", "again", "files")} | job.extra
+        told = ("kind", "lang", "lines", "engine", "speaker", "again", "files")
+        task = {key: getattr(job, key) for key in told} | job.extra
         if job.project:
             # The project as it is when its turn comes: a line changed while waiting is said as it now reads.
             task |= {"project": self.store.snapshot(job.project), "folder": str(self.store.folder(job.project))}
@@ -188,7 +204,8 @@ class Jobs:
             event = news.pop("event")
             if event == "progress":
                 if news["stage"] != job.stage:
-                    job.since = time.monotonic()
+                    self._note_time(job)
+                    job.since = awake()
                 job.stage, job.done, job.total, job.line = (
                     news["stage"],
                     news["done"],
@@ -228,6 +245,15 @@ class Jobs:
             self._process.kill()
             self._process.wait()
             self._process = None
+
+
+def awake() -> float:
+    """A clock in seconds that stands still while the machine sleeps, as it already does outside of Windows."""
+    if sys.platform != "win32":
+        return time.monotonic()
+    ticks = ctypes.c_ulonglong()
+    ctypes.windll.kernel32.QueryUnbiasedInterruptTime(ctypes.byref(ticks))
+    return ticks.value / 1e7
 
 
 def note_failure(job: Job, news: dict) -> None:

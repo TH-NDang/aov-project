@@ -1,6 +1,16 @@
 import { call, send } from "@/lib/api"
 import type { Edit } from "@/model/edits"
-import type { EngineId, Job, Lang, ProgramState, Project, ProjectSummary, SpeakerId, VoiceId } from "@/model/project"
+import type {
+  EngineId,
+  Job,
+  Lang,
+  ProgramState,
+  Project,
+  ProjectSummary,
+  SpeakerId,
+  VoiceChoice,
+  VoiceId,
+} from "@/model/project"
 
 export const dubKeys = {
   state: ["state"] as const,
@@ -29,7 +39,8 @@ export type Guess = { spoken: Lang | null; sure: boolean }
 export type JobAsk =
   | { kind: "prepare"; again?: boolean }
   | { kind: "translate"; lang: Lang; lines: string[] }
-  | { kind: "speak"; lang: Lang; lines: string[]; again?: boolean }
+  /** `voice`: said in another one than the voice in use, and kept beside it. */
+  | { kind: "speak"; lang: Lang; lines: string[]; again?: boolean; voice?: VoiceChoice }
   | { kind: "export"; lang: Lang; files: ("video" | "sound" | "subtitles")[] }
 
 export const dubApi = {

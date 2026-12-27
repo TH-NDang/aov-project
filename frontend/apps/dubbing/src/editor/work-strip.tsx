@@ -6,16 +6,27 @@ import { dubApi, dubKeys } from "@/api/dubbing-api"
 import { Panel } from "@/lib/panel"
 import { IconButton } from "@/lib/tip"
 import { isRough, leftToDo } from "@/model/line-state"
-import type { Job } from "@/model/project"
-import { jobFailure, stage, timeLeft } from "@/model/words"
+import { follows, speaks, type Job, type Money, type Spent, type VoiceChoice } from "@/model/project"
+import { leftToSay, voiceKey, voiceOf } from "@/model/voices"
+import { dong, jobFailure, lasting, stage, timeLeft } from "@/model/words"
 import { Translation } from "@/settings/settings-dialog"
+import { voiceName } from "@/settings/voices"
+import { addUp, stepRows } from "@/summary/summary"
+import { VideoSummary } from "@/summary/summary-dialog"
 import { useEditor } from "./use-editor"
 import "./work-strip.css"
 
+function spentWords(spent: Spent[], money: Money) {
+  const { seconds, usd } = addUp(stepRows(spent))
+  if (seconds < 1) return "Tổng kết"
+  return `Hết ${lasting(seconds)}${usd ? `, ${dong(usd, money)}` : ""}`
+}
+
 /** What the work is at, in words: the step, how much of it is done and how long it still takes. */
-export function progressWords(job: Job) {
+function progressWords(job: Job) {
   const counted = job.stage === "speak" && job.total > 0
-  const words = counted ? `${stage(job)}, câu ${Math.min(job.done + 1, job.total)}/${job.total}` : stage(job)
+  const step = counted ? `${stage(job)} ${voiceName(voiceKey(job, job.lang))}` : stage(job)
+  const words = counted ? `${step}, câu ${Math.min(job.done + 1, job.total)}/${job.total}` : step
   const share =
     !counted && job.state === "running" && job.total > 0 ? ` ${Math.round((100 * job.done) / job.total)}%` : ""
   return words + share + (job.left ? `, ${timeLeft(job.left)}` : "")
@@ -35,15 +46,21 @@ function UnsureLines() {
 }
 
 export function WorkStrip() {
-  const { project, lang, jobs, settled, ask, stop } = useEditor()
+  const { project, lang, jobs, settled, ask, stop, setAddingVoice } = useEditor()
   const [signIn, setSignIn] = useState(false)
+  const [summary, setSummary] = useState(false)
   const { data: program } = useQuery({ queryKey: dubKeys.state, queryFn: dubApi.state })
   const working = jobs.filter((job) => job.state !== "failed" && job.kind !== "export")
   const running = working.find((job) => job.state === "running") ?? working[0]
   const failed = jobs.find((job) => job.state === "failed" && job.kind !== "export")
 
   const left = leftToDo(project, lang, jobs)
+  const { engine } = voiceOf(project, lang)
   function dub() {
+    if (!speaks(program, engine, lang) || (follows(engine) && !project.consent)) {
+      setAddingVoice(true)
+      return
+    }
     if (left.translate.length > 0 && !program?.translate.ready) {
       setSignIn(true)
       return
@@ -60,7 +77,14 @@ export function WorkStrip() {
     })
   }
   function retry(job: Job) {
+    const voice = { engine: job.engine, speaker: job.speaker } as VoiceChoice
     if (job.kind === "prepare") ask({ kind: "prepare" })
+    else if (
+      job.kind === "speak" &&
+      job.lang &&
+      voiceKey(voice, job.lang) !== voiceKey(voiceOf(project, job.lang), job.lang)
+    )
+      ask({ kind: "speak", lang: job.lang, lines: leftToSay(project, job.lang, voice), voice })
     else dub()
   }
 
@@ -126,12 +150,18 @@ export function WorkStrip() {
         {left.speak.length > 0 ? `Còn ${left.speak.length} câu` : `Đủ giọng cả ${project.lines.length} câu`}
         <UnsureLines />
       </span>
+      {left.speak.length === 0 && program && (
+        <Button variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => setSummary(true)}>
+          {spentWords(project.spent, program.money)}
+        </Button>
+      )}
       {left.speak.length > 0 && (
         <Button size="sm" onClick={dub}>
           {left.translate.length > 0 ? "Dịch và tạo giọng" : "Tạo giọng"}
         </Button>
       )}
       {signInFirst}
+      {summary && <VideoSummary project={project} onClose={() => setSummary(false)} />}
     </div>
   )
 }

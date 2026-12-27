@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { ChevronLeft, MoreVertical, Play, RefreshCw } from "lucide-react"
+import { ChevronDown, ChevronLeft, MoreVertical, Play, Plus, RefreshCw } from "lucide-react"
 import { useNavigate } from "react-router"
 import { Button } from "@aov/ui/components/button"
 import {
@@ -14,7 +14,10 @@ import {
 import { changeDub, writeLine } from "@/model/edits"
 import { dubOf, LANG_NAMES, LANG_TAGS, type Line } from "@/model/project"
 import { clock } from "@/model/words"
+import { voiceKey, voiceOf } from "@/model/voices"
 import { SettingsDialog } from "@/settings/settings-dialog"
+import { voiceName } from "@/settings/voices"
+import { VideoSummary } from "@/summary/summary-dialog"
 import { ExportDialog } from "./export-dialog"
 import { LanguageTabs } from "./language-tabs"
 import { LineDetails } from "./line-details"
@@ -26,8 +29,8 @@ import { Stage } from "./stage"
 import { Timeline } from "./timeline"
 import { UnsureNote, UnsureWords } from "./unsure-words"
 import { useEditor } from "./use-editor"
-import { VideoVoice } from "./video-voice"
 import { VideoWords } from "./video-words"
+import { useOnlyVoice, useVoicesToMake, VoiceList } from "./voice-list"
 import { WorkStrip } from "./work-strip"
 import "./phone-editor.css"
 
@@ -46,6 +49,7 @@ export function PhoneEditor() {
         {project.lines.length > 0 && <Timeline compact />}
         <div className="dub-phone-langs">
           <LanguageTabs />
+          {project.lines.length > 0 && <PhoneVoices />}
         </div>
       </div>
       {project.lines.length > 0 ? <PhoneLines onWrite={() => setWriting(true)} /> : <FirstSteps />}
@@ -59,10 +63,37 @@ export function PhoneEditor() {
   )
 }
 
+/** The voice that is heard, and behind it all there are. */
+function PhoneVoices() {
+  const { project, lang, addingVoice, setAddingVoice } = useEditor()
+  const canAdd = useVoicesToMake().length > 0
+  const only = useOnlyVoice()
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" className="dub-phone-voice" onClick={() => setOpen(true)}>
+        <span className="truncate">{voiceName(voiceKey(voiceOf(project, lang), lang))}</span>
+        <ChevronDown className="size-4 shrink-0" />
+      </button>
+      <PublicDrawer open={open && !addingVoice} onOpenChange={setOpen}>
+        <PublicDrawerContent title="Các bản giọng" aria-describedby={undefined}>
+          <VoiceList />
+          {only && <p className="mt-2 text-sm text-muted-foreground">{only}.</p>}
+          {canAdd && (
+            <Button variant="outline" className="mt-3 w-full" onClick={() => setAddingVoice(true)}>
+              <Plus /> Thêm giọng
+            </Button>
+          )}
+        </PublicDrawerContent>
+      </PublicDrawer>
+    </>
+  )
+}
+
 function PhoneBar() {
   const { project, undo, redo } = useEditor()
   const navigate = useNavigate()
-  const [open, setOpen] = useState<"settings" | "export" | null>(null)
+  const [open, setOpen] = useState<"settings" | "summary" | "export" | null>(null)
   const close = () => setOpen(null)
   return (
     <header className="dub-phone-bar">
@@ -84,6 +115,7 @@ function PhoneBar() {
             Làm lại
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => setOpen("summary")}>Tổng kết</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setOpen("settings")}>Cài đặt</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -91,9 +123,9 @@ function PhoneBar() {
         Xuất
       </Button>
       <SettingsDialog open={open === "settings"} onClose={close}>
-        <VideoVoice />
         <VideoWords onAsked={close} />
       </SettingsDialog>
+      {open === "summary" && <VideoSummary project={project} onClose={close} />}
       <ExportDialog open={open === "export"} onClose={close} />
     </header>
   )
@@ -172,7 +204,7 @@ function PhoneLine({ line }: { line: Line }) {
       <LineDetails />
       <div className="flex items-center gap-2 border-t px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
         <Button className="flex-1" disabled={busy || !canSpeak(line.id)} onClick={() => speak(line.id)}>
-          <RefreshCw /> {busy ? "Đang tạo" : hasVoice(line.id) ? "Tạo giọng khác" : "Tạo giọng"}
+          <RefreshCw /> {busy ? "Đang tạo" : hasVoice(line.id) ? "Đọc lại câu này" : "Tạo giọng"}
         </Button>
         <Button
           variant="outline"

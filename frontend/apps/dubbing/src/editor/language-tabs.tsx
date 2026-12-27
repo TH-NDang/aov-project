@@ -11,8 +11,8 @@ import {
 import { Button } from "@aov/ui/components/button"
 import { dubApi, dubKeys } from "@/api/dubbing-api"
 import { voicedCount } from "@/model/line-state"
-import { changeProject } from "@/model/edits"
-import { LANG_NAMES, LANGS, shortName, speaks } from "@/model/project"
+import { changeProject, changeVoice } from "@/model/edits"
+import { ENGINES, follows, LANG_NAMES, LANGS, shortName, speaks, type EngineId, type Lang } from "@/model/project"
 import { useEditor } from "./use-editor"
 
 /** The languages of the video. One that is not all said yet tells how far it is. */
@@ -21,6 +21,17 @@ export function LanguageTabs() {
   const { data: program } = useQuery({ queryKey: dubKeys.state, queryFn: dubApi.state })
   const compact = usePageLayout() === "compact"
   const others = LANGS.filter((one) => one !== project.spoken && !project.targets.includes(one))
+
+  function add(one: Lang) {
+    const targets = changeProject(project, { targets: [...project.targets, one] })
+    // The voice of the video may not speak it. Another one that may be used without asking does then.
+    const may = (id: EngineId) => speaks(program, id, one) && (!follows(id) || Boolean(project.consent))
+    const other = may(project.engine) ? undefined : ENGINES.find(may)
+    const voice = other && changeVoice(project, one, { engine: other, speaker: project.speaker })
+    change({ forth: [...targets.forth, ...(voice?.forth ?? [])], back: targets.back })
+    setLang(one)
+  }
+
   return (
     <nav className="dub-langs" role="tablist" aria-label="Tiếng lồng">
       {project.targets.map((one) => {
@@ -53,11 +64,8 @@ export function LanguageTabs() {
             {others.map((one) => (
               <DropdownMenuItem
                 key={one}
-                disabled={!speaks(program, project.engine, one)}
-                onSelect={() => {
-                  change(changeProject(project, { targets: [...project.targets, one] }))
-                  setLang(one)
-                }}
+                disabled={!ENGINES.some((id) => speaks(program, id, one))}
+                onSelect={() => add(one)}
               >
                 {LANG_NAMES[one]}
               </DropdownMenuItem>

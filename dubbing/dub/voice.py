@@ -46,6 +46,15 @@ def voice_for(engine: str, language: str) -> str:
     raise DubError("NO_VOICE", f"{engine} does not speak {language}")
 
 
+def voice_key(engine: str, speaker: str, language: str) -> str:
+    """What tells one voice of a video from another. Only Vietnamese has several ready ones."""
+    return f"{engine}:{speaker}" if engine == "light" and language == "vi" else engine
+
+
+def key_of_take(take: dict, language: str) -> str:
+    return voice_key(take["engine"], take.get("speaker", ""), language)
+
+
 SPEAKERS = ("hai-dang", "truc-ly", "quang-son", "ngoc-tran", "minh-triet", "thuy-dung")
 """The ready voices of Vietnamese, a man and a woman each from the north, the middle and the south. They come with the
 model; `speakers.npz` keeps these few of them."""

@@ -11,7 +11,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 from .config import DubError, projects_dir
-from .voice import FOLLOWS, SPEAKERS
+from .costs import spend, total
+from .voice import FOLLOWS, SPEAKERS, key_of_take, voice_for, voice_key
 
 ID = re.compile(r"[0-9a-f]{12}")
 A_DAY = 86_400
@@ -36,10 +37,13 @@ class Store:
                 path = self.folder(project) / "project.json"
                 if not path.exists():
                     raise DubError("NOT_FOUND", "no such project")
-                # Videos from before other languages could be spoken in them say nothing about it.
+                # What a video from before some part of the program was there says nothing about.
                 self._open[project] = {
                     "spoken": "vi",
                     "speaker": SPEAKERS[0],
+                    "voices": {},
+                    "spent": [],
+                    "unrecorded": True,
                     **json.loads(path.read_text(encoding="utf-8")),
                 }
             return self._open[project]
@@ -106,11 +110,14 @@ class Store:
             "spoken": spoken,
             "engine": engine,
             "speaker": speaker,
+            "voices": {},
             "consent": now if consent else None,
             "targets": targets,
             "lines": [],
             "dubs": {},
             "exports": {},
+            "spent": [],
+            "unrecorded": False,
         }
         with self._lock:
             folder = self.folder(project["id"])
@@ -182,7 +189,48 @@ def summary(project: dict) -> dict:
         "lines": len(project["lines"]),
         "said": said,
         "poster": bool(project["play"]),
+        "spent": total(project),
     }
+
+
+def voice_of(project: dict, lang: str) -> dict:
+    """The voice a language of the video is said in: `engine` and `speaker`."""
+    return project["voices"].get(lang) or {"engine": project["engine"], "speaker": project["speaker"]}
+
+
+def key_of(project: dict, lang: str) -> str:
+    return voice_key(**voice_of(project, lang), language=lang)
+
+
+def take_in(dub: dict, key: str, lang: str) -> dict | None:
+    """The take of a line in one voice: the one that was picked there, or the one that fits best."""
+    takes = dub.get("takes", [])
+    if picked := next((take for take in takes if take["id"] == dub.get("picks", {}).get(key)), None):
+        return picked
+    own = [take for take in takes if key_of_take(take, lang) == key]
+    current = [take for take in own if take["text"] in (dub.get("text"), dub.get("other"))]
+    return min(current or own, key=lambda take: take["duration"], default=None)
+
+
+def use_take(dub: dict, take: dict) -> None:
+    dub["take"] = take["id"]
+    if take["text"] == dub.get("other"):  # it says the shorter of the two texts
+        dub["text"], dub["other"] = dub["other"], dub["text"]
+
+
+def change_voice(project: dict, lang: str, engine: str, speaker: str) -> None:
+    """Every line of a language in another voice, as far as it was said in that. What was picked in the voice before is
+    remembered, so that going back brings back the same."""
+    before, after = key_of(project, lang), voice_key(engine, speaker, lang)
+    project["voices"][lang] = {"engine": engine, "speaker": speaker}
+    for dub in project["dubs"].get(lang, {}).values():
+        now = next((take for take in dub.get("takes", []) if take["id"] == dub.get("take")), None)
+        if now and key_of_take(now, lang) == before:
+            dub.setdefault("picks", {}).setdefault(before, now["id"])
+        if take := take_in(dub, after, lang):
+            use_take(dub, take)
+    if made := project["exports"].get(lang):
+        made.setdefault("voice", before)
 
 
 def tidy_lines(lines: list[dict], total: float) -> list[dict]:
@@ -225,13 +273,22 @@ def apply_news(project: dict, news: dict) -> None:
         case "take":
             dub = project["dubs"].setdefault(news["lang"], {}).setdefault(news["line"], {})
             dub.setdefault("takes", []).append(news["take"])
+            made_in = key_of_take(news["take"], news["lang"])
             if news["pick"]:
-                dub["take"] = news["take"]["id"]
-                if news["take"]["text"] == dub.get("other"):  # the shorter text was the one that fits
-                    dub["text"], dub["other"] = dub["other"], dub["text"]
-                outdate(project, news["lang"])
+                dub.setdefault("picks", {})[made_in] = news["take"]["id"]
+                # Another voice is made beside the one in use, which stays until the person changes it.
+                if made_in == key_of(project, news["lang"]):
+                    use_take(dub, news["take"])
+                    outdate(project, news["lang"])
         case "exported":
-            project["exports"][news["lang"]] = {"at": time.time(), "old": False, "files": news["files"]}
+            project["exports"][news["lang"]] = {
+                "at": time.time(),
+                "old": False,
+                "voice": news["voice"],
+                "files": news["files"],
+            }
+        case "asked":
+            spend(project, news["stage"], news["lang"], uses=news["uses"])
 
 
 def apply_edit(project: dict, edit: dict) -> None:
@@ -246,6 +303,9 @@ def apply_edit(project: dict, edit: dict) -> None:
             if given.get("take") and edit["take"] not in {take["id"] for take in dub.get("takes", [])}:
                 raise DubError("BAD_EDIT", "no such take")
             dub.update({key: given[key] for key in ("text", "other", "mood", "take") if key in given})
+            if "take" in given:
+                # A take of another voice that was picked by hand belongs to this one from now on.
+                dub.setdefault("picks", {})[key_of(project, edit["lang"])] = given.get("picked", given["take"])
             if "text" in given:
                 # Whoever writes the translation has seen what it translates.
                 dub["of"] = next((line["text"] for line in project["lines"] if line["id"] == edit["line"]), "")
@@ -253,14 +313,22 @@ def apply_edit(project: dict, edit: dict) -> None:
         case "project":
             if given.get("consent") and not project["consent"]:
                 project["consent"] = time.time()
-            if given.get("engine") in FOLLOWS and not project["consent"]:
-                raise DubError("NO_CONSENT", "the person who speaks has to agree to a voice that follows theirs")
-            whole = ("name", "bed", "spoken", "targets", "engine", "speaker")
+            whole = ("name", "bed", "spoken", "targets")
             project.update({key: given[key] for key in whole if key in given})
             if project["spoken"] in project["targets"]:
                 raise DubError("BAD_EDIT", "a video is not dubbed into its own language")
             if "bed" in given:
                 outdate(project)
+
+        case "voice":
+            allow_voice(project, edit["engine"], edit["lang"])
+            change_voice(project, edit["lang"], edit["engine"], edit["speaker"])
+
+
+def allow_voice(project: dict, engine: str, lang: str) -> None:
+    voice_for(engine, lang)
+    if engine in FOLLOWS and not project["consent"]:
+        raise DubError("NO_CONSENT", "the person who speaks has to agree to a voice that follows theirs")
 
 
 def outdate(project: dict, lang: str = "") -> None:

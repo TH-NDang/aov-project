@@ -1,4 +1,13 @@
-import { LANGS, shortName, speaks, type EngineId, type Lang, type ProgramState, type VoiceId } from "@/model/project"
+import {
+  LANGS,
+  shortName,
+  SPEAKERS,
+  speaks,
+  type EngineId,
+  type Lang,
+  type ProgramState,
+  type VoiceId,
+} from "@/model/project"
 
 export const ENGINE_NAMES: Record<EngineId, [name: string, what: string]> = {
   clone: ["Giống người nói", "Theo giọng và cảm xúc của từng câu gốc."],
@@ -6,7 +15,11 @@ export const ENGINE_NAMES: Record<EngineId, [name: string, what: string]> = {
   light: ["Giọng có sẵn", "Giọng đọc chung."],
 }
 
-export const ENGINES = Object.keys(ENGINE_NAMES) as EngineId[]
+/** A voice by its key, as in `voiceKey`: a ready one of Vietnamese has a name of its own. */
+export function voiceName(key: string) {
+  const [engine, speaker] = key.split(":")
+  return SPEAKERS.find(([id]) => id === speaker)?.[1] ?? ENGINE_NAMES[engine as EngineId]?.[0] ?? key
+}
 
 export const VOICE_NAMES: Record<VoiceId, [name: string, what: string]> = {
   vieneu: ["Giọng tiếng Việt", "Giống người nói hoặc sáu giọng có sẵn, chạy nhanh."],

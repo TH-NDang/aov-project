@@ -1,11 +1,12 @@
 import { useRef, useState, type CSSProperties } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Settings2 } from "lucide-react"
+import { ReceiptText, Settings2 } from "lucide-react"
 import { useNavigate } from "react-router"
 import { Button } from "@aov/ui/components/button"
 import { dubApi, dubKeys } from "@/api/dubbing-api"
 import { IconButton } from "@/lib/tip"
 import { SettingsDialog } from "@/settings/settings-dialog"
+import { AllSummary } from "@/summary/summary-dialog"
 import { NewVideoDialog } from "./new-video-dialog"
 import { VideoCard } from "./video-card"
 import "./home-page.css"
@@ -17,6 +18,7 @@ export function HomePage() {
   const navigate = useNavigate()
   const [file, setFile] = useState<File | null>(null)
   const [settings, setSettings] = useState(false)
+  const [summary, setSummary] = useState(false)
   const { data: state } = useQuery({ queryKey: dubKeys.state, queryFn: dubApi.state })
   const { data: projects } = useQuery({
     queryKey: dubKeys.projects,
@@ -50,7 +52,12 @@ export function HomePage() {
           />
           {projects && projects.length > 0 && (
             <section className="grid gap-4">
-              <h2 className="type-section-title">Video của bạn</h2>
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="type-section-title">Video của bạn</h2>
+                <Button variant="ghost" size="sm" className="-mr-2" onClick={() => setSummary(true)}>
+                  <ReceiptText /> Tổng kết
+                </Button>
+              </div>
               <ul className="dub-videos">
                 {projects.map((project) => (
                   <VideoCard key={project.id} project={project} />
@@ -61,6 +68,7 @@ export function HomePage() {
         </main>
       </div>
       {file && <NewVideoDialog file={file} onClose={() => setFile(null)} />}
+      {summary && projects && <AllSummary projects={projects} onClose={() => setSummary(false)} />}
       <SettingsDialog open={settings} onClose={() => setSettings(false)} />
     </div>
   )

@@ -99,6 +99,7 @@ def spoken_in(video: Path) -> str:
 
 
 def dub_file(video: Path, spoken: str, languages: list[str], engine: str, speaker: str) -> None:
+    from .costs import total
     from .jobs import Job, Jobs
     from .store import Store
 
@@ -123,12 +124,15 @@ def dub_file(video: Path, spoken: str, languages: list[str], engine: str, speake
         every = [line["id"] for line in store.get(project)["lines"]]
         for lang in languages:
             do(Job("translate", project, lang, every))
-            do(Job("speak", project, lang, every, engine))
+            do(Job("speak", project, lang, every, engine, speaker))
             do(Job("export", project, lang, files=["video", "sound", "subtitles"]))
             for made in store.get(project)["exports"][lang]["files"]:
                 target = video.with_name(f"{video.stem}.{made['name']}")
                 shutil.copyfile(folder / "exports" / made["name"], target)
                 print(f"\r{target}".ljust(40), flush=True)
+        spent = total(store.get(project))
+        price = "price unknown" if spent["usd"] is None else f"about ${spent['usd']:.2f}"
+        print(f"{spent['seconds'] / 60:.1f} minutes of work, {spent['tokens']:,} Claude tokens, {price}", flush=True)
     finally:
         jobs.close()
 

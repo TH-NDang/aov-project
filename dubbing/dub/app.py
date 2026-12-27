@@ -15,10 +15,10 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from . import claude, media, models, names, sample, tongue, voice, work
+from . import claude, costs, media, models, names, sample, tongue, voice, work
 from .config import DubError, keep_key, password, translate_model
 from .jobs import SOON, Job, Jobs
-from .store import Store, apply_edit
+from .store import Store, allow_voice, apply_edit, voice_of
 
 WEB = Path(__file__).parent / "web"
 VIDEO_ENDINGS = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v", ".ts", ".flv"}
@@ -65,6 +65,8 @@ class DubEdit(BaseModel):
     other: str | None = Field(None, max_length=2000)
     mood: Mood | None = None
     take: str | None = Field(None, pattern=r"^([0-9a-f]{12})?$")
+    picked: str | None = Field(None, pattern=r"^([0-9a-f]{12})?$")
+    """What the voice in use remembers as its take, where that is not `take`: a change taken back."""
 
 
 class ProjectEdit(BaseModel):
@@ -73,13 +75,25 @@ class ProjectEdit(BaseModel):
     bed: float | None = Field(None, ge=0, le=2)
     spoken: Language | None = None
     targets: list[Language] | None = Field(None, min_length=1)
-    engine: EngineName | None = None
-    speaker: SpeakerName | None = None
     consent: Literal[True] | None = None
 
 
+class VoiceEdit(BaseModel):
+    """The voice of one language, for every line that was said in it."""
+
+    kind: Literal["voice"]
+    lang: Language
+    engine: EngineName
+    speaker: SpeakerName
+
+
 class Edits(BaseModel):
-    edits: list[Annotated[LinesEdit | DubEdit | ProjectEdit, Field(discriminator="kind")]]
+    edits: list[Annotated[LinesEdit | DubEdit | ProjectEdit | VoiceEdit, Field(discriminator="kind")]]
+
+
+class VoiceChoice(BaseModel):
+    engine: EngineName
+    speaker: SpeakerName
 
 
 class JobAsk(BaseModel):
@@ -87,6 +101,8 @@ class JobAsk(BaseModel):
     lang: Language | None = None
     lines: list[LineId] | None = None
     again: bool = False
+    voice: VoiceChoice | None = None
+    """What to say it in, when that is not the voice in use: another one is made beside it."""
     files: list[Literal["video", "sound", "subtitles"]] = ["video", "sound", "subtitles"]
 
 
@@ -186,6 +202,7 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
             "voices": [shown(name) for name in voice.VOICES],
             "translate": {"ready": claude.ready(), "model": translate_model(), "here": local_only},
             "tongue": {"download": left(models.parts_of(models.TONGUE))},
+            "money": costs.money(),
             "sample": sample.there(),
             "jobs": jobs().shown(""),
         }
@@ -308,7 +325,11 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
         if ask.kind == "translate" and not claude.ready():
             raise DubError("NO_KEY", "not signed in to the Claude API")
         lines = ask.lines if ask.lines is not None else [line["id"] for line in current["lines"]]
-        job = Job(ask.kind, project, ask.lang or "", lines, current["engine"], ask.again, ask.files)
+        job = Job(ask.kind, project, ask.lang or "", lines, again=ask.again, files=ask.files)
+        if ask.kind == "speak":
+            said_in = ask.voice.model_dump() if ask.voice else voice_of(current, job.lang)
+            job.engine, job.speaker = said_in["engine"], said_in["speaker"]
+            allow_voice(current, job.engine, job.lang)
         job.onward = ask.kind == "prepare"
         return jobs().add(job).news()
 

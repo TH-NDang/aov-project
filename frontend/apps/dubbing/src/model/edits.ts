@@ -2,26 +2,35 @@
 import {
   dubOf,
   LANGS,
+  takeOf,
   type Dub,
-  type EngineId,
   type Lang,
   type Line,
   type Mood,
   type Project,
-  type SpeakerId,
+  type VoiceChoice,
 } from "./project"
+import { takeIn, voiceKey, voiceOf } from "./voices"
 
 export type Edit =
   | { kind: "lines"; lines: Line[] }
-  | { kind: "dub"; lang: Lang; line: string; text?: string; other?: string; mood?: Mood; take?: string }
+  | {
+      kind: "dub"
+      lang: Lang
+      line: string
+      text?: string
+      other?: string
+      mood?: Mood
+      take?: string
+      picked?: string
+    }
+  | ({ kind: "voice"; lang: Lang } & VoiceChoice)
   | {
       kind: "project"
       name?: string
       bed?: number
       spoken?: Lang
       targets?: Lang[]
-      engine?: EngineId
-      speaker?: SpeakerId
       consent?: true
     }
 
@@ -31,12 +40,36 @@ export type Step = { forth: Edit[]; back: Edit[]; key?: string }
 /** The project as it will be, shown at once while the program writes it down. */
 export function applyEdit(project: Project, edit: Edit): Project {
   if (edit.kind === "lines") return { ...project, lines: edit.lines }
+  if (edit.kind === "voice") return inVoice(project, edit.lang, { engine: edit.engine, speaker: edit.speaker })
   const { kind, ...change } = edit
   if (kind === "project") return { ...project, ...(change as Partial<Project>) }
-  const { lang, line, ...words } = change as Omit<Extract<Edit, { kind: "dub" }>, "kind">
+  const { lang, line, picked, ...words } = change as Omit<Extract<Edit, { kind: "dub" }>, "kind">
   const dub: Dub = { ...dubOf(project, lang, line), ...words }
+  if (words.take !== undefined) {
+    dub.picks = { ...dub.picks, [voiceKey(voiceOf(project, lang), lang)]: picked ?? words.take }
+  }
   if (words.text !== undefined) dub.of = project.lines.find((one) => one.id === line)?.text ?? ""
   return { ...project, dubs: { ...project.dubs, [lang]: { ...project.dubs[lang], [line]: dub } } }
+}
+
+/** Every line of a language in another voice, as far as it was said in that. */
+function inVoice(project: Project, lang: Lang, voice: VoiceChoice): Project {
+  const [before, after] = [voiceKey(voiceOf(project, lang), lang), voiceKey(voice, lang)]
+  const dubs = Object.entries(project.dubs[lang] ?? {}).map(([line, dub]): [string, Dub] => {
+    const now = takeOf(dub)
+    const picks = now && voiceKey(now, lang) === before ? { [before]: now.id, ...dub.picks } : dub.picks
+    const take = takeIn(dub, after, lang)
+    if (!take) return [line, { ...dub, picks }]
+    const [text, other] = take.text === dub.other ? [dub.other, dub.text] : [dub.text, dub.other]
+    return [line, { ...dub, picks, take: take.id, text, other }]
+  })
+  const made = project.exports[lang]
+  return {
+    ...project,
+    voices: { ...project.voices, [lang]: voice },
+    dubs: { ...project.dubs, [lang]: Object.fromEntries(dubs) },
+    exports: made ? { ...project.exports, [lang]: { voice: before, ...made } } : project.exports,
+  }
 }
 
 export const applyEdits = (project: Project, edits: Edit[]) => edits.reduce(applyEdit, project)
@@ -74,7 +107,11 @@ export function changeDub(project: Project, lang: Lang, line: string, change: Pa
   if (text !== undefined) [forth.text, back.text] = [text, before.text ?? ""]
   if (other !== undefined) [forth.other, back.other] = [other, before.other ?? ""]
   if (mood !== undefined) [forth.mood, back.mood] = [mood, before.mood ?? "clear"]
-  if (take !== undefined) [forth.take, back.take] = [take, before.take ?? ""]
+  if (take !== undefined) {
+    const picked = before.picks?.[voiceKey(voiceOf(project, lang), lang)]
+    Object.assign(forth, { take })
+    Object.assign(back, { take: before.take ?? "", picked: picked ?? "" })
+  }
   return { forth: [forth], back: [back] }
 }
 
@@ -85,6 +122,13 @@ export function changeProject(
 ) {
   const before = Object.fromEntries(Object.keys(change).map((name) => [name, project[name as keyof typeof change]]))
   return { forth: [{ kind: "project", ...change }], back: [{ kind: "project", ...before }], key } as Step
+}
+
+export function changeVoice(project: Project, lang: Lang, voice: VoiceChoice): Step {
+  return {
+    forth: [{ kind: "voice", lang, ...voice }],
+    back: [{ kind: "voice", lang, ...voiceOf(project, lang) }],
+  }
 }
 
 const SHORTEST = 0.3

@@ -1,5 +1,5 @@
 // The words the screen uses for codes, times and sizes.
-import type { Job } from "./project"
+import type { Job, Money } from "./project"
 
 const FAILURES: Record<string, string> = {
   NO_FFMPEG: "Máy chưa có FFmpeg. Cài FFmpeg rồi chạy lại.",
@@ -9,9 +9,9 @@ const FAILURES: Record<string, string> = {
   NO_KEY: "Chưa có khóa Claude nên chưa dịch được.",
   WRONG_KEY: "Khóa này không dùng được. Kiểm tra lại khóa.",
   NO_CONSENT: "Cần chủ giọng đồng ý trước khi làm giọng giống họ.",
-  NO_VOICE: "Giọng này chưa nói được tiếng đó. Đổi giọng trong Cài đặt.",
+  NO_VOICE: "Giọng này chưa nói được tiếng đó. Chọn giọng khác cho video.",
   NOTHING_SAID: "Chưa câu nào có giọng.",
-  BLOCKED: "Windows chặn giọng này. Đổi sang giọng khác trong Cài đặt.",
+  BLOCKED: "Windows chặn giọng này. Chọn giọng khác cho video.",
   NO_MEMORY: "Máy hết bộ nhớ. Đóng bớt chương trình rồi thử lại.",
   DOWNLOAD_FAILED: "Tải bị đứt. Thử lại để tải tiếp phần còn thiếu.",
   FFMPEG_FAILED: "FFmpeg không xử lý được tệp này.",
@@ -40,7 +40,7 @@ const STAGES: Record<string, string> = {
 /** A failure nobody named is told as it came, with the step it came from, so it can be passed on. */
 export function jobFailure({ code, stage, detail }: Pick<Job, "code" | "stage" | "detail">) {
   if (code === "NO_MEMORY" && stage === "speak")
-    return "Máy hết bộ nhớ. Đóng bớt chương trình hoặc đổi giọng trong Cài đặt."
+    return "Máy hết bộ nhớ. Đóng bớt chương trình hoặc chọn giọng khác cho video."
   const step = STAGES[stage]?.replace("Đang ", "")
   return FAILURES[code] || !step || !detail ? failure(code) : `Lỗi khi ${step}: ${detail}`
 }
@@ -73,6 +73,33 @@ export function timeLeft(seconds: number) {
   if (seconds < 60) return `còn ${Math.max(5, Math.ceil(seconds / 5) * 5)} giây`
   return `còn ${Math.ceil(seconds / 60)} phút`
 }
+
+/** A length of time in its two largest units. */
+export function lasting(seconds: number) {
+  const whole = Math.round(seconds)
+  const [hours, minutes, rest] = [Math.floor(whole / 3600), Math.floor(whole / 60) % 60, whole % 60]
+  if (hours > 0) return `${hours} giờ${minutes ? ` ${minutes} phút` : ""}`
+  if (minutes > 0) return `${minutes} phút${rest ? ` ${rest} giây` : ""}`
+  return `${rest} giây`
+}
+
+export const count = (value: number) => value.toLocaleString("vi")
+
+/** Dollars in Vietnamese money, no finer than an estimate is. */
+export function dong(usd: number, { dong: rate }: Pick<Money, "dong">) {
+  const value = usd * rate
+  if (value > 0 && value < 100) return "dưới 100 đ"
+  const step = value < 10_000 ? 100 : 1000
+  return `${count(Math.round(value / step) * step)} đ`
+}
+
+export function dollars(usd: number) {
+  if (usd > 0 && usd < 0.01) return "dưới 0,01 US$"
+  return `${usd.toLocaleString("vi", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} US$`
+}
+
+/** `2026-12-27` as `27/12/2026`. */
+export const day = (date: string) => date.split("-").reverse().map(Number).join("/")
 
 export function size(bytes: number) {
   const [value, unit] = bytes >= 1e9 ? [bytes / 1e9, "GB"] : bytes >= 1e5 ? [bytes / 1e6, "MB"] : [bytes / 1e3, "KB"]

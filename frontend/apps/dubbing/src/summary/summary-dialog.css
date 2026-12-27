@@ -1,0 +1,59 @@
+.dub-summary-whole {
+  font-size: 17px;
+  line-height: 26px;
+  text-wrap: pretty;
+}
+
+.dub-summary-whole > b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dub-summary {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dub-summary :is(th, td) {
+  height: 36px;
+  padding: 6px 0 6px 12px;
+  font-weight: 400;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.dub-summary th:first-child {
+  width: 100%;
+  padding-inline-start: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+  white-space: normal;
+}
+
+.dub-summary > thead th {
+  color: var(--aov-muted);
+  font-size: 13px;
+}
+
+.dub-summary :is(tbody, tfoot) tr {
+  border-block-start: 1px solid var(--aov-line);
+}
+
+.dub-summary > tfoot :is(th, td) {
+  font-weight: 600;
+}
+
+.dub-summary-notes {
+  display: grid;
+  gap: 6px;
+  color: var(--aov-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.dub-summary-notes a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

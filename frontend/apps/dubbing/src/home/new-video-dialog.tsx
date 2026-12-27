@@ -18,11 +18,12 @@ import {
   type EngineId,
   type Lang,
   type SpeakerId,
+  ENGINES,
 } from "@/model/project"
 import { size } from "@/model/words"
 import { Consent } from "@/settings/consent"
 import { SpeakerPick } from "@/settings/speaker-pick"
-import { ENGINE_NAMES, ENGINES, onlyFor, saidBy } from "@/settings/voices"
+import { ENGINE_NAMES, onlyFor, saidBy } from "@/settings/voices"
 import "@/settings/pick.css"
 import "./new-video-dialog.css"
 

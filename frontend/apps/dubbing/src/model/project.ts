@@ -21,7 +21,25 @@ export type Take = {
 }
 
 /** A line in one language. `other` is its shorter or longer wording, `of` the words it was translated from. */
-export type Dub = { text?: string; other?: string; mood?: Mood; of?: string; take?: string; takes?: Take[] }
+export type Dub = {
+  text?: string
+  other?: string
+  mood?: Mood
+  of?: string
+  take?: string
+  takes?: Take[]
+  /** The take each voice was left with, so that going back to it brings back the same. */
+  picks?: Record<string, string>
+}
+
+/** The voice of one language. The speaker counts only where there are several ready ones. */
+export type VoiceChoice = { engine: EngineId; speaker: SpeakerId }
+
+/** What one model of Claude was asked and answered, in tokens. Its price is null where it is not known. */
+export type ClaudeUse = { model: string; asked: number; answered: number; usd: number | null }
+
+/** What one step has taken so far. The voice is there for the step that speaks. */
+export type Spent = { stage: string; lang: Lang | ""; voice: string; seconds: number; claude: ClaudeUse[] }
 
 export type ExportFile = { name: string; size: number }
 
@@ -38,14 +56,20 @@ export type Project = {
   bed: number
   /** What is spoken in the video. */
   spoken: Lang
+  /** The voice of the languages that have none of their own in `voices`. */
   engine: EngineId
   speaker: SpeakerId
+  voices: Partial<Record<Lang, VoiceChoice>>
   /** When the person who speaks agreed to a voice that follows theirs. */
   consent: number | true | null
   targets: Lang[]
   lines: Line[]
   dubs: Partial<Record<Lang, Record<string, Dub>>>
-  exports: Partial<Record<Lang, { at: number; old: boolean; files: ExportFile[] }>>
+  /** `voice` is not there in files from before there were several. */
+  exports: Partial<Record<Lang, { at: number; old: boolean; voice?: string; files: ExportFile[] }>>
+  spent: Spent[]
+  /** Work was done on it before the program wrote down what that takes. */
+  unrecorded: boolean
 }
 
 export type JobKind = "prepare" | "translate" | "speak" | "export" | "setup"
@@ -58,6 +82,7 @@ export type Job = {
   lines: string[]
   /** The kind of voice; of a setup, the model that is fetched. */
   engine: EngineId | VoiceId | ""
+  speaker: SpeakerId | ""
   state: "waiting" | "running" | "failed"
   stage: string
   done: number
@@ -78,6 +103,7 @@ export type ProjectSummary = {
   lines: number
   said: Partial<Record<Lang, number>>
   poster: boolean
+  spent: { seconds: number; tokens: number; usd: number | null }
   jobs: Job[]
 }
 
@@ -93,12 +119,16 @@ export type Voice = {
   elsewhere: boolean
 }
 
+/** How dollars are told in Vietnamese money, and which days both prices are of. */
+export type Money = { dong: number; dongOn: string; pricedOn: string }
+
 export type ProgramState = {
   voices: Voice[]
   /** `here`: this machine is where the program runs, so its key can be written down from the screen. */
   translate: { ready: boolean; model: string; here: boolean }
   /** What tells the language of a video, and how much of it is still to be fetched. */
   tongue: { download: number }
+  money: Money
   sample: boolean
   jobs: Job[]
 }
@@ -116,6 +146,8 @@ export const follows = (engine: EngineId) => engine !== "light"
 
 /** Whether there are several ready voices to choose from. */
 export const hasSpeakers = (engine: EngineId, langs: Lang[]) => engine === "light" && langs.includes("vi")
+
+export const ENGINES: EngineId[] = ["clone", "near", "light"]
 
 export const LANGS: Lang[] = ["vi", "en", "th", "id", "zh"]
 

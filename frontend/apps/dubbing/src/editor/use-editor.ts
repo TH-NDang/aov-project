@@ -1,7 +1,8 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState } from "react"
-import { addLine, changeDub, mergeWithNext, removeLine, splitLine, type Step } from "@/model/edits"
+import { addLine, changeDub, changeVoice, mergeWithNext, removeLine, splitLine, type Step } from "@/model/edits"
 import { lineState } from "@/model/line-state"
-import { dubOf, takeOf, type Lang, type Project } from "@/model/project"
+import { dubOf, takeOf, type Lang, type Project, type VoiceChoice } from "@/model/project"
+import { versionsOf } from "@/model/voices"
 import { useFrame, usePlayer, voicesOf } from "@/player/use-player"
 import type { Editing } from "./use-project"
 
@@ -11,6 +12,7 @@ export function useEditorState(editing: Editing & { project: Project }) {
   const [chosen, setLang] = useState<Lang>(project.targets[0]!)
   const lang = project.targets.includes(chosen) ? chosen : project.targets[0]!
   const [selected, setSelected] = useState<string | null>(project.lines[0]?.id ?? null)
+  const [addingVoice, setAddingVoice] = useState(false)
   const { player, video, bed } = usePlayer(project, lang)
   const { lines } = project
   const line = lines.find(({ id }) => id === selected) ?? lines[0]
@@ -80,6 +82,7 @@ export function useEditorState(editing: Editing & { project: Project }) {
         const other = dub.text && dub.text !== picked.text ? dub.text : dub.other
         change(changeDub(project, lang, id, { take, text: picked.text, mood: picked.mood, other }))
       },
+      chooseVoice: (voice: VoiceChoice) => change(changeVoice(project, lang, voice)),
       step(by: 1 | -1) {
         const index = lines.findIndex((one) => one.id === line?.id)
         const next = lines[index + by]
@@ -99,9 +102,15 @@ export function useEditorState(editing: Editing & { project: Project }) {
     [jobs, lang, lines, project],
   )
 
+  const versions = useMemo(() => versionsOf(project, lang, jobs), [jobs, lang, project])
+
   return {
     ...editing,
     ...commands,
+    versions,
+    /** Whether the person is choosing another voice to have the video said in. */
+    addingVoice,
+    setAddingVoice,
     lang,
     setLang,
     line,

@@ -7,9 +7,26 @@
 }
 
 .dub-phone-langs {
+  display: flex;
   height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   border-block-end: 1px solid var(--aov-line);
   padding-inline: 16px;
+}
+
+.dub-phone-voice {
+  display: flex;
+  max-width: 45%;
+  flex-shrink: 0;
+  height: 100%;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--dub-voice);
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .dub-phone-line {

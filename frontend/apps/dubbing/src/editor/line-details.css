@@ -66,6 +66,11 @@
   text-align: start;
 }
 
+/* With more than one voice every take says whose it is, in the same columns as the voices above. */
+.dub-takes[data-named="true"] > .dub-take {
+  grid-template-columns: 16px 112px minmax(0, 1fr) auto;
+}
+
 .dub-take:hover {
   background: var(--aov-raised);
 }

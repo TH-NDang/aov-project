@@ -1,6 +1,18 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { clock, failure, jobFailure, modelName, readTime, size, timeLeft } from "../src/model/words.ts"
+import {
+  clock,
+  day,
+  dollars,
+  dong,
+  failure,
+  jobFailure,
+  lasting,
+  modelName,
+  readTime,
+  size,
+  timeLeft,
+} from "../src/model/words.ts"
 
 test("a moment is written in minutes, with hours only once there are some", () => {
   assert.equal(clock(67.9), "1:07")
@@ -38,7 +50,7 @@ test("a model is called as people call it", () => {
 
 test("out of memory while speaking, a lighter voice is named as a way on", () => {
   assert.equal(jobFailure({ code: "NO_MEMORY", stage: "separate", detail: "" }), failure("NO_MEMORY"))
-  assert.match(jobFailure({ code: "NO_MEMORY", stage: "speak", detail: "" }), /đổi giọng trong Cài đặt/)
+  assert.match(jobFailure({ code: "NO_MEMORY", stage: "speak", detail: "" }), /chọn giọng khác/)
 })
 
 test("a failure nobody named still says what to do", () => {
@@ -48,4 +60,20 @@ test("a failure nobody named still says what to do", () => {
     jobFailure({ code: "FAILED", stage: "listen", detail: "RuntimeError: x" }),
     "Lỗi khi ghi lời: RuntimeError: x",
   )
+})
+
+test("how long something took is told in the two largest units", () => {
+  assert.equal(lasting(39.4), "39 giây")
+  assert.equal(lasting(432), "7 phút 12 giây")
+  assert.equal(lasting(3900), "1 giờ 5 phút")
+})
+
+test("an estimate in đồng is no finer than it can be", () => {
+  const rate = { dong: 26_270 }
+  assert.equal(dong(0.16, rate), "4.200 đ")
+  assert.equal(dong(1.98, rate), "52.000 đ")
+  assert.equal(dong(0.001, rate), "dưới 100 đ")
+  assert.equal(dollars(0.156), "0,16 US$")
+  assert.equal(dollars(0.001), "dưới 0,01 US$")
+  assert.equal(day("2026-12-07"), "7/12/2026")
 })

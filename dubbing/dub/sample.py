@@ -34,5 +34,6 @@ def add(store: Store) -> dict:
     ]
     media.run(*inputs, *outputs)
     media.bed_copy(target / "bed.wav", target / "bed.m4a")
+    kept["unrecorded"] = True  # its work was done elsewhere
     store.change(project, lambda p: p.update({key: value for key, value in kept.items() if key not in OWN}))
     return store.snapshot(project)

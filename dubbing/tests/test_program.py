@@ -228,13 +228,61 @@ def test_a_voice_that_follows_someone_needs_their_word(client, video):
 def test_the_voice_of_a_video_can_change(client, video):
     made = added(client, video, targets=["en"])
     address, line = f"/api/projects/{made}", settle(client, made)["lines"][0]["id"]
-    clone = {"kind": "project", "engine": "clone"}
+    clone = {"kind": "voice", "lang": "en", "engine": "clone", "speaker": "hai-dang"}
     for engine in ("near", "clone"):
         assert client.patch(address, json={"edits": [{**clone, "engine": engine}]}).json()["code"] == "NO_CONSENT"
-    assert client.patch(address, json={"edits": [{**clone, "consent": True}]}).json()["engine"] == "clone"
+    agreed = client.patch(address, json={"edits": [{"kind": "project", "consent": True}, clone]}).json()
+    assert agreed["voices"]["en"]["engine"] == "clone"
     client.post(f"{address}/jobs", json={"kind": "speak", "lang": "en", "lines": [line]})
     takes = of(settle(client, made), "en", 0)["takes"]
     assert (takes[0]["engine"], takes[-1]["engine"]) == ("light", "clone")
+
+
+def test_another_voice_is_made_beside_the_one_in_use(client, video):
+    made = added(client, video, spoken="th", targets=["vi"], speaker="truc-ly")
+    address, before = f"/api/projects/{made}", settle(client, made)
+    client.post(f"{address}/jobs", json={"kind": "export", "lang": "vi", "files": ["subtitles"]})
+    settle(client, made)
+    other = {"engine": "light", "speaker": "minh-triet"}
+    asked = {"kind": "speak", "lang": "vi", "voice": {**other, "engine": "clone"}}
+    assert client.post(f"{address}/jobs", json=asked).json()["code"] == "NO_CONSENT"
+    assert client.post(f"{address}/jobs", json={**asked, "voice": {**other, "engine": "near"}}).status_code == 400
+    client.post(f"{address}/jobs", json={**asked, "voice": other})
+    both = settle(client, made)
+
+    def said(project: dict) -> list[str]:
+        """In whose voice each line is heard."""
+        dubs = [of(project, "vi", index) for index in range(3)]
+        return [next(take["speaker"] for take in dub["takes"] if take["id"] == dub["take"]) for dub in dubs]
+
+    assert [of(both, "vi", index)["take"] for index in range(3)] == [
+        of(before, "vi", index)["take"] for index in range(3)
+    ]
+    made_from = both["exports"]["vi"]
+    assert (made_from["old"], made_from["voice"]) == (False, "light:truc-ly")
+    change = {"kind": "voice", "lang": "vi"}
+    changed = client.patch(address, json={"edits": [change | other]}).json()
+    assert said(changed) == ["minh-triet"] * 3
+    # One line stays in the voice it was in, because the person picked it so, also after going there and back.
+    line, take = changed["lines"][1]["id"], of(before, "vi", 1)["take"]
+    back = change | {"engine": "light", "speaker": "truc-ly"}
+    edits = [{"kind": "dub", "lang": "vi", "line": line, "take": take}, back, change | other]
+    mixed = client.patch(address, json={"edits": edits}).json()
+    assert said(mixed) == ["minh-triet", "truc-ly", "minh-triet"]
+    assert said(client.patch(address, json={"edits": [back]}).json()) == ["truc-ly"] * 3
+
+
+def test_what_a_video_took(client, dubbed):
+    rows = {(row["stage"], row["lang"], row["voice"]): row for row in dubbed["spent"]}
+    assert list(rows)[:2] == [("open", "", ""), ("separate", "", "")]
+    assert {("speak", "en", "clone"), ("speak", "th", "clone"), ("translate", "th", "")} < set(rows)
+    assert rows["translate", "en", ""]["claude"] == [
+        {"model": "claude-opus-5-6", "asked": 900, "answered": 100, "usd": 0.0056}
+    ]
+    assert dubbed["unrecorded"] is False
+    listed = client.get("/api/projects").json()[0]["spent"]
+    assert (listed["tokens"], round(listed["usd"], 4)) == (2000, 0.0112)
+    assert client.get("/api/state").json()["money"]["dong"] > 20_000
 
 
 def test_a_foreign_video_into_vietnamese(client, video):
@@ -248,8 +296,6 @@ def test_a_foreign_video_into_vietnamese(client, video):
     assert (dub["text"], dub["takes"][0]["speaker"]) == ("vi short", "truc-ly")
 
     address = f"/api/projects/{made}"
-    change = {"kind": "project", "speaker": "minh-triet"}
-    assert client.patch(address, json={"edits": [change]}).json()["speaker"] == "minh-triet"
     # The language it was said to be in turns out to be another one, and into that one it is not dubbed.
     change = {"kind": "project", "spoken": "vi"}
     assert client.patch(address, json={"edits": [change]}).json()["code"] == "BAD_EDIT"
@@ -257,13 +303,15 @@ def test_a_foreign_video_into_vietnamese(client, video):
     assert (changed["spoken"], changed["targets"]) == ("vi", ["en"])
 
 
-def test_a_project_from_before_there_were_other_languages(client, dubbed, tmp_path):
+def test_a_project_from_an_earlier_version(client, dubbed, tmp_path):
     client.app.state.store._open.clear()
     file = tmp_path / "home" / "projects" / dubbed["id"] / "project.json"
     kept = json.loads(file.read_text(encoding="utf-8"))
-    file.write_text(json.dumps({key: kept[key] for key in kept if key not in ("spoken", "speaker")}))
+    later = ("spoken", "speaker", "voices", "spent", "unrecorded")
+    file.write_text(json.dumps({key: kept[key] for key in kept if key not in later}))
     again = client.get(f"/api/projects/{dubbed['id']}").json()
     assert (again["spoken"], again["speaker"]) == ("vi", "hai-dang")
+    assert (again["voices"], again["spent"], again["unrecorded"]) == ({}, [], True)
 
 
 def test_what_each_voice_is_for(client):

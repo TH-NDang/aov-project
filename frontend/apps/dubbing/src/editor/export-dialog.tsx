@@ -7,7 +7,9 @@ import { exportUrl } from "@/api/dubbing-api"
 import { Panel } from "@/lib/panel"
 import { voicedCount } from "@/model/line-state"
 import { shortName } from "@/model/project"
+import { voiceKey, voiceOf } from "@/model/voices"
 import { jobFailure, size } from "@/model/words"
+import { voiceName } from "@/settings/voices"
 import { useEditor } from "./use-editor"
 
 const FILES = [
@@ -19,19 +21,20 @@ const FILES = [
 type Kind = (typeof FILES)[number]["kind"]
 
 export function ExportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { project, lang, jobs, ask, stop } = useEditor()
+  const { project, lang, jobs, versions, ask, stop } = useEditor()
   const [wanted, setWanted] = useState<Kind[]>(FILES.map(({ kind }) => kind))
   const said = voicedCount(project, lang)
   const missing = project.lines.length - said
   const job = jobs.find((one) => one.kind === "export" && one.lang === lang)
   const working = job && job.state !== "failed"
   const made = project.exports[lang]
-  const fresh = made && !made.old ? made : undefined
+  const voice = voiceKey(voiceOf(project, lang), lang)
+  const fresh = made && !made.old && (made.voice ?? voice) === voice ? made : undefined
   const ready = (ending: string) => fresh?.files.find((file) => file.name.endsWith(`.${ending}`))
   const all = FILES.every(({ kind, ending }) => !wanted.includes(kind) || ready(ending))
   return (
     <Panel
-      title={`Xuất tiếng ${shortName(lang)}`}
+      title={`Xuất tiếng ${shortName(lang)}${versions.length > 1 ? `, ${voiceName(voice)}` : ""}`}
       note={missing > 0 ? `${missing} câu chưa có giọng sẽ chỉ còn tiếng nền.` : undefined}
       open={open}
       onClose={onClose}

@@ -7,12 +7,14 @@ import type { Project } from "@/model/project"
 import { failure } from "@/model/words"
 import { EditorBar } from "./editor-bar"
 import { LineDetails } from "./line-details"
+import { NewVoice } from "./new-voice"
 import { PhoneEditor } from "./phone-editor"
 import { ScriptPane } from "./script-pane"
 import { Stage } from "./stage"
 import { Timeline } from "./timeline"
 import { EditorContext, useEditorState } from "./use-editor"
 import { useKeys } from "./use-keys"
+import { VoiceSection } from "./voice-list"
 import { useProject, type Editing } from "./use-project"
 import "./editor-page.css"
 
@@ -38,6 +40,7 @@ export function EditorPage() {
 
 function Editor({ editing }: { editing: Editing & { project: Project } }) {
   const editor = useEditorState(editing)
+  const { project } = editing
   const layout = usePageLayout()
   useKeys(editor)
   return (
@@ -50,13 +53,17 @@ function Editor({ editing }: { editing: Editing & { project: Project } }) {
           <main className="dub-editor-work">
             <div className="dub-editor-left">
               <Stage />
-              <LineDetails />
+              <div className="dub-editor-side">
+                {project.lines.length > 0 && <VoiceSection />}
+                <LineDetails />
+              </div>
             </div>
             <ScriptPane />
           </main>
           <Timeline />
         </div>
       )}
+      {editor.addingVoice && <NewVoice onClose={() => editor.setAddingVoice(false)} />}
     </EditorContext>
   )
 }

@@ -1,5 +1,6 @@
 import { EASY, LIMIT, slot } from "./fit"
-import { dubOf, hasSpeakers, takeOf, type Job, type Lang, type Project } from "./project"
+import { dubOf, takeOf, type Job, type Lang, type Project } from "./project"
+import { isFresh, voiceKey, voiceOf } from "./voices"
 
 export type LineState =
   | { kind: "making" }
@@ -20,7 +21,9 @@ const isAt = (job: Job, lang: Lang, line: string) =>
 export function lineState(project: Project, lang: Lang, index: number, jobs: Job[]): LineState {
   const line = project.lines[index]!
   const dub = dubOf(project, lang, line.id)
-  const speaking = jobs.find((job) => job.kind === "speak" && isAt(job, lang, line.id))
+  const voice = voiceKey(voiceOf(project, lang), lang)
+  // Another voice that is being made beside this one changes nothing about the line.
+  const speaking = jobs.find((job) => job.kind === "speak" && isAt(job, lang, line.id) && voiceKey(job, lang) === voice)
   if (speaking?.line === line.id) return { kind: "making" }
   // Lines already said by the job under way are done; the ones after the line being made still wait.
   if (speaking) {
@@ -32,9 +35,7 @@ export function lineState(project: Project, lang: Lang, index: number, jobs: Job
   if (dub.of !== line.text) return { kind: "outdated" }
   const take = takeOf(dub)
   if (!take) return { kind: "silent" }
-  const sameVoice =
-    take.engine === project.engine && (!hasSpeakers(take.engine, [lang]) || take.speaker === project.speaker)
-  if (take.text !== dub.text || take.mood !== dub.mood || !sameVoice) return { kind: "changed" }
+  if (take.text !== dub.text || !isFresh(dub, take, voice, lang)) return { kind: "changed" }
   const room = slot(project.lines, index, project.duration)
   const ratio = take.duration / room
   if (ratio > LIMIT) return { kind: "over", seconds: Math.round((take.duration / LIMIT - room) * 10) / 10 }

@@ -30,7 +30,7 @@ def words(_voice, spoken, progress):
     return {"lines": [[(text, *time)] for text, time in zip(texts, times, strict=True)], "otherwise": []}
 
 
-def translated(asked, _spoken, language, wanted, done, before):
+def translated(asked, _spoken, language, wanted, done, before, spent):
     answers = [
         {
             "id": line["id"],
@@ -42,6 +42,7 @@ def translated(asked, _spoken, language, wanted, done, before):
         for line in asked
         if line["id"] in wanted
     ]
+    spent([{"model": "claude-opus-5-6", "asked": 900, "answered": 100, "usd": 0.0056}])
     done(answers, len(answers), len(answers))
 
 

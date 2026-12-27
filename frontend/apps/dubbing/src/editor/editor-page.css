@@ -20,6 +20,21 @@
   background: var(--aov-surface);
 }
 
+.dub-editor-side {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  align-content: start;
+  gap: 16px;
+  overflow-y: auto;
+  padding: 12px 20px 24px;
+}
+
+.dub-editor-side > .dub-details {
+  overflow: visible;
+  padding: 0;
+}
+
 .dub-editor-phone {
   display: grid;
   height: 100dvh;

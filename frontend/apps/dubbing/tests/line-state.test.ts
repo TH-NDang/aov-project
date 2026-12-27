@@ -59,6 +59,17 @@ test("the line being said is being made and the ones after it wait", () => {
   assert.equal(lineState(project(), "en", 1, jobs).kind, "waiting")
 })
 
+test("another voice being made beside this one leaves the lines as they are", () => {
+  const jobs = [job({ lines: ["a", "b"], line: "a", engine: "light" })]
+  assert.equal(lineState(project(), "en", 0, jobs).kind, "ready")
+})
+
+test("a take of another voice is an old one until a person picks it", () => {
+  const other = { ...take("t9", "one two"), engine: "light" as const }
+  assert.equal(first({ takes: [other], take: "t9" }).kind, "changed")
+  assert.equal(first({ takes: [other], take: "t9", picks: { clone: "t9" } }).kind, "ready")
+})
+
 test("a line the work under way has said already is ready again", () => {
   assert.equal(lineState(project(), "en", 0, [job({ lines: ["a", "b"], line: "b" })]).kind, "ready")
 })

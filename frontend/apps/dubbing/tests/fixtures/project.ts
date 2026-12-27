@@ -26,6 +26,7 @@ export const project = (change: Partial<Project> = {}): Project => ({
   spoken: "vi",
   engine: "clone",
   speaker: "hai-dang",
+  voices: {},
   consent: 1,
   targets: ["en"],
   lines: [line("a", 0, 2, "một hai ba bốn"), line("b", 3, 5, "năm sáu"), line("c", 6, 8, "bảy")],
@@ -43,6 +44,8 @@ export const project = (change: Partial<Project> = {}): Project => ({
     },
   },
   exports: {},
+  spent: [],
+  unrecorded: false,
   ...change,
 })
 
@@ -52,7 +55,8 @@ export const job = (change: Partial<Job>): Job => ({
   project: "0123456789ab",
   lang: "en",
   lines: [],
-  engine: "",
+  engine: "clone",
+  speaker: "",
   state: "running",
   stage: "speak",
   done: 0,

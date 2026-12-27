@@ -3,8 +3,15 @@ import { speakerUrl } from "@/api/dubbing-api"
 import { SPEAKERS, type SpeakerId } from "@/model/project"
 import "./pick.css"
 
+type SpeakerPickProps = {
+  value: SpeakerId
+  onChange: (speaker: SpeakerId) => void
+  /** Those that can be picked, when not all of them can. */
+  open?: SpeakerId[]
+}
+
 /** The ready voices of Vietnamese. Each says hello when it is pressed. */
-export function SpeakerPick({ value, onChange }: { value: SpeakerId; onChange: (speaker: SpeakerId) => void }) {
+export function SpeakerPick({ value, onChange, open = [] }: SpeakerPickProps) {
   const sound = useRef<HTMLAudioElement>(null)
   useEffect(() => () => sound.current?.pause(), [])
 
@@ -24,6 +31,7 @@ export function SpeakerPick({ value, onChange }: { value: SpeakerId; onChange: (
             name="speaker"
             className="sr-only"
             checked={value === id}
+            disabled={open.length > 0 && !open.includes(id)}
             onChange={() => onChange(id)}
             onClick={() => hear(id)}
           />

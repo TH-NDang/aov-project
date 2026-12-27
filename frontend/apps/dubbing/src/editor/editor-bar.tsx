@@ -1,22 +1,22 @@
 import { useState } from "react"
-import { ChevronLeft, Keyboard, Redo2, Settings2, Undo2 } from "lucide-react"
+import { ChevronLeft, Keyboard, ReceiptText, Redo2, Settings2, Undo2 } from "lucide-react"
 import { useNavigate } from "react-router"
 import { Button } from "@aov/ui/components/button"
 import { changeProject } from "@/model/edits"
 import { IconButton } from "@/lib/tip"
 import { SettingsDialog } from "@/settings/settings-dialog"
+import { VideoSummary } from "@/summary/summary-dialog"
 import { ExportDialog } from "./export-dialog"
 import { KeysDialog } from "./keys-dialog"
 import { LanguageTabs } from "./language-tabs"
 import { useEditor } from "./use-editor"
-import { VideoVoice } from "./video-voice"
 import { VideoWords } from "./video-words"
 import "./editor-bar.css"
 
 export function EditorBar() {
   const { project, change, undo, redo } = useEditor()
   const navigate = useNavigate()
-  const [open, setOpen] = useState<"settings" | "keys" | "export" | null>(null)
+  const [open, setOpen] = useState<"settings" | "keys" | "summary" | "export" | null>(null)
   const close = () => setOpen(null)
   return (
     <header className="dub-bar">
@@ -52,6 +52,9 @@ export function EditorBar() {
         <IconButton label="Phím tắt" onClick={() => setOpen("keys")}>
           <Keyboard />
         </IconButton>
+        <IconButton label="Tổng kết" onClick={() => setOpen("summary")}>
+          <ReceiptText />
+        </IconButton>
         <IconButton label="Cài đặt" onClick={() => setOpen("settings")}>
           <Settings2 />
         </IconButton>
@@ -60,9 +63,9 @@ export function EditorBar() {
         </Button>
       </div>
       <SettingsDialog open={open === "settings"} onClose={close}>
-        <VideoVoice />
         <VideoWords onAsked={close} />
       </SettingsDialog>
+      {open === "summary" && <VideoSummary project={project} onClose={close} />}
       <KeysDialog open={open === "keys"} onClose={close} />
       <ExportDialog open={open === "export"} onClose={close} />
     </header>

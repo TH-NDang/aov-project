@@ -3,7 +3,9 @@ import { Button } from "@aov/ui/components/button"
 import { changeDub, retime } from "@/model/edits"
 import { EASY, slot } from "@/model/fit"
 import { dubOf, LANG_TAGS, MOODS, type Line } from "@/model/project"
+import { voiceKey } from "@/model/voices"
 import { clock, readTime } from "@/model/words"
+import { voiceName } from "@/settings/voices"
 import { TakeWave } from "./take-wave"
 import { useEditor } from "./use-editor"
 import "./line-details.css"
@@ -48,17 +50,18 @@ function Mood({ line }: { line: Line }) {
 }
 
 function Takes({ line }: { line: Line }) {
-  const { project, lang, pickTake, playLine, player } = useEditor()
+  const { project, lang, versions, pickTake, playLine, player } = useEditor()
   const dub = dubOf(project, lang, line.id)
   const takes = dub.takes ?? []
   if (takes.length === 0) return null
   const longest = Math.max(...takes.map((take) => take.duration))
   const index = project.lines.findIndex(({ id }) => id === line.id)
   const room = slot(project.lines, index, project.duration)
+  const named = versions.length > 1
   return (
     <div>
-      <h3 id="dub-takes">Giọng đã tạo</h3>
-      <div className="dub-takes" role="radiogroup" aria-labelledby="dub-takes">
+      <h3 id="dub-takes">Các lần đọc câu này</h3>
+      <div className="dub-takes" data-named={named} role="radiogroup" aria-labelledby="dub-takes">
         {takes.map((take, number) => (
           <button
             key={take.id}
@@ -66,7 +69,7 @@ function Takes({ line }: { line: Line }) {
             className="dub-take"
             role="radio"
             aria-checked={take.id === dub.take}
-            aria-label={`Giọng ${number + 1}, ${seconds(take.duration)} giây`}
+            aria-label={`Lần ${number + 1}, ${voiceName(voiceKey(take, lang))}, ${seconds(take.duration)} giây`}
             onClick={() => {
               player.setMode("dub")
               if (take.id !== dub.take) pickTake(line.id, take.id)
@@ -75,6 +78,7 @@ function Takes({ line }: { line: Line }) {
             }}
           >
             <Play className="size-3.5 fill-current" />
+            {named && <span className="truncate">{voiceName(voiceKey(take, lang))}</span>}
             <TakeWave peaks={take.peaks} share={take.duration / longest} />
             <span className="tabular-nums" data-long={take.duration / room > EASY}>
               {seconds(take.duration)} giây

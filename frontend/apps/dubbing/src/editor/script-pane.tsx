@@ -114,7 +114,7 @@ function ScriptRow({ line, index }: { line: Line; index: number }) {
             <Play />
           </IconButton>
           <IconButton
-            label={hasVoice(line.id) ? "Tạo giọng khác" : "Tạo giọng"}
+            label={hasVoice(line.id) ? "Đọc lại câu này" : "Tạo giọng"}
             keys="Ctrl Enter"
             size="icon-sm"
             disabled={busy || !canSpeak(line.id)}

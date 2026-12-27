@@ -14,6 +14,7 @@ import soundfile as sf
 
 from . import claude, fit, listen, media, models, split, tongue, translate, voice
 from .config import SAMPLE_RATE, DubError
+from .store import voice_of
 
 Emit = Callable[..., None]
 TRIES = [("text", 0), ("text", 1), ("other", 2), ("other", 3)]
@@ -39,6 +40,9 @@ class Work:
 
         self.emit("progress", stage=stage, done=0, total=0)
         return progress
+
+    def _spent(self, stage: str, lang: str = "") -> translate.Spent:
+        return lambda uses: self.emit("change", op="asked", stage=stage, lang=lang, uses=uses)
 
     def _have(self, names: list[str]) -> None:
         if models.missing(names):
@@ -100,7 +104,9 @@ class Work:
         if claude.ready():
             try:
                 words = [word for line in heard["lines"] for word in line]
-                lines = translate.sentences(words, spoken, self._step("sentences"), heard["otherwise"])
+                lines = translate.sentences(
+                    words, spoken, self._step("sentences"), heard["otherwise"], self._spent("sentences")
+                )
                 return {"lines": lines, "heard": False}
             except DubError as error:
                 # Not worth stopping for: what is wrong is told when the lines are translated.
@@ -116,7 +122,8 @@ class Work:
 
         project, lang = task["project"], task["lang"]
         before = {line: dub.get("text", "") for line, dub in project["dubs"].get(lang, {}).items()}
-        translate.translate(project["lines"], project["spoken"], lang, set(task["lines"]), done, before)
+        wanted, spent = set(task["lines"]), self._spent("translate", lang)
+        translate.translate(project["lines"], project["spoken"], lang, wanted, done, before, spent)
 
     def speak(self, task: dict) -> None:
         """Says each line in the time it has: another try, then the shorter of its texts, then a little faster."""
@@ -144,7 +151,9 @@ class Work:
             progress(len(wanted), len(wanted))
 
     def _say_line(self, task: dict, takes: Path, line: str, dub: dict, room: float, original: Path | None) -> None:
-        already = len(dub.get("takes", []))
+        engine, speaker, lang = task["engine"], task["speaker"], task["lang"]
+        own = voice.voice_key(engine, speaker, lang)
+        already = sum(voice.key_of_take(take, lang) == own for take in dub.get("takes", []))
         mood = dub.get("mood") or "clear"
         shorter = 0 < len(dub.get("other") or "") < len(dub["text"])
         best = math.inf
@@ -155,18 +164,17 @@ class Work:
             if version == "text" and shorter and fit.LIMIT < best < math.inf:
                 continue
             text = dub[version]
-            speaker = task["project"]["speaker"]
             # Half a second is about what the silence around a take comes to.
             useless = best * room + 0.5
-            ask = voice.Ask(text, task["lang"], mood, 21 + already + seed, original, speaker, useless)
-            sound, rate = self.voices.say(task["engine"], ask)
+            ask = voice.Ask(text, lang, mood, 21 + already + seed, original, speaker, useless)
+            sound, rate = self.voices.say(engine, ask)
             if not len(sound):
                 continue
             sound = media.tidy_take(sound, rate)
             take = {
                 "id": uuid.uuid4().hex[:12],
                 "text": text,
-                "engine": task["engine"],
+                "engine": engine,
                 "mood": mood,
                 "speaker": speaker,
                 "duration": round(len(sound) / SAMPLE_RATE, 3),
@@ -176,7 +184,7 @@ class Work:
             pace = take["duration"] / room
             better = pace < best
             best = min(best, pace)
-            self.emit("change", op="take", lang=task["lang"], line=line, take=take, pick=better)
+            self.emit("change", op="take", lang=lang, line=line, take=take, pick=better)
             # Asked for another take of a line that has one: one is made, whatever its length.
             if pace <= fit.EASY or (task["again"] and already):
                 break
@@ -219,7 +227,8 @@ class Work:
                 made[-1].write_text(srt(said), encoding="utf-8", newline="\n")
         progress(steps, steps)
         files = [{"name": file.name, "size": file.stat().st_size} for file in made]
-        self.emit("change", op="exported", lang=lang, files=files)
+        said_by = voice.voice_key(**voice_of(project, lang), language=lang)
+        self.emit("change", op="exported", lang=lang, voice=said_by, files=files)
 
     def voice(self, task: dict) -> None:
         """One line for another machine that has no graphics card."""

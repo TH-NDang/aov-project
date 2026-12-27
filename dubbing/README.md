@@ -94,10 +94,26 @@ phồn thể được đổi sang giản thể trước khi đọc, vì bộ gi�
 Trên Windows, giọng này tự chạy bằng card đồ họa rời có từ 3 GB bộ nhớ (đã thử với RTX 2050 4 GB: nhanh gấp khoảng 2,7 lần, dùng 1,8 GB của
 card), không cần cài gì thêm. Không có card, hoặc card đang bận, thì bộ xử lý làm như cũ.
 
-Đổi giọng của một video đã thêm: mở video, vào **Cài đặt**, chọn ở dòng **Giọng video này**. Câu nói bằng giọng khác hiện
-**Giọng cũ** và được tạo lại khi bấm **Tạo giọng**.
+### Nhiều giọng cho một video
+
+Trong trang sửa, phần **Các bản giọng** (trên điện thoại: bấm tên giọng ở hàng ngôn ngữ) là các trình nghe, mỗi giọng một trình cho cả
+video. **Thêm giọng** tạo thêm một giọng bên cạnh các giọng đang có, không dịch lại nên không tốn token. Bấm nghe một giọng là chuyển sang
+giọng đó ở đúng giây đang nghe; giọng đang nghe cũng là giọng được xuất.
+
+Từng câu có thể lấy từ giọng khác: chọn câu rồi chọn ở **Các lần đọc câu này**. Lựa chọn đó được nhớ riêng cho từng giọng, và Hoàn tác được.
 
 Bộ tạo giọng chỉ tải một lần, vào `~/.dub/models`. Tải đứt thì lần sau tải tiếp phần còn thiếu.
+
+## Tổng kết thời gian và tiền
+
+Mỗi video có bảng **Tổng kết**: từng bước mất bao lâu, bao nhiêu token Claude và khoảng bao nhiêu tiền. Trang chủ có bảng chung cho mọi
+video. Lệnh không giao diện in cùng số liệu ở dòng cuối.
+
+- Chỉ chia câu và dịch gọi Claude; các bước khác chạy trên máy, không tốn tiền. Lần chạy lỗi hay bị dừng cũng được tính.
+- Thời gian là lúc máy thật sự làm, không tính lúc chờ hàng đợi, tải bộ xử lý hay máy ngủ.
+- Tiền là ước tính: số token Claude báo về nhân với giá ghi trong `dub/costs.py` (kèm ngày xem giá), đổi ra đồng theo `DUB_DONG`. Số thật ở
+  [Claude Console](https://platform.claude.com/).
+- Video làm từ trước khi có phần này không có số liệu cũ.
 
 ## Đưa lên máy chủ
 
@@ -127,6 +143,7 @@ docker run -d --name dubbing -p 127.0.0.1:8790:8790 -v dubbing-data:/data \
 | `DUB_PASSWORD` | trống | Mật khẩu vào trang, và giữa hai máy |
 | `DUB_VOICE_URL` | trống | Máy khác tạo giọng giống người nói |
 | `DUB_TRANSLATE_MODEL` | `claude-opus-5-6` | Mô hình dịch; mô hình này cần tài khoản cho lưu dữ liệu 30 ngày |
+| `DUB_DONG` | tỷ giá ghi trong `dub/costs.py` | Một đô la Mỹ là bao nhiêu đồng, cho bảng Tổng kết |
 | `DUB_FFMPEG`, `DUB_FFPROBE` | tìm trong `PATH` | FFmpeg ở chỗ khác |
 
 ## Quyền và nhãn
@@ -149,6 +166,7 @@ dub/
 ├── split.py      Tách giọng khỏi nền
 ├── listen.py     Tìm chỗ nói, ghi lời
 ├── translate.py  Chia câu và dịch bằng Claude
+├── costs.py      Giá token, tỷ giá, thời gian và tiền của từng bước
 ├── names.py      Tên trong game và tên riêng (`names.json`, `~/.dub/names.txt`)
 ├── voice.py      Các bộ tạo giọng
 ├── vieneu.py     Giọng tiếng Việt, chạy thẳng trên ONNX Runtime (sáu giọng có sẵn ở `speakers.npz`)

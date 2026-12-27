@@ -70,6 +70,14 @@ Hai điều kiện ràng buộc:
     đó là tiếng gì, và nghe thẳng tiếng gốc còn lẫn tiếng game. Xác suất của các đoạn được cộng lại nên đoạn không ai nói gần như không
     có phiếu. Việc này có hàng đợi riêng để không phải chờ video khác đang lồng. Không chắc thì nói là không chắc, không nhận ra thì để người dùng chọn.
     (Bổ sung 27/12/2026.)
+18. **Thời gian, token và tiền được ghi ngay trong `project.json`**, cộng dồn theo bước, thứ tiếng và giọng. Token lấy từ `usage` của
+    từng lần gọi, tính cả lần bị cắt hay lỗi giữa chừng và lần mô hình khác trả lời thay, mỗi lần theo giá của đúng mô hình đó. Giá và tỷ
+    giá nằm trong mã kèm ngày xem, không gọi ra ngoài để hỏi; mô hình không có trong bảng giá thì nói là chưa rõ giá chứ không đoán. Video cũ
+    không có số liệu và được nói rõ như vậy. (Bổ sung 27/12/2026.)
+19. **Một thứ tiếng có thể có nhiều giọng, nhưng luôn có đúng một giọng đang dùng.** Nghe giọng nào là dùng giọng đó: danh sách câu, dòng thời
+    gian và tệp xuất ra luôn khớp với tiếng đang nghe, không có trạng thái "nghe thử" riêng. Bản đọc của mọi giọng nằm chung trong câu
+    như trước; mỗi giọng nhớ bản nó chọn ở từng câu, nên đổi qua lại không mất gì. Giọng mới được tạo ở nền và chỉ thành giọng đang dùng
+    khi người dùng bấm nghe nó. (Bổ sung 27/12/2026.)
 
 ## Phương án đã cân nhắc
 
@@ -104,6 +112,6 @@ Hai điều kiện ràng buộc:
 
 - `dubbing/tests`: chương trình thật với bộ xử lý giả (tạo, sửa, dừng, hoàn tác, xuất, chặn trang lạ, mật khẩu), khớp thời gian, chia
   câu và dịch với máy chủ giả, tải tiếp khi đứt. Chạy trên Linux và Windows ở `dubbing.yml`, cùng bước dựng ảnh Docker.
-- `frontend/apps/dubbing/tests`: sửa và hoàn tác, trạng thái từng câu, chữ hiển thị.
+- `frontend/apps/dubbing/tests`: sửa và hoàn tác, trạng thái từng câu, các giọng, bảng tổng kết, chữ hiển thị.
 - Đã chạy thật trọn một video 45 giây bằng cả ba loại giọng trên bộ xử lý, và một video tiếng Thái sang tiếng Việt. Chưa chạy trên card, và
   chưa có người bản ngữ nghe.

@@ -142,6 +142,8 @@ class Answer(BaseModel):
 
 Word = tuple[str, float, float]
 """What was said, from when, to when."""
+Spent = Callable[[list[dict]], None]
+"""Is told what each question to Claude cost."""
 
 
 def _writing(spoken: str) -> str:
@@ -162,6 +164,7 @@ def sentences(
     spoken: str,
     done: Callable[[int, int], None],
     otherwise: list[tuple[float, str]] | None = None,
+    spent: Spent | None = None,
 ) -> list[dict]:
     """Lines that are sentences. Pauses alone cut them wrongly: a lively narrator runs one sentence into the next.
     `otherwise` is what else was heard, by the moment it begins at."""
@@ -191,7 +194,7 @@ def sentences(
             done(before + (int(reached[-1]) if reached else 0), total)
 
         next_ = 0
-        for line in claude.ask(rules, question, Script, "high", written).lines:
+        for line in claude.ask(rules, question, Script, "high", written, spent).lines:
             last = min(max(line.last, next_), len(part) - 1)
             if next_ >= len(part) or not line.said.strip():
                 continue
@@ -218,6 +221,7 @@ def translate(
     wanted: set[str],
     done: Callable[[list[dict], int, int], None],
     before: dict[str, str] | None = None,
+    spent: Spent | None = None,
 ) -> None:
     """Hands over the translated lines a batch at a time. Lines around the wanted ones go along as context, and so do
     their translations, in `before` by the id of the line, so that a name stays the same from one batch to the next."""
@@ -244,7 +248,7 @@ def translate(
                 for line in batch
             ],
         }
-        answer = claude.ask(rules, json.dumps(question, ensure_ascii=False), Answer)
+        answer = claude.ask(rules, json.dumps(question, ensure_ascii=False), Answer, spent=spent)
         known = {line["id"] for line in batch}
         answers = [line.model_dump() for line in answer.lines if line.id in known]
         for line in answers:

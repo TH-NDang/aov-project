@@ -15,6 +15,7 @@ import soundfile as sf
 from dub import (
     claude,
     config,
+    costs,
     fit,
     listen,
     models,
@@ -62,7 +63,7 @@ def test_how_often_a_line_is_said(tmp_path, monkeypatch, lasts, said, kept):
 
     monkeypatch.setattr(voice, "Voices", Voices)
     monkeypatch.setattr("dub.media.tidy_take", lambda sound, rate: np.repeat(sound, SAMPLE_RATE // rate))
-    task = {"project": {"speaker": "truc-ly"}, "lang": "en", "engine": "clone", "again": False}
+    task = {"lang": "en", "engine": "clone", "speaker": "truc-ly", "again": False}
     dub = {"text": "the longer words", "other": "short words"}
     Work(lambda _kind, **what: changes.append(what))._say_line(task, tmp_path, "a", dub, 2.0, None)
     assert [ask.text for ask in asked] == [dub["text"] if one == "long" else dub["other"] for one in said]
@@ -423,16 +424,19 @@ def test_chinese_for_the_voice_is_simplified():
 
 @pytest.fixture
 def claude_says(server, monkeypatch):
-    """Claude's side of the talk: `say` turns each question into the answer. Returns what was asked."""
+    """Claude's side of the talk: `say` turns each question into the answer, which ends with `stop` and is billed as
+    `usage`. Returns what was asked."""
     monkeypatch.setenv("ANTHROPIC_BASE_URL", server.address)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "for-the-test")
     asked = []
 
-    def listen_with(say):
+    def listen_with(say, stop="end_turn", usage=None):
         def answer(request):
             body = json.loads(request.rfile.read(int(request.headers["Content-Length"])))
             asked.append(body)
             text = json.dumps(say(body["messages"][0]["content"]))
+            if stop == "max_tokens":
+                text = text[:-3]
             message = {
                 "id": "msg_1",
                 "type": "message",
@@ -454,8 +458,8 @@ def claude_says(server, monkeypatch):
                 {"type": "content_block_stop", "index": 0},
                 {
                     "type": "message_delta",
-                    "delta": {"stop_reason": "end_turn", "stop_sequence": None},
-                    "usage": {"output_tokens": 1},
+                    "delta": {"stop_reason": stop, "stop_sequence": None},
+                    "usage": usage or {"output_tokens": 1},
                 },
                 {"type": "message_stop"},
             ]
@@ -524,6 +528,63 @@ def test_translation_asks_and_reads(claude_says):
     assert second["translated_before"] == " ".join(["text"] * 6)
     assert [line["id"] for line in got] == [line["id"] for line in lines[2:]]
     assert {line["mood"] for line in got} == {"clear"}
+
+
+LINE = {"id": "00000001", "start": 0, "end": 1, "text": "câu"}
+
+
+def test_what_a_question_costs(claude_says):
+    spent = []
+
+    def says(_):
+        return {"lines": [{"id": LINE["id"], "said": "câu", "text": "line", "short": "line", "mood": "calm"}]}
+
+    def translate_it():
+        translate.translate([LINE], "vi", "en", {LINE["id"]}, lambda *_: None, spent=spent.extend)
+
+    tokens = {"input_tokens": 1000, "cache_creation_input_tokens": 2000, "cache_read_input_tokens": 4000}
+    claude_says(says, usage={**tokens, "output_tokens": 500})
+    translate_it()
+    assert spent == [{"model": "claude-opus-5-6", "asked": 7000, "answered": 500, "usd": pytest.approx(0.0248)}]
+
+    # An answer that was cut off is of no use and paid for all the same.
+    spent.clear()
+    claude_says(says, "max_tokens", {**tokens, "output_tokens": 48_000})
+    with pytest.raises(DubError, match="max_tokens"):
+        translate_it()
+    assert spent[0]["answered"] == 48_000
+
+    # One model declined in the middle and another went on: each at its own price.
+    spent.clear()
+    asked = {"input_tokens": 1_000_000, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+    attempts = [
+        {"type": "message", "model": "claude-opus-5-6", **asked, "output_tokens": 0},
+        {"type": "fallback_message", "model": "claude-opus-4-8", **asked, "output_tokens": 0},
+    ]
+    claude_says(says, usage={"output_tokens": 0, "iterations": attempts})
+    translate_it()
+    assert [(use["model"], use["usd"]) for use in spent] == [("claude-opus-5-6", 4), ("claude-opus-4-8", 5)]
+
+
+def test_adding_up_what_was_spent():
+    project = {"spent": []}
+    use = {"model": "claude-opus-5-6", "asked": 10, "answered": 5, "usd": 0.5}
+    costs.spend(project, "translate", "en", uses=[use, use])
+    costs.spend(project, "translate", "en", seconds=2.04)
+    costs.spend(project, "speak", "en", "clone", 60)
+    costs.spend(project, "speak", "en", "light", 5)
+    assert [(row["stage"], row["voice"], row["seconds"]) for row in project["spent"]] == [
+        ("translate", "", 2.0),
+        ("speak", "clone", 60),
+        ("speak", "light", 5),
+    ]
+    assert costs.total(project) == {"seconds": 67, "tokens": 30, "usd": 1.0}
+    assert use["asked"] == 10
+    # Without a known price for all of it, no sum is made up.
+    costs.spend(project, "translate", "en", uses=[{**use, "model": "another", "usd": None}])
+    assert costs.total(project)["usd"] is None
+    dated = costs.used("claude-haiku-4-5-20251001", SimpleNamespace(input_tokens=1_000_000, output_tokens=0))
+    assert dated["usd"] == 1
 
 
 def test_sentences_out_of_words(claude_says):
