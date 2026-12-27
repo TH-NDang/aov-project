@@ -40,25 +40,28 @@ const shares = (views: CompetitionView[], at = now) => {
 
 test("the champion holds more of its country than the runner-up, and that one more than the third", () => {
   assert.deepEqual(shares([finished("c", { a: "1", b: "2", c: "3-4", d: "3-4" })])("VN"), [
-    ["a", 43],
-    ["b", 26],
-    ["c", 15],
-    ["d", 15],
+    ["a", 50],
+    ["b", 25],
+    ["c", 13],
+    ["d", 13],
   ])
 })
 
 test("a place in a greater tournament is worth more", () => {
   const views = [finished("great", { a: "1" }, { tier: "S" }), finished("small", { b: "1" }, { tier: "B" })]
   assert.deepEqual(shares(views)("VN"), [
-    ["a", 80],
-    ["b", 20],
+    ["a", 86],
+    ["b", 14],
   ])
 })
 
-test("a place loses half its worth each year and all of it after three", () => {
+test("a place loses half its worth every eight months and all of it after three years", () => {
   const [feat] = teamFeats([finished("c", { a: "1" }, { endsOn: "2023-12-20" })], now)
   const after = (years: number) => worthAt(feat!, feat!.endedAt + years * 365.25 * 86_400_000) / feat!.points
-  assert.deepEqual([0, 1, 2, 3.01, -0.1].map(after), [1, 0.5, 0.25, 0, 0])
+  assert.deepEqual(
+    [0, 8 / 12, 16 / 12, 2, 3.01, -0.1].map((years) => Math.round(after(years) * 1000) / 1000),
+    [1, 0.5, 0.25, 0.125, 0, 0],
+  )
 })
 
 test("qualifiers, show matches, open competitions and places from the fifth on move no border", () => {
@@ -74,8 +77,25 @@ test("qualifiers, show matches, open competitions and places from the fifth on m
 
 test("each country is divided among its own teams, and national sides own no land", () => {
   const views = [finished("c", { a: "1", b: "2", vietnam: "3" }, {}, { b: "TH" })]
-  assert.deepEqual(shares(views)("VN"), [["a", 100]])
-  assert.deepEqual(shares(views)("TH"), [["b", 100]])
+  assert.deepEqual(shares(views)("VN"), [["a", 50]])
+  assert.deepEqual(shares(views)("TH"), [["b", 25]])
+})
+
+test("one small title leaves most of a country to nobody", () => {
+  assert.deepEqual(shares([finished("small", { a: "1" }, { tier: "B" })])("VN"), [["a", 21]])
+})
+
+test("many teams without a result take little from those with one", () => {
+  const views = [finished("c", { a: "1", b: "2", c: "3-4", d: "3-4" })]
+  const teams = new Map(knownTeams(views))
+  const playing = new Set(["a", "b", "c", "d"])
+  for (let index = 0; index < 100; index += 1) {
+    teams.set(`new${index}`, { ...teams.get("a")!, code: `new${index}` })
+    playing.add(`new${index}`)
+  }
+  const [first] = landsAt(teamFeats(views, now), teams, playing, now).get("VN")!
+  assert.equal(first!.id, "a")
+  assert.ok(first!.share >= 0.4, `${first!.share}`)
 })
 
 test("a small team keeps enough land for its logo", () => {

@@ -18,15 +18,23 @@ hay tọa độ của đội.
    chính: Việt Nam, Thái Lan, Đài Loan, Indonesia. Trang mở ở khu vực của người xem; `region`, `year` và `team` nằm trong
    địa chỉ.
 2. **Tầm ảnh hưởng là tổng giá trị các hạng 1 tới 4** ở giải chính thức đã xong (`lib/team-influence.ts`):
-   - giải bậc S 100 điểm, A 60, B 25, C 10; bậc D, vòng loại và giao hữu không tính;
-   - hạng nhất nhận đủ, hạng nhì 60%, hạng ba 40%, hạng tư 30%; hạng chung như "3–4" lấy trung bình;
-   - sau mỗi năm còn một nửa, sau ba năm thì hết.
+   - giải bậc S 150 điểm, A 60, B 25, C 10; bậc D, vòng loại và giao hữu không tính;
+   - hạng nhất nhận đủ, hạng nhì 50%, hạng ba 30%, hạng tư 20%; hạng chung như "3–4" lấy trung bình;
+   - cứ 8 tháng còn một nửa, sau ba năm thì hết.
 
-   Đội có ít nhất 1,2% nước mình để còn nhìn ra logo. Năm nay chia cho các đội đang thi đấu (`GET /competitions/scene`); một
+   Bản đầu (S 100, các hạng 100/60/40/30%, mỗi năm một nửa) cho thành tích cũ quá nặng: Deep Cross Gaming vô địch APL 2026 và
+   GCS mùa xuân 2026 vẫn đứng sau WANIN Flash Wolves, đội không có cúp nào trong năm. Chủ dự án hỏi lại tỉ lệ cùng ngày.
+
+   Mỗi nước cần 120 điểm để kín đất, bằng một giải hàng đầu vừa đấu xong. Nước ít điểm hơn còn **đất trống**, nên một chức vô
+   địch nhỏ không chiếm cả nước (Carnifex từng giữ 99% Indonesia nhờ một giải bậc B năm 2025, nay là 4%). Đội có ít nhất 1,2%
+   nước mình để còn nhìn ra logo, và phần tối thiểu của mọi đội cộng lại không quá 25%, nên thêm nhiều đội chưa có thành tích
+   không làm đội mạnh mất đất. Năm nay chia cho các đội đang thi đấu (`GET /competitions/scene`); một
    năm đã qua chia cho các đội có hạng trong 12 tháng trước đó. Đội tuyển quốc gia không có đất.
 3. **Diện tích đúng với tỉ lệ.** Mỗi nước được chia bằng biểu đồ lũy thừa có ràng buộc diện tích trên lưới khoảng 14.000 ô
-   (`model/territories.ts`), sai lệch dưới 0,5% diện tích nước. Biên giữa hai đội uốn theo một trường nhiễu cố định để trông
-   như biên thật. Năm trước được chia từ năm sau nó, bắt đầu từ hiện tại, nên một đội giữ chỗ khi xem qua các năm.
+   (`model/territories.ts`): lần lượt mỗi đội nhận đúng số ô của mình giữa các đội bên cạnh, rồi dời về giữa đất của mình.
+   Cách này không để đội nào mất hết đất; đã thử tới 100 đội một nước. Với dữ liệu hiện nay sai lệch dưới 0,5% diện tích
+   nước. Biên giữa hai đội uốn theo một trường nhiễu cố định để trông như biên thật. Năm trước được chia từ năm sau nó,
+   bắt đầu từ hiện tại, nên một đội giữ chỗ khi xem qua các năm.
 4. **Vị trí trong nước chỉ là cách sắp xếp**, trang nói rõ điều này ở nút "i". Chỉ ba đội mang tên nơi mình ở có chỗ định sẵn:
    Buriram United, Saigon Phantom, FPT Polytechnic.
 5. **Vẽ bằng Canvas 2D, không dùng thư viện bản đồ và không tải ô bản đồ từ dịch vụ ngoài.** Đường bờ biển lấy từ Natural
@@ -57,5 +65,5 @@ hay tọa độ của đội.
 ## Kiểm chứng
 
 - `CompetitionCardTest`; Stream: `tests/team-influence.test.ts` (điểm, giảm theo năm, giải không tính),
-  `tests/team-map.test.ts` (diện tích đúng tỉ lệ ở cả bốn nước, giữ chỗ qua các năm, logo nằm trong đất của đội, hai quần
+  `tests/team-map.test.ts` (diện tích đúng tỉ lệ ở cả bốn nước, đất trống, 100 đội một nước, giữ chỗ qua các năm, logo nằm trong đất của đội, hai quần
   đảo, thao tác thu phóng), `tests/stream-seo.test.ts` (trang tĩnh liệt kê đội theo nước).

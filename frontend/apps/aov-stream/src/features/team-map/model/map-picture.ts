@@ -1,12 +1,13 @@
 import type { MapTeam } from "../../../lib/team-influence.ts"
-import { placesOf, type LandPlan } from "./land-plan.ts"
+import { FREE, placesOf, type LandPlan } from "./land-plan.ts"
 import type { LogoPlace } from "./logo-places.ts"
 import { territoriesOf, type Site } from "./territories.ts"
 
 /** A place for a logo as it is drawn now: it fades while the borders move. */
 export type ShownPlace = LogoPlace & { opacity: number }
 export type ShownTerritory = {
-  team: MapTeam
+  /** The team whose land it is; null for land that no team has won. */
+  team: MapTeam | null
   outline: number[]
   borders: number[][]
   /** Where the logo stands largest. */
@@ -25,7 +26,7 @@ export function pictureOf(plan: LandPlan): ShownTerritory[] {
   return territoriesOf(sites, shape.bounds, shape.size, shape.wobble).map(({ id, outline, borders }) => {
     const [main, ...rest] = places.get(id) ?? []
     return {
-      team: byId.get(id)!,
+      team: byId.get(id) ?? null,
       outline,
       borders,
       main: shown(main),
@@ -47,7 +48,9 @@ export function pictureBetween(from: LandPlan, to: LandPlan, part: number): Show
   const [before, after] = [from, to].map(({ sites }) => new Map(sites.map((site) => [site.id, site])))
   const teams = new Map([...from.teams, ...to.teams].map((team) => [team.id, team]))
   const mix = (a: number, b: number) => a + (b - a) * part
-  const sites = [...teams.keys()].map((id): Site => {
+  // The free land stays last, as in a plan.
+  const ids = [...teams.keys(), ...(before!.has(FREE) || after!.has(FREE) ? [FREE] : [])]
+  const sites = ids.map((id): Site => {
     const [old, next] = [before!.get(id), after!.get(id)]
     const start = old ?? { ...next!, weight: nothingAmong(from.sites, next!) }
     const end = next ?? { ...old!, weight: nothingAmong(to.sites, old!) }
@@ -68,6 +71,6 @@ export function pictureBetween(from: LandPlan, to: LandPlan, part: number): Show
           }
         : null
     const rest = (placesOf(early ? from : to).get(id) ?? []).slice(1).map((place) => ({ ...place, opacity }))
-    return { team: teams.get(id)!, outline, borders, main, rest }
+    return { team: teams.get(id) ?? null, outline, borders, main, rest }
   })
 }

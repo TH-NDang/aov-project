@@ -9,15 +9,22 @@ export type LandCode = (typeof LAND_CODES)[number]
 export const isLandCode = (code: string | null | undefined): code is LandCode =>
   (LAND_CODES as readonly (string | null | undefined)[]).includes(code)
 
-/** What a place is worth in a tournament of each tier; a tournament of the lowest tier moves no border. */
-const TIER_POINTS: Record<string, number> = { S: 100, A: 60, B: 25, C: 10 }
+/** What the first place is worth in a tournament of each tier; a tournament of the lowest tier moves no border. */
+const TIER_POINTS: Record<string, number> = { S: 150, A: 60, B: 25, C: 10 }
 /** The part of it for the first place, the second, the third and the fourth. */
-const PLACE_PARTS = [1, 0.6, 0.4, 0.3]
-/** A place is worth half as much after a year, and nothing after three. */
+const PLACE_PARTS = [1, 0.5, 0.3, 0.2]
+/** A place is worth half as much after eight months, so this season weighs more than the last, and nothing after three years. */
 const YEAR = 365.25 * 24 * 60 * 60 * 1000
+const HALF = YEAR * (8 / 12)
 const YEARS_KEPT = 3
-/** The least part of its country a team has, so that its logo can be seen. */
+/**
+ * The points that fill a country: a first division just played gives as many. A country with fewer keeps land that no
+ * team has won, so one small title does not make a whole country its own.
+ */
+const FULL = 120
+/** The least part of its country a team has, so that its logo can be seen, and the most these parts take together. */
 const LEAST_SHARE = 0.012
+const LEAST_TOGETHER = 0.25
 
 /** National sides and the guest places of a country play for no club, so they own no land. */
 const NATIONAL_SIDES =
@@ -72,8 +79,8 @@ export function teamFeats(views: readonly CompetitionView[], now: number): Feat[
 
 /** What a place is still worth at a moment. */
 export function worthAt({ endedAt, points }: Feat, at: number) {
-  const age = (at - endedAt) / YEAR
-  return age < 0 || age > YEARS_KEPT ? 0 : points * 0.5 ** age
+  const age = at - endedAt
+  return age < 0 || age > YEARS_KEPT * YEAR ? 0 : points * 0.5 ** (age / HALF)
 }
 
 type KnownTeam = Pick<SceneTeam, "name" | "shortName" | "logoUrl" | "logoDarkUrl" | "country" | "region"> & {
@@ -102,7 +109,8 @@ export function knownTeams(views: readonly CompetitionView[], scene?: Competitio
 }
 
 /**
- * The teams of each divided country at a moment, the most influential first, with the part of the country each holds.
+ * The teams of each divided country at a moment, the most influential first, with the part of the country each holds;
+ * the parts of a country with few points leave some of it to nobody.
  * `playing` are the teams that own land then: those of the scene now, or for a year gone by those that took a place in
  * the twelve months before (`playingAt`).
  */
@@ -130,8 +138,12 @@ export function landsAt(
   }
   for (const [land, rows] of lands) {
     const total = rows.reduce((sum, { influence }) => sum + influence, 0)
-    const asked = rows.map(({ influence }) => Math.max(LEAST_SHARE, total ? influence / total : 1 / rows.length))
-    const whole = asked.reduce((sum, share) => sum + share, 0)
+    const least = Math.min(LEAST_SHARE, LEAST_TOGETHER / rows.length)
+    const asked = rows.map(({ influence }) => Math.max(least, influence / Math.max(FULL, total)))
+    const whole = Math.max(
+      1,
+      asked.reduce((sum, share) => sum + share, 0),
+    )
     const ranked = rows
       .map((row, index) => ({ ...row, share: asked[index]! / whole }))
       .sort((a, b) => b.influence - a.influence || a.name.localeCompare(b.name))

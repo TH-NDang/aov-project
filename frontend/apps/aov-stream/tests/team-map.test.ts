@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { cellAt, insideRings } from "../src/features/team-map/model/land-grid.ts"
-import { landShape, placesOf, planLand, teamAt } from "../src/features/team-map/model/land-plan.ts"
+import { FREE, landShape, placesOf, planLand, teamAt } from "../src/features/team-map/model/land-plan.ts"
 import { ARCHIPELAGOS, LANDS, MAP_SIZE, NEIGHBOURS } from "../src/features/team-map/model/lands.ts"
 import { ownerOnMap } from "../src/features/team-map/model/territories.ts"
 import { cameraBetween, cameraOn, farthest, mapPlace, nearer } from "../src/features/team-map/model/map-camera.ts"
@@ -46,6 +46,23 @@ test("each team's land is as large a part of its country as its share, on every 
     for (const [id, share] of Object.entries(wanted))
       assert.ok(Math.abs(part(id) - share) < 0.02, `${code} ${id}: ${part(id).toFixed(3)} for ${share}`)
   }
+})
+
+test("land that no team has won stays free, and a press there finds nobody", () => {
+  const plan = planLand("ID", [team("a", 0.3, "ID"), team("b", 0.1, "ID")])
+  const part = held(plan)
+  assert.ok(Math.abs(part(FREE) - 0.6) < 0.02 && Math.abs(part("a") - 0.3) < 0.02, `${part(FREE)} ${part("a")}`)
+  const [{ x, y }] = placesOf(plan).get(FREE) as [{ x: number; y: number }]
+  assert.equal(teamAt(new Map([["ID", plan]]), x, y), null)
+})
+
+test("a hundred teams in one country all find land", () => {
+  const small = Array.from({ length: 96 }, (_, index) => team(`s${index}`, 0.0025))
+  const plan = planLand("VN", [team("a", 0.4), team("b", 0.2), team("c", 0.1), team("d", 0.06), ...small])
+  const places = placesOf(plan)
+  const landless = plan.sites.filter(({ id }) => !places.get(id)?.length)
+  assert.deepEqual(landless, [])
+  assert.ok(Math.abs(held(plan)("a") - 0.4) < 0.03)
 })
 
 test("a team keeps its place when the shares change", () => {

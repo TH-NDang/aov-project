@@ -12,16 +12,14 @@ export type TerritoryWish = { id: string; share: number; seat?: [number, number]
 
 /** How many points of a country speak for its land while the borders are moved. */
 const SAMPLES = 3200
-/**
- * The turns in which the shares grow from those of the start to those asked for, fewer when the teams stand in their
- * places already, those after them in which the sites still move, and the most there are.
- */
-const GROWING = 150
-const GROWING_AGAIN = 60
-const MOVING = 40
-const MOST_TURNS = 600
-/** How many points a territory may be off when the borders are done. */
-const CLOSE = 5
+/** The turns in which the sites move to the middle of their land, fewer when the teams stand in their places already. */
+const MOVING = 60
+const MOVING_AGAIN = 30
+/** The most turns there are, and how many points a territory may be off when the borders are done, a small one fewer. */
+const MOST_TURNS = 400
+const CLOSE = 4
+/** How near two sites may come, as a part of the distance at which two round lands of their size would touch. */
+const APART = 0.7
 
 type Points = { xs: Float64Array; ys: Float64Array; each: number }
 
@@ -89,11 +87,112 @@ function firstSites(wishes: readonly TerritoryWish[], points: Points, before: Re
   return wishes.map(({ id }) => placed.get(id)!)
 }
 
+/** How many points each territory is to hold: whole numbers in the ratio of the shares, at least one each. */
+function pointGoals(wishes: readonly TerritoryWish[], count: number) {
+  const total = wishes.reduce((sum, { share }) => sum + share, 0)
+  const exact = wishes.map(({ share }) => (share / total) * count)
+  const goals = exact.map((goal) => Math.max(1, Math.floor(goal)))
+  const byRest = exact.map((goal, at) => [goal - goals[at]!, at] as const).sort(([a], [b]) => b - a)
+  const left = count - goals.reduce((sum, goal) => sum + goal, 0)
+  for (let turn = 0; turn < left; turn += 1) goals[byRest[turn % byRest.length]![1]]! += 1
+  // Too many were given where many teams asked for less than a point: the largest gives them back.
+  if (left < 0) goals[exact.indexOf(Math.max(...exact))]! += left
+  return goals
+}
+
+/** The value that `rank` of the values are below or at (Hoare); it reorders them. */
+function ranked(values: Float64Array, rank: number) {
+  let [low, high] = [0, values.length - 1]
+  while (low < high) {
+    const middle = values[(low + high) >> 1]!
+    let [from, to] = [low, high]
+    while (from <= to) {
+      while (values[from]! < middle) from += 1
+      while (values[to]! > middle) to -= 1
+      if (from > to) break
+      const kept = values[from]!
+      values[from] = values[to]!
+      values[to] = kept
+      from += 1
+      to -= 1
+    }
+    if (rank <= to) high = to
+    else if (rank >= from) low = from
+    else break
+  }
+  return values[rank]!
+}
+
+/** The nearest and the second nearest site of every point, weights counted, kept while one weight after another changes. */
+function nearestSites(sites: readonly Site[], { xs, ys }: Points) {
+  const count = xs.length
+  const [owners, seconds] = [new Int32Array(count), new Int32Array(count)]
+  const [least, next] = [new Float64Array(count), new Float64Array(count)]
+  const scan = (at: number) => {
+    let [owner, second, best, after] = [-1, -1, Infinity, Infinity]
+    for (let own = 0; own < sites.length; own += 1) {
+      const away = reachTo(sites[own]!, xs[at]!, ys[at]!)
+      if (away < best) {
+        second = owner
+        after = best
+        owner = own
+        best = away
+      } else if (away < after) {
+        second = own
+        after = away
+      }
+    }
+    owners[at] = owner
+    seconds[at] = second
+    least[at] = best
+    next[at] = after
+  }
+  const scanAll = () => {
+    for (let at = 0; at < count; at += 1) scan(at)
+  }
+  const margins = new Float64Array(count)
+  /** Gives a site the weight with which it holds `goal` points among the others as they are. */
+  const balance = (own: number, goal: number) => {
+    const site = sites[own]!
+    for (let at = 0; at < count; at += 1)
+      margins[at] = reachTo(site, xs[at]!, ys[at]!) - (owners[at] === own ? next[at]! : least[at]!)
+    site.weight += ranked(margins, goal - 1) + 1e-6
+    for (let at = 0; at < count; at += 1) {
+      const away = reachTo(site, xs[at]!, ys[at]!)
+      if (owners[at] === own || seconds[at] === own || away < next[at]!) {
+        if (owners[at] === own && away <= next[at]!) least[at] = away
+        else scan(at)
+      }
+    }
+  }
+  return { owners, scanAll, balance }
+}
+
 /**
- * Divides a country among its teams: each gets its share of the land in one piece as round as the country allows. The
- * shares grow little by little from those of the start to those asked for, while every site moves to the middle of its
- * land; a team with a seat stays around it. `before` holds the sites of the same teams at another time, so a team
- * keeps its place from year to year.
+ * Moves sites apart that stand closer than their lands leave room for, the smaller one of two. On nearly the same spot the
+ * least change of a weight would hand the land of one to the other.
+ */
+function keepApart(sites: readonly Site[], radii: readonly number[]) {
+  sites.forEach((site, at) => {
+    for (let other = 0; other < at; other += 1) {
+      const rival = sites[other]!
+      const room = (radii[at]! + radii[other]!) * APART
+      const [x, y] = [site.x - rival.x, site.y - rival.y]
+      const away = Math.hypot(x, y)
+      if (away >= room) continue
+      const [own, base, way] = radii[at]! <= radii[other]! ? [site, rival, 1] : [rival, site, -1]
+      own.x = base.x + (away ? (x / away) * room : room) * way
+      own.y = base.y + (away ? (y / away) * room : 0) * way
+    }
+  })
+}
+
+/**
+ * Divides a country among its teams: each gets its share of the land in one piece as round as the country allows. Turn
+ * by turn every site takes the weight that gives it its points among its neighbours, and moves to the middle of its
+ * land; a team with a seat stays around it. No team can be swallowed, however many there are, since each takes its own
+ * points back in its turn. `before` holds the sites of the same teams at another time, so a team keeps its place from
+ * year to year.
  */
 export function divideLand(
   grid: LandGrid,
@@ -104,55 +203,49 @@ export function divideLand(
   const points = samplePoints(grid)
   const sites = firstSites(wishes, points, before)
   if (sites.length === 1) return sites
-  const { xs, ys, each } = points
-  const total = wishes.reduce((sum, { share }) => sum + share, 0)
-  const goals = wishes.map(({ share }) => (share / total) * xs.length)
-  const [counts, sumX, sumY] = [
-    new Float64Array(sites.length),
-    new Float64Array(sites.length),
-    new Float64Array(sites.length),
+  const { xs, ys } = points
+  const goals = pointGoals(wishes, xs.length)
+  const radii = goals.map((goal) => Math.sqrt((goal * points.each) / Math.PI))
+  const { owners, scanAll, balance } = nearestSites(sites, points)
+  const [counts, sumX, sumY] = [0, 1, 2].map(() => new Float64Array(sites.length)) as [
+    Float64Array,
+    Float64Array,
+    Float64Array,
   ]
-  const [paces, misses] = [new Float64Array(sites.length).fill(1), new Float64Array(sites.length)]
-  let starts: number[] = []
-  const growing = before.size ? GROWING_AGAIN : GROWING
+  const moving = before.size ? MOVING_AGAIN : MOVING
+  scanAll()
   for (let turn = 0; turn < MOST_TURNS; turn += 1) {
+    // One way, then the other: a change runs through a long country in a single turn.
+    for (let at = 0; at < sites.length; at += 1) {
+      const own = turn % 2 ? sites.length - 1 - at : at
+      balance(own, goals[own]!)
+    }
     counts.fill(0)
     sumX.fill(0)
     sumY.fill(0)
-    for (let at = 0; at < xs.length; at += 1) {
-      const owner = ownerAt(sites, xs[at]!, ys[at]!)
+    owners.forEach((owner, at) => {
       counts[owner]! += 1
       sumX[owner]! += xs[at]!
       sumY[owner]! += ys[at]!
+    })
+    if (turn >= moving) {
+      if (counts.every((count, at) => Math.abs(count - goals[at]!) <= Math.min(CLOSE, Math.ceil(goals[at]! / 3)))) break
+      continue
     }
-    if (!turn) starts = [...counts]
-    const grown = Math.min(1, turn / growing)
-    const moving = turn < growing + MOVING
-    if (!moving && counts.every((count, at) => Math.abs(count - goals[at]!) <= CLOSE)) break
     sites.forEach((site, at) => {
       const count = counts[at]!
-      const goal = starts[at]! + (goals[at]! - starts[at]!) * grown
-      if (!count) {
-        // Swallowed by its neighbours: it takes back the land around its own site.
-        const rivals = sites.filter((other) => other !== site)
-        site.weight = (goal * each) / Math.PI / 2 - Math.min(...rivals.map((other) => reachTo(other, site.x, site.y)))
-        return
-      }
-      // A border that keeps moving one way moves faster, one that swings back slower: in a long narrow country a change
-      // passes from neighbour to neighbour, which small steps would take forever for.
-      const miss = goal - count
-      paces[at]! *= miss * misses[at]! > 0 ? 1.2 : 0.5
-      paces[at] = Math.min(16, Math.max(0.4, paces[at]!))
-      misses[at] = miss
-      site.weight += ((miss * each) / Math.PI) * paces[at]!
-      if (!moving) return
+      if (!count) return
       const seat = wishes[at]!.seat
       const pull = seat ? 0.4 : 0
       const [middleX, middleY] = [sumX[at]! / count, sumY[at]! / count]
       site.x += (middleX + ((seat?.[0] ?? middleX) - middleX) * pull - site.x) * 0.35
       site.y += (middleY + ((seat?.[1] ?? middleY) - middleY) * pull - site.y) * 0.35
     })
+    keepApart(sites, radii)
+    scanAll()
   }
+  // What is left to miss is for the large ones: the smallest take their points last.
+  for (const [own, goal] of [...goals.entries()].sort(([, a], [, b]) => b - a)) balance(own, goal)
   return sites
 }
 

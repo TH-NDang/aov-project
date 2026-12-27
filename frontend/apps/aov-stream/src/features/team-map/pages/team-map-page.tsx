@@ -151,8 +151,8 @@ export function TeamMapPage() {
               <div className="tm-help">
                 <HeadingHelp>
                   {text(
-                    "Hạng 1 đến 4 ở các giải giúp đội mở rộng lãnh thổ: giải bậc càng cao càng nhiều, mỗi năm qua giảm một nửa, sau ba năm thì hết. Vị trí trong nước chỉ để sắp xếp, không phải trụ sở của đội.",
-                    "Places 1 to 4 at tournaments give a team land: more at a higher tier, half as much with each year gone by, none after three. Where a team stands in its country is only an arrangement, not its home.",
+                    "Hạng 1 đến 4 ở các giải giúp đội mở rộng lãnh thổ: giải bậc càng cao càng nhiều, cứ 8 tháng giảm một nửa, sau ba năm thì hết. Nước có ít thành tích thì còn đất trống. Vị trí trong nước chỉ để sắp xếp, không phải trụ sở của đội.",
+                    "Places 1 to 4 at tournaments give a team land: more at a higher tier, half as much with every eight months gone by, none after three years. A country with few such places keeps unclaimed land. Where a team stands in its country is only an arrangement, not its home.",
                   )}
                 </HeadingHelp>
               </div>

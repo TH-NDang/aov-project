@@ -50,6 +50,8 @@ export type MapScene = {
   archipelagos: readonly string[]
   chosen: string | null
   pointed: string | null
+  /** What is written on land that no team has won. */
+  free: string
   /** The words for a place of a team, as the map writes them once there is room. */
   featWords: (feat: Feat) => { place: string; event: string }
 }
@@ -213,24 +215,24 @@ export function paintMap(
       path: keptPath(territory.outline, [territory.outline], true),
     }))
     for (const { team, path } of drawn) {
-      const art = arts.get(team.id)
-      if (!art) continue
-      context.globalAlpha = chosen && chosen !== team.id ? 0.4 : 1
-      context.fillStyle = art.tint[theme]
+      const fill = team ? arts.get(team.id)?.tint[theme] : colours.around
+      if (!fill) continue
+      context.globalAlpha = team && chosen && chosen !== team.id ? 0.4 : 1
+      context.fillStyle = fill
       context.fill(path)
     }
     context.globalAlpha = 1
     context.strokeStyle = colours.border
     context.lineWidth = thick(1.4)
     for (const { borders } of drawn) context.stroke(keptPath(borders, borders, false))
-    const marked = drawn.filter(({ team }) => team.id === chosen || team.id === pointed)
+    const marked = drawn.filter(({ team }) => team && (team.id === chosen || team.id === pointed))
     for (const { team, path } of marked) {
       context.strokeStyle = colours.ink
-      context.lineWidth = thick(team.id === chosen ? 3.5 : 2)
+      context.lineWidth = thick(team!.id === chosen ? 3.5 : 2)
       context.stroke(path)
       context.save()
       context.clip(path)
-      context.lineWidth = thick(team.id === chosen ? 5 : 3)
+      context.lineWidth = thick(team!.id === chosen ? 5 : 3)
       context.stroke(paths.lands[code])
       context.restore()
     }
@@ -323,10 +325,8 @@ function paintMarks(
   camera: Camera,
   view: View,
 ) {
-  const art = scene.arts.get(team.id)
-  if (!art) return
   const { colours, font } = scene
-  const away = scene.chosen && scene.chosen !== team.id ? 0.35 : 1
+  const away = scene.chosen && scene.chosen !== team?.id ? 0.35 : 1
   const placed = (place: ShownPlace) => {
     const [x, y] = viewPlace(camera, view, place.x, place.y)
     const radius = place.radius * camera.scale
@@ -335,6 +335,16 @@ function paintMarks(
   }
   context.textAlign = "center"
   context.textBaseline = "middle"
+  if (!team) {
+    const spot = main && placed(main)
+    if (!spot || spot.radius < 34) return
+    context.globalAlpha = away * main.opacity
+    context.font = `500 12px ${font}`
+    context.fillStyle = colours.quiet
+    return haloed(context, colours, scene.free, spot.x, spot.y)
+  }
+  const art = scene.arts.get(team.id)
+  if (!art) return
   rest.forEach((place, at) => {
     const spot = placed(place)
     if (!spot || spot.radius < 3) return

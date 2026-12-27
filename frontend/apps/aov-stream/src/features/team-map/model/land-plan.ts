@@ -15,8 +15,16 @@ export type LandShape = {
   wobble: Wobble
 }
 
-/** A country divided among its teams at a moment. */
+/**
+ * A country divided among its teams at a moment. Land that no team has won has a site of its own, the last one, under
+ * the name FREE.
+ */
 export type LandPlan = { shape: LandShape; teams: MapTeam[]; sites: Site[] }
+export const FREE = ""
+/** The least part of a country that is worth leaving to nobody. */
+const LEAST_FREE = 0.01
+/** Where free land lies when it can choose: in the far east of Indonesia, so the teams stand where the map opens. */
+const FREE_SEATS: Partial<Record<LandCode, [number, number]>> = { ID: mapPoint(137, -4) }
 
 /** Cells enough for the smallest territory to hold a logo. */
 const CELLS = 14_000
@@ -47,6 +55,8 @@ const SEATS: Record<string, [number, number]> = {
 export function planLand(code: LandCode, teams: MapTeam[], before?: LandPlan): LandPlan {
   const shape = landShape(code)
   const wishes = teams.map(({ id, code: team, share }): TerritoryWish => ({ id, share, seat: SEATS[team ?? ""] }))
+  const free = 1 - teams.reduce((sum, { share }) => sum + share, 0)
+  if (free > LEAST_FREE) wishes.push({ id: FREE, share: free, seat: FREE_SEATS[code] })
   const sites = divideLand(shape.grid, wishes, new Map(before?.sites.map((site) => [site.id, site])))
   return { shape, teams, sites }
 }
@@ -95,7 +105,7 @@ export function teamAt(plans: ReadonlyMap<LandCode, LandPlan>, x: number, y: num
     for (const { shape, sites } of plans.values()) {
       const { left, top, right, bottom } = shape.bounds
       if (atX < left || atX > right || atY < top || atY > bottom || !insideRings(LANDS[shape.code], atX, atY)) continue
-      return sites[ownerOnMap(sites, shape.wobble, atX, atY)]?.id ?? null
+      return sites[ownerOnMap(sites, shape.wobble, atX, atY)]?.id || null
     }
   }
   return null

@@ -132,6 +132,7 @@ export function TeamMap({
       archipelagos: ARCHIPELAGOS.map(({ name }) => text(name[0], name[1])),
       chosen,
       pointed,
+      free: text("Đất trống", "Unclaimed"),
       featWords: ({ place, view }) => ({
         place: placeWords(place, text),
         event: eventName(shortCompetitionName(view)),
