@@ -3,7 +3,6 @@ import { changeKindLabel } from "@aov/ui/lib/change-kinds"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Fragment, useState, type CSSProperties, type ReactNode } from "react"
-import { Link } from "react-router"
 import { ChangeKindMark } from "../../components/change-tag"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
@@ -23,7 +22,9 @@ import type { PatchEntryPart, PatchPlace } from "../../lib/patch-address"
 import type { ShopPlace } from "../../lib/patch-shop"
 import { shopRole } from "../../lib/shop-roles"
 import type { PatchChangeRow } from "../../lib/updates-api"
+import { Contents, Parts } from "./armory-contents"
 import { ArmoryGroupMark } from "./armory-group-mark"
+import { EntryLink, EntryName } from "./entry-look"
 import { GroupRail } from "./group-rail"
 import { KindZone } from "./patch-kind"
 import { PlaceShareLink } from "./patch-place-link"
@@ -46,11 +47,15 @@ export interface ArmoryEntry {
   page?: string | null
   /** The code of its group: an item's shop group, an enchantment's branch or an arcana's colour. */
   category?: string | null
+  /** The name of that group. */
+  group?: string
   tier?: number | null
   /** Its place among those of its group and tier. */
   seat?: number | null
   /** What it gives in the game as the patch leaves it, for one that is new or whose note gives no figures. */
   gives?: EntryContents
+  /** What it gives, for a look at it: read only once one opens. */
+  read?: () => EntryContents | undefined
   /** Where the patch's shop sells a new item, when that is recorded. */
   place?: ShopPlace | null
   row: PatchChangeRow
@@ -75,15 +80,15 @@ function Art({ entry, large = false }: { entry: ArmoryEntry; large?: boolean }) 
   const art = entry.image ? <WikiImage frameWidth={large ? 128 : 64} src={entry.image} alt="" /> : <span>?</span>
   return entry.page ? (
     // The name is the link readers and screen readers use; the picture is a second way to press it.
-    <Link
-      to={entry.page}
+    <EntryLink
+      entry={entry}
       className="wiki-armory-art"
       tabIndex={-1}
       aria-hidden="true"
       data-blank={!entry.image || undefined}
     >
       {art}
-    </Link>
+    </EntryLink>
   ) : (
     <span className="wiki-armory-art" aria-hidden="true" data-blank={!entry.image || undefined}>
       {art}
@@ -92,7 +97,7 @@ function Art({ entry, large = false }: { entry: ArmoryEntry; large?: boolean }) 
 }
 
 function Name({ entry }: { entry: ArmoryEntry }) {
-  return entry.page ? <Link to={entry.page}>{entry.name}</Link> : <>{entry.name}</>
+  return entry.page ? <EntryName entry={entry} /> : <>{entry.name}</>
 }
 
 /** The role that finds a new item, when only one does, and its column and row counted from one as a reader counts. */
@@ -209,47 +214,6 @@ function ArmoryCard({ entry, as: Title, copy }: CardProps) {
   )
 }
 
-/** What an entry gives: its stats, amounts first, then what it does, each effect led by its name. */
-function Contents({ gives }: { gives: EntryContents }) {
-  return (
-    <>
-      {gives.stats.length > 0 && (
-        <p className="wiki-armory-stats">
-          {gives.stats.map(({ label, amount }) => (
-            <span key={label}>
-              <b>{amount}</b> {label}
-            </span>
-          ))}
-        </p>
-      )}
-      {gives.effects.map(({ lead, text }, index) => (
-        <p key={index} className="wiki-armory-effect">
-          {lead && <b>{lead}: </b>}
-          {text}
-        </p>
-      ))}
-    </>
-  )
-}
-
-/** What a new item is built from, each part with its picture. */
-function Parts({ gives }: { gives: EntryContents }) {
-  const text = useWikiText()
-  if (!gives.parts.length) return null
-  return (
-    <p className="wiki-armory-parts">
-      {text("Ghép từ", "Built from")}
-      {gives.parts.map(({ id, name, image, quantity }) => (
-        <span key={id}>
-          {image && <WikiImage className="wiki-armory-part-art" frameWidth={32} src={image} alt="" />}
-          {name}
-          {quantity > 1 && ` ×${quantity}`}
-        </span>
-      ))}
-    </p>
-  )
-}
-
 /** What a new entry costs and where its shop sells it, after the group when its card stands under no group's name. */
 function Facts({ entry, group }: { entry: ArmoryEntry; group?: string }) {
   const text = useWikiText()
@@ -363,7 +327,7 @@ function NewCard({ entry, as: Title, copy }: CardProps) {
       {words.map((line, index) => (
         <Line key={index} line={line} />
       ))}
-      {gives && <Parts gives={gives} />}
+      {gives && <Parts gives={gives} foot />}
     </article>
   )
 }
@@ -382,9 +346,7 @@ function RemovedTiles({ entries }: { entries: readonly ArmoryEntry[] }) {
           data-named={named?.id === entry.id || undefined}
         >
           <Art entry={entry} />
-          <s>
-            <Name entry={entry} />
-          </s>
+          <s>{entry.page ? <EntryLink entry={entry}>{entry.name}</EntryLink> : entry.name}</s>
           <PlaceShareLink place={entry.spot} name={entry.name} />
         </li>
       ))}

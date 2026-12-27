@@ -9,14 +9,15 @@ import { scrollFade } from "../../components/scroll-fade"
 import { HeroGlyph } from "../../components/hero-glyph"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
+import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { HeroDetail } from "../../lib/hero-api"
 import { HERO_ROLES, localizedHeroOptions, type HeroRole } from "../../lib/hero-classifications"
 import { toldByKit } from "../../lib/new-hero-kit"
 import type { PatchPlace } from "../../lib/patch-address"
-import { pathAtVersion } from "../../lib/test-build"
 import type { PatchChangeRow } from "../../lib/updates-api"
 import type { HeroChangeItem } from "../../lib/wiki-change-format"
+import { EntryLink, EntryName } from "./entry-look"
 import { NewHero } from "./new-hero"
 import { NewHeroGlance } from "./new-hero-glance"
 import { PatchKind, PatchKindChoice } from "./patch-kind"
@@ -48,6 +49,8 @@ export interface HeroEntry {
   role?: HeroRole
   /** The page the card opens: the hero's own, or a form's place on its hero's page; none before the hero has one. */
   page?: string
+  /** The place of an ability on that page, as this patch left it. */
+  abilityPath?: (skillKey: string) => string
   /** The change set of the part a hero's forms share, which has no pictures of its own. */
   shared?: boolean
   /** The hero holding the form (or the shared part), and the form's place among its hero's, to keep forms together. */
@@ -83,12 +86,10 @@ function HeroNotes({
   /** Left out by the kind filter: kept on the page so its place and its open state stay. */
   hidden: boolean
 }) {
-  const scope = useWikiContext()
   const layout = usePageLayout()
   const text = useWikiText()
   const { named } = usePatchPlaces()
   const { row, hero, name, kind } = entry
-  const variant = scope.options?.patches.find((patch) => patch.id === variantId)
   // A hero or form the patch brings in shows its whole kit, so notes that only retell its skills are left out.
   const kit = (entry.launch && hero?.content.skills?.skills) || []
   const introduced = kit.length > 0
@@ -96,12 +97,7 @@ function HeroNotes({
   const changes = noted.filter((change) => !introduced || !toldByKit(change, kit))
   const count = changes.length
   const page = entry.page
-  // The abilities are read as this update left them; a page of a patch on test already opens at that patch.
-  const abilities = (key: string) => {
-    const at = variant && !variant.isCurrent ? { seasonId: variant.seasonId, patchVariantId: variantId } : {}
-    const target = pathAtVersion(page ?? "", at)
-    return `${target}${target.includes("?") ? "&" : "?"}skill=${encodeURIComponent(key)}#wiki-kit-title`
-  }
+  const abilities = entry.abilityPath
   const told = showSummary && entry.summary && !reasonCovers(row.reason, entry.summary)
   const reason = <ChangeReason reason={row.reason} />
   const notes = (
@@ -111,7 +107,7 @@ function HeroNotes({
       overallKind={kind}
       kindMark={(change) => <ChangeTag kind={change} />}
       skillLink={
-        hero && page
+        hero && abilities
           ? (key, _skill, heading) => (
               <Link className="wiki-change-skill-link" to={abilities(key)}>
                 {heading}
@@ -146,9 +142,9 @@ function HeroNotes({
         )}
         {page ? (
           // The name beside it is the link readers and screen readers use; the picture is a second way to press it.
-          <Link to={page} className="wiki-patch-hero-face" tabIndex={-1} aria-hidden="true">
+          <EntryLink entry={entry} className="wiki-patch-hero-face" tabIndex={-1} aria-hidden="true">
             {face}
-          </Link>
+          </EntryLink>
         ) : (
           <span className="wiki-patch-hero-face" aria-hidden="true">
             {face}
@@ -156,7 +152,7 @@ function HeroNotes({
         )}
         <div>
           <div className="wiki-patch-hero-name">
-            <h4 id={nameId}>{page ? <Link to={page}>{name}</Link> : name}</h4>
+            <h4 id={nameId}>{page ? <EntryName entry={entry} /> : name}</h4>
             {introduced && hero?.content.profile?.title && (
               <span className="wiki-patch-hero-title">{hero.content.profile.title}</span>
             )}
@@ -192,9 +188,9 @@ function HeroNotes({
             {notes}
           </ChangeDisclosure>
         )}
-        {introduced && hero && !glance && <NewHero hero={hero} pathOf={page ? abilities : undefined} />}
+        {introduced && hero && !glance && <NewHero hero={hero} pathOf={abilities} />}
         {glance && hero && (
-          <NewHeroGlance hero={hero} name={name} page={page} pathOf={page ? abilities : undefined}>
+          <NewHeroGlance hero={hero} name={name} page={page} pathOf={abilities}>
             {later && reason}
             {later && count > 0 && notes}
           </NewHeroGlance>
@@ -258,16 +254,18 @@ function HeroRail({
               const role = entry.role && roles.get(entry.role)
               return (
                 <li key={entry.id}>
-                  <PlaceLink
-                    place={entry.spot}
-                    title={role?.label}
-                    aria-current={entry.id === reading ? "location" : undefined}
-                  >
+                  <PlaceLink place={entry.spot} aria-current={entry.id === reading ? "location" : undefined}>
                     <span aria-hidden="true">
                       {entry.image ? <WikiImage frameWidth={64} src={entry.image} alt="" /> : entry.name.charAt(0)}
                     </span>
                     {entry.name}
-                    {role && <HeroGlyph name={role.glyph} className="wiki-patch-rail-role" />}
+                    {role && (
+                      <WikiTip title={role.label}>
+                        <span className="wiki-patch-rail-role">
+                          <HeroGlyph name={role.glyph} />
+                        </span>
+                      </WikiTip>
+                    )}
                   </PlaceLink>
                 </li>
               )

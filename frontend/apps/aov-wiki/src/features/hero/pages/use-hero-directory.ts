@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 import { useSearchParams } from "react-router"
-import { rankedTier } from "@aov/ui/lib/hero-tier"
 import { unsoldWords } from "../../../components/price-words"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import {
@@ -11,7 +10,6 @@ import {
   heroReleasesQuery,
   type HeroListItem,
 } from "../../../lib/hero-api"
-import type { Release } from "../../../lib/skin-release"
 import {
   HERO_CHANGE,
   HERO_DIFFICULTIES,
@@ -20,18 +18,12 @@ import {
   selectedHeroFilters,
   type HeroDifficulty,
 } from "../../../lib/hero-classifications"
+import { heroPrices, heroReleases, heroStandings } from "../../../lib/hero-facts"
 import { libraryHeroes, libraryRuns } from "../../../lib/hero-forms"
 import { usePublishedChanges } from "../../../lib/wiki-patch-changes"
 import { DIFFICULTY_BAND_WORDS } from "@aov/ui/lib/hero-difficulty"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
-import {
-  heroDifficultyBand,
-  heroPriceIn,
-  heroSortOf,
-  type HeroPrice,
-  type HeroSort,
-  type HeroStanding,
-} from "../../../lib/hero-order"
+import { heroDifficultyBand, heroPriceIn, heroSortOf, type HeroSort } from "../../../lib/hero-order"
 
 /** The difficulty ratings of the hero profile are on the game's ten-point scale. */
 const DIFFICULTY_MAXIMUM = 10
@@ -89,41 +81,9 @@ export function useHeroDirectory() {
   const hasFilters = roles.length + positions.length + difficulties.length + changedOnly.length > 0
 
   // ---- Order ----
-  const standings = useMemo(() => {
-    const ranked = new Map<string, HeroStanding>(
-      (board.data?.snapshot ? board.data.entries : []).map(({ heroId, winRate, pickRate, banRate }) => {
-        const rates = { winRate, pickRate, banRate }
-        return [heroId, { ...rates, tier: rankedTier(rates)?.tier ?? null }]
-      }),
-    )
-    // The game ranks each form of a hero that holds forms, not the hero: its card takes the default form's place.
-    for (const hero of heroes) {
-      const form = (hero.forms ?? []).find((candidate) => ranked.has(candidate.id))
-      if (!ranked.has(hero.id) && form) ranked.set(hero.id, ranked.get(form.id)!)
-    }
-    return ranked
-  }, [board.data, heroes])
-  const prices = useMemo(() => {
-    const priced = new Map<string, HeroPrice>((shop.data?.prices ?? []).map((entry) => [entry.heroId, entry]))
-    // A hero that holds forms is sold as one: a form without a price of its own shows its hero's.
-    for (const hero of heroes) {
-      const shared = hero.holderId && priced.get(hero.holderId)
-      if (!priced.has(hero.id) && shared) priced.set(hero.id, shared)
-    }
-    return priced
-  }, [shop.data, heroes])
-  const releases = useMemo(() => {
-    const known = new Map<string, Release>((dated.data?.releases ?? []).map((entry) => [entry.heroId, entry]))
-    // A hero that holds forms came out with its first form; each form keeps its own day (ADR-053).
-    for (const hero of heroes) {
-      const first = (hero.forms ?? [])
-        .map((form) => known.get(form.id))
-        .filter((release): release is Release => !!release)
-        .sort((a, b) => a.releasedOn.localeCompare(b.releasedOn))[0]
-      if (!known.has(hero.id) && first) known.set(hero.id, first)
-    }
-    return known
-  }, [dated.data, heroes])
+  const standings = useMemo(() => heroStandings(board.data, heroes), [board.data, heroes])
+  const prices = useMemo(() => heroPrices(shop.data, heroes), [shop.data, heroes])
+  const releases = useMemo(() => heroReleases(dated.data, heroes), [dated.data, heroes])
   const sorts = useMemo(() => {
     const list: HeroSort[] = ["name"]
     if (heroes.some((hero) => typeof hero.difficulty === "number")) list.push("difficulty")

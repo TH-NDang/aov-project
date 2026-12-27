@@ -19,7 +19,8 @@ export function ViewSwitch<Value extends string>({
           key={option.value}
           type="button"
           aria-pressed={option.value === value}
-          onClick={() => onChange(option.value)}
+          // The view in force is no step anywhere, also in the history of a page that keeps it in the address.
+          onClick={() => option.value !== value && onChange(option.value)}
         >
           {option.label}
         </button>

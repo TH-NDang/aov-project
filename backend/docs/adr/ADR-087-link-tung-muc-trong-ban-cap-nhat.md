@@ -57,8 +57,20 @@ Sau khi xem, chủ dự án muốn trang một bản chia thành tab: Tổng qua
 - `?part=<phần>` mở tab của phần đó. Địa chỉ của bản, không kèm tên, mở Tổng quan.
 - Tên một mục (`?hero=…`, `?item=…`) mở tab chứa mục đó rồi cuộn tới nó. Thang tìm tên giữ nguyên; bậc 4 mở tab chứa nó,
   bậc 5 mở Tổng quan, cùng dòng "Bản này không có mục mà link nhắc tới.".
-- Đổi tab thay mục hiện có trong lịch sử, nên nút Quay lại rời trang của bản như trước.
+- Đổi tab thay mục hiện có trong lịch sử, nên nút Quay lại rời trang của bản như trước. Đã đổi ngày 27/12/2026, xem
+  phần dưới.
 - Mọi tab nằm sẵn trong trang và chỉ được ẩn đi, nên link đã gửi, kể cả dạng `#…`, tìm được mục mà không phải tải thêm.
+
+## Bổ sung 27/12/2026: mỗi tab là một bước trong lịch sử
+
+Chủ dự án thấy nút Quay lại của trình duyệt không hoạt động khi đổi tab, dù mỗi tab đã là một link riêng.
+
+- Sang một tab khác thêm một bước vào lịch sử trình duyệt; nút Quay lại về tab trước, đúng chỗ đang đọc. Vào một mục từ
+  Tổng quan hay từ danh sách tìm cũng vậy.
+- Đi trong cùng một tab thì thay bước hiện có. Danh sách tướng có thể được bấm hàng chục lần trong một lượt đọc, nên mỗi
+  lần một bước sẽ giữ người đọc lại trong trang. Bấm lại tab đang mở không thêm gì.
+- Quy tắc chung của Wiki nằm trong `frontend/docs/RESPONSIVE.md`: phần có link riêng là một bước, còn lọc, sắp xếp và
+  chọn một mục trong danh sách thì không.
 
 ## Phương án khác
 

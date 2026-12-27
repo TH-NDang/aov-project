@@ -77,10 +77,13 @@ export function useScrollMemory(scrollKey: string) {
   const entry = entryName(location)
   const here = useRef({ entry, scrollKey })
   const release = useRef<(() => void) | null>(null)
+  /** Where the window stood when the entry in view was opened. */
+  const opened = useRef(0)
 
   useEffect(() => {
     const before = window.history.scrollRestoration
     window.history.scrollRestoration = "manual"
+    opened.current = window.scrollY
     const first = memory.recall(here.current.entry)?.top
     if (first && !window.location.hash && documentReturned()) release.current = holdPlace(() => first)
     const write = () => memory.remember(here.current.entry, { top: window.scrollY })
@@ -106,6 +109,8 @@ export function useScrollMemory(scrollKey: string) {
     const from = here.current
     if (from.entry === entry) return
     stepped = true
+    // The entry left was never scrolled: a step back to it still finds it where it was opened.
+    if (memory.recall(from.entry)?.top === undefined) memory.remember(from.entry, { top: opened.current })
     here.current = { entry, scrollKey }
     release.current?.()
     release.current = null
@@ -113,6 +118,7 @@ export function useScrollMemory(scrollKey: string) {
     const arrival = scrollArrival({ action, pageChanged: from.scrollKey !== scrollKey, hash: location.hash, place })
     if (arrival === "restore" && place !== undefined) release.current = holdPlace(() => place)
     else if (arrival === "top") window.scrollTo(0, 0)
+    opened.current = window.scrollY
   }, [entry, scrollKey, action, location.hash])
 }
 

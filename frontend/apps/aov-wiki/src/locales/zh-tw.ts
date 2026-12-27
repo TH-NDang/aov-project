@@ -1281,6 +1281,8 @@ export const phrases: Phrases = {
   "Not the same everywhere": "各地區不同",
   "from one region to another ": "各地區之間 ",
   "Hero page": "英雄頁",
+  "See changes": "查看變更",
+  "Details page": "詳細頁面",
   "By value": "依數值",
   "By change": "依變化",
   "{0}: biggest rise": "{0}：升幅最大",

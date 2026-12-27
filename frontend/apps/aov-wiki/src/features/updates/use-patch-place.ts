@@ -21,10 +21,13 @@ const READING_LINE = 140
 /** How long a place just opened is held in view: pictures and notes above it still arrive and push it down. */
 const SETTLE_MS = 1500
 
-/** A step to a place of the notes: it takes the place of the address on screen, so Back still leaves the page. */
+/**
+ * A step to a place of the notes. One to another tab is a step of the history, so Back returns to the tab before; one
+ * inside the open tab takes the place of the address on screen, as reading on down the page does.
+ */
 interface PlaceStep {
   to: { search: string }
-  replace: true
+  replace: boolean
   state: { toPlace: true }
 }
 
@@ -77,12 +80,6 @@ export function useNamedPlace(shared: SharedPatch, ready: boolean) {
   // The test server moves on to another patch, so its links say which one they mean.
   const base = new URLSearchParams(search)
   if (shared.onTest) base.set(TEST_PATCH_PARAM, shared.patch.code)
-  const stepTo = (place: PatchPlace | null): PlaceStep => ({
-    to: { search: placeSearch(place, base.toString()) },
-    replace: true,
-    state: { toPlace: true },
-  })
-
   const old = readPlaceHash(hash)
   const rewritten = old && placeSearch(old, base.toString())
   useEffect(() => {
@@ -126,6 +123,11 @@ export function useNamedPlace(shared: SharedPatch, ready: boolean) {
   const missing = found?.missing && { wanted: found.missing, openedAt: found.place?.part ?? null }
   // While the notes load, the tab the address asks for is open already.
   const open = (found ? found.place?.part : wanted?.part) ?? null
+  const stepTo = (place: PatchPlace | null): PlaceStep => ({
+    to: { search: placeSearch(place, base.toString()) },
+    replace: (place?.part ?? null) === open,
+    state: { toPlace: true },
+  })
   return { open, named, missing, stepTo }
 }
 

@@ -95,6 +95,12 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
   const asOf = testServer ? {} : { seasonId: variant?.seasonId, patchVariantId: release.variantId }
   const pageOf = (path: string, removed = false) =>
     href(testServer && !removed ? pathAtVersion(path, { patchVariantId: release.variantId }) : path)
+  // The abilities are read as this update left them; a page of a patch on test already opens at that patch.
+  const abilityPathOf = (page: string) => (key: string) => {
+    const at = variant && !variant.isCurrent ? { seasonId: variant.seasonId, patchVariantId: release.variantId } : {}
+    const target = pathAtVersion(page, at)
+    return `${target}${target.includes("?") ? "&" : "?"}skill=${encodeURIComponent(key)}#wiki-kit-title`
+  }
   // Fixes are read apart from the balance changes: `rows` holds what the section shows, `fixes` what moves to the end.
   const sections = DOMAINS.map((domain, index) => {
     const all = results[index].data ?? []
@@ -232,6 +238,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
     const formed = !!forms.holderIdOf(row)
     const own = changeSetKind(row)
     const path = formed ? forms.pathOf(row) : look.hero ? `/hero/${look.hero.code}` : null
+    const page = path ? pageOf(path) : undefined
     return {
       ...look,
       ...(shared ? { image: undefined, splash: undefined } : {}),
@@ -243,7 +250,8 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       launch: forms.launchOf(row),
       role: roleOf({ row, hero: look.hero }),
       summary: parseChangeSummary(row.summary).text,
-      page: path ? pageOf(path) : undefined,
+      page,
+      abilityPath: page ? abilityPathOf(page) : undefined,
       shared,
       holder: forms.holderIdOf(row),
       formOrder: forms.formOrderOf(row),
@@ -265,19 +273,20 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
         const entry = catalogEntry(section.domain, row)
         const target = row.subject?.id ?? row.spellId
         const kind = changeKind(row)
+        const stands = armoryPlace(entry, row)
+        const read = () => entry && entryContents(entry, scope.locale, (id) => armoryItem(section.domain, id))
         return {
           ...spotOf(row),
           name: row.subject?.displayName ?? row.name ?? row.subject?.code ?? row.code ?? "",
           kind,
           image: armoryImage(row, entry),
           page: target && section.tab ? pageOf(warehousePath(section.tab, target), kind === "REMOVED") : null,
-          ...armoryPlace(entry, row),
+          ...stands,
+          group: groups.find(({ code }) => code === stands.category)?.name,
           place: row.subject?.shopPositions?.[0] ?? null,
           // For one that is new or whose note gives no figures; a patch still on test has the words of today for the rest.
-          gives:
-            entry && drawn && (kind === "ADDED" || !parseChangeSummary(row.summary).text)
-              ? entryContents(entry, scope.locale, (id) => armoryItem(section.domain, id))
-              : undefined,
+          gives: drawn && (kind === "ADDED" || !parseChangeSummary(row.summary).text) ? read() : undefined,
+          read,
           row,
         }
       })
@@ -321,16 +330,19 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
     if (section.domain === "HERO") {
       const fixed = section.fixes.map((row) => {
         const look = heroLook(row)
-        const page = look.hero ? pageOf(`/hero/${look.hero.code}`) : null
-        return { ...look, ...spotOf(row), kind: FIX_KIND, page, row } satisfies FixEntry
+        const page = look.hero ? pageOf(`/hero/${look.hero.code}`) : undefined
+        const abilityPath = page ? abilityPathOf(page) : undefined
+        return { ...look, ...spotOf(row), kind: FIX_KIND, page, abilityPath, row } satisfies FixEntry
       })
       return inPatchOrder(fixed, (entry) => ({ group: roleStanding(roleOf(entry)) }))
     }
-    const order = groupsOf(section.domain).map((group) => group.code)
+    const groups = groupsOf(section.domain)
+    const order = groups.map((group) => group.code)
     const standing = (row: PatchChangeRow) => armoryStanding(armoryPlace(catalogEntry(section.domain, row), row), order)
     return inPatchOrder(section.fixes, standing).map((row): FixEntry => {
       const target = row.subject?.id ?? row.spellId
       const entry = catalogEntry(section.domain, row)
+      const { category, tier } = armoryPlace(entry, row)
       return {
         ...spotOf(row),
         name: row.subject?.displayName ?? row.name ?? row.subject?.code ?? row.code ?? "",
@@ -338,6 +350,9 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
         image: armoryImage(row, entry),
         page: target && section.tab ? pageOf(warehousePath(section.tab, target)) : null,
         domainLabel: text(...PATCH_PART_NAMES[section.part]),
+        group: groups.find(({ code }) => code === category)?.name,
+        tier,
+        read: () => entry && entryContents(entry, scope.locale, (id) => armoryItem(section.domain, id)),
         row,
       }
     })

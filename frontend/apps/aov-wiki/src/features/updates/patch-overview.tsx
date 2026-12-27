@@ -1,27 +1,26 @@
 import type { CSSProperties, ReactNode } from "react"
-import { changeKindLabel, changeKindRank } from "@aov/ui/lib/change-kinds"
+import { changeKindRank } from "@aov/ui/lib/change-kinds"
 import { ChangeKindMark } from "../../components/change-tag"
 import type { PublicVideo } from "../../components/videos/video-model"
 import { VideoThumbnail } from "../../components/videos/video-player"
 import { HeroGlyph } from "../../components/hero-glyph"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
-import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { contentsWords, type EntryContents } from "../../lib/entry-contents"
 import { HERO_ROLES, localizedHeroOptions } from "../../lib/hero-classifications"
 import { PATCH_PART_NAMES, type PatchPart } from "../../lib/patch-address"
 import { armoryGroups } from "../../lib/patch-armory"
 import { inRuns } from "../../lib/patch-order"
 import { parseChangeSummary } from "../../lib/wiki-change-format"
 import { ArmoryGroupMark } from "./armory-group-mark"
+import { EntryLink, type LookedEntry } from "./entry-look"
 import { GroupRail } from "./group-rail"
 import type { ArmoryEntry } from "./patch-armory"
 import type { FixEntry } from "./patch-fixes"
 import type { HeroEntry } from "./patch-hero-notes"
 import { KindZone, PatchKind } from "./patch-kind"
 import { PlaceLink } from "./patch-place-link"
-import { PatchPartIcon, type TabEntry } from "./patch-tabs"
+import { PatchPartIcon } from "./patch-tabs"
 import type { ArmoryGroup } from "./use-armory-groups"
 import { TierMark } from "./tier-mark"
 import { useTierName } from "./use-tier-name"
@@ -46,10 +45,10 @@ const COLUMNS = { names: "48px", long: "minmax(0, 1fr)", small: "108px" }
 const SMALL_SHELF = 6
 /** How many stills lie on the pile of the videos. */
 const PILE = 3
-/** How much of a note the card of an icon holds. */
-const NOTE = 150
+/** How much of a note the look at an icon holds. */
+const NOTE = 220
 
-type IconEntry = TabEntry & { note?: string; category?: string | null; tier?: number | null }
+type IconEntry = LookedEntry & { id: string; note?: string; category?: string | null }
 
 const kindOf = (entry: { kind?: string | null }) => entry.kind ?? "UPDATED"
 
@@ -65,7 +64,7 @@ function brief(note: string | undefined) {
   return `${words.slice(0, words.lastIndexOf(" ", NOTE))}…`
 }
 
-/** An entry as its picture alone, going to its notes; a card names it and says what the patch did to it. */
+/** An entry as its picture alone, going to its notes; a look at it says what the patch did and has the way to its page. */
 function EntryIcon({
   entry,
   named = false,
@@ -77,31 +76,19 @@ function EntryIcon({
   /** The mark of its kind on its corner, where no heading around it says the kind. */
   marked?: boolean
 }) {
-  const { locale } = useWikiContext()
   const kind = kindOf(entry)
-  const note = brief(entry.note)
   return (
-    <WikiTip
-      title={entry.name}
-      line={
-        <>
-          <span className="wiki-patch-tip-kind">{changeKindLabel(kind, locale)}</span>
-          {note && <span className="wiki-patch-tip-note">{note}</span>}
-        </>
-      }
-    >
-      <PlaceLink place={entry.spot} className="wiki-patch-icon" data-kind={kind}>
-        <span className="wiki-patch-icon-art" aria-hidden="true">
-          <span>{entry.image ? <WikiImage frameWidth={96} src={entry.image} alt="" /> : entry.name.charAt(0)}</span>
-          {marked && (
-            <span className="wiki-patch-icon-mark">
-              <ChangeKindMark kind={kind} size={20} />
-            </span>
-          )}
-        </span>
-        <span className={named ? "wiki-patch-icon-name" : "sr-only"}>{entry.name}</span>
-      </PlaceLink>
-    </WikiTip>
+    <EntryLink entry={entry} note={{ text: brief(entry.note) }} className="wiki-patch-icon" data-kind={kind}>
+      <span className="wiki-patch-icon-art" aria-hidden="true">
+        <span>{entry.image ? <WikiImage frameWidth={96} src={entry.image} alt="" /> : entry.name.charAt(0)}</span>
+        {marked && (
+          <span className="wiki-patch-icon-mark">
+            <ChangeKindMark kind={kind} size={20} />
+          </span>
+        )}
+      </span>
+      <span className={named ? "wiki-patch-icon-name" : "sr-only"}>{entry.name}</span>
+    </EntryLink>
   )
 }
 
@@ -132,13 +119,13 @@ function Zone({ part, count, size, children }: { part: PatchPart; count: number;
 function Lead({ entry }: { entry: HeroEntry }) {
   const art = entry.splash ?? entry.portrait ?? entry.image
   return (
-    <PlaceLink place={entry.spot} className="wiki-patch-lead">
+    <EntryLink entry={entry} note={{ text: brief(entry.summary) }} className="wiki-patch-lead">
       {art && <WikiImage className="wiki-patch-lead-art" frameWidth={768} src={art} alt="" loading="eager" />}
       <span className="wiki-patch-lead-words">
         <strong>{entry.name}</strong>
         <PatchKind kind={kindOf(entry)} />
       </span>
-    </PlaceLink>
+    </EntryLink>
   )
 }
 
@@ -419,7 +406,7 @@ function VideoPile({ videos }: { videos: readonly PublicVideo[] }) {
  * as art and the others as faces sorted by what was done to them; then each part of the armory in the shape its things
  * have in the game, what was fixed and the videos. The entries of one kind are parted by role or by group, each named on
  * a line over its own, and a group by tier. Every list keeps the order of the patch (`inPatchOrder`). An icon goes to its own notes, a
- * part's name to its tab, and resting on an icon says what happened to it.
+ * part's name to its tab, and resting on an icon opens a look at it.
  */
 export function PatchOverview({
   heroes,
@@ -434,11 +421,10 @@ export function PatchOverview({
 }) {
   const text = useWikiText()
   const { open } = usePatchPlaces()
-  const noted = <T extends TabEntry & { gives?: EntryContents; row: { summary?: string | null } }>(
-    entry: T,
-  ): IconEntry => ({
+  // A new entry's look says all it gives, so its note, which only names it, is left out.
+  const noted = (entry: ArmoryEntry | FixEntry): IconEntry => ({
     ...entry,
-    note: entry.gives ? contentsWords(entry.gives) : parseChangeSummary(entry.row.summary).text,
+    note: "gives" in entry && entry.gives ? undefined : parseChangeSummary(entry.row.summary).text,
   })
   // Trays share lines, so they close the board together instead of standing alone between the parts with much to show.
   const parts = [...armory].sort(
@@ -460,7 +446,7 @@ export function PatchOverview({
         <Icons
           key={part}
           part={part}
-          entries={entries.map((entry) => ({ ...noted(entry), category: entry.category, tier: entry.tier }))}
+          entries={entries.map((entry) => ({ ...noted(entry), category: entry.category }))}
           groups={groups}
         />
       ))}

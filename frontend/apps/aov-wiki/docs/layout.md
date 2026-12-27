@@ -534,7 +534,15 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   cấp có số La Mã ở lề (`TierMark`), cấp cao nhất đứng đầu và to nhất, mỗi cấp dưới nhỏ hơn một chút; phần chỉ có một
   cấp thì không ghi. Loại có từ hai mươi mục kho trở lên, khi khối rộng từ 860px, là một bảng: mỗi nhóm một cột, mỗi cấp
   một hàng ngang có tên "Cấp III" ở đầu hàng (chủ dự án chọn, 25/12/2026). Hẹp hơn thì các nhóm xếp chồng và giữ số ở
-  lề. Rê chuột vào biểu tượng thì có thẻ nói loại và nội dung, bấm thì mở tab và tới đúng mục.
+  lề. Rê chuột vào biểu tượng thì có thẻ xem nhanh nói loại và nội dung, bấm thì mở tab và tới đúng mục.
+- Xem nhanh trước khi sang trang khác (chủ dự án, 27/12/2026; `LookLink` trong `src/components/look-link.tsx`): dừng chuột
+  ở tên hay ảnh của một mục thì thẻ nổi mở ra bên cạnh, bấm thì sang trang luôn. Màn hình cảm ứng không rê được nên bấm
+  mở phần xem nhanh trước: ngăn kéo từ đáy trên compact, thẻ nổi trên máy tính bảng; nút trong đó mới sang trang. Thẻ của
+  tướng (`useHeroLook`) có tranh với biệt danh, vai trò, vị trí, độ khó, giá, ngày ra mắt, số liệu đấu hạng kèm bậc, hàng
+  ảnh chiêu và nút "Trang tướng". Thẻ của kho (`EntryLink`) có ảnh, giá, nhóm, cấp, nội dung khi thẻ trên trang chưa nói,
+  và nút "Trang chi tiết". Ở Tổng quan thẻ nói thêm bản này đã đổi gì và có nút "Xem thay đổi"; ở đó bấm chỉ chuyển chỗ
+  trong trang nên không mở ngăn kéo. Tên có mũi tên nhỏ để biết bấm được. Trang khác cần xem nhanh thì dùng lại các phần này.
+- Rê chuột chỉ sáng viền hoặc nền (chủ dự án, 27/12/2026): không phóng to, nhấc, xoay hay dịch ảnh và chữ.
 - Màu trong trang một bản (chủ dự án, 26/12/2026: nhiều màu quá thì khó nhìn): chỉ dấu của loại thay đổi và giá trị mới
   mang màu. Nền vùng, đường kẻ, tên loại, tên nhóm và chữ ngắn cạnh dấu ("Tăng", "Giảm") đều trung tính; các thẻ chữ
   dùng chung với trang tướng nhận màu chữ qua `--change-word` đặt ở `.wiki-patch-panel`. Vàng chỉ ở tab đang mở.
@@ -555,7 +563,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   dấu mắt xích hiện cạnh tên, bấm mở tấm chia sẻ với ảnh xem trước của đúng chỗ đó (`PlaceShareLink`); màn hình cảm ứng
   luôn hiện dấu, và cuối mỗi tab trên compact có nút "Chia sẻ mục này". Địa chỉ là trang của bản kèm tên trong query: `?part=item`, `?hero=<mã>`, `?item=<mã>`,
   `?fix=<mã>` (`src/lib/patch-address.ts`). Bấm một tab, một biểu tượng hay một mục trong danh sách thì ghi
-  chỗ đó vào địa chỉ, thay mục hiện có trong lịch sử. Link mở ra thì trang mở tab của chỗ được nhắc, cuộn tới nó, mở phần
+  chỗ đó vào địa chỉ. Sang tab khác là một bước trong lịch sử trình duyệt: nút Quay lại về tab trước, đúng chỗ đang đọc
+  (chủ dự án, 27/12/2026). Đi trong cùng tab (danh sách tướng bên trái) thì thay bước hiện có, để đọc lần lượt nhiều
+  tướng không phải bấm Quay lại từng ấy lần. Link mở ra thì trang mở tab của chỗ được nhắc, cuộn tới nó, mở phần
   đang gấp, bỏ lọc đang giấu nó, và mục đó có viền sáng hơn.
 - Link không bao giờ dẫn tới trang trống: `src/lib/patch-places.ts` tìm theo tên hiện tại, tên cũ, id, rồi phần khác của
   bản; không còn mục đó thì mở tab chứa nó với dòng "Bản này không có mục mà link nhắc tới.". Mã bản lạ thì mở danh sách
