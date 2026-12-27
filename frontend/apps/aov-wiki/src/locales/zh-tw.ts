@@ -2645,6 +2645,8 @@ export const phrases: Phrases = {
   Replaced: "取代舊英雄",
   Renamed: "改名",
   "Old art": "舊圖",
+  "Old default art": "舊預設圖",
+  "Old face": "舊頭像",
   Moment: "里程碑",
   "Damage taken": "承受傷害",
   Strengths: "優點",

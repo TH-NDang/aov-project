@@ -2675,6 +2675,8 @@ export const phrases: Phrases = {
   Replaced: "ถูกแทนที่",
   Renamed: "เปลี่ยนชื่อ",
   "Old art": "ภาพเก่า",
+  "Old default art": "ภาพเริ่มต้นเก่า",
+  "Old face": "ใบหน้าเก่า",
   Moment: "เหตุการณ์สำคัญ",
   "Damage taken": "ความเสียหายที่รับ",
   Strengths: "จุดแข็ง",
