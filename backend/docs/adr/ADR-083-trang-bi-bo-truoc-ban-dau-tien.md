@@ -37,6 +37,7 @@ Phụ trợ cũ đã có lối riêng cho việc này (`legacy`, `availability=R
 
 ## Bổ sung 27/12/2026 — câu tóm tắt ở mọi ngôn ngữ
 
-14 câu đầu tiên được ghi trước khi Wiki có tiếng Trung (Đài Loan), Thái và Indonesia (ADR-084), nên người đọc ba ngôn
-ngữ này gặp câu tiếng Anh. V133 thêm ba bản dịch vào các câu đã ghi, không đổi chữ nào đã có. Đây là lần duy nhất chốt
-"không sửa được" được mở; việc bỏ ghi từ nay cần đủ năm ngôn ngữ ngay lúc ghi.
+Câu tóm tắt của 14 lần bỏ không có bản và 11 lần bỏ có bản (ADR-065) được ghi trước khi Wiki có tiếng Trung (Đài Loan),
+Thái và Indonesia (ADR-084), nên người đọc ba ngôn ngữ này gặp câu tiếng Anh. V133 thêm ba bản dịch vào các câu đã ghi,
+không đổi chữ nào đã có. Đây là lần duy nhất chốt "không sửa được" được mở; việc bỏ ghi từ nay cần đủ năm ngôn ngữ ngay
+lúc ghi.

@@ -1,11 +1,20 @@
--- The sentence that says when an item left the game (ADR-083) was recorded in Vietnamese and English only, so readers
--- of the Chinese, Thai and Indonesian wiki (ADR-084) got the English one. Adds the missing languages to it.
+-- The sentence recorded with an item's removal, with or without a patch (ADR-065, ADR-083), was in Vietnamese and
+-- English only, so readers of the Chinese, Thai and Indonesian wiki (ADR-084) got the English one. Adds the missing
+-- languages to it.
 --
 -- A recorded change stays as it was confirmed, so its guard is off for this update only, as V115 did: no recorded word
 -- changes, languages are added. A database without these records is left unchanged.
 ALTER TABLE item.item_patch_change_set DISABLE TRIGGER item_change_immutable;
 
 WITH sentence (english, chinese, thai, indonesian) AS (VALUES
+    ('Removed from the game.',
+     '已自遊戲中移除。',
+     'ถูกนำออกจากเกม',
+     'Dihapus dari game.'),
+    ('Removed from the game with the rest of its line.',
+     '與同系列裝備一同自遊戲中移除。',
+     'ถูกนำออกจากเกมพร้อมไอเทมอื่นในสายเดียวกัน',
+     'Dihapus dari game bersama item lain di rangkaiannya.'),
     ('Removed from the game in 2017.',
      '於2017年自遊戲中移除。',
      'ถูกนำออกจากเกมในปี 2017',
@@ -37,7 +46,7 @@ SET translations = change.translations || (
     FROM added
     WHERE change.translations @> jsonb_build_array(jsonb_build_object('locale', 'en-US', 'text', added.english))
       AND NOT change.translations @> jsonb_build_array(jsonb_build_object('locale', added.locale)))
-WHERE change.patch_variant_id IS NULL
+WHERE change.kinds = '["REMOVED"]'::jsonb
   AND EXISTS (
     SELECT 1 FROM added
     WHERE change.translations @> jsonb_build_array(jsonb_build_object('locale', 'en-US', 'text', added.english))
