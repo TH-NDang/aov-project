@@ -16,12 +16,12 @@ export const VOICE_NAMES: Record<VoiceId, [name: string, what: string]> = {
 }
 
 /** Which languages a kind of voice can say here, out of those a video can be dubbed into. */
-export const saidBy = (program: ProgramState | undefined, engine: EngineId, spoken: Lang) =>
+export const saidBy = (program: ProgramState | undefined, engine: EngineId, spoken: Lang | null) =>
   LANGS.filter((lang) => lang !== spoken && speaks(program, engine, lang))
 
 /** Told only where it is not all of them. */
 export function onlyFor(langs: Lang[]) {
-  if (langs.length === LANGS.length - 1) return ""
+  if (langs.length >= LANGS.length - 1) return ""
   const names = langs.map(shortName)
   const last = names.pop()
   return ` Chỉ tiếng ${names.length > 0 ? `${names.join(", ")} và ${last}` : last}.`

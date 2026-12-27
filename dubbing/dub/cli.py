@@ -19,7 +19,9 @@ WEB = Path(__file__).parent / "web"
 def main() -> None:
     ask = argparse.ArgumentParser(prog="uv run -m dub", description=__doc__)
     ask.add_argument("video", nargs="?", type=Path, help="dub this file right here instead of opening the screen")
-    ask.add_argument("--from", dest="spoken", choices=list(LANGUAGES), default="vi", help="what is spoken in it")
+    ask.add_argument(
+        "--from", dest="spoken", choices=list(LANGUAGES), help="what is spoken in it; left out, it is told by listening"
+    )
     ask.add_argument("--to", nargs="+", choices=list(LANGUAGES), help="languages to dub into")
     ask.add_argument(
         "--voice",
@@ -38,14 +40,17 @@ def main() -> None:
         for name in ("ffmpeg", "ffprobe"):
             tool(name)
         if asked.video:
-            languages = asked.to or ["en" if asked.spoken == "vi" else "vi"]
-            if asked.spoken in languages:
-                sys.exit("A video is not dubbed into its own language: change --from or --to.")
             if asked.voice in FOLLOWS and not asked.consent:
                 sys.exit(
                     "Add --consent once the narrator has agreed to a voice that follows theirs, or use --voice light."
                 )
-            dub_file(asked.video, asked.spoken, languages, asked.voice, asked.speaker)
+            if not asked.video.is_file():
+                sys.exit(f"No such file: {asked.video}")
+            spoken = asked.spoken or spoken_in(asked.video)
+            languages = asked.to or ["en" if spoken == "vi" else "vi"]
+            if spoken in languages:
+                sys.exit("A video is not dubbed into its own language: change --from or --to.")
+            dub_file(asked.video, spoken, languages, asked.voice, asked.speaker)
         else:
             serve(asked.host, asked.port, not asked.no_open)
     except DubError as error:
@@ -80,12 +85,23 @@ def build_screen() -> None:
     subprocess.run([pnpm, "--filter", "@aov/dubbing", "build"], cwd=FRONTEND, check=True)
 
 
+def spoken_in(video: Path) -> str:
+    from . import models, tongue
+
+    parts = models.parts_of(models.TONGUE)
+    models.fetch(parts, lambda done, total: print(f"\r   download {done / total:.0%}".ljust(40), end="", flush=True))
+    guess = tongue.recognise(video, lambda *_: None)
+    if not guess["spoken"]:
+        sys.exit("Could not tell what is spoken in it: say so with --from.")
+    doubt = "" if guess["sure"] else " (not sure: say so with --from if it is another)"
+    print(f"\rSpoken in it: {LANGUAGES[guess['spoken']]}{doubt}".ljust(40), flush=True)
+    return guess["spoken"]
+
+
 def dub_file(video: Path, spoken: str, languages: list[str], engine: str, speaker: str) -> None:
     from .jobs import Job, Jobs
     from .store import Store
 
-    if not video.is_file():
-        sys.exit(f"No such file: {video}")
     store = Store()
     jobs = Jobs(store)
     source = f"source{video.suffix.lower()}"

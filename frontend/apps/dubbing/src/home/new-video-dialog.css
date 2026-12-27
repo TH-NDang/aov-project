@@ -14,3 +14,14 @@
     aspect-ratio: auto;
   }
 }
+
+/* Most videos are copied before anybody would see how far it is. */
+.dub-late {
+  animation: dub-late 200ms 500ms backwards;
+}
+
+@keyframes dub-late {
+  from {
+    opacity: 0;
+  }
+}

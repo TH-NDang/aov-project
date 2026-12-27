@@ -17,6 +17,8 @@ from .store import Store, apply_news
 
 IDLE = 60
 """Seconds without work after which the process ends and gives its memory back."""
+SOON = 5
+"""The same for work that comes once in a while."""
 ONCE = ("prepare", "setup", "export")
 """Kinds of which a second one, asked for while the first is still there, is the first."""
 
@@ -59,8 +61,9 @@ class Job:
 
 
 class Jobs:
-    def __init__(self, store: Store, worker: list[str] | None = None):
+    def __init__(self, store: Store, worker: list[str] | None = None, idle: float = IDLE):
         self.store = store
+        self._idle = idle
         self._command = worker or [sys.executable, "-m", "dub.worker"]
         self._waiting: deque[Job] = deque()
         self._recent: deque[Job] = deque(maxlen=60)
@@ -137,7 +140,7 @@ class Jobs:
     def _loop(self) -> None:
         while True:
             with self._wake:
-                self._wake.wait_for(lambda: self._waiting or self._closed, IDLE if self._process else None)
+                self._wake.wait_for(lambda: self._waiting or self._closed, self._idle if self._process else None)
                 if self._closed:
                     return
                 if not self._waiting:

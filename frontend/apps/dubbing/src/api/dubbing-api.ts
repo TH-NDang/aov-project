@@ -13,13 +13,18 @@ export const dubKeys = {
 }
 
 export type NewVideo = {
-  file: File
+  /** One that was sent before. */
+  video: string
+  name: string
   spoken: Lang
   targets: Lang[]
   engine: EngineId
   speaker: SpeakerId
   consent: boolean
 }
+
+/** What is spoken in a video: nothing when nobody speaks, or in a language that is not one of ours. */
+export type Guess = { spoken: Lang | null; sure: boolean }
 
 export type JobAsk =
   | { kind: "prepare"; again?: boolean }
@@ -37,12 +42,12 @@ export const dubApi = {
   setup: (voice: VoiceId) => call<Job>("POST", "/api/setup", { voice }),
   projects: () => call<ProjectSummary[]>("GET", "/api/projects"),
   addSample: () => call<Project>("POST", "/api/sample"),
-  addVideo(video: NewVideo, progress: (share: number) => void, signal: AbortSignal) {
-    const { file, spoken, targets, engine, speaker, consent } = video
-    const asked = new URLSearchParams({ name: file.name, spoken, engine, speaker, consent: String(consent) })
-    targets.forEach((lang) => asked.append("targets", lang))
-    return send<Project>(`/api/projects?${asked}`, file, progress, signal)
-  },
+  /** Sends a video as soon as it is chosen; it becomes a project once the person has said what to do with it. */
+  sendVideo: (file: File, progress: (share: number) => void, signal: AbortSignal) =>
+    send<{ id: string }>(`/api/videos?${new URLSearchParams({ name: file.name })}`, file, progress, signal),
+  recognise: (video: string) => call<Guess>("POST", `/api/videos/${video}/spoken`),
+  dropVideo: (video: string) => call("DELETE", `/api/videos/${video}`),
+  addVideo: (video: NewVideo) => call<Project>("POST", "/api/projects", video),
   project: (id: string) => call<Project>("GET", `/api/projects/${id}`),
   pulse: (id: string) => call<{ rev: number; jobs: Job[] }>("GET", `/api/projects/${id}/pulse`),
   edit: (id: string, edits: Edit[]) => call<Project>("PATCH", `/api/projects/${id}`, { edits }),

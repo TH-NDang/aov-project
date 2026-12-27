@@ -39,15 +39,20 @@ Bước nào hỏng hoặc bị dừng thì bấm **Thử lại**, chương trì
 uv run -m dub video.mp4 --to en th --consent       # giọng giống người nói
 uv run -m dub video.mp4 --to en --voice near --consent   # gần giống người nói, tiếng Anh, nhanh
 uv run -m dub video.mp4 --to en --voice light      # giọng có sẵn, nhanh
-uv run -m dub video.mp4 --from th --to vi --voice light --speaker minh-triet   # video tiếng Thái sang tiếng Việt
+uv run -m dub video.mp4 --voice light --speaker minh-triet   # video nước ngoài sang tiếng Việt, tự nhận biết tiếng
 ```
 
 Tệp xuất nằm cạnh video: `video.en.mp4`, `video.en.m4a`, `video.en.srt`. Thêm `--consent` nghĩa là chủ giọng đã đồng ý.
 
 ## Video tiếng nước ngoài
 
-Khi thêm video, chọn **Tiếng trong video**, chương trình tự đặt đích là tiếng Việt và giọng có sẵn. Chọn nhầm tiếng thì mở video, vào
-**Cài đặt > Lời video này > Ghi lại** và chọn lại.
+Chọn video xong, chương trình tự nhận biết **Tiếng trong video** trong vài giây (lần đầu tải thêm 103 MB). Video nước ngoài thì đích là
+tiếng Việt và giọng có sẵn, video tiếng Việt thì đích là tiếng Anh. Bấm tiếng khác để đổi, không cần đợi nhận biết xong. Không ai nói,
+hoặc nói một thứ tiếng ngoài năm tiếng này, thì chương trình để bạn chọn. Lỡ bắt đầu với sai tiếng thì mở video, vào **Cài đặt > Lời
+video này > Ghi lại** và chọn lại. Ở lệnh, bỏ `--from` là tự nhận biết.
+
+Bộ nhận biết là Whisper tiny, nghe tới tám đoạn 30 giây rải khắp video, đủ chắc thì dừng. Thử với 100 đoạn người thật nói (FLEURS) ở năm thứ
+tiếng, ghép tiếng game làm nền, có lúc to hơn giọng: nghe một đoạn có thể nhầm tiếng Thái hay Indonesia, gộp vài đoạn thì đúng hết.
 
 Lời tiếng Anh, Thái, Indonesia và Trung do Qwen3-ASR 0.6B ghi (tải 987 MB lần đầu, cần khoảng 1,8 GB bộ nhớ trống). Bộ này không cho
 biết từng từ nói lúc nào, nên giờ của mỗi câu được ước theo độ dài chữ và chỗ nghỉ: thử bốn video mẫu lệch dưới nửa giây, trừ vài
@@ -165,7 +170,7 @@ uv run ruff check .
 uv run ruff format .
 ```
 
-Giấy phép: VoxCPM2, VieNeu-TTS (cả sáu giọng có sẵn), MOSS Audio Tokenizer, SEA-G2P và Qwen3-ASR Apache 2.0, Silero VAD MIT, bảng chữ giản thể của OpenCC Apache 2.0, Pocket TTS CC BY 4.0 (ghi nguồn Kyutai), Supertonic OpenRAIL-M (có điều
+Giấy phép: VoxCPM2, VieNeu-TTS (cả sáu giọng có sẵn), MOSS Audio Tokenizer, SEA-G2P và Qwen3-ASR Apache 2.0, Silero VAD và Whisper tiny MIT, bảng chữ giản thể của OpenCC Apache 2.0, Pocket TTS CC BY 4.0 (ghi nguồn Kyutai), Supertonic OpenRAIL-M (có điều
 khoản sử dụng).
 
 **Bộ ghi lời Zipformer-30M là CC BY-NC-ND 4.0, không cho dùng thương mại.** Dùng thử cho mình thì được; trước khi làm video có thu

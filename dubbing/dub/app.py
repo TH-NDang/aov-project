@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import json
 import tempfile
 import threading
 import time
@@ -14,9 +15,9 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from . import claude, models, names, sample, voice, work
+from . import claude, media, models, names, sample, tongue, voice, work
 from .config import DubError, keep_key, password, translate_model
-from .jobs import Job, Jobs
+from .jobs import SOON, Job, Jobs
 from .store import Store, apply_edit
 
 WEB = Path(__file__).parent / "web"
@@ -30,6 +31,16 @@ SpeakerName = Literal["hai-dang", "truc-ly", "quang-son", "ngoc-tran", "minh-tri
 VoiceName = Literal["voxcpm", "pocket", "supertonic", "vieneu"]
 Mood = Literal["clear", "excited", "surprised", "playful", "calm", "warm"]
 LineId = Annotated[str, Field(pattern=r"^[0-9a-f]{8}$")]
+
+
+class NewVideo(BaseModel):
+    video: str
+    name: str = Field(min_length=1, max_length=200)
+    spoken: Language
+    targets: list[Language] = Field(min_length=1)
+    engine: EngineName = "clone"
+    speaker: SpeakerName = "hai-dang"
+    consent: bool = False
 
 
 class LineEdit(BaseModel):
@@ -112,10 +123,13 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
         app.state.store = Store()
         app.state.store.empty_bin()
         app.state.jobs = Jobs(app.state.store, worker)
+        # What a person waits for does not stand in line behind the dubbing of another video.
+        app.state.quick = Jobs(app.state.store, worker, SOON)
         # The first look at it loads a big library; the first page should not wait for that.
         threading.Thread(target=claude.ready, daemon=True).start()
         yield
         app.state.jobs.close()
+        app.state.quick.close()
 
     app = FastAPI(title="Dubbing", lifespan=life, docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -124,6 +138,9 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
 
     def jobs() -> Jobs:
         return app.state.jobs
+
+    def quick() -> Jobs:
+        return app.state.quick
 
     @app.exception_handler(DubError)
     async def explained(_: Request, error: DubError) -> JSONResponse:
@@ -148,22 +165,27 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
         answer.set_cookie("dub", session_key(), max_age=30 * 86_400, httponly=True, samesite="strict", secure=secure)
         return answer
 
+    def left(names: list[str]) -> int:
+        """How much of these models is still to be fetched."""
+        return sum(models.MODELS[name].left for name in models.missing(names))
+
     @app.get("/api/state")
     def state() -> dict:
         def shown(name: str) -> dict:
-            need = models.missing(voice.files_for(name))
+            files = voice.files_for(name)
             return {
                 "id": name,
                 "engines": voice.VOICES[name].engines,
                 "languages": voice.VOICES[name].languages,
-                "ready": not need,
-                "download": sum(models.MODELS[model].left for model in need),
+                "ready": not models.missing(files),
+                "download": left(files),
                 "elsewhere": voice.elsewhere(name),
             }
 
         return {
             "voices": [shown(name) for name in voice.VOICES],
             "translate": {"ready": claude.ready(), "model": translate_model(), "here": local_only},
+            "tongue": {"download": left(models.parts_of(models.TONGUE))},
             "sample": sample.there(),
             "jobs": jobs().shown(""),
         }
@@ -196,33 +218,50 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
         at_work = jobs().shown()
         return [{**p, "jobs": [job for job in at_work if job["project"] == p["id"]]} for p in store().summaries()]
 
-    @app.post("/api/projects")
-    async def create(
-        request: Request,
-        name: Annotated[str, Query(min_length=1, max_length=200)],
-        targets: Annotated[list[Language], Query(min_length=1)],
-        spoken: Language = "vi",
-        engine: EngineName = "clone",
-        speaker: SpeakerName = "hai-dang",
-        consent: bool = False,
-    ) -> dict:
-        """The video itself is the body, so that a big file goes straight to the disk."""
-        file = Path(name)
-        if file.suffix.lower() not in VIDEO_ENDINGS:
+    @app.post("/api/videos")
+    async def receive(request: Request, name: Annotated[str, Query(min_length=1, max_length=200)]) -> dict:
+        """A video as soon as it is chosen, before anything is said about it. It is the body itself, so that a big file
+        goes straight to the disk."""
+        ending = Path(name).suffix.lower()
+        if ending not in VIDEO_ENDINGS:
             raise DubError("NOT_A_VIDEO", "not a kind of video known here")
-        if engine in voice.FOLLOWS and not consent:
-            raise DubError("NO_CONSENT", "the person who speaks has to agree to a voice that follows theirs")
-        if spoken in targets:
-            raise DubError("BAD_EDIT", "a video is not dubbed into its own language")
-        source, languages = f"source{file.suffix.lower()}", list(dict.fromkeys(targets))
-        project = store().create(file.stem, source, languages, engine, consent, spoken, speaker)
+        video, file = store().receive(ending)
         try:
-            with (store().folder(project["id"]) / project["source"]).open("wb") as out:
+            with file.open("wb") as out:
                 async for block in request.stream():
                     await run_in_threadpool(out.write, block)
-        except BaseException:  # the browser went away in the middle
-            store().remove(project["id"])
+            await run_in_threadpool(media.probe, file)
+        except BaseException:  # no video, or the browser went away in the middle
+            store().drop(video)
             raise
+        return {"id": video}
+
+    @app.post("/api/videos/{video}/spoken")
+    def spoken_in(video: str) -> tongue.Guess:
+        """What is spoken in it. Whoever asks waits for the answer, whatever else is being worked on."""
+        source = store().received(video)
+        answer = source.with_name("spoken.json")
+        job = Job("recognise", id=video, extra={"video": str(source), "target": str(answer)})
+        quick().wait(quick().add(job), 900)
+        return json.loads(answer.read_text(encoding="utf-8"))
+
+    @app.delete("/api/videos/{video}")
+    def drop(video: str) -> dict:
+        quick().stop(video)
+        store().drop(video)
+        return {"ok": True}
+
+    @app.post("/api/projects")
+    def create(ask: NewVideo) -> dict:
+        if ask.engine in voice.FOLLOWS and not ask.consent:
+            raise DubError("NO_CONSENT", "the person who speaks has to agree to a voice that follows theirs")
+        if ask.spoken in ask.targets:
+            raise DubError("BAD_EDIT", "a video is not dubbed into its own language")
+        source, languages = store().received(ask.video), list(dict.fromkeys(ask.targets))
+        quick().stop(ask.video)  # the person was faster than the listening
+        project = store().create(
+            ask.name, source.name, languages, ask.engine, ask.consent, ask.spoken, ask.speaker, received=ask.video
+        )
         jobs().add(Job("prepare", project["id"], onward=True))
         return project
 

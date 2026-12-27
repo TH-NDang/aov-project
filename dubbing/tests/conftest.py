@@ -32,6 +32,21 @@ def client(tmp_path, monkeypatch):
         yield client
 
 
+def sent(client: TestClient, video: Path) -> str:
+    """A video that was chosen on the screen, before anything is said about it."""
+    answer = client.post("/api/videos", params={"name": video.name}, content=video.read_bytes())
+    assert answer.status_code == 200, answer.text
+    return answer.json()["id"]
+
+
+def added(client: TestClient, video: Path, **said: object) -> str:
+    """One the person said everything about, so that the work on it starts."""
+    asked = {"video": sent(client, video), "name": video.stem, "spoken": "vi", "engine": "light", **said}
+    made = client.post("/api/projects", json=asked)
+    assert made.status_code == 200, made.text
+    return made.json()["id"]
+
+
 def settle(client: TestClient, project: str, seconds: float = 30) -> dict:
     """Waits until nothing is under way any more, and returns the project."""
     end = time.monotonic() + seconds
@@ -46,10 +61,4 @@ def settle(client: TestClient, project: str, seconds: float = 30) -> dict:
 @pytest.fixture
 def dubbed(client, video) -> dict:
     """A project taken all the way through, into English and Thai."""
-    made = client.post(
-        "/api/projects",
-        params={"name": video.name, "targets": ["en", "th"], "engine": "clone", "consent": True},
-        content=video.read_bytes(),
-    )
-    assert made.status_code == 200, made.text
-    return settle(client, made.json()["id"])
+    return settle(client, added(client, video, targets=["en", "th"], engine="clone", consent=True))

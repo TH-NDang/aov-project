@@ -14,6 +14,7 @@ from .config import DubError, projects_dir
 from .voice import FOLLOWS, SPEAKERS
 
 ID = re.compile(r"[0-9a-f]{12}")
+A_DAY = 86_400
 
 
 class Store:
@@ -53,6 +54,29 @@ class Store:
             found = [path.parent.name for path in projects_dir().glob("*/project.json")]
             return sorted((summary(self.get(p)) for p in found if ID.fullmatch(p)), key=lambda p: -p["updated"])
 
+    def receive(self, ending: str) -> tuple[str, Path]:
+        """A place for a video that is being sent. It is no project until the person has said what to do with it."""
+        for old in self._received().glob("*"):
+            if time.time() - old.stat().st_mtime > A_DAY:  # its window was closed without a word
+                shutil.rmtree(old, ignore_errors=True)
+        video = uuid.uuid4().hex[:12]
+        folder = self._received() / video
+        folder.mkdir(parents=True)
+        return video, folder / f"source{ending}"
+
+    def received(self, video: str) -> Path:
+        found = list((self._received() / video).glob("source.*")) if ID.fullmatch(video) else []
+        if not found:
+            raise DubError("NOT_FOUND", "no such video")
+        return found[0]
+
+    def drop(self, video: str) -> None:
+        shutil.rmtree(self.received(video).parent, ignore_errors=True)
+
+    @staticmethod
+    def _received() -> Path:
+        return projects_dir() / ".received"
+
     def create(
         self,
         name: str,
@@ -62,10 +86,12 @@ class Store:
         consent: bool = False,
         spoken: str = "vi",
         speaker: str = SPEAKERS[0],
+        received: str = "",
     ) -> dict:
+        """A new project. `received` is a video sent before, whose folder becomes that of the project."""
         now = time.time()
         project = {
-            "id": uuid.uuid4().hex[:12],
+            "id": received or uuid.uuid4().hex[:12],
             "rev": 0,
             "name": name,
             "created": now,
@@ -87,7 +113,11 @@ class Store:
             "exports": {},
         }
         with self._lock:
-            self.folder(project["id"]).mkdir(parents=True)
+            folder = self.folder(project["id"])
+            if received:
+                replace(self.received(received).parent, folder)
+            else:
+                folder.mkdir(parents=True)
             self._open[project["id"]] = project
             self._save(project)
             return json.loads(json.dumps(project))
@@ -106,14 +136,7 @@ class Store:
         path = self.folder(project["id"]) / "project.json"
         aside = path.with_suffix(".part")
         aside.write_text(json.dumps(project, ensure_ascii=False), encoding="utf-8")
-        for attempt in range(20):
-            try:
-                os.replace(aside, path)
-                return
-            except PermissionError:  # Windows, while something such as a virus scanner reads the old file
-                if attempt == 19:
-                    raise
-                time.sleep(0.05)
+        replace(aside, path)
 
     def remove(self, project: str) -> None:
         """Puts the project aside. It can be brought back until the program starts anew."""
@@ -133,7 +156,19 @@ class Store:
             return summary(self.get(project))
 
     def empty_bin(self) -> None:
-        shutil.rmtree(projects_dir() / ".removed", ignore_errors=True)
+        for aside in (projects_dir() / ".removed", self._received()):
+            shutil.rmtree(aside, ignore_errors=True)
+
+
+def replace(old: Path, new: Path) -> None:
+    for attempt in range(40):
+        try:
+            os.replace(old, new)
+            return
+        except PermissionError:  # Windows, while something such as a virus scanner still reads there
+            if attempt == 39:
+                raise
+            time.sleep(0.05)
 
 
 def summary(project: dict) -> dict:

@@ -97,6 +97,8 @@ export type ProgramState = {
   voices: Voice[]
   /** `here`: this machine is where the program runs, so its key can be written down from the screen. */
   translate: { ready: boolean; model: string; here: boolean }
+  /** What tells the language of a video, and how much of it is still to be fetched. */
+  tongue: { download: number }
   sample: boolean
   jobs: Job[]
 }

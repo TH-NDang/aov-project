@@ -12,7 +12,21 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from dub import claude, config, fit, listen, models, names, split, translate, vietnamese, voice, voxcpm, voxcpm_files
+from dub import (
+    claude,
+    config,
+    fit,
+    listen,
+    models,
+    names,
+    split,
+    tongue,
+    translate,
+    vietnamese,
+    voice,
+    voxcpm,
+    voxcpm_files,
+)
 from dub.config import SAMPLE_RATE, DubError
 from dub.models import Model
 from dub.work import Work, srt
@@ -85,6 +99,50 @@ def test_words_without_times_are_laid_over_the_speech():
     assert said[2][1] == 3.0
     assert said[-1][2] == 5.0
     assert said[4][2] - said[4][1] > said[5][2] - said[5][1]
+
+
+@pytest.mark.parametrize(
+    ("pieces", "guess", "listened"),
+    [
+        ([{"vi": 0.9, "km": 0.02}] * 8, ("vi", True), 2),
+        # The game alone sounds a little like English; the voice that comes later counts for more.
+        ([{"en": 0.15}, {"en": 0.15}, {"id": 0.6, "ms": 0.3}, {"ms": 0.8, "en": 0.1}] * 2, ("id", True), 8),
+        ([{"th": 0.5, "zh": 0.4}] * 8, ("th", False), 8),
+        ([{"en": 0.02}] * 8, (None, False), 8),
+        ([{"ja": 0.9, "en": 0.05}] * 8, (None, False), 2),
+    ],
+)
+def test_the_language_of_a_video(monkeypatch, pieces, guess, listened):
+    heard = []
+
+    class Ears:
+        def __init__(self, _folder):
+            self.left = iter(pieces)
+
+        def languages(self, sound):
+            heard.append(sound)
+            return next(self.left)
+
+    monkeypatch.setattr(tongue, "Ears", Ears)
+    monkeypatch.setattr(tongue.media, "probe", lambda _video: {"duration": 600})
+    monkeypatch.setattr(tongue.media, "samples", lambda _video, _rate, start, _seconds: start)
+    told = tongue.recognise(None, lambda *_: None)
+    assert ((told["spoken"], told["sure"]), len(heard)) == (guess, listened)
+
+
+def test_where_the_language_is_listened_for():
+    assert tongue.places(12) == [0]
+    assert tongue.places(45) == [3.75, 11.25]
+    whole = tongue.places(600)
+    assert len(whole) == 8 and set(whole[:2]) == {249.38, 320.62} and min(whole) > 30 and max(whole) < 540
+
+
+def test_sound_as_whisper_reads_it():
+    tone = np.sin(2 * np.pi * 1000 * np.arange(5 * 16_000) / 16_000).astype(np.float32)
+    seen = tongue.spectrum(tone)
+    assert (seen.shape, seen.dtype) == ((80, 3000), np.float32)
+    assert seen[:, 100].argmax() == 26  # 1 kHz among the 80 pitches
+    assert seen[:, 2000].max() == seen.min()
 
 
 def test_languages_without_spaces_come_in_pieces():

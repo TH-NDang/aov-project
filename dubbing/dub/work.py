@@ -12,7 +12,7 @@ from pathlib import Path
 
 import soundfile as sf
 
-from . import claude, fit, listen, media, models, split, translate, voice
+from . import claude, fit, listen, media, models, split, tongue, translate, voice
 from .config import SAMPLE_RATE, DubError
 
 Emit = Callable[..., None]
@@ -46,6 +46,12 @@ class Work:
 
     def setup(self, task: dict) -> None:
         self._have(voice.files_for(task["engine"]))
+
+    def recognise(self, task: dict) -> None:
+        """Tells what is spoken in a video nobody has said anything about yet."""
+        self._have(models.parts_of(models.TONGUE))
+        guess = tongue.recognise(Path(task["video"]), self._step("recognise"))
+        Path(task["target"]).write_text(json.dumps(guess), encoding="utf-8")
 
     def prepare(self, task: dict) -> None:
         """Opens the video, takes the voice out of its sound and writes down what is said. A step whose file is there

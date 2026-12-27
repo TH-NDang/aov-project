@@ -6,7 +6,7 @@ import time
 
 import numpy as np
 
-from dub import claude, listen, models, split, translate, voice, worker
+from dub import claude, listen, models, split, tongue, translate, voice, worker
 
 
 def separate(sound, voice_file, bed, progress):
@@ -45,6 +45,13 @@ def translated(asked, _spoken, language, wanted, done, before):
     done(answers, len(answers), len(answers))
 
 
+def recognise(video, progress):
+    assert video.exists()
+    time.sleep(float(os.environ.get("FAKE_SLOW", "0")))
+    progress(1, 1)
+    return {"spoken": "th", "sure": True}
+
+
 class Voices:
     def say(self, _engine, ask):
         time.sleep(float(os.environ.get("FAKE_SLOW", "0")))
@@ -55,6 +62,7 @@ class Voices:
 
 split.separate = separate
 listen.words = words
+tongue.recognise = recognise
 claude.ready = lambda: False
 translate.translate = translated
 voice.Voices = Voices

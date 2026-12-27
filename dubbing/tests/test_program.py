@@ -2,9 +2,10 @@
 
 import json
 import subprocess
+import threading
 import time
 
-from conftest import settle
+from conftest import added, sent, settle
 
 from dub import claude
 from dub.config import DubError
@@ -128,8 +129,7 @@ def test_stopping_a_job_and_going_on(client, dubbed, monkeypatch):
 
 def test_trying_again_goes_on_from_the_step_that_failed(client, video, tmp_path, monkeypatch):
     monkeypatch.setenv("FAKE_DEAF", "1")
-    asked = {"name": video.name, "targets": "en", "engine": "light"}
-    made = client.post("/api/projects", params=asked, content=video.read_bytes()).json()["id"]
+    made = added(client, video, targets=["en"])
     assert settle(client, made)["lines"] == []
     job = client.get(f"/api/projects/{made}/pulse").json()["jobs"][0]
     assert (job["code"], job["stage"], job["detail"]) == ("FAILED", "listen", "RuntimeError: cannot hear")
@@ -144,8 +144,7 @@ def test_trying_again_goes_on_from_the_step_that_failed(client, video, tmp_path,
 
 def test_a_library_windows_does_not_let_run(client, video, monkeypatch):
     monkeypatch.setenv("FAKE_BLOCKED", "1")
-    asked = {"name": video.name, "targets": "en", "engine": "light"}
-    made = client.post("/api/projects", params=asked, content=video.read_bytes()).json()["id"]
+    made = added(client, video, targets=["en"])
     settle(client, made)
     assert client.get(f"/api/projects/{made}/pulse").json()["jobs"][0]["code"] == "BLOCKED"
 
@@ -184,42 +183,65 @@ def test_a_key_is_checked_and_kept_but_never_shown(client, tmp_path, monkeypatch
     assert "sk-ant" not in client.get("/api/state").text
 
 
-def test_a_file_that_is_no_video(client):
-    refused = client.post("/api/projects", params={"name": "words.txt", "targets": "en"}, content=b"hello")
-    assert refused.json()["code"] == "NOT_A_VIDEO"
-    made = client.post(
-        "/api/projects", params={"name": "broken.mp4", "targets": "en", "engine": "light"}, content=b"hello"
-    ).json()
-    settle(client, made["id"])
-    jobs = client.get(f"/api/projects/{made['id']}/pulse").json()["jobs"]
-    assert [(job["state"], job["code"]) for job in jobs] == [("failed", "NOT_A_VIDEO")]
-    client.delete(f"/api/jobs/{jobs[0]['id']}")
-    assert client.get(f"/api/projects/{made['id']}/pulse").json()["jobs"] == []
+def test_a_file_that_is_no_video(client, tmp_path):
+    for name in ("words.txt", "broken.mp4"):
+        refused = client.post("/api/videos", params={"name": name}, content=b"hello")
+        assert (refused.status_code, refused.json()["code"]) == (400, "NOT_A_VIDEO")
+    assert not list((tmp_path / "home" / "projects").rglob("source.*"))
+
+
+def test_what_is_spoken_is_told_before_anything_is_chosen(client, video, tmp_path, monkeypatch):
+    waiting = sent(client, video)
+    assert client.get("/api/projects").json() == []
+    assert client.post(f"/api/videos/{waiting}/spoken").json() == {"spoken": "th", "sure": True}
+    asked = {"video": waiting, "name": "Trận", "spoken": "th", "targets": ["vi"], "engine": "light"}
+    made = client.post("/api/projects", json=asked).json()
+    assert (made["id"], made["name"], made["source"]) == (waiting, "Trận", "source.mp4")
+    assert len(settle(client, waiting)["lines"]) == 3
+    # It is a project now, and no longer waits.
+    assert client.post("/api/projects", json=asked).json()["code"] == "NOT_FOUND"
+
+    unwanted = sent(client, video)
+    client.delete(f"/api/videos/{unwanted}")
+    assert client.post(f"/api/videos/{unwanted}/spoken").status_code == 404
+    assert not (tmp_path / "home" / "projects" / ".received" / unwanted).exists()
+
+
+def test_a_video_does_not_wait_until_its_language_is_told(client, video, monkeypatch):
+    monkeypatch.setenv("FAKE_SLOW", "20")
+    waiting, answers = sent(client, video), []
+    listening = threading.Thread(target=lambda: answers.append(client.post(f"/api/videos/{waiting}/spoken")))
+    listening.start()
+    while not client.app.state.quick._running:
+        time.sleep(0.02)
+    asked = {"video": waiting, "name": "Trận", "spoken": "vi", "targets": ["en"], "engine": "light"}
+    assert client.post("/api/projects", json=asked).status_code == 200
+    listening.join(5)
+    assert [answer.status_code for answer in answers] == [400]
 
 
 def test_a_voice_that_follows_someone_needs_their_word(client, video):
-    asked = {"name": video.name, "targets": "en", "engine": "clone"}
-    assert client.post("/api/projects", params=asked, content=b"").json()["code"] == "NO_CONSENT"
+    asked = {"video": sent(client, video), "name": "Trận", "spoken": "vi", "targets": ["en"], "engine": "clone"}
+    assert client.post("/api/projects", json=asked).json()["code"] == "NO_CONSENT"
 
 
 def test_the_voice_of_a_video_can_change(client, video):
-    asked = {"name": video.name, "targets": "en", "engine": "light"}
-    made = client.post("/api/projects", params=asked, content=video.read_bytes()).json()
-    address, line = f"/api/projects/{made['id']}", settle(client, made["id"])["lines"][0]["id"]
+    made = added(client, video, targets=["en"])
+    address, line = f"/api/projects/{made}", settle(client, made)["lines"][0]["id"]
     clone = {"kind": "project", "engine": "clone"}
     for engine in ("near", "clone"):
         assert client.patch(address, json={"edits": [{**clone, "engine": engine}]}).json()["code"] == "NO_CONSENT"
     assert client.patch(address, json={"edits": [{**clone, "consent": True}]}).json()["engine"] == "clone"
     client.post(f"{address}/jobs", json={"kind": "speak", "lang": "en", "lines": [line]})
-    takes = of(settle(client, made["id"]), "en", 0)["takes"]
+    takes = of(settle(client, made), "en", 0)["takes"]
     assert (takes[0]["engine"], takes[-1]["engine"]) == ("light", "clone")
 
 
 def test_a_foreign_video_into_vietnamese(client, video):
-    asked = {"name": video.name, "spoken": "th", "targets": "vi", "engine": "light", "speaker": "truc-ly"}
-    refused = client.post("/api/projects", params={**asked, "targets": ["vi", "th"]}, content=b"")
-    assert refused.json()["code"] == "BAD_EDIT"
-    made = client.post("/api/projects", params=asked, content=video.read_bytes()).json()["id"]
+    waiting = sent(client, video)
+    asked = {"video": waiting, "name": "Trận", "spoken": "th", "engine": "light", "targets": ["vi", "th"]}
+    assert client.post("/api/projects", json=asked).json()["code"] == "BAD_EDIT"
+    made = added(client, video, spoken="th", targets=["vi"], speaker="truc-ly")
     project = settle(client, made)
     assert [line["text"] for line in project["lines"]] == ["Th 0.", "Th 1.", "Th 2."]
     dub = of(project, "vi", 0)
