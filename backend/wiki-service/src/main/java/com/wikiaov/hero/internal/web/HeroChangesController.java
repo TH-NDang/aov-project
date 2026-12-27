@@ -2,11 +2,14 @@ package com.wikiaov.hero.internal.web;
 
 import com.wikiaov.hero.HeroChangeEntry;
 import com.wikiaov.hero.internal.application.response.HeroAssessmentView;
+import com.wikiaov.hero.internal.application.response.HeroChangeTextsView;
 import com.wikiaov.hero.internal.application.response.HeroPatchView;
 import com.wikiaov.hero.internal.application.response.HeroReasonView;
 import com.wikiaov.hero.internal.application.response.HeroSkillTextView;
 import com.wikiaov.hero.internal.change.application.HeroChangeEditCommand;
 import com.wikiaov.hero.internal.change.application.HeroChangeOrderCommand;
+import com.wikiaov.hero.internal.change.application.HeroChangeTexts;
+import com.wikiaov.hero.internal.change.application.HeroChangeTextsCommand;
 import com.wikiaov.hero.internal.change.application.HeroPatchChanges;
 import com.wikiaov.hero.internal.change.application.HeroPatchDerivation;
 import com.wikiaov.hero.internal.change.application.HeroSkillTextUpdates;
@@ -37,12 +40,14 @@ public class HeroChangesController implements HeroChangesApi {
     private final HeroPatchChanges changes;
     private final HeroPatchDerivation derivation;
     private final HeroSkillTextUpdates skillText;
+    private final HeroChangeTexts texts;
 
     public HeroChangesController(HeroPatchChanges changes, HeroPatchDerivation derivation,
-            HeroSkillTextUpdates skillText) {
+            HeroSkillTextUpdates skillText, HeroChangeTexts texts) {
         this.changes = changes;
         this.derivation = derivation;
         this.skillText = skillText;
+        this.texts = texts;
     }
 
     @Override
@@ -64,6 +69,12 @@ public class HeroChangesController implements HeroChangesApi {
     public HeroReasonView reason(@PathVariable UUID changeSetId, @PathVariable String locale,
             @RequestBody HeroPatchChanges.ReasonInput input) {
         return changes.reason(changeSetId, locale, input);
+    }
+
+    @Override
+    @PutMapping(path = ApiPaths.ADMIN + "/hero-change-texts/{locale}", version = "1")
+    public HeroChangeTextsView texts(@PathVariable String locale, @RequestBody HeroChangeTextsCommand body) {
+        return texts.write(locale, body);
     }
 
     @Override

@@ -102,6 +102,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [091](adr/ADR-091-thu-tu-cua-ban-thu-nghiem.md) | Bản thử nghiệm chưa ra mắt luôn đứng sau mọi bản đã ra, bất kể `ruleset_ordinal` đã ghi, nên bản chính thức ra cùng mùa không lấy số thử nghiệm; khi có lịch phát hành thì backend tự xếp lại chỗ; không bỏ được ngày thử nghiệm khi đã có bản ghi sau nó ra mắt |
 | [092](adr/ADR-092-che-do-chia-se-build.md) | Chế độ chia sẻ build: link giữ trang phục, tên build và phần hiện trên ảnh (`show`, `skin`, `name`), mở ra trang để đọc thay vì trang ráp; `share-cards` vẽ ảnh ngang và ảnh dọc theo trang phục, chỉ số tính bằng đúng hàm của trang |
 | [093](adr/ADR-093-luot-xem-bai-viet-va-muc-da-xem.md) | Lượt xem bài viết và mục Đã xem: bài tính một lượt khi được mở hoặc đứng 5 giây trên màn hình, mỗi người một lượt mỗi bài trong 24 giờ, không lưu ai đã xem; tài khoản có lịch sử bài và video, tự xóa được, video xem tiếp trên máy khác; Admin xem lượt xem và lượt thích theo ngày, theo bài và theo người đăng trong phần Bài viết |
+| [094](adr/ADR-094-ghi-chu-cap-nhat-nhieu-ngon-ngu.md) | Ghi chú cập nhật ở mọi ngôn ngữ của Wiki: bản dịch gắn với câu tiếng Việt trong `hero.hero_change_text`, change set đã ghi không bị đụng tới; API công khai kèm `translation` cạnh chữ gốc của từng dòng; Admin vẫn đọc chữ đã ghi |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.

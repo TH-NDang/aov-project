@@ -2137,6 +2137,10 @@ V095 tạo `hero.hero_patch_change_reason`: PK (`change_set_id`, `locale`), `rea
 trắng, `version` > 0 (khóa lạc quan, bắt đầu từ 1) và actor/thời điểm cập nhật. Đây là "Lý do chỉnh sửa" của bài cập
 nhật chính thức, văn bản biên tập cạnh change set bất biến như đánh giá tổng thể, nên sửa và xóa được kể cả khi các
 dòng thay đổi đã khóa. Không có dòng nghĩa là bài chính thức không ghi lý do cho tướng đó.
+V134 tạo `hero.hero_change_text` (ADR-094): PK (`locale`, `digest`), `source` là câu tiếng Việt, `digest` là SHA-256 của câu
+sau khi bỏ khoảng trắng hai đầu, `text` là chữ của câu ở locale đó, kèm actor/thời điểm cập nhật; `locale` khác `vi-VN`. Bảng
+không trỏ tới change set nào: tóm tắt, lý do, tên cơ chế, mô tả và giá trị viết bằng chữ của mọi change set tìm bản dịch theo
+chính câu của mình. Cùng migration này thêm các ngôn ngữ còn thiếu cho ba lần đổi phù hiệu chỉ có tiếng Việt, như V133.
 
 ### V028 — Rà soát nhập liệu patch
 

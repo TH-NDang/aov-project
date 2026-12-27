@@ -3,10 +3,16 @@ import { ChangeKindLabel } from "./patch-changes-row"
 import { WikiIcon } from "./wiki-icon"
 import { WikiTip } from "./wiki-tip"
 import { useWikiContext, wikiText, useWikiText } from "../context/wiki-context"
-import { changeFieldLabel, changeSkillKey, changeSkillLabel, type HeroChangeItem } from "../lib/wiki-change-format"
+import {
+  changeFieldLabel,
+  changeSkillKey,
+  changeSkillLabel,
+  readerWords,
+  type HeroChangeItem,
+} from "../lib/wiki-change-format"
 import type { HeroDetail, PublicSkill } from "../lib/hero-api"
 import { SkillIcon } from "./hero-skill-icon"
-import { readChangeValues, writtenForReaders, type LevelTable } from "../lib/change-values"
+import { readChangeValues, type LevelTable } from "../lib/change-values"
 import { changeEffectLabel, changeMovement, fieldPolarity, skillRankCountOfKey } from "@aov/ui/lib/change-direction"
 import { skillRankCount } from "@aov/ui/lib/skill-rank-values"
 import "./change-list.css"
@@ -164,13 +170,13 @@ function ChangeRow({
   const text = useWikiText()
   const [byLevel, setByLevel] = useState(false)
   const valueKey = change.fieldKey ?? change.statKey
+  const { mechanic, description } = readerWords(change)
   // A note about the hero as a whole has no name of its own; its sentence says everything.
   const label = valueKey
     ? changeFieldLabel(valueKey, locale)
     : named
       ? null
-      : (writtenForReaders(change.mechanicKey) ??
-        (change.type === "HERO_OTHER_CHANGE" ? null : text("Cơ chế", "Mechanic")))
+      : (mechanic ?? (change.type === "HERO_OTHER_CHANGE" ? null : text("Cơ chế", "Mechanic")))
   // A hero without a public profile has no skill record, but the key still tells the slot and so the number of levels.
   const rankSkill = skill ?? (change.skillKey ? { skillKey: change.skillKey, kind: "ACTIVE" } : undefined)
   const polarity = fieldPolarity(valueKey)
@@ -219,9 +225,9 @@ function ChangeRow({
   )
 
   // A note with no name of its own carries its mark at the start of its sentence instead of on a line above it.
-  const markInSentence = !label && !!change.description
+  const markInSentence = !label && !!description
   return (
-    <li data-pair={(!!values && !table && !!label && !change.description) || undefined}>
+    <li data-pair={(!!values && !table && !!label && !description) || undefined}>
       {(label || (mark && !markInSentence) || toggle) && (
         <div className="wiki-change-head">
           <div className="wiki-change-title">
@@ -231,11 +237,11 @@ function ChangeRow({
           {toggle}
         </div>
       )}
-      {change.description && (
+      {description && (
         <p>
           {markInSentence && mark}
           {markInSentence && mark && " "}
-          {change.description}
+          {description}
         </p>
       )}
       {values}

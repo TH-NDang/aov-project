@@ -13,4 +13,10 @@ public interface GamePatchTranslationRepository extends JpaRepository<GamePatchT
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update GamePatchTranslation t set t.title=:title where t.patchId=:patchId and t.locale=:locale")
     int rename(UUID patchId, String locale, String title);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update GamePatchTranslation t set t.title=:title, t.summary=:summary
+            where t.patchId=:patchId and t.locale=:locale""")
+    int introduce(UUID patchId, String locale, String title, String summary);
 }

@@ -67,7 +67,7 @@ class ChangedPatchVariantsTest {
         when(contexts.rulesetVariants(ruleset)).thenReturn(List.of(variant(older, 1, true), variant(quiet, 2, true),
                 variant(current, 3, true), variant(later, 4, true), variant(draft, 2, false)));
         HeroChangeEntry.Line line = new HeroChangeEntry.OtherLine(UUID.randomUUID(), null, 0,
-                HeroChangeEntry.OtherLine.TYPE, "Hồi chiêu giảm");
+                HeroChangeEntry.OtherLine.TYPE, "Hồi chiêu giảm", null);
         var edited = mock(HeroChangeEntry.class);
         when(edited.changes()).thenReturn(List.of(line));
         var empty = mock(HeroChangeEntry.class);

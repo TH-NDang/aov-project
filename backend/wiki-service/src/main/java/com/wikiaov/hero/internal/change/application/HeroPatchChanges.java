@@ -79,13 +79,14 @@ public class HeroPatchChanges implements HeroChangeQueries {
     private final HeroForms forms;
     private final PatchSources sources;
     private final UpcomingHeroMedia upcomingMedia;
+    private final HeroChangeTexts texts;
     private final boolean editsOpen;
 
     public HeroPatchChanges(PatchDataReviews dataReviews,
             HeroPatchHistory history,
             HeroStore store, GameplayContexts contexts, AuditLog audit, CurrentActor actors,
             Clock clock, PatchCatalog patches, HeroSections sections, HeroForms forms, PatchSources sources,
-            UpcomingHeroMedia upcomingMedia,
+            UpcomingHeroMedia upcomingMedia, HeroChangeTexts texts,
             @Value("${wiki.hero.change-edits:true}") boolean editsOpen) {
         this.dataReviews = dataReviews;
         this.history = history;
@@ -99,6 +100,7 @@ public class HeroPatchChanges implements HeroChangeQueries {
         this.forms = forms;
         this.sources = sources;
         this.upcomingMedia = upcomingMedia;
+        this.texts = texts;
         this.editsOpen = editsOpen;
     }
 
@@ -212,6 +214,7 @@ public class HeroPatchChanges implements HeroChangeQueries {
         return to;
     }
 
+    /** The words as recorded: an editor sends them back, so no translation of a sentence stands in for them. */
     @PreAuthorize("hasAuthority('catalog:read')")
     public List<HeroChangeEntry> forAuthoringVariant(UUID variantId, String locale) {
         HeroValidation.locale(locale);
@@ -226,7 +229,7 @@ public class HeroPatchChanges implements HeroChangeQueries {
         if (!contexts.variant(variantId).published() && !patches.onTestServer(variantId)) {
             return List.of();
         }
-        return withForms(HeroPatchChangeViews.render(history.forVariant(variantId, locale)));
+        return withForms(texts.inLocale(HeroPatchChangeViews.render(history.forVariant(variantId, locale)), locale));
     }
 
     @Override
@@ -250,7 +253,7 @@ public class HeroPatchChanges implements HeroChangeQueries {
         var variants = patches.releases(region).stream().filter(r -> !r.effectiveAt().isAfter(clock.instant()))
                 .collect(Collectors.toMap(PatchReleaseReference::variantId, r -> r,
                         (a, b) -> a));
-        var all = HeroPatchChangeViews.render(history.forHero(heroId, locale)).stream()
+        var all = texts.inLocale(HeroPatchChangeViews.render(history.forHero(heroId, locale)), locale).stream()
                 .filter(entry -> variants.containsKey(entry.patchVariantId()))
                 .map(entry -> entry.withPatch(
                         patches.published(variants.get(entry.patchVariantId()).patchId(), region, locale)))

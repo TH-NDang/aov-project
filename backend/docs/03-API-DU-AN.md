@@ -18,7 +18,7 @@ Các mục bên dưới vẫn mô tả đích toàn backend; bảng này xác đ
 | Hero admin | GET/POST admin/heroes; GET admin/heroes/publish-readiness; GET admin/heroes/{id}; GET admin/heroes/{id}/revisions; GET revision/draft detail; POST drafts; PUT sáu section; POST publish/discard |
 | Hero public | GET heroes; heroes/{id}; heroes/{id}/manifest; heroes/{id}/changes |
 | Immutable section | hero-profile-revisions, hero-overview-rating-revisions, hero-stats-revisions, hero-skills-revisions, hero-skins-revisions, hero-media-binding-revisions |
-| Patch history | POST admin/patch-variants/{id}/hero-changes; PUT admin/hero-changes/{changeSetId}; PUT admin/hero-changes/{changeSetId}/reasons/{locale}; POST admin/hero-changes/{changeSetId}/mechanics/{changeId}/previous; GET patches, patches/{id}, patches/{id}/changes |
+| Patch history | POST admin/patch-variants/{id}/hero-changes; PUT admin/hero-changes/{changeSetId}; PUT admin/hero-changes/{changeSetId}/reasons/{locale}; PUT admin/hero-change-texts/{locale}; POST admin/hero-changes/{changeSetId}/mechanics/{changeId}/previous; GET patches, patches/{id}, patches/{id}/changes |
 
 Tất cả path trong bảng nối sau `/api/wiki/v1/`. POST tạo trả 201; publish variant trả 204;
 Hero mutation/publish/discard trả 200 với composition revision mới nhất. Create Hero trả
@@ -1959,7 +1959,8 @@ PUT /api/wiki/v1/admin/patches/{patchId}/title
 ```
 
 Scope `patch:write`. Body `{locale,title}`; `title` 1–200 ký tự, được bỏ khoảng trắng đầu cuối. Chỉ đổi tên
-của locale đó; mã patch, tóm tắt và mô tả giữ nguyên. Locale chưa có bản dịch thì được tạo với tóm tắt rỗng. Trả 204,
+của locale đó; mã patch và mô tả giữ nguyên. Từ 27/12/2026 (ADR-094) body nhận thêm `summary` (tối đa 20.000 ký tự): có thì
+thay lời giới thiệu của locale đó, không gửi thì giữ nguyên. Locale chưa có bản dịch thì được tạo. Trả 204,
 404 `PATCH_NOT_FOUND` khi patch không tồn tại. Đổi được cả patch đã xuất bản vì tên chỉ là nội dung hiển thị. Ghi
 audit `PATCH_RENAMED`.
 
@@ -2086,6 +2087,29 @@ các dòng thay đổi. Nhiều tướng không có lý do trong bài chính th�
 set (`GET admin/patch-variants/{id}/hero-changes`, `GET heroes/{heroId}/changes`, `GET patches/{id}/changes`) trả thêm
 `reason: {text, locale, version}` khi có, rơi về locale khác theo cùng thứ tự với tóm tắt
 (locale yêu cầu → en-US → vi-VN); không có lý do thì bỏ hẳn trường.
+
+### 39b3. Bản dịch của ghi chú cập nhật
+
+[ADR-094](adr/ADR-094-ghi-chu-cap-nhat-nhieu-ngon-ngu.md).
+
+```http
+PUT /api/wiki/v1/admin/hero-change-texts/{locale}
+```
+
+Quyền `patch:write`. Ghi chữ của các câu tiếng Việt trong lịch sử thay đổi tướng ở một ngôn ngữ của người đọc (`en-US`, `zh-TW`,
+`th-TH`, `id-ID`); locale khác trả 422 `HERO_INVALID_CONTENT`. Body `{texts: [{source, text}]}`, 1–500 câu, mỗi câu một lần.
+`source` là câu tiếng Việt đúng từng chữ như change set đã ghi (bỏ khoảng trắng hai đầu): tóm tắt, lý do, `mechanicKey`,
+`description`, `oldValue` hoặc `newValue`. `text` rỗng hoặc `null` là xóa bản dịch. Câu không có trong body giữ nguyên, change set
+không bị đụng tới. Trả 200 `{written, removed, unchanged}`; có thay đổi thì ghi một audit `HERO_CHANGE_TEXTS_WRITTEN`.
+
+`GET heroes/{heroId}/changes`, `GET patches/{id}/changes` và `GET patches/test-server/{variantId}/changes` với locale khác `vi-VN`:
+
+- `summary` (kèm `actualLocale`) và `reason` chỉ có tiếng Việt được thay bằng bản dịch của câu; `reason.version` khi đó là `0`.
+- Dòng thay đổi giữ nguyên chữ đã ghi và có thêm `translation: {mechanicKey, description, oldValue, newValue}`, chỉ gồm trường có
+  bản dịch; không có bản dịch nào thì bỏ hẳn `translation`.
+- Câu chưa dịch ở locale yêu cầu thì dùng tiếng Anh, rồi tiếng Việt.
+
+`GET admin/patch-variants/{id}/hero-changes` luôn trả chữ đã ghi.
 
 ### 39c. Thư viện ảnh của tướng
 

@@ -67,15 +67,16 @@ final class HeroPatchChangeViews {
             case StatChangeClassification item -> new StatLine(id, kind, order, StatLine.TYPE, item.getStatKey(),
                     item.getOldValue(), item.getNewValue(), item.getUnitCode());
             case SkillChangeClassification item -> new SkillLine(id, kind, order, SkillLine.TYPE, item.getSkillKey(),
-                    item.getFieldKey(), item.getOldValue(), item.getNewValue());
+                    item.getFieldKey(), item.getOldValue(), item.getNewValue(), null);
             case RoleChangeClassification item -> new RoleLine(id, kind, order, RoleLine.TYPE, item.getRoleCode(),
                     item.isAdded());
             case VisualChangeClassification item -> new VisualLine(id, kind, order, VisualLine.TYPE,
                     item.getMediaRole(), item.getOldAssetId(), item.getNewAssetId());
             case MechanicChangeClassification item -> new MechanicLine(id, kind, order, MechanicLine.TYPE,
-                    item.getMechanicKey(), item.getDescription(), id == null ? null : previous(previous.get(id)));
+                    item.getMechanicKey(), item.getDescription(), id == null ? null : previous(previous.get(id)),
+                    null);
             case OtherChangeClassification item -> new OtherLine(id, kind, order, OtherLine.TYPE,
-                    item.getDescription());
+                    item.getDescription(), null);
             default -> throw new IllegalStateException("Unsupported hero change classification.");
         };
     }

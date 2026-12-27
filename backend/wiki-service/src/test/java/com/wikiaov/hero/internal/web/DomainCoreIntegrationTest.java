@@ -195,6 +195,13 @@ class DomainCoreIntegrationTest {
         assertThat(row).containsEntry("patchTitle", "Điều chỉnh giữa mùa").containsEntry("patchCode", "patch-test-1");
         assertThat(jdbc.sql("SELECT summary FROM patch.game_patch_translation WHERE patch_id=? ORDER BY locale")
                 .param(patch).query(String.class).list()).containsExactly("", "Dữ liệu kiểm thử");
+
+        send(put(title), Map.of("locale", "en-US", "title", "Mid-season balance", "summary", " Six heroes change. "),
+                204);
+        send(put(title), Map.of("locale", "th-TH", "title", "ปรับสมดุล", "summary", "ปรับฮีโร่ 6 ตัว"), 204);
+        assertThat(jdbc.sql("SELECT summary FROM patch.game_patch_translation WHERE patch_id=? ORDER BY locale")
+                .param(patch).query(String.class).list())
+                .containsExactly("Six heroes change.", "ปรับฮีโร่ 6 ตัว", "Dữ liệu kiểm thử");
     }
 
     @Test
@@ -720,6 +727,40 @@ class DomainCoreIntegrationTest {
                 .andExpect(jsonPath("$.items[0].heroId").value(hero.toString()));
 
         mvc.perform(get(ROOT + "/heroes/" + hero)).andExpect(jsonPath("$.revisionId").value(id.toString()));
+
+        // Each sentence gets its own words per language; the recorded ones stay beside them and in Vietnamese (ADR-094).
+        String english = ROOT + "/admin/hero-change-texts/en-US";
+        var words = Map.of("texts", List.of(Map.of("source", "Tăng máu", "text", " More health "),
+                Map.of("source", "Mô tả mới đã kiểm chứng", "text", "New checked description")));
+        mvc.perform(put(english).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"texts\":[{\"source\":\"x\",\"text\":\"y\"}]}")
+                .with(jwt().authorities(new SimpleGrantedAuthority("catalog:read"))))
+                .andExpect(status().isForbidden());
+        assertThat(send(put(english), words, 200)).containsEntry("written", 2).containsEntry("unchanged", 0);
+        assertThat(send(put(english), words, 200)).containsEntry("written", 0).containsEntry("unchanged", 2);
+        send(put(ROOT + "/admin/hero-change-texts/vi-VN"), words, 422);
+        send(put(english), Map.of("texts", List.of()), 400);
+        for (String path : List.of("/patches/" + patch2 + "/changes", "/heroes/" + hero + "/changes")) {
+            var translated = read(ROOT + path + "?locale=en-US").path("items").get(0);
+            assertThat(translated.path("summary").asString()).isEqualTo("More health");
+            assertThat(translated.path("actualLocale").asString()).isEqualTo("en-US");
+            var line = translated.path("changes").get(1);
+            assertThat(line.path("newValue").asString()).isEqualTo("Mô tả mới đã kiểm chứng");
+            assertThat(names(line.path("translation"))).containsExactly("newValue");
+            assertThat(line.path("translation").path("newValue").asString()).isEqualTo("New checked description");
+            // A language without words of its own reads the English ones; Vietnamese readers get what is recorded.
+            assertThat(read(ROOT + path + "?locale=th-TH").path("items").get(0).path("actualLocale").asString())
+                    .isEqualTo("en-US");
+            var recorded = read(ROOT + path).path("items").get(0);
+            assertThat(recorded.path("summary").asString()).isEqualTo("Tăng máu");
+            assertThat(recorded.path("changes").get(1).has("translation")).isFalse();
+        }
+        assertThat(read(ROOT + "/admin/patch-variants/" + v2 + "/hero-changes?locale=en-US").get(0).path("summary")
+                .asString()).isEqualTo("Tăng máu");
+        assertThat(send(put(english), Map.of("texts", List.of(Map.of("source", "Tăng máu", "text", ""))), 200))
+                .containsEntry("removed", 1);
+        assertThat(read(ROOT + "/patches/" + patch2 + "/changes?locale=en-US").path("items").get(0).path("summary")
+                .asString()).isEqualTo("Tăng máu");
     }
 
     @Test
