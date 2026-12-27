@@ -131,25 +131,23 @@ class VoxCPM:
         self._open_all()
 
     def _open_all(self) -> None:
-        self._hear, self._think = self._open("hear"), self._open("think")
-        self._shape, self._draw = self._open("shape"), self._open("draw")
+        self._hear, self._think, self._shape, self._draw = (
+            Part(self.folder / f"{name}.onnx", self.card) for name in ("hear", "think", "shape", "draw")
+        )
 
-    def _open(self, name: str) -> Part:
-        return Part(self.folder / f"{name}.onnx", self.card)
-
+    # These two stay off the card. They are used once a line, and would take 2 GB more of it and of memory.
     @cached_property
     def _listen(self) -> Part:
-        return self._open("listen")
+        return Part(self.folder / "listen.onnx", None)
 
     @cached_property
     def _speak(self) -> Part:
-        return self._open("speak")
+        return Part(self.folder / "speak.onnx", None)
 
     def leave_card(self) -> None:
         """Goes on without the card, which something else may need just now."""
         self.card = None
-        for name in ("_hear", "_think", "_shape", "_draw", "_listen", "_speak"):
-            self.__dict__.pop(name, None)
+        del self._hear, self._think, self._shape, self._draw
         self._open_all()
 
     def follow(self, recording: np.ndarray) -> np.ndarray:

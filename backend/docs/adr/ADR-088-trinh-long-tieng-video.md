@@ -61,6 +61,10 @@ Hai điều kiện ràng buộc:
     nhớ riêng khoảng 0,3 GB thay vì 2 GB. Kết quả trên 4 nhân: khoảng 2 giây cho một giây nói thay vì 5, độ giống 0,65–0,82 thay vì 0,6. Đổi lại
     tiếng không còn dấu AI ẩn mà CrispASR tự thêm. Câu chỉ dài khoảng hai giây trở xuống không kèm lời dặn cảm xúc: lời dặn dài hơn câu nên câu
     bị đọc sai ("First, armor." sai 6 trên 6 lần, bỏ lời dặn thì đúng 5 trên 6), cảm xúc khi đó lấy từ giọng gốc. (Bổ sung 27/12/2026.)
+16. **Trên Windows giọng này tự dùng card đồ họa rời** từ 3 GB, qua `onnxruntime-ep-webgpu` của Microsoft: DLL có chữ ký nên Smart App
+    Control cho chạy, cài thêm cạnh ONNX Runtime thường, không cần CUDA. Trên RTX 2050 một giây nói mất khoảng 1,25 giây thay vì 3,4, giọng
+    nghe lại ngang nhau. Phần nghe giọng gốc và phần ra tiếng vẫn để bộ xử lý làm: đưa cả hai lên card thì còn 0,9 giây nhưng card đầy 3,9 GB và máy
+    mất thêm 2 GB bộ nhớ. Card lỗi hay hết chỗ thì tự quay về bộ xử lý. (Bổ sung 27/12/2026.)
 
 ## Phương án đã cân nhắc
 
@@ -81,7 +85,7 @@ Hai điều kiện ràng buộc:
 
 - Repo có thêm một ngôn ngữ chạy thật (trước nay Python chỉ ở `research/`), một workflow CI và một app giao diện.
 - Trên bộ xử lý 4 nhân, giọng giống người nói mất khoảng 2 giây cho mỗi giây nói: video 10 phút, một thứ tiếng, chạy khoảng 20 phút.
-- Đồ thị của VoxCPM2 do mình dựng: mô hình ra bản mới thì phải dựng lại, và không có bản chạy trên card.
+- Đồ thị của VoxCPM2 do mình dựng: mô hình ra bản mới thì phải dựng lại. Card chỉ được dùng trên Windows, chưa thử trên Linux hay macOS.
 - Bộ ghi lời đang dùng không cho dùng thương mại (CC BY-NC-ND 4.0). Trước khi có thu tiền phải đổi sang bản Apache 2.0 kém chính xác
   hơn, hoặc xin phép.
 - Giọng "Gần giống" chỉ hơi giống người nói (độ giống đo được 0,34; giọng giống người nói khoảng 0,7; giọng có sẵn 0,12).

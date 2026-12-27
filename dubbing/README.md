@@ -74,7 +74,7 @@ tiếng lóng theo cả đoạn. Chỗ Claude phải đoán hiện **Chưa chắ
 | | Tiếng | Bộ tạo giọng | Bộ nhớ trống | Một giây giọng mất |
 |---|---|---|---|---|
 | Giống người nói | Việt | VieNeu v3 Turbo, 624 MB | Khoảng 1,2 GB | Dưới 1 giây |
-| Giống người nói | Anh, Thái, Indonesia, Trung | VoxCPM2, 2,8 GB | Khoảng 2,5 GB | Khoảng 2 giây (bộ xử lý 4 nhân) |
+| Giống người nói | Anh, Thái, Indonesia, Trung | VoxCPM2, 2,8 GB | Khoảng 2,5 GB, có card thì 1 GB | 2 đến 4 giây, có card thì hơn 1 giây |
 | Gần giống | Anh | Pocket TTS, 98 MB | Dưới 1 GB | Dưới 1 giây |
 | Giọng có sẵn | Việt: sáu giọng nam nữ ba miền | VieNeu v3 Turbo, chung với trên | Khoảng 1,2 GB | Dưới 1 giây |
 | Giọng có sẵn | Anh, Indonesia | Supertonic, 129 MB | Dưới 1 GB | Dưới 1 giây |
@@ -85,6 +85,9 @@ vệ nào.
 **Giống người nói** ở bốn tiếng nước ngoài: tải xong, chương trình đổi tệp 2,8 GB thành dạng nó dùng (dưới một phút, 3,8 GB đĩa) rồi xóa tệp
 đã tải. Phần lớn bộ nhớ của giọng này nằm trong tệp trên đĩa, máy thiếu chỗ thì hệ điều hành tự nhả ra và giọng chỉ chậm đi. Chữ
 phồn thể được đổi sang giản thể trước khi đọc, vì bộ giọng đọc sai nhiều chữ phồn thể; lời và phụ đề giữ nguyên.
+
+Trên Windows, giọng này tự chạy bằng card đồ họa rời có từ 3 GB bộ nhớ (đã thử với RTX 2050 4 GB: nhanh gấp khoảng 2,7 lần, dùng 1,8 GB của
+card), không cần cài gì thêm. Không có card, hoặc card đang bận, thì bộ xử lý làm như cũ.
 
 Đổi giọng của một video đã thêm: mở video, vào **Cài đặt**, chọn ở dòng **Giọng video này**. Câu nói bằng giọng khác hiện
 **Giọng cũ** và được tạo lại khi bấm **Tạo giọng**.
