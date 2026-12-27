@@ -10,7 +10,15 @@ import { WikiImage } from "../../../components/wiki-image"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { buildHref, type BuildQuery } from "../../../lib/build-address"
-import { BUILD_NAME_LENGTH, BUILD_NOTE_LENGTH, type BuildLook, type LookPart } from "../../../lib/build-look"
+import {
+  BUILD_NAME_LENGTH,
+  BUILD_NOTE_LENGTH,
+  keptNames,
+  namedParts,
+  type BuildLook,
+  type LookPart,
+  type NamedPart,
+} from "../../../lib/build-look"
 import { canCopyPictures, copyPicture } from "../../../lib/copy-picture"
 import type { HeroListItem } from "../../../lib/hero-api"
 import { patchDay } from "../../../lib/history-days"
@@ -34,6 +42,8 @@ const PARTS: readonly { part: LookPart; name: readonly [string, string]; has: (b
   { part: "slots", name: ["Ngọc", "Arcana"], has: (build) => build.arcana.length > 0 },
   { part: "stats", name: ["Chỉ số", "Stats"], has: (build) => !!build.hero },
 ]
+
+const ITEMS = { part: "items", name: ["Trang bị", "Items"] } as const
 
 /** How long the words rest before the picture is drawn with them. */
 const TYPED_MS = 450
@@ -68,6 +78,8 @@ function ShareSheet({ hero, heroes, query, catalog, look, onLook }: BuildShareSo
   const { locale, link, shownPatch } = useWikiContext()
   const text = useWikiText()
   const [tall, setTall] = useState(false)
+  // The link keeps the names of the wide picture, the one it shows; those of the tall one are the sheet's own.
+  const [tallNames, setTallNames] = useState<BuildLook["names"]>(null)
   const { skins, pending } = useBuildSkins(hero, heroes, true)
   const drawnName = useRested(look.name, TYPED_MS)
   const drawnNote = useRested(look.note, TYPED_MS)
@@ -77,15 +89,19 @@ function ShareSheet({ hero, heroes, query, catalog, look, onLook }: BuildShareSo
   if (!build) return null
 
   const address = new URL(link(buildHref(hero?.code, build.query, build.look)), window.location.origin).href
-  const drawn = { ...build, look: { ...build.look!, name: drawnName, note: drawnNote } }
+  const names = tall ? tallNames : look.names
+  const drawn = { ...build, look: { ...build.look!, names, name: drawnName, note: drawnNote } }
   const picture = sharedBuildPicture(drawn, wikiPrefix(cardLocale(locale)), tall)
 
   const offered = PARTS.filter(({ has }) => has(build))
-  const toggle = (part: LookPart) =>
-    onLook({
-      ...look,
-      parts: look.parts.includes(part) ? look.parts.filter((other) => other !== part) : [...look.parts, part],
-    })
+  const toggle = (part: LookPart) => onLook({ ...look, parts: toggled(look.parts, part) })
+  const nameable = build.items.some(Boolean) ? [ITEMS, ...offered] : offered
+  const named = namedParts({ names }, tall)
+  const toggleName = (part: NamedPart) => {
+    const kept = keptNames(toggled(named, part), tall)
+    if (tall) setTallNames(kept)
+    else onLook({ ...look, names: kept })
+  }
 
   return (
     <>
@@ -145,26 +161,60 @@ function ShareSheet({ hero, heroes, query, catalog, look, onLook }: BuildShareSo
               onChange={(event) => onLook({ ...look, note: event.target.value || null })}
             />
           </label>
-          {offered.length > 0 && (
-            <fieldset className="wiki-build-share-field">
-              <legend>{text("Hiện trên ảnh", "On the picture")}</legend>
-              <div className="wiki-build-share-parts">
-                {offered.map(({ part, name }) => {
-                  const on = look.parts.includes(part)
-                  return (
-                    <button key={part} type="button" aria-pressed={on} onClick={() => toggle(part)}>
-                      <WikiIcon name={on ? "check" : "plus"} size={14} />
-                      {text(...name)}
-                    </button>
-                  )
-                })}
-              </div>
-            </fieldset>
-          )}
+          <PartChoice
+            legend={text("Hiện trên ảnh", "On the picture")}
+            parts={offered}
+            chosen={look.parts}
+            onToggle={toggle}
+          />
+          <PartChoice
+            legend={text("Kèm tên", "With names")}
+            parts={nameable}
+            chosen={named}
+            has={(part) => part === "items" || look.parts.includes(part)}
+            onToggle={toggleName}
+          />
         </div>
       </div>
       <ShareWays address={address} title={sharedBuildMeta(build, locale).heading} picture={picture} hero={hero} />
     </>
+  )
+}
+
+const toggled = <P,>(parts: readonly P[], part: P) =>
+  parts.includes(part) ? parts.filter((other) => other !== part) : [...parts, part]
+
+/** Parts of the build to turn on and off; one that the picture leaves out keeps its place, out of use. */
+function PartChoice<P extends string>({
+  legend,
+  parts,
+  chosen,
+  has = () => true,
+  onToggle,
+}: {
+  legend: string
+  parts: readonly { part: P; name: readonly [string, string] }[]
+  chosen: readonly P[]
+  has?: (part: P) => boolean
+  onToggle: (part: P) => void
+}) {
+  const text = useWikiText()
+  if (!parts.length) return null
+  return (
+    <fieldset className="wiki-build-share-field">
+      <legend>{legend}</legend>
+      <div className="wiki-build-share-parts">
+        {parts.map(({ part, name }) => {
+          const on = has(part) && chosen.includes(part)
+          return (
+            <button key={part} type="button" aria-pressed={on} disabled={!has(part)} onClick={() => onToggle(part)}>
+              <WikiIcon name={on ? "check" : "plus"} size={14} />
+              {text(...name)}
+            </button>
+          )
+        })}
+      </div>
+    </fieldset>
   )
 }
 

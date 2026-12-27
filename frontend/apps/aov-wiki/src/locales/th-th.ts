@@ -1621,6 +1621,7 @@ export const phrases: Phrases = {
   "Such as: Late game crit": "เช่น คริติคอลช่วงท้ายเกม",
   "Such as: Keep Flicker to escape": "เช่น เก็บ Flicker ไว้หนี",
   "On the picture": "แสดงบนภาพ",
+  "With names": "พร้อมชื่อ",
   Skin: "สกิน",
   "The picture could not be drawn.": "สร้างภาพไม่ได้",
   "The build's picture": "ภาพของบิลด์",

@@ -1610,6 +1610,7 @@ export const phrases: Phrases = {
   "Such as: Late game crit": "例如：後期暴擊",
   "Such as: Keep Flicker to escape": "例如：保留瞬移逃生",
   "On the picture": "圖片上顯示",
+  "With names": "附上名稱",
   Skin: "造型",
   "The picture could not be drawn.": "無法產生圖片。",
   "The build's picture": "套裝圖片",
