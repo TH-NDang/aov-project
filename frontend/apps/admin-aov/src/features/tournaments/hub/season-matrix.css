@@ -221,6 +221,7 @@
   }
 
   .smx-row {
+    align-items: var(--smx-stand, center);
     padding-block: 0.5rem;
   }
 
@@ -239,16 +240,14 @@
   .smx-year {
     grid-row: 1;
     grid-column: var(--column);
-    align-content: center;
+    align-content: var(--smx-stand, center);
     min-width: 0;
     padding-inline: 0.1875rem;
   }
 
   /* With blocks in the line, the main events stand level across the years, and unfolding one moves no other. */
-  .smx-row:has(.smx-event),
-  .smx-row:has(.smx-event) .smx-year {
-    align-items: start;
-    align-content: start;
+  .smx-row:has(.smx-event) {
+    --smx-stand: start;
   }
 
   .smx-seasons,
