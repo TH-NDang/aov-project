@@ -6,10 +6,10 @@
 import { fieldPolarity } from "@aov/ui/lib/change-direction"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { mechanicSkillKey, type RankSkill } from "@aov/ui/lib/skill-rank-values"
-import { readChangeValues, writtenForReaders, type ChangeValues } from "./change-values.ts"
+import { readChangeValues, type ChangeValues } from "./change-values.ts"
 import type { PublishedChange } from "./published-change-subjects.ts"
 import { heroRoleLabels, plainText } from "./seo/page-meta.ts"
-import { changeFieldLabel, changeSkillLabel, type HeroChangeItem } from "./wiki-change-format.ts"
+import { changeFieldLabel, changeSkillLabel, readerWords, type HeroChangeItem } from "./wiki-change-format.ts"
 
 /** One recorded change of a hero as the public API sends it; a stat's values come as numbers. */
 export interface NoteLine extends Omit<HeroChangeItem, "oldValue" | "newValue"> {
@@ -86,7 +86,8 @@ function readLine(
 ): ReadLine {
   const t = localeText(locale)
   const kind = marked && line.changeKind && line.changeKind !== "OTHER" ? line.changeKind : null
-  const said = plainText(line.description)
+  const { mechanic, description } = readerWords(line)
+  const said = plainText(description)
   const valueKey = line.fieldKey ?? line.statKey
   if (valueKey) {
     const label = changeFieldLabel(valueKey, locale)
@@ -95,7 +96,7 @@ function readLine(
       ? { skillKey: line.skillKey, kind: skill?.kind ?? "ACTIVE", effects: skill?.effects }
       : undefined
     const values = readChangeValues(
-      { oldValue: asText(line.oldValue), newValue: asText(line.newValue) },
+      { oldValue: asText(line.oldValue), newValue: asText(line.newValue), translation: line.translation },
       rankSkill,
       label,
       locale,
@@ -115,9 +116,7 @@ function readLine(
     const media = line.mediaRole ? MEDIA_NAMES[line.mediaRole] : undefined
     return { label: t("Hình ảnh mới", "New artwork"), said: media ? t(...media) : said, kind }
   }
-  const label = named
-    ? null
-    : (writtenForReaders(line.mechanicKey) ?? (line.type === "HERO_OTHER_CHANGE" ? null : t("Cơ chế", "Mechanic")))
+  const label = named ? null : (mechanic ?? (line.type === "HERO_OTHER_CHANGE" ? null : t("Cơ chế", "Mechanic")))
   return { label, said, kind }
 }
 

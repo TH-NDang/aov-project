@@ -76,7 +76,7 @@ public interface PatchAdminApi {
     CreatedId patch(
             @RequestBody(description = "JSON request. Field validation and unknown-property rejection follow the existing request type.", required = true) @Valid Patch body);
 
-    @Operation(operationId = "patchAdminApi_title", summary = "Title - patch admin", description = "Renames a patch in one locale and adds that locale's text when it is missing. Requires a valid bearer token with catalog:read; application use cases enforce additional capabilities and domain rules. Direct authorization checks: hasAuthority('patch:write').", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+    @Operation(operationId = "patchAdminApi_title", summary = "Title - patch admin", description = "Renames a patch in one locale and adds that locale's text when it is missing. An optional summary replaces the patch's introduction in that locale; without one the introduction stays. Requires a valid bearer token with catalog:read; application use cases enforce additional capabilities and domain rules. Direct authorization checks: hasAuthority('patch:write').", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "204", description = "Successful operation; no response body.", content = @Content)
     })
     void title(@Parameter(description = "Id identifier.") UUID id,

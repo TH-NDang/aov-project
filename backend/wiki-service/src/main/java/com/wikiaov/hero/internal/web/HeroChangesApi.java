@@ -2,11 +2,13 @@ package com.wikiaov.hero.internal.web;
 
 import com.wikiaov.hero.HeroChangeEntry;
 import com.wikiaov.hero.internal.application.response.HeroAssessmentView;
+import com.wikiaov.hero.internal.application.response.HeroChangeTextsView;
 import com.wikiaov.hero.internal.application.response.HeroPatchView;
 import com.wikiaov.hero.internal.application.response.HeroReasonView;
 import com.wikiaov.hero.internal.application.response.HeroSkillTextView;
 import com.wikiaov.hero.internal.change.application.HeroChangeEditCommand;
 import com.wikiaov.hero.internal.change.application.HeroChangeOrderCommand;
+import com.wikiaov.hero.internal.change.application.HeroChangeTextsCommand;
 import com.wikiaov.hero.internal.change.application.HeroPatchChanges;
 import com.wikiaov.hero.internal.change.application.HeroSkillTextUpdates;
 import com.wikiaov.hero.internal.domain.HeroChanges;
@@ -49,6 +51,12 @@ public interface HeroChangesApi {
     HeroReasonView reason(@Parameter(description = "Change set identifier.") UUID changeSetId,
             @Parameter(description = "Canonical BCP 47 locale of the reason.") String locale,
             @RequestBody(description = "JSON request. Field validation and unknown-property rejection follow the existing request type.", required = true) HeroPatchChanges.ReasonInput input);
+
+    @Operation(operationId = "heroChangesApi_texts", summary = "Texts - hero changes", description = "Writes what Vietnamese sentences of the recorded hero changes say in one of the readers' locales other than vi-VN (ADR-094): summaries, developer's reasons, mechanic names, line texts and worded values alike. A translation belongs to the sentence word for word, wherever it is recorded; a blank or null text removes it, and sentences the body does not name stay. The recorded change sets are not touched. At most 500 sentences per request, each once. Requires a valid bearer token with catalog:read; application use cases enforce additional capabilities and domain rules. Direct authorization checks: hasAuthority('patch:write').", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+            @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
+    })
+    HeroChangeTextsView texts(@Parameter(description = "Reader locale of the translations.") String locale,
+            @RequestBody(description = "JSON request. Field validation and unknown-property rejection follow the existing request type.", required = true) @Valid HeroChangeTextsCommand body);
 
     @Operation(operationId = "heroChangesApi_edit", summary = "Edit - hero changes", description = "Rewrites a recorded hero change set in place: its source link, the summaries of the listed locales (other locales stay) and every line, checked as when recording. Hero, patch, source kind, revisions, assessment and position stay. What a mechanic did before follows the first new line of the same mechanic. Answers 409 HERO_PATCH_CHANGE_LOCKED once edits are closed by configuration. Requires a valid bearer token with catalog:read; application use cases enforce additional capabilities and domain rules. Direct authorization checks: hasAuthority('patch:write').", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "204", description = "Successful operation.")

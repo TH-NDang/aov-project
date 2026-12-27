@@ -74,14 +74,21 @@ public class PatchDrafts {
         return id;
     }
 
-    /** Renames the patch in one locale, adding that locale's text when the patch has none yet. */
+    /**
+     * Renames the patch in one locale, with its introduction when the input has one, adding that locale's text when the
+     * patch has none yet.
+     */
     public void rename(UUID patchId, Title input) {
         patches.lockById(patchId).orElseThrow(PatchDrafts::notFound);
         String title = input.title().strip();
+        String summary = input.summary() == null ? null : input.summary().strip();
 
-        if (translations.rename(patchId, input.locale(), title) == 0) {
-            persist(() -> translations.saveAndFlush(new GamePatchTranslation(patchId, input.locale(), title, "",
-                    null)));
+        int known = summary == null
+                ? translations.rename(patchId, input.locale(), title)
+                : translations.introduce(patchId, input.locale(), title, summary);
+        if (known == 0) {
+            persist(() -> translations.saveAndFlush(new GamePatchTranslation(patchId, input.locale(), title,
+                    summary == null ? "" : summary, null)));
         }
 
         record("PATCH_RENAMED", patchId);

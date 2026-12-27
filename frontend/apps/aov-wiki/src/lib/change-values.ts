@@ -70,15 +70,16 @@ function formulaSide(parts: RankPart[], side: "before" | "after") {
   )
 }
 
-/** A value outside skill levels: a formula reads the glossary's way, a range takes the dash, anything else stays. */
-function readableValue(value: string | null | undefined, locale: string) {
+/**
+ * A value outside skill levels: one written in words reads as its translation, a formula the glossary's way, a range
+ * takes the dash, anything else stays.
+ */
+function readableValue(value: string | null | undefined, translated: string | null | undefined, locale: string) {
+  if (translated) return translated
   const whole = formatChangeValue(value, locale)
   if (!value || whole !== value) return whole
   return value.replace(/(\d+(?:\.\d+)?)~(\d+(?:\.\d+)?)/g, "$1–$2")
 }
-
-/** A mechanic's key is sometimes written for readers, such as a skill's name, and sometimes a code like "self-heal". */
-export const writtenForReaders = (key: string | null | undefined) => (key && /[^\w.:-]/.test(key) ? key : null)
 
 /** A value at each skill level, before and after, with the levels where the two differ. */
 export interface LevelRows {
@@ -118,7 +119,7 @@ const worded = (cells: (string | null)[], locale: string) => cells.map((cell) =>
  * says whether a smaller or a bigger number helps, so each changed level can say what it did to the hero.
  */
 export function readChangeValues(
-  change: Pick<HeroChangeItem, "oldValue" | "newValue">,
+  change: Pick<HeroChangeItem, "oldValue" | "newValue" | "translation">,
   skill: RankSkill | undefined,
   label: string,
   locale: string,
@@ -138,13 +139,17 @@ export function readChangeValues(
 
   if (ranks && plain(ranks)) return { view: "levels", table: { columns, rows: rows(ranks), shares: [] } }
 
-  const side = (name: "before" | "after", value: string | null | undefined) =>
+  const side = (name: "before" | "after", value: string | null | undefined, translated: string | null | undefined) =>
     split
       ? rankText(formulaSide(split.parts, name), locale)
       : ranks
         ? rankText(ranks.summary[name], locale)
-        : readableValue(value, locale)
-  const pair = { view: "pair" as const, before: side("before", change.oldValue), after: side("after", change.newValue) }
+        : readableValue(value, translated, locale)
+  const pair = {
+    view: "pair" as const,
+    before: side("before", change.oldValue, change.translation?.oldValue),
+    after: side("after", change.newValue, change.translation?.newValue),
+  }
   if (!ranks) return pair
 
   // A formula's levels are tabled by its base number; the stats it adds follow on lines of their own.

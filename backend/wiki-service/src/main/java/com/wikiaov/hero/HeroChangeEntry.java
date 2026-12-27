@@ -73,17 +73,44 @@ public record HeroChangeEntry(
                 reason, changes, holderId, holderCode, formKey, patch, value);
     }
 
+    /** The same entry in a reader's words: its summary with the locale it is in, its reason, and its lines. */
+    public HeroChangeEntry withTexts(@Nullable String locale, @Nullable String text, @Nullable Reason why,
+            List<Line> lines) {
+        return new HeroChangeEntry(id, overallKind, assessmentVersion, heroId, heroCode, patchVariantId,
+                fromHeroRevisionId, toHeroRevisionId, sourceKind, introducesHero, locale, text, why, lines, holderId,
+                holderCode, formKey, patch, media);
+    }
+
     /**
      * Why the developer made the changes, in the words of the official patch notes.
      *
      * @param text    the reason
      * @param locale  the locale of the text, which may differ from the summary's when one of them falls back
-     * @param version the version to send when an editor changes the reason of this locale
+     * @param version the version to send when an editor changes the reason of this locale; {@code 0} for a translation
+     *                of the Vietnamese reason, which is not the reason of a locale of its own (ADR-094)
      */
     public record Reason(
             String text,
             String locale,
             long version
+    ) {
+    }
+
+    /**
+     * What the Vietnamese words of a line say in the reader's language (ADR-094). The line keeps its own words, which
+     * tell what kind of change it is; readers see these where they are written.
+     *
+     * @param mechanicKey the name of the mechanic
+     * @param description the sentence
+     * @param oldValue    the worded value before
+     * @param newValue    the worded value after
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record LineText(
+            @Nullable String mechanicKey,
+            @Nullable String description,
+            @Nullable String oldValue,
+            @Nullable String newValue
     ) {
     }
 
@@ -121,7 +148,8 @@ public record HeroChangeEntry(
             String skillKey,
             String fieldKey,
             @Nullable String oldValue,
-            @Nullable String newValue
+            @Nullable String newValue,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable LineText translation
     ) implements Line {
         public static final String TYPE = "HERO_SKILL_CHANGE";
     }
@@ -157,7 +185,8 @@ public record HeroChangeEntry(
             String type,
             String mechanicKey,
             String description,
-            @Nullable Previous previous
+            @Nullable Previous previous,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable LineText translation
     ) implements Line {
         public static final String TYPE = "HERO_MECHANIC_CHANGE";
     }
@@ -167,7 +196,8 @@ public record HeroChangeEntry(
             Kind changeKind,
             int sortOrder,
             String type,
-            String description
+            String description,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable LineText translation
     ) implements Line {
         public static final String TYPE = "HERO_OTHER_CHANGE";
     }

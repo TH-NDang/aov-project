@@ -36,7 +36,7 @@ class HeroPatchChangesTest {
     private final HeroPatchChanges changes = new HeroPatchChanges(mock(PatchDataReviews.class), history, store,
             mock(GameplayContexts.class), audit, mock(CurrentActor.class), Clock.systemUTC(),
             mock(PatchCatalog.class), mock(HeroSections.class), mock(HeroForms.class), mock(PatchSources.class),
-            mock(UpcomingHeroMedia.class), true);
+            mock(UpcomingHeroMedia.class), mock(HeroChangeTexts.class), true);
 
     @Test
     void assessingAChangeSetThatDoesNotExistIsNotFound() {
@@ -53,7 +53,8 @@ class HeroPatchChangesTest {
     void rewritingARecordedChangeSetIsRefusedOnceEditsAreLocked() {
         var locked = new HeroPatchChanges(mock(PatchDataReviews.class), history, store, mock(GameplayContexts.class),
                 audit, mock(CurrentActor.class), Clock.systemUTC(), mock(PatchCatalog.class), mock(HeroSections.class),
-                mock(HeroForms.class), mock(PatchSources.class), mock(UpcomingHeroMedia.class), false);
+                mock(HeroForms.class), mock(PatchSources.class), mock(UpcomingHeroMedia.class),
+                mock(HeroChangeTexts.class), false);
         var input = new HeroChangeEditCommand(List.of(new Summary("vi-VN", "Sửa lại")),
                 List.of(new OtherChange(Kind.OTHER, "Ghi chú")));
 
@@ -78,7 +79,8 @@ class HeroPatchChangesTest {
     void theReasonStaysOpenOnceRecordedChangesAreLocked() {
         var locked = new HeroPatchChanges(mock(PatchDataReviews.class), history, store, mock(GameplayContexts.class),
                 audit, mock(CurrentActor.class), Clock.systemUTC(), mock(PatchCatalog.class), mock(HeroSections.class),
-                mock(HeroForms.class), mock(PatchSources.class), mock(UpcomingHeroMedia.class), false);
+                mock(HeroForms.class), mock(PatchSources.class), mock(UpcomingHeroMedia.class),
+                mock(HeroChangeTexts.class), false);
         UUID changeSet = UUID.randomUUID();
         when(history.heroId(changeSet)).thenReturn(Optional.of(UUID.randomUUID()));
         when(history.reason(changeSet, "vi-VN")).thenReturn(Optional.empty());

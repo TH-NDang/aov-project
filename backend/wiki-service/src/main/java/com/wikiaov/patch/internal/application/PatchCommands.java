@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 public final class PatchCommands {
     private PatchCommands() {
@@ -48,10 +49,15 @@ public final class PatchCommands {
     ) {
     }
 
-    /** A patch's display title in one locale; the code and the other texts stay as they are. */
+    /**
+     * A patch's display title in one locale; the code and the description stay as they are.
+     *
+     * @param summary the introduction in that locale; {@code null} keeps the one there is
+     */
     public record Title(
             @NotBlank @Size(max = 16) String locale,
-            @NotBlank @Size(max = 200) String title
+            @NotBlank @Size(max = 200) String title,
+            @Nullable @Size(max = 20000) String summary
     ) {
     }
 

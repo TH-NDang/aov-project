@@ -15,7 +15,29 @@ export interface HeroChangeItem {
   newValue?: string | null
   mechanicKey?: string | null
   description?: string | null
+  /** What the words of the line say in the reader's language; left out where they are only in Vietnamese. */
+  translation?: ChangeLineWords | null
 }
+
+/**
+ * The reader's words for a line of the notes (ADR-094). The line keeps the Vietnamese ones it was recorded with, which
+ * tell its ability and what kind of change it is: readers see these, and the readers of the notes read those.
+ */
+export interface ChangeLineWords {
+  mechanicKey?: string | null
+  description?: string | null
+  oldValue?: string | null
+  newValue?: string | null
+}
+
+/** A mechanic's key is sometimes written for readers, such as a skill's name, and sometimes a code like "self-heal". */
+const writtenForReaders = (key: string | null | undefined) => (key && /[^\w.:-]/.test(key) ? key : null)
+
+/** What a line of the notes says to the reader: the name of its mechanic, where it has one in words, and its text. */
+export const readerWords = (line: Pick<HeroChangeItem, "mechanicKey" | "description" | "translation">) => ({
+  mechanic: line.translation?.mechanicKey || writtenForReaders(line.mechanicKey),
+  description: line.translation?.description || line.description,
+})
 
 const FIELDS: Record<string, [string, string]> = {
   shield: ["Lá chắn", "Shield"],
