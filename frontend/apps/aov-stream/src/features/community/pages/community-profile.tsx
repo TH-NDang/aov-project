@@ -67,6 +67,7 @@ import { StreamHead } from "../../../components/stream-head"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import "../components/community.css"
 import "../components/community-profile.css"
+import { officialOf } from "../../../lib/official"
 import { CHANNELS_PATH, pageRoleOf, profileListPath } from "../../../lib/people-lists"
 import { ProfileChannel, useProfileChannel, withChannelPictures } from "../components/profile-channel"
 import { compactCount } from "../model/channel-model"
@@ -127,8 +128,12 @@ function ProfileBarMenu({ profile }: { profile: CommunityProfile }) {
   return <ProfileOptions profile={profile} role={authenticated ? viewer.data?.role || undefined : undefined} bare />
 }
 
-/** What the phone's bar calls the page: its kind, or "Creator" for a person known for their channel. */
+/**
+ * What the phone's bar calls the page: its kind, "Creator" for a person known for their channel, or "Channel" for an
+ * official one.
+ */
 function barTitle(profile: CommunityProfile, text: (vi: string, en: string) => string) {
+  if (officialOf(profile) === "CHANNEL") return text("Kênh", "Channel")
   return pageRoleOf(profile) === "CREATOR"
     ? text("Nhà sáng tạo", "Creator")
     : text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind])
@@ -352,7 +357,8 @@ function Profile({ profile }: { profile: CommunityProfile }) {
           )
         }
         lights={team ? [{ src: team.logoUrl, darkSrc: team.logoDarkUrl, at: "left" }] : undefined}
-        kicker={compact && kind === barTitle(profile, text) ? undefined : kind}
+        // The mark after the name says what an official channel is; the phone's bar says most other kinds.
+        kicker={officialOf(profile) === "CHANNEL" || (compact && kind === barTitle(profile, text)) ? undefined : kind}
         region={region ? { code: regionKey(content.country)!, name: region } : null}
         lines={
           individual ? (

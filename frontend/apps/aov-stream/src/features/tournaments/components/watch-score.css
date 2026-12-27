@@ -80,14 +80,23 @@
     font-size: 15px;
   }
 }
-@container tn-room-over (max-width: 340px) {
+@container tn-room-over (max-width: 440px) {
   .tn-room-score {
     --stream-image-size: 22px;
-    --points: 20px;
-    gap: 8px;
+    gap: 7px;
   }
   .tn-room-club {
-    gap: 6px;
+    gap: 5px;
+  }
+  .tn-room-points {
+    gap: 5px;
+  }
+}
+@container tn-room-over (max-width: 340px) {
+  .tn-room-score {
+    --points: 20px;
+  }
+  .tn-room-club {
     font-size: 14px;
   }
 }

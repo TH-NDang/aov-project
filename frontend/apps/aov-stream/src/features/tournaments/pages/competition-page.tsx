@@ -245,7 +245,6 @@ export function PublicCompetitionPage() {
             <CompetitionHead
               view={view}
               head={head}
-              up={tournaments}
               stages={stages}
               actions={
                 <>
@@ -262,7 +261,6 @@ export function PublicCompetitionPage() {
             ) : (
               <PlaceBar
                 head={head}
-                up={tournaments}
                 name={eventName(shortCompetitionName(view))}
                 whole={tournament.name}
                 mark={

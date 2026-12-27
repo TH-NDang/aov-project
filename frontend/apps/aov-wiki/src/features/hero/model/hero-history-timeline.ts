@@ -124,6 +124,25 @@ export function momentImageShape(media: HeroMedia) {
   return heroHistoryImageShape(media.currentVersion?.width, media.currentVersion?.height)
 }
 
+/** The words editors call a picture by when it is no skin and no name, each with its English (ADR-044). */
+const PICTURE_WORDS: Readonly<Record<string, string>> = {
+  "Nội tại": "Passive",
+  "Chiêu cuối": "Ultimate",
+  "Hình nền mặc định cũ": "Old default art",
+  "Gương mặt cũ": "Old face",
+}
+
+/**
+ * A picture's label in the reader's language: labels are stored once, in Vietnamese. A name, such as the hero's former
+ * one, or a label this list does not know is the same in every language.
+ */
+export function historyPictureLabel(label: string, text: (vietnamese: string, english: string) => string): string {
+  const slot = /^Chiêu (\d)$/.exec(label)?.[1]
+  if (slot) return text(`Chiêu ${slot}`, `Ability ${slot}`)
+  const english = PICTURE_WORDS[label]
+  return english ? text(label, english) : label
+}
+
 const BASE_SKIN = /^(.+)-(?:mac-dinh|heroskin|default)-1$/
 
 /**

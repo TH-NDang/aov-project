@@ -13,6 +13,7 @@ import { usePatchOpener, type HeroVersion } from "./hero-version-changes"
 import {
   heroTimeline,
   historyImageCaption,
+  historyPictureLabel,
   KIND_WORDS,
   momentHeading,
   momentImageShape,
@@ -130,17 +131,13 @@ export function HeroHistory({ hero, version }: { hero: HeroDetail; version: Hero
   const moments = useMemo(() => {
     const names = new Map((skins.data?.items ?? []).map((skin) => [skin.skinKey, skin.name] as const))
     const defaultName = text("Mặc định", "Default")
-    return heroTimeline(version.rows, history.data?.items ?? [], patches, history.data?.release).map((moment) =>
-      moment.images.some((image) => image.skinKey)
-        ? {
-            ...moment,
-            images: moment.images.map((image) => ({
-              ...image,
-              label: historyImageCaption(image, hero.code, names, defaultName),
-            })),
-          }
-        : moment,
-    )
+    return heroTimeline(version.rows, history.data?.items ?? [], patches, history.data?.release).map((moment) => ({
+      ...moment,
+      images: moment.images.map((image) => {
+        const caption = historyImageCaption(image, hero.code, names, defaultName)
+        return { ...image, label: caption && historyPictureLabel(caption, text) }
+      }),
+    }))
   }, [version.rows, history.data, patches, skins.data, text, hero.code])
   const [viewing, setViewing] = useState<{ key: string; index: number } | null>(null)
   const name = hero.content.profile?.name ?? hero.code

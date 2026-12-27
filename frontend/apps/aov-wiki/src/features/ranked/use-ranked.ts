@@ -78,6 +78,7 @@ export function useRanked() {
   )
   const rows = useMemo(() => (series ? rankingRows(series, comparison) : []), [series, comparison])
 
+  // Another market is another page of figures, so Back returns to the one before; what narrows or orders the list is not.
   const set = (values: Record<string, string | null | undefined>) =>
     setParams(
       (current) => {
@@ -88,7 +89,7 @@ export function useRanked() {
         }
         return next
       },
-      { replace: true, preventScrollReset: true },
+      { replace: !("board" in values), preventScrollReset: true },
     )
 
   const shared = {

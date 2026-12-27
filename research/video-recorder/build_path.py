@@ -86,13 +86,32 @@ def _columns(rows: list[Row]) -> list[list[Row]]:
     return [sorted(c, key=lambda r: r.strip.y) for c in cols]
 
 
+SEEN_IN_ORDER = 3
+
+
+def _placed(col: list[Row], side: str, by_hero: dict) -> tuple[int, int]:
+    """How many rows of a column have the head seen most beside them at its own lane's place, and how many elsewhere."""
+    own = other = 0
+    for i, r in enumerate(col):
+        top = sorted(r.strip.heroes.items(), key=lambda x: -x[1])[:2]
+        if not top or (len(top) == 2 and top[0][1] == top[1][1]):
+            continue
+        p = by_hero.get(top[0][0])
+        if p and p["side"] == side and p["lane"] in LANES and LANES.index(p["lane"]) == i:
+            own += 1
+        else:
+            other += 1
+    return own, other
+
+
 def bind(rows: list[Row], participants: list[dict]) -> list[str]:
     """Gives every row its hero, side and lane. participants: {side, lane, heroId}. Returns notes on what was guessed.
 
     A column of the panel is one team: the side whose heroes were seen most beside its rows. Within a column the rows
     take the heroes of that side that were seen beside them, as one assignment (a hero once, the most votes in all).
     When the panel orders a team by lane (the rows bound by picture sit at their lane's place, at least two of them),
-    the rows left take the heroes left by lane."""
+    the rows left take the heroes left by lane. Heads seen too seldom to bind a row on their own can show that order
+    together: every one of them at its lane's place, on three rows or more of the panel and on this team too."""
     notes = []
     by_hero = {p["heroId"]: p for p in participants}
     cols = _columns(rows)
@@ -112,7 +131,9 @@ def bind(rows: list[Row], participants: list[dict]) -> list[str]:
     else:
         col_sides = [max(sides, key=lambda s: votes(c, s)) for c in cols]
         notes.append(f"panel has {len(cols)} columns")
-    for col, side in zip(cols, col_sides):
+    placed = [_placed(col, side, by_hero) for col, side in zip(cols, col_sides)]
+    by_lane = sum(own for own, _ in placed) >= SEEN_IN_ORDER and not any(other for _, other in placed)
+    for col, side, (own, _) in zip(cols, col_sides, placed):
         team = [p for p in participants if p["side"] == side]
         for r in col:
             r.side = side
@@ -136,7 +157,7 @@ def bind(rows: list[Row], participants: list[dict]) -> list[str]:
             continue
         taken = {r.hero for r in col if r.hero}
         free = [p for p in team if p["heroId"] not in taken]
-        if len(col) == 5 and len(in_order) >= 2 and all(in_order):
+        if len(col) == 5 and all(in_order) and (len(in_order) >= 2 or (by_lane and own)):
             for i, r in enumerate(col):
                 if r.hero:
                     continue

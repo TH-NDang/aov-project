@@ -60,8 +60,11 @@ An allow list in a lint rule holds only code that existed when the rule came, an
   that describe them in the same change.
 - A page under another one has a single way back to it, in its own head: no breadcrumb trail. It goes back through
   the history when the reader came down from that page, so a list returns with its filters and scroll
-  (`@aov/ui/lib/page-trail`; `WikiWayUp` in the Wiki, `WayBackLink` in Admin, `WayBack`, `BackButton` and
-  `PhoneWayBack` in Stream). In Stream it never takes a row of its own on a computer: it joins a line the head has.
+  (`@aov/ui/lib/page-trail`; `WikiWayUp` in the Wiki, `WayBackLink` in Admin).
+- Stream is the exception: "‹" there always means the page before, never the page above. On a computer that is the
+  browser's own Back, so no page draws an arrow; a page whose place the main tabs do not show names it as a plain link
+  (`PlaceLink`: a match its tournament), in a line the head has. A phone's "‹" (`PageBar`, `PhoneBack`) goes to the page
+  the reader came from.
 - Never branch on display text. Values are codes (`"OWN" | "CAPTURED"`); labels live in a lookup table.
 - Interface words of the Wiki, Stream and `packages/ui` keep their English beside the Vietnamese: `text("…", "…")`,
   a row `[vietnamese, english]` or an object `{ vi, en }` / `{ label, english }`, never in a second table elsewhere.

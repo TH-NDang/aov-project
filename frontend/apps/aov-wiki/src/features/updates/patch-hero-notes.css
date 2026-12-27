@@ -53,7 +53,7 @@
   color: var(--aov-text-soft);
   text-decoration: none;
 }
-.wiki-patch-rail li a > span {
+.wiki-patch-rail li a > span:first-child {
   display: grid;
   width: 28px;
   height: 28px;
@@ -65,6 +65,8 @@
   object-fit: cover;
 }
 .wiki-patch-rail-role {
+  display: grid;
+  flex: none;
   margin-left: auto;
 }
 .wiki-patch-rail li a:hover {
@@ -160,6 +162,12 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 35%, transparent);
   color: var(--aov-muted);
   object-fit: cover;
+}
+a.wiki-patch-hero-face {
+  transition: box-shadow 140ms ease-out;
+}
+a.wiki-patch-hero-face:hover {
+  box-shadow: 0 0 0 1px var(--wiki-edge-bright);
 }
 .wiki-patch-hero-name {
   display: flex;

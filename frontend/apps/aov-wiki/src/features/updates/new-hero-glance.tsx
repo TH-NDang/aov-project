@@ -1,7 +1,6 @@
-import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { useCallback, useState, type ReactNode } from "react"
-import { Link } from "react-router"
 import { SkillIcon } from "../../components/hero-skill-icon"
+import { LookDrawer, LookWay } from "../../components/look-link"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { HeroDetail } from "../../lib/hero-api"
@@ -102,20 +101,21 @@ export function NewHeroGlance({
           </b>
         </button>
       </div>
-      <PublicDrawer open={open} onOpenChange={setOpen}>
-        <PublicDrawerContent className="wiki-new-hero-drawer" title={name} aria-describedby={undefined}>
-          <div ref={arrive} className="wiki-new-hero-sheet">
-            {children}
-            <NewHero hero={hero} pathOf={pathOf} />
-          </div>
-          {page && (
-            <Link className="wiki-new-hero-way" to={page}>
-              {text("Trang tướng", "Hero page")}
-              <WikiIcon name="arrow" size={16} />
-            </Link>
-          )}
-        </PublicDrawerContent>
-      </PublicDrawer>
+      <LookDrawer
+        open={open}
+        onOpenChange={setOpen}
+        sheetRef={arrive}
+        look={{
+          name,
+          body: (
+            <>
+              {children}
+              <NewHero hero={hero} pathOf={pathOf} />
+            </>
+          ),
+          ways: page && <LookWay to={page}>{text("Trang tướng", "Hero page")}</LookWay>,
+        }}
+      />
     </div>
   )
 }

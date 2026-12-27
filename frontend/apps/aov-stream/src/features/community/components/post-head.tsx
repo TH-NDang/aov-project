@@ -85,7 +85,7 @@ export function PostHead({
         <strong>
           {byPage ? (
             <Link to={to!}>
-              <OfficialName name={page.name} official={page.represented} />
+              <OfficialName name={page.name} official={page.represented ? "PAGE" : null} />
             </Link>
           ) : member ? (
             <Link to={member}>{post.authorName}</Link>

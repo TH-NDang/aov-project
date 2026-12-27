@@ -10,7 +10,7 @@ import {
 } from "react"
 import { useNavigate } from "react-router"
 import { useScrollTuck } from "@aov/ui/hooks/use-scroll-tuck"
-import { hasPageBefore } from "../lib/page-history"
+import { useWayOut } from "../lib/use-way-up"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
 import { Tip } from "./stream-tip"
@@ -86,12 +86,12 @@ function turnBar(bar: HTMLElement, tucked: boolean) {
 /**
  * The bar of a phone page that stands on its own instead of under the main tabs: the way back at the left, the page's
  * name in the middle and its menu at the right. `title` says what kind of page it is until the name in the page's head
- * has scrolled away, then `name` takes its place. Back returns where the reader came from, or to `up` (the feed unless
- * told) when the page was opened directly; `back` replaces that where the way back is a place of the same page, such as
- * a list a detail was opened from. A long page whose own rows pin under the bar `tucks` it: the bar steps up out of the
- * way while the reader scrolls down and comes back on the way up, and the rows rise into its place (`turnBar`). Like
- * the post page, this is a deliberate exception to Stream's top bar, asked for by the owner: a phone opens a page of
- * its own with a back button rather than a trail of places.
+ * has scrolled away, then `name` takes its place. Back leaves the page for the one the reader came from, past the tabs
+ * they opened on it, or goes to `up` (the feed unless told) when the page was opened directly; `back` replaces that
+ * where the way back is a place of the same page, such as a list a detail was opened from. A long page whose own rows
+ * pin under the bar `tucks` it: the bar steps up out of the way while the reader scrolls down and comes back on the way
+ * up, and the rows rise into its place (`turnBar`). Like the post page, this is a deliberate exception to Stream's top
+ * bar, asked for by the owner: a phone opens a page of its own with a back button rather than a trail of places.
  */
 export function PageBar({
   title,
@@ -111,6 +111,7 @@ export function PageBar({
 }) {
   const { text } = useStreamLocale()
   const navigate = useNavigate()
+  const wayOut = useWayOut()
   const bar = useRef<HTMLElement>(null)
   const named = useNameAway(bar, !!name)
   // A bar the keyboard is in stays, so what has the focus is seen.
@@ -131,7 +132,7 @@ export function PageBar({
           type="button"
           className="page-bar-back"
           aria-label={text("Trở lại", "Back")}
-          onClick={() => (back ? back() : hasPageBefore() ? navigate(-1) : navigate(up))}
+          onClick={() => (back ?? wayOut() ?? (() => void navigate(up)))()}
         >
           <StreamIcon name="chevronLeft" size={24} />
         </button>

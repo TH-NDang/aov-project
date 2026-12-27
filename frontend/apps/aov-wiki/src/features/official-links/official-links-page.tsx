@@ -35,7 +35,7 @@ export function OfficialLinksPage() {
       label={text("Khu vực", "Region")}
       options={LINK_MARKETS.map((code) => ({ value: code, label: marketName(code, locale) }))}
       value={market}
-      onChange={(next) => void navigate(href(officialLinksPath(next)), { replace: true })}
+      onChange={(next) => void navigate(href(officialLinksPath(next)))}
     />
   )
   const lead = text(

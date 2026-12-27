@@ -1,6 +1,8 @@
 import unittest
+from collections import Counter
 
-from build_path import Observation, held_spans, steps_of
+from build_path import LANES, Observation, Row, bind, held_spans, steps_of
+from grid import Strip
 
 CATALOG = {
     "boots": {"name": "Boots", "tier": 1, "components": [], "code": "giay-thep"},
@@ -36,6 +38,39 @@ class HeldSpansTest(unittest.TestCase):
             o.unknown = 2
 
         self.assertEqual(held_spans(readings)["sword"], [(0, 5)])
+
+
+class BindTest(unittest.TestCase):
+    """heads: {(side, row): {hero: times seen}}; the hero of a seat is called by its side and lane, as "BLUE TOP"."""
+
+    PEOPLE = [{"side": side, "lane": lane, "heroId": f"{side} {lane}"} for side in ("BLUE", "RED") for lane in LANES]
+
+    def bound(self, heads):
+        rows = [Row(Strip(x, 842 + 36 * k, 31, 27, heroes=Counter(heads.get((side, k), {}))))
+                for side, x in (("BLUE", 772), ("RED", 963)) for k in range(5)]
+        bind(rows, self.PEOPLE)
+        return [r.hero for r in rows]
+
+    def test_heads_seen_seldom_but_all_in_lane_order_bind_the_panel(self):
+        heads = {("BLUE", 0): {"BLUE TOP": 2}, ("RED", 0): {"RED TOP": 2}, ("RED", 3): {"RED DRAGON": 1}}
+        self.assertEqual(self.bound(heads), [p["heroId"] for p in self.PEOPLE])
+
+    def test_one_head_out_of_its_lane_leaves_the_rows_unbound(self):
+        heads = {("BLUE", 0): {"BLUE TOP": 2}, ("RED", 0): {"RED TOP": 2}, ("RED", 3): {"RED DRAGON": 1},
+                 ("RED", 1): {"RED MID": 1}}
+        self.assertEqual(self.bound(heads), [None] * 10)
+
+    def test_two_heads_say_too_little_about_the_order(self):
+        self.assertEqual(self.bound({("BLUE", 0): {"BLUE TOP": 2}, ("RED", 0): {"RED TOP": 2}}), [None] * 10)
+
+    def test_a_team_without_any_head_stays_unbound(self):
+        heads = {("BLUE", k): {f"BLUE {LANES[k]}": 2} for k in range(3)}
+        self.assertEqual(self.bound(heads), [p["heroId"] for p in self.PEOPLE[:5]] + [None] * 5)
+
+    def test_two_heads_seen_equally_often_say_nothing_about_a_row(self):
+        heads = {("BLUE", 0): {"BLUE TOP": 2}, ("RED", 0): {"RED TOP": 2}, ("RED", 3): {"RED DRAGON": 1},
+                 ("RED", 4): {"BLUE JUNGLE": 1, "RED SUPPORT": 1}}
+        self.assertEqual(self.bound(heads), [p["heroId"] for p in self.PEOPLE])
 
 
 class StepsTest(unittest.TestCase):

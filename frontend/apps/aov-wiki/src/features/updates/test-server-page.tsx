@@ -77,16 +77,15 @@ export function TestServerPage() {
               key={patch.variantId}
               type="button"
               aria-pressed={patch === picked}
-              onClick={() =>
-                setParams(
-                  (current) => {
-                    const next = new URLSearchParams(current)
-                    next.set(TEST_PATCH_PARAM, patch.code)
-                    return next
-                  },
-                  { replace: true },
-                )
-              }
+              onClick={() => {
+                if (patch === picked) return
+                // Each build has a link of its own, so Back returns to the one before.
+                setParams((current) => {
+                  const next = new URLSearchParams(current)
+                  next.set(TEST_PATCH_PARAM, patch.code)
+                  return next
+                })
+              }}
             >
               <WikiIcon name="flask" size={14} />
               {patch.title || patch.code}

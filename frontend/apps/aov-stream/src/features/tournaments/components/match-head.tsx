@@ -4,7 +4,7 @@ import { Link } from "react-router"
 import type { PublishedGame } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { EntityPageLink, EntityPicture } from "../../../components/go-link"
-import { PhoneWayBack, PlaceBar, UpLink, usePassed, WayBack, type Place } from "../../../components/place-trail"
+import { PhoneBack, PhoneWayBack, PlaceBar, PlaceLink, usePassed, type Place } from "../../../components/place-trail"
 import { Stage } from "../../../components/stage"
 import { RoundLabel } from "../../../components/round-label"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -120,8 +120,8 @@ function ScoreSide({ team, side, fades }: { team: HeadTeam; side: "a" | "b"; fad
 }
 
 /**
- * The head of a match once it has gone under the top of a phone's screen: the way up the head
- * has, then both teams around the score, which go back to the top. `fades` dims the side that lost, as the head does.
+ * The head of a match once it has gone under the top of a phone's screen: "‹" as the head has it, then both teams around
+ * the score, which go back to the top. `fades` dims the side that lost, as the head does.
  */
 function PhoneBar({
   teams,
@@ -139,12 +139,7 @@ function PhoneBar({
   const [a, b] = teams
   return (
     <div className="tn-scorebar" data-passed={passed || undefined} inert={!passed}>
-      <Tip label={up.name}>
-        <UpLink className="tn-scorebar-up" to={up.to} aria-label={up.name}>
-          <StreamIcon name="chevronLeft" size={20} />
-          {up.mark && <span className="tn-scorebar-mark">{up.mark}</span>}
-        </UpLink>
-      </Tip>
+      <PhoneBack up={up} className="tn-scorebar-up" />
       <Tip label={text("Về đầu trang", "Back to the top")}>
         <button
           type="button"
@@ -199,7 +194,7 @@ export function MatchBar({
   return (
     <PlaceBar
       head={at}
-      {...bar}
+      steps={bar.steps}
       name={`${a.name} ${isScored(teams) ? `${a.score}–${b.score}` : "vs"} ${b.name}`}
       mark={
         <>
@@ -224,8 +219,8 @@ function UnderBoard({ facts, more }: { facts?: ReactNode; more?: ReactNode }) {
 
 /**
  * The head a match shares with each of its games: both teams large around the score, on a stage lit by both.
- * `bar` leads to the page above and the ones beside, `round` and `bestOf` say what the match is, `center` takes the place of the
- * score while there is none, `scoreNote` says what the score counts when the page is about one game (there the side
+ * `bar` leads to the page above and the ones beside, `round` and `bestOf` say what the match is, `center` takes the place
+ * of the score while there is none, `scoreNote` says what the score counts when the page is about one game (there the side
  * that lost the match keeps its colour, as it may have won this game, and `gameWinner`, the team that won that game,
  * puts VICTORY under its name and DEFEAT under the other's). Under the board stand `facts` and `more`; `foot` closes it.
  */
@@ -243,7 +238,7 @@ export function MatchHead({
 }: {
   head: Head
   bar: HeadBar
-  /** The competition, on a page whose way back leads to another one. */
+  /** The competition, on a page of a game, whose page above is the match. */
   of?: Place
   /** False where the foot already leads to the pages beside this one. */
   besides?: boolean
@@ -261,12 +256,6 @@ export function MatchHead({
   const compact = usePageLayout() === "compact"
   const said = (
     <p className="tn-duel-round">
-      {of && !compact && (
-        <UpLink className="tn-duel-of" to={of.to}>
-          {of.mark}
-          <span>{of.short || of.name}</span>
-        </UpLink>
-      )}
       {round && <span>{round}</span>}
       <span>
         <BestOf games={bestOf} />
@@ -304,9 +293,10 @@ export function MatchHead({
               said
             ) : (
               <div className="tn-duel-line">
-                <WayBack up={bar.up} />
+                <PlaceLink up={of ?? bar.up} />
                 {said}
                 <span className="tn-duel-tools">
+                  {of && <PlaceLink up={bar.up} />}
                   {besides && bar.steps}
                   <StreamShareButton />
                 </span>

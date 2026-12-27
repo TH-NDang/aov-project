@@ -9,10 +9,11 @@ type Listener = Parameters<History["listen"]>[0]
 export const hasPageBefore = () => entryIndex() > 0
 
 /**
- * The browser's history with one entry for each page read: a step within the page in view (`addsEntry`) takes the place
- * of its entry instead of adding one, so Back, and the swipe back of a phone, leave a page in one step however many tabs,
- * filters or games were opened on it. Its address still holds them, for a link or a reload. Such a step is told to the
- * app as a push all the same, as the reader went somewhere by it: only the browser keeps one entry for it.
+ * The browser's history with one entry for each page read and each tab opened on it: a step within the tab in view
+ * (`addsEntry`) takes the place of its entry instead of adding one, so Back, and the swipe back of a phone, leave a tab
+ * in one step however many filters or games were chosen on it. Its address still holds them, for a link or a reload.
+ * Such a step is told to the app as a push all the same, as the reader went somewhere by it: only the browser keeps one
+ * entry for it.
  */
 export function pageHistory(): History {
   const browser = UNSAFE_createBrowserHistory({ window, v5Compat: true })

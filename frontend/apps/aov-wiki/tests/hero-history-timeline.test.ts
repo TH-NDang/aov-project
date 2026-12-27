@@ -6,6 +6,7 @@ import type { PatchChangeRow } from "../src/lib/updates-api.ts"
 import {
   heroTimeline,
   historyImageCaption,
+  historyPictureLabel,
   momentHeading,
   momentImageShape,
 } from "../src/features/hero/model/hero-history-timeline.ts"
@@ -205,4 +206,19 @@ test("an old art moment titled with its kind's name shows that name once, beside
   assert.equal(momentHeading("Ảnh cũ trước khi đổi tên", "NEW_LOOK"), "Ảnh cũ trước khi đổi tên")
   assert.equal(momentHeading("Ảnh cũ", "MOMENT"), "Ảnh cũ")
   assert.equal(momentHeading("  ", "MOMENT"), null)
+})
+
+test("a picture's label, stored in Vietnamese, is said in the reader's language", () => {
+  const english = (label: string) => historyPictureLabel(label, (_, words) => words)
+  assert.equal(english("Nội tại"), "Passive")
+  assert.equal(english("Chiêu 2"), "Ability 2")
+  assert.equal(english("Chiêu cuối"), "Ultimate")
+  assert.equal(english("Hình nền mặc định cũ"), "Old default art")
+  // Names and years are the same everywhere.
+  assert.equal(english("Payna"), "Payna")
+  assert.equal(english("2016–2019"), "2016–2019")
+  assert.equal(
+    historyPictureLabel("Chiêu 1", (vietnamese) => vietnamese),
+    "Chiêu 1",
+  )
 })

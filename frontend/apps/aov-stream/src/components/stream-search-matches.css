@@ -158,6 +158,7 @@
 }
 /* Two lines at most: what tells seasons apart is often at the end of the name. */
 .hub-top-match-text > strong {
+  --official-gap: 5px;
   display: -webkit-box;
   overflow: hidden;
   font-size: 17px;
@@ -237,6 +238,7 @@
   flex: 1;
 }
 .hub-match-text > strong {
+  --official-gap: 5px;
   overflow: hidden;
   font-size: 14px;
   font-weight: 600;

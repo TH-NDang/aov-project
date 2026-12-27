@@ -9,19 +9,28 @@ test("another page adds an entry to the history", () => {
   assert.equal(addsEntry(page("/competitions/aog", "?tab=matches"), page("/competitions/aog/matches/m1")), true)
 })
 
-test("another tab, filter or order of the page in view takes the place of its entry", () => {
-  assert.equal(addsEntry(page("/competitions/aog"), page("/competitions/aog", "?tab=matches")), false)
+test("another tab of the page in view adds an entry, so Back comes back to the tab before", () => {
+  assert.equal(addsEntry(page("/competitions/aog"), page("/competitions/aog", "?tab=matches")), true)
+  assert.equal(addsEntry(page("/competitions/aog", "?tab=matches"), page("/competitions/aog", "?tab=stats")), true)
+  assert.equal(addsEntry(page("/competitions/aog", "?tab=matches"), page("/competitions/aog")), true)
+  assert.equal(addsEntry(page("/competitions/aog"), { search: "?tab=matches" }), true)
+  assert.equal(addsEntry(page("/competitions/aog", "?tab=matches"), page("/competitions/aog", "?tab=matches")), false)
+})
+
+test("another filter or order of the tab in view takes the place of its entry", () => {
+  assert.equal(
+    addsEntry(page("/competitions/aog", "?tab=matches"), page("/competitions/aog", "?tab=matches&team=t")),
+    false,
+  )
   assert.equal(
     addsEntry(page("/competitions/aog", "?tab=stats"), page("/competitions/aog", "?tab=stats&view=teams")),
     false,
   )
-  assert.equal(addsEntry(page("/competitions/aog", "?tab=matches"), page("/competitions/aog")), false)
   assert.equal(addsEntry(page("/explore", "?q=flash"), page("/explore", "?q=saigon")), false)
 })
 
 test("a step that gives only its query stays on the page in view", () => {
-  assert.equal(addsEntry(page("/competitions/aog"), { search: "?tab=matches" }), false)
-  assert.equal(addsEntry(page("/competitions/aog", "?tab=matches"), {}), false)
+  assert.equal(addsEntry(page("/competitions/aog", "?tab=matches"), { search: "?tab=matches&team=t" }), false)
 })
 
 test("a post opened over the page adds an entry, so Back closes it", () => {
@@ -62,7 +71,10 @@ test("another hero, player, team or filter beside the page of the statistics in 
   assert.equal(addsEntry(stats("&hero=rouie"), stats("")), false)
   assert.equal(addsEntry(stats("&view=heroes"), stats("&view=heroes&lane=MID&by=bans")), false)
   assert.equal(addsEntry(stats("&view=tiers"), stats("&view=tiers&in=GROUP&lane=MID")), false)
-  assert.equal(addsEntry(page("/competitions/aog", "?tab=matches&hero=rouie"), page("/competitions/aog")), false)
+  assert.equal(
+    addsEntry(page("/competitions/aog", "?tab=matches&hero=rouie"), page("/competitions/aog", "?tab=matches")),
+    false,
+  )
 })
 
 test("an entry holds the part of a page an address leads to, whatever filter or order it had", () => {

@@ -63,9 +63,7 @@ function YouTubeChannelButton({ pageId, link }: { pageId: string; link: ProfileL
         onClick={() => setOpen(true)}
       >
         <SocialPlatformIcon url={link.url} />
-        {link.official && (
-          <OfficialBadge className="pf-social-official" label={text("Kênh chính thức", "Official channel")} />
-        )}
+        {link.official && <OfficialBadge className="pf-social-official" bare />}
       </button>
       <ChannelViewer pageId={pageId} link={link} open={open} onOpenChange={setOpen} />
     </>
@@ -139,9 +137,7 @@ function SocialChannel({
           }}
         >
           <SocialPlatformIcon url={link.url} />
-          {link.official && (
-            <OfficialBadge className="pf-social-official" label={text("Kênh chính thức", "Official channel")} />
-          )}
+          {link.official && <OfficialBadge className="pf-social-official" bare />}
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -183,7 +179,7 @@ function SocialChannel({
         <p className="pf-social-host">{host}</p>
         {link.official && (
           <p className="pf-social-status">
-            <OfficialBadge label={text("Chính thức", "Official")} /> {text("Kênh chính thức", "Official channel")}
+            <OfficialBadge bare /> {text("Kênh chính thức", "Official channel")}
           </p>
         )}
         <a

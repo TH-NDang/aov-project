@@ -1,0 +1,57 @@
+/* The name of an entry, a link to it, with the same mark as the links to its abilities. */
+.wiki-entry-name > svg {
+  display: inline-block;
+  margin-left: 4px;
+  color: var(--aov-muted);
+  vertical-align: -0.1em;
+}
+/* What a patch did to an entry, in the look at it from the overview. */
+.wiki-look-told {
+  display: grid;
+  gap: 2px;
+}
+.wiki-look-told > p:first-child {
+  font: var(--wiki-type-category);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wiki-look-told > p + p {
+  font: var(--wiki-type-body);
+  color: var(--aov-text-soft);
+}
+/* An armory entry: its picture beside its price, its group and its tier. */
+.wiki-look-armory {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wiki-look-armory > img,
+.wiki-look-armory > span {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: var(--aov-radius-control);
+}
+.wiki-look-armory > p {
+  font: var(--wiki-type-body);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--aov-text-soft);
+}
+.wiki-look-armory b {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--aov-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-look-gives {
+  --armory-gives-type: var(--wiki-type-body);
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--aov-line);
+  padding-top: 12px;
+}

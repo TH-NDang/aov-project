@@ -6,6 +6,7 @@ import { streamLanguageTag, streamText, useStreamLocale } from "./stream-locale"
 import type { CompetitionStatus } from "../lib/competition-model"
 import { communityApi } from "../lib/community-api"
 import { communityKeys } from "../lib/community-keys"
+import { officialOf } from "../lib/official"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { knownCountryName } from "@aov/ui/lib/country-references"
@@ -139,14 +140,15 @@ export function followersLabel(count: number) {
 
 /**
  * The line under a page's name in a list: its kind (or that it is streaming now) and its followers, each apart from the
- * next. `zero` keeps a count of none, for the pages a reader runs.
+ * next. An official channel goes without its kind, which the mark after its name says. `zero` keeps a count of none,
+ * for the pages a reader runs.
  */
 export function ProfileFacts({
   profile,
   live,
   zero,
 }: {
-  profile: Pick<CommunityProfile, "kind" | "followers">
+  profile: Pick<CommunityProfile, "kind" | "represented" | "content" | "followers">
   live?: boolean
   zero?: boolean
 }) {
@@ -156,7 +158,10 @@ export function ProfileFacts({
       facts={[
         live
           ? { key: "live", tone: "bad", value: text("Đang phát", "Live") }
-          : { key: "kind", value: text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind]) },
+          : officialOf(profile) !== "CHANNEL" && {
+              key: "kind",
+              value: text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind]),
+            },
         (zero || profile.followers > 0) && {
           key: "followers",
           icon: <StreamIcon name="users" size={13} />,

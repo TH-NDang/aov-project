@@ -11,6 +11,7 @@ majority.
 """
 from __future__ import annotations
 
+import os
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -54,6 +55,9 @@ SPELL_MARGIN = 0.08
 # How far the best icon leads the next, over a panel's rows: 0.2 and more at the place of the spells, 0.11 or less at
 # the other one. A game whose best place leads by less shows its spells elsewhere, and none is read.
 SPELL_SEEN = 0.14
+# Punish changes its picture once it is upgraded: a blue and white fist, where the catalogue has a green one, which was
+# read as Teleport. The upgraded picture, cut from the AIC 2026 board, is kept beside this file.
+PUNISH, PUNISH_UPGRADED = "trung-tri", os.path.join(os.path.dirname(os.path.abspath(__file__)), "punish_upgraded.png")
 # A reading is kept when two frames or more read it and most frames that read anything for the hero agree.
 MAJORITY = 0.6
 # The panel is read on moments of play spread over the game, past its first minute and before its last half minute.
@@ -128,6 +132,9 @@ class PanelKit:
                 pic = _picture(catalog.icon_fetch(url))
                 if pic is not None:
                     target[t["id"]].append(pic)
+            if t["kind"] == "spell" and t.get("code") == PUNISH:
+                with open(PUNISH_UPGRADED, "rb") as handle:
+                    target[t["id"]].append(_picture(handle.read()))
         self._sized: dict = {}
 
     def template(self, kind: str, thing: str, k: int, size: int, edge: int):

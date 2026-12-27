@@ -16,15 +16,31 @@
   line-height: 18px;
   white-space: nowrap;
 }
+.tn-room-lead {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+.tn-room-back {
+  display: inline-grid;
+  width: var(--room-target);
+  height: var(--room-target);
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--hub-text-soft);
+}
 .tn-room-up {
   display: inline-flex;
   min-width: 0;
   max-width: 100%;
   height: var(--room-target);
-  justify-self: start;
   align-items: center;
   gap: 6px;
-  padding: 0 14px 0 6px;
+  padding: 0 14px 0 10px;
   border-radius: var(--aov-radius-pill);
   color: var(--hub-text-soft);
   font-size: 14px;
@@ -41,12 +57,9 @@
 .tn-room-up:focus-visible {
   outline-offset: -2px;
 }
-.tn-room-up > svg,
-.tn-room-mark {
-  flex: none;
-}
 .tn-room-mark {
   display: flex;
+  flex: none;
 }
 .tn-room-up > span:last-child {
   overflow: hidden;
@@ -127,9 +140,11 @@
   .tn-room-best {
     flex: 0 100000 auto;
   }
-  .tn-room-up {
+  .tn-room-lead {
     flex: none;
-    padding-right: 6px;
+  }
+  .tn-room-up {
+    padding-inline: 4px 6px;
   }
   .tn-room-up > span:last-child {
     position: absolute;
@@ -146,14 +161,20 @@
   .tn-room-what:has(> :is(.tn-room-best, .tn-room-live)) > p {
     display: none;
   }
-  /* The names of the teams and what follows the score need the room of the mark too. */
-  .tn-room-top:has(:is(.tn-room-best, .tn-room-live)) .tn-room-mark {
-    display: none;
+  /* The names of the teams and what follows the score take the room around the mark, which still leads to the tournament. */
+  .tn-room-top {
+    padding-left: 0;
+  }
+  .tn-room-back {
+    width: 32px;
+  }
+  .tn-room-up {
+    padding-inline: 0 2px;
   }
 }
-/* Heading the companion of a turned phone, the way up is its sign alone. */
+/* Heading the companion of a turned phone, "‹" stands alone. */
 @container tn-room-over (max-width: 300px) {
-  .tn-room-mark {
+  .tn-room-up {
     display: none;
   }
 }
