@@ -160,6 +160,10 @@ def voice_track(parts: list[tuple[float, Path, float | None]], total: float, tar
     sf.write(target, np.clip(track, -1, 1), SAMPLE_RATE, subtype="PCM_16")
 
 
+MADE_BY_AI = "The voice in this file was made by AI."
+"""Written into every file that leaves the program. None of the voices has a mark in the sound itself."""
+
+
 def mix(voice: Path, bed: Path, bed_volume: float, target: Path) -> None:
     """The new voice over the old background, which steps back while someone speaks. Loudness as YouTube plays it."""
     run(
@@ -175,6 +179,8 @@ def mix(voice: Path, bed: Path, bed_volume: float, target: Path) -> None:
         "aac",
         "-b:a",
         "192k",
+        "-metadata",
+        f"comment={MADE_BY_AI}",
         "-movflags",
         "+faststart",
         target,
@@ -196,6 +202,8 @@ def with_sound(source: Path, sound: Path, language: str, target: Path) -> None:
         "copy",
         "-metadata:s:a:0",
         f"language={TRACK_LANGUAGES[language]}",
+        "-metadata",
+        f"comment={MADE_BY_AI}",
         "-movflags",
         "+faststart",
         target,

@@ -91,8 +91,6 @@ export type Voice = {
   ready: boolean
   download: number
   elsewhere: boolean
-  /** Windows keeps its library from running on this machine. */
-  blocked: boolean
 }
 
 export type ProgramState = {
@@ -108,8 +106,7 @@ export const voiceFor = (program: ProgramState | undefined, engine: EngineId, la
 
 /** Whether a language can be said here in a kind of voice; it is taken to be until the program has answered. */
 export function speaks(program: ProgramState | undefined, engine: EngineId, lang: Lang) {
-  const voice = voiceFor(program, engine, lang)
-  return program ? voice !== undefined && !voice.blocked : true
+  return !program || voiceFor(program, engine, lang) !== undefined
 }
 
 /** Whether a voice takes after the person who speaks, who has to agree to that. */

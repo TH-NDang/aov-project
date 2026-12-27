@@ -20,7 +20,7 @@ Hai điều kiện ràng buộc:
    có trong `infra/compose.yaml`, và tắt đi thì không trang nào đổi. `uv run -m dub` mở trang trên trình duyệt; `uv run -m dub video.mp4`
    làm trọn việc không cần giao diện.
 2. **Python cho phần xử lý**, vì các bộ tách giọng, ghi lời và tạo giọng chỉ có thư viện sẵn ở đó. Không dùng PyTorch: sherpa-onnx và
-   CrispASR đọc mô hình đã nén, nên cài đặt nhẹ và bản giống người nói cần khoảng 4 GB bộ nhớ thay vì 8 GB card.
+   ONNX Runtime chạy mô hình đã nén, nên cài đặt nhẹ và không cần card.
    Riêng bước tách giọng gọi thẳng ONNX Runtime: chạy qua sherpa-onnx nó giữ 5–8 GB bộ nhớ, gọi thẳng cần khoảng 1,5 GB.
 3. **Giao diện là một app trong `frontend/`** (`@aov/dubbing`), dùng `@aov/ui` như ba app kia. Bản dựng nằm trong gói Python nên máy
    chủ chỉ chạy một tiến trình.
@@ -34,8 +34,8 @@ Hai điều kiện ràng buộc:
    ngắt theo chỗ nghỉ và người dùng tự gõ bản dịch.
 8. **Khớp thời gian theo thứ tự:** thử lại, câu ngắn hơn, tăng tốc tối đa 1,12 lần cho giọng tự nhiên. Quá mức đó thì giao diện báo;
    không bao giờ nhanh hơn 1,25 lần.
-9. **Giọng giống người nói phải có sự đồng ý.** Ô đồng ý bắt buộc ở giao diện, ở API và ở lệnh. Dấu AI không nghe thấy của thư viện
-   được giữ lại, và bước xuất nhắc bật nhãn AI.
+9. **Giọng giống người nói phải có sự đồng ý.** Ô đồng ý bắt buộc ở giao diện, ở API và ở lệnh. Tệp xuất ra
+   ghi trong phần thông tin rằng giọng do AI tạo, và bước xuất nhắc bật nhãn AI.
 10. **Mặc định chỉ máy này mở được.** Mở ra ngoài bắt buộc có mật khẩu. Máy khác có card có thể tạo giọng thay qua `DUB_VOICE_URL`.
 
 11. **Tên và số được sửa ở hai chỗ.** Bộ nghe chạy hai lượt, một lượt ưu tiên danh sách tên trong game và một lượt không: ưu
@@ -43,8 +43,8 @@ Hai điều kiện ràng buộc:
     lóng, rồi sửa theo cả đoạn. Claude báo từ nào nó phải đoán để người dùng nghe lại, không tự chọn cho khớp danh sách. Người dùng
     thêm tên riêng một lần cho mọi video. (Bổ sung 26/12/2026.)
 12. **Giọng thứ ba "Gần giống"** (Pocket TTS, chỉ tiếng Anh) chạy trên sherpa-onnx. Windows bật Smart App Control chặn thư viện chưa ký
-    của giọng giống người nói; tắt lớp bảo vệ đó không phải là cách, nên chương trình báo giọng nào bị chặn và có giọng thay thế.
-    (Bổ sung 26/12/2026.)
+    của giọng giống người nói lúc đó; tắt lớp bảo vệ đó không phải là cách. Từ mục 15 giọng giống người nói không còn bị chặn, giọng này
+    ở lại vì nhẹ và nhanh hơn nhiều. (Bổ sung 26/12/2026.)
 13. **Video gốc nói được năm thứ tiếng, và tiếng Việt là một đích.** Mỗi video ghi tiếng gốc của nó; video cũ coi là tiếng Việt. Lời
     tiếng nước ngoài do Qwen3-ASR ghi, có dấu câu nhưng không có giờ từng từ, nên giờ được ước theo độ dài chữ rồi khớp vào chỗ nghỉ.
     Tên trong game tra được cả hai chiều. Video nước ngoài mặc định dùng giọng có sẵn, vì ít khi đã hỏi ý người nói.
@@ -53,6 +53,12 @@ Hai điều kiện ràng buộc:
     (`sea_g2p`, `kaldi_native_fbank`). Hai phần đó được viết lại bằng Python theo mã nguồn mở của chúng, không chạy hay lách tệp bị chặn:
     âm của từng từ ra đúng như bản gốc trên 472 dòng thử, phần phổ âm lệch không quá 0,0006. Trọng số để nguyên trong tệp nên bộ nhớ riêng
     còn khoảng 300 MB thay vì 1.150 MB, đổi lại chậm hơn khoảng một phần sáu. (Bổ sung 27/12/2026.)
+15. **Giọng giống người nói ở bốn tiếng nước ngoài (VoxCPM2) cũng chạy bằng mã của mình trên ONNX Runtime**, thay cho CrispASR mà Windows
+    chặn. Tệp GGUF đã tải được đổi tại máy: `dub/voxcpm.zip` chứa đồ thị không có trọng số do `tools/voxcpm_graphs.py` dựng, trọng số
+    lấy từ tệp đó. Ở 8 bit từng phần khớp bản gốc PyTorch (độ trùng hướng trên 0,99 ở mọi vị trí). Hai mô hình ngôn ngữ xuống 4 bit; phần vẽ tiếng
+    đi 5 bước bậc hai thay vì 9 bước thường, lệch so với lời giải đúng gần ngang nhau (0,13 và 0,11). Trọng số nằm trong tệp đã sắp sẵn cho bộ xử lý nên bộ
+    nhớ riêng khoảng 0,3 GB thay vì 2 GB. Kết quả trên 4 nhân: khoảng 2 giây cho một giây nói thay vì 5, độ giống 0,65–0,82 thay vì 0,6. Đổi lại
+    tiếng không còn dấu AI ẩn mà CrispASR tự thêm. (Bổ sung 27/12/2026.)
 
 ## Phương án đã cân nhắc
 
@@ -72,11 +78,11 @@ Hai điều kiện ràng buộc:
 ## Đánh đổi
 
 - Repo có thêm một ngôn ngữ chạy thật (trước nay Python chỉ ở `research/`), một workflow CI và một app giao diện.
-- Trên bộ xử lý, giọng giống người nói mất khoảng 5 giây cho mỗi giây nói: video 10 phút, một thứ tiếng, chạy gần một giờ.
+- Trên bộ xử lý 4 nhân, giọng giống người nói mất khoảng 2 giây cho mỗi giây nói: video 10 phút, một thứ tiếng, chạy khoảng 20 phút.
+- Đồ thị của VoxCPM2 do mình dựng: mô hình ra bản mới thì phải dựng lại, và không có bản chạy trên card.
 - Bộ ghi lời đang dùng không cho dùng thương mại (CC BY-NC-ND 4.0). Trước khi có thu tiền phải đổi sang bản Apache 2.0 kém chính xác
   hơn, hoặc xin phép.
-- Giọng "Gần giống" chỉ hơi giống người nói (độ giống đo được 0,34; giọng giống người nói khoảng 0,6; giọng có sẵn 0,12) và không có
-  dấu AI ẩn.
+- Giọng "Gần giống" chỉ hơi giống người nói (độ giống đo được 0,34; giọng giống người nói khoảng 0,7; giọng có sẵn 0,12).
 - Một hàng đợi và một mật khẩu chung. Muốn mở cho nhiều kênh cùng dùng thì cần tài khoản và hàng đợi thật, bằng ADR khác.
 - Video mẫu làm repo nặng thêm khoảng 4 MB.
 

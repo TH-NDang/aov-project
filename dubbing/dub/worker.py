@@ -6,8 +6,10 @@ import sys
 import traceback
 
 from .config import DubError
-from .voice import APP_CONTROL
 from .work import Work
+
+APP_CONTROL = 4551
+"""What Windows answers when its Application Control does not let a file run."""
 
 
 def main() -> None:

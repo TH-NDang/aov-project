@@ -102,8 +102,10 @@ For every line give:
 `names` has what the game calls the heroes, items and words of these lines in that country. Use them where a line means
 them, a nickname included, and call the same thing by the same name in every line. Only names have capitals; plain words
 such as damage, items or jungle do not. Names of teams, tournaments and people stay as they are.
-`unsure` has words of a line that were guessed at. Say nothing certain with them: leave them out where the line works
-without, or keep to what the words around them say.
+`unsure` has words of a line that were guessed at; a person listens to them again later. A name or a number there is
+usually right: translate it as it stands. Only where it makes no sense in the line leave it out or keep to what the
+words around it say. A line that is laughter or nothing but such words says no more than that: a laugh, or a short
+exclamation, never a sentence of your own.
 `translated_before` is how the lines just before these were translated: go on in the same voice and with the same names.
 A line may be part of a sentence that goes on in the next line: translate it so that the lines still follow each other.
 Return every line once, with its id."""

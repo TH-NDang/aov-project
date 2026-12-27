@@ -2,11 +2,9 @@
 
 import io
 import json
-import os
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -33,7 +31,7 @@ class Voice:
 
 VOICES = {
     "vieneu": Voice(("clone", "light"), ("vi",), (*models.parts_of(models.VOICE_VI), "sounds-vi")),
-    "voxcpm": Voice(("clone",), ("en", "th", "id", "zh"), ("voice-clone",)),
+    "voxcpm": Voice(("clone",), ("en", "th", "id", "zh"), ("voice-clone", "voice-clone-words")),
     "pocket": Voice(("near",), ("en",), ("voice-near",)),
     "supertonic": Voice(("light",), ("en", "id"), ("voice-light",)),
 }
@@ -67,25 +65,6 @@ def elsewhere(voice: str) -> bool:
 
 def files_for(voice: str) -> list[str]:
     return [] if elsewhere(voice) else list(VOICES[voice].files)
-
-
-@cache
-def blocked(voice: str) -> bool:
-    """Whether Windows keeps a voice from running here: with Smart App Control on, it lets no unsigned library in. The
-    other voices run on libraries it knows."""
-    if os.name != "nt" or voice != "voxcpm" or elsewhere(voice):
-        return False
-    import crispasr
-
-    try:
-        crispasr.c_api_version(lib_path=os.environ.get("DUB_CRISPASR_LIB") or None)
-    except OSError as error:
-        return error.winerror == APP_CONTROL
-    return False
-
-
-APP_CONTROL = 4551
-"""What Windows answers when its Application Control does not let a file run."""
 
 
 @dataclass(frozen=True)
@@ -128,23 +107,26 @@ class Voices:
 
 
 def _open_voxcpm():
-    from crispasr import Session
+    from .voxcpm import VoxCPM
 
-    # A build with CUDA or Vulkan is another library file; the package itself only carries the processor's.
-    return Session(
-        str(MODELS["voice-clone"].path),
-        lib_path=os.environ.get("DUB_CRISPASR_LIB") or None,
-        n_threads=threads(),
-        backend="voxcpm2-tts",
-    )
+    return VoxCPM(MODELS["voice-clone"].path, MODELS["voice-clone-words"].path, threads())
 
 
 def _say_voxcpm(model, ask: Ask) -> tuple[np.ndarray, int]:
-    if ask.reference:
-        model.set_voice(str(ask.reference))
-    model.set_tts_seed(ask.seed)
-    # The sound keeps the inaudible mark of an AI voice that the library puts in.
-    return model.synthesize(f"({MOODS[ask.mood]}){ask.text}"), model.output_sample_rate()
+    from .voxcpm import HEARS, RATE
+
+    followed = model.follow(media.samples(ask.reference, HEARS)) if ask.reference else None
+    text = simplified(ask.text) if ask.language == "zh" else ask.text
+    # Three times as long as people take for it, and a little for a breath.
+    longest = 2 + len(text) / (1.5 if ask.language == "zh" else 4)
+    return model.say(f"({MOODS[ask.mood]}){text}", longest, ask.seed, followed), RATE
+
+
+def simplified(text: str) -> str:
+    """Chinese as it is written on the mainland. The voice learned from that and stumbles over the characters of
+    Taiwan, which sound the same. The table is that of OpenCC (Apache 2.0)."""
+    before, after = Path(__file__).with_name("simplified.txt").read_text(encoding="utf-8").splitlines()
+    return text.translate(str.maketrans(before, after))
 
 
 def _open_pocket():
@@ -166,7 +148,7 @@ def _open_pocket():
 
 
 def _say_pocket(model, ask: Ask) -> tuple[np.ndarray, int]:
-    """The mood comes from the recording alone. Unlike the clone's, this sound has no hidden mark of an AI voice."""
+    """The mood comes from the recording alone."""
     import sherpa_onnx
 
     config = sherpa_onnx.GenerationConfig()
@@ -216,7 +198,7 @@ def _open_vieneu():
 
 
 def _say_vieneu(model, ask: Ask) -> tuple[np.ndarray, int]:
-    """The mood comes from the recording alone. This sound has no hidden mark of an AI voice either."""
+    """The mood comes from the recording alone."""
     from .vieneu import RATE
     from .vietnamese import spoken
 

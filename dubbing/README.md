@@ -74,13 +74,17 @@ tiếng lóng theo cả đoạn. Chỗ Claude phải đoán hiện **Chưa chắ
 | | Tiếng | Bộ tạo giọng | Bộ nhớ trống | Một giây giọng mất |
 |---|---|---|---|---|
 | Giống người nói | Việt | VieNeu v3 Turbo, 624 MB | Khoảng 1,2 GB | Dưới 1 giây |
-| Giống người nói | Anh, Thái, Indonesia, Trung | VoxCPM2, 2,8 GB | Khoảng 4 GB | Khoảng 5 giây (bộ xử lý 4 nhân) |
+| Giống người nói | Anh, Thái, Indonesia, Trung | VoxCPM2, 2,8 GB | Khoảng 2,5 GB | Khoảng 2 giây (bộ xử lý 4 nhân) |
 | Gần giống | Anh | Pocket TTS, 98 MB | Dưới 1 GB | Dưới 1 giây |
 | Giọng có sẵn | Việt: sáu giọng nam nữ ba miền | VieNeu v3 Turbo, chung với trên | Khoảng 1,2 GB | Dưới 1 giây |
 | Giọng có sẵn | Anh, Indonesia | Supertonic, 129 MB | Dưới 1 GB | Dưới 1 giây |
 
-**Giống người nói** ở bốn tiếng nước ngoài chạy bằng thư viện CrispASR chưa có chữ ký, nên Windows bật Smart App Control chặn nó; chương trình tự nhận ra và
-ghi **Windows chặn**. Đừng tắt lớp bảo vệ đó: dùng giọng khác, hoặc để máy khác tạo giọng bằng `DUB_VOICE_URL`.
+Mọi giọng chạy trên ONNX Runtime hoặc sherpa-onnx, là hai thư viện Windows cho chạy khi bật Smart App Control. Không cần tắt lớp bảo
+vệ nào.
+
+**Giống người nói** ở bốn tiếng nước ngoài: tải xong, chương trình đổi tệp 2,8 GB thành dạng nó dùng (dưới một phút, 3,8 GB đĩa) rồi xóa tệp
+đã tải. Phần lớn bộ nhớ của giọng này nằm trong tệp trên đĩa, máy thiếu chỗ thì hệ điều hành tự nhả ra và giọng chỉ chậm đi. Chữ
+phồn thể được đổi sang giản thể trước khi đọc, vì bộ giọng đọc sai nhiều chữ phồn thể; lời và phụ đề giữ nguyên.
 
 Đổi giọng của một video đã thêm: mở video, vào **Cài đặt**, chọn ở dòng **Giọng video này**. Câu nói bằng giọng khác hiện
 **Giọng cũ** và được tạo lại khi bấm **Tạo giọng**.
@@ -101,8 +105,6 @@ docker run -d --name dubbing -p 127.0.0.1:8790:8790 -v dubbing-data:/data \
 - Chương trình có một hàng đợi và một mật khẩu chung, hợp cho một nhóm nhỏ, chưa phải dịch vụ nhiều người dùng.
 - Máy chủ yếu (như VPS 7 GB đang chạy Wiki) chỉ nên giữ giao diện. Để máy khác tạo giọng: chạy chính chương trình này trên máy đó
   với cùng `DUB_PASSWORD`, rồi đặt `DUB_VOICE_URL=https://may-tao-giong` ở máy chủ.
-- Máy có card NVIDIA: tải bản CUDA của [CrispASR](https://github.com/CrispStrobe/CrispASR/releases/tag/v0.8.61) và trỏ
-  `DUB_CRISPASR_LIB` tới tệp thư viện trong đó. **Chưa thử.**
 
 ## Cấu hình
 
@@ -116,15 +118,14 @@ docker run -d --name dubbing -p 127.0.0.1:8790:8790 -v dubbing-data:/data \
 | `DUB_PASSWORD` | trống | Mật khẩu vào trang, và giữa hai máy |
 | `DUB_VOICE_URL` | trống | Máy khác tạo giọng giống người nói |
 | `DUB_TRANSLATE_MODEL` | `claude-opus-5-6` | Mô hình dịch; mô hình này cần tài khoản cho lưu dữ liệu 30 ngày |
-| `DUB_CRISPASR_LIB` | trống | Thư viện CrispASR bản CUDA hoặc Vulkan |
 | `DUB_FFMPEG`, `DUB_FFPROBE` | tìm trong `PATH` | FFmpeg ở chỗ khác |
 
 ## Quyền và nhãn
 
 - Chỉ làm giọng giống một người khi người đó đồng ý. Chương trình hỏi trước khi bắt đầu và không bỏ qua được.
 - Dùng tệp gốc do kênh gửi, không tải video từ YouTube.
-- Khi đăng, bật nhãn nội dung do AI tạo. Giọng **Giống người nói** ở bốn tiếng nước ngoài có dấu AI không nghe thấy; đừng gỡ.
-  Các giọng khác, cả giọng Việt, không có dấu đó.
+- Khi đăng, bật nhãn nội dung do AI tạo. Tệp xuất ra có ghi chú "The voice in this file was made by AI." trong phần thông tin tệp; đừng gỡ.
+  Trong tiếng thì không giọng nào có dấu AI ẩn.
 - Lồng tiếng Việt cho video của kênh nước ngoài cũng cần kênh đó cho phép dịch và đăng lại, dù dùng giọng có sẵn.
 
 ## Bên trong
@@ -143,6 +144,8 @@ dub/
 ├── voice.py      Các bộ tạo giọng
 ├── vieneu.py     Giọng tiếng Việt, chạy thẳng trên ONNX Runtime (sáu giọng có sẵn ở `speakers.npz`)
 ├── vietnamese.py Cách đọc số, tên tắt và âm của từng từ
+├── voxcpm.py     Giọng giống người nói ở bốn tiếng nước ngoài, chạy thẳng trên ONNX Runtime
+├── voxcpm_files.py  Đổi tệp đã tải thành dạng đó (đồ thị ở `voxcpm.zip`, dựng bằng `tools/voxcpm_graphs.py`)
 ├── fit.py        Khớp giọng với chỗ trống
 ├── media.py      FFmpeg
 ├── store.py      Mỗi video một thư mục với `project.json`
@@ -158,7 +161,7 @@ uv run ruff check .
 uv run ruff format .
 ```
 
-Giấy phép: VoxCPM2, VieNeu-TTS (cả sáu giọng có sẵn), MOSS Audio Tokenizer, SEA-G2P và Qwen3-ASR Apache 2.0, Silero VAD và CrispASR MIT, Pocket TTS CC BY 4.0 (ghi nguồn Kyutai), Supertonic OpenRAIL-M (có điều
+Giấy phép: VoxCPM2, VieNeu-TTS (cả sáu giọng có sẵn), MOSS Audio Tokenizer, SEA-G2P và Qwen3-ASR Apache 2.0, Silero VAD MIT, bảng chữ giản thể của OpenCC Apache 2.0, Pocket TTS CC BY 4.0 (ghi nguồn Kyutai), Supertonic OpenRAIL-M (có điều
 khoản sử dụng).
 
 **Bộ ghi lời Zipformer-30M là CC BY-NC-ND 4.0, không cho dùng thương mại.** Dùng thử cho mình thì được; trước khi làm video có thu

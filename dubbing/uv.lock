@@ -63,7 +63,6 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "anthropic" },
-    { name = "crispasr" },
     { name = "fastapi" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -84,10 +83,9 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "anthropic", specifier = ">=2.25,<3" },
-    { name = "crispasr", specifier = "==0.8.61" },
     { name = "fastapi", specifier = ">=0.168,<1" },
     { name = "numpy", specifier = ">=2.1,<3" },
-    { name = "onnxruntime", specifier = ">=1.24,<2" },
+    { name = "onnxruntime", specifier = ">=1.32,<2" },
     { name = "sherpa-onnx", specifier = ">=1.12" },
     { name = "soundfile", specifier = ">=0.13" },
     { name = "tokenizers", specifier = ">=0.22,<1" },
@@ -191,22 +189,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/d8/53/6f443c9a4a8358a93a6792e2acffb9d9d5cb0a5cfd8802644b7b1c9a02e4/colorama-0.4.6.tar.gz", hash = "sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44", size = 27697, upload-time = "2022-10-25T02:36:22.414Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl", hash = "sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6", size = 25335, upload-time = "2022-10-25T02:36:20.889Z" },
-]
-
-[[package]]
-name = "crispasr"
-version = "0.8.61"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/a5/14/738a50a475c0fe5cc8b57e7ff94eecf5147d6f08bd2a7710456a9da12503/crispasr-0.8.61.tar.gz", hash = "sha256:878b2799ac950929edd8c789aecb3d21890ed34d3cc944b341415e890fffce78", size = 74331, upload-time = "2026-12-19T07:11:48.286Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/0b/7a/967dc7951f6edb09bfd7f955d9d0b6f6c279b433dc01290637b2c4fd6d57/crispasr-0.8.61-py3-none-macosx_11_0_arm64.whl", hash = "sha256:3cb4d3f8b1d00987fa58acf71548ea3a2476da77deb378a6075c0a42d99f25ba", size = 40007869, upload-time = "2026-12-19T07:11:36.892Z" },
-    { url = "https://files.pythonhosted.org/packages/c2/6c/923b1bfef84e66cc53fec72f1cae98bf91c7e46b035c2a0f3c3a929be262/crispasr-0.8.61-py3-none-manylinux_2_35_aarch64.whl", hash = "sha256:7c518babae7273ae4fd37f1edc6f30f8b3b8716522f0f4c4137cb452370d6d13", size = 51213829, upload-time = "2026-12-19T07:11:40.021Z" },
-    { url = "https://files.pythonhosted.org/packages/fd/7b/b76a74f38094f4cdaa07806b252d61cd94b175b7f5fd692263c085ead7fd/crispasr-0.8.61-py3-none-manylinux_2_35_x86_64.whl", hash = "sha256:4a68babdd8a43d5a6ee1b2e5519242eaeebae35fbc3a6c7060280ada5370ea16", size = 59605326, upload-time = "2026-12-19T07:11:43.486Z" },
-    { url = "https://files.pythonhosted.org/packages/d3/ad/87a0e8a9fe0afa35caf686b092b87475025824ce770493cf25fe6f13a1a3/crispasr-0.8.61-py3-none-win_amd64.whl", hash = "sha256:37b759b9383481aacd24cac491ea438a9a2cde09ffa7efddd4dc52f11e6a11b1", size = 16278965, upload-time = "2026-12-19T07:11:46.173Z" },
 ]
 
 [[package]]

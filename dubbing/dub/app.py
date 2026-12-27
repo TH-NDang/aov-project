@@ -112,9 +112,8 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
         app.state.store = Store()
         app.state.store.empty_bin()
         app.state.jobs = Jobs(app.state.store, worker)
-        # The first look at each of these loads a big library; the first page should not wait for them.
-        for look in (claude.ready, lambda: voice.blocked("voxcpm")):
-            threading.Thread(target=look, daemon=True).start()
+        # The first look at it loads a big library; the first page should not wait for that.
+        threading.Thread(target=claude.ready, daemon=True).start()
         yield
         app.state.jobs.close()
 
@@ -158,9 +157,8 @@ def create_app(local_only: bool = True, worker: list[str] | None = None) -> Fast
                 "engines": voice.VOICES[name].engines,
                 "languages": voice.VOICES[name].languages,
                 "ready": not need,
-                "download": sum(models.MODELS[model].size for model in need),
+                "download": sum(models.MODELS[model].left for model in need),
                 "elsewhere": voice.elsewhere(name),
-                "blocked": voice.blocked(name),
             }
 
         return {

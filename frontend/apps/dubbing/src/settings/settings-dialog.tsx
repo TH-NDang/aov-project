@@ -87,8 +87,6 @@ function VoiceRow({ voice, job, onFetch, onStop }: RowProps) {
       </div>
       {voice.elsewhere ? (
         <span className="text-sm text-muted-foreground">Máy khác tạo</span>
-      ) : voice.blocked ? (
-        <span className="text-sm text-muted-foreground">Windows chặn</span>
       ) : voice.ready ? (
         <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <Check className="size-4" /> Đã có

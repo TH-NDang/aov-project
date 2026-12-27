@@ -3,13 +3,14 @@ import json
 import os
 import struct
 import threading
+import zipfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import numpy as np
 import pytest
 import soundfile as sf
 
-from dub import claude, config, fit, listen, models, names, split, translate, vietnamese
+from dub import claude, config, fit, listen, models, names, split, translate, vietnamese, voice, voxcpm_files
 from dub.config import DubError
 from dub.models import Model
 from dub.work import srt
@@ -197,11 +198,75 @@ def test_a_download_goes_on_where_it_stopped(server, tmp_path, monkeypatch):
     models.fetch(models.parts_of("some-voice"), lambda done, total: None)
     assert (tmp_path / "some-voice" / "config.json").read_bytes() == content
 
+    # A file that has to be made into something else: an earlier version kept it as it is, and it is not fetched again.
+    def turned(file, folder, progress):
+        folder.mkdir(parents=True)
+        (folder / "half").write_bytes(file.read_bytes()[: len(content) // 2])
+        progress(0.5)
+
+    news = []
+    made = Model(f"{server.address}/big.bin", len(content), model.sha256, "big", made=turned)
+    monkeypatch.setitem(models.MODELS, "big", made)
+    assert made.left == len(content)
+    (tmp_path / "big.bin").write_bytes(content)
+    assert made.left == 0
+    models.fetch(["big"], lambda done, total: news.append(done / total))
+    assert len(asked) == 2
+    assert [file.name for file in made.path.iterdir()] == ["half"]
+    assert not (tmp_path / "big.bin").exists() and not made.part.exists()
+    assert news == [0.9]
+
     monkeypatch.setitem(models.MODELS, "wrong", Model(f"{server.address}/other.bin", len(content), "0" * 64))
     with pytest.raises(DubError) as failed:
         models.fetch(["wrong"], lambda done, total: None)
     assert failed.value.code == "DOWNLOAD_FAILED"
     assert not (tmp_path / "other.bin.part").exists()
+
+
+def test_the_cloning_voice_is_made_from_its_file():
+    luck = np.random.default_rng(1)
+    weight = luck.standard_normal((4, 128), np.float32)
+    scale = np.abs(weight.reshape(-1, 32)).max(1) / 127
+    blocks = np.empty(16, np.dtype([("scale", "<f2"), ("numbers", "i1", 32)]))
+    blocks["scale"], blocks["numbers"] = scale, np.rint(weight.reshape(-1, 32) / scale[:, None])
+    points, length = luck.standard_normal((2, 3, 5), np.float32), np.array([[[2.0]], [[3.0]]], np.float32)
+    tensors = [
+        ("a.weight", 8, (4, 128), blocks),
+        ("b.weight_v", 0, points.shape, points),
+        ("b.weight_g", 0, (2, 1, 1), length),
+    ]
+
+    def text(value):
+        return struct.pack("<Q", len(value)) + value.encode()
+
+    head, body = b"GGUF" + struct.pack("<IQQ", 3, len(tensors), 1) + text("layers") + struct.pack("<II", 4, 28), b""
+    for name, kind, shape, values in tensors:
+        body += bytes(-len(body) % 32)
+        head += text(name) + struct.pack(f"<I{len(shape)}QIQ", len(shape), *shape[::-1], kind, len(body))
+        body += values.tobytes()
+    source = voxcpm_files.Source(io.BytesIO(head + bytes(-len(head) % 32) + body))
+    assert source.facts == {"layers": 28}
+    make = voxcpm_files.Maker(source)
+
+    assert make("turned a.weight").shape == (128, 4)
+    assert np.abs(make("plain a.weight") - weight).max() < 0.02
+    codes, scales = make("eight_codes a.weight"), make("eight_scales a.weight")
+    assert np.abs((codes.astype(np.float32) - 128) * scales[:, None] - weight).max() < 0.03
+    codes, scales = make("four_codes a.weight"), make("four_scales a.weight")
+    halves = np.stack([codes & 15, codes >> 4], axis=-1).reshape(16, 32).astype(np.float32)
+    off = (halves - 8) * scales[:, None] - weight.reshape(16, 32)
+    assert np.sqrt(np.square(off).mean() / np.square(weight).mean()) < 0.1
+    assert np.linalg.norm(make("convolved b").reshape(2, -1), axis=1) == pytest.approx([2, 3])
+
+    with zipfile.ZipFile(voxcpm_files.GRAPHS) as graphs:
+        lists = json.loads(graphs.read("tensors.json"))
+        assert set(graphs.namelist()) == {"tensors.json", *(f"{name}.onnx" for name in lists)}
+    ways = {asked.split(" ")[0] for tensors in lists.values() for _, asked in tensors}
+    assert all(hasattr(make, f"_{way}") for way in ways)
+
+
+def test_chinese_for_the_voice_is_simplified():
+    assert voice.simplified("海倫的血量剩下 49%，還有護甲") == "海伦的血量剩下 49%，还有护甲"
 
 
 @pytest.fixture

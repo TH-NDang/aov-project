@@ -8,6 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import voxcpm_files
 from .config import DubError, models_dir
 
 SHERPA = "https://github.com/k2-fsa/sherpa-onnx/releases/download"
@@ -23,19 +24,37 @@ class Model:
     """The folder an archive unpacks to; empty for a single file."""
     beside: str = ""
     """The folder of a single file that belongs with others."""
+    made: Callable[[Path, Path, Callable[[float], None]], None] | None = None
+    """How a file that is no archive becomes the folder."""
 
     @property
     def path(self) -> Path:
-        return models_dir() / (self.folder or Path(self.beside, self._name))
+        return models_dir() / (self.folder or Path(self.beside, self.file))
 
     @property
     def part(self) -> Path:
         """What has come of it so far."""
-        return models_dir() / self.beside / f"{self._name}.part"
+        return models_dir() / self.beside / f"{self.file}.part"
 
     @property
-    def _name(self) -> str:
+    def whole(self) -> Path:
+        """Where an earlier version of this program kept a file that now becomes a folder."""
+        return self.part.with_suffix("") if self.made else self.part
+
+    @property
+    def left(self) -> int:
+        """Bytes still to be fetched."""
+        there = [file.stat().st_size for file in (self.part, self.whole) if file.exists()]
+        return self.size - max(there, default=0)
+
+    @property
+    def file(self) -> str:
         return self.url.rsplit("/", 1)[-1]
+
+    @property
+    def work(self) -> int:
+        """How much there is to do for it, in bytes fetched: making something of a file takes time too."""
+        return self.size + (self.size // 4 if self.made else 0)
 
 
 def _together(folder: str, source: str, files: list[tuple[str, int, str]]) -> dict[str, Model]:
@@ -82,9 +101,17 @@ MODELS = {
         "sherpa-onnx-pocket-tts-int8-2026-01-26",
     ),
     "voice-clone": Model(
-        "https://huggingface.co/cstr/voxcpm2-GGUF/resolve/fb5f9e6c592f86638e474b7076ac684e0491d854/voxcpm2-q8_0.gguf",
+        f"{HUGGING}/cstr/voxcpm2-GGUF/resolve/fb5f9e6c592f86638e474b7076ac684e0491d854/voxcpm2-q8_0.gguf",
         2_827_049_792,
         "142f29c4dff1c0ad3f71d9353a03f7cbf08080bee3ab73c577c0219e4094fc4b",
+        "voxcpm2",
+        made=voxcpm_files.turn,
+    ),
+    "voice-clone-words": Model(
+        f"{HUGGING}/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/tokenizer.json",
+        3_676_772,
+        "f8984687e4a92a3503d521396d454b7d68e9fdaab2a0288eb3536c7c1aa4bc20",
+        beside="voxcpm2-words",
     ),
     **_together(
         WORDS_ABROAD,
@@ -184,12 +211,14 @@ def missing(names: list[str]) -> list[str]:
 def fetch(names: list[str], progress: Callable[[int, int], None]) -> None:
     """Downloads what is not there yet. A broken download goes on from where it stopped."""
     wanted = missing(names)
-    total = sum(MODELS[name].size for name in wanted)
+    total = sum(MODELS[name].work for name in wanted)
     before = 0
     for name in wanted:
         model = MODELS[name]
         part = model.part
         part.parent.mkdir(parents=True, exist_ok=True)
+        if model.whole.exists():
+            model.whole.replace(part)
         try:
             _download(model, part, lambda done, before=before: progress(before + done, total))
         except OSError as error:
@@ -197,8 +226,10 @@ def fetch(names: list[str], progress: Callable[[int, int], None]) -> None:
         if _digest(part) != model.sha256:
             part.unlink()
             raise DubError("DOWNLOAD_FAILED", f"{name}: the file is not the one expected")
-        _place(model, part)
-        before += model.size
+        fetched = before + model.size
+        made = model.work - model.size
+        _place(model, part, lambda share, start=fetched, more=made: progress(round(start + share * more), total))
+        before += model.work
 
 
 def _download(model: Model, part: Path, progress: Callable[[int], None]) -> None:
@@ -223,15 +254,18 @@ def _digest(path: Path) -> str:
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def _place(model: Model, part: Path) -> None:
+def _place(model: Model, part: Path, progress: Callable[[float], None]) -> None:
     if not model.folder:
         part.replace(model.path)
         return
     # Unpacked aside and moved in one step, so a half-unpacked folder never counts as there.
     aside = models_dir() / f".{model.folder}"
     shutil.rmtree(aside, ignore_errors=True)
-    with tarfile.open(part) as archive:
-        archive.extractall(aside, filter="data")
+    if model.made:
+        model.made(part, aside / model.folder, progress)
+    else:
+        with tarfile.open(part) as archive:
+            archive.extractall(aside, filter="data")
     (aside / model.folder).replace(model.path)
     shutil.rmtree(aside, ignore_errors=True)
     part.unlink()
