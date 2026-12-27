@@ -9,7 +9,7 @@ const entries = [
   tournamentRow("rpl", "RoV Pro League Summer", { region: "TH", year: 2025, status: "UPCOMING" }),
 ]
 const circuits = new Map([["dtdv", { name: "Arena of Glory" }]])
-const parts = new Map([["apl26", [{ id: "w", parentId: "apl26", name: "APL 2026 - Wildcard" }]]])
+const parts = new Map([["apl26", [tournamentRow("w", "APL 2026 - Wildcard", { parentTournamentId: "apl26" })]]])
 const found = (text: string) => searchTournaments(entries, text, { circuits, parts }).map((entry) => entry.id)
 
 test("one field finds a tournament by its name, region, year, circuit, status or a part of it", () => {

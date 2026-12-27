@@ -67,9 +67,34 @@ test("measuring one part takes a season to the games that lack it", async () => 
   assert.equal(hub.address(), "/tournaments?measure=players")
 })
 
+test("a main event and its wildcard stand in one block, each with its own share", async () => {
+  state.rows.push(tournamentRow("wild", "Cup B - Wildcard", { parentTournamentId: "b" }))
+  state.recorded = [recordingCounts("b", { games: 4, players: 4 }), recordingCounts("wild", { games: 4, players: 1 })]
+  await hub.open("/tournaments?measure=players")
+  await waitFor(() => /%/.test(text(hub.season("Cup B"))), "The counts arrive")
+  const block = document.querySelector<HTMLElement>('[role="group"][aria-label="Cup B và các phần"]')!
+  assert.deepEqual([...block.querySelectorAll(".smx-season")].map(text), ["Giải chính100%", "Wildcard25%"])
+  assert.equal(hub.season("Cup B - Wildcard")!.getAttribute("href"), "/tournaments/wild?step=record&show=players")
+  assert.equal(document.querySelectorAll(".smx-row").length, 4, "a part has no line of its own")
+})
+
+test("a main event with many parts keeps those without games behind a button", async () => {
+  for (const [id, name] of Object.entries({ show: "Show Match", asia: "Asia - Myanmar", west: "West", north: "North" }))
+    state.rows.push(tournamentRow(id, `Cup B - ${name}`, { parentTournamentId: "b" }))
+  state.recorded = ["asia", "west", "north"].map((id) => recordingCounts(id, { games: 2 }))
+  await hub.open()
+  const labels = () => [...document.querySelectorAll(".smx-event .smx-label")].map(text)
+  await waitFor(() => labels()[1] === "Myanmar", "The counts arrive")
+  assert.deepEqual(labels(), ["Giải chính", "Myanmar", "North"])
+  await click(button("+2 phần"))
+  assert.deepEqual(labels(), ["Giải chính", "Myanmar", "North", "West", "Show Match"])
+  await click(button("Thu gọn"))
+  assert.equal(labels().length, 3)
+})
+
 test("a season tells what it lacks when the pointer or the focus rests on it", async () => {
   state.recorded = [recordingCounts("b", { games: 20, picks: 20, players: 5, changed: 3 })]
-  state.parts = [{ id: "part", parentId: "b", name: "Cup B - Wildcard" }]
+  state.rows.push(tournamentRow("part", "Cup B - Wildcard", { parentTournamentId: "b" }))
   await hub.open()
   await waitFor(() => /%/.test(text(hub.season("Cup B"))), "The counts arrive")
   hub.season("Cup B")!.focus()
@@ -147,7 +172,7 @@ test("past three contradictions the rest wait behind one line that lists them al
 })
 
 test("a search turns the years into a list, kept in the address while typing", async () => {
-  state.parts = [{ id: "part", parentId: "b", name: "Cup B - Wildcard" }]
+  state.rows.push(tournamentRow("part", "Cup B - Wildcard", { parentTournamentId: "b" }))
   running()
   await hub.open()
   await type(hub.search(), "wildcard")

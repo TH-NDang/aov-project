@@ -87,6 +87,11 @@
   gap: 0.375rem;
 }
 
+.tre-part-share {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
 .tre-parts > a:hover {
   color: var(--foreground);
   text-decoration: underline;
