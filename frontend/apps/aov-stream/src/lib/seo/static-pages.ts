@@ -17,6 +17,7 @@ import { isTitleSeason, newestFirst, personProfile } from "../participant-model.
 import { PEOPLE_PLACE, pageRoleOf } from "../people-lists.ts"
 import { finishPlaces } from "../podium.ts"
 import { plainReferences } from "../reference-model.ts"
+import { knownTeams, LAND_CODES, landsAt, playingAt, teamFeats } from "../team-influence.ts"
 import { LANE_NAMES } from "../tournament-model.ts"
 import { competitionMatches, matchSeriesId } from "../match-model.ts"
 import { matchRound, matchSides } from "../match-schedule.ts"
@@ -38,6 +39,7 @@ import {
   profileMeta,
   profilePath,
   seriesPath,
+  teamMapMeta,
   teamMeta,
   teamsMeta,
 } from "./page-meta.ts"
@@ -75,6 +77,8 @@ export interface StaticPageOptions {
   basePath: string
   /** The language the pages are written in. */
   locale?: string
+  /** The moment the pages are written at, which decides what a team's places are still worth. */
+  now?: number
 }
 
 export const STATIC_LOCALE = "vi-VN"
@@ -122,9 +126,10 @@ interface PlayerEntry {
   seasons: PlayerSeason[]
 }
 
-/** Builds every static page; the same catalog always gives the same pages. */
+/** Builds every static page; the same catalog and moment always give the same pages. */
 export function buildStaticPages(catalog: StreamCatalog, options: StaticPageOptions): StreamStaticPage[] {
   const locale = options.locale ?? STATIC_LOCALE
+  const now = options.now ?? Date.now()
   const say: LocaleText = localeText(locale)
   const href = (path: string) => `${options.basePath}${path === "/" ? "" : path.slice(1)}`
   const link = (path: string, text: string) => `<a href="${escapeHtml(href(path))}">${escapeHtml(text)}</a>`
@@ -259,6 +264,9 @@ export function buildStaticPages(catalog: StreamCatalog, options: StaticPageOpti
       ).map(([code, page]) => link(profilePath(code), page.content!.name)),
     )
   const official = channels.filter(({ kind }) => kind === "ORGANIZATION")
+  // The page draws the map; what it says in words is each country's teams, the most influential first.
+  const feats = teamFeats(views, now)
+  const lands = landsAt(feats, knownTeams(views), playingAt(feats, now), now)
   pages.push(
     pageOf(
       teamsMeta(say),
@@ -280,6 +288,15 @@ export function buildStaticPages(catalog: StreamCatalog, options: StaticPageOpti
           list(byName([...people], (name) => name).map(([id, name]) => link(personTarget(id), name))),
         ),
       ].join(""),
+      newest(allDates),
+    ),
+    pageOf(
+      teamMapMeta(say),
+      LAND_CODES.flatMap((code) => {
+        const rows = lands.get(code)
+        const name = competitionRegionName(code, locale)
+        return rows ? [section(name, list(rows.map((team) => link(teamTarget(team.id), team.name))))] : []
+      }).join(""),
       newest(allDates),
     ),
     pageOf(channelsMeta(say), channelList(channels), newest(channels.map((page) => page.updatedAt))),

@@ -6,14 +6,18 @@ export const TEAMS_PATH = "/teams"
 /** The channels to follow: the official ones of each region, then the creators'. */
 export const CHANNELS_PATH = "/channels"
 
-/** The scene as one main place: the channels that publish about the game, and who plays it. */
+/** The land of each team on a map of its country, as large as its influence. */
+export const TEAM_MAP_PATH = "/team-map"
+
+/** The scene as one main place: the channels that publish about the game, who plays it, and where each team stands. */
 export const PEOPLE_PLACE: readonly { path: string; name: readonly [string, string] }[] = [
   { path: CHANNELS_PATH, name: ["Kênh", "Channels"] },
   { path: TEAMS_PATH, name: ["Đội và tuyển thủ", "Teams and players"] },
+  { path: TEAM_MAP_PATH, name: ["Bản đồ đội tuyển", "Team map"] },
 ]
 export const PEOPLE_PLACE_NAME = ["Cộng đồng", "Community"] as const
 /** Whether an address is one of the place's lists or a page they lead to; a circuit's says so once it is read. */
-export const inPeoplePlace = (path: string) => /^\/(channels|pages|teams|players|people)(\/|$)/.test(path)
+export const inPeoplePlace = (path: string) => /^\/(channels|pages|teams|players|people|team-map)(\/|$)/.test(path)
 
 const LAST_LIST = "aov-stream:people-list"
 

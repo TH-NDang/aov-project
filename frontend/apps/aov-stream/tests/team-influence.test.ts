@@ -1,0 +1,95 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import type { CompetitionView } from "@aov/community-contracts"
+import { knownTeams, landsAt, mapYears, playingAt, teamFeats, worthAt } from "../src/lib/team-influence.ts"
+import { competition } from "./fixtures/competition.ts"
+
+const now = Date.parse("2026-12-20T00:00:00Z")
+
+/** A finished competition whose final table gives a place to each team, in order; every team is Vietnamese. */
+function finished(
+  id: string,
+  places: Record<string, string>,
+  tournament: object = {},
+  countries: Record<string, string> = {},
+): CompetitionView {
+  const teams = Object.keys(places)
+  const view = competition([{ key: "F", a: teams[0]!, b: teams[1] ?? "z" }], {
+    id,
+    tournament: {
+      competitionType: "LEAGUE",
+      tier: "A",
+      status: "FINISHED",
+      startsOn: "2026-11-01",
+      endsOn: "2026-12-20",
+      placements: Object.entries(places).map(([teamId, place]) => ({ teamId, teamName: teamId, place })),
+      ...tournament,
+    },
+  })
+  view.content.teams = Object.fromEntries(
+    teams.map((team) => [team, { code: team, name: team, shortName: team, country: countries[team] ?? "VN" }]),
+  ) as CompetitionView["content"]["teams"]
+  return view
+}
+
+const shares = (views: CompetitionView[], at = now) => {
+  const feats = teamFeats(views, at)
+  const lands = landsAt(feats, knownTeams(views), playingAt(feats, at), at)
+  return (code: "VN" | "TH") => (lands.get(code) ?? []).map(({ id, share }) => [id, Math.round(share * 100)])
+}
+
+test("the champion holds more of its country than the runner-up, and that one more than the third", () => {
+  assert.deepEqual(shares([finished("c", { a: "1", b: "2", c: "3-4", d: "3-4" })])("VN"), [
+    ["a", 43],
+    ["b", 26],
+    ["c", 15],
+    ["d", 15],
+  ])
+})
+
+test("a place in a greater tournament is worth more", () => {
+  const views = [finished("great", { a: "1" }, { tier: "S" }), finished("small", { b: "1" }, { tier: "B" })]
+  assert.deepEqual(shares(views)("VN"), [
+    ["a", 80],
+    ["b", 20],
+  ])
+})
+
+test("a place loses half its worth each year and all of it after three", () => {
+  const [feat] = teamFeats([finished("c", { a: "1" }, { endsOn: "2023-12-20" })], now)
+  const after = (years: number) => worthAt(feat!, feat!.endedAt + years * 365.25 * 86_400_000) / feat!.points
+  assert.deepEqual([0, 1, 2, 3.01, -0.1].map(after), [1, 0.5, 0.25, 0, 0])
+})
+
+test("qualifiers, show matches, open competitions and places from the fifth on move no border", () => {
+  const views = [
+    finished("qualifier", { a: "1" }, { competitionType: "QUALIFIER" }),
+    finished("show", { a: "1" }, { competitionType: "SHOWMATCH" }),
+    finished("open", { a: "1" }, { status: "ONGOING", endsOn: "2026-12-30" }),
+    finished("lowest", { a: "1" }, { tier: "D" }),
+    finished("fifth", { a: "5-6" }),
+  ]
+  assert.deepEqual(teamFeats(views, now), [])
+})
+
+test("each country is divided among its own teams, and national sides own no land", () => {
+  const views = [finished("c", { a: "1", b: "2", vietnam: "3" }, {}, { b: "TH" })]
+  assert.deepEqual(shares(views)("VN"), [["a", 100]])
+  assert.deepEqual(shares(views)("TH"), [["b", 100]])
+})
+
+test("a small team keeps enough land for its logo", () => {
+  const views = [
+    ...["2024", "2025", "2026"].map((year) => finished(year, { a: "1" }, { tier: "S", endsOn: `${year}-12-01` })),
+    finished("small", { b: "4" }, { tier: "C" }),
+  ]
+  const [, [team, share]] = shares(views)("VN") as [string, number][]
+  assert.equal(team, "b")
+  assert.ok(share! >= 1)
+})
+
+test("the map goes back to the first year with a place that counts", () => {
+  const feats = teamFeats([finished("c", { a: "1" }, { endsOn: "2024-05-01" })], now)
+  assert.deepEqual(mapYears(feats, now), [2024, 2025, 2026])
+  assert.deepEqual(mapYears([], now), [2026])
+})

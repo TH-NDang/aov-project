@@ -1,5 +1,5 @@
 /*
- * The head of the scene's people: the two lists as the title, then the chips that narrow the open one. The names are
+ * The head of the scene's people: the three lists as the title, then the chips that narrow the open one. The names are
  * one size, below that of a page's own name, and the open one is told by its colour. A phone lets the chips swipe in
  * one row.
  */
@@ -33,10 +33,21 @@
   letter-spacing: inherit;
 }
 @media (max-width: 899.98px) {
+  /* One row for the three names, which a narrow phone swipes. */
+  .pp-kinds {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 16px;
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    scrollbar-width: none;
+  }
   /* A finger's height, the names no lower on the page for it. */
   .pp-kinds > a {
+    flex: none;
     margin-block: -4px;
     padding-block: 6px;
+    font-size: 17px;
   }
   .pp-chips {
     margin-inline: calc(-1 * var(--hub-gutter));

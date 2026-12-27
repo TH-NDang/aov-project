@@ -67,7 +67,7 @@ test("every address belongs to one main place", () => {
     assert.equal(inFeedPlace(path), true, path)
     assert.equal(inPeoplePlace(path), false, path)
   }
-  for (const path of ["/channels", "/pages/garena", "/teams", "/teams/1", "/players/1", "/people/1"]) {
+  for (const path of ["/channels", "/pages/garena", "/teams", "/teams/1", "/players/1", "/people/1", "/team-map"]) {
     assert.equal(inPeoplePlace(path), true, path)
     assert.equal(inFeedPlace(path), false, path)
   }

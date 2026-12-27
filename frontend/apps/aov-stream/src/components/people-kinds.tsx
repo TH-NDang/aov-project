@@ -5,7 +5,7 @@ import { useStreamLocale } from "./stream-locale"
 import "./people-kinds.css"
 
 /**
- * The lists of the scene's people as one row of names: who plays, and the creators. The open one is the page's title.
+ * The lists of the scene's people as one row of names: the channels, who plays, and the map of the teams. The open one is the page's title.
  * The open list is kept, so the main place opens on it the next time.
  */
 export function PeopleKinds({ path }: { path: string }) {

@@ -1,0 +1,127 @@
+/* The card over the corner of the map: the name stays, what is under it scrolls. */
+.tm-card {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: 320px;
+  max-height: calc(100% - 78px);
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  box-shadow: var(--hub-shadow-lg);
+}
+.tm-card > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px 10px 14px;
+  border-bottom: 1px solid var(--hub-border);
+  --stream-image-size: 32px;
+}
+.tm-card h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tm-card > header > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--hub-muted);
+}
+.tm-card > header > button:hover {
+  background: var(--hub-hover);
+  color: var(--hub-text);
+}
+.tm-card-body {
+  display: grid;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px 14px 14px;
+  overflow-y: auto;
+}
+.tm-card-body dl {
+  display: flex;
+  gap: 28px;
+  margin: 0;
+}
+.tm-card-body dt {
+  color: var(--hub-muted);
+  font-size: 12px;
+}
+.tm-card-body dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 28px;
+}
+.tm-card-body dd small {
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.tm-card-body p {
+  margin: 0;
+  color: var(--hub-muted);
+}
+.tm-card-body ul {
+  display: grid;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+.tm-card-body li > a {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--hub-radius-sm);
+}
+.tm-card-body li > a:hover {
+  background: var(--hub-hover);
+}
+.tm-card-body li > a > :first-child {
+  justify-self: center;
+}
+.tm-card-body li span > b,
+.tm-card-body li span > small {
+  display: block;
+}
+.tm-card-body li b {
+  font-weight: 600;
+  line-height: 18px;
+}
+.tm-card-body li small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tm-card-more {
+  justify-self: start;
+}
+@media (max-width: 899.98px) {
+  /* Low enough for the team's land to be seen over it. */
+  .tm-sheet.tm-sheet {
+    max-height: 52dvh;
+  }
+  /* The sheet has its own edges and scrolls by itself. */
+  .tm-card-body {
+    padding: 0;
+    overflow: visible;
+  }
+  .tm-card-body li > a {
+    padding-block: 9px;
+    font-size: 14px;
+  }
+}

@@ -11,7 +11,15 @@ import { localeText, type LocaleText } from "@aov/ui/lib/locale-text"
 import { formatInZone, isValidTimeZone } from "@aov/ui/lib/time-zone"
 import { competitionMatchHref, type CompetitionMatch } from "../match-model.ts"
 import { matchRound, matchSides } from "../match-schedule.ts"
-import { CHANNELS_PATH, LIVE_PATH, OFFICIAL_PATH, PEOPLE_PLACE, profileListPath, TEAMS_PATH } from "../people-lists.ts"
+import {
+  CHANNELS_PATH,
+  LIVE_PATH,
+  OFFICIAL_PATH,
+  PEOPLE_PLACE,
+  profileListPath,
+  TEAM_MAP_PATH,
+  TEAMS_PATH,
+} from "../people-lists.ts"
 import { videoEmbed, videoPoster } from "../post-media-model.ts"
 import { plainReferences } from "../reference-model.ts"
 import {
@@ -93,6 +101,21 @@ export function teamsMeta(say: LocaleText): StreamPageMeta {
     description: say(
       "Các đội Liên Quân Mobile đang thi đấu: đội hình, huấn luyện viên và trận sắp tới.",
       "The Arena of Valor teams that play now: rosters, coaches and next matches.",
+    ),
+    path: crumb.path,
+    breadcrumbs: trail(crumb),
+  }
+}
+
+/** The map of the countries divided among their teams. */
+export function teamMapMeta(say: LocaleText): StreamPageMeta {
+  const crumb = listCrumb(TEAM_MAP_PATH, say)
+  return {
+    title: `${crumb.name} — ${STREAM_SITE_NAME}`,
+    heading: crumb.name,
+    description: say(
+      "Việt Nam, Thái Lan, Đài Loan và Indonesia chia theo tầm ảnh hưởng của các đội Liên Quân Mobile, qua từng năm.",
+      "Vietnam, Thailand, Taiwan and Indonesia divided by the influence of their Arena of Valor teams, year by year.",
     ),
     path: crumb.path,
     breadcrumbs: trail(crumb),
