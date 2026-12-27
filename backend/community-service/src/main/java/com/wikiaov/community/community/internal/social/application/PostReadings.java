@@ -7,6 +7,8 @@ import com.wikiaov.community.community.internal.social.persistence.PostViewCount
 import com.wikiaov.community.community.internal.social.persistence.PostViewCountRepository;
 import com.wikiaov.community.platform.CommunityActor;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.stereotype.Service;
@@ -24,6 +26,8 @@ public class PostReadings {
     static final Duration WINDOW = Duration.ofDays(1);
     static final int PER_ADDRESS = 20;
     private static final int READERS_KEPT = 200_000;
+    /** Whose midnight ends a day of views. */
+    private static final ZoneId CALENDAR = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final PageCommunity community;
     private final PostViewCountRepository counts;
@@ -52,9 +56,14 @@ public class PostReadings {
         return new Reading(own ? current(postId) : count(postId, "account:" + actor.key(), 1), own);
     }
 
+    /** The day a view made now counts for. */
+    static LocalDate today() {
+        return LocalDate.now(CALENDAR);
+    }
+
     private PostViews count(UUID postId, String reader, int most) {
         if (counted.get(new Reader(postId, reader), ignored -> new AtomicInteger()).incrementAndGet() <= most) {
-            counts.add(postId);
+            counts.add(postId, today());
         }
         return current(postId);
     }

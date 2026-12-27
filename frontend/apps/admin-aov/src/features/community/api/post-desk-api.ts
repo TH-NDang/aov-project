@@ -1,5 +1,6 @@
 import type { FeedPost, PageSlice } from "@aov/community-contracts"
 import type { PostCounts, PostShelf } from "@aov/community-contracts/post-subjects"
+import type { ViewReport, ViewedPost, ViewedWriter } from "@aov/community-contracts/post-views"
 import { communityRequest } from "@/app/auth/session"
 
 /** Posts a page of the desk holds. */
@@ -20,6 +21,11 @@ export const postDeskKeys = {
   all: ["post-desk"] as const,
   lists: ["post-desk", "list"] as const,
   list: (actorKey: string, shelf: PostShelf, query: string) => ["post-desk", "list", actorKey, shelf, query] as const,
+  /** Among the lists, so a change to a post shows here as well. */
+  viewed: (actorKey: string, days: number) => ["post-desk", "list", actorKey, "viewed", days] as const,
+  writers: (actorKey: string, days: number) => ["post-desk", "writers", actorKey, days] as const,
+  /** The views of one post, or of all without its id. */
+  views: (actorKey: string, days: number, id?: string) => ["post-desk", "views", actorKey, days, id ?? null] as const,
   allCounts: ["post-desk", "counts"] as const,
   counts: (actorKey: string, query: string) => ["post-desk", "counts", actorKey, query] as const,
 }
@@ -32,6 +38,16 @@ export const postDeskApi = {
       `/admin/posts?${searched(query, { state: shelf, page: String(page), size: String(POST_DESK_SIZE) })}`,
     ),
   counts: (query: string) => communityRequest<PostCounts>(`/admin/posts/counts?${searched(query)}`),
+  /** The posts read within the last days, the most read first (ADR-093). */
+  viewed: (days: number, page: number) =>
+    communityRequest<PageSlice<ViewedPost>>(
+      `/admin/posts/views/posts?${new URLSearchParams({ days: String(days), page: String(page), size: String(POST_DESK_SIZE) })}`,
+    ),
+  /** The pages and members whose posts were read the most within the last days. */
+  writers: (days: number) => communityRequest<ViewedWriter[]>(`/admin/posts/views/writers?days=${days}`),
+  /** The views of each of the last days, of one post or of all. */
+  views: (days: number, id?: string) =>
+    communityRequest<ViewReport>(`/admin/posts/${id ? `${encodeURIComponent(id)}/` : ""}views?days=${days}`),
   /**
    * Replaces what the post is about, each `kind:id`. An empty list says it is about nothing, so it stops waiting for a
    * subject; with `settled` false it waits again.

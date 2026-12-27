@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from "react"
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Eye, EyeOff, FileText, Newspaper, Video } from "lucide-react"
+import { Eye, EyeOff } from "lucide-react"
 import type { FeedPost } from "@aov/community-contracts"
 import type { PostCounts, PostShelf } from "@aov/community-contracts/post-subjects"
 import { Button } from "@aov/ui/components/button"
 import { FilterTab, FilterTabs } from "@aov/ui/components/filter-tabs"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
-import { readVideoLink, videoThumbnail } from "@aov/ui/lib/video-playback"
 import { ErrorState } from "@/components/query-state"
 import { SearchField } from "@/components/search-field"
 import { QueuePanes } from "@/components/work-queue/queue-panes"
@@ -21,15 +20,14 @@ import { postDeskApi, postDeskError, postDeskKeys } from "../api/post-desk-api"
 import { subjectName, usePostNames } from "../components/use-post-names"
 import { postName, suggestedSubjects } from "../model/post-desk-model"
 import { PostDetail } from "./post-detail"
+import { PostPicture } from "./post-picture"
 import { postSteps } from "./post-steps"
-import "./posts-part.css"
 
 const SHELVES: { shelf: PostShelf; label: string; count: keyof PostCounts; empty: string }[] = [
   { shelf: "UNTAGGED", label: "Chưa gắn", count: "untagged", empty: "Bài nào cũng đã gắn" },
   { shelf: "ALL", label: "Tất cả", count: "all", empty: "Chưa có bài nào" },
   { shelf: "HIDDEN", label: "Đã ẩn", count: "hidden", empty: "Không có bài nào bị ẩn" },
 ]
-const KIND_ICONS = { TEXT: FileText, NEWS: Newspaper, VIDEO: Video }
 const SHORT_DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "numeric" }
 const keyOf = (item: FeedPost) => item.post.id
 const counted = (done: string, count: number) => (count > 1 ? `${done} ${formatNumber(count)} bài` : `${done} bài`)
@@ -210,18 +208,6 @@ export function PostsPart({ access: { actorKey, canWrite, canPublish } }: { acce
       loader={list}
       total={list.data?.pages[0]?.totalElements}
     />
-  )
-}
-
-/** The picture a post leads with: its first image, the still of its video, or the mark of its kind. */
-function PostPicture({ post }: { post: FeedPost["post"] }) {
-  const video = post.videoUrl ? readVideoLink(post.videoUrl) : null
-  const src = post.imageUrls?.[0] ?? (video && videoThumbnail(video, "mq"))
-  const Mark = KIND_ICONS[post.kind ?? "TEXT"]
-  return (
-    <span className="pst-picture" data-faded={post.status === "HIDDEN" || undefined}>
-      {src ? <img src={src} alt="" loading="lazy" /> : <Mark aria-hidden className="size-5" />}
-    </span>
   )
 }
 

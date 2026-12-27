@@ -16,6 +16,7 @@
     "./stage-legs": "./src/stage-legs.ts",
     "./prize-lines": "./src/prize-lines.ts",
     "./post-subjects": "./src/post-subjects.ts",
+    "./post-views": "./src/post-views.ts",
     "./prize-money": "./src/prize-money.ts",
     "./qualification": "./src/qualification.ts",
     "./roster-members": "./src/roster-members.ts",

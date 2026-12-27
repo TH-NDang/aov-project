@@ -141,6 +141,46 @@ public final class PageViews {
     ) {
     }
 
+    /** A post as Admin ranks it by its {@code views} within a period; {@code post.views} counts those of all time. */
+    public record ViewedPost(
+            Post post,
+            @Nullable PageCard page,
+            long views
+    ) {
+    }
+
+    /**
+     * The views within the last days, today included. {@code before} counts as many days just before them, and
+     * {@code since} is the first day the site counted anything, null while it has not: what lies before it is unknown, not
+     * zero. {@code days} names every day of the period, the oldest first.
+     */
+    public record ViewReport(
+            long views,
+            long before,
+            @Nullable LocalDate since,
+            List<ViewDay> days
+    ) {
+    }
+
+    public record ViewDay(
+            LocalDate day,
+            long views
+    ) {
+    }
+
+    /**
+     * Who wrote what was read: a page, or a member with {@code page} null, whose {@code memberId} opens their member page
+     * unless they hide it. {@code posts} counts their posts read within the period.
+     */
+    public record ViewedWriter(
+            String name,
+            @Nullable PageCard page,
+            @Nullable UUID memberId,
+            long posts,
+            long views
+    ) {
+    }
+
     /** How many posts each shelf of Admin's post desk holds: every post, those that name no subject, hidden ones. */
     public record PostCounts(
             long all,

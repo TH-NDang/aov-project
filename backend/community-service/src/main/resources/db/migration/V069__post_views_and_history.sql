@@ -5,6 +5,15 @@ CREATE TABLE community.post_view_count (
     views BIGINT NOT NULL CHECK (views > 0)
 );
 
+-- The same views by day, for Admin. A day is one of Vietnam's calendar.
+CREATE TABLE community.post_view_day (
+    post_id UUID NOT NULL REFERENCES community.post(id),
+    day DATE NOT NULL,
+    views BIGINT NOT NULL CHECK (views > 0),
+    PRIMARY KEY (post_id, day)
+);
+CREATE INDEX post_view_day_day ON community.post_view_day(day);
+
 -- One row per account and per post or video. `subject` is the post's id or the video's YouTube id. For a video, `second`
 -- is where it was left, `left_at` when a broadcast that was on was left, and `video` what its line shows.
 CREATE TABLE community.history_entry (

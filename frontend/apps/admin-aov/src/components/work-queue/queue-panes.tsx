@@ -31,6 +31,8 @@ interface QueuePanesProps<T> {
   look?: "list" | "grid"
   /** Filters, or what can be done with the ticked entries; it stays above the list. */
   lead?: ReactNode
+  /** What is read before the list on a phone, where the page beside it is a step away; it scrolls with the list. */
+  front?: ReactNode
   /** Names an entry for its tick; entries can only be ticked when it is given. */
   tickLabel?: (row: T) => string
   row: (row: T) => ReactNode
@@ -51,6 +53,7 @@ export function QueuePanes<T>({
   empty,
   look = "list",
   lead,
+  front,
   tickLabel,
   row,
   detail,
@@ -81,6 +84,7 @@ export function QueuePanes<T>({
     <div ref={root} className="que-panes" data-look={look} data-open={(view.opened && !!current) || undefined}>
       <section className="que-list-pane" aria-label={label}>
         {lead && <div className="que-lead">{lead}</div>}
+        {front}
         {read.isPending ? (
           <LoadingState className="que-note" />
         ) : read.isLoadingError ? (

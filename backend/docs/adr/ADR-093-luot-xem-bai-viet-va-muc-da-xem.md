@@ -19,7 +19,7 @@ nhớ video đã xem tới đâu (ADR-089, điểm 8), nên đổi máy hay xóa
 2. **Mỗi người một lượt cho mỗi bài trong 24 giờ.** Tài khoản do máy chủ nhớ. Khách không có tên nên trình duyệt của họ nhớ bài
    đã tính, máy chủ chỉ chặn trên: mỗi địa chỉ tối đa 20 lượt cho một bài trong 24 giờ, vì nhiều người có thể chung một địa
    chỉ. Người viết đọc bài của mình không tính. Bài nháp và bài bị ẩn không nhận lượt.
-3. **Không lưu ai đã xem bài.** Cơ sở dữ liệu chỉ giữ tổng số lượt của từng bài. Phần nhớ "đã tính rồi" nằm trong bộ nhớ của
+3. **Không lưu ai đã xem bài.** Cơ sở dữ liệu chỉ giữ tổng số lượt của từng bài, và số lượt của bài ấy theo từng ngày. Phần nhớ "đã tính rồi" nằm trong bộ nhớ của
    máy chủ và mất khi khởi động lại, nên một người có thể được tính thêm một lần sau mỗi lần triển khai.
 4. **Lịch sử là của riêng tài khoản.** `history_entry` giữ mỗi bài hoặc video một dòng, lần xem gần nhất, tối đa 1.000 dòng mỗi
    tài khoản. Chỉ chủ tài khoản đọc được. Bỏ từng dòng hoặc xóa hết thì xóa hẳn khỏi cơ sở dữ liệu; lượt xem của bài giữ nguyên.
@@ -31,14 +31,19 @@ nhớ video đã xem tới đâu (ADR-089, điểm 8), nên đổi máy hay xóa
    thể nhiều người dùng; đăng xuất thì bản của tài khoản rời trình duyệt.
 7. **Giới hạn riêng ở proxy.** Trang tự báo chứ không phải người bấm, nên các lượt này có mức 300 lần mỗi phút một địa chỉ,
    tách khỏi mức 60 của việc viết bài và bình luận.
+8. **Admin xem lượt xem ở Cộng đồng, phần Lượt xem** (chủ dự án yêu cầu ngày 27/12/2026): 7, 30 hoặc 90 ngày gần nhất tính cả
+   hôm nay, theo lịch Việt Nam. Có tổng số và biểu đồ theo ngày của mọi bài hoặc của một bài, các bài xếp theo lượt xem trong
+   kỳ, sáu page hoặc thành viên được xem nhiều nhất. Mở một bài là ẩn hoặc gắn thẻ được ngay. Ngày trước khi trang bắt đầu
+   đếm là "chưa đếm", không phải 0, nên kỳ trước chỉ hiện ra khi đã đếm đủ. Không có nút sửa con số: lượt xem chỉ tăng theo
+   mốc ở điểm 1.
 
 ## Phương án đã cân nhắc
 
 - **Tính khi bài vừa lọt vào màn hình.** Số lớn hơn nhưng không nói lên điều gì: lướt một lần cả bảng tin là mọi bài thêm một
   lượt, và mục Đã xem đầy những bài chưa đọc.
 - **Chỉ tính khi mở trang riêng của bài.** Nhiều bài ngắn đọc hết ngay trên bảng tin nên sẽ luôn là 0.
-- **Lưu mỗi lượt xem một dòng kèm người xem.** Tính được số người khác nhau và theo ngày, nhưng là dữ liệu riêng tư lớn dần mà
-  chưa ai cần.
+- **Lưu mỗi lượt xem một dòng kèm người xem.** Tính được số người khác nhau, nhưng là dữ liệu riêng tư lớn dần mà chưa ai cần.
+  Bảng số lượt theo ngày đủ cho biểu đồ và thứ hạng của Admin.
 - **Đếm hoàn toàn ở trình duyệt.** Ai cũng gửi lại được bao nhiêu lần tùy ý.
 
 ## Đánh đổi
@@ -51,4 +56,6 @@ nhớ video đã xem tới đâu (ADR-089, điểm 8), nên đổi máy hay xóa
 ## Kiểm chứng
 
 - `HistoryApiIntegrationTest`: lượt xem của khách và tài khoản, người viết, bài nháp; thứ tự, lọc, xóa; chỗ xem dở của video.
+- `StaffPostViewsApiIntegrationTest`: lượt xem theo ngày, kỳ trước, thứ hạng bài và người đăng, bài bị ẩn, bài nháp, quyền.
+- Admin: `post-views-model.test.ts`, `community-page.test.tsx`.
 - Stream: `post-reads.test.ts` (mỗi ngày một lượt), `watched-videos.test.ts` (đổi giữa khách và tài khoản).

@@ -9,10 +9,11 @@ import { ChatPart } from "./chat/chat-part"
 import { InboxPart } from "./inbox/inbox"
 import { useInbox } from "./inbox/use-inbox"
 import { PostsPart, PostSearch } from "./posts/posts-part"
+import { ViewsPart } from "./views/views-part"
 import "./community-page.css"
 
-/** What readers write: what they wait to hear back about, their posts on Stream, and the chat beside broadcasts. */
-export function CommunityPage({ part }: { part: "inbox" | "posts" | "chat" }) {
+/** What readers write: what they wait to hear back about, their posts on Stream, how much these are read, and chat. */
+export function CommunityPage({ part }: { part: "inbox" | "posts" | "views" | "chat" }) {
   const { opened } = useDetailOpen()
   const access = useTournamentAccess()
   const inbox = useInbox()
@@ -31,9 +32,13 @@ export function CommunityPage({ part }: { part: "inbox" | "posts" | "chat" }) {
       )
     if (access.me.isError)
       return <ErrorState className="que-note" error={access.me.error} onRetry={() => void access.me.refetch()} />
-    if (part === "posts")
+    if (part === "posts" || part === "views")
       return access.canRead ? (
-        <PostsPart access={access} />
+        part === "posts" ? (
+          <PostsPart access={access} />
+        ) : (
+          <ViewsPart access={access} />
+        )
       ) : (
         <EmptyState className="que-note">Bạn chưa có quyền xem bài viết</EmptyState>
       )

@@ -2,11 +2,16 @@ package com.wikiaov.community.community.internal.web;
 
 import com.wikiaov.community.community.internal.application.PageViews.FeedPost;
 import com.wikiaov.community.community.internal.application.PageViews.PostCounts;
+import com.wikiaov.community.community.internal.application.PageViews.ViewReport;
+import com.wikiaov.community.community.internal.application.PageViews.ViewedPost;
+import com.wikiaov.community.community.internal.application.PageViews.ViewedWriter;
+import com.wikiaov.community.community.internal.social.application.StaffPostViews;
 import com.wikiaov.community.community.internal.social.application.StaffPosts;
 import com.wikiaov.community.platform.ApiPaths;
 import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.platform.QueryParameters;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,10 +25,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class StaffPostController implements StaffPostApi {
     private final StaffPosts posts;
+    private final StaffPostViews views;
     private final HttpServletRequest request;
 
-    StaffPostController(StaffPosts posts, HttpServletRequest request) {
+    StaffPostController(StaffPosts posts, StaffPostViews views, HttpServletRequest request) {
         this.posts = posts;
+        this.views = views;
         this.request = request;
     }
 
@@ -41,6 +48,35 @@ class StaffPostController implements StaffPostApi {
     public PostCounts counts(@RequestParam(required = false) String q) {
         QueryParameters.requireOnly(request, Set.of("q"));
         return posts.counts(q);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/admin/posts/views", version = "1")
+    public ViewReport views(@RequestParam(defaultValue = "7") int days) {
+        QueryParameters.requireOnly(request, Set.of("days"));
+        return views.report(days);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/admin/posts/{id}/views", version = "1")
+    public ViewReport postViews(@PathVariable UUID id, @RequestParam(defaultValue = "7") int days) {
+        QueryParameters.requireOnly(request, Set.of("days"));
+        return views.report(id, days);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/admin/posts/views/posts", version = "1")
+    public PageSlice<ViewedPost> viewed(@RequestParam(defaultValue = "7") int days,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        QueryParameters.requireOnly(request, Set.of("days", "page", "size"));
+        return views.posts(days, page, size);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/admin/posts/views/writers", version = "1")
+    public List<ViewedWriter> viewedWriters(@RequestParam(defaultValue = "7") int days) {
+        QueryParameters.requireOnly(request, Set.of("days"));
+        return views.writers(days);
     }
 
     @Override

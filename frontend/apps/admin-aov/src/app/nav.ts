@@ -242,7 +242,7 @@ export const NAV_GROUPS: NavGroup[] = [
       parted({
         title: "Cộng đồng",
         icon: "posts",
-        description: "Việc chờ trả lời, bài viết và chat trên Stream",
+        description: "Việc chờ trả lời, bài viết, lượt xem và chat trên Stream",
         tabs: [
           {
             title: "Chờ trả lời",
@@ -255,6 +255,12 @@ export const NAV_GROUPS: NavGroup[] = [
             icon: "posts",
             to: "/community/posts",
             description: "Gắn bài Stream với tướng, đội, tuyển thủ, giải; ẩn bài",
+          },
+          {
+            title: "Lượt xem",
+            icon: "views",
+            to: "/community/views",
+            description: "Lượt xem bài viết theo ngày, bài và người đăng được xem nhiều",
           },
           {
             title: "Chat trực tiếp",

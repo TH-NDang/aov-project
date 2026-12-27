@@ -96,6 +96,13 @@ beforeEach(() => {
   backend.requests.length = 0
 })
 
+/** One view on the first day of the period, two on the second and so on; counting began long before. */
+const viewReport = (count: number) => {
+  const day = (index: number) => new Date(Date.UTC(2026, 11, 28 - count + index)).toISOString().slice(0, 10)
+  const days = Array.from({ length: count }, (_, index) => ({ day: day(index), views: index + 1 }))
+  return { views: (count * (count + 1)) / 2, before: 5, since: "2026-01-01", days }
+}
+
 const waiting = ({ post, settled }: Row) => post.status === "PUBLISHED" && !post.subjects?.length && !settled
 const community: Handler = ({ service, method, pathname, url, body }) => {
   if (service !== "community") return
@@ -127,6 +134,14 @@ const community: Handler = ({ service, method, pathname, url, body }) => {
       { size: 20 },
     )
   }
+  if (pathname === "/admin/posts/views/posts")
+    return page(
+      posts.map((row, index) => ({ ...row, views: (posts.length - index) * Number(url.searchParams.get("days")) })),
+      { size: 20 },
+    )
+  if (pathname === "/admin/posts/views/writers")
+    return json([{ name: "Lan Anh", page: null, memberId: "m1", posts: 3, views: 42 }])
+  if (/^\/admin\/posts\/(\w+\/)?views$/.test(pathname)) return json(viewReport(Number(url.searchParams.get("days"))))
   const change = /^\/admin\/posts\/(\w+)\/(subjects|visibility)$/.exec(pathname)
   if (change) {
     const row = posts.find(({ post }) => post.id === change[1])!
@@ -203,11 +218,16 @@ const menuEntry = async (label: string, entry: string) => {
   )
 }
 
-async function open(part: "inbox" | "posts" | "chat", address = "") {
+async function open(part: "inbox" | "posts" | "views" | "chat", address = "") {
   await signIn()
   const { MemoryRouter } = await import("react-router")
   const { CommunityPage } = await import("../src/features/community/community-page")
-  const path = { inbox: "/community", posts: "/community/posts", chat: "/community/chat" }[part]
+  const path = {
+    inbox: "/community",
+    posts: "/community/posts",
+    views: "/community/views",
+    chat: "/community/chat",
+  }[part]
   await render(
     <MemoryRouter initialEntries={[path + address]}>
       <CommunityPage part={part} />
@@ -390,6 +410,33 @@ test("without the right to publish the chat says so and asks for no room", async
   assert.ok(!backend.requests.some(({ pathname }) => pathname === "/admin/live-chats"))
 })
 
+test("the posts stand by their views, under the views of all day by day", async () => {
+  posts = [post("a", "Pha xử lý", { views: 900 }), post("b", "Cuối tuần vui vẻ", { views: 12 })]
+  await open("views")
+  await waitFor(() => names().length === 3)
+  assert.ok(names()[0]!.startsWith("Tất cả bài28"))
+  assert.ok(names()[1]!.startsWith("1Pha xử lý"))
+  assert.ok(names()[1]!.endsWith("14"))
+  await waitFor(() => text(".vwf-head").includes("28 lượt xem trong 7 ngày"))
+  assert.ok(text(".vwf").includes("7 ngày trước đó5"))
+  assert.ok(text(".dyb-told").includes("Hôm nay 7 lượt"), "today was the busiest day")
+  assert.equal(document.querySelectorAll(".dyb-bar").length, 7)
+  assert.ok(text(".vww").includes("Lan Anh"))
+})
+
+test("a post opened from its views is hidden there and stays in its place", async () => {
+  posts = [post("a", "Pha xử lý", { views: 900 })]
+  await open("views")
+  await click(await waitFor(() => row("Pha xử lý")), "the post")
+  await waitFor(() => text(".que-detail").includes("Từ trước đến nay900"))
+  await click(button("30 ngày"), "a longer period")
+  await waitFor(() => text(".que-detail .vwf-head").includes("trong 30 ngày"), { message: "the post stays open" })
+  await key("x")
+  await waitFor(() => names()[1]?.includes("Đã ẩn"))
+  assert.ok(names()[1]!.endsWith("30"), "its views stay on its line")
+  assert.deepEqual(sent(/visibility$/), [["a/visibility", { hidden: true }]])
+})
+
 test("on a phone the list and the open entry take turns", async () => {
   answerMediaQueries(dom.window as never, (query) => query.includes("max-width"))
   await open("inbox")
@@ -398,4 +445,15 @@ test("on a phone the list and the open entry take turns", async () => {
   assert.ok(text(".que-back").includes("1/3"))
   await click(button("Chờ trả lời"), "back")
   await waitFor(() => !document.querySelector(".cmp[data-open]"))
+})
+
+test("on a phone the views of all posts are read before the list, not opened from it", async () => {
+  answerMediaQueries(dom.window as never, (query) => query.includes("max-width"))
+  posts = [post("a", "Pha xử lý", { views: 900 })]
+  await open("views")
+  await waitFor(() => names().length === 1)
+  await waitFor(() => text(".vws-front").includes("28 lượt xem trong 7 ngày"))
+  await click(row("Pha xử lý"), "the post")
+  await waitFor(() => text(".que-detail").includes("Từ trước đến nay900"))
+  assert.ok(text(".que-back").includes("1/1"))
 })

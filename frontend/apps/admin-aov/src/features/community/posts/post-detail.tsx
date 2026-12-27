@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react"
-import { Clock3, ExternalLink, EyeOff, FileText, UserRound } from "lucide-react"
+import { useMemo, useState, type ReactNode } from "react"
+import { Clock3, ExternalLink, Eye, EyeOff, FileText, UserRound } from "lucide-react"
 import type { FeedPost } from "@aov/community-contracts"
 import { Badge } from "@aov/ui/components/badge"
 import { Button } from "@aov/ui/components/button"
@@ -10,11 +10,13 @@ import { readVideoLink } from "@aov/ui/lib/video-playback"
 import { ImagePreview } from "@/components/image-preview"
 import { QueueFoot } from "@/components/work-queue/queue-foot"
 import { VideoStill } from "@/features/videos/video-still"
+import { formatNumber } from "@/lib/text"
 import { publicSite } from "../api/page-api"
 import type { PostNames } from "../components/use-post-names"
 import { LinkedText } from "../components/linked-text"
 import { postName, suggestedSubjects } from "../model/post-desk-model"
 import { SubjectTags } from "./subject-tags"
+import "./post-detail.css"
 
 const WHEN: Intl.DateTimeFormatOptions = { dateStyle: "short", timeStyle: "short" }
 const ICON = "size-3.5"
@@ -29,6 +31,7 @@ export function PostDetail({
   tagging,
   canWrite,
   canPublish,
+  figures,
   onSubjects,
   onHidden,
 }: {
@@ -38,6 +41,8 @@ export function PostDetail({
   tagging: boolean
   canWrite: boolean
   canPublish: boolean
+  /** How much the post was read, day by day, in place of the one number. */
+  figures?: ReactNode
   onSubjects: (subjects: string[]) => void
   onHidden: (hidden: boolean) => void
 }) {
@@ -75,9 +80,16 @@ export function PostDetail({
                 value: <LocalTime value={post.createdAt} format={WHEN} />,
                 icon: <Clock3 className={ICON} />,
               },
+              !figures &&
+                post.views !== undefined && {
+                  label: "Lượt xem",
+                  value: formatNumber(post.views),
+                  icon: <Eye className={ICON} />,
+                },
             ]}
           />
         </header>
+        {figures}
         <section className="grid gap-2" aria-label="Gắn với">
           <h3 className="type-label pst-soft">Gắn với</h3>
           <SubjectTags

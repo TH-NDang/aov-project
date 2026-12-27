@@ -1,0 +1,65 @@
+.vww > li {
+  border-top: 1px solid var(--border);
+}
+
+.vww-writer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+}
+
+a.vww-writer:hover .type-label {
+  text-decoration: underline;
+}
+
+.vww-name {
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.vww-views {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.vww-views > .type-meta {
+  font-weight: 400;
+}
+
+@media (max-width: 899.98px) {
+  .vww {
+    display: flex;
+    gap: 0.5rem;
+    margin-inline: -1rem;
+    overflow-x: auto;
+    padding-inline: 1rem;
+    scroll-padding-inline: 1rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .vww > li {
+    flex: none;
+    width: 9.5rem;
+    border-top: 0;
+    scroll-snap-align: start;
+  }
+
+  .vww-writer {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.625rem;
+    border-radius: var(--aov-radius-card);
+    padding: 0.75rem;
+    background: var(--card);
+  }
+
+  .vww-views {
+    grid-column: 1 / -1;
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+}
