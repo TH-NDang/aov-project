@@ -22,6 +22,14 @@ test("round by round, the teams out of a bracket take the places above those out
   assert.deepEqual(settled(view, Date.parse(on(13))), { h: "8", g: "7", d: "5–6", e: "5–6", f: "4" })
 })
 
+test("the final's result on the last day places every team, though the competition is still edited as on", () => {
+  const view = tableThenBracket({ status: "ONGOING", open: [] })
+  view.content.tournament.endsOn = on(14).slice(0, 10)
+  const places = settled(view, Date.parse(on(14)) + 5 * 3_600_000)
+  assert.deepEqual([places.b, places.c, places.a, places.f], ["1", "2", "3", "4"])
+  assert.equal(Object.keys(places).length, 8)
+})
+
 test("once the competition is over, every team has the place it finished in", () => {
   const view = tableThenBracket()
   assert.deepEqual(settledPlaces(view, Date.parse(on(20))), finishRanges(view, Date.parse(on(20))))

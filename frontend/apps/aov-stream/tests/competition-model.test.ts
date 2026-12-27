@@ -66,6 +66,7 @@ test("a status edited as upcoming gives way to the dates once the first day has 
   assert.equal(competitionStatus(early, AFTER_HANOI_MIDNIGHT), "ANNOUNCED")
 })
 import { competitionMatches } from "../src/lib/match-model.ts"
+import { competition, on, stage, winnerOf, type TestMatch } from "./fixtures/competition.ts"
 
 const HOUR = 60 * 60 * 1000
 const NOW = Date.parse("2026-11-13T12:00:00Z")
@@ -180,5 +181,61 @@ test("coming competitions sort soonest first, with undated ones last", () => {
   assert.deepEqual(
     list.map((entry) => entry.content.tournament.startsOn),
     ["2026-11-08", "2026-11-16", "2026-12-03", undefined],
+  )
+})
+
+/** A bracket edited as on, from 1 to 3 November; `final` is its final's score, where it has one. */
+const bracket = (final?: [number, number], extra: TestMatch[] = [], options: Parameters<typeof competition>[1] = {}) =>
+  competition(
+    [
+      { key: "sf1", a: "a", b: "b", score: [3, 1], scheduledAt: on(1) },
+      { key: "sf2", a: "c", b: "d", score: [3, 2], scheduledAt: on(2) },
+      { key: "f", a: winnerOf("sf1"), b: winnerOf("sf2"), round: 2, score: final, scheduledAt: on(3) },
+      ...extra,
+    ],
+    { tournament: LAST_DAY, ...options },
+  ).content
+const FINAL_NIGHT = Date.parse(on(3)) + 5 * HOUR
+const LAST_DAY = { startsOn: "2026-11-01", endsOn: "2026-11-03" }
+
+test("a competition edited as on is finished once its final is decided on its last day", () => {
+  assert.equal(competitionStatus(bracket([3, 0]), FINAL_NIGHT), "FINISHED")
+})
+
+test("a competition is still on while its final has no winner", () => {
+  assert.equal(competitionStatus(bracket(), FINAL_NIGHT), "ONGOING")
+  assert.equal(competitionStatus(bracket([2, 1]), FINAL_NIGHT), "ONGOING")
+})
+
+test("a bracket decided before the last day leaves the competition on until that day", () => {
+  const long = bracket([3, 0], [], { tournament: { startsOn: "2026-11-01", endsOn: "2026-11-05" } })
+
+  assert.equal(competitionStatus(long, FINAL_NIGHT), "ONGOING")
+})
+
+test("a match still ahead after the final keeps the competition on", () => {
+  const stages = [stage("KO"), stage("SHOW", { format: "CUSTOM" })]
+  const show: TestMatch = { key: "show", stageCode: "SHOW", a: "a", b: "c", scheduledAt: at(24) }
+
+  assert.equal(competitionStatus(bracket([3, 0], [show], { stages, tournament: LAST_DAY }), NOW), "ONGOING")
+})
+
+test("a stage without matches yet keeps the competition on", () => {
+  const stages = [stage("KO"), stage("FINALS")]
+
+  assert.equal(competitionStatus(bracket([3, 0], [], { stages, tournament: LAST_DAY }), FINAL_NIGHT), "ONGOING")
+})
+
+test("a table played to its end leaves the status to the dates", () => {
+  const stages = [stage("RR", { format: "ROUND_ROBIN" })]
+  const league = competition([{ key: "m", a: "a", b: "b", score: [3, 0], scheduledAt: on(3) }], {
+    stages,
+    tournament: LAST_DAY,
+  }).content
+
+  assert.equal(competitionStatus(league, FINAL_NIGHT), "ONGOING")
+  assert.equal(
+    competitionStatus({ ...league, tournament: { ...league.tournament, status: null } }, FINAL_NIGHT),
+    "ONGOING",
   )
 })
