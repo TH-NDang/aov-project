@@ -728,6 +728,7 @@ export const phrases: Phrases = {
   "Stage 1": "Tahap 1",
   "Stage 2": "Tahap 2",
   "Human form": "Wujud manusia",
+  "Snow leopard form": "Wujud macan tutul salju",
   "Fox form": "Wujud rubah",
   "Little squirrel": "Tupai kecil",
   "Machine gun": "Senapan mesin",

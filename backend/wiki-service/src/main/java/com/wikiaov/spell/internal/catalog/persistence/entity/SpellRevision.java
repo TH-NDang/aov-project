@@ -1,6 +1,7 @@
 package com.wikiaov.spell.internal.catalog.persistence.entity;
 
 import com.wikiaov.platform.CatalogCause;
+import com.wikiaov.platform.CatalogSnapshot;
 import com.wikiaov.platform.RevisionState;
 import com.wikiaov.spell.internal.domain.SpellContent;
 import jakarta.persistence.Column;
@@ -20,7 +21,7 @@ import org.hibernate.type.SqlTypes;
 @Getter
 @Setter
 @Table(schema = "spell", name = "spell_revision")
-public class SpellRevision {
+public class SpellRevision implements CatalogSnapshot {
     @Id
     private UUID id;
     private UUID ownerId;

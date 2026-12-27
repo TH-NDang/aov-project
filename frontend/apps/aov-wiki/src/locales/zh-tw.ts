@@ -722,6 +722,7 @@ export const phrases: Phrases = {
   "Stage 1": "階段 1",
   "Stage 2": "階段 2",
   "Human form": "人形",
+  "Snow leopard form": "雪豹型態",
   "Fox form": "狐狸型態",
   "Little squirrel": "小松鼠",
   "Machine gun": "機槍",

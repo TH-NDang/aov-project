@@ -20,24 +20,58 @@ export type ItemChangeLine =
     }
   | { kind: "note"; text: string }
 
-const NUMBER = /^[+−-]?\d+(?:[.,]\d+)?\s*(?:%|giây|s|seconds?)?$/i
-const AMOUNT = String.raw`[+−-]?\d+(?:[.,]\d+)?%?`
-// vi-only: matches the words of the notes themselves, written in either language
-const GAIN = new RegExp(String.raw`^(?:Thêm|Adds?)\s+(${AMOUNT})\s+(.+)$`, "i")
-// vi-only: matches the words of the notes themselves, written in either language
-const LOSS = new RegExp(String.raw`^(?:Bỏ|Removes?)\s+(${AMOUNT})\s+(.+)$`, "i")
-const RECIPE = /^(?:Công thức|Recipe):\s*(.+)$/i
-const PASSIVE_ADDED = /^(?:Thêm nội tại|Adds? passive|New passive)\s+([^:]+?)(?::\s*(.+))?$/i
-const PASSIVE_NEW = /^(?:Nội tại mới|New passive):\s*(.+)$/i
-const PASSIVE_REMOVED = /^(?:Bỏ nội tại|Removes? passive)\s+(.+)$/i
-const PASSIVE_CHANGED = /^(?:Nội tại|Passive):\s*(.+)$/i
+const NUMBER = /^[+−-]?\d+(?:[.,]\d+)?\s*(?:%|giây|s|seconds?|秒|วินาที|detik)?$/i
+const AMOUNT = String.raw`(?<amount>[+−-]?\d+(?:[.,]\d+)?%?)`
+const LABEL = String.raw`(?<label>[^:：]{1,40}?)`
+
+/** The ways the notes of every language word one thing; the first that fits gives its parts by name. */
+const ways = (...patterns: string[]) => patterns.map((pattern) => new RegExp(`^${pattern}$`, "i"))
+
+// vi-only: matches the words of the notes themselves, in the languages they are written in
+const GAIN = ways(
+  String.raw`(?:Thêm|Adds?|Menambah)\s+${AMOUNT}\s+(?<label>.+)`,
+  String.raw`新增${AMOUNT}${LABEL}`,
+  String.raw`เพิ่ม\s*(?:ค่า)?${LABEL}\s+${AMOUNT}`,
+)
+// vi-only: matches the words of the notes themselves, in the languages they are written in
+const LOSS = ways(
+  String.raw`(?:Bỏ|Removes?|Menghapus)\s+${AMOUNT}\s+(?<label>.+)`,
+  String.raw`移除${AMOUNT}${LABEL}`,
+  // A stat whose name holds a number, as HP every five seconds, comes before its amount.
+  String.raw`移除${LABEL}${AMOUNT}點`,
+  String.raw`ตัด\s*(?:ค่า)?${LABEL}\s+${AMOUNT}\s+ออก`,
+)
+// vi-only: matches the words of the notes themselves, in the languages they are written in
+const RECIPE = ways(String.raw`(?:(?:Công thức|Recipe|สูตรผสม|Resep):|合成：)\s*(?<parts>.+)`)
+/** A price that is told in a sentence, the way the notes in Chinese, Thai and Indonesian write it. */
+const PRICE = ways(
+  String.raw`(?<label>售價)從(?<before>\d+)變為(?<after>\d+)`,
+  String.raw`(?<label>ราคา)เปลี่ยนจาก\s+(?<before>\d+)\s+เป็น\s+(?<after>\d+)`,
+  String.raw`(?<label>Harga)\s+berubah dari\s+(?<before>\d+)\s+menjadi\s+(?<after>\d+)`,
+)
+const PASSIVE_ADDED = ways(
+  // vi-only: matches the words of the notes themselves, in the languages they are written in
+  String.raw`(?:(?:Nội tại mới|New passive|เพิ่มติดตัวใหม่|Passive baru):|新增被動：)\s*(?<detail>.+)`,
+  // vi-only: matches the words of the notes themselves, in the languages they are written in
+  String.raw`(?:Thêm nội tại|Adds? passive|New passive)\s+(?<name>[^:]+?)(?::\s*(?<detail>.+))?`,
+)
+const PASSIVE_REMOVED = ways(
+  // vi-only: matches the words of the notes themselves, in the languages they are written in
+  String.raw`(?:(?:Bỏ nội tại|Removes? passive|Menghapus Passive)\s+|移除被動：)(?<name>.+)`,
+  String.raw`移除被動「(?<name>.+)」`,
+  String.raw`ตัดติดตัว\s+(?<name>.+?)\s+ออก`,
+  String.raw`Passive\s+(?<name>.+?)\s+dihapus`,
+)
+// vi-only: matches the words of the notes themselves, in the languages they are written in
+const PASSIVE_CHANGED = ways(String.raw`(?:(?:Nội tại|Passive|ติดตัว):|被動：)\s*(?<detail>.+)`)
 const LABELLED = /^([^:]{1,40}):\s*(.+?)\s*→\s*(.+)$/
 
 /** A lower price or a shorter wait is the better side; every other number is better higher. */
 function lowerIsBetter(label: string) {
   return (
-    /^(?:giá|price|cost)$/i.test(label) ||
-    (/^(?:hồi chiêu|thời gian hồi|cooldown)/i.test(label) && !/^cooldown (?:speed|reduction)/i.test(label))
+    /^(?:giá|price|cost|售價|ราคา|harga)$/i.test(label) ||
+    (/^(?:hồi chiêu|thời gian hồi|cooldown|冷卻時間|คูลดาวน์)/i.test(label) &&
+      !/^cooldown (?:speed|reduction)/i.test(label))
   )
 }
 
@@ -59,37 +93,54 @@ function sentences(summary: string) {
   return summary
     .split("\n")
     .flatMap((line) => line.split(/(?<=[.!?])\s+(?=[\p{Lu}\d])/u))
-    .map((part) => part.trim().replace(/\.$/, "").trim())
+    .map((part) =>
+      part
+        .trim()
+        .replace(/[.。]$/, "")
+        .trim(),
+    )
     .filter(Boolean)
 }
 
+/** The named parts of the first way that words the text; null when none does. */
+function partsOf(text: string, patterns: readonly RegExp[]) {
+  for (const pattern of patterns) {
+    const groups = pattern.exec(text)?.groups
+    if (groups) return groups
+  }
+  return null
+}
+
 export function itemChangeLine(text: string): ItemChangeLine {
-  let match = PASSIVE_NEW.exec(text)
-  if (match) return { kind: "passive", change: "added", name: null, detail: match[1], text }
-  match = PASSIVE_ADDED.exec(text)
-  if (match) return { kind: "passive", change: "added", name: match[1].trim(), detail: match[2] ?? null, text }
-  match = PASSIVE_REMOVED.exec(text)
-  if (match) return { kind: "passive", change: "removed", name: match[1].trim(), detail: null, text }
-  match = GAIN.exec(text)
-  if (match) {
-    const label = match[2].trim()
-    return { kind: "gain", label, amount: match[1], effect: lowerIsBetter(label) ? "down" : "up", text }
+  const added = partsOf(text, PASSIVE_ADDED)
+  if (added)
+    return { kind: "passive", change: "added", name: added.name?.trim() ?? null, detail: added.detail ?? null, text }
+  const removed = partsOf(text, PASSIVE_REMOVED)
+  if (removed) return { kind: "passive", change: "removed", name: removed.name!.trim(), detail: null, text }
+  const gain = partsOf(text, GAIN)
+  if (gain) {
+    const label = gain.label!.trim()
+    return { kind: "gain", label, amount: gain.amount!, effect: lowerIsBetter(label) ? "down" : "up", text }
   }
-  match = LOSS.exec(text)
-  if (match) {
-    const label = match[2].trim()
-    return { kind: "loss", label, amount: match[1], effect: lowerIsBetter(label) ? "up" : "down", text }
+  const loss = partsOf(text, LOSS)
+  if (loss) {
+    const label = loss.label!.trim()
+    return { kind: "loss", label, amount: loss.amount!, effect: lowerIsBetter(label) ? "up" : "down", text }
   }
-  match = RECIPE.exec(text)
-  if (match) return { kind: "recipe", parts: match[1].split(/\s+\+\s+/).map((part) => part.trim()), text }
-  match = PASSIVE_CHANGED.exec(text)
-  if (match) return { kind: "passive", change: "changed", name: null, detail: match[1], text }
-  match = LABELLED.exec(text)
-  if (match && NUMBER.test(match[2]) && NUMBER.test(match[3])) {
-    const label = match[1].trim()
-    return { kind: "stat", label, before: match[2], after: match[3], effect: compare(label, match[2], match[3]), text }
-  }
+  const recipe = partsOf(text, RECIPE)
+  if (recipe) return { kind: "recipe", parts: recipe.parts!.split(/\s+\+\s+/).map((part) => part.trim()), text }
+  const changed = partsOf(text, PASSIVE_CHANGED)
+  if (changed) return { kind: "passive", change: "changed", name: null, detail: changed.detail!, text }
+  const price = partsOf(text, PRICE)
+  if (price) return statLine(price.label!, price.before!, price.after!, text)
+  const match = LABELLED.exec(text)
+  if (match && NUMBER.test(match[2]) && NUMBER.test(match[3]))
+    return statLine(match[1].trim(), match[2], match[3], text)
   return { kind: "note", text }
+}
+
+function statLine(label: string, before: string, after: string, text: string): ItemChangeLine {
+  return { kind: "stat", label, before, after, effect: compare(label, before, after), text }
 }
 
 /** An armory entry's change note as lines; the source link and an editor's remark are left out, as on every note. */

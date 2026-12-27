@@ -2,6 +2,7 @@ package com.wikiaov.arcana.internal.catalog.persistence.entity;
 
 import com.wikiaov.arcana.internal.domain.ArcanaContent;
 import com.wikiaov.platform.CatalogCause;
+import com.wikiaov.platform.CatalogSnapshot;
 import com.wikiaov.platform.RevisionState;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -20,7 +21,7 @@ import org.hibernate.type.SqlTypes;
 @Getter
 @Setter
 @Table(schema = "arcana", name = "arcana_revision")
-public class ArcanaRevision {
+public class ArcanaRevision implements CatalogSnapshot {
     @Id
     private UUID id;
     private UUID ownerId;

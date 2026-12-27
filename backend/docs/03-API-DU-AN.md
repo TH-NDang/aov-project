@@ -930,6 +930,10 @@ Normalized summary response:
 
 Detail change schema không bị ép giống nhau giữa Hero và Item.
 
+Tên và ảnh của một mục kho (`ITEM`, `ARCANA`, `ENCHANTMENT`, `SPELL`) lấy từ bản sửa hoặc bản dịch mới nhất của snapshot mà
+thay đổi trỏ tới, tức revision cùng mục, cùng patch và ra sau. Mục bị gỡ trỏ tới snapshot của một patch cũ nên cũng đọc bản
+dịch của patch cũ đó (27/12/2026).
+
 ---
 
 ## 12. Domain-specific patch change detail
