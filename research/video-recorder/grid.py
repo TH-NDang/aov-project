@@ -142,6 +142,23 @@ def native(width: int, height: int) -> list[Strip]:
             for x in (772.0, 963.5) for r in range(5)]
 
 
+# The same panel at the other sizes and heights broadcasts have shown it: first slot of the left and of the right
+# column, first row, step between rows, slot pitch, slot side; measured on 1920x1080 frames.
+NATIVE_SIZES = {
+    "native-large": (762.0, 963.5, 898.7, 37.6, 33.4, 28.0),  # Thai and Taiwanese leagues of 2024 and 2025
+    "native-asl": (750.0, 965.0, 882.5, 40.4, 35.3, 29.3),  # AOV Star League, 2021 to 2024
+    "native-asl-2022": (750.0, 965.0, 836.0, 40.2, 35.6, 29.3),  # its spring of 2022
+    "native-small": (781.0, 961.5, 842.0, 34.0, 29.9, 25.5),  # first rounds of the Vietnamese league of spring 2026
+}
+
+
+def native_sizes(width: int, height: int) -> list[tuple[str, list[Strip]]]:
+    k = width / 1920
+    return [(name, [Strip(x * k, (top + step * r) * k, pitch * k, side * k, seen=SLOTS)
+                    for x in (left, right) for r in range(5)])
+            for name, (left, right, top, step, pitch, side) in NATIVE_SIZES.items()]
+
+
 def w26(width: int, height: int) -> list[Strip]:
     """The strips of the panel the Vietnamese league broadcasts draw at the bottom, one team on each
     side of the middle; measured on 1920x1080 frames of 2026."""

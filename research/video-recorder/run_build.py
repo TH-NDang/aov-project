@@ -19,6 +19,7 @@ sys.path.insert(0, HERE)
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
+import board_fit  # noqa: E402
 import build_path  # noqa: E402
 import catalog  # noqa: E402
 import dash  # noqa: E402
@@ -121,35 +122,48 @@ def portrait_votes(kit, frames, strips, hero_ids) -> None:
                 s.heroes[ranked[0][0]] += 1
 
 
+# Rows of the team read less often, of the sixty a sample of frames holds: a lattice that meets one column of the board
+# only reads next to none of the other.
+WEAKER_TEAM = 5
+
+
 def readable(kit, frames, strips, sample=12):
-    """How many rows of a sample of frames read cleanly with at least one item, and how many items they read: a
-    lattice one slot off still reads most rows, but fewer items."""
+    """How many rows of a sample of frames read cleanly with at least one item, how many items they read (a lattice one
+    slot off still reads most rows, but fewer items), and the rows of the team read less often."""
     rows = [build_path.Row(s) for s in strips]
-    good = items = 0
+    teams = [0, 0]
+    items = 0
     for t, frame in frames[len(frames) // 2::max(1, len(frames) // (2 * sample))][:sample]:
-        for o in build_path.read_rows(frame, rows, kit.slots):
+        for k, o in enumerate(build_path.read_rows(frame, rows, kit.slots)):
             if o and o[0]:
-                good += 1
+                teams[2 * k // len(rows)] += 1
                 items += len(o[0])
-    return good, items
+    return sum(teams), items, min(teams)
 
 
 def lattice(kit, frames, known=None):
     """The panel strips of a game. The cheap lattices first (the game before in the same video, the standard panel
     of the Vietnamese broadcasts, the board of AIC 2026, the game's own observer panel), the one reading the most items
-    when it reads well; else the lattice found from item icons on frames; None when nothing reads."""
+    when it reads both teams well; else the lattice found from item icons on frames; else a known one moved to
+    where the board stands. When none reads both teams well, the one reading the most; None when nothing reads."""
     width, height = frames[0][1].shape[1], frames[0][1].shape[0]
     cheap = [("w26", grid.w26(width, height)), ("w26-stats", grid.w26_stats(width, height)),
              ("aic26", grid.aic26(width, height)), ("native", grid.native(width, height))]
     if known:
         cheap.insert(0, ("previous", known))
     scored = []
+
+    def score(how, strips):
+        good, items, weaker = readable(kit, frames, strips)
+        scored.append((good >= 25 and weaker >= WEAKER_TEAM, good >= 25, items, good, how, strips))
+
+    def best():
+        return max(scored, key=lambda s: s[:4])
+
     for how, strips in cheap:
-        good, items = readable(kit, frames, strips)
-        scored.append((items, good, how, strips))
-    best = max(scored, key=lambda s: (s[0], s[1]))
-    if best[1] >= 25:
-        return best[3], best[2]
+        score(how, strips)
+    if best()[0]:
+        return best()[5], best()[4]
 
     boxes = []
     order = frames[len(frames) // 2::2] + frames[len(frames) // 4:len(frames) // 2:2]
@@ -159,10 +173,17 @@ def lattice(kit, frames, known=None):
             break
     strips = grid.complete(grid.strips(boxes))
     if len(strips) == 10:
-        good, items = readable(kit, frames, strips)
-        scored.append((items, good, "icons", strips))
-    best = max(scored, key=lambda s: (s[1] >= 25, s[0], s[1]))
-    return (best[3], best[2]) if best[1] >= 10 else (None, None)
+        score("icons", strips)
+    if best()[0]:
+        return best()[5], best()[4]
+
+    fitted = board_fit.fit(kit.slots, frames, cheap + grid.native_sizes(width, height))
+    if fitted:
+        score(f"fitted {fitted[1]}", fitted[0])
+    if best()[3] >= 10:
+        return best()[5], best()[4]
+    # A board shown only now and then is on few frames of any sample, so the fit itself has to do.
+    return (fitted[0], f"fitted {fitted[1]}") if fitted else (None, None)
 
 
 def cached_keyframes(source, game, seconds):
