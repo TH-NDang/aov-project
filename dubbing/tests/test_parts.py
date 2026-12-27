@@ -11,9 +11,9 @@ import pytest
 import soundfile as sf
 
 from dub import claude, config, fit, listen, models, names, split, translate, vietnamese, voice, voxcpm_files
-from dub.config import DubError
+from dub.config import SAMPLE_RATE, DubError
 from dub.models import Model
-from dub.work import srt
+from dub.work import Work, srt
 
 
 def test_how_a_line_fits():
@@ -23,6 +23,36 @@ def test_how_a_line_fits():
     assert fit.rate(1.5, 2) == 1
     assert fit.rate(2.2, 2) == 1.1
     assert fit.rate(9, 2) == fit.LIMIT
+
+
+@pytest.mark.parametrize(
+    ("lasts", "said", "kept"),
+    [
+        ([2.0], ["long"], 0),
+        ([2.4, 2.2], ["long", "long"], 1),
+        # The same words once more are no use. The first short take is dropped: it was no shorter than the long one.
+        ([3.0, None, 1.9], ["long", "short", "short"], 1),
+        ([2.4, None, None, None], ["long", "long", "short", "short"], 0),
+    ],
+)
+def test_how_often_a_line_is_said(tmp_path, monkeypatch, lasts, said, kept):
+    asked, changes = [], []
+
+    class Voices:
+        def say(self, _engine, ask):
+            asked.append(ask)
+            lasting = lasts[len(asked) - 1]
+            return np.full(int(24_000 * (lasting or 0)), 0.1, np.float32), 24_000
+
+    monkeypatch.setattr(voice, "Voices", Voices)
+    monkeypatch.setattr("dub.media.tidy_take", lambda sound, rate: np.repeat(sound, SAMPLE_RATE // rate))
+    task = {"project": {"speaker": "truc-ly"}, "lang": "en", "engine": "clone", "again": False}
+    dub = {"text": "the longer words", "other": "short words"}
+    Work(lambda _kind, **what: changes.append(what))._say_line(task, tmp_path, "a", dub, 2.0, None)
+    assert [ask.text for ask in asked] == [dub["text"] if one == "long" else dub["other"] for one in said]
+    assert [ask.useless for ask in asked][:2] == [float("inf"), lasts[0] + 0.5][: len(asked)]
+    assert [change["pick"] for change in changes].count(True) == kept + 1
+    assert len(list(tmp_path.iterdir())) == len([lasting for lasting in lasts if lasting])
 
 
 def test_lines_from_speech():

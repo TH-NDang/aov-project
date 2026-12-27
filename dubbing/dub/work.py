@@ -1,6 +1,7 @@
 """The slow work, one job at a time. Runs in a process of its own, so it can be stopped at once and frees its memory."""
 
 import json
+import math
 import shutil
 import sys
 import tempfile
@@ -139,14 +140,22 @@ class Work:
     def _say_line(self, task: dict, takes: Path, line: str, dub: dict, room: float, original: Path | None) -> None:
         already = len(dub.get("takes", []))
         mood = dub.get("mood") or "clear"
-        best: float | None = None
+        shorter = 0 < len(dub.get("other") or "") < len(dub["text"])
+        best = math.inf
         for version, seed in TRIES:
-            text = dub.get(version) or ""
-            if not text or (version == "other" and len(text) >= len(dub["text"])):
+            if version == "other" and not shorter:
                 continue
+            # The same words again come out about a tenth longer or shorter. Where that is not enough, others are said.
+            if version == "text" and shorter and fit.LIMIT < best < math.inf:
+                continue
+            text = dub[version]
             speaker = task["project"]["speaker"]
-            ask = voice.Ask(text, task["lang"], mood, 21 + already + seed, original, speaker)
+            # Half a second is about what the silence around a take comes to.
+            useless = best * room + 0.5
+            ask = voice.Ask(text, task["lang"], mood, 21 + already + seed, original, speaker, useless)
             sound, rate = self.voices.say(task["engine"], ask)
+            if not len(sound):
+                continue
             sound = media.tidy_take(sound, rate)
             take = {
                 "id": uuid.uuid4().hex[:12],
@@ -159,8 +168,8 @@ class Work:
             }
             sf.write(takes / f"{take['id']}.wav", sound, SAMPLE_RATE, subtype="PCM_16")
             pace = take["duration"] / room
-            better = best is None or pace < best
-            best = pace if better else best
+            better = pace < best
+            best = min(best, pace)
             self.emit("change", op="take", lang=task["lang"], line=line, take=take, pick=better)
             # Asked for another take of a line that has one: one is made, whatever its length.
             if pace <= fit.EASY or (task["again"] and already):

@@ -2,6 +2,7 @@
 
 import io
 import json
+import math
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -79,6 +80,8 @@ class Ask:
     """The narrator, for a voice that follows them."""
     speaker: str = SPEAKERS[0]
     """Which of the ready voices, where there are several."""
+    useless: float = math.inf
+    """Seconds that a shorter take already has: a slow voice gives up there and answers with nothing."""
 
 
 class Voices:
@@ -117,9 +120,11 @@ def _say_voxcpm(model, ask: Ask) -> tuple[np.ndarray, int]:
 
     followed = model.follow(media.samples(ask.reference, HEARS)) if ask.reference else None
     text = simplified(ask.text) if ask.language == "zh" else ask.text
+    seconds = len(text) / (4.5 if ask.language == "zh" else 12)
+    # The feeling, told in words, drowns a text of two or three of them. Those take it from the recording alone.
+    told = f"({MOODS[ask.mood]}){text}" if seconds > 2 else text
     # Three times as long as people take for it, and a little for a breath.
-    longest = 2 + len(text) / (1.5 if ask.language == "zh" else 4)
-    return model.say(f"({MOODS[ask.mood]}){text}", longest, ask.seed, followed), RATE
+    return model.say(told, 2 + 3 * seconds, ask.seed, followed, ask.useless), RATE
 
 
 def simplified(text: str) -> str:

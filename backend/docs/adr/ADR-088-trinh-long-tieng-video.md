@@ -33,7 +33,8 @@ Hai điều kiện ràng buộc:
    ngắn hơn. Claude cũng chia lời thành câu, vì ngắt theo chỗ nghỉ hơi thì sai với người nói nhanh. Không có Claude thì lời vẫn được
    ngắt theo chỗ nghỉ và người dùng tự gõ bản dịch.
 8. **Khớp thời gian theo thứ tự:** thử lại, câu ngắn hơn, tăng tốc tối đa 1,12 lần cho giọng tự nhiên. Quá mức đó thì giao diện báo;
-   không bao giờ nhanh hơn 1,25 lần.
+   không bao giờ nhanh hơn 1,25 lần. Bản đầu dài quá mức 1,25 thì chuyển thẳng sang câu ngắn hơn, và một lần đọc đã dài bằng bản tốt
+   nhất thì dừng giữa chừng, vì với giọng giống người nói mỗi lần đọc thử tốn vài chục giây. (Bổ sung 27/12/2026.)
 9. **Giọng giống người nói phải có sự đồng ý.** Ô đồng ý bắt buộc ở giao diện, ở API và ở lệnh. Tệp xuất ra
    ghi trong phần thông tin rằng giọng do AI tạo, và bước xuất nhắc bật nhãn AI.
 10. **Mặc định chỉ máy này mở được.** Mở ra ngoài bắt buộc có mật khẩu. Máy khác có card có thể tạo giọng thay qua `DUB_VOICE_URL`.
@@ -58,7 +59,8 @@ Hai điều kiện ràng buộc:
     lấy từ tệp đó. Ở 8 bit từng phần khớp bản gốc PyTorch (độ trùng hướng trên 0,99 ở mọi vị trí). Hai mô hình ngôn ngữ xuống 4 bit; phần vẽ tiếng
     đi 5 bước bậc hai thay vì 9 bước thường, lệch so với lời giải đúng gần ngang nhau (0,13 và 0,11). Trọng số nằm trong tệp đã sắp sẵn cho bộ xử lý nên bộ
     nhớ riêng khoảng 0,3 GB thay vì 2 GB. Kết quả trên 4 nhân: khoảng 2 giây cho một giây nói thay vì 5, độ giống 0,65–0,82 thay vì 0,6. Đổi lại
-    tiếng không còn dấu AI ẩn mà CrispASR tự thêm. (Bổ sung 27/12/2026.)
+    tiếng không còn dấu AI ẩn mà CrispASR tự thêm. Câu chỉ dài khoảng hai giây trở xuống không kèm lời dặn cảm xúc: lời dặn dài hơn câu nên câu
+    bị đọc sai ("First, armor." sai 6 trên 6 lần, bỏ lời dặn thì đúng 5 trên 6), cảm xúc khi đó lấy từ giọng gốc. (Bổ sung 27/12/2026.)
 
 ## Phương án đã cân nhắc
 

@@ -7,6 +7,7 @@ model thinks of what comes next and a smaller one of how it sounds, and from noi
 fit both. The frames become sound at the end."""
 
 import ctypes
+import math
 import sys
 from functools import cached_property
 from pathlib import Path
@@ -52,6 +53,7 @@ class VoxCPM:
         self._words = np.load(folder / "words.numbers.npy", mmap_mode="r")
         self._hear, self._think = self._open("hear"), self._open("think")
         self._shape, self._draw = self._open("shape"), self._open("draw")
+        self._followed: tuple[np.ndarray, np.ndarray] | None = None
 
     def _open(self, name: str) -> ort.InferenceSession:
         options = ort.SessionOptions()
@@ -71,14 +73,19 @@ class VoxCPM:
         return self._open("speak")
 
     def follow(self, recording: np.ndarray) -> np.ndarray:
-        """The voice of a recording at 16 kHz, in patches."""
+        """The voice of a recording at 16 kHz, in patches. The last one is remembered: a line is often said again."""
         recording = recording[: LONGEST * HEARS]
         whole = np.pad(recording, (0, -len(recording) % HEARD_PATCH)).astype(np.float32)
-        frames = self._listen.run(None, {"sound": whole[None, None]})[0]
-        return frames[0].T.reshape(-1, PATCH, FEATURES)
+        if self._followed is None or not np.array_equal(self._followed[0], whole):
+            frames = self._listen.run(None, {"sound": whole[None, None]})[0]
+            self._followed = whole, frames[0].T.reshape(-1, PATCH, FEATURES)
+        return self._followed[1]
 
-    def say(self, text: str, longest: float, seed: int, followed: np.ndarray | None = None) -> np.ndarray:
-        """`longest` is in seconds: now and then it does not find the end."""
+    def say(
+        self, text: str, longest: float, seed: int, followed: np.ndarray | None = None, useless: float = math.inf
+    ) -> np.ndarray:
+        """`longest` is in seconds: now and then it does not find the end. What gets to `useless` seconds is not made
+        into sound, and nothing comes back."""
         luck = np.random.default_rng(seed)
         asked = [*self.pieces(text), BEGINS]
         count = 0 if followed is None else len(followed)
@@ -97,7 +104,10 @@ class VoxCPM:
         plan, ends, *manner = self._shape.run(None, given | self._remembered(self._shape, [], words))
 
         patches = [np.zeros((PATCH, FEATURES), np.float32)]
-        for at in range(min(round(longest * RATE / FRAME / PATCH), PLACES - len(asked))):
+        patch = PATCH * FRAME / RATE
+        for at in range(min(round(longest / patch), PLACES - len(asked))):
+            if at * patch >= useless:
+                return np.zeros(0, np.float32)
             noise = luck.standard_normal((PATCH, FEATURES), np.float32)
             patches.append(self._drawn(plan, patches[-1], noise))
             if at > 2 and ends[0].argmax() == 1:

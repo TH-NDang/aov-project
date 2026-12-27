@@ -24,7 +24,7 @@ def test_a_video_goes_all_the_way_by_itself(client, dubbed):
             taken = next(take for take in dub["takes"] if take["id"] == dub["take"])
             # Three seconds do not fit in two: the shorter text was said instead.
             assert taken["text"] == f"{lang} short"
-            assert len(dub["takes"]) == 3
+            assert len(dub["takes"]) == 2
             assert dub["text"] == f"{lang} short"
             assert dub["other"].endswith("a long one")
     listed = client.get("/api/projects").json()
