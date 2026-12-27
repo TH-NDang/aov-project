@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { roleVersionChanges, sharedItemName, shopRole } from "../src/lib/shop-roles.ts"
+import { itemRole, roleVersionChanges, sharedItemName, shopRole } from "../src/lib/shop-roles.ts"
 
 test("a place in one role's list names that role as the hero library does", () => {
   assert.equal(shopRole("assassin")?.label, "Sát thủ")
@@ -49,4 +49,15 @@ test("one changed version among unchanged ones sets the versions apart", () => {
   const changes = roleVersionChanges([[], ["NERF"], []])
   assert.equal(changes.apart, true)
   assert.deepEqual([...changes.counts], [["NERF", 1]])
+})
+
+test("an item sold to one role is that role's version, wherever the shop places it", () => {
+  const sold = (...variants: (string | null)[]) => ({
+    content: { shopPositions: variants.map((variant) => ({ variant })) },
+  })
+  assert.equal(itemRole(sold("tank", "tank"))?.role, "TANK")
+  assert.equal(itemRole(sold("tank", "mage")), undefined)
+  assert.equal(itemRole(sold(null, "tank")), undefined)
+  assert.equal(itemRole(sold("earth")), undefined)
+  assert.equal(itemRole(sold()), undefined)
 })
