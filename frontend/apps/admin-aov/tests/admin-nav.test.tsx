@@ -112,7 +112,7 @@ test("a part shows its page's name with its neighbours", async () => {
   assert.equal(read(tabs), "Chờ trả lời")
   assert.deepEqual(
     [...tabs.querySelectorAll("a")].map((entry) => entry.textContent),
-    ["Chờ trả lời", "Bài viết1,200", "Lượt xem", "Chat trực tiếp"],
+    ["Chờ trả lời", "Bài viết1,200", "Chat trực tiếp"],
   )
 })
 

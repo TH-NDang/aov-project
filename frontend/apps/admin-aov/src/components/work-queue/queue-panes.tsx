@@ -33,8 +33,8 @@ interface QueuePanesProps<T> {
   lead?: ReactNode
   /** What is read before the list on a phone, where the page beside it is a step away; it scrolls with the list. */
   front?: ReactNode
-  /** Names an entry for its tick; entries can only be ticked when it is given. */
-  tickLabel?: (row: T) => string
+  /** Names an entry for its tick; an entry without a name cannot be ticked. */
+  tickLabel?: (row: T) => string | undefined
   row: (row: T) => ReactNode
   detail: (row: T) => ReactNode
   /** How many entries are drawn; the rest come as the list scrolls. */
@@ -75,7 +75,7 @@ export function QueuePanes<T>({
       button?.focus({ preventScroll: true })
       button?.closest("li")?.scrollIntoView({ block: "nearest" })
     },
-    tick: tickLabel && current ? () => queue.tick(current) : undefined,
+    tick: current && tickLabel?.(current) ? () => queue.tick(current) : undefined,
     undo: queue.undoLast,
     grid: look === "grid",
   })
@@ -100,7 +100,7 @@ export function QueuePanes<T>({
         <ul ref={list} className="que-list">
           {items.slice(0, shown).map((entry, index) => (
             <li key={keyOf(entry)} className="que-row" data-current={keyOf(entry) === openKey || undefined}>
-              {tickLabel && (
+              {tickLabel?.(entry) && (
                 <label className="que-tick">
                   <Checkbox
                     checked={queue.isTicked(entry)}

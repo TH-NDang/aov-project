@@ -4,6 +4,7 @@ import com.wikiaov.community.community.internal.domain.PostStatus;
 import com.wikiaov.community.community.internal.domain.PostSubject;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -169,22 +170,49 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
             @Nullable String pattern, Pageable pageable);
 
     /**
-     * Posts as Admin staff go through them, newest first: published and hidden ones of published pages and of members,
-     * never a draft. {@code status} keeps one state, {@code untagged} only posts that name no subject and that staff have
-     * not settled as being about nothing in particular.
+     * Posts as Admin staff go through them: published and hidden ones of published pages and of members, never a draft.
+     * {@code status} keeps one state, {@code untagged} only posts that name no subject and that staff have not settled as
+     * being about nothing in particular.
      */
-    @Query("""
-            select p from CommunityPost p left join PageRecord g on g.id = p.pageId
+    String FOR_STAFF = """
+            from CommunityPost p left join PageRecord g on g.id = p.pageId
             where p.status <> DRAFT and (p.pageId is null or g.publishedContent is not null)
               and (:status is null or p.status = :status)
               and (:untagged = false or (p.subjectsSettledAt is null
                 and not exists (select 1 from PostSubjectRecord s where s.postId = p.id)))
               and (:pattern is null or p.body ilike :pattern escape '\\' or p.title ilike :pattern escape '\\'
                 or p.authorName ilike :pattern escape '\\')
-            order by p.createdAt desc, p.id
-            """)
+            """;
+
+    /** A post with its views or likes within a period. */
+    interface RankedPost {
+        CommunityPost getPost();
+
+        long getAmount();
+    }
+
+    /** The posts of {@link #FOR_STAFF}, newest first. */
+    @Query(value = "select p " + FOR_STAFF + " order by p.createdAt desc, p.id", countQuery = "select count(p) "
+            + FOR_STAFF)
     Page<CommunityPost> forStaff(@Nullable PostStatus status, boolean untagged, @Nullable String pattern,
             Pageable pageable);
+
+    /** The same posts by their views since a day, the most first; those without any come last, newest first. */
+    @Query(value = """
+            select p as post, (select coalesce(sum(d.views), 0) from PostViewDay d
+              where d.postId = p.id and d.day >= :from) as amount
+            """ + FOR_STAFF + " order by amount desc, p.createdAt desc, p.id", countQuery = "select count(p) "
+            + FOR_STAFF)
+    Page<RankedPost> forStaffByViews(@Nullable PostStatus status, boolean untagged, @Nullable String pattern,
+            LocalDate from, Pageable pageable);
+
+    /** The same posts by the likes given since a moment and still standing, in the same order. */
+    @Query(value = """
+            select p as post, (select count(l) from PostLike l where l.postId = p.id and l.createdAt >= :from) as amount
+            """ + FOR_STAFF + " order by amount desc, p.createdAt desc, p.id", countQuery = "select count(p) "
+            + FOR_STAFF)
+    Page<RankedPost> forStaffByLikes(@Nullable PostStatus status, boolean untagged, @Nullable String pattern,
+            Instant from, Pageable pageable);
 
     /** Marks when staff settled what a post is about, null for not yet; the post's version stays as it is. */
     @Modifying(flushAutomatically = true)

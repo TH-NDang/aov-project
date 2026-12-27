@@ -96,11 +96,12 @@ beforeEach(() => {
   backend.requests.length = 0
 })
 
-/** One view on the first day of the period, two on the second and so on; counting began long before. */
-const viewReport = (count: number) => {
+/** One view on the first day of the period, two on the second and so on, and a like every day. */
+const postFigures = (count: number) => {
   const day = (index: number) => new Date(Date.UTC(2026, 11, 28 - count + index)).toISOString().slice(0, 10)
-  const days = Array.from({ length: count }, (_, index) => ({ day: day(index), views: index + 1 }))
-  return { views: (count * (count + 1)) / 2, before: 5, since: "2026-01-01", days }
+  const days = Array.from({ length: count }, (_, index) => ({ day: day(index), views: index + 1, likes: 1 }))
+  const views = (count * (count + 1)) / 2
+  return { views, viewsBefore: 5, likes: count, likesBefore: 2, viewsSince: "2026-01-01", days }
 }
 
 const waiting = ({ post, settled }: Row) => post.status === "PUBLISHED" && !post.subjects?.length && !settled
@@ -129,19 +130,21 @@ const community: Handler = ({ service, method, pathname, url, body }) => {
     })
   if (pathname === "/admin/posts") {
     const state = url.searchParams.get("state")
+    const by = url.searchParams.get("by")
+    const days = Number(url.searchParams.get("days"))
+    const shelf = posts.filter((row) =>
+      state === "UNTAGGED" ? waiting(row) : state === "ALL" || row.post.status === "HIDDEN",
+    )
+    const amount = ({ post }: Row) => (by === "LIKES" ? post.likes : (post.views ?? 0)) * days
+    const ranked = by ? [...shelf].sort((one, other) => amount(other) - amount(one)) : shelf
     return page(
-      posts.filter((row) => (state === "UNTAGGED" ? waiting(row) : state === "ALL" || row.post.status === "HIDDEN")),
+      ranked.map((row) => ({ ...row, amount: by ? amount(row) : null })),
       { size: 20 },
     )
   }
-  if (pathname === "/admin/posts/views/posts")
-    return page(
-      posts.map((row, index) => ({ ...row, views: (posts.length - index) * Number(url.searchParams.get("days")) })),
-      { size: 20 },
-    )
-  if (pathname === "/admin/posts/views/writers")
-    return json([{ name: "Lan Anh", page: null, memberId: "m1", posts: 3, views: 42 }])
-  if (/^\/admin\/posts\/(\w+\/)?views$/.test(pathname)) return json(viewReport(Number(url.searchParams.get("days"))))
+  if (pathname === "/admin/posts/writers")
+    return json([{ name: "Lan Anh", page: null, memberId: "m1", posts: 3, amount: 42 }])
+  if (/^\/admin\/posts\/(\w+\/)?figures$/.test(pathname)) return json(postFigures(Number(url.searchParams.get("days"))))
   const change = /^\/admin\/posts\/(\w+)\/(subjects|visibility)$/.exec(pathname)
   if (change) {
     const row = posts.find(({ post }) => post.id === change[1])!
@@ -218,14 +221,13 @@ const menuEntry = async (label: string, entry: string) => {
   )
 }
 
-async function open(part: "inbox" | "posts" | "views" | "chat", address = "") {
+async function open(part: "inbox" | "posts" | "chat", address = "") {
   await signIn()
   const { MemoryRouter } = await import("react-router")
   const { CommunityPage } = await import("../src/features/community/community-page")
   const path = {
     inbox: "/community",
     posts: "/community/posts",
-    views: "/community/views",
     chat: "/community/chat",
   }[part]
   await render(
@@ -335,12 +337,13 @@ test("a post takes the names of its title with one key, and one about nothing le
 test("among all posts a change is saved at once and a hidden post keeps its place", async () => {
   posts = [post("a", "Pha xử lý", { subjects: [`team:${TEAM}`] })]
   await open("posts", "?shelf=ALL")
+  await click(await waitFor(() => row("Pha xử lý")), "the post")
   await click(await waitFor(() => button("Bỏ Box Gaming")), "the ×")
   await waitFor(() => !button("Bỏ Box Gaming"))
   await waitFor(() => sent(/subjects$/).length === 1)
   await click(document.querySelector("[data-queue-skip]"), "hide")
   await waitFor(() => main()?.textContent?.includes("Hiện lại"))
-  assert.ok(names()[0]!.includes("Đã ẩn"))
+  assert.ok(names()[1]!.includes("Đã ẩn"))
 })
 
 test("the posts that read as about something are tagged together", async () => {
@@ -359,6 +362,7 @@ test("a reader who may only look sees posts without ways to change them", async 
   capabilities = ["tournament:read"]
   posts = [post("a", "Pha xử lý", { subjects: [`team:${TEAM}`] })]
   await open("posts", "?shelf=ALL")
+  await click(await waitFor(() => row("Pha xử lý")), "the post")
   await waitFor(() => text(".sbt").includes("Box Gaming"))
   assert.ok(!button("Bỏ Box Gaming"))
   assert.ok(!button("Thêm"))
@@ -410,30 +414,43 @@ test("without the right to publish the chat says so and asks for no room", async
   assert.ok(!backend.requests.some(({ pathname }) => pathname === "/admin/live-chats"))
 })
 
-test("the posts stand by their views, under the views of all day by day", async () => {
-  posts = [post("a", "Pha xử lý", { views: 900 }), post("b", "Cuối tuần vui vẻ", { views: 12 })]
-  await open("views")
-  await waitFor(() => names().length === 3)
-  assert.ok(names()[0]!.startsWith("Tất cả bài28"))
-  assert.ok(names()[1]!.startsWith("1Pha xử lý"))
-  assert.ok(names()[1]!.endsWith("14"))
-  await waitFor(() => text(".vwf-head").includes("28 lượt xem trong 7 ngày"))
-  assert.ok(text(".vwf").includes("7 ngày trước đó5"))
+test("with nothing left to tag the posts open on the views and likes of all of them", async () => {
+  posts = [post("a", "Pha xử lý", { subjects: [`team:${TEAM}`] })]
+  await open("posts")
+  await waitFor(() => names().length === 2)
+  assert.deepEqual(names()[0], "Tổng quan")
+  assert.equal(document.querySelectorAll(".que-list .que-tick").length, 1, "the overview is no post to tick")
+  await waitFor(() => text(".pfg-measures") === "Lượt xem28Lượt thích7")
+  assert.ok(text(".pfg").includes("7 ngày trước đó5"))
   assert.ok(text(".dyb-told").includes("Hôm nay 7 lượt"), "today was the busiest day")
   assert.equal(document.querySelectorAll(".dyb-bar").length, 7)
-  assert.ok(text(".vww").includes("Lan Anh"))
+  await waitFor(() => text(".que-detail").includes("Người đăng được xem nhiều"))
+
+  await click(document.querySelector('.pfg-measure[aria-pressed="false"]'), "the likes")
+  assert.ok(text(".pfg").includes("7 ngày trước đó2"))
+  await waitFor(() => text(".que-detail").includes("Người đăng được thích nhiều"))
+  assert.ok(
+    backend.requests.some(({ url }) => url.pathname.endsWith("/writers") && url.searchParams.get("by") === "LIKES"),
+  )
 })
 
-test("a post opened from its views is hidden there and stays in its place", async () => {
-  posts = [post("a", "Pha xử lý", { views: 900 })]
-  await open("views")
-  await click(await waitFor(() => row("Pha xử lý")), "the post")
-  await waitFor(() => text(".que-detail").includes("Từ trước đến nay900"))
-  await click(button("30 ngày"), "a longer period")
-  await waitFor(() => text(".que-detail .vwf-head").includes("trong 30 ngày"), { message: "the post stays open" })
+test("all posts are ranked by views or likes, and the one that is open shows the same", async () => {
+  posts = [
+    post("a", "Pha xử lý", { views: 900, likes: 3, reactions: { LIKE: 2, LOVE: 1 }, comments: 4 }),
+    post("b", "Cuối tuần vui vẻ", { views: 12, likes: 8 }),
+  ]
+  await open("posts", "?shelf=ALL&days=30")
+  await waitFor(() => names().length === 3)
+  await click(button("Xem nhiều"), "by views")
+  await waitFor(() => names()[1]?.includes("Pha xử lý") && names()[1]!.endsWith("27,000"))
+  await click(button("Thích nhiều"), "by likes")
+  await waitFor(() => names()[1]?.includes("Cuối tuần vui vẻ") && names()[1]!.endsWith("240"))
+  await click(row("Pha xử lý"), "the post")
+  await waitFor(() => text(".que-detail").includes("Từ trước đến nay3👍 2❤️ 1"))
+  assert.equal(text('.pfg-measure[aria-pressed="true"]'), "Lượt thích30")
   await key("x")
-  await waitFor(() => names()[1]?.includes("Đã ẩn"))
-  assert.ok(names()[1]!.endsWith("30"), "its views stay on its line")
+  await waitFor(() => names()[2]?.includes("Đã ẩn"))
+  assert.ok(names()[2]!.endsWith("90"), "its likes stay on its line")
   assert.deepEqual(sent(/visibility$/), [["a/visibility", { hidden: true }]])
 })
 
@@ -447,12 +464,12 @@ test("on a phone the list and the open entry take turns", async () => {
   await waitFor(() => !document.querySelector(".cmp[data-open]"))
 })
 
-test("on a phone the views of all posts are read before the list, not opened from it", async () => {
+test("on a phone the views and likes of all posts are read before the list, not opened from it", async () => {
   answerMediaQueries(dom.window as never, (query) => query.includes("max-width"))
   posts = [post("a", "Pha xử lý", { views: 900 })]
-  await open("views")
+  await open("posts", "?shelf=ALL")
   await waitFor(() => names().length === 1)
-  await waitFor(() => text(".vws-front").includes("28 lượt xem trong 7 ngày"))
+  await waitFor(() => text(".psp-front").includes("Lượt xem28"))
   await click(row("Pha xử lý"), "the post")
   await waitFor(() => text(".que-detail").includes("Từ trước đến nay900"))
   assert.ok(text(".que-back").includes("1/1"))

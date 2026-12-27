@@ -18,7 +18,7 @@ const armory = async (kind: WarehouseKind) => {
   return { Component: () => <ArmoryPage kind={kind} /> }
 }
 
-const community = async (part: "inbox" | "posts" | "views" | "chat") => {
+const community = async (part: "inbox" | "posts" | "chat") => {
   const { CommunityPage } = await import("@/features/community/community-page")
   return { Component: () => <CommunityPage part={part} /> }
 }
@@ -378,7 +378,6 @@ const routes: RouteObject[] = [
           },
           { path: "community", handle: title("Chờ trả lời"), lazy: () => community("inbox") },
           { path: "community/posts", handle: title("Bài viết"), lazy: () => community("posts") },
-          { path: "community/views", handle: title("Lượt xem"), lazy: () => community("views") },
           { path: "community/chat", handle: title("Chat trực tiếp"), lazy: () => community("chat") },
           {
             path: "page-requests",

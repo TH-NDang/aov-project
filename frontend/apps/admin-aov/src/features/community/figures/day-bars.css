@@ -51,6 +51,10 @@
   touch-action: pan-y;
 }
 
+.dyb[data-low] .dyb-plot {
+  height: 8rem;
+}
+
 .dyb-plot:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 4px;
@@ -107,5 +111,9 @@
 @media (max-width: 899.98px) {
   .dyb-plot {
     height: 9rem;
+  }
+
+  .dyb[data-low] .dyb-plot {
+    height: 7rem;
   }
 }

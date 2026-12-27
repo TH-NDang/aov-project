@@ -1,0 +1,51 @@
+.psp-sorts {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.psp-sorts-mark {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+}
+
+.psp-overview {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+}
+
+.psp-amount {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.psp-amount > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.psp-front {
+  display: grid;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1rem 0.5rem;
+}
+
+/* The strip runs to both edges of the screen there. */
+@media (max-width: 899.98px) {
+  .psp-sorts-mark {
+    display: none;
+  }
+}

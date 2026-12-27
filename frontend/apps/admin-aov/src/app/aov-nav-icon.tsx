@@ -29,7 +29,6 @@ export const NAV_ICONS = {
   page: gameIcon("papers"),
   moderation: gameIcon("gavel"),
   posts: gameIcon("scroll-quill"),
-  views: gameIcon("histogram"),
   organizations: gameIcon("castle"),
   circuits: gameIcon("laurels"),
   teams: gameIcon("meeple-group"),

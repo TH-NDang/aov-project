@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CommunityPost, PageCard, PageRole, PostTranslation, Reaction } from "@aov/community-contracts"
+import { reactionLabels } from "@aov/community-contracts/reactions"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,7 +20,7 @@ import { useSignedInAction } from "../../../components/community-signin"
 import { postForm } from "../model/post-form"
 import { postLink } from "../model/post-link"
 import { replacesWords } from "../model/post-translation"
-import { reactionLabels, reactionState, withReaction, type ReactionState } from "../model/reactions"
+import { reactionState, withReaction, type ReactionState } from "../model/reactions"
 import { ReactionLabel, ReactionPicker, ReactionSummary } from "./reaction-picker"
 import { PostImages, PostVideo } from "./post-media"
 import { PostCommentsSheet } from "./post-comments-sheet"

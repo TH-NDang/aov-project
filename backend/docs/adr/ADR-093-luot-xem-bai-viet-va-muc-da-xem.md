@@ -31,11 +31,12 @@ nhớ video đã xem tới đâu (ADR-089, điểm 8), nên đổi máy hay xóa
    thể nhiều người dùng; đăng xuất thì bản của tài khoản rời trình duyệt.
 7. **Giới hạn riêng ở proxy.** Trang tự báo chứ không phải người bấm, nên các lượt này có mức 300 lần mỗi phút một địa chỉ,
    tách khỏi mức 60 của việc viết bài và bình luận.
-8. **Admin xem lượt xem ở Cộng đồng, phần Lượt xem** (chủ dự án yêu cầu ngày 27/12/2026): 7, 30 hoặc 90 ngày gần nhất tính cả
-   hôm nay, theo lịch Việt Nam. Có tổng số và biểu đồ theo ngày của mọi bài hoặc của một bài, các bài xếp theo lượt xem trong
-   kỳ, sáu page hoặc thành viên được xem nhiều nhất. Mở một bài là ẩn hoặc gắn thẻ được ngay. Ngày trước khi trang bắt đầu
-   đếm là "chưa đếm", không phải 0, nên kỳ trước chỉ hiện ra khi đã đếm đủ. Không có nút sửa con số: lượt xem chỉ tăng theo
-   mốc ở điểm 1.
+8. **Admin xem lượt xem và lượt thích ngay trong phần Bài viết** (chủ dự án yêu cầu ngày 27/12/2026): 7, 30 hoặc 90 ngày gần
+   nhất tính cả hôm nay, theo lịch Việt Nam. Danh sách xếp theo mới nhất, xem nhiều hoặc thích nhiều; có tổng số và biểu đồ
+   theo ngày của mọi bài hoặc của một bài, sáu page hoặc thành viên đứng đầu. Ngày trước khi trang bắt đầu đếm lượt xem là
+   "chưa đếm", không phải 0, nên kỳ trước chỉ hiện ra khi đã đếm đủ. Không có nút sửa con số.
+9. **Lượt thích đọc từ các lượt đang có**, không giữ bảng tổng riêng: mỗi tài khoản một lượt mỗi bài, cảm xúc nào cũng là một
+   lượt, tính vào ngày bày tỏ. Bỏ thích thì số của ngày ấy giảm theo; đổi cảm xúc không đổi ngày.
 
 ## Phương án đã cân nhắc
 
@@ -44,6 +45,8 @@ nhớ video đã xem tới đâu (ADR-089, điểm 8), nên đổi máy hay xóa
 - **Chỉ tính khi mở trang riêng của bài.** Nhiều bài ngắn đọc hết ngay trên bảng tin nên sẽ luôn là 0.
 - **Lưu mỗi lượt xem một dòng kèm người xem.** Tính được số người khác nhau, nhưng là dữ liệu riêng tư lớn dần mà chưa ai cần.
   Bảng số lượt theo ngày đủ cho biểu đồ và thứ hạng của Admin.
+- **Một phần Lượt xem riêng cạnh Bài viết.** Đã dựng rồi bỏ: cùng những bài ấy nằm ở hai nơi, và lượt thích không có chỗ
+  đứng.
 - **Đếm hoàn toàn ở trình duyệt.** Ai cũng gửi lại được bao nhiêu lần tùy ý.
 
 ## Đánh đổi
@@ -56,6 +59,7 @@ nhớ video đã xem tới đâu (ADR-089, điểm 8), nên đổi máy hay xóa
 ## Kiểm chứng
 
 - `HistoryApiIntegrationTest`: lượt xem của khách và tài khoản, người viết, bài nháp; thứ tự, lọc, xóa; chỗ xem dở của video.
-- `StaffPostViewsApiIntegrationTest`: lượt xem theo ngày, kỳ trước, thứ hạng bài và người đăng, bài bị ẩn, bài nháp, quyền.
-- Admin: `post-views-model.test.ts`, `community-page.test.tsx`.
+- `StaffPostFiguresApiIntegrationTest`: lượt xem và lượt thích theo ngày, kỳ trước, thứ hạng bài và người đăng, bài bị ẩn,
+  bài nháp, quyền.
+- Admin: `post-figures-model.test.ts`, `community-page.test.tsx`.
 - Stream: `post-reads.test.ts` (mỗi ngày một lượt), `watched-videos.test.ts` (đổi giữa khách và tài khoản).

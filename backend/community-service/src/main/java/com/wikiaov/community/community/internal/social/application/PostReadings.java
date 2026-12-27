@@ -7,6 +7,7 @@ import com.wikiaov.community.community.internal.social.persistence.PostViewCount
 import com.wikiaov.community.community.internal.social.persistence.PostViewCountRepository;
 import com.wikiaov.community.platform.CommunityActor;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.UUID;
@@ -59,6 +60,15 @@ public class PostReadings {
     /** The day a view made now counts for. */
     static LocalDate today() {
         return LocalDate.now(CALENDAR);
+    }
+
+    /** The first of the last {@code days} days, today included. */
+    static LocalDate firstOf(int days) {
+        return today().minusDays(days - 1L);
+    }
+
+    static Instant startOf(LocalDate day) {
+        return day.atStartOfDay(CALENDAR).toInstant();
     }
 
     private PostViews count(UUID postId, String reader, int most) {

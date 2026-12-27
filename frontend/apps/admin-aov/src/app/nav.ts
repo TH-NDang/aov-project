@@ -254,13 +254,7 @@ export const NAV_GROUPS: NavGroup[] = [
             title: "Bài viết",
             icon: "posts",
             to: "/community/posts",
-            description: "Gắn bài Stream với tướng, đội, tuyển thủ, giải; ẩn bài",
-          },
-          {
-            title: "Lượt xem",
-            icon: "views",
-            to: "/community/views",
-            description: "Lượt xem bài viết theo ngày, bài và người đăng được xem nhiều",
+            description: "Gắn bài Stream với tướng, đội, giải; ẩn bài; lượt xem và lượt thích",
           },
           {
             title: "Chat trực tiếp",

@@ -1,6 +1,6 @@
 import type { FeedPost, PageSlice } from "@aov/community-contracts"
+import type { DeskPost, PostFigures, PostMeasure, TopWriter } from "@aov/community-contracts/post-figures"
 import type { PostCounts, PostShelf } from "@aov/community-contracts/post-subjects"
-import type { ViewReport, ViewedPost, ViewedWriter } from "@aov/community-contracts/post-views"
 import { communityRequest } from "@/app/auth/session"
 
 /** Posts a page of the desk holds. */
@@ -16,38 +16,46 @@ const searched = (query: string, rest: Record<string, string> = {}) => {
   return params.toString()
 }
 
+/** What a list of the desk holds: its shelf, what is searched for, and what ranks it within the last days, if anything. */
+export interface PostList {
+  shelf: PostShelf
+  query: string
+  by?: PostMeasure
+  days?: number
+}
+
 /** Every cache key of the post desk; a change to a post refreshes `all`. */
 export const postDeskKeys = {
   all: ["post-desk"] as const,
   lists: ["post-desk", "list"] as const,
-  list: (actorKey: string, shelf: PostShelf, query: string) => ["post-desk", "list", actorKey, shelf, query] as const,
-  /** Among the lists, so a change to a post shows here as well. */
-  viewed: (actorKey: string, days: number) => ["post-desk", "list", actorKey, "viewed", days] as const,
-  writers: (actorKey: string, days: number) => ["post-desk", "writers", actorKey, days] as const,
-  /** The views of one post, or of all without its id. */
-  views: (actorKey: string, days: number, id?: string) => ["post-desk", "views", actorKey, days, id ?? null] as const,
+  /** One list whatever its period is. */
+  ranking: (actorKey: string, { shelf, query, by }: PostList) =>
+    ["post-desk", "list", actorKey, shelf, query, by ?? null] as const,
+  list: (actorKey: string, list: PostList) => [...postDeskKeys.ranking(actorKey, list), list.days ?? null] as const,
+  writers: (actorKey: string, by: PostMeasure, days: number) => ["post-desk", "writers", actorKey, by, days] as const,
+  /** The figures of one post, or of all without its id. */
+  figures: (actorKey: string, days: number, id?: string) =>
+    ["post-desk", "figures", actorKey, days, id ?? null] as const,
   allCounts: ["post-desk", "counts"] as const,
   counts: (actorKey: string, query: string) => ["post-desk", "counts", actorKey, query] as const,
 }
 
 /** Admin's post desk (ADR-058): every post of pages and members, what each is about, and whether it shows. */
 export const postDeskApi = {
-  /** Newest first, never a draft. */
-  list: (shelf: PostShelf, query: string, page: number) =>
-    communityRequest<PageSlice<FeedPost>>(
-      `/admin/posts?${searched(query, { state: shelf, page: String(page), size: String(POST_DESK_SIZE) })}`,
-    ),
+  /** Newest first, or ranked by views or likes within the last days (ADR-093); never a draft. */
+  list: ({ shelf, query, by, days }: PostList, page: number) => {
+    const rank: Record<string, string> = by ? { by, days: String(days) } : {}
+    return communityRequest<PageSlice<DeskPost>>(
+      `/admin/posts?${searched(query, { state: shelf, ...rank, page: String(page), size: String(POST_DESK_SIZE) })}`,
+    )
+  },
   counts: (query: string) => communityRequest<PostCounts>(`/admin/posts/counts?${searched(query)}`),
-  /** The posts read within the last days, the most read first (ADR-093). */
-  viewed: (days: number, page: number) =>
-    communityRequest<PageSlice<ViewedPost>>(
-      `/admin/posts/views/posts?${new URLSearchParams({ days: String(days), page: String(page), size: String(POST_DESK_SIZE) })}`,
-    ),
-  /** The pages and members whose posts were read the most within the last days. */
-  writers: (days: number) => communityRequest<ViewedWriter[]>(`/admin/posts/views/writers?days=${days}`),
-  /** The views of each of the last days, of one post or of all. */
-  views: (days: number, id?: string) =>
-    communityRequest<ViewReport>(`/admin/posts/${id ? `${encodeURIComponent(id)}/` : ""}views?days=${days}`),
+  /** The pages and members whose posts had the most views or likes within the last days. */
+  writers: (by: PostMeasure, days: number) =>
+    communityRequest<TopWriter[]>(`/admin/posts/writers?by=${by}&days=${days}`),
+  /** The views and likes of each of the last days, of one post or of all. */
+  figures: (days: number, id?: string) =>
+    communityRequest<PostFigures>(`/admin/posts/${id ? `${encodeURIComponent(id)}/` : ""}figures?days=${days}`),
   /**
    * Replaces what the post is about, each `kind:id`. An empty list says it is about nothing, so it stops waiting for a
    * subject; with `settled` false it waits again.

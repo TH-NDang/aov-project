@@ -1,15 +1,26 @@
 import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react"
-import type { ViewDay } from "@aov/community-contracts/post-views"
 import { dayMonth } from "@aov/ui/lib/time-zone"
 import { formatNumber } from "@/lib/text"
-import { busiest, chartTop, dayName, namedDays } from "../model/post-views-model"
+import { busiest, chartTop, dayName, namedDays, type DayAmount } from "../model/post-figures-model"
 import "./day-bars.css"
 
 /**
- * The views of each day as a row of bars. The line over them says the day pointed at, tapped or stepped to with the
+ * What each day had as a row of bars. The line over them says the day pointed at, tapped or stepped to with the
  * arrows, and the busiest one otherwise. Today is lighter, because it is not over.
  */
-export function DayBars({ days, since }: { days: readonly ViewDay[]; since: string }) {
+export function DayBars({
+  name,
+  days,
+  began,
+  low,
+}: {
+  /** What is counted. */
+  name: string
+  days: readonly DayAmount[]
+  /** The day counting began, when it lies among them. */
+  began: string | null
+  low: boolean
+}) {
   const [at, setAt] = useState<number | null>(null)
   const last = days.length - 1
   const top = chartTop(days)
@@ -18,7 +29,8 @@ export function DayBars({ days, since }: { days: readonly ViewDay[]; since: stri
   const shown = at !== null && at <= last ? at : null
   const said = shown ?? most
   const told = days[said]
-  const unknown = (day: string) => day < since
+  const unknown = (day: string) => !!began && day < began
+  const what = name.toLowerCase()
 
   const point = (event: PointerEvent<HTMLDivElement>) => {
     const { left, width } = event.currentTarget.getBoundingClientRect()
@@ -32,7 +44,7 @@ export function DayBars({ days, since }: { days: readonly ViewDay[]; since: stri
   }
 
   return (
-    <figure className="dyb">
+    <figure className="dyb" data-low={low || undefined}>
       <figcaption className="dyb-told">
         <span className="type-label">Theo ngày</span>
         {told && (
@@ -40,7 +52,7 @@ export function DayBars({ days, since }: { days: readonly ViewDay[]; since: stri
             {shown === null && "Nhiều nhất: "}
             {said === last ? "Hôm nay" : dayName(told.day)}{" "}
             <strong className="dyb-number">
-              {unknown(told.day) ? "Chưa đếm" : `${formatNumber(told.views)} lượt`}
+              {unknown(told.day) ? "Chưa đếm" : `${formatNumber(told.amount)} lượt`}
             </strong>
           </span>
         )}
@@ -55,21 +67,21 @@ export function DayBars({ days, since }: { days: readonly ViewDay[]; since: stri
           className="dyb-plot"
           role="img"
           tabIndex={0}
-          aria-label="Biểu đồ lượt xem theo ngày, phím trái và phải để đọc từng ngày"
+          aria-label={`Biểu đồ ${what} theo ngày, phím trái và phải để đọc từng ngày`}
           onPointerDown={point}
           onPointerMove={point}
           onPointerLeave={(event) => event.pointerType === "mouse" && setAt(null)}
           onKeyDown={step}
           onBlur={() => setAt(null)}
         >
-          {days.map(({ day, views }, index) => (
+          {days.map(({ day, amount }, index) => (
             <span
               key={day}
               className="dyb-day"
               data-told={index === shown || undefined}
               data-today={index === last || undefined}
             >
-              {views > 0 && <span className="dyb-bar rounded-t-sm" style={{ height: `${(views / top) * 100}%` }} />}
+              {amount > 0 && <span className="dyb-bar rounded-t-sm" style={{ height: `${(amount / top) * 100}%` }} />}
             </span>
           ))}
         </div>
@@ -82,12 +94,12 @@ export function DayBars({ days, since }: { days: readonly ViewDay[]; since: stri
         </div>
       </div>
       <table className="sr-only">
-        <caption>Lượt xem theo ngày</caption>
+        <caption>{name} theo ngày</caption>
         <tbody>
-          {days.map(({ day, views }) => (
+          {days.map(({ day, amount }) => (
             <tr key={day}>
               <th scope="row">{dayName(day)}</th>
-              <td>{unknown(day) ? "Chưa đếm" : formatNumber(views)}</td>
+              <td>{unknown(day) ? "Chưa đếm" : formatNumber(amount)}</td>
             </tr>
           ))}
         </tbody>

@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react"
-import { Clock3, ExternalLink, Eye, EyeOff, FileText, UserRound } from "lucide-react"
+import { Clock3, ExternalLink, Eye, EyeOff, FileText, MessageCircle, ThumbsUp, UserRound } from "lucide-react"
 import type { FeedPost } from "@aov/community-contracts"
 import { Badge } from "@aov/ui/components/badge"
 import { Button } from "@aov/ui/components/button"
@@ -41,7 +41,7 @@ export function PostDetail({
   tagging: boolean
   canWrite: boolean
   canPublish: boolean
-  /** How much the post was read, day by day, in place of the one number. */
+  /** How much the post was read and liked, day by day, in place of the two numbers. */
   figures?: ReactNode
   onSubjects: (subjects: string[]) => void
   onHidden: (hidden: boolean) => void
@@ -80,12 +80,21 @@ export function PostDetail({
                 value: <LocalTime value={post.createdAt} format={WHEN} />,
                 icon: <Clock3 className={ICON} />,
               },
-              !figures &&
-                post.views !== undefined && {
-                  label: "Lượt xem",
-                  value: formatNumber(post.views),
-                  icon: <Eye className={ICON} />,
-                },
+              !figures && {
+                label: "Lượt xem",
+                value: formatNumber(post.views ?? 0),
+                icon: <Eye className={ICON} />,
+              },
+              !figures && {
+                label: "Lượt thích",
+                value: formatNumber(post.likes),
+                icon: <ThumbsUp className={ICON} />,
+              },
+              {
+                label: "Bình luận",
+                value: formatNumber(post.comments),
+                icon: <MessageCircle className={ICON} />,
+              },
             ]}
           />
         </header>

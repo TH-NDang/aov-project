@@ -16,7 +16,7 @@ Menu có mười hai trang (`src/app/nav.ts`). Việc cùng loại nằm chung m
 | Ngôn ngữ         | Dịch, Thuật ngữ                                                                       |
 | Giải đấu         | Không có; Thể thức, Cách tính hạng và Thùng rác mở từ menu ba chấm                    |
 | Đội và tuyển thủ | Đội, Người, Đơn vị                                                                    |
-| Cộng đồng        | Chờ trả lời, Bài viết, Lượt xem, Chat trực tiếp                                       |
+| Cộng đồng        | Chờ trả lời, Bài viết, Chat trực tiếp                                                 |
 | Hệ thống         | Không có                                                                              |
 
 - Mỗi thẻ giữ địa chỉ nó vốn có, nên link và dấu trang cũ mở đúng chỗ. Hai trang đã bỏ thì chuyển hướng: `/link-review`
@@ -172,12 +172,13 @@ dùng chung `ProfilesPage` trong `src/features/community/profiles/`: danh sách 
   Lý do có sẵn khai báo ở `answers.ts`; thêm một lý do là thêm một dòng ở đó.
 - **Góp ý** là chữ mà Wiki ghép lại (`feedback-dialog.tsx` của aov-wiki); `feedback-text.ts` đọc ngược thành mục và từng
   chỗ sửa. Đổi cách Wiki ghép chữ thì đổi cả tệp này.
-- **Bài viết** (`posts/`): mở ở Chưa gắn, tên có trong bài được chọn sẵn. `Enter` gắn, `X` không gắn, `Ctrl Z` hoàn tác; ở
-  Tất cả và Đã ẩn thì thêm hay bỏ một thẻ là lưu ngay.
-- **Lượt xem** (`views/`, ADR-093): bài xếp theo lượt xem trong 7, 30 hoặc 90 ngày (`?days=`). Dòng đầu "Tất cả bài" mở tổng
-  số, biểu đồ theo ngày và người đăng được xem nhiều; trên điện thoại phần này đứng trên danh sách (`front` của
-  `QueuePanes`). Mở một bài là khung của phần Bài viết kèm lượt xem từng ngày của nó, nên ẩn và gắn thẻ ngay tại đó. Ngày
-  trước khi bắt đầu đếm ghi "Chưa đếm", không ghi 0; kỳ trước chỉ hiện khi đã đếm đủ kỳ ấy.
+- **Bài viết** (`posts/`): còn bài chưa gắn thì mở ở Chưa gắn, hết thì mở ở Tất cả. Ở Chưa gắn, tên có trong bài được chọn
+  sẵn: `Enter` gắn, `X` không gắn, `Ctrl Z` hoàn tác. Ở Tất cả và Đã ẩn thì thêm hay bỏ một thẻ là lưu ngay.
+- **Lượt xem và lượt thích** (`figures/`, ADR-093) nằm trong mục Tất cả. Danh sách xếp theo Mới nhất, Xem nhiều hoặc Thích
+  nhiều (`?sort=views|likes`). Dòng đầu "Tổng quan" mở số của mọi bài và người đăng đứng đầu; trên điện thoại phần này đứng
+  trên danh sách (`front` của `QueuePanes`). Mở một bài thấy số của riêng nó. Kỳ 7, 30, 90 ngày (`?days=`) chung cho cả
+  danh sách lẫn biểu đồ. Ngày trước khi bắt đầu đếm lượt xem ghi "Chưa đếm", không ghi 0; kỳ trước chỉ hiện khi đã đếm đủ
+  kỳ ấy.
 - **Chat trực tiếp** (`chat/`): phòng đang mở và phòng có tin trong 12 giờ qua, ẩn tin và khóa chat ngay trên dòng.
 - Địa chỉ cũ `/page-requests`, `/posts`, `/live-chats`, `/media-contact-requests` chuyển về đây.
 

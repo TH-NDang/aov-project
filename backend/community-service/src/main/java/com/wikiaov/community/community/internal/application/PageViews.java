@@ -141,43 +141,49 @@ public final class PageViews {
     ) {
     }
 
-    /** A post as Admin ranks it by its {@code views} within a period; {@code post.views} counts those of all time. */
-    public record ViewedPost(
+    /**
+     * A post on Admin's desk. {@code amount} is what the list is ranked by, its views or likes within the period, and null
+     * in a list that ranks by neither; {@code post} counts those of all time.
+     */
+    public record DeskPost(
             Post post,
             @Nullable PageCard page,
-            long views
+            @Nullable Long amount
     ) {
     }
 
     /**
-     * The views within the last days, today included. {@code before} counts as many days just before them, and
-     * {@code since} is the first day the site counted anything, null while it has not: what lies before it is unknown, not
-     * zero. {@code days} names every day of the period, the oldest first.
+     * The views and likes within the last days, today included, and within as many days just before them.
+     * {@code viewsSince} is the first day the site counted views, null while it has not: what lies before it is unknown,
+     * not zero. {@code days} names every day of the period, the oldest first.
      */
-    public record ViewReport(
+    public record PostFigures(
             long views,
-            long before,
-            @Nullable LocalDate since,
-            List<ViewDay> days
+            long viewsBefore,
+            long likes,
+            long likesBefore,
+            @Nullable LocalDate viewsSince,
+            List<FigureDay> days
     ) {
     }
 
-    public record ViewDay(
+    public record FigureDay(
             LocalDate day,
-            long views
+            long views,
+            long likes
     ) {
     }
 
     /**
-     * Who wrote what was read: a page, or a member with {@code page} null, whose {@code memberId} opens their member page
-     * unless they hide it. {@code posts} counts their posts read within the period.
+     * Whose posts had the most views or likes: a page, or a member with {@code page} null, whose {@code memberId} opens
+     * their member page unless they hide it. {@code posts} counts their posts that had any within the period.
      */
-    public record ViewedWriter(
+    public record TopWriter(
             String name,
             @Nullable PageCard page,
             @Nullable UUID memberId,
             long posts,
-            long views
+            long amount
     ) {
     }
 
