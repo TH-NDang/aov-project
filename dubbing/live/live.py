@@ -40,8 +40,12 @@ PHRASE = 2.5
 SETTLED = 0.5
 EMPTY = 2.0
 """Sound without words kept in front of the next piece."""
-TOLD_AFTER = 2.5
-"""Seconds of speech from which its language can be told."""
+THAI, FOREIGN = 0.7, 0.55
+"""How sure the Thai recogniser is on average of what is Thai, and of what is not. Of short pieces of real voices, most
+with the game behind them, 47 of 60 Thai ones were above 0.72 and 1 of 300 in other languages; no Thai one below 0.6.
+What is in between is asked of Whisper."""
+TURN = 6
+"""Sounds on both sides of a place where one language gives way to another."""
 SAME = 2.0
 """How much likelier the language of the piece before is than a change."""
 BEFORE = 4
@@ -121,11 +125,13 @@ class Hearing:
         self.thai.hear(np.zeros(RATE, np.float32))
         self.tongue.languages(np.zeros(RATE, np.float32))
 
-    def language(self, sound: np.ndarray, last: str | None) -> str | None:
+    def language(self, sound: np.ndarray, sure: float, last: str | None) -> str | None:
+        if sure >= THAI:
+            return "th"
         likely: dict[str, float] = {}
         for language, share in self.tongue.languages(sound).items():
             language = tongue.KIN.get(language, language)
-            if language in tongue.OURS:
+            if language in tongue.OURS and (language != "th" or sure >= FOREIGN):
                 likely[language] = likely.get(language, 0) + share * (SAME if language == last else 1)
         best = max(likely, key=likely.__getitem__)
         return best if likely[best] >= tongue.HEARD else None
@@ -152,9 +158,7 @@ class Broadcast:
         self._before: list[tuple[str, str]] = []
         self._delays: list[float] = []
         self._first_use = len(translate.uses)
-        self._telling = ThreadPoolExecutor(1)
         self._speaking = ThreadPoolExecutor(1)
-        self._ahead = ThreadPoolExecutor(1)
         threading.Thread(target=self._run, daemon=True).start()
 
     def now(self) -> float:
@@ -164,7 +168,7 @@ class Broadcast:
         self._stopped.set()
 
     def _run(self) -> None:
-        length, cut, told = len(self._sound) / RATE, 0.0, None
+        length, cut = len(self._sound) / RATE, 0.0
         pieces: list[Future] = []
         while not self._stopped.is_set():
             here = min(self.now(), length)
@@ -172,20 +176,17 @@ class Broadcast:
             sounds = self._hearing.thai.hear(part) if len(part) >= RATE // 2 else []
             over = here >= length
             if not sounds:
-                cut, told = max(cut, here - EMPTY), None
+                cut = max(cut, here - EMPTY)
             else:
-                first, last = cut + sounds[0].at, cut + sounds[-1].at
-                if told is None and last - first >= TOLD_AFTER:
-                    told = self._tell(first - 0.2, last + 0.2)
                 end = self._end(sounds, cut, here, over)
                 if end is not None:
                     said = [sound for sound in sounds if cut + sound.at < end]
-                    stop = cut + said[-1].at + 0.15
-                    told = told or self._tell(max(cut, first - 0.2), stop)
-                    piece = (first, stop, written(said), self._part(max(cut, first - 0.2), end), told)
-                    if piece[2]:
+                    first, last = cut + said[0].at, cut + said[-1].at + 0.15
+                    if words := written(said):
+                        sure = statistics.fmean(sound.sure for sound in said)
+                        piece = (first, last, words, sure, self._part(max(cut, first - 0.2), last + 0.1))
                         pieces.append(self._speaking.submit(self._say, *piece))
-                    cut, told = end, None
+                    cut = end
             if over and (not sounds or cut >= length):
                 break
             self._stopped.wait(max(0.02, LOOK - (self.now() - here)) if not over else 0.02)
@@ -196,9 +197,6 @@ class Broadcast:
     def _part(self, start: float, end: float) -> np.ndarray:
         return self._sound[int(max(0, start) * RATE) : int(end * RATE)]
 
-    def _tell(self, start: float, end: float) -> Future:
-        return self._telling.submit(self._hearing.language, self._part(start, end), self._last)
-
     @staticmethod
     def _end(sounds: list, cut: float, here: float, over: bool) -> float | None:
         """Where the piece ends, once that is known: in a pause, else between two phrases, else at the longest gap."""
@@ -206,6 +204,8 @@ class Broadcast:
         said = at[-1] - at[0]
         if here - at[-1] >= (PAUSE if said >= SHORTEST else EMPTY):
             return at[-1] + PAUSE / 2 + 0.05
+        if turn := _turn([sound.sure for sound in sounds]):
+            return (at[turn - 1] + at[turn]) / 2
         # The recogniser puts a space where a phrase begins. The last moments are still open to change.
         phrases = [i for i in range(1, len(at)) if sounds[i].text.startswith("▁") and here - at[i] >= SETTLED]
         enough = [i for i in phrases if at[i - 1] - at[0] >= PHRASE]
@@ -216,20 +216,16 @@ class Broadcast:
             return (at[enough[0] - 1] + at[enough[0]]) / 2
         return here if over else None
 
-    def _say(self, start: float, end: float, thai: str, sound: np.ndarray, told: Future) -> None:
+    def _say(self, start: float, end: float, thai: str, sure: float, sound: np.ndarray) -> None:
         to = self.to
         row = {"kind": "piece", "start": round(start, 2), "end": round(end, 2), "spoken": None, "said": "", "text": ""}
         try:
-            guess, early = self._last, None
-            if not told.done() and guess == "th" != to:  # most pieces are in the language of the one before
-                early = self._ahead.submit(self._translate, thai, guess, to, list(self._before))
-            row["spoken"] = self._last = told.result() or guess
-            if row["spoken"] and row["spoken"] != to:
-                row["said"] = thai if row["spoken"] == "th" else self._hearing.slowly(sound, row["spoken"])
+            spoken = row["spoken"] = self._last = self._hearing.language(sound, sure, self._last) or self._last
+            if spoken and spoken != to:
+                row["said"] = thai if spoken == "th" else self._hearing.slowly(sound, spoken)
                 row["heard"] = round(self.now() - end, 2)
                 if row["said"]:
-                    asked = (row["said"], row["spoken"], to, self._before)
-                    row["text"] = early.result() if early and row["spoken"] == guess else self._translate(*asked)
+                    row["text"] = self._translate(row["said"], spoken, to, self._before)
                     self._before.append((row["said"], row["text"] or "-"))
         except Exception as error:  # a broadcast goes on when one piece fails
             row["failed"] = getattr(error, "code", type(error).__name__)
@@ -249,6 +245,15 @@ class Broadcast:
             "calls": len(uses),
             "seconds": round(length, 1),
         }
+
+
+def _turn(sure: list[float]) -> int | None:
+    """Where a speaker of Thai follows one of another language, or the other way round, without a pause between them."""
+    for i in range(TURN, len(sure) - TURN + 1):
+        before, after = statistics.fmean(sure[:i]), statistics.fmean(sure[i : i + 2 * TURN])
+        if min(before, after) < FOREIGN and max(before, after) >= THAI + 0.1:
+            return i
+    return None
 
 
 def create_app(translate: Translator | None = None) -> FastAPI:
@@ -339,14 +344,17 @@ def create_app(translate: Translator | None = None) -> FastAPI:
 
 
 def main() -> None:
+    for stream in (sys.stdout, sys.stderr):  # a Windows console may not know the letters of these languages
+        stream.reconfigure(encoding="utf-8", errors="replace")
     wanted = [*models.parts_of(FOLDER), *models.parts_of(models.TONGUE)]
     if models.missing(wanted):
         print("Đang tải phần nghe, chỉ một lần...")
         models.fetch(wanted, lambda *_: None)
-    if "--check" not in sys.argv:
-        threading.Timer(1.5, webbrowser.open, [f"http://127.0.0.1:{PORT}"]).start()
-    print(f"Mở http://127.0.0.1:{PORT} để xem, bấm Ctrl+C để tắt.")
-    uvicorn.run(create_app(), host="127.0.0.1", port=PORT, log_level="warning")
+    app = create_app()
+    print(f"Mở http://127.0.0.1:{PORT} để xem, bấm Ctrl+C để tắt.", flush=True)
+    if "--quiet" not in sys.argv:
+        threading.Timer(1, webbrowser.open, [f"http://127.0.0.1:{PORT}"]).start()
+    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
 
 
 if __name__ == "__main__":

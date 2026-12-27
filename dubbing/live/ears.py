@@ -37,6 +37,8 @@ class Sound(NamedTuple):
     text: str
     at: float
     """When it was said, in seconds from the start of what was heard."""
+    sure: float
+    """How sure the model is of it. Of Thai it is, of other languages, which it writes down as nonsense, it is not."""
 
 
 class ThaiEars:
@@ -53,10 +55,11 @@ class ThaiEars:
     def hear(self, sound: np.ndarray) -> list[Sound]:
         seen = spectrum(sound)
         encoded, _ = self._encoder.run(None, {"audio_signal": seen, "length": np.array([seen.shape[2]])})
-        best = self._head.run(None, {"encoder_output": encoded})[0][0].argmax(axis=1)
+        likely = self._head.run(None, {"encoder_output": encoded})[0][0]
+        best, sure = likely.argmax(axis=1), np.exp(likely.max(axis=1))
         # The same answer twice in a row is one sound held on to; the number after the last piece means silence.
         new = np.flatnonzero((np.diff(best, prepend=-1) != 0) & (best < len(self._pieces)))
-        return [Sound(self._pieces[best[frame]], float(frame * FRAME)) for frame in new]
+        return [Sound(self._pieces[best[frame]], float(frame * FRAME), float(sure[frame])) for frame in new]
 
 
 def written(sounds: list[Sound]) -> str:
