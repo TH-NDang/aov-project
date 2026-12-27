@@ -1,6 +1,6 @@
 /*
- * The whole build in one look: the buying path on top, the items two to a row, then the enchantments beside the arcana
- * page and the talent. The page's `wiki-build` container gives the width.
+ * The whole build in one look: the hero's own stats on top, the items two to a row with their buying path under them,
+ * the enchantments, then the arcana page beside the talent. The page's `wiki-build` container gives the width.
  */
 .wiki-build-overview {
   display: grid;
@@ -16,7 +16,7 @@
   border-top: 1px solid var(--aov-line);
   padding-top: 14px;
 }
-/* With no item there is no path above the first part, whose rule would double the frame's edge. */
+/* The rule of the first part would double the frame's edge. */
 .wiki-build-overview > .wiki-build-overview-part:first-child {
   border-top: 0;
   padding-top: 0;
@@ -33,19 +33,21 @@
   font: var(--wiki-type-entry);
   color: var(--aov-text);
 }
-.wiki-build-overview-part > header > button {
-  height: 32px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-pill);
-  padding: 0 14px;
-  background: none;
-  color: var(--aov-text-soft);
-  font: var(--wiki-type-meta);
-  cursor: pointer;
+.wiki-build-overview-part[data-part="hero"] h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-.wiki-build-overview-part > header > button:hover {
-  border-color: var(--aov-line-strong);
-  color: var(--aov-text);
+.wiki-build-overview-face {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.wiki-build-overview-part > header > span {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
 }
 .wiki-build-overview-add {
   display: flex;
@@ -89,9 +91,6 @@
   color: var(--aov-text);
   text-align: start;
 }
-button.wiki-build-overview-piece {
-  cursor: pointer;
-}
 .wiki-build-overview-piece > :first-child {
   position: absolute;
   top: 0;
@@ -99,9 +98,6 @@ button.wiki-build-overview-piece {
 }
 .wiki-build-overview-piece > strong {
   font: var(--wiki-type-category);
-}
-button.wiki-build-overview-piece:hover > strong {
-  color: var(--aov-accent);
 }
 .wiki-build-overview-piece small {
   font: var(--wiki-type-meta);
@@ -120,13 +116,7 @@ button.wiki-build-overview-piece:hover > strong {
   font-weight: 600;
   color: var(--aov-text);
 }
-/* The two secondary enchantments after a dashed rule, as on the board. */
-.wiki-build-overview-list[data-side="secondary"] {
-  border-top: 1px dashed var(--aov-line-strong);
-  padding-top: 14px;
-}
-.wiki-build-overview-pair,
-.wiki-build-overview-pair > div {
+.wiki-build-overview-pair {
   display: grid;
   align-content: start;
   gap: 22px 28px;
@@ -136,12 +126,11 @@ button.wiki-build-overview-piece:hover > strong {
 .wiki-build-overview-part[data-part="arcana"] {
   --aov-arcana-card-width: 100%;
 }
+.wiki-build-overview-pair[hidden] {
+  display: none;
+}
 @container wiki-build (min-width: 560px) {
-  .wiki-build-overview-part[data-part="items"] > .wiki-build-overview-list,
   .wiki-build-overview-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .wiki-build-overview[data-full] .wiki-build-overview-part[data-part="items"] > .wiki-build-overview-list {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

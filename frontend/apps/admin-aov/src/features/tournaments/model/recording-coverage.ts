@@ -23,9 +23,9 @@ export const coverageMeasureOf = (value: string | null): CoverageMeasure =>
 /**
  * How far the recording of a tournament's games goes. A share is the whole percentage of a part the games hold of what
  * they are due: every seat counts, so nine players of ten count 90% of a game, and the games only the score of a match
- * tells of count as holding nothing. The server says what each part is due (`due`): where the tournament's broadcasts
- * are gone, a game without a video of its own is not asked for what only a video shows, and the arcana are asked only of
- * a tournament whose broadcasts showed them. A part the tournament's period does not record has no share, and neither
+ * tells of count as holding nothing. The server says what each part is due (`due`): where nobody asks for the video of
+ * a match (see `videoExcused`), a game without a video of its own is only asked for as much of what a video shows as it
+ * holds, and the arcana are asked only of a tournament whose broadcasts showed them. A part the tournament's period does not record has no share, and neither
  * has a part nothing is due of.
  */
 export type Coverage = {

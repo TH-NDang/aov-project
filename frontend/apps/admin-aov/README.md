@@ -92,6 +92,8 @@ Fixture kiểm tra trực quan: `/tests/fixtures/hero-workspace.html` khi Vite d
 - **Tướng.** Danh sách bên trái gom theo đánh giá đã lưu, ở giữa là một form duy nhất (đánh giá, tóm tắt, các dòng, lý do của nhà phát triển), bên phải là thẻ đúng như Wiki sẽ hiện. Một nút lưu hết rồi mở tướng kế tiếp; `Ctrl Enter` làm y vậy cả khi đang gõ, `↑` `↓` chuyển tướng khi không nhập liệu.
 - **Bản đang viết** giữ ở trang (`use-hero-drafts.ts`), nên đổi tướng, đổi thẻ hay đổi patch không mất chữ. Lưu chạy phía sau, lần lượt từng tướng và chỉ gửi phần đã đổi; lưu hỏng thì tướng có chấm đỏ, chữ còn nguyên. Rời trang khi chưa lưu sẽ hỏi lại.
 - **Nhãn của một dòng** tự lấy theo số liệu khi chưa chọn; chọn ngược số liệu thì có nhắc dưới dòng.
+- **So với bản chính** (`patch-compare.tsx`, `tab=compare`) có ở patch đang trên máy chủ thử nghiệm. Đầu bảng đọc danh sách công khai như người xem Wiki nhận được và báo có mục nào của bản chính lấy số thử nghiệm không; `Đọc lại` đọc lần nữa. Dưới đó là từng mục đã ghi với số bản chính cạnh số thử nghiệm.
+- **Ghi lại.** Mục kho đã ghi ở bản thử nghiệm ghi lại được cho tới khi bản ra mắt; form mở sẵn nội dung cũ và lưu sẽ thay nó (ADR-052).
 - **Địa chỉ.** `season`, `patch`, `domain`, `hero` chỉ đúng chỗ đang mở (`hero` có thể là tướng patch chưa có, như link từ trang tướng); `tab=markets` mở bảng thị trường; `open` là tướng đang mở trên điện thoại.
 - Trên điện thoại danh sách và tướng thay nhau chiếm màn hình; nút lùi của máy trở về danh sách.
 
@@ -161,7 +163,7 @@ dùng chung `ProfilesPage` trong `src/features/community/profiles/`: danh sách 
 
 ## Trang Cộng đồng
 
-`/community` (`src/features/community/`) có ba phần, cùng khung danh sách bên trái và mục đang mở bên phải
+`/community` (`src/features/community/`) có bốn phần, cùng khung danh sách bên trái và mục đang mở bên phải
 (`QueuePanes`). Cách xử lý từng loại nằm ở
 [04-QUAN-LY-THI-DAU-VA-PAGE.md](../../../backend/docs/04-QUAN-LY-THI-DAU-VA-PAGE.md), mục "Cộng đồng trong Admin".
 
@@ -170,8 +172,13 @@ dùng chung `ProfilesPage` trong `src/features/community/profiles/`: danh sách 
   Lý do có sẵn khai báo ở `answers.ts`; thêm một lý do là thêm một dòng ở đó.
 - **Góp ý** là chữ mà Wiki ghép lại (`feedback-dialog.tsx` của aov-wiki); `feedback-text.ts` đọc ngược thành mục và từng
   chỗ sửa. Đổi cách Wiki ghép chữ thì đổi cả tệp này.
-- **Bài viết** (`posts/`): mở ở Chưa gắn, tên có trong bài được chọn sẵn. `Enter` gắn, `X` không gắn, `Ctrl Z` hoàn tác; ở
-  Tất cả và Đã ẩn thì thêm hay bỏ một thẻ là lưu ngay.
+- **Bài viết** (`posts/`): còn bài chưa gắn thì mở ở Chưa gắn, hết thì mở ở Tất cả. Ở Chưa gắn, tên có trong bài được chọn
+  sẵn: `Enter` gắn, `X` không gắn, `Ctrl Z` hoàn tác. Ở Tất cả và Đã ẩn thì thêm hay bỏ một thẻ là lưu ngay.
+- **Lượt xem và lượt thích** (`figures/`, ADR-093) nằm trong mục Tất cả. Danh sách xếp theo Mới nhất, Xem nhiều hoặc Thích
+  nhiều (`?sort=views|likes`). Dòng đầu "Tổng quan" mở số của mọi bài và người đăng đứng đầu; trên điện thoại phần này đứng
+  trên danh sách (`front` của `QueuePanes`). Mở một bài thấy số của riêng nó. Kỳ 7, 30, 90 ngày (`?days=`) chung cho cả
+  danh sách lẫn biểu đồ. Ngày trước khi bắt đầu đếm lượt xem ghi "Chưa đếm", không ghi 0; kỳ trước chỉ hiện khi đã đếm đủ
+  kỳ ấy.
 - **Chat trực tiếp** (`chat/`): phòng đang mở và phòng có tin trong 12 giờ qua, ẩn tin và khóa chat ngay trên dòng.
 - Địa chỉ cũ `/page-requests`, `/posts`, `/live-chats`, `/media-contact-requests` chuyển về đây.
 

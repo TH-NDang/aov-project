@@ -11,7 +11,6 @@ import {
   type ProfilePresentation,
 } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,6 +29,8 @@ import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { signOut, useCommunitySession } from "../../../lib/stream-auth"
 import { CommunityFeed } from "../components/community-feed"
+import { AccountHistory } from "../components/account-history"
+import { DayParts } from "../components/day-parts"
 import { FollowedEntities } from "../components/followed-entities"
 import { openSignIn, SignInBenefits } from "../../../components/community-signin"
 import {
@@ -44,7 +45,6 @@ import { ProfileFacts, profileKindEnglish, TimeAgo } from "../../../components/c
 import { ProfileMark } from "../../../components/page-mark"
 import { AuthorMark } from "../components/post-comments"
 import { notificationText } from "../../../lib/notification-text"
-import { inboxDays, type InboxDay } from "../../../lib/account-model"
 import { StreamHead } from "../../../components/stream-head"
 import { AccountCard } from "../components/account-card"
 import owlMark from "../../../assets/stream-owl.svg"
@@ -69,11 +69,12 @@ const claimMarks: Record<PageClaim["status"], StreamIconName> = {
   REJECTED: "close",
 }
 
-type AccountTab = "profile" | "settings" | "follows" | "notifications" | "pages"
+type AccountTab = "profile" | "settings" | "follows" | "history" | "notifications" | "pages"
 const accountTabs: [AccountTab, StreamIconName, readonly [string, string]][] = [
   ["profile", "user", ["Hồ sơ", "Profile"]],
   ["settings", "sliders", ["Cài đặt", "Settings"]],
   ["follows", "heart", ["Đang theo dõi", "Following"]],
+  ["history", "eye", ["Đã xem", "History"]],
   ["notifications", "bell", ["Thông báo", "Notifications"]],
   ["pages", "building", ["Trang & yêu cầu", "Pages & requests"]],
 ]
@@ -166,6 +167,8 @@ export function CommunityAccount() {
                   <FollowedPages />
                   <FollowedEntities />
                 </>
+              ) : tab === "history" ? (
+                <AccountHistory />
               ) : tab === "notifications" ? (
                 <NotificationInbox />
               ) : tab === "pages" ? (
@@ -263,11 +266,6 @@ const noteMarks: Record<NotificationKind, [StreamIconName, "accent" | "live" | "
   PAGE_OWNERSHIP_RECEIVED: ["building", "good"],
   PAGE_MEMBERSHIP_REVOKED: ["ban", "warn"],
 }
-const dayNames: Record<InboxDay, readonly [string, string]> = {
-  today: ["Hôm nay", "Today"],
-  yesterday: ["Hôm qua", "Yesterday"],
-  earlier: ["Trước đó", "Earlier"],
-}
 
 /** The inbox, by day: unread lines stand out and can be marked read where they are. */
 function NotificationInbox() {
@@ -276,7 +274,6 @@ function NotificationInbox() {
   const notifications = inbox.data?.pages.flatMap((page) => page.items) ?? []
   const unread = useUnreadCount()
   const read = useReadNotifications()
-  const timeZone = useUserTimeZone()
   const count = unread.data?.unread ?? 0
   return (
     <section className="cp-section" aria-labelledby="account-notifications">
@@ -308,9 +305,8 @@ function NotificationInbox() {
           </p>
         </div>
       )}
-      {inboxDays(notifications, Date.now(), timeZone).map(({ day, items }) => (
-        <section key={`${day}-${items[0]!.id}`} className="ac-inbox-day" aria-label={text(...dayNames[day])}>
-          <h3>{text(...dayNames[day])}</h3>
+      <DayParts items={notifications} at={(item) => item.createdAt}>
+        {(items) => (
           <ul className="ac-inbox">
             {items.map((item) => {
               const [icon, tone] = (item.kind && noteMarks[item.kind]) || ["bell", "accent"]
@@ -343,8 +339,8 @@ function NotificationInbox() {
               )
             })}
           </ul>
-        </section>
-      ))}
+        )}
+      </DayParts>
       <InfiniteScroll
         query={inbox}
         label={text("Đang tải thêm thông báo", "Loading more notifications")}

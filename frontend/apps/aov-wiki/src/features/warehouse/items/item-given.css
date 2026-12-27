@@ -1,0 +1,32 @@
+/* What an item gives, along the foot of its card (item-given.tsx): three stats to a line, two on a narrow card. */
+.wiki-item-given {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+@container warehouse (min-width: 580px) {
+  .wiki-item-given {
+    grid-template-columns: repeat(3, minmax(max-content, 1fr));
+    column-gap: 8px;
+  }
+}
+.wiki-item-given > span {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.wiki-item-given svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+/* While stats are filtered on, they are what the reader compares: the rest of the line steps back. */
+.wiki-item-given[data-picking] > span {
+  color: var(--aov-muted);
+}
+.wiki-item-given > span[data-picked] {
+  color: var(--aov-text);
+}
+.wiki-item-given > span[data-picked] > svg {
+  color: inherit;
+}

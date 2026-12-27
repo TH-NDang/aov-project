@@ -49,7 +49,8 @@ export function ShortsRow({
   )
 }
 
-function ShortTile({ video, about }: { video: FeedVideo; about?: string }) {
+/** A Short: its tall still and its title. It opens the list that swipes, from it on. */
+export function ShortTile({ video, about }: { video: FeedVideo; about?: string }) {
   const { text, languageTag } = useStreamLocale()
   // A Short has a tall still of its own, which some uploads lack.
   const [still, setStill] = useState<"tall" | "hq">("tall")

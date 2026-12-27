@@ -36,7 +36,8 @@ public final class ChannelViews {
 
     /**
      * An upload. {@code durationSeconds}, {@code viewCount} and {@code broadcast} come from the Data API and are absent
-     * without it; {@code shortForm} is known only from the feed.
+     * without it, as does {@code streamed}, which marks a broadcast, on now or ended; {@code shortForm} is known only
+     * from the feed.
      */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record Video(
@@ -46,8 +47,13 @@ public final class ChannelViews {
             @Nullable Integer durationSeconds,
             @Nullable Long viewCount,
             @Nullable Broadcast broadcast,
-            boolean shortForm
+            boolean shortForm,
+            boolean streamed
     ) {
+        public Video(String id, String title, Instant publishedAt, @Nullable Integer durationSeconds,
+                @Nullable Long viewCount, @Nullable Broadcast broadcast, boolean shortForm) {
+            this(id, title, publishedAt, durationSeconds, viewCount, broadcast, shortForm, broadcast != null);
+        }
     }
 
     /**

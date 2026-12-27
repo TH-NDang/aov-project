@@ -1482,6 +1482,80 @@ class TournamentApiIntegrationTest {
     }
 
     @Test
+    void recordingAsksAGameOfALostBroadcastOnlyForAsMuchAsItHolds() throws Exception {
+        var fixture = fixture(new Tournament("part-" + UUID.randomUUID(), "Lost tournament", "VN", 2022, null, null,
+                null, null, null, null, null, null, null, null, null, List.of(), List.of(), List.of(), null,
+                List.of(), List.of(), null, null, true));
+        createWithoutPlayers(fixture, 1);
+        var row = "$[?(@.tournamentId == '%s')]".formatted(fixture.tournamentId());
+
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".players").value(0.8))
+                .andExpect(jsonPath(row + ".due.players").value(0.8));
+    }
+
+    @Test
+    void recordingDoesNotAskAMatchWithoutAVideoOfATournamentBefore2023ForWhatOnlyAVideoShows() throws Exception {
+        var older = fixture(new Tournament("y22-" + UUID.randomUUID(), "Older tournament", "VN", 2022, null, null,
+                null, null));
+        var newer = fixture(new Tournament("y23-" + UUID.randomUUID(), "Newer tournament", "VN", 2023, null, null,
+                null, null));
+        createWithoutPlayers(older, 5);
+        createWithoutPlayers(newer, 5);
+        var row = "$[?(@.tournamentId == '%s')]";
+
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
+                .andExpect(jsonPath(row.formatted(older.tournamentId()) + ".due.players").value(0.0))
+                .andExpect(jsonPath(row.formatted(older.tournamentId()) + ".due.result").value(1.0))
+                .andExpect(jsonPath(row.formatted(newer.tournamentId()) + ".due.players").value(1.0));
+    }
+
+    @Test
+    void recordingAsksAMatchBefore2023WithAVideoForWhatTheVideoShows() throws Exception {
+        var fixture = fixture(new Tournament("vod-" + UUID.randomUUID(), "Older tournament", "VN", 2022, null, null,
+                null, null));
+        createWithoutPlayers(fixture, 5);
+        changeSeries(fixture, "https://www.youtube.com/watch?v=LMwyudO4a94", false);
+        var row = "$[?(@.tournamentId == '%s')]".formatted(fixture.tournamentId());
+
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".due.players").value(1.0));
+    }
+
+    @Test
+    void recordingDoesNotAskAMatchMarkedAsHavingNoVideoLeftForWhatOnlyAVideoShows() throws Exception {
+        var fixture = fixture();
+        createWithoutPlayers(fixture, 5);
+        changeSeries(fixture, "https://liquipedia.net/honorofkings/Event", true);
+        var row = "$[?(@.tournamentId == '%s')]".formatted(fixture.tournamentId());
+
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".due.players").value(0.0))
+                .andExpect(jsonPath(row + ".due.picks").value(1.0));
+    }
+
+    /** A game of the fixture's match whose sides each lack the player of the first `count` seats. */
+    private void createWithoutPlayers(Fixture fixture, int count) throws Exception {
+        var base = fixture.game();
+        var sides = base.sides().stream().map(side -> new GameSide(side.side(), side.teamId(), side.bans(),
+                withoutPlayers(side.participants(), count))).toList();
+        create("games", new Game(base.seriesId(), base.number(), base.region(), base.locale(), null, null, null, null,
+                null, null, null, base.note(), sides, false));
+    }
+
+    /** The fixture's match with this link, marked as having no video left or not. */
+    private void changeSeries(Fixture fixture, String sourceUrl, boolean videoLost) throws Exception {
+        var path = ADMIN + "/series/" + fixture.seriesId();
+        var stored = json.readTree(mvc.perform(authorized(get(path))).andReturn().getResponse().getContentAsString());
+        var content = json.treeToValue(stored.path("content"), Series.class);
+
+        write(put(path), Map.of("version", stored.path("version").asInt(), "content",
+                new Series(content.code(), content.tournamentId(), content.name(), content.stage(), content.teamAId(),
+                        content.teamBId(), content.bestOf(), content.scheduledAt(), sourceUrl, content.note(),
+                        content.result(), false, null, null, null, null, videoLost)));
+    }
+
+    @Test
     void recordingAsksForTheArcanaOnlyOnceAGameHoldsArcanaABroadcastShowed() throws Exception {
         var hidden = fixture();
         var shown = fixture();

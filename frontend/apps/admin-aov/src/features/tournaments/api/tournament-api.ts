@@ -141,9 +141,9 @@ export const tournamentKeys = {
       scope?.patchVariantId ?? "",
       !!scope?.includeUnscoped,
     ] as const,
-  /** Every tournament that is not a part of another, in the order of the hub. */
-  mainEvents: (actorKey: string) => [...all, "main-events", actorKey] as const,
-  /** The parts of one main event, or of every event with "every". */
+  /** Every tournament, the parts of others included, in the order of the hub. */
+  hub: (actorKey: string) => [...all, "hub", actorKey] as const,
+  /** The parts of one main event. */
   parts: (actorKey: string, mainEventId: string) => [...all, "parts", actorKey, mainEventId] as const,
   /** The parts of the tournament open in the registry editor, to tell whether it may become a part itself. */
   ownParts: (tournamentId: string | undefined) => [...all, "parts", tournamentId] as const,
@@ -267,8 +267,8 @@ export function createTournamentApi(request: Request = communityRequest) {
     tierRules: (signal?: AbortSignal) => request<TierRule[]>("/admin/tournament-tiers/rules", { signal }),
     tournamentRecording: (signal?: AbortSignal) =>
       request<TournamentRecording[]>("/admin/tournaments/recording", { signal }),
-    /** The parts of one main event, or every part when none is named, each event's parts in playing order. */
-    tournamentParts: (mainEventId?: string, signal?: AbortSignal) =>
+    /** The parts of one main event in playing order. */
+    tournamentParts: (mainEventId: string, signal?: AbortSignal) =>
       request<TournamentPart[]>(withQuery("/admin/tournaments/parts", { parentId: mainEventId }), { signal }),
     /** The first page of the tournaments a team was entered in. */
     tournamentsOfTeam: (teamId: string, signal?: AbortSignal) =>

@@ -1,0 +1,83 @@
+/*
+ * One item of the shop as a tile. A name takes two lines whether it fills them or not, so the marks and the prices of a
+ * row stand on one line.
+ */
+.wiki-build-ware {
+  --wiki-warehouse-art-size: 52px;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  border: 1px solid transparent;
+  border-radius: var(--aov-radius-control);
+  padding: 8px 4px;
+  background: var(--aov-surface);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-build-ware:hover {
+  border-color: var(--aov-line-strong);
+}
+.wiki-build-ware[data-in] {
+  border-color: color-mix(in srgb, var(--wiki-edge) 60%, transparent);
+}
+.wiki-build-ware-count {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  border-radius: 999px;
+  padding: 1px 6px;
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+  font: 600 0.75rem/1.2 var(--wiki-font-reading);
+}
+.wiki-build-ware-name {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: 2lh;
+  font: var(--wiki-type-meta);
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.wiki-build-ware-stats {
+  display: flex;
+  min-height: 1lh;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+/* The amount of the stat filtered on is what the reader compares, so it stands out from the marks. */
+.wiki-build-ware-stats[data-one] {
+  font-weight: 600;
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-build-ware-stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.wiki-build-ware-foot {
+  display: flex;
+  gap: 8px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-build-ware-price {
+  color: var(--aov-wiki-gold);
+}
+@media (max-width: 899.98px) {
+  .wiki-build-ware {
+    --wiki-warehouse-art-size: 46px;
+  }
+  .wiki-build-ware-stats {
+    gap: 1px;
+  }
+}

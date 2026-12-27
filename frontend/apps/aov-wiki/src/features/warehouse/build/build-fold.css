@@ -1,0 +1,35 @@
+/* The name of a list whose lines open: the whole of it is one press that opens or closes them all. */
+.wiki-build-fold-head {
+  display: flex;
+  width: 100%;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.wiki-build-fold-head > svg {
+  flex: none;
+  /* In the middle over the smaller arrows of the lines. */
+  margin-inline-end: -1px;
+  color: var(--aov-muted);
+  transition: rotate 160ms;
+}
+.wiki-build-fold-head[aria-expanded="true"] > svg {
+  rotate: 180deg;
+}
+.wiki-build-fold-head:hover,
+.wiki-build-fold-head:hover > svg {
+  color: var(--aov-text);
+}
+@media (max-width: 899.98px) {
+  .wiki-build-fold-head {
+    min-height: 40px;
+  }
+}

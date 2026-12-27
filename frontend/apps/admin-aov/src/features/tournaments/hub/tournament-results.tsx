@@ -169,10 +169,13 @@ function Wants({ event, onStatus }: { event: HubEvent; onStatus?: () => void }) 
   )
 }
 
-/** The parts of a main event the row has room for, each a link; the rest wait inside the event. */
+/** The parts of a main event the row has room for, each a link with its own share; the rest wait inside the event. */
 function Parts({ event: { entry, parts }, search }: { event: HubEvent; search: string }) {
   if (!parts.length) return null
-  const { shown, hidden } = partsOnLine(parts, search)
+  const { shown, hidden } = partsOnLine(
+    parts.map((part) => ({ ...part.entry.content, id: part.entry.id, share: part.coverage?.whole })),
+    search,
+  )
   return (
     <span className="tre-parts type-meta">
       <Layers aria-label="Các phần" role="img" />
@@ -180,6 +183,7 @@ function Parts({ event: { entry, parts }, search }: { event: HubEvent; search: s
         <Link key={part.id} to={tournamentPath(part.id)} title={part.name}>
           <PartPhaseDot phase={phase} />
           {partLabel(part.name, entry.content.name)}
+          {part.share != null && <span className="tre-part-share">{part.share}%</span>}
         </Link>
       ))}
       {hidden > 0 && <Link to={tournamentPath(entry.id)}>và {hidden} phần khác</Link>}

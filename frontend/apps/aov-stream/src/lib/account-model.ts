@@ -1,17 +1,17 @@
 import { calendarDaysBetween, type TimeValue } from "@aov/ui/lib/time-zone"
 
-/** Which part of the inbox a notification falls in, by the reader's own calendar. */
-export type InboxDay = "today" | "yesterday" | "earlier"
+/** Which part of a list by time an item falls in, by the reader's own calendar. */
+export type DayPart = "today" | "yesterday" | "earlier"
 
 /**
- * The inbox cut into today, yesterday and earlier as the reader's time zone counts days. The order of the lines is
- * kept, so a day that comes back later in the list starts a part of its own instead of pulling lines forward.
+ * A list cut into today, yesterday and earlier as the reader's time zone counts days, by the time `at` gives. The
+ * order of the items is kept, so a day that comes back later in the list starts a part of its own instead of pulling lines forward.
  */
-export function inboxDays<T extends { createdAt: string }>(items: readonly T[], now: TimeValue, timeZone: string) {
-  const parts: { day: InboxDay; items: T[] }[] = []
+export function cutByDay<T>(items: readonly T[], at: (item: T) => string, now: TimeValue, timeZone: string) {
+  const parts: { day: DayPart; items: T[] }[] = []
   for (const item of items) {
-    const days = calendarDaysBetween(item.createdAt, now, timeZone)
-    const day: InboxDay = days <= 0 ? "today" : days === 1 ? "yesterday" : "earlier"
+    const days = calendarDaysBetween(at(item), now, timeZone)
+    const day: DayPart = days <= 0 ? "today" : days === 1 ? "yesterday" : "earlier"
     const last = parts.at(-1)
     if (last?.day === day) last.items.push(item)
     else parts.push({ day, items: [item] })

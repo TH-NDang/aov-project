@@ -8,7 +8,6 @@ import type {
   GameContent,
   SeriesContent,
   TournamentContent,
-  TournamentPart,
   TournamentRecording,
   TournamentStats,
 } from "@aov/community-contracts"
@@ -23,7 +22,6 @@ export type HubState = {
   rows: DocumentView<TournamentContent>[]
   plans: PlanIndexEntry[]
   recorded: TournamentRecording[]
-  parts: TournamentPart[]
   /** Matches with a score, of all the matches of a tournament. */
   played: TournamentStats[]
   circuitPages: CommunityProfile[]
@@ -54,7 +52,6 @@ export async function tournamentHub() {
       rows: ["A", "B", "C", "D"].map((letter) => tournamentRow(letter.toLowerCase(), `Cup ${letter}`)),
       plans: [{ id: "c", entrants: 8, matches: 4, publishedAt: "2026-11-01T00:00:00Z" }],
       recorded: [],
-      parts: [],
       played: [],
       circuitPages: [],
       series: [],
@@ -66,7 +63,6 @@ export async function tournamentHub() {
       me: async () => ({ capabilities: state.capabilities }),
       list: async (kind: string) =>
         kind === "tournaments" ? state.rows : kind === "series" ? state.series : kind === "games" ? state.games : [],
-      tournamentParts: async () => state.parts,
       tournamentStats: async () => state.played,
       tournamentRecording: async () => state.recorded,
       save: async (_kind: string, entry: DocumentView<TournamentContent>, content: TournamentContent) => {

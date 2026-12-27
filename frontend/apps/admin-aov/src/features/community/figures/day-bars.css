@@ -1,0 +1,119 @@
+.dyb {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.dyb-told {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.dyb-number {
+  margin-left: 0.25rem;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.dyb-chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.375rem 0.625rem;
+}
+
+/* The numbers stand on the lines they belong to. */
+.dyb-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-block: -0.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  line-height: 1rem;
+}
+
+.dyb-plot,
+.dyb-names {
+  display: grid;
+  grid-template-columns: repeat(var(--dyb-days), minmax(0, 1fr));
+}
+
+.dyb-plot {
+  height: 11rem;
+  border-bottom: 1px solid var(--aov-line-strong);
+  background:
+    linear-gradient(var(--border), var(--border)) top / 100% 1px no-repeat,
+    linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat;
+  touch-action: pan-y;
+}
+
+.dyb[data-low] .dyb-plot {
+  height: 8rem;
+}
+
+.dyb-plot:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+/* The whole height answers to the pointer, not only the bar. */
+.dyb-day {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+}
+
+.dyb-bar {
+  width: calc(100% - clamp(1px, 20%, 0.75rem));
+  max-width: 1.5rem;
+  min-height: 2px;
+  background: var(--aov-chart);
+}
+
+.dyb-day[data-today] > .dyb-bar {
+  background: color-mix(in srgb, var(--aov-chart) 55%, var(--background));
+}
+
+.dyb-day[data-told] {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+.dyb-day[data-told] > .dyb-bar {
+  background: var(--aov-accent-strong);
+}
+
+.dyb-names {
+  grid-column: 2;
+  min-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dyb-names > span {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Wider than its day where the days are many, and never past the edge of the chart. */
+.dyb-name {
+  flex: none;
+}
+
+.dyb-names > [data-edge] {
+  justify-content: flex-end;
+}
+
+@media (max-width: 899.98px) {
+  .dyb-plot {
+    height: 9rem;
+  }
+
+  .dyb[data-low] .dyb-plot {
+    height: 7rem;
+  }
+}

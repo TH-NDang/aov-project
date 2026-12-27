@@ -34,6 +34,8 @@ export interface ApiRequest {
   signal?: AbortSignal
   /** How long to wait for the answer, for the few calls that take longer than most. */
   timeoutMs?: number
+  /** Lets the request finish after the page is left. */
+  keepalive?: boolean
   /**
    * How the browser's cache answers a public read. A match being played asks with `no-cache`: the service is asked
    * again every time and answers 304 while nothing changed, where its minute of caching would show a save late.
@@ -54,7 +56,7 @@ export interface ApiClient {
 export function createApiRequest({ root, token, describe, fetcher }: ApiClient) {
   return async function request<T>(
     path: string,
-    { method, body, signal, timeoutMs, cache }: ApiRequest = {},
+    { method, body, signal, timeoutMs, cache, keepalive }: ApiRequest = {},
   ): Promise<T> {
     const timeout = AbortSignal.timeout(timeoutMs ?? TIMEOUT_MS)
     const bearer = await token(path)
@@ -65,6 +67,7 @@ export function createApiRequest({ root, token, describe, fetcher }: ApiClient) 
       method: method ?? (body === undefined ? "GET" : "POST"),
       headers,
       credentials: "omit",
+      ...(keepalive ? { keepalive } : {}),
       // A reader's own data is never served from the browser cache.
       ...(bearer ? { cache: "no-store" as const } : cache ? { cache } : {}),
       body: body === undefined ? undefined : JSON.stringify(body),

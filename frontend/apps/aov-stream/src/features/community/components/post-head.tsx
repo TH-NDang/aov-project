@@ -13,6 +13,7 @@ import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { useFollowedIds, useFollowPage } from "../../../lib/community-queries"
 import { useSignedInAction } from "../../../components/community-signin"
+import { compactCount } from "../model/channel-model"
 import { AuthorMark } from "./post-comments"
 import "./post-head.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
@@ -22,7 +23,7 @@ import { Tip } from "../../../components/stream-tip"
 /**
  * The top of a post: the writer's mark, then their name with its marks after it (the verified tick, a player's team
  * logo, and last the flag of their region), and the time under the name. What the writer is (player, member…) is not
- * spelled out. A member's post is their own, on no page: their mark and name open their member page unless they hide
+ * spelled out. `views` are how often the post was read, said after the time once there are any. A member's post is their own, on no page: their mark and name open their member page unless they hide
  * it. `page` is missing while the list still reads it, and for a member's post. `following` is null for signed-out
  * readers, whose "Follow" asks them to sign in first; a page's own list (`onPage`) has the follow button in the page's
  * head, so its posts have none. `menu` holds the post's other actions, at the end of the line. On a phone's post page
@@ -36,6 +37,7 @@ export function PostHead({
   following,
   menu,
   detail = false,
+  views,
 }: {
   post: CommunityPost
   page?: PageCard | null
@@ -43,6 +45,7 @@ export function PostHead({
   following: Set<string> | null
   menu?: ReactNode
   detail?: boolean
+  views: number
 }) {
   const { text, languageTag } = useStreamLocale()
   const follow = useFollowPage()
@@ -118,6 +121,12 @@ export function PostHead({
           className="ps-head-meta"
           facts={[
             { key: "when", value: <TimeAgo value={post.createdAt} /> },
+            views > 0 && {
+              key: "views",
+              icon: <StreamIcon name="eye" size={13} />,
+              label: text("Lượt xem", "Views"),
+              value: compactCount(views, languageTag),
+            },
             post.pinned && {
               key: "pinned",
               icon: <StreamIcon name="pin" size={13} />,

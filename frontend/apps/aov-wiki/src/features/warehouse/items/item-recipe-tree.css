@@ -1,0 +1,87 @@
+/*
+ * A recipe as a tree (item-recipe-tree.tsx): the item on top, a line down to a bar over its parts, the same again under
+ * a part made of others. Each part takes room for the parts at its foot, so no two lines cross.
+ */
+.wiki-recipe-tree {
+  --wiki-warehouse-art-size: 40px;
+  --recipe-line: color-mix(in srgb, var(--aov-text) 34%, var(--aov-line));
+  --recipe-drop: 12px;
+  display: grid;
+  justify-items: center;
+}
+.wiki-recipe-tree ul {
+  position: relative;
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  margin: 0;
+  padding: var(--recipe-drop) 0 0;
+  list-style: none;
+}
+/* The line down from what the parts make. */
+.wiki-recipe-tree ul::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: var(--recipe-drop);
+  border-left: 1px solid var(--recipe-line);
+}
+.wiki-recipe-tree li {
+  position: relative;
+  min-width: 0;
+  flex: var(--leaves) 1 0;
+  padding-top: var(--recipe-drop);
+}
+/* The line down to the part, and its half of the bar on either side towards the parts beside it. */
+.wiki-recipe-tree li::before,
+.wiki-recipe-tree li::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: var(--recipe-drop);
+}
+.wiki-recipe-tree li::before {
+  right: 50%;
+  border-top: 1px solid var(--recipe-line);
+}
+.wiki-recipe-tree li::after {
+  left: 50%;
+  border-top: 1px solid var(--recipe-line);
+  border-left: 1px solid var(--recipe-line);
+}
+.wiki-recipe-tree li:first-child::before,
+.wiki-recipe-tree li:last-child::after {
+  border-top-color: transparent;
+}
+.wiki-recipe-part {
+  --wiki-warehouse-art-size: 44px;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  justify-items: center;
+  border-radius: var(--aov-radius-control);
+  padding: 0 2px 6px;
+  color: var(--aov-text);
+  font: var(--wiki-type-meta);
+  text-align: center;
+  text-wrap: balance;
+}
+.wiki-recipe-tree ul ul .wiki-recipe-part {
+  --wiki-warehouse-art-size: 36px;
+}
+.wiki-recipe-part > span:not(.wiki-warehouse-art) {
+  margin-top: 4px;
+}
+.wiki-recipe-part > small {
+  color: var(--aov-wiki-gold);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) {
+  button.wiki-recipe-part:hover > span:not(.wiki-warehouse-art) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

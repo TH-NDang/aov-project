@@ -73,6 +73,7 @@ function drawScene(context: Context, scene: SectionScene, image: Picture) {
     case "slices":
       return drawSlices(context, scene.portraits.map(image))
     case "board":
+      drawLoose(context, scene.loose, image)
       return drawBoard(context, scene.items.map(image))
     case "mark":
       return drawMark(context, scene.mark)
@@ -435,6 +436,39 @@ function face(context: Context, picture: Image | null, x: number, y: number, siz
   context.fillStyle = NIGHT
   context.fill()
   circle(context, picture, x, y, size)
+}
+
+/**
+ * The other pieces of a build around the board: the talent and the enchantments over its right end, an arcana of each
+ * color between them, clear of the words.
+ */
+function drawLoose(
+  context: Context,
+  { enchantments, spell, arcana }: Extract<SectionScene, { kind: "board" }>["loose"],
+  image: Picture,
+) {
+  const pieces: [url: string | undefined, x: number, y: number, size: number][] = [
+    [arcana[0], 912, 116, 84],
+    [enchantments[0], 1010, 176, 108],
+    [arcana[1], 1098, 104, 92],
+    [spell, 1076, 286, 116],
+    [arcana[2], 1056, 416, 92],
+    [enchantments[1], 1092, 516, 92],
+  ]
+  for (const [url, x, y, size] of pieces) {
+    const picture = url && image(url)
+    if (!picture) continue
+    if (arcana.includes(url)) context.drawImage(picture, x - size / 2, y - size / 2, size, size)
+    else {
+      lifted(context, () => {
+        context.fillStyle = PANEL
+        context.beginPath()
+        context.arc(x, y, size / 2, 0, Math.PI * 2)
+        context.fill()
+      })
+      circle(context, picture, x - size / 2, y - size / 2, size)
+    }
+  }
 }
 
 /** A build being put together: the item slots, the first ones filled, the next item dropping into its frame. */

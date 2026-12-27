@@ -13,6 +13,7 @@ import { useWholeScreen } from "../../../components/use-whole-screen"
 import { watch } from "../../../components/watch-session"
 import { feedVideoQuery, feedVideosQuery } from "../../../lib/feed-queries"
 import { hasPageBefore } from "../../../lib/page-history"
+import { noteWatched } from "../../../lib/watched-account"
 import { postsAboutPath } from "../../../lib/posts-about"
 import { VideoBy } from "../components/video-by"
 import { VideoSubjects } from "../components/video-entry"
@@ -22,6 +23,9 @@ import { shortsFrom } from "../model/feed-order"
 import { feedVideoTitle } from "../model/feed-video"
 import "../components/community.css"
 import "./shorts-page.css"
+
+/** Milliseconds in view after which a Short counts as watched, as they pass one after another. */
+const WATCHED = 5000
 
 /**
  * Shorts a screen each, from the one the address names on: swipe, scroll or press ↑ and ↓. They are the feed's newest,
@@ -61,6 +65,16 @@ export function ShortsPage() {
   const ready = opened.data && !list.isPending
   const shorts = ready ? shortsFrom(opened.data, list.data?.pages.map((page) => page.items) ?? []) : []
   const current = shorts.find((short) => short.id === id)
+  useEffect(() => {
+    if (!current) return
+    const watched = window.setTimeout(() => {
+      if (document.visibilityState === "visible")
+        noteWatched(current, { second: null, played: WATCHED / 1000, now: Date.now(), ended: true })
+    }, WATCHED)
+    return () => window.clearTimeout(watched)
+    // The list is made anew at each read; the Short in view is still the same one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.id])
   return (
     <StreamShell ownTop>
       {opened.isLoadingError ? (

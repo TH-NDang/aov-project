@@ -1,0 +1,162 @@
+/* The groups of the shop and its search on one line, the stats to filter on under them. */
+.wiki-build-shop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+.wiki-build-shop-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wiki-build-shop-groups > button {
+  height: 34px;
+  border: 1px solid var(--aov-line);
+  border-radius: 999px;
+  padding: 0 12px;
+  background: none;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-category);
+  cursor: pointer;
+}
+.wiki-build-shop-groups > button:hover {
+  border-color: var(--aov-line-strong);
+  color: var(--aov-text);
+}
+.wiki-build-shop-groups > button[aria-pressed="true"],
+.wiki-build-shop-stats > button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  background: var(--aov-accent-soft);
+  color: var(--aov-text);
+}
+.wiki-build-shop-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 112px;
+  min-width: 0;
+  max-width: 240px;
+  border: 1px solid var(--aov-line);
+  border-radius: 999px;
+  padding: 0 12px;
+  background: var(--aov-sunken);
+  color: var(--aov-muted);
+}
+.wiki-build-shop-search:focus-within {
+  border-color: var(--wiki-edge-bright);
+}
+.wiki-build-shop-search > svg {
+  flex: none;
+}
+.wiki-build-shop-search > input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--aov-text);
+  font: var(--wiki-type-body);
+  outline: none;
+}
+.wiki-build-shop-search > button {
+  display: grid;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  margin-inline-end: -6px;
+  padding: 0;
+  background: none;
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-build-shop-stats {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 4px;
+  min-height: 34px;
+}
+.wiki-build-shop-stats > button {
+  display: grid;
+  width: 38px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0;
+  background: none;
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-build-shop-stats > button:hover {
+  background: var(--aov-surface);
+  color: var(--aov-text);
+}
+
+/*
+ * Phones: the bar pins under the item slots, so another group or stat is a press away however far down the shop. The
+ * groups slide sideways, and the search opens over them from a round button at the end of their row.
+ */
+@media (max-width: 899.98px) {
+  .wiki-build-shop-bar {
+    position: sticky;
+    z-index: 2;
+    top: calc(var(--wiki-sticky-top) + var(--wiki-build-slots-height, 98px));
+    flex-wrap: nowrap;
+    /* To the edges of the editor's frame, whose padding is 12px on phones. */
+    margin: 0 -12px;
+    padding: 8px 12px;
+    background: var(--aov-wiki-night);
+  }
+  .wiki-build-shop-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+  }
+  .wiki-build-shop-bar[data-searching] {
+    grid-template-columns: 0 minmax(0, 1fr);
+    column-gap: 0;
+  }
+  .wiki-build-shop-groups {
+    flex-wrap: nowrap;
+    min-width: 0;
+    margin-inline-start: -12px;
+    overflow-x: auto;
+    padding-inline-start: 12px;
+    scrollbar-width: none;
+  }
+  .wiki-build-shop-bar[data-searching] > .wiki-build-shop-groups {
+    visibility: hidden;
+  }
+  .wiki-build-shop-groups > button {
+    flex-shrink: 0;
+    padding: 0 14px;
+  }
+  .wiki-build-shop-search {
+    max-width: none;
+    padding: 0 9px;
+  }
+  .wiki-build-shop-search > input::placeholder {
+    color: transparent;
+  }
+  .wiki-build-shop-bar[data-searching] > .wiki-build-shop-search {
+    padding: 0 12px;
+  }
+  .wiki-build-shop-bar[data-searching] > .wiki-build-shop-search > input::placeholder {
+    color: var(--aov-muted);
+  }
+  .wiki-build-shop-stats {
+    grid-column: 1 / -1;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .wiki-build-shop-stats > button {
+    flex: 0 1 38px;
+    min-width: 0;
+  }
+}

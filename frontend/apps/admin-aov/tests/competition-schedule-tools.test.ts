@@ -11,8 +11,11 @@ import type {
 import {
   filterCounts,
   inferredLinks,
+  lineWithLink,
+  lineWithLost,
   linkedMatches,
   matchFilterOf,
+  matchPasses,
   numberedRounds,
   pastedLinks,
   pastedScores,
@@ -250,7 +253,7 @@ test("pasted scores and links fill the rows they stand in", () => {
 })
 
 test("a quick result keeps the score rules of its BO and cannot clear a score", () => {
-  const before = { scoreA: "", scoreB: "", video: "" }
+  const before = { scoreA: "", scoreB: "", video: "", lost: false }
 
   assert.equal(quickResultProblem(5, { ...before, scoreA: "3", scoreB: "2" }, before, "https://example.org"), null)
   assert.match(quickResultProblem(5, { ...before, scoreA: "2", scoreB: "2" }, before, "https://example.org")!, /BO5/)
@@ -298,4 +301,32 @@ test("series outside the schedule become planned matches of the stage they name"
 
   assert.deepEqual([planned!.stageCode, planned!.seriesId, planned!.a.teamId], ["PLAYOFF", "s1", "a"])
   assert.equal(plannedFromSeries(plan, [series({ teamBId: "stranger" })]), null)
+})
+
+test("a match marked as having no video left is not among those that lack one", () => {
+  assert.equal(matchPasses(facts({ series: series() }), "NO_VIDEO"), true)
+  assert.equal(matchPasses(facts({ series: series({ videoLost: true }) }), "NO_VIDEO"), false)
+})
+
+test("a match whose games all have videos of their own lacks none", () => {
+  const own = game("BLUE")
+  own.content.sourceUrl = "https://www.youtube.com/watch?v=LMwyudO4a94"
+
+  assert.equal(matchPasses(facts({ series: series(), games: [own] }), "NO_VIDEO"), false)
+  assert.equal(matchPasses(facts({ series: series(), games: [own, game("RED")] }), "NO_VIDEO"), true)
+})
+
+test("marking a quick line takes the link of a video away and keeps the page of a source", () => {
+  const line = { scoreA: "", scoreB: "", video: "https://www.youtube.com/watch?v=LMwyudO4a94", lost: false }
+  const page = "https://liquipedia.net/honorofkings/Event"
+
+  assert.deepEqual(lineWithLost(line, true), { ...line, video: "", lost: true })
+  assert.equal(lineWithLost({ ...line, video: page }, true).video, page)
+})
+
+test("a video typed into a marked quick line takes the mark back", () => {
+  const line = { scoreA: "", scoreB: "", video: "", lost: true }
+
+  assert.equal(lineWithLink(line, "https://www.youtube.com/watch?v=LMwyudO4a94").lost, false)
+  assert.equal(lineWithLink(line, "https://liquipedia.net/honorofkings/Event").lost, true)
 })

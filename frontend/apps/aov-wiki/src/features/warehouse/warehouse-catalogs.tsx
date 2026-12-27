@@ -1,6 +1,6 @@
 import { ArcanaCatalog } from "./warehouse-arcana"
 import { ItemBoard } from "./item-board"
-import type { ItemCatalogView, WarehouseItem } from "./use-item-catalog"
+import type { ItemCatalogView } from "./use-item-catalog"
 import { EnchantmentCatalog } from "./warehouse-enchantments"
 import { SpellCatalog } from "./warehouse-spells"
 import type { PublishedWarehouseRecord, WarehouseEntry, WarehouseGroup, WarehouseKind } from "../../lib/warehouse-types"
@@ -14,7 +14,8 @@ interface CatalogProps {
   params: URLSearchParams
   selectedId: string | null
   onSelect: (entry: WarehouseEntry, button?: HTMLElement) => void
-  onClear: () => void
+  /** Puts the open entry away; left out where one always stands open beside the catalog. */
+  onClear?: () => void
   onGroupChange: (group: string) => void
   /** Changes values kept in the address, such as the arcana filters. */
   onFilters: (changes: Record<string, string | null>) => void
@@ -43,7 +44,7 @@ export function WarehouseCatalog(props: CatalogProps) {
     )
   return (
     <ItemBoard
-      items={entries.filter((entry): entry is WarehouseItem => entry.kind === "items")}
+      entries={entries}
       groups={groups}
       view={props.itemView}
       selectedId={selectedId}

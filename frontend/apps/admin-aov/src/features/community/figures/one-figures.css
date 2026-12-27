@@ -1,0 +1,10 @@
+.onf-likes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+
+.onf-face {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}

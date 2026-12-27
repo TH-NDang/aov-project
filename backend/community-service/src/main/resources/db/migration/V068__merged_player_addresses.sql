@@ -1,0 +1,62 @@
+-- The profile a merged profile was folded into (spec 04, merging players), so the address readers kept of the merged one
+-- opens the profile that stays. A profile merged again later points at the last one, never at another merged profile.
+ALTER TABLE tournament.player ADD COLUMN merged_into uuid REFERENCES tournament.player(id) ON DELETE SET NULL;
+CREATE INDEX player_merged_into ON tournament.player(merged_into) WHERE merged_into IS NOT NULL;
+
+-- The profiles merged on 24 and 26 December 2026, before the column existed.
+UPDATE tournament.player AS merged SET merged_into = kept.id
+  FROM (VALUES
+  ('75dc8d4f-9b03-40f9-a3c2-1a401caceb5d'::uuid, 'f6e2f4b7-73db-4297-9f81-cf85e1c5d935'::uuid),
+  ('6f514b9f-fee1-4680-a09e-63e9895e370f'::uuid, 'af0ac81c-f9b9-44fb-8bfc-cef8d02230c9'::uuid),
+  ('c5a1dba1-6960-41e0-a16d-e72746ff681c'::uuid, '12d4d346-4a93-4dc4-bf65-4210c477e692'::uuid),
+  ('85fe3b5f-4fdd-42d7-9eba-6e7c171a567b'::uuid, '12d4d346-4a93-4dc4-bf65-4210c477e692'::uuid),
+  ('8700fbf2-ec15-4ffa-ab1d-3ca78b5efbe5'::uuid, 'd9df56ba-f574-47a3-9a71-a23740e9c57e'::uuid),
+  ('0fece753-7946-48f7-a480-56760e03122d'::uuid, '79fbc424-76be-45e1-bd18-77e9a73c251b'::uuid),
+  ('699283c1-ebaa-4765-a89d-c08e7dbea36e'::uuid, 'b7e0eae3-6081-4527-a9c9-f504ad425a34'::uuid),
+  ('b9255273-01d9-4a47-bb8f-708932279e6f'::uuid, 'db64c6a0-aa7a-4e54-80ca-94c1fe9a9a6d'::uuid),
+  ('8c4b49c2-d609-400a-9d88-f8bfd76251cf'::uuid, '78966708-c652-4a06-a193-ffe6b44f6614'::uuid),
+  ('01256623-a811-4a40-a6e5-f59e99f52dda'::uuid, '78391de7-af49-498c-a865-f862f0e948d1'::uuid),
+  ('80fec9d6-edee-4fec-9366-87ec37882c3c'::uuid, '3a221fc2-9237-4f3f-b415-90dbe96a2675'::uuid),
+  ('aa01a25f-a7f4-4a7b-b6d7-f4209857ea26'::uuid, 'b3d17da0-af07-4c64-8f2c-89e7d4963722'::uuid),
+  ('32fc281b-94ed-4eda-a8ff-43f55109f2f9'::uuid, 'dc88c34c-09be-4ef6-9db6-cb03da415122'::uuid),
+  ('d3bbf5a5-5c78-4ead-94f9-0879f831ca71'::uuid, 'dc88c34c-09be-4ef6-9db6-cb03da415122'::uuid),
+  ('c2c45e61-4b83-42aa-9086-7b0058159e0e'::uuid, 'bfb726c4-d09b-4fa1-ba32-3179e96302d7'::uuid),
+  ('42c384df-90c9-48f8-ac50-46926b771073'::uuid, '99ee989f-7a92-4097-8ce0-f418d74feb24'::uuid),
+  ('d68a90f4-20dc-466d-8223-95c77d29686c'::uuid, '239f9869-6055-4317-ac68-a2773e63d8d7'::uuid),
+  ('456e9d1b-8950-4c29-8d44-d2b786bacd9f'::uuid, '239f9869-6055-4317-ac68-a2773e63d8d7'::uuid),
+  ('ff6ea950-7d28-4116-a379-ce38dc72110e'::uuid, '0cb28432-d6be-45fb-86ea-e0c2c2a6baff'::uuid),
+  ('3b42e686-6bc4-4683-ac76-be383375de4f'::uuid, '9464e4fb-8194-4f6e-b1bb-f9d55d00d900'::uuid),
+  ('ebfb5b86-a15e-471c-b879-48da5bf91508'::uuid, '933fc1c4-8335-4b51-9fc3-16538fe9ae90'::uuid),
+  ('2f8a12a3-76b9-433d-93cf-7ec291e10b28'::uuid, 'c886ec90-8066-49e1-b2e4-adfe18a08ef9'::uuid),
+  ('25f0be1e-09d8-4050-aad0-2b6bf347b243'::uuid, '708d2b00-e1f9-4f21-a76c-9eda775896d2'::uuid),
+  ('f9cb2d2d-73a0-4a5a-a8ca-e18cf4e77861'::uuid, '708d2b00-e1f9-4f21-a76c-9eda775896d2'::uuid),
+  ('f4f6f9ca-b764-4d5e-9f32-18aec013970a'::uuid, '2131fc95-c818-45b3-9357-69cb078b65bf'::uuid),
+  ('a202cf34-9a80-4aae-91ac-54b19745fbbb'::uuid, '412f5ef7-7b5f-4b2a-b197-a157bda07f0b'::uuid),
+  ('95c99abf-4f52-4c67-bbb9-3762510ee14d'::uuid, '2a8034e4-4dee-42b7-8d93-7a3071a7f9ba'::uuid),
+  ('4e2df6e5-c166-4130-9751-58abe4925a11'::uuid, '2a8034e4-4dee-42b7-8d93-7a3071a7f9ba'::uuid),
+  ('8483fc18-540a-4c6b-8615-7e174207e8bb'::uuid, 'ff0e2e3d-4c2b-4101-b49b-d248d3963462'::uuid),
+  ('67c4d1b2-4637-4596-a738-35ae27d01511'::uuid, '3f3c1a40-5632-4954-af37-cdbcfea69d70'::uuid),
+  ('716e93bf-44bf-4ce4-b412-99d5fdf4bd71'::uuid, '4d28f0ff-5ebe-44f2-babf-1903c8d3b779'::uuid),
+  ('cad2cbba-272f-4a10-b03b-c596920142cf'::uuid, '34337cc7-d434-41c5-a6d9-81c707e22bca'::uuid),
+  ('06bb0f20-1234-4869-a714-27ae48c2448b'::uuid, 'b9bfae9f-8b9d-48a7-b201-9959972cff04'::uuid),
+  ('d43ecfe1-5ff3-4a65-ade0-c09f133af0d2'::uuid, 'b382f52c-0de7-497b-ab1b-605198370229'::uuid),
+  ('8df756d2-79f3-4b36-ae76-b82d1d372b39'::uuid, 'ddb09b4e-a4ac-44f0-8e66-cce393082d9c'::uuid),
+  ('9b470b57-3570-477f-83a0-b01184327752'::uuid, 'ed900dc4-8991-4680-bf51-7aad2e2af4fe'::uuid),
+  ('e460a3ce-e534-498e-835f-d4348c758371'::uuid, 'c7939612-8f0e-44e1-9874-99e67db8211a'::uuid),
+  ('d27e63c9-fe98-4dc5-b2c3-f4f4a11b5586'::uuid, 'a3fc882f-b183-4b8c-9f46-dfd497b45dd8'::uuid),
+  ('82a7238f-8674-4a27-ab3c-01db7f202d44'::uuid, 'e089ab1d-dc0a-45f0-916a-0661596e78ee'::uuid),
+  ('9f03778f-e88b-4e42-bc41-2e3194e2ab0b'::uuid, '56c27933-8830-42ba-9806-db22df322988'::uuid),
+  ('7b857932-97a2-47c6-a71a-2f701729de16'::uuid, 'c466d7b0-1160-48e4-a59b-47af6fa89de2'::uuid),
+  ('ebdc1cbb-743b-4a26-84b7-e91dcdd4ae22'::uuid, 'fa4f35f2-852f-433d-8259-2cace63549b1'::uuid),
+  ('10ef7813-8d24-458c-90c0-a4b21826104c'::uuid, '680c2547-e24c-457a-bc01-8f5b814eff46'::uuid),
+  ('befa4a8f-738a-41a8-b39b-1ff627a377a3'::uuid, 'c516eee1-e62a-4d3f-8216-59ed00a52181'::uuid),
+  ('e36b5b79-61a3-4edf-88eb-feef6042f06e'::uuid, '3f68471a-4987-4d04-8ee0-137d99a088da'::uuid),
+  ('720ed5d2-0436-48ed-be79-2db58f380fc0'::uuid, '014d6634-23fb-44df-a94b-f6b32e8465d4'::uuid),
+  ('90e503c0-2ead-4138-89a1-01008d1efd8e'::uuid, '014d6634-23fb-44df-a94b-f6b32e8465d4'::uuid),
+  ('a4b4470e-785f-4653-8e76-0e977f5bec3c'::uuid, '014d6634-23fb-44df-a94b-f6b32e8465d4'::uuid),
+  ('291f4c0b-ab3c-454a-aea6-ffb83fdae71b'::uuid, 'f6b092e2-5405-4afa-b565-479f4cbceb2f'::uuid),
+  ('b54e285c-d476-4127-ae0a-8bce75e34404'::uuid, '9b48b200-4fbb-4d8f-8907-59b92edaf377'::uuid),
+  ('33f03062-8cac-40e0-b04d-bfb16ba06aab'::uuid, '0ab2b8aa-2e18-46d5-8679-271c2e2d37f8'::uuid),
+  ('f7e15551-505c-4a2f-bc30-e92d4e0e953d'::uuid, '6791b9d4-dc63-428b-b1b4-c1da834babf4'::uuid)) AS pair(source, target)
+  JOIN tournament.player AS kept ON kept.id = pair.target
+ WHERE merged.id = pair.source AND merged.deleted_at IS NOT NULL;

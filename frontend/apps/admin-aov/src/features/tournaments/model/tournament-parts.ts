@@ -1,4 +1,4 @@
-import type { TournamentContent, TournamentPart } from "@aov/community-contracts"
+import type { DocumentView, TournamentContent, TournamentPart } from "@aov/community-contracts"
 import { calendarDaysBetween, currentTimeZone } from "@aov/ui/lib/time-zone"
 import { nameKey } from "@/features/esports/model/name-key"
 
@@ -78,10 +78,26 @@ export function partPhase(
   return "ongoing"
 }
 
-/** Every main event's parts, in the order the server lists them (by start date). */
-export function partsByMainEvent(parts: readonly TournamentPart[]) {
-  const grouped = new Map<string, TournamentPart[]>()
-  for (const part of parts) grouped.set(part.parentId, [...(grouped.get(part.parentId) ?? []), part])
+/** The label of a part where only a word or two fits: of "South Asia Qualifiers - Myanmar" the last piece. */
+export const shortPartLabel = (partName: string, mainName: string | undefined) =>
+  partLabel(partName, mainName)
+    .split(/\s[-–—]\s/)
+    .at(-1)!
+    .trim()
+
+type Entry = DocumentView<TournamentContent>
+
+/** The parts among the tournaments by their main event, each event's in playing order; those without a day come last. */
+export function partsByMainEvent(entries: readonly Entry[]) {
+  const day = ({ content }: Entry) => content.startsOn || "9999"
+  const parts = entries
+    .filter((entry) => entry.content.parentTournamentId)
+    .sort((a, b) => day(a).localeCompare(day(b)) || a.content.name.localeCompare(b.content.name))
+  const grouped = new Map<string, Entry[]>()
+  for (const part of parts) {
+    const mainEventId = part.content.parentTournamentId!
+    grouped.set(mainEventId, [...(grouped.get(mainEventId) ?? []), part])
+  }
   return grouped
 }
 
@@ -91,7 +107,12 @@ const PHASE_ORDER: Record<PartPhase, number> = { ongoing: 0, upcoming: 1, finish
  * The parts a list line has room for: the ones a search names come first, then what is in progress or about to start,
  * then the rest in playing order. `hidden` counts the parts left out.
  */
-export function partsOnLine(parts: readonly TournamentPart[], search = "", limit = 4, now = new Date()) {
+export function partsOnLine<Part extends Pick<TournamentPart, "name" | "startsOn" | "endsOn" | "status">>(
+  parts: readonly Part[],
+  search = "",
+  limit = 4,
+  now = new Date(),
+) {
   const wanted = nameKey(search)
   const ranked = parts
     .map((part, index) => ({

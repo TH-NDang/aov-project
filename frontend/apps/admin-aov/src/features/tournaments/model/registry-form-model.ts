@@ -112,7 +112,7 @@ export function keptTournamentFields(fields: TournamentContent, stored: Tourname
 
 /**
  * A match saved from its editor: the form's fields, with what the form does not show kept from the stored record (the
- * title its plan gave it, its MVP and the people of its own broadcast).
+ * title its plan gave it, its MVP, the people of its own broadcast, its other videos and whether its video is gone).
  */
 export function keptSeriesFields(fields: SeriesContent, stored: SeriesContent): SeriesContent {
   return {
@@ -120,6 +120,8 @@ export function keptSeriesFields(fields: SeriesContent, stored: SeriesContent): 
     title: stored.title,
     mvpPlayerId: stored.mvpPlayerId,
     broadcast: stored.broadcast,
+    otherVideos: stored.otherVideos,
+    videoLost: stored.videoLost,
   }
 }
 

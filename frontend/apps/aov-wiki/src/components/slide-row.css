@@ -3,6 +3,9 @@
  * arrow. The row keeps its own look; the frame only adds the fades and the arrows.
  */
 .wiki-slide-row {
+  /* The fade reaches past the arrow that stands on it. */
+  --slide-fade-from: 8px;
+  --slide-fade-to: 56px;
   position: relative;
   min-width: 0;
 }
@@ -14,18 +17,18 @@
   display: none;
 }
 .wiki-slide-row[data-start] > .wiki-slide-row-track {
-  mask-image: linear-gradient(to right, transparent 8px, #000 56px);
+  mask-image: linear-gradient(to right, transparent var(--slide-fade-from), #000 var(--slide-fade-to));
 }
 .wiki-slide-row[data-end] > .wiki-slide-row-track {
-  mask-image: linear-gradient(to left, transparent 8px, #000 56px);
+  mask-image: linear-gradient(to left, transparent var(--slide-fade-from), #000 var(--slide-fade-to));
 }
 .wiki-slide-row[data-start][data-end] > .wiki-slide-row-track {
   mask-image: linear-gradient(
     to right,
-    transparent 8px,
-    #000 56px,
-    #000 calc(100% - 56px),
-    transparent calc(100% - 8px)
+    transparent var(--slide-fade-from),
+    #000 var(--slide-fade-to),
+    #000 calc(100% - var(--slide-fade-to)),
+    transparent calc(100% - var(--slide-fade-from))
   );
 }
 
@@ -60,5 +63,10 @@
 @media (hover: none), (pointer: coarse) {
   .wiki-slide-row-arrow {
     display: none;
+  }
+  /* No arrow to make room for: just enough of a fade to tell that the row goes on. */
+  .wiki-slide-row {
+    --slide-fade-from: 0px;
+    --slide-fade-to: 20px;
   }
 }

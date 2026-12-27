@@ -1,6 +1,6 @@
 /*
- * The loadout board: the six item slots large on the first line, the other parts on the line under it. The open part
- * gets a gold name and a gold rule under it, the Wiki's mark for what is chosen.
+ * The loadout board: what is about the whole build (build-lead.css, build-picks.css), the six item slots large on their
+ * line, the other parts on the line under it. The open part gets a gold name and a gold rule under it, the Wiki's mark for what is chosen.
  */
 .wiki-build-board {
   overflow: hidden;
@@ -9,11 +9,13 @@
   background: var(--aov-wiki-bar);
 }
 .wiki-build-board-items {
+  position: relative;
   display: grid;
   gap: 10px;
+  border-top: 1px solid var(--aov-wiki-line);
   padding: 12px 16px 16px;
 }
-/* The items' name, what they cost, and the way to read the whole build. */
+/* The items' name and what they cost. */
 .wiki-build-board-head {
   display: flex;
   align-items: center;
@@ -22,6 +24,12 @@
 .wiki-build-board-head > .wiki-build-part-name {
   margin-inline-end: auto;
 }
+/* The whole part opens the items, as the parts under it do; the slots stand over it. */
+.wiki-build-board-head > .wiki-build-part-name::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
 .wiki-build-gold {
   display: inline-flex;
   align-items: center;
@@ -29,32 +37,6 @@
   font: var(--wiki-type-entry);
   color: var(--aov-accent);
   font-variant-numeric: tabular-nums;
-}
-.wiki-build-whole {
-  position: relative;
-  flex: none;
-  min-height: 30px;
-  border: 1px solid var(--aov-line-strong);
-  border-radius: 999px;
-  padding: 0 12px;
-  background: none;
-  color: var(--aov-text);
-  font: var(--wiki-type-meta);
-  font-weight: 600;
-  cursor: pointer;
-}
-/* A larger place to press than the pill drawn. */
-.wiki-build-whole::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-}
-.wiki-build-whole:hover {
-  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
-}
-.wiki-build-whole[aria-pressed="true"] {
-  border-color: var(--aov-accent);
-  color: var(--aov-accent);
 }
 .wiki-build-part-name {
   display: flex;
@@ -106,37 +88,6 @@ button.wiki-build-part-name:hover {
 }
 .wiki-build-slot[data-chosen] .wiki-build-slot-pick {
   color: var(--aov-wiki-gold);
-}
-/* The cross on the corner of the item it takes off: always on the chosen slot, on any other while it is pointed at. */
-.wiki-build-slot-remove {
-  position: absolute;
-  z-index: 1;
-  top: -7px;
-  right: -7px;
-  display: grid;
-  width: 24px;
-  height: 24px;
-  place-items: center;
-  border: 1px solid var(--aov-line-strong);
-  border-radius: 50%;
-  padding: 0;
-  background: var(--aov-raised);
-  color: var(--aov-text);
-  cursor: pointer;
-}
-/* A larger place to press than the cross drawn. */
-.wiki-build-slot-remove::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-}
-.wiki-build-slot-remove:hover {
-  border-color: var(--aov-danger);
-  color: var(--aov-danger);
-}
-.wiki-build-slot:not([data-chosen], :hover, :focus-within) > .wiki-build-slot-remove {
-  opacity: 0;
-  pointer-events: none;
 }
 
 .wiki-build-board-rest {
@@ -242,6 +193,7 @@ button.wiki-build-part-name:hover {
   }
   .wiki-build-board-items {
     gap: 8px;
+    border-top: 0;
     margin: 0 calc(-1 * var(--wiki-gutter));
     padding: 8px var(--wiki-gutter) 12px;
     background: var(--aov-wiki-night);

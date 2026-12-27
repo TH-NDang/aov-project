@@ -67,7 +67,7 @@ export function CommunityPostPage() {
             <PostCard post={item.data.post} page={item.data.page} role="" following={followedIds} detail={back} />
           ) : (
             <>
-              <PostCard post={item.data.post} page={item.data.page} role="" following={followedIds} />
+              <PostCard post={item.data.post} page={item.data.page} role="" following={followedIds} opened />
               <section className="cp-post-page-comments" aria-labelledby="post-page-comments">
                 <h2 id="post-page-comments">{text("Bình luận", "Comments")}</h2>
                 <PostComments

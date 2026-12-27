@@ -30,14 +30,23 @@
 .wiki-build-set-pair + .wiki-build-set-pair {
   margin-inline-start: 44px;
 }
+/* The cross stands on the rim of the picture, up and to the right of its middle. */
 .wiki-build-set-spot {
   --wiki-warehouse-art-size: var(--set-art);
-  display: grid;
+  --set-corner: calc(var(--set-art) * 0.354 + 12px);
+  --wiki-build-remove-top: calc(var(--set-head) / 2 - var(--set-corner));
+  --wiki-build-remove-right: calc(50% - var(--set-corner));
+  position: relative;
   width: var(--set-spot);
   flex: none;
+}
+.wiki-build-set-spot > :first-child {
+  display: grid;
+  width: 100%;
   grid-template-rows: var(--set-head) minmax(20px, auto);
   justify-items: center;
   border: 0;
+  border-radius: var(--aov-radius-control);
   padding: 0;
   background: none;
   color: var(--aov-text-soft);
@@ -59,10 +68,11 @@
   border: 1px solid color-mix(in srgb, var(--set-tone, var(--aov-muted)) 55%, transparent);
   place-items: center;
 }
-.wiki-build-set-emblem:empty {
+.wiki-build-set-emblem[data-empty] {
   border: 1px dashed var(--aov-line-strong);
+  color: var(--aov-muted);
 }
-.wiki-build-set-emblem > * {
+.wiki-build-set-emblem:not([data-empty]) > * {
   width: 74%;
   height: 74%;
   object-fit: contain;
@@ -91,7 +101,7 @@
   text-align: center;
   text-wrap: balance;
 }
-[data-kind="branch"] > .wiki-build-set-name {
+[data-kind="branch"] .wiki-build-set-name {
   color: var(--aov-muted);
   font: var(--wiki-type-meta);
 }
@@ -111,14 +121,6 @@
 .wiki-build-set-line[data-top] {
   margin-inline-end: calc((var(--set-top) - var(--set-spot)) / 2 - 1px);
 }
-/* An empty place that waits for its first enchantment. */
-.wiki-build-set-plus {
-  width: 16px;
-  height: 16px;
-  background:
-    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
-    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
-}
 /* A branch's emblem in the picker's list, in the room of an enchantment's picture. */
 .wiki-build-set-mark {
   display: grid;
@@ -132,7 +134,7 @@
   object-fit: contain;
 }
 @media (hover: hover) {
-  .wiki-build-set-spot:hover > .wiki-build-set-name {
+  .wiki-build-set-spot:hover .wiki-build-set-name {
     color: var(--aov-text);
   }
 }
@@ -160,7 +162,51 @@
     font: var(--wiki-type-meta);
     font-weight: 600;
   }
-  [data-kind="branch"] > .wiki-build-set-name {
+  [data-kind="branch"] .wiki-build-set-name {
     font-weight: 400;
   }
+}
+
+/* A phone names the branches over two bars, and gives their room to the pieces. */
+.wiki-build-set-bar {
+  --set-spot: 30%;
+  --set-head: 88px;
+  --set-art: 64px;
+  --set-top: 78px;
+  max-width: 480px;
+  margin-inline: auto;
+}
+.wiki-build-set-bar + .wiki-build-set-bar {
+  --set-spot: 46%;
+  --set-head: 76px;
+  --set-art: 56px;
+  border-top: 1px dashed var(--aov-line-strong);
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.wiki-build-set-bar > h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 4px;
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+}
+.wiki-build-set-bar > h3 > small {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  text-align: end;
+}
+/* Two secondary pieces of different branches do not stand on one line. */
+.wiki-build-set-line[data-apart] {
+  visibility: hidden;
+}
+/* The piece whose choices the drawer shows. */
+[data-vaul-drawer] .wiki-build-set-spot > :first-child {
+  grid-template-rows: var(--set-head);
+}
+[data-vaul-drawer] .wiki-build-set-spot > [aria-expanded="true"] > :first-child {
+  outline: 2px solid var(--aov-accent);
+  outline-offset: 2px;
 }

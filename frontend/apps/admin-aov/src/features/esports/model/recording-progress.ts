@@ -1,4 +1,11 @@
-import type { DocumentView, GameContent, Loadout, Participant, Selection } from "@aov/community-contracts"
+import type {
+  DocumentView,
+  GameContent,
+  Loadout,
+  Participant,
+  Selection,
+  SeriesContent,
+} from "@aov/community-contracts"
 import { buildOf } from "./build"
 import { eraOf } from "./recording-eras"
 import { DRAFT_ORDER, readDraft } from "./draft"
@@ -55,8 +62,9 @@ export type RecordingProgress = {
   /** Fields the service still reports as missing for publication. */
   missing: string[]
   /**
-   * The tournament's broadcasts are gone and the game has no video of its own: what only a video shows and is not
-   * there is not asked for. A game that still lacks its heroes then cannot be published and needs nothing more.
+   * Nobody asks for the video of its match (see `videoExcused`) and the game has none of its own: what only a video
+   * shows and is not there is not asked for. A game that still lacks its heroes then cannot be published and needs
+   * nothing more.
    */
   lost: boolean
 }
@@ -94,6 +102,23 @@ export function bansPerSide(year: number | null | undefined, games: readonly Doc
   const most = games.flatMap((game) => game.content.sides.map((side) => side.bans.filter(present).length))
   return Math.min(BANS_PER_SIDE, Math.max(0, ...most))
 }
+
+/** Tournaments from this year on are asked for the video of every match; an older match may go without one. */
+export const VIDEO_ASKED_SINCE = 2023
+
+/**
+ * Whether nobody asks for the video of a match: its tournament's broadcasts are gone, or it has no video and is marked
+ * as having none left or was played before 2023, when channels hid and deleted many (the owner, 2026-12-26). Its games
+ * without a video of their own then ask for nothing only a video shows. The tournament list counts the same way.
+ */
+export const videoExcused = (
+  series: Pick<SeriesContent, "sourceUrl" | "videoLost">,
+  year: number | null | undefined,
+  /** The tournament's broadcasts are gone. */
+  videosLost = false,
+) =>
+  videosLost ||
+  (!youtubeVideoId(series.sourceUrl) && (!!series.videoLost || (year != null && year < VIDEO_ASKED_SINCE)))
 
 function loadoutStep(
   id: string,
@@ -147,13 +172,13 @@ function itemsStep(participants: Participant[], duration: number | null | undefi
  * moments are tracked and optional, and so is the MVP, which not every tournament names. A game of a tournament played
  * before 2021 records neither spells, emblems, arcana, items nor moments, and one played before 2026 no arcana: given
  * its `year`, those steps are skipped.
- * Where `videosLost` says the tournament's broadcasts are gone, a game without a video of its own skips what only a
+ * Where the video of its match is `excused` (see `videoExcused`), a game without a video of its own skips what only a
  * video shows and is not there; what blocks a publication still does.
  */
 export function recordingProgress(
   entry: DocumentView<GameContent>,
   year?: number | null,
-  videosLost = false,
+  excused = false,
   /** Bans a side should have, as `bansPerSide` tells for the game's match. */
   banLimit = BANS_PER_SIDE,
 ): RecordingProgress {
@@ -291,7 +316,7 @@ export function recordingProgress(
     },
   ]
   const skipped = new Set(year == null ? [] : eraOf(year).skippedSteps)
-  const unseen = videosLost && !video
+  const unseen = excused && !video
   const steps = listed.map((step) =>
     skipped.has(step.id)
       ? { ...step, required: false, blocks: false, skipped: true }

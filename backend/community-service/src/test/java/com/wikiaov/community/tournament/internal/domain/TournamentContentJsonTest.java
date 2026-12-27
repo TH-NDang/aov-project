@@ -72,6 +72,19 @@ class TournamentContentJsonTest {
     }
 
     @Test
+    void aMatchKeepsALostVideoOnlyWhenItIsLost() {
+        var lost = json.readValue("{\"code\":\"c\",\"repeatPicksAllowed\":false,\"videoLost\":true}",
+                TournamentContent.Series.class);
+        var online = json.readValue("{\"code\":\"c\",\"repeatPicksAllowed\":false,\"videoLost\":false}",
+                TournamentContent.Series.class);
+
+        assertThat(lost.videoLost()).isTrue();
+        assertThat(lost.planned("Final", null, null, null).videoLost()).isTrue();
+        assertThat(online.videoLost()).isNull();
+        assertThat(json.readTree(json.writeValueAsString(online)).has("videoLost")).isFalse();
+    }
+
+    @Test
     void aContestOfSinglePlayersHasNoTier() {
         var solo = json.readValue("{\"code\":\"c\",\"name\":\"N\",\"region\":\"VN\",\"competitionType\":\"SOLO\","
                 + "\"tier\":\"A\",\"tierPin\":{\"tier\":\"S\",\"reason\":\"R\"}}", TournamentContent.Tournament.class);

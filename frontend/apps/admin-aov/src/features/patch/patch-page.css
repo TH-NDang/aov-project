@@ -75,7 +75,8 @@
   }
 
   /* Title and tools on one line, the patch under them where a thumb reaches it. */
-  .pat-head > .ppk-trigger {
+  .pat-head > .ppk-trigger,
+  .pat-head > .pat-compare {
     order: 1;
     width: 100%;
     height: 2.75rem;

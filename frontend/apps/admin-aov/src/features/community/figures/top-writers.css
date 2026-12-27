@@ -1,0 +1,65 @@
+.tpw > li {
+  border-top: 1px solid var(--border);
+}
+
+.tpw-writer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+}
+
+a.tpw-writer:hover .type-label {
+  text-decoration: underline;
+}
+
+.tpw-name {
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.tpw-amount {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.tpw-amount > .type-meta {
+  font-weight: 400;
+}
+
+@media (max-width: 899.98px) {
+  .tpw {
+    display: flex;
+    gap: 0.5rem;
+    margin-inline: -1rem;
+    overflow-x: auto;
+    padding-inline: 1rem;
+    scroll-padding-inline: 1rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .tpw > li {
+    flex: none;
+    width: 9.5rem;
+    border-top: 0;
+    scroll-snap-align: start;
+  }
+
+  .tpw-writer {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.625rem;
+    border-radius: var(--aov-radius-card);
+    padding: 0.75rem;
+    background: var(--card);
+  }
+
+  .tpw-amount {
+    grid-column: 1 / -1;
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+}

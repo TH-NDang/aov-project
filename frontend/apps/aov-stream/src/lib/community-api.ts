@@ -15,22 +15,26 @@ import type {
   FollowState,
   FollowedEntity,
   Liking,
+  LiveNow,
   MemberSettings,
+  OfficialChannel,
   PageClaim,
   PageManager,
   PageSlice,
   PageViewer,
   PostTranslation,
   Reaction,
+  SeenItem,
   TeamAffiliation,
   TranslationStatus,
+  WatchedPlace,
   YouTubeChannel,
   YouTubePageChannels,
   YouTubeVideoPage,
 } from "@aov/community-contracts"
 import { competitionPagePlayerNames } from "./player-names"
 import { communityGetAll, communityRequest } from "./stream-api"
-import type { Query } from "./community-keys"
+import type { HistoryKind, Query } from "./community-keys"
 
 const list = (path: string, query: Query) => `${path}?${new URLSearchParams(query)}`
 const id = (value: string) => encodeURIComponent(value)
@@ -52,7 +56,6 @@ export const communityApi = {
     communityRequest<PageSlice<CommunityProfile>>(
       list("/pages", { kind: "TEAM", organizationId, page: String(page), size: String(size) }),
     ),
-  livePages: (size: number) => communityRequest<PageSlice<CommunityProfile>>(list("/live", { size: String(size) })),
   posts: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/posts", query)),
   feed: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/me/feed", query)),
   /** The videos of the feed (ADR-073): `form` and, for those about one subject, `about`. */
@@ -61,6 +64,11 @@ export const communityApi = {
   /** The videos to watch after one: of its show, about its hero, of its channel, then the newest. */
   videosAfter: (videoId: string, size: number) =>
     communityRequest<{ items: FeedVideo[] }>(list(`/feed/videos/${id(videoId)}/next`, { size: String(size) })),
+  /** What the site's channels broadcast now, soon and lately (ADR-089). */
+  liveNow: () => communityRequest<LiveNow>("/feed/live"),
+  /** The official channels' videos: `region` (or `GLOBAL`) and `channel` narrow them. */
+  officialVideos: (query: Query) => communityRequest<PageSlice<FeedVideo>>(list("/feed/official/videos", query)),
+  officialChannels: () => communityRequest<{ items: OfficialChannel[] }>("/feed/official/channels"),
   /** The pages that posted or published a video lately. */
   activePages: () => communityRequest<{ items: ActivePage[] }>("/feed/pages"),
   /** The heroes several voices talk about this week. */
@@ -110,6 +118,24 @@ export const communityApi = {
   /** One published post with its page, if any. */
   post: (postId: string, personal: boolean) =>
     communityRequest<FeedPost>(`${personal ? "/me" : ""}/posts/${id(postId)}`),
+  /** Counts a reading of a post, for an account also in its history (ADR-093); answers the views after it. */
+  readPost: (postId: string, personal: boolean) =>
+    communityRequest<{ views: number }>(`${personal ? "/me" : ""}/posts/${id(postId)}/views`, {
+      method: "POST",
+      keepalive: true,
+    }),
+  /** What the reader read and watched, the latest first. */
+  history: (kind: HistoryKind | undefined, page: number) =>
+    communityRequest<PageSlice<SeenItem>>(
+      list("/me/history", { ...(kind ? { kind } : {}), page: String(page), size: "24" }),
+    ),
+  forgetSeen: (kind: HistoryKind, subject: string) =>
+    communityRequest(`/me/history/${kind}/${id(subject)}/remove`, { method: "POST" }),
+  clearHistory: () => communityRequest("/me/history/clear", { method: "POST" }),
+  /** How far the account watched each of its latest videos. */
+  watchedPlaces: () => communityRequest<{ items: WatchedPlace[] }>("/me/history/videos"),
+  keepWatched: (videoId: string, body: { second: number; live: boolean; done: boolean }) =>
+    communityRequest(`/me/history/videos/${id(videoId)}`, { method: "PUT", body, keepalive: true }),
   /** Player names come in capitals, as on every tournament screen. */
   competitions: (query: Query) =>
     communityRequest<PageSlice<CompetitionView>>(list("/competitions", query)).then(competitionPagePlayerNames),

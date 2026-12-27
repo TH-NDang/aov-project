@@ -45,9 +45,9 @@ const leadingVideo = () => leading
  * light. The reader turns
  * the sound on in the player, or presses the picture to play with sound; a reader who asks for less motion gets the
  * picture with its play mark only. Other platforms get a card that opens the video in a new tab. `title` names the
- * video for assistive technology; the post shows it as its heading.
+ * video for assistive technology; the post shows it as its heading. `onPlay` hears of the reader pressing it.
  */
-export function PostVideo({ url, title }: { url: string; title: string }) {
+export function PostVideo({ url, title, onPlay }: { url: string; title: string; onPlay?: () => void }) {
   const { text } = useStreamLocale()
   const [playing, setPlaying] = useState(false)
   const [self] = useState(() => ({}))
@@ -95,6 +95,7 @@ export function PostVideo({ url, title }: { url: string; title: string }) {
               watch.pause()
               music.yieldTo()
               setPlaying(true)
+              onPlay?.()
             }}
           >
             <Poster embed={embed} />
@@ -109,7 +110,7 @@ export function PostVideo({ url, title }: { url: string; title: string }) {
       </div>
     )
   return (
-    <a className="cp-post-video-link" href={embed.href} target="_blank" rel="noreferrer">
+    <a className="cp-post-video-link" href={embed.href} target="_blank" rel="noreferrer" onClick={onPlay}>
       <span className="cp-post-video-play" aria-hidden="true">
         <StreamIcon name="play" size={20} />
       </span>
@@ -140,18 +141,21 @@ function Poster({ embed }: { embed: VideoEmbed }) {
 /**
  * Up to three pictures: one whole, two side by side, or the first large with the others in a column beside it. When
  * the post carries more, the last one says how many more ("+1"); the viewer pages through all of them. A post on its
- * own page shows `all` of them, one under another; `onOpen` takes a tap to that page instead of the viewer.
+ * own page shows `all` of them, one under another; `onOpen` takes a tap to that page instead of the viewer, and
+ * `onView` hears of the viewer opening.
  */
 export function PostImages({
   urls,
   alt,
   all = false,
   onOpen,
+  onView,
 }: {
   urls: string[]
   alt: string
   all?: boolean
   onOpen?: () => void
+  onView?: () => void
 }) {
   const { text } = useStreamLocale()
   const [viewing, setViewing] = useState<number | null>(null)
@@ -170,7 +174,11 @@ export function PostImages({
                 ? text(`Xem ảnh ${index + 1} và ${more} ảnh nữa`, `View image ${index + 1} and ${more} more`)
                 : text(`Xem ảnh ${index + 1} trong ${urls.length}`, `View image ${index + 1} of ${urls.length}`)
             }
-            onClick={() => (onOpen ? onOpen() : setViewing(index))}
+            onClick={() => {
+              if (onOpen) return onOpen()
+              setViewing(index)
+              onView?.()
+            }}
           >
             <img src={url} alt={text(`${alt} · ảnh ${index + 1}`, `${alt} · image ${index + 1}`)} loading="lazy" />
             {last && (

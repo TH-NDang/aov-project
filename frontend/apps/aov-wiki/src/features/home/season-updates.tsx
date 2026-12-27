@@ -7,7 +7,7 @@ import { seasonUpdatesQuery, type SeasonPatch } from "../../lib/season-updates"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { WikiIcon } from "../../components/wiki-icon"
-import { useDragScroll } from "../../lib/use-drag-scroll"
+import { useDragScroll } from "@aov/ui/hooks/use-drag-scroll"
 import "./season-updates.css"
 
 function PatchStop({ patch }: { patch: SeasonPatch }) {

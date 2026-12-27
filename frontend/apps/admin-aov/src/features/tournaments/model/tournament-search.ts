@@ -1,4 +1,4 @@
-import type { DocumentView, TournamentContent, TournamentPart } from "@aov/community-contracts"
+import type { DocumentView, TournamentContent } from "@aov/community-contracts"
 import { STATUS_LABELS, TIER_LABELS, regionName } from "@/features/esports/model/labels"
 import { matchesQuery } from "@/lib/text"
 
@@ -18,7 +18,7 @@ export function searchTournaments(
     /** The circuit of each tournament, by the tournament's id. */
     circuits: ReadonlyMap<string, { name: string }>
     /** The parts of each main event, by its id. */
-    parts: ReadonlyMap<string, readonly TournamentPart[]>
+    parts: ReadonlyMap<string, readonly Entry[]>
   },
 ): Entry[] {
   return entries.filter(({ id, content }) => {
@@ -33,7 +33,7 @@ export function searchTournaments(
       String(year ?? startsOn?.slice(0, 4) ?? ""),
       tier && TIER_LABELS[tier],
       status && STATUS_LABELS[status],
-      ...(parts.get(id) ?? []).map((part) => part.name),
+      ...(parts.get(id) ?? []).map((part) => part.content.name),
     )
   })
 }

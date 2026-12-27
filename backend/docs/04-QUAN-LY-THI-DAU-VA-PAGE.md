@@ -472,6 +472,13 @@ tài khoản tối đa một lượt mỗi bài; gửi lại cùng trạng thái
 chỉ đúng với người xem đã đăng nhập (danh sách công khai luôn false). Danh sách người thích không công
 khai và lượt thích không tạo thông báo. Bài bị ẩn giữ nguyên lượt thích nhưng không nhận lượt mới.
 
+Lượt xem bài viết và mục Đã xem (27/12/2026, ADR-093): bài đã đăng thêm một lượt xem khi người đọc mở nó (trang riêng,
+"Xem thêm", ảnh lớn, bình luận, phát video của bài) hoặc khi ít nhất nửa bài đứng trên màn hình 5 giây liền. Mỗi người một
+lượt cho mỗi bài trong 24 giờ, khách cũng tính, người viết thì không. Số lượt đứng sau giờ đăng, bài chưa có lượt nào thì
+không ghi. Cùng lúc đó bài vào Tài khoản → Đã xem của người đã đăng nhập, cạnh các video họ đã xem: mới xem trước, chia Hôm
+nay, Hôm qua, Trước đó, lọc theo Bài viết hoặc Video, bỏ từng dòng hoặc xóa hết sau một câu hỏi lại. Chỉ chủ tài khoản thấy
+mục này. Video mở lại thì xem tiếp từ chỗ đã dừng, kể cả trên máy khác.
+
 Bảng tin cộng đồng (02/11/2026): khách chưa đăng nhập vẫn đọc được bảng tin chung gồm bài đã đăng của mọi
 page công khai, bài và bình luận của từng page. Thứ tự bài và phần video của bảng tin: mục "Bảng tin một dòng" bên dưới. Mỗi mục bảng tin kèm thẻ page (mã, loại, tên,
 avatar theo bản trình bày, có đại diện hay không). Mọi bài trả kèm số bình luận đang hiển thị. Chỉ tài khoản đã
@@ -496,7 +503,8 @@ Trạng thái trực tiếp (03/11/2026): OWNER/EDITOR hoặc người có tourn
 bố với {url,title}; url http/https, title tối đa 200 ký tự. Hồ sơ công khai trả `live` {url,title,startedAt}
 khi đang phát; trạng thái tự hết sau 12 giờ nếu không tắt. Bật khi page đang không phát thì gửi thông báo nội
 bộ cho người theo dõi; đổi link hay tiêu đề khi đang phát thì không gửi lại. GET /live liệt kê page công khai
-đang phát, mới bắt đầu trước. Stream không tự kiểm tra với YouTube/Facebook; người bật chịu trách nhiệm link.
+đang phát, mới bắt đầu trước. Trạng thái này do người bật chịu trách nhiệm; buổi phát trên YouTube của các kênh thì máy
+chủ tự đọc (GET /feed/live, ADR-089) và Bảng tin gộp cả hai.
 
 Xóa hồ sơ nháp (02/11/2026): chỉ hồ sơ chưa từng công bố, chưa có người đại diện, yêu cầu nhận, thư mời,
 bài viết, người theo dõi, báo cáo hay thông báo, và không được kế hoạch giải nào tham chiếu. Xóa cả lịch sử
@@ -1303,9 +1311,10 @@ góp từ 0 đến 1:
   cấm 2, 3 hay 4 tướng, còn nguồn của 2017 hầu như không ghi lượt cấm (xem "Giải thể thức cũ và giải mất video"); trận
   không ván nào ghi lượt cấm thì chỉ cần mười tướng. Bảng Ghi ván và màn ghi trận đếm lượt cấm theo cùng cách này.
 - **Kết quả:** đội thắng và thời lượng, mỗi thứ nửa ván. **MVP:** có hay không.
-- **Giải mất video** (`videosLost`): ván không có video riêng không bị đòi phần chỉ video mới cho thấy (cấm chọn, tuyển thủ,
-  phụ trợ, phù hiệu, bảng ngọc, trang bị); phần nào ván đã có đủ thì vẫn được tính. Ván chỉ có trong tỷ số của giải đó
-  cũng chỉ bị đòi kết quả và MVP.
+- **Trận không còn video:** ván không có video riêng không bị đòi phần chỉ video mới cho thấy (cấm chọn, tuyển thủ, phụ
+  trợ, phù hiệu, bảng ngọc, trang bị). Phần nào ván đã có, kể cả mới có một ít, thì được tính đúng bằng phần đó, nên chỗ
+  trống không ai điền được không bao giờ kéo phần trăm xuống. Ván chỉ có trong tỷ số của trận đó cũng chỉ bị đòi kết quả
+  và MVP. Trận nào thuộc loại này: xem "Trận không còn video (26/12/2026)".
 
 `due` cho biết mỗi phần được tính trên bao nhiêu ván: các ván đã ghi và các ván chỉ có trong tỷ số, trừ những ván không bị
 đòi phần đó. Phần trăm của một phần là tổng đã có chia `due`; phần không còn ván nào phải ghi thì không có phần trăm. "Tất
@@ -1407,6 +1416,27 @@ tướng cấm mỗi bên, và một số kênh chính thức đã ẩn hoặc x
   danh sách giải. Admin sửa trường này trong thông tin giải ("Video phát sóng").
 - **Máy đọc video:** video của 2017–2019 và của các giải cho chọn lại tướng được rút khỏi hàng đợi.
 
+## Trận không còn video (26/12/2026)
+
+Chủ dự án quyết định ngày 26/12/2026: thiếu link video ở các giải trước 2023 là chấp nhận được và không tính vào phần
+trăm, và cần chỗ ghi một trận không có video vì kênh có thể đã ẩn hoặc xóa. Trước đó chỉ đánh dấu được cả giải
+(`videosLost`), nên một trận mất video trong giải còn video vẫn bị đòi mãi.
+
+- **Trận được miễn video** khi có một trong các điều sau:
+  1. giải có `videosLost`;
+  2. trận có `videoLost` (chỉ giữ `true`) và chưa có video;
+  3. giải trước 2023 và trận chưa có video. Không cần đánh dấu gì.
+
+  "Chưa có video" là `sourceUrl` của trận không phải link YouTube; trang nguồn như Liquipedia không phải video. Năm là năm
+  của giải, chưa có năm thì lấy ngày bắt đầu. Trận gắn lại video thì dấu `videoLost` hết tác dụng, và Admin bỏ dấu khi lưu.
+- **Ván của trận đó** mà không có video riêng thì không bị đòi những gì chỉ video mới cho thấy, như ở "Giải mất video". Ván
+  có video riêng vẫn được đòi đủ. Ván còn thiếu tướng vẫn không công bố được, và được đếm riêng là "ván không có video".
+- **Admin:** mục Video của trận có ô "Không còn video: kênh đã ẩn hoặc xóa". Đánh dấu thì link video đã hỏng được gỡ, còn
+  link trang nguồn giữ nguyên. Bảng nhập nhanh có nút cùng việc ở cuối mỗi dòng, để đánh dấu nhiều trận trong một lần lưu.
+  Bộ lọc "Chưa có video" của lịch bỏ qua trận đã đánh dấu và trận mà mọi ván đã có video riêng; trận như vậy cũng không
+  có chỗ đánh dấu, vì vẫn còn video. Màn ghi trận ghi "Trận không còn video".
+- **Không đổi:** cấp giải vẫn tính số ván còn video để xem lại như trước (ADR-078), và Stream không hiện dấu này.
+
 ## Ván đang cấm chọn của trận đang đấu (07/12/2026)
 
 Người xem muốn thấy từng lượt cấm chọn ngay khi Admin ghi, không phải chờ cả mười tướng. Từ nay:
@@ -1496,6 +1526,12 @@ cặp nào cùng ngồi trong một ván.
 Trả `{player, moved:{rosterLines,repeatedRosterLines,tournaments,series,games,plans,planRevisions}}`. Khôi phục hồ sơ bị gộp không trả
 lại các liên kết đã chuyển.
 
+Địa chỉ cũ của hồ sơ bị gộp (27/12/2026, người dùng đồng ý): hồ sơ bị gộp nhớ hồ sơ giữ lại ở cột `merged_into`
+(V068, điền sẵn cho 52 hồ sơ gộp ngày 24 và 26/12/2026). Gộp tiếp hồ sơ giữ lại vào hồ sơ khác thì mọi hồ sơ gộp
+trước đó trỏ thẳng tới hồ sơ cuối cùng; khôi phục hồ sơ bị gộp thì bỏ `merged_into`. `GET /players/{id}/address` trả
+`{playerId}`: id của hồ sơ giữ lại, hoặc chính `{id}` khi hồ sơ chưa từng bị gộp hay không tồn tại. Trang tuyển thủ trên
+Stream chỉ hỏi địa chỉ này khi không giải công bố nào có tuyển thủ đó, rồi chuyển sang trang của hồ sơ giữ lại.
+
 ### Tên ở giải (24/12/2026)
 
 Người dùng yêu cầu ngày 24/12/2026: gộp các hồ sơ của cùng một người, nhưng giải nào ghi người đó bằng tên gì thì vẫn
@@ -1518,7 +1554,8 @@ một hồ sơ cho mỗi tên.
 - Tên thi đấu của hồ sơ là tên người đó dùng ở giải gần nhất. Khi gộp, giữ hồ sơ mang tên đó (không có thì hồ sơ có
   nhiều giải nhất và đổi tên thi đấu sang tên đó); các tên khác thành tên gọi khác để tìm và để đọc ảnh.
 - Gộp hồ sơ đã công bố: ván và kế hoạch còn gọi hồ sơ bị gộp tới khi công bố lại. Trang của hồ sơ bị gộp trên Stream
-  vẫn mở được tới lúc đó; công bố lại các ván và kế hoạch đã đổi thì mọi giải đứng ở trang của hồ sơ giữ lại.
+  vẫn mở được tới lúc đó; công bố lại các ván và kế hoạch đã đổi thì mọi giải đứng ở trang của hồ sơ giữ lại, và địa
+  chỉ cũ chuyển sang trang đó.
 
 ## Đội bị tách làm nhiều trang (24/12/2026)
 
@@ -1707,6 +1744,9 @@ Mọi việc chờ trả lời của người dùng nằm trong một hộp ở 
 - **Nhận page** hiện các kênh của page và đánh dấu kênh có trong minh chứng. Page đã có đại diện thì chỉ còn Từ chối.
 - **Góp ý** gửi từ nút góp ý của Wiki được đọc thành mục và từng chỗ đề nghị sửa, kèm "Sửa mục này" mở đúng trang sửa;
   thư tự viết giữ nguyên văn. "Trả lời" mở thư tới người gửi. "Đã xử lý" có Hoàn tác.
+- **Lượt xem và lượt thích** (27/12/2026, ADR-093) nằm trong phần Bài viết, mục Tất cả: xếp bài theo mới nhất, xem nhiều hoặc
+  thích nhiều trong 7, 30 hoặc 90 ngày. Dòng đầu là mọi bài gộp lại với biểu đồ theo ngày và người đăng đứng đầu; mở một bài
+  thấy số của riêng nó, ẩn hoặc gắn thẻ ngay tại đó. Phần Bài viết mở ở Chưa gắn khi còn bài chờ gắn, hết thì mở ở Tất cả.
 
 ## Trang thành viên (28/11/2026)
 
@@ -1760,6 +1800,11 @@ phần giải đấu chuyển hẳn sang trang Giải đấu. Lý do và các l�
   kênh cách nhau ít nhất một ngày, để một kênh đăng dồn không chiếm cả trang.
 - Trên đầu là hàng hình tròn của các trang vừa đăng: trang đang theo dõi đứng trước, viền sáng khi có bài hoặc video trong
   24 giờ. Mục cuối "Tất cả trang" mở `/pages` (tổ chức, hệ thống giải, lối sang Nhà sáng tạo).
+- Dưới hàng hình tròn là hai hàng thẻ kéo ngang (yêu cầu 26/12/2026, ADR-089): "Đang trực tiếp" (tối đa 12 kênh, khu vực
+  của người xem đứng trước, hai kênh phát cùng một buổi thì kênh thứ hai xuống cuối) và "Kênh chính thức" (8 video mới của
+  kênh khu vực ấy). "Xem thêm" mở `/live` và `/official`. Video đã có trong hàng thì danh sách bên dưới bỏ qua.
+- Khu vực của người xem là khu vực chọn trong tài khoản; chưa chọn thì đoán theo ngôn ngữ trình duyệt rồi múi giờ. Khu vực
+  không có kênh riêng thì lấy khu vực cùng đấu (Hồng Kông, Ma Cao với Đài Loan), rồi kênh toàn cầu.
 - "Đang được nói tới": tướng được ít nhất ba kênh, page hoặc thành viên nhắc tới trong bảy ngày. Bấm vào thì bảng tin chỉ
   giữ những gì về tướng đó (`/?about=hero:<id>`), có nút Theo dõi tướng.
 - Bấm video dài mở `/videos/{id}`: trình phát, kênh, nút theo dõi, Shorts cùng nói về tướng của video và danh sách "Xem
@@ -2343,6 +2388,14 @@ pg_trgm) và `tournament.name_words(name)` (số từ của tên), đều IMMUTA
 `tournament.search_names`. Không đổi dữ liệu và không thêm index: tìm kiếm vẫn quét như trước, hạng tính trên cột đã
 gấp sẵn.
 
+V069 phục vụ "Lượt xem bài viết và mục Đã xem" (ADR-093). `community.post_view_count` (post_id khóa chính và FK post, views):
+tổng lượt xem của bài, bài chưa có lượt thì không có dòng, cộng bằng INSERT ... ON CONFLICT DO UPDATE.
+`community.post_view_day` (post_id, day, views; khóa chính (post_id, day), index (day)): cùng những lượt ấy theo ngày của lịch
+Việt Nam, ghi trong cùng một câu lệnh, cho phần Bài viết của Admin.
+`community.history_entry` (id, actor, kind POST|VIDEO, subject là id bài hoặc id YouTube, seen_at; với video thêm second,
+left_at, done và video jsonb là thẻ video lúc xem gần nhất, để dòng ấy còn hiện khi bảng tin không còn giữ video),
+unique(actor, kind, subject), index (actor, seen_at DESC, id). Không điền dữ liệu cũ.
+
 V053 phục vụ "Trang danh sách giải": cột sinh ra `tournament.game.recorded_seats` (smallint[]) ghi ván đã có bao nhiêu
 của từng phần, theo thứ tự: số ghế có tướng, số lượt cấm của bên thứ nhất và bên thứ hai, số ghế có tuyển thủ, phụ trợ,
 phù hiệu, bảng ngọc, trang bị, rồi 1 hay 0 cho đội thắng, thời lượng, MVP và video riêng của ván. Hàm
@@ -2460,8 +2513,10 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /me/follows?page=&size=; GET /me/suggestions?page=&size=                                                         | Page đang theo dõi (theo tên) / gợi ý page để theo dõi                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId}                                                         | Bài của page: {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish,subjects?}; `asPage` phải là true. `subjects` là thẻ `kind:id` (tối đa 8); không gửi thì giữ, mảng rỗng thì xoá; thẻ mới không hiển thị hoặc sai dạng trả 422. Mọi bài trả kèm `subjects`                                                                                                                                                                                                                                                         |
 | POST /me/posts; PUT /me/posts/{id}                                                                                   | Bài của chính mình: {version?,kind?,title?,body,videoUrl?,imageUrls?,publish,subjects?}; bài không có `pageId`. Chỉ người viết sửa; `subjects` như bài của page                                                                                                                                                                                                                                                                                                                                                                 |
-| GET /admin/posts?state=&q=&page=&size=; GET /admin/posts/counts?q=                                                   | Bàn bài viết (tournament:read): bài của page đã đăng và của thành viên, không có nháp, mới nhất trước, mỗi mục {post,page}. `state` ALL (mặc định) / UNTAGGED (đang hiện, chưa có thẻ, chưa ai xem là không cần) / HIDDEN; `q` tìm tiêu đề, nội dung, tên người viết. `counts` trả {all,untagged,hidden}                                                                                                                                                                                                                        |
+| GET /admin/posts?state=&q=&by=&days=&page=&size=; GET /admin/posts/counts?q=                                         | Bàn bài viết (tournament:read): bài của page đã đăng và của thành viên, không có nháp, mỗi mục {post,page,amount}. Mới nhất trước; `by` VIEWS hoặc LIKES thì xếp theo lượt xem hoặc lượt thích trong `days` ngày gần nhất (1–90, mặc định 7, ADR-093), `amount` là số ấy, không có `by` thì null. `state` ALL (mặc định) / UNTAGGED (đang hiện, chưa có thẻ, chưa ai xem là không cần) / HIDDEN; `q` tìm tiêu đề, nội dung, tên người viết. `counts` trả {all,untagged,hidden}                                                  |
 | PUT /admin/posts/{id}/subjects; POST /admin/posts/{id}/visibility                                                    | {subjects,settled?} đặt lại thẻ (tournament:write), không đổi `version` của bài; gửi rỗng là đã xem, bài không cần thẻ và rời UNTAGGED, `settled` false đưa nó về lại; {hidden} ẩn hoặc hiện lại (tournament:publish), bài của page qua phần duyệt của page. Trả {post,page}; bài nháp là 404                                                                                                                                                                                                                                   |
+| GET /admin/posts/figures?days=; GET /admin/posts/{id}/figures?days=                                                  | Lượt xem và lượt thích của mọi bài / của một bài theo ngày (tournament:read, ADR-093): {views,viewsBefore,likes,likesBefore,viewsSince,days:[{day,views,likes}]} của `days` ngày gần nhất tính cả hôm nay; `…Before` là cùng số ngày ngay trước đó, `viewsSince` là ngày đầu tiên trang có đếm lượt xem, trước ngày ấy là chưa biết chứ không phải 0. Lượt thích là cảm xúc đang còn, tính vào ngày bày tỏ. Bài nháp là 404                                                                                                     |
+| GET /admin/posts/writers?by=&days=                                                                                   | Tối đa sáu page hoặc thành viên có bài được xem (`by` VIEWS, mặc định) hoặc được thích (LIKES) nhiều nhất trong kỳ: {name,page,memberId,posts,amount}                                                                                                                                                                                                                                                                                                                                                                           |
 | POST /me/posts/{id}/reports                                                                                          | {commentId?,reason}; báo cáo bài thành viên hoặc bình luận dưới bài, vào hàng chờ quản trị                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | GET /posts/{id}/comments; GET /me/posts/{id}/comments; POST /me/posts/{id}/comments                                  | Bình luận công khai / cùng `liked` của người xem; {body,asPage,parentId?}. Mỗi bình luận có `parentId` (null với bình luận gốc), `likes` và `liked` (luôn false ở danh sách công khai). Trả lời chỉ một tầng: `parentId` là một bình luận gốc của cùng bài; trả lời vào một câu trả lời thì gửi `parentId` của bình luận gốc. Bình luận gốc bị ẩn thì các câu trả lời của nó cũng không hiện                                                                                                                                    |
 | POST /me/comments/{id}/like                                                                                          | {liked,reaction?}; trả {liked,likes,reaction,reactions}. Mỗi người giữ một biểu cảm cho một bình luận; mỗi bình luận có `reaction` của người xem (null khi chưa thả hoặc ở danh sách công khai) và `reactions` (số theo từng biểu cảm, chỉ loại có lượt)                                                                                                                                                                                                                                                                        |
@@ -2476,6 +2531,11 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /me/follows/entities?page=&size=                                                                                 | Những gì tài khoản theo dõi không qua page, mới nhất trước: {kind,id,name,imageUrl,code,followedAt}; thứ không còn hiển thị có `name` null; `code` là page đã đăng của nhân sự                                                                                                                                                                                                                                                                                                                                                  |
 | GET /me/member; PUT /me/member                                                                                       | {id,hidden,region} của chính mình, `id` null khi chưa viết gì; PUT {hidden,region} đặt lại cả hai (`region` null là bỏ trống), tạo mã nếu chưa có. Mã khu vực không phải quốc gia ISO thì 422                                                                                                                                                                                                                                                                                                                                   |
 | POST /me/posts/{id}/like                                                                                             | {liked,reaction?}; `reaction` mặc định `LIKE`, gửi loại khác thì thay biểu cảm cũ; trả {liked,likes,reaction,reactions}. Mọi bài trả kèm `comments` (số bình luận đang hiển thị), `reaction` của người xem và `reactions` như bình luận                                                                                                                                                                                                                                                                                         |
+| POST /posts/{id}/views; POST /me/posts/{id}/views                                                                    | Báo một lượt đọc của khách / của tài khoản (ADR-093), trả {views}; bản `/me` còn đưa bài vào lịch sử, trừ người viết. Gửi lại trong 24 giờ không cộng thêm. 404 khi bài không hiển thị. Mọi bài trả kèm `views` |
+| GET /me/history?kind=&page=&size=                                                                                    | Bài và video tài khoản đã xem, mới xem trước, mỗi mục {seenAt,post,video}: `post` dạng {post,page}, `video` như /feed/videos, luôn có đúng một thứ. `kind` là `posts` hoặc `videos`. Bài đang bị ẩn thì vắng mặt, nên một trang có thể ngắn hơn `size` |
+| GET /me/history/videos                                                                                               | {items:[{id,second,leftAt,done,seenAt}]}: 300 video xem gần nhất đã tới đâu; `leftAt` là lúc rời một buổi đang phát |
+| PUT /me/history/videos/{youtubeId}                                                                                   | {second,live,done}: ghi chỗ đang xem; `done` đã đúng thì giữ. 404 `LIBRARY_VIDEO_NOT_FOUND` khi bảng tin không có video này |
+| POST /me/history/{kind}/{id}/remove; POST /me/history/clear                                                          | Bỏ một dòng (`kind` là `posts` hoặc `videos`) / xóa hết lịch sử; lượt xem của bài giữ nguyên |
 | POST /me/pages/{id}/follow                                                                                           | {following}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | POST /me/pages/{id}/reports                                                                                          | {postId?,commentId?,reason}; không có postId là góp ý hồ sơ                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | POST /me/pages/{id}/moderate                                                                                         | {postId,commentId?,hidden}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -2515,9 +2575,12 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /admin/format-templates                                                                                         | {name,note?,stages}; cần thêm tournament:write. Tên rỗng hay quá 200 ký tự, ghi chú quá 2000, không có giai đoạn hoặc giai đoạn sai luật trả 400; tên đã có trả 409                                                                                                                                                                                                                                                                                                                                                             |
 | PUT /admin/format-templates/{id}                                                                                     | {version,name,note?,stages}; cần thêm tournament:write. Sai version trả 409, mẫu không có trả 404. Không đổi giải nào                                                                                                                                                                                                                                                                                                                                                                                                           |
 | POST /admin/format-templates/{id}/remove                                                                             | Cần thêm tournament:write. Bỏ mẫu, trả 204; giải đã chép giữ luật và tên mẫu                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| GET /feed/videos?form=&about=&official=&page=&size=                                                                  | Công khai (ADR-073). Video của bảng tin, mới trước, từ kênh chính thức và kênh của page nhà sáng tạo: {id (mã YouTube),form VIDEO\|SHORT,title,publishedAt,durationSeconds,viewCount,broadcast,subjects (`hero:id`),channel{id,name,avatarUrl,url,official,pageId,pageCode}}. Không có `about` thì hai video dài của một kênh cách nhau ít nhất một ngày; `about=hero:id` giữ mọi video có tên tướng trong tiêu đề, `about` loại khác thì danh sách rỗng. `official=true` chỉ lấy kênh chính thức, `official=false` chỉ lấy nhà sáng tạo. size 1–48, mặc định 24. Các đường dẫn /feed trả lời từ dữ liệu đã giữ, trình duyệt giữ một phút |
+| GET /feed/videos?form=&about=&official=&page=&size=                                                                  | Công khai (ADR-073). Video của bảng tin, mới trước, từ kênh chính thức và kênh của page nhà sáng tạo: {id (mã YouTube),form VIDEO\|SHORT,title,publishedAt,durationSeconds,viewCount,broadcast,subjects (`hero:id`),channel{id,name,avatarUrl,url,official,pageId,pageCode,region}}. `region` là mã khu vực hai chữ đọc từ quốc gia của page, null khi page không thuộc một khu vực. Không có `about` thì hai video dài của một kênh cách nhau ít nhất một ngày; `about=hero:id` giữ mọi video có tên tướng trong tiêu đề, `about` loại khác thì danh sách rỗng. `official=true` chỉ lấy kênh chính thức, `official=false` chỉ lấy nhà sáng tạo. size 1–48, mặc định 24. Các đường dẫn /feed trả lời từ dữ liệu đã giữ, trình duyệt giữ một phút |
 | GET /feed/videos/{youtubeId}                                                                                         | Công khai. Một video của bảng tin; 404 `LIBRARY_VIDEO_NOT_FOUND` khi không kênh nào có |
 | GET /feed/videos/{youtubeId}/next?size=                                                                              | Công khai. {items}: video dài nên xem tiếp: cùng chương trình, cùng tướng, cùng kênh rồi video mới; một kênh không chiếm quá nửa danh sách khi còn kênh khác. size 1–30, mặc định 12 |
+| GET /feed/live                                                                                                       | Công khai (ADR-089). {live,upcoming,ended,checkedAt}: các kênh có page trên Stream đang phát gì, sắp phát gì (trong 7 ngày tới, tối đa 12) và vừa phát xong gì (bản ghi dài từ 30 phút trong 3 ngày, tối đa 12). `live` và `upcoming` là {id,title,startsAt,viewers,channel}, đông người xem trước, sớm trước; `id` null khi page tự bật trực tiếp với link ngoài YouTube. `ended` là video như /feed/videos. `checkedAt` null và không lưu đệm khi máy chủ chưa hỏi YouTube lần nào |
+| GET /feed/official/videos?form=&region=&channel=&page=&size=                                                         | Công khai (ADR-089). Video của kênh chính thức mọi khu vực, mới trước, mỗi mục như /feed/videos. `region` là mã hai chữ hoặc `GLOBAL` cho kênh không thuộc khu vực nào; `channel` là mã kênh YouTube. size 1–48, mặc định 24 |
+| GET /feed/official/channels                                                                                          | Công khai (ADR-089). {items:[{channel,subscribers,latestAt}]}: kênh chính thức còn đăng trong một năm qua, nhiều người đăng ký trước; hai số là null khi chưa đọc được từ YouTube |
 | GET /feed/pages                                                                                                      | Công khai. {items:[{id,code,kind,name,avatarUrl,official,latestAt}]}: tối đa 24 page vừa đăng bài hoặc video, page chính thức có gì mới trong 24 giờ đứng trước, rồi mới trước |
 | GET /feed/topics                                                                                                     | Công khai. {items:[{subject,voices,videos,posts}]}: tối đa 8 tướng được ít nhất 3 kênh, page hoặc thành viên nhắc tới trong 7 ngày |
 | GET /videos?form=&category=&heroId=&channel=&q=&page=&size=                                                          | Công khai. Video đang hiện của thư viện kênh chính thức (ADR-047), mới trước: {id (mã YouTube),form VIDEO\|SHORT,category,title,publishedAt,durationSeconds,viewCount,heroIds,channel{id,title,handle,avatarUrl,pageCode,url}}. size 1–48, mặc định 24                                                                                                                                                                                                                                                                          |

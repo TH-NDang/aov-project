@@ -104,7 +104,8 @@ public final class PageViews {
      * hides their page, and {@code authorRegion} the country that page shows. {@code likes} counts every reaction, {@code reactions} counts them by kind, and
      * {@code reaction} is the reader's own, null for anonymous lists. {@code authorProfileKey} names the writer's profile
      * card in wiki-service (ADR-042), null exactly when {@code authorId} is. {@code subjects} are what the post is about
-     * besides its page, in its order, each written {@code kind:id} as a reference names it (ADR-058).
+     * besides its page, in its order, each written {@code kind:id} as a reference names it (ADR-058). {@code views} counts
+     * how often it was read (ADR-093).
      */
     public record Post(
             UUID id,
@@ -129,7 +130,60 @@ public final class PageViews {
             Map<Reaction, Long> reactions,
             @Nullable String authorRegion,
             @Nullable UUID authorProfileKey,
-            List<String> subjects
+            List<String> subjects,
+            long views
+    ) {
+    }
+
+    /** How often a post was read, after one more reading. */
+    public record PostViews(
+            long views
+    ) {
+    }
+
+    /**
+     * A post on Admin's desk. {@code amount} is what the list is ranked by, its views or likes within the period, and null
+     * in a list that ranks by neither; {@code post} counts those of all time.
+     */
+    public record DeskPost(
+            Post post,
+            @Nullable PageCard page,
+            @Nullable Long amount
+    ) {
+    }
+
+    /**
+     * The views and likes within the last days, today included, and within as many days just before them.
+     * {@code viewsSince} is the first day the site counted views, null while it has not: what lies before it is unknown,
+     * not zero. {@code days} names every day of the period, the oldest first.
+     */
+    public record PostFigures(
+            long views,
+            long viewsBefore,
+            long likes,
+            long likesBefore,
+            @Nullable LocalDate viewsSince,
+            List<FigureDay> days
+    ) {
+    }
+
+    public record FigureDay(
+            LocalDate day,
+            long views,
+            long likes
+    ) {
+    }
+
+    /**
+     * Whose posts had the most views or likes: a page, or a member with {@code page} null, whose {@code memberId} opens
+     * their member page unless they hide it. {@code posts} counts their posts that had any within the period.
+     */
+    public record TopWriter(
+            String name,
+            @Nullable PageCard page,
+            @Nullable UUID memberId,
+            long posts,
+            long amount
     ) {
     }
 

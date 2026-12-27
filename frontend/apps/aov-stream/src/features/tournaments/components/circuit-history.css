@@ -30,34 +30,6 @@
   --crest-ground: var(--hub-raised);
   --crest-trim: var(--hub-border);
 }
-/* For a mouse, which cannot swipe: one step to later years, one to those before. */
-.tn-history-way {
-  display: flex;
-  flex: none;
-  gap: 6px;
-  margin-left: auto;
-}
-.tn-history-way > button {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border: 1px solid var(--hub-border);
-  border-radius: 50%;
-  background: var(--hub-surface);
-  color: var(--hub-text);
-}
-.tn-history-way > button:hover:enabled {
-  background: var(--hub-hover);
-}
-.tn-history-way > button:disabled {
-  opacity: 0.35;
-}
-@media (hover: none), (pointer: coarse) {
-  .tn-history-way {
-    display: none;
-  }
-}
 /* Years that do not all fit slide, a year at a time, and the edge of the next one shows. */
 .tn-history-years {
   overflow-x: auto;

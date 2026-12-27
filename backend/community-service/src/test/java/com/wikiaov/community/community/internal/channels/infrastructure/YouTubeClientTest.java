@@ -220,10 +220,26 @@ class YouTubeClientTest {
         var videos = client.videos(List.of("CCCCCCCCCCC", "FFFFFFFFFFF"));
 
         assertThat(videos.get(0).broadcast()).isNull();
+        assertThat(videos.get(0).watching()).isNull();
         assertThat(videos.get(0).streamed()).isTrue();
         assertThat(videos.get(1).streamed()).isFalse();
         assertThat(queries.get("/youtube/v3/videos")).contains("part=snippet,contentDetails,statistics,"
                 + "liveStreamingDetails");
+    }
+
+    @Test
+    void aBroadcastThatIsOnSaysHowManyFollowItAndSinceWhen() {
+        answers.put("/youtube/v3/videos", json("""
+                {"items":[{"id":"LLLLLLLLLLL","snippet":{"title":"Semi-final","publishedAt":"2026-12-26T03:00:00Z",
+                  "liveBroadcastContent":"live"},"liveStreamingDetails":{"actualStartTime":"2026-12-26T03:30:00Z",
+                  "concurrentViewers":"17800"}}]}
+                """));
+
+        var video = client.videos(List.of("LLLLLLLLLLL")).get(0);
+
+        assertThat(video.broadcast()).isEqualTo(Broadcast.LIVE);
+        assertThat(video.watching()).isEqualTo(17_800L);
+        assertThat(video.startedAt()).isEqualTo("2026-12-26T03:30:00Z");
     }
 
     @Test

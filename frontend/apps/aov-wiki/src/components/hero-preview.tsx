@@ -42,12 +42,6 @@ export function HeroPreview({
   children: ReactNode
 }) {
   const { locale } = useWikiContext()
-  const roles = localizedHeroOptions(HERO_ROLES, locale).filter((option) => hero.roles.includes(option.value))
-  const lanes = localizedHeroOptions(HERO_POSITIONS, locale).filter((option) => hero.positions?.includes(option.value))
-  const level = typeof hero.difficulty === "number" ? difficultyLevel(hero.difficulty, DIFFICULTY_MAXIMUM) : undefined
-  const band = level
-    ? HERO_DIFFICULTIES.find((option) => option.value === difficultyBand(level).toUpperCase())
-    : undefined
   const percent = (value: number | null) => (value === null ? "—" : `${value.toLocaleString(locale)}%`)
   const rates = standing && (standing.winRate ?? standing.pickRate ?? standing.banRate) !== null
 
@@ -61,44 +55,7 @@ export function HeroPreview({
           {hero.name}
           {standing && standing.tier !== null && <HeroTierMark tier={standing.tier} />}
         </p>
-        <dl className="wiki-hero-preview-facts">
-          {!!roles.length && (
-            <div>
-              <dt>{wikiText(locale, "Vai trò", "Role")}</dt>
-              <dd>
-                {roles.map((role) => (
-                  <span key={role.value}>
-                    <HeroGlyph name={role.glyph} className="wiki-hero-preview-glyph" />
-                    {role.label}
-                  </span>
-                ))}
-              </dd>
-            </div>
-          )}
-          {!!lanes.length && (
-            <div>
-              <dt>{wikiText(locale, "Vị trí", "Lane")}</dt>
-              <dd>
-                {lanes.map((lane) => (
-                  <span key={lane.value}>
-                    <HeroGlyph name={lane.glyph} className="wiki-hero-preview-glyph" />
-                    {lane.label}
-                  </span>
-                ))}
-              </dd>
-            </div>
-          )}
-          {level && band && (
-            <div>
-              <dt>{wikiText(locale, "Độ khó", "Difficulty")}</dt>
-              <dd>
-                <span>
-                  <HeroGlyph name={band.glyph} className="wiki-hero-preview-glyph" />
-                  {wikiText(locale, DIFFICULTY_WORDS[level - 1]![0], DIFFICULTY_WORDS[level - 1]![1])}
-                </span>
-              </dd>
-            </div>
-          )}
+        <HeroFacts hero={hero}>
           <PreviewPrice price={price} locale={locale} />
           {release && (
             <div>
@@ -110,7 +67,7 @@ export function HeroPreview({
               </dd>
             </div>
           )}
-        </dl>
+        </HeroFacts>
         {rates && (
           <dl className="wiki-hero-preview-rates">
             <div>
@@ -130,6 +87,59 @@ export function HeroPreview({
         {action && <div className="wiki-hero-preview-action">{action}</div>}
       </HoverCardContent>
     </HoverCard>
+  )
+}
+
+/** What a hero is, a row a fact: roles, lanes and how hard it is, then the rows the caller adds. */
+export function HeroFacts({ hero, children }: { hero: HeroListItem; children?: ReactNode }) {
+  const { locale } = useWikiContext()
+  const roles = localizedHeroOptions(HERO_ROLES, locale).filter((option) => hero.roles.includes(option.value))
+  const lanes = localizedHeroOptions(HERO_POSITIONS, locale).filter((option) => hero.positions?.includes(option.value))
+  const level = typeof hero.difficulty === "number" ? difficultyLevel(hero.difficulty, DIFFICULTY_MAXIMUM) : undefined
+  const band = level
+    ? HERO_DIFFICULTIES.find((option) => option.value === difficultyBand(level).toUpperCase())
+    : undefined
+  return (
+    <dl className="wiki-hero-preview-facts">
+      {!!roles.length && (
+        <div>
+          <dt>{wikiText(locale, "Vai trò", "Role")}</dt>
+          <dd>
+            {roles.map((role) => (
+              <span key={role.value}>
+                <HeroGlyph name={role.glyph} className="wiki-hero-preview-glyph" />
+                {role.label}
+              </span>
+            ))}
+          </dd>
+        </div>
+      )}
+      {!!lanes.length && (
+        <div>
+          <dt>{wikiText(locale, "Vị trí", "Lane")}</dt>
+          <dd>
+            {lanes.map((lane) => (
+              <span key={lane.value}>
+                <HeroGlyph name={lane.glyph} className="wiki-hero-preview-glyph" />
+                {lane.label}
+              </span>
+            ))}
+          </dd>
+        </div>
+      )}
+      {level && band && (
+        <div>
+          <dt>{wikiText(locale, "Độ khó", "Difficulty")}</dt>
+          <dd>
+            <span>
+              <HeroGlyph name={band.glyph} className="wiki-hero-preview-glyph" />
+              {wikiText(locale, DIFFICULTY_WORDS[level - 1]![0], DIFFICULTY_WORDS[level - 1]![1])}
+            </span>
+          </dd>
+        </div>
+      )}
+      {children}
+    </dl>
   )
 }
 

@@ -6,16 +6,25 @@
   pointer-events: none;
 }
 
-/* The versions drawn small in the place of one picture, as a phone draws the apps of a folder. */
+/* The versions drawn small in the place of one picture, as a phone draws the apps of a folder; two of them, which would
+   leave half the place empty, stand one over the other's corner. */
 .wiki-role-folder-art {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: center;
   gap: 2px;
-  padding: 2px;
-  border-radius: var(--aov-radius-control);
-  background: color-mix(in srgb, var(--aov-text) 16%, var(--aov-raised));
-  outline: 1px solid var(--aov-line-strong);
+}
+.wiki-role-folder-art[data-pair] {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: stretch;
+}
+.wiki-role-folder-art[data-pair] > * {
+  width: 66%;
+  grid-area: 1 / 1;
+}
+.wiki-role-folder-art[data-pair] > :last-child {
+  align-self: end;
+  justify-self: end;
 }
 .wiki-role-folder-version {
   position: relative;
@@ -26,6 +35,7 @@
   height: auto;
   aspect-ratio: 1;
   border-radius: 3px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--aov-text) 18%, var(--aov-bg));
 }
 /* When the versions changed apart, each small picture carries its own change in a corner, as a phone marks an app. */
 .wiki-role-folder-badge {
@@ -72,4 +82,11 @@
 }
 .wiki-role-folder-option[data-chosen] .wiki-role-folder-option-name {
   color: var(--aov-wiki-gold);
+}
+
+/* Where a card tells what its item gives, a folder tells how many versions a press lists. */
+.wiki-role-folder-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }

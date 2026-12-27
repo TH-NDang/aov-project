@@ -1,12 +1,13 @@
 import { useState } from "react"
 import { useSearchParams } from "react-router"
-import { Plus } from "lucide-react"
+import { GitCompareArrows, Plus } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { FilterTab, FilterTabs } from "@aov/ui/components/filter-tabs"
 import { useSession } from "@/app/auth/auth-gate"
 import { confirmDiscard } from "@/components/confirm-dialog"
 import { PageLeaveGuard } from "@/components/page-leave-guard"
 import { EmptyState, ErrorState, LoadingState } from "@/components/query-state"
+import { ToolSheet } from "@/components/tool-sheet"
 import {
   useContentLocale,
   usePublicationOverview,
@@ -19,13 +20,15 @@ import {
   PatchAdditionalEditor,
   PatchAdditionalNotes,
 } from "@/features/publishing/components/setup/patch-additional-notes"
+import { onTestServer } from "@/features/publishing/components/setup/patch-test-server"
 import { PatchReleaseForm } from "@/features/publishing/components/setup/shared-version-setup"
 import { currentCatalogScope, resolveCatalogScope } from "@/lib/catalog-scope"
 import { useCreateDefaultRuleset } from "./create-default-ruleset"
 import { CreateSheet, type Creating } from "./create-sheet"
 import { HeroChanges } from "./hero-changes"
 import { MarketsSheet } from "./markets-sheet"
-import { patchesBySeason, patchState } from "./patch-names"
+import { patchesBySeason, patchName, patchState } from "./patch-names"
+import { PatchCompare } from "./patch-compare"
 import { PatchPicker } from "./patch-picker"
 import { PatchTools } from "./patch-tools"
 import { useHeroDrafts, type HeroDrafts } from "./use-hero-drafts"
@@ -78,16 +81,18 @@ export function PatchPage() {
       { replace, preventScrollReset: true },
     )
   const pick = (patch: Variant) => show({ season: patch.seasonId ?? "", patch: patch.id })
-  const showMarkets = (open: boolean) =>
+  /** What lies over the page is in the address, so a link leads to it and going back returns to it. */
+  const showTab = (tab: "markets" | "compare" | "") =>
     setParams(
       (current) => {
         const next = new URLSearchParams(current)
-        if (open) next.set("tab", "markets")
+        if (tab) next.set("tab", tab)
         else next.delete("tab")
         return next
       },
       { preventScrollReset: true },
     )
+  const testing = !!data && !!variant && onTestServer(variant, data)
 
   return (
     <div className="pat-page">
@@ -105,6 +110,11 @@ export function PatchPage() {
         {data && (
           <PatchPicker data={data} variant={variant} onPick={pick} onCreate={canWrite ? setCreating : undefined} />
         )}
+        {testing && (
+          <Button type="button" variant="outline" className="pat-compare" onClick={() => showTab("compare")}>
+            <GitCompareArrows aria-hidden /> So với bản chính
+          </Button>
+        )}
         {data && variant && (
           <Domains variant={variant} locale={locale} active={domain} onPick={(key) => show({ domain: key })} />
         )}
@@ -117,7 +127,7 @@ export function PatchPage() {
               variant={variant}
               data={data}
               locale={locale}
-              onMarkets={() => showMarkets(true)}
+              onMarkets={() => showTab("markets")}
               onCreateRuleset={
                 capabilities.includes("region:admin") && !data.rulesets.length
                   ? () => createRuleset.mutate(data.markets)
@@ -149,11 +159,18 @@ export function PatchPage() {
           <CreateSheet creating={creating} data={data} onClose={() => setCreating(null)} onMade={pick} />
           <MarketsSheet
             open={params.get("tab") === "markets"}
-            onClose={() => showMarkets(false)}
+            onClose={() => showTab("")}
             data={data}
             variant={variant}
             locale={locale}
           />
+          <ToolSheet
+            title={variant ? `${patchName(variant)} so với bản chính` : ""}
+            open={testing && params.get("tab") === "compare"}
+            onClose={() => showTab("")}
+          >
+            {testing && <PatchCompare variant={variant} locale={locale} />}
+          </ToolSheet>
         </>
       )}
     </div>

@@ -2,8 +2,8 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { GameContent, Lane, Participant, Side } from "@aov/community-contracts"
 import { DRAFT_ORDER } from "../src/features/esports/model/draft"
-import { bansPerSide, recordingProgress } from "../src/features/esports/model/recording-progress"
-import { completeGame, game, seat } from "./fixtures/match-records"
+import { bansPerSide, recordingProgress, videoExcused } from "../src/features/esports/model/recording-progress"
+import { completeGame, game, match, seat } from "./fixtures/match-records"
 
 test("recording progress separates required data, source-dependent loadouts and the confirmed state", () => {
   const pick = (name: string) => ({ id: null, name })
@@ -305,4 +305,47 @@ test("a game with a video of its own still asks for its heroes where the tournam
 
   assert.equal(progress.lost, false)
   assert.equal(progress.steps.find((step) => step.id === "heroes")?.required, true)
+})
+
+const VIDEO = "https://www.youtube.com/watch?v=LMwyudO4a94"
+
+test("a match without a video is asked for one from 2023 on, not before", () => {
+  const { content } = match()
+
+  assert.deepEqual(
+    [2022, 2023, null].map((year) => videoExcused(content, year)),
+    [true, false, false],
+  )
+})
+
+test("a match marked as having no video left is not asked for one until it has a video again", () => {
+  const marked = match(undefined, { videoLost: true }).content
+
+  assert.equal(videoExcused(marked, 2026), true)
+  assert.equal(videoExcused({ ...marked, sourceUrl: VIDEO }, 2026), false)
+})
+
+test("a match of an old tournament with a video is asked for what the video shows", () => {
+  assert.equal(videoExcused(match(undefined, { sourceUrl: VIDEO }).content, 2019), false)
+})
+
+test("a match marked as having no video left does not ask for it", async () => {
+  const { matchRecording } = await import("../src/features/esports/model/match-recording")
+  const marked = match([1, 0], { bestOf: 1, videoLost: true }).content
+
+  const { gaps } = matchRecording(marked, [game(1, "a", { durationSeconds: 900 })])
+
+  assert.deepEqual(gaps, [])
+})
+
+test("the games of a tournament are excused by their own match", async () => {
+  const { publishRows } = await import("../src/features/esports/model/match-publishing")
+  const of = (seriesId: string, number: number) => game(number, "a", { seriesId, durationSeconds: 900 })
+
+  const rows = publishRows([of("gone", 1), of("open", 2)], 2026, ({ seriesId }) => seriesId === "gone")
+
+  assert.deepEqual(
+    rows.map((row) => row.state),
+    ["lost", "blocked"],
+  )
 })

@@ -9,6 +9,7 @@ import { Travel } from "./components/travel"
 import { MusicDeck } from "./components/music-deck"
 import { MUSIC_SHOWN } from "./lib/music-switch"
 import { useTrail } from "./lib/use-way-up"
+import { useWatchedAccount } from "./lib/watched-account"
 import { exploreTarget, oldCreatorsTarget, oldPeopleTarget, TEAMS_PATH, type OldAddress } from "./lib/people-lists"
 import { VideoFrame } from "./components/video-frame"
 import { OnDemandPage, pageFile, usePagesAhead, type PageFile } from "./components/page-files"
@@ -41,6 +42,8 @@ const pages = {
   teams: pageFile(() => import("./features/tournaments/pages/teams-page"), "TeamsPage"),
   video: pageFile(() => import("./features/community/pages/video-page"), "VideoPage"),
   shorts: pageFile(() => import("./features/community/pages/shorts-page"), "ShortsPage"),
+  live: pageFile(() => import("./features/community/pages/live-page"), "LivePage"),
+  official: pageFile(() => import("./features/community/pages/official-page"), "OfficialPage"),
   channels: pageFile(() => import("./features/community/pages/channels-page"), "ChannelsPage"),
   credits: pageFile(() => import("./features/tournaments/pages/credits-page"), "CreditsPage"),
 }
@@ -60,6 +63,8 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
   ["/games/:id", pages.game],
   ["/videos/:id", pages.video],
   ["/shorts/:id", pages.shorts],
+  ["/live", pages.live],
+  ["/official", pages.official],
   ["/pages/:code", pages.profile],
   ["/members/:id", pages.member],
   ["/posts/:id", pages.post],
@@ -72,6 +77,8 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
 const WARM = [
   pages.video,
   pages.shorts,
+  pages.live,
+  pages.official,
   pages.directory,
   pages.competition,
   pages.match,
@@ -94,11 +101,14 @@ const SHAPES: readonly (readonly [string, PageShape, [string, string]?, string?]
   ["/pages/:code", "profile", ["Trang", "Page"]],
   ["/pages", "page", ["Trang", "Pages"]],
   ["/videos/:id", "page", ["Bảng tin", "Feed"]],
+  ["/live", "page", ["Đang trực tiếp", "Live now"]],
+  ["/official", "page", ["Kênh chính thức", "Official channels"]],
 ]
 
 export default function App() {
   // Each page is written down under its entry of the history, so a link up to it goes back to it (place-trail.tsx).
   useTrail()
+  useWatchedAccount()
   usePagesAhead(PAGE_ROUTES, WARM)
   return (
     <>
