@@ -33,6 +33,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -112,13 +113,29 @@ public class CommunityFeed {
     /** One video of the feed by its YouTube id; {@code LIBRARY_VIDEO_NOT_FOUND} when no side has it. */
     @Transactional(readOnly = true)
     public FeedVideo one(String youtubeId) {
+        return held().filter(video -> youtubeId.equals(video.id())).findFirst()
+                .orElseGet(() -> view(library.one(youtubeId), officialPages()));
+    }
+
+    /**
+     * Those of {@code youtubeIds} that are on now, or that the channels published lately, as they stand; the library's
+     * videos are not among them.
+     */
+    @Transactional(readOnly = true)
+    public Map<String, FeedVideo> held(Collection<String> youtubeIds) {
+        return youtubeIds.isEmpty()
+                ? Map.of()
+                : held().filter(video -> youtubeIds.contains(video.id()))
+                        .collect(Collectors.toMap(FeedVideo::id, Function.identity(), (first, later) -> first));
+    }
+
+    private Stream<FeedVideo> held() {
         var broadcast = live();
         return Stream
                 .of(broadcast.live().stream().map(video -> watched(video, Broadcast.LIVE)),
                         broadcast.upcoming().stream().map(video -> watched(video, Broadcast.UPCOMING)),
                         creators.videos().stream(), regional.videos().stream(), broadcast.ended().stream())
-                .flatMap(Function.identity()).filter(video -> youtubeId.equals(video.id())).findFirst()
-                .orElseGet(() -> view(library.one(youtubeId), officialPages()));
+                .flatMap(Function.identity());
     }
 
     /**

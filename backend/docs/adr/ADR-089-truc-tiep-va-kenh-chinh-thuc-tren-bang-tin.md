@@ -34,8 +34,8 @@ chưa có chỗ nào ngoài trang của từng kênh.
    ghi kết thúc trong 24 giờ cho đủ 6 thẻ, khu vực của người xem trước. Thẻ ghi "Xem lại" và giờ kết thúc. Không còn ai
    phát thì hàng mang tên "Vừa phát xong". Máy chủ thấy một buổi đã tắt thì đưa ngay vào phần vừa phát xong khi YouTube có
    độ dài của bản ghi, không chờ lượt đọc danh sách kênh kế tiếp.
-8. **Trình duyệt nhớ video đã xem tới đâu**, 300 video gần nhất, không gửi lên máy chủ (`lib/watched-videos.ts`). Video xem
-   dở có vạch ở chân ảnh và mở lại thì chạy tiếp từ đó; video đã xem hết ghi "Đã xem" và không còn trong hai hàng kéo ngang.
+8. **Trang nhớ video đã xem tới đâu**, 300 video gần nhất (`lib/watched-videos.ts`): của khách nằm trong trình duyệt, của
+   tài khoản lưu trên máy chủ từ ADR-093. Video xem dở có vạch ở chân ảnh và mở lại thì chạy tiếp từ đó; video đã xem hết ghi "Đã xem" và không còn trong hai hàng kéo ngang.
    Buổi trực tiếp được nhớ theo giờ người xem rời đi, vì trình phát YouTube đếm giây của buổi đang phát không khớp với bản
    ghi; bản ghi có giờ đăng là giờ kết thúc, nên từ đó tính ra chỗ xem tiếp.
 
@@ -45,15 +45,13 @@ chưa có chỗ nào ngoài trang của từng kênh.
   lượt cho 59 kênh đã gần 6.000 trong ngân sách 8.000 của cả ngày.
 - **Đưa mọi kênh chính thức vào thư viện video.** Thư viện là phần của Wiki, tự đăng video lên Wiki và đọc trọn kho cũ. Video
   tiếng Thái hay tiếng Trung không thuộc Wiki tiếng Việt.
-- **Lưu lịch sử xem vào tài khoản.** Đồng bộ được giữa máy tính và điện thoại, nhưng cần bảng mới, và là dữ liệu riêng tư
-  phải có chỗ xem và xóa. Khách không có tài khoản vẫn cần bản trong trình duyệt, nên bản này làm trước.
 - **Hỏi vị trí theo địa chỉ IP.** Cần thêm dịch vụ và một dữ liệu cá nhân mới chỉ để đoán điều người xem tự chọn được.
 
 ## Đánh đổi
 
 - Buổi phát mới có thể hiện muộn tới khoảng nửa giờ.
 - Hàng trực tiếp chỉ gồm kênh có page trên Stream.
-- Video đã xem không theo người dùng sang máy khác, và mất khi xóa dữ liệu trình duyệt.
+- Video khách đã xem không theo họ sang máy khác, và mất khi xóa dữ liệu trình duyệt.
 - Đọc trạng thái mỗi 5 phút suốt ngày tốn tối đa khoảng 600 đơn vị, kênh chính thức khoảng 400, trong ngân sách 8.000 một ngày.
 
 ## Kiểm chứng

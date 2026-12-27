@@ -104,7 +104,8 @@ public final class PageViews {
      * hides their page, and {@code authorRegion} the country that page shows. {@code likes} counts every reaction, {@code reactions} counts them by kind, and
      * {@code reaction} is the reader's own, null for anonymous lists. {@code authorProfileKey} names the writer's profile
      * card in wiki-service (ADR-042), null exactly when {@code authorId} is. {@code subjects} are what the post is about
-     * besides its page, in its order, each written {@code kind:id} as a reference names it (ADR-058).
+     * besides its page, in its order, each written {@code kind:id} as a reference names it (ADR-058). {@code views} counts
+     * how often it was read (ADR-093).
      */
     public record Post(
             UUID id,
@@ -129,7 +130,14 @@ public final class PageViews {
             Map<Reaction, Long> reactions,
             @Nullable String authorRegion,
             @Nullable UUID authorProfileKey,
-            List<String> subjects
+            List<String> subjects,
+            long views
+    ) {
+    }
+
+    /** How often a post was read, after one more reading. */
+    public record PostViews(
+            long views
     ) {
     }
 
