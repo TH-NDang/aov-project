@@ -58,3 +58,5 @@ Một test tích hợp dựng lại đúng tình huống này và thất bại t
   ngày ra mắt nó thành bản hiện hành và bản vá giữ số cũ.
 - Test tích hợp: bản vá được xếp trước bản thử nghiệm đã hẹn giờ ra mắt; bỏ ngày bị từ chối khi đã có bản ghi sau ra mắt.
 - Unit test: thứ tự các bản khi đọc, danh sách trang thử nghiệm, tổng quan Admin.
+- Trang Patch của Admin có "So với bản chính" cho bản thử nghiệm: nó đọc danh sách công khai như người xem Wiki và báo mục
+  nào của bản chính lấy số thử nghiệm, nên ai cũng kiểm tra lại được sau mỗi lần ghi.
