@@ -6,6 +6,8 @@ it cannot be heard. The recording and the text go in. Then, six and a quarter ti
 model thinks of what comes next and a smaller one of how it sounds, and from noise four frames of sound are drawn that
 fit both. The frames become sound at the end."""
 
+import ctypes
+import sys
 from functools import cached_property
 from pathlib import Path
 
@@ -56,7 +58,9 @@ class VoxCPM:
         options.use_per_session_threads = False
         # Each line is of another length, and the arena would keep the memory of the longest of them all.
         options.enable_cpu_mem_arena = False
-        return ort.InferenceSession(str(self.folder / f"{name}.onnx"), options, providers=["CPUExecutionProvider"])
+        opened = ort.InferenceSession(str(self.folder / f"{name}.onnx"), options, providers=["CPUExecutionProvider"])
+        _make_room()
+        return opened
 
     @cached_property
     def _listen(self) -> ort.InferenceSession:
@@ -148,6 +152,17 @@ class VoxCPM:
             some = frames[start : at + AT_ONCE].T[None]
             parts.append(self._speak.run(None, {"frames": some})[0][0, 0, (at - start) * FRAME :])
         return np.concatenate(parts)
+
+
+def _make_room() -> None:
+    """Opening a part reads its numbers in two orders, and only one of them is needed afterwards. Linux lets go of the
+    rest by itself; Windows counts it as in use until it is told, which leaves a small machine with nothing free."""
+    if sys.platform == "win32":
+        kernel = ctypes.WinDLL("kernel32")
+        kernel.GetCurrentProcess.restype = ctypes.c_void_p
+        kernel.SetProcessWorkingSetSize.argtypes = ctypes.c_void_p, ctypes.c_size_t, ctypes.c_size_t
+        everything = ctypes.c_size_t(-1)
+        kernel.SetProcessWorkingSetSize(kernel.GetCurrentProcess(), everything, everything)
 
 
 def _times() -> list[float]:
