@@ -46,6 +46,13 @@ def draft_frames(heroes, hover=None, turn_seconds=10, step=2):
 HEROES = [f"hero-{n + 1}" for n in range(len(TURNS))]
 
 
+def record_of(heroes):
+    """The game's record of this draft: each team's bans in the order made, its picks as its line-up."""
+    of = {(k, s): [{"id": h} for h, turn in zip(heroes, TURNS) if turn == (k, s)] for k, s in set(TURNS)}
+    return {"sides": [{"side": s, "bans": of[("BAN", s)], "participants": [{"hero": h} for h in of[("PICK", s)]]}
+                      for s in ("BLUE", "RED")]}
+
+
 class DraftReadTest(unittest.TestCase):
     def test_every_turn_gets_the_hero_locked_in_it(self):
         d = read(draft_frames(HEROES), 1920)
@@ -62,6 +69,15 @@ class DraftReadTest(unittest.TestCase):
 
         self.assertEqual(d.turns[9]["hero"], "hero-10")
         self.assertNotIn("hovered", [t["hero"] for t in d.turns])
+
+    def test_a_ban_never_read_leaves_its_own_turn_open(self):
+        frames = [(t, [s for s in seen if s.hero != "hero-3"]) for t, seen in draft_frames(HEROES)]
+
+        d = read(frames, 1920, record_of(HEROES))
+
+        blue = [t for t in d.turns if (t["kind"], t["side"]) == ("BAN", "BLUE")]
+        self.assertEqual([t["hero"] for t in blue], ["hero-1", None, "hero-12", "hero-14"])
+        self.assertEqual([t["atSecond"] for t in blue[2:]], [120, 140])
 
     def test_the_cards_at_the_lock_are_in_lane_order(self):
         d = read(draft_frames(HEROES), 1920)
@@ -301,6 +317,14 @@ class AgreeTest(unittest.TestCase):
         agree(turns, RECORD)
 
         self.assertEqual((turns[1]["hero"], turns[1]["atSecond"]), ("b2", None))
+
+    def test_a_ban_left_over_does_not_fill_a_turn_the_record_gives_to_another(self):
+        turns = [{"order": o, "kind": "BAN", "side": "BLUE", "hero": h, "atSecond": None}
+                 for o, h in ((1, "hero-1"), (3, "hero-14"), (12, "hero-12"), (14, None))]
+
+        agree(turns, record_of(HEROES))
+
+        self.assertEqual([t["hero"] for t in turns], ["hero-1", "hero-14", "hero-12", None])
 
     def test_a_ban_read_for_a_team_whose_record_keeps_no_ban_stays(self):
         record = {"sides": [{"side": "BLUE", "bans": [], "participants": [{"hero": {"id": "p1"}}]}]}

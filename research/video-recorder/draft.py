@@ -27,6 +27,7 @@ TURNS = [("BAN", "BLUE"), ("BAN", "RED"), ("BAN", "BLUE"), ("BAN", "RED"),
          ("PICK", "BLUE"), ("PICK", "RED"), ("PICK", "RED"), ("PICK", "BLUE"), ("PICK", "BLUE"), ("PICK", "RED"),
          ("BAN", "RED"), ("BAN", "BLUE"), ("BAN", "RED"), ("BAN", "BLUE"),
          ("PICK", "RED"), ("PICK", "BLUE"), ("PICK", "BLUE"), ("PICK", "RED")]
+BANS = 4  # bans of one team
 # The draft is drawn below this share of the picture's height; the picks of earlier games, which some broadcasts show
 # higher up, are left out.
 BAND = 0.62
@@ -126,14 +127,24 @@ def _grid(xs: list[float], side: str, places: int) -> tuple[float, float] | None
     return centres[0], step if side == "BLUE" else -step
 
 
-def read(frames: list[tuple[float, list[Seen]]], width: int) -> Draft:
+def ban_places(bans: list[str], record: list[str | None]) -> dict[int, str]:
+    """The place of each ban read, outer edge first. A ban the reader missed leaves no gap between the others, so where
+    some are missing the places come from the game's record, which keeps the bans in the order they were made; not when
+    the bans read stand in another order than there."""
+    if len(bans) < BANS and len(record) == BANS and [h for h in record if h in bans] == bans:
+        return {record.index(h): h for h in bans}
+    return dict(enumerate(bans))
+
+
+def read(frames: list[tuple[float, list[Seen]]], width: int, content: dict | None = None) -> Draft:
     """frames: (video second, heroes found) in time order, from before the draft to after its lock.
 
     The draft frames are those that show the draft rows of the richest frame, at their sizes: grey heroes in the ban
     row (one shown in colour while it is being chosen), heroes in the pick row. A frame with several coloured heroes in
     the ban row is another picture of the draft (some broadcasts show a small one in between) and is left out.
 
-    Bans keep their places, filled from the team's outer edge inward, so their order is their place on the last frames.
+    Bans keep their places, filled from the team's outer edge inward, so their order is their place on the last frames
+    (content, the game's record, gives the places where the reader missed one).
     Picks fill their team's cards from the outer edge in pick order during the draft, and only at its end are put in
     lane order. So a pick's turn is the card it first shows on, and its second the frame it first shows on. A hero first
     seen once the cards were put in lane order takes the card left free (its order against the other late one is a
@@ -236,7 +247,7 @@ def read(frames: list[tuple[float, list[Seen]]], width: int) -> Draft:
             d.notes.append(f"BAN {side}: {len(bans)} heroes seen in the ban row, the 4 most seen kept")
             keep4 = set(sorted(bans, key=lambda h: -count[h])[:4])
             bans = [h for h in bans if h in keep4]
-        placed[("BAN", side)] = dict(enumerate(bans))
+        placed[("BAN", side)] = ban_places(bans, pool_of(content or {}, "BAN", side))
         grid = _grid(xs[("PICK", side)], side, 5)
         picks = sorted([h for h in final if kind_side[h] == ("PICK", side)], key=lambda h: first[h])
         if grid is None:
@@ -556,7 +567,8 @@ def agreeing(turns: list[dict], content: dict) -> int:
 def agree(turns: list[dict], content: dict) -> list[str]:
     """Holds the turns to the game's record (heroes and bans known from Liquipedia): a hero the record does not have
     for that team and kind is a misreading and the turn is left empty; a team with one turn of a kind left empty and
-    one hero of that kind left over gets it, with no second. A team whose record has none of a kind (games before 2021
+    one hero of that kind left over gets it, with no second, but a ban only where the four then stand as the record has
+    them: elsewhere the places of the bans read are not sure. A team whose record has none of a kind (games before 2021
     often keep no bans) keeps what was read. Returns notes."""
     notes = []
     for t in turns:
@@ -572,6 +584,11 @@ def agree(turns: list[dict], content: dict) -> list[str]:
             empty = [t for t in mine if t.get("hero") is None]
             left = [h for h in pool_of(content, kind, side) if h and h not in {t.get("hero") for t in mine}]
             if len(empty) == 1 and len(left) == 1:
+                order = [t["hero"] or left[0] for t in mine]
+                if kind == "BAN" and len(mine) == BANS and order != pool_of(content, kind, side):
+                    notes.append(f"turn {empty[0]['order']}: the bans of {side} stand in another order than in the"
+                                 f" record, left empty")
+                    continue
                 empty[0]["hero"] = left[0]
                 empty[0]["atSecond"] = None
                 empty[0]["filled"] = True
