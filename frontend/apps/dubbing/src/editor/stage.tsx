@@ -29,7 +29,7 @@ export function Stage({ compact = false }: { compact?: boolean }) {
       <div className="dub-transport">
         <div className="flex">
           {!compact && (
-            <IconButton label="Câu trước" keys="↑" onClick={() => step(-1)}>
+            <IconButton label="Câu trước" keys="↑" className="max-[1179px]:hidden" onClick={() => step(-1)}>
               <SkipBack />
             </IconButton>
           )}
@@ -42,7 +42,7 @@ export function Stage({ compact = false }: { compact?: boolean }) {
             {playing ? <Pause className="fill-current" /> : <Play className="fill-current" />}
           </IconButton>
           {!compact && (
-            <IconButton label="Câu sau" keys="↓" onClick={() => step(1)}>
+            <IconButton label="Câu sau" keys="↓" className="max-[1179px]:hidden" onClick={() => step(1)}>
               <SkipForward />
             </IconButton>
           )}
@@ -63,7 +63,7 @@ function Clock() {
     if (shown.current && shown.current.textContent !== text) shown.current.textContent = text
   })
   return (
-    <span className="text-sm text-muted-foreground tabular-nums">
+    <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
       <span ref={shown} className="text-foreground">
         0:00
       </span>
@@ -91,8 +91,8 @@ export function BedVolume() {
   const { project, change } = useEditor()
   return (
     <Tip label="Nhạc và tiếng game">
-      <label className="flex items-center gap-2 text-muted-foreground">
-        <Volume2 className="size-4" />
+      <label className="flex max-w-full items-center gap-2 justify-self-end text-muted-foreground">
+        <Volume2 className="size-4 shrink-0" />
         <input
           type="range"
           className="dub-slider"
