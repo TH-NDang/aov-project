@@ -13,7 +13,7 @@ import { WarehouseHeading } from "./warehouse-heading"
 const PLACEHOLDERS: Record<WarehouseKind, number> = { items: 15, enchantments: 4, arcana: 18, spells: 9 }
 
 /**
- * The catalog's place while it loads, in the grid its entries will take: the item board's three columns under its hint
+ * The catalog's place while it loads, in the grid its entries will take: the item board's three columns under its first
  * line, or the arcana under the heading of their first group.
  */
 export function WarehouseSkeleton({ kind }: { kind: WarehouseKind }) {
@@ -33,15 +33,29 @@ export function WarehouseSkeleton({ kind }: { kind: WarehouseKind }) {
   )
 }
 
+/** The place of an item's detail beside the board, where it stands from the start. */
+export function ItemDetailWaiting() {
+  return (
+    <div className="wiki-warehouse-detail wiki-warehouse-panel wiki-item-detail-waiting" aria-hidden="true">
+      <span className="wiki-skeleton" />
+      <span className="wiki-skeleton" />
+      <span className="wiki-skeleton" />
+    </div>
+  )
+}
+
 /** What stands above each catalog while the page's code arrives, as tall as the filters that will take its place. */
 function ControlsWaiting({ kind }: { kind: WarehouseKind }) {
   const { locale } = useWikiContext()
   const wide = usePageLayout() === "wide"
   if (!wide && kind === "items")
     return (
-      <WikiFilterBar label={wikiText(locale, "Lọc trang bị", "Filter equipment")}>
-        <ItemGroupsWaiting />
-      </WikiFilterBar>
+      <>
+        <div className="wiki-item-stat-filter-waiting wiki-skeleton" />
+        <WikiFilterBar label={wikiText(locale, "Lọc trang bị", "Filter equipment")}>
+          <ItemGroupsWaiting />
+        </WikiFilterBar>
+      </>
     )
   if (!wide && kind === "arcana") return <WikiFilterBarWaiting fields={2} />
   // On a wide screen the arcana's filters stand on the head's line; the talents have none.
@@ -49,9 +63,12 @@ function ControlsWaiting({ kind }: { kind: WarehouseKind }) {
   return (
     <div className="wiki-warehouse-controls">
       {kind === "items" ? (
-        <div className="wiki-item-controls-line">
-          <ItemGroupsWaiting />
-        </div>
+        <>
+          <div className="wiki-item-stat-filter-waiting wiki-skeleton" />
+          <div className="wiki-item-controls-line">
+            <ItemGroupsWaiting />
+          </div>
+        </>
       ) : (
         <div className="wiki-warehouse-subbar" />
       )}
@@ -68,8 +85,11 @@ export function WarehouseRouteLoading() {
     <div className={`wiki-warehouse-page wiki-warehouse-${kind}`} aria-busy="true">
       {wide ? <WarehouseHeading title={wikiText(locale, ...SECTION_NAMES[kind]!)} /> : <VersionHead />}
       <ControlsWaiting kind={kind} />
-      <div className="wiki-warehouse-main">
-        <WarehouseSkeleton kind={kind} />
+      <div className="wiki-warehouse-body" data-detail={wide && kind === "items" ? kind : undefined}>
+        <div className="wiki-warehouse-main">
+          <WarehouseSkeleton kind={kind} />
+        </div>
+        {wide && kind === "items" && <ItemDetailWaiting />}
       </div>
     </div>
   )

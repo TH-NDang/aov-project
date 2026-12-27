@@ -6,15 +6,16 @@ import {
 } from "@aov/ui/components/public-overlay"
 import type { ShopVariantCell } from "@aov/ui/components/warehouse/item-shop-graph"
 import { ItemIcon } from "@aov/ui/components/warehouse/item-shop/graph-card"
-import { ItemPrice } from "@aov/ui/components/warehouse/item-price"
-import { cardChangeKinds, WarehouseBadges } from "@aov/ui/components/warehouse/warehouse-view"
+import { cardChangeKinds } from "@aov/ui/components/warehouse/warehouse-view"
 import { warehouseName } from "@aov/ui/lib/warehouse-content"
 import { cn } from "@aov/ui/lib/utils"
-import { ChangeKindMark, ChangeTag, ChangeTally } from "../../components/change-tag"
+import { ChangeKindMark, ChangeTag } from "../../components/change-tag"
 import { HeroGlyph } from "../../components/hero-glyph"
+import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { changeShortWord } from "../../lib/change-short-word"
 import { roleVersionChanges, sharedItemName, shopRole } from "../../lib/shop-roles"
+import { ItemFace } from "./items/item-face"
 import "./item-role-folder.css"
 
 /**
@@ -24,8 +25,8 @@ import "./item-role-folder.css"
  * opens it as its own card would. Once one is open the card takes its name.
  *
  * Versions may change apart, one made stronger and another weaker. The card then marks each small picture with its own
- * change, as a phone marks the apps of a folder, counts the kinds under the name, and the list gives each version its
- * tag, so no change is hidden behind the card.
+ * change, as a phone marks the apps of a folder, and the list gives each version its tag, so no change is hidden behind
+ * the card.
  */
 export function ItemRoleFolder({ placements, selectedId, related, dimmed, onChoose }: ShopVariantCell) {
   const { locale } = useWikiContext()
@@ -54,7 +55,7 @@ export function ItemRoleFolder({ placements, selectedId, related, dimmed, onChoo
     <div
       data-chosen={chosen ? "" : undefined}
       className={cn(
-        "wiki-role-folder group/card relative flex min-h-20 w-full min-w-0 items-center gap-1 rounded-xl border bg-card p-2",
+        "wiki-role-folder group/card relative flex w-full min-w-0 border",
         chosen
           ? "border-primary ring-2 ring-primary/20"
           : versions.some((v) => related.has(v.item.id)) && "border-primary/40",
@@ -73,32 +74,31 @@ export function ItemRoleFolder({ placements, selectedId, related, dimmed, onChoo
             `${title}: ${versions.length} versions by role (${spokenRoles.join(", ")}), pick one`,
           )}
         >
-          <span className="shop-item-art relative shrink-0">
-            <span className="wiki-role-folder-art">
-              {versions.slice(0, 4).map((version) => (
-                <span key={version.item.id} className="wiki-role-folder-version">
-                  <ItemIcon item={version.item} />
-                  {changes.apart && version.kinds[0] && (
-                    <span className="wiki-role-folder-badge">
-                      <ChangeKindMark kind={version.kinds[0]} size={12} />
-                    </span>
-                  )}
-                </span>
-              ))}
+          <ItemFace
+            picture={
+              <span className="wiki-role-folder-art" data-pair={versions.length === 2 ? "" : undefined}>
+                {versions.slice(0, 4).map((version) => (
+                  <span key={version.item.id} className="wiki-role-folder-version">
+                    <ItemIcon item={version.item} />
+                    {changes.apart && version.kinds[0] && (
+                      <span className="wiki-role-folder-badge">
+                        <ChangeKindMark kind={version.kinds[0]} size={12} />
+                      </span>
+                    )}
+                  </span>
+                ))}
+              </span>
+            }
+            mark={changes.shared[0] && <ChangeKindMark kind={changes.shared[0]} size={16} />}
+            price={prices.size === 1 ? versions[0]!.item.content.price : null}
+            name={title}
+            summary={roles.join(", ")}
+          >
+            <span className="wiki-role-folder-count">
+              {text(`${versions.length} bản`, `${versions.length} versions`)}
+              <WikiIcon name="chevron" size={14} />
             </span>
-            {prices.size === 1 && <ItemPrice amount={versions[0]!.item.content.price} badge />}
-          </span>
-          <span className="min-w-0 flex-1 space-y-0.5">
-            <span className="line-clamp-2 text-sm leading-tight font-semibold break-words">{title}</span>
-            <span className="shop-item-summary line-clamp-3 text-sm leading-tight break-words text-muted-foreground">
-              {text(`${versions.length} bản: ${roles.join(", ")}`, `${versions.length} versions: ${roles.join(", ")}`)}
-            </span>
-            {changes.apart ? (
-              <ChangeTally kinds={changes.counts} />
-            ) : (
-              changes.shared.length > 0 && <WarehouseBadges kinds={changes.shared} compact />
-            )}
-          </span>
+          </ItemFace>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"

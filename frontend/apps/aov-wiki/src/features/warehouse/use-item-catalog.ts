@@ -10,7 +10,7 @@ import {
   itemReaderContent,
   itemStatFilterCounts,
 } from "@aov/ui/lib/item-description"
-import { itemMatchesCategory, warehouseItemLayout } from "@aov/ui/lib/item-layout"
+import { warehouseItemLayout } from "@aov/ui/lib/item-layout"
 import {
   warehouseName,
   warehouseText,
@@ -18,13 +18,25 @@ import {
   type WarehouseGroup,
   type WarehouseKind,
 } from "../../lib/warehouse-types"
+import { givenStats } from "./items/item-given-model"
 
 export type WarehouseItem = Extract<PublishedWarehouseRecord, { kind: "items" }>
 export type WarehouseArcana = Extract<PublishedWarehouseRecord, { kind: "arcana" }>
 export type WarehouseEnchantment = Extract<PublishedWarehouseRecord, { kind: "enchantments" }>
 export type WarehouseSpell = Extract<PublishedWarehouseRecord, { kind: "spells" }>
 
-/** The view of the item catalog: the shop group on the board, the stats filtered on, and the order the detail steps in. */
+/** One group's items as the shop's columns hold them, from top to bottom and left to right. */
+function inShopOrder(items: WarehouseItem[], category: string) {
+  return category ? warehouseItemLayout(items, category).flatMap((section) => section.entries) : items
+}
+
+/** The item on top of the shop's last column, the one of finished items. */
+function firstFinished(items: WarehouseItem[], category: string) {
+  const columns = warehouseItemLayout(items, category).filter((section) => section.kind === "column")
+  return columns.at(-1)?.entries[0]
+}
+
+/** The view of the item catalog: the stats filtered on, the shop group on the board, and the order the detail steps in. */
 export function useItemCatalog({
   items,
   groups,
@@ -67,16 +79,19 @@ export function useItemCatalog({
     () => items.filter((item) => itemMatchesStatFilters(filterStatsOf(item), stats)),
     [items, filterStatsOf, stats],
   )
-  const inCategory = useCallback((item: WarehouseItem) => !category || itemMatchesCategory(item, category), [category])
-  const counts = useMemo(
-    () => itemStatFilterCounts(items.filter(inCategory).map(filterStatsOf), stats),
-    [items, inCategory, filterStatsOf, stats],
+  // The stats are filtered on over the whole shop: they stand above the groups, whose tabs tell what each has left.
+  const counts = useMemo(() => itemStatFilterCounts(items.map(filterStatsOf), stats), [items, filterStatsOf, stats])
+  const order = useMemo(() => inShopOrder(visible, category), [visible, category])
+  // What is read before the reader picks an item: the first finished one the filter leaves, else the group's own.
+  const first = useMemo(
+    () => firstFinished(visible, category) ?? firstFinished(items, category),
+    [visible, items, category],
   )
-  const listed = useMemo(() => visible.filter(inCategory), [visible, inCategory])
-  const order = useMemo(
-    () => (category ? warehouseItemLayout(listed, category).flatMap((section) => section.entries) : listed),
-    [category, listed],
+  const givenById = useMemo(
+    () => new Map([...readingById].map(([id, reading]) => [id, givenStats(reading)])),
+    [readingById],
   )
+  const given = useCallback((id: string) => givenById.get(id) ?? [], [givenById])
 
   function setStats(value: string[]) {
     setParams(
@@ -90,7 +105,7 @@ export function useItemCatalog({
     )
   }
 
-  return { stats, setStats, counts, category, visible, listed, order }
+  return { stats, setStats, counts, category, visible, given, order, first }
 }
 
 export type ItemCatalogView = ReturnType<typeof useItemCatalog>

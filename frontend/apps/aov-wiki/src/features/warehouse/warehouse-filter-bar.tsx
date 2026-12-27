@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import { ITEM_STAT_FILTERS, type ItemStatFilterDefinition } from "@aov/ui/lib/item-description"
+import type { ItemStatFilterDefinition } from "@aov/ui/lib/item-description"
 import {
   usePinnedFilterBar,
   WikiFilterBar,
@@ -10,14 +10,9 @@ import {
 } from "../../components/wiki-filter-bar"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { ARCANA_COLORS, type ArcanaColor, type ItemCatalogView } from "./use-item-catalog"
+import { ARCANA_COLORS, type ArcanaColor } from "./use-item-catalog"
 import { ArcanaColorArt, arcanaColorName } from "./warehouse-parts"
-import { ChosenStats, StatBadge, type StatFilterState } from "./warehouse-stat-filter"
-
-/** The stats some item of the view has, or that are chosen. */
-export function itemStatOptions(view: ItemCatalogView) {
-  return ITEM_STAT_FILTERS.filter((filter) => view.counts[filter.key] || view.stats.includes(filter.key))
-}
+import { StatBadge, type StatFilterState } from "./warehouse-stat-filter"
 
 function toggled(values: readonly string[], value: string) {
   return values.includes(value) ? values.filter((current) => current !== value) : [...values, value]
@@ -57,58 +52,14 @@ function StatTiles({ view, options }: { view: StatFilterState; options: readonly
   )
 }
 
-/**
- * The item catalog's controls on a phone, on the Wiki's filter bar pinned under the header: the shop groups as tabs,
- * each one tap away, then the stats, which open their own sheet. The stats being filtered on stand under the bar, each
- * a tap from being taken off, so the tabs keep their places.
- */
-export function ItemFilterBar({
-  view,
-  tabs,
-  stats,
-}: {
-  view: ItemCatalogView
-  tabs: ReactNode
-  stats: ItemStatFilterDefinition[]
-}) {
+/** The item catalog's shop groups on a phone, as tabs on the Wiki's filter bar pinned under the header. */
+export function ItemFilterBar({ tabs }: { tabs: ReactNode }) {
   const text = useWikiText()
-  const [open, setOpen] = useState(false)
   const pinned = usePinnedFilterBar(true)
-  const name = text("Chỉ số", "Stats")
-  const stat = statsField(view, stats, name)
-  const left = view.listed.length
   return (
-    <>
-      <WikiFilterBar ref={pinned.bar} label={text("Lọc trang bị", "Filter equipment")}>
-        {tabs}
-        {stats.length > 0 && (
-          <WikiFilterField
-            mark={stat.mark}
-            name={name}
-            chosen={stat.chosen}
-            count={stat.count}
-            markOnly
-            aria-expanded={open}
-            onClick={() => setOpen(true)}
-          />
-        )}
-      </WikiFilterBar>
-      {stat.chosen && (
-        <div className="wiki-item-chosen-stats">
-          <ChosenStats view={view} options={stats} />
-        </div>
-      )}
-      <WikiFilterSheet
-        open={open}
-        onOpenChange={setOpen}
-        title={name}
-        onClear={() => view.setStats([])}
-        canClear={stat.chosen}
-        show={text(`Xem ${left} món`, `Show ${left} ${left === 1 ? "item" : "items"}`)}
-      >
-        <StatTiles view={view} options={stats} />
-      </WikiFilterSheet>
-    </>
+    <WikiFilterBar ref={pinned.bar} label={text("Lọc trang bị", "Filter equipment")}>
+      {tabs}
+    </WikiFilterBar>
   )
 }
 

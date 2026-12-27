@@ -1,0 +1,222 @@
+/*
+ * The stats to filter the shop on, above its groups (item-stat-filter.tsx): plain words in columns on a wide screen,
+ * only the chosen ones filled, and one line of chips on a phone.
+ */
+.wiki-item-stat-filter {
+  min-width: 0;
+  margin-bottom: 12px;
+  container: wiki-item-stat-filter / inline-size;
+}
+.wiki-item-stat-filter > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.wiki-item-stat-filter h2 {
+  margin: 0;
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+}
+.wiki-item-stat-filter > div > button {
+  position: relative;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  text-align: left;
+}
+/* A finger's worth of room around the short word. */
+.wiki-item-stat-filter > div > button::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.wiki-item-stat-filter [role="group"] {
+  display: grid;
+  /* As wide as the longest name of each, sharing what is left. */
+  grid-template-columns: repeat(4, minmax(0, auto));
+  grid-column: 1 / -1;
+  gap: 0 4px;
+  /* The marks stand on the line of the page, the fill of a chosen one a step outside it. */
+  margin-inline: -8px;
+}
+.wiki-item-stat-filter [role="group"] > button {
+  display: flex;
+  min-width: 0;
+  height: 36px;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 6px 0 8px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  text-align: left;
+  touch-action: manipulation;
+}
+/* A long name takes two lines where the columns are narrow, within the button's height. */
+.wiki-item-stat-filter [role="group"] > button > span {
+  min-width: 0;
+  line-height: 1rem;
+}
+.wiki-item-stat-filter [role="group"] > button > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-item-stat-filter [role="group"] > button[aria-pressed="true"] {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-item-stat-filter [role="group"] > button[aria-pressed="true"] > svg {
+  color: inherit;
+}
+.wiki-item-stat-filter [role="group"] > button:disabled {
+  opacity: 0.35;
+}
+@media (hover: hover) {
+  .wiki-item-stat-filter [role="group"] > button:not([aria-pressed="true"], :disabled):hover {
+    background: var(--aov-surface);
+    color: var(--aov-text);
+  }
+  .wiki-item-stat-filter > div > button:hover {
+    color: var(--aov-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+/* Two lines of six with their name at the head of them, the way back under it. */
+@container wiki-item-stat-filter (min-width: 860px) {
+  .wiki-item-stat-filter > div {
+    grid-template-columns: 128px minmax(0, 1fr);
+    grid-template-rows: 36px 36px;
+    align-items: center;
+    gap: 0 12px;
+  }
+  .wiki-item-stat-filter h2 {
+    grid-area: 1 / 1;
+  }
+  .wiki-item-stat-filter > div > button {
+    grid-area: 2 / 1;
+    justify-self: start;
+  }
+  .wiki-item-stat-filter [role="group"] {
+    grid-template-columns: repeat(6, minmax(0, auto));
+    grid-area: 1 / 2 / 3 / 3;
+    margin-left: 0;
+  }
+}
+
+/*
+ * On a phone: one line of chips from the edge of the screen, which a finger slides, up to the button that opens all of
+ * them in a sheet. The button is always there, so nothing moves as stats go on and off.
+ */
+.wiki-item-stat-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px calc(-1 * var(--wiki-gutter));
+}
+.wiki-item-stat-line-row {
+  display: flex;
+  gap: 6px;
+  padding: 2px 0 2px var(--wiki-gutter);
+  overscroll-behavior-x: contain;
+}
+.wiki-item-stat-line-row > button {
+  display: flex;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-pill);
+  padding: 0 12px 0 10px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+:is(.wiki-item-stat-line-row, .wiki-item-stat-sheet-row) > button > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+:is(.wiki-item-stat-line-row, .wiki-item-stat-sheet-row) > button[aria-pressed="true"] {
+  border-color: var(--wiki-edge);
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+:is(.wiki-item-stat-line-row, .wiki-item-stat-sheet-row) > button[aria-pressed="true"] > svg {
+  color: inherit;
+}
+:is(.wiki-item-stat-line-row, .wiki-item-stat-sheet-row) > button:disabled {
+  opacity: 0.5;
+}
+.wiki-item-stat-line-row > button:focus-visible {
+  outline-offset: -2px;
+}
+.wiki-item-stat-line-all {
+  position: relative;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--aov-line);
+  border-radius: 50%;
+  color: var(--aov-text-soft);
+  touch-action: manipulation;
+}
+.wiki-item-stat-line-all[data-filtering] {
+  border-color: var(--wiki-edge);
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+/* How many stats are on, on the corner of the button. */
+.wiki-item-stat-line-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  min-width: 16px;
+  height: 16px;
+  place-items: center;
+  border-radius: var(--aov-radius-pill);
+  padding: 0 4px;
+  background: var(--aov-text);
+  color: var(--aov-bg);
+  font: 600 0.6875rem/1rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+}
+/* The sheet of every stat: three groups, two stats to a line, each with how many items it would leave. */
+.wiki-item-stat-sheet {
+  display: grid;
+  gap: 16px;
+}
+.wiki-item-stat-sheet-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.wiki-item-stat-sheet-row > button {
+  display: flex;
+  min-width: 0;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-control);
+  padding: 0 12px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-body);
+  text-align: left;
+  touch-action: manipulation;
+}
+/* A long name takes two lines on a narrow phone, within the button's height. */
+.wiki-item-stat-sheet-row > button > span {
+  min-width: 0;
+  line-height: 1.125rem;
+}
+.wiki-item-stat-sheet-row > button > small {
+  margin-left: auto;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}

@@ -14,7 +14,7 @@ import { RemovedEntries } from "./warehouse-removed"
 import { WarehouseCatalog } from "./warehouse-catalogs"
 import { ArcanaColors, ArcanaStatFilter, WarehouseControls } from "./warehouse-controls"
 import { WarehouseDetail } from "./warehouse-detail"
-import { WarehouseSkeleton } from "./warehouse-loading"
+import { ItemDetailWaiting, WarehouseSkeleton } from "./warehouse-loading"
 import { ArcanaChangesSwitch } from "./arcana-changes-switch"
 import { lowerTierChanges } from "./arcana-change-model"
 import { useItemCatalog, warehouseReadingOrder, type WarehouseItem } from "./use-item-catalog"
@@ -145,6 +145,11 @@ export default function WarehousePage() {
   })
   const order: PublishedWarehouseRecord[] =
     kind === "items" ? itemView.order : warehouseReadingOrder(kind, entries, group, groups, params, scope.locale)
+
+  // Items are read one after another, so on a wide screen the detail stands beside the board from the start, open on a
+  // finished item: choosing one never moves the board.
+  const beside = wide && kind === "items"
+  const readId = selectedId ?? (beside ? (itemView.first?.id ?? null) : null)
 
   /** Remembers where an entry of the catalog stands, so it can be put back there once the layout has changed. */
   function hold(element: HTMLElement | null | undefined) {
@@ -329,7 +334,7 @@ export default function WarehousePage() {
             </button>
           </div>
         )}
-        <div className="wiki-warehouse-body" data-detail={wide && selectedId ? "" : undefined}>
+        <div className="wiki-warehouse-body" data-detail={(wide && readId) || (beside && reading) ? kind : undefined}>
           <div ref={main} className="wiki-warehouse-main">
             {reading ? (
               <WarehouseSkeleton kind={kind} />
@@ -382,11 +387,11 @@ export default function WarehousePage() {
                 groups={groups}
                 group={group}
                 params={params}
-                selectedId={selectedEntry?.id ?? selectedId}
+                selectedId={selectedEntry?.id ?? readId}
                 onGroupChange={(value) => changeFilters({ group: value || null })}
                 onFilters={changeFilters}
                 onSelect={select}
-                onClear={clearSelection}
+                onClear={beside ? undefined : clearSelection}
                 itemView={itemView}
               />
             )}
@@ -400,15 +405,17 @@ export default function WarehousePage() {
               />
             )}
           </div>
+          {beside && reading && <ItemDetailWaiting />}
           <WarehouseDetail
-            selectedId={selectedId}
+            selectedId={beside && reading ? null : readId}
+            named={!!selectedId}
             entries={known}
             order={order}
             kind={kind}
             groups={groups}
             loading={reading || !removedSettled}
             inline={wide}
-            onClose={clearSelection}
+            onClose={beside ? undefined : clearSelection}
             onSelect={select}
             returnFocus={trigger}
           />

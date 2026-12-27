@@ -1,0 +1,145 @@
+/* The detail of one item (item-reading.tsx), in the panel and in the sheet alike. */
+
+/* What it gives, the figure first: read at a glance, a row of them where rows of label and value took five lines. */
+.wiki-item-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 14px 12px;
+  margin: 0;
+  border-block: 1px solid var(--aov-line);
+  padding: 14px 0;
+}
+/* Four of them stand two by two rather than leave one alone on a second line. */
+.wiki-item-stats:has(> :nth-child(4):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wiki-item-stats > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.wiki-item-stats dt {
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+.wiki-item-stats dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--aov-text);
+  font: 700 1.25rem/1.625rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-item-stats dd > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+
+/* The two halves of the recipe, a figure at the end of each head. */
+.wiki-item-made > h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wiki-item-made > h3 b {
+  color: var(--aov-wiki-gold);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.wiki-item-effects > ul {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-item-effect {
+  display: grid;
+  gap: 4px;
+}
+.wiki-item-effect > h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin: 0;
+}
+.wiki-item-effect > h4 > :is(span, button) {
+  border-radius: 4px;
+  padding: 1px 6px;
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+/* An active is the one the player has to press, so it reads brighter than the rest. */
+.wiki-item-effect > h4 > span[data-active] {
+  background: color-mix(in srgb, var(--aov-text) 88%, transparent);
+  color: var(--aov-bg);
+  font-weight: 600;
+}
+.wiki-item-effect > h4 > small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.wiki-item-upgrades {
+  --wiki-warehouse-art-size: 44px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-item-upgrades button {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  border-radius: var(--aov-radius-control);
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  text-align: center;
+  text-wrap: balance;
+}
+@media (hover: hover) {
+  .wiki-item-upgrades button:hover {
+    color: var(--aov-text);
+  }
+}
+.wiki-item-more {
+  color: var(--aov-text);
+  font: var(--wiki-type-meta);
+}
+
+.wiki-item-wording {
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-item-wording > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  cursor: pointer;
+}
+.wiki-item-wording > summary:hover {
+  color: var(--aov-text);
+}
+.wiki-item-wording > div {
+  padding-bottom: 4px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-body);
+  white-space: pre-line;
+}
