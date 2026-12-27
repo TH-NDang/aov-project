@@ -1,10 +1,12 @@
 package com.wikiaov.community.tournament.internal.registry.persistence;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface PlayerRepository extends JpaRepository<PlayerRecord, UUID> {
@@ -31,6 +33,15 @@ public interface PlayerRepository extends JpaRepository<PlayerRecord, UUID> {
          LIMIT 5
         """, nativeQuery = true)
     List<PlayerRecord> findSameName(String country, String name);
+
+    /** The profile a merged one was folded into; empty for every other id. */
+    @Query("SELECT player.mergedInto FROM PlayerRecord player WHERE player.id=:id AND player.mergedInto IS NOT NULL")
+    Optional<UUID> findMergedInto(UUID id);
+
+    /** Profiles merged into {@code source} before now lead to {@code target}, the profile it is merged into itself. */
+    @Modifying
+    @Query("UPDATE PlayerRecord player SET player.mergedInto=:target WHERE player.mergedInto=:source")
+    int moveMerged(UUID source, UUID target);
 
     /** The real name an editor recorded for a player. */
     interface RealName {
