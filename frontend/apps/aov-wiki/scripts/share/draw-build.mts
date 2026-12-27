@@ -3,9 +3,9 @@
  * parts they chose to show in the order the Build page reads them. Who the hero is stands small on a plate at the
  * artwork's corner: the preview's title says it as well, and the build is what the picture is for. The wide picture is
  * the preview of the link; the tall one is saved for a feed or a story. Chat apps show the wide one about 300 pixels
- * wide, so it holds pictures and counts, and the names are in the preview's text (`sharedBuildMeta`); the tall one names
- * the items. What the items cost is left out of both: it is only the sum the page works out for the player buying them,
- * not a part of the build.
+ * wide, so it holds pictures and counts unless its maker asks for names; the preview's text has them all
+ * (`sharedBuildMeta`). The tall one names the items and the stats. What the items cost is left out of both: it is only
+ * the sum the page works out for the player buying them, not a part of the build.
  */
 import { createCanvas, type Image, type SKRSContext2D } from "@napi-rs/canvas"
 import { BUILD_ITEM_SLOTS } from "@aov/ui/lib/build-items"
@@ -19,7 +19,7 @@ import {
   type SharedPicture,
   type SharedPiece,
 } from "../../src/features/warehouse/build/shared-build.ts"
-import { versionDay, WHOLE_LOOK } from "../../src/lib/build-look.ts"
+import { namedParts, versionDay, WHOLE_LOOK, type NamedPart } from "../../src/lib/build-look.ts"
 import { circle, fitText, font, JPEG_QUALITY, LINE, NIGHT, SOFT, TEXT, tile, wrapText } from "./canvas.mts"
 import { drawBrand, drawLogo, wordmarkWidth } from "./brand.mts"
 import { facePlace } from "./face-place.mts"
@@ -34,12 +34,16 @@ interface Layout {
   row: number
   /** The build's own name, and its note under it. */
   words: { name: number; note: number }
-  /** The items side by side, or `columns` of them with their names. */
-  item: { size: number; gap: number; corner: number; named?: { columns: number; size: number } }
-  /** The enchantments, the one of the last tier larger, as on the page. */
-  enchantment: { size: number; last: number; gap: number }
-  arcana: number
-  stats: { most: number; size: number; columns: number }
+  /** The items side by side. */
+  item: { size: number; gap: number; corner: number }
+  /** The items with their names: under them, or beside them in `columns`. */
+  named: { size: number; gap: number; corner: number; words: number; columns?: number }
+  /** The enchantments, the one of the last tier larger, as on the page; `words` is the size of the names under them. */
+  enchantment: { size: number; last: number; gap: number; words: number }
+  /** An arcana's size, and its size and its name's in two columns. */
+  arcana: { size: number; named: number; words: number }
+  /** The stats in one line, and in their size with names under them or in `columns`. */
+  stats: { most: number; size: number; named: number; words: number; columns?: number }
   /** The room between two rows. */
   gap: number
 }
@@ -50,9 +54,10 @@ const WIDE: Layout = {
   row: 702,
   words: { name: 46, note: 25 },
   item: { size: 107, gap: 12, corner: 15 },
-  enchantment: { size: 72, last: 94, gap: 10 },
-  arcana: 58,
-  stats: { most: 5, size: 32, columns: 0 },
+  named: { size: 107, gap: 12, corner: 15, words: 20 },
+  enchantment: { size: 72, last: 94, gap: 10, words: 20 },
+  arcana: { size: 58, named: 44, words: 21 },
+  stats: { most: 5, size: 32, words: 18, named: 28 },
   gap: 30,
 }
 
@@ -61,10 +66,11 @@ const TALL: Layout = {
   left: 60,
   row: 960,
   words: { name: 60, note: 32 },
-  item: { size: 104, gap: 22, corner: 16, named: { columns: 3, size: 28 } },
-  enchantment: { size: 108, last: 136, gap: 14 },
-  arcana: 66,
-  stats: { most: 6, size: 34, columns: 2 },
+  item: { size: 140, gap: 24, corner: 20 },
+  named: { size: 104, gap: 22, corner: 16, words: 28, columns: 3 },
+  enchantment: { size: 108, last: 136, gap: 14, words: 25 },
+  arcana: { size: 66, named: 62, words: 26 },
+  stats: { most: 6, size: 34, words: 30, named: 34, columns: 2 },
   gap: 32,
 }
 
@@ -72,8 +78,13 @@ const TALL: Layout = {
 const WIDE_HERO = { x: 880, from: 440, latest: 600 }
 /** Where the wide picture's artwork comes out of the page's color, and where it is clear. */
 const WIDE_FADE = [520, 930] as const
-/** The part of the tall picture its artwork fills, where it starts to go into the page's color, and where it is gone. */
-const TALL_ART = { height: 940, fadeFrom: 250, gone: 800 }
+/**
+ * The part of the tall picture its artwork fills, where it starts to go into the page's color, and where it is gone, for
+ * items that begin at `rows`; both go up with items that begin higher.
+ */
+const TALL_ART = { height: 940, fadeFrom: 250, gone: 800, rows: 585 }
+/** Where the rows may begin at the highest: in the wide picture's margin, and under the hero's face in the tall one. */
+const HIGHEST = { wide: 34, tall: 372 }
 /** How wide an upright portrait stands at the edge of either: it is a small picture, which the whole width would blur. */
 const PORTRAIT_WIDTH = { wide: 440, tall: 660 }
 /** Artwork at least this much wider than high is laid out by where the hero stands in it. */
@@ -154,7 +165,36 @@ export async function drawBuild(
     parts.includes("spell") ? load(build.spell?.icon) : null,
   ])
 
-  if (art) (tall ? drawTallArt : drawWideArt)(context, art)
+  const names = namedParts(build.look ?? WHOLE_LOOK, tall)
+  const rowsOf = (place: Layout) => {
+    const title = titleRows(context, build, locale, place)
+    const pieces = [
+      ...itemRows(context, build, items, place, names),
+      ...setRow(context, build, enchantments, spell, place, names),
+      ...arcanaRow(context, build, arcana, place, names),
+      ...(parts.includes("stats") && stats
+        ? statRows(context, mainStats(stats, place.stats.most), locale, place, names)
+        : []),
+    ]
+    return { title, rows: [...title, ...pieces] }
+  }
+  const gapOf = (row: Row, at: number) => (at ? (row.gap ?? layout.gap) : 0)
+  const heightOf = (some: readonly Row[]) => some.reduce((sum, row, at) => sum + gapOf(row, at) + row.height, 0)
+  const foot = tall ? layout.height - layout.left : layout.height - HIGHEST.wide
+  const room = foot - (tall ? HIGHEST.tall : HIGHEST.wide)
+  // Rows with every name on may be higher than their room: they are drawn smaller together, and laid out as much wider.
+  let [fit, laid] = [1, rowsOf(layout)]
+  while (heightOf(laid.rows) * fit > room && fit > 0.5) {
+    fit -= 0.02
+    laid = rowsOf({ ...layout, row: layout.row / fit })
+  }
+  const { title, rows } = laid
+  const whole = heightOf(rows)
+  // The wide picture's rows stand in its middle; the tall one's at its foot, under the hero.
+  const top = tall ? foot - whole * fit : Math.round((layout.height - whole * fit) / 2)
+
+  if (art && tall) drawTallArt(context, art, top + (title.length ? heightOf(title) + layout.gap * 1.25 : 0) * fit)
+  else if (art) drawWideArt(context, art)
   else if (!build.hero && logo) {
     const [x, y] = tall
       ? [(layout.width - LOGO) / 2, 170]
@@ -162,22 +202,16 @@ export async function drawBuild(
     drawLogo(context, logo, x, y, LOGO)
   }
 
-  const rows: Row[] = [
-    ...titleRows(context, build, locale, layout),
-    ...itemRows(context, build, items, layout),
-    ...setRow(context, build, enchantments, spell, layout),
-    ...arcanaRow(context, build, arcana, layout),
-    ...(parts.includes("stats") && stats ? statRows(context, mainStats(stats, layout.stats.most), locale, layout) : []),
-  ]
-  const gapOf = (row: Row, at: number) => (at ? (row.gap ?? layout.gap) : 0)
-  const whole = rows.reduce((sum, row, at) => sum + gapOf(row, at) + row.height, 0)
-  // The wide picture's rows stand in its middle; the tall one's at its foot, under the hero.
-  let y = tall ? layout.height - layout.left - whole : Math.round((layout.height - whole) / 2)
+  context.save()
+  context.translate(layout.left * (1 - fit), top)
+  context.scale(fit, fit)
+  let y = 0
   rows.forEach((row, at) => {
     y += gapOf(row, at)
     row.draw(y)
     y += row.height
   })
+  context.restore()
   const madeOn = day && versionDay(day)
   drawSign(context, logo, madeOn && localeText(locale)(`Bản ${madeOn}`, `Version ${madeOn}`), layout, tall)
   drawHero(context, build, face, layout, tall)
@@ -235,9 +269,12 @@ function drawWideArt(context: SKRSContext2D, art: Art) {
   fade(context, [Math.max(WIDE_FADE[0], x), 0], [WIDE_FADE[1], 0], width, height)
 }
 
-function drawTallArt(context: SKRSContext2D, art: Art) {
+/** The artwork over the head of the tall picture, for items that begin at `rows`. */
+function drawTallArt(context: SKRSContext2D, art: Art, rows: number) {
   const { width } = TALL
-  const { height, fadeFrom, gone } = TALL_ART
+  const higher = Math.max(0, TALL_ART.rows - rows)
+  const height = Math.round(TALL_ART.height - higher / 2)
+  const [fadeFrom, gone] = [Math.max(150, TALL_ART.fadeFrom - higher), TALL_ART.gone - higher]
   if (isLandscape(art.image)) fill(context, art, { x: 0, width, height }, width / 2)
   else drawPortrait(context, art, width, height, PORTRAIT_WIDTH.tall)
   fade(context, [0, gone], [0, fadeFrom], width, height)
@@ -288,34 +325,79 @@ function titleRows(context: SKRSContext2D, build: SharedBuild, locale: string, l
       gap: Math.round(words.note * 0.8),
       draw: (y) => {
         context.font = font(600, words.note)
-        write(lines, words.note, layout.item.named ? QUIET : SOFT, y)
+        write(lines, words.note, layout.named.columns ? QUIET : SOFT, y)
       },
     })
   }
   return rows
 }
 
-/** The six items side by side, or in columns with their names beside them. */
-function itemRows(context: SKRSContext2D, build: SharedBuild, images: readonly (Image | null)[], layout: Layout) {
-  const { left, row, item, gap } = layout
+/** The six items side by side, or with their names under them, or in columns with their names beside them. */
+function itemRows(
+  context: SKRSContext2D,
+  build: SharedBuild,
+  images: readonly (Image | null)[],
+  layout: Layout,
+  names: readonly NamedPart[],
+): Row[] {
+  const { left, row, gap } = layout
+  const named = names.includes("items") ? layout.named : null
+  const { size, corner, gap: between } = named ?? layout.item
   const slots = Array.from({ length: BUILD_ITEM_SLOTS }, (_, at) => at)
-  const columns = item.named?.columns ?? BUILD_ITEM_SLOTS
-  const cell = item.named ? row / columns : item.size + item.gap
+  const nameOf = (slot: number) => (named ? drawable(build.items[slot]?.name ?? "") : "")
+  const columns = named?.columns ?? BUILD_ITEM_SLOTS
+  const cell = named?.columns ? row / columns : named ? (row + between) / columns : size + between
+  const under = named && !named.columns ? underneath(context, slots.map(nameOf), named.words, cell - 6) : null
   const lines = Array.from({ length: Math.ceil(BUILD_ITEM_SLOTS / columns) }, (_, line) =>
     slots.slice(line * columns, (line + 1) * columns),
   )
   return lines.map((line, at): Row => ({
-    height: item.size,
-    gap: at ? item.gap : Math.round(gap * 1.25),
+    height: size + (under?.height ?? 0),
+    gap: at ? between : Math.round(gap * 1.25),
     draw: (y) =>
       line.forEach((slot, column) => {
         const x = left + column * cell
-        tile(context, images[slot] ?? null, x, y, item.size, item.corner)
-        const name = item.named && drawable(build.items[slot]?.name ?? "")
-        if (name)
-          drawBeside(context, name, item.named!.size, x + item.size + 16, y + item.size / 2, cell - item.size - 32)
+        tile(context, images[slot] ?? null, x, y, size, corner)
+        under?.draw(slot, x + size / 2, y + size)
+        if (named?.columns && nameOf(slot))
+          drawBeside(context, nameOf(slot), named.words, x + size + 16, y + size / 2, cell - size - 32)
       }),
   }))
+}
+
+/** Names under their pictures on one or two lines, with the height they all take there. */
+function underneath(
+  context: SKRSContext2D,
+  names: readonly string[],
+  size: number,
+  room: number,
+  align: "center" | "left" = "center",
+) {
+  const step = Math.round(size * 1.18)
+  context.font = font(600, size)
+  const told = names.map((name) => (name ? wrapText(context, name, room, 2) : []))
+  const most = Math.max(0, ...told.map((lines) => lines.length))
+  return {
+    height: most && Math.round(size * 0.5) + most * step,
+    draw: (at: number, x: number, y: number) => {
+      context.save()
+      overArt(context, size)
+      context.textAlign = align
+      context.fillStyle = align === "left" ? SOFT : TEXT
+      context.font = font(600, size)
+      told[at]?.forEach((line, on) => context.fillText(line, x, y + size * 1.3 + on * step))
+      context.restore()
+    },
+  }
+}
+
+/** A name on one or two lines, which part where one stat of an arcana ends and the next begins. */
+function nameLines(context: SKRSContext2D, name: string, room: number) {
+  const fits = (words: string) => context.measureText(words).width <= room
+  if (fits(name)) return [name]
+  const at = name.lastIndexOf("/", name.length - 2) + 1
+  const halves = [name.slice(0, at), name.slice(at)]
+  return at && halves.every(fits) ? halves : wrapText(context, name, room, 2)
 }
 
 /** A name beside its picture, on one or two lines around the picture's middle. */
@@ -325,7 +407,7 @@ function drawBeside(context: SKRSContext2D, name: string, size: number, x: numbe
   context.textAlign = "left"
   context.fillStyle = TEXT
   context.font = font(600, size)
-  const lines = wrapText(context, name, room, 2)
+  const lines = nameLines(context, name, room)
   const step = size * 1.28
   lines.forEach((line, at) => context.fillText(line, x, middle + size * 0.36 + (at - (lines.length - 1) / 2) * step))
   context.restore()
@@ -350,7 +432,8 @@ function setRow(
   build: SharedBuild,
   enchantments: readonly (Image | null)[],
   spell: Image | null,
-  { left, enchantment: { size, last, gap } }: Layout,
+  { left, row, enchantment: { size, last, gap, words }, named: { columns, gap: between } }: Layout,
+  names: readonly NamedPart[],
 ): Row[] {
   const { parts } = build.look ?? WHOLE_LOOK
   const hasSet = parts.includes("set") && build.enchantments.some(Boolean)
@@ -358,31 +441,70 @@ function setRow(
   if (!hasSet && !hasSpell) return []
   const wide = gap * 3
   const height = hasSet ? last : size
+  const sideOf = (at: number) => (at === 2 ? last : size)
+  const nameOf = (piece: SharedPiece | null | undefined, part: NamedPart) =>
+    names.includes(part) ? drawable(piece?.name ?? "") : ""
+  const put = (image: Image | null, x: number, top: number, side: number) =>
+    circle(context, image, x, top + (height - side) / 2, side)
+  const inset = (height - size) / 2 + 2
+  const part = (x: number, top: number) => rule(context, [x, top + inset], [x, top + height - inset])
+
+  if (hasSet && names.includes("set")) {
+    // Six columns for the names, the same as the items', with a line where another kind of piece begins.
+    const cell = (row + (columns ? 0 : between)) / 6
+    const pieces = [
+      ...enchantments.map((image, at) => ({ image, side: sideOf(at), name: nameOf(build.enchantments[at], "set") })),
+      ...(hasSpell ? [{ image: spell, side: size, name: nameOf(build.spell, "spell") }] : []),
+    ]
+    const under = underneath(
+      context,
+      pieces.map(({ name }) => name),
+      words,
+      cell - 10,
+    )
+    return [
+      {
+        height: height + under.height,
+        draw: (top) =>
+          pieces.forEach(({ image, side }, at) => {
+            const x = left + at * cell
+            put(image, x + (cell - side) / 2, top, side)
+            under.draw(at, x + cell / 2, top + height)
+            if (at === 3 || at === 5) part(x, top)
+          }),
+      },
+    ]
+  }
+
   return [
     {
       height,
       draw: (top) => {
         let x = left
-        const put = (image: Image | null, side: number) => {
-          circle(context, image, x, top + (height - side) / 2, side)
-          x += side
-        }
         if (hasSet)
           enchantments.forEach((image, at) => {
             if (at) x += at === 3 ? wide : gap
-            put(image, at === 2 ? last : size)
+            put(image, x, top, sideOf(at))
+            x += sideOf(at)
           })
         if (!hasSpell) return
         if (hasSet) {
-          const inset = (height - size) / 2 + 2
-          rule(context, [x + wide, top + inset], [x + wide, top + height - inset])
+          part(x + wide, top)
           x += wide * 2
         }
-        put(spell, size)
+        put(spell, x, top, size)
+        const name = nameOf(build.spell, "spell")
+        if (name) drawBeside(context, name, words * 1.12, x + size + 14, top + height / 2, left + row - x - size - 14)
       },
     },
   ]
 }
+
+/** An arcana by the stats it gives: its color shows on its picture, and a page takes the last tier alone. */
+const arcanaStats = (name: string) => name.replace(/^[^/]*?\bI{1,3}\b[\s:–-]*/u, "") || name
+
+/** The most kinds of arcana whose names have room. */
+const NAMED_ARCANA = 8
 
 /** Each kind of arcana with how many of it are placed; more than six kinds go on over smaller lines. */
 function arcanaRow(
@@ -390,15 +512,18 @@ function arcanaRow(
   build: SharedBuild,
   images: readonly (Image | null)[],
   { left, row, arcana }: Layout,
+  names: readonly NamedPart[],
 ): Row[] {
   const { parts } = build.look ?? WHOLE_LOOK
   const kinds = build.arcana.length
   if (!parts.includes("slots") || !kinds) return []
-  const lines = Math.min(3, Math.ceil(kinds / 6))
-  const columns = Math.ceil(kinds / lines)
-  const cell = Math.min(row / columns, arcana * 2.05)
-  const size = Math.round(Math.min(arcana * [1, 0.86, 0.7][lines - 1]!, cell * 0.52))
-  const step = Math.round(size * 1.16)
+  const named = names.includes("slots") && kinds <= NAMED_ARCANA
+  const lines = named ? Math.ceil(kinds / 2) : Math.min(3, Math.ceil(kinds / 6))
+  const columns = named ? 2 : Math.ceil(kinds / lines)
+  const cell = named ? row / 2 : Math.min(row / columns, arcana.size * 2.05)
+  const size = named ? arcana.named : Math.round(Math.min(arcana.size * [1, 0.86, 0.7][lines - 1]!, cell * 0.52))
+  const step = Math.round(size * (named ? 1.28 : 1.16))
+  const counts = font(700, Math.round(size * 0.46))
   return [
     {
       height: size + step * (lines - 1),
@@ -407,13 +532,23 @@ function arcanaRow(
         overArt(context, size / 2)
         context.textAlign = "left"
         context.fillStyle = TEXT
-        context.font = font(700, Math.round(size * 0.46))
         build.arcana.forEach((piece, at) => {
           const x = left + (at % columns) * cell - size * ARCANA_EDGE
           const y = top + Math.floor(at / columns) * step
           const image = images[at]
           if (image) context.drawImage(image, x, y, size, size)
+          context.font = counts
           context.fillText(`×${piece.count}`, x + size + size * 0.12, y + size * 0.66)
+          if (!named) return
+          const start = x + size * 2.28
+          drawBeside(
+            context,
+            arcanaStats(drawable(piece.name)),
+            arcana.words,
+            start,
+            y + size / 2,
+            left - start + (at % 2 ? row : cell - 12),
+          )
         })
         context.restore()
       },
@@ -421,10 +556,19 @@ function arcanaRow(
   ]
 }
 
-/** The build's main stats: their marks and figures in one line, or with their names in columns under a dashed line. */
-function statRows(context: SKRSContext2D, stats: readonly LoadoutStat[], locale: string, layout: Layout): Row[] {
+/** The build's main stats: their marks and figures in one line, or with their names under them or in columns. */
+function statRows(
+  context: SKRSContext2D,
+  stats: readonly LoadoutStat[],
+  locale: string,
+  layout: Layout,
+  names: readonly NamedPart[],
+): Row[] {
   const { left, row } = layout
-  const { size, columns } = layout.stats
+  const named = names.includes("stats")
+  const { words } = layout.stats
+  const size = named ? layout.stats.named : layout.stats.size
+  const columns = named ? layout.stats.columns : 0
   const text = localeText(locale)
   if (!stats.length) return []
   const mark = Math.round(size * 0.86)
@@ -454,16 +598,26 @@ function statRows(context: SKRSContext2D, stats: readonly LoadoutStat[], locale:
             context.textAlign = "left"
             context.fillStyle = SOFT
             const name = text(stat.vi, stat.en)
-            fitText(context, name, 600, Math.round(size * 0.88), room, 20)
+            fitText(context, name, 600, words, room, 20)
             context.fillText(name, x + mark * 1.5, y + size * 0.84)
           })
         },
       })),
     ]
 
+  const cell = row / stats.length
+  const under = named
+    ? underneath(
+        context,
+        stats.map((stat) => text(stat.vi, stat.en)),
+        words,
+        cell - 16,
+        "left",
+      )
+    : null
   return [
     {
-      height: size,
+      height: size + (under?.height ?? 0),
       draw: (y) => {
         context.save()
         overArt(context, size)
@@ -478,7 +632,8 @@ function statRows(context: SKRSContext2D, stats: readonly LoadoutStat[], locale:
           icon(stat, x, y)
           context.fillStyle = TEXT
           context.fillText(mainStatReading(stat), x + mark + beside, y + size * 0.86)
-          x += widths[at]! + gap
+          under?.draw(at, x, y + size)
+          x += under ? cell : widths[at]! + gap
         })
         context.restore()
       },

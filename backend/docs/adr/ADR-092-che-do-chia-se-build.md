@@ -14,6 +14,8 @@ dự án muốn phần chia sẻ phong phú hơn, như chọn trang phục của
 
 - **Cách hiện của build nằm trong link**, sau chính build đó (`src/lib/build-look.ts`):
   - `show=` kể các phần hiện trên ảnh ngoài sáu món: `set`, `slots`, `spell`, `stats`; `items` khi chỉ hiện sáu món;
+  - `names=` kể các phần có tên dưới hình trên ảnh: `items` và bốn phần trên; `none` khi không phần nào. Vắng mặt nghĩa là
+    theo lệ của khổ ảnh;
   - `skin=` là khoá trang phục; `name=` là tên build do người gửi đặt, một dòng, tối đa 40 ký tự;
   - `note=` là ghi chú của người gửi, một dòng, tối đa 80 ký tự; `day=` là ngày của phiên bản game lúc chia sẻ
     (`2026-12-10`). Link giữ ngày đó khi game lên bản mới, nên trang đọc nói được build đã cũ.
@@ -26,8 +28,11 @@ dự án muốn phần chia sẻ phong phú hơn, như chọn trang phục của
 - **Ảnh vẫn do `share-cards` vẽ**, nên bảng chia sẻ hiện đúng ảnh mà ứng dụng chat sẽ hiện, không vẽ lần thứ hai bằng
   CSS. Ảnh ngang 1200×630 là ảnh của link; ảnh dọc 1080×1350 (`tall=1`) chỉ để tải về đăng bảng tin.
 - **Ảnh dành chỗ cho build, tên tướng để nhỏ**: tên build làm tiêu đề, ghi chú ngay dưới; mặt tướng, tên tướng và tên
-  trang phục nằm trên một thẻ nhỏ ở góc ảnh, vì dòng tiêu đề của link đã nói tên tướng. Ảnh ngang vào ứng dụng chat chỉ
-  rộng khoảng 300 điểm ảnh nên không ghi tên món; ảnh dọc ghi tên từng món. Phiên bản đứng cạnh logo.
+  trang phục nằm trên một thẻ nhỏ ở góc ảnh, vì dòng tiêu đề của link đã nói tên tướng. Phiên bản đứng cạnh logo.
+- **Người gửi chọn phần nào kèm tên** (27/12/2026): trang bị, phù hiệu, phụ trợ, ngọc, chỉ số. Lúc đầu ảnh ngang không ghi
+  tên nào vì vào ứng dụng chat nó chỉ rộng khoảng 300 điểm ảnh; ảnh dọc ghi tên món và chỉ số. Mỗi khổ giữ lựa chọn riêng:
+  của ảnh ngang đi theo link, của ảnh dọc chỉ nằm trong địa chỉ ảnh. Ngọc gọi bằng chỉ số của nó, bỏ màu và cấp vì hình đã
+  nói. Khi các hàng cao hơn chỗ trống thì cả khối thu nhỏ cùng nhau, và ảnh tướng của khổ dọc nhường chỗ.
 - **Ảnh lớn phủ hết khung, mặt tướng không bị che**: tướng không chọn trang phục hiện ảnh ngang (`SPLASH`) của chính tướng,
   đọc từ `/heroes/{id}` khi vẽ vì danh sách tướng chỉ có ảnh chân dung. Chân dung được game cắt ra từ ảnh ngang quanh khuôn
   mặt, nên `face-place.mts` dò chân dung nằm ở đâu trên ảnh ngang để biết mặt tướng ở đâu, cho cả trang phục. Không dò ra
@@ -65,7 +70,7 @@ dự án muốn phần chia sẻ phong phú hơn, như chọn trang phục của
 
 ## Kiểm chứng
 
-- `tests/build-look.test.ts`: đọc và viết cách hiện, lọc tên và ghi chú, ngày của phiên bản, chọn chỉ số để kể.
+- `tests/build-look.test.ts`: đọc và viết cách hiện, phần kèm tên của mỗi khổ ảnh, lọc tên và ghi chú, ngày của phiên bản, chọn chỉ số để kể.
 - `tests/share-server.test.ts`: thẻ mô tả có tên, ghi chú và trang phục, ký tự HTML trong tên, trang phục của tướng khác, dạng của
   tướng, phần nào được hỏi ảnh, ảnh ngang của tướng, cỡ ảnh dọc, lúc thiếu danh sách trang phục hay chỉ số.
 - `tests/face-place.test.ts`: tìm ra chỗ chân dung được cắt, và không nhận bừa khi hai ảnh khác nhau.

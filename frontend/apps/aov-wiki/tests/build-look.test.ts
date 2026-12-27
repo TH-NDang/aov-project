@@ -6,6 +6,8 @@ import { buildHref, readBuildQuery } from "../src/lib/build-address.ts"
 import {
   BUILD_NAME_LENGTH,
   BUILD_NOTE_LENGTH,
+  keptNames,
+  namedParts,
   oneLine,
   readBuildLook,
   versionDay,
@@ -27,11 +29,36 @@ test("only a link made to share a build says how it is shown", () => {
 test("a look comes back from the address it was written to, after the build", () => {
   const look = {
     ...{ skin: "violet-meo-1", name: "Chí mạng & tốc đánh", note: "Giữ Tốc biến", day: "2026-12-10" },
-    parts: ["slots", "set"] as const,
+    ...{ parts: ["slots", "set"] as const, names: ["set", "items"] as const },
   }
   const href = buildHref("violet", readBuildQuery(new URLSearchParams("items=giay")), look)
-  assert.match(href, /\/violet\?items=giay&show=set%2Cslots&skin=violet-meo-1&name=Ch.*&note=Gi.*&day=2026-12-10$/)
-  assert.deepEqual(read(href.slice(href.indexOf("?"))), { ...look, parts: ["set", "slots"] })
+  assert.match(
+    href,
+    /\/violet\?items=giay&show=set%2Cslots&names=items%2Cset&skin=violet-meo-1&name=Ch.*&note=Gi.*&day=2026-12-10$/,
+  )
+  assert.deepEqual(read(href.slice(href.indexOf("?"))), {
+    ...{ ...look, parts: ["set", "slots"], names: ["items", "set"] },
+  })
+})
+
+test("each shape of the picture names its usual parts until its maker chooses", () => {
+  assert.deepEqual(namedParts(WHOLE_LOOK, false), [])
+  assert.deepEqual(namedParts(WHOLE_LOOK, true), ["items", "stats"])
+  assert.deepEqual(namedParts({ names: ["set"] }, true), ["set"])
+  // A choice that is back at the usual one leaves the address as it was.
+  assert.equal(keptNames([], false), null)
+  assert.equal(keptNames(["stats", "items"], true), null)
+  assert.deepEqual(keptNames(["items"], true), ["items"])
+  // No names at all is a choice too, on the shape that usually has some.
+  assert.deepEqual(keptNames([], true), [])
+  assert.deepEqual(writeBuildLook({ ...WHOLE_LOOK, parts: ["set"], names: [] }), [
+    ...([
+      ["show", "set"],
+      ["names", "none"],
+    ] as const),
+  ])
+  assert.deepEqual(read("show=set&names=none")!.names, [])
+  assert.deepEqual(read("show=set&names=set,la")!.names, ["set"])
 })
 
 test("a build says the day of its version, with the year once that is over", () => {

@@ -83,7 +83,7 @@
 }
 .wiki-build-share-body {
   display: grid;
-  height: 572px;
+  height: 694px;
   max-height: 100%;
   min-height: 0;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) 332px;
@@ -106,7 +106,7 @@
 }
 .wiki-build-share-look[data-tall] > figure {
   width: auto;
-  height: 532px;
+  height: 654px;
   max-height: 100%;
   aspect-ratio: 1080 / 1350;
 }
@@ -243,7 +243,11 @@
   font: var(--wiki-type-meta);
   cursor: pointer;
 }
-.wiki-build-share-parts > button:hover {
+.wiki-build-share-parts > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.wiki-build-share-parts > button:not(:disabled):hover {
   color: var(--aov-text);
 }
 .wiki-build-share-parts > button[aria-pressed="true"] {
@@ -396,6 +400,24 @@
     border-color: var(--aov-line);
     background: var(--aov-surface);
     color: var(--aov-text);
+  }
+}
+/* The picture stays in sight over the choices that change it, on a screen high enough for both. */
+@media (max-width: 899.98px) and (min-height: 640px) {
+  .wiki-build-share-look:not([data-tall]) {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+  }
+}
+@media (max-width: 899.98px) and (min-height: 740px) {
+  .wiki-build-share-look[data-tall] {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+  }
+  .wiki-build-share-look[data-tall] > figure {
+    height: 264px;
   }
 }
 /* The narrowest phones keep the marks of the two shapes and leave out their words. */

@@ -1635,6 +1635,7 @@ export const phrases: Phrases = {
   "Such as: Late game crit": "Contoh: Crit akhir game",
   "Such as: Keep Flicker to escape": "Contoh: Simpan Flicker untuk kabur",
   "On the picture": "Tampil di gambar",
+  "With names": "Dengan nama",
   Skin: "Skin",
   "The picture could not be drawn.": "Gambar belum bisa dibuat.",
   "The build's picture": "Gambar build",
