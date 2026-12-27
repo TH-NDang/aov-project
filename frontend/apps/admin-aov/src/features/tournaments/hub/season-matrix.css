@@ -294,6 +294,14 @@
     padding-inline: 0.25rem;
   }
 
+  .smx-lead {
+    display: none;
+  }
+
+  .smx-label::first-letter {
+    text-transform: uppercase;
+  }
+
   .smx-seasons > .smx-season > .smx-label {
     max-width: 100%;
   }

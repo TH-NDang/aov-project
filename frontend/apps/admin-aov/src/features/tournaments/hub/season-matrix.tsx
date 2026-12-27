@@ -32,6 +32,13 @@ const levelOf = (share: number | null) =>
 /** The parts of a main event that stand under it. With more, one less stands there and a button brings the others. */
 const PARTS = 3
 
+/** The main event beside its parts. A narrow column hides the first word. */
+const MAIN_LABEL = (
+  <>
+    <span className="smx-lead">Giải </span>chính
+  </>
+)
+
 /**
  * Every tournament at once: a line for each circuit, a column for each year, and in it the seasons of that year with how
  * much of their games is recorded. A main event and its parts, such as its wildcard, stand together in one block, each
@@ -61,7 +68,7 @@ export function SeasonMatrix({
         .flatMap((event) => [event, ...event.parts])
         .find((event) => event.entry.id === shown)
     : undefined
-  const season = (event: HubEvent, label: string) =>
+  const season = (event: HubEvent, label: ReactNode) =>
     compact ? (
       <button
         key={event.entry.id}
@@ -98,7 +105,7 @@ export function SeasonMatrix({
                         const event = about(entry)
                         const label = seasonLabel(entry.content.name, year)
                         return event.parts.length ? (
-                          <EventBlock key={entry.id} event={event} label={label || "Giải chính"} season={season} />
+                          <EventBlock key={entry.id} event={event} label={label || MAIN_LABEL} season={season} />
                         ) : (
                           season(event, label)
                         )
@@ -130,8 +137,8 @@ function EventBlock({
   season,
 }: {
   event: HubEvent
-  label: string
-  season: (event: HubEvent, label: string) => ReactNode
+  label: ReactNode
+  season: (event: HubEvent, label: ReactNode) => ReactNode
 }) {
   const [every, setEvery] = useState(false)
   const { name } = event.entry.content
@@ -172,7 +179,7 @@ function Circuit({ row }: { row: MatrixRow }) {
 }
 
 /** What a season reads as, whichever element it is: its label where it stands, and its share. */
-function cell({ entry, coverage }: HubEvent, label: string, measure: CoverageMeasure) {
+function cell({ entry, coverage }: HubEvent, label: ReactNode, measure: CoverageMeasure) {
   const { name } = entry.content
   const share = coverage ? shareOf(coverage, measure) : null
   const what = measure === "ALL" ? "đã ghi" : BOARD_PART_LABELS[measure]
@@ -197,7 +204,7 @@ function Season({
   actions,
 }: {
   event: HubEvent
-  label: string
+  label: ReactNode
   measure: CoverageMeasure
   actions?: TournamentRowActions
 }) {
