@@ -11,7 +11,7 @@ import math
 import os
 import sys
 from dataclasses import dataclass
-from functools import cached_property
+from functools import cached_property, lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -119,8 +119,7 @@ class VoxCPM:
     def __init__(self, folder: Path, words: Path, threads: int, card: Card | None = None):
         self.folder = folder
         self.card = card
-        # Its parts take turns many times a second. With threads of their own they would stand in each other's way.
-        ort.set_global_thread_pool_sizes(threads, 1)
+        _share(threads)
 
         from tokenizers import Tokenizer
 
@@ -231,6 +230,13 @@ class VoxCPM:
             some = frames[start : at + AT_ONCE].T[None]
             parts.append(self._speak(frames=some)[0, 0, (at - start) * FRAME :])
         return np.concatenate(parts)
+
+
+@lru_cache(1)
+def _share(threads: int) -> None:
+    """The parts take turns many times a second. With threads of their own they would stand in each other's way. It can
+    only be said once, before the first of them is opened."""
+    ort.set_global_thread_pool_sizes(threads, 1)
 
 
 def _make_room() -> None:
