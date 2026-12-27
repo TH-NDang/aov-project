@@ -1518,6 +1518,12 @@ cặp nào cùng ngồi trong một ván.
 Trả `{player, moved:{rosterLines,repeatedRosterLines,tournaments,series,games,plans,planRevisions}}`. Khôi phục hồ sơ bị gộp không trả
 lại các liên kết đã chuyển.
 
+Địa chỉ cũ của hồ sơ bị gộp (27/12/2026, người dùng đồng ý): hồ sơ bị gộp nhớ hồ sơ giữ lại ở cột `merged_into`
+(V068, điền sẵn cho 52 hồ sơ gộp ngày 24 và 26/12/2026). Gộp tiếp hồ sơ giữ lại vào hồ sơ khác thì mọi hồ sơ gộp
+trước đó trỏ thẳng tới hồ sơ cuối cùng; khôi phục hồ sơ bị gộp thì bỏ `merged_into`. `GET /players/{id}/address` trả
+`{playerId}`: id của hồ sơ giữ lại, hoặc chính `{id}` khi hồ sơ chưa từng bị gộp hay không tồn tại. Trang tuyển thủ trên
+Stream chỉ hỏi địa chỉ này khi không giải công bố nào có tuyển thủ đó, rồi chuyển sang trang của hồ sơ giữ lại.
+
 ### Tên ở giải (24/12/2026)
 
 Người dùng yêu cầu ngày 24/12/2026: gộp các hồ sơ của cùng một người, nhưng giải nào ghi người đó bằng tên gì thì vẫn
@@ -1540,7 +1546,8 @@ một hồ sơ cho mỗi tên.
 - Tên thi đấu của hồ sơ là tên người đó dùng ở giải gần nhất. Khi gộp, giữ hồ sơ mang tên đó (không có thì hồ sơ có
   nhiều giải nhất và đổi tên thi đấu sang tên đó); các tên khác thành tên gọi khác để tìm và để đọc ảnh.
 - Gộp hồ sơ đã công bố: ván và kế hoạch còn gọi hồ sơ bị gộp tới khi công bố lại. Trang của hồ sơ bị gộp trên Stream
-  vẫn mở được tới lúc đó; công bố lại các ván và kế hoạch đã đổi thì mọi giải đứng ở trang của hồ sơ giữ lại.
+  vẫn mở được tới lúc đó; công bố lại các ván và kế hoạch đã đổi thì mọi giải đứng ở trang của hồ sơ giữ lại, và địa
+  chỉ cũ chuyển sang trang đó.
 
 ## Đội bị tách làm nhiều trang (24/12/2026)
 
