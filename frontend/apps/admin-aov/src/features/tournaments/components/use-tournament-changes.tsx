@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import type { DocumentView, TournamentContent, TournamentPart, TournamentStatus } from "@aov/community-contracts"
+import type { DocumentView, TournamentContent, TournamentStatus } from "@aov/community-contracts"
 import { toast } from "sonner"
 import { confirmAction } from "@/components/confirm-dialog"
 import { STATUS_LABELS } from "@/features/esports/model/labels"
@@ -35,7 +35,7 @@ export function useTournamentChanges({
   onSettled,
 }: {
   /** Parts by the id of their main event: an event with parts cannot become a part itself. */
-  parts: ReadonlyMap<string, TournamentPart[]>
+  parts: ReadonlyMap<string, readonly Entry[]>
   /** Called after a run with the tournaments it was asked to change and those still to deal with. */
   onSettled: (handled: string[], left: string[]) => void
 }) {

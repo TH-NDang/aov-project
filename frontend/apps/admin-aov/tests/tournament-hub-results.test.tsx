@@ -27,6 +27,14 @@ test("a row opens its tournament, and tells how much is recorded and what waits"
   assert.equal(again?.getAttribute("href"), "/tournaments/b?step=record&show=CHANGED")
 })
 
+test("a row tells the share of each part beside its name", async () => {
+  state.rows.push(tournamentRow("part", "Cup B - Wildcard", { parentTournamentId: "b" }))
+  state.recorded = [recordingCounts("part", { games: 2, result: 2, picks: 2, players: 2, mvp: 2, spells: 2 })]
+  await hub.open(LIST)
+  const part = () => hub.result("Cup B")!.querySelector('a[href="/tournaments/part"]')
+  await waitFor(() => /Wildcard71%/.test(text(part())), "The counts arrive")
+})
+
 test("a row tells when readers do not see the tournament on Stream", async () => {
   await hub.open(LIST)
   assert.match(text(hub.result("Cup D")), /Chưa công khai/)
@@ -135,7 +143,7 @@ test("a bulk status change lists old and new values, then keeps the failed ones 
 })
 
 test("tournaments become parts of a main event, except one that has parts of its own", async () => {
-  state.parts = [{ id: "part", parentId: "b", name: "Cup B - Wildcard" }]
+  state.rows.push(tournamentRow("part", "Cup B - Wildcard", { parentTournamentId: "b" }))
   Object.assign(tournamentApi, {
     pick: async () => onePage([tournamentRow("main", "Main Cup")]),
     read: async () => tournamentRow("main", "Main Cup"),

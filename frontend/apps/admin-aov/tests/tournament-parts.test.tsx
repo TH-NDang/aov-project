@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { DocumentView, TournamentContent, TournamentPart } from "@aov/community-contracts"
 import { withGlobals } from "./fixtures/dom"
+import { tournamentRow } from "./fixtures/tournament-list-data"
 
 const [
   { partLabel, partPhase, partsByMainEvent, partsOnLine },
@@ -80,13 +81,23 @@ test("a list line leads with what a search names, then what is running or about 
   assert.deepEqual(ids("", 10), { ids: ["c", "d", "a", "b", "e"], hidden: 0 })
   assert.deepEqual(ids("thang hang", 2), { ids: ["e", "c"], hidden: 3 }, "accents do not matter to a search")
   assert.deepEqual(ids("qualifier", 3), { ids: ["a", "b", "c"], hidden: 2 })
+})
 
-  const grouped = partsByMainEvent([...parts, { ...part("z", "Other - Qualifier"), parentId: "other" }])
-  assert.deepEqual([...grouped.keys()], ["cup", "other"])
+test("the parts among the tournaments stand by their main event in playing order", () => {
+  const cup = (id: string, startsOn?: string) => tournamentRow(id, id, { parentTournamentId: "cup", startsOn })
+  const grouped = partsByMainEvent([
+    tournamentRow("cup", "Cup"),
+    cup("undated"),
+    cup("late", "2026-10-01"),
+    cup("early", "2026-09-01"),
+    tournamentRow("z", "Other - Qualifier", { parentTournamentId: "other" }),
+  ])
   assert.deepEqual(
-    grouped.get("cup")?.map((entry) => entry.id),
-    ["a", "b", "c", "d", "e"],
-    "the server's order is kept",
+    [...grouped].map(([main, parts]) => [main, parts.map((entry) => entry.id)]),
+    [
+      ["cup", ["early", "late", "undated"]],
+      ["other", ["z"]],
+    ],
   )
 })
 
@@ -137,9 +148,8 @@ test("the main events and the parts of an event are read apart", async () => {
   })
 
   await api.tournamentParts("cup")
-  await api.tournamentParts()
-  assert.deepEqual(seen, ["/admin/tournaments/parts?parentId=cup", "/admin/tournaments/parts"])
+  assert.deepEqual(seen, ["/admin/tournaments/parts?parentId=cup"])
 
   await api.pick("tournaments", { q: "", level: "MAIN", page: 0 })
-  assert.equal(new URL(seen[2], "http://localhost").searchParams.get("level"), "MAIN", "the main event picker")
+  assert.equal(new URL(seen[1], "http://localhost").searchParams.get("level"), "MAIN", "the main event picker")
 })
