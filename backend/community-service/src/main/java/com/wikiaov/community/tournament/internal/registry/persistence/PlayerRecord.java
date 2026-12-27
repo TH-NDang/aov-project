@@ -18,6 +18,8 @@ public class PlayerRecord extends VersionedRecord {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private Player content;
+    /** The profile this one was merged into; null for a profile that was never merged or was taken out of the trash. */
+    private UUID mergedInto;
 
     protected PlayerRecord() {
     }
@@ -36,5 +38,15 @@ public class PlayerRecord extends VersionedRecord {
         this.code = content.code();
         this.name = content.nickname();
         touch(actor);
+    }
+
+    public void setMergedInto(UUID kept) {
+        this.mergedInto = kept;
+    }
+
+    @Override
+    public void restore(String actor) {
+        this.mergedInto = null;
+        super.restore(actor);
     }
 }
