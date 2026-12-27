@@ -11,6 +11,7 @@ import type {
   HeroBuilds,
   MatchForecastAnswer,
   PageSlice,
+  PlayerAddress,
   PlayerStatistics,
   PublishedGame,
 } from "@aov/community-contracts"
@@ -38,6 +39,7 @@ export const tournamentKeys = {
   teamCompetitions: (id: string) => ["team-competitions", id] as const,
   teamFormerLogos: (id: string) => ["team-former-logos", id] as const,
   playerCompetitions: (id: string) => ["player-competitions", id] as const,
+  playerAddress: (id: string) => ["player-address", id] as const,
   personCompetitions: (id: string) => ["person-competitions", id] as const,
   circuitCompetitions: (id: string) => ["circuit-competitions", id] as const,
   eventFamily: (mainEventId: string) => ["event-family", mainEventId] as const,
@@ -164,6 +166,15 @@ export const playerCompetitionsQuery = (id: string) =>
         competitionsProfileNames,
       ),
     staleTime: 60_000,
+    retry: 1,
+  })
+
+/** Where a player without competitions is read now: a profile merged into another keeps its old links that way. */
+export const playerAddressQuery = (id: string) =>
+  queryOptions({
+    queryKey: tournamentKeys.playerAddress(id),
+    queryFn: ({ signal }) => read<PlayerAddress>(`/players/${encodeURIComponent(id)}/address`, signal),
+    staleTime: 5 * 60_000,
     retry: 1,
   })
 

@@ -438,6 +438,9 @@ export type PlayerPeers = {
   assists: PlayerStanding
   kda: PlayerStanding
 }
+/** Under which id a player is read: the asked id itself, or the one that stays after two profiles were merged. */
+export type PlayerAddress = { playerId: string }
+
 /**
  * What the published games a player sat in add up to: in all, by hero (most played first), by competition (last first).
  * `peers` is absent while too few games of the player, or too few players of their lane, were read.

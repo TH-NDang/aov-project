@@ -23,7 +23,7 @@ import { entityPageQuery } from "../../../lib/community-queries"
 import { eventFamilies } from "../../../lib/event-families"
 import { isTitleSeason, playerProfile, playerStints, type PlayerProfile } from "../../../lib/participant-model"
 import { TEAMS_PATH } from "../../../lib/people-lists"
-import { playerCompetitionsQuery } from "../../../lib/tournament-api"
+import { playerAddressQuery, playerCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
@@ -38,23 +38,28 @@ const SEASONS = 12
 
 /**
  * A player as the published competitions show it: the teams that registered them, what they won and their awards.
- * Nicknames only: the page shows no photo and no real name. A player with a published page opens there instead.
+ * Nicknames only: the page shows no photo and no real name. A player with a published page opens there instead, and
+ * the address of a profile merged into another opens the one that stays.
  */
 export function PlayerPage() {
   const { id = "" } = useParams()
   const { text } = useStreamLocale()
   const page = useQuery(entityPageQuery("PLAYER", id))
   const competitions = useQuery(playerCompetitionsQuery(id))
-  const waiting = competitions.isPending || page.isPending
+  const profile = competitions.data ? playerProfile(competitions.data, id) : null
+  const unknown = competitions.isSuccess && page.isFetched && !page.data && !profile
+  const address = useQuery({ ...playerAddressQuery(id), enabled: unknown })
+  const waiting = competitions.isPending || page.isPending || (unknown && address.isPending)
   // What replaces the skeleton fades in rather than jumping into place.
   const arrived = useArrived(waiting)
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
-  const profile = competitions.data ? playerProfile(competitions.data, id) : null
+  const kept = unknown ? address.data?.playerId : undefined
+  if (kept && kept !== id) return <Navigate to={`/players/${kept}`} replace />
   return (
     <StreamShell bar={<PageBar title={text("Tuyển thủ", "Player")} name={profile?.player.nickname} up={TEAMS_PATH} />}>
       <StreamHead
         {...playerMeta(id, profile?.player ?? null, profile?.seasons[0]?.team ?? null, text)}
-        noindex={!profile && competitions.isSuccess && !page.isPending}
+        noindex={unknown && !waiting}
       />
       <div className="cp-container pt-page" data-arrived={arrived || undefined}>
         {waiting ? (
