@@ -10,6 +10,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import grid  # noqa: E402
 import paths  # noqa: E402,F401  (puts the image reader on the path)
 
 from reader.icons import to_lab  # noqa: E402
@@ -17,8 +18,6 @@ from reader.matcher import FINE_SIDE, Matcher, Template, TemplateSet, _Pyramid  
 
 SHIFTS = (-2, -1, 0, 1, 2)
 SCALES = (0.92, 1.0, 1.08)
-# Pixels kept around the slots read: more than the search moves and grows a window.
-AROUND = 16
 
 
 class SlotReader:
@@ -38,11 +37,7 @@ class SlotReader:
         items as (id, score)."""
         if not boxes:
             return []
-        # Only the part of the frame around the boxes is needed; from a multiple of 16 its halved copies are the same.
-        left = max(0, int(min(b[0] for b in boxes) - AROUND) // 16 * 16)
-        up = max(0, int(min(b[1] for b in boxes) - AROUND) // 16 * 16)
-        right = int(max(b[0] + b[2] for b in boxes) + 2 * AROUND)
-        down = int(max(b[1] + b[2] for b in boxes) + 2 * AROUND)
+        left, up, right, down = grid.around(boxes)
         pyramid = _Pyramid(to_lab(bgr[up:down, left:right]))
         tries = []
         for x, y, side in boxes:

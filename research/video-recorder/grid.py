@@ -31,6 +31,19 @@ class Strip:
         return [(self.x0 + k * self.pitch, self.y, self.side) for k in range(SLOTS)]
 
 
+# Pixels kept around the slots read: more than the search for an item moves and grows a window.
+AROUND = 16
+
+
+def around(boxes: list[tuple[float, float, float]]) -> tuple[int, int, int, int]:
+    """(left, top, right, bottom) of the part of a frame that holds the square boxes (x, y, side) and what is around
+    them. It starts at multiples of 16, so copies of it halved up to four times match those of the whole frame."""
+    return (max(0, int(min(b[0] for b in boxes) - AROUND) // 16 * 16),
+            max(0, int(min(b[1] for b in boxes) - AROUND) // 16 * 16),
+            int(max(b[0] + b[2] for b in boxes) + 2 * AROUND),
+            int(max(b[1] + b[2] for b in boxes) + 2 * AROUND))
+
+
 def _clusters(values, tolerance):
     groups = []
     for v in sorted(values):
