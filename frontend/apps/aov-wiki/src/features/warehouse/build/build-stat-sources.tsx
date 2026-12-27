@@ -1,11 +1,16 @@
+import type { ReactNode } from "react"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { itemReaderContent, itemStatDefinitionByCode } from "@aov/ui/lib/item-description"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { WikiImage } from "../../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
+import type { HeroListItem } from "../../../lib/hero-api"
 import { MAX_HERO_LEVEL } from "../../../lib/hero-stat-analysis"
 import { warehouseName, warehouseStatLabel, warehouseText } from "../../../lib/warehouse-types"
 import type { WarehouseItem } from "../use-item-catalog"
 import { WarehouseArtwork } from "../warehouse-artwork"
+import type { PeekProps } from "./build-peek"
+import { sourcePiece } from "./build-source-card"
 import { signedAmount, type LoadoutMoment, type LoadoutSource } from "./loadout-stats"
 import type { BuildCatalog } from "./use-build-catalog"
 
@@ -38,47 +43,87 @@ export function StatConditions({ sources, catalog }: { sources: LoadoutSource[];
   ))
 }
 
-/** Where a stat comes from: the hero alone, each item and effect that adds to it, then the arcana page. */
+/** What opens the card of a source. */
+export type SourcePeek = (piece: string) => PeekProps
+
+/** One line of what a number is made of; the whole of it opens the card of what adds it. */
+function SourceLine({
+  art,
+  name,
+  amount,
+  peek,
+}: {
+  art: ReactNode
+  name: ReactNode
+  amount: ReactNode
+  peek: PeekProps
+}) {
+  return (
+    <li>
+      <button type="button" {...peek}>
+        {art}
+        <span>{name}</span>
+        <b>{amount}</b>
+        <WikiIcon name="chevron" size={14} />
+      </button>
+    </li>
+  )
+}
+
+/** Where a stat comes from: the hero alone, each item, effect and enchantment that adds to it, then the arcana page. */
 export function StatSources({
   sources,
-  heroName,
+  hero,
   catalog,
+  peek,
 }: {
   sources: LoadoutSource[]
-  heroName: string
+  hero: HeroListItem | undefined
   catalog: BuildCatalog
+  peek: SourcePeek
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
+  const face = (hero?.head ?? hero?.portrait)?.currentVersion?.url
   return (
     <ul className="wiki-build-stat-sources">
       {sources.map((source, at) => {
-        const entry = source.item ? catalog.item.get(source.item) : undefined
-        const effect = entry && source.effect ? effectOf(entry, source.effect, locale)?.name : undefined
+        const item = source.item ? catalog.item.get(source.item) : undefined
+        const enchantment = source.enchantment ? catalog.enchantment.get(source.enchantment) : undefined
+        const entry = item ?? enchantment
+        const effect = item && source.effect ? effectOf(item, source.effect, locale)?.name : undefined
         const name =
           source.from === "hero"
-            ? text(`${heroName} cấp ${MAX_HERO_LEVEL}`, `${heroName}, level ${MAX_HERO_LEVEL}`)
+            ? text(`${hero?.name} cấp ${MAX_HERO_LEVEL}`, `${hero?.name}, level ${MAX_HERO_LEVEL}`)
             : source.from === "arcana"
               ? text("Bảng ngọc", "Arcana")
               : entry && warehouseName(entry, locale)
         return (
-          <li key={at}>
-            {entry ? (
-              <WarehouseArtwork entry={entry} kind="items" />
-            ) : (
-              <WikiIcon name={source.from === "arcana" ? "arcana" : "hero"} size={18} />
-            )}
-            <span>
-              {name}
-              {source.count > 1 && ` ×${source.count}`}
-              {effect && <small>{effect}</small>}
-            </span>
-            <b>
-              {source.from === "hero"
+          <SourceLine
+            key={at}
+            peek={peek(sourcePiece(source))}
+            art={
+              entry ? (
+                <WarehouseArtwork entry={entry} kind={item ? "items" : "enchantments"} />
+              ) : source.from === "hero" && face ? (
+                <WikiImage className="wiki-build-stat-face" src={face} frameWidth={32} alt="" width="22" height="22" />
+              ) : (
+                <WikiIcon name={source.from === "arcana" ? "arcana" : "hero"} size={18} />
+              )
+            }
+            name={
+              <>
+                {name}
+                {source.count > 1 && ` ×${source.count}`}
+                {effect && <small>{effect}</small>}
+              </>
+            }
+            amount={
+              source.from === "hero"
                 ? `${formatGameNumber(source.amount)}${source.percent ? "%" : ""}`
-                : signedAmount(source.amount, source.percent)}
-            </b>
-          </li>
+                : signedAmount(source.amount, source.percent)
+            }
+          />
         )
       })}
     </ul>
@@ -86,7 +131,15 @@ export function StatSources({
 }
 
 /** What the build gives only for a while, each with the item it comes from and when it holds. */
-export function StatMoments({ moments, catalog }: { moments: LoadoutMoment[]; catalog: BuildCatalog }) {
+export function StatMoments({
+  moments,
+  catalog,
+  peek,
+}: {
+  moments: LoadoutMoment[]
+  catalog: BuildCatalog
+  peek: SourcePeek
+}) {
   const { locale } = useWikiContext()
   const text = useWikiText()
   const when = (moment: LoadoutMoment) => {
@@ -105,17 +158,21 @@ export function StatMoments({ moments, catalog }: { moments: LoadoutMoment[]; ca
         const shared = itemStatDefinitionByCode(moment.stat)
         const note = entry && attackerNote(effectOf(entry, moment.effect, locale))
         return (
-          <li key={`${moment.item}|${moment.effect}|${moment.stat}`}>
-            {entry && <WarehouseArtwork entry={entry} kind="items" />}
-            <span>
-              {shared ? text(shared.vi, shared.en) : warehouseStatLabel(moment.stat, undefined, locale)}
-              <small>
-                {when(moment)}
-                {note && `, ${note}`}
-              </small>
-            </span>
-            <b>{signedAmount(moment.amount, moment.percent)}</b>
-          </li>
+          <SourceLine
+            key={`${moment.item}|${moment.effect}|${moment.stat}`}
+            peek={peek(sourcePiece({ from: "effect", item: moment.item }))}
+            art={entry && <WarehouseArtwork entry={entry} kind="items" />}
+            name={
+              <>
+                {shared ? text(shared.vi, shared.en) : warehouseStatLabel(moment.stat, undefined, locale)}
+                <small>
+                  {when(moment)}
+                  {note && `, ${note}`}
+                </small>
+              </>
+            }
+            amount={signedAmount(moment.amount, moment.percent)}
+          />
         )
       })}
     </ul>

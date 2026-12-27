@@ -49,6 +49,16 @@ và `stats` của mục ngọc trong danh mục giải đấu (`arcanaPageOf` �
 
 Hàm chính: `itemFits`, `itemChoices`, `fitBuildSlots`, `boughtInSteps`.
 
+Màn chọn đồ của trang Build trên Wiki (`build-shop.ts`):
+
+- Hàng "Thường lên cho {tướng}" lấy từ build thường lên của tướng đó (ADR-026): món build chưa có và còn lắp được, nhiều
+  người dùng trước, kèm phần trăm người chơi đã lên món đó. Tướng có nhiều cách chơi thì lấy cách giống build đang lắp nhất.
+- Mỗi món cho biết các chỉ số nó cộng bằng icon, mỗi loại một icon. Chỉ số chỉ có khi hiệu ứng kích hoạt thì
+  không hiện icon.
+- Hàng icon dưới tên nhóm để lọc theo một chỉ số: chỉ còn các món cộng chỉ số đó, món cộng nhiều đứng trước, và mỗi món ghi
+  luôn con số. Món chỉ cộng khi có điều kiện (ví dụ sau khi hạ gục) đứng cuối, không ghi số.
+- Đồ thành phần gập lại dưới đồ hoàn chỉnh. Đang tìm theo tên, hoặc nhóm không có đồ hoàn chỉnh nào, thì mở sẵn.
+
 Bằng chứng cho luật một món: 154 bộ "Đề cử" của game (lấy ngày 10/12/2026) có giày ở 151 bộ, đồ đi rừng ở 28 bộ, đồ phụ trợ ở 40 bộ, và không bộ nào có hai món cùng một trong ba nhóm này.
 
 ## Phù hiệu: `@aov/ui/lib/enchantment-set`
@@ -59,9 +69,25 @@ Bằng chứng cho luật một món: 154 bộ "Đề cử" của game (lấy ng
 
 Hàm chính: `secondaryOffer` (ô phụ đưa ra nhánh nào, cấp nào), `pairsWith` (hai ô phụ có đi với nhau không), `slotChoices`.
 
-Trang Build trên Wiki (`build-enchantments.tsx`) giữ khung hai hàng của game. Bấm một ô thì danh sách ô đó nhận được mở
-ngay tại ô, trên điện thoại là ngăn kéo từ dưới lên (`build-set-picker.tsx`). Bấm một dòng để đọc đủ mô tả, vòng tròn để
-chọn. Build chưa có bộ phù hiệu thì hỏi nhánh chính trước, chọn xong các ô còn lại được điền sẵn theo luật trên.
+Trang Build trên Wiki (`build-enchantments.tsx`, luật ở `build-set.ts`) giữ khung hai hàng của game và lắp **từng chỗ một**:
+
+- Chỉ có phù hiệu người đọc tự chọn, không ô nào được điền sẵn. Chọn nhánh thì nhánh đó đứng một mình cho tới khi lấy
+  phù hiệu của nó.
+- Lắp xong một chỗ đang trống thì bộ chọn sang chỗ trống kế tiếp. Đổi phù hiệu đang có thì bộ chọn đóng lại.
+- Đổi nhánh chính thì ba bậc của nhánh cũ bị bỏ, nhánh phụ trùng nhánh chính mới cũng bị bỏ. Đổi nhánh phụ 1 làm phù hiệu
+  phụ 2 sai bậc thì phù hiệu đó bị bỏ, nhánh của nó ở lại.
+- Dấu x ở góc phù hiệu bỏ riêng nó; bỏ một nhánh là bỏ cả hàng của nhánh.
+- Hai nhánh phụ chọn theo thứ tự nào cũng được. Bậc của ô phụ thứ hai tính theo hai nhánh đang chọn.
+- `set=` ghi năm mã, ô trống để trống giữa hai dấu phẩy. Nhánh chưa có phù hiệu nào ghi bằng mã nhánh ở ô đầu của hàng.
+
+Bộ chọn (`build-set-picker.tsx`) trên máy tính là danh sách kèm nội dung của mục đang đứng: phím lên xuống hoặc rê chuột đổi
+mục, Enter hoặc bấm là lắp, Delete là bỏ.
+
+Trên điện thoại (`build-set-strip.tsx`) không có vòng nhánh. Bộ chia thành hai thanh "Nhánh chính" và "Nhánh phụ", chỉ gồm
+năm phù hiệu. Ngăn kéo có hai thanh đó ở trên, dưới là tên các nhánh để xem, rồi từng phù hiệu với đủ nội dung, chạm là lắp:
+
+- Xem nhánh khác chưa đổi gì. Lấy một phù hiệu của nhánh đó thì hàng mới sang nhánh đó, theo luật đổi nhánh ở trên.
+- Bỏ phù hiệu cuối cùng của một nhánh thì nhánh cũng hết, trừ khi phù hiệu phụ bậc II bên cạnh còn cần nó.
 
 ## Lộ trình lên đồ: `build-path.ts` của Wiki
 
@@ -87,7 +113,7 @@ ghép của món này rồi hoàn thiện món khác trước.
 ## Chỉ số tướng sau khi lắp: `loadout-stats.ts` của Wiki
 
 Trang Build của Wiki cộng chỉ số gốc của tướng (`GET /hero-stats` và `GET /hero-stat-rules`) với trang bị, hiệu ứng luôn
-có và bảng ngọc. Luôn tính ở cấp 15: build đủ đồ là lúc trận đã muộn, tướng cấp thấp không có vàng để lắp hết. Chưa chọn
+có, phù hiệu cộng thẳng chỉ số và bảng ngọc. Luôn tính ở cấp 15: build đủ đồ là lúc trận đã muộn, tướng cấp thấp không có vàng để lắp hết. Chưa chọn
 tướng thì chỉ hiện phần build cho thêm.
 
 - **Chỉ số cộng thẳng**: gốc theo cấp + trang bị + hiệu ứng + ngọc. Phần trăm trên một chỉ số tính bằng điểm (như "+35%
@@ -105,8 +131,23 @@ tướng thì chỉ hiện phần build cho thêm.
 - **Trần** lấy từ `GET /hero-stat-rules` (tốc đánh, giảm hồi chiêu, tỷ lệ chí mạng, tốc chạy); chạm trần thì ghi "tối đa",
   vượt trần thì ghi thêm "Giới hạn 200%, dư 22%". Dấu i cạnh tên chỉ số nói chỉ số đó làm gì (câu đầu của thuật ngữ) và
   trần; chỉ số chưa có trần trong dữ liệu ghi "Chưa ghi nhận giới hạn" (điền thêm ở Admin, phần giới hạn chỉ số).
-- **Chưa tính**: phù hiệu (dữ liệu chỉ có chữ) và phần riêng cho tướng đánh xa hay đánh gần (dữ liệu tướng chưa ghi tầm
-  đánh). Trang ghi rõ hai điều này ngay tại chỗ.
+- **Phù hiệu**: dữ liệu chỉ có chữ, nên `enchantment-stats.ts` liệt kê bốn phù hiệu luôn cho chỉ số (Cường công, Cố thủ,
+  Xuyên tâm, Bí quyết) kèm tên chỉ số, còn con số đọc từ chính câu mô tả, lấy mức cuối ("10–38" là 38). Bí quyết tăng
+  công phép theo phần trang bị cho, không tính ngọc. Mô tả đổi khác cách viết này thì không cộng gì. Phù hiệu chỉ có tác
+  dụng lúc giao tranh, cộng dồn hay có điều kiện không tính.
+- **Chưa tính**: phần riêng cho tướng đánh xa hay đánh gần (dữ liệu tướng chưa ghi tầm đánh). Trang ghi rõ ngay tại chỗ.
+- **Tổng quan** có tổng riêng của từng phần (`loadoutShares`): mỗi chỉ số cộng các nguồn của phần đó, điểm và phần trăm
+  tách nhau ("+60 +5%"), và một mục chỉ số gốc cấp 15 của tướng.
+- **Kích hoạt và bị động** (`build-pieces.tsx`, `build-effect-lines.ts`) nằm ngay trong từng món, từng phù hiệu ở Tổng
+  quan: chỉ số, rồi cái phải bấm, rồi cái tự có tác dụng, kèm thời gian hồi. Hiệu ứng duy nhất mà nhiều món cùng có thì chỉ
+  món mạnh nhất có tác dụng, đúng như cách cộng chỉ số; ở món còn lại nó mờ đi và ghi "Không cộng dồn với …".
+- **Nguồn của một chỉ số** (mở dòng chỉ số ra): mỗi dòng mở thẻ xem nhanh của tướng, trang bị, phù hiệu hay bảng ngọc, có
+  lối sang trang Wiki của mục đó (`build-source-card.tsx`). Máy tính: rê chuột vào là hiện, đi chuột vào thẻ được. Điện
+  thoại: thẻ là một trang của ngăn kéo, có nút trở lại.
+
+- **Ảnh chia sẻ build** (ADR-092) kể vài chỉ số chính, cộng bằng đúng các hàm trên (`mainStats` ở `build-loadout.ts`): máu,
+  loại công mà build dựa vào, rồi những chỉ số build có cộng thêm theo thứ tự tốc đánh, chí mạng, xuyên giáp (của loại
+  công đó), giảm hồi chiêu, giáp, giáp phép, hút máu, tốc chạy. Ảnh ngang năm chỉ số, ảnh dọc sáu.
 
 Đổi cách tính thì sửa `loadout-stats.ts` và `tests/loadout-stats.test.ts`.
 
@@ -138,12 +179,12 @@ hiện lại. Đổi ngưỡng hay thêm luật thì sửa `build-fit.ts` và `p
 
 ## Nơi dùng
 
-| Nơi | Ngọc | Trang bị | Phù hiệu | Cảnh báo |
-|---|---|---|---|---|
-| Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-path-list.tsx`, `build-bench.tsx`, `build-model.ts` | `build-enchantments.tsx` | `build-fit.tsx` |
-| Admin, Build đề cử | `build-arcana-page.tsx` | `build-pieces.tsx` | `EnchantmentSetBuilder` (dùng chung) | `build-set.tsx`, `use-build-fit.ts` |
-| Admin, phần ghi trận | `arcana-editor.tsx`, `model/loadout.ts` | `item-picker.tsx`, `build-path.tsx`, `model/build.ts` | `enchantment-editor.tsx` | `pages/tools/seat-fit.tsx` |
-| Stream, xem build | `lib/build-view.ts` | `lib/build-view.ts` | | |
+| Nơi                  | Ngọc                                    | Trang bị                                                                      | Phù hiệu                             | Cảnh báo                            |
+| -------------------- | --------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------- |
+| Wiki, trang Build    | `build-arcana.tsx`                      | `build-items.tsx`, `build-shop.ts`, `build-path-list.tsx`, `build-bench.tsx`, `build-model.ts` | `build-enchantments.tsx`             | `build-fit.tsx`                     |
+| Admin, Build đề cử   | `build-arcana-page.tsx`                 | `build-pieces.tsx`                                                            | `EnchantmentSetBuilder` (dùng chung) | `build-set.tsx`, `use-build-fit.ts` |
+| Admin, phần ghi trận | `arcana-editor.tsx`, `model/loadout.ts` | `item-picker.tsx`, `build-path.tsx`, `model/build.ts`                         | `enchantment-editor.tsx`             | `pages/tools/seat-fit.tsx`          |
+| Stream, xem build    | `lib/build-view.ts`                     | `lib/build-view.ts`                                                           |                                      |                                     |
 
 ## Kiểm tra tự động
 

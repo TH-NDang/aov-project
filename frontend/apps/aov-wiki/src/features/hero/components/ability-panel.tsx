@@ -4,7 +4,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { entryFace, formKeyOf, heroForms, kitEntries, showsUpgrades, type KitEntry } from "@aov/ui/lib/skill-variants"
 import type { HeroDetail, PublicSkill } from "../../../lib/hero-api"
 import { AbilityReading } from "./ability-reading"
-import { AbilitySwipe } from "./ability-swipe"
+import { SwipePanes } from "../../../components/swipe-panes"
 import { AbilityTabs } from "./ability-tabs"
 import type { Handbook } from "./hero-handbook"
 import { SkillFormBar } from "./skill-form-bar"
@@ -84,7 +84,7 @@ export function AbilityPanel({ hero, handbook, whole }: { hero: HeroDetail; hand
         {whole ? (
           readings
         ) : swipes ? (
-          <AbilitySwipe
+          <SwipePanes
             chosen={chosen}
             marker={marker}
             onChoose={(at) => selectSkill(face(entries[at]!).skillKey)}

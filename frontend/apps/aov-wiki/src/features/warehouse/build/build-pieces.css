@@ -1,0 +1,168 @@
+/*
+ * The items or the enchantments of the build with everything they do. A wide page reads them all in two columns with a
+ * thin dashed rule between, as they belong to one part; a phone reads one at a time under a row of their pictures.
+ */
+.wiki-build-pieces {
+  --wiki-warehouse-art-size: 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 18px 28px;
+}
+/* Items run down the first column, then down the second, like the buying path under them. */
+.wiki-build-pieces[data-flow] {
+  display: block;
+}
+.wiki-build-pieces[data-flow] > ul {
+  display: block;
+  columns: 2 240px;
+  column-gap: 33px;
+  column-rule: 1px dashed var(--aov-line-strong);
+}
+.wiki-build-pieces > section + section {
+  border-inline-start: 1px dashed var(--aov-line-strong);
+  margin-inline-start: -14px;
+  padding-inline-start: 14px;
+}
+.wiki-build-pieces ul {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-build-pieces[data-flow] > ul > li {
+  break-inside: avoid;
+}
+.wiki-build-pieces[data-flow] > ul > li + li {
+  margin-top: 18px;
+}
+li.wiki-build-piece {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.wiki-build-piece > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+.wiki-build-piece h4 {
+  margin: 0;
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+}
+.wiki-build-piece h4 > a {
+  color: inherit;
+  text-decoration: none;
+}
+.wiki-build-piece h4 > a:hover {
+  color: var(--aov-accent);
+}
+.wiki-build-piece h4 > small {
+  margin-inline-start: 8px;
+}
+.wiki-build-piece small {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-build-piece p {
+  margin: 0;
+}
+.wiki-build-piece p > small {
+  white-space: nowrap;
+}
+.wiki-build-piece-effects {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+}
+.wiki-build-piece-effects > h5 {
+  margin: 0;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+/* What the player has to press stands out of what works by itself. */
+.wiki-build-piece h4 > small[data-use]:not([data-use="PASSIVE"]),
+.wiki-build-piece-effects:not([data-use="PASSIVE"]) > h5 {
+  color: var(--aov-text);
+}
+.wiki-build-piece-effects b {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+/* An effect another item already gives steps back, and says which. */
+.wiki-build-piece-effects > p[data-idle],
+.wiki-build-piece-effects > p[data-idle] b {
+  color: var(--aov-muted);
+}
+.wiki-build-piece-effects > p > strong {
+  display: block;
+  color: var(--aov-text-soft);
+  font-weight: 400;
+}
+/*
+ * The pictures take equal shares of the row, so the line under them moves by whole shares with the finger. A picture
+ * grows and lights up as its text comes in, and its text with it, by how near it is: 0 far away, 1 on screen.
+ */
+.wiki-build-swiped {
+  --wiki-warehouse-art-size: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.wiki-build-swiped > div:first-child {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--wiki-build-pieces), minmax(0, 1fr));
+  max-width: calc(var(--wiki-build-pieces) * 76px);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.wiki-build-swiped button,
+.wiki-build-swiped .wiki-build-piece {
+  --near: max(
+    0,
+    1 - max(var(--wiki-swipe-at, 0) - var(--wiki-swipe-pane), var(--wiki-swipe-pane) - var(--wiki-swipe-at, 0))
+  );
+}
+.wiki-build-swiped button {
+  display: grid;
+  min-height: 60px;
+  align-items: start;
+  justify-items: center;
+  border: 0;
+  padding: 4px 0 12px;
+  background: none;
+  cursor: pointer;
+}
+.wiki-build-swiped button > * {
+  opacity: calc(0.55 + 0.45 * var(--near));
+  scale: calc(0.84 + 0.16 * var(--near));
+}
+.wiki-build-swiped .wiki-build-piece {
+  opacity: calc(0.15 + 0.85 * var(--near));
+}
+.wiki-build-swiped button[data-apart] {
+  border-inline-start: 1px dashed var(--aov-line-strong);
+}
+.wiki-build-swiped i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / var(--wiki-build-pieces));
+  height: 2px;
+  pointer-events: none;
+  transform: translateX(calc(var(--wiki-swipe-at, 0) * 100%));
+}
+.wiki-build-swiped i::before {
+  content: "";
+  position: absolute;
+  inset: 0 18%;
+  border-radius: 1px;
+  background: var(--aov-accent);
+}

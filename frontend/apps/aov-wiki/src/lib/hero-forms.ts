@@ -170,6 +170,15 @@ export function buildHeroOf(heroes: readonly HeroListItem[], name?: string): Her
 }
 
 /**
+ * The codes the skins a hero wears are listed under: its own, and before it, for a form, the one of the hero holding
+ * it, whose list has the skins every form shares beside those of each (ADR-024).
+ */
+export function skinOwnersOf(heroes: readonly HeroListItem[], hero: Pick<HeroListItem, "code" | "holderId">) {
+  const holder = hero.holderId && heroes.find((entry) => entry.id === hero.holderId)
+  return holder ? [holder.code, hero.code] : [hero.code]
+}
+
+/**
  * A list of heroes, some of them forms standing on their own, with each hero's forms next to each other in the game's
  * order, where the first of them stands (owner 11/12/2026).
  */

@@ -1,20 +1,22 @@
-import { useMemo, useRef, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiText } from "../../../context/wiki-context"
-import { writeBuildItems, type BuildQuery } from "../../../lib/build-address"
+import { writeBuildSlots, type BuildQuery } from "../../../lib/build-address"
 import type { HeroListItem } from "../../../lib/hero-api"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { BuildActives } from "./build-actives"
 import { BuildArcana } from "./build-arcana"
-import { BUILD_PANEL_ID, BuildBoard, PART_NAMES } from "./build-board"
+import { BUILD_PANEL_ID, BuildBoard, PART_NAMES, revealBuildPanel } from "./build-board"
 import { BuildEnchantments } from "./build-enchantments"
 import { BuildFit } from "./build-fit"
+import { BuildHeld } from "./build-held"
 import { BuildItems } from "./build-items"
-import { nextSlot, placeItem, setIdsOf, type BuildPart } from "./build-model"
+import { nextSlot, placeItem, readBuildSet, type BuildPart } from "./build-model"
 import { BuildOverview } from "./build-overview"
 import { carryBuildPath } from "./build-path"
 import { BuildPathList } from "./build-path-list"
+import { BuildPutNote } from "./build-put-note"
 import { BuildSpell } from "./build-spell"
 import { BuildStats, type BuildStatsReading } from "./build-stats"
 import { BuildStatsBar } from "./build-stats-bar"
@@ -25,7 +27,7 @@ import "./build-bench.css"
 export type BuildChange = Partial<Record<keyof BuildQuery | "part", string | null>>
 
 /** Room for a column of stats beside the board; with less, a bar at the foot of the screen holds them. */
-const STATS_BESIDE = "(min-width: 1180px)"
+export const STATS_BESIDE = "(min-width: 1180px)"
 
 /**
  * Where a build is made: the board of its parts, the editor of the open one under it, and what comes of it, the hero's
@@ -38,6 +40,7 @@ export function BuildBench({
   part,
   catalog,
   onChange,
+  top,
 }: {
   hero: HeroListItem | undefined
   query: BuildQuery
@@ -45,18 +48,21 @@ export function BuildBench({
   part: BuildPart
   catalog: BuildCatalog
   onChange: (values: BuildChange) => void
+  /** The board's head: the hero, what is done with the whole build and the builds to start from. */
+  top: ReactNode
 }) {
   const text = useWikiText()
   const wide = usePageLayout() === "wide"
   const beside = useMediaQuery(STATS_BESIDE)
-  const panel = useRef<HTMLElement>(null)
   // The item slot the shop fills; a build opened from a link starts at its first free one.
   const [slot, setSlot] = useState(() => Math.max(0, items.indexOf(null)))
   // The items panel shows the order they are bought in, in place of the shop.
   const [ordering, setOrdering] = useState(false)
   // The item of the shop the reader points at.
   const [tried, setTried] = useState<string | null>(null)
-  const loadout = useLoadout({ hero, slots: query.slots, catalog })
+  // The item just put in from the shop, and the build before it, while a phone tells of it.
+  const [put, setPut] = useState<{ code: string; slot: number; before: (string | null)[] } | null>(null)
+  const loadout = useLoadout({ hero, set: query.set, slots: query.slots, catalog })
   const { read, readMoments } = loadout
   const stats = useMemo(() => read(items), [read, items])
   const after = useMemo(() => (tried ? read(placeItem(items, tried, slot).items) : null), [read, items, tried, slot])
@@ -64,26 +70,19 @@ export function BuildBench({
     stats,
     after,
     moments: useMemo(() => readMoments(items), [readMoments, items]),
-    heroName: hero?.name,
+    hero,
+    own: loadout.own,
+    slots: query.slots,
     counted: loadout.counted,
     pending: loadout.pending,
-    hasSet: !!setIdsOf(query.set, catalog.enchantmentEntries),
-  }
-
-  /** On a phone the editor sits under the board; it comes into view unless the reader is about there already. */
-  function reveal() {
-    if (wide) return
-    requestAnimationFrame(() => {
-      const editor = panel.current
-      if (!editor || editor.getBoundingClientRect().top < 240) return
-      editor.scrollIntoView({ block: "start", behavior: "smooth" })
-    })
+    hasSet: readBuildSet(query.set, (code) => catalog.enchantment.has(code)).some(Boolean),
   }
 
   function openPart(next: BuildPart) {
     setTried(null)
+    setPut(null)
     onChange({ part: next === "items" ? null : next })
-    reveal()
+    if (!wide) revealBuildPanel()
   }
 
   function pickSlot(at: number) {
@@ -94,20 +93,30 @@ export function BuildBench({
 
   /** The items with one slot changed, and the reader's own buying path brought along. */
   const changed = (next: (string | null)[]) => ({
-    items: writeBuildItems(next),
+    items: writeBuildSlots(next),
     path: carryBuildPath(query.path, items, next, catalog.pathItem),
   })
 
-  function put(code: string) {
+  function putIn(code: string) {
     const placed = placeItem(items, code, slot)
     setTried(null)
+    setPut({ code, slot, before: items })
     setSlot(nextSlot(placed.items, slot))
     onChange(changed(placed.items))
+  }
+
+  /** Takes the item just put in back out: the slot holds what it held before and is open again. */
+  function undo() {
+    if (!put) return
+    setSlot(put.slot)
+    setPut(null)
+    onChange(changed(put.before))
   }
 
   /** Empties a slot and leaves the shop open on it, so its next item is one press away. */
   function remove(at: number) {
     setTried(null)
+    setPut(null)
     setSlot(at)
     onChange({ ...changed(items.map((code, other) => (other === at ? null : code))), part: null })
   }
@@ -116,6 +125,7 @@ export function BuildBench({
     <div className="wiki-build-bench">
       <div className="wiki-build-bench-main">
         <BuildBoard
+          top={top}
           query={query}
           items={items}
           part={part}
@@ -127,7 +137,6 @@ export function BuildBench({
         />
         <BuildFit hero={hero} query={query} items={items} catalog={catalog} />
         <section
-          ref={panel}
           id={BUILD_PANEL_ID}
           className="wiki-build-panel"
           data-part={part}
@@ -143,6 +152,7 @@ export function BuildBench({
                 <button type="button" aria-pressed={ordering} onClick={() => setOrdering(true)}>
                   {text("Lộ trình", "Build path")}
                 </button>
+                {!ordering && <BuildHeld code={items[slot] ?? null} catalog={catalog} />}
                 {ordering && query.path !== null && (
                   <button type="button" data-reset="" onClick={() => onChange({ path: null })}>
                     <WikiIcon name="reset" size={14} />
@@ -155,10 +165,10 @@ export function BuildBench({
                   items={items}
                   value={query.path}
                   catalog={catalog}
-                  onChange={({ items: next, path }) => onChange({ items: writeBuildItems(next), path })}
+                  onChange={({ items: next, path }) => onChange({ items: writeBuildSlots(next), path })}
                 />
               ) : (
-                <BuildItems items={items} slot={slot} catalog={catalog} onPut={put} onTry={setTried} />
+                <BuildItems hero={hero} items={items} slot={slot} catalog={catalog} onPut={putIn} onTry={setTried} />
               )}
             </>
           ) : part === "enchantments" ? (
@@ -175,7 +185,15 @@ export function BuildBench({
                   <BuildActives items={items} catalog={catalog} />
                 </>
               )}
-              <BuildOverview query={query} items={items} catalog={catalog} onEdit={openPart} />
+              <BuildOverview
+                query={query}
+                hero={hero && { name: hero.name, head: (hero.head ?? hero.portrait)?.currentVersion?.url }}
+                own={loadout.own}
+                stats={stats}
+                items={items}
+                catalog={catalog}
+                onEdit={openPart}
+              />
             </>
           )}
         </section>
@@ -183,12 +201,29 @@ export function BuildBench({
       {beside ? (
         <aside className="wiki-build-bench-stats" data-under-header>
           <div>
-            <BuildStats {...reading} catalog={catalog} />
+            <BuildStats
+              {...reading}
+              catalog={catalog}
+              whole={{
+                open: part === "overview",
+                onToggle: () => openPart(part === "overview" ? "items" : "overview"),
+              }}
+            />
           </div>
           <BuildActives items={items} catalog={catalog} />
         </aside>
       ) : (
-        part !== "overview" && <BuildStatsBar {...reading} items={items} catalog={catalog} />
+        part !== "overview" &&
+        (put && !wide ? (
+          <BuildPutNote
+            key={`${put.slot} ${put.code}`}
+            entry={catalog.item.get(put.code)}
+            onUndo={undo}
+            onDone={() => setPut(null)}
+          />
+        ) : (
+          <BuildStatsBar {...reading} items={items} catalog={catalog} />
+        ))
       )}
     </div>
   )

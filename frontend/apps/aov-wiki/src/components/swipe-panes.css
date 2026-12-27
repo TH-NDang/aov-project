@@ -1,5 +1,5 @@
-/* A phone's abilities side by side (`AbilitySwipe`); its height is set as they pass. */
-.wiki-kit-row {
+/* What a phone reads one at a time, side by side (`SwipePanes`); its height is set as the panes pass. */
+.wiki-swipe {
   position: relative;
   display: flex;
   align-items: flex-start;
@@ -8,10 +8,10 @@
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
-.wiki-kit-row::-webkit-scrollbar {
+.wiki-swipe::-webkit-scrollbar {
   display: none;
 }
-.wiki-kit-pane {
+.wiki-swipe-pane {
   flex: 0 0 100%;
   min-width: 0;
   scroll-snap-align: start;

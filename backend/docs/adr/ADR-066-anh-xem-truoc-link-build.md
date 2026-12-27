@@ -46,6 +46,7 @@ không ghi sẵn được. Ứng dụng chat không chạy JavaScript của tran
 
 - Stack có thêm một container chạy thường trực, giới hạn 384 MB RAM (`SHARE_CARDS_MEM_LIMIT`).
 - Ảnh xem trước được ứng dụng chat giữ lại; đổi icon hay giá của món thì link đã gửi vẫn hiện ảnh cũ.
+- Trang phục, tên build, phần hiện trên ảnh và ảnh dọc thêm ở ADR-092.
 - Link khác (tướng, trang phục, bản cập nhật) không đổi. Loại link nào cần ảnh vẽ riêng về sau có thể thêm vào service này.
 
 ## Kiểm chứng

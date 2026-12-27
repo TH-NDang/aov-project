@@ -1,94 +1,44 @@
-import { useMemo, useState, type FocusEvent, type PointerEvent } from "react"
+import { useMemo, useRef, useState } from "react"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { itemFits } from "@aov/ui/lib/build-items"
-import { formatGameNumber } from "@aov/ui/lib/game-number"
+import { ITEM_STAT_FILTERS, itemReaderContent } from "@aov/ui/lib/item-description"
 import { itemMatchesCategory } from "@aov/ui/lib/item-layout"
-import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
+import { SwipePanes } from "../../../components/swipe-panes"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
+import { useUsualBuilds } from "../../../lib/use-hero-builds"
 import { matchesWarehouseSearch, warehouseName, warehouseText } from "../../../lib/warehouse-types"
 import type { WarehouseItem } from "../use-item-catalog"
-import { WarehouseArtwork } from "../warehouse-artwork"
-import { ItemFacts } from "./build-item-facts"
-import { BuildPeek, type PeekProps } from "./build-peek"
+import { BuildPeek } from "./build-peek"
 import { ItemCard } from "./build-readings"
+import { shelves, usualItems, wareStats, type WareStat } from "./build-shop"
+import { BuildShopBar } from "./build-shop-bar"
+import { BuildWare } from "./build-ware"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-items.css"
 
-const byPrice = (a: WarehouseItem, b: WarehouseItem) =>
-  (b.content.tier ?? 0) - (a.content.tier ?? 0) || (b.content.price ?? 0) - (a.content.price ?? 0)
+/** How many of the hero's usual items the shop puts first: a row on a wide page, a row that slides on a phone. */
+const USUAL_WIDE = 6
+const USUAL_PHONE = 10
 
-/** One item of the shop. Pointed at with a mouse or reached by keyboard, it reads itself and the page weighs it. */
-function Ware({
-  entry,
-  count,
-  slot,
-  peek,
-  onPut,
-  onTry,
-}: {
-  entry: WarehouseItem
-  /** How many of it the build holds. */
-  count: number
-  slot: number
-  peek: PeekProps
-  onPut: () => void
-  onTry: (code: string | null) => void
-}) {
-  const { locale } = useWikiContext()
-  const text = useWikiText()
-  const name = warehouseName(entry, locale)
-  const held = count ? text(`, đã có ${count}`, `, ${count} in the build`) : ""
-  return (
-    <li>
-      <button
-        type="button"
-        className="wiki-build-ware"
-        data-in={count ? "" : undefined}
-        aria-label={text(`${name}${held}. Đặt vào ô ${slot + 1}`, `${name}${held}. Put in slot ${slot + 1}`)}
-        {...peek}
-        // The press fills the slot and the next one opens, so the card only comes with the pointer.
-        onClick={onPut}
-        onPointerEnter={(event: PointerEvent<HTMLElement>) => {
-          peek.onPointerEnter(event)
-          if (event.pointerType === "mouse") onTry(entry.code)
-        }}
-        onPointerLeave={(event: PointerEvent<HTMLElement>) => {
-          peek.onPointerLeave(event)
-          onTry(null)
-        }}
-        onFocus={(event: FocusEvent<HTMLElement>) => {
-          peek.onFocus(event)
-          if (event.target.matches(":focus-visible")) onTry(entry.code)
-        }}
-        onBlur={() => {
-          peek.onBlur()
-          onTry(null)
-        }}
-      >
-        <WarehouseArtwork entry={entry} kind="items" />
-        {count > 0 && <span className="wiki-build-ware-count">×{count}</span>}
-        <span className="wiki-build-ware-name">{name}</span>
-        {entry.content.price != null && (
-          <span className="wiki-build-ware-price">{formatGameNumber(entry.content.price)}</span>
-        )}
-      </button>
-    </li>
-  )
-}
+const NO_STATS: WareStat[] = []
 
 /**
- * The shop for the open slot, as the game's own item screen: what the slot holds on a line, then the items by shop
- * group; pressing one puts it in the slot. Finished items come first; the parts they are made of follow, since a build
- * may hold one, such as a jungle item. The shop offers only what fits beside the other slots (`itemFits`): with boots
- * in another slot no boots are shown, and a group with nothing left to offer hides its tab.
+ * The shop for the open slot. First what top players hold on the hero and the build does not yet, then the items of a
+ * shop group, or what a search finds, kept to one stat if the reader asks; pressing one puts it in the slot. Finished
+ * items come first; the parts they are made of stay folded after them, since few builds hold one. The shop offers only
+ * what fits beside the other slots (`itemFits`): with boots in another slot no boots are shown, and a group with nothing
+ * left to offer hides its tab. On a phone a swipe goes to the next group.
  */
 export function BuildItems({
+  hero,
   items,
   slot,
   catalog,
   onPut,
   onTry,
 }: {
+  hero: { code: string; name: string } | undefined
   items: readonly (string | null)[]
   slot: number
   catalog: BuildCatalog
@@ -98,6 +48,7 @@ export function BuildItems({
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
+  const compact = usePageLayout() === "compact"
   const groups = useMemo(
     () => [...catalog.itemGroups].sort((a, b) => a.displayOrder - b.displayOrder),
     [catalog.itemGroups],
@@ -113,24 +64,68 @@ export function BuildItems({
   )
   const [category, setCategory] = useState<string | null>(null)
   const wanted = category ?? chosen?.content.categoryCode
-  const shown = offered.find((group) => group.code === wanted)?.code ?? offered[0]?.code ?? ""
+  const at = Math.max(
+    0,
+    offered.findIndex((group) => group.code === wanted),
+  )
+  const shown = offered[at]?.code ?? ""
   const [search, setSearch] = useState("")
+  const [stat, setStat] = useState<string | null>(null)
+  const [unfolded, setUnfolded] = useState(false)
+  const bar = useRef<HTMLDivElement>(null)
+  const shop = useRef<HTMLDivElement>(null)
+  const marker = useRef<HTMLElement>(null)
   const parts = useMemo(
     () => new Set(catalog.items.flatMap((entry) => entry.content.components.map((part) => part.itemId))),
     [catalog.items],
   )
-  const found = catalog.items.filter((entry) =>
-    search.trim() ? matchesWarehouseSearch(entry, search, locale) : itemMatchesCategory(entry, shown),
+  const stats = useMemo(
+    () =>
+      new Map(
+        catalog.items.map((entry) => [
+          entry.id,
+          wareStats(itemReaderContent(entry.content, warehouseText(entry.content.translations, locale), locale)),
+        ]),
+      ),
+    [catalog.items, locale],
   )
-  const pool = found.filter(fits).sort(byPrice)
-  // A search that only found what the build holds elsewhere names that item, rather than say that nothing matched.
-  const blocking =
-    found.length && !pool.length ? items.find((_, at) => held[at]?.group === found[0]!.content.categoryCode) : undefined
-  const blocker = blocking ? catalog.item.get(blocking) : undefined
-  const sections = [
-    { key: "finished", title: text("Đồ hoàn chỉnh", "Finished items"), entries: pool.filter((e) => !parts.has(e.id)) },
-    { key: "parts", title: text("Đồ thành phần", "Components"), entries: pool.filter((e) => parts.has(e.id)) },
-  ].filter((section) => section.entries.length)
+  const statsOf = (id: string) => stats.get(id) ?? NO_STATS
+
+  const { usual } = useUsualBuilds(hero?.code ?? "")
+  const usualHere = useMemo(() => {
+    const byId = new Map(catalog.items.map((entry) => [entry.id, entry]))
+    const holds = items.flatMap((code) => (code && catalog.item.get(code)?.id) || [])
+    return usualItems(usual, holds).flatMap(({ id, share }) => {
+      const entry = byId.get(id)
+      return entry && !holds.includes(id) ? [{ entry, share }] : []
+    })
+  }, [usual, items, catalog.items, catalog.item])
+  const offeredUsual = usualHere.filter(({ entry }) => fits(entry)).slice(0, compact ? USUAL_PHONE : USUAL_WIDE)
+
+  const searching = !!search.trim()
+  const found = (group: string) =>
+    catalog.items.filter((entry) =>
+      searching ? matchesWarehouseSearch(entry, search, locale) : itemMatchesCategory(entry, group),
+    )
+  // Every stat the group gives is offered, whatever is filtered on, so the row stays as it is while the reader compares.
+  const givenBy = (group: string) =>
+    new Set(
+      found(group)
+        .filter(fits)
+        .flatMap((entry) => statsOf(entry.id).map(({ filter }) => filter.key)),
+    )
+  const given = givenBy(shown)
+  // A group without the stat shows all it has, also while a swipe only brings it into view.
+  const keptIn = (group: string) => (stat && givenBy(group).has(stat) ? stat : null)
+
+  /** Another group, read from its top: on a phone the shop may be scrolled far under the bar pinned over it. */
+  function show(group: string) {
+    setCategory(group)
+    setSearch("")
+    const box = shop.current
+    if (compact && box && bar.current && box.getBoundingClientRect().top < bar.current.getBoundingClientRect().bottom)
+      box.scrollIntoView({ block: "start", behavior: "smooth" })
+  }
 
   return (
     <BuildPeek
@@ -139,85 +134,102 @@ export function BuildItems({
         return entry && <ItemCard entry={entry} />
       }}
     >
-      {(peek) => (
-        <div className="wiki-build-items">
-          <div className="wiki-build-chosen" aria-live="polite">
-            {chosen ? (
-              <>
-                <button type="button" {...peek(chosen.code)}>
-                  {warehouseName(chosen, locale)}
-                  <WikiIcon name="info" size={14} />
-                </button>
-                {chosen.content.price != null && (
-                  <span className="wiki-build-chosen-price">
-                    <GameCurrencyIcon currency="gold" size={16} />
-                    {formatGameNumber(chosen.content.price)}
-                  </span>
-                )}
-                <ItemFacts entry={chosen} />
-              </>
-            ) : (
-              <span>{text("Chọn một món cho ô trống.", "Pick an item for the empty slot.")}</span>
-            )}
-          </div>
-          <div className="wiki-build-shop-bar">
-            <div className="wiki-build-shop-groups" role="group" aria-label={text("Nhóm cửa hàng", "Shop groups")}>
-              {offered.map((group) => (
-                <button
-                  key={group.code}
-                  type="button"
-                  aria-pressed={!search.trim() && shown === group.code}
-                  onClick={() => {
-                    setCategory(group.code)
-                    setSearch("")
-                  }}
-                >
-                  {warehouseText(group.translations, locale)?.name ?? group.code}
-                </button>
-              ))}
+      {(peek) => {
+        const ware = (entry: WarehouseItem, filtered: string | null, share?: number) => (
+          <BuildWare
+            key={entry.id}
+            entry={entry}
+            stats={statsOf(entry.id)}
+            filtered={filtered}
+            count={items.filter((code) => code === entry.code).length}
+            share={share}
+            slot={slot}
+            peek={peek(entry.code)}
+            onPut={() => onPut(entry.code)}
+            onTry={onTry}
+          />
+        )
+        const shelf = (group: string) => {
+          const all = found(group)
+          const fitting = all.filter(fits)
+          const kept = keptIn(group)
+          const { finished, parts: made } = shelves(fitting, { parts, stat: kept, statsOf })
+          // A search that only found what the build holds elsewhere names that item, rather than say that nothing matched.
+          const blocking =
+            all.length && !fitting.length
+              ? items.find((_, index) => held[index]?.group === all[0]!.content.categoryCode)
+              : undefined
+          const blocker = blocking ? catalog.item.get(blocking) : undefined
+          // What the reader looks for may be a part, and a shelf with nothing else on it has nothing to fold away for.
+          const open = unfolded || searching || !finished.length
+          return (
+            <div className="wiki-build-shelves">
+              {finished.length > 0 && (
+                <section className="wiki-build-shop" aria-label={text("Đồ hoàn chỉnh", "Finished items")}>
+                  <h3>{text("Đồ hoàn chỉnh", "Finished items")}</h3>
+                  <ul>{finished.map((entry) => ware(entry, kept))}</ul>
+                </section>
+              )}
+              {made.length > 0 && (
+                <section className="wiki-build-shop" aria-label={text("Đồ thành phần", "Components")}>
+                  <h3>
+                    <button type="button" aria-expanded={open} onClick={() => setUnfolded(!open)}>
+                      {text("Đồ thành phần", "Components")}
+                      <span>{made.length}</span>
+                      <WikiIcon name="chevron" size={16} />
+                    </button>
+                  </h3>
+                  {open && <ul>{made.map((entry) => ware(entry, kept))}</ul>}
+                </section>
+              )}
+              {!finished.length && !made.length && (
+                <p className="wiki-build-shop-none" role="status">
+                  {blocker
+                    ? text(
+                        `Build đã có ${warehouseName(blocker, locale)}, nhóm này chỉ giữ một món. Chọn món đó để đổi.`,
+                        `The build already has ${warehouseName(blocker, locale)}, one of this group per build. Pick it to change it.`,
+                      )
+                    : text("Không có món nào khớp.", "No item matches.")}
+                </p>
+              )}
             </div>
-            <label className="wiki-build-shop-search">
-              <WikiIcon name="search" size={16} />
-              <span className="sr-only">{text("Tìm trang bị", "Search items")}</span>
-              <input
-                type="search"
-                value={search}
-                maxLength={80}
-                placeholder={text("Tìm đồ…", "Search items…")}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </label>
+          )
+        }
+        return (
+          <div className="wiki-build-items">
+            {hero && offeredUsual.length > 0 && (
+              <section className="wiki-build-shop" data-usual="">
+                <h3>{text(`Thường lên cho ${hero.name}`, `Usual on ${hero.name}`)}</h3>
+                <ul>{offeredUsual.map(({ entry, share }) => ware(entry, null, share))}</ul>
+              </section>
+            )}
+            <BuildShopBar
+              ref={bar}
+              groups={offered}
+              group={shown}
+              search={search}
+              stats={ITEM_STAT_FILTERS.filter(({ key }) => given.has(key))}
+              stat={keptIn(shown)}
+              onGroup={show}
+              onSearch={setSearch}
+              onStat={setStat}
+            />
+            <div className="wiki-build-shop-list" ref={shop}>
+              {compact && !searching && offered.length > 1 ? (
+                <SwipePanes
+                  key={offered.map(({ code }) => code).join()}
+                  panes={offered.map(({ code }) => shelf(code))}
+                  chosen={at}
+                  marker={marker}
+                  onChoose={(next) => show(offered[next]!.code)}
+                />
+              ) : (
+                shelf(shown)
+              )}
+            </div>
           </div>
-          {sections.map((section) => (
-            <section key={section.key} className="wiki-build-shop" aria-label={section.title}>
-              <h3>{section.title}</h3>
-              <ul>
-                {section.entries.map((entry) => (
-                  <Ware
-                    key={entry.id}
-                    entry={entry}
-                    count={items.filter((code) => code === entry.code).length}
-                    slot={slot}
-                    peek={peek(entry.code)}
-                    onPut={() => onPut(entry.code)}
-                    onTry={onTry}
-                  />
-                ))}
-              </ul>
-            </section>
-          ))}
-          {!sections.length && (
-            <p className="wiki-build-shop-none" role="status">
-              {blocker
-                ? text(
-                    `Build đã có ${warehouseName(blocker, locale)}, nhóm này chỉ giữ một món. Chọn món đó để đổi.`,
-                    `The build already has ${warehouseName(blocker, locale)}, one of this group per build. Pick it to change it.`,
-                  )
-                : text("Không có món nào khớp.", "No item matches.")}
-            </p>
-          )}
-        </div>
-      )}
+        )
+      }}
     </BuildPeek>
   )
 }

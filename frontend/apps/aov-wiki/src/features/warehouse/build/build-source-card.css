@@ -1,0 +1,49 @@
+/* The way on from a card to the page of what it reads. */
+.wiki-build-source-more {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px dashed var(--aov-line-strong);
+  margin-bottom: -8px;
+  padding-top: 8px;
+  color: var(--aov-text);
+  font: var(--wiki-type-meta);
+}
+.wiki-build-source-more:hover,
+.wiki-build-source-arcana a:hover {
+  color: var(--aov-accent);
+}
+.wiki-build-source-more > svg,
+.wiki-build-source-arcana svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+
+.wiki-build-source-arcana {
+  --wiki-warehouse-art-size: 32px;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-build-source-arcana > li + li {
+  border-top: 1px dashed var(--aov-line-strong);
+}
+.wiki-build-source-arcana a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  color: var(--aov-text);
+  font: var(--wiki-type-meta);
+}
+.wiki-build-source-arcana a > span:not(.wiki-warehouse-art) {
+  flex: 1;
+  min-width: 0;
+}
+.wiki-build-source-arcana b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
