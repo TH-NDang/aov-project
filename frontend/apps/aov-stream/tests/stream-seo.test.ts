@@ -75,6 +75,8 @@ test("every list, competition, match, team, player, person, published page and p
     "/competitions/c2",
     "/competitions/c2/matches/F",
     "/credits",
+    "/live",
+    "/official",
     "/pages/apl",
     "/pages/garena",
     "/pages/host",
@@ -248,7 +250,7 @@ test("the sitemap lists every page at its public address, with the day it last c
   assert.ok(!sitemap.includes("/matches/series-f"), "a second address of a page is not listed")
   assert.ok(!sitemap.includes("/posts/post-3"), "a member's own post is not listed")
   assert.ok(!sitemap.includes("/stream/players<"), "the old list of players only leads to the teams")
-  assert.equal(sitemap.match(/<url>/g)?.length, 20)
+  assert.equal(sitemap.match(/<url>/g)?.length, 22)
 })
 
 test("two pages with one title are reported, so search results do not mix them up", () => {

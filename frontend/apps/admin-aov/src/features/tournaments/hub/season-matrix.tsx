@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import { useState } from "react"
 import { Link } from "react-router"
 import type { DocumentView, TournamentContent } from "@aov/community-contracts"
@@ -16,6 +16,7 @@ import type { TournamentRowActions } from "../components/tournament-row-menu"
 import { shareOf, type CoverageMeasure } from "../model/recording-coverage"
 import { matrixRows, matrixYears, seasonYear, type CircuitRef, type MatrixRow } from "../model/season-matrix"
 import { seasonLabel } from "../model/season-name"
+import { shortPartLabel } from "../model/tournament-parts"
 import { SeasonGlance, useGlanceOpen } from "./season-glance"
 import type { HubEvent } from "./use-tournament-hub"
 import "./season-matrix.css"
@@ -28,10 +29,21 @@ const BEGUN = 60
 const levelOf = (share: number | null) =>
   share === null ? "none" : share >= WHOLE ? "whole" : share >= BEGUN ? "begun" : "open"
 
+/** The parts of a main event that stand under it. With more, one less stands there and a button brings the others. */
+const PARTS = 3
+
+/** The main event beside its parts. A narrow column hides the first word. */
+const MAIN_LABEL = (
+  <>
+    <span className="smx-lead">Giải </span>chính
+  </>
+)
+
 /**
  * Every tournament at once: a line for each circuit, a column for each year, and in it the seasons of that year with how
- * much of their games is recorded. A season opens its tournament, or with a part measured the games that lack it, and
- * tells what it lacks to a pointer resting on it. A phone has no pointer to rest, so there a press tells it.
+ * much of their games is recorded. A main event and its parts, such as its wildcard, stand together in one block, each
+ * with its own share. A season opens its tournament, or with a part measured the games that lack it, and tells what it
+ * lacks to a pointer resting on it. A phone has no pointer to rest, so there a press tells it.
  */
 export function SeasonMatrix({
   entries,
@@ -50,7 +62,23 @@ export function SeasonMatrix({
   const [shown, setShown] = useState<string | null>(null)
   const rows = matrixRows(entries, circuits)
   const years = matrixYears(entries)
-  const opened = entries.find((entry) => entry.id === shown)
+  const opened = shown
+    ? entries
+        .map(about)
+        .flatMap((event) => [event, ...event.parts])
+        .find((event) => event.entry.id === shown)
+    : undefined
+  const season = (event: HubEvent, label: ReactNode) =>
+    compact ? (
+      <button
+        key={event.entry.id}
+        type="button"
+        onClick={() => setShown(event.entry.id)}
+        {...cell(event, label, measure)}
+      />
+    ) : (
+      <Season key={event.entry.id} event={event} label={label} measure={measure} actions={actions} />
+    )
   return (
     <div className="smx" style={{ "--years": years.length } as CSSProperties}>
       <div className="smx-head type-meta" aria-hidden="true">
@@ -72,18 +100,17 @@ export function SeasonMatrix({
                     <span className="smx-of type-meta" aria-hidden="true">
                       {year ?? "Chưa rõ"}
                     </span>
-                    {seasons.map((entry) =>
-                      compact ? (
-                        <button
-                          key={entry.id}
-                          type="button"
-                          onClick={() => setShown(entry.id)}
-                          {...cell(about(entry), year, measure)}
-                        />
-                      ) : (
-                        <Season key={entry.id} event={about(entry)} year={year} measure={measure} actions={actions} />
-                      ),
-                    )}
+                    <div className="smx-seasons">
+                      {seasons.map((entry) => {
+                        const event = about(entry)
+                        const label = seasonLabel(entry.content.name, year)
+                        return event.parts.length ? (
+                          <EventBlock key={entry.id} event={event} label={label || MAIN_LABEL} season={season} />
+                        ) : (
+                          season(event, label)
+                        )
+                      })}
+                    </div>
                   </li>
                 )
               })}
@@ -92,9 +119,41 @@ export function SeasonMatrix({
         ))}
       </ul>
       {opened && (
-        <ToolSheet title={opened.content.name} open fitContent onClose={() => setShown(null)}>
-          <SeasonGlance event={about(opened)} actions={actions} opens />
+        <ToolSheet title={opened.entry.content.name} open fitContent onClose={() => setShown(null)}>
+          <SeasonGlance event={opened} actions={actions} opens />
         </ToolSheet>
+      )}
+    </div>
+  )
+}
+
+/**
+ * A main event with its parts under it in playing order. Those with games come first, since a show match has no share
+ * to tell.
+ */
+function EventBlock({
+  event,
+  label,
+  season,
+}: {
+  event: HubEvent
+  label: ReactNode
+  season: (event: HubEvent, label: ReactNode) => ReactNode
+}) {
+  const [every, setEvery] = useState(false)
+  const { name } = event.entry.content
+  const measured = (part: HubEvent) => part.coverage?.whole != null
+  const parts = [...event.parts.filter(measured), ...event.parts.filter((part) => !measured(part))]
+  const folds = parts.length > PARTS
+  const shown = folds && !every ? parts.slice(0, PARTS - 1) : parts
+  return (
+    <div className="smx-event" role="group" aria-label={`${name} và các phần`}>
+      {season(event, label)}
+      {shown.map((part) => season(part, shortPartLabel(part.entry.content.name, name)))}
+      {folds && (
+        <button type="button" className="smx-more type-meta" aria-expanded={every} onClick={() => setEvery(!every)}>
+          {every ? "Thu gọn" : `+${parts.length - shown.length} phần`}
+        </button>
       )}
     </div>
   )
@@ -119,10 +178,9 @@ function Circuit({ row }: { row: MatrixRow }) {
   )
 }
 
-/** What a season reads as, whichever element it is: its name within the circuit and year, and its share. */
-function cell({ entry, coverage }: HubEvent, year: number | null, measure: CoverageMeasure) {
+/** What a season reads as, whichever element it is: its label where it stands, and its share. */
+function cell({ entry, coverage }: HubEvent, label: ReactNode, measure: CoverageMeasure) {
   const { name } = entry.content
-  const label = seasonLabel(name, year)
   const share = coverage ? shareOf(coverage, measure) : null
   const what = measure === "ALL" ? "đã ghi" : BOARD_PART_LABELS[measure]
   return {
@@ -141,12 +199,12 @@ function cell({ entry, coverage }: HubEvent, year: number | null, measure: Cover
 
 function Season({
   event,
-  year,
+  label,
   measure,
   actions,
 }: {
   event: HubEvent
-  year: number | null
+  label: ReactNode
   measure: CoverageMeasure
   actions?: TournamentRowActions
 }) {
@@ -155,7 +213,7 @@ function Season({
   return (
     <HoverCard open={open} onOpenChange={setOpen} openDelay={250} closeDelay={120}>
       <HoverCardTrigger asChild>
-        <Link to={measure === "ALL" ? path : `${path}?step=record&show=${measure}`} {...cell(event, year, measure)} />
+        <Link to={measure === "ALL" ? path : `${path}?step=record&show=${measure}`} {...cell(event, label, measure)} />
       </HoverCardTrigger>
       <HoverCardContent className="smx-glance" collisionPadding={12}>
         <p className="type-section-title">{event.entry.content.name}</p>

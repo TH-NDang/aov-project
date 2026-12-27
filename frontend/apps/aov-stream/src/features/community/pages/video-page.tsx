@@ -21,6 +21,7 @@ import { PageFollowButton } from "../components/page-follow"
 import { ShortsRow } from "../components/shorts-row"
 import { SubjectMark, subjectName } from "../components/subject-chip"
 import { useAutoplay } from "../components/use-autoplay"
+import { useBroadcastFacts } from "../components/use-broadcast-facts"
 import { useVideoFrame } from "../components/use-video-frame"
 import { VideoBy } from "../components/video-by"
 import { VideoFailure } from "../components/video-failure"
@@ -99,7 +100,7 @@ export function VideoPage() {
 function Stage({ video, onEnded }: { video: FeedVideo; onEnded: () => void }) {
   const host = useRef<HTMLDivElement>(null)
   const player = useRef<YouTubePlayer | null>(null)
-  const { failure } = useVideoFrame(host, { id: video.id, title: feedVideoTitle(video) }, player, onEnded)
+  const { failure } = useVideoFrame(host, { ...video, title: feedVideoTitle(video) }, player, onEnded)
   return (
     <div className="vp-frame">
       <div ref={host} className="vp-video" />
@@ -111,9 +112,13 @@ function Stage({ video, onEnded }: { video: FeedVideo; onEnded: () => void }) {
 function About({ video }: { video: FeedVideo }) {
   const { text } = useStreamLocale()
   const title = feedVideoTitle(video)
-  const facts = useVideoFacts(video)
-    .flatMap((fact) => (fact ? [fact.value] : []))
-    .join(", ")
+  const said = useVideoFacts(video)
+  const live = useBroadcastFacts({
+    startsAt: video.publishedAt,
+    viewers: video.viewCount,
+    due: video.broadcast === "UPCOMING",
+  })
+  const facts = (video.broadcast ? live : said).flatMap((fact) => (fact ? [fact.value] : [])).join(", ")
   const { pageId, name } = video.channel
   return (
     <>

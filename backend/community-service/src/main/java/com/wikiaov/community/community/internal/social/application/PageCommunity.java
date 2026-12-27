@@ -24,6 +24,8 @@ import com.wikiaov.community.community.internal.social.persistence.CommunityRepo
 import com.wikiaov.community.community.internal.social.persistence.PageFollow;
 import com.wikiaov.community.community.internal.social.persistence.PageFollowRepository;
 import com.wikiaov.community.community.internal.social.persistence.PostLikeRepository;
+import com.wikiaov.community.community.internal.social.persistence.PostViewCount;
+import com.wikiaov.community.community.internal.social.persistence.PostViewCountRepository;
 import com.wikiaov.community.platform.ApiException;
 import com.wikiaov.community.platform.ApiFieldError;
 import com.wikiaov.community.platform.CommunityActor;
@@ -32,11 +34,13 @@ import com.wikiaov.community.platform.PlatformErrorCode;
 import com.wikiaov.community.tournament.CompetitionAssets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
@@ -61,11 +65,12 @@ public class PageCommunity {
     private final CompetitionAssets assets;
     private final CommunityMembers members;
     private final PostSubjects subjects;
+    private final PostViewCountRepository viewCounts;
 
     public PageCommunity(PageAccess access, CommunityPostRepository posts, CommunityCommentRepository comments,
             PageFollowRepository follows, PostLikeRepository likes, CommunityReportRepository reports,
             PageNotifications notifications, PageProfiles profiles, CompetitionAssets assets,
-            CommunityMembers members, PostSubjects subjects) {
+            CommunityMembers members, PostSubjects subjects, PostViewCountRepository viewCounts) {
         this.access = access;
         this.posts = posts;
         this.comments = comments;
@@ -77,6 +82,7 @@ public class PageCommunity {
         this.assets = assets;
         this.members = members;
         this.subjects = subjects;
+        this.viewCounts = viewCounts;
     }
 
     @Transactional(readOnly = true)
@@ -422,7 +428,21 @@ public class PageCommunity {
         }
     }
 
-    private CommunityPost publishedPost(UUID id) {
+    /**
+     * The posts of {@code ids} that readers still see, by their ids, as {@code actor} reads them; hidden ones and those
+     * of a withdrawn page are left out.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, FeedPost> shown(Collection<UUID> ids, CommunityActor actor) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        var rows = posts.findAllById(ids).stream().filter(row -> row.getStatus() == PostStatus.PUBLISHED).toList();
+        return feedView(new PageImpl<>(rows), actor).items().stream()
+                .collect(Collectors.toMap(item -> item.post().id(), Function.identity()));
+    }
+
+    CommunityPost publishedPost(UUID id) {
         var post = posts.findById(id).orElseThrow(PageAccess::missing);
         if (post.getPageId() != null) {
             access.social(post.getPageId());
@@ -440,6 +460,8 @@ public class PageCommunity {
     Page<Post> views(Page<CommunityPost> rows, @Nullable CommunityActor actor) {
         var ids = rows.map(CommunityPost::getId).getContent();
         var commentCounts = new HashMap<UUID, Long>();
+        var viewsOf = viewCounts.findAllById(ids).stream()
+                .collect(Collectors.toMap(PostViewCount::getPostId, PostViewCount::getViews));
         var authors = members.authors(rows.getContent().stream().filter(row -> !row.getAsPage())
                 .map(CommunityPost::getActor).collect(Collectors.toSet()));
         var tally = reactions(ids, actor);
@@ -449,7 +471,8 @@ public class PageCommunity {
         }
 
         return rows.map(row -> postView(row, actor, tally, commentCounts.getOrDefault(row.getId(), 0L),
-                row.getAsPage() ? null : authors.get(row.getActor()), named.getOrDefault(row.getId(), List.of())));
+                row.getAsPage() ? null : authors.get(row.getActor()), named.getOrDefault(row.getId(), List.of()),
+                viewsOf.getOrDefault(row.getId(), 0L)));
     }
 
     /**
@@ -472,7 +495,8 @@ public class PageCommunity {
     /** One post as its writer or reader sees it right after a change. */
     Post view(CommunityPost row, CommunityActor actor) {
         return postView(row, actor, reactions(List.of(row.getId()), actor), comments.countVisible(row.getId()),
-                authorOf(row), subjects.keysOf(List.of(row.getId())).getOrDefault(row.getId(), List.of()));
+                authorOf(row), subjects.keysOf(List.of(row.getId())).getOrDefault(row.getId(), List.of()),
+                viewCounts.findById(row.getId()).map(PostViewCount::getViews).orElse(0L));
     }
 
     /** The reactions of the given posts; {@code actor} null reads no reader's own. */
@@ -485,13 +509,13 @@ public class PageCommunity {
     }
 
     private Post postView(CommunityPost row, CommunityActor actor, ReactionTally tally, long commentCount,
-            CommunityMembers.@Nullable Author author, List<String> about) {
+            CommunityMembers.@Nullable Author author, List<String> about, long views) {
         var mine = tally.mineOf(row.getId());
         return new Post(row.getId(), row.getVersion(), row.getPageId(), row.getAuthorName(), row.getAsPage(),
                 row.getBody(), row.getStatus().name(), row.getCreatedAt(),
                 actor != null && actor.key().equals(row.getActor()), tally.total(row.getId()), mine != null,
                 commentCount, row.getKind(), row.getTitle(), row.getVideoUrl(), List.copyOf(row.getImageUrls()),
                 row.getPinnedAt() != null, author == null ? null : author.id(), mine, tally.countsOf(row.getId()),
-                author == null ? null : author.region(), author == null ? null : author.profileKey(), about);
+                author == null ? null : author.region(), author == null ? null : author.profileKey(), about, views);
     }
 }

@@ -387,7 +387,7 @@ public class LibrarySync {
 
     /** The channel's list of long videos ({@code UULF…}) or of Shorts ({@code UUSH…}). */
     static String playlist(VideoChannelRecord channel, VideoForm form) {
-        return (form == VideoForm.SHORT ? "UUSH" : "UULF") + channel.getChannelId().substring(2);
+        return YouTubeSource.uploadsOf(channel.getChannelId(), form == VideoForm.SHORT);
     }
 
     private static boolean done(VideoChannelRecord channel, VideoForm form) {

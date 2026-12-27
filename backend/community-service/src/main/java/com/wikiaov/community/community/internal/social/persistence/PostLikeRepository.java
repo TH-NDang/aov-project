@@ -1,8 +1,10 @@
 package com.wikiaov.community.community.internal.social.persistence;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -30,6 +32,18 @@ public interface PostLikeRepository extends JpaRepository<PostLike, UUID> {
             where l.postId in :posts group by l.postId, l.reaction
             """)
     List<ReactionCount> countReactions(Collection<UUID> posts);
+
+    /**
+     * The likes given on each day of Vietnam's calendar that has any and still standing, of one post or, with
+     * {@code postId} null, of all. Native for the time zone.
+     */
+    @Query(value = """
+            SELECT CAST(created_at AT TIME ZONE 'Asia/Ho_Chi_Minh' AS DATE) AS day, count(*) AS amount
+            FROM community.post_like
+            WHERE created_at >= :from AND (CAST(:postId AS UUID) IS NULL OR post_id = :postId)
+            GROUP BY 1
+            """, nativeQuery = true)
+    List<PostViewDayRepository.DayAmount> daily(Instant from, @Nullable UUID postId);
 
     /** Reactions given to the account's own published posts. */
     @Query("""

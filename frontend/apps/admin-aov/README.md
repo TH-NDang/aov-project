@@ -163,7 +163,7 @@ dùng chung `ProfilesPage` trong `src/features/community/profiles/`: danh sách 
 
 ## Trang Cộng đồng
 
-`/community` (`src/features/community/`) có ba phần, cùng khung danh sách bên trái và mục đang mở bên phải
+`/community` (`src/features/community/`) có bốn phần, cùng khung danh sách bên trái và mục đang mở bên phải
 (`QueuePanes`). Cách xử lý từng loại nằm ở
 [04-QUAN-LY-THI-DAU-VA-PAGE.md](../../../backend/docs/04-QUAN-LY-THI-DAU-VA-PAGE.md), mục "Cộng đồng trong Admin".
 
@@ -172,8 +172,13 @@ dùng chung `ProfilesPage` trong `src/features/community/profiles/`: danh sách 
   Lý do có sẵn khai báo ở `answers.ts`; thêm một lý do là thêm một dòng ở đó.
 - **Góp ý** là chữ mà Wiki ghép lại (`feedback-dialog.tsx` của aov-wiki); `feedback-text.ts` đọc ngược thành mục và từng
   chỗ sửa. Đổi cách Wiki ghép chữ thì đổi cả tệp này.
-- **Bài viết** (`posts/`): mở ở Chưa gắn, tên có trong bài được chọn sẵn. `Enter` gắn, `X` không gắn, `Ctrl Z` hoàn tác; ở
-  Tất cả và Đã ẩn thì thêm hay bỏ một thẻ là lưu ngay.
+- **Bài viết** (`posts/`): còn bài chưa gắn thì mở ở Chưa gắn, hết thì mở ở Tất cả. Ở Chưa gắn, tên có trong bài được chọn
+  sẵn: `Enter` gắn, `X` không gắn, `Ctrl Z` hoàn tác. Ở Tất cả và Đã ẩn thì thêm hay bỏ một thẻ là lưu ngay.
+- **Lượt xem và lượt thích** (`figures/`, ADR-093) nằm trong mục Tất cả. Danh sách xếp theo Mới nhất, Xem nhiều hoặc Thích
+  nhiều (`?sort=views|likes`). Dòng đầu "Tổng quan" mở số của mọi bài và người đăng đứng đầu; trên điện thoại phần này đứng
+  trên danh sách (`front` của `QueuePanes`). Mở một bài thấy số của riêng nó. Kỳ 7, 30, 90 ngày (`?days=`) chung cho cả
+  danh sách lẫn biểu đồ. Ngày trước khi bắt đầu đếm lượt xem ghi "Chưa đếm", không ghi 0; kỳ trước chỉ hiện khi đã đếm đủ
+  kỳ ấy.
 - **Chat trực tiếp** (`chat/`): phòng đang mở và phòng có tin trong 12 giờ qua, ẩn tin và khóa chat ngay trên dòng.
 - Địa chỉ cũ `/page-requests`, `/posts`, `/live-chats`, `/media-contact-requests` chuyển về đây.
 

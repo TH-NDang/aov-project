@@ -1,0 +1,9 @@
+.alf-rule {
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+.alf-rules {
+  display: grid;
+  gap: 0.5rem;
+}

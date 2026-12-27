@@ -249,19 +249,6 @@
 }
 
 /* ---------- Notifications: a timeline cut by day ---------- */
-.ac-inbox-day {
-  display: grid;
-  gap: 8px;
-}
-.ac-inbox-day > h3 {
-  margin: 4px 0 0;
-  color: var(--hub-muted);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 16px;
-  text-transform: uppercase;
-}
 .ac-inbox {
   display: grid;
   margin: 0;

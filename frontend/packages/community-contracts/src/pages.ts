@@ -170,6 +170,8 @@ export type CommunityPost = {
    * `readPostSubjects`). Absent in responses from services older than post subjects.
    */
   subjects?: string[]
+  /** How often the post was read (ADR-093). Absent in responses from services older than post views. */
+  views?: number
 }
 /** How a reader reacts to a post or a comment; each reader keeps one (spec 04, reactions). */
 export type Reaction = "LIKE" | "LOVE" | "HAHA" | "WOW" | "SAD" | "ANGRY"

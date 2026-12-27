@@ -9,7 +9,7 @@ import {
 } from "@aov/ui/components/skin-tier-marks"
 import type { PageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
-import { useDragScroll } from "../../lib/use-drag-scroll"
+import { useDragScroll } from "@aov/ui/hooks/use-drag-scroll"
 import type { SkinEntry, SkinGroup } from "../../lib/skin-api"
 import { skinPlace } from "../../lib/skin-groups"
 import { SkinIcon } from "../../components/skin-icon"

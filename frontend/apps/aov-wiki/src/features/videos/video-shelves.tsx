@@ -6,7 +6,7 @@ import { OfficialShortCard, OfficialVideoCard } from "../../components/official-
 import { facesOf, type HeroFace } from "../../components/official-videos/use-hero-faces"
 import { useWikiText } from "../../context/wiki-context"
 import { WikiIcon } from "../../components/wiki-icon"
-import { useDragScroll } from "../../lib/use-drag-scroll"
+import { useDragScroll } from "@aov/ui/hooks/use-drag-scroll"
 import { shelfState, type FirstLoad } from "./shelf-state"
 import { SideSteps } from "./side-steps"
 import { useSideScroll, type SideScroll } from "./use-side-scroll"

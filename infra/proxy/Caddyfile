@@ -169,9 +169,21 @@ http://127.0.0.1:2020 {
 			match {
 				method POST PUT DELETE
 				path_regexp ^/api/(community/[^/]+/me|wiki/[^/]+/users)/
+				not path_regexp ^/api/community/[^/]+/me/(history/|posts/[^/]+/views$)
 			}
 			key {client_ip}
 			events 60
+			window 1m
+		}
+		# What readers read and watched (ADR-093). The page tells it by itself, twice a minute while a video plays, so people
+		# behind one address must not use up each other's comments.
+		zone readings {
+			match {
+				method POST PUT
+				path_regexp ^/api/community/[^/]+/(me/history/|(me/)?posts/[^/]+/views$)
+			}
+			key {client_ip}
+			events 300
 			window 1m
 		}
 		# Drawing a build's preview costs the most of anything that is not signed in.

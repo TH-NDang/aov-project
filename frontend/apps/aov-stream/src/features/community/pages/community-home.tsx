@@ -10,10 +10,11 @@ import { exploreTarget, CHANNELS_PATH } from "../../../lib/people-lists"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { AboutHead } from "../components/about-head"
 import { ActivePages } from "../components/active-pages"
-import { LiveRow } from "../components/community-live"
 import { FeedList } from "../components/feed-list"
 import { FeedLane } from "../components/feed-rows"
 import { FollowSuggestions } from "../components/follow-suggestions"
+import { LiveRow, useLiveRow } from "../components/live-row"
+import { OfficialRow, useOfficialRow } from "../components/official-row"
 import { PostComposer } from "../components/post-composer"
 import { RegionClocks } from "../components/region-clocks"
 import "../components/community.css"
@@ -26,9 +27,10 @@ const OLD_TABS: Record<string, string> = {
 }
 
 /**
- * The feed, without tabs: the channels that posted lately as round pictures, under them what people and the official
- * pages publish, and beside that a column for the time in the main regions, Shorts and creators. With `?about=`
- * (`kind:id`) it holds one subject, with the way back to all of it.
+ * The feed, without tabs: the channels that posted lately as round pictures, what is broadcast now and the newest of
+ * the official channels as rows that slide, under them what people and the official pages publish, and beside that a
+ * column for the time in the main regions, Shorts and creators. With `?about=` (`kind:id`) it holds one subject, with
+ * the way back to all of it.
  */
 export function CommunityHome() {
   const { text } = useStreamLocale()
@@ -61,18 +63,36 @@ export function CommunityHome() {
       <div className="cp-container">
         <div className="fh">
           {about ? (
-            <AboutHead about={about} onClear={() => setParams({})} />
-          ) : (
             <>
-              <RegionClocks strip />
-              <ActivePages />
-              <LiveRow />
-              {signedIn && <PostComposer />}
+              <AboutHead about={about} onClear={() => setParams({})} />
+              <FeedList key={about} about={about} />
             </>
+          ) : (
+            <WholeFeed />
           )}
-          <FeedList key={about} about={about} />
         </div>
       </div>
     </StreamShell>
+  )
+}
+
+/** The feed about everything. */
+function WholeFeed() {
+  const signedIn = useCommunitySession().status === "authenticated"
+  const live = useLiveRow()
+  const above = live.reading ? undefined : new Set(live.ended.map(({ id }) => id))
+  const official = useOfficialRow(above)
+  const shown = official.reading
+    ? undefined
+    : new Set([...(above ?? []), ...(official.videos ?? []).map(({ id }) => id)])
+  return (
+    <>
+      <RegionClocks strip />
+      <ActivePages />
+      <LiveRow live={live.live} ended={live.ended} />
+      <OfficialRow region={official.region} videos={official.reading ? undefined : (official.videos ?? [])} />
+      {signedIn && <PostComposer />}
+      <FeedList shown={shown} />
+    </>
   )
 }

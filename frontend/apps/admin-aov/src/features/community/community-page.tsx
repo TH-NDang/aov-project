@@ -11,7 +11,7 @@ import { useInbox } from "./inbox/use-inbox"
 import { PostsPart, PostSearch } from "./posts/posts-part"
 import "./community-page.css"
 
-/** What readers write: what they wait to hear back about, their posts on Stream, and the chat beside broadcasts. */
+/** What readers write: what they wait to hear back about, their posts on Stream, and chat beside live streams. */
 export function CommunityPage({ part }: { part: "inbox" | "posts" | "chat" }) {
   const { opened } = useDetailOpen()
   const access = useTournamentAccess()

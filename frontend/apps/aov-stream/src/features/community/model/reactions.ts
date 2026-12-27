@@ -1,26 +1,5 @@
 import type { Reaction, ReactionCounts } from "@aov/community-contracts"
-
-/** The six reactions in the order the picker shows them (spec 04, reactions). */
-export const REACTIONS: readonly Reaction[] = ["LIKE", "LOVE", "HAHA", "WOW", "SAD", "ANGRY"]
-
-/** The face of each reaction, as the reader's system draws it. */
-export const reactionEmoji: Record<Reaction, string> = {
-  LIKE: "👍",
-  LOVE: "❤️",
-  HAHA: "😆",
-  WOW: "😮",
-  SAD: "😢",
-  ANGRY: "😡",
-}
-
-export const reactionLabels: Record<Reaction, readonly [string, string]> = {
-  LIKE: ["Thích", "Like"],
-  LOVE: ["Yêu thích", "Love"],
-  HAHA: ["Haha", "Haha"],
-  WOW: ["Wow", "Wow"],
-  SAD: ["Buồn", "Sad"],
-  ANGRY: ["Phẫn nộ", "Angry"],
-}
+import { REACTIONS } from "@aov/community-contracts/reactions"
 
 /** What a post or a comment shows of its reactions: the reader's own, the total and the count of each kind. */
 export type ReactionState = { reaction: Reaction | null; likes: number; reactions: ReactionCounts }
