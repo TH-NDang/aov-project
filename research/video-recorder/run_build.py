@@ -200,12 +200,14 @@ def read_game(kit: Kit, source: dash.DashSource, game: dict, step: float, sheets
     strips = [grid.Strip(s.x0, s.y, s.pitch, s.side, s.seen, portrait=s.portrait) for s in strips]
     own = kit.heroes({p["heroId"] for p in people})
     found = []
-    for t, frame in frames[::3]:
+    # A third of the frames shows every head often enough; a game sampled thinly needs them all.
+    looked = frames[::3] if len(frames) >= 60 else frames
+    for t, frame in looked:
         for x, box in detect_bottom(own, frame):
             found.append((x.id, box))
     grid.bind(strips, found)
     if any(s.portrait for s in strips):
-        portrait_votes(kit, frames[::3], strips, {p["heroId"] for p in people})
+        portrait_votes(kit, looked, strips, {p["heroId"] for p in people})
     rows = [build_path.Row(s) for s in strips]
     for t, frame in frames:
         for r, got in zip(rows, build_path.read_rows(frame, rows, kit.slots)):
