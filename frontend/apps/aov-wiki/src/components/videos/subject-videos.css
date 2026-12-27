@@ -131,8 +131,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  scale: var(--wiki-video-thumb-zoom, 1);
-  transition: scale 320ms ease-out;
 }
 .wiki-video-thumb-provider {
   font: var(--wiki-type-meta);

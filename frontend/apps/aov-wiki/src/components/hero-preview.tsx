@@ -41,10 +41,6 @@ export function HeroPreview({
   action?: ReactNode
   children: ReactNode
 }) {
-  const { locale } = useWikiContext()
-  const percent = (value: number | null) => (value === null ? "—" : `${value.toLocaleString(locale)}%`)
-  const rates = standing && (standing.winRate ?? standing.pickRate ?? standing.banRate) !== null
-
   return (
     <HoverCard openDelay={350} closeDelay={80}>
       <HoverCardTrigger asChild>
@@ -55,43 +51,68 @@ export function HeroPreview({
           {hero.name}
           {standing && standing.tier !== null && <HeroTierMark tier={standing.tier} />}
         </p>
-        <HeroFacts hero={hero}>
-          <PreviewPrice price={price} locale={locale} />
-          {release && (
-            <div>
-              <dt>{wikiText(locale, "Ra mắt", "Released")}</dt>
-              <dd>
-                <time dateTime={release.releasedOn}>
-                  {releaseDateName(release, (vi, en) => wikiText(locale, vi, en), locale)}
-                </time>
-              </dd>
-            </div>
-          )}
-        </HeroFacts>
-        {rates && (
-          <dl className="wiki-hero-preview-rates">
-            <div>
-              <dt>{wikiText(locale, "Thắng", "Win")}</dt>
-              <dd>{percent(standing.winRate)}</dd>
-            </div>
-            <div>
-              <dt>{wikiText(locale, "Chọn", "Pick")}</dt>
-              <dd>{percent(standing.pickRate)}</dd>
-            </div>
-            <div>
-              <dt>{wikiText(locale, "Cấm", "Ban")}</dt>
-              <dd>{percent(standing.banRate)}</dd>
-            </div>
-          </dl>
-        )}
+        <HeroSummary hero={hero} standing={standing} price={price} release={release} />
         {action && <div className="wiki-hero-preview-action">{action}</div>}
       </HoverCardContent>
     </HoverCard>
   )
 }
 
+/** What a hero is, costs and does in ranked play today: its facts, then its rates when a confirmed ranking holds it. */
+export function HeroSummary({
+  hero,
+  standing,
+  price,
+  release,
+}: {
+  hero: FactsHero
+  standing?: HeroStanding
+  price?: HeroPrice
+  release?: Release
+}) {
+  const { locale } = useWikiContext()
+  const percent = (value: number | null) => (value === null ? "—" : `${value.toLocaleString(locale)}%`)
+  const rates = standing && (standing.winRate ?? standing.pickRate ?? standing.banRate) !== null
+  return (
+    <>
+      <HeroFacts hero={hero}>
+        <PreviewPrice price={price} locale={locale} />
+        {release && (
+          <div>
+            <dt>{wikiText(locale, "Ra mắt", "Released")}</dt>
+            <dd>
+              <time dateTime={release.releasedOn}>
+                {releaseDateName(release, (vi, en) => wikiText(locale, vi, en), locale)}
+              </time>
+            </dd>
+          </div>
+        )}
+      </HeroFacts>
+      {rates && (
+        <dl className="wiki-hero-preview-rates">
+          <div>
+            <dt>{wikiText(locale, "Thắng", "Win")}</dt>
+            <dd>{percent(standing.winRate)}</dd>
+          </div>
+          <div>
+            <dt>{wikiText(locale, "Chọn", "Pick")}</dt>
+            <dd>{percent(standing.pickRate)}</dd>
+          </div>
+          <div>
+            <dt>{wikiText(locale, "Cấm", "Ban")}</dt>
+            <dd>{percent(standing.banRate)}</dd>
+          </div>
+        </dl>
+      )}
+    </>
+  )
+}
+
+/** What the facts of a hero are read from. */
+type FactsHero = Pick<HeroListItem, "roles" | "positions" | "difficulty">
+
 /** What a hero is, a row a fact: roles, lanes and how hard it is, then the rows the caller adds. */
-export function HeroFacts({ hero, children }: { hero: HeroListItem; children?: ReactNode }) {
+export function HeroFacts({ hero, children }: { hero: FactsHero; children?: ReactNode }) {
   const { locale } = useWikiContext()
   const roles = localizedHeroOptions(HERO_ROLES, locale).filter((option) => hero.roles.includes(option.value))
   const lanes = localizedHeroOptions(HERO_POSITIONS, locale).filter((option) => hero.positions?.includes(option.value))

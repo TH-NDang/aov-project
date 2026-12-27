@@ -2,11 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import type { ProfileLink, YouTubeChannel, YouTubeVideo } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
-import { OfficialBadge } from "@aov/ui/components/official-badge"
 import { Sheet, SheetContent, SheetTitle } from "@aov/ui/components/sheet"
 import { SocialPlatformIcon } from "@aov/ui/components/social-platform-icon"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { music } from "../../../components/music-session"
+import { OfficialMark } from "../../../components/official-name"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -307,7 +307,7 @@ function ChannelHead({
         <div>
           <SheetTitle className="pf-channel-title">
             <span>{title}</span>
-            {link.official && <OfficialBadge label={text("Kênh chính thức", "Official channel")} />}
+            {link.official && <OfficialMark official="CHANNEL" />}
           </SheetTitle>
           {figures.length > 0 && (
             <p className="pf-channel-figures">

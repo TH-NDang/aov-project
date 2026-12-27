@@ -154,7 +154,7 @@ export function Travel({ children }: { children: (location: Location) => ReactNo
   const pressed = useRef<HTMLAnchorElement | null>(null)
   const here = useRef(location)
   const redirected = useRef(new Map<string, string>())
-  // A link leads to an entry as it was opened; a step that only takes its place later, such as another tab or order,
+  // A link leads to an entry as it was opened; a step that only takes its place later, such as another filter or order,
   // changes that not (lib/page-history.ts).
   const openedWith = useRef(new Map<number, string>([[entryIndex(), location.search]]))
   const released = useRef<(() => void) | null>(null)

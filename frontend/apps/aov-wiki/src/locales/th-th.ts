@@ -1292,6 +1292,8 @@ export const phrases: Phrases = {
   "Not the same everywhere": "แต่ละที่ไม่เหมือนกัน",
   "from one region to another ": "ระหว่างภูมิภาค ",
   "Hero page": "หน้าฮีโร่",
+  "See changes": "ดูการเปลี่ยนแปลง",
+  "Details page": "หน้ารายละเอียด",
   "By value": "ตามค่า",
   "By change": "ตามการเปลี่ยนแปลง",
   "{0}: biggest rise": "{0}: เพิ่มมากที่สุด",

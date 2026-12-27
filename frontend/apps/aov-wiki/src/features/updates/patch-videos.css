@@ -26,7 +26,7 @@
   min-width: 0;
 }
 .wiki-patch-video:hover {
-  --wiki-video-thumb-zoom: 1.03;
+  --wiki-video-thumb-ring: 0 0 0 1px var(--wiki-edge);
   --wiki-video-title-tone: var(--aov-text);
 }
 .wiki-patch-video-hero {

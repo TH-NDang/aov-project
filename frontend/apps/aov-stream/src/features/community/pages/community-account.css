@@ -172,6 +172,7 @@
   margin-bottom: 6px;
 }
 .ac-follow-name {
+  --official-over: 1;
   max-width: 100%;
   overflow: hidden;
   color: var(--hub-text);

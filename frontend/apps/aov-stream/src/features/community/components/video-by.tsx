@@ -25,7 +25,7 @@ export function VideoBy({
       <StreamImage src={avatarUrl} name={name} className="vb-avatar" />
       <span className="vb-words">
         <strong>
-          <OfficialName name={name} official={official} />
+          <OfficialName name={name} official={official ? "CHANNEL" : null} />
         </strong>
         {children && <small>{children}</small>}
       </span>

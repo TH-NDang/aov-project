@@ -54,9 +54,7 @@ export function LivePage() {
               {chips}
             </>
           ) : (
-            <PlaceTitle up={{ to: "/", name: text("Bảng tin", "Feed") }} name={name}>
-              {chips}
-            </PlaceTitle>
+            <PlaceTitle name={name}>{chips}</PlaceTitle>
           )}
           {query.isLoadingError ? (
             <div className="hub-state" role="alert">

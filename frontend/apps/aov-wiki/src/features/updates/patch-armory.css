@@ -171,6 +171,12 @@
   object-fit: cover;
   text-decoration: none;
 }
+a.wiki-armory-art {
+  transition: box-shadow 140ms ease-out;
+}
+a.wiki-armory-art:hover {
+  box-shadow: 0 0 0 1px var(--wiki-edge-bright);
+}
 .wiki-armory-art[data-blank] {
   background: var(--aov-surface);
   box-shadow: none;
@@ -231,7 +237,7 @@
   top: 2px;
   right: 2px;
 }
-.wiki-armory-new > p {
+:where(.wiki-armory-new) > p {
   font: var(--wiki-type-meta);
   max-width: 72ch;
   color: var(--aov-text-soft);
@@ -251,42 +257,6 @@
   color: var(--aov-text);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-/* What an entry gives: the amounts stand out, their names step back. */
-.wiki-armory-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-}
-.wiki-armory-stats b {
-  color: var(--aov-text);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-/* The parts of a new item at the foot of its card. */
-.wiki-armory-parts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-}
-.wiki-armory-parts > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.wiki-armory-part-art {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  border-radius: 6px;
-}
-.wiki-armory-new > .wiki-armory-parts {
-  margin-top: auto;
-  border-top: 1px solid var(--aov-line);
-  padding-top: 10px;
-  color: var(--aov-muted);
 }
 .wiki-armory-removed s a,
 .wiki-armory-card-title a {
@@ -363,6 +333,7 @@
   outline: none;
 }
 .wiki-armory-card-body {
+  --armory-gives-type: var(--wiki-type-body);
   position: relative;
   display: grid;
   min-width: 0;
@@ -412,7 +383,8 @@
   color: var(--effect);
   font-weight: 700;
 }
-.wiki-armory-card-body > p {
+/* Plain words of a card; what an entry gives has a look of its own (armory-contents.css). */
+:where(.wiki-armory-card-body) > p {
   font: var(--wiki-type-meta);
   max-width: 72ch;
   color: var(--aov-text-soft);
@@ -462,13 +434,9 @@
   height: 104px;
   margin: 4px;
   border-radius: 12px;
-  transition: rotate 200ms ease-out;
 }
 [data-part="item"] .wiki-armory-large .wiki-armory-art {
   rotate: -5deg;
-}
-[data-part="item"] .wiki-armory-large:hover .wiki-armory-art {
-  rotate: 0deg;
 }
 [data-part="enchantment"] .wiki-armory-large .wiki-armory-art,
 [data-part="arcana"] .wiki-armory-large .wiki-armory-art {
@@ -485,16 +453,6 @@
 }
 .wiki-armory-large .wiki-armory-card-title {
   font: var(--wiki-type-section);
-}
-.wiki-armory-card-body > :is(.wiki-armory-facts, .wiki-armory-parts) {
-  color: var(--aov-muted);
-}
-.wiki-armory-card-body > :is(.wiki-armory-stats, .wiki-armory-effect) {
-  font: var(--wiki-type-body);
-}
-.wiki-armory-effect > b {
-  color: var(--aov-text);
-  font-weight: 600;
 }
 .wiki-armory-large .wiki-armory-card-body > p:not([class]),
 .wiki-armory-card-body > .wiki-armory-quiet {

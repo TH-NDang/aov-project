@@ -7,7 +7,7 @@
 .tn-duel-up {
   padding: 4px var(--stage-side);
 }
-/* On a computer one line over the board: the way back, the round in the middle, the matches beside. */
+/* On a computer one line over the board: the tournament, the round in the middle, the matches beside. */
 .tn-duel-line {
   display: grid;
   width: 100%;
@@ -28,17 +28,6 @@
   min-width: 0;
   align-items: center;
   gap: 8px;
-}
-.tn-duel-of {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--hub-text);
-  font-weight: 600;
-}
-.tn-duel-of:hover > span:last-child {
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 .tn-duel-main {
   display: grid;
@@ -332,22 +321,18 @@ html[data-room] .tn-scorebar {
   display: none;
 }
 .tn-scorebar-up {
-  --stream-image-size: 20px;
-  --stream-image-radius: 5px;
-  display: inline-flex;
-  min-width: 40px;
+  display: inline-grid;
+  width: 40px;
   height: 40px;
-  align-items: center;
-  gap: 2px;
+  place-items: center;
   margin-left: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--hub-text-soft);
 }
 .tn-scorebar-up:active {
   color: var(--hub-text);
-}
-.tn-scorebar-up > :is(svg, .tn-scorebar-mark) {
-  display: inline-flex;
-  flex: none;
 }
 .tn-scorebar-board {
   --stream-image-size: 24px;

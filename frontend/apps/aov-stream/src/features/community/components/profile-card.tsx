@@ -19,6 +19,7 @@ import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useFollowPage } from "../../../lib/community-queries"
+import { officialOf } from "../../../lib/official"
 import { Tip } from "../../../components/stream-tip"
 import "./community.css"
 import "./profile-card.css"
@@ -59,7 +60,7 @@ export function ProfileCard({
       <div className="pg-card-body">
         <Tip label={name} cut>
           <strong className="pg-card-name">
-            <OfficialName name={name} official={community && profile.represented} />
+            <OfficialName name={name} official={officialOf(profile)} />
           </strong>
         </Tip>
         {(what || where) && (

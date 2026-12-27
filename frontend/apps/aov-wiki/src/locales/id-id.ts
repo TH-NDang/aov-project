@@ -1305,6 +1305,8 @@ export const phrases: Phrases = {
   "Not the same everywhere": "Berbeda-beda di tiap wilayah",
   "from one region to another ": "antarwilayah ",
   "Hero page": "Halaman hero",
+  "See changes": "Lihat perubahan",
+  "Details page": "Halaman detail",
   "By value": "Menurut nilai",
   "By change": "Menurut perubahan",
   "{0}: biggest rise": "{0}: kenaikan terbesar",

@@ -1,0 +1,48 @@
+/* What an entry gives: the amounts stand out, their names step back. A card may set the type of both. */
+.wiki-armory-stats,
+.wiki-armory-effect {
+  font: var(--armory-gives-type, var(--wiki-type-meta));
+  max-width: 72ch;
+  color: var(--aov-text-soft);
+}
+.wiki-armory-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.wiki-armory-stats b {
+  color: var(--aov-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-armory-effect > b {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+/* What an item is built from. */
+.wiki-armory-parts {
+  font: var(--wiki-type-meta);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--aov-muted);
+}
+/* At the foot of a card whose neighbours are taller. */
+.wiki-armory-parts[data-foot] {
+  margin-top: auto;
+  border-top: 1px solid var(--aov-line);
+  padding-top: 10px;
+}
+.wiki-armory-parts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.wiki-armory-part-art {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 6px;
+}

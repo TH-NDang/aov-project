@@ -34,7 +34,6 @@ export const KNOWN_HAS_AHEAD = new Set<string>([
   "story-cell.css|.tn-story-track:has(> .tn-story-readout) .tn-story-label",
   "watch-top.css|.tn-room-what:has(> .tn-room-best) > p > span:first-child:not(:last-child)",
   "watch-top.css|.tn-room-what:has(> :is(.tn-room-best, .tn-room-live)) > p",
-  "watch-top.css|.tn-room-top:has(:is(.tn-room-best, .tn-room-live)) .tn-room-mark",
 ])
 
 function topLevel(text: string, split: (char: string, depth: number) => boolean): string[] {

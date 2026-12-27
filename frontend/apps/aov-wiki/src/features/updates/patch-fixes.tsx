@@ -1,13 +1,14 @@
-import { Link } from "react-router"
 import { ChangeList } from "../../components/change-list"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiText } from "../../context/wiki-context"
+import type { EntryContents } from "../../lib/entry-contents"
 import type { HeroDetail } from "../../lib/hero-api"
 import type { PatchPlace } from "../../lib/patch-address"
 import { FIX_KIND } from "../../lib/patch-fixes"
 import type { PatchChangeRow } from "../../lib/updates-api"
 import { parseChangeSummary } from "../../lib/wiki-change-format"
+import { EntryLink, EntryName } from "./entry-look"
 import { PlaceShareLink } from "./patch-place-link"
 import { PatchPanel } from "./patch-panel"
 import { usePatchPlaces } from "./use-patch-place"
@@ -20,7 +21,15 @@ export interface FixEntry {
   name: string
   kind: typeof FIX_KIND
   image?: string
+  /** The splash art of a hero. */
+  splash?: string
   page?: string | null
+  /** The place of an ability on a hero's page. */
+  abilityPath?: (skillKey: string) => string
+  /** The group and the tier of an armory entry, and what it gives. */
+  group?: string
+  tier?: number | null
+  read?: () => EntryContents | undefined
   /** Said for armory entries, which share the list with heroes. */
   domainLabel?: string
   row: PatchChangeRow
@@ -44,9 +53,9 @@ function FixRow({ entry }: { entry: FixEntry }) {
       <span className="wiki-patch-fix-spot" aria-hidden="true">
         {page ? (
           // The name is the link readers and screen readers use; the picture is a second way to press it.
-          <Link to={page} className="wiki-patch-fix-art" tabIndex={-1}>
+          <EntryLink entry={entry} className="wiki-patch-fix-art" tabIndex={-1}>
             {art}
-          </Link>
+          </EntryLink>
         ) : (
           <span className="wiki-patch-fix-art">{art}</span>
         )}
@@ -57,7 +66,7 @@ function FixRow({ entry }: { entry: FixEntry }) {
       <div className="wiki-patch-fix-body">
         <div className="wiki-patch-fix-name">
           <h3>
-            {page ? <Link to={page}>{name}</Link> : name}
+            {page ? <EntryName entry={entry} /> : name}
             {entry.domainLabel && <span>{entry.domainLabel}</span>}
           </h3>
           <PlaceShareLink place={entry.spot} name={name} />

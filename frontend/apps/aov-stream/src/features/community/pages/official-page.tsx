@@ -72,9 +72,7 @@ export function OfficialPage() {
                 {chips}
               </>
             ) : (
-              <PlaceTitle up={{ to: "/", name: text("Bảng tin", "Feed") }} name={name}>
-                {chips}
-              </PlaceTitle>
+              <PlaceTitle name={name}>{chips}</PlaceTitle>
             )}
             {channels.length > 0 && (
               <OfficialPicker

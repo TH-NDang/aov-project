@@ -1,0 +1,97 @@
+/*
+ * A short look at what a link leads to: a card beside the link with a mouse, a drawer on a phone. The name stands in a bar
+ * on top, the ways on are buttons at the foot.
+ */
+.wiki-look[data-slot="hover-card-content"] {
+  display: flex;
+  width: 320px;
+  max-height: var(--radix-hover-card-content-available-height);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-card);
+  padding: 0;
+  background: var(--aov-popover);
+  color: var(--aov-text);
+  box-shadow: var(--aov-shadow-lg);
+}
+.wiki-look-name {
+  display: flex;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--aov-line);
+  padding: 8px 14px;
+}
+.wiki-look-name > strong {
+  font: var(--wiki-type-section);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wiki-look-body,
+.wiki-look-sheet {
+  display: grid;
+  min-height: 0;
+  align-content: start;
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.wiki-look-body {
+  padding: 12px 14px;
+  scrollbar-width: thin;
+}
+.wiki-look-ways {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  border-top: 1px solid var(--aov-line);
+  padding: 10px 14px;
+}
+.wiki-look-way {
+  font: 600 0.8125rem/1.25rem var(--wiki-font-reading);
+  display: inline-flex;
+  min-width: 0;
+  min-height: 36px;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-control);
+  padding: 0 10px;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  text-align: center;
+  text-decoration: none;
+}
+.wiki-look-way:hover {
+  border-color: var(--wiki-edge);
+}
+.wiki-look-way:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-look-way > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-look-drawer {
+  --public-bottom-body-display: flex;
+  --public-bottom-body-overflow: hidden;
+  --public-bottom-body-padding: 0;
+}
+.wiki-look-sheet {
+  gap: 14px;
+  padding: 0 16px 16px;
+  scrollbar-width: none;
+}
+.wiki-look-drawer .wiki-look-ways {
+  padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+}
+.wiki-look-drawer .wiki-look-way {
+  font: var(--wiki-type-category);
+  min-height: 48px;
+}

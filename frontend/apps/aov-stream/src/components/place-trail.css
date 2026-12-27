@@ -8,21 +8,37 @@
   justify-content: space-between;
   gap: 16px;
 }
-/* A phone's one way back: "‹", the mark and the short name of the page above, on a finger's height. */
+/* A phone's "‹", then the mark and the short name of the page above, each on a finger's height. */
+.wy-lead {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  margin-left: -10px;
+}
+.wy-arrow {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hub-text);
+}
 .wy-back {
   display: inline-flex;
   min-width: 0;
   min-height: 40px;
   align-items: center;
   gap: 6px;
-  margin-left: -6px;
-  padding-right: 8px;
+  padding-inline: 4px 8px;
   color: var(--hub-text-soft);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
 }
-.wy-back > :is(svg, .wy-back-mark) {
+.wy-back > .wy-back-mark {
   display: inline-flex;
   flex: none;
 }
@@ -34,7 +50,7 @@
 .wy-back:active {
   color: var(--hub-text);
 }
-/* On a computer: "‹" and the name of the page above, in a line the head has anyway. */
+/* On a computer: the mark and the name of the page above, in a line the head has anyway. */
 .wy-up {
   display: inline-flex;
   min-width: 0;
@@ -42,8 +58,8 @@
   min-height: 28px;
   align-items: center;
   gap: 5px;
-  margin-left: -5px;
-  padding: 0 10px 0 3px;
+  margin-left: -10px;
+  padding: 0 10px;
   border-radius: var(--aov-radius-pill);
   color: var(--hub-text);
   font-size: 14px;
@@ -52,35 +68,16 @@
   white-space: nowrap;
   transition: background-color 120ms;
 }
-.wy-up > :is(svg, .wy-back-mark) {
+.wy-up > .wy-back-mark {
   display: inline-flex;
   flex: none;
-}
-.wy-up > svg:first-child {
-  transition: translate 160ms;
 }
 .wy-up > span:last-child {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.wy-up:is(:hover, :focus-visible),
-.wy-round:is(:hover, :focus-visible) {
+.wy-up:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--hub-text) 12%, transparent);
-}
-.wy-up:is(:hover, :focus-visible) > svg:first-child {
-  translate: -2px 0;
-}
-/* "‹" alone; its box reaches into the margin, so the arrow stands on the edge of the page. */
-.wy-round {
-  display: inline-grid;
-  width: 36px;
-  height: 36px;
-  flex: none;
-  margin-left: -10px;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--hub-text);
-  transition: background-color 120ms;
 }
 /* After the name of a season, a round chevron that opens the others. It never wraps to a line of its own. */
 .wy-season-tail {
@@ -105,7 +102,7 @@
 .wy-season > svg {
   transform: rotate(90deg);
 }
-/* A list under a section: the way back, its name and its first filters on one line. */
+/* A list under a section: its name and its first filters on one line. */
 .wy-titled {
   display: flex;
   min-width: 0;
