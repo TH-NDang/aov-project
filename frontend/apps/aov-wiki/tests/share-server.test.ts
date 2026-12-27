@@ -8,7 +8,7 @@ import { test, type TestContext } from "node:test"
 import { fileURLToPath } from "node:url"
 import { loadImage } from "@napi-rs/canvas"
 import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
-import { shareCatalogs, shareSkins, type ShareCatalog } from "../scripts/share/catalog.mts"
+import { shareCatalogs, shareHeroArt, shareSkins, type ShareCatalog } from "../scripts/share/catalog.mts"
 import { registerFonts } from "../scripts/share/canvas.mts"
 import { scenePictures, sectionScene, type SectionScene } from "../scripts/share/section-card.mts"
 import { pictureReader } from "../scripts/share/pictures.mts"
@@ -184,6 +184,7 @@ async function serve(t: TestContext, options: Partial<ShareServerOptions> = {}) 
     siteUrl: SITE,
     catalogOf: () => Promise.resolve(catalog),
     skinsOf: () => Promise.resolve(new Map([[skin.skinKey, skin]])),
+    heroArtOf: () => Promise.resolve(null),
     guideOf: (code) => Promise.resolve(code === guide.modeCode ? guide : null),
     patches: { find: () => Promise.resolve(null), skills: () => Promise.resolve([]) },
     picture: () => Promise.resolve(null),
@@ -233,7 +234,7 @@ test("a shared buying path keeps the parts its items use, and stays out of the p
 
 test("the preview's text names every piece, in the language of the link", () => {
   const query = readBuildQuery(new URLSearchParams(FULL))
-  const hero = { code: "wukong", name: "Ngộ Không" }
+  const hero = { id: "h1", code: "wukong", name: "Ngộ Không" }
   const vietnamese = sharedBuildMeta(readSharedBuild(query, catalog, hero, "vi-VN"), "vi-VN")
   assert.equal(vietnamese.heading, "Build Ngộ Không")
   assert.equal(
@@ -362,6 +363,26 @@ test("the picture shows the skin's artwork and only the parts asked for, wide fo
   assert.deepEqual([card.width, card.height], [1080, 1350])
 })
 
+test("a build in no skin shows the hero's own wide artwork, and one in a skin does not ask for it", async (t) => {
+  const asked: string[] = []
+  const picture = (url: string) => (asked.push(url), loadImage(Buffer.from(TEMPLATE_PICTURE, "base64")))
+  const hero = catalog.heroes.find((entry) => entry.code === "wukong")!
+  const heroArtOf = (id: string) => Promise.resolve({ url: `https://img.test/wide-${id}.jpg` })
+  const { get } = await serve(t, { skinsOf: wardrobe, picture, heroArtOf })
+  const plain = await get(`/share/build/vi/wukong.jpg?${FULL}&show=set`)
+  assert.match(plain.headers.get("cache-control")!, /max-age=86400/)
+  assert.ok(asked.includes(`https://img.test/wide-${hero.id}.jpg`))
+  asked.length = 0
+  await get(`/share/build/vi/wukong.jpg?${FULL}&${LOOK}`)
+  assert.ok(!asked.some((url) => url.includes("wide-")))
+
+  // The hero stands in their portrait while the artwork cannot be read, and the picture is drawn again.
+  const away = await serve(t, { picture, heroArtOf: () => Promise.reject(new Error("the hero is away")) })
+  const answer = await away.get(`/share/build/vi/wukong.jpg?${FULL}&show=set`)
+  assert.equal(answer.status, 200)
+  assert.equal(answer.headers.get("cache-control"), "no-store")
+})
+
 test("another hero's skin is left out, and a picture without what it was asked to show is not kept", async (t) => {
   const picture = () => loadImage(Buffer.from(TEMPLATE_PICTURE, "base64"))
   const strange = `${FULL}&show=set&skin=${skin.skinKey}`
@@ -452,6 +473,32 @@ test("pictures come from the public media address alone, and each is read once",
   assert.deepEqual(asked, [])
   await Promise.all([read(`${base}/assets/a.png`), read(`${base}/assets/a.png`)])
   assert.deepEqual(asked, ["/assets/a.png"])
+})
+
+test("a hero's wide artwork is read when it is asked for, and stays while the API is away", async (t) => {
+  const asked: string[] = []
+  let broken = false
+  const api = createServer((request, response) => {
+    asked.push(request.url!.replace(/\?.*/, ""))
+    if (broken) return void response.writeHead(400).end()
+    const art = request.url!.includes("h1") ? { SPLASH: media("https://img.test/wide.jpg", 1386, 852) } : {}
+    response.end(JSON.stringify({ media: art }))
+  })
+  await new Promise<void>((resolve) => api.listen(0, "127.0.0.1", resolve))
+  t.after(() => new Promise((resolve) => api.close(resolve)))
+  const base = `http://127.0.0.1:${(api.address() as AddressInfo).port}`
+  const kept = shareHeroArt(base)
+  const [first, second] = await Promise.all([kept("h1"), kept("h1")])
+  assert.equal(first?.url, "https://img.test/wide.jpg")
+  assert.equal(second, first)
+  assert.equal(await kept("h2"), null)
+  assert.deepEqual(asked, ["/api/wiki/v1/heroes/h1", "/api/wiki/v1/heroes/h2"])
+
+  const heroArtOf = shareHeroArt(base, -1)
+  assert.equal((await heroArtOf("h1"))?.url, "https://img.test/wide.jpg")
+  broken = true
+  assert.equal((await heroArtOf("h1"))?.url, "https://img.test/wide.jpg")
+  await assert.rejects(heroArtOf("h3"))
 })
 
 test("the catalog is read once for callers at the same time, and an old one serves while it is read again", async (t) => {

@@ -85,6 +85,7 @@ async function serve(t: TestContext, onTest?: readonly object[]) {
     siteUrl: SITE,
     catalogOf: () => Promise.resolve(catalog),
     skinsOf: () => Promise.resolve(new Map()),
+    heroArtOf: () => Promise.resolve(null),
     guideOf: () => Promise.resolve(null),
     patches: sharePatches(base, () => Promise.resolve(catalog)),
     picture: () => Promise.resolve(null),

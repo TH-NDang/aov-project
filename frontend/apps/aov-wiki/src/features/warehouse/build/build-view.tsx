@@ -1,9 +1,12 @@
+import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { DialogTrigger } from "@aov/ui/components/public-overlay"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiImage } from "../../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { buildHref } from "../../../lib/build-address"
+import { heroDetailQuery } from "../../../lib/hero-api"
+import { currentScope } from "../../../lib/hero-forms"
 import { patchDay } from "../../../lib/history-days"
 import { versionDay } from "../../../lib/build-look"
 import { useMediaQuery } from "../../../lib/use-media-query"
@@ -14,7 +17,7 @@ import { BuildOverview } from "./build-overview"
 import { BuildShare, type BuildShareSource } from "./build-share"
 import { BuildStats, type BuildStatsReading } from "./build-stats"
 import { BuildStatsBar } from "./build-stats-bar"
-import type { SharedBuild } from "./shared-build"
+import type { SharedBuild, SharedPicture } from "./shared-build"
 import { useLoadout } from "./use-loadout"
 import "./build-bench.css"
 import "./build-view.css"
@@ -32,7 +35,8 @@ export function BuildView({
   items: readonly (string | null)[]
 }) {
   const { hero, query, catalog } = source
-  const { href, options } = useWikiContext()
+  const scope = useWikiContext()
+  const { href, options } = scope
   const text = useWikiText()
   const beside = useMediaQuery(STATS_BESIDE)
   const loadout = useLoadout({ hero, set: query.set, slots: query.slots, catalog })
@@ -60,13 +64,18 @@ export function BuildView({
           `Version ${versionDay(day)}, now on version ${versionDay(today)}`,
         )
       : text(`Bản ${versionDay(day)}`, `Version ${versionDay(day)}`))
-  const art = build.skin?.art ?? (build.hero?.art ? { url: build.hero.art } : undefined)
+  // The hero list has no wide artwork, so a build whose maker chose no skin reads the hero's own answer for it.
+  const plain = !!hero && !build.skin?.art
+  const detail = useQuery({ ...heroDetailQuery(hero?.id ?? "", currentScope(scope)), enabled: plain })
+  const waits = plain && detail.isPending
+  const portrait = build.hero?.art && !waits ? { url: build.hero.art } : undefined
+  const art: SharedPicture | undefined = build.skin?.art ?? detail.data?.media.SPLASH?.currentVersion ?? portrait
   // Artwork is wide; a portrait, and a picture whose size is not known, stands upright at the edge.
-  const wide = !!art?.width && !!art.height && art.width > art.height
+  const wide = waits || (!!art?.width && !!art.height && art.width > art.height)
 
   return (
     <>
-      <header className="wiki-build-view-head" data-art={art && (wide ? "wide" : "upright")}>
+      <header className="wiki-build-view-head" data-art={art || waits ? (wide ? "wide" : "upright") : undefined}>
         {art && (
           <WikiImage
             key={art.url}

@@ -22,6 +22,7 @@ import {
 import { versionDay, WHOLE_LOOK } from "../../src/lib/build-look.ts"
 import { circle, fitText, font, JPEG_QUALITY, LINE, NIGHT, SOFT, TEXT, tile, wrapText } from "./canvas.mts"
 import { drawBrand, drawLogo, wordmarkWidth } from "./brand.mts"
+import { facePlace } from "./face-place.mts"
 import { drawGameplayIcon } from "./gameplay-icon.mts"
 import type { PictureReader } from "./pictures.mts"
 
@@ -67,8 +68,8 @@ const TALL: Layout = {
   gap: 32,
 }
 
-/** Where the hero stands in the wide picture, beside the rows. */
-const WIDE_HERO = { x: 880, from: 440 }
+/** Where the hero's face is in the wide picture, beside the rows, and how far right the artwork may begin for it. */
+const WIDE_HERO = { x: 880, from: 440, latest: 600 }
 /** Where the wide picture's artwork comes out of the page's color, and where it is clear. */
 const WIDE_FADE = [520, 930] as const
 /** The part of the tall picture its artwork fills, where it starts to go into the page's color, and where it is gone. */
@@ -108,6 +109,8 @@ export interface BuildCardExtras {
   /** The Wiki's logo, beside its name. */
   logo?: Image | null
   tall?: boolean
+  /** Asks for the hero's own wide artwork, for a build whose maker chose no skin. */
+  heroArt?: () => Promise<SharedPicture | null>
 }
 
 /** Draws the picture as a JPEG. */
@@ -115,7 +118,7 @@ export async function drawBuild(
   build: SharedBuild,
   locale: string,
   picture: PictureReader,
-  { stats = null, logo = null, tall = false }: BuildCardExtras = {},
+  { stats = null, logo = null, tall = false, heroArt }: BuildCardExtras = {},
 ): Promise<Buffer> {
   const layout = tall ? TALL : WIDE
   const { parts, day } = build.look ?? WHOLE_LOOK
@@ -128,13 +131,18 @@ export async function drawBuild(
   context.fillRect(0, 0, layout.width, layout.height)
 
   const load = (url: string | undefined) => (url ? picture(url) : null)
-  // A skin whose artwork cannot be had leaves the hero as the hero list shows it.
-  const artOf = async (): Promise<Art | null> => {
-    const own = await load(build.skin?.art?.url)
-    if (own) return { image: own, focal: build.skin?.art?.focalPoint }
-    const image = await load(build.hero?.art)
-    return image && { image }
+  /** Wide artwork with the place of the face in it, which the upright portrait of the same look tells. */
+  const placed = async (art: SharedPicture | null | undefined, portrait: string | undefined): Promise<Art | null> => {
+    const image = await load(art?.url)
+    if (!image) return null
+    const upright = !art?.focalPoint && isLandscape(image) && (await load(portrait))
+    return { image, focal: art?.focalPoint ?? (upright ? facePlace(image, upright) : null) }
   }
+  // A skin whose artwork cannot be had leaves the hero in their own, and a hero without any in their portrait.
+  const artOf = async () =>
+    (await placed(build.skin?.art, build.skin?.portrait)) ??
+    (await placed(await heroArt?.(), build.hero?.art)) ??
+    (await placed(build.hero?.art ? { url: build.hero.art } : null, undefined))
   const icons = (shown: boolean, pieces: readonly (SharedPiece | null)[]) =>
     Promise.all(pieces.map((piece) => (shown ? load(piece?.icon) : null)))
   const [art, face, items, enchantments, arcana, spell] = await Promise.all([
@@ -187,6 +195,8 @@ function fade(context: SKRSContext2D, from: [number, number], to: [number, numbe
   context.fillRect(0, 0, width, height)
 }
 
+const between = (least: number, value: number, most: number) => Math.min(most, Math.max(least, value))
+
 /** Fills a frame with a picture, the hero in it as near to `heroX` as the picture reaches. */
 function fill(
   context: SKRSContext2D,
@@ -196,7 +206,6 @@ function fill(
 ) {
   const scale = Math.max(frame.width / image.width, frame.height / image.height)
   const [width, height] = [image.width * scale, image.height * scale]
-  const between = (least: number, value: number, most: number) => Math.min(most, Math.max(least, value))
   const x = between(frame.x + frame.width - width, heroX - width * (focal?.x ?? 0.5), frame.x)
   const y = between(frame.height - height, frame.height / 2 - height * (focal?.y ?? 0), 0)
   context.save()
@@ -207,7 +216,7 @@ function fill(
   context.restore()
 }
 
-const isLandscape = ({ image }: Art) => image.width / image.height >= LANDSCAPE
+const isLandscape = (image: Image) => image.width / image.height >= LANDSCAPE
 
 /** An upright portrait at the right edge, which goes into the page's color on its left. */
 function drawPortrait(context: SKRSContext2D, art: Art, width: number, height: number, own: number) {
@@ -218,16 +227,18 @@ function drawPortrait(context: SKRSContext2D, art: Art, width: number, height: n
 
 function drawWideArt(context: SKRSContext2D, art: Art) {
   const { width, height } = WIDE
-  if (!isLandscape(art)) return drawPortrait(context, art, width, height, PORTRAIT_WIDTH.wide)
-  const x = WIDE_HERO.from
+  if (!isLandscape(art.image)) return drawPortrait(context, art, width, height, PORTRAIT_WIDTH.wide)
+  const across = Math.max(width - WIDE_HERO.from, (art.image.width * height) / art.image.height)
+  // Artwork with the hero at its left begins further right, or the rows would stand on the face.
+  const x = between(WIDE_HERO.from, WIDE_HERO.x - across * (art.focal?.x ?? 0.5), WIDE_HERO.latest)
   fill(context, art, { x, width: width - x, height }, WIDE_HERO.x)
-  fade(context, [WIDE_FADE[0], 0], [WIDE_FADE[1], 0], width, height)
+  fade(context, [Math.max(WIDE_FADE[0], x), 0], [WIDE_FADE[1], 0], width, height)
 }
 
 function drawTallArt(context: SKRSContext2D, art: Art) {
   const { width } = TALL
   const { height, fadeFrom, gone } = TALL_ART
-  if (isLandscape(art)) fill(context, art, { x: 0, width, height }, width / 2)
+  if (isLandscape(art.image)) fill(context, art, { x: 0, width, height }, width / 2)
   else drawPortrait(context, art, width, height, PORTRAIT_WIDTH.tall)
   fade(context, [0, gone], [0, fadeFrom], width, height)
 }

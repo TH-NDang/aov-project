@@ -28,6 +28,10 @@ dự án muốn phần chia sẻ phong phú hơn, như chọn trang phục của
 - **Ảnh dành chỗ cho build, tên tướng để nhỏ**: tên build làm tiêu đề, ghi chú ngay dưới; mặt tướng, tên tướng và tên
   trang phục nằm trên một thẻ nhỏ ở góc ảnh, vì dòng tiêu đề của link đã nói tên tướng. Ảnh ngang vào ứng dụng chat chỉ
   rộng khoảng 300 điểm ảnh nên không ghi tên món; ảnh dọc ghi tên từng món. Phiên bản đứng cạnh logo.
+- **Ảnh lớn phủ hết khung, mặt tướng không bị che**: tướng không chọn trang phục hiện ảnh ngang (`SPLASH`) của chính tướng,
+  đọc từ `/heroes/{id}` khi vẽ vì danh sách tướng chỉ có ảnh chân dung. Chân dung được game cắt ra từ ảnh ngang quanh khuôn
+  mặt, nên `face-place.mts` dò chân dung nằm ở đâu trên ảnh ngang để biết mặt tướng ở đâu, cho cả trang phục. Không dò ra
+  thì lấy giữa ảnh. Tướng không có ảnh ngang mới dùng chân dung.
 - **Chép ảnh** đưa ảnh đang xem vào bộ nhớ tạm dưới dạng PNG, loại ảnh duy nhất mọi trình duyệt đều nhận, để dán thẳng vào
   khung chat. Trình duyệt không chép được ảnh thì không có nút này. Trên điện thoại, danh sách ứng dụng của máy thay cho các
   mạng xã hội.
@@ -63,6 +67,7 @@ dự án muốn phần chia sẻ phong phú hơn, như chọn trang phục của
 
 - `tests/build-look.test.ts`: đọc và viết cách hiện, lọc tên và ghi chú, ngày của phiên bản, chọn chỉ số để kể.
 - `tests/share-server.test.ts`: thẻ mô tả có tên, ghi chú và trang phục, ký tự HTML trong tên, trang phục của tướng khác, dạng của
-  tướng, phần nào được hỏi ảnh, cỡ ảnh dọc, lúc thiếu danh sách trang phục hay chỉ số.
+  tướng, phần nào được hỏi ảnh, ảnh ngang của tướng, cỡ ảnh dọc, lúc thiếu danh sách trang phục hay chỉ số.
+- `tests/face-place.test.ts`: tìm ra chỗ chân dung được cắt, và không nhận bừa khi hai ảnh khác nhau.
 - `tests/image-jobs.test.ts`: service chạy được với đúng các file có trong image.
 - Chưa thử với ứng dụng chat thật: athahub.com đang chỉ mở cho địa chỉ IP của chủ dự án.

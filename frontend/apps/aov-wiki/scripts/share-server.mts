@@ -6,7 +6,7 @@
  * drawing library or its fonts fails its build check instead of the first shared link.
  */
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
-import { shareCatalogs, shareGuides, shareSkins } from "./share/catalog.mts"
+import { shareCatalogs, shareGuides, shareHeroArt, shareSkins } from "./share/catalog.mts"
 import { registerFonts } from "./share/canvas.mts"
 import { drawBuild } from "./share/draw-build.mts"
 import { sharePatches } from "./share/patches.mts"
@@ -38,6 +38,7 @@ const server = createShareServer({
   siteUrl,
   catalogOf,
   skinsOf: shareSkins(apiBase),
+  heroArtOf: shareHeroArt(apiBase),
   guideOf: shareGuides(apiBase),
   patches: sharePatches(apiBase, catalogOf),
   picture: pictureReader(mediaBase),

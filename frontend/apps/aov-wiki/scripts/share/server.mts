@@ -14,6 +14,7 @@ import {
   sharedBuildStats,
   sharedHero,
   type SharedBuild,
+  type SharedPicture,
 } from "../../src/features/warehouse/build/shared-build.ts"
 import { BUILD_KEYS, buildPath, isEmptyBuild, readBuildQuery } from "../../src/lib/build-address.ts"
 import { readBuildLook, WHOLE_LOOK } from "../../src/lib/build-look.ts"
@@ -82,6 +83,8 @@ export interface ShareServerOptions {
   catalogOf: (locale: WikiLocale) => Promise<ShareCatalog>
   /** Every skin by its key. */
   skinsOf: (locale: WikiLocale) => Promise<ReadonlyMap<string, SharedSkin>>
+  /** The wide artwork of the hero with an id, null for a hero without one. */
+  heroArtOf: (id: string) => Promise<SharedPicture | null>
   /** The published guide of a mode in a language, null for a mode without one. */
   guideOf: (code: string, locale: WikiLocale) => Promise<SharedGuide | null>
   patches: SharePatches
@@ -112,7 +115,7 @@ interface Card {
  *   `/share/patch/<language>/<code>.jpg` with the same query, or with none for the patch as a whole.
  */
 export function createShareServer(options: ShareServerOptions) {
-  const { siteDir, siteUrl, catalogOf, skinsOf, guideOf, patches, picture } = options
+  const { siteDir, siteUrl, catalogOf, skinsOf, heroArtOf, guideOf, patches, picture } = options
   const cards = new Recent<Card>(KEPT_CARDS)
   const drawing = new Map<string, Promise<Card>>()
   let logo: Promise<Image | null> | undefined
@@ -122,21 +125,30 @@ export function createShareServer(options: ShareServerOptions) {
       .then(loadImage)
       .catch(() => null))
 
-  /** The card kept under its address, or the one being drawn; null when too many are being drawn already. */
-  function cardOf(key: string, draw: (picture: PictureReader, logo: Image | null) => Promise<Buffer>) {
+  /**
+   * The card kept under its address, or the one being drawn; null when too many are being drawn already. `lacking` is
+   * for the drawing to say that it goes without something but a picture.
+   */
+  function cardOf(
+    key: string,
+    draw: (picture: PictureReader, logo: Image | null, lacking: () => void) => Promise<Buffer>,
+  ) {
     const held = cards.get(key)
     if (held) return Promise.resolve(held)
     const started = drawing.get(key)
     if (started) return started
     if (drawing.size >= MOST_DRAWING) return null
     let whole = true
+    const lacking = () => {
+      whole = false
+    }
     const pictureOrGap: PictureReader = async (url) => {
       const found = await picture(url)
-      if (!found) whole = false
+      if (!found) lacking()
       return found
     }
     const next = readLogo()
-      .then((own) => draw(pictureOrGap, own))
+      .then((own) => draw(pictureOrGap, own, lacking))
       .then((image) => {
         const card = { image, whole }
         if (whole) cards.set(key, card)
@@ -174,9 +186,17 @@ export function createShareServer(options: ShareServerOptions) {
     const stats = statsOf(build, catalog, locale)
     // A patch changes what a build's stats read while its address stays.
     const told = JSON.stringify(stats?.map(({ key, value, percent }) => [key, value, percent]))
-    return cardOf(`${sharedBuildPicture(build, prefix, tall)}#${told}`, (pictures, logo) =>
-      drawBuild(build, locale, pictures, { stats, logo, tall }),
-    )
+    return cardOf(`${sharedBuildPicture(build, prefix, tall)}#${told}`, (pictures, logo, lacking) => {
+      const heroArt = async () => {
+        try {
+          return build.hero && (await heroArtOf(build.hero.id))
+        } catch {
+          lacking()
+          return null
+        }
+      }
+      return drawBuild(build, locale, pictures, { stats, logo, tall, heroArt })
+    })
   }
   const lineupCardOf = (lineup: SharedLineup, locale: WikiLocale, prefix: string) =>
     cardOf(sharedLineupPicture(lineup, prefix), (pictures, own) => drawLineup(lineup, locale, pictures, own))

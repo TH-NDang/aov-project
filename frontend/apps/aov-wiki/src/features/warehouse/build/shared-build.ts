@@ -40,6 +40,8 @@ export interface SharedBuildSkin {
   skinKey: string
   name: string
   art?: SharedPicture
+  /** The upright portrait, which always frames the face. */
+  portrait?: string
 }
 
 export interface SharedPicture {
@@ -56,8 +58,10 @@ export interface SharedPiece {
 }
 
 export interface SharedHero {
+  id: string
   code: string
   name: string
+  /** The hero's upright portrait. Their wide artwork is not in the hero list: whoever shows it reads it apart. */
   art?: string
   /** The round face of the hero, which tells who wears a skin. */
   head?: string
@@ -148,11 +152,13 @@ export function readSharedBuild(
 
 /** A hero of the public list as their build shows them. */
 export const sharedHero = ({
+  id,
   code,
   name,
   portrait,
   head,
-}: Pick<HeroListItem, "code" | "name" | "portrait" | "head">): SharedHero => ({
+}: Pick<HeroListItem, "id" | "code" | "name" | "portrait" | "head">): SharedHero => ({
+  id,
   code,
   name,
   art: portrait?.currentVersion?.url,
@@ -166,7 +172,8 @@ export function sharedBuildSkin({
   art,
   portrait,
 }: Pick<SkinEntry, "skinKey" | "name" | "art" | "portrait">): SharedBuildSkin {
-  return { skinKey, name, art: art?.currentVersion ?? portrait?.currentVersion }
+  const [wide, upright] = [art?.currentVersion, portrait?.currentVersion]
+  return { skinKey, name, art: wide ?? upright, portrait: upright?.url }
 }
 
 /** The hero's own stats, as the public API answers them, which a picture of the build adds its pieces to. */

@@ -1,10 +1,16 @@
 /** What the share service knows of the game: the public catalog of one language, read again every few minutes. */
-import { wikiSlugLookup, type WikiLocale, type WikiSlugEntry, type WikiSlugLookup } from "@aov/ui/lib/wiki-routes"
+import {
+  DEFAULT_WIKI_LOCALE,
+  wikiSlugLookup,
+  type WikiLocale,
+  type WikiSlugEntry,
+  type WikiSlugLookup,
+} from "@aov/ui/lib/wiki-routes"
 import type { SharedSkin } from "../../src/components/shared-skin.ts"
 import type { SharedGuide } from "../../src/features/modes/shared-lineup.ts"
-import type { SharedCatalog } from "../../src/features/warehouse/build/shared-build.ts"
+import type { SharedCatalog, SharedPicture } from "../../src/features/warehouse/build/shared-build.ts"
 import type { HeroKitIndex } from "@aov/ui/lib/build-fit"
-import type { HeroListItem, HeroReleaseIndex, HeroStatIndex, HeroStatRule } from "../../src/lib/hero-api.ts"
+import type { HeroDetail, HeroListItem, HeroReleaseIndex, HeroStatIndex, HeroStatRule } from "../../src/lib/hero-api.ts"
 import { STATIC_REGION } from "../../src/lib/seo/static-pages.ts"
 import type { WarehouseGroup } from "../../src/lib/warehouse-types.ts"
 import { loadPhrases } from "../../src/locales/index.ts"
@@ -126,27 +132,47 @@ export const shareSkins = (apiBase: string, freshMs = FRESH_MS) =>
     "The skins",
   )
 
+/** What single entries answer, each read when it is asked for and again once it is old; null for one not public. */
+function renewedEntries<T>(freshMs: number) {
+  const known = new Map<string, { value: Promise<T | null>; at: number }>()
+  return (key: string, read: () => Promise<T | null>): Promise<T | null> => {
+    const held = known.get(key)
+    if (held && Date.now() - held.at <= freshMs) return held.value
+    const value = read().catch((error: unknown) => {
+      if (error instanceof NotPublic) return null
+      // A failed reading keeps the last answer, and is tried again by the next asker.
+      if (held) known.set(key, held)
+      else known.delete(key)
+      if (held) return held.value
+      throw error
+    })
+    known.set(key, { value, at: Date.now() })
+    return value
+  }
+}
+
 /**
  * The published guide of a mode with one (the auto-chess mode), read again every few minutes as the catalog is; null
  * for a mode without one.
  */
 export function shareGuides(apiBase: string, freshMs = FRESH_MS) {
-  const known = new Map<string, { guide: Promise<SharedGuide | null>; at: number }>()
-  return (code: string, locale: WikiLocale): Promise<SharedGuide | null> => {
-    const key = `${locale} ${code}`
-    const held = known.get(key)
-    if (held && Date.now() - held.at <= freshMs) return held.guide
-    const read = apiReader(apiBase, RETRY_DELAY_MS, locale)
-    const address = `/game-modes/${encodeURIComponent(code)}/auto-chess`
-    const guide = read<SharedGuide>(address, { locale }, false).catch((error: unknown) => {
-      if (error instanceof NotPublic) return null
-      // A failed reading keeps the last guide, and is tried again by the next asker.
-      if (held) known.set(key, held)
-      else known.delete(key)
-      if (held) return held.guide
-      throw error
-    })
-    known.set(key, { guide, at: Date.now() })
-    return guide
-  }
+  const guides = renewedEntries<SharedGuide>(freshMs)
+  return (code: string, locale: WikiLocale) =>
+    guides(`${locale} ${code}`, () =>
+      apiReader(apiBase, RETRY_DELAY_MS, locale)<SharedGuide>(
+        `/game-modes/${encodeURIComponent(code)}/auto-chess`,
+        { locale },
+        false,
+      ),
+    )
+}
+
+/** The wide artwork of a hero, which only the hero's own answer has; null for a hero without one. */
+export function shareHeroArt(apiBase: string, freshMs = FRESH_MS) {
+  const artworks = renewedEntries<SharedPicture>(freshMs)
+  const read = apiReader(apiBase, RETRY_DELAY_MS, DEFAULT_WIKI_LOCALE)
+  return (id: string) =>
+    artworks(id, () =>
+      read<HeroDetail>(`/heroes/${encodeURIComponent(id)}`).then((hero) => hero.media.SPLASH?.currentVersion ?? null),
+    )
 }
