@@ -3,7 +3,7 @@ import { PopoverAnchor } from "@aov/ui/components/popover"
 import { PopoverPoint } from "@aov/ui/components/popover-point"
 import { Popover, PopoverContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import "./build-peek.css"
+import "./piece-peek.css"
 
 /** How long a mouse rests on a piece before its card opens; the next piece's card follows at once. */
 const REST = 140
@@ -23,20 +23,43 @@ interface Shown {
   at: HTMLElement
   /** Opened by a press, so it stays until another piece or a press elsewhere, and its links can be reached. */
   held: boolean
+  /** The pieces the card has been turned to since, from inside it. */
+  turns?: readonly string[]
 }
+
+/** The ways a card has to other pieces without closing. */
+export interface PeekTurns {
+  /** Shows another piece in the same card. */
+  turn: (piece: string) => void
+  /** The piece the card showed before, and the way back to it. */
+  back?: { piece: string; go: () => void }
+}
+
+/** The part of a piece its card points at, where that is not the whole of it. */
+const pointOf = (at: HTMLElement) => at.querySelector<HTMLElement>("[data-peek-point]") ?? at
+
+/** What a card shows: its piece, or the last one it was turned to. */
+const readingOf = (shown: Shown) => shown.turns?.at(-1) ?? shown.piece
 
 /**
  * The side of a piece its card stands on, where it covers the fewest of the pieces the reader goes to next: the one the
  * piece asks for (`data-peek-side`), else outward for a piece of a group (`data-peek-group`), above in the upper half
  * and below in the lower one, else above a piece so wide that neither side has room. Undefined leaves it to the screen.
+ *
+ * Cards of up to `tall` pixels, over pieces that stand in rows, go under or over their row where the whole card has
+ * room there, so that the pointer can run along the row, and beside the piece where it has not.
  */
-function sideOf(at: HTMLElement) {
+function sideOf(at: HTMLElement, tall?: number) {
   if (at.dataset.peekSide) return at.dataset.peekSide as "top" | "bottom"
   const own = at.getBoundingClientRect()
+  if (tall) return window.innerHeight - own.bottom >= tall ? "bottom" : own.top >= tall ? "top" : undefined
   const group = at.closest("[data-peek-group]")?.getBoundingClientRect()
   if (!group) return own.left < CARD_ROOM && window.innerWidth - own.right < CARD_ROOM ? "top" : undefined
   return own.top + own.bottom < group.top + group.bottom ? "top" : "bottom"
 }
+
+/** Where the last press was, on any page. */
+let pressed: { x: number; y: number } | undefined
 
 /** What a piece's button takes to open its card. */
 export interface PeekProps {
@@ -49,6 +72,9 @@ export interface PeekProps {
   onBlur: () => void
 }
 
+/** Makes a piece's button open its card; `press` is what a press on it does besides. */
+export type Peek = (piece: string, press?: () => void) => PeekProps
+
 /**
  * Pieces of a build that read themselves in a card right by them, with a point towards the piece, so that choosing one
  * never sends the reader elsewhere on the page to learn what it does. A mouse resting on a piece or the keyboard
@@ -57,18 +83,23 @@ export interface PeekProps {
  * one to the next.
  *
  * With `sheet` the cards lead on to other pages, so a mouse can go into them, and on a phone each opens as a sheet, or,
- * inside a sheet, as a page of it with a way back.
+ * inside a sheet, as a page of it with a way back. Such a card can also turn to another piece and back (`PeekTurns`).
  */
-export function BuildPeek({
+export function PiecePeek({
   card,
   sheet,
+  tall,
+  className,
   children,
 }: {
   /** The card of a piece; nothing keeps it shut. */
-  card: (piece: string) => ReactNode
+  card: (piece: string, turns: PeekTurns) => ReactNode
   /** What the sheet of a piece's card is titled. */
   sheet?: (piece: string) => string
-  children: (peek: (piece: string, press?: () => void) => PeekProps) => ReactNode
+  /** The most height a card takes, for pieces in rows (see `sideOf`). */
+  tall?: number
+  className?: string
+  children: (peek: Peek) => ReactNode
 }) {
   const wide = usePageLayout() === "wide"
   const asSheet = !!sheet && !wide
@@ -81,6 +112,11 @@ export function BuildPeek({
   const timer = useRef<number>(undefined)
   const touch = useRef(false)
   useEffect(() => () => window.clearTimeout(timer.current), [])
+  useEffect(() => {
+    const note = ({ clientX, clientY }: globalThis.PointerEvent) => (pressed = { x: clientX, y: clientY })
+    window.addEventListener("pointerdown", note, true)
+    return () => window.removeEventListener("pointerdown", note, true)
+  }, [])
   // A piece that is no longer offered takes its card along.
   useEffect(() => {
     if (shown && !shown.at.isConnected) setShown(null)
@@ -107,11 +143,16 @@ export function BuildPeek({
         if (sheet && wide && detail === 0)
           requestAnimationFrame(() => content.current?.querySelector<HTMLElement>("a, button")?.focus())
       },
-      onPointerEnter: ({ pointerType, currentTarget }) => {
+      onPointerEnter: ({ pointerType, currentTarget, clientX, clientY }) => {
         if (pointerType !== "mouse" || asSheet) return
-        later(!shown ? REST : sheet ? PASS : 0, (current) =>
-          current?.held && current.piece === piece ? current : { piece, at: currentTarget, held: false },
-        )
+        const open = () =>
+          later(!shown ? REST : sheet ? PASS : 0, (current) =>
+            current?.held && current.piece === piece ? current : { piece, at: currentTarget, held: false },
+          )
+        // A press that opened another page or shut a card put this piece under a mouse at rest: nobody pointed at it yet.
+        if (clientX === pressed?.x && clientY === pressed.y)
+          currentTarget.addEventListener("pointermove", open, { once: true })
+        else open()
       },
       onPointerLeave: ({ pointerType }) => {
         if (pointerType === "mouse" && !asSheet) leave()
@@ -124,7 +165,22 @@ export function BuildPeek({
     }
   }
 
-  const body = last && card(last.piece)
+  function turnTo(turns: readonly string[]) {
+    window.clearTimeout(timer.current)
+    // What was pressed is about to go, and a key would lose its place with it.
+    const inside = content.current?.contains(document.activeElement)
+    setShown((current) => current && { ...current, held: true, turns })
+    if (inside) requestAnimationFrame(() => content.current?.querySelector<HTMLElement>("a, button")?.focus())
+  }
+
+  const turns = last?.turns ?? []
+  const reading = last && readingOf(last)
+  const body =
+    last &&
+    card(reading!, {
+      turn: (piece) => turnTo([...turns, piece]),
+      back: turns.length ? { piece: turns.at(-2) ?? last.piece, go: () => turnTo(turns.slice(0, -1)) } : undefined,
+    })
   return (
     <Popover
       open={!!shown && !!body}
@@ -132,14 +188,14 @@ export function BuildPeek({
       mobileDrawer={asSheet}
       historyEntry={asSheet}
     >
-      {last && !asSheet && <PopoverAnchor virtualRef={{ current: last.at }} />}
+      {last && !asSheet && <PopoverAnchor virtualRef={{ current: pointOf(last.at) }} />}
       {children(peek)}
       <PopoverContent
         ref={content}
-        className="wiki-build-peek"
-        drawerTitle={(last && sheet?.(last.piece)) ?? ""}
+        className={className ? `wiki-peek ${className}` : "wiki-peek"}
+        drawerTitle={(reading && sheet?.(reading)) ?? ""}
         data-held={last?.held || !!sheet || undefined}
-        side={(last && sideOf(last.at)) ?? (wide && !touch.current ? "right" : "top")}
+        side={(last && sideOf(last.at, tall)) ?? (wide && !touch.current ? "right" : "top")}
         sideOffset={2}
         arrowPadding={10}
         // Clear of the header and, on a phone, of the bars at the foot of the screen.
@@ -164,7 +220,9 @@ export function BuildPeek({
           if ((event.target as Element).closest?.("[data-peek]")) event.preventDefault()
         }}
       >
-        <div className="wiki-build-peek-text">{body}</div>
+        <div key={reading ?? ""} className="wiki-peek-text">
+          {body}
+        </div>
         {!asSheet && <PopoverPoint />}
       </PopoverContent>
     </Popover>
@@ -185,14 +243,14 @@ export function PeekCard({
 }) {
   return (
     <>
-      <div className="wiki-build-peek-head">
+      <div className="wiki-peek-head">
         {art}
         <div>
           <strong>{name}</strong>
           {line && <span>{line}</span>}
         </div>
       </div>
-      <div className="wiki-build-peek-body">{children}</div>
+      <div className="wiki-peek-body">{children}</div>
     </>
   )
 }
