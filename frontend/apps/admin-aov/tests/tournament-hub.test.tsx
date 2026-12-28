@@ -39,7 +39,7 @@ test("the seasons of a circuit stand under their years with how much of each is 
   assert.match(text(hub.season(LEAGUE[1]!)), /^Xuân.*–$/, "a season without games measures nothing")
   assert.equal(text(hub.season(LEAGUE[2]!)), "0%", "the only season of its year needs no name")
   const line = hub.season(LEAGUE[0]!)!.closest(".smx-row")!
-  assert.equal(text(line.querySelector("h2")), "Premier League")
+  assert.equal(text(line.querySelector("h3")), "Premier League")
   assert.equal(line.querySelectorAll(".smx-season").length, 3)
 })
 
@@ -157,6 +157,42 @@ test("a status the dates contradict is set right by one press, and the message t
   assert.deepEqual(state.saved, [
     ["a", "FINISHED"],
     ["a", "UPCOMING"],
+  ])
+})
+
+/** A winter still to come of the circuit, with its women's event as a part of it. */
+function winter() {
+  league()
+  const winter = { status: "ANNOUNCED", expectedFrom: "2099-08", expectedUntil: "2099-11", year: 2099 } as const
+  state.rows.push(
+    tournamentRow("winter", "Premier League Mùa Đông 2099", { ...winter, division: "OPEN" }),
+    tournamentRow("women", "Premier League Mùa Đông 2099 - Women", { ...winter, parentTournamentId: "winter" }),
+  )
+  state.plans.push({ id: "winter", entrants: 0, matches: 0, circuit: "Premier League", circuitPageId: "pl" })
+}
+const coming = () => document.querySelector<HTMLElement>('[aria-label="Giải sắp tới"]')!
+
+test("what is still to come stands by month under its circuit's name, its parts beside it", async () => {
+  winter()
+  await hub.open()
+  assert.match(text(coming().querySelector("h2")), /^Tháng 8\/2099còn \d+ tháng$/)
+  assert.deepEqual([...coming().querySelectorAll(".cmg-name")].map(text), ["Premier League", "Premier League Women"])
+  assert.deepEqual(hrefs(coming()), ["/tournaments/winter", "/tournaments/women"])
+  assert.equal(hub.strips().length, 0, "it takes no line of its own")
+  assert.equal(text(hub.season("Premier League Mùa Đông 2099")), "ĐôngT8", "the table tells when it begins too")
+})
+
+test("on a phone a tap on what is still to come tells about it and leads to its teams and format", async () => {
+  winter()
+  answerMediaQueries(hub.window, (query) => query.includes("max-width"))
+  await hub.open()
+  await click(coming().querySelector("button"), "the winter")
+  const sheet = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]'), "The sheet opens")
+  assert.match(text(sheet), /Đã công bố.*Dự kiến tháng 8 – 11\/2099.*Giải mở rộng/)
+  assert.deepEqual(hrefs(sheet), [
+    "/tournaments/winter",
+    "/tournaments/winter?step=teams",
+    "/tournaments/winter?step=format",
   ])
 })
 

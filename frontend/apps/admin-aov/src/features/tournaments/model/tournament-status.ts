@@ -3,6 +3,9 @@ import { calendarDaysBetween, currentTimeZone } from "@aov/ui/lib/time-zone"
 
 export const STATUS_ORDER: TournamentStatus[] = ["ANNOUNCED", "UPCOMING", "ONGOING", "FINISHED", "CANCELLED", "UNKNOWN"]
 
+/** Whether an editor gave a tournament a status from before its first game. */
+export const isAhead = (status: TournamentContent["status"]) => status === "ANNOUNCED" || status === "UPCOMING"
+
 type Dates = Pick<TournamentContent, "startsOn" | "endsOn">
 
 /** The status a tournament has by its dates alone; one without dates was only announced. */

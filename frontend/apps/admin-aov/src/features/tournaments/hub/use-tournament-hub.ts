@@ -62,15 +62,18 @@ export function useTournamentHub(actorKey: string) {
     return new Map((events.data ?? []).map((entry) => [entry.id, coverageOf(entry.content, counts.get(entry.id))]))
   }, [recording.data, events.data])
   const circuits = useMemo(() => {
-    const codes = new Map((circuitPages.data?.items ?? []).map((page) => [page.id, page.code]))
+    const pages = new Map((circuitPages.data?.items ?? []).map((page) => [page.id, page]))
     const result = new Map<string, CircuitRef>()
     for (const { id, circuit, circuitPageId } of plans.data ?? [])
-      if (circuit)
+      if (circuit) {
+        const page = circuitPageId ? pages.get(circuitPageId) : undefined
         result.set(id, {
           id: circuitPageId || circuit,
           name: circuit,
-          code: circuitPageId ? codes.get(circuitPageId) : undefined,
+          shortName: page?.content?.shortName ?? undefined,
+          code: page?.code,
         })
+      }
     return result
   }, [plans.data, circuitPages.data])
   const about = useMemo(() => {
