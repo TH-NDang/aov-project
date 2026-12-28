@@ -14,6 +14,9 @@ export const CREATE_KEYS = [
   "year",
   "startsOn",
   "endsOn",
+  "expectedFrom",
+  "expectedUntil",
+  "division",
   "sourceUrl",
   "logoUrl",
   "logoDarkUrl",
@@ -34,7 +37,8 @@ function derived(values: CreateValues, typed: ReadonlySet<CreateKey>, now: Date)
   const next = { ...values }
   if (!typed.has("code")) next.code = tournamentSlug(values.name) ?? ""
   if (!typed.has("year"))
-    next.year = values.startsOn.slice(0, 4) || yearInName(values.name) || String(now.getFullYear())
+    next.year =
+      (values.startsOn || values.expectedFrom).slice(0, 4) || yearInName(values.name) || String(now.getFullYear())
   if (!typed.has("status"))
     next.status = statusFromDates({ startsOn: values.startsOn || undefined, endsOn: values.endsOn || undefined }, now)
   if (!typed.has("tier") && values.competitionType === "SHOWMATCH") next.tier = "D"
@@ -72,6 +76,7 @@ export function withSource(form: CreateForm, source: TournamentContent, now = ne
   const taken: Partial<CreateValues> = {
     name: nextSeasonName(source.name, source.year),
     region: source.region,
+    division: source.division ?? "",
     tier: (sameKind && source.tier) || "",
     competitionType: source.competitionType ?? "",
     venueMode: source.venueMode ?? "",

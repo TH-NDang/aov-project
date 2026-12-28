@@ -1,0 +1,29 @@
+/* A year in one strip, the months of an event a run on it. What stands around it may set its size and its colours. */
+.tn-month-strip {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  border-radius: var(--aov-radius-pill);
+  background: var(--strip-ground, var(--hub-raised));
+}
+.tn-month-strip > i {
+  color: var(--strip-text, var(--hub-muted));
+  font-size: var(--strip-size, 13px);
+  font-style: normal;
+  font-weight: 500;
+  line-height: var(--strip-height, 34px);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.tn-month-strip > i[data-due] {
+  background: var(--strip-due, var(--hub-text));
+  color: var(--strip-due-text, var(--hub-bg));
+  font-weight: 700;
+}
+.tn-month-strip > i[data-first] {
+  border-start-start-radius: var(--aov-radius-pill);
+  border-end-start-radius: var(--aov-radius-pill);
+}
+.tn-month-strip > i[data-last] {
+  border-start-end-radius: var(--aov-radius-pill);
+  border-end-end-radius: var(--aov-radius-pill);
+}

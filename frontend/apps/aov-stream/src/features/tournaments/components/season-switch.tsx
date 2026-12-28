@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@aov/ui/components/public-overlay"
-import { competitionStatusLabels, dayRange } from "../../../components/community-ui"
+import { competitionStatusLabels, eventDays } from "../../../components/community-ui"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -20,15 +20,12 @@ import { useRestOpen } from "../../../lib/use-rest-open"
 import { useTeamWord } from "../../../lib/use-team-word"
 import { Tip } from "../../../components/stream-tip"
 
-/** Keeps the chevron on the line of the last word before it. */
-const WORD_JOINER = "\u2060"
-
 /**
- * The name of the competition being read, which opens the list of its circuit's seasons. Choosing one keeps the part of
- * the page that is open. A competition outside any circuit has nothing to choose: its name stands alone. `bare` is the
- * way to the list alone, a chevron after a name written out already, on the line that name ends on.
+ * The name of the competition being read in a phone's bar, which opens the list of its circuit's seasons. Choosing one
+ * keeps the part of the page that is open. A competition outside any circuit has nothing to choose: its name stands
+ * alone. A computer has no such list: the circuit named above the competition shows its card when pointed at.
  */
-export function SeasonSwitch({ view, bare = false }: { view: CompetitionView; bare?: boolean }) {
+export function SeasonSwitch({ view }: { view: CompetitionView }) {
   const { text, eventName } = useStreamLocale()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -40,7 +37,7 @@ export function SeasonSwitch({ view, bare = false }: { view: CompetitionView; ba
   // The page's head names it whole just below; the bar above it keeps it short.
   const short = eventName(shortCompetitionName(view))
   if (!circuit)
-    return bare ? null : (
+    return (
       <Tip label={tournament.name} cut>
         <span>{short}</span>
       </Tip>
@@ -48,24 +45,21 @@ export function SeasonSwitch({ view, bare = false }: { view: CompetitionView; ba
   const name = view.content.circuit?.name
   const rows = seasonRows((catalog.data ?? []).filter((item) => circuitIdOf(item) === circuit))
   const tab = params.get("tab")
-  const menu = (
+  return (
     <DropdownMenu modal={false} open={rest.open} onOpenChange={rest.onOpenChange}>
       {/* The tip goes round the trigger: inside it, it would keep the press and the pointer from the menu. */}
-      <Tip
-        label={bare ? text("Chọn mùa khác", "Another season") : short !== tournament.name ? tournament.name : undefined}
-        disabled={rest.open}
-      >
+      <Tip label={short !== tournament.name ? tournament.name : undefined} disabled={rest.open}>
         <DropdownMenuTrigger asChild {...rest.trigger}>
           <button
             type="button"
-            className={bare ? "wy-season" : "wy-switch"}
+            className="wy-switch"
             aria-label={text(
               `${eventName(tournament.name)}, chọn mùa khác`,
               `${eventName(tournament.name)}, choose another season`,
             )}
           >
-            {!bare && <span>{short}</span>}
-            <StreamIcon name="chevronRight" size={bare ? 16 : 14} />
+            <span>{short}</span>
+            <StreamIcon name="chevronRight" size={14} />
           </button>
         </DropdownMenuTrigger>
       </Tip>
@@ -97,13 +91,6 @@ export function SeasonSwitch({ view, bare = false }: { view: CompetitionView; ba
       </DropdownMenuContent>
     </DropdownMenu>
   )
-  if (!bare) return menu
-  return (
-    <span className="wy-season-tail">
-      {WORD_JOINER}
-      {menu}
-    </span>
-  )
 }
 
 /** A season in the list: its champion's logo, its name and who won it or when it is. */
@@ -121,7 +108,7 @@ function SeasonChoice({
   const { tournament } = view.content
   const status = competitionStatus(view.content)
   const won = status === "FINISHED" && !part ? competitionChampion(view) : null
-  const days = dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))
+  const days = eventDays(tournament)
   return (
     <span className="wy-menu-row" data-part={part || undefined}>
       {!part &&

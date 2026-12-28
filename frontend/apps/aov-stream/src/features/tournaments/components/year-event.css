@@ -1,0 +1,49 @@
+.tn-year-art {
+  display: grid;
+  width: var(--art, 26px);
+  height: var(--art, 26px);
+  flex: none;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.tn-year-art > :is(img, svg) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* The game of an event and whom it is for, then how it stands: the last is what a short line cuts. */
+.tn-year-line {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: var(--line-side, start);
+  gap: 9px;
+  color: var(--hub-muted);
+  font-size: var(--line, 12px);
+  line-height: var(--line-height, 16px);
+}
+.tn-year-state {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-year-state > svg {
+  display: inline;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+/* The emblem and the name of another game, in the ink of the page among quieter facts. */
+.tn-year-game {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--hub-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tn-year-game > i {
+  display: grid;
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+}

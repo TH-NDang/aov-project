@@ -1,0 +1,14 @@
+/* What a bar in pieces stands for, across from the name of the calendar. */
+.tn-year-key {
+  --bar-width: 42px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-year-source {
+  margin-top: 16px;
+}

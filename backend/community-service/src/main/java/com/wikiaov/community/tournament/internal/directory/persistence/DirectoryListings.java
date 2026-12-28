@@ -350,7 +350,7 @@ public class DirectoryListings {
                   CASE WHEN :sort = 'STATUS' THEN
                       CASE t.status WHEN 'ONGOING' THEN 0 WHEN 'UPCOMING' THEN 1 WHEN 'ANNOUNCED' THEN 2
                                     WHEN 'FINISHED' THEN 4 WHEN 'CANCELLED' THEN 4 ELSE 3 END END,
-                  CASE WHEN :sort = 'STATUS' THEN t.starts_on END DESC NULLS LAST,
+                  CASE WHEN :sort = 'STATUS' THEN coalesce(t.starts_on, t.expected_from) END DESC NULLS LAST,
                   CASE WHEN :sort = 'UPDATED' THEN t.updated_at END DESC,
                   lower(t.name),
                   t.id
@@ -364,7 +364,7 @@ public class DirectoryListings {
           FROM tournament.tournament t
          WHERE t.deleted_at IS NULL AND t.parent_id IS NOT NULL
            AND (:mainEventId = '' OR t.parent_id = CAST(NULLIF(:mainEventId, '') AS uuid))
-         ORDER BY t.parent_id, t.starts_on NULLS LAST, lower(t.name), t.id
+         ORDER BY t.parent_id, coalesce(t.starts_on, t.expected_from) NULLS LAST, lower(t.name), t.id
         """;
 
     /** Each facet counts what the search and every other filter leave, so a value shown always finds something. */

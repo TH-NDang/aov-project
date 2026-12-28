@@ -4,6 +4,7 @@ import type { SceneCoach, SceneMember } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
+import { DivisionMark } from "../../../components/division-mark"
 import { GoLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -50,7 +51,10 @@ export function SceneTeamCard({
               <TeamName team={team} whole />
             </GoLink>
           </h3>
-          <Standing row={row} named={named} />
+          <div className="st-line">
+            <DivisionMark division={team.division} />
+            <Standing row={row} named={named} />
+          </div>
         </div>
         {follow}
       </header>

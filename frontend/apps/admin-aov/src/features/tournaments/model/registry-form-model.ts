@@ -146,6 +146,13 @@ export function registryFormIssue(kind: RegistryKind, values: Record<string, str
   }
   if (kind === "tournaments" && values.startsOn && values.endsOn && values.endsOn < values.startsOn)
     return "Ngày kết thúc phải từ ngày bắt đầu trở đi."
+  if (kind === "tournaments" && !values.startsOn) {
+    const [from, until] = [values.expectedFrom?.trim(), values.expectedUntil?.trim()]
+    if ([from, until].some((month) => month && !/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(month)))
+      return "Tháng dự kiến viết theo dạng năm-tháng, ví dụ 2027-02."
+    if (until && !from) return "Tháng dự kiến cần có tháng bắt đầu."
+    if (until && from && until < from) return "Tháng dự kiến kết thúc phải từ tháng bắt đầu trở đi."
+  }
   if (kind === "teams" || kind === "players") {
     const aliases = parseTeamAliases(values.aliases ?? "")
     if (aliases.length > 20 || aliases.some((alias) => alias.length > 100))

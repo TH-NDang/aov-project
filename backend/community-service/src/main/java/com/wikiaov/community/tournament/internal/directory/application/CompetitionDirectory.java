@@ -179,7 +179,7 @@ public class CompetitionDirectory {
             var part = row.getContent();
             return new TournamentPart(row.getId(), part.parentTournamentId(), part.name(), part.logoUrl(),
                     part.logoDarkUrl(), part.competitionType(), part.status(), part.tier(), part.region(),
-                    part.startsOn(), part.endsOn());
+                    part.startsOn(), part.endsOn(), part.expectedFrom(), part.expectedUntil(), part.division());
         }).toList();
     }
 

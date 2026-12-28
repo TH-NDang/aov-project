@@ -1,11 +1,12 @@
 import { Link } from "react-router"
+import { expectedMonthsText } from "@aov/community-contracts/event-dates"
 import { CompetitionClock } from "../../../components/competition-card"
 import { Crest } from "../../../components/crest"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import type { RowSeason } from "../../../lib/circuit-rows"
 import { isOver } from "../../../lib/competition-model"
-import { seasonInYear } from "../../../lib/season-name"
+import { seasonAndYear, seasonInYear } from "../../../lib/season-name"
 import "./circuit-season.css"
 
 /**
@@ -28,10 +29,10 @@ export function CircuitSeason({
   dim?: boolean
   dated?: boolean
 }) {
-  const { text, eventName } = useStreamLocale()
+  const { text, eventName, languageTag } = useStreamLocale()
   const { circuit, plan, tournament } = view.content
-  const word = seasonInYear(eventName(tournament.name), eventName(circuit?.name || plan.circuit || ""), year)
-  const name = dated ? [word, year].filter(Boolean).join(" ") : word
+  const named = dated ? seasonAndYear : seasonInYear
+  const name = named(eventName(tournament.name), eventName(circuit?.name || plan.circuit || ""), year)
   const shared = {
     className: "tn-board-season",
     "data-small": small || undefined,
@@ -55,7 +56,7 @@ export function CircuitSeason({
             </strong>
             {status === "ONGOING" || status === "CANCELLED"
               ? name && <small>{name}</small>
-              : !over && <CompetitionClock entry={view} />}
+              : !over && (expectedMonthsText(tournament, languageTag) ?? <CompetitionClock entry={view} />)}
           </span>
         </Link>
       </li>

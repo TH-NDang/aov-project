@@ -334,8 +334,8 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
     /**
      * Native: filters by ids inside the jsonb published snapshot. A main event brings its parts along, which the
      * tournament list names, so a part attached after it was published still comes. The competitions of one page come by
-     * when they start, the latest first, so its first slice says where the page is now however late an older one was
-     * entered; the whole list comes by when each was published.
+     * when they start or are expected to, the latest first, so its first slice says where the page is now however late an
+     * older one was entered; the whole list comes by when each was published.
      */
     @Query(value = """
         SELECT * FROM tournament.competition_plan WHERE published_at IS NOT NULL
@@ -348,7 +348,9 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
                OR id IN (SELECT part.id FROM tournament.tournament part
                           WHERE part.parent_id = CAST(NULLIF(:mainEvent, '') AS uuid) AND part.deleted_at IS NULL))
         ORDER BY CASE WHEN :team = '' AND :player = '' AND :person = '' AND :organizer = '' AND :circuit = '' THEN NULL
-                      ELSE tournament.document_date(published_snapshot->'tournament'->'startsOn') END DESC NULLS LAST,
+                      ELSE coalesce(tournament.document_date(published_snapshot->'tournament'->'startsOn'),
+                                    tournament.month_start(published_snapshot->'tournament'->>'expectedFrom')) END
+                  DESC NULLS LAST,
                  published_at DESC, id
         """, nativeQuery = true)
     Page<CompetitionPlanRecord> published(String team, String player, String person, String organizer, String circuit,
@@ -375,7 +377,9 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
                 OR id IN (SELECT part.id FROM tournament.tournament part
                            WHERE part.parent_id = CAST(NULLIF(:mainEvent, '') AS uuid) AND part.deleted_at IS NULL))
          ORDER BY CASE WHEN :team = '' AND :player = '' AND :person = '' AND :organizer = '' AND :circuit = '' THEN NULL
-                       ELSE tournament.document_date(published_snapshot->'tournament'->'startsOn') END DESC NULLS LAST,
+                       ELSE coalesce(tournament.document_date(published_snapshot->'tournament'->'startsOn'),
+                                     tournament.month_start(published_snapshot->'tournament'->>'expectedFrom')) END
+                   DESC NULLS LAST,
                   published_at DESC, id
         """, countQuery = """
         SELECT count(*) FROM tournament.competition_plan WHERE published_at IS NOT NULL

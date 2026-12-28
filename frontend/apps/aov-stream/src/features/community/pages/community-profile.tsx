@@ -13,6 +13,7 @@ import { usePageLayout, type PageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamShell } from "../../../components/stream-shell"
 import { FollowPlus } from "../../../components/follow-plus"
 import { PageBar } from "../../../components/page-bar"
+import { DivisionMark } from "../../../components/division-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { streamText, useStreamLocale } from "../../../components/stream-locale"
 import { Jersey } from "../../../components/jersey"
@@ -20,6 +21,7 @@ import type { HeadFigure } from "../../../components/page-head"
 import { ReferenceText } from "../../../components/reference-text"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
+import { TEAM_DIVISIONS } from "../../../lib/divisions"
 import { eventCount } from "../../../lib/event-families"
 import { playerProfile, teamProfile, type PlayerProfile } from "../../../lib/participant-model"
 import { playerPageName } from "../../../lib/player-names"
@@ -187,7 +189,8 @@ function useAchievements(profile: CommunityProfile, links: CompetitionLinks, car
   const { text } = useStreamLocale()
   const teamId = profile.kind === "TEAM" ? profile.entityId : null
   const played = useQuery({ ...teamCompetitionsQuery(teamId ?? ""), enabled: !!teamId })
-  const places = teamId ? (teamProfile(played.data ?? [], teamId)?.seasons ?? []) : (career?.seasons ?? [])
+  const team = teamId ? teamProfile(played.data ?? [], teamId) : null
+  const places = (teamId ? team?.seasons : career?.seasons) ?? []
   const word = (place: string) => {
     const standing = readStanding(place)
     if (standing?.place === 1 && !standing.placeTo) return text("Vô địch", "Champion")
@@ -197,6 +200,7 @@ function useAchievements(profile: CommunityProfile, links: CompetitionLinks, car
   return {
     achievements: withPublishedPlaces(achievementGroups(profile.content!.achievements, links), places, word),
     played: places.map(({ view }) => view),
+    division: team?.team.division,
   }
 }
 
@@ -234,7 +238,7 @@ function Profile({ profile }: { profile: CommunityProfile }) {
   const links = competitionLinks(views, published)
   const player = profile.kind === "PLAYER"
   const career = player && profile.entityId ? playerProfile(views, profile.entityId) : null
-  const { achievements, played } = useAchievements(profile, links, career)
+  const { achievements, played, division } = useAchievements(profile, links, career)
   const history = distinctHistory(content.history)
   const individual = isIndividualProfile(profile.kind)
   const organization = profile.kind === "ORGANIZATION"
@@ -358,7 +362,13 @@ function Profile({ profile }: { profile: CommunityProfile }) {
         }
         lights={team ? [{ src: team.logoUrl, darkSrc: team.logoDarkUrl, at: "left" }] : undefined}
         // The mark after the name says what an official channel is; the phone's bar says most other kinds.
-        kicker={officialOf(profile) === "CHANNEL" || (compact && kind === barTitle(profile, text)) ? undefined : kind}
+        kicker={
+          division ? (
+            <DivisionMark division={division} names={TEAM_DIVISIONS} size={15} />
+          ) : officialOf(profile) === "CHANNEL" || (compact && kind === barTitle(profile, text)) ? undefined : (
+            kind
+          )
+        }
         region={region ? { code: regionKey(content.country)!, name: region } : null}
         lines={
           individual ? (

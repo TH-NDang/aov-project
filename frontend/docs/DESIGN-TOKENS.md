@@ -204,17 +204,22 @@ dùng bộ này.
 
 Mỗi hệ thống giải có dấu riêng, vẽ lại thành vector từ logo của chính giải đã tải lên Admin, bỏ phần chữ: `CircuitMark`
 trong `packages/ui/src/components/circuit-mark.tsx`, đường vẽ ở `packages/ui/src/assets/circuit-marks/paths.ts`, tìm
-theo mã trang bằng `circuitMarkOf(code)` trong `lib/circuit-marks.ts`. Có sáu dấu: Đấu Trường Danh Vọng `aog`, AIC
-`aic`, APL `apl`, GCS `gcs`, RoV Pro League `rpl`, RoV Thailand Esports Premier League `tepl`. Dấu lấy màu chữ xung
-quanh (`currentColor`), nên đổi màu chỉ cần đặt `color`. GCS và TEPL có hai phần: phần thứ hai lấy
+theo mã trang bằng `circuitMarkOf(code)` trong `lib/circuit-marks.ts`. Có mười dấu cho hệ thống giải: Đấu Trường Danh
+Vọng `aog`, AIC `aic`, APL `apl`, GCS `gcs`, RoV Pro League `rpl`, RoV Thailand Esports Premier League `tepl`, AoV
+Champions League `acl`, Queens of Glory `qog`, Miss RoV `miss`, AoV Goddess Tournament `goddess`; và bốn dấu cho giải đứng
+ngoài mọi hệ thống: KWS `kws`, KWC `kwc`, KIC `kic`, SEA Games `sea`. Tám dấu sau và bản vẽ lại của `aog` theo các logo
+phẳng trong ảnh lộ trình 2027 của Garena. Logo của AoV Goddess Tournament chỉ có chữ Hán, nên dấu là chữ 女 trong logo
+ấy; dấu của Miss RoV là chính chữ của logo. Giải ngoài hệ thống tìm dấu bằng mã của giải bỏ số ở cuối
+(`eventMarkOf(circuitCode, eventCode)`): `kwc-2027` thành `kwc`, `kws-4` thành `kws`, nên mùa sau đặt mã theo cùng cách là
+có dấu ngay. Dấu lấy màu chữ xung quanh (`currentColor`), nên đổi màu chỉ cần đặt `color`. GCS và TEPL có hai phần: phần thứ hai lấy
 `--circuit-mark-secondary` nếu có đặt, `--circuit-mark-primary` đổi màu cả dấu. `brand` vẽ đúng màu của logo. Toạ độ là
 điểm ảnh của logo gốc. Giải mới thì vẽ thêm dấu theo cùng cách, đừng dùng ảnh logo ở chỗ cần đổi màu.
 Chỗ nào hiện một hệ thống giải đã có dấu thì hiện dấu thay logo: Stream dùng `StreamCircuitMark` (màu chữ, phần thứ hai
 màu nhấn `--hub-accent`), Admin dùng `CircuitMarkTile` và `PageAvatarContent` (màu chữ, phần thứ hai màu `--primary`).
-Mỗi mùa giải của hệ thống đó cũng hiện dấu ấy thay logo của mùa. Stream biết hệ thống giải qua `content.circuit.code`
-của giải: `CompetitionArt` cho hình đứng cạnh tên, `CompetitionLogo` nhận `circuit`, thẻ rê chuột tìm qua danh sách
-tên (`circuitPathOf`). Admin tìm qua `useCircuitMarks()` (bản tóm tắt mọi mùa giải cùng trang hệ thống giải, theo mã
-giải); `RegistryLogo` nhận `mark`, danh sách mùa dùng `SeasonTile`, trang giải dùng `content.circuit.code`.
+Mỗi mùa giải của hệ thống đó cũng hiện dấu ấy thay logo của mùa. Stream tìm dấu của một giải bằng `competitionMarkOf`
+(`src/lib/event-mark.ts`): `CompetitionArt` cho hình đứng cạnh tên, `CompetitionLogo` cho hình trên nền riêng, thẻ rê
+chuột tìm qua danh sách tên (`circuitPathOf`). Admin tìm qua `useCircuitMarks()` (bản tóm tắt mọi mùa giải cùng trang hệ
+thống giải) với `tournamentMark` cho giải ngoài hệ thống; `RegistryLogo` nhận `mark`, danh sách mùa dùng `SeasonTile`.
 Giải chưa có dấu vẫn hiện logo. Trình sửa trang và ô tải ảnh vẫn hiện logo đã tải lên, vì đó là thứ đang sửa; ánh màu
 mờ sau đầu trang và nền mờ của thẻ tìm kiếm vẫn lấy từ logo.
 

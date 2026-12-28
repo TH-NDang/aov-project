@@ -1,12 +1,12 @@
 import type { ReactNode } from "react"
 import type { TournamentContent } from "@aov/community-contracts"
 import { ArrowRight } from "lucide-react"
-import { useCircuitMarks } from "@/features/competition/use-circuit-marks"
+import { tournamentMark, useCircuitMarks } from "@/features/competition/use-circuit-marks"
 import { RegistryLogo } from "./registry-logo"
 
 export type ListedChange = {
   id: string
-  tournament: Pick<TournamentContent, "name" | "logoUrl" | "logoDarkUrl">
+  tournament: Pick<TournamentContent, "name" | "code" | "logoUrl" | "logoDarkUrl">
   /** What it says now and what it will say; without `to` the row only tells `from`, such as why it stays. */
   from?: ReactNode
   to?: ReactNode
@@ -23,7 +23,7 @@ export function ChangeList({ changes }: { changes: ListedChange[] }) {
             url={tournament.logoUrl}
             darkUrl={tournament.logoDarkUrl}
             name={tournament.name}
-            mark={marks.get(id)}
+            mark={tournamentMark(marks, id, tournament.code)}
           />
           <span className="min-w-0">
             <span className="type-body block break-words">{tournament.name}</span>

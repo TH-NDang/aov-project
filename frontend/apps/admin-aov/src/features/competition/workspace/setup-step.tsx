@@ -22,7 +22,7 @@ import {
 import { Button } from "@aov/ui/components/button"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
 import { regionName } from "@/features/esports/model/labels"
-import { tournamentDates } from "@/features/tournaments/components/tournament-metadata"
+import { DIVISION_WORDS, tournamentDates } from "@/features/tournaments/components/tournament-metadata"
 import { partLabel, type EventFamily } from "@/features/tournaments/model/tournament-parts"
 import { CompetitionDrawsFields } from "../competition-draws-fields"
 import { CompetitionGeneralFields } from "../competition-general-fields"
@@ -98,6 +98,7 @@ export function SetupStep({
             summary={[
               tournamentDates(tournament) || "Chưa có thời gian thi đấu",
               tournament.region && regionName(tournament.region),
+              tournament.division && `Giải ${DIVISION_WORDS[tournament.division]}`,
             ]
               .filter(Boolean)
               .join(", ")}

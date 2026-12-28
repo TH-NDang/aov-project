@@ -3,7 +3,7 @@ import { CalendarDays, ChevronRight, Plus, Swords, Users } from "lucide-react"
 import type { TournamentPart } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { useTournamentStats } from "@/features/esports/data/use-esports-data"
-import { FORMAT_LABELS, dateRange } from "@/features/esports/model/labels"
+import { FORMAT_LABELS, eventDays } from "@/features/esports/model/labels"
 import { tournamentPath } from "@/features/esports/pages/esports-shell"
 import { PART_PHASE_NAMES, PartPhaseDot } from "@/features/tournaments/components/part-phase-dot"
 import { partLabel, partPhase, type EventFamily } from "@/features/tournaments/model/tournament-parts"
@@ -11,8 +11,7 @@ import { Chip } from "./parts"
 import { SideSheet } from "./side-sheet"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
-const partTitle = (part: TournamentPart) =>
-  `${part.name}, ${dateRange(part.startsOn ?? undefined, part.endsOn ?? undefined)}`
+const partTitle = (part: TournamentPart) => `${part.name}, ${eventDays(part)}`
 
 /** The main event and its parts, each opening its own page; only drawn for an event that has parts. */
 export function EventPartLinks({ family, currentId }: { family: EventFamily; currentId: string }) {
@@ -87,7 +86,7 @@ export function EventPartsSheet({
                           {
                             key: "days",
                             icon: <CalendarDays aria-hidden />,
-                            value: dateRange(part.startsOn ?? undefined, part.endsOn ?? undefined),
+                            value: eventDays(part),
                           },
                           count && { key: "teams", icon: <Users aria-hidden />, value: `${count.teams} đội` },
                           count && {

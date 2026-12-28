@@ -8,7 +8,7 @@ import { tournamentSlug } from "../model/season-name"
 import { RecordPicker } from "./record-picker"
 import { RegistryLogoField } from "./registry-logo"
 import { TEAM_REGIONS } from "./team-region"
-import { COMPETITION_TYPES, TOURNAMENT_STATUSES, TOURNAMENT_TIERS, VENUE_MODES } from "./tournament-metadata"
+import { COMPETITION_TYPES, DIVISIONS, TOURNAMENT_STATUSES, TOURNAMENT_TIERS, VENUE_MODES } from "./tournament-metadata"
 
 type Props = { form: CreateForm; onChange: (key: CreateKey, value: string) => void }
 
@@ -48,7 +48,15 @@ function ChoiceField({
   label,
   options,
   required,
-}: Props & { name: CreateKey; label: string; options: Record<string, string>; required?: boolean }) {
+  optional,
+}: Props & {
+  name: CreateKey
+  label: string
+  options: Record<string, string>
+  required?: boolean
+  /** Whether a choice can be taken back. */
+  optional?: boolean
+}) {
   return (
     <label>
       <span>
@@ -61,7 +69,7 @@ function ChoiceField({
         value={form.values[name]}
         onChange={(event) => onChange(name, event.target.value)}
       >
-        {!form.values[name] && <option value="">Chọn {label.toLocaleLowerCase()}</option>}
+        {(optional || !form.values[name]) && <option value="">Chọn {label.toLocaleLowerCase()}</option>}
         {Object.entries(options).map(([value, text]) => (
           <option key={value} value={value}>
             {text}
@@ -103,7 +111,21 @@ export function CreateTournamentFields({ form, onChange }: Props) {
       </div>
       <TextField {...field} name="startsOn" label="Ngày bắt đầu" type="date" />
       <TextField {...field} name="endsOn" label="Ngày kết thúc" type="date" min={values.startsOn || undefined} />
+      {!values.startsOn && (
+        <>
+          <TextField {...field} name="expectedFrom" label="Dự kiến từ tháng" type="month" placeholder="2027-02" />
+          <TextField
+            {...field}
+            name="expectedUntil"
+            label="Dự kiến đến tháng"
+            type="month"
+            placeholder="2027-04"
+            min={values.expectedFrom || undefined}
+          />
+        </>
+      )}
       <ChoiceField {...field} name="region" label="Thị trường" options={REGIONS} required />
+      <ChoiceField {...field} name="division" label="Giải nam hay nữ" options={DIVISIONS} optional />
       <ChoiceField {...field} name="status" label="Trạng thái giải" options={TOURNAMENT_STATUSES} />
       {hasTier(values.competitionType) ? (
         <ChoiceField {...field} name="tier" label="Hạng dự kiến" options={TOURNAMENT_TIERS} />

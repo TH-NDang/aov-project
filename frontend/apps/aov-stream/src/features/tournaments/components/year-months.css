@@ -1,0 +1,116 @@
+/*
+ * A year down its months: the month at the left, large, and beside it a panel with a line for each event that begins in
+ * it. An international event leads its month with a larger name.
+ */
+.tn-months > ol,
+.tn-month > ul {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-months > ol {
+  gap: 10px;
+}
+.tn-month {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+}
+.tn-month > h3 {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding-top: 5px;
+  color: var(--hub-text);
+  text-align: center;
+}
+.tn-month > h3 > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+}
+.tn-month > h3 > b {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 30px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+/* A month by its name takes the room of two digits. */
+.tn-month > h3 > b[data-word] {
+  font-size: 19px;
+}
+.tn-month > ul {
+  overflow: hidden;
+  align-content: center;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-month-event {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 18px;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  color: var(--hub-text);
+}
+/* The first and last line reach the panel's edge, so a pressed one fills it. */
+.tn-month > ul > li:first-child > .tn-month-event {
+  padding-top: 10px;
+}
+.tn-month > ul > li:last-child > .tn-month-event {
+  padding-bottom: 10px;
+}
+/* The line under a finger, and the one whose tip is open. */
+.tn-month-event:is(a:active, [data-state$="open"]) {
+  background: var(--hub-hover);
+}
+.tn-month-mark {
+  --art: 28px;
+  display: grid;
+  place-items: center;
+}
+/* The region whose league it is, at the end of the line; an international event leaves the place empty. */
+.tn-month-region {
+  display: grid;
+  place-items: center;
+}
+.tn-month-name {
+  --line: 13px;
+  --line-height: 18px;
+  display: grid;
+  min-width: 0;
+}
+.tn-month > ul strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-month > ul [data-main] strong {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+}
+/* The months of an event in its tip, in the colours of the tip turned round. */
+.tn-month-tip {
+  --strip-ground: color-mix(in srgb, var(--hub-tip-text) 16%, transparent);
+  --strip-text: var(--hub-tip-text);
+  --strip-due: var(--hub-tip-text);
+  --strip-due-text: var(--hub-tip-ground);
+  --strip-size: 12px;
+  --strip-height: 22px;
+  display: block;
+  width: 232px;
+  margin: 5px 0 3px;
+}
+/* A month that is over steps back. */
+.tn-month[data-over] > h3 {
+  color: var(--hub-muted);
+}
+.tn-months-more {
+  margin-left: 52px;
+}

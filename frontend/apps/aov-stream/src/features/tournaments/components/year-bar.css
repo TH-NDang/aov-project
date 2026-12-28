@@ -1,0 +1,16 @@
+/* What stands around it may set its width, the side it keeps to and its ink. */
+.tn-year-bar {
+  display: flex;
+  width: var(--bar-width, auto);
+  gap: 3px;
+  justify-self: var(--bar-side, auto);
+}
+.tn-year-bar > i {
+  height: 6px;
+  flex: 1;
+  border-radius: 3px;
+  background: var(--bar-ink, var(--hub-text));
+}
+.tn-year-bar[data-expected] > i {
+  background: var(--bar-ink, color-mix(in srgb, var(--hub-text) 38%, transparent));
+}

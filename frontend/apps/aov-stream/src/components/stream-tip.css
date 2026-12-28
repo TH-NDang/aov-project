@@ -4,6 +4,7 @@
  */
 .hub-tip {
   --hub-tip-ground: light-dark(var(--aov-stream-ink), var(--aov-stream-snow));
+  --hub-tip-text: light-dark(#fff, var(--aov-stream-night));
   z-index: 70;
   display: grid;
   gap: 2px;
@@ -12,7 +13,7 @@
   border-radius: 7px;
   background: var(--hub-tip-ground);
   box-shadow: var(--hub-shadow-lg);
-  color: light-dark(#fff, var(--aov-stream-night));
+  color: var(--hub-tip-text);
   font: 600 12px/16px var(--hub-font);
   text-align: start;
   text-wrap: pretty;
@@ -40,4 +41,12 @@
 }
 .hub-told:is(:hover, [data-state$="open"]) {
   text-decoration-color: currentColor;
+}
+/* A finger may be held on it, so the press neither selects its words nor calls the browser's own card of a link. */
+@media (pointer: coarse) {
+  [data-hold] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
 }

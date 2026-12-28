@@ -24,7 +24,7 @@ import {
 } from "@aov/ui/components/dropdown-menu"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
+import { eventMarkOf } from "@aov/ui/lib/circuit-marks"
 import { CircuitMarkTile } from "@/components/circuit-mark-tile"
 import { ThemedAvatarImage } from "@/components/themed-logo-img"
 import { WayBackLink } from "@/components/way-back-link"
@@ -53,8 +53,8 @@ export function WorkspaceHeader({
   parts?: ReactNode
 }) {
   const info = entry.content.tournament
-  // A season of a circuit with a drawn mark shows that mark, as everywhere else its logo stood.
-  const mark = circuitMarkOf(entry.content.circuit?.code)
+  // A tournament with a mark drawn for it or for its circuit shows that mark, as everywhere else its logo stood.
+  const mark = eventMarkOf(entry.content.circuit?.code, info.code)
   const compact = usePageLayout() === "compact"
   return (
     <header className="wsh">

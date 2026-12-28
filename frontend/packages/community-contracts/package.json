@@ -8,6 +8,7 @@
     "./achievements": "./src/achievements.ts",
     "./bracket-layout": "./src/bracket-layout.ts",
     "./bracket-results": "./src/bracket-results.ts",
+    "./event-dates": "./src/event-dates.ts",
     "./draw-links": "./src/draw-links.ts",
     "./match-honours": "./src/match-honours.ts",
     "./match-steps": "./src/match-steps.ts",

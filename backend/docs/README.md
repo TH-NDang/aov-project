@@ -103,6 +103,8 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [092](adr/ADR-092-che-do-chia-se-build.md) | Chế độ chia sẻ build: link giữ trang phục, tên build và phần hiện trên ảnh (`show`, `skin`, `name`), mở ra trang để đọc thay vì trang ráp; `share-cards` vẽ ảnh ngang và ảnh dọc theo trang phục, chỉ số tính bằng đúng hàm của trang |
 | [093](adr/ADR-093-luot-xem-bai-viet-va-muc-da-xem.md) | Lượt xem bài viết và mục Đã xem: bài tính một lượt khi được mở hoặc đứng 5 giây trên màn hình, mỗi người một lượt mỗi bài trong 24 giờ, không lưu ai đã xem; tài khoản có lịch sử bài và video, tự xóa được, video xem tiếp trên máy khác; Admin xem lượt xem và lượt thích theo ngày, theo bài và theo người đăng trong phần Bài viết |
 | [094](adr/ADR-094-ghi-chu-cap-nhat-nhieu-ngon-ngu.md) | Ghi chú cập nhật ở mọi ngôn ngữ của Wiki: bản dịch gắn với câu tiếng Việt trong `hero.hero_change_text`, change set đã ghi không bị đụng tới; API công khai kèm `translation` cạnh chữ gốc của từng dòng; Admin vẫn đọc chữ đã ghi |
+| [096](adr/ADR-096-thang-du-kien-cua-giai-chua-co-ngay.md) | Tháng dự kiến của giải chưa có ngày: `expectedFrom`, `expectedUntil` dạng `2027-02` tách khỏi ngày thật, tự bỏ khi giải có ngày bắt đầu; danh sách xếp theo những tháng ấy; trang Giải đấu của Stream có lịch của cả năm, theo khu vực và theo tháng |
+| [097](adr/ADR-097-giai-va-doi-nam-nu.md) | Giải và đội nam, nữ: `division` của giải là `MEN`, `WOMEN` hoặc `OPEN` (mở rộng), của đội là `MEN` hoặc `WOMEN`; không ghi nghĩa là chưa ai nói và trang không hiện gì; Stream hiện ký hiệu kèm chữ trên lịch, trang giải, trang đội |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.

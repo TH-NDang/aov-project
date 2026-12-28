@@ -21,8 +21,8 @@ const plain = (event: MouseEvent) =>
 /**
  * How far a competition on now has come, at the end of its head: the stage being played, its round where it is played
  * on records, how many of its matches are decided, a bar for every stage and the next stage. Pressing it opens the
- * stage on the standings tab. Before the start it counts the days left; once it is over it says nothing, since the
- * champion leads the page, or its badge says that it was called off.
+ * stage on the standings tab. Before the start it counts the days left, and says nothing while no day is set; nor once
+ * it is over, since the champion leads the page, or its badge says that it was called off.
  */
 export function PhaseMeter({ view, door }: { view: CompetitionView; door: StageDoor }) {
   const { text, languageTag } = useStreamLocale()
@@ -31,7 +31,8 @@ export function PhaseMeter({ view, door }: { view: CompetitionView; door: StageD
   if (isOver(status)) return null
   const phases = stagePhases(view, now)
   const current = phases.find(({ state }) => state === "NOW") ?? phases.find(({ state }) => state === "NEXT")
-  if (status !== "ONGOING" || !current)
+  if (status !== "ONGOING" || !current) {
+    if (status !== "ONGOING" && !view.content.tournament.startsOn) return null
     return (
       <p className="tn-phase" data-before="">
         <strong>
@@ -39,6 +40,7 @@ export function PhaseMeter({ view, door }: { view: CompetitionView; door: StageD
         </strong>
       </p>
     )
+  }
   const next = phases[phases.indexOf(current) + 1]
   const board = recordBoard(view, current.stage, now)
   const day = (value: string) => dayMonth(value, languageTag)

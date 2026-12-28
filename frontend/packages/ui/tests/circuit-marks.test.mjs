@@ -1,6 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { CIRCUIT_MARK_IDS, circuitMarkFill, circuitMarkOf, circuitMarks } from "../src/lib/circuit-marks.ts"
+import {
+  CIRCUIT_MARK_IDS,
+  circuitMarkFill,
+  circuitMarkOf,
+  circuitMarks,
+  eventMarkOf,
+} from "../src/lib/circuit-marks.ts"
 
 test("every circuit page with a mark finds it by its code", () => {
   assert.equal(circuitMarkOf("dau-truong-danh-vong"), "aog")
@@ -8,6 +14,15 @@ test("every circuit page with a mark finds it by its code", () => {
   assert.equal(circuitMarkOf("rov-thailand-esports-premier-league"), "tepl")
   assert.equal(circuitMarkOf("some-new-circuit"), undefined)
   assert.equal(circuitMarkOf(null), undefined)
+})
+
+test("an event takes the mark of its circuit, and one outside any circuit finds its own by its code", () => {
+  assert.equal(eventMarkOf("dau-truong-danh-vong", "arena-of-glory-spring-2027"), "aog")
+  assert.equal(eventMarkOf(null, "kwc-2027"), "kwc")
+  assert.equal(eventMarkOf(undefined, "kws-4"), "kws")
+  assert.equal(eventMarkOf(null, "sea-games-2027"), "sea")
+  assert.equal(eventMarkOf("some-new-circuit", "some-cup-2027"), undefined)
+  assert.equal(eventMarkOf(null, null), undefined)
 })
 
 test("each mark is plain path data inside its own box", () => {

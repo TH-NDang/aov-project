@@ -3,8 +3,9 @@ import { Link } from "react-router"
 import { personRoleLabels, profileKindLabels } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
+import { DivisionMark } from "./division-mark"
 import { CompetitionLogo, StatusBadge } from "./competition-card"
-import { dayRange, hueOf, personRoleEnglish, profileKindEnglish, regionKey, regionName, TimeAgo } from "./community-ui"
+import { eventDays, hueOf, personRoleEnglish, profileKindEnglish, regionKey, regionName, TimeAgo } from "./community-ui"
 import { MatchStatus } from "./match-card"
 import { OfficialMark } from "./official-name"
 import { PageMark, ProfileMark } from "./page-mark"
@@ -122,31 +123,12 @@ function SuggestionMark({ suggestion, size }: { suggestion: Suggestion; size: nu
     case "PLAYER":
     case "PERSON":
       return <PlayerMark name={suggestion.name} size={size} round={suggestion.kind === "PERSON"} />
-    case "COMPETITION": {
-      const { tournament } = suggestion.entry.content
-      return (
-        <CompetitionLogo
-          name={tournament.name}
-          url={tournament.logoUrl}
-          darkUrl={tournament.logoDarkUrl}
-          circuit={suggestion.entry.content.circuit}
-          size={size > 40 ? "card" : undefined}
-        />
-      )
-    }
+    case "COMPETITION":
+      return <CompetitionLogo content={suggestion.entry.content} size={size > 40 ? "card" : undefined} />
     case "PAGE":
       return <ProfileMark profile={suggestion.profile} size={size} />
-    case "MATCH": {
-      const { tournament, circuit } = suggestion.match.competition.content
-      return (
-        <CompetitionLogo
-          name={tournament.name}
-          url={tournament.logoUrl}
-          darkUrl={tournament.logoDarkUrl}
-          circuit={circuit}
-        />
-      )
-    }
+    case "MATCH":
+      return <CompetitionLogo content={suggestion.match.competition.content} />
     case "SHORTCUT":
       return (
         <span className="hub-match-icon">
@@ -176,7 +158,8 @@ function SuggestionMeta({ suggestion, named }: { suggestion: Suggestion; named?:
       return (
         <>
           <StatusBadge status={competitionStatus(suggestion.entry.content)} size="small" />
-          <span>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</span>
+          <DivisionMark division={tournament.division} />
+          <span>{eventDays(tournament)}</span>
         </>
       )
     }
@@ -243,6 +226,7 @@ function SuggestionMeta({ suggestion, named }: { suggestion: Suggestion; named?:
           <MetaFacts
             oneLine
             facts={[
+              item.division && { key: "division", value: <DivisionMark division={item.division} /> },
               { key: "competitions", icon: <StreamIcon name="trophy" size={14} />, value: detail },
               item.country && { key: "region", icon: <RegionMark code={item.country} size={14} />, value: region },
               last && { key: "last", value: last },

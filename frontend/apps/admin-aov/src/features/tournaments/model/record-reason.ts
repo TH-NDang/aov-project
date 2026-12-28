@@ -1,6 +1,6 @@
 import type { DocumentView, PlayerContent, RankContext, TeamContent, TournamentContent } from "@aov/community-contracts"
 import { calendarDaysBetween, currentTimeZone } from "@aov/ui/lib/time-zone"
-import { dateRange, formatDate } from "@/features/esports/model/labels"
+import { eventDays, formatDate } from "@/features/esports/model/labels"
 
 export type RecordKind = "teams" | "players" | "tournaments"
 type RecordContent = TeamContent | PlayerContent | TournamentContent
@@ -25,7 +25,7 @@ export function recordReason(kind: RecordKind, row: DocumentView<RecordContent>)
   const context = row.context ? CONTEXT_LABELS[row.context] : null
   if (kind === "tournaments") {
     const content = row.content as TournamentContent
-    const dates = dateRange(content.startsOn ?? undefined, content.endsOn ?? undefined)
+    const dates = eventDays(content)
     return context ? `${context}, ${dates}` : dates
   }
   const active = activityLabel(row.lastActiveOn)

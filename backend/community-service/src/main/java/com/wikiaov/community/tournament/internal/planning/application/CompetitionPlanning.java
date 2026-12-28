@@ -306,9 +306,9 @@ public class CompetitionPlanning {
         var row = locked(id, version);
         var snapshot = inputs.snapshot(id, row.getContent(), true);
         consistent(snapshot);
-        if (row.getContent().entrants().size() < 2 || row.getContent().stages().isEmpty()
-                || row.getContent().sourceUrl() == null || row.getContent().sourceUrl().isBlank()) {
-            throw TournamentErrors.invalid("Publication requires entrants, stages and a source URL.");
+        if (!CompetitionRules.publishable(snapshot.tournament().status(), row.getContent())) {
+            throw TournamentErrors.invalid(
+                    "Publication requires a source URL and, once the event has begun, entrants and stages.");
         }
 
         row.publish(snapshot, actor.key());

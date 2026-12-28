@@ -221,6 +221,8 @@ Tên chế độ lấy từ dữ liệu nên giữ nguyên; bảng này chỉ d�
 | Giải đấu | Tournament |
 | Hệ thống giải | Tournament circuit |
 | Mùa giải | Season |
+| Giải nam, giải nữ, giải mở rộng | Men's event, Women's event, Open event |
+| Đội tuyển nam, đội tuyển nữ | Men's team, Women's team |
 | Vòng loại | Qualifier |
 | Vòng bảng | Group stage |
 | Vòng tròn | Round robin |

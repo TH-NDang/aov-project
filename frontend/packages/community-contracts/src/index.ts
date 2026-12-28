@@ -24,6 +24,10 @@ export type Selection = { id?: string | null; name?: string | null }
 export type ObservationStatus = "UNKNOWN" | "NOT_SHOWN" | "PARTIAL" | "KNOWN"
 export type Lane = "TOP" | "JUNGLE" | "MID" | "DRAGON" | "SUPPORT"
 export type Side = "BLUE" | "RED"
+/** Who a tournament is for: men, women, or both ("open"). */
+export type Division = "MEN" | "WOMEN" | "OPEN"
+/** Who plays in a team: one of the two, never both. */
+export type TeamDivision = Exclude<Division, "OPEN">
 export type TeamContent = {
   code: string
   name: string
@@ -35,6 +39,8 @@ export type TeamContent = {
   aliases?: string[]
   /** The region whose league the team plays in now, which it represents at international events (ADR-051). */
   region?: CompetitiveRegion | null
+  /** Absent while no one has said (ADR-097). */
+  division?: TeamDivision | null
   /** The logos the team used before, oldest first. A publication's copy of the team leaves them out. */
   formerLogos?: FormerLogo[]
 }
@@ -231,6 +237,11 @@ export type TournamentContent = {
   year?: number
   startsOn?: string
   endsOn?: string
+  /** The months (`2027-02`) an announced tournament is due in, kept only until its first day is known (`eventSpan`). */
+  expectedFrom?: string | null
+  expectedUntil?: string | null
+  /** Who it is for, absent while no one has said (ADR-097). */
+  division?: Division | null
   sourceUrl?: string
   note?: string
   logoUrl?: string
@@ -274,6 +285,9 @@ export type TournamentPart = {
   region?: string
   startsOn?: string | null
   endsOn?: string | null
+  expectedFrom?: string | null
+  expectedUntil?: string | null
+  division?: Division | null
 }
 /** `name` is a name an editor typed; a series made from a generated match carries its `title` instead. */
 export type SeriesContent = {

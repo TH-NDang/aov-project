@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionSlot, CompetitionView } from "@aov/community-contracts"
-import { competitionPodium, finishOrder, finishPlaces, finishRanges, teamEnds } from "../src/lib/podium.ts"
+import { competitionPodium, firstThree, finishOrder, finishPlaces, finishRanges, teamEnds } from "../src/lib/podium.ts"
 import { competition, loserOf, on, stage, winnerOf, type TestMatch } from "./fixtures/competition.ts"
 import { finalTable, tableMatches, tableThenBracket } from "./fixtures/table-then-bracket.ts"
 
@@ -32,6 +32,20 @@ test("the champion, the runner-up and the teams that went out last stand on the 
       [4, "d", "lr1"],
     ],
   )
+})
+
+test("the first three keep a shared place whole, or stop above it", () => {
+  const table = (...places: string[]) =>
+    firstThree(
+      finished(bracket, {
+        placements: places.map((place, at) => ({ place, teamId: "abcdefgh"[at], teamName: `T${at}` })),
+      }),
+    ).map(({ place }) => place)
+
+  assert.deepEqual(table("1", "2", "3", "4"), [1, 2, 3])
+  assert.deepEqual(table("1", "2", "3-4", "3-4"), [1, 2, 3, 3])
+  assert.deepEqual(table("1", "2", "2", "3", "3", "3"), [1, 2, 2])
+  assert.deepEqual(firstThree(competition(bracket.slice(0, 2), { tournament: { status: "ONGOING" } })), [])
 })
 
 test("a final table gives the places when there is one", () => {

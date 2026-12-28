@@ -5,13 +5,13 @@ import { ArrowRight } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { RankBadge } from "@aov/ui/components/rank-badge"
 import { SeasonTile } from "@/components/circuit-mark-tile"
-import { useCircuitMarks } from "@/features/competition/use-circuit-marks"
+import { tournamentMark, useCircuitMarks } from "@/features/competition/use-circuit-marks"
 import { Section } from "@/features/community/components/profile-form-primitives"
 import { LINE_STATUS_LABELS } from "@/features/competition/peek/peek-model"
 import { teamViewOf } from "@/features/competition/workspace/parts"
 import { backState } from "@/features/competition/peek/peek-model"
 import { TeamLogo } from "@/features/esports/components/primitives"
-import { dateRange } from "@/features/esports/model/labels"
+import { eventDays } from "@/features/esports/model/labels"
 import { tournamentApi, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { TOURNAMENT_STATUSES } from "@/features/tournaments/components/tournament-metadata"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
@@ -109,7 +109,7 @@ export function RecordTournaments({
                 className="flex items-center gap-3 px-3 py-2 hover:bg-muted/50"
               >
                 <SeasonTile
-                  mark={marks.get(tournamentId)}
+                  mark={tournamentMark(marks, tournamentId, tournament?.code)}
                   url={tournament?.logoUrl}
                   darkUrl={tournament?.logoDarkUrl}
                 />
@@ -119,7 +119,7 @@ export function RecordTournaments({
                     <MetaFacts
                       look="chips"
                       facts={[
-                        { key: "days", value: dateRange(tournament?.startsOn, tournament?.endsOn) },
+                        { key: "days", value: eventDays(tournament ?? {}) },
                         tournament?.status &&
                           tournament.status !== "UNKNOWN" && {
                             key: "status",

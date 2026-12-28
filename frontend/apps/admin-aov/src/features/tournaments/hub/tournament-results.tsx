@@ -7,7 +7,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { TierBadge } from "@/features/esports/components/primitives"
-import { STATUS_LABELS, dateRange } from "@/features/esports/model/labels"
+import { STATUS_LABELS, eventDays } from "@/features/esports/model/labels"
 import { tournamentPath } from "@/features/esports/pages/esports-shell"
 import { PartPhaseDot } from "../components/part-phase-dot"
 import { RegistryLogo } from "../components/registry-logo"
@@ -127,7 +127,7 @@ function Result({
           facts={[
             { value: <TeamRegionBadge code={content.region} /> },
             !finished && { value: STATUS_LABELS[content.status ?? "UNKNOWN"] },
-            { value: dateRange(content.startsOn, content.endsOn) },
+            { value: eventDays(content) },
             !finished && { value: tournamentTiming(content) },
             champion && { label: "Nhà vô địch", value: champion, icon: <Trophy /> },
             !!coverage?.missing && { value: `Thiếu ${coverage.missing} ván`, tone: "warn" },

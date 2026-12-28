@@ -1,19 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { StreamIcon } from "../../../components/stream-icon"
-import { useStreamLocale } from "../../../components/stream-locale"
-import "./post-viewer.css"
+import { StreamIcon } from "./stream-icon"
+import { useStreamLocale } from "./stream-locale"
+import "./picture-viewer.css"
 
 /** How far a picture is pulled down before letting go closes the viewer, in pixels. */
 const PULL_TO_CLOSE = 110
 
 /**
- * The pictures of a post over the whole screen. A bar on top says which picture of how many and what post they belong
- * to, with the close button; a row of small pictures at the foot jumps to any of them. Pictures go by the arrow keys,
+ * Pictures over the whole screen, such as those of a post. A bar on top says which picture of how many and what they
+ * belong to, with the close button; a row of small pictures at the foot jumps to any of them. Pictures go by the arrow keys,
  * the side buttons or a swipe. On a phone a tap on the picture hides the bars for a clean view, and pulling it down
  * closes the viewer; Escape, the close button and a press beside the picture close it everywhere.
  */
-export function PostViewer({
+export function PictureViewer({
   urls,
   alt,
   at,
@@ -33,6 +33,7 @@ export function PostViewer({
   const [index, setIndex] = useState(at)
   const [bare, setBare] = useState(false)
   const [pull, setPull] = useState(0)
+  const [zoomed, setZoomed] = useState(false)
   const start = useRef<{ x: number; y: number; id: number } | null>(null)
   useLayoutEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal()
@@ -46,6 +47,13 @@ export function PostViewer({
   useEffect(() => {
     track.current?.focus({ preventScroll: true })
   }, [])
+  // Two fingers enlarge the page, picture and all; a finger then moves it about instead of pulling the picture down.
+  useEffect(() => {
+    const view = window.visualViewport
+    const read = () => setZoomed((view?.scale ?? 1) > 1.01)
+    view?.addEventListener("resize", read)
+    return () => view?.removeEventListener("resize", read)
+  }, [])
   // The small picture of the one shown stays in view in the row.
   useEffect(() => {
     strip.current?.children[index]?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" })
@@ -57,7 +65,8 @@ export function PostViewer({
   }
   // A finger pulling the picture down: the track only scrolls sideways, so the pull reaches here.
   const pullStart = (event: PointerEvent) => {
-    if (event.pointerType === "touch") start.current = { x: event.clientX, y: event.clientY, id: event.pointerId }
+    if (event.pointerType === "touch" && !zoomed)
+      start.current = { x: event.clientX, y: event.clientY, id: event.pointerId }
   }
   const pullMove = (event: PointerEvent) => {
     const from = start.current
@@ -77,6 +86,7 @@ export function PostViewer({
       className="pv"
       data-bare={bare || undefined}
       data-pulling={pull > 0 || undefined}
+      data-zoomed={zoomed || undefined}
       style={{ "--pv-pull": `${pull}px`, "--pv-fade": Math.min(pull / 320, 0.6) } as CSSProperties}
       aria-label={text(`Ảnh của ${alt}`, `Images of ${alt}`)}
       onClose={onClose}

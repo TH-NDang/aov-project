@@ -7,6 +7,7 @@ import com.wikiaov.community.tournament.internal.domain.MatchTitle;
 import com.wikiaov.community.tournament.internal.domain.MatchTitle.Kind;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Series;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.SeriesResult;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.TournamentStatus;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.DraftRule;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.Entry;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.EntryStatus;
@@ -57,6 +58,29 @@ class CompetitionRulesTest {
         assertThatThrownBy(() -> CompetitionRules.validate(plan(entries, ruled(null, List.of(bare)), List.of())))
                 .isInstanceOf(IllegalArgumentException.class);
         CompetitionRules.validate(plan(entries, ruled(null, List.of(dated, linked)), List.of()));
+    }
+
+    @Test
+    void anEventStillAheadIsPublishedBeforeItsTeamsAndFormatAreKnown() {
+        var announced = new CompetitionPlan("", "", null, null, "", "", "https://example.com", "", null, null, null,
+                null, null, null, null);
+        var full = plan(entrants(2), group(1, List.of()), List.of());
+
+        assertThat(CompetitionRules.publishable(TournamentStatus.ANNOUNCED, announced)).isTrue();
+        assertThat(CompetitionRules.publishable(TournamentStatus.UPCOMING, announced)).isTrue();
+        assertThat(CompetitionRules.publishable(TournamentStatus.ONGOING, announced)).isFalse();
+        assertThat(CompetitionRules.publishable(TournamentStatus.UNKNOWN, announced)).isFalse();
+        assertThat(CompetitionRules.publishable(TournamentStatus.FINISHED, full)).isTrue();
+        assertThat(CompetitionRules.publishable(TournamentStatus.FINISHED,
+                plan(entrants(1), group(1, List.of()), List.of()))).isFalse();
+    }
+
+    @Test
+    void nothingIsPublishedWithoutItsSource() {
+        var unsourced = new CompetitionPlan("", "", null, null, "", "", " ", "", null, null, null, null, null, null,
+                null);
+
+        assertThat(CompetitionRules.publishable(TournamentStatus.ANNOUNCED, unsourced)).isFalse();
     }
 
     @Test

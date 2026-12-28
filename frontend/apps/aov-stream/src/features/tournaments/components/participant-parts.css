@@ -107,6 +107,9 @@
   font-size: 14px;
 }
 .pt-season-name > small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 9px;
   color: var(--hub-muted);
   font-size: 13px;
   line-height: 18px;

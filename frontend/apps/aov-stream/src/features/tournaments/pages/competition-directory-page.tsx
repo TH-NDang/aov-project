@@ -2,6 +2,7 @@ import { useMemo } from "react"
 import { Link, useNavigate } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
+import { expectedMonths } from "@aov/community-contracts/event-dates"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
@@ -20,6 +21,7 @@ import { CircuitHistory } from "../components/circuit-history"
 import { CircuitSection } from "../components/circuit-section"
 import { ScheduleBar, useDirectoryFilters, useDirectorySchedule } from "../components/directory-filters"
 import { ComingEvent, EventStage } from "../components/event-stage"
+import { YearPlan } from "../components/year-plan"
 import { DirectorySkeleton } from "../components/directory-skeleton"
 import { DayStrip } from "../components/day-strip"
 import { ScoreRibbon } from "../../../components/score-ribbon"
@@ -166,14 +168,15 @@ export function CompetitionDirectory() {
 }
 
 /**
- * What leads the directory: the events on now, the other matches in one line, the events that start next, then the
- * main circuits with the champions of their seasons and the way to every one.
+ * What leads the directory: the events on now, the other matches in one line, the events that start next, the calendar of
+ * the year, then the main circuits with the champions of their seasons and the way to every one. An event known by its
+ * months alone has nothing to count down to, so the calendar alone tells of it.
  */
 function DirectoryLead({ items }: { items: CompetitionView[] }) {
   const { text } = useStreamLocale()
   const ahead = useMemo(() => aheadCompetitions(items), [items])
   const on = useMemo(() => ahead.filter((entry) => competitionStatus(entry.content) === "ONGOING"), [ahead])
-  const coming = ahead.filter((entry) => !on.includes(entry))
+  const coming = ahead.filter((entry) => !on.includes(entry) && !expectedMonths(entry.content.tournament))
   return (
     <>
       {on.length > 0 && (
@@ -199,6 +202,7 @@ function DirectoryLead({ items }: { items: CompetitionView[] }) {
           </div>
         </section>
       )}
+      <YearPlan items={items} />
       <CircuitBoard items={items} all="/competitions?tab=seasons" />
     </>
   )

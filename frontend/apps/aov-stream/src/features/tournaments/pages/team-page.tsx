@@ -5,6 +5,7 @@ import { useArrived } from "@aov/ui/hooks/use-arrived"
 import type { RosterMembershipContent } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { regionName } from "../../../components/community-ui"
+import { DivisionMark } from "../../../components/division-mark"
 import { FoldButton } from "../../../components/fold-button"
 import { FormerLogos } from "../../../components/former-logos"
 import { MatchCard } from "../../../components/match-card"
@@ -22,6 +23,7 @@ import { StreamShareButton } from "../../../components/stream-share-button"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamLineup } from "../../../components/team-lineup"
 import { TitleShelf } from "../../../components/title-shelf"
+import { TEAM_DIVISIONS } from "../../../lib/divisions"
 import { entityPageQuery } from "../../../lib/community-queries"
 import { matchStrip } from "../../../lib/competition-model"
 import { eventFamilies } from "../../../lib/event-families"
@@ -136,7 +138,13 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
             />
           </span>
         }
-        kicker={text("Đội tuyển", "Team")}
+        kicker={
+          team.division ? (
+            <DivisionMark division={team.division} names={TEAM_DIVISIONS} size={15} />
+          ) : (
+            text("Đội tuyển", "Team")
+          )
+        }
         region={region && team.country ? { code: team.country, name: region } : null}
         title={team.name}
         tag={nameTag(team.name, team.shortName)}

@@ -2,7 +2,8 @@ import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { Link } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { dayRange } from "../../../components/community-ui"
+import { DivisionMark } from "../../../components/division-mark"
+import { eventDays } from "../../../components/community-ui"
 import { CompetitionClock, CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { FoldButton } from "../../../components/fold-button"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -32,12 +33,7 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
   const status = competitionStatus(view.content)
   return (
     <Link className="tn-season" to={`/competitions/${view.id}`} data-part={part || undefined}>
-      <CompetitionLogo
-        name={tournament.name}
-        url={tournament.logoUrl}
-        darkUrl={tournament.logoDarkUrl}
-        circuit={view.content.circuit}
-      />
+      <CompetitionLogo content={view.content} />
       <span className="tn-season-name">
         <strong>
           <Tip label={tournament.name} cut>
@@ -45,7 +41,10 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
           </Tip>
           <TierMark entry={view} size={18} />
         </strong>
-        <span>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</span>
+        <span>
+          <DivisionMark division={tournament.division} />
+          {eventDays(tournament)}
+        </span>
       </span>
       {won ? (
         <span className="tn-season-champion">

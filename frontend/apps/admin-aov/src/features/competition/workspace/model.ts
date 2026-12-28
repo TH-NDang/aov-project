@@ -7,6 +7,7 @@ import {
   type ResolvedMatch,
   type RosterMembershipContent,
   type TeamContent,
+  type TournamentStatus,
   matchName,
   matchTitleText,
   slotLabel,
@@ -351,6 +352,8 @@ export function workspaceChecks(input: {
   rosters: RosterMembershipContent[]
   organizerName?: string
   organizerPublished?: boolean
+  /** The status an editor gave it: one still ahead may be published before its teams and its format are known. */
+  status?: TournamentStatus
   /** Whether the tournament is over, and how far its final places are, as the final step reads them. */
   over: boolean
   final: { detail: string; state: CheckState }
@@ -363,6 +366,7 @@ export function workspaceChecks(input: {
     return !!row?.teamAId && !!row.teamBId
   }
   const state = (ok: boolean): CheckState => (ok ? "ok" : "todo")
+  const ahead = input.status === "ANNOUNCED" || input.status === "UPCOMING"
   const withRoster = plan.entrants.filter((entry) => rosters.some((row) => row.teamId === entry.teamId)).length
   const timed = plan.matches.filter((match) => !!match.scheduledAt).length
   // A match counts as due once its start has passed. One without a time is due once it was opened, and after the
@@ -390,7 +394,7 @@ export function workspaceChecks(input: {
       detail: "Giải cần ít nhất 2 đội",
       state: state(plan.entrants.length >= 2),
       step: "teams",
-      required: true,
+      required: !ahead,
     },
     {
       id: "stages",
@@ -401,7 +405,7 @@ export function workspaceChecks(input: {
         : "Cần ít nhất một giai đoạn để xếp hạng và nối các trận",
       state: state(plan.stages.length > 0),
       step: "format",
-      required: true,
+      required: !ahead,
     },
   ]
   if (plan.organizerPageId)

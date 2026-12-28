@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { music } from "../../../components/music-session"
+import { PictureViewer } from "../../../components/picture-viewer"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { watch } from "../../../components/watch-session"
 import { imageGrid, playerSource, videoEmbed, videoPoster, type VideoEmbed } from "../../../lib/post-media-model"
-import { PostViewer } from "./post-viewer"
 import "./post-media.css"
 
 /** How much of a video must be on screen before it starts by itself. */
@@ -189,7 +189,7 @@ export function PostImages({
           </button>
         )
       })}
-      {viewing != null && <PostViewer urls={urls} alt={alt} at={viewing} onClose={() => setViewing(null)} />}
+      {viewing != null && <PictureViewer urls={urls} alt={alt} at={viewing} onClose={() => setViewing(null)} />}
     </div>
   )
 }

@@ -130,13 +130,7 @@ export function StreamSearchStart({
                   return (
                     <Tip key={entry.id} label={tournament.name} cut>
                       <Link className="hub-start-tile" {...option(tiles[at]!)}>
-                        <CompetitionLogo
-                          name={tournament.name}
-                          url={tournament.logoUrl}
-                          darkUrl={tournament.logoDarkUrl}
-                          circuit={entry.content.circuit}
-                          size="card"
-                        />
+                        <CompetitionLogo content={entry.content} size="card" />
                         <strong>{tiles[at]!.label}</strong>
                         <StatusBadge status={competitionStatus(entry.content)} size="small" />
                       </Link>

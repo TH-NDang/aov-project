@@ -58,21 +58,9 @@
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
-/* On a computer the name runs as text, and what chooses another season ends its last line. */
 @media (min-width: 900px) {
   .tn-head-circuit > :first-child:not(:last-child) {
     margin-right: 6px;
-  }
-  .tn-head-name {
-    display: block;
-    margin-bottom: 12px;
-    font-size: 32px;
-    line-height: 40px;
-    text-wrap: balance;
-  }
-  .tn-head-name > h1 {
-    display: inline;
-    margin: 0;
   }
 }
 .tn-head-whole {

@@ -3,7 +3,8 @@ import { Link, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
-import { dayRange } from "../../../components/community-ui"
+import { DivisionMark } from "../../../components/division-mark"
+import { eventDays } from "../../../components/community-ui"
 import { CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { StreamIcon } from "../../../components/stream-icon"
 import { TeamName } from "../../../components/team-name"
@@ -135,12 +136,7 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
   return (
     <li className="tn-part-card">
       <div className="tn-part-card-head">
-        <CompetitionLogo
-          name={tournament.name}
-          url={tournament.logoUrl}
-          darkUrl={tournament.logoDarkUrl}
-          circuit={part.content.circuit}
-        />
+        <CompetitionLogo content={part.content} />
         <div className="tn-part-card-title">
           <div className="tn-part-card-name">
             <h3>
@@ -152,10 +148,11 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
           </div>
           <MetaFacts
             facts={[
+              tournament.division && { key: "division", value: <DivisionMark division={tournament.division} /> },
               {
                 key: "days",
                 icon: <StreamIcon name="calendar" size={13} />,
-                value: dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled")),
+                value: eventDays(tournament),
               },
               plan.entrants.length > 0 && {
                 key: "teams",
