@@ -606,7 +606,8 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   mục một thẻ lớn có hình theo phần, kèm chỉ số và hiệu ứng khi mục mới hoặc chưa có số liệu thay đổi. Ghi chú của mỗi món được đọc thành dòng
   (`src/lib/item-change-lines.ts`): "Nhãn: a → b" thành chip giá trị cũ gạch và giá trị mới theo màu tác dụng (Giá và
   Hồi chiêu ngược chiều), "Thêm/Bỏ N Nhãn" thành chip "+N"/"−N", nội tại thêm/bỏ/đổi ghi tên, "Công thức" xuống cuối
-  thẻ; câu khác giữ nguyên. Phần có từ tám mục có hàng chip lọc: Tất cả, từng loại thay đổi, rồi từng nhóm. Ảnh lấy từ danh mục
+  thẻ; câu khác giữ nguyên. Máy đọc nhận cách viết của cả năm ngôn ngữ, kể cả câu giá "售價從A變為B", "ราคาเปลี่ยนจาก A เป็น B",
+  "Harga berubah dari A menjadi B"; câu viết khác các mẫu đó hiện thành chữ thường. Phần có từ tám mục có hàng chip lọc: Tất cả, từng loại thay đổi, rồi từng nhóm. Ảnh lấy từ danh mục
   kho đúng phiên bản của bản cập nhật (`warehouseCatalogQuery` không lưu vào trình duyệt); mục chưa có ảnh hiện "?".
 - Tướng hoặc dạng tướng mới ra mắt hiện luôn bộ kỹ năng trong thẻ của mình (`NewHero`, `new-hero.tsx`; chủ dự án,
   26/12/2026): biệt danh cạnh tên, vai trò, vị trí, bốn điểm đánh giá, lối chơi, rồi từng chiêu đi xuống theo một đường

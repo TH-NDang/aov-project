@@ -213,6 +213,9 @@ const FORM_NAMES: Record<string, string> = {
   "Giai đoạn 2": "Stage 2",
   "Dạng người": "Human form",
   "Dạng hồ ly": "Fox form",
+  // The two forms of Oswin.
+  Người: "Human form",
+  "Báo tuyết": "Snow leopard form",
   "Sóc nhỏ": "Little squirrel",
   "Cầm Đại liên": "Machine gun",
   "Cầm Đại bác": "Cannon",

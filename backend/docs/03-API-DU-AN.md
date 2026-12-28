@@ -548,6 +548,10 @@ dòng SKILL và có `derivedSkillText: {applied, unapplied, mechanics}` (số d�
 dòng cơ chế). Đọc ở mốc sau bản quan sát mà các change set trong khoảng có dòng kỹ năng hoặc cơ chế: nội dung giữ như
 quan sát và có `skillTextBehind: {patchVariantId, patchCode}` của patch gần nhất như vậy. `/manifest` không suy ngược.
 
+Ở mốc lịch sử, `/heroes` và `/heroes/{id}` mượn bản dịch của revision mới nhất cho ngôn ngữ mà revision đang đọc chưa có
+(ADR-094, bổ sung 2026-12-27): hồ sơ hoặc kỹ năng có chữ tiếng Việt y hệt thì mượn trọn; chỉ còn tên giống thì mượn tên, phần
+còn lại giữ ngôn ngữ cũ và `actualLocale` nói đúng ngôn ngữ đó.
+
 Không chọn mùa/patch giữ cách xem hiện tại, bao gồm dữ liệu nền chưa xác định patch. Khi chọn mốc lịch sử,
 backend mặc định loại các quan sát có patch `null` để không trình bày chúng như sự kiện lịch sử đã được xác minh.
 `includeUnscoped=true` là lựa chọn rõ ràng để xem thêm các quan sát đó; frontend phải ghi rõ chưa xác định patch,
@@ -929,6 +933,10 @@ Normalized summary response:
 ```
 
 Detail change schema không bị ép giống nhau giữa Hero và Item.
+
+Tên và ảnh của một mục kho (`ITEM`, `ARCANA`, `ENCHANTMENT`, `SPELL`) lấy từ bản sửa hoặc bản dịch mới nhất của snapshot mà
+thay đổi trỏ tới, tức revision cùng mục, cùng patch và ra sau. Mục bị gỡ trỏ tới snapshot của một patch cũ nên cũng đọc bản
+dịch của patch cũ đó (27/12/2026).
 
 ---
 

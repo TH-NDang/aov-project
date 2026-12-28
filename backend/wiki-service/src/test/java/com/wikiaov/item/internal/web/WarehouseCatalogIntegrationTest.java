@@ -24,8 +24,10 @@ import com.wikiaov.media.MediaUsageScope;
 import com.wikiaov.patch.GameplayContext;
 import com.wikiaov.patch.GameplayContexts;
 import com.wikiaov.patch.PatchVariantReference;
+import com.wikiaov.platform.CatalogChangeProvider;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -74,6 +76,8 @@ class WarehouseCatalogIntegrationTest {
     List<MediaUsageProvider> usageProviders;
     @Autowired
     ItemShopQueries shop;
+    @Autowired
+    List<CatalogChangeProvider> changeProviders;
     @MockitoBean
     MediaAssets media;
     @MockitoBean
@@ -619,16 +623,10 @@ class WarehouseCatalogIntegrationTest {
 
     @Test
     void theRecordedChangeOfATestBuildIsReplacedUntilAMarketGetsTheBuild() throws Exception {
-        warehouse.category();
-        send(put(ROOT + "/enchantment-branches/forest"), Map.of("expectedVersion", 0, "displayOrder", 0,
-                "translations", List.of(text("vi-VN", "Forest", "Source"))), 200);
+        var contents = contentOfEveryCatalog();
         UUID build = warehouse.laterVariant();
         when(contexts.isTestBuildNotOut(build)).thenReturn(true);
         jdbc.sql("UPDATE patch.patch_variant SET test_opened_on='2026-12-03' WHERE id=?").param(build).update();
-        var enchantment = Map.<String, Object>of("branchCode", "forest", "tier", 1, "position", 0, "iconAssetId",
-                icon(MediaSemanticType.ENCHANTMENT_ICON), "translations", List.of(text("vi-VN", "Phù hiệu", "Mô tả")));
-        var contents = Map.of("items", itemContent(null), "arcana", arcanaContent(), "spells",
-                availableSpellContent(), "enchantments", enchantment);
         var tables = Map.of("items", "item.item", "arcana", "arcana.arcana", "spells", "spell.spell", "enchantments",
                 "enchantment.enchantment");
         for (var path : contents.keySet()) {
@@ -663,6 +661,50 @@ class WarehouseCatalogIntegrationTest {
                     .param(UUID.fromString((String) recorded.get("id"))).update()).hasMessageContaining("immutable");
             jdbc.sql("DELETE FROM patch.patch_release WHERE id=?").param(release).update();
         }
+    }
+
+    @Test
+    void aRemovalNamesItsEntryInTheLanguagesPublishedAfterTheSnapshotItPointsAt() throws Exception {
+        var contents = contentOfEveryCatalog();
+        UUID removal = warehouse.laterVariant();
+        for (var path : contents.keySet()) {
+            var entry = create(path, "gone-" + path, contents.get(path));
+            warehouse.publish(path, entry);
+            send(post(ROOT + "/" + path + "/" + entry.get("id") + "/changes"), Map.of("patchVariantId", removal,
+                    "toRevisionId", map(entry.get("revision")).get("id"), "kinds", List.of("REMOVED"), "translations",
+                    List.of(Map.of("locale", "vi-VN", "text", "Bị gỡ")), "sourceUrl", "https://example.com/removal"),
+                    201);
+            assertThat(nameInPatch(entry, removal, "zh-TW")).isEqualTo(nameInPatch(entry, removal, "vi-VN"));
+
+            var words = send(post(ROOT + "/" + path + "/" + entry.get("id") + "/drafts"), Map.of("rulesetId", RULESET,
+                    "sourceRevisionId", map(entry.get("revision")).get("id"), "cause", "TRANSLATION_UPDATE"), 201);
+            var content = new HashMap<>(contents.get(path));
+            var translations = new ArrayList<Object>((List<?>) content.get("translations"));
+            translations.add(text("zh-TW", "已移除", "說明"));
+            content.put("translations", translations);
+            send(put(draftPath(path, words)), Map.of("expectedVersion", 1, "content", content), 200);
+            send(post(draftPath(path, words) + "/publish"), Map.of("expectedVersion", 2), 200);
+
+            assertThat(nameInPatch(entry, removal, "zh-TW")).isEqualTo("已移除");
+        }
+    }
+
+    /** What the changes of a patch call an entry in a language. */
+    private String nameInPatch(Map<String, Object> entry, UUID patchVariant, String locale) {
+        return changeProviders.stream().flatMap(provider -> provider.changes(RULESET, patchVariant, locale).stream())
+                .filter(change -> change.ownerId().toString().equals(entry.get("id"))).findFirst().orElseThrow()
+                .name();
+    }
+
+    /** One complete content for each catalog, by its path, with the category and branch they name. */
+    private Map<String, Map<String, Object>> contentOfEveryCatalog() throws Exception {
+        warehouse.category();
+        send(put(ROOT + "/enchantment-branches/forest"), Map.of("expectedVersion", 0, "displayOrder", 0,
+                "translations", List.of(text("vi-VN", "Forest", "Source"))), 200);
+        var enchantment = Map.<String, Object>of("branchCode", "forest", "tier", 1, "position", 0, "iconAssetId",
+                icon(MediaSemanticType.ENCHANTMENT_ICON), "translations", List.of(text("vi-VN", "Phù hiệu", "Mô tả")));
+        return Map.of("items", itemContent(null), "arcana", arcanaContent(), "spells", availableSpellContent(),
+                "enchantments", enchantment);
     }
 
     /** A published snapshot of the entry as the build has it, made from the snapshot {@code source} holds. */

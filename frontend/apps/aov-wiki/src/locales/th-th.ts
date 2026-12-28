@@ -723,6 +723,7 @@ export const phrases: Phrases = {
   "Stage 1": "ช่วงที่ 1",
   "Stage 2": "ช่วงที่ 2",
   "Human form": "ร่างมนุษย์",
+  "Snow leopard form": "ร่างเสือดาวหิมะ",
   "Fox form": "ร่างจิ้งจอก",
   "Little squirrel": "กระรอกน้อย",
   "Machine gun": "ปืนกล",

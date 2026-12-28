@@ -18,10 +18,16 @@ public interface ArcanaRevisionRepository extends JpaRepository<ArcanaRevision, 
 
     List<ArcanaRevision> findByRulesetIdAndState(UUID rulesetId, RevisionState state);
 
+    /**
+     * The published revisions a patch's changes are read from: those of the patch, the snapshots its records point at,
+     * and the later corrections and translations of those snapshots.
+     */
     @Query("""
             select r from ArcanaRevision r where r.rulesetId = :rulesetId and r.state = com.wikiaov.platform.RevisionState.PUBLISHED
             and (r.effectiveFromPatchVariantId = :variantId or exists (
-                select f.id from ArcanaPatchChange f where f.patchVariantId = :variantId and f.toRevisionId = r.id))
+                select f.id from ArcanaPatchChange f, ArcanaRevision t where f.patchVariantId = :variantId
+                and t.id = f.toRevisionId and t.ownerId = r.ownerId and (r.id = t.id or (r.revisionNo > t.revisionNo
+                    and r.effectiveFromPatchVariantId = t.effectiveFromPatchVariantId))))
             """)
     List<ArcanaRevision> publishedForChanges(UUID rulesetId, UUID variantId);
 

@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.ToLongFunction;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 /**
@@ -93,8 +94,12 @@ public class HeroReadMoments {
                     .filter(revision -> allowUnscoped || variantOf.apply(revision) != null)
                     .filter(revision -> ordinal.applyAsLong(revision) <= target)
                     .max(Comparator.comparingLong(ordinal).thenComparingLong(publicationOf));
+            var newest = historical
+                    ? revisions.stream().filter(revision -> ordinal.applyAsLong(revision) <= newestOrdinal)
+                            .max(Comparator.comparingLong(ordinal).thenComparingLong(publicationOf)).orElse(null)
+                    : null;
             if (observed.isPresent()) {
-                return observed.map(revision -> new Choice<>(revision, null));
+                return observed.map(revision -> new Choice<>(revision, null, newest));
             }
             if (!historical || introducedAt.getOrDefault(heroId, 0L) > target) {
                 return Optional.empty();
@@ -105,14 +110,21 @@ public class HeroReadMoments {
                             && ordinal.applyAsLong(revision) <= newestOrdinal)
                     .min(Comparator.comparingLong(ordinal)
                             .thenComparing(Comparator.comparingLong(publicationOf).reversed()))
-                    .map(revision -> new Choice<>(revision, variantOf.apply(revision)));
+                    .map(revision -> new Choice<>(revision, variantOf.apply(revision), newest));
         }
     }
 
-    /** The chosen revision, and the later patch it was observed at when it does not belong to the selected one. */
+    /**
+     * The chosen revision.
+     *
+     * @param laterVariantId the later patch it was observed at, when it does not belong to the selected one
+     * @param newest         at a historical patch, the hero's newest revision the market has reached; it holds every
+     *                       language the hero was translated into
+     */
     public record Choice<T>(
             T revision,
-            UUID laterVariantId
+            @Nullable UUID laterVariantId,
+            @Nullable T newest
     ) {
     }
 }
