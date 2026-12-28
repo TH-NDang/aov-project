@@ -144,9 +144,10 @@ dùng chung `ProfilesPage` trong `src/features/community/profiles/`: danh sách 
 [04-QUAN-LY-THI-DAU-VA-PAGE.md](../../../backend/docs/04-QUAN-LY-THI-DAU-VA-PAGE.md), mục "Trang danh sách giải".
 
 - **Đầu trang là giải đang diễn ra** (`active-events.tsx`): "Ghi ván tiếp theo" mở thẳng ván đầu tiên còn thiếu. Dưới đó là
-  giải có trạng thái sai lịch, đổi bằng một lần bấm và có Hoàn tác, rồi giải sắp diễn ra.
-- **Một bảng cho mọi mùa giải** (`season-matrix.tsx`): hàng là hệ thống giải, cột là năm, ô là phần trăm đã ghi. Trỏ vào một
-  mùa thì hiện các phần còn thiếu, bấm thì mở giải; điện thoại chạm để xem rồi "Mở giải".
+  giải có trạng thái sai lịch, đổi bằng một lần bấm và có Hoàn tác, rồi giải sắp tới, mỗi tháng một cột
+  (`coming-events.tsx`).
+- **Một bảng cho mọi mùa giải** (`season-matrix.tsx`): hàng là hệ thống giải xếp theo khu vực, cột là năm, ô là phần trăm đã
+  ghi, hoặc lúc bắt đầu nếu giải chưa diễn ra. Trỏ vào một mùa thì hiện các phần còn thiếu, bấm thì mở giải; điện thoại chạm để xem rồi "Mở giải".
 - Trang đọc mọi giải chính một lần (`use-tournament-hub.ts`), nên ô tìm và ô "Đang xem" lọc ngay trên máy
   (`model/tournament-search.ts`, `model/tournament-work.ts`). Có tìm hoặc chọn một loại việc thì bảng đổi thành danh sách
   chọn được nhiều giải (`tournament-results.tsx`).
@@ -156,6 +157,8 @@ dùng chung `ProfilesPage` trong `src/features/community/profiles/`: danh sách 
 - **Dòng "Việc đang chờ"** trên mọi tab (`workspace/waiting-strip.tsx`) và mục "Cần làm" trong tấm Xuất bản đọc chung
   `useWaitingWork`: mỗi việc có một câu và một nút làm ngay hoặc đưa tới đúng chỗ. Thêm một loại việc thì khai báo ở
   `workspaceChecks` hoặc `data-checks.ts`.
+- **Giải chưa diễn ra** có thêm dòng chuẩn bị (`workspace/prepare-strip.tsx`): ngày thi đấu, đội, thể thức, lịch đấu, và nút
+  chép từ mùa trước của cùng hệ thống giải. Bốn thứ đó chưa phải việc đang chờ cho tới khi giải bắt đầu.
 - **Lịch đấu và danh sách đội** có một hàng nút (`schedule/schedule-toolbar.tsx`, `ListBar`): giai đoạn, lọc, rồi các bảng
   nhập. Khung dưới 78rem thì nút còn biểu tượng.
 - **Nhập tỷ số không cần tạo trận trước**: cặp đủ hai đội có sẵn trong bảng nhập, lúc lưu mới tạo trận

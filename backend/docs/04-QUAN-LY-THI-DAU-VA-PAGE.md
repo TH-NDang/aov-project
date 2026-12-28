@@ -61,6 +61,11 @@ một câu ngắn và một nút làm ngay hoặc đưa tới đúng chỗ làm;
 còn thiếu đứng đầu, giải chưa công bố thì mục bắt buộc đứng đầu; rồi các ván đủ dữ liệu chờ xuất bản, lỗi dữ liệu và mục
 nên bổ sung. Hết việc thì dòng này không hiện.
 
+Giải đã công bố hoặc sắp diễn ra (từ 28/12/2026) có dòng chuẩn bị ở cùng chỗ: ngày thi đấu, đội, thể thức, lịch đấu, mỗi
+mục cho biết đã có gì và bấm vào thì mở chỗ nhập. Trước khi giải bắt đầu, thiếu đội, thể thức hay lịch không tính là việc
+đang chờ. Khi giải chưa có cả đội lẫn thể thức, dòng này có nút chép từ mùa gần nhất đã đấu của cùng hệ thống giải; tấm
+"Chép thiết lập" mở ra với mùa đó đã chọn sẵn. Đủ cả bốn mục thì dòng chuẩn bị không hiện.
+
 Bấm một mục nào cũng mở một tấm bên phải (điện thoại: gần hết màn hình), trang phía sau đứng yên. Một trận bấm ở sơ đồ
 nhánh, ở vòng hay ở danh sách đều mở cùng một tấm: hai đội và tỷ số, kết quả, các ván, video, người xuất sắc, lịch; mỗi
 phần có nút sửa riêng. Trang không nhắc lại tên, ngày và số đội đã có ở đầu trang; bảng thống kê tướng chỉ còn ở Stream.
@@ -1290,10 +1295,16 @@ Chủ dự án yêu cầu ngày 11/12/2026: sửa trang danh sách giải của 
 
 - **Đang làm** đứng đầu: giải đang diễn ra với số trận đã có kết quả, nút "Ghi ván tiếp theo" (ván đầu tiên còn thiếu, như
   "Ghi tiếp" của tab Ghi ván) và nút Lịch; rồi giải có trạng thái sai lịch, sửa bằng một lần bấm và có Hoàn tác; rồi giải
-  sắp diễn ra.
+  sắp tới.
+- **Giải sắp tới** (28/12/2026) xếp theo tháng bắt đầu, mỗi tháng có giải là một cột, tháng gần nhất đứng đầu và ghi còn bao
+  lâu. Mỗi giải một dòng: biểu tượng, tên hệ thống giải (tên dài thì dùng tên viết tắt), cờ khu vực, và ngày bắt đầu khi đã
+  có ngày. Trong một tháng, hạng cao đứng trước. Phần chưa diễn ra của một giải có dòng riêng ngay dưới giải chính. Điện
+  thoại xếp các tháng cạnh nhau để vuốt ngang.
 - **Mọi mùa giải** trong một bảng: mỗi hệ thống giải một hàng, mỗi năm một cột, trong ô là các mùa của năm đó. Mỗi mùa ghi
   tên ngắn ("Đông", "Hè", "Mùa 4"; tên tiếng Anh Winter, Summer, Spring đọc là Đông, Hè, Xuân) và phần trăm đã ghi: đủ từ
-  85%, dở từ 60%, dưới đó còn nhiều. Giải không thuộc hệ thống nào có hàng riêng.
+  85%, dở từ 60%, dưới đó còn nhiều. Giải không thuộc hệ thống nào có hàng riêng. Từ
+  28/12/2026 các hàng xếp theo khu vực, giải quốc tế đứng đầu; các mùa trong một năm luôn xếp mới nhất trước; mùa chưa diễn
+  ra ghi lúc bắt đầu ("T2", hoặc "20/2" khi đã có ngày) thay cho phần trăm.
 - Trỏ vào một mùa thì hiện trạng thái, nhà vô địch, phần trăm từng phần (bấm vào là mở các ván thiếu phần đó), ván chờ
   xuất bản lại và menu của giải. Bấm thì mở giải. Điện thoại không trỏ được nên chạm mở phần đó trong tấm trượt, trong có
   "Mở giải".
