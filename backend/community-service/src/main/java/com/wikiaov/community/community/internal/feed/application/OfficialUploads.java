@@ -1,6 +1,7 @@
 package com.wikiaov.community.community.internal.feed.application;
 
 import com.wikiaov.community.community.internal.channels.application.YouTubeBudget;
+import com.wikiaov.community.community.internal.channels.application.port.KeptAnswers;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.Unavailable;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.Upload;
@@ -50,15 +51,15 @@ class OfficialUploads {
     private final KeptReading<Kept> kept;
 
     OfficialUploads(ChannelBook book, VideoChannelRepository library, YouTubeSource source, YouTubeBudget budget,
-            HeroNames heroNames, Executor behind, Clock clock) {
+            HeroNames heroNames, KeptAnswers stored, Executor behind, Clock clock) {
         this.book = book;
         this.library = library;
         this.source = source;
         this.budget = budget;
         this.heroNames = heroNames;
         this.clock = clock;
-        this.kept = new KeptReading<>("The official channels", new Kept(List.of(), List.of()), KEPT, this::read, behind,
-                clock);
+        this.kept = new KeptReading<>(new KeptReading.Subject<>("feed/official-uploads", Kept.class,
+                new Kept(List.of(), List.of()), KEPT), this::read, stored, behind, clock);
     }
 
     /** The official channels that still publish, the most subscribed first. */
@@ -150,9 +151,13 @@ class OfficialUploads {
     ) {
     }
 
-    private record Kept(
+    record Kept(
             List<OfficialChannel> channels,
             List<FeedVideo> videos
     ) {
+        Kept {
+            channels = List.copyOf(channels);
+            videos = List.copyOf(videos);
+        }
     }
 }

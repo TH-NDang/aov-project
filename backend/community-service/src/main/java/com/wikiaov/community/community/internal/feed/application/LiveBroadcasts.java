@@ -3,6 +3,7 @@ package com.wikiaov.community.community.internal.feed.application;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Broadcast;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Video;
 import com.wikiaov.community.community.internal.channels.application.YouTubeBudget;
+import com.wikiaov.community.community.internal.channels.application.port.KeptAnswers;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.Unavailable;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.VideoFacts;
@@ -51,17 +52,18 @@ class LiveBroadcasts {
     private final Clock clock;
     private final KeptReading<LiveNow> kept;
 
-    LiveBroadcasts(ChannelBook book, YouTubeSource source, YouTubeBudget budget, HeroNames heroNames, Executor behind,
-            Clock clock) {
+    LiveBroadcasts(ChannelBook book, YouTubeSource source, YouTubeBudget budget, HeroNames heroNames,
+            KeptAnswers stored, Executor behind, Clock clock) {
         this.book = book;
         this.source = source;
         this.budget = budget;
         this.heroNames = heroNames;
         this.clock = clock;
-        this.kept = new KeptReading<>("The live broadcasts", NOT_READ, KEPT, ignored -> read(), behind, clock);
+        this.kept = new KeptReading<>(new KeptReading.Subject<>("feed/live-broadcasts", LiveNow.class, NOT_READ, KEPT),
+                ignored -> read(), stored, behind, clock);
     }
 
-    /** What is kept now; {@code checkedAt} is absent until the first reading is done. */
+    /** What is kept now; {@code checkedAt} says how old it is, and is absent until a first reading is done. */
     LiveNow now() {
         return kept.get();
     }

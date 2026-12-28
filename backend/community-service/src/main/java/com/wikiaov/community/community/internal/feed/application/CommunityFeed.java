@@ -153,7 +153,7 @@ public class CommunityFeed {
         return slice(found, page, size);
     }
 
-    /** The official channels that still publish, the most subscribed first; the library's alone right after a start. */
+    /** The official channels that still publish, the most subscribed first; the library's alone until they were read once. */
     @Transactional(readOnly = true)
     public OfficialChannels officialChannels() {
         var kept = regional.channels();
@@ -181,6 +181,16 @@ public class CommunityFeed {
 
         return new LiveNow(live, read.upcoming().stream().filter(video -> !known.contains(video.id())).toList(),
                 read.ended(), read.checkedAt());
+    }
+
+    /**
+     * Has what grew old read again, so that the first reader after a quiet while finds the feed as the channels have
+     * it. Nothing waits: the readings go on behind.
+     */
+    public void refresh() {
+        broadcasts.now();
+        creators.videos();
+        regional.channels();
     }
 
     /** What to watch after a long video. */

@@ -2,6 +2,7 @@ package com.wikiaov.community.community.internal.feed.application;
 
 import com.wikiaov.community.community.internal.channels.application.PageChannels;
 import com.wikiaov.community.community.internal.channels.application.YouTubeBudget;
+import com.wikiaov.community.community.internal.channels.application.port.KeptAnswers;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource;
 import com.wikiaov.community.community.internal.library.application.VideoLibrary;
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
@@ -25,21 +26,23 @@ class FeedConfiguration {
     }
 
     @Bean
-    CreatorUploads creatorUploads(ChannelBook book, HeroNames heroNames) {
-        return new CreatorUploads(book, heroNames, Executors.newVirtualThreadPerTaskExecutor(), Clock.systemUTC());
+    CreatorUploads creatorUploads(ChannelBook book, HeroNames heroNames, KeptAnswers stored) {
+        return new CreatorUploads(book, heroNames, stored, Executors.newVirtualThreadPerTaskExecutor(),
+                Clock.systemUTC());
     }
 
     @Bean
     OfficialUploads officialUploads(ChannelBook book, VideoChannelRepository library, YouTubeSource source,
-            YouTubeBudget budget, HeroNames heroNames) {
-        return new OfficialUploads(book, library, source, budget, heroNames,
+            YouTubeBudget budget, HeroNames heroNames, KeptAnswers stored) {
+        return new OfficialUploads(book, library, source, budget, heroNames, stored,
                 Executors.newVirtualThreadPerTaskExecutor(), Clock.systemUTC());
     }
 
     @Bean
-    LiveBroadcasts liveBroadcasts(ChannelBook book, YouTubeSource source, YouTubeBudget budget, HeroNames heroNames) {
-        return new LiveBroadcasts(book, source, budget, heroNames, Executors.newVirtualThreadPerTaskExecutor(),
-                Clock.systemUTC());
+    LiveBroadcasts liveBroadcasts(ChannelBook book, YouTubeSource source, YouTubeBudget budget, HeroNames heroNames,
+            KeptAnswers stored) {
+        return new LiveBroadcasts(book, source, budget, heroNames, stored,
+                Executors.newVirtualThreadPerTaskExecutor(), Clock.systemUTC());
     }
 
     @Bean

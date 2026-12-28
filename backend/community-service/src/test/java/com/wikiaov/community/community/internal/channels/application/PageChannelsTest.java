@@ -2,11 +2,13 @@ package com.wikiaov.community.community.internal.channels.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.awaitility.Awaitility.await;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Broadcast;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.PageChannel;
+import com.wikiaov.community.community.internal.channels.application.port.RememberedAnswers;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource;
 import com.wikiaov.community.community.internal.channels.domain.ChannelAddress;
 import com.wikiaov.community.community.internal.domain.PageContent;
@@ -36,6 +38,7 @@ class PageChannelsTest {
     static final Instant NOW = Instant.parse("2026-11-26T10:00:00Z");
     final PageAccess access = mock(PageAccess.class);
     final FakeYouTube youtube = new FakeYouTube();
+    final RememberedAnswers stored = new RememberedAnswers();
 
     PageChannels channels(boolean dataApi, int units) {
         return channels(dataApi, units, Duration.ofMinutes(30));
@@ -45,7 +48,7 @@ class PageChannelsTest {
         youtube.dataApi = dataApi;
         var settings = new YouTubeSettings(dataApi ? "key" : null, "https://api", "https://feed", units,
                 Duration.ofHours(24), videosKept);
-        return new PageChannels(access, youtube, new YouTubeBudget(units, Clock.systemUTC()), settings);
+        return new PageChannels(access, youtube, new YouTubeBudget(units, Clock.systemUTC()), settings, stored);
     }
 
     @Test
@@ -79,6 +82,41 @@ class PageChannelsTest {
         var again = service.channel(PAGE, BY_ID);
 
         assertThat(again.videos()).extracting(ChannelViews.Video::id).containsExactly("AAAAAAAAAAA", "BBBBBBBBBBB");
+    }
+
+    @Test
+    void aNewStartAnswersWithTheChannelReadBeforeItAndDoesNotAskYouTube() {
+        page(BY_HANDLE);
+        youtube.facts = facts();
+        var before = channels(true, 100).channel(PAGE, BY_HANDLE);
+        youtube.calls.clear();
+        youtube.feedFails = true;
+
+        assertThat(channels(true, 100).channel(PAGE, BY_HANDLE)).isEqualTo(before);
+        assertThat(youtube.calls).isEmpty();
+    }
+
+    @Test
+    void aStoredListGrownOldIsAnsweredAndReadAgainBehind() {
+        page(BY_ID);
+        channels(false, 0).channel(PAGE, BY_ID);
+        stored.age(Duration.ofHours(1));
+        youtube.calls.clear();
+
+        assertThat(channels(false, 0).channel(PAGE, BY_ID).videos()).hasSize(2);
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> assertThat(youtube.calls).containsExactly("feed"));
+    }
+
+    @Test
+    void aStoredListOlderThanADayIsNotShown() {
+        page(BY_ID);
+        channels(false, 0).channel(PAGE, BY_ID);
+        stored.age(PageChannels.STALE_VIDEOS.plusMinutes(1));
+        youtube.feedFails = true;
+
+        var failure = catchThrowableOfType(ApiException.class, () -> channels(false, 0).channel(PAGE, BY_ID));
+
+        assertThat(failure.getErrorCode()).isEqualTo(ChannelErrorCode.CHANNEL_UNAVAILABLE);
     }
 
     @Test
