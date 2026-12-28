@@ -1,0 +1,198 @@
+/* Items against a hero (item-answers.tsx): those with a count in lines, then one line for each thing to answer. */
+.wiki-matchups-counted {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 40px;
+}
+.wiki-matchups-counted button {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 10px;
+  text-align: left;
+  touch-action: manipulation;
+}
+.wiki-matchups-counted button > span:not(.wiki-matchup-item) {
+  display: grid;
+  min-width: 0;
+}
+.wiki-matchups-counted button > span:last-child {
+  flex: none;
+  justify-items: end;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-matchups-counted b {
+  overflow: hidden;
+  font: var(--wiki-type-category);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-matchups-counted small {
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+.wiki-matchups-ideas-head {
+  display: flex;
+  min-height: 40px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.wiki-matchups-ideas-head[data-after] {
+  border-top: 1px solid var(--aov-line-strong);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.wiki-matchups-ideas-head > h3 {
+  margin: 0;
+}
+.wiki-matchups-player {
+  --wiki-matchup-face: 26px;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+.wiki-matchups-player > button {
+  display: inline-flex;
+  min-width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--aov-radius-control);
+  color: var(--aov-text-soft);
+}
+.wiki-matchups-player > button:first-child {
+  border: 1px solid var(--aov-line-strong);
+  padding: 0 8px 0 12px;
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+}
+.wiki-matchups-player > button:first-child:has(> .wiki-matchup-face) {
+  padding-left: 5px;
+}
+.wiki-matchups-player > button:hover {
+  border-color: var(--wiki-edge);
+  color: var(--aov-text);
+}
+.wiki-matchups-player > button:focus-visible,
+.wiki-matchups-counted button:focus-visible,
+.wiki-matchups-idea button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}
+.wiki-matchups-idea {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 0 24px;
+  padding-block: 14px 8px;
+}
+.wiki-matchups-idea + .wiki-matchups-idea {
+  border-top: 1px dashed var(--aov-line-strong);
+}
+.wiki-matchups-idea > h4 {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  margin: 0;
+  font: var(--wiki-type-category);
+}
+.wiki-matchups-idea > h4 > small {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+/* Names of one or two lines keep the notes of a row on one line. */
+.wiki-matchups-idea > ul {
+  /* Holds the role names only a screen reader hears, else they widen the page past a pulled row. */
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 92px);
+  gap: 6px 8px;
+}
+.wiki-matchups-idea li,
+.wiki-matchups-idea button {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  gap: 6px;
+}
+.wiki-matchups-idea li {
+  padding-bottom: 6px;
+}
+.wiki-matchups-idea button {
+  width: 100%;
+  justify-items: center;
+  border-radius: 10px;
+  text-align: center;
+  touch-action: manipulation;
+}
+.wiki-matchups-idea b {
+  align-self: start;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  text-wrap: balance;
+}
+.wiki-matchups-idea-note {
+  --wiki-hero-glyph-size: 17px;
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 6px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-matchups-idea-note > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .wiki-matchups-counted button:hover b:first-child,
+  .wiki-matchups-idea button:hover b {
+    color: var(--aov-text);
+  }
+}
+@container (max-width: 620px) {
+  .wiki-matchups-counted {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-matchups-player > button {
+    min-width: 44px;
+    height: 44px;
+  }
+  .wiki-matchups-idea {
+    display: block;
+  }
+  .wiki-matchups-idea > h4 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    margin-bottom: 10px;
+  }
+  /* One line of items, pulled sideways to the edges of the screen. */
+  .wiki-matchups-idea > ul {
+    grid-auto-columns: 92px;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-template-rows: auto auto auto;
+    gap: 6px 4px;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    padding-inline: var(--wiki-gutter);
+    scrollbar-width: none;
+  }
+  .wiki-matchups-idea > ul::-webkit-scrollbar {
+    display: none;
+  }
+}

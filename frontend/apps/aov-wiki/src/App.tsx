@@ -44,6 +44,7 @@ const pages = {
   mode: pageFile(() => import("./features/modes/mode-detail-page"), "ModeDetailPage"),
   videos: pageFile(() => import("./features/videos/videos-page"), "VideosPage"),
   ranked: pageFile(() => import("./features/ranked/ranked-page"), "RankedPage"),
+  matchups: pageFile(() => import("./features/matchups/matchups-page"), "MatchupsPage"),
   battlePass: pageFile(() => import("./features/battle-pass/battle-pass-page"), "BattlePassPage"),
   settings: pageFile(() => import("./features/settings/settings-page"), "SettingsPage"),
   officialLinks: pageFile(() => import("./features/official-links/official-links-page"), "OfficialLinksPage"),
@@ -57,6 +58,7 @@ const PAGES_AHEAD: readonly (readonly [string, PageFile])[] = [
   ["/skins", pages.skins],
   ["/videos", pages.videos],
   ["/ranked", pages.ranked],
+  ["/matchups/*", pages.matchups],
   ["/battle-pass/*", pages.battlePass],
   [`${buildPath()}/*`, pages.build],
   ["/warehouse/*", pages.warehouse],
@@ -192,6 +194,14 @@ export default function App() {
                 element={
                   <Suspense fallback={null}>
                     <OnDemandPage file={pages.ranked} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/matchups/:heroCode?"
+                element={
+                  <Suspense fallback={null}>
+                    <OnDemandPage file={pages.matchups} />
                   </Suspense>
                 }
               />

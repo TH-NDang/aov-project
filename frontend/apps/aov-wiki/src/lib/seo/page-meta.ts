@@ -2,6 +2,7 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../hero-classifications.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { BUILD_TAB, buildPath } from "../build-address.ts"
+import { matchupsPath } from "../matchup-address.ts"
 import { PRODUCT_ABOUT } from "@aov/ui/lib/product-names"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import {
@@ -174,6 +175,7 @@ export type SectionKey =
   | "map"
   | "videos"
   | "ranked"
+  | "matchups"
   | "battlePass"
   | "settings"
   | "officialLinks"
@@ -337,6 +339,14 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
       "The strongest heroes right now: tier, win, pick and ban rates of every hero in Arena of Valor ranked, Elite and up, and how each patch moved them.",
     ],
   },
+  matchups: {
+    path: "/matchups",
+    name: ["Tương quan tướng", "Hero Matchups"],
+    description: [
+      "Tướng nào khắc chế tướng nào trong Liên Quân Mobile: tướng khắc chế, tướng bị khắc chế và đồ khắc chế của từng tướng, cùng thứ hạng T0 đến T4 theo giải đấu, đấu hạng và tuyển thủ.",
+      "Who counters whom in Arena of Valor: the counters, the victims and the counter items of every hero, with a T0 to T4 tier list from tournaments, ranked and pro players.",
+    ],
+  },
   battlePass: {
     path: "/battle-pass",
     name: ["Sổ sứ mệnh", "Battle Pass"],
@@ -493,6 +503,7 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "videos") return sectionMeta("videos", locale)
   if (root === "battle-pass" && !tab) return sectionMeta("battlePass", locale)
   if (root === "ranked") return sectionMeta("ranked", locale)
+  if (root === "matchups" && !tab) return sectionMeta("matchups", locale)
   if (root === "official-links") return sectionMeta("officialLinks", locale)
   if (root === "settings") {
     if (tab === SET_SEGMENT) return settingsSetMeta(locale)
@@ -617,6 +628,27 @@ export function buildMeta(hero: { code: string; name: string }, locale: string):
     image: defaultImage(locale),
     noindex: true,
     breadcrumbs: crumbs(locale, sectionCrumb("builds", locale), { name: hero.name, path }),
+  }
+}
+
+/** One hero between those that counter it and those it counters. Like the Build page it stays out of search for now. */
+export function matchupMeta(hero: { code: string; name: string }, locale: string): PageMeta {
+  const heading = pick(locale, `Khắc chế ${hero.name}`, `${hero.name} counters`)
+  const path = matchupsPath(hero.code)
+  return {
+    title: titled(pick(locale, `${heading} — Liên Quân Mobile`, `${heading} — Arena of Valor`)),
+    heading,
+    description: pick(
+      locale,
+      `Tướng nào khắc chế ${hero.name}, ${hero.name} khắc chế ai, và lên đồ gì khi gặp ${hero.name}.`,
+      `Who counters ${hero.name}, whom ${hero.name} counters, and what to build against ${hero.name}.`,
+    ),
+    path,
+    locale,
+    card: { ...sectionCard("matchups", locale), alt: heading },
+    image: defaultImage(locale),
+    noindex: true,
+    breadcrumbs: crumbs(locale, sectionCrumb("matchups", locale), { name: hero.name, path }),
   }
 }
 

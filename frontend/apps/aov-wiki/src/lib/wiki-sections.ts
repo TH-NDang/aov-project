@@ -18,6 +18,12 @@ export const wikiSections = [
     group: "characters",
   },
   {
+    key: "matchups",
+    icon: "matchups",
+    path: "/matchups",
+    group: "characters",
+  },
+  {
     key: "battlePass",
     icon: "battlePass",
     path: "/battle-pass",
@@ -105,6 +111,7 @@ export const SECTION_NAMES: Record<string, readonly [string, string]> = {
   heroes: ["Tướng", "Heroes"],
   skins: ["Trang phục", "Skins"],
   ranked: ["Meta tướng", "Hero Meta"],
+  matchups: ["Tương quan tướng", "Hero Matchups"],
   battlePass: ["Sổ sứ mệnh", "Battle Pass"],
   warehouse: ["Kho trang bị", "Armory"],
   items: ["Trang bị", "Equipment"],

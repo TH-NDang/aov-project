@@ -10,6 +10,7 @@ const SECTION_ICONS = {
   hero: "samurai-helmet",
   skin: "robe",
   ranked: "podium-winner",
+  matchups: "crossed-swords",
   battlePass: "book-cover",
   items: "battle-gear",
   enchantments: "winged-emblem",

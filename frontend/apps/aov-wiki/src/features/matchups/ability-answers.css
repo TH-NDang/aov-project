@@ -1,0 +1,46 @@
+/* The reasons that lie in the abilities (ability-answers.tsx), each with the heroes it holds for. */
+.wiki-matchups-causes > section {
+  padding-block: 12px;
+}
+.wiki-matchups-causes > section + section {
+  border-top: 1px dashed var(--aov-line-strong);
+}
+.wiki-matchups-causes h4 {
+  margin: 0;
+  font: var(--wiki-type-category);
+}
+.wiki-matchups-causes h4 > small {
+  display: block;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-matchups-causes h4 > small::first-letter {
+  text-transform: uppercase;
+}
+.wiki-matchups-causes ul {
+  --wiki-matchup-face: 48px;
+  --wiki-matchup-name: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 4px;
+  margin: 10px -12px 0;
+}
+.wiki-matchups-causes li {
+  width: 72px;
+}
+@media (max-width: 899.98px) {
+  .wiki-matchups-causes ul {
+    flex-wrap: nowrap;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    padding: 3px calc(var(--wiki-gutter) - 12px);
+    scrollbar-width: none;
+  }
+  .wiki-matchups-causes ul::-webkit-scrollbar {
+    display: none;
+  }
+  .wiki-matchups-causes li {
+    flex: none;
+  }
+}

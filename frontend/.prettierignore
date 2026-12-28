@@ -4,6 +4,8 @@ node_modules/
 .turbo/
 coverage/
 pnpm-lock.yaml
+# Written by the model, one record a line (ADR-099)
+apps/aov-wiki/src/features/matchups/matchups.json
 
 # Markdown docs keep their hand-written layout
 *.md

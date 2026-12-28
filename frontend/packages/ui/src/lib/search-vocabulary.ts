@@ -21,6 +21,7 @@ export const SECTION_WORDS: Readonly<Record<string, readonly string[]>> = {
   heroes: ["hero", "heroes", "tướng", "champion"],
   skins: ["skin", "skins"],
   ranked: ["rank", "xếp hạng", "tỉ lệ thắng", "tỷ lệ thắng", "win rate", "meta", "tier list", "bảng xếp hạng"],
+  matchups: ["khắc chế", "tướng khắc chế", "đồ khắc chế", "counter", "counters", "matchup", "tier list"],
   battlePass: ["battle pass", "ssm"],
   items: ["item", "items", "đồ", "trang bị", "equipment"],
   arcana: ["ngọc", "arcana"],

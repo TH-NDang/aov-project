@@ -70,6 +70,8 @@ export function wikiScrollKey(pathname: string) {
   if (root === "warehouse") return `/warehouse/${entry ?? ""}`
   // Another market's links take the place of the ones in view.
   if (root === "official-links") return "/official-links"
+  // Another hero takes the place of the one whose counters are in view.
+  if (root === "matchups" && entry) return "/matchups/hero"
   return root === "hero" && entry ? `/hero/${entry}` : pathname
 }
 

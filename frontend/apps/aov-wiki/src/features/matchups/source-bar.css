@@ -1,0 +1,40 @@
+/* The choice of a source and the line on what it is (source-bar.tsx). */
+.wiki-matchups-source {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0 18px;
+}
+/* Two lines of it are as tall as the switch, so what is under it stays put from one source to the next. */
+.wiki-matchups-source > p {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin: 0;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-matchups-source > p > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+/* Beside the board both start on one line. */
+@media (min-width: 1180px) {
+  .wiki-matchups-source[data-view="pairs"] {
+    padding-top: 0;
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-matchups-source {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 0 14px;
+  }
+  .wiki-matchups-source > p {
+    order: 1;
+  }
+}
