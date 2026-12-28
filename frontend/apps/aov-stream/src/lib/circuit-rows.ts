@@ -85,7 +85,8 @@ export type RowSeason = { view: CompetitionView; winner: ChampionTeam | null; st
 export type CircuitRow = { key: string; view: CompetitionView; holder: string | null; years: RowSeason[][] }
 
 /** The year a season belongs to: the one it is named for, else the one it starts in. */
-const yearOf = (view: CompetitionView) => view.content.tournament.year ?? Number(firstDay(view)?.slice(0, 4) ?? 0)
+export const yearOf = (view: CompetitionView) =>
+  view.content.tournament.year ?? Number(firstDay(view)?.slice(0, 4) ?? 0)
 
 /** Every season of a circuit, newest first: those over, with their champion if one won, and the one on now or next. */
 function rowSeasons(mains: CompetitionView[], now: number) {

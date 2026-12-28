@@ -10,22 +10,25 @@ import { StreamCircuitMark } from "../../../components/stream-circuit-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { competitionStatus } from "../../../lib/competition-model"
+import { yearOf } from "../../../lib/circuit-rows"
+import { competitionStatus, isOver } from "../../../lib/competition-model"
 import { competitionPodium } from "../../../lib/podium"
 import { pageCodeOfPath } from "../../../lib/reference-model"
 import { latestSeason } from "../../../lib/region-circuit"
+import { seasonAndYear, shortCompetitionName } from "../../../lib/season-name"
 import { circuitCompetitionsQuery } from "../../../lib/tournament-api"
 import "../../../components/reference-link.css"
 import "./region-circuit.css"
-import { CompetitionName } from "../../../components/competition-name"
+import { CompetitionLogo } from "../../../components/competition-card"
 import { Tip } from "../../../components/stream-tip"
 
 /**
- * The newest season of the circuit a region is named after: its days, its name and, once it is over, its first four,
- * the teams that are at this competition too standing out. The whole of it opens that season.
+ * The newest season of the circuit a region is named after: its days, then a row of tiles, the season's own mark over
+ * its year and, once it is over, its first four. Where some of those are at this competition too, they stand out. The
+ * card names the circuit just above, so the season is not named in full again. The whole of it opens that season.
  */
 function LatestSeason({ view, circuit }: { view: CompetitionView; circuit: ReferenceName }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const seasons = useQuery(circuitCompetitionsQuery(circuit.id))
   if (seasons.isPending)
     return (
@@ -44,36 +47,48 @@ function LatestSeason({ view, circuit }: { view: CompetitionView; circuit: Refer
     <Link className="tn-circuit-season" to={`/competitions/${season.id}`}>
       <span className="tn-circuit-season-head">
         <small>
-          {status === "ONGOING" ? text("Mùa đang diễn ra", "Season under way") : text("Mùa gần nhất", "Latest season")}
+          {status === "ONGOING"
+            ? text("Mùa đang diễn ra", "Season under way")
+            : isOver(status)
+              ? text("Mùa gần nhất", "Latest season")
+              : text("Mùa sắp tới", "Next season")}
         </small>
         <time dateTime={tournament.startsOn ?? undefined}>{eventDays(tournament)}</time>
       </span>
-      <Tip label={tournament.name} cut>
-        <b>
-          <CompetitionName view={season} />
-          <StreamIcon name="chevronRight" size={16} />
-        </b>
-      </Tip>
-      {places.length > 0 && (
-        <ol className="tn-circuit-podium" aria-label={text("Thứ hạng", "Final places")}>
-          {places.map(({ place, team }) => {
-            const name = team.shortName || team.name
-            const present = team.id != null && here.has(team.id)
-            return (
-              <Tip
-                key={place}
-                label={present ? text(`${name} có mặt ở giải này`, `${name} is at this tournament`) : name}
-              >
-                <li data-place={place} data-here={present || undefined}>
-                  <b className="tn-circuit-place">{place}</b>
-                  <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={name} />
-                  <em>{name}</em>
-                </li>
-              </Tip>
-            )
-          })}
-        </ol>
-      )}
+      <div className="tn-circuit-tiles">
+        <span className="tn-circuit-door">
+          <CompetitionLogo content={season.content} />
+          <b aria-hidden="true">
+            {seasonAndYear(eventName(tournament.name), eventName(circuit.name), yearOf(season))}
+            <StreamIcon name="chevronRight" size={12} />
+          </b>
+          <span className="sr-only">{eventName(shortCompetitionName(season))}</span>
+        </span>
+        {places.length > 0 && (
+          <ol
+            className="tn-circuit-podium"
+            data-met={places.some(({ team }) => team.id != null && here.has(team.id)) || undefined}
+            aria-label={text("Thứ hạng", "Final places")}
+          >
+            {places.map(({ place, team }) => {
+              const name = team.shortName || team.name
+              const present = team.id != null && here.has(team.id)
+              return (
+                <Tip
+                  key={place}
+                  label={present ? text(`${name} có mặt ở giải này`, `${name} is at this tournament`) : name}
+                >
+                  <li data-place={place} data-here={present || undefined}>
+                    <b className="tn-circuit-place">{place}</b>
+                    <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={name} />
+                    <em>{name}</em>
+                  </li>
+                </Tip>
+              )
+            })}
+          </ol>
+        )}
+      </div>
     </Link>
   )
 }
@@ -127,7 +142,7 @@ export function RegionCircuit({
           {!label.includes(circuit.name) && <span className="sr-only"> ({circuit.name})</span>}
         </Link>
       </HoverCardTrigger>
-      <HoverCardContent align="start" sideOffset={8} collisionPadding={12} className="hub-ref-popup">
+      <HoverCardContent align="start" sideOffset={8} collisionPadding={12} className="hub-ref-popup tn-circuit-card">
         <ReferenceCard
           entity={{ id: circuit.id, kind: "circuit", translations: [] }}
           label={circuit.name}

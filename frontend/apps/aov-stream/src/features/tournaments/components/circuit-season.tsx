@@ -6,7 +6,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import type { RowSeason } from "../../../lib/circuit-rows"
 import { isOver } from "../../../lib/competition-model"
-import { seasonInYear } from "../../../lib/season-name"
+import { seasonAndYear, seasonInYear } from "../../../lib/season-name"
 import "./circuit-season.css"
 
 /**
@@ -31,8 +31,8 @@ export function CircuitSeason({
 }) {
   const { text, eventName, languageTag } = useStreamLocale()
   const { circuit, plan, tournament } = view.content
-  const word = seasonInYear(eventName(tournament.name), eventName(circuit?.name || plan.circuit || ""), year)
-  const name = dated ? [word, year].filter(Boolean).join(" ") : word
+  const named = dated ? seasonAndYear : seasonInYear
+  const name = named(eventName(tournament.name), eventName(circuit?.name || plan.circuit || ""), year)
   const shared = {
     className: "tn-board-season",
     "data-small": small || undefined,

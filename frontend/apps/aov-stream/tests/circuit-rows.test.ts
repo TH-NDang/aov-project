@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionView } from "@aov/community-contracts"
 import { championBanners, circuitHistory, circuitRows } from "../src/lib/circuit-rows.ts"
-import { partName, seasonInYear, seasonOfYear } from "../src/lib/season-name.ts"
+import { partName, seasonAndYear, seasonInYear, seasonOfYear } from "../src/lib/season-name.ts"
 import { competition } from "./fixtures/competition.ts"
 
 const NOW = Date.parse("2026-11-25T00:00:00Z")
@@ -328,4 +328,6 @@ test("in a table a season is what its name adds to the circuit and the year", ()
   assert.equal(seasonInYear("RoV Pro League Mùa 4", "RoV Pro League", 2019), "Mùa 4")
   assert.equal(seasonInYear("AIC 2026", "AIC", 2026), "")
   assert.equal(seasonInYear("Showdown 2026", "", 2026), "Showdown")
+  assert.equal(seasonAndYear("Arena of Glory Winter 2026", "Arena of Glory", 2026), "Winter 2026")
+  assert.equal(seasonAndYear("AIC 2026", "AIC", 2026), "2026")
 })

@@ -31,6 +31,10 @@ export function seasonInYear(name: string, circuit: string, year: number) {
   return seasonOfYear(at < 0 ? name : name.slice(at + circuit.length), year).replace(/^Mùa (?!\d)/, "")
 }
 
+/** The same where nothing around it names the year: "Xuân 2022", or the year alone. */
+export const seasonAndYear = (name: string, circuit: string, year: number) =>
+  [seasonInYear(name, circuit, year), year].filter(Boolean).join(" ")
+
 /** A competition's name in short, such as "AIC 2026": its circuit's short name and the season. */
 export const shortCompetitionName = ({
   content: { tournament, circuit },
