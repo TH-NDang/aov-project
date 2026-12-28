@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -75,10 +76,15 @@ public record CompetitionScene(
     ) {
     }
 
-    /** Someone readers hear or see on the broadcasts, with what they do there, and the newest competition they did. */
+    /**
+     * Someone readers hear or see on the broadcasts, with what they do there, and the newest competition they did.
+     * {@code region} is that of the newest one of a region's own circuit, since an international event says nothing of
+     * where its voices are from, whatever country hosts it; absent while they did none.
+     */
     public record Voice(
             UUID id,
             String name,
+            @Nullable CompetitiveRegion region,
             List<String> roles,
             UUID competitionId
     ) {
@@ -157,7 +163,10 @@ public record CompetitionScene(
         var people = new LinkedHashMap<UUID, Person>();
         var roles = new LinkedHashMap<UUID, LinkedHashSet<String>>();
         var competitions = new LinkedHashMap<UUID, UUID>();
+        var regions = new HashMap<UUID, CompetitiveRegion>();
         for (var source : newest) {
+            var circuit = source.content().circuit();
+            var region = circuit == null ? null : circuit.region();
             crew(source.content()).forEach(member -> {
                 var person = source.content().people().get(member.pageId());
                 if (person == null || member.role() == null) {
@@ -165,12 +174,15 @@ public record CompetitionScene(
                 }
                 people.putIfAbsent(person.id(), person);
                 competitions.putIfAbsent(person.id(), source.id());
+                if (region != null) {
+                    regions.putIfAbsent(person.id(), region);
+                }
                 roles.computeIfAbsent(person.id(), id -> new LinkedHashSet<>()).add(member.role().name());
             });
         }
 
         return people.values().stream().map(person -> new Voice(person.id(), person.name(),
-                List.copyOf(roles.get(person.id())), competitions.get(person.id()))).toList();
+                regions.get(person.id()), List.copyOf(roles.get(person.id())), competitions.get(person.id()))).toList();
     }
 
     private static Stream<CrewMember> crew(CompetitionSnapshot content) {
