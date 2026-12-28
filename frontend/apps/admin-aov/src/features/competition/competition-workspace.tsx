@@ -13,6 +13,7 @@ import { recordingYear } from "@/features/esports/model/recording-eras"
 import { RegistryEditor } from "@/features/tournaments/components/registry-editor"
 import { tournamentApi, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { partDefaults, type EventFamily } from "@/features/tournaments/model/tournament-parts"
+import { isAhead } from "@/features/tournaments/model/tournament-status"
 import { competitionApi, competitionKeys } from "./competition-api"
 import { EventPartLinks } from "./workspace/event-parts"
 import { finalCheckState, finalOutcome, finalStateText } from "./workspace/final-state"
@@ -54,6 +55,7 @@ import { backFromState } from "./peek/peek-model"
 import { PeekWorldProvider, type PeekWorld } from "./peek/peek-world"
 import { useWaitingWork } from "./workspace/use-waiting-work"
 import { useWorkspaceKeys } from "./workspace/use-workspace-keys"
+import { PrepareStrip } from "./workspace/prepare-strip"
 import { WaitingStrip } from "./workspace/waiting-strip"
 import { WorkspaceHeader, WorkspaceToolbar } from "./workspace/workspace-header"
 import { WorkspaceTabs, type TabState } from "./workspace/workspace-tabs"
@@ -172,7 +174,7 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
   const [editing, setEditing] = useState(false)
   const [addingPart, setAddingPart] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
-  const [copying, setCopying] = useState<{ parts?: CopyPart[] } | null>(null)
+  const [copying, setCopying] = useState<{ parts?: CopyPart[]; from?: string } | null>(null)
   const [pickedTeams, setPickedTeams] = useState<Record<string, TeamContent>>({})
 
   const series = useTournamentSeries(entry.id)
@@ -354,7 +356,7 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
     go,
     focus,
     keep,
-    openCopy: (parts) => setCopying({ parts }),
+    openCopy: (parts, from) => setCopying({ parts, from }),
     run: (action) => mutate.mutate(action),
     openMatches: async () => {
       const opened = await mutate.mutateAsync("materialize")
@@ -503,6 +505,9 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
       <WorkspaceTabs tab={STEP_TABS[step]} states={states} onTab={(id) => go(id)}>
         {!inHeader && toolbar}
       </WorkspaceTabs>
+      {access.canWrite && isAhead(entry.content.tournament.status) && (
+        <PrepareStrip ws={ws} onDates={() => setEditing(true)} />
+      )}
       {access.canWrite && <WaitingStrip ws={ws} work={work} />}
       {mutate.error && <LoadError error={mutate.error} onRetry={() => mutate.reset()} />}
       <PeekWorldProvider value={world}>
@@ -547,6 +552,7 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
           ws={ws}
           record={tournament.data}
           initialParts={copying.parts}
+          initialSource={copying.from}
           onPlan={changeAll}
           onClose={() => setCopying(null)}
         />

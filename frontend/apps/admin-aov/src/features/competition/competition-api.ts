@@ -18,6 +18,8 @@ export const competitionKeys = {
   all: plans,
   plan: (actorKey: string, tournamentId: string) => [...plans, actorKey, tournamentId] as const,
   summaries: (actorKey: string) => [...plans, actorKey, "summaries"] as const,
+  /** The first page of a circuit's seasons. */
+  inCircuit: (actorKey: string, circuitPageId: string) => [...plans, actorKey, "in-circuit", circuitPageId] as const,
   ofOrganization: (actorKey: string, kind: "ORGANIZATION" | "CIRCUIT" | undefined, organizationId: string) =>
     [...plans, actorKey, kind, organizationId] as const,
   revisions: (actorKey: string, tournamentId: string) => [...plans, actorKey, tournamentId, "revisions"] as const,
