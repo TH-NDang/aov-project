@@ -7,12 +7,13 @@ import type {
   TournamentPlacement,
 } from "@aov/community-contracts"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { Pencil, Plus, Save, UserRoundPlus, X } from "lucide-react"
+import { Pencil, Plus, Save, UserRoundPlus, UsersRound, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@aov/ui/components/sheet"
 import { confirmAction, confirmDiscard } from "@/components/confirm-dialog"
 import { tournamentApi, tournamentError, tournamentKeys } from "../api/tournament-api"
+import { championTeam, namesBestLineup, withBestLineup } from "../model/best-lineup-model"
 import {
   awardRecipient,
   awardTeam,
@@ -26,15 +27,19 @@ import {
 } from "../model/final-table-model"
 import { LinkedNameField } from "./linked-name-field"
 
+/** What the matches and the rosters of a tournament tell its final table. */
+type TableSources = {
+  /** The team a player is rostered in at this tournament, filled in when they are picked for an award. */
+  teamOfPlayer?: (playerId: string) => LinkedName | undefined
+  /** The five players a team played most with, in lane order; null while the games do not tell. */
+  usualFive?: (teamId: string) => LinkedName[] | null
+}
+
 /** Opens the editor of a tournament's final table. */
 export function FinalTableEditButton({
   tournament,
-  teamOfPlayer,
-}: {
-  tournament: DocumentView<TournamentContent>
-  /** The team a player is rostered in at this tournament, filled in when they are picked for an award. */
-  teamOfPlayer?: (playerId: string) => LinkedName | undefined
-}) {
+  ...sources
+}: { tournament: DocumentView<TournamentContent> } & TableSources) {
   const [editing, setEditing] = useState(false)
   const { placements, awards, links } = tournament.content
   const empty = !placements?.length && !awards?.length && !links?.length
@@ -44,9 +49,7 @@ export function FinalTableEditButton({
         <Pencil aria-hidden />
         {empty ? "Thêm" : "Sửa"}
       </Button>
-      {editing && (
-        <FinalTableEditor tournament={tournament} teamOfPlayer={teamOfPlayer} onClose={() => setEditing(false)} />
-      )}
+      {editing && <FinalTableEditor tournament={tournament} {...sources} onClose={() => setEditing(false)} />}
     </>
   )
 }
@@ -69,12 +72,9 @@ const shownText = (...parts: (string | null | undefined)[]) =>
 function FinalTableEditor({
   tournament,
   teamOfPlayer,
+  usualFive,
   onClose,
-}: {
-  tournament: DocumentView<TournamentContent>
-  teamOfPlayer?: (playerId: string) => LinkedName | undefined
-  onClose: () => void
-}) {
+}: { tournament: DocumentView<TournamentContent>; onClose: () => void } & TableSources) {
   const client = useQueryClient()
   const tournamentId = tournament.id
   const [placements, setPlacements] = useState<TournamentPlacement[]>(tournament.content.placements ?? [])
@@ -139,6 +139,9 @@ function FinalTableEditor({
       <X className="size-4" aria-hidden />
     </Button>
   )
+  // The best line-up is usually the champion's five, not always: it goes into the form to be checked before it is saved.
+  const champion = namesBestLineup(awards) ? null : championTeam(placements)
+  const five = champion?.id ? usualFive?.(champion.id) : null
   const placedTeams = (index: number) =>
     placements.flatMap((line, at) => (line.teamId && at !== index ? [line.teamId] : []))
   return (
@@ -265,15 +268,29 @@ function FinalTableEditor({
                 </div>
               </div>
             ))}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setAwards([...awards, { title: "", recipientName: "" }])}
-            >
-              <Plus className="size-4" aria-hidden />
-              Thêm giải thưởng
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setAwards([...awards, { title: "", recipientName: "" }])}
+              >
+                <Plus className="size-4" aria-hidden />
+                Thêm giải thưởng
+              </Button>
+              {champion && five && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  title="Tuyển thủ đá nhiều ván nhất ở mỗi vị trí"
+                  onClick={() => setAwards(withBestLineup(awards, champion, five))}
+                >
+                  <UsersRound className="size-4" aria-hidden />
+                  Điền Đội hình tiêu biểu từ {champion.name}
+                </Button>
+              )}
+            </div>
           </fieldset>
           <fieldset className="space-y-2">
             <legend className="type-section-title">Liên kết</legend>

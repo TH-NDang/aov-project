@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { after, beforeEach, test } from "node:test"
-import type { DocumentView, TournamentContent, TournamentPlacement } from "@aov/community-contracts"
+import type { DocumentView, GameContent, TournamentContent, TournamentPlacement } from "@aov/community-contracts"
+import { emptyParticipant, LANES } from "../src/features/tournaments/model/tournament-model"
 import type { Workspace, WorkspaceFocus } from "../src/features/competition/workspace/parts"
 import { competition, roundRobin, stage, type TestStage } from "./fixtures/competition-plan"
 import { answerConfirm, button, click, confirmDialog, render, waitFor, withDom } from "./fixtures/dom"
@@ -44,8 +45,8 @@ const result = (winnerName: string) =>
     verification: "UNVERIFIED",
   }) as TournamentContent["result"]
 
-/** The step of a finished tournament. */
-function step(stages: TestStage[], content: Partial<TournamentContent> = {}, canEdit = true) {
+/** The step of a finished tournament; `own` adds to what the workspace holds. */
+function step(stages: TestStage[], content: Partial<TournamentContent> = {}, canEdit = true, own = {}) {
   const tournament = tournamentRow("event", "Giải", content)
   const { plan, resolved, standings, teams } = competition(stages)
   const ws = {
@@ -56,6 +57,7 @@ function step(stages: TestStage[], content: Partial<TournamentContent> = {}, can
     rosters: [],
     canEdit,
     go: (to: string, focus?: WorkspaceFocus) => went.push([to, focus]),
+    ...own,
   } as unknown as Workspace
   const outcome = finalOutcome({ tournament: tournament.content, plan, resolved, standings, teams })
   return render(<FinalStep ws={ws} tournament={tournament} outcome={outcome} />)
@@ -202,4 +204,62 @@ test("a save that fails says why and keeps the button", async () => {
   } finally {
     tournamentApi.save = working
   }
+})
+
+const lineupTitle = "Đội hình tiêu biểu"
+const awardTitles = () =>
+  [...document.querySelectorAll<HTMLInputElement>('[aria-label="Tên giải thưởng"]')].map((field) => field.value)
+
+/** One game team "a" played, with a player of its own on each lane. */
+const championGames = {
+  games: [
+    {
+      content: {
+        sides: [
+          {
+            side: "BLUE",
+            teamId: "a",
+            bans: [],
+            participants: LANES.map(({ code }) => ({ ...emptyParticipant(code), playerId: `p-${code}` })),
+          },
+          { side: "RED", teamId: "b", bans: [], participants: [] },
+        ],
+      } as unknown as GameContent,
+    },
+  ],
+  entry: {
+    id: "event",
+    content: { players: Object.fromEntries(LANES.map(({ code }) => [`p-${code}`, { nickname: code }])) },
+  },
+}
+
+test("the champion's five fill the best line-up of the form, and are written only once it is saved", async () => {
+  const content = { placements: [line("1", "a")], awards: [{ title: "FMVP", recipientName: "TOP" }] }
+  await step(played, content, true, championGames)
+
+  await click(button("Sửa"), "edit")
+  await click(button("Điền Đội hình tiêu biểu từ A"), "fill")
+
+  assert.deepEqual(awardTitles(), ["FMVP", ...LANES.map(() => lineupTitle)])
+  assert.equal(button("Điền Đội hình tiêu biểu"), undefined)
+  assert.equal(saved.length, 0)
+
+  await click(button("Lưu"), "save")
+  await waitFor(() => saved.length === 1)
+  assert.deepEqual(
+    saved[0]!
+      .awards!.slice(1)
+      .map(({ title, playerId, recipientName, teamId }) => [title, playerId, recipientName, teamId]),
+    LANES.map(({ code }) => [lineupTitle, `p-${code}`, code, "a"]),
+  )
+})
+
+test("a best line-up already written is not offered again", async () => {
+  const awards = [{ title: lineupTitle, recipientName: "TOP" }]
+  await step(played, { placements: [line("1", "a")], awards }, true, championGames)
+
+  await click(button("Sửa"), "edit")
+
+  assert.ok(button("Thêm giải thưởng"))
+  assert.equal(button("Điền Đội hình tiêu biểu"), undefined)
 })
