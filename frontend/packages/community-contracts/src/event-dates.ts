@@ -43,17 +43,21 @@ const englishMonth = (value: string, year: boolean) =>
     Date.parse(`${value}-01T00:00:00Z`),
   )
 
-/**
- * The months a competition is due in, in words: "Dự kiến tháng 2 – 4/2027" or "Expected Feb – Apr 2027". Null where
- * `expectedMonths` gives none.
- */
-export function expectedMonthsText(dates: EventDates, locale = "vi") {
+/** The months a competition is due in, in words such as "Feb – Apr 2027". Null where `expectedMonths` gives none. */
+export function monthsText(dates: EventDates, locale = "vi") {
   const months = expectedMonths(dates)
   if (!months) return null
   const { from, until } = months
   const sameYear = from.slice(0, 4) === until.slice(0, 4)
   if (locale.startsWith("en"))
-    return `Expected ${from === until ? "" : `${englishMonth(from, !sameYear)} – `}${englishMonth(until, true)}`
+    return `${from === until ? "" : `${englishMonth(from, !sameYear)} – `}${englishMonth(until, true)}`
   const written = (value: string) => `${Number(value.slice(5))}/${value.slice(0, 4)}`
-  return `Dự kiến tháng ${from === until ? "" : `${sameYear ? Number(from.slice(5)) : written(from)} – `}${written(until)}`
+  return `Tháng ${from === until ? "" : `${sameYear ? Number(from.slice(5)) : written(from)} – `}${written(until)}`
+}
+
+/** The same, said to be no more than expected: "Expected Feb – Apr 2027". */
+export function expectedMonthsText(dates: EventDates, locale = "vi") {
+  const words = monthsText(dates, locale)
+  if (!words) return null
+  return locale.startsWith("en") ? `Expected ${words}` : `Dự kiến ${words.toLowerCase()}`
 }
