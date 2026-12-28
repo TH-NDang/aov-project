@@ -9,7 +9,6 @@ import type {
   CommunityProfile,
   CompetitionView,
   FeedPost,
-  FeedTopic,
   FeedVideo,
   FollowKind,
   FollowState,
@@ -72,7 +71,6 @@ export const communityApi = {
   /** The pages that posted or published a video lately. */
   activePages: () => communityRequest<{ items: ActivePage[] }>("/feed/pages"),
   /** The heroes several voices talk about this week. */
-  feedTopics: () => communityRequest<{ items: FeedTopic[] }>("/feed/topics"),
   pagePosts: (pageId: string, query: Query, { manage, personal }: { manage: boolean; personal: boolean }) =>
     communityRequest<PageSlice<CommunityPost>>(
       list(`${manage || personal ? "/me" : ""}/pages/${pageId}/${personal ? "feed" : "posts"}`, query),

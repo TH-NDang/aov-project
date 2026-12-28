@@ -43,7 +43,6 @@ export const communityKeys = {
   officialVideos: (form: string, region: string | undefined, channel: string | undefined) =>
     ["official-videos", form, region ?? null, channel ?? null] as const,
   activePages: ["feed-pages"] as const,
-  feedTopics: ["feed-topics"] as const,
   commentAll: ["post-comments"] as const,
   comments: (postId: string) => ["post-comments", postId] as const,
   communityMemberAll: ["community-member"] as const,

@@ -57,18 +57,18 @@ test("a post or a video that a newer one pushed onto the next page is shown once
 test("each row keeps its place under the same number of entries, whatever they are", () => {
   const places = (entries: ReturnType<typeof feedEntries>) => {
     const parts = names(withRows(entries))
-    return ["topics", "creators", "shorts", "regions"].map((row) => parts.indexOf(row))
+    return ["creators", "shorts", "regions"].map((row) => parts.indexOf(row))
   }
-  assert.deepEqual(places(feedEntries(posts(9), true, [videos])), [1, 3, 6, 10])
-  assert.deepEqual(places(feedEntries([], true, [[..."abcdefghi"].map((id) => video(id))])), [1, 3, 6, 10])
+  assert.deepEqual(places(feedEntries(posts(9), true, [videos])), [2, 5, 9])
+  assert.deepEqual(places(feedEntries([], true, [[..."abcdefghi"].map((id) => video(id))])), [2, 5, 9])
 })
 
 test("rows the feed is too short for end it, in their order", () => {
   assert.deepEqual(names(withRows(feedEntries(posts(2), true, []))), [
-    ...["post 1", "topics", "post 2"],
+    ...["post 1", "post 2"],
     ...["creators", "shorts", "regions"],
   ])
-  assert.deepEqual(names(withRows([])), ["topics", "creators", "shorts", "regions"])
+  assert.deepEqual(names(withRows([])), ["creators", "shorts", "regions"])
   assert.deepEqual(names(withRows(feedEntries(posts(2), true, []), [[1, "shorts"]])), ["post 1", "shorts", "post 2"])
 })
 

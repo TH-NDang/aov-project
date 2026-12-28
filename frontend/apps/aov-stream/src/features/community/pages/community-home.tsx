@@ -29,9 +29,9 @@ const OLD_TABS: Record<string, string> = {
 /**
  * Explore, the first page: the channels that posted lately as round pictures, what is broadcast now and the newest of
  * the official channels of the reader's region as rows that slide, under them what people and the official pages
- * publish with the creators' newest among it, and beside that a column for the time in the main regions, Shorts, what
- * is talked about and the official channels of the other regions. Every part holds its place while it is read, so
- * nothing moves under the reader. With `?about=` (`kind:id`) it holds one subject, with the way back to all of it.
+ * publish with the creators' newest among it, and beside that a column for the time in the main regions, their
+ * official channels but those of the reader's own, and Shorts. Every part holds its place while it is read, so nothing
+ * moves under the reader. With `?about=` (`kind:id`) it holds one subject, with the way back to all of it.
  */
 export function CommunityHome() {
   const { text } = useStreamLocale()

@@ -42,8 +42,6 @@ export type ActivePage = {
   official: boolean
   latestAt: string
 }
-/** A subject several voices talk about this week: how many they are, and in how many videos and posts. */
-export type FeedTopic = { subject: string; voices: number; videos: number; posts: number }
 /**
  * A broadcast that is on or due (ADR-089). `id` is its YouTube id, null for one a page announced elsewhere; `viewers`
  * is how many follow it now, where its channel tells.

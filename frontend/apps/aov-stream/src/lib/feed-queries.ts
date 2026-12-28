@@ -142,11 +142,3 @@ export const activePagesQuery = queryOptions({
   meta: keptAs("active-pages"),
   refetchInterval: ({ state }) => askAgain(state, state.data?.items.length === 0),
 })
-
-export const feedTopicsQuery = queryOptions({
-  queryKey: communityKeys.feedTopics,
-  queryFn: communityApi.feedTopics,
-  staleTime: 5 * FRESH,
-  meta: keptAs("topics"),
-  refetchInterval: ({ state }) => askAgain(state, state.data?.items.length === 0),
-})

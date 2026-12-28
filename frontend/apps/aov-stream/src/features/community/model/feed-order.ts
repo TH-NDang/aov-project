@@ -8,19 +8,18 @@ const DAY = 86_400_000
 
 export type FeedEntry = { kind: "post"; item: FeedPost } | { kind: "video"; video: FeedVideo }
 /** A row of the list with a name of its own. */
-export type FeedRow = "topics" | "shorts" | "creators" | "regions"
+export type FeedRow = "shorts" | "creators" | "regions"
 export type FeedPart = FeedEntry | { kind: "row"; row: FeedRow }
 
 /** How many entries stand over each row. The places never change, so neither many posts nor none move a row. */
 export const FEED_ROWS: readonly (readonly [over: number, row: FeedRow])[] = [
-  [1, "topics"],
   [2, "creators"],
   [4, "shorts"],
   [7, "regions"],
 ]
 
 /** The rows that stand beside the list instead where there is a column for them. */
-export const BESIDE: ReadonlySet<FeedRow> = new Set(["topics", "shorts", "regions"])
+export const BESIDE: ReadonlySet<FeedRow> = new Set(["shorts", "regions"])
 
 /** The first item of each key, in the order they came. */
 function distinct<T>(items: readonly T[], keyOf: (item: T) => string) {

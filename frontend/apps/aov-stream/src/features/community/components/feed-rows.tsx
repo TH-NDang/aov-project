@@ -4,7 +4,6 @@ import { feedVideosQuery } from "../../../lib/feed-queries"
 import { CHANNELS_PATH } from "../../../lib/people-lists"
 import { creatorsNewest } from "../model/feed-order"
 import { FeedPart } from "./feed-part"
-import { FeedTopics } from "./feed-topics"
 import { OtherRegions } from "./other-regions"
 import { ShortsRow } from "./shorts-row"
 import { SlideGhosts, SlidePart } from "./slide-part"
@@ -13,15 +12,15 @@ import "./feed-rows.css"
 import "./feed-slides.css"
 
 /**
- * What the feed holds beside its list, each under its name: the Shorts, what several voices talk about and the official
- * channels of the other regions. It has a column of its own on a wide screen, so the posts never push it away.
+ * What the feed holds beside its list, each under its name: the official channels of the other regions, right under the
+ * clocks of the same regions, and the Shorts. It has a column of its own on a wide screen, so the posts never push it
+ * away.
  */
 export function FeedLane() {
   return (
     <div className="fr-lane">
-      <FeedShorts beside />
-      <FeedTopics />
       <OtherRegions />
+      <FeedShorts beside />
     </div>
   )
 }
