@@ -53,3 +53,20 @@
 .tn-region-page:is(:hover, :focus-visible) {
   background: var(--hub-hover);
 }
+/* In the phone's sheet the circuit runs to the edges, and the way to its page is a button under the thumb. */
+@media (max-width: 899.98px) {
+  .tn-region-sheet {
+    display: grid;
+    min-width: 0;
+  }
+  .tn-region-sheet > :first-child {
+    margin: -16px -16px 0;
+  }
+  .tn-region-page {
+    padding: 14px 16px;
+    border: 0;
+    border-radius: var(--hub-radius-sm);
+    font-size: 14px;
+    line-height: 20px;
+  }
+}

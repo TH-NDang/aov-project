@@ -142,3 +142,23 @@
   color: var(--hub-text);
   font-weight: 700;
 }
+/* In the phone's sheet the seasons scroll with it, their tiles a step larger. */
+@media (max-width: 899.98px) {
+  .tn-circuit-seasons {
+    max-height: none;
+    padding: 4px 0 12px;
+    overflow: visible;
+    border-top: 0;
+  }
+  .tn-circuit-door,
+  .tn-circuit-first > li {
+    padding-block: 10px;
+  }
+  .tn-circuit-door > :first-child {
+    width: 32px;
+    height: 32px;
+  }
+  .tn-circuit-first > li {
+    --stream-image-size: 40px;
+  }
+}
