@@ -6,6 +6,7 @@ import com.wikiaov.community.community.internal.channels.application.ChannelView
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.VideoPage;
 import com.wikiaov.community.community.internal.channels.application.PageChannels;
 import com.wikiaov.community.community.internal.channels.application.VideoOrigins;
+import com.wikiaov.community.community.internal.channels.domain.UploadForm;
 import com.wikiaov.community.platform.ApiPaths;
 import com.wikiaov.community.platform.QueryParameters;
 import jakarta.servlet.http.HttpServletRequest;
@@ -51,9 +52,9 @@ class ChannelController implements ChannelApi {
     @Override
     @GetMapping(path = ApiPaths.ROOT + "/pages/{id}/youtube-channel/videos", version = "1")
     public ResponseEntity<VideoPage> videos(@PathVariable UUID id, @RequestParam String url,
-            @RequestParam(required = false) String pageToken) {
-        QueryParameters.requireOnly(request, Set.of("url", "pageToken"));
-        return ResponseEntity.ok().cacheControl(KEPT).body(channels.videos(id, url, pageToken));
+            @RequestParam(required = false) UploadForm form, @RequestParam(required = false) String pageToken) {
+        QueryParameters.requireOnly(request, Set.of("url", "form", "pageToken"));
+        return ResponseEntity.ok().cacheControl(KEPT).body(channels.videos(id, url, form, pageToken));
     }
 
     @Override

@@ -27,7 +27,7 @@ public interface FeedApi {
             @Parameter(description = "`kind:id`, as `GET /posts` takes it.") String about, Boolean official,
             @Min(0) @Max(MAX_PAGE) int page, @Min(1) @Max(MAX_VIDEOS) int size);
 
-    @Operation(operationId = "feedApi_video", summary = "One video of the feed", description = "Public. A video by its YouTube id: any published video of the library, or one of the creators' newest; `LIBRARY_VIDEO_NOT_FOUND` otherwise.")
+    @Operation(operationId = "feedApi_video", summary = "One video of the feed", description = "Public. A video by its YouTube id: any published video of the library, one of the newest of the other channels, or an older one, which YouTube is asked about once and only while enough of the day's quota is left. `LIBRARY_VIDEO_NOT_FOUND` when no channel of the site published it.")
     ResponseEntity<FeedVideo> video(String youtubeId);
 
     @Operation(operationId = "feedApi_next", summary = "What to watch after a video", description = "Public. Long videos: first episodes of the same show, then videos of the same heroes, then of the same channel, the newer first; one channel fills at most half of the list while others have videos.")
@@ -41,7 +41,7 @@ public interface FeedApi {
             @Pattern(regexp = "[A-Z]{2}|GLOBAL") String region, @Pattern(regexp = "UC[\\w-]{22}") String channel,
             @Min(0) @Max(MAX_PAGE) int page, @Min(1) @Max(MAX_VIDEOS) int size);
 
-    @Operation(operationId = "feedApi_officialChannels", summary = "The official channels of every region", description = "Public. The channels of the organizations' pages that put something out within a year, the most subscribed first: {channel,subscribers,latestAt}. The Vietnamese ones alone, without counts, until the first reading after a start of the service.")
+    @Operation(operationId = "feedApi_officialChannels", summary = "The official channels of every region", description = "Public. The channels of the organizations' pages that put something out within a year, the most subscribed first: {channel,subscribers,latestAt,newest}; `newest` is the channel's newest long video, a broadcast left out, or null. The Vietnamese ones alone, without counts, until the first reading after a start of the service.")
     ResponseEntity<OfficialChannels> officialChannels();
 
     @Operation(operationId = "feedApi_pages", summary = "Pages that published lately", description = "Public. Up to 24 pages by the time of their latest post or upload; an official page with something from the last day comes first.")

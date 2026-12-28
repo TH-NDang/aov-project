@@ -167,6 +167,9 @@ class FeedApiIntegrationTest {
         var listed = new ArrayList<String>();
         channels.forEach(row -> listed.add(row.path("channel").path("id").asString()));
         assertThat(listed).contains(GARENA_CHANNEL);
+        var latest = channels.get(listed.indexOf(GARENA_CHANNEL)).path("newest");
+        assertThat(latest.path("form").asString()).isEqualTo("VIDEO");
+        assertThat(latest.path("channel").path("id").asString()).isEqualTo(GARENA_CHANNEL);
     }
 
     @Test

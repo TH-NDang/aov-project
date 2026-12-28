@@ -35,6 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -97,11 +98,21 @@ public class CommunityFeed {
         return slice(subject != null || form == VideoForm.SHORT ? merged : VideoOrder.spaced(merged), page, size);
     }
 
-    /** One video of the feed by its YouTube id; {@code LIBRARY_VIDEO_NOT_FOUND} when no side has it. */
+    /** One video by its YouTube id, where the feed or the library has it. */
     @Transactional(readOnly = true)
-    public FeedVideo one(String youtubeId) {
+    public Optional<FeedVideo> find(String youtubeId) {
         return held().filter(video -> youtubeId.equals(video.id())).findFirst()
-                .orElseGet(() -> view(library.one(youtubeId), officialPages()));
+                .or(() -> library.find(youtubeId).map(video -> view(video, officialPages())));
+    }
+
+    /** Every channel of the site that published lately, official or a creator's, by its YouTube id. */
+    @Transactional(readOnly = true)
+    public Map<String, FeedChannel> channels() {
+        var channels = officialPages();
+        Stream.concat(regional.channels().stream().map(OfficialChannel::channel),
+                creators.videos().stream().map(FeedVideo::channel))
+                .forEach(channel -> channels.putIfAbsent(channel.id(), channel));
+        return channels;
     }
 
     /**
@@ -140,14 +151,22 @@ public class CommunityFeed {
         return slice(found, page, size);
     }
 
-    /** The official channels that still publish, the most subscribed first; the library's alone until they were read once. */
+    /**
+     * The official channels that still publish, the most subscribed first, each with its newest long video; the
+     * library's alone until they were read once.
+     */
     @Transactional(readOnly = true)
     public OfficialChannels officialChannels() {
         var kept = regional.channels();
-        return new OfficialChannels(kept.isEmpty()
-                ? officialPages().values().stream().map(channel -> new OfficialChannel(channel, null, null))
+        var rows = kept.isEmpty()
+                ? officialPages().values().stream().map(channel -> new OfficialChannel(channel, null, null, null))
                         .sorted(Comparator.comparing(row -> row.channel().name())).toList()
-                : kept);
+                : kept;
+
+        var newest = everyOfficial(VideoForm.VIDEO).stream()
+                .collect(Collectors.toMap(video -> video.channel().id(), Function.identity(), (first, later) -> first));
+        return new OfficialChannels(rows.stream().map(row -> new OfficialChannel(row.channel(), row.subscribers(),
+                row.latestAt(), newest.get(row.channel().id()))).toList());
     }
 
     /**
@@ -182,9 +201,7 @@ public class CommunityFeed {
 
     /** What to watch after a long video. */
     @Transactional(readOnly = true)
-    public FeedVideos next(String youtubeId, int size) {
-        var watched = one(youtubeId);
-
+    public FeedVideos next(FeedVideo watched, int size) {
         var candidates = VideoOrder.merged(watched.channel().official()
                 ? sameRegion(watched.channel().region())
                 : official(VideoForm.VIDEO), uploads(VideoForm.VIDEO));

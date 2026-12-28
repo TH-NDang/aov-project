@@ -6,6 +6,7 @@ import com.wikiaov.community.community.internal.channels.application.port.YouTub
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.Unavailable;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.Upload;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.VideoFacts;
+import com.wikiaov.community.community.internal.channels.domain.UploadForm;
 import com.wikiaov.community.community.internal.feed.application.ChannelBook.ListedChannel;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedChannel;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideo;
@@ -73,7 +74,8 @@ class OfficialUploads {
     private Kept read(Kept before) {
         var active = book.official().stream().filter(this::active).toList();
         var channels = active.stream()
-                .map(listed -> new OfficialChannel(listed.channel(), listed.read().subscriberCount(), latest(listed)))
+                .map(listed -> new OfficialChannel(listed.channel(), listed.read().subscriberCount(), latest(listed),
+                        null))
                 .sorted(Comparator.comparing(OfficialChannel::subscribers,
                         Comparator.nullsLast(Comparator.<Long>reverseOrder())))
                 .toList();
@@ -98,8 +100,8 @@ class OfficialUploads {
         for (var channel : channels) {
             for (var form : List.of(VideoForm.VIDEO, VideoForm.SHORT)) {
                 boolean shorts = form == VideoForm.SHORT;
-                spent(() -> source.playlist(YouTubeSource.uploadsOf(channel.id(), shorts), null,
-                        shorts ? SHORTS : LONG_VIDEOS))
+                var list = (shorts ? UploadForm.SHORT : UploadForm.VIDEO).listOf(channel.id());
+                spent(() -> source.playlist(list, null, shorts ? SHORTS : LONG_VIDEOS))
                         .ifPresent(page -> page.uploads()
                                 .forEach(upload -> listed.add(new Listed(upload, form, channel))));
             }

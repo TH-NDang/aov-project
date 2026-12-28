@@ -134,6 +134,20 @@ class YouTubeClient implements YouTubeSource {
     }
 
     @Override
+    public boolean holds(String playlistId, String videoId) {
+        try {
+            var page = call("YouTube uploads", () -> api.get()
+                    .uri(uri -> uri.path("/playlistItems").queryParam("part", "id")
+                            .queryParam("playlistId", playlistId).queryParam("videoId", videoId)
+                            .queryParam("maxResults", 1).build())
+                    .retrieve().body(PlaylistItems.class));
+            return page != null && page.items() != null && !page.items().isEmpty();
+        } catch (Missing missing) {
+            return false;
+        }
+    }
+
+    @Override
     public List<VideoFacts> videos(Collection<String> ids) {
         if (ids.isEmpty()) {
             return List.of();

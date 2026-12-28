@@ -53,12 +53,16 @@ public final class FeedViews {
     ) {
     }
 
-    /** An official channel that still publishes: how many subscribe, and when it last put something out. */
+    /**
+     * An official channel that still publishes: how many subscribe, when it last put something out, and its newest long
+     * video, which is absent while none was read.
+     */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record OfficialChannel(
             FeedChannel channel,
             @Nullable Long subscribers,
-            @Nullable Instant latestAt
+            @Nullable Instant latestAt,
+            @Nullable FeedVideo newest
     ) {
     }
 

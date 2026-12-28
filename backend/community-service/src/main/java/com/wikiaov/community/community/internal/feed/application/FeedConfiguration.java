@@ -52,4 +52,10 @@ class FeedConfiguration {
         return new CommunityFeed(library, officialChannels, creators, regional, broadcasts, announced, profiles, posts,
                 Clock.systemUTC());
     }
+
+    @Bean
+    WatchPage watchPage(CommunityFeed feed, YouTubeSource source, YouTubeBudget budget, HeroNames heroNames) {
+        return new WatchPage(feed,
+                new OlderVideos(source, budget, heroNames, Executors.newVirtualThreadPerTaskExecutor()));
+    }
 }

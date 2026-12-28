@@ -130,6 +130,11 @@ class VideoOriginsTest {
         }
 
         @Override
+        public boolean holds(String playlistId, String videoId) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public List<VideoFacts> videos(Collection<String> ids) {
             calls.add("videos:" + String.join(",", ids));
             var found = new ArrayList<VideoFacts>();

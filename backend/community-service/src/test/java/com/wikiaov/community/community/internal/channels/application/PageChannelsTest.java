@@ -11,6 +11,7 @@ import com.wikiaov.community.community.internal.channels.application.ChannelView
 import com.wikiaov.community.community.internal.channels.application.port.RememberedAnswers;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource;
 import com.wikiaov.community.community.internal.channels.domain.ChannelAddress;
+import com.wikiaov.community.community.internal.channels.domain.UploadForm;
 import com.wikiaov.community.community.internal.domain.PageContent;
 import com.wikiaov.community.community.internal.domain.PageContent.Kind;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
@@ -283,7 +284,7 @@ class PageChannelsTest {
 
         channels.channel(PAGE, BY_ID);
 
-        assertThat(catchThrowableOfType(ApiException.class, () -> channels.videos(PAGE, BY_ID, null))
+        assertThat(catchThrowableOfType(ApiException.class, () -> channels.videos(PAGE, BY_ID, null, null))
                 .getErrorCode()).isEqualTo(ChannelErrorCode.CHANNEL_UNAVAILABLE);
         assertThat(youtube.calls).containsExactly("channel", "feed", "videos");
     }
@@ -296,7 +297,7 @@ class PageChannelsTest {
                 List.of(new YouTubeSource.Upload("CCCCCCCCCCC", "Older", NOW, null, false)), "NEXT");
         youtube.details = List.of(new YouTubeSource.VideoFacts("CCCCCCCCCCC", "Older", NOW, 60, 1L, null));
 
-        var page = channels(true, 100).videos(PAGE, BY_ID, "TOKEN_1");
+        var page = channels(true, 100).videos(PAGE, BY_ID, null, "TOKEN_1");
 
         assertThat(page.videos()).extracting(ChannelViews.Video::id).containsExactly("CCCCCCCCCCC");
         assertThat(page.nextPageToken()).isEqualTo("NEXT");
@@ -304,10 +305,74 @@ class PageChannelsTest {
     }
 
     @Test
+    void theShortsOfAChannelComeFromItsOwnListAndSayTheyAreShorts() {
+        page(BY_ID);
+        youtube.facts = facts();
+        youtube.uploads = listed("CCCCCCCCCCC");
+        youtube.details = List.of(new YouTubeSource.VideoFacts("CCCCCCCCCCC", "Clip", NOW, 60, 1L, null));
+
+        var page = channels(true, 100).videos(PAGE, BY_ID, UploadForm.SHORT, null);
+
+        assertThat(page.videos()).singleElement().extracting(ChannelViews.Video::shortForm).isEqualTo(true);
+        assertThat(youtube.calls).containsExactly("channel", "UUSH" + CHANNEL.substring(2) + ":null:24", "videos");
+    }
+
+    @Test
+    void broadcastsOnlyAnnouncedAreNotAmongTheChannelsBroadcasts() {
+        page(BY_ID);
+        youtube.facts = facts();
+        youtube.uploads = listed("CCCCCCCCCCC", "DDDDDDDDDDD", "EEEEEEEEEEE");
+        youtube.details = List.of(
+                new YouTubeSource.VideoFacts("CCCCCCCCCCC", "Next", NOW, null, 1L, Broadcast.UPCOMING),
+                new YouTubeSource.VideoFacts("DDDDDDDDDDD", "On", NOW, null, 1L, Broadcast.LIVE),
+                new YouTubeSource.VideoFacts("EEEEEEEEEEE", "Over", NOW, 7_200, 1L, null));
+
+        var page = channels(true, 100).videos(PAGE, BY_ID, UploadForm.LIVE, null);
+
+        assertThat(page.videos()).extracting(ChannelViews.Video::id).containsExactly("DDDDDDDDDDD", "EEEEEEEEEEE");
+        assertThat(page.videos()).allMatch(ChannelViews.Video::streamed);
+    }
+
+    @Test
+    void aNewStartOpensAChannelsListsWithoutAskingYouTube() {
+        page(BY_ID);
+        youtube.facts = facts();
+        youtube.uploads = listed("CCCCCCCCCCC");
+        var before = channels(true, 100).videos(PAGE, BY_ID, UploadForm.VIDEO, null);
+        youtube.calls.clear();
+
+        assertThat(channels(true, 100).videos(PAGE, BY_ID, UploadForm.VIDEO, null)).isEqualTo(before);
+        assertThat(youtube.calls).isEmpty();
+    }
+
+    @Test
+    void aFurtherPartOfAListKeepsItsShape() {
+        page(BY_ID);
+        youtube.facts = facts();
+        youtube.uploads = listed("CCCCCCCCCCC");
+
+        var page = channels(true, 100).videos(PAGE, BY_ID, UploadForm.SHORT, "TOKEN_1");
+
+        assertThat(page.videos()).allMatch(ChannelViews.Video::shortForm);
+        assertThat(youtube.calls).contains("UUSH" + CHANNEL.substring(2) + ":TOKEN_1:24");
+    }
+
+    @Test
+    void aChannelWithoutAListOfTheShapeHasNothingInIt() {
+        page(BY_ID);
+        youtube.facts = facts();
+
+        var page = channels(true, 100).videos(PAGE, BY_ID, UploadForm.LIVE, null);
+
+        assertThat(page.videos()).isEmpty();
+        assertThat(page.nextPageToken()).isNull();
+    }
+
+    @Test
     void olderUploadsNeedTheDataApi() {
         page(BY_ID);
 
-        assertThat(catchThrowableOfType(ApiException.class, () -> channels(false, 0).videos(PAGE, BY_ID, null))
+        assertThat(catchThrowableOfType(ApiException.class, () -> channels(false, 0).videos(PAGE, BY_ID, null, null))
                 .getErrorCode()).isEqualTo(ChannelErrorCode.CHANNEL_UNAVAILABLE);
     }
 
@@ -316,7 +381,7 @@ class PageChannelsTest {
         page(BY_ID);
 
         assertThat(catchThrowableOfType(ApiException.class,
-                () -> channels(true, 100).videos(PAGE, BY_ID, "a/../b")).getErrorCode())
+                () -> channels(true, 100).videos(PAGE, BY_ID, null, "a/../b")).getErrorCode())
                 .isEqualTo(PlatformErrorCode.INVALID_QUERY_PARAMETER);
     }
 
@@ -335,6 +400,11 @@ class PageChannelsTest {
         row.setPublishedContent(content);
         when(access.published(id)).thenReturn(row);
         return row;
+    }
+
+    private static YouTubeSource.UploadPage listed(String... ids) {
+        return new YouTubeSource.UploadPage(
+                List.of(ids).stream().map(id -> new YouTubeSource.Upload(id, id, NOW, null, false)).toList(), null);
     }
 
     static YouTubeSource.ChannelFacts facts() {
@@ -383,6 +453,12 @@ class PageChannelsTest {
 
         @Override
         public Optional<UploadPage> playlist(String playlistId, @Nullable String pageToken, int size) {
+            calls.add(playlistId + ":" + pageToken + ":" + size);
+            return Optional.ofNullable(uploads);
+        }
+
+        @Override
+        public boolean holds(String playlistId, String videoId) {
             throw new UnsupportedOperationException();
         }
 

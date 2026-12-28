@@ -3,6 +3,7 @@ package com.wikiaov.community.community.internal.channels.application;
 import com.github.benmanes.caffeine.cache.AsyncLoadingCache;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import com.wikiaov.community.community.internal.channels.application.ChannelViews.Broadcast;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Channel;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.PageChannel;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Video;
@@ -14,6 +15,7 @@ import com.wikiaov.community.community.internal.channels.application.port.YouTub
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.Upload;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.VideoFacts;
 import com.wikiaov.community.community.internal.channels.domain.ChannelAddress;
+import com.wikiaov.community.community.internal.channels.domain.UploadForm;
 import com.wikiaov.community.community.internal.domain.PageContent;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
 import com.wikiaov.community.community.internal.pages.persistence.PageRecord;
@@ -46,8 +48,8 @@ import org.springframework.stereotype.Service;
  * be read, so the quota is spent on the site's own channels. The newest uploads come from the free feed and are
  * completed by the Data API when it is on; older ones come from the Data API alone. Answers are kept: a channel's facts
  * for a day, lists of videos for half an hour; after that the kept answer is still given at once while a new one is
- * read behind it, so readers rarely wait for YouTube. The facts and the newest uploads outlive the running service
- * (ADR-098), so its start does not make readers wait either.
+ * read behind it, so readers rarely wait for YouTube. The facts, the newest uploads and the start of each list outlive
+ * the running service (ADR-098), so its start does not make readers wait either.
  */
 @Service
 public class PageChannels {
@@ -80,6 +82,8 @@ public class PageChannels {
     private final KeptAnswers stored;
     private final Lasting<ChannelFacts> channels;
     private final Lasting<Newest> newest;
+    /** The first part of each list of a channel by its shape, which its page on the site opens with. */
+    private final Lasting<VideoPage> starts;
     private final Cache<String, VideoPage> pages;
     private final Cache<String, Boolean> failures;
 
@@ -93,6 +97,10 @@ public class PageChannels {
                 key -> api(() -> source.channel(ChannelAddress.ofKey(key))));
         this.newest = new Lasting<>("newest", Newest.class, settings.videosTtl(), STALE_VIDEOS,
                 id -> Optional.of(readNewest(id)));
+        this.starts = new Lasting<>("starts", VideoPage.class, settings.videosTtl(), STALE_VIDEOS, key -> {
+            var parts = key.split("/", 2);
+            return Optional.of(part(parts[1], UploadForm.valueOf(parts[0]), null));
+        });
         this.pages = Caffeine.newBuilder().expireAfterWrite(settings.videosTtl()).maximumSize(5_000).build();
         this.failures = Caffeine.newBuilder().expireAfterWrite(FAILURE_PAUSE).maximumSize(5_000).build();
     }
@@ -165,8 +173,11 @@ public class PageChannels {
                 "https://www.youtube.com/channel/" + id, latest.videos(), more);
     }
 
-    /** Older uploads of the channel, from the start of its list when no token is given. */
-    public VideoPage videos(UUID pageId, String url, @Nullable String pageToken) {
+    /**
+     * A part of the channel's uploads, from the start of the list when no token is given: of every upload, or of those
+     * of one {@code form}.
+     */
+    public VideoPage videos(UUID pageId, String url, @Nullable UploadForm form, @Nullable String pageToken) {
         if (pageToken != null && (pageToken.length() > MAX_PAGE_TOKEN || !pageToken.matches("[\\w-]*"))) {
             throw invalid("pageToken", "The page token is not one the service handed out.");
         }
@@ -177,11 +188,30 @@ public class PageChannels {
         var id = facts(address).map(ChannelFacts::id).orElse(address.value());
         var token = pageToken == null || pageToken.isEmpty() ? null : pageToken;
 
-        return cached("pages", pages, id + "|" + (token == null ? "" : token), () -> {
-            var page = api(() -> source.uploads(id, token, PAGE_SIZE));
-            return page.map(found -> new VideoPage(completed(found.uploads()), found.nextPageToken()))
-                    .orElseGet(() -> new VideoPage(List.of(), null));
-        });
+        if (form != null && token == null) {
+            return starts.get(form + "/" + id).orElseThrow();
+        }
+        var key = String.join("|", id, form == null ? "" : form.name(), token == null ? "" : token);
+        return cached("pages", pages, key, () -> part(id, form, token));
+    }
+
+    private VideoPage part(String channelId, @Nullable UploadForm form, @Nullable String token) {
+        var page = api(() -> form == null
+                ? source.uploads(channelId, token, PAGE_SIZE)
+                : source.playlist(form.listOf(channelId), token, PAGE_SIZE));
+        return page.map(found -> new VideoPage(shaped(completed(found.uploads()), form), found.nextPageToken()))
+                .orElseGet(() -> new VideoPage(List.of(), null));
+    }
+
+    /** Videos marked as the list they come from says; a broadcast that is only announced has nothing to watch yet. */
+    private static List<Video> shaped(List<Video> videos, @Nullable UploadForm form) {
+        return switch (form) {
+            case null -> videos;
+            case VIDEO -> videos;
+            case SHORT -> videos.stream().map(video -> video.as(true, false)).toList();
+            case LIVE -> videos.stream().filter(video -> video.broadcast() != Broadcast.UPCOMING)
+                    .map(video -> video.as(false, true)).toList();
+        };
     }
 
     /** The address of a YouTube channel the published page links to; anything else is not found. */
