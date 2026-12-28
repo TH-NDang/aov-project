@@ -1,0 +1,118 @@
+/* An event whose matches are not known yet: when it is due at the left, who defends the title at the right. */
+.tn-waiting {
+  display: flex;
+  align-items: center;
+  gap: 32px 56px;
+  padding: 28px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-waiting-when {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.tn-waiting-when > small,
+.tn-waiting-holder small {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-waiting-when > h2 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 38px;
+  letter-spacing: -0.02em;
+}
+.tn-waiting-when > p {
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+/* A year in one strip, the months of the event a run on it. */
+.tn-waiting-months {
+  display: grid;
+  max-width: 620px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin: 14px 0 16px;
+  padding: 0;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-raised);
+  list-style: none;
+}
+.tn-waiting-months > li {
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 34px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.tn-waiting-months > li[data-due] {
+  background: var(--hub-text);
+  color: var(--hub-bg);
+  font-weight: 700;
+}
+.tn-waiting-months > li[data-first] {
+  border-start-start-radius: var(--aov-radius-pill);
+  border-end-start-radius: var(--aov-radius-pill);
+}
+.tn-waiting-months > li[data-last] {
+  border-start-end-radius: var(--aov-radius-pill);
+  border-end-end-radius: var(--aov-radius-pill);
+}
+.tn-waiting-holder {
+  --crest: 84px;
+  --crest-ground: var(--hub-raised);
+  display: flex;
+  min-width: 0;
+  max-width: 400px;
+  align-items: center;
+  gap: 18px;
+}
+.tn-waiting-holder > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.tn-waiting-holder strong {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+}
+.tn-waiting-holder > div > a {
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-waiting-holder a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 899.98px) {
+  .tn-waiting {
+    display: grid;
+    gap: 20px;
+    padding: 18px 16px;
+  }
+  .tn-waiting-when > h2 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .tn-waiting-months > li {
+    font-size: 12px;
+    line-height: 30px;
+  }
+  .tn-waiting-holder {
+    --crest: 56px;
+    gap: 14px;
+  }
+  .tn-waiting-holder strong {
+    font-size: 17px;
+    line-height: 22px;
+  }
+}

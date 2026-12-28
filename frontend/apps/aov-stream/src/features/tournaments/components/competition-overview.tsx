@@ -16,6 +16,7 @@ import { useNow } from "../../../lib/use-now"
 import { Bracket } from "./bracket"
 import { CompetitionAwards } from "./competition-awards"
 import { CompetitionDossier, DossierMain, DossierSide } from "./competition-dossier"
+import { CompetitionWaiting } from "./competition-waiting"
 import { EventPartsSection } from "./event-parts"
 import { Podium } from "./podium"
 import { QualificationSection } from "./qualification-links"
@@ -191,15 +192,13 @@ export function CompetitionOverview({
   if (!matches.length)
     return (
       <div className="tn-summary">
-        <div className="hub-state">
-          <h2>{text("Lịch thi đấu chưa được công bố", "The schedule has not been announced")}</h2>
-          <p>
-            {text(
-              "Trận đấu và bảng xếp hạng sẽ xuất hiện tại đây khi ban tổ chức công bố.",
-              "Matches and standings will appear here once the organizer announces them.",
-            )}
-          </p>
-        </div>
+        {finished ? (
+          <div className="hub-state">
+            <h2>{text("Chưa có dữ liệu trận đấu", "No matches recorded yet")}</h2>
+          </div>
+        ) : (
+          <CompetitionWaiting view={view} />
+        )}
         {plan.entrants.length > 0 && <TeamWall view={view} open={() => openTab("teams")} />}
         {parts}
         <QualificationSection view={view} />
