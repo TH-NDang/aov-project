@@ -1553,7 +1553,7 @@ Caller upload trực tiếp object storage bằng `method`, gửi **đúng** `he
 
 Không xem request content type là trusted final MIME; đây chỉ là bước lọc sớm:
 
-- `contentType` ngoài PNG/JPEG/WebP, hoặc `video/mp4` trên asset không phải `TERM_CLIP` (ADR-070) → `422 INVALID_MEDIA_OBJECT`, `context.reason = UNSUPPORTED_FORMAT`, `errors[0].path = contentType`.
+- `contentType` ngoài PNG/JPEG/WebP, hoặc `video/mp4` trên asset không phải `TERM_CLIP` (ADR-070) hay `SKILL_DEMO` (ADR-095) → `422 INVALID_MEDIA_OBJECT`, `context.reason = UNSUPPORTED_FORMAT`, `errors[0].path = contentType`.
 - `sizeBytes` vượt giới hạn → `422 INVALID_MEDIA_OBJECT`, `context.reason = TOO_LARGE`, `context.maxBytes`.
 - Asset không `ACTIVE` → `409 MEDIA_ASSET_NOT_ACTIVE`.
 
@@ -1589,7 +1589,7 @@ Backend:
    gốc (WebP gốc giữ nguyên bytes; PNG/JPEG chuyển WebP nếu nhẹ hơn, không thì giữ bytes gốc). Ảnh không giải mã được ở
    máy chủ (JPEG CMYK, WebP động) thì mọi bề rộng là bytes gốc. Lỗi chỉ ghi log và ghi lên version, không ảnh hưởng
    upload; worker thử lại sau. Wiki lấy ảnh đúng cỡ từ các bản này, không dùng Cloudflare Image Transformations. Video
-   (`TERM_CLIP`) không có bản thu nhỏ.
+   (`TERM_CLIP`, `SKILL_DEMO`) không có bản thu nhỏ.
 
 `200 OK`:
 
@@ -2334,6 +2334,41 @@ trong một transaction; `lines` rỗng cũng là một danh sách, ghi rằng t
 `true`, nếu không thì bỏ qua. Trả `{created, updated, unchanged, skipped}`. Một trang phục xuất hiện hai lần trả 422;
 trang phục không có thật trả 404 và không ghi gì. Mỗi tướng có danh sách được ghi có một audit
 `HERO_SKIN_FEATURES_IMPORTED` `{region, skins}`.
+
+### 39g. Video kỹ năng
+
+[ADR-095](adr/ADR-095-video-ky-nang-tuong.md). `Case = {at, names: [Text], moments: [{at, until, x?, y?, texts: [Text]}], slow:
+[{from, until}]}`, `Text = {locale, text}`. Mọi mốc là giây tính trong video; một tình huống kéo dài tới khi tình huống
+sau bắt đầu. `x`, `y` là phần trăm khung hình; không có cả hai thì chú thích là một dòng chữ không gắn với điểm nào.
+
+```http
+GET /api/wiki/v1/heroes/{heroId}/skill-demos
+```
+
+Công khai, có `ETag`. Trả `{items: [{key, skillKey, durationSeconds, video, still, cases: [Case]}]}` theo thứ tự phát;
+`skillKey` là null với combo, `video` và `still` là tham chiếu ảnh như mọi API công khai, không kèm nguồn. Video mất tệp
+thì không có mục; tướng chưa có video trả mảng rỗng. Tướng chưa xuất bản trả 404 `HERO_NOT_FOUND`; tham số lạ trả 400.
+
+```http
+GET    /api/wiki/v1/admin/heroes/{heroId}/skill-demos
+PUT    /api/wiki/v1/admin/heroes/{heroId}/skill-demos/{key}
+DELETE /api/wiki/v1/admin/heroes/{heroId}/skill-demos/{key}?expectedVersion=N
+```
+
+GET cần `catalog:read`, trả `{items: [Item]}`, `Item = {key, skillKey, position, durationSeconds, videoAssetId,
+stillAssetId, cases, version, updatedAt}`, kể cả tướng chưa xuất bản. PUT và DELETE cần `hero:write`, có hiệu lực ngay.
+PUT nhận `{expectedVersion?, skillKey?, position, durationSeconds, videoAssetId, stillAssetId, cases}`, thay cả video và
+trả `Item`; DELETE trả 204, hai tệp vẫn còn trong Media.
+
+- `position` 0–99; `durationSeconds` 0,5–180; 1–12 tình huống, mỗi tình huống tối đa 8 chú thích và 8 đoạn chậm; mỗi câu
+  1–120 ký tự.
+- 422 `HERO_INVALID_CONTENT`: `key` sai dạng; tình huống đầu không bắt đầu ở giây 0 hoặc các tình huống sai thứ tự; chú
+  thích hay đoạn chậm nằm ngoài tình huống của nó; chỉ có một trong `x`, `y`; một ngôn ngữ có hai câu.
+- 422 `HERO_INVALID_MEDIA`: tệp không dùng được hoặc sai loại (`videoAssetId` là MP4, `stillAssetId` là ảnh, cả hai loại
+  `SKILL_DEMO`).
+- Đã có video mà không gửi hoặc gửi sai `expectedVersion`, hoặc gửi `expectedVersion` khi chưa có, trả 409
+  `HERO_SKILL_DEMO_CONFLICT`. DELETE video không có trả 404 `HERO_SKILL_DEMO_NOT_FOUND`.
+- Audit `HERO_SKILL_DEMO_SAVED` `{key, cases}`, `HERO_SKILL_DEMO_REMOVED` `{key}`.
 
 ---
 

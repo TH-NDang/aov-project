@@ -890,6 +890,28 @@ không có danh sách.
 PK `(list_id, position)`. `V119` nạp sẵn dòng của 327 trang phục Việt Nam đọc từ ảnh chụp game ngày 17/12/2026; chỉ
 nạp cho trang phục có thật và chưa có danh sách.
 
+### Video kỹ năng
+
+`hero.hero_skill_demo` (migration `V135`, [ADR-095](adr/ADR-095-video-ky-nang-tuong.md)): video quay trong game cho thấy
+từng kỹ năng của tướng, mỗi kỹ năng một dòng, cộng các dòng combo. Wiki phát các video của một tướng nối nhau như một
+phim. Dữ liệu biên tập: sửa là có hiệu lực ngay, không đi theo patch.
+
+| Column | Type |
+|---|---|
+| id | UUID PK |
+| hero_id | UUID NOT NULL, FK → `hero.hero(id)` |
+| demo_key | VARCHAR(64) NOT NULL — khóa của video trong tướng, như `skill-1-1`, `combo`; chữ thường, số và gạch nối (CHECK) |
+| skill_key | VARCHAR(64) NULL — kỹ năng trong bộ kỹ năng; null là combo. Không có FK vì bộ kỹ năng là nội dung theo bản |
+| position | INTEGER NOT NULL ≥ 0 — thứ tự phát |
+| duration_seconds | NUMERIC(6,2) NOT NULL > 0 |
+| video_asset_id, still_asset_id | UUID NOT NULL — tham chiếu mềm tới asset `SKILL_DEMO`; Media hỏi module này trước khi xóa |
+| cases | JSONB NOT NULL, mảng không rỗng — `[{at, names:[{locale,text}], moments:[{at, until, x?, y?, texts}], slow:[{from, until}]}]`, giây tính trong video, `x`, `y` là phần trăm khung hình |
+| lock_version | BIGINT NOT NULL — client thấy là `version` / `expectedVersion` |
+| updated_at, updated_by_issuer, updated_by_subject | TIMESTAMPTZ, TEXT, TEXT |
+
+`UNIQUE (hero_id, demo_key)`; Wiki đọc mọi video của một tướng qua ràng buộc này. Sửa ghi audit `HERO_SKILL_DEMO_SAVED`,
+`HERO_SKILL_DEMO_REMOVED` (aggregate `HERO_SKILL_DEMO`), không làm mới cache danh mục vì không danh mục nào chứa video.
+
 ---
 
 # PHẦN B — MEDIA SCHEMA
@@ -928,13 +950,14 @@ ENCHANTMENT_ICON
 PATCH_ART
 CHIBI_STICKER
 TERM_CLIP
+SKILL_DEMO
 OTHER
 ```
 
 `CHIBI_STICKER` là sticker chibi do AI tạo cho tướng hoặc trang phục; tướng, trang phục, biểu cảm và ảnh tham chiếu được ghi trong nguồn của ảnh.
 
-`TERM_CLIP` là clip minh họa thuật ngữ hoặc ảnh đứng thay clip đó (ADR-070). Đây là loại duy nhất có version `video/mp4`;
-version video không có bản thu nhỏ nên không vào hàng chờ `copy_*`.
+`TERM_CLIP` là clip minh họa thuật ngữ hoặc ảnh đứng thay clip đó (ADR-070); `SKILL_DEMO` là video kỹ năng của tướng hoặc
+ảnh đứng thay video đó (ADR-095). Chỉ hai loại này có version `video/mp4`; version video không có bản thu nhỏ nên không vào hàng chờ `copy_*`.
 
 Semantic type không chứa owner ID. Không đặt CHECK cho cột này: thêm loại mới chỉ cần sửa enum `MediaSemanticType`.
 
