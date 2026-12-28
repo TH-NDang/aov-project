@@ -261,6 +261,34 @@ test("the five the champion played the final with fill the best line-up, and are
   )
 })
 
+test("a runner-up who did better on a lane is shown after the fill, and takes the place only when chosen", async () => {
+  const [game] = [gameOf("s-F", "final")]
+  const [blue, red] = game!.content.sides
+  const rivalSide = {
+    ...red!,
+    participants: LANES.map(({ code }) => ({ ...emptyParticipant(code), playerId: `b-${code}` })),
+  }
+  const games = [{ content: { ...game!.content, sides: [blue!, rivalSide], mvpPlayerId: "b-JUNGLE" } }]
+  const players = {
+    ...championGames.entry.content.players,
+    ...Object.fromEntries(LANES.map(({ code }) => [`b-${code}`, { nickname: `rival ${code}` }])),
+  }
+  await step(played, { placements: [line("1", "a")] }, true, { games, entry: { id: "event", content: { players } } })
+
+  await click(button("Sửa"), "edit")
+  assert.equal(button("Chọn rival JUNGLE"), undefined)
+  await click(button("Điền Đội hình tiêu biểu từ A"), "fill")
+  await click(button("Chọn rival JUNGLE"), "choose")
+
+  assert.equal(button("Chọn rival JUNGLE"), undefined)
+  await click(button("Lưu"), "save")
+  await waitFor(() => saved.length === 1)
+  assert.deepEqual(
+    saved[0]!.awards!.map(({ playerId, teamId }) => [playerId, teamId]),
+    LANES.map(({ code }) => (code === "JUNGLE" ? ["b-JUNGLE", "b"] : [`final-${code}`, "a"])),
+  )
+})
+
 test("a best line-up already written is not offered again", async () => {
   const awards = [{ title: lineupTitle, recipientName: "TOP" }]
   await step(played, { placements: [line("1", "a")], awards }, true, championGames)

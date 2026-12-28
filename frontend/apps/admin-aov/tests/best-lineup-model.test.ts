@@ -5,7 +5,9 @@ import {
   championTeam,
   namesBestLineup,
   playedFive,
+  strongerRivals,
   withBestLineup,
+  withLineupPlayer,
 } from "../src/features/tournaments/model/best-lineup-model"
 import { emptyParticipant, LANES } from "../src/features/tournaments/model/tournament-model"
 
@@ -86,4 +88,61 @@ test("the five follow the awards already there, each linked to the player and th
     award("FMVP"),
     { title: "Đội hình tiêu biểu", playerId: "sry", recipientName: "SRY", teamId: "a", teamName: "Azure" },
   ])
+})
+
+/** A game of a final between "a" and "b"; `kda` gives the kills, deaths and assists recorded for some of the players. */
+const finalGame = (mvp: string | null, kda: Record<string, [number, number, number]> = {}) => {
+  const side = (code: "BLUE" | "RED", teamId: string) => ({
+    side: code,
+    teamId,
+    bans: [],
+    participants: LANES.map(({ code: lane }) => {
+      const playerId = `${teamId}-${lane}`
+      const [kills, deaths, assists] = kda[playerId] ?? [null, null, null]
+      return { ...emptyParticipant(lane), playerId, stats: { kills, deaths, assists } }
+    }),
+  })
+  return { mvpPlayerId: mvp, sides: [side("BLUE", "a"), side("RED", "b")] } as Pick<
+    GameContent,
+    "sides" | "mvpPlayerId"
+  >
+}
+const rivalLanes = (...games: Pick<GameContent, "sides" | "mvpPlayerId">[]) =>
+  strongerRivals(games, "a").map(({ lane, teamId, rival }) => [lane, teamId, rival.playerId, rival.mvps])
+
+test("a runner-up with more game MVPs and the better KDA outdid the champion's player of that lane", () => {
+  const lines = { "a-TOP": [2, 2, 2], "b-TOP": [4, 2, 6] } as Record<string, [number, number, number]>
+
+  assert.deepEqual(rivalLanes(finalGame("b-TOP", lines), finalGame("a-MID", lines)), [["TOP", "b", "b-TOP", 1]])
+})
+
+test("more game MVPs with a worse KDA do not make a runner-up the stronger one", () => {
+  assert.deepEqual(rivalLanes(finalGame("b-TOP", { "a-TOP": [4, 1, 6], "b-TOP": [4, 2, 6] })), [])
+})
+
+test("the game MVPs decide alone where a KDA is not recorded", () => {
+  assert.deepEqual(rivalLanes(finalGame("b-TOP", { "a-TOP": [9, 0, 9] })), [["TOP", "b", "b-TOP", 1]])
+  assert.deepEqual(rivalLanes(finalGame("b-TOP"), finalGame("a-TOP")), [])
+})
+
+test("another player takes the place of one in the line-up, and no other award changes", () => {
+  const team = { id: "a", name: "Azure" }
+  const awards = [
+    { ...award("FMVP"), playerId: "sry" },
+    ...withBestLineup([], team, [
+      { id: "sry", name: "SRY" },
+      { id: "pog", name: "PogPog" },
+    ]),
+  ]
+
+  const next = withLineupPlayer(awards, "sry", { id: "b", name: "Bay" }, { id: "anne", name: "Anne" })
+
+  assert.deepEqual(
+    next.map(({ title, playerId, recipientName, teamId }) => [title, playerId, recipientName, teamId]),
+    [
+      ["FMVP", "sry", "Fish", undefined],
+      ["Đội hình tiêu biểu", "anne", "Anne", "b"],
+      ["Đội hình tiêu biểu", "pog", "PogPog", "a"],
+    ],
+  )
 })

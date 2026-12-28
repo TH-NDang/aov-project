@@ -13,7 +13,7 @@ import { Input } from "@aov/ui/components/input"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@aov/ui/components/sheet"
 import { confirmAction, confirmDiscard } from "@/components/confirm-dialog"
 import { tournamentApi, tournamentError, tournamentKeys } from "../api/tournament-api"
-import { championTeam, namesBestLineup, withBestLineup } from "../model/best-lineup-model"
+import { championTeam, lineupHas, namesBestLineup, withBestLineup, withLineupPlayer } from "../model/best-lineup-model"
 import {
   awardRecipient,
   awardTeam,
@@ -25,6 +25,7 @@ import {
   withPlacementTeam,
   type LinkedName,
 } from "../model/final-table-model"
+import { LineupRivals, type NamedRival } from "./lineup-rivals"
 import { LinkedNameField } from "./linked-name-field"
 
 /** What the matches and the rosters of a tournament tell its final table. */
@@ -33,6 +34,8 @@ type TableSources = {
   teamOfPlayer?: (playerId: string) => LinkedName | undefined
   /** The five players a team played the final with, in lane order; null while its games do not tell. */
   fiveOfFinal?: (teamId: string) => LinkedName[] | null
+  /** The lanes on which the other finalist's player did better in the final than this team's. */
+  rivalsOfFinal?: (teamId: string) => NamedRival[]
 }
 
 /** Opens the editor of a tournament's final table. */
@@ -73,6 +76,7 @@ function FinalTableEditor({
   tournament,
   teamOfPlayer,
   fiveOfFinal,
+  rivalsOfFinal,
   onClose,
 }: { tournament: DocumentView<TournamentContent>; onClose: () => void } & TableSources) {
   const client = useQueryClient()
@@ -81,6 +85,7 @@ function FinalTableEditor({
   const [awards, setAwards] = useState<TournamentAward[]>(tournament.content.awards ?? [])
   const [links, setLinks] = useState<TournamentLink[]>(tournament.content.links ?? [])
   const [currency, setCurrency] = useState(tournament.content.localCurrency ?? "")
+  const [rivals, setRivals] = useState<NamedRival[]>([])
   const save = useMutation({
     mutationFn: () =>
       tournamentApi.save("tournaments", tournament, {
@@ -142,6 +147,8 @@ function FinalTableEditor({
   // The best line-up is usually the champion's five of the final, not always: it goes into the form to be checked first.
   const champion = namesBestLineup(awards) ? null : championTeam(placements)
   const five = champion?.id ? fiveOfFinal?.(champion.id) : null
+  // Told only for a line-up filled in here, and only while the champion's player still stands in it.
+  const openRivals = rivals.filter(({ champion: { playerId } }) => lineupHas(awards, playerId))
   const placedTeams = (index: number) =>
     placements.flatMap((line, at) => (line.teamId && at !== index ? [line.teamId] : []))
   return (
@@ -268,6 +275,14 @@ function FinalTableEditor({
                 </div>
               </div>
             ))}
+            {openRivals.length > 0 && (
+              <LineupRivals
+                rivals={openRivals}
+                onPick={({ champion: { playerId }, team, rivalName }) =>
+                  setAwards(withLineupPlayer(awards, playerId, team, rivalName))
+                }
+              />
+            )}
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
@@ -284,7 +299,10 @@ function FinalTableEditor({
                   variant="outline"
                   size="sm"
                   title="Năm tuyển thủ của đội vô địch trong trận chung kết"
-                  onClick={() => setAwards(withBestLineup(awards, champion, five))}
+                  onClick={() => {
+                    setAwards(withBestLineup(awards, champion, five))
+                    setRivals(rivalsOfFinal?.(champion.id!) ?? [])
+                  }}
                 >
                   <UsersRound className="size-4" aria-hidden />
                   Điền Đội hình tiêu biểu từ {champion.name}

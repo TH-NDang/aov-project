@@ -5,7 +5,7 @@ import { Button } from "@aov/ui/components/button"
 import { confirmAction } from "@/components/confirm-dialog"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { FinalTableEditButton } from "@/features/tournaments/components/tournament-final-table-editor"
-import { playedFive } from "@/features/tournaments/model/best-lineup-model"
+import { playedFive, strongerRivals } from "@/features/tournaments/model/best-lineup-model"
 import { CheckMark } from "./content-check"
 import { finalGames } from "./final-match"
 import { FinalNotes } from "./final-notes"
@@ -129,6 +129,24 @@ export function FinalPlaces({
                 })
                 return names?.length === seats?.length ? (names ?? null) : null
               }}
+              rivalsOfFinal={(teamId) =>
+                strongerRivals(
+                  finalGames(ws).map((game) => game.content),
+                  teamId,
+                ).flatMap((entry) => {
+                  const champion = ws.entry.content.players[entry.champion.playerId]
+                  const rival = ws.entry.content.players[entry.rival.playerId]
+                  if (!champion || !rival) return []
+                  return [
+                    {
+                      ...entry,
+                      championName: champion.nickname,
+                      rivalName: { id: entry.rival.playerId, name: rival.nickname },
+                      team: { id: entry.teamId, name: ws.team(entry.teamId).name },
+                    },
+                  ]
+                })
+              }
             />
           )}
         </div>
