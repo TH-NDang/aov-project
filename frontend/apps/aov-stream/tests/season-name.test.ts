@@ -11,6 +11,12 @@ test("a competition reads by its circuit's short name and the season", () => {
   assert.equal(circuitShortName("Arena of Valor International Championship", aic), "AIC")
 })
 
+test("a circuit named in one language opens the seasons named in the other", () => {
+  const seriesB = { name: "Arena of Glory Series B", shortName: "AOG Series B" }
+  assert.equal(circuitShortName("Đấu Trường Danh Vọng Series B Mùa Xuân 2021", seriesB), "AOG Series B Mùa Xuân 2021")
+  assert.equal(circuitShortName("Đấu Trường Danh Vọng Series B", seriesB), "AOG Series B")
+})
+
 test("a name the circuit does not open, or a circuit without a short name, keeps the whole name", () => {
   assert.equal(circuitShortName("AOV Crown Series 2026", aic), "AOV Crown Series 2026")
   assert.equal(
