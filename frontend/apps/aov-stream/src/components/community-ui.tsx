@@ -1,5 +1,6 @@
 import { infiniteQueryOptions } from "@tanstack/react-query"
 import { profileKindLabels, type CommunityProfile, type PersonRole, type ProfileKind } from "@aov/community-contracts"
+import { expectedMonthsText, type EventDates } from "@aov/community-contracts/event-dates"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { StreamIcon } from "./stream-icon"
 import { streamLanguageTag, streamText, useStreamLocale } from "./stream-locale"
@@ -106,6 +107,11 @@ export function dayRange(
   const unknown = streamText("Chưa rõ", "Unknown")
   return `${start || unknown} – ${end || unknown}`
 }
+
+/** When a competition is played: its days, the months it is expected in while no day is set, or that it still waits. */
+export const eventDays = (dates: EventDates) =>
+  expectedMonthsText(dates, streamLanguageTag()) ??
+  dayRange(dates.startsOn, dates.endsOn, streamText("Chờ lịch", "To be scheduled"))
 
 const COMPETITION_STATUS_NAMES: Record<CompetitionStatus, readonly [string, string]> = {
   ONGOING: ["Đang diễn ra", "Ongoing"],

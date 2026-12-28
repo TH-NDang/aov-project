@@ -3,7 +3,7 @@ import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
 import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
-import { dayRange } from "../../../components/community-ui"
+import { eventDays } from "../../../components/community-ui"
 import { CompetitionClock, CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { MatchStatus } from "../../../components/match-card"
 import { RegionMark } from "../../../components/region-mark"
@@ -109,7 +109,7 @@ export function EventStage({ entry }: { entry: CompetitionView }) {
             </Tip>
           </h3>
           <p>
-            <span>{dayRange(tournament.startsOn, tournament.endsOn)}</span>
+            <span>{eventDays(tournament)}</span>
             {plan.entrants.length > 0 && (
               <span>{text(`${plan.entrants.length} đội`, `${plan.entrants.length} teams`)}</span>
             )}
@@ -192,7 +192,7 @@ export function ComingEvent({ entry, alone }: { entry: CompetitionView; alone?: 
             </strong>
           </Tip>
           <span>
-            <span>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</span>
+            <span>{eventDays(tournament)}</span>
             {plan.entrants.length > 1 && (
               <span>{text(`${plan.entrants.length} đội`, `${plan.entrants.length} teams`)}</span>
             )}

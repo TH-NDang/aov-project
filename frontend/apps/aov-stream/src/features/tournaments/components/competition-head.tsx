@@ -3,7 +3,7 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { prizeLedger } from "@aov/community-contracts/prize-money"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { dayRange } from "../../../components/community-ui"
+import { eventDays } from "../../../components/community-ui"
 import { CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { RegionMark } from "../../../components/region-mark"
 import { Stage } from "../../../components/stage"
@@ -111,7 +111,7 @@ export function CompetitionHead({
               <Tip label={text("Ngày diễn ra", "Dates")}>
                 <span>
                   <StreamIcon name="calendar" size={15} />
-                  {dayRange(tournament.startsOn, tournament.endsOn)}
+                  {eventDays(tournament)}
                 </span>
               </Tip>
               {plan.entrants.length > 0 && (

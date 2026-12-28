@@ -138,6 +138,23 @@ test("a season still to come has its place while only its wildcard is on, and no
   assert.deepEqual(circuitRows([], { now: NOW }).rows, [])
 })
 
+test("a circuit that begins next year takes no line from those already played", () => {
+  const first = competition([], {
+    id: "first",
+    tournament: { name: "first", status: "ANNOUNCED", tier: "S", year: 2027, expectedFrom: "2027-09" },
+    plan: { circuit: "New" },
+  })
+  const { rows } = circuitRows([first, season("winter", "2026-08-29", "2026-11-07", "a", { tier: "A" })], {
+    now: NOW,
+    most: 1,
+  })
+
+  assert.deepEqual(
+    rows.map(({ key }) => key),
+    ["Cup"],
+  )
+})
+
 test("a season of next year opens no column of its own yet", () => {
   const spring = competition([], {
     id: "spring",
@@ -221,6 +238,19 @@ test("the next year opens its column when it comes, not before", () => {
 
   assert.deepEqual(circuitHistory(cup, { now: NOW }).years, [2026])
   assert.deepEqual(circuitHistory(cup, { now: Date.parse("2027-01-02T00:00:00Z") }).years, [2027, 2026])
+})
+
+test("an event of no circuit has a line of its own only once it has begun", () => {
+  const cup = (id: string, tournament: object) =>
+    competition([], { id, tournament: { name: id, year: 2026, ...tournament }, plan: { circuit: "" } })
+
+  assert.deepEqual(
+    kinds([
+      cup("on", { status: "ONGOING", startsOn: "2026-11-20", endsOn: "2026-11-29" }),
+      cup("ahead", { status: "ANNOUNCED", expectedFrom: "2026-12" }),
+    ]),
+    [["other", ["on"]]],
+  )
 })
 
 test("qualifiers stay on the page of their event, and a season whose champion is not known keeps its place", () => {

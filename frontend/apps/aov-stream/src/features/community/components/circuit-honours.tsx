@@ -1,6 +1,6 @@
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
-import { dayRange } from "../../../components/community-ui"
+import { eventDays } from "../../../components/community-ui"
 import { CompetitionClock, StatusBadge } from "../../../components/competition-card"
 import { Crest } from "../../../components/crest"
 import { EntityPageLink } from "../../../components/go-link"
@@ -85,7 +85,7 @@ function HonourLine({
   const { tournament } = view.content
   const status = competitionStatus(view.content)
   const named = seasonName(tournament.name, circuit)
-  const days = dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))
+  const days = eventDays(tournament)
   return (
     <li className="tn-honour">
       <Link to={`/competitions/${view.id}`}>

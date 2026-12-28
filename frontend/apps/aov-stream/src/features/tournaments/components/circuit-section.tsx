@@ -2,7 +2,7 @@ import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { Link } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { dayRange } from "../../../components/community-ui"
+import { eventDays } from "../../../components/community-ui"
 import { CompetitionClock, CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { FoldButton } from "../../../components/fold-button"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -45,7 +45,7 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
           </Tip>
           <TierMark entry={view} size={18} />
         </strong>
-        <span>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</span>
+        <span>{eventDays(tournament)}</span>
       </span>
       {won ? (
         <span className="tn-season-champion">

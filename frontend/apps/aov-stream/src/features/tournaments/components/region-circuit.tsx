@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView, ReferenceName } from "@aov/community-contracts"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
-import { dayRange } from "../../../components/community-ui"
+import { eventDays } from "../../../components/community-ui"
 import { ReferenceCard } from "../../../components/reference-card"
 import { StreamCircuitMark } from "../../../components/stream-circuit-mark"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -46,7 +46,7 @@ function LatestSeason({ view, circuit }: { view: CompetitionView; circuit: Refer
         <small>
           {status === "ONGOING" ? text("Mùa đang diễn ra", "Season under way") : text("Mùa gần nhất", "Latest season")}
         </small>
-        <time dateTime={tournament.startsOn ?? undefined}>{dayRange(tournament.startsOn, tournament.endsOn)}</time>
+        <time dateTime={tournament.startsOn ?? undefined}>{eventDays(tournament)}</time>
       </span>
       <Tip label={tournament.name} cut>
         <b>

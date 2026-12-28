@@ -3,7 +3,7 @@ import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
 import { CompetitionLogo } from "../../../components/competition-card"
-import { dayRange } from "../../../components/community-ui"
+import { eventDays } from "../../../components/community-ui"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { partTitle } from "../../../lib/event-families"
@@ -98,7 +98,7 @@ export function SeasonLine({
             {main ? eventName(partTitle(view, main)) : <CompetitionName view={view} />}
           </Link>
         </Tip>
-        <small>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</small>
+        <small>{eventDays(tournament)}</small>
       </span>
       {children && <span className="pt-season-more">{children}</span>}
       <StreamIcon name="chevronRight" size={16} />

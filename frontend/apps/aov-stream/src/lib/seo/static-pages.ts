@@ -6,6 +6,7 @@ import type {
   PlayerContent,
   TeamContent,
 } from "@aov/community-contracts"
+import { expectedMonthsText } from "@aov/community-contracts/event-dates"
 import { personRoleLabels } from "@aov/community-contracts/pages"
 import { localeText, type LocaleText } from "@aov/ui/lib/locale-text"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
@@ -183,6 +184,8 @@ export function buildStaticPages(catalog: StreamCatalog, options: StaticPageOpti
   const day = (value: string | null | undefined) =>
     value && /^\d{4}-\d{2}-\d{2}/.test(value) ? formatCalendarDate(value.slice(0, 10), undefined, locale) : null
   const dates = ({ content: { tournament } }: CompetitionView) => {
+    const expected = expectedMonthsText(tournament, locale)
+    if (expected) return expected
     const [from, to] = [day(tournament.startsOn), day(tournament.endsOn)]
     return from && to && from !== to
       ? `${from} – ${to}`

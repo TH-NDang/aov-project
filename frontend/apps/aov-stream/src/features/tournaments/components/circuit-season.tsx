@@ -1,4 +1,5 @@
 import { Link } from "react-router"
+import { expectedMonthsText } from "@aov/community-contracts/event-dates"
 import { CompetitionClock } from "../../../components/competition-card"
 import { Crest } from "../../../components/crest"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -28,7 +29,7 @@ export function CircuitSeason({
   dim?: boolean
   dated?: boolean
 }) {
-  const { text, eventName } = useStreamLocale()
+  const { text, eventName, languageTag } = useStreamLocale()
   const { circuit, plan, tournament } = view.content
   const word = seasonInYear(eventName(tournament.name), eventName(circuit?.name || plan.circuit || ""), year)
   const name = dated ? [word, year].filter(Boolean).join(" ") : word
@@ -55,7 +56,7 @@ export function CircuitSeason({
             </strong>
             {status === "ONGOING" || status === "CANCELLED"
               ? name && <small>{name}</small>
-              : !over && <CompetitionClock entry={view} />}
+              : !over && (expectedMonthsText(tournament, languageTag) ?? <CompetitionClock entry={view} />)}
           </span>
         </Link>
       </li>

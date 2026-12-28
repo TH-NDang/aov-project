@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
-import { dayRange } from "../../../components/community-ui"
+import { eventDays } from "../../../components/community-ui"
 import { CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { StreamIcon } from "../../../components/stream-icon"
 import { TeamName } from "../../../components/team-name"
@@ -155,7 +155,7 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
               {
                 key: "days",
                 icon: <StreamIcon name="calendar" size={13} />,
-                value: dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled")),
+                value: eventDays(tournament),
               },
               plan.entrants.length > 0 && {
                 key: "teams",

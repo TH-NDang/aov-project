@@ -1,6 +1,6 @@
 import type { CompetitionView, ReferenceName } from "@aov/community-contracts"
 import { foldSearchText } from "@aov/ui/lib/search-text"
-import { competitionStatus } from "./competition-model.ts"
+import { competitionStatus, firstDay } from "./competition-model.ts"
 
 /**
  * The circuit a region of entrants is named after, such as "AOG" for the teams that came through Arena of Glory: the
@@ -21,7 +21,7 @@ export function circuitOfRegion(names: readonly ReferenceName[] | undefined, reg
  */
 export function latestSeason(seasons: readonly CompetitionView[], except?: string, now = Date.now()) {
   const main = seasons.filter((view) => view.id !== except && !view.content.tournament.parentTournamentId)
-  const startOf = (view: CompetitionView) => view.content.tournament.startsOn ?? ""
+  const startOf = (view: CompetitionView) => firstDay(view) ?? ""
   const begun = main.filter((view) => {
     const status = competitionStatus(view.content, now)
     return status === "ONGOING" || status === "FINISHED"

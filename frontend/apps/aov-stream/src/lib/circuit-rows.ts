@@ -1,6 +1,6 @@
 import type { CompetitionView } from "@aov/community-contracts"
 import { competitionChampion, type ChampionTeam } from "./champion-model.ts"
-import { byRecency, competitionStatus, isOver, type CompetitionStatus } from "./competition-model.ts"
+import { byRecency, competitionStatus, firstDay, isOver, type CompetitionStatus } from "./competition-model.ts"
 import { aheadCompetitions, seasonRows } from "./directory-model.ts"
 
 const DAY = 86_400_000
@@ -85,8 +85,7 @@ export type RowSeason = { view: CompetitionView; winner: ChampionTeam | null; st
 export type CircuitRow = { key: string; view: CompetitionView; holder: string | null; years: RowSeason[][] }
 
 /** The year a season belongs to: the one it is named for, else the one it starts in. */
-const yearOf = ({ content: { tournament } }: CompetitionView) =>
-  tournament.year ?? Number(tournament.startsOn?.slice(0, 4) ?? 0)
+const yearOf = (view: CompetitionView) => view.content.tournament.year ?? Number(firstDay(view)?.slice(0, 4) ?? 0)
 
 /** Every season of a circuit, newest first: those over, with their champion if one won, and the one on now or next. */
 function rowSeasons(mains: CompetitionView[], now: number) {
@@ -108,11 +107,12 @@ const byYear = (seasons: RowSeason[], years: number[]) =>
 /**
  * The main circuits over the last `span` years, the newest year first, in the order of their banners: of each year its
  * seasons newest first, those that are over with their champion and the one on now or next without, so the two are
- * never told in one place.
+ * never told in one place. A circuit with nothing in these years, such as one that begins next year, takes no line from
+ * the `most` there are.
  */
-export function circuitRows(views: CompetitionView[], { span = 3, now = Date.now() } = {}) {
+export function circuitRows(views: CompetitionView[], { span = 3, most = 6, now = Date.now() } = {}) {
   const circuits = byCircuit(views)
-  const rows = championBanners(views, { now }).map(({ key, view, won }) => {
+  const rows = championBanners(views, { now, most: Infinity }).map(({ key, view, won }) => {
     const mains = seasonRows(circuits.get(key)!).flatMap((row) => (row.part ? [] : [row.view]))
     const seasons = rowSeasons(mains, now).filter(({ winner, status }) => winner || !isOver(status))
     return { key, view, holder: won ? view.id : null, seasons }
@@ -126,7 +126,8 @@ export function circuitRows(views: CompetitionView[], { span = 3, now = Date.now
     years,
     rows: rows
       .map(({ seasons, ...row }): CircuitRow => ({ ...row, years: byYear(seasons, years) }))
-      .filter((row) => row.years.some((seasons) => seasons.length)),
+      .filter((row) => row.years.some((seasons) => seasons.length))
+      .slice(0, most),
   }
 }
 
@@ -144,6 +145,11 @@ const RECENT = 3
 /** Ways into an event, and matches for show, are read on the page of their event. */
 const ASIDE = ["QUALIFIER", "SHOWMATCH", "SOLO"]
 
+const begun = ({ content }: CompetitionView, now: number) => {
+  const status = competitionStatus(content, now)
+  return status === "ONGOING" || isOver(status)
+}
+
 /**
  * Every circuit over every year it was played, the newest year first, the circuit with the most seasons leading its
  * group; and the teams by how many of these seasons they won, those with two titles or more.
@@ -156,8 +162,10 @@ export function circuitHistory(views: CompetitionView[], { now = Date.now() } = 
     const mains = seasonRows(list).flatMap(({ view, part }) =>
       part || ASIDE.includes(view.content.tournament.competitionType ?? "") ? [] : [view],
     )
-    // Events outside any circuit stand for themselves.
-    const lines = key ? [{ key, mains }] : mains.map((view) => ({ key: view.id, mains: [view] }))
+    // Events outside any circuit stand for themselves, once they have begun: until then the calendar tells of them.
+    const lines = key
+      ? [{ key, mains }]
+      : mains.filter((view) => begun(view, now)).map((view) => ({ key: view.id, mains: [view] }))
     return lines
       .map((line) => ({ ...line, seasons: rowSeasons(line.mains, now) }))
       .filter((line) => line.seasons.length)

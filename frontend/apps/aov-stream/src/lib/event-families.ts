@@ -1,11 +1,11 @@
 import type { CompetitionView } from "@aov/community-contracts"
-import { byRecency } from "./competition-model.ts"
+import { byRecency, firstDay } from "./competition-model.ts"
 import { partName } from "./season-name.ts"
 
 /** A main event with the parts of it that are in the same list: its qualifiers, wildcard or show matches. */
 export type EventFamily<T> = { head: T; parts: T[] }
 
-const startOf = (view: CompetitionView) => view.content.tournament.startsOn || view.content.tournament.endsOn || "9999"
+const startOf = (view: CompetitionView) => firstDay(view) ?? "9999"
 
 /** The main event a competition is a part of, when that event is among `ids`; null for a main event. */
 function mainEventIn(view: CompetitionView, ids: ReadonlySet<string>) {
@@ -47,7 +47,7 @@ export function eventCount(total: number, loaded: readonly CompetitionView[]) {
 /** A part's name under its main event, such as "Wildcard" under "Arena of Valor Premier League 2026". */
 export function partTitle(part: CompetitionView, main: CompetitionView) {
   const { tournament, circuit, plan } = main.content
-  const year = tournament.year || Number(tournament.startsOn?.slice(0, 4)) || 0
+  const year = tournament.year || Number(firstDay(main)?.slice(0, 4)) || 0
   return partName(part.content.tournament.name, tournament.name, circuit?.name || plan.circuit || null, year)
 }
 

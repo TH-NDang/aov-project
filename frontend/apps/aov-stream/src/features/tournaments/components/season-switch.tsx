@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@aov/ui/components/public-overlay"
-import { competitionStatusLabels, dayRange } from "../../../components/community-ui"
+import { competitionStatusLabels, eventDays } from "../../../components/community-ui"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -121,7 +121,7 @@ function SeasonChoice({
   const { tournament } = view.content
   const status = competitionStatus(view.content)
   const won = status === "FINISHED" && !part ? competitionChampion(view) : null
-  const days = dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))
+  const days = eventDays(tournament)
   return (
     <span className="wy-menu-row" data-part={part || undefined}>
       {!part &&

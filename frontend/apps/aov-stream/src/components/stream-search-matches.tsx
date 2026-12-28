@@ -4,7 +4,7 @@ import { personRoleLabels, profileKindLabels } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 import { CompetitionLogo, StatusBadge } from "./competition-card"
-import { dayRange, hueOf, personRoleEnglish, profileKindEnglish, regionKey, regionName, TimeAgo } from "./community-ui"
+import { eventDays, hueOf, personRoleEnglish, profileKindEnglish, regionKey, regionName, TimeAgo } from "./community-ui"
 import { MatchStatus } from "./match-card"
 import { OfficialMark } from "./official-name"
 import { PageMark, ProfileMark } from "./page-mark"
@@ -176,7 +176,7 @@ function SuggestionMeta({ suggestion, named }: { suggestion: Suggestion; named?:
       return (
         <>
           <StatusBadge status={competitionStatus(suggestion.entry.content)} size="small" />
-          <span>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</span>
+          <span>{eventDays(tournament)}</span>
         </>
       )
     }

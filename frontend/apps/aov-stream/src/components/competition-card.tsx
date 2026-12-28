@@ -8,7 +8,7 @@ import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
 import { TeamName } from "./team-name"
 import { ThemedLogo } from "./themed-logo"
-import { competitionStatusLabels, dayRange, hueOf } from "./community-ui"
+import { competitionStatusLabels, eventDays, hueOf } from "./community-ui"
 import { competitionChampion } from "../lib/champion-model"
 import { competitionStatus, type CompetitionStatus } from "../lib/competition-model"
 import { daysUntil } from "../lib/countdown"
@@ -106,7 +106,6 @@ export function CompetitionClock({ entry }: { entry: CompetitionView }) {
  * stands.
  */
 export function CompetitionCard({ entry }: { entry: CompetitionView }) {
-  const { text } = useStreamLocale()
   const { tournament } = entry.content
   const status = competitionStatus(entry.content)
   const won = competitionChampion(entry)
@@ -127,7 +126,7 @@ export function CompetitionCard({ entry }: { entry: CompetitionView }) {
         </Tip>
         <span className="tn-card-meta">
           <TierMark entry={entry} size={18} />
-          {dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}
+          {eventDays(tournament)}
         </span>
         {won ? (
           <span className="tn-card-champion">
