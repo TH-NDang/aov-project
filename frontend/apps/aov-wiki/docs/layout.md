@@ -372,6 +372,8 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   N tướng", compact một hàng vuốt ngang.
 - **Tăng giảm mạnh nhất** (`rankingMovers`): thắng, chọn, cấm; năm tướng tăng và năm tướng giảm mỗi cột, compact ba tướng
   và một thanh chuyển. Tỷ lệ thắng chỉ xét tướng có tỷ lệ chọn từ 1% ở cả hai lần, vì số trận quá ít thì tỷ lệ nhảy.
+  Khu vực ít trận (`boardMatches`, hiện là Indonesia) chỉ kể tướng lệch hơn mức may rủi, và đầu trang ghi "Ít trận nên tỷ
+  lệ thắng dễ dao động".
 - **Tất cả tướng**: bộ lọc vai trò và "Đổi ở bản này", rồi các cách xem (`view`): Tỷ lệ (tier, ba tỷ lệ, đường xu hướng),
   Mỗi trận (năm chỉ số), Biểu đồ (`MetaMap`: tỷ lệ thắng theo chọn + cấm, trục ngang theo thang log). Cột sắp xếp nằm trong `sort`, `by=change` là xếp theo mức tăng giảm.
 - Bấm một tướng ở bất cứ đâu mở `RankedHeroPanel` (hộp thoại trên wide, tấm trượt trên compact): đường của một tỷ lệ qua mọi

@@ -44,6 +44,11 @@ Số liệu đang có:
 - **Đổi tier chỉ được báo khi hơn mức ngẫu nhiên** (`draftTierMove`): tier khác nhau, và có mặt lệch ít nhất 2,5 lần
   sai số chuẩn, cùng mức `trends` đang dùng. Ở đấu hạng (`rankedTierMove`) bảng của game không ghi số ván, nên mức ngẫu
   nhiên được đo từ hai lần chụp: điểm phải lệch ít nhất 0,4.
+- **Nơi ít trận thì tỷ lệ thắng tính nhẹ hơn** (29/12/2026). Với `n` là số trận của tướng trong tuần, phần thắng nhân thêm
+  3,6 / (3,6 + 2500 / n): 3,6 là phương sai thật của tỷ lệ thắng giữa các tướng, 2500 / n là phần do may rủi. Ở đó đổi
+  tier, và "tăng giảm mạnh nhất" của tỷ lệ thắng, chỉ được báo khi lệch ít nhất 2,5 lần sai số chuẩn. Số trận mỗi tuần
+  không có trong game nên được ước tính và ghi ở `boardMatches` (`packages/ui/src/lib/hero-ranking.ts`); hiện chỉ có
+  Indonesia, khoảng 22.000 trận. Nơi không ghi ở đó tính như cũ.
 - **Tên tier nói đúng điều nó đo**: ở giải là mức các đội ưu tiên (Ưu tiên hàng đầu, Rất được ưu tiên, Thường gặp,
   Thỉnh thoảng gặp, Ít gặp), ở đấu hạng là sức mạnh (Mạnh nhất, Rất mạnh, Mạnh, Trung bình, Yếu hoặc ít người chơi).
 - **Hiện ở Stream**: Thống kê của giải chỉ có hai tier cao nhất, bảng đủ T0 đến T4 có trang riêng (`view=tiers`), xem
@@ -87,4 +92,12 @@ Số liệu đang có:
 - Đấu hạng, cùng tuần 13/12–19/12/2026 ở Việt Nam, Thái Lan và Indonesia: cùng một bộ mốc cho 10–14 tướng T0, 9–13 T1,
   23–24 T2, 26–41 T3, 46–55 T4, nên không cần mốc riêng cho từng khu vực. Việt Nam và Thái Lan có 53% tướng cùng tier,
   94% lệch không quá một tier; Việt Nam và Indonesia 43% và 75%. Tier vì vậy luôn đọc theo từng khu vực.
+- Đấu hạng, hai tuần liền không có bản cập nhật (13–19/12 và 19–25/12/2026, Indonesia 20–26/12):
+  - Tỷ lệ thắng của hai tuần tương quan 0,995 ở Việt Nam, 0,986 ở Thái Lan, 0,981 ở Đài Loan, nhưng chỉ 0,60 ở Indonesia,
+    trong khi tỷ lệ chọn và cấm ở Indonesia vẫn là 0,99. Số đã được đối chiếu với ảnh gốc.
+  - Bình phương mức lệch của tỷ lệ thắng nhân với tỷ lệ chọn cho ra số trận: khoảng 22.000 trận một tuần ở Indonesia (trung
+    vị và trung bình cho cùng một số), từ khoảng 600.000 trở lên ở ba nơi kia.
+  - Tỷ lệ thắng đã tính nhẹ của tuần trước đoán tuần sau với độ dốc 0,98 (không tính nhẹ: 0,68) và sai số nhỏ nhất trong các
+    mức đã thử.
+  - Tướng bị báo đổi tier ở Indonesia: 51 trước, 4 sau. Ba nơi kia không đổi: 0, 0 và 1.
 - `packages/ui/tests/hero-tier.test.mjs`, `apps/aov-stream/tests/hero-tiers.test.ts`.
