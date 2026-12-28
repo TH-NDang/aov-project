@@ -937,6 +937,10 @@ snapshot cũ hay trong yêu cầu được đọc rồi bỏ. Trang PLAYER và P
 do người đại diện đã xác minh tự chọn. Admin bỏ các ô ảnh đó; Stream vẽ huy hiệu từ tên. V026 gỡ các liên kết ảnh còn lại
 trong hồ sơ, snapshot và lịch sử kế hoạch; xóa tệp trong kho ảnh là việc riêng.
 
+Từ 28/12/2026, theo yêu cầu của chủ dự án, mục Bình luận và dẫn chương trình của Stream có ảnh bình luận viên và MC, cắt từ
+lễ Valor Awards X. Ảnh nằm trong ứng dụng Stream (`voice-photos.ts`), máy chủ vẫn không giữ ảnh; trang Bản quyền và nguồn ghi
+nơi lấy. Người chưa có ảnh vẫn dùng huy hiệu từ tên.
+
 ## Họ tên thật và ngày sinh ở lại Admin (24/11/2026)
 
 Giải và ván đã công bố gọi tuyển thủ bằng biệt danh: `fullName` và `birthDate` luôn trống trong `players` của
@@ -948,12 +952,12 @@ thủ, danh bạ và tìm kiếm của Admin vẫn có đủ; cả hai chỉ dù
 `GET /competitions/participants` liệt kê đội, tuyển thủ hoặc nhân sự (ê-kíp phát sóng, ban huấn luyện) có trong các giải đã
 công bố, mỗi mục một lần, theo tên ở giải mới nhất, kèm số giải và giải đó. Tuyển thủ kèm đội trong danh sách đăng ký; nhân
 sự kèm vai trò và đội, `id` là trang PERSON hoặc PLAYER của họ. Không có ảnh và họ tên thật. Stream dùng nó cho tìm kiếm
-và ô tìm đội, tuyển thủ cũ ở cuối trang Đội và tuyển thủ; `/teams/{id}`, `/players/{id}` và `/people/{id}` dựng trang từ
+và ô tìm đội, tuyển thủ cũ ở cuối trang Đội tuyển; `/teams/{id}`, `/players/{id}` và `/people/{id}` dựng trang từ
 `GET /competitions` lọc theo `teamId`, `playerId`, `personPageId`, và chuyển sang hồ sơ khi hồ sơ được công bố. Có `q`
 thì tìm theo mục "Tìm kiếm công khai của Stream" bên dưới.
 
 `GET /competitions/scene` trả các đội có thi đấu trong 365 ngày qua kèm đội hình và ban huấn luyện đăng ký gần nhất, và những
-người bình luận, dẫn chương trình của các giải đó (ADR-074). Stream dùng nó cho trang Đội và tuyển thủ (`/teams`).
+người bình luận, dẫn chương trình của các giải đó (ADR-074). Stream dùng nó cho trang Đội tuyển (`/teams`) và mục Bình luận và dẫn chương trình của trang Giải đấu, nơi khách mời phân tích không có mặt.
 
 ## Tìm kiếm công khai của Stream (18/12/2026)
 
