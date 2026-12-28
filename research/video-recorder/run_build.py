@@ -151,19 +151,17 @@ def lattice(kit, frames, known=None):
              ("aic26", grid.aic26(width, height)), ("native", grid.native(width, height))]
     if known:
         cheap.insert(0, ("previous", known))
-    scored = []
+    tried = []
 
     def score(how, strips):
         good, items, weaker = readable(kit, frames, strips)
-        scored.append((good >= 25 and weaker >= WEAKER_TEAM, good >= 25, items, good, how, strips))
-
-    def best():
-        return max(scored, key=lambda s: s[:4])
+        tried.append(board_fit.Tried(good >= 25 and weaker >= WEAKER_TEAM, good >= 25, items, good, how, strips))
 
     for how, strips in cheap:
         score(how, strips)
-    if best()[0]:
-        return best()[5], best()[4]
+    first = board_fit.at_once(tried)
+    if first:
+        return first.strips, first.how
 
     boxes = []
     order = frames[len(frames) // 2::2] + frames[len(frames) // 4:len(frames) // 2:2]
@@ -174,14 +172,16 @@ def lattice(kit, frames, known=None):
     strips = grid.complete(grid.strips(boxes))
     if len(strips) == 10:
         score("icons", strips)
-    if best()[0]:
-        return best()[5], best()[4]
+    best = board_fit.best(tried)
+    if best.both:
+        return best.strips, best.how
 
     fitted = board_fit.fit(kit.slots, frames, cheap + grid.native_sizes(width, height))
     if fitted:
         score(f"fitted {fitted[1]}", fitted[0])
-    if best()[3] >= 10:
-        return best()[5], best()[4]
+        best = board_fit.best(tried)
+    if best.rows >= 10:
+        return best.strips, best.how
     # A board shown only now and then is on few frames of any sample, so the fit itself has to do.
     return (fitted[0], f"fitted {fitted[1]}") if fitted else (None, None)
 

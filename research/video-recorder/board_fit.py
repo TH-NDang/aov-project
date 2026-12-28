@@ -4,6 +4,8 @@ items; the one that reads the most items is then moved, each team's column by it
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 from grid import SLOTS, Strip
 
 ROWS = 5
@@ -23,6 +25,29 @@ LIFTS = (-3.0, 0.0, 3.0)
 ASIDE = (-2.0, 0.0, 2.0)
 UP = (-1.5, 0.0, 1.5)
 BEST_FRAMES = 3
+
+
+class Tried(NamedTuple):
+    """How a lattice reads a sample of frames, in the order lattices are weighed: whether it reads both teams well,
+    whether it reads enough rows at all, the items and the rows read; then its name and its strips."""
+
+    both: bool
+    enough: bool
+    items: int
+    rows: int
+    how: str
+    strips: list[Strip]
+
+
+def best(tried: list[Tried]) -> Tried:
+    return max(tried, key=lambda t: t[:4])
+
+
+def at_once(tried: list[Tried]) -> Tried | None:
+    """The lattice taken without looking further: the one that reads the most items, when it reads both teams well. Not
+    another one that does: where the most items stand in too few rows, a lattice still to be found may read more."""
+    most = max(tried, key=lambda t: (t.items, t.rows))
+    return most if most.both else None
 
 
 def moved(strips: list[Strip], dx: float = 0.0, dy: float = 0.0) -> list[Strip]:

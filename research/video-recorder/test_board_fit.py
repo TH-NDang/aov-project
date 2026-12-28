@@ -27,6 +27,26 @@ def boards():
     return [("native", grid.native(1920, 1080)), ("w26", grid.w26(1920, 1080))]
 
 
+def tried(how, items, rows, both=True):
+    return board_fit.Tried(both, rows >= 25, items, rows, how, [])
+
+
+class ChoiceTest(unittest.TestCase):
+    def test_a_lattice_that_reads_the_most_items_and_both_teams_is_taken_at_once(self):
+        self.assertEqual(board_fit.at_once([tried("w26", 90, 50), tried("native", 160, 55)]).how, "native")
+
+    def test_a_lattice_that_meets_one_column_only_is_not_taken_at_once(self):
+        self.assertIsNone(board_fit.at_once([tried("w26", 90, 30, both=False), tried("native", 20, 26)]))
+
+    def test_no_other_is_taken_at_once_while_the_most_items_stand_in_too_few_rows(self):
+        self.assertIsNone(board_fit.at_once([tried("w26", 90, 20, both=False), tried("native", 60, 40)]))
+
+    def test_the_best_reads_both_teams_before_it_reads_more_items(self):
+        one_team = tried("w26", 120, 40, both=False)
+        self.assertEqual(board_fit.best([one_team, tried("icons", 90, 50)]).how, "icons")
+        self.assertEqual(board_fit.best([one_team, tried("icons", 90, 20, both=False)]).how, "w26")
+
+
 class FitTest(unittest.TestCase):
     def test_a_board_a_few_pixels_lower_is_met(self):
         true = board_fit.moved(grid.w26(1920, 1080), dy=4)
