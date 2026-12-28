@@ -20,6 +20,7 @@ export const IMAGE_TYPE_LABELS: Record<string, string> = {
   AUTO_CHESS_ICON: "Biểu tượng Cờ Liên Quân",
   MAP_ICON: "Biểu tượng bản đồ",
   TERM_CLIP: "Clip thuật ngữ",
+  SKILL_DEMO: "Video kỹ năng",
   OTHER: "Ảnh khác",
 }
 
