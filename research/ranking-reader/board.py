@@ -225,7 +225,10 @@ def role_feature(picture: np.ndarray) -> np.ndarray:
 
 def board_of(lines: list[list[Number]]) -> str | None:
     """The rates end in a percent sign, the match figures never do."""
-    texts = [number.text for numbers in lines for number in numbers]
+    every = [number for numbers in lines for number in numbers]
+    # The portraits at the end of a rates row and a row that fades out read as loose glyphs: they have no say.
+    sure = [number for number in every if number.distance <= SURE_GLYPH]
+    texts = [number.text for number in sure or every]
     if not texts:
         return None
     return "RATES" if sum(text.endswith("%") for text in texts) * 2 >= len(texts) else "FIGURES"
