@@ -152,6 +152,19 @@ test("a row carries the tier its rates give and its move", () => {
   assert.equal(joined!.tierMove, null)
 })
 
+test("a market with few matches tells no win rate mover and no change of tier that luck can make", () => {
+  const few = {
+    ...series,
+    snapshots: series.snapshots.map((snapshot) => ({ ...snapshot, regionCode: "ID" })),
+  }
+  const rows = rankingRows(few, { before: 0, after: 1 })
+  const win = rankingMovers(rows, "winRate", 5)
+  assert.deepEqual([win.up, win.down], [[], []])
+  assert.equal(rows.find((row) => row.heroCode === "airi")!.tierMove, null)
+  // How many pick and ban a hero is told as anywhere.
+  assert.equal(rankingMovers(rows, "banRate", 5).down[0]?.heroCode, "butterfly")
+})
+
 test("rows sort by a column or by its change, unknown values last", () => {
   const rows = rankingRows(series, { before: 0, after: 1 })
   const order = (...sort: Parameters<typeof sortRankingRows> extends [unknown, ...infer Rest] ? Rest : never) =>

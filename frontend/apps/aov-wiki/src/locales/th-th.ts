@@ -1319,6 +1319,7 @@ export const phrases: Phrases = {
   "Average of {0} regions, each counted alike": "ค่าเฉลี่ยของ {0} ภูมิภาค ให้น้ำหนักเท่ากัน",
   "No figures of this version yet: {0}": "ยังไม่มีตัวเลขของเวอร์ชันนี้: {0}",
   "Still counting matches of the version before": "ยังนับแมตช์ของเวอร์ชันก่อนหน้าอยู่",
+  "Few matches, so win rates swing": "แมตช์น้อย อัตราชนะจึงแกว่งง่าย",
   "Win trend": "แนวโน้มอัตราชนะ",
   "Version {0}": "เวอร์ชัน {0}",
   "Figures of the matches of {0}": "ตัวเลขจากแมตช์ของ{0}",

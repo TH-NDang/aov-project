@@ -1308,6 +1308,7 @@ export const phrases: Phrases = {
   "Average of {0} regions, each counted alike": "{0} 個地區的平均，各地區權重相同",
   "No figures of this version yet: {0}": "此版本尚無數據：{0}",
   "Still counting matches of the version before": "仍含前一版本的對戰",
+  "Few matches, so win rates swing": "對戰場次少，勝率容易波動",
   "Win trend": "勝率趨勢",
   "Version {0}": "版本 {0}",
   "Figures of the matches of {0}": "{0}的對戰數據",

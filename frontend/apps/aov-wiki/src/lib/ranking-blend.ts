@@ -105,6 +105,7 @@ function blendRows(markets: readonly BlendedMarket[]): RankingRow[] {
       role: rows[0]!.role,
       tier: rankedTier(now),
       tierMove: null,
+      winMoved: false,
       now,
       before: measuresOf(() => null),
       change: measuresOf(() => null),

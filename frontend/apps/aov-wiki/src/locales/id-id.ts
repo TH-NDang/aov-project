@@ -1332,6 +1332,7 @@ export const phrases: Phrases = {
   "Average of {0} regions, each counted alike": "Rata-rata {0} wilayah, masing-masing dihitung setara",
   "No figures of this version yet: {0}": "Belum ada angka versi ini: {0}",
   "Still counting matches of the version before": "Masih menghitung match dari versi sebelumnya",
+  "Few matches, so win rates swing": "Match sedikit, jadi win rate mudah naik turun",
   "Win trend": "Tren kemenangan",
   "Version {0}": "Versi {0}",
   "Figures of the matches of {0}": "Angka dari match {0}",

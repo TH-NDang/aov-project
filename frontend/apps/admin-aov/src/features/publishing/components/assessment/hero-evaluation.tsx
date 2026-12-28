@@ -26,6 +26,7 @@ import { errorMessage, isApiError } from "@/lib/api/errors"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { heroRatingScale } from "@aov/ui/lib/hero-rating-scale"
 import {
+  boardMatches,
   HERO_NOTES,
   RANKING_CAPTURE_DAY,
   RANKING_FIGURES,
@@ -132,7 +133,7 @@ function RankingCard({ reading }: { reading: HeroRankingReading }) {
     ["Tỷ lệ chọn", rankingPercent(entry.pickRate, "vi-VN")],
     ["Tỷ lệ cấm", rankingPercent(entry.banRate, "vi-VN")],
   ]
-  const tier = rankedTier(entry)
+  const tier = rankedTier(entry, boardMatches(snapshot.regionCode))
   if (tier) rates.unshift(["Tier", <HeroTierMark tier={tier.tier} />])
   // Two figures a row on a phone, as many as fit from there.
   const list = "grid grid-cols-2 gap-x-4 gap-y-2.5 @min-[560px]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]"
