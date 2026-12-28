@@ -2113,13 +2113,17 @@ Hạng của một giải đã công bố là kết quả của điểm, chấm 
   - Máy tính (`year-tracks.tsx`): mười hai tháng theo chiều ngang, mỗi khu vực một hàng, Quốc tế trên cùng. Giải trùng thời
     gian xuống làn dưới, hạng cao hơn ở trên. Vạch liền là giải có ngày, vạch chia theo tháng là giải mới biết tháng. Có vạch
     của hôm nay khi xem năm đang diễn ra.
-  - Điện thoại (`year-months.tsx`): từng tháng có giải bắt đầu, mỗi giải một dòng với cờ khu vực; mở sẵn bốn tháng kể từ tháng
-    còn giải chưa xong, "Xem cả năm" mở hết.
+  - Điện thoại (`year-months.tsx`): từng tháng có giải bắt đầu, mỗi giải một dòng với dấu của giải và cờ khu vực; mở sẵn bốn
+    tháng kể từ tháng còn giải chưa xong, "Xem cả năm" mở hết.
   - Khu vực lấy từ hệ thống giải (`circuit.region`). Giải không có hệ thống giải thì lấy khu vực của giải; hạng S hoặc khu vực
     nhiều nước là Quốc tế.
+  - **Nguồn của lịch** (`roadmap-source.tsx`): dưới lịch có ảnh lộ trình của ban tổ chức (bấm để phóng to), ngày đăng và link
+    bài viết. Lộ trình khai trong `src/lib/roadmaps.ts`, ảnh ở `src/assets/roadmaps/` (bản lớn và bản nhỏ, WebP). Giải thuộc
+    về lộ trình khi `sourceUrl` của giải đúng bằng link bài viết. Chỗ ảnh và bài viết ghi khác tháng thì nói ngay dưới tên
+    nguồn (`differs`). Năm sau: thêm hai ảnh và một mục vào danh sách, rồi nhập giải với nguồn là link bài viết đó.
 - "Sắp diễn ra" chỉ còn giải đã có ngày, vì thẻ ở đó đếm ngược.
-- Trang của giải chưa có trận nào (`competition-waiting.tsx`): những tháng dự kiến trên dải mười hai tháng, và đương kim vô địch
-  của hệ thống giải.
+- Trang của giải chưa có trận nào (`competition-waiting.tsx`): những tháng dự kiến trên dải mười hai tháng, và lộ trình mà những
+  tháng ấy lấy từ đó. Không nêu đương kim vô địch (chủ dự án chọn, 28/12/2026).
 - Bảng "Hệ thống giải" bỏ qua hệ thống giải chưa có mùa nào trong ba năm đang hiện, nên giải của năm sau không chiếm chỗ. Trang
   "Xem tất cả" chỉ cho giải không thuộc hệ thống nào một dòng riêng khi giải ấy đã bắt đầu.
 
