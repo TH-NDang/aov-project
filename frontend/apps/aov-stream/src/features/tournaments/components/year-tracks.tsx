@@ -17,7 +17,7 @@ const MONTHS = Array.from({ length: 12 }, (_, at) => at)
  */
 function TrackEvent({ event, year, free }: { event: YearEvent; year: number; free: { from: number; until: number } }) {
   const { from, until, room, exact, status } = event
-  const { name, line, tip } = useYearEventWords(event, year)
+  const { name, line, tip } = useYearEventWords(event, year, { narrow: true })
   // Late in the year the name stands before the end of the event instead.
   const late = room.from < from
   const box = late ? { from: free.from, until } : { from, until: free.until }

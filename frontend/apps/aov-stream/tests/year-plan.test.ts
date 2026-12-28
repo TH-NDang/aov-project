@@ -143,6 +143,15 @@ test("an event says whom it is for, then a part of it that is for others", () =>
   assert.ok(plan!.lines[0]!.lanes[0]![0]!.room.until > 6, "the line under a short name takes its room too")
 })
 
+test("the tag of another game takes its room on the line under a short name", () => {
+  const room = (extra: object) => {
+    const [plan] = yearPlans([months("kwc", "2027-07", undefined, { region: "GLOBAL", ...extra })], NOW)
+    return plan!.lines[0]!.lanes[0]![0]!.room.until
+  }
+
+  assert.ok(room({ game: "HONOR_OF_KINGS" }) > room({}))
+})
+
 test("there is a calendar only for the years with something on or ahead", () => {
   const over = event("over", { status: "FINISHED", year: 2026, startsOn: "2026-02-01", endsOn: "2026-03-01" })
   const on = event("on", { status: "ONGOING", year: 2026, startsOn: "2026-12-01", endsOn: "2026-12-30" })

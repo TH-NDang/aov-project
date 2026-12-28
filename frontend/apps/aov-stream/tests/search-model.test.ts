@@ -47,6 +47,13 @@ test("a search of one or two letters matches only a whole name or the start of o
   assert.equal(matchRank(["Valor Cup"], "va"), 1)
 })
 
+test("a tournament of another game is found by the name of that game", () => {
+  const views = [event("KWC 2027", { game: "HONOR_OF_KINGS" }), event("AIC 2027", {})]
+
+  assert.deepEqual(ids(matchingCompetitions(views, "honor of kings")), ["KWC 2027"])
+  assert.deepEqual(ids(matchingCompetitions(views, "hok")), ["KWC 2027"])
+})
+
 test("competitions come closest name first, then those not over, then the newest", () => {
   const now = Date.parse(on(26))
   const views = [

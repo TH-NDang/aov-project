@@ -12,8 +12,9 @@ import { seasonOfYear, shortCompetitionName } from "./season-name.ts"
 /** A letter of a name, and the picture beside it, in months of the calendar as a page at its widest draws them. */
 const LETTER = 0.085
 const PICTURE = 0.5
-/** The line under it: its days in smaller letters, after the sign and the word of each division. */
+/** The line under it: its days in smaller letters, after the tag of another game and the word of each division. */
 const DAYS = 0.85
+const GAME = 0.6
 const DIVISION: Record<Division, number> = { MEN: 0.6, WOMEN: 0.7, OPEN: 0.85 }
 const TIERS = ["S", "A", "B", "C", "D"]
 
@@ -85,7 +86,9 @@ const nameRoom = (view: CompetitionView, divisions: Division[], year: number) =>
   PICTURE +
   Math.max(
     LETTER * seasonOfYear(shortCompetitionName(view), year).length,
-    divisions.length ? DAYS + divisions.reduce((sum, division) => sum + DIVISION[division], 0) : 0.6,
+    divisions.length || view.content.tournament.game
+      ? DAYS + divisions.reduce((sum, division) => sum + DIVISION[division], view.content.tournament.game ? GAME : 0)
+      : 0.6,
   )
 
 function yearEvent(view: CompetitionView, parts: CompetitionView[], year: number, now: number): YearEvent | null {

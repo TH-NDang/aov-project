@@ -17,13 +17,11 @@ const monthName = (month: number, languageTag: string) =>
 function MonthEvent({ event, year }: { event: YearEvent; year: number }) {
   const { text, languageTag } = useStreamLocale()
   const last = Math.ceil(event.until)
-  const { name, line } = useYearEventWords(
-    event,
-    year,
-    event.exact
+  const { name, line } = useYearEventWords(event, year, {
+    when: event.exact
       ? yearEventDays(event, languageTag)
       : last > Math.floor(event.from) + 1 && text(`đến tháng ${last}`, `to ${monthName(last, languageTag)}`),
-  )
+  })
   return (
     <li data-main={!event.region || undefined}>
       <Link to={`/competitions/${event.view.id}`}>

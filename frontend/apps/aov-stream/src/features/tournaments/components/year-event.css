@@ -10,7 +10,7 @@
   height: 100%;
   object-fit: contain;
 }
-/* Whom an event is for, then how it stands: the last is what a short line cuts. */
+/* The game of an event and whom it is for, then how it stands: the last is what a short line cuts. */
 .tn-year-line {
   display: flex;
   min-width: 0;
@@ -21,12 +21,12 @@
   font-size: var(--line, 12px);
   line-height: var(--line-height, 16px);
 }
-.tn-year-line > span:last-child:not([data-division]) {
+.tn-year-line > span:last-child:not(.hub-division, .hub-game) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tn-year-line > span:not([data-division]) > svg {
+.tn-year-line > span:not(.hub-division, .hub-game) > svg {
   display: inline;
   margin-right: 4px;
   vertical-align: -2px;

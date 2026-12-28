@@ -3,6 +3,7 @@ import { flushSync } from "react-dom"
 import { Link } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { DivisionMark } from "../../../components/division-mark"
+import { GameMark } from "../../../components/game-mark"
 import { eventDays } from "../../../components/community-ui"
 import { CompetitionClock, CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { FoldButton } from "../../../components/fold-button"
@@ -42,6 +43,7 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
           <TierMark entry={view} size={18} />
         </strong>
         <span>
+          <GameMark game={tournament.game} />
           <DivisionMark division={tournament.division} />
           {eventDays(tournament)}
         </span>
