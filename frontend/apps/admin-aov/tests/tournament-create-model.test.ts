@@ -201,3 +201,17 @@ test("a run goes on past a failure and keeps the reason of each", async () => {
   )
   assert.deepEqual(seen, [0, 1, 2, 3])
 })
+
+test("an event known by its month takes the year of it, and its months go once a day is written", () => {
+  let form = changeField(newForm({}, NOW), "name", "Arena of Valor Champions League", NOW)
+  form = changeField(form, "expectedFrom", "2027-09", NOW)
+
+  assert.equal(form.values.year, "2027")
+  assert.equal(form.values.status, "ANNOUNCED")
+  assert.equal(createContent(form.values).expectedFrom, "2027-09")
+
+  form = changeField(form, "expectedUntil", "2027-08", NOW)
+  assert.match(createIssue(form.values)!, /Tháng dự kiến/)
+  assert.equal(createIssue(changeField(form, "expectedUntil", "2027-12", NOW).values), null)
+  assert.equal(createIssue(changeField(form, "startsOn", "2027-09-04", NOW).values), null, "the day counts instead")
+})

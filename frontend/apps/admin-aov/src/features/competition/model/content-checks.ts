@@ -50,6 +50,8 @@ const INFO_FIELDS = [
   "year",
   "startsOn",
   "endsOn",
+  "expectedFrom",
+  "expectedUntil",
   "sourceUrl",
   "note",
   "logoUrl",

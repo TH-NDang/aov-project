@@ -8,7 +8,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { SeasonTile } from "@/components/circuit-mark-tile"
 import { useCircuitMarks } from "@/features/competition/use-circuit-marks"
-import { dateRange } from "@/features/esports/model/labels"
+import { eventDays } from "@/features/esports/model/labels"
 
 export function OrganizationCompetitions({
   organizationId,
@@ -69,7 +69,7 @@ export function OrganizationCompetitions({
                 />
                 <div className="min-w-0 flex-1">
                   <h3 className="type-body break-words">{entry.tournament.name}</h3>
-                  <p className="type-meta">{dateRange(entry.tournament.startsOn, entry.tournament.endsOn)}</p>
+                  <p className="type-meta">{eventDays(entry.tournament)}</p>
                   <p className="type-meta">
                     {entry.entrants} đội, {entry.matches} trận
                   </p>

@@ -1,4 +1,5 @@
 import type { TournamentContent } from "@aov/community-contracts"
+import { expectedMonthsText } from "@aov/community-contracts/event-dates"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 
 /** The tier expected of a tournament that has not begun, with what mostly gets it; its points decide after (ADR-078). */
@@ -46,5 +47,5 @@ export function tournamentDates(data: TournamentContent) {
   if (data.startsOn && data.endsOn) return `${formatCalendarDate(data.startsOn)} — ${formatCalendarDate(data.endsOn)}`
   if (data.startsOn) return `Từ ${formatCalendarDate(data.startsOn)}`
   if (data.endsOn) return `Đến ${formatCalendarDate(data.endsOn)}`
-  return ""
+  return expectedMonthsText(data) ?? ""
 }

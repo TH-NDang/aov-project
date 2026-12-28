@@ -103,6 +103,19 @@ export function CreateTournamentFields({ form, onChange }: Props) {
       </div>
       <TextField {...field} name="startsOn" label="Ngày bắt đầu" type="date" />
       <TextField {...field} name="endsOn" label="Ngày kết thúc" type="date" min={values.startsOn || undefined} />
+      {!values.startsOn && (
+        <>
+          <TextField {...field} name="expectedFrom" label="Dự kiến từ tháng" type="month" placeholder="2027-02" />
+          <TextField
+            {...field}
+            name="expectedUntil"
+            label="Dự kiến đến tháng"
+            type="month"
+            placeholder="2027-04"
+            min={values.expectedFrom || undefined}
+          />
+        </>
+      )}
       <ChoiceField {...field} name="region" label="Thị trường" options={REGIONS} required />
       <ChoiceField {...field} name="status" label="Trạng thái giải" options={TOURNAMENT_STATUSES} />
       {hasTier(values.competitionType) ? (

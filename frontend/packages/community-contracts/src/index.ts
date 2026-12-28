@@ -231,6 +231,9 @@ export type TournamentContent = {
   year?: number
   startsOn?: string
   endsOn?: string
+  /** The months (`2027-02`) an announced tournament is due in, kept only until its first day is known (`eventSpan`). */
+  expectedFrom?: string | null
+  expectedUntil?: string | null
   sourceUrl?: string
   note?: string
   logoUrl?: string
@@ -274,6 +277,8 @@ export type TournamentPart = {
   region?: string
   startsOn?: string | null
   endsOn?: string | null
+  expectedFrom?: string | null
+  expectedUntil?: string | null
 }
 /** `name` is a name an editor typed; a series made from a generated match carries its `title` instead. */
 export type SeriesContent = {

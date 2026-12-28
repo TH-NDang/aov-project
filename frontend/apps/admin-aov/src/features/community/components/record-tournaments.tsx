@@ -11,7 +11,7 @@ import { LINE_STATUS_LABELS } from "@/features/competition/peek/peek-model"
 import { teamViewOf } from "@/features/competition/workspace/parts"
 import { backState } from "@/features/competition/peek/peek-model"
 import { TeamLogo } from "@/features/esports/components/primitives"
-import { dateRange } from "@/features/esports/model/labels"
+import { eventDays } from "@/features/esports/model/labels"
 import { tournamentApi, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { TOURNAMENT_STATUSES } from "@/features/tournaments/components/tournament-metadata"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
@@ -119,7 +119,7 @@ export function RecordTournaments({
                     <MetaFacts
                       look="chips"
                       facts={[
-                        { key: "days", value: dateRange(tournament?.startsOn, tournament?.endsOn) },
+                        { key: "days", value: eventDays(tournament ?? {}) },
                         tournament?.status &&
                           tournament.status !== "UNKNOWN" && {
                             key: "status",

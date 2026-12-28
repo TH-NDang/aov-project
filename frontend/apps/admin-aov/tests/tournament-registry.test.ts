@@ -16,6 +16,10 @@ test("partial tournament dates label their known boundary without implying a com
   assert.equal(tournamentDates({ ...base, startsOn: "2026-08-09" }), "Từ 09/08/2026")
   assert.equal(tournamentDates({ ...base, endsOn: "2026-08-09" }), "Đến 09/08/2026")
   assert.equal(tournamentDates({ ...base, startsOn: "2026-08-09", endsOn: "2026-10-18" }), "09/08/2026 — 18/10/2026")
+  assert.equal(
+    tournamentDates({ ...base, expectedFrom: "2027-02", expectedUntil: "2027-04" }),
+    "Dự kiến tháng 2 – 4/2027",
+  )
 })
 
 test("series results round-trip final scores without fabricating games or allowing unfinished scores", () => {

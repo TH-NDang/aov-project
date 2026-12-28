@@ -59,6 +59,9 @@ function registryFields(kind: EditorKind): Field[] {
       { key: "year", label: "Năm", type: "number", group: "extra" },
       { key: "startsOn", label: "Ngày bắt đầu", type: "date" },
       { key: "endsOn", label: "Ngày kết thúc", type: "date" },
+      // Known long before the days are; the first day, once written, takes their place.
+      { key: "expectedFrom", label: "Dự kiến từ tháng", type: "month", placeholder: "2027-02" },
+      { key: "expectedUntil", label: "Dự kiến đến tháng", type: "month", placeholder: "2027-04" },
       { key: "sourceUrl", label: "Nguồn kiểm chứng", type: "url" },
       { key: "logoUrl", label: "Đường dẫn logo", type: "url" },
       { key: "logoDarkUrl", label: "Đường dẫn logo nền tối", type: "url" },
@@ -313,7 +316,11 @@ function RegistryForm({
         {fields
           .filter(
             (field) =>
-              field.key !== "logoUrl" && field.key !== "logoDarkUrl" && field.key !== "coverUrl" && !field.group,
+              field.key !== "logoUrl" &&
+              field.key !== "logoDarkUrl" &&
+              field.key !== "coverUrl" &&
+              !field.group &&
+              !(values.startsOn && field.type === "month"),
           )
           .map(renderField)}
         {(kind === "tournaments" || kind === "series") && (

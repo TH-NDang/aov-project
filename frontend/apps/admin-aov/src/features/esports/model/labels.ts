@@ -7,6 +7,7 @@ import {
   isCalendarDate,
 } from "@aov/ui/lib/time-zone"
 import type { TournamentContent } from "@aov/community-contracts"
+import { expectedMonthsText, type EventDates } from "@aov/community-contracts/event-dates"
 
 export type StagePhase = "GROUP" | "UPPER" | "LOWER" | "FINAL" | "OTHER"
 export type StageInfo = { code: string; label: string; phase: StagePhase; order: number }
@@ -154,6 +155,10 @@ export function dateRange(startsOn?: string, endsOn?: string) {
   if (endsOn) return `Đến ${formatDate(endsOn)}`
   return "Chưa có lịch"
 }
+
+/** When a tournament is played, for a line of a list: its days, or the months it is due in while it has none. */
+export const eventDays = (dates: EventDates) =>
+  expectedMonthsText(dates) ?? dateRange(dates.startsOn ?? undefined, dates.endsOn ?? undefined)
 
 /** Share of the scheduled calendar that has elapsed, clamped to [0, 1]; null when dates are unknown. */
 export function seasonProgress(startsOn?: string, endsOn?: string, now = Date.now()) {
