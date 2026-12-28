@@ -961,6 +961,8 @@ người bình luận, dẫn chương trình của các giải đó (ADR-074). S
 Từ 28/12/2026 mỗi người có `region`, khu vực của giải khu vực gần nhất họ làm (hệ thống giải có khu vực riêng); Stream vẽ
 lá cờ cạnh tên theo đó. Giải quốc tế không tính, dù ghi nước chủ nhà, nên bình luận viên Thái Lan làm AIC ở Việt Nam vẫn mang
 cờ Thái Lan; người chỉ làm giải quốc tế thì không có cờ.
+Người có ảnh mà 365 ngày qua không làm giải nào (như GHot, bình luận viên GCS tới năm 2024) vẫn có trong mục: Stream đọc
+tên, vai trò và nước từ hồ sơ đã công bố của họ (`GET /pages/{id}`). Mọi người đứng theo khu vực: Việt Nam, Thái Lan, Đài Loan.
 
 ## Tìm kiếm công khai của Stream (18/12/2026)
 
