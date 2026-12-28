@@ -3,10 +3,6 @@
  * it. An international event leads its month with a larger name.
  */
 .tn-months > ol,
-/* A month by its name takes the room of two digits. */
-.tn-month > h3 > b[data-word] {
-  font-size: 19px;
-}
 .tn-month > ul {
   display: grid;
   min-width: 0;
@@ -42,6 +38,10 @@
   line-height: 30px;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+}
+/* A month by its name takes the room of two digits. */
+.tn-month > h3 > b[data-word] {
+  font-size: 19px;
 }
 .tn-month > ul {
   overflow: hidden;
