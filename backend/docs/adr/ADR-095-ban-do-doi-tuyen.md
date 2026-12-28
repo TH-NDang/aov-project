@@ -52,7 +52,12 @@ hay tọa độ của đội.
    `GET /competitions/scene` (`rosterOf`), không gọi thêm gì. Một năm đã qua đọc giải gần nhất đội có hạng tới lúc đó bằng
    `GET /competitions/{id}`, chỉ khi thẻ mở. Đây là đội hình đã đăng ký, không phải người chơi nhiều ván nhất. Giải cũ không
    ghi đường của từng người thì thẻ chỉ có tên.
-8. **`GET /competitions/cards` giữ hạng 1 tới 4 của giải cũ**, không chỉ hai hạng đầu, và giữ nhánh đấu cuối khi bảng chung
+8. **Thẻ của đội tự giải thích con số của nó.** Đội từng vô địch nhiều có thể đứng sau đội mới lên: cuối năm 2026 Saigon
+   Phantom có 11 lần vô địch nhưng 8 lần đã quá ba năm, nên đứng sau FPT Polytechnic mới vô địch một lần. Chủ dự án thấy
+   điều này dễ gây khó hiểu (28/12/2026). Vì vậy hạng gọi là "Hạng phong độ"; danh sách mang tên "Thành tích ba năm gần
+   đây", mỗi giải ghi phần đất nó góp, cộng lại đúng bằng phần của đội; dòng cuối nói số lần vô địch cũ không còn tính.
+   Nút "i" cạnh hai con số nói ngắn cách tính. Tên giải trong thẻ viết tắt ở mọi cỡ màn hình.
+9. **`GET /competitions/cards` giữ hạng 1 tới 4 của giải cũ**, không chỉ hai hạng đầu, và giữ nhánh đấu cuối khi bảng chung
    cuộc mới có một dòng (`CompetitionCard`). Với dữ liệu ngày 27/12/2026 có 412 kết quả được tính, bằng đúng số tính từ bản
    đầy đủ; quy tắc cũ chỉ để lại 294. Câu trả lời tăng từ 116 lên 138 KB khi nén.
 
