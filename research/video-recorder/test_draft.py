@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 
 from draft import TURNS, Seen, agree, began, drop_out_of_order, match_name, passed, reached, read
 
@@ -46,6 +47,13 @@ def draft_frames(heroes, hover=None, turn_seconds=10, step=2):
 HEROES = [f"hero-{n + 1}" for n in range(len(TURNS))]
 
 
+def record_of(heroes):
+    """The game's record of this draft: each team's bans in the order made, its picks as its line-up."""
+    of = {(k, s): [{"id": h} for h, turn in zip(heroes, TURNS) if turn == (k, s)] for k, s in set(TURNS)}
+    return {"sides": [{"side": s, "bans": of[("BAN", s)], "participants": [{"hero": h} for h in of[("PICK", s)]]}
+                      for s in ("BLUE", "RED")]}
+
+
 class DraftReadTest(unittest.TestCase):
     def test_every_turn_gets_the_hero_locked_in_it(self):
         d = read(draft_frames(HEROES), 1920)
@@ -62,6 +70,50 @@ class DraftReadTest(unittest.TestCase):
 
         self.assertEqual(d.turns[9]["hero"], "hero-10")
         self.assertNotIn("hovered", [t["hero"] for t in d.turns])
+
+    def test_a_ban_never_read_leaves_its_own_turn_open(self):
+        frames = [(t, [s for s in seen if s.hero != "hero-3"]) for t, seen in draft_frames(HEROES)]
+
+        d = read(frames, 1920, record_of(HEROES))
+
+        blue = [t for t in d.turns if (t["kind"], t["side"]) == ("BAN", "BLUE")]
+        self.assertEqual([t["hero"] for t in blue], ["hero-1", None, "hero-12", "hero-14"])
+        self.assertEqual([t["atSecond"] for t in blue[2:]], [120, 140])
+
+    def test_a_ban_never_read_leaves_its_own_turn_open_where_the_record_lists_the_last_ban_first(self):
+        frames = [(t, [s for s in seen if s.hero != "hero-4"]) for t, seen in draft_frames(HEROES)]
+        content = record_of(HEROES)
+        for side in content["sides"]:
+            side["bans"].reverse()
+
+        d = read(frames, 1920, content)
+
+        red = [t for t in d.turns if (t["kind"], t["side"]) == ("BAN", "RED")]
+        self.assertEqual([t["hero"] for t in red], ["hero-2", None, "hero-11", "hero-13"])
+
+    def test_a_first_pick_never_read_leaves_the_picks_after_it_on_their_turns(self):
+        missed = TURNS.index(("PICK", "RED"))
+        frames = [(t, [s for s in seen if s.hero != HEROES[missed]]) for t, seen in draft_frames(HEROES)]
+        # The cards are put in lane order after the draft; no hero may show on the outer card then either.
+        frames = [(t, seen) for t, seen in frames if t < len(TURNS) * 10 + 10]
+
+        d = read(frames, 1920)
+
+        self.assertEqual([t["hero"] for t in d.turns], [None if n == missed else h for n, h in enumerate(HEROES)])
+
+    def test_a_team_whose_cards_cannot_be_fitted_takes_the_places_of_the_other_team(self):
+        first, second = [h for h, turn in zip(HEROES, TURNS) if turn == ("PICK", "BLUE")][:2]
+        frames = []
+        for t, seen in draft_frames(HEROES):
+            # The second pick is not read until late in the draft, and the first one's card slides in from the side.
+            seen = [s for s in seen if s.hero != second or t >= 172]
+            if t in (52, 54):
+                seen = [replace(s, box=box(140, PICK_Y, PICK_SIDE)) if s.hero == first else s for s in seen]
+            frames.append((t, seen))
+
+        d = read(frames, 1920)
+
+        self.assertEqual([t["hero"] for t in d.turns], HEROES)
 
     def test_the_cards_at_the_lock_are_in_lane_order(self):
         d = read(draft_frames(HEROES), 1920)
@@ -301,6 +353,25 @@ class AgreeTest(unittest.TestCase):
         agree(turns, RECORD)
 
         self.assertEqual((turns[1]["hero"], turns[1]["atSecond"]), ("b2", None))
+
+    def test_a_ban_left_over_does_not_fill_a_turn_the_record_gives_to_another(self):
+        turns = [{"order": o, "kind": "BAN", "side": "BLUE", "hero": h, "atSecond": None}
+                 for o, h in ((1, "hero-1"), (3, "hero-14"), (12, "hero-12"), (14, None))]
+
+        agree(turns, record_of(HEROES))
+
+        self.assertEqual([t["hero"] for t in turns], ["hero-1", "hero-14", "hero-12", None])
+
+    def test_a_ban_left_over_fills_its_turn_where_the_record_lists_the_last_ban_first(self):
+        turns = [{"order": o, "kind": "BAN", "side": "RED", "hero": h, "atSecond": None}
+                 for o, h in ((2, "hero-2"), (4, None), (11, "hero-11"), (13, "hero-13"))]
+        content = record_of(HEROES)
+        for side in content["sides"]:
+            side["bans"].reverse()
+
+        agree(turns, content)
+
+        self.assertEqual([t["hero"] for t in turns], ["hero-2", "hero-4", "hero-11", "hero-13"])
 
     def test_a_ban_read_for_a_team_whose_record_keeps_no_ban_stays(self):
         record = {"sides": [{"side": "BLUE", "bans": [], "participants": [{"hero": {"id": "p1"}}]}]}
