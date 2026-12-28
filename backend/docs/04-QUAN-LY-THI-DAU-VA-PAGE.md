@@ -36,7 +36,8 @@ hạng nằm trong số suất cho phép. Bảng chưa đủ trận luôn có nh
 
 Giải có bản nháp và snapshot công bố chứa thông tin giải, kế hoạch, đội, tuyển thủ, đội hình, loạt trận,
 suất đã giải quyết và bảng xếp hạng. Sửa nháp không đổi snapshot. Công bố cần ít nhất hai đội, một
-giai đoạn và URL nguồn; đội hình, lịch và kết quả có thể bổ sung sau. Lưu/công bố/thu hồi có revision.
+giai đoạn và URL nguồn; đội hình, lịch và kết quả có thể bổ sung sau. Giải chưa bắt đầu (trạng thái đã công bố hoặc sắp diễn
+ra) chỉ cần URL nguồn, vì ban tổ chức công bố mùa giải trước đội và thể thức nhiều tháng (ADR-096). Lưu/công bố/thu hồi có revision.
 
 ### Không gian giải đấu trong Admin (12/11/2026)
 
@@ -106,7 +107,7 @@ tác được.
 | Trạng thái giải lệch ngày                | `status` trái với `startsOn`/`endsOn`                                                                        | Đặt trạng thái theo ngày                                                                                                                                              |
 
 Tấm "Xuất bản" đánh dấu "Cần để xuất bản" cho mục bắt buộc (nguồn kiểm chứng, ít nhất hai đội, ít nhất một giai đoạn, tổ chức đã công bố
-nếu có liên kết), khác với mục nên bổ sung (đội hình, lịch, giờ đấu, kết quả khớp suất, kết quả đủ, thứ hạng chung
+nếu có liên kết; giải chưa bắt đầu thì đội và giai đoạn không bắt buộc), khác với mục nên bổ sung (đội hình, lịch, giờ đấu, kết quả khớp suất, kết quả đủ, thứ hạng chung
 cuộc). Mục nên bổ sung không chặn công bố.
 
 ### Thao tác nhanh trong không gian giải (24/11/2026)

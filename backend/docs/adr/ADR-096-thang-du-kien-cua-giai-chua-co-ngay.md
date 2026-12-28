@@ -44,13 +44,17 @@ tháng nữa mới đấu. Chủ dự án muốn nhập các giải năm 2027 v�
 
 ## Hệ quả
 
+- Giải chưa bắt đầu (trạng thái đã công bố hoặc sắp diễn ra) được xuất bản khi mới có nguồn, chưa cần đội và thể thức. Trước đây
+  mọi giải đều cần hai đội và một giai đoạn, nên không giải nào của lộ trình lên trang được. Giải đã bắt đầu vẫn theo luật cũ.
 - Khi ban tổ chức công bố ngày, người nhập ghi ngày bắt đầu; tháng dự kiến tự mất, không phải xóa tay.
 - Qua hết tháng dự kiến mà chưa ai ghi ngày thì giải không còn tính là sắp diễn ra, nhưng vẫn nằm trên lịch của năm.
 - Giải chưa có hệ thống giải trên trang thì hiện bằng cả tên, vì tên ngắn là của hệ thống giải.
 
 ## Kiểm chứng
 
-- Backend: `TournamentContentJsonTest`, `TournamentMetadataRulesTest`, `CompetitionRecencyIntegrationTest`.
-- Contracts: `tests/event-dates.test.ts`. Admin: `tests/tournament-create-model.test.ts`, `tests/tournament-registry.test.ts`.
+- Backend: `TournamentContentJsonTest`, `TournamentMetadataRulesTest`, `CompetitionRulesTest`, `CompetitionRecencyIntegrationTest`,
+  `CompetitionCardsApiIntegrationTest`.
+- Contracts: `tests/event-dates.test.ts`. Admin: `tests/tournament-create-model.test.ts`, `tests/tournament-registry.test.ts`,
+  `tests/competition-workspace.test.ts`.
 - Stream: `tests/year-plan.test.ts`, `tests/circuit-rows.test.ts`.
 - Đã xem trên máy tính và điện thoại, nền sáng và nền tối, với các mùa giải thật 2024–2026 và lộ trình 2027 nhập thử.
