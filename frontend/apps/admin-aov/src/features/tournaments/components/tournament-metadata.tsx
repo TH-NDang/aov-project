@@ -30,7 +30,7 @@ export const VENUE_MODES = { UNKNOWN: "Chưa xác định", ONLINE: "Trực tuy�
 /** Who a tournament is for (ADR-097); a team is one of the first two. */
 export const TEAM_DIVISIONS = { MEN: "Nam", WOMEN: "Nữ" }
 export const DIVISIONS = { ...TEAM_DIVISIONS, OPEN: "Mở rộng (cả nam và nữ)" }
-/** The same after a noun, such as "Giải nữ". */
+/** The same words after a noun, in lower case. */
 export const DIVISION_WORDS = { MEN: "nam", WOMEN: "nữ", OPEN: "mở rộng" }
 export const TOURNAMENT_STATUSES = {
   UNKNOWN: "Chưa xác định",
