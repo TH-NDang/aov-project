@@ -1821,8 +1821,8 @@ phần giải đấu chuyển hẳn sang trang Giải đấu. Lý do và các l�
   kênh khu vực ấy). "Xem thêm" mở `/live` và `/official`. Video đã có trong hàng thì danh sách bên dưới bỏ qua.
 - Khu vực của người xem là khu vực chọn trong tài khoản; chưa chọn thì đoán theo ngôn ngữ trình duyệt rồi múi giờ. Khu vực
   không có kênh riêng thì lấy khu vực cùng đấu (Hồng Kông, Ma Cao với Đài Loan), rồi kênh toàn cầu.
-- "Đang được nói tới": tướng được ít nhất ba kênh, page hoặc thành viên nhắc tới trong bảy ngày. Bấm vào thì bảng tin chỉ
-  giữ những gì về tướng đó (`/?about=hero:<id>`), có nút Theo dõi tướng.
+- Bấm thẻ tướng của một bài hay video thì bảng tin chỉ giữ những gì về tướng đó (`/?about=hero:<id>`), có nút Theo dõi
+  tướng. Phần "Đang được nói tới" (các tướng được nhắc nhiều trong tuần) bỏ ngày 28/12/2026 theo yêu cầu của chủ sở hữu.
 - Bấm video dài mở `/videos/{id}`: trình phát, kênh, nút theo dõi, Shorts cùng nói về tướng của video và danh sách "Xem
   tiếp" (cùng chương trình, rồi cùng tướng, rồi cùng kênh), tự phát được bật tắt. Bấm Shorts mở `/shorts/{id}`: mỗi
   Shorts một màn hình, vuốt, cuộn hoặc phím mũi tên để sang cái kế tiếp. Back luôn về đúng chỗ trong bảng tin.
@@ -1836,8 +1836,10 @@ và sắp lại phần nào hiện ở đâu. Menu còn hai mục: Khám phá (`
 - Cột chính: hàng hình tròn của các kênh vừa đăng (cuối hàng là "Tất cả kênh"), Đang trực tiếp, Kênh chính thức của khu vực
   người xem, ô viết bài, rồi danh sách bài viết. Hàng "Nhà sáng tạo" (mỗi người một video, tối đa 12) đứng sau mục thứ hai của
   danh sách trên mọi màn hình.
-- Cột phụ của máy tính: giờ các khu vực, Shorts, Đang được nói tới, "Kênh khu vực khác" (kênh chính thức ngoài khu vực người xem,
-  bấm mở `/official` của khu vực ấy), Gợi ý theo dõi. Trên điện thoại ba phần giữa nằm xen trong danh sách ở chỗ cố định.
+- Cột phụ của máy tính: giờ các khu vực, ngay dưới là "Kênh khu vực khác", rồi Shorts và Gợi ý theo dõi. "Kênh khu vực khác"
+  chỉ có kênh chính thức của các khu vực chính, tức bốn khu vực có giờ ở trên trừ khu vực người xem, xếp theo thứ tự ấy; bấm mở
+  `/official` của khu vực đó, nơi có cả Nhật Bản và kênh quốc tế. Trên điện thoại hai phần giữa nằm xen trong danh sách ở chỗ
+  cố định.
 - `/channels` là trang con "Tất cả kênh" của Khám phá, có Kênh chính thức và mọi Nhà sáng tạo. Địa chỉ cũ `/pages` và
   `/creators` vẫn mở nó.
 - Mỗi phần giữ đúng chiều cao trong lúc đọc, và lần vào sau hiện ngay câu trả lời của lần trước (ADR-098).
@@ -2665,7 +2667,6 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /feed/official/videos?form=&region=&channel=&page=&size=                                                         | Công khai (ADR-089). Video của kênh chính thức mọi khu vực, mới trước, mỗi mục như /feed/videos. `region` là mã hai chữ hoặc `GLOBAL` cho kênh không thuộc khu vực nào; `channel` là mã kênh YouTube. size 1–48, mặc định 24 |
 | GET /feed/official/channels                                                                                          | Công khai (ADR-089). {items:[{channel,subscribers,latestAt}]}: kênh chính thức còn đăng trong một năm qua, nhiều người đăng ký trước; hai số là null khi chưa đọc được từ YouTube |
 | GET /feed/pages                                                                                                      | Công khai. {items:[{id,code,kind,name,avatarUrl,official,latestAt}]}: tối đa 24 page vừa đăng bài hoặc video, page chính thức có gì mới trong 24 giờ đứng trước, rồi mới trước |
-| GET /feed/topics                                                                                                     | Công khai. {items:[{subject,voices,videos,posts}]}: tối đa 8 tướng được ít nhất 3 kênh, page hoặc thành viên nhắc tới trong 7 ngày |
 | GET /videos?form=&category=&heroId=&channel=&q=&page=&size=                                                          | Công khai. Video đang hiện của thư viện kênh chính thức (ADR-047), mới trước: {id (mã YouTube),form VIDEO\|SHORT,category,title,publishedAt,durationSeconds,viewCount,heroIds,channel{id,title,handle,avatarUrl,pageCode,url}}. size 1–48, mặc định 24                                                                                                                                                                                                                                                                          |
 | GET /videos/overview                                                                                                 | Công khai. {channels,shortCount,shorts (12 mới nhất),categories:[{category,total,videos (8 mới nhất)}]}, giữ hai phút                                                                                                                                                                                                                                                                                                                                                                                                           |
 | GET /videos/{youtubeId}                                                                                              | Công khai. Một video đang hiện; 404 `LIBRARY_VIDEO_NOT_FOUND` khi thư viện không hiện nó                                                                                                                                                                                                                                                                                                                                                                                                                                        |

@@ -260,7 +260,6 @@ Tên chế độ lấy từ dữ liệu nên giữ nguyên; bảng này chỉ d�
 | Khám phá (trang chủ)                               | Explore                                       |
 | Tất cả kênh                                        | All channels                                  |
 | Kênh khu vực khác                                  | Other regions                                 |
-| Đang được nói tới                                  | Talked about                                  |
 | Xem tiếp                                           | Up next                                       |
 | Tự phát                                            | Autoplay                                      |
 | Nhà sáng tạo vừa đăng                              | New from creators                             |

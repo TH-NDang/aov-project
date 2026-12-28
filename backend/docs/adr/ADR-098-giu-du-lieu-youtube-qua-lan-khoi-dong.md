@@ -15,10 +15,8 @@ nhớ và dịch vụ bị tắt, bộ nhớ ấy trống. Dựng lại trên m�
   chính thức; lần đọc ở phía sau chỉ bắt đầu khi có người hỏi.
 - Danh sách 50 kênh của trang Kênh mất 21,7 giây. Các lượt đọc chờ bên trong khóa của Caffeine nên giữ chặt luồng thật của máy:
   máy có mấy nhân thì chỉ đọc được bấy nhiêu kênh một lúc.
-- "Đang được nói tới" được đếm khi chưa đọc xong kênh nào, và câu trả lời trống ấy được giữ hai phút cho mọi người.
 
-Cùng ngày, lúc 21:27, trang thật trả lời đúng như vậy: 2 trên 7 kênh chính thức và không có tướng nào được nói tới; vài giây sau
-đủ 7 kênh, tướng thì vẫn trống.
+Cùng ngày, lúc 21:27, trang thật trả lời đúng như vậy: 2 trên 7 kênh chính thức; vài giây sau đủ 7 kênh.
 
 ## Quyết định
 
@@ -29,10 +27,9 @@ Cùng ngày, lúc 21:27, trang thật trả lời đúng như vậy: 2 trên 7 k
    mới thì không đọc lại.
 3. **Danh sách kênh đọc song song thật.** `PageChannels` dùng `AsyncLoadingCache`, nên việc chờ nằm ngoài khóa. Danh sách quá hạn thì
    trả bản đang có và đọc lại ở phía sau; chỉ kênh chưa từng đọc mới phải chờ.
-4. **"Đang được nói tới" chỉ được giữ khi video của nhà sáng tạo đã đọc ít nhất một lần.**
-5. **Wiki không trả lời thì video giữ nguyên các tướng đã nhận ra ở lần đọc trước** (`NamedHeroes`), vì hai dịch vụ thường khởi động
+4. **Wiki không trả lời thì video giữ nguyên các tướng đã nhận ra ở lần đọc trước** (`NamedHeroes`), vì hai dịch vụ thường khởi động
    cùng lúc.
-6. **Trang giữ chỗ và nhớ câu trả lời trước.** Mỗi phần của trang có khung đúng chiều cao trong lúc đọc. Trình duyệt giữ câu trả lời
+5. **Trang giữ chỗ và nhớ câu trả lời trước.** Mỗi phần của trang có khung đúng chiều cao trong lúc đọc. Trình duyệt giữ câu trả lời
    gần nhất của các hàng (trừ Đang trực tiếp) và khu vực của người đọc, nên lần vào sau hiện ngay rồi đọc lại ở phía sau. Câu
    trả lời còn thiếu thì hỏi lại sau 8 giây, tối đa 5 lần.
 
