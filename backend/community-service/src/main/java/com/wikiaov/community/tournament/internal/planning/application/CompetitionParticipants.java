@@ -2,6 +2,7 @@ package com.wikiaov.community.tournament.internal.planning.application;
 
 import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.tournament.CompetitionPeople.Person;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Division;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Player;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Team;
 import com.wikiaov.community.tournament.internal.planning.persistence.CompetitionPlanRepository;
@@ -42,7 +43,7 @@ public class CompetitionParticipants {
     /**
      * A team, player or person as the newest published competition names it, {@code competitions} of them in all. A
      * player carries the team of that competition's roster; a person the team they worked for and what they did. People
-     * carry neither a picture nor a real name.
+     * carry neither a picture nor a real name. Only a team has a {@code division}.
      */
     public record Participant(
             UUID id,
@@ -56,7 +57,8 @@ public class CompetitionParticipants {
             UUID competitionId,
             String competitionName,
             @Nullable ParticipantTeam team,
-            List<String> roles
+            List<String> roles,
+            @Nullable Division division
     ) {
     }
 
@@ -92,14 +94,15 @@ public class CompetitionParticipants {
 
         return new Participant(row.getId(), Kind.TEAM, team.name(), team.shortName(), team.country(), team.logoUrl(),
                 team.logoDarkUrl(), row.getCompetitions(), row.getCompetitionId(), row.getCompetitionName(), null,
-                List.of());
+                List.of(), team.division());
     }
 
     private Participant player(ParticipantRow row) {
         var player = json.readValue(row.getContent(), Player.class);
 
         return new Participant(row.getId(), Kind.PLAYER, player.nickname(), null, player.country(), null, null,
-                row.getCompetitions(), row.getCompetitionId(), row.getCompetitionName(), side(row), List.of());
+                row.getCompetitions(), row.getCompetitionId(), row.getCompetitionName(), side(row), List.of(),
+                null);
     }
 
     private Participant person(ParticipantRow row) {
@@ -107,7 +110,7 @@ public class CompetitionParticipants {
         var roles = row.getRoles() == null ? List.<String>of() : List.of(row.getRoles().split(","));
 
         return new Participant(row.getId(), Kind.PERSON, person.name(), null, null, null, null, row.getCompetitions(),
-                row.getCompetitionId(), row.getCompetitionName(), side(row), roles);
+                row.getCompetitionId(), row.getCompetitionName(), side(row), roles, null);
     }
 
     private @Nullable ParticipantTeam side(ParticipantRow row) {

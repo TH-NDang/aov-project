@@ -89,6 +89,29 @@ class TournamentContentJsonTest {
     }
 
     @Test
+    void whoATournamentIsForStaysWithItAndIsLeftOutWhileNobodyHasSaid() {
+        var women = json.readValue("{\"code\":\"c\",\"name\":\"N\",\"region\":\"VN\",\"division\":\"WOMEN\"}",
+                TournamentContent.Tournament.class);
+        var unsaid = json.readValue("{\"code\":\"c\",\"name\":\"N\",\"region\":\"VN\"}",
+                TournamentContent.Tournament.class);
+
+        assertThat(women.division()).isEqualTo(TournamentContent.Division.WOMEN);
+        assertThat(women.listed(java.util.List.of()).division()).isEqualTo(TournamentContent.Division.WOMEN);
+        assertThat(women.inTier(TournamentContent.TournamentTier.A).division())
+                .isEqualTo(TournamentContent.Division.WOMEN);
+        assertThat(json.readTree(json.writeValueAsString(unsaid)).has("division")).isFalse();
+    }
+
+    @Test
+    void aPublishedTeamKeepsItsDivision() {
+        var team = json.readValue("{\"code\":\"c\",\"name\":\"N\",\"division\":\"WOMEN\","
+                + "\"formerLogos\":[{\"url\":\"https://img.example.test/old.png\"}]}", TournamentContent.Team.class);
+
+        assertThat(team.withoutFormerLogos().formerLogos()).isEmpty();
+        assertThat(team.withoutFormerLogos().division()).isEqualTo(TournamentContent.Division.WOMEN);
+    }
+
+    @Test
     void aMatchKeepsALostVideoOnlyWhenItIsLost() {
         var lost = json.readValue("{\"code\":\"c\",\"repeatPicksAllowed\":false,\"videoLost\":true}",
                 TournamentContent.Series.class);

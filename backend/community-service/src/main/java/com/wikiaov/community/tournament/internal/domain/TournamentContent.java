@@ -57,6 +57,7 @@ public final class TournamentContent {
      * {@code country} is where the team comes from; {@code region} is the league it plays in now, which it represents at
      * international events. Absent while no one has said. {@code formerLogos} are the logos the team used before,
      * oldest first; they belong to the team's own page, so a publication's copy of the team leaves them out.
+     * {@code division} is whether men or women play in it, absent while no one has said.
      */
     public record Team(
             String code,
@@ -67,13 +68,20 @@ public final class TournamentContent {
             List<String> aliases,
             String logoDarkUrl,
             @Nullable CompetitiveRegion region,
-            List<FormerLogo> formerLogos
+            List<FormerLogo> formerLogos,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Division division
     ) {
         public Team {
             aliases = aliases == null
                     ? List.of()
                     : aliases.stream().map(value -> value == null ? null : value.strip()).toList();
             formerLogos = formerLogos == null ? List.of() : List.copyOf(formerLogos);
+        }
+
+        public Team(String code, String name, String shortName, String country, String logoUrl,
+                List<String> aliases, String logoDarkUrl, @Nullable CompetitiveRegion region,
+                List<FormerLogo> formerLogos) {
+            this(code, name, shortName, country, logoUrl, aliases, logoDarkUrl, region, formerLogos, null);
         }
 
         public Team(String code, String name, String shortName, String country, String logoUrl,
@@ -99,7 +107,8 @@ public final class TournamentContent {
         public Team withoutFormerLogos() {
             return formerLogos.isEmpty()
                     ? this
-                    : new Team(code, name, shortName, country, logoUrl, aliases, logoDarkUrl, region, List.of());
+                    : new Team(code, name, shortName, country, logoUrl, aliases, logoDarkUrl, region, List.of(),
+                            division);
         }
 
         /** The teams as a publication carries them. */
@@ -253,7 +262,7 @@ public final class TournamentContent {
      * tournament is published and has begun (ADR-078); {@code tierPin} holds the tier an editor set against that. A
      * contest of single players has neither. {@code expectedFrom} and {@code expectedUntil} are the months
      * ({@code 2027-02}) an announced tournament is due in while no day is set (ADR-096); they are dropped once its first
-     * day is known.
+     * day is known. {@code division} is who it is for (ADR-097), absent while no one has said.
      */
     public record Tournament(
             String code,
@@ -282,7 +291,8 @@ public final class TournamentContent {
             @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean videosLost,
             @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable TierPin tierPin,
             @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String expectedFrom,
-            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String expectedUntil
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String expectedUntil,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Division division
     ) {
         public Tournament {
             tier = tier == null ? TournamentTier.UNKNOWN : tier;
@@ -305,6 +315,19 @@ public final class TournamentContent {
             expectedUntil = startsOn != null || expectedUntil == null || expectedUntil.isBlank()
                     ? null
                     : expectedUntil.strip();
+        }
+
+        public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,
+                LocalDate endsOn, String sourceUrl, String note, String logoUrl, TournamentTier tier,
+                CompetitionType competitionType, VenueMode venueMode, TournamentStatus status,
+                TournamentResult result, String localCurrency, List<TournamentPlacement> placements,
+                List<TournamentAward> awards, List<TournamentLink> links, UUID parentTournamentId,
+                List<CrewMember> broadcast, List<StaffMember> staff, String logoDarkUrl, String coverUrl,
+                @Nullable Boolean videosLost, @Nullable TierPin tierPin, @Nullable String expectedFrom,
+                @Nullable String expectedUntil) {
+            this(code, name, region, year, startsOn, endsOn, sourceUrl, note, logoUrl, tier, competitionType,
+                    venueMode, status, result, localCurrency, placements, awards, links, parentTournamentId, broadcast,
+                    staff, logoDarkUrl, coverUrl, videosLost, tierPin, expectedFrom, expectedUntil, null);
         }
 
         public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,
@@ -400,7 +423,7 @@ public final class TournamentContent {
         public Tournament listed(List<TournamentPlacement> lines) {
             return new Tournament(code, name, region, year, startsOn, endsOn, null, null, logoUrl, tier,
                     competitionType, venueMode, status, result, localCurrency, lines, null, null, parentTournamentId,
-                    null, null, logoDarkUrl, coverUrl, videosLost, null, expectedFrom, expectedUntil);
+                    null, null, logoDarkUrl, coverUrl, videosLost, null, expectedFrom, expectedUntil, division);
         }
 
         /** The same tournament in another tier. */
@@ -410,7 +433,7 @@ public final class TournamentContent {
                     : new Tournament(code, name, region, year, startsOn, endsOn, sourceUrl, note, logoUrl, value,
                             competitionType, venueMode, status, result, localCurrency, placements, awards, links,
                             parentTournamentId, broadcast, staff, logoDarkUrl, coverUrl, videosLost, tierPin,
-                            expectedFrom, expectedUntil);
+                            expectedFrom, expectedUntil, division);
         }
     }
 
@@ -518,6 +541,16 @@ public final class TournamentContent {
         SOLO,
         OTHER,
         UNKNOWN
+    }
+
+    /**
+     * Who a tournament is for, or who plays in a team. {@code OPEN} is a tournament both may enter; a team is men's or
+     * women's.
+     */
+    public enum Division {
+        MEN,
+        WOMEN,
+        OPEN
     }
 
     public enum VenueMode {

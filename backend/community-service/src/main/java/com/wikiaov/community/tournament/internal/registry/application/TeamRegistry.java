@@ -12,6 +12,7 @@ import com.wikiaov.community.tournament.internal.archive.domain.RecordState;
 import com.wikiaov.community.tournament.internal.archive.domain.RegistryKind;
 import com.wikiaov.community.tournament.internal.domain.ReferenceLabels;
 import com.wikiaov.community.tournament.internal.domain.SourceUrls;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Division;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.FormerLogo;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Team;
 import com.wikiaov.community.tournament.internal.media.application.CompetitionMedia;
@@ -98,6 +99,9 @@ public class TeamRegistry {
                     .invalid("logoDarkUrl must be an absolute HTTP or HTTPS URL without embedded credentials.");
         }
         TournamentErrors.required(content.name(), "name");
+        if (content.division() == Division.OPEN) {
+            throw TournamentErrors.invalid("division of a team must be MEN or WOMEN.");
+        }
         validateAliases(content);
         validateFormerLogos(content.formerLogos());
     }

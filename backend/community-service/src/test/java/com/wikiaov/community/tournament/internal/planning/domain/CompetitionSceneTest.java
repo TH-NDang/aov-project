@@ -3,6 +3,7 @@ package com.wikiaov.community.tournament.internal.planning.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.wikiaov.community.tournament.CompetitiveRegion;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Division;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionScene.Source;
 import java.util.List;
 import java.util.UUID;
@@ -33,6 +34,8 @@ class CompetitionSceneTest {
         assertThat(buriram.id()).isEqualTo(BURIRAM);
         assertThat(buriram.name()).isEqualTo("Buriram United Esports");
         assertThat(buriram.region()).isEqualTo(CompetitiveRegion.TH);
+        assertThat(buriram.division()).isEqualTo(Division.MEN);
+        assertThat(scene.teams().getLast().division()).isNull();
         assertThat(buriram.competitionId()).isEqualTo(WORLDS);
         assertThat(buriram.rosterOf()).isEqualTo(WORLDS);
         assertThat(buriram.players()).extracting("name").containsExactly("NuNu", "Summer");
@@ -79,7 +82,8 @@ class CompetitionSceneTest {
                "placements":[{"place":"5-6","teamName":"Saigon"}],
                "staff":[{"teamId":"%1$s","pageId":"%5$s","role":"COACH"}]},
              "plan":{"entrants":[{"teamId":"%1$s"},{"teamId":"%2$s"},{"teamId":"%7$s","status":"WITHDRAWN"}]},
-             "teams":{"%1$s":{"name":"Buriram United Esports","country":"TH"},"%2$s":{"name":"Saigon","country":"VN"},
+             "teams":{"%1$s":{"name":"Buriram United Esports","country":"TH","division":"MEN"},
+                      "%2$s":{"name":"Saigon","country":"VN"},
                       "%7$s":{"name":"Withdrawn"}},
              "players":{"%3$s":{"nickname":"NuNu"},"%4$s":{"nickname":"Summer"}},
              "people":{"%5$s":{"id":"%5$s","name":"TaoX","published":true},

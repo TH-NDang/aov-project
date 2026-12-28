@@ -2,6 +2,7 @@ package com.wikiaov.community.tournament.internal.directory.application;
 
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.CareerStatus;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.CompetitionType;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Division;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.RosterStatus;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.TournamentStatus;
@@ -103,7 +104,8 @@ public final class DirectoryViews {
             LocalDate startsOn,
             LocalDate endsOn,
             @Nullable String expectedFrom,
-            @Nullable String expectedUntil
+            @Nullable String expectedUntil,
+            @Nullable Division division
     ) {
     }
 
