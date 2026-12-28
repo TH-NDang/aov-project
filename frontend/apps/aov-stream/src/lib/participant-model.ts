@@ -189,24 +189,25 @@ export function playerStints(seasons: PlayerSeason[]): TeamStint[] {
 }
 
 /**
- * The names a list of teams shows on a phone: each team's short name, told apart where two share one. Where the full
+ * The short names of a list of teams, as a phone shows them: each team's short name, told apart where two share one. Where the full
  * name of one is the other's with words added (a women's team named "Deep Cross Gaming" and the word for women), the
  * short name takes those words ("DCG" and the same word);
- * otherwise a team sharing its short name shows its full name.
+ * otherwise a team sharing its short name shows its full name. Small and capital letters make no difference to a reader.
  */
 export function listedShortNames(teams: readonly { id: string; name: string; shortName?: string | null }[]) {
   const named = new Map<string, string>()
-  const byShort = new Map<string, { id: string; name: string }[]>()
+  const byShort = new Map<string, { id: string; name: string; short: string }[]>()
   for (const team of teams) {
     const short = team.shortName?.trim() || team.name
-    byShort.set(short, [...(byShort.get(short) ?? []), { id: team.id, name: team.name.trim() }])
+    const key = short.toLowerCase()
+    byShort.set(key, [...(byShort.get(key) ?? []), { id: team.id, name: team.name.trim(), short }])
   }
-  for (const [short, group] of byShort) {
+  for (const group of byShort.values()) {
     const base = [...group].sort((x, y) => x.name.length - y.name.length)[0]!
     for (const team of group) {
-      if (group.length === 1 || team === base) named.set(team.id, short)
+      if (group.length === 1 || team === base) named.set(team.id, team.short)
       else if (team.name.startsWith(`${base.name} `))
-        named.set(team.id, `${short} ${team.name.slice(base.name.length + 1)}`)
+        named.set(team.id, `${base.short} ${team.name.slice(base.name.length + 1)}`)
       else named.set(team.id, team.name)
     }
   }

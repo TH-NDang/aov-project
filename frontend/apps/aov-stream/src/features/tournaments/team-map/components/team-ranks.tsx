@@ -61,7 +61,7 @@ export function TeamRanks({
                     aria-pressed={team.id === chosen}
                     onClick={() => onChoose(team.id === chosen ? null : team.id)}
                   >
-                    <TeamRow team={team} among={teams} />
+                    <TeamRow team={team} />
                   </button>
                 </li>
               ))}

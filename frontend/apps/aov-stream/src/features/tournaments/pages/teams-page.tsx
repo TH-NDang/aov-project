@@ -12,6 +12,7 @@ import { teamsMeta } from "../../../lib/seo/page-meta"
 import { StreamShell } from "../../../components/stream-shell"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionRegionName } from "../../../lib/competition-filters"
+import { listedShortNames } from "../../../lib/participant-model"
 import { TEAMS_NAME } from "../../../lib/people-lists"
 import { leadingRows, sceneRegions, type SceneRegion, type SceneRow } from "../../../lib/scene-model"
 import { shortCompetitionName } from "../../../lib/season-name"
@@ -162,6 +163,7 @@ function Regions({
     )
   return regions.map((entry) => {
     const { region, event, inEvent, rows } = entry
+    const shorts = listedShortNames(rows.map(({ team }) => team))
     const onMap = new Map((lands.get(region ?? "") ?? []).map((team) => [team.id, team]))
     const rankOf = (row: SceneRow) => onMap.get(row.team.id)?.rank ?? Infinity
     const leading = whole || !region ? rows : leadingRows(entry)
@@ -191,6 +193,7 @@ function Regions({
               <SceneTeamCard
                 key={id}
                 row={row}
+                short={shorts.get(id)!}
                 named={row.view === event}
                 land={own && <LandShare name={name} share={own.share} onShow={() => onShow(id)} />}
                 follow={

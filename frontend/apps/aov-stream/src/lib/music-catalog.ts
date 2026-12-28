@@ -72,12 +72,12 @@ const ARENA: readonly MusicTrack[] = [
     video: "GTIQOzEYtwI",
     title: "Thập Kỷ Vinh Quang",
     artist: "Đấu Trường Danh Vọng",
-    tag: "ĐTDV 2026",
+    tag: "AOG 2026",
     seconds: 275,
   },
   { video: "ZhK_ATynA3A", title: "Valor Rises", artist: "UPRIZE", tag: "APL 2026", seconds: 205 },
   { video: "xvjyt1vQlO4", title: "Burn Down The Shadow", artist: "Đào Tử A1J", tag: "AIC 2025", seconds: 193 },
-  { video: "GV8Nx27YALE", title: "Go Get It", artist: "Obito", tag: "ĐTDV 2025", seconds: 205 },
+  { video: "GV8Nx27YALE", title: "Go Get It", artist: "Obito", tag: "AOG 2025", seconds: 205 },
   {
     video: "eZFJTmmChdA",
     title: "Born For This Moment",
@@ -92,7 +92,7 @@ const ARENA: readonly MusicTrack[] = [
   { video: "wIafrr4gTwk", title: "New Rivals New Honor", artist: "Arena of Valor", tag: "AIC 2022", seconds: 191 },
   { video: "_HLJYsYCHfc", title: "No Limits", artist: "Orange x Gill", tag: "APL 2022", seconds: 222 },
   { video: "kkS_YR1Uc2I", title: "Time Makes Heroes", artist: "Yena", tag: "AIC 2021", seconds: 228 },
-  { video: "1e-_ncHdjyQ", title: "Keep Fighting", artist: "Thành Draw", tag: "ĐTDV 2021", seconds: 217 },
+  { video: "1e-_ncHdjyQ", title: "Keep Fighting", artist: "Thành Draw", tag: "AOG 2021", seconds: 217 },
   {
     video: "IZis5cqW0dM",
     title: "Let Victory Make History",

@@ -1,6 +1,7 @@
 import type { CompetitionScene, CompetitionView, SceneTeam } from "@aov/community-contracts"
 import { regionOfCountry } from "@aov/community-contracts/qualification"
 import { competitionStatus } from "../../../../lib/competition-model.ts"
+import { listedShortNames } from "../../../../lib/participant-model.ts"
 import { finishPlaces } from "../../../../lib/podium.ts"
 
 /** The countries whose land is divided among their teams on the team map, the four main regions of the scene. */
@@ -43,6 +44,8 @@ export type Feat = {
 
 export type MapTeam = Pick<SceneTeam, "name" | "shortName" | "logoUrl" | "logoDarkUrl"> & {
   id: string
+  /** Its short name, told apart from the others of its country. */
+  short: string
   /** The code of the team's page. */
   code?: string | null
   land: LandCode
@@ -149,7 +152,7 @@ export function landsAt(
       .sort((a, b) => b.worth - a.worth)
     const { code, name, shortName, logoUrl, logoDarkUrl } = team
     const own: MapTeam = {
-      ...{ id, code, name, shortName, logoUrl, logoDarkUrl, land },
+      ...{ id, code, name, shortName, short: shortName || name, logoUrl, logoDarkUrl, land },
       influence: counted.reduce((sum, { worth }) => sum + worth, 0),
       share: 0,
       rank: 0,
@@ -166,8 +169,9 @@ export function landsAt(
       1,
       asked.reduce((sum, share) => sum + share, 0),
     )
+    const shorts = listedShortNames(rows)
     const ranked = rows
-      .map((row, index) => ({ ...row, share: asked[index]! / whole }))
+      .map((row, index) => ({ ...row, short: shorts.get(row.id)!, share: asked[index]! / whole }))
       .sort((a, b) => b.influence - a.influence || a.name.localeCompare(b.name))
       .map((row, index) => ({ ...row, rank: index + 1 }))
     lands.set(land, ranked)

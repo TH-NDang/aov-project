@@ -7,7 +7,7 @@ import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { GoLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { TeamName } from "../../../components/team-name"
+import { ShortTeamName } from "../../../components/team-name"
 import { matchUnderway } from "../../../lib/competition-model"
 import { teamEndWords } from "../../../lib/end-words"
 import { competitionMatchHref } from "../../../lib/match-model"
@@ -27,11 +27,14 @@ import "./scene-team.css"
  */
 export function SceneTeamCard({
   row,
+  short,
   named,
   land,
   follow,
 }: {
   row: SceneRow
+  /** Its short name, told apart from the others of its list. */
+  short: string
   /** The heading over the card names the competition the team is in, so the card leaves it out. */
   named: boolean
   /** Its part of its country, the way to it on the map. */
@@ -50,7 +53,7 @@ export function SceneTeamCard({
         <div>
           <h3>
             <GoLink to={participantPath({ kind: "TEAM", id: team.id })} plain>
-              <TeamName team={team} whole />
+              <ShortTeamName name={team.name} short={short} />
             </GoLink>
           </h3>
           <Standing row={row} named={named} />

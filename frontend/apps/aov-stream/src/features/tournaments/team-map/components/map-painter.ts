@@ -1,6 +1,6 @@
 import type { Ring } from "../model/lands.ts"
 import { ARCHIPELAGOS, LANDS, MAP_SIZE, mapPoint, NEIGHBOUR_BORDERS, NEIGHBOURS } from "../model/lands.ts"
-import { LAND_CODES, type Feat, type LandCode, type MapTeam } from "../model/team-influence.ts"
+import { LAND_CODES, type Feat, type LandCode } from "../model/team-influence.ts"
 import { landShape } from "../model/land-plan.ts"
 import { mapPlace, viewPlace, type Camera, type View } from "../model/map-camera.ts"
 import type { ShownPlace, ShownTerritory } from "../model/map-picture.ts"
@@ -379,10 +379,8 @@ function paintMarks(
   const size = Math.min(20, 12 + Math.max(0, radius - 30) / 14)
   const share = `${Math.max(1, Math.round(team.share * 100))}%`
   context.font = `700 ${size}px ${font}`
-  haloed(context, colours, `${nameOf(team)} ${share}`, x, y + Math.max(radius * 0.74, radius * 0.6 + 7), 4)
+  haloed(context, colours, `${team.short} ${share}`, x, y + Math.max(radius * 0.74, radius * 0.6 + 7), 4)
 }
-
-const nameOf = ({ shortName, name }: MapTeam) => shortName || name
 
 function paintFeat(
   context: CanvasRenderingContext2D,

@@ -6,7 +6,7 @@ import { StreamIcon } from "../../../../components/stream-icon"
 import { StreamImage } from "../../../../components/stream-image"
 import { useStreamLocale } from "../../../../components/stream-locale"
 import { Tip } from "../../../../components/stream-tip"
-import { TeamName } from "../../../../components/team-name"
+import { ShortTeamName } from "../../../../components/team-name"
 import { competitionRegionName } from "../../../../lib/competition-filters"
 import { participantPath } from "../../../../lib/participant-model"
 import { placeWords } from "../../../../lib/place-words"
@@ -115,7 +115,7 @@ export function TeamCard({ sheet, onClose, ...body }: CardProps) {
   if (sheet)
     return (
       <PublicDrawer open onOpenChange={(open) => !open && onClose()}>
-        <PublicDrawerContent title={team.name} className="tm-sheet">
+        <PublicDrawerContent title={team.short} className="tm-sheet">
           <CardBody {...body} />
         </PublicDrawerContent>
       </PublicDrawer>
@@ -131,7 +131,7 @@ export function TeamCard({ sheet, onClose, ...body }: CardProps) {
       <header>
         <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
         <h2>
-          <TeamName team={team} whole />
+          <ShortTeamName name={team.name} short={team.short} />
         </h2>
         <button type="button" aria-label={text("Đóng", "Close")} onClick={onClose}>
           <StreamIcon name="close" size={18} />

@@ -52,7 +52,7 @@ export function TeamsLead() {
           {teams.slice(0, LEADING).map((team) => (
             <li key={team.id}>
               <Link className="tm-row" to={`${TEAMS_PATH}?region=${land}&team=${team.id}`}>
-                <TeamRow team={team} among={teams} />
+                <TeamRow team={team} />
               </Link>
             </li>
           ))}
