@@ -2114,9 +2114,13 @@ Hạng của một giải đã công bố là kết quả của điểm, chấm 
     tượng và tên trò chơi dưới tên giải (máy tính viết "HoK"), không bấm được vì không có trang.
   - Máy tính (`year-tracks.tsx`): mười hai tháng theo chiều ngang, mỗi khu vực một hàng, Quốc tế trên cùng. Giải trùng thời
     gian xuống làn dưới, hạng cao hơn ở trên. Vạch liền là giải có ngày, vạch chia theo tháng là giải mới biết tháng. Có vạch
-    của hôm nay khi xem năm đang diễn ra.
+    của hôm nay khi xem năm đang diễn ra. Rê chuột, đi tới bằng bàn phím hoặc nhấn giữ một giải thì các tháng của giải sáng lên
+    trên hàng tháng và dọc cả lịch, kèm thẻ ghi tên đầy đủ và thời gian.
   - Điện thoại (`year-months.tsx`): từng tháng có giải bắt đầu, mỗi giải một dòng với dấu của giải và cờ khu vực; mở sẵn bốn
-    tháng kể từ tháng còn giải chưa xong, "Xem cả năm" mở hết.
+    tháng kể từ tháng còn giải chưa xong, "Xem cả năm" mở hết. Nhấn giữ một dòng thì hiện thẻ ghi thời gian với dải mười hai tháng
+    (`month-strip.tsx`, chung với trang của giải chưa có ngày); chạm thì mở trang của giải, dòng không có trang thì chạm cũng
+    hiện thẻ.
+  - Dưới tên giải không viết tháng hay ngày: chỉ có trò chơi khác, giải nam hay nữ, nhà vô địch hoặc "Đang diễn ra".
   - Khu vực lấy từ hệ thống giải (`circuit.region`). Giải không có hệ thống giải thì lấy khu vực của giải; hạng S hoặc khu vực
     nhiều nước là Quốc tế.
   - **Nguồn của lịch** (`roadmap-source.tsx`): dưới lịch có ảnh lộ trình của ban tổ chức (bấm để phóng to), ngày đăng và link
@@ -2137,8 +2141,7 @@ Hạng của một giải đã công bố là kết quả của điểm, chấm 
   `GET /competitions/participants` (chỉ dòng của đội).
 - **Admin**: ô "Giải nam hay nữ" ở form tạo giải và phần Thông tin của tab Thiết lập; ô "Đội nam hay nữ" ở hồ sơ đội và ở trang
   của đội. Tạo mùa mới từ mùa trước thì lấy theo mùa trước.
-- **Stream** (`division-mark.tsx`, chữ ở `src/lib/divisions.ts`): ký hiệu kèm chữ. Trên lịch năm nằm dưới tên giải, trước thời
-  gian; giải chính đã ghi thì nêu thêm các phần dành cho nhóm khác, như AIC "Mở rộng" và "Nữ". Đầu trang giải và trang đội viết đủ
+- **Stream** (`division-mark.tsx`, chữ ở `src/lib/divisions.ts`): ký hiệu kèm chữ. Trên lịch năm nằm dưới tên giải; giải chính đã ghi thì nêu thêm các phần dành cho nhóm khác, như AIC "Mở rộng" và "Nữ". Đầu trang giải và trang đội viết đủ
   "Giải nữ", "Đội tuyển nữ". Thẻ giải, thẻ đội, danh sách mùa và ô tìm kiếm viết gọn "Nam", "Nữ".
 
 ## Khu vực đội và suất dự giải quốc tế (06/12/2026, ADR-051)

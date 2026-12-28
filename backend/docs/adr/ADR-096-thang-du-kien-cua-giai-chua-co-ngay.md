@@ -22,6 +22,8 @@ tháng nữa mới đấu. Chủ dự án muốn nhập các giải năm 2027 v�
 - **Trang Giải đấu có lịch của cả năm** (`year-plan.ts`), hiện khi năm đó còn giải chưa đấu. Máy tính trải giải theo mười hai
   tháng, mỗi khu vực một hàng; điện thoại đi từ tháng này xuống tháng khác. Giải có ngày là một vạch liền, giải mới biết
   tháng là vạch chia theo tháng. Giải đấu xong thì ghi nhà vô địch, nên lịch dùng được suốt năm chứ không chỉ lúc chờ.
+- **Lịch không viết tháng dưới tên giải.** Chủ dự án thấy dòng chữ nhỏ ấy thừa (28/12/2026): chỗ đứng của giải đã nói thời gian,
+  còn muốn rõ thì rê chuột hoặc nhấn giữ. Máy tính làm sáng các tháng của giải, điện thoại mở một thẻ có dải mười hai tháng.
 - **Lịch nói rõ dựa vào đâu**: ảnh lộ trình và link bài viết của ban tổ chức đứng ngay dưới lịch, và trên trang của từng
   giải chưa có ngày. Ảnh nằm trong mã nguồn của Stream vì mỗi năm chỉ có một ảnh và chỉ lịch dùng đến.
 - **Khu vực của một hàng lấy từ hệ thống giải**, không từ khu vực của giải: khu vực của giải là nơi tổ chức, nên AIC đấu ở
