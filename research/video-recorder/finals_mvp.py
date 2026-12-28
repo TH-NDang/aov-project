@@ -21,6 +21,9 @@ AROUND = 30
 TOGETHER = 3
 # Frames (counted so) the player needs, and how many times those of the next one, to be sure.
 ENOUGH, AHEAD = 3, 2
+# Frames that have to show the name itself. The award's own caption or cheque stands for seconds; the sign a fan holds up
+# ("FMVP SINDHU") passes within a frame or two.
+SEEN = 3
 # How close a line has to be to a name; a name of up to SHORT letters has to read exactly.
 CLOSE, SHORT = 0.8, 4
 
@@ -165,4 +168,4 @@ def award_of(frames, people: list[dict]) -> dict | None:
         return {**result, "playerId": close[0], "text": close[1], "nameAt": [close[2]]} if close else result
     (first, most), *rest = votes.most_common(2)
     return {**result, "playerId": first, "text": texts[first].most_common(1)[0][0], "nameAt": seen[first],
-            "sure": most >= ENOUGH and most >= AHEAD * (rest[0][1] if rest else 0)}
+            "sure": len(seen[first]) >= SEEN and most >= ENOUGH and most >= AHEAD * (rest[0][1] if rest else 0)}

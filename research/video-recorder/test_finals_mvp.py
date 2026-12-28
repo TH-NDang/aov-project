@@ -83,9 +83,15 @@ class NameTest(unittest.TestCase):
 
 class AwardOfTest(unittest.TestCase):
     def test_the_name_on_the_caption_of_the_award_is_sure(self):
-        found = finals_mvp.award_of([frame(10, "CHAMPIONS"), frame(20, "FINAL MVP", "SRY")], PEOPLE)
+        frames = [frame(10, "CHAMPIONS"), *(frame(t, "FINAL MVP", "SRY") for t in (20, 22, 24))]
+        found = finals_mvp.award_of(frames, PEOPLE)
         self.assertEqual((found["playerId"], found["sure"]), ("sry", True))
-        self.assertEqual((found["awardAt"], found["nameAt"]), ([20], [20]))
+        self.assertEqual((found["awardAt"], found["nameAt"]), ([20, 22, 24], [20, 22, 24]))
+
+    def test_the_sign_of_a_fan_that_passes_in_one_frame_is_to_be_checked(self):
+        frames = [frame(18, "CHAMPIONS"), frame(20, "FMVP", "SRY", "CHAMPIONS"), frame(22, "CHAMPIONS")]
+        found = finals_mvp.award_of(frames, PEOPLE)
+        self.assertEqual((found["playerId"], found["sure"]), ("sry", False))
 
     def test_the_name_on_the_stage_seconds_from_the_cheque_counts(self):
         frames = [frame(10, "DEAWWY"), frame(12, "DEAWWY"), frame(14, "BRU DEAWWY"), frame(30, "FMVP OF PRO LEAGUE")]
@@ -105,8 +111,8 @@ class AwardOfTest(unittest.TestCase):
         self.assertIsNone(found["playerId"])
 
     def test_two_players_named_as_often_are_to_be_checked(self):
-        found = finals_mvp.award_of([frame(20, "FMVP", "SRY"), frame(22, "FMVP", "NUNU")], PEOPLE)
-        self.assertFalse(found["sure"])
+        frames = [*(frame(t, "FMVP", "SRY") for t in (20, 22, 24)), *(frame(t, "FMVP", "NUNU") for t in (26, 28))]
+        self.assertFalse(finals_mvp.award_of(frames, PEOPLE)["sure"])
 
     def test_a_name_that_only_resembles_the_text_is_proposed_and_never_sure(self):
         frames = [frame(10, "TEAWWV"), frame(12, "TEAWWV"), frame(14, "TEAWWV"), frame(30, "FMVP OF PRO LEAGUE")]

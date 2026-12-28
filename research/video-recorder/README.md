@@ -210,8 +210,9 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   sân khấu cách đó vài giây (RPL 2026). `run_finals_mvp.py` xem khung khoá thu nhỏ mỗi 5 giây; gặp chữ của giải, hoặc
   tên một tuyển thủ đứng một mình, thì đọc kỹ mỗi 2 giây quanh đó, và dừng khi đã chắc. Khung chỉ có tên một tuyển thủ
   của hai đội mới tính; khung có nhiều tên là đội hình hay bảng điểm. Chữ nhỏ (dưới 3,3% chiều cao khung) bỏ qua, vì đó
-  là tên trên áo của những người đứng chụp ảnh. Tên đứng cùng khung với chữ của giải tính bằng ba khung khác. Chưa đủ ba
-  khung, hoặc chưa gấp đôi người thứ hai, thì ghi là chưa chắc. Tên trên màn hình sân khấu có khi đọc sai vài chữ
+  là tên trên áo của những người đứng chụp ảnh. Tên đứng cùng khung với chữ của giải có sức nặng bằng ba khung khác. Tên
+  phải đọc được ở ít nhất ba khung và ít nhất gấp đôi người thứ hai mới ghi là chắc: ở chung kết ĐTDV Mùa Đông 2026, một
+  khán giả giơ bảng viết tay "FMVP SINDHU" lướt qua đúng một khung. Tên trên màn hình sân khấu có khi đọc sai vài chữ
   ("TEAWWV" là Deawwy): khi không đọc rõ tên nào, chương trình gợi ý người có tên giống nhất và luôn ghi là chưa chắc.
   MVP của một ván, một vòng hay cả mùa là giải khác nên không tính. Người trùng tên với một chữ trong tên giải ("Summer"
   ở RPL Summer) không nhận ra được bằng cách này.
