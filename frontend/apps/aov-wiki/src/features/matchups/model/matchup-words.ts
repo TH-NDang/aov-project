@@ -57,11 +57,11 @@ const ABILITIES: readonly Words[] = [
   ["chiêu cuối", "ultimate"],
 ]
 
-/** "13" as readers say it: "chiêu 1, chiêu cuối". */
+/** Abilities as readers say them: "13" is the first and the ultimate. */
 export const abilityNames = (digits: AbilityDigits, text: Say) =>
   [...digits].map((digit) => text(...ABILITIES[Number(digit)]!)).join(", ")
 
-/** What something does and where in the kit: "Hồi máu (chiêu 1)". */
+/** What something does, and in brackets where in the kit. */
 export function withAbilities(words: string, digits: AbilityDigits, text: Say) {
   const names = abilityNames(digits, text)
   return names ? `${words} (${names})` : words

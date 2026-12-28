@@ -106,7 +106,7 @@ export interface HeroRow {
   seats?: number
   /** Deals magic damage. */
   magic?: 1
-  /** Only steals life ("hút máu"), which items against healing are not suggested for. */
+  /** Only steals life, which items against healing are not suggested for. */
   steals?: 1
   /** What the patches since the players' list did to the hero. */
   changes?: [day: string, kind: "BUFF" | "NERF" | "REWORK"][]
