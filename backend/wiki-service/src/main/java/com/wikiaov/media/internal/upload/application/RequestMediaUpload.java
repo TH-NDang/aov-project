@@ -94,7 +94,7 @@ public class RequestMediaUpload {
         MediaAsset asset = assetAccess.requireActiveAsset(command.assetId());
         ImageFormat format = ImageFormat.fromMimeType(command.contentType())
                 .orElseThrow(() -> rejected(InvalidMediaReason.UNSUPPORTED_FORMAT, "contentType", "UNSUPPORTED_VALUE",
-                        "Only image/png, image/jpeg, image/webp and, for a term's clip, video/mp4 can be uploaded.",
+                        "Only image/png, image/jpeg, image/webp and, for a clip from the game, video/mp4 can be uploaded.",
                         Map.of()));
         if (format.isVideo() && !asset.getSemanticType().acceptsVideo()) {
             throw rejected(InvalidMediaReason.UNSUPPORTED_FORMAT, "contentType", "UNSUPPORTED_VALUE",

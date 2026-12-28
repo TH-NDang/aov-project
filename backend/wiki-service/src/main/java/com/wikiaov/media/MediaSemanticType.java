@@ -24,10 +24,12 @@ public enum MediaSemanticType {
     MAP_ICON,
     /** Clip that shows what a glossary term means, or the still shown before it plays (ADR-070). */
     TERM_CLIP,
+    /** Clip that shows a hero's ability in the game, or the still shown before it plays (ADR-095). */
+    SKILL_DEMO,
     OTHER;
 
-    /** Only a term's clip may be a video; every other place draws its asset as a picture. */
+    /** Only clips filmed in the game may be a video; every other place draws its asset as a picture. */
     public boolean acceptsVideo() {
-        return this == TERM_CLIP;
+        return this == TERM_CLIP || this == SKILL_DEMO;
     }
 }
