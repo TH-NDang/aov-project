@@ -80,6 +80,17 @@ class DraftReadTest(unittest.TestCase):
         self.assertEqual([t["hero"] for t in blue], ["hero-1", None, "hero-12", "hero-14"])
         self.assertEqual([t["atSecond"] for t in blue[2:]], [120, 140])
 
+    def test_a_ban_never_read_leaves_its_own_turn_open_where_the_record_lists_the_last_ban_first(self):
+        frames = [(t, [s for s in seen if s.hero != "hero-4"]) for t, seen in draft_frames(HEROES)]
+        content = record_of(HEROES)
+        for side in content["sides"]:
+            side["bans"].reverse()
+
+        d = read(frames, 1920, content)
+
+        red = [t for t in d.turns if (t["kind"], t["side"]) == ("BAN", "RED")]
+        self.assertEqual([t["hero"] for t in red], ["hero-2", None, "hero-11", "hero-13"])
+
     def test_a_first_pick_never_read_leaves_the_picks_after_it_on_their_turns(self):
         missed = TURNS.index(("PICK", "RED"))
         frames = [(t, [s for s in seen if s.hero != HEROES[missed]]) for t, seen in draft_frames(HEROES)]
@@ -350,6 +361,17 @@ class AgreeTest(unittest.TestCase):
         agree(turns, record_of(HEROES))
 
         self.assertEqual([t["hero"] for t in turns], ["hero-1", "hero-14", "hero-12", None])
+
+    def test_a_ban_left_over_fills_its_turn_where_the_record_lists_the_last_ban_first(self):
+        turns = [{"order": o, "kind": "BAN", "side": "RED", "hero": h, "atSecond": None}
+                 for o, h in ((2, "hero-2"), (4, None), (11, "hero-11"), (13, "hero-13"))]
+        content = record_of(HEROES)
+        for side in content["sides"]:
+            side["bans"].reverse()
+
+        agree(turns, content)
+
+        self.assertEqual([t["hero"] for t in turns], ["hero-2", "hero-4", "hero-11", "hero-13"])
 
     def test_a_ban_read_for_a_team_whose_record_keeps_no_ban_stays(self):
         record = {"sides": [{"side": "BLUE", "bans": [], "participants": [{"hero": {"id": "p1"}}]}]}

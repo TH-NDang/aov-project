@@ -148,13 +148,22 @@ def mirrored(grids: dict[str, tuple[float, float] | None], width: int) -> dict[s
     return out
 
 
+def ban_order(bans: list[str], record: list[str | None]) -> list[str] | None:
+    """The record's four bans of a team in the direction the bans read stand: most games keep them in the order they
+    were made, some keep those of the right-hand team from the last to the first. None where the bans read stand in
+    neither, or the record does not have four."""
+    if len(record) == BANS and None not in record:
+        for order in (record, record[::-1]):
+            if [h for h in order if h in bans] == bans:
+                return order
+    return None
+
+
 def ban_places(bans: list[str], record: list[str | None]) -> dict[int, str]:
     """The place of each ban read, outer edge first. A ban the reader missed leaves no gap between the others, so where
-    some are missing the places come from the game's record, which keeps the bans in the order they were made; not when
-    the bans read stand in another order than there."""
-    if len(bans) < BANS and len(record) == BANS and [h for h in record if h in bans] == bans:
-        return {record.index(h): h for h in bans}
-    return dict(enumerate(bans))
+    some are missing the places come from the game's record; not when the bans read stand in another order than there."""
+    order = ban_order(bans, record) if len(bans) < BANS else None
+    return {order.index(h): h for h in bans} if order else dict(enumerate(bans))
 
 
 def read(frames: list[tuple[float, list[Seen]]], width: int, content: dict | None = None) -> Draft:
@@ -590,7 +599,7 @@ def agree(turns: list[dict], content: dict) -> list[str]:
     """Holds the turns to the game's record (heroes and bans known from Liquipedia): a hero the record does not have
     for that team and kind is a misreading and the turn is left empty; a team with one turn of a kind left empty and
     one hero of that kind left over gets it, with no second, but a ban only where the four then stand as the record has
-    them: elsewhere the places of the bans read are not sure. A team whose record has none of a kind (games before 2021
+    them, in either direction: elsewhere the places of the bans read are not sure. A team whose record has none of a kind (games before 2021
     often keep no bans) keeps what was read. Returns notes."""
     notes = []
     for t in turns:
@@ -607,7 +616,7 @@ def agree(turns: list[dict], content: dict) -> list[str]:
             left = [h for h in pool_of(content, kind, side) if h and h not in {t.get("hero") for t in mine}]
             if len(empty) == 1 and len(left) == 1:
                 order = [t["hero"] or left[0] for t in mine]
-                if kind == "BAN" and len(mine) == BANS and order != pool_of(content, kind, side):
+                if kind == "BAN" and len(mine) == BANS and ban_order(order, pool_of(content, kind, side)) is None:
                     notes.append(f"turn {empty[0]['order']}: the bans of {side} stand in another order than in the"
                                  f" record, left empty")
                     continue
