@@ -53,7 +53,6 @@ const INFO_FIELDS = [
   "expectedFrom",
   "expectedUntil",
   "division",
-  "game",
   "sourceUrl",
   "note",
   "logoUrl",

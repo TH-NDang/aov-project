@@ -103,20 +103,6 @@ class TournamentContentJsonTest {
     }
 
     @Test
-    void aTournamentOfAnotherGameSaysSoAndOneOfArenaOfValorSaysNothing() {
-        var other = json.readValue("{\"code\":\"c\",\"name\":\"N\",\"region\":\"GLOBAL\",\"game\":\"HONOR_OF_KINGS\"}",
-                TournamentContent.Tournament.class);
-        var own = json.readValue("{\"code\":\"c\",\"name\":\"N\",\"region\":\"VN\"}",
-                TournamentContent.Tournament.class);
-
-        assertThat(other.game()).isEqualTo(TournamentContent.OtherGame.HONOR_OF_KINGS);
-        assertThat(other.listed(java.util.List.of()).game()).isEqualTo(TournamentContent.OtherGame.HONOR_OF_KINGS);
-        assertThat(other.inTier(TournamentContent.TournamentTier.A).game())
-                .isEqualTo(TournamentContent.OtherGame.HONOR_OF_KINGS);
-        assertThat(json.readTree(json.writeValueAsString(own)).has("game")).isFalse();
-    }
-
-    @Test
     void aPublishedTeamKeepsItsDivision() {
         var team = json.readValue("{\"code\":\"c\",\"name\":\"N\",\"division\":\"WOMEN\","
                 + "\"formerLogos\":[{\"url\":\"https://img.example.test/old.png\"}]}", TournamentContent.Team.class);

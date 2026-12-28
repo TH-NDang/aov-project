@@ -28,8 +28,6 @@ export type Side = "BLUE" | "RED"
 export type Division = "MEN" | "WOMEN" | "OPEN"
 /** Who plays in a team: one of the two, never both. */
 export type TeamDivision = Exclude<Division, "OPEN">
-/** A game other than Arena of Valor whose tournaments the site keeps (ADR-098). */
-export type OtherGame = "HONOR_OF_KINGS"
 export type TeamContent = {
   code: string
   name: string
@@ -244,8 +242,6 @@ export type TournamentContent = {
   expectedUntil?: string | null
   /** Who it is for, absent while no one has said (ADR-097). */
   division?: Division | null
-  /** The other game whose tournament it is, absent for one of Arena of Valor (ADR-098). */
-  game?: OtherGame | null
   sourceUrl?: string
   note?: string
   logoUrl?: string

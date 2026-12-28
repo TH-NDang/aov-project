@@ -32,8 +32,6 @@ export const TEAM_DIVISIONS = { MEN: "Nam", WOMEN: "Nữ" }
 export const DIVISIONS = { ...TEAM_DIVISIONS, OPEN: "Mở rộng (cả nam và nữ)" }
 /** The same words after a noun, in lower case. */
 export const DIVISION_WORDS = { MEN: "nam", WOMEN: "nữ", OPEN: "mở rộng" }
-/** The games other than Arena of Valor whose tournaments the site keeps (ADR-098). */
-export const OTHER_GAMES = { HONOR_OF_KINGS: "Honor of Kings" }
 export const TOURNAMENT_STATUSES = {
   UNKNOWN: "Chưa xác định",
   ANNOUNCED: "Đã công bố",
