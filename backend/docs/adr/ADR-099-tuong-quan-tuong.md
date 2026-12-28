@@ -55,7 +55,8 @@ sung.
   tên, ảnh, vai trò, chỉ số đọc từ danh mục đang công bố, nên tướng đổi tên hay đổi ảnh thì trang đổi theo. Mã không còn
   trong danh mục thì bị bỏ qua.
 - Không có API, bảng hay migration mới. Số liệu là kết quả của một mô hình chạy trên máy, không phải thứ biên tập viên gõ.
-- Trang ghi ngày của từng nguồn trong "Cách tính", và ghi tên nguồn của tuyển thủ. Chỉ dùng dữ kiện của bảng ấy, không
+- Đầu trang ghi số liệu đến ngày nào và đã tính bản cập nhật nào, theo nguồn đang xem. Khi có bản mới hơn số liệu, trang tự
+  nói là chưa có bản ấy. "Cách tính" ghi ngày của từng nguồn, và ghi tên nguồn của tuyển thủ. Chỉ dùng dữ kiện của bảng ấy, không
   dùng ảnh.
 - Trang của từng tướng chưa cho máy tìm kiếm lập chỉ mục, cho tới khi có cách cập nhật đều đặn.
 
