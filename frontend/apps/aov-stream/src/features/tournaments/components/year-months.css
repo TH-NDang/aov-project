@@ -1,0 +1,98 @@
+/*
+ * A year down its months: the month at the left, large, and beside it a panel with a line for each event that begins in
+ * it. An international event leads its month with a larger name.
+ */
+.tn-months > ol,
+/* A month by its name takes the room of two digits. */
+.tn-month > h3 > b[data-word] {
+  font-size: 19px;
+}
+.tn-month > ul {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-months > ol {
+  gap: 10px;
+}
+.tn-month {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+}
+.tn-month > h3 {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding-top: 5px;
+  color: var(--hub-text);
+  text-align: center;
+}
+.tn-month > h3 > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+}
+.tn-month > h3 > b {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 30px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.tn-month > ul {
+  overflow: hidden;
+  align-content: center;
+  padding-block: 4px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-month > ul a {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  color: var(--hub-text);
+}
+.tn-month > ul a:active {
+  background: var(--hub-hover);
+}
+.tn-month-mark {
+  --art: 28px;
+  display: grid;
+  place-items: center;
+}
+.tn-month > ul strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-month > ul [data-main] strong {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tn-month > ul small {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: end;
+  white-space: nowrap;
+}
+.tn-month > ul small > svg {
+  display: inline;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+/* A month that is over steps back. */
+.tn-month[data-over] > h3 {
+  color: var(--hub-muted);
+}
+.tn-months-more {
+  margin-left: 52px;
+}

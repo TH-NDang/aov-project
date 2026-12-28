@@ -1,0 +1,156 @@
+/*
+ * A year across its twelve months: a panel under a strip of months, a line per region, the events of each laid where they
+ * fall. Space parts the regions, and bands of three months stand behind them all.
+ */
+.tn-tracks {
+  --names: 136px;
+  --inset: 16px;
+  --lane: 54px;
+  /* A month as wide as a twelfth of what the names leave. */
+  --month: calc((100cqw - var(--names) - 2 * var(--inset)) / 12);
+  --band: color-mix(in srgb, var(--hub-text) 3%, transparent);
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  padding-bottom: 14px;
+}
+.tn-tracks-panel {
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-tracks-months {
+  display: grid;
+  grid-template-columns: repeat(12, var(--month));
+  padding-block: 9px;
+  padding-left: calc(var(--names) + var(--inset));
+  background: var(--hub-raised);
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-tracks-months > [data-now] {
+  color: var(--hub-text);
+}
+.tn-tracks-ground {
+  position: absolute;
+  inset: 36px 0 0 calc(var(--names) + var(--inset));
+  background: linear-gradient(
+    to right,
+    transparent calc(3 * var(--month)),
+    var(--band) calc(3 * var(--month)) calc(6 * var(--month)),
+    transparent calc(6 * var(--month)) calc(9 * var(--month)),
+    var(--band) calc(9 * var(--month))
+  );
+}
+/* Today, down every line. */
+.tn-tracks-today {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--today) * var(--month) - 1px);
+  width: 2px;
+  background: color-mix(in srgb, var(--hub-accent) 34%, transparent);
+}
+.tn-tracks-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--names) minmax(0, 1fr);
+  padding-inline: var(--inset);
+}
+.tn-tracks-line > h3 {
+  display: flex;
+  height: var(--lane);
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-right: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tn-tracks-line > div {
+  display: grid;
+  min-width: 0;
+}
+.tn-tracks-line ol {
+  position: relative;
+  height: var(--lane);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-tracks-line li {
+  --bar-width: calc(var(--lasts) * var(--month) - 3px);
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--from) * var(--month));
+  display: flex;
+  width: calc(var(--room) * var(--month));
+}
+.tn-tracks-line li[data-late] {
+  --bar-side: end;
+  justify-content: flex-end;
+}
+.tn-tracks-line a {
+  display: grid;
+  min-width: calc(var(--lasts) * var(--month));
+  max-width: 100%;
+  align-content: center;
+  gap: 6px;
+  border-radius: var(--hub-radius-sm);
+  color: var(--hub-text);
+}
+.tn-tracks-line a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-track-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding-right: 10px;
+}
+.tn-track-name > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.tn-track-name :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-track-name strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.tn-track-name small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-track-name small > svg {
+  display: inline;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+/* A name before the end of its event stands against the edge the event ends at. */
+.tn-tracks-line li[data-late] > a {
+  padding-right: 3px;
+}
+.tn-tracks-line li[data-late] .tn-track-name {
+  flex-direction: row-reverse;
+  padding: 0 0 0 10px;
+  text-align: end;
+}
+/* What is over steps back behind what is on and still to come. */
+.tn-tracks-line li:is([data-status="finished"], [data-status="cancelled"]) {
+  --bar-ink: var(--hub-border-strong);
+}
+.tn-tracks-line li[data-status="ongoing"] {
+  --bar-ink: var(--hub-accent);
+}
