@@ -16,6 +16,7 @@ export const CREATE_KEYS = [
   "endsOn",
   "expectedFrom",
   "expectedUntil",
+  "division",
   "sourceUrl",
   "logoUrl",
   "logoDarkUrl",
@@ -75,6 +76,7 @@ export function withSource(form: CreateForm, source: TournamentContent, now = ne
   const taken: Partial<CreateValues> = {
     name: nextSeasonName(source.name, source.year),
     region: source.region,
+    division: source.division ?? "",
     tier: (sameKind && source.tier) || "",
     competitionType: source.competitionType ?? "",
     venueMode: source.venueMode ?? "",

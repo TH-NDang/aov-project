@@ -19,7 +19,13 @@ import {
   registryContent,
   registryFormIssue,
 } from "../model/registry-form-model"
-import { COMPETITION_TYPES, RESULT_VERIFICATIONS, TOURNAMENT_STATUSES, VENUE_MODES } from "./tournament-metadata"
+import {
+  COMPETITION_TYPES,
+  DIVISIONS,
+  RESULT_VERIFICATIONS,
+  TOURNAMENT_STATUSES,
+  VENUE_MODES,
+} from "./tournament-metadata"
 import { BEST_OF_CHOICES } from "@/features/esports/model/series-rules"
 import { NativeSelect } from "@/components/native-select"
 
@@ -62,6 +68,11 @@ function registryFields(kind: EditorKind): Field[] {
       // Known long before the days are; the first day, once written, takes their place.
       { key: "expectedFrom", label: "Dự kiến từ tháng", type: "month", placeholder: "2027-02" },
       { key: "expectedUntil", label: "Dự kiến đến tháng", type: "month", placeholder: "2027-04" },
+      {
+        key: "division",
+        label: "Giải nam hay nữ",
+        options: Object.entries(DIVISIONS).map(([id, name]) => ({ id, name })),
+      },
       { key: "sourceUrl", label: "Nguồn kiểm chứng", type: "url" },
       { key: "logoUrl", label: "Đường dẫn logo", type: "url" },
       { key: "logoDarkUrl", label: "Đường dẫn logo nền tối", type: "url" },

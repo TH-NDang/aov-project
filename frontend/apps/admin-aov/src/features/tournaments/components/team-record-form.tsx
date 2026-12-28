@@ -9,7 +9,7 @@ import { editedRecordContent, initialRegistryValues, registryFormIssue } from ".
 import { RegistryLogoField } from "./registry-logo"
 import { TEAM_REGIONS } from "./team-region"
 import { COMPETITIVE_REGION_OPTIONS, competitiveRegionName } from "../model/competitive-regions"
-import { CAREER_STATUSES } from "./tournament-metadata"
+import { CAREER_STATUSES, TEAM_DIVISIONS } from "./tournament-metadata"
 import { cn } from "@aov/ui/lib/utils"
 import { NativeSelect } from "@/components/native-select"
 import { LANE_LABELS, LANE_ORDER } from "@/lib/lanes"
@@ -33,6 +33,11 @@ export const RECORD_FIELDS: Record<RecordKind, RecordField[]> = {
     { key: "country", label: "Quốc gia / khu vực", options: TEAM_REGIONS },
     // The league the team plays in now, which it represents at international events (ADR-051).
     { key: "region", label: "Khu vực thi đấu", options: COMPETITIVE_REGION_OPTIONS },
+    {
+      key: "division",
+      label: "Đội nam hay nữ",
+      options: Object.entries(TEAM_DIVISIONS).map(([id, name]) => ({ id, name })),
+    },
     { key: "logoUrl", label: "Logo" },
     { key: "logoDarkUrl", label: "Logo nền tối" },
   ],

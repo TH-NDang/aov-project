@@ -27,6 +27,11 @@ export const CAREER_STATUSES = {
   RETIRED: "Đã giải nghệ",
 }
 export const VENUE_MODES = { UNKNOWN: "Chưa xác định", ONLINE: "Trực tuyến", OFFLINE: "Trực tiếp", HYBRID: "Kết hợp" }
+/** Who a tournament is for (ADR-097); a team is one of the first two. */
+export const TEAM_DIVISIONS = { MEN: "Nam", WOMEN: "Nữ" }
+export const DIVISIONS = { ...TEAM_DIVISIONS, OPEN: "Mở rộng (cả nam và nữ)" }
+/** The same after a noun, such as "Giải nữ". */
+export const DIVISION_WORDS = { MEN: "nam", WOMEN: "nữ", OPEN: "mở rộng" }
 export const TOURNAMENT_STATUSES = {
   UNKNOWN: "Chưa xác định",
   ANNOUNCED: "Đã công bố",

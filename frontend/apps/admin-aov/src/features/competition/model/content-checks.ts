@@ -52,6 +52,7 @@ const INFO_FIELDS = [
   "endsOn",
   "expectedFrom",
   "expectedUntil",
+  "division",
   "sourceUrl",
   "note",
   "logoUrl",
