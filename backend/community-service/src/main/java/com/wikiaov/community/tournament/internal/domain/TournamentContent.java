@@ -262,7 +262,8 @@ public final class TournamentContent {
      * tournament is published and has begun (ADR-078); {@code tierPin} holds the tier an editor set against that. A
      * contest of single players has neither. {@code expectedFrom} and {@code expectedUntil} are the months
      * ({@code 2027-02}) an announced tournament is due in while no day is set (ADR-096); they are dropped once its first
-     * day is known. {@code division} is who it is for (ADR-097), absent while no one has said.
+     * day is known. {@code division} is who it is for (ADR-097), absent while no one has said. {@code game} is the other
+     * game whose tournament it is (ADR-098), absent for one of Arena of Valor.
      */
     public record Tournament(
             String code,
@@ -292,7 +293,8 @@ public final class TournamentContent {
             @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable TierPin tierPin,
             @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String expectedFrom,
             @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String expectedUntil,
-            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Division division
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Division division,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable OtherGame game
     ) {
         public Tournament {
             tier = tier == null ? TournamentTier.UNKNOWN : tier;
@@ -327,7 +329,7 @@ public final class TournamentContent {
                 @Nullable String expectedUntil) {
             this(code, name, region, year, startsOn, endsOn, sourceUrl, note, logoUrl, tier, competitionType,
                     venueMode, status, result, localCurrency, placements, awards, links, parentTournamentId, broadcast,
-                    staff, logoDarkUrl, coverUrl, videosLost, tierPin, expectedFrom, expectedUntil, null);
+                    staff, logoDarkUrl, coverUrl, videosLost, tierPin, expectedFrom, expectedUntil, null, null);
         }
 
         public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,
@@ -423,7 +425,7 @@ public final class TournamentContent {
         public Tournament listed(List<TournamentPlacement> lines) {
             return new Tournament(code, name, region, year, startsOn, endsOn, null, null, logoUrl, tier,
                     competitionType, venueMode, status, result, localCurrency, lines, null, null, parentTournamentId,
-                    null, null, logoDarkUrl, coverUrl, videosLost, null, expectedFrom, expectedUntil, division);
+                    null, null, logoDarkUrl, coverUrl, videosLost, null, expectedFrom, expectedUntil, division, game);
         }
 
         /** The same tournament in another tier. */
@@ -433,7 +435,7 @@ public final class TournamentContent {
                     : new Tournament(code, name, region, year, startsOn, endsOn, sourceUrl, note, logoUrl, value,
                             competitionType, venueMode, status, result, localCurrency, placements, awards, links,
                             parentTournamentId, broadcast, staff, logoDarkUrl, coverUrl, videosLost, tierPin,
-                            expectedFrom, expectedUntil, division);
+                            expectedFrom, expectedUntil, division, game);
         }
     }
 
@@ -551,6 +553,11 @@ public final class TournamentContent {
         MEN,
         WOMEN,
         OPEN
+    }
+
+    /** A game other than Arena of Valor whose tournaments the site keeps, since teams of Arena of Valor play in them. */
+    public enum OtherGame {
+        HONOR_OF_KINGS
     }
 
     public enum VenueMode {
