@@ -55,6 +55,9 @@
   margin: 0;
 }
 .tm-card-body dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   color: var(--hub-muted);
   font-size: 12px;
 }

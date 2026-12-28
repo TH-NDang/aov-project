@@ -12,26 +12,34 @@ import { participantPath } from "../../../../lib/participant-model"
 import { placeWords } from "../../../../lib/place-words"
 import type { MapTeam } from "../model/team-influence.ts"
 import type { RosterPlace } from "../model/plan-book"
+import { LandHelp, RankHelp } from "./influence-help"
 import { sharePart } from "./team-row"
 import { TeamRoster } from "./team-roster"
 import "./team-card.css"
 
 /** A team's part of its country and its rank there, who plays for it, and the places its land comes from. */
-function CardBody({ team, of, roster }: { team: MapTeam; of: number; roster: RosterPlace | null }) {
+function CardBody({ team, among, roster }: { team: MapTeam; among: readonly MapTeam[]; roster: RosterPlace | null }) {
   const { text, languageTag } = useStreamLocale()
   const land = competitionRegionName(team.land, languageTag)
+  const held = among.reduce((sum, { share }) => sum + share, 0)
   return (
     <div className="tm-card-body">
       <dl>
         <div>
-          <dt>{text(`Lãnh thổ ở ${land}`, `Land in ${land}`)}</dt>
+          <dt>
+            {text(`Lãnh thổ ở ${land}`, `Land in ${land}`)}
+            <LandHelp country={land} unclaimed={held < 0.995} />
+          </dt>
           <dd>{sharePart(team.share)}</dd>
         </div>
         <div>
-          <dt>{text("Hạng ảnh hưởng", "Influence rank")}</dt>
+          <dt>
+            {text("Hạng ảnh hưởng", "Influence rank")}
+            <RankHelp country={land} />
+          </dt>
           <dd>
             {team.rank}
-            <small>/{of}</small>
+            <small>/{among.length}</small>
           </dd>
         </div>
       </dl>
@@ -74,14 +82,14 @@ function CardBody({ team, of, roster }: { team: MapTeam; of: number; roster: Ros
 /** A team opened on the map: a card over its corner on a wide page, a sheet on a phone. Its name is the title bar. */
 export function TeamCard({
   team,
-  of,
+  among,
   roster,
   sheet,
   onClose,
 }: {
   team: MapTeam
-  /** How many teams share the country. */
-  of: number
+  /** The teams that share the country, this one with them. */
+  among: readonly MapTeam[]
   roster: RosterPlace | null
   sheet: boolean
   onClose: () => void
@@ -91,7 +99,7 @@ export function TeamCard({
     return (
       <PublicDrawer open onOpenChange={(open) => !open && onClose()}>
         <PublicDrawerContent title={team.name} className="tm-sheet">
-          <CardBody team={team} of={of} roster={roster} />
+          <CardBody team={team} among={among} roster={roster} />
         </PublicDrawerContent>
       </PublicDrawer>
     )
@@ -112,7 +120,7 @@ export function TeamCard({
           <StreamIcon name="close" size={18} />
         </button>
       </header>
-      <CardBody team={team} of={of} roster={roster} />
+      <CardBody team={team} among={among} roster={roster} />
     </section>
   )
 }

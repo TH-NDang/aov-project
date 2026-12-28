@@ -7,6 +7,7 @@ import { competitionCardsQuery, competitionSceneQuery } from "../../../../lib/to
 import { useHomeRegion } from "../../../../lib/use-home-region"
 import { TEAMS_PATH } from "../../../../lib/people-lists"
 import { isLandCode } from "../model/team-influence.ts"
+import { LandHelp } from "./influence-help"
 import { TeamMap } from "./team-map"
 import { TeamRow } from "./team-row"
 import { usePlanBook } from "./use-plan-book"
@@ -44,6 +45,7 @@ export function TeamsLead() {
           <h3>
             <RegionMark code={land} size={18} />
             {competitionRegionName(land, languageTag)}
+            <LandHelp country={competitionRegionName(land, languageTag)} />
           </h3>
         )}
         <ol>
