@@ -45,6 +45,7 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python run_panel.py "<tên giải>" ... [--rest=20] [--limit=N]` | Ván đã có giờ bắt đầu và thời lượng (ghi tay hay lần đọc trước): chỉ đọc bảng người chơi trong trận, ra `out/panel/<ván>.json`; chạy lại thì bỏ qua ván đã đọc |
 | `python run_band.py <videoId> [--games=id,...] [--again]` | Đấu Trường Danh Vọng từ nửa sau mùa Đông 2026: đọc bảng ngọc chiếu ở đáy hình đầu ván (`arcana_band.py`), giữ các khung có bảng trong `out/band/frames/<ván>/` và ra `out/band/<ván>.json`; chạy lại thì bỏ qua ván đã đọc. `--kept` đọc lại các khung đã giữ, không tải video |
 | `python run_stats.py <videoId> [--games=id,...] [--again]` | Ván 2026: tìm bảng thống kê chiếu sau khi ván kết thúc (`end_stats.py`, ADR-061), đọc số của hai đội và của từng tuyển thủ, giữ các khung có bảng cùng chữ đã đọc trong `out/stats/frames/<ván>/` và ra `out/stats/<ván>.json`; chạy lại thì bỏ qua ván đã đọc. `--kept` đọc lại các khung đã giữ (dùng chữ đã lưu, không đọc chữ lại), không tải video |
+| `python run_finals_mvp.py <videoId> [--game=id] [--until=3000] [--again]` | Trận chung kết: tìm người nhận FMVP trong phần trao giải sau ván cuối (`finals_mvp.py`), ra `out/finals_mvp/<ván>.json` kèm các khung hình để người quản trị xem lại; không ghi gì vào giải |
 | `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội (cả người ngồi trong ván mà đội hình của giải bỏ sót), cho `RECORDER_GAMES` |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
@@ -203,6 +204,18 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   (tối đa tám khung). Bảng không có hàng của đội: K/D/A của đội là tổng của năm người và K/D/A hai đội phải đối nhau,
   vàng của đội để trống; vàng của từng người vào `gold` của tuyển thủ. `apply_fills.py` điền `sideStats` và
   `playerStats` vào đội và ghế của tuyển thủ chưa có thống kê.
+- **FMVP của trận chung kết** (`finals_mvp.py`, tìm bằng `finals_look.py`): phần trao giải đến sau ván cuối từ vài phút
+  tới gần một giờ, và phát sóng nói tên FMVP theo hai cách. Một là một khung chữ có cả tên giải lẫn tên người ("FINAL
+  MVP", dưới là "SRY", ở AIC 2026). Hai là tấm séc ghi "FMVP OF PRO LEAGUE", còn tên người hiện thật lớn trên màn hình
+  sân khấu cách đó vài giây (RPL 2026). `run_finals_mvp.py` xem khung khoá thu nhỏ mỗi 5 giây; gặp chữ của giải, hoặc
+  tên một tuyển thủ đứng một mình, thì đọc kỹ mỗi 2 giây quanh đó, và dừng khi đã chắc. Khung chỉ có tên một tuyển thủ
+  của hai đội mới tính; khung có nhiều tên là đội hình hay bảng điểm. Chữ nhỏ (dưới 3,3% chiều cao khung) bỏ qua, vì đó
+  là tên trên áo của những người đứng chụp ảnh. Tên đứng cùng khung với chữ của giải có sức nặng bằng ba khung khác. Tên
+  phải đọc được ở ít nhất ba khung và ít nhất gấp đôi người thứ hai mới ghi là chắc: ở chung kết ĐTDV Mùa Đông 2026, một
+  khán giả giơ bảng viết tay "FMVP SINDHU" lướt qua đúng một khung. Tên trên màn hình sân khấu có khi đọc sai vài chữ
+  ("TEAWWV" là Deawwy): khi không đọc rõ tên nào, chương trình gợi ý người có tên giống nhất và luôn ghi là chưa chắc.
+  MVP của một ván, một vòng hay cả mùa là giải khác nên không tính. Người trùng tên với một chữ trong tên giải ("Summer"
+  ở RPL Summer) không nhận ra được bằng cách này.
 
 ## Kiểm thử
 
