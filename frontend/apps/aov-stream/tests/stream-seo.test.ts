@@ -44,8 +44,7 @@ const TEMPLATE = `<!doctype html>
   </body>
 </html>`
 
-const NOW = Date.parse("2026-12-01T12:00:00Z")
-const build = () => buildStaticPages(streamCatalog(), { basePath: "/stream/", now: NOW })
+const build = () => buildStaticPages(streamCatalog(), { basePath: "/stream/" })
 const byPath = (pages: StreamStaticPage[], path: string) => {
   const found = pages.find((candidate) => candidate.meta.path === path)
   assert.ok(found, `${path} has a page`)
@@ -88,7 +87,6 @@ test("every list, competition, match, team, player, person, published page and p
     "/posts/post-1",
     "/posts/post-2",
     "/posts/post-3",
-    "/team-map",
     "/teams",
     "/teams/a",
     "/teams/c",
@@ -116,24 +114,12 @@ test("the channels list holds the organizations' pages, and every page links the
     assert.ok(byPath(pages, "/teams/a").body.includes(`<a href="${list}">`), list)
   assert.deepEqual(
     byPath(pages, "/players/p1").meta.breadcrumbs?.map((crumb) => crumb.path),
-    ["/", "/teams", "/players/p1"],
+    ["/", "/competitions", "/teams", "/players/p1"],
   )
   assert.deepEqual(
     byPath(pages, "/pages/garena").meta.breadcrumbs?.map((crumb) => crumb.path),
     ["/", "/channels", "/pages/garena"],
   )
-})
-
-test("the team map names the teams of each country, the most influential first", () => {
-  const catalog = streamCatalog()
-  for (const { content } of catalog.competitions) {
-    content.tournament.competitionType = "LEAGUE"
-    for (const [id, team] of Object.entries(content.teams)) team.country = id === "c" ? "TH" : "VN"
-  }
-  const { body } = byPath(buildStaticPages(catalog, { basePath: "/stream/", now: NOW }), "/team-map")
-  const vietnam = body.slice(body.indexOf("<h2>Việt Nam</h2>"))
-  assert.ok(vietnam.indexOf(">Đội A</a>") > 0)
-  assert.ok(vietnam.indexOf(">Đội A</a>") < vietnam.indexOf(">Đội B</a>"), "the champion comes before the runner-up")
 })
 
 test("a competition's page tells its dates, champion, circuit, organizer and teams, with links under the base path", () => {
@@ -219,7 +205,10 @@ test("the app and the static page describe a page alike, and the app can say it 
   assert.deepEqual(channelsMeta(vi), byPath(pages, "/channels").meta)
 
   assert.equal(teamMeta("a", finals!.content.teams.a!, en).title, `Đội A — Team · ${STREAM_SITE_NAME}`)
-  assert.equal(teamsMeta(en).description, "The Arena of Valor teams that play now: rosters, coaches and next matches.")
+  assert.equal(
+    teamsMeta(en).description,
+    "The map of the Arena of Valor teams by their influence, with the roster, coaches and next match of each.",
+  )
   assert.equal(teamMeta("x", null, vi).description, undefined)
 })
 
@@ -264,7 +253,7 @@ test("the sitemap lists every page at its public address, with the day it last c
   assert.ok(!sitemap.includes("/matches/series-f"), "a second address of a page is not listed")
   assert.ok(!sitemap.includes("/posts/post-3"), "a member's own post is not listed")
   assert.ok(!sitemap.includes("/stream/players<"), "the old list of players only leads to the teams")
-  assert.equal(sitemap.match(/<url>/g)?.length, 23)
+  assert.equal(sitemap.match(/<url>/g)?.length, 22)
 })
 
 test("two pages with one title are reported, so search results do not mix them up", () => {

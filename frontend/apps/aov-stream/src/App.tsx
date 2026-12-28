@@ -10,7 +10,14 @@ import { MusicDeck } from "./components/music-deck"
 import { MUSIC_SHOWN } from "./lib/music-switch"
 import { useTrail } from "./lib/use-way-up"
 import { useWatchedAccount } from "./lib/watched-account"
-import { exploreTarget, oldCreatorsTarget, oldPeopleTarget, TEAMS_PATH, type OldAddress } from "./lib/people-lists"
+import {
+  exploreTarget,
+  oldCreatorsTarget,
+  oldPeopleTarget,
+  TEAMS_NAME,
+  TEAMS_PATH,
+  type OldAddress,
+} from "./lib/people-lists"
 import { VideoFrame } from "./components/video-frame"
 import { OnDemandPage, pageFile, usePagesAhead, type PageFile } from "./components/page-files"
 import { PageSkeleton, type PageShape } from "./components/page-skeleton"
@@ -40,7 +47,6 @@ const pages = {
   player: pageFile(() => import("./features/tournaments/pages/player-page"), "PlayerPage"),
   person: pageFile(() => import("./features/tournaments/pages/person-page"), "PersonPage"),
   teams: pageFile(() => import("./features/tournaments/pages/teams-page"), "TeamsPage"),
-  teamMap: pageFile(() => import("./features/team-map/pages/team-map-page"), "TeamMapPage"),
   video: pageFile(() => import("./features/community/pages/video-page"), "VideoPage"),
   shorts: pageFile(() => import("./features/community/pages/shorts-page"), "ShortsPage"),
   live: pageFile(() => import("./features/community/pages/live-page"), "LivePage"),
@@ -58,7 +64,6 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
   ["/channels", pages.channels],
   ["/teams", pages.teams],
   ["/teams/:id", pages.team],
-  ["/team-map", pages.teamMap],
   ["/players/:id", pages.player],
   ["/people/:id", pages.person],
   ["/credits", pages.credits],
@@ -93,10 +98,11 @@ const WARM = [
  * The skeleton of each kind of page, and the bar a phone shows over the ones that stand on their own, with the page
  * its Back opens when there is none before.
  */
-const SHAPES: readonly (readonly [string, PageShape, [string, string]?, string?])[] = [
+const SHAPES: readonly (readonly [string, PageShape, (readonly [string, string])?, string?])[] = [
   ["/competitions/:id", "competition"],
   ["/competitions/:id/matches/:matchKey", "match"],
   ["/matches/:seriesId", "match"],
+  ["/teams", "page", TEAMS_NAME, "/competitions"],
   ["/teams/:id", "profile", ["Đội tuyển", "Team"], TEAMS_PATH],
   ["/players/:id", "profile", ["Tuyển thủ", "Player"], TEAMS_PATH],
   ["/people/:id", "profile", ["Nhân sự", "Staff"], TEAMS_PATH],

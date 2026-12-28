@@ -3,16 +3,15 @@ import { Link, useSearchParams } from "react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import { regionKey } from "../../../components/community-ui"
-import { PeopleKinds } from "../../../components/people-kinds"
+import { RegionHead } from "../../../components/region-head"
 import { StreamHead } from "../../../components/stream-head"
 import { channelsMeta } from "../../../lib/seo/page-meta"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { CHANNELS_PATH } from "../../../lib/people-lists"
+import { CHANNELS_NAME } from "../../../lib/people-lists"
 import { PAGE_SCOPES, pageListQuery, type PageScope } from "../../../lib/search-queries"
 import { useNow } from "../../../lib/use-now"
-import { RegionChips } from "../../../components/region-chips"
 import { CreatorCard } from "../components/creator-card"
 import { OfficialChannels } from "../components/official-channels"
 import { useCreators, type Creator } from "../components/use-creators"
@@ -88,15 +87,12 @@ export function ChannelsPage() {
     >
       <StreamHead {...channelsMeta(text)} />
       <div className="cp-container nc-page">
-        <header className="pp-head">
-          <PeopleKinds path={CHANNELS_PATH} />
-          <RegionChips
-            regions={regions}
-            value={region || "all"}
-            onChange={(value) => set("region", value === "all" ? "" : value)}
-            className="pp-chips"
-          />
-        </header>
+        <RegionHead
+          name={text(...CHANNELS_NAME)}
+          regions={regions}
+          value={region || "all"}
+          onChange={(value) => set("region", value === "all" ? "" : value)}
+        />
         {both.every(({ pages }) => pages.isLoadingError) ? (
           <div className="hub-state" role="alert">
             <h2>{text("Chưa tải được danh sách", "The list could not be loaded")}</h2>

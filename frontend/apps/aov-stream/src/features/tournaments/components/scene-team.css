@@ -84,6 +84,24 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Two rows of three, each name beside its mark: on a phone, and in the narrow card of the map. */
+.st-lanes[data-tight] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 10px;
+  padding: 6px 10px;
+}
+.st-lanes[data-tight] > li {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+}
+.st-lanes[data-tight] svg {
+  flex: none;
+}
+.st-lanes[data-tight] .st-names {
+  justify-items: start;
+}
 .st-names a:hover {
   color: var(--hub-accent-strong);
 }
@@ -110,22 +128,5 @@
   .st-card {
     gap: 10px;
     padding: 12px;
-  }
-  .st-lanes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 10px;
-    padding: 6px 10px;
-  }
-  .st-lanes > li {
-    display: flex;
-    min-height: 32px;
-    align-items: center;
-    gap: 6px;
-  }
-  .st-lanes svg {
-    flex: none;
-  }
-  .st-lanes .st-names {
-    justify-items: start;
   }
 }

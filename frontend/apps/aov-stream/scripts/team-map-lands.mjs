@@ -1,5 +1,5 @@
 /*
- * Writes the outlines of the team map (src/features/team-map/model/lands-data.ts) from Natural Earth's 1:10m countries,
+ * Writes the outlines of the team map (src/features/tournaments/team-map/model/lands-data.ts) from Natural Earth's 1:10m countries,
  * which are in the public domain. The tools are not dependencies of the app, since the outlines are made once:
  *
  *   npm install --prefix /tmp/lands world-atlas@2 topojson-client@3 topojson-simplify@3
@@ -167,7 +167,7 @@ const borders = mesh(
 
 const list = (lines, indent) => lines.map((line) => `${indent}"${line}",\n`).join("")
 writeFileSync(
-  new URL("../src/features/team-map/model/lands-data.ts", import.meta.url),
+  new URL("../src/features/tournaments/team-map/model/lands-data.ts", import.meta.url),
   `// Written by scripts/team-map-lands.mjs from Natural Earth's 1:10m countries (public domain). Not to be edited by hand.
 
 export const MAP_WIDTH = ${width}

@@ -15,10 +15,11 @@ test("pages that stand beside each other are entered", () => {
   assert.equal(wayOf(step({ from: "/teams/t", to: "/competitions/a" })), "in")
 })
 
-test("the lists of the scene's people stand side by side, so neither is entered nor left for the other", () => {
-  assert.equal(wayOf(step({ from: "/channels", to: "/teams" })), "stay")
-  assert.equal(wayOf(step({ action: "POP", delta: -1, from: "/teams", to: "/channels" })), "stay")
+test("the teams lie between the tournaments and each team", () => {
+  assert.equal(wayOf(step({ from: "/competitions", to: "/teams" })), "in")
   assert.equal(wayOf(step({ from: "/teams", to: "/teams/t" })), "in")
+  assert.equal(wayOf(step({ from: "/teams/t", to: "/teams" })), "out")
+  assert.equal(wayOf(step({ from: "/teams", to: "/competitions" })), "out")
 })
 
 test("going back goes out and going forward goes in", () => {

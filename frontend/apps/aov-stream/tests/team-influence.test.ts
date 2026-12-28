@@ -1,7 +1,15 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import type { CompetitionView } from "@aov/community-contracts"
-import { knownTeams, landsAt, mapYears, playingAt, teamFeats, worthAt } from "../src/lib/team-influence.ts"
+import type { CompetitionScene, CompetitionView } from "@aov/community-contracts"
+import {
+  knownTeams,
+  landsAt,
+  mapYears,
+  playingAt,
+  teamFeats,
+  worthAt,
+} from "../src/features/tournaments/team-map/model/team-influence.ts"
+import { keptBook } from "../src/features/tournaments/team-map/model/plan-book.ts"
 import { competition } from "./fixtures/competition.ts"
 
 const now = Date.parse("2026-12-20T00:00:00Z")
@@ -112,4 +120,38 @@ test("the map goes back to the first year with a place that counts", () => {
   const feats = teamFeats([finished("c", { a: "1" }, { endsOn: "2024-05-01" })], now)
   assert.deepEqual(mapYears(feats, now), [2024, 2025, 2026])
   assert.deepEqual(mapYears([], now), [2026])
+})
+
+test("the roster of now comes from the scene, that of a year gone by from the newest competition that counted then", () => {
+  const views = [
+    finished("old", { a: "1" }, { startsOn: "2024-05-01", endsOn: "2024-06-01" }),
+    finished("older", { a: "1" }, { startsOn: "2023-05-01", endsOn: "2023-06-01" }),
+    finished("new", { a: "2", b: "1" }),
+  ]
+  const own = { id: "a", name: "A", region: "VN", competitionId: "new", rosterOf: "new", staff: [] }
+  const scene = {
+    since: "2025-12-24",
+    teams: [
+      { ...own, players: [{ id: "p", name: "P", status: "ACTIVE", captain: false }] },
+      { ...own, id: "b", name: "B", players: [] },
+    ],
+    voices: [],
+    resting: 0,
+  } as unknown as CompetitionScene
+  const book = keptBook(views, scene, now)
+  const at = (year: number, id: string) => {
+    const roster = book.rosterOf(
+      book
+        .teams(year)
+        .get("VN")!
+        .find((team) => team.id === id)!,
+      year,
+    )
+    return roster && [roster.view.id, roster.team?.id ?? null]
+  }
+  assert.deepEqual(at(2026, "a"), ["new", "a"])
+  assert.equal(at(2026, "b"), null, "nobody is listed for it")
+  assert.deepEqual(at(2024, "a"), ["old", null])
+  assert.equal(keptBook(views, scene, now), book, "the same lists are not worked out again")
+  assert.notEqual(keptBook([...views], scene, now), book)
 })

@@ -19,10 +19,7 @@ import { useCommunitySession } from "../lib/stream-auth"
 import { MusicButton } from "./music-button"
 import { MUSIC_SHOWN } from "../lib/music-switch"
 import { SignInDialog } from "./community-signin"
-import { inFeedPlace, inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME, TEAMS_PATH } from "../lib/people-lists"
-
-/** Stands for the people's place in the list below; the link opens the list the reader saw last. */
-const PEOPLE_PLACE_PATH = TEAMS_PATH
+import { CHANNELS_PATH, inFeedPlace, inPeoplePlace, inTournamentPlace, PEOPLE_PLACE_NAME } from "../lib/people-lists"
 
 export const WIKI_URL = publicSiteUrl(import.meta.env.VITE_WIKI_URL, 5173, window.location.origin)
 
@@ -36,8 +33,8 @@ type Destination = {
 }
 
 /**
- * The same main destinations on desktop and phones: the feed, the competitions (game lookup belongs to them) and the
- * scene's people.
+ * The same main destinations on desktop and phones: the feed, the competitions (game lookup and the teams belong to
+ * them) and the channels of the community.
  */
 const destinations: Destination[] = [
   {
@@ -52,11 +49,10 @@ const destinations: Destination[] = [
     label: "Giải đấu",
     english: "Tournaments",
     icon: "trophy-cup",
-    active: (path) => /^\/(competitions|matches|games)(\/|$)/.test(path),
+    active: inTournamentPlace,
   },
   {
-    // The place opens on the list the reader saw last (people-lists.ts).
-    to: PEOPLE_PLACE_PATH,
+    to: CHANNELS_PATH,
     label: PEOPLE_PLACE_NAME[0],
     english: PEOPLE_PLACE_NAME[1],
     icon: "three-friends",
@@ -149,7 +145,7 @@ export function StreamShell({
       {destinations.map((item) => (
         <Link
           key={item.to}
-          to={item.to === PEOPLE_PLACE_PATH ? lastPeopleList() : item.to}
+          to={item.to}
           aria-current={item.active(listedAt?.split("?")[0] ?? pathname) ? "page" : undefined}
         >
           <GameIcon name={item.icon} size={18} />

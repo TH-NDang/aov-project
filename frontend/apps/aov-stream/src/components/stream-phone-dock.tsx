@@ -4,7 +4,7 @@ import { PhoneDock, tapLitPlace } from "@aov/ui/components/phone-dock"
 import { GameIcon, type GameIconName } from "@aov/ui/components/game-icons"
 import { useUnreadCount } from "../lib/community-queries"
 import { useCommunitySession } from "../lib/stream-auth"
-import { inFeedPlace, inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME, TEAMS_PATH } from "../lib/people-lists"
+import { CHANNELS_PATH, inFeedPlace, inPeoplePlace, inTournamentPlace, PEOPLE_PLACE_NAME } from "../lib/people-lists"
 import { useOwnProfile } from "../lib/profile-api"
 import { CommunitySessionButton } from "./community-session"
 import { StreamIcon } from "./stream-icon"
@@ -19,10 +19,7 @@ type Place = {
   here: (path: string) => boolean
 }
 
-/**
- * The places of the bar, in the order of the wide header's tabs. The people's place opens on the list the reader saw
- * last, the teams at first.
- */
+/** The places of the bar, in the order of the wide header's tabs. */
 const PLACES: Place[] = [
   {
     to: "/",
@@ -36,10 +33,10 @@ const PLACES: Place[] = [
     label: "Giải đấu",
     english: "Tournaments",
     icon: "trophy-cup",
-    here: (path) => /^\/(competitions|matches|games)(\/|$)/.test(path),
+    here: inTournamentPlace,
   },
   {
-    to: TEAMS_PATH,
+    to: CHANNELS_PATH,
     label: PEOPLE_PLACE_NAME[0],
     english: PEOPLE_PLACE_NAME[1],
     icon: "three-friends",
@@ -93,7 +90,7 @@ const AccountButton = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"bu
 )
 
 /**
- * Stream's bar at the bottom of a phone screen: the feed, the competitions and the scene's people under the thumb, the search
+ * Stream's bar at the bottom of a phone screen: the feed, the competitions and the community under the thumb, the search
  * raised in the middle and the account sheet at the right end. It replaces the tab row and the round buttons of the
  * phone's top bar. A page that belongs to a list elsewhere than its address says (a team's page under /pages) passes
  * `listedAt`, the address of that list, so the place it was found under stays lit.
@@ -112,15 +109,14 @@ export function StreamPhoneDock({
   const at = listedAt?.split("?")[0] ?? location.pathname
   const place = (item: Place) => {
     const here = item.here(at)
-    const to = item.here === inPeoplePlace ? lastPeopleList() : item.to
     return (
       <Link
         key={item.to}
-        to={to}
+        to={item.to}
         className="sd-place"
         aria-current={here ? "page" : undefined}
         // A tap on the lit place goes back to its first page, and there takes it back to the top.
-        onClick={(event) => here && tapLitPlace(event, location, to)}
+        onClick={(event) => here && tapLitPlace(event, location, item.to)}
       >
         <span className="sd-mark">
           <GameIcon name={item.icon} size={22} />

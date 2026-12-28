@@ -1,0 +1,92 @@
+/* The voices of the broadcasts: portraits in one row, then those without a photo as small lines. */
+.vb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  /* Close to what it takes, so that little under it moves when it comes. */
+  min-height: 330px;
+  margin-bottom: 20px;
+}
+.vb-portraits,
+.vb-others {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vb-portraits {
+  grid-auto-columns: minmax(124px, 160px);
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.vb-portraits[data-dragging] {
+  cursor: grabbing;
+}
+.vb-portraits[data-dragging] a {
+  pointer-events: none;
+}
+.vb a {
+  display: grid;
+  color: var(--hub-text);
+}
+.vb b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vb small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.vb-portraits img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  border-radius: var(--hub-radius);
+}
+.vb a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.vb-others {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.vb-others a {
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 10px;
+}
+.vb-others a > :first-child {
+  grid-row: span 2;
+}
+@media (max-width: 899.98px) {
+  .vb {
+    min-height: 480px;
+    margin-bottom: 10px;
+  }
+  .vb-portraits {
+    grid-auto-columns: 116px;
+    gap: 10px;
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    scroll-padding-inline: var(--hub-gutter);
+    scroll-snap-type: x proximity;
+  }
+  .vb-portraits li {
+    scroll-snap-align: start;
+  }
+  .vb-others {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}

@@ -1,11 +1,17 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { cellAt, insideRings } from "../src/features/team-map/model/land-grid.ts"
-import { FREE, landShape, placesOf, planLand, teamAt } from "../src/features/team-map/model/land-plan.ts"
-import { ARCHIPELAGOS, LANDS, MAP_SIZE, NEIGHBOURS } from "../src/features/team-map/model/lands.ts"
-import { ownerOnMap } from "../src/features/team-map/model/territories.ts"
-import { cameraBetween, cameraOn, farthest, mapPlace, nearer } from "../src/features/team-map/model/map-camera.ts"
-import { LAND_CODES, type LandCode, type MapTeam } from "../src/lib/team-influence.ts"
+import { cellAt, insideRings } from "../src/features/tournaments/team-map/model/land-grid.ts"
+import { FREE, landShape, placesOf, planLand, teamAt } from "../src/features/tournaments/team-map/model/land-plan.ts"
+import { ARCHIPELAGOS, LANDS, MAP_SIZE, NEIGHBOURS } from "../src/features/tournaments/team-map/model/lands.ts"
+import { ownerOnMap } from "../src/features/tournaments/team-map/model/territories.ts"
+import {
+  cameraBetween,
+  cameraOn,
+  farthest,
+  mapPlace,
+  nearer,
+} from "../src/features/tournaments/team-map/model/map-camera.ts"
+import { LAND_CODES, type LandCode, type MapTeam } from "../src/features/tournaments/team-map/model/team-influence.ts"
 
 const team = (id: string, share: number, land: LandCode = "VN"): MapTeam => ({
   id,

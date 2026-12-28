@@ -1,0 +1,8 @@
+/* The regions of a list on a phone: one row that swipes, from edge to edge. */
+.rh {
+  min-width: 0;
+}
+.rh-chips {
+  margin-inline: calc(-1 * var(--hub-gutter));
+  padding-inline: var(--hub-gutter);
+}

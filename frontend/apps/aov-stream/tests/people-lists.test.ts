@@ -5,6 +5,7 @@ import {
   exploreTarget,
   inFeedPlace,
   inPeoplePlace,
+  inTournamentPlace,
   oldCreatorsTarget,
   oldPeopleTarget,
   pageRoleOf,
@@ -62,15 +63,26 @@ test("a page sits under the list of its kind: who plays with the teams, creators
   assert.equal(profileListPath(page("CIRCUIT")), "/competitions")
 })
 
-test("every address belongs to one main place", () => {
-  for (const path of ["/", "/posts/1", "/members/1", "/live", "/official", "/videos/1", "/shorts/1"]) {
-    assert.equal(inFeedPlace(path), true, path)
-    assert.equal(inPeoplePlace(path), false, path)
+test("every address belongs to one main place: the teams and their people to the tournaments", () => {
+  const places = {
+    feed: ["/", "/posts/1", "/members/1", "/live", "/official", "/videos/1", "/shorts/1"],
+    channels: ["/channels", "/pages/garena"],
+    tournaments: [
+      "/competitions",
+      "/competitions/1",
+      "/matches/1",
+      "/games/1",
+      "/teams",
+      "/teams/1",
+      "/players/1",
+      "/people/1",
+    ],
+    none: ["/pagesx", "/channelsx", "/teamsx", "/team-map"],
   }
-  for (const path of ["/channels", "/pages/garena", "/teams", "/teams/1", "/players/1", "/people/1", "/team-map"]) {
-    assert.equal(inPeoplePlace(path), true, path)
-    assert.equal(inFeedPlace(path), false, path)
-  }
-  for (const path of ["/competitions/1", "/pagesx", "/channelsx"])
-    assert.equal(inPeoplePlace(path) || inFeedPlace(path), false, path)
+  for (const [place, paths] of Object.entries(places))
+    for (const path of paths) {
+      assert.equal(inFeedPlace(path), place === "feed", path)
+      assert.equal(inPeoplePlace(path), place === "channels", path)
+      assert.equal(inTournamentPlace(path), place === "tournaments", path)
+    }
 })

@@ -1,43 +1,19 @@
 import type { CommunityProfile, PersonRole } from "@aov/community-contracts"
 
-/** Who plays competitions now: the teams with their players and staff, in one list. */
+/** Who plays competitions now, a part of the tournaments: the map of the teams' lands, then each team with its people. */
 export const TEAMS_PATH = "/teams"
+export const TEAMS_NAME = ["Đội tuyển", "Teams"] as const
 
-/** The channels to follow: the official ones of each region, then the creators'. */
+/** The channels to follow, all of the community's place: the official ones of each region, then the creators'. */
 export const CHANNELS_PATH = "/channels"
-
-/** The land of each team on a map of its country, as large as its influence. */
-export const TEAM_MAP_PATH = "/team-map"
-
-/** The scene as one main place: the channels that publish about the game, who plays it, and where each team stands. */
-export const PEOPLE_PLACE: readonly { path: string; name: readonly [string, string] }[] = [
-  { path: CHANNELS_PATH, name: ["Kênh", "Channels"] },
-  { path: TEAMS_PATH, name: ["Đội và tuyển thủ", "Teams and players"] },
-  { path: TEAM_MAP_PATH, name: ["Bản đồ đội tuyển", "Team map"] },
-]
+export const CHANNELS_NAME = ["Kênh", "Channels"] as const
 export const PEOPLE_PLACE_NAME = ["Cộng đồng", "Community"] as const
-/** Whether an address is one of the place's lists or a page they lead to; a circuit's says so once it is read. */
-export const inPeoplePlace = (path: string) => /^\/(channels|pages|teams|players|people|team-map)(\/|$)/.test(path)
 
-const LAST_LIST = "aov-stream:people-list"
-
-/** The list of the place the reader opened last, so the main place opens where they left it; the channels at first. */
-export function lastPeopleList() {
-  try {
-    const kept = localStorage.getItem(LAST_LIST)
-    if (kept && PEOPLE_PLACE.some((list) => list.path === kept)) return kept
-  } catch {
-    // Storage may be closed to the page; the first list is then the start.
-  }
-  return PEOPLE_PLACE[0]!.path
-}
-export function keepPeopleList(path: string) {
-  try {
-    localStorage.setItem(LAST_LIST, path)
-  } catch {
-    // Nothing is kept where storage is closed.
-  }
-}
+/** Whether an address belongs to the channels; a page says once it is read when it is listed elsewhere. */
+export const inPeoplePlace = (path: string) => /^\/(channels|pages)(\/|$)/.test(path)
+/** Whether an address belongs to the tournaments: their matches and games, and the teams with their people. */
+export const inTournamentPlace = (path: string) =>
+  /^\/(competitions|matches|games|teams|players|people)(\/|$)/.test(path)
 
 /**
  * The role a person's page is best known by, a role in competitions before content creation; none for other pages.
@@ -57,8 +33,8 @@ export const inFeedPlace = (path: string) =>
   path === "/" || /^\/(posts|members|videos|shorts|live|official)(\/|$)/.test(path)
 
 /**
- * Where a page's kind is listed: teams, players, competition staff and creators in the place of the scene's people,
- * circuits under Tournaments and organizations with the channels.
+ * Where a page's kind is listed: teams, players, competition staff and circuits under Tournaments, creators and
+ * organizations with the channels.
  */
 export function profileListPath(profile: Pick<CommunityProfile, "kind" | "content">) {
   if (profile.kind === "PERSON" && pageRoleOf(profile) === "CREATOR") return CHANNELS_PATH
