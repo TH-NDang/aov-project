@@ -106,7 +106,8 @@ def model_key(seen: list[Seen]) -> tuple:
 
 def _grid(xs: list[float], side: str, places: int) -> tuple[float, float] | None:
     """The card places of one team as (outer centre, step towards the middle), fitted to where its heroes were seen.
-    The outer card is always filled (it takes the first pick), so the outermost group of sightings is place one."""
+    The outer card is always filled (it takes the first pick), so the outermost group of sightings is place one; where
+    the reader does not know the hero on it, mirrored() puts the grid right."""
     groups: list[list[float]] = []
     for x in sorted(xs):
         if groups and x - groups[-1][-1] <= 40:
@@ -125,6 +126,26 @@ def _grid(xs: list[float], side: str, places: int) -> tuple[float, float] | None
     if max(round(abs(c - centres[0]) / step) for c in centres) >= places:
         return None
     return centres[0], step if side == "BLUE" else -step
+
+
+def mirrored(grids: dict[str, tuple[float, float] | None], width: int) -> dict[str, tuple[float, float] | None]:
+    """The grids of both teams once the outer card of each is where the other team's says: the cards of the two teams
+    mirror each other. Without this, a team whose outer card never showed a hero the reader knows is fitted one card
+    too far in, and each of its picks lands one turn early; a team whose cards cannot be fitted takes the places of the
+    other one."""
+    out = dict(grids)
+    for side, other in (("BLUE", "RED"), ("RED", "BLUE")):
+        if not grids.get(other):
+            continue
+        if not grids.get(side):
+            out[side] = (width - grids[other][0], -grids[other][1])
+            continue
+        c0, step = grids[side]
+        outer = width - grids[other][0]
+        further_in = (c0 - outer) / step
+        if further_in >= 0.6:
+            out[side] = (c0 - round(further_in) * step, step)
+    return out
 
 
 def ban_places(bans: list[str], record: list[str | None]) -> dict[int, str]:
@@ -240,6 +261,7 @@ def read(frames: list[tuple[float, list[Seen]]], width: int, content: dict | Non
             print("   ", h[:8], kind_side[h], "first", first[h], "x", [round(x) for x in first_x[h]], "last", last[h],
                   "count", count[h])
     placed: dict[tuple[str, str], dict[int, str]] = defaultdict(dict)
+    grids = mirrored({side: _grid(xs[("PICK", side)], side, 5) for side in ("BLUE", "RED")}, width)
     for side in ("BLUE", "RED"):
         bans = sorted([h for h in final if kind_side[h] == ("BAN", side)], key=lambda h: last_x[h],
                       reverse=side == "RED")
@@ -248,7 +270,7 @@ def read(frames: list[tuple[float, list[Seen]]], width: int, content: dict | Non
             keep4 = set(sorted(bans, key=lambda h: -count[h])[:4])
             bans = [h for h in bans if h in keep4]
         placed[("BAN", side)] = ban_places(bans, pool_of(content or {}, "BAN", side))
-        grid = _grid(xs[("PICK", side)], side, 5)
+        grid = grids[side]
         picks = sorted([h for h in final if kind_side[h] == ("PICK", side)], key=lambda h: first[h])
         if grid is None:
             d.notes.append(f"PICK {side}: cards not placed, order by first frame")

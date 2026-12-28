@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 
 from draft import TURNS, Seen, agree, began, drop_out_of_order, match_name, passed, reached, read
 
@@ -78,6 +79,30 @@ class DraftReadTest(unittest.TestCase):
         blue = [t for t in d.turns if (t["kind"], t["side"]) == ("BAN", "BLUE")]
         self.assertEqual([t["hero"] for t in blue], ["hero-1", None, "hero-12", "hero-14"])
         self.assertEqual([t["atSecond"] for t in blue[2:]], [120, 140])
+
+    def test_a_first_pick_never_read_leaves_the_picks_after_it_on_their_turns(self):
+        missed = TURNS.index(("PICK", "RED"))
+        frames = [(t, [s for s in seen if s.hero != HEROES[missed]]) for t, seen in draft_frames(HEROES)]
+        # The cards are put in lane order after the draft; no hero may show on the outer card then either.
+        frames = [(t, seen) for t, seen in frames if t < len(TURNS) * 10 + 10]
+
+        d = read(frames, 1920)
+
+        self.assertEqual([t["hero"] for t in d.turns], [None if n == missed else h for n, h in enumerate(HEROES)])
+
+    def test_a_team_whose_cards_cannot_be_fitted_takes_the_places_of_the_other_team(self):
+        first, second = [h for h, turn in zip(HEROES, TURNS) if turn == ("PICK", "BLUE")][:2]
+        frames = []
+        for t, seen in draft_frames(HEROES):
+            # The second pick is not read until late in the draft, and the first one's card slides in from the side.
+            seen = [s for s in seen if s.hero != second or t >= 172]
+            if t in (52, 54):
+                seen = [replace(s, box=box(140, PICK_Y, PICK_SIDE)) if s.hero == first else s for s in seen]
+            frames.append((t, seen))
+
+        d = read(frames, 1920)
+
+        self.assertEqual([t["hero"] for t in d.turns], HEROES)
 
     def test_the_cards_at_the_lock_are_in_lane_order(self):
         d = read(draft_frames(HEROES), 1920)
