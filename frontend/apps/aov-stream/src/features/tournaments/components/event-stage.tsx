@@ -1,3 +1,4 @@
+import { DivisionMark } from "../../../components/division-mark"
 import { MaybeLogos } from "../../../components/maybe-logos"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
@@ -10,6 +11,7 @@ import { Stage } from "../../../components/stage"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { CompetitionArt } from "../../../components/competition-art"
+import { EVENT_DIVISIONS } from "../../../lib/divisions"
 import { competitionStatus, eventMatches, matchUnderway } from "../../../lib/competition-model"
 import { hasCompetitionArt } from "../../../lib/event-mark"
 import { competitionMatches, competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
@@ -107,6 +109,7 @@ export function EventStage({ entry }: { entry: CompetitionView }) {
             </Tip>
           </h3>
           <p>
+            <DivisionMark division={tournament.division} names={EVENT_DIVISIONS} size={15} />
             <span>{eventDays(tournament)}</span>
             {plan.entrants.length > 0 && (
               <span>{text(`${plan.entrants.length} đội`, `${plan.entrants.length} teams`)}</span>
@@ -190,6 +193,7 @@ export function ComingEvent({ entry, alone }: { entry: CompetitionView; alone?: 
             </strong>
           </Tip>
           <span>
+            <DivisionMark division={tournament.division} />
             <span>{eventDays(tournament)}</span>
             {plan.entrants.length > 1 && (
               <span>{text(`${plan.entrants.length} đội`, `${plan.entrants.length} teams`)}</span>

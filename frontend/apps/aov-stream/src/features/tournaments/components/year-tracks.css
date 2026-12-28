@@ -92,6 +92,7 @@
 }
 .tn-tracks-line li[data-late] {
   --bar-side: end;
+  --line-side: end;
   justify-content: flex-end;
 }
 .tn-tracks-line a {
@@ -118,25 +119,13 @@
   display: grid;
   min-width: 0;
 }
-.tn-track-name :is(strong, small) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .tn-track-name strong {
+  overflow: hidden;
   font-size: 14px;
   font-weight: 700;
   line-height: 18px;
-}
-.tn-track-name small {
-  color: var(--hub-muted);
-  font-size: 12px;
-  line-height: 16px;
-}
-.tn-track-name small > svg {
-  display: inline;
-  margin-right: 4px;
-  vertical-align: -2px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* A name before the end of its event stands against the edge the event ends at. */
 .tn-tracks-line li[data-late] > a {

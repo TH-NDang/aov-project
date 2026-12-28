@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { DivisionMark } from "../../../components/division-mark"
 import { eventDays } from "../../../components/community-ui"
 import { CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -147,6 +148,7 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
           </div>
           <MetaFacts
             facts={[
+              tournament.division && { key: "division", value: <DivisionMark division={tournament.division} /> },
               {
                 key: "days",
                 icon: <StreamIcon name="calendar" size={13} />,

@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
+import { DivisionMark } from "../../../components/division-mark"
 import { CompetitionLogo } from "../../../components/competition-card"
 import { eventDays } from "../../../components/community-ui"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -89,7 +90,10 @@ export function SeasonLine({
             {main ? eventName(partTitle(view, main)) : <CompetitionName view={view} />}
           </Link>
         </Tip>
-        <small>{eventDays(tournament)}</small>
+        <small>
+          <DivisionMark division={tournament.division} />
+          {eventDays(tournament)}
+        </small>
       </span>
       {children && <span className="pt-season-more">{children}</span>}
       <StreamIcon name="chevronRight" size={16} />

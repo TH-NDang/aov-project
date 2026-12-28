@@ -3,10 +3,12 @@ import { Link } from "react-router"
 import type { CompetitionView, Lane, RosterMembershipContent } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { LocalTime } from "@aov/ui/components/local-time"
+import { DivisionMark } from "../../../components/division-mark"
 import { Stage } from "../../../components/stage"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamName } from "../../../components/team-name"
+import { TEAM_DIVISIONS } from "../../../lib/divisions"
 import { competitionStatus, isOver, matchUnderway } from "../../../lib/competition-model"
 import { competitionMatchHref, matchState, type CompetitionMatch } from "../../../lib/match-model"
 import { matchSides } from "../../../lib/match-schedule"
@@ -100,6 +102,7 @@ export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: stri
             <b>
               <TeamName team={team} fallback={name} whole />
             </b>
+            <DivisionMark division={team?.division} names={TEAM_DIVISIONS} />
             {entrant?.via && <MetaFacts look="chips" facts={[{ key: "via", value: entrant.via }]} />}
             <SquadPlace
               place={place}

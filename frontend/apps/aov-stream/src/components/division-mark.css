@@ -1,0 +1,23 @@
+/* The sign and the word of a men's, a women's or an open tournament or team. A women's one stands out by the accent. */
+.hub-division {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+  /* In a line of text it stands as the words do, not on the foot of its sign. */
+  vertical-align: top;
+  white-space: nowrap;
+}
+.hub-division[data-division="women"] {
+  color: var(--hub-accent-strong);
+}
+/* Among the facts at the head of a page it is written like them. */
+.hub-division[data-named] {
+  gap: 6px;
+  font-weight: inherit;
+}
+.hub-division > svg {
+  flex: none;
+  stroke-width: 2;
+}

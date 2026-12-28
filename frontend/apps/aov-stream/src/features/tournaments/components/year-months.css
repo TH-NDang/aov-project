@@ -52,7 +52,7 @@
 }
 .tn-month > ul a {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto 18px;
+  grid-template-columns: 28px minmax(0, 1fr) 18px;
   min-height: 44px;
   align-items: center;
   gap: 10px;
@@ -70,8 +70,13 @@
 /* The region whose league it is, at the end of the line; an international event leaves the place empty. */
 .tn-month-region {
   display: grid;
-  grid-column: 4;
   place-items: center;
+}
+.tn-month-name {
+  --line: 13px;
+  --line-height: 18px;
+  display: grid;
+  min-width: 0;
 }
 .tn-month > ul strong {
   font-size: 14px;
@@ -82,18 +87,6 @@
   font-size: 16px;
   font-weight: 700;
   line-height: 20px;
-}
-.tn-month > ul small {
-  color: var(--hub-muted);
-  font-size: 13px;
-  line-height: 18px;
-  text-align: end;
-  white-space: nowrap;
-}
-.tn-month > ul small > svg {
-  display: inline;
-  margin-right: 4px;
-  vertical-align: -2px;
 }
 /* A month that is over steps back. */
 .tn-month[data-over] > h3 {

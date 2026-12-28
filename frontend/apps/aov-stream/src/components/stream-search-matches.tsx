@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import { personRoleLabels, profileKindLabels } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
+import { DivisionMark } from "./division-mark"
 import { CompetitionLogo, StatusBadge } from "./competition-card"
 import { eventDays, hueOf, personRoleEnglish, profileKindEnglish, regionKey, regionName, TimeAgo } from "./community-ui"
 import { MatchStatus } from "./match-card"
@@ -157,6 +158,7 @@ function SuggestionMeta({ suggestion, named }: { suggestion: Suggestion; named?:
       return (
         <>
           <StatusBadge status={competitionStatus(suggestion.entry.content)} size="small" />
+          <DivisionMark division={tournament.division} />
           <span>{eventDays(tournament)}</span>
         </>
       )
@@ -224,6 +226,7 @@ function SuggestionMeta({ suggestion, named }: { suggestion: Suggestion; named?:
           <MetaFacts
             oneLine
             facts={[
+              item.division && { key: "division", value: <DivisionMark division={item.division} /> },
               { key: "competitions", icon: <StreamIcon name="trophy" size={14} />, value: detail },
               item.country && { key: "region", icon: <RegionMark code={item.country} size={14} />, value: region },
               last && { key: "last", value: last },

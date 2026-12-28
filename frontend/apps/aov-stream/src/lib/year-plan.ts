@@ -1,4 +1,4 @@
-import type { CompetitionView } from "@aov/community-contracts"
+import type { CompetitionView, Division } from "@aov/community-contracts"
 import { eventSpan } from "@aov/community-contracts/event-dates"
 import { COMPETITIVE_REGIONS } from "@aov/community-contracts/qualification"
 import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
@@ -12,6 +12,9 @@ import { seasonOfYear, shortCompetitionName } from "./season-name.ts"
 /** A letter of a name, and the picture beside it, in months of the calendar as a page at its widest draws them. */
 const LETTER = 0.085
 const PICTURE = 0.5
+/** The line under it: its days in smaller letters, after the sign and the word of each division. */
+const DAYS = 0.85
+const DIVISION: Record<Division, number> = { MEN: 0.6, WOMEN: 0.7, OPEN: 0.85 }
 const TIERS = ["S", "A", "B", "C", "D"]
 
 /**
@@ -24,6 +27,8 @@ export type YearEvent = {
   region: string | null
   /** Its qualifiers, wildcards and other parts, in playing order. */
   parts: CompetitionView[]
+  /** Whom it is for, then its parts where they differ: an open event may hold a women's one. Empty while not said. */
+  divisions: Division[]
   from: number
   until: number
   room: { from: number; until: number }
@@ -70,9 +75,18 @@ const tierRank = ({ content }: CompetitionView) => {
   return rank < 0 ? TIERS.length : rank
 }
 
+const divisionsOf = (view: CompetitionView, parts: CompetitionView[]) => {
+  const [own, ...others] = [view, ...parts].map(({ content }) => content.tournament.division)
+  return own ? [...new Set([own, ...others.flatMap((division) => division ?? [])])] : []
+}
+
 /** The months a name takes beside its picture: two events of one lane never stand closer than that. */
-const nameRoom = (view: CompetitionView, year: number) =>
-  Math.max(1.1, PICTURE + LETTER * seasonOfYear(shortCompetitionName(view), year).length)
+const nameRoom = (view: CompetitionView, divisions: Division[], year: number) =>
+  PICTURE +
+  Math.max(
+    LETTER * seasonOfYear(shortCompetitionName(view), year).length,
+    divisions.length ? DAYS + divisions.reduce((sum, division) => sum + DIVISION[division], 0) : 0.6,
+  )
 
 function yearEvent(view: CompetitionView, parts: CompetitionView[], year: number, now: number): YearEvent | null {
   const span = eventSpan(view.content.tournament)
@@ -80,13 +94,15 @@ function yearEvent(view: CompetitionView, parts: CompetitionView[], year: number
   const from = placeOf(span.from, year)
   const until = placeOf(span.until, year, true)
   // Late in the year the name runs back from the event instead of on into the next year.
-  const named = nameRoom(view, year)
+  const divisions = divisionsOf(view, parts)
+  const named = nameRoom(view, divisions, year)
   const start = Math.min(from, 12 - named)
   const status = competitionStatus(view.content, now)
   return {
     view,
     region: leagueRegion(view),
     parts,
+    divisions,
     from,
     until,
     room: { from: start, until: Math.max(until, start + named) },

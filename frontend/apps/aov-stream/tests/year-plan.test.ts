@@ -122,6 +122,27 @@ test("a part goes with its main event and an event called off is left out", () =
   )
 })
 
+test("an event says whom it is for, then a part of it that is for others", () => {
+  const [plan] = yearPlans(
+    [
+      months("aic", "2027-05", "2027-06", { region: "GLOBAL", division: "OPEN" }),
+      months("aic-women", "2027-05", "2027-06", { parentTournamentId: "aic", division: "WOMEN" }),
+      months("league", "2027-02", "2027-04", { region: "TH", division: "MEN" }),
+      months("league-qualifier", "2027-01", undefined, { parentTournamentId: "league", division: "MEN" }),
+      months("unsaid", "2027-07", undefined, { region: "TW" }),
+      months("unsaid-women", "2027-07", undefined, { parentTournamentId: "unsaid", division: "WOMEN" }),
+    ],
+    NOW,
+  )
+
+  assert.deepEqual(
+    plan!.lines.map(({ lanes }) => lanes[0]![0]!.divisions),
+    [["OPEN", "WOMEN"], ["MEN"], []],
+    "a women's part alone does not tell whom the event is for",
+  )
+  assert.ok(plan!.lines[0]!.lanes[0]![0]!.room.until > 6, "the line under a short name takes its room too")
+})
+
 test("there is a calendar only for the years with something on or ahead", () => {
   const over = event("over", { status: "FINISHED", year: 2026, startsOn: "2026-02-01", endsOn: "2026-03-01" })
   const on = event("on", { status: "ONGOING", year: 2026, startsOn: "2026-12-01", endsOn: "2026-12-30" })

@@ -3,12 +3,14 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { prizeLedger } from "@aov/community-contracts/prize-money"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { DivisionMark } from "../../../components/division-mark"
 import { eventDays } from "../../../components/community-ui"
 import { CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { RegionMark } from "../../../components/region-mark"
 import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { EVENT_DIVISIONS } from "../../../lib/divisions"
 import { competitionRegionName } from "../../../lib/competition-filters"
 import { competitionStatus } from "../../../lib/competition-model"
 import { prizeMoney } from "../../../lib/prize-model"
@@ -127,6 +129,7 @@ export function CompetitionHead({
                   </span>
                 </Tip>
               )}
+              <DivisionMark division={tournament.division} names={EVENT_DIVISIONS} size={15} />
               <TierReason view={view} />
               {plan.prizePool ? (
                 <span>

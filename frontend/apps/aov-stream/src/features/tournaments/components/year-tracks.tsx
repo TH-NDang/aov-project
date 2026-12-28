@@ -34,7 +34,7 @@ function TrackEvent({ event, year, free }: { event: YearEvent; year: number; fre
             <YearEventArt event={event} />
             <span>
               <strong>{name}</strong>
-              <small>{line}</small>
+              {line}
             </span>
           </span>
         </Link>

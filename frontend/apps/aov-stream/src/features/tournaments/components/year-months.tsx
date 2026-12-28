@@ -30,8 +30,10 @@ function MonthEvent({ event, year }: { event: YearEvent; year: number }) {
         <span className="tn-month-mark">
           <YearEventArt event={event} without={<RegionMark code={event.region ?? "GLOBAL"} size={20} />} />
         </span>
-        <strong>{name}</strong>
-        {line && <small>{line}</small>}
+        <span className="tn-month-name">
+          <strong>{name}</strong>
+          {line}
+        </span>
         {event.region && (
           <span className="tn-month-region">
             <RegionMark code={event.region} size={16} />
