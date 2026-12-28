@@ -1,15 +1,8 @@
-import { useQuery } from "@tanstack/react-query"
-import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { expectedMonths, monthsText } from "@aov/community-contracts/event-dates"
-import { CompetitionName } from "../../../components/competition-name"
-import { Crest } from "../../../components/crest"
-import { EntityPageLink } from "../../../components/go-link"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { TeamName } from "../../../components/team-name"
-import { competitionChampion } from "../../../lib/champion-model"
-import { championBanners } from "../../../lib/circuit-rows"
-import { competitionCardsQuery } from "../../../lib/tournament-api"
+import { roadmapOf } from "../../../lib/roadmaps"
+import { RoadmapSource } from "./roadmap-source"
 import "./competition-waiting.css"
 
 /** The twelve months of a year with those an event is due in marked, as one run. */
@@ -38,45 +31,15 @@ function DueMonths({ from, until }: { from: string; until: string }) {
   )
 }
 
-/** Who holds the title of its circuit, from the latest season that is over. */
-function TitleHolder({ circuitId }: { circuitId: string }) {
-  const { text } = useStreamLocale()
-  const cards = useQuery(competitionCardsQuery)
-  const seasons = (cards.data ?? []).filter(({ content }) => content.circuit?.id === circuitId)
-  const banner = championBanners(seasons).find(({ won }) => won)
-  const winner = banner && competitionChampion(banner.view)?.winner
-  if (!winner) return null
-  const name = <TeamName team={winner} />
-  return (
-    <div className="tn-waiting-holder">
-      <Crest team={winner} />
-      <div>
-        <small>{text("Đương kim vô địch", "Title holder")}</small>
-        <strong>
-          {winner.id ? (
-            <EntityPageLink kind="TEAM" id={winner.id} name={winner.name}>
-              {name}
-            </EntityPageLink>
-          ) : (
-            name
-          )}
-        </strong>
-        <Link to={`/competitions/${banner.view.id}`}>
-          <CompetitionName view={banner.view} bare />
-        </Link>
-      </div>
-    </div>
-  )
-}
-
 /**
  * The overview of an event whose matches are not known yet: the months it is due in where no day is set, what comes here
- * later, and who defends the title.
+ * later, and the roadmap those months are taken from.
  */
 export function CompetitionWaiting({ view }: { view: CompetitionView }) {
   const { text, languageTag } = useStreamLocale()
   const { tournament, circuit } = view.content
   const months = expectedMonths(tournament)
+  const roadmap = months && roadmapOf(view)
   return (
     <section className="tn-waiting" aria-labelledby="competition-waiting">
       <div className="tn-waiting-when">
@@ -94,7 +57,11 @@ export function CompetitionWaiting({ view }: { view: CompetitionView }) {
           )}
         </p>
       </div>
-      {circuit && <TitleHolder circuitId={circuit.id} />}
+      {roadmap && (
+        <div className="tn-waiting-source">
+          <RoadmapSource roadmap={roadmap} circuit={circuit?.code ?? null} />
+        </div>
+      )}
     </section>
   )
 }

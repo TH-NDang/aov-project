@@ -4,7 +4,6 @@ import { useArrived } from "@aov/ui/hooks/use-arrived"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { asksAhead } from "../../../components/on-demand"
 import { PageBar } from "../../../components/page-bar"
 import { PlaceBar, UpLink, useTournamentsPlace } from "../../../components/place-trail"
@@ -17,6 +16,7 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { heroesRepeat } from "../../../lib/competition-model"
 import { freshTab, type CompetitionTab } from "../../../lib/competition-tabs"
+import { competitionMarkOf } from "../../../lib/event-mark"
 import { competitionMatches, type CompetitionMatch } from "../../../lib/match-model"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { competitionQuery, statisticsQuery } from "../../../lib/tournament-api"
@@ -224,7 +224,7 @@ export function PublicCompetitionPage() {
       </StreamShell>
     )
   const view = query.data
-  const { tournament, circuit } = view.content
+  const { tournament } = view.content
   // Statistics count published games; a competition without any has no such tab. One that cannot tell yet keeps it.
   // Neither has one whose teams could pick a hero again in a series: its heroes are not counted.
   const counted =
@@ -268,7 +268,7 @@ export function PublicCompetitionPage() {
                     src={tournament.logoUrl}
                     darkSrc={tournament.logoDarkUrl}
                     logo
-                    mark={circuitMarkOf(circuit?.code)}
+                    mark={competitionMarkOf(view.content)}
                     name={tournament.name}
                     drawn={96}
                   />

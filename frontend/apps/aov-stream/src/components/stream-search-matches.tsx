@@ -122,31 +122,12 @@ function SuggestionMark({ suggestion, size }: { suggestion: Suggestion; size: nu
     case "PLAYER":
     case "PERSON":
       return <PlayerMark name={suggestion.name} size={size} round={suggestion.kind === "PERSON"} />
-    case "COMPETITION": {
-      const { tournament } = suggestion.entry.content
-      return (
-        <CompetitionLogo
-          name={tournament.name}
-          url={tournament.logoUrl}
-          darkUrl={tournament.logoDarkUrl}
-          circuit={suggestion.entry.content.circuit}
-          size={size > 40 ? "card" : undefined}
-        />
-      )
-    }
+    case "COMPETITION":
+      return <CompetitionLogo content={suggestion.entry.content} size={size > 40 ? "card" : undefined} />
     case "PAGE":
       return <ProfileMark profile={suggestion.profile} size={size} />
-    case "MATCH": {
-      const { tournament, circuit } = suggestion.match.competition.content
-      return (
-        <CompetitionLogo
-          name={tournament.name}
-          url={tournament.logoUrl}
-          darkUrl={tournament.logoDarkUrl}
-          circuit={circuit}
-        />
-      )
-    }
+    case "MATCH":
+      return <CompetitionLogo content={suggestion.match.competition.content} />
     case "SHORTCUT":
       return (
         <span className="hub-match-icon">

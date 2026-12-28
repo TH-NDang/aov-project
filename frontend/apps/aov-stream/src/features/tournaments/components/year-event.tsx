@@ -1,17 +1,16 @@
 import type { ReactNode } from "react"
-import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { eventDays } from "../../../components/community-ui"
 import { CompetitionArt } from "../../../components/competition-art"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { hasCompetitionArt } from "../../../lib/event-mark"
 import { seasonOfYear, shortCompetitionName } from "../../../lib/season-name"
 import { yearEventDays, type YearEvent } from "../../../lib/year-plan"
 import "./year-event.css"
 
-/** The picture of an event in the calendar of a year; `without` stands in where it has no circuit's mark nor a logo. */
+/** The picture of an event in the calendar of a year; `without` stands in where it has neither a mark nor a logo. */
 export function YearEventArt({ event: { view }, without = null }: { event: YearEvent; without?: ReactNode }) {
-  const { tournament, circuit } = view.content
-  if (!tournament.logoUrl && !tournament.logoDarkUrl && !circuitMarkOf(circuit?.code)) return without
+  if (!hasCompetitionArt(view.content)) return without
   return (
     <span className="tn-year-art" aria-hidden="true">
       <CompetitionArt content={view.content} />

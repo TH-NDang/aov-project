@@ -52,7 +52,7 @@
 }
 .tn-month > ul a {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: 28px minmax(0, 1fr) auto 18px;
   min-height: 44px;
   align-items: center;
   gap: 10px;
@@ -65,6 +65,12 @@
 .tn-month-mark {
   --art: 28px;
   display: grid;
+  place-items: center;
+}
+/* The region whose league it is, at the end of the line; an international event leaves the place empty. */
+.tn-month-region {
+  display: grid;
+  grid-column: 4;
   place-items: center;
 }
 .tn-month > ul strong {

@@ -135,12 +135,7 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
   return (
     <li className="tn-part-card">
       <div className="tn-part-card-head">
-        <CompetitionLogo
-          name={tournament.name}
-          url={tournament.logoUrl}
-          darkUrl={tournament.logoDarkUrl}
-          circuit={part.content.circuit}
-        />
+        <CompetitionLogo content={part.content} />
         <div className="tn-part-card-title">
           <div className="tn-part-card-name">
             <h3>

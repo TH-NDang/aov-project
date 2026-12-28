@@ -82,16 +82,7 @@ export function SeasonLine({
           )}
         </span>
       )}
-      {main ? (
-        <span className="pt-season-branch" aria-hidden="true" />
-      ) : (
-        <CompetitionLogo
-          name={tournament.name}
-          url={tournament.logoUrl}
-          darkUrl={tournament.logoDarkUrl}
-          circuit={view.content.circuit}
-        />
-      )}
+      {main ? <span className="pt-season-branch" aria-hidden="true" /> : <CompetitionLogo content={view.content} />}
       <span className="pt-season-name">
         <Tip label={tournament.name} cut>
           <Link to={`/competitions/${view.id}`}>

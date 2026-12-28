@@ -24,13 +24,19 @@ function MonthEvent({ event, year }: { event: YearEvent; year: number }) {
       ? yearEventDays(event, languageTag)
       : last > Math.floor(event.from) + 1 && text(`đến tháng ${last}`, `to ${monthName(last, languageTag)}`),
   )
-  const region = <RegionMark code={event.region ?? "GLOBAL"} size={20} />
   return (
     <li data-main={!event.region || undefined}>
       <Link to={`/competitions/${event.view.id}`}>
-        <span className="tn-month-mark">{event.region ? region : <YearEventArt event={event} without={region} />}</span>
+        <span className="tn-month-mark">
+          <YearEventArt event={event} without={<RegionMark code={event.region ?? "GLOBAL"} size={20} />} />
+        </span>
         <strong>{name}</strong>
         {line && <small>{line}</small>}
+        {event.region && (
+          <span className="tn-month-region">
+            <RegionMark code={event.region} size={16} />
+          </span>
+        )}
       </Link>
     </li>
   )

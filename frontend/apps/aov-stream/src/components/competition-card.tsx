@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
-import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { StreamCircuitMark } from "./stream-circuit-mark"
 import { StreamIcon } from "./stream-icon"
 import { StreamImage } from "./stream-image"
@@ -12,6 +11,7 @@ import { competitionStatusLabels, eventDays, hueOf } from "./community-ui"
 import { competitionChampion } from "../lib/champion-model"
 import { competitionStatus, type CompetitionStatus } from "../lib/competition-model"
 import { daysUntil } from "../lib/countdown"
+import { competitionMarkOf, type EventArtContent } from "../lib/event-mark"
 import { competitionProgress } from "../lib/stage-phases"
 import { useNow } from "../lib/use-now"
 import "./competition-card.css"
@@ -47,24 +47,12 @@ export function StatusBadge({
 }
 
 /**
- * A competition's mark on the plate every logo stands on: the mark of its circuit where one is drawn, otherwise its
- * logo in the version for the theme; one without artwork gets its initials on a colour taken from its name.
+ * A competition's mark on the plate every logo stands on: the mark drawn for it or for its circuit, otherwise its logo
+ * in the version for the theme; one without artwork gets its initials on a colour taken from its name.
  */
-export function CompetitionLogo({
-  name,
-  url,
-  darkUrl,
-  circuit,
-  size,
-}: {
-  name: string
-  url?: string | null
-  darkUrl?: string | null
-  /** The circuit it is a season of, or stands for; its mark replaces the logo. */
-  circuit?: { code: string } | null
-  size?: "card" | "head"
-}) {
-  const mark = circuitMarkOf(circuit?.code)
+export function CompetitionLogo({ content, size }: { content: EventArtContent; size?: "card" | "head" }) {
+  const { name, logoUrl: url, logoDarkUrl: darkUrl } = content.tournament
+  const mark = competitionMarkOf(content)
   if (mark)
     return (
       <span className="tn-logo" data-size={size} data-mark="">
@@ -111,13 +99,7 @@ export function CompetitionCard({ entry }: { entry: CompetitionView }) {
   const won = competitionChampion(entry)
   return (
     <Link className="tn-card" to={`/competitions/${entry.id}`}>
-      <CompetitionLogo
-        name={tournament.name}
-        url={tournament.logoUrl}
-        darkUrl={tournament.logoDarkUrl}
-        circuit={entry.content.circuit}
-        size="card"
-      />
+      <CompetitionLogo content={entry.content} size="card" />
       <span className="tn-card-body">
         <Tip label={tournament.name} cut>
           <strong>

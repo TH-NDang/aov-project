@@ -2,7 +2,6 @@ import { MaybeLogos } from "../../../components/maybe-logos"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
-import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { eventDays } from "../../../components/community-ui"
 import { CompetitionClock, CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { MatchStatus } from "../../../components/match-card"
@@ -12,6 +11,7 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { CompetitionArt } from "../../../components/competition-art"
 import { competitionStatus, eventMatches, matchUnderway } from "../../../lib/competition-model"
+import { hasCompetitionArt } from "../../../lib/event-mark"
 import { competitionMatches, competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
 import { matchRound, matchSides } from "../../../lib/match-schedule"
 import { competitionProgress } from "../../../lib/stage-phases"
@@ -92,9 +92,7 @@ export function EventStage({ entry }: { entry: CompetitionView }) {
       className="tn-event"
     >
       <div className="tn-event-facts">
-        {(tournament.logoDarkUrl || tournament.logoUrl || circuitMarkOf(entry.content.circuit?.code)) && (
-          <CompetitionArt content={entry.content} className="tn-event-logo" />
-        )}
+        {hasCompetitionArt(entry.content) && <CompetitionArt content={entry.content} className="tn-event-logo" />}
         <div className="tn-event-text">
           <span className="tn-event-marks">
             <StatusBadge status={competitionStatus(entry.content, now)} tone="banner" />
@@ -175,10 +173,10 @@ export function ComingEvent({ entry, alone }: { entry: CompetitionView; alone?: 
         lights={[{ src: tournament.logoUrl, darkSrc: tournament.logoDarkUrl, at: "left" }]}
         className="tn-coming-stage"
       >
-        {tournament.logoDarkUrl || tournament.logoUrl || circuitMarkOf(entry.content.circuit?.code) ? (
+        {hasCompetitionArt(entry.content) ? (
           <CompetitionArt content={entry.content} className="tn-coming-logo" />
         ) : (
-          <CompetitionLogo name={tournament.name} size="card" />
+          <CompetitionLogo content={entry.content} size="card" />
         )}
         <span className="tn-coming-text">
           <b>

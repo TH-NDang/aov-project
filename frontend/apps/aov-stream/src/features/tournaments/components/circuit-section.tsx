@@ -32,12 +32,7 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
   const status = competitionStatus(view.content)
   return (
     <Link className="tn-season" to={`/competitions/${view.id}`} data-part={part || undefined}>
-      <CompetitionLogo
-        name={tournament.name}
-        url={tournament.logoUrl}
-        darkUrl={tournament.logoDarkUrl}
-        circuit={view.content.circuit}
-      />
+      <CompetitionLogo content={view.content} />
       <span className="tn-season-name">
         <strong>
           <Tip label={tournament.name} cut>

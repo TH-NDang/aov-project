@@ -65,13 +65,7 @@ export function CompetitionHead({
       >
         <header className="tn-head-main">
           <span data-place-mark="">
-            <CompetitionLogo
-              name={tournament.name}
-              url={tournament.logoUrl}
-              darkUrl={tournament.logoDarkUrl}
-              circuit={view.content.circuit}
-              size="head"
-            />
+            <CompetitionLogo content={view.content} size="head" />
           </span>
           <div className="tn-head-title">
             {circuit && (

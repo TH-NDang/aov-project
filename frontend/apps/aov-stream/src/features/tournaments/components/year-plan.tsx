@@ -2,8 +2,10 @@ import { useMemo } from "react"
 import type { CompetitionView } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { roadmapOf } from "../../../lib/roadmaps"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { openingYear, yearPlans } from "../../../lib/year-plan"
+import { RoadmapSource } from "./roadmap-source"
 import { YearBar } from "./year-bar"
 import { YearMonths } from "./year-months"
 import { YearTracks } from "./year-tracks"
@@ -11,7 +13,8 @@ import "./year-plan.css"
 
 /**
  * The calendar of a year while something of it is still to come: a computer lays the events along the twelve months, a
- * line per region, a phone lists them month by month.
+ * line per region, a phone lists them month by month. Where the events were entered from an organizer's roadmap, its
+ * picture and article stand under them.
  */
 export function YearPlan({ items }: { items: CompetitionView[] }) {
   const { text } = useStreamLocale()
@@ -20,6 +23,7 @@ export function YearPlan({ items }: { items: CompetitionView[] }) {
   const [chosen, choose] = useEntryState<number | null>("year-plan", null)
   const plan = plans.find(({ year }) => year === (chosen ?? openingYear(plans))) ?? plans[0]
   if (!plan) return null
+  const roadmap = items.map(roadmapOf).find((from) => from?.year === plan.year)
   return (
     <section className="tn-directory-part" aria-labelledby="year-plan">
       <div className="tn-heading" data-flush="">
@@ -41,6 +45,11 @@ export function YearPlan({ items }: { items: CompetitionView[] }) {
         )}
       </div>
       {compact ? <YearMonths plan={plan} /> : <YearTracks plan={plan} />}
+      {roadmap && (
+        <div className="tn-year-source">
+          <RoadmapSource roadmap={roadmap} />
+        </div>
+      )}
     </section>
   )
 }

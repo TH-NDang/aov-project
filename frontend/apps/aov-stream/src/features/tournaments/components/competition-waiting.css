@@ -1,4 +1,4 @@
-/* An event whose matches are not known yet: when it is due at the left, who defends the title at the right. */
+/* An event whose matches are not known yet: when it is due at the left, what that is taken from at the right. */
 .tn-waiting {
   display: flex;
   align-items: center;
@@ -12,8 +12,7 @@
   min-width: 0;
   flex: 1;
 }
-.tn-waiting-when > small,
-.tn-waiting-holder small {
+.tn-waiting-when > small {
   color: var(--hub-muted);
   font-size: 13px;
   line-height: 18px;
@@ -64,33 +63,10 @@
   border-start-end-radius: var(--aov-radius-pill);
   border-end-end-radius: var(--aov-radius-pill);
 }
-.tn-waiting-holder {
-  --crest: 84px;
-  --crest-ground: var(--hub-raised);
-  display: flex;
-  min-width: 0;
-  max-width: 400px;
-  align-items: center;
-  gap: 18px;
-}
-.tn-waiting-holder > div {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-}
-.tn-waiting-holder strong {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 26px;
-}
-.tn-waiting-holder > div > a {
-  color: var(--hub-text-soft);
-  font-size: 13px;
-  line-height: 18px;
-}
-.tn-waiting-holder a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.tn-waiting-source {
+  --roadmap-picture: 100%;
+  width: 320px;
+  flex: none;
 }
 
 @media (max-width: 899.98px) {
@@ -107,12 +83,7 @@
     font-size: 12px;
     line-height: 30px;
   }
-  .tn-waiting-holder {
-    --crest: 56px;
-    gap: 14px;
-  }
-  .tn-waiting-holder strong {
-    font-size: 17px;
-    line-height: 22px;
+  .tn-waiting-source {
+    width: auto;
   }
 }
