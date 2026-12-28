@@ -55,7 +55,7 @@ const SECTION_MARKS: Record<CardSectionKey, GameIconName> = {
   videos: "clapperboard",
   officialLinks: "wax-seal",
   ranked: "podium-winner",
-  matchups: "crossed-swords",
+  matchups: "shield-breaker",
   battlePass: "book-cover",
   settings: "cog",
 }
