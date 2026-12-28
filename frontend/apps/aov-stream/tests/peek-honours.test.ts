@@ -61,6 +61,13 @@ test("an award's title names the Finals MVP in either language, with or without 
     assert.equal(namesFinalsMvp(title), false, title)
 })
 
+test("an award for the best player of the grand final is the Finals MVP, one of a round or a season is not", () => {
+  for (const title of ["MVP of the Grand Final", "Mykolor MVP of the Grand Final", "MVP of Pro League"])
+    assert.equal(namesFinalsMvp(title), true, title)
+  for (const title of ["(RPL) MVP of Quarter Finals", "(AOG) MVP of Semi Finals", "MVP of The Group Stage", "MVP King"])
+    assert.equal(namesFinalsMvp(title), false, title)
+})
+
 test("the best player of the final is the Finals MVP, once the final names one", () => {
   assert.equal(finalsMvp(cup({ best: { "m-final": "d1", "m-s1": "a2" } })), "d1")
   assert.equal(finalsMvp(cup({ best: { "m-s1": "a2" } })), null)
