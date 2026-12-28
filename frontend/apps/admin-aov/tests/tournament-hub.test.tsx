@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { test } from "node:test"
+import { test, type TestContext } from "node:test"
 import type { CommunityProfile } from "@aov/community-contracts"
 import { answerMediaQueries, button, choose, click, type, waitFor } from "./fixtures/dom"
 import { game, match } from "./fixtures/match-records"
@@ -172,17 +172,37 @@ function winter() {
 }
 const coming = () => document.querySelector<HTMLElement>('[aria-label="Giải sắp tới"]')!
 
-test("what is still to come stands by month under its circuit's name, its parts beside it", async () => {
+/** The page read on another day, so that what is still to come does not change as the real days pass. */
+const on = (t: TestContext, day: string) => t.mock.timers.enable({ apis: ["Date"], now: new Date(`${day}T05:00:00Z`) })
+
+test("what is still to come stands by month under its circuit's name, its parts beside it", async (t) => {
+  on(t, "2098-12-28")
   winter()
   await hub.open()
-  assert.match(text(coming().querySelector("h2")), /^Tháng 8\/2099còn \d+ tháng$/)
+  assert.equal(text(coming().querySelector("h2")), "Tháng 8/2099còn 7 tháng")
   assert.deepEqual([...coming().querySelectorAll(".cmg-name")].map(text), ["Premier League", "Premier League Women"])
   assert.deepEqual(hrefs(coming()), ["/tournaments/winter", "/tournaments/women"])
   assert.equal(hub.strips().length, 0, "it takes no line of its own")
   assert.equal(text(hub.season("Premier League Mùa Đông 2099")), "ĐôngT8", "the table tells when it begins too")
 })
 
-test("on a phone a tap on what is still to come tells about it and leads to its teams and format", async () => {
+test("the tournaments of another game stand in their months with its tag, and tell about themselves without a page", async (t) => {
+  on(t, "2027-02-01")
+  winter()
+  await hub.open()
+  assert.deepEqual(
+    [...coming().querySelectorAll("section")].slice(0, 2).map((month) => text(month)),
+    ["Tháng 7còn 5 thángKWCHoK", "Tháng 12KICHoK"],
+    "what is over is gone",
+  )
+  await click(coming().querySelector("button"), "the world cup")
+  const card = await waitFor(() => document.querySelector(".smx-glance"), "The card opens")
+  assert.match(text(card), /^KWC 2027.*Giải của Honor of Kings.*Dự kiến tháng 7\/2027.*Chưa có trang$/)
+  assert.deepEqual(hrefs(card), [])
+})
+
+test("on a phone a tap on what is still to come tells about it and leads to its teams and format", async (t) => {
+  on(t, "2098-12-28")
   winter()
   answerMediaQueries(hub.window, (query) => query.includes("max-width"))
   await hub.open()

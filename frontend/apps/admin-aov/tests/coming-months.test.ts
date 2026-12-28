@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { OTHER_GAME_EVENTS } from "@aov/community-contracts/other-games"
 import { comingMonths, shortStart } from "../src/features/tournaments/model/coming-months"
 import { matrixGroups, matrixRows, seasonsOf } from "../src/features/tournaments/model/season-matrix"
 import { tournamentRow } from "./fixtures/tournament-list-data"
@@ -18,6 +19,24 @@ test("what is still to come stands by the month it begins in, the higher tier fi
       ["2027-02", ["vn", "tw"]],
       ["2027-09", ["world", "women"]],
       [null, ["undated"]],
+    ],
+  )
+})
+
+test("a tournament of another game stands in its month after every one of the site's own", () => {
+  const months = comingMonths(
+    [
+      tournamentRow("cup", "Cup", { expectedFrom: "2027-07", tier: "C" }),
+      tournamentRow("league", "League", { expectedFrom: "2027-07", tier: "A", region: "VN" }),
+    ],
+    OTHER_GAME_EVENTS,
+  )
+  assert.deepEqual(
+    months.map(({ month, entries }) => [month, entries.map((entry) => entry.id)]),
+    [
+      ["2027-01", ["kws-4"]],
+      ["2027-07", ["league", "cup", "kwc-2027"]],
+      ["2027-12", ["kic-2027"]],
     ],
   )
 })
