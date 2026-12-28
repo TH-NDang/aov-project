@@ -223,6 +223,7 @@ Tên chế độ lấy từ dữ liệu nên giữ nguyên; bảng này chỉ d�
 | Mùa giải | Season |
 | Giải nam, giải nữ, giải mở rộng | Men's event, Women's event, Open event |
 | Đội tuyển nam, đội tuyển nữ | Men's team, Women's team |
+| Giải của Honor of Kings (giải của trò chơi khác) | A tournament of Honor of Kings; chỗ hẹp: HoK |
 | Vòng loại | Qualifier |
 | Vòng bảng | Group stage |
 | Vòng tròn | Round robin |

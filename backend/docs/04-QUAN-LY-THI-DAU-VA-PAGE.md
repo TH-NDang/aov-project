@@ -2139,6 +2139,16 @@ Hạng của một giải đã công bố là kết quả của điểm, chấm 
   gian; giải chính đã ghi thì nêu thêm các phần dành cho nhóm khác, như AIC "Mở rộng" và "Nữ". Đầu trang giải và trang đội viết đủ
   "Giải nữ", "Đội tuyển nữ". Thẻ giải, thẻ đội, danh sách mùa và ô tìm kiếm viết gọn "Nam", "Nữ".
 
+## Giải của trò chơi khác (28/12/2026, ADR-098)
+
+- **`game`** của giải: `HONOR_OF_KINGS` cho giải của Honor of Kings có đội Liên Quân dự (KWS, KWC, KIC). Bỏ trống là giải của
+  Liên Quân, kể cả khi giải mời đội của trò chơi khác như AIC 2027.
+- **Admin**: ô "Giải của trò chơi" ở form tạo giải và phần Thông tin của tab Thiết lập. Tạo mùa mới từ mùa trước thì lấy theo mùa
+  trước.
+- **Stream** (`game-mark.tsx`, tên và biểu tượng ở `src/lib/other-games.ts`): biểu tượng kèm "Honor of Kings" ở dòng dưới tên giải
+  trên lịch năm, thẻ giải và danh sách mùa; lịch năm trên máy tính và gợi ý của ô tìm kiếm viết "HoK". Đầu trang giải có dòng
+  "Giải của Honor of Kings". Tìm "honor of kings" hoặc "hok" ra các giải này.
+
 ## Khu vực đội và suất dự giải quốc tế (06/12/2026, ADR-051)
 
 Giải quốc tế (AIC, APL, AWC) lấy đội theo thứ hạng của các mùa giải nội địa trước đó. Chủ dự án chọn (06/12/2026) ghi cả
