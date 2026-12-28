@@ -55,8 +55,16 @@ export type LiveVideo = {
 }
 /** What the site's channels broadcast now, soon and lately; `checkedAt` is null until the service has asked YouTube. */
 export type LiveNow = { live: LiveVideo[]; upcoming: LiveVideo[]; ended: FeedVideo[]; checkedAt: string | null }
-/** An official channel that still publishes; the counts are null until the service has read it from YouTube. */
-export type OfficialChannel = { channel: FeedVideoChannel; subscribers: number | null; latestAt: string | null }
+/**
+ * An official channel that still publishes, with its newest long video; the counts and the video are null until the
+ * service has read them from YouTube.
+ */
+export type OfficialChannel = {
+  channel: FeedVideoChannel
+  subscribers: number | null
+  latestAt: string | null
+  newest: FeedVideo | null
+}
 /** What the reader's history holds (ADR-093): a post they read or a video they watched, never both. */
 export type SeenItem = { seenAt: string; post: FeedPost | null; video: FeedVideo | null }
 /**

@@ -27,7 +27,8 @@ import { ProfileOwnPosts } from "./profile-own-posts"
 import { TeamSquad } from "./team-squad"
 
 /** The tabs of a page, in the order they stand. */
-export type ProfileTab = "home" | "posts" | "history" | "competitions" | "teams" | "achievements"
+export type ProfileTab =
+  "home" | "videos" | "shorts" | "replays" | "posts" | "history" | "competitions" | "teams" | "achievements"
 
 /** Team cards an organization's overview shows, two to a row on a wide layout; more get a tab of their own. */
 export const teamPreview = (layout: PageLayout) => (layout === "compact" ? 4 : 6)
@@ -48,7 +49,7 @@ export type ProfileRecords = {
 /**
  * What a reader comes to the page for, in the order they ask it: a broadcast that is on, the matches around now, a
  * player's numbers and who they play with, the posts about the page, the squad or the teams of a career, then what was
- * won. A creator's page leads with what they make. The posts the page writes itself also have a tab of their own.
+ * won. A channel's page leads with what it makes. The posts the page writes itself also have a tab of their own.
  */
 export function ProfileOverview({
   profile,
@@ -58,6 +59,7 @@ export function ProfileOverview({
   crest,
   ownedTeams,
   channel,
+  leads,
   posts,
   role,
   avatarUrl,
@@ -74,6 +76,8 @@ export function ProfileOverview({
   ownedTeams: OrganizationTeamsQuery
   /** The newest videos of the page's YouTube channel, when it has one. */
   channel: ReactNode
+  /** Whether what the page makes comes first; on any other page it follows the competitions and records. */
+  leads: boolean
   /** How many posts the page's own people published; none until they speak on it. */
   posts: number
   role: PageRole | ""
@@ -87,8 +91,6 @@ export function ProfileOverview({
   const { views, achievements, played, career, stints } = records
   const content = profile.content!
   const about = pageReferenceKey(profile)
-  // What the page makes comes first on a creator's page; on any other page it follows the competitions and records.
-  const creator = !!content.personRoles?.includes("CREATOR")
   const made = (
     <>
       {channel}
@@ -111,7 +113,7 @@ export function ProfileOverview({
   return (
     <>
       {profile.live && <LiveBlock live={profile.live} name={content.name} />}
-      {creator && made}
+      {leads && made}
       <ProfileMatches profile={profile} views={views} pending={competitionsPending} more={() => open("competitions")} />
       {profile.kind === "PLAYER" && profile.entityId && (
         <PlayerBrief playerId={profile.entityId} more={() => open("competitions")} />
@@ -134,7 +136,7 @@ export function ProfileOverview({
         />
       )}
       {former && squad}
-      {!creator && made}
+      {!leads && made}
       {profile.kind === "TEAM" && profile.entityId && <FormerLogos teamId={profile.entityId} name={content.name} />}
     </>
   )

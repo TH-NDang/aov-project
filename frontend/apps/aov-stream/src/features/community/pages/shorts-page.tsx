@@ -11,10 +11,16 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShell } from "../../../components/stream-shell"
 import { useWholeScreen } from "../../../components/use-whole-screen"
 import { watch } from "../../../components/watch-session"
+import { channelLinkOf } from "../../../lib/channel-links"
+import { channelVideosQuery } from "../../../lib/channel-videos"
+import { pageByAddressQuery } from "../../../lib/community-queries"
 import { feedVideoQuery, feedVideosQuery } from "../../../lib/feed-queries"
 import { hasPageBefore } from "../../../lib/page-history"
 import { noteWatched } from "../../../lib/watched-account"
 import { postsAboutPath } from "../../../lib/posts-about"
+import { profilePath } from "../../../lib/seo/page-meta"
+import { shortsSearch } from "../../../lib/video-paths"
+import { channelSourceOf } from "../components/use-channel-page"
 import { VideoBy } from "../components/video-by"
 import { VideoSubjects } from "../components/video-entry"
 import { VideoGone } from "../components/video-gone"
@@ -29,7 +35,7 @@ const WATCHED = 5000
 
 /**
  * Shorts a screen each, from the one the address names on: swipe, scroll or press ↑ and ↓. They are the feed's newest,
- * or those about one subject with `?about=`. A phone gives them the whole screen. The address follows the Short in
+ * those about one subject with `?about=`, or those of the channel whose page code is in `?channel=`. A phone gives them the whole screen. The address follows the Short in
  * view without adding to the history, so Back leaves them all.
  */
 export function ShortsPage() {
@@ -43,14 +49,17 @@ export function ShortsPage() {
   // The reel starts at the Short that was opened; the ones it comes to are in the list already.
   const [first] = useState(id)
   const opened = useQuery(feedVideoQuery(first))
-  const list = useInfiniteQuery(feedVideosQuery("SHORT", { about }))
+  const of = (!about && params.get("channel")) || undefined
+  const feed = useInfiniteQuery({ ...feedVideosQuery("SHORT", { about }), enabled: !of })
+  const own = useChannelShorts(of)
+  const list = of ? own : { ...feed, parts: feed.data?.pages.map((page) => page.items) }
   useWholeScreen(compact)
   // The sound of the page is the Short's.
   useEffect(() => {
     watch.pause()
     music.yieldTo()
   }, [])
-  const search = about ? `?${new URLSearchParams({ about })}` : ""
+  const search = shortsSearch({ about, channel: of })
   const select = useCallback(
     (next: string) => void navigate(`/shorts/${encodeURIComponent(next)}${search}`, { replace: true }),
     [navigate, search],
@@ -59,11 +68,12 @@ export function ShortsPage() {
   const more = useCallback(() => {
     if (!isFetchingNextPage) void fetchNextPage()
   }, [fetchNextPage, isFetchingNextPage])
-  const leave = () => (hasPageBefore() ? navigate(-1) : navigate(about ? postsAboutPath(about) : "/"))
+  const leave = () =>
+    hasPageBefore() ? navigate(-1) : navigate(about ? postsAboutPath(about) : of ? profilePath(of) : "/")
 
   // A list that cannot be read still leaves the Short that was opened.
   const ready = opened.data && !list.isPending
-  const shorts = ready ? shortsFrom(opened.data, list.data?.pages.map((page) => page.items) ?? []) : []
+  const shorts = ready ? shortsFrom(opened.data, list.parts ?? []) : []
   const current = shorts.find((short) => short.id === id)
   useEffect(() => {
     if (!current) return
@@ -108,6 +118,15 @@ export function ShortsPage() {
       )}
     </StreamShell>
   )
+}
+
+/** The Shorts of the channel whose page has this code; one without a channel has none, and leaves the Short opened. */
+function useChannelShorts(code: string | undefined) {
+  const page = useQuery({ ...pageByAddressQuery(code ?? ""), enabled: !!code })
+  const link = channelLinkOf(page.data)
+  const source = page.data && link ? channelSourceOf(page.data, link, undefined) : null
+  const shorts = useInfiniteQuery(channelVideosQuery(source, "SHORT"))
+  return { ...shorts, isPending: page.isPending || (!!source && shorts.isPending), parts: shorts.data }
 }
 
 function Words({ short, besides }: { short: FeedVideo; besides?: string }) {

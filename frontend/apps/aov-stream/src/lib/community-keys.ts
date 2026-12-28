@@ -19,7 +19,7 @@ export const communityKeys = {
   channels: ["page-channels"] as const,
   youtubeChannel: (pageId: string, url: string) => ["youtube-channel", pageId, url] as const,
   youtubeChannels: (pageIds: readonly string[]) => ["youtube-channels", ...pageIds] as const,
-  youtubeVideos: (pageId: string, url: string) => ["youtube-videos", pageId, url] as const,
+  youtubeVideos: (pageId: string, url: string, form = "ALL") => ["youtube-videos", pageId, url, form] as const,
   pageSearch: (kind: string, query: string) => ["page-search", kind, query] as const,
   pageSearchList: (kind: string, query: string) => ["page-search-list", kind, query] as const,
   postSearchAll: ["post-search"] as const,
