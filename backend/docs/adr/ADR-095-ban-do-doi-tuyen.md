@@ -35,6 +35,7 @@ hay tọa độ của đội.
    nước mình để còn nhìn ra logo, và phần tối thiểu của mọi đội cộng lại không quá 25%, nên thêm nhiều đội chưa có thành tích
    không làm đội mạnh mất đất. Năm nay chia cho các đội đang thi đấu (`GET /competitions/scene`); một
    năm đã qua chia cho các đội có hạng trong 12 tháng trước đó. Đội tuyển quốc gia không có đất.
+
 3. **Diện tích đúng với tỉ lệ.** Mỗi nước được chia bằng biểu đồ lũy thừa có ràng buộc diện tích trên lưới khoảng 14.000 ô
    (`model/territories.ts`): lần lượt mỗi đội nhận đúng số ô của mình giữa các đội bên cạnh, rồi dời về giữa đất của mình.
    Cách này không để đội nào mất hết đất; đã thử tới 100 đội một nước. Với dữ liệu hiện nay sai lệch dưới 0,5% diện tích
@@ -56,7 +57,8 @@ hay tọa độ của đội.
    Phantom có 11 lần vô địch nhưng 8 lần đã quá ba năm, nên đứng sau FPT Polytechnic mới vô địch một lần. Chủ dự án thấy
    điều này dễ gây khó hiểu (28/12/2026). Vì vậy hạng gọi là "Hạng phong độ"; danh sách mang tên "Thành tích ba năm gần
    đây", mỗi giải ghi phần đất nó góp, cộng lại đúng bằng phần của đội; dòng cuối nói số lần vô địch cũ không còn tính.
-   Nút "i" cạnh hai con số nói ngắn cách tính. Tên giải trong thẻ viết tắt ở mọi cỡ màn hình.
+   Nút "i" cạnh hai con số nói ngắn cách tính. Trên bản đồ, trong thẻ và ở các danh sách của trang, tên giải và
+   tên đội viết tắt ở mọi cỡ màn hình; tên đầy đủ có khi rê chuột và ở trang của đội.
 9. **`GET /competitions/cards` giữ hạng 1 tới 4 của giải cũ**, không chỉ hai hạng đầu, và giữ nhánh đấu cuối khi bảng chung
    cuộc mới có một dòng (`CompetitionCard`). Với dữ liệu ngày 27/12/2026 có 412 kết quả được tính, bằng đúng số tính từ bản
    đầy đủ; quy tắc cũ chỉ để lại 294. Câu trả lời tăng từ 116 lên 138 KB khi nén.
