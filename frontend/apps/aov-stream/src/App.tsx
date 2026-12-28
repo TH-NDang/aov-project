@@ -11,8 +11,11 @@ import { MUSIC_SHOWN } from "./lib/music-switch"
 import { useTrail } from "./lib/use-way-up"
 import { useWatchedAccount } from "./lib/watched-account"
 import {
+  CHANNELS_NAME,
+  EXPLORE_NAME,
   exploreTarget,
   oldCreatorsTarget,
+  oldPagesTarget,
   oldPeopleTarget,
   TEAMS_NAME,
   TEAMS_PATH,
@@ -108,7 +111,8 @@ const SHAPES: readonly (readonly [string, PageShape, (readonly [string, string])
   ["/people/:id", "profile", ["Nhân sự", "Staff"], TEAMS_PATH],
   ["/pages/:code", "profile", ["Trang", "Page"]],
   ["/pages", "page", ["Trang", "Pages"]],
-  ["/videos/:id", "page", ["Bảng tin", "Feed"]],
+  ["/videos/:id", "page", EXPLORE_NAME],
+  ["/channels", "page", CHANNELS_NAME],
   ["/live", "page", ["Đang trực tiếp", "Live now"]],
   ["/official", "page", ["Kênh chính thức", "Official channels"]],
 ]
@@ -160,7 +164,7 @@ function PageRoutes({ location }: { location: Location }) {
       <Route path="/games" element={<GamesRedirect />} />
       <Route path="/explore" element={<OldAddressRedirect target={exploreTarget} />} />
       <Route path="/creators" element={<OldAddressRedirect target={oldCreatorsTarget} />} />
-      <Route path="/pages" element={<OldAddressRedirect target={exploreTarget} />} />
+      <Route path="/pages" element={<OldAddressRedirect target={oldPagesTarget} />} />
       <Route path="/players" element={<OldAddressRedirect target={oldPeopleTarget} />} />
       <Route path="/people" element={<OldAddressRedirect target={oldPeopleTarget} />} />
       <Route path="/auth/callback" element={<CommunityLoginCallback />} />

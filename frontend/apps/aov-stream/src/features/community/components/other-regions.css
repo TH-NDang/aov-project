@@ -1,0 +1,83 @@
+/* The official channels of the other regions: lines in the column beside the feed, tiles that slide on a phone. */
+.or-channels {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 4px;
+  list-style: none;
+}
+.or-channel {
+  display: flex;
+  min-width: 0;
+  min-height: 52px;
+  align-items: center;
+  gap: 12px;
+  margin-inline: -8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  color: var(--hub-text);
+}
+.or-channel:hover {
+  background: var(--hub-hover);
+}
+.or-ghost {
+  height: 52px;
+}
+.or-avatar {
+  --stream-image-size: 40px;
+  --stream-image-radius: 50%;
+}
+.or-words {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.or-words > strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.or-words > small {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.or-words > small > span:last-child {
+  overflow: hidden;
+  margin-left: 6px;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1099.98px) {
+  .or-channels {
+    grid-auto-columns: max-content;
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 8px;
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .or-channel {
+    height: 100%;
+    margin-inline: 0;
+    padding: 10px 14px 10px 10px;
+    background: var(--hub-surface);
+  }
+  .or-channels > li {
+    max-width: 288px;
+  }
+  .or-ghost {
+    width: 232px;
+    height: 60px;
+  }
+}

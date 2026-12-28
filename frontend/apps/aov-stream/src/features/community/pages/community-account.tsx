@@ -201,7 +201,7 @@ function FollowedPages() {
         </h2>
       </div>
       <p className="cp-section-lead">
-        {text("Bài mới của các trang này có ở Bảng tin.", "New posts from these pages show in your feed.")}
+        {text("Bài mới của các trang này có ở Khám phá.", "New posts from these pages show in Explore.")}
       </p>
       {follows.isPending && (
         <div

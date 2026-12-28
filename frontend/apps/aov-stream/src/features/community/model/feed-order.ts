@@ -2,21 +2,25 @@ import type { ActivePage, FeedPost, FeedVideo } from "@aov/community-contracts"
 
 /** Posts between two videos of the official channels, so what people write leads. */
 const POSTS_BETWEEN = 4
-/** Creators whose newest video the feed names, one each. */
-const CREATORS = 5
+/** Creators whose newest video the feed shows, one each. */
+const CREATORS = 12
 const DAY = 86_400_000
 
 export type FeedEntry = { kind: "post"; item: FeedPost } | { kind: "video"; video: FeedVideo }
-/** What stands in the list only where there is no column beside it: a row with a name of its own. */
-export type FeedRow = "topics" | "shorts" | "creators"
+/** A row of the list with a name of its own. */
+export type FeedRow = "topics" | "shorts" | "creators" | "regions"
 export type FeedPart = FeedEntry | { kind: "row"; row: FeedRow }
 
 /** How many entries stand over each row. The places never change, so neither many posts nor none move a row. */
 export const FEED_ROWS: readonly (readonly [over: number, row: FeedRow])[] = [
   [1, "topics"],
-  [3, "shorts"],
-  [7, "creators"],
+  [2, "creators"],
+  [4, "shorts"],
+  [7, "regions"],
 ]
+
+/** The rows that stand beside the list instead where there is a column for them. */
+export const BESIDE: ReadonlySet<FeedRow> = new Set(["topics", "shorts", "regions"])
 
 /** The first item of each key, in the order they came. */
 function distinct<T>(items: readonly T[], keyOf: (item: T) => string) {

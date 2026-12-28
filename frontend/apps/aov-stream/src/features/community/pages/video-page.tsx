@@ -11,6 +11,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShell } from "../../../components/stream-shell"
 import { watch } from "../../../components/watch-session"
 import { feedVideoQuery, feedVideosQuery, videosAfterQuery } from "../../../lib/feed-queries"
+import { EXPLORE_NAME } from "../../../lib/people-lists"
 import { postsAboutPath } from "../../../lib/posts-about"
 import { useSubjectReferences } from "../../../lib/use-references"
 import { videoPath } from "../../../lib/video-paths"
@@ -76,7 +77,7 @@ export function VideoPage() {
     </section>
   )
   return (
-    <StreamShell bar={compact && <PageBar title={text("Bảng tin", "Feed")} />}>
+    <StreamShell bar={compact && <PageBar title={text(...EXPLORE_NAME)} />}>
       <div className="vp">
         {video.isLoadingError ? (
           <VideoGone id={id} error={video.error} onRetry={() => void video.refetch()} />

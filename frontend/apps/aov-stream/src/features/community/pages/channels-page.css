@@ -26,6 +26,15 @@
 .nc-ghost {
   aspect-ratio: 4 / 3;
 }
+@media (max-width: 599.98px) {
+  .nc-cards {
+    gap: 16px;
+  }
+  .nc-ghost {
+    height: 77px;
+    aspect-ratio: auto;
+  }
+}
 .nc-quiet {
   display: grid;
   gap: 8px;

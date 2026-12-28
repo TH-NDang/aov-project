@@ -83,7 +83,7 @@ function NothingYet({ words, browse = false }: { words: string; browse?: boolean
       <p>{words}</p>
       {browse && (
         <Link className="cp-button" to="/">
-          {text("Xem bảng tin", "See the feed")}
+          {text("Mở Khám phá", "Open Explore")}
         </Link>
       )}
     </div>

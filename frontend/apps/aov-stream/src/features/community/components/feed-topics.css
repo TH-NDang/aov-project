@@ -31,6 +31,9 @@
 .ft-topics[data-row] .ft-topic {
   height: 44px;
 }
+.ft-ghost {
+  width: 104px;
+}
 .ft-topic > strong {
   font-weight: 600;
 }

@@ -6,7 +6,7 @@ import { StreamHead } from "../../../components/stream-head"
 import { homeMeta } from "../../../lib/seo/page-meta"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShell } from "../../../components/stream-shell"
-import { exploreTarget, CHANNELS_PATH } from "../../../lib/people-lists"
+import { CHANNELS_PATH, EXPLORE_NAME, exploreTarget } from "../../../lib/people-lists"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { AboutHead } from "../components/about-head"
 import { ActivePages } from "../components/active-pages"
@@ -20,17 +20,18 @@ import { RegionClocks } from "../components/region-clocks"
 import "../components/community.css"
 import "./community-home.css"
 
-/** Where the tabs the feed once had lead now: most of what they held is in the one feed. */
+/** Where the tabs the feed once had lead now: most of what they held is on this one page. */
 const OLD_TABS: Record<string, string> = {
   pages: CHANNELS_PATH,
   results: "/competitions?tab=schedule&scope=results",
 }
 
 /**
- * The feed, without tabs: the channels that posted lately as round pictures, what is broadcast now and the newest of
- * the official channels as rows that slide, under them what people and the official pages publish, and beside that a
- * column for the time in the main regions, Shorts and creators. With `?about=` (`kind:id`) it holds one subject, with
- * the way back to all of it.
+ * Explore, the first page: the channels that posted lately as round pictures, what is broadcast now and the newest of
+ * the official channels of the reader's region as rows that slide, under them what people and the official pages
+ * publish with the creators' newest among it, and beside that a column for the time in the main regions, Shorts, what
+ * is talked about and the official channels of the other regions. Every part holds its place while it is read, so
+ * nothing moves under the reader. With `?about=` (`kind:id`) it holds one subject, with the way back to all of it.
  */
 export function CommunityHome() {
   const { text } = useStreamLocale()
@@ -48,8 +49,8 @@ export function CommunityHome() {
   const about = subject ? `${subject.kind}:${subject.id}` : undefined
   return (
     <StreamShell
-      lead={!about && <h1 className="sr-only">{text("Bảng tin cộng đồng", "Community feed")}</h1>}
-      bar={about && compact && <PageBar title={text("Bảng tin", "Feed")} />}
+      lead={!about && <h1 className="sr-only">{text(...EXPLORE_NAME)}</h1>}
+      bar={about && compact && <PageBar title={text(...EXPLORE_NAME)} />}
       asideWide
       aside={
         <>
@@ -76,9 +77,10 @@ export function CommunityHome() {
   )
 }
 
-/** The feed about everything. */
+/** The page about everything. */
 function WholeFeed() {
-  const signedIn = useCommunitySession().status === "authenticated"
+  const session = useCommunitySession().status
+  const compact = usePageLayout() === "compact"
   const live = useLiveRow()
   const above = live.reading ? undefined : new Set(live.ended.map(({ id }) => id))
   const official = useOfficialRow(above)
@@ -89,9 +91,10 @@ function WholeFeed() {
     <>
       <RegionClocks strip />
       <ActivePages />
-      <LiveRow live={live.live} ended={live.ended} />
+      <LiveRow {...live} />
       <OfficialRow region={official.region} videos={official.reading ? undefined : (official.videos ?? [])} />
-      {signedIn && <PostComposer />}
+      {session === "authenticated" && <PostComposer />}
+      {session === "loading" && !compact && <span className="hub-skeleton fh-composer" aria-hidden="true" />}
       <FeedList shown={shown} />
     </>
   )

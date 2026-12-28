@@ -1,4 +1,7 @@
-/* A channel as its newest video: the picture over its words, the channel's own picture beside them. */
+/*
+ * A channel as its newest video: the picture over its words, the channel's own picture beside them. On a phone the
+ * picture is small, at the start of a line.
+ */
 .cc {
   display: grid;
   min-width: 0;
@@ -61,18 +64,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* As in the feed, the picture of a single column runs across the screen. */
+/* In a single column each channel is a line, so that fifty of them are a few screens and not twenty. */
 @media (max-width: 599.98px) {
+  .cc {
+    grid-template-columns: 136px minmax(0, 1fr) auto;
+  }
   .cc-picture {
-    margin-inline: calc(-1 * var(--hub-gutter));
-    border-radius: 0;
+    grid-column: 1;
+  }
+  .cc-avatar {
+    display: none;
   }
 }
 @media (max-width: 899.98px) {
-  .cc-words h3 {
-    font-size: 15px;
-    line-height: 21px;
-  }
   /* The name is pressed with a finger. */
   .cc-name {
     padding-block: 4px;

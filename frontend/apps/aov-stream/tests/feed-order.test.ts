@@ -57,27 +57,28 @@ test("a post or a video that a newer one pushed onto the next page is shown once
 test("each row keeps its place under the same number of entries, whatever they are", () => {
   const places = (entries: ReturnType<typeof feedEntries>) => {
     const parts = names(withRows(entries))
-    return ["topics", "shorts", "creators"].map((row) => parts.indexOf(row))
+    return ["topics", "creators", "shorts", "regions"].map((row) => parts.indexOf(row))
   }
-  assert.deepEqual(places(feedEntries(posts(9), true, [videos])), [1, 4, 9])
-  assert.deepEqual(places(feedEntries([], true, [[..."abcdefgh"].map((id) => video(id))])), [1, 4, 9])
+  assert.deepEqual(places(feedEntries(posts(9), true, [videos])), [1, 3, 6, 10])
+  assert.deepEqual(places(feedEntries([], true, [[..."abcdefghi"].map((id) => video(id))])), [1, 3, 6, 10])
 })
 
 test("rows the feed is too short for end it, in their order", () => {
   assert.deepEqual(names(withRows(feedEntries(posts(2), true, []))), [
     ...["post 1", "topics", "post 2"],
-    ...["shorts", "creators"],
+    ...["creators", "shorts", "regions"],
   ])
-  assert.deepEqual(names(withRows([])), ["topics", "shorts", "creators"])
+  assert.deepEqual(names(withRows([])), ["topics", "creators", "shorts", "regions"])
   assert.deepEqual(names(withRows(feedEntries(posts(2), true, []), [[1, "shorts"]])), ["post 1", "shorts", "post 2"])
 })
 
-test("each creator is named once, by the video they put out last, five of them at most", () => {
-  const uploads = ["a", "b", "a", "c", "d", "e", "f"].map((channel, at) => video(`${channel}${at}`, channel))
+test("each creator is shown once, by the video they put out last, twelve of them at most", () => {
+  const uploads = ["a", "b", "a", "c"].map((channel, at) => video(`${channel}${at}`, channel))
   assert.deepEqual(
     creatorsNewest(uploads).map(({ id }) => id),
-    ["a0", "b1", "c3", "d4", "e5"],
+    ["a0", "b1", "c3"],
   )
+  assert.equal(creatorsNewest([..."abcdefghijklmno"].map((channel) => video(channel, channel))).length, 12)
 })
 
 test("a page is ringed for a day after it posted", () => {

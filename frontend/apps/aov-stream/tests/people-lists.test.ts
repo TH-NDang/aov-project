@@ -3,10 +3,10 @@ import { test } from "node:test"
 import type { CommunityProfile, PersonRole } from "@aov/community-contracts"
 import {
   exploreTarget,
-  inFeedPlace,
-  inPeoplePlace,
+  inExplorePlace,
   inTournamentPlace,
   oldCreatorsTarget,
+  oldPagesTarget,
   oldPeopleTarget,
   pageRoleOf,
   profileListPath,
@@ -30,11 +30,18 @@ test("the old lists of players and staff open the teams, keeping the region and 
   assert.deepEqual(old("name=%20nunu%20"), { to: "/teams", search: "nunu" })
 })
 
-test("an old Explore search opens the bar's search with its words, and anything else the channels", () => {
+test("an old Explore search opens the bar's search, another kind the channels, and the page alone today's", () => {
   assert.deepEqual(at("q=%20airi%20"), { to: "/", search: "airi" })
   assert.deepEqual(at("kind=ORGANIZATION&q=garena"), { to: "/", search: "garena" })
-  assert.deepEqual(at(""), { to: "/channels" })
+  assert.deepEqual(at(""), { to: "/" })
   assert.deepEqual(at("kind=CIRCUIT"), { to: "/channels" })
+})
+
+test("the old directory of every page opens the channels, or what it was narrowed to", () => {
+  const old = (query: string) => oldPagesTarget(new URLSearchParams(query))
+  assert.deepEqual(old(""), { to: "/channels" })
+  assert.deepEqual(old("kind=TEAM&region=VN"), { to: "/teams?region=VN" })
+  assert.deepEqual(old("q=garena"), { to: "/", search: "garena" })
 })
 
 test("the old lists of creators open the channels, keeping what they were narrowed to", () => {
@@ -65,8 +72,17 @@ test("a page sits under the list of its kind: who plays with the teams, creators
 
 test("every address belongs to one main place: the teams and their people to the tournaments", () => {
   const places = {
-    feed: ["/", "/posts/1", "/members/1", "/live", "/official", "/videos/1", "/shorts/1"],
-    channels: ["/channels", "/pages/garena"],
+    explore: [
+      "/",
+      "/posts/1",
+      "/members/1",
+      "/live",
+      "/official",
+      "/videos/1",
+      "/shorts/1",
+      "/channels",
+      "/pages/garena",
+    ],
     tournaments: [
       "/competitions",
       "/competitions/1",
@@ -81,8 +97,7 @@ test("every address belongs to one main place: the teams and their people to the
   }
   for (const [place, paths] of Object.entries(places))
     for (const path of paths) {
-      assert.equal(inFeedPlace(path), place === "feed", path)
-      assert.equal(inPeoplePlace(path), place === "channels", path)
+      assert.equal(inExplorePlace(path), place === "explore", path)
       assert.equal(inTournamentPlace(path), place === "tournaments", path)
     }
 })

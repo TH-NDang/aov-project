@@ -1,6 +1,7 @@
 import { Link } from "react-router"
 import type { YouTubeVideo } from "@aov/community-contracts"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { roughAgo } from "../../../components/community-ui"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
@@ -16,11 +17,13 @@ import "./creator-card.css"
 
 /**
  * A channel as its newest video: the picture and the title open the video where it is watched, the channel's picture
- * and name open its page. A reader who is signed in can follow it here.
+ * and name open its page. A reader who is signed in can follow it here. A phone leaves out the views, which have no
+ * room beside the small picture.
  */
 export function CreatorCard({ creator, video }: { creator: Creator; video: YouTubeVideo }) {
   const { text, languageTag } = useStreamLocale()
   const signedIn = useCommunitySession().status === "authenticated"
+  const compact = usePageLayout() === "compact"
   const { page, channel } = creator
   const name = creatorName(page)
   const to = videoPath({ id: video.id, form: video.shortForm ? "SHORT" : "VIDEO" })
@@ -49,12 +52,13 @@ export function CreatorCard({ creator, video }: { creator: Creator; video: YouTu
               icon: <StreamIcon name="clock" size={13} />,
               value: roughAgo(video.publishedAt, Date.now(), languageTag),
             },
-            video.viewCount != null && {
-              key: "views",
-              icon: <StreamIcon name="eye" size={13} />,
-              label: text("Lượt xem", "Views"),
-              value: count(video.viewCount),
-            },
+            !compact &&
+              video.viewCount != null && {
+                key: "views",
+                icon: <StreamIcon name="eye" size={13} />,
+                label: text("Lượt xem", "Views"),
+                value: count(video.viewCount),
+              },
             channel?.subscriberCount != null && {
               key: "subscribers",
               icon: <StreamIcon name="users" size={13} />,

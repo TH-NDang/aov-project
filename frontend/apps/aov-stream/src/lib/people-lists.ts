@@ -4,13 +4,16 @@ import type { CommunityProfile, PersonRole } from "@aov/community-contracts"
 export const TEAMS_PATH = "/teams"
 export const TEAMS_NAME = ["Đội tuyển", "Teams"] as const
 
-/** The channels to follow, all of the community's place: the official ones of each region, then the creators'. */
-export const CHANNELS_PATH = "/channels"
-export const CHANNELS_NAME = ["Kênh", "Channels"] as const
-export const PEOPLE_PLACE_NAME = ["Cộng đồng", "Community"] as const
+/**
+ * What there is to see and whom to follow: broadcasts, videos, posts and the channels behind them. It is the first page
+ * of the site.
+ */
+export const EXPLORE_NAME = ["Khám phá", "Explore"] as const
 
-/** Whether an address belongs to the channels; a page says once it is read when it is listed elsewhere. */
-export const inPeoplePlace = (path: string) => /^\/(channels|pages)(\/|$)/.test(path)
+/** Every channel to follow, a page of Explore: the official ones of each region, then the creators'. */
+export const CHANNELS_PATH = "/channels"
+export const CHANNELS_NAME = ["Tất cả kênh", "All channels"] as const
+
 /** Whether an address belongs to the tournaments: their matches and games, and the teams with their people. */
 export const inTournamentPlace = (path: string) =>
   /^\/(competitions|matches|games|teams|players|people)(\/|$)/.test(path)
@@ -28,9 +31,12 @@ export const pageRoleOf = (profile: { kind: string; content?: { personRoles?: Pe
 export const LIVE_PATH = "/live"
 export const OFFICIAL_PATH = "/official"
 
-/** Whether an address belongs to the feed: its posts and their members, and its videos. */
-export const inFeedPlace = (path: string) =>
-  path === "/" || /^\/(posts|members|videos|shorts|live|official)(\/|$)/.test(path)
+/**
+ * Whether an address belongs to Explore: its posts and their members, its videos, and the channels; a page says once it
+ * is read when it is listed elsewhere.
+ */
+export const inExplorePlace = (path: string) =>
+  path === "/" || /^\/(posts|members|videos|shorts|live|official|channels|pages)(\/|$)/.test(path)
 
 /**
  * Where a page's kind is listed: teams, players, competition staff and circuits under Tournaments, creators and
@@ -63,7 +69,8 @@ export const oldCreatorsTarget = (params: URLSearchParams): OldAddress => ({
 
 /**
  * Where an address of the old Explore page (or of the directory before it) leads now: a search opens the bar's
- * search with its words, a kind of team, player or staff the teams, creators theirs, and the rest the channels.
+ * search with its words, a kind of team, player or staff the teams, any other kind the channels, and the page itself
+ * the Explore of today.
  */
 export function exploreTarget(params: URLSearchParams): OldAddress {
   const kind = params.get("kind")
@@ -74,5 +81,9 @@ export function exploreTarget(params: URLSearchParams): OldAddress {
   }
   if (kind === "TEAM" || kind === "PLAYER" || kind === "PERSON") return oldPeopleTarget(params)
   if (q) return { to: "/", search: q }
-  return { to: CHANNELS_PATH }
+  return { to: kind ? CHANNELS_PATH : "/" }
 }
+
+/** The directory of every page is gone too: without a kind or a search it was the way to the channels. */
+export const oldPagesTarget = (params: URLSearchParams): OldAddress =>
+  params.get("kind") || params.get("q") ? exploreTarget(params) : { to: CHANNELS_PATH }

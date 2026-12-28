@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import { regionKey } from "../../../components/community-ui"
+import { PageBar } from "../../../components/page-bar"
 import { RegionHead } from "../../../components/region-head"
 import { StreamHead } from "../../../components/stream-head"
 import { channelsMeta } from "../../../lib/seo/page-meta"
@@ -22,15 +24,22 @@ import "./channels-page.css"
 /** How long the list waits for every channel before it is ordered with the ones that answered. */
 const WAIT_MS = 6000
 
-/** Every page of one scope with its channel, read whole: they are a few dozen. */
-function useScope(scope: PageScope) {
-  const pages = useInfiniteQuery({ ...pageListQuery(scope, "", 100), staleTime: 5 * 60_000 })
+/**
+ * Every page of one scope with its channel, read whole: they are a few dozen. The browser keeps both under the name
+ * `kept`, so the next visit shows them at once and reads them again behind that.
+ */
+function useScope(scope: PageScope, kept: string) {
+  const pages = useInfiniteQuery({
+    ...pageListQuery(scope, "", 100),
+    staleTime: 5 * 60_000,
+    meta: { storedAnswer: `stream-${kept}-pages@1` },
+  })
   const { hasNextPage, isFetching, isFetchNextPageError, fetchNextPage } = pages
   useEffect(() => {
     if (hasNextPage && !isFetching && !isFetchNextPageError) void fetchNextPage({ cancelRefetch: false })
   }, [hasNextPage, isFetching, isFetchNextPageError, fetchNextPage])
   const items = useMemo(() => pages.data?.pages.flatMap((page) => page.items) ?? [], [pages.data])
-  const { creators, answered } = useCreators(items)
+  const { creators, answered } = useCreators(items, `${kept}-channels`)
   return { pages, items, creators, answered, complete: !!pages.data && !hasNextPage }
 }
 
@@ -42,11 +51,12 @@ function useScope(scope: PageScope) {
 export function ChannelsPage() {
   const { text, locale, languageTag } = useStreamLocale()
   const now = useNow()
+  const compact = usePageLayout() === "compact"
   const [params, setParams] = useSearchParams()
   const region = params.get("region") || ""
   const name = params.get("name") || ""
-  const organizations = useScope(PAGE_SCOPES[0]!)
-  const people = useScope(PAGE_SCOPES[2]!)
+  const organizations = useScope(PAGE_SCOPES[0]!, "organizers")
+  const people = useScope(PAGE_SCOPES[2]!, "creators")
   const [waited, setWaited] = useState(false)
   useEffect(() => {
     const timer = window.setTimeout(() => setWaited(true), WAIT_MS)
@@ -78,6 +88,7 @@ export function ChannelsPage() {
 
   return (
     <StreamShell
+      bar={compact && <PageBar title={text(...CHANNELS_NAME)} />}
       search={{
         value: name,
         onChange: (value) => set("name", value),
