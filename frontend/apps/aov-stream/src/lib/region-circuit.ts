@@ -1,5 +1,6 @@
 import type { CompetitionView, ReferenceName } from "@aov/community-contracts"
 import { foldSearchText } from "@aov/ui/lib/search-text"
+import { yearOf } from "./circuit-rows.ts"
 import { competitionStatus, firstDay } from "./competition-model.ts"
 
 /**
@@ -30,4 +31,14 @@ export function circuitSeasons(seasons: readonly CompetitionView[], except?: str
     ...ahead.sort((a, b) => (a.start || "9").localeCompare(b.start || "9")).slice(0, 1),
     ...begun.sort((a, b) => b.start.localeCompare(a.start)),
   ]
+}
+
+/** The same seasons by the year they belong to, the newest year first and each year's seasons in the order they came. */
+export function seasonsByYear(seasons: ReturnType<typeof circuitSeasons>) {
+  const years = new Map<number, typeof seasons>()
+  for (const season of seasons) {
+    const year = yearOf(season.view)
+    years.set(year, [...(years.get(year) ?? []), season])
+  }
+  return [...years].map(([year, seasons]) => ({ year, seasons })).sort((a, b) => b.year - a.year)
 }

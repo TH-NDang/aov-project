@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionView, ReferenceName } from "@aov/community-contracts"
-import { circuitOfRegion, circuitSeasons } from "../src/lib/region-circuit.ts"
+import { circuitOfRegion, circuitSeasons, seasonsByYear } from "../src/lib/region-circuit.ts"
 
 const names: ReferenceName[] = [
   { id: "aog", kind: "CIRCUIT", name: "Đấu Trường Danh Vọng", shortName: "AOG", path: "/pages/dau-truong-danh-vong" },
@@ -42,4 +42,26 @@ test("a circuit lists its next season, then those that have begun, never a quali
   assert.deepEqual(listed("winter"), ["next", "spring"])
   assert.deepEqual(listed("next"), ["later", "winter", "spring"])
   assert.deepEqual(circuitSeasons([], undefined, NOW), [])
+})
+
+test("the seasons of a circuit stand by year, the newest first, in the year they are named for", () => {
+  const seasons = [
+    season("spring-26", "2026-02-28", "2026-05-10"),
+    season("winter-25", "2025-08-29", "2025-11-07"),
+    season("winter-26", "2026-08-29", "2026-11-07"),
+    season("next", "2027-02-27", "2027-05-09"),
+    season("late", "2025-01-04", "2025-01-20", { year: 2024 }),
+  ]
+  const years = seasonsByYear(circuitSeasons(seasons, undefined, NOW))
+
+  assert.deepEqual(
+    years.map(({ year, seasons }) => [year, ...seasons.map(({ view }) => view.id)]),
+    [
+      [2027, "next"],
+      [2026, "winter-26", "spring-26"],
+      [2025, "winter-25"],
+      [2024, "late"],
+    ],
+  )
+  assert.deepEqual(seasonsByYear([]), [])
 })
