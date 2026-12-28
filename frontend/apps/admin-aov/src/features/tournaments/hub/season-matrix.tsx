@@ -4,7 +4,7 @@ import { Link } from "react-router"
 import type { DocumentView, TournamentContent } from "@aov/community-contracts"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
+import { eventMarkOf } from "@aov/ui/lib/circuit-marks"
 import { countryReferenceFlag } from "@aov/ui/lib/country-references"
 import { CircuitMarkTile } from "@/components/circuit-mark-tile"
 import { ToolSheet } from "@/components/tool-sheet"
@@ -160,8 +160,8 @@ function EventBlock({
 }
 
 function Circuit({ row }: { row: MatrixRow }) {
-  const mark = circuitMarkOf(row.circuit?.code)
   const newest = row.entries[0]!.content
+  const mark = eventMarkOf(row.circuit?.code, newest.code)
   const flag = row.region ? countryReferenceFlag(row.region) : undefined
   return (
     <div className="smx-circuit">

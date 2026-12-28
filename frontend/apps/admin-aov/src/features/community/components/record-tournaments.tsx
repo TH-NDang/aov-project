@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { RankBadge } from "@aov/ui/components/rank-badge"
 import { SeasonTile } from "@/components/circuit-mark-tile"
-import { useCircuitMarks } from "@/features/competition/use-circuit-marks"
+import { tournamentMark, useCircuitMarks } from "@/features/competition/use-circuit-marks"
 import { Section } from "@/features/community/components/profile-form-primitives"
 import { LINE_STATUS_LABELS } from "@/features/competition/peek/peek-model"
 import { teamViewOf } from "@/features/competition/workspace/parts"
@@ -109,7 +109,7 @@ export function RecordTournaments({
                 className="flex items-center gap-3 px-3 py-2 hover:bg-muted/50"
               >
                 <SeasonTile
-                  mark={marks.get(tournamentId)}
+                  mark={tournamentMark(marks, tournamentId, tournament?.code)}
                   url={tournament?.logoUrl}
                   darkUrl={tournament?.logoDarkUrl}
                 />

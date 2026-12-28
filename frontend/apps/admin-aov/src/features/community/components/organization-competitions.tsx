@@ -7,7 +7,7 @@ import { Section } from "@/features/community/components/profile-form-primitives
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { SeasonTile } from "@/components/circuit-mark-tile"
-import { useCircuitMarks } from "@/features/competition/use-circuit-marks"
+import { tournamentMark, useCircuitMarks } from "@/features/competition/use-circuit-marks"
 import { eventDays } from "@/features/esports/model/labels"
 
 export function OrganizationCompetitions({
@@ -63,7 +63,7 @@ export function OrganizationCompetitions({
                 className="flex items-center gap-3 px-3 py-2 hover:bg-muted/50"
               >
                 <SeasonTile
-                  mark={marks.get(entry.id)}
+                  mark={tournamentMark(marks, entry.id, entry.tournament.code)}
                   url={entry.tournament.logoUrl}
                   darkUrl={entry.tournament.logoDarkUrl}
                 />
