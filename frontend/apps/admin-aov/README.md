@@ -145,7 +145,8 @@ dùng chung `ProfilesPage` trong `src/features/community/profiles/`: danh sách 
 
 - **Đầu trang là giải đang diễn ra** (`active-events.tsx`): "Ghi ván tiếp theo" mở thẳng ván đầu tiên còn thiếu. Dưới đó là
   giải có trạng thái sai lịch, đổi bằng một lần bấm và có Hoàn tác, rồi giải sắp tới, mỗi tháng một cột
-  (`coming-events.tsx`).
+  (`coming-events.tsx`). Giải của Honor of Kings trong lộ trình đứng cuối tháng của mình, lấy từ
+  `@aov/community-contracts/other-games` chung với lịch năm của Stream.
 - **Một bảng cho mọi mùa giải** (`season-matrix.tsx`): hàng là hệ thống giải xếp theo khu vực, cột là năm, ô là phần trăm đã
   ghi, hoặc lúc bắt đầu nếu giải chưa diễn ra. Trỏ vào một mùa thì hiện các phần còn thiếu, bấm thì mở giải; điện thoại chạm để xem rồi "Mở giải".
 - Trang đọc mọi giải chính một lần (`use-tournament-hub.ts`), nên ô tìm và ô "Đang xem" lọc ngay trên máy
