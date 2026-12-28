@@ -46,7 +46,6 @@
 .tn-month > ul {
   overflow: hidden;
   align-content: center;
-  padding-block: 4px;
   border-radius: var(--hub-radius);
   background: var(--hub-surface);
 }
@@ -59,7 +58,15 @@
   padding: 6px 12px;
   color: var(--hub-text);
 }
-a.tn-month-event:active {
+/* The first and last line reach the panel's edge, so a pressed one fills it. */
+.tn-month > ul > li:first-child > .tn-month-event {
+  padding-top: 10px;
+}
+.tn-month > ul > li:last-child > .tn-month-event {
+  padding-bottom: 10px;
+}
+/* The line under a finger, and the one whose tip is open. */
+.tn-month-event:is(a:active, [data-state$="open"]) {
   background: var(--hub-hover);
 }
 .tn-month-mark {
@@ -87,6 +94,18 @@ a.tn-month-event:active {
   font-size: 16px;
   font-weight: 700;
   line-height: 20px;
+}
+/* The months of an event in its tip, in the colours of the tip turned round. */
+.tn-month-tip {
+  --strip-ground: color-mix(in srgb, var(--hub-tip-text) 16%, transparent);
+  --strip-text: var(--hub-tip-text);
+  --strip-due: var(--hub-tip-text);
+  --strip-due-text: var(--hub-tip-ground);
+  --strip-size: 12px;
+  --strip-height: 22px;
+  display: block;
+  width: 232px;
+  margin: 5px 0 3px;
 }
 /* A month that is over steps back. */
 .tn-month[data-over] > h3 {

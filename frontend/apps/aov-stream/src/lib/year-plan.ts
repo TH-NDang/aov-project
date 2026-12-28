@@ -1,7 +1,6 @@
 import type { CompetitionView, Division } from "@aov/community-contracts"
 import { eventSpan } from "@aov/community-contracts/event-dates"
 import { COMPETITIVE_REGIONS } from "@aov/community-contracts/qualification"
-import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
 import { currentTimeZone, dayKeyInZone } from "@aov/ui/lib/time-zone"
 import { competitionChampion, type ChampionTeam } from "./champion-model.ts"
 import { isArea } from "./competition-filters.ts"
@@ -13,9 +12,9 @@ import { seasonOfYear, shortCompetitionName } from "./season-name.ts"
 /** A letter of a name, and the picture beside it, in months of the calendar as a page at its widest draws them. */
 const LETTER = 0.085
 const PICTURE = 0.5
-/** The line under it: its days in smaller letters, after the tag of another game and the word of each division. */
-const DAYS = 0.85
+/** The line under it, in smaller letters: the tag of another game, the word of each division, then its champion or "on now". */
 const GAME = 0.6
+const STATE = 0.85
 const DIVISION: Record<Division, number> = { MEN: 0.6, WOMEN: 0.7, OPEN: 0.85 }
 const TIERS = ["S", "A", "B", "C", "D"]
 
@@ -87,14 +86,18 @@ const divisionsOf = (view: EventView, parts: CompetitionView[]) => {
   return own ? [...new Set([own, ...others.flatMap((division) => division ?? [])])] : []
 }
 
-/** The months a name takes beside its picture: two events of one lane never stand closer than that. */
-const nameRoom = ({ view, divisions, game }: Pick<YearEvent, "view" | "divisions" | "game">, year: number) =>
+/** The months a name and the line under it take beside its picture: two events of one lane never stand closer than that. */
+const nameRoom = (
+  { view, divisions, game, status, winner }: Omit<Listed, "parts"> & { divisions: Division[] },
+  year: number,
+) =>
   PICTURE +
   Math.max(
     LETTER * seasonOfYear(shortCompetitionName(view), year).length,
-    divisions.length || game
-      ? DAYS + divisions.reduce((sum, division) => sum + DIVISION[division], game ? GAME : 0)
-      : 0.6,
+    divisions.reduce(
+      (sum, division) => sum + DIVISION[division],
+      (game ? GAME : 0) + (winner || status === "ONGOING" ? STATE : 0),
+    ),
   )
 
 /** What an event is before it is laid on a year. */
@@ -187,19 +190,11 @@ export function yearPlans(views: CompetitionView[], now = Date.now(), elsewhere:
   })
 }
 
-/** When an event is on, for a calendar that names the year itself: "Feb 28 – May 10", or "Feb – Apr" by its months alone. */
-export function yearEventDays({ view, exact }: YearEvent, locale: string) {
-  const english = isEnglishLocale(locale)
-  const written = new Intl.DateTimeFormat(locale, {
-    month: english ? "short" : "numeric",
-    ...(exact ? { day: "numeric" } : {}),
-    timeZone: "UTC",
-  })
-  const { from, until } = eventSpan(view.content.tournament)!
-  const [start, end] = [from, until].map((day) => written.format(Date.parse(`${day}T00:00:00Z`)))
-  const words = start === end ? start! : `${start} – ${end}`
-  return exact ? words : localeText(locale)(`Tháng ${words}`, `${words}`)
-}
+/** The months of its year an event is on in, 1 to 12. */
+export const eventMonths = ({ from, until }: Pick<YearEvent, "from" | "until">) => ({
+  first: Math.min(11, Math.floor(from)) + 1,
+  last: Math.ceil(until),
+})
 
 /** The year the calendar opens on: the first with something still to begin, else the last there is. */
 export const openingYear = (plans: YearPlan[]) => (plans.find(({ ahead }) => ahead) ?? plans.at(-1))?.year ?? null
@@ -213,7 +208,7 @@ export type YearMonth = { month: number; events: YearEvent[]; over: boolean }
 export function yearMonths({ lines, today }: YearPlan): YearMonth[] {
   const months = new Map<number, YearEvent[]>()
   for (const event of lines.flatMap(({ lanes }) => lanes.flat())) {
-    const month = Math.min(11, Math.floor(event.from)) + 1
+    const month = eventMonths(event).first
     months.set(month, [...(months.get(month) ?? []), event])
   }
   return [...months]

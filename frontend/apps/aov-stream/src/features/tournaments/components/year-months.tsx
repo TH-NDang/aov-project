@@ -1,8 +1,10 @@
 import { FoldButton } from "../../../components/fold-button"
 import { RegionMark } from "../../../components/region-mark"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
 import { useFold } from "../../../lib/use-fold"
-import { yearEventDays, yearMonths, type YearEvent, type YearPlan } from "../../../lib/year-plan"
+import { eventMonths, yearMonths, type YearEvent, type YearPlan } from "../../../lib/year-plan"
+import { MonthStrip } from "./month-strip"
 import { useYearEventWords, YearEventArt, YearEventLine } from "./year-event"
 import "./year-months.css"
 
@@ -12,31 +14,38 @@ const MONTHS = 4
 const monthName = (month: number, languageTag: string) =>
   new Intl.DateTimeFormat(languageTag, { month: "short", timeZone: "UTC" }).format(Date.UTC(2027, month - 1, 15))
 
-/** An event under the month it begins in, which leaves only its days to be told, or the month it goes on to. */
+/** An event under the month it begins in. A finger held on it opens its days over the months of the year. */
 function MonthEvent({ event, year }: { event: YearEvent; year: number }) {
-  const { text, languageTag } = useStreamLocale()
-  const last = Math.ceil(event.until)
-  const { name, line } = useYearEventWords(event, year, {
-    when: event.exact
-      ? yearEventDays(event, languageTag)
-      : last > Math.floor(event.from) + 1 && text(`đến tháng ${last}`, `to ${monthName(last, languageTag)}`),
-  })
+  const { name, line, tip } = useYearEventWords(event, year)
   return (
     <li data-main={!event.region || undefined}>
-      <YearEventLine event={event} className="tn-month-event">
-        <span className="tn-month-mark">
-          <YearEventArt event={event} without={<RegionMark code={event.region ?? "GLOBAL"} size={20} />} />
-        </span>
-        <span className="tn-month-name">
-          <strong>{name}</strong>
-          {line}
-        </span>
-        {event.region && (
-          <span className="tn-month-region">
-            <RegionMark code={event.region} size={16} />
+      <Tip
+        hold
+        label={tip.label}
+        line={
+          <>
+            {tip.line}
+            <span className="tn-month-tip">
+              <MonthStrip {...eventMonths(event)} tight />
+            </span>
+          </>
+        }
+      >
+        <YearEventLine event={event} className="tn-month-event">
+          <span className="tn-month-mark">
+            <YearEventArt event={event} without={<RegionMark code={event.region ?? "GLOBAL"} size={20} />} />
           </span>
-        )}
-      </YearEventLine>
+          <span className="tn-month-name">
+            <strong>{name}</strong>
+            {line}
+          </span>
+          {event.region && (
+            <span className="tn-month-region">
+              <RegionMark code={event.region} size={16} />
+            </span>
+          )}
+        </YearEventLine>
+      </Tip>
     </li>
   )
 }

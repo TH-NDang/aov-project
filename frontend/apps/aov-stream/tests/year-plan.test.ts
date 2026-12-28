@@ -3,7 +3,7 @@ import { test } from "node:test"
 import type { CompetitionView } from "@aov/community-contracts"
 import { aheadCompetitions } from "../src/lib/directory-model.ts"
 import { OTHER_GAME_EVENTS } from "../src/lib/other-games.ts"
-import { openingYear, yearEventDays, yearMonths, yearPlans, type YearPlan } from "../src/lib/year-plan.ts"
+import { eventMonths, openingYear, yearMonths, yearPlans, type YearPlan } from "../src/lib/year-plan.ts"
 import { competition } from "./fixtures/competition.ts"
 
 const NOW = Date.parse("2026-12-28T05:00:00Z")
@@ -51,22 +51,24 @@ test("an international event held in a country stands on no line of that country
   ])
 })
 
-test("the days of an event leave out the year its calendar names", () => {
+test("an event lights every month it is on in, a day of one being enough", () => {
   const [plan] = yearPlans(
     [
       event("dated", { startsOn: "2027-02-28", endsOn: "2027-05-10" }),
       months("due", "2027-08", "2027-11"),
       months("month", "2027-07"),
+      months("late", "2027-12"),
     ],
     NOW,
   )
-  const written = (locale: string) =>
-    plan!.lines[0]!.lanes.flat()
-      .map((entry) => `${entry.view.id} ${yearEventDays(entry, locale)}`)
-      .sort()
+  const lit = Object.fromEntries(plan!.lines[0]!.lanes.flat().map((entry) => [entry.view.id, eventMonths(entry)]))
 
-  assert.deepEqual(written("vi-VN"), ["dated 28/2 – 10/5", "due Tháng 8 – 11", "month Tháng 7"])
-  assert.deepEqual(written("en"), ["dated Feb 28 – May 10", "due Aug – Nov", "month Jul"])
+  assert.deepEqual(lit, {
+    dated: { first: 2, last: 5 },
+    due: { first: 8, last: 11 },
+    month: { first: 7, last: 7 },
+    late: { first: 12, last: 12 },
+  })
 })
 
 test("events at the same time take a lane each, the higher tier above", () => {

@@ -8,7 +8,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { hasCompetitionArt } from "../../../lib/event-mark"
 import { seasonOfYear, shortCompetitionName } from "../../../lib/season-name"
-import { yearEventDays, type YearEvent } from "../../../lib/year-plan"
+import type { YearEvent } from "../../../lib/year-plan"
 import "./year-event.css"
 
 /** The picture of an event in the calendar of a year; `without` stands in where it has neither a mark nor a logo. */
@@ -28,44 +28,44 @@ export function YearEventLine({ event: { view, game }, ...line }: { event: YearE
 
 /**
  * An event in the words of a calendar that names the year: its short name without it, and under that the other game it is
- * of, whom it is for, then who won it, that it is on, or when it is. `when` puts the last in other words, and `narrow`
- * leaves a game its tag alone.
+ * of, whom it is for, then who won it or that it is on. `narrow` leaves a game its tag alone. When it is on is for the
+ * calendar to show by its place; the tip tells it in words.
  */
-export function useYearEventWords(
-  event: YearEvent,
-  year: number,
-  { when, narrow }: { when?: ReactNode; narrow?: boolean } = {},
-) {
-  const { text, eventName, languageTag } = useStreamLocale()
+export function useYearEventWords(event: YearEvent, year: number, narrow = false) {
+  const { text, eventName } = useStreamLocale()
   const { view, game, winner, status, divisions } = event
   const short = eventName(shortCompetitionName(view))
+  const days = eventDays(view.content.tournament)
   const state = winner ? (
     <>
       <StreamIcon name="trophy" size={13} />
       {winner.shortName || winner.name}
     </>
-  ) : status === "ONGOING" ? (
-    text("Đang diễn ra", "On now")
   ) : (
-    (when ?? yearEventDays(event, languageTag))
+    status === "ONGOING" && text("Đang diễn ra", "On now")
   )
   return {
     name: seasonOfYear(short, year) || short,
-    line: (state || game || divisions.length > 0) && (
-      <small className="tn-year-line">
-        {game && (
-          <span className="tn-year-game">
-            <i aria-hidden="true">
-              <StreamCircuitMark mark={game.mark} />
-            </i>
-            {narrow ? game.short : game.name}
-          </span>
+    line: (
+      <>
+        {(state || game || divisions.length > 0) && (
+          <small className="tn-year-line">
+            {game && (
+              <span className="tn-year-game">
+                <i aria-hidden="true">
+                  <StreamCircuitMark mark={game.mark} />
+                </i>
+                {narrow ? game.short : game.name}
+              </span>
+            )}
+            {divisions.map((division) => (
+              <DivisionMark key={division} division={division} />
+            ))}
+            {state && <span className="tn-year-state">{state}</span>}
+          </small>
         )}
-        {divisions.map((division) => (
-          <DivisionMark key={division} division={division} />
-        ))}
-        {state && <span className="tn-year-state">{state}</span>}
-      </small>
+        <span className="sr-only">{days}</span>
+      </>
     ),
     tip: {
       label: view.content.tournament.name,
@@ -77,7 +77,7 @@ export function useYearEventWords(
               <br />
             </>
           )}
-          {eventDays(view.content.tournament)}
+          {days}
         </>
       ),
     },

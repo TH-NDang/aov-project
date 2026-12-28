@@ -31,37 +31,9 @@
   font-size: 14px;
   line-height: 20px;
 }
-/* A year in one strip, the months of the event a run on it. */
 .tn-waiting-months {
-  display: grid;
   max-width: 620px;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
   margin: 14px 0 16px;
-  padding: 0;
-  border-radius: var(--aov-radius-pill);
-  background: var(--hub-raised);
-  list-style: none;
-}
-.tn-waiting-months > li {
-  color: var(--hub-muted);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 34px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-.tn-waiting-months > li[data-due] {
-  background: var(--hub-text);
-  color: var(--hub-bg);
-  font-weight: 700;
-}
-.tn-waiting-months > li[data-first] {
-  border-start-start-radius: var(--aov-radius-pill);
-  border-end-start-radius: var(--aov-radius-pill);
-}
-.tn-waiting-months > li[data-last] {
-  border-start-end-radius: var(--aov-radius-pill);
-  border-end-end-radius: var(--aov-radius-pill);
 }
 .tn-waiting-source {
   --roadmap-picture: 100%;
@@ -79,9 +51,9 @@
     font-size: 24px;
     line-height: 32px;
   }
-  .tn-waiting-months > li {
-    font-size: 12px;
-    line-height: 30px;
+  .tn-waiting-months {
+    --strip-size: 12px;
+    --strip-height: 30px;
   }
   .tn-waiting-source {
     width: auto;

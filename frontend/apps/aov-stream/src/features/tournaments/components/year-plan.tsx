@@ -29,11 +29,15 @@ export function YearPlan({ items }: { items: CompetitionView[] }) {
     <section className="tn-directory-part" aria-labelledby="year-plan">
       <div className="tn-heading" data-flush="">
         <h2 id="year-plan">{text(`Lịch năm ${plan.year}`, `${plan.year} calendar`)}</h2>
-        {plan.expected && (
-          <p className="tn-year-key">
-            {!compact && <YearBar months={3} />}
-            {text("Tháng dự kiến, chưa có ngày", "Expected months, no dates yet")}
-          </p>
+        {compact ? (
+          <p className="tn-year-key">{text("Nhấn giữ để xem thời gian", "Hold to see when")}</p>
+        ) : (
+          plan.expected && (
+            <p className="tn-year-key">
+              <YearBar months={3} />
+              {text("Tháng dự kiến, chưa có ngày", "Expected months, no dates yet")}
+            </p>
+          )
         )}
         {plans.length > 1 && (
           <div className="hub-pills" role="group" aria-label={text("Chọn năm", "Choose a year")}>

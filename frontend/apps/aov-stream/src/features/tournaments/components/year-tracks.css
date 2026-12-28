@@ -22,6 +22,7 @@
   background: var(--hub-surface);
 }
 .tn-tracks-months {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(12, var(--month));
   padding-block: 9px;
@@ -34,6 +35,28 @@
 }
 .tn-tracks-months > [data-now] {
   color: var(--hub-text);
+}
+/* The months of the event pointed at: a run on the strip, and its own days down every line. */
+.tn-tracks-months > i {
+  position: absolute;
+  inset-block: 5px;
+  left: calc(var(--names) + var(--inset) + var(--from) * var(--month) - 9px);
+  width: calc(var(--lasts) * var(--month) - 3px);
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-text);
+}
+.tn-tracks-months > span {
+  position: relative;
+}
+.tn-tracks-months > [data-lit] {
+  color: var(--hub-bg);
+}
+.tn-tracks-light {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--from) * var(--month));
+  width: calc(var(--lasts) * var(--month) - 3px);
+  background: color-mix(in srgb, var(--hub-text) 6%, transparent);
 }
 .tn-tracks-ground {
   position: absolute;
@@ -142,4 +165,7 @@ a.tn-tracks-event:hover strong {
 }
 .tn-tracks-line li[data-status="ongoing"] {
   --bar-ink: var(--hub-accent);
+}
+.tn-tracks-line li:is(:hover, :focus-within) {
+  --bar-ink: var(--hub-text);
 }
