@@ -5,7 +5,9 @@ import { Button } from "@aov/ui/components/button"
 import { confirmAction } from "@/components/confirm-dialog"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { FinalTableEditButton } from "@/features/tournaments/components/tournament-final-table-editor"
+import { playedFive, strongerRivals } from "@/features/tournaments/model/best-lineup-model"
 import { CheckMark } from "./content-check"
+import { finalGames } from "./final-match"
 import { FinalNotes } from "./final-notes"
 import { FinalPlacesTable, placeLabel } from "./final-places-table"
 import { FinalScore } from "./final-score"
@@ -116,6 +118,35 @@ export function FinalPlaces({
                 const row = ws.rosters.find((entry) => entry.content.playerId === playerId)
                 return row && { id: row.content.teamId, name: ws.team(row.content.teamId).name }
               }}
+              fiveOfFinal={(teamId) => {
+                const seats = playedFive(
+                  finalGames(ws).map((game) => game.content),
+                  teamId,
+                )
+                const names = seats?.flatMap(({ playerId }) => {
+                  const known = ws.entry.content.players[playerId]
+                  return known ? [{ id: playerId, name: known.nickname }] : []
+                })
+                return names?.length === seats?.length ? (names ?? null) : null
+              }}
+              rivalsOfFinal={(teamId) =>
+                strongerRivals(
+                  finalGames(ws).map((game) => game.content),
+                  teamId,
+                ).flatMap((entry) => {
+                  const champion = ws.entry.content.players[entry.champion.playerId]
+                  const rival = ws.entry.content.players[entry.rival.playerId]
+                  if (!champion || !rival) return []
+                  return [
+                    {
+                      ...entry,
+                      championName: champion.nickname,
+                      rivalName: { id: entry.rival.playerId, name: rival.nickname },
+                      team: { id: entry.teamId, name: ws.team(entry.teamId).name },
+                    },
+                  ]
+                })
+              }
             />
           )}
         </div>

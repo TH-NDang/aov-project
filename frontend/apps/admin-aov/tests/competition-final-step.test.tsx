@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { after, beforeEach, test } from "node:test"
-import type { DocumentView, TournamentContent, TournamentPlacement } from "@aov/community-contracts"
+import type { DocumentView, GameContent, TournamentContent, TournamentPlacement } from "@aov/community-contracts"
+import { emptyParticipant, LANES } from "../src/features/tournaments/model/tournament-model"
 import type { Workspace, WorkspaceFocus } from "../src/features/competition/workspace/parts"
 import { competition, roundRobin, stage, type TestStage } from "./fixtures/competition-plan"
 import { answerConfirm, button, click, confirmDialog, render, waitFor, withDom } from "./fixtures/dom"
@@ -44,18 +45,20 @@ const result = (winnerName: string) =>
     verification: "UNVERIFIED",
   }) as TournamentContent["result"]
 
-/** The step of a finished tournament. */
-function step(stages: TestStage[], content: Partial<TournamentContent> = {}, canEdit = true) {
+/** The step of a finished tournament; `own` adds to what the workspace holds. */
+function step(stages: TestStage[], content: Partial<TournamentContent> = {}, canEdit = true, own = {}) {
   const tournament = tournamentRow("event", "Giải", content)
   const { plan, resolved, standings, teams } = competition(stages)
   const ws = {
     entry: { id: "event", content: { players: {}, tournament: tournament.content } },
     plan,
+    resolved: new Map(resolved.map((row) => [row.key, { ...row, seriesId: `s-${row.key}` }])),
     teams,
     team: (id: string) => ({ id, name: teams[id]?.name ?? id, shortName: id }),
     rosters: [],
     canEdit,
     go: (to: string, focus?: WorkspaceFocus) => went.push([to, focus]),
+    ...own,
   } as unknown as Workspace
   const outcome = finalOutcome({ tournament: tournament.content, plan, resolved, standings, teams })
   return render(<FinalStep ws={ws} tournament={tournament} outcome={outcome} />)
@@ -202,4 +205,106 @@ test("a save that fails says why and keeps the button", async () => {
   } finally {
     tournamentApi.save = working
   }
+})
+
+const lineupTitle = "Đội hình tiêu biểu"
+const awardTitles = () =>
+  [...document.querySelectorAll<HTMLInputElement>('[aria-label="Tên giải thưởng"]')].map((field) => field.value)
+
+/** A game of a match that team "a" played, with a player of its own on each lane, named by `who` and the lane. */
+const gameOf = (seriesId: string, who: string) => ({
+  content: {
+    seriesId,
+    sides: [
+      {
+        side: "BLUE",
+        teamId: "a",
+        bans: [],
+        participants: LANES.map(({ code }) => ({ ...emptyParticipant(code), playerId: `${who}-${code}` })),
+      },
+      { side: "RED", teamId: "b", bans: [], participants: [] },
+    ],
+  } as unknown as GameContent,
+})
+
+/** The champion played the final with other players than the semi-final, which had more games. */
+const championGames = {
+  games: [gameOf("s-SF1", "semi"), gameOf("s-SF1", "semi"), gameOf("s-F", "final")],
+  entry: {
+    id: "event",
+    content: {
+      players: Object.fromEntries(
+        ["semi", "final"].flatMap((who) => LANES.map(({ code }) => [`${who}-${code}`, { nickname: `${who} ${code}` }])),
+      ),
+    },
+  },
+}
+
+test("the five the champion played the final with fill the best line-up, and are written only once it is saved", async () => {
+  const content = { placements: [line("1", "a")], awards: [{ title: "FMVP", recipientName: "TOP" }] }
+  await step(played, content, true, championGames)
+
+  await click(button("Sửa"), "edit")
+  await click(button("Điền Đội hình tiêu biểu từ A"), "fill")
+
+  assert.deepEqual(awardTitles(), ["FMVP", ...LANES.map(() => lineupTitle)])
+  assert.equal(button("Điền Đội hình tiêu biểu"), undefined)
+  assert.equal(saved.length, 0)
+
+  await click(button("Lưu"), "save")
+  await waitFor(() => saved.length === 1)
+  assert.deepEqual(
+    saved[0]!
+      .awards!.slice(1)
+      .map(({ title, playerId, recipientName, teamId }) => [title, playerId, recipientName, teamId]),
+    LANES.map(({ code }) => [lineupTitle, `final-${code}`, `final ${code}`, "a"]),
+  )
+})
+
+test("a runner-up who did better on a lane is shown after the fill, and takes the place only when chosen", async () => {
+  const [game] = [gameOf("s-F", "final")]
+  const [blue, red] = game!.content.sides
+  const rivalSide = {
+    ...red!,
+    participants: LANES.map(({ code }) => ({ ...emptyParticipant(code), playerId: `b-${code}` })),
+  }
+  const games = [{ content: { ...game!.content, sides: [blue!, rivalSide], mvpPlayerId: "b-JUNGLE" } }]
+  const players = {
+    ...championGames.entry.content.players,
+    ...Object.fromEntries(LANES.map(({ code }) => [`b-${code}`, { nickname: `rival ${code}` }])),
+  }
+  await step(played, { placements: [line("1", "a")] }, true, { games, entry: { id: "event", content: { players } } })
+
+  await click(button("Sửa"), "edit")
+  assert.equal(button("Chọn rival JUNGLE"), undefined)
+  await click(button("Điền Đội hình tiêu biểu từ A"), "fill")
+  await click(button("Chọn rival JUNGLE"), "choose")
+
+  assert.equal(button("Chọn rival JUNGLE"), undefined)
+  await click(button("Lưu"), "save")
+  await waitFor(() => saved.length === 1)
+  assert.deepEqual(
+    saved[0]!.awards!.map(({ playerId, teamId }) => [playerId, teamId]),
+    LANES.map(({ code }) => (code === "JUNGLE" ? ["b-JUNGLE", "b"] : [`final-${code}`, "a"])),
+  )
+})
+
+test("a best line-up already written is not offered again", async () => {
+  const awards = [{ title: lineupTitle, recipientName: "TOP" }]
+  await step(played, { placements: [line("1", "a")], awards }, true, championGames)
+
+  await click(button("Sửa"), "edit")
+
+  assert.ok(button("Thêm giải thưởng"))
+  assert.equal(button("Điền Đội hình tiêu biểu"), undefined)
+})
+
+test("a competition without a final offers no best line-up", async () => {
+  const league = stage("Vòng bảng", "ROUND_ROBIN", roundRobin("G", "abc"))
+  await step([league], { placements: [line("1", "a")] }, true, championGames)
+
+  await click(button("Sửa"), "edit")
+
+  assert.ok(button("Thêm giải thưởng"))
+  assert.equal(button("Điền Đội hình tiêu biểu"), undefined)
 })
