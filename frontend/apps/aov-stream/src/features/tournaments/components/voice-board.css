@@ -1,5 +1,5 @@
 /* The voices of the broadcasts: portraits in one row, then those without a photo as small lines. */
-.vb {
+.voices-board {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
@@ -8,14 +8,14 @@
   min-height: 330px;
   margin-bottom: 20px;
 }
-.vb-portraits,
-.vb-others {
+.voices-portraits,
+.voices-others {
   display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.vb-portraits {
+.voices-portraits {
   grid-auto-columns: minmax(124px, 160px);
   grid-auto-flow: column;
   justify-content: start;
@@ -24,27 +24,27 @@
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
-.vb-portraits[data-dragging] {
+.voices-portraits[data-dragging] {
   cursor: grabbing;
 }
-.vb-portraits[data-dragging] a {
+.voices-portraits[data-dragging] a {
   pointer-events: none;
 }
-.vb a {
+.voices-board a {
   display: grid;
   color: var(--hub-text);
 }
-.vb-name {
+.voices-name {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
 }
-.vb-flag {
+.voices-flag {
   display: inline-flex;
   flex: none;
 }
-.vb b {
+.voices-board b {
   overflow: hidden;
   font-size: 14px;
   font-weight: 600;
@@ -52,40 +52,40 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.vb small {
+.voices-board small {
   color: var(--hub-muted);
   font-size: 12px;
   line-height: 16px;
 }
-.vb-portraits a > img {
+.voices-portraits a > img {
   display: block;
   width: 100%;
   height: auto;
   margin-bottom: 8px;
   border-radius: var(--hub-radius);
 }
-.vb a:hover b {
+.voices-board a:hover b {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.vb-others {
+.voices-others {
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 12px;
   margin-top: 8px;
 }
-.vb-others a {
+.voices-others a {
   grid-template-columns: 36px minmax(0, 1fr);
   column-gap: 10px;
 }
-.vb-others a > :first-child {
+.voices-others a > :first-child {
   grid-row: span 2;
 }
 @media (max-width: 899.98px) {
-  .vb {
+  .voices-board {
     min-height: 500px;
     margin-bottom: 10px;
   }
-  .vb-portraits {
+  .voices-portraits {
     /* Two and a part of the third at every phone width, so that the row is seen to go on. */
     grid-auto-columns: clamp(116px, 38%, 140px);
     gap: 10px;
@@ -94,13 +94,13 @@
     scroll-padding-inline: var(--hub-gutter);
     scroll-snap-type: x proximity;
   }
-  .vb-portraits li {
+  .voices-portraits li {
     scroll-snap-align: start;
   }
-  .vb-portraits .vb-name {
+  .voices-portraits .voices-name {
     gap: 4px;
   }
-  .vb-others {
+  .voices-others {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   }
 }

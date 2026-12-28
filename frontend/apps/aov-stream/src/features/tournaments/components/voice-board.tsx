@@ -34,7 +34,7 @@ export function VoiceBoard() {
   const voices = heard && [...heard, ...pages.flatMap(({ data }) => (data && pageVoice(data)) || [])]
   if (scene.isError || voices?.length === 0) return null
   return (
-    <section className="vb" aria-labelledby="voices" ref={place}>
+    <section className="voices-board" aria-labelledby="voices" ref={place}>
       {voices ? (
         <Voices voices={voices} />
       ) : (
@@ -59,7 +59,7 @@ function Voices({ voices }: { voices: readonly ShownVoice[] }) {
         <h2 id="voices">{text("Bình luận và dẫn chương trình", "Casters and hosts")}</h2>
         <SlideWay box={ref} ends={ends} />
       </div>
-      <ul className="vb-portraits" ref={ref} {...handlers}>
+      <ul className="voices-portraits" ref={ref} {...handlers}>
         {portraits.map((voice) => (
           <li key={voice.id}>
             <Link to={participantPath({ kind: "PERSON", id: voice.id })} draggable={false}>
@@ -69,7 +69,7 @@ function Voices({ voices }: { voices: readonly ShownVoice[] }) {
           </li>
         ))}
       </ul>
-      <ul className="vb-others">
+      <ul className="voices-others">
         {others.map((voice) => (
           <li key={voice.id}>
             <Link to={participantPath({ kind: "PERSON", id: voice.id })}>
@@ -89,11 +89,11 @@ function VoiceWords({ voice: { name, region, role } }: { voice: ShownVoice }) {
   const place = region && competitionRegionName(region, languageTag)
   return (
     <>
-      <span className="vb-name">
+      <span className="voices-name">
         <b>{name}</b>
         {place && (
           <Tip label={place}>
-            <span className="vb-flag" role="img" aria-label={place}>
+            <span className="voices-flag" role="img" aria-label={place}>
               <RegionMark code={region} size={16} />
             </span>
           </Tip>
