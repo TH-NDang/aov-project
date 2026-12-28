@@ -77,6 +77,20 @@ class TournamentMetadataRulesTest {
     }
 
     @Test
+    void expectedMonthsAreMonthsInTheirOrder() {
+        assertThat(TournamentMetadataRules.violations(expected("2027-02", "2027-04"))).isEmpty();
+        assertThat(TournamentMetadataRules.violations(expected("2027-07", null))).isEmpty();
+        assertThat(TournamentMetadataRules.violations(expected("2027-13", null))).singleElement().asString()
+                .contains("expectedFrom");
+        assertThat(TournamentMetadataRules.violations(expected("2027-02", "April"))).singleElement().asString()
+                .contains("expectedUntil must be a month");
+        assertThat(TournamentMetadataRules.violations(expected("2027-04", "2027-02"))).singleElement().asString()
+                .contains("not after it");
+        assertThat(TournamentMetadataRules.violations(expected(null, "2027-04"))).singleElement().asString()
+                .contains("needs an expectedFrom");
+    }
+
+    @Test
     void darkLogoMustBeAPlainWebAddressLikeTheLogo() {
         var light = "https://img.example.test/event.png";
         var dark = new Tournament("event", "Event", "GLOBAL", 2026, null, null, null, null, light, null, null, null,
@@ -112,6 +126,12 @@ class TournamentMetadataRulesTest {
     private static Tournament pinned(TierPin pin) {
         return new Tournament("event", "Event", "GLOBAL", 2026, null, null, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null, null, null, null, null, pin);
+    }
+
+    private static Tournament expected(String from, String until) {
+        return new Tournament("event", "Event", "GLOBAL", 2027, null, null, null, null, null, null, null, null,
+                TournamentStatus.ANNOUNCED, null, null, null, null, null, null, null, null, null, null, null, null,
+                from, until);
     }
 
     private static Tournament tournament(TournamentResult result) {

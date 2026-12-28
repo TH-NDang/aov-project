@@ -72,6 +72,23 @@ class TournamentContentJsonTest {
     }
 
     @Test
+    void aTournamentIsExpectedInItsMonthsUntilItsFirstDayIsKnown() {
+        var months = "\"expectedFrom\":\"2027-02\",\"expectedUntil\":\" 2027-04 \"}";
+        var expected = json.readValue("{\"code\":\"c\",\"name\":\"N\",\"region\":\"VN\"," + months,
+                TournamentContent.Tournament.class);
+        var dated = json.readValue(
+                "{\"code\":\"c\",\"name\":\"N\",\"region\":\"VN\",\"startsOn\":\"2027-02-20\"," + months,
+                TournamentContent.Tournament.class);
+
+        assertThat(expected.expectedFrom()).isEqualTo("2027-02");
+        assertThat(expected.expectedUntil()).isEqualTo("2027-04");
+        assertThat(expected.listed(java.util.List.of()).expectedFrom()).isEqualTo("2027-02");
+        assertThat(expected.inTier(TournamentContent.TournamentTier.A).expectedUntil()).isEqualTo("2027-04");
+        assertThat(dated.expectedFrom()).isNull();
+        assertThat(json.readTree(json.writeValueAsString(dated)).has("expectedUntil")).isFalse();
+    }
+
+    @Test
     void aMatchKeepsALostVideoOnlyWhenItIsLost() {
         var lost = json.readValue("{\"code\":\"c\",\"repeatPicksAllowed\":false,\"videoLost\":true}",
                 TournamentContent.Series.class);

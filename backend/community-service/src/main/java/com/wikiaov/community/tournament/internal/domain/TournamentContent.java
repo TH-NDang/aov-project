@@ -251,7 +251,9 @@ public final class TournamentContent {
      * deleted by the channel that streamed them: what only a video shows of a game without a video of its own stays
      * unknown and is not asked for. Only {@code true} is kept. {@code tier} is worked out by the service once the
      * tournament is published and has begun (ADR-078); {@code tierPin} holds the tier an editor set against that. A
-     * contest of single players has neither.
+     * contest of single players has neither. {@code expectedFrom} and {@code expectedUntil} are the months
+     * ({@code 2027-02}) an announced tournament is due in while no day is set (ADR-096); they are dropped once its first
+     * day is known.
      */
     public record Tournament(
             String code,
@@ -278,7 +280,9 @@ public final class TournamentContent {
             String logoDarkUrl,
             String coverUrl,
             @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean videosLost,
-            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable TierPin tierPin
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable TierPin tierPin,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String expectedFrom,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String expectedUntil
     ) {
         public Tournament {
             tier = tier == null ? TournamentTier.UNKNOWN : tier;
@@ -295,6 +299,24 @@ public final class TournamentContent {
             broadcast = broadcast == null ? List.of() : List.copyOf(broadcast);
             staff = staff == null ? List.of() : List.copyOf(staff);
             videosLost = Boolean.TRUE.equals(videosLost) ? Boolean.TRUE : null;
+            expectedFrom = startsOn != null || expectedFrom == null || expectedFrom.isBlank()
+                    ? null
+                    : expectedFrom.strip();
+            expectedUntil = startsOn != null || expectedUntil == null || expectedUntil.isBlank()
+                    ? null
+                    : expectedUntil.strip();
+        }
+
+        public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,
+                LocalDate endsOn, String sourceUrl, String note, String logoUrl, TournamentTier tier,
+                CompetitionType competitionType, VenueMode venueMode, TournamentStatus status,
+                TournamentResult result, String localCurrency, List<TournamentPlacement> placements,
+                List<TournamentAward> awards, List<TournamentLink> links, UUID parentTournamentId,
+                List<CrewMember> broadcast, List<StaffMember> staff, String logoDarkUrl, String coverUrl,
+                @Nullable Boolean videosLost, @Nullable TierPin tierPin) {
+            this(code, name, region, year, startsOn, endsOn, sourceUrl, note, logoUrl, tier, competitionType,
+                    venueMode, status, result, localCurrency, placements, awards, links, parentTournamentId, broadcast,
+                    staff, logoDarkUrl, coverUrl, videosLost, tierPin, null, null);
         }
 
         public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,
@@ -378,7 +400,7 @@ public final class TournamentContent {
         public Tournament listed(List<TournamentPlacement> lines) {
             return new Tournament(code, name, region, year, startsOn, endsOn, null, null, logoUrl, tier,
                     competitionType, venueMode, status, result, localCurrency, lines, null, null, parentTournamentId,
-                    null, null, logoDarkUrl, coverUrl, videosLost);
+                    null, null, logoDarkUrl, coverUrl, videosLost, null, expectedFrom, expectedUntil);
         }
 
         /** The same tournament in another tier. */
@@ -387,7 +409,8 @@ public final class TournamentContent {
                     ? this
                     : new Tournament(code, name, region, year, startsOn, endsOn, sourceUrl, note, logoUrl, value,
                             competitionType, venueMode, status, result, localCurrency, placements, awards, links,
-                            parentTournamentId, broadcast, staff, logoDarkUrl, coverUrl, videosLost, tierPin);
+                            parentTournamentId, broadcast, staff, logoDarkUrl, coverUrl, videosLost, tierPin,
+                            expectedFrom, expectedUntil);
         }
     }
 

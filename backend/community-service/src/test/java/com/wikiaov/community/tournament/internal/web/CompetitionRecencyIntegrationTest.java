@@ -22,6 +22,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Tourna
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Verification;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -135,6 +136,19 @@ class CompetitionRecencyIntegrationTest {
                 marker + "-running-long", marker + "-soon-5", marker + "-soon-12", marker + "-a-ended-50",
                 marker + "-b-ended-50", marker + "-far-ahead", marker + "-ended-120", marker + "-y-undated",
                 marker + "-z-undated");
+    }
+
+    @Test
+    void anAnnouncedTournamentStandsWhereItsExpectedMonthsPutIt() throws Exception {
+        var marker = marker("expected");
+        tournament(marker, "ended-10", -20, -10);
+        tournament(marker, "ended-300", -310, -300);
+        expected(marker, "in-six-months", 6, 7);
+        expected(marker, "this-month", 0, 0);
+        expected(marker, "months-gone", -5, -4);
+
+        assertThat(contentCodes(tournaments(marker))).containsExactly(marker + "-this-month", marker + "-ended-10",
+                marker + "-months-gone", marker + "-in-six-months", marker + "-ended-300");
     }
 
     @Test
@@ -593,6 +607,14 @@ class CompetitionRecencyIntegrationTest {
                 TODAY.plusDays(startsIn).getYear(),
                 TODAY.plusDays(startsIn), TODAY.plusDays(endsIn), null, null);
         return id(create("tournaments", content));
+    }
+
+    private void expected(String marker, String label, int fromMonth, int untilMonth) throws Exception {
+        var month = YearMonth.from(TODAY);
+        create("tournaments", new Tournament(marker + "-" + label, marker + " " + label, "VN", null, null, null, null,
+                null, null, null, null, null, TournamentStatus.ANNOUNCED, null, null, null, null, null, null, null,
+                null, null, null, null, null, month.plusMonths(fromMonth).toString(),
+                month.plusMonths(untilMonth).toString()));
     }
 
     private UUID part(String marker, String label, UUID mainEvent, int startsIn, int endsIn) throws Exception {

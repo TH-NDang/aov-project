@@ -9,6 +9,8 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Tourna
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 public final class TournamentMetadataRules {
     /** Team, recipient, opponent and link names. */
@@ -21,6 +23,7 @@ public final class TournamentMetadataRules {
     public static final int MAX_LINKS = 20;
     /** Why a tier is pinned. */
     public static final int MAX_REASON = 300;
+    private static final Pattern MONTH = Pattern.compile("[1-9]\\d{3}-(0[1-9]|1[0-2])");
 
     private TournamentMetadataRules() {
     }
@@ -47,6 +50,7 @@ public final class TournamentMetadataRules {
             validatePin(content.tierPin(), errors);
         }
 
+        validateExpectedMonths(content.expectedFrom(), content.expectedUntil(), errors);
         validateFinalTable(content, errors);
         errors.addAll(CrewRules.crew(content.broadcast(), CrewRules.MAX_TOURNAMENT_CREW, "broadcast"));
         errors.addAll(CrewRules.staff(content.staff()));
@@ -60,6 +64,19 @@ public final class TournamentMetadataRules {
         }
         if (pin.reason() == null || pin.reason().isBlank() || pin.reason().length() > MAX_REASON) {
             errors.add("tierPin.reason is required and must not exceed " + MAX_REASON + " characters.");
+        }
+    }
+
+    /** Months written this way sort as text. */
+    private static void validateExpectedMonths(@Nullable String from, @Nullable String until, List<String> errors) {
+        if (from != null && !MONTH.matcher(from).matches()) {
+            errors.add("expectedFrom must be a month such as 2027-02.");
+        }
+        if (until != null && !MONTH.matcher(until).matches()) {
+            errors.add("expectedUntil must be a month such as 2027-04.");
+        }
+        if (until != null && (from == null || until.compareTo(from) < 0)) {
+            errors.add("expectedUntil needs an expectedFrom that is not after it.");
         }
     }
 
