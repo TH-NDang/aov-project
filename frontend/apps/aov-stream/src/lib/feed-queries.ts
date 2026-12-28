@@ -9,9 +9,17 @@ import { communityKeys } from "./community-keys"
 const FRESH = 60_000
 /** How often what is broadcast is read again: the service asks YouTube no more often than this. */
 const LIVE_FRESH = 5 * FRESH
-/** Right after a start the service has nothing to say of broadcasts and other regions; it is asked again soon, a few times. */
+/** A service that has read nothing yet, or not for long, reads behind its answer; it is asked again soon, a few times. */
 const SOON = 8_000
 const TRIES = 5
+/** When to ask again: soon while the answer in hand is not the whole one yet (`partial`). */
+const askAgain = ({ dataUpdateCount }: { dataUpdateCount: number }, partial: boolean | undefined) =>
+  partial && dataUpdateCount < TRIES ? SOON : false
+/**
+ * Keeps a list for the next visit, which shows it at once while the new one is read behind it. Broadcasts are not kept:
+ * one that is over would be shown as on.
+ */
+const keptAs = (name: string) => ({ storedAnswer: `stream-feed-${name}@1` })
 /** Videos the watch page lists to go on with. */
 const AFTER = 12
 
@@ -45,6 +53,9 @@ export const feedVideosQuery = (
       ),
     getNextPageParam: nextPageOf,
     staleTime: FRESH,
+    // Nothing about one subject is a whole answer; the feed itself without a video is not.
+    meta: about ? undefined : keptAs(`${form}-${official ?? "all"}`),
+    refetchInterval: ({ state }) => askAgain(state, !about && state.data?.pages[0]?.items.length === 0),
   })
 
 /** One video by its YouTube id; one that is not of the site's channels is not found, and asking again finds no more. */
@@ -80,7 +91,10 @@ export const liveNowQuery = queryOptions({
     return now
   },
   staleTime: LIVE_FRESH,
-  refetchInterval: ({ state }) => (state.data?.checkedAt || state.dataUpdateCount >= TRIES ? LIVE_FRESH : SOON),
+  refetchInterval: ({ state }) => {
+    const checkedAt = state.data && Date.parse(state.data.checkedAt ?? "1970-01-01")
+    return askAgain(state, checkedAt !== undefined && Date.now() - checkedAt > 2 * LIVE_FRESH) || LIVE_FRESH
+  },
 })
 
 /** The official channels of every region, the most subscribed first. */
@@ -88,8 +102,12 @@ export const officialChannelsQuery = queryOptions({
   queryKey: communityKeys.officialChannels,
   queryFn: communityApi.officialChannels,
   staleTime: 10 * FRESH,
+  meta: keptAs("official-channels"),
   refetchInterval: ({ state }) =>
-    state.data?.items.every(({ latestAt }) => !latestAt) && state.dataUpdateCount < TRIES ? SOON : false,
+    askAgain(
+      state,
+      state.data?.items.every(({ latestAt }) => !latestAt),
+    ),
 })
 
 /** The official channels' videos of one form, newest first; `region` and `channel` narrow them. */
@@ -113,18 +131,22 @@ export const officialVideosQuery = (
       ),
     getNextPageParam: nextPageOf,
     staleTime: LIVE_FRESH,
-    refetchInterval: ({ state }) =>
-      state.data?.pages[0]?.items.length === 0 && state.dataUpdateCount < TRIES ? SOON : false,
+    meta: channel ? undefined : keptAs(`official-${form}-${region ?? "all"}`),
+    refetchInterval: ({ state }) => askAgain(state, state.data?.pages[0]?.items.length === 0),
   })
 
 export const activePagesQuery = queryOptions({
   queryKey: communityKeys.activePages,
   queryFn: communityApi.activePages,
   staleTime: FRESH,
+  meta: keptAs("active-pages"),
+  refetchInterval: ({ state }) => askAgain(state, state.data?.items.length === 0),
 })
 
 export const feedTopicsQuery = queryOptions({
   queryKey: communityKeys.feedTopics,
   queryFn: communityApi.feedTopics,
   staleTime: 5 * FRESH,
+  meta: keptAs("topics"),
+  refetchInterval: ({ state }) => askAgain(state, state.data?.items.length === 0),
 })

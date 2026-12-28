@@ -15,8 +15,8 @@ import "./stream.css"
 import App from "./App"
 
 const queryClient = new QueryClient()
-// A query opts in through `meta: { storedAnswer: "stream-…@1" }` to keep its last answer for the next visit. Only
-// answers that no longer change belong there, such as a finished tournament; never live scores or a reader's own data.
+// A query opts in through `meta: { storedAnswer: "stream-…@1" }` to keep its last answer for the next visit, which shows
+// it while the new one is read. Never live scores, a broadcast that is on, or a reader's own data.
 connectStoredAnswers(queryClient)
 
 /** Gives the shared components Stream's language, and follows the reader when they switch. */
