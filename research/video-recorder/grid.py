@@ -31,6 +31,19 @@ class Strip:
         return [(self.x0 + k * self.pitch, self.y, self.side) for k in range(SLOTS)]
 
 
+# Pixels kept around the slots read: more than the search for an item moves and grows a window.
+AROUND = 16
+
+
+def around(boxes: list[tuple[float, float, float]]) -> tuple[int, int, int, int]:
+    """(left, top, right, bottom) of the part of a frame that holds the square boxes (x, y, side) and what is around
+    them. It starts at multiples of 16, so copies of it halved up to four times match those of the whole frame."""
+    return (max(0, int(min(b[0] for b in boxes) - AROUND) // 16 * 16),
+            max(0, int(min(b[1] for b in boxes) - AROUND) // 16 * 16),
+            int(max(b[0] + b[2] for b in boxes) + 2 * AROUND),
+            int(max(b[1] + b[2] for b in boxes) + 2 * AROUND))
+
+
 def _clusters(values, tolerance):
     groups = []
     for v in sorted(values):
@@ -140,6 +153,23 @@ def native(width: int, height: int) -> list[Strip]:
     k = width / 1920
     return [Strip(x * k, (842.5 + 35.7 * r) * k, 31.5 * k, 27 * k, seen=SLOTS)
             for x in (772.0, 963.5) for r in range(5)]
+
+
+# The same panel at the other sizes and heights broadcasts have shown it: first slot of the left and of the right
+# column, first row, step between rows, slot pitch, slot side; measured on 1920x1080 frames.
+NATIVE_SIZES = {
+    "native-large": (762.0, 963.5, 898.7, 37.6, 33.4, 28.0),  # Thai and Taiwanese leagues of 2024 and 2025
+    "native-asl": (750.0, 965.0, 882.5, 40.4, 35.3, 29.3),  # AOV Star League, 2021 to 2024
+    "native-asl-2022": (750.0, 965.0, 836.0, 40.2, 35.6, 29.3),  # its spring of 2022
+    "native-small": (781.0, 961.5, 842.0, 34.0, 29.9, 25.5),  # first rounds of the Vietnamese league of spring 2026
+}
+
+
+def native_sizes(width: int, height: int) -> list[tuple[str, list[Strip]]]:
+    k = width / 1920
+    return [(name, [Strip(x * k, (top + step * r) * k, pitch * k, side * k, seen=SLOTS)
+                    for x in (left, right) for r in range(5)])
+            for name, (left, right, top, step, pitch, side) in NATIVE_SIZES.items()]
 
 
 def w26(width: int, height: int) -> list[Strip]:
