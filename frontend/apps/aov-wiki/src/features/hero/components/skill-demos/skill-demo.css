@@ -1,0 +1,147 @@
+/*
+ * The abilities shown in the game: the picture, the bar of the whole kit, the situations of the clip and the controls.
+ * It continues the kit's piece above it, on the same ground, so the text and its picture read as one.
+ */
+.wiki-demo {
+  --demo-now: 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-surface);
+}
+.wiki-demo-panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 8px 12px 10px;
+}
+/* On a wide page play, the bar and the other controls share the panel's grid, the bar's two rows in its middle. */
+@media (min-width: 900px) {
+  .wiki-demo-controls {
+    display: contents;
+  }
+  .wiki-demo-controls > button {
+    grid-area: 2 / 1;
+  }
+  .wiki-demo-more {
+    grid-area: 2 / 3;
+  }
+  .wiki-demo-cases {
+    grid-area: 3 / 1 / auto / -1;
+    margin-top: 4px;
+  }
+}
+
+.wiki-demo-cases-row {
+  display: flex;
+  gap: 4px;
+}
+.wiki-demo-cases-row > button {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--aov-radius-pill);
+  background: none;
+  color: var(--aov-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wiki-demo-cases-row > button > small {
+  font: inherit;
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-demo-cases-row > button[aria-current] {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+
+.wiki-demo-more {
+  display: flex;
+}
+.wiki-demo-controls button {
+  font: var(--wiki-type-category);
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--aov-radius-control);
+  background: none;
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-demo-controls button[aria-pressed="true"] {
+  color: var(--aov-accent);
+}
+@media (hover: hover) {
+  .wiki-demo-cases-row > button:hover,
+  .wiki-demo-controls button:hover {
+    background: var(--aov-raised);
+    color: var(--aov-text);
+  }
+  .wiki-demo-controls button[aria-pressed="true"]:hover {
+    color: var(--aov-accent);
+  }
+}
+.wiki-demo-cases-row > button:focus-visible,
+.wiki-demo-controls button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+
+/* A phone gives the picture the screen's full width; the controls take a row of their own under a thumb. */
+@media (max-width: 899.98px) {
+  .wiki-demo {
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    border-radius: 0;
+    background: none;
+  }
+  .wiki-demo-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 8px var(--wiki-gutter) 4px;
+  }
+  .wiki-demo-cases {
+    margin-inline: calc(-1 * var(--wiki-gutter));
+  }
+  .wiki-demo-cases-row {
+    padding-inline: calc(var(--wiki-gutter) - 4px);
+  }
+  .wiki-demo-cases-row > button {
+    min-height: 40px;
+  }
+  .wiki-demo-controls {
+    display: flex;
+    justify-content: space-between;
+  }
+  .wiki-demo-more {
+    display: contents;
+  }
+  .wiki-demo-controls button {
+    width: 56px;
+    height: 44px;
+  }
+}
+
+/* Full screen: the picture as large as the bar under it leaves room for. */
+.wiki-demo:fullscreen {
+  --demo-picture-width: min(100%, (100dvh - 150px) * 16 / 9);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  margin: 0;
+  border-radius: 0;
+  background: #000;
+}
+.wiki-demo:fullscreen > .wiki-demo-panel {
+  width: 100%;
+  background: var(--aov-surface);
+}

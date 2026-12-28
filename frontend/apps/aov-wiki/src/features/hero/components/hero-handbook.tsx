@@ -25,6 +25,8 @@ import { HeroEvaluation } from "./hero-evaluation"
 import { HeroTraitBoard } from "./hero-trait-board"
 import { HeroSectionNav } from "./hero-section-nav"
 import { HeroJumps } from "./hero-jumps"
+import { skillLabel } from "./skill-slot-label"
+import { SkillDemos } from "./skill-demos/skill-demo"
 import { AbilityPanel } from "./ability-panel"
 import { HeroRelated } from "./hero-related"
 import { HeroPosts } from "./hero-posts"
@@ -277,6 +279,12 @@ function AbilitiesSection({ hero, handbook }: { hero: HeroDetail; handbook: Hand
         )}
       </header>
       <AbilityPanel hero={hero} handbook={handbook} whole={whole} />
+      <SkillDemos
+        hero={hero}
+        skills={handbook.skills}
+        activeKey={handbook.active?.skillKey}
+        labelOf={(skill) => skillLabel(skill, handbook.locale)}
+      />
       <SkillVideoStrip
         videos={handbook.videos.skills}
         patchName={handbook.videos.patchName}

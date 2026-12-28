@@ -1,0 +1,155 @@
+/*
+ * One bar for the whole kit. The pictures stand over their own stretch of it, so where a press leads can be read off
+ * the bar; the second being watched arrives in --demo-now, set on the player for every frame.
+ */
+/* A wide page places the two rows on the panel's own grid, between the controls. */
+.wiki-demo-bar {
+  display: contents;
+}
+.wiki-demo-faces {
+  display: grid;
+  grid-area: 1 / 2;
+}
+.wiki-demo-faces > button {
+  font: var(--wiki-type-meta);
+  display: flex;
+  min-width: 0;
+  min-height: 40px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 0;
+  border: 0;
+  background: none;
+  color: var(--aov-muted);
+  cursor: pointer;
+}
+.wiki-demo-face-icon {
+  display: grid;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--aov-raised);
+}
+.wiki-demo-face-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-demo-faces > button > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-demo-faces > button[aria-current] {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .wiki-demo-faces > button:hover {
+    color: var(--aov-text);
+  }
+}
+.wiki-demo-faces > button:focus-visible {
+  border-radius: var(--aov-radius-control);
+  outline: 2px solid var(--wiki-edge-bright);
+}
+
+.wiki-demo-track {
+  grid-area: 2 / 2;
+  position: relative;
+  height: 24px;
+  border-radius: var(--aov-radius-control);
+}
+/* A situation: a hair of space before it, a wider one before a new ability. */
+.wiki-demo-track > i {
+  --demo-gap: 1px;
+  position: absolute;
+  top: 10px;
+  left: calc(var(--demo-from) / var(--demo-total) * 100% + var(--demo-gap));
+  width: calc(var(--demo-span) / var(--demo-total) * 100% - var(--demo-gap));
+  height: 4px;
+  overflow: hidden;
+  background: var(--aov-line-strong);
+}
+.wiki-demo-track > i[data-first] {
+  --demo-gap: 5px;
+}
+.wiki-demo-track > i:first-child {
+  --demo-gap: 0px;
+}
+.wiki-demo-track > i::before {
+  position: absolute;
+  inset: 0;
+  background: var(--wiki-edge);
+  content: "";
+  scale: clamp(0, (var(--demo-now) - var(--demo-from)) / var(--demo-span), 1) 1;
+  transform-origin: left;
+}
+.wiki-demo-track > i[data-current]::before {
+  background: var(--aov-accent);
+}
+.wiki-demo-track > b {
+  position: absolute;
+  top: 6px;
+  left: calc(var(--demo-now) / var(--demo-total) * 100%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--aov-accent-strong);
+  translate: -50% 0;
+}
+/* The control itself is the browser's own slider, unseen over the bar: it brings dragging, touch and the keyboard. */
+.wiki-demo-track > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.wiki-demo-track > input::-webkit-slider-thumb {
+  width: 1px;
+  height: 24px;
+  appearance: none;
+}
+.wiki-demo-track > input::-moz-range-thumb {
+  width: 1px;
+  height: 24px;
+  border: 0;
+}
+.wiki-demo-track:focus-within:has(> input:focus-visible) {
+  outline: 2px solid var(--wiki-edge-bright);
+}
+
+/* A phone sets each picture over its name, the bar right under the picture of the game. */
+@media (max-width: 899.98px) {
+  .wiki-demo-bar {
+    display: grid;
+  }
+  .wiki-demo-track {
+    grid-area: 1 / 1;
+  }
+  .wiki-demo-faces {
+    grid-area: 2 / 1;
+  }
+  .wiki-demo-face-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .wiki-demo-faces > button {
+    min-height: 52px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 2px;
+    text-align: center;
+  }
+  .wiki-demo-faces > button > span:last-child {
+    max-width: 100%;
+  }
+}
