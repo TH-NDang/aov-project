@@ -4,7 +4,6 @@ import { personRoleLabels, profileKindLabels } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 import { DivisionMark } from "./division-mark"
-import { GameMark } from "./game-mark"
 import { CompetitionLogo, StatusBadge } from "./competition-card"
 import { eventDays, hueOf, personRoleEnglish, profileKindEnglish, regionKey, regionName, TimeAgo } from "./community-ui"
 import { MatchStatus } from "./match-card"
@@ -159,7 +158,6 @@ function SuggestionMeta({ suggestion, named }: { suggestion: Suggestion; named?:
       return (
         <>
           <StatusBadge status={competitionStatus(suggestion.entry.content)} size="small" />
-          <GameMark game={tournament.game} short />
           <DivisionMark division={tournament.division} />
           <span>{eventDays(tournament)}</span>
         </>

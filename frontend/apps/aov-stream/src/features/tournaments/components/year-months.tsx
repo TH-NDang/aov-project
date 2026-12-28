@@ -1,10 +1,9 @@
-import { Link } from "react-router"
 import { FoldButton } from "../../../components/fold-button"
 import { RegionMark } from "../../../components/region-mark"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useFold } from "../../../lib/use-fold"
 import { yearEventDays, yearMonths, type YearEvent, type YearPlan } from "../../../lib/year-plan"
-import { useYearEventWords, YearEventArt } from "./year-event"
+import { useYearEventWords, YearEventArt, YearEventLine } from "./year-event"
 import "./year-months.css"
 
 /** Months shown before the reader asks for the whole year. */
@@ -24,7 +23,7 @@ function MonthEvent({ event, year }: { event: YearEvent; year: number }) {
   })
   return (
     <li data-main={!event.region || undefined}>
-      <Link to={`/competitions/${event.view.id}`}>
+      <YearEventLine event={event} className="tn-month-event">
         <span className="tn-month-mark">
           <YearEventArt event={event} without={<RegionMark code={event.region ?? "GLOBAL"} size={20} />} />
         </span>
@@ -37,7 +36,7 @@ function MonthEvent({ event, year }: { event: YearEvent; year: number }) {
             <RegionMark code={event.region} size={16} />
           </span>
         )}
-      </Link>
+      </YearEventLine>
     </li>
   )
 }

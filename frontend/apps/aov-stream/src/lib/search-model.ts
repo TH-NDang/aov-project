@@ -2,7 +2,6 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import { byRecency, competitionStatus, isOver } from "./competition-model.ts"
 import { aheadCompetitions } from "./directory-model.ts"
-import { gameNames } from "./other-games.ts"
 import { competitionNames } from "./season-name.ts"
 import { searchKey } from "./search-key.ts"
 import { competitionSearches } from "./search-vocabulary.ts"
@@ -43,13 +42,12 @@ export function matchRank(names: readonly (string | null | undefined)[], search:
 export const bestRank = (names: readonly (string | null | undefined)[], searches: readonly string[]) =>
   searches.reduce<MatchRank>((best, search) => Math.min(best, matchRank(names, search)) as MatchRank, NO_MATCH)
 
-/** A competition's names in every wording, its circuit's and their short names, and the other game it is of. */
+/** A competition's names in every wording, its circuit's and their short names. */
 const competitionSearchNames = (entry: CompetitionView) => [
   ...competitionNames(entry),
   entry.content.plan.circuit,
   entry.content.circuit?.name,
   entry.content.circuit?.shortName,
-  ...gameNames(entry),
 ]
 
 /** How well a competition's names, its circuit's and their short names answer a search, short names spelled out. */

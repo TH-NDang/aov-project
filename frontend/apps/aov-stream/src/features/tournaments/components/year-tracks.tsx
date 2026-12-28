@@ -1,12 +1,11 @@
 import type { CSSProperties } from "react"
-import { Link } from "react-router"
 import { RegionMark } from "../../../components/region-mark"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { competitionRegionName } from "../../../lib/competition-filters"
 import type { YearEvent, YearPlan } from "../../../lib/year-plan"
 import { YearBar } from "./year-bar"
-import { useYearEventWords, YearEventArt } from "./year-event"
+import { useYearEventWords, YearEventArt, YearEventLine } from "./year-event"
 import "./year-tracks.css"
 
 const MONTHS = Array.from({ length: 12 }, (_, at) => at)
@@ -28,7 +27,7 @@ function TrackEvent({ event, year, free }: { event: YearEvent; year: number; fre
       data-status={status?.toLowerCase()}
     >
       <Tip {...tip}>
-        <Link to={`/competitions/${event.view.id}`}>
+        <YearEventLine event={event} className="tn-tracks-event">
           <YearBar months={exact ? undefined : until - from} />
           <span className="tn-track-name">
             <YearEventArt event={event} />
@@ -37,7 +36,7 @@ function TrackEvent({ event, year, free }: { event: YearEvent; year: number; fre
               {line}
             </span>
           </span>
-        </Link>
+        </YearEventLine>
       </Tip>
     </li>
   )

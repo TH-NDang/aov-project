@@ -2,7 +2,6 @@ import type { CSSProperties } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { DivisionMark } from "./division-mark"
-import { GameMark } from "./game-mark"
 import { StreamCircuitMark } from "./stream-circuit-mark"
 import { StreamIcon } from "./stream-icon"
 import { StreamImage } from "./stream-image"
@@ -110,7 +109,6 @@ export function CompetitionCard({ entry }: { entry: CompetitionView }) {
         </Tip>
         <span className="tn-card-meta">
           <TierMark entry={entry} size={18} />
-          <GameMark game={tournament.game} />
           <DivisionMark division={tournament.division} />
           {eventDays(tournament)}
         </span>

@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionView } from "@aov/community-contracts"
 import { aheadCompetitions } from "../src/lib/directory-model.ts"
+import { OTHER_GAME_EVENTS } from "../src/lib/other-games.ts"
 import { openingYear, yearEventDays, yearMonths, yearPlans, type YearPlan } from "../src/lib/year-plan.ts"
 import { competition } from "./fixtures/competition.ts"
 
@@ -143,13 +144,36 @@ test("an event says whom it is for, then a part of it that is for others", () =>
   assert.ok(plan!.lines[0]!.lanes[0]![0]!.room.until > 6, "the line under a short name takes its room too")
 })
 
-test("the tag of another game takes its room on the line under a short name", () => {
-  const room = (extra: object) => {
-    const [plan] = yearPlans([months("kwc", "2027-07", undefined, { region: "GLOBAL", ...extra })], NOW)
-    return plan!.lines[0]!.lanes[0]![0]!.room.until
-  }
+test("a tournament of another game joins the calendar of a year that has events of the site, and opens none", () => {
+  const [plan] = yearPlans(
+    [months("aic", "2027-05", "2027-06", { region: "GLOBAL", tier: "S" })],
+    NOW,
+    OTHER_GAME_EVENTS,
+  )
 
-  assert.ok(room({ game: "HONOR_OF_KINGS" }) > room({}))
+  assert.deepEqual(
+    yearMonths(plan!).map(({ month, events: [event] }) => [
+      month,
+      event!.view.id,
+      event!.game?.short,
+      event!.divisions,
+    ]),
+    [
+      [1, "kws-4", "HoK", ["WOMEN"]],
+      [5, "aic", undefined, []],
+      [7, "kwc-2027", "HoK", []],
+      [12, "kic-2027", "HoK", []],
+    ],
+  )
+  assert.deepEqual(yearPlans([], NOW, OTHER_GAME_EVENTS), [])
+  assert.deepEqual(
+    yearPlans(
+      [event("now", { status: "ONGOING", year: 2026, startsOn: "2026-12-01", endsOn: "2026-12-30" })],
+      NOW,
+      OTHER_GAME_EVENTS,
+    ).map(({ year }) => year),
+    [2026],
+  )
 })
 
 test("there is a calendar only for the years with something on or ahead", () => {

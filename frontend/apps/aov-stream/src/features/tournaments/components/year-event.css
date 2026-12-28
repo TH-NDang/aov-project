@@ -21,13 +21,29 @@
   font-size: var(--line, 12px);
   line-height: var(--line-height, 16px);
 }
-.tn-year-line > span:last-child:not(.hub-division, .hub-game) {
+.tn-year-state {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tn-year-line > span:not(.hub-division, .hub-game) > svg {
+.tn-year-state > svg {
   display: inline;
   margin-right: 4px;
   vertical-align: -2px;
+}
+/* The emblem and the name of another game, in the ink of the page among quieter facts. */
+.tn-year-game {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--hub-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tn-year-game > i {
+  display: grid;
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
 }

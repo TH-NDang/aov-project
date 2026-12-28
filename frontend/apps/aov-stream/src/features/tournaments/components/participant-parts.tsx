@@ -3,7 +3,6 @@ import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
 import { DivisionMark } from "../../../components/division-mark"
-import { GameMark } from "../../../components/game-mark"
 import { CompetitionLogo } from "../../../components/competition-card"
 import { eventDays } from "../../../components/community-ui"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -92,7 +91,6 @@ export function SeasonLine({
           </Link>
         </Tip>
         <small>
-          <GameMark game={tournament.game} />
           <DivisionMark division={tournament.division} />
           {eventDays(tournament)}
         </small>

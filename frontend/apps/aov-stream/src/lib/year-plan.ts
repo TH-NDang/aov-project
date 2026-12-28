@@ -7,6 +7,7 @@ import { competitionChampion, type ChampionTeam } from "./champion-model.ts"
 import { isArea } from "./competition-filters.ts"
 import { competitionStatus, isOver, type CompetitionStatus } from "./competition-model.ts"
 import { eventFamilies } from "./event-families.ts"
+import type { OtherGame, OtherGameEvent } from "./other-games.ts"
 import { seasonOfYear, shortCompetitionName } from "./season-name.ts"
 
 /** A letter of a name, and the picture beside it, in months of the calendar as a page at its widest draws them. */
@@ -18,12 +19,17 @@ const GAME = 0.6
 const DIVISION: Record<Division, number> = { MEN: 0.6, WOMEN: 0.7, OPEN: 0.85 }
 const TIERS = ["S", "A", "B", "C", "D"]
 
+/** What the calendar reads of an event: a competition, or what is known of a tournament of another game. */
+type EventView = { id: string; content: Pick<CompetitionView["content"], "tournament" | "circuit"> }
+
 /**
  * A main event on the calendar of a year. Places are counted in months from 1 January: 0 is that day, 1.5 the middle of
  * February, 12 the end of the year. `from` and `until` are when it is played; `room` is what its name takes as well.
  */
 export type YearEvent = {
-  view: CompetitionView
+  view: EventView
+  /** The other game it is of. The site has no page of such an event. */
+  game: OtherGame | null
   /** The region whose league it is, null for an international event. */
   region: string | null
   /** Its qualifiers, wildcards and other parts, in playing order. */
@@ -65,53 +71,67 @@ function placeOf(day: string, year: number, end = false) {
  * The region whose league an event is, from its circuit. The region an event itself is recorded with is where it is held,
  * which is a host country for an international event: the top tier and an area of several countries tell those.
  */
-function leagueRegion({ content: { circuit, tournament } }: CompetitionView) {
+function leagueRegion({ content: { circuit, tournament } }: EventView) {
   if (circuit?.region) return circuit.region
   const { region, tier } = tournament
   return region && tier !== "S" && !isArea(region) ? region : null
 }
 
-const tierRank = ({ content }: CompetitionView) => {
+const tierRank = ({ content }: EventView) => {
   const rank = TIERS.indexOf(content.tournament.tier ?? "")
   return rank < 0 ? TIERS.length : rank
 }
 
-const divisionsOf = (view: CompetitionView, parts: CompetitionView[]) => {
+const divisionsOf = (view: EventView, parts: CompetitionView[]) => {
   const [own, ...others] = [view, ...parts].map(({ content }) => content.tournament.division)
   return own ? [...new Set([own, ...others.flatMap((division) => division ?? [])])] : []
 }
 
 /** The months a name takes beside its picture: two events of one lane never stand closer than that. */
-const nameRoom = (view: CompetitionView, divisions: Division[], year: number) =>
+const nameRoom = ({ view, divisions, game }: Pick<YearEvent, "view" | "divisions" | "game">, year: number) =>
   PICTURE +
   Math.max(
     LETTER * seasonOfYear(shortCompetitionName(view), year).length,
-    divisions.length || view.content.tournament.game
-      ? DAYS + divisions.reduce((sum, division) => sum + DIVISION[division], view.content.tournament.game ? GAME : 0)
+    divisions.length || game
+      ? DAYS + divisions.reduce((sum, division) => sum + DIVISION[division], game ? GAME : 0)
       : 0.6,
   )
 
-function yearEvent(view: CompetitionView, parts: CompetitionView[], year: number, now: number): YearEvent | null {
+/** What an event is before it is laid on a year. */
+type Listed = Pick<YearEvent, "view" | "game" | "parts" | "status" | "winner">
+
+function listed(view: CompetitionView, parts: CompetitionView[], now: number): Listed {
+  const status = competitionStatus(view.content, now)
+  const winner = status === "FINISHED" ? (competitionChampion(view)?.winner ?? null) : null
+  return { view, game: null, parts, status, winner }
+}
+
+const listedElsewhere = ({ game, tournament }: OtherGameEvent): Listed => ({
+  view: { id: tournament.code, content: { tournament } },
+  game,
+  parts: [],
+  status: "ANNOUNCED",
+  winner: null,
+})
+
+function yearEvent(event: Listed, year: number): YearEvent | null {
+  const { view, parts } = event
   const span = eventSpan(view.content.tournament)
   if (!span || Number(span.from.slice(0, 4)) > year || Number(span.until.slice(0, 4)) < year) return null
   const from = placeOf(span.from, year)
   const until = placeOf(span.until, year, true)
   // Late in the year the name runs back from the event instead of on into the next year.
   const divisions = divisionsOf(view, parts)
-  const named = nameRoom(view, divisions, year)
+  const named = nameRoom({ ...event, divisions }, year)
   const start = Math.min(from, 12 - named)
-  const status = competitionStatus(view.content, now)
   return {
-    view,
+    ...event,
     region: leagueRegion(view),
-    parts,
     divisions,
     from,
     until,
     room: { from: start, until: Math.max(until, start + named) },
     exact: span.exact,
-    status,
-    winner: status === "FINISHED" ? (competitionChampion(view)?.winner ?? null) : null,
   }
 }
 
@@ -136,9 +156,10 @@ const regionRank = (region: string | null) => {
 
 /**
  * The years with events that are on or still to come, each with every main event of it: those over keep their champion.
- * An event that was called off, or has neither a day nor a month, is on no calendar.
+ * An event that was called off, or has neither a day nor a month, is on no calendar. The tournaments `elsewhere`, of
+ * other games, join a year that has events of its own.
  */
-export function yearPlans(views: CompetitionView[], now = Date.now()): YearPlan[] {
+export function yearPlans(views: CompetitionView[], now = Date.now(), elsewhere: OtherGameEvent[] = []): YearPlan[] {
   const today = dayKeyInZone(now, currentTimeZone())
   const families = eventFamilies(views, (view) => view).filter(
     ({ head }) => competitionStatus(head.content, now) !== "CANCELLED",
@@ -150,8 +171,9 @@ export function yearPlans(views: CompetitionView[], now = Date.now()): YearPlan[
     for (let year = Number(span.from.slice(0, 4)); year <= Number(span.until.slice(0, 4)); year++)
       if (year >= Number(today.slice(0, 4))) years.add(year)
   }
+  const all = [...families.map(({ head, parts }) => listed(head, parts, now)), ...elsewhere.map(listedElsewhere)]
   return [...years].sort().map((year) => {
-    const events = families.flatMap(({ head, parts }) => yearEvent(head, parts, year, now) ?? [])
+    const events = all.flatMap((event) => yearEvent(event, year) ?? [])
     const regions = [...new Set(events.map(({ region }) => region))]
     return {
       year,

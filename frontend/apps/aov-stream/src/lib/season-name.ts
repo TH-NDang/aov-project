@@ -32,8 +32,11 @@ export function seasonInYear(name: string, circuit: string, year: number) {
 }
 
 /** A competition's name in short, such as "AIC 2026": its circuit's short name and the season. */
-export const shortCompetitionName = ({ content: { tournament, circuit } }: CompetitionView) =>
-  circuitShortName(tournament.name, circuit)
+export const shortCompetitionName = ({
+  content: { tournament, circuit },
+}: {
+  content: Pick<CompetitionView["content"], "tournament" | "circuit">
+}) => circuitShortName(tournament.name, circuit)
 
 /** Every way a search may name a competition: whole and short, as published and in the words of each language. */
 export const competitionNames = (view: CompetitionView) => [

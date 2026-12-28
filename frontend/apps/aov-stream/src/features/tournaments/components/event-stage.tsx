@@ -1,5 +1,4 @@
 import { DivisionMark } from "../../../components/division-mark"
-import { GameMark } from "../../../components/game-mark"
 import { MaybeLogos } from "../../../components/maybe-logos"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
@@ -110,7 +109,6 @@ export function EventStage({ entry }: { entry: CompetitionView }) {
             </Tip>
           </h3>
           <p>
-            <GameMark game={tournament.game} />
             <DivisionMark division={tournament.division} names={EVENT_DIVISIONS} size={15} />
             <span>{eventDays(tournament)}</span>
             {plan.entrants.length > 0 && (
@@ -195,7 +193,6 @@ export function ComingEvent({ entry, alone }: { entry: CompetitionView; alone?: 
             </strong>
           </Tip>
           <span>
-            <GameMark game={tournament.game} />
             <DivisionMark division={tournament.division} />
             <span>{eventDays(tournament)}</span>
             {plan.entrants.length > 1 && (

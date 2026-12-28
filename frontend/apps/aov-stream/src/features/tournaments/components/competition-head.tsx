@@ -4,7 +4,6 @@ import { prizeLedger } from "@aov/community-contracts/prize-money"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { DivisionMark } from "../../../components/division-mark"
-import { GameMark } from "../../../components/game-mark"
 import { eventDays } from "../../../components/community-ui"
 import { CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { RegionMark } from "../../../components/region-mark"
@@ -90,16 +89,6 @@ export function CompetitionHead({
                 ) : (
                   <b>{eventName(circuit.shortName || circuit.name)}</b>
                 )}
-              </p>
-            )}
-            {tournament.game && (
-              <p className="tn-head-circuit">
-                <span>{text("Giải của", "A tournament of")}</span>
-                <Tip label={text("Có đội Liên Quân tham dự", "Teams of Arena of Valor play in it too")}>
-                  <span>
-                    <GameMark game={tournament.game} />
-                  </span>
-                </Tip>
               </p>
             )}
             <div className="tn-head-name">

@@ -2,6 +2,7 @@ import { useMemo } from "react"
 import type { CompetitionView } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { OTHER_GAME_EVENTS } from "../../../lib/other-games"
 import { roadmapOf } from "../../../lib/roadmaps"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { openingYear, yearPlans } from "../../../lib/year-plan"
@@ -19,7 +20,7 @@ import "./year-plan.css"
 export function YearPlan({ items }: { items: CompetitionView[] }) {
   const { text } = useStreamLocale()
   const compact = usePageLayout() === "compact"
-  const plans = useMemo(() => yearPlans(items), [items])
+  const plans = useMemo(() => yearPlans(items, Date.now(), OTHER_GAME_EVENTS), [items])
   const [chosen, choose] = useEntryState<number | null>("year-plan", null)
   const plan = plans.find(({ year }) => year === (chosen ?? openingYear(plans))) ?? plans[0]
   if (!plan) return null
