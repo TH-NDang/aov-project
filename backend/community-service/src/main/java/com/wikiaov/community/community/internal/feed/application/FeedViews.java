@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-/** What the feed shows besides posts (03, ADR-073): videos, the pages that posted lately and what is talked about. */
+/** What the feed shows besides posts (03, ADR-073): videos, broadcasts, channels and the pages that posted lately. */
 public final class FeedViews {
     private FeedViews() {
     }
@@ -120,26 +120,6 @@ public final class FeedViews {
             List<ActivePage> items
     ) {
         public ActivePages {
-            items = List.copyOf(items);
-        }
-    }
-
-    /**
-     * A hero several voices named within the last days: {@code voices} counts the channels, pages and members,
-     * {@code videos} and {@code posts} what they published.
-     */
-    public record Topic(
-            String subject,
-            int voices,
-            int videos,
-            int posts
-    ) {
-    }
-
-    public record Topics(
-            List<Topic> items
-    ) {
-        public Topics {
             items = List.copyOf(items);
         }
     }

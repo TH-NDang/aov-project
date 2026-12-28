@@ -64,12 +64,6 @@ final class KeptReading<T> {
         return value;
     }
 
-    /** Whether there is an answer that was read, and not only the empty one before any. */
-    boolean known() {
-        get();
-        return readAt.isAfter(Instant.EPOCH);
-    }
-
     /** Goes on with the stored answer, once, before the first answer is given. */
     private synchronized void restore() {
         if (restored) {

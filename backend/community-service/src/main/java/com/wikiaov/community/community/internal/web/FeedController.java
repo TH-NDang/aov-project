@@ -6,7 +6,6 @@ import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedV
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideos;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.LiveNow;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.OfficialChannels;
-import com.wikiaov.community.community.internal.feed.application.FeedViews.Topics;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
 import com.wikiaov.community.platform.ApiPaths;
 import com.wikiaov.community.platform.PageSlice;
@@ -88,13 +87,6 @@ class FeedController implements FeedApi {
     public ResponseEntity<ActivePages> pages() {
         QueryParameters.requireOnly(request, Set.of());
         return kept(feed.pages());
-    }
-
-    @Override
-    @GetMapping(path = ApiPaths.ROOT + "/feed/topics", version = "1")
-    public ResponseEntity<Topics> topics() {
-        QueryParameters.requireOnly(request, Set.of());
-        return kept(feed.topics());
     }
 
     /** What stands in until the first reading after a start is done: a reader asks again in a moment. */

@@ -5,7 +5,6 @@ import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedV
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideos;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.LiveNow;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.OfficialChannels;
-import com.wikiaov.community.community.internal.feed.application.FeedViews.Topics;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
 import com.wikiaov.community.platform.PageSlice;
 import io.swagger.v3.oas.annotations.Operation;
@@ -47,7 +46,4 @@ public interface FeedApi {
 
     @Operation(operationId = "feedApi_pages", summary = "Pages that published lately", description = "Public. Up to 24 pages by the time of their latest post or upload; an official page with something from the last day comes first.")
     ResponseEntity<ActivePages> pages();
-
-    @Operation(operationId = "feedApi_topics", summary = "What people talk about", description = "Public. Up to 8 heroes that at least three channels, pages or members named within a week, in a video's title or as the subject of a post.")
-    ResponseEntity<Topics> topics();
 }

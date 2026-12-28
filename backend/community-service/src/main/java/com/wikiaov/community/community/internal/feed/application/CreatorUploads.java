@@ -33,11 +33,6 @@ class CreatorUploads {
         return kept.get().items();
     }
 
-    /** Whether the uploads were read once, by this start or one before it. */
-    boolean known() {
-        return kept.known();
-    }
-
     private FeedVideos read(FeedVideos before) {
         var heroes = new NamedHeroes(heroNames, before.items());
         return new FeedVideos(book.creators().stream()

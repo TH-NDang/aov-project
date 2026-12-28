@@ -213,26 +213,6 @@ class FeedApiIntegrationTest {
         assertThat(items.get(0).path("latestAt").asString()).isNotBlank();
     }
 
-    @Test
-    void aHeroThreeMembersNameIsTalkedAbout() throws Exception {
-        var hero = "hero:" + UUID.randomUUID();
-        var quiet = "hero:" + UUID.randomUUID();
-        for (int voice = 0; voice < 3; voice++) {
-            write("voice-" + UUID.randomUUID(), Map.of("body", "About it", "publish", true, "subjects",
-                    voice == 0 ? List.of(hero, quiet) : List.of(hero)));
-        }
-
-        var topics = api.send(get(ROOT + "/feed/topics"), null, 200).path("items");
-
-        var named = new ArrayList<String>();
-        topics.forEach(topic -> named.add(topic.path("subject").asString()));
-        assertThat(named).contains(hero).doesNotContain(quiet);
-        var topic = topics.get(named.indexOf(hero));
-        assertThat(topic.path("voices").asInt()).isEqualTo(3);
-        assertThat(topic.path("posts").asInt()).isEqualTo(3);
-        assertThat(topic.path("videos").asInt()).isZero();
-    }
-
     /** The order {@code posts} come in, among whatever else the feed holds. */
     private List<String> order(MockHttpServletRequestBuilder feed,
             String... posts) throws Exception {

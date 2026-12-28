@@ -123,15 +123,6 @@ class CreatorUploadsTest {
     }
 
     @Test
-    void theUploadsAreKnownOnceTheyWereReadByThisStartOrOneBeforeIt() {
-        assertThat(uploads.known()).isFalse();
-        behind.poll().run();
-
-        assertThat(uploads.known()).isTrue();
-        assertThat(started().known()).isTrue();
-    }
-
-    @Test
     void aVideoKeepsTheHeroesItNamedWhileTheWikiCannotBeAsked() {
         uploads.videos();
         behind.poll().run();
