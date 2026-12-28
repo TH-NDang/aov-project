@@ -160,6 +160,15 @@ test("a competition tells who it lists for a team, without those it no longer co
   )
 })
 
+test("a voice keeps the region its flag is drawn from, and none where the scene tells none", () => {
+  const voice = { id: "a", name: "A", roles: ["CASTER"], competitionId: "c" } satisfies SceneVoice
+  const shown = sceneVoices([{ ...voice, region: "TW" }, voice])
+  assert.deepEqual(
+    shown.map(({ region }) => region),
+    ["TW", undefined],
+  )
+})
+
 test("a voice is named by what it mostly does, and one that only came as a guest is left out", () => {
   const voice = (id: string, ...roles: SceneVoice["roles"]) => ({ id, name: id, roles, competitionId: "c" })
   const shown = sceneVoices([

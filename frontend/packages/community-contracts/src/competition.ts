@@ -333,8 +333,17 @@ export type SceneTeam = {
   players: SceneMember[]
   staff: SceneCoach[]
 }
-/** Someone heard or seen on the broadcasts, what they do there, and the newest competition they did. */
-export type SceneVoice = { id: string; name: string; roles: PersonRole[]; competitionId: string }
+/**
+ * Someone heard or seen on the broadcasts, what they do there, and the newest competition they did. `region` is that of
+ * the newest one of a region's own circuit, not of the host of an international event; absent while they did none.
+ */
+export type SceneVoice = {
+  id: string
+  name: string
+  region?: CompetitiveRegion | null
+  roles: PersonRole[]
+  competitionId: string
+}
 /**
  * Who plays now: the teams of the competitions since the day `since` and the voices of their broadcasts, the latest
  * seen first. `resting` teams of older competitions are not among them, the first seen in `firstYear`.

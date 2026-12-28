@@ -34,6 +34,16 @@
   display: grid;
   color: var(--hub-text);
 }
+.vb-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.vb-flag {
+  display: inline-flex;
+  flex: none;
+}
 .vb b {
   overflow: hidden;
   font-size: 14px;
@@ -47,7 +57,7 @@
   font-size: 12px;
   line-height: 16px;
 }
-.vb-portraits img {
+.vb-portraits a > img {
   display: block;
   width: 100%;
   height: auto;
@@ -85,6 +95,9 @@
   }
   .vb-portraits li {
     scroll-snap-align: start;
+  }
+  .vb-portraits .vb-name {
+    gap: 4px;
   }
   .vb-others {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));

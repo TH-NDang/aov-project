@@ -117,13 +117,13 @@ export function rosterAt({ content }: CompetitionView, teamId: string): Pick<Sce
 
 /** What someone does on the broadcasts, the first of these being what they are named by; a guest is no voice of theirs. */
 const VOICE_ROLES = ["HOST", "CASTER", "INTERVIEWER"] as const
-export type ShownVoice = { id: string; name: string; role: (typeof VOICE_ROLES)[number] }
+export type ShownVoice = Pick<SceneVoice, "id" | "name" | "region"> & { role: (typeof VOICE_ROLES)[number] }
 
 /** The voices of the broadcasts with what each mostly does, without those who only came as guests. */
 export const sceneVoices = (voices: readonly SceneVoice[]) =>
-  voices.flatMap(({ id, name, roles }): ShownVoice[] => {
+  voices.flatMap(({ id, name, region, roles }): ShownVoice[] => {
     const role = VOICE_ROLES.find((one) => roles.includes(one))
-    return role ? [{ id, name, role }] : []
+    return role ? [{ id, name, region, role }] : []
   })
 
 const LANES = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"] as const

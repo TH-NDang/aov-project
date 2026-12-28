@@ -4,8 +4,11 @@ import { personRoleLabels } from "@aov/community-contracts"
 import { useDragScroll } from "@aov/ui/hooks/use-drag-scroll"
 import { personRoleEnglish } from "../../../components/community-ui"
 import { PlayerMark } from "../../../components/player-mark"
+import { RegionMark } from "../../../components/region-mark"
 import { SlideWay } from "../../../components/slide-way"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
+import { competitionRegionName } from "../../../lib/competition-filters"
 import { participantPath } from "../../../lib/participant-model"
 import { sceneVoices, type ShownVoice } from "../../../lib/scene-model"
 import { competitionSceneQuery } from "../../../lib/tournament-api"
@@ -15,7 +18,7 @@ import { VOICE_PHOTOS } from "./voice-photos"
 import "./voice-board.css"
 
 /**
- * Who casts and hosts the broadcasts, with what each does there: those with a photo as portraits in a row that slides
+ * Who casts and hosts the broadcasts, with where and what each does there: those with a photo as portraits in a row that slides
  * where it is too long, then the others by their mark. It is read once the reader comes near.
  */
 export function VoiceBoard() {
@@ -50,27 +53,46 @@ function Voices({ voices }: { voices: readonly ShownVoice[] }) {
         <SlideWay box={ref} ends={ends} />
       </div>
       <ul className="vb-portraits" ref={ref} {...handlers}>
-        {portraits.map(({ id, name, role }) => (
-          <li key={id}>
-            <Link to={participantPath({ kind: "PERSON", id })} draggable={false}>
-              <img src={VOICE_PHOTOS[id]} alt="" width={360} height={450} loading="lazy" draggable={false} />
-              <b>{name}</b>
-              <small>{text(personRoleLabels[role], personRoleEnglish[role])}</small>
+        {portraits.map((voice) => (
+          <li key={voice.id}>
+            <Link to={participantPath({ kind: "PERSON", id: voice.id })} draggable={false}>
+              <img src={VOICE_PHOTOS[voice.id]} alt="" width={360} height={450} loading="lazy" draggable={false} />
+              <VoiceWords voice={voice} />
             </Link>
           </li>
         ))}
       </ul>
       <ul className="vb-others">
-        {others.map(({ id, name, role }) => (
-          <li key={id}>
-            <Link to={participantPath({ kind: "PERSON", id })}>
-              <PlayerMark name={name} size={36} round />
-              <b>{name}</b>
-              <small>{text(personRoleLabels[role], personRoleEnglish[role])}</small>
+        {others.map((voice) => (
+          <li key={voice.id}>
+            <Link to={participantPath({ kind: "PERSON", id: voice.id })}>
+              <PlayerMark name={voice.name} size={36} round />
+              <VoiceWords voice={voice} />
             </Link>
           </li>
         ))}
       </ul>
+    </>
+  )
+}
+
+/** Their name with the flag of the region whose broadcasts they do, over what they do there. */
+function VoiceWords({ voice: { name, region, role } }: { voice: ShownVoice }) {
+  const { text, languageTag } = useStreamLocale()
+  const place = region && competitionRegionName(region, languageTag)
+  return (
+    <>
+      <span className="vb-name">
+        <b>{name}</b>
+        {place && (
+          <Tip label={place}>
+            <span className="vb-flag" role="img" aria-label={place}>
+              <RegionMark code={region} size={16} />
+            </span>
+          </Tip>
+        )}
+      </span>
+      <small>{text(personRoleLabels[role], personRoleEnglish[role])}</small>
     </>
   )
 }
