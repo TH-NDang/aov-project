@@ -43,6 +43,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Nothing stands to the right of the last name on a wide page, so a short stretch need not cut it. */
+@media (min-width: 900px) {
+  .wiki-demo-faces > button:last-child > span:last-child {
+    overflow: visible;
+  }
+}
 .wiki-demo-faces > button[aria-current] {
   color: var(--aov-text);
   font-weight: 600;

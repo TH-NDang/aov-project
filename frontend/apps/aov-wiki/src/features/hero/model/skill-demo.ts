@@ -18,7 +18,7 @@ export interface DemoCase {
 
 /** One clip as a stretch of the whole demonstration: the clips play one after another as a single film. */
 export interface DemoChapter {
-  id: string
+  key: string
   skillKey: string | null
   /** Where the clip starts in the whole film, in seconds. */
   start: number
@@ -30,15 +30,23 @@ export interface DemoChapter {
 
 const wording = (texts: SkillDemoText[], locale: string) => pickTranslation(texts, locale)?.text ?? ""
 
-/** The clips that can be played, in order, with their words in the reader's language. */
-export function readChapters(demos: readonly SkillDemo[] | undefined, locale: string): DemoChapter[] {
+/**
+ * The clips that can be played, in order, with their words in the reader's language. A clip of an ability the kit does
+ * not have, such as one a rework took away, is left out.
+ */
+export function readChapters(
+  demos: readonly SkillDemo[] | undefined,
+  skillKeys: readonly string[],
+  locale: string,
+): DemoChapter[] {
   let start = 0
   return (demos ?? []).flatMap((demo) => {
     const video = demo.video.currentVersion?.url
     const still = demo.still.currentVersion?.url
     if (!video || !still || !demo.cases.length || !(demo.durationSeconds > 0)) return []
+    if (demo.skillKey !== null && !skillKeys.includes(demo.skillKey)) return []
     const chapter: DemoChapter = {
-      id: demo.id,
+      key: demo.key,
       skillKey: demo.skillKey,
       start,
       length: demo.durationSeconds,

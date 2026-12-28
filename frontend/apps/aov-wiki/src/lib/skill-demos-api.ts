@@ -32,7 +32,8 @@ export interface SkillDemoCase {
 
 /** A clip filmed in the game that shows one ability in several situations, or a combo of the whole kit. */
 export interface SkillDemo {
-  id: string
+  /** Names the clip within its hero. */
+  key: string
   /** The ability it shows; null for a combo. */
   skillKey: string | null
   durationSeconds: number

@@ -91,7 +91,8 @@
 .wiki-demo-note > span {
   position: absolute;
   width: max-content;
-  max-width: 48cqi;
+  max-width: 56cqi;
+  text-wrap: pretty;
 }
 .wiki-demo-note[data-along="above"] > span {
   bottom: calc(var(--demo-ring) / 2 + 8px);

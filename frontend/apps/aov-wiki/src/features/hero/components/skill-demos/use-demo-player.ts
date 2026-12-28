@@ -62,7 +62,7 @@ export function useDemoPlayer(chapters: readonly DemoChapter[], frame: RefObject
   useEffect(() => {
     if (!order) return
     const target = chapters[order.chapter]
-    const video = target && videos.current.get(target.id)
+    const video = target && videos.current.get(target.key)
     for (const other of videos.current.values()) if (other !== video) other.pause()
     if (!video) return
     video.currentTime = order.time
@@ -71,12 +71,12 @@ export function useDemoPlayer(chapters: readonly DemoChapter[], frame: RefObject
   }, [chapters, order])
 
   useEffect(() => {
-    const video = current && videos.current.get(current.id)
+    const video = current && videos.current.get(current.key)
     if (video) video.playbackRate = slow ? 0.5 : 1
   }, [current, slow, order])
 
   useEffect(() => {
-    const video = current && videos.current.get(current.id)
+    const video = current && videos.current.get(current.key)
     if (!playing || !video) return
     let request = 0
     const looped = loop ? current.cases[caseAt(current, video.currentTime)] : undefined
@@ -107,7 +107,7 @@ export function useDemoPlayer(chapters: readonly DemoChapter[], frame: RefObject
       else videos.current.delete(id)
     }, []),
     onEnded: (id) => {
-      if (id !== current?.id) return
+      if (id !== current?.key) return
       if (loop) go(at, current.cases.at(-1)?.at ?? 0)
       else if (at + 1 < chapters.length) go(at + 1, 0)
       else {
@@ -117,10 +117,10 @@ export function useDemoPlayer(chapters: readonly DemoChapter[], frame: RefObject
       }
     },
     onPlaying: (id, now) => {
-      if (id === current?.id) setPlaying(now)
+      if (id === current?.key) setPlaying(now)
     },
     toggle: () => {
-      const video = current && videos.current.get(current.id)
+      const video = current && videos.current.get(current.key)
       if (video && playing) video.pause()
       else go(at, video ? video.currentTime : place.time)
     },

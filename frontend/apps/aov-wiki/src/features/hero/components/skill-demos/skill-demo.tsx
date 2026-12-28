@@ -27,8 +27,10 @@ type SkillDemosProps = {
 /** The abilities shown in the game, under their text. A hero nobody has filmed yet shows nothing. */
 export function SkillDemos(props: SkillDemosProps) {
   const { locale } = useWikiContext()
-  const { data } = useQuery(skillDemosQuery(props.hero.id))
-  const chapters = useMemo(() => readChapters(data, locale), [data, locale])
+  const { hero, skills } = props
+  const { data } = useQuery(skillDemosQuery(hero.id))
+  const kit = skills.map((skill) => skill.skillKey).join(" ")
+  const chapters = useMemo(() => readChapters(data, kit.split(" "), locale), [data, kit, locale])
   return chapters.length ? <SkillDemoFilm {...props} chapters={chapters} /> : null
 }
 
@@ -84,7 +86,7 @@ function DemoCases({ chapters, player }: { chapters: readonly DemoChapter[]; pla
   const steps = chapter.skillKey === null
   return (
     <SlideRow
-      key={chapter.id}
+      key={chapter.key}
       className="wiki-demo-cases"
       chosen={player.shown}
       row={{ className: "wiki-demo-cases-row", role: "group", "aria-label": text("Tình huống", "Situations") }}

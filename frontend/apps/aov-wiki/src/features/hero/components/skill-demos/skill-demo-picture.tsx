@@ -45,10 +45,10 @@ export function DemoPicture({ chapters, player }: { chapters: readonly DemoChapt
           (chapter, at) =>
             (at === player.chapter || at === player.chapter + 1) && (
               <video
-                key={chapter.id}
+                key={chapter.key}
                 ref={(video) => {
-                  player.setVideo(chapter.id, video)
-                  return () => player.setVideo(chapter.id, null)
+                  player.setVideo(chapter.key, video)
+                  return () => player.setVideo(chapter.key, null)
                 }}
                 src={chapter.video}
                 poster={chapter.still}
@@ -57,14 +57,14 @@ export function DemoPicture({ chapters, player }: { chapters: readonly DemoChapt
                 preload="auto"
                 playsInline
                 disablePictureInPicture
-                onPlay={() => player.onPlaying(chapter.id, true)}
-                onPause={() => player.onPlaying(chapter.id, false)}
-                onEnded={() => player.onEnded(chapter.id)}
+                onPlay={() => player.onPlaying(chapter.key, true)}
+                onPause={() => player.onPlaying(chapter.key, false)}
+                onEnded={() => player.onEnded(chapter.key)}
               />
             ),
         )
       ) : (
-        <img key={current.id} src={current.still} alt="" loading="lazy" />
+        <img key={current.key} src={current.still} alt="" loading="lazy" />
       )}
       <button
         type="button"

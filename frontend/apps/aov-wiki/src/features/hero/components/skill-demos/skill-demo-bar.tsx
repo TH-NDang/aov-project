@@ -35,7 +35,7 @@ export function DemoBar({
         {chapters.map((chapter, at) => (
           <button
             type="button"
-            key={chapter.id}
+            key={chapter.key}
             aria-current={at === player.chapter ? "true" : undefined}
             onClick={() => player.go(at, 0)}
           >
@@ -48,7 +48,7 @@ export function DemoBar({
         {chapters.map((chapter, at) =>
           chapter.cases.map((shown, position) => (
             <i
-              key={`${chapter.id}-${position}`}
+              key={`${chapter.key}-${position}`}
               data-current={at === player.chapter ? "" : undefined}
               data-first={position === 0 ? "" : undefined}
               style={
