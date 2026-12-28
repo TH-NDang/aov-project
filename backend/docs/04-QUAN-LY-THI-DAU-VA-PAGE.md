@@ -664,6 +664,9 @@ Xếp theo nhóm, trong nhóm theo khoảng cách tới hôm nay:
 
 Giải ở xa trong tương lai nằm xen giữa các giải đã qua cách hôm nay chừng ấy ngày, nên không chen lên đầu mà cũng không bị đẩy xuống cuối. Ngày quyết định, trạng thái chỉ dùng khi: giải ghi FINISHED hoặc CANCELLED thì không còn là đang diễn ra dù ngày chưa hết; giải không có ngày thì ONGOING vào nhóm 0, UPCOMING hoặc ANNOUNCED vào nhóm 1; giải ONGOING chỉ có ngày bắt đầu vẫn ở nhóm 0. Giải chỉ có năm thuộc nhóm 2, tính từ đầu đến cuối năm đó.
 
+Giải chưa có ngày nhưng có tháng dự kiến (ADR-096) xếp như giải kéo dài từ đầu tháng thứ nhất đến hết tháng cuối: nhóm 1 khi
+tháng ấy đang tới hoặc bắt đầu trong 30 ngày tới, còn lại ở nhóm 2, dù trạng thái là ANNOUNCED hay UPCOMING.
+
 Các mùa của một tổ chức hoặc hệ thống giải (`/admin/competitions`) dùng cùng thứ tự này.
 
 ### Đội và tuyển thủ: ngày hoạt động gần nhất
@@ -743,8 +746,8 @@ giải lặp lại một giải nhiều lần. Người dùng yêu cầu bỏ c�
 - Trang Giải đấu của Admin có hai cách xem, xem "Trang danh sách giải". Ở "Danh sách" các mùa mặc định gom theo hệ
   thống giải của kế hoạch; giải đứng một mình trong hệ thống của nó và giải chưa có hệ thống nằm chung ở cuối.
 - `GET /admin/tournaments/parts?parentId=` trả các phần chưa xóa của một giải chính; bỏ `parentId` thì trả mọi phần. Mỗi
-  dòng gồm `{id,parentId,name,logoUrl,logoDarkUrl,competitionType,status,tier,region,startsOn,endsOn}`, xếp theo giải chính, rồi
-  ngày bắt đầu, rồi tên.
+  dòng gồm `{id,parentId,name,logoUrl,logoDarkUrl,competitionType,status,tier,region,startsOn,endsOn,expectedFrom,expectedUntil}`,
+  xếp theo giải chính, rồi ngày bắt đầu hoặc tháng dự kiến, rồi tên.
 - `GET /competitions?mainEventId=` trả giải chính đó cùng các phần chưa xóa đã công bố của nó, như mọi bộ lọc khác của
   danh sách công khai (nhận cả `detail=LIST`). Phần được đọc từ danh sách giải, nên phần gắn sau khi đã công bố vẫn có
   mặt. Stream dùng nó để trang giải chính và trang của từng phần cùng hiện hàng "Các phần" và mục "Các phần của giải".
@@ -2095,6 +2098,31 @@ Hạng của một giải đã công bố là kết quả của điểm, chấm 
   hạng dự kiến. **Stream**: rê chuột vào icon hạng, ở đầu trang giải hay trong danh sách, để xem
   giải được điểm nhờ đâu, mất điểm vì đâu; trên điện thoại bấm vào hạng ở đầu trang giải.
 
+## Giải chưa có ngày và lịch của năm (28/12/2026, ADR-096)
+
+- **`expectedFrom`, `expectedUntil`** (`YYYY-MM`) của giải là những tháng ban tổ chức nói giải sẽ diễn ra, khi chưa công bố
+  ngày. Sai dạng, tháng cuối trước tháng đầu, hoặc chỉ có tháng cuối thì trả 400 `TOURNAMENT_INVALID_CONTENT`. Bỏ trống
+  `expectedUntil` là gói trong một tháng. Lưu giải có `startsOn` thì cả hai bị bỏ.
+- Mọi ứng dụng đọc thời gian của giải bằng `@aov/community-contracts/event-dates`: `eventSpan` (ngày thật, không có thì trọn
+  những tháng dự kiến, kèm `exact`), `monthsText`, `expectedMonthsText` ("Dự kiến tháng 2 – 4/2027").
+- **Admin**: form tạo giải và phần Thông tin của tab Thiết lập có hai ô "Dự kiến từ tháng", "Dự kiến đến tháng"; hai ô ẩn đi khi đã
+  ghi ngày bắt đầu.
+- **Lịch năm** trên trang Giải đấu của Stream (`src/lib/year-plan.ts`), giữa "Sắp diễn ra" và "Hệ thống giải": có mặt khi năm
+  đó còn giải đang hoặc chưa đấu; có nhiều năm như vậy thì có nút chọn năm, mở sẵn năm gần nhất còn giải chưa bắt đầu. Chỉ giải
+  chính, các phần đi theo giải chính. Giải bị hủy và giải không có cả ngày lẫn tháng thì không có mặt.
+  - Máy tính (`year-tracks.tsx`): mười hai tháng theo chiều ngang, mỗi khu vực một hàng, Quốc tế trên cùng. Giải trùng thời
+    gian xuống làn dưới, hạng cao hơn ở trên. Vạch liền là giải có ngày, vạch chia theo tháng là giải mới biết tháng. Có vạch
+    của hôm nay khi xem năm đang diễn ra.
+  - Điện thoại (`year-months.tsx`): từng tháng có giải bắt đầu, mỗi giải một dòng với cờ khu vực; mở sẵn bốn tháng kể từ tháng
+    còn giải chưa xong, "Xem cả năm" mở hết.
+  - Khu vực lấy từ hệ thống giải (`circuit.region`). Giải không có hệ thống giải thì lấy khu vực của giải; hạng S hoặc khu vực
+    nhiều nước là Quốc tế.
+- "Sắp diễn ra" chỉ còn giải đã có ngày, vì thẻ ở đó đếm ngược.
+- Trang của giải chưa có trận nào (`competition-waiting.tsx`): những tháng dự kiến trên dải mười hai tháng, và đương kim vô địch
+  của hệ thống giải.
+- Bảng "Hệ thống giải" bỏ qua hệ thống giải chưa có mùa nào trong ba năm đang hiện, nên giải của năm sau không chiếm chỗ. Trang
+  "Xem tất cả" chỉ cho giải không thuộc hệ thống nào một dòng riêng khi giải ấy đã bắt đầu.
+
 ## Khu vực đội và suất dự giải quốc tế (06/12/2026, ADR-051)
 
 Giải quốc tế (AIC, APL, AWC) lấy đội theo thứ hạng của các mùa giải nội địa trước đó. Chủ dự án chọn (06/12/2026) ghi cả
@@ -2391,6 +2419,10 @@ pg_trgm) và `tournament.name_words(name)` (số từ của tên), đều IMMUTA
 `tournament.search_names`. Không đổi dữ liệu và không thêm index: tìm kiếm vẫn quét như trước, hạng tính trên cột đã
 gấp sẵn.
 
+V071 phục vụ "Giải chưa có ngày" (ADR-096): hàm `tournament.month_start(text)` và hai cột sinh `expected_from` (ngày đầu của
+tháng đầu), `expected_until` (ngày cuối của tháng cuối) của `tournament.tournament`; view `tournament_window` dùng chúng thay cho
+ngày khi giải chưa có ngày. Không đổi dữ liệu.
+
 V069 phục vụ "Lượt xem bài viết và mục Đã xem" (ADR-093). `community.post_view_count` (post_id khóa chính và FK post, views):
 tổng lượt xem của bài, bài chưa có lượt thì không có dòng, cộng bằng INSERT ... ON CONFLICT DO UPDATE.
 `community.post_view_day` (post_id, day, views; khóa chính (post_id, day), index (day)): cùng những lượt ấy theo ngày của lịch
@@ -2474,7 +2506,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /admin/tournaments/facets?q=&alsoRegions=&status=&tier=&region=&year=&level=                                     | {total,statuses,tiers,regions,years}: số giải mỗi giá trị lọc còn lại theo từ khóa và các bộ lọc khác; `level=MAIN` đếm theo giải chính                                                                                                                                                                                                                                                                                                                                                                                         |
 | GET /admin/tournament-tiers/rules                                                                                    | Mọi luật tính hạng đã dùng, luật đang dùng trước: [{method,appliedAt?,moved?,rules?}]; `method` SOURCE, ROUTE, POINTS, chỉ POINTS có `rules` {criteria,roles,floors,measure,usual,events} (xem "Hạng giải tự tính")                                                                                                                                                                                                                                                                                                             |
 | GET /admin/tournaments/{id}/game-patches                                                                             | Mùa và patch của từng ván: tự ghi (`GAME`), theo dòng phiên bản của giai đoạn (`STAGE`) hoặc không có (`NONE`)                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| GET /admin/tournaments/parts?parentId=                                                                               | Các phần chưa xóa của một giải chính, hoặc mọi phần khi bỏ `parentId`: [{id,parentId,name,logoUrl,logoDarkUrl,competitionType,status,tier,region,startsOn,endsOn}]                                                                                                                                                                                                                                                                                                                                                              |
+| GET /admin/tournaments/parts?parentId=                                                                               | Các phần chưa xóa của một giải chính, hoặc mọi phần khi bỏ `parentId`: [{id,parentId,name,logoUrl,logoDarkUrl,competitionType,status,tier,region,startsOn,endsOn,expectedFrom,expectedUntil}]                                                                                                                                                                                                                                                                                                                                                              |
 | GET /admin/teams?q=&sort=&tournamentId=&state=&page=&size=                                                           | sort RECENT (mặc định), NAME, UPDATED. Dòng có thêm `lastActiveOn`, `context` TOURNAMENT khi thuộc giải; hai trường này không có khi không áp dụng                                                                                                                                                                                                                                                                                                                                                                              |
 | GET /admin/players?q=&sort=&teamId=&tournamentId=&state=&page=&size=                                                 | Như trên; `context` là TEAM_IN_TOURNAMENT, TEAM hoặc TOURNAMENT                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | POST /admin/players?allowSameName=                                                                                   | Tạo tuyển thủ; 409 `TOURNAMENT_PLAYER_SAME_NAME` khi trùng tên cùng quốc gia (xem "Tuyển thủ trùng tên và gộp hồ sơ")                                                                                                                                                                                                                                                                                                                                                                                                           |
