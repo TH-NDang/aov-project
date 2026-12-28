@@ -4,7 +4,7 @@ import type { GameContent, Lane, TournamentPlacement } from "@aov/community-cont
 import {
   championTeam,
   namesBestLineup,
-  usualFive,
+  playedFive,
   withBestLineup,
 } from "../src/features/tournaments/model/best-lineup-model"
 import { emptyParticipant, LANES } from "../src/features/tournaments/model/tournament-model"
@@ -23,7 +23,7 @@ const played = (...players: (string | null)[]): Pick<GameContent, "sides"> => {
   return { sides: [side("BLUE", "a", players), side("RED", "b", [])] }
 }
 const seats = (games: Pick<GameContent, "sides">[], teamId = "a") =>
-  usualFive(games, teamId)?.map(({ lane, playerId, games: count }): [Lane, string, number] => [lane, playerId, count])
+  playedFive(games, teamId)?.map(({ lane, playerId, games: count }): [Lane, string, number] => [lane, playerId, count])
 
 test("the player with the most games on a lane stands for it, in lane order", () => {
   const usual = played("sry", "pog", "fake", "erez", "difoxn")
@@ -59,8 +59,8 @@ test("a player who changed lanes stands once, on the lane they played most", () 
 })
 
 test("no five is told while a lane has nobody", () => {
-  assert.equal(usualFive([played("top", "jungle", "mid", null, "support")], "a"), null)
-  assert.equal(usualFive([played("top", "jungle", "mid", "dragon", "support")], "b"), null)
+  assert.equal(playedFive([played("top", "jungle", "mid", null, "support")], "a"), null)
+  assert.equal(playedFive([played("top", "jungle", "mid", "dragon", "support")], "b"), null)
 })
 
 test("the champion is the one team linked at the first place", () => {

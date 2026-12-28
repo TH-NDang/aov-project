@@ -32,10 +32,11 @@ export type LineupSeat = {
 }
 
 /**
- * The five a team played most with: on every lane the player with the most games there, each player once. The games tell
- * it rather than the roster, whose starter of a lane may have sat out or changed lanes. Null while a lane has nobody.
+ * The five a team played these games with, such as those of a final: on every lane the player with the most games there,
+ * each player once. The games tell it rather than the roster, whose starter of a lane may have sat out or changed lanes.
+ * Null while a lane has nobody.
  */
-export function usualFive(games: readonly Pick<GameContent, "sides">[], teamId: string): LineupSeat[] | null {
+export function playedFive(games: readonly Pick<GameContent, "sides">[], teamId: string): LineupSeat[] | null {
   const played = new Map<string, LineupSeat>()
   for (const { sides } of games)
     for (const side of sides)

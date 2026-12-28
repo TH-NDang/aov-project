@@ -52,6 +52,7 @@ function step(stages: TestStage[], content: Partial<TournamentContent> = {}, can
   const ws = {
     entry: { id: "event", content: { players: {}, tournament: tournament.content } },
     plan,
+    resolved: new Map(resolved.map((row) => [row.key, { ...row, seriesId: `s-${row.key}` }])),
     teams,
     team: (id: string) => ({ id, name: teams[id]?.name ?? id, shortName: id }),
     rosters: [],
@@ -210,30 +211,36 @@ const lineupTitle = "Đội hình tiêu biểu"
 const awardTitles = () =>
   [...document.querySelectorAll<HTMLInputElement>('[aria-label="Tên giải thưởng"]')].map((field) => field.value)
 
-/** One game team "a" played, with a player of its own on each lane. */
+/** A game of a match that team "a" played, with a player of its own on each lane, named by `who` and the lane. */
+const gameOf = (seriesId: string, who: string) => ({
+  content: {
+    seriesId,
+    sides: [
+      {
+        side: "BLUE",
+        teamId: "a",
+        bans: [],
+        participants: LANES.map(({ code }) => ({ ...emptyParticipant(code), playerId: `${who}-${code}` })),
+      },
+      { side: "RED", teamId: "b", bans: [], participants: [] },
+    ],
+  } as unknown as GameContent,
+})
+
+/** The champion played the final with other players than the semi-final, which had more games. */
 const championGames = {
-  games: [
-    {
-      content: {
-        sides: [
-          {
-            side: "BLUE",
-            teamId: "a",
-            bans: [],
-            participants: LANES.map(({ code }) => ({ ...emptyParticipant(code), playerId: `p-${code}` })),
-          },
-          { side: "RED", teamId: "b", bans: [], participants: [] },
-        ],
-      } as unknown as GameContent,
-    },
-  ],
+  games: [gameOf("s-SF1", "semi"), gameOf("s-SF1", "semi"), gameOf("s-F", "final")],
   entry: {
     id: "event",
-    content: { players: Object.fromEntries(LANES.map(({ code }) => [`p-${code}`, { nickname: code }])) },
+    content: {
+      players: Object.fromEntries(
+        ["semi", "final"].flatMap((who) => LANES.map(({ code }) => [`${who}-${code}`, { nickname: `${who} ${code}` }])),
+      ),
+    },
   },
 }
 
-test("the champion's five fill the best line-up of the form, and are written only once it is saved", async () => {
+test("the five the champion played the final with fill the best line-up, and are written only once it is saved", async () => {
   const content = { placements: [line("1", "a")], awards: [{ title: "FMVP", recipientName: "TOP" }] }
   await step(played, content, true, championGames)
 
@@ -250,13 +257,23 @@ test("the champion's five fill the best line-up of the form, and are written onl
     saved[0]!
       .awards!.slice(1)
       .map(({ title, playerId, recipientName, teamId }) => [title, playerId, recipientName, teamId]),
-    LANES.map(({ code }) => [lineupTitle, `p-${code}`, code, "a"]),
+    LANES.map(({ code }) => [lineupTitle, `final-${code}`, `final ${code}`, "a"]),
   )
 })
 
 test("a best line-up already written is not offered again", async () => {
   const awards = [{ title: lineupTitle, recipientName: "TOP" }]
   await step(played, { placements: [line("1", "a")], awards }, true, championGames)
+
+  await click(button("Sửa"), "edit")
+
+  assert.ok(button("Thêm giải thưởng"))
+  assert.equal(button("Điền Đội hình tiêu biểu"), undefined)
+})
+
+test("a competition without a final offers no best line-up", async () => {
+  const league = stage("Vòng bảng", "ROUND_ROBIN", roundRobin("G", "abc"))
+  await step([league], { placements: [line("1", "a")] }, true, championGames)
 
   await click(button("Sửa"), "edit")
 

@@ -5,8 +5,9 @@ import { Button } from "@aov/ui/components/button"
 import { confirmAction } from "@/components/confirm-dialog"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { FinalTableEditButton } from "@/features/tournaments/components/tournament-final-table-editor"
-import { usualFive } from "@/features/tournaments/model/best-lineup-model"
+import { playedFive } from "@/features/tournaments/model/best-lineup-model"
 import { CheckMark } from "./content-check"
+import { finalGames } from "./final-match"
 import { FinalNotes } from "./final-notes"
 import { FinalPlacesTable, placeLabel } from "./final-places-table"
 import { FinalScore } from "./final-score"
@@ -117,9 +118,9 @@ export function FinalPlaces({
                 const row = ws.rosters.find((entry) => entry.content.playerId === playerId)
                 return row && { id: row.content.teamId, name: ws.team(row.content.teamId).name }
               }}
-              usualFive={(teamId) => {
-                const seats = usualFive(
-                  (ws.games ?? []).map((game) => game.content),
+              fiveOfFinal={(teamId) => {
+                const seats = playedFive(
+                  finalGames(ws).map((game) => game.content),
                   teamId,
                 )
                 const names = seats?.flatMap(({ playerId }) => {

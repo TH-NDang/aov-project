@@ -31,8 +31,8 @@ import { LinkedNameField } from "./linked-name-field"
 type TableSources = {
   /** The team a player is rostered in at this tournament, filled in when they are picked for an award. */
   teamOfPlayer?: (playerId: string) => LinkedName | undefined
-  /** The five players a team played most with, in lane order; null while the games do not tell. */
-  usualFive?: (teamId: string) => LinkedName[] | null
+  /** The five players a team played the final with, in lane order; null while its games do not tell. */
+  fiveOfFinal?: (teamId: string) => LinkedName[] | null
 }
 
 /** Opens the editor of a tournament's final table. */
@@ -72,7 +72,7 @@ const shownText = (...parts: (string | null | undefined)[]) =>
 function FinalTableEditor({
   tournament,
   teamOfPlayer,
-  usualFive,
+  fiveOfFinal,
   onClose,
 }: { tournament: DocumentView<TournamentContent>; onClose: () => void } & TableSources) {
   const client = useQueryClient()
@@ -139,9 +139,9 @@ function FinalTableEditor({
       <X className="size-4" aria-hidden />
     </Button>
   )
-  // The best line-up is usually the champion's five, not always: it goes into the form to be checked before it is saved.
+  // The best line-up is usually the champion's five of the final, not always: it goes into the form to be checked first.
   const champion = namesBestLineup(awards) ? null : championTeam(placements)
-  const five = champion?.id ? usualFive?.(champion.id) : null
+  const five = champion?.id ? fiveOfFinal?.(champion.id) : null
   const placedTeams = (index: number) =>
     placements.flatMap((line, at) => (line.teamId && at !== index ? [line.teamId] : []))
   return (
@@ -283,7 +283,7 @@ function FinalTableEditor({
                   type="button"
                   variant="outline"
                   size="sm"
-                  title="Tuyển thủ đá nhiều ván nhất ở mỗi vị trí"
+                  title="Năm tuyển thủ của đội vô địch trong trận chung kết"
                   onClick={() => setAwards(withBestLineup(awards, champion, five))}
                 >
                   <UsersRound className="size-4" aria-hidden />
