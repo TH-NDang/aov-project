@@ -3440,6 +3440,8 @@ cause khác GAME_PATCH; nội dung khác vẫn bắt buộc. Các hồ sơ này 
 không vào GET /spells, /spells/{id} hoặc tham chiếu hiện hành. Dữ liệu nền AVAILABLE chưa rõ
 patch tuân theo quy tắc quan sát ở trên. GET /spells/archived?region&locale&page&size trả
 PageSlice các hồ sơ lưu trữ đã xuất bản (legacy/REMOVED, patch null) theo ruleset thị trường.
+Phụ trợ đã có một revision đã xuất bản gắn bản thì không còn trong danh sách này: lịch sử theo bản của nó cho biết nó có
+mặt lúc nào, và khi đã bị loại thì nó nằm trong `/spells/removed`.
 Revision của Phụ trợ có `archived:boolean` trong chi tiết và danh sách lịch sử, giúp client
 phân biệt hồ sơ cũ với baseline hiện hành chưa rõ patch mà không tải thêm content từng bản.
 Hồ sơ archived không được dùng làm nguồn gameplay mới; bổ sung nguồn loại bỏ qua API removals.
