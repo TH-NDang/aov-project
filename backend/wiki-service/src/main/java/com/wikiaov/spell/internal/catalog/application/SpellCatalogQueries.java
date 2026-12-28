@@ -423,9 +423,15 @@ class SpellCatalogQueries {
         if (!scope.allowUnscoped()) {
             return new PageSlice<>(List.of(), page, size, 0);
         }
+        var published = revisions.findByRulesetIdAndState(context.rulesetId(), RevisionState.PUBLISHED);
+        // Once a snapshot of a spell has a patch, its history says when it was in the game, so it leaves the archive.
+        var dated = published.stream().filter(revision -> revision.getEffectiveFromPatchVariantId() != null)
+                .map(SpellRevision::getOwnerId).collect(Collectors.toSet());
+
         Map<UUID, SpellRevision> archived = new HashMap<>();
-        revisions.findByRulesetIdAndState(context.rulesetId(), RevisionState.PUBLISHED).stream()
-                .filter(revision -> contentRules.archived(revision, revision.getGameplay()))
+        published.stream()
+                .filter(revision -> !dated.contains(revision.getOwnerId())
+                        && contentRules.archived(revision, revision.getGameplay()))
                 .sorted(Comparator.comparingLong(SpellRevision::getRevisionNo).reversed())
                 .forEach(revision -> archived.merge(revision.getOwnerId(), revision,
                         (kept, other) -> other.getPublicationSequence() > kept.getPublicationSequence()

@@ -383,6 +383,34 @@ class WarehouseCatalogIntegrationTest {
     }
 
     @Test
+    void aSpellLeavesTheArchiveOnceASnapshotOfItHasAPatch() throws Exception {
+        var content = new HashMap<String, Object>();
+        content.put("iconAssetId", icon(MediaSemanticType.SPELL_ICON));
+        content.put("cooldownSeconds", 90);
+        content.put("unlockType", "ACCOUNT_CREATION");
+        content.put("availability", "REMOVED");
+        content.put("legacy", true);
+        content.put("translations", List.of(text("vi-VN", "Lá chắn", "Phụ trợ của một mùa")));
+        var created = send(post(ROOT + "/spells"), Map.of("code", "season-shield", "rulesetId", RULESET,
+                "initialLocale", "vi-VN", "name", "Lá chắn", "content", content), 201);
+        send(post(draftPath("spells", created) + "/publish"), Map.of("expectedVersion", 1), 200);
+        var context = new GameplayContext(UUID.randomUUID(), "VN", RULESET, "warehouse-tests", PATCH,
+                "warehouse-tests", VARIANT, 1, Instant.now());
+        when(contexts.resolve(eq("VN"), any())).thenReturn(context);
+        assertThat(number(send(get("/api/wiki/v1/spells/archived"), null, 200), "totalElements")).isEqualTo(1);
+
+        jdbc.sql("INSERT INTO spell.spell_revision(id,owner_id,ruleset_id,revision_no,state,version,"
+                + "publication_sequence,published_at,cause,effective_from_patch_variant_id,icon_asset_id,gameplay,"
+                + "created_at,updated_at,created_by_issuer,created_by_subject,updated_by_issuer,updated_by_subject) "
+                + "SELECT gen_random_uuid(),owner_id,ruleset_id,2,state,version,2,published_at,cause,?,icon_asset_id,"
+                + "gameplay,created_at,updated_at,created_by_issuer,created_by_subject,updated_by_issuer,"
+                + "updated_by_subject FROM spell.spell_revision WHERE owner_id=?")
+                .params(VARIANT, UUID.fromString(created.get("id").toString())).update();
+
+        assertThat(number(send(get("/api/wiki/v1/spells/archived"), null, 200), "totalElements")).isZero();
+    }
+
+    @Test
     void availableAndArchivedBaselineSpellsCanPublishWithoutPatchAndClearAnIncorrectContext() throws Exception {
         var content = new HashMap<String, Object>();
         content.put("iconAssetId", icon(MediaSemanticType.SPELL_ICON));
