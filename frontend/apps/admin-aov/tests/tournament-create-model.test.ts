@@ -114,6 +114,12 @@ test("the next season is for whom the last one was, and a choice can be taken ba
   assert.equal("division" in createContent(changeField(open, "division", "", NOW).values), false)
 })
 
+test("a tournament of another game says so, and one of Arena of Valor says nothing", () => {
+  const { values } = withSource(newForm({}, NOW), { ...source, game: "HONOR_OF_KINGS" }, NOW)
+  assert.equal(createContent(values).game, "HONOR_OF_KINGS")
+  assert.equal("game" in createContent(withSource(newForm({}, NOW), source, NOW).values), false)
+})
+
 test("a new part keeps its main event, region and year whatever it is modelled on", () => {
   const main = { ...source, region: "TH", year: 2025, name: "Pro League" }
   const { values } = withSource(newForm(partDefaults("main", main), NOW), source, NOW)

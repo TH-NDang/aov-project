@@ -8,7 +8,14 @@ import { tournamentSlug } from "../model/season-name"
 import { RecordPicker } from "./record-picker"
 import { RegistryLogoField } from "./registry-logo"
 import { TEAM_REGIONS } from "./team-region"
-import { COMPETITION_TYPES, DIVISIONS, TOURNAMENT_STATUSES, TOURNAMENT_TIERS, VENUE_MODES } from "./tournament-metadata"
+import {
+  COMPETITION_TYPES,
+  DIVISIONS,
+  OTHER_GAMES,
+  TOURNAMENT_STATUSES,
+  TOURNAMENT_TIERS,
+  VENUE_MODES,
+} from "./tournament-metadata"
 
 type Props = { form: CreateForm; onChange: (key: CreateKey, value: string) => void }
 
@@ -49,6 +56,7 @@ function ChoiceField({
   options,
   required,
   optional,
+  usual,
 }: Props & {
   name: CreateKey
   label: string
@@ -56,6 +64,8 @@ function ChoiceField({
   required?: boolean
   /** Whether a choice can be taken back. */
   optional?: boolean
+  /** What no choice stands for, where that is an answer of its own. */
+  usual?: string
 }) {
   return (
     <label>
@@ -69,7 +79,9 @@ function ChoiceField({
         value={form.values[name]}
         onChange={(event) => onChange(name, event.target.value)}
       >
-        {(optional || !form.values[name]) && <option value="">Chọn {label.toLocaleLowerCase()}</option>}
+        {(optional || usual || !form.values[name]) && (
+          <option value="">{usual ?? `Chọn ${label.toLocaleLowerCase()}`}</option>
+        )}
         {Object.entries(options).map(([value, text]) => (
           <option key={value} value={value}>
             {text}
@@ -126,6 +138,7 @@ export function CreateTournamentFields({ form, onChange }: Props) {
       )}
       <ChoiceField {...field} name="region" label="Thị trường" options={REGIONS} required />
       <ChoiceField {...field} name="division" label="Giải nam hay nữ" options={DIVISIONS} optional />
+      <ChoiceField {...field} name="game" label="Giải của trò chơi" options={OTHER_GAMES} usual="Liên Quân Mobile" />
       <ChoiceField {...field} name="status" label="Trạng thái giải" options={TOURNAMENT_STATUSES} />
       {hasTier(values.competitionType) ? (
         <ChoiceField {...field} name="tier" label="Hạng dự kiến" options={TOURNAMENT_TIERS} />

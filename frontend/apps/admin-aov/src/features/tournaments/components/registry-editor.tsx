@@ -22,6 +22,7 @@ import {
 import {
   COMPETITION_TYPES,
   DIVISIONS,
+  OTHER_GAMES,
   RESULT_VERIFICATIONS,
   TOURNAMENT_STATUSES,
   VENUE_MODES,
@@ -72,6 +73,14 @@ function registryFields(kind: EditorKind): Field[] {
         key: "division",
         label: "Giải nam hay nữ",
         options: Object.entries(DIVISIONS).map(([id, name]) => ({ id, name })),
+      },
+      {
+        key: "game",
+        label: "Giải của trò chơi",
+        options: [
+          { id: "", name: "Liên Quân Mobile" },
+          ...Object.entries(OTHER_GAMES).map(([id, name]) => ({ id, name })),
+        ],
       },
       { key: "sourceUrl", label: "Nguồn kiểm chứng", type: "url" },
       { key: "logoUrl", label: "Đường dẫn logo", type: "url" },
@@ -258,7 +267,7 @@ function RegistryForm({
             required={field.required}
             onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))}
           >
-            <option value="">Chọn {field.label.toLocaleLowerCase()}</option>
+            {field.options.every(({ id }) => id) && <option value="">Chọn {field.label.toLocaleLowerCase()}</option>}
             {field.options.map((option) => (
               <option key={option.id} value={option.id}>
                 {option.name}
