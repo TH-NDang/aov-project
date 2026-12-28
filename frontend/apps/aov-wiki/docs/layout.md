@@ -397,7 +397,9 @@ số trang bị đọc từ danh mục như mọi trang khác.
 
 - **Hai tab, mỗi tab một địa chỉ**: "Thứ hạng" (`/matchups`) rồi "Khắc chế" (`/matchups/:heroCode`). Quay lại tab Khắc chế là
   về tướng đọc gần nhất. "Cách tính" ở cuối dòng tab nói mỗi con số từ đâu ra. Dưới tab là thanh nguồn (`SourceBar`, tham số
-  `source`): Tổng hợp, Đấu hạng, Giải đấu, Tuyển thủ, và một dòng nói nguồn ấy đọc gì.
+  `source`): Tổng hợp, Đấu hạng, Giải đấu, Tuyển thủ, và hai dòng: số liệu của nguồn ấy đến ngày nào, đã tính bản cập nhật nào;
+  rồi nguồn ấy đọc gì. Khi thị trường đã có bản mới hơn số liệu, dòng đầu nói thẳng "chưa có bản …" (`figureDays`; chủ dự án
+  muốn người đọc thấy ngày để yên tâm, 28/12/2026).
 - **Thứ hạng** (`TierRanking`): mỗi bậc một dòng, từ T0+ tới T4−, bỏ bậc không có tướng. Wide: năm đường là năm cột. Compact:
   một đường mỗi lần (tham số `lane`). Mũi tên ở góc mặt tướng là tướng đã được dời khỏi danh sách tuyển thủ do các
   bản sau đó. Rê chuột lên một tướng mở thẻ tổng quan; bấm thì sang tab Khắc chế của tướng ấy. Màn cảm ứng: chạm mở thẻ dạng

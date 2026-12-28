@@ -2,20 +2,27 @@
 .wiki-matchups-source {
   display: flex;
   min-width: 0;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
   padding: 12px 0 18px;
 }
-/* Two lines of it are as tall as the switch, so what is under it stays put from one source to the next. */
+/* Two lines for every source, so what is under it stays put; under the switch where they have no room beside it. */
 .wiki-matchups-source > p {
   display: flex;
   min-width: 0;
-  flex: 1;
+  flex: 1 1 340px;
   flex-wrap: wrap;
   gap: 0 14px;
   margin: 0;
   color: var(--aov-muted);
   font: var(--wiki-type-meta);
+}
+/* How new the figures are, on a line of its own over what they are. */
+.wiki-matchups-source > p > b {
+  width: 100%;
+  color: var(--aov-text);
+  font-weight: 500;
 }
 .wiki-matchups-source > p > span {
   display: inline-flex;

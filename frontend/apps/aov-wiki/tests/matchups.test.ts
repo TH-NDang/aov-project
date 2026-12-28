@@ -6,6 +6,7 @@ import type { HeroRow, ItemRow, LaneRow, MatchupFile } from "../src/features/mat
 import { guards, itemIdeas, rolesOf } from "../src/features/matchups/model/matchup-items.ts"
 import {
   cardSide,
+  figureDays,
   isContested,
   mainCount,
   matchupModel,
@@ -126,6 +127,19 @@ test("a card leaves out the hero it was opened from, and a guess where the abili
   assert.deepEqual(card("taara"), ["murad", "omega"])
   assert.equal(isContested(model, model.matchups.get("hayate>murad")!), true)
   assert.equal(isContested(model, model.matchups.get("hayate>omega")!), false)
+})
+
+test("the page says which day a source reaches, and when a newer version is out", () => {
+  const counted = { until: "2026-12-27", rankedWeek: ["2026-12-13", "2026-12-19"], listed: "2026-11-07" }
+  const days = { ...file.counted, ...counted, adjusted: "2026-12-10" } as MatchupFile["counted"]
+  assert.deepEqual(figureDays(days, "all", { code: "2026-12-10" }), {
+    until: "2026-12-27",
+    adjusted: "2026-12-10",
+    missing: undefined,
+  })
+  assert.equal(figureDays(days, "ranked").until, "2026-12-19")
+  assert.equal(figureDays(days, "players").until, "2026-11-07")
+  assert.equal(figureDays(days, "events", { code: "2027-01-14" }).missing, "2027-01-14")
 })
 
 test("a tier is written with the sign of its step", () => {

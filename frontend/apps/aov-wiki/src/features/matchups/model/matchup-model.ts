@@ -1,3 +1,4 @@
+import { isCalendarDate } from "@aov/ui/lib/time-zone"
 import type { HeroPosition } from "../../../lib/hero-classifications"
 import type {
   AbilityDigits,
@@ -14,6 +15,18 @@ import type {
 /** Which figures the page reads: all of them together, or one source alone. */
 export const MATCHUP_SOURCES = ["all", "ranked", "events", "players"] as const
 export type MatchupSource = (typeof MATCHUP_SOURCES)[number]
+
+/**
+ * The last day a source's figures tell of, the version they have been brought up to, and the version of today where that
+ * is a newer one.
+ */
+export function figureDays(counted: MatchupFile["counted"], source: MatchupSource, today?: { code: string }) {
+  const until = { all: counted.until, events: counted.until, ranked: counted.rankedWeek[1], players: counted.listed }
+  const { adjusted } = counted
+  // A version is named by the day it came out.
+  const missing = today && isCalendarDate(today.code) && today.code > adjusted ? today.code : undefined
+  return { until: until[source], adjusted, missing }
+}
 
 /** A hero's two sides: those who beat it, and those it beats. */
 export type MatchupSide = "beatenBy" | "beats"
