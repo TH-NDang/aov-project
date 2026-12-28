@@ -72,7 +72,7 @@
   .tm-map {
     position: relative;
     top: auto;
-    height: calc(100svh - 260px);
+    height: calc(100svh - 330px);
     min-height: 380px;
     margin-inline: calc(-1 * var(--hub-gutter));
     border-radius: 0;
