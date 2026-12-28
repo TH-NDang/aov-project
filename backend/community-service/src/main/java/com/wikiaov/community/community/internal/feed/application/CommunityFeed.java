@@ -248,35 +248,50 @@ public class CommunityFeed {
                 .toList());
     }
 
-    /** The heroes at least {@value #VOICES} channels, pages or members named within a week, the most talked about first. */
+    /**
+     * The heroes at least {@value #VOICES} channels, pages or members named within a week, the most talked about first.
+     * What is counted before the creators' uploads were read once is not kept, or a start would show no topic for as
+     * long as an answer lasts.
+     */
     @Transactional(readOnly = true)
     public Topics topics() {
-        return topics.get(KEY, ignored -> {
-            var since = clock.instant().minus(TALK);
-            var talks = new HashMap<String, Talk>();
-            for (var video : VideoOrder.merged(official(null), uploads(null))) {
-                if (video.publishedAt().isBefore(since)) {
-                    continue;
-                }
-                video.subjects().forEach(subject -> {
-                    var talk = talks.computeIfAbsent(subject, ignoredKey -> new Talk());
-                    talk.voices.add(voice(video.channel()));
-                    talk.videos++;
-                });
-            }
-            for (var row : posts.subjectsNamedSince(PostSubject.Kind.HERO, since)) {
-                var talk = talks.computeIfAbsent(hero(row.getEntityId()), ignoredKey -> new Talk());
-                talk.voices.add(row.getPageId() == null ? row.getActor() : row.getPageId().toString());
-                talk.posts++;
-            }
+        var kept = topics.getIfPresent(KEY);
+        if (kept != null) {
+            return kept;
+        }
+        boolean whole = creators.known();
+        var counted = talkedAbout();
+        if (whole) {
+            topics.put(KEY, counted);
+        }
+        return counted;
+    }
 
-            return new Topics(talks.entrySet().stream().filter(entry -> entry.getValue().voices.size() >= VOICES)
-                    .map(entry -> new Topic(entry.getKey(), entry.getValue().voices.size(), entry.getValue().videos,
-                            entry.getValue().posts))
-                    .sorted(Comparator.comparingInt(Topic::voices).thenComparingInt(topic -> topic.videos()
-                            + topic.posts()).reversed().thenComparing(Topic::subject))
-                    .limit(MAX_TOPICS).toList());
-        });
+    private Topics talkedAbout() {
+        var since = clock.instant().minus(TALK);
+        var talks = new HashMap<String, Talk>();
+        for (var video : VideoOrder.merged(official(null), uploads(null))) {
+            if (video.publishedAt().isBefore(since)) {
+                continue;
+            }
+            video.subjects().forEach(subject -> {
+                var talk = talks.computeIfAbsent(subject, ignoredKey -> new Talk());
+                talk.voices.add(voice(video.channel()));
+                talk.videos++;
+            });
+        }
+        for (var row : posts.subjectsNamedSince(PostSubject.Kind.HERO, since)) {
+            var talk = talks.computeIfAbsent(hero(row.getEntityId()), ignoredKey -> new Talk());
+            talk.voices.add(row.getPageId() == null ? row.getActor() : row.getPageId().toString());
+            talk.posts++;
+        }
+
+        return new Topics(talks.entrySet().stream().filter(entry -> entry.getValue().voices.size() >= VOICES)
+                .map(entry -> new Topic(entry.getKey(), entry.getValue().voices.size(), entry.getValue().videos,
+                        entry.getValue().posts))
+                .sorted(Comparator.comparingInt(Topic::voices).thenComparingInt(topic -> topic.videos()
+                        + topic.posts()).reversed().thenComparing(Topic::subject))
+                .limit(MAX_TOPICS).toList());
     }
 
     /** A hero as posts and videos write it as their subject. */

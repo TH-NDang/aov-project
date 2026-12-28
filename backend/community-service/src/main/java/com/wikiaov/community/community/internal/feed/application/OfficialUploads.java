@@ -11,7 +11,6 @@ import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedC
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideo;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.OfficialChannel;
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
-import com.wikiaov.community.community.internal.library.domain.TitleReading;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
 import com.wikiaov.community.community.internal.library.persistence.VideoChannelRecord;
 import com.wikiaov.community.community.internal.library.persistence.VideoChannelRepository;
@@ -22,7 +21,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -85,7 +83,7 @@ class OfficialUploads {
         var outside = active.stream().map(ListedChannel::channel).filter(channel -> !held.contains(channel.id()))
                 .toList();
         try {
-            return new Kept(channels, source.dataApi() ? uploads(outside) : List.of());
+            return new Kept(channels, source.dataApi() ? uploads(outside, before.videos()) : List.of());
         } catch (Unavailable failure) {
             if (failure.quota()) {
                 budget.exhaust();
@@ -95,7 +93,7 @@ class OfficialUploads {
         }
     }
 
-    private List<FeedVideo> uploads(List<FeedChannel> channels) {
+    private List<FeedVideo> uploads(List<FeedChannel> channels, List<FeedVideo> before) {
         var listed = new ArrayList<Listed>();
         for (var channel : channels) {
             for (var form : List.of(VideoForm.VIDEO, VideoForm.SHORT)) {
@@ -114,17 +112,15 @@ class OfficialUploads {
             spent(() -> source.videos(ids)).forEach(fact -> facts.putIfAbsent(fact.id(), fact));
         }
 
-        var titles = heroNames.heroes().map(TitleReading::of).orElse(null);
+        var heroes = new NamedHeroes(heroNames, before);
         return listed.stream().filter(one -> facts.containsKey(one.upload().id()))
-                .map(one -> view(one, facts.get(one.upload().id()),
-                        titles == null ? List.of() : titles.heroes(facts.get(one.upload().id()).title())))
-                .toList();
+                .map(one -> view(one, facts.get(one.upload().id()), heroes)).toList();
     }
 
-    private static FeedVideo view(Listed one, VideoFacts fact, List<UUID> heroes) {
+    private static FeedVideo view(Listed one, VideoFacts fact, NamedHeroes heroes) {
         return new FeedVideo(fact.id(), one.form(), fact.title().isBlank() ? one.upload().title() : fact.title(),
                 one.upload().publishedAt(), fact.durationSeconds(), fact.viewCount(), null,
-                heroes.stream().map(CommunityFeed::hero).toList(), one.channel());
+                heroes.in(fact.id(), fact.title()), one.channel());
     }
 
     private boolean active(ListedChannel listed) {

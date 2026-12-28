@@ -122,6 +122,29 @@ class CreatorUploadsTest {
         assertThat(behind).hasSize(1);
     }
 
+    @Test
+    void theUploadsAreKnownOnceTheyWereReadByThisStartOrOneBeforeIt() {
+        assertThat(uploads.known()).isFalse();
+        behind.poll().run();
+
+        assertThat(uploads.known()).isTrue();
+        assertThat(started().known()).isTrue();
+    }
+
+    @Test
+    void aVideoKeepsTheHeroesItNamedWhileTheWikiCannotBeAsked() {
+        uploads.videos();
+        behind.poll().run();
+        clock.now = START.plus(CreatorUploads.KEPT).plusSeconds(1);
+        when(heroNames.heroes()).thenReturn(Optional.empty());
+
+        uploads.videos();
+        behind.poll().run();
+
+        assertThat(uploads.videos()).extracting(FeedVideo::subjects).containsExactly(List.of("hero:" + TORO),
+                List.of());
+    }
+
     private CreatorUploads started() {
         return new CreatorUploads(new ChannelBook(pages, profiles, channels), heroNames, stored, behind::add, clock);
     }
