@@ -26,7 +26,13 @@ import { TaggedName } from "./two-length-name"
 import "./reference-card.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
-type CardProps = { entity: EntityReference; label: string; to: string }
+type CardProps = {
+  entity: EntityReference
+  label: string
+  to: string
+  /** Leaves out the arrow at its end, where words under the card say that its page opens. */
+  plain?: boolean
+}
 
 /** What a name in a text opens, at a glance: its mark, what kind of thing it is, its name and one line about it. */
 export function ReferenceCard(props: CardProps) {
@@ -35,7 +41,7 @@ export function ReferenceCard(props: CardProps) {
 }
 
 /** A record of the community; its name shows at once, its logo and its line when they are read. */
-function RecordCard({ entity, label, to, kind }: CardProps & { kind: ReferenceKind }) {
+function RecordCard({ entity, label, to, plain, kind }: CardProps & { kind: ReferenceKind }) {
   const { languageTag } = useStreamLocale()
   const { data, isPending } = useQuery(referencePreviewQuery(kind, entity.id))
   const written = data?.name ?? referenceTranslation(entity, languageTag)?.name ?? label
@@ -51,6 +57,7 @@ function RecordCard({ entity, label, to, kind }: CardProps & { kind: ReferenceKi
       to={to}
       name={name}
       shortName={data?.shortName}
+      plain={plain}
       mark={
         person ? (
           <PlayerMark name={name} size={48} round={kind === "PERSON"} />
@@ -158,12 +165,13 @@ function GameCard({ entity, label, to }: CardProps) {
   )
 }
 
-/** The whole card is one link, with the arrow every card that opens a page has at its end. */
+/** The whole card is one link, with the arrow at its end that says a page opens. */
 function CardFrame({
   entity,
   to,
   name,
   shortName,
+  plain,
   mark,
   children,
 }: {
@@ -171,6 +179,7 @@ function CardFrame({
   to: string
   name: string
   shortName?: string
+  plain?: boolean
   mark: ReactNode
   children: ReactNode
 }) {
@@ -186,7 +195,7 @@ function CardFrame({
         </b>
         <span className="hub-ref-line">{children}</span>
       </span>
-      <StreamIcon name={external ? "external" : "chevronRight"} size={16} />
+      {!plain && <StreamIcon name={external ? "external" : "chevronRight"} size={16} />}
     </>
   )
   return external ? (

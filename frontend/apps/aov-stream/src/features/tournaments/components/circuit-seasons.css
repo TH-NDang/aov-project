@@ -1,0 +1,144 @@
+/* The seasons of a circuit in its card: two lines and the top of a third, so it shows that the list goes on. */
+.tn-circuit-seasons {
+  display: grid;
+  max-height: 252px;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--hub-border);
+  list-style: none;
+  scrollbar-width: thin;
+}
+.tn-circuit-year {
+  display: flex;
+  gap: 6px;
+  border-radius: var(--hub-radius-sm);
+  color: var(--hub-text);
+  text-decoration: none;
+}
+/* The season as the first tile, on the ground of a button, since it is what the line opens. */
+.tn-circuit-door {
+  display: grid;
+  width: 104px;
+  flex: none;
+  align-content: center;
+  justify-items: center;
+  padding: 8px 4px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-raised);
+}
+.tn-circuit-year:is(:hover, :focus-visible) > .tn-circuit-door {
+  background: var(--hub-text);
+  color: var(--hub-bg);
+}
+.tn-circuit-door > :first-child {
+  width: 28px;
+  height: 28px;
+  background: none;
+}
+.tn-circuit-door > :first-child > svg {
+  width: 100%;
+  height: 100%;
+  color: inherit;
+}
+.tn-circuit-year:is(:hover, :focus-visible) > .tn-circuit-door > :first-child > svg {
+  --circuit-mark-secondary: currentcolor;
+}
+.tn-circuit-door > b {
+  overflow: hidden;
+  max-width: 100%;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-circuit-door > small {
+  color: var(--hub-accent-strong);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-circuit-year:is(:hover, :focus-visible) > .tn-circuit-door > small {
+  color: inherit;
+}
+.tn-circuit-first {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  grid-template-columns: repeat(var(--tiles), minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-circuit-first > li {
+  --tn-place: var(--aov-medal-bronze);
+  --stream-image-size: 34px;
+  --stream-image-radius: 7px;
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-bg);
+}
+.tn-circuit-first > li[data-here] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tn-place) 55%, transparent);
+}
+.tn-circuit-first > li[data-place="1"] {
+  --tn-place: var(--aov-medal-gold);
+}
+.tn-circuit-first > li[data-place="2"] {
+  --tn-place: var(--aov-medal-silver);
+}
+.tn-circuit-place {
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  left: 5px;
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tn-place);
+  color: var(--aov-on-medal);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.tn-circuit-first > li > em {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A season that is not over yet has its days in the place of its teams. */
+.tn-circuit-when {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  align-content: center;
+  padding: 8px 14px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-bg);
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-circuit-when > b {
+  color: var(--hub-text);
+  font-weight: 700;
+}

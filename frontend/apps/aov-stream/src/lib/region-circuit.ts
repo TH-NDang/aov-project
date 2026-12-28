@@ -16,16 +16,18 @@ export function circuitOfRegion(names: readonly ReferenceName[] | undefined, reg
 }
 
 /**
- * The newest season of a circuit that has begun, else the one that comes first: its main events only, not their
- * qualifiers, and never the competition the reader is on.
+ * The seasons of a circuit as its card lists them: the next one still ahead, then those that have begun, newest first.
+ * Main events only, not their qualifiers, and never the competition the reader is on.
  */
-export function latestSeason(seasons: readonly CompetitionView[], except?: string, now = Date.now()) {
-  const main = seasons.filter((view) => view.id !== except && !view.content.tournament.parentTournamentId)
-  const startOf = (view: CompetitionView) => firstDay(view) ?? ""
-  const begun = main.filter((view) => {
-    const status = competitionStatus(view.content, now)
-    return status === "ONGOING" || status === "FINISHED"
-  })
-  if (begun.length) return [...begun].sort((a, b) => startOf(b).localeCompare(startOf(a)))[0]
-  return [...main].sort((a, b) => (startOf(a) || "9").localeCompare(startOf(b) || "9"))[0]
+export function circuitSeasons(seasons: readonly CompetitionView[], except?: string, now = Date.now()) {
+  const main = seasons
+    .filter((view) => view.id !== except && !view.content.tournament.parentTournamentId)
+    .map((view) => ({ view, status: competitionStatus(view.content, now), start: firstDay(view) ?? "" }))
+    .filter(({ status }) => status !== "CANCELLED")
+  const begun = main.filter(({ status }) => status === "ONGOING" || status === "FINISHED")
+  const ahead = main.filter((season) => !begun.includes(season))
+  return [
+    ...ahead.sort((a, b) => (a.start || "9").localeCompare(b.start || "9")).slice(0, 1),
+    ...begun.sort((a, b) => b.start.localeCompare(a.start)),
+  ]
 }
