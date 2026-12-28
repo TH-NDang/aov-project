@@ -207,7 +207,7 @@ test("the app and the static page describe a page alike, and the app can say it 
   assert.equal(teamMeta("a", finals!.content.teams.a!, en).title, `Đội A — Team · ${STREAM_SITE_NAME}`)
   assert.equal(
     teamsMeta(en).description,
-    "The map of the Arena of Valor teams by their influence, with the roster, coaches and next match of each.",
+    "The map of the Arena of Valor teams by their recent results, with the roster, coaches and next match of each.",
   )
   assert.equal(teamMeta("x", null, vi).description, undefined)
 })

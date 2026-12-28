@@ -16,7 +16,7 @@ const PLACE_PARTS = [1, 0.5, 0.3, 0.2]
 /** A place is worth half as much after eight months, so this season weighs more than the last, and nothing after three years. */
 const YEAR = 365.25 * 24 * 60 * 60 * 1000
 const HALF = YEAR * (8 / 12)
-const YEARS_KEPT = 3
+const KEPT = 3 * YEAR
 /**
  * The points that fill a country: a first division just played gives as many. A country with fewer keeps land that no
  * team has won, so one small title does not make a whole country its own.
@@ -52,6 +52,22 @@ export type MapTeam = Pick<SceneTeam, "name" | "shortName" | "logoUrl" | "logoDa
   rank: number
   /** The places that count, those worth most now first. */
   feats: { feat: Feat; worth: number }[]
+  /** How many titles it won too long ago to count: why a team with more of them may stand behind one with fewer. */
+  oldTitles: number
+}
+
+/**
+ * What each place of a team gives of its land, in whole hundredths of its country that add up to `whole`, the team's own
+ * part as its card shows it. The parts cut off most are the ones rounded up.
+ */
+export function landParts({ feats, influence }: MapTeam, whole: number): number[] {
+  const parts = feats.map(({ worth }) => (whole * worth) / influence)
+  const left = whole - parts.reduce((sum, part) => sum + Math.floor(part), 0)
+  const raised = parts
+    .map((part, index) => ({ index, cut: part % 1 }))
+    .sort((a, b) => b.cut - a.cut)
+    .slice(0, left)
+  return parts.map((part, at) => Math.floor(part) + (raised.some(({ index }) => index === at) ? 1 : 0))
 }
 
 /** The worth of a place, one shared by several teams being worth the middle of the places it spans. */
@@ -80,7 +96,7 @@ export function teamFeats(views: readonly CompetitionView[], now: number): Feat[
 /** What a place is still worth at a moment. */
 export function worthAt({ endedAt, points }: Feat, at: number) {
   const age = at - endedAt
-  return age < 0 || age > YEARS_KEPT * YEAR ? 0 : points * 0.5 ** (age / HALF)
+  return age < 0 || age > KEPT ? 0 : points * 0.5 ** (age / HALF)
 }
 
 type KnownTeam = Pick<SceneTeam, "name" | "shortName" | "logoUrl" | "logoDarkUrl" | "country" | "region"> & {
@@ -132,8 +148,14 @@ export function landsAt(
       .filter(({ worth }) => worth > 0)
       .sort((a, b) => b.worth - a.worth)
     const { code, name, shortName, logoUrl, logoDarkUrl } = team
-    const influence = counted.reduce((sum, { worth }) => sum + worth, 0)
-    const own = { id, code, name, shortName, logoUrl, logoDarkUrl, land, influence, share: 0, rank: 0, feats: counted }
+    const own: MapTeam = {
+      ...{ id, code, name, shortName, logoUrl, logoDarkUrl, land },
+      influence: counted.reduce((sum, { worth }) => sum + worth, 0),
+      share: 0,
+      rank: 0,
+      feats: counted,
+      oldTitles: (won.get(id) ?? []).filter(({ place, endedAt }) => place === "1" && at - endedAt > KEPT).length,
+    }
     lands.set(land, [...(lands.get(land) ?? []), own])
   }
   for (const [land, rows] of lands) {

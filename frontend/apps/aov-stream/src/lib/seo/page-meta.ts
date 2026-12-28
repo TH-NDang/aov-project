@@ -98,8 +98,8 @@ export function teamsMeta(say: LocaleText): StreamPageMeta {
     title: `${crumb.name} — ${STREAM_SITE_NAME}`,
     heading: crumb.name,
     description: say(
-      "Bản đồ các đội Liên Quân Mobile theo tầm ảnh hưởng, cùng đội hình, huấn luyện viên và trận sắp tới của từng đội.",
-      "The map of the Arena of Valor teams by their influence, with the roster, coaches and next match of each.",
+      "Bản đồ các đội Liên Quân Mobile theo thành tích gần đây, cùng đội hình, huấn luyện viên và trận sắp tới của từng đội.",
+      "The map of the Arena of Valor teams by their recent results, with the roster, coaches and next match of each.",
     ),
     path: crumb.path,
     breadcrumbs: trail(...teamsTrail(say)),

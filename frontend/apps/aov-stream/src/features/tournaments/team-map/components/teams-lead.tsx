@@ -45,7 +45,7 @@ export function TeamsLead() {
           <h3>
             <RegionMark code={land} size={18} />
             {competitionRegionName(land, languageTag)}
-            <LandHelp country={competitionRegionName(land, languageTag)} />
+            <LandHelp />
           </h3>
         )}
         <ol>

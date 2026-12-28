@@ -85,7 +85,8 @@ export function TeamBoard({
     <TeamCard
       key={`${team.id}:${year}`}
       team={team}
-      among={lands!.get(team.land)!}
+      of={lands!.get(team.land)!.length}
+      until={year === book.last ? null : year}
       roster={book.rosterOf(team, year)}
       sheet={compact}
       onClose={() => onTeam(null)}
@@ -98,8 +99,8 @@ export function TeamBoard({
         <div className="tm-help">
           <HeadingHelp label={text("Cách tính lãnh thổ", "How land is worked out")}>
             {text(
-              "Hạng 1 đến 4 ở các giải giúp đội mở rộng lãnh thổ: giải bậc càng cao càng nhiều, cứ 8 tháng giảm một nửa, sau ba năm thì hết. Nước có ít thành tích thì còn đất trống. Vị trí trong nước chỉ để sắp xếp, không phải trụ sở của đội.",
-              "Places 1 to 4 at tournaments give a team land: more at a higher tier, half as much with every eight months gone by, none after three years. A country with few such places keeps unclaimed land. Where a team stands in its country is only an arrangement, not its home.",
+              "Chỉ tính thành tích trong ba năm, không phải tổng số lần vô địch từ trước tới nay. Hạng 1 đến 4 giúp đội mở rộng lãnh thổ: giải càng lớn góp càng nhiều, cứ 8 tháng phần góp giảm một nửa. Nước có ít thành tích thì còn đất trống. Vị trí trong nước chỉ để sắp xếp, không phải trụ sở của đội.",
+              "Only results of three years count, not every title ever won. Places 1 to 4 give a team land: more at a bigger tournament, half as much with every eight months gone by. A country with few such places keeps unclaimed land. Where a team stands in its country is only an arrangement, not its home.",
             )}
           </HeadingHelp>
         </div>

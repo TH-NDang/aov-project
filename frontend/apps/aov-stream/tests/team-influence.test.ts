@@ -3,6 +3,7 @@ import { test } from "node:test"
 import type { CompetitionScene, CompetitionView } from "@aov/community-contracts"
 import {
   knownTeams,
+  landParts,
   landsAt,
   mapYears,
   playingAt,
@@ -40,9 +41,13 @@ function finished(
   return view
 }
 
-const shares = (views: CompetitionView[], at = now) => {
+const divided = (views: CompetitionView[], at = now) => {
   const feats = teamFeats(views, at)
-  const lands = landsAt(feats, knownTeams(views), playingAt(feats, at), at)
+  return landsAt(feats, knownTeams(views), playingAt(feats, at), at)
+}
+
+const shares = (views: CompetitionView[], at = now) => {
+  const lands = divided(views, at)
   return (code: "VN" | "TH") => (lands.get(code) ?? []).map(({ id, share }) => [id, Math.round(share * 100)])
 }
 
@@ -114,6 +119,25 @@ test("a small team keeps enough land for its logo", () => {
   const [, [team, share]] = shares(views)("VN") as [string, number][]
   assert.equal(team, "b")
   assert.ok(share! >= 1)
+})
+
+test("what each place gives adds up to the team's part, and titles of long ago are only counted", () => {
+  const views = [
+    finished("a1", { a: "1", b: "2" }, { tier: "S", endsOn: "2026-12-01" }),
+    finished("a2", { a: "2", b: "1" }, { tier: "A", endsOn: "2026-06-01" }),
+    finished("a3", { a: "4" }, { tier: "C", endsOn: "2024-06-01" }),
+    ...["2019", "2020", "2021"].map((year) => finished(year, { b: "1" }, { tier: "S", endsOn: `${year}-12-01` })),
+  ]
+  const [a, b] = divided(views).get("VN")!
+  const whole = Math.round(a!.share * 100)
+  const parts = landParts(a!, whole)
+  assert.equal(
+    parts.reduce((sum, part) => sum + part, 0),
+    whole,
+  )
+  assert.equal(parts.length, 3)
+  assert.equal(parts[2], 0, "a small old place gives less than one in a hundred")
+  assert.deepEqual([a!.id, a!.oldTitles, b!.id, b!.oldTitles], ["a", 0, "b", 3])
 })
 
 test("the map goes back to the first year with a place that counts", () => {

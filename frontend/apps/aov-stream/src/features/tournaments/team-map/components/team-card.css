@@ -77,6 +77,32 @@
   margin: 0;
   color: var(--hub-muted);
 }
+.tm-feats {
+  display: grid;
+  gap: 4px;
+}
+.tm-feats > h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+.tm-feats em {
+  min-width: 30px;
+  color: var(--hub-text);
+  font-style: normal;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.tm-feats > p {
+  font-size: 12px;
+  line-height: 16px;
+}
 .tm-card-body ul {
   display: grid;
   margin: 0 -8px;
@@ -85,7 +111,7 @@
 }
 .tm-card-body li > a {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
+  grid-template-columns: 30px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 10px;
   padding: 6px 8px;
