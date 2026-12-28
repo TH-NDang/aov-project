@@ -1,6 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { CIRCUIT_MARK_IDS, circuitMarkFill, circuitMarkOf, circuitMarks, eventMarkOf } from "../src/lib/circuit-marks.ts"
+import {
+  CIRCUIT_MARK_IDS,
+  circuitMarkFill,
+  circuitMarkOf,
+  circuitMarks,
+  eventMarkOf,
+} from "../src/lib/circuit-marks.ts"
 
 test("every circuit page with a mark finds it by its code", () => {
   assert.equal(circuitMarkOf("dau-truong-danh-vong"), "aog")
