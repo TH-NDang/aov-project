@@ -40,7 +40,7 @@ export function findSeriesMatch(competition: CompetitionView, seriesId: string) 
 }
 
 /** A scheduled time alone is not evidence that a match is live or complete. */
-export function matchState(entry: CompetitionMatch, now = Date.now()) {
+export function matchState(entry: Pick<CompetitionMatch, "match" | "result">, now = Date.now()) {
   const { scoreA, scoreB } = entry.result || {}
   if (scoreA != null && scoreB != null) {
     return Math.max(scoreA, scoreB) >= Math.floor(entry.match.bestOf / 2) + 1 && scoreA !== scoreB

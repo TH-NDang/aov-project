@@ -4,7 +4,7 @@ import { bracketTeams, journeyEnd, teamJourney } from "./bracket-journey.ts"
 import { bracketResult, type BracketLayout, type BracketRound } from "./bracket-model.ts"
 import { stageDrawing } from "./bracket-rounds.ts"
 import { competitionChampion, finalTable, type Champion, type ChampionTeam } from "./champion-model.ts"
-import { competitionStatus, isElimination } from "./competition-model.ts"
+import { competitionStatus, isDrawnAsBracket } from "./competition-model.ts"
 import { competitionMatches, type CompetitionMatch } from "./match-model.ts"
 import { placeZones } from "./place-zones.ts"
 import { recordBoard } from "./record-board.ts"
@@ -102,8 +102,7 @@ export function playedStages(view: CompetitionView): CompetitionStage[] {
 
 /** Whether a stage is drawn as a bracket: an elimination, or a stage whose matches name the ones they come from. */
 export const drawnAsBracket = (view: CompetitionView, stage: CompetitionStage) =>
-  isElimination(stage) ||
-  view.content.plan.matches.some(({ stageCode, a, b }) => stageCode === stage.code && (a.matchKey || b.matchKey))
+  isDrawnAsBracket(view.content.plan, stage)
 
 /** The teams with a match in a stage. */
 export function stageTeams(view: CompetitionView, stage: CompetitionStage): string[] {

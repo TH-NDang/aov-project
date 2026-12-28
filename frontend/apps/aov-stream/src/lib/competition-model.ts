@@ -1,4 +1,5 @@
-import type { CompetitionStage, CompetitionView, PlannedMatch } from "@aov/community-contracts"
+import type { CompetitionPlan, CompetitionStage, CompetitionView, PlannedMatch } from "@aov/community-contracts"
+import { playedOrder } from "@aov/community-contracts/match-honours"
 import { currentTimeZone, dayKeyInZone, isValidTimeZone } from "@aov/ui/lib/time-zone"
 import { matchRound } from "./match-labels.ts"
 import { matchState, type CompetitionMatch } from "./match-model.ts"
@@ -71,6 +72,10 @@ const ELIMINATION = ["SINGLE_ELIMINATION", "DOUBLE_ELIMINATION"]
 /** Whether a stage is a bracket. */
 export const isElimination = ({ format }: Pick<CompetitionStage, "format">) => ELIMINATION.includes(format)
 
+/** Whether a stage is drawn as a bracket: an elimination, or a stage whose matches name the ones they come from. */
+export const isDrawnAsBracket = ({ matches }: Pick<CompetitionPlan, "matches">, stage: CompetitionStage) =>
+  isElimination(stage) || matches.some(({ stageCode, a, b }) => stageCode === stage.code && (a.matchKey || b.matchKey))
+
 /**
  * Whether every stage of a competition let a team pick a hero again within a series (the standard draft of the early
  * years). Its heroes are not counted: picks repeated within a series say little about the game of the time.
@@ -106,12 +111,18 @@ export function codeName(names: CodeNames, code: string | null | undefined, text
 
 export type CompetitionStatus = "ONGOING" | "UPCOMING" | "ANNOUNCED" | "FINISHED" | "CANCELLED"
 
+/** What a status is read from: the results, where they are at hand, tell when the last match has been played. */
+type StatusContent = Pick<CompetitionView["content"], "tournament" | "plan"> &
+  Partial<Pick<CompetitionView["content"], "resolved">>
+
+/** Today on the calendar where a competition is played. */
+const todayOf = ({ plan }: StatusContent, now: number) =>
+  dayKeyInZone(now, isValidTimeZone(plan?.timezone) ? plan.timezone : currentTimeZone())
+
 /** The status the published dates give against today on the calendar where the competition is played. */
-function datedStatus(
-  { tournament, plan }: Pick<CompetitionView["content"], "tournament" | "plan">,
-  now: number,
-): CompetitionStatus | null {
-  const today = dayKeyInZone(now, isValidTimeZone(plan?.timezone) ? plan.timezone : currentTimeZone())
+function datedStatus(content: StatusContent, now: number): CompetitionStatus | null {
+  const { tournament } = content
+  const today = todayOf(content, now)
   const { startsOn, endsOn } = tournament
   if (endsOn && endsOn.slice(0, 10) < today) return "FINISHED"
   if (startsOn && startsOn.slice(0, 10) > today) return "UPCOMING"
@@ -120,20 +131,37 @@ function datedStatus(
 }
 
 /**
+ * Whether a competition has been played to its end: its last day has come, every match of the bracket played last is
+ * decided, and no other match is still ahead. A competition that ends in a table may go on in matches or a stage the
+ * plan does not hold yet, so its results alone never end it.
+ */
+function isPlayedOut(content: StatusContent, now: number) {
+  const { tournament, plan, resolved } = content
+  if (!resolved?.length || !tournament.endsOn || tournament.endsOn.slice(0, 10) > todayOf(content, now)) return false
+  if (!plan.stages.every((stage) => plan.matches.some((match) => match.stageCode === stage.code))) return false
+  const last = playedOrder(plan.stages, plan.matches).at(-1)
+  if (!last || !isDrawnAsBracket(plan, last)) return false
+  const results = new Map(resolved.map((result) => [result.key, result]))
+  return plan.matches.every((match) => {
+    const state = matchState({ match, result: results.get(match.key) }, now)
+    return match.stageCode === last.code ? state === "FINISHED" : state !== "UPCOMING"
+  })
+}
+
+/**
  * Uses the edited status when there is one; otherwise reads it from the published dates against today on the calendar
  * where the competition is played (`plan.timezone`), so the status turns at local midnight there, not at UTC midnight.
  * A status edited before the event ("upcoming", "announced") goes stale on its first day, so from then on the dates
- * decide: nobody has to remember to change it while the matches are already being played.
+ * decide: nobody has to remember to change it while the matches are already being played. One that is on ends with the
+ * result of its final, on its last day, so that the champion and the prizes do not wait for an editor either.
  */
-export function competitionStatus(
-  content: Pick<CompetitionView["content"], "tournament" | "plan">,
-  now = Date.now(),
-): CompetitionStatus | null {
+export function competitionStatus(content: StatusContent, now = Date.now()): CompetitionStatus | null {
   const edited = content.tournament.status
   const dated = datedStatus(content, now)
-  if (!edited || edited === "UNKNOWN") return dated
   const before = edited === "UPCOMING" || edited === "ANNOUNCED"
-  return before && (dated === "ONGOING" || dated === "FINISHED") ? dated : (edited as CompetitionStatus)
+  const stale = !edited || edited === "UNKNOWN" || (before && (dated === "ONGOING" || dated === "FINISHED"))
+  const status = stale ? dated : (edited as CompetitionStatus)
+  return status === "ONGOING" && isPlayedOut(content, now) ? "FINISHED" : status
 }
 
 /** Whether nothing more is played in a competition: it is finished, or it was called off. */
