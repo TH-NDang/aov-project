@@ -432,7 +432,8 @@ services:
       PATCH_WATCH_PAGE_READER_URL: http://page-reader:8095
       # Recorded hero patch changes can be rewritten in place (ADR-016); set false in .env once the data is official.
       HERO_CHANGE_EDITS: ${HERO_CHANGE_EDITS:-true}
-    mem_limit: ${WIKI_MEM_LIMIT:-1536m}
+    # 64 percent of it is the Java heap (see the Dockerfile); the rest holds what the service needs beside the heap.
+    mem_limit: ${WIKI_MEM_LIMIT:-1792m}
     # Spring finishes the requests in flight within 30 s once stopped; deploy.sh stops the old container this way.
     stop_grace_period: 40s
     depends_on:
