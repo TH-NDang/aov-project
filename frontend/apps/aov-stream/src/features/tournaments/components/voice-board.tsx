@@ -1,5 +1,5 @@
 import { Link } from "react-router"
-import { useQuery } from "@tanstack/react-query"
+import { useQueries, useQuery } from "@tanstack/react-query"
 import { personRoleLabels } from "@aov/community-contracts"
 import { useDragScroll } from "@aov/ui/hooks/use-drag-scroll"
 import { personRoleEnglish } from "../../../components/community-ui"
@@ -8,9 +8,10 @@ import { RegionMark } from "../../../components/region-mark"
 import { SlideWay } from "../../../components/slide-way"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
+import { pageByIdQuery } from "../../../lib/community-queries"
 import { competitionRegionName } from "../../../lib/competition-filters"
 import { participantPath } from "../../../lib/participant-model"
-import { sceneVoices, type ShownVoice } from "../../../lib/scene-model"
+import { pageVoice, sceneVoices, voicesByRegion, type ShownVoice } from "../../../lib/scene-model"
 import { competitionSceneQuery } from "../../../lib/tournament-api"
 import { useSlideEnds } from "../../../lib/use-slide-ends"
 import { useNear } from "./use-near"
@@ -18,14 +19,19 @@ import { VOICE_PHOTOS } from "./voice-photos"
 import "./voice-board.css"
 
 /**
- * Who casts and hosts the broadcasts, with where and what each does there: those with a photo as portraits in a row that slides
- * where it is too long, then the others by their mark. It is read once the reader comes near.
+ * Who casts and hosts the broadcasts, with where and what each does there: those with a photo as portraits in a row
+ * that slides where it is too long, then the others by their mark, region by region. It is read once the reader comes
+ * near.
  */
 export function VoiceBoard() {
   const { text } = useStreamLocale()
   const { place, near } = useNear<HTMLElement>()
   const scene = useQuery({ ...competitionSceneQuery, enabled: near })
-  const voices = scene.data && sceneVoices(scene.data.voices)
+  const heard = scene.data && sceneVoices(scene.data.voices)
+  // Someone with a portrait may have done no broadcast of the last year: their own page then says who they are.
+  const away = heard ? Object.keys(VOICE_PHOTOS).filter((id) => !heard.some((voice) => voice.id === id)) : []
+  const pages = useQueries({ queries: away.map(pageByIdQuery) })
+  const voices = heard && [...heard, ...pages.flatMap(({ data }) => (data && pageVoice(data)) || [])]
   if (scene.isError || voices?.length === 0) return null
   return (
     <section className="vb" aria-labelledby="voices" ref={place}>
@@ -44,8 +50,9 @@ function Voices({ voices }: { voices: readonly ShownVoice[] }) {
   const { text } = useStreamLocale()
   const { ref, handlers } = useDragScroll<HTMLUListElement>("horizontal")
   const ends = useSlideEnds(ref)
-  const portraits = voices.filter(({ id }) => VOICE_PHOTOS[id])
-  const others = voices.filter(({ id }) => !VOICE_PHOTOS[id])
+  const ordered = voicesByRegion(voices)
+  const portraits = ordered.filter(({ id }) => VOICE_PHOTOS[id])
+  const others = ordered.filter(({ id }) => !VOICE_PHOTOS[id])
   return (
     <>
       <div className="tn-heading" data-flush="">

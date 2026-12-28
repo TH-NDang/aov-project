@@ -1,12 +1,14 @@
 import type {
+  CommunityProfile,
   CompetitionScene,
   CompetitionView,
   CompetitiveRegion,
+  PersonRole,
   SceneMember,
   SceneVoice,
   SceneTeam,
 } from "@aov/community-contracts"
-import { COMPETITIVE_REGIONS } from "@aov/community-contracts/qualification"
+import { COMPETITIVE_REGIONS, regionOfCountry } from "@aov/community-contracts/qualification"
 import { competitionStatus, isOver } from "./competition-model.ts"
 import type { CompetitionMatch } from "./match-model.ts"
 import { scheduleParts } from "./match-schedule.ts"
@@ -119,12 +121,24 @@ export function rosterAt({ content }: CompetitionView, teamId: string): Pick<Sce
 const VOICE_ROLES = ["HOST", "CASTER", "INTERVIEWER"] as const
 export type ShownVoice = Pick<SceneVoice, "id" | "name" | "region"> & { role: (typeof VOICE_ROLES)[number] }
 
+const mostly = (roles: readonly PersonRole[]) => VOICE_ROLES.find((one) => roles.includes(one))
+
 /** The voices of the broadcasts with what each mostly does, without those who only came as guests. */
 export const sceneVoices = (voices: readonly SceneVoice[]) =>
   voices.flatMap(({ id, name, region, roles }): ShownVoice[] => {
-    const role = VOICE_ROLES.find((one) => roles.includes(one))
+    const role = mostly(roles)
     return role ? [{ id, name, region, role }] : []
   })
+
+/** A voice no recent broadcast lists, as their own page tells of them; null for a page of someone else. */
+export function pageVoice({ id, content }: Pick<CommunityProfile, "id" | "content">): ShownVoice | null {
+  const role = mostly(content?.personRoles ?? [])
+  return content && role ? { id, name: content.name, region: regionOfCountry(content.country), role } : null
+}
+
+/** Voices in the order the regions are named everywhere, as they came within one; those of no known region last. */
+export const voicesByRegion = (voices: readonly ShownVoice[]) =>
+  [...COMPETITIVE_REGIONS, null].flatMap((region) => voices.filter((voice) => (voice.region ?? null) === region))
 
 const LANES = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"] as const
 

@@ -1,10 +1,15 @@
 import ddisk from "../../../assets/voices/ddisk.webp"
+import ghot from "../../../assets/voices/ghot.webp"
 import hoangSon from "../../../assets/voices/hoang-son.webp"
 import huyPopper from "../../../assets/voices/huy-popper.webp"
+import kanomroo from "../../../assets/voices/kanomroo.webp"
 import laoban from "../../../assets/voices/laoban.webp"
 import nhuBinh from "../../../assets/voices/nhu-binh.webp"
+import petchtawan from "../../../assets/voices/petchtawan.webp"
 import phuongThao from "../../../assets/voices/phuong-thao.webp"
+import sakeza from "../../../assets/voices/sakeza.webp"
 import sunwaltz from "../../../assets/voices/sunwaltz.webp"
+import sweety from "../../../assets/voices/sweety.webp"
 import tungHoaMi from "../../../assets/voices/tung-hoa-mi.webp"
 import winzy from "../../../assets/voices/winzy.webp"
 
@@ -23,4 +28,9 @@ export const VOICE_PHOTOS: Readonly<Record<string, string>> = {
   "ba7a01de-25e2-4f28-a186-9cda2ea1161e": ddisk,
   "25a9963b-0acb-499f-8999-3dd2da9da70b": sunwaltz,
   "7d3b028f-bea9-4468-bb37-7c0e0cf74d55": winzy,
+  "93acefab-03b1-453f-bd6c-753f3d5870ff": sweety,
+  "e2045767-421b-4630-84f2-43f80976c18d": kanomroo,
+  "3514ae75-f0b6-4fe2-a910-ecebcc8283e4": petchtawan,
+  "bcb5e002-592f-4c7e-a608-1b0bfbb48f5c": sakeza,
+  "af3599d7-12c8-46c1-bb45-bf163a1047e7": ghot,
 }

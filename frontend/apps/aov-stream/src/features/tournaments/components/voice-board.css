@@ -82,11 +82,12 @@
 }
 @media (max-width: 899.98px) {
   .vb {
-    min-height: 480px;
+    min-height: 500px;
     margin-bottom: 10px;
   }
   .vb-portraits {
-    grid-auto-columns: 116px;
+    /* Two and a part of the third at every phone width, so that the row is seen to go on. */
+    grid-auto-columns: clamp(116px, 38%, 140px);
     gap: 10px;
     margin-inline: calc(-1 * var(--hub-gutter));
     padding-inline: var(--hub-gutter);

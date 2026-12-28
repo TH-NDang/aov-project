@@ -1,7 +1,23 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import type { CompetitionScene, SceneMember, SceneTeam, SceneVoice } from "@aov/community-contracts"
-import { leadingRows, rosterAt, sceneLineup, sceneVoices, sceneRegions } from "../src/lib/scene-model.ts"
+import type {
+  CommunityProfile,
+  CompetitionScene,
+  PersonRole,
+  SceneMember,
+  SceneTeam,
+  SceneVoice,
+} from "@aov/community-contracts"
+import {
+  leadingRows,
+  pageVoice,
+  rosterAt,
+  sceneLineup,
+  sceneRegions,
+  sceneVoices,
+  voicesByRegion,
+  type ShownVoice,
+} from "../src/lib/scene-model.ts"
 import { competition, on } from "./fixtures/competition.ts"
 import { tableThenBracket } from "./fixtures/table-then-bracket.ts"
 
@@ -166,6 +182,33 @@ test("a voice keeps the region its flag is drawn from, and none where the scene 
   assert.deepEqual(
     shown.map(({ region }) => region),
     ["TW", undefined],
+  )
+})
+
+test("a page tells of a voice no recent broadcast lists, but not of a coach", () => {
+  const page = (personRoles: PersonRole[]) => ({ id: "g", content: { name: "GHot", country: "TW", personRoles } })
+  assert.deepEqual(pageVoice(page(["COACH", "CASTER"]) as unknown as CommunityProfile), {
+    id: "g",
+    name: "GHot",
+    region: "TW",
+    role: "CASTER",
+  })
+  assert.equal(pageVoice(page(["COACH"]) as unknown as CommunityProfile), null)
+  assert.equal(pageVoice({ id: "g", content: null }), null)
+})
+
+test("voices stand region by region, in the order they came within one", () => {
+  const voice = (id: string, region: ShownVoice["region"]): ShownVoice => ({ id, name: id, region, role: "CASTER" })
+  const voices = [
+    voice("tw1", "TW"),
+    voice("none", undefined),
+    voice("vn", "VN"),
+    voice("tw2", "TW"),
+    voice("th", "TH"),
+  ]
+  assert.deepEqual(
+    voicesByRegion(voices).map(({ id }) => id),
+    ["vn", "th", "tw1", "tw2", "none"],
   )
 })
 
