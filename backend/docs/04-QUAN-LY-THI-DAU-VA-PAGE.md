@@ -2110,6 +2110,8 @@ Hạng của một giải đã công bố là kết quả của điểm, chấm 
 - **Lịch năm** trên trang Giải đấu của Stream (`src/lib/year-plan.ts`), giữa "Sắp diễn ra" và "Hệ thống giải": có mặt khi năm
   đó còn giải đang hoặc chưa đấu; có nhiều năm như vậy thì có nút chọn năm, mở sẵn năm gần nhất còn giải chưa bắt đầu. Chỉ giải
   chính, các phần đi theo giải chính. Giải bị hủy và giải không có cả ngày lẫn tháng thì không có mặt.
+  - Giải của Honor of Kings trong lộ trình (KWS, KWC, KIC) nằm ở `src/lib/other-games.ts`, không phải dữ liệu của máy chủ: có biểu
+    tượng và tên trò chơi dưới tên giải (máy tính viết "HoK"), không bấm được vì không có trang.
   - Máy tính (`year-tracks.tsx`): mười hai tháng theo chiều ngang, mỗi khu vực một hàng, Quốc tế trên cùng. Giải trùng thời
     gian xuống làn dưới, hạng cao hơn ở trên. Vạch liền là giải có ngày, vạch chia theo tháng là giải mới biết tháng. Có vạch
     của hôm nay khi xem năm đang diễn ra.
@@ -2138,16 +2140,6 @@ Hạng của một giải đã công bố là kết quả của điểm, chấm 
 - **Stream** (`division-mark.tsx`, chữ ở `src/lib/divisions.ts`): ký hiệu kèm chữ. Trên lịch năm nằm dưới tên giải, trước thời
   gian; giải chính đã ghi thì nêu thêm các phần dành cho nhóm khác, như AIC "Mở rộng" và "Nữ". Đầu trang giải và trang đội viết đủ
   "Giải nữ", "Đội tuyển nữ". Thẻ giải, thẻ đội, danh sách mùa và ô tìm kiếm viết gọn "Nam", "Nữ".
-
-## Giải của trò chơi khác (28/12/2026, ADR-098)
-
-- **`game`** của giải: `HONOR_OF_KINGS` cho giải của Honor of Kings có đội Liên Quân dự (KWS, KWC, KIC). Bỏ trống là giải của
-  Liên Quân, kể cả khi giải mời đội của trò chơi khác như AIC 2027.
-- **Admin**: ô "Giải của trò chơi" ở form tạo giải và phần Thông tin của tab Thiết lập. Tạo mùa mới từ mùa trước thì lấy theo mùa
-  trước.
-- **Stream** (`game-mark.tsx`, tên và biểu tượng ở `src/lib/other-games.ts`): biểu tượng kèm "Honor of Kings" ở dòng dưới tên giải
-  trên lịch năm, thẻ giải và danh sách mùa; lịch năm trên máy tính và gợi ý của ô tìm kiếm viết "HoK". Đầu trang giải có dòng
-  "Giải của Honor of Kings". Tìm "honor of kings" hoặc "hok" ra các giải này.
 
 ## Khu vực đội và suất dự giải quốc tế (06/12/2026, ADR-051)
 
