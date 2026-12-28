@@ -16,11 +16,12 @@ import "./team-board.css"
 const FREE = { top: 16, right: 16, bottom: 64, left: 16 }
 const BESIDE_CARD = { ...FREE, left: 380 }
 /**
- * On a phone a team's sheet takes at most this much of the screen (.tm-sheet), and the map ends 100 pixels above its
- * lower edge (.tm-map).
+ * On a phone a team's sheet takes at most this much of the screen (.tm-sheet), and the map ends this many pixels above
+ * its lower edge (.tm-map).
  */
 const SHEET = 0.6
-const aboveSheet = () => ({ ...FREE, bottom: Math.round(window.innerHeight * SHEET) - 100 + FREE.top })
+const UNDER_MAP = 194
+const aboveSheet = () => ({ ...FREE, bottom: Math.round(window.innerHeight * SHEET) - UNDER_MAP + FREE.top })
 
 /** What the page asks of the board from outside it. */
 export type TeamBoardHandle = {
