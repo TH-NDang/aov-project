@@ -293,6 +293,19 @@ test("only required checks block publishing, and final places read as the final 
   assert.equal(state("placements").detail, "Chờ giải kết thúc")
 })
 
+test("an event still ahead is published before its teams and its format are known", () => {
+  const bare = { ...plan([]), entrants: [], stages: [] }
+  const blocking = (status?: "ANNOUNCED" | "UPCOMING" | "ONGOING") =>
+    checksOf({ plan: bare, resolved: [], status })
+      .filter((check) => check.required && check.state !== "ok")
+      .map((check) => check.id)
+
+  assert.deepEqual(blocking("ANNOUNCED"), [])
+  assert.deepEqual(blocking("UPCOMING"), [])
+  assert.deepEqual(blocking("ONGOING"), ["entrants", "stages"])
+  assert.deepEqual(blocking(), ["entrants", "stages"])
+})
+
 test("a match without a time asks for its score once the tournament is over and both its teams are known", () => {
   const results = (over: boolean) => checksOf({ over }).find((check) => check.id === "results")!
 

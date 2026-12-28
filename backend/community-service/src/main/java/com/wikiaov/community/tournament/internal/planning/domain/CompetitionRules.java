@@ -2,6 +2,7 @@ package com.wikiaov.community.tournament.internal.planning.domain;
 
 import com.wikiaov.community.tournament.internal.domain.MatchTitle;
 import com.wikiaov.community.tournament.internal.domain.MatchTitle.Kind;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.TournamentStatus;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.Berth;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.Entry;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.FormatTemplateRef;
@@ -59,6 +60,19 @@ public final class CompetitionRules {
     public static final Set<String> TIE_BREAKERS = Set.of("HEAD_TO_HEAD", "GAME_DIFF", "GAME_WINS");
 
     private CompetitionRules() {
+    }
+
+    /**
+     * Whether readers may see a plan: always with its source, and with two teams and a stage unless the event is still
+     * ahead. An organizer announces a season months before its teams and its format.
+     */
+    public static boolean publishable(TournamentStatus status, CompetitionPlan plan) {
+        if (plan.sourceUrl() == null || plan.sourceUrl().isBlank()) {
+            return false;
+        }
+
+        boolean ahead = status == TournamentStatus.ANNOUNCED || status == TournamentStatus.UPCOMING;
+        return ahead || plan.entrants().size() >= 2 && !plan.stages().isEmpty();
     }
 
     public static void validate(CompetitionPlan plan) {
