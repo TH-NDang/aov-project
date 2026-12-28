@@ -19,8 +19,8 @@ COPY --from=build /extracted/dependencies/ ./
 COPY --from=build /extracted/spring-boot-loader/ ./
 COPY --from=build /extracted/snapshot-dependencies/ ./
 COPY --from=build /extracted/application/ ./
-# The service needs about 420 MiB beside the heap (classes, compiled code, threads, buffers). With 75 percent of a 1.5 GiB
-# container the heap alone could push it over the limit; 64 percent of 1.75 GiB keeps the same heap and leaves that room.
+# The service needs at least 350 MiB beside the heap (classes, compiled code, threads, buffers). With 75 percent of 1.5 GiB
+# the two together came within 35 MiB of the limit on 28 December 2026; 64 percent of 1.75 GiB keeps the same heap and leaves that room.
 ENV SPRING_PROFILES_ACTIVE=prod \
     PORT=8080 \
     JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=64 -XX:+ExitOnOutOfMemoryError"
