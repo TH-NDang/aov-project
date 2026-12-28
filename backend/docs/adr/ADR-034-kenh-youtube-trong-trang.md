@@ -28,7 +28,7 @@ mỗi lần gọi danh sách là 1 đơn vị).
   thái phát trực tiếp; giữ 30 phút. Video cũ hơn lấy từ danh sách tải lên của kênh (`playlistItems.list`, 24 video một
   lần, có `pageToken`) rồi `videos.list`; mỗi phần giữ 30 phút. Feed hỏng thì phần đầu danh sách tải lên thay cho feed.
 - Cache nằm trong bộ nhớ của service (Caffeine, có giới hạn số mục), không dùng Redis: service chạy một bản trên một máy
-  (ADR-021), dữ liệu nhỏ, mất cache khi khởi động lại chỉ tốn vài lần gọi. Một yêu cầu vừa lỗi thì một phút sau mới hỏi
+  (ADR-021), dữ liệu nhỏ, mất cache khi khởi động lại chỉ tốn vài lần gọi (từ ADR-098 câu trả lời gần nhất còn ở cơ sở dữ liệu). Một yêu cầu vừa lỗi thì một phút sau mới hỏi
   lại YouTube, để YouTube sập không biến mỗi lượt xem thành một lần gọi.
 - Service tự đếm đơn vị đã dùng trong ngày theo giờ Thái Bình Dương (giờ Google đặt lại hạn mức) và dừng ở
   `community.youtube.daily-units` (mặc định 8.000). Google báo hết hạn mức thì cũng dừng tới hết ngày. Khi dừng, kênh

@@ -1826,7 +1826,21 @@ phần giải đấu chuyển hẳn sang trang Giải đấu. Lý do và các l�
 - Bấm video dài mở `/videos/{id}`: trình phát, kênh, nút theo dõi, Shorts cùng nói về tướng của video và danh sách "Xem
   tiếp" (cùng chương trình, rồi cùng tướng, rồi cùng kênh), tự phát được bật tắt. Bấm Shorts mở `/shorts/{id}`: mỗi
   Shorts một màn hình, vuốt, cuộn hoặc phím mũi tên để sang cái kế tiếp. Back luôn về đúng chỗ trong bảng tin.
-- Địa chỉ cũ: `/?tab=pages` sang `/pages`, `/?tab=results` sang kết quả ở Giải đấu, các tab khác về bảng tin.
+- Địa chỉ cũ: `/?tab=pages` sang `/channels`, `/?tab=results` sang kết quả ở Giải đấu, các tab khác về trang chủ.
+
+### Bảng tin và Cộng đồng thành Khám phá (28/12/2026)
+
+Chủ sở hữu yêu cầu 28/12/2026: gộp trang Cộng đồng (các kênh) vào Bảng tin, đổi tên thành **Khám phá**, chọn biểu tượng hợp
+và sắp lại phần nào hiện ở đâu. Menu còn hai mục: Khám phá (`/`, biểu tượng la bàn) và Giải đấu. Không phần nào hiện hai lần.
+
+- Cột chính: hàng hình tròn của các kênh vừa đăng (cuối hàng là "Tất cả kênh"), Đang trực tiếp, Kênh chính thức của khu vực
+  người xem, ô viết bài, rồi danh sách bài viết. Hàng "Nhà sáng tạo" (mỗi người một video, tối đa 12) đứng sau mục thứ hai của
+  danh sách trên mọi màn hình.
+- Cột phụ của máy tính: giờ các khu vực, Shorts, Đang được nói tới, "Kênh khu vực khác" (kênh chính thức ngoài khu vực người xem,
+  bấm mở `/official` của khu vực ấy), Gợi ý theo dõi. Trên điện thoại ba phần giữa nằm xen trong danh sách ở chỗ cố định.
+- `/channels` là trang con "Tất cả kênh" của Khám phá, có Kênh chính thức và mọi Nhà sáng tạo. Địa chỉ cũ `/pages` và
+  `/creators` vẫn mở nó.
+- Mỗi phần giữ đúng chiều cao trong lúc đọc, và lần vào sau hiện ngay câu trả lời của lần trước (ADR-098).
 
 ## Theo dõi giải đấu, đội, tuyển thủ, nhân sự, tướng (29/11/2026)
 
@@ -2429,7 +2443,10 @@ V052 thêm `community.post.subjects_settled_at` (null): lúc Admin quyết xong 
 trị thì không còn ở "Chưa gắn".
 
 V056 phục vụ "Bảng tin một dòng" (ADR-073): `community.entity_follow.kind` nhận thêm HERO, `entity_id` là id tướng ở
-wiki-service nên không có khóa ngoại. Video của nhà sáng tạo trên bảng tin chỉ giữ trong bộ nhớ, không có bảng.
+wiki-service nên không có khóa ngoại. Video của nhà sáng tạo trên bảng tin nằm trong bộ nhớ, bản đọc gần nhất ở bảng của V072.
+
+V072 phục vụ "Giữ dữ liệu đọc từ YouTube qua lần khởi động lại" (ADR-098): `community.kept_youtube_answer` (name khóa chính, answer
+là JSON của câu trả lời, read_at), mỗi câu trả lời một dòng, bản đọc sau ghi đè bản trước. Không điền dữ liệu cũ.
 
 V047 phục vụ "Thư viện video kênh chính thức" (ADR-047). `community.video_channel` (id, version, channel_id unique dạng
 `UC…`, page_id FK page null khi không có, title, handle, avatar_url, locale, enabled, auto_publish, display_order,

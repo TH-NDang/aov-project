@@ -257,7 +257,9 @@ Tên chế độ lấy từ dữ liệu nên giữ nguyên; bảng này chỉ d�
 
 | Tiếng Việt                                         | Tiếng Anh                                     |
 | -------------------------------------------------- | --------------------------------------------- |
-| Bảng tin                                           | Feed                                          |
+| Khám phá (trang chủ)                               | Explore                                       |
+| Tất cả kênh                                        | All channels                                  |
+| Kênh khu vực khác                                  | Other regions                                 |
 | Đang được nói tới                                  | Talked about                                  |
 | Xem tiếp                                           | Up next                                       |
 | Tự phát                                            | Autoplay                                      |
