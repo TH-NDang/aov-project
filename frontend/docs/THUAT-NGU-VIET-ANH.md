@@ -260,6 +260,10 @@ Tên chế độ lấy từ dữ liệu nên giữ nguyên; bảng này chỉ d�
 | Khám phá (trang chủ)                               | Explore                                       |
 | Tất cả kênh                                        | All channels                                  |
 | Kênh khu vực khác                                  | Other regions                                 |
+| Xem kênh                                           | See channel                                   |
+| Video mới                                          | New videos                                    |
+| Xem lại (buổi phát đã xong)                        | Replays                                       |
+| Sắp phát                                           | Coming up                                     |
 | Xem tiếp                                           | Up next                                       |
 | Tự phát                                            | Autoplay                                      |
 | Nhà sáng tạo vừa đăng                              | New from creators                             |

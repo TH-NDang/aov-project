@@ -71,3 +71,18 @@ mỗi lần gọi danh sách là 1 đơn vị).
   lấy của kênh. Các hồ sơ thiếu ảnh trên một màn hình gộp vào một lần gọi `GET /pages/youtube-channels?ids=`, và kênh nhận
   được giữ làm lời đáp của khung kênh. Đang chờ thì ô hình để trơn; kênh không đọc được thì hiện chữ cái đầu như cũ.
 - Chỉ tổ chức, nhân sự và đội mượn ảnh; tuyển thủ vẫn vẽ áo đấu, hệ thống giải vẫn vẽ dấu của mình.
+
+## Bổ sung 28/12/2026: danh sách riêng cho video, Shorts và buổi phát
+
+- Danh sách tải lên của kênh gộp mọi loại. Ở kênh Thái Lan ngày 28/12/2026, 13 trên 15 bài mới nhất là Shorts, nên trang kênh
+  gần như không còn video nào để hiện, và lọc lại sau khi đọc thì phải đọc rất nhiều phần mới đủ một hàng.
+- YouTube tự giữ ba danh sách cho mỗi kênh, mã suy ra từ mã kênh: `UULF…` video dài, `UUSH…` Shorts, `UULV…` buổi phát. Service
+  đọc chúng khi có `form` (`UploadForm`), cùng cách đọc và cùng giá với danh sách tải lên. Google không ghi ba danh sách này
+  trong tài liệu Data API; đã mở thử trên youtube.com với kênh Thái Lan, kênh eSports Việt Nam và Ếch AOV. Nếu một ngày chúng
+  không còn, Stream chia 15 bài mới nhất theo loại, nên trang ngắn đi chứ không trống.
+- Phần đầu của mỗi danh sách giữ như video mới của kênh: trong bộ nhớ và trong cơ sở dữ liệu (ADR-098), người xem nhận ngay bản
+  cũ trong lúc đọc lại. Các phần sau giữ 30 phút.
+- Video cũ hơn những gì bảng tin giữ cũng mở được trang xem `/videos/{id}`: `OlderVideos` hỏi YouTube về đúng video đó và chỉ
+  nhận khi nó thuộc một kênh có page trên Stream. Kết quả giữ 6 giờ. Khi hạn mức trong ngày còn dưới 3.000 đơn vị thì không
+  hỏi nữa, để phần còn lại cho bảng tin.
+- Trang của chính kênh không mở khung kênh nữa, vì khung chỉ lặp lại trang.
