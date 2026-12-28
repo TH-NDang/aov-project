@@ -1,0 +1,61 @@
+/* An event whose matches are not known yet: when it is due at the left, what that is taken from at the right. */
+.tn-waiting {
+  display: flex;
+  align-items: center;
+  gap: 32px 56px;
+  padding: 28px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-waiting-when {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.tn-waiting-when > small {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-waiting-when > h2 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 38px;
+  letter-spacing: -0.02em;
+}
+.tn-waiting-when > p {
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.tn-waiting-months {
+  max-width: 620px;
+  margin: 14px 0 16px;
+}
+.tn-waiting-source {
+  --roadmap-picture: 100%;
+  width: 320px;
+  flex: none;
+}
+
+@media (max-width: 899.98px) {
+  .tn-waiting {
+    display: grid;
+    gap: 20px;
+    padding: 18px 16px;
+  }
+  .tn-waiting-when > h2 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .tn-waiting-months {
+    --strip-size: 12px;
+    --strip-height: 30px;
+  }
+  .tn-waiting-source {
+    width: auto;
+  }
+}

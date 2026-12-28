@@ -1,16 +1,17 @@
 import type { CompetitionView } from "@aov/community-contracts"
+import { eventSpan } from "@aov/community-contracts/event-dates"
 import { byRecency, bySoonest, competitionStatus } from "./competition-model.ts"
 import { daysUntil } from "./countdown.ts"
 
 /**
  * What is on, then what starts next, soonest first, then what is announced. An event still marked as coming after its
- * last day is neither.
+ * last day, or after the months it was expected in, is neither.
  */
 export function aheadCompetitions(views: CompetitionView[], now = Date.now()) {
   const order = ["ONGOING", "UPCOMING", "ANNOUNCED"]
   const rank = (view: CompetitionView) => {
     const { tournament, plan } = view.content
-    const left = daysUntil(tournament.endsOn ?? tournament.startsOn, now, plan.timezone)
+    const left = daysUntil(eventSpan(tournament)?.until, now, plan.timezone)
     if (left != null && left < 0) return -1
     return order.indexOf(competitionStatus(view.content, now) ?? "")
   }

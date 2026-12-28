@@ -1,0 +1,87 @@
+/*
+ * The roadmap the months are taken from: its picture, and beside it whose it is, when it was published and the way to the
+ * article. The two stand one over the other where the place is narrow, the picture then as wide as the place
+ * (`--roadmap-picture`).
+ */
+.tn-roadmap {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.tn-roadmap-picture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  max-width: var(--roadmap-picture, 288px);
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--hub-radius);
+  background: var(--hub-raised);
+}
+.tn-roadmap-picture > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: filter 140ms;
+}
+.tn-roadmap-picture:hover > img {
+  filter: brightness(1.08);
+}
+.tn-roadmap-picture > span {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(6 6 12 / 72%);
+  color: #fff;
+}
+.tn-roadmap-words {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 260px;
+  justify-items: start;
+}
+.tn-roadmap-words > small,
+.tn-roadmap-words > p {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-roadmap-words > strong {
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.tn-roadmap-words > a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-roadmap-words > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 899.98px) {
+  .tn-roadmap {
+    --roadmap-picture: 100%;
+  }
+  .tn-roadmap-words > a {
+    min-height: 44px;
+  }
+}

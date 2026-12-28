@@ -216,40 +216,42 @@ Tên chế độ lấy từ dữ liệu nên giữ nguyên; bảng này chỉ d�
 
 ## Thi đấu (Stream)
 
-| Tiếng Việt                    | Tiếng Anh                          |
-| ----------------------------- | ---------------------------------- |
-| Giải đấu                      | Tournament                         |
-| Hệ thống giải                 | Tournament circuit                 |
-| Mùa giải                      | Season                             |
-| Vòng loại                     | Qualifier                          |
-| Vòng bảng                     | Group stage                        |
-| Vòng tròn                     | Round robin                        |
-| Loại trực tiếp                | Single elimination                 |
-| Vòng loại trực tiếp           | Playoffs                           |
-| Suất đi tiếp                  | Advancing spot                     |
-| Nhánh thắng / nhánh thua      | Upper bracket / lower bracket      |
-| Tứ kết / bán kết / chung kết  | Quarterfinals / semifinals / final |
-| Chung kết tổng                | Grand final                        |
-| Trận, loạt đấu                | Match (một loạt BO3, BO5, BO7)     |
-| Ván                           | Game                               |
-| Đội, đội tuyển                | Team                               |
-| Tuyển thủ                     | Player                             |
-| Huấn luyện viên               | Coach                              |
-| Đội hình (thành viên của đội) | Roster                             |
-| Đội hình ra sân               | Lineup                             |
-| Cấm chọn                      | Draft                              |
-| Cấm / chọn                    | Ban / pick                         |
-| Đội xanh / đội đỏ             | Blue side / red side               |
-| Thắng / thua                  | Win / loss                         |
-| Tỉ số                         | Score                              |
-| Lịch thi đấu                  | Schedule                           |
-| Kết quả                       | Results                            |
-| Bảng xếp hạng                 | Standings                          |
-| Tổng giải thưởng              | Prize pool                         |
-| Vô địch / á quân              | Champion / runner-up               |
-| Trực tiếp                     | Live                               |
-| Thời lượng                    | Duration                           |
-| Ban tổ chức                   | Organizer                          |
+| Tiếng Việt | Tiếng Anh |
+|---|---|
+| Giải đấu | Tournament |
+| Hệ thống giải | Tournament circuit |
+| Mùa giải | Season |
+| Giải nam, giải nữ, giải mở rộng | Men's event, Women's event, Open event |
+| Đội tuyển nam, đội tuyển nữ | Men's team, Women's team |
+| Vòng loại | Qualifier |
+| Vòng bảng | Group stage |
+| Vòng tròn | Round robin |
+| Loại trực tiếp | Single elimination |
+| Vòng loại trực tiếp | Playoffs |
+| Suất đi tiếp | Advancing spot |
+| Nhánh thắng / nhánh thua | Upper bracket / lower bracket |
+| Tứ kết / bán kết / chung kết | Quarterfinals / semifinals / final |
+| Chung kết tổng | Grand final |
+| Trận, loạt đấu | Match (một loạt BO3, BO5, BO7) |
+| Ván | Game |
+| Đội, đội tuyển | Team |
+| Tuyển thủ | Player |
+| Huấn luyện viên | Coach |
+| Đội hình (thành viên của đội) | Roster |
+| Đội hình ra sân | Lineup |
+| Cấm chọn | Draft |
+| Cấm / chọn | Ban / pick |
+| Đội xanh / đội đỏ | Blue side / red side |
+| Thắng / thua | Win / loss |
+| Tỉ số | Score |
+| Lịch thi đấu | Schedule |
+| Kết quả | Results |
+| Bảng xếp hạng | Standings |
+| Tổng giải thưởng | Prize pool |
+| Vô địch / á quân | Champion / runner-up |
+| Trực tiếp | Live |
+| Thời lượng | Duration |
+| Ban tổ chức | Organizer |
 
 ## Cộng đồng và tài khoản (Stream)
 

@@ -33,6 +33,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.BuildS
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.CareerStatus;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.CompetitionType;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Division;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.DraftKind;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.DraftTurn;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Fight;
@@ -1814,6 +1815,19 @@ class TournamentApiIntegrationTest {
                             "Team", null, null, null, List.of(), null, null, logos)))))
                     .andExpect(status().isBadRequest());
         }
+    }
+
+    @Test
+    void aTeamIsMensOrWomensAndNeverOpen() throws Exception {
+        String code = "division-" + UUID.randomUUID();
+        var women = create("teams", new Team(code, "Women", null, null, null, List.of(), null, null, List.of(),
+                Division.WOMEN));
+        mvc.perform(authorized(get(ADMIN + "/teams/" + id(women)))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.division").value("WOMEN"));
+        mvc.perform(authorized(put(ADMIN + "/teams/" + id(women))).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("version", version(women), "content", new Team(code, "Women",
+                        null, null, null, List.of(), null, null, List.of(), Division.OPEN)))))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

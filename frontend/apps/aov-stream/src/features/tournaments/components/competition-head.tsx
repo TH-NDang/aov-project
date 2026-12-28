@@ -3,12 +3,14 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { prizeLedger } from "@aov/community-contracts/prize-money"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { dayRange } from "../../../components/community-ui"
+import { DivisionMark } from "../../../components/division-mark"
+import { eventDays } from "../../../components/community-ui"
 import { CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { RegionMark } from "../../../components/region-mark"
 import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { EVENT_DIVISIONS } from "../../../lib/divisions"
 import { competitionRegionName } from "../../../lib/competition-filters"
 import { competitionStatus } from "../../../lib/competition-model"
 import { prizeMoney } from "../../../lib/prize-model"
@@ -16,7 +18,6 @@ import { shortCompetitionName } from "../../../lib/season-name"
 import { PhaseMeter, type StageDoor } from "./phase-meter"
 import { RegionCircuit } from "./region-circuit"
 import { Tip } from "../../../components/stream-tip"
-import { SeasonSwitch } from "./season-switch"
 import { TierReason } from "../../../components/tier-reason"
 import "./competition-head.css"
 
@@ -65,13 +66,7 @@ export function CompetitionHead({
       >
         <header className="tn-head-main">
           <span data-place-mark="">
-            <CompetitionLogo
-              name={tournament.name}
-              url={tournament.logoUrl}
-              darkUrl={tournament.logoDarkUrl}
-              circuit={view.content.circuit}
-              size="head"
-            />
+            <CompetitionLogo content={view.content} size="head" />
           </span>
           <div className="tn-head-title">
             {circuit && (
@@ -99,11 +94,7 @@ export function CompetitionHead({
               <Tip label={tournament.name} cut>
                 <h1>{brief ? short : eventName(tournament.name)}</h1>
               </Tip>
-              {compact ? (
-                actions && <div className="tn-head-actions">{actions}</div>
-              ) : (
-                <SeasonSwitch view={view} bare />
-              )}
+              {compact && actions && <div className="tn-head-actions">{actions}</div>}
             </div>
             {brief && <p className="tn-head-whole">{tournament.name}</p>}
             <div className="tn-head-facts">
@@ -111,7 +102,7 @@ export function CompetitionHead({
               <Tip label={text("Ngày diễn ra", "Dates")}>
                 <span>
                   <StreamIcon name="calendar" size={15} />
-                  {dayRange(tournament.startsOn, tournament.endsOn)}
+                  {eventDays(tournament)}
                 </span>
               </Tip>
               {plan.entrants.length > 0 && (
@@ -133,6 +124,7 @@ export function CompetitionHead({
                   </span>
                 </Tip>
               )}
+              <DivisionMark division={tournament.division} names={EVENT_DIVISIONS} size={15} />
               <TierReason view={view} />
               {plan.prizePool ? (
                 <span>

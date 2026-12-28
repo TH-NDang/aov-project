@@ -78,6 +78,18 @@ export function competitionPodium(view: CompetitionView): { champion: Champion; 
 }
 
 /**
+ * The first three of a finished competition for a line with little room: a place that teams share is told whole or not
+ * at all, so there may be four, never more.
+ */
+export function firstThree(view: CompetitionView): { place: number; team: ChampionTeam }[] {
+  const podium = competitionPodium(view)
+  if (!podium) return []
+  const all = [{ place: 1, team: podium.champion.winner }, ...podium.places]
+  const upTo = (last: number) => all.filter(({ place }) => place <= last)
+  return upTo([3, 2, 1].find((last) => upTo(last).length <= 4) ?? 1)
+}
+
+/**
  * The place each team of a finished competition took, where its final table or its podium tells it, as the table
  * writes it, such as "5–6". Teams neither tells are left out.
  */

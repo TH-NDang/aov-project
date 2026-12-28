@@ -32,7 +32,18 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Whether men or women play in it, then where it stands. */
+.st-line {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
 .st-standing {
+  min-width: 0;
   margin: 0;
   overflow: hidden;
   color: var(--hub-muted);

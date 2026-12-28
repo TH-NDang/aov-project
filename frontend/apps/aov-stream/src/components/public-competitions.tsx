@@ -14,7 +14,7 @@ import { eventFamilies, partTitle } from "../lib/event-families"
 import { MatchCard } from "./match-card"
 import { PlayerNumbers } from "./player-numbers"
 import { competitionMatches, type CompetitionMatch } from "../lib/match-model"
-import { competitionsFeedQuery, dayRange, profileCompetitionFilter } from "./community-ui"
+import { competitionsFeedQuery, eventDays, profileCompetitionFilter } from "./community-ui"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import "./public-competitions.css"
 import { CompetitionName } from "./competition-name"
@@ -233,7 +233,7 @@ function CompetitionMatches({
         {
           key: "days",
           icon: <StreamIcon name="calendar" size={13} />,
-          value: dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled")),
+          value: eventDays(tournament),
         },
         recordWords && { key: "record", icon: <StreamIcon name="trophy" size={13} />, value: recordWords },
       ]}

@@ -1,4 +1,5 @@
 import type { TournamentContent } from "@aov/community-contracts"
+import { expectedMonthsText } from "@aov/community-contracts/event-dates"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 
 /** The tier expected of a tournament that has not begun, with what mostly gets it; its points decide after (ADR-078). */
@@ -26,6 +27,11 @@ export const CAREER_STATUSES = {
   RETIRED: "Đã giải nghệ",
 }
 export const VENUE_MODES = { UNKNOWN: "Chưa xác định", ONLINE: "Trực tuyến", OFFLINE: "Trực tiếp", HYBRID: "Kết hợp" }
+/** Who a tournament is for (ADR-097); a team is one of the first two. */
+export const TEAM_DIVISIONS = { MEN: "Nam", WOMEN: "Nữ" }
+export const DIVISIONS = { ...TEAM_DIVISIONS, OPEN: "Mở rộng (cả nam và nữ)" }
+/** The same words after a noun, in lower case. */
+export const DIVISION_WORDS = { MEN: "nam", WOMEN: "nữ", OPEN: "mở rộng" }
 export const TOURNAMENT_STATUSES = {
   UNKNOWN: "Chưa xác định",
   ANNOUNCED: "Đã công bố",
@@ -46,5 +52,5 @@ export function tournamentDates(data: TournamentContent) {
   if (data.startsOn && data.endsOn) return `${formatCalendarDate(data.startsOn)} — ${formatCalendarDate(data.endsOn)}`
   if (data.startsOn) return `Từ ${formatCalendarDate(data.startsOn)}`
   if (data.endsOn) return `Đến ${formatCalendarDate(data.endsOn)}`
-  return ""
+  return expectedMonthsText(data) ?? ""
 }

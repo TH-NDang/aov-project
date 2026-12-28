@@ -1,4 +1,5 @@
 import type { CompetitionPlan, CompetitionStage, CompetitionView, PlannedMatch } from "@aov/community-contracts"
+import { eventSpan, expectedMonths } from "@aov/community-contracts/event-dates"
 import { playedOrder } from "@aov/community-contracts/match-honours"
 import { currentTimeZone, dayKeyInZone, isValidTimeZone } from "@aov/ui/lib/time-zone"
 import { matchRound } from "./match-labels.ts"
@@ -119,7 +120,10 @@ type StatusContent = Pick<CompetitionView["content"], "tournament" | "plan"> &
 const todayOf = ({ plan }: StatusContent, now: number) =>
   dayKeyInZone(now, isValidTimeZone(plan?.timezone) ? plan.timezone : currentTimeZone())
 
-/** The status the published dates give against today on the calendar where the competition is played. */
+/**
+ * The status the published dates give against today on the calendar where the competition is played. A month it is
+ * expected in only announces it, also once that month has come.
+ */
 function datedStatus(content: StatusContent, now: number): CompetitionStatus | null {
   const { tournament } = content
   const today = todayOf(content, now)
@@ -127,7 +131,7 @@ function datedStatus(content: StatusContent, now: number): CompetitionStatus | n
   if (endsOn && endsOn.slice(0, 10) < today) return "FINISHED"
   if (startsOn && startsOn.slice(0, 10) > today) return "UPCOMING"
   if (startsOn && (!endsOn || endsOn.slice(0, 10) >= today)) return "ONGOING"
-  return null
+  return expectedMonths(tournament) ? "ANNOUNCED" : null
 }
 
 /**
@@ -167,14 +171,13 @@ export function competitionStatus(content: StatusContent, now = Date.now()): Com
 /** Whether nothing more is played in a competition: it is finished, or it was called off. */
 export const isOver = (status: CompetitionStatus | null) => status === "FINISHED" || status === "CANCELLED"
 
-/** Newest first; competitions without dates go last. */
-export function byRecency(a: CompetitionView, b: CompetitionView) {
-  const date = (view: CompetitionView) => view.content.tournament.startsOn || view.content.tournament.endsOn || ""
-  return date(b).localeCompare(date(a))
-}
+/** The day a competition starts, or the first of the month it is expected in; undefined when neither is known. */
+export const firstDay = ({ content }: CompetitionView) => eventSpan(content.tournament)?.from
 
-/** Soonest first, for what has not started yet; competitions without dates go last. */
-export function bySoonest(a: CompetitionView, b: CompetitionView) {
-  const date = (view: CompetitionView) => view.content.tournament.startsOn || view.content.tournament.endsOn || "9999"
-  return date(a).localeCompare(date(b))
-}
+/** Newest first; competitions without a place in time go last. */
+export const byRecency = (a: CompetitionView, b: CompetitionView) =>
+  (firstDay(b) ?? "").localeCompare(firstDay(a) ?? "")
+
+/** Soonest first, for what has not started yet; competitions without a place in time go last. */
+export const bySoonest = (a: CompetitionView, b: CompetitionView) =>
+  (firstDay(a) ?? "9999").localeCompare(firstDay(b) ?? "9999")

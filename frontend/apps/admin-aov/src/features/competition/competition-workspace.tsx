@@ -304,11 +304,12 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
         rosters: (rosters.data ?? []).map((row) => row.content),
         organizerName: organization.data?.content?.name,
         organizerPublished: !!organization.data?.published,
+        status: (tournament.data?.content ?? entry.content.tournament).status,
         over: final.over,
         final: { detail: finalStateText(final.state), state: finalCheckState(final) },
         now: Date.now(),
       }),
-    [plan, entry.content.resolved, rosters.data, organization.data, final],
+    [plan, entry.content, tournament.data, rosters.data, organization.data, final],
   )
   const pending = useMemo(
     () => (published.data ? pendingChanges(entry.content, published.data.content) : []),

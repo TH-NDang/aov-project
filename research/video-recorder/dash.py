@@ -1,5 +1,5 @@
-"""Key frames of a YouTube DASH stream (fragmented MP4, H.264), fetched by byte range: only the first sample of each
-fragment needed is downloaded, never the whole video."""
+"""Frames of a YouTube DASH stream (fragmented MP4, H.264), fetched by byte range: only the first sample of each
+fragment needed, or the few whole fragments of a short stretch, never the whole video."""
 
 from __future__ import annotations
 
@@ -211,3 +211,18 @@ class DashSource:
                 raise RuntimeError(f"decoded {len(frames)}/{len(batch)} key frames")
             out += [(self.frags[i][0], f) for i, f in zip(batch, frames)]
         return out
+
+    def stretch(self, start: float, end: float, step: float, width: int, height: int) -> list[tuple[float, np.ndarray]]:
+        """A frame every step seconds from start to end, for what shows between two key frames. The fragments of the
+        stretch are downloaded whole (about 250 KB a second at 720p), so it is for a minute or two."""
+        first, last = self.frags[self.fragment_at(start)], self.frags[self.fragment_at(end)]
+        data = self.init + self.range(first[2], last[2] + last[3] - 1)
+        result = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", "pipe:0",
+                                 "-vf", f"fps=1/{step}:round=down,scale={width}:{height}", "-f", "rawvideo",
+                                 "-pix_fmt", "bgr24", "-"], input=data, capture_output=True, timeout=300)
+        size = width * height * 3
+        if len(result.stdout) < size:
+            raise RuntimeError(f"no frame in the stretch: {result.stderr[-200:]!r}")
+        frames = (np.frombuffer(result.stdout[k * size:(k + 1) * size], np.uint8).reshape(height, width, 3)
+                  for k in range(len(result.stdout) // size))
+        return [(first[0] + k * step, frame) for k, frame in enumerate(frames) if start <= first[0] + k * step <= end]

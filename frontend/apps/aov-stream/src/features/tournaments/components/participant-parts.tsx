@@ -2,8 +2,9 @@ import type { ReactNode } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
+import { DivisionMark } from "../../../components/division-mark"
 import { CompetitionLogo } from "../../../components/competition-card"
-import { dayRange } from "../../../components/community-ui"
+import { eventDays } from "../../../components/community-ui"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { partTitle } from "../../../lib/event-families"
@@ -82,23 +83,17 @@ export function SeasonLine({
           )}
         </span>
       )}
-      {main ? (
-        <span className="pt-season-branch" aria-hidden="true" />
-      ) : (
-        <CompetitionLogo
-          name={tournament.name}
-          url={tournament.logoUrl}
-          darkUrl={tournament.logoDarkUrl}
-          circuit={view.content.circuit}
-        />
-      )}
+      {main ? <span className="pt-season-branch" aria-hidden="true" /> : <CompetitionLogo content={view.content} />}
       <span className="pt-season-name">
         <Tip label={tournament.name} cut>
           <Link to={`/competitions/${view.id}`}>
             {main ? eventName(partTitle(view, main)) : <CompetitionName view={view} />}
           </Link>
         </Tip>
-        <small>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</small>
+        <small>
+          <DivisionMark division={tournament.division} />
+          {eventDays(tournament)}
+        </small>
       </span>
       {children && <span className="pt-season-more">{children}</span>}
       <StreamIcon name="chevronRight" size={16} />

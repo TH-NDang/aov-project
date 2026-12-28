@@ -10,6 +10,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import grid  # noqa: E402
 import paths  # noqa: E402,F401  (puts the image reader on the path)
 
 from reader.icons import to_lab  # noqa: E402
@@ -36,9 +37,11 @@ class SlotReader:
         items as (id, score)."""
         if not boxes:
             return []
-        pyramid = _Pyramid(to_lab(bgr))
+        left, up, right, down = grid.around(boxes)
+        pyramid = _Pyramid(to_lab(bgr[up:down, left:right]))
         tries = []
         for x, y, side in boxes:
+            x, y = x - left, y - up
             for scale in SCALES:
                 s = side * scale
                 step = s / 20

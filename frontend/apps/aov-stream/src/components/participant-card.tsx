@@ -1,5 +1,6 @@
 import { Link } from "react-router"
 import { personRoleLabels, type CompetitionParticipant } from "@aov/community-contracts"
+import { DivisionMark } from "./division-mark"
 import { personRoleEnglish, regionName } from "./community-ui"
 import { PlayerMark } from "./player-mark"
 import { RegionMark } from "./region-mark"
@@ -42,6 +43,7 @@ export function ParticipantCard({ item, short }: { item: CompetitionParticipant;
         </Tip>
         <small>
           {region && <RegionMark code={item.country} size={16} />}
+          <DivisionMark division={item.division} />
           {item.kind === "PERSON" ? (
             item.roles.length > 0 || item.team ? (
               <MetaFacts

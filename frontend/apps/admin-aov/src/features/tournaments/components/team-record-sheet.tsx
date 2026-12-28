@@ -13,6 +13,7 @@ import { RegistryLogo } from "./registry-logo"
 import { competitiveRegionName } from "../model/competitive-regions"
 import { TeamRecordForm } from "./team-record-form"
 import { TeamRegionBadge, teamRegionName } from "./team-region"
+import { DIVISION_WORDS } from "./tournament-metadata"
 import { LANE_LABELS } from "@/lib/lanes"
 import { MetaCount } from "@aov/ui/components/meta-facts"
 
@@ -127,6 +128,7 @@ export function TeamRecordSheet({
                         team.data.content.region && team.data.content.region !== team.data.content.country
                           ? `Thi đấu ở ${competitiveRegionName(team.data.content.region)}`
                           : null,
+                        team.data.content.division && `Đội ${DIVISION_WORDS[team.data.content.division]}`,
                         ...(team.data.content.aliases ?? []),
                       ]
                         .filter(Boolean)

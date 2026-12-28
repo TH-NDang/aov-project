@@ -1,8 +1,7 @@
 import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CrewMember, DocumentView, SeriesContent } from "@aov/community-contracts"
-import { matchResult } from "@aov/community-contracts/bracket-results"
-import { finalMatchKey, honourWords, matchHonour, type MatchHonour } from "@aov/community-contracts/match-honours"
+import { honourWords, matchHonour, type MatchHonour } from "@aov/community-contracts/match-honours"
 import { Pencil } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { localeText } from "@aov/ui/lib/locale-text"
@@ -14,6 +13,7 @@ import { LinkedPlayer, MvpChooser, usePlayerName } from "@/features/tournaments/
 import { MAX_SERIES_CREW } from "@/features/tournaments/model/crew-model"
 import { candidateName, mvpGroups } from "@/features/tournaments/model/mvp-model"
 import { PlayerName } from "../peek/competitor-peek"
+import { finalKeyOf, seriesOfMatch } from "./final-match"
 import { rosterOrder } from "./model"
 import type { Workspace } from "./parts"
 
@@ -25,11 +25,9 @@ const adminText = localeText("vi-VN")
  * stands now, else Player of the Match. A series the plan has no match for is never the final.
  */
 function honourOf(ws: Workspace, seriesId: string): MatchHonour {
-  const { plan, resolved } = ws
-  const match = plan.matches.find((item) => (resolved.get(item.key)?.seriesId || item.seriesId) === seriesId)
+  const match = ws.plan.matches.find((item) => seriesOfMatch(ws, item) === seriesId)
   if (!match) return "POTM"
-  const finalKey = finalMatchKey(plan, (item) => matchResult(item, resolved.get(item.key)))
-  return matchHonour(match.key, finalKey, ws.entry.content.tournament.competitionType)
+  return matchHonour(match.key, finalKeyOf(ws), ws.entry.content.tournament.competitionType)
 }
 
 /** The honour's name with its short form, as a field is labelled. */

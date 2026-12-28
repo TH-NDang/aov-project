@@ -3,7 +3,7 @@ import { Link } from "react-router"
 import { Check, Trophy } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
-import { STATUS_LABELS, dateRange } from "@/features/esports/model/labels"
+import { STATUS_LABELS, eventDays } from "@/features/esports/model/labels"
 import { BOARD_PART_LABELS } from "@/features/esports/model/recording-board"
 import { tournamentPath } from "@/features/esports/pages/esports-shell"
 import { TournamentRowMenu, type TournamentRowActions } from "../components/tournament-row-menu"
@@ -42,7 +42,7 @@ export function SeasonGlance({
           className="type-body"
           facts={[
             { value: STATUS_LABELS[content.status ?? "UNKNOWN"] },
-            { value: dateRange(content.startsOn, content.endsOn) },
+            { value: eventDays(content) },
             published === false && { value: "Chưa công khai", tone: "warn" },
           ]}
         />

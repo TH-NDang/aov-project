@@ -3,6 +3,7 @@ package com.wikiaov.community.tournament.internal.planning.domain;
 import com.wikiaov.community.tournament.CompetitionPeople.Person;
 import com.wikiaov.community.tournament.CompetitiveRegion;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.CrewMember;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Division;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.RosterMembership;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.RosterStatus;
@@ -48,6 +49,7 @@ public record CompetitionScene(
             @Nullable String shortName,
             @Nullable String country,
             @Nullable CompetitiveRegion region,
+            @Nullable Division division,
             @Nullable String logoUrl,
             @Nullable String logoDarkUrl,
             UUID competitionId,
@@ -122,8 +124,8 @@ public record CompetitionScene(
                 .orElse(null);
 
         return new PlayingTeam(id, team.name(), team.shortName(), team.country(),
-                team.region() == null ? CompetitiveRegion.ofCountry(team.country()) : team.region(), team.logoUrl(),
-                team.logoDarkUrl(), last.id(), place(last.content().tournament(), id, team),
+                team.region() == null ? CompetitiveRegion.ofCountry(team.country()) : team.region(), team.division(),
+                team.logoUrl(), team.logoDarkUrl(), last.id(), place(last.content().tournament(), id, team),
                 listed == null ? null : listed.id(), listed == null ? List.of() : players(listed.content(), id),
                 listed == null ? List.of() : staff(listed.content(), id));
     }

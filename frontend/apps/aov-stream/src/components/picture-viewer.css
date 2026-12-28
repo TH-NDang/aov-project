@@ -1,5 +1,5 @@
 /*
- * The pictures of a post over the whole screen, dark in both themes: a bar on top with the count, the post and the close
+ * Pictures over the whole screen, dark in both themes: a bar on top with the count, what they belong to and the close
  * button, the picture as large as the screen allows, and a row of small pictures at the foot.
  */
 .pv {
@@ -68,7 +68,10 @@
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   /* Sideways is the track's own; a pull down reaches the viewer, which closes on it. */
-  touch-action: pan-x;
+  touch-action: pan-x pinch-zoom;
+}
+.pv[data-zoomed] .pv-track {
+  touch-action: auto;
 }
 .pv-track > li {
   display: grid;

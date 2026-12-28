@@ -301,7 +301,7 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
     def reading(seen):
         """The draft the frames show, the layout of the player cameras it was drawn over, if any, and the other
         reading, of the hero rows or over the cameras, to weigh it against by the players the cards name."""
-        rows = draft.read([(t, s) for t, s, _ in seen], 1920)
+        rows = draft.read([(t, s) for t, s, _ in seen], 1920, content)
         d, layout, tie = rows, None, None
         if worth(d) < (len(draft.TURNS), 10):
             # The draft over the player cameras shows picks as hero art only. The reader may still find some of that
@@ -311,7 +311,7 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
                 extra, cam_notes = draft.cam_picks(mine, content, lay, from_start=TURNS_READ)
                 if not extra:
                     continue
-                cam = draft.read(draft.with_cam_picks(mine, extra, lay), 1920)
+                cam = draft.read(draft.with_cam_picks(mine, extra, lay), 1920, content)
                 cam.notes.insert(0, f"picks read from the card art of the draft over the player cameras ({lay.name})")
                 cam.notes += cam_notes
                 if worth(cam) > worth(d):

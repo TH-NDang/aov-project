@@ -2,6 +2,7 @@ package com.wikiaov.community.tournament.internal.directory.application;
 
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.CareerStatus;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.CompetitionType;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Division;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.RosterStatus;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.TournamentStatus;
@@ -11,6 +12,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 public final class DirectoryViews {
     private DirectoryViews() {
@@ -100,7 +102,10 @@ public final class DirectoryViews {
             TournamentTier tier,
             String region,
             LocalDate startsOn,
-            LocalDate endsOn
+            LocalDate endsOn,
+            @Nullable String expectedFrom,
+            @Nullable String expectedUntil,
+            @Nullable Division division
     ) {
     }
 

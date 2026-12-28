@@ -11,6 +11,7 @@ import type {
   SourceCorrection,
   StaffRole,
   TeamContent,
+  TeamDivision,
   TournamentContent,
 } from "./index"
 import type { PersonRole } from "./pages"
@@ -214,6 +215,8 @@ export type CompetitionParticipant = {
     logoUrl?: string | null
     logoDarkUrl?: string | null
   } | null
+  /** Only a team has one. */
+  division?: TeamDivision | null
 }
 export type ResolvedMatch = {
   key: string
@@ -325,6 +328,7 @@ export type SceneTeam = {
   shortName?: string | null
   country?: string | null
   region?: CompetitiveRegion | null
+  division?: TeamDivision | null
   logoUrl?: string | null
   logoDarkUrl?: string | null
   competitionId: string

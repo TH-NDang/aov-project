@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import type { DocumentView, TournamentContent } from "@aov/community-contracts"
 import type { CircuitMarkId } from "@aov/ui/lib/circuit-marks"
 import { competitionApi, competitionKeys } from "@/features/competition/competition-api"
-import { useCircuitMarks, useCircuitPages } from "@/features/competition/use-circuit-marks"
+import { tournamentMark, useCircuitMarks, useCircuitPages } from "@/features/competition/use-circuit-marks"
 import { useTournamentRecording, useTournamentStats } from "@/features/esports/data/use-esports-data"
 import { tournamentApi, tournamentKeys } from "../api/tournament-api"
 import { coverageOf, type Coverage } from "../model/recording-coverage"
@@ -86,7 +86,7 @@ export function useTournamentHub(actorKey: string) {
       // The plan also has the matches nobody made a record for yet.
       matches: planned.get(entry.id)?.matches ?? played.get(entry.id)?.matches ?? 0,
       parts: (partsOf.get(entry.id) ?? []).map(about),
-      mark: marks.get(entry.id),
+      mark: tournamentMark(marks, entry.id, entry.content.code),
     })
     return about
   }, [counters.data, plans.data, checks.data, coverage, published, partsOf, marks])

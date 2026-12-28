@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { CommunityProfile } from "@aov/community-contracts"
-import { circuitMarkOf, type CircuitMarkId } from "@aov/ui/lib/circuit-marks"
+import { circuitMarkOf, eventMarkOf, type CircuitMarkId } from "@aov/ui/lib/circuit-marks"
 import { useCompetitionPages } from "@/features/community/directory/directory-api"
 import { useActorKey } from "@/features/esports/data/use-esports-data"
 import { competitionApi, competitionKeys, type PlanIndexEntry } from "./competition-api"
@@ -26,6 +26,13 @@ export function circuitMarksOf(
   }
   return marks
 }
+
+/** The mark a tournament shows: its circuit's, or its own, found by its code, where it belongs to no circuit. */
+export const tournamentMark = (
+  marks: ReadonlyMap<string, CircuitMarkId>,
+  id: string,
+  code: string | null | undefined,
+) => marks.get(id) ?? eventMarkOf(null, code)
 
 /**
  * The marks Admin shows for seasons, by the tournament's id: a season of a circuit that has a mark drawn shows that

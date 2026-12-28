@@ -8,6 +8,7 @@ import {
   type Lane,
   type PlayerDirectoryEntry,
   type TeamDirectoryEntry,
+  type TeamDivision,
 } from "@aov/community-contracts"
 import { LocalMoney } from "@aov/ui/components/local-money"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
@@ -16,7 +17,7 @@ import { Fact, FactSelect, FactText } from "@/components/fact-fields"
 import { Monogram } from "@/features/esports/components/primitives"
 import { initials } from "@/features/esports/model/game-view"
 import { tournamentPath, type Access } from "@/features/esports/pages/esports-shell"
-import { CAREER_STATUSES } from "@/features/tournaments/components/tournament-metadata"
+import { CAREER_STATUSES, TEAM_DIVISIONS } from "@/features/tournaments/components/tournament-metadata"
 import { COMPETITIVE_REGION_OPTIONS, competitiveRegionName } from "@/features/tournaments/model/competitive-regions"
 import { parseTeamAliases } from "@/features/tournaments/model/registry-form-model"
 import { LANE_LABELS, LANE_ORDER } from "@/lib/lanes"
@@ -145,27 +146,38 @@ function RecordNames({ draft: { fields, setFields }, kind, canEdit }: Part & { k
   )
 }
 
-/** The league a team plays in now, which it represents at international events (ADR-051). */
+/** The league a team plays in now, which it represents at international events (ADR-051), and who plays in it. */
 function TeamFacts({ draft: { content, fields, setFields }, canEdit }: Part) {
   const suggested = canEdit && !fields?.region ? regionOfCountry(findProfileCountry(content.country)?.code) : null
   return (
-    <FactSelect
-      label="Khu vực thi đấu"
-      empty="Chưa chọn"
-      value={fields?.region ?? ""}
-      options={COMPETITIVE_REGION_OPTIONS.map(({ id, name }) => [id, name] as const)}
-      onChange={canEdit ? (region) => setFields({ region: (region || null) as CompetitiveRegion | null }) : undefined}
-    >
-      {suggested && (
-        <button
-          type="button"
-          className="type-meta underline underline-offset-4"
-          onClick={() => setFields({ region: suggested })}
-        >
-          Dùng {competitiveRegionName(suggested)}
-        </button>
-      )}
-    </FactSelect>
+    <>
+      <FactSelect
+        label="Khu vực thi đấu"
+        empty="Chưa chọn"
+        value={fields?.region ?? ""}
+        options={COMPETITIVE_REGION_OPTIONS.map(({ id, name }) => [id, name] as const)}
+        onChange={canEdit ? (region) => setFields({ region: (region || null) as CompetitiveRegion | null }) : undefined}
+      >
+        {suggested && (
+          <button
+            type="button"
+            className="type-meta underline underline-offset-4"
+            onClick={() => setFields({ region: suggested })}
+          >
+            Dùng {competitiveRegionName(suggested)}
+          </button>
+        )}
+      </FactSelect>
+      <FactSelect
+        label="Đội nam hay nữ"
+        empty="Chưa chọn"
+        value={fields?.division ?? ""}
+        options={Object.entries(TEAM_DIVISIONS)}
+        onChange={
+          canEdit ? (division) => setFields({ division: (division || null) as TeamDivision | null }) : undefined
+        }
+      />
+    </>
   )
 }
 

@@ -106,6 +106,14 @@ test("a model picked later leaves what the editor already wrote", () => {
   assert.equal(values.competitionType, "LEAGUE")
 })
 
+test("the next season is for whom the last one was, and a choice can be taken back", () => {
+  const { values } = withSource(newForm({}, NOW), { ...source, division: "WOMEN" }, NOW)
+  assert.equal(createContent(values).division, "WOMEN")
+  const open = withSource(changeField(newForm({}, NOW), "division", "OPEN", NOW), { ...source, division: "WOMEN" }, NOW)
+  assert.equal(createContent(open.values).division, "OPEN")
+  assert.equal("division" in createContent(changeField(open, "division", "", NOW).values), false)
+})
+
 test("a new part keeps its main event, region and year whatever it is modelled on", () => {
   const main = { ...source, region: "TH", year: 2025, name: "Pro League" }
   const { values } = withSource(newForm(partDefaults("main", main), NOW), source, NOW)
@@ -200,4 +208,19 @@ test("a run goes on past a failure and keeps the reason of each", async () => {
     [["b", "conflict"]],
   )
   assert.deepEqual(seen, [0, 1, 2, 3])
+})
+
+test("an event known by its month takes the year of it, and its months go once a day is written", () => {
+  let form = changeField(newForm({}, NOW), "name", "Arena of Valor Champions League", NOW)
+  form = changeField(form, "expectedFrom", "2027-09", NOW)
+
+  assert.equal(form.values.year, "2027")
+  assert.equal(form.values.status, "ANNOUNCED")
+  assert.equal(createContent(form.values).expectedFrom, "2027-09")
+
+  assert.equal("division" in createContent(form.values), false, "nobody has said who it is for")
+  form = changeField(form, "expectedUntil", "2027-08", NOW)
+  assert.match(createIssue(form.values)!, /Tháng dự kiến/)
+  assert.equal(createIssue(changeField(form, "expectedUntil", "2027-12", NOW).values), null)
+  assert.equal(createIssue(changeField(form, "startsOn", "2027-09-04", NOW).values), null, "the day counts instead")
 })
