@@ -14,6 +14,7 @@ import {
 } from "@aov/community-contracts"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { toInstant } from "@aov/ui/lib/time-zone"
+import { isAhead } from "@/features/tournaments/model/tournament-status"
 import type { WorkspaceFocus } from "./parts"
 
 export const WORKSPACE_STEPS = ["overview", "teams", "format", "schedule", "record", "final", "publish"] as const
@@ -366,7 +367,9 @@ export function workspaceChecks(input: {
     return !!row?.teamAId && !!row.teamBId
   }
   const state = (ok: boolean): CheckState => (ok ? "ok" : "todo")
-  const ahead = input.status === "ANNOUNCED" || input.status === "UPCOMING"
+  const ahead = isAhead(input.status)
+  // Ahead of the event these are still to be known, not late: the line of preparations asks for them, nothing here does.
+  const awaited = (ok: boolean): CheckState => (ok ? "ok" : ahead ? "waiting" : "todo")
   const withRoster = plan.entrants.filter((entry) => rosters.some((row) => row.teamId === entry.teamId)).length
   const timed = plan.matches.filter((match) => !!match.scheduledAt).length
   // A match counts as due once its start has passed. One without a time is due once it was opened, and after the
@@ -392,7 +395,7 @@ export function workspaceChecks(input: {
       title: plan.entrants.length ? `Mới có ${plan.entrants.length} đội` : "Chưa có đội nào",
       act: "Thêm đội",
       detail: "Giải cần ít nhất 2 đội",
-      state: state(plan.entrants.length >= 2),
+      state: awaited(plan.entrants.length >= 2),
       step: "teams",
       required: !ahead,
     },
@@ -403,7 +406,7 @@ export function workspaceChecks(input: {
       detail: plan.stages.length
         ? `${plan.stages.length} giai đoạn`
         : "Cần ít nhất một giai đoạn để xếp hạng và nối các trận",
-      state: state(plan.stages.length > 0),
+      state: awaited(plan.stages.length > 0),
       step: "format",
       required: !ahead,
     },
@@ -434,7 +437,7 @@ export function workspaceChecks(input: {
       title: `${plan.entrants.length - withRoster} đội chưa có đội hình`,
       act: "Thêm đội hình",
       detail: `Trong ${plan.entrants.length} đội tham dự`,
-      state: state(plan.entrants.length > 0 && withRoster === plan.entrants.length),
+      state: plan.entrants.length ? state(withRoster === plan.entrants.length) : "waiting",
       step: "teams",
       focus: { show: "NO_ROSTER" },
       required: false,
@@ -444,7 +447,7 @@ export function workspaceChecks(input: {
       title: "Chưa có lịch đấu",
       act: "Tạo lịch",
       detail: plan.matches.length ? `${plan.matches.length} trận` : "Các trận hiện ở đây và ở trang công khai",
-      state: state(plan.matches.length > 0),
+      state: awaited(plan.matches.length > 0),
       step: "schedule",
       required: false,
     },
@@ -453,7 +456,7 @@ export function workspaceChecks(input: {
       title: `${plan.matches.length - timed} trận chưa có giờ`,
       act: "Xếp lịch",
       detail: `Trong ${plan.matches.length} trận của giải`,
-      state: state(plan.matches.length > 0 && timed === plan.matches.length),
+      state: plan.matches.length ? state(timed === plan.matches.length) : "waiting",
       step: "schedule",
       focus: { show: "NO_TIME", open: "times" },
       required: false,

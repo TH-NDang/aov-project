@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionView } from "@aov/community-contracts"
 import { aheadCompetitions } from "../src/lib/directory-model.ts"
-import { OTHER_GAME_EVENTS } from "../src/lib/other-games.ts"
+import { OTHER_GAME_EVENTS } from "@aov/community-contracts/other-games"
 import { eventMonths, openingYear, yearMonths, yearPlans, type YearPlan } from "../src/lib/year-plan.ts"
 import { competition } from "./fixtures/competition.ts"
 

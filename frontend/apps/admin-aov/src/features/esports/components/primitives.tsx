@@ -178,7 +178,7 @@ export function StatusPill({ status, onDark }: { status?: TournamentContent["sta
   const tone =
     value === "ONGOING"
       ? "text-[var(--esp-live)]"
-      : value === "FINISHED" || value === "CANCELLED"
+      : value === "FINISHED" || value === "CANCELLED" || value === "ANNOUNCED"
         ? onDark
           ? "text-white/70"
           : "text-muted-foreground"
