@@ -18,7 +18,6 @@ import { shortCompetitionName } from "../../../lib/season-name"
 import { PhaseMeter, type StageDoor } from "./phase-meter"
 import { RegionCircuit } from "./region-circuit"
 import { Tip } from "../../../components/stream-tip"
-import { SeasonSwitch } from "./season-switch"
 import { TierReason } from "../../../components/tier-reason"
 import "./competition-head.css"
 
@@ -95,11 +94,7 @@ export function CompetitionHead({
               <Tip label={tournament.name} cut>
                 <h1>{brief ? short : eventName(tournament.name)}</h1>
               </Tip>
-              {compact ? (
-                actions && <div className="tn-head-actions">{actions}</div>
-              ) : (
-                <SeasonSwitch view={view} bare />
-              )}
+              {compact && actions && <div className="tn-head-actions">{actions}</div>}
             </div>
             {brief && <p className="tn-head-whole">{tournament.name}</p>}
             <div className="tn-head-facts">

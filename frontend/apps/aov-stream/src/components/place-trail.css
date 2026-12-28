@@ -79,29 +79,6 @@
 .wy-up:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--hub-text) 12%, transparent);
 }
-/* After the name of a season, a round chevron that opens the others. It never wraps to a line of its own. */
-.wy-season-tail {
-  white-space: nowrap;
-}
-.wy-season {
-  display: inline-grid;
-  width: 30px;
-  height: 30px;
-  margin-left: 10px;
-  padding: 0;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, currentColor 12%, transparent);
-  color: var(--hub-text);
-  vertical-align: 0.12em;
-}
-.wy-season:is(:hover, [data-state="open"]) {
-  background: color-mix(in srgb, currentColor 22%, transparent);
-}
-.wy-season > svg {
-  transform: rotate(90deg);
-}
 /* A list under a section: its name and its first filters on one line. */
 .wy-titled {
   display: flex;
