@@ -38,5 +38,5 @@ pnpm sources:sync pull --collection lien-quan-v3-data --to ../../../resources/Li
   tệp ZIP nguyên khối.
 - Mỗi bộ ảnh chụp có `capture-manifest.json` ở gốc. Đó là tệp dẫn xuất, `publish-captures` dựng lại được.
 
-Bỏ hẳn, không chuyển đi: `Lien-Quan-v3/program`, `preview`, `temp`, `assets/vai-tro` (các app dùng icon vai trò tự vẽ
-trong `@aov/ui`) và ảnh xem trước do công cụ review sinh ra.
+Bỏ hẳn, không chuyển đi: `Lien-Quan-v3/program`, `preview`, `temp`, `assets/vai-tro` (bản giống hệt nằm trong
+`frontend/apps/admin-aov/public/images/hero/vai-tro/`) và ảnh xem trước do công cụ review sinh ra.

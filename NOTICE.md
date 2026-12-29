@@ -18,6 +18,7 @@ Garena, Tencent and their partners. The site shows them to describe the game. In
 - pictures cut from the game's screens that the readers and their tests need: `research/ranking-reader/faces.png`,
   `research/ranking-reader/fixtures/`, `research/ranking-reader/roles/`, `research/pro-arcana/fixtures/` and the `.png` files
   of `research/video-recorder/`;
+- the six role icons kept in `frontend/apps/admin-aov/public/images/hero/vai-tro/`;
 - the publisher's esports roadmap in `frontend/apps/aov-stream/src/assets/roadmaps/`.
 
 The names and logos of teams, tournaments, organizers and channels belong to their owners as well.
