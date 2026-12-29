@@ -226,6 +226,7 @@ public class CommunityFeed {
                 .forEach(row -> latest.put(row.getPageId(), row.getLatestAt()));
         var avatars = new HashMap<UUID, String>();
         var official = officialPageIds();
+        regional.channels().stream().map(row -> row.channel().pageId()).filter(Objects::nonNull).forEach(official::add);
         var on = live().live().stream().map(video -> watched(video, Broadcast.LIVE));
         Stream.concat(on, VideoOrder.merged(everyOfficial(null), uploads(null)).stream())
                 .filter(video -> video.channel().pageId() != null).forEach(video -> {
@@ -233,9 +234,6 @@ public class CommunityFeed {
                     latest.merge(channel.pageId(), video.publishedAt(), CommunityFeed::later);
                     if (channel.avatarUrl() != null) {
                         avatars.putIfAbsent(channel.pageId(), channel.avatarUrl());
-                    }
-                    if (channel.official()) {
-                        official.add(channel.pageId());
                     }
                 });
 
