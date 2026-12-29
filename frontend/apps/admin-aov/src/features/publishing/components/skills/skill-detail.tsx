@@ -9,7 +9,7 @@ import { SkillSourceBadges, SkillSourceDetails } from "../import/hero-source-det
 import { HeroTranslationNotice } from "../workspace/hero-translation-notice"
 import { SkillArtwork } from "./skill-artwork"
 import { conditionLabel } from "./skill-condition-field"
-import { SkillStateSwitch, skillInState } from "./skill-state-icons"
+import { SkillStateSwitch, ownStateOf, skillInState, stateIconsOf } from "./skill-state-icons"
 import { SkillSummaryText } from "./skill-summary-field"
 import { SkillTraitTags } from "./skill-trait-tags"
 import { VariantCondition } from "./skill-variant-kind"
@@ -50,6 +50,9 @@ export function SkillDetail({
   const text = translatedText(skill.translations, locale, sectionTextFields.SKILLS)
   // A state only swaps the picture; the text below stays the skill's own.
   const [state, setState] = useState<number | null>(null)
+  const icons = stateIconsOf(skill)
+  const stateTexts = icons[state ?? ownStateOf(icons)]?.translations ?? []
+  const stateText = stateTexts.find((row) => row.locale === locale) ?? stateTexts.find((row) => row.locale === "vi-VN")
   if (editor)
     return (
       <>
@@ -85,6 +88,12 @@ export function SkillDetail({
       </div>
       <SkillTraitTags skill={skill} kit={kit} traits={traits} locale={locale} />
       <SkillStateSwitch skill={skill} state={state} onState={setState} />
+      {stateText?.condition && (
+        <p className="type-meta">
+          Khi nào đổi: <AdminEntityText text={stateText.condition} />
+        </p>
+      )}
+      {stateText?.effect && <p className="type-body whitespace-pre-line">{stateText.effect}</p>}
       {showCondition && text?.condition && (
         <VariantCondition kind={kind} lead={conditionLabel(kind)}>
           <AdminEntityText text={text.condition} />

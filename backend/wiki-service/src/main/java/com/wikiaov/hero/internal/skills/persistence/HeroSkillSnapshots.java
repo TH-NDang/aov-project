@@ -4,6 +4,7 @@ import com.wikiaov.access.Actor;
 import com.wikiaov.hero.internal.domain.HeroContent.Effect;
 import com.wikiaov.hero.internal.domain.HeroContent.Skill;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillStateIcon;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillStateText;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillTranslation;
 import com.wikiaov.hero.internal.domain.HeroContent.Skills;
 import com.wikiaov.hero.internal.domain.HeroContent.Trait;
@@ -18,6 +19,7 @@ import com.wikiaov.hero.internal.skills.persistence.entity.SkillEffectRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillIdentityRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillSnapshotRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillStateIconRow;
+import com.wikiaov.hero.internal.skills.persistence.entity.SkillStateTranslationRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillTraitRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillTraitSkillRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillTraitTranslationRow;
@@ -44,6 +46,7 @@ public class HeroSkillSnapshots implements HeroSectionSnapshots {
     private final SkillTranslationRepository translations;
     private final SkillEffectRepository effects;
     private final SkillStateIconRepository stateIcons;
+    private final SkillStateTranslationRepository stateTexts;
     private final SkillTraitRepository traits;
     private final SkillTraitSkillRepository traitSkills;
     private final SkillTraitTranslationRepository traitTexts;
@@ -86,10 +89,18 @@ public class HeroSkillSnapshots implements HeroSectionSnapshots {
             var effect = skill.effects().get(n);
             effects.save(new SkillEffectRow(revisionId, skill.skillKey(), n, effect.effectType(), effect.metadata()));
         }
+        saveStates(revisionId, skill);
+    }
+
+    /** The texts of a state refer to its row, so they are written after it. */
+    private void saveStates(UUID revisionId, Skill skill) {
         for (int n = 0; n < skill.stateIcons().size(); n++) {
+            int order = n;
             var icon = skill.stateIcons().get(n);
-            stateIcons
-                    .save(new SkillStateIconRow(revisionId, skill.skillKey(), n, icon.assetId(), icon.label().strip()));
+            stateIcons.saveAndFlush(
+                    new SkillStateIconRow(revisionId, skill.skillKey(), order, icon.assetId(), icon.label().strip()));
+            stateTexts.saveAll(icon.translations().stream().map(text -> SkillStateTranslationRow.of(revisionId,
+                    skill.skillKey(), order, text.locale(), text.condition(), text.effect())).toList());
         }
     }
 
@@ -164,6 +175,13 @@ public class HeroSkillSnapshots implements HeroSectionSnapshots {
                         .collect(Collectors.groupingBy(SkillStateIconRow::getSkillSetRevisionId,
                                 Collectors.groupingBy(SkillStateIconRow::getSkillKey)));
 
+        // Few skills have a state, so its texts are read only for a set that has one.
+        Map<UUID, Map<String, List<SkillStateTranslationRow>>> stateRows = skillIcons.isEmpty()
+                ? Collections.emptyMap()
+                : stateTexts.findBySkillSetRevisionIdIn(skillIcons.keySet(), Sort.by("locale")).stream()
+                        .collect(Collectors.groupingBy(SkillStateTranslationRow::getSkillSetRevisionId,
+                                Collectors.groupingBy(HeroSkillSnapshots::stateOf)));
+
         Map<UUID, List<Trait>> traitsById = skills.isEmpty() ? Map.of() : traits(ids);
 
         Map<UUID, Skills> result = new HashMap<>();
@@ -171,6 +189,7 @@ public class HeroSkillSnapshots implements HeroSectionSnapshots {
             var skillTexts = texts.getOrDefault(id, Map.of());
             var effectRows = skillEffects.getOrDefault(id, Map.of());
             var iconRows = skillIcons.getOrDefault(id, Map.of());
+            var iconTexts = stateRows.getOrDefault(id, Map.of());
             result.put(id, new Skills(skills.getOrDefault(id, List.of()).stream().map(skill -> new Skill(
                     skill.getSkillKey(), skill.getKind(), skill.getFormKey(),
                     skill.getDisplayOrder(), skill.getIconAssetId(),
@@ -181,12 +200,25 @@ public class HeroSkillSnapshots implements HeroSectionSnapshots {
                     effectRows.getOrDefault(skill.getSkillKey(), List.of()).stream()
                             .map(effect -> new Effect(effect.getEffectType(), effect.getMetadata())).toList(),
                     iconRows.getOrDefault(skill.getSkillKey(), List.of()).stream()
-                            .map(icon -> new SkillStateIcon(icon.getAssetId(), icon.getLabel())).toList(),
+                            .map(icon -> new SkillStateIcon(icon.getAssetId(), icon.getLabel(),
+                                    iconTexts.getOrDefault(stateOf(icon), List.of()).stream()
+                                            .map(text -> new SkillStateText(text.getLocale(), text.getStateCondition(),
+                                                    text.getEffect()))
+                                            .toList()))
+                            .toList(),
                     skill.getVariantKind()))
                     .toList(),
                     references.getOrDefault(id, List.of()), traitsById.getOrDefault(id, List.of())));
         }
         return result;
+    }
+
+    private static String stateOf(SkillStateIconRow row) {
+        return row.getSkillKey() + "/" + row.getIconOrder();
+    }
+
+    private static String stateOf(SkillStateTranslationRow row) {
+        return row.getSkillKey() + "/" + row.getIconOrder();
     }
 
     @Override

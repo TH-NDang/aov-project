@@ -134,8 +134,11 @@ export interface PublicSkill {
   skillKey: string
   /** The name of the variant's form, when the slot has several. */
   formKey?: string | null
-  /** Pictures the skill takes in a state; the text stays the skill's own. */
-  stateIcons?: { assetId: string; label: string }[]
+  /**
+   * The states of the skill: the picture it takes in each and, where an editor wrote them, why it turns into it and what it
+   * does there. One without a picture is what the skill is the rest of the time, when it keeps its own.
+   */
+  stateIcons?: { assetId: string | null; label: string; condition?: string | null; effect?: string | null }[]
   name?: string | null
   description?: string | null
   /** A short plain text beside the description, written for readers new to the game; absent until an editor writes it. */

@@ -1,0 +1,37 @@
+/* The kit's cooldown reduction (`CooldownCut`), a quiet row of steps. */
+.wiki-cooldown-cut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 20px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-cooldown-cut > span {
+  margin-right: 8px;
+}
+.wiki-cooldown-cut > button {
+  min-width: 40px;
+  min-height: 32px;
+  border-radius: var(--aov-radius-control);
+  color: var(--aov-text-soft);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-cooldown-cut > button:hover {
+  color: var(--aov-text);
+}
+.wiki-cooldown-cut > button[aria-pressed="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+  font-weight: 600;
+}
+@media (max-width: 899.98px) {
+  .wiki-cooldown-cut {
+    padding-inline: var(--wiki-gutter);
+  }
+  .wiki-cooldown-cut > button {
+    min-height: 40px;
+  }
+}

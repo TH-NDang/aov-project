@@ -322,6 +322,41 @@ class HeroMediaWorkspaceIntegrationTest {
     }
 
     @Test
+    void aSkillStateKeepsWhyItComesAndOneStateMayHaveNoImageOfItsOwn() throws Exception {
+        var draft = complete(create("richter", "Richter"));
+        UUID river = asset(MediaSemanticType.HERO_SKILL_ICON);
+        var lane = new HashMap<String, Object>(Map.of("label", "Trên đường", "translations",
+                List.of(Map.of("locale", "vi-VN", "effect", "Gươm vàng: thêm sát thương."))));
+        lane.put("assetId", null);
+        var skill = new HashMap<String, Object>(Map.of("skillKey", "skill-1-1", "kind", "ACTIVE", "displayOrder", 0,
+                "iconAssetId", assets.get(MediaSemanticType.HERO_SKILL_ICON), "translations",
+                List.of(Map.of("locale", "vi-VN", "name", "Chiêu", "description", "Mô tả dùng chung")), "effects",
+                List.of(), "stateIcons",
+                List.of(lane, Map.of("assetId", river, "label", "Dưới sông", "translations",
+                        List.of(Map.of("locale", "en-US", "condition", "Standing in the river"),
+                                Map.of("locale", "vi-VN", "condition", "Đứng dưới sông", "effect", "Gươm lam"))))));
+        draft = update(draft, "skills", Map.of("skills", List.of(skill)));
+
+        var published = publish(draft);
+        var states = rows(rows(map(map(send(get(revisionPath(published)), null, 200).get("content")).get("skills"))
+                .get("skills")).getFirst().get("stateIcons"));
+        assertThat(states).extracting(row -> row.get("assetId"), row -> row.get("label"))
+                .containsExactly(tuple(null, "Trên đường"), tuple(river.toString(), "Dưới sông"));
+        assertThat(rows(states.getLast().get("translations")))
+                .extracting(row -> row.get("locale"), row -> row.get("condition"), row -> row.get("effect"))
+                .containsExactly(tuple("en-US", "Standing in the river", null),
+                        tuple("vi-VN", "Đứng dưới sông", "Gươm lam"));
+        assertThat(usages(river)).singleElement()
+                .satisfies(usage -> assertThat(usage.propertyRole()).isEqualTo("SKILL_STATE:skill-1-1"));
+
+        skill.put("stateIcons", List.of(lane, lane));
+        var body = new HashMap<String, Object>(Map.of("skills", List.of(skill)));
+        var next = create("richter-2", "Richter 2");
+        body.put("expectedDraftVersion", next.get("version"));
+        assertThat(send(put(path(next) + "/skills"), body, 422).get("code")).isEqualTo("HERO_INVALID_CONTENT");
+    }
+
+    @Test
     void publishedImageOptionsRemainImmutableWhileVisualDraftRetainsCollectedAlternates() throws Exception {
         var draft = complete(create("nakroth", "Nakroth"));
         UUID mainHead = assets.get(MediaSemanticType.HERO_HEAD);

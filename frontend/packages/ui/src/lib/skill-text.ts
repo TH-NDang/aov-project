@@ -1,4 +1,4 @@
-import { richTextTags } from "./entity-rich-text"
+import { richTextTags } from "./entity-rich-text.ts"
 
 /** One idea of an ability's text: its rich text, and the words that name it when the game writes some before a colon. */
 export interface SkillTextLine {
