@@ -6,7 +6,8 @@ Git chỉ giữ tệp này. Mọi thứ khác ở đây là bản sao trên máy
 ## Dữ liệu nằm ở đâu
 
 - **Ảnh công khai** (tướng, trang phục, kỹ năng, trang bị, phù hiệu, ngọc, phụ trợ, icon và ảnh sảnh chế độ chơi) là
-  Media. Bản gốc trong `Lien-Quan-v3/assets` còn trong lịch sử git, không có bản trong bộ tệp nguồn.
+  Media. Bản gốc trong `Lien-Quan-v3/assets` không nằm trong bộ tệp nguồn, và cũng không có trong lịch sử git của kho này
+  (kho được tạo lại ngày 16/11/2026, không mang theo ảnh).
 - **Ảnh đối chứng và dữ liệu nhập** nằm trong bucket riêng `aov-source-private`, chia theo bộ tệp nguồn. Xem trong
   Admin › Quản lý tệp › Tệp nguồn.
 
@@ -37,5 +38,5 @@ pnpm sources:sync pull --collection lien-quan-v3-data --to ../../../resources/Li
   tệp ZIP nguyên khối.
 - Mỗi bộ ảnh chụp có `capture-manifest.json` ở gốc. Đó là tệp dẫn xuất, `publish-captures` dựng lại được.
 
-Bỏ hẳn, không chuyển đi: `Lien-Quan-v3/program`, `preview`, `temp`, `assets/vai-tro` (bản giống hệt nằm trong
-`frontend/apps/admin-aov/public/images/hero/vai-tro/`) và ảnh xem trước do công cụ review sinh ra.
+Bỏ hẳn, không chuyển đi: `Lien-Quan-v3/program`, `preview`, `temp`, `assets/vai-tro` (các app dùng icon vai trò tự vẽ
+trong `@aov/ui`) và ảnh xem trước do công cụ review sinh ra.
