@@ -1,0 +1,153 @@
+/*
+ * A channel of the list: its picture, name and the way to its page, over its newest videos as one picture, the first
+ * large and two small beside it.
+ */
+.chc {
+  /* Keeps the words only a screen reader gets inside the card. */
+  position: relative;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+/* A long name takes two lines, for which every head has the height, so that the pictures side by side line up. */
+.chc-head {
+  display: flex;
+  min-width: 0;
+  min-height: 54px;
+  align-items: center;
+  gap: 10px;
+}
+.chc-name {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-text);
+}
+.chc-name:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chc-avatar {
+  --stream-image-size: 48px;
+  --stream-image-radius: 50%;
+}
+.chc-words {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.chc-words > strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.chc-words > small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.chc-open {
+  min-height: 32px;
+  flex: none;
+  padding-inline: 12px;
+}
+.chc-videos {
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 24 / 9;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  border-radius: var(--hub-radius-sm);
+}
+.chc-videos > a {
+  position: relative;
+  overflow: hidden;
+  background: var(--hub-raised);
+}
+.chc-videos > a:first-child {
+  grid-row: 1 / -1;
+}
+.chc-videos[data-count="1"] > a {
+  grid-column: 1 / -1;
+}
+.chc-videos[data-count="2"] {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.chc-videos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chc-videos > a:hover img {
+  filter: brightness(1.12);
+}
+.chc-newest {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.chc-newest > h3 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chc-newest a {
+  color: var(--hub-text);
+}
+.chc-newest a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* A phone lists the channels without a card around each: three small pictures side by side and no title. */
+@media (max-width: 599.98px) {
+  .chc {
+    padding: 0;
+    background: none;
+  }
+  .chc-head {
+    min-height: 44px;
+  }
+  .chc-avatar {
+    --stream-image-size: 44px;
+  }
+  .chc-videos[data-count] {
+    aspect-ratio: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+  .chc-videos > a,
+  .chc-videos[data-count] > a {
+    grid-row: auto;
+    grid-column: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .chc-newest,
+  .chc-follow {
+    display: none;
+  }
+}

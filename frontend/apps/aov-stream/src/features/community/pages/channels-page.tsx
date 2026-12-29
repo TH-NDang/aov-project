@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useId, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -11,18 +11,23 @@ import { channelsMeta } from "../../../lib/seo/page-meta"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { useFollowedPages } from "../../../lib/community-queries"
+import { regionFor } from "../../../lib/home-region"
 import { CHANNELS_NAME } from "../../../lib/people-lists"
 import { PAGE_SCOPES, pageListQuery, type PageScope } from "../../../lib/search-queries"
+import { useCommunitySession } from "../../../lib/stream-auth"
+import { useHomeRegion } from "../../../lib/use-home-region"
 import { useNow } from "../../../lib/use-now"
-import { CreatorCard } from "../components/creator-card"
-import { OfficialChannels } from "../components/official-channels"
+import { ChannelCard } from "../components/channel-card"
 import { useCreators, type Creator } from "../components/use-creators"
-import { creatorName, creatorsByNewest, officialChannels } from "../model/creator-model"
+import { channelGroups, creatorName, type ListedChannel } from "../model/creator-model"
 import "../components/community.css"
 import "./channels-page.css"
 
 /** How long the list waits for every channel before it is ordered with the ones that answered. */
 const WAIT_MS = 6000
+/** The region chip of every region, as the URL has it. */
+const ALL = "all"
 
 /**
  * Every page of one scope with its channel, read whole: they are a few dozen. The browser keeps both under the name
@@ -44,16 +49,20 @@ function useScope(scope: PageScope, kept: string) {
 }
 
 /**
- * The channels that publish about the game: the official ones, those of the reader's region first, then the creators,
- * each once with its newest video, the one that put a video out last first. Every channel is read from YouTube through
- * the service; a creator with no video to show stands last by name. Region and name live in the URL.
+ * The channels that publish about the game, each as a card with the way to its page and its newest videos: those the
+ * reader follows, the official ones, then the creators. It opens on the reader's own region, or on all of them where a
+ * name is searched for. Every channel is read from YouTube through the service; a creator with no video to show stands
+ * last by name. Region and name live in the URL.
  */
 export function ChannelsPage() {
   const { text, locale, languageTag } = useStreamLocale()
   const now = useNow()
   const compact = usePageLayout() === "compact"
+  const home = useHomeRegion()
+  const session = useCommunitySession().status
+  const follows = useFollowedPages()
   const [params, setParams] = useSearchParams()
-  const region = params.get("region") || ""
+  const asked = params.get("region")
   const name = params.get("name") || ""
   const organizations = useScope(PAGE_SCOPES[0]!, "organizers")
   const people = useScope(PAGE_SCOPES[2]!, "creators")
@@ -63,17 +72,37 @@ export function ChannelsPage() {
     return () => window.clearTimeout(timer)
   }, [])
   const both = [organizations, people]
-  const ready = both.every((scope) => scope.pages.isError || (scope.complete && (scope.answered || waited)))
+  const ready =
+    home !== undefined &&
+    session !== "loading" &&
+    !(session === "authenticated" && follows.isPending && !follows.failureCount) &&
+    both.every((scope) => scope.pages.isError || (scope.complete && (scope.answered || waited)))
 
-  const needle = foldSearchText(name.trim())
-  const wanted = ({ page, channel }: Creator) =>
-    (!region || regionKey(page.content?.country) === region) &&
-    (!needle || [creatorName(page), channel?.title].some((value) => value && foldSearchText(value).includes(needle)))
-  const active = officialChannels(organizations.creators, locale === "vi" ? "VN" : "", regionKey, now)
-  const official = active.filter(({ creator }) => wanted(creator))
-  const { shown, quiet } = creatorsByNewest(people.creators.filter(wanted), languageTag)
+  const groupsOf = (wanted: (creator: Creator) => boolean) =>
+    channelGroups(
+      { organizers: organizations.creators.filter(wanted), creators: people.creators.filter(wanted) },
+      {
+        followed: new Set(follows.data?.items.map(({ id }) => id)),
+        home: home ?? (locale === "vi" ? "VN" : ""),
+        regionOf: regionKey,
+        locale: languageTag,
+        now,
+      },
+    )
+  const every = groupsOf(() => true)
   const regions = busiestRegions(
-    [...active.map(({ creator }) => creator.page), ...people.items].map((page) => regionKey(page.content?.country)),
+    [...every.following, ...every.official, ...every.creators]
+      .map(({ creator }) => creator.page)
+      .concat(every.quiet.map(({ page }) => page))
+      .map((page) => regionKey(page.content?.country)),
+  )
+  const own = name ? null : regionFor(home ?? null, regions)
+  const region = asked === ALL ? null : asked && regions.includes(asked) ? asked : own
+  const needle = foldSearchText(name.trim())
+  const { following, official, creators, quiet } = groupsOf(
+    ({ page, channel }) =>
+      (!region || regionKey(page.content?.country) === region) &&
+      (!needle || [creatorName(page), channel?.title].some((value) => value && foldSearchText(value).includes(needle))),
   )
   const set = (key: string, value: string) =>
     setParams(
@@ -98,12 +127,14 @@ export function ChannelsPage() {
     >
       <StreamHead {...channelsMeta(text)} />
       <div className="cp-container nc-page">
-        <RegionHead
-          name={text(...CHANNELS_NAME)}
-          regions={regions}
-          value={region || "all"}
-          onChange={(value) => set("region", value === "all" ? "" : value)}
-        />
+        <div className="nc-head">
+          <RegionHead
+            name={text(...CHANNELS_NAME)}
+            regions={regions}
+            value={region ?? ALL}
+            onChange={(value) => set("region", value)}
+          />
+        </div>
         {both.every(({ pages }) => pages.isLoadingError) ? (
           <div className="hub-state" role="alert">
             <h2>{text("Chưa tải được danh sách", "The list could not be loaded")}</h2>
@@ -116,36 +147,46 @@ export function ChannelsPage() {
             </button>
           </div>
         ) : !ready ? (
-          <div className="nc-cards" role="status" aria-label={text("Đang đọc các kênh", "Reading the channels")}>
-            {Array.from({ length: 6 }, (_, at) => (
-              <span key={at} className="hub-skeleton nc-ghost" />
-            ))}
+          <div className="nc-part" role="status" aria-label={text("Đang đọc các kênh", "Reading the channels")}>
+            <span className="hub-skeleton nc-ghost-name" />
+            <div className="nc-cards">
+              {Array.from({ length: 6 }, (_, at) => (
+                <span key={at} className="hub-skeleton nc-ghost" />
+              ))}
+            </div>
           </div>
-        ) : !official.length && !shown.length && !quiet.length ? (
+        ) : !following.length && !official.length && !creators.length && !quiet.length ? (
           <div className="hub-state">
             <h2>{text("Không có kênh nào khớp bộ lọc", "No channel matches the filters")}</h2>
-            <button type="button" className="cp-button" onClick={() => setParams({}, { replace: true })}>
+            <button type="button" className="cp-button" onClick={() => setParams({ region: ALL }, { replace: true })}>
               {text("Xóa bộ lọc", "Clear filters")}
             </button>
           </div>
         ) : (
           <>
-            {official.length > 0 && <OfficialChannels channels={official} />}
-            {shown.length > 0 && (
-              <section className="nc-part" aria-labelledby="nc-creators">
-                <h2 id="nc-creators">{text("Nhà sáng tạo", "Creators")}</h2>
-                <ul className="nc-cards">
-                  {shown.map(({ creator, video }) => (
-                    <CreatorCard key={creator.page.id} creator={creator} video={video} />
-                  ))}
-                </ul>
-              </section>
-            )}
+            <Group name={text("Đang theo dõi", "Following")} channels={following} flags={!region} />
+            <Group name={text("Kênh chính thức", "Official channels")} channels={official} flags={!region} />
+            <Group name={text("Nhà sáng tạo", "Creators")} channels={creators} flags={!region} />
             {quiet.length > 0 && <Quiet creators={quiet} />}
           </>
         )}
       </div>
     </StreamShell>
+  )
+}
+
+function Group({ name, channels, flags }: { name: string; channels: ListedChannel<Creator>[]; flags: boolean }) {
+  const title = useId()
+  if (!channels.length) return null
+  return (
+    <section className="nc-part" aria-labelledby={title}>
+      <h2 id={title}>{name}</h2>
+      <ul className="nc-cards" data-few={channels.length < 3 || undefined}>
+        {channels.map((channel) => (
+          <ChannelCard key={channel.creator.page.id} {...channel} flag={flags} />
+        ))}
+      </ul>
+    </section>
   )
 }
 

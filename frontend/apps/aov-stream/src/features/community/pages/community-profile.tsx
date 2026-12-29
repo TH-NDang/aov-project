@@ -32,6 +32,7 @@ import { profileMeta } from "../../../lib/seo/page-meta"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { teamCompetitionsQuery } from "../../../lib/tournament-api"
 import { useNow } from "../../../lib/use-now"
+import { useOpenedPage } from "../../../lib/use-seen-page"
 import { pageByAddressQuery, useFollowPage } from "../../../lib/community-queries"
 import { useSignedInAction } from "../../../components/community-signin"
 import {
@@ -82,6 +83,7 @@ export function CommunityProfilePage() {
   const { code = "" } = useParams()
   const profile = useQuery({ ...pageByAddressQuery(code), select: playerPageName })
   const arrived = useArrived(profile.isPending)
+  useOpenedPage(profile.data?.id)
   // On a phone the page stands on its own: back, what kind of page it is, and its menu.
   const bar = (
     <PageBar

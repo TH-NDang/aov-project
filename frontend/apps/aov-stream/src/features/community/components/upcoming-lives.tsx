@@ -7,7 +7,8 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { regionOf } from "../../../lib/live-model"
 import { dayDistance, matchClock } from "../../../lib/match-time"
 import { useNow } from "../../../lib/use-now"
-import { livePath, LivePicture, liveTitle } from "./live-card"
+import { liveTitle } from "../model/feed-video"
+import { livePath, LivePicture } from "./live-card"
 import "./upcoming-lives.css"
 
 /**

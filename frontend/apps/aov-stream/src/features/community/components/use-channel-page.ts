@@ -13,7 +13,7 @@ import { channelVideosQuery, type ChannelSource } from "../../../lib/channel-vid
 import { liveNowQuery } from "../../../lib/feed-queries"
 import { officialOf } from "../../../lib/official"
 import { ownBroadcasts } from "../model/channel-model"
-import { liveTitle } from "./live-card"
+import { liveTitle } from "../model/feed-video"
 
 /** One of the channel's lists: what was read of it, whether its first part is on its way, and what reads on. */
 export type ChannelList = {

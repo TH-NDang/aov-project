@@ -32,7 +32,10 @@ export type FeedVideo = {
   subjects: string[]
   channel: FeedVideoChannel
 }
-/** A page that posted or published a video lately, with when it last did. */
+/**
+ * A page that posted, published a video or went live lately, with when it last did; `region` is the two-letter code of
+ * the region it speaks to, null for one of no single region.
+ */
 export type ActivePage = {
   id: string
   code: string
@@ -40,6 +43,7 @@ export type ActivePage = {
   name: string
   avatarUrl: string | null
   official: boolean
+  region: string | null
   latestAt: string
 }
 /**

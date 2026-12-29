@@ -14,6 +14,7 @@ import { feedVideoQuery, feedVideosQuery, videosAfterQuery } from "../../../lib/
 import { EXPLORE_NAME } from "../../../lib/people-lists"
 import { postsAboutPath } from "../../../lib/posts-about"
 import { useSubjectReferences } from "../../../lib/use-references"
+import { useSeenPage } from "../../../lib/use-seen-page"
 import { videoPath } from "../../../lib/video-paths"
 import { AutoplaySwitch } from "../components/autoplay-switch"
 import { useVideoFacts } from "../components/channel-video-card"
@@ -121,6 +122,7 @@ function About({ video }: { video: FeedVideo }) {
   })
   const facts = (video.broadcast ? live : said).flatMap((fact) => (fact ? [fact.value] : [])).join(", ")
   const { pageId, name } = video.channel
+  useSeenPage(pageId, video.publishedAt)
   return (
     <>
       <StreamHead title={`${title} — AOV Stream`} description={text(`Video của ${name}.`, `A video by ${name}.`)} />

@@ -1,4 +1,6 @@
 import type { ActivePage, FeedPost, FeedVideo } from "@aov/community-contracts"
+import { GLOBAL_REGION, regionFor } from "../../../lib/home-region.ts"
+import { isUnseen, type SeenPages } from "../../../lib/seen-pages.ts"
 
 /** Posts between two videos of the official channels, so what people write leads. */
 const POSTS_BETWEEN = 4
@@ -67,12 +69,51 @@ export function withRows(entries: readonly FeedEntry[], rows = FEED_ROWS): FeedP
 export const creatorsNewest = (videos: readonly FeedVideo[]) =>
   distinct(videos, (video) => video.channel.id).slice(0, CREATORS)
 
-/** Whether a page posted or published within the last day, which rings it. */
+/** Whether something was posted or published within the last day. */
 export const isNew = (latestAt: string, now = Date.now()) => now - Date.parse(latestAt) < DAY
 
-/** The pages that posted lately, those the reader follows first; each side keeps the service's order. */
-export const followedFirst = (pages: readonly ActivePage[], followed: ReadonlySet<string> | null) =>
-  followed ? [...pages.filter(({ id }) => followed.has(id)), ...pages.filter(({ id }) => !followed.has(id))] : pages
+/** Pages the row over the feed holds; the page behind it has every channel. */
+const PAGES = 24
+
+/** A page of the row over the feed: whether it is broadcasting, and whether it is ringed for something new. */
+export type RowPage = { page: ActivePage; live: boolean; fresh: boolean }
+
+/**
+ * The pages that posted lately in the order they matter to the reader: those they follow, the official channels of
+ * their region (`home`), the others of that region, those of other regions, and last the ones they have caught up
+ * with. In each group one that is `live` leads, then the latest. A live page is never one they have caught up with.
+ */
+export function pagesRow(
+  pages: readonly ActivePage[],
+  {
+    home,
+    followed,
+    seen,
+    live,
+    now = Date.now(),
+  }: {
+    home: string | null
+    followed: ReadonlySet<string> | null
+    seen: SeenPages
+    live: ReadonlySet<string>
+    now?: number
+  },
+): RowPage[] {
+  const regionOf = (page: ActivePage) => page.region ?? GLOBAL_REGION
+  const near = regionFor(home, pages.map(regionOf))
+  const place = ({ page, live, unseen }: { page: ActivePage; live: boolean; unseen: boolean }) =>
+    !unseen && !live ? 4 : followed?.has(page.id) ? 0 : regionOf(page) !== near ? 3 : page.official ? 1 : 2
+  return pages
+    .map((page) => ({ page, live: live.has(page.id), unseen: isUnseen(seen, page) }))
+    .sort(
+      (a, b) =>
+        place(a) - place(b) ||
+        Number(b.live) - Number(a.live) ||
+        Date.parse(b.page.latestAt) - Date.parse(a.page.latestAt),
+    )
+    .slice(0, PAGES)
+    .map(({ page, live, unseen }) => ({ page, live, fresh: live || (unseen && isNew(page.latestAt, now)) }))
+}
 
 /**
  * The Shorts to swipe through from one on: the list as it is where its first page holds the one opened, which newer

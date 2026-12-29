@@ -1,6 +1,11 @@
-/* The channels: the official ones (official-channels.css), then each creator as a card (creator-card.css). */
+/* The channels in their groups, each as a card (channel-card.css). */
 .cp-container.nc-page {
   gap: 28px;
+}
+/* The regions are known only with the channels; their row has its height before. */
+.nc-head {
+  min-width: 0;
+  min-height: 32px;
 }
 .nc-part {
   display: grid;
@@ -20,19 +25,34 @@
 }
 .nc-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 24px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+/* One or two channels share the width rather than leave a gap beside them. */
+@media (min-width: 1100px) {
+  .nc-cards[data-few] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .nc-ghost {
-  aspect-ratio: 4 / 3;
+  height: 288px;
+}
+.nc-ghost-name {
+  width: 140px;
+  height: 22px;
+  border-radius: 6px;
+}
+@media (max-width: 899.98px) {
+  .nc-head {
+    min-height: 40px;
+  }
 }
 @media (max-width: 599.98px) {
   .nc-cards {
-    gap: 16px;
+    gap: 22px;
   }
   .nc-ghost {
-    height: 77px;
-    aspect-ratio: auto;
+    height: 124px;
   }
 }
 .nc-quiet {

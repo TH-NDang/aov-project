@@ -19,6 +19,7 @@ import { hasPageBefore } from "../../../lib/page-history"
 import { noteWatched } from "../../../lib/watched-account"
 import { postsAboutPath } from "../../../lib/posts-about"
 import { profilePath } from "../../../lib/seo/page-meta"
+import { useSeenPage } from "../../../lib/use-seen-page"
 import { shortsSearch } from "../../../lib/video-paths"
 import { channelSourceOf } from "../components/use-channel-page"
 import { VideoBy } from "../components/video-by"
@@ -75,6 +76,7 @@ export function ShortsPage() {
   const ready = opened.data && !list.isPending
   const shorts = ready ? shortsFrom(opened.data, list.parts ?? []) : []
   const current = shorts.find((short) => short.id === id)
+  useSeenPage(current?.channel.pageId, current?.publishedAt)
   useEffect(() => {
     if (!current) return
     const watched = window.setTimeout(() => {
