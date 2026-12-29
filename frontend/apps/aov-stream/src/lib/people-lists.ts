@@ -62,10 +62,11 @@ export function oldPeopleTarget(params: URLSearchParams): OldAddress {
   return { to: region ? `${TEAMS_PATH}?region=${encodeURIComponent(region)}` : TEAMS_PATH, ...(search && { search }) }
 }
 
-/** The list of creators is part of the channels now; what it was narrowed to stays. */
-export const oldCreatorsTarget = (params: URLSearchParams): OldAddress => ({
-  to: params.size ? `${CHANNELS_PATH}?${params}` : CHANNELS_PATH,
-})
+/** The list of creators is part of the channels now; the name it was narrowed to stays. */
+export function oldCreatorsTarget(params: URLSearchParams): OldAddress {
+  const name = params.get("name")
+  return { to: name ? `${CHANNELS_PATH}?${new URLSearchParams({ name })}` : CHANNELS_PATH }
+}
 
 /**
  * Where an address of the old Explore page (or of the directory before it) leads now: a search opens the bar's

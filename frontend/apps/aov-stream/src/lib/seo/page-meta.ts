@@ -113,8 +113,8 @@ export function channelsMeta(say: LocaleText): StreamPageMeta {
     title: `${crumb.name} — ${STREAM_SITE_NAME}`,
     heading: crumb.name,
     description: say(
-      "Các kênh Liên Quân Mobile chính thức của từng khu vực và nhà sáng tạo, cùng video mới nhất của từng kênh.",
-      "The official Arena of Valor channels of each region and the creators, with the newest video of each.",
+      "Các kênh Liên Quân Mobile chính thức của từng khu vực và nhà sáng tạo, xếp theo hot nhất, mới nhất hoặc uy tín.",
+      "The official Arena of Valor channels of each region and the creators: the hottest, the newest, the most trusted.",
     ),
     path: crumb.path,
     breadcrumbs: trail(crumb),

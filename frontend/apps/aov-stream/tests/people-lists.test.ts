@@ -49,7 +49,7 @@ test("the old lists of creators open the channels, keeping what they were narrow
   assert.deepEqual(at("kind=PERSON&personRole=CREATOR&q=kary"), { to: "/channels?name=kary" })
   assert.deepEqual(oldCreatorsTarget(new URLSearchParams("")), { to: "/channels" })
   assert.deepEqual(oldCreatorsTarget(new URLSearchParams("region=TH&name=kary")), {
-    to: "/channels?region=TH&name=kary",
+    to: "/channels?name=kary",
   })
 })
 

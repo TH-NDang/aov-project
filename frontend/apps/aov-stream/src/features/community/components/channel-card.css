@@ -1,5 +1,5 @@
 /*
- * A channel of the list: its picture, name and the way to its page, over its newest videos as one picture, the first
+ * A channel of the list: its picture, name and the way to its page, over three of its videos as one picture, the first
  * large and two small beside it.
  */
 .chc {
@@ -18,7 +18,7 @@
 .chc-head {
   display: flex;
   min-width: 0;
-  min-height: 54px;
+  min-height: 72px;
   align-items: center;
   gap: 10px;
 }
@@ -53,12 +53,17 @@
   -webkit-line-clamp: 2;
 }
 .chc-words > small {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   color: var(--hub-muted);
   font-size: 12px;
   line-height: 16px;
+}
+.chc-words > .chc-figure {
+  color: var(--hub-text-soft);
+}
+.chc-flag {
+  display: inline-flex;
+  margin-left: 0.4em;
+  vertical-align: -0.1em;
 }
 .chc-open {
   min-height: 32px;
@@ -98,7 +103,7 @@
 .chc-videos > a:hover img {
   filter: brightness(1.12);
 }
-.chc-newest {
+.chc-lead {
   display: grid;
   min-width: 0;
   gap: 4px;
@@ -106,7 +111,7 @@
   font-size: 12px;
   line-height: 16px;
 }
-.chc-newest > h3 {
+.chc-lead > h3 {
   margin: 0;
   overflow: hidden;
   font-size: 14px;
@@ -115,10 +120,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.chc-newest a {
+.chc-lead a {
   color: var(--hub-text);
 }
-.chc-newest a:hover {
+.chc-lead a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -130,10 +135,7 @@
     background: none;
   }
   .chc-head {
-    min-height: 44px;
-  }
-  .chc-avatar {
-    --stream-image-size: 44px;
+    min-height: 54px;
   }
   .chc-videos[data-count] {
     aspect-ratio: auto;
@@ -146,7 +148,7 @@
     grid-column: auto;
     aspect-ratio: 16 / 9;
   }
-  .chc-newest,
+  .chc-lead,
   .chc-follow {
     display: none;
   }

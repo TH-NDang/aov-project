@@ -1,11 +1,12 @@
-/* The channels in their groups, each as a card (channel-card.css). */
+/* The channels in the order asked for, each as a card (channel-card.css). */
 .cp-container.nc-page {
   gap: 28px;
 }
-/* The regions are known only with the channels; their row has its height before. */
-.nc-head {
+.nc-orders {
+  display: flex;
   min-width: 0;
-  min-height: 32px;
+  align-items: center;
+  gap: 8px;
 }
 .nc-part {
   display: grid;
@@ -35,24 +36,14 @@
   }
 }
 .nc-ghost {
-  height: 288px;
-}
-.nc-ghost-name {
-  width: 140px;
-  height: 22px;
-  border-radius: 6px;
-}
-@media (max-width: 899.98px) {
-  .nc-head {
-    min-height: 40px;
-  }
+  height: 306px;
 }
 @media (max-width: 599.98px) {
   .nc-cards {
     gap: 22px;
   }
   .nc-ghost {
-    height: 124px;
+    height: 134px;
   }
 }
 .nc-quiet {
