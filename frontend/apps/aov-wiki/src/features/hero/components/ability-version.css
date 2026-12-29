@@ -1,4 +1,7 @@
-/* One version of an ability (`AbilityVersionPart`), its parts in the same places as in the version beside it. */
+/*
+ * One version of an ability (`AbilityVersionPart`), its parts in the same places as in the version beside it. Of three or
+ * more, each is a row: why it comes on the left, what it does on the right.
+ */
 .wiki-ability-version {
   display: grid;
   min-width: 0;
@@ -6,7 +9,20 @@
   gap: 6px;
   padding: 16px 0;
 }
-.wiki-ability-version > header {
+.wiki-ability-why,
+.wiki-ability-what {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 6px;
+}
+@container wiki-kit (min-width: 680px) {
+  .wiki-ability-version[data-row] {
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 28px;
+  }
+}
+.wiki-ability-why > header {
   display: flex;
   min-height: 40px;
   align-items: center;
@@ -14,7 +30,7 @@
   margin-bottom: 4px;
 }
 /* The picture it had, then the one it turns into. */
-.wiki-ability-version > header > i {
+.wiki-ability-why > header > i {
   color: var(--aov-muted);
   font-style: normal;
 }

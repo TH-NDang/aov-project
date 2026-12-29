@@ -1,19 +1,18 @@
 /*
  * One ability written out (`AbilityReading`): what holds for all its versions on one line, the versions side by side, then
- * their numbers. With a single version the text and the numbers stand side by side instead.
+ * their numbers.
  */
 .wiki-ability {
   --wiki-prose-width: 78ch;
-  container: wiki-ability / inline-size;
   padding: 12px 20px 20px;
 }
-/* One line of one height on a wide page, so no ability's text starts higher or lower than another's. */
 .wiki-ability-head {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   min-height: 36px;
   align-items: center;
+  align-content: flex-start;
   gap: 4px 18px;
 }
 .wiki-ability-head > h3 {
@@ -45,6 +44,7 @@
 .wiki-ability-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 12px;
   margin-top: 8px;
 }
@@ -59,21 +59,13 @@
 .wiki-ability-versions + * {
   margin-top: -12px;
 }
-@container wiki-ability (min-width: 780px) {
-  .wiki-ability-body[data-beside] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
-    align-items: start;
-    gap: 40px;
-  }
-  .wiki-ability-versions {
+/* The page's reading column is about 700px on most computers: room for two versions side by side, not for three. */
+@container wiki-kit (min-width: 680px) {
+  .wiki-ability-versions[data-count="2"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 40px;
+    column-gap: 32px;
   }
-  .wiki-ability-versions[data-count="3"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 28px;
-  }
-  .wiki-ability-versions > * + * {
+  .wiki-ability-versions[data-count="2"] > * + * {
     border-top: 0;
   }
 }
@@ -81,22 +73,9 @@
   .wiki-ability-head {
     padding-right: 44px;
   }
-  /* The traits keep to the right of the line, so a longer cooldown never pushes them. */
+  /* The traits have a line of their own, so a cooldown that grows or shrinks never moves them. */
   .wiki-ability-aside {
-    display: flex;
-    flex: 1 1 0;
-    justify-content: flex-end;
-  }
-  /* A narrower page gives them a line of their own and keeps that line where there are none. */
-  @container wiki-ability (max-width: 779.98px) {
-    .wiki-ability-head {
-      min-height: 62px;
-      align-content: flex-start;
-    }
-    .wiki-ability-aside {
-      flex-basis: 100%;
-      justify-content: flex-start;
-    }
+    flex-basis: 100%;
   }
 }
 @media (max-width: 899.98px) {

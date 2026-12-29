@@ -71,7 +71,12 @@ export function AbilityPanel({ hero, handbook, whole }: { hero: HeroDetail; hand
       ) : (
         <div className="wiki-kit-place">
           {readings.map((reading, at) => (
-            <div key={kit[at]!.key} data-chosen={at === chosen || undefined} inert={at !== chosen}>
+            <div
+              key={kit[at]!.key}
+              className="wiki-kit-pane"
+              data-chosen={at === chosen || undefined}
+              inert={at !== chosen}
+            >
               {reading}
             </div>
           ))}

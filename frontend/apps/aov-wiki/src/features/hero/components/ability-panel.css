@@ -3,6 +3,7 @@
  * full width with no ground of its own, so the abilities slide in from the edge of the screen.
  */
 .wiki-kit {
+  container: wiki-kit / inline-size;
   min-width: 0;
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
@@ -13,21 +14,29 @@
   border-top: 1px solid var(--aov-line);
 }
 /*
- * All abilities in one place, so it is as tall as the tallest and what follows the kit stays where it is whichever is
- * chosen. One taller than the screen holds no more than the screen for the others: what follows is out of sight there.
+ * All abilities in one place, their heads in one row and their texts in the next, so each is as tall as the tallest and
+ * what follows the kit stays where it is whichever is chosen. A text taller than the screen holds no more than the screen
+ * for the others: what follows is out of sight there.
  */
 .wiki-kit-place {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
 }
-.wiki-kit-place > * {
-  grid-area: 1 / 1;
+.wiki-kit-place :is(.wiki-kit-pane, .wiki-kit-pane > *) {
+  display: grid;
+  grid-row: 1 / span 2;
+  grid-column: 1;
   min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
 }
-.wiki-kit-place > :not([data-chosen]) {
-  max-height: calc(100svh - var(--wiki-header-height) - 180px);
-  overflow: hidden;
+.wiki-kit-pane:not([data-chosen]) {
   visibility: hidden;
+}
+.wiki-kit-pane:not([data-chosen]) > * > :last-child {
+  max-height: calc(100svh - var(--wiki-header-height) - 240px);
+  overflow: hidden;
 }
 @media (max-width: 899.98px) {
   .wiki-kit {

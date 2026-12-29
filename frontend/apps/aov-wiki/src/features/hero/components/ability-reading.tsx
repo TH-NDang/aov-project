@@ -29,9 +29,10 @@ const agree = <T,>(values: readonly T[]) => values.every((value) => JSON.stringi
 /**
  * One ability written out: what holds for all its versions once at its head, then the versions side by side, each with what
  * is its own, then their numbers in one table (owner, 29/12/2026). An ability with a single version reads as its text
- * beside its numbers.
+ * over its numbers.
  *
- * Its head is one line of one height on a wide page, so the text starts at the same place whatever ability is chosen.
+ * On a wide page the heads of all abilities share one height (`AbilityPanel`), so the text starts at the same place whatever
+ * ability is chosen.
  */
 export function AbilityReading({
   hero,
@@ -99,6 +100,7 @@ export function AbilityReading({
         traits={version.state ? [] : traitsOf(version.skill).filter((trait) => !shared.includes(trait))}
         summary={summarized ? version.skill.summary : null}
         differs={differs.length ? differs : [text("ảnh", "picture")]}
+        row={versions.length > 2}
         whole={whole}
         silent={told && !version.state}
       />
@@ -144,7 +146,7 @@ export function AbilityReading({
           </div>
         )}
       </header>
-      <div className="wiki-ability-body" data-beside={(!parts && figures) || undefined}>
+      <div className="wiki-ability-body">
         {(!parts || intro) && (
           <div className="wiki-ability-text">
             <SkillSummary

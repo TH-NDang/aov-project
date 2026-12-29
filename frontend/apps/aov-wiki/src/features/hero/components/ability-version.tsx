@@ -31,6 +31,7 @@ export function AbilityVersionPart({
   traits,
   summary,
   differs,
+  row,
   whole,
   silent,
 }: {
@@ -45,6 +46,8 @@ export function AbilityVersionPart({
   summary: string | null | undefined
   /** What sets a version with the first one's text apart, in words. */
   differs: readonly string[]
+  /** One of three or more, which stand under one another. */
+  row: boolean
   whole: boolean
   /** Leaves out why it changes, for a kit read whole that has said it on an ability before. */
   silent: boolean
@@ -55,40 +58,44 @@ export function AbilityVersionPart({
     <SkillIcon hero={hero} skill={of.skill} stateAssetId={of.state?.assetId} locale={locale} className={className} />
   )
   return (
-    <section className="wiki-ability-version" aria-label={version.label}>
-      <header>
-        {from && pictureOf(hero, from) !== pictureOf(hero, version) && (
-          <>
-            {picture(from, "wiki-ability-from")}
-            <i aria-hidden="true">→</i>
-          </>
+    <section className="wiki-ability-version" data-row={row || undefined} aria-label={version.label}>
+      <div className="wiki-ability-why">
+        <header>
+          {from && pictureOf(hero, from) !== pictureOf(hero, version) && (
+            <>
+              {picture(from, "wiki-ability-from")}
+              <i aria-hidden="true">→</i>
+            </>
+          )}
+          {picture(version, "wiki-ability-to")}
+          <h4>
+            {version.label}
+            {version.name && <span>{version.name}</span>}
+          </h4>
+        </header>
+        {version.when && !silent && (
+          <p className="wiki-ability-when" data-start={from ? undefined : ""}>
+            {from && <b>{text("Khi nào đổi:", "When it changes:")}</b>}{" "}
+            <AbilityWords>
+              {version.when.replace(WHEN_WORD, (_, first: string) => first.toLocaleUpperCase("vi"))}
+            </AbilityWords>
+          </p>
         )}
-        {picture(version, "wiki-ability-to")}
-        <h4>
-          {version.label}
-          {version.name && <span>{version.name}</span>}
-        </h4>
-      </header>
-      {version.when && !silent && (
-        <p className="wiki-ability-when" data-start={from ? undefined : ""}>
-          {from && <b>{text("Khi nào đổi:", "When it changes:")}</b>}{" "}
-          <AbilityWords>
-            {version.when.replace(WHEN_WORD, (_, first: string) => first.toLocaleUpperCase("vi"))}
-          </AbilityWords>
-        </p>
-      )}
-      <AbilityFacts cooldown={cooldown} cost={cost} />
-      <AbilityTraits traits={traits} />
-      <SkillSummary summary={summary} locale={locale} render={abilityWords} />
-      {version.echo ? (
-        <p className="wiki-ability-same">
-          {text("Cùng nội dung, chỉ khác:", "Same text, different:")} {differs.join(", ")}
-        </p>
-      ) : version.lines?.length ? (
-        <AbilityLines lines={version.lines} whole={whole} />
-      ) : version.raw ? (
-        <SkillText className="wiki-skill-prose" text={version.raw} rich={abilityWords} />
-      ) : null}
+      </div>
+      <div className="wiki-ability-what">
+        <AbilityFacts cooldown={cooldown} cost={cost} />
+        <AbilityTraits traits={traits} />
+        <SkillSummary summary={summary} locale={locale} render={abilityWords} />
+        {version.echo ? (
+          <p className="wiki-ability-same">
+            {text("Cùng nội dung, chỉ khác:", "Same text, different:")} {differs.join(", ")}
+          </p>
+        ) : version.lines?.length ? (
+          <AbilityLines lines={version.lines} whole={whole} />
+        ) : version.raw ? (
+          <SkillText className="wiki-skill-prose" text={version.raw} rich={abilityWords} />
+        ) : null}
+      </div>
     </section>
   )
 }
