@@ -1,4 +1,4 @@
-import { lazy, useEffect, type ComponentType, type LazyExoticComponent } from "react"
+import { lazy, useEffect, useMemo, type ComponentType, type LazyExoticComponent } from "react"
 import { matchPath } from "react-router"
 import { watchLinkIntent } from "@aov/ui/lib/link-intent"
 import { readWikiAddress } from "@aov/ui/lib/wiki-routes"
@@ -34,11 +34,12 @@ export function pageFile<K extends string>(load: () => Promise<Record<K, Compone
 
 /**
  * Draws a page. One whose file is here is drawn at once: React.lazy would still wait a turn for it and show the
- * stand-in meanwhile, which the reader sees as the page jumping in.
+ * stand-in meanwhile, which the reader sees as the page jumping in. What it is drawn by stays while the page is open: going
+ * from the lazy page to the file itself on a later render would throw the page away and build it anew under the reader.
  */
 export function OnDemandPage({ file }: { file: PageFile }) {
-  const Here = file.here()
-  return Here ? <Here /> : <file.Lazy />
+  const Page = useMemo(() => file.here() ?? file.Lazy, [file])
+  return <Page />
 }
 
 /**

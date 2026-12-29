@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from "react"
+import { pastTop, scrollBoxOf } from "@aov/ui/lib/content-top"
 import "./swipe-panes.css"
 
 /** How long the row rests before a browser without `scrollend` counts the swipe as over. */
@@ -15,6 +16,9 @@ const RUN = 6
  * one being read brings the next, and the tabs' marker follows the finger. The row is only as tall as what is on
  * screen, growing or shrinking between two panes as they pass, so a short one never leaves a hole under it.
  *
+ * With `fromTop`, a reader who swipes on from the middle of a long pane sees the next one from its start: it comes in with
+ * its top at the top of the screen, and the page takes up that place once it stands still, so nothing jumps.
+ *
  * With `tabs`, a finger that runs along them goes through the panes as fast as it passes their tabs, both ways.
  */
 export function SwipePanes({
@@ -22,6 +26,7 @@ export function SwipePanes({
   chosen,
   marker,
   tabs,
+  fromTop = false,
   onChoose,
 }: {
   panes: readonly ReactNode[]
@@ -30,6 +35,7 @@ export function SwipePanes({
   marker: RefObject<HTMLElement | null>
   /** The row of the tabs, each an equal share of it, when a finger may run along it. It takes `touch-action: pan-y`. */
   tabs?: RefObject<HTMLElement | null>
+  fromTop?: boolean
   onChoose: (at: number) => void
 }) {
   const row = useRef<HTMLDivElement>(null)
@@ -47,26 +53,49 @@ export function SwipePanes({
     // Kept from the observer, so following a finger never measures the page.
     let width = box.clientWidth
     const heights = items.map((item) => item.offsetHeight)
+    // The pane that stands at the row's top, and how far down the others stand while a swipe goes on.
+    let home = choose.current.chosen
+    let lower: number | null = null
+    /** How far under the row's top a pane ends. */
+    const endOf = (at: number) => heights[at]! + (at === home ? 0 : (lower ?? 0))
     // The slide's goal and where it is; a row that snaps would not stand between two panes, so it only snaps at rest.
     let slide: { to: number; left: number; height: number; time: number; frame: number } | null = null
     const draw = () => {
       if (!width) return
       const at = Math.min(Math.max(box.scrollLeft / width, 0), items.length - 1)
       const from = Math.floor(at)
-      const low = heights[from]!
-      const high = heights[Math.min(from + 1, items.length - 1)]!
+      const low = endOf(from)
+      const high = endOf(Math.min(from + 1, items.length - 1))
       // A slide goes straight to the height of its goal, whatever the panes it passes measure.
       box.style.height = `${Math.round(slide ? slide.height : low + (high - low) * (at - from))}px`
       marker.current?.style.setProperty("--wiki-swipe-at", String(at))
       box.style.setProperty("--wiki-swipe-at", String(at))
     }
+    /** A swipe or a slide begins: the panes that may come in start where the reader is, not above the screen. */
+    const begin = () => {
+      if (lower !== null) return
+      lower = fromTop ? Math.round(Math.max(pastTop(box), 0)) : 0
+      if (lower) items.forEach((item, at) => (item.style.translate = at === home ? "" : `0 ${lower}px`))
+    }
+    /** The row stands still at a pane: it goes up to the row's top and the page with it, so it stays where it is seen. */
+    const stand = (at: number) => {
+      const page = scrollBoxOf(box)
+      const top = page.scrollTop - (at === home ? 0 : (lower ?? 0))
+      const moves = !!lower
+      if (moves) for (const item of items) item.style.translate = ""
+      home = at
+      lower = null
+      draw()
+      if (moves) page.scrollTo({ top, behavior: "instant" })
+    }
     const land = () => {
       if (!slide) return
       window.cancelAnimationFrame(slide.frame)
-      box.scrollLeft = slide.to * width
+      const { to } = slide
+      box.scrollLeft = to * width
       box.style.scrollSnapType = ""
       slide = null
-      draw()
+      stand(to)
     }
     const step = (time: number) => {
       if (!slide) return
@@ -74,7 +103,7 @@ export function SwipePanes({
       if (Math.abs(way) < 1) return land()
       const share = 1 - Math.exp(-Math.max(time - slide.time, 0) / PACE)
       slide.left += way * share
-      slide.height += (heights[slide.to]! - slide.height) * share
+      slide.height += (endOf(slide.to) - slide.height) * share
       slide.time = time
       box.scrollLeft = slide.left
       draw()
@@ -86,6 +115,7 @@ export function SwipePanes({
         return
       }
       if (!width || Math.round(box.scrollLeft / width) === at) return
+      begin()
       slide = { to: at, left: box.scrollLeft, height: box.offsetHeight, time: performance.now(), frame: 0 }
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return land()
       box.style.scrollSnapType = "none"
@@ -96,6 +126,7 @@ export function SwipePanes({
       // While the phone turns, the row still stands where the old width left it; the observer puts it right.
       if (!width || box.clientWidth !== width) return
       const at = Math.round(box.scrollLeft / width)
+      stand(at)
       if (at !== choose.current.chosen) choose.current.onChoose(at)
     }
     box.scrollLeft = choose.current.chosen * width
@@ -106,6 +137,7 @@ export function SwipePanes({
         // Turning the phone keeps the pane being read on screen.
         else if (box.clientWidth !== width) {
           land()
+          stand(choose.current.chosen)
           width = box.clientWidth
           box.scrollTo({ left: choose.current.chosen * width, behavior: "instant" })
         }
@@ -116,6 +148,8 @@ export function SwipePanes({
     const ends = "onscrollend" in window
     let rest: number | undefined
     const follow = () => {
+      // The row also scrolls when it is put back in its place, such as after the phone turned.
+      if (!slide && box.scrollLeft !== home * width) begin()
       draw()
       if (ends) return
       window.clearTimeout(rest)
@@ -133,7 +167,7 @@ export function SwipePanes({
       box.removeEventListener("scrollend", settle)
       box.removeEventListener("pointerdown", land)
     }
-  }, [marker, panes.length])
+  }, [marker, panes.length, fromTop])
 
   // A tab or something else on the page chose another pane: the row goes to it. After a swipe it is already there.
   useEffect(() => go.current?.(chosen), [chosen])

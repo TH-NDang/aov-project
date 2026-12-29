@@ -1,4 +1,4 @@
-import { richTextTags } from "./entity-rich-text"
+import { richTextTags } from "./entity-rich-text.ts"
 
 /** A piece of rich text: a markup tag, a run of spaces, or a word the comparison reads. */
 type Piece = { kind: "tag" | "space" | "word"; raw: string; key?: string }

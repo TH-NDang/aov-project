@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { test } from "node:test"
+import { test, type TestContext } from "node:test"
 import type { CommunityProfile } from "@aov/community-contracts"
 import { answerMediaQueries, button, choose, click, type, waitFor } from "./fixtures/dom"
 import { game, match } from "./fixtures/match-records"
@@ -39,7 +39,7 @@ test("the seasons of a circuit stand under their years with how much of each is 
   assert.match(text(hub.season(LEAGUE[1]!)), /^Xuân.*–$/, "a season without games measures nothing")
   assert.equal(text(hub.season(LEAGUE[2]!)), "0%", "the only season of its year needs no name")
   const line = hub.season(LEAGUE[0]!)!.closest(".smx-row")!
-  assert.equal(text(line.querySelector("h2")), "Premier League")
+  assert.equal(text(line.querySelector("h3")), "Premier League")
   assert.equal(line.querySelectorAll(".smx-season").length, 3)
 })
 
@@ -157,6 +157,62 @@ test("a status the dates contradict is set right by one press, and the message t
   assert.deepEqual(state.saved, [
     ["a", "FINISHED"],
     ["a", "UPCOMING"],
+  ])
+})
+
+/** A winter still to come of the circuit, with its women's event as a part of it. */
+function winter() {
+  league()
+  const winter = { status: "ANNOUNCED", expectedFrom: "2099-08", expectedUntil: "2099-11", year: 2099 } as const
+  state.rows.push(
+    tournamentRow("winter", "Premier League Mùa Đông 2099", { ...winter, division: "OPEN" }),
+    tournamentRow("women", "Premier League Mùa Đông 2099 - Women", { ...winter, parentTournamentId: "winter" }),
+  )
+  state.plans.push({ id: "winter", entrants: 0, matches: 0, circuit: "Premier League", circuitPageId: "pl" })
+}
+const coming = () => document.querySelector<HTMLElement>('[aria-label="Giải sắp tới"]')!
+
+/** The page read on another day, so that what is still to come does not change as the real days pass. */
+const on = (t: TestContext, day: string) => t.mock.timers.enable({ apis: ["Date"], now: new Date(`${day}T05:00:00Z`) })
+
+test("what is still to come stands by month under its circuit's name, its parts beside it", async (t) => {
+  on(t, "2098-12-28")
+  winter()
+  await hub.open()
+  assert.equal(text(coming().querySelector("h2")), "Tháng 8/2099còn 7 tháng")
+  assert.deepEqual([...coming().querySelectorAll(".cmg-name")].map(text), ["Premier League", "Premier League Women"])
+  assert.deepEqual(hrefs(coming()), ["/tournaments/winter", "/tournaments/women"])
+  assert.equal(hub.strips().length, 0, "it takes no line of its own")
+  assert.equal(text(hub.season("Premier League Mùa Đông 2099")), "ĐôngT8", "the table tells when it begins too")
+})
+
+test("the tournaments of another game stand in their months with its tag, and tell about themselves without a page", async (t) => {
+  on(t, "2027-02-01")
+  winter()
+  await hub.open()
+  assert.deepEqual(
+    [...coming().querySelectorAll("section")].slice(0, 2).map((month) => text(month)),
+    ["Tháng 7còn 5 thángKWCHoK", "Tháng 12KICHoK"],
+    "what is over is gone",
+  )
+  await click(coming().querySelector("button"), "the world cup")
+  const card = await waitFor(() => document.querySelector(".smx-glance"), "The card opens")
+  assert.match(text(card), /^KWC 2027.*Giải của Honor of Kings.*Dự kiến tháng 7\/2027.*Chưa có trang$/)
+  assert.deepEqual(hrefs(card), [])
+})
+
+test("on a phone a tap on what is still to come tells about it and leads to its teams and format", async (t) => {
+  on(t, "2098-12-28")
+  winter()
+  answerMediaQueries(hub.window, (query) => query.includes("max-width"))
+  await hub.open()
+  await click(coming().querySelector("button"), "the winter")
+  const sheet = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]'), "The sheet opens")
+  assert.match(text(sheet), /Đã công bố.*Dự kiến tháng 8 – 11\/2099.*Giải mở rộng/)
+  assert.deepEqual(hrefs(sheet), [
+    "/tournaments/winter",
+    "/tournaments/winter?step=teams",
+    "/tournaments/winter?step=format",
   ])
 })
 

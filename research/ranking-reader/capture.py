@@ -1,11 +1,12 @@
 """
 Photographs both ranking boards from top to bottom over adb, whatever the language of the game.
 
-    python capture.py <new folder> --serial <phone>
+    python capture.py <new folder> --serial <phone> --package <game>
 
 Open the full board first, on its rates table and with the third mode (Elite and up) chosen: README.md says where that
 is. The script only drags the list and presses the button that swaps the two tables, and it leaves a folder that
-read_run.py reads. It stops when the phone shows anything else.
+read_run.py reads. It stops when the phone shows anything else, and it looks which app is in front before every touch: the
+phone is someone's own, and they may pick it up at any moment.
 """
 
 import argparse
@@ -13,6 +14,7 @@ import io
 import json
 import subprocess
 import time
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -33,17 +35,36 @@ MAX_REWINDS = 40
 MAX_STEPS_BACK = 3
 STILL = 4
 """Pixels a row may differ by in two pictures of a page that did not move."""
+NOT_IN_FRONT = 9
+"""What the phone's shell answers when another app came in front."""
+
+
+def guarded(package: str, inputs: Sequence[str], lift: str) -> str:
+    """One shell line that looks for the game in front before each input, and gives up at the first miss."""
+    front = f"dumpsys window | grep mCurrentFocus | grep -qF ' {package}/'"
+    first, *rest = inputs
+    return "; ".join(
+        [f"{front} || exit {NOT_IN_FRONT}; {first}"]
+        + [f"{front} || {{ {lift}; exit {NOT_IN_FRONT}; }}; {line}" for line in rest]
+    )
 
 
 class Phone:
-    def __init__(self, serial: str, adb: str = "adb"):
+    def __init__(self, serial: str, package: str, adb: str = "adb"):
         self.command = [adb, "-s", serial]
+        self.package = package
         self.glyphs = board.Glyphs.load()
         self.size = (0, 0)
         self.taken = b""
 
-    def shell(self, line: str) -> None:
-        subprocess.run([*self.command, "shell", line], check=True, capture_output=True, timeout=30)
+    def touch(self, *inputs: str, lift: str = "true") -> None:
+        """Runs input commands, each only while the game is in front; `lift` takes back a finger already down."""
+        done = subprocess.run(
+            [*self.command, "shell", guarded(self.package, inputs, lift)], capture_output=True, timeout=60
+        )
+        if done.returncode == NOT_IN_FRONT:
+            raise SystemExit(f"{self.package} is not in front any more: the capture stops here.")
+        done.check_returncode()
 
     def look(self) -> list[board.Row]:
         """Takes a picture and reads its rows."""
@@ -58,7 +79,12 @@ class Phone:
         x = int(DRAG_X * self.size[0])
         ys = np.linspace(start * self.size[1], stop * self.size[1], 8).astype(int)
         moves = [f"input motionevent MOVE {x} {y}" for y in [*ys[1:], ys[-1], ys[-1]]]
-        self.shell("; ".join([f"input motionevent DOWN {x} {ys[0]}", *moves, f"input motionevent UP {x} {ys[-1]}"]))
+        self.touch(
+            f"input motionevent DOWN {x} {ys[0]}",
+            *moves,
+            f"input motionevent UP {x} {ys[-1]}",
+            lift=f"input motionevent CANCEL {x} {ys[-1]}",
+        )
         time.sleep(SETTLE)
 
     def forward(self) -> None:
@@ -69,11 +95,11 @@ class Phone:
 
     def rewind(self) -> None:
         x, height = int(DRAG_X * self.size[0]), self.size[1]
-        self.shell(f"input swipe {x} {int(0.45 * height)} {x} {int(0.95 * height)} 120")
+        self.touch(f"input swipe {x} {int(0.45 * height)} {x} {int(0.95 * height)} 120")
         time.sleep(2 * SETTLE)
 
     def swap(self) -> None:
-        self.shell(f"input tap {int(SWAP_AT[0] * self.size[0])} {int(SWAP_AT[1] * self.size[1])}")
+        self.touch(f"input tap {int(SWAP_AT[0] * self.size[0])} {int(SWAP_AT[1] * self.size[1])}")
         time.sleep(SWAP_WAIT)
 
 
@@ -143,11 +169,12 @@ def main() -> None:
     arguments = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     arguments.add_argument("out", type=Path)
     arguments.add_argument("--serial", required=True, help="the phone, as `adb devices` names it")
+    arguments.add_argument("--package", required=True, help="the game, such as com.garena.game.kgvn")
     arguments.add_argument("--adb", default="adb", help="the adb program when it is not on the path")
     options = arguments.parse_args()
     if options.out.exists():
         raise SystemExit(f"{options.out} exists already: give a new folder.")
-    pages = capture(Phone(options.serial, options.adb), options.out)
+    pages = capture(Phone(options.serial, options.package, options.adb), options.out)
     print(", ".join(f"{which}: {count} pictures" for which, count in pages.items()))
 
 

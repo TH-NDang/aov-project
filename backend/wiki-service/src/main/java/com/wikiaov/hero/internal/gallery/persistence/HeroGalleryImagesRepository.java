@@ -54,7 +54,7 @@ public interface HeroGalleryImagesRepository extends Repository<HeroRevision, UU
                 r.effectiveFromPatchVariantId as patchVariantId,i.assetId as assetId,
                 concat('SKILL_STATE:',i.skillKey) as role
             from HeroRevision r,SkillStateIconRow i
-            where i.skillSetRevisionId=r.skillsRevisionId and r.heroId=:heroId and r.state<>com.wikiaov.platform.RevisionState.DISCARDED
+            where i.skillSetRevisionId=r.skillsRevisionId and i.assetId is not null and r.heroId=:heroId and r.state<>com.wikiaov.platform.RevisionState.DISCARDED
             union
             select r.id as revisionId,r.revisionNo as revisionNo,r.state as state,
                 r.effectiveFromPatchVariantId as patchVariantId,s.artAssetId as assetId,

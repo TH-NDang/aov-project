@@ -1,12 +1,12 @@
 import type { CompetitionView, Division } from "@aov/community-contracts"
 import { eventSpan } from "@aov/community-contracts/event-dates"
+import type { OtherGame, OtherGameEvent } from "@aov/community-contracts/other-games"
 import { COMPETITIVE_REGIONS } from "@aov/community-contracts/qualification"
 import { currentTimeZone, dayKeyInZone } from "@aov/ui/lib/time-zone"
 import { competitionChampion, type ChampionTeam } from "./champion-model.ts"
 import { isArea } from "./competition-filters.ts"
 import { competitionStatus, isOver, type CompetitionStatus } from "./competition-model.ts"
 import { eventFamilies } from "./event-families.ts"
-import type { OtherGame, OtherGameEvent } from "./other-games.ts"
 import { seasonOfYear, shortCompetitionName } from "./season-name.ts"
 
 /** A letter of a name, and the picture beside it, in months of the calendar as a page at its widest draws them. */

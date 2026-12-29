@@ -2446,13 +2446,23 @@ phải biến thể, nên không chép mô tả sang kỹ năng khác:
 
 - Mỗi kỹ năng trong snapshot có thêm danh sách `stateIcons` theo thứ tự, tối đa 10 ảnh. Mỗi ảnh gồm asset Media
   semantic `HERO_SKILL_ICON` và nhãn trạng thái 1–64 ký tự, ví dụ `Hải quái`. Nhãn ghi như hiển thị trong ngôn
-  ngữ biên tập, chưa có bản dịch riêng.
+  ngữ biên tập; Wiki dịch nhãn bằng bảng tên trạng thái trong mã.
+- Từ 29/12/2026 mỗi trạng thái có thêm, theo từng ngôn ngữ, **khi nào đổi** (`condition`, một dòng, tối đa 200 ký tự) và
+  **lúc đó chiêu làm gì** (`effect`, mỗi ý một dòng, tối đa 2.000 ký tự). Cả hai tùy chọn nhưng một bản dịch phải có ít
+  nhất một. Chuỗi rỗng lưu như chưa có; sai trả 422 `HERO_INVALID_CONTENT`. Đây là nội dung biên tập: không ghi change set.
+- Một trạng thái (tối đa một) được bỏ trống ảnh: đó là trạng thái mà chiêu giữ icon chính, dùng khi nó có tên hoặc tác
+  dụng riêng, ví dụ `Trên đường` của Richter cạnh `Bụi cỏ` và `Dưới sông`.
+- `effect` nên chép nguyên câu của mô tả nói về trạng thái đó. Wiki nhận ra câu ấy (giống từ 60% cặp chữ cái trở lên,
+  không tính con số), lấy câu đang có trong mô tả để số luôn theo bản cập nhật, và chuyển nó xuống dưới trạng thái thay vì
+  lặp lại. Câu mô tả không có thì hiện đúng như biên tập viết.
 - Trong cùng kỹ năng, nhãn không trùng nhau (không phân biệt hoa thường) và asset không trùng nhau, cũng không trùng
   icon chính. Icon chính (`iconAssetId`) là trạng thái thường.
 - Ảnh theo trạng thái đi theo revision như mọi trường snapshot: chỉ sửa trong bản nháp, bản đã xuất bản bất biến.
   Dữ liệu cũ không có `stateIcons` được đọc như danh sách rỗng.
 - Ảnh theo trạng thái được báo tham chiếu Media với vai trò `SKILL_STATE:<skillKey>` và tính là đang hiển thị.
-- Admin khi đọc có nút chuyển "Thường · <nhãn>" dưới kỹ năng, chỉ đổi ảnh. Wiki chưa hiển thị trong đợt này.
+- Admin khi đọc có nút chuyển "Thường · <nhãn>" dưới kỹ năng, đổi ảnh và hiện lý do, tác dụng của trạng thái. Trình sửa
+  ghi hai ô này theo ngôn ngữ đang sửa, ngay dưới ảnh và nhãn của từng trạng thái.
+- Wiki hiện mỗi trạng thái cạnh chiêu gốc: ảnh cũ → ảnh mới, "Khi nào đổi: …" và tác dụng lúc đó, luôn mở sẵn.
 
 Khi tên hoặc mô tả đổi theo dạng (Edras, Yena, Liliana…), mỗi dạng vẫn là **biến thể**: một kỹ năng riêng cùng slot,
 `skillKey` dạng `skill-<slot>-<biến thể>`, có bản dịch riêng. Biến thể nên có **tên dạng** (`formKey`, trường "Tên dạng
@@ -2550,11 +2560,13 @@ của cùng chiêu (Arduin, Enzo, Volkath…).
   Điều kiện là nội dung biên tập như tóm tắt: không ghi change set, không bắt buộc khi xuất bản, được tính vào tiến độ
   dịch khi ngôn ngữ khác đã có.
 - Import giữ loại và điều kiện đang có theo `skillKey` (điều kiện theo cả ngôn ngữ) khi dữ liệu nhập không mang chúng.
-- Wiki: tướng có dạng có thanh **dạng cả bộ** trên hàng kỹ năng, đổi dạng thì mọi chiêu có dạng đó cùng đổi, dưới thanh
-  là dòng "Vào dạng". Cường hóa và tái kích hoạt không là nút chuyển: chiêu gốc viết đầy đủ, các biến thể còn lại là
-  **thẻ** ngay dưới (cạnh nhau khi khung đủ rộng) có nhãn loại, dòng "Dùng được khi", các chip số đổi (hồi chiêu, tiêu hao,
-  từng dòng bảng cấp, dòng thêm/bớt, "Giống: …"), chữ khác so với chiêu gốc được tô và ô bảng cấp đổi hiện giá trị cũ
-  gạch ngang. Hai mô tả giống nhau dưới 45% số từ thì không tô.
+- Wiki (kiểu "Đặt cạnh nhau", chủ dự án chọn 29/12/2026): không có nút đổi dạng, mọi bản của chiêu hiện cùng lúc. Hàng kỹ
+  năng nói trước chiêu nào đổi ("2 dạng", "2 lần", "+ Cường hóa", "Không đổi"). Phần đọc ghi một lần những gì mọi bản
+  giống nhau (hồi chiêu, tiêu hao, đặc tính), rồi các bản cạnh nhau, mỗi bản có ảnh cũ → ảnh mới, "Khi nào đổi: …" và chữ
+  riêng của nó, chữ khác bản đầu được tô. Bản có mô tả y hệt bản đầu chỉ ghi "Cùng nội dung, chỉ khác: …". Bảng cấp là
+  một bảng chia "như nhau" và "khác nhau". Hai mô tả giống nhau dưới 45% số từ thì không tô.
+- Mô tả dùng chung cho mọi dạng mà gọi tên từng dạng ở đầu câu (Sinestrea) thì mỗi dạng chỉ hiện phần của mình.
+- Game thường lặp cả bảng cấp ở mọi dạng. Dòng có con số chỉ một dạng nhắc tới trong mô tả thì được ghi là của dạng đó.
 
 ### Tham chiếu trực tiếp kỹ năng (2026-10-20)
 

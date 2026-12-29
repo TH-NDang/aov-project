@@ -6,11 +6,19 @@ import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { STATUS_LABELS, eventDays } from "@/features/esports/model/labels"
 import { BOARD_PART_LABELS } from "@/features/esports/model/recording-board"
 import { tournamentPath } from "@/features/esports/pages/esports-shell"
+import { DIVISION_WORDS } from "../components/tournament-metadata"
 import { TournamentRowMenu, type TournamentRowActions } from "../components/tournament-row-menu"
 import { COVERED_PARTS } from "../model/recording-coverage"
-import { championName } from "../model/tournament-status"
+import { championName, isAhead } from "../model/tournament-status"
 import type { HubEvent } from "./use-tournament-hub"
 import "./season-glance.css"
+
+/** Where the card leads besides the tournament itself, by the step of its page. */
+const PLAYED = [["schedule", "Lịch"]] as const
+const PREPARED = [
+  ["teams", "Đội"],
+  ["format", "Thể thức"],
+] as const
 
 /**
  * One tournament in short: how it stands, how much of each part of its games is recorded, and the way on. A part opens
@@ -34,6 +42,7 @@ export function SeasonGlance({
   const path = tournamentPath(entry.id)
   const champion = content.status === "FINISHED" ? championName(content) : null
   const measured = coverage ? COVERED_PARTS.filter((part) => coverage.shares[part] !== null) : []
+  const unplayed = isAhead(content.status) && !event.matches
   const lacks = !!coverage && (coverage.missing > 0 || measured.some((part) => coverage.shares[part] !== 100))
   return (
     <div className="sgl">
@@ -43,6 +52,7 @@ export function SeasonGlance({
           facts={[
             { value: STATUS_LABELS[content.status ?? "UNKNOWN"] },
             { value: eventDays(content) },
+            content.division && { value: `Giải ${DIVISION_WORDS[content.division]}` },
             published === false && { value: "Chưa công khai", tone: "warn" },
           ]}
         />
@@ -89,9 +99,11 @@ export function SeasonGlance({
             <Link to={`${path}?step=record&show=MISSING`}>Ghi phần thiếu</Link>
           </Button>
         )}
-        <Button asChild variant="outline">
-          <Link to={`${path}?step=schedule`}>Lịch</Link>
-        </Button>
+        {(unplayed ? PREPARED : PLAYED).map(([step, name]) => (
+          <Button key={step} asChild variant="outline">
+            <Link to={`${path}?step=${step}`}>{name}</Link>
+          </Button>
+        ))}
         {actions && <TournamentRowMenu entry={entry} actions={actions} onOpenChange={onMenu} />}
       </div>
     </div>

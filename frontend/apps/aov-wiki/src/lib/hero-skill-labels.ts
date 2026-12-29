@@ -249,6 +249,8 @@ const STATE_NAMES: Record<string, string> = {
   "Bụi cỏ": "In brush",
   "Dưới sông": "In the river",
   "Đang hút": "Draining",
+  "Trên đường": "On the lane",
+  "Đánh xa": "Ranged",
 }
 
 /** Applies `translate` to the words of a label and keeps the formatting tags around them. */

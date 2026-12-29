@@ -107,6 +107,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [096](adr/ADR-096-thang-du-kien-cua-giai-chua-co-ngay.md) | Tháng dự kiến của giải chưa có ngày: `expectedFrom`, `expectedUntil` dạng `2027-02` tách khỏi ngày thật, tự bỏ khi giải có ngày bắt đầu; danh sách xếp theo những tháng ấy; trang Giải đấu của Stream có lịch của cả năm, theo khu vực và theo tháng |
 | [097](adr/ADR-097-giai-va-doi-nam-nu.md) | Giải và đội nam, nữ: `division` của giải là `MEN`, `WOMEN` hoặc `OPEN` (mở rộng), của đội là `MEN` hoặc `WOMEN`; không ghi nghĩa là chưa ai nói và trang không hiện gì; Stream hiện ký hiệu kèm chữ trên lịch, trang giải, trang đội |
 | [098](adr/ADR-098-giu-du-lieu-youtube-qua-lan-khoi-dong.md) | Giữ dữ liệu đọc từ YouTube qua lần khởi động lại: câu trả lời gần nhất nằm ở `community.kept_youtube_answer`, dịch vụ tự đọc khi khởi động và mỗi giờ, danh sách kênh đọc song song; trang Khám phá giữ chỗ từng phần và nhớ câu trả lời của lần vào trước |
+| [100](adr/ADR-100-chieu-doi-anh-co-ly-do-va-dat-canh-nhau.md) | Chiêu đổi ảnh có lý do, các bản của chiêu đặt cạnh nhau: mỗi trạng thái trong `stateIcons` có `condition` và `effect` theo ngôn ngữ, một trạng thái được bỏ trống ảnh; Wiki bỏ nút đổi dạng và khung nổi, câu của trạng thái đọc từ mô tả hiện hành; đổi chiêu không xê dịch trang |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.

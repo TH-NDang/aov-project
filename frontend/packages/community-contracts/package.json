@@ -13,6 +13,7 @@
     "./match-honours": "./src/match-honours.ts",
     "./match-steps": "./src/match-steps.ts",
     "./match-titles": "./src/match-titles.ts",
+    "./other-games": "./src/other-games.ts",
     "./pages": "./src/pages.ts",
     "./stage-legs": "./src/stage-legs.ts",
     "./prize-lines": "./src/prize-lines.ts",

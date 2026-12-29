@@ -126,7 +126,9 @@ function Hub({ access }: { access: Access }) {
               <ActiveEvents
                 entries={entries}
                 about={about}
+                circuits={circuits}
                 actorKey={actorKey}
+                actions={actions}
                 onStatus={onStatus}
                 onEveryConflict={() => patch({ work: "CONFLICT" })}
               />

@@ -83,19 +83,11 @@
   color: var(--muted-foreground);
 }
 
-.tac-coming {
-  background: none;
-}
-
-.tac-coming > svg:first-child {
-  color: var(--muted-foreground);
-}
-
-:is(.tac-coming, .tac-more):hover {
+.tac-more:hover {
   background: var(--aov-raised);
 }
 
-:is(.tac-coming, .tac-more):focus-visible {
+.tac-more:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
@@ -109,10 +101,6 @@
 }
 
 .tac-words > span {
-  color: var(--muted-foreground);
-}
-
-.tac-strip:not(.tac-coming) .tac-words > span {
   color: var(--aov-text-soft);
 }
 
