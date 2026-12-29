@@ -1844,9 +1844,18 @@ và sắp lại phần nào hiện ở đâu. Menu còn hai mục: Khám phá (`
   cùng khu vực, kênh khu vực khác, cuối cùng là kênh đã xem hết bài mới. Trong mỗi nhóm kênh đang phát đứng đầu và có nhãn
   "Trực tiếp", rồi tới kênh đăng gần nhất. Viền sáng chỉ có ở kênh đăng trong 24 giờ mà người xem chưa xem. Đã xem nghĩa là đã
   mở trang của kênh, hoặc đã mở video mới nhất của kênh; trình duyệt nhớ 200 kênh gần nhất và quên khi tài khoản đăng xuất.
-- `/channels` là trang con "Tất cả kênh" của Khám phá. Mỗi kênh là một thẻ có hình, tên, số người đăng ký, ba video mới nhất và
-  nút "Xem kênh". Trang mở ở khu vực của người xem (tìm theo tên thì mở ở mọi khu vực), chia ba nhóm: Đang theo dõi, Kênh
-  chính thức, Nhà sáng tạo; một kênh chỉ đứng ở một nhóm. Địa chỉ cũ `/pages` và `/creators` vẫn mở nó.
+- `/channels` là trang con "Tất cả kênh" của Khám phá. Mỗi kênh là một thẻ có hình, tên, cờ khu vực cạnh tên, số người đăng
+  ký, con số dùng để xếp, ba video và nút "Xem kênh". Trang không lọc theo khu vực (chủ sở hữu, 29/12/2026) mà có ba cách xếp,
+  chữ "i" cạnh đó nói cách tính:
+  - **Hot nhất** (mở sẵn): tổng lượt xem của các video đăng trong 7 ngày qua. Thẻ cho thấy ba video được xem nhiều nhất của
+    tuần.
+  - **Mới nhất** (`?sort=new`): kênh đang phát trực tiếp, rồi tới kênh đăng gần nhất. Thẻ cho thấy ba video mới nhất.
+  - **Uy tín** (`?sort=trusted`): kênh chính thức trước, rồi số người đăng ký nhân với lượt xem thường có của một video. Lượt
+    xem thường có là số ở giữa khi xếp các video đăng đã quá một ngày, nên một video nổi bất thường không kéo kênh lên, và kênh
+    đông người đăng ký mà ít người xem đứng sau. Thẻ cho thấy ba video được xem nhiều nhất.
+
+  Cả ba cách đều tính trên 15 video mới nhất của kênh. Kênh đang theo dõi đứng thành nhóm riêng ở trên, theo cùng cách xếp;
+  nhà sáng tạo chưa có video thành một hàng tên ở cuối. Địa chỉ cũ `/pages` và `/creators` vẫn mở trang này.
 - Mỗi phần giữ đúng chiều cao trong lúc đọc, và lần vào sau hiện ngay câu trả lời của lần trước (ADR-098).
 
 ### Trang của một kênh (28/12/2026)
