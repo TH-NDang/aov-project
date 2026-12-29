@@ -1,0 +1,54 @@
+/* One version of an ability (`AbilityVersionPart`), its parts in the same places as in the version beside it. */
+.wiki-ability-version {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 6px;
+  padding: 16px 0;
+}
+.wiki-ability-version > header {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+/* The picture it had, then the one it turns into. */
+.wiki-ability-version > header > i {
+  color: var(--aov-muted);
+  font-style: normal;
+}
+.wiki-ability-to {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--aov-radius-pill);
+}
+.wiki-ability-from {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--aov-radius-pill);
+  opacity: 0.7;
+}
+.wiki-ability-version h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin: 0 0 0 4px;
+  font: var(--wiki-type-entry);
+}
+.wiki-ability-version h4 > span {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-ability-when b {
+  font-weight: 400;
+  color: var(--aov-muted);
+}
+.wiki-ability-when[data-start],
+.wiki-ability-same {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}

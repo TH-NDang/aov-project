@@ -1,122 +1,118 @@
 /*
- * One ability written out (`AbilityReading`): the name, one line of facts, what it gives, its text and its numbers. An
- * enhanced version or a further cast sits under the ability it varies, and beside it once there is room for two columns.
+ * One ability written out (`AbilityReading`): what holds for all its versions on one line, the versions side by side, then
+ * their numbers. With a single version the text and the numbers stand side by side instead.
  */
-.wiki-skill-read {
-  container: wiki-skill-read / inline-size;
-  padding: 16px 20px 18px;
+.wiki-ability {
+  --wiki-prose-width: 78ch;
+  container: wiki-ability / inline-size;
+  padding: 12px 20px 20px;
 }
-.wiki-skill-read h3 {
-  font: var(--wiki-type-section);
-  margin: 0 0 6px;
-}
-/* Under the tabs of a wide page the name is read in the chosen tab, a finger's width above. */
-.wiki-handbook:not(.wiki-handbook-compact) .wiki-skill-read:not([data-named]) h3 {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.wiki-skill-read h3 > small {
-  font: var(--wiki-type-meta);
-  margin-right: 8px;
-  color: var(--aov-muted);
-}
-/* The cooldown and the cost, then what the ability gives: words on the ground itself, no box round any. */
-.wiki-skill-facts {
-  display: grid;
-  gap: 8px;
-}
-.wiki-skill-meta {
-  font: var(--wiki-type-meta);
+/* One line of one height on a wide page, so no ability's text starts higher or lower than another's. */
+.wiki-ability-head {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
+  min-height: 36px;
   align-items: center;
   gap: 4px 18px;
-  color: var(--aov-text);
-  font-variant-numeric: tabular-nums;
 }
-.wiki-skill-meta:empty {
-  display: none;
+.wiki-ability-head > h3 {
+  margin: 0;
+  font: var(--wiki-type-section);
 }
-.wiki-skill-fact {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-}
-.wiki-skill-fact > small {
-  font-size: inherit;
-  font-weight: 400;
+.wiki-ability-head > h3 > small {
+  margin-right: 8px;
+  font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-.wiki-skill-read[data-pictured] {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 14px;
+.wiki-ability-together,
+.wiki-ability-steady {
+  font: var(--wiki-type-meta);
 }
-.wiki-skill-title-icon {
-  display: inline-flex;
-  flex: none;
-  width: 3rem;
-  height: 3rem;
-  overflow: hidden;
-  border-radius: var(--aov-radius-pill);
+.wiki-ability-together {
+  color: var(--aov-text-soft);
+  font-weight: 600;
 }
-.wiki-skill-title-icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.wiki-ability-steady {
+  color: var(--aov-muted);
 }
-.wiki-skill-read [data-slot="skill-state-toggle"] {
-  margin-top: 0.75rem;
+.wiki-ability-edit {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  display: flex;
 }
-.wiki-skill-pair {
+.wiki-ability-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 12px;
+  margin-top: 8px;
 }
-.wiki-skill-base,
-.wiki-skill-upgrades {
-  min-width: 0;
-}
-/* The text keeps its distance from the short facts only when an ability has any. */
-.wiki-skill-base:has(> .wiki-skill-facts > :not(:empty)) {
-  --wiki-prose-gap: 10px;
-}
-.wiki-skill-upgrades {
+.wiki-ability-versions {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: 16px;
+  border-top: 1px solid var(--aov-line);
 }
-@container wiki-skill-read (min-width: 720px) {
-  .wiki-skill-pair:has(> .wiki-skill-upgrades) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+.wiki-ability-versions > * + * {
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-ability-versions + * {
+  margin-top: -12px;
+}
+@container wiki-ability (min-width: 780px) {
+  .wiki-ability-body[data-beside] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+    align-items: start;
     gap: 40px;
   }
+  .wiki-ability-versions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+  .wiki-ability-versions[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+  .wiki-ability-versions > * + * {
+    border-top: 0;
+  }
 }
-/* A phone has no room for a column of pictures: the picture stands beside the name and the text takes the full width. */
+@media (min-width: 900px) {
+  .wiki-ability-head {
+    padding-right: 44px;
+  }
+  /* The traits keep to the right of the line, so a longer cooldown never pushes them. */
+  .wiki-ability-aside {
+    display: flex;
+    flex: 1 1 0;
+    justify-content: flex-end;
+  }
+  /* A narrower page gives them a line of their own and keeps that line where there are none. */
+  @container wiki-ability (max-width: 779.98px) {
+    .wiki-ability-head {
+      min-height: 62px;
+      align-content: flex-start;
+    }
+    .wiki-ability-aside {
+      flex-basis: 100%;
+      justify-content: flex-start;
+    }
+  }
+}
 @media (max-width: 899.98px) {
-  .wiki-skill-read {
+  .wiki-ability {
     padding: 14px var(--wiki-gutter) 16px;
   }
-  .wiki-skill-read[data-pictured] {
-    display: block;
-    position: relative;
+  .wiki-ability-head {
+    display: grid;
+    min-height: 0;
+    justify-items: start;
+    gap: 6px;
   }
-  .wiki-skill-read > .wiki-skill-title-icon {
-    position: absolute;
-    width: 32px;
-    height: 32px;
+  .wiki-ability-head > h3 {
+    padding-right: 40px;
   }
-  .wiki-skill-read[data-pictured] h3 {
-    display: flex;
-    min-height: 32px;
-    align-items: center;
-    padding-left: 42px;
+  .wiki-ability-edit {
+    top: 0;
   }
 }

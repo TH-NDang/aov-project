@@ -1,0 +1,49 @@
+/* An ability's numbers by rank (`AbilityRanks`). */
+.wiki-ability-ranks {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.wiki-ability-ranks table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-ability-ranks :is(th, td) {
+  padding: 8px;
+  border-top: 1px solid var(--aov-line);
+  text-align: center;
+  white-space: nowrap;
+}
+/* The names of the rows wrap where the table is narrow, so all six ranks stay in sight. */
+.wiki-ability-ranks th:first-child {
+  min-width: 64px;
+  padding-left: 0;
+  color: var(--aov-text-soft);
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+}
+.wiki-ability-ranks thead th {
+  color: var(--aov-muted);
+  font-weight: 600;
+}
+.wiki-ability-ranks tbody small {
+  display: block;
+  font: inherit;
+  color: var(--aov-muted);
+}
+.wiki-ability-ranks .wiki-ability-ranks-group th {
+  padding-top: 12px;
+  color: var(--aov-text);
+  font-weight: 600;
+}
+@media (max-width: 899.98px) {
+  .wiki-ability-ranks :is(th, td) {
+    padding: 7px 3px;
+  }
+  .wiki-ability-ranks th:first-child {
+    padding-right: 8px;
+  }
+}

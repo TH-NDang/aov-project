@@ -234,13 +234,9 @@
 .wiki-hero-overview details[open] summary {
   margin-bottom: 10px;
 }
-.wiki-skill-read .wiki-skill-prose {
-  max-width: 78ch;
-}
 .wiki-skill-prose {
   font: var(--wiki-type-prose);
-  max-width: 68ch;
-  margin-top: var(--wiki-prose-gap, 0);
+  max-width: var(--wiki-prose-width, 68ch);
   white-space: pre-line;
   overflow-wrap: anywhere;
   color: var(--aov-text);
@@ -630,7 +626,7 @@ section.wiki-version-changes {
   outline: none;
 }
 
-/* The rating bars grow in one after another; the chosen ability's text fades in. */
+/* The rating bars grow in one after another. */
 @media (prefers-reduced-motion: no-preference) {
   .wiki-hero-rating-track > span > span {
     transform-origin: left;
@@ -647,8 +643,5 @@ section.wiki-version-changes {
   }
   .wiki-hero-rating-track > span:nth-child(5) > span {
     animation-delay: 280ms;
-  }
-  .wiki-skill-read .wiki-skill-prose {
-    animation: public-fade 240ms ease-out both;
   }
 }

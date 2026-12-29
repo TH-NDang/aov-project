@@ -12,9 +12,26 @@
 .wiki-kit > * + * {
   border-top: 1px solid var(--aov-line);
 }
+/*
+ * All abilities in one place, so it is as tall as the tallest and what follows the kit stays where it is whichever is
+ * chosen. One taller than the screen holds no more than the screen for the others: what follows is out of sight there.
+ */
+.wiki-kit-place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wiki-kit-place > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.wiki-kit-place > :not([data-chosen]) {
+  max-height: calc(100svh - var(--wiki-header-height) - 180px);
+  overflow: hidden;
+  visibility: hidden;
+}
 @media (max-width: 899.98px) {
   .wiki-kit {
-    --wiki-rank-ground: var(--aov-bg);
+    --wiki-kit-ground: var(--aov-bg);
     margin-inline: calc(-1 * var(--wiki-gutter));
     border-radius: 0;
     background: none;
