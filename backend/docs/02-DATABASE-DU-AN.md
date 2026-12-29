@@ -2228,6 +2228,12 @@ VARCHAR(64) NOT NULL. Khóa chính `(skill_set_revision_id,skill_key,icon_order)
 Index theo `asset_id` cho tham chiếu Media. Trigger `guard_section_child` giữ bảng bất biến khi revision kỹ năng đã
 xuất bản, như các bảng con khác của snapshot kỹ năng. Không FK vào bảng Media; kiểm tra qua `MediaAssets`.
 
+V137 (29/12/2026) cho `asset_id` NULL: trạng thái mà chiêu giữ icon chính; chỉ mục duy nhất một phần
+`uq_skill_state_icon_own` giữ tối đa một dòng như vậy mỗi kỹ năng. Bảng con `hero.skill_state_translation` giữ chữ của
+trạng thái theo ngôn ngữ: khóa chính `(skill_set_revision_id,skill_key,icon_order,locale)`, FK ba cột đầu vào
+`hero.skill_state_icon`, `state_condition` VARCHAR(200) NULL (một dòng) và `effect` VARCHAR(2000) NULL; `CHECK` không cho
+chuỗi trắng và cần ít nhất một trong hai. Cùng trigger `guard_section_child`. Migration không ghi dữ liệu.
+
 ### Tóm tắt kỹ năng — V073 (13/11/2026)
 
 `hero.hero_skill_translation` có thêm cột `summary` VARCHAR(300) NULL: tóm tắt dễ hiểu của kỹ năng theo ngôn ngữ,
