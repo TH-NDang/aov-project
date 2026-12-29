@@ -60,3 +60,16 @@ bảo bồn như một bản nháp, đều không gắn bản, nên ván đấu 
   Anh.
 - `/spells/archived` không còn trả phụ trợ đã có một revision đã xuất bản gắn bản. Nếu không, Lá chắn sinh mệnh sẽ hiện hai
   lần trong nhóm "Phụ trợ cũ".
+
+## Bổ sung 29/12/2026 — phụ trợ mùa của nửa cuối năm 2025
+
+Viện binh liên hiệp là cơ chế của mùa mở ngày 09/07/2025. Kho chỉ có nó như một hồ sơ lưu trữ không gắn bản, nên 32 chỗ
+trong các ván giải từ tháng 8 đến tháng 12/2025 có phụ trợ này trên video không ghi được.
+
+- V136 thêm ba snapshot theo ba bài cập nhật chính thức: 09/07/2025 (thêm vào, hồi chiêu 90 giây, máy bay 3200 máu),
+  31/07/2025 (hồi chiêu 60 giây, 3600 máu, công vật lý 100, lá chắn 120 + 4%) và 18/12/2025 (3250 máu).
+- Ngày bỏ là bản 2026-01-07, mở tại Việt Nam ngày 21/01/2026. Nguồn là bài báo của Sforum ngày 14/01/2026: phụ trợ này bị
+  xóa ở mùa S1 2026 và được thay bằng Tụ bảo bồn và Lá chắn sinh mệnh. Bài cập nhật chính thức ngày 21/01/2026 không nhắc
+  tới nó.
+- Tên và mô tả năm ngôn ngữ lấy nguyên từ hồ sơ lưu trữ đang hiện trên Wiki, chỉ thay số liệu theo từng bản. Chỉ số công
+  vật lý 60 trong hồ sơ cũ chưa theo bài 31/07/2025.

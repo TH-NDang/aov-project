@@ -2122,6 +2122,9 @@ V135 ghi thời gian tồn tại của hai phụ trợ mùa `la-chan-sinh-menh` 
 2026-01-07, một thay đổi `ADDED` ở bản đó và một thay đổi `REMOVED` ở bản 2026-06-26 (ADR-065). Hồ sơ lưu trữ cũ giữ
 nguyên, bản nháp chưa gắn bản của `tu-bao-bon` chuyển sang `DISCARDED`. Database không có hai phụ trợ hoặc hai bản này thì
 không đổi gì.
+V136 làm tương tự cho phụ trợ mùa `vien-binh-lien-hiep` của nửa cuối 2025: ba snapshot cho ba bản đã đặt số liệu của nó
+(2025-06-19, 2025-07-31, 2025-12-18), thay đổi `ADDED`, `BUFF`, `NERF` ở ba bản đó và `REMOVED` ở bản 2026-01-07. Thiếu một
+trong bốn bản thì không đổi gì.
 Query tổng hợp chỉ qua public contract CatalogChangeProvider; không truy cập bảng của module khác.
 V027 tạo hero.hero_patch_assessment, PK change_set_id, kind, version và actor/thời điểm cập nhật.
 Đánh giá tổng thể là metadata biên tập có optimistic version và audit, độc lập các typed immutable events.
