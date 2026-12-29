@@ -11,8 +11,10 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShell } from "../../../components/stream-shell"
 import { watch } from "../../../components/watch-session"
 import { feedVideoQuery, feedVideosQuery, videosAfterQuery } from "../../../lib/feed-queries"
+import { EXPLORE_NAME } from "../../../lib/people-lists"
 import { postsAboutPath } from "../../../lib/posts-about"
 import { useSubjectReferences } from "../../../lib/use-references"
+import { useSeenPage } from "../../../lib/use-seen-page"
 import { videoPath } from "../../../lib/video-paths"
 import { AutoplaySwitch } from "../components/autoplay-switch"
 import { useVideoFacts } from "../components/channel-video-card"
@@ -76,7 +78,7 @@ export function VideoPage() {
     </section>
   )
   return (
-    <StreamShell bar={compact && <PageBar title={text("Bảng tin", "Feed")} />}>
+    <StreamShell bar={compact && <PageBar title={text(...EXPLORE_NAME)} />}>
       <div className="vp">
         {video.isLoadingError ? (
           <VideoGone id={id} error={video.error} onRetry={() => void video.refetch()} />
@@ -120,6 +122,7 @@ function About({ video }: { video: FeedVideo }) {
   })
   const facts = (video.broadcast ? live : said).flatMap((fact) => (fact ? [fact.value] : [])).join(", ")
   const { pageId, name } = video.channel
+  useSeenPage(pageId, video.publishedAt)
   return (
     <>
       <StreamHead title={`${title} — AOV Stream`} description={text(`Video của ${name}.`, `A video by ${name}.`)} />

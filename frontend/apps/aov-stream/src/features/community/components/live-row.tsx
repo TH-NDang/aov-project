@@ -7,7 +7,7 @@ import { LIVE_PATH } from "../../../lib/people-lists"
 import { useHomeRegion } from "../../../lib/use-home-region"
 import { useWatchedVideos } from "../../../lib/use-watched-videos"
 import { EndedCard, LiveCard } from "./live-card"
-import { SlidePart } from "./slide-part"
+import { SlideGhosts, SlidePart } from "./slide-part"
 import "./feed-slides.css"
 
 /** What the row holds; `reading` until the service has answered. */
@@ -20,17 +20,26 @@ export function useLiveRow() {
 
 /**
  * What the site's channels broadcast now, the reader's region first; while few are on it goes on with what ended
- * lately and the reader has not seen. Nothing where there is neither.
+ * lately and the reader has not seen. Nothing where there is neither; `reading` holds the row's place until then.
  */
-export function LiveRow({ live, ended }: { live: readonly LiveVideo[]; ended: readonly FeedVideo[] }) {
+export function LiveRow({
+  live,
+  ended,
+  reading,
+}: {
+  live: readonly LiveVideo[]
+  ended: readonly FeedVideo[]
+  reading: boolean
+}) {
   const { text } = useStreamLocale()
-  if (!live.length && !ended.length) return null
+  if (!reading && !live.length && !ended.length) return null
   return (
     <SlidePart
-      name={live.length ? text("Đang trực tiếp", "Live now") : text("Vừa phát xong", "Just ended")}
+      name={reading || live.length ? text("Đang trực tiếp", "Live now") : text("Vừa phát xong", "Just ended")}
       more={{ to: LIVE_PATH, label: text("Xem thêm", "See more") }}
       cards="fs-live"
     >
+      {reading && <SlideGhosts count={3} />}
       {live.map((video) => (
         <li key={video.id ?? video.channel.id}>
           <LiveCard video={video} />

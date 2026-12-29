@@ -1,24 +1,20 @@
 import { Link } from "react-router"
 import type { FeedVideo, LiveVideo } from "@aov/community-contracts"
-import { libraryTitle } from "@aov/ui/lib/video-library"
 import { roughAgo } from "../../../components/community-ui"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { regionOf, withoutLiveWord } from "../../../lib/live-model"
+import { regionOf } from "../../../lib/live-model"
 import { videoPath } from "../../../lib/video-paths"
 import { compactCount } from "../model/channel-model"
+import { liveTitle } from "../model/feed-video"
 import { VideoCorner, VideoPicture } from "./channel-video-card"
 import "./live-card.css"
 
 /** Where a broadcast is watched: here for one on YouTube, on the page that announced it for one elsewhere. */
 export const livePath = ({ id, channel }: LiveVideo) =>
   id ? videoPath({ id, form: "VIDEO" }) : `/pages/${encodeURIComponent(channel.pageCode ?? "")}`
-
-/** Its title without the channel's name at the end, which stands beside it, and without the word for live. */
-export const liveTitle = ({ title, channel }: Pick<FeedVideo, "title" | "channel">) =>
-  withoutLiveWord(libraryTitle({ title, channel: { title: channel.name } }))
 
 /** The picture of a broadcast, or its channel's where YouTube has none. */
 export function LivePicture({ video, sharp = true }: { video: LiveVideo; sharp?: boolean }) {

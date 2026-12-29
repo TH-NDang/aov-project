@@ -1,10 +1,9 @@
 type Words = { en: string; vi: string }
 
-/** The circuits known by a name of their own in each language, whole and short. Every other keeps its one name. */
-const CIRCUITS: Words[] = [
-  { en: "Arena of Glory", vi: "Đấu Trường Danh Vọng" },
-  { en: "AOG", vi: "ĐTDV" },
-]
+/** The circuits known by a name of their own in each language. Every other keeps its one name. */
+const CIRCUITS: Words[] = [{ en: "Arena of Glory", vi: "Đấu Trường Danh Vọng" }]
+/** The short name of a circuit is one for every language, so its Vietnamese one is not written. */
+const VIETNAMESE_SHORT = /(?<!\p{L})ĐTDV(?!\p{L})/gu
 /** The seasons a circuit names its events after. */
 const SEASONS: Words[] = [
   { en: "Spring", vi: "Mùa Xuân" },
@@ -37,7 +36,8 @@ const YEAR_FIRST = new RegExp(String.raw`\b(\d{4}) (${SEASONS.map(({ en }) => en
  * so one list held both. In Vietnamese the season comes ahead of the year ("RPL Winter 2026", never "RPL 2026 Winter").
  * Only what is shown goes through this: a tip, a search and a comparison keep the name as it is published.
  */
-export function eventWords(name: string, locale: keyof Words) {
+export function eventWords(published: string, locale: keyof Words) {
+  const name = published.replace(VIETNAMESE_SHORT, "AOG")
   if (locale === "vi") return toVietnamese(name.replace(YEAR_FIRST, "$2 $1")).replace(/\bSeason (\d+)\b/g, "Mùa $1")
   return toEnglish(
     name

@@ -208,6 +208,11 @@
 .ph-figures > [data-title] > dd {
   color: var(--aov-medal-gold);
 }
+.ph-figures-ghost {
+  width: min(320px, 100%);
+  height: 24px;
+  border-radius: 8px;
+}
 
 /*
  * A phone: the head from one edge of the screen to the other, right under the page's bar; the mark, the channels and
@@ -284,5 +289,8 @@
   .ph-figures dd {
     font-size: 15px;
     line-height: 20px;
+  }
+  .ph-figures-ghost {
+    height: 20px;
   }
 }

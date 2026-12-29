@@ -11,7 +11,15 @@ import { localeText, type LocaleText } from "@aov/ui/lib/locale-text"
 import { formatInZone, isValidTimeZone } from "@aov/ui/lib/time-zone"
 import { competitionMatchHref, type CompetitionMatch } from "../match-model.ts"
 import { matchRound, matchSides } from "../match-schedule.ts"
-import { CHANNELS_PATH, LIVE_PATH, OFFICIAL_PATH, PEOPLE_PLACE, profileListPath, TEAMS_PATH } from "../people-lists.ts"
+import {
+  CHANNELS_NAME,
+  CHANNELS_PATH,
+  LIVE_PATH,
+  OFFICIAL_PATH,
+  profileListPath,
+  TEAMS_NAME,
+  TEAMS_PATH,
+} from "../people-lists.ts"
 import { videoEmbed, videoPoster } from "../post-media-model.ts"
 import { plainReferences } from "../reference-model.ts"
 import {
@@ -31,11 +39,10 @@ import {
 const HOME: StreamCrumb = { name: STREAM_SITE_NAME, path: "/" }
 const trail = (...steps: StreamCrumb[]) => [HOME, ...steps]
 const tournaments = (say: LocaleText): StreamCrumb => ({ name: say("Giải đấu", "Tournaments"), path: "/competitions" })
-/** One of the lists of the scene's people: the teams with their players and staff, or the channels. */
-const listCrumb = (path: string, say: LocaleText): StreamCrumb => {
-  const list = PEOPLE_PLACE.find((entry) => entry.path === path)!
-  return { name: say(...list.name), path: list.path }
-}
+const teamsCrumb = (say: LocaleText): StreamCrumb => ({ name: say(...TEAMS_NAME), path: TEAMS_PATH })
+/** The way to the teams, a part of the tournaments. */
+const teamsTrail = (say: LocaleText) => [tournaments(say), teamsCrumb(say)]
+const channelsCrumb = (say: LocaleText): StreamCrumb => ({ name: say(...CHANNELS_NAME), path: CHANNELS_PATH })
 
 /** The game, as schema.org's `sport` names it. */
 const sport = (say: LocaleText) => say("Liên Quân Mobile", "Arena of Valor")
@@ -86,28 +93,28 @@ export function competitionsMeta(say: LocaleText): StreamPageMeta {
 
 /** The teams that play, with their players and staff. */
 export function teamsMeta(say: LocaleText): StreamPageMeta {
-  const crumb = listCrumb(TEAMS_PATH, say)
+  const crumb = teamsCrumb(say)
   return {
     title: `${crumb.name} — ${STREAM_SITE_NAME}`,
     heading: crumb.name,
     description: say(
-      "Các đội Liên Quân Mobile đang thi đấu: đội hình, huấn luyện viên và trận sắp tới.",
-      "The Arena of Valor teams that play now: rosters, coaches and next matches.",
+      "Bản đồ các đội Liên Quân Mobile theo thành tích gần đây, cùng đội hình, huấn luyện viên và trận sắp tới của từng đội.",
+      "The map of the Arena of Valor teams by their recent results, with the roster, coaches and next match of each.",
     ),
     path: crumb.path,
-    breadcrumbs: trail(crumb),
+    breadcrumbs: trail(...teamsTrail(say)),
   }
 }
 
 /** The official channels of each region and the creators'. */
 export function channelsMeta(say: LocaleText): StreamPageMeta {
-  const crumb = listCrumb(CHANNELS_PATH, say)
+  const crumb = channelsCrumb(say)
   return {
     title: `${crumb.name} — ${STREAM_SITE_NAME}`,
     heading: crumb.name,
     description: say(
-      "Các kênh Liên Quân Mobile chính thức của từng khu vực và nhà sáng tạo, cùng video mới nhất của từng kênh.",
-      "The official Arena of Valor channels of each region and the creators, with the newest video of each.",
+      "Các kênh Liên Quân Mobile chính thức của từng khu vực và nhà sáng tạo, xếp theo hot nhất, mới nhất hoặc uy tín.",
+      "The official Arena of Valor channels of each region and the creators: the hottest, the newest, the most trusted.",
     ),
     path: crumb.path,
     breadcrumbs: trail(crumb),
@@ -226,7 +233,7 @@ export function teamMeta(teamId: string, team: TeamContent | null, say: LocaleTe
       `${team.name}, Arena of Valor team: roster, schedule and tournament results.`,
     ),
     path,
-    breadcrumbs: trail(listCrumb(TEAMS_PATH, say), { name: team.name, path }),
+    breadcrumbs: trail(...teamsTrail(say), { name: team.name, path }),
     image: square(team.logoUrl),
     about: teamAbout(team, say),
   }
@@ -250,7 +257,7 @@ export function playerMeta(
       `${name}, Arena of Valor player: teams, tournaments played and achievements.`,
     ),
     path,
-    breadcrumbs: trail(listCrumb(TEAMS_PATH, say), { name, path }),
+    breadcrumbs: trail(...teamsTrail(say), { name, path }),
     image: square(player.photoUrl),
     about: {
       "@type": "Person",
@@ -272,7 +279,7 @@ export function personMeta(pageId: string, name: string | null, say: LocaleText)
       `${name}, Arena of Valor tournament staff: roles and seasons worked.`,
     ),
     path,
-    breadcrumbs: trail(listCrumb(TEAMS_PATH, say), { name, path }),
+    breadcrumbs: trail(...teamsTrail(say), { name, path }),
     about: { "@type": "Person", name },
   }
 }
@@ -328,7 +335,7 @@ export function profileMeta(profile: CommunityProfile, kind: string, say: Locale
         `${name} (${kind}) on ${STREAM_SITE_NAME}: profile, achievements and Arena of Valor tournaments.`,
       ),
     path,
-    breadcrumbs: trail(listCrumb(profileListPath(profile), say), own),
+    breadcrumbs: trail(...(profileListPath(profile) === TEAMS_PATH ? teamsTrail(say) : [channelsCrumb(say)]), own),
     image,
     about:
       profile.kind === "TEAM"

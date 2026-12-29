@@ -1,4 +1,5 @@
 import { nameTag } from "../lib/name-tag"
+import { Tip } from "./stream-tip"
 import { TwoLengthName } from "./two-length-name"
 
 /** What a team is called: its whole name, and the short one the scene knows it by where it has one. */
@@ -32,5 +33,17 @@ export function TeamName({
       tag={bare ? null : nameTag(name, team?.shortName)}
       whole={whole}
     />
+  )
+}
+
+/**
+ * A team by its short name on every screen, for a map and the lists beside it, where the team is one press away from its
+ * own page. `short` tells it apart from the others of the list (`listedShortNames`); the whole name is in the tip.
+ */
+export function ShortTeamName({ name, short }: { name: string; short: string }) {
+  return (
+    <Tip label={name} cut>
+      <span>{short}</span>
+    </Tip>
   )
 }

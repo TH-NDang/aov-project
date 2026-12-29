@@ -11,6 +11,7 @@ import com.wikiaov.community.community.internal.channels.application.ChannelView
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Channel;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Video;
 import com.wikiaov.community.community.internal.channels.application.YouTubeBudget;
+import com.wikiaov.community.community.internal.channels.application.port.RememberedAnswers;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.Unavailable;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.VideoFacts;
@@ -38,8 +39,8 @@ class LiveBroadcastsTest {
     private final YouTubeBudget budget = mock(YouTubeBudget.class);
     private final HeroNames heroNames = mock(HeroNames.class);
     private final ArrayDeque<Runnable> behind = new ArrayDeque<>();
-    private final LiveBroadcasts broadcasts = new LiveBroadcasts(book, source, budget, heroNames, behind::add,
-            Clock.fixed(NOW, ZoneOffset.UTC));
+    private final RememberedAnswers stored = new RememberedAnswers();
+    private final LiveBroadcasts broadcasts = startedAt(NOW);
 
     @BeforeEach
     void youTubeAnswers() {
@@ -61,6 +62,20 @@ class LiveBroadcastsTest {
 
         assertThat(read().live()).extracting(LiveVideo::id).containsExactly("crowd", "quiet", "begun");
         assertThat(broadcasts.now().checkedAt()).isEqualTo(NOW);
+    }
+
+    @Test
+    void aNewStartShowsWhatWasOnAndSaysHowOldThatIs() {
+        channels(on("crowd", Broadcast.LIVE));
+        when(source.videos(anyCollection())).thenReturn(List.of(fact("crowd", Broadcast.LIVE, NOW, 17_800L)));
+        read();
+
+        var after = startedAt(NOW.plus(Duration.ofHours(2))).now();
+
+        assertThat(after.live()).extracting(LiveVideo::id).containsExactly("crowd");
+        assertThat(after.checkedAt()).isEqualTo(NOW);
+        assertThat(behind).as("it is read again at once").hasSize(1);
+        assertThat(startedAt(NOW.plus(Duration.ofDays(2))).now().live()).as("a day old says nothing of now").isEmpty();
     }
 
     @Test
@@ -108,6 +123,11 @@ class LiveBroadcastsTest {
         // When an announced one begins is not known then, so it is not promised.
         assertThat(broadcasts.now().upcoming()).isEmpty();
         verify(budget).exhaust();
+    }
+
+    private LiveBroadcasts startedAt(Instant time) {
+        return new LiveBroadcasts(book, source, budget, heroNames, stored, behind::add,
+                Clock.fixed(time, ZoneOffset.UTC));
     }
 
     private LiveNow read() {

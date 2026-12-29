@@ -18,6 +18,7 @@ import com.wikiaov.community.community.internal.channels.application.ChannelView
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.PageChannel;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Video;
 import com.wikiaov.community.community.internal.channels.application.PageChannels;
+import com.wikiaov.community.community.internal.channels.application.port.RememberedAnswers;
 import com.wikiaov.community.community.internal.domain.PageContent.Kind;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideo;
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
@@ -51,8 +52,8 @@ class CreatorUploadsTest {
     private final HeroNames heroNames = mock(HeroNames.class);
     private final ArrayDeque<Runnable> behind = new ArrayDeque<>();
     private final Ticking clock = new Ticking();
-    private final CreatorUploads uploads = new CreatorUploads(new ChannelBook(pages, profiles, channels), heroNames,
-            behind::add, clock);
+    private final RememberedAnswers stored = new RememberedAnswers();
+    private final CreatorUploads uploads = started();
 
     @BeforeEach
     void oneCreator() {
@@ -106,6 +107,37 @@ class CreatorUploadsTest {
         assertThat(uploads.videos()).hasSize(2);
         assertThat(behind).isEmpty();
         verify(channels, times(2)).channels(anyList());
+    }
+
+    @Test
+    void aNewStartGoesOnWithTheUploadsReadBeforeIt() {
+        uploads.videos();
+        behind.poll().run();
+
+        assertThat(started().videos()).isEqualTo(uploads.videos()).hasSize(2);
+        assertThat(behind).isEmpty();
+
+        clock.now = START.plus(CreatorUploads.KEPT).plusSeconds(1);
+        assertThat(started().videos()).hasSize(2);
+        assertThat(behind).hasSize(1);
+    }
+
+    @Test
+    void aVideoKeepsTheHeroesItNamedWhileTheWikiCannotBeAsked() {
+        uploads.videos();
+        behind.poll().run();
+        clock.now = START.plus(CreatorUploads.KEPT).plusSeconds(1);
+        when(heroNames.heroes()).thenReturn(Optional.empty());
+
+        uploads.videos();
+        behind.poll().run();
+
+        assertThat(uploads.videos()).extracting(FeedVideo::subjects).containsExactly(List.of("hero:" + TORO),
+                List.of());
+    }
+
+    private CreatorUploads started() {
+        return new CreatorUploads(new ChannelBook(pages, profiles, channels), heroNames, stored, behind::add, clock);
     }
 
     private static final class Ticking extends Clock {

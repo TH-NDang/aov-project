@@ -9,7 +9,6 @@ import type {
   CommunityProfile,
   CompetitionView,
   FeedPost,
-  FeedTopic,
   FeedVideo,
   FollowKind,
   FollowState,
@@ -30,6 +29,7 @@ import type {
   WatchedPlace,
   YouTubeChannel,
   YouTubePageChannels,
+  YouTubeUploadForm,
   YouTubeVideoPage,
 } from "@aov/community-contracts"
 import { competitionPagePlayerNames } from "./player-names"
@@ -72,7 +72,6 @@ export const communityApi = {
   /** The pages that posted or published a video lately. */
   activePages: () => communityRequest<{ items: ActivePage[] }>("/feed/pages"),
   /** The heroes several voices talk about this week. */
-  feedTopics: () => communityRequest<{ items: FeedTopic[] }>("/feed/topics"),
   pagePosts: (pageId: string, query: Query, { manage, personal }: { manage: boolean; personal: boolean }) =>
     communityRequest<PageSlice<CommunityPost>>(
       list(`${manage || personal ? "/me" : ""}/pages/${pageId}/${personal ? "feed" : "posts"}`, query),
@@ -145,10 +144,18 @@ export const communityApi = {
   /** The YouTube channels of several pages (at most 100) in one answer, each from the page's first channel link. */
   youtubeChannels: (pageIds: readonly string[]) =>
     communityRequest<YouTubePageChannels>(list("/pages/youtube-channels", { ids: pageIds.join(",") })),
-  /** Older uploads of that channel, from its newest upload when no token is given. */
-  youtubeVideos: (pageId: string, url: string, pageToken: string | null) =>
+  /** Uploads of that channel, all of them or those of one `form`, from the newest when no token is given. */
+  youtubeVideos: (
+    pageId: string,
+    url: string,
+    { form, pageToken }: { form?: YouTubeUploadForm; pageToken: string | null },
+  ) =>
     communityRequest<YouTubeVideoPage>(
-      list(`/pages/${id(pageId)}/youtube-channel/videos`, pageToken ? { url, pageToken } : { url }),
+      list(`/pages/${id(pageId)}/youtube-channel/videos`, {
+        url,
+        ...(form ? { form } : {}),
+        ...(pageToken ? { pageToken } : {}),
+      }),
     ),
 
   managedPages: () => communityRequest<CommunityProfile[]>("/me/pages"),
