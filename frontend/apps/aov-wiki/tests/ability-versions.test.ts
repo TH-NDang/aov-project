@@ -87,6 +87,27 @@ test("a state shows the ability's own line as it reads today, and the ability no
   )
 })
 
+test("of two lines in the same words, the state takes the one with its own figures, also after a patch", () => {
+  const line = (lead: string | null, text: string) => ({ lead, text, detail: false }) as SkillTextLine
+  const { byState, rest } = splitByStates(
+    [
+      line(null, "Throws 2 blades, dealing 340 magic damage."),
+      line("Enhanced", "Throws 4 blades, dealing 340 magic damage."),
+    ],
+    [{ effect: "Throws 4 blades, dealing 325 magic damage." }],
+  )
+  assert.deepEqual(byState.map(words), [["Throws 4 blades, dealing 340 magic damage."]])
+  assert.deepEqual(words(rest), ["Throws 2 blades, dealing 340 magic damage."])
+})
+
+test("a line that stands without its name begins with a capital", () => {
+  const { byState } = splitByStates(
+    [{ lead: "At 25 stacks", text: "<b>every</b> attack hits an area.", detail: false } as SkillTextLine],
+    [{ effect: "every attack hits an area." }],
+  )
+  assert.deepEqual(byState[0]![0]!.text, "<b>Every</b> attack hits an area.")
+})
+
 test("what the text does not say is shown as the editor wrote it", () => {
   const { byState, rest } = splitByStates(
     [{ lead: null, text: "Deals 300 magic damage.", detail: false } as SkillTextLine],
