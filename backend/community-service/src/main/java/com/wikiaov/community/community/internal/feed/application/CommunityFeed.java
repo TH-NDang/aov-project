@@ -54,7 +54,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CommunityFeed {
     /** How long a page's last post or upload counts as new. */
     static final Duration NEW = Duration.ofDays(1);
-    static final int MAX_PAGES = 24;
+    static final int MAX_PAGES = 48;
     /** Broadcasts that pages announced by hand, joined to those found on the channels. */
     static final int MAX_ANNOUNCED = 24;
     private static final Pattern YOUTUBE_ID = Pattern
@@ -215,8 +215,9 @@ public class CommunityFeed {
     }
 
     /**
-     * The pages that posted or uploaded lately: the official ones with something new first, then by their latest. A
-     * channel without a page on the site is left out, as there is nowhere to go to.
+     * The pages that posted, uploaded or went live lately: the official ones with something new first, then by their
+     * latest. A channel without a page on the site is left out, as there is nowhere to go to. Which of them a reader
+     * sees first is the reader's matter: their region and what they have seen are not known here.
      */
     @Transactional(readOnly = true)
     public ActivePages pages() {
@@ -224,18 +225,20 @@ public class CommunityFeed {
         posts.latestOfPages(PageRequest.of(0, MAX_PAGES))
                 .forEach(row -> latest.put(row.getPageId(), row.getLatestAt()));
         var avatars = new HashMap<UUID, String>();
-        for (var video : VideoOrder.merged(official(null), uploads(null))) {
-            var channel = video.channel();
-            if (channel.pageId() == null) {
-                continue;
-            }
-            latest.merge(channel.pageId(), video.publishedAt(), CommunityFeed::later);
-            if (channel.avatarUrl() != null) {
-                avatars.putIfAbsent(channel.pageId(), channel.avatarUrl());
-            }
-        }
-
         var official = officialPageIds();
+        var on = live().live().stream().map(video -> watched(video, Broadcast.LIVE));
+        Stream.concat(on, VideoOrder.merged(everyOfficial(null), uploads(null)).stream())
+                .filter(video -> video.channel().pageId() != null).forEach(video -> {
+                    var channel = video.channel();
+                    latest.merge(channel.pageId(), video.publishedAt(), CommunityFeed::later);
+                    if (channel.avatarUrl() != null) {
+                        avatars.putIfAbsent(channel.pageId(), channel.avatarUrl());
+                    }
+                    if (channel.official()) {
+                        official.add(channel.pageId());
+                    }
+                });
+
         var fresh = clock.instant().minus(NEW);
         var order = latest.keySet().stream()
                 .sorted(Comparator.comparing((UUID id) -> !(official.contains(id) && latest.get(id).isAfter(fresh)))
@@ -248,7 +251,7 @@ public class CommunityFeed {
                         card.avatarUrl() == null || card.avatarUrl().isBlank()
                                 ? avatars.get(card.id())
                                 : card.avatarUrl(),
-                        official.contains(card.id()), latest.get(card.id())))
+                        official.contains(card.id()), ChannelRegion.of(card.country()), latest.get(card.id())))
                 .toList());
     }
 

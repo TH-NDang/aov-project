@@ -214,6 +214,7 @@ class FeedApiIntegrationTest {
         assertThat(order).contains(team);
         assertThat(items.get(0).path("official").asBoolean()).isTrue();
         assertThat(items.get(0).path("latestAt").asString()).isNotBlank();
+        assertThat(items.get(0).path("region").asString()).isEqualTo("VN");
     }
 
     /** The order {@code posts} come in, among whatever else the feed holds. */

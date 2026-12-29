@@ -44,6 +44,6 @@ public interface FeedApi {
     @Operation(operationId = "feedApi_officialChannels", summary = "The official channels of every region", description = "Public. The channels of the organizations' pages that put something out within a year, the most subscribed first: {channel,subscribers,latestAt,newest}; `newest` is the channel's newest long video, a broadcast left out, or null. The Vietnamese ones alone, without counts, until the first reading after a start of the service.")
     ResponseEntity<OfficialChannels> officialChannels();
 
-    @Operation(operationId = "feedApi_pages", summary = "Pages that published lately", description = "Public. Up to 24 pages by the time of their latest post or upload; an official page with something from the last day comes first.")
+    @Operation(operationId = "feedApi_pages", summary = "Pages that published lately", description = "Public. Up to 48 pages by the time of their latest post, upload or broadcast that is on; an official page with something from the last day comes first. `region` is the two-letter code of the region a page speaks to, null for one of no single region.")
     ResponseEntity<ActivePages> pages();
 }

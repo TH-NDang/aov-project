@@ -107,7 +107,10 @@ public final class FeedViews {
         }
     }
 
-    /** A page that posted or uploaded lately, with when it last did. */
+    /**
+     * A page that posted, uploaded or went live lately, with when it last did; {@code region} is the two-letter code of
+     * the region it speaks to, null for one of no single region.
+     */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record ActivePage(
             UUID id,
@@ -116,6 +119,7 @@ public final class FeedViews {
             String name,
             @Nullable String avatarUrl,
             boolean official,
+            @Nullable String region,
             Instant latestAt
     ) {
     }
