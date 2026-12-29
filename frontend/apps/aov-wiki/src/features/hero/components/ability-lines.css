@@ -1,0 +1,24 @@
+/* Opens the side conditions a long ability keeps back (`AbilityLines`). */
+.wiki-ability-more {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  font-weight: 600;
+}
+.wiki-ability-more:hover {
+  color: var(--aov-text);
+}
+.wiki-ability-more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+@media (max-width: 899.98px) {
+  .wiki-ability-more {
+    min-height: 44px;
+    margin-top: 0;
+  }
+}

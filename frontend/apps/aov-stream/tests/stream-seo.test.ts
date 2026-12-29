@@ -114,7 +114,7 @@ test("the channels list holds the organizations' pages, and every page links the
     assert.ok(byPath(pages, "/teams/a").body.includes(`<a href="${list}">`), list)
   assert.deepEqual(
     byPath(pages, "/players/p1").meta.breadcrumbs?.map((crumb) => crumb.path),
-    ["/", "/teams", "/players/p1"],
+    ["/", "/competitions", "/teams", "/players/p1"],
   )
   assert.deepEqual(
     byPath(pages, "/pages/garena").meta.breadcrumbs?.map((crumb) => crumb.path),
@@ -205,7 +205,10 @@ test("the app and the static page describe a page alike, and the app can say it 
   assert.deepEqual(channelsMeta(vi), byPath(pages, "/channels").meta)
 
   assert.equal(teamMeta("a", finals!.content.teams.a!, en).title, `Đội A — Team · ${STREAM_SITE_NAME}`)
-  assert.equal(teamsMeta(en).description, "The Arena of Valor teams that play now: rosters, coaches and next matches.")
+  assert.equal(
+    teamsMeta(en).description,
+    "The map of the Arena of Valor teams by their recent results, with the roster, coaches and next match of each.",
+  )
   assert.equal(teamMeta("x", null, vi).description, undefined)
 })
 

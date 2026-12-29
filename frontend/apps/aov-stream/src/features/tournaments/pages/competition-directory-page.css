@@ -8,6 +8,14 @@
   gap: 12px;
   margin-bottom: 20px;
 }
+/* The height the map of the teams and its list take, so that nothing under them moves when they come. */
+.tn-directory-teams {
+  min-height: 380px;
+}
+.tn-directory-ghost {
+  display: block;
+  height: 380px;
+}
 .tn-circuits {
   display: grid;
   min-width: 0;
@@ -19,6 +27,12 @@
   }
   .tn-directory-part {
     margin-bottom: 10px;
+  }
+  .tn-directory-teams {
+    min-height: 520px;
+  }
+  .tn-directory-ghost {
+    height: 260px;
   }
   .tn-circuits {
     gap: 28px;

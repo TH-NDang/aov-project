@@ -153,6 +153,7 @@ const video = (id: string, title: string, publishedAt: string, more: Partial<You
   viewCount: null,
   broadcast: null,
   shortForm: false,
+  streamed: false,
   ...more,
 })
 

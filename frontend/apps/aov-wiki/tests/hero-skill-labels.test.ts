@@ -23,7 +23,7 @@ test("English readers get the level table rows in English and keep the formattin
 test("a label the tables do not know stays in the language it was recorded in", () => {
   assert.equal(localizedRankLabel("ST Pháo tử quang", "en-US"), "ST Pháo tử quang")
   assert.equal(localizedFormName("Loan đao", "en-US"), "Loan đao")
-  assert.equal(localizedStateName("Chiến vương bất tử", "en-US"), "Chiến vương bất tử")
+  assert.equal(localizedStateName("Ngân lam thánh giáo", "en-US"), "Ngân lam thánh giáo")
   assert.equal(localizedSkillCost("Chưa rõ", "en-US"), "Chưa rõ")
 })
 

@@ -1,0 +1,106 @@
+/* The voices of the broadcasts: portraits in one row, then those without a photo as small lines. */
+.voices-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  /* Close to what it takes, so that little under it moves when it comes. */
+  min-height: 330px;
+  margin-bottom: 20px;
+}
+.voices-portraits,
+.voices-others {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.voices-portraits {
+  grid-auto-columns: minmax(124px, 160px);
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.voices-portraits[data-dragging] {
+  cursor: grabbing;
+}
+.voices-portraits[data-dragging] a {
+  pointer-events: none;
+}
+.voices-board a {
+  display: grid;
+  color: var(--hub-text);
+}
+.voices-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.voices-flag {
+  display: inline-flex;
+  flex: none;
+}
+.voices-board b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.voices-board small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.voices-portraits a > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  border-radius: var(--hub-radius);
+}
+.voices-board a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.voices-others {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.voices-others a {
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 10px;
+}
+.voices-others a > :first-child {
+  grid-row: span 2;
+}
+@media (max-width: 899.98px) {
+  .voices-board {
+    min-height: 500px;
+    margin-bottom: 10px;
+  }
+  .voices-portraits {
+    /* Two and a part of the third at every phone width, so that the row is seen to go on. */
+    grid-auto-columns: clamp(116px, 38%, 140px);
+    gap: 10px;
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    scroll-padding-inline: var(--hub-gutter);
+    scroll-snap-type: x proximity;
+  }
+  .voices-portraits li {
+    scroll-snap-align: start;
+  }
+  .voices-portraits .voices-name {
+    gap: 4px;
+  }
+  .voices-others {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}

@@ -31,9 +31,10 @@ export type Creator = { page: CommunityProfile; link: ProfileLink | null; channe
 /**
  * The creators' pages with their YouTube channels. One request asks the service for all of them, and each channel it
  * answers is kept as the channel panel's own answer, so opening a panel needs no wait. When the list cannot be asked
- * for, the channels are read one by one, a few at a time.
+ * for, the channels are read one by one, a few at a time. Under the name `kept` the browser keeps the answer for the
+ * next visit.
  */
-export function useCreators(pages: CommunityProfile[]) {
+export function useCreators(pages: CommunityProfile[], kept?: string) {
   const queryClient = useQueryClient()
   const listed = useMemo(() => pages.map((page) => ({ page, link: channelLinkOf(page) })), [pages])
   const parts = useMemo(() => {
@@ -43,7 +44,7 @@ export function useCreators(pages: CommunityProfile[]) {
     )
   }, [listed])
   const lists = useQueries({
-    queries: parts.map((ids) => ({
+    queries: parts.map((ids, at) => ({
       queryKey: communityKeys.youtubeChannels(ids),
       queryFn: async () => {
         const answer = await communityApi.youtubeChannels(ids)
@@ -53,6 +54,7 @@ export function useCreators(pages: CommunityProfile[]) {
       },
       staleTime: 5 * 60_000,
       retry: false,
+      meta: kept ? { storedAnswer: `stream-${kept}-${at}@1` } : undefined,
     })),
   })
   const oneByOne = lists.some((list) => list.isError)

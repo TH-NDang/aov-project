@@ -37,9 +37,9 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   color: var(--hub-text);
-  font-size: 13px;
+  font-size: var(--fd-more, 13px);
   font-weight: 600;
   white-space: nowrap;
 }

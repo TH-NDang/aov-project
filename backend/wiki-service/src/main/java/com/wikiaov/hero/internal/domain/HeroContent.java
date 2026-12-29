@@ -224,11 +224,38 @@ public final class HeroContent {
         }
     }
 
-    /** The icon a skill shows in a named state, such as a form, while its name, text and numbers stay the same. */
+    /**
+     * A named state of a skill, such as a form, while its name, text and numbers stay the same: the icon it shows then
+     * and, per locale, why it turns into that state and what it does there. Without an icon it names what the skill is
+     * the rest of the time, when it keeps its own.
+     */
     public record SkillStateIcon(
-            @NotNull UUID assetId,
-            @NotBlank @Size(max = 64) String label
+            @Nullable UUID assetId,
+            @NotBlank @Size(max = 64) String label,
+            @Size(max = 30) List<@NotNull @Valid SkillStateText> translations
     ) {
+        public SkillStateIcon {
+            translations = translations == null ? List.of() : translations;
+        }
+
+        public SkillStateIcon(@Nullable UUID assetId, String label) {
+            this(assetId, label, List.of());
+        }
+    }
+
+    /**
+     * What an editor wrote about a state of a skill: one line on when the skill turns into it, and what the skill does
+     * there. A line of the effect that the skill's own description has too is a quote of it.
+     */
+    public record SkillStateText(
+            @NotBlank @Size(max = 16) String locale,
+            @Nullable @Size(max = 200) String condition,
+            @Nullable @Size(max = 2000) String effect
+    ) {
+        public SkillStateText {
+            condition = condition == null || condition.isBlank() ? null : condition.strip();
+            effect = effect == null || effect.isBlank() ? null : effect.strip();
+        }
     }
 
     /**

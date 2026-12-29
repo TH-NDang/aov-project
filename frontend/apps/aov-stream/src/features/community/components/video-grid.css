@@ -1,0 +1,34 @@
+/* Videos in rows, as many to a row as fit; Shorts as tall tiles, more to a row. */
+.vg {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 26px 18px;
+  list-style: none;
+}
+.vg[data-tall] {
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 22px 14px;
+}
+.vg-ghost {
+  aspect-ratio: 16 / 9;
+  margin-bottom: 66px;
+  border-radius: var(--hub-radius-sm);
+}
+.vg[data-tall] > .vg-ghost {
+  aspect-ratio: 2 / 3;
+  margin-bottom: 40px;
+}
+
+/* Two videos across a phone, as its shelf of videos; three Shorts. */
+@media (max-width: 899.98px) {
+  .vg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+  .vg[data-tall] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 8px;
+  }
+}

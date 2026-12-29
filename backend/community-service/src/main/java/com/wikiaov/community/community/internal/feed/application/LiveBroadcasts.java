@@ -3,6 +3,7 @@ package com.wikiaov.community.community.internal.feed.application;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Broadcast;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Video;
 import com.wikiaov.community.community.internal.channels.application.YouTubeBudget;
+import com.wikiaov.community.community.internal.channels.application.port.KeptAnswers;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.Unavailable;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.VideoFacts;
@@ -11,7 +12,6 @@ import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedV
 import com.wikiaov.community.community.internal.feed.application.FeedViews.LiveNow;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.LiveVideo;
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
-import com.wikiaov.community.community.internal.library.domain.TitleReading;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -51,32 +51,33 @@ class LiveBroadcasts {
     private final Clock clock;
     private final KeptReading<LiveNow> kept;
 
-    LiveBroadcasts(ChannelBook book, YouTubeSource source, YouTubeBudget budget, HeroNames heroNames, Executor behind,
-            Clock clock) {
+    LiveBroadcasts(ChannelBook book, YouTubeSource source, YouTubeBudget budget, HeroNames heroNames,
+            KeptAnswers stored, Executor behind, Clock clock) {
         this.book = book;
         this.source = source;
         this.budget = budget;
         this.heroNames = heroNames;
         this.clock = clock;
-        this.kept = new KeptReading<>("The live broadcasts", NOT_READ, KEPT, ignored -> read(), behind, clock);
+        this.kept = new KeptReading<>(new KeptReading.Subject<>("feed/live-broadcasts", LiveNow.class, NOT_READ, KEPT),
+                this::read, stored, behind, clock);
     }
 
-    /** What is kept now; {@code checkedAt} is absent until the first reading is done. */
+    /** What is kept now; {@code checkedAt} says how old it is, and is absent until a first reading is done. */
     LiveNow now() {
         return kept.get();
     }
 
-    private LiveNow read() {
+    private LiveNow read(LiveNow before) {
         var broadcasts = new LinkedHashMap<String, Known>();
         var recordings = new ArrayList<FeedVideo>();
-        var titles = heroNames.heroes().map(TitleReading::of).orElse(null);
+        var heroes = new NamedHeroes(heroNames, before.ended());
         var now = clock.instant();
         Stream.concat(book.official().stream(), book.creators().stream())
                 .forEach(listed -> listed.read().videos().forEach(video -> {
                     if (video.broadcast() != null) {
                         broadcasts.putIfAbsent(video.id(), new Known(video, listed.channel()));
                     } else if (recording(video, now)) {
-                        recordings.add(CreatorUploads.view(video, listed.channel(), titles));
+                        recordings.add(CreatorUploads.view(video, listed.channel(), heroes));
                     }
                 }));
 
@@ -96,7 +97,7 @@ class LiveBroadcasts {
             } else if (broadcast == Broadcast.UPCOMING && soon(view.startsAt(), now)) {
                 upcoming.add(view);
             } else if (fact != null && broadcast == null && recording(recorded(fact), now)) {
-                recordings.add(CreatorUploads.view(recorded(fact), known.channel(), titles));
+                recordings.add(CreatorUploads.view(recorded(fact), known.channel(), heroes));
             }
         }
 

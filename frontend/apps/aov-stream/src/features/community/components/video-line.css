@@ -2,7 +2,7 @@
 .vl {
   display: grid;
   min-width: 0;
-  grid-template-columns: 128px minmax(0, 1fr);
+  grid-template-columns: var(--vl-picture, 128px) minmax(0, 1fr);
   align-items: start;
   gap: 10px;
 }
@@ -51,7 +51,7 @@
 
 @media (max-width: 899.98px) {
   .vl {
-    grid-template-columns: 148px minmax(0, 1fr);
+    grid-template-columns: var(--vl-picture, 148px) minmax(0, 1fr);
     gap: 12px;
   }
   .vl-title {

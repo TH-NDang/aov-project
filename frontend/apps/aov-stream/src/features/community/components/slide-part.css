@@ -21,6 +21,13 @@
 .sl::-webkit-scrollbar {
   display: none;
 }
+/* A picture with room under it for the words of its card. */
+.sl-ghost {
+  display: block;
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--sl-words, 94px);
+  border-radius: var(--hub-radius-sm);
+}
 .sl[data-dragging] {
   cursor: grabbing;
 }

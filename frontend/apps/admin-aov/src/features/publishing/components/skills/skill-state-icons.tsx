@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react"
-import { Plus, Trash2 } from "lucide-react"
+import { Plus } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
-import { Input } from "@aov/ui/components/input"
 import { SkillStateToggle } from "@aov/ui/components/skill-kit"
 import { AssetPicker } from "../assets/asset-picker"
-import { HeroAsset } from "../editing/hero-asset"
+import { SkillStateRow } from "./skill-state-row"
 import type { Skill, SkillStateIcon } from "@/lib/hero-types"
 
 export const MAX_STATE_ICONS = 10
@@ -14,7 +13,7 @@ export const stateIconsOf = (skill: Skill): SkillStateIcon[] => skill.stateIcons
 /** The skill as it looks in one of its states: the same skill with that state's icon. */
 export function skillInState(skill: Skill, state: number | null): Skill {
   const icon = state === null ? undefined : stateIconsOf(skill)[state]
-  return icon ? { ...skill, iconAssetId: icon.assetId } : skill
+  return icon?.assetId ? { ...skill, iconAssetId: icon.assetId } : skill
 }
 
 /** The state names already used by a hero, most used first, so a new state can reuse the same words. */
@@ -44,18 +43,25 @@ export function stateLabelHints(skill: Skill, known: readonly string[]) {
   return [...new Set([...known, ...marked.filter(gameTerm)])].filter((label) => label && !names.has(label))
 }
 
+/** The state in which the skill keeps its own picture, by its place among the states; -1 where none is named. */
+export const ownStateOf = (icons: readonly SkillStateIcon[]) => icons.findIndex((icon) => !icon.assetId)
+
 /**
- * Pictures of one skill in other states, such as a form that only swaps its icon. The skill keeps its single name,
- * description and numbers; each state adds an icon and a name.
+ * The states of one skill, such as a form that only swaps its icon. The skill keeps its single name, description and
+ * numbers; each state adds an icon, a name and, in the language being edited, why the skill turns into it and what it does
+ * then. One state may have no icon: it names what the skill is the rest of the time.
  */
 export function SkillStateIconsEditor({
   skill,
+  locale,
   suggestions,
   focusIndex,
   onChange,
   onBusyChange,
 }: {
   skill: Skill
+  /** The language the texts of the states are written in. */
+  locale: string
   /** State names used elsewhere on this hero. */
   suggestions: readonly string[]
   /** A state just added from elsewhere, whose name field takes the focus. */
@@ -79,21 +85,37 @@ export function SkillStateIconsEditor({
   }, [focusIndex])
   const used = new Set([skill.iconAssetId, ...icons.map((icon) => icon.assetId)])
   const full = icons.length >= MAX_STATE_ICONS
+  const change = (index: number, next: Partial<SkillStateIcon>) =>
+    onChange(icons.map((row, n) => (n === index ? { ...row, ...next } : row)))
 
   return (
-    <section className="space-y-3" aria-label="Ảnh theo trạng thái">
+    <section className="space-y-3" aria-label="Trạng thái của chiêu">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="type-label">Ảnh theo trạng thái</h3>
+        <h3 className="type-label">Trạng thái của chiêu</h3>
         {!adding && (
-          <Button type="button" size="sm" variant="ghost" disabled={full} onClick={() => setAdding(true)}>
-            <Plus className="size-4" />
-            Thêm trạng thái
-          </Button>
+          <div className="flex flex-wrap gap-1">
+            {icons.length > 0 && ownStateOf(icons) < 0 && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={full}
+                onClick={() => onChange([{ assetId: null, label: "" }, ...icons])}
+              >
+                <Plus className="size-4" />
+                Đặt tên trạng thái thường
+              </Button>
+            )}
+            <Button type="button" size="sm" variant="ghost" disabled={full} onClick={() => setAdding(true)}>
+              <Plus className="size-4" />
+              Thêm trạng thái
+            </Button>
+          </div>
         )}
       </div>
       <p className="type-meta">
-        Dùng khi chiêu chỉ đổi biểu tượng ở một trạng thái, còn tên, mô tả và thông số giữ nguyên. Ảnh chính là trạng
-        thái thường.
+        Dùng khi chiêu chỉ đổi biểu tượng ở một trạng thái, còn tên, mô tả và thông số giữ nguyên. Wiki hiện lý do đổi
+        và tác dụng ngay dưới chiêu.
       </p>
       <datalist id={listId}>
         {suggestions.map((label) => (
@@ -103,36 +125,18 @@ export function SkillStateIconsEditor({
       {icons.length > 0 && (
         <ul className="grid gap-2">
           {icons.map((icon, index) => (
-            <li key={icon.assetId} className="flex items-center gap-3 rounded-lg border p-2">
-              <HeroAsset id={icon.assetId} className="size-10 shrink-0 rounded-full" frameAspectRatio={1} />
-              <label className="min-w-0 flex-1">
-                <span className="sr-only">Tên trạng thái</span>
-                <Input
-                  ref={(node) => {
-                    fields.current[index] = node
-                  }}
-                  value={icon.label}
-                  maxLength={64}
-                  required
-                  list={listId}
-                  placeholder="Ví dụ: Hải quái"
-                  onChange={(event) =>
-                    onChange(icons.map((row, n) => (n === index ? { ...row, label: event.target.value } : row)))
-                  }
-                />
-              </label>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                className="size-8 shrink-0"
-                aria-label={`Bỏ trạng thái ${icon.label || index + 1}`}
-                title="Bỏ trạng thái này"
-                onClick={() => onChange(icons.filter((_, n) => n !== index))}
-              >
-                <Trash2 className="size-4" />
-              </Button>
-            </li>
+            <SkillStateRow
+              key={icon.assetId ?? "own"}
+              icon={icon}
+              ownAssetId={skill.iconAssetId}
+              locale={locale}
+              listId={listId}
+              nameRef={(node) => {
+                fields.current[index] = node
+              }}
+              onChange={(next) => change(index, next)}
+              onRemove={() => onChange(icons.filter((_, n) => n !== index))}
+            />
           ))}
         </ul>
       )}
@@ -158,7 +162,10 @@ export function SkillStateIconsEditor({
   )
 }
 
-/** Normal first, then each named state; picking one only swaps the skill's icon. */
+/**
+ * The normal state first, by its name where it has one, then each other state; picking one only swaps the skill's icon.
+ * `state` is the place among the skill's states, null for the normal one.
+ */
 export function SkillStateSwitch({
   skill,
   state,
@@ -168,5 +175,14 @@ export function SkillStateSwitch({
   state: number | null
   onState: (state: number | null) => void
 }) {
-  return <SkillStateToggle states={stateIconsOf(skill).map((icon) => icon.label)} value={state} onChange={onState} />
+  const icons = stateIconsOf(skill)
+  const others = icons.flatMap((icon, index) => (icon.assetId ? [index] : []))
+  return (
+    <SkillStateToggle
+      states={others.map((index) => icons[index]!.label)}
+      value={state === null ? null : others.indexOf(state)}
+      onChange={(next) => onState(next === null ? null : others[next]!)}
+      normalLabel={icons[ownStateOf(icons)]?.label || undefined}
+    />
+  )
 }

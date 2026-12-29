@@ -6,7 +6,7 @@ import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedV
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideos;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.LiveNow;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.OfficialChannels;
-import com.wikiaov.community.community.internal.feed.application.FeedViews.Topics;
+import com.wikiaov.community.community.internal.feed.application.WatchPage;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
 import com.wikiaov.community.platform.ApiPaths;
 import com.wikiaov.community.platform.PageSlice;
@@ -26,10 +26,12 @@ class FeedController implements FeedApi {
     /** The same answers for every reader, so browsers keep them briefly. */
     private static final CacheControl KEPT = CacheControl.maxAge(Duration.ofMinutes(1)).cachePublic();
     private final CommunityFeed feed;
+    private final WatchPage watch;
     private final HttpServletRequest request;
 
-    FeedController(CommunityFeed feed, HttpServletRequest request) {
+    FeedController(CommunityFeed feed, WatchPage watch, HttpServletRequest request) {
         this.feed = feed;
+        this.watch = watch;
         this.request = request;
     }
 
@@ -46,7 +48,7 @@ class FeedController implements FeedApi {
     @GetMapping(path = ApiPaths.ROOT + "/feed/videos/{youtubeId}", version = "1")
     public ResponseEntity<FeedVideo> video(@PathVariable String youtubeId) {
         QueryParameters.requireOnly(request, Set.of());
-        return kept(feed.one(youtubeId));
+        return kept(watch.one(youtubeId));
     }
 
     @Override
@@ -54,7 +56,7 @@ class FeedController implements FeedApi {
     public ResponseEntity<FeedVideos> next(@PathVariable String youtubeId,
             @RequestParam(defaultValue = "12") int size) {
         QueryParameters.requireOnly(request, Set.of("size"));
-        return kept(feed.next(youtubeId, size));
+        return kept(watch.next(youtubeId, size));
     }
 
     @Override
@@ -88,13 +90,6 @@ class FeedController implements FeedApi {
     public ResponseEntity<ActivePages> pages() {
         QueryParameters.requireOnly(request, Set.of());
         return kept(feed.pages());
-    }
-
-    @Override
-    @GetMapping(path = ApiPaths.ROOT + "/feed/topics", version = "1")
-    public ResponseEntity<Topics> topics() {
-        QueryParameters.requireOnly(request, Set.of());
-        return kept(feed.topics());
     }
 
     /** What stands in until the first reading after a start is done: a reader asks again in a moment. */

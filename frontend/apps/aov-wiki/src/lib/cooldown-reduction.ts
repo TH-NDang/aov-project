@@ -1,18 +1,18 @@
 /**
  * The cooldown reduction a reader tries on a skill's cooldown, as items and arcana give it. The game caps it at 40
- * percent (ADR-036) and gives it in steps of 5, so the slider stops at every step from none to the cap. One value
- * serves the whole Wiki: it holds from one skill and one hero to the next.
+ * percent (ADR-036); the reader takes it in steps of 10, five in all, so every one is a press away. One value serves the
+ * whole Wiki: it holds from one skill and one hero to the next.
  */
 export const COOLDOWN_REDUCTION_CAP = 40
-export const COOLDOWN_REDUCTION_STEP = 5
+export const COOLDOWN_REDUCTION_STEP = 10
 
-/** Every stop of the slider, from no reduction to the cap. */
+/** Every step a reader can take, from no reduction to the cap. */
 export const COOLDOWN_REDUCTION_STOPS: readonly number[] = Array.from(
   { length: COOLDOWN_REDUCTION_CAP / COOLDOWN_REDUCTION_STEP + 1 },
   (_, index) => index * COOLDOWN_REDUCTION_STEP,
 )
 
-/** A saved reduction, or none where the value is not a stop of the slider. */
+/** A saved reduction, or none where the value is not one of its steps. */
 export const savedReduction = (value: unknown) =>
   typeof value === "number" && COOLDOWN_REDUCTION_STOPS.includes(value) ? value : 0
 

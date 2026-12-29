@@ -260,6 +260,21 @@ class YouTubeClientTest {
     }
 
     @Test
+    void aListIsAskedWhetherItHoldsAVideo() {
+        answers.put("/youtube/v3/playlistItems", json("""
+                {"items":[{"id":"VVVTSA"}]}
+                """));
+        assertThat(client.holds("UUSHgYkGvtBuY4onYm2Eh61zwQ", "SSSSSSSSSSS")).isTrue();
+        assertThat(queries.get("/youtube/v3/playlistItems")).contains("playlistId=UUSHgYkGvtBuY4onYm2Eh61zwQ",
+                "videoId=SSSSSSSSSSS");
+
+        answers.put("/youtube/v3/playlistItems", json("""
+                {"items":[]}
+                """));
+        assertThat(client.holds("UUSHgYkGvtBuY4onYm2Eh61zwQ", "SSSSSSSSSSS")).isFalse();
+    }
+
+    @Test
     void aVideoNamesTheChannelThatPublishedIt() {
         answers.put("/youtube/v3/videos", json("""
                 {"items":[

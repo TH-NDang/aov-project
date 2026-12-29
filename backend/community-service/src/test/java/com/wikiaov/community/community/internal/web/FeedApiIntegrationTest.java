@@ -167,6 +167,9 @@ class FeedApiIntegrationTest {
         var listed = new ArrayList<String>();
         channels.forEach(row -> listed.add(row.path("channel").path("id").asString()));
         assertThat(listed).contains(GARENA_CHANNEL);
+        var latest = channels.get(listed.indexOf(GARENA_CHANNEL)).path("newest");
+        assertThat(latest.path("form").asString()).isEqualTo("VIDEO");
+        assertThat(latest.path("channel").path("id").asString()).isEqualTo(GARENA_CHANNEL);
     }
 
     @Test
@@ -211,26 +214,7 @@ class FeedApiIntegrationTest {
         assertThat(order).contains(team);
         assertThat(items.get(0).path("official").asBoolean()).isTrue();
         assertThat(items.get(0).path("latestAt").asString()).isNotBlank();
-    }
-
-    @Test
-    void aHeroThreeMembersNameIsTalkedAbout() throws Exception {
-        var hero = "hero:" + UUID.randomUUID();
-        var quiet = "hero:" + UUID.randomUUID();
-        for (int voice = 0; voice < 3; voice++) {
-            write("voice-" + UUID.randomUUID(), Map.of("body", "About it", "publish", true, "subjects",
-                    voice == 0 ? List.of(hero, quiet) : List.of(hero)));
-        }
-
-        var topics = api.send(get(ROOT + "/feed/topics"), null, 200).path("items");
-
-        var named = new ArrayList<String>();
-        topics.forEach(topic -> named.add(topic.path("subject").asString()));
-        assertThat(named).contains(hero).doesNotContain(quiet);
-        var topic = topics.get(named.indexOf(hero));
-        assertThat(topic.path("voices").asInt()).isEqualTo(3);
-        assertThat(topic.path("posts").asInt()).isEqualTo(3);
-        assertThat(topic.path("videos").asInt()).isZero();
+        assertThat(items.get(0).path("region").asString()).isEqualTo("VN");
     }
 
     /** The order {@code posts} come in, among whatever else the feed holds. */

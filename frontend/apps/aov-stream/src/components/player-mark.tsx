@@ -7,8 +7,8 @@ import { LANE_NAMES } from "../lib/tournament-model"
 import "./player-mark.css"
 
 /**
- * A player's mark: the first letter of the nickname on a colour of its own, with the lane at its corner. Nobody has a
- * photo here, so this is what tells people apart at a glance; `round` is for those who do not play. The name beside it
+ * A player's mark: the first letter of the nickname on a colour of its own, with the lane at its corner. Players
+ * and staff have no photo here, so this is what tells people apart at a glance; `round` is for those who do not play. The name beside it
  * says who it is.
  */
 export function PlayerMark({

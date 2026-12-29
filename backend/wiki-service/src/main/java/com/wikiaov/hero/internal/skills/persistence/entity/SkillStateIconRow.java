@@ -30,6 +30,7 @@ public class SkillStateIconRow extends AssignedIdentifierEntity<SkillStateIconRo
     @Id
     private int iconOrder;
 
+    /** Null for the state in which the skill keeps its own icon. */
     private UUID assetId;
 
     private String label;

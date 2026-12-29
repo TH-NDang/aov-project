@@ -63,9 +63,20 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.ol-facts {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
 .ol-rest {
   display: grid;
   gap: 16px;
+}
+.ol-ghost {
+  height: 60px;
+}
+.ol-rest > .ol-ghost {
+  height: 88px;
 }
 .ol-rest .vl {
   grid-template-columns: 156px minmax(0, 1fr);

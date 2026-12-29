@@ -1,5 +1,5 @@
-import { Fragment } from "react"
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
+import { Fragment, type ReactNode } from "react"
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { MoreRows } from "../../../components/more-rows"
@@ -10,15 +10,25 @@ import { useFollowedIds } from "../../../lib/community-queries"
 import { activePagesQuery, feedVideosQuery } from "../../../lib/feed-queries"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { useNow } from "../../../lib/use-now"
-import { feedEntries, isNew, withRows, type FeedPart as Part, type FeedRow as FeedRowName } from "../model/feed-order"
+import {
+  BESIDE,
+  feedEntries,
+  isNew,
+  withRows,
+  type FeedPart as Part,
+  type FeedRow as FeedRowName,
+} from "../model/feed-order"
 import { PostCard } from "./community-post"
 import { FeedCreators, FeedShorts } from "./feed-rows"
-import { FeedTopics } from "./feed-topics"
+import { OtherRegions } from "./other-regions"
 import { usePostDetail } from "./post-detail"
 import { VideoEntry } from "./video-entry"
 import "./feed-list.css"
 
-/** The posts of the feed as the reader sees them, or those about one subject. */
+/**
+ * The posts of the feed as the reader sees them, or those about one subject. While a reader is being signed in they are
+ * everyone's, and stay until the reader's own order has come.
+ */
 function useFeedPosts(about: string | undefined) {
   const session = useCommunitySession()
   const signedIn = session.status === "authenticated"
@@ -32,6 +42,7 @@ function useFeedPosts(about: string | undefined) {
         size: "10",
       }),
     getNextPageParam: nextPageOf,
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -56,7 +67,7 @@ export function FeedList({ about, shown }: { about?: string; shown?: ReadonlySet
   if (posts.isLoadingError)
     return (
       <div className="hub-state" role="alert">
-        <h3>{text("Chưa tải được bảng tin", "The feed could not be loaded")}</h3>
+        <h3>{text("Chưa tải được bài viết", "The posts could not be loaded")}</h3>
         <p>{posts.error.message}</p>
         <button className="cp-button" onClick={() => void posts.refetch()}>
           {text("Thử lại", "Retry")}
@@ -114,12 +125,18 @@ export function FeedList({ about, shown }: { about?: string; shown?: ReadonlySet
 /** The feed about one subject has its Shorts in the list on every screen; the column beside it is not about it. */
 const SUBJECT_ROWS = [[1, "shorts"]] as const
 
-/** A row of the list; those of the whole feed are drawn only where there is no column beside it (feed-rows.css). */
+const ROWS: Record<FeedRowName, () => ReactNode> = {
+  creators: () => <FeedCreators />,
+  shorts: () => <FeedShorts />,
+  regions: () => <OtherRegions />,
+}
+
+/** A row of the list; one that has a place beside the list is drawn only where there is no column for it (feed-rows.css). */
 function FeedRow({ row, about }: { row: FeedRowName; about?: string }) {
   if (about) return <FeedShorts about={about} />
   return (
-    <div className="fr-row">
-      {row === "topics" ? <FeedTopics row /> : row === "shorts" ? <FeedShorts /> : <FeedCreators />}
+    <div className="fr-row" data-beside={BESIDE.has(row) || undefined}>
+      {ROWS[row]()}
     </div>
   )
 }
@@ -130,7 +147,7 @@ const keyOf = (part: Part) =>
 function FeedLoading() {
   const { text } = useStreamLocale()
   return (
-    <div className="ps-list" role="status" aria-label={text("Đang tải bảng tin", "Loading the feed")}>
+    <div className="ps-list" role="status" aria-label={text("Đang tải bài viết", "Loading the posts")}>
       {Array.from({ length: 3 }, (_, at) => (
         <div key={at} className="hub-skeleton fl-ghost" />
       ))}
