@@ -586,6 +586,8 @@ export type GameContent = {
   otherVideos?: VideoLink[]
   /** The points on which a page the game was taken from is wrong. */
   sourceCorrections?: SourceCorrection[]
+  /** The teams picked without seeing each other's heroes and banned none, so both may field the same hero. */
+  blindPick?: boolean
 }
 export type DocumentView<T> = {
   id: string

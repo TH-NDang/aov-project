@@ -88,7 +88,7 @@ function HeroBoards({ view, statistics }: { view: CompetitionView; statistics: C
       heroes: all.filter((hero) => hero.picks > 0).sort((x, y) => y.picks - x.picks || y.wins - x.wins),
       figure: (hero: SeenHero) => ({
         shown: shareOrGames(hero.picks, games, text, languageTag),
-        says: text(`Được chọn ở ${hero.picks} trên ${games} ván`, `Picked in ${hero.picks} of ${games} games`),
+        says: text(`Được chọn ${hero.picks} lượt trong ${games} ván`, `Picked ${hero.picks} times in ${games} games`),
       }),
     },
     decided

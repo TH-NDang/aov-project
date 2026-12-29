@@ -173,7 +173,7 @@ function itemsStep(participants: Participant[], duration: number | null | undefi
  * before 2021 records neither spells, emblems, arcana, items nor moments, and one played before 2026 no arcana: given
  * its `year`, those steps are skipped.
  * Where the video of its match is `excused` (see `videoExcused`), a game without a video of its own skips what only a
- * video shows and is not there; what blocks a publication still does.
+ * video shows and is not there; what blocks a publication still does. A blind pick has no bans and no turns to record.
  */
 export function recordingProgress(
   entry: DocumentView<GameContent>,
@@ -189,8 +189,10 @@ export function recordingProgress(
   const live = content.sourceTimestampSeconds != null
   const video = !!youtubeVideoId(content.sourceUrl)
 
-  const bans = content.sides.reduce((sum, side) => sum + Math.min(banLimit, side.bans.filter(present).length), 0)
-  const banTotal = banLimit * content.sides.length
+  const blind = !!content.blindPick
+  const limit = blind ? 0 : banLimit
+  const bans = content.sides.reduce((sum, side) => sum + Math.min(limit, side.bans.filter(present).length), 0)
+  const banTotal = limit * content.sides.length
   const heroes = participants.filter((participant) => present(participant.hero)).length
   const players = participants.filter((participant) => participant.playerId).length
   const spells = participants.filter((participant) => present(participant.spell)).length
@@ -232,7 +234,7 @@ export function recordingProgress(
     {
       id: "bans",
       label: "Cấm",
-      detail: banTotal ? `${bans}/${banTotal}` : "Trận không ghi lượt cấm",
+      detail: blind ? "Ván chọn kín, không cấm" : banTotal ? `${bans}/${banTotal}` : "Trận không ghi lượt cấm",
       count: { value: bans, total: banTotal },
       status: status(bans, banTotal),
       required: true,
@@ -315,7 +317,7 @@ export function recordingProgress(
       target: "data",
     },
   ]
-  const skipped = new Set(year == null ? [] : eraOf(year).skippedSteps)
+  const skipped = new Set([...(year == null ? [] : eraOf(year).skippedSteps), ...(blind ? ["draft"] : [])])
   const unseen = excused && !video
   const steps = listed.map((step) =>
     skipped.has(step.id)

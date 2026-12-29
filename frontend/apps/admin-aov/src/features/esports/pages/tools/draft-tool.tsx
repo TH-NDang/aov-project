@@ -51,13 +51,14 @@ export function DraftTool({
   const [asked, setAsked] = useState(false)
   const zone = usePictureDrop()
   const next = draft.turns.length
-  const typing = collecting && (asked || askTurns || next > 0)
+  const blind = !!content.blindPick
+  const typing = collecting && !blind && (asked || askTurns || next > 0)
   // Line-ups without an order have no turns to draw; once their turns are typed, the board shows what is typed.
   const ordered = typing || !lacksTurns(content)
-  const slots = ordered ? turnSlots(draft, icon) : recordedSlots(content, icon)
+  const slots = ordered && !blind ? turnSlots(draft, icon) : recordedSlots(content, icon)
   const chosen = selected !== null && selected < next ? selected : null
   const open = chosen !== null || next < slots.length
-  const picking = editable && (collecting ? typing : open)
+  const picking = editable && !blind && (collecting ? typing : open)
 
   const board = (
     <>
@@ -71,7 +72,9 @@ export function DraftTool({
           editable
             ? ordered
               ? (index) => setSelected(index === chosen || index >= next ? null : index)
-              : () => setAsked(true)
+              : blind
+                ? undefined
+                : () => setAsked(true)
             : undefined
         }
         onSwapSides={editable ? () => void recorder.swap() : undefined}
@@ -94,7 +97,8 @@ export function DraftTool({
             : undefined
         }
       />
-      {collecting && !typing && (
+      {blind && <p className="esp-draft-line-note">Ván chọn kín: không có lượt cấm, hai đội được trùng tướng.</p>}
+      {collecting && !typing && !blind && (
         <p className="esp-draft-line-note">
           Ván này chưa có thứ tự cấm chọn.{" "}
           <button type="button" className="esp-draft-drop" onClick={() => setAsked(true)}>

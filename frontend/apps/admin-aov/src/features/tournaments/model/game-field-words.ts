@@ -32,6 +32,7 @@ const OF_GAME: Record<string, string> = {
   "timeline.maximum": "Dòng thời gian có quá nhiều mục",
   "timeline.fights.maximum": "Ván có quá nhiều giao tranh",
   "sourceCorrections.maximum": "Ván ghi nhiều nhất 20 điểm nguồn sai",
+  "blindPick.drafted": "Ván chọn kín không có lượt cấm và thứ tự chọn",
 }
 
 /** The end-of-game numbers of a team or a player (ADR-061), as the screens name them. */

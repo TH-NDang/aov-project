@@ -415,3 +415,31 @@ test("a point on which the source is wrong is added from the form, and the cross
   await click(group("Nguồn ghi sai").querySelector<HTMLButtonElement>('button[aria-label^="Bỏ điểm sai"]')!)
   assert.deepEqual(kept.content().sourceCorrections, [])
 })
+
+test("a game without bans is marked as a blind pick, and the mark is taken off again", async () => {
+  const bare = recordedGame({ draft: undefined })
+  const kept = await tool({ content: { ...bare, sides: bare.sides.map((side) => ({ ...side, bans: [] })) } })
+  await click(within("Cách chọn tướng", "Đổi sang chọn kín"))
+  assert.equal(kept.content().blindPick, true)
+  await click(within("Cách chọn tướng", "Đổi sang có cấm chọn"))
+  assert.equal(kept.content().blindPick, false)
+})
+
+test("a blind pick whose teams field the same hero keeps its mark", async () => {
+  const bare = recordedGame({ draft: undefined, blindPick: true })
+  const hero = bare.sides[0]!.participants[0]!.hero
+  const sides = bare.sides.map((side) => ({
+    ...side,
+    bans: [],
+    participants: side.participants.map((seat, index) => (index ? seat : { ...seat, hero })),
+  }))
+  const kept = await tool({ content: { ...bare, sides } })
+  await click(within("Cách chọn tướng", "Đổi sang có cấm chọn"))
+  assert.equal(kept.content().blindPick, true)
+  assert.match(kept.said.at(-1) ?? "", /Hai đội đều dùng/)
+})
+
+test("a game with bans is not offered as a blind pick", async () => {
+  await tool()
+  assert.equal(group("Cách chọn tướng"), null)
+})

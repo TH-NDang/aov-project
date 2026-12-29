@@ -41,6 +41,7 @@ test("a point on which a source is wrong is counted, with the part it lacks", ()
   assert.equal(words("sourceCorrections[1].hero"), "Điểm nguồn ghi sai 2: chưa có tướng")
   assert.equal(words("sourceCorrections[0].sourceUrl"), "Điểm nguồn ghi sai 1: chưa có link trang ghi sai")
   assert.equal(words("sourceCorrections.maximum"), "Ván ghi nhiều nhất 20 điểm nguồn sai")
+  assert.equal(words("blindPick.drafted"), "Ván chọn kín không có lượt cấm và thứ tự chọn")
 })
 
 test("a side or a lane nobody named is counted instead", () => {

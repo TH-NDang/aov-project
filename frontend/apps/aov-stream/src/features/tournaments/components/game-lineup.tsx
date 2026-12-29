@@ -184,6 +184,9 @@ export function GameLineup({ game }: { game: PublishedGame }) {
         <h2 id="game-lineup">
           {text("Đội hình", "Lineups")}
           {turns.known && <small>{text("số là lượt cấm chọn", "numbers are draft turns")}</small>}
+          {game.content.blindPick && (
+            <small>{text("chọn kín, hai đội được trùng tướng", "blind pick, both teams may field a hero")}</small>
+          )}
         </h2>
       </div>
       {times.length > 1 && <GameClock times={times} value={at} onChange={setAt} />}

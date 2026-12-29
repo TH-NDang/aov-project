@@ -23,6 +23,7 @@ import { GameTimesRows } from "./game-times-rows"
 import { useVideoOrigins } from "../../data/use-video-origins"
 import { GameVideoRow, type KeptVideo, type VideoScope } from "./game-video-row"
 import { PauseRows } from "./pause-rows"
+import { PickModeRow } from "./pick-mode-row"
 import { PublicCopy } from "./public-copy"
 import { SourceCorrectionRows } from "./source-correction-rows"
 import { ResultMark } from "../../components/result-mark"
@@ -70,6 +71,7 @@ export function GameTool({
         <div {...part("result")}>
           <WinnerRow desk={desk} />
           <MvpRow desk={desk} open={opened === "mvp"} onOpen={toggle("mvp")} />
+          <PickModeRow desk={desk} />
         </div>
         <div {...part("times")}>
           <GameTimesRows desk={desk} chapters={chapters} />
