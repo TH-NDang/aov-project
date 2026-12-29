@@ -322,6 +322,8 @@ export type SeriesContent = {
  */
 export type VideoLink = { url: string; label?: string | null }
 /** `TEAMS_SWAPPED`: the heroes of the two teams stand under each other's name. `OTHER` is told by the note. */
+/** Both teams picked at once without seeing each other's heroes, or both had to field the same five. Nobody banned. */
+export type PickMode = "BLIND" | "SAME_HEROES"
 export type SourceFault = "TEAMS_SWAPPED" | "PICK" | "BAN" | "OTHER"
 /**
  * A point on which a page the game was taken from, such as its Liquipedia page, is wrong; the game itself holds what is
@@ -586,8 +588,8 @@ export type GameContent = {
   otherVideos?: VideoLink[]
   /** The points on which a page the game was taken from is wrong. */
   sourceCorrections?: SourceCorrection[]
-  /** The teams picked without seeing each other's heroes and banned none, so both may field the same hero. */
-  blindPick?: boolean
+  /** How the teams got their heroes when they did not draft them; absent for a game that was drafted. */
+  pickMode?: PickMode | null
 }
 export type DocumentView<T> = {
   id: string

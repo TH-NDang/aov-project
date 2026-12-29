@@ -1,49 +1,47 @@
-import type { GameContent } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
-import { readDraft } from "../../model/draft"
-import { heroKeys } from "../../model/series-rules"
+import {
+  drafted,
+  PICK_MODES,
+  PICK_MODE_WORDS,
+  pickModeOf,
+  sharedHero,
+  type PickModeChoice,
+} from "../../model/pick-mode"
 import type { GameDesk } from "../game-desk"
 
-/** Whether the game holds a ban or a turn, which a blind pick never has. */
-const drafted = (content: GameContent) =>
-  readDraft(content).turns.length > 0 || content.sides.some((side) => side.bans.some((ban) => heroKeys(ban).length > 0))
-
-/** A hero both teams field, which only a blind pick allows. */
-function sharedHero({ sides }: GameContent) {
-  const [one, other] = sides
-  const taken = new Set(one?.participants.flatMap(({ hero }) => heroKeys(hero)))
-  return other?.participants.find(({ hero }) => heroKeys(hero).some((key) => taken.has(key)))?.hero ?? null
-}
-
-/** How the teams picked: with bans and in turns, or blind. A game that holds a ban or a turn cannot be a blind pick. */
+/**
+ * How the teams got their heroes: by a draft, by a blind pick, or both with the same five. A game that holds a ban or a
+ * turn was drafted, so the row is not there for it.
+ */
 export function PickModeRow({ desk }: { desk: GameDesk }) {
   const { entry, view, editable } = desk
   const { content } = entry
-  const blind = !!content.blindPick
-  if (!blind && drafted(content)) return null
+  const mode = pickModeOf(content)
+  if (mode === "DRAFT" && drafted(content)) return null
 
-  const change = () => {
-    const shared = blind ? sharedHero(content) : null
+  const change = (next: PickModeChoice) => {
+    const shared = next === "DRAFT" ? sharedHero(content) : null
     if (shared) {
-      desk.say(`Hai đội đều dùng ${shared.name ?? "một tướng"} ở ván này, chỉ ván chọn kín mới được như vậy.`)
+      desk.say(`Hai đội đều dùng ${shared.name ?? "một tướng"} ở ván này, ván có cấm chọn không được như vậy.`)
       return
     }
     void desk.record({
-      text: blind ? `Ván ${view.number} có cấm chọn` : `Ván ${view.number} là ván chọn kín`,
-      apply: (current) => ({ ...current, blindPick: !blind }),
-      revert: (current) => ({ ...current, blindPick: blind }),
+      text: `Ván ${view.number}: ${PICK_MODE_WORDS[next].toLowerCase()}`,
+      apply: (current) => ({ ...current, pickMode: next === "DRAFT" ? null : next }),
+      revert: (current) => ({ ...current, pickMode: content.pickMode ?? null }),
     })
   }
   return (
     <div className="esp-gt-row" role="group" aria-label="Cách chọn tướng">
       <span>Cách chọn tướng</span>
-      <span className="esp-gt-value">{blind ? "Chọn kín, không có lượt cấm" : "Có cấm chọn"}</span>
+      <span className="esp-gt-value">{PICK_MODE_WORDS[mode]}</span>
       <span className="esp-gt-acts">
-        {editable && (
-          <Button type="button" size="xs" variant="secondary" onClick={change}>
-            {blind ? "Đổi sang có cấm chọn" : "Đổi sang chọn kín"}
-          </Button>
-        )}
+        {editable &&
+          PICK_MODES.filter((choice) => choice !== mode).map((choice) => (
+            <Button key={choice} type="button" size="xs" variant="secondary" onClick={() => change(choice)}>
+              {PICK_MODE_WORDS[choice]}
+            </Button>
+          ))}
       </span>
     </div>
   )

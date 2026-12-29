@@ -157,12 +157,16 @@ test("from 2019 every side is asked for four bans", () => {
   assert.equal(bansPerSide(null, [withBans(3)]), 4)
 })
 
-test("a blind pick is asked for no bans and no turns", () => {
-  const blind = completeGame(1, "a")
+test("a game that was not drafted is asked for no bans and no turns", () => {
+  const undrafted = completeGame(1, "a")
   const { steps } = recordingProgress(
     {
-      ...blind,
-      content: { ...blind.content, blindPick: true, sides: blind.content.sides.map((side) => ({ ...side, bans: [] })) },
+      ...undrafted,
+      content: {
+        ...undrafted.content,
+        pickMode: "BLIND",
+        sides: undrafted.content.sides.map((side) => ({ ...side, bans: [] })),
+      },
     },
     2023,
   )

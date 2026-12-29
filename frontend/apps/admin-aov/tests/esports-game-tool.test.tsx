@@ -419,14 +419,16 @@ test("a point on which the source is wrong is added from the form, and the cross
 test("a game without bans is marked as a blind pick, and the mark is taken off again", async () => {
   const bare = recordedGame({ draft: undefined })
   const kept = await tool({ content: { ...bare, sides: bare.sides.map((side) => ({ ...side, bans: [] })) } })
-  await click(within("Cách chọn tướng", "Đổi sang chọn kín"))
-  assert.equal(kept.content().blindPick, true)
-  await click(within("Cách chọn tướng", "Đổi sang có cấm chọn"))
-  assert.equal(kept.content().blindPick, false)
+  await click(within("Cách chọn tướng", "Chọn kín"))
+  assert.equal(kept.content().pickMode, "BLIND")
+  await click(within("Cách chọn tướng", "Chung đội hình"))
+  assert.equal(kept.content().pickMode, "SAME_HEROES")
+  await click(within("Cách chọn tướng", "Có cấm chọn"))
+  assert.equal(kept.content().pickMode, null)
 })
 
-test("a blind pick whose teams field the same hero keeps its mark", async () => {
-  const bare = recordedGame({ draft: undefined, blindPick: true })
+test("a game whose teams field the same hero is not turned into a drafted one", async () => {
+  const bare = recordedGame({ draft: undefined, pickMode: "SAME_HEROES" })
   const hero = bare.sides[0]!.participants[0]!.hero
   const sides = bare.sides.map((side) => ({
     ...side,
@@ -434,12 +436,12 @@ test("a blind pick whose teams field the same hero keeps its mark", async () => 
     participants: side.participants.map((seat, index) => (index ? seat : { ...seat, hero })),
   }))
   const kept = await tool({ content: { ...bare, sides } })
-  await click(within("Cách chọn tướng", "Đổi sang có cấm chọn"))
-  assert.equal(kept.content().blindPick, true)
+  await click(within("Cách chọn tướng", "Có cấm chọn"))
+  assert.equal(kept.content().pickMode, "SAME_HEROES")
   assert.match(kept.said.at(-1) ?? "", /Hai đội đều dùng/)
 })
 
-test("a game with bans is not offered as a blind pick", async () => {
+test("a game with bans is offered no other way of picking", async () => {
   await tool()
   assert.equal(group("Cách chọn tướng"), null)
 })
