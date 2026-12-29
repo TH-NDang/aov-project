@@ -1,5 +1,5 @@
--- A game of a blind pick has no bans: both teams pick without seeing each other's heroes. Its two ban counts read as
--- full, so the tournament list never asks such a game for bans nobody made. The column is computed again for every game.
+-- A game with a pick mode was not drafted: its teams banned no hero. Its two ban counts read as full, so the tournament
+-- list never asks such a game for bans nobody made. The column is computed again for every game.
 CREATE OR REPLACE FUNCTION tournament.game_recorded_seats(content jsonb) RETURNS smallint[]
 LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $function$
     WITH side AS (
@@ -22,9 +22,9 @@ LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $function$
          CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(side -> 'participants') = 'array'
                                                      THEN side -> 'participants' ELSE '[]'::jsonb END) AS entry(seat)),
     ban AS (
-        SELECT CASE WHEN content ->> 'blindPick' = 'true' THEN 4
+        SELECT CASE WHEN content ->> 'pickMode' IS NOT NULL THEN 4
                     ELSE least(count(*) FILTER (WHERE side.ordinality = 1), 4) END AS first,
-               CASE WHEN content ->> 'blindPick' = 'true' THEN 4
+               CASE WHEN content ->> 'pickMode' IS NOT NULL THEN 4
                     ELSE least(count(*) FILTER (WHERE side.ordinality = 2), 4) END AS second
           FROM side
          CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(side -> 'bans') = 'array'

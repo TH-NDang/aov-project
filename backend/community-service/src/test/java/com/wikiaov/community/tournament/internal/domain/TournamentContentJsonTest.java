@@ -147,12 +147,12 @@ class TournamentContentJsonTest {
     }
 
     @Test
-    void aGameIsWrittenWithTheBlindPickMarkOnlyWhereItIsOne() {
-        var blind = json.readValue("{\"blindPick\":true}", TournamentContent.Game.class);
-        var drafted = json.readValue("{\"blindPick\":false}", TournamentContent.Game.class);
+    void aGameIsWrittenWithItsPickModeOnlyWhereItHasOne() {
+        var blind = json.readValue("{\"pickMode\":\"BLIND\"}", TournamentContent.Game.class);
+        var drafted = json.readValue("{\"pickMode\":null}", TournamentContent.Game.class);
 
-        assertThat(json.writeValueAsString(blind)).contains("\"blindPick\":true");
-        assertThat(json.writeValueAsString(drafted)).doesNotContain("blindPick");
+        assertThat(json.writeValueAsString(blind)).contains("\"pickMode\":\"BLIND\"");
+        assertThat(json.writeValueAsString(drafted)).doesNotContain("pickMode");
     }
 
     @Test

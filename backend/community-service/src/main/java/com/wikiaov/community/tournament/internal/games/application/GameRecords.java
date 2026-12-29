@@ -169,7 +169,7 @@ public class GameRecords {
                 resolved.seasonId(), resolved.patchVariantId(), content.startedAt(), content.durationSeconds(),
                 content.winner(), content.sourceUrl(), content.sourceTimestampSeconds(), content.note(),
                 content.sides(), content.includeUnscoped(), content.timeline(), content.draft(), content.mvpPlayerId(),
-                content.otherVideos(), content.sourceCorrections(), content.blindPick());
+                content.otherVideos(), content.sourceCorrections(), content.pickMode());
         var snapshot = new PublishedGame(id, Instant.now(), frozen, Map.copyOf(teamCopies), Map.copyOf(playerCopies),
                 usedCatalog(content, catalog), match.getContent(), tournament.getContent(), resolved, !open.isEmpty(),
                 shownNames(match.getContent().tournamentId(), content));

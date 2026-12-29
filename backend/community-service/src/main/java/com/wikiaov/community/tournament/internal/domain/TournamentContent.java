@@ -1043,6 +1043,14 @@ public final class TournamentContent {
         }
     }
 
+    /** How the teams of a game got their heroes when they did not draft them: no hero is banned, and both may field one. */
+    public enum PickMode {
+        /** Both teams picked at once, without seeing each other's heroes. */
+        BLIND,
+        /** Both teams had to field the same five heroes. */
+        SAME_HEROES
+    }
+
     /** What a source writes wrong of a game. */
     public enum SourceFault {
         /** The heroes of the two teams stand under each other's name. */
@@ -1113,12 +1121,11 @@ public final class TournamentContent {
             @Nullable UUID mvpPlayerId,
             List<VideoLink> otherVideos,
             List<SourceCorrection> sourceCorrections,
-            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean blindPick
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable PickMode pickMode
     ) {
         /**
          * Clients may omit {@code includeUnscoped}; it then keeps the catalog to the game's season and patch.
-         * {@code blindPick} marks a game whose teams picked without seeing each other's heroes and banned none, so both
-         * may field the same hero. Null unless it is so.
+         * {@code pickMode} is null for a game that was drafted.
          */
         public Game {
             includeUnscoped = Boolean.TRUE.equals(includeUnscoped);
@@ -1127,7 +1134,6 @@ public final class TournamentContent {
             draft = draft == null ? GameDraft.EMPTY : draft;
             otherVideos = otherVideos == null ? List.of() : List.copyOf(otherVideos);
             sourceCorrections = sourceCorrections == null ? List.of() : List.copyOf(sourceCorrections);
-            blindPick = Boolean.TRUE.equals(blindPick) ? Boolean.TRUE : null;
         }
 
         public Game(UUID seriesId, Integer number, String region, String locale, UUID seasonId, UUID patchVariantId,

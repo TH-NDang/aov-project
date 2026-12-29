@@ -23,6 +23,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Loadou
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ObjectiveKind;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ObservationStatus;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Participant;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.PickMode;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.PlayerStats;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Reference;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Seat;
@@ -383,22 +384,22 @@ class GameRulesTest {
     }
 
     @Test
-    void aBlindPickLetsBothTeamsFieldTheSameHero() {
-        assertThat(GameRules.violations(blindPick(withHero(withoutBans(game()), 1, 0, selection(1))), true, CATALOG))
+    void aGameWithAPickModeLetsBothTeamsFieldTheSameHero() {
+        assertThat(GameRules.violations(undrafted(withHero(withoutBans(game()), 1, 0, selection(1))), true, CATALOG))
                 .isEmpty();
     }
 
     @Test
-    void aTeamFieldsAHeroOnceInABlindPickToo() {
-        assertThat(GameRules.violations(blindPick(withHero(withoutBans(game()), 1, 1, selection(6))), true, CATALOG))
+    void aTeamFieldsAHeroOnceUnderAPickModeToo() {
+        assertThat(GameRules.violations(undrafted(withHero(withoutBans(game()), 1, 1, selection(6))), true, CATALOG))
                 .containsExactly("sides[1].participants[1].hero.duplicate");
     }
 
     @Test
-    void aBlindPickHasNoBansAndNoTurns() {
-        assertThat(GameRules.violations(blindPick(game()), false, null)).containsExactly("blindPick.drafted");
-        assertThat(GameRules.violations(blindPick(withoutBans(drafted())), false, null))
-                .containsExactly("blindPick.drafted");
+    void aGameWithAPickModeHasNoBansAndNoTurns() {
+        assertThat(GameRules.violations(undrafted(game()), false, null)).containsExactly("pickMode.drafted");
+        assertThat(GameRules.violations(undrafted(withoutBans(drafted())), false, null))
+                .containsExactly("pickMode.drafted");
     }
 
     @Test
@@ -874,11 +875,11 @@ class GameRulesTest {
         return bare;
     }
 
-    private static Game blindPick(Game game) {
+    private static Game undrafted(Game game) {
         return new Game(game.seriesId(), game.number(), game.region(), game.locale(), game.seasonId(),
                 game.patchVariantId(), game.startedAt(), game.durationSeconds(), game.winner(), game.sourceUrl(),
                 game.sourceTimestampSeconds(), game.note(), game.sides(), game.includeUnscoped(), game.timeline(),
-                game.draft(), game.mvpPlayerId(), game.otherVideos(), game.sourceCorrections(), true);
+                game.draft(), game.mvpPlayerId(), game.otherVideos(), game.sourceCorrections(), PickMode.BLIND);
     }
 
     private static Selection selection(int value) {

@@ -47,6 +47,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Loadou
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ObjectiveKind;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ObservationStatus;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Participant;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.PickMode;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Player;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.PublishedGame;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Reference;
@@ -1446,13 +1447,13 @@ class TournamentApiIntegrationTest {
     }
 
     @Test
-    void recordingAsksABlindPickForNoBans() throws Exception {
+    void recordingAsksAGameWithAPickModeForNoBans() throws Exception {
         var fixture = fixture();
         var base = fixture.game();
         var sides = base.sides().stream()
                 .map(side -> new GameSide(side.side(), side.teamId(), List.of(), side.participants())).toList();
         create("games", new Game(base.seriesId(), base.number(), base.region(), base.locale(), null, null, null, null,
-                null, null, null, base.note(), sides, false, null, null, null, null, null, true));
+                null, null, null, base.note(), sides, false, null, null, null, null, null, PickMode.SAME_HEROES));
         var row = "$[?(@.tournamentId == '%s')]".formatted(fixture.tournamentId());
 
         mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())

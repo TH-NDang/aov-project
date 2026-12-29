@@ -94,8 +94,8 @@ public final class GameRules {
 
     /**
      * What is wrong with a game. A publication also needs the match, the two teams and the ten heroes with their lanes;
-     * a player, a spell or a ban that nobody saw stays unknown and holds nothing back. A blind pick lets both teams
-     * field the same hero, though a team still fields each hero once; it has no bans and no turns to record.
+     * a player, a spell or a ban that nobody saw stays unknown and holds nothing back. A game with a pick mode
+     * lets both teams field the same hero, though a team still fields each hero once; it has no bans and no turns.
      */
     public static List<String> violations(Game game, boolean publication, Catalog catalog) {
         var errors = new ArrayList<String>();
@@ -113,8 +113,8 @@ public final class GameRules {
                 errors.add("sides.hero.alreadyBanned");
             }
         }
-        if (game.blindPick() != null && (!seen.bans().isEmpty() || !game.draft().turns().isEmpty())) {
-            errors.add("blindPick.drafted");
+        if (game.pickMode() != null && (!seen.bans().isEmpty() || !game.draft().turns().isEmpty())) {
+            errors.add("pickMode.drafted");
         }
         timeline(game.timeline(), game.durationSeconds(), errors);
         draft(game, publication, errors);
@@ -249,14 +249,14 @@ public final class GameRules {
             if (participant.lane() != null && !lanes.add(participant.lane())) {
                 errors.add(field + ".lane.duplicate");
             }
-            participant(participant, field, game.durationSeconds(), publication, catalog, game.blindPick() != null,
+            participant(participant, field, game.durationSeconds(), publication, catalog, game.pickMode() != null,
                     fielded, seen, errors);
         }
         sideStats(side.stats(), path + ".stats", errors);
     }
 
     private static void participant(Participant participant, String field, Integer duration, boolean publication,
-            Catalog catalog, boolean blindPick, Set<String> fielded, Seen seen, List<String> errors) {
+            Catalog catalog, boolean undrafted, Set<String> fielded, Seen seen, List<String> errors) {
         if (publication) {
             require(participant.lane() != null, field + ".lane", errors);
         }
@@ -267,7 +267,7 @@ public final class GameRules {
         if (present(participant.hero())) {
             boolean repeated = !fielded.add(identity(participant.hero()));
             boolean shared = !seen.heroes().add(identity(participant.hero()));
-            if (repeated || shared && !blindPick) {
+            if (repeated || shared && !undrafted) {
                 errors.add(field + ".hero.duplicate");
             }
         }
