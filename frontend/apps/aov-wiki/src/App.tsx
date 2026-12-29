@@ -1,3 +1,4 @@
+import { BetaBar } from "@aov/ui/components/beta-bar"
 import { WikiHeader } from "./components/wiki-header"
 import { WikiHome } from "./features/home/wiki-home"
 import { Navigate, Route, Routes, useLocation, useParams, useSearchParams } from "react-router"
@@ -139,6 +140,7 @@ export default function App() {
       >
         {wikiText(locale, "Đến nội dung chính", "Skip to content")}
       </a>
+      <BetaBar />
       {/* One wait for every tooltip of the Wiki; moving from one to the next opens it at once. */}
       <TooltipProvider delayDuration={120}>
         <WikiPageFiles>

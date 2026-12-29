@@ -159,7 +159,8 @@
 .tn-room[data-chat][data-shape="stack"] > .tn-room-side {
   height: clamp(
     320px,
-    100dvh - var(--hub-topbar) - var(--room-top-h, 0px) - var(--room-video-h) - var(--phone-dock-space, 0px),
+    100dvh - var(--beta-bar-height, 0px) - var(--hub-topbar) - var(--room-top-h, 0px) - var(--room-video-h) -
+      var(--phone-dock-space, 0px),
     640px
   );
   padding-bottom: 0;

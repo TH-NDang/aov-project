@@ -128,7 +128,7 @@
   left: 0;
   display: flex;
   min-width: min(360px, calc(100vw - 24px));
-  max-height: min(640px, calc(100dvh - var(--wiki-header-height) - 24px));
+  max-height: min(640px, calc(100dvh - var(--beta-bar-height, 0px) - var(--wiki-header-height) - 24px));
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--aov-line);

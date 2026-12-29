@@ -553,6 +553,10 @@ button:disabled {
   .hub-search-open {
     top: 0;
   }
+  /* Over the beta strip, at the top of the window where the search screen under it expects the bar; the page stays. */
+  .hub-search-sheet-open {
+    margin-block: calc(-1 * var(--beta-bar-height, 0px)) var(--beta-bar-height, 0px);
+  }
   .hub-topbar-actions {
     gap: 6px;
   }
