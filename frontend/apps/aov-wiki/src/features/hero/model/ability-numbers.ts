@@ -53,7 +53,7 @@ const SPEED_ROW = /tốc chạy/i
 const SAME_DAMAGE =
   /tương đương|(?:same|equal)[^.]{0,20}damage|(?:相同|同等)[^。]{0,8}傷害|เท่ากัน|เท่าเดิม|damage yang sama|setara/i
 const SPEEDS_UP =
-  /tăng tốc|speeds? up|(?:gain|increas)[^.]{0,40}movement speed|(?:增加|提升|提高)[^。]{0,12}移(?:動速度|速)|เพิ่มความเร็ว|(?:menambah|meningkatkan)[^.]{0,30}movement speed/i
+  /tăng tốc|speed(?:s|ing)?(?: \w+)? up|(?:gain|increas)[^.]{0,40}movement speed|(?:增加|提升|提高)[^。]{0,12}(?:移動速度|移速|跑速)|加速|เพิ่มความเร็ว|mempercepat|(?:menambah|meningkatkan)[^.]{0,30}movement speed/i
 
 /** Words that give a row's figure without writing it: "deals the same damage", "and speeds up". */
 const hints = (text: string, label: string) =>
