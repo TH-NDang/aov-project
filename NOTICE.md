@@ -22,6 +22,11 @@ Garena, Tencent and their partners. The site shows them to describe the game. In
 
 The names and logos of teams, tournaments, organizers and channels belong to their owners as well.
 
+## Photos of people
+
+The portraits of casters and hosts in `frontend/apps/aov-stream/src/assets/voices/` are cut from Garena's broadcast of the
+Valor Awards X. They belong to the broadcaster and show real people: do not reuse them.
+
 ## Data from other wikis
 
 | Source | Where | Licence |
