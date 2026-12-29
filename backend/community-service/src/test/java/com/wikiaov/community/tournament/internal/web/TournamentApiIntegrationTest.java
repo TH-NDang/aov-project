@@ -1446,6 +1446,21 @@ class TournamentApiIntegrationTest {
     }
 
     @Test
+    void recordingAsksABlindPickForNoBans() throws Exception {
+        var fixture = fixture();
+        var base = fixture.game();
+        var sides = base.sides().stream()
+                .map(side -> new GameSide(side.side(), side.teamId(), List.of(), side.participants())).toList();
+        create("games", new Game(base.seriesId(), base.number(), base.region(), base.locale(), null, null, null, null,
+                null, null, null, base.note(), sides, false, null, null, null, null, null, true));
+        var row = "$[?(@.tournamentId == '%s')]".formatted(fixture.tournamentId());
+
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".picks").value(1.0))
+                .andExpect(jsonPath(row + ".due.picks").value(1.0));
+    }
+
+    @Test
     void recordingAsksAMatchPlayedBefore2019OnlyForTheBansItsGamesHold() throws Exception {
         var fixture = fixture(new Tournament("old-" + UUID.randomUUID(), "Old tournament", "VN", 2018, null, null,
                 null, null));

@@ -1112,9 +1112,14 @@ public final class TournamentContent {
             GameDraft draft,
             @Nullable UUID mvpPlayerId,
             List<VideoLink> otherVideos,
-            List<SourceCorrection> sourceCorrections
+            List<SourceCorrection> sourceCorrections,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean blindPick
     ) {
-        /** Clients may omit {@code includeUnscoped}; it then keeps the catalog to the game's season and patch. */
+        /**
+         * Clients may omit {@code includeUnscoped}; it then keeps the catalog to the game's season and patch.
+         * {@code blindPick} marks a game whose teams picked without seeing each other's heroes and banned none, so both
+         * may field the same hero. Null unless it is so.
+         */
         public Game {
             includeUnscoped = Boolean.TRUE.equals(includeUnscoped);
             sides = sides == null ? List.of() : List.copyOf(sides);
@@ -1122,6 +1127,17 @@ public final class TournamentContent {
             draft = draft == null ? GameDraft.EMPTY : draft;
             otherVideos = otherVideos == null ? List.of() : List.copyOf(otherVideos);
             sourceCorrections = sourceCorrections == null ? List.of() : List.copyOf(sourceCorrections);
+            blindPick = Boolean.TRUE.equals(blindPick) ? Boolean.TRUE : null;
+        }
+
+        public Game(UUID seriesId, Integer number, String region, String locale, UUID seasonId, UUID patchVariantId,
+                Instant startedAt, Integer durationSeconds, Side winner, String sourceUrl,
+                Integer sourceTimestampSeconds, String note, List<GameSide> sides, Boolean includeUnscoped,
+                GameTimeline timeline, GameDraft draft, @Nullable UUID mvpPlayerId, List<VideoLink> otherVideos,
+                List<SourceCorrection> sourceCorrections) {
+            this(seriesId, number, region, locale, seasonId, patchVariantId, startedAt, durationSeconds, winner,
+                    sourceUrl, sourceTimestampSeconds, note, sides, includeUnscoped, timeline, draft, mvpPlayerId,
+                    otherVideos, sourceCorrections, null);
         }
 
         public Game(UUID seriesId, Integer number, String region, String locale, UUID seasonId, UUID patchVariantId,

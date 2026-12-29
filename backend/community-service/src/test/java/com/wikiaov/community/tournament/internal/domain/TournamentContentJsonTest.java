@@ -147,6 +147,15 @@ class TournamentContentJsonTest {
     }
 
     @Test
+    void aGameIsWrittenWithTheBlindPickMarkOnlyWhereItIsOne() {
+        var blind = json.readValue("{\"blindPick\":true}", TournamentContent.Game.class);
+        var drafted = json.readValue("{\"blindPick\":false}", TournamentContent.Game.class);
+
+        assertThat(json.writeValueAsString(blind)).contains("\"blindPick\":true");
+        assertThat(json.writeValueAsString(drafted)).doesNotContain("blindPick");
+    }
+
+    @Test
     void aParticipantWithoutABuildIsWrittenWithoutTheKeyAndReadBackAsAnEmptyList() {
         var participant = new TournamentContent.Participant(null, null, null, null, null, null, null, null, null);
 

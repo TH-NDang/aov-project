@@ -383,6 +383,25 @@ class GameRulesTest {
     }
 
     @Test
+    void aBlindPickLetsBothTeamsFieldTheSameHero() {
+        assertThat(GameRules.violations(blindPick(withHero(withoutBans(game()), 1, 0, selection(1))), true, CATALOG))
+                .isEmpty();
+    }
+
+    @Test
+    void aTeamFieldsAHeroOnceInABlindPickToo() {
+        assertThat(GameRules.violations(blindPick(withHero(withoutBans(game()), 1, 1, selection(6))), true, CATALOG))
+                .containsExactly("sides[1].participants[1].hero.duplicate");
+    }
+
+    @Test
+    void aBlindPickHasNoBansAndNoTurns() {
+        assertThat(GameRules.violations(blindPick(game()), false, null)).containsExactly("blindPick.drafted");
+        assertThat(GameRules.violations(blindPick(withoutBans(drafted())), false, null))
+                .containsExactly("blindPick.drafted");
+    }
+
+    @Test
     void duplicatePlayersTeamsLanesAndBansCannotBePublished() {
         var original = game();
         var first = participant(original, 0, 0);
@@ -838,6 +857,28 @@ class GameRulesTest {
                 game.patchVariantId(), game.startedAt(), game.durationSeconds(), game.winner(), game.sourceUrl(),
                 game.sourceTimestampSeconds(), game.note(), sides, game.includeUnscoped(), game.timeline(),
                 game.draft());
+    }
+
+    private static Game withHero(Game game, int side, int index, Selection hero) {
+        var player = participant(game, side, index);
+        return replaceParticipant(game, side, index, new Participant(player.playerId(), player.lane(), hero,
+                player.spell(), null, null, List.of(), List.of(), null));
+    }
+
+    private static Game withoutBans(Game game) {
+        var bare = game;
+        for (int index = 0; index < game.sides().size(); index++) {
+            var side = game.sides().get(index);
+            bare = replaceSide(bare, index, new GameSide(side.side(), side.teamId(), List.of(), side.participants()));
+        }
+        return bare;
+    }
+
+    private static Game blindPick(Game game) {
+        return new Game(game.seriesId(), game.number(), game.region(), game.locale(), game.seasonId(),
+                game.patchVariantId(), game.startedAt(), game.durationSeconds(), game.winner(), game.sourceUrl(),
+                game.sourceTimestampSeconds(), game.note(), game.sides(), game.includeUnscoped(), game.timeline(),
+                game.draft(), game.mvpPlayerId(), game.otherVideos(), game.sourceCorrections(), true);
     }
 
     private static Selection selection(int value) {
