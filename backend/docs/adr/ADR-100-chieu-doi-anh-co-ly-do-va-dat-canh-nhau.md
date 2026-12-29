@@ -20,7 +20,8 @@ lệch chiều cao giữa các chiêu của một tướng có trung vị 526px 
 - **Lý do nằm trong dữ liệu của trạng thái.** Mỗi trạng thái có `condition` (khi nào đổi) và `effect` (lúc đó chiêu làm gì)
   theo ngôn ngữ, đi theo revision kỹ năng (V137). Một trạng thái được bỏ trống ảnh để đặt tên cho lúc chiêu giữ ảnh của nó.
 - **`effect` chép câu của mô tả, Wiki đọc câu hiện hành.** Wiki so từng câu theo cặp chữ cái, bỏ qua con số; giống từ 60% thì
-  lấy câu trong mô tả. Bản cập nhật đổi số trong mô tả thì phần trạng thái đổi theo mà không cần sửa hai chỗ.
+  lấy câu trong mô tả. Hai câu cùng chữ, chỉ khác số (Yue ném 2 hay 4 ngọc phiến) thì lấy câu trùng nhiều con số hơn. Bản cập
+  nhật đổi số trong mô tả thì phần trạng thái đổi theo mà không cần sửa hai chỗ.
 - **Đổi chiêu không xê dịch trang.** Màn rộng xếp mọi chiêu chồng trong một ô nên khung giữ chiều cao của chiêu dài nhất, tối
   đa một màn hình. Điện thoại vuốt ngang, chiều cao đi theo ngón tay và chiêu kế vào từ đầu của nó.
 
