@@ -7,6 +7,7 @@ import {
   personRoleLabels,
   profileKindLabels,
   type CommunityProfile,
+  type YouTubeUploadForm,
 } from "@aov/community-contracts"
 import { readStanding } from "@aov/community-contracts/achievements"
 import { usePageLayout, type PageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -31,6 +32,7 @@ import { profileMeta } from "../../../lib/seo/page-meta"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { teamCompetitionsQuery } from "../../../lib/tournament-api"
 import { useNow } from "../../../lib/use-now"
+import { useOpenedPage } from "../../../lib/use-seen-page"
 import { pageByAddressQuery, useFollowPage } from "../../../lib/community-queries"
 import { useSignedInAction } from "../../../components/community-signin"
 import {
@@ -42,6 +44,7 @@ import {
   regionName,
 } from "../../../components/community-ui"
 import { CareerTeamLink, useCareerTeam } from "../components/career-path"
+import { ChannelOverview, ChannelUploads } from "../components/channel-overview"
 import { CircuitProfile } from "../components/circuit-profile"
 import { CareerTab } from "../components/profile-career"
 import { ProfileHead } from "../components/profile-head"
@@ -53,6 +56,7 @@ import { ProfilePosts } from "../components/profile-posts"
 import { HistoryRows } from "../components/profile-records"
 import { ProfileSocials } from "../components/profile-socials"
 import { ProfileTeams } from "../components/profile-teams"
+import { useChannelPage, type ChannelPage } from "../components/use-channel-page"
 import { careerStints, currentTeam } from "../model/career-model"
 import {
   achievementGroups,
@@ -79,6 +83,7 @@ export function CommunityProfilePage() {
   const { code = "" } = useParams()
   const profile = useQuery({ ...pageByAddressQuery(code), select: playerPageName })
   const arrived = useArrived(profile.isPending)
+  useOpenedPage(profile.data?.id)
   // On a phone the page stands on its own: back, what kind of page it is, and its menu.
   const bar = (
     <PageBar
@@ -153,6 +158,8 @@ function profileTabs(
   profile: CommunityProfile,
   layout: PageLayout,
   records: {
+    /** The channel the page is there for, whose lists have a tab each. */
+    channel: ChannelPage | null
     posts: boolean
     history: number
     achievements: AchievementGroup[]
@@ -162,6 +169,14 @@ function profileTabs(
 ): [ProfileTab, string][] {
   const individual = isIndividualProfile(profile.kind)
   const tabs: [ProfileTab, string][] = [["home", streamText("Tổng quan", "Overview")]]
+  // A list on its way keeps its place in the row: a channel nearly always has videos and Shorts, an official one all three.
+  const has = (form: YouTubeUploadForm, expected = true) => {
+    const list = records.channel?.lists[form]
+    return !!list && (list.reading ? expected : list.items.length > 0)
+  }
+  if (has("VIDEO")) tabs.push(["videos", "Video"])
+  if (has("SHORT")) tabs.push(["shorts", "Shorts"])
+  if (has("LIVE", profile.kind === "ORGANIZATION")) tabs.push(["replays", streamText("Xem lại", "Replays")])
   if (records.posts) tabs.push(["posts", streamText("Bài viết", "Posts")])
   if (individual && records.history > PREVIEW) tabs.push(["history", streamText("Sự nghiệp", "Career")])
   // Shown while the count is still loading, so the row does not shift for the many pages that have competitions.
@@ -262,11 +277,13 @@ function Profile({ profile }: { profile: CommunityProfile }) {
     queryFn: () => communityApi.pagePostCount(profile.id),
   })
   const youtube = useProfileChannel(profile)
+  const channel = useChannelPage(profile, youtube)
   const writer = ["OWNER", "EDITOR"].includes(viewer.data?.role || "")
   // Posts get a tab once the page's own people speak on it: a claimed page with posts, or its writers before the first.
   const speaks = (profile.represented && !!posts.data?.totalElements) || writer
 
   const tabs = profileTabs(profile, layout, {
+    channel,
     posts: speaks,
     // The seasons published here count too: a player's career may be told by them alone.
     history: individual ? stints.reduce((sum, stint) => sum + stint.steps.length, 0) : history.length,
@@ -304,7 +321,17 @@ function Profile({ profile }: { profile: CommunityProfile }) {
   const titleCount = achievements.filter(isTitle).length
   const figure = (count: number | undefined, label: string, title?: boolean): HeadFigure[] =>
     count ? [{ value: count.toLocaleString(languageTag), label, title }] : []
+  const subscribers: HeadFigure[] = youtube.channel?.subscriberCount
+    ? [
+        {
+          value: compactCount(youtube.channel.subscriberCount, languageTag),
+          label: channel ? text("người đăng ký", "subscribers") : text("người đăng ký YouTube", "YouTube subscribers"),
+        },
+      ]
+    : []
   const figures = [
+    // A channel is known by how many follow it there and how much it put out.
+    ...(channel ? [...subscribers, ...figure(youtube.channel?.videoCount ?? undefined, text("video", "videos"))] : []),
     ...figure(titleCount, text("lần vô địch", titleCount === 1 ? "title" : "titles"), true),
     ...figure(
       competitionCount,
@@ -314,14 +341,7 @@ function Profile({ profile }: { profile: CommunityProfile }) {
     ),
     ...(organization ? figure(teamCount, text("đội tuyển", teamCount === 1 ? "team" : "teams")) : []),
     ...figure(profile.followers, text("người theo dõi", profile.followers === 1 ? "follower" : "followers")),
-    ...(youtube.channel?.subscriberCount
-      ? [
-          {
-            value: compactCount(youtube.channel.subscriberCount, languageTag),
-            label: text("người đăng ký YouTube", "YouTube subscribers"),
-          },
-        ]
-      : []),
+    ...(channel ? [] : subscribers),
   ]
   const tabRow = tabs.length > 1 && (
     <nav className="cp-tabs" data-card="" aria-label={text("Nội dung hồ sơ", "Profile content")}>
@@ -390,7 +410,12 @@ function Profile({ profile }: { profile: CommunityProfile }) {
           )
         }
         figures={figures}
-        channels={content.links.length > 0 && <ProfileSocials pageId={profile.id} links={content.links} />}
+        figuresPending={!!channel && youtube.pending}
+        channels={
+          content.links.length > 0 && (
+            <ProfileSocials pageId={profile.id} links={content.links} shown={channel && youtube.link} />
+          )
+        }
         actions={
           <>
             {compact ? (
@@ -442,14 +467,19 @@ function Profile({ profile }: { profile: CommunityProfile }) {
             competitionCount={competitionCount}
             crest={team ?? { logoUrl: content.avatarUrl }}
             ownedTeams={ownedTeams}
+            leads={!!channel || !!content.personRoles?.includes("CREATOR")}
             channel={
-              youtube.link && (
-                <ProfileChannel
-                  pageId={profile.id}
-                  link={youtube.link}
-                  channel={youtube.channel}
-                  pending={youtube.pending}
-                />
+              channel ? (
+                <ChannelOverview profile={profile} page={channel} open={openTab} />
+              ) : (
+                youtube.link && (
+                  <ProfileChannel
+                    pageId={profile.id}
+                    link={youtube.link}
+                    channel={youtube.channel}
+                    pending={youtube.pending}
+                  />
+                )
               )
             }
             posts={speaks ? (posts.data?.totalElements ?? 0) : 0}
@@ -458,6 +488,9 @@ function Profile({ profile }: { profile: CommunityProfile }) {
             tabs={tabs.map(([key]) => key)}
             open={openTab}
           />
+        )}
+        {channel && (tab === "videos" || tab === "shorts" || tab === "replays") && (
+          <ChannelUploads key={tab} profile={profile} page={channel} tab={tab} />
         )}
         {tab === "posts" && (
           <ProfilePosts profile={profile} role={viewer.data?.role || ""} avatarUrl={youtube.channel?.avatarUrl} />

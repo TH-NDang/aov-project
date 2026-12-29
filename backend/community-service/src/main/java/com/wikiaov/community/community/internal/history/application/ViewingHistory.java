@@ -3,6 +3,7 @@ package com.wikiaov.community.community.internal.history.application;
 import com.wikiaov.community.community.internal.application.PageViews.PostViews;
 import com.wikiaov.community.community.internal.feed.application.CommunityFeed;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideo;
+import com.wikiaov.community.community.internal.feed.application.WatchPage;
 import com.wikiaov.community.community.internal.history.application.HistoryViews.SeenItem;
 import com.wikiaov.community.community.internal.history.application.HistoryViews.WatchedVideo;
 import com.wikiaov.community.community.internal.history.application.HistoryViews.WatchedVideos;
@@ -38,13 +39,15 @@ public class ViewingHistory {
     private final PostReadings readings;
     private final PageCommunity community;
     private final CommunityFeed feed;
+    private final WatchPage watch;
 
     public ViewingHistory(HistoryEntryRepository entries, PostReadings readings, PageCommunity community,
-            CommunityFeed feed) {
+            CommunityFeed feed, WatchPage watch) {
         this.entries = entries;
         this.readings = readings;
         this.community = community;
         this.feed = feed;
+        this.watch = watch;
     }
 
     /** The account read the post: it counts as a view and goes to the history, except for who wrote it. */
@@ -64,7 +67,7 @@ public class ViewingHistory {
      */
     public void watch(String youtubeId, int second, boolean live, boolean done) {
         var actor = CommunityActor.require();
-        var video = feed.one(youtubeId);
+        var video = watch.one(youtubeId);
 
         see(actor, HistoryKind.VIDEO, youtubeId);
         entries.findByActorAndKindAndSubject(actor.key(), HistoryKind.VIDEO, youtubeId)

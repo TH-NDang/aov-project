@@ -1,0 +1,35 @@
+/* The page of a channel: its parts one under the other, named as the page's other parts, and all of one kind in a grid. */
+.ch-part {
+  --fd-name: 22px;
+  --fd-more: 14px;
+  gap: 14px;
+}
+.ch-shorts {
+  --sl-card: 156px;
+}
+.ch-shorts > li[aria-hidden] {
+  /* A ghost of a tall tile, not of a video. */
+  --sl-words: 142px;
+}
+.ch-replays {
+  --sl-card: 248px;
+}
+.ch-uploads {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 899.98px) {
+  .ch-part {
+    --fd-name: 16px;
+    gap: 10px;
+  }
+  .ch-shorts {
+    --sl-card: 132px;
+  }
+  .ch-replays {
+    --sl-card: min(64vw, 260px);
+  }
+}

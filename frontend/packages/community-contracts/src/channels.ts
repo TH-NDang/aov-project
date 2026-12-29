@@ -24,7 +24,12 @@ export type YouTubePageChannel = { pageId: string; url: string; channel: YouTube
 export type YouTubePageChannels = { items: YouTubePageChannel[] }
 /** A stream that is on, or one announced for later. */
 export type YouTubeBroadcast = "LIVE" | "UPCOMING"
-/** Length, views and broadcast come from the Data API; `shortForm` only from the channel's feed. */
+/** The lists YouTube keeps of a channel's uploads: long videos, Shorts, and broadcasts that are on or over. */
+export type YouTubeUploadForm = "VIDEO" | "SHORT" | "LIVE"
+/**
+ * Length, views and broadcast come from the Data API, as does `streamed`, which marks a broadcast even once it is over;
+ * `shortForm` comes from the channel's feed or its list of Shorts.
+ */
 export type YouTubeVideo = {
   id: string
   title: string
@@ -33,6 +38,7 @@ export type YouTubeVideo = {
   viewCount: number | null
   broadcast: YouTubeBroadcast | null
   shortForm: boolean
+  streamed: boolean
 }
 /** Older uploads, newest first; `nextPageToken` asks for the ones after them. */
 export type YouTubeVideoPage = { videos: YouTubeVideo[]; nextPageToken: string | null }

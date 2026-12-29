@@ -10,7 +10,17 @@ import { MusicDeck } from "./components/music-deck"
 import { MUSIC_SHOWN } from "./lib/music-switch"
 import { useTrail } from "./lib/use-way-up"
 import { useWatchedAccount } from "./lib/watched-account"
-import { exploreTarget, oldCreatorsTarget, oldPeopleTarget, TEAMS_PATH, type OldAddress } from "./lib/people-lists"
+import {
+  CHANNELS_NAME,
+  EXPLORE_NAME,
+  exploreTarget,
+  oldCreatorsTarget,
+  oldPagesTarget,
+  oldPeopleTarget,
+  TEAMS_NAME,
+  TEAMS_PATH,
+  type OldAddress,
+} from "./lib/people-lists"
 import { VideoFrame } from "./components/video-frame"
 import { OnDemandPage, pageFile, usePagesAhead, type PageFile } from "./components/page-files"
 import { PageSkeleton, type PageShape } from "./components/page-skeleton"
@@ -91,16 +101,18 @@ const WARM = [
  * The skeleton of each kind of page, and the bar a phone shows over the ones that stand on their own, with the page
  * its Back opens when there is none before.
  */
-const SHAPES: readonly (readonly [string, PageShape, [string, string]?, string?])[] = [
+const SHAPES: readonly (readonly [string, PageShape, (readonly [string, string])?, string?])[] = [
   ["/competitions/:id", "competition"],
   ["/competitions/:id/matches/:matchKey", "match"],
   ["/matches/:seriesId", "match"],
+  ["/teams", "page", TEAMS_NAME, "/competitions"],
   ["/teams/:id", "profile", ["Đội tuyển", "Team"], TEAMS_PATH],
   ["/players/:id", "profile", ["Tuyển thủ", "Player"], TEAMS_PATH],
   ["/people/:id", "profile", ["Nhân sự", "Staff"], TEAMS_PATH],
   ["/pages/:code", "profile", ["Trang", "Page"]],
   ["/pages", "page", ["Trang", "Pages"]],
-  ["/videos/:id", "page", ["Bảng tin", "Feed"]],
+  ["/videos/:id", "page", EXPLORE_NAME],
+  ["/channels", "page", CHANNELS_NAME],
   ["/live", "page", ["Đang trực tiếp", "Live now"]],
   ["/official", "page", ["Kênh chính thức", "Official channels"]],
 ]
@@ -152,7 +164,7 @@ function PageRoutes({ location }: { location: Location }) {
       <Route path="/games" element={<GamesRedirect />} />
       <Route path="/explore" element={<OldAddressRedirect target={exploreTarget} />} />
       <Route path="/creators" element={<OldAddressRedirect target={oldCreatorsTarget} />} />
-      <Route path="/pages" element={<OldAddressRedirect target={exploreTarget} />} />
+      <Route path="/pages" element={<OldAddressRedirect target={oldPagesTarget} />} />
       <Route path="/players" element={<OldAddressRedirect target={oldPeopleTarget} />} />
       <Route path="/people" element={<OldAddressRedirect target={oldPeopleTarget} />} />
       <Route path="/auth/callback" element={<CommunityLoginCallback />} />

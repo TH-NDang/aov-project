@@ -1,10 +1,10 @@
 import { MARKET_TIME_ZONES, formatInZone, utcOffsetMinutes } from "@aov/ui/lib/time-zone"
 
 /** The markets the game runs in, in the order the site names them everywhere. */
-const REGIONS = ["VN", "TH", "TW", "ID"] as const
+export const MAIN_REGIONS = ["VN", "TH", "TW", "ID"] as const
 
 export type RegionClock = {
-  code: (typeof REGIONS)[number]
+  code: (typeof MAIN_REGIONS)[number]
   /** The time on the wall there, without the half of the day. */
   clock: string
   /** AM or PM, where the reader's language counts twelve hours; empty where it counts twenty-four. */
@@ -24,7 +24,7 @@ function hoursApart(minutes: number) {
 /** What the clocks of the main regions show at a moment, for a reader whose page is in `timeZone`. */
 export function regionClocks(now: number, timeZone: string, locale: string): RegionClock[] {
   const here = utcOffsetMinutes(timeZone, now)
-  return REGIONS.map((code) => {
+  return MAIN_REGIONS.map((code) => {
     const zone = MARKET_TIME_ZONES[code]
     const [clock, half = ""] = formatInZone(now, zone, { hour: "2-digit", minute: "2-digit" }, locale).split(/\s/u)
     return { code, clock, half, apart: hoursApart(utcOffsetMinutes(zone, now) - here) }

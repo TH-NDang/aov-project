@@ -136,3 +136,22 @@ test("a long text keeps back side conditions, never damage, control or words tha
     lines.filter((kept) => brief.includes(kept)),
   )
 })
+
+test("a form that speeds up without saying by how much shares the row, in every language", () => {
+  const rows: Row[] = [["Tăng tốc chạy", "30%", "34%", "38%"]]
+  // vi-only: the two forms as the Wiki's texts say them, matched and never shown.
+  const said = [
+    ["Tăng 30% tốc chạy trong 2 giây.", "Lướt đến đồng thời tăng tốc cho bản thân."],
+    ["Grants 30% Movement Speed for 2 seconds.", "Dashes in while also speeding himself up."],
+    ["增加30%跑速，持續2秒。", "衝刺並擊退0.5秒，同時加速自身。"],
+    ["เพิ่มความเร็วเคลื่อนที่ 30% นาน 2 วินาที", "พุ่งเข้าไปพร้อมเพิ่มความเร็วให้ตัวเอง"],
+    ["Menambah 30% Movement Speed selama 2 detik.", "Meluncur sekaligus mempercepat dirinya."],
+  ]
+  for (const [ground, air] of said) {
+    const forms = table([
+      skill("skill-2-1", {}, rows, { formKey: "Trên mặt đất", variantKind: "FORM", description: ground }),
+      skill("skill-2-2", {}, rows, { formKey: "Phi hành", variantKind: "FORM", description: air }),
+    ])
+    assert.equal(forms.shared.length, 1, air)
+  }
+})

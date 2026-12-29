@@ -10,24 +10,24 @@ import { OFFICIAL_PATH } from "../../../lib/people-lists"
 import { useHomeRegion } from "../../../lib/use-home-region"
 import { useWatchedVideos } from "../../../lib/use-watched-videos"
 import { progressOf } from "../../../lib/watched-videos"
-import { SlidePart } from "./slide-part"
+import { SlideGhosts, SlidePart } from "./slide-part"
 import { VideoCard } from "./video-card"
 import "./feed-slides.css"
 
 /** Videos the row holds; the page behind "See more" goes on. */
 const MOST = 8
-const PLACES = 4
 
 /**
  * The newest videos of the official channels of the reader's region, or every region's where it has none of its own,
  * without those the reader has seen to the end. `above` are the videos of the row over it, undefined while it is read.
+ * Most readers' region has a channel, so its videos are read along with the list of channels rather than after it.
  */
 export function useOfficialRow(above: ReadonlySet<string> | undefined) {
   const home = useHomeRegion()
   const channels = useQuery(officialChannelsQuery)
   const known = home !== undefined && !channels.isPending
-  const region = known ? regionFor(home, officialRegions(channels.data?.items ?? [], home)) : null
-  const videos = useInfiniteQuery({ ...officialVideosQuery("VIDEO", { region }), enabled: known })
+  const region = known ? regionFor(home, officialRegions(channels.data?.items ?? [], home)) : (home ?? null)
+  const videos = useInfiniteQuery({ ...officialVideosQuery("VIDEO", { region }), enabled: home !== undefined })
   const watched = useWatchedVideos()
   const fresh = videos.data?.pages[0]?.items.filter(
     (video) => !above?.has(video.id) && progressOf(watched, video)?.part !== 1,
@@ -48,17 +48,15 @@ export function OfficialRow({ region, videos }: { region: string | null; videos:
       more={{ to: OFFICIAL_PATH, label: text("Xem thêm", "See more") }}
       cards="fs-official"
     >
-      {videos
-        ? videos.map((video) => (
-            <li key={video.id}>
-              <VideoCard video={video} by={several} />
-            </li>
-          ))
-        : Array.from({ length: PLACES }, (_, at) => (
-            <li key={at} aria-hidden="true">
-              <span className="hub-skeleton fs-ghost" />
-            </li>
-          ))}
+      {videos ? (
+        videos.map((video) => (
+          <li key={video.id}>
+            <VideoCard video={video} by={several} />
+          </li>
+        ))
+      ) : (
+        <SlideGhosts />
+      )}
     </SlidePart>
   )
 }

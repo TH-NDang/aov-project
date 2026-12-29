@@ -1,0 +1,67 @@
+/*
+ * The colours the painter reads (map-painter.ts). The sea and the land without teams keep the greys of the page, so the
+ * colours of the logos are the only ones on the map.
+ */
+.tm-canvas {
+  --tm-sea: light-dark(#e4e9ef, #14161b);
+  --tm-grid: light-dark(rgb(40 60 90 / 6%), rgb(255 255 255 / 3.5%));
+  --tm-shore: light-dark(rgb(255 255 255 / 42%), rgb(130 150 190 / 7%));
+  --tm-around: light-dark(#f4f4f2, #212329);
+  --tm-around-line: light-dark(#c9ccd2, #363942);
+  --tm-land: light-dark(#dcdee2, #34363d);
+  --tm-border: light-dark(rgb(255 255 255 / 92%), rgb(12 13 16 / 88%));
+  --tm-coast: light-dark(#5c616c, #a9aeba);
+  --tm-ink: light-dark(#16171b, #fafafa);
+  --tm-quiet: light-dark(#6b707b, #8d929e);
+  --tm-halo: light-dark(rgb(255 255 255 / 86%), rgb(16 17 21 / 82%));
+  --tm-gold: var(--aov-medal-gold);
+  --tm-silver: var(--aov-medal-silver);
+  --tm-bronze: var(--aov-medal-bronze);
+  --tm-plain: #a8adb8;
+  --tm-on-medal: var(--aov-on-medal);
+
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--tm-sea);
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.tm-canvas:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: -2px;
+}
+.tm-canvas[data-over] {
+  cursor: pointer;
+}
+.tm-canvas[data-held] {
+  cursor: grabbing;
+}
+/* A picture of the map: the page scrolls under a finger on it, and what is around it takes the press. */
+.tm-canvas[data-still] {
+  cursor: inherit;
+  touch-action: auto;
+}
+/* The name of the land under the pointer. It rides on the pointer, so it takes none of its presses. */
+.tm-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.tm-tip > span {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  padding: 5px 9px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-action);
+  color: var(--hub-on-action);
+  font-size: 12px;
+  white-space: nowrap;
+  translate: -50%;
+}

@@ -1,6 +1,12 @@
-/* The channels: the official ones (official-channels.css), then each creator as a card (creator-card.css). */
+/* The channels in the order asked for, each as a card (channel-card.css). */
 .cp-container.nc-page {
   gap: 28px;
+}
+.nc-orders {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
 }
 .nc-part {
   display: grid;
@@ -20,11 +26,25 @@
 }
 .nc-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 24px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+/* One or two channels share the width rather than leave a gap beside them. */
+@media (min-width: 1100px) {
+  .nc-cards[data-few] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .nc-ghost {
-  aspect-ratio: 4 / 3;
+  height: 306px;
+}
+@media (max-width: 599.98px) {
+  .nc-cards {
+    gap: 22px;
+  }
+  .nc-ghost {
+    height: 134px;
+  }
 }
 .nc-quiet {
   display: grid;

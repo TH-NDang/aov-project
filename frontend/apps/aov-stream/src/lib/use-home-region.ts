@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { useStreamLocale } from "../components/stream-locale"
@@ -6,9 +7,20 @@ import { communityKeys } from "./community-keys"
 import { guessedRegion } from "./home-region"
 import { useCommunitySession } from "./stream-auth"
 
+const LAST = "stream-home-region"
+/** What the last visit found; where the browser keeps nothing, nothing is known before the account is read. */
+function lastRegion() {
+  try {
+    return localStorage.getItem(LAST) ?? undefined
+  } catch {
+    return undefined
+  }
+}
+
 /**
- * The region of the reader: the one chosen in their account, or the likeliest one. Undefined while the account is being
- * read, so that what depends on it waits rather than changes; null when nothing tells.
+ * The region of the reader: the one chosen in their account, or the likeliest one. While the account is being read it
+ * is the one of their last visit, and undefined on the first, so that what depends on it waits rather than changes;
+ * null when nothing tells.
  */
 export function useHomeRegion() {
   const session = useCommunitySession()
@@ -21,6 +33,18 @@ export function useHomeRegion() {
     enabled: signedIn,
     staleTime: 5 * 60_000,
   })
-  if (session.status === "loading" || (signedIn && settings.isPending)) return undefined
-  return (signedIn && settings.data?.region) || guessedRegion(navigator.languages, timeZone, locale)
+  const reading = session.status === "loading" || (signedIn && settings.isPending)
+  const region = reading
+    ? undefined
+    : (signedIn && settings.data?.region) || guessedRegion(navigator.languages, timeZone, locale)
+  useEffect(() => {
+    if (region === undefined) return
+    try {
+      if (region) localStorage.setItem(LAST, region)
+      else localStorage.removeItem(LAST)
+    } catch {
+      // The next visit waits for the account instead.
+    }
+  }, [region])
+  return reading ? lastRegion() : region
 }

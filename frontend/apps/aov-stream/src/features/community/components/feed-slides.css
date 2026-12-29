@@ -1,21 +1,18 @@
-/* The feed's rows that slide, each with cards of its own size: broadcasts large, official videos small. */
+/* The feed's rows that slide, each with cards of its own size: broadcasts large, videos small. */
 .fs-live {
+  --sl-words: 78px;
   --sl-card: 272px;
 }
-.fs-official {
+.fs-official,
+.fs-creators {
   --sl-card: 208px;
-}
-.fs-ghost {
-  display: block;
-  aspect-ratio: 16 / 9;
-  margin-bottom: 94px;
-  border-radius: var(--hub-radius-sm);
 }
 @media (max-width: 899.98px) {
   .fs-live {
     --sl-card: min(74vw, 300px);
   }
-  .fs-official {
+  .fs-official,
+  .fs-creators {
     --sl-card: min(46vw, 200px);
   }
 }

@@ -1,0 +1,24 @@
+.tm-share {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: var(--hub-radius-sm);
+  color: var(--hub-text);
+  white-space: nowrap;
+}
+.tm-share:hover {
+  background: var(--hub-hover);
+}
+.tm-share b {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+.tm-share small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}

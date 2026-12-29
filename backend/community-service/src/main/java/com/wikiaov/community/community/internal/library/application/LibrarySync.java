@@ -8,6 +8,7 @@ import com.wikiaov.community.community.internal.channels.application.port.YouTub
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.Upload;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.VideoFacts;
 import com.wikiaov.community.community.internal.channels.domain.ChannelAddress;
+import com.wikiaov.community.community.internal.channels.domain.UploadForm;
 import com.wikiaov.community.community.internal.library.application.LibraryViews.SyncReport;
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
 import com.wikiaov.community.community.internal.library.domain.LibraryStatus;
@@ -387,7 +388,7 @@ public class LibrarySync {
 
     /** The channel's list of long videos ({@code UULF…}) or of Shorts ({@code UUSH…}). */
     static String playlist(VideoChannelRecord channel, VideoForm form) {
-        return YouTubeSource.uploadsOf(channel.getChannelId(), form == VideoForm.SHORT);
+        return (form == VideoForm.SHORT ? UploadForm.SHORT : UploadForm.VIDEO).listOf(channel.getChannelId());
     }
 
     private static boolean done(VideoChannelRecord channel, VideoForm form) {

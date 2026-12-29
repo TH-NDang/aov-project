@@ -16,8 +16,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -25,13 +25,16 @@ import org.jspecify.annotations.Nullable;
 /**
  * A published competition cut down to what a list says about it. One that is on, still to come or only just over keeps
  * its schedule and tables, which lists show; one that is long over keeps its name, days and circuit, and what tells its
- * champion: the first two places of its final table or, where it has none, the bracket of the stage played last.
+ * first four places: those lines of its final table or, where it has none, the bracket of the stage played last.
  */
 public final class CompetitionCard {
     /** How long after its last day a competition keeps its matches. */
     public static final int DAYS_WHOLE = 45;
 
-    private static final Set<String> TOP_PLACES = Set.of("1", "2");
+    /** The places of a competition long over that are kept: its champion's down to the losing semi-finalists'. */
+    private static final int LAST_PLACE = 4;
+    /** The first number of a place, which may stand for several teams, as "3-4" does. */
+    private static final Pattern FIRST_NUMBER = Pattern.compile("^\\s*(\\d{1,4})(?!\\d)");
     private static final String LEAGUE = "ROUND_ROBIN";
 
     private CompetitionCard() {
@@ -72,19 +75,19 @@ public final class CompetitionCard {
     }
 
     private static boolean top(TournamentPlacement line) {
-        return line.place() != null && TOP_PLACES.contains(line.place().strip());
+        return line.place() != null && FIRST_NUMBER.matcher(line.place()).results()
+                .anyMatch(number -> Integer.parseInt(number.group(1)) <= LAST_PLACE);
     }
 
     /**
-     * Whether readers know the champion without the bracket: the final table has a single first place, or an editor
-     * typed the result. A qualifier may send several teams on, so it names no champion by its bracket either.
+     * Whether readers know the first places without the bracket: the final table has a single first place and names who
+     * came after it. A result an editor typed names two teams only, so its bracket stays. A qualifier may send several
+     * teams on, so it names no champion by its bracket.
      */
     private static boolean recorded(Tournament tournament, List<TournamentPlacement> top) {
         long first = top.stream().filter(line -> "1".equals(line.place().strip()) && filled(line.teamName())).count();
-        var result = tournament.result();
 
-        return first == 1 || (result != null && filled(result.winnerName()))
-                || tournament.competitionType() == CompetitionType.QUALIFIER;
+        return first == 1 && top.size() > 1 || tournament.competitionType() == CompetitionType.QUALIFIER;
     }
 
     /**

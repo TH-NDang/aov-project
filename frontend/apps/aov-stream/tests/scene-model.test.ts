@@ -1,7 +1,23 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import type { CompetitionScene, SceneMember, SceneTeam } from "@aov/community-contracts"
-import { leadingRows, sceneLineup, sceneRegions } from "../src/lib/scene-model.ts"
+import type {
+  CommunityProfile,
+  CompetitionScene,
+  PersonRole,
+  SceneMember,
+  SceneTeam,
+  SceneVoice,
+} from "@aov/community-contracts"
+import {
+  leadingRows,
+  pageVoice,
+  rosterAt,
+  sceneLineup,
+  sceneRegions,
+  sceneVoices,
+  voicesByRegion,
+  type ShownVoice,
+} from "../src/lib/scene-model.ts"
 import { competition, on } from "./fixtures/competition.ts"
 import { tableThenBracket } from "./fixtures/table-then-bracket.ts"
 
@@ -128,4 +144,88 @@ test("a roster is read lane by lane, the bench and players of no known lane afte
     ["nolane", "bench"],
   )
   assert.deepEqual(sceneLineup([member("a", { lane: null })]).lanes, [])
+})
+
+test("a competition tells who it lists for a team, without those it no longer counts or cannot name", () => {
+  const view = competition([{ key: "m1", a: "a", b: "b" }], { id: "old" })
+  view.content.players = { p1: { nickname: "One" }, p2: { nickname: "Two" }, p3: { nickname: "Three" } } as never
+  view.content.rosters = [
+    { teamId: "a", playerId: "p1", lane: "MID", status: "ACTIVE", captain: true },
+    { teamId: "a", playerId: "p2", shownName: "Twoo" },
+    { teamId: "a", playerId: "p3", status: "INACTIVE" },
+    { teamId: "a", playerId: "unknown" },
+    { teamId: "b", playerId: "p3" },
+  ] as never
+  view.content.tournament.staff = [
+    { teamId: "a", pageId: "coach", role: "COACH" },
+    { teamId: "a", pageId: "gone", role: "ANALYST" },
+    { teamId: "b", pageId: "coach", role: "COACH" },
+  ] as never
+  view.content.people = { coach: { id: "coach", name: "Han" } } as never
+  const { players, staff } = rosterAt(view, "a")
+  assert.deepEqual(
+    players.map(({ name, lane, status, captain }) => [name, lane, status, captain]),
+    [
+      ["One", "MID", "ACTIVE", true],
+      ["Twoo", undefined, "UNKNOWN", false],
+    ],
+  )
+  assert.deepEqual(
+    staff.map(({ name, role }) => [name, role]),
+    [["Han", "COACH"]],
+  )
+})
+
+test("a voice keeps the region its flag is drawn from, and none where the scene tells none", () => {
+  const voice = { id: "a", name: "A", roles: ["CASTER"], competitionId: "c" } satisfies SceneVoice
+  const shown = sceneVoices([{ ...voice, region: "TW" }, voice])
+  assert.deepEqual(
+    shown.map(({ region }) => region),
+    ["TW", undefined],
+  )
+})
+
+test("a page tells of a voice no recent broadcast lists, but not of a coach", () => {
+  const page = (personRoles: PersonRole[]) => ({ id: "g", content: { name: "GHot", country: "TW", personRoles } })
+  assert.deepEqual(pageVoice(page(["COACH", "CASTER"]) as unknown as CommunityProfile), {
+    id: "g",
+    name: "GHot",
+    region: "TW",
+    role: "CASTER",
+  })
+  assert.equal(pageVoice(page(["COACH"]) as unknown as CommunityProfile), null)
+  assert.equal(pageVoice({ id: "g", content: null }), null)
+})
+
+test("voices stand region by region, in the order they came within one", () => {
+  const voice = (id: string, region: ShownVoice["region"]): ShownVoice => ({ id, name: id, region, role: "CASTER" })
+  const voices = [
+    voice("tw1", "TW"),
+    voice("none", undefined),
+    voice("vn", "VN"),
+    voice("tw2", "TW"),
+    voice("th", "TH"),
+  ]
+  assert.deepEqual(
+    voicesByRegion(voices).map(({ id }) => id),
+    ["vn", "th", "tw1", "tw2", "none"],
+  )
+})
+
+test("a voice is named by what it mostly does, and one that only came as a guest is left out", () => {
+  const voice = (id: string, ...roles: SceneVoice["roles"]) => ({ id, name: id, roles, competitionId: "c" })
+  const shown = sceneVoices([
+    voice("caster", "GUEST_ANALYST", "CASTER"),
+    voice("guest", "GUEST_ANALYST"),
+    voice("host", "INTERVIEWER", "HOST"),
+    voice("interviewer", "INTERVIEWER"),
+  ])
+  assert.deepEqual(
+    shown.map(({ id, role }) => [id, role]),
+    [
+      ["caster", "CASTER"],
+      ["host", "HOST"],
+      ["interviewer", "INTERVIEWER"],
+    ],
+  )
 })

@@ -18,16 +18,16 @@ video trong bảy ngày) mà Stream không dùng, và kênh của các nhà sán
 1. **Hai làn cố định, không tab.** Làn chính là bài viết, sau mỗi bốn bài có một video của kênh chính thức; hết bài thì
    video nối tiếp, nên ngày chưa có bài làn này vẫn đầy. Làn bên có Shorts, video của nhà sáng tạo và tướng đang được nói
    tới. Bài đăng nhiều hay ít cũng không đẩy phần nào của làn bên xuống. Màn hẹp chỉ có một cột nên các hàng của làn bên
-   đứng ở chỗ cố định trong danh sách: sau mục 1, 3 và 7 (`FEED_ROWS` trong `feed-order.ts`). Bản đầu xếp mọi thứ vào một
-   danh sách; chủ dự án xem ảnh rồi nói không rõ cấu trúc và sợ bài nhiều đẩy video xuống. `GET /feed/videos?official=`
-   tách hai nguồn. Tỷ số, giải nổi bật và cột "Đang theo dõi" bị bỏ khỏi bảng tin.
+   đứng ở chỗ cố định trong danh sách (`FEED_ROWS` trong `feed-order.ts`). Bản đầu xếp mọi thứ vào một danh sách; chủ
+   dự án xem ảnh rồi nói không rõ cấu trúc và sợ bài nhiều đẩy video xuống. `GET /feed/videos?official=` tách hai nguồn. Tỷ số, giải nổi bật và cột "Đang theo dõi" bị bỏ khỏi bảng tin.
 2. **Thứ tự theo người viết.** Bài page chính thức đứng đầu trong 24 giờ. Thứ người đọc theo dõi (page, thành viên, thẻ của
    bài) và bài của chính họ được tính mới hơn một ngày. Không có điểm tương tác: ít bài thì điểm đó chỉ là nhiễu, và thứ tự
    phải giải thích được bằng một câu.
 3. **"Chính thức" là page của một kênh trong thư viện video** (ADR-047), không phải `represented`: page của một người có đại
    diện không phải là tiếng nói của trò chơi.
-4. **Tìm theo thứ, không theo loại bài.** Hàng hình tròn cho biết trang nào vừa đăng; "Đang được nói tới" và thẻ tướng mở
-   bảng tin về đúng tướng đó (`?about=`, ADR-058); tướng theo dõi được (`EntityFollow` HERO, V056).
+4. **Tìm theo thứ, không theo loại bài.** Hàng hình tròn cho biết trang nào vừa đăng; thẻ tướng mở bảng tin về đúng
+   tướng đó (`?about=`, ADR-058); tướng theo dõi được (`EntityFollow` HERO, V056). Phần "Đang được nói tới" của bản đầu bỏ
+   ngày 28/12/2026 theo yêu cầu của chủ dự án.
 5. **Màn xem riêng.** `/videos/{id}` giữ một khung phát cho mọi video của lượt xem, vì trình duyệt chặn khung mới tự phát.
    `/shorts/{id}` dùng `ShortsReel` của `@aov/ui`, chung với Wiki. Các bước bên trong thay mục lịch sử, nên Back về bảng tin.
    Địa chỉ mang mã video, chia sẻ được.
