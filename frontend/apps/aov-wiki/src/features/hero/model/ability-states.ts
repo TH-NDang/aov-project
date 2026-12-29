@@ -33,6 +33,22 @@ export function lineLikeness(one: string, other: string) {
   return (2 * shared) / (a.size + b.size)
 }
 
+const figuresOf = (value: string): string[] => plainLine(value).match(/\d+(?:\.\d+)?/g) ?? []
+
+/** How many of the figures of one line the other has too: a patch changes some, two versions of an ability differ in others. */
+function sharedFigures(one: string, other: string) {
+  const left = figuresOf(other)
+  return figuresOf(one).filter((figure) => {
+    const at = left.indexOf(figure)
+    if (at >= 0) left.splice(at, 1)
+    return at >= 0
+  }).length
+}
+
+/** A line begun with a capital, for one that followed its own name in the text and now stands without it. */
+const begun = (text: string) =>
+  text.replace(/^((?:<[^>]+>)*)(\p{Ll})/u, (_, tags, letter) => tags + letter.toUpperCase())
+
 /**
  * Shares the lines of an ability's text out among its states. What an editor wrote on a state quotes the lines that are
  * about it: such a line is read from the ability's own text, which follows the patches, and stands under the state alone. A
@@ -43,15 +59,17 @@ export function splitByStates(lines: readonly SkillTextLine[], states: readonly 
   const byState = states.map((state) =>
     (skillTextLines(state.effect) ?? []).map((said): SkillTextLine => {
       const best = lines
-        .map((line) => ({ line, likeness: lineLikeness(line.text, said.text) }))
-        .reduce<{ line: SkillTextLine; likeness: number } | null>(
-          (top, next) => (next.likeness > (top?.likeness ?? 0) ? next : top),
-          null,
-        )
+        .map((line) => ({
+          line,
+          likeness: lineLikeness(line.text, said.text),
+          figures: sharedFigures(line.text, said.text),
+        }))
+        // The same words may stand once for the usual ability and once for the state, with other figures.
+        .sort((a, b) => b.likeness - a.likeness || b.figures - a.figures)[0]
       if (!best || best.likeness < SAME_LINE) return said
       quoted.add(best.line)
       // Left without its name by the editor, the line is about the state's own heading, which says it.
-      return said.lead ? best.line : { ...best.line, lead: null }
+      return said.lead ? best.line : { ...best.line, lead: null, text: begun(best.line.text) }
     }),
   )
   return { byState, rest: lines.filter((line) => !quoted.has(line)) }

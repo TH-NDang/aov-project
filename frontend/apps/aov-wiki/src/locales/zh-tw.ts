@@ -559,6 +559,7 @@ export const phrases: Phrases = {
   "When it changes:": "變化時機：",
   "Same text, different:": "內容相同，僅以下不同：",
   "On the lane": "在分路上",
+  Ultima: "不死戰王",
   "Show {0} more points": "再顯示 {0} 點",
   "Stats by ability level": "各技能等級的數值",
   "Ability stats": "技能數值",

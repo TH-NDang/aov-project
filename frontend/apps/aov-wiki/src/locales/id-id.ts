@@ -565,6 +565,7 @@ export const phrases: Phrases = {
   "When it changes:": "Kapan berubah:",
   "Same text, different:": "Isinya sama, yang berbeda hanya:",
   "On the lane": "Di lane",
+  Ultima: "Raja Perang Abadi",
   "Show {0} more points": "Tampilkan {0} poin lagi",
   "Stats by ability level": "Nilai per level skill",
   "Ability stats": "Nilai skill",

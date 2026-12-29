@@ -560,6 +560,7 @@ export const phrases: Phrases = {
   "When it changes:": "เปลี่ยนเมื่อ:",
   "Same text, different:": "เนื้อหาเหมือนกัน ต่างแค่:",
   "On the lane": "บนเลน",
+  Ultima: "ราชาสงครามอมตะ",
   "Show {0} more points": "ดูเพิ่มอีก {0} ข้อ",
   "Stats by ability level": "ค่าตามเลเวลสกิล",
   "Ability stats": "ค่าของสกิล",
