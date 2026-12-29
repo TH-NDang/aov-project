@@ -15,6 +15,7 @@ import com.wikiaov.hero.internal.domain.HeroContent.Effect;
 import com.wikiaov.hero.internal.domain.HeroContent.Skill;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillKind;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillStateIcon;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillStateText;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillTranslation;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillVariantKind;
 import com.wikiaov.hero.internal.domain.HeroContent.Skills;
@@ -29,6 +30,7 @@ import com.wikiaov.hero.internal.sections.persistence.HeroSectionSources;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillEffectRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillSnapshotRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillStateIconRow;
+import com.wikiaov.hero.internal.skills.persistence.entity.SkillStateTranslationRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillTraitRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillTraitSkillRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillTraitTranslationRow;
@@ -50,12 +52,14 @@ class HeroSkillSnapshotsTest {
     private final SkillTranslationRepository translations = mock(SkillTranslationRepository.class);
     private final SkillEffectRepository effects = mock(SkillEffectRepository.class);
     private final SkillStateIconRepository stateIcons = mock(SkillStateIconRepository.class);
+    private final SkillStateTranslationRepository stateTexts = mock(SkillStateTranslationRepository.class);
     private final SkillTraitRepository traits = mock(SkillTraitRepository.class);
     private final SkillTraitSkillRepository traitSkills = mock(SkillTraitSkillRepository.class);
     private final SkillTraitTranslationRepository traitTexts = mock(SkillTraitTranslationRepository.class);
     private final HeroSectionSources sources = mock(HeroSectionSources.class);
     private final HeroSkillSnapshots store = new HeroSkillSnapshots(revisions, identities, snapshots,
-            translations, effects, stateIcons, traits, traitSkills, traitTexts, new HeroSectionLifecycle(), sources);
+            translations, effects, stateIcons, stateTexts, traits, traitSkills, traitTexts, new HeroSectionLifecycle(),
+            sources);
 
     @Test
     void readsTraitsPerSkillSetInTheFixedTraitOrderWithTheirSkillsAndDetails() {
@@ -106,6 +110,9 @@ class HeroSkillSnapshotsTest {
         when(stateIcons.findBySkillSetRevisionIdIn(ids, Sort.by("iconOrder"))).thenReturn(List.of(
                 new SkillStateIconRow(id, "skill-1", 0, sea, "Hải quái"),
                 new SkillStateIconRow(id, "skill-1", 1, storm, "Bão tố")));
+        when(stateTexts.findBySkillSetRevisionIdIn(Set.of(id), Sort.by("locale"))).thenReturn(List.of(
+                SkillStateTranslationRow.of(id, "skill-1", 0, "en-US", "While submerged", null),
+                SkillStateTranslationRow.of(id, "skill-1", 0, "vi-VN", "Đang lặn", "Lao ra khỏi mặt nước.")));
 
         var content = store.content(id);
 
@@ -122,7 +129,10 @@ class HeroSkillSnapshotsTest {
         assertThat(content.skills().getFirst().effects()).extracting(Effect::effectType).containsExactly("HEAL");
         assertThat(content.skills().getLast().effects()).extracting(Effect::effectType).containsExactly("DAMAGE");
         assertThat(content.skills().getFirst().stateIcons()).isEmpty();
-        assertThat(content.skills().getLast().stateIcons()).containsExactly(new SkillStateIcon(sea, "Hải quái"),
+        assertThat(content.skills().getLast().stateIcons()).containsExactly(
+                new SkillStateIcon(sea, "Hải quái",
+                        List.of(new SkillStateText("en-US", "While submerged", null),
+                                new SkillStateText("vi-VN", "Đang lặn", "Lao ra khỏi mặt nước."))),
                 new SkillStateIcon(storm, "Bão tố"));
         verify(translations).findBySkillSetRevisionIdIn(ids, Sort.by("locale"));
         verify(effects).findBySkillSetRevisionIdIn(ids, Sort.by("effectOrder"));

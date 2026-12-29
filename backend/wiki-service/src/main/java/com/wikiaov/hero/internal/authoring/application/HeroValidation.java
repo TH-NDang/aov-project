@@ -9,6 +9,8 @@ import com.wikiaov.hero.internal.domain.HeroContent.ProfileTranslation;
 import com.wikiaov.hero.internal.domain.HeroContent.Publication;
 import com.wikiaov.hero.internal.domain.HeroContent.Ratings;
 import com.wikiaov.hero.internal.domain.HeroContent.Skill;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillStateIcon;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillStateText;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillTranslation;
 import com.wikiaov.hero.internal.domain.HeroContent.Skills;
 import com.wikiaov.hero.internal.domain.HeroContent.Skin;
@@ -167,7 +169,10 @@ public class HeroValidation {
         }
     }
 
-    /** Each state names a different look of the same skill, so labels and pictures never repeat, the main icon included. */
+    /**
+     * Each state names a different look of the same skill, so labels and pictures never repeat, the main icon included.
+     * One state at most has no picture: the one the skill is in the rest of the time.
+     */
     private void stateIcons(Skill skill) {
         var labels = new HashSet<String>();
         var assets = new HashSet<UUID>();
@@ -183,10 +188,27 @@ public class HeroValidation {
                 throw invalid("A skill names each state once.");
             }
             if (!assets.add(icon.assetId())) {
-                throw invalid("A skill state icon must differ from the skill's other icons.");
+                throw invalid(icon.assetId() == null
+                        ? "Only one state of a skill keeps the skill's own icon."
+                        : "A skill state icon must differ from the skill's other icons.");
             }
 
+            stateTexts(icon);
+
             asset(icon.assetId(), MediaSemanticType.HERO_SKILL_ICON);
+        }
+    }
+
+    private static void stateTexts(SkillStateIcon icon) {
+        unique(icon.translations().stream().map(SkillStateText::locale).toList());
+        for (var text : icon.translations()) {
+            locale(text.locale());
+            if (text.condition() == null && text.effect() == null) {
+                throw invalid("A text of a skill state needs its condition or its effect.");
+            }
+            if (text.condition() != null && text.condition().lines().count() > 1) {
+                throw invalid("The condition of a skill state is a single line.");
+            }
         }
     }
 
