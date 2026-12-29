@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Lỗ hổng bảo mật / Security problem
+    url: https://github.com/TH-NDang/aov-project/security/advisories/new
+    about: Báo riêng, đừng mở issue công khai. Report it privately, not in a public issue.
