@@ -921,9 +921,10 @@ YouTube`. Cột phải là danh sách phát gồm các video đang lọc, gom th
   có ô riêng, không bao giờ rớt dòng; mỗi tab có tối đa ba ảnh của chiêu, vị trí và một dòng nói trước chiêu có mấy bản
   ("2 dạng", "2 lần", "3 trạng thái", "+ Thiên lôi", "Không đổi"). Kỹ năng đang chọn có chữ sáng và một vạch vàng trên
   đường kẻ. Kỹ năng đổi ở bản đang xem có dấu ở góc ảnh. Nút "Đọc cả bộ" thay hàng kỹ năng bằng mọi kỹ năng viết nối nhau.
-- Phần đọc (`ability-reading.tsx`): đầu phần là một dòng gồm tên, hồi chiêu, tiêu hao, bên phải là đặc tính; những gì mọi
-  bản giống nhau chỉ ghi ở đây. Chiêu một bản: chữ bên trái, bảng cấp bên phải khi khung từ 780px. Chiêu nhiều bản (dạng,
-  cường hóa, tái kích hoạt, trạng thái): các bản đứng cạnh nhau (`ability-version.tsx`), hết chỗ thì xếp dưới nhau; mỗi bản
+- Phần đọc (`ability-reading.tsx`): đầu phần là tên, hồi chiêu, tiêu hao trên một dòng, đặc tính ở dòng dưới; những gì mọi
+  bản giống nhau chỉ ghi ở đây. Chiêu một bản: chữ rồi bảng cấp. Chiêu nhiều bản (dạng, cường hóa, tái kích hoạt,
+  trạng thái, `ability-version.tsx`): hai bản đứng cạnh nhau khi khung từ 680px (cột đọc trên máy tính thường là 708px); từ
+  ba bản thì mỗi bản một hàng, lý do đổi bên trái, tác dụng bên phải; khung hẹp hơn thì xếp dưới nhau. Mỗi bản
   sau bản đầu có ảnh cũ → ảnh mới, "Khi nào đổi: …", rồi chữ riêng, chữ khác bản đầu được tô (`<mark>`). Dưới cùng là một
   bảng cấp chung, tách "như nhau" và "khác nhau", dòng khác ghi tên bản của nó.
 - Cách chia chữ và số nằm trong `model/`: `ability-versions.ts` (các bản và chữ của mỗi bản), `ability-states.ts` (câu nào
@@ -932,7 +933,8 @@ YouTube`. Cột phải là danh sách phát gồm các video đang lọc, gom th
   không bao giờ bị giấu. "Đọc cả bộ" hiện hết.
 - Đổi chiêu không làm nội dung quanh nó nhảy (chủ dự án, 29/12/2026). Trên wide mọi chiêu nằm chồng trong một ô
   (`.wiki-kit-place`), chỉ chiêu đang chọn nhìn thấy, nên khung luôn cao bằng chiêu dài nhất và phần dưới đứng yên; chiêu
-  cao hơn màn hình chỉ giữ chỗ bằng một màn hình. Đầu phần đọc có một chiều cao, nên chữ của mọi chiêu bắt đầu cùng một chỗ.
+  cao hơn màn hình chỉ giữ chỗ bằng một màn hình. Đầu phần đọc của mọi
+  chiêu chung một hàng lưới (`subgrid`), nên chữ của mọi chiêu bắt đầu cùng một chỗ.
 - Trên compact các kỹ năng đứng cạnh nhau thành một hàng vuốt ngang (`components/swipe-panes.tsx`), mỗi kỹ năng một màn
   hình: vuốt ở bất cứ đâu trên phần chi tiết là sang chiêu kế, vạch vàng đi theo ngón tay, thả ra thì địa chỉ (`?skill=`)
   đổi theo; ngón tay cũng chạy được dọc hàng tab. Chiều cao đi theo ngón tay giữa hai chiêu nên chiêu ngắn không để lại
