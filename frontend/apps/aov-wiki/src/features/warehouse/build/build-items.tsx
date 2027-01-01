@@ -9,7 +9,7 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { useUsualBuilds } from "../../../lib/use-hero-builds"
 import { matchesWarehouseSearch, warehouseName, warehouseText } from "../../../lib/warehouse-types"
 import type { WarehouseItem } from "../use-item-catalog"
-import { BuildPeek } from "./build-peek"
+import { PiecePeek } from "../../../components/piece-peek"
 import { ItemCard } from "./build-readings"
 import { shelves, usualItems, wareStats, type WareStat } from "./build-shop"
 import { BuildShopBar } from "./build-shop-bar"
@@ -128,7 +128,7 @@ export function BuildItems({
   }
 
   return (
-    <BuildPeek
+    <PiecePeek
       card={(code) => {
         const entry = catalog.item.get(code)
         return entry && <ItemCard entry={entry} />
@@ -230,6 +230,6 @@ export function BuildItems({
           </div>
         )
       }}
-    </BuildPeek>
+    </PiecePeek>
   )
 }

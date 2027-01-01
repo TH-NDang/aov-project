@@ -693,6 +693,8 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
   // The videos are read from the official channels while the page runs: the page says what they are, so a link to it
   // names it.
   pages.push(sectionPage("videos", ""))
+  // So with the matchups, whose figures come with the page's own code.
+  pages.push(sectionPage("matchups", ""))
 
   // Patch notes, newest first, each dated by the day it reached Vietnamese players.
   const patches = patchesNewestFirst(catalog.patches)

@@ -1,0 +1,102 @@
+/* The ranking (tier-ranking.tsx): a line for each step of the tiers, and on a wide screen a column for each lane. */
+.wiki-matchups-ranking {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wiki-matchups-columns,
+.wiki-matchups-line {
+  display: grid;
+  grid-template-columns: 68px repeat(5, minmax(0, 1fr));
+}
+/* The names of the lanes stay in view under the header. */
+.wiki-matchups-columns {
+  --wiki-hero-glyph-size: 18px;
+  position: sticky;
+  z-index: 2;
+  top: var(--wiki-header-height);
+  border-bottom: 1px solid var(--aov-line-strong);
+  background: var(--aov-bg);
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+.wiki-matchups-columns > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.wiki-matchups-line {
+  border-top: 1px dashed var(--aov-line-strong);
+}
+.wiki-matchups-line[data-leads] {
+  border-top: 1px solid var(--aov-line-strong);
+}
+.wiki-matchups-columns + .wiki-matchups-line {
+  border-top: 0;
+}
+.wiki-matchups-line > h3 {
+  display: flex;
+  margin: 0;
+  padding: 19px 0;
+}
+.wiki-matchups-line > div {
+  --wiki-matchup-face: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  border-left: 1px dashed var(--aov-line);
+  padding: 12px;
+}
+/* The strongest stand larger. */
+.wiki-matchups-line[data-tier="0"] > div {
+  --wiki-matchup-face: 56px;
+}
+.wiki-matchups-line[data-tier="0"] > h3 {
+  padding-top: 25px;
+}
+.wiki-matchups-line[data-tier="1"] > div {
+  --wiki-matchup-face: 50px;
+}
+.wiki-matchups-line[data-tier="1"] > h3 {
+  padding-top: 22px;
+}
+.wiki-matchups-ranked {
+  display: block;
+  border-radius: 10px;
+}
+.wiki-matchups-ranked:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .wiki-matchups-ranked:hover {
+    --wiki-matchup-ring: 0 0 0 2px var(--wiki-edge);
+  }
+}
+@media (max-width: 1179.98px) {
+  .wiki-matchups-columns,
+  .wiki-matchups-line {
+    grid-template-columns: 60px repeat(5, minmax(0, 1fr));
+  }
+  .wiki-matchups-columns > span,
+  .wiki-matchups-line > div {
+    padding: 10px 8px;
+  }
+}
+/* A phone: the tier, then the faces under the thumb. */
+@media (max-width: 899.98px) {
+  .wiki-matchups-line {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+  .wiki-matchups-line[data-tier] > h3 {
+    padding-top: 22px;
+  }
+  .wiki-matchups-line[data-tier] > div {
+    --wiki-matchup-face: 48px;
+    gap: 10px;
+    border: 0;
+    padding: 12px 0;
+  }
+}

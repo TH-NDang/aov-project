@@ -38,7 +38,7 @@ import {
   writeBuildPath,
   type PathStep,
 } from "./build-path"
-import { BuildPeek, type PeekProps } from "./build-peek"
+import { PiecePeek, type PeekProps } from "../../../components/piece-peek"
 import { ItemCard } from "./build-readings"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-path-list.css"
@@ -324,7 +324,7 @@ export function BuildPathList({
   }
 
   return (
-    <BuildPeek
+    <PiecePeek
       card={(code) => {
         const entry = dragging ? undefined : catalog.item.get(code)
         return entry && <ItemCard entry={entry} />
@@ -356,6 +356,6 @@ export function BuildPathList({
           </DndContext>
         )
       }}
-    </BuildPeek>
+    </PiecePeek>
   )
 }

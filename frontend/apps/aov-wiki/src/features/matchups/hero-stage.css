@@ -1,0 +1,198 @@
+/* The hero being read (hero-stage.tsx): it stands between its two sides, with the parts to read on under them. */
+.wiki-matchups-stage {
+  container-type: inline-size;
+  min-width: 0;
+  scroll-margin-top: calc(var(--wiki-header-height) + 12px);
+}
+.wiki-matchups-hero {
+  --wiki-matchup-face: 84px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-block: 1px solid var(--aov-line-strong);
+  margin-block: 16px;
+  padding-block: 16px;
+}
+.wiki-matchups-hero h2 {
+  margin: 0;
+  font: var(--wiki-type-page);
+}
+.wiki-matchups-hero p {
+  margin: 0;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-matchups-hero > dl {
+  display: flex;
+  gap: 24px;
+  margin: 0 0 0 auto;
+}
+.wiki-matchups-hero dt {
+  margin-bottom: 3px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-matchups-hero dd {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
+}
+.wiki-matchups-hero-page {
+  display: inline-flex;
+  min-height: 36px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--aov-radius-control);
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-category);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wiki-matchups-hero-page:hover {
+  color: var(--aov-text);
+}
+.wiki-matchups-hero-page:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-matchups-parts {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--aov-line-strong);
+  margin-top: 22px;
+}
+.wiki-matchups-parts > button {
+  height: 44px;
+  flex: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-category);
+  white-space: nowrap;
+}
+.wiki-matchups-parts > button:hover {
+  color: var(--aov-text);
+}
+.wiki-matchups-parts > button[aria-selected="true"] {
+  border-color: var(--aov-accent);
+  color: var(--aov-text);
+}
+.wiki-matchups-parts > button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-matchups-part {
+  padding-top: 18px;
+}
+/* What is not a list of items stands in two columns. */
+.wiki-matchups-part:not([data-part="items"]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px 48px;
+}
+/* Four sources side by side need the wider half. */
+.wiki-matchups-part[data-part="tiers"] {
+  grid-template-columns: minmax(0, 13fr) minmax(0, 12fr);
+  column-gap: 28px;
+}
+/* When the hero is strong takes the whole right side; its lanes and partners share the left one. */
+.wiki-matchups-part[data-part="play"] {
+  grid-template-rows: auto 1fr;
+}
+.wiki-matchups-part[data-part="play"] > section:nth-child(2) {
+  grid-area: 1 / 2 / 3;
+}
+.wiki-matchups-part h3 {
+  margin: 0 0 8px;
+  font: var(--wiki-type-entry);
+}
+/* Under the row of heroes, which stays with the page. */
+@media (max-width: 1179.98px) {
+  .wiki-matchups-stage {
+    scroll-margin-top: calc(var(--wiki-header-height) + 80px);
+  }
+}
+@container (max-width: 860px) {
+  .wiki-matchups-hero {
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+  .wiki-matchups-hero > dl {
+    order: 1;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin: 0;
+  }
+  .wiki-matchups-hero > dl > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wiki-matchups-hero dt {
+    margin: 0;
+  }
+  .wiki-matchups-hero-page {
+    margin-left: auto;
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-matchups-hero {
+    --wiki-matchup-face: 56px;
+    gap: 10px 12px;
+    margin-block: 12px;
+    padding-block: 12px;
+  }
+  .wiki-matchups-hero > div {
+    min-width: 0;
+    flex: 1;
+  }
+  /* The way to the hero's page is its arrow alone, as wide as a thumb. */
+  .wiki-matchups-hero-page {
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    margin-right: -10px;
+  }
+  .wiki-matchups-hero-page > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .wiki-matchups-hero > dl {
+    order: 2;
+    justify-content: space-between;
+    gap: 4px 14px;
+  }
+  .wiki-matchups-parts {
+    justify-content: space-between;
+    gap: 14px;
+    overflow: auto hidden;
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    margin-top: 16px;
+    padding-inline: var(--wiki-gutter);
+    scrollbar-width: none;
+  }
+  .wiki-matchups-parts > button {
+    height: 48px;
+  }
+  .wiki-matchups-part {
+    padding-top: 14px;
+  }
+  .wiki-matchups-part:not([data-part="items"]) {
+    display: block;
+  }
+  .wiki-matchups-part:not([data-part="items"]) > * + * {
+    border-top: 1px dashed var(--aov-line-strong);
+    margin-top: 20px;
+    padding-top: 16px;
+  }
+}

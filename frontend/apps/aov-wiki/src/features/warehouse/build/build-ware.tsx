@@ -6,7 +6,7 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { warehouseName } from "../../../lib/warehouse-types"
 import type { WarehouseItem } from "../use-item-catalog"
 import { WarehouseArtwork } from "../warehouse-artwork"
-import type { PeekProps } from "./build-peek"
+import type { PeekProps } from "../../../components/piece-peek"
 import type { WareStat } from "./build-shop"
 import "./build-ware.css"
 

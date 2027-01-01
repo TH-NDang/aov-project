@@ -5,7 +5,7 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { warehouseName, warehouseText } from "../../../lib/warehouse-types"
 import type { WarehouseItem } from "../use-item-catalog"
 import { WarehouseArtwork } from "../warehouse-artwork"
-import { BuildPeek } from "./build-peek"
+import { PiecePeek } from "../../../components/piece-peek"
 import { ItemCard } from "./build-readings"
 import { wareStats } from "./build-shop"
 import "./build-put-note.css"
@@ -39,7 +39,7 @@ export function BuildPutNote({
   const reading = itemReaderContent(entry.content, warehouseText(entry.content.translations, locale), locale)
   return (
     <div className="wiki-build-put" role="status">
-      <BuildPeek card={() => <ItemCard entry={entry} />}>
+      <PiecePeek card={() => <ItemCard entry={entry} />}>
         {(peek) => (
           <button type="button" {...peek(entry.code, () => setRead(true))} data-peek-side="top">
             <WarehouseArtwork entry={entry} kind="items" />
@@ -62,7 +62,7 @@ export function BuildPutNote({
             </span>
           </button>
         )}
-      </BuildPeek>
+      </PiecePeek>
       <button type="button" onClick={onUndo}>
         {text("Hoàn tác", "Undo")}
       </button>

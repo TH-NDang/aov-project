@@ -63,7 +63,8 @@
  * content under it, which the body's padding sets.
  */
 .public-bottom-heading {
-  display: flex;
+  /* A sheet whose content shows its own title sets this to none; a reader still hears the title as its name. */
+  display: var(--public-bottom-heading-display, flex);
   align-items: center;
   min-height: 32px;
   padding: 2px 16px 10px;

@@ -5,9 +5,10 @@
 }
 /*
  * The sections as hero cards on four columns. Heroes and skins share the first row, the four armory catalogs the
- * second, updates and ranked the third, the glossary and the videos the fourth; a section without an area of its own
- * takes the next free place after them, and the two left over once the modes and the map are there share the last row. The pictures fill each card in the way that suits them: portraits and
- * artwork side by side, icons and faces whole on a dark ground, glossary terms as words. A dark gradient rises from the
+ * second, updates and ranked the third, the glossary, the matchups and the videos the fourth; a section without an area
+ * of its own takes the next free place after them, and the two left over once the modes and the map are there share the
+ * last row. The pictures fill each card in the way that suits them: portraits and artwork side by side, icons and faces
+ * whole on a dark ground, glossary terms as words. A dark gradient rises from the
  * foot of the card under the section's grey socket, its name in plain light text and the count beside it; a thin grey
  * inner edge stands in for a frame.
  */
@@ -18,7 +19,7 @@
     "heroes heroes skins skins"
     "items enchantments arcana spells"
     "updates updates ranked ranked"
-    "terms terms videos videos";
+    "terms terms matchups videos";
   gap: 12px;
   margin: 0;
   padding: 0;
@@ -50,6 +51,9 @@
 }
 .wiki-home-card[data-section="terms"] {
   grid-area: terms;
+}
+.wiki-home-card[data-section="matchups"] {
+  grid-area: matchups;
 }
 .wiki-home-card[data-section="videos"] {
   grid-area: videos;
@@ -285,7 +289,8 @@
       "arcana spells"
       "updates updates"
       "ranked ranked"
-      "terms videos";
+      "terms terms"
+      "matchups videos";
     gap: 8px;
   }
   .wiki-home-card-strip {
