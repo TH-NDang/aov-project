@@ -22,7 +22,7 @@ test("a week is written as short as it stays clear", () => {
   assert.equal(weekLabel({ from: "2026-12-13", to: "2026-12-19" }), "13–19/12")
   assert.equal(weekLabel({ from: "2026-12-13", to: "2026-12-19" }, true), "13–19/12/2026")
   assert.equal(weekLabel({ from: "2026-11-28", to: "2026-12-04" }, true), "28/11–04/12/2026")
-  assert.equal(weekLabel({ from: "2026-12-28", to: "2027-01-03" }, true), "28/12/2026–03/01/2027")
+  assert.equal(weekLabel({ from: "2026-12-28", to: "2027-01-03" }, true), "28/12–03/01/2027")
 })
 
 test("figures of unknown days are dated by their pictures", () => {

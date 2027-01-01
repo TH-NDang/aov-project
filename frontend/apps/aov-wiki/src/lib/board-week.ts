@@ -31,12 +31,14 @@ export function weeksTogether(weeks: readonly (BoardWeek | null)[]): BoardWeek |
   }
 }
 
-/** The days in the shortest form that is still clear, such as 13–19/12 or 28/11–04/12, with the year when asked. */
+/**
+ * The days in the shortest form that is still clear, such as 13–19/12 or 28/11–04/12, with the year of the last one when
+ * asked: a week that runs into January leaves no doubt about the year it began in.
+ */
 export function weekLabel({ from, to }: BoardWeek, withYear = false) {
-  const [fromYear, fromMonth, fromDay] = from.split("-")
+  const [, fromMonth, fromDay] = from.split("-")
   const [toYear, toMonth, toDay] = to.split("-")
   const end = `${toDay}/${toMonth}${withYear ? `/${toYear}` : ""}`
-  if (withYear && fromYear !== toYear) return `${fromDay}/${fromMonth}/${fromYear}–${end}`
   return fromMonth === toMonth ? `${fromDay}–${end}` : `${fromDay}/${fromMonth}–${end}`
 }
 
