@@ -90,13 +90,17 @@ def _columns(rows: list[Row]) -> list[list[Row]]:
 
 
 SEEN_IN_ORDER = 3
+# A head another row shows this many times as often is that row's: seen here it was taken for the one that stands here.
+ELSEWHERE = 3
 
 
-def _placed(col: list[Row], side: str, by_hero: dict) -> tuple[int, int]:
-    """How many rows of a column have the head seen most beside them at its own lane's place, and how many elsewhere."""
+def _placed(col: list[Row], side: str, by_hero: dict, most: dict) -> tuple[int, int]:
+    """How many rows of a column have the head seen most beside them at its own lane's place, and how many elsewhere.
+    most: how often the row that saw a head most saw it."""
     own = other = 0
     for i, r in enumerate(col):
-        top = sorted(r.strip.heroes.items(), key=lambda x: -x[1])[:2]
+        heads = {h: n for h, n in r.strip.heroes.items() if n * ELSEWHERE > most[h]}
+        top = sorted(heads.items(), key=lambda x: -x[1])[:2]
         if not top or (len(top) == 2 and top[0][1] == top[1][1]):
             continue
         p = by_hero.get(top[0][0])
@@ -134,7 +138,8 @@ def bind(rows: list[Row], participants: list[dict]) -> list[str]:
     else:
         col_sides = [max(sides, key=lambda s: votes(c, s)) for c in cols]
         notes.append(f"panel has {len(cols)} columns")
-    placed = [_placed(col, side, by_hero) for col, side in zip(cols, col_sides)]
+    most = {h: max(r.strip.heroes.get(h, 0) for r in rows) for r in rows for h in r.strip.heroes}
+    placed = [_placed(col, side, by_hero, most) for col, side in zip(cols, col_sides)]
     by_lane = sum(own for own, _ in placed) >= SEEN_IN_ORDER and not any(other for _, other in placed)
     for col, side, (own, _) in zip(cols, col_sides, placed):
         team = [p for p in participants if p["side"] == side]

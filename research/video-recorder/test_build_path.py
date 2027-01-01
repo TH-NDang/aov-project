@@ -80,6 +80,11 @@ class BindTest(unittest.TestCase):
                  ("RED", 1): {"RED MID": 1}}
         self.assertEqual(self.bound(heads), [None] * 10)
 
+    def test_a_head_taken_for_one_that_another_row_shows_says_nothing(self):
+        heads = {("BLUE", 0): {"RED TOP": 4}, ("BLUE", 1): {"BLUE JUNGLE": 42}, ("BLUE", 2): {"BLUE MID": 2},
+                 ("RED", 0): {"RED TOP": 43}, ("RED", 1): {"RED JUNGLE": 2}}
+        self.assertEqual(self.bound(heads), [p["heroId"] for p in self.PEOPLE])
+
     def test_two_heads_say_too_little_about_the_order(self):
         self.assertEqual(self.bound({("BLUE", 0): {"BLUE TOP": 2}, ("RED", 0): {"RED TOP": 2}}), [None] * 10)
 
