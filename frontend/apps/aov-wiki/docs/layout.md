@@ -370,8 +370,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   với lần trước". Chỉ có một lần chụp thì trang không có ô chọn, không có phần tăng giảm, bảng vẫn đủ.
 - **Tướng được chỉnh**: thẻ từng tướng mà bản đó đổi, loại thay đổi và ba tỷ lệ kèm mức tăng giảm. Wide tám thẻ rồi "Xem cả
   N tướng", compact một hàng vuốt ngang.
-- **Tăng giảm mạnh nhất** (`rankingMovers`): thắng, chọn, cấm; năm tướng tăng và năm tướng giảm mỗi cột, compact ba tướng
-  và một thanh chuyển. Tỷ lệ thắng chỉ xét tướng có tỷ lệ chọn từ 1% ở cả hai lần, vì số trận quá ít thì tỷ lệ nhảy.
+- **Tăng giảm mạnh nhất** (`rankingMovers`, `RankedMovers`): ba cột thắng, chọn, cấm; mỗi cột năm tướng tăng rồi năm tướng
+  giảm, compact mỗi bên ba tướng và một thanh chuyển. Mỗi tướng ghi tỷ lệ trước, sau và mức đổi có dấu cộng hoặc trừ. Không
+  dùng thanh hay đường màu để tả mức đổi, vì khó đọc và chỉ lặp lại con số. Tỷ lệ thắng chỉ xét tướng có tỷ lệ chọn từ 1% ở cả hai lần, vì số trận quá ít thì tỷ lệ nhảy.
   Khu vực ít trận (`boardMatches`, hiện là Indonesia) chỉ kể tướng lệch hơn mức may rủi, và đầu trang ghi "Ít trận nên tỷ
   lệ thắng dễ dao động".
 - **Tất cả tướng**: bộ lọc vai trò và "Đổi ở bản này", rồi các cách xem (`view`): Tỷ lệ (tier, ba tỷ lệ, đường xu hướng),
@@ -386,9 +387,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   bản cập nhật một ngày khác nhau. Thay vào đó: "Mạnh ở mọi khu vực" (T0 hoặc T1 ở mọi nơi), "Mỗi nơi một khác" (T0 hoặc T1
   ở một nơi, thấp hơn từ hai bậc ở nơi khác), tier của từng khu vực và khoảng thấp nhất đến cao nhất cạnh mỗi tỷ lệ, thêm
   cách xem Khu vực (một tỷ lệ ở mọi khu vực, xếp theo mức chênh). Bấm một tướng thấy mọi chỉ số, mỗi khu vực một cột.
-- **Màu**: tăng là đỏ, giảm là xanh lá, như dấu Tăng và Giảm của ghi chú cập nhật; màu nằm ở mũi tên, con số giữ màu chữ. Tỷ
-  lệ so bằng điểm phần trăm, chỉ số mỗi trận so bằng phần trăm; dưới 0,1 điểm hoặc 0,5% là "=".
-- **Tier** là của `@aov/ui/lib/hero-tier` (ADR-069), ở mọi nơi của Wiki và Admin. Bậc mà game tự ghi không hiện ở đâu. Tier đổi so với mốc thì có mũi tên và tier cũ.
+- **Dấu tăng giảm** (`WayMark`): đúng dấu Tăng (đường đi lên, đỏ) và Giảm (đường đi xuống, xanh lá) của trang tướng và ghi
+  chú cập nhật; màu chỉ nằm ở dấu, con số giữ màu chữ. Tỷ lệ so bằng điểm phần trăm, chỉ số mỗi trận so bằng phần trăm; dưới 0,1 điểm hoặc 0,5% là "=".
+- **Tier** là của `@aov/ui/lib/hero-tier` (ADR-069), ở mọi nơi của Wiki và Admin. Bậc mà game tự ghi không hiện ở đâu. Tier đổi so với mốc thì có dấu tăng giảm và tier cũ.
 
 ## Kho trang bị
 
