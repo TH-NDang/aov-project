@@ -130,5 +130,33 @@ class ThingsTest(unittest.TestCase):
             self.assertEqual(catalog.kept_looks(folder, "blessing"), [])
 
 
+class RetiredItemsTest(unittest.TestCase):
+    LISTS = {"v1": ["axe", "sword"], "v2": ["sword", "gem"], "v3": ["sword"]}
+
+    def retired(self, known, asked=None):
+        def rows(base, kind, scope, tag=""):
+            if kind == "patches":
+                return PATCHES
+            if asked is not None:
+                asked.append(scope["patchVariantId"])
+            return [{"id": i} for i in self.LISTS[scope["patchVariantId"]]]
+
+        with mock.patch.object(catalog, "_rows", rows):
+            return [row["id"] for row in catalog.retired_items("https://wiki", "VN", "vi-VN", known)]
+
+    def test_an_item_of_an_older_list_alone_is_retired(self):
+        self.assertEqual(self.retired({"sword", "gem"}), ["axe"])
+
+    def test_the_last_list_of_each_year_is_asked_for(self):
+        asked = []
+
+        self.retired({"sword"}, asked)
+
+        self.assertEqual(sorted(asked), ["v1", "v3"])
+
+    def test_no_wiki_gives_no_retired_items(self):
+        with mock.patch.object(catalog, "_rows", side_effect=OSError("down")):
+            self.assertEqual(catalog.retired_items("https://wiki", "VN", "vi-VN", set()), [])
+
 if __name__ == "__main__":
     unittest.main()
