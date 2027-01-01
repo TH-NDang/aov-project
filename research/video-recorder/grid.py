@@ -172,12 +172,17 @@ def native_sizes(width: int, height: int) -> list[tuple[str, list[Strip]]]:
             for name, (left, right, top, step, pitch, side) in NATIVE_SIZES.items()]
 
 
-def w26(width: int, height: int) -> list[Strip]:
+def w26(width: int, height: int, columns: tuple[float, float] = (650.7, 1077.7)) -> list[Strip]:
     """The strips of the panel the Vietnamese league broadcasts draw at the bottom, one team on each
     side of the middle; measured on 1920x1080 frames of 2026."""
     k = width / 1920
     return [Strip(x * k, y * k, 33.15 * k, 27 * k, seen=SLOTS)
-            for x in (650.7, 1077.7) for y in (877.0, 920.0, 962.0, 1004.0, 1046.0)]
+            for x in columns for y in (877.0, 920.0, 962.0, 1004.0, 1046.0)]
+
+
+def w26_lead(width: int, height: int) -> list[Strip]:
+    """The same panel as some matches show it: the teams closer together, the gold lead of each lane between them."""
+    return w26(width, height, (724.0, 1003.0))
 
 
 def w26_stats(width: int, height: int) -> list[Strip]:

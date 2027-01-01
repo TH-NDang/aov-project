@@ -36,6 +36,7 @@ PART_READ_NOTE = {"enchantments": "Video chiếu đủ phù hiệu nhưng có ô
 REFUSED = os.path.splitext(LEDGER)[0] + ".refused.jsonl"
 # GameRules of community-service.
 MAX_BUILD_STEPS = 24
+MAX_BUILD_REPLACED = 2
 INVENTORY_SLOTS = 6
 MAX_DRAFT_TURNS = 40
 MAX_BANS = 4
@@ -112,23 +113,30 @@ def fit_span(span: dict, live: int | None) -> dict | None:
 
 
 def fit_build(steps: list[dict], duration: int | None) -> list[dict] | None:
-    """The steps as the API takes a build: each item once (an item bought again keeps only its first step), a step
-    replacing only items bought before it and still held, times within the game that never go back, at most 24 steps
-    and 6 items held at the end. None when the steps cannot be made to fit."""
-    built, held, out, previous = set(), set(), [], None
+    """The steps as the API takes a build: each item once (an item bought again keeps only its first step, and the next
+    step replaces what it had replaced), a step replacing at most two items bought before it and still held (the next
+    step takes the others), times within the game that never go back, at most 24 steps and 6 items held at the end.
+    None when the steps cannot be made to fit."""
+    built, held, out, previous, waiting = set(), set(), [], None, []
     for step in steps:
         item, at = _key(step.get("item")), step.get("atSeconds")
         if item is None or item in built:
+            waiting += step.get("replaces") or []
             continue
         if at is not None and (at < 0 or (duration is not None and at > duration)
                                or (previous is not None and at < previous)):
             continue
         step = dict(step)
+        if waiting:
+            step["replaces"], waiting = [*(step.get("replaces") or []), *waiting], []
         if "replaces" in step:
             replaces, named = [], set()
             for gone in step["replaces"] or []:
                 key = _key(gone)
                 if key and key != item and key not in named and key in held:
+                    if len(replaces) == MAX_BUILD_REPLACED:
+                        waiting.append(gone)
+                        continue
                     named.add(key)
                     held.discard(key)
                     replaces.append(gone)

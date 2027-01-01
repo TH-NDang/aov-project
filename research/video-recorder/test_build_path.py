@@ -1,7 +1,9 @@
 import unittest
 from collections import Counter
 
-from build_path import LANES, Observation, Row, bind, held_spans, steps_of
+import numpy as np
+
+from build_path import LANES, Observation, Row, agreed, bind, held_spans, read_rows, steps_of
 from grid import Strip
 
 CATALOG = {
@@ -18,6 +20,40 @@ CATALOG = {
 
 def seen(*readings):
     return [Observation(float(t), list(items)) for t, items in readings]
+
+
+def leaning(*shown):
+    """One observation every thirty seconds: an item in capitals leans only."""
+    return [Observation(30.0 * n, [i] if i.islower() else [], int(i.isupper()), [i.lower()] if i.isupper() else [])
+            for n, i in enumerate(shown)]
+
+
+class AgreedTest(unittest.TestCase):
+    def test_slots_that_lean_to_the_item_read_beside_them_count_as_that_item(self):
+        seen = agreed(leaning("EYE", "eye", "EYE"))
+
+        self.assertEqual([(o.items, o.unknown, o.leaning) for o in seen], [(["eye"], 0, [])] * 3)
+
+    def test_a_short_stretch_that_only_leans_stays_unclear(self):
+        seen = agreed(leaning("EYE", "EYE", "EYE", "EYE", "stars"))
+
+        self.assertEqual([o.items for o in seen], [[], [], [], [], ["stars"]])
+
+    def test_a_long_stretch_that_only_leans_counts(self):
+        seen = agreed(leaning(*["EYE"] * 5))
+
+        self.assertEqual([o.items for o in seen], [["eye"]] * 5)
+
+    def test_a_slot_that_leans_to_another_item_ends_the_stretch(self):
+        seen = agreed(leaning("eye", "EYE", "STARS", "EYE", "stars"))
+
+        self.assertEqual([o.items for o in seen], [["eye"], [], [], [], ["stars"]])
+
+    def test_the_observations_themselves_stay_as_read(self):
+        seen = leaning("EYE", "eye", "EYE")
+        agreed(seen)
+
+        self.assertEqual([o.items for o in seen], [[], ["eye"], []])
 
 
 class HeldSpansTest(unittest.TestCase):
@@ -40,6 +76,24 @@ class HeldSpansTest(unittest.TestCase):
         self.assertEqual(held_spans(readings)["sword"], [(0, 5)])
 
 
+class ReadRowsTest(unittest.TestCase):
+    """One row of six slots thirty pixels wide; the reader names an item in every one of them."""
+
+    class Sure:
+        def read(self, frame, boxes):
+            return [("sword", 0.9, 0.5)] * len(boxes)
+
+    def read(self, frame):
+        return read_rows(frame, [Row(Strip(0, 0, 30, 30))], self.Sure())[0]
+
+    def test_a_flat_slot_is_empty_whatever_it_resembles(self):
+        frame = np.zeros((30, 180, 3), np.uint8)
+        frame[:] = (90, 20, 10)
+        frame[:, :30] = np.random.default_rng(1).integers(0, 255, (30, 30, 3))
+
+        self.assertEqual(self.read(frame)[0], ["sword"])
+
+
 class BindTest(unittest.TestCase):
     """heads: {(side, row): {hero: times seen}}; the hero of a seat is called by its side and lane, as "BLUE TOP"."""
 
@@ -59,6 +113,11 @@ class BindTest(unittest.TestCase):
         heads = {("BLUE", 0): {"BLUE TOP": 2}, ("RED", 0): {"RED TOP": 2}, ("RED", 3): {"RED DRAGON": 1},
                  ("RED", 1): {"RED MID": 1}}
         self.assertEqual(self.bound(heads), [None] * 10)
+
+    def test_a_head_taken_for_one_that_another_row_shows_says_nothing(self):
+        heads = {("BLUE", 0): {"RED TOP": 4}, ("BLUE", 1): {"BLUE JUNGLE": 42}, ("BLUE", 2): {"BLUE MID": 2},
+                 ("RED", 0): {"RED TOP": 43}, ("RED", 1): {"RED JUNGLE": 2}}
+        self.assertEqual(self.bound(heads), [p["heroId"] for p in self.PEOPLE])
 
     def test_two_heads_say_too_little_about_the_order(self):
         self.assertEqual(self.bound({("BLUE", 0): {"BLUE TOP": 2}, ("RED", 0): {"RED TOP": 2}}), [None] * 10)

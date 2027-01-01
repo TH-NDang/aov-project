@@ -22,8 +22,14 @@ import grid
 
 ITEM = 0.62
 ITEM_MARGIN = 0.12
+# Two drawings alike can keep the margin small on every frame: a slot that leads by this much leans to its item.
+LEANING = 0.04
+# A lean counts within so many observations in a row that all show the item: fewer when one of them is sure.
+AGREED, AGREED_UNSURE = 3, 5
 EMPTY = 0.05
 EMPTY_TEXTURE = 30.0
+# No icon is this flat, whatever it may look like.
+FLAT = 20.0
 LANES = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
 PROTECTIVE = {"giap-ho-menh"}
 PROTECTIVE_ON_PHYSICAL = {"qua-cau-bang-suong"}
@@ -34,6 +40,7 @@ class Observation:
     second: float
     items: list[str]
     unknown: int = 0
+    leaning: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -46,30 +53,33 @@ class Row:
     unseen: int = 0
 
 
-def read_rows(frame: np.ndarray, rows: list[Row], reader) -> list[tuple[list[str], int] | None]:
-    """What every row shows on one frame: the items read for sure and how many slots could not be read (a level-up
-    mark or a flash over them). None for a row that cannot be read: most of it unclear (a dead player's grey row, a
+def read_rows(frame: np.ndarray, rows: list[Row], reader) -> list[tuple[list[str], int, list[str]] | None]:
+    """What every row shows on one frame: the items read for sure, how many slots could not be read (a level-up
+    mark or a flash over them) and the items such slots lean to. None for a row that cannot be read: most of it unclear (a dead player's grey row, a
     replay or an advert over the panel), or nothing at all where items were before (another overlay)."""
     boxes = [b for r in rows for b in r.strip.boxes()]
     readings = reader.read(frame, boxes)
     out = []
     for k, r in enumerate(rows):
-        items, unclear = [], 0
+        items, unclear, leaning = [], 0, []
         accept = ITEM if r.strip.side >= 29 else ITEM - 0.04
         for (x, y, side), (iid, score, margin) in zip(r.strip.boxes(), readings[k * 6:(k + 1) * 6]):
+            crop = frame[int(y + side * 0.2):int(y + side * 0.8), int(x + side * 0.2):int(x + side * 0.8)]
+            # How much the crop varies within each colour: an empty slot is flat, whatever colour its panel has.
+            texture = float(np.sqrt(crop.reshape(-1, 3).var(axis=0).mean()))
+            if texture <= FLAT or (score <= EMPTY and texture <= EMPTY_TEXTURE) or (score <= 0.25 and texture <= 22):
+                continue
             if score >= accept and margin >= ITEM_MARGIN:
                 items.append(iid)
                 continue
-            crop = frame[int(y + side * 0.2):int(y + side * 0.8), int(x + side * 0.2):int(x + side * 0.8)]
-            texture = float(crop.std())
-            if (score <= EMPTY and texture <= EMPTY_TEXTURE) or (score <= 0.25 and texture <= 22):
-                continue
             unclear += 1
+            if score >= accept and margin >= LEANING:
+                leaning.append(iid)
         had = any(x.items for x in r.seen)
         if unclear >= 3 or (had and not items):
             out.append(None)
         else:
-            out.append((items, unclear))
+            out.append((items, unclear, leaning))
     if sum(1 for o in out if o is None) >= 6:
         return [None] * len(rows)
     return out
@@ -87,13 +97,17 @@ def _columns(rows: list[Row]) -> list[list[Row]]:
 
 
 SEEN_IN_ORDER = 3
+# A head another row shows this many times as often is that row's: seen here it was taken for the one that stands here.
+ELSEWHERE = 3
 
 
-def _placed(col: list[Row], side: str, by_hero: dict) -> tuple[int, int]:
-    """How many rows of a column have the head seen most beside them at its own lane's place, and how many elsewhere."""
+def _placed(col: list[Row], side: str, by_hero: dict, most: dict) -> tuple[int, int]:
+    """How many rows of a column have the head seen most beside them at its own lane's place, and how many elsewhere.
+    most: how often the row that saw a head most saw it."""
     own = other = 0
     for i, r in enumerate(col):
-        top = sorted(r.strip.heroes.items(), key=lambda x: -x[1])[:2]
+        heads = {h: n for h, n in r.strip.heroes.items() if n * ELSEWHERE > most[h]}
+        top = sorted(heads.items(), key=lambda x: -x[1])[:2]
         if not top or (len(top) == 2 and top[0][1] == top[1][1]):
             continue
         p = by_hero.get(top[0][0])
@@ -131,7 +145,8 @@ def bind(rows: list[Row], participants: list[dict]) -> list[str]:
     else:
         col_sides = [max(sides, key=lambda s: votes(c, s)) for c in cols]
         notes.append(f"panel has {len(cols)} columns")
-    placed = [_placed(col, side, by_hero) for col, side in zip(cols, col_sides)]
+    most = {h: max(r.strip.heroes.get(h, 0) for r in rows) for r in rows for h in r.strip.heroes}
+    placed = [_placed(col, side, by_hero, most) for col, side in zip(cols, col_sides)]
     by_lane = sum(own for own, _ in placed) >= SEEN_IN_ORDER and not any(other for _, other in placed)
     for col, side, (own, _) in zip(cols, col_sides, placed):
         team = [p for p in participants if p["side"] == side]
@@ -175,6 +190,28 @@ def bind(rows: list[Row], participants: list[dict]) -> list[str]:
         if r.hero:
             r.lane = by_hero[r.hero]["lane"]
     return notes
+
+
+def agreed(seen: list[Observation]) -> list[Observation]:
+    """The observations with the slots that only lean to an item read as that item, where enough observations in a row
+    show it: one frame may take an eye for two stars, a whole stretch of the game does not."""
+    out = [Observation(o.second, list(o.items), o.unknown, list(o.leaning)) for o in seen]
+    for iid in {i for o in seen for i in o.leaning}:
+        shows = [iid in o.items or iid in o.leaning for o in seen]
+        start = 0
+        while start < len(seen):
+            end = start
+            while end < len(seen) and shows[end]:
+                end += 1
+            sure = any(iid in o.items for o in seen[start:end])
+            if end - start >= (AGREED if sure else AGREED_UNSURE):
+                for o in out[start:end]:
+                    while iid in o.leaning:
+                        o.leaning.remove(iid)
+                        o.items.append(iid)
+                        o.unknown = max(0, o.unknown - 1)
+            start = max(end, start + 1)
+    return out
 
 
 def held_spans(seen: list[Observation]) -> dict[str, list[tuple[int, int]]]:
@@ -222,6 +259,7 @@ def steps_of(seen: list[Observation], catalog: dict, physical: bool, end_items: 
     end_items are the tier 2-3 items of the end screen, which can show what was bought after the last observation;
     end_complete says the end screen named all six slots, so an item missing from it is gone."""
     notes = []
+    seen = agreed(seen)
     spans = held_spans(seen)
     last = len(seen) - 1
     held_at_end = {i for i, runs in spans.items() if runs[-1][1] == last}

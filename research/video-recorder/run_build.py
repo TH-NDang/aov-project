@@ -122,68 +122,63 @@ def portrait_votes(kit, frames, strips, hero_ids) -> None:
                 s.heroes[ranked[0][0]] += 1
 
 
-# Rows of the team read less often, of the sixty a sample of frames holds: a lattice that meets one column of the board
-# only reads next to none of the other.
-WEAKER_TEAM = 5
+# A board stands wrong when more than this share of its rows cannot be read on the frames that show it best.
+UNREAD = 1 / 3
 
 
-def readable(kit, frames, strips, sample=12):
-    """How many rows of a sample of frames read cleanly with at least one item, how many items they read (a lattice one
-    slot off still reads most rows, but fewer items), and the rows of the team read less often."""
+def told(kit, frames, strips) -> tuple[int, int]:
+    """How many items the strips show on the frames, and how many rows cannot be read."""
     rows = [build_path.Row(s) for s in strips]
-    teams = [0, 0]
-    items = 0
-    for t, frame in frames[len(frames) // 2::max(1, len(frames) // (2 * sample))][:sample]:
-        for k, o in enumerate(build_path.read_rows(frame, rows, kit.slots)):
-            if o and o[0]:
-                teams[2 * k // len(rows)] += 1
-                items += len(o[0])
-    return sum(teams), items, min(teams)
+    seen = [o for frame in frames for o in build_path.read_rows(frame, rows, kit.slots)]
+    return sum(len(o[0]) for o in seen if o), sum(1 for o in seen if o is None)
+
+
+def by_boards(kit, frames, known):
+    """The known board that meets the frames best, laid on frames of the later game."""
+    width, height = frames[0][1].shape[1], frames[0][1].shape[0]
+    boards = [("w26", grid.w26(width, height)), ("w26-lead", grid.w26_lead(width, height)),
+              ("w26-stats", grid.w26_stats(width, height)), ("aic26", grid.aic26(width, height)),
+              ("native", grid.native(width, height))]
+    boards += grid.native_sizes(width, height)
+    if known:
+        boards.insert(0, ("previous", known))
+    return board_fit.fit(kit.slots, frames, boards)
+
+
+def by_icons(kit, frames):
+    """The board found from the item icons themselves, for a broadcast that draws one nobody measured."""
+    boxes = []
+    for t, frame in (frames[len(frames) // 2::2] + frames[len(frames) // 4:len(frames) // 2:2])[:30]:
+        boxes += [box for x, box in detect_bottom(kit.detect, frame) if x.kind == "item"]
+    strips = grid.complete(grid.strips(boxes))
+    return (strips, "icons") if len(strips) == 10 else None
 
 
 def lattice(kit, frames, known=None):
-    """The panel strips of a game. The cheap lattices first (the game before in the same video, the standard panel
-    of the Vietnamese broadcasts, the board of AIC 2026, the game's own observer panel), the one reading the most items
-    when it reads both teams well; else the lattice found from item icons on frames; else a known one moved to
-    where the board stands. When none reads both teams well, the one reading the most; None when nothing reads."""
-    width, height = frames[0][1].shape[1], frames[0][1].shape[0]
-    cheap = [("w26", grid.w26(width, height)), ("w26-stats", grid.w26_stats(width, height)),
-             ("aic26", grid.aic26(width, height)), ("native", grid.native(width, height))]
-    if known:
-        cheap.insert(0, ("previous", known))
-    tried = []
-
-    def score(how, strips):
-        good, items, weaker = readable(kit, frames, strips)
-        tried.append(board_fit.Tried(good >= 25 and weaker >= WEAKER_TEAM, good >= 25, items, good, how, strips))
-
-    for how, strips in cheap:
-        score(how, strips)
-    first = board_fit.at_once(tried)
-    if first:
-        return first.strips, first.how
-
-    boxes = []
-    order = frames[len(frames) // 2::2] + frames[len(frames) // 4:len(frames) // 2:2]
-    for looked, (t, frame) in enumerate(order[:30]):
-        boxes += [box for x, box in detect_bottom(kit.detect, frame) if x.kind == "item"]
-        if len(boxes) >= 150 and looked >= 7:
+    """The panel strips of a game and how they were found: a known board, or the one found from item icons when none
+    is met or the rows of the one met cannot be read. Either is moved to where its items stand."""
+    best = 0, None, None
+    for found in (lambda: by_boards(kit, frames, known), lambda: by_icons(kit, frames)):
+        strips, how = found() or (None, None)
+        if strips is None:
+            continue
+        late = sorted((board_fit.clear_items(kit.slots, f, [strips[1], strips[3], strips[6], strips[8]]), k)
+                      for k, (_, f) in enumerate(frames))[::-1][:6]
+        shown = [frames[k][1] for n, k in late if n >= 3]
+        if not shown:
+            continue
+        strips = board_fit.settle(kit.slots, shown, strips)
+        strips, rows = board_fit.in_rows(kit.slots, shown, strips)
+        strips, moves = board_fit.in_step(kit.slots, shown, strips)
+        if rows or any(moves):
+            strips = board_fit.settle(kit.slots, shown, strips)
+            how += f" moved {moves[0]} {moves[1]}" + (f" rows {rows}" if rows else "")
+        items, unread = told(kit, shown, strips)
+        if items > best[0]:
+            best = items, strips, how
+        if unread <= UNREAD * len(strips) * len(shown):
             break
-    strips = grid.complete(grid.strips(boxes))
-    if len(strips) == 10:
-        score("icons", strips)
-    best = board_fit.best(tried)
-    if best.both:
-        return best.strips, best.how
-
-    fitted = board_fit.fit(kit.slots, frames, cheap + grid.native_sizes(width, height))
-    if fitted:
-        score(f"fitted {fitted[1]}", fitted[0])
-        best = board_fit.best(tried)
-    if best.rows >= 10:
-        return best.strips, best.how
-    # A board shown only now and then is on few frames of any sample, so the fit itself has to do.
-    return (fitted[0], f"fitted {fitted[1]}") if fitted else (None, None)
+    return best[1], best[2]
 
 
 def cached_keyframes(source, game, seconds):
@@ -235,13 +230,14 @@ def read_game(kit: Kit, source: dash.DashSource, game: dict, step: float, sheets
             if got is None:
                 r.unseen += 1
             else:
-                r.seen.append(build_path.Observation(to_game(t), got[0], got[1]))
+                r.seen.append(build_path.Observation(to_game(t), *got))
     result = {"gameId": game["id"], "status": "OK", "video": content.get("sourceUrl"), "frames": len(frames),
               "panel": how, "fetchSeconds": round(fetched, 1), "participants": people,
               "strips": [{"box": [round(r.strip.x0, 1), round(r.strip.y, 1), round(r.strip.pitch, 2),
                                   round(r.strip.side, 1)],
                           "votes": dict(r.strip.heroes), "unseen": r.unseen,
-                          "observations": [[round(o.second, 1), o.items, o.unknown] for o in r.seen]} for r in rows]}
+                          "observations": [[round(o.second, 1), o.items, o.unknown, *([o.leaning] if o.leaning else [])]
+                                           for o in r.seen]} for r in rows]}
     derive.derive(result, kit.by_id)
     by_hero = {p["heroId"]: p for p in people}
     build_path.bind(rows, people)
