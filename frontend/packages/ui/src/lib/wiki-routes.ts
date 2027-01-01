@@ -73,6 +73,7 @@ const SECTION_WORDS = {
   skins: segment("trang-phuc", "skins"),
   "battle-pass": segment("so-su-menh", "battle-pass"),
   ranked: segment("meta-tuong", "hero-meta"),
+  matchups: segment("tuong-quan-tuong", "hero-matchups"),
   warehouse: segment("kho", "armory"),
   terms: segment("thuat-ngu", "glossary"),
   modes: segment("che-do", "modes"),
@@ -133,6 +134,8 @@ const WAREHOUSE_KINDS: Record<WarehouseTab, WikiSlugKind> = {
 /** Which kind the entry segment of each section names; patches keep their date code in every language. */
 const SECTION_KINDS: Partial<Record<Section, WikiSlugKind>> = {
   hero: "hero",
+  // The hero whose counters are being read.
+  matchups: "hero",
   terms: "term",
   modes: "mode",
   map: "mode",

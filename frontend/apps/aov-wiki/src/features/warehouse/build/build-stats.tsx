@@ -7,7 +7,7 @@ import type { HeroListItem } from "../../../lib/hero-api"
 import { MAX_HERO_LEVEL, type StatGroup } from "../../../lib/hero-stat-analysis"
 import { BUILD_PANEL_ID, PART_NAMES } from "./build-board"
 import { Fold, FoldHead, useFolds } from "./build-fold"
-import { BuildPeek } from "./build-peek"
+import { PiecePeek } from "../../../components/piece-peek"
 import { sourceCard, sourceKind } from "./build-source-card"
 import { StatHint } from "./build-stat-hint"
 import { StatConditions, StatMoments, StatSources, type SourcePeek } from "./build-stat-sources"
@@ -202,7 +202,7 @@ export function BuildStats({
       {pending ? (
         <div className="wiki-build-stats-waiting" aria-busy="true" />
       ) : (
-        <BuildPeek
+        <PiecePeek
           card={(piece) => sourceCard(piece, { hero, own, slots, catalog }, locale)}
           sheet={(piece) => text(...sourceKind(piece))}
         >
@@ -254,7 +254,7 @@ export function BuildStats({
               )}
             </>
           )}
-        </BuildPeek>
+        </PiecePeek>
       )}
     </section>
   )

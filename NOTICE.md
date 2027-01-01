@@ -37,11 +37,15 @@ Valor Awards X. They belong to the broadcaster and show real people: do not reus
 
 If you reuse these parts, credit the source and keep its licence.
 
+`frontend/apps/aov-wiki/src/features/matchups/matchups.json` counts in the tier list, the counters and the difficulty of
+heroes that QZADD gathered from professional and top-ranked players in Thailand (November 2026). Only the judgements are
+taken, no pictures, and the page names QZADD as their source.
+
 ## Drawings, fonts and code by others
 
 | Work | Where | Licence |
 |---|---|---|
-| [Game Icons](https://game-icons.net) by Lorc, Delapouite and contributors | `frontend/packages/ui/src/lib/game-icon-paths.ts`, `gameplay-art.svg` and `trait-art.svg` in `frontend/packages/ui/src/assets/`; some shapes are changed | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Game Icons](https://game-icons.net) by Lorc, Delapouite and contributors | `frontend/packages/ui/src/lib/game-icon-paths.ts`, `gameplay-art.svg` and `trait-art.svg` in `frontend/packages/ui/src/assets/`; some shapes are changed, and `shield-breaker` is drawn for this project | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | [flag-icons](https://github.com/lipis/flag-icons) | `frontend/packages/ui/src/assets/reference-flags/`, `frontend/apps/aov-wiki/public/icons/flags/` | MIT, [text](frontend/packages/ui/src/assets/reference-flags/LICENSE.flag-icons) |
 | [Simple Icons](https://simpleicons.org) | `frontend/packages/ui/src/assets/social/`, `frontend/apps/admin-aov/src/features/community/social-logos/` | CC0 1.0, text beside the files; the marks stay trademarks of their owners |
 | [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro) | `fonts/` of the login themes in `backend/wiki-service/infra/local/keycloak-themes/` | SIL OFL 1.1, text beside the files |

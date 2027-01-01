@@ -1,0 +1,236 @@
+/* The card of a hero, a pair or an item (matchup-card.tsx), beside what it is about or as a sheet on a phone. */
+.wiki-matchup-peek[data-slot="popover-content"] {
+  --aov-bg: var(--aov-popover-ground);
+  width: min(372px, calc(100vw - 24px));
+}
+/* Its card names what it is about, so the sheet does not say the name twice. */
+.wiki-matchup-peek.public-bottom-drawer {
+  --public-bottom-heading-display: none;
+  --public-bottom-body-padding: 6px 16px max(16px, env(safe-area-inset-bottom));
+}
+.wiki-matchup-card {
+  --wiki-matchup-face: 46px;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+.wiki-matchup-card p,
+.wiki-matchup-card h4 {
+  margin: 0;
+}
+.wiki-matchup-card h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+.wiki-matchup-card strong {
+  color: var(--aov-text);
+  font: var(--wiki-type-entry);
+}
+.wiki-matchup-card-side > ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-matchup-card-side li > button,
+.wiki-matchup-card-side li[data-still] {
+  display: grid;
+  width: 100%;
+  align-content: start;
+  justify-items: center;
+  gap: 5px;
+  border-radius: 10px;
+  text-align: center;
+}
+.wiki-matchup-card-side b {
+  width: 100%;
+  color: var(--aov-text);
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.wiki-matchup-card-side small {
+  margin-top: -4px;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.wiki-matchup-card-side button:focus-visible,
+.wiki-matchup-card-back:focus-visible,
+.wiki-matchup-card-proof > summary:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-matchup-card-hero {
+  --wiki-matchup-face: 52px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  border-block: 1px solid var(--aov-line-strong);
+  padding: 11px 0;
+}
+.wiki-matchup-card-hero p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.wiki-matchup-card-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.wiki-matchup-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  border-block: 1px solid var(--aov-line-strong);
+  padding: 9px 0;
+}
+.wiki-matchup-card section > p {
+  margin-top: 4px;
+}
+.wiki-matchup-card-roles {
+  --wiki-hero-glyph-size: 17px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-matchup-card-roles > li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.wiki-matchup-card-note {
+  color: var(--aov-muted);
+}
+.wiki-matchup-card-kit,
+.wiki-matchup-card-proof > ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-matchup-card-kit {
+  border-top: 1px solid var(--aov-line-strong);
+  padding-top: 10px;
+}
+.wiki-matchup-card-kit > li,
+.wiki-matchup-card-proof li {
+  display: grid;
+  gap: 1px;
+}
+.wiki-matchup-card-kit b,
+.wiki-matchup-card-proof b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--aov-text);
+  font: 500 0.8125rem/1.125rem var(--wiki-font-reading);
+}
+.wiki-matchup-card-proof {
+  border-top: 1px solid var(--aov-line-strong);
+}
+.wiki-matchup-card-proof > summary {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.wiki-matchup-card-proof > summary::-webkit-details-marker {
+  display: none;
+}
+.wiki-matchup-card-proof > summary > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-matchup-card-proof > summary > small {
+  margin-left: auto;
+  color: var(--aov-muted);
+  font: inherit;
+  white-space: nowrap;
+}
+.wiki-matchup-card-proof > summary > svg {
+  flex: none;
+  transition: rotate 160ms;
+}
+.wiki-matchup-card-proof[open] > summary > svg {
+  rotate: 180deg;
+}
+.wiki-matchup-card-ways {
+  display: flex;
+  gap: 8px;
+}
+.wiki-matchup-card-ways > a[data-main] {
+  display: inline-flex;
+  min-height: 38px;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--aov-radius-control);
+  padding: 0 10px;
+  background: var(--aov-accent);
+  color: var(--aov-on-accent);
+  font: 600 0.8125rem/1.25rem var(--wiki-font-reading);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wiki-matchup-card-ways > a[data-main]:hover {
+  background: var(--aov-accent-strong);
+}
+.wiki-matchup-card-ways > a[data-main]:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-matchup-card-back {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  margin: -6px 0 -4px -6px;
+  border-radius: var(--aov-radius-pill);
+  padding: 0 10px 0 4px;
+  color: var(--aov-text-soft);
+}
+.wiki-matchup-card-back > svg {
+  rotate: 90deg;
+}
+@media (hover: hover) {
+  .wiki-matchup-card-side button:hover {
+    --wiki-matchup-ring: 0 0 0 2px var(--wiki-edge);
+  }
+  .wiki-matchup-card-back:hover {
+    color: var(--aov-text);
+  }
+}
+/* As a sheet, larger under the thumb. */
+@media (max-width: 899.98px) {
+  .wiki-matchup-card {
+    --wiki-matchup-face: 52px;
+    gap: 14px;
+  }
+  .wiki-matchup-card-ways > a,
+  .wiki-matchup-card-ways > a[data-main] {
+    min-height: 46px;
+    font: var(--wiki-type-category);
+  }
+  .wiki-matchup-card-back {
+    min-height: 40px;
+  }
+}

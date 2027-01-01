@@ -1,0 +1,55 @@
+/* What the figures are made of (how-counted.tsx). */
+.wiki-matchups-how {
+  display: inline-flex;
+  min-height: 40px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
+}
+.wiki-matchups-how:hover {
+  color: var(--aov-text);
+}
+.wiki-matchups-how:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-matchups-method-sheet[data-slot="dialog-content"] {
+  display: block;
+  width: min(640px, calc(100vw - 48px));
+  max-width: none;
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-card);
+  padding: 20px 24px 22px;
+  background: var(--aov-popover);
+  color: var(--aov-text);
+}
+.wiki-matchups-method-sheet.public-bottom-drawer {
+  --public-bottom-body-padding: 0 16px max(16px, env(safe-area-inset-bottom));
+}
+.wiki-matchups-method-sheet [data-slot="dialog-title"] {
+  font: var(--wiki-type-section);
+}
+.wiki-matchups-method {
+  display: grid;
+  margin: 8px 0 0;
+}
+.wiki-matchups-method > div {
+  padding-block: 12px;
+}
+.wiki-matchups-method > div + div {
+  border-top: 1px dashed var(--aov-line-strong);
+}
+.wiki-matchups-method dt {
+  font: var(--wiki-type-category);
+}
+.wiki-matchups-method dd {
+  margin: 2px 0 0;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-body);
+}

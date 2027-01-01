@@ -1,0 +1,155 @@
+/* The small parts every view of the page is made of (matchup-parts.tsx). */
+.wiki-matchup-face {
+  position: relative;
+  display: block;
+  width: var(--wiki-matchup-face, 44px);
+  height: var(--wiki-matchup-face, 44px);
+  flex: none;
+}
+.wiki-matchup-face > span:first-child {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 18%;
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-entry);
+  /* A place marks the face it holds: the one chosen, the one under the pointer. */
+  box-shadow: var(--wiki-matchup-ring, none);
+  transition: box-shadow 140ms;
+}
+/* A guess is seen as one before its word is read. */
+.wiki-matchup-face[data-guess] {
+  border-radius: 18%;
+  opacity: 0.72;
+  outline: 1px dashed var(--wiki-edge);
+  outline-offset: 2px;
+}
+.wiki-matchup-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-matchup-item {
+  display: block;
+  flex: none;
+}
+.wiki-matchup-pips {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+.wiki-matchup-pips > i {
+  width: 4px;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--aov-line-strong);
+}
+.wiki-matchup-pips > i[data-on] {
+  background: var(--aov-text-soft);
+}
+.wiki-matchup-span {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+.wiki-matchup-span > i {
+  width: 10px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--aov-line-strong);
+}
+.wiki-matchup-span > i[data-on] {
+  background: currentColor;
+}
+.wiki-matchup-move {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  fill: var(--aov-danger);
+}
+.wiki-matchup-move[data-way="down"] {
+  fill: var(--aov-success);
+}
+/* On the corner of a face it needs a ground of its own. */
+.wiki-matchup-move[data-corner] {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 17px;
+  height: 17px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  padding: 4px;
+  background: var(--aov-raised);
+  box-shadow: 0 0 0 2px var(--aov-bg);
+}
+.wiki-matchup-side-mark {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 0.8;
+  color: var(--wiki-edge);
+}
+.wiki-matchup-guard {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: currentColor;
+}
+/* The tier in each lane, the lane under it. */
+.wiki-matchup-lanes {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-matchup-lanes > li {
+  --wiki-hero-glyph-size: 16px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.wiki-matchup-lanes > li > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
+}
+.wiki-matchup-lanes > li[data-marked] > span:last-child {
+  color: var(--aov-accent-strong);
+}
+/* In a card a line for each lane. */
+.wiki-matchup-lanes[data-brief] {
+  display: grid;
+  gap: 3px;
+}
+.wiki-matchup-lanes[data-brief] > li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* On a phone a line of its own under the hero, each lane beside its tier. */
+@media (max-width: 899.98px) {
+  .wiki-matchup-lanes:not([data-brief]) {
+    order: 1;
+    flex: 1 0 100%;
+    gap: 6px 18px;
+  }
+  .wiki-matchup-lanes:not([data-brief]) > li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
