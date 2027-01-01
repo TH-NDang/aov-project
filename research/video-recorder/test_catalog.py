@@ -46,12 +46,18 @@ class SpellsAtTest(unittest.TestCase):
 
         def rows(base, kind, scope, tag=""):
             asked.append((kind, scope))
-            return [{"id": "flash"}, {"id": "purify"}]
+            return [{"id": "flash"}, {"id": "purify"}] if kind == "spells" else []
 
         with mock.patch.object(catalog, "_rows", rows):
             self.assertEqual(catalog.spells_at("https://wiki", "VN", "vi-VN", "v1"), {"flash", "purify"})
-        self.assertEqual(asked, [("spells", {"region": "VN", "locale": "vi-VN", "patchVariantId": "v1",
-                                             "includeUnscoped": "true"})])
+        self.assertEqual(asked[0], ("spells", {"region": "VN", "locale": "vi-VN", "patchVariantId": "v1",
+                                               "includeUnscoped": "true"}))
+
+    def test_a_spell_taken_out_on_an_unknown_day_may_be_of_any_patch(self):
+        lists = {"spells": [{"id": "flash"}], "spells/archived": [{"id": "disrupt"}]}
+
+        with mock.patch.object(catalog, "_rows", lambda base, kind, scope, tag="": lists[kind]):
+            self.assertEqual(catalog.spells_at("https://wiki", "VN", "vi-VN", "v1"), {"flash", "disrupt"})
 
 
 class RetiredItemsTest(unittest.TestCase):
@@ -77,6 +83,14 @@ class RetiredItemsTest(unittest.TestCase):
         self.retired({"sword"}, asked)
 
         self.assertEqual(sorted(asked), ["v1", "v3"])
+
+    def test_a_spell_of_the_archive_alone_is_retired(self):
+        lists = {"patches": PATCHES, "spells": [{"id": "flash"}], "spells/archived": [{"id": "disrupt"}]}
+
+        with mock.patch.object(catalog, "_rows", lambda base, kind, scope, tag="": lists[kind]):
+            gone = catalog.retired("https://wiki", "spells", "VN", "vi-VN", {"flash"})
+
+        self.assertEqual([row["id"] for row in gone], ["disrupt"])
 
     def test_no_wiki_gives_no_retired_items(self):
         with mock.patch.object(catalog, "_rows", side_effect=OSError("down")):

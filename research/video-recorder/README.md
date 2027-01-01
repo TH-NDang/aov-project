@@ -164,7 +164,9 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   người cầm, và hai tuyển thủ có thể đổi vai trò cho nhau trong một ván. Không đọc được thì để trống.
   Phép bổ trợ chỉ so với các phép Wiki có ở bản cập nhật đang áp dụng trong khu vực của ván vào ngày ván đấu: Thanh tẩy
   trên sóng có nền xanh đậm, khác ảnh nền xanh lá của Wiki, nên khi so với mọi phép nó hay bị nhận là Dịch chuyển, phép
-  chỉ có từ bản 29/09/2026. Không biết ngày, bản hay không đọc được Wiki thì so với mọi phép.
+  chỉ có từ bản 29/09/2026. Cấm trụ và Bất tử đã gỡ mà Wiki chưa biết ngày, nên không nằm trong danh sách của bản nào; bộ
+  đọc lấy chúng từ kho lưu của Wiki và so ở mọi bản, vì các giải năm 2021 có Cấm trụ và thiếu nó thì ô đó bị nhận là Bộc
+  phá. Không biết ngày, bản hay không đọc được Wiki thì so với mọi phép.
   Mỗi khung bỏ một phiếu; cần ít nhất 2 khung và 60% số phiếu của tướng đó đồng ý. Một tuyển thủ đọc được trên hai
   tướng cùng đội thì bỏ cả hai. Tuyển thủ chỉ điền vào ô chưa có ai (ô đã có người khác được liệt kê để xem); phép bổ
   trợ và phù hiệu chính chỉ từ 2021, điền vào ô còn trống, phù hiệu ghi là một phần của bộ (`PARTIAL`) với ghi chú

@@ -63,13 +63,19 @@ def patch_on(base: str, region: str, day: str, locale: str = "vi-VN") -> str | N
     return best[1] if best else None
 
 
+# The spells the game has taken out on a day the Wiki does not know: no patch lists them, though broadcasts of 2021 show
+# one of them (Disrupt, against towers), which was read as another spell.
+SPELL_ARCHIVE = "spells/archived"
+
+
 def spells_at(base: str, region: str, locale: str, variant: str | None) -> set[str] | None:
-    """The ids of the spells the Wiki has at that patch variant; None (every spell) when no variant is known."""
+    """The ids of the spells the Wiki has at that patch variant, with those of its archive; None (every spell) when no
+    variant is known."""
     if not variant:
         return None
-    rows = _rows(base, "spells", {"region": region, "locale": locale, "patchVariantId": variant,
-                                  "includeUnscoped": "true"}, datetime.date.today().isoformat())
-    return {r["id"] for r in rows}
+    scope, today = {"region": region, "locale": locale}, datetime.date.today().isoformat()
+    rows = _rows(base, "spells", dict(scope, patchVariantId=variant, includeUnscoped="true"), today)
+    return {r["id"] for r in rows + _rows(base, SPELL_ARCHIVE, scope, today)}
 
 
 def _asset_url(asset) -> str | None:
@@ -171,6 +177,8 @@ def retired(base: str, plural: str, region: str, locale: str, known: set[str]) -
                                             "includeUnscoped": "true"}, today):
                 if row["id"] not in known:
                     found[row["id"]] = row
+        if plural == "spells":
+            found |= {row["id"]: row for row in _rows(base, SPELL_ARCHIVE, {"region": region, "locale": locale}, today)}
         return list(found.values())
     except (urllib.error.URLError, OSError) as error:
         print(f"retired {plural} not read:", repr(error)[:120])
