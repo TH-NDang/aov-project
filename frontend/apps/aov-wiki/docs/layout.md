@@ -241,7 +241,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   trên bên trái, rồi lau chéo 1,4 giây sau một mép vàng. Dừng khi trỏ chuột hay focus, khi thẻ ra khỏi màn hình, khi tab
   ẩn; giảm chuyển động thì mờ chồng. Ảnh trạng thái nên cùng khung 3:4 với thẻ, mặt nhân vật cùng chỗ. Trang tướng không
   đổi ảnh.
-- 11 icon vị trí/vai trò và 4 icon lọc (`easy`, `medium`, `hard`: ba cột tăng dần tô 1, 2, 3 cột; `changed`: mũi tên lên cạnh mũi tên xuống) nằm trong `packages/ui/src/components/hero-marks.tsx`, dùng chung với Admin và Stream (`HeroMark`, `HeroLaneIcon`, `HeroRoleIcon`). `HeroGlyph` vẽ chúng bằng SVG `currentColor`, nên có thể đổi màu bằng CSS mà không tạo thêm bản ảnh. PNG nguồn không còn trong `resources/` (ADR-030); bản PNG vai trò nằm trong `apps/admin-aov/public/images/hero/vai-tro/`, chỉ để lưu, không trang nào dùng.
+- 11 icon vị trí/vai trò và 4 icon lọc (`easy`, `medium`, `hard`: ba cột tăng dần tô 1, 2, 3 cột; `changed`: mũi tên lên cạnh mũi tên xuống) nằm trong `packages/ui/src/components/hero-marks.tsx`, dùng chung với Admin và Stream (`HeroMark`, `HeroLaneIcon`, `HeroRoleIcon`). `HeroGlyph` vẽ chúng bằng SVG `currentColor`, nên có thể đổi màu bằng CSS mà không tạo thêm bản ảnh. PNG nguồn không còn trong kho mã.
   Sáu icon vai trò dò viền từ icon trong game. Bốn icon đường Caesar, Rừng, Giữa, Rồng vẽ lại bằng đường thẳng và hình
   tròn theo huy hiệu trên sóng giải đấu: bản đồ cắt thành các khối riêng (chữ L trên, dải chéo giữa, chữ L dưới) cách
   nhau một khe; khối được chọn tô đặc, các khối còn lại chỉ vẽ viền mảnh. Ở Caesar và Rồng, hai chữ L gặp nhau ở đường
