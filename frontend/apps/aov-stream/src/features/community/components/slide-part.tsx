@@ -5,6 +5,15 @@ import { useSlideEnds } from "../../../lib/use-slide-ends"
 import { FeedPart } from "./feed-part"
 import "./slide-part.css"
 
+/** Cards held while the row is read, so that what stands under it does not move when they come. */
+export function SlideGhosts({ count = 4 }: { count?: number }) {
+  return Array.from({ length: count }, (_, at) => (
+    <li key={at} aria-hidden="true">
+      <span className="hub-skeleton sl-ghost" />
+    </li>
+  ))
+}
+
 /**
  * A part whose cards stand side by side and slide: swiped by a finger, dragged by a mouse or moved by the pair of
  * buttons beside its name. Each child is a card; `--sl-card` on `cards` is how wide one is.

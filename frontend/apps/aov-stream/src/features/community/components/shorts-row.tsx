@@ -5,7 +5,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { libraryThumbnail } from "@aov/ui/lib/video-library"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { videoPath } from "../../../lib/video-paths"
+import { videoPath, type ShortsList } from "../../../lib/video-paths"
 import { compactCount } from "../model/channel-model"
 import { feedVideoTitle } from "../model/feed-video"
 import "./shorts-row.css"
@@ -37,7 +37,7 @@ export function ShortsRow({
       {shown
         ? shown.map((video) => (
             <li key={video.id}>
-              <ShortTile video={video} about={about} />
+              <ShortTile video={video} list={{ about }} />
             </li>
           ))
         : Array.from({ length: across }, (_, at) => (
@@ -49,14 +49,14 @@ export function ShortsRow({
   )
 }
 
-/** A Short: its tall still and its title. It opens the list that swipes, from it on. */
-export function ShortTile({ video, about }: { video: FeedVideo; about?: string }) {
+/** A Short: its tall still and its title. It opens the `list` that swipes, from it on. */
+export function ShortTile({ video, list }: { video: FeedVideo; list?: ShortsList }) {
   const { text, languageTag } = useStreamLocale()
   // A Short has a tall still of its own, which some uploads lack.
   const [still, setStill] = useState<"tall" | "hq">("tall")
   const title = feedVideoTitle(video)
   return (
-    <Link className="sr-tile" to={videoPath(video, about)}>
+    <Link className="sr-tile" to={videoPath(video, list)}>
       <span className="sr-picture">
         <img
           src={libraryThumbnail(video.id, still)}

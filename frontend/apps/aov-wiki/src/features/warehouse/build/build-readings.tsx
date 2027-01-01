@@ -11,7 +11,7 @@ import type { WarehouseEnchantment, WarehouseItem, WarehouseSpell } from "../use
 import { WarehouseArtwork } from "../warehouse-artwork"
 import { SpellChargePips } from "../warehouse-spells"
 import { ItemStats } from "./build-item-facts"
-import { PeekCard } from "./build-peek"
+import { PeekCard } from "../../../components/piece-peek"
 import { BuildRichText } from "./build-rich-text"
 import type { BuildCatalog } from "./use-build-catalog"
 
@@ -101,7 +101,7 @@ export function BranchCard({ branch }: { branch: WarehouseGroup }) {
   const icon = branch.icon?.currentVersion?.url
   return (
     <PeekCard
-      art={icon && <WikiImage className="wiki-build-peek-emblem" src={icon} alt="" width="84" height="84" />}
+      art={icon && <WikiImage className="wiki-peek-emblem" src={icon} alt="" width="84" height="84" />}
       name={warehouseText(branch.translations, locale)?.name || branch.code}
       line={text("Thích hợp", "Suits")}
     >
@@ -123,7 +123,7 @@ export function EnchantmentText({ entry }: { entry: WarehouseEnchantment }) {
     <>
       <EnchantmentEffect entry={entry} />
       {facts.length > 0 && (
-        <dl className="wiki-build-peek-facts">
+        <dl className="wiki-peek-facts">
           {facts.map((fact) => (
             <div key={fact.key}>
               <dt>{fact.label}</dt>

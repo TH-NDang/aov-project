@@ -7,7 +7,7 @@ import { WikiImage } from "../../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { warehouseName, warehouseText } from "../../../lib/warehouse-types"
 import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
-import { BuildPeek, type PeekProps } from "./build-peek"
+import { PiecePeek, type PeekProps } from "../../../components/piece-peek"
 import { BranchCard, branchSuitability, EnchantmentCard, EnchantmentText } from "./build-readings"
 import { BuildRemove } from "./build-remove"
 import {
@@ -311,7 +311,7 @@ export function BuildEnchantments({
 
   return (
     <>
-      <BuildPeek
+      <PiecePeek
         card={(piece) => {
           // Nor does it read a piece that was just taken off under it.
           if (open || !SET_PLACES.some((place) => heldIn(set, place) === piece)) return undefined
@@ -368,7 +368,7 @@ export function BuildEnchantments({
             </div>
           )
         }}
-      </BuildPeek>
+      </PiecePeek>
       {picking && asked && (
         <SetPicker
           place={`${picking.place} ${wide ? asked : branchShown(slotOf(asked))}`}

@@ -1,7 +1,5 @@
 package com.wikiaov.community.community.internal.feed.application;
 
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
 import com.wikiaov.community.community.internal.application.PageChecks;
 import com.wikiaov.community.community.internal.application.PageViews.Profile;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Broadcast;
@@ -16,8 +14,6 @@ import com.wikiaov.community.community.internal.feed.application.FeedViews.LiveN
 import com.wikiaov.community.community.internal.feed.application.FeedViews.LiveVideo;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.OfficialChannel;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.OfficialChannels;
-import com.wikiaov.community.community.internal.feed.application.FeedViews.Topic;
-import com.wikiaov.community.community.internal.feed.application.FeedViews.Topics;
 import com.wikiaov.community.community.internal.feed.domain.ChannelRegion;
 import com.wikiaov.community.community.internal.library.application.LibraryCommands.PublicFilter;
 import com.wikiaov.community.community.internal.library.application.LibraryViews.LibraryVideo;
@@ -36,10 +32,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -52,23 +48,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * What the feed shows between and beside its posts (ADR-073): the videos of the official channels and of creators, the
- * pages that published lately, the heroes several voices talk about, what the channels broadcast now and what the
- * official channels of each region put out. Everything is read from what this service already keeps, so no answer waits
- * for YouTube.
+ * pages that published lately, what the channels broadcast now and what the official channels of each region put out.
+ * Everything is read from what this service already keeps, so no answer waits for YouTube.
  */
 public class CommunityFeed {
     /** How long a page's last post or upload counts as new. */
     static final Duration NEW = Duration.ofDays(1);
-    static final Duration TALK = Duration.ofDays(7);
-    static final int VOICES = 3;
-    static final int MAX_TOPICS = 8;
-    static final int MAX_PAGES = 24;
+    static final int MAX_PAGES = 48;
     /** Broadcasts that pages announced by hand, joined to those found on the channels. */
     static final int MAX_ANNOUNCED = 24;
     private static final Pattern YOUTUBE_ID = Pattern
             .compile("(?:[?&]v=|youtu\\.be/|/live/|/embed/|/shorts/)([\\w-]{11})(?![\\w-])");
-    private static final String KEY = "feed";
-    private static final Duration KEPT = Duration.ofMinutes(2);
 
     private final VideoLibrary library;
     private final VideoChannelRepository officialChannels;
@@ -79,7 +69,6 @@ public class CommunityFeed {
     private final PageProfiles profiles;
     private final CommunityPostRepository posts;
     private final Clock clock;
-    private final Cache<String, Topics> topics;
 
     CommunityFeed(VideoLibrary library, VideoChannelRepository officialChannels, CreatorUploads creators,
             OfficialUploads regional, LiveBroadcasts broadcasts, PageBroadcasts announced, PageProfiles profiles,
@@ -93,7 +82,6 @@ public class CommunityFeed {
         this.profiles = profiles;
         this.posts = posts;
         this.clock = clock;
-        this.topics = Caffeine.newBuilder().expireAfterWrite(KEPT).build();
     }
 
     /**
@@ -110,11 +98,21 @@ public class CommunityFeed {
         return slice(subject != null || form == VideoForm.SHORT ? merged : VideoOrder.spaced(merged), page, size);
     }
 
-    /** One video of the feed by its YouTube id; {@code LIBRARY_VIDEO_NOT_FOUND} when no side has it. */
+    /** One video by its YouTube id, where the feed or the library has it. */
     @Transactional(readOnly = true)
-    public FeedVideo one(String youtubeId) {
+    public Optional<FeedVideo> find(String youtubeId) {
         return held().filter(video -> youtubeId.equals(video.id())).findFirst()
-                .orElseGet(() -> view(library.one(youtubeId), officialPages()));
+                .or(() -> library.find(youtubeId).map(video -> view(video, officialPages())));
+    }
+
+    /** Every channel of the site that published lately, official or a creator's, by its YouTube id. */
+    @Transactional(readOnly = true)
+    public Map<String, FeedChannel> channels() {
+        var channels = officialPages();
+        Stream.concat(regional.channels().stream().map(OfficialChannel::channel),
+                creators.videos().stream().map(FeedVideo::channel))
+                .forEach(channel -> channels.putIfAbsent(channel.id(), channel));
+        return channels;
     }
 
     /**
@@ -153,14 +151,22 @@ public class CommunityFeed {
         return slice(found, page, size);
     }
 
-    /** The official channels that still publish, the most subscribed first; the library's alone right after a start. */
+    /**
+     * The official channels that still publish, the most subscribed first, each with its newest long video; the
+     * library's alone until they were read once.
+     */
     @Transactional(readOnly = true)
     public OfficialChannels officialChannels() {
         var kept = regional.channels();
-        return new OfficialChannels(kept.isEmpty()
-                ? officialPages().values().stream().map(channel -> new OfficialChannel(channel, null, null))
+        var rows = kept.isEmpty()
+                ? officialPages().values().stream().map(channel -> new OfficialChannel(channel, null, null, null))
                         .sorted(Comparator.comparing(row -> row.channel().name())).toList()
-                : kept);
+                : kept;
+
+        var newest = everyOfficial(VideoForm.VIDEO).stream()
+                .collect(Collectors.toMap(video -> video.channel().id(), Function.identity(), (first, later) -> first));
+        return new OfficialChannels(rows.stream().map(row -> new OfficialChannel(row.channel(), row.subscribers(),
+                row.latestAt(), newest.get(row.channel().id()))).toList());
     }
 
     /**
@@ -183,11 +189,19 @@ public class CommunityFeed {
                 read.ended(), read.checkedAt());
     }
 
+    /**
+     * Has what grew old read again, so that the first reader after a quiet while finds the feed as the channels have
+     * it. Nothing waits: the readings go on behind.
+     */
+    public void refresh() {
+        broadcasts.now();
+        creators.videos();
+        regional.channels();
+    }
+
     /** What to watch after a long video. */
     @Transactional(readOnly = true)
-    public FeedVideos next(String youtubeId, int size) {
-        var watched = one(youtubeId);
-
+    public FeedVideos next(FeedVideo watched, int size) {
         var candidates = VideoOrder.merged(watched.channel().official()
                 ? sameRegion(watched.channel().region())
                 : official(VideoForm.VIDEO), uploads(VideoForm.VIDEO));
@@ -201,8 +215,9 @@ public class CommunityFeed {
     }
 
     /**
-     * The pages that posted or uploaded lately: the official ones with something new first, then by their latest. A
-     * channel without a page on the site is left out, as there is nowhere to go to.
+     * The pages that posted, uploaded or went live lately: the official ones with something new first, then by their
+     * latest. A channel without a page on the site is left out, as there is nowhere to go to. Which of them a reader
+     * sees first is the reader's matter: their region and what they have seen are not known here.
      */
     @Transactional(readOnly = true)
     public ActivePages pages() {
@@ -210,18 +225,18 @@ public class CommunityFeed {
         posts.latestOfPages(PageRequest.of(0, MAX_PAGES))
                 .forEach(row -> latest.put(row.getPageId(), row.getLatestAt()));
         var avatars = new HashMap<UUID, String>();
-        for (var video : VideoOrder.merged(official(null), uploads(null))) {
-            var channel = video.channel();
-            if (channel.pageId() == null) {
-                continue;
-            }
-            latest.merge(channel.pageId(), video.publishedAt(), CommunityFeed::later);
-            if (channel.avatarUrl() != null) {
-                avatars.putIfAbsent(channel.pageId(), channel.avatarUrl());
-            }
-        }
-
         var official = officialPageIds();
+        regional.channels().stream().map(row -> row.channel().pageId()).filter(Objects::nonNull).forEach(official::add);
+        var on = live().live().stream().map(video -> watched(video, Broadcast.LIVE));
+        Stream.concat(on, VideoOrder.merged(everyOfficial(null), uploads(null)).stream())
+                .filter(video -> video.channel().pageId() != null).forEach(video -> {
+                    var channel = video.channel();
+                    latest.merge(channel.pageId(), video.publishedAt(), CommunityFeed::later);
+                    if (channel.avatarUrl() != null) {
+                        avatars.putIfAbsent(channel.pageId(), channel.avatarUrl());
+                    }
+                });
+
         var fresh = clock.instant().minus(NEW);
         var order = latest.keySet().stream()
                 .sorted(Comparator.comparing((UUID id) -> !(official.contains(id) && latest.get(id).isAfter(fresh)))
@@ -234,39 +249,8 @@ public class CommunityFeed {
                         card.avatarUrl() == null || card.avatarUrl().isBlank()
                                 ? avatars.get(card.id())
                                 : card.avatarUrl(),
-                        official.contains(card.id()), latest.get(card.id())))
+                        official.contains(card.id()), ChannelRegion.of(card.country()), latest.get(card.id())))
                 .toList());
-    }
-
-    /** The heroes at least {@value #VOICES} channels, pages or members named within a week, the most talked about first. */
-    @Transactional(readOnly = true)
-    public Topics topics() {
-        return topics.get(KEY, ignored -> {
-            var since = clock.instant().minus(TALK);
-            var talks = new HashMap<String, Talk>();
-            for (var video : VideoOrder.merged(official(null), uploads(null))) {
-                if (video.publishedAt().isBefore(since)) {
-                    continue;
-                }
-                video.subjects().forEach(subject -> {
-                    var talk = talks.computeIfAbsent(subject, ignoredKey -> new Talk());
-                    talk.voices.add(voice(video.channel()));
-                    talk.videos++;
-                });
-            }
-            for (var row : posts.subjectsNamedSince(PostSubject.Kind.HERO, since)) {
-                var talk = talks.computeIfAbsent(hero(row.getEntityId()), ignoredKey -> new Talk());
-                talk.voices.add(row.getPageId() == null ? row.getActor() : row.getPageId().toString());
-                talk.posts++;
-            }
-
-            return new Topics(talks.entrySet().stream().filter(entry -> entry.getValue().voices.size() >= VOICES)
-                    .map(entry -> new Topic(entry.getKey(), entry.getValue().voices.size(), entry.getValue().videos,
-                            entry.getValue().posts))
-                    .sorted(Comparator.comparingInt(Topic::voices).thenComparingInt(topic -> topic.videos()
-                            + topic.posts()).reversed().thenComparing(Topic::subject))
-                    .limit(MAX_TOPICS).toList());
-        });
     }
 
     /** A hero as posts and videos write it as their subject. */
@@ -374,17 +358,7 @@ public class CommunityFeed {
                                 video.channel().url(), true, null, null, null));
     }
 
-    private static String voice(FeedChannel channel) {
-        return channel.pageId() == null ? channel.id() : channel.pageId().toString();
-    }
-
     private static Instant later(Instant one, Instant other) {
         return one.isAfter(other) ? one : other;
-    }
-
-    private static final class Talk {
-        private final Set<String> voices = new HashSet<>();
-        private int videos;
-        private int posts;
     }
 }

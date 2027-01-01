@@ -1,6 +1,7 @@
 {
   "name": "aov-page-reader",
   "private": true,
+  "license": "AGPL-3.0-only",
   "description": "Opens the one publisher page that only shows its posts after its scripts run, and answers with the page as a visitor's browser sees it.",
   "type": "module",
   "engines": {

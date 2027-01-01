@@ -1,0 +1,70 @@
+/* A hero's tiers by lane and by source (hero-steps.tsx). */
+.wiki-matchups-steps,
+.wiki-matchups-figures {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-matchups-steps th,
+.wiki-matchups-figures th {
+  padding: 0;
+  color: var(--aov-text-soft);
+  font: inherit;
+}
+.wiki-matchups-steps thead > tr,
+.wiki-matchups-figures thead > tr {
+  height: 26px;
+}
+.wiki-matchups-steps thead th,
+.wiki-matchups-figures thead th {
+  color: var(--aov-muted);
+}
+.wiki-matchups-steps tbody > tr,
+.wiki-matchups-figures tbody > tr {
+  height: 36px;
+}
+.wiki-matchups-steps tbody > tr + tr,
+.wiki-matchups-figures tbody > tr + tr {
+  border-top: 1px dashed var(--aov-line);
+}
+.wiki-matchups-steps tr > :first-child {
+  text-align: left;
+}
+.wiki-matchups-steps thead th {
+  padding-bottom: 4px;
+  vertical-align: bottom;
+}
+.wiki-matchups-steps tr > :not(:first-child) {
+  padding-inline: 3px;
+  text-align: center;
+}
+.wiki-matchups-steps td {
+  padding-block: 0;
+}
+.wiki-matchups-steps small {
+  color: var(--aov-muted);
+  font: inherit;
+}
+.wiki-matchups-steps tbody th > span {
+  --wiki-hero-glyph-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wiki-matchups-figures tr > :first-child {
+  text-align: left;
+}
+.wiki-matchups-figures tr > :not(:first-child) {
+  padding: 0 0 0 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+/* The marks of one column are as wide with a sign as without. */
+.wiki-matchups-figures td:last-child,
+.wiki-matchups-steps td {
+  line-height: 0;
+}
+.wiki-matchups-figures td:last-child {
+  width: 56px;
+}

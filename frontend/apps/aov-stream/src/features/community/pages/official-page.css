@@ -15,14 +15,6 @@
 .of-shorts {
   --sl-card: 152px;
 }
-ul.of-videos {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-  gap: 26px 18px;
-  list-style: none;
-}
 .of-ghost {
   height: 440px;
 }
@@ -40,10 +32,5 @@ ul.of-videos {
   }
   .of-shorts {
     --sl-card: 132px;
-  }
-  /* Two across, as a phone's shelf of videos. */
-  ul.of-videos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 12px;
   }
 }

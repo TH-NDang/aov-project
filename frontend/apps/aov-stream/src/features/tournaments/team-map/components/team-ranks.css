@@ -1,0 +1,60 @@
+.tm-ranks {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.tm-ranks h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.tm-ranks p {
+  margin: 0;
+  color: var(--hub-muted);
+}
+.tm-ranks ol {
+  display: grid;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+.tm-all {
+  margin-top: 2px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 28px;
+}
+.tm-all:hover {
+  color: var(--hub-text);
+}
+.tm-ghost {
+  height: 24px;
+}
+@media (min-width: 560px) and (max-width: 899.98px) {
+  .tm-ranks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+  /* One country alone reads down two columns. */
+  .tm-ranks[data-alone] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tm-ranks[data-alone] ol {
+    display: block;
+    columns: 2;
+    column-gap: 16px;
+  }
+  .tm-ranks[data-alone] li {
+    break-inside: avoid;
+  }
+}
+@media (max-width: 899.98px) {
+  .tm-all {
+    line-height: 40px;
+  }
+}

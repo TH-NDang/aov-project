@@ -17,6 +17,10 @@
   font-weight: 700;
   line-height: 1;
 }
+/* A sign after the tier takes a letter more. */
+.aov-hero-tier[data-signed] {
+  min-width: calc(var(--hero-tier-size) * 2);
+}
 .aov-hero-tier::before {
   position: absolute;
   z-index: -1;

@@ -8,14 +8,14 @@ import { DivisionMark } from "../../../components/division-mark"
 import { GoLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { TeamName } from "../../../components/team-name"
+import { ShortTeamName } from "../../../components/team-name"
 import { matchUnderway } from "../../../lib/competition-model"
 import { teamEndWords } from "../../../lib/end-words"
 import { competitionMatchHref } from "../../../lib/match-model"
 import { matchRound, plannedDay } from "../../../lib/match-schedule"
 import { dayMonth, dayMonthInZone } from "../../../lib/match-time"
 import { participantPath } from "../../../lib/participant-model"
-import { sceneLineup, type SceneRow } from "../../../lib/scene-model"
+import { sceneLineup, type SceneLineup, type SceneRow } from "../../../lib/scene-model"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
@@ -28,12 +28,18 @@ import "./scene-team.css"
  */
 export function SceneTeamCard({
   row,
+  short,
   named,
+  land,
   follow,
 }: {
   row: SceneRow
+  /** Its short name, told apart from the others of its list. */
+  short: string
   /** The heading over the card names the competition the team is in, so the card leaves it out. */
   named: boolean
+  /** Its part of its country, the way to it on the map. */
+  land?: ReactNode
   follow?: ReactNode
 }) {
   const { text } = useStreamLocale()
@@ -48,7 +54,7 @@ export function SceneTeamCard({
         <div>
           <h3>
             <GoLink to={participantPath({ kind: "TEAM", id: team.id })} plain>
-              <TeamName team={team} whole />
+              <ShortTeamName name={team.name} short={short} />
             </GoLink>
           </h3>
           <div className="st-line">
@@ -56,25 +62,10 @@ export function SceneTeamCard({
             <Standing row={row} named={named} />
           </div>
         </div>
+        {land}
         {follow}
       </header>
-      {lanes.length > 0 && (
-        <ul className="st-lanes">
-          {lanes.map(({ lane, players }) => (
-            <li key={lane}>
-              <HeroLaneIcon lane={lane} aria-hidden />
-              <span className="sr-only">{text(LANE_NAMES[lane][0], LANE_NAMES[lane][1])}: </span>
-              {players.length ? <Names people={players} kind="PLAYER" /> : <span aria-hidden="true">–</span>}
-            </li>
-          ))}
-          {compact && coaches.length > 0 && (
-            <li>
-              <small>{text("HLV", "Coach")}</small>
-              <Names people={coaches.slice(0, 1)} kind="PERSON" />
-            </li>
-          )}
-        </ul>
-      )}
+      {lanes.length > 0 && <SceneLanes lanes={lanes} coaches={compact ? coaches : []} tight={compact} />}
       {(others.length > 0 || coaches.length > 0) && (!compact || !lanes.length) && (
         <footer className="st-foot">
           <p>
@@ -96,8 +87,39 @@ export function SceneTeamCard({
   )
 }
 
+/** The starters of a team, each under the mark of their lane, and the first of `coaches` after them. */
+export function SceneLanes({
+  lanes,
+  coaches,
+  tight,
+}: {
+  lanes: SceneLineup["lanes"]
+  coaches: readonly SceneCoach[]
+  /** In two rows of three, for a phone or a narrow card. */
+  tight: boolean
+}) {
+  const { text } = useStreamLocale()
+  return (
+    <ul className="st-lanes" data-tight={tight || undefined}>
+      {lanes.map(({ lane, players }) => (
+        <li key={lane}>
+          <HeroLaneIcon lane={lane} aria-hidden />
+          <span className="sr-only">{text(LANE_NAMES[lane][0], LANE_NAMES[lane][1])}: </span>
+          {players.length ? <Names people={players} kind="PLAYER" /> : <span aria-hidden="true">–</span>}
+        </li>
+      ))}
+      {coaches.length > 0 && (
+        <li>
+          <small>{text("HLV", "Coach")}</small>
+          <Names people={coaches.slice(0, 1)} kind="PERSON" />
+        </li>
+      )}
+    </ul>
+  )
+}
+
 /** Names in a line, each the way to its own page. */
-function Names({ people, kind }: { people: readonly (SceneMember | SceneCoach)[]; kind: "PLAYER" | "PERSON" }) {
+export function Names({ people, kind }: { people: readonly (SceneMember | SceneCoach)[]; kind: "PLAYER" | "PERSON" }) {
   return (
     <span className="st-names">
       {people.map(({ id, name }, index) => (

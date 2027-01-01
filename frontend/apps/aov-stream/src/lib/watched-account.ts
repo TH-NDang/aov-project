@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import type { FeedVideo } from "@aov/community-contracts"
 import { communityApi } from "./community-api"
 import { communityKeys } from "./community-keys"
+import { seenPages } from "./seen-pages"
 import { useCommunitySession } from "./stream-auth"
 import { watchedVideos } from "./watched-videos"
 
@@ -30,7 +31,7 @@ export function noteWatched(
     .catch(() => {})
 }
 
-/** Keeps the watched videos those of whoever reads: once for the whole app. */
+/** Keeps the watched videos and the pages seen those of whoever reads: once for the whole app. */
 export function useWatchedAccount() {
   const { status, revision } = useCommunitySession()
   const places = useQuery({
@@ -42,7 +43,8 @@ export function useWatchedAccount() {
   useEffect(() => {
     if (status === "loading") return
     signedIn = status === "authenticated"
-    watchedVideos.turnTo(signedIn ? "account" : "guest")
+    // The pages an account looked at leave the browser with it too.
+    if (watchedVideos.turnTo(signedIn ? "account" : "guest")) seenPages.forget()
     told.clear()
   }, [status, revision])
   useEffect(() => {

@@ -19,7 +19,7 @@ import { OfficialLead } from "../components/official-lead"
 import { OfficialPicker } from "../components/official-picker"
 import { ShortTile } from "../components/shorts-row"
 import { SlidePart } from "../components/slide-part"
-import { VideoCard } from "../components/video-card"
+import { VideoGrid } from "../components/video-grid"
 import "../components/community.css"
 import "./official-page.css"
 
@@ -116,13 +116,7 @@ export function OfficialPage() {
               )}
               {items.length > LEAD && (
                 <FeedPart name={text("Video trước đó", "Earlier videos")}>
-                  <ul className="of-videos">
-                    {items.slice(LEAD).map((video) => (
-                      <li key={video.id}>
-                        <VideoCard video={video} by={several} />
-                      </li>
-                    ))}
-                  </ul>
+                  <VideoGrid videos={items.slice(LEAD)} by={several} />
                 </FeedPart>
               )}
               <InfiniteScroll

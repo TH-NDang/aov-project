@@ -63,9 +63,19 @@ class CompetitionSceneTest {
         assertThat(scene.voices().getFirst().competitionId()).isEqualTo(WORLDS);
     }
 
+    @Test
+    void aVoiceIsOfTheRegionOfItsNewestDomesticCompetitionWhoeverHostsALaterInternationalOne() {
+        var scene = CompetitionScene.of(List.of(league(), worlds()));
+
+        assertThat(scene.voices().getFirst().region()).isEqualTo(CompetitiveRegion.VN);
+        assertThat(CompetitionScene.of(List.of(worlds())).voices().getFirst().region()).isNull();
+    }
+
     private Source league() {
         return source(LEAGUE, """
-            {"tournament":{"name":"League","startsOn":"2026-08-01","broadcast":[{"pageId":"%5$s","role":"HOST"}]},
+            {"tournament":{"name":"League","startsOn":"2026-08-01",
+               "broadcast":[{"pageId":"%5$s","role":"HOST"}]},
+             "circuit":{"id":"%3$s","code":"aog","name":"Arena of Glory","published":true,"region":"VN"},
              "plan":{"entrants":[{"teamId":"%1$s"},{"teamId":"%2$s"}]},
              "teams":{"%1$s":{"name":"Buriram"},"%2$s":{"name":"Saigon","country":"VN"}},
              "players":{"%3$s":{"nickname":"Left"},"%4$s":{"nickname":"Fish"}},
@@ -78,9 +88,10 @@ class CompetitionSceneTest {
 
     private Source worlds() {
         return source(WORLDS, """
-            {"tournament":{"name":"Worlds","startsOn":"2026-12-03",
+            {"tournament":{"name":"Worlds","region":"TH","startsOn":"2026-12-03",
                "placements":[{"place":"5-6","teamName":"Saigon"}],
                "staff":[{"teamId":"%1$s","pageId":"%5$s","role":"COACH"}]},
+             "circuit":{"id":"%7$s","code":"aic","name":"International Championship","published":true},
              "plan":{"entrants":[{"teamId":"%1$s"},{"teamId":"%2$s"},{"teamId":"%7$s","status":"WITHDRAWN"}]},
              "teams":{"%1$s":{"name":"Buriram United Esports","country":"TH","division":"MEN"},
                       "%2$s":{"name":"Saigon","country":"VN"},

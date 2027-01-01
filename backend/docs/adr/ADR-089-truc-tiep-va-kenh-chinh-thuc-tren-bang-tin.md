@@ -21,7 +21,7 @@ chưa có chỗ nào ngoài trang của từng kênh.
 2. **Kênh chính thức ngoài thư viện được đọc riêng, một giờ một lần** (`OfficialUploads`): 40 video dài và 20 Shorts mới nhất
    mỗi kênh, khoảng 16 đơn vị một lượt cho năm kênh, luôn chừa 2.000 đơn vị cho người mở kênh. Không ghi vào cơ sở dữ liệu.
    Kênh không đăng gì hơn một năm thì không hiện.
-3. **Câu trả lời không bao giờ chờ YouTube** (như ADR-073). Ngay sau khi khởi động lại, câu trả lời rỗng, không cho trình
+3. **Câu trả lời không bao giờ chờ YouTube** (như ADR-073). Khi chưa có lần đọc nào được giữ lại (ADR-098), câu trả lời rỗng, không cho trình
    duyệt giữ, và trang hỏi lại vài lần. Sau đó trình duyệt giữ một phút, trang chỉ hỏi lại khi dữ liệu cũ hơn 5 phút.
 4. **Khu vực của kênh lấy từ quốc gia của page**, không lưu thêm cột. Page viết "Việt Nam" hay "VN" đều hiểu; page không ghi
    quốc gia là kênh toàn cầu.

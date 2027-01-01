@@ -55,6 +55,7 @@ const SECTION_MARKS: Record<CardSectionKey, GameIconName> = {
   videos: "clapperboard",
   officialLinks: "wax-seal",
   ranked: "podium-winner",
+  matchups: "shield-breaker",
   battlePass: "book-cover",
   settings: "cog",
 }
@@ -97,6 +98,10 @@ const SECTION_LINES: Record<CardSectionKey, [string, string]> = {
   ranked: [
     "Tướng nào đang mạnh ở rank? Số liệu mới mỗi tuần.",
     "Who is strong in ranked right now? Fresh numbers every week.",
+  ],
+  matchups: [
+    "Gặp tướng khó chịu? Xem ai khắc chế và lên đồ gì.",
+    "Facing a hard hero? See who counters it and what to build.",
   ],
   battlePass: [
     "Mùa nào thưởng gì? Xem hết phần thưởng Sổ sứ mệnh.",

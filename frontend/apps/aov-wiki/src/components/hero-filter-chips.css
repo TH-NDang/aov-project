@@ -4,6 +4,8 @@
   min-width: 0;
   flex: none;
   align-items: center;
+  /* A place with room to fill spreads its chips. */
+  justify-content: var(--wiki-chips-spread, normal);
   gap: 4px;
 }
 /* Wide enough for either label, so the chips of two stacked groups start on one line. */

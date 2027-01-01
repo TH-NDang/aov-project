@@ -12,8 +12,20 @@ import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { ChannelViewer } from "./channel-viewer"
 
-/** The page's channels and website. A YouTube channel opens inside the site; any other link in a small card first. */
-export function ProfileSocials({ pageId, links }: { pageId: string; links: ProfileLink[] }) {
+/**
+ * The page's channels and website. A YouTube channel opens inside the site, unless the page shows all of it already
+ * (`shown`); any other link opens in a small card first.
+ */
+export function ProfileSocials({
+  pageId,
+  links,
+  shown,
+}: {
+  pageId: string
+  links: ProfileLink[]
+  /** The link to the channel whose videos the page itself shows. */
+  shown?: ProfileLink | null
+}) {
   const { text } = useStreamLocale()
   const [active, setActive] = useState<number | null>(null)
   if (!links.length) return null
@@ -21,7 +33,7 @@ export function ProfileSocials({ pageId, links }: { pageId: string; links: Profi
   return (
     <nav className="pf-socials" aria-label={text("Mạng xã hội và website", "Social media and website")}>
       {links.map((link, i) =>
-        isYouTubeChannel(link.url) ? (
+        isYouTubeChannel(link.url) && link !== shown ? (
           <YouTubeChannelButton key={`${link.url}-${i}`} pageId={pageId} link={link} />
         ) : (
           <SocialChannel

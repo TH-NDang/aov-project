@@ -10,9 +10,10 @@ test("a season reads in the language of the reader, before its year in Vietnames
   assert.equal(eventWords("AOV Star League Season 4", "vi"), "AOV Star League Mùa 4")
 })
 
-test("a circuit with a name in each language takes that of the reader, whole and short", () => {
+test("a circuit with a name in each language takes that of the reader, and one short name in both", () => {
   assert.equal(eventWords("Đấu Trường Danh Vọng Mùa Đông 2026", "en"), "Arena of Glory Winter 2026")
-  assert.equal(eventWords("AOG Mùa Đông 2026", "vi"), "ĐTDV Mùa Đông 2026")
+  assert.equal(eventWords("AOG Mùa Đông 2026", "vi"), "AOG Mùa Đông 2026")
+  assert.equal(eventWords("ĐTDV Mùa Đông 2026", "vi"), "AOG Mùa Đông 2026")
   assert.equal(eventWords("ĐTDV Mùa Đông 2026", "en"), "AOG Winter 2026")
   assert.equal(eventWords("Arena of Glory Series B", "vi"), "Đấu Trường Danh Vọng Series B")
   assert.equal(eventWords("Arena of Glory Promotion-Relegation Playoffs", "vi"), "Đấu Trường Danh Vọng Vòng thăng hạng")

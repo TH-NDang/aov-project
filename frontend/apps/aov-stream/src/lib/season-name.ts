@@ -50,16 +50,18 @@ export const competitionNames = (view: CompetitionView) => [
 
 /**
  * A competition's name in short, from its circuit's short name and the season ("AIC 2026 Wildcard"). A name
- * without a season is the short name alone; one that does not start with its circuit's stays whole.
+ * without a season is the short name alone; one that does not start with its circuit's stays whole. The circuit may be
+ * named in English and its season in Vietnamese, or the other way round.
  */
 export function circuitShortName(
   name: string,
   circuit: { name: string; shortName?: string | null } | null | undefined,
 ) {
   if (!circuit?.shortName) return name
-  if (name.toLowerCase() === circuit.name.toLowerCase()) return circuit.shortName
-  const season = seasonName(name, circuit.name)
-  if (season === name) return name
+  const called = everyWording(circuit.name)
+  if (called.some((words) => words.toLowerCase() === name.toLowerCase())) return circuit.shortName
+  const season = called.map((words) => seasonName(name, words)).find((rest) => rest !== name)
+  if (!season) return name
   return `${circuit.shortName} ${season.replace(/\s+[-–—]\s+/g, " ")}`
 }
 

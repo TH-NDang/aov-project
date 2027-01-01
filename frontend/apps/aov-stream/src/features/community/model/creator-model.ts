@@ -4,54 +4,104 @@ type Channel = { page: CommunityProfile; channel?: YouTubeChannel }
 
 export const creatorName = (page: CommunityProfile) => page.content?.name || page.code
 
-/** The video a channel is shown by: the newest it has put out, a stream that is on included. */
-export const newestVideo = (channel?: YouTubeChannel): YouTubeVideo | null =>
-  channel?.videos.find((video) => video.broadcast !== "UPCOMING") ?? null
+/** The ways to order the list of channels: what is watched most now, what came out last, whom to rely on. */
+export const CHANNEL_ORDERS = ["hot", "new", "trusted"] as const
+export type ChannelOrder = (typeof CHANNEL_ORDERS)[number]
 
-/**
- * The channels with something to watch, each once: those live now first, then by how lately they put a video out; and
- * those with none to show, by name.
- */
-export function creatorsByNewest<T extends Channel>(creators: readonly T[], locale: string) {
-  const shown: { creator: T; video: YouTubeVideo }[] = []
-  const quiet: T[] = []
-  for (const creator of creators) {
-    const video = newestVideo(creator.channel)
-    if (video) shown.push({ creator, video })
-    else quiet.push(creator)
-  }
-  shown.sort(
-    (a, b) =>
-      Number(b.video.broadcast === "LIVE") - Number(a.video.broadcast === "LIVE") ||
-      Date.parse(b.video.publishedAt) - Date.parse(a.video.publishedAt),
-  )
-  quiet.sort((a, b) => creatorName(a.page).localeCompare(creatorName(b.page), locale))
-  return { shown, quiet }
+const DAY = 86_400_000
+/** The days "hot" counts views over. */
+const WEEK = 7 * DAY
+/** Videos a channel's card shows. */
+const SHOWN = 3
+/** An official channel that put nothing out for this long has stopped, and is not shown as one to follow. */
+const STOPPED = 365 * DAY
+
+/** A channel of the list, with the videos its card shows in the order asked for, the first of them large. */
+export type ListedChannel<T> = {
+  creator: T
+  official: boolean
+  videos: YouTubeVideo[]
+  /** When it last put something out or went live. */
+  latestAt: string
+  live: boolean
+  /** The views its videos of the last seven days have together; 0 where there are none. */
+  weekViews: number
+  /** The views a video of it usually gets. */
+  usualViews: number
 }
 
-/** A channel that put nothing out for this long has stopped, and is not shown as one to follow. */
-const STOPPED = 365 * 86_400_000
+const views = ({ viewCount }: YouTubeVideo) => viewCount ?? 0
+const byViews = (videos: readonly YouTubeVideo[]) => [...videos].sort((a, b) => views(b) - views(a))
+const ageOf = (video: YouTubeVideo, now: number) => now - Date.parse(video.publishedAt)
+
+/** The middle of what the videos were watched; those of the last day are still being found, so older ones tell. */
+function usualViews(videos: readonly YouTubeVideo[], now: number) {
+  const settled = videos.filter((video) => ageOf(video, now) >= DAY)
+  const counts = (settled.length ? settled : videos).map(views).sort((a, b) => a - b)
+  return counts[Math.floor(counts.length / 2)] ?? 0
+}
+
+/** The videos of a channel there are to watch; one that is only announced is none yet. */
+const watchable = ({ channel }: Channel) => channel?.videos.filter((video) => video.broadcast !== "UPCOMING") ?? []
+
+function listed<T extends Channel>(
+  creator: T,
+  official: boolean,
+  order: ChannelOrder,
+  now: number,
+): ListedChannel<T> | null {
+  const videos = watchable(creator)
+  const [newest] = videos
+  if (!newest) return null
+  const week = videos.filter((video) => ageOf(video, now) < WEEK)
+  const best = order === "new" ? videos : order === "hot" ? byViews(week) : byViews(videos)
+  return {
+    creator,
+    official,
+    videos: [...best, ...videos.filter((video) => !best.includes(video))].slice(0, SHOWN),
+    latestAt: newest.publishedAt,
+    live: newest.broadcast === "LIVE",
+    weekViews: week.reduce((sum, video) => sum + views(video), 0),
+    usualViews: usualViews(videos, now),
+  }
+}
+
+type Compare = (a: ListedChannel<Channel>, b: ListedChannel<Channel>) => number
+const byLatest: Compare = (a, b) => Date.parse(b.latestAt) - Date.parse(a.latestAt)
+/** A channel is relied on for how many follow it and how many watch it: a crowd that no longer watches counts little. */
+const reach = ({ creator, usualViews }: ListedChannel<Channel>) =>
+  Math.max(creator.channel?.subscriberCount ?? 0, 1) * Math.max(usualViews, 1)
+const COMPARE: Record<ChannelOrder, Compare> = {
+  hot: (a, b) => b.weekViews - a.weekViews || byLatest(a, b),
+  new: (a, b) => Number(b.live) - Number(a.live) || byLatest(a, b),
+  trusted: (a, b) => Number(b.official) - Number(a.official) || reach(b) - reach(a),
+}
 
 /**
- * The official channels that still publish: those of the reader's region (`home`) first, then the most subscribed.
- * `lead` tells the ones of that region, which are drawn large; the first stands in where the region has none.
+ * The channels in the order asked for, each once: those the reader follows apart from the others. An official channel
+ * that stopped is left out; `quiet` are the creators with nothing to show, by name.
  */
-export function officialChannels<T extends Channel>(
-  channels: readonly T[],
-  home: string,
-  regionOf: (country?: string | null) => string,
-  now = Date.now(),
+export function channelList<T extends Channel>(
+  { organizers, creators }: { organizers: readonly T[]; creators: readonly T[] },
+  {
+    order,
+    followed,
+    locale,
+    now = Date.now(),
+  }: { order: ChannelOrder; followed: ReadonlySet<string> | null; locale: string; now?: number },
 ) {
-  const own = (channel: T) => Number(regionOf(channel.page.content?.country) === home)
-  return channels
-    .flatMap((creator) => {
-      const video = newestVideo(creator.channel)
-      return video && now - Date.parse(video.publishedAt) < STOPPED ? [{ creator, video }] : []
-    })
-    .sort(
-      (a, b) =>
-        own(b.creator) - own(a.creator) ||
-        (b.creator.channel?.subscriberCount ?? 0) - (a.creator.channel?.subscriberCount ?? 0),
-    )
-    .map((entry, at) => ({ ...entry, lead: own(entry.creator) === 1 || at === 0 }))
+  const channels = [
+    ...organizers
+      .flatMap((creator) => listed(creator, true, order, now) ?? [])
+      .filter(({ latestAt }) => now - Date.parse(latestAt) < STOPPED),
+    ...creators.flatMap((creator) => listed(creator, false, order, now) ?? []),
+  ].sort(COMPARE[order])
+  const isFollowed = ({ creator }: ListedChannel<T>) => !!followed?.has(creator.page.id)
+  return {
+    following: channels.filter(isFollowed),
+    others: channels.filter((channel) => !isFollowed(channel)),
+    quiet: creators
+      .filter((creator) => !watchable(creator).length)
+      .sort((a, b) => creatorName(a.page).localeCompare(creatorName(b.page), locale)),
+  }
 }

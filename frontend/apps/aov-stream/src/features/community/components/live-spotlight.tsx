@@ -7,12 +7,16 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionRegionName } from "../../../lib/competition-filters"
 import { regionOf } from "../../../lib/live-model"
-import { LiveMark, livePath, LivePicture, liveTitle } from "./live-card"
+import { liveTitle } from "../model/feed-video"
+import { LiveMark, livePath, LivePicture } from "./live-card"
 import { useBroadcastFacts } from "./use-broadcast-facts"
 import "./live-spotlight.css"
 
-/** The first broadcast of the page of broadcasts, large: its picture beside what it is, or over it on a phone. */
-export function LiveSpotlight({ video }: { video: LiveVideo }) {
+/**
+ * A broadcast that is on, large: its picture beside what it is, or over it on a phone. `by` says whose it is, which the
+ * page of its channel does not need.
+ */
+export function LiveSpotlight({ video, by = true }: { video: LiveVideo; by?: boolean }) {
   const { text, languageTag } = useStreamLocale()
   const facts = useBroadcastFacts({ startsAt: video.startsAt, viewers: null })
   const { name, avatarUrl } = video.channel
@@ -27,16 +31,18 @@ export function LiveSpotlight({ video }: { video: LiveVideo }) {
         </span>
       </span>
       <span className="ls-words">
-        <span className="ls-by">
-          <StreamImage src={avatarUrl} name={name} className="ls-avatar" />
-          <span>
-            <strong>{name}</strong>
-            <small>
-              <RegionMark code={region} size={14} />
-              {competitionRegionName(region, languageTag)}
-            </small>
+        {by && (
+          <span className="ls-by">
+            <StreamImage src={avatarUrl} name={name} className="ls-avatar" />
+            <span>
+              <strong>{name}</strong>
+              <small>
+                <RegionMark code={region} size={14} />
+                {competitionRegionName(region, languageTag)}
+              </small>
+            </span>
           </span>
-        </span>
+        )}
         <strong className="ls-title">{liveTitle(video)}</strong>
         <MetaFacts className="ls-facts" facts={facts} />
         <span className="cp-button cp-primary ls-watch">

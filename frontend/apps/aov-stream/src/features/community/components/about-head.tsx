@@ -40,11 +40,11 @@ export function AboutHead({ about, onClear }: { about: string; onClear: () => vo
       </div>
       {entity && <SubjectFollow entity={entity} name={name} />}
       {!compact && (
-        <Tip label={text("Xem cả bảng tin", "See the whole feed")}>
+        <Tip label={text("Về Khám phá", "Back to Explore")}>
           <button
             type="button"
             className="hub-icon-button"
-            aria-label={text(`Xem cả bảng tin, không chỉ về ${name}`, `See the whole feed, not only ${name}`)}
+            aria-label={text(`Về Khám phá, không chỉ xem về ${name}`, `Back to Explore, not only about ${name}`)}
             onClick={onClear}
           >
             <StreamIcon name="close" size={18} />

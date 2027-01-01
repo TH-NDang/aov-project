@@ -149,6 +149,8 @@ test("a list of teams goes by short names, telling apart two that share one by t
     { id: "sgp", name: "Saigon Phantom", shortName: "SGP" },
     { id: "other", name: "Some Other Team", shortName: "SGP" },
     { id: "one", name: "ONE Team", shortName: null },
+    { id: "ea", name: "eArena", shortName: "eA" },
+    { id: "ea-w", name: "eArena Nữ", shortName: "EA" },
   ])
   assert.deepEqual(Object.fromEntries(names), {
     dcg: "DCG",
@@ -156,5 +158,7 @@ test("a list of teams goes by short names, telling apart two that share one by t
     sgp: "SGP",
     other: "Some Other Team",
     one: "ONE Team",
+    ea: "eA",
+    "ea-w": "eA Nữ",
   })
 })

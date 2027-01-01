@@ -15,7 +15,7 @@ import { competitionRegionName } from "../competition-filters.ts"
 import { byRecency, codeName, COMPETITION_TYPE_NAMES, TIER_NAMES, VENUE_MODE_NAMES } from "../competition-model.ts"
 import { circuitIdOf } from "../directory-model.ts"
 import { isTitleSeason, newestFirst, personProfile } from "../participant-model.ts"
-import { PEOPLE_PLACE, pageRoleOf } from "../people-lists.ts"
+import { CHANNELS_NAME, CHANNELS_PATH, pageRoleOf, TEAMS_NAME, TEAMS_PATH } from "../people-lists.ts"
 import { finishPlaces } from "../podium.ts"
 import { plainReferences } from "../reference-model.ts"
 import { LANE_NAMES } from "../tournament-model.ts"
@@ -216,7 +216,8 @@ export function buildStaticPages(catalog: StreamCatalog, options: StaticPageOpti
     const trail = (meta.breadcrumbs ?? []).map((crumb) => link(crumb.path, crumb.name)).join(" › ")
     const sections = [
       ["/competitions", say("Giải đấu", "Tournaments")],
-      ...PEOPLE_PLACE.map((entry) => [entry.path, say(...entry.name)] as const),
+      [TEAMS_PATH, say(...TEAMS_NAME)],
+      [CHANNELS_PATH, say(...CHANNELS_NAME)],
     ] as const
     const header = `<header>${link("/", STREAM_SITE_NAME)}<nav aria-label="${escapeHtml(say("Mục lục", "Contents"))}">${list(sections.map(([path, name]) => link(path, name)))}</nav></header>`
     const body = `<div data-prerendered>${header}<main>${trail ? `<p>${trail}</p>` : ""}<h1>${escapeHtml(meta.heading ?? meta.title)}</h1>${lead && meta.description ? `<p>${escapeHtml(meta.description)}</p>` : ""}${content}</main></div>`

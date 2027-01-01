@@ -168,6 +168,11 @@ class BroadcastChannelReaderTest {
         }
 
         @Override
+        public boolean holds(String playlistId, String videoId) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public List<VideoFacts> videos(Collection<String> ids) {
             calls.add("videos:" + ids.size());
             return ids.stream().map(id -> {

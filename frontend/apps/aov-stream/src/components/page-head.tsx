@@ -35,6 +35,7 @@ export function PageHead({
   official = null,
   lines,
   figures = [],
+  figuresPending = false,
   actions,
   aside,
   channels,
@@ -61,6 +62,8 @@ export function PageHead({
   lines?: ReactNode
   /** Already without the ones the page does not have. */
   figures?: HeadFigure[]
+  /** Whether figures the page is sure to have are still being read: their row is held, so nothing under it moves. */
+  figuresPending?: boolean
   actions?: ReactNode
   /** What the page is known for, under its name. */
   aside?: ReactNode
@@ -124,7 +127,12 @@ export function PageHead({
             </div>
           )}
         </div>
-        {figures.length > 0 && (
+        {figuresPending && (
+          <div className="ph-figures" aria-hidden="true">
+            <span className="hub-skeleton ph-figures-ghost" />
+          </div>
+        )}
+        {!figuresPending && figures.length > 0 && (
           <dl className="ph-figures">
             {figures.map(({ value, label, title }) => (
               <div key={label} data-title={title || undefined}>

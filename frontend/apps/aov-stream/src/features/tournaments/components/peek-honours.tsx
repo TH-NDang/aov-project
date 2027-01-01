@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
 import type { CompetitionView, RosterMembershipContent } from "@aov/community-contracts"
-import { placeSpan } from "@aov/community-contracts/prize-lines"
 import { LocalMoney } from "@aov/ui/components/local-money"
 import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
 import type { MoneyInput } from "@aov/ui/lib/currency"
@@ -8,6 +7,7 @@ import { HonourBadge } from "../../../components/mvp-badge"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { teamPlace } from "../../../lib/participant-model"
+import { placeWords } from "../../../lib/place-words"
 import { honoursOf, playerOfMatches, sameName, type Honour } from "../../../lib/peek-honours"
 import { awardShare, teamPrize } from "../../../lib/prize-model"
 import "./peek-honours.css"
@@ -47,15 +47,6 @@ function AwardMoney({ view, honour }: { view: CompetitionView; honour: Honour })
   return share == null ? null : (
     <Money view={view} amounts={[{ amount: share, currency: view.content.plan.currency }]} />
   )
-}
-
-/** A place as its words: champion, runner-up, or the place or places it shares. */
-function placeWords(place: string, text: (vi: string, en: string) => string) {
-  if (place === "1") return text("Vô địch", "Champion")
-  if (place === "2") return text("Á quân", "Runner-up")
-  const span = placeSpan(place)
-  if (span && span[0] !== span[1]) return text(`Hạng ${span[0]}–${span[1]}`, `Places ${span[0]}–${span[1]}`)
-  return text(`Hạng ${span?.[0] ?? place}`, `Place ${span?.[0] ?? place}`)
 }
 
 /** One honour: its mark, what it is, and its money where it came with some. */

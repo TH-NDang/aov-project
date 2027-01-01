@@ -5,7 +5,7 @@ import { ApiError } from "../../../lib/api-client"
 import { watchUrl } from "../model/channel-model"
 
 /**
- * A video that does not open. One that is not among those of the site's channels leads back to the feed; one that could
+ * A video that does not open. One that is not among those of the site's channels leads back to Explore; one that could
  * not be read can be asked for again. Either may still play on YouTube.
  */
 export function VideoGone({ id, error, onRetry }: { id: string; error: Error; onRetry: () => void }) {
@@ -19,7 +19,7 @@ export function VideoGone({ id, error, onRetry }: { id: string; error: Error; on
       </p>
       {missing ? (
         <Link className="cp-button cp-primary" to="/">
-          {text("Về bảng tin", "Back to the feed")}
+          {text("Về Khám phá", "Back to Explore")}
         </Link>
       ) : (
         <button type="button" className="cp-button cp-primary" onClick={onRetry}>
