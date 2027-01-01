@@ -357,7 +357,8 @@ class EmblemKit:
     """The emblems of every tier, by place."""
 
     def __init__(self, things: list[dict]):
-        self.by_id = {t["id"]: t for t in things if t["kind"] == "enchantment" and t.get("branch") and t["icons"]}
+        self.by_id = {t["id"]: t for t in things if t["kind"] == "enchantment" and t.get("branch") and t["icons"]
+                      and not t.get("retired")}
         self.pictures = {}
         for i, t in self.by_id.items():
             picture = observer_panel._picture(catalog.icon_fetch(t["icons"][0]))
