@@ -1,3 +1,4 @@
+import { boardMatches } from "@aov/ui/lib/hero-ranking"
 import { rankedTier } from "@aov/ui/lib/hero-tier"
 import type { HeroListItem, HeroPriceIndex, HeroRankingBoard, HeroReleaseIndex } from "./hero-api.ts"
 import type { HeroPrice, HeroStanding } from "./hero-order.ts"
@@ -5,10 +6,11 @@ import type { Release } from "./skin-release.ts"
 
 /** Each hero's place in the latest confirmed ranking, by hero id. */
 export function heroStandings(board: HeroRankingBoard | undefined, heroes: readonly HeroListItem[]) {
+  const matches = boardMatches(board?.snapshot?.regionCode)
   const ranked = new Map<string, HeroStanding>(
     (board?.snapshot ? board.entries : []).map(({ heroId, winRate, pickRate, banRate }) => {
       const rates = { winRate, pickRate, banRate }
-      return [heroId, { ...rates, tier: rankedTier(rates)?.tier ?? null }]
+      return [heroId, { ...rates, tier: rankedTier(rates, matches)?.tier ?? null }]
     }),
   )
   // The game ranks each form of a hero that holds forms, not the hero: its card takes the default form's place.

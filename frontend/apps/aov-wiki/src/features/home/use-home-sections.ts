@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 import { referenceTranslation, type EntityReference } from "@aov/ui/lib/entity-rich-text"
+import { boardMatches } from "@aov/ui/lib/hero-ranking"
 import { rankedTier } from "@aov/ui/lib/hero-tier"
 import type { WikiIconName } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
@@ -90,8 +91,9 @@ export function useHomeSections(): HomeSection[] {
     ),
   )
 
+  const matches = boardMatches(board.data?.snapshot?.regionCode)
   const strongest = (board.data?.entries ?? [])
-    .map((entry) => ({ heroId: entry.heroId, score: rankedTier(entry)?.score ?? -Infinity }))
+    .map((entry) => ({ heroId: entry.heroId, score: rankedTier(entry, matches)?.score ?? -Infinity }))
     .sort((first, second) => second.score - first.score)
 
   const pictures: Partial<Record<WikiSectionKey, SectionPicture[]>> = {

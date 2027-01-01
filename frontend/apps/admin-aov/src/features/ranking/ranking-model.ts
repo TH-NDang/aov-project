@@ -1,3 +1,4 @@
+import { boardMatches } from "@aov/ui/lib/hero-ranking"
 import { rankedTier, rankedTierMove, type RankedFigures } from "@aov/ui/lib/hero-tier"
 import { formatNumber, normalize, readerLocale } from "@/lib/text"
 import type {
@@ -81,13 +82,16 @@ export interface RankingRow {
   values: Values
   /** The same hero in the snapshot being compared with; absent when there is none or the hero is new since. */
   previous?: Values
+  /** The matches behind the board (`boardMatches`). */
+  matches: number
 }
 
 const byMetric = (hero: RankingHero) => Object.fromEntries(hero.values.map((value) => [value.metric, value])) as Values
 
 export function rankingRows(detail: RankingDetail, compare?: RankingDetail | null): RankingRow[] {
   const before = new Map(compare?.heroes.map((hero) => [hero.heroId, byMetric(hero)]) ?? [])
-  return detail.heroes.map((hero) => ({ hero, values: byMetric(hero), previous: before.get(hero.heroId) }))
+  const matches = boardMatches(detail.regionCode)
+  return detail.heroes.map((hero) => ({ hero, values: byMetric(hero), previous: before.get(hero.heroId), matches }))
 }
 
 /** Heroes the compared snapshot had but this one does not. */
@@ -110,9 +114,9 @@ const ratesOf = (values: Values | undefined): RankedFigures => ({
 })
 
 /** The tier the hero's rates give, as the Wiki shows it (ADR-069). */
-export const tierOf = (row: RankingRow) => rankedTier(ratesOf(row.values))
+export const tierOf = (row: RankingRow) => rankedTier(ratesOf(row.values), row.matches)
 
-export const tierMove = (row: RankingRow) => rankedTierMove(ratesOf(row.previous), ratesOf(row.values))
+export const tierMove = (row: RankingRow) => rankedTierMove(ratesOf(row.previous), ratesOf(row.values), row.matches)
 
 export type SortKey = "TIER" | RankingMetric
 
@@ -135,7 +139,7 @@ function sortValue(row: RankingRow, { sort, byChange }: RankingView): number | n
   if (sort !== "TIER") return byChange ? change(row, sort) : (row.values[sort]?.number ?? null)
   const score = tierOf(row)?.score ?? null
   if (!byChange) return score
-  const before = rankedTier(ratesOf(row.previous))?.score ?? null
+  const before = rankedTier(ratesOf(row.previous), row.matches)?.score ?? null
   return score === null || before === null ? null : score - before
 }
 

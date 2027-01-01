@@ -79,10 +79,25 @@ const RANKED_WINS = 2 / 3
 /** The pick rate at which half of the win rate counts: a hero hardly anybody plays is mostly played by its mains. */
 const SELDOM = 1
 
+/** What luck makes of a win rate over a single match, in points squared; over n matches it is this divided by n. */
+const LUCK = 50 ** 2
+/** How far heroes really differ in win rate, in points squared, read off the markets where luck hardly shows. */
+const WIN_SPREAD = 3.6
+
+/**
+ * How much of a hero's win rate counts, from 0 to 1, and how far luck alone moves it, in points squared. `matches` is
+ * how many the board sums up; without a number, so many that luck does not show.
+ */
+function winReading(pickRate: number, matches: number) {
+  if (pickRate <= 0) return { trust: 0, luck: 0 }
+  const luck = (LUCK * 100) / (matches * pickRate)
+  return { trust: (pickRate / (pickRate + SELDOM)) * (WIN_SPREAD / (WIN_SPREAD + luck)), luck }
+}
+
 /** The tier of a hero in ranked; null where the board gives no win or pick rate. */
-export function rankedTier({ winRate, pickRate, banRate }: RankedFigures): TierReading | null {
+export function rankedTier({ winRate, pickRate, banRate }: RankedFigures, matches = Infinity): TierReading | null {
   if (winRate == null || pickRate == null) return null
-  const trust = pickRate / (pickRate + SELDOM)
+  const { trust } = winReading(pickRate, matches)
   return reading(pickRate + (banRate ?? 0), RANKED_WINS * (winRate - 50) * trust)
 }
 
@@ -108,20 +123,33 @@ export function draftTierMove(before: DraftFigures, after: DraftFigures): TierMo
 }
 
 /**
- * A step of the ranked score too small to tell. A board gives no count of its games, so how far chance moves it was
- * read off the heroes played least, on two captures: under this step it marks fewer than one hero in a hundred.
+ * A step of the ranked score too small to tell, however many matches a board sums up. It was read off the heroes played
+ * least, on two captures: under this step chance marks fewer than one hero in a hundred.
  */
 const RANKED_SHIFT = 0.4
 
+/** Whether a win rate moved by more than the luck of the matches behind it. */
+export function winRateMoved(before: RankedFigures, after: RankedFigures, matches = Infinity) {
+  if (before.winRate == null || after.winRate == null || !before.pickRate || !after.pickRate) return false
+  const luck = winReading(before.pickRate, matches).luck + winReading(after.pickRate, matches).luck
+  return Math.abs(after.winRate - before.winRate) >= TELLING_SHIFT * Math.sqrt(luck)
+}
+
 /**
  * Whether a hero changed tier from one capture of the ranked board to a later one of the same region by more than
- * chance: its tier is another, and it did not just cross a cut it was sitting on.
+ * chance: its tier is another, and it did not just cross a cut it was sitting on. Where few matches are played luck
+ * moves the win rate, and the score with it, much further.
  */
-export function rankedTierMove(before: RankedFigures, after: RankedFigures): TierMove | null {
-  const from = rankedTier(before)
-  const to = rankedTier(after)
-  if (!from || !to || from.tier === to.tier || Math.abs(to.score - from.score) < RANKED_SHIFT) return null
-  return { from: from.tier, to: to.tier }
+export function rankedTierMove(before: RankedFigures, after: RankedFigures, matches = Infinity): TierMove | null {
+  const from = rankedTier(before, matches)
+  const to = rankedTier(after, matches)
+  if (!from || !to || from.tier === to.tier) return null
+  const luck = [before, after].reduce((sum, { pickRate }) => {
+    const win = winReading(pickRate!, matches)
+    return sum + (RANKED_WINS * win.trust) ** 2 * win.luck
+  }, 0)
+  const shift = Math.max(RANKED_SHIFT, TELLING_SHIFT * Math.sqrt(luck))
+  return Math.abs(to.score - from.score) < shift ? null : { from: from.tier, to: to.tier }
 }
 
 /** A tier as it is written: T0. */
