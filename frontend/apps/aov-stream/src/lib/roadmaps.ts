@@ -1,6 +1,7 @@
 import type { CompetitionView } from "@aov/community-contracts"
-import picture2027 from "../assets/roadmaps/2027.webp"
-import small2027 from "../assets/roadmaps/2027-small.webp"
+
+/** The pictures are kept with the media: they belong to the organizer, not to the code (NOTICE.md). */
+const ASSETS = "https://img.athahub.com/assets"
 
 /** The announcement a year of events is known by: an organizer's article and the picture in it. */
 export type Roadmap = {
@@ -24,8 +25,8 @@ const ROADMAPS: Roadmap[] = [
     url: "https://lienquan.garena.vn/lo-trinh-the-thao-dien-tu-lien-quan-mobile-nam-2027/",
     publisher: "Garena",
     day: "2026-12-26",
-    picture: picture2027,
-    small: small2027,
+    picture: `${ASSETS}/6f752b2b-5e3e-4480-83a2-6c3c13ac3831/3f92fbc1-b9f6-4fdb-9e94-52a5d3ed10d6.webp`,
+    small: `${ASSETS}/56ea34fc-fc39-4d2a-82ca-77427d93f445/a3a13c2b-8d46-4be5-9f51-515a82c0d518.webp`,
     differs: {
       circuit: "arena-of-valor-champions-league",
       words: [
