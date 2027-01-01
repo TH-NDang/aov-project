@@ -45,9 +45,9 @@ class RowsTest(unittest.TestCase):
         for hero, picture in self.heads.items():
             self.kit.heads[hero] = [(picture, None)]
 
-    def rows(self, side, mirrored, heroes=("a", "b"), aside=None):
+    def rows(self, side, mirrored, heroes=("a", "b"), aside=None, nameless=""):
         """The rows of a panel that shows those heroes under each other, and where their heads stand. aside: how far the
-        head of a hero stands from that place."""
+        head of a hero stands from that place; nameless: the heroes whose line gives no name."""
         frame = np.full((400, 600, 3), 60, np.uint8)
         x, lines = 10 if side == "BLUE" else 600 - 10 - self.SIZE, []
         for hero, y in zip(heroes, (100, 200, 300)):
@@ -55,8 +55,8 @@ class RowsTest(unittest.TestCase):
             top, left = y + self.LINE + 4, x + (aside or {}).get(hero, 0)
             frame[top:top + self.SIZE, left:left + self.SIZE] = cv2.flip(head, 1) if mirrored else head
             lines.append((hero, 10 if side == "BLUE" else 490, y, 100, self.LINE))
-        with mock.patch.object(observer_panel, "name_lines", lambda *_: lines):
-            return observer_panel.rows(frame, side, list(heroes), self.kit, None), x
+        unnamed = [("" if hero in nameless else hero, *line) for hero, *line in lines]
+        return observer_panel.rows(frame, side, list(heroes), self.kit, unnamed), x
 
     def test_each_name_line_gets_the_hero_under_it(self):
         for side in ("BLUE", "RED"):
@@ -70,11 +70,48 @@ class RowsTest(unittest.TestCase):
 
         self.assertEqual([(r.text, shown(r)) for r in found], [("a", "a"), ("b", "b"), ("c", None)])
 
+    def test_a_line_without_a_name_is_a_row_only_under_a_clear_head(self):
+        found, _ = self.rows("RED", False, heroes=("a", "b", "c"), aside={"c": -24}, nameless="bc")
+
+        self.assertEqual([(r.text, shown(r)) for r in found], [("a", "a"), ("", "b")])
+
     def test_the_mirrored_heads_of_the_red_side_are_named_at_their_place(self):
         found, x = self.rows("RED", True)
 
         self.assertEqual([(r.text, shown(r)) for r in found], [("a", "a"), ("b", "b")])
         self.assertTrue(all(abs(r.x - x) <= 2 for r in found))
+
+
+class NameLinesTest(unittest.TestCase):
+    """A reader that finds the lines given for the picture as it is, then those for its brightest channel."""
+
+    def read(self, *readings):
+        found = iter(readings)
+        reader = mock.Mock(lines=lambda area: [mock.Mock(text=text, box=(20, y, 100, 20)) for text, y in next(found)])
+        return [text for text, *_ in observer_panel.name_lines(np.zeros((1000, 1000, 3), np.uint8), "BLUE", reader)]
+
+    def test_lines_missing_are_read_on_the_brightest_channel(self):
+        self.assertEqual(self.read([("GGL NTzz", 0), ("GGL Tama", 400)], [("NTz", 2), ("HoangTD", 200)]),
+                         ["GGL NTzz", "HoangTD", "GGL Tama"])
+
+    def test_a_whole_panel_is_read_once(self):
+        lines = [(f"Player {name}", 200 * k) for k, name in enumerate("abcde")]
+
+        self.assertEqual(len(self.read(lines)), 5)
+
+
+class WithOppositeTest(unittest.TestCase):
+    OPPOSITE = [("One", 10, 100, 80, 20), ("Two", 10, 190, 60, 20)]
+
+    def test_a_height_without_a_line_takes_the_one_of_the_other_side_without_its_name(self):
+        own = [("Three", 500, 104, 90, 20)]
+
+        self.assertEqual(observer_panel.with_opposite(own, self.OPPOSITE, 600), own + [("", 530, 190, 60, 20)])
+
+    def test_a_whole_panel_takes_none(self):
+        own = [(name, 500, 300 + 90 * k, 90, 20) for k, name in enumerate("abcde")]
+
+        self.assertEqual(observer_panel.with_opposite(own, self.OPPOSITE, 600), own)
 
 
 class UpgradedPunishTest(unittest.TestCase):
@@ -306,11 +343,13 @@ class PlaceOfTest(unittest.TestCase):
 
 class ReadTest(unittest.TestCase):
     def read(self, frames, with_icons=False, icons=None, allowed=None):
-        def rows(frame, side, hero_ids, kit, text_reader):
-            return [r for r in frame if r.side == side]
+        def rows(frame, side, hero_ids, kit, names):
+            return [r for r in frame.rows if r.side == side]
 
         kit = mock.Mock(codes={}, names={"s1": "Spell"})
+        frames = [mock.Mock(rows=frame, shape=(1080, 1920, 3)) for frame in frames]
         with mock.patch.object(observer_panel, "rows", rows), \
+                mock.patch.object(observer_panel, "name_lines", lambda *_: []), \
                 mock.patch.object(observer_panel, "icons_of",
                                   lambda frame, r, kit, size, allowed: icons(allowed) if callable(icons)
                                   else icons or {"spells": {}}):

@@ -30,6 +30,8 @@ TOP, BOTTOM = 0.1, 0.95
 TEXT_SCALE = 2.0
 # A name line starts (left panel) or ends (right panel) this many line heights from the frame's edge at most.
 NAME_EDGE = 4.5
+# Lines nearer than this, in line heights, are one line and a piece of it; a row nearer than that is one already read.
+LINE_APART, ROW_APART = 0.6, 1.5
 # The head under a name line: its side in line heights, and where to look for it.
 HEAD_SIZES = (1.6, 1.8, 2.0, 2.2, 2.4, 2.6)
 HEAD_BELOW = 3.4
@@ -239,30 +241,43 @@ def _ranked(area, kit: PanelKit, kind: str, things, sizes, edge: int):
 
 
 def name_lines(frame, side: str, text_reader):
-    """The lines of the side's panel that may be player names, in frame pixels: (text, x, y, w, h)."""
+    """The lines of the side's panel that may be player names, in frame pixels: (text, x, y, w, h). Broadcasts write the
+    red side's names in a dark red the text finder misses: where it finds fewer than a panel has, they are read again on
+    the brightest channel."""
     h, w = frame.shape[:2]
     y0, y1 = int(h * TOP), int(h * BOTTOM)
     width = int(w * PANEL_WIDTH)
     x0 = 0 if side == "BLUE" else w - width
     area = cv2.resize(frame[y0:y1, x0:x0 + width], None, fx=TEXT_SCALE, fy=TEXT_SCALE,
                       interpolation=cv2.INTER_CUBIC)
-    out = []
-    for line in text_reader.lines(area):
-        if len(LETTERS.findall(line.text)) < 2:
-            continue
-        lx, ly, lw, lh = (v / TEXT_SCALE for v in line.box)
-        lx, ly = lx + x0, ly + y0
-        edge = lx if side == "BLUE" else w - (lx + lw)
-        if edge > NAME_EDGE * lh:
-            continue
-        out.append((line.text, int(lx), int(ly), int(lw), int(lh)))
-    # The reader may give a line and a piece of it: keep the longest line of each place.
-    out.sort(key=lambda r: -r[3])
-    kept = []
-    for r in out:
-        if all(abs(r[2] - k[2]) > 0.6 * k[4] for k in kept):
-            kept.append(r)
+    kept: list[tuple] = []
+    for again in (False, True):
+        if again and len(kept) >= PANEL_ROWS:
+            break
+        out = []
+        for line in text_reader.lines(cv2.merge([area.max(axis=2)] * 3) if again else area):
+            if len(LETTERS.findall(line.text)) < 2:
+                continue
+            lx, ly, lw, lh = (v / TEXT_SCALE for v in line.box)
+            lx, ly = lx + x0, ly + y0
+            edge = lx if side == "BLUE" else w - (lx + lw)
+            if edge > NAME_EDGE * lh:
+                continue
+            out.append((line.text, int(lx), int(ly), int(lw), int(lh)))
+        # The reader may give a line and a piece of it: keep the longest line of each place.
+        for r in sorted(out, key=lambda r: -r[3]):
+            if all(abs(r[2] - k[2]) > LINE_APART * k[4] for k in kept):
+                kept.append(r)
     return sorted(kept, key=lambda r: r[2])
+
+
+def with_opposite(lines: list[tuple], opposite: list[tuple], width: int) -> list[tuple]:
+    """A side's name lines and, where it has fewer than a panel's rows, those of the other side at heights it has none
+    at, mirrored and without a name: both panels stand alike, and a row whose name is not read still shows its hero."""
+    if len(lines) >= PANEL_ROWS:
+        return lines
+    return lines + [("", width - x - w, y, w, h) for _, x, y, w, h in opposite
+                    if all(abs(y - own[2]) > ROW_APART * h for own in lines)]
 
 
 def _clear(ranked) -> bool:
@@ -271,12 +286,12 @@ def _clear(ranked) -> bool:
                                                             ranked[0][0] - ranked[1][0] >= HEAD_MARGIN)
 
 
-def rows(frame, side: str, hero_ids: list[str], kit: PanelKit, text_reader) -> list[Row]:
+def rows(frame, side: str, hero_ids: list[str], kit: PanelKit, names: list[tuple]) -> list[Row]:
     """Each name line of the side's panel with how well the head under it fits the side's heroes; none when no head of
-    the side is sure, which would show where the heads are."""
+    the side is sure, which would show where the heads are. A line without a name is a row only under a clear head."""
     h, w = frame.shape[:2]
     lines = []
-    for text, lx, ly, lw, lh in name_lines(frame, side, text_reader):
+    for text, lx, ly, lw, lh in names:
         top, bottom = ly + lh, min(h, ly + lh + int(HEAD_BELOW * lh))
         if side == "BLUE":
             left, right = 0, min(w, lx + int(HEAD_ACROSS * lh))
@@ -309,7 +324,8 @@ def rows(frame, side: str, hero_ids: list[str], kit: PanelKit, text_reader) -> l
         if min(area.shape[:2]) < size:
             continue
         ranked = _ranked(cv2.flip(area, 1) if mirrored else area, kit, "heads", hero_ids, sizes, HEAD_EDGE)
-        out.append(Row(side, text, ly, {hero: score for score, _, _, hero in ranked}, x, ly + down, size))
+        if text or _clear(ranked):
+            out.append(Row(side, text, ly, {hero: score for score, _, _, hero in ranked}, x, ly + down, size))
     return out
 
 
@@ -642,7 +658,11 @@ def read(frames, sides: dict[str, list[str]], people: dict[str, list[dict]], kit
     read_rows: dict[str, list[tuple[int, Row, dict]]] = {side: [] for side in sides}
     for _, frame in frames:
         seen += 1
-        found = [r for side, hero_ids in sides.items() for r in rows(frame, side, hero_ids, kit, text_reader)]
+        lines = {side: name_lines(frame, side, text_reader) for side in ("BLUE", "RED")}
+        found = []
+        for side, hero_ids in sides.items():
+            names = with_opposite(lines[side], lines["RED" if side == "BLUE" else "BLUE"], frame.shape[1])
+            found += rows(frame, side, hero_ids, kit, names)
         used += bool(found)
         size = int(np.median([r.size for r in found])) if found else None
         for r in found:
@@ -657,7 +677,7 @@ def read(frames, sides: dict[str, list[str]], people: dict[str, list[dict]], kit
         places = places_of([r for _, r, _ in read_rows[side]])
         names, texts, fits, lines = defaultdict(Counter), defaultdict(Counter), defaultdict(list), defaultdict(list)
         for place, (_, r, _) in zip(places, read_rows[side]):
-            texts[place][r.text] += 1
+            texts[place].update([r.text] if r.text else [])
             fits[place].append(r.fits)
             lines[place].append(r.line)
             player, _ = player_of(r.text, people.get(side) or [])
@@ -677,7 +697,8 @@ def read(frames, sides: dict[str, list[str]], people: dict[str, list[dict]], kit
         missing = [kit.codes.get(h) or h for h in hero_ids
                    if not any(p["side"] == side and p["heroId"] == h for p in out_players)]
         if missing:
-            heard = {kit.codes.get(hero) or hero: texts[place].most_common(1)[0][0] for place, hero in heroes.items()}
+            heard = {kit.codes.get(hero) or hero: texts[place].most_common(1)[0][0] for place, hero in heroes.items()
+                     if texts[place]}
             notes.append(f"{side}: no player for {', '.join(missing)}"
                          + (f" (read {heard})" if any(m in heard for m in missing) else ""))
 

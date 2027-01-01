@@ -142,7 +142,11 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   bình qua các khung, rồi cả năm hàng được chia cho năm tướng một lượt sao cho tổng điểm cao nhất; hàng nào đổi sang tướng
   khác mà tổng điểm gần như không giảm thì để trống. Nhờ vậy tướng mặc trang phục, vốn không khớp ảnh nào, vẫn được nhận
   nhờ bốn tướng còn lại. Đo ngày 02/01/2027 trên 143 ván từ 2021 đến 2026: cả 1.355 hàng đọc được đều có tướng, 1.273
-  hàng khớp tuyển thủ đang ghi, 80 hàng chưa ghi tuyển thủ, và ở 2 hàng khác thì khung hình cho thấy chỗ ghi cũ sai. Bảng của game cắt ảnh tướng sát mặt hơn ảnh của Wiki; ảnh cắt từ buổi phát để so thêm nằm trong
+  hàng khớp tuyển thủ đang ghi, 80 hàng chưa ghi tuyển thủ, và ở 2 hàng khác thì khung hình cho thấy chỗ ghi cũ sai.
+  Nhiều đài viết tên đội đỏ bằng màu đỏ sẫm mà bộ tìm chữ bỏ sót. Khi một bên chưa đủ năm dòng, dải bảng được đọc thêm
+  lần nữa trên kênh màu sáng nhất; hàng vẫn thiếu thì lấy độ cao của đội bên kia (hai bảng đứng đối xứng) và chỉ nhận khi
+  ảnh tướng ở đó khớp rõ, nên một hàng không đọc được tên vẫn có phép bổ trợ và phù hiệu.
+  Bảng của game cắt ảnh tướng sát mặt hơn ảnh của Wiki; ảnh cắt từ buổi phát để so thêm nằm trong
   `RECORDER_DATA/panel-heads/known/<id tướng>/*.png`, chỉ giữ ở máy, không đưa vào Git. Tên được so với danh sách tuyển
   thủ của đội trong giải, bỏ tên đội phía trước, và thử lại khi bộ đọc chữ lẫn số với chữ ("NT22" là NTzz).
   Phát sóng năm 2020 và đầu 2021 lật ngang ảnh tướng của đội đỏ, nên với đội đỏ bộ đọc so cả ảnh đã lật và giữ chiều hợp
