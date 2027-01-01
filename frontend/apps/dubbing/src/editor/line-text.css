@@ -1,0 +1,46 @@
+/* A text that grows with its words: the copy behind it gives the size, the field lies exactly over it. */
+.dub-text {
+  display: grid;
+  border-radius: 6px;
+}
+
+.dub-text::after,
+.dub-text > textarea {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  padding: 2px 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+  resize: none;
+  white-space: pre-wrap;
+}
+
+.dub-text::after {
+  content: attr(data-words) " ";
+  visibility: hidden;
+}
+
+.dub-text > textarea {
+  overflow: hidden;
+  border-radius: 6px;
+  outline: none;
+}
+
+.dub-text > textarea::placeholder {
+  color: var(--aov-muted);
+}
+
+.dub-text > textarea:hover {
+  background: var(--aov-raised);
+}
+
+.dub-text > textarea:focus {
+  background: var(--aov-surface);
+  box-shadow: 0 0 0 1.5px var(--aov-text);
+}

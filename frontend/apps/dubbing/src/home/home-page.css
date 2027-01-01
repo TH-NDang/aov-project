@@ -1,0 +1,144 @@
+.dub-home {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 0 24px 64px;
+}
+
+.dub-drop {
+  display: grid;
+  min-height: 240px;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  border: 1.5px dashed var(--aov-line-strong);
+  border-radius: 14px;
+  background: var(--aov-surface);
+  text-align: center;
+  transition:
+    border-color 120ms,
+    background 120ms;
+}
+
+.dub-drop[data-over="true"] {
+  border-color: var(--dub-voice);
+  background: var(--dub-voice-soft);
+}
+
+/* The program in one picture: the voice that was, and under it the new one. */
+.dub-drop-wave {
+  display: flex;
+  height: 56px;
+  align-items: center;
+  gap: 3px;
+}
+
+.dub-drop-wave > i {
+  display: grid;
+  width: 3px;
+  height: 100%;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+}
+
+.dub-drop-wave > i::before,
+.dub-drop-wave > i::after {
+  content: "";
+  border-radius: 2px;
+}
+
+.dub-drop-wave > i::before {
+  height: var(--up);
+  align-self: end;
+  background: var(--aov-line-strong);
+}
+
+.dub-drop-wave > i::after {
+  height: var(--down);
+  background: var(--dub-voice);
+}
+
+.dub-videos {
+  display: grid;
+  gap: 24px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+
+.dub-video {
+  position: relative;
+  display: grid;
+  gap: 10px;
+}
+
+.dub-video-poster {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: var(--aov-raised);
+}
+
+.dub-video-poster > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dub-video-length {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  border-radius: 4px;
+  padding: 0 5px;
+  background: rgb(0 0 0 / 72%);
+  color: #fff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+}
+
+/* The whole card opens the video; its menu lies above that link. */
+.dub-video-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+
+.dub-video-link:focus-visible {
+  outline: none;
+}
+
+.dub-video-link:focus-visible::after {
+  outline: 2px solid var(--aov-text);
+  outline-offset: 2px;
+}
+
+/* Nothing is dropped with a thumb. */
+@media (hover: none) {
+  .dub-drop > p {
+    display: none;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .dub-home {
+    padding: 0 16px 40px;
+  }
+
+  .dub-drop {
+    min-height: 176px;
+  }
+
+  /* On a phone the videos are a list to run a thumb down, picture on the left. */
+  .dub-videos {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .dub-video {
+    grid-template-columns: 128px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+}

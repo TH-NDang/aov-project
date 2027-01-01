@@ -1,0 +1,159 @@
+.dub-script {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.dub-script-lines {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  scroll-padding-block: 72px;
+}
+
+.dub-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 104px;
+  align-items: start;
+  gap: 2px 8px;
+  border-radius: 10px;
+  padding: 10px 8px 10px 12px;
+  contain-intrinsic-block-size: auto 84px;
+  content-visibility: auto;
+}
+
+.dub-row[aria-current="true"] {
+  background: light-dark(#fff, var(--aov-stream-dusk));
+  box-shadow: 0 0 0 1px var(--aov-line);
+}
+
+.dub-row-time {
+  padding-top: 3px;
+  color: var(--aov-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+
+.dub-row-original {
+  color: var(--aov-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.dub-unsure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-inline-start: 6px;
+}
+
+.dub-unsure > button {
+  height: 24px;
+  padding-inline: 8px;
+  font-size: 12px;
+}
+
+.dub-unsure-note {
+  margin-inline-end: 4px;
+  color: var(--aov-warning);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.dub-row-dub {
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.dub-row-side {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 6px;
+}
+
+.dub-row-tools {
+  display: flex;
+  opacity: 0;
+}
+
+.dub-row:hover .dub-row-tools,
+.dub-row[aria-current="true"] .dub-row-tools,
+.dub-row-tools:focus-within,
+.dub-row-tools[data-open="true"] {
+  opacity: 1;
+}
+
+.dub-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline-end: 6px;
+  color: var(--aov-muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.dub-state[data-tone="warn"] {
+  color: var(--aov-warning);
+}
+
+.dub-state[data-tone="bad"] {
+  color: var(--destructive);
+}
+
+.dub-steps {
+  display: grid;
+  gap: 4px;
+  margin: auto;
+  padding: 24px;
+}
+
+.dub-steps > li {
+  display: flex;
+  height: 36px;
+  align-items: center;
+  gap: 12px;
+  color: var(--aov-muted);
+  font-size: 15px;
+}
+
+.dub-steps > li[data-state="now"] {
+  color: var(--aov-text);
+  font-weight: 500;
+}
+
+@media (max-width: 899.98px) {
+  .dub-script-lines {
+    padding: 4px 8px 16px;
+  }
+
+  .dub-row {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    padding: 10px 4px 10px 8px;
+  }
+
+  .dub-row-tools {
+    opacity: 1;
+  }
+
+  .dub-unsure > button {
+    height: 36px;
+    font-size: 13px;
+  }
+
+  .dub-unsure-note {
+    font-size: 13px;
+  }
+
+  .dub-row .dub-state {
+    grid-column: 2;
+    justify-self: start;
+    padding-top: 2px;
+  }
+}

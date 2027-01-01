@@ -1,0 +1,82 @@
+# Tests the dubbing program (ADR-088) on Linux, where a server runs it, and on Windows, where it runs on a desk. No model
+# is fetched: the tests stand in for them. The screen is checked by frontend.yml with the other apps.
+name: dubbing
+
+on:
+  push:
+    paths:
+      - "dubbing/**"
+      - ".github/workflows/dubbing.yml"
+  pull_request:
+    paths:
+      - "dubbing/**"
+      - ".github/workflows/dubbing.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dubbing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.13"
+          - os: windows-latest
+            python: "3.14"
+    name: tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: dubbing
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          working-directory: dubbing
+      - name: FFmpeg on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+      - name: FFmpeg on Windows
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg --yes --no-progress
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+      - run: uv run -m dub --help
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+      - name: Build the image
+        run: docker build --file dubbing/Dockerfile --tag dubbing:check .
+      - name: Refuse to open to others without a password
+        run: "! docker run --rm dubbing:check"
+      - name: Answer with the screen and ask for the password
+        run: |
+          docker run --detach --name dubbing --publish 8790:8790 --env DUB_PASSWORD=check dubbing:check
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8790/ | grep --quiet '<div id="root">'; then
+              test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8790/api/state)" = 401
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs dubbing
+          exit 1

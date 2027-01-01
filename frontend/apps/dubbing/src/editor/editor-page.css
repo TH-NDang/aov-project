@@ -1,0 +1,43 @@
+.dub-editor {
+  display: grid;
+  height: 100dvh;
+  grid-template: 56px minmax(0, 1fr) auto / minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.dub-editor-work {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(400px, 2fr) minmax(0, 3fr);
+  border-block: 1px solid var(--aov-line);
+}
+
+.dub-editor-left {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  border-inline-end: 1px solid var(--aov-line);
+  background: var(--aov-surface);
+}
+
+.dub-editor-side {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  align-content: start;
+  gap: 16px;
+  overflow-y: auto;
+  padding: 12px 20px 24px;
+}
+
+.dub-editor-side > .dub-details {
+  overflow: visible;
+  padding: 0;
+}
+
+.dub-editor-phone {
+  display: grid;
+  height: 100dvh;
+  grid-template: 48px auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  overflow: hidden;
+}

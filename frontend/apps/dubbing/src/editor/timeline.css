@@ -1,0 +1,142 @@
+.dub-timeline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  background: var(--aov-surface);
+}
+
+.dub-timeline-view {
+  --ruler: 22px;
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.dub-timeline-track {
+  position: relative;
+  height: var(--tall);
+}
+
+.dub-timeline-track > canvas {
+  position: sticky;
+  left: 0;
+  display: block;
+  height: 100%;
+}
+
+/* Colours the drawing reads from the page, so it follows the theme. */
+.dub-ink-original {
+  color: var(--aov-text-soft);
+}
+
+.dub-ink-outside {
+  color: var(--aov-line-strong);
+}
+
+.dub-ink-dub {
+  color: var(--dub-voice);
+}
+
+.dub-ink-over {
+  color: var(--destructive);
+}
+
+.dub-ink-words {
+  color: var(--aov-muted);
+}
+
+.dub-ink-line {
+  color: var(--aov-line);
+}
+
+.dub-ruler {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--ruler);
+  cursor: ew-resize;
+}
+
+.dub-block {
+  position: absolute;
+  top: calc(var(--ruler) + 4px);
+  bottom: 6px;
+  border: 1px solid var(--aov-line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--aov-text) 3%, transparent);
+  cursor: grab;
+}
+
+.dub-block:hover {
+  border-color: var(--aov-line-strong);
+}
+
+.dub-block[data-chosen="true"] {
+  border-color: var(--aov-text);
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+}
+
+.dub-block[data-held="true"] {
+  cursor: grabbing;
+}
+
+.dub-block[data-busy="true"] {
+  animation: dub-breathe 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes dub-breathe {
+  to {
+    background: var(--dub-voice-soft);
+  }
+}
+
+.dub-block > i {
+  position: absolute;
+  inset-block: 0;
+  width: 9px;
+  cursor: ew-resize;
+}
+
+.dub-block > i:first-child {
+  left: -4px;
+}
+
+.dub-block > i:last-child {
+  right: -4px;
+}
+
+.dub-playhead {
+  position: absolute;
+  inset-block: 0;
+  left: -0.75px;
+  width: 1.5px;
+  background: var(--aov-text);
+  pointer-events: none;
+}
+
+.dub-playhead::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--aov-text);
+  translate: -50% 0;
+}
+
+.dub-zoom {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  border-inline-start: 1px solid var(--aov-line);
+  padding-inline: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dub-block[data-busy="true"] {
+    animation: none;
+    background: var(--dub-voice-soft);
+  }
+}
