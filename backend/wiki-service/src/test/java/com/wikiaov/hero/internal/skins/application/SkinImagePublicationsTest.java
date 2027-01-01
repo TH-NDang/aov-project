@@ -21,6 +21,8 @@ import com.wikiaov.hero.internal.application.HeroErrorCode;
 import com.wikiaov.hero.internal.application.SkinImagePublicationRequest;
 import com.wikiaov.hero.internal.application.response.HeroRevisionView;
 import com.wikiaov.hero.internal.authoring.application.HeroValidation;
+import com.wikiaov.hero.internal.authoring.application.PublishedCopies;
+import com.wikiaov.hero.internal.authoring.application.TestBuildCorrections;
 import com.wikiaov.hero.internal.authoring.persistence.HeroStore;
 import com.wikiaov.hero.internal.authoring.persistence.entity.HeroRevision;
 import com.wikiaov.hero.internal.catalog.application.HeroQueries;
@@ -60,6 +62,7 @@ class SkinImagePublicationsTest {
     private final CurrentActor actors = mock(CurrentActor.class);
     private final AuditLog audit = mock(AuditLog.class);
     private final HeroSlugs slugs = mock(HeroSlugs.class);
+    private final TestBuildCorrections testBuilds = mock(TestBuildCorrections.class);
     private final Instant now = Instant.parse("2026-10-25T10:00:00Z");
     private final UUID heroId = UUID.randomUUID();
     private final UUID rulesetId = UUID.randomUUID();
@@ -69,7 +72,8 @@ class SkinImagePublicationsTest {
     private final HeroRevisionView draft = revision(RevisionState.DRAFT, 9, null);
     private final AtomicReference<HeroRevision> inserted = new AtomicReference<>();
     private final SkinImagePublications publications = new SkinImagePublications(store, sections, queries, contexts,
-            validation, actors, audit, Clock.fixed(now, ZoneOffset.UTC), slugs);
+            validation, actors, audit, Clock.fixed(now, ZoneOffset.UTC), slugs,
+            new PublishedCopies(store, actors, Clock.fixed(now, ZoneOffset.UTC)), testBuilds);
 
     @BeforeEach
     void prepareCurrentHero() {
@@ -141,6 +145,7 @@ class SkinImagePublicationsTest {
         verify(audit).record(any(AuditEntry.class));
         // The new published revision is a publication like any other, so it fills the slugs the hero lacks.
         verify(slugs).ensureMissing(List.of(heroId));
+        verify(testBuilds).carry(result);
     }
 
     @Test
@@ -155,7 +160,7 @@ class SkinImagePublicationsTest {
         assertThat(publications.publish(heroId, request(source.id(), draft.version()))).isEqualTo(source);
 
         verify(store, never()).insert(any(HeroRevision.class));
-        verifyNoInteractions(audit, validation, slugs);
+        verifyNoInteractions(audit, validation, slugs, testBuilds);
     }
 
     @Test

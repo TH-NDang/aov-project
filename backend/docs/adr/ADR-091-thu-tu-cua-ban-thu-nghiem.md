@@ -47,7 +47,8 @@ Một test tích hợp dựng lại đúng tình huống này và thất bại t
 ## Hệ quả
 
 - Bản thử nghiệm được ghi từ số tại lúc nó mở. Bản vá ra sau đó có đổi cùng một món thì phải xem lại món ấy ở bản thử
-  nghiệm trước khi ra mắt; hệ thống không tự gộp hai bên.
+  nghiệm trước khi ra mắt; hệ thống không tự gộp hai bên. Từ 2/1/2027 điều này chỉ còn đúng với các mục của kho; tướng
+  thì được gộp, xem ADR-101.
 - Patch sắp tới **không** có ngày thử nghiệm vẫn theo thứ tự ghi như cũ. Đừng nhập số cho nó khi còn có thể có bản vá chen
   trước; đặt ngày thử nghiệm thì được bảo vệ.
 

@@ -1551,6 +1551,45 @@ class DomainCoreIntegrationTest {
     }
 
     @Test
+    void aCorrectionOfTheVersionInPlayReachesTheVersionOfATestBuild() throws Exception {
+        var baseline = create();
+        UUID hero = uuid(baseline, "heroId"), played = uuid(baseline, "id");
+        baseline = complete(hero, played, baseline);
+        send(post(path(hero, played) + "/publish"), Map.of("expectedVersion", number(baseline, "version")), 200);
+        UUID build = seasonPatch(seasonId(), "test-build");
+        send(put(ROOT + "/admin/patch-variants/" + build + "/test-server"), Map.of("openedOn", "2026-10-14"), 204);
+        UUID tried = heroRevision(hero, played, build, 3600);
+        String detail = ROOT + "/heroes/" + hero, onBuild = "?patchVariantId=" + build;
+
+        UUID renamed = skillName(hero, played, "Chiêu một");
+
+        assertThat(read(detail).path("revisionId").asString()).isEqualTo(renamed.toString());
+        assertThat(hp(read(detail))).isEqualTo(3500);
+        var onTest = read(detail + onBuild);
+        UUID brought = UUID.fromString(onTest.path("revisionId").asString());
+        assertThat(brought).isNotIn(tried, renamed);
+        assertThat(hp(onTest)).isEqualTo(3600);
+        assertThat(onTest.path("content").path("skills").path("skills").get(0).path("name").asString())
+                .isEqualTo("Chiêu một");
+
+        // A hotfix of the value the build changed leaves the build's own value, and nothing new to publish for it.
+        UUID hotfix = seasonPatch(seasonId(), "hotfix");
+        UUID fixed = heroRevision(hero, renamed, hotfix, 3550);
+        assertThat(read(detail + onBuild).path("revisionId").asString()).isEqualTo(brought.toString());
+
+        // The version of a patch that is not the one in play any more is nobody's to pass on.
+        skillName(hero, renamed, "Tên cũ");
+        assertThat(read(detail + onBuild).path("revisionId").asString()).isEqualTo(brought.toString());
+
+        release(hotfix, VN, "2026-10-16T00:00:00Z", 201);
+        release(build, VN, "2026-10-20T00:00:00Z", 201);
+        clock.set(Instant.parse("2026-10-20T00:00:01Z"));
+        assertThat(read(detail).path("revisionId").asString()).isEqualTo(brought.toString());
+        assertThat(read(ROOT + "/heroes/" + hero + "?patchVariantId=" + hotfix).path("revisionId").asString())
+                .isEqualTo(fixed.toString());
+    }
+
+    @Test
     void anOfficialPatchOfTheSameSeasonComesOutAheadOfAScheduledTestBuild() throws Exception {
         seedImportSeason();
         UUID build = seasonPatch(seasonId(), "test-build");
@@ -1591,6 +1630,25 @@ class DomainCoreIntegrationTest {
         UUID id = uuid(fork, "id");
         fork = send(put(path(hero, id) + "/combat-stats"), Map.of("expectedDraftVersion", number(fork, "version"),
                 "values", List.of(Map.of("statKey", "HP", "baseValue", hp, "unit", "POINT"))), 200);
+        send(post(path(hero, id) + "/publish"), Map.of("expectedVersion", number(fork, "version")), 200);
+        return id;
+    }
+
+    private static int hp(JsonNode detail) {
+        return detail.path("content").path("combatStats").path("values").get(0).path("baseValue").asInt();
+    }
+
+    /** A correction of {@code source} that gives its skill another name, published. */
+    private UUID skillName(UUID hero, UUID source, String name) throws Exception {
+        var fork = send(post(ROOT + "/admin/heroes/" + hero + "/drafts"), Map.of("rulesetId", ruleset,
+                "sourceRevisionId", source, "cause", "CONTENT_CORRECTION"), 201);
+        UUID id = uuid(fork, "id");
+        fork = send(put(path(hero, id) + "/skills"), Map.of("expectedDraftVersion", number(fork, "version"), "skills",
+                List.of(Map.of("skillKey", "skill-1", "kind", "ACTIVE", "displayOrder", 0, "iconAssetId",
+                        assets.get(MediaSemanticType.HERO_SKILL_ICON), "translations",
+                        List.of(Map.of("locale", "vi-VN", "name", name, "description", "Mô tả đã kiểm chứng")),
+                        "effects", List.of()))),
+                200);
         send(post(path(hero, id) + "/publish"), Map.of("expectedVersion", number(fork, "version")), 200);
         return id;
     }

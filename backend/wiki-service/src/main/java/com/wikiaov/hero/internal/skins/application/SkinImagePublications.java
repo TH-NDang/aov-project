@@ -7,8 +7,9 @@ import com.wikiaov.hero.internal.application.HeroErrorCode;
 import com.wikiaov.hero.internal.application.SkinImagePublicationRequest;
 import com.wikiaov.hero.internal.application.response.HeroRevisionView;
 import com.wikiaov.hero.internal.authoring.application.HeroValidation;
+import com.wikiaov.hero.internal.authoring.application.PublishedCopies;
+import com.wikiaov.hero.internal.authoring.application.TestBuildCorrections;
 import com.wikiaov.hero.internal.authoring.persistence.HeroStore;
-import com.wikiaov.hero.internal.authoring.persistence.entity.HeroRevision;
 import com.wikiaov.hero.internal.catalog.application.HeroQueries;
 import com.wikiaov.hero.internal.domain.HeroContent.Cause;
 import com.wikiaov.hero.internal.domain.HeroContent.Skin;
@@ -43,10 +44,12 @@ public class SkinImagePublications {
     private final AuditLog audit;
     private final Clock clock;
     private final HeroSlugs slugs;
+    private final PublishedCopies copies;
+    private final TestBuildCorrections testBuilds;
 
     public SkinImagePublications(HeroStore store, HeroSections sections, HeroQueries queries,
             GameplayContexts contexts, HeroValidation validation, CurrentActor actors, AuditLog audit, Clock clock,
-            HeroSlugs slugs) {
+            HeroSlugs slugs, PublishedCopies copies, TestBuildCorrections testBuilds) {
         this.store = store;
         this.sections = sections;
         this.queries = queries;
@@ -56,6 +59,8 @@ public class SkinImagePublications {
         this.audit = audit;
         this.clock = clock;
         this.slugs = slugs;
+        this.copies = copies;
+        this.testBuilds = testBuilds;
     }
 
     @PreAuthorize("hasAuthority('hero:write') and hasAuthority('hero:publish')")
@@ -95,16 +100,15 @@ public class SkinImagePublications {
         var actor = actors.require();
         var skinRevisionId = sections.create(heroId, HeroSection.SKINS, merged, actor, now);
         sections.publish(HeroSection.SKINS, skinRevisionId, heroId);
-        var existing = store.revisions(heroId);
-        var revision = publishedRevision(source, skinRevisionId, existing);
-        store.insert(revision);
+        var published = copies.publish(source, Map.of(HeroSection.SKINS, skinRevisionId), Cause.VISUAL_UPDATE);
         audit.record(new AuditEntry(actor, "HERO_SKIN_IMAGES_PUBLISHED", CatalogAggregates.HERO, heroId,
-                revision.getId(), null,
+                published.id(), null,
                 1L, input.changeNote(),
                 Map.of("sourceRevisionId", source.id(), "imageSourceRevisionId", imageSource.id())));
         slugs.ensureMissing(List.of(heroId));
+        testBuilds.carry(published);
 
-        return store.revision(heroId, revision.getId());
+        return published;
     }
 
     private static Skins merge(Skins previous, Skins collected) {
@@ -120,40 +124,6 @@ public class SkinImagePublications {
                     select(image.portraitAssetId(), skin.portraitAssetId()), image.images());
         }).toList(), previous.sources());
         return (Skins) HeroImages.retain(previous, incoming);
-    }
-
-    private HeroRevision publishedRevision(HeroRevisionView source, UUID skinsId, List<HeroRevisionView> existing) {
-        var actor = actors.require();
-        var now = clock.instant();
-        var entity = new HeroRevision();
-        entity.setId(UUID.randomUUID());
-        entity.setHeroId(source.heroId());
-        entity.setRulesetId(source.rulesetId());
-        entity.setRevisionNo(existing.stream().filter(r -> r.rulesetId().equals(source.rulesetId()))
-                .mapToLong(HeroRevisionView::revisionNo).max().orElse(0) + 1);
-        entity.setState(RevisionState.PUBLISHED);
-        entity.setVersion(1);
-        entity.setPublicationSequence(existing.stream()
-                .filter(r -> r.rulesetId().equals(source.rulesetId()) && r.publicationSequence() != null)
-                .mapToLong(HeroRevisionView::publicationSequence).max().orElse(0) + 1);
-        entity.setPublishedAt(now);
-        entity.setCause(Cause.VISUAL_UPDATE);
-        entity.setSourceRevisionId(source.id());
-        entity.setEffectiveFromPatchVariantId(source.effectiveFromPatchVariantId());
-        entity.setProfileRevisionId(source.sections().get(HeroSection.PROFILE));
-        entity.setOverviewRatingRevisionId(source.sections().get(HeroSection.OVERVIEW_RATINGS));
-        entity.setCombatStatsRevisionId(source.sections().get(HeroSection.COMBAT_STATS));
-        entity.setSkillsRevisionId(source.sections().get(HeroSection.SKILLS));
-        entity.setSkinsRevisionId(skinsId);
-        entity.setMediaBindingRevisionId(source.sections().get(HeroSection.MEDIA_BINDINGS));
-        entity.setCreatedAt(now);
-        entity.setUpdatedAt(now);
-        entity.setCreatedByIssuer(actor.issuer());
-        entity.setCreatedBySubject(actor.subject());
-        entity.setUpdatedByIssuer(actor.issuer());
-        entity.setUpdatedBySubject(actor.subject());
-
-        return entity;
     }
 
     private static UUID select(UUID incoming, UUID previous) {

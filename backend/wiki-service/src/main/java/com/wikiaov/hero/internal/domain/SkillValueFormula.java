@@ -49,18 +49,21 @@ public record SkillValueFormula(
         MAX_HEALTH,
         BONUS_HEALTH;
 
-        /** Reads a stat from the patch notes' code or words, or the game's label in Vietnamese or English. */
+        /** Reads a stat from the patch notes' code or words, or the game's label in any language of the Wiki. */
         static Optional<Stat> read(String words) {
             String w = words.strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
             return Optional.ofNullable(switch (w) {
-                case "physicalattack", "công vật lý", "attack damage" -> PHYSICAL_ATTACK;
-                case "bonusphysicalattack", "công vật lý cộng thêm", "công vật lý thêm", "bonus attack damage" ->
+                case "physicalattack", "công vật lý", "attack damage", "物理攻擊", "พลังโจมตี" -> PHYSICAL_ATTACK;
+                case "bonusphysicalattack", "công vật lý cộng thêm", "công vật lý thêm", "bonus attack damage",
+                        "額外物理攻擊", "พลังโจมตีเพิ่มเติม", "attack damage tambahan" ->
                     BONUS_PHYSICAL_ATTACK;
-                case "magicattack", "công phép", "ability power" -> MAGIC_ATTACK;
-                case "bonusmagicattack", "công phép thêm", "công phép cộng thêm", "bonus ability power" ->
+                case "magicattack", "công phép", "ability power", "魔法攻擊", "พลังเวท" -> MAGIC_ATTACK;
+                case "bonusmagicattack", "công phép thêm", "công phép cộng thêm", "bonus ability power",
+                        "額外魔法攻擊", "พลังเวทเพิ่มเติม", "ability power tambahan" ->
                     BONUS_MAGIC_ATTACK;
-                case "maxhealth", "máu tối đa", "max hp" -> MAX_HEALTH;
-                case "bonushealth", "máu cộng thêm", "máu thêm", "máu tối đa thêm", "bonus hp", "bonus max hp" ->
+                case "maxhealth", "máu tối đa", "max hp", "最大生命", "hp สูงสุด" -> MAX_HEALTH;
+                case "bonushealth", "máu cộng thêm", "máu thêm", "máu tối đa thêm", "bonus hp", "bonus max hp",
+                        "額外生命", "額外最大生命", "hp เพิ่มเติม", "hp สูงสุดเพิ่มเติม", "hp tambahan", "max hp tambahan" ->
                     BONUS_HEALTH;
                 default -> null;
             });

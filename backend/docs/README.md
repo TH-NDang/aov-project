@@ -109,6 +109,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [098](adr/ADR-098-giu-du-lieu-youtube-qua-lan-khoi-dong.md) | Giữ dữ liệu đọc từ YouTube qua lần khởi động lại: câu trả lời gần nhất nằm ở `community.kept_youtube_answer`, dịch vụ tự đọc khi khởi động và mỗi giờ, danh sách kênh đọc song song; trang Khám phá giữ chỗ từng phần và nhớ câu trả lời của lần vào trước |
 | [099](adr/ADR-099-tuong-quan-tuong.md) | Trang Tương quan tướng của Wiki: thứ hạng chung của giải đấu, đấu hạng và tuyển thủ; khắc chế từ cấm chọn, bảng tuyển thủ, cột của game và bộ chiêu; đồ khắc chế; số liệu là một tệp trong mã của Wiki, không có API hay migration |
 | [100](adr/ADR-100-chieu-doi-anh-co-ly-do-va-dat-canh-nhau.md) | Chiêu đổi ảnh có lý do, các bản của chiêu đặt cạnh nhau: mỗi trạng thái trong `stateIcons` có `condition` và `effect` theo ngôn ngữ, một trạng thái được bỏ trống ảnh; Wiki bỏ nút đổi dạng và khung nổi, câu của trạng thái đọc từ mô tả hiện hành; đổi chiêu không xê dịch trang |
+| [101](adr/ADR-101-ban-thu-nghiem-nhan-chinh-sua-cua-ban-dang-choi.md) | Bản ghi tướng của bản thử nghiệm nhận chỉnh sửa của bản đang chơi: gộp ba bên khi xuất bản, giữ giá trị riêng của bản thử nghiệm, nên đăng sẵn mô tả chiêu được; bộ viết số vào mô tả đọc đủ năm ngôn ngữ |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.

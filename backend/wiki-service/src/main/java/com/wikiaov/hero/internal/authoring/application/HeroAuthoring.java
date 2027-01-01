@@ -67,11 +67,12 @@ public class HeroAuthoring {
     private final IdentifierAliases aliases;
     private final HeroForms forms;
     private final HeroSlugs slugs;
+    private final TestBuildCorrections testBuilds;
 
     public HeroAuthoring(PatchDataReviews dataReviews, HeroStore store, HeroSections sections,
             HeroValidation validation, GameplayContexts contexts,
             CurrentActor actors, AuditLog audit, Clock clock, IdentifierAliases aliases, HeroForms forms,
-            HeroSlugs slugs) {
+            HeroSlugs slugs, TestBuildCorrections testBuilds) {
         this.dataReviews = dataReviews;
         this.store = store;
         this.sections = sections;
@@ -83,6 +84,7 @@ public class HeroAuthoring {
         this.aliases = aliases;
         this.forms = forms;
         this.slugs = slugs;
+        this.testBuilds = testBuilds;
     }
 
     @PreAuthorize("hasAuthority('hero:write')")
@@ -383,8 +385,10 @@ public class HeroAuthoring {
         record("HERO_PUBLISHED", heroId, draftId, input.expectedVersion(), input.expectedVersion() + 1,
                 input.changeNote());
         slugs.ensureMissing(List.of(heroId));
+        var published = store.revision(heroId, draftId);
+        testBuilds.carry(published);
 
-        return store.revision(heroId, draftId);
+        return published;
     }
 
     @PreAuthorize("hasAuthority('hero:write')")
