@@ -46,11 +46,6 @@ jobs:
       - name: Community link backfill
         working-directory: research/community-links
         run: python -m unittest discover --pattern "test_*.py"
-      - name: Video recorder
-        working-directory: research/video-recorder
-        run: |
-          python -m pip install --quiet numpy==2.5.5 opencv-python-headless==5.1.0.95
-          python -m unittest discover --pattern "test_*.py"
       - name: Pro arcana solver
         working-directory: research/pro-arcana
         run: |
@@ -61,3 +56,24 @@ jobs:
         run: |
           python -m pip install --quiet numpy==2.5.5 pillow==13.0.0
           python -m unittest discover --pattern "test_*.py"
+
+  # Runs inside the image reader's container, so it is tested with that image's Python and package versions.
+  video-recorder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: research/video-recorder
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: >-
+          python -m pip install --quiet --constraint ../../infra/image-reader/requirements.txt
+          numpy opencv-python-headless onnx onnxruntime
+      - name: Tests
+        run: python -m unittest discover --pattern "test_*.py"
