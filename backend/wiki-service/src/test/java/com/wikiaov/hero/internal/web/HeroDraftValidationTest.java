@@ -11,6 +11,7 @@ import com.wikiaov.hero.internal.domain.HeroContent.Publication;
 import com.wikiaov.hero.internal.domain.HeroContent.Skill;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillKind;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillStateIcon;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillStateText;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillTranslation;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillVariantKind;
 import com.wikiaov.hero.internal.domain.HeroContent.Skills;
@@ -141,6 +142,38 @@ class HeroDraftValidationTest {
     }
 
     @Test
+    void aSkillStateSaysWhyItComesOncePerLocaleAndOneStateMayKeepTheSkillsOwnIcon() {
+        try (var factory = Validation.buildDefaultValidatorFactory()) {
+            var validation = new HeroValidation(null, factory.getValidator(), null);
+
+            assertThat(new SkillStateText("vi-VN", "  Đang lặn  ", " \n "))
+                    .isEqualTo(new SkillStateText("vi-VN", "Đang lặn", null));
+            assertThat(new JsonMapper().readValue("""
+                    {"assetId":null,"label":"Trên đường"}
+                    """, SkillStateIcon.class).translations())
+                    .as("A state saved before it had texts reads as having none").isEmpty();
+
+            assertThatCode(() -> validation.validate(HeroSection.SKILLS, skills(null,
+                    new SkillStateIcon(null, "Trên đường",
+                            List.of(new SkillStateText("vi-VN", "Đứng trên đường", "Gươm vàng"),
+                                    new SkillStateText("en-US", null, "Golden sword"))))))
+                    .doesNotThrowAnyException();
+
+            var refused = List.of(
+                    skills(null, new SkillStateIcon(null, "Trên đường"), new SkillStateIcon(null, "Bụi cỏ")),
+                    skills(null, state(new SkillStateText("vi-VN", " ", null))),
+                    skills(null, state(new SkillStateText("vi-VN", "Đứng trên đường\nhơn 1.5 giây", null))),
+                    skills(null, state(new SkillStateText("vi", "Một", null), new SkillStateText("vi", "Hai", null))),
+                    skills(null, state(new SkillStateText("vi_VN", "Đứng trên đường", null))),
+                    skills(null, state(new SkillStateText("vi-VN", "x".repeat(201), null))));
+            for (var value : refused) {
+                assertThatThrownBy(() -> validation.validate(HeroSection.SKILLS, value))
+                        .isInstanceOf(ApiException.class);
+            }
+        }
+    }
+
+    @Test
     void aSkillSummaryIsOneShortParagraphAndABlankOneIsNoSummary() {
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             var validation = new HeroValidation(null, factory.getValidator(), null);
@@ -202,6 +235,10 @@ class HeroDraftValidationTest {
     private static Skills summarized(String summary) {
         return new Skills(List.of(new Skill("skill-1-1", SkillKind.ACTIVE, null, 0, null,
                 List.of(new SkillTranslation("vi-VN", "Chiêu", "Mô tả", summary)), List.of())), List.of());
+    }
+
+    private static SkillStateIcon state(SkillStateText... texts) {
+        return new SkillStateIcon(null, "Trên đường", List.of(texts));
     }
 
     private static Skills skills(UUID icon, SkillStateIcon... states) {

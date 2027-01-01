@@ -2,6 +2,7 @@ package com.wikiaov.community.community.internal.channels.application.port;
 
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Broadcast;
 import com.wikiaov.community.community.internal.channels.domain.ChannelAddress;
+import com.wikiaov.community.community.internal.channels.domain.UploadForm;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -26,15 +27,13 @@ public interface YouTubeSource {
     Optional<UploadPage> uploads(String channelId, @Nullable String pageToken, int size);
 
     /**
-     * A page of a playlist, newest first for a channel's own lists; empty when the playlist does not exist. One unit.
-     * Besides {@code UU…}, every channel has {@code UULF…} for its long videos and {@code UUSH…} for its Shorts.
+     * A page of a playlist, newest first for a channel's own lists ({@link UploadForm#listOf}); empty when the playlist
+     * does not exist. One unit.
      */
     Optional<UploadPage> playlist(String playlistId, @Nullable String pageToken, int size);
 
-    /** A channel's own list of its long videos, without its broadcasts and Shorts; or of its Shorts. */
-    static String uploadsOf(String channelId, boolean shorts) {
-        return (shorts ? "UUSH" : "UULF") + channelId.substring(2);
-    }
+    /** Whether a playlist holds a video. One unit. */
+    boolean holds(String playlistId, String videoId);
 
     /** The public videos among these ids (at most 50); private and removed ones are left out. One unit. */
     List<VideoFacts> videos(Collection<String> ids);

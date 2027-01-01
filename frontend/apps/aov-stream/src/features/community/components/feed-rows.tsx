@@ -4,21 +4,23 @@ import { feedVideosQuery } from "../../../lib/feed-queries"
 import { CHANNELS_PATH } from "../../../lib/people-lists"
 import { creatorsNewest } from "../model/feed-order"
 import { FeedPart } from "./feed-part"
-import { FeedTopics } from "./feed-topics"
+import { OtherRegions } from "./other-regions"
 import { ShortsRow } from "./shorts-row"
-import { VideoLine } from "./video-line"
+import { SlideGhosts, SlidePart } from "./slide-part"
+import { VideoCard } from "./video-card"
 import "./feed-rows.css"
+import "./feed-slides.css"
 
 /**
- * What the feed holds beside its list, each under its name: the Shorts, the creators' newest videos and what several
- * voices talk about. It has a column of its own on a wide screen, so the posts never push it away.
+ * What the feed holds beside its list, each under its name: the official channels of the other regions, right under the
+ * clocks of the same regions, and the Shorts. It has a column of its own on a wide screen, so the posts never push it
+ * away.
  */
 export function FeedLane() {
   return (
     <div className="fr-lane">
+      <OtherRegions />
       <FeedShorts beside />
-      <FeedCreators />
-      <FeedTopics />
     </div>
   )
 }
@@ -35,21 +37,27 @@ export function FeedShorts({ about, beside }: { about?: string; beside?: boolean
   )
 }
 
-/** The newest video of the creators who put one out last. */
+/** The newest video of the creators who put one out last, and the way to every channel. */
 export function FeedCreators() {
   const { text } = useStreamLocale()
-  const videos = useInfiniteQuery(feedVideosQuery("VIDEO", { official: false })).data?.pages[0]?.items
-  if (!videos?.length) return null
+  const videos = useInfiniteQuery(feedVideosQuery("VIDEO", { official: false }))
+  const newest = videos.data?.pages[0]?.items
+  if (!videos.isPending && !newest?.length) return null
   return (
-    <FeedPart
-      name={text("Nhà sáng tạo vừa đăng", "New from creators")}
+    <SlidePart
+      name={text("Nhà sáng tạo", "Creators")}
       more={{ to: CHANNELS_PATH, label: text("Tất cả kênh", "All channels") }}
+      cards="fs-creators"
     >
-      <div className="fr-creators">
-        {creatorsNewest(videos).map((video) => (
-          <VideoLine key={video.id} video={video} />
-        ))}
-      </div>
-    </FeedPart>
+      {newest ? (
+        creatorsNewest(newest).map((video) => (
+          <li key={video.id}>
+            <VideoCard video={video} by />
+          </li>
+        ))
+      ) : (
+        <SlideGhosts />
+      )}
+    </SlidePart>
   )
 }

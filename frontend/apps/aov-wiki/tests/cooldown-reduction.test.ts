@@ -9,15 +9,15 @@ import {
   takesReduction,
 } from "../src/lib/cooldown-reduction.ts"
 
-test("the slider stops at every 5 percent up to the game's cap of 40", () => {
-  assert.deepEqual(COOLDOWN_REDUCTION_STOPS, [0, 5, 10, 15, 20, 25, 30, 35, 40])
+test("the reader takes the reduction in steps of 10 percent up to the game's cap of 40", () => {
+  assert.deepEqual(COOLDOWN_REDUCTION_STOPS, [0, 10, 20, 30, 40])
 })
 
-test("a saved reduction is read back only where it is a stop of the slider", () => {
+test("a saved reduction is read back only where it is one of the steps", () => {
   assert.equal(savedReduction(40), 40)
-  assert.equal(savedReduction(15), 15)
+  assert.equal(savedReduction(10), 10)
   assert.equal(savedReduction(45), 0)
-  assert.equal(savedReduction(12), 0)
+  assert.equal(savedReduction(15), 0)
   assert.equal(savedReduction(-5), 0)
   assert.equal(savedReduction("20"), 0)
   assert.equal(savedReduction(null), 0)

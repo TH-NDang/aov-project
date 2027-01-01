@@ -125,30 +125,11 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
             """)
     List<PageLatest> latestOfPages(Pageable pageable);
 
-    /** Each time a post readers see named a subject of {@code kind} since {@code since}, with who wrote it. */
-    @Query("""
-            select s.entityId as entityId, p.pageId as pageId, p.actor as actor
-            from PostSubjectRecord s join CommunityPost p on p.id = s.postId left join PageRecord g on g.id = p.pageId
-            where s.kind = :kind and p.status = PUBLISHED and p.createdAt >= :since
-              and (p.pageId is null or (g.publishedContent is not null and g.kind <> CIRCUIT))
-            """)
-    List<SubjectNamed> subjectsNamedSince(PostSubject.Kind kind, Instant since);
-
     /** When a page last wrote a post. */
     interface PageLatest {
         UUID getPageId();
 
         Instant getLatestAt();
-    }
-
-    /** One post naming one subject; {@code pageId} is null when a member wrote it. */
-    interface SubjectNamed {
-        UUID getEntityId();
-
-        @Nullable
-        UUID getPageId();
-
-        String getActor();
     }
 
     /**

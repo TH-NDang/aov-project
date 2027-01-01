@@ -8,10 +8,18 @@ import { VideoBy } from "./video-by"
 import "./video-line.css"
 
 /**
- * A video as a line among others: a small picture, then its title, channel and facts. `replaces` takes the place of
- * the page it is opened from, so Back leaves the videos rather than going through each.
+ * A video as a line among others: a small picture, then its title, its channel unless `by` is false, and its facts.
+ * `replaces` takes the place of the page it is opened from, so Back leaves the videos rather than going through each.
  */
-export function VideoLine({ video, replaces = false }: { video: FeedVideo; replaces?: boolean }) {
+export function VideoLine({
+  video,
+  by = true,
+  replaces = false,
+}: {
+  video: FeedVideo
+  by?: boolean
+  replaces?: boolean
+}) {
   const facts = useVideoFacts(video, "narrow")
   const to = videoPath(video)
   return (
@@ -26,7 +34,7 @@ export function VideoLine({ video, replaces = false }: { video: FeedVideo; repla
             {feedVideoTitle(video)}
           </Link>
         </h3>
-        <VideoBy video={video} small />
+        {by && <VideoBy video={video} small />}
         <MetaFacts className="vl-facts" facts={facts} oneLine />
       </div>
     </article>

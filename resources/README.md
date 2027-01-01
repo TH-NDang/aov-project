@@ -6,7 +6,8 @@ Git chỉ giữ tệp này. Mọi thứ khác ở đây là bản sao trên máy
 ## Dữ liệu nằm ở đâu
 
 - **Ảnh công khai** (tướng, trang phục, kỹ năng, trang bị, phù hiệu, ngọc, phụ trợ, icon và ảnh sảnh chế độ chơi) là
-  Media. Bản gốc trong `Lien-Quan-v3/assets` còn trong lịch sử git, không có bản trong bộ tệp nguồn.
+  Media. Bản gốc trong `Lien-Quan-v3/assets` không nằm trong bộ tệp nguồn, và cũng không có trong lịch sử git của kho này
+  (kho được tạo lại ngày 16/11/2026, không mang theo ảnh).
 - **Ảnh đối chứng và dữ liệu nhập** nằm trong bucket riêng `aov-source-private`, chia theo bộ tệp nguồn. Xem trong
   Admin › Quản lý tệp › Tệp nguồn.
 

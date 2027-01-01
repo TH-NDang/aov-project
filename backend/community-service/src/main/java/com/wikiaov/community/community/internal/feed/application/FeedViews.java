@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-/** What the feed shows besides posts (03, ADR-073): videos, the pages that posted lately and what is talked about. */
+/** What the feed shows besides posts (03, ADR-073): videos, broadcasts, channels and the pages that posted lately. */
 public final class FeedViews {
     private FeedViews() {
     }
@@ -53,12 +53,16 @@ public final class FeedViews {
     ) {
     }
 
-    /** An official channel that still publishes: how many subscribe, and when it last put something out. */
+    /**
+     * An official channel that still publishes: how many subscribe, when it last put something out, and its newest long
+     * video, which is absent while none was read.
+     */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record OfficialChannel(
             FeedChannel channel,
             @Nullable Long subscribers,
-            @Nullable Instant latestAt
+            @Nullable Instant latestAt,
+            @Nullable FeedVideo newest
     ) {
     }
 
@@ -103,7 +107,10 @@ public final class FeedViews {
         }
     }
 
-    /** A page that posted or uploaded lately, with when it last did. */
+    /**
+     * A page that posted, uploaded or went live lately, with when it last did; {@code region} is the two-letter code of
+     * the region it speaks to, null for one of no single region.
+     */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record ActivePage(
             UUID id,
@@ -112,6 +119,7 @@ public final class FeedViews {
             String name,
             @Nullable String avatarUrl,
             boolean official,
+            @Nullable String region,
             Instant latestAt
     ) {
     }
@@ -120,26 +128,6 @@ public final class FeedViews {
             List<ActivePage> items
     ) {
         public ActivePages {
-            items = List.copyOf(items);
-        }
-    }
-
-    /**
-     * A hero several voices named within the last days: {@code voices} counts the channels, pages and members,
-     * {@code videos} and {@code posts} what they published.
-     */
-    public record Topic(
-            String subject,
-            int voices,
-            int videos,
-            int posts
-    ) {
-    }
-
-    public record Topics(
-            List<Topic> items
-    ) {
-        public Topics {
             items = List.copyOf(items);
         }
     }

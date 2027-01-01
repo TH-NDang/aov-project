@@ -139,12 +139,18 @@ public class VideoLibrary {
     /** One video the Wiki shows, by its YouTube id. */
     @Transactional(readOnly = true)
     public LibraryVideo one(String youtubeId) {
+        return find(youtubeId).orElseThrow(VideoLibrary::missingVideo);
+    }
+
+    /** The same video, or nothing where the library does not show it. */
+    @Transactional(readOnly = true)
+    public Optional<LibraryVideo> find(String youtubeId) {
         if (youtubeId == null || !YOUTUBE_ID.matcher(youtubeId).matches()) {
-            throw missingVideo();
+            return Optional.empty();
         }
         return videos.findByYoutubeId(youtubeId)
                 .filter(row -> row.getStatus() == LibraryStatus.PUBLISHED && row.getGoneAt() == null)
-                .map(row -> view(row, publicChannels())).orElseThrow(VideoLibrary::missingVideo);
+                .map(row -> view(row, publicChannels()));
     }
 
     @PreAuthorize("hasAuthority('tournament:read')")
@@ -436,7 +442,7 @@ public class VideoLibrary {
         return Arrays.stream(stripped.split("\\s+")).collect(Collectors.joining(" "));
     }
 
-    private static ApiException missingVideo() {
+    public static ApiException missingVideo() {
         return new ApiException(LibraryErrorCode.LIBRARY_VIDEO_NOT_FOUND, "The library shows no such video.");
     }
 

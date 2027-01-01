@@ -59,8 +59,13 @@ export function CreditsPage() {
           <h2>{text("Tuyển thủ và nhân sự", "Players and staff")}</h2>
           <p>
             {text(
-              "AOV Stream không dùng ảnh tuyển thủ, huấn luyện viên và nhân sự phát sóng; mỗi người có một huy hiệu tạo từ tên thi đấu.",
-              "AOV Stream uses no photos of players, coaches or broadcast crews; each has a mark drawn from the name they go by.",
+              "AOV Stream không dùng ảnh tuyển thủ và huấn luyện viên; mỗi người có một huy hiệu tạo từ tên thi đấu. Ảnh bình luận viên và MC cắt từ ",
+              "AOV Stream uses no photos of players or coaches; each has a mark drawn from the name they go by. The photos of casters and hosts are cut from ",
+            )}
+            <Out href="https://www.youtube.com/watch?v=u8AoJ2h9TkQ">Valor Awards X</Out>
+            {text(
+              " của Liên Quân Mobile eSports-Garena, chỉ để nhận diện.",
+              ", broadcast by Liên Quân Mobile eSports-Garena, only to tell who is who.",
             )}
           </p>
         </section>

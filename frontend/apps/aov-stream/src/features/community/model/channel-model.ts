@@ -1,4 +1,4 @@
-import type { YouTubeVideo, YouTubeVideoPage } from "@aov/community-contracts"
+import type { CommunityProfile, LiveNow, YouTubeVideo, YouTubeVideoPage } from "@aov/community-contracts"
 
 /** A length as a player shows it: `4:05`, `1:02:03`. */
 export function videoLength(seconds: number) {
@@ -38,6 +38,27 @@ export function splitShorts(videos: YouTubeVideo[]) {
     shorts: videos.filter((video) => video.shortForm),
   }
 }
+
+/**
+ * What a page's channel broadcasts now and announced. One its managers announced by hand is left out: the page has it
+ * with its player at its head.
+ */
+export function ownBroadcasts(now: LiveNow | undefined, { id, live }: Pick<CommunityProfile, "id" | "live">) {
+  const byHand = (video: { id: string | null }) => !!live && (!video.id || live.url.includes(video.id))
+  return {
+    live: now?.live.filter((video) => video.channel.pageId === id && !byHand(video)) ?? [],
+    upcoming: now?.upcoming.filter((video) => video.channel.pageId === id) ?? [],
+  }
+}
+
+/** How long a channel may go without a video, while Shorts come out, before its Shorts are what it is about. */
+const SHORTS_LEAD = 21 * 24 * 60 * 60 * 1000
+
+/** Whether a channel has moved on to Shorts: its newest one came out weeks after its newest video. */
+export const shortsLead = (videos: { publishedAt: string }[], shorts: { publishedAt: string }[]) =>
+  videos.length > 0 &&
+  shorts.length > 0 &&
+  Date.parse(shorts[0].publishedAt) - Date.parse(videos[0].publishedAt) > SHORTS_LEAD
 
 /** The pictures YouTube keeps of a video: 1280×720 where it was uploaded in HD, 320×180 for every video. */
 export function videoPicture(videoId: string, size: "hq720" | "mqdefault") {

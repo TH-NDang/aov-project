@@ -115,6 +115,12 @@ community:
     keep-free-units: 2000
     recent-days: 30
     facts-every: PT12H
+  feed:
+    # What the feed shows of YouTube is renewed at the start and then every hour, also while nobody reads (ADR-098). An
+    # hour of 59 channels costs about 75 units; while the site is read, the channels are read every half hour anyway.
+    keep: ${COMMUNITY_FEED_KEEP:true}
+    initial-delay: PT1S
+    keep-every: PT1H
   match-forecasts:
     # What to expect of a match is worked out from every published game (ADR-077), which are read once after startup so
     # that no reader waits for it.

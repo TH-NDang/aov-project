@@ -1,0 +1,50 @@
+.tm-years {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  overflow: hidden;
+  max-width: calc(100% - 84px);
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
+  box-shadow: var(--hub-shadow-lg);
+}
+.tm-years > div {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tm-years button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 36px;
+  padding-inline: 8px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tm-years button:hover {
+  color: var(--hub-text);
+}
+.tm-years button[aria-pressed="true"] {
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
+  font-weight: 700;
+}
+.tm-years .tm-play {
+  width: 40px;
+  padding: 0;
+  border-right: 1px solid var(--hub-border);
+  color: var(--hub-text);
+}
+@media (max-width: 899.98px) {
+  .tm-years {
+    max-width: calc(100% - 24px);
+  }
+  .tm-years button {
+    height: 40px;
+  }
+}

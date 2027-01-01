@@ -100,7 +100,7 @@ function ChannelBody({
   })
   const older = useInfiniteQuery({
     queryKey: communityKeys.youtubeVideos(pageId, link.url),
-    queryFn: ({ pageParam }) => communityApi.youtubeVideos(pageId, link.url, pageParam),
+    queryFn: ({ pageParam }) => communityApi.youtubeVideos(pageId, link.url, { pageToken: pageParam }),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextPageToken ?? undefined,
     enabled: olderWanted,

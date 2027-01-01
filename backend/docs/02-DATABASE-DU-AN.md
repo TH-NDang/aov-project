@@ -2118,6 +2118,13 @@ REMOVED giữ snapshot quá khứ nhưng loại khỏi phân giải public từ 
 V129 cho `patch_variant_id` của `item.item_patch_change_set` được trống, chỉ khi `kinds = ["REMOVED"]`: trang bị bị bỏ
 trước bản đầu tiên Wiki có (ADR-083), mỗi trang bị một lần trong một ruleset (unique một phần `item_undated_removal`).
 V133 thêm tiếng Trung (Đài Loan), Thái và Indonesia vào câu tóm tắt của mọi lần bỏ trang bị, không đổi chữ đã ghi.
+V135 ghi thời gian tồn tại của hai phụ trợ mùa `la-chan-sinh-menh` và `tu-bao-bon`: mỗi phụ trợ có một dữ liệu nền gắn bản
+2026-01-07, một thay đổi `ADDED` ở bản đó và một thay đổi `REMOVED` ở bản 2026-06-26 (ADR-065). Hồ sơ lưu trữ cũ giữ
+nguyên, bản nháp chưa gắn bản của `tu-bao-bon` chuyển sang `DISCARDED`. Database không có hai phụ trợ hoặc hai bản này thì
+không đổi gì.
+V136 làm tương tự cho phụ trợ mùa `vien-binh-lien-hiep` của nửa cuối 2025: ba snapshot cho ba bản đã đặt số liệu của nó
+(2025-06-19, 2025-07-31, 2025-12-18), thay đổi `ADDED`, `BUFF`, `NERF` ở ba bản đó và `REMOVED` ở bản 2026-01-07. Thiếu một
+trong bốn bản thì không đổi gì.
 Query tổng hợp chỉ qua public contract CatalogChangeProvider; không truy cập bảng của module khác.
 V027 tạo hero.hero_patch_assessment, PK change_set_id, kind, version và actor/thời điểm cập nhật.
 Đánh giá tổng thể là metadata biên tập có optimistic version và audit, độc lập các typed immutable events.
@@ -2220,6 +2227,12 @@ VARCHAR(64) NOT NULL. Khóa chính `(skill_set_revision_id,skill_key,icon_order)
 `(skill_set_revision_id,skill_key,asset_id)`; FK `(skill_set_revision_id,skill_key)` vào `hero.hero_skill_snapshot`.
 Index theo `asset_id` cho tham chiếu Media. Trigger `guard_section_child` giữ bảng bất biến khi revision kỹ năng đã
 xuất bản, như các bảng con khác của snapshot kỹ năng. Không FK vào bảng Media; kiểm tra qua `MediaAssets`.
+
+V137 (29/12/2026) cho `asset_id` NULL: trạng thái mà chiêu giữ icon chính; chỉ mục duy nhất một phần
+`uq_skill_state_icon_own` giữ tối đa một dòng như vậy mỗi kỹ năng. Bảng con `hero.skill_state_translation` giữ chữ của
+trạng thái theo ngôn ngữ: khóa chính `(skill_set_revision_id,skill_key,icon_order,locale)`, FK ba cột đầu vào
+`hero.skill_state_icon`, `state_condition` VARCHAR(200) NULL (một dòng) và `effect` VARCHAR(2000) NULL; `CHECK` không cho
+chuỗi trắng và cần ít nhất một trong hai. Cùng trigger `guard_section_child`. Migration không ghi dữ liệu.
 
 ### Tóm tắt kỹ năng — V073 (13/11/2026)
 

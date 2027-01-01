@@ -1,0 +1,26 @@
+name: Lỗi của trang / Bug
+description: Trang hiện sai, bấm không chạy, tải chậm. The site looks wrong, does not react or is slow.
+title: "[Lỗi] "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Chuyện gì xảy ra, bạn mong thấy gì? / What happened, and what did you expect?
+      description: Kèm ảnh nếu có, nhớ che thông tin riêng. Add a picture if you can, without private details.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Cách làm lại / Steps to repeat
+      placeholder: |
+        1. Mở trang ...
+        2. Bấm ...
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Máy và trình duyệt / Device and browser
+      placeholder: iPhone 15, Safari

@@ -83,7 +83,19 @@ const contentSchema = z.object({
           ),
           effects: z.array(z.object({ effectType: text, metadata: z.record(text, z.unknown()) })),
           // A label may be empty while it is being typed; the server checks it on save.
-          stateIcons: z.array(z.object({ assetId: text, label: z.string() })).optional(),
+          stateIcons: z
+            .array(
+              z.object({
+                assetId: nullableText,
+                label: z.string(),
+                translations: z
+                  .array(
+                    z.object({ locale: text, condition: nullableText.optional(), effect: nullableText.optional() }),
+                  )
+                  .optional(),
+              }),
+            )
+            .optional(),
           variantKind: z.enum(["FORM", "ENHANCED", "RECAST"]).nullable().optional(),
         }),
       ),

@@ -1,13 +1,12 @@
-/* Who plays now, by region; the head (lists and regions) is people-kinds.css and a team's card is scene-team.css. */
-.cp-container.pp-page {
+/* The map of the teams (team-map/), then who plays now by region; a team's card is scene-team.css. */
+.cp-container.tp-page {
   gap: 24px;
 }
 .tp-region {
   display: grid;
   gap: 12px;
 }
-.tp-region > h2,
-.tp-voices > h2 {
+.tp-region > h2 {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -32,29 +31,6 @@
 }
 .tp-more {
   justify-self: start;
-}
-.tp-voices {
-  display: grid;
-  gap: 8px;
-}
-.tp-voices ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tp-voices a {
-  display: block;
-  padding-block: 4px;
-  color: var(--hub-text-soft);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-}
-.tp-voices a:hover {
-  color: var(--hub-accent-strong);
 }
 .tp-ghost-name {
   width: 160px;

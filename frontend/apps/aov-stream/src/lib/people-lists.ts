@@ -1,39 +1,22 @@
 import type { CommunityProfile, PersonRole } from "@aov/community-contracts"
 
-/** Who plays competitions now: the teams with their players and staff, in one list. */
+/** Who plays competitions now, a part of the tournaments: the map of the teams' lands, then each team with its people. */
 export const TEAMS_PATH = "/teams"
+export const TEAMS_NAME = ["Đội tuyển", "Teams"] as const
 
-/** The channels to follow: the official ones of each region, then the creators'. */
+/**
+ * What there is to see and whom to follow: broadcasts, videos, posts and the channels behind them. It is the first page
+ * of the site.
+ */
+export const EXPLORE_NAME = ["Khám phá", "Explore"] as const
+
+/** Every channel to follow, a page of Explore: the official ones of each region, then the creators'. */
 export const CHANNELS_PATH = "/channels"
+export const CHANNELS_NAME = ["Tất cả kênh", "All channels"] as const
 
-/** The scene as one main place: the channels that publish about the game, and who plays it. */
-export const PEOPLE_PLACE: readonly { path: string; name: readonly [string, string] }[] = [
-  { path: CHANNELS_PATH, name: ["Kênh", "Channels"] },
-  { path: TEAMS_PATH, name: ["Đội và tuyển thủ", "Teams and players"] },
-]
-export const PEOPLE_PLACE_NAME = ["Cộng đồng", "Community"] as const
-/** Whether an address is one of the place's lists or a page they lead to; a circuit's says so once it is read. */
-export const inPeoplePlace = (path: string) => /^\/(channels|pages|teams|players|people)(\/|$)/.test(path)
-
-const LAST_LIST = "aov-stream:people-list"
-
-/** The list of the place the reader opened last, so the main place opens where they left it; the channels at first. */
-export function lastPeopleList() {
-  try {
-    const kept = localStorage.getItem(LAST_LIST)
-    if (kept && PEOPLE_PLACE.some((list) => list.path === kept)) return kept
-  } catch {
-    // Storage may be closed to the page; the first list is then the start.
-  }
-  return PEOPLE_PLACE[0]!.path
-}
-export function keepPeopleList(path: string) {
-  try {
-    localStorage.setItem(LAST_LIST, path)
-  } catch {
-    // Nothing is kept where storage is closed.
-  }
-}
+/** Whether an address belongs to the tournaments: their matches and games, and the teams with their people. */
+export const inTournamentPlace = (path: string) =>
+  /^\/(competitions|matches|games|teams|players|people)(\/|$)/.test(path)
 
 /**
  * The role a person's page is best known by, a role in competitions before content creation; none for other pages.
@@ -48,13 +31,16 @@ export const pageRoleOf = (profile: { kind: string; content?: { personRoles?: Pe
 export const LIVE_PATH = "/live"
 export const OFFICIAL_PATH = "/official"
 
-/** Whether an address belongs to the feed: its posts and their members, and its videos. */
-export const inFeedPlace = (path: string) =>
-  path === "/" || /^\/(posts|members|videos|shorts|live|official)(\/|$)/.test(path)
+/**
+ * Whether an address belongs to Explore: its posts and their members, its videos, and the channels; a page says once it
+ * is read when it is listed elsewhere.
+ */
+export const inExplorePlace = (path: string) =>
+  path === "/" || /^\/(posts|members|videos|shorts|live|official|channels|pages)(\/|$)/.test(path)
 
 /**
- * Where a page's kind is listed: teams, players, competition staff and creators in the place of the scene's people,
- * circuits under Tournaments and organizations with the channels.
+ * Where a page's kind is listed: teams, players, competition staff and circuits under Tournaments, creators and
+ * organizations with the channels.
  */
 export function profileListPath(profile: Pick<CommunityProfile, "kind" | "content">) {
   if (profile.kind === "PERSON" && pageRoleOf(profile) === "CREATOR") return CHANNELS_PATH
@@ -76,14 +62,16 @@ export function oldPeopleTarget(params: URLSearchParams): OldAddress {
   return { to: region ? `${TEAMS_PATH}?region=${encodeURIComponent(region)}` : TEAMS_PATH, ...(search && { search }) }
 }
 
-/** The list of creators is part of the channels now; what it was narrowed to stays. */
-export const oldCreatorsTarget = (params: URLSearchParams): OldAddress => ({
-  to: params.size ? `${CHANNELS_PATH}?${params}` : CHANNELS_PATH,
-})
+/** The list of creators is part of the channels now; the name it was narrowed to stays. */
+export function oldCreatorsTarget(params: URLSearchParams): OldAddress {
+  const name = params.get("name")
+  return { to: name ? `${CHANNELS_PATH}?${new URLSearchParams({ name })}` : CHANNELS_PATH }
+}
 
 /**
  * Where an address of the old Explore page (or of the directory before it) leads now: a search opens the bar's
- * search with its words, a kind of team, player or staff the teams, creators theirs, and the rest the channels.
+ * search with its words, a kind of team, player or staff the teams, any other kind the channels, and the page itself
+ * the Explore of today.
  */
 export function exploreTarget(params: URLSearchParams): OldAddress {
   const kind = params.get("kind")
@@ -94,5 +82,9 @@ export function exploreTarget(params: URLSearchParams): OldAddress {
   }
   if (kind === "TEAM" || kind === "PLAYER" || kind === "PERSON") return oldPeopleTarget(params)
   if (q) return { to: "/", search: q }
-  return { to: CHANNELS_PATH }
+  return { to: kind ? CHANNELS_PATH : "/" }
 }
+
+/** The directory of every page is gone too: without a kind or a search it was the way to the channels. */
+export const oldPagesTarget = (params: URLSearchParams): OldAddress =>
+  params.get("kind") || params.get("q") ? exploreTarget(params) : { to: CHANNELS_PATH }

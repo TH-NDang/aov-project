@@ -1,11 +1,14 @@
 import type {
+  CommunityProfile,
   CompetitionScene,
   CompetitionView,
   CompetitiveRegion,
+  PersonRole,
   SceneMember,
+  SceneVoice,
   SceneTeam,
 } from "@aov/community-contracts"
-import { COMPETITIVE_REGIONS } from "@aov/community-contracts/qualification"
+import { COMPETITIVE_REGIONS, regionOfCountry } from "@aov/community-contracts/qualification"
 import { competitionStatus, isOver } from "./competition-model.ts"
 import type { CompetitionMatch } from "./match-model.ts"
 import { scheduleParts } from "./match-schedule.ts"
@@ -98,6 +101,45 @@ export const leadingRows = ({ rows, event }: SceneRegion) => {
   return here.length >= FEW ? here : rows.slice(0, FEW)
 }
 
+/** The people a competition lists for a team, the way the scene tells those of a team that plays now. */
+export function rosterAt({ content }: CompetitionView, teamId: string): Pick<SceneTeam, "players" | "staff"> {
+  return {
+    players: content.rosters.flatMap(({ teamId: of, playerId, shownName, lane, status = "UNKNOWN", captain }) => {
+      const name = shownName || content.players[playerId]?.nickname
+      return of === teamId && status !== "INACTIVE" && name
+        ? [{ id: playerId, name, lane, status, captain: captain === true }]
+        : []
+    }),
+    staff: (content.tournament.staff ?? []).flatMap(({ teamId: of, pageId, role, title }) => {
+      const person = of === teamId ? content.people?.[pageId] : undefined
+      return person ? [{ id: person.id, name: person.name, role, title }] : []
+    }),
+  }
+}
+
+/** What someone does on the broadcasts, the first of these being what they are named by; a guest is no voice of theirs. */
+const VOICE_ROLES = ["HOST", "CASTER", "INTERVIEWER"] as const
+export type ShownVoice = Pick<SceneVoice, "id" | "name" | "region"> & { role: (typeof VOICE_ROLES)[number] }
+
+const mostly = (roles: readonly PersonRole[]) => VOICE_ROLES.find((one) => roles.includes(one))
+
+/** The voices of the broadcasts with what each mostly does, without those who only came as guests. */
+export const sceneVoices = (voices: readonly SceneVoice[]) =>
+  voices.flatMap(({ id, name, region, roles }): ShownVoice[] => {
+    const role = mostly(roles)
+    return role ? [{ id, name, region, role }] : []
+  })
+
+/** A voice no recent broadcast lists, as their own page tells of them; null for a page of someone else. */
+export function pageVoice({ id, content }: Pick<CommunityProfile, "id" | "content">): ShownVoice | null {
+  const role = mostly(content?.personRoles ?? [])
+  return content && role ? { id, name: content.name, region: regionOfCountry(content.country), role } : null
+}
+
+/** Voices in the order the regions are named everywhere, as they came within one; those of no known region last. */
+export const voicesByRegion = (voices: readonly ShownVoice[]) =>
+  [...COMPETITIVE_REGIONS, null].flatMap((region) => voices.filter((voice) => (voice.region ?? null) === region))
+
 const LANES = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"] as const
 
 /**
@@ -114,3 +156,4 @@ export function sceneLineup(players: readonly SceneMember[]) {
     others: players.filter((player) => !starts(player)),
   }
 }
+export type SceneLineup = ReturnType<typeof sceneLineup>

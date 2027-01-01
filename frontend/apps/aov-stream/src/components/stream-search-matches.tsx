@@ -85,7 +85,7 @@ function useShortcutWords(shortcut: SearchShortcutTarget): [string, string] {
     case "VIDEOS":
       return [
         text("Video", "Videos"),
-        text("Highlight và video mới trên bảng tin", "Highlights and new videos in the feed"),
+        text("Highlight và video mới ở Khám phá", "Highlights and new videos in Explore"),
       ]
     case "HERO":
       return [text(`Tướng ${shortcut.name}`, `${shortcut.name}, the hero`), text("Trên Wiki", "On the Wiki")]

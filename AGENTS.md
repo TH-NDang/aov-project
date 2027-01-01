@@ -11,6 +11,8 @@ Instructions for AI coding agents (and humans) working in this repository.
 | Log messages, exception messages, API error `detail` | English |
 | Commit messages, branch names, PR titles | English |
 | Documentation in `backend/docs/`, `frontend/docs/`, `README.md` files | Vietnamese — do **not** translate |
+| `NOTICE.md`, `README.en.md` | English. `README.en.md` says the same as the root `README.md`: change both together |
+| `CONTRIBUTING.md`, `SECURITY.md`, issue forms | Vietnamese and English in one file |
 | User-facing UI text and game data (hero names, skill descriptions…) | Whatever the product requires (usually Vietnamese) |
 
 The pre-commit hook rejects Vietnamese text in comments of newly added lines (see "Git hooks").
@@ -189,6 +191,11 @@ These rules apply to new and touched tests; existing tests keep their names and 
   `feat(wiki/hero): ...`, `fix(fe/aov-wiki): ...`, `docs(spec): ...`, `chore(infra): ...`.
 - One logical change per commit. Commit spec changes separately from code.
 - Never commit secrets (`.env`, keys, tokens). Only `.env.example` is tracked.
+- The repository is public, history and pull requests included, and its code is AGPL-3.0 (`LICENSE`). Never commit artwork,
+  video or sound of the game, photos of people or logos of teams: they are Media. Pictures a reader or its test cannot do
+  without stay small and are listed in `NOTICE.md`. Work of others (icons, fonts, code, data of another wiki) goes in only with
+  a licence that allows it and with a line in `NOTICE.md`. Write placeholders for account ids, addresses of servers and
+  personal data, in pull request texts too.
 - `resources/` is git-ignored except `resources/README.md` (ADR-030). Public images are Media; evidence captures and
   import data live in the R2 source collections, and `pnpm sources:sync pull` (in `frontend/apps/admin-aov`) restores a
   local copy. Never commit files from `resources/`. Keep the Git LFS rules in `.gitattributes`; do not change them

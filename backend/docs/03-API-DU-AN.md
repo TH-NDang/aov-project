@@ -34,10 +34,13 @@ Skills: `{skills:[{skillKey,kind,formKey?,displayOrder,iconAssetId?,stateIcons?,
 translations:[{locale,name,description,summary?,condition?}],effects:[]}]}`. `summary` là tóm tắt dễ hiểu của kỹ năng
 (mục "Tóm tắt kỹ năng — V073"). `variantKind` là `FORM`, `ENHANCED` hoặc `RECAST`, bỏ trống là chưa đặt; `condition`
 là điều kiện một dòng của biến thể, tối đa 200 ký tự (mục "Loại và điều kiện biến thể kỹ năng — V100"). Trang tướng
-công khai trả hai trường này trên mỗi kỹ năng theo bản dịch được chọn. `stateIcons` là `[{assetId,label}]`, tối đa 10 mỗi
-kỹ năng, asset semantic `HERO_SKILL_ICON`, nhãn 1–64 ký tự; nhãn không trùng (không phân biệt hoa thường), asset
-không trùng nhau và không trùng `iconAssetId`, sai trả 422 `HERO_INVALID_CONTENT`. Bỏ trống nghĩa là danh sách rỗng;
-đọc luôn trả mảng. Đọc Skills còn có `traits` và đọc Profile có `strengths`, `weaknesses`, `counterTips` theo locale
+công khai trả hai trường này trên mỗi kỹ năng theo bản dịch được chọn. `stateIcons` là
+`[{assetId?,label,translations?:[{locale,condition?,effect?}]}]`, tối đa 10 mỗi kỹ năng, asset semantic
+`HERO_SKILL_ICON`, nhãn 1–64 ký tự; nhãn không trùng (không phân biệt hoa thường), asset không trùng nhau và không trùng
+`iconAssetId`, tối đa một phần tử không có `assetId` (trạng thái giữ icon chính). `condition` là lý do đổi, một dòng tối đa
+200 ký tự; `effect` là tác dụng lúc đó, tối đa 2.000 ký tự; mỗi bản dịch cần ít nhất một trong hai và `locale` không trùng.
+Sai trả 422 `HERO_INVALID_CONTENT`. Bỏ trống nghĩa là danh sách rỗng; đọc luôn trả mảng. Trang tướng công khai trả
+`stateIcons` là `[{assetId?,label,condition?,effect?}]` theo bản dịch được chọn, không có `translations`. Đọc Skills còn có `traits` và đọc Profile có `strengths`, `weaknesses`, `counterTips` theo locale
 (ADR-029); PUT Skills/Profile giữ nguyên chúng, chỉ endpoint riêng ở mục Đánh giá tướng đổi được.
 Skins: `{skins:[{skinKey,displayOrder,artAssetId?,rarityCode?,translations:[{locale,name,description?,acquisitionNote?}]}]}`.
 Effect gồm effectType và metadata. Source gồm label, sourceUrl?, observedAt?, verificationState
@@ -2888,8 +2891,8 @@ Public Hero detail có thêm `skillMedia` và `skinMedia`, là map theo `skillKe
 tướng theo đúng luật Admin: ảnh duy nhất gắn `skillKey` đó, nếu không có thì ảnh duy nhất cùng slot và biến thể
 (`skill-<slot>-<biến thể>`, slot nguồn trong `SOURCE_SNAPSHOT` được ưu tiên) chưa gắn kỹ năng nào. Khớp mơ hồ thì
 bỏ qua. Không có ảnh thì không có entry. `skillStateMedia` là map theo
-`assetId` của ảnh theo trạng thái (`content.skills.skills[].stateIcons[].assetId`, kèm `label`) tới
-`MediaAssetReference`, để Wiki đổi icon chiêu theo trạng thái như Admin. Các map này cùng `media`
+`assetId` của ảnh theo trạng thái (`content.skills.skills[].stateIcons[].assetId`, kèm `label`; trạng thái không có ảnh
+riêng thì không có entry) tới `MediaAssetReference`, để Wiki hiện icon của từng trạng thái. Các map này cùng `media`
 thuộc response resolver cần revalidation; không nhúng URL current vào section immutable.
 Activate media version thay ETag/detail URL ảnh nhưng giữ nguyên HeroRevision và section IDs.
 
@@ -3440,6 +3443,8 @@ cause khác GAME_PATCH; nội dung khác vẫn bắt buộc. Các hồ sơ này 
 không vào GET /spells, /spells/{id} hoặc tham chiếu hiện hành. Dữ liệu nền AVAILABLE chưa rõ
 patch tuân theo quy tắc quan sát ở trên. GET /spells/archived?region&locale&page&size trả
 PageSlice các hồ sơ lưu trữ đã xuất bản (legacy/REMOVED, patch null) theo ruleset thị trường.
+Phụ trợ đã có một revision đã xuất bản gắn bản thì không còn trong danh sách này: lịch sử theo bản của nó cho biết nó có
+mặt lúc nào, và khi đã bị loại thì nó nằm trong `/spells/removed`.
 Revision của Phụ trợ có `archived:boolean` trong chi tiết và danh sách lịch sử, giúp client
 phân biệt hồ sơ cũ với baseline hiện hành chưa rõ patch mà không tải thêm content từng bản.
 Hồ sơ archived không được dùng làm nguồn gameplay mới; bổ sung nguồn loại bỏ qua API removals.
