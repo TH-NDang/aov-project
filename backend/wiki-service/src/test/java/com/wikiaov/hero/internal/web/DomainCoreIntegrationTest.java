@@ -1590,6 +1590,47 @@ class DomainCoreIntegrationTest {
     }
 
     @Test
+    void aHotfixDuringATestIsWrittenIntoTheSkillTextOfTheVersionInPlay() throws Exception {
+        var baseline = create();
+        UUID hero = uuid(baseline, "heroId"), played = uuid(baseline, "id");
+        baseline = complete(hero, played, baseline);
+        send(post(path(hero, played) + "/publish"), Map.of("expectedVersion", number(baseline, "version")), 200);
+        UUID build = notesPatch(seasonId(), "test-build"), next = notesPatch(seasonId(), "test-next");
+        for (UUID test : List.of(build, next)) {
+            send(put(ROOT + "/admin/patch-variants/" + test + "/test-server"), Map.of("openedOn", "2026-10-14"), 204);
+            mechanic(hero, test);
+        }
+        UUID tried = heroRevision(hero, played, build, 3600);
+        String text = ROOT + "/admin/heroes/" + hero + "/revisions/";
+
+        // The version of the build takes over from the build on, so nothing is left for the one in play.
+        var inPlay = read(text + played + "/skill-text");
+        assertThat(inPlay.path("newest").asBoolean()).isTrue();
+        assertThat(inPlay.path("patches").isEmpty()).isTrue();
+        assertThat(read(text + tried + "/skill-text").path("patches").get(0).path("patchCode").asString())
+                .isEqualTo("test-next");
+        send(post(text + played + "/skill-text/draft"), Map.of("patchVariantId", build), 422);
+
+        UUID hotfix = notesPatch(seasonId(), "hotfix");
+        mechanic(hero, hotfix);
+        release(hotfix, VN, "2026-10-16T00:00:00Z", 201);
+        clock.set(Instant.parse("2026-10-16T00:00:01Z"));
+
+        inPlay = read(text + played + "/skill-text");
+        assertThat(inPlay.path("newest").asBoolean()).isTrue();
+        assertThat(inPlay.path("patches").size()).isEqualTo(1);
+        assertThat(inPlay.path("patches").get(0).path("patchCode").asString()).isEqualTo("hotfix");
+        send(post(text + played + "/skill-text/draft"), Map.of("patchVariantId", next), 422);
+        send(post(text + played + "/skill-text/draft"), Map.of("patchVariantId", hotfix), 201);
+    }
+
+    private void mechanic(UUID hero, UUID patch) throws Exception {
+        send(post(ROOT + "/admin/patch-variants/" + patch + "/hero-changes"), notes(hero, List.of(Map.of("type",
+                "MECHANIC", "changeKind", "ADJUSTMENT", "mechanicKey", "Chiêu 1", "description", "Thêm làm chậm."))),
+                201);
+    }
+
+    @Test
     void anOfficialPatchOfTheSameSeasonComesOutAheadOfAScheduledTestBuild() throws Exception {
         seedImportSeason();
         UUID build = seasonPatch(seasonId(), "test-build");

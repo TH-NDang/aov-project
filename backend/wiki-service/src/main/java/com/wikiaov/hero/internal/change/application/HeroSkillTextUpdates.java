@@ -70,16 +70,20 @@ public class HeroSkillTextUpdates {
     ) {
     }
 
-    /** The later patches whose recorded changes alter the revision's skill text, and how each line would apply. */
+    /**
+     * The later patches whose recorded changes alter the revision's skill text, and how each line would apply. Patches
+     * from a test build on that the hero already has a version of are that version's to report.
+     */
     @PreAuthorize("hasAuthority('catalog:read')")
     public HeroSkillTextView preview(UUID heroId, UUID revisionId) {
         var revision = published(heroId, revisionId);
         var ordinals = ordinals(revision);
         long observed = ordinals.get(revision.effectiveFromPatchVariantId());
-        var entries = reading.between(heroId, observed, Long.MAX_VALUE, ordinals);
+        var later = later(revision, ordinals);
+        var entries = reading.between(heroId, observed, later.end(), ordinals);
         var report = report(entries, skills(revision));
         return new HeroSkillTextView(revision.id(), revision.effectiveFromPatchVariantId(),
-                contexts.patchCode(revision.effectiveFromPatchVariantId()), newest(revision, ordinals),
+                contexts.patchCode(revision.effectiveFromPatchVariantId()), later.newest(),
                 report.patches());
     }
 
@@ -97,7 +101,8 @@ public class HeroSkillTextUpdates {
         if (target <= observed) {
             throw HeroValidation.invalid("Choose a patch after the one the revision observed.");
         }
-        if (!newest(revision, ordinals)) {
+        var later = later(revision, ordinals);
+        if (!later.newest() || target > later.end()) {
             throw HeroValidation.invalid("Bring forward the newest published revision of the ruleset.");
         }
         var entries = reading.between(heroId, observed, target, ordinals);
@@ -137,21 +142,40 @@ public class HeroSkillTextUpdates {
     }
 
     /**
-     * Whether readers of the newest patch see this revision: no other published revision of the ruleset observed a later
-     * patch, or the same patch and was published after it.
+     * What the hero's later published versions of the ruleset leave to this one.
+     *
+     * @param newest whether no version replaces this one for readers: none of the same patch was published after it,
+     *               and every version of a later patch is of a test build that is not out
+     * @param end    the last place whose changes are this version's to take, before the first such test build; a hotfix
+     *               that comes out during a test is still written into the version in play (ADR-101)
      */
-    private boolean newest(HeroRevisionView revision, Map<UUID, Long> ordinals) {
+    private record Later(
+            boolean newest,
+            long end
+    ) {
+    }
+
+    private Later later(HeroRevisionView revision, Map<UUID, Long> ordinals) {
         long observed = ordinals.get(revision.effectiveFromPatchVariantId());
-        return store.revisions(revision.heroId()).stream()
-                .filter(other -> other.state() == RevisionState.PUBLISHED && !other.id().equals(revision.id())
-                        && other.rulesetId().equals(revision.rulesetId()))
-                .noneMatch(other -> {
-                    Long at = other.effectiveFromPatchVariantId() == null
-                            ? null
-                            : ordinals.get(other.effectiveFromPatchVariantId());
-                    return at != null && (at > observed || at == observed
-                            && other.publicationSequence() > revision.publicationSequence());
-                });
+        boolean newest = true;
+        long end = Long.MAX_VALUE;
+        for (var other : store.revisions(revision.heroId())) {
+            Long at = other.effectiveFromPatchVariantId() == null
+                    ? null
+                    : ordinals.get(other.effectiveFromPatchVariantId());
+            if (at == null || at < observed || other.state() != RevisionState.PUBLISHED
+                    || !other.rulesetId().equals(revision.rulesetId())) {
+                continue;
+            }
+            if (at == observed) {
+                newest &= other.publicationSequence() <= revision.publicationSequence();
+            } else if (contexts.isTestBuildNotOut(other.effectiveFromPatchVariantId())) {
+                end = Math.min(end, at - 1);
+            } else {
+                newest = false;
+            }
+        }
+        return new Later(newest, end);
     }
 
     private Skills skills(HeroRevisionView revision) {

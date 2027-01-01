@@ -30,6 +30,9 @@ chưa: muốn mô tả đổi theo, tướng phải có một revision đăng s�
   hai bên còn dùng chung thì chỉ gắn lại, không tạo thêm bản ghi.
 - Phần thêm hoặc bỏ ở bản đang chơi cũng được thêm hoặc bỏ ở bản thử nghiệm, trừ khi bản thử nghiệm đã tự sửa phần đó.
 - Áp dụng cho cả bản vá chính thức ra giữa kỳ thử nghiệm: số mà bản thử nghiệm không đụng tới thì theo bản vá.
+- Bước "Tạo nháp theo bản mới" của mô tả chiêu (ADR-016) không coi revision của bản thử nghiệm chưa ra mắt là bản thay thế
+  bản đang chơi. Bản vá ra giữa kỳ thử nghiệm vì vậy vẫn được viết số vào bản đang chơi rồi chuyển sang bản thử nghiệm; từ
+  bản thử nghiệm mà tướng đã có revision trở đi thì revision đó lo.
 - Revision của một patch cũ hơn bản đang chơi **không** được chuyển tiếp, vì chính bản đang chơi cũng không có chỉnh sửa
   đó.
 - Revision mới giữ `cause` của bản vừa đăng, có audit `HERO_TEST_BUILD_UPDATED` ghi hai revision và các section đã đổi.
