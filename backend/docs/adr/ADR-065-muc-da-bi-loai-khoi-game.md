@@ -73,3 +73,15 @@ trong các ván giải từ tháng 8 đến tháng 12/2025 có phụ trợ này 
   tới nó.
 - Tên và mô tả năm ngôn ngữ lấy nguyên từ hồ sơ lưu trữ đang hiện trên Wiki, chỉ thay số liệu theo từng bản. Chỉ số công
   vật lý 60 trong hồ sơ cũ chưa theo bài 31/07/2025.
+
+## Bổ sung 02/01/2027 — phụ trợ Cấm trụ của năm 2021
+
+Cấm trụ (vô hiệu hóa một công trình trong 5 giây) chỉ có trong kho như một hồ sơ lưu trữ không gắn bản, nên ván giải năm
+2021 có phụ trợ này trên video không xuất bản được (`unavailableInPatch`).
+
+- V138 thêm một dữ liệu nền gắn bản 2021-01-19, bản đầu tiên Wiki có, như các phụ trợ khác của thời đó, và thay đổi
+  `REMOVED` ở bản 2022-01-24.
+- Nguồn của ngày bỏ là bài cập nhật beta 35 của Garena Thái Lan: bỏ phụ trợ này và thêm một phụ trợ giảm 20% sát thương,
+  tức Suy nhược. Trong các ván giải đã đọc từ video, Cấm trụ thấy lần cuối ngày 29/12/2021 và Suy nhược thấy lần đầu ngày
+  11/02/2022.
+- Tên và mô tả năm ngôn ngữ giữ nguyên từ hồ sơ lưu trữ. Chưa có nguồn nào kiểm lại hồi chiêu 60 giây của riêng năm 2021.
