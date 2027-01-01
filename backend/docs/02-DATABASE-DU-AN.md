@@ -2125,6 +2125,8 @@ không đổi gì.
 V136 làm tương tự cho phụ trợ mùa `vien-binh-lien-hiep` của nửa cuối 2025: ba snapshot cho ba bản đã đặt số liệu của nó
 (2025-06-19, 2025-07-31, 2025-12-18), thay đổi `ADDED`, `BUFF`, `NERF` ở ba bản đó và `REMOVED` ở bản 2026-01-07. Thiếu một
 trong bốn bản thì không đổi gì.
+V138 làm tương tự cho phụ trợ `cam-tru`: một dữ liệu nền gắn bản đầu tiên Wiki có (2021-01-19), chép nguyên tên và mô tả
+của hồ sơ lưu trữ, và một thay đổi `REMOVED` ở bản 2022-01-24. Thiếu một trong hai bản thì không đổi gì.
 Query tổng hợp chỉ qua public contract CatalogChangeProvider; không truy cập bảng của module khác.
 V027 tạo hero.hero_patch_assessment, PK change_set_id, kind, version và actor/thời điểm cập nhật.
 Đánh giá tổng thể là metadata biên tập có optimistic version và audit, độc lập các typed immutable events.
