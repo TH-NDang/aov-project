@@ -95,6 +95,15 @@ class SettleTest(unittest.TestCase):
             self.assertAlmostEqual(got.y, want.y, delta=1)
             self.assertAlmostEqual(got.pitch, want.pitch, delta=0.1)
 
+    def test_each_team_keeps_its_own_spacing(self):
+        known = grid.w26(1920, 1080)
+        true = [replace(s, pitch=s.pitch + (1.2 if k < 5 else -0.3)) for k, s in enumerate(known)]
+
+        strips = board_fit.settle(Board(true), [0], known)
+
+        self.assertAlmostEqual(strips[0].pitch, true[0].pitch, delta=0.1)
+        self.assertAlmostEqual(strips[5].pitch, true[5].pitch, delta=0.1)
+
     def test_too_few_items_leave_the_strips_where_they_are(self):
         known = grid.w26(1920, 1080)
 
@@ -119,6 +128,13 @@ class WholeStepsTest(unittest.TestCase):
 
         self.assertEqual(rows, 1)
         self.assertAlmostEqual(strips[0].y, self.true[0].y)
+
+    def test_a_title_below_the_board_does_not_draw_it_down(self):
+        below = [replace(s, y=s.y + 5 * self.row) for s in (self.true[0], self.true[5])]
+        letters = Board(self.true)
+        letters.slots += [b for s in below for b in s.boxes()[1:5]]
+
+        self.assertEqual(board_fit.in_rows(letters, [0], self.true), (self.true, 0))
 
     def test_a_team_one_slot_right_goes_back_by_itself(self):
         aside = board_fit.moved(self.true[:5], dx=self.true[0].pitch) + self.true[5:]

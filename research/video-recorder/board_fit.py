@@ -75,13 +75,16 @@ def fit(reader, frames: list[tuple], boards: list[tuple[str, list[Strip]]]):
 PLACED = 0.5
 PLACED_MARGIN = 0.1
 FEWEST = 12
-REACHES = (1.0, 1.0, 0.5)
+REACHES = (1.5, 1.0, 1.0, 0.5)
+# Broadcasts of 2021 draw the slots of one team wider apart than those of the other. A team's slots tell their own
+# spacing when this many hold an item, over this many columns.
+OWN_SPACING = (8, 4)
 
 
 def settle(reader, frames: list, strips: list[Strip]) -> list[Strip]:
-    """The strips moved to where the items themselves stand on the frames: one line through all slots gives the first
-    column of each team, the slot pitch, the first row, the step between rows and the slot side. The strips as given
-    when too few slots hold an item."""
+    """The strips moved to where the items themselves stand on the frames: lines through all slots give the first column
+    and the slot pitch of each team, the first row, the step between rows and the slot side. The strips as given when
+    too few slots hold an item."""
     for reach in REACHES:
         seen = []
         for frame in frames:
@@ -93,15 +96,25 @@ def settle(reader, frames: list, strips: list[Strip]) -> list[Strip]:
         if len(seen) < FEWEST or len({s[0] for s in seen}) < 2 or len({s[1] for s in seen}) < 2:
             return strips
         team, row, slot, x, y, sides = np.array(seen, np.float64).T
-        across = _line(np.stack([team == 0, team == 1, slot], 1).astype(np.float64), x)
+        firsts, pitches = _across(team, slot, x)
         down = _line(np.stack([np.ones(len(row)), row], 1), y)
         side = float(np.median(sides))
-        before = strips[0]
-        if abs(across[2] - before.pitch) > 2 or abs(down[1] - (strips[1].y - before.y)) > 2:
+        before = np.array([strips[0].pitch, strips[ROWS].pitch])
+        if np.abs(pitches - before).max() > 2 or abs(down[1] - (strips[1].y - strips[0].y)) > 2:
             return strips
-        strips = [Strip(float(across[t] - side / 2), float(down[0] + down[1] * r - side / 2), float(across[2]), side,
+        strips = [Strip(float(firsts[t] - side / 2), float(down[0] + down[1] * r - side / 2), float(pitches[t]), side,
                         SLOTS, portrait=strips[t * ROWS + r].portrait) for t in (0, 1) for r in range(ROWS)]
     return strips
+
+
+def _across(team, slot, x) -> tuple[np.ndarray, np.ndarray]:
+    """The middle of the first slot and the pitch of both teams."""
+    sides = [team == 0, team == 1]
+    if all(side.sum() >= OWN_SPACING[0] and len(set(slot[side])) >= OWN_SPACING[1] for side in sides):
+        lines = np.array([_line(np.stack([np.ones(side.sum()), slot[side]], 1), x[side]) for side in sides])
+        return lines[:, 0], lines[:, 1]
+    first, second, pitch = _line(np.stack([*sides, slot], 1).astype(np.float64), x)
+    return np.array([first, second]), np.array([pitch, pitch])
 
 
 def _line(a, b):
@@ -142,16 +155,17 @@ def in_step(reader, frames: list, strips: list[Strip]) -> tuple[list[Strip], tup
 
 
 def in_rows(reader, frames: list, strips: list[Strip]) -> tuple[list[Strip], int]:
-    """The strips moved by whole rows where a row of items stands above the first one or below the last: the board has
-    five rows and nothing but the field around them. Also how many rows they moved."""
+    """The strips moved by whole rows where a row of items stands above the first one or below the last, and the row at
+    the other end holds fewer: the board has five rows, and the letters of a title beside it can pass for items. Also
+    how many rows they moved."""
     step = strips[1].y - strips[0].y
     gone = 0
     for way in (-1, 1):
         while abs(gone) < ROWS - 1:
-            edge = [strips[0], strips[ROWS]] if way < 0 else [strips[ROWS - 1], strips[-1]]
-            inside = sum(clear_items(reader, frame, strips) for frame in frames) / ROWS
+            top, bottom = [strips[0], strips[ROWS]], [strips[ROWS - 1], strips[-1]]
+            edge, left = (top, bottom) if way < 0 else (bottom, top)
             beyond = sum(clear_items(reader, frame, moved(edge, dy=way * step)) for frame in frames)
-            if beyond < max(3, BESIDE * inside):
+            if beyond < CHANCE or beyond <= sum(clear_items(reader, frame, left) for frame in frames):
                 break
             strips = moved(strips, dy=way * step)
             gone += way
