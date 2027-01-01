@@ -25,6 +25,9 @@ Git chỉ giữ tệp này. Mọi thứ khác ở đây là bản sao trên máy
 | `raw/builds/2026-11-11`, `extracted/builds/2026-11-11` | `builds-2026-11-11` | `../../../resources` |
 | `raw/ranking/2026-11-11`, `extracted/ranking/2026-11-11` | `ranking-2026-11-11` | `../../../resources` |
 | 13 ảnh mẫu của công cụ đọc ảnh trong `research/` (`ranking-reader`, `video-recorder`, `pro-arcana`) | `anh-cong-cu-doc-anh` | `../../../research` |
+| Ảnh trang bị cắt từ buổi phát cho bộ đọc video (`items/known` trong `RECORDER_DATA`) | `anh-trang-bi-tu-video` | `../../../.local-state/video-recorder/items/known` |
+| Ảnh phù hiệu cắt từ buổi phát (`emblems/known`) | `anh-phu-hieu-tu-video` | `../../../.local-state/video-recorder/emblems/known` |
+| Ảnh mặt tướng cắt từ buổi phát (`panel-heads/known`) | `anh-mat-tuong-tu-video` | `../../../.local-state/video-recorder/panel-heads/known` |
 
 ## Kéo bản sao về máy
 
