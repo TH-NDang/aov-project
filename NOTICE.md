@@ -15,18 +15,19 @@ Garena, Tencent and their partners. The site shows them to describe the game. In
 
 - names, descriptions and figures of the game in the database migrations (`backend/*/src/main/resources/db/migration/`), in
   `backend/wiki-service/scripts/dev/skill-summaries/`, in `research/` and in the language files of the apps;
-- pictures cut from the game's screens that the readers and their tests need: `research/ranking-reader/faces.png`,
-  `research/ranking-reader/fixtures/`, `research/ranking-reader/roles/`, `research/pro-arcana/fixtures/` and the `.png` files
-  of `research/video-recorder/`;
-- the six role icons kept in `frontend/apps/admin-aov/public/images/hero/vai-tro/`;
-- the publisher's esports roadmap in `frontend/apps/aov-stream/src/assets/roadmaps/`.
+- the shapes of the game's digits and role names that the ranking reader compares with: `research/ranking-reader/glyphs.npz`
+  and `research/ranking-reader/roles/`.
+
+Pictures of the game are not in the repository. The code names the addresses of some of them on img.athahub.com, such as the
+publisher's esports roadmap (`frontend/apps/aov-stream/src/lib/roadmaps.ts`): an address gives you no right to the picture.
 
 The names and logos of teams, tournaments, organizers and channels belong to their owners as well.
 
 ## Photos of people
 
-The portraits of casters and hosts in `frontend/apps/aov-stream/src/assets/voices/` are cut from Garena's broadcast of the
-Valor Awards X. They belong to the broadcaster and show real people: do not reuse them.
+The repository holds none. The portraits of casters and hosts whose addresses stand in
+`frontend/apps/aov-stream/src/features/tournaments/components/voice-photos.ts` are cut from Garena's broadcast of the Valor
+Awards X. They belong to the broadcaster and show real people: do not reuse them.
 
 ## Data from other wikis
 

@@ -13,6 +13,14 @@ import solve
 HERE = Path(__file__).resolve().parent
 CATALOG = load()
 
+# A strip of the game's screen, which is not in git: it comes with the private source collection of the reading tools.
+KILGROTH_ROW = HERE / "fixtures" / "kilgroth-row.png"
+with_kilgroth_row = unittest.skipUnless(
+    KILGROTH_ROW.exists(),
+    "pull the pictures of the reading tools first: pnpm sources:sync pull --collection anh-cong-cu-doc-anh "
+    "--to ../../../research --apply, in frontend/apps/admin-aov",
+)
+
 # The owner's Kil'Groth page (2026-12-11): level 70, red II x5, red II x5, purple III x10, green II x10.
 KILGROTH_STATS = {"physical-attack": 6, "armor-penetration": 40, "movement-speed": 10, "critical-chance": 3.5,
                   "critical-damage": 11.5, "attack-speed": 15}
@@ -24,7 +32,7 @@ KILGROTH = {(40228, 5), (40222, 5), (40053, 10), (40272, 10)}
 def kilgroth_screen():
     """The row strip of the owner's screenshot put back where it stands on its 2247x1011 screen."""
     screen = Image.new("RGB", (2247, 1011), (20, 24, 60))
-    with Image.open(HERE / "fixtures" / "kilgroth-row.png") as strip:
+    with Image.open(KILGROTH_ROW) as strip:
         screen.paste(strip.convert("RGB"), (1438, 556))
     return screen
 
@@ -97,6 +105,7 @@ class SolveTest(unittest.TestCase):
         self.assertGreater(unique, 290)
 
 
+@with_kilgroth_row
 class RowTest(unittest.TestCase):
     def test_reads_color_tier_and_count_of_each_slot(self):
         row = ["0.673 0.653 x5", "0.716 0.653 x5", "0.758 0.653 x10", "0.801 0.653 x10", "0.621 0.609 70"]
@@ -105,6 +114,7 @@ class RowTest(unittest.TestCase):
                          [("RED", 2, 5), ("RED", 2, 5), ("PURPLE", 3, 10), ("GREEN", 2, 10)])
 
 
+@with_kilgroth_row
 class RunTest(unittest.TestCase):
     def test_a_run_folder_is_solved_combo_by_combo(self):
         with tempfile.TemporaryDirectory() as folder:

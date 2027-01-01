@@ -2194,9 +2194,10 @@ Hạng của một giải đã công bố là kết quả của điểm, chấm 
   - Khu vực lấy từ hệ thống giải (`circuit.region`). Giải không có hệ thống giải thì lấy khu vực của giải; hạng S hoặc khu vực
     nhiều nước là Quốc tế.
   - **Nguồn của lịch** (`roadmap-source.tsx`): dưới lịch có ảnh lộ trình của ban tổ chức (bấm để phóng to), ngày đăng và link
-    bài viết. Lộ trình khai trong `src/lib/roadmaps.ts`, ảnh ở `src/assets/roadmaps/` (bản lớn và bản nhỏ, WebP). Giải thuộc
-    về lộ trình khi `sourceUrl` của giải đúng bằng link bài viết. Chỗ ảnh và bài viết ghi khác tháng thì nói ngay dưới tên
-    nguồn (`differs`). Năm sau: thêm hai ảnh và một mục vào danh sách, rồi nhập giải với nguồn là link bài viết đó.
+    bài viết. Lộ trình khai trong `src/lib/roadmaps.ts` cùng địa chỉ của hai ảnh (bản lớn và bản nhỏ, WebP) trên
+    img.athahub.com; ảnh nằm ở Media, không nằm trong mã. Giải thuộc về lộ trình khi `sourceUrl` của giải đúng bằng link
+    bài viết. Chỗ ảnh và bài viết ghi khác tháng thì nói ngay dưới tên nguồn (`differs`). Năm sau: tải hai ảnh lên Media và
+    thêm một mục vào danh sách, rồi nhập giải với nguồn là link bài viết đó.
 - "Sắp diễn ra" chỉ còn giải đã có ngày, vì thẻ ở đó đếm ngược.
 - Trang của giải chưa có trận nào (`competition-waiting.tsx`): những tháng dự kiến trên dải mười hai tháng, và lộ trình mà những
   tháng ấy lấy từ đó. Không nêu đương kim vô địch (chủ dự án chọn, 28/12/2026).

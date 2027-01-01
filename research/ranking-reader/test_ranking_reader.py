@@ -1,4 +1,4 @@
-"""The reader on two pictures of the phone and on made-up readings; no capture from the private bucket is needed."""
+"""The reader on pictures of the phone, which the private source collection of the tools holds, and on made-up readings."""
 
 import json
 import subprocess
@@ -22,6 +22,7 @@ def reading(text: str, distance: float = 0.1, page: int = 1) -> Reading:
     return Reading(Number(text, (0, 0, 10, 10), distance), Picture(Path(f"a-page-{page}.png"), "RATES", page))
 
 
+@unittest.skipUnless(read_run.FACES.exists() and FIXTURES.exists(), read_run.PULL)
 class BoardTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

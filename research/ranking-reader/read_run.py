@@ -24,7 +24,12 @@ from PIL import Image
 
 import board
 
+# The portraits are the game's, so they are not in git: they come with the private source collection of the reading tools.
 FACES = board.HERE / "faces.png"
+PULL = (
+    "pull the pictures of the reading tools first: pnpm sources:sync pull --collection anh-cong-cu-doc-anh "
+    "--to ../../../research --apply, in frontend/apps/admin-aov"
+)
 ROLES = board.HERE / "roles"
 
 FOLDERS = {"ty-le-dau-hang-tinh-anh": "RATES", "chi-so-dau-hang-tinh-anh": "FIGURES"}
@@ -74,6 +79,8 @@ class Faces:
 
     @classmethod
     def load(cls, path=FACES):
+        if not path.exists():
+            raise FileNotFoundError(f"{path.name} is missing: {PULL}")
         sheet = np.asarray(Image.open(path).convert("RGB"), dtype=np.float32) / 255
         size, across = board.FACE_SIZE, sheet.shape[1] // board.FACE_SIZE
         codes = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))

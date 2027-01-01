@@ -21,6 +21,7 @@ import cv2
 import numpy as np
 
 import catalog
+import kept_pictures
 from draft import match_name
 
 # Where each panel stays, as shares of the frame: the outer eighth of the width, below the top bar and above the
@@ -192,7 +193,7 @@ class PanelKit:
             for url in t.get("circles") or [] if target is self.emblems else []:
                 self.circles[t["id"]].append(_picture(catalog.icon_fetch(url))[0])
             if t["kind"] == "spell" and t.get("code") == PUNISH:
-                with open(PUNISH_UPGRADED, "rb") as handle:
+                with open(kept_pictures.required(PUNISH_UPGRADED), "rb") as handle:
                     target[t["id"]].append(_picture(handle.read()))
         self._sized: dict = {}
 

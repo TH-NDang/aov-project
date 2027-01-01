@@ -31,6 +31,7 @@ import numpy as np
 
 import catalog
 import draft
+import kept_pictures
 import observer_panel
 from observer_panel import HEAD_EDGE, HEAD_MARGIN, HEAD_SCORE, ICON_EDGE, ICON_MARGIN, ICON_SCORE
 
@@ -509,7 +510,7 @@ def digit_scores(badge) -> dict[int, float]:
     """How well each digit fits a badge."""
     side = DIGIT_SIDE
     if not _digits:
-        row = cv2.imread(DIGITS, cv2.IMREAD_GRAYSCALE).astype(np.float32)
+        row = cv2.imread(kept_pictures.required(DIGITS), cv2.IMREAD_GRAYSCALE).astype(np.float32)
         _digits.update({n + 1: row[:, n * side:(n + 1) * side] for n in range(9)})
     y, x, around = DIGIT_TOP - DIGIT_SLACK, DIGIT_LEFT - DIGIT_SLACK, side + 2 * DIGIT_SLACK
     area = badge[y:y + around, x:x + around]

@@ -246,6 +246,20 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   MVP của một ván, một vòng hay cả mùa là giải khác nên không tính. Người trùng tên với một chữ trong tên giải ("Summer"
   ở RPL Summer) không nhận ra được bằng cách này.
 
+## Ảnh mẫu
+
+Bốn ảnh mẫu (`arcana_band.png`, `arcana_band_digits.png`, `aic_digits.png`, `punish_upgraded.png`) cắt từ màn hình game và
+sóng giải nên không nằm trong git. Kéo về đúng chỗ cạnh các tệp `.py` từ bộ tệp nguồn `anh-cong-cu-doc-anh`, chạy trong
+`frontend/apps/admin-aov` khi backend dev đang chạy với R2:
+
+```sh
+pnpm sources:sync pull --collection anh-cong-cu-doc-anh --to ../../../research --apply
+```
+
+Thiếu ảnh thì bộ đọc dừng và báo tên ảnh thiếu (`kept_pictures.py`), không âm thầm bỏ qua phần đó; các kiểm thử cần ảnh
+tự bỏ qua, kể cả trên GitHub. Sửa bố cục thì kéo ảnh về rồi chạy kiểm thử trên máy. Ảnh mẫu mới: thêm vào bộ bằng
+`sources:sync push`, không đưa vào git.
+
 ## Kiểm thử
 
 ```powershell

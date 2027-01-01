@@ -220,7 +220,8 @@ Giai đoạn 4 đổi từng chỗ còn đọc `/__resources` theo cách sau. Mi
 - **Script và test dữ liệu** (nhập giải đấu, chế độ chơi, script trong `research/`) đọc bản kéo về đúng chỗ cũ trong
   `resources/` bằng `pnpm sources:sync pull`. Git bỏ qua bản kéo về. Test tự bỏ qua khi chưa kéo dữ liệu.
 - 10 ảnh công khai chưa là Media (2 GIF, 8 portrait chưa khớp trang phục) vào bộ `lien-quan-v3-data`. 6 icon vai trò bỏ,
-  vì bản giống hệt đã nằm trong `admin-aov/public/images/hero/vai-tro/`.
+  vì bản giống hệt đã nằm trong `admin-aov/public/images/hero/vai-tro/` (chủ dự án cho xóa cả bản này ngày 1/1/2027: các
+  app dùng icon tự vẽ trong `@aov/ui`).
 
 ## Hệ quả
 

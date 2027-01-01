@@ -1,3 +1,4 @@
+import os
 import unittest
 from unittest import mock
 
@@ -5,6 +6,7 @@ import cv2
 import numpy as np
 
 import aic
+import kept_pictures
 from draft import TURNS
 
 BLUE, RED = (255, 90, 60), (40, 30, 230)
@@ -224,6 +226,7 @@ class ArcanaTest(unittest.TestCase):
     def test_counts_that_fit_alike_are_left_out(self):
         self.assertIsNone(aic.counts_of([{n: 0.5 for n in range(1, 10)}] * 2))
 
+    @unittest.skipUnless(os.path.exists(aic.DIGITS), kept_pictures.PULL)
     def test_each_kept_digit_fits_itself_best(self):
         digits = cv2.imread(aic.DIGITS, cv2.IMREAD_GRAYSCALE)
         for n in range(9):
