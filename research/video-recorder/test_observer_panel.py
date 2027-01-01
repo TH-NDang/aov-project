@@ -82,38 +82,6 @@ class RowsTest(unittest.TestCase):
         self.assertTrue(all(abs(r.x - x) <= 2 for r in found))
 
 
-class NameLinesTest(unittest.TestCase):
-    """A reader that finds the lines given for the picture as it is, then those for its brightest channel."""
-
-    def read(self, *readings):
-        found = iter(readings)
-        reader = mock.Mock(lines=lambda area: [mock.Mock(text=text, box=(20, y, 100, 20)) for text, y in next(found)])
-        return [text for text, *_ in observer_panel.name_lines(np.zeros((1000, 1000, 3), np.uint8), "BLUE", reader)]
-
-    def test_lines_missing_are_read_on_the_brightest_channel(self):
-        self.assertEqual(self.read([("GGL NTzz", 0), ("GGL Tama", 400)], [("NTz", 2), ("HoangTD", 200)]),
-                         ["GGL NTzz", "HoangTD", "GGL Tama"])
-
-    def test_a_whole_panel_is_read_once(self):
-        lines = [(f"Player {name}", 200 * k) for k, name in enumerate("abcde")]
-
-        self.assertEqual(len(self.read(lines)), 5)
-
-
-class WithOppositeTest(unittest.TestCase):
-    OPPOSITE = [("One", 10, 100, 80, 20), ("Two", 10, 190, 60, 20)]
-
-    def test_a_height_without_a_line_takes_the_one_of_the_other_side_without_its_name(self):
-        own = [("Three", 500, 104, 90, 20)]
-
-        self.assertEqual(observer_panel.with_opposite(own, self.OPPOSITE, 600), own + [("", 530, 190, 60, 20)])
-
-    def test_a_whole_panel_takes_none(self):
-        own = [(name, 500, 300 + 90 * k, 90, 20) for k, name in enumerate("abcde")]
-
-        self.assertEqual(observer_panel.with_opposite(own, self.OPPOSITE, 600), own)
-
-
 class UpgradedPunishTest(unittest.TestCase):
     def setUp(self):
         self.upgraded = cv2.imread(observer_panel.PUNISH_UPGRADED)
@@ -174,6 +142,38 @@ class ArrangedTest(unittest.TestCase):
         fits = {0: [{"a": 0.8, "b": 0.3}] * 3, 1: [{"a": 0.3, "b": 0.4}] * 3, 2: [{"a": 0.2, "b": 0.8}] * 3}
 
         self.assertEqual(arranged(fits, ["a", "b"]), {0: "a", 2: "b"})
+
+
+class NameLinesTest(unittest.TestCase):
+    """A reader that finds the lines given for the picture as it is, then those for its brightest channel."""
+
+    def read(self, *readings):
+        found = iter(readings)
+        reader = mock.Mock(lines=lambda area: [mock.Mock(text=text, box=(20, y, 100, 20)) for text, y in next(found)])
+        return [text for text, *_ in observer_panel.name_lines(np.zeros((1000, 1000, 3), np.uint8), "BLUE", reader)]
+
+    def test_lines_missing_are_read_on_the_brightest_channel(self):
+        self.assertEqual(self.read([("GGL NTzz", 0), ("GGL Tama", 400)], [("NTz", 2), ("HoangTD", 200)]),
+                         ["GGL NTzz", "HoangTD", "GGL Tama"])
+
+    def test_a_whole_panel_is_read_once(self):
+        lines = [(f"Player {name}", 200 * k) for k, name in enumerate("abcde")]
+
+        self.assertEqual(len(self.read(lines)), 5)
+
+
+class WithOppositeTest(unittest.TestCase):
+    OPPOSITE = [("One", 10, 100, 80, 20), ("Two", 10, 190, 60, 20)]
+
+    def test_a_height_without_a_line_takes_the_one_of_the_other_side_without_its_name(self):
+        own = [("Three", 500, 104, 90, 20)]
+
+        self.assertEqual(observer_panel.with_opposite(own, self.OPPOSITE, 600), own + [("", 530, 190, 60, 20)])
+
+    def test_a_whole_panel_takes_none(self):
+        own = [(name, 500, 300 + 90 * k, 90, 20) for k, name in enumerate("abcde")]
+
+        self.assertEqual(observer_panel.with_opposite(own, self.OPPOSITE, 600), own)
 
 
 class PlacesOfTest(unittest.TestCase):
