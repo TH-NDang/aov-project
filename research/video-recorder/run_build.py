@@ -122,37 +122,63 @@ def portrait_votes(kit, frames, strips, hero_ids) -> None:
                 s.heroes[ranked[0][0]] += 1
 
 
-def lattice(kit, frames, known=None):
-    """The panel strips of a game. The boards known are laid on frames of the later game and the one that reads the
-    most items is taken; else the lattice found from item icons. Either is then moved to where its items stand."""
+# A board stands wrong when more than this share of its rows cannot be read on the frames that show it best.
+UNREAD = 1 / 3
+
+
+def told(kit, frames, strips) -> tuple[int, int]:
+    """How many items the strips show on the frames, and how many rows cannot be read."""
+    rows = [build_path.Row(s) for s in strips]
+    seen = [o for frame in frames for o in build_path.read_rows(frame, rows, kit.slots)]
+    return sum(len(o[0]) for o in seen if o), sum(1 for o in seen if o is None)
+
+
+def by_boards(kit, frames, known):
+    """The known board that meets the frames best, laid on frames of the later game."""
     width, height = frames[0][1].shape[1], frames[0][1].shape[0]
-    boards = [("w26", grid.w26(width, height)), ("w26-stats", grid.w26_stats(width, height)),
-              ("aic26", grid.aic26(width, height)), ("native", grid.native(width, height))]
+    boards = [("w26", grid.w26(width, height)), ("w26-lead", grid.w26_lead(width, height)),
+              ("w26-stats", grid.w26_stats(width, height)), ("aic26", grid.aic26(width, height)),
+              ("native", grid.native(width, height))]
     boards += grid.native_sizes(width, height)
     if known:
         boards.insert(0, ("previous", known))
-    fitted = board_fit.fit(kit.slots, frames, boards)
-    if fitted:
-        strips, how = fitted
-    else:
-        boxes = []
-        for t, frame in (frames[len(frames) // 2::2] + frames[len(frames) // 4:len(frames) // 2:2])[:30]:
-            boxes += [box for x, box in detect_bottom(kit.detect, frame) if x.kind == "item"]
-        strips, how = grid.complete(grid.strips(boxes)), "icons"
-        if len(strips) != 10:
-            return None, None
-    late = sorted((board_fit.clear_items(kit.slots, f, [strips[1], strips[3], strips[6], strips[8]]), k)
-                  for k, (_, f) in enumerate(frames))[::-1][:6]
-    shown = [frames[k][1] for n, k in late if n >= 3]
-    if not shown:
-        return None, None
-    strips = board_fit.settle(kit.slots, shown, strips)
-    strips, rows = board_fit.in_rows(kit.slots, shown, strips)
-    strips, moves = board_fit.in_step(kit.slots, shown, strips)
-    if rows or any(moves):
+    return board_fit.fit(kit.slots, frames, boards)
+
+
+def by_icons(kit, frames):
+    """The board found from the item icons themselves, for a broadcast that draws one nobody measured."""
+    boxes = []
+    for t, frame in (frames[len(frames) // 2::2] + frames[len(frames) // 4:len(frames) // 2:2])[:30]:
+        boxes += [box for x, box in detect_bottom(kit.detect, frame) if x.kind == "item"]
+    strips = grid.complete(grid.strips(boxes))
+    return (strips, "icons") if len(strips) == 10 else None
+
+
+def lattice(kit, frames, known=None):
+    """The panel strips of a game and how they were found: a known board, or the one found from item icons when none
+    is met or the rows of the one met cannot be read. Either is moved to where its items stand."""
+    best = 0, None, None
+    for found in (lambda: by_boards(kit, frames, known), lambda: by_icons(kit, frames)):
+        strips, how = found() or (None, None)
+        if strips is None:
+            continue
+        late = sorted((board_fit.clear_items(kit.slots, f, [strips[1], strips[3], strips[6], strips[8]]), k)
+                      for k, (_, f) in enumerate(frames))[::-1][:6]
+        shown = [frames[k][1] for n, k in late if n >= 3]
+        if not shown:
+            continue
         strips = board_fit.settle(kit.slots, shown, strips)
-        how += f" moved {moves[0]} {moves[1]}" + (f" rows {rows}" if rows else "")
-    return strips, how
+        strips, rows = board_fit.in_rows(kit.slots, shown, strips)
+        strips, moves = board_fit.in_step(kit.slots, shown, strips)
+        if rows or any(moves):
+            strips = board_fit.settle(kit.slots, shown, strips)
+            how += f" moved {moves[0]} {moves[1]}" + (f" rows {rows}" if rows else "")
+        items, unread = told(kit, shown, strips)
+        if items > best[0]:
+            best = items, strips, how
+        if unread <= UNREAD * len(strips) * len(shown):
+            break
+    return best[1], best[2]
 
 
 def cached_keyframes(source, game, seconds):
