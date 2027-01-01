@@ -1,0 +1,25 @@
+name: Số liệu sai / Wrong data
+description: Tướng, trang phục, trang bị, bản cập nhật hoặc kết quả giải bị sai. Something the site says is wrong.
+title: "[Số liệu] "
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Trang nào? / Which page?
+      description: Dán link của trang. Paste the link of the page.
+      placeholder: https://athahub.com/vi/...
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Sai chỗ nào, đúng ra là gì? / What is wrong, and what is right?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Nguồn / Source
+      description: Ảnh chụp trong game, bài của Garena hoặc video trận đấu. A screenshot of the game, a post of the publisher or a video of the match.
+    validations:
+      required: true

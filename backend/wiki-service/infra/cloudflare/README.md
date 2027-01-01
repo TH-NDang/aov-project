@@ -153,7 +153,7 @@ File `.env.r2` trên máy được Git bỏ qua, chứa khóa R2 và cấu hình
 Ba công cụ `research/character-images/import-images.py`, `import-skill-images.py` và `research/warehouse/import-warehouse.py` mặc định chỉ gửi bytes tới localhost. Khi backend cấp URL upload R2, thêm:
 
 ```text
---upload-host a43cbaa6fb08a428abb4e76e06af0b97.r2.cloudflarestorage.com
+--upload-host <account-id>.r2.cloudflarestorage.com
 ```
 
 Chỉ đúng hostname HTTPS được cho phép; không chấp nhận cổng tùy ý, userinfo, fragment, hostname giả hoặc redirect. URL API backend và Keycloak của các công cụ này vẫn là localhost. Việc này không thay đổi cách upload trực tiếp của giao diện admin.
