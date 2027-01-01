@@ -14,13 +14,14 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** V135 and V136 record when the season spells of 2025 and 2026 came into the game and when they left it. */
+/** V135, V136 and V138 record when the spells the game no longer has came into it and when they left it. */
 @DockerBacked
 class SeasonSpellMigrationIntegrationTest {
     private static final UUID RULESET = UUID.randomUUID();
     private static final String SHIELD = "la-chan-sinh-menh";
     private static final String TREASURE = "tu-bao-bon";
     private static final String AIRCRAFT = "vien-binh-lien-hiep";
+    private static final String TOWER = "cam-tru";
 
     private final PostgreSQLContainer database = TestcontainersConfiguration.postgres();
     private JdbcClient jdbc;
@@ -148,6 +149,45 @@ class SeasonSpellMigrationIntegrationTest {
 
         assertThat(jdbc.sql("SELECT count(*) FROM spell.spell_revision r JOIN spell.spell s ON s.id = r.owner_id "
                 + "WHERE s.code = ?").param(AIRCRAFT).query(Long.class).single()).isEqualTo(1);
+    }
+
+    @Test
+    void givesTheTowerSpellItsTextFromTheFirstPatchOnAndTheChangeThatRemovedIt() {
+        spell(TOWER, "DRAFT");
+        jdbc.sql("INSERT INTO spell.spell_translation(id,revision_id,locale,target_key,name,description) "
+                + "SELECT gen_random_uuid(), r.id, 'en-US', '', 'Disrupt', 'Disables a structure.' "
+                + "FROM spell.spell_revision r JOIN spell.spell s ON s.id = r.owner_id WHERE s.code = ?").param(TOWER)
+                .update();
+        jdbc.sql("UPDATE spell.spell_revision SET state = 'PUBLISHED', published_at = now(), publication_sequence = 1 "
+                + "WHERE owner_id = (SELECT id FROM spell.spell WHERE code = ?)").param(TOWER).update();
+        patches("2021-01-19", "2022-01-24");
+
+        migrate(null);
+
+        assertThat(jdbc.sql("""
+                SELECT r.revision_no, v.variant_code, r.gameplay->>'legacy', r.gameplay->>'availability', t.name,
+                       removed.variant_code, c.kinds->>0, jsonb_array_length(c.translations)
+                FROM spell.spell_revision r JOIN spell.spell s ON s.id = r.owner_id
+                JOIN patch.patch_variant v ON v.id = r.effective_from_patch_variant_id
+                JOIN spell.spell_translation t ON t.revision_id = r.id
+                JOIN spell.spell_patch_change_set c ON c.to_revision_id = r.id
+                JOIN patch.patch_variant removed ON removed.id = c.patch_variant_id
+                WHERE r.state = 'PUBLISHED' AND s.code = ?""").param(TOWER)
+                .query((row, number) -> List.of(row.getLong(1), row.getString(2), row.getString(3), row.getString(4),
+                        row.getString(5), row.getString(6), row.getString(7), row.getInt(8)))
+                .list()).containsExactly(
+                        List.of(2L, "2021-01-19", "false", "AVAILABLE", "Disrupt", "2022-01-24", "REMOVED", 5));
+    }
+
+    @Test
+    void leavesTheTowerSpellInTheArchiveWithoutThePatchThatRemovedIt() {
+        spell(TOWER, "PUBLISHED");
+        patches("2021-01-19");
+
+        migrate(null);
+
+        assertThat(jdbc.sql("SELECT count(*) FROM spell.spell_revision r JOIN spell.spell s ON s.id = r.owner_id "
+                + "WHERE s.code = ?").param(TOWER).query(Long.class).single()).isEqualTo(1);
     }
 
     private void migrate(String target) {
