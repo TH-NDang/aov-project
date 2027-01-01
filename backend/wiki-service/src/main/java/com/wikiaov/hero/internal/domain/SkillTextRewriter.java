@@ -81,7 +81,11 @@ public final class SkillTextRewriter {
     static final String SNAPSHOT = "SOURCE_SNAPSHOT";
     private static final String COLOR = "<color=#[0-9A-Fa-f]{6}>";
     private static final Pattern NUMBER = Pattern.compile("-?\\d+(?:\\.\\d+)?");
-    private static final Pattern RATIO_TAG = Pattern.compile(COLOR + "\\(\\+\\s*(\\d+(?:\\.\\d+)?)%\\s*([^)<]*)\\)");
+    /** The game's Chinese texts write full-width brackets. */
+    private static final String OPEN = "[(（]";
+    private static final String CLOSE = "[)）]";
+    private static final Pattern RATIO_TAG = Pattern
+            .compile(COLOR + OPEN + "\\+\\s*(\\d+(?:\\.\\d+)?)%\\s*([^)）<]*)" + CLOSE);
 
     private SkillTextRewriter() {
     }
@@ -310,7 +314,7 @@ public final class SkillTextRewriter {
                 return Optional.empty();
             }
             var pattern = Pattern.compile("(?<![\\w#.])(" + regex(from.first())
-                    + ")(\\s*\\([^()<]{0,60}\\))?(\\s*)(?=" + COLOR + "\\(\\+)");
+                    + ")(\\s*" + OPEN + "[^()（）<]{0,60}" + CLOSE + ")?(\\s*)(?=" + COLOR + OPEN + "\\+)");
             List<int[]> spans = new ArrayList<>();
             Matcher m = pattern.matcher(d);
             while (m.find()) {

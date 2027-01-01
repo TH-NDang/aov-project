@@ -62,6 +62,27 @@ class SkillTextRewriterTest {
     }
 
     @Test
+    void readsTheStatNamesAndBracketsOfEveryLanguage() {
+        String red = "<color=#C6633E>";
+        var skill = ultimate().withTranslations(List.of(
+                new SkillTranslation("zh-TW", "獵殺", "造成60（每英雄等級+5）" + red + "（+13%額外物理攻擊）</color>真實傷害，沉默1秒。"),
+                new SkillTranslation("th-TH", "ล่า", "สร้างความเสียหายจริง 60 (+5 ต่อเลเวลฮีโร่) " + red
+                        + "(+13% พลังโจมตีเพิ่มเติม)</color> หน่วย"),
+                new SkillTranslation("id-ID", "Buru", "Memberikan 60 (+5 tiap level hero) " + red
+                        + "(+13% Attack Damage tambahan)</color> true damage.")));
+
+        var result = SkillTextRewriter.apply(List.of(skill), List.of(line("trueDamage",
+                "60 + 5*heroLevel + 0.13*bonusPhysicalAttack", "50 + 8*heroLevel + 0.2*bonusPhysicalAttack")));
+
+        assertThat(result.outcomes().getFirst().locales()).containsExactlyInAnyOrder("zh-TW", "th-TH", "id-ID");
+        assertThat(result.skills().getFirst().translations()).extracting(SkillTranslation::description)
+                .containsExactly("造成50（每英雄等級+8）" + red + "（+20%額外物理攻擊）</color>真實傷害，沉默1秒。",
+                        "สร้างความเสียหายจริง 50 (+8 ต่อเลเวลฮีโร่) " + red + "(+20% พลังโจมตีเพิ่มเติม)</color> หน่วย",
+                        "Memberikan 50 (+8 tiap level hero) " + red
+                                + "(+20% Attack Damage tambahan)</color> true damage.");
+    }
+
+    @Test
     void goesBackwardByWritingTheOldValue() {
         var forward = SkillTextRewriter.apply(List.of(ultimate()),
                 List.of(line("trueDamage", "60 + 30*(rank-1) + 0.13*physicalAttack",
