@@ -1,11 +1,21 @@
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { changeWay, isRate, type RankingMeasure } from "../lib/ranking-series"
+import { ChangeKindMark } from "./change-tag"
 import "./ranking-change.css"
 
+/** Which way a figure went, in the mark a hero page gives a buff (a red rising line) and a nerf (a green falling one). */
+export function WayMark({ way }: { way: "up" | "down" }) {
+  return (
+    <span className="wiki-way-mark">
+      <ChangeKindMark kind={way === "up" ? "BUFF" : "NERF"} size={16} />
+    </span>
+  )
+}
+
 /**
- * How much a ranked figure moved between two captures: an arrow in the Wiki's colours for a rise (red) and a fall
- * (green), then the amount in the text's own ink. A rate moves in percentage points and any other figure in percent. A
- * move too small to mean anything reads as the same. `strong` is for a list in the order of its moves.
+ * How much a ranked figure moved between two captures: the mark of its way, then the amount in the text's own ink. A
+ * rate moves in percentage points and any other figure in percent. A move too small to mean anything reads as the same.
+ * `strong` is for a list in the order of its moves.
  */
 export function RankingChange({
   measure,
@@ -26,9 +36,7 @@ export function RankingChange({
     <span className="wiki-ranking-change" data-way={way} data-strong={strong || undefined}>
       {way && (
         <>
-          <svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true">
-            <path d={way === "up" ? "M4 .8 7.6 7H.4Z" : "M4 7.2.4 1h7.2Z"} />
-          </svg>
+          <WayMark way={way} />
           <span className="sr-only">{way === "up" ? text("tăng ", "up ") : text("giảm ", "down ")}</span>
         </>
       )}
