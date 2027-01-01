@@ -21,6 +21,8 @@ import java.time.ZoneId;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Persistable;
 
@@ -40,7 +42,8 @@ public class PatchNoteSourceCheck implements Persistable<PatchNoteSource> {
     @Column(name = "schedule_mode", nullable = false, length = 16)
     private PatchNoteScheduleMode scheduleMode;
 
-    /** Wall-clock time in the watch's zone. */
+    /** Wall-clock time in the watch's zone. Bound as LOCAL_TIME, since the plain TIME binding shifts it by the JVM's. */
+    @JdbcTypeCode(SqlTypes.LOCAL_TIME)
     @Column(name = "daily_at", nullable = false)
     private LocalTime dailyAt;
 
