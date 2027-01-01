@@ -133,8 +133,9 @@ BESIDE = 0.4
 
 
 def in_step(reader, frames: list, strips: list[Strip]) -> tuple[list[Strip], tuple[int, int]]:
-    """The strips moved by whole slots where they stand beside their team's own: a team fills its slots from the left,
-    so no items stand left of its first one. Also how many slots each team moved."""
+    """The strips moved by whole slots where they stand beside their team's own: items stand left of the first slot, and
+    more of them than in the last one. The last slot of a board that stands right is not given up for the marks beside
+    it, such as the lanes of its players. Also how many slots each team moved."""
     gone = []
     for team in (0, 1):
         moves = 0
@@ -143,9 +144,9 @@ def in_step(reader, frames: list, strips: list[Strip]) -> tuple[list[Strip], tup
             pitch = column[0].pitch
             if team == 1 and column[0].x0 - pitch < strips[0].x0 + (SLOTS - 0.5) * pitch:
                 break
-            first = sum(_clear(reader, frame, [(s.x0, s.y, s.side) for s in column]) for frame in frames)
-            left = sum(_clear(reader, frame, [(s.x0 - pitch, s.y, s.side) for s in column]) for frame in frames)
-            if left < max(3, BESIDE * first):
+            left, first, last = (sum(_clear(reader, frame, [(s.x0 + k * pitch, s.y, s.side) for s in column])
+                                     for frame in frames) for k in (-1, 0, SLOTS - 1))
+            if left < max(3, BESIDE * first) or left <= last:
                 break
             column = moved(column, dx=-pitch)
             strips = strips[:team * ROWS] + column + strips[(team + 1) * ROWS:]

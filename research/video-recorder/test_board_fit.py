@@ -144,11 +144,19 @@ class WholeStepsTest(unittest.TestCase):
         self.assertEqual(moves, (-1, 0))
         self.assertAlmostEqual(strips[0].x0, self.true[0].x0)
 
+    def test_marks_beside_a_board_do_not_draw_it_aside(self):
+        board = Board(self.true)
+        board.slots = [b for s in self.true for b in s.boxes()[3:]]
+        board.slots += [(s.x0 - s.pitch, s.y, s.side) for s in self.true[:4]]
+
+        self.assertEqual(board_fit.in_step(board, [0], self.true), (self.true, (0, 0)))
+
     def test_strips_on_the_board_stay(self):
         board = Board(self.true)
 
         self.assertEqual(board_fit.in_rows(board, [0], self.true), (self.true, 0))
         self.assertEqual(board_fit.in_step(board, [0], self.true), (self.true, (0, 0)))
+
 
 if __name__ == "__main__":
     unittest.main()
