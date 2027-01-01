@@ -369,7 +369,8 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   bản ra **ở chính khu vực đó**, so với lần mới nhất trước bản kế tiếp. Mốc mặc định là bản mới nhất; cuối danh sách là "So
   với lần trước". Chỉ có một lần chụp thì trang không có ô chọn, không có phần tăng giảm, bảng vẫn đủ. Bảng của game cộng
   7 ngày gần nhất, nên tuần đầu sau một bản cập nhật còn lẫn trận của bản trước: đầu trang ghi mới có mấy ngày trong 7
-  ngày là của bản này (`mixesVersions`).
+  ngày là của bản này (`mixesVersions`). Một khu vực có thể có bản mới trước thị trường của Wiki; bản đó lấy từ danh sách
+  máy chủ thử nghiệm (`useMarketReleases`), kể cả dấu tướng được chỉnh, nên số liệu của nó không bị tính cho bản trước.
 - **Tướng được chỉnh**: thẻ từng tướng mà bản đó đổi, loại thay đổi và ba tỷ lệ kèm mức tăng giảm. Wide tám thẻ rồi "Xem cả
   N tướng", compact một hàng vuốt ngang.
 - **Tăng giảm mạnh nhất** (`rankingMovers`, `RankedMovers`): ba cột thắng, chọn, cấm; mỗi cột năm tướng tăng rồi năm tướng

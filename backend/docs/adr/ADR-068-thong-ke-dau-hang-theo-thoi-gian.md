@@ -41,7 +41,9 @@ nằm trong database.
   (`GET /heroes/{heroId}/ranking/series`). Mỗi chỉ số là một mảng có đúng một chỗ cho mỗi lần chụp, `null` khi thiếu.
   130 tướng × 16 lần × 9 chỉ số là khoảng 19 nghìn số, gửi một lần rồi mọi phép so sánh chạy ngay trên máy người đọc.
 - Backend không biết bản cập nhật nào đổi gì. Wiki ghép chuỗi với danh sách bản cập nhật đã có, theo ngày phát hành
-  **ở chính thị trường đó** (ADR-038).
+  **ở chính thị trường đó** (ADR-038). Một thị trường có thể có bản mới trước các thị trường mà Wiki đang mở (bản S1 2027 tới
+  Indonesia ngày 30/12/2026, khi Việt Nam còn chưa có). Bản đó chỉ nằm trong `GET /patches/test-server` (ADR-052), nên Wiki
+  ghép cả hai danh sách. Thiếu danh sách thứ hai thì số liệu của bản mới sẽ bị tính cho bản trước và lọt vào bảng gộp.
 
 ### So sánh trước và sau một bản cập nhật
 
