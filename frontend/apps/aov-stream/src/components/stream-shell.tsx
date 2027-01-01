@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react"
 import { flushSync } from "react-dom"
 import { Link, useLocation } from "react-router"
+import { BetaBar } from "@aov/ui/components/beta-bar"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
 import { StreamBrand } from "./stream-brand"
@@ -118,6 +119,7 @@ export function StreamShell({
         <a href="#main" className="stream-skip">
           {text("Đến nội dung chính", "Skip to content")}
         </a>
+        <BetaBar />
         {compact && (bar || ownTop) && !searchOpen ? (
           (bar ?? null)
         ) : (

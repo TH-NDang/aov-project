@@ -3,13 +3,13 @@
  * stand over the page, so nothing behind them scrolls.
  */
 .sh {
-  --shorts-room: calc(100dvh - var(--hub-topbar));
+  --shorts-room: calc(100dvh - var(--beta-bar-height, 0px) - var(--hub-topbar));
   --shorts-button: var(--hub-raised);
   --shorts-button-hover: var(--hub-border);
   --shorts-focus: var(--hub-accent);
   position: fixed;
   z-index: 30;
-  inset: var(--hub-topbar) 0 0;
+  inset: calc(var(--beta-bar-height, 0px) + var(--hub-topbar)) 0 0;
   background: var(--hub-bg);
   color: var(--hub-text);
 }

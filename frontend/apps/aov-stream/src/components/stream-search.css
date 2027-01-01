@@ -102,7 +102,7 @@
   top: calc(100% + 8px);
   left: 50%;
   width: min(560px, calc(100vw - 32px));
-  max-height: calc(100dvh - var(--hub-topbar) - 24px);
+  max-height: calc(100dvh - var(--beta-bar-height, 0px) - var(--hub-topbar) - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px;
