@@ -122,68 +122,37 @@ def portrait_votes(kit, frames, strips, hero_ids) -> None:
                 s.heroes[ranked[0][0]] += 1
 
 
-# Rows of the team read less often, of the sixty a sample of frames holds: a lattice that meets one column of the board
-# only reads next to none of the other.
-WEAKER_TEAM = 5
-
-
-def readable(kit, frames, strips, sample=12):
-    """How many rows of a sample of frames read cleanly with at least one item, how many items they read (a lattice one
-    slot off still reads most rows, but fewer items), and the rows of the team read less often."""
-    rows = [build_path.Row(s) for s in strips]
-    teams = [0, 0]
-    items = 0
-    for t, frame in frames[len(frames) // 2::max(1, len(frames) // (2 * sample))][:sample]:
-        for k, o in enumerate(build_path.read_rows(frame, rows, kit.slots)):
-            if o and o[0]:
-                teams[2 * k // len(rows)] += 1
-                items += len(o[0])
-    return sum(teams), items, min(teams)
-
-
 def lattice(kit, frames, known=None):
-    """The panel strips of a game. The cheap lattices first (the game before in the same video, the standard panel
-    of the Vietnamese broadcasts, the board of AIC 2026, the game's own observer panel), the one reading the most items
-    when it reads both teams well; else the lattice found from item icons on frames; else a known one moved to
-    where the board stands. When none reads both teams well, the one reading the most; None when nothing reads."""
+    """The panel strips of a game. The boards known are laid on frames of the later game and the one that reads the
+    most items is taken; else the lattice found from item icons. Either is then moved to where its items stand."""
     width, height = frames[0][1].shape[1], frames[0][1].shape[0]
-    cheap = [("w26", grid.w26(width, height)), ("w26-stats", grid.w26_stats(width, height)),
-             ("aic26", grid.aic26(width, height)), ("native", grid.native(width, height))]
+    boards = [("w26", grid.w26(width, height)), ("w26-stats", grid.w26_stats(width, height)),
+              ("aic26", grid.aic26(width, height)), ("native", grid.native(width, height))]
+    boards += grid.native_sizes(width, height)
     if known:
-        cheap.insert(0, ("previous", known))
-    tried = []
-
-    def score(how, strips):
-        good, items, weaker = readable(kit, frames, strips)
-        tried.append(board_fit.Tried(good >= 25 and weaker >= WEAKER_TEAM, good >= 25, items, good, how, strips))
-
-    for how, strips in cheap:
-        score(how, strips)
-    first = board_fit.at_once(tried)
-    if first:
-        return first.strips, first.how
-
-    boxes = []
-    order = frames[len(frames) // 2::2] + frames[len(frames) // 4:len(frames) // 2:2]
-    for looked, (t, frame) in enumerate(order[:30]):
-        boxes += [box for x, box in detect_bottom(kit.detect, frame) if x.kind == "item"]
-        if len(boxes) >= 150 and looked >= 7:
-            break
-    strips = grid.complete(grid.strips(boxes))
-    if len(strips) == 10:
-        score("icons", strips)
-    best = board_fit.best(tried)
-    if best.both:
-        return best.strips, best.how
-
-    fitted = board_fit.fit(kit.slots, frames, cheap + grid.native_sizes(width, height))
+        boards.insert(0, ("previous", known))
+    fitted = board_fit.fit(kit.slots, frames, boards)
     if fitted:
-        score(f"fitted {fitted[1]}", fitted[0])
-        best = board_fit.best(tried)
-    if best.rows >= 10:
-        return best.strips, best.how
-    # A board shown only now and then is on few frames of any sample, so the fit itself has to do.
-    return (fitted[0], f"fitted {fitted[1]}") if fitted else (None, None)
+        strips, how = fitted
+    else:
+        boxes = []
+        for t, frame in (frames[len(frames) // 2::2] + frames[len(frames) // 4:len(frames) // 2:2])[:30]:
+            boxes += [box for x, box in detect_bottom(kit.detect, frame) if x.kind == "item"]
+        strips, how = grid.complete(grid.strips(boxes)), "icons"
+        if len(strips) != 10:
+            return None, None
+    late = sorted((board_fit.clear_items(kit.slots, f, [strips[1], strips[3], strips[6], strips[8]]), k)
+                  for k, (_, f) in enumerate(frames))[::-1][:6]
+    shown = [frames[k][1] for n, k in late if n >= 3]
+    if not shown:
+        return None, None
+    strips = board_fit.settle(kit.slots, shown, strips)
+    strips, rows = board_fit.in_rows(kit.slots, shown, strips)
+    strips, moves = board_fit.in_step(kit.slots, shown, strips)
+    if rows or any(moves):
+        strips = board_fit.settle(kit.slots, shown, strips)
+        how += f" moved {moves[0]} {moves[1]}" + (f" rows {rows}" if rows else "")
+    return strips, how
 
 
 def cached_keyframes(source, game, seconds):

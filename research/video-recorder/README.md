@@ -39,7 +39,7 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | Lệnh | Làm gì |
 |---|---|
 | `python scan.py <videoId>` | Đọc đồng hồ trận mỗi 60 giây video, tìm các ván, giờ bắt đầu (đồng hồ 0:00) và tạm dừng, ghép với ván trong cơ sở dữ liệu theo thời lượng |
-| `python run_build.py <videoId> [--games=id,...]` | Đọc lối đi trang bị của các ván đã có giờ bắt đầu. Bảng trang bị đứng lệch vài điểm ảnh so với các khung đã biết, hoặc chỉ hiện từng lúc, thì khung được dời tới chỗ đọc được nhiều món nhất, mỗi đội một cột riêng (`board_fit.py`) |
+| `python run_build.py <videoId> [--games=id,...]` | Đọc lối đi trang bị của các ván đã có giờ bắt đầu. Bảng trang bị đứng lệch vài điểm ảnh so với các khung đã biết, hoặc chỉ hiện từng lúc, thì khung được dời tới chỗ đọc được nhiều món nhất, mỗi đội một cột riêng, rồi đặt lại theo đúng chỗ các món đang đứng; lệch nguyên một ô hay nguyên một hàng cũng được dời về (`board_fit.py`) |
 | `python run_many.py "<tên giải>" ... [--rest=20]` | Như trên cho mọi ván có giờ bắt đầu của các giải; chạy lại thì bỏ qua ván đã đọc |
 | `python run_unread.py <videoId> [--games=id,...] [--parts=draft,build,panel]` | Ván chưa ghi: tìm giờ bắt đầu, đọc cuối lượt cấm chọn (`RECORDER_DRAFT=turns` để đọc cả thứ tự), tên tuyển thủ trên thẻ, lối đi trang bị và bảng người chơi trong trận; `--parts` chỉ đọc lại các phần đó, giữ các phần khác của lần trước. Chạy lại một video dừng giữa chừng (hết bộ nhớ, YouTube từ chối) thì bỏ qua các ván đã đọc xong |
 | `python run_panel.py "<tên giải>" ... [--rest=20] [--limit=N]` | Ván đã có giờ bắt đầu và thời lượng (ghi tay hay lần đọc trước): chỉ đọc bảng người chơi trong trận, ra `out/panel/<ván>.json`; chạy lại thì bỏ qua ván đã đọc |
@@ -120,6 +120,11 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   đầu W26 (tỉ số, vàng và trang bị hai đội ở giữa); ảnh tướng trên bảng này quá nhỏ cho bộ tìm biểu tượng nên được so
   thẳng với 10 tướng của ván tại chỗ cố định. Phù hiệu Quả cầu băng sương đặt sẵn trang bị cùng tên vào ô từ đầu ván, nên
   món này chỉ là một bước khi có từ giây 400 trở đi.
+  Ảnh trang bị của Wiki sắc hơn nhiều so với ô chỉ khoảng 27 điểm ảnh trên video, nên được làm mờ trước khi so. Game đã
+  vẽ lại một số món (khiên hỗ trợ có ba kiểu hình qua các năm) và đã gỡ một số món khác; bộ đọc so cả ảnh cũ mà Wiki
+  giữ, cả các món đã gỡ trong danh sách của những bản cập nhật cũ, và cả ảnh trung bình lấy từ các buổi phát trong
+  `RECORDER_DATA/items/known/<id món>/*.png`. Ảnh lấy từ video chỉ giữ ở máy, không đưa vào Git. Hàng của tướng đã bị hạ
+  hiện màu xám được so theo độ sáng. Hai món càng giống nhau thì khoảng cách điểm cần có giữa chúng càng nhỏ.
 - **Giao tranh**: các mạng cách nhau không quá 20 giây là một pha, cần ít nhất 2 mạng; rồng hay Caesar lấy ngay sau đặt
   pha ở hang tương ứng.
 - **Bảng người chơi trong trận** (`observer_panel.py`): từ 2020, phát sóng hiện bảng của trò chơi dọc hai mép hình, đội

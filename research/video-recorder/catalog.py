@@ -129,6 +129,43 @@ def old_looks(base: str, hero_id: str, locale: str) -> tuple[list[str], list[str
     return former, heads
 
 
+def old_icons(base: str) -> dict[str, list[str]]:
+    """The addresses of the icons items had before the game drew them anew, by item id, read again each day; none when
+    the Wiki does not know any or cannot be reached."""
+    try:
+        rows = _get(base, "/api/wiki/v1/items/old-icons", {}, datetime.date.today().isoformat())["items"]
+    except (urllib.error.URLError, OSError) as error:
+        print("old item icons not read:", repr(error)[:120])
+        return {}
+    return {row["itemId"]: [url for url in map(_asset_url, row.get("images") or []) if url] for row in rows}
+
+
+def retired_items(base: str, region: str, locale: str, known: set[str]) -> list[dict]:
+    """The items the game has taken out, as the Wiki's lists of older patches have them: of the oldest patch and of the
+    last one of each year. Read again each day; none when the Wiki cannot be reached. The lists say what there was, not
+    what a broadcast of that day can show: a date in them may be wrong, so no item is left out because of them."""
+    today = datetime.date.today().isoformat()
+    try:
+        patches = _rows(base, "patches", {"region": region, "locale": locale}, today)
+        last: dict[str, tuple[str, str]] = {}
+        for row in patches:
+            market = next((m for m in row.get("markets") or [] if m.get("region") == region), None)
+            on = (market or {}).get("effectiveOn") or (row.get("effectiveAt") or "")[:10]
+            if on and row.get("variantId"):
+                last[on[:4]] = max(last.get(on[:4], ("", "")), (on, row["variantId"]))
+                last["first"] = min(last.get("first", ("9", "")), (on, row["variantId"]))
+        found = {}
+        for _, variant in sorted(set(last.values())):
+            for row in _rows(base, "items", {"region": region, "locale": locale, "patchVariantId": variant,
+                                             "includeUnscoped": "true"}, today):
+                if row["id"] not in known:
+                    found[row["id"]] = row
+        return list(found.values())
+    except (urllib.error.URLError, OSError) as error:
+        print("retired items not read:", repr(error)[:120])
+        return []
+
+
 def things(base: str, region: str, locale: str, season=None, patch=None, unscoped=True) -> list[dict]:
     """Everything of the catalogue the image reader looks for, as the community service builds it."""
     scope = {"region": region, "locale": locale, "seasonId": season, "patchVariantId": patch}
@@ -154,8 +191,12 @@ def things(base: str, region: str, locale: str, season=None, patch=None, unscope
         former, old = old_looks(base, h["id"], locale)
         out.append({"kind": "hero", "id": h["id"], "name": _name(h), "code": h["code"], "icons": icons,
                     "portrait": portrait, "former": former, "old": old})
+    before = old_icons(base)
     for kind, plural in (("item", "items"), ("enchantment", "enchantments"), ("spell", "spells"), ("arcana", "arcana")):
-        for row in _rows(base, plural, scope):
+        rows = _rows(base, plural, scope)
+        if kind == "item" and not (season or patch):
+            rows += retired_items(base, region, locale, {r["id"] for r in rows})
+        for row in rows:
             content = row.get("content") or {}
             asset = content.get("iconAssetId")
             icon = _asset_url((row.get("media") or {}).get(asset)) if asset else None
@@ -165,6 +206,8 @@ def things(base: str, region: str, locale: str, season=None, patch=None, unscope
                      "category": content.get("categoryCode"),
                      "stats": [v.get("key") for v in content.get("stats") or []] if kind == "arcana" else None,
                      "components": [c.get("itemId") for c in content.get("components") or []]}
+            if kind == "item" and entry["icons"]:
+                entry["icons"] += before.get(row["id"], [])
             if kind == "arcana" or entry["icons"]:
                 out.append(entry)
     return out

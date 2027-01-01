@@ -4,7 +4,7 @@ items; the one that reads the most items is then moved, each team's column by it
 
 from __future__ import annotations
 
-from typing import NamedTuple
+import numpy as np
 
 from grid import SLOTS, Strip
 
@@ -27,29 +27,6 @@ UP = (-1.5, 0.0, 1.5)
 BEST_FRAMES = 3
 
 
-class Tried(NamedTuple):
-    """How a lattice reads a sample of frames, in the order lattices are weighed: whether it reads both teams well,
-    whether it reads enough rows at all, the items and the rows read; then its name and its strips."""
-
-    both: bool
-    enough: bool
-    items: int
-    rows: int
-    how: str
-    strips: list[Strip]
-
-
-def best(tried: list[Tried]) -> Tried:
-    return max(tried, key=lambda t: t[:4])
-
-
-def at_once(tried: list[Tried]) -> Tried | None:
-    """The lattice taken without looking further: the one that reads the most items, when it reads both teams well. Not
-    another one that does: where the most items stand in too few rows, a lattice still to be found may read more."""
-    most = max(tried, key=lambda t: (t.items, t.rows))
-    return most if most.both else None
-
-
 def moved(strips: list[Strip], dx: float = 0.0, dy: float = 0.0) -> list[Strip]:
     return [Strip(s.x0 + dx, s.y + dy, s.pitch, s.side, s.seen,
                   portrait=s.portrait and (s.portrait[0] + dx, s.portrait[1] + dy, s.portrait[2])) for s in strips]
@@ -64,11 +41,12 @@ def clear_items(reader, frame, strips: list[Strip]) -> int:
 def fit(reader, frames: list[tuple], boards: list[tuple[str, list[Strip]]]):
     """(strips, name of the board they come from), or None when no board meets the frames. Each board has ten strips,
     the left column first, from the top down."""
-    late = frames[int(len(frames) * LATE):]
+    first = int(len(frames) * LATE)
     boards = [(name, strips) for name, strips in boards if len(strips) == 2 * ROWS]
     best, name, base, seen = 0, None, None, []
-    for looks in LOOKS:
-        sample = [frame for _, frame in late[::max(1, len(late) // looks)]]
+    # The frames of the early game last: a broadcast may show its board there alone.
+    for looks, pool in [(n, frames[first:]) for n in LOOKS] + [(LOOKS[-1], frames[:first])]:
+        sample = [frame for _, frame in pool[::max(1, len(pool) // looks)]]
         for how, board in boards:
             for lift in LIFTS:
                 strips = moved(board, dy=lift)
@@ -77,7 +55,7 @@ def fit(reader, frames: list[tuple], boards: list[tuple[str, list[Strip]]]):
                 if total > best:
                     best, name, base = total, how, strips
                     seen = [sample[k] for k in sorted(range(len(sample)), key=lambda k: -counts[k])]
-        if best >= ENOUGH:
+        if best >= (ENOUGH if looks == LOOKS[0] else LEAST):
             break
     if best < LEAST:
         return None
@@ -91,3 +69,94 @@ def fit(reader, frames: list[tuple], boards: list[tuple[str, list[Strip]]]):
         moves = [(dx, dy) for dx in ASIDE for dy in UP]
         out += moved(column, *max(moves, key=lambda m: (items(m), -abs(m[0]) - abs(m[1]))))
     return out, name
+
+
+# A slot says where the board stands when its item is as good as named and fits at one place.
+PLACED = 0.5
+PLACED_MARGIN = 0.1
+FEWEST = 12
+REACHES = (1.0, 1.0, 0.5)
+
+
+def settle(reader, frames: list, strips: list[Strip]) -> list[Strip]:
+    """The strips moved to where the items themselves stand on the frames: one line through all slots gives the first
+    column of each team, the slot pitch, the first row, the step between rows and the slot side. The strips as given
+    when too few slots hold an item."""
+    for reach in REACHES:
+        seen = []
+        for frame in frames:
+            boxes = [(r, k, b) for r, s in enumerate(strips) for k, b in enumerate(s.boxes())]
+            for (r, k, _), (_, score, margin, x, y, side) in zip(boxes, reader.placed(frame, [b for *_, b in boxes],
+                                                                                       reach)):
+                if score >= PLACED and margin >= PLACED_MARGIN:
+                    seen.append((r // ROWS, r % ROWS, k, x + side / 2, y + side / 2, side))
+        if len(seen) < FEWEST or len({s[0] for s in seen}) < 2 or len({s[1] for s in seen}) < 2:
+            return strips
+        team, row, slot, x, y, sides = np.array(seen, np.float64).T
+        across = _line(np.stack([team == 0, team == 1, slot], 1).astype(np.float64), x)
+        down = _line(np.stack([np.ones(len(row)), row], 1), y)
+        side = float(np.median(sides))
+        before = strips[0]
+        if abs(across[2] - before.pitch) > 2 or abs(down[1] - (strips[1].y - before.y)) > 2:
+            return strips
+        strips = [Strip(float(across[t] - side / 2), float(down[0] + down[1] * r - side / 2), float(across[2]), side,
+                        SLOTS, portrait=strips[t * ROWS + r].portrait) for t in (0, 1) for r in range(ROWS)]
+    return strips
+
+
+def _line(a, b):
+    """Least squares, once more without the points far off the first line."""
+    out = np.linalg.lstsq(a, b, rcond=None)[0]
+    off = np.abs(a @ out - b)
+    keep = off <= max(1.0, 2.5 * float(np.median(off)))
+    if keep.sum() > a.shape[1] + 3 and np.linalg.matrix_rank(a[keep]) == a.shape[1]:
+        out = np.linalg.lstsq(a[keep], b[keep], rcond=None)[0]
+    return out
+
+
+# A column of slots beside a team's six holds items too when it is filled at least this often, as a share of the
+# first of the six.
+BESIDE = 0.4
+
+
+def in_step(reader, frames: list, strips: list[Strip]) -> tuple[list[Strip], tuple[int, int]]:
+    """The strips moved by whole slots where they stand beside their team's own: a team fills its slots from the left,
+    so no items stand left of its first one. Also how many slots each team moved."""
+    gone = []
+    for team in (0, 1):
+        moves = 0
+        while moves > -3:
+            column = strips[team * ROWS:(team + 1) * ROWS]
+            pitch = column[0].pitch
+            if team == 1 and column[0].x0 - pitch < strips[0].x0 + (SLOTS - 0.5) * pitch:
+                break
+            first = sum(_clear(reader, frame, [(s.x0, s.y, s.side) for s in column]) for frame in frames)
+            left = sum(_clear(reader, frame, [(s.x0 - pitch, s.y, s.side) for s in column]) for frame in frames)
+            if left < max(3, BESIDE * first):
+                break
+            column = moved(column, dx=-pitch)
+            strips = strips[:team * ROWS] + column + strips[(team + 1) * ROWS:]
+            moves -= 1
+        gone.append(moves)
+    return strips, tuple(gone)
+
+
+def in_rows(reader, frames: list, strips: list[Strip]) -> tuple[list[Strip], int]:
+    """The strips moved by whole rows where a row of items stands above the first one or below the last: the board has
+    five rows and nothing but the field around them. Also how many rows they moved."""
+    step = strips[1].y - strips[0].y
+    gone = 0
+    for way in (-1, 1):
+        while abs(gone) < ROWS - 1:
+            edge = [strips[0], strips[ROWS]] if way < 0 else [strips[ROWS - 1], strips[-1]]
+            inside = sum(clear_items(reader, frame, strips) for frame in frames) / ROWS
+            beyond = sum(clear_items(reader, frame, moved(edge, dy=way * step)) for frame in frames)
+            if beyond < max(3, BESIDE * inside):
+                break
+            strips = moved(strips, dy=way * step)
+            gone += way
+    return strips, gone
+
+
+def _clear(reader, frame, boxes) -> int:
+    return sum(1 for _, score, margin in reader.read(frame, boxes) if score >= CLEAR and margin >= CLEAR_MARGIN)

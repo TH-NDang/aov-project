@@ -24,6 +24,8 @@ ITEM = 0.62
 ITEM_MARGIN = 0.12
 EMPTY = 0.05
 EMPTY_TEXTURE = 30.0
+# No icon is this flat, whatever it may look like.
+FLAT = 20.0
 LANES = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
 PROTECTIVE = {"giap-ho-menh"}
 PROTECTIVE_ON_PHYSICAL = {"qua-cau-bang-suong"}
@@ -57,12 +59,13 @@ def read_rows(frame: np.ndarray, rows: list[Row], reader) -> list[tuple[list[str
         items, unclear = [], 0
         accept = ITEM if r.strip.side >= 29 else ITEM - 0.04
         for (x, y, side), (iid, score, margin) in zip(r.strip.boxes(), readings[k * 6:(k + 1) * 6]):
+            crop = frame[int(y + side * 0.2):int(y + side * 0.8), int(x + side * 0.2):int(x + side * 0.8)]
+            # How much the crop varies within each colour: an empty slot is flat, whatever colour its panel has.
+            texture = float(np.sqrt(crop.reshape(-1, 3).var(axis=0).mean()))
+            if texture <= FLAT or (score <= EMPTY and texture <= EMPTY_TEXTURE) or (score <= 0.25 and texture <= 22):
+                continue
             if score >= accept and margin >= ITEM_MARGIN:
                 items.append(iid)
-                continue
-            crop = frame[int(y + side * 0.2):int(y + side * 0.8), int(x + side * 0.2):int(x + side * 0.8)]
-            texture = float(crop.std())
-            if (score <= EMPTY and texture <= EMPTY_TEXTURE) or (score <= 0.25 and texture <= 22):
                 continue
             unclear += 1
         had = any(x.items for x in r.seen)

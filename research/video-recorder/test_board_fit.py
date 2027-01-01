@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 
 import board_fit
 import grid
@@ -18,6 +19,13 @@ class Board:
         return [("item", 0.8, 0.3) if self.shown(frame) and any(
             abs(x - a) <= 2 and abs(y - b) <= 2 for a, b, _ in self.slots) else NOTHING for x, y, _ in boxes]
 
+    def placed(self, frame, boxes, reach=1.0):
+        out = []
+        for x, y, side in boxes:
+            near = [b for b in self.slots if abs(x - b[0]) <= 4 and abs(y - b[1]) <= 4]
+            out.append(("item", 0.8, 0.3, *near[0]) if near else (*NOTHING, x, y, side))
+        return out
+
 
 def frames(n=60):
     return [(float(t), t) for t in range(n)]
@@ -25,26 +33,6 @@ def frames(n=60):
 
 def boards():
     return [("native", grid.native(1920, 1080)), ("w26", grid.w26(1920, 1080))]
-
-
-def tried(how, items, rows, both=True):
-    return board_fit.Tried(both, rows >= 25, items, rows, how, [])
-
-
-class ChoiceTest(unittest.TestCase):
-    def test_a_lattice_that_reads_the_most_items_and_both_teams_is_taken_at_once(self):
-        self.assertEqual(board_fit.at_once([tried("w26", 90, 50), tried("native", 160, 55)]).how, "native")
-
-    def test_a_lattice_that_meets_one_column_only_is_not_taken_at_once(self):
-        self.assertIsNone(board_fit.at_once([tried("w26", 90, 30, both=False), tried("native", 20, 26)]))
-
-    def test_no_other_is_taken_at_once_while_the_most_items_stand_in_too_few_rows(self):
-        self.assertIsNone(board_fit.at_once([tried("w26", 90, 20, both=False), tried("native", 60, 40)]))
-
-    def test_the_best_reads_both_teams_before_it_reads_more_items(self):
-        one_team = tried("w26", 120, 40, both=False)
-        self.assertEqual(board_fit.best([one_team, tried("icons", 90, 50)]).how, "icons")
-        self.assertEqual(board_fit.best([one_team, tried("icons", 90, 20, both=False)]).how, "w26")
 
 
 class FitTest(unittest.TestCase):
@@ -73,6 +61,13 @@ class FitTest(unittest.TestCase):
 
         self.assertEqual(found[1], "w26")
 
+    def test_a_board_shown_in_the_early_game_alone_is_met(self):
+        true = grid.w26(1920, 1080)
+
+        found = board_fit.fit(Board(true, shown=lambda frame: frame in (12, 14)), frames(), boards())
+
+        self.assertEqual(found[1], "w26")
+
     def test_the_observer_panel_is_told_apart_from_its_other_sizes(self):
         sizes = grid.native_sizes(1920, 1080)
         for name, true in sizes:
@@ -87,6 +82,57 @@ class FitTest(unittest.TestCase):
 
         self.assertEqual(strips[0].portrait, (884.0, 875.0, 32.0))
 
+
+class SettleTest(unittest.TestCase):
+    def test_the_strips_go_to_where_the_items_stand(self):
+        known = grid.w26(1920, 1080)
+        true = [replace(s, x0=s.x0 + 2.4, y=s.y - 1.6, pitch=s.pitch + 0.3) for s in known]
+
+        strips = board_fit.settle(Board(true), [0], known)
+
+        for got, want in zip(strips, true):
+            self.assertAlmostEqual(got.x0, want.x0, delta=0.5)
+            self.assertAlmostEqual(got.y, want.y, delta=1)
+            self.assertAlmostEqual(got.pitch, want.pitch, delta=0.1)
+
+    def test_too_few_items_leave_the_strips_where_they_are(self):
+        known = grid.w26(1920, 1080)
+
+        self.assertIs(board_fit.settle(Board(known[:1]), [0], known), known)
+
+
+class WholeStepsTest(unittest.TestCase):
+    """The board repeats itself, so strips a whole slot or row off still read items."""
+
+    def setUp(self):
+        self.true = grid.native(1920, 1080)
+        self.row = self.true[1].y - self.true[0].y
+
+    def test_strips_two_rows_low_go_up(self):
+        strips, rows = board_fit.in_rows(Board(self.true), [0], board_fit.moved(self.true, dy=2 * self.row))
+
+        self.assertEqual(rows, -2)
+        self.assertAlmostEqual(strips[0].y, self.true[0].y)
+
+    def test_strips_one_row_high_go_down(self):
+        strips, rows = board_fit.in_rows(Board(self.true), [0], board_fit.moved(self.true, dy=-self.row))
+
+        self.assertEqual(rows, 1)
+        self.assertAlmostEqual(strips[0].y, self.true[0].y)
+
+    def test_a_team_one_slot_right_goes_back_by_itself(self):
+        aside = board_fit.moved(self.true[:5], dx=self.true[0].pitch) + self.true[5:]
+
+        strips, moves = board_fit.in_step(Board(self.true), [0], aside)
+
+        self.assertEqual(moves, (-1, 0))
+        self.assertAlmostEqual(strips[0].x0, self.true[0].x0)
+
+    def test_strips_on_the_board_stay(self):
+        board = Board(self.true)
+
+        self.assertEqual(board_fit.in_rows(board, [0], self.true), (self.true, 0))
+        self.assertEqual(board_fit.in_step(board, [0], self.true), (self.true, (0, 0)))
 
 if __name__ == "__main__":
     unittest.main()

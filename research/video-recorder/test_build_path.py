@@ -1,7 +1,9 @@
 import unittest
 from collections import Counter
 
-from build_path import LANES, Observation, Row, bind, held_spans, steps_of
+import numpy as np
+
+from build_path import LANES, Observation, Row, bind, held_spans, read_rows, steps_of
 from grid import Strip
 
 CATALOG = {
@@ -38,6 +40,24 @@ class HeldSpansTest(unittest.TestCase):
             o.unknown = 2
 
         self.assertEqual(held_spans(readings)["sword"], [(0, 5)])
+
+
+class ReadRowsTest(unittest.TestCase):
+    """One row of six slots thirty pixels wide; the reader names an item in every one of them."""
+
+    class Sure:
+        def read(self, frame, boxes):
+            return [("sword", 0.9, 0.5)] * len(boxes)
+
+    def read(self, frame):
+        return read_rows(frame, [Row(Strip(0, 0, 30, 30))], self.Sure())[0]
+
+    def test_a_flat_slot_is_empty_whatever_it_resembles(self):
+        frame = np.zeros((30, 180, 3), np.uint8)
+        frame[:] = (90, 20, 10)
+        frame[:, :30] = np.random.default_rng(1).integers(0, 255, (30, 30, 3))
+
+        self.assertEqual(self.read(frame)[0], ["sword"])
 
 
 class BindTest(unittest.TestCase):
