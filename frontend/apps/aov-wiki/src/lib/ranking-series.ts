@@ -147,13 +147,17 @@ export function rankingComparisons<P>(
   return list
 }
 
+/** How many days after a patch a capture was made, on the market's calendar. */
+export const daysAfterPatch = (patch: RankingPatch, { capturedAt }: Pick<HeroRankingSnapshot, "capturedAt">) =>
+  calendarDaysBetween(patch.day, capturedAt, patch.timeZone)
+
 /** How many days after the newest of its patches a comparison's later capture was made. */
 export function daysOnPatch(
   comparison: RankingComparison,
   snapshots: readonly Pick<HeroRankingSnapshot, "capturedAt">[],
 ) {
   const patch = comparison.patches.at(-1)
-  return patch && calendarDaysBetween(patch.day, snapshots[comparison.after]!.capturedAt, patch.timeZone)
+  return patch && daysAfterPatch(patch, snapshots[comparison.after]!)
 }
 
 /** The board sums up the matches of the seven days before the day it was made, as the game's own "?" says. */

@@ -1,7 +1,9 @@
 import { rankedTier } from "@aov/ui/lib/hero-tier"
 import {
   capturedAfter,
+  daysAfterPatch,
   measuresOf,
+  mixesVersions,
   rankingRows,
   type RankingMeasure,
   type RankingPatch,
@@ -12,7 +14,8 @@ import {
 /**
  * One board out of several markets' boards (ADR-068). The game does not tell how many matches a market plays, so every
  * market counts as if it played the same number. Only captures of one version are put together: a hero a patch has
- * changed in one market and not yet in another is not the same hero.
+ * changed in one market and not yet in another is not the same hero. Right after a patch a board still counts days of
+ * the version before, so it stands for neither and waits until its whole week is of one version.
  */
 
 /** A market's captures and the patches it got, both oldest first. */
@@ -33,16 +36,17 @@ export interface RankingBlend<P = unknown> {
   /** The version all the captures show; nothing when no patch before them is known. */
   patch: RankingPatch<P> | undefined
   markets: BlendedMarket[]
-  /** The markets that have captures, but none of this version. */
+  /** The markets that have captures, but none of this version alone. */
   behind: string[]
   rows: RankingRow[]
 }
 
-/** The last capture a market has of each version, by the version's code. */
+/** The last capture a market has of each version alone, by the version's code. */
 function versionsOf<P>({ series, patches }: MarketCaptures<P>) {
   const versions = new Map<string, { patch: RankingPatch<P> | undefined; at: number }>()
   series.snapshots.forEach((snapshot, at) => {
     const patch = patches.filter((entry) => capturedAfter(snapshot.capturedAt, entry)).at(-1)
+    if (patch && mixesVersions(daysAfterPatch(patch, snapshot))) return
     versions.set(patch?.code ?? "", { patch, at })
   })
   return versions

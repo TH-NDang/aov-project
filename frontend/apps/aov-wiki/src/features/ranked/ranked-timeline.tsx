@@ -14,6 +14,8 @@ const HOME = "Asia/Ho_Chi_Minh"
 /** The room one patch's label takes, and today's at the end of the line, in pixels. */
 const PATCH_ROOM = { long: 74, short: 44 }
 const TODAY_ROOM = 60
+/** The room the earlier week's label takes: boards a few days apart share days, so the later label steps aside. */
+const BEFORE_ROOM = 104
 /** Past this part of the line a label stands on the left of what it names. */
 const LATE = 0.6
 
@@ -41,9 +43,11 @@ export function RankedTimeline({
   const [frame, width] = useElementWidth<HTMLDivElement>()
   const newest = boards.reduce((latest, board) => (board.capturedAt > latest.capturedAt ? board : latest))
   const week = weeksTogether(boards.map(boardWeek))
+  const shownDays = week ?? { from: dayOf(newest), to: dayOf(newest) }
+  const beforeDays = before && (boardWeek(before) ?? { from: dayOf(before), to: dayOf(before) })
   const line = boardTimeline({
-    shown: week ?? { from: dayOf(newest), to: dayOf(newest) },
-    before: before && (boardWeek(before) ?? { from: dayOf(before), to: dayOf(before) }),
+    shown: shownDays,
+    before: beforeDays,
     patches: patches.map((patch) => patch.day),
     today: dayKeyInZone(new Date(), newest.sourceTimeZone ?? HOME),
   })
@@ -57,6 +61,8 @@ export function RankedTimeline({
   const labelled = fittingLabels(places, long ? PATCH_ROOM.long : PATCH_ROOM.short)
   const last = line.patches.at(-1) ?? 0
   const lastEnd = last * width + (long ? PATCH_ROOM.long : PATCH_ROOM.short)
+  const late = line.shown.at > LATE
+  const aside = line.before && !late ? Math.max(0, BEFORE_ROOM - (line.shown.at - line.before.at) * width) : 0
   const today = line.hasToday && lastEnd < width - TODAY_ROOM
 
   return (
@@ -81,16 +87,16 @@ export function RankedTimeline({
           )}
         </span>
       ))}
-      {before && line.before && (
+      {before && beforeDays && line.before && (
         <span className="wiki-ranked-timeline-week" data-before="" style={place(line.before)}>
           <span>
-            <b>{captureSpan(before, before.capturedAt.slice(0, 4) !== newest.capturedAt.slice(0, 4))}</b>
+            <b>{captureSpan(before, beforeDays.to.slice(0, 4) !== shownDays.from.slice(0, 4))}</b>
             {text("Mốc so sánh", "Compared with")}
           </span>
         </span>
       )}
       <span className="wiki-ranked-timeline-week" style={place(line.shown)}>
-        <span data-late={line.shown.at > LATE || undefined}>
+        <span data-late={late || undefined} style={aside ? { left: aside } : undefined}>
           <b>{shown}</b>
           {boards.length > 1
             ? text("Số liệu 7 ngày của mỗi nơi", "7 days of figures from each")

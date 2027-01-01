@@ -43,8 +43,8 @@ const close = (value: number | null | undefined, expected: number) =>
 
 test("markets count alike, and a win rate counts more where the hero is picked more", () => {
   const blend = blendMarkets([
-    market("VN", ["2026-12-16"], [hero("airi", [[48, 9, 2]], [100])]),
-    market("TH", ["2026-12-16"], [hero("airi", [[56, 1, 6]], [200])]),
+    market("VN", ["2026-12-18"], [hero("airi", [[48, 9, 2]], [100])]),
+    market("TH", ["2026-12-18"], [hero("airi", [[56, 1, 6]], [200])]),
   ])!
   const [airi] = blend.rows
   close(airi!.now.pickRate, 5)
@@ -58,8 +58,8 @@ test("markets count alike, and a win rate counts more where the hero is picked m
 
 test("a value only some markets have is blended from those", () => {
   const blend = blendMarkets([
-    market("VN", ["2026-12-16"], [hero("airi", [[48, 4, null]]), hero("new", [[51, 3, 1]])]),
-    market("TH", ["2026-12-16"], [hero("airi", [[50, null, 6]])]),
+    market("VN", ["2026-12-18"], [hero("airi", [[48, 4, null]]), hero("new", [[51, 3, 1]])]),
+    market("TH", ["2026-12-18"], [hero("airi", [[50, null, 6]])]),
   ])!
   const [airi, joined] = blend.rows
   close(airi!.now.winRate, 48)
@@ -72,19 +72,19 @@ test("only captures of one version are blended, the newest that two markets have
   const rates: Rates = [50, 5, 5]
   const three = [rates, rates, rates]
   const blend = blendMarkets([
-    market("VN", ["2026-12-02", "2026-12-09", "2026-12-16"], [hero("airi", three)]),
-    market("TH", ["2026-12-02", "2026-12-08"], [hero("airi", [rates, rates])]),
-    market("TW", ["2026-12-01"], [hero("airi", [rates])]),
+    market("VN", ["2026-12-04", "2026-12-09", "2026-12-18"], [hero("airi", three)]),
+    market("TH", ["2026-12-04", "2026-12-08"], [hero("airi", [rates, rates])]),
+    market("TW", ["2026-12-05"], [hero("airi", [rates])]),
   ])!
   assert.equal(blend.patch?.code, "2026-11-26", "One market alone on the newest version makes no blend")
   assert.deepEqual(
     blend.markets.map((entry) => entry.capture.capturedAt.slice(0, 10)),
-    ["2026-12-09", "2026-12-08", "2026-12-01"],
+    ["2026-12-09", "2026-12-08", "2026-12-05"],
     "Each market gives its last capture of that version",
   )
 
   const newer = blendMarkets([
-    market("VN", ["2026-12-16"], [hero("airi", [rates])]),
+    market("VN", ["2026-12-18"], [hero("airi", [rates])]),
     market("TH", ["2026-12-12"], [hero("airi", [rates])], [patch("2026-12-10", "2026-12-14")]),
     market("TW", ["2026-12-17"], [hero("airi", [rates])]),
   ])!
@@ -95,17 +95,31 @@ test("only captures of one version are blended, the newest that two markets have
   )
 })
 
+test("a board of the first week after a patch stands for neither version", () => {
+  const rates: Rates = [50, 5, 5]
+  const heroes = [hero("airi", [rates, rates])]
+  const blend = blendMarkets([
+    market("ID", ["2026-12-09", "2026-12-16"], heroes),
+    market("TH", ["2026-12-08", "2026-12-12"], heroes),
+  ])!
+  assert.equal(blend.patch?.code, "2026-11-26", "Two boards with days of both versions make no blend of the newer one")
+  assert.deepEqual(
+    blend.markets.map((entry) => entry.capture.capturedAt.slice(0, 10)),
+    ["2026-12-09", "2026-12-08"],
+  )
+})
+
 test("nothing is blended while no two markets share a version", () => {
   const heroes = [hero("airi", [[50, 5, 5]])]
-  assert.equal(blendMarkets([market("VN", ["2026-12-16"], heroes), market("TH", ["2026-12-01"], heroes)]), undefined)
+  assert.equal(blendMarkets([market("VN", ["2026-12-18"], heroes), market("TH", ["2026-12-01"], heroes)]), undefined)
 })
 
 test("strong everywhere asks for T0 or T1 in every market, not the same everywhere for a strong one that falls", () => {
   const top: Rates = [54, 20, 45]
   const low: Rates = [47, 2, 0]
   const blend = blendMarkets([
-    market("VN", ["2026-12-16"], [hero("all", [top]), hero("split", [top]), hero("weak", [low]), hero("here", [top])]),
-    market("TH", ["2026-12-16"], [hero("all", [top]), hero("split", [low]), hero("weak", [low])]),
+    market("VN", ["2026-12-18"], [hero("all", [top]), hero("split", [top]), hero("weak", [low]), hero("here", [top])]),
+    market("TH", ["2026-12-18"], [hero("all", [top]), hero("split", [low]), hero("weak", [low])]),
   ])!
   const codes = (rows: { heroCode: string }[]) => rows.map((row) => row.heroCode)
   assert.deepEqual(codes(strongEverywhere(blend.rows, 2, 5)), ["all"], "A hero one market lacks is not everywhere")

@@ -1330,7 +1330,8 @@ export const phrases: Phrases = {
   "They will show here after the first update.": "จะแสดงที่นี่หลังอัปเดตแรก",
   "Average of {0} regions, each counted alike": "ค่าเฉลี่ยของ {0} ภูมิภาค ให้น้ำหนักเท่ากัน",
   "No figures of this version yet: {0}": "ยังไม่มีตัวเลขของเวอร์ชันนี้: {0}",
-  "Still counting matches of the version before": "ยังนับแมตช์ของเวอร์ชันก่อนหน้าอยู่",
+  "Only {0} of {1} days are this version, the rest the one before":
+    "มีเพียง {0} จาก {1} วันที่เป็นเวอร์ชันนี้ ที่เหลือเป็นเวอร์ชันก่อนหน้า",
   "Few matches, so win rates swing": "แมตช์น้อย อัตราชนะจึงแกว่งง่าย",
   "Win trend": "แนวโน้มอัตราชนะ",
   "Version {0}": "เวอร์ชัน {0}",

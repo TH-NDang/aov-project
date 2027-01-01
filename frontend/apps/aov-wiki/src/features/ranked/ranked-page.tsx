@@ -8,7 +8,14 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { CatalogHeading } from "../../layout/catalog-heading"
 import { HERO_ROLES, type HeroRole } from "../../lib/hero-classifications"
-import { capturedAfter, daysOnPatch, mixesVersions, sortRankingRows, type RankingRow } from "../../lib/ranking-series"
+import {
+  BOARD_DAYS,
+  capturedAfter,
+  daysOnPatch,
+  mixesVersions,
+  sortRankingRows,
+  type RankingRow,
+} from "../../lib/ranking-series"
 import { SECTION_NAMES } from "../../lib/wiki-sections"
 import { useHeroLinks } from "../../lib/use-hero-links"
 import { ComparePicker } from "./compare-picker"
@@ -199,7 +206,10 @@ export function RankedPage() {
               mixesVersions(days) && {
                 key: "mixed",
                 icon: <WikiIcon name="patch" size={14} />,
-                value: text("Còn lẫn trận của bản trước", "Still counting matches of the version before"),
+                value: text(
+                  `Mới có ${days}/${BOARD_DAYS} ngày của bản này, còn lại là bản trước`,
+                  `Only ${days} of ${BOARD_DAYS} days are this version, the rest the one before`,
+                ),
               },
           ]}
         />

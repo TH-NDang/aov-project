@@ -1343,7 +1343,8 @@ export const phrases: Phrases = {
   "They will show here after the first update.": "Akan muncul di sini setelah update pertama.",
   "Average of {0} regions, each counted alike": "Rata-rata {0} wilayah, masing-masing dihitung setara",
   "No figures of this version yet: {0}": "Belum ada angka versi ini: {0}",
-  "Still counting matches of the version before": "Masih menghitung match dari versi sebelumnya",
+  "Only {0} of {1} days are this version, the rest the one before":
+    "Baru {0} dari {1} hari memakai versi ini, sisanya versi sebelumnya",
   "Few matches, so win rates swing": "Match sedikit, jadi win rate mudah naik turun",
   "Win trend": "Tren kemenangan",
   "Version {0}": "Versi {0}",
