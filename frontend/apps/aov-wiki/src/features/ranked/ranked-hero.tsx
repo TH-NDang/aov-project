@@ -1,6 +1,7 @@
 import { HeroTierMark } from "@aov/ui/components/hero-tier-mark"
 import { RANKED_TIER_WORDS, tierName } from "@aov/ui/lib/hero-tier"
 import { ChangeTag } from "../../components/change-tag"
+import { WayMark } from "../../components/ranking-change"
 import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiText } from "../../context/wiki-context"
@@ -54,10 +55,8 @@ export function RankedTier({
         <HeroTierMark tier={row.tier.tier} size={size} />
       </WikiTip>
       {move && (
-        <small data-way={climbed ? "up" : "down"}>
-          <svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true">
-            <path d={climbed ? "M4 .8 7.6 7H.4Z" : "M4 7.2.4 1h7.2Z"} />
-          </svg>
+        <small>
+          <WayMark way={climbed ? "up" : "down"} />
           <span className="sr-only">{climbed ? text("lên từ ", "up from ") : text("xuống từ ", "down from ")}</span>
           <span className={brief ? "sr-only" : undefined}>{tierName(move.from)}</span>
         </small>

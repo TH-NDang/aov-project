@@ -1,0 +1,81 @@
+/*
+ * The beta strip (beta-bar.tsx), one line over the header. Its height is one number that the few places measured from
+ * the top of the window take off while the page stands at its top: --beta-bar-height, unset once the strip is gone.
+ */
+:root:has(.beta-bar) {
+  --beta-bar-height: 36px;
+}
+.beta-bar {
+  display: flex;
+  height: var(--beta-bar-height);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  /* As much room at the left as the button takes at the right, so the line stands in the middle of the page. */
+  padding-left: 40px;
+  border-bottom: 1px solid var(--aov-line);
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  /* It stays while one page of Stream gives way to another, as the header does. */
+  view-transition-name: beta-bar;
+}
+.beta-bar-line {
+  --aov-mark-size: 14px;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.beta-bar-day {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.beta-bar-close {
+  display: grid;
+  width: 40px;
+  height: 100%;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--aov-muted);
+  cursor: pointer;
+}
+.beta-bar-close:hover {
+  color: var(--aov-text);
+}
+.beta-bar-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+@media (max-width: 899.98px) {
+  :root:has(.beta-bar) {
+    --beta-bar-height: 40px;
+  }
+}
+/* A narrow phone gives the line the room at the left and smaller letters, so the whole day is read in any language. */
+@media (max-width: 379.98px) {
+  .beta-bar {
+    padding-left: 8px;
+  }
+  .beta-bar-line {
+    --aov-mark-size: 12px;
+    font-size: clamp(12px, 3.7vw, 14px);
+  }
+  .beta-bar-close {
+    width: 36px;
+  }
+}
+@media print {
+  .beta-bar {
+    display: none;
+  }
+}

@@ -1,6 +1,7 @@
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Dialog, DialogContent, DialogTitle } from "@aov/ui/components/public-overlay"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { boardMatches } from "@aov/ui/lib/hero-ranking"
 import { marketName } from "@aov/ui/lib/locale-text"
 import { useId, useRef, useState } from "react"
 import { WikiIcon } from "../../components/wiki-icon"
@@ -189,6 +190,11 @@ export function RankedPage() {
                 `No figures of this version yet: ${blend.behind.map((code) => marketName(code, locale)).join(", ")}`,
               ),
             },
+            !blend &&
+              boardMatches(region) < Infinity && {
+                key: "few",
+                value: text("Ít trận nên tỷ lệ thắng dễ dao động", "Few matches, so win rates swing"),
+              },
             days != null &&
               mixesVersions(days) && {
                 key: "mixed",

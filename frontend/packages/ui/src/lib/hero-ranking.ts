@@ -24,6 +24,15 @@ export interface HeroRankingReading {
 export type HeroRankingEntry = NonNullable<HeroRankingReading["entry"]>
 export type HeroRankingSnapshot = NonNullable<HeroRankingReading["snapshot"]>
 
+/**
+ * How many matches a week's board sums up where they are few enough for luck to show in a win rate. The game does not
+ * tell; this was worked out from how far win rates moved between two weeks without a patch (ADR-069).
+ */
+const FEW_MATCHES: Partial<Record<string, number>> = { ID: 22_000 }
+
+/** The matches behind a market's board; more than luck can show in, unless the market is known to have few. */
+export const boardMatches = (regionCode: string | undefined) => FEW_MATCHES[regionCode ?? ""] ?? Infinity
+
 /** The figures the hero page names, in Vietnamese and English; others the board may carry are left out. */
 export const RANKING_FIGURES: Record<string, [string, string]> = {
   DAMAGE_DEALT: ["Sát thương mỗi trận", "Damage per match"],

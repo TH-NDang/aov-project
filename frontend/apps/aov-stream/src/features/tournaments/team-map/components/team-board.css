@@ -9,7 +9,7 @@
   position: sticky;
   top: calc(var(--hub-topbar) + 16px);
   overflow: hidden;
-  height: calc(100dvh - var(--hub-topbar) - 150px);
+  height: calc(100dvh - var(--beta-bar-height, 0px) - var(--hub-topbar) - 150px);
   min-height: 460px;
   border-radius: var(--hub-radius);
   isolation: isolate;
@@ -72,7 +72,7 @@
   .tm-map {
     position: relative;
     top: auto;
-    height: calc(100svh - 330px);
+    height: calc(100svh - var(--beta-bar-height, 0px) - 330px);
     min-height: 380px;
     margin-inline: calc(-1 * var(--hub-gutter));
     border-radius: 0;

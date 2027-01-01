@@ -1,0 +1,230 @@
+/*
+ * The board of heroes (hero-board.tsx): beside the hero being read on a wide screen, one row over it on a phone, and the
+ * whole of it in a sheet there.
+ */
+.wiki-matchups-board {
+  position: sticky;
+  top: calc(var(--wiki-header-height) + 12px);
+  display: flex;
+  height: calc(100svh - var(--wiki-header-height) - 24px);
+  min-width: 0;
+  flex-direction: column;
+  border-right: 1px solid var(--aov-line-strong);
+}
+.wiki-matchups-board-controls {
+  --wiki-chips-spread: space-between;
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.wiki-matchups-board > .wiki-matchups-board-controls {
+  padding: 0 16px 10px 0;
+}
+.wiki-matchups-search {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-control);
+  padding: 0 12px;
+  background: var(--aov-surface);
+  color: var(--aov-muted);
+}
+.wiki-matchups-search:focus-within {
+  border-color: var(--wiki-edge);
+}
+.wiki-matchups-search > input {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: none;
+  color: var(--aov-text);
+  /* Under 16px a phone zooms into the field. */
+  font: 400 1rem/1.5rem var(--wiki-font-reading);
+  outline: none;
+}
+.wiki-matchups-search > input::-webkit-search-cancel-button {
+  display: none;
+}
+.wiki-matchups-board-list {
+  min-height: 0;
+  flex: 1;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 2px 12px 16px 0;
+}
+.wiki-matchups-rack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 4px;
+  padding-bottom: 18px;
+}
+.wiki-matchups-rack > h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 4px 6px 0;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-category);
+}
+.wiki-matchups-key,
+.wiki-matchups-letter {
+  --wiki-matchup-face: 48px;
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  justify-items: center;
+  gap: 5px;
+  border-radius: 10px;
+  padding-top: 4px;
+  color: var(--aov-text-soft);
+  text-align: center;
+  touch-action: manipulation;
+}
+.wiki-matchups-key > b {
+  width: 100%;
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.wiki-matchups-key[aria-current] > b {
+  color: var(--aov-text);
+}
+.wiki-matchups-key[aria-current] {
+  --wiki-matchup-ring: 0 0 0 2px var(--wiki-matchups-ground, var(--aov-bg)), 0 0 0 4px var(--aov-accent);
+}
+.wiki-matchups-key:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -1px;
+}
+@media (hover: hover) {
+  .wiki-matchups-key:hover {
+    color: var(--aov-text);
+  }
+  .wiki-matchups-key:not([aria-current]):hover {
+    --wiki-matchup-ring: 0 0 0 2px var(--wiki-edge);
+  }
+}
+/* A letter opens its run of names, as in the Wiki's own list of heroes. */
+.wiki-matchups-letter > b {
+  display: grid;
+  width: var(--wiki-matchup-face);
+  height: var(--wiki-matchup-face);
+  place-items: center;
+  border: 1px dashed color-mix(in srgb, var(--wiki-edge) 34%, transparent);
+  border-radius: 18%;
+  color: transparent;
+  font: 700 1.625rem/1 var(--wiki-font-display);
+  -webkit-text-stroke: 1.2px var(--wiki-edge);
+}
+.wiki-matchups-letter > small {
+  color: var(--aov-muted);
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+}
+.wiki-matchups-board-none {
+  margin: 0;
+  padding: 12px 6px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+
+/* Without room for the board: the row stays under the header while the hero is read. */
+.wiki-matchups-strip {
+  position: sticky;
+  z-index: 3;
+  top: var(--wiki-header-height);
+  display: flex;
+  height: 68px;
+  align-items: center;
+  border-bottom: 1px solid var(--aov-line-strong);
+  background: var(--aov-bg);
+}
+.wiki-matchups-strip-all {
+  --wiki-hero-glyph-size: 20px;
+  display: grid;
+  width: calc(56px + var(--wiki-matchups-strip-edge, 8px));
+  height: 52px;
+  flex: none;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  border-right: 1px solid var(--aov-line-strong);
+  padding-left: calc(var(--wiki-matchups-strip-edge, 8px) - 8px);
+  color: var(--aov-text-soft);
+}
+.wiki-matchups-strip-all > b {
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+}
+.wiki-matchups-strip-all[data-on] {
+  color: var(--aov-accent-strong);
+}
+.wiki-matchups-strip-row {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  padding: 0 var(--wiki-matchups-strip-edge, 0px) 0 8px;
+  scrollbar-width: none;
+}
+.wiki-matchups-strip-row::-webkit-scrollbar {
+  display: none;
+}
+.wiki-matchups-strip-row .wiki-matchups-rack {
+  display: contents;
+}
+.wiki-matchups-strip-row h3 {
+  flex: none;
+  padding: 0 6px;
+}
+.wiki-matchups-strip-row .wiki-matchups-key {
+  --wiki-matchup-face: 44px;
+  flex: none;
+  padding: 6px 5px;
+}
+.wiki-matchups-strip-row .wiki-matchups-letter {
+  --wiki-matchup-face: 26px;
+  flex: none;
+  padding: 0 4px;
+}
+.wiki-matchups-strip-row .wiki-matchups-letter > b {
+  border: 0;
+  font-size: 1.375rem;
+}
+.wiki-matchups-strip-row .wiki-matchups-letter > small {
+  display: none;
+}
+.wiki-matchups-strip-row .wiki-matchups-board-none {
+  white-space: nowrap;
+}
+.wiki-matchups-board-sheet {
+  --wiki-matchups-ground: var(--drawer-surface);
+}
+.wiki-matchups-board-sheet .wiki-matchups-board-controls {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding-bottom: 10px;
+  background: var(--drawer-surface);
+}
+.wiki-matchups-board-sheet .wiki-matchups-rack {
+  gap: 14px 4px;
+}
+.wiki-matchups-board-sheet .wiki-matchups-key,
+.wiki-matchups-board-sheet .wiki-matchups-letter {
+  --wiki-matchup-face: 56px;
+}
+@media (max-width: 899.98px) {
+  /* Out to the edges of the screen. */
+  .wiki-matchups-strip {
+    --wiki-matchups-strip-edge: var(--wiki-gutter);
+    margin-inline: calc(-1 * var(--wiki-gutter));
+  }
+  .wiki-matchups-search {
+    height: 44px;
+  }
+}

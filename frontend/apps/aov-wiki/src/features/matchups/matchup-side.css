@@ -1,0 +1,174 @@
+/* One side of the hero being read (matchup-side.tsx): the clear ones large, the others small beside them. */
+.wiki-matchups-side > h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-entry);
+}
+.wiki-matchups-side ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-matchups-side-faces {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px 24px;
+  margin-top: 12px;
+}
+.wiki-matchups-side-faces > ul:first-child {
+  display: flex;
+  flex: none;
+  margin-left: -13px;
+}
+.wiki-matchups-side-faces > ul:first-child > li {
+  --wiki-matchup-face: 72px;
+  width: 98px;
+}
+.wiki-matchups-side-faces > ul[data-small] {
+  --wiki-matchup-face: 38px;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wiki-matchup-tile {
+  display: grid;
+  width: 100%;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  border-radius: 10px;
+  color: var(--aov-text-soft);
+  text-align: center;
+  touch-action: manipulation;
+}
+.wiki-matchup-tile > b {
+  width: 100%;
+  color: var(--aov-text);
+  font: 500 var(--wiki-matchup-name, 0.8125rem) / 1rem var(--wiki-font-reading);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.wiki-matchup-tile > small {
+  margin-top: -3px;
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-matchup-tile:focus-visible,
+.wiki-matchup-chip:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .wiki-matchup-tile:hover,
+  .wiki-matchup-chip:hover {
+    --wiki-matchup-ring: 0 0 0 2px var(--wiki-edge);
+  }
+}
+/* Those only the abilities speak for stand on a line of their own, each with its reason. */
+.wiki-matchups-side-kits {
+  display: flex;
+  gap: 4px 16px;
+  margin-top: 12px;
+}
+.wiki-matchups-side-kits > p {
+  flex: none;
+  margin: 0;
+  padding-top: 11px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-matchups-side-kits > ul {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px;
+}
+.wiki-matchup-chip {
+  --wiki-matchup-face: 38px;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  border-radius: 10px;
+  text-align: left;
+  touch-action: manipulation;
+}
+.wiki-matchup-chip b,
+.wiki-matchup-chip small {
+  display: block;
+}
+.wiki-matchup-chip b {
+  color: var(--aov-text);
+  font: 500 0.8125rem/1.125rem var(--wiki-font-reading);
+}
+.wiki-matchup-chip small {
+  color: var(--aov-muted);
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
+}
+.wiki-matchups-none {
+  margin: 8px 0 0;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+/* Not wide enough for both on a line. */
+@container (max-width: 860px) {
+  .wiki-matchups-side-faces {
+    flex-direction: column;
+  }
+}
+/* A phone: one row pulled sideways to the edges of the screen, the small ones in two lines at its end. */
+@media (max-width: 899.98px) {
+  .wiki-matchups-side-faces {
+    flex-direction: row;
+    gap: 6px;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    margin: 8px calc(-1 * var(--wiki-gutter)) 0;
+    padding: 4px var(--wiki-gutter) 2px calc(var(--wiki-gutter) - 9px);
+    scrollbar-width: none;
+  }
+  .wiki-matchups-side-faces::-webkit-scrollbar,
+  .wiki-matchups-side-kits > ul::-webkit-scrollbar {
+    display: none;
+  }
+  .wiki-matchups-side-faces > ul:first-child {
+    margin: 0;
+  }
+  .wiki-matchups-side-faces > ul:first-child > li {
+    --wiki-matchup-face: 62px;
+    width: 80px;
+  }
+  .wiki-matchups-side-faces > ul[data-small] {
+    --wiki-matchup-face: 44px;
+    display: grid;
+    flex: none;
+    grid-auto-columns: 44px;
+    grid-auto-flow: column;
+    grid-template-rows: auto auto;
+  }
+  .wiki-matchups-side-kits {
+    display: block;
+    margin-top: 10px;
+  }
+  .wiki-matchups-side-kits > p {
+    padding: 0 0 2px;
+  }
+  .wiki-matchups-side-kits > ul {
+    display: flex;
+    gap: 14px;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    padding: 2px var(--wiki-gutter);
+    scrollbar-width: none;
+  }
+  .wiki-matchups-side-kits > ul > li {
+    flex: none;
+  }
+}

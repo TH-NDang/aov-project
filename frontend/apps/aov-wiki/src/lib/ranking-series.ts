@@ -1,6 +1,6 @@
-import { rankedTier, rankedTierMove, type TierMove, type TierReading } from "@aov/ui/lib/hero-tier"
+import { rankedTier, rankedTierMove, winRateMoved, type TierMove, type TierReading } from "@aov/ui/lib/hero-tier"
 import { calendarDaysBetween, dayKeyInZone, isCalendarDate } from "@aov/ui/lib/time-zone"
-import type { HeroRankingSnapshot } from "@aov/ui/lib/hero-ranking"
+import { boardMatches, type HeroRankingSnapshot } from "@aov/ui/lib/hero-ranking"
 
 /**
  * The game's ranked boards over time (ADR-068): every confirmed capture of a market with each hero's values across
@@ -169,6 +169,8 @@ export interface RankingRow {
   /** Worked out from the three rates of the later capture, the same way in every market (ADR-069). */
   tier: TierReading | null
   tierMove: TierMove | null
+  /** Whether enough matches stand behind its win rate for the change of it to say something. */
+  winMoved: boolean
   now: Record<RankingMeasure, number | null>
   before: Record<RankingMeasure, number | null>
   /** Rates in percentage points, figures in percent of what they were; null when either capture lacks the value. */
@@ -195,6 +197,7 @@ export const measuresOf = <T>(read: (measure: RankingMeasure) => T) =>
 /** Every hero on the later capture's board with what changed since the earlier one, if any. */
 export function rankingRows(series: RankingSeries, comparison?: { before?: number; after: number }): RankingRow[] {
   const after = comparison?.after ?? series.snapshots.length - 1
+  const matches = boardMatches(series.snapshots[after]?.regionCode)
   const at = (values: Values, place: number | undefined) => (place === undefined ? null : (values[place] ?? null))
   return series.heroes
     .map((hero) => {
@@ -204,8 +207,9 @@ export function rankingRows(series: RankingSeries, comparison?: { before?: numbe
         heroId: hero.heroId,
         heroCode: hero.heroCode,
         role: hero.role,
-        tier: rankedTier(now),
-        tierMove: rankedTierMove(before, now),
+        tier: rankedTier(now, matches),
+        tierMove: rankedTierMove(before, now, matches),
+        winMoved: Math.min(now.pickRate ?? 0, before.pickRate ?? 0) >= FEW_PICKS && winRateMoved(before, now, matches),
         now,
         before,
         change: measuresOf((key) => measureChange(key, before[key], now[key])),
@@ -228,8 +232,7 @@ export const FEW_PICKS = 1
 
 /** The heroes whose rate rose and fell the most, largest first. */
 export function rankingMovers(rows: readonly RankingRow[], measure: RankingRate, count: number) {
-  const sure = (row: RankingRow) =>
-    measure !== "winRate" || Math.min(row.now.pickRate ?? 0, row.before.pickRate ?? 0) >= FEW_PICKS
+  const sure = (row: RankingRow) => measure !== "winRate" || row.winMoved
   const moved = (way: "up" | "down") =>
     rows
       .filter((row) => changeWay(measure, row.change[measure]) === way && sure(row))

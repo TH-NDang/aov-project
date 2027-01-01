@@ -12,7 +12,7 @@ import { arcanaStatName } from "../warehouse-arcana"
 import { WarehouseArtwork } from "../warehouse-artwork"
 import { byColor, readArcanaPage } from "./arcana-page-model"
 import { PART_NAMES } from "./build-board"
-import { PeekCard } from "./build-peek"
+import { PeekCard } from "../../../components/piece-peek"
 import { EnchantmentCard, ItemCard } from "./build-readings"
 import { HeroTotals } from "./build-totals"
 import type { LoadoutSource, LoadoutStat } from "./loadout-stats"
@@ -72,9 +72,7 @@ function HeroCard({ hero, own }: { hero: HeroListItem; own: readonly LoadoutStat
   const face = (hero.head ?? hero.portrait)?.currentVersion?.url
   return (
     <PeekCard
-      art={
-        face && <WikiImage className="wiki-build-peek-face" src={face} frameWidth={64} alt="" width="44" height="44" />
-      }
+      art={face && <WikiImage className="wiki-peek-face" src={face} frameWidth={64} alt="" width="44" height="44" />}
       name={hero.name}
       line={text(`Cấp ${MAX_HERO_LEVEL}`, `Level ${MAX_HERO_LEVEL}`)}
     >

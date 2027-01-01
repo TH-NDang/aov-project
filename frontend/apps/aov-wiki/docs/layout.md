@@ -134,10 +134,10 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   thành chip bên phải. Cả thẻ là một liên kết (bấm vào bất cứ đâu trên thẻ, một điểm dừng Tab). Mục bản đang áp dụng có
   thay đổi có nhãn "Mới" ở góc trên phải như sidebar. Wide bốn cột: Tướng và
   Trang phục mỗi thẻ hai cột ở hàng đầu, bốn phần kho mỗi thẻ một cột ở hàng hai, Cập nhật và Meta tướng mỗi thẻ hai cột ở
-  hàng ba, Thuật ngữ và Video mỗi thẻ hai cột ở hàng bốn; các mục còn lại nối tiếp phía dưới, và khi đã có Chế độ chơi cùng
+  hàng ba, hàng bốn là Thuật ngữ hai cột rồi Tương quan tướng và Video mỗi thẻ một cột; các mục còn lại nối tiếp phía dưới, và khi đã có Chế độ chơi cùng
   Bản đồ thì Cài đặt game và Link chính thức chia đôi hàng cuối. Dưới 900px thẻ Tướng và Trang phục
   cùng một chiều cao (150–200px theo bề ngang, chủ dự án 29/11/2026): ảnh trang phục vốn cao không còn làm thẻ của nó cao
-  gấp đôi thẻ Tướng. Mục không có ảnh (Chế độ chơi) hiện dấu
+  gấp đôi thẻ Tướng. Mục không có ảnh (Chế độ chơi, Tương quan tướng) hiện dấu
   mục lớn trong dải.
   Dải ảnh (`useHomeSections`, `use-home-sections.ts`, chọn theo ngày bằng `dailySpread`): Tướng tám chân dung; Trang
   phục ba ảnh trang phục từ một trang nhỏ của `GET /skins`; Trang bị bốn món cấp 3 (đồ hoàn chỉnh) từ danh mục trang bị;
@@ -146,8 +146,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   tên là các dấu kèm số tướng thay vì số mục; Meta tướng mặt tám tướng mạnh nhất theo tier; Thuật ngữ vài thuật ngữ thành chip chữ nghiêng. Trang chủ không có hàng
   "Theo vai trò" (chủ dự án bỏ ngày 29/11/2026); lọc theo vai trò nằm ở thư viện Tướng. Số mục đọc từ tổng của một trang một dòng ở từng
   API danh mục (`sectionCountsQuery`). Thẻ Chế độ chơi chỉ hiện khi `GET /game-modes` đã có chế độ nào. Rê chuột thì viền
-  thẻ sáng hơn, thẻ đứng yên, tên giữ màu. Compact hai cột: Tướng, Trang phục, Cập nhật, Meta tướng chiếm cả hàng, các
-  mục khác hai thẻ một hàng với dải ảnh thấp hơn.
+  thẻ sáng hơn, thẻ đứng yên, tên giữ màu. Compact hai cột: Tướng, Trang phục, Cập nhật, Meta tướng, Thuật ngữ chiếm cả
+  hàng, các mục khác hai thẻ một hàng với dải ảnh thấp hơn (Tương quan tướng đứng cạnh Video).
 
 ## Thư viện Tướng
 
@@ -370,8 +370,11 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   với lần trước". Chỉ có một lần chụp thì trang không có ô chọn, không có phần tăng giảm, bảng vẫn đủ.
 - **Tướng được chỉnh**: thẻ từng tướng mà bản đó đổi, loại thay đổi và ba tỷ lệ kèm mức tăng giảm. Wide tám thẻ rồi "Xem cả
   N tướng", compact một hàng vuốt ngang.
-- **Tăng giảm mạnh nhất** (`rankingMovers`): thắng, chọn, cấm; năm tướng tăng và năm tướng giảm mỗi cột, compact ba tướng
-  và một thanh chuyển. Tỷ lệ thắng chỉ xét tướng có tỷ lệ chọn từ 1% ở cả hai lần, vì số trận quá ít thì tỷ lệ nhảy.
+- **Tăng giảm mạnh nhất** (`rankingMovers`, `RankedMovers`): ba cột thắng, chọn, cấm; mỗi cột năm tướng tăng rồi năm tướng
+  giảm, compact mỗi bên ba tướng và một thanh chuyển. Mỗi tướng ghi tỷ lệ trước, sau và mức đổi có dấu cộng hoặc trừ. Không
+  dùng thanh hay đường màu để tả mức đổi, vì khó đọc và chỉ lặp lại con số. Tỷ lệ thắng chỉ xét tướng có tỷ lệ chọn từ 1% ở cả hai lần, vì số trận quá ít thì tỷ lệ nhảy.
+  Khu vực ít trận (`boardMatches`, hiện là Indonesia) chỉ kể tướng lệch hơn mức may rủi, và đầu trang ghi "Ít trận nên tỷ
+  lệ thắng dễ dao động".
 - **Tất cả tướng**: bộ lọc vai trò và "Đổi ở bản này", rồi các cách xem (`view`): Tỷ lệ (tier, ba tỷ lệ, đường xu hướng),
   Mỗi trận (năm chỉ số), Biểu đồ (`MetaMap`: tỷ lệ thắng theo chọn + cấm, trục ngang theo thang log). Cột sắp xếp nằm trong `sort`, `by=change` là xếp theo mức tăng giảm.
 - Bấm một tướng ở bất cứ đâu mở `RankedHeroPanel` (hộp thoại trên wide, tấm trượt trên compact): đường của một tỷ lệ qua mọi
@@ -384,9 +387,44 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   bản cập nhật một ngày khác nhau. Thay vào đó: "Mạnh ở mọi khu vực" (T0 hoặc T1 ở mọi nơi), "Mỗi nơi một khác" (T0 hoặc T1
   ở một nơi, thấp hơn từ hai bậc ở nơi khác), tier của từng khu vực và khoảng thấp nhất đến cao nhất cạnh mỗi tỷ lệ, thêm
   cách xem Khu vực (một tỷ lệ ở mọi khu vực, xếp theo mức chênh). Bấm một tướng thấy mọi chỉ số, mỗi khu vực một cột.
-- **Màu**: tăng là đỏ, giảm là xanh lá, như dấu Tăng và Giảm của ghi chú cập nhật; màu nằm ở mũi tên, con số giữ màu chữ. Tỷ
-  lệ so bằng điểm phần trăm, chỉ số mỗi trận so bằng phần trăm; dưới 0,1 điểm hoặc 0,5% là "=".
-- **Tier** là của `@aov/ui/lib/hero-tier` (ADR-069), ở mọi nơi của Wiki và Admin. Bậc mà game tự ghi không hiện ở đâu. Tier đổi so với mốc thì có mũi tên và tier cũ.
+- **Dấu tăng giảm** (`WayMark`): đúng dấu Tăng (đường đi lên, đỏ) và Giảm (đường đi xuống, xanh lá) của trang tướng và ghi
+  chú cập nhật; màu chỉ nằm ở dấu, con số giữ màu chữ. Tỷ lệ so bằng điểm phần trăm, chỉ số mỗi trận so bằng phần trăm; dưới 0,1 điểm hoặc 0,5% là "=".
+- **Tier** là của `@aov/ui/lib/hero-tier` (ADR-069), ở mọi nơi của Wiki và Admin. Bậc mà game tự ghi không hiện ở đâu. Tier đổi so với mốc thì có dấu tăng giảm và tier cũ.
+
+## Tương quan tướng
+
+`/matchups` và `/matchups/:heroCode` (`/vi/tuong-quan-tuong`), thư mục `src/features/matchups/`. Trang nói tướng nào khắc chế
+tướng nào và vì sao, cùng một thứ hạng chung của giải đấu, đấu hạng và tuyển thủ. Nó đứng riêng với Meta tướng, không dùng
+chung màn hình nào. Số liệu là tệp `matchups.json` đi kèm trang và chỉ tải khi mở trang (ADR-099); tên, ảnh, vai trò và chỉ
+số trang bị đọc từ danh mục như mọi trang khác.
+
+- **Hai tab, mỗi tab một địa chỉ**: "Thứ hạng" (`/matchups`) rồi "Khắc chế" (`/matchups/:heroCode`). Quay lại tab Khắc chế là
+  về tướng đọc gần nhất. "Cách tính" ở cuối dòng tab nói mỗi con số từ đâu ra. Dưới tab là thanh nguồn (`SourceBar`, tham số
+  `source`): Tổng hợp, Đấu hạng, Giải đấu, Tuyển thủ, và hai dòng: số liệu của nguồn ấy đến ngày nào, đã tính bản cập nhật nào;
+  rồi nguồn ấy đọc gì. Khi thị trường đã có bản mới hơn số liệu, dòng đầu nói thẳng "chưa có bản …" (`figureDays`; chủ dự án
+  muốn người đọc thấy ngày để yên tâm, 28/12/2026).
+- **Thứ hạng** (`TierRanking`): mỗi bậc một dòng, từ T0+ tới T4−, bỏ bậc không có tướng. Wide: năm đường là năm cột. Compact:
+  một đường mỗi lần (tham số `lane`). Mũi tên ở góc mặt tướng là tướng đã được dời khỏi danh sách tuyển thủ do các
+  bản sau đó. Rê chuột lên một tướng mở thẻ tổng quan; bấm thì sang tab Khắc chế của tướng ấy. Màn cảm ứng: chạm mở thẻ dạng
+  tấm trượt, nút "Xem khắc chế" ở trong.
+- **Khắc chế** từ 1180px là hai phần: bên trái bảng mọi tướng (`HeroBoard`: tìm theo tên, xếp theo thứ hạng hoặc tên A–Z, lọc
+  đường; tham số `order`, `lane`), bên phải một tướng (`HeroStage`). Dưới 1180px bảng là một hàng kéo ngang, nút đầu hàng mở bảng đủ thành tấm trượt.
+  Chọn trên bảng thì thay địa chỉ, "Xem khắc chế" trong thẻ là một bước để Quay lại.
+- **Một tướng**: tướng khắc chế ở trên, tướng đang xem ở giữa cùng bậc của nó **theo từng đường**, tướng bị khắc chế ở dưới.
+  Khiên vỡ là bị khắc chế, kiếm là khắc chế, cả hai màu xám. Số vạch (1 đến 3) là mức chắc; mặt có viền đứt là dự đoán; hàng
+  "Theo bộ chiêu" là các cặp chỉ suy từ bộ chiêu nên không có vạch. Bấm mặt tướng ở đây chỉ mở thẻ, không đổi tướng đang xem.
+- **Bốn phần bên dưới** (tham số `part`): Đồ khắc chế, Bộ chiêu, Thứ hạng, Lối chơi. Phần đang mở giữ nguyên
+  khi đổi tướng.
+- **Đồ khắc chế** (`ItemAnswers`): trước là món các đội lên nhiều hơn hẳn khi gặp tướng này, có phần trăm; sau là gợi ý theo
+  từng việc tướng làm, xếp theo mức tuyển thủ hay lên. "Gợi ý khi bạn chơi" (tham số `me`) chỉ giữ món mà tướng được chọn thật
+  sự hay lên. Dưới mỗi món là vai trò hợp với nó, hoặc dấu bảo hộ nếu món ấy được mua để đỡ đòn lúc giao tranh; tướng hay lên
+  nằm trong thẻ của món. Máy tính xuống dòng, không kéo ngang; điện thoại mỗi nhóm một hàng kéo ngang.
+- **Bộ chiêu** (`AbilityAnswers`): các cặp suy từ chiêu, gom theo lý do. **Thứ hạng** (`HeroSteps`): bậc theo đường và theo nguồn,
+  các bản đã chỉnh tướng. **Lối chơi** (`HeroPlay`): đường hợp, mạnh lúc nào bằng chữ, tướng hay đi cùng.
+- **Thẻ** (`MatchupCard`, `ItemCard`) mở bằng `PiecePeek` như trang Build: máy tính có mũi tên chỉ vào mục, điện thoại là tấm
+  trượt. Thẻ mở do rê chuột đi theo con trỏ, thẻ mở do bấm thì ở lại. Mặt tướng trong thẻ lật thẻ sang tướng đó, có nút trở lại.
+  Thẻ tướng dẫn tới "Xem khắc chế" và "Trang tướng", thẻ trang bị dẫn tới trang của nó trong kho.
+- Trang chung được index; trang của từng tướng thì chưa (`noindex`), như trang Build.
 
 ## Kho trang bị
 

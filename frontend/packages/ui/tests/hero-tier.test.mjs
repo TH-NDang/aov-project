@@ -1,6 +1,13 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { draftTier, draftTierMove, rankedTier, rankedTierMove, TIER_PRESENCE } from "../src/lib/hero-tier.ts"
+import {
+  draftTier,
+  draftTierMove,
+  rankedTier,
+  rankedTierMove,
+  TIER_PRESENCE,
+  winRateMoved,
+} from "../src/lib/hero-tier.ts"
 
 const draft = (present, wins = 0, losses = 0, games = 100) => ({ games, present, wins, losses })
 
@@ -38,6 +45,16 @@ test("the ranked tier weighs how often a hero wins, less so when hardly anybody 
   assert.equal(board(null, 10, 20), null)
 })
 
+test("a win rate counts for less the fewer matches stand behind it", () => {
+  const hero = { winRate: 56, pickRate: 5, banRate: 0 }
+  const level = rankedTier({ ...hero, winRate: 50 }).score
+  const [few, many, countless] = [22_000, 5_000_000, undefined].map((matches) => rankedTier(hero, matches).score)
+  assert.ok(few > level && few < many)
+  assert.ok(countless - many < 0.02)
+  // A hero nobody picked has no win rate to weigh.
+  assert.equal(rankedTier({ winRate: 0, pickRate: 0, banRate: 70 }, 22_000).tier, 0)
+})
+
 test("a change of tier is told only when presence moved by more than chance", () => {
   // From T2 to T1 on twenty games: a few drafts more, nothing to tell.
   assert.equal(draftTierMove(draft(6, 3, 3, 20), draft(8, 4, 4, 20)), null)
@@ -55,4 +72,24 @@ test("a ranked hero that barely crosses a cut has not moved", () => {
   // Winning more is enough on its own.
   assert.deepEqual(rankedTierMove(board(20, 50), board(20, 52)), { from: 2, to: 1 })
   assert.equal(rankedTierMove(board(null), board(18)), null)
+})
+
+test("where few matches are played a ranked hero moves only by more than their luck", () => {
+  const omega = [
+    { winRate: 51.17, pickRate: 3.88, banRate: 0.2 },
+    { winRate: 54.6, pickRate: 4.93, banRate: 0.31 },
+  ]
+  assert.notEqual(rankedTierMove(...omega), null)
+  assert.equal(rankedTierMove(...omega, 22_000), null)
+  // What people pick and ban is no matter of luck there either.
+  const wanted = (banRate) => ({ winRate: 50, pickRate: 5, banRate })
+  assert.deepEqual(rankedTierMove(wanted(4), wanted(70), 22_000), { from: 3, to: 0 })
+})
+
+test("a win rate has moved once the matches behind it rule out luck", () => {
+  const hero = (winRate, pickRate = 5) => ({ winRate, pickRate, banRate: 0 })
+  assert.equal(winRateMoved(hero(50), hero(53), 22_000), false)
+  assert.equal(winRateMoved(hero(50), hero(53), 2_000_000), true)
+  assert.equal(winRateMoved(hero(50, 40), hero(53, 40), 22_000), true)
+  assert.equal(winRateMoved(hero(null), hero(53)), false)
 })

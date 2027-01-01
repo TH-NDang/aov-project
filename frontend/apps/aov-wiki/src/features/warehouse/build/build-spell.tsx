@@ -1,7 +1,7 @@
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { warehouseName } from "../../../lib/warehouse-types"
 import { WarehouseArtwork } from "../warehouse-artwork"
-import { BuildPeek } from "./build-peek"
+import { PiecePeek } from "../../../components/piece-peek"
 import { SpellCard } from "./build-readings"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-spell.css"
@@ -23,7 +23,7 @@ export function BuildSpell({
   const text = useWikiText()
 
   return (
-    <BuildPeek
+    <PiecePeek
       card={(code) => {
         const entry = catalog.spell.get(code)
         return entry && <SpellCard entry={entry} />
@@ -46,6 +46,6 @@ export function BuildSpell({
           ))}
         </ul>
       )}
-    </BuildPeek>
+    </PiecePeek>
   )
 }

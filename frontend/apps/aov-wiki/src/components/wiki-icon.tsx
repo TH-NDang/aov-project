@@ -3,13 +3,14 @@ import { GameIcon, type GameIconName } from "@aov/ui/components/game-icons"
 
 /**
  * The marks of the wiki's sections and of a skin tier, from Game Icons as Admin draws them (the tier wears the mark of
- * Admin's skin badges); every other name is a line drawing below.
+ * Admin's skin badges, `matchups` a shape of our own); every other name is a line drawing below.
  */
 const SECTION_ICONS = {
   home: "family-house",
   hero: "samurai-helmet",
   skin: "robe",
   ranked: "podium-winner",
+  matchups: "shield-breaker",
   battlePass: "book-cover",
   items: "battle-gear",
   enchantments: "winged-emblem",

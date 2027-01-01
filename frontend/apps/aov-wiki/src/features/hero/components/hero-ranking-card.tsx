@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import {
+  boardMatches,
   RANKING_FIGURES,
   rankingAmount,
   rankingFigures,
@@ -52,7 +53,7 @@ export function HeroRankingCard({ heroId, reading }: { heroId: string; reading: 
   const patches = marketPatches(releases.data ?? [], region)
   const comparison = own && rankingComparisons(own.snapshots, patches)[0]
   const trendPatches = useHeroTrendPatches(heroId, patches)
-  const tier = rankedTier(entry)
+  const tier = rankedTier(entry, boardMatches(region))
   const figures = rankingFigures(entry)
   const patch = comparison?.patches.at(-1)
 

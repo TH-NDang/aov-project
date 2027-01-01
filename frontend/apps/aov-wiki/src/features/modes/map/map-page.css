@@ -5,7 +5,7 @@
  * The first screen shows all of the map: the header, the page's name and the match under the board take 284px.
  */
 .wiki-map-page {
-  --board-height: max(484px, min(64vw, 820px, calc(100dvh - 284px)));
+  --board-height: max(484px, min(64vw, 820px, calc(100dvh - var(--beta-bar-height, 0px) - 284px)));
   --layers-width: 240px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);

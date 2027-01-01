@@ -33,9 +33,3 @@
   color: var(--aov-muted);
   font: var(--wiki-type-meta);
 }
-.wiki-ranked-tier small svg {
-  fill: var(--aov-danger);
-}
-.wiki-ranked-tier small[data-way="down"] svg {
-  fill: var(--aov-success);
-}

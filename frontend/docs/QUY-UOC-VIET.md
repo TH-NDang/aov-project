@@ -70,7 +70,8 @@ tóm tắt.
 | Nội tại | Cả kỹ năng nội tại của tướng lẫn hiệu ứng nội tại của trang bị |
 | Trang phục | Không dùng "skin" |
 | Meta tướng | Tên mục số liệu tướng ở đấu hạng. "Đấu hạng" chỉ dùng cho chế độ chơi. Bậc của tướng viết "Tier", "T0" đến "T4" |
-| Trang bị | Không dùng "item", "đồ" |
+| Tương quan tướng | Tên trang xếp hạng và khắc chế. Tướng "khắc chế" hoặc "bị khắc chế", không dùng "counter", "kèo". Bậc có dấu viết liền: "T1+", "T1", "T1−" |
+| Trang bị | Không dùng "item", "đồ". Ngoại lệ: "Đồ khắc chế" (tên một phần của trang Tương quan tướng, theo cách gọi của chủ dự án) và "đồ bảo hộ" |
 | Phù hiệu | |
 | Bảng ngọc (tên mục), ngọc (một viên) | |
 | Phụ trợ | Tên mục và tên gọi chung. Trong câu có thể viết "kỹ năng phụ trợ" như game. Không dùng "phép bổ trợ", "phép phụ trợ" |

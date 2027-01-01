@@ -1,0 +1,76 @@
+/* The page on how heroes stand to each other (matchups-page.tsx). */
+.wiki-matchups {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wiki-matchups-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--aov-line-strong);
+  margin-top: 6px;
+}
+.wiki-matchups-tabs > nav {
+  display: flex;
+  gap: 24px;
+}
+.wiki-matchups-tabs > nav > a {
+  display: flex;
+  height: 46px;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-entry);
+  text-decoration: none;
+}
+.wiki-matchups-tabs > nav > a:hover {
+  color: var(--aov-text);
+}
+.wiki-matchups-tabs > nav > a[aria-current] {
+  border-color: var(--aov-accent);
+  color: var(--aov-text);
+}
+.wiki-matchups-tabs > nav > a:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+/* The board beside the hero where both have room, else a row over it. */
+.wiki-matchups-duel {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wiki-matchups-duel > div:last-child {
+  min-width: 0;
+}
+@media (min-width: 1180px) {
+  .wiki-matchups-duel {
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: start;
+    gap: 32px;
+    padding-top: 12px;
+  }
+}
+.wiki-matchups-state {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding-block: 48px;
+}
+.wiki-matchups-waiting {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+.wiki-matchups-waiting-bar {
+  height: 96px;
+  border-radius: var(--aov-radius-card);
+}
+@media (max-width: 899.98px) {
+  .wiki-matchups-tabs {
+    margin: -6px calc(-1 * var(--wiki-gutter)) 0;
+    padding-inline: var(--wiki-gutter);
+  }
+}
