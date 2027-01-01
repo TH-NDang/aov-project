@@ -15,6 +15,7 @@ import com.wikiaov.hero.internal.domain.HeroContent.Role;
 import com.wikiaov.hero.internal.domain.HeroContent.Skill;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillKind;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillStateIcon;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillStateText;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillTranslation;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillVariantKind;
 import com.wikiaov.hero.internal.domain.HeroContent.Skills;
@@ -137,8 +138,20 @@ public class HeroSectionPages {
 
         var value = text.value();
         return new SkillContent(skill.skillKey(), skill.kind(), skill.formKey(), skill.displayOrder(),
-                skill.iconAssetId(), skill.effects(), skill.stateIcons(), value.name(), value.description(),
-                value.summary(), skill.variantKind(), value.condition(), text.actualLocale(), text.fallbackApplied());
+                skill.iconAssetId(), skill.effects(),
+                skill.stateIcons().stream().map(icon -> state(icon, locale)).toList(), value.name(),
+                value.description(), value.summary(), skill.variantKind(), value.condition(), text.actualLocale(),
+                text.fallbackApplied());
+    }
+
+    /** A state may have no text yet; its icon and its name are still shown. */
+    private static SkillStateContent state(SkillStateIcon icon, String locale) {
+        if (icon.translations().isEmpty()) {
+            return new SkillStateContent(icon.assetId(), icon.label(), null, null);
+        }
+
+        var text = pick(icon.translations(), SkillStateText::locale, locale).value();
+        return new SkillStateContent(icon.assetId(), icon.label(), text.condition(), text.effect());
     }
 
     /** A trait may have no detail line yet; it is still shown, without one. */
@@ -246,7 +259,7 @@ public class HeroSectionPages {
             int displayOrder,
             @Nullable UUID iconAssetId,
             List<Effect> effects,
-            List<SkillStateIcon> stateIcons,
+            List<SkillStateContent> stateIcons,
             String name,
             String description,
             @Nullable String summary,
@@ -254,6 +267,15 @@ public class HeroSectionPages {
             @Nullable String condition,
             String actualLocale,
             boolean fallbackApplied
+    ) {
+    }
+
+    /** @param assetId the icon of the state, or {@code null} when the skill keeps its own there */
+    public record SkillStateContent(
+            @Nullable UUID assetId,
+            String label,
+            @Nullable String condition,
+            @Nullable String effect
     ) {
     }
 

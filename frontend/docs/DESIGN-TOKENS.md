@@ -197,7 +197,8 @@ tướng của Wiki) do AthaHub tự vẽ trên cùng lưới 512, có ghi chú 
 `magic-swirl`, Chế độ chơi `gamepad`, Ghi chú cập nhật `tied-scroll`, Thuật ngữ `spell-book`, Link chính thức `wax-seal`; chúng hiện ở sidebar, mục
 lục của điện thoại, bảng tìm kiếm và ô mục trên trang chủ qua `WikiIcon`. Admin (`NAV_ICONS` trong
 `apps/admin-aov/src/app/aov-nav-icon.tsx`) dùng cùng hình cho các mục trùng với Wiki, các mục riêng của Admin có hình
-riêng trong cùng bộ. Hai mục chính của Stream (`stream-shell.tsx`): Bảng tin `newspaper`, Giải đấu `trophy-cup`. Loại trang
+riêng trong cùng bộ. Hai mục chính của Stream (`main-places.tsx`): Khám phá là
+la bàn tự vẽ, vì la bàn của bộ này có tia và hai kim dính vào nhau ở cỡ 18px; Giải đấu `trophy-cup`. Loại trang
 hồ sơ, ở Đội và tuyển thủ của Admin: Hệ thống giải `laurels`, Tổ chức `castle`, Đội `meeple-group`,
 Tuyển thủ `swordman`, Ban huấn luyện `teacher`. Hình lấy màu chữ (`currentColor`). Chân trang Wiki, chân trang Stream và
 menu tài khoản của Admin (trên điện thoại là tấm Hệ thống) ghi công Game Icons theo giấy phép; giữ các dòng đó khi còn

@@ -8,15 +8,24 @@ import { eventMarkOf } from "@aov/ui/lib/circuit-marks"
 import { countryReferenceFlag } from "@aov/ui/lib/country-references"
 import { CircuitMarkTile } from "@/components/circuit-mark-tile"
 import { ToolSheet } from "@/components/tool-sheet"
-import { regionName } from "@/features/esports/model/labels"
+import { eventDays, regionName } from "@/features/esports/model/labels"
 import { BOARD_PART_LABELS } from "@/features/esports/model/recording-board"
 import { tournamentPath } from "@/features/esports/pages/esports-shell"
 import { RegistryLogo } from "../components/registry-logo"
 import type { TournamentRowActions } from "../components/tournament-row-menu"
+import { shortStart } from "../model/coming-months"
 import { shareOf, type CoverageMeasure } from "../model/recording-coverage"
-import { matrixRows, matrixYears, seasonYear, type CircuitRef, type MatrixRow } from "../model/season-matrix"
+import {
+  matrixGroups,
+  matrixRows,
+  matrixYears,
+  seasonsOf,
+  type CircuitRef,
+  type MatrixRow,
+} from "../model/season-matrix"
 import { seasonLabel } from "../model/season-name"
 import { shortPartLabel } from "../model/tournament-parts"
+import { isAhead, statusConflict } from "../model/tournament-status"
 import { SeasonGlance, useGlanceOpen } from "./season-glance"
 import type { HubEvent } from "./use-tournament-hub"
 import "./season-matrix.css"
@@ -40,8 +49,8 @@ const MAIN_LABEL = (
 )
 
 /**
- * Every tournament at once: a line for each circuit, a column for each year, and in it the seasons of that year with how
- * much of their games is recorded. A main event and its parts, such as its wildcard, stand together in one block, each
+ * Every tournament at once: a line for each circuit, those of a region together, a column for each year, and in it the
+ * seasons of that year with how much of their games is recorded, or when they begin while they are still to come. A main event and its parts, such as its wildcard, stand together in one block, each
  * with its own share. A season opens its tournament, or with a part measured the games that lack it, and tells what it
  * lacks to a pointer resting on it. A phone has no pointer to rest, so there a press tells it.
  */
@@ -60,7 +69,7 @@ export function SeasonMatrix({
 }) {
   const compact = usePageLayout() === "compact"
   const [shown, setShown] = useState<string | null>(null)
-  const rows = matrixRows(entries, circuits)
+  const groups = matrixGroups(matrixRows(entries, circuits))
   const years = matrixYears(entries)
   const opened = shown
     ? entries
@@ -87,37 +96,42 @@ export function SeasonMatrix({
           <span key={year}>{year ?? "Chưa rõ"}</span>
         ))}
       </div>
-      <ul>
-        {rows.map((row) => (
-          <li key={row.key} className="smx-row">
-            <Circuit row={row} />
-            <ul className="smx-years">
-              {years.map((year, column) => {
-                const seasons = row.entries.filter((entry) => seasonYear(entry) === year)
-                if (!seasons.length) return null
-                return (
-                  <li key={year} className="smx-year" style={{ "--column": column + 1 } as CSSProperties}>
-                    <span className="smx-of type-meta" aria-hidden="true">
-                      {year ?? "Chưa rõ"}
-                    </span>
-                    <div className="smx-seasons">
-                      {seasons.map((entry) => {
-                        const event = about(entry)
-                        const label = seasonLabel(entry.content.name, year)
-                        return event.parts.length ? (
-                          <EventBlock key={entry.id} event={event} label={label || MAIN_LABEL} season={season} />
-                        ) : (
-                          season(event, label)
-                        )
-                      })}
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          </li>
-        ))}
-      </ul>
+      {groups.map(({ region, rows }) => (
+        <section key={region}>
+          <RegionHead region={region} />
+          <ul>
+            {rows.map((row) => (
+              <li key={row.key} className="smx-row">
+                <Circuit row={row} />
+                <ul className="smx-years">
+                  {years.map((year, column) => {
+                    const seasons = seasonsOf(row, year)
+                    if (!seasons.length) return null
+                    return (
+                      <li key={year} className="smx-year" style={{ "--column": column + 1 } as CSSProperties}>
+                        <span className="smx-of type-meta" aria-hidden="true">
+                          {year ?? "Chưa rõ"}
+                        </span>
+                        <div className="smx-seasons">
+                          {seasons.map((entry) => {
+                            const event = about(entry)
+                            const label = seasonLabel(entry.content.name, year)
+                            return event.parts.length ? (
+                              <EventBlock key={entry.id} event={event} label={label || MAIN_LABEL} season={season} />
+                            ) : (
+                              season(event, label)
+                            )
+                          })}
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       {opened && (
         <ToolSheet title={opened.entry.content.name} open fitContent onClose={() => setShown(null)}>
           <SeasonGlance event={opened} actions={actions} opens />
@@ -159,10 +173,19 @@ function EventBlock({
   )
 }
 
+function RegionHead({ region }: { region: string | null }) {
+  const flag = region ? countryReferenceFlag(region) : undefined
+  return (
+    <h2 className="smx-region type-label">
+      {flag && <img src={flag} alt="" />}
+      {region ? regionName(region) : "Quốc tế"}
+    </h2>
+  )
+}
+
 function Circuit({ row }: { row: MatrixRow }) {
   const newest = row.entries[0]!.content
   const mark = eventMarkOf(row.circuit?.code, newest.code)
-  const flag = row.region ? countryReferenceFlag(row.region) : undefined
   return (
     <div className="smx-circuit">
       {mark ? (
@@ -170,28 +193,34 @@ function Circuit({ row }: { row: MatrixRow }) {
       ) : (
         <RegistryLogo url={newest.logoUrl} darkUrl={newest.logoDarkUrl} name={row.name} />
       )}
-      <h2 className="type-body" title={row.name}>
+      <h3 className="type-body" title={row.name}>
         {row.name}
-      </h2>
-      {flag && <img src={flag} alt={regionName(row.region)} title={regionName(row.region)} />}
+      </h3>
     </div>
   )
 }
 
-/** What a season reads as, whichever element it is: its label where it stands, and its share. */
+/** What a season reads as, whichever element it is: its label where it stands, and its share or when it begins. */
 function cell({ entry, coverage }: HubEvent, label: ReactNode, measure: CoverageMeasure) {
-  const { name } = entry.content
+  const { name, status } = entry.content
   const share = coverage ? shareOf(coverage, measure) : null
+  const ahead = share === null && isAhead(status) && !statusConflict(entry.content)
+  const start = ahead ? shortStart(entry.content) : null
   const what = measure === "ALL" ? "đã ghi" : BOARD_PART_LABELS[measure]
   return {
     className: "smx-season type-meta",
-    "data-level": levelOf(share),
-    "aria-label":
-      share !== null ? `${name}, ${what} ${share}%` : coverage && !coverage.games ? `${name}, chưa có ván` : name,
+    "data-level": start ? "ahead" : levelOf(share),
+    "aria-label": start
+      ? `${name}, ${eventDays(entry.content)}`
+      : share !== null
+        ? `${name}, ${what} ${share}%`
+        : coverage && !coverage.games
+          ? `${name}, chưa có ván`
+          : name,
     children: (
       <>
         {label && <span className="smx-label">{label}</span>}
-        <span className="smx-share">{share === null ? coverage && "–" : `${share}%`}</span>
+        <span className="smx-share">{start ?? (share === null ? coverage && "–" : `${share}%`)}</span>
       </>
     ),
   }

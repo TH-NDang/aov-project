@@ -1,4 +1,3 @@
-import { useCallback, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { BuildPart, Catalog } from "@aov/community-contracts"
 import { FoldButton } from "../../../components/fold-button"
@@ -17,31 +16,12 @@ import { usualBuild, type UsualBuild } from "../../../lib/usual-build"
 import { ReferencePeek } from "./reference-art"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
+import { useNear } from "./use-near"
 import { UsualItems } from "./usual-items"
 import "./hero-builds.css"
 
 /** Parts listed before the reader asks for all of them. */
 const OTHERS = 5
-/** How far below the window the builds are asked for. */
-const AHEAD = "600px 0px"
-
-/** Whether the reader has come near an element; it stays near from then on. */
-function useNear<T extends HTMLElement>() {
-  const [near, setNear] = useState(typeof IntersectionObserver === "undefined")
-  const place = useCallback((element: T | null) => {
-    if (!element || typeof IntersectionObserver === "undefined") return
-    const watch = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) setNear(true)
-      },
-      { rootMargin: AHEAD },
-    )
-    watch.observe(element)
-    return () => watch.disconnect()
-  }, [])
-  return { place, near }
-}
-
 function PartArt({ part }: { part: BuildPart }) {
   return (
     <span className="tn-hbuild-art" aria-hidden="true">

@@ -80,13 +80,7 @@
     0 calc(100% - 10px),
     0 10px
   );
-  /*
-   * The kinds of a skill's variants, in words and marks only: a form is blue, an enhanced version amber, a recast green.
-   * Words one variant changes against the skill it varies take a light highlight.
-   */
-  --wiki-variant-form: var(--aov-wiki-info);
-  --wiki-variant-enhanced: #f2a65a;
-  --wiki-variant-recast: var(--aov-wiki-success);
+  /* The words in which a version of an ability differs from its first one take a light highlight. */
   --wiki-skill-mark: color-mix(in srgb, var(--aov-text) 14%, transparent);
   --wiki-gutter: var(--aov-gutter);
   /* The top bar: 56px with the sections in it, 48px on the compact layout. */

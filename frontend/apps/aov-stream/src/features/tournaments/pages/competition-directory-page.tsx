@@ -7,6 +7,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { MoreRows } from "../../../components/more-rows"
+import { onDemand, OnDemandPart } from "../../../components/on-demand"
 import { PageBar } from "../../../components/page-bar"
 import { PlaceTitle } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
@@ -15,6 +16,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionStatus } from "../../../lib/competition-model"
 import { aheadCompetitions, circuitGroups } from "../../../lib/directory-model"
 import { hasPageBefore } from "../../../lib/page-history"
+import { TEAMS_NAME, TEAMS_PATH } from "../../../lib/people-lists"
 import { competitionCardsQuery, competitionSchedulesQuery } from "../../../lib/tournament-api"
 import { CircuitBoard } from "../components/circuit-board"
 import { CircuitHistory } from "../components/circuit-history"
@@ -25,6 +27,8 @@ import { YearPlan } from "../components/year-plan"
 import { DirectorySkeleton } from "../components/directory-skeleton"
 import { DayStrip } from "../components/day-strip"
 import { ScoreRibbon } from "../../../components/score-ribbon"
+import { useNear } from "../components/use-near"
+import { VoiceBoard } from "../components/voice-board"
 import { ScheduleEmpty, ScheduleList, ScheduleNote } from "../components/schedule-list"
 import { StreamHead } from "../../../components/stream-head"
 import { competitionsMeta } from "../../../lib/seo/page-meta"
@@ -32,6 +36,8 @@ import "./competition-directory-page.css"
 
 /** Circuits listed before the reader scrolls for more, once a search leaves lists of seasons. */
 const CIRCUITS = 6
+
+const teamsLead = onDemand(() => import("../team-map/components/teams-lead").then((file) => file.TeamsLead))
 
 export function CompetitionDirectory() {
   const { text } = useStreamLocale()
@@ -169,8 +175,9 @@ export function CompetitionDirectory() {
 
 /**
  * What leads the directory: the events on now, the other matches in one line, the events that start next, the calendar of
- * the year, then the main circuits with the champions of their seasons and the way to every one. An event known by its
- * months alone has nothing to count down to, so the calendar alone tells of it.
+ * the year, the teams on their map, the voices of the broadcasts, then the main circuits with the champions of their
+ * seasons and the way to every one. An event known by its months alone has nothing to count down to, so the calendar
+ * alone tells of it.
  */
 function DirectoryLead({ items }: { items: CompetitionView[] }) {
   const { text } = useStreamLocale()
@@ -203,8 +210,42 @@ function DirectoryLead({ items }: { items: CompetitionView[] }) {
         </section>
       )}
       <YearPlan items={items} />
+      <Teams />
+      <VoiceBoard />
       <CircuitBoard items={items} all="/competitions?tab=seasons" />
     </>
+  )
+}
+
+/** The teams of the scene, whose map is drawn once the reader comes near it. */
+function Teams() {
+  const { text } = useStreamLocale()
+  const { place, near } = useNear<HTMLDivElement>()
+  return (
+    <section className="tn-directory-part" aria-labelledby="competitions-teams">
+      <div className="tn-heading" data-flush="">
+        <h2 id="competitions-teams">{text(...TEAMS_NAME)}</h2>
+        <Link to={TEAMS_PATH}>
+          {text("Xem tất cả", "See all")}
+          <StreamIcon name="chevronRight" size={14} />
+        </Link>
+      </div>
+      <div className="tn-directory-teams" ref={place}>
+        {near && (
+          <OnDemandPart
+            part={teamsLead}
+            waiting={<span className="hub-skeleton tn-directory-ghost" />}
+            failed={(again) => (
+              <button type="button" className="cp-button" onClick={again}>
+                {text("Thử lại", "Retry")}
+              </button>
+            )}
+          >
+            {(Lead) => <Lead />}
+          </OnDemandPart>
+        )}
+      </div>
+    </section>
   )
 }
 
@@ -244,8 +285,8 @@ function Found({
             {text("Xóa bộ lọc", "Clear filters")}
           </button>
         ) : (
-          <Link className="cp-button" to="/teams">
-            {text("Xem đội và tuyển thủ", "See teams and players")}
+          <Link className="cp-button" to={TEAMS_PATH}>
+            {text("Xem các đội tuyển", "See the teams")}
           </Link>
         )}
       </div>

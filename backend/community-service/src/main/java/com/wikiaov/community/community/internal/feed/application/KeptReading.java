@@ -1,5 +1,6 @@
 package com.wikiaov.community.community.internal.feed.application;
 
+import com.wikiaov.community.community.internal.channels.application.port.KeptAnswers;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.Unavailable;
 import com.wikiaov.community.platform.ApiException;
 import java.time.Clock;
@@ -14,38 +15,46 @@ import org.springframework.dao.DataAccessException;
 
 /**
  * An answer read from YouTube behind the readers' backs and kept in memory (ADR-073): a reader gets what is kept at
- * once, the empty answer right after a start, and asking for one older than its lifetime has it read again. A reading
- * that fails keeps the answer before it, and waits as long as one that worked.
+ * once, and asking for one older than its lifetime has it read again. A reading that fails keeps the answer before it,
+ * and waits as long as one that worked. Every reading is stored too, so a start goes on with the last one (ADR-098);
+ * only where none is stored does a reader get the empty answer.
  */
 final class KeptReading<T> {
+    /** An older stored answer says too little about now. */
+    static final Duration OLDEST = Duration.ofDays(1);
     private static final Logger LOG = LoggerFactory.getLogger(KeptReading.class);
 
-    private final String what;
-    private final Duration lifetime;
+    private final Subject<T> subject;
     private final UnaryOperator<T> read;
+    private final KeptAnswers stored;
     private final Executor behind;
     private final Clock clock;
     private final AtomicBoolean reading = new AtomicBoolean();
+    private volatile boolean restored;
     private volatile T value;
     private volatile Instant readAt = Instant.EPOCH;
 
-    /** {@code read} is given the answer kept so far; {@code what} names it in the log. */
-    KeptReading(String what, T empty, Duration lifetime, UnaryOperator<T> read, Executor behind, Clock clock) {
-        this.what = what;
-        this.value = empty;
-        this.lifetime = lifetime;
+    /** {@code read} is given the answer kept so far. */
+    KeptReading(Subject<T> subject, UnaryOperator<T> read, KeptAnswers stored, Executor behind, Clock clock) {
+        this.subject = subject;
+        this.value = subject.empty();
         this.read = read;
+        this.stored = stored;
         this.behind = behind;
         this.clock = clock;
     }
 
     T get() {
-        if (clock.instant().isAfter(readAt.plus(lifetime)) && reading.compareAndSet(false, true)) {
+        if (!restored) {
+            restore();
+        }
+        if (clock.instant().isAfter(readAt.plus(subject.lifetime())) && reading.compareAndSet(false, true)) {
             behind.execute(() -> {
                 try {
                     value = read.apply(value);
+                    stored.keep(subject.name(), value, clock.instant());
                 } catch (ApiException | DataAccessException | Unavailable failure) {
-                    LOG.warn("{} could not be read for the feed: {}", what, failure.getMessage());
+                    LOG.warn("{} could not be read for the feed: {}", subject.name(), failure.getMessage());
                 } finally {
                     readAt = clock.instant();
                     reading.set(false);
@@ -53,5 +62,31 @@ final class KeptReading<T> {
             });
         }
         return value;
+    }
+
+    /** Goes on with the stored answer, once, before the first answer is given. */
+    private synchronized void restore() {
+        if (restored) {
+            return;
+        }
+        stored.last(subject.name(), subject.type())
+                .filter(last -> last.readAt().isAfter(clock.instant().minus(OLDEST)))
+                .ifPresent(last -> {
+                    value = last.answer();
+                    readAt = last.readAt();
+                });
+        restored = true;
+    }
+
+    /**
+     * What is read: the name it is stored under, which changes when the shape of its answer does, the answer before
+     * anything was read, and how long a reading counts as new.
+     */
+    record Subject<T>(
+            String name,
+            Class<T> type,
+            T empty,
+            Duration lifetime
+    ) {
     }
 }

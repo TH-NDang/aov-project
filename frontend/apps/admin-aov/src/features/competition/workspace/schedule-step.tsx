@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { Wrench } from "lucide-react"
 import { confirmDiscard } from "@/components/confirm-dialog"
 import { seriesLabel } from "@/features/esports/model/series-label"
+import { isAhead } from "@/features/tournaments/model/tournament-status"
 import { filterCounts, matchFilterOf, matchPasses, type MatchFacts, type MatchFilter } from "../model/schedule-model"
 import { playedOnRecords } from "../model/swiss-sheet"
 import { MatchSheet } from "../schedule/match-sheet"
@@ -63,7 +64,7 @@ export function ScheduleStep({ ws, final }: { ws: Workspace; final: CheckState }
 
   if (!stage)
     return (
-      <Notice tone="warn">
+      <Notice tone={isAhead(ws.entry.content.tournament.status) ? "info" : "warn"}>
         Chưa có giai đoạn nào nên chưa tạo được lịch.{" "}
         <button type="button" className="underline" onClick={() => ws.go("format")}>
           Thiết lập thể thức

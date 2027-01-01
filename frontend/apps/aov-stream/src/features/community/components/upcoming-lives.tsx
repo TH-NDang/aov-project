@@ -7,11 +7,15 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { regionOf } from "../../../lib/live-model"
 import { dayDistance, matchClock } from "../../../lib/match-time"
 import { useNow } from "../../../lib/use-now"
-import { livePath, LivePicture, liveTitle } from "./live-card"
+import { liveTitle } from "../model/feed-video"
+import { livePath, LivePicture } from "./live-card"
 import "./upcoming-lives.css"
 
-/** The broadcasts the channels announced, by when they are due: the hour first, as in a programme. */
-export function UpcomingLives({ videos }: { videos: readonly LiveVideo[] }) {
+/**
+ * The broadcasts the channels announced, by when they are due: the hour first, as in a programme. `by` names the channel
+ * of each.
+ */
+export function UpcomingLives({ videos, by = true }: { videos: readonly LiveVideo[]; by?: boolean }) {
   const { languageTag } = useStreamLocale()
   const timeZone = useUserTimeZone()
   const now = useNow()
@@ -38,10 +42,12 @@ export function UpcomingLives({ videos }: { videos: readonly LiveVideo[] }) {
               </span>
               <span className="ub-words">
                 <strong>{liveTitle(video)}</strong>
-                <span>
-                  <RegionMark code={regionOf(video)} size={14} />
-                  {video.channel.name}
-                </span>
+                {by && (
+                  <span>
+                    <RegionMark code={regionOf(video)} size={14} />
+                    {video.channel.name}
+                  </span>
+                )}
               </span>
             </Link>
           </li>

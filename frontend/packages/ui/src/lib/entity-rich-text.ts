@@ -1,5 +1,5 @@
 import { wordsIn, type WordPair } from "@aov/ui/lib/locale-text"
-import { isParagraphStyle, readExampleTable, type ParagraphStyle } from "./rich-text-blocks"
+import { isParagraphStyle, readExampleTable, type ParagraphStyle } from "./rich-text-blocks.ts"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import { referenceKinds, type EntityKind } from "@aov/ui/lib/reference-kinds"
 import {
@@ -11,7 +11,7 @@ import {
   type NameForm,
   type NameStrength,
   type RecognizableName,
-} from "./reference-names"
+} from "./reference-names.ts"
 
 const entityKindWords: Record<EntityKind, WordPair> = {
   hero: ["Tướng", "Hero"],

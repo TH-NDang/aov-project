@@ -30,8 +30,9 @@ tháng nữa mới đấu. Chủ dự án muốn nhập các giải năm 2027 v�
   Việt Nam vẫn thuộc hàng Quốc tế.
 - **Giải của trò chơi khác chỉ là một dòng trên lịch, không có trang.** Lộ trình 2027 có KWS 4, KWC và KIC của Honor of Kings mà
   đội Liên Quân được dự. Chủ dự án muốn lịch nói rõ chúng là của Honor of Kings, và chưa muốn có trang cho chúng (28/12/2026).
-  Vì vậy chúng không được nhập làm giải đấu: `other-games.ts` của Stream giữ tên, tháng và trò chơi, dòng ấy không bấm được, và
-  chúng không có mặt ở tìm kiếm, danh sách giải hay bảng hệ thống giải. AIC 2027 mời cả đội Honor of Kings nhưng là giải của Liên
+  Vì vậy chúng không được nhập làm giải đấu: `@aov/community-contracts/other-games` giữ tên, tháng và trò chơi, dòng ấy không
+  bấm được, và chúng không có mặt ở tìm kiếm, danh sách giải hay bảng hệ thống giải. Admin cũng cho thấy chúng ở phần giải sắp
+  tới. AIC 2027 mời cả đội Honor of Kings nhưng là giải của Liên
   Quân, nên vẫn là một giải bình thường.
 
 ## Phương án khác

@@ -72,7 +72,8 @@ export type Workspace = {
    * then return to the same screen, with the same stage, filters and open match.
    */
   keep: (patch: WorkspaceFocus) => void
-  openCopy: (parts?: CopyPart[]) => void
+  /** Opens the copying of another tournament's setup, with `from` already chosen when the caller knows which. */
+  openCopy: (parts?: CopyPart[], from?: string) => void
   run: (action: WorkspaceAction) => void
   /** Makes the record of every match whose two teams are known, and tells how the plan stands then. */
   openMatches: () => Promise<CompetitionView>

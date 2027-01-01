@@ -13,6 +13,7 @@ import com.wikiaov.hero.internal.domain.HeroContent.Position;
 import com.wikiaov.hero.internal.domain.HeroContent.Profile;
 import com.wikiaov.hero.internal.domain.HeroContent.ProfileTranslation;
 import com.wikiaov.hero.internal.domain.HeroContent.Role;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillStateIcon;
 import com.wikiaov.hero.internal.domain.HeroContent.Skills;
 import com.wikiaov.hero.internal.domain.HeroContent.Skins;
 import com.wikiaov.hero.internal.domain.HeroSection;
@@ -323,8 +324,9 @@ public class HeroQueries {
             if (iconId != null) {
                 media.find(iconId).filter(a -> a.usable()).ifPresent(a -> skillMedia.put(skill.skillKey(), a));
             }
-            skill.stateIcons().forEach(icon -> media.find(icon.assetId()).filter(a -> a.usable())
-                    .ifPresent(a -> skillStateMedia.put(icon.assetId().toString(), a)));
+            skill.stateIcons().stream().map(SkillStateIcon::assetId).filter(Objects::nonNull)
+                    .forEach(id -> media.find(id).filter(a -> a.usable())
+                            .ifPresent(a -> skillStateMedia.put(id.toString(), a)));
         });
 
         result.put("skillMedia", skillMedia);

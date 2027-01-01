@@ -1,10 +1,14 @@
 import type { DocumentView, TournamentContent } from "@aov/community-contracts"
+import { eventSpan } from "@aov/community-contracts/event-dates"
 import { recordingYear } from "@/features/esports/model/recording-eras"
 
 type Entry = DocumentView<TournamentContent>
 
-/** The circuit a tournament's plan names: its page (and the page's code once read), or only the name while no page is linked. */
-export type CircuitRef = { id: string; name: string; code?: string }
+/**
+ * The circuit a tournament's plan names: its page (with the page's code and short name once read), or only the name while
+ * no page is linked.
+ */
+export type CircuitRef = { id: string; name: string; shortName?: string; code?: string }
 
 /** The tournaments of one circuit by year. A tournament of no circuit is a line of its own, under its own name. */
 export type MatrixRow = {
@@ -35,6 +39,27 @@ export function matrixRows(entries: readonly Entry[], circuitOf: ReadonlyMap<str
     if (row.region !== entry.content.region) row.region = null
   }
   return [...rows.values()]
+}
+
+/** The lines of one region; null stands for the circuits played between regions. */
+export type MatrixGroup = { region: string | null; rows: MatrixRow[] }
+
+const BETWEEN_REGIONS = ["GLOBAL", "ASIA", "SEA"]
+
+/** The lines by region, those between regions first, so that the leagues of a country stand together. */
+export function matrixGroups(rows: readonly MatrixRow[]): MatrixGroup[] {
+  const groups = new Map<string | null, MatrixRow[]>([[null, []]])
+  for (const row of rows) {
+    const region = row.region && !BETWEEN_REGIONS.includes(row.region) ? row.region : null
+    groups.set(region, [...(groups.get(region) ?? []), row])
+  }
+  return [...groups].filter(([, rows]) => rows.length).map(([region, rows]) => ({ region, rows }))
+}
+
+/** The seasons of a line in one year, the latest first, those still to come included. */
+export function seasonsOf(row: MatrixRow, year: number | null) {
+  const start = (entry: Entry) => eventSpan(entry.content)?.from ?? ""
+  return row.entries.filter((entry) => seasonYear(entry) === year).sort((a, b) => start(b).localeCompare(start(a)))
 }
 
 /** The years the tournaments span, the latest first; those without a year come last, under null. */

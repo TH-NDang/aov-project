@@ -28,17 +28,20 @@ export function CopySetupSheet({
   ws,
   record,
   initialParts,
+  initialSource = "",
   onPlan,
   onClose,
 }: {
   ws: Workspace
   record?: DocumentView<TournamentContent>
   initialParts?: CopyPart[]
+  /** The tournament to copy from, when the caller knows it. */
+  initialSource?: string
   onPlan: (plan: CompetitionPlan) => void
   onClose: () => void
 }) {
   const client = useQueryClient()
-  const [sourceId, setSourceId] = useState("")
+  const [sourceId, setSourceId] = useState(initialSource)
   const [parts, setParts] = useState<ReadonlySet<CopyPart>>(() => new Set(initialParts ?? COPY_PARTS))
   const source = useQuery({
     queryKey: competitionKeys.plan(ws.access.actorKey, sourceId),

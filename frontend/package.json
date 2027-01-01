@@ -1,6 +1,7 @@
 {
   "name": "aov-frontend",
   "private": true,
+  "license": "AGPL-3.0-only",
   "intent": {
     "skills": [
       "@tanstack/react-table",

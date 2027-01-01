@@ -54,9 +54,31 @@
   border-radius: 50%;
   background: var(--hub-bg);
 }
+/* On a channel that is live the word sits on the ring's foot, and the tick makes room for it. */
+.ap-live {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  padding: 0 5px;
+  border: 2px solid var(--hub-bg);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--hub-red) 76%, black);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+.ap-ring[data-live] > .ap-tick {
+  top: -1px;
+  bottom: auto;
+}
+/* Two lines for every name, also before it is read, so the row keeps its height. */
 .ap-name {
   display: -webkit-box;
   max-width: 100%;
+  min-height: 30px;
   overflow: hidden;
   color: var(--hub-text-soft);
   font-size: 12px;

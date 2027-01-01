@@ -168,7 +168,7 @@ export function LiveControl({ profile }: { profile: CommunityProfile }) {
                 maxLength={200}
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder={text("ĐTDV mùa Đông · Tuần 3", "AOG Winter · Week 3")}
+                placeholder={text("AOG mùa Đông · Tuần 3", "AOG Winter · Week 3")}
               />
             </label>
             <div className="cp-dialog-actions">

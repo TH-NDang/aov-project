@@ -1,0 +1,98 @@
+/* The official channels of the other regions: whose each is and the way to its page, over its newest video. */
+.or-channels {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 22px;
+  list-style: none;
+}
+.or-channel {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+}
+.or-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.or-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-text);
+}
+.or-name:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.or-ghost {
+  height: 124px;
+}
+.or-avatar {
+  --stream-image-size: 40px;
+  --stream-image-radius: 50%;
+}
+.or-words {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.or-words > strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.or-words > small {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.or-open {
+  min-height: 32px;
+  flex: none;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
+/* Where the feed has no column beside it, cards the thumb swipes. */
+@media (max-width: 1099.98px) {
+  .or-channels {
+    grid-auto-columns: min(84vw, 336px);
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 10px;
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--hub-gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .or-channel {
+    --vl-picture: 120px;
+    /* Keeps the words only a screen reader gets inside the row that scrolls. */
+    position: relative;
+    padding: 12px;
+    border-radius: var(--hub-radius);
+    background: var(--hub-surface);
+    scroll-snap-align: start;
+  }
+  .or-ghost {
+    height: 158px;
+  }
+}

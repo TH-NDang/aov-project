@@ -306,6 +306,19 @@ test("an event still ahead is published before its teams and its format are know
   assert.deepEqual(blocking(), ["entrants", "stages"])
 })
 
+test("nothing is asked of teams, format and matches that an event still ahead does not have yet", () => {
+  const asked = (status: "ANNOUNCED" | "ONGOING", more: Partial<ReturnType<typeof plan>> = {}) =>
+    checksOf({ plan: { ...plan([]), entrants: [], stages: [], ...more }, resolved: [], status })
+      .filter((check) => check.state === "todo")
+      .map((check) => check.title)
+      .filter((title) => !/nguồn|kênh/i.test(title))
+
+  assert.deepEqual(asked("ANNOUNCED"), [])
+  assert.deepEqual(asked("ONGOING"), ["Chưa có đội nào", "Chưa có thể thức", "Chưa có lịch đấu"])
+  const { entrants } = plan(playoffs)
+  assert.deepEqual(asked("ANNOUNCED", { entrants }), [`${entrants.length} đội chưa có đội hình`])
+})
+
 test("a match without a time asks for its score once the tournament is over and both its teams are known", () => {
   const results = (over: boolean) => checksOf({ over }).find((check) => check.id === "results")!
 

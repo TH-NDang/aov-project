@@ -1,6 +1,8 @@
 """The reader on two pictures of the phone and on made-up readings; no capture from the private bucket is needed."""
 
 import json
+import subprocess
+import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
@@ -43,6 +45,10 @@ class BoardTest(unittest.TestCase):
                 ("flowborn-mage", ["T4", "53,30%", "1,11%", "1,14%"]),
             ],
         )
+
+    def test_glyphs_read_out_of_the_portraits_do_not_name_the_board(self):
+        rate, loose = Number("50.58%", (0, 0, 10, 10), 0.12), Number("1T0", (0, 0, 10, 10), 0.6)
+        self.assertEqual(board.board_of([[rate, loose, loose, loose]]), "RATES")
 
     def test_figures_beside_a_floating_button(self):
         rows = self.rows("figures.jpg")
@@ -191,6 +197,32 @@ class CaptureTest(unittest.TestCase):
     def test_another_screen_stops_the_capture(self):
         with self.assertRaises(SystemExit):
             self.places(ListOnAPhone(rows=15, at=0, which="FIGURES"))
+
+
+class GuardedTest(unittest.TestCase):
+    """Runs the shell line against a phone whose front app changes; `dumpsys` and `input` are stand-ins."""
+
+    @staticmethod
+    def run_with(fronts: list[str]) -> tuple[int, list[str]]:
+        with tempfile.TemporaryDirectory() as folder:
+            place = Path(folder)
+            (place / "fronts").write_text("".join(f"mCurrentFocus=Window{{1 u0 {name}/Main}}\n" for name in fronts))
+            stand_ins = (
+                f'cd {folder}; dumpsys() {{ head -n 1 fronts; sed -i 1d fronts; }}; input() {{ echo "$*" >> done; }}; '
+            )
+            line = capture.guarded("game.vn", ["input down", "input move", "input up"], "input cancel")
+            code = subprocess.run(["bash", "-c", stand_ins + line], check=False).returncode
+            done = place / "done"
+            return code, done.read_text().split() if done.exists() else []
+
+    def test_every_input_runs_while_the_game_is_in_front(self):
+        self.assertEqual(self.run_with(["game.vn"] * 3), (0, ["down", "move", "up"]))
+
+    def test_another_app_in_front_gets_no_touch(self):
+        self.assertEqual(self.run_with(["chat"]), (capture.NOT_IN_FRONT, []))
+
+    def test_a_finger_already_down_is_taken_back(self):
+        self.assertEqual(self.run_with(["game.vn", "chat"]), (capture.NOT_IN_FRONT, ["down", "cancel"]))
 
 
 class StoredFilesTest(unittest.TestCase):

@@ -259,6 +259,7 @@ export function HeroSkillsEditor({
                         <div className="border-t pt-4">
                           <SkillStateIconsEditor
                             skill={selected}
+                            locale={locale}
                             suggestions={stateLabelHints(selected, stateLabels)}
                             focusIndex={imageOpen ? focusState : null}
                             onChange={(stateIcons) => patch({ stateIcons })}
@@ -291,7 +292,7 @@ export function HeroSkillsEditor({
                         <Badge variant="outline">{skillVariantLabel(selected, value.skills)}</Badge>
                       )}
                       {stateIconsOf(selected).length > 0 && (
-                        <Badge variant="outline">{stateIconsOf(selected).length} ảnh trạng thái</Badge>
+                        <Badge variant="outline">{stateIconsOf(selected).length} trạng thái</Badge>
                       )}
                     </div>
                   </div>

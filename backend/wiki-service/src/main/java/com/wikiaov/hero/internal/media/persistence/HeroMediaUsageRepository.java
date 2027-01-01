@@ -57,7 +57,7 @@ public interface HeroMediaUsageRepository extends Repository<HeroRevision, UUID>
             select distinct r.heroId as heroId,r.id as revisionId,r.state as state,i.assetId as assetId,
                 concat('SKILL_STATE:',i.skillKey) as role,true as shown
             from HeroRevision r,SkillStateIconRow i
-            where i.skillSetRevisionId=r.skillsRevisionId and r.state<>com.wikiaov.platform.RevisionState.DISCARDED
+            where i.skillSetRevisionId=r.skillsRevisionId and i.assetId is not null and r.state<>com.wikiaov.platform.RevisionState.DISCARDED
                 and (:all=true or i.assetId=:assetId)
             union
             select distinct r.heroId as heroId,r.id as revisionId,r.state as state,s.artAssetId as assetId,

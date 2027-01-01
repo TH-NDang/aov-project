@@ -115,8 +115,12 @@ public class CompetitionCards {
         var since = today.minusDays(DAYS_PLAYING);
 
         return read(() -> {
-            var sources = plans.playedSince(since).stream()
-                    .map(row -> new CompetitionScene.Source(row.getId(), row.getPublishedSnapshot())).toList();
+            var rows = plans.playedSince(since);
+            var contents = inputs.described(rows.stream().map(row -> row.getPublishedSnapshot()).toList());
+            var sources = new ArrayList<CompetitionScene.Source>(rows.size());
+            for (int i = 0; i < rows.size(); i++) {
+                sources.add(new CompetitionScene.Source(rows.get(i).getId(), contents.get(i)));
+            }
             var playing = CompetitionScene.of(sources);
             var teams = plans.teamsSeen();
 

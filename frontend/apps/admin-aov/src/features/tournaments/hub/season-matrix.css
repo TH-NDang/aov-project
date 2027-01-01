@@ -13,6 +13,20 @@
   padding: 0.75rem 0;
 }
 
+.smx-region {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.5rem 0.5rem;
+  color: var(--muted-foreground);
+}
+
+.smx-region > img {
+  width: 1.125rem;
+  height: auto;
+}
+
 .smx-circuit {
   display: flex;
   align-items: center;
@@ -21,18 +35,12 @@
   padding-inline: 1.5rem;
 }
 
-.smx-circuit > h2 {
+.smx-circuit > h3 {
   display: -webkit-box;
   overflow: hidden;
   font-weight: 600;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-}
-
-.smx-circuit > img {
-  flex: none;
-  width: 1.25rem;
-  height: auto;
 }
 
 .smx-circuit > :is(.smx-logo, .tournament-registry-logo) {
@@ -155,8 +163,12 @@
   color: var(--aov-warning);
 }
 
-.smx-season[data-level="none"] {
+.smx-season:is([data-level="none"], [data-level="ahead"]) {
   background: none;
+}
+
+.smx-season[data-level="ahead"] {
+  border-style: dashed;
 }
 
 .smx-season[data-level="none"] > .smx-share {
@@ -327,6 +339,7 @@
 }
 
 @media (max-width: 899.98px) {
+  .smx-region,
   .smx-circuit,
   .smx-years {
     padding-inline: 1rem;

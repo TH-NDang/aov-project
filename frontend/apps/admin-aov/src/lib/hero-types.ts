@@ -76,9 +76,18 @@ export interface Stats {
   sources: Source[]
 }
 /** The icon a skill shows in a named state, while its name, text and numbers stay those of the skill. */
+/** A state of a skill. One without a picture is what the skill is the rest of the time, when it keeps its own. */
 export interface SkillStateIcon {
-  assetId: string
+  assetId: string | null
   label: string
+  translations?: SkillStateText[]
+}
+
+/** Why a skill turns into a state, in one line, and what it does there. */
+export interface SkillStateText {
+  locale: string
+  condition?: string | null
+  effect?: string | null
 }
 export interface Skill {
   skillKey: string

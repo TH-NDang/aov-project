@@ -61,6 +61,11 @@ một câu ngắn và một nút làm ngay hoặc đưa tới đúng chỗ làm;
 còn thiếu đứng đầu, giải chưa công bố thì mục bắt buộc đứng đầu; rồi các ván đủ dữ liệu chờ xuất bản, lỗi dữ liệu và mục
 nên bổ sung. Hết việc thì dòng này không hiện.
 
+Giải đã công bố hoặc sắp diễn ra (từ 28/12/2026) có dòng chuẩn bị ở cùng chỗ: ngày thi đấu, đội, thể thức, lịch đấu, mỗi
+mục cho biết đã có gì và bấm vào thì mở chỗ nhập. Trước khi giải bắt đầu, thiếu đội, thể thức hay lịch không tính là việc
+đang chờ. Khi giải chưa có cả đội lẫn thể thức, dòng này có nút chép từ mùa gần nhất đã đấu của cùng hệ thống giải; tấm
+"Chép thiết lập" mở ra với mùa đó đã chọn sẵn. Đủ cả bốn mục thì dòng chuẩn bị không hiện.
+
 Bấm một mục nào cũng mở một tấm bên phải (điện thoại: gần hết màn hình), trang phía sau đứng yên. Một trận bấm ở sơ đồ
 nhánh, ở vòng hay ở danh sách đều mở cùng một tấm: hai đội và tỷ số, kết quả, các ván, video, người xuất sắc, lịch; mỗi
 phần có nút sửa riêng. Trang không nhắc lại tên, ngày và số đội đã có ở đầu trang; bảng thống kê tướng chỉ còn ở Stream.
@@ -941,6 +946,10 @@ snapshot cũ hay trong yêu cầu được đọc rồi bỏ. Trang PLAYER và P
 do người đại diện đã xác minh tự chọn. Admin bỏ các ô ảnh đó; Stream vẽ huy hiệu từ tên. V026 gỡ các liên kết ảnh còn lại
 trong hồ sơ, snapshot và lịch sử kế hoạch; xóa tệp trong kho ảnh là việc riêng.
 
+Từ 28/12/2026, theo yêu cầu của chủ dự án, mục Bình luận và dẫn chương trình của Stream có ảnh bình luận viên và MC, cắt từ
+lễ Valor Awards X. Ảnh nằm trong ứng dụng Stream (`voice-photos.ts`), máy chủ vẫn không giữ ảnh; trang Bản quyền và nguồn ghi
+nơi lấy. Người chưa có ảnh vẫn dùng huy hiệu từ tên.
+
 ## Họ tên thật và ngày sinh ở lại Admin (24/11/2026)
 
 Giải và ván đã công bố gọi tuyển thủ bằng biệt danh: `fullName` và `birthDate` luôn trống trong `players` của
@@ -952,12 +961,17 @@ thủ, danh bạ và tìm kiếm của Admin vẫn có đủ; cả hai chỉ dù
 `GET /competitions/participants` liệt kê đội, tuyển thủ hoặc nhân sự (ê-kíp phát sóng, ban huấn luyện) có trong các giải đã
 công bố, mỗi mục một lần, theo tên ở giải mới nhất, kèm số giải và giải đó. Tuyển thủ kèm đội trong danh sách đăng ký; nhân
 sự kèm vai trò và đội, `id` là trang PERSON hoặc PLAYER của họ. Không có ảnh và họ tên thật. Stream dùng nó cho tìm kiếm
-và ô tìm đội, tuyển thủ cũ ở cuối trang Đội và tuyển thủ; `/teams/{id}`, `/players/{id}` và `/people/{id}` dựng trang từ
+và ô tìm đội, tuyển thủ cũ ở cuối trang Đội tuyển; `/teams/{id}`, `/players/{id}` và `/people/{id}` dựng trang từ
 `GET /competitions` lọc theo `teamId`, `playerId`, `personPageId`, và chuyển sang hồ sơ khi hồ sơ được công bố. Có `q`
 thì tìm theo mục "Tìm kiếm công khai của Stream" bên dưới.
 
 `GET /competitions/scene` trả các đội có thi đấu trong 365 ngày qua kèm đội hình và ban huấn luyện đăng ký gần nhất, và những
-người bình luận, dẫn chương trình của các giải đó (ADR-074). Stream dùng nó cho trang Đội và tuyển thủ (`/teams`).
+người bình luận, dẫn chương trình của các giải đó (ADR-074). Stream dùng nó cho trang Đội tuyển (`/teams`) và mục Bình luận và dẫn chương trình của trang Giải đấu, nơi khách mời phân tích không có mặt.
+Từ 28/12/2026 mỗi người có `region`, khu vực của giải khu vực gần nhất họ làm (hệ thống giải có khu vực riêng); Stream vẽ
+lá cờ cạnh tên theo đó. Giải quốc tế không tính, dù ghi nước chủ nhà, nên bình luận viên Thái Lan làm AIC ở Việt Nam vẫn mang
+cờ Thái Lan; người chỉ làm giải quốc tế thì không có cờ.
+Người có ảnh mà 365 ngày qua không làm giải nào (như GHot, bình luận viên GCS tới năm 2024) vẫn có trong mục: Stream đọc
+tên, vai trò và nước từ hồ sơ đã công bố của họ (`GET /pages/{id}`). Mọi người đứng theo khu vực: Việt Nam, Thái Lan, Đài Loan.
 
 ## Tìm kiếm công khai của Stream (18/12/2026)
 
@@ -1290,10 +1304,19 @@ Chủ dự án yêu cầu ngày 11/12/2026: sửa trang danh sách giải của 
 
 - **Đang làm** đứng đầu: giải đang diễn ra với số trận đã có kết quả, nút "Ghi ván tiếp theo" (ván đầu tiên còn thiếu, như
   "Ghi tiếp" của tab Ghi ván) và nút Lịch; rồi giải có trạng thái sai lịch, sửa bằng một lần bấm và có Hoàn tác; rồi giải
-  sắp diễn ra.
+  sắp tới.
+- **Giải sắp tới** (28/12/2026) xếp theo tháng bắt đầu, mỗi tháng có giải là một cột, tháng gần nhất đứng đầu và ghi còn bao
+  lâu. Mỗi giải một dòng: biểu tượng, tên hệ thống giải (tên dài thì dùng tên viết tắt), cờ khu vực, và ngày bắt đầu khi đã
+  có ngày. Trong một tháng, hạng cao đứng trước. Phần chưa diễn ra của một giải có dòng riêng ngay dưới giải chính. Điện
+  thoại xếp các tháng cạnh nhau để vuốt ngang.
+- **Giải của Honor of Kings** trong lộ trình (KWS, KWC, KIC) cũng có mặt ở các tháng ấy, đứng sau mọi giải của trang và kèm
+  chữ "HoK" (chủ dự án yêu cầu 28/12/2026). Đây không phải bản ghi, nên trỏ hoặc bấm chỉ hiện thẻ ghi trò chơi, thời gian và
+  "Chưa có trang"; bảng các mùa không có chúng. Qua tháng của giải thì dòng tự biến mất.
 - **Mọi mùa giải** trong một bảng: mỗi hệ thống giải một hàng, mỗi năm một cột, trong ô là các mùa của năm đó. Mỗi mùa ghi
   tên ngắn ("Đông", "Hè", "Mùa 4"; tên tiếng Anh Winter, Summer, Spring đọc là Đông, Hè, Xuân) và phần trăm đã ghi: đủ từ
-  85%, dở từ 60%, dưới đó còn nhiều. Giải không thuộc hệ thống nào có hàng riêng.
+  85%, dở từ 60%, dưới đó còn nhiều. Giải không thuộc hệ thống nào có hàng riêng. Từ
+  28/12/2026 các hàng xếp theo khu vực, giải quốc tế đứng đầu; các mùa trong một năm luôn xếp mới nhất trước; mùa chưa diễn
+  ra ghi lúc bắt đầu ("T2", hoặc "20/2" khi đã có ngày) thay cho phần trăm.
 - Trỏ vào một mùa thì hiện trạng thái, nhà vô địch, phần trăm từng phần (bấm vào là mở các ván thiếu phần đó), ván chờ
   xuất bản lại và menu của giải. Bấm thì mở giải. Điện thoại không trỏ được nên chạm mở phần đó trong tấm trượt, trong có
   "Mở giải".
@@ -1812,12 +1835,58 @@ phần giải đấu chuyển hẳn sang trang Giải đấu. Lý do và các l�
   kênh khu vực ấy). "Xem thêm" mở `/live` và `/official`. Video đã có trong hàng thì danh sách bên dưới bỏ qua.
 - Khu vực của người xem là khu vực chọn trong tài khoản; chưa chọn thì đoán theo ngôn ngữ trình duyệt rồi múi giờ. Khu vực
   không có kênh riêng thì lấy khu vực cùng đấu (Hồng Kông, Ma Cao với Đài Loan), rồi kênh toàn cầu.
-- "Đang được nói tới": tướng được ít nhất ba kênh, page hoặc thành viên nhắc tới trong bảy ngày. Bấm vào thì bảng tin chỉ
-  giữ những gì về tướng đó (`/?about=hero:<id>`), có nút Theo dõi tướng.
+- Bấm thẻ tướng của một bài hay video thì bảng tin chỉ giữ những gì về tướng đó (`/?about=hero:<id>`), có nút Theo dõi
+  tướng. Phần "Đang được nói tới" (các tướng được nhắc nhiều trong tuần) bỏ ngày 28/12/2026 theo yêu cầu của chủ sở hữu.
 - Bấm video dài mở `/videos/{id}`: trình phát, kênh, nút theo dõi, Shorts cùng nói về tướng của video và danh sách "Xem
   tiếp" (cùng chương trình, rồi cùng tướng, rồi cùng kênh), tự phát được bật tắt. Bấm Shorts mở `/shorts/{id}`: mỗi
   Shorts một màn hình, vuốt, cuộn hoặc phím mũi tên để sang cái kế tiếp. Back luôn về đúng chỗ trong bảng tin.
-- Địa chỉ cũ: `/?tab=pages` sang `/pages`, `/?tab=results` sang kết quả ở Giải đấu, các tab khác về bảng tin.
+- Địa chỉ cũ: `/?tab=pages` sang `/channels`, `/?tab=results` sang kết quả ở Giải đấu, các tab khác về trang chủ.
+
+### Bảng tin và Cộng đồng thành Khám phá (28/12/2026)
+
+Chủ sở hữu yêu cầu 28/12/2026: gộp trang Cộng đồng (các kênh) vào Bảng tin, đổi tên thành **Khám phá**, chọn biểu tượng hợp
+và sắp lại phần nào hiện ở đâu. Menu còn hai mục: Khám phá (`/`, biểu tượng la bàn) và Giải đấu. Không phần nào hiện hai lần.
+
+- Cột chính: hàng hình tròn của các kênh vừa đăng (cuối hàng là "Tất cả kênh"), Đang trực tiếp, Kênh chính thức của khu vực
+  người xem, ô viết bài, rồi danh sách bài viết. Hàng "Nhà sáng tạo" (mỗi người một video, tối đa 12) đứng sau mục thứ hai của
+  danh sách trên mọi màn hình.
+- Cột phụ của máy tính: giờ các khu vực, ngay dưới là "Kênh khu vực khác", rồi Shorts và Gợi ý theo dõi. "Kênh khu vực khác"
+  chỉ có kênh chính thức của các khu vực chính, tức bốn khu vực có giờ ở trên trừ khu vực người xem, xếp theo thứ tự ấy. Mỗi kênh có tên, số người
+  đăng ký, video mới nhất và nút "Xem kênh" mở trang của kênh; "Xem thêm" mở `/official`, nơi có cả Nhật Bản và kênh quốc
+  tế. Trên điện thoại hai phần giữa nằm xen trong danh sách ở chỗ cố định.
+- Hàng hình tròn xếp theo người xem, tối đa 24 kênh: kênh đang theo dõi, kênh chính thức của khu vực người xem, nhà sáng tạo
+  cùng khu vực, kênh khu vực khác, cuối cùng là kênh đã xem hết bài mới. Trong mỗi nhóm kênh đang phát đứng đầu và có nhãn
+  "Trực tiếp", rồi tới kênh đăng gần nhất. Viền sáng chỉ có ở kênh đăng trong 24 giờ mà người xem chưa xem. Đã xem nghĩa là đã
+  mở trang của kênh, hoặc đã mở video mới nhất của kênh; trình duyệt nhớ 200 kênh gần nhất và quên khi tài khoản đăng xuất.
+- `/channels` là trang con "Tất cả kênh" của Khám phá. Mỗi kênh là một thẻ có hình, tên, cờ khu vực cạnh tên, số người đăng
+  ký, con số dùng để xếp, ba video và nút "Xem kênh". Trang không lọc theo khu vực (chủ sở hữu, 29/12/2026) mà có ba cách xếp,
+  chữ "i" cạnh đó nói cách tính:
+  - **Hot nhất** (mở sẵn): tổng lượt xem của các video đăng trong 7 ngày qua. Thẻ cho thấy ba video được xem nhiều nhất của
+    tuần.
+  - **Mới nhất** (`?sort=new`): kênh đang phát trực tiếp, rồi tới kênh đăng gần nhất. Thẻ cho thấy ba video mới nhất.
+  - **Uy tín** (`?sort=trusted`): kênh chính thức trước, rồi số người đăng ký nhân với lượt xem thường có của một video. Lượt
+    xem thường có là số ở giữa khi xếp các video đăng đã quá một ngày, nên một video nổi bất thường không kéo kênh lên, và kênh
+    đông người đăng ký mà ít người xem đứng sau. Thẻ cho thấy ba video được xem nhiều nhất.
+
+  Cả ba cách đều tính trên 15 video mới nhất của kênh. Kênh đang theo dõi đứng thành nhóm riêng ở trên, theo cùng cách xếp;
+  nhà sáng tạo chưa có video thành một hàng tên ở cuối. Địa chỉ cũ `/pages` và `/creators` vẫn mở trang này.
+- Mỗi phần giữ đúng chiều cao trong lúc đọc, và lần vào sau hiện ngay câu trả lời của lần trước (ADR-098).
+
+### Trang của một kênh (28/12/2026)
+
+Trang của kênh chính thức và của nhà sáng tạo trước đó xếp video cuối trang, lấy từ 15 bài mới nhất gộp chung. Kênh nay chủ
+yếu đăng Shorts, nên trang Garena RoV Thailand chỉ hiện được 2 video. Chủ sở hữu yêu cầu 28/12/2026 có lối mở trang kênh và
+trang ấy hiện nội dung cho hợp:
+
+- Tổng quan, từ trên xuống: đang trực tiếp, sắp phát, Video mới (một video lớn, năm video cạnh nó), Shorts, Xem lại (buổi phát
+  đã xong), bài viết của kênh khi page có chủ nhận, rồi trận đấu và giải. Kênh có Shorts mới hơn video dài gần nhất quá ba tuần
+  thì Shorts đứng trước.
+- Video, Shorts và Xem lại mỗi loại có một thẻ với toàn bộ danh sách, tải thêm khi cuộn. Kênh không có loại nào thì không có
+  thẻ đó. Mở một Short từ đây thì vuốt tiếp trong Shorts của kênh ấy (`/shorts/{id}?channel=<mã page>`).
+- Đầu trang có số người đăng ký và số video của kênh trước các con số khác.
+- Biểu tượng YouTube trên trang này mở thẻ link như mọi mạng xã hội, vì khung kênh chỉ lặp lại chính trang. Trang đội và tuyển
+  thủ vẫn mở khung kênh.
+- Không hỏi được YouTube thì trang dùng 15 bài mới nhất, chia theo loại (ADR-034, bổ sung 28/12/2026).
 
 ## Theo dõi giải đấu, đội, tuyển thủ, nhân sự, tướng (29/11/2026)
 
@@ -2111,7 +2180,7 @@ Hạng của một giải đã công bố là kết quả của điểm, chấm 
 - **Lịch năm** trên trang Giải đấu của Stream (`src/lib/year-plan.ts`), giữa "Sắp diễn ra" và "Hệ thống giải": có mặt khi năm
   đó còn giải đang hoặc chưa đấu; có nhiều năm như vậy thì có nút chọn năm, mở sẵn năm gần nhất còn giải chưa bắt đầu. Chỉ giải
   chính, các phần đi theo giải chính. Giải bị hủy và giải không có cả ngày lẫn tháng thì không có mặt.
-  - Giải của Honor of Kings trong lộ trình (KWS, KWC, KIC) nằm ở `src/lib/other-games.ts`, không phải dữ liệu của máy chủ: có biểu
+  - Giải của Honor of Kings trong lộ trình (KWS, KWC, KIC) nằm ở `@aov/community-contracts/other-games`, không phải dữ liệu của máy chủ: có biểu
     tượng và tên trò chơi dưới tên giải (máy tính viết "HoK"), không bấm được vì không có trang.
   - Máy tính (`year-tracks.tsx`): mười hai tháng theo chiều ngang, mỗi khu vực một hàng, Quốc tế trên cùng. Giải trùng thời
     gian xuống làn dưới, hạng cao hơn ở trên. Vạch liền là giải có ngày, vạch chia theo tháng là giải mới biết tháng. Có vạch
@@ -2420,7 +2489,10 @@ V052 thêm `community.post.subjects_settled_at` (null): lúc Admin quyết xong 
 trị thì không còn ở "Chưa gắn".
 
 V056 phục vụ "Bảng tin một dòng" (ADR-073): `community.entity_follow.kind` nhận thêm HERO, `entity_id` là id tướng ở
-wiki-service nên không có khóa ngoại. Video của nhà sáng tạo trên bảng tin chỉ giữ trong bộ nhớ, không có bảng.
+wiki-service nên không có khóa ngoại. Video của nhà sáng tạo trên bảng tin nằm trong bộ nhớ, bản đọc gần nhất ở bảng của V072.
+
+V072 phục vụ "Giữ dữ liệu đọc từ YouTube qua lần khởi động lại" (ADR-098): `community.kept_youtube_answer` (name khóa chính, answer
+là JSON của câu trả lời, read_at), mỗi câu trả lời một dòng, bản đọc sau ghi đè bản trước. Không điền dữ liệu cũ.
 
 V047 phục vụ "Thư viện video kênh chính thức" (ADR-047). `community.video_channel` (id, version, channel_id unique dạng
 `UC…`, page_id FK page null khi không có, title, handle, avatar_url, locale, enabled, auto_publish, display_order,
@@ -2512,7 +2584,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /pages/{id}, /pages/by-code/{code}, /pages/by-entity/{kind}/{id}                                                 | Hồ sơ công khai                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | GET /pages/{id}/youtube-channel?url=                                                                                 | Kênh YouTube sau một link của hồ sơ đã công bố (`url` đúng như hồ sơ ghi): {id,title,handle,description,avatarUrl,bannerUrl,subscriberCount,videoCount,url,videos,more}; `videos` là video mới nhất. 404 `CHANNEL_NOT_FOUND` khi hồ sơ không có link đó hoặc link không phải kênh, 503 `CHANNEL_UNAVAILABLE` khi chưa đọc được YouTube (ADR-034)                                                                                                                                                                                |
 | GET /pages/youtube-channels?ids=                                                                                     | Kênh YouTube của nhiều hồ sơ trong một lần gọi (tối đa 100 id, cách nhau bằng dấu phẩy hoặc lặp tham số): {items:[{pageId,url,channel}]}, theo thứ tự đã hỏi. `url` là link kênh YouTube đầu tiên của hồ sơ, `channel` như lời đáp một kênh, null khi chưa đọc được hoặc YouTube không có kênh đó. Hồ sơ chưa công bố hoặc không có link kênh bị bỏ qua. Dùng cho danh sách Nhà sáng tạo (ADR-034, bổ sung 14/12/2026)                                                                                                          |
-| GET /pages/{id}/youtube-channel/videos?url=&pageToken=                                                               | Video cũ hơn của kênh đó, 24 video một lần, mới trước: {videos,nextPageToken}. Không có `pageToken` thì bắt đầu từ video mới nhất; client bỏ video đã hiện                                                                                                                                                                                                                                                                                                                                                                      |
+| GET /pages/{id}/youtube-channel/videos?url=&form=&pageToken= | Video của kênh đó, 24 video một lần, mới trước: {videos,nextPageToken}. `form` là `VIDEO` (video dài), `SHORT` hoặc `LIVE` (buổi phát, không gồm buổi chưa phát); bỏ trống thì gộp mọi loại. Không có `pageToken` thì bắt đầu từ video mới nhất. Kênh không có loại đó trả danh sách rỗng. Mỗi video có `streamed`: đã phát trực tiếp hay không |
 | GET /admin/youtube/origins?ids=&channels=                                                                            | Kênh đăng từng video và kênh mà từng link kênh trỏ tới, để Admin biết video chính có phải của kênh chính thức (xem "Video chính và video khác của trận"): {videos:[{id,title,channelId,channelTitle}],channels:[{url,id,title}]}. `ids` tối đa 50 mã video YouTube, `channels` tối đa 10 link kênh; video hay link YouTube không biết thì bị bỏ khỏi kết quả. Mỗi câu trả lời được giữ một ngày (video không thấy: một giờ). 400 khi mã hay link sai, 503 `CHANNEL_UNAVAILABLE` khi chưa đọc được YouTube                       |
 | GET /translation                                                                                                     | {enabled,locales}: có dịch được không (có khóa và còn ngân sách tháng) và các ngôn ngữ dịch sang (ADR-037)                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | GET /posts/{id}/translation?locale=                                                                                  | Bài đã công bố trên page công khai, dịch sang `locale`: {postId,locale,sourceLanguage,sameLanguage,title,body,images,model}; `images` mỗi ảnh {index,hasText,language,text}. `Cache-Control: no-store`. 400 `TRANSLATION_UNSUPPORTED_LOCALE`, 429 `TRANSLATION_RATE_LIMITED`, 502 `TRANSLATION_FAILED`, 503 `TRANSLATION_UNAVAILABLE` (`reason` disabled hoặc budget)                                                                                                                                                           |
@@ -2601,8 +2673,8 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /me/notifications/unread; POST /me/notifications/read-all                                                        | {unread} số chưa đọc / đánh dấu tất cả đã đọc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | GET /competitions?teamId=&playerId=&personPageId=&organizerPageId=&detail=&page=&size=                               | Snapshot công bố với bộ lọc tham gia/tổ chức. Lọc theo một đội, tuyển thủ, nhân sự, đơn vị tổ chức hay hệ thống giải thì xếp theo ngày khởi tranh, mới nhất trước; không lọc thì theo lúc công bố. `detail=LIST` để trống `series`, `rosters`, `players`, `people` cho trang danh sách; mặc định FULL. Cache: xem "Cache đọc công khai"                                                                                                                                                                                         |
 | GET /competitions/participants?kind=&q=&country=&page=&size=                                                         | Đội (`kind=TEAM`), tuyển thủ (`PLAYER`) hoặc nhân sự (`PERSON`) của các giải đã công bố: [{id,kind,name,shortName,country,imageUrl,imageDarkUrl,competitions,competitionId,competitionName,team,roles}]                                                                                                                                                                                                                                                                                                                         |
-| GET /competitions/cards                                                                                              | Mọi giải đã công bố trong một câu trả lời: {items:[{id,version,publishedAt,entrantCount,content}]}. Giải đang, sắp hoặc mới xong trong 45 ngày giữ lịch và bảng; giải cũ hơn chỉ còn tên, ngày, hệ thống giải và thứ cho biết nhà vô địch (ADR-074)                                                                                                                                                                                                                                                                             |
-| GET /competitions/scene                                                                                              | Các đội thi đấu trong 365 ngày qua: {since,teams:[{id,name,shortName,country,region,logoUrl,logoDarkUrl,competitionId,place,rosterOf,players,staff}],voices:[{id,name,roles,competitionId}],resting,firstYear} (ADR-074)                                                                                                                                                                                                                                                                                                        |
+| GET /competitions/cards                                                                                              | Mọi giải đã công bố trong một câu trả lời: {items:[{id,version,publishedAt,entrantCount,content}]}. Giải đang, sắp hoặc mới xong trong 45 ngày giữ lịch và bảng; giải cũ hơn chỉ còn tên, ngày, hệ thống giải, bốn hạng đầu, hoặc nhánh đấu cuối khi chưa có bảng chung cuộc (ADR-074, ADR-095)                                                                                                                                                                                                                                 |
+| GET /competitions/scene                                                                                              | Các đội thi đấu trong 365 ngày qua: {since,teams:[{id,name,shortName,country,region,logoUrl,logoDarkUrl,competitionId,place,rosterOf,players,staff}],voices:[{id,name,region,roles,competitionId}],resting,firstYear} (ADR-074)                                                                                                                                                                                                                                                                                                 |
 | GET /competitions/{id}                                                                                               | Snapshot giải, cộng `qualification` {sources,onward} (xem "Khu vực đội và suất dự giải quốc tế") và `tierAssessment` {score,previousTier?,changedAt} (xem "Hạng giải tự tính")                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | GET /competitions/{id}/forecasts                                                                                     | Cơ hội thắng của các trận trong giải do máy tính: {record,recent,certainties,matches:[{key,teamAId,teamBId,chance,now,fewGames}],titles:[{teamId,title,finalist}]} (xem "Máy dự đoán trận")                                                                                                                                                                                                                                                                                                                                     |
 | GET /competitions/{id}/matches/{matchKey}/forecast                                                                   | Dự đoán một trận: {record,recent,certainties,forecast:{key,teamAId,teamBId,gamesA,gamesB,fewGames,before,factors,now,games,winnerId}}; không đoán được thì không có `forecast`                                                                                                                                                                                                                                                                                                                                                         |
@@ -2633,13 +2705,12 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | PUT /admin/format-templates/{id}                                                                                     | {version,name,note?,stages}; cần thêm tournament:write. Sai version trả 409, mẫu không có trả 404. Không đổi giải nào                                                                                                                                                                                                                                                                                                                                                                                                           |
 | POST /admin/format-templates/{id}/remove                                                                             | Cần thêm tournament:write. Bỏ mẫu, trả 204; giải đã chép giữ luật và tên mẫu                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | GET /feed/videos?form=&about=&official=&page=&size=                                                                  | Công khai (ADR-073). Video của bảng tin, mới trước, từ kênh chính thức và kênh của page nhà sáng tạo: {id (mã YouTube),form VIDEO\|SHORT,title,publishedAt,durationSeconds,viewCount,broadcast,subjects (`hero:id`),channel{id,name,avatarUrl,url,official,pageId,pageCode,region}}. `region` là mã khu vực hai chữ đọc từ quốc gia của page, null khi page không thuộc một khu vực. Không có `about` thì hai video dài của một kênh cách nhau ít nhất một ngày; `about=hero:id` giữ mọi video có tên tướng trong tiêu đề, `about` loại khác thì danh sách rỗng. `official=true` chỉ lấy kênh chính thức, `official=false` chỉ lấy nhà sáng tạo. size 1–48, mặc định 24. Các đường dẫn /feed trả lời từ dữ liệu đã giữ, trình duyệt giữ một phút |
-| GET /feed/videos/{youtubeId}                                                                                         | Công khai. Một video của bảng tin; 404 `LIBRARY_VIDEO_NOT_FOUND` khi không kênh nào có |
+| GET /feed/videos/{youtubeId}                                                                                         | Công khai. Một video của bảng tin, hoặc video cũ hơn của một kênh có page trên Stream (hỏi YouTube một lần, ADR-034); 404 `LIBRARY_VIDEO_NOT_FOUND` khi không kênh nào có |
 | GET /feed/videos/{youtubeId}/next?size=                                                                              | Công khai. {items}: video dài nên xem tiếp: cùng chương trình, cùng tướng, cùng kênh rồi video mới; một kênh không chiếm quá nửa danh sách khi còn kênh khác. size 1–30, mặc định 12 |
 | GET /feed/live                                                                                                       | Công khai (ADR-089). {live,upcoming,ended,checkedAt}: các kênh có page trên Stream đang phát gì, sắp phát gì (trong 7 ngày tới, tối đa 12) và vừa phát xong gì (bản ghi dài từ 30 phút trong 3 ngày, tối đa 12). `live` và `upcoming` là {id,title,startsAt,viewers,channel}, đông người xem trước, sớm trước; `id` null khi page tự bật trực tiếp với link ngoài YouTube. `ended` là video như /feed/videos. `checkedAt` null và không lưu đệm khi máy chủ chưa hỏi YouTube lần nào |
 | GET /feed/official/videos?form=&region=&channel=&page=&size=                                                         | Công khai (ADR-089). Video của kênh chính thức mọi khu vực, mới trước, mỗi mục như /feed/videos. `region` là mã hai chữ hoặc `GLOBAL` cho kênh không thuộc khu vực nào; `channel` là mã kênh YouTube. size 1–48, mặc định 24 |
-| GET /feed/official/channels                                                                                          | Công khai (ADR-089). {items:[{channel,subscribers,latestAt}]}: kênh chính thức còn đăng trong một năm qua, nhiều người đăng ký trước; hai số là null khi chưa đọc được từ YouTube |
-| GET /feed/pages                                                                                                      | Công khai. {items:[{id,code,kind,name,avatarUrl,official,latestAt}]}: tối đa 24 page vừa đăng bài hoặc video, page chính thức có gì mới trong 24 giờ đứng trước, rồi mới trước |
-| GET /feed/topics                                                                                                     | Công khai. {items:[{subject,voices,videos,posts}]}: tối đa 8 tướng được ít nhất 3 kênh, page hoặc thành viên nhắc tới trong 7 ngày |
+| GET /feed/official/channels                                                                                          | Công khai (ADR-089). {items:[{channel,subscribers,latestAt,newest}]}: kênh chính thức còn đăng trong một năm qua, nhiều người đăng ký trước; hai số là null khi chưa đọc được từ YouTube. `newest` là video dài mới nhất của kênh, dạng như /feed/videos, null khi bảng tin không giữ video nào của kênh |
+| GET /feed/pages                                                                                                      | Công khai. {items:[{id,code,kind,name,avatarUrl,official,region,latestAt}]}: tối đa 48 page vừa đăng bài, đăng video hoặc đang phát, `region` là mã khu vực (null là không thuộc riêng khu vực nào), page chính thức có gì mới trong 24 giờ đứng trước, rồi mới trước |
 | GET /videos?form=&category=&heroId=&channel=&q=&page=&size=                                                          | Công khai. Video đang hiện của thư viện kênh chính thức (ADR-047), mới trước: {id (mã YouTube),form VIDEO\|SHORT,category,title,publishedAt,durationSeconds,viewCount,heroIds,channel{id,title,handle,avatarUrl,pageCode,url}}. size 1–48, mặc định 24                                                                                                                                                                                                                                                                          |
 | GET /videos/overview                                                                                                 | Công khai. {channels,shortCount,shorts (12 mới nhất),categories:[{category,total,videos (8 mới nhất)}]}, giữ hai phút                                                                                                                                                                                                                                                                                                                                                                                                           |
 | GET /videos/{youtubeId}                                                                                              | Công khai. Một video đang hiện; 404 `LIBRARY_VIDEO_NOT_FOUND` khi thư viện không hiện nó                                                                                                                                                                                                                                                                                                                                                                                                                                        |

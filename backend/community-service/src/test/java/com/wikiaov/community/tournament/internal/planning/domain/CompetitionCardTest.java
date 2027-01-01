@@ -43,10 +43,11 @@ class CompetitionCardTest {
     }
 
     @Test
-    void oneLongOverKeepsTheFirstTwoPlacesOfItsFinalTable() {
+    void oneLongOverKeepsTheFirstFourPlacesOfItsFinalTable() {
         var card = CompetitionCard.of(snapshot("2024-06-01", """
-            "placements":[{"place":"1","teamId":"%s","teamName":"Saigon"},{"place":" 2 ","teamName":"Flash"},
-                          {"place":"3","teamId":"%s","teamName":"Box"}]""".formatted(SAIGON, BOX)), TODAY);
+            "placements":[{"place":"1","teamId":"%s","teamName":"Saigon"},{"place":" 3-4 ","teamName":"Flash"},
+                          {"place":"5-8","teamId":"%s","teamName":"Box"},{"place":"12","teamName":"Box"}]"""
+                .formatted(SAIGON, BOX)), TODAY);
 
         assertThat(card.tournament().placements()).extracting("teamName").containsExactly("Saigon", "Flash");
         assertThat(card.teams()).containsOnlyKeys(SAIGON, FLASH);
@@ -67,12 +68,12 @@ class CompetitionCardTest {
     }
 
     @Test
-    void aResultTypedByHandNamesItsTeams() {
+    void aResultTypedByHandKeepsTheBracketThatPlacesTheOthers() {
         var card = CompetitionCard.of(snapshot("2024-06-01", """
             "result":{"winnerName":"Box","runnerUpName":"FLA"}"""), TODAY);
 
-        assertThat(card.plan().matches()).isEmpty();
-        assertThat(card.teams()).containsOnlyKeys(BOX, FLASH);
+        assertThat(card.plan().matches()).extracting("key").containsExactly("final");
+        assertThat(card.teams()).containsOnlyKeys(BOX, FLASH, SAIGON);
     }
 
     @Test

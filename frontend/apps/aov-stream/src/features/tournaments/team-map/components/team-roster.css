@@ -1,0 +1,31 @@
+.tm-roster {
+  display: grid;
+  gap: 6px;
+}
+.tm-roster h3 {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+.tm-roster h3 > a {
+  color: var(--hub-text-soft);
+  font-weight: 600;
+}
+.tm-roster h3 > a:hover {
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tm-roster > p {
+  margin: 0;
+  color: var(--hub-text);
+  font-weight: 600;
+  line-height: 20px;
+}
+/* As tall as the two rows of names it gives way to. */
+.tm-roster-ghost {
+  height: 76px;
+  border-radius: var(--aov-radius-control);
+}

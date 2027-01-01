@@ -1,12 +1,15 @@
 import { Link } from "react-router"
-import { ArrowRight, CalendarClock, ChevronRight, TriangleAlert } from "lucide-react"
+import { ArrowRight, ChevronRight, TriangleAlert } from "lucide-react"
 import type { DocumentView, TournamentContent } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { STATUS_LABELS, dateRange } from "@/features/esports/model/labels"
 import { tournamentPath } from "@/features/esports/pages/esports-shell"
+import type { TournamentRowActions } from "../components/tournament-row-menu"
 import { activeTournaments, contradictedTournaments } from "../model/active-tournaments"
 import { tournamentTiming } from "../model/record-reason"
+import type { CircuitRef } from "../model/season-matrix"
 import { statusConflict } from "../model/tournament-status"
+import { ComingEvents } from "./coming-events"
 import { useNextGame } from "./use-next-game"
 import type { HubEvent } from "./use-tournament-hub"
 import "./active-events.css"
@@ -17,19 +20,23 @@ type Entry = DocumentView<TournamentContent>
 const STRIPS = 3
 
 /**
- * What the editors work on now, before every season of the past: what is on with the game to record next, what starts
- * soon, and the tournaments whose status their own dates contradict, each set right by one press.
+ * What the editors work on now, before every season of the past: what is on with the game to record next, the tournaments
+ * whose status their own dates contradict, each set right by one press, and what is still to come by month.
  */
 export function ActiveEvents({
   entries,
   about,
+  circuits,
   actorKey,
+  actions,
   onStatus,
   onEveryConflict,
 }: {
   entries: readonly Entry[]
   about: (entry: Entry) => HubEvent
+  circuits: ReadonlyMap<string, CircuitRef>
   actorKey: string
+  actions?: TournamentRowActions
   /** Gives a tournament the status its dates say; left out for a reader. */
   onStatus?: (entry: Entry) => void
   onEveryConflict: () => void
@@ -54,16 +61,7 @@ export function ActiveEvents({
           <ChevronRight aria-hidden="true" />
         </button>
       )}
-      {coming.map((entry) => (
-        <Link key={entry.id} to={tournamentPath(entry.id)} className="tac-strip tac-coming">
-          <CalendarClock aria-hidden="true" />
-          <span className="type-body tac-words">
-            <strong>{entry.content.name}</strong>
-            <span>{tournamentTiming(entry.content) || STATUS_LABELS[entry.content.status ?? "UNKNOWN"]}</span>
-          </span>
-          <ChevronRight aria-hidden="true" />
-        </Link>
-      ))}
+      <ComingEvents entries={coming} about={about} circuits={circuits} actions={actions} />
     </>
   )
 }

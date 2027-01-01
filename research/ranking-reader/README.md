@@ -45,8 +45,11 @@ App aov-mobile-collector chỉ đọc được chữ của bản Việt Nam. V�
 máy tính), mở bảng rồi để `capture.py` cuộn và chụp:
 
 ```bash
-python3 capture.py <thư-mục-mới> --serial <mã-điện-thoại>
+python3 capture.py <thư-mục-mới> --serial <mã-điện-thoại> --package com.garena.game.kgvn
 ```
+
+`--package` là gói của bản game đang mở. Trước mỗi lần chạm, script xem game đó có đang ở trước không và dừng hẳn khi không:
+điện thoại là máy riêng, chủ máy có thể cầm lên bất cứ lúc nào.
 
 Đường tới bảng giống nhau ở mọi bản (vị trí tính theo phần của màn hình ngang): nút cạnh Túi đồ ở sảnh (0,084; 0,89) →
 Cộng đồng (0,33; 0,38) → mũ tướng ở thanh bên (0,08; 0,35, bản Thái Lan là 0,48 vì có thêm một mục) → ghi lại ngày cập
@@ -78,6 +81,9 @@ Bản Đài Loan cần VPN. Từ mạng ở Việt Nam game dừng ở 89% với
 8085 và 8080; bản cài không cũ (1.64.1.14 là bản mới nhất ngày 23/12/2026). Bật Proton VPN gói miễn phí trên điện thoại (nó
 tự chọn Singapore) thì game vào thẳng sảnh. Chụp xong thì tắt VPN.
 
+Bảng không đổi đúng 7 ngày một lần: sau bảng ngày 20/12 (Đài Loan 21/12) là bảng ngày 26/12 ở cả ba nơi đã xem, nên hai
+tuần liền nhau có thể chung một hai ngày.
+
 ## Độ đúng
 
 Lượt ngày 11/11/2026 (83 ảnh, 130 tướng): 1170 giá trị khớp cả với bản đọc và kiểm tra tay; 10 giá trị chờ duyệt là hai
@@ -89,3 +95,7 @@ tổng tỷ lệ chọn 1003,34%, 1002,17% và 1003,54%, tỷ lệ thắng bình
 
 Lượt ngày 23/12/2026 của Đài Loan (bảng ngày 21/12, 88 ảnh): 130 tướng, không giá trị nào chờ duyệt, tổng tỷ lệ chọn
 1000,84%, tỷ lệ thắng bình quân 50,02%.
+
+Lượt ngày 28/12/2026 (bảng ngày 26/12, mỗi nơi 90 ảnh): Việt Nam, Thái Lan và Đài Loan mỗi nơi 130 tướng, không giá trị nào
+chờ duyệt; tổng tỷ lệ chọn 1003,31%, 1002,49% và 1000,78%, tỷ lệ thắng bình quân 50,01%, 50,01% và 50,02%. So với tuần
+trước, tỷ lệ chọn và cấm tương quan từ 0,995 trở lên, tỷ lệ thắng từ 0,98 trở lên.

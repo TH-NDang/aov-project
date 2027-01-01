@@ -15,6 +15,7 @@ import static org.mockito.Mockito.when;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Channel;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Video;
 import com.wikiaov.community.community.internal.channels.application.YouTubeBudget;
+import com.wikiaov.community.community.internal.channels.application.port.RememberedAnswers;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.Upload;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.UploadPage;
@@ -45,8 +46,8 @@ class OfficialUploadsTest {
     private final YouTubeBudget budget = mock(YouTubeBudget.class);
     private final HeroNames heroNames = mock(HeroNames.class);
     private final ArrayDeque<Runnable> behind = new ArrayDeque<>();
-    private final OfficialUploads uploads = new OfficialUploads(book, library, source, budget, heroNames, behind::add,
-            Clock.fixed(NOW, ZoneOffset.UTC));
+    private final RememberedAnswers stored = new RememberedAnswers();
+    private final OfficialUploads uploads = started();
 
     @BeforeEach
     void threeChannels() {
@@ -88,6 +89,23 @@ class OfficialUploadsTest {
         assertThat(uploads.channels()).hasSize(2);
         assertThat(uploads.videos()).isEmpty();
         verify(source, never()).playlist(anyString(), any(), anyInt());
+    }
+
+    @Test
+    void aNewStartShowsTheChannelsAndVideosReadBefore() {
+        when(budget.spend(OfficialUploads.KEEP_FREE)).thenReturn(true);
+        read();
+
+        var after = started();
+
+        assertThat(after.channels()).isEqualTo(uploads.channels()).hasSize(2);
+        assertThat(after.videos()).isEqualTo(uploads.videos()).hasSize(2);
+        assertThat(behind).isEmpty();
+    }
+
+    private OfficialUploads started() {
+        return new OfficialUploads(book, library, source, budget, heroNames, stored, behind::add,
+                Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private void read() {

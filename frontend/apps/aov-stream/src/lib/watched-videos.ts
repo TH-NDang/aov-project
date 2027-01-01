@@ -163,9 +163,12 @@ export const watchedVideos = {
     hold(next)
     return next.get(video.id)!
   },
-  /** Turns to what a guest or the account watched; an account's copy goes once nobody is signed in. */
+  /**
+   * Turns to what a guest or the account watched; an account's copy goes once nobody is signed in, and the answer is
+   * whether it did now.
+   */
   turnTo(reader: Whose) {
-    if (reader === whose) return
+    if (reader === whose) return false
     if (reader === "guest")
       try {
         localStorage.removeItem(KEYS.account)
@@ -177,6 +180,7 @@ export const watchedVideos = {
     text = stored(whose)
     videos = readWatched(text)
     for (const listener of listeners) listener()
+    return reader === "guest"
   },
   /** Takes the account's videos from the service, with what this page noted after the service did. */
   take(places: readonly WatchedPlace[]) {
