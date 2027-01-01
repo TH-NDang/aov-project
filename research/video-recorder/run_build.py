@@ -230,13 +230,14 @@ def read_game(kit: Kit, source: dash.DashSource, game: dict, step: float, sheets
             if got is None:
                 r.unseen += 1
             else:
-                r.seen.append(build_path.Observation(to_game(t), got[0], got[1]))
+                r.seen.append(build_path.Observation(to_game(t), *got))
     result = {"gameId": game["id"], "status": "OK", "video": content.get("sourceUrl"), "frames": len(frames),
               "panel": how, "fetchSeconds": round(fetched, 1), "participants": people,
               "strips": [{"box": [round(r.strip.x0, 1), round(r.strip.y, 1), round(r.strip.pitch, 2),
                                   round(r.strip.side, 1)],
                           "votes": dict(r.strip.heroes), "unseen": r.unseen,
-                          "observations": [[round(o.second, 1), o.items, o.unknown] for o in r.seen]} for r in rows]}
+                          "observations": [[round(o.second, 1), o.items, o.unknown, *([o.leaning] if o.leaning else [])]
+                                           for o in r.seen]} for r in rows]}
     derive.derive(result, kit.by_id)
     by_hero = {p["heroId"]: p for p in people}
     build_path.bind(rows, people)

@@ -22,6 +22,10 @@ import grid
 
 ITEM = 0.62
 ITEM_MARGIN = 0.12
+# Two drawings alike can keep the margin small on every frame: a slot that leads by this much leans to its item.
+LEANING = 0.04
+# A lean counts within so many observations in a row that all show the item: fewer when one of them is sure.
+AGREED, AGREED_UNSURE = 3, 5
 EMPTY = 0.05
 EMPTY_TEXTURE = 30.0
 # No icon is this flat, whatever it may look like.
@@ -36,6 +40,7 @@ class Observation:
     second: float
     items: list[str]
     unknown: int = 0
+    leaning: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -48,15 +53,15 @@ class Row:
     unseen: int = 0
 
 
-def read_rows(frame: np.ndarray, rows: list[Row], reader) -> list[tuple[list[str], int] | None]:
-    """What every row shows on one frame: the items read for sure and how many slots could not be read (a level-up
-    mark or a flash over them). None for a row that cannot be read: most of it unclear (a dead player's grey row, a
+def read_rows(frame: np.ndarray, rows: list[Row], reader) -> list[tuple[list[str], int, list[str]] | None]:
+    """What every row shows on one frame: the items read for sure, how many slots could not be read (a level-up
+    mark or a flash over them) and the items such slots lean to. None for a row that cannot be read: most of it unclear (a dead player's grey row, a
     replay or an advert over the panel), or nothing at all where items were before (another overlay)."""
     boxes = [b for r in rows for b in r.strip.boxes()]
     readings = reader.read(frame, boxes)
     out = []
     for k, r in enumerate(rows):
-        items, unclear = [], 0
+        items, unclear, leaning = [], 0, []
         accept = ITEM if r.strip.side >= 29 else ITEM - 0.04
         for (x, y, side), (iid, score, margin) in zip(r.strip.boxes(), readings[k * 6:(k + 1) * 6]):
             crop = frame[int(y + side * 0.2):int(y + side * 0.8), int(x + side * 0.2):int(x + side * 0.8)]
@@ -68,11 +73,13 @@ def read_rows(frame: np.ndarray, rows: list[Row], reader) -> list[tuple[list[str
                 items.append(iid)
                 continue
             unclear += 1
+            if score >= accept and margin >= LEANING:
+                leaning.append(iid)
         had = any(x.items for x in r.seen)
         if unclear >= 3 or (had and not items):
             out.append(None)
         else:
-            out.append((items, unclear))
+            out.append((items, unclear, leaning))
     if sum(1 for o in out if o is None) >= 6:
         return [None] * len(rows)
     return out
@@ -185,6 +192,28 @@ def bind(rows: list[Row], participants: list[dict]) -> list[str]:
     return notes
 
 
+def agreed(seen: list[Observation]) -> list[Observation]:
+    """The observations with the slots that only lean to an item read as that item, where enough observations in a row
+    show it: one frame may take an eye for two stars, a whole stretch of the game does not."""
+    out = [Observation(o.second, list(o.items), o.unknown, list(o.leaning)) for o in seen]
+    for iid in {i for o in seen for i in o.leaning}:
+        shows = [iid in o.items or iid in o.leaning for o in seen]
+        start = 0
+        while start < len(seen):
+            end = start
+            while end < len(seen) and shows[end]:
+                end += 1
+            sure = any(iid in o.items for o in seen[start:end])
+            if end - start >= (AGREED if sure else AGREED_UNSURE):
+                for o in out[start:end]:
+                    while iid in o.leaning:
+                        o.leaning.remove(iid)
+                        o.items.append(iid)
+                        o.unknown = max(0, o.unknown - 1)
+            start = max(end, start + 1)
+    return out
+
+
 def held_spans(seen: list[Observation]) -> dict[str, list[tuple[int, int]]]:
     """For every item, the runs of observations (first index, last index) it was held. A reading counts when the
     nearest other reading that says anything about the item agrees, or when it is the last observation; an
@@ -230,6 +259,7 @@ def steps_of(seen: list[Observation], catalog: dict, physical: bool, end_items: 
     end_items are the tier 2-3 items of the end screen, which can show what was bought after the last observation;
     end_complete says the end screen named all six slots, so an item missing from it is gone."""
     notes = []
+    seen = agreed(seen)
     spans = held_spans(seen)
     last = len(seen) - 1
     held_at_end = {i for i, runs in spans.items() if runs[-1][1] == last}

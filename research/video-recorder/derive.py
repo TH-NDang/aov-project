@@ -30,8 +30,7 @@ def derive(result: dict, by_id: dict) -> None:
             return
         x0, y, pitch, side = s["box"]
         strip = grid.Strip(x0, y, pitch, side, heroes=Counter(s.get("votes") or {}))
-        rows.append(build_path.Row(strip, seen=[build_path.Observation(t, items, unknown)
-                                                for t, items, unknown in s.get("observations") or []],
+        rows.append(build_path.Row(strip, seen=[build_path.Observation(*o) for o in s.get("observations") or []],
                                    unseen=s.get("unseen", 0)))
     notes = build_path.bind(rows, people)
     by_hero = {p["heroId"]: p for p in people}

@@ -3,7 +3,7 @@ from collections import Counter
 
 import numpy as np
 
-from build_path import LANES, Observation, Row, bind, held_spans, read_rows, steps_of
+from build_path import LANES, Observation, Row, agreed, bind, held_spans, read_rows, steps_of
 from grid import Strip
 
 CATALOG = {
@@ -20,6 +20,40 @@ CATALOG = {
 
 def seen(*readings):
     return [Observation(float(t), list(items)) for t, items in readings]
+
+
+def leaning(*shown):
+    """One observation every thirty seconds: an item in capitals leans only."""
+    return [Observation(30.0 * n, [i] if i.islower() else [], int(i.isupper()), [i.lower()] if i.isupper() else [])
+            for n, i in enumerate(shown)]
+
+
+class AgreedTest(unittest.TestCase):
+    def test_slots_that_lean_to_the_item_read_beside_them_count_as_that_item(self):
+        seen = agreed(leaning("EYE", "eye", "EYE"))
+
+        self.assertEqual([(o.items, o.unknown, o.leaning) for o in seen], [(["eye"], 0, [])] * 3)
+
+    def test_a_short_stretch_that_only_leans_stays_unclear(self):
+        seen = agreed(leaning("EYE", "EYE", "EYE", "EYE", "stars"))
+
+        self.assertEqual([o.items for o in seen], [[], [], [], [], ["stars"]])
+
+    def test_a_long_stretch_that_only_leans_counts(self):
+        seen = agreed(leaning(*["EYE"] * 5))
+
+        self.assertEqual([o.items for o in seen], [["eye"]] * 5)
+
+    def test_a_slot_that_leans_to_another_item_ends_the_stretch(self):
+        seen = agreed(leaning("eye", "EYE", "STARS", "EYE", "stars"))
+
+        self.assertEqual([o.items for o in seen], [["eye"], [], [], [], ["stars"]])
+
+    def test_the_observations_themselves_stay_as_read(self):
+        seen = leaning("EYE", "eye", "EYE")
+        agreed(seen)
+
+        self.assertEqual([o.items for o in seen], [[], ["eye"], []])
 
 
 class HeldSpansTest(unittest.TestCase):
