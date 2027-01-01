@@ -14,10 +14,11 @@ import {
   type RankingComparison,
   type RankingPatch,
 } from "../../lib/ranking-series"
-import { patchChangesQuery, patchReleasesQuery, type PatchRelease } from "../../lib/updates-api"
+import type { MarketRelease } from "../../lib/market-releases"
+import { releaseChangesQuery, useMarketReleases } from "../../lib/use-market-releases"
 
-export type RankedComparison = RankingComparison<PatchRelease>
-export type RankedPatch = RankingPatch<PatchRelease>
+export type RankedComparison = RankingComparison<MarketRelease>
+export type RankedPatch = RankingPatch<MarketRelease>
 
 const NO_PATCHES: readonly RankedPatch[] = []
 
@@ -48,28 +49,29 @@ export function useRanked() {
     queries: blending ? markets.map((market) => rankingSeriesQuery(market.regionCode)) : [],
   })
 
-  const releases = useQuery(patchReleasesQuery(scope))
+  const releases = useMarketReleases(scope)
   const catalog = useQuery(heroCatalogQuery(scope))
-  const patches = useMemo(() => marketPatches(releases.data ?? [], region), [releases.data, region])
+  const versions = releases.data
+  const patches = useMemo(() => marketPatches(versions ?? [], region), [versions, region])
   const comparisons = useMemo(() => (series ? rankingComparisons(series.snapshots, patches) : []), [series, patches])
   const comparison: RankedComparison | undefined =
     comparisons.find((entry) => entry.key === params.get("vs")) ?? comparisons[0]
 
   // Without the patches nothing tells which captures are of one version, so nothing is blended then.
   const blend =
-    blending && releases.data && boards.every((entry) => entry.data)
+    blending && versions && boards.every((entry) => entry.data)
       ? blendMarkets(
           markets.map(({ regionCode }, at) => ({
             regionCode,
             series: boards[at]!.data!,
-            patches: marketPatches(releases.data, regionCode),
+            patches: marketPatches(versions, regionCode),
           })),
         )
       : undefined
 
   // A patch reaches each market on its own day, so what it changed is read one market at a time.
   const between = (!blending && comparison?.patches) || NO_PATCHES
-  const changes = useQueries({ queries: between.map((entry) => patchChangesQuery(scope, entry.patch, "HERO")) })
+  const changes = useQueries({ queries: between.map((entry) => releaseChangesQuery(scope, entry.patch, "HERO")) })
   const forms = new Map((catalog.data?.items ?? []).map((hero) => [hero.id, (hero.forms ?? []).map((form) => form.id)]))
   const kinds = patchedKinds(
     changes.map((change) => ({ rows: change.data ?? [] })),

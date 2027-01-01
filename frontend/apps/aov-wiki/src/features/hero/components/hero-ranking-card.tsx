@@ -31,7 +31,7 @@ import {
   type RankingRate,
 } from "../../../lib/ranking-series"
 import { SECTION_NAMES } from "../../../lib/wiki-sections"
-import { patchReleasesQuery } from "../../../lib/updates-api"
+import { useMarketReleases } from "../../../lib/use-market-releases"
 import { useHeroTrendPatches } from "../../../lib/use-trend-patches"
 
 /**
@@ -48,7 +48,7 @@ export function HeroRankingCard({ heroId, reading }: { heroId: string; reading: 
   const entry = reading.entry!
   const region = snapshot.regionCode
   const markets = useQuery(heroRankingMarketsQuery(heroId)).data?.markets ?? []
-  const releases = useQuery(patchReleasesQuery(scope))
+  const releases = useMarketReleases(scope)
   const own = markets.find((market) => market.regionCode === region)
   const patches = marketPatches(releases.data ?? [], region)
   const comparison = own && rankingComparisons(own.snapshots, patches)[0]
