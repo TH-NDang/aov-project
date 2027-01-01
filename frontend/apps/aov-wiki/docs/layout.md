@@ -367,7 +367,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   nhật. Compact: khu vực là một thanh chuyển, mốc so sánh là dòng lớn "Sau bản 10/12" như dòng phiên bản của trang Tướng.
 - **Mốc so sánh** (`rankingComparisons`): mỗi bản cập nhật có lần chụp ở cả hai phía là một mốc: lần chụp cuối trước ngày
   bản ra **ở chính khu vực đó**, so với lần mới nhất trước bản kế tiếp. Mốc mặc định là bản mới nhất; cuối danh sách là "So
-  với lần trước". Chỉ có một lần chụp thì trang không có ô chọn, không có phần tăng giảm, bảng vẫn đủ.
+  với lần trước". Chỉ có một lần chụp thì trang không có ô chọn, không có phần tăng giảm, bảng vẫn đủ. Bảng của game cộng
+  7 ngày gần nhất, nên tuần đầu sau một bản cập nhật còn lẫn trận của bản trước: đầu trang ghi mới có mấy ngày trong 7
+  ngày là của bản này (`mixesVersions`).
 - **Tướng được chỉnh**: thẻ từng tướng mà bản đó đổi, loại thay đổi và ba tỷ lệ kèm mức tăng giảm. Wide tám thẻ rồi "Xem cả
   N tướng", compact một hàng vuốt ngang.
 - **Tăng giảm mạnh nhất** (`rankingMovers`, `RankedMovers`): ba cột thắng, chọn, cấm; mỗi cột năm tướng tăng rồi năm tướng
@@ -381,7 +383,8 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   lần chụp với các bản cập nhật kẻ dọc (bản nào đổi tướng này thì mang dấu loại thay đổi), mọi chỉ số trước và sau, các khu
   vực khác.
 - **Tất cả khu vực** (`board=ALL`, `lib/ranking-blend.ts`): một bảng gộp từ lần chụp cuối của mỗi khu vực ở phiên bản mới
-  nhất mà ít nhất hai khu vực cùng có; khu vực chưa có số liệu của bản đó được ghi tên ở đầu trang và không tính vào. Game
+  nhất mà ít nhất hai khu vực cùng có; khu vực chưa có số liệu của bản đó được ghi tên ở đầu trang và không tính vào. Lần
+  chụp còn lẫn hai bản không đưa vào bảng gộp. Game
   không ghi số trận nên mỗi khu vực tính như có số trận bằng nhau: chọn và cấm là trung bình cộng, thắng và chỉ số mỗi trận
   nặng hơn ở nơi tướng được chọn nhiều hơn, tier tính lại từ ba tỷ lệ gộp. Không có mốc so sánh và tăng giảm, vì mỗi nơi nhận
   bản cập nhật một ngày khác nhau. Thay vào đó: "Mạnh ở mọi khu vực" (T0 hoặc T1 ở mọi nơi), "Mỗi nơi một khác" (T0 hoặc T1

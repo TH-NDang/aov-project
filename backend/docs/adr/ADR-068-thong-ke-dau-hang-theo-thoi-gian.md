@@ -53,10 +53,20 @@ nằm trong database.
 - Trang luôn ghi số liệu "sau" cách ngày cập nhật bao nhiêu ngày, vì vài ngày đầu số còn đổi nhiều.
 - Người đọc đổi được mốc so sánh: một bản cập nhật trước đó, hoặc lần chụp ngay trước.
 
+### Nhịp cập nhật
+
+Bình thường mỗi khu vực được chụp khoảng 7 ngày một lần. Ngày 01/01/2027 chủ dự án yêu cầu nhịp nhanh hơn sau một phiên bản
+rất mới (bản đầu mùa): chụp lại sau ngày ra mắt ở khu vực đó 1 ngày, rồi 3 ngày một lần để theo xu hướng. Nhịp này kéo dài hai tuần,
+đủ để có một bảng trọn 7 ngày của bản mới và một bảng nữa để so, rồi trở lại hằng tuần.
+
+Vì bảng cộng 7 ngày, lần chụp trong 7 ngày đầu còn lẫn trận của bản trước. Trang vẫn hiện và ghi rõ mới có mấy ngày trong 7
+ngày là của bản mới. Hai lần chụp cách nhau 3 ngày chung nhau khoảng 4 ngày trận, nên chênh lệch giữa chúng nhỏ hơn thay đổi thật.
+
 ### Gộp các khu vực
 
 Wiki gộp ngay trên máy người đọc từ chuỗi của từng thị trường, không thêm endpoint. Chỉ gộp những lần chụp cùng một phiên
-bản: bản mới nhất mà ít nhất hai thị trường đã có số liệu. Game không ghi số trận của mỗi thị trường nên mỗi nơi tính như có
+bản: bản mới nhất mà ít nhất hai thị trường đã có số liệu trọn 7 ngày của riêng bản đó, nên lần chụp còn lẫn hai bản không
+được gộp. Game không ghi số trận của mỗi thị trường nên mỗi nơi tính như có
 số trận bằng nhau: tỷ lệ chọn và cấm là trung bình cộng; tỷ lệ thắng và chỉ số mỗi trận lấy tỷ lệ chọn làm trọng số, để nơi
 hầu như không ai chọn tướng đó không kéo lệch kết quả; tier tính lại từ ba tỷ lệ gộp (ADR-069). Tăng giảm vẫn chỉ đọc theo
 từng thị trường, vì mỗi nơi nhận bản cập nhật một ngày khác nhau.
