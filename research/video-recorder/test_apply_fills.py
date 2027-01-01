@@ -158,6 +158,14 @@ class FitBuildTest(unittest.TestCase):
 
         self.assertEqual(fitted[2]["replaces"], [])
 
+    def test_what_an_item_bought_again_replaced_is_replaced_by_the_next_step(self):
+        steps = [step(f"i{n}", 100 * n) for n in range(6)]
+        steps += [step("i0", 700, replaces=["i1"]), step("late", 700)]
+
+        fitted = fit_build(steps, 1200)
+
+        self.assertEqual([p["id"] for p in fitted[-1]["replaces"]], ["i1"])
+
     def test_a_step_after_the_end_of_the_game_is_left_out(self):
         self.assertEqual(len(fit_build([step("a", 100), step("b", 1300)], 1200)), 1)
 
