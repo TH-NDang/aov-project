@@ -26,6 +26,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.TimeZone;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -195,6 +196,22 @@ class PatchWatchIntegrationTest {
                         {"mode":"DAILY","dailyAt":"08:00","everyHours":6,"paused":false,"expectedVersion":0}
                         """)).andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("PATCH_NOTE_SCHEDULE_INVALID"));
+    }
+
+    @Test
+    void theDailyTimeDoesNotDependOnTheZoneOfTheMachine() throws Exception {
+        mvc.perform(post(ROOT + "/checks").with(editor())).andExpect(status().isOk());
+        jdbc.sql("UPDATE patch.note_source_check SET daily_at = '08:00'").update();
+
+        TimeZone machine = TimeZone.getDefault();
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+            JsonNode overview = read(mvc.perform(get(ROOT).with(reader())).andExpect(status().isOk()).andReturn()
+                    .getResponse().getContentAsString());
+            assertThat(source(overview, "LIENQUAN_VN").get("dailyAt").asText()).startsWith("08:00");
+        } finally {
+            TimeZone.setDefault(machine);
+        }
     }
 
     private static FoundPatchNote found(String id, String url, String title, PatchNoteChannel channel,
