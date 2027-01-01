@@ -22,6 +22,7 @@ import cv2
 import numpy as np
 
 import aic
+import kept_pictures
 import observer_panel
 
 NAME = "arcana-band"
@@ -107,7 +108,7 @@ _background: tuple[np.ndarray, np.ndarray] | None = None
 def _picture() -> tuple[np.ndarray, np.ndarray]:
     global _background
     if _background is None:
-        picture = cv2.imread(BACKGROUND, cv2.IMREAD_UNCHANGED)
+        picture = cv2.imread(kept_pictures.required(BACKGROUND), cv2.IMREAD_UNCHANGED)
         _background = picture[:, :, :3].astype(np.float32), picture[:, :, 3] > 127
     return _background
 
@@ -154,9 +155,7 @@ _digits: dict[int, np.ndarray] = {}
 def digit_scores(badge) -> dict[int, float]:
     """How well each digit fits a badge."""
     if not _digits:
-        if not os.path.exists(DIGITS):
-            return {}
-        row = cv2.imread(DIGITS, cv2.IMREAD_GRAYSCALE).astype(np.float32)
+        row = cv2.imread(kept_pictures.required(DIGITS), cv2.IMREAD_GRAYSCALE).astype(np.float32)
         _digits.update({n + 1: row[:, n * DIGIT_SIDE:(n + 1) * DIGIT_SIDE] for n in range(row.shape[1] // DIGIT_SIDE)})
     area = badge[:, DIGIT_FROM:]
     return {d: float(np.nan_to_num(cv2.matchTemplate(area, t, cv2.TM_CCOEFF_NORMED)).max())

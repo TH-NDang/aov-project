@@ -1,3 +1,4 @@
+import os
 import unittest
 from collections import Counter
 from unittest import mock
@@ -5,6 +6,7 @@ from unittest import mock
 import cv2
 import numpy as np
 
+import kept_pictures
 import observer_panel
 from observer_panel import Row, _decided, play_seconds, player_of, settle
 
@@ -68,6 +70,7 @@ class RowsTest(unittest.TestCase):
         self.assertTrue(all(abs(r.x - x) <= 2 for r in found))
 
 
+@unittest.skipUnless(os.path.exists(observer_panel.PUNISH_UPGRADED), kept_pictures.PULL)
 class UpgradedPunishTest(unittest.TestCase):
     def setUp(self):
         self.upgraded = cv2.imread(observer_panel.PUNISH_UPGRADED)

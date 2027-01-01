@@ -19,6 +19,9 @@ chọn loại cho các ô mà cộng lại khớp với bảng.
 | `from_run.py` | Chạy cả một lượt app xuất ra: đọc ảnh + chữ, điền ô còn thiếu, giải, ghi `arcana-solved.json`. |
 | `test_solve.py` | 8 kiểm thử, gồm ảnh Kil'Groth của bạn và 300 bộ ngẫu nhiên. |
 
+Ảnh Kil'Groth (`fixtures/`) cắt từ màn hình game nên nằm trong bộ tệp nguồn riêng `anh-cong-cu-doc-anh`, không nằm trong
+git. Chưa kéo về (xem `resources/README.md`) thì hai kiểm thử cần ảnh tự bỏ qua.
+
 ## Chạy
 
 ```bash

@@ -1,9 +1,11 @@
+import os
 import unittest
 
 import cv2
 import numpy as np
 
 import arcana_band as band
+import kept_pictures
 
 RED_KINDS = [
     {"id": "crit", "name": "Đỏ III Tỷ lệ chí mạng", "tier": 3, "color": "RED"},
@@ -75,6 +77,7 @@ class CountsTest(unittest.TestCase):
         b = {d: 0.6 for d in range(1, 10)} | {3: 0.95, 2: 0.95}
         self.assertIsNone(band.counts_of([a, b]))
 
+    @unittest.skipUnless(os.path.exists(band.DIGITS), kept_pictures.PULL)
     def test_the_kept_digits_name_the_badges_they_were_taken_from(self):
         digits = cv2.imread(band.DIGITS, cv2.IMREAD_GRAYSCALE).astype(np.float32)
         side = band.DIGIT_SIDE
@@ -86,6 +89,7 @@ class CountsTest(unittest.TestCase):
             self.assertEqual(max(scores, key=scores.get), n + 1)
 
 
+@unittest.skipUnless(os.path.exists(band.BACKGROUND), kept_pictures.PULL)
 class ShowsBandTest(unittest.TestCase):
     def test_a_frame_with_the_band_s_background_shows_it(self):
         background, _ = band._picture()

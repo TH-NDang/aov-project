@@ -24,6 +24,7 @@ Git chỉ giữ tệp này. Mọi thứ khác ở đây là bản sao trên máy
 | `raw/shop/2026-09-16`, `extracted/shop/2026-09-16` | `shop-2026-09-16` | `../../../resources` |
 | `raw/builds/2026-11-11`, `extracted/builds/2026-11-11` | `builds-2026-11-11` | `../../../resources` |
 | `raw/ranking/2026-11-11`, `extracted/ranking/2026-11-11` | `ranking-2026-11-11` | `../../../resources` |
+| 13 ảnh mẫu của công cụ đọc ảnh trong `research/` (`ranking-reader`, `video-recorder`, `pro-arcana`) | `anh-cong-cu-doc-anh` | `../../../research` |
 
 ## Kéo bản sao về máy
 
@@ -38,5 +39,5 @@ pnpm sources:sync pull --collection lien-quan-v3-data --to ../../../resources/Li
   tệp ZIP nguyên khối.
 - Mỗi bộ ảnh chụp có `capture-manifest.json` ở gốc. Đó là tệp dẫn xuất, `publish-captures` dựng lại được.
 
-Bỏ hẳn, không chuyển đi: `Lien-Quan-v3/program`, `preview`, `temp`, `assets/vai-tro` (bản giống hệt nằm trong
-`frontend/apps/admin-aov/public/images/hero/vai-tro/`) và ảnh xem trước do công cụ review sinh ra.
+Bỏ hẳn, không chuyển đi: `Lien-Quan-v3/program`, `preview`, `temp`, `assets/vai-tro` (các app dùng icon vai trò
+tự vẽ trong `@aov/ui`) và ảnh xem trước do công cụ review sinh ra.

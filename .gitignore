@@ -7,6 +7,12 @@
 # Only resources/README.md is tracked; it says where each folder went and how to pull a local copy.
 /resources/*
 !/resources/README.md
+# Parts of the game's screens and of broadcasts that the reading tools compare with, pulled to their place beside them
+# from the private source collection "anh-cong-cu-doc-anh" (resources/README.md).
+/research/pro-arcana/fixtures/
+/research/ranking-reader/faces.png
+/research/ranking-reader/fixtures/
+/research/video-recorder/*.png
 
 # ---- Secrets / local configuration ----
 .env

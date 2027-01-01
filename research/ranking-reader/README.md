@@ -14,9 +14,16 @@ dung.
 | `capture.py` | Chụp cả hai bảng qua adb khi điện thoại nối với máy tính, cho bản game của mọi khu vực. |
 | `learn.py` | Tạo lại các tệp mẫu từ một lượt đã có người kiểm tra. |
 | `glyphs.npz` | Mẫu chữ số và dấu của game. |
-| `faces.png`, `faces.json` | Chân dung nhỏ của từng tướng và mã tướng theo thứ tự. |
+| `faces.png`, `faces.json` | Chân dung nhỏ của từng tướng (không nằm trong git) và mã tướng theo thứ tự. |
 | `roles/<khu vực>.npz` | Hình sáu chữ vai trò của khu vực đó. |
-| `test_ranking_reader.py`, `fixtures/` | Kiểm thử trên hai ảnh thật và các trường hợp gộp giá trị. |
+| `test_ranking_reader.py`, `fixtures/` | Kiểm thử trên các ảnh thật (không nằm trong git) và các trường hợp gộp giá trị. |
+
+`faces.png` và `fixtures/` là ảnh của game nên nằm trong bộ tệp nguồn riêng `anh-cong-cu-doc-anh`. Kéo về trước khi chạy,
+trong `frontend/apps/admin-aov` và khi backend dev đang chạy với R2; chưa kéo thì các kiểm thử đọc ảnh tự bỏ qua:
+
+```sh
+pnpm sources:sync pull --collection anh-cong-cu-doc-anh --to ../../../research --apply
+```
 
 ## Chạy
 
@@ -59,7 +66,8 @@ lại khi cuộn quá tay, và dừng khi màn hình không phải bảng này.
 ## Khi có tướng mới hoặc thêm khu vực
 
 - **Tướng mới:** chân dung lạ được báo bằng dòng `!`. Nhập và sửa tay lượt đó trong Admin, rồi chạy
-  `python3 learn.py <lượt> <manifest đã sửa> --faces` để thêm chân dung.
+  `python3 learn.py <lượt> <manifest đã sửa> --faces` để thêm chân dung, và đưa `faces.png` mới vào bộ tệp nguồn bằng
+  `sources:sync push … --replace`.
 - **Khu vực mới:** chữ số dùng chung, chữ vai trò khác theo ngôn ngữ. Chạy
   `python3 learn.py <lượt đầu của khu vực> <manifest của khu vực khác> --roles TH` để tạo `roles/TH.npz`: tướng nhận ra
   bằng chân dung, vai trò lấy theo manifest kia. Thêm chữ của chế độ thứ ba vào `MODE_LABELS` trong `read_run.py`.
