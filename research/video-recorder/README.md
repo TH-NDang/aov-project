@@ -136,14 +136,27 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   xanh bên trái, đội đỏ bên phải; mỗi người một dòng tên (thường có tên đội phía trước, như "SGP Jiro") trên một hàng
   gồm ảnh tướng ở mép ngoài, phù hiệu chính cấp 3 và phép bổ trợ. Bộ đọc lấy 10 khung trải đều trong ván (bỏ phút đầu
   và nửa phút cuối, cộng thêm các lần tạm dừng), đọc chữ trên cả dải bảng một lượt (cắt riêng từng tên thì quá nhỏ),
-  rồi so ảnh dưới mỗi tên với 5 tướng của đội đó. Tướng mặc trang phục có thể không khớp ảnh nào: khi bốn tướng kia của
-  đội đã rõ và chỉ còn một dòng tên là tuyển thủ của đội, tướng còn lại thuộc dòng đó. Tên được so với danh sách tuyển
+  rồi so ảnh dưới mỗi tên với 5 tướng của đội đó. Năm ảnh tướng của một đội đứng thẳng cột, nên một ảnh khớp rõ (từ 0,75)
+  cho biết chỗ của bốn ảnh kia, và mỗi hàng chỉ được so tại chỗ đó. Năm hàng của bảng cách đều nhau: dòng chữ của đài phát
+  ở phía trên hay dưới bảng không đúng nhịp đó thì bỏ. Một hàng đứng yên một độ cao suốt ván, nên điểm khớp được lấy trung
+  bình qua các khung, rồi cả năm hàng được chia cho năm tướng một lượt sao cho tổng điểm cao nhất; hàng nào đổi sang tướng
+  khác mà tổng điểm gần như không giảm thì để trống. Nhờ vậy tướng mặc trang phục, vốn không khớp ảnh nào, vẫn được nhận
+  nhờ bốn tướng còn lại. Đo ngày 02/01/2027 trên 143 ván từ 2021 đến 2026: cả 1.355 hàng đọc được đều có tướng, 1.273
+  hàng khớp tuyển thủ đang ghi, 80 hàng chưa ghi tuyển thủ, và ở 2 hàng khác thì khung hình cho thấy chỗ ghi cũ sai. Bảng của game cắt ảnh tướng sát mặt hơn ảnh của Wiki; ảnh cắt từ buổi phát để so thêm nằm trong
+  `RECORDER_DATA/panel-heads/known/<id tướng>/*.png`, chỉ giữ ở máy, không đưa vào Git. Tên được so với danh sách tuyển
   thủ của đội trong giải, bỏ tên đội phía trước, và thử lại khi bộ đọc chữ lẫn số với chữ ("NT22" là NTzz).
   Phát sóng năm 2020 và đầu 2021 lật ngang ảnh tướng của đội đỏ, nên với đội đỏ bộ đọc so cả ảnh đã lật và giữ chiều hợp
   hơn cho cả bảng.
-  Phù hiệu được so qua phần trong suốt của biểu tượng (hình vẽ trên nền bảng). Phép bổ trợ là biểu tượng tròn ở chỗ cố định
+  Từ cuối 2022 phù hiệu chính đứng ngay cạnh ảnh tướng. Hình của Wiki được vẽ lên màu nền của bảng rồi mới so, vì nếu chỉ
+  so phần bên trong hình thì khiên, quạt sáng và kim cương cùng màu vàng gần như không phân biệt được. Trước đó mỗi đài tự
+  vẽ phù hiệu trong một vòng tròn ở chỗ riêng (mép trong của bảng, ngoài bảng, hay phía ngoài ảnh tướng), có giải năm 2021
+  không hiện phù hiệu. Khi chỗ cạnh ảnh tướng đọc được chưa tới một nửa số hàng, bộ đọc tìm vòng tròn quanh các hàng ở vài
+  khung, và chỉ nhận một chỗ khi đủ nhiều hàng cùng có phù hiệu rõ ở đó. Ảnh cắt từ vòng tròn của các đài nằm trong
+  `RECORDER_DATA/emblems/known/<id phù hiệu>/*.png`, cũng chỉ giữ ở máy. Phù hiệu và phép game đã gỡ (như Cả lợi và hại đầu
+  năm 2021) được lấy từ danh sách của các bản cập nhật cũ. Phép bổ trợ là biểu tượng tròn ở chỗ cố định
   cạnh mặt tướng nên chỉ so phần trong vòng tròn tại chỗ đó, nhờ vậy đọc được cả khi phép đang hồi (biểu tượng tối đi dưới
-  một vòng mảnh). Không suy phép từ vị trí: người đi rừng không phải lúc nào cũng cầm Trừng trị, một đội có thể có hai
+  một vòng mảnh). Biểu tượng này trên sóng nhỏ hơn ảnh tướng khá nhiều (0,6 đến 0,86 cạnh ảnh tướng); thiếu cỡ nhỏ thì
+  Thanh tẩy bị bỏ trống hoặc nhận nhầm. Không suy phép từ vị trí: người đi rừng không phải lúc nào cũng cầm Trừng trị, một đội có thể có hai
   người cầm, và hai tuyển thủ có thể đổi vai trò cho nhau trong một ván. Không đọc được thì để trống.
   Phép bổ trợ chỉ so với các phép Wiki có ở bản cập nhật đang áp dụng trong khu vực của ván vào ngày ván đấu: Thanh tẩy
   trên sóng có nền xanh đậm, khác ảnh nền xanh lá của Wiki, nên khi so với mọi phép nó hay bị nhận là Dịch chuyển, phép
