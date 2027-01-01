@@ -125,6 +125,11 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   giữ, cả các món đã gỡ trong danh sách của những bản cập nhật cũ, và cả ảnh trung bình lấy từ các buổi phát trong
   `RECORDER_DATA/items/known/<id món>/*.png`. Ảnh lấy từ video chỉ giữ ở máy, không đưa vào Git. Hàng của tướng đã bị hạ
   hiện màu xám được so theo độ sáng. Hai món càng giống nhau thì khoảng cách điểm cần có giữa chúng càng nhỏ.
+  Ô chưa đủ chắc nhưng nhiều lần đọc liền nhau đều nghiêng về cùng một món thì vẫn được nhận là món đó.
+  Người chơi có đổi dạng khiên hỗ trợ giữa trận, nên một danh sách có vài khiên nâng cấp khác nhau là bình thường.
+  Đo ngày 01/01/2027 trên 62 ván từ 2021 đến 2026 không dùng để chỉnh bộ đọc (13.585 ô có món): đọc đúng 98,7%, để ngờ
+  1,0%, sai 0,2%. Mọi chỗ sai đều là khiên hỗ trợ và đã có thêm ảnh mẫu sau lần đo. Bộ đọc trước đó đọc đúng 70% trên
+  cùng các khung hình.
 - **Giao tranh**: các mạng cách nhau không quá 20 giây là một pha, cần ít nhất 2 mạng; rồng hay Caesar lấy ngay sau đặt
   pha ở hang tương ứng.
 - **Bảng người chơi trong trận** (`observer_panel.py`): từ 2020, phát sóng hiện bảng của trò chơi dọc hai mép hình, đội
