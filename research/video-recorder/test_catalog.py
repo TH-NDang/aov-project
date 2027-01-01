@@ -1,3 +1,5 @@
+import os
+import tempfile
 import unittest
 from unittest import mock
 
@@ -44,12 +46,18 @@ class SpellsAtTest(unittest.TestCase):
 
         def rows(base, kind, scope, tag=""):
             asked.append((kind, scope))
-            return [{"id": "flash"}, {"id": "purify"}]
+            return [{"id": "flash"}, {"id": "purify"}] if kind == "spells" else []
 
         with mock.patch.object(catalog, "_rows", rows):
             self.assertEqual(catalog.spells_at("https://wiki", "VN", "vi-VN", "v1"), {"flash", "purify"})
-        self.assertEqual(asked, [("spells", {"region": "VN", "locale": "vi-VN", "patchVariantId": "v1",
-                                             "includeUnscoped": "true"})])
+        self.assertEqual(asked[0], ("spells", {"region": "VN", "locale": "vi-VN", "patchVariantId": "v1",
+                                               "includeUnscoped": "true"}))
+
+    def test_a_spell_taken_out_on_an_unknown_day_may_be_of_any_patch(self):
+        lists = {"spells": [{"id": "flash"}], "spells/archived": [{"id": "disrupt"}]}
+
+        with mock.patch.object(catalog, "_rows", lambda base, kind, scope, tag="": lists[kind]):
+            self.assertEqual(catalog.spells_at("https://wiki", "VN", "vi-VN", "v1"), {"flash", "disrupt"})
 
 
 class RetiredItemsTest(unittest.TestCase):
@@ -64,7 +72,7 @@ class RetiredItemsTest(unittest.TestCase):
             return [{"id": i} for i in self.LISTS[scope["patchVariantId"]]]
 
         with mock.patch.object(catalog, "_rows", rows):
-            return [row["id"] for row in catalog.retired_items("https://wiki", "VN", "vi-VN", known)]
+            return [row["id"] for row in catalog.retired("https://wiki", "items", "VN", "vi-VN", known)]
 
     def test_an_item_of_an_older_list_alone_is_retired(self):
         self.assertEqual(self.retired({"sword", "gem"}), ["axe"])
@@ -76,9 +84,51 @@ class RetiredItemsTest(unittest.TestCase):
 
         self.assertEqual(sorted(asked), ["v1", "v3"])
 
+    def test_a_spell_of_the_archive_alone_is_retired(self):
+        lists = {"patches": PATCHES, "spells": [{"id": "flash"}], "spells/archived": [{"id": "disrupt"}]}
+
+        with mock.patch.object(catalog, "_rows", lambda base, kind, scope, tag="": lists[kind]):
+            gone = catalog.retired("https://wiki", "spells", "VN", "vi-VN", {"flash"})
+
+        self.assertEqual([row["id"] for row in gone], ["disrupt"])
+
     def test_no_wiki_gives_no_retired_items(self):
         with mock.patch.object(catalog, "_rows", side_effect=OSError("down")):
-            self.assertEqual(catalog.retired_items("https://wiki", "VN", "vi-VN", set()), [])
+            self.assertEqual(catalog.retired("https://wiki", "items", "VN", "vi-VN", set()), [])
+
+
+class ThingsTest(unittest.TestCase):
+    def things(self, **scope):
+        """The emblems of a Wiki that has one today and had another at its first patch."""
+        def rows(base, kind, asked, tag=""):
+            if kind == "patches":
+                return PATCHES
+            if kind != "enchantments":
+                return []
+            codes = ["reborn", "blessing"] if asked.get("patchVariantId") == "v1" else ["reborn"]
+            return [{"id": code, "code": code, "name": code, "content": {"tier": 3, "iconAssetId": "a"},
+                     "media": {"a": {"currentVersion": {"url": f"https://wiki/{code}.png"}}}} for code in codes]
+
+        with mock.patch.object(catalog, "_rows", rows), mock.patch.object(catalog, "old_icons", lambda base: {}):
+            return {t["id"]: t for t in catalog.things("https://wiki", "VN", "vi-VN", **scope)}
+
+    def test_an_emblem_the_game_has_taken_out_is_kept_and_marked(self):
+        emblems = self.things()
+
+        self.assertEqual({i: t["retired"] for i, t in emblems.items()}, {"reborn": False, "blessing": True})
+
+    def test_the_emblems_of_one_patch_have_no_others(self):
+        self.assertEqual(list(self.things(patch="v3")), ["reborn"])
+
+    def test_the_kept_pictures_of_a_thing_come_from_the_folder_of_its_id(self):
+        with tempfile.TemporaryDirectory() as folder:
+            os.makedirs(os.path.join(folder, "reborn"))
+            for name in ("b.png", "a.png", "note.txt"):
+                open(os.path.join(folder, "reborn", name), "w").close()
+
+            self.assertEqual([os.path.basename(f) for f in catalog.kept_looks(folder, "reborn")], ["a.png", "b.png"])
+            self.assertEqual(catalog.kept_looks(folder, "blessing"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

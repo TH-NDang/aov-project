@@ -20,6 +20,8 @@ PAGE = 100
 HISTORY = os.environ.get("AOV_WIKI_HISTORY")
 # Pictures of heroes kept beside the catalogue, one folder a hero id: old looks the owner named from draft screens.
 FACES = os.path.join(paths.DATA, "faces", "known")
+CIRCLES = os.path.join(paths.DATA, "emblems", "known")
+PANEL_HEADS = os.path.join(paths.DATA, "panel-heads", "known")
 
 
 def _get(base: str, path: str, params: dict, tag: str = "") -> dict | list:
@@ -61,13 +63,19 @@ def patch_on(base: str, region: str, day: str, locale: str = "vi-VN") -> str | N
     return best[1] if best else None
 
 
+# The spells the game has taken out on a day the Wiki does not know: no patch lists them, though broadcasts of 2021 show
+# one of them (Disrupt, against towers), which was read as another spell.
+SPELL_ARCHIVE = "spells/archived"
+
+
 def spells_at(base: str, region: str, locale: str, variant: str | None) -> set[str] | None:
-    """The ids of the spells the Wiki has at that patch variant; None (every spell) when no variant is known."""
+    """The ids of the spells the Wiki has at that patch variant, with those of its archive; None (every spell) when no
+    variant is known."""
     if not variant:
         return None
-    rows = _rows(base, "spells", {"region": region, "locale": locale, "patchVariantId": variant,
-                                  "includeUnscoped": "true"}, datetime.date.today().isoformat())
-    return {r["id"] for r in rows}
+    scope, today = {"region": region, "locale": locale}, datetime.date.today().isoformat()
+    rows = _rows(base, "spells", dict(scope, patchVariantId=variant, includeUnscoped="true"), today)
+    return {r["id"] for r in rows + _rows(base, SPELL_ARCHIVE, scope, today)}
 
 
 def _asset_url(asset) -> str | None:
@@ -140,10 +148,19 @@ def old_icons(base: str) -> dict[str, list[str]]:
     return {row["itemId"]: [url for url in map(_asset_url, row.get("images") or []) if url] for row in rows}
 
 
-def retired_items(base: str, region: str, locale: str, known: set[str]) -> list[dict]:
-    """The items the game has taken out, as the Wiki's lists of older patches have them: of the oldest patch and of the
-    last one of each year. Read again each day; none when the Wiki cannot be reached. The lists say what there was, not
-    what a broadcast of that day can show: a date in them may be wrong, so no item is left out because of them."""
+def kept_looks(known: str, thing_id: str) -> list[str]:
+    """The pictures of a thing as broadcasts draw it, kept in a folder of its id where the catalogue's picture is too
+    unlike them: emblems in a circle of their own colours (CIRCLES), heads of the observer panel (PANEL_HEADS)."""
+    folder = os.path.join(known, thing_id)
+    return [os.path.join(folder, n) for n in sorted(os.listdir(folder)) if n.endswith(".png")] \
+        if os.path.isdir(folder) else []
+
+
+def retired(base: str, plural: str, region: str, locale: str, known: set[str]) -> list[dict]:
+    """The items, emblems or spells the game has taken out, as the Wiki's lists of older patches have them: of the
+    oldest patch and of the last one of each year. Read again each day; none when the Wiki cannot be reached. The lists
+    say what there was, not what a broadcast of that day can show: a date in them may be wrong, so none is left out
+    because of them."""
     today = datetime.date.today().isoformat()
     try:
         patches = _rows(base, "patches", {"region": region, "locale": locale}, today)
@@ -156,13 +173,15 @@ def retired_items(base: str, region: str, locale: str, known: set[str]) -> list[
                 last["first"] = min(last.get("first", ("9", "")), (on, row["variantId"]))
         found = {}
         for _, variant in sorted(set(last.values())):
-            for row in _rows(base, "items", {"region": region, "locale": locale, "patchVariantId": variant,
-                                             "includeUnscoped": "true"}, today):
+            for row in _rows(base, plural, {"region": region, "locale": locale, "patchVariantId": variant,
+                                            "includeUnscoped": "true"}, today):
                 if row["id"] not in known:
                     found[row["id"]] = row
+        if plural == "spells":
+            found |= {row["id"]: row for row in _rows(base, SPELL_ARCHIVE, {"region": region, "locale": locale}, today)}
         return list(found.values())
     except (urllib.error.URLError, OSError) as error:
-        print("retired items not read:", repr(error)[:120])
+        print(f"retired {plural} not read:", repr(error)[:120])
         return []
 
 
@@ -190,13 +209,14 @@ def things(base: str, region: str, locale: str, season=None, patch=None, unscope
             continue
         former, old = old_looks(base, h["id"], locale)
         out.append({"kind": "hero", "id": h["id"], "name": _name(h), "code": h["code"], "icons": icons,
-                    "portrait": portrait, "former": former, "old": old})
+                    "portrait": portrait, "former": former, "old": old,
+                    "panel": kept_looks(PANEL_HEADS, h["id"])})
     before = old_icons(base)
     for kind, plural in (("item", "items"), ("enchantment", "enchantments"), ("spell", "spells"), ("arcana", "arcana")):
-        rows = _rows(base, plural, scope)
-        if kind == "item" and not (season or patch):
-            rows += retired_items(base, region, locale, {r["id"] for r in rows})
-        for row in rows:
+        rows, gone = _rows(base, plural, scope), []
+        if kind != "arcana" and not (season or patch):
+            gone = retired(base, plural, region, locale, {r["id"] for r in rows})
+        for n, row in enumerate(rows + gone):
             content = row.get("content") or {}
             asset = content.get("iconAssetId")
             icon = _asset_url((row.get("media") or {}).get(asset)) if asset else None
@@ -208,6 +228,8 @@ def things(base: str, region: str, locale: str, season=None, patch=None, unscope
                      "components": [c.get("itemId") for c in content.get("components") or []]}
             if kind == "item" and entry["icons"]:
                 entry["icons"] += before.get(row["id"], [])
+            if kind == "enchantment":
+                entry["circles"], entry["retired"] = kept_looks(CIRCLES, row["id"]), n >= len(rows)
             if kind == "arcana" or entry["icons"]:
                 out.append(entry)
     return out

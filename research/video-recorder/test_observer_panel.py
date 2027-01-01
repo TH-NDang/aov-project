@@ -6,18 +6,21 @@ import cv2
 import numpy as np
 
 import observer_panel
-from observer_panel import Row, _decided, play_seconds, player_of, settle
+from observer_panel import Row, _decided, arranged, panel_rows, places_of, play_seconds, player_of
 
 PEOPLE = [{"id": "p1", "name": "NTzz", "names": []}, {"id": "p2", "name": "HoàngTĐ", "names": []},
           {"id": "p3", "name": "Tama", "names": []}]
 
 
-def row(text, line, hero=None, x=8, y=None, size=44):
-    return Row("BLUE", text, line, hero, x, line + 30 if y is None else y, size if hero else 0, 0.8 if hero else 0.0)
+def row(text, line, hero=None):
+    """A row whose head fits that hero and no other."""
+    return Row("BLUE", text, line, {hero: 0.8} if hero else {}, 8, line + 30, 44)
 
 
-def named(text):
-    return player_of(text, PEOPLE)[0] is not None
+def shown(row):
+    """The hero a row's head fits well, None when it fits none."""
+    hero, fit = max(row.fits.items(), key=lambda f: f[1])
+    return hero if fit >= observer_panel.HEAD_SCORE else None
 
 
 class PlayerOfTest(unittest.TestCase):
@@ -37,34 +40,45 @@ class RowsTest(unittest.TestCase):
     def setUp(self):
         rng = np.random.default_rng(3)
         self.heads = {hero: cv2.resize(rng.integers(0, 255, (6, 6, 3), np.uint8), (96, 96),
-                                       interpolation=cv2.INTER_CUBIC) for hero in ("a", "b")}
+                                       interpolation=cv2.INTER_CUBIC) for hero in ("a", "b", "c")}
         self.kit = observer_panel.PanelKit([])
         for hero, picture in self.heads.items():
             self.kit.heads[hero] = [(picture, None)]
 
-    def rows(self, side, mirrored):
-        """The rows of a panel that shows hero a over hero b, and where their heads stand."""
+    def rows(self, side, mirrored, heroes=("a", "b"), aside=None, nameless=""):
+        """The rows of a panel that shows those heroes under each other, and where their heads stand. aside: how far the
+        head of a hero stands from that place; nameless: the heroes whose line gives no name."""
         frame = np.full((400, 600, 3), 60, np.uint8)
         x, lines = 10 if side == "BLUE" else 600 - 10 - self.SIZE, []
-        for hero, y in (("a", 100), ("b", 200)):
+        for hero, y in zip(heroes, (100, 200, 300)):
             head = cv2.resize(self.heads[hero], (self.SIZE, self.SIZE), interpolation=cv2.INTER_AREA)
-            top = y + self.LINE + 4
-            frame[top:top + self.SIZE, x:x + self.SIZE] = cv2.flip(head, 1) if mirrored else head
+            top, left = y + self.LINE + 4, x + (aside or {}).get(hero, 0)
+            frame[top:top + self.SIZE, left:left + self.SIZE] = cv2.flip(head, 1) if mirrored else head
             lines.append((hero, 10 if side == "BLUE" else 490, y, 100, self.LINE))
-        with mock.patch.object(observer_panel, "name_lines", lambda *_: lines):
-            return observer_panel.rows(frame, side, ["a", "b"], self.kit, None), x
+        unnamed = [("" if hero in nameless else hero, *line) for hero, *line in lines]
+        return observer_panel.rows(frame, side, list(heroes), self.kit, unnamed), x
 
     def test_each_name_line_gets_the_hero_under_it(self):
         for side in ("BLUE", "RED"):
             found, x = self.rows(side, False)
 
-            self.assertEqual([(r.text, r.hero) for r in found], [("a", "a"), ("b", "b")])
+            self.assertEqual([(r.text, shown(r)) for r in found], [("a", "a"), ("b", "b")])
             self.assertTrue(all(abs(r.x - x) <= 2 for r in found))
+
+    def test_a_picture_away_from_the_place_of_the_heads_names_nobody(self):
+        found, _ = self.rows("BLUE", False, heroes=("a", "b", "c"), aside={"c": 24})
+
+        self.assertEqual([(r.text, shown(r)) for r in found], [("a", "a"), ("b", "b"), ("c", None)])
+
+    def test_a_line_without_a_name_is_a_row_only_under_a_clear_head(self):
+        found, _ = self.rows("RED", False, heroes=("a", "b", "c"), aside={"c": -24}, nameless="bc")
+
+        self.assertEqual([(r.text, shown(r)) for r in found], [("a", "a"), ("", "b")])
 
     def test_the_mirrored_heads_of_the_red_side_are_named_at_their_place(self):
         found, x = self.rows("RED", True)
 
-        self.assertEqual([(r.text, r.hero) for r in found], [("a", "a"), ("b", "b")])
+        self.assertEqual([(r.text, shown(r)) for r in found], [("a", "a"), ("b", "b")])
         self.assertTrue(all(abs(r.x - x) <= 2 for r in found))
 
 
@@ -94,25 +108,97 @@ class UpgradedPunishTest(unittest.TestCase):
         self.assertEqual({spell: len(pictures) for spell, pictures in self.kit.spells.items()}, {"p": 2, "t": 1})
 
 
-class SettleTest(unittest.TestCase):
-    def test_the_one_hero_left_goes_to_the_one_name_left(self):
-        rows = [row("GGL NTzz", 100, "a"), row("GGL HoangTD", 190, "b"), row("GGL x1", 280, "c"),
-                row("GGL Tama", 370), row("GGL x2", 460, "e")]
+class ArrangedTest(unittest.TestCase):
+    CLEAR = {"1": [{"a": 0.9, "b": 0.4, "c": 0.4}] * 2}
 
-        settled = settle(rows, ["a", "b", "c", "d", "e"], named)
+    def test_heads_of_unknown_skins_get_the_heroes_that_fit_best_as_a_whole(self):
+        # In the first frame row 2 alone looks more like c and row 3 more like b.
+        fits = self.CLEAR | {"2": [{"a": 0.4, "b": 0.5, "c": 0.62}, {"a": 0.4, "b": 0.68, "c": 0.4}],
+                             "3": [{"a": 0.5, "b": 0.56, "c": 0.5}, {"a": 0.5, "b": 0.45, "c": 0.5}]}
 
-        self.assertEqual([r.hero for r in settled], ["a", "b", "c", "d", "e"])
-        self.assertEqual((settled[3].y, settled[3].size), (400, 44))
+        self.assertEqual(arranged(fits, ["a", "b", "c"]), {"1": "a", "2": "b", "3": "c"})
 
-    def test_two_rows_without_a_head_get_no_hero(self):
-        rows = [row("GGL NTzz", 100, "a"), row("GGL HoangTD", 190), row("GGL Tama", 280), row("x", 370, "d")]
+    def test_rows_that_fit_either_way_round_get_no_hero(self):
+        fits = self.CLEAR | {"2": [{"a": 0.4, "b": 0.5, "c": 0.5}] * 2, "3": [{"a": 0.4, "b": 0.5, "c": 0.48}] * 2}
 
-        self.assertEqual([r.hero for r in settle(rows, ["a", "b", "c", "d"], named)], ["a", "d"])
+        self.assertEqual(arranged(fits, ["a", "b", "c"]), {"1": "a"})
 
-    def test_a_line_that_names_no_player_gets_no_hero(self):
-        rows = [row("GGL NTzz", 100, "a"), row("GGL Bridget", 190)]
+    def test_a_small_lead_is_not_enough_while_a_row_is_missing(self):
+        fits = self.CLEAR | {"2": [{"a": 0.4, "b": 0.6, "c": 0.5}] * 2}
 
-        self.assertEqual([r.hero for r in settle(rows, ["a", "b"], named)], ["a"])
+        self.assertEqual(arranged(fits, ["a", "b", "c"]), {"1": "a"})
+
+    def test_a_small_lead_is_not_enough_while_three_heads_fit_no_picture(self):
+        fits = self.CLEAR | {"2": [{"a": 0.2, "b": 0.35, "c": 0.32, "d": 0.2}] * 2,
+                             "3": [{"a": 0.2, "b": 0.2, "c": 0.35, "d": 0.32}] * 2,
+                             "4": [{"a": 0.2, "b": 0.32, "c": 0.2, "d": 0.35}] * 2}
+
+        self.assertEqual(arranged(fits, ["a", "b", "c", "d"]), {"1": "a"})
+
+    def test_a_row_of_one_frame_gets_no_hero(self):
+        self.assertEqual(arranged(self.CLEAR | {"2": [{"b": 0.9}]}, ["a", "b", "c"]), {"1": "a"})
+
+    def test_a_row_whose_hero_is_not_known_gets_none(self):
+        fits = {0: [{"a": 0.8, "b": 0.3}] * 3, 1: [{"a": 0.3, "b": 0.4}] * 3, 2: [{"a": 0.2, "b": 0.8}] * 3}
+
+        self.assertEqual(arranged(fits, ["a", "b"]), {0: "a", 2: "b"})
+
+
+class NameLinesTest(unittest.TestCase):
+    """A reader that finds the lines given for the picture as it is, then those for its brightest channel."""
+
+    def read(self, *readings):
+        found = iter(readings)
+        reader = mock.Mock(lines=lambda area: [mock.Mock(text=text, box=(20, y, 100, 20)) for text, y in next(found)])
+        return [text for text, *_ in observer_panel.name_lines(np.zeros((1000, 1000, 3), np.uint8), "BLUE", reader)]
+
+    def test_lines_missing_are_read_on_the_brightest_channel(self):
+        self.assertEqual(self.read([("GGL NTzz", 0), ("GGL Tama", 400)], [("NTz", 2), ("HoangTD", 200)]),
+                         ["GGL NTzz", "HoangTD", "GGL Tama"])
+
+    def test_a_whole_panel_is_read_once(self):
+        lines = [(f"Player {name}", 200 * k) for k, name in enumerate("abcde")]
+
+        self.assertEqual(len(self.read(lines)), 5)
+
+
+class WithOppositeTest(unittest.TestCase):
+    OPPOSITE = [("One", 10, 100, 80, 20), ("Two", 10, 190, 60, 20)]
+
+    def test_a_height_without_a_line_takes_the_one_of_the_other_side_without_its_name(self):
+        own = [("Three", 500, 104, 90, 20)]
+
+        self.assertEqual(observer_panel.with_opposite(own, self.OPPOSITE, 600), own + [("", 530, 190, 60, 20)])
+
+    def test_a_whole_panel_takes_none(self):
+        own = [(name, 500, 300 + 90 * k, 90, 20) for k, name in enumerate("abcde")]
+
+        self.assertEqual(observer_panel.with_opposite(own, self.OPPOSITE, 600), own)
+
+
+class PlacesOfTest(unittest.TestCase):
+    def test_rows_at_one_height_are_one_place_whatever_name_is_read(self):
+        rows = [row("GGL NTzz", 100), row("GGL Tama", 190), row("NT2", 103), row("SC", 136), row("Tama", 188)]
+
+        self.assertEqual(places_of(rows), [0, 1, 0, 2, 1])
+
+
+class PanelRowsTest(unittest.TestCase):
+    PANEL = {place: [400 + 85 * place + jitter for jitter in (0, 2, -1)] for place in range(5)}
+
+    def test_a_line_above_the_panel_is_not_one_of_its_rows(self):
+        self.assertEqual(sorted(panel_rows(self.PANEL | {7: [138] * 5}, 50)), [0, 1, 2, 3, 4])
+
+    def test_a_line_read_between_two_rows_is_not_one_of_them(self):
+        self.assertEqual(sorted(panel_rows(self.PANEL | {7: [448] * 5}, 50)), [0, 1, 2, 3, 4])
+
+    def test_a_sponsor_s_line_does_not_take_the_place_of_a_row_not_read(self):
+        lines = {place: seen for place, seen in self.PANEL.items() if place != 1} | {7: [980] * 5}
+
+        self.assertEqual(sorted(panel_rows(lines, 50)), [0, 2, 3, 4])
+
+    def test_a_place_seen_once_is_left_out(self):
+        self.assertEqual(sorted(panel_rows({0: [400] * 3, 1: [485] * 3, 7: [900]}, 50)), [0, 1])
 
 
 class DecidedTest(unittest.TestCase):
@@ -141,11 +227,11 @@ class SpellOfTest(unittest.TestCase):
                                        interpolation=cv2.INTER_CUBIC) for name in ("flash", "punish")}
         self.kit = mock.Mock(spells={name: [(icon, None)] for name, icon in self.icons.items()})
 
-    def panel(self, side, spell=None, dimmed=False, across=2.05):
+    def panel(self, side, spell=None, dimmed=False, across=2.05, share=0.78):
         frame = np.full((300, 400, 3), 60, np.uint8)
-        head = Row(side, "name", 80, "a", 20 if side == "BLUE" else 334, 100, self.SIZE, 0.9)
+        head = Row(side, "name", 80, {"a": 0.9}, 20 if side == "BLUE" else 334, 100, self.SIZE)
         x = int(head.x + self.SIZE / 2 + across * self.SIZE * (1 if side == "BLUE" else -1))
-        y, r = head.y + self.SIZE // 2, int(self.SIZE * observer_panel.SPELL_PLACES[across][1] / 2)
+        y, r = head.y + self.SIZE // 2, int(self.SIZE * share / 2)
         if spell:
             icon = cv2.resize(self.icons[spell], (2 * r, 2 * r), interpolation=cv2.INTER_AREA)
             icon = (icon * 0.35).astype(np.uint8) if dimmed else icon
@@ -166,6 +252,11 @@ class SpellOfTest(unittest.TestCase):
 
             self.assertEqual(self.spell(frame, head), "punish")
 
+    def test_an_icon_drawn_small_in_its_circle_is_read(self):
+        frame, head = self.panel("BLUE", "punish", share=0.6)
+
+        self.assertEqual(self.spell(frame, head), "punish")
+
     def test_a_spell_right_after_the_head_is_read_at_its_own_place(self):
         for side in ("BLUE", "RED"):
             frame, head = self.panel(side, "punish", across=1.2)
@@ -183,6 +274,62 @@ class SpellOfTest(unittest.TestCase):
         self.assertIsNone(self.spell(frame, head))
 
 
+class EmblemTest(unittest.TestCase):
+    SIZE = 48
+    SHAPES = {"shield": [(20, 12), (76, 12), (76, 56), (48, 88), (20, 56)],
+              "fan": [(40, 88), (8, 20), (48, 6), (88, 20), (56, 88)],
+              "sword": [(42, 6), (54, 6), (54, 30), (78, 30), (78, 42), (54, 42), (54, 90), (42, 90), (42, 42),
+                        (18, 42), (18, 30), (42, 30)]}
+
+    def setUp(self):
+        # Three shapes of one gold, lit alike: only their outlines tell them apart.
+        self.kit = observer_panel.PanelKit([])
+        light = np.linspace(0.55, 1.0, 96)[:, None, None]
+        picture = (np.full((96, 96, 3), (40, 180, 250)) * light).astype(np.uint8)
+        for emblem, shape in self.SHAPES.items():
+            mask = np.zeros((96, 96), np.uint8)
+            cv2.fillPoly(mask, [np.array(shape)], 255)
+            self.kit.emblems[emblem] = [(picture, mask)]
+
+    def part(self, side, emblem=None, across=1.05, down=0.0, share=0.93, circle=False):
+        """What stands around a row that shows that emblem there."""
+        rng = np.random.default_rng(5)
+        frame = np.full((400, 900, 3), (70, 60, 55), np.uint8) + rng.integers(0, 6, (400, 900, 3), np.uint8)
+        row = Row(side, "name", 170, {"a": 0.9}, 120 if side == "BLUE" else 732, 200, self.SIZE)
+        way = 1 if side == "BLUE" else -1
+        x = int(row.x + self.SIZE / 2 + across * self.SIZE * way)
+        y, edge = int(row.y + self.SIZE / 2 + down * self.SIZE), int(share * self.SIZE)
+        if circle:
+            cv2.circle(frame, (x, y), int(0.56 * edge), (0, 0, 0), -1)
+            cv2.circle(frame, (x, y), int(0.56 * edge), (255, 255, 255), 2)
+        if emblem:
+            picture, mask = self.kit.emblems[emblem][0]
+            left, top = x - edge // 2, y - edge // 2
+            place = frame[top:top + edge, left:left + edge]
+            shown_ = cv2.resize(mask, (edge, edge), interpolation=cv2.INTER_AREA) > 127
+            place[shown_] = cv2.resize(picture, (edge, edge), interpolation=cv2.INTER_AREA)[shown_]
+        return observer_panel.around(frame, row, self.SIZE)
+
+    def read(self, emblems, **how):
+        """The emblems read on two frames of a panel: side and hero -> emblem."""
+        parts = {(side, hero): [self.part(side, emblem, **how)] * 2 for (side, hero), emblem in emblems.items()}
+        return {key: emblem for key, (emblem, _) in observer_panel.emblems_of(parts, self.kit).items()}
+
+    def test_emblems_of_one_colour_are_told_apart_by_their_outline(self):
+        emblems = {("BLUE", "a"): "shield", ("BLUE", "b"): "fan", ("RED", "c"): "sword", ("RED", "d"): "shield"}
+
+        self.assertEqual(self.read(emblems), emblems)
+
+    def test_emblems_in_the_broadcaster_s_circles_are_found_wherever_they_stand(self):
+        emblems = {("BLUE", "a"): "shield", ("BLUE", "b"): "fan", ("RED", "c"): "sword", ("RED", "d"): "fan"}
+        for across, down in ((2.8, -0.4), (-1.15, -0.2)):
+            with self.subTest(across=across):
+                self.assertEqual(self.read(emblems, across=across, down=down, share=0.8, circle=True), emblems)
+
+    def test_a_panel_without_emblems_reads_none(self):
+        self.assertEqual(self.read({("BLUE", "a"): None, ("BLUE", "b"): None, ("RED", "c"): None}), {})
+
+
 class PlaceOfTest(unittest.TestCase):
     def test_the_place_where_the_icons_stand_out_is_the_place_of_the_spells(self):
         self.assertEqual(observer_panel.place_of({2.05: [0.05, 0.1, 0.08], 1.2: [0.3, 0.28, 0.02]}), 1.2)
@@ -196,11 +343,13 @@ class PlaceOfTest(unittest.TestCase):
 
 class ReadTest(unittest.TestCase):
     def read(self, frames, with_icons=False, icons=None, allowed=None):
-        def rows(frame, side, hero_ids, kit, text_reader):
-            return [r for r in frame if r.side == side]
+        def rows(frame, side, hero_ids, kit, names):
+            return [r for r in frame.rows if r.side == side]
 
         kit = mock.Mock(codes={}, names={"s1": "Spell"})
+        frames = [mock.Mock(rows=frame, shape=(1080, 1920, 3)) for frame in frames]
         with mock.patch.object(observer_panel, "rows", rows), \
+                mock.patch.object(observer_panel, "name_lines", lambda *_: []), \
                 mock.patch.object(observer_panel, "icons_of",
                                   lambda frame, r, kit, size, allowed: icons(allowed) if callable(icons)
                                   else icons or {"spells": {}}):
