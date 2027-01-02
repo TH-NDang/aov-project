@@ -36,10 +36,10 @@ export type HeroArtReader = (heroId: string) => Promise<{ url: string } | null>
 const ROW = 560
 const LOGO = 96
 /** Six items in two rows, the spell and the main emblem at the end of each. */
-const ITEM = { size: 116, gap: 12, corner: 16 }
-const ROUND = 92
+const ITEM = { size: 108, gap: 12, corner: 15 }
+const ROUND = 88
 /** Where each row stands; the words as baselines. */
-const AT = { head: 108, items: 226, result: 520, where: 594 }
+const AT = { head: 108, items: 232, result: 517, where: 594 }
 /** The round and the tournament, a line each: together they would be too small to read. */
 const WHERE = { size: 27, line: 35 }
 /** The artwork begins where the rows end and is clear soon after, its face in the middle of what is left. */
