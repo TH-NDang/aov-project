@@ -10,6 +10,7 @@ import "./wiki.css"
 import App from "./App"
 import { WikiContextProvider } from "./context/wiki-context"
 import { WikiRouter } from "./context/wiki-address"
+import { captureArrival } from "./lib/arrival"
 import { capturePrerenderedPage } from "./lib/prerendered-page"
 import { resizedImageUrl } from "@aov/ui/lib/sized-image"
 
@@ -24,6 +25,7 @@ sizeReferenceIcons((url) => resizedImageUrl(url, 96))
 if (!relaySilentLogin()) {
   // Before the router is made: Back from a sheet open on a phone closes the sheet, and the router never hears it.
   connectSheetHistory()
+  captureArrival()
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>

@@ -1,5 +1,6 @@
 import { BetaBar } from "@aov/ui/components/beta-bar"
 import { WikiHeader } from "./components/wiki-header"
+import { WikiLanguageNote } from "./components/wiki-language-note"
 import { WikiHome } from "./features/home/wiki-home"
 import { Navigate, Route, Routes, useLocation, useParams, useSearchParams } from "react-router"
 import { Suspense } from "react"
@@ -7,6 +8,7 @@ import { HeroDirectoryLoading, HeroDetailLoading } from "./features/hero/compone
 import { WikiLibraryLayout } from "./layout/wiki-library-layout"
 import { SkinDirectoryLoading } from "./features/skins/skin-loading"
 import { WarehouseRouteLoading } from "./features/warehouse/warehouse-loading"
+import { useWikiAddress } from "./context/wiki-address"
 import { useWikiContext, wikiText } from "./context/wiki-context"
 import { ContactPage } from "./features/contact/contact-page"
 import { WikiLoginCallback } from "./components/wiki-account"
@@ -127,6 +129,7 @@ function HomePage() {
 
 export default function App() {
   const { locale } = useWikiContext()
+  const { sentIn } = useWikiAddress()
   const compact = usePageLayout() === "compact"
   const { pathname } = useLocation()
   useScrollMemory(wikiScrollKey(pathname))
@@ -142,7 +145,7 @@ export default function App() {
       >
         {wikiText(locale, "Đến nội dung chính", "Skip to content")}
       </a>
-      <BetaBar />
+      {sentIn ? <WikiLanguageNote /> : <BetaBar />}
       {/* One wait for every tooltip of the Wiki; moving from one to the next opens it at once. */}
       <TooltipProvider delayDuration={120}>
         <WikiPageFiles>

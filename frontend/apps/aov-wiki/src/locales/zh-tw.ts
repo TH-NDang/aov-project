@@ -13,6 +13,7 @@ export const phrases: Phrases = {
   "Beta version": "Beta 版",
   "Planned launch {0}": "預計 {0} 正式上線",
   "Close notice": "關閉通知",
+  "Switched to {0}": "已切換為{0}",
   to: "→",
   Before: "之前",
   After: "之後",

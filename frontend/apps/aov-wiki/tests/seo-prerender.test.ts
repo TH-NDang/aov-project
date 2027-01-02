@@ -387,28 +387,48 @@ test("a moved address names its page as canonical and sends readers on without t
   assert.ok(!html.includes("noindex"))
 })
 
-/** Runs public/address-redirect.js as the browser would and returns where it sends the reader. */
-async function redirectFrom(search: string, saved?: string | Error) {
+/** Runs public/address-redirect.js as the browser would: where it sends the reader, and what it leaves for the app. */
+async function redirected(
+  search: string,
+  { saved, referrer = "" }: { saved?: { locale?: string; picked?: string } | Error; referrer?: string } = {},
+) {
   const script = await readFile(new URL("../public/address-redirect.js", import.meta.url), "utf8")
   const targets = JSON.stringify({ "vi-VN": "/vi/tuong/airi", "en-US": "/en/hero/airi" })
   let sentTo: string | undefined
-  const location = { search, hash: "#skills", replace: (url: string) => (sentTo = url) }
+  const origin = "https://wiki.example.test"
+  const location = { search, hash: "#skills", origin, replace: (url: string) => (sentTo = url) }
+  const left = new Map<string, string>()
   const localStorage = {
     getItem: () => {
       if (saved instanceof Error) throw saved
-      return saved === undefined ? null : JSON.stringify({ region: "VN", locale: saved })
+      return saved === undefined ? null : JSON.stringify({ region: "VN", ...saved })
     },
   }
-  const document = { currentScript: { dataset: { targets, default: "vi-VN" } } }
-  new Function("document", "location", "localStorage", script)(document, location, localStorage)
-  return sentTo
+  const sessionStorage = { setItem: (key: string, value: string) => left.set(key, value) }
+  const document = { referrer, currentScript: { dataset: { targets, default: "vi-VN" } } }
+  new Function("document", "location", "localStorage", "sessionStorage", script)(
+    ...[document, location, localStorage, sessionStorage],
+  )
+  return { to: sentTo, unasked: left.get("aov-wiki:unasked") === "1" }
 }
+const redirectFrom = async (search: string, saved?: string | Error) =>
+  (await redirected(search, { saved: typeof saved === "string" ? { locale: saved } : saved })).to
 
 test("the redirect script takes the language the address asked for, then the reader's last one, then the default", async () => {
   assert.equal(await redirectFrom("?locale=en-US&region=TH", "vi-VN"), "/en/hero/airi?region=TH#skills")
   assert.equal(await redirectFrom("", "en-US"), "/en/hero/airi#skills")
   assert.equal(await redirectFrom("?locale=fr-FR"), "/vi/tuong/airi#skills")
   assert.equal(await redirectFrom("", new Error("storage is blocked")), "/vi/tuong/airi#skills")
+  const picked = { locale: "vi-VN", picked: "en-US" }
+  assert.equal((await redirected("", { saved: picked })).to, "/en/hero/airi#skills")
+})
+
+test("the redirect script tells the app when nobody chose the language, unless the reader came from this site", async () => {
+  assert.equal((await redirected("")).unasked, true)
+  assert.equal((await redirected("", { referrer: "https://l.facebook.com/" })).unasked, true)
+  assert.equal((await redirected("", { referrer: "https://wiki.example.test/vi/" })).unasked, false)
+  assert.equal((await redirected("?locale=en-US")).unasked, false)
+  assert.equal((await redirected("", { saved: { locale: "en-US" } })).unasked, false)
 })
 
 test("a static hero page carries its head, its readable body and the app's script", () => {

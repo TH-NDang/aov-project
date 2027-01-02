@@ -27,7 +27,8 @@ import {
 import { resolveWikiAddress } from "../lib/address-resolution"
 import { preparePhrases, usePhrasesReady } from "../lib/phrasebooks"
 import { slugIndexQuery } from "../lib/slug-index-api"
-import { readBrowsingPreferences } from "../lib/browsing-preferences"
+import { arrivalLocale } from "../lib/arrival"
+import { pickLocale, readBrowsingPreferences } from "../lib/browsing-preferences"
 import { prerenderedInternalPath } from "../lib/prerendered-page"
 
 /**
@@ -43,8 +44,12 @@ interface WikiAddressValue {
   locale: WikiLocale
   /** The address a reader sees for an internal path, in the page's language or in `locale`. */
   address: (path: string, locale?: WikiLocale) => string
-  /** Opens the same page in another language. */
+  /** Opens the same page in another language, which is the reader's from then on. */
   switchLocale: (locale: WikiLocale) => void
+  /** The language of the link that brought the reader here, when it opened in theirs instead (ADR-105). */
+  sentIn: WikiLocale | undefined
+  /** Puts away the note about `sentIn`. */
+  dismissSentIn: () => void
   /** The slug index, once it has arrived. */
   lookup: WikiSlugLookup | undefined
 }
@@ -80,20 +85,38 @@ function localizedNavigator(
 export function WikiRouter({ children }: { children: ReactNode }) {
   const [history] = useState(() => createBrowserHistory({ v5Compat: true }))
   const [state, setState] = useState({ action: history.action, location: history.location })
-  useLayoutEffect(() => history.listen((next) => startTransition(() => setState(next))), [history])
+  // Only the page a link opened moves to the reader's language; from there on the reader goes where they choose.
+  const [opened] = useState(state.location)
+  const [sentIn, setSentIn] = useState<WikiLocale>()
+  useLayoutEffect(
+    () =>
+      history.listen((next) =>
+        startTransition(() => {
+          setState(next)
+          // Who reads on has settled for the language.
+          if (next.action === "PUSH") setSentIn(undefined)
+        }),
+      ),
+    [history],
+  )
   const index = useQuery(slugIndexQuery)
   const lookup = index.data
+  const preferences = readBrowsingPreferences()
   const resolved = resolveWikiAddress(state.location, {
     lookup,
     indexSettled: !index.isPending,
-    savedLocale: readBrowsingPreferences().locale,
+    savedLocale: preferences.picked ?? preferences.locale,
+    arrivalLocale: state.location === opened ? arrivalLocale() : undefined,
     prerendered: prerenderedInternalPath(state.location.pathname),
   })
 
   const redirect = resolved.kind === "redirect" ? resolved.to : resolved.kind === "render" && resolved.replaceWith
+  const sent = resolved.kind === "redirect" ? resolved.sentIn : undefined
   useLayoutEffect(() => {
-    if (redirect) history.replace(redirect, history.location.state)
-  }, [history, redirect])
+    if (!redirect) return
+    history.replace(redirect, history.location.state)
+    if (sent) setSentIn(sent)
+  }, [history, redirect, sent])
 
   const locale =
     resolved.kind === "render" ? resolved.locale : (wikiAddressLocale(state.location.pathname) ?? DEFAULT_WIKI_LOCALE)
@@ -110,7 +133,10 @@ export function WikiRouter({ children }: { children: ReactNode }) {
   )
   const switchLocale = useCallback(
     (to: WikiLocale) => {
-      if (!location || to === locale) return
+      if (!location) return
+      pickLocale(to)
+      setSentIn(undefined)
+      if (to === locale) return
       // The page stays as it is until the other language's words are there.
       void preparePhrases(to).then(() =>
         history.push(localizeWikiPath(createPath(location), to, lookup), location.state),
@@ -118,7 +144,11 @@ export function WikiRouter({ children }: { children: ReactNode }) {
     },
     [history, location, locale, lookup],
   )
-  const value = useMemo(() => ({ locale, address, switchLocale, lookup }), [locale, address, switchLocale, lookup])
+  const dismissSentIn = useCallback(() => setSentIn(undefined), [])
+  const value = useMemo(
+    () => ({ locale, address, switchLocale, lookup, sentIn, dismissSentIn }),
+    [locale, address, switchLocale, lookup, sentIn, dismissSentIn],
+  )
 
   const ready = usePhrasesReady(locale)
 

@@ -13,6 +13,7 @@ export const phrases: Phrases = {
   "Beta version": "Versi beta",
   "Planned launch {0}": "Rencana rilis {0}",
   "Close notice": "Tutup pemberitahuan",
+  "Switched to {0}": "Dialihkan ke {0}",
   to: "→",
   Before: "Sebelum",
   After: "Sesudah",

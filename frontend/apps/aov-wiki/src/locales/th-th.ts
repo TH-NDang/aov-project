@@ -13,6 +13,7 @@ export const phrases: Phrases = {
   "Beta version": "เวอร์ชันเบต้า",
   "Planned launch {0}": "คาดว่าจะเปิดตัว {0}",
   "Close notice": "ปิดประกาศ",
+  "Switched to {0}": "เปลี่ยนเป็นภาษา{0}แล้ว",
   to: "→",
   Before: "ก่อน",
   After: "หลัง",
