@@ -140,7 +140,7 @@ export function HeroDirectory() {
   const filtersLabel = wikiText(locale, "Bộ lọc tướng", "Hero filters")
   const found = visibleHeroes.length
   const letters =
-    layout === "compact" && library.sort === "name" && !hasFilters
+    library.sort === "name" && !hasFilters
       ? library.runs.map((run) => ({ key: run.key, label: run.label ?? "", count: run.heroes.length }))
       : []
   const title = hasFilters ? wikiText(locale, "Kết quả", "Results") : wikiText(locale, "Tất cả tướng", "All heroes")

@@ -17,14 +17,18 @@ const READING_LINE = 140
 const ARRIVAL_MS = 900
 /** How far apart, one card after the next, the light starts across the run (hero-library-grid.css). */
 const ARRIVAL_STEP_MS = 35
+/** How much of the screen, from the bottom, the list has to cover before a column in the margin comes out. */
+const MARGIN_ENTRY = 0.25
 
 /**
- * The letters of the library down the right edge of a phone or a narrow window, as in a contact list. The letter under
+ * The letters of the library down the right edge of a phone or a narrow window, as in a contact list, and in the margin
+ * beside the list on a wide one. The letter under
  * the pointer or the finger lights, and a small tip beside it points at it with how many heroes it holds. The column
  * itself stays still and straight. A mouse resting on the column only shows; a click jumps. A finger, or a pressed mouse, jumps to each letter it
  * slides over, and the run it lands on lights up a moment in the list, so the eye finds it. Between times the column
- * lights the letter being read. It stays out of sight until the grid `gridId` has risen to where the column starts, so it
- * never lies over what stands above the list.
+ * lights the letter being read. Where it lies over the page's edge it stays out of sight until the grid `gridId` has risen
+ * to where the column starts, so it never covers what stands above the list; in the margin it is there as soon as the
+ * list is well in view.
  */
 export function HeroLetterRail({ letters, gridId }: { letters: Letter[]; gridId: string }) {
   const { locale } = useWikiContext()
@@ -37,6 +41,7 @@ export function HeroLetterRail({ letters, gridId }: { letters: Letter[]; gridId:
   const release = useRef<number | undefined>(undefined)
   const lit = useRef<HTMLElement[]>([])
   const unlight = useRef<number | undefined>(undefined)
+  const landed = useRef<{ key: string; at: number } | null>(null)
 
   useEffect(() => {
     const grid = document.getElementById(gridId)
@@ -45,7 +50,10 @@ export function HeroLetterRail({ letters, gridId }: { letters: Letter[]; gridId:
     let observer: IntersectionObserver | undefined
     const watch = () => {
       observer?.disconnect()
-      const below = Math.max(0, Math.round(window.innerHeight - column.getBoundingClientRect().top))
+      const inMargin = column.offsetLeft >= grid.getBoundingClientRect().right
+      const below = inMargin
+        ? Math.round(window.innerHeight * MARGIN_ENTRY)
+        : Math.max(0, Math.round(window.innerHeight - column.getBoundingClientRect().top))
       observer = new IntersectionObserver(([entry]) => setShown(!!entry?.isIntersecting), {
         rootMargin: `0px 0px -${below}px`,
       })
@@ -78,6 +86,10 @@ export function HeroLetterRail({ letters, gridId }: { letters: Letter[]; gridId:
         if (!card || card.getBoundingClientRect().top > READING_LINE) break
         current = letter.key
       }
+      // Several letters can share a row of a wide grid, and the last ones never rise to the line: the letter jumped to
+      // stays lit for as long as the list rests where the jump left it.
+      if (landed.current && Math.abs(window.scrollY - landed.current.at) < 2) current = landed.current.key
+      else landed.current = null
       setHere(current)
     }
     const schedule = () => {
@@ -128,6 +140,8 @@ export function HeroLetterRail({ letters, gridId }: { letters: Letter[]; gridId:
     if (reached.current === key) return
     reached.current = key
     document.getElementById(heroRunAnchor(key))?.scrollIntoView({ block: "start" })
+    landed.current = { key, at: window.scrollY }
+    setHere(key)
     lightRun(key)
     // A small tick under the finger at each new letter, where the phone allows it.
     if (touch) navigator.vibrate?.(4)

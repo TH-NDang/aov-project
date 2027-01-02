@@ -129,6 +129,12 @@
 .wiki-hero-library-grid[data-rail] {
   padding-right: calc(var(--wiki-scrollbar-room, 0px) + 18px);
 }
+/* A wide page has a margin for it (hero-letter-rail.css). */
+@media (min-width: 1320px) {
+  .wiki-hero-library-grid[data-rail] {
+    padding-right: 0;
+  }
+}
 /* While a search or a filter is on, the index cards step aside so the heroes it keeps read as one run. */
 .wiki-hero-library-grid[data-filtering] > .wiki-hero-letter {
   display: none;

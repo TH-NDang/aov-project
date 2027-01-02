@@ -1,6 +1,7 @@
 /*
  * A slim column on the right edge, centred between the pinned bars and the bottom of the screen. The grid leaves room
- * for it (hero-library-grid.css, data-rail), so it covers no card.
+ * for it (hero-library-grid.css, data-rail), so it covers no card; from 1320px on it stands in the margin beside the
+ * list, and the grid keeps its full width.
  */
 .wiki-hero-letter-rail {
   position: fixed;
@@ -54,6 +55,22 @@
   font: 700 0.75rem/1rem var(--wiki-font-display);
   cursor: pointer;
   transition: color 120ms;
+}
+@media (min-width: 1320px) {
+  .wiki-hero-letter-rail {
+    right: calc((100% - var(--aov-page-max)) / 2 + var(--wiki-gutter) - 36px);
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* The reach stops at the cards on one side and goes on to the margin on the other. */
+  .wiki-hero-letter-rail::before {
+    inset: -12px -12px -12px -6px;
+  }
+  .wiki-hero-letter-rail > button {
+    min-height: min(22px, calc((100dvh - var(--wiki-header-height) - 96px) / 26));
+  }
 }
 /* The letter being read. */
 .wiki-hero-letter-rail > button[aria-current] {
