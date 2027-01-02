@@ -31,7 +31,6 @@
   margin-right: 2px;
   border-bottom: 2px solid var(--hub-border-strong);
   border-left: 2px solid var(--hub-border-strong);
-  border-bottom-left-radius: 6px;
 }
 .cp-event-part-head > a:hover {
   color: var(--hub-text);

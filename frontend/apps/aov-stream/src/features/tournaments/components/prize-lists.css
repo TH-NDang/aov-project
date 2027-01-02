@@ -71,7 +71,7 @@
 }
 .tn-prize-row-mark > span {
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   background: var(--hub-raised);
   color: var(--hub-text-soft);
   font-size: 13px;

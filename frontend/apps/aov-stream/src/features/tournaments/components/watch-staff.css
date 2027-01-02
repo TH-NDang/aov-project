@@ -4,7 +4,7 @@
  */
 .tn-watch-staff {
   --stream-image-size: 18px;
-  --stream-image-radius: 4px;
+  --stream-image-radius: var(--aov-radius-control);
   --stream-image-initials: 0px;
   position: relative;
   display: flex;
@@ -52,7 +52,6 @@
   bottom: -3px;
   left: 0;
   height: 2px;
-  border-radius: 1px;
   background: rgb(255 255 255 / 8%);
   pointer-events: none;
 }
@@ -62,7 +61,6 @@
   bottom: 0;
   left: var(--rail-from, 0);
   width: var(--rail-size, 100%);
-  border-radius: 1px;
   background: color-mix(in srgb, var(--aov-stream-grey-light) 55%, transparent);
 }
 /* A stretch of the game: its draft, or its play between two pauses. */
@@ -71,7 +69,7 @@
   top: 0;
   height: calc(var(--staff-lane) * 2 + var(--staff-line));
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   background: color-mix(in srgb, var(--aov-stream-grey-light) 9%, var(--aov-stream-night));
 }
 .tn-watch-staff-band[data-kind="DRAFT"] {

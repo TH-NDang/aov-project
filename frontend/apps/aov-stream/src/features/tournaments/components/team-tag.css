@@ -1,7 +1,7 @@
 /* A team in a line of teams: a small logo and its short name. */
 .tn-tag {
   --stream-image-size: 24px;
-  --stream-image-radius: 6px;
+  --stream-image-radius: var(--aov-radius-control);
   display: inline-flex;
   min-width: 0;
 }
@@ -32,7 +32,7 @@
 }
 .tn-tag[data-size="small"] {
   --stream-image-size: 18px;
-  --stream-image-radius: 5px;
+  --stream-image-radius: var(--aov-radius-control);
 }
 .tn-tag[data-size="small"] > a {
   gap: 5px;

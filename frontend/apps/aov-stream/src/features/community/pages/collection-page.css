@@ -17,6 +17,7 @@
   gap: 24px;
   padding: 24px;
   border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .cl-head-words {
@@ -87,7 +88,7 @@
     gap: 14px;
     margin: calc(-1 * var(--hub-layout-gap)) calc(-1 * var(--hub-gutter)) 0;
     padding: 16px;
-    border-radius: 0;
+    border-width: 0 0 1px;
   }
   .cl-head h1 {
     font-size: 24px;

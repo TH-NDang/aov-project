@@ -6,6 +6,7 @@
   display: grid;
   overflow: hidden;
   border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .tn-forecast > * {

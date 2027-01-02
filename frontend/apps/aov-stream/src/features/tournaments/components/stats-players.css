@@ -9,6 +9,7 @@
   gap: 0;
   padding: 20px 8px;
   border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .tn-players-lane {
@@ -41,7 +42,7 @@
   height: var(--logo, 28px);
   flex: none;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   background: var(--hub-raised);
 }
 .tn-players-lead {
@@ -88,7 +89,7 @@
   display: grid;
   justify-items: end;
   grid-area: mvp;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
 }
 .tn-players-mvp > b {
   color: var(--hub-text);
@@ -120,10 +121,10 @@
 }
 .tn-players-face {
   --portrait: var(--face, 40px);
-  --portrait-radius: 8px;
+  --portrait-radius: var(--hub-radius-sm);
   position: relative;
   display: grid;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
 }
 .tn-players-face > b {
   position: absolute;
@@ -131,7 +132,7 @@
   bottom: -3px;
   min-width: 18px;
   padding: 0 4px;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-bg);
   color: var(--hub-text);
   font-size: 12px;
@@ -171,7 +172,7 @@
 }
 .tn-players-mvps {
   min-width: 24px;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   color: var(--hub-text-soft);
   font-weight: 600;
   text-align: right;
@@ -191,21 +192,24 @@
   --logo: 40px;
   --face: 30px;
   display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
   list-style: none;
 }
 /* Alone in its row, the list runs in two columns, as the two parts would stand. */
 @media (min-width: 900px) {
   .tn-players-pools[data-wide] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 56px;
+  }
+  .tn-players-pools[data-wide] > :nth-child(even) {
+    border-left: 1px solid var(--hub-border);
   }
 }
+/* A line in the panel of a list of facts (fact-row.css). */
 .tn-players-pools > li {
   display: grid;
-  min-height: 64px;
+  min-height: 62px;
+  margin-top: -1px;
+  padding-inline: 12px;
+  border-top: 1px solid var(--hub-border);
   grid-template-columns: var(--logo) minmax(88px, 0.7fr) minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
@@ -218,7 +222,7 @@
   display: grid;
   min-width: 32px;
   justify-items: end;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
 }
 .tn-players-count > b {
   color: var(--hub-text);
@@ -239,7 +243,7 @@
     grid-template-columns: none;
     margin-inline: -16px;
     padding: 16px 4px;
-    border-radius: 0;
+    border-inline: 0;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;

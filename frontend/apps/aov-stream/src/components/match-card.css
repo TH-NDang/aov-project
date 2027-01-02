@@ -1,6 +1,5 @@
 /*
- * A match as a column of the board around an arena: two rows of team and score under a rule, which takes the weight of
- * the round. Positioned so the hidden copy LocalTime keeps of each time stays inside it: in a strip that scrolls
+ * A match as a pale card: two rows of team and score, the round at the foot in the colour of its weight. Positioned so the hidden copy LocalTime keeps of each time stays inside it: in a strip that scrolls
  * sideways it would otherwise escape the scroller and widen the page on phones.
  */
 .tn-match {
@@ -9,22 +8,18 @@
   min-width: 0;
   align-content: start;
   gap: 8px;
-  padding: 11px 0 4px;
-  border-top: 2px solid var(--hub-border-strong);
+  padding: 11px 12px 12px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
   color: var(--hub-text);
-  transition: border-color 160ms;
-}
-.tn-match[data-weight="closing"] {
-  border-top-color: var(--hub-accent);
-}
-.tn-match[data-weight="final"] {
-  border-top-color: light-dark(var(--aov-game-gold), var(--aov-medal-gold));
+  transition: background-color 120ms;
 }
 .tn-match[data-live] {
-  border-top-color: var(--hub-red);
+  border-color: var(--hub-red);
 }
-a.tn-match:is(:hover, :focus-visible) {
-  border-top-color: var(--hub-text);
+a.tn-match:hover {
+  background: var(--hub-hover);
 }
 a.tn-match:hover .tn-match-team > strong {
   text-decoration: underline;

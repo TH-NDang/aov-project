@@ -1,4 +1,4 @@
-/* The filter button of a phone's sheet is drawn as a field elsewhere; beside the search it is a pill like it. */
+/* The filter button of a phone's sheet is drawn as a field elsewhere; beside the search it is a plate like it. */
 .tn-find-filter {
   border-radius: var(--aov-radius-pill);
   font-size: 13px;

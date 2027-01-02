@@ -46,7 +46,7 @@
   height: 36px;
   flex: none;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   color: var(--hub-text-soft);
 }
 .hub-music-press:hover {
@@ -89,7 +89,6 @@
 .hub-music-bars i {
   width: 4px;
   height: 30%;
-  border-radius: 1px;
   background: var(--hub-accent);
 }
 .hub-music-bars i:nth-child(2) {
@@ -134,7 +133,7 @@
   height: 36px;
   flex: none;
   margin-right: 10px;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   object-fit: cover;
 }
 

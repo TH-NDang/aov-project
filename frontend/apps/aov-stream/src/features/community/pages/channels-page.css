@@ -62,10 +62,10 @@ ul.nc-cards {
 }
 @media (max-width: 599.98px) {
   .nc-cards {
-    gap: 22px;
+    gap: 10px;
   }
   .nc-ghost {
-    height: 134px;
+    height: 148px;
   }
 }
 @media (max-width: 899.98px) {

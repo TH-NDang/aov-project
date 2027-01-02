@@ -94,7 +94,7 @@
     bottom: calc(100% + 8px);
     left: 50%;
     padding: 2px 8px;
-    border-radius: var(--aov-radius-pill);
+    border-radius: 50%;
     background: var(--hub-text);
     color: var(--hub-surface);
     content: attr(data-label);

@@ -12,7 +12,7 @@
 }
 .tn-podium-champion {
   --stream-image-size: 132px;
-  --stream-image-radius: 22px;
+  --stream-image-radius: var(--hub-radius);
   --stream-image-initials: 36px;
   display: flex;
   align-items: center;
@@ -87,7 +87,7 @@
 }
 .tn-podium-places > li {
   --stream-image-size: 40px;
-  --stream-image-radius: 9px;
+  --stream-image-radius: var(--hub-radius-sm);
   display: grid;
   grid-template-columns: 34px 40px minmax(0, 1fr);
   align-items: center;
@@ -120,7 +120,7 @@
   }
   .tn-podium-champion {
     --stream-image-size: 84px;
-    --stream-image-radius: 16px;
+    --stream-image-radius: var(--hub-radius);
     gap: 16px;
     padding: 18px;
   }

@@ -1,5 +1,5 @@
 /* A team's or a player's card over the name on a wide screen. Its point stands outside its edge, so the card itself
-   does not clip; what it holds keeps to its rounded corners. */
+   does not clip; what it holds keeps within its frame. */
 .tn-name-glance {
   width: 300px;
   max-width: calc(100vw - 24px);
@@ -10,7 +10,7 @@
   background: var(--hub-surface);
   box-shadow: var(--hub-shadow-lg);
 }
-/* A card never runs past the window: taller than the room beside the name, it scrolls within its rounded edge. */
+/* A card never runs past the window: taller than the room beside the name, it scrolls within its frame. */
 .tn-name-glance-body {
   max-height: var(--radix-hover-card-content-available-height, none);
   overflow-y: auto;

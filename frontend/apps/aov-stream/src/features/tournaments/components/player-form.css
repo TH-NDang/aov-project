@@ -19,11 +19,11 @@
 }
 .tn-recent-game {
   --portrait: 30px;
-  --portrait-radius: 7px;
+  --portrait-radius: var(--aov-radius-control);
   position: relative;
   display: grid;
   padding: 2px;
-  border-radius: 9px;
+  border-radius: var(--hub-radius-sm);
   background: var(--hub-line);
 }
 .tn-recent-game[data-won] {

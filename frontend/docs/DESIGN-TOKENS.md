@@ -115,17 +115,25 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 ## Hình khối và bề mặt
 
 - Bo góc: 6px cho điều khiển (`--aov-radius-control`), 10px cho thẻ (`--aov-radius-card`), 14px cho ảnh lớn
-  (`--aov-radius-media`); chỉ chip và ảnh đại diện mới bo tròn hẳn (`--aov-radius-pill`).
+  (`--aov-radius-media`), 4px cho dấu nhỏ (`--aov-radius-mark`), 8px cho menu (`--aov-radius-menu`), 18px cho ngăn kéo
+  (`--aov-radius-sheet`); chip và công tắc bo tròn hẳn (`--aov-radius-pill`). Cái gì vốn là hình tròn thì viết `50%`.
+- **Stream vuông góc** (chủ dự án, 2/1/2027, theo phần đội hình của phòng xem): `apps/aov-stream/src/stream.css` đặt mọi
+  token bo góc ở trên về `0px`, nên một chỗ đổi là cả app đổi, kể cả phần mượn từ `@aov/ui`. Chỉ còn tròn: ảnh đại diện
+  của người và kênh, thứ game vẽ tròn (phép, ngọc, phù hiệu, mục tiêu lớn), chấm, nút phát, núm kéo. Stylesheet của Stream
+  không tự ghi số px cho góc: dùng token, hoặc `50%` (`lint/source-rules.ts` bắt lỗi này).
+- Khung của Stream: nền nhạt `--hub-surface`, viền mảnh 1px `--hub-border`, rê chuột thì nền `--hub-hover`; không bóng, không
+  vạch màu. Một danh sách để trần thì vào một khung như vậy, các hàng ngăn nhau bằng đường 1px (`.tn-fact-list` cho các hàng
+  số liệu của giải). Khung chạy sát hai mép màn hình điện thoại thì bỏ viền hai bên.
 - Không lồng khung trong khung, và không dùng một khung cho mọi chỗ. Cách trình bày từng loại nội dung nằm trong `RESPONSIVE.md`.
 - Một mục gồm tiêu đề và nội dung nằm thẳng trên nền trang; chỉ thứ bấm được hoặc nhóm cần
   tách biệt mới là thẻ. Bên trong một thẻ, các phần ngăn nhau bằng khoảng trống hoặc đường kẻ mảnh, không bằng thẻ khác.
-- Thẻ dùng màu nền `--aov-surface`, không thêm viền và bóng. Trạng thái rê chuột dùng `--aov-raised`. Trên Wiki, thứ được rê chuột qua không nhích lên hay nảy lên (chủ dự án, 29/11/2026): chỉ đổi màu nền hoặc viền; ảnh bên trong cũng không phóng to (chủ dự án, 29/11/2026). Thẻ đang chọn có
-  viền 1px màu nhấn (Wiki: xám sáng) và nền nhấn rất nhạt. Riêng ô trận trong nhánh đấu của Stream (`.tn-node`) giữ viền mảnh vì nằm
-  dày đặc; một trận trong lưới (`.tn-match`) không khung, chỉ có vạch phía trên cho biết sức nặng của vòng.
+- Trên Wiki và Admin, thẻ dùng màu nền `--aov-surface`, không thêm viền và bóng (Stream: xem trên). Trạng thái rê chuột dùng `--aov-raised`. Trên Wiki, thứ được rê chuột qua không nhích lên hay nảy lên (chủ dự án, 29/11/2026): chỉ đổi màu nền hoặc viền; ảnh bên trong cũng không phóng to (chủ dự án, 29/11/2026). Thẻ đang chọn có
+  viền 1px màu nhấn (Wiki: xám sáng) và nền nhấn rất nhạt. Trên Stream, một trận trong lưới (`.tn-match`) là một khung như
+  mọi khung khác; trận đang trực tiếp có viền đỏ.
 - Các hàng của một danh sách ngăn nhau bằng đường 1px `--aov-line`.
 - Trang Giải đấu và Hệ thống giải của Stream không dùng đường kẻ để phân mục (chủ dự án, 24/12/2026): mỗi nhóm (một ngày
   đấu, một nhóm giải) là một khung nền `--panel` có dải tên nền `--panel-head`; bên trong chỉ ngăn bằng khoảng trống. Trên
-  điện thoại khung chạy sát hai mép, không bo góc.
+  điện thoại khung chạy sát hai mép.
 - Trên Wiki mọi đường viền chỉ một màu xám (chủ dự án, 29/11/2026): viền, vòng chọn, vành khung game, đường kẻ, gạch
   chân tab và vòng focus lấy một trong ba mức khai báo ở `apps/aov-wiki/src/wiki.css`: `--wiki-edge` (cùng độ sáng
   với màu vàng, nên viền giữ độ nặng), `--wiki-edge-bright` (mục đang chọn, focus bằng bàn phím) và `--wiki-edge-dark`
@@ -176,9 +184,9 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   theo giao diện thì thêm vào đó.
 - Phòng xem của một trận đứng trên `--aov-stream-night`, video thu nhỏ ở góc trên `--aov-stream-dusk`, ở cả hai giao diện
   (`.tn-night`).
-- Chip cao 32px, bo tròn; chip của Stream cao 40px trên compact, vừa một ngón tay. Chip đang chọn: Wiki viền xám sáng
+- Chip cao 32px, bo tròn (Stream: vuông góc); chip của Stream cao 40px trên compact, vừa một ngón tay. Chip đang chọn: Wiki viền xám sáng
   trên nền nhấn nhạt, Stream tô đặc màu nhấn (`.hub-pills`). Bộ lọc chỉ có icon thì ghi thêm tên ở những chỗ đủ rộng.
-- Trên Stream, thanh đổi phần hay cách xem (`ChoiceTrack`) bo tròn, nền `--hub-text` 7%, mục đang xem nền `--hub-raised` có
+- Trên Stream, thanh đổi phần hay cách xem (`ChoiceTrack`) là một khung vuông góc, nền `--hub-text` 7%, mục đang xem nền `--hub-raised` có
   viền; thanh đổi thứ tự hay số đo (`ChoiceWords`) là chữ, mục đang dùng có vạch `--hub-accent` 2px bên dưới. Hai loại không
   thay chỗ nhau.
 - Tab là tab gạch chân trên một hàng; trên compact hàng tab cuộn ngang, không xuống dòng.

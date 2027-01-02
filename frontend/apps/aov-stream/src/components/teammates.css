@@ -15,6 +15,7 @@
   gap: 12px;
   padding: 10px 14px;
   border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
   transition: background-color 120ms;
 }

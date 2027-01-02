@@ -12,7 +12,7 @@
 /* The match after this one. */
 .tn-room-following {
   --stream-image-size: 34px;
-  --stream-image-radius: 8px;
+  --stream-image-radius: var(--hub-radius-sm);
   --stream-image-plate: transparent;
   display: grid;
   gap: 12px;

@@ -10,6 +10,12 @@
   border-radius: var(--hub-radius);
   isolation: isolate;
 }
+.tm-lead-list {
+  padding: 11px 16px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
 .tm-lead-list h3 {
   display: flex;
   align-items: center;
@@ -21,7 +27,7 @@
 }
 .tm-lead-list ol {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   margin: 0 -8px;
   padding: 0;
   list-style: none;

@@ -1,4 +1,4 @@
-/* The music's button in the bar: round and filled like the bar's others, lit while a track is heard. */
+/* The music's button in the bar: filled like the bar's others, lit while a track is heard. */
 .hub-music-button {
   display: inline-grid;
   width: 36px;
@@ -6,7 +6,7 @@
   flex-shrink: 0;
   place-items: center;
   padding: 0;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-bar-fill);
   color: var(--hub-text-soft);
 }
@@ -28,7 +28,6 @@
 .hub-music-button-bars i {
   width: 3px;
   height: 40%;
-  border-radius: 1px;
   background: currentColor;
   animation: hub-music-button-bounce 760ms ease-in-out infinite alternate;
 }

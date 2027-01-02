@@ -51,7 +51,7 @@
   width: 36px;
   height: 36px;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-surface);
   color: var(--hub-text-soft);
 }

@@ -33,6 +33,7 @@
 }
 .tn-board-years {
   overflow: hidden;
+  border: 1px solid var(--hub-border);
   border-radius: var(--hub-radius);
   background: var(--panel);
 }
@@ -112,7 +113,7 @@
   }
   .tn-board-years {
     margin-inline: calc(-1 * var(--hub-gutter));
-    border-radius: 0;
+    border-inline: 0;
     /* Room for the last year to stand clear of the fading edge. */
     padding-right: 24px;
     overflow-x: auto;

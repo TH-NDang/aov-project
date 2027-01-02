@@ -38,7 +38,7 @@
 }
 .tn-fight-head {
   --stream-image-size: 22px;
-  --stream-image-radius: 6px;
+  --stream-image-radius: var(--aov-radius-control);
   display: flex;
   min-width: 0;
   flex-wrap: wrap;
@@ -61,7 +61,7 @@
 .tn-fight-head > .tn-fight-share {
   margin: -6px -6px -6px auto;
 }
-/* Which pill of the line of time over the list it is. */
+/* Which part of the line of time over the list it is. */
 .tn-fight-head > .tn-fight-number {
   color: var(--hub-muted);
   font-size: 12px;

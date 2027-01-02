@@ -1,7 +1,5 @@
 .tn-fact-comebacks {
   --fact-row: 44px;
-  margin: 0;
-  padding: 0;
 }
 /* The score of the side that won is green, as everywhere. */
 .tn-fact-comeback-score {
@@ -12,7 +10,7 @@
 .tn-fact-comeback-from {
   display: inline-block;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   background: color-mix(in srgb, var(--result-won) 16%, transparent);
   color: var(--hub-text);
   font-size: 12px;
@@ -30,7 +28,7 @@
   width: 24px;
   height: 24px;
   place-items: center;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-raised);
   opacity: 0.45;
 }

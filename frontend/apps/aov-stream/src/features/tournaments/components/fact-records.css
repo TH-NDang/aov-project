@@ -8,14 +8,14 @@
   --fact-art: 76px;
   display: grid;
   min-width: 0;
-  margin: 0;
-  padding: 0;
 }
 /* Alone across its row, the lines run in two columns, as two parts side by side would. */
 @media (min-width: 900px) {
   .tn-fact-records[data-wide] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 56px;
+  }
+  .tn-fact-records[data-wide] > :nth-child(even) {
+    border-left: 1px solid var(--hub-border);
   }
 }
 /* A team's logo takes a hero picture's square, on the raised ground a logo plate has. */
@@ -26,7 +26,7 @@
   height: var(--fact-portrait);
   flex: none;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   background: var(--hub-raised);
 }
 /* The share won over the games won and lost, at the end of the line; a share the table would tone is toned. */
@@ -62,13 +62,14 @@
 @media (min-width: 900px) {
   .tn-fact-kinds[data-wide][data-kinds="2"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 56px;
+    column-gap: 16px;
   }
 }
 .tn-fact-kind {
   display: grid;
   min-width: 0;
-  gap: 2px;
+  align-content: start;
+  gap: 6px;
 }
 .tn-fact-kind-name {
   margin: 0;

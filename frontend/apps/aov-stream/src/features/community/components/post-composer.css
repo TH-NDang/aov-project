@@ -19,7 +19,7 @@
   padding: 0 18px;
   overflow: hidden;
   border: 0;
-  border-radius: 22px;
+  border-radius: var(--hub-radius);
   background: var(--hub-surface);
   color: var(--hub-muted);
   font-size: 15px;
@@ -58,7 +58,8 @@
   min-width: 0;
   gap: 12px;
   padding: 10px 16px 16px;
-  border-radius: 4px 18px 18px;
+  border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .pw-kinds {
@@ -157,7 +158,7 @@
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-action);
   box-shadow: var(--aov-shadow-lg);
   color: var(--hub-on-action);

@@ -83,7 +83,7 @@ tr[data-ends="ON"][data-first] > td.tn-swt-place {
 }
 .tn-swt-who {
   --stream-image-size: 26px;
-  --stream-image-radius: 6px;
+  --stream-image-radius: var(--aov-radius-control);
   display: flex;
   min-width: 0;
   min-height: 48px;
@@ -121,7 +121,7 @@ tr[data-ends="OUT"] .tn-swt-who > span:first-child {
   height: 24px;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   color: var(--hub-text);
   font-size: 14px;
   font-weight: 700;
@@ -153,7 +153,7 @@ td.tn-swt-games small {
 .tn-swt-match,
 .tn-swt-next {
   --stream-image-size: 20px;
-  --stream-image-radius: 4px;
+  --stream-image-radius: var(--aov-radius-control);
   --peek-page: var(--swt-row);
   position: relative;
   display: flex;
@@ -162,7 +162,7 @@ td.tn-swt-games small {
   align-items: center;
   gap: 8px;
   padding: 4px 10px 4px 6px;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   background: color-mix(in srgb, var(--hub-text) 5%, var(--swt-row));
   color: var(--hub-text);
   font-size: 13px;
@@ -187,7 +187,7 @@ td.tn-swt-games small {
   align-items: center;
   justify-content: center;
   padding: 0 4px;
-  border-radius: 5px;
+  border-radius: var(--aov-radius-control);
   font-size: 13px;
   font-style: normal;
   font-weight: 700;
@@ -275,7 +275,7 @@ td.tn-swt-ahead::before {
   display: block;
   height: 38px;
   border: 1px dashed var(--hub-border);
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
 }
 
 .tn-swt-legend {
@@ -315,7 +315,7 @@ td.tn-swt-ahead::before {
   }
   .tn-swt-who {
     --stream-image-size: 20px;
-    --stream-image-radius: 5px;
+    --stream-image-radius: var(--aov-radius-control);
     gap: 6px;
     padding: 0 4px 0 2px;
     font-size: 13px;

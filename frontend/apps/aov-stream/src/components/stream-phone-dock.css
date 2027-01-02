@@ -1,6 +1,6 @@
 /*
  * Stream's phone bar: the top bar's frosted surface at the bottom edge, four places of equal width, the open one in
- * the accent with a soft pill behind its mark. The search is lit while it is open, as a place is.
+ * the accent with a soft plate behind its mark. The search is lit while it is open, as a place is.
  */
 .sd-dock {
   display: grid;
@@ -40,7 +40,7 @@
   width: 52px;
   height: 30px;
   place-items: center;
-  border-radius: var(--aov-radius-pill);
+  border-radius: var(--aov-radius-control);
   transition: background-color 150ms ease-out;
 }
 /* Unread notifications: the bell's accent as a dot at the mark's upper right, ringed in the bar's colour. */

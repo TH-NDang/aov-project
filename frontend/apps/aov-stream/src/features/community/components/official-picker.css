@@ -14,6 +14,7 @@
   max-width: 100%;
   align-items: center;
   border-radius: var(--aov-radius-pill);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .op-channel[data-chosen] {

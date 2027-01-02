@@ -1,10 +1,14 @@
 /*
  * What each side won as a small table of shares with no bars: a share over the games it counts, in its side's colour
- * where that side won more, quiet where it won fewer. The whole competition's line leads, a step larger.
+ * where that side won more, quiet where it won fewer. The whole competition's line leads, a step larger. A pale panel, as
+ * the lists beside it, a hairline between two lines.
  */
 .tn-fact-sides {
   width: 100%;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
   border-spacing: 0;
+  background: var(--hub-surface);
   color: var(--hub-text-soft);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
@@ -12,12 +16,12 @@
 }
 .tn-fact-sides th,
 .tn-fact-sides td {
-  padding: 6px 0;
+  padding: 6px 12px;
   text-align: right;
   vertical-align: middle;
 }
 .tn-fact-sides thead th {
-  padding-top: 0;
+  padding-block: 9px 8px;
   color: var(--hub-muted);
   font-size: 13px;
   font-weight: 600;
@@ -30,11 +34,13 @@
   width: 10px;
   height: 10px;
   margin-right: 6px;
-  border-radius: 3px;
   background: var(--hub-blue);
 }
 .tn-fact-sides thead th[data-side="RED"]::before {
   background: var(--hub-red);
+}
+.tn-fact-sides tbody > tr > * {
+  border-top: 1px solid var(--hub-border);
 }
 .tn-fact-sides tbody th {
   font-weight: 400;
@@ -47,7 +53,7 @@
 .tn-fact-sides td > a {
   display: inline-grid;
   justify-items: end;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
 }
 .tn-fact-sides td b {
   color: var(--hub-text-soft);

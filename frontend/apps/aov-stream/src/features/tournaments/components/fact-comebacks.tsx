@@ -40,7 +40,7 @@ export function FactComebacks({ data, comebacks }: { data: StatsData; comebacks:
       )}
       rank="part"
     >
-      <ol className="tn-fact-comebacks">
+      <ol className="tn-fact-list tn-fact-comebacks">
         {fold.rows.map(({ seriesId, game: { entry, day }, winnerId, loserId, marks, behind, low }) => {
           const result = score(tally(marks))
           const [winner, loser] = [names.team(winnerId), names.team(loserId)]

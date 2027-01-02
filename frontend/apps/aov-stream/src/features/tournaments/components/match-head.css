@@ -114,7 +114,7 @@
   height: 104px;
   flex: none;
   border: 1px dashed color-mix(in srgb, var(--hub-text) 40%, transparent);
-  border-radius: 20px;
+  border-radius: var(--hub-radius);
 }
 .tn-duel-score {
   display: grid;
@@ -337,7 +337,7 @@ html[data-room] .tn-scorebar {
 }
 .tn-scorebar-board {
   --stream-image-size: 24px;
-  --stream-image-radius: 6px;
+  --stream-image-radius: var(--aov-radius-control);
   display: flex;
   min-width: 0;
   height: 40px;

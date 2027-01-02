@@ -16,7 +16,7 @@
 }
 /* A hero not picked yet while the game is being drafted: its place is open, in a dashed line. */
 .tn-pick-open {
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   outline: 1px dashed var(--hub-border-strong);
   outline-offset: -1px;
   aspect-ratio: 1;
@@ -33,6 +33,7 @@
   overflow: hidden;
   container-type: inline-size;
   border-radius: var(--hub-radius-sm);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .tn-game-list > .tn-game-skeleton {

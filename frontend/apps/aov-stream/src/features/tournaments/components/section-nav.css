@@ -73,7 +73,7 @@
   }
 }
 
-/* The round button in the corner; while the page scrolls down it slips into the edge, a sliver of it still showing. */
+/* The button in the corner; while the page scrolls down it slips into the edge, a sliver of it still showing. */
 .tn-toc-fab {
   position: fixed;
   z-index: 43;
