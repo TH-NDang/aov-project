@@ -177,6 +177,15 @@ class MatchFinderTest {
 
         assertThat(MatchFinder.find(new Shown("NEIL 拉茲一控四，DCG YANYAN 一屁股全收光！", null, after, List.of(), List.of(RAZ)),
                 List.of(duel)).orElseThrow().playerName()).isEqualTo("Neil");
+        // The hero of the title is Neil's, the screen the one of the player it is tagged with.
+        var tagged = MatchFinder
+                .find(new Shown("NEIL 拉茲一控四，DCG YANYAN 一屁股全收光！#傳說對決 #POV #YANYAN", null, after, List.of(),
+                        List.of(RAZ)), List.of(duel))
+                .orElseThrow();
+        assertThat(tagged.playerName()).isEqualTo("Yanyan");
+        assertThat(tagged.match()).isNull();
+        assertThat(MatchFinder.find(new Shown("NEIL 與 YANYAN 對決！#YANYAN", null, after, List.of(), List.of(TORO)),
+                List.of(duel)).orElseThrow().match().seriesId()).isEqualTo(duel.seriesId());
         // A player who praises a teammate: the video may be about either.
         assertThat(MatchFinder.find(new Shown("綠哥出手！FW Neil 直誇 NaiLiu 你真的很強！", null, after, List.of(), List.of()),
                 List.of(duel))).isEmpty();

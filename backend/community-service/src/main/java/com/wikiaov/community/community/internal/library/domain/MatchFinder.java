@@ -17,7 +17,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
@@ -59,17 +61,24 @@ public final class MatchFinder {
                 && match.playedAt().isAfter(video.publishedAt().minus(WINDOW))).toList();
         var afterSeries = new NamedIn(afterSeries(video.title()));
         var title = new NamedIn(video.title());
+        var tags = new NamedIn(TAG.matcher(video.title()).results().map(MatchResult::group)
+                .collect(Collectors.joining(" ")));
         // The channels' own tags stand in the description: "#GP" is a programme of theirs, not the player GP.
         var words = new NamedIn(video.words() == null ? null : TAG.matcher(video.words()).replaceAll(" "));
 
         var all = played.stream().flatMap(match -> match.players().stream().map(player -> new Seat(match, player)))
                 .toList();
-        var seats = Stream.<Predicate<Seat>>of(seat -> afterSeries.player(seat.player().names()),
-                seat -> title.player(seat.player().names()),
-                seat -> words.playerOf(seat.teamNames(), seat.player().names()),
-                seat -> words.player(seat.player().names()))
-                .map(named -> all.stream().filter(named).toList()).filter(found -> !found.isEmpty())
-                .findFirst().orElse(List.of());
+        // The one player a title is tagged with, "#YANYAN", is the one whose screen it shows, whomever it names besides.
+        var tagged = all.stream().filter(seat -> tags.player(seat.player().names())).toList();
+        boolean byTag = players(tagged) == 1;
+        var seats = byTag
+                ? tagged
+                : Stream.<Predicate<Seat>>of(seat -> afterSeries.player(seat.player().names()),
+                        seat -> title.player(seat.player().names()),
+                        seat -> words.playerOf(seat.teamNames(), seat.player().names()),
+                        seat -> words.player(seat.player().names()))
+                        .map(named -> all.stream().filter(named).toList()).filter(found -> !found.isEmpty())
+                        .findFirst().orElse(List.of());
         boolean named = !seats.isEmpty();
         if (!named) {
             if (video.games().size() < TELLING) {
@@ -81,7 +90,7 @@ public final class MatchFinder {
         var scored = seats.stream().map(seat -> new Scored(seat, agreed(video, seat), teams(seat, title),
                 teams(seat, words))).toList();
         var best = scored.stream().max(Scored.ORDER).orElse(null);
-        if (best == null || best.agreed() < (named ? LEAST_AGREED : 1)) {
+        if (best == null || !byTag && best.agreed() < (named ? LEAST_AGREED : 1)) {
             return Optional.empty();
         }
         var top = scored.stream().filter(one -> Scored.ORDER.compare(one, best) == 0).map(Scored::seat).toList();
@@ -93,7 +102,7 @@ public final class MatchFinder {
         }
 
         var seat = top.getFirst();
-        boolean certain = top.size() == 1
+        boolean certain = top.size() == 1 && best.agreed() >= LEAST_AGREED
                 && (!video.games().isEmpty() || !video.heroIds().isEmpty() || opponentNamed(seat, title, words));
         return Optional.of(new PlayerMatch(seat.player().id(), seat.player().name(),
                 certain ? played(video, seat) : null));

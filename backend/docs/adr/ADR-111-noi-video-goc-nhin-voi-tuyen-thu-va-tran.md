@@ -29,6 +29,8 @@ lần. Các ván đã ghi thì cho biết ai chơi tướng nào ở ván nào, 
      người. Không đoán.
 - **Việc nối chạy lại** khi có ván được công bố trong khoảng ngày của video, vì trận thường được ghi sau khi kênh đăng.
   Biên tập viên bấm "Bỏ nối" thì kết quả đó được giữ.
+- **Tiêu đề gắn thẻ đúng một tuyển thủ (`#YANYAN`) thì đó là người được theo**, dù tiêu đề còn nêu người khác. Tướng của
+  video không khớp người đó thì để trống trận.
 - **Tiêu đề nêu nhiều tuyển thủ thì tướng quyết định.** Tướng không phân được thì lấy người đứng ngay sau tên đội ("SGP Khoa"),
   trừ khi tiêu đề còn nêu đồng đội của người đó: khi ấy để trống. Trong mô tả, tên sau tên đội được xét trước tên đứng một
   mình. Tên ba chữ cái phải viết đúng số chữ ("BOOM" không phải Bờm). Thẻ `#` trong mô tả không kể là tên, vì `#GP` là thẻ
