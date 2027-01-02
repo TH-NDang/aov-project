@@ -60,11 +60,21 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
   chữ mục của ngôn ngữ khác hoặc slug cũ được thay (`replace`) bằng địa chỉ canonical. Trang tĩnh ghi sẵn đường dẫn
   trong (`data-internal-path`) nên hiện ngay; địa chỉ khác của một mục chờ bảng slug rồi mới hiện. Cách chọn nằm ở
   `src/lib/address-resolution.ts`.
-- Đổi ngôn ngữ là mở cùng trang ở địa chỉ của ngôn ngữ kia. Ngôn ngữ đã chọn được lưu (`aov-wiki:browsing:v1`) chỉ để
-  quyết định `/` và địa chỉ cũ dẫn tới đâu.
+- Đổi ngôn ngữ là mở cùng trang ở địa chỉ của ngôn ngữ kia. Trình duyệt lưu (`aov-wiki:browsing:v1`) ngôn ngữ đọc gần nhất
+  (`locale`), để biết `/` và địa chỉ cũ dẫn tới đâu, và ngôn ngữ người đọc tự chọn (`picked`).
+- Liên kết mở từ ngoài vào (ứng dụng nhắn tin, trang khác, địa chỉ dán tay) được thay bằng cùng trang ở ngôn ngữ của người
+  nhận, kèm một dải có nút về ngôn ngữ cũ
+  ([ADR-106](../../../../backend/docs/adr/ADR-106-lien-ket-mo-theo-khu-vuc-nguoi-nhan.md)). Bot, trình duyệt do chương trình
+  điều khiển và người đi từ máy tìm kiếm luôn thấy đúng địa chỉ họ mở, nên chỉ mục không đổi. Cách nhận biết nằm ở
+  `src/lib/arrival.ts`, cách đoán ngôn ngữ ở `src/lib/reader-home.ts`. Muốn mở đúng địa chỉ khi thử bằng tay thì chọn ngôn ngữ
+  đó một lần.
+- Trang tướng và kho không ghi `patch` mở ở phiên bản mà thị trường của người đọc đang chơi; `patch`, `season` và `region`
+  không có với họ thì được bỏ khỏi địa chỉ (`context/wiki-context.tsx`). Liên kết trong trang không bao giờ ghi phiên bản được
+  tự chọn này.
 - Địa chỉ không tiền tố (`/`, `/hero/airi`, `/hero/<uuid>`, `/warehouse/items/<id>`, `?locale=en-US`) là trang chuyển
-  tiếp: `public/address-redirect.js` chọn ngôn ngữ theo `?locale=`, rồi ngôn ngữ đã lưu, rồi tiếng Việt, và giữ query
-  còn lại cùng hash. Không có JavaScript thì `<noscript>` chuyển sang bản tiếng Việt. Canonical của trang chuyển tiếp là
+  tiếp: `public/address-redirect.js` chọn ngôn ngữ theo `?locale=`, rồi ngôn ngữ tự chọn, rồi ngôn ngữ đọc gần nhất,
+  rồi tiếng Việt, và giữ query còn lại cùng hash. Khi phải dùng tới tiếng Việt, nó để lại một ghi chú trong phiên
+  (`aov-wiki:unasked`) để ứng dụng đoán ngôn ngữ như với liên kết mở từ ngoài vào. Không có JavaScript thì `<noscript>` chuyển sang bản tiếng Việt. Canonical của trang chuyển tiếp là
   bản tiếng Việt. Slug cũ (`/vi/kho/trang-bi/ao-choang-cu`) dẫn về slug hiện tại của cùng ngôn ngữ. Trong ứng dụng, địa
   chỉ cũ được chuyển theo cùng thứ tự.
 - Người đọc hay gõ `/wiki` vì Stream và Admin nằm trong thư mục, kể cả sau tiền tố ngôn ngữ. Caddy chuyển `/wiki` về

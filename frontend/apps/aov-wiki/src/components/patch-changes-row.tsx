@@ -41,7 +41,7 @@ export function PatchChangesTitle({ short = false }: { short?: boolean }) {
   if (wholeSeason && short)
     return season ? wikiText(locale, `Mùa ${season}`, `Season ${season}`) : wikiText(locale, "Mùa này", "This season")
   if (wholeSeason) return wikiText(locale, `Thay đổi trong mùa ${season ?? ""}`, `Changed in ${season ?? "the season"}`)
-  if (patch?.onTest)
+  if (patch?.onTest && !patch.playedIn)
     return short
       ? wikiText(locale, "Bản thử nghiệm", "Test build")
       : wikiText(locale, "Thay đổi ở bản thử nghiệm", "Changed in the test build")
@@ -64,9 +64,9 @@ export function PatchChangesTitle({ short = false }: { short?: boolean }) {
 }
 
 /** How long ago the version on screen came out, on the market's calendar; nothing for a season or a test build. */
-export function PatchAgo({ patch }: { patch?: Pick<WikiPatch, "regionalDate" | "onTest"> }) {
+export function PatchAgo({ patch }: { patch?: Pick<WikiPatch, "regionalDate"> }) {
   const { locale, region, regions } = useWikiContext()
-  if (!patch?.regionalDate || patch.onTest) return null
+  if (!patch?.regionalDate) return null
   return patchAgo(patch.regionalDate, regions.find((market) => market.code === region)?.timeZone ?? "UTC", locale)
 }
 

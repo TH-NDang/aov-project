@@ -19,6 +19,8 @@ test("armory tabs and entries live in the path and older query links open the sa
   assert.equal(warehouseListPath("/warehouse/items/ao-choang"), "/warehouse/items")
   assert.equal(warehouseListPath("/warehouse/items"), "/warehouse/items")
   assert.equal(warehouseListPath("/hero/airi"), "/hero/airi")
+  // Another version or market keeps the hero of a build.
+  assert.equal(warehouseListPath("/warehouse/builds/airi"), "/warehouse/builds/airi")
 
   assert.equal(legacyWarehouseTarget(""), "/warehouse/items")
   assert.equal(legacyWarehouseTarget("?tab=unknown"), "/warehouse/items")
