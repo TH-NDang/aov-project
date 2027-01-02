@@ -14,7 +14,7 @@
 /* A logo stands in the lane of its team. */
 .tn-story-lanes {
   --stream-image-size: calc(var(--story-lane) - 1px);
-  --stream-image-radius: 3px;
+  --stream-image-radius: var(--aov-radius-control);
   --stream-image-initials: 0px;
   display: grid;
   width: 26px;

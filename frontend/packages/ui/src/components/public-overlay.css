@@ -20,7 +20,7 @@
   overflow: hidden;
   border: 0;
   border-top: 1px solid var(--drawer-line);
-  border-radius: 18px 18px 0 0;
+  border-radius: var(--aov-radius-sheet) var(--aov-radius-sheet) 0 0;
   background: var(--drawer-surface);
   color: var(--drawer-text);
   box-shadow: var(--aov-shadow-lg);

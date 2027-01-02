@@ -220,12 +220,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.wy-steps > :first-child {
-  border-radius: var(--aov-radius-pill) 4px 4px var(--aov-radius-pill);
-}
-.wy-steps > :last-child {
-  border-radius: 4px var(--aov-radius-pill) var(--aov-radius-pill) 4px;
-}
 
 /* ---------- The head once it is scrolled away ---------- */
 .wy-bar {
@@ -300,7 +294,7 @@
 }
 .wy-bar-place > button {
   --stream-image-size: 28px;
-  --stream-image-radius: 7px;
+  --stream-image-radius: var(--aov-radius-control);
   display: inline-flex;
   min-width: 0;
   height: 36px;

@@ -52,7 +52,6 @@
   width: 9px;
   height: 9px;
   flex: none;
-  border-radius: 2px;
   background: var(--side);
   forced-color-adjust: none;
 }

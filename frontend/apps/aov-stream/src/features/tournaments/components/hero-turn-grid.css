@@ -24,7 +24,6 @@
   width: 8px;
   height: 8px;
   grid-row: span 2;
-  border-radius: 2px;
   background: var(--hub-blue);
 }
 .tn-turns-name > i[data-side="RED"] {

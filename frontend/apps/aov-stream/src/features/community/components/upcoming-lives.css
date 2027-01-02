@@ -40,7 +40,7 @@
   overflow: hidden;
   aspect-ratio: 16 / 9;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   background: var(--hub-raised);
 }
 .ub-picture > img {

@@ -9,9 +9,9 @@
 }
 .tn-find-examples a {
   --portrait: 36px;
-  --portrait-radius: 8px;
+  --portrait-radius: var(--hub-radius-sm);
   --stream-image-size: 36px;
-  --stream-image-radius: 8px;
+  --stream-image-radius: var(--hub-radius-sm);
   display: flex;
   min-height: 52px;
   align-items: center;
@@ -27,7 +27,7 @@
   width: 36px;
   height: 36px;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   background: var(--hub-raised);
   color: var(--hub-text-soft);
 }

@@ -38,7 +38,7 @@
   align-items: center;
   gap: 12px;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   text-align: left;
 }
 .tn-meet-row:hover {

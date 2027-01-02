@@ -135,7 +135,7 @@
 }
 .tn-circuit-place > span {
   --stream-image-size: var(--logo);
-  --stream-image-radius: 7px;
+  --stream-image-radius: var(--aov-radius-control);
   display: grid;
   min-width: 0;
   flex: 1;
@@ -144,7 +144,7 @@
   grid-template-rows: calc(var(--logo) + 8px) auto;
   align-items: center;
   gap: 2px;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   color: var(--hub-muted);
 }
 .tn-circuit-place[data-place="1"] > span {

@@ -14,8 +14,9 @@
   align-items: center;
   gap: 10px;
   padding: 8px 12px 8px 8px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--hub-text) 6%, transparent);
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
   color: var(--hub-text);
   transition: background-color 140ms;
 }

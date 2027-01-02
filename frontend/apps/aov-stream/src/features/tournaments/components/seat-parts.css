@@ -19,7 +19,6 @@
   flex-direction: row-reverse;
 }
 .tn-seat-items {
-  --aov-gear-corner: 0px;
   display: grid;
   min-width: 0;
   align-self: center;

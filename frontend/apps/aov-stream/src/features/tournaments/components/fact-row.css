@@ -1,8 +1,18 @@
 /*
- * A fact on a line, set apart from the next by room alone, with no rule between. Pointed at, its ground reaches past
- * the column on both sides.
+ * Facts in a list: one pale panel, a line a fact, a hairline between two. Each line draws the hairline over itself and
+ * the panel cuts the first one off, so lines that stand two abreast are parted the same way.
  */
+.tn-fact-list {
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
+}
 .tn-fact-row {
+  margin-top: -1px;
+  border-top: 1px solid var(--hub-border);
   list-style: none;
 }
 .tn-fact-row > a,
@@ -12,9 +22,7 @@
   min-height: var(--fact-row, 64px);
   align-items: center;
   gap: var(--fact-gap, 14px);
-  margin-inline: -12px;
   padding: 8px 12px;
-  border-radius: var(--aov-radius-control);
   color: var(--hub-text-soft);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
@@ -54,7 +62,7 @@
 /* A list may set its pictures smaller (`--fact-portrait`) and keep room for more of them (`--fact-art`). */
 .tn-fact-art {
   --portrait: var(--fact-portrait, 44px);
-  --portrait-radius: 8px;
+  --portrait-radius: var(--hub-radius-sm);
   --stream-image-size: 32px;
   --stream-image-radius: var(--aov-radius-control);
   display: flex;

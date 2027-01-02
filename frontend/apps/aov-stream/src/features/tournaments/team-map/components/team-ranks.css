@@ -2,6 +2,10 @@
   display: grid;
   gap: 18px;
   min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
 }
 .tm-ranks h2 {
   display: flex;

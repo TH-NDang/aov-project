@@ -71,6 +71,14 @@ const rules: Rule[] = [
     offenders: sideStripeOffenders,
   },
   {
+    name: "a corner takes the Stream's own values",
+    hint:
+      "Everything is square but a face, a dot and what the game draws round (DESIGN-TOKENS.md). Write a radius token " +
+      "such as var(--hub-radius), which src/stream.css sets for the whole app, or 50% for what is round.",
+    files: files(source, /\.css$/),
+    offenders: cornerOffenders,
+  },
+  {
     name: "a build limit is declared once, in the shared build rules",
     hint: BUILD_LIMIT_HINT,
     files: files(source, /\.tsx?$/),
@@ -141,6 +149,18 @@ const rules: Rule[] = [
     offenders: () => restyles.stale.map((key) => ` ${key}`),
   },
 ]
+
+/** The corners a stylesheet writes as a length of its own instead of a shared value. */
+function cornerOffenders(text: string) {
+  return [...text.matchAll(/(?<![\w-])(border(?:-[a-z]+)*-radius|--[a-z-]*radius):\s*([^;]+);/g)]
+    .filter(([, , value]) =>
+      value!
+        .replace(/var\(--[\w-]+(?:, (?:0|var\(--[\w-]+\)))?\)/g, "")
+        .split(/\s+/)
+        .some((part) => part && !/^(0|0px|50%|inherit)$/.test(part)),
+    )
+    .map(([, property, value]) => ` sets ${property} to ${value}`)
+}
 
 let failed = false
 for (const rule of rules) {

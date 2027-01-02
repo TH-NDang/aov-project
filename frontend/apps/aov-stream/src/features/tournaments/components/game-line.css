@@ -173,14 +173,14 @@
 /* A team's heroes on a faint plate, which reaches into the gaps so the faces stand where the board's seats do. */
 .tn-line-picks {
   --portrait: var(--pick);
-  --portrait-radius: 6px;
+  --portrait-radius: var(--aov-radius-control);
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, var(--pick));
   gap: var(--pick-gap);
   margin-inline: -6px;
   padding: 4px 6px;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   background: color-mix(in srgb, var(--hub-text) 3%, transparent);
 }
 .tn-line-picks[data-slot="a"] {
@@ -191,12 +191,12 @@
 }
 .tn-line-picks > span {
   position: relative;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
 }
 /* A seat whose hero nobody recorded. */
 .tn-line-picks > i {
   height: var(--pick);
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-sunken);
 }
 /* In a list about some heroes the others step back, whoever won; the plate of the MVP stays lit. */
@@ -251,7 +251,7 @@
 }
 .tn-line-bans {
   --portrait: var(--ban, 32px);
-  --portrait-radius: 6px;
+  --portrait-radius: var(--aov-radius-control);
   display: grid;
   justify-content: start;
   grid-auto-flow: column;

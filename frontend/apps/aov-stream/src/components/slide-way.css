@@ -11,7 +11,7 @@
   height: 32px;
   place-items: center;
   border: 1px solid var(--hub-border);
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-surface);
   color: var(--hub-text);
 }

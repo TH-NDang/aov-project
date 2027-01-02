@@ -165,7 +165,7 @@ a.tn-objectives-mark:is(:hover, :focus-visible) > time {
   left: calc(var(--at) * 100%);
   transform: translateX(-50%);
 }
-/* Fights stand on the line itself, over its minutes: a pill as long as the fight, in the colour of the side ahead. */
+/* Fights stand on the line itself, over its minutes: a mark as long as the fight, in the colour of the side ahead. */
 .tn-objectives-line[data-fights] {
   height: 28px;
 }

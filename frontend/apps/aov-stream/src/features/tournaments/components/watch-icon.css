@@ -5,7 +5,7 @@
   height: var(--room-target, 36px);
   flex: none;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   color: var(--hub-text-soft);
   transition: background-color 120ms;
 }

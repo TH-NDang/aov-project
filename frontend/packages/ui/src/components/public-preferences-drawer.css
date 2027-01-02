@@ -6,7 +6,7 @@
   overflow: visible;
   border: 0;
   border-top: 1px solid var(--account-line);
-  border-radius: 18px 18px 0 0;
+  border-radius: var(--aov-radius-sheet) var(--aov-radius-sheet) 0 0;
   touch-action: pan-y;
   animation-duration: 240ms;
 }

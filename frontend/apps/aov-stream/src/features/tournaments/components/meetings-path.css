@@ -59,13 +59,13 @@
 }
 .tn-meet-stop {
   --stream-image-size: 24px;
-  --stream-image-radius: 5px;
+  --stream-image-radius: var(--aov-radius-control);
   display: flex;
   min-height: 51px;
   align-items: center;
   gap: 10px;
   padding: 4px 8px;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   color: var(--hub-text-soft);
   font-size: 14px;
   line-height: 20px;
@@ -142,7 +142,7 @@
 }
 .tn-meet-path[data-look="stack"] .tn-meet-who {
   --stream-image-size: 20px;
-  --stream-image-radius: 4px;
+  --stream-image-radius: var(--aov-radius-control);
   gap: 6px;
   padding-left: 2px;
   font-size: 12px;

@@ -1,4 +1,4 @@
-/* A page's picture: a tile whose corners follow its size, so a logo is never cut by a circle. */
+/* A page's picture: a square tile, so a logo is never cut. */
 .pm {
   display: inline-grid;
   width: var(--pm-size);
@@ -7,7 +7,7 @@
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   overflow: hidden;
-  border-radius: calc(var(--pm-size) * 0.24);
+  border-radius: var(--aov-radius-control);
   background: var(--hub-plate);
   vertical-align: middle;
 }

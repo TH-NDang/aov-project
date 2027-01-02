@@ -44,7 +44,6 @@ a.tn-phase:hover {
 .tn-phase-bars > i {
   height: 5px;
   flex: 1 1 0;
-  border-radius: 3px;
   background:
     linear-gradient(var(--hub-accent), var(--hub-accent)) 0 0 / var(--tn-phase-fill, 0%) 100% no-repeat,
     color-mix(in srgb, var(--hub-text) 18%, transparent);

@@ -4,6 +4,7 @@
   margin: 0;
   padding: 8px 20px;
   border-radius: var(--hub-radius-sm);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
   list-style: none;
 }

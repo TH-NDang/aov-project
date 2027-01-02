@@ -8,6 +8,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: hidden;
   border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .tn-before-head {
@@ -101,7 +102,6 @@
   flex: 1;
   max-width: 180px;
   height: 6px;
-  border-radius: 3px;
   background: var(--hub-sunken);
 }
 .tn-before-bar::after {
@@ -181,7 +181,7 @@
 }
 .tn-before-latest a {
   --stream-image-size: 26px;
-  --stream-image-radius: 7px;
+  --stream-image-radius: var(--aov-radius-control);
   display: flex;
   min-width: 0;
   align-items: center;
@@ -204,7 +204,7 @@
   flex: none;
   min-width: 48px;
   padding: 3px 8px;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   color: var(--result-lost);
   font-size: 15px;
   font-weight: 600;

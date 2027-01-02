@@ -25,18 +25,15 @@
   height: var(--mark-half);
   flex: none;
   align-self: flex-end;
-  border-radius: 0 0 2px 2px;
   background: var(--mark-lost);
 }
 .tn-marks > i[data-won] {
   align-self: flex-start;
-  border-radius: 2px 2px 0 0;
   background: var(--mark-won);
 }
 .tn-marks > i[data-open] {
   align-self: center;
   border: 1px solid var(--hub-muted);
-  border-radius: 2px;
   background: none;
 }
 .tn-marks > i[data-gap] {
@@ -71,15 +68,6 @@
 }
 .tn-marks-tally > i[data-won] {
   background: var(--mark-won);
-}
-.tn-marks-tally > :first-child {
-  border-radius: 2px 0 0 2px;
-}
-.tn-marks-tally > :last-child {
-  border-radius: 0 2px 2px 0;
-}
-.tn-marks-tally > :only-child {
-  border-radius: 2px;
 }
 /*
  * A tally that writes its numbers on itself: the games won at the start of their part, those lost at the end of
@@ -132,7 +120,6 @@
 .tn-marks-legend[data-tally] i {
   width: 10px;
   height: 10px;
-  border-radius: 3px;
   background: var(--mark-lost);
 }
 .tn-marks-legend[data-tally] i[data-won] {

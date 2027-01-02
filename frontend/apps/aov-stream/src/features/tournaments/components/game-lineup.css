@@ -10,6 +10,7 @@
   overflow: hidden;
   container: tn-lineup / inline-size;
   border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .tn-lineup > * {
@@ -91,7 +92,6 @@
   width: 9px;
   height: 9px;
   flex: none;
-  border-radius: 2px;
   background: var(--side);
 }
 .tn-lineup-head[data-slot="a"] .tn-side {
@@ -146,7 +146,7 @@
 /* On a touch screen each seat has a frame of its own (loadout-seat.css), which parts the lanes and needs no ground. */
 @media (hover: none) {
   .tn-lineup {
-    border-radius: 0;
+    border: 0;
     background: none;
   }
   .tn-lane-duel + .tn-lane-duel {

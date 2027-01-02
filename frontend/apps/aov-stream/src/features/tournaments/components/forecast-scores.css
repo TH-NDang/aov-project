@@ -25,7 +25,7 @@
   min-width: 0;
   grid-template-rows: minmax(0, 1fr) auto auto;
   justify-items: center;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   color: var(--hub-text-soft);
   font-size: 13px;
   line-height: 20px;
@@ -42,7 +42,6 @@
 .tn-ends-scores > li > i {
   width: min(100% - 4px, 36px);
   height: max(2px, calc(var(--height) * 58px));
-  border-radius: 4px 4px 0 0;
   background: color-mix(in srgb, var(--hub-muted) 45%, var(--hub-sunken));
 }
 .tn-ends-scores > li[data-ahead] > i {

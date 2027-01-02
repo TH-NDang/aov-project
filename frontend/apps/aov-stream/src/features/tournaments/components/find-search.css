@@ -44,7 +44,7 @@
   height: 30px;
   flex: none;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   color: var(--hub-text-soft);
 }
 .tn-find-field > button:hover {
@@ -82,7 +82,7 @@
 }
 .tn-find-offer {
   --portrait: 28px;
-  --portrait-radius: 7px;
+  --portrait-radius: var(--aov-radius-control);
   --stream-image-size: 28px;
   --stream-image-radius: var(--aov-radius-control);
   display: grid;

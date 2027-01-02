@@ -322,7 +322,7 @@ function Extremes({ data, title, games }: { data: StatsData; title: string; game
   return (
     <section>
       {games.length > 1 && <h4>{title}</h4>}
-      <ol>
+      <ol className="tn-fact-list">
         {games.map((game) => {
           const round = game.entry ? matchRound(game.entry, languageTag) : null
           const place = [

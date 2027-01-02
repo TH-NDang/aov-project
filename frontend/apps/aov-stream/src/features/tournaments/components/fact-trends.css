@@ -1,12 +1,13 @@
 /*
- * A column for every part of the competition and a line for every hero, its shares as plain numbers. The table reaches
- * a little past the page on each side, so the ground of a line pointed at runs past its text, which stays level with
- * the rest of the page.
+ * A column for every part of the competition and a line for every hero, its shares as plain numbers. A
+ * pale panel, as the lists beside it, a hairline between two lines.
  */
 .tn-fact-trends {
-  width: calc(100% + 16px);
-  margin: 0 -8px;
+  width: 100%;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
   border-spacing: 0;
+  background: var(--hub-surface);
   table-layout: fixed;
   color: var(--hub-text-soft);
   font-size: 13px;
@@ -17,7 +18,7 @@
   width: 38%;
 }
 .tn-fact-trends thead th {
-  padding: 0 14px 6px;
+  padding: 6px 14px 8px;
   font-weight: 600;
   text-align: center;
   vertical-align: bottom;
@@ -40,13 +41,14 @@
   line-height: 16px;
 }
 .tn-fact-trends tbody > tr > * {
+  border-top: 1px solid var(--hub-border);
   height: 48px;
   padding: 0 14px;
   text-align: center;
   vertical-align: middle;
 }
 .tn-fact-trends tbody th {
-  padding: 0 0 0 8px;
+  padding: 0 0 0 12px;
   font-weight: 400;
   text-align: left;
 }
@@ -57,17 +59,10 @@
 .tn-fact-trends tbody > tr:not(.tn-fact-trends-way):hover > * {
   background-color: var(--hub-hover);
 }
-.tn-fact-trends tbody > tr > :first-child {
-  border-radius: var(--hub-radius-sm) 0 0 var(--hub-radius-sm);
-}
-.tn-fact-trends tbody > tr > :last-child {
-  border-radius: 0 var(--hub-radius-sm) var(--hub-radius-sm) 0;
-}
 .tn-fact-trends tbody th > a::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: var(--hub-radius-sm);
 }
 .tn-fact-trends tbody th > a:focus-visible {
   outline: 0;
@@ -77,19 +72,14 @@
   outline-offset: -2px;
 }
 .tn-fact-trends tbody > .tn-fact-trends-way > th {
-  height: 32px;
-  padding-bottom: 6px;
-  border-radius: 0;
+  height: 36px;
   color: var(--hub-muted);
   font-size: 13px;
   font-weight: 600;
 }
-.tn-fact-trends tbody + tbody > .tn-fact-trends-way > th {
-  height: 44px;
-}
 .tn-fact-trends tbody th > a {
   --portrait: 36px;
-  --portrait-radius: 8px;
+  --portrait-radius: var(--hub-radius-sm);
   display: flex;
   min-width: 0;
   min-height: 48px;

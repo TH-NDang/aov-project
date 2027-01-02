@@ -18,7 +18,8 @@
   display: grid;
   gap: 14px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
   background: var(--hub-raised);
 }
 .tn-kit-setups {
@@ -82,7 +83,7 @@
   align-items: center;
   justify-content: center;
   padding: 0 8px;
-  border-radius: 17px;
+  border-radius: var(--hub-radius);
   background: var(--hub-sunken);
   color: var(--hub-muted);
   font-size: 13px;
@@ -93,13 +94,13 @@
   display: block;
   width: 66px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--hub-radius-sm);
 }
 .tn-kit-wait > span {
   display: block;
   width: 100%;
   height: 132px;
-  border-radius: 12px;
+  border-radius: var(--hub-radius);
 }
 @media (max-width: 899.98px) {
   .tn-kit-board {

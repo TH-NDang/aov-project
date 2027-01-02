@@ -1,4 +1,4 @@
-/* Following a member: a pill, filled in the accent until followed, then quiet with a tick. */
+/* Following a member: a button, filled in the accent until followed, then quiet with a tick. */
 .cp-follow-button {
   display: inline-flex;
   flex: none;

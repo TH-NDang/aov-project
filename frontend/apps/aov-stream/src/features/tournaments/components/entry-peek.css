@@ -45,13 +45,13 @@
 }
 .tn-entry-art {
   --stream-image-size: 52px;
-  --stream-image-radius: 10px;
+  --stream-image-radius: var(--hub-radius-sm);
   display: grid;
   width: 52px;
   height: 52px;
   flex: none;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: var(--hub-radius-sm);
   box-shadow:
     0 0 0 1px var(--hub-border-strong),
     0 6px 16px rgb(0 0 0 / 22%);
@@ -167,7 +167,7 @@
 .tn-entry-text:focus-visible {
   outline: 2px solid var(--hub-accent);
   outline-offset: -2px;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
 }
 .tn-entry-text > p {
   margin: 0;
@@ -202,7 +202,7 @@
 }
 .tn-entry-wiki > img {
   flex: none;
-  border-radius: 5px;
+  border-radius: var(--aov-radius-control);
 }
 .tn-entry-wiki > svg {
   margin-left: auto;

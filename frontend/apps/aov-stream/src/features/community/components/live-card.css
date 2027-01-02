@@ -31,7 +31,7 @@
   left: 8px;
   display: inline-flex;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   color: #fff;
   font-size: 12px;
   font-weight: 700;

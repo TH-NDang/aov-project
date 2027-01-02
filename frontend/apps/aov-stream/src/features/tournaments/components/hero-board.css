@@ -74,7 +74,7 @@
   text-underline-offset: 6px;
   text-decoration-color: var(--hub-accent);
 }
-/* Every other line on a ground of its own, its ends rounded. */
+/* Every other line on a ground of its own. */
 .tn-hb-table tbody tr:nth-child(odd) > * {
   background: var(--hub-surface);
 }

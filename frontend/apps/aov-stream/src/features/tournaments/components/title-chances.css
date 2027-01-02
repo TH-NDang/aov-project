@@ -6,11 +6,12 @@
   --chance-title: var(--hub-accent);
   --chance-final: color-mix(in srgb, var(--hub-accent) 38%, var(--hub-sunken));
   --stream-image-size: 32px;
-  --stream-image-radius: 8px;
+  --stream-image-radius: var(--hub-radius-sm);
   width: 100%;
   overflow: hidden;
   border-collapse: separate;
   border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
   border-spacing: 0;
   color: var(--hub-text);
@@ -55,7 +56,6 @@
   width: 8px;
   height: 8px;
   margin-inline-end: 6px;
-  border-radius: 2px;
   background: var(--chance-title);
 }
 .tn-title-chances thead [data-col="final"]::before {
@@ -77,7 +77,6 @@
   position: relative;
   height: 6px;
   overflow: hidden;
-  border-radius: 3px;
   background: var(--hub-sunken);
 }
 .tn-title-chances-bar > i {
@@ -86,8 +85,6 @@
   inset-inline-start: 0;
   width: var(--title);
   min-width: 2px;
-  border-start-end-radius: 3px;
-  border-end-end-radius: 3px;
   background: var(--chance-title);
 }
 .tn-title-chances-bar > i[data-part="final"] {

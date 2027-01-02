@@ -58,7 +58,6 @@
   width: 10px;
   height: 10px;
   flex: none;
-  border-radius: 3px;
   background: var(--hub-blue);
 }
 .tn-club-splits > li > [data-side="RED"] > strong::before {
