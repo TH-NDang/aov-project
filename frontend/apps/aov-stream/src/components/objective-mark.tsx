@@ -64,6 +64,7 @@ export function useGrown() {
 const NOUNS: Record<ObjectiveKind, readonly [string, string]> = {
   DARK_SLAYER: ["Caesar", "Dark Slayer"],
   ABYSSAL_DRAGON: ["Rồng", "Abyssal Dragon"],
+  BOSS: ["Boss", "Boss"],
   TURRET: ["Trụ", "Tower"],
   BASE: ["Nhà chính", "Base"],
   OTHER: ["Mục tiêu", "Objective"],

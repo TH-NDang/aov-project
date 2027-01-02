@@ -14,6 +14,7 @@ import "./game-track.css"
 const OBJECTIVE_NAMES: Record<ObjectiveKind, readonly [string, string]> = {
   DARK_SLAYER: ["Hạ tà thần Caesar", "Took the Dark Slayer"],
   ABYSSAL_DRAGON: ["Hạ Rồng", "Took the Abyssal Dragon"],
+  BOSS: ["Hạ boss", "Took the boss"],
   TURRET: ["Phá trụ", "Destroyed a tower"],
   BASE: ["Phá nhà chính", "Destroyed the base"],
   OTHER: ["Chiếm mục tiêu", "Took an objective"],

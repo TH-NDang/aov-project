@@ -29,7 +29,8 @@ REACH = 30
 MIN_KILLS = 2
 LOOSE = 45  # a kill known only to this many seconds counts in the score but places no fight
 PITS = {"DRAGON": "hang-rong", "SLAYER": "hang-caesar"}
-KINDS = {"kills": "KILL", "towers": "TOWER", "slayers": "SLAYER", "dragons": "DRAGON"}
+OBJECTIVES = ("DRAGON", "SLAYER", "BOSS", "TOWER")
+KINDS = {"kills": "KILL", "towers": "TOWER", "slayers": "SLAYER", "dragons": "DRAGON", "bosses": "BOSS"}
 
 
 def events(reading: dict) -> list[tuple[str, str, int, float, float]]:
@@ -89,7 +90,7 @@ def fights_of(evts: list[tuple[str, str, int, float, float]],
         start = round(middle(first) - LEAD - (first[4] - first[3]) / 4)
         end = round(middle(last) + TAIL + (last[4] - last[3]) / 4)
         start = max(start, out[-1]["toSeconds"] if out else 0)
-        after = [e for e in evts if e[0] in ("DRAGON", "SLAYER", "TOWER") and first[3] - 5 <= e[4] <= last[4] + REACH]
+        after = [e for e in evts if e[0] in OBJECTIVES and first[3] - 5 <= e[4] <= last[4] + REACH]
         favoured = "BLUE" if got["BLUE"] > got["RED"] else "RED" if got["RED"] > got["BLUE"] else None
         if favoured is None and after:
             favoured = after[0][1]

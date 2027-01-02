@@ -2545,7 +2545,7 @@ playedAt, teams, games}}) và `match_by_editor`, loại `PLAYER_VIEW` cùng ba i
 ngày; video có "góc nhìn" trong tiêu đề được chuyển sang loại đó trừ khi biên tập viên đã chọn. `community.video_channel`
 thêm `scope` (ALL | PLAYER_VIEW) và hai kênh Đài Loan, Thái Lan.
 
-V075 phục vụ "Bộ sưu tập của thành viên" (ADR-107). `community.collection` (id, version, actor, title, description, status
+V076 phục vụ "Bộ sưu tập của thành viên" (ADR-107). `community.collection` (id, version, actor, title, description, status
 PUBLIC|PRIVATE|HIDDEN, created_at, updated_at), index (actor, updated_at DESC, id). `community.collection_item` (id,
 collection_id và post_id đều xóa theo, kind POST|VIDEO|IMAGE, url, caption, position, added_at): bài có post_id, video và ảnh có
 url, không bao giờ cả hai; unique(collection_id, post_id) và unique(collection_id, md5(url)). `community.report.collection_id`

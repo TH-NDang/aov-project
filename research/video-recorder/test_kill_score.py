@@ -33,6 +33,15 @@ class NumberTest(unittest.TestCase):
             read = number(bar_part("RED", value), "RED")
             self.assertEqual(min(read, key=read.get), value, read)
 
+    def test_the_counters_beside_the_kills_have_digits_of_their_own(self):
+        for value in range(10):
+            drawn = DIGITS[("LIGHT", value)].astype(np.float32)
+            part = np.full((30, 30, 3), 40, np.float32)
+            h, w = drawn.shape
+            part[1:1 + h, 6:6 + w] += (drawn / drawn.max() * 190)[..., None]
+            read = number(part.astype(np.uint8), "LIGHT")
+            self.assertEqual(min(read, key=read.get), value, read)
+
     def test_an_empty_bar_shows_nothing(self):
         self.assertEqual(number(np.full((38, 56, 3), 50, np.uint8), "BLUE"), {})
 
