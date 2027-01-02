@@ -148,7 +148,7 @@ export function ChannelVideoDetail({
           <Button
             type="button"
             variant="ghost"
-            title="Trả loại và tướng về như đọc từ tiêu đề"
+            title="Trả loại và tướng về như đọc từ tiêu đề và các ván kênh ghi trong mô tả"
             onClick={() => onTags({ automatic: true })}
           >
             <RotateCcw aria-hidden /> Theo tiêu đề

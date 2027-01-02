@@ -19,6 +19,17 @@ export interface LibraryChannel {
   url: string
 }
 
+/** One game of a video that follows a player through a match, as its description lists them (ADR-105). */
+export interface LibraryGame {
+  number: number
+  /** Where the game starts in the video. */
+  seconds: number
+  /** What the channel wrote for the game, mostly the hero's name. */
+  pick: string
+  /** The hero `pick` names; null when the Wiki knows none by it. */
+  heroId: string | null
+}
+
 /** A video the Wiki shows; `id` is its YouTube id. */
 export interface LibraryVideo {
   id: string
@@ -28,7 +39,10 @@ export interface LibraryVideo {
   publishedAt: string
   durationSeconds: number | null
   viewCount: number | null
+  /** The heroes the title names, then those of its games. */
   heroIds: string[]
+  /** In the order they are played; empty for a video whose description lists none. */
+  games: LibraryGame[]
   channel: LibraryChannel
 }
 
@@ -169,6 +183,10 @@ export function libraryEmbedUrl(video: Pick<LibraryVideo, "id" | "form">, autopl
   }
   return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?${query}`
 }
+
+/** The first game a video shows one of these heroes in, or null when it lists none of theirs. */
+export const gameOfHero = (video: Pick<LibraryVideo, "games">, heroIds: readonly string[]) =>
+  video.games.find((game) => game.heroId && heroIds.includes(game.heroId)) ?? null
 
 /** A view count in short form, such as "1.2M views". */
 export function compactViews(count: number | null | undefined, locale: string) {

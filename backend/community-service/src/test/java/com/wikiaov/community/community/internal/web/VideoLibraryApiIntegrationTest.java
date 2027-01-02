@@ -20,6 +20,7 @@ import com.wikiaov.community.community.internal.channels.application.port.YouTub
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.Upload;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.UploadPage;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.VideoFacts;
+import com.wikiaov.community.community.internal.library.application.LibrarySync;
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
 import com.wikiaov.community.community.internal.library.domain.TitleReading.HeroName;
 import com.wikiaov.community.testsupport.ApiCalls;
@@ -33,9 +34,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -56,6 +59,10 @@ class VideoLibraryApiIntegrationTest {
     MockMvc mvc;
     @Autowired
     JsonMapper json;
+    @Autowired
+    JdbcTemplate jdbc;
+    @Autowired
+    LibrarySync sync;
     @MockitoBean
     JwtDecoder decoder;
     @MockitoBean
@@ -182,6 +189,88 @@ class VideoLibraryApiIntegrationTest {
     }
 
     @Test
+    void aPlayersViewShowsTheHeroOfEveryGameItsDescriptionLists() throws Exception {
+        var view = video("MURAD CÂN TẤT! | GÓC NHÌN TUYỂN THỦ #1 - AIC 2026", 300, false, """
+                0:00 Highlight Intro
+                0:15 Game 1: Nakroth
+                1:29 Game 2: Murad
+                2:47 Game 3: Một tướng mới
+                """);
+        lists(List.of(view), List.of());
+        var id = addChannel();
+        api.send(as(post(ADMIN + "/video-channels/" + id + "/sync"), EDITOR, PUBLISHER), null, 200);
+
+        var found = shown("heroId", NAKROTH.toString());
+
+        assertThat(ids(found)).containsExactly(view);
+        var video = found.path("items").get(0);
+        // The hero of the title leads; the others follow in the order they are played.
+        assertThat(video.path("heroIds")).extracting(JsonNode::asString)
+                .containsExactly(MURAD.toString(), NAKROTH.toString());
+        var games = video.path("games");
+        assertThat(games).extracting(game -> game.path("seconds").asInt()).containsExactly(15, 89, 167);
+        assertThat(games.get(1).path("number").asInt()).isEqualTo(2);
+        assertThat(games.get(1).path("heroId").asString()).isEqualTo(MURAD.toString());
+        assertThat(games.get(2).path("heroId").isNull()).isTrue();
+        assertThat(games.get(2).path("pick").asString()).isEqualTo("Một tướng mới");
+    }
+
+    @Test
+    void theGamesTheChannelAddsLaterAreReadWithTheViews() throws Exception {
+        var view = video("GÓC NHÌN TUYỂN THỦ #9 - AIC 2026", 300, false, "Cùng xem Nakroth nhé!");
+        lists(List.of(view), List.of());
+        var id = addChannel();
+        api.send(as(post(ADMIN + "/video-channels/" + id + "/sync"), EDITOR, PUBLISHER), null, 200);
+        jdbc.update("UPDATE community.library_video SET published_at = now(), "
+                + "facts_checked_at = now() - interval '2 days' WHERE youtube_id = ?", view);
+        facts.put(view, new VideoFacts(view, "GÓC NHÌN TUYỂN THỦ #9 - AIC 2026", AT, 300, 2_000L, null, channel,
+                "Garena Test", false, "0:15 Game 1: Murad\n1:29 Game 2: Nakroth", null));
+
+        sync.runAll();
+
+        var video = api.send(get(ROOT + "/videos/" + view), null, 200);
+        assertThat(video.path("heroIds")).extracting(JsonNode::asString)
+                .containsExactly(MURAD.toString(), NAKROTH.toString());
+        assertThat(video.path("games")).extracting(game -> game.path("seconds").asInt()).containsExactly(15, 89);
+    }
+
+    @Test
+    void aPlayersViewWithoutAListOfGamesShowsTheHeroesItsDescriptionNames() throws Exception {
+        var view = video("MURAD CÂN TẤT! | GÓC NHÌN TUYỂN THỦ #6 - ĐTDV 2023", 300, false,
+                "Cùng xem Bâng xử lý các vị tướng Murad, Nakroth nhé!\n#ĐTDV");
+        var other = video("Top 5 pha xử lý Murad", 300, false, "Có cả Nakroth");
+        lists(List.of(view, other), List.of());
+        var id = addChannel();
+        api.send(as(post(ADMIN + "/video-channels/" + id + "/sync"), EDITOR, PUBLISHER), null, 200);
+
+        assertThat(adminRow(view).path("heroIds")).extracting(JsonNode::asString)
+                .containsExactly(MURAD.toString(), NAKROTH.toString());
+        assertThat(adminRow(other).path("heroIds")).extracting(JsonNode::asString).containsExactly(MURAD.toString());
+
+        // Reading the titles again keeps the heroes the description told.
+        api.send(as(post(ADMIN + "/videos/retag"), EDITOR, PUBLISHER), null, 200);
+        assertThat(adminRow(view).path("heroIds").size()).isEqualTo(2);
+    }
+
+    @Test
+    void theGameOfANewHeroIsReadOnceTheWikiHasTheHero() throws Exception {
+        var view = video("GÓC NHÌN TUYỂN THỦ #2 - AIC 2026", 300, false, "0:15 Game 1: Nakroth\n1:29 Game 2: Oswin");
+        lists(List.of(view), List.of());
+        var id = addChannel();
+        api.send(as(post(ADMIN + "/video-channels/" + id + "/sync"), EDITOR, PUBLISHER), null, 200);
+        var oswin = UUID.randomUUID();
+        when(heroNames.heroes()).thenReturn(Optional.of(List.of(new HeroName(NAKROTH, List.of("Nakroth")),
+                new HeroName(oswin, List.of("Oswin")))));
+
+        api.send(as(post(ADMIN + "/videos/retag"), EDITOR, PUBLISHER), null, 200);
+
+        assertThat(adminRow(view).path("heroIds")).extracting(JsonNode::asString)
+                .containsExactly(NAKROTH.toString(), oswin.toString());
+        var games = api.send(get(ROOT + "/videos/" + view), null, 200).path("games");
+        assertThat(games.get(1).path("heroId").asString()).isEqualTo(oswin.toString());
+    }
+
+    @Test
     void aVideoSaidToBeAboutNoHeroStopsWaitingForOne() throws Exception {
         var office = video("Một ngày ở văn phòng", 120, false);
         lists(List.of(office), List.of());
@@ -304,8 +393,13 @@ class VideoLibraryApiIntegrationTest {
     }
 
     private String video(String title, int seconds, boolean streamed) {
+        return video(title, seconds, streamed, null);
+    }
+
+    private String video(String title, int seconds, boolean streamed, @Nullable String description) {
         var id = random(11);
-        facts.put(id, new VideoFacts(id, title, AT, seconds, 1_000L, null, channel, "Garena Test", streamed));
+        facts.put(id, new VideoFacts(id, title, AT, seconds, 1_000L, null, channel, "Garena Test", streamed,
+                description, null));
         return id;
     }
 

@@ -3,6 +3,7 @@ package com.wikiaov.community.community.internal.library.persistence;
 import com.wikiaov.community.community.internal.library.domain.LibraryCategory;
 import com.wikiaov.community.community.internal.library.domain.LibraryStatus;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
+import com.wikiaov.community.community.internal.library.domain.VideoGame;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -44,6 +45,12 @@ public class LibraryVideoRecord implements Persistable<UUID> {
     @Column(columnDefinition = "jsonb")
     private List<UUID> heroIds = new ArrayList<>();
     private boolean heroesByEditor;
+    /** The games the description lists, for a video that follows a player through a match (ADR-105). */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private List<VideoGame> games = new ArrayList<>();
+    /** What the description of a player's-view video without a list of games says, for the heroes it names (ADR-105). */
+    private String playerWords;
     @Enumerated(EnumType.STRING)
     private LibraryStatus status;
     private Instant goneAt;
@@ -168,6 +175,22 @@ public class LibraryVideoRecord implements Persistable<UUID> {
 
     public void setHeroesByEditor(boolean value) {
         heroesByEditor = value;
+    }
+
+    public List<VideoGame> getGames() {
+        return games;
+    }
+
+    public void setGames(List<VideoGame> value) {
+        games = value;
+    }
+
+    public String getPlayerWords() {
+        return playerWords;
+    }
+
+    public void setPlayerWords(String value) {
+        playerWords = value;
     }
 
     public LibraryStatus getStatus() {
