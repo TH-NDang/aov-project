@@ -10,6 +10,13 @@ ALTER TABLE community.library_video
 UPDATE community.library_video SET player_view = true
  WHERE lower(normalize(title, NFC)) LIKE '%góc nhìn%';
 
+-- They are a category of their own; an editor's choice of another one stays.
+ALTER TABLE community.library_video DROP CONSTRAINT library_video_category_check;
+ALTER TABLE community.library_video ADD CONSTRAINT library_video_category_check
+    CHECK (category IN ('HIGHLIGHT', 'PLAYER_VIEW', 'GUIDE', 'HERO', 'SKIN', 'LORE', 'UPDATE', 'ESPORTS', 'EVENT',
+                        'OTHER'));
+UPDATE community.library_video SET category = 'PLAYER_VIEW' WHERE player_view AND NOT category_by_editor;
+
 CREATE INDEX library_video_player_view ON community.library_video (published_at, id) WHERE player_view;
 CREATE INDEX library_video_player ON community.library_video ((player_match ->> 'playerId'), published_at DESC)
     WHERE player_match IS NOT NULL;
@@ -36,6 +43,6 @@ SELECT CAST(channel.id AS uuid), channel.channel_id,
   FROM (VALUES
         ('7c1e5d1a-3f0b-4c1e-9a77-0d6f1b2c4a03', 'UCeMjhoCCvujpObnt6yeZeNg', 'Garena 傳說對決', '@garenaaovtw',
          'zh-TW', 2),
-        ('7c1e5d1a-3f0b-4c1e-9a77-0d6f1b2c4a04', 'UCy19QXxbCHh8qVVCbuGk-ig', 'Garena RoV Thailand', '@garenarovth',
+        ('7c1e5d1a-3f0b-4c1e-9a77-0d6f1b2c4a04', 'UCy19QXxbCHh8qVVCbuGk-ig', 'Garena RoV Thailand', '@garenarovthai',
          'th-TH', 3)) AS channel(id, channel_id, title, handle, locale, display_order)
 ON CONFLICT (channel_id) DO NOTHING;

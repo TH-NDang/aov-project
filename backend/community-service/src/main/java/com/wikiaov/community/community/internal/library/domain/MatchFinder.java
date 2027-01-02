@@ -31,7 +31,7 @@ public final class MatchFinder {
     /** A list this long tells the player by the heroes alone, when every one of them agrees. */
     private static final int TELLING = 3;
     private static final double LEAST_AGREED = 0.5;
-    /** In the Vietnamese series the name right after its title is the player's: "… | Góc nhìn tuyển thủ SGP Khoa". */
+    /** In the Vietnamese series the name right after its title is the player's: "… | <series> SGP Khoa". */
     private static final String SERIES = "góc nhìn tuyển thủ";
 
     private MatchFinder() {

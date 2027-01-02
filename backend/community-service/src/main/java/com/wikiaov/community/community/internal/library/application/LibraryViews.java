@@ -52,6 +52,7 @@ public final class LibraryViews {
             String id,
             VideoForm form,
             String title,
+            Instant publishedAt,
             @Nullable Integer durationSeconds,
             List<UUID> heroIds,
             List<VideoGame> games,

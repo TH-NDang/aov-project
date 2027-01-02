@@ -53,7 +53,8 @@ class VideoLibraryController implements VideoLibraryApi {
             @RequestParam(required = false) LibraryCategory category, @RequestParam(required = false) UUID heroId,
             @RequestParam(required = false) UUID holderId, @RequestParam(required = false) String channel,
             @RequestParam(required = false) String q, @RequestParam(required = false) UUID playerId,
-            @RequestParam(required = false) UUID seriesId, @RequestParam(required = false) String locale,
+            @RequestParam(required = false) UUID seriesId,
+            @RequestParam(required = false) String locale,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "24") int size) {
         QueryParameters.requireOnly(request, Set.of("form", "category", "heroId", "holderId", "channel", "q",
                 "playerId", "seriesId", "locale", "page", "size"));

@@ -190,11 +190,11 @@ class TitleReadingTest {
     }
 
     @Test
-    void aVideoThatFollowsAPlayerIsAHighlightWhereItsTitleSaysNothingElse() {
+    void aVideoThatFollowsAPlayerIsThatBeforeAnythingItsTitleSays() {
         var title = "【選手視角】滑到連 ID 都變 IRON BODY🔥《Garena 傳說對決》";
 
-        assertThat(TitleReading.category(title, true)).isEqualTo(LibraryCategory.HIGHLIGHT);
+        assertThat(TitleReading.category(title, true)).isEqualTo(LibraryCategory.PLAYER_VIEW);
         assertThat(TitleReading.category(title, false)).isEqualTo(LibraryCategory.OTHER);
-        assertThat(TitleReading.category("Hướng dẫn chơi Nakroth", true)).isEqualTo(LibraryCategory.GUIDE);
+        assertThat(TitleReading.category("Hướng dẫn chơi Nakroth", true)).isEqualTo(LibraryCategory.PLAYER_VIEW);
     }
 }

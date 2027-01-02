@@ -403,7 +403,7 @@ class VideoLibraryApiIntegrationTest {
 
         assertThat(report.path("added").asInt()).isEqualTo(2);
         assertThat(channelRow(id).path("scope").asString()).isEqualTo("PLAYER_VIEW");
-        var shown = shown("category", "HIGHLIGHT");
+        var shown = shown("category", "PLAYER_VIEW");
         assertThat(ids(shown)).containsExactlyInAnyOrder(view, tagged);
         var first = shown.path("items").get(0);
         assertThat(first.path("playerView").asBoolean()).isTrue();
@@ -424,7 +424,8 @@ class VideoLibraryApiIntegrationTest {
         var vietnamese = video(player + " LÙA CẢ TEAM | GÓC NHÌN TUYỂN THỦ #1 - CUP", 300, false,
                 "0:15 Game 1: Nakroth\n1:29 Game 2: Murad");
         lists(List.of(vietnamese), List.of());
-        readNow(addChannel());
+        var firstId = addChannel();
+        readNow(firstId);
         var first = channel;
 
         anotherChannel("zh-TW");
@@ -459,6 +460,11 @@ class VideoLibraryApiIntegrationTest {
         channel = first;
         assertThat(ids(shown("playerId", cup.player("BLUE", 1)))).containsExactly(vietnamese);
         assertThat(ids(shown("playerId", cup.player("BLUE", 0)))).isEmpty();
+
+        // Only the videos that follow a player.
+        lists(List.of(vietnamese, video("Highlight trong ngày", 300, false)), List.of());
+        readNow(firstId);
+        assertThat(ids(shown("category", "PLAYER_VIEW"))).containsExactly(vietnamese);
     }
 
     @Test

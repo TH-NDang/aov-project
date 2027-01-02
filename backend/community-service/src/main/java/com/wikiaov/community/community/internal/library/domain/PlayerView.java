@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Tells an upload that follows one player through a game, which the official channels of each region publish under a name
- * of their own: "Góc nhìn tuyển thủ" in Vietnam, 【選手視角】 in Taiwan, "ส่องจอ" in Thailand (ADR-109).
+ * of their own: "player's point of view" in Vietnam, 【選手視角】 in Taiwan, "ส่องจอ" in Thailand (ADR-109).
  */
 public final class PlayerView {
     private static final List<String> SERIES = List.of("góc nhìn", "選手視角", "第一視角", "ส่องจอ", "เปิดจอ", "ส่องช็อต",

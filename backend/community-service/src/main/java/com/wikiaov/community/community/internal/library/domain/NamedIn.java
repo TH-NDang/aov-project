@@ -12,8 +12,8 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Which players and teams a text names. The channels write a nickname as they like: in capitals, without its accents
- * ("BETROC" for BéTrọc), in two words ("Quang Hải" for QuangHai) or with a letter doubled or not ("Bâng" for Bângg). An
+ * Which players and teams a text names. The channels write a nickname as they like: in capitals, without its accents, in
+ * two words ("Quang Hai" for QuangHai) or with a letter doubled or not ("Bang" for Bangg). An
  * accent that is not the name's makes it another word, so the Vietnamese for "winter" never names a player called Dong.
  */
 final class NamedIn {

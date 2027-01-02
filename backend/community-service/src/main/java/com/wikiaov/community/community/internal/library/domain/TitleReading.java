@@ -147,10 +147,9 @@ public final class TitleReading {
         return late == null ? LibraryCategory.OTHER : late;
     }
 
-    /** The same for a video known to follow a player: where its title says nothing else, it is a highlight. */
+    /** The same, where a video known to follow a player is that before anything its title says. */
     public static LibraryCategory category(String title, boolean playerView) {
-        var read = category(title);
-        return playerView && read == LibraryCategory.OTHER ? LibraryCategory.HIGHLIGHT : read;
+        return playerView ? LibraryCategory.PLAYER_VIEW : category(title);
     }
 
     /**

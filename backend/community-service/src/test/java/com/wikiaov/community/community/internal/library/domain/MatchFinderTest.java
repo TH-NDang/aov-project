@@ -127,7 +127,7 @@ class MatchFinderTest {
         assertThat(named("BETROC LÊN ĐỒNG! | GÓC NHÌN TUYỂN THỦ #12", MINA, after, derby)).isEqualTo("BéTrọc");
         assertThat(named("LAI BÂNG CÀN QUÉT | GÓC NHÌN TUYỂN THỦ #6", RAZ, after, derby)).isEqualTo("Bângg");
         assertThat(named("CAESAR GỌI TÊN TẤN KHOA! | GÓC NHÌN TUYỂN THỦ #15", CAESAR, after, derby)).isEqualTo("Khoa");
-        // "Khoá" is the word for a lock, not the player Khoa.
+        // The word for a lock differs from the player Khoa by its accent alone.
         assertThat(named("Yutan bị khoá chặt | Góc nhìn tuyển thủ", TORO, after, derby)).isEqualTo("Yutan");
     }
 

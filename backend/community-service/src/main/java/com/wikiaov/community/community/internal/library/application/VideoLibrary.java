@@ -105,7 +105,8 @@ public class VideoLibrary {
         var hero = text(filter.heroId());
         var found = videos.shown(name(filter.form()), name(filter.category()), hero,
                 hero.isEmpty() ? "" : text(filter.holderId()), channelFilter(filter.channel()), query(filter.query()),
-                text(filter.playerId()), text(filter.seriesId()), filter.locale() == null ? "" : filter.locale(),
+                text(filter.playerId()), text(filter.seriesId()),
+                filter.locale() == null ? "" : filter.locale(),
                 PageRequest.of(page, size));
         var shown = views(found.getContent());
         return new PageSlice<>(shown, page, size, found.getTotalElements());
@@ -143,7 +144,8 @@ public class VideoLibrary {
                 var newest = shown(
                         new PublicFilter(VideoForm.VIDEO, category, null, null, null, null, null, null, null),
                         0, OVERVIEW_VIDEOS);
-                rows.add(new CategoryRow(category, total, newest.items()));
+                // Videos of several channels about the same player in the same match count once.
+                rows.add(new CategoryRow(category, newest.totalElements(), newest.items()));
             }
             return new Overview(List.copyOf(named.values()), videos.shownShorts(), shorts, rows);
         });
@@ -416,8 +418,8 @@ public class VideoLibrary {
     }
 
     private static VideoVersion version(LibraryVideoRecord row, Map<UUID, LibraryChannel> named) {
-        return new VideoVersion(row.getYoutubeId(), shape(row), row.getTitle(), row.getDurationSeconds(),
-                row.getHeroIds(), row.getGames(), channelOf(row, named));
+        return new VideoVersion(row.getYoutubeId(), shape(row), row.getTitle(), row.getPublishedAt(),
+                row.getDurationSeconds(), row.getHeroIds(), row.getGames(), channelOf(row, named));
     }
 
     /** A recording of a broadcast an editor showed is a long video to readers. */
