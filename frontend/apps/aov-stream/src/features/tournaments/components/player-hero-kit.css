@@ -18,6 +18,7 @@
   display: grid;
   gap: 14px;
   padding: 12px 14px;
+  border: 1px solid var(--hub-border);
   border-radius: var(--hub-radius);
   background: var(--hub-raised);
 }
