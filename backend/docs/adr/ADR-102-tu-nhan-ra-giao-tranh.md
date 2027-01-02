@@ -22,10 +22,13 @@ Video của giải chỉ đọc được từng khung (một khung chính mỗi 
 - **Một pha** là các mạng cách nhau không quá 24 giây, ít nhất 2 mạng, mở 8 giây trước mạng đầu. Mạng chỉ biết tới
   khoảng rộng hơn 45 giây thì chỉ tính vào tỉ số.
 - **Pha kết thúc ván** thường nằm sau khung cuối cùng. Khi thống kê cuối ván có số mạng của đội, số mạng còn thiếu
-  (tối đa 5) được tính vào khoảng từ khung cuối tới hết ván.
+  (tối đa 5) được tính vào khoảng từ khung cuối tới hết ván. Nhiều ván không có thống kê đó, nên mỗi ván lấy thêm hai
+  khung: 3 giây trước và 3 giây sau lúc kết thúc.
 - **Đồng hồ chạy lệch giờ đã ghi** qua ít nhất 3 khung liền là ván thiếu một lần tạm dừng hoặc ghi sai giờ bắt đầu, không
   phải đoạn chiếu lại. Đoạn đó được báo ra (`strays`) và không lấy pha nào, vì pha sẽ nằm sai chỗ trong video.
-- **Chỗ đánh** là nơi tướng hai đội đứng gần nhau trên bản đồ nhỏ, ghi bằng mã của bản đồ 5v5. Không thấy bản đồ thì
+- **Chỗ đánh** là nơi tướng hai đội đứng gần nhau trên bản đồ nhỏ, ghi bằng mã của bản đồ 5v5. Khi đánh nhau các tướng
+  che nhau, chỉ còn hở một phần viền: mỗi khung được so với bản đồ lúc bình thường của chính ván đó để biết chỗ nào có
+  tướng. Một đội đứng riêng trong nhà của mình là vừa hồi sinh, không tính là chỗ đánh. Không thấy bản đồ thì
   lấy hang của rồng hay Caesar bị hạ ngay sau; không có thì để trống.
 - **Giữ lại phần hình cần đọc**: mỗi khung giữ thanh tỉ số, bản đồ nhỏ và bảng đáy, khoảng 85 KB, ở thư mục dữ liệu của
   bộ đọc. Lần đọc trang bị cũng giữ các khung này, nên một lần tải phục vụ cả hai việc và đọc lại không hỏi YouTube.
@@ -48,5 +51,9 @@ Video của giải chỉ đọc được từng khung (một khung chính mỗi 
 - 4 ván AIC 2026 có khung suốt ván, cách nhau 15 giây: số mạng cuối đọc được bằng thống kê ở 5 trong 7 đội có đủ thống
   kê; 2 đội còn lại thiếu đúng các mạng sau khung cuối. 17 pha, chỗ đánh xem lại bằng mắt trên bản đồ nhỏ đều hợp lý.
   Một ván lộ ra thiếu lần tạm dừng 140 giây.
+- 28 ván từng đọc dày hơn hồi tháng 11, đọc lại từ khung cách 15 giây: 80 trong 105 pha có đúng số mạng của mỗi đội.
+  Phần lớn chỗ lệch là pha kết thúc ván, khi chưa có hai khung lấy thêm.
+- 59 pha của 20 ván chưa có giao tranh, xem bằng mắt từng pha trên bản đồ nhỏ: 2 pha sai chỗ đánh, do đội vừa hồi sinh
+  trong nhà, nay đã hết (một pha để trống).
 - Kiểm thử đơn vị trong `research/video-recorder` (`test_fights.py`, `test_score_line.py`, `test_kill_score.py`,
   `test_small_map.py`, `test_run_fights.py`) trên hình vẽ, không dùng khung hình của giải.
