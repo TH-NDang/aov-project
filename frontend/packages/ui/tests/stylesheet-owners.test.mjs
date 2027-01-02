@@ -32,3 +32,9 @@ test("a class no sheet declares belongs to the shared library when the library n
   const page = sheet("page.css", ".app-page .app-drawer-body {\n  padding: 0;\n}")
   assert.deepEqual(found([page], [library]), ["page.css:1 app-drawer-body"])
 })
+
+test("a single word two sheets declare is reported in both, and a state beside a class is not", () => {
+  const viewer = sheet("viewer.css", ".pv {\n  position: fixed;\n}\n.app-button.open {\n  color: red;\n}")
+  const views = sheet("views.css", ".pv[data-open] {\n  display: grid;\n}\n.app-card.open {\n  color: red;\n}")
+  assert.deepEqual(found([viewer, views]), ["viewer.css:1 pv", "views.css:1 pv"])
+})
