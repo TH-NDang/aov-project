@@ -12,6 +12,8 @@ import { WikiContextProvider } from "./context/wiki-context"
 import { WikiRouter } from "./context/wiki-address"
 import { captureArrival } from "./lib/arrival"
 import { capturePrerenderedPage } from "./lib/prerendered-page"
+import { placeReader, readerDevice, unclearRegion } from "./lib/reader-home"
+import { readerRegion } from "./lib/reader-region-api"
 import { resizedImageUrl } from "@aov/ui/lib/sized-image"
 
 const queryClient = new QueryClient()
@@ -22,9 +24,7 @@ capturePrerenderedPage()
 // Reference icons in rich text are drawn at most 44 pixels wide; one shared copy covers them on sharp screens too.
 sizeReferenceIcons((url) => resizedImageUrl(url, 96))
 
-if (!relaySilentLogin()) {
-  // Before the router is made: Back from a sheet open on a phone closes the sheet, and the router never hears it.
-  connectSheetHistory()
+function start() {
   captureArrival()
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
@@ -40,4 +40,12 @@ if (!relaySilentLogin()) {
       </QueryClientProvider>
     </StrictMode>,
   )
+}
+
+if (!relaySilentLogin()) {
+  // Before the router is made: Back from a sheet open on a phone closes the sheet, and the router never hears it.
+  connectSheetHistory()
+  // The static page stays up for the moment the answer takes; no other reader waits.
+  if (unclearRegion(readerDevice())) void readerRegion().then(placeReader).then(start)
+  else start()
 }

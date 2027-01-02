@@ -21,8 +21,18 @@ Trước quyết định này, địa chỉ quyết định mọi thứ:
 ### Khu vực của người đọc
 
 Trình duyệt tự đoán, không hỏi và không gửi đi đâu: ngôn ngữ của máy, rồi múi giờ (`packages/ui/src/lib/reader-region.ts`, lấy
-ra từ cách Stream đoán khu vực nhà). Hồng Kông và Ma Cao tính vào thị trường Đài Loan. Windows đặt múi giờ Bangkok cho cả Việt
-Nam và Thái Lan, nên máy Windows tiếng Anh ở múi giờ đó coi như không biết.
+ra từ cách Stream đoán khu vực nhà). Hồng Kông và Ma Cao tính vào thị trường Đài Loan.
+
+Một trường hợp máy không cho biết: **Windows tiếng Anh**, vì Windows chỉ có một múi giờ chung cho Bangkok, Hà Nội và Jakarta. Khi
+đó, theo đề nghị của chủ dự án, trang hỏi **địa chỉ mạng**: `GET /api/wiki/v1/reader-region` trả `VN`, `TH`, `ID` hoặc không có gì.
+
+- Chỉ máy thuộc trường hợp trên mới hỏi. Máy đã cho biết khu vực thì theo máy, vì địa chỉ mạng đoán sai người đang ở nước ngoài
+  hoặc dùng VPN.
+- Trang chờ câu trả lời tối đa 1,5 giây, trong lúc đó vẫn hiện trang tĩnh. Chậm, lỗi hoặc địa chỉ ngoài ba nước thì coi như không
+  biết. Trình duyệt giữ câu trả lời 6 giờ.
+- Bảng địa chỉ nằm trong repository (`reader-region/address-ranges.txt`, 7.791 dải, lấy từ iptoasn-country, giấy phép PDDL), nên
+  không gọi dịch vụ ngoài và không phụ thuộc nơi đặt máy chủ. Dịch vụ không lưu địa chỉ. `scripts/reader-addresses.py` ghi lại bảng;
+  nên chạy khoảng nửa năm một lần.
 
 ### Ngôn ngữ
 
@@ -57,6 +67,7 @@ Nam và Thái Lan, nên máy Windows tiếng Anh ở múi giờ đó coi như kh
 ## Đánh đổi
 
 - Người dùng VPN, hoặc đặt máy theo múi giờ nước khác, có thể bị đoán sai; một lần bấm ở dải đầu trang là đủ sửa cho các lần sau.
+- Bảng địa chỉ cũ dần: dải mới cấp chưa có trong bảng thì trang giữ ngôn ngữ của liên kết, như khi không biết.
 - Người mở địa chỉ `/en/…` từ dấu trang mà chưa từng tự chọn ngôn ngữ cũng được chuyển một lần.
 - Người đọc ở khu vực khác thị trường của trang chờ thêm một câu trả lời nhỏ trước lần hiện đầu tiên, để số liệu không đổi
   trước mắt họ.
@@ -71,3 +82,5 @@ Nam và Thái Lan, nên máy Windows tiếng Anh ở múi giờ đó coi như kh
 - Chạy Wiki với câu trả lời thật của API (chép ngày 2/1/2027), giả lập người đọc ở Việt Nam, Indonesia và Thái Lan trên máy tính
   và điện thoại: liên kết tiếng Thái, tiếng Việt, món mới của S1 2027, món bị S1 2027 gỡ, build có món mới, thị trường khóa,
   phiên bản không có, mã không tồn tại, bot, tải lại và quay lại trang.
+- Máy Windows tiếng Anh ở múi giờ chung, lần đầu vào, chưa chọn gì: địa chỉ ở Việt Nam, Thái Lan, Indonesia, ngoài ba nước, dịch vụ
+  chưa có endpoint, câu trả lời chậm. Kiểm thử của wiki-service: `AddressRangesTest`, `RegionIntegrationTest`.
