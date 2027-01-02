@@ -62,11 +62,9 @@ public final class MatchFinder {
         // The channels' own tags stand in the description: "#GP" is a programme of theirs, not the player GP.
         var words = new NamedIn(video.words() == null ? null : TAG.matcher(video.words()).replaceAll(" "));
 
-        // The surest sign first: a nickname can be a word of the title too, but not one right after its team.
         var all = played.stream().flatMap(match -> match.players().stream().map(player -> new Seat(match, player)))
                 .toList();
         var seats = Stream.<Predicate<Seat>>of(seat -> afterSeries.player(seat.player().names()),
-                seat -> title.playerOf(seat.teamNames(), seat.player().names()),
                 seat -> title.player(seat.player().names()),
                 seat -> words.playerOf(seat.teamNames(), seat.player().names()),
                 seat -> words.player(seat.player().names()))
@@ -87,7 +85,10 @@ public final class MatchFinder {
             return Optional.empty();
         }
         var top = scored.stream().filter(one -> Scored.ORDER.compare(one, best) == 0).map(Scored::seat).toList();
-        if (top.stream().map(seat -> seat.player().id()).distinct().count() > 1) {
+        if (players(top) > 1) {
+            top = calledByTeam(top, title);
+        }
+        if (top.isEmpty()) {
             return Optional.empty();
         }
 
@@ -96,6 +97,22 @@ public final class MatchFinder {
                 && (!video.games().isEmpty() || !video.heroIds().isEmpty() || opponentNamed(seat, title, words));
         return Optional.of(new PlayerMatch(seat.player().id(), seat.player().name(),
                 certain ? played(video, seat) : null));
+    }
+
+    private static long players(List<Seat> seats) {
+        return seats.stream().map(seat -> seat.player().id()).distinct().count();
+    }
+
+    /**
+     * Of players the title names alike, the one it calls by the team, as in "Yutan helpless against SGP Khoa". None when
+     * it names a teammate too: then the video is about both, or about the other one.
+     */
+    private static List<Seat> calledByTeam(List<Seat> seats, NamedIn title) {
+        var called = seats.stream().filter(seat -> title.playerOf(seat.teamNames(), seat.player().names())).toList();
+        return players(called) == 1 && players(seats.stream()
+                .filter(seat -> seat.player().teamId().equals(called.getFirst().player().teamId())).toList()) == 1
+                        ? called
+                        : List.of();
     }
 
     private static String afterSeries(String title) {

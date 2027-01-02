@@ -165,6 +165,7 @@ class TitleReadingTest {
         assertThat(reading.heroes("Cùng An Japan trải nghiệm ngay Iphone Xs Max Vàng")).isEmpty();
         assertThat(reading.heroes("Căn góc đấm max tầm, NaiLiu bỏ túi Acacia")).isEmpty();
         assertThat(reading.heroes("DCG YUE MÚA ZILL SĂN 4 LỤM QUADKILL")).containsExactly(ZILL);
+        assertThat(reading.heroes("DCG Dong 和阿Yue 聯手")).isEmpty();
         assertThat(reading.heroes("DCG Yue trở lại! Tuần trước Yue cầm Zill")).containsExactly(ZILL);
         assertThat(reading.heroes("[Teaser] Trận đấu đầy ân oán giữa GameTv vs The Flash")).isEmpty();
     }
