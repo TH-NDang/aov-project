@@ -24,6 +24,10 @@ export function playedTeams(match: Pick<LibraryPlayedMatch, "teams">, locale: st
 
 const language = (locale: string) => locale.split("-")[0]
 
+/** Whether the channel titles its videos in another language than the reader's. */
+export const titledAbroad = (video: Pick<LibraryVideo, "channel">, locale: string) =>
+  language(video.channel.locale) !== language(locale)
+
 /**
  * The name of a player's-view video by its player and match. While the player is not certain, one in another language
  * than the reader's is called by its kind; every other video keeps its title, which null says.
@@ -32,7 +36,7 @@ export function playerViewTitle(video: Pick<LibraryVideo, "playerView" | "player
   const text = localeText(locale)
   const followed = video.playerMatch
   if (!followed)
-    return video.playerView && language(video.channel.locale) !== language(locale)
+    return video.playerView && titledAbroad(video, locale)
       ? text("Góc nhìn tuyển thủ", "Player POV")
       : null
   const player = playerName(followed.playerName)

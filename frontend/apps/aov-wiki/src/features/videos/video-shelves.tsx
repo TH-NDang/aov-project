@@ -4,7 +4,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { videosByYear, type LibraryVideo } from "@aov/ui/lib/video-library"
 import { OfficialShortCard, OfficialVideoCard } from "../../components/official-videos/official-video-card"
 import { facesOf, type HeroFace } from "../../components/official-videos/use-hero-faces"
-import { useWikiText } from "../../context/wiki-context"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useDragScroll } from "@aov/ui/hooks/use-drag-scroll"
 import { shelfState, type FirstLoad } from "./shelf-state"
@@ -27,11 +27,12 @@ function ShelfHead({
   onAll?: () => void
 }) {
   const text = useWikiText()
+  const { locale } = useWikiContext()
   return (
     <header className="wiki-vids-shelf-head">
       <h2>
         {title}
-        {total !== undefined && <small>{total}</small>}
+        {total !== undefined && <small>{total.toLocaleString(locale)}</small>}
       </h2>
       <span className="wiki-vids-shelf-actions">
         {onAll && (
