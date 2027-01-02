@@ -72,6 +72,12 @@ export const wikiSections = [
     group: "play",
   },
   {
+    key: "statLimits",
+    icon: "statLimits",
+    path: "/stat-limits",
+    group: "play",
+  },
+  {
     key: "settings",
     icon: "gameSettings",
     path: "/settings",
@@ -129,5 +135,6 @@ export const SECTION_NAMES: Record<string, readonly [string, string]> = {
   mode: ["Chế độ chơi", "Game modes"],
   modes: ["Chế độ chơi", "Game modes"],
   play: ["Lối chơi", "Gameplay"],
+  statLimits: ["Giới hạn chỉ số", "Stat Limits"],
   settings: ["Cài đặt game", "Game settings"],
 }

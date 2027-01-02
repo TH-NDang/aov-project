@@ -57,6 +57,7 @@ const SECTION_MARKS: Record<CardSectionKey, GameIconName> = {
   ranked: "podium-winner",
   matchups: "shield-breaker",
   battlePass: "book-cover",
+  statLimits: "speedometer",
   settings: "cog",
 }
 
@@ -106,6 +107,10 @@ const SECTION_LINES: Record<CardSectionKey, [string, string]> = {
   battlePass: [
     "Mùa nào thưởng gì? Xem hết phần thưởng Sổ sứ mệnh.",
     "What does each season give? Every battle pass reward.",
+  ],
+  statLimits: [
+    "Tốc đánh tối đa bao nhiêu? Vượt mức thì mất gì?",
+    "How far does attack speed go, and what is lost past it?",
   ],
   settings: ["Chỉnh vài nút là chơi mượt hơn.", "A few settings and the game feels smoother."],
 }

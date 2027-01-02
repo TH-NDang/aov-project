@@ -1,0 +1,12 @@
+/* How a line is known that was not tried in the game: quiet words after it, in brackets. */
+.wiki-limit-proof {
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
+  color: var(--aov-muted);
+}
+.wiki-limit-proof::before {
+  content: "(";
+}
+.wiki-limit-proof::after {
+  content: ")";
+}

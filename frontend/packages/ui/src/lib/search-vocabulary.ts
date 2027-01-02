@@ -29,6 +29,19 @@ export const SECTION_WORDS: Readonly<Record<string, readonly string[]>> = {
   builds: ["build đồ", "lên đồ", "cách lên đồ"],
   modes: ["game mode", "chế độ chơi"],
   map: ["bản đồ", "minimap"],
+  statLimits: [
+    "giới hạn",
+    "giới hạn thuộc tính",
+    "chỉ số tối đa",
+    "thuộc tính",
+    "tốc đánh tối đa",
+    "tốc chạy tối đa",
+    "max tốc đánh",
+    "max giảm hồi chiêu",
+    "stat cap",
+    "stat limit",
+    "cap",
+  ],
   settings: ["setting", "settings", "cài đặt", "thiết lập", "đồ họa", "điều khiển", "fps"],
   // "update" (in either language) and "latest patch" are not here: they ask for the newest patch first (see
   // SEARCH_WORDS), and the section comes right after it.

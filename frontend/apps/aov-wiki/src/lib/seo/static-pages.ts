@@ -57,6 +57,7 @@ import {
 import { resizedImageUrl, sizedImageSources, type ImageResize } from "@aov/ui/lib/sized-image"
 import type { NoteSkill } from "../patch-note-lines.ts"
 import { patchesNewestFirst, renderPatchNotes, type PatchNotes } from "./patch-notes.ts"
+import { statLimitsBody } from "./stat-limits-body.ts"
 import { described, escapeHtml, link, list, paragraph, time, unescapeHtml } from "./static-html.ts"
 import { HOME_BANNERS, HOME_BANNER_WIDTH } from "../home-banners.ts"
 import { changeSetKind } from "../wiki-change-format.ts"
@@ -695,6 +696,15 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
   pages.push(sectionPage("videos", ""))
   // So with the matchups, whose figures come with the page's own code.
   pages.push(sectionPage("matchups", ""))
+  // The limits of the stats are words, which the page says in full.
+  const pieces = new Map([
+    ...catalog.heroes.map((hero) => [`hero:${hero.code}`, { name: hero.name }] as const),
+    ...catalog.warehouse.items.map(
+      (item) =>
+        [`item:${item.code}`, { name: warehouseText(item.content.translations, locale)?.name ?? item.code }] as const,
+    ),
+  ])
+  pages.push(sectionPage("statLimits", statLimitsBody(locale, pieces)))
 
   // Patch notes, newest first, each dated by the day it reached Vietnamese players.
   const patches = patchesNewestFirst(catalog.patches)

@@ -78,6 +78,7 @@ const SECTION_WORDS = {
   terms: segment("thuat-ngu", "glossary"),
   modes: segment("che-do", "modes"),
   map: segment("ban-do", "map"),
+  "stat-limits": segment("gioi-han-chi-so", "stat-limits"),
   settings: segment("cai-dat", "settings"),
   updates: segment("cap-nhat", "updates"),
   videos: segment("video", "videos"),
