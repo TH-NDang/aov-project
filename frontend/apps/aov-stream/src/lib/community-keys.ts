@@ -65,6 +65,7 @@ export const communityKeys = {
   claims: (revision: number) => ["my-claims", revision] as const,
   channelSuggestionAll: ["my-channel-suggestions"] as const,
   channelSuggestions: (revision: number) => ["my-channel-suggestions", revision] as const,
+  channelCheck: (url: string) => ["channel-check", url] as const,
   managedPageAll: ["managed-page"] as const,
   managedPage: (revision: number, pageId: string) => ["managed-page", revision, pageId] as const,
   viewerAll: ["page-viewer"] as const,

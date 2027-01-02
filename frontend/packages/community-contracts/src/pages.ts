@@ -148,6 +148,21 @@ export type ChannelSuggestion = {
   resolution: string | null
   createdAt: string
 }
+/**
+ * What a link leads to, told before the channel is suggested. `exists` is null when YouTube cannot be asked now;
+ * `channel` is missing then, and when a page of the site shows it.
+ */
+export type ChannelCheck = {
+  exists: boolean | null
+  channel: {
+    id: string
+    title: string
+    handle: string | null
+    avatarUrl: string | null
+    subscriberCount: number | null
+  } | null
+  listedOn: { pageId: string; code: string; kind: ProfileKind; name: string }[]
+}
 /** What a suggested channel is: as YouTube tells it, and the pages, drafts included, that link to it already. */
 export type SuggestedChannel = {
   channel: YouTubeChannel | null

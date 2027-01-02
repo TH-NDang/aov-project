@@ -9,7 +9,6 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { ApiError } from "../../../lib/api-client"
-import { typedChannel } from "../../../lib/channel-links"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { playerPageName } from "../../../lib/player-names"
@@ -17,6 +16,7 @@ import { profilePath } from "../../../lib/seo/page-meta"
 import { useHomeRegion } from "../../../lib/use-home-region"
 import { REMOTE_FROM, useSettled } from "../../../lib/use-search-suggestions"
 import { RegionFlag } from "./channel-card"
+import { ChannelField, useChannelField } from "./channel-suggest-link"
 import "./channel-suggest-forms.css"
 
 /** Why sending a channel needs an account. */
@@ -36,10 +36,10 @@ const REGIONS = ["VN", "TH", "TW", "HK", "ID", "MY", "SG", "PH", "JP", "KR"]
 /** Another channel for a page of the site. */
 export function PageChannelForm({ profile }: { profile: CommunityProfile }) {
   const { text } = useStreamLocale()
-  const channel = useChannelField()
+  const channel = useChannelField(profile.id)
   const [note, setNote] = useState("")
   const send = useSending(() =>
-    communityApi.suggestChannel(profile.id, { url: channel.url!, note: note.trim() || null }),
+    communityApi.suggestChannel(profile.id, { url: channel.url, note: note.trim() || null }),
   )
   if (send.isSuccess) return <Sent />
   return (
@@ -80,7 +80,7 @@ export function NominationForm({
       name: name.trim(),
       person,
       country: region || null,
-      url: channel.url!,
+      url: channel.url,
       note: note.trim() || null,
     }),
   )
@@ -172,53 +172,6 @@ function KnownPages({ name, onFound }: { name: string; onFound: (profile: Commun
         })}
       </ul>
     </div>
-  )
-}
-
-/** The link being typed: the channel it names once it names one. What is wrong shows after the field is left. */
-function useChannelField() {
-  const [typed, setTyped] = useState("")
-  const [left, setLeft] = useState(false)
-  const channel = typedChannel(typed)
-  return {
-    typed,
-    setTyped,
-    leave: () => setLeft(true),
-    ready: !!channel && "url" in channel,
-    url: channel && "url" in channel ? channel.url : null,
-    problem: left && channel && "problem" in channel ? channel.problem : null,
-  }
-}
-
-function ChannelField({ channel, disabled }: { channel: ReturnType<typeof useChannelField>; disabled: boolean }) {
-  const { text } = useStreamLocale()
-  return (
-    <label>
-      {text("Link kênh YouTube", "YouTube channel link")}
-      <input
-        required
-        inputMode="url"
-        autoCapitalize="none"
-        autoComplete="off"
-        spellCheck={false}
-        value={channel.typed}
-        disabled={disabled}
-        aria-invalid={!!channel.problem || undefined}
-        onChange={(event) => channel.setTyped(event.target.value)}
-        onBlur={channel.leave}
-        placeholder="youtube.com/@tenkenh"
-      />
-      {channel.problem && (
-        <span className="csf-problem" role="alert">
-          {channel.problem === "video"
-            ? text(
-                "Đây là link của một video. Hãy mở kênh rồi chép link kênh.",
-                "This is the link of a video. Open the channel and copy its link.",
-              )
-            : text("Link này không dẫn tới một kênh YouTube.", "This link does not lead to a YouTube channel.")}
-        </span>
-      )}
-    </label>
   )
 }
 

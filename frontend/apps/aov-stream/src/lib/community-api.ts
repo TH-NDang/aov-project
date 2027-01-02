@@ -17,6 +17,7 @@ import type {
   LiveNow,
   MemberSettings,
   OfficialChannel,
+  ChannelCheck,
   ChannelSuggestion,
   PageClaim,
   PageManager,
@@ -227,6 +228,9 @@ export const communityApi = {
   /** A claim of a page, or a correction suggested for it. */
   sendPageRequest: (pageId: string, kind: "claims" | "reports", body: { evidence: string } | { reason: string }) =>
     communityRequest(`/me/pages/${pageId}/${kind}`, { body }),
+  /** Which channel a link names and the pages that have it. */
+  checkChannel: (url: string) =>
+    communityRequest<ChannelCheck>(`/me/channel-check?${new URLSearchParams({ url }).toString()}`),
   /** Another YouTube channel for a page. */
   suggestChannel: (pageId: string, body: { url: string; note: string | null }) =>
     communityRequest<ChannelSuggestion>(`/me/pages/${pageId}/channel-suggestions`, { body }),
