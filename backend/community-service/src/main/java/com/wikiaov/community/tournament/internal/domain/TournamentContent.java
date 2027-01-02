@@ -1043,6 +1043,14 @@ public final class TournamentContent {
         }
     }
 
+    /** How the teams of a game got their heroes when they did not draft them: no hero is banned, and both may field one. */
+    public enum PickMode {
+        /** Both teams picked at once, without seeing each other's heroes. */
+        BLIND,
+        /** Both teams had to field the same five heroes. */
+        SAME_HEROES
+    }
+
     /** What a source writes wrong of a game. */
     public enum SourceFault {
         /** The heroes of the two teams stand under each other's name. */
@@ -1112,9 +1120,13 @@ public final class TournamentContent {
             GameDraft draft,
             @Nullable UUID mvpPlayerId,
             List<VideoLink> otherVideos,
-            List<SourceCorrection> sourceCorrections
+            List<SourceCorrection> sourceCorrections,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable PickMode pickMode
     ) {
-        /** Clients may omit {@code includeUnscoped}; it then keeps the catalog to the game's season and patch. */
+        /**
+         * Clients may omit {@code includeUnscoped}; it then keeps the catalog to the game's season and patch.
+         * {@code pickMode} is null for a game that was drafted.
+         */
         public Game {
             includeUnscoped = Boolean.TRUE.equals(includeUnscoped);
             sides = sides == null ? List.of() : List.copyOf(sides);
@@ -1122,6 +1134,16 @@ public final class TournamentContent {
             draft = draft == null ? GameDraft.EMPTY : draft;
             otherVideos = otherVideos == null ? List.of() : List.copyOf(otherVideos);
             sourceCorrections = sourceCorrections == null ? List.of() : List.copyOf(sourceCorrections);
+        }
+
+        public Game(UUID seriesId, Integer number, String region, String locale, UUID seasonId, UUID patchVariantId,
+                Instant startedAt, Integer durationSeconds, Side winner, String sourceUrl,
+                Integer sourceTimestampSeconds, String note, List<GameSide> sides, Boolean includeUnscoped,
+                GameTimeline timeline, GameDraft draft, @Nullable UUID mvpPlayerId, List<VideoLink> otherVideos,
+                List<SourceCorrection> sourceCorrections) {
+            this(seriesId, number, region, locale, seasonId, patchVariantId, startedAt, durationSeconds, winner,
+                    sourceUrl, sourceTimestampSeconds, note, sides, includeUnscoped, timeline, draft, mvpPlayerId,
+                    otherVideos, sourceCorrections, null);
         }
 
         public Game(UUID seriesId, Integer number, String region, String locale, UUID seasonId, UUID patchVariantId,

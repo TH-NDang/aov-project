@@ -157,6 +157,23 @@ test("from 2019 every side is asked for four bans", () => {
   assert.equal(bansPerSide(null, [withBans(3)]), 4)
 })
 
+test("a game that was not drafted is asked for no bans and no turns", () => {
+  const undrafted = completeGame(1, "a")
+  const { steps } = recordingProgress(
+    {
+      ...undrafted,
+      content: {
+        ...undrafted.content,
+        pickMode: "BLIND",
+        sides: undrafted.content.sides.map((side) => ({ ...side, bans: [] })),
+      },
+    },
+    2023,
+  )
+  assert.equal(steps.find((step) => step.id === "bans")?.status, "done")
+  assert.equal(steps.find((step) => step.id === "draft")?.skipped, true)
+})
+
 test("a match before 2019 whose games hold no ban is not asked for any", () => {
   const entry = withBans(0)
   const bans = recordingProgress(entry, 2017, false, bansPerSide(2017, [entry])).steps.find(

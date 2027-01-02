@@ -184,6 +184,12 @@ export function GameLineup({ game }: { game: PublishedGame }) {
         <h2 id="game-lineup">
           {text("Đội hình", "Lineups")}
           {turns.known && <small>{text("số là lượt cấm chọn", "numbers are draft turns")}</small>}
+          {game.content.pickMode === "BLIND" && (
+            <small>{text("chọn kín, hai đội được trùng tướng", "blind pick, both teams may field a hero")}</small>
+          )}
+          {game.content.pickMode === "SAME_HEROES" && (
+            <small>{text("hai đội phải dùng chung năm tướng", "both teams had to field the same five heroes")}</small>
+          )}
         </h2>
       </div>
       {times.length > 1 && <GameClock times={times} value={at} onChange={setAt} />}

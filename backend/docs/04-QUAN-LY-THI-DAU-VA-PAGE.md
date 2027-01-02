@@ -1464,6 +1464,25 @@ trăm, và cần chỗ ghi một trận không có video vì kênh có thể đ�
   có chỗ đánh dấu, vì vẫn còn video. Màn ghi trận ghi "Trận không còn video".
 - **Không đổi:** cấp giải vẫn tính số ván còn video để xem lại như trước (ADR-078), và Stream không hiện dấu này.
 
+## Ván không cấm chọn (29/12/2026)
+
+Hai giải giao hữu trước mùa của GCS có ván không cấm chọn, và luật cũ vừa chặn ván trùng tướng vừa đòi bốn lượt cấm mỗi bên:
+
+- **GCS Mùa Xuân 2023:** hai ván đầu của mỗi trận chọn kín. Hai đội chọn cùng lúc, không thấy lựa chọn của nhau.
+- **GCS Mùa Hè 2022:** hai ván đầu của mỗi trận bắt hai đội dùng chung một đội hình.
+
+Từ nay:
+
+- **Dữ liệu:** ván có thêm `pickMode`: `BLIND` (chọn kín) hoặc `SAME_HEROES` (chung đội hình). Ván có cấm chọn không có trường
+  này.
+- **Trùng tướng:** ở ván có `pickMode`, hai đội được dùng cùng một tướng. Một đội vẫn chỉ dùng mỗi tướng một lần
+  (`hero.duplicate`), và luật cấm chọn toàn cục giữa các ván của trận không đổi.
+- **Không có cấm chọn:** ván có `pickMode` mà còn ghi tướng bị cấm hay lượt cấm chọn thì bị từ chối (`pickMode.drafted`).
+- **Phần còn thiếu:** ván có `pickMode` không bị đòi lượt cấm và thứ tự chọn, cả ở màn ghi trận lẫn ở danh sách giải (V073).
+- **Admin:** màn ghi ván có dòng "Cách chọn tướng", chỉ hiện khi ván chưa ghi tướng cấm và lượt nào. Ván đang có tướng
+  trùng thì không đổi về "Có cấm chọn" được.
+- **Stream:** phần Đội hình của ván nói rõ cách chọn tướng, và không vẽ khay tướng bị cấm.
+
 ## Ván đang cấm chọn của trận đang đấu (07/12/2026)
 
 Người xem muốn thấy từng lượt cấm chọn ngay khi Admin ghi, không phải chờ cả mười tướng. Từ nay:
@@ -2546,6 +2565,9 @@ và khóa bảng trong lúc đó. Thêm một điều kiện lọc mới thì th
 V054 thêm số thứ mười ba vào `recorded_seats`: số ghế có bảng ngọc mà phát sóng đã hiện (`PARTIAL` hay `KNOWN`), để
 `GET /admin/tournaments/recording` chỉ đòi bảng ngọc ở giải có ván như vậy (`due.arcana` là 0 ở giải khác). Hàm được
 thay và cột được tính lại cho mọi ván.
+
+V073 phục vụ "Ván không cấm chọn": `tournament.game_recorded_seats` tính ván có `pickMode` là đã đủ lượt cấm của cả hai bên. Hàm
+được thay và cột `recorded_seats` được tính lại cho mọi ván.
 
 V049 phục vụ "Khu vực đội và suất dự giải quốc tế" (ADR-051): hai cột sinh ra của `tournament.competition_plan`,
 `source_ids` (bản nháp) và `published_source_ids` (bản công bố), kiểu uuid[], là các giải mà `berths` và

@@ -147,6 +147,15 @@ class TournamentContentJsonTest {
     }
 
     @Test
+    void aGameIsWrittenWithItsPickModeOnlyWhereItHasOne() {
+        var blind = json.readValue("{\"pickMode\":\"BLIND\"}", TournamentContent.Game.class);
+        var drafted = json.readValue("{\"pickMode\":null}", TournamentContent.Game.class);
+
+        assertThat(json.writeValueAsString(blind)).contains("\"pickMode\":\"BLIND\"");
+        assertThat(json.writeValueAsString(drafted)).doesNotContain("pickMode");
+    }
+
+    @Test
     void aParticipantWithoutABuildIsWrittenWithoutTheKeyAndReadBackAsAnEmptyList() {
         var participant = new TournamentContent.Participant(null, null, null, null, null, null, null, null, null);
 

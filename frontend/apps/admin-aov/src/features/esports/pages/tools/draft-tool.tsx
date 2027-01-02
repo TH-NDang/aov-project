@@ -9,6 +9,7 @@ import { usePictureDrop } from "../../components/game/picture-drop"
 import { HeroIcon } from "../../components/primitives"
 import { DRAFT_ORDER, draftSlots, lacksTurns, turnUnavailable, type DraftedHero } from "../../model/draft"
 import { referenceIndex } from "../../model/game-view"
+import { PICK_MODE_WORDS, pickModeOf } from "../../model/pick-mode"
 import { heroKeys, unavailableReason } from "../../model/series-rules"
 import type { KeptChanges } from "../desk-changes"
 import { LoadError } from "../esports-shell"
@@ -51,13 +52,14 @@ export function DraftTool({
   const [asked, setAsked] = useState(false)
   const zone = usePictureDrop()
   const next = draft.turns.length
-  const typing = collecting && (asked || askTurns || next > 0)
+  const undrafted = !!content.pickMode
+  const typing = collecting && !undrafted && (asked || askTurns || next > 0)
   // Line-ups without an order have no turns to draw; once their turns are typed, the board shows what is typed.
   const ordered = typing || !lacksTurns(content)
-  const slots = ordered ? turnSlots(draft, icon) : recordedSlots(content, icon)
+  const slots = ordered && !undrafted ? turnSlots(draft, icon) : recordedSlots(content, icon)
   const chosen = selected !== null && selected < next ? selected : null
   const open = chosen !== null || next < slots.length
-  const picking = editable && (collecting ? typing : open)
+  const picking = editable && !undrafted && (collecting ? typing : open)
 
   const board = (
     <>
@@ -71,7 +73,9 @@ export function DraftTool({
           editable
             ? ordered
               ? (index) => setSelected(index === chosen || index >= next ? null : index)
-              : () => setAsked(true)
+              : undrafted
+                ? undefined
+                : () => setAsked(true)
             : undefined
         }
         onSwapSides={editable ? () => void recorder.swap() : undefined}
@@ -94,7 +98,12 @@ export function DraftTool({
             : undefined
         }
       />
-      {collecting && !typing && (
+      {undrafted && (
+        <p className="esp-draft-line-note">
+          {PICK_MODE_WORDS[pickModeOf(content)]}: không có lượt cấm, hai đội được trùng tướng.
+        </p>
+      )}
+      {collecting && !typing && !undrafted && (
         <p className="esp-draft-line-note">
           Ván này chưa có thứ tự cấm chọn.{" "}
           <button type="button" className="esp-draft-drop" onClick={() => setAsked(true)}>

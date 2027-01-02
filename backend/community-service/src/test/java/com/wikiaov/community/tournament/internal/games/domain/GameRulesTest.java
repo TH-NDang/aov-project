@@ -23,6 +23,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Loadou
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ObjectiveKind;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ObservationStatus;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Participant;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.PickMode;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.PlayerStats;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Reference;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Seat;
@@ -380,6 +381,25 @@ class GameRulesTest {
                 null, List.of(), List.of(), null);
         assertThat(GameRules.violations(replaceParticipant(original, 1, 0, banned), true, CATALOG))
                 .contains("sides.hero.alreadyBanned");
+    }
+
+    @Test
+    void aGameWithAPickModeLetsBothTeamsFieldTheSameHero() {
+        assertThat(GameRules.violations(undrafted(withHero(withoutBans(game()), 1, 0, selection(1))), true, CATALOG))
+                .isEmpty();
+    }
+
+    @Test
+    void aTeamFieldsAHeroOnceUnderAPickModeToo() {
+        assertThat(GameRules.violations(undrafted(withHero(withoutBans(game()), 1, 1, selection(6))), true, CATALOG))
+                .containsExactly("sides[1].participants[1].hero.duplicate");
+    }
+
+    @Test
+    void aGameWithAPickModeHasNoBansAndNoTurns() {
+        assertThat(GameRules.violations(undrafted(game()), false, null)).containsExactly("pickMode.drafted");
+        assertThat(GameRules.violations(undrafted(withoutBans(drafted())), false, null))
+                .containsExactly("pickMode.drafted");
     }
 
     @Test
@@ -838,6 +858,28 @@ class GameRulesTest {
                 game.patchVariantId(), game.startedAt(), game.durationSeconds(), game.winner(), game.sourceUrl(),
                 game.sourceTimestampSeconds(), game.note(), sides, game.includeUnscoped(), game.timeline(),
                 game.draft());
+    }
+
+    private static Game withHero(Game game, int side, int index, Selection hero) {
+        var player = participant(game, side, index);
+        return replaceParticipant(game, side, index, new Participant(player.playerId(), player.lane(), hero,
+                player.spell(), null, null, List.of(), List.of(), null));
+    }
+
+    private static Game withoutBans(Game game) {
+        var bare = game;
+        for (int index = 0; index < game.sides().size(); index++) {
+            var side = game.sides().get(index);
+            bare = replaceSide(bare, index, new GameSide(side.side(), side.teamId(), List.of(), side.participants()));
+        }
+        return bare;
+    }
+
+    private static Game undrafted(Game game) {
+        return new Game(game.seriesId(), game.number(), game.region(), game.locale(), game.seasonId(),
+                game.patchVariantId(), game.startedAt(), game.durationSeconds(), game.winner(), game.sourceUrl(),
+                game.sourceTimestampSeconds(), game.note(), game.sides(), game.includeUnscoped(), game.timeline(),
+                game.draft(), game.mvpPlayerId(), game.otherVideos(), game.sourceCorrections(), PickMode.BLIND);
     }
 
     private static Selection selection(int value) {
