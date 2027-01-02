@@ -10,16 +10,16 @@ public final class ChannelLinks {
     }
 
     /** Whether one of the links leads to the channel, however it is written. */
-    public static boolean names(List<Link> links, ChannelAddress channel) {
-        return links.stream().anyMatch(link -> leadsTo(link, channel));
+    public static boolean names(List<Link> links, KnownChannel channel) {
+        return links.stream().anyMatch(link -> channel.isAt(link.url()));
     }
 
     /**
      * The links with {@code channel} as the page's channel. It takes the place of the one before, which stays right
      * after it, or goes when {@code replace} says so. A page without a channel gets it as its first link.
      */
-    public static List<Link> withLead(List<Link> links, ChannelAddress channel, boolean replace) {
-        var others = new ArrayList<>(links.stream().filter(link -> !leadsTo(link, channel)).toList());
+    public static List<Link> withLead(List<Link> links, KnownChannel channel, boolean replace) {
+        var others = new ArrayList<>(links.stream().filter(link -> !channel.isAt(link.url())).toList());
         int lead = 0;
         while (lead < others.size() && ChannelAddress.of(others.get(lead).url()).isEmpty()) {
             lead++;
@@ -31,9 +31,5 @@ public final class ChannelLinks {
         }
         others.add(hadChannel ? lead : 0, new Link("YouTube", channel.url(), true));
         return List.copyOf(others);
-    }
-
-    private static boolean leadsTo(Link link, ChannelAddress channel) {
-        return ChannelAddress.of(link.url()).filter(address -> address.key().equals(channel.key())).isPresent();
     }
 }

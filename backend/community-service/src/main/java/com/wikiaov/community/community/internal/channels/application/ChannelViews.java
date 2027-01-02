@@ -13,6 +13,17 @@ public final class ChannelViews {
     private ChannelViews() {
     }
 
+    /** Who a channel is, without its uploads. */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record ChannelCard(
+            String id,
+            String title,
+            @Nullable String handle,
+            @Nullable String avatarUrl,
+            @Nullable Long subscriberCount
+    ) {
+    }
+
     /**
      * A channel with its newest uploads. {@code more} says whether older uploads can be asked for. Counts are absent
      * when the channel hides them or when only its feed could be read.

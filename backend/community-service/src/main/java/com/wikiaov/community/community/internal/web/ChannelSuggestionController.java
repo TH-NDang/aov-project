@@ -1,7 +1,9 @@
 package com.wikiaov.community.community.internal.web;
 
+import com.wikiaov.community.community.internal.suggestions.application.ChannelChecks;
 import com.wikiaov.community.community.internal.suggestions.application.ChannelSuggestions;
 import com.wikiaov.community.community.internal.suggestions.application.SuggestedChannels;
+import com.wikiaov.community.community.internal.suggestions.application.SuggestionViews.ChannelCheck;
 import com.wikiaov.community.community.internal.suggestions.application.SuggestionViews.Decision;
 import com.wikiaov.community.community.internal.suggestions.application.SuggestionViews.SuggestedChannel;
 import com.wikiaov.community.community.internal.suggestions.application.SuggestionViews.Suggestion;
@@ -22,12 +24,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class ChannelSuggestionController implements ChannelSuggestionApi {
     private final ChannelSuggestions suggestions;
+    private final ChannelChecks checks;
     private final SuggestedChannels channels;
     private final HttpServletRequest request;
 
-    ChannelSuggestionController(ChannelSuggestions suggestions, SuggestedChannels channels,
+    ChannelSuggestionController(ChannelSuggestions suggestions, ChannelChecks checks, SuggestedChannels channels,
             HttpServletRequest request) {
         this.suggestions = suggestions;
+        this.checks = checks;
         this.channels = channels;
         this.request = request;
     }
@@ -35,13 +39,21 @@ class ChannelSuggestionController implements ChannelSuggestionApi {
     @Override
     @PostMapping(path = ApiPaths.ROOT + "/me/pages/{id}/channel-suggestions", version = "1")
     public Suggestion suggest(@PathVariable UUID id, @RequestBody ChannelWrite body) {
-        return suggestions.suggest(id, body.url(), body.note());
+        return suggestions.suggest(id, checks.known(body.url()), body.note());
     }
 
     @Override
     @PostMapping(path = ApiPaths.ROOT + "/me/channel-nominations", version = "1")
     public Suggestion nominate(@RequestBody NominationWrite body) {
-        return suggestions.nominate(body.name(), body.person(), body.country(), body.url(), body.note());
+        return suggestions.nominate(body.name(), body.person(), body.country(), checks.known(body.url()),
+                body.note());
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/me/channel-check", version = "1")
+    public ChannelCheck check(@RequestParam String url) {
+        QueryParameters.requireOnly(request, Set.of("url"));
+        return checks.check(url);
     }
 
     @Override

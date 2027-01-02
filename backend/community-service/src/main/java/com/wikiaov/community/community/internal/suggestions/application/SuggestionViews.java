@@ -2,6 +2,7 @@ package com.wikiaov.community.community.internal.suggestions.application;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Channel;
+import com.wikiaov.community.community.internal.channels.application.ChannelViews.ChannelCard;
 import com.wikiaov.community.community.internal.domain.ClaimStatus;
 import com.wikiaov.community.community.internal.domain.PageContent.Kind;
 import com.wikiaov.community.community.internal.suggestions.domain.SuggestedPerson;
@@ -56,6 +57,30 @@ public final class SuggestionViews {
             UUID pageId,
             String name,
             boolean published
+    ) {
+    }
+
+    /**
+     * What a link leads to, told before it is suggested. {@code exists} is null when YouTube cannot be asked now, and
+     * {@code channel} is absent then and when a page of the site has it, as that page says who it is.
+     */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record ChannelCheck(
+            @Nullable Boolean exists,
+            @Nullable ChannelCard channel,
+            List<ListedPage> listedOn
+    ) {
+        public ChannelCheck {
+            listedOn = List.copyOf(listedOn);
+        }
+    }
+
+    /** A published page that shows the channel. */
+    public record ListedPage(
+            UUID pageId,
+            String code,
+            Kind kind,
+            String name
     ) {
     }
 

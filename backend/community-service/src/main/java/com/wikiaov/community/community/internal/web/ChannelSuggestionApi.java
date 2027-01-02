@@ -1,5 +1,6 @@
 package com.wikiaov.community.community.internal.web;
 
+import com.wikiaov.community.community.internal.suggestions.application.SuggestionViews.ChannelCheck;
 import com.wikiaov.community.community.internal.suggestions.application.SuggestionViews.Decision;
 import com.wikiaov.community.community.internal.suggestions.application.SuggestionViews.SuggestedChannel;
 import com.wikiaov.community.community.internal.suggestions.application.SuggestionViews.Suggestion;
@@ -35,6 +36,12 @@ public interface ChannelSuggestionApi {
             @Nullable String note
     ) {
     }
+
+    @Operation(operationId = "channelSuggestionApi_check", summary = "Look up a channel before suggesting it", description = "Account. Which YouTube channel the link at `url` names and the published pages that show it already, whichever way their link is written. `exists` is false when YouTube has no channel there, and null when YouTube cannot be asked now or the account asked about too many links today.", responses = {
+            @ApiResponse(responseCode = "200", description = "The channel and its pages.", useReturnTypeSchema = true),
+            @ApiResponse(responseCode = "422", description = "`CHANNEL_SUGGESTION_NO_CHANNEL`: the link leads to no YouTube channel.", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    ChannelCheck check(String url);
 
     @Operation(operationId = "channelSuggestionApi_suggest", summary = "Suggest a channel for a page", description = "Account. Suggests the YouTube channel at `url` for a published page: another one than the page lists, or its first. The link is kept without what a shared link carries beside the channel.", responses = {
             @ApiResponse(responseCode = "200", description = "The suggestion, waiting for its answer.", useReturnTypeSchema = true),

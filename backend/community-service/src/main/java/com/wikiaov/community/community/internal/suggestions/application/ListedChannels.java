@@ -1,11 +1,10 @@
 package com.wikiaov.community.community.internal.suggestions.application;
 
 import com.wikiaov.community.community.internal.channels.application.PageChannels;
-import com.wikiaov.community.community.internal.channels.domain.ChannelAddress;
 import com.wikiaov.community.community.internal.channels.domain.ChannelLinks;
+import com.wikiaov.community.community.internal.channels.domain.KnownChannel;
 import com.wikiaov.community.community.internal.pages.persistence.PageRecord;
 import com.wikiaov.community.community.internal.pages.persistence.PageRepository;
-import java.util.Collection;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
@@ -19,15 +18,14 @@ class ListedChannels {
     }
 
     /** Pages whose readers see the channel or whose draft names it, published pages first. */
-    List<PageRecord> pagesWith(Collection<ChannelAddress> addresses) {
+    List<PageRecord> pagesWith(KnownChannel channel) {
         return pages.linkingYouTube().stream()
-                .filter(page -> addresses.stream().anyMatch(address -> shows(page, address)
-                        || ChannelLinks.names(page.getContent().links(), address)))
+                .filter(page -> shows(page, channel) || ChannelLinks.names(page.getContent().links(), channel))
                 .toList();
     }
 
     /** Whether readers of the page see the channel. */
-    static boolean shows(PageRecord page, ChannelAddress address) {
-        return page.getPublishedContent() != null && ChannelLinks.names(PageChannels.shownLinks(page), address);
+    static boolean shows(PageRecord page, KnownChannel channel) {
+        return page.getPublishedContent() != null && ChannelLinks.names(PageChannels.shownLinks(page), channel);
     }
 }

@@ -10,7 +10,8 @@ class ChannelLinksTest {
     private static final Link FACEBOOK = new Link("Facebook", "https://www.facebook.com/kawhi", true);
     private static final Link OLD = new Link("YouTube", "https://www.youtube.com/@kawhi.old", true);
     private static final Link OTHER = new Link("Phụ", "https://www.youtube.com/@kawhi.clips", false);
-    private static final ChannelAddress NEW = ChannelAddress.of("https://youtube.com/@KawhiTV?si=abc").orElseThrow();
+    private static final KnownChannel NEW = KnownChannel
+            .of(ChannelAddress.of("https://youtube.com/@KawhiTV?si=abc").orElseThrow());
     private static final Link LEAD = new Link("YouTube", "https://www.youtube.com/@KawhiTV", true);
 
     @Test

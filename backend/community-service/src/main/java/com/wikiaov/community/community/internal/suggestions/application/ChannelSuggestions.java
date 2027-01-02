@@ -1,8 +1,8 @@
 package com.wikiaov.community.community.internal.suggestions.application;
 
 import com.wikiaov.community.community.internal.application.PageChecks;
-import com.wikiaov.community.community.internal.channels.domain.ChannelAddress;
 import com.wikiaov.community.community.internal.channels.domain.ChannelLinks;
+import com.wikiaov.community.community.internal.channels.domain.KnownChannel;
 import com.wikiaov.community.community.internal.domain.ClaimStatus;
 import com.wikiaov.community.community.internal.domain.NotificationKind;
 import com.wikiaov.community.community.internal.domain.PageAuditAction;
@@ -59,9 +59,8 @@ public class ChannelSuggestions {
     }
 
     /** Suggests a channel for a page of the site. */
-    public Suggestion suggest(UUID pageId, String url, @Nullable String note) {
+    public Suggestion suggest(UUID pageId, KnownChannel channel, @Nullable String note) {
         var actor = CommunityActor.require();
-        var channel = channelAt(url);
         PageChecks.text(note, PageRules.MAX_NOTE, false);
         var page = access.social(pageId);
         if (ListedChannels.shows(page, channel)) {
@@ -73,10 +72,9 @@ public class ChannelSuggestions {
     }
 
     /** Nominates a person the site has no page of, with their channel. */
-    public Suggestion nominate(String name, SuggestedPerson person, @Nullable String country, String url,
-            @Nullable String note) {
+    public Suggestion nominate(String name, SuggestedPerson person, @Nullable String country,
+            KnownChannel channel, @Nullable String note) {
         var actor = CommunityActor.require();
-        var channel = channelAt(url);
         PageChecks.text(name, PageRules.MAX_NAME, true);
         PageChecks.text(country, PageRules.MAX_LABEL, false);
         PageChecks.text(note, PageRules.MAX_NOTE, false);
@@ -84,7 +82,7 @@ public class ChannelSuggestions {
             throw PageChecks.invalid("Say whether the person is a creator or a player.");
         }
         // A draft is no reason the reader can see, so only the administrator hears about it.
-        listed.pagesWith(List.of(channel)).stream().filter(page -> ListedChannels.shows(page, channel)).findFirst()
+        listed.pagesWith(channel).stream().filter(page -> ListedChannels.shows(page, channel)).findFirst()
                 .ifPresent(page -> {
                     throw alreadyOn(page);
                 });
@@ -145,7 +143,7 @@ public class ChannelSuggestions {
      * representatives chose. The rest of the draft stays unpublished.
      */
     private UUID setChannel(UUID pageId, ChannelSuggestion row, boolean replace, CommunityActor actor) {
-        var channel = ChannelAddress.ofKey(row.getChannelKey());
+        var channel = KnownChannel.kept(row.getUrl(), row.getChannelKey());
         var page = access.lock(pageId);
 
         page.setContent(page.getContent().withLinks(withLead(page.getContent().links(), channel, replace)));
@@ -162,7 +160,7 @@ public class ChannelSuggestions {
         return pageId;
     }
 
-    private static List<Link> withLead(List<Link> links, ChannelAddress channel, boolean replace) {
+    private static List<Link> withLead(List<Link> links, KnownChannel channel, boolean replace) {
         var changed = ChannelLinks.withLead(links, channel, replace);
         if (changed.size() > PageRules.MAX_LINKS) {
             throw PageChecks.invalid("Use at most " + PageRules.MAX_LINKS + " links.");
@@ -175,8 +173,8 @@ public class ChannelSuggestions {
         if (asked == null) {
             throw PageChecks.invalid("A nominated person needs the name and address of their page.");
         }
-        var channel = ChannelAddress.ofKey(row.getChannelKey());
-        listed.pagesWith(List.of(channel)).stream().findFirst().ifPresent(page -> {
+        var channel = KnownChannel.kept(row.getUrl(), row.getChannelKey());
+        listed.pagesWith(channel).stream().findFirst().ifPresent(page -> {
             throw alreadyOn(page);
         });
 
@@ -216,13 +214,6 @@ public class ChannelSuggestions {
                 page == null ? row.getName() : page.getContent().name(), row.getPerson(), row.getCountry(),
                 row.getUrl(), row.getChannelKey(), row.getNote(), row.getActorName(), row.getStatus(),
                 row.getResolution(), row.getCreatedAt());
-    }
-
-    private static ChannelAddress channelAt(String url) {
-        PageChecks.text(url, PageRules.MAX_URL, true);
-        return ChannelAddress.of(url).orElseThrow(
-                () -> new ApiException(SuggestionErrorCode.CHANNEL_SUGGESTION_NO_CHANNEL,
-                        "The link does not lead to a YouTube channel."));
     }
 
     private static @Nullable String text(@Nullable String value) {

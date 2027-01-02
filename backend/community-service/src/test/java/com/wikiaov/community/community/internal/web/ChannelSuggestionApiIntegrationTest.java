@@ -195,14 +195,56 @@ class ChannelSuggestionApiIntegrationTest {
     }
 
     @Test
-    void theReviewerSeesTheChannelAndThePageThatLinksToItAnotherWay() throws Exception {
-        var id = "UC" + (suffix + UUID.randomUUID()).replace("-", "").substring(0, 22);
+    void aChannelIsKnownAgainBeforeItIsSentWhicheverWayThePageLinksToIt() throws Exception {
+        var id = channelId();
         var page = publishedPageLinking("https://www.youtube.com/channel/" + id);
+        youtubeKnows(id, "creator");
+
+        var checked = check("fan", channel("creator"), 200);
+
+        assertThat(checked.path("listedOn").findValuesAsString("pageId")).containsExactly(page);
+    }
+
+    @Test
+    void aChannelNoPageHasIsShownToWhoSuggestsIt() throws Exception {
+        youtubeKnows(channelId(), "creator");
+
+        var checked = check("fan", channel("creator"), 200);
+
+        assertThat(checked.path("channel").path("title").asString()).isEqualTo("Creator");
+        assertThat(checked.path("listedOn").size()).isZero();
+    }
+
+    @Test
+    void aLinkWithoutAChannelAtYouTubeSaysSo() throws Exception {
         when(youtube.dataApi()).thenReturn(true);
-        when(youtube.channel(any())).thenReturn(Optional.of(new ChannelFacts(id, "Creator", "@creator." + suffix, null,
-                null, null, 1200L, 30L)));
-        when(youtube.feed(id)).thenReturn(Optional.of(new YouTubeSource.Feed("Creator", List.of())));
+        when(youtube.channel(any())).thenReturn(Optional.empty());
+
+        assertThat(check("fan", channel("nobody"), 200).path("exists").asBoolean(true)).isFalse();
+    }
+
+    @Test
+    void aChannelThatCannotBeLookedUpIsLeftOpen() throws Exception {
+        assertThat(check("fan", channel("creator"), 200).path("exists").isNull()).isTrue();
+    }
+
+    @Test
+    void aChannelAPageLinksToAnotherWayIsNotNominated() throws Exception {
+        var id = channelId();
+        publishedPageLinking("https://www.youtube.com/channel/" + id);
+        youtubeKnows(id, "creator");
+
+        assertThat(nominate("fan", channel("creator"), 409).path("code").asString())
+                .isEqualTo("CHANNEL_SUGGESTION_LISTED");
+    }
+
+    @Test
+    void theReviewerSeesTheChannelAndThePageThatLinksToItAnotherWay() throws Exception {
+        var id = channelId();
+        var page = publishedPageLinking("https://www.youtube.com/channel/" + id);
+        // YouTube could not be asked when it was sent.
         var sent = nominate("fan", channel("creator"), 200);
+        youtubeKnows(id, "creator");
 
         var seen = api.send(as(get(SUGGESTIONS + "/" + sent.path("id").asString() + "/channel"), "admin",
                 CAPABILITIES), null, 200);
@@ -217,6 +259,21 @@ class ChannelSuggestionApiIntegrationTest {
 
         api.send(as(post(SUGGESTIONS + "/" + sent.path("id").asString() + "/decision"), "editor", "tournament:read",
                 "tournament:write"), Map.of("approve", true, "replace", false), 403);
+    }
+
+    private String channelId() {
+        return "UC" + (suffix + UUID.randomUUID()).replace("-", "").substring(0, 22);
+    }
+
+    private void youtubeKnows(String id, String handle) {
+        when(youtube.dataApi()).thenReturn(true);
+        when(youtube.channel(any())).thenReturn(Optional.of(new ChannelFacts(id, "Creator",
+                "@" + handle + "." + suffix, null, null, null, 1200L, 30L)));
+        when(youtube.feed(id)).thenReturn(Optional.of(new YouTubeSource.Feed("Creator", List.of())));
+    }
+
+    private JsonNode check(String account, String url, int status) throws Exception {
+        return api.send(as(get(ROOT + "/me/channel-check").param("url", url), account(account)), null, status);
     }
 
     private String account(String name) {
