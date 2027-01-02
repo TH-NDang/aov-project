@@ -87,7 +87,7 @@ export function passDays(from: string, to: string, locale: string) {
   return `${start} – ${two(toDay)}/${two(toMonth)}/${toYear}`
 }
 
-/** A season's days, with the market they are of when that is not the VN server: "06/01 – 31/01/2027 (Đài Loan)". */
+/** A season's days, with the market they are of when that is not the VN server: "Jan 6 – Jan 31, 2027 (Taiwan)". */
 export function seasonDays({ from, to, market }: Pick<PassSeason, "from" | "to" | "market">, locale: string) {
   const days = passDays(from, to, locale)
   return market ? `${days} (${marketName(market.code, locale)})` : days
