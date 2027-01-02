@@ -196,11 +196,14 @@ export function HeroVersionChanges({
   )
 }
 
-/** One quiet line under the version picker when the version being read left the hero alone. */
+/**
+ * One quiet line under the version picker when the version being read left the hero alone. Never on a version still on
+ * the test server: its notes leave changes out, such as the mana of most heroes in S1 2027.
+ */
 export function HeroVersionUnchanged({ hero, version }: { hero: HeroDetail; version: HeroVersion }) {
   const text = useWikiText()
   const { selected, notes } = version
-  if (!selected || version.pending || notes.length || !version.rows.length) return null
+  if (!selected || selected.onTest || version.pending || notes.length || !version.rows.length) return null
   const name = hero.content.profile?.name ?? hero.code
   return (
     <p className="wiki-hero-scope-note" role="note">
