@@ -1,0 +1,45 @@
+# ADR-102 — Tự nhận ra giao tranh từ video
+
+**Trạng thái:** Chấp nhận  
+**Ngày:** 2027-01-02
+
+## Bối cảnh
+
+Ván của giải giữ các pha giao tranh (`timeline.fights`): từ giây nào tới giây nào, mạng của mỗi đội, chỗ đánh. Người
+quản trị ghi tay từng pha; mới một ván của năm 2026 được ghi như vậy. 844 trong 2.209 ván năm 2026 có pha do máy tính
+từ các lần đọc video dày tháng 11/2026, đều không có chỗ đánh trừ khi có rồng hay Caesar ngay sau đó. 1.365 ván năm 2026
+và cả 1.959 ván năm 2025 chưa có pha nào.
+
+Ngày 02/01/2027 chủ dự án muốn chương trình tự nhận ra các khoảnh khắc giao tranh, năm 2026 trước rồi 2025, để người
+xem nhảy tới và chia sẻ được từng pha.
+
+Video của giải chỉ đọc được từng khung (một khung chính mỗi 15 giây khi đọc trang bị), vì YouTube giới hạn lượng tải.
+
+## Quyết định
+
+- **Dựa vào tỉ số mạng ở đỉnh hình**, không đoán giao tranh từ hình ảnh trận. Mọi phát sóng đã xem đều chiếu tỉ số và
+  đồng hồ. Số mạng chỉ tăng, nên cả dãy số của một ván được khớp một lượt; một lần đọc sai không thành một pha.
+- **Một pha** là các mạng cách nhau không quá 24 giây, ít nhất 2 mạng, mở 8 giây trước mạng đầu. Mạng chỉ biết tới
+  khoảng rộng hơn 45 giây thì chỉ tính vào tỉ số.
+- **Chỗ đánh** là nơi tướng hai đội đứng gần nhau trên bản đồ nhỏ, ghi bằng mã của bản đồ 5v5. Không thấy bản đồ thì
+  lấy hang của rồng hay Caesar bị hạ ngay sau; không có thì để trống.
+- **Giữ lại phần hình cần đọc**: mỗi khung giữ thanh tỉ số, bản đồ nhỏ và bảng đáy, khoảng 85 KB, ở thư mục dữ liệu của
+  bộ đọc. Lần đọc trang bị cũng giữ các khung này, nên một lần tải phục vụ cả hai việc và đọc lại không hỏi YouTube.
+  Khung hình không vào Git.
+- **Ghi như các phần đọc từ video khác**: bản nháp, chỉ vào ván chưa có pha nào. Mã pha là `auto-1`, `auto-2`… để phân
+  biệt với pha ghi tay.
+
+## Đánh đổi
+
+- Khung cách nhau 15 giây nên giây của một mạng lệch tới khoảng 7 giây, và hai pha liền nhau đôi khi nhập một. Giả lập
+  trên 854 ván từng đọc dày: 88% số pha có đúng các mạng như khi đọc dày, mỗi pha dài hơn khoảng 10 giây.
+- Pha không có mạng nào, hay chỉ một mạng, không được ghi, dù người ghi tay có ghi một số pha như vậy.
+- Phát sóng vẽ tỉ số kiểu mới phải thêm một kiểu cắt (`LOOKS` trong `kill_score.py`).
+
+## Kiểm chứng
+
+- 1.972 khung đã giữ của 242 ván thuộc 7 giải 2025–2026: trên 98% số mạng đọc được khớp với dãy số của ván. Ở 138 ván biết
+  giây của từng khung, bản đồ nhỏ tìm được ở tất cả; số mạng cuối vượt thống kê cuối ván ở 1 trong 64 đội có đủ thống kê
+  (các đội còn lại bằng, hoặc thấp hơn vì khung cuối nằm trước các mạng cuối).
+- Kiểm thử đơn vị trong `research/video-recorder` (`test_fights.py`, `test_score_line.py`, `test_kill_score.py`,
+  `test_small_map.py`, `test_run_fights.py`) trên hình vẽ, không dùng khung hình của giải.

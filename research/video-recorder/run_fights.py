@@ -1,0 +1,186 @@
+"""Teamfights of games whose start in the video is known and whose timeline has none yet: from a key frame every STEP
+seconds, the kills on the score bar tell when lives were taken (kill_score.py, score_line.py, fights.py) and the small
+map where (small_map.py).
+
+Usage: python run_fights.py "<tournament name>" ["<tournament name>" ...] [--rest=20] [--limit=N] [--kept] [--again]
+Writes out/fights/<gameId>.json, where patches.py takes it up; rerunning skips games read before. The frames are kept
+small (kept_frames.py), also by run_build.py while it reads builds: a game that has them asks YouTube for nothing, and
+--kept reads only such games. Stops at the first refusal by YouTube.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+from collections import Counter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import paths  # noqa: E402,F401  (puts the image reader on the path)
+
+import numpy as np  # noqa: E402
+
+import dash  # noqa: E402
+import fights  # noqa: E402
+import games  # noqa: E402
+import kept_frames  # noqa: E402
+import kill_score  # noqa: E402
+import run_build  # noqa: E402
+import score_line  # noqa: E402
+import small_map  # noqa: E402
+import ytsource  # noqa: E402
+
+OUT = os.path.join(paths.OUT, "fights")
+STEP = 15
+MIN_FRAMES = 3
+log = run_build.log
+OFF = 4  # a clock further from where the game should be is a replay, or a misreading
+FAR = 90  # no recorded start is further off than this; a clock that is, was misread
+AROUND = 6  # seconds before and after the kills in which the small map still shows the fight
+MIN_READ = 0.6  # share of a game's frames whose score must be read
+
+
+def final_kills(game: dict) -> dict[str, int | None]:
+    """Each team's kills by the game's statistics, None unless all five players have theirs."""
+    out: dict[str, int | None] = {"BLUE": None, "RED": None}
+    for side in game.get("sides") or []:
+        got = [(p.get("stats") or {}).get("kills") for p in side.get("participants") or []]
+        if len(got) == 5 and all(k is not None for k in got):
+            out[side["side"]] = sum(got)
+    return out
+
+
+def clocks(rows: list[dict], expected: list[float]) -> tuple[list[float | None], float]:
+    """The game second of each frame, None for a replay, and how far the recorded start is off.
+
+    A start recorded a few seconds off moves every clock alike: the shift most frames agree on is taken out first.
+    """
+    shifts = [r["clock"] - e for r, e in zip(rows, expected)
+              if r["clock"] is not None and abs(r["clock"] - e) <= FAR]
+    shift = 0.0
+    if len(shifts) >= 3:
+        shift = max(shifts, key=lambda s: sum(abs(s - o) <= 2 for o in shifts))
+        if sum(abs(shift - o) <= 2 for o in shifts) < 0.5 * len(shifts):
+            shift = 0.0
+    out: list[float | None] = []
+    for r, e in zip(rows, expected):
+        off = None if r["clock"] is None else abs(r["clock"] - e - shift)
+        if off is not None and off <= OFF:
+            out.append(float(r["clock"]))
+        elif off is None or min(off % 60, -off % 60) <= 2:  # not read, or only its minutes misread
+            out.append(e + shift)
+        else:
+            out.append(None)
+    return out, shift
+
+
+def where_of(frames: list[tuple[float, list]]):
+    """The place of the heroes between two game seconds, by the frames near them: the heaviest meeting wins."""
+    def where(first: float, last: float) -> str | None:
+        votes: Counter = Counter()
+        for clock, seen in frames:
+            away = max(first - clock, clock - last, 0)
+            met = small_map.meeting(seen) if away <= AROUND else None
+            if met:
+                votes[small_map.place(met[0], met[1])] += met[4] * (1 - away / (2 * AROUND))
+        return votes.most_common(1)[0][0] if votes else None
+    return where
+
+
+def read_game(game: dict, scores: kill_score.KillScores) -> dict:
+    """The game's fights from its kept frames, with the readings they come from."""
+    content = game["content"]
+    begin, end = games.video_span(content)
+    to_game = games.video_to_game(content)
+    pictures = [(t, p) for t, p in kept_frames.load(game["id"]) if begin <= t <= end + 5]
+    result = {"gameId": game["id"], "tournament": game.get("tournament"), "frames": len(pictures), "fights": []}
+    if len(pictures) < MIN_FRAMES:
+        return {**result, "status": "NO_FRAMES"}
+    look, rows = scores.read([kept_frames.part(p, "bar") for _, p in pictures])
+    seconds, shift = clocks(rows, [to_game(t) for t, _ in pictures])
+    kept = sorted((s, i) for i, s in enumerate(seconds) if s is not None)
+    final = final_kills(content)
+    events: list[tuple] = []
+    last = {}
+    for side, name in (("BLUE", "blue"), ("RED", "red")):
+        readings = [rows[i][name] for _, i in kept]
+        line = score_line.fit(readings, final[side])
+        last[side] = line[-1] if line else None
+        events += score_line.kills(side, [s for s, _ in kept], readings, line)
+    square = small_map.find_map([kept_frames.part(p, "map") for _, p in pictures])
+    seen = [(s, small_map.heroes(kept_frames.part(pictures[i][1], "map"), square)) for s, i in kept] if square else []
+    read = sum(bool(rows[i]["blue"] and rows[i]["red"]) for _, i in kept)
+    result.update(look=look, shift=round(shift, 1), live=len(kept), read=read, map=square, last=last, final=final,
+                  events=events, rows=[{"second": s, **rows[i]} for s, i in kept])
+    if read < MIN_READ * len(kept) or not kept:
+        return {**result, "status": "NO_SCORE"}
+    result["fights"] = fights.fights_of(sorted(events, key=lambda e: e[4]), where_of(seen))
+    return {**result, "status": "OK"}
+
+
+def fetch(video: str, todo: list[dict]) -> None:
+    """Keeps the frames of the games that have none yet."""
+    todo = [g for g in todo if not kept_frames.has(g["id"])]
+    if not todo:
+        return
+    fmt = ytsource.video_format(ytsource.info(video))
+    source = dash.DashSource(fmt["url"], {"User-Agent": fmt.get("http_headers", {}).get("User-Agent", "Mozilla/5.0")},
+                             refresh=lambda: ytsource.video_format(ytsource.info(video, fresh=0))["url"]).open()
+    for game in todo:
+        begin, end = games.video_span(game["content"])
+        before = source.bytes
+        # A few at a time: whole frames of a long game would not fit in the laptop's memory.
+        seconds = list(np.arange(begin + 5, end, STEP))
+        for k in range(0, len(seconds), 12):
+            for t, frame in source.keyframes(seconds[k:k + 12], 1920, 1080):
+                kept_frames.keep(game["id"], t, frame)
+        log(video, game["content"].get("number"), game["id"][:8], f"{(source.bytes - before) / 1e6:.1f} MB")
+
+
+def read_before(game_id: str) -> bool:
+    path = os.path.join(OUT, f"{game_id}.json")
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle).get("status", "OK") in ("OK", "NO_SCORE")
+
+
+def main():
+    names = [a for a in sys.argv[1:] if not a.startswith("--")]
+    rest = float(run_build.opt("rest", 20))
+    limit = int(run_build.opt("limit", 10 ** 9))
+    only_kept, again = "--kept" in sys.argv, "--again" in sys.argv
+    os.makedirs(OUT, exist_ok=True)
+    videos: dict[str, list[dict]] = {}
+    for g in games.timed_by_tournament(names):
+        video = games.video_id(g["content"].get("sourceUrl"))
+        if video and not (g["content"].get("timeline") or {}).get("fights") and (again or not read_before(g["id"])) \
+                and (not only_kept or kept_frames.has(g["id"])):
+            videos.setdefault(video, []).append(g)
+    log(f"{sum(len(v) for v in videos.values())} games without fights to read in {len(videos)} videos")
+    scores = kill_score.KillScores()
+    for video, todo in sorted(videos.items())[:limit]:
+        asked = not all(kept_frames.has(g["id"]) for g in todo)
+        try:
+            fetch(video, todo)
+        except (ytsource.Refused, dash.Blocked) as error:
+            with open(os.path.join(paths.OUT, "STOPPED.txt"), "w", encoding="utf-8") as handle:
+                handle.write(f"{video}: {error!r}\n")
+            log(video, "stopped:", repr(error)[:200])
+            return
+        for game in todo:
+            r = read_game(game, scores)
+            with open(os.path.join(OUT, f"{game['id']}.json"), "w", encoding="utf-8") as handle:
+                json.dump(r, handle, ensure_ascii=False)
+            log(video, game["content"].get("number"), game["id"][:8], r["status"], r.get("look"),
+                f"score on {r.get('read')}/{r.get('live')} of {r['frames']} frames, last {r.get('last')}",
+                f"known {r.get('final')}, {len(r['fights'])} fights")
+        if asked:
+            time.sleep(rest)
+
+
+if __name__ == "__main__":
+    main()
