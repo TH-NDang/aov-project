@@ -6,11 +6,14 @@ import { competitionMatches, matchSeriesId } from "./match-model.ts"
 const fold = (value: string) => value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d")
 
 /**
- * Whether an award, as the organizer titled it, is the Finals MVP: "FMVP", "Finals MVP", or "MVP chung ket" with or
- * without its tone marks.
+ * Whether an award, as the organizer titled it, is the Finals MVP: "FMVP", "Finals MVP", "MVP of the Grand Final", or
+ * "MVP chung ket" with or without its tone marks. The Thai league lists it as "MVP of Pro League", while the cheque it
+ * hands out after the final reads "FMVP of Pro League".
  */
 export const namesFinalsMvp = (title: string) =>
-  /\bfmvp\b|\bfinals? mvp\b|\bmvp (?:tran )?chung ket\b/.test(fold(title))
+  /\bfmvp\b|\bfinals? mvp\b|\bmvp of (?:the )?grand finals?\b|\bmvp of pro league\b|\bmvp (?:tran )?chung ket\b/.test(
+    fold(title),
+  )
 
 /** The player the final of a competition named its best, its Finals MVP; null until the final has one. */
 export function finalsMvp(view: CompetitionView): string | null {
