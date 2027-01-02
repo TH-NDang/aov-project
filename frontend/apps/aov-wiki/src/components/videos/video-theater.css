@@ -68,6 +68,10 @@
     "stage" auto
     "now" auto / minmax(0, 1fr);
 }
+/* A video cut into parts has a row more under its title. */
+.wiki-video-theater[data-slot="dialog-content"][data-parts] {
+  --theater-under: 190px;
+}
 .wiki-video-theater :is(button, a):focus-visible,
 .wiki-video-theater-switch input:focus-visible + .wiki-video-theater-switch-track {
   outline: 2px solid var(--wiki-edge-bright);
@@ -215,6 +219,55 @@
   font: 600 1.25rem/1.75rem var(--wiki-font-reading);
   overflow-wrap: anywhere;
   text-wrap: pretty;
+}
+/* The parts of the video: a chip each, its picture on the left and where it starts on the right. */
+.wiki-video-theater-parts {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-video-theater-parts button {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px;
+  color: var(--aov-text);
+  font-weight: 600;
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+}
+.wiki-video-theater-parts button:hover {
+  border-color: color-mix(in srgb, var(--wiki-edge) 50%, transparent);
+  background: var(--aov-raised);
+}
+.wiki-video-theater-parts button[aria-current="true"] {
+  color: var(--aov-accent-strong);
+  border-color: var(--aov-accent);
+  background: color-mix(in srgb, var(--aov-accent) 12%, transparent);
+}
+.wiki-video-theater-parts img {
+  width: 26px;
+  height: 26px;
+  margin-left: -6px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--aov-sunken);
+}
+.wiki-video-theater-parts span {
+  color: var(--aov-wiki-text-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-video-theater-parts button[aria-current="true"] span {
+  color: inherit;
 }
 .wiki-video-theater-facts {
   font: var(--wiki-type-meta);

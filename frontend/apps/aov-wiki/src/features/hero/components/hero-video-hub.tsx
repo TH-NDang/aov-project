@@ -1,4 +1,4 @@
-import { useId, useState } from "react"
+import { useId, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { libraryThumbnail, type LibraryVideo } from "@aov/ui/lib/video-library"
@@ -36,6 +36,7 @@ function Rail({
   shape,
   label,
   faces,
+  about,
   showCategory = true,
   onOpen,
 }: {
@@ -45,6 +46,7 @@ function Rail({
   shape: "wide" | "tall"
   label: string
   faces: Map<string, HeroFace>
+  about: readonly string[]
   showCategory?: boolean
   onOpen: (video: LibraryVideo) => void
 }) {
@@ -60,6 +62,7 @@ function Rail({
             <OfficialVideoCard
               video={video}
               faces={facesOf(faces, video.heroIds)}
+              about={about}
               showCategory={showCategory}
               onOpen={onOpen}
             />
@@ -103,6 +106,7 @@ export function HeroVideoHub({
   const text = useWikiText()
   const ids = useId()
   const faces = useHeroFaces()
+  const about = useMemo(() => (holderId ? [heroId, holderId] : [heroId]), [heroId, holderId])
   const wiki = handbook.videos.general
   const { outdated } = handbook
   const library = useHeroLibrary(heroId, wiki.length, outdated, holderId)
@@ -174,6 +178,7 @@ export function HeroVideoHub({
             shape="wide"
             label={`${text(...SHELF_NAMES.GUIDES)} · ${heroName}`}
             faces={faces}
+            about={about}
             onOpen={(video) => watch.open(video.id)}
           />
         </div>
@@ -187,6 +192,7 @@ export function HeroVideoHub({
             shape="tall"
             label={`Shorts · ${heroName}`}
             faces={faces}
+            about={about}
             onOpen={(video) => short.open(video.id)}
           />
         </div>
@@ -200,6 +206,7 @@ export function HeroVideoHub({
             shape="wide"
             label={`${text(...SHELF_NAMES.MORE)} · ${heroName}`}
             faces={faces}
+            about={about}
             onOpen={(video) => watch.open(video.id)}
           />
         </div>
@@ -227,6 +234,7 @@ export function HeroVideoHub({
             shape="wide"
             label={`${text(...SHELF_NAMES.OLD)} · ${heroName}`}
             faces={faces}
+            about={about}
             showCategory={false}
             onOpen={(video) => watch.open(video.id)}
           />
@@ -245,6 +253,7 @@ export function HeroVideoHub({
         videos={official}
         openId={watch.id}
         heading={heroName}
+        about={about}
         outdated={outdated.library}
         onSelect={watch.select}
         onClose={watch.close}

@@ -39,6 +39,7 @@ type Show = "all" | "shorts" | LibraryCategory
 
 const NO_VIDEOS: LibraryVideo[] = []
 const NO_ROWS: LibraryCategoryRow[] = []
+const NO_HEROES: readonly string[] = []
 
 function readShow(value: string | null): Show {
   if (value === "shorts") return "shorts"
@@ -71,6 +72,7 @@ export function VideosPage() {
   const overview = useQuery(libraryOverviewQuery())
   // A form of a hero with forms also lists the videos that name its hero without the form (ADR-024).
   const holderId = heroId ? faces.get(heroId)?.holderId : undefined
+  const about = useMemo(() => (heroId ? [heroId, ...(holderId ? [holderId] : [])] : NO_HEROES), [heroId, holderId])
   const shorts = useInfiniteQuery(libraryListQuery({ form: "SHORT", heroId: heroId ?? undefined, holderId }))
   const listed = show === "shorts" || show === "all" ? undefined : show
   const videos = useInfiniteQuery({
@@ -253,6 +255,7 @@ export function VideosPage() {
             shape="wide"
             faces={faces}
             query={videos}
+            about={about}
             outdated={outdated.library}
             showCategory={show === "all"}
             empty={text("Chưa có video.", "No videos yet.")}
@@ -274,6 +277,7 @@ export function VideosPage() {
         videos={playlist}
         openId={watch.id}
         heading={text("Kênh chính thức", "Official channels")}
+        about={about}
         outdated={outdated.library}
         onSelect={watch.select}
         onClose={watch.close}

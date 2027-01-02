@@ -6,6 +6,7 @@ import {
   providerName,
   videoPlayback,
   videoThumbnail,
+  videoTimeMessage,
   type PublicVideo,
 } from "./video-model"
 
@@ -18,19 +19,23 @@ export const canPlayHere = (video: PublicVideo) => !!videoPlayback(video, window
  * video: reusing one iframe for a new source would add an entry to the browser history.
  *
  * @param onEnded called when the video finishes; YouTube and video files report this, other players do not
+ * @param onTime called as the video plays with the second it is at; only YouTube reports this
  */
 export function VideoPlayer({
   video,
   onEnded,
+  onTime,
   fill,
 }: {
   video: PublicVideo
   onEnded?: () => void
+  onTime?: (seconds: number) => void
   /** Fills the positioned box it sits in, at the size the box gives it (see `.wiki-video-frame[data-fill]`). */
   fill?: boolean
 }) {
   const frame = useRef<HTMLIFrameElement>(null)
   const finished = useRef(onEnded)
+  const moved = useRef(onTime)
   const playback = videoPlayback(video, window.location.hostname)
   const reportsEnd = playback?.kind === "frame" && video.provider === "YOUTUBE"
   const source = reportsEnd
@@ -39,6 +44,7 @@ export function VideoPlayer({
 
   useEffect(() => {
     finished.current = onEnded
+    moved.current = onTime
   })
 
   useEffect(() => {
@@ -61,6 +67,8 @@ export function VideoPlayer({
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== origin || event.source !== element.contentWindow) return
       clearInterval(timer)
+      const time = videoTimeMessage(event.data)
+      if (time !== null) moved.current?.(time)
       if (ended || !isVideoEndedMessage(event.data)) return
       ended = true
       finished.current?.()

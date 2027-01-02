@@ -35,6 +35,7 @@ function video(id: string, title: string, publishedAt: string, extra: Partial<Li
     durationSeconds: 60,
     viewCount: null,
     heroIds: [],
+    games: [],
     channel: CHANNEL,
     ...extra,
   }
