@@ -72,6 +72,10 @@
 .wiki-video-theater[data-slot="dialog-content"][data-parts] {
   --theater-under: 190px;
 }
+/* What a player's view shows takes two rows, and one more for the channels that have it too. */
+.wiki-video-theater[data-slot="dialog-content"][data-details] {
+  --theater-under: 270px;
+}
 .wiki-video-theater :is(button, a):focus-visible,
 .wiki-video-theater-switch input:focus-visible + .wiki-video-theater-switch-track {
   outline: 2px solid var(--wiki-edge-bright);

@@ -7,7 +7,17 @@ import { localeText, wordsIn } from "@aov/ui/lib/locale-text"
 export type LibraryForm = "VIDEO" | "SHORT" | "LIVE"
 export type LibraryStatus = "PUBLISHED" | "DRAFT" | "HIDDEN"
 export type LibraryCategory =
-  "HIGHLIGHT" | "GUIDE" | "HERO" | "SKIN" | "LORE" | "UPDATE" | "ESPORTS" | "EVENT" | "OTHER"
+  | "HIGHLIGHT"
+  /** Follows one player through a match (ADR-109). */
+  | "PLAYER_VIEW"
+  | "GUIDE"
+  | "HERO"
+  | "SKIN"
+  | "LORE"
+  | "UPDATE"
+  | "ESPORTS"
+  | "EVENT"
+  | "OTHER"
 
 /** A channel the library reads; `pageCode` names its published Stream page, when it has one. */
 export interface LibraryChannel {
@@ -17,6 +27,8 @@ export interface LibraryChannel {
   avatarUrl: string | null
   pageCode: string | null
   url: string
+  /** The language it speaks, such as "zh-TW". */
+  locale: string
 }
 
 /** One game of a video that follows a player through a match, as its description lists them (ADR-105). */
@@ -28,6 +40,45 @@ export interface LibraryGame {
   pick: string
   /** The hero `pick` names; null when the Wiki knows none by it. */
   heroId: string | null
+}
+
+export interface LibraryPlayedTeam {
+  id: string
+  name: string
+  shortName: string | null
+  logoUrl: string | null
+  logoDarkUrl: string | null
+}
+
+/** A recorded match a video shows a player in. */
+export interface LibraryPlayedMatch {
+  seriesId: string
+  competitionId: string
+  competitionName: string
+  playedAt: string
+  /** The player's team first. */
+  teams: LibraryPlayedTeam[]
+  /** The numbers of the games shown; empty when the video does not say. */
+  games: number[]
+}
+
+/** Whom a player's-view video follows; `match` is null while it is not certain which match it shows (ADR-109). */
+export interface LibraryPlayerMatch {
+  playerId: string
+  playerName: string
+  match: LibraryPlayedMatch | null
+}
+
+/** The video of another channel that follows the same player through the same match. */
+export interface LibraryVersion {
+  id: string
+  form: Exclude<LibraryForm, "LIVE">
+  title: string
+  publishedAt: string
+  durationSeconds: number | null
+  heroIds: string[]
+  games: LibraryGame[]
+  channel: LibraryChannel
 }
 
 /** A video the Wiki shows; `id` is its YouTube id. */
@@ -44,6 +95,12 @@ export interface LibraryVideo {
   /** In the order they are played; empty for a video whose description lists none. */
   games: LibraryGame[]
   channel: LibraryChannel
+  /** Whether it follows a player through a match. */
+  playerView: boolean
+  /** Whom it follows through a match; null for every other video and while the player is not certain. */
+  playerMatch: LibraryPlayerMatch | null
+  /** What other channels put out about the same player in the same match. */
+  versions: LibraryVersion[]
 }
 
 export interface LibraryCategoryRow {
@@ -62,6 +119,7 @@ export interface LibraryOverview {
 /** The order readers browse the categories in: what to watch for play first, background last. */
 export const LIBRARY_CATEGORIES: readonly LibraryCategory[] = [
   "HIGHLIGHT",
+  "PLAYER_VIEW",
   "GUIDE",
   "HERO",
   "SKIN",
@@ -74,6 +132,7 @@ export const LIBRARY_CATEGORIES: readonly LibraryCategory[] = [
 
 const CATEGORY_NAMES: Record<LibraryCategory, readonly [string, string]> = {
   HIGHLIGHT: ["Highlight", "Highlights"],
+  PLAYER_VIEW: ["Góc nhìn tuyển thủ", "Player POV"],
   GUIDE: ["Hướng dẫn", "Guides"],
   HERO: ["Tướng mới", "New heroes"],
   SKIN: ["Trang phục", "Skins"],
@@ -98,6 +157,7 @@ const DAY = 86_400_000
 export const LIBRARY_FRESH_DAYS: Readonly<Record<LibraryCategory, number>> = {
   ESPORTS: 30,
   HIGHLIGHT: 60,
+  PLAYER_VIEW: 60,
   EVENT: 60,
   OTHER: 60,
   SKIN: 90,
@@ -138,14 +198,17 @@ export function videosByYear<T extends Pick<LibraryVideo, "publishedAt">>(videos
 const EDGE_MARKS =
   /^[\s\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}\u{1F3FB}-\u{1F3FF}▎|·•\-–—]+|[\s\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}\u{1F3FB}-\u{1F3FF}▎|·•\-–—]+$/gu
 
+// The tags an upload ends with. A number after the mark is the part of a series: "Top plays #8".
+const END_TAGS = /(?:\s*#(?!\d+(?![\p{L}\p{N}_]))[\p{L}\p{N}\p{M}_]+)+\s*$/u
+
 const foldName = (text: string) => text.normalize("NFC").toLowerCase()
 
 /**
- * A title as a card shows it: without the channel name an upload ends with (a dash and the channel's title) and
- * without the emoji around it. A title that would be left empty stays as it came.
+ * A title as a card shows it: without the channel name an upload ends with (a dash and the channel's title), the tags
+ * at its end and the emoji around it. A title that would be left empty stays as it came.
  */
 export function libraryTitle(video: { title: string; channel: Pick<LibraryChannel, "title"> }) {
-  let title = video.title.normalize("NFC").trim()
+  let title = video.title.normalize("NFC").replace(END_TAGS, "").trim()
   const channel = video.channel.title.trim()
   if (channel) {
     const tail = foldName(title).lastIndexOf(foldName(channel))

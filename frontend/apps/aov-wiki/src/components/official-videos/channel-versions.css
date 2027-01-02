@@ -1,0 +1,62 @@
+/* The channels that have the same player in the same match: a chip each, the one playing lit. */
+.wiki-versions {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-versions li {
+  min-width: 0;
+  max-width: 100%;
+}
+.wiki-versions button {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 6px;
+  color: inherit;
+  text-align: left;
+  border: 1px solid color-mix(in srgb, currentcolor 24%, transparent);
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+}
+.wiki-versions button:hover {
+  border-color: color-mix(in srgb, currentcolor 44%, transparent);
+}
+.wiki-versions button[aria-pressed="true"] {
+  color: var(--aov-accent-strong);
+  border-color: var(--aov-accent);
+  background: color-mix(in srgb, var(--aov-accent) 12%, transparent);
+  cursor: default;
+}
+.wiki-versions img {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.wiki-versions button > span {
+  display: grid;
+  min-width: 0;
+}
+.wiki-versions :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-versions strong {
+  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
+}
+.wiki-versions small {
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
+  opacity: 0.78;
+}
