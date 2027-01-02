@@ -7,16 +7,17 @@ import { channelVideoApi, channelVideoKeys, type ChannelVideo, type ChannelVideo
 /** The most videos the server changes in one request. */
 const MAX_AT_ONCE = 200
 
-/** What an editor corrects on a video: its category and its heroes, or both handed back to the title. */
-export type ChannelVideoTags = Pick<ChannelVideoEdit, "category" | "heroIds" | "automatic">
+/** What an editor corrects on a video: its category, its heroes and a wrong match, or all handed back to the service. */
+export type ChannelVideoTags = Pick<ChannelVideoEdit, "category" | "heroIds" | "automatic" | "unlinked">
 /** The tags each video gets, which may depend on it, such as the heroes its title suggests. */
 export type TagEach = (video: ChannelVideo) => ChannelVideoTags
 
 /** The tags a video had: those an editor chose are written again, the others are read from the title again. */
 const tagsOf = (video: ChannelVideo): ChannelVideoTags => ({
-  automatic: !video.categoryByEditor || !video.heroesByEditor,
+  automatic: !video.categoryByEditor || !video.heroesByEditor || !video.matchByEditor,
   ...(video.categoryByEditor && { category: video.category }),
   ...(video.heroesByEditor && { heroIds: video.heroIds }),
+  ...(video.matchByEditor && { unlinked: true }),
 })
 
 /** What an editor does with the videos of the official channels from a list; each step can take itself back. */
@@ -54,8 +55,9 @@ export function channelVideoSteps(
     /** Shows the tags at once, before they are saved. */
     showTags: (videos: readonly ChannelVideo[], tags: TagEach) => {
       for (const video of videos) {
-        const { category = video.category, heroIds = video.heroIds } = tags(video)
-        change(video.id, (row) => ({ ...row, category, heroIds }))
+        const { category = video.category, heroIds = video.heroIds, unlinked } = tags(video)
+        const playerMatch = unlinked ? null : video.playerMatch
+        change(video.id, (row) => ({ ...row, category, heroIds, playerMatch }))
       }
     },
     setTags: (videos: readonly ChannelVideo[], tags: TagEach) =>
@@ -71,6 +73,7 @@ export function channelVideoSteps(
                 version: saved.version,
                 categoryByEditor: saved.categoryByEditor,
                 heroesByEditor: saved.heroesByEditor,
+                matchByEditor: saved.matchByEditor,
               },
         )
         return async () => {

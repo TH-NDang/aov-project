@@ -41,6 +41,9 @@ const channelVideo = (id: string, title: string, over: Partial<ChannelVideo> = {
   channelId: "ch",
   channelTitle: "Garena",
   createdAt: "2026-12-20T05:00:00Z",
+  playerView: false,
+  playerMatch: null,
+  matchByEditor: false,
   ...over,
 })
 const subjects = [
