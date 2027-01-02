@@ -3225,4 +3225,5 @@ export const phrases: Phrases = {
     "เป้าหมายมีเกราะ 500 คุณมี 60 แต้มและ 35%: (500 − 60) × 65% = เกราะ 286",
   "So points suit squishy targets, and the percent suits targets with much armor.":
     "ดังนั้นแบบแต้มเหมาะกับตัวบาง แบบเปอร์เซ็นต์เหมาะกับเป้าหมายเกราะหนา",
+  "tried once": "ทดสอบครั้งเดียว",
 }

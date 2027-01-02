@@ -60,7 +60,7 @@ export const HERO_RULES: readonly HeroRule[] = [
     hero: "quillen",
     line: {
       words: [
-        "Chỉ chí mạng khi đánh từ sau lưng, lần nào cũng trúng. Tỷ lệ chí mạng tăng sức đòn đó: 0% là 125%, 100% là 175%, 150% là 200%.",
+        "Chỉ chí mạng khi đánh từ sau lưng, và lần nào cũng vậy. Tỷ lệ chí mạng tăng sức đòn đó: 0% là 125%, 100% là 175%, 150% là 200%.",
         "Crits only from behind, and always. Critical chance makes that hit stronger: 125% at 0%, 175% at 100%, 200% at 150%.",
       ],
     },

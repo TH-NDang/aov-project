@@ -24,10 +24,10 @@ export const limitFigure = (value: number, percent: boolean) => `${formatGameNum
 export type Words = readonly [vietnamese: string, english: string]
 
 /**
- * Why a line that was not tried in the game can be said: the game's own text says it, another source does, or it follows
- * from what was tried.
+ * How a line is known that was not tried in the game more than once: it was tried a single time, the game's own text says
+ * it, another source does, or it follows from what was tried.
  */
-export type Proof = "written" | "told" | "reasoned"
+export type Proof = "once" | "written" | "told" | "reasoned"
 
 export interface LimitLine {
   words: Words
@@ -219,6 +219,7 @@ export const STAT_LIMITS: readonly StatLimit[] = [
           "35% chỉ là phần của {item:giay-kien-cuong}. Chiêu cộng thẳng vào: {hero:lu-bu} có chiêu cuối là 55%, {hero:max} dừng ở 60%.",
           "35% is only what {item:giay-kien-cuong} gives. Abilities add to it: {hero:lu-bu} gets 55% with the ultimate, {hero:max} stops at 60%.",
         ],
+        proof: "once",
       },
       {
         words: [
@@ -270,6 +271,7 @@ export const STAT_LIMITS: readonly StatLimit[] = [
           "Các nguồn ghi “miễn thương” cộng thẳng vào nhau. {hero:omen} có 60% từ chiêu 2 và 40% từ {item:thuong-khung-kiem} vẫn nhận 10% sát thương.",
           "Sources that say damage reduction add up. {hero:omen} with 60% from ability 2 and 40% from {item:thuong-khung-kiem} still takes 10% of the damage.",
         ],
+        proof: "once",
       },
       {
         words: [

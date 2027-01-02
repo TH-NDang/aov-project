@@ -3188,4 +3188,5 @@ export const phrases: Phrases = {
     "目標有 500 點防禦，你有 60 點與 35% 穿透：(500 − 60) × 65% = 286 點。",
   "So points suit squishy targets, and the percent suits targets with much armor.":
     "因此固定值適合對付脆皮，百分比適合對付高防禦的目標。",
+  "tried once": "僅實測一次",
 }

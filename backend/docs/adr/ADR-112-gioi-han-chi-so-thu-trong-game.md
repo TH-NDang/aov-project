@@ -39,8 +39,9 @@ khi bị làm chậm.
 - Wiki có trang riêng "Giới hạn chỉ số" (`/stat-limits`, `/vi/gioi-han-chi-so`), nhóm Lối chơi. Nội dung nằm trong code
   (`src/lib/stat-limits/`), không vào cơ sở dữ liệu: mỗi dòng là một câu đã thử, đổi khi có người thử lại, không đổi theo
   patch.
-- Trang ghi ngày thử và bản đang chơi lúc đó. Khi thị trường có bản mới hơn, dòng này tự nói là chưa thử lại. Câu nào không
-  thử được mang dấu riêng: "theo chữ trong game", "theo nguồn khác" hoặc "suy luận". Câu không có dấu là đã thử.
+- Trang ghi ngày thử và bản đang chơi lúc đó. Khi thị trường có bản mới hơn, dòng này tự nói là chưa thử lại. Câu nào chưa
+  chắc mang dấu riêng: "mới thử một lần", "theo chữ trong game", "theo nguồn khác" hoặc "suy luận". Câu không có dấu là đã
+  thử nhiều lần.
 - Câu gọi trang bị và tướng bằng mã (`{item:…}`, `{hero:…}`), tên đọc từ danh mục theo ngôn ngữ người đọc. Danh sách nội
   tại trùng tên đọc từ cửa hàng hiện tại, không viết tay.
 - V141 thêm giới hạn hút máu 100%, hút máu phép 100%, kháng hiệu ứng 60% vào `hero.stat_rule`, để trang Build dừng ở đúng

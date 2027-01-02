@@ -90,10 +90,11 @@ export function LimitWords({ line }: { line: LimitLine }) {
   )
 }
 
-/** How a line is known that was not tried in the game. */
+/** How a line is known that was not tried in the game, or only once. */
 export function ProofMark({ proof }: { proof: NonNullable<LimitLine["proof"]> }) {
   const text = useWikiText()
   const words: Readonly<Record<typeof proof, string>> = {
+    once: text("mới thử một lần", "tried once"),
     written: text("theo chữ trong game", "as the game writes it"),
     told: text("theo nguồn khác", "from other sources"),
     reasoned: text("suy luận", "reasoned"),

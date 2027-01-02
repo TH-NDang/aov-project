@@ -3263,4 +3263,5 @@ export const phrases: Phrases = {
     "Target dengan 500 Armor melawan 60 poin dan 35%: (500 − 60) × 65% = 286 Armor.",
   "So points suit squishy targets, and the percent suits targets with much armor.":
     "Jadi poin cocok untuk target tipis, persen cocok untuk target dengan banyak Armor.",
+  "tried once": "baru dicoba sekali",
 }
