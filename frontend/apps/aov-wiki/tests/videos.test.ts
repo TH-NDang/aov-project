@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import { gameOfHero } from "@aov/ui/lib/video-library"
 import { readVideoLink, videoCanSeek } from "@aov/ui/lib/video-playback"
 import {
   byPurpose,
@@ -8,12 +9,14 @@ import {
   isVideoEndedMessage,
   kindGroups,
   neighbours,
+  partAt,
   purposeLabel,
   purposesIn,
   splitHeroVideos,
   videoPlayback,
   videosAtVersion,
   videoThumbnail,
+  videoTimeMessage,
   videoWatchUrl,
   type PublicVideo,
 } from "../src/components/videos/video-model.ts"
@@ -254,6 +257,37 @@ test("the end of a YouTube video is read from its status messages", () => {
   assert.equal(isVideoEndedMessage(JSON.stringify({ event: "initialDelivery", info: { playerState: 0 } })), false)
   assert.equal(isVideoEndedMessage("not json"), false)
   assert.equal(isVideoEndedMessage({ event: "onStateChange", info: 0 }), false)
+})
+
+test("the moment of a YouTube video is read from its status messages", () => {
+  assert.equal(videoTimeMessage(JSON.stringify({ event: "infoDelivery", info: { currentTime: 91.4 } })), 91.4)
+  assert.equal(videoTimeMessage(JSON.stringify({ event: "infoDelivery", info: { currentTime: 0 } })), 0)
+  assert.equal(videoTimeMessage(JSON.stringify({ event: "infoDelivery", info: { playerState: 1 } })), null)
+  assert.equal(videoTimeMessage(JSON.stringify({ event: "onStateChange", info: 1 })), null)
+  assert.equal(videoTimeMessage("not json"), null)
+  assert.equal(videoTimeMessage("null"), null)
+})
+
+test("the part on screen is the last one begun", () => {
+  const parts = [15, 89, 167].map((seconds) => ({ seconds, name: "", face: null }))
+  assert.equal(partAt(parts, 3), -1)
+  assert.equal(partAt(parts, 15), 0)
+  assert.equal(partAt(parts, 120), 1)
+  assert.equal(partAt(parts, 600), 2)
+  assert.equal(partAt([], 600), -1)
+})
+
+test("a video of several games names the first one that plays a hero", () => {
+  const games = [
+    { number: 1, seconds: 15, pick: "Yena", heroId: "yena" },
+    { number: 2, seconds: 89, pick: "???", heroId: null },
+    { number: 3, seconds: 167, pick: "Qi", heroId: "qi" },
+    { number: 4, seconds: 300, pick: "Qi", heroId: "qi" },
+  ]
+  assert.equal(gameOfHero({ games }, ["qi"])?.number, 3)
+  assert.equal(gameOfHero({ games }, ["form", "yena"])?.number, 1)
+  assert.equal(gameOfHero({ games }, ["tulen"]), null)
+  assert.equal(gameOfHero({ games: [] }, ["qi"]), null)
 })
 
 test("a playlist gathers by kind in order of first appearance and keeps each kind's order", () => {

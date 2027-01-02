@@ -2129,10 +2129,15 @@ eSports-Garena". Chủ dự án chọn video mới lên Wiki ngay; Admin ẩn, �
 - Buổi phát trực tiếp dài hơn 30 phút lưu dạng `LIVE` và ẩn; biên tập viên hiện được một buổi, Wiki thấy nó như video dài.
 - Loại (Highlight, Hướng dẫn, Tướng mới, Trang phục, Cập nhật, Giải đấu, Cốt truyện, Sự kiện, Khác) và tướng đọc từ tiêu đề
   theo từ khóa và tên tướng của Wiki. Thứ biên tập viên sửa được giữ khi đọc lại.
+- Video góc nhìn tuyển thủ có nhiều ván, mỗi ván một tướng: các ván và mốc giờ đọc từ mô tả video, hoặc từ câu kể tướng
+  khi mô tả không có danh sách ván (ADR-105, 02/01/2027). Video được gắn đủ các tướng đó. Kênh hay thêm danh sách ván sau
+  khi đăng nên mô tả được đọc lại cùng lượt xem.
 - Kênh tắt "Tự hiện" thì video mới của nó thành nháp; kênh tắt "Đọc kênh" thì không đọc nữa, video đã có vẫn hiện.
 - Wiki: mục "Video" (Tin tức), trình xem Shorts dọc; trang tướng gom video của kênh và của Wiki vào một mục "Video" chia tab,
   mỗi tab đếm mọi video cùng loại (06/12/2026). Tâm điểm và hướng dẫn đăng trước lần gần nhất tướng được
   làm lại, đổi chiêu hoặc đổi tên nằm ở tab "Nội dung cũ" và không lên thẻ Tâm điểm tướng (22/12/2026).
+- Ở trang tướng và mục "Video" lọc theo tướng, video có nhiều ván mở ngay ván của tướng đó, thẻ ghi "Ván 3, từ 2:47". Trình
+  phát có một hàng ván với mặt tướng và mốc giờ để nhảy tới.
 - Admin: trang "Kênh chính thức" trong Quản lý game.
 
 ## Tự cập nhật giải đang diễn ra (04/12/2026, ADR-049)
@@ -2523,6 +2528,10 @@ heroes_by_editor, status PUBLISHED|DRAFT|HIDDEN, gone_at khi YouTube không còn
 updated_at); index một phần theo dạng và theo loại cho video đang hiện, GIN trên hero_ids. Thêm sẵn hai kênh chính thức,
 bật và tự hiện, nối với page Stream của kênh khi có.
 
+V073 phục vụ "Tướng của từng ván trong video góc nhìn" (ADR-105): `community.library_video` thêm `games` (mảng jsonb {number,
+seconds, pick là chữ kênh viết, heroId hoặc null}, mặc định rỗng) và `player_words` (các câu của mô tả khi không có danh
+sách ván, chỉ với video góc nhìn). Không điền dữ liệu cũ: video 30 ngày gần nhất có dữ liệu ở lần đọc lại lượt xem.
+
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
 
@@ -2745,7 +2754,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /feed/official/videos?form=&region=&channel=&page=&size=                                                         | Công khai (ADR-089). Video của kênh chính thức mọi khu vực, mới trước, mỗi mục như /feed/videos. `region` là mã hai chữ hoặc `GLOBAL` cho kênh không thuộc khu vực nào; `channel` là mã kênh YouTube. size 1–48, mặc định 24 |
 | GET /feed/official/channels                                                                                          | Công khai (ADR-089). {items:[{channel,subscribers,latestAt,newest}]}: kênh chính thức còn đăng trong một năm qua, nhiều người đăng ký trước; hai số là null khi chưa đọc được từ YouTube. `newest` là video dài mới nhất của kênh, dạng như /feed/videos, null khi bảng tin không giữ video nào của kênh |
 | GET /feed/pages                                                                                                      | Công khai. {items:[{id,code,kind,name,avatarUrl,official,region,latestAt}]}: tối đa 48 page vừa đăng bài, đăng video hoặc đang phát, `region` là mã khu vực (null là không thuộc riêng khu vực nào), page chính thức có gì mới trong 24 giờ đứng trước, rồi mới trước |
-| GET /videos?form=&category=&heroId=&channel=&q=&page=&size=                                                          | Công khai. Video đang hiện của thư viện kênh chính thức (ADR-047), mới trước: {id (mã YouTube),form VIDEO\|SHORT,category,title,publishedAt,durationSeconds,viewCount,heroIds,channel{id,title,handle,avatarUrl,pageCode,url}}. size 1–48, mặc định 24                                                                                                                                                                                                                                                                          |
+| GET /videos?form=&category=&heroId=&channel=&q=&page=&size=                                                          | Công khai. Video đang hiện của thư viện kênh chính thức (ADR-047), mới trước: {id (mã YouTube),form VIDEO\|SHORT,category,title,publishedAt,durationSeconds,viewCount,heroIds,games[{number,seconds,pick,heroId}] (các ván của video góc nhìn, ADR-105; rỗng với video khác),channel{id,title,handle,avatarUrl,pageCode,url}}. size 1–48, mặc định 24                                                                                                                                                                                                                                                                          |
 | GET /videos/overview                                                                                                 | Công khai. {channels,shortCount,shorts (12 mới nhất),categories:[{category,total,videos (8 mới nhất)}]}, giữ hai phút                                                                                                                                                                                                                                                                                                                                                                                                           |
 | GET /videos/{youtubeId}                                                                                              | Công khai. Một video đang hiện; 404 `LIBRARY_VIDEO_NOT_FOUND` khi thư viện không hiện nó                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | GET /admin/videos?status=&form=&category=&heroId=&untagged=&channel=&q=&page=&size=                                  | Mọi video của thư viện cho biên tập viên: {id,version,youtubeId,form,category,categoryByEditor,heroIds,heroesByEditor,status,title,publishedAt,durationSeconds,viewCount,goneAt,channelId,channelTitle,createdAt}. Buổi phát (`LIVE`) chỉ khi `form=LIVE`; `untagged=true` giữ video chưa gắn tướng; `channel` là mã kênh YouTube                                                                                                                                                                                               |

@@ -2,13 +2,14 @@ import { useState, type SyntheticEvent } from "react"
 import {
   clockLength,
   compactViews,
+  gameOfHero,
   libraryCategoryName,
   libraryThumbnail,
   libraryTitle,
   publishedAgo,
   type LibraryVideo,
 } from "@aov/ui/lib/video-library"
-import { useWikiContext } from "../../context/wiki-context"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { OutdatedMark } from "../videos/outdated-mark"
 import { WikiIcon } from "../wiki-icon"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
@@ -20,13 +21,13 @@ const FACES = 3
 
 function Faces({ faces }: { faces: HeroFace[] }) {
   if (!faces.length) return null
+  const drawn = faces.filter((face) => face.head)
   return (
     <span className="wiki-ov-faces" aria-hidden="true">
-      {faces
-        .slice(0, FACES)
-        .map((face) =>
-          face.head ? <img key={face.id} src={face.head} alt="" loading="lazy" decoding="async" /> : null,
-        )}
+      {drawn.slice(0, FACES).map((face) => (
+        <img key={face.id} src={face.head!} alt="" loading="lazy" decoding="async" />
+      ))}
+      {drawn.length > FACES && <span>+{drawn.length - FACES}</span>}
     </span>
   )
 }
@@ -42,6 +43,7 @@ const MISSING_STILL_WIDTH = 120
 export function OfficialVideoCard({
   video,
   faces,
+  about,
   showCategory,
   label,
   outdated,
@@ -51,6 +53,8 @@ export function OfficialVideoCard({
 }: {
   video: LibraryVideo
   faces: HeroFace[]
+  /** The heroes the list is about: a video of several games says which game is theirs, in place of the category. */
+  about?: readonly string[]
   showCategory?: boolean
   /** A label of the list's own on the still, such as what a battle pass video shows; it replaces the category. */
   label?: string
@@ -62,8 +66,16 @@ export function OfficialVideoCard({
   onOpen: (video: LibraryVideo) => void
 }) {
   const { locale } = useWikiContext()
+  const text = useWikiText()
   const views = compactViews(video.viewCount, locale)
   const length = clockLength(video.durationSeconds)
+  const game = about && gameOfHero(video, about)
+  const from = game && clockLength(game.seconds)
+  const words =
+    label ??
+    (game && from
+      ? text(`Ván ${game.number}, từ ${from}`, `Game ${game.number}, from ${from}`)
+      : showCategory && libraryCategoryName(video.category, locale))
   return (
     <button
       type="button"
@@ -75,11 +87,7 @@ export function OfficialVideoCard({
     >
       <span className="wiki-ov-card-still">
         <img src={libraryThumbnail(video.id, large ? "hq" : "mq")} alt="" loading="lazy" decoding="async" />
-        {(outdated || label || showCategory) && (
-          <span className="wiki-ov-card-kind">
-            {outdated ? <OutdatedMark /> : (label ?? libraryCategoryName(video.category, locale))}
-          </span>
-        )}
+        {(outdated || words) && <span className="wiki-ov-card-kind">{outdated ? <OutdatedMark /> : words}</span>}
         {length && <span className="wiki-ov-card-length">{length}</span>}
         <Faces faces={faces} />
         <span className="wiki-ov-card-play" aria-hidden="true">

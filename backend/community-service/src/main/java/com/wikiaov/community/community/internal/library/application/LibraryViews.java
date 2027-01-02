@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.wikiaov.community.community.internal.library.domain.LibraryCategory;
 import com.wikiaov.community.community.internal.library.domain.LibraryStatus;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
+import com.wikiaov.community.community.internal.library.domain.VideoGame;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -14,7 +15,10 @@ public final class LibraryViews {
     private LibraryViews() {
     }
 
-    /** A video the Wiki shows; {@code id} is its YouTube id. */
+    /**
+     * A video the Wiki shows; {@code id} is its YouTube id. {@code games} are the games it follows a player through,
+     * with where each starts and the hero played in it; empty for every other kind of video.
+     */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record LibraryVideo(
             String id,
@@ -25,10 +29,12 @@ public final class LibraryViews {
             @Nullable Integer durationSeconds,
             @Nullable Long viewCount,
             List<UUID> heroIds,
+            List<VideoGame> games,
             LibraryChannel channel
     ) {
         public LibraryVideo {
             heroIds = List.copyOf(heroIds);
+            games = List.copyOf(games);
         }
     }
 

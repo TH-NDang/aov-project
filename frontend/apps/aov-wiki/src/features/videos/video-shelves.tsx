@@ -292,6 +292,7 @@ export function VideoGrid({
   shape,
   faces,
   query,
+  about,
   outdated,
   showCategory,
   empty,
@@ -301,6 +302,8 @@ export function VideoGrid({
   shape: "tall" | "wide"
   faces: Map<string, HeroFace>
   query: PagedList
+  /** The heroes the list is narrowed to. */
+  about?: readonly string[]
   outdated: Outdated
   showCategory?: boolean
   empty: ReactNode
@@ -357,6 +360,7 @@ export function VideoGrid({
                   <OfficialVideoCard
                     video={video}
                     faces={facesOf(faces, video.heroIds)}
+                    about={about}
                     showCategory={showCategory}
                     outdated={!!outdated(video)}
                     layout={wide ? "card" : "row"}

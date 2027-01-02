@@ -26,6 +26,14 @@ PARTS = {"map": ((0, 0, 400, 440), (0, 0)), "bar": ((528, 0, 864, 184), (400, 0)
 QUALITY = [cv2.IMWRITE_WEBP_QUALITY, 82]
 
 
+CLOSING = (-3, 3)  # seconds from the end of a game at which its last kills can still be counted
+
+
+def closing(end: float) -> list[float]:
+    """The video seconds to look at besides the regular ones: many games end with a fight the last of those misses."""
+    return [end + away for away in CLOSING]
+
+
 def canvas(frame: np.ndarray) -> np.ndarray:
     if frame.shape[:2] != (1080, 1920):
         frame = cv2.resize(frame, (1920, 1080), interpolation=cv2.INTER_CUBIC)

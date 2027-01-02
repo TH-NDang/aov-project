@@ -37,6 +37,13 @@ MIN_RING = 0.33  # share of a ring's circle that has its colour, less that of th
 # ring is a portrait only if the map's own ground does not show inside it.
 GROUND = (((95, 20, 30), (125, 120, 125)), ((84, 110, 70), (96, 255, 170)))
 MIN_FACE = 0.62  # share of a portrait's inside that is not ground
+# With the map as it looks most of the game to compare with, towers and ground are known: what is new and as wide as a
+# portrait is one, even when others leave only an arc of its ring to see.
+MOVED = 45  # how far a pixel's colour is from the usual one
+MIN_MOVED = 0.8  # share of a portrait's inside that is new
+MIN_ARC = 0.2  # the share of its ring then needed
+EDGE = 1.5  # percent of the map: no hero stands closer to its edge, a plate of the broadcast beside it may seem to
+MIN_CORNERS = 12
 TEAM = 5
 
 
@@ -79,21 +86,34 @@ def circle(radius: float, low: float, high: float, size: int) -> np.ndarray:
     return kernel / kernel.sum()
 
 
-def heroes(corner: np.ndarray, square: tuple[int, int, int]) -> list[tuple[str, float, float, float]]:
-    """(BLUE | RED | CAMERA, x, y in percent of the map, how sure) of every portrait found."""
+def usual(corners: list[np.ndarray]) -> np.ndarray | None:
+    """The map without what moves on it, from frames all over a game; None when they are too few to tell."""
+    return np.median(np.stack(corners), axis=0).astype(np.uint8) if len(corners) >= MIN_CORNERS else None
+
+
+def heroes(corner: np.ndarray, square: tuple[int, int, int],
+           still: np.ndarray | None = None) -> list[tuple[str, float, float, float]]:
+    """(BLUE | RED | CAMERA, x, y in percent of the map, how sure) of every portrait found. `still` is the usual() map."""
     x0, y0, side = square[:3]
     size = int(RADII[-1] * side) + 9
-    # Only the map and what hangs over its edge: a team's red plate beside it is no ring.
-    edge = round(0.05 * side)
-    top, left = max(0, y0 - edge), max(0, x0 - edge)
-    part = corner[top:y0 + side + edge, left:x0 + side + edge]
+    # Only the map itself: a red plate of the broadcast along its edge is no ring. A portrait that hangs over the edge
+    # is judged by the part of its ring that lies on the map.
+    top, left = max(0, y0), max(0, x0)
+    part = corner[top:y0 + side, left:x0 + side]
     hsv = cv2.cvtColor(part, cv2.COLOR_BGR2HSV)
     gap = 0.55 * RADII[1] * side
+    disc = circle(0.0, 0.0, 0.8 * RADII[1] * side, size)
     ground = np.zeros(hsv.shape[:2], np.uint8)
     for low, high in GROUND:
         ground |= cv2.inRange(hsv, low, high)
     ground = cv2.copyMakeBorder((ground > 0).astype(np.float32), size, size, size, size, cv2.BORDER_CONSTANT)
-    face = 1 - cv2.filter2D(ground, -1, circle(0.0, 0.0, 0.8 * RADII[1] * side, size), borderType=cv2.BORDER_CONSTANT)
+    face = 1 - cv2.filter2D(ground, -1, disc, borderType=cv2.BORDER_CONSTANT)
+    moved = None
+    if still is not None:
+        new = cv2.absdiff(part, still[top:y0 + side, left:x0 + side]).max(axis=2) > MOVED
+        new = cv2.copyMakeBorder(new.astype(np.float32), size, size, size, size, cv2.BORDER_REPLICATE)
+        moved = cv2.filter2D(new, -1, disc, borderType=cv2.BORDER_CONSTANT)
+    on_map = cv2.copyMakeBorder(np.ones(hsv.shape[:2], np.float32), size, size, size, size, cv2.BORDER_CONSTANT)
     found = []
     for team, ranges in RINGS.items():
         mask = np.zeros(hsv.shape[:2], np.uint8)
@@ -102,25 +122,31 @@ def heroes(corner: np.ndarray, square: tuple[int, int, int]) -> list[tuple[str, 
         mask = cv2.copyMakeBorder((mask > 0).astype(np.float32), size, size, size, size, cv2.BORDER_CONSTANT)
         share = None
         for radius in RADII:
-            ring = cv2.filter2D(mask, -1, circle(radius * side, -0.8, 0.8, size), borderType=cv2.BORDER_CONSTANT)
+            line = circle(radius * side, -0.8, 0.8, size)
+            ring = cv2.filter2D(mask, -1, line, borderType=cv2.BORDER_CONSTANT)
+            ring /= np.maximum(cv2.filter2D(on_map, -1, line, borderType=cv2.BORDER_CONSTANT), 0.6)
             around = cv2.filter2D(mask, -1, circle(radius * side, 4, 7, size), borderType=cv2.BORDER_CONSTANT)
             value = ring - 0.6 * around
             share = value if share is None else np.maximum(share, value)
-        share[face < MIN_FACE] = -1.0
+        sure = (face >= MIN_FACE) & (share >= MIN_RING)
+        if moved is not None:
+            sure = sure & (moved >= MIN_MOVED / 2) | (moved >= MIN_MOVED) & (share >= MIN_ARC)
+        share[~sure] = -1.0
         while True:
             _, best, _, (px, py) = cv2.minMaxLoc(share)
-            if best < MIN_RING:
+            if best <= 0:
                 break
             found.append((team, px - size + left, py - size + top, float(best)))
             cv2.circle(share, (px, py), max(1, round(gap)), -1.0, -1)
     kept: list[tuple[str, float, float, float]] = []
     for hero in sorted(found, key=lambda h: -h[3]):
-        # One portrait has one ring: a weaker one almost on the same centre is its echo.
+        # One portrait has one ring: a weaker one almost on the same centre is its echo, an arc even further from it.
+        apart = gap if hero[3] >= MIN_RING else 1.6 * gap
         if sum(k[0] == hero[0] for k in kept) < (1 if hero[0] == "CAMERA" else TEAM) \
-                and all(math.hypot(hero[1] - k[1], hero[2] - k[2]) >= gap for k in kept):
+                and all(math.hypot(hero[1] - k[1], hero[2] - k[2]) >= apart for k in kept):
             kept.append(hero)
     places = [(team, (px - x0) * 100 / side, (py - y0) * 100 / side, sure) for team, px, py, sure in kept]
-    return [h for h in places if -3 <= h[1] <= 103 and -3 <= h[2] <= 103]
+    return [h for h in places if EDGE <= h[1] <= 100 - EDGE and EDGE <= h[2] <= 100 - EDGE]
 
 
 PITS = {"hang-rong": (67.1, 71.9), "hang-caesar": (32.9, 28.1)}
@@ -183,6 +209,10 @@ def meeting(seen: list[tuple[str, float, float, float]]) -> tuple[float, float, 
         group = [h for h in seen if math.hypot(h[1] - cx, h[2] - cy) <= NEAR]
         count = {team: sum(h[0] == team for h in group) for team in RINGS}
         blue, red, camera = count["BLUE"], count["RED"], count["CAMERA"]
+        x = sum(h[1] for h in group) / len(group)
+        y = sum(h[2] for h in group) / len(group)
+        if not (blue and red) and place(x, y) == ("nha-xanh" if blue else "nha-do"):
+            continue  # a team alone in its own base comes back to life there
         if camera and blue <= red:
             blue += 1
         elif camera:
@@ -193,8 +223,6 @@ def meeting(seen: list[tuple[str, float, float, float]]) -> tuple[float, float, 
             weight = 0.25 * len(group)
         else:
             continue
-        x = sum(h[1] for h in group) / len(group)
-        y = sum(h[2] for h in group) / len(group)
         if best is None or weight > best[4]:
             best = (x, y, blue, red, weight)
     return best
