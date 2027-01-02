@@ -112,7 +112,7 @@
 }
 .tn-line-team {
   --stream-image-size: 32px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   min-width: 0;
   align-items: center;
@@ -173,7 +173,7 @@
 /* A team's heroes on a faint plate, which reaches into the gaps so the faces stand where the board's seats do. */
 .tn-line-picks {
   --portrait: var(--pick);
-  --portrait-radius: var(--aov-radius-control);
+  --portrait-radius: var(--aov-radius-card);
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, var(--pick));
@@ -251,7 +251,7 @@
 }
 .tn-line-bans {
   --portrait: var(--ban, 32px);
-  --portrait-radius: var(--aov-radius-control);
+  --portrait-radius: var(--aov-radius-card);
   display: grid;
   justify-content: start;
   grid-auto-flow: column;

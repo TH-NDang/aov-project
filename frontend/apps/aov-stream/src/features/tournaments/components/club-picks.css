@@ -14,7 +14,7 @@
 }
 .tn-club-pick {
   --portrait: 40px;
-  --portrait-radius: var(--aov-radius-control);
+  --portrait-radius: var(--aov-radius-card);
   display: grid;
   min-height: 58px;
   grid-template-columns: 40px minmax(0, 92px) minmax(0, 1fr) auto;

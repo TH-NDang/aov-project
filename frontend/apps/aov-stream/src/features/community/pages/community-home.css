@@ -11,5 +11,5 @@
 /* The place of the line that writes a post, until it is known who reads. */
 .fh-composer {
   height: 44px;
-  border-radius: var(--hub-radius);
+  border-radius: var(--aov-radius-control);
 }

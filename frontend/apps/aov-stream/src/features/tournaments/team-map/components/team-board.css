@@ -33,7 +33,7 @@
   display: grid;
   overflow: hidden;
   border: 1px solid var(--hub-border);
-  border-radius: var(--hub-radius-sm);
+  border-radius: var(--aov-radius-control);
   background: var(--hub-surface);
   box-shadow: var(--hub-shadow-lg);
 }

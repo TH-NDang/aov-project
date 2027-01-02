@@ -82,9 +82,9 @@
 }
 .tn-find-offer {
   --portrait: 28px;
-  --portrait-radius: var(--aov-radius-control);
+  --portrait-radius: var(--aov-radius-card);
   --stream-image-size: 28px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   min-height: 40px;
   align-items: center;

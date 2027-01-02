@@ -82,7 +82,7 @@
   line-height: 18px;
 }
 .tn-season-champion {
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   min-width: 0;
   grid-area: champion;

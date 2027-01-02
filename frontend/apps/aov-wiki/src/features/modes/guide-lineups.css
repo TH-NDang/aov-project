@@ -166,7 +166,7 @@
 .wiki-guide-lineup-priority .wiki-guide-blessing-icon {
   width: 24px;
   height: 24px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
 }
 .wiki-guide-lineup-tips {
   display: grid;
@@ -237,7 +237,7 @@
 .wiki-guide-lineup-items img {
   width: 18px;
   height: 18px;
-  border-radius: var(--aov-radius-mark);
+  border-radius: var(--aov-radius-card);
 }
 .wiki-guide-lineup-slot-empty {
   justify-self: center;

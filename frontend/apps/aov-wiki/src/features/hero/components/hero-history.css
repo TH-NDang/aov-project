@@ -152,7 +152,7 @@
   aspect-ratio: 1;
   overflow: hidden;
   border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   padding: 0;
   background: var(--aov-sunken);
   cursor: zoom-in;
@@ -255,7 +255,7 @@
   min-height: 0;
   place-items: center;
   overflow: hidden;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-sunken);
 }
 .wiki-history-viewer-picture {

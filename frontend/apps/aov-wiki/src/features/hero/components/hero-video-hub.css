@@ -26,9 +26,10 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* The tabs: plain words with a count, the chosen one open into its videos (open-tabs.css). */
+/* The tabs: plain words with a count, the chosen one on a pale plate (plate-tabs.css). */
 .wiki-hero-vh-tabs {
   display: flex;
+  gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -39,10 +40,8 @@
   flex: none;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 36px;
   padding: 0 12px;
-  border: 0;
-  background: none;
   color: var(--aov-muted);
   white-space: nowrap;
   cursor: pointer;

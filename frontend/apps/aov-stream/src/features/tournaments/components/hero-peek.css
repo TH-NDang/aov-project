@@ -228,7 +228,7 @@
 }
 .tn-hero-peek-foot > a > img {
   flex: none;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
 }
 .tn-hero-peek-foot > a:is(:hover, :focus-visible) {
   background: var(--hub-hover);

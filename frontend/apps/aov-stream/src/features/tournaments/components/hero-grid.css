@@ -128,7 +128,7 @@
   height: 60px;
   place-items: center;
   border: 1px dashed var(--hub-border);
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   font-size: 15px;
   font-weight: 700;
 }

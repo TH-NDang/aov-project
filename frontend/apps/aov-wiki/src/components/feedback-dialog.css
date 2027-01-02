@@ -184,7 +184,7 @@
   width: 82px;
   height: 82px;
   overflow: hidden;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }
 .wiki-feedback-images figure img {

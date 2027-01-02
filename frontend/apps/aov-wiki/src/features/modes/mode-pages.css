@@ -724,7 +724,7 @@ a.wiki-mode-row:active {
 .wiki-mode-overview-item {
   width: 40px;
   height: 40px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
 }
 /* The two kinds of rounds side by side, a thin rule between them. */
 .wiki-mode-overview-fights {

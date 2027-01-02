@@ -39,7 +39,7 @@
   min-height: 40px;
   padding: 0 12px;
   border: 0;
-  border-radius: var(--hub-radius-sm);
+  border-radius: var(--aov-radius-control);
   background: transparent;
   color: var(--hub-text-soft);
   font-size: 14px;
@@ -139,7 +139,7 @@
 /* A followed competition, team or player: its logo the size of a page's mark. */
 .ac-follow-image {
   --stream-image-size: 48px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
 }
 .ac-follows {
   display: grid;

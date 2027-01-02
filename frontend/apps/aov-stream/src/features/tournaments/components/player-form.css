@@ -19,7 +19,7 @@
 }
 .tn-recent-game {
   --portrait: 30px;
-  --portrait-radius: var(--aov-radius-control);
+  --portrait-radius: var(--aov-radius-card);
   position: relative;
   display: grid;
   padding: 2px;

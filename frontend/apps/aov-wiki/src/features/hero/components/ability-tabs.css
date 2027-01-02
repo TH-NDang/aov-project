@@ -1,16 +1,11 @@
 /*
  * The kit's tabs (`AbilityTabs`): one row of equal shares whatever the width, so none drops to a line of its own (owner,
- * 29/11/2026). One size for all: the chosen one is stronger and opens into its text (open-tabs.css).
+ * 29/11/2026). One size for all: the chosen one is stronger and stands on a pale plate (plate-tabs.css).
  */
 .wiki-kit-tabs {
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--wiki-kit-count), minmax(0, 1fr));
-  overflow-x: clip;
-}
-/* The line of the tabs is the one between them and the text. */
-.wiki-kit > .wiki-kit-tabs + * {
-  border-top: 0;
 }
 .wiki-kit-tabs > button {
   display: grid;
@@ -79,7 +74,7 @@
   background: var(--aov-info);
   box-shadow: 0 0 0 2px var(--wiki-kit-ground, var(--aov-surface));
 }
-/* The frame of the chosen one: a share wide, moved by where the row of abilities stands. */
+/* The plate of the chosen one: a share wide, moved by where the row of abilities stands. */
 .wiki-kit-marker {
   position: absolute;
   top: 0;

@@ -117,12 +117,16 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 - Bo góc: 6px cho điều khiển (`--aov-radius-control`), 10px cho thẻ (`--aov-radius-card`), 14px cho ảnh lớn
   (`--aov-radius-media`), 4px cho dấu nhỏ (`--aov-radius-mark`), 8px cho menu (`--aov-radius-menu`), 18px cho ngăn kéo
   (`--aov-radius-sheet`); chip và công tắc bo tròn hẳn (`--aov-radius-pill`). Cái gì vốn là hình tròn thì viết `50%`.
-- **Stream vuông góc** (chủ dự án, 2/1/2027, theo phần đội hình của phòng xem): `apps/aov-stream/src/stream.css` đặt mọi
-  token bo góc ở trên về `0px`, nên một chỗ đổi là cả app đổi, kể cả phần mượn từ `@aov/ui`. Chỉ còn tròn: ảnh đại diện
-  của người và kênh, thứ game vẽ tròn (phép, ngọc, phù hiệu, mục tiêu lớn), chấm, nút phát, núm kéo. Stylesheet của Stream
-  không tự ghi số px cho góc: dùng token, hoặc `50%` (`lint/source-rules.ts` bắt lỗi này).
-- **Wiki cũng vuông góc** (2/1/2027), theo đúng cách đó: token đặt về `0px` ở `apps/aov-wiki/src/wiki.css`, cùng một luật
-  lint (`packages/ui/lint/corners.ts`). Ổ biểu tượng lục giác, dải tên nghiêng của bản cập nhật và những hình khác vẽ theo game vẫn giữ.
+- **Stream và Wiki: vùng thì vuông góc, thứ bấm được thì bo nhẹ** (chủ dự án, 2/1/2027, theo phần đội hình của phòng xem;
+  cùng ngày nói thêm: chỗ nào cũng vuông thì khó chịu). Vuông góc: thẻ, khung, bảng, menu, ngăn kéo, ảnh tướng, trang bị,
+  logo, ảnh bài viết. Bo nhẹ một kiểu duy nhất (`--aov-radius-control`): nút, chip, ô tìm, ô nhập, công tắc, tab. Tròn: ảnh
+  đại diện của người và kênh, thứ game vẽ tròn (phép, ngọc, phù hiệu, mục tiêu lớn), chấm, nút phát, núm kéo.
+- Cách đặt: `apps/aov-stream/src/stream.css` và `apps/aov-wiki/src/wiki.css` đặt các token `menu`, `card`, `media`, `sheet`
+  về `0px` và cho `pill` bằng `control`, nên một chỗ đổi là cả app đổi, kể cả phần mượn từ `@aov/ui`. Stylesheet không tự
+  ghi số px cho góc: dùng token hoặc `50%` (`packages/ui/lint/corners.ts` bắt lỗi này), và ảnh nhỏ vẫn dùng token thẻ.
+  Ổ biểu tượng lục giác, dải tên nghiêng của bản cập nhật và những hình khác vẽ theo game vẫn giữ.
+- Tiêu đề và icon đứng một mình thì không có khung (chủ dự án, 2/1/2027): tên tướng bấm được để đổi tướng, tên giải bấm được
+  để đổi giải, nút icon trên đầu trang. Rê chuột hay bấm vào mới hiện nền. Icon nằm trên ảnh bìa thì có nền tròn mờ.
 - Khung của Stream: nền nhạt `--hub-surface`, viền mảnh 1px `--hub-border`, rê chuột thì nền `--hub-hover`; không bóng, không
   vạch màu. Một danh sách để trần thì vào một khung như vậy, các hàng ngăn nhau bằng đường 1px (`.tn-fact-list` cho các hàng
   số liệu của giải). Khung chạy sát hai mép màn hình điện thoại thì bỏ viền hai bên.
@@ -186,17 +190,21 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   theo giao diện thì thêm vào đó.
 - Phòng xem của một trận đứng trên `--aov-stream-night`, video thu nhỏ ở góc trên `--aov-stream-dusk`, ở cả hai giao diện
   (`.tn-night`).
-- Chip cao 32px, bo tròn (Stream và Wiki: vuông góc); chip của Stream cao 40px trên compact, vừa một ngón tay. Chip đang chọn: Wiki viền xám sáng
+- Chip cao 32px, bo tròn (Stream và Wiki: bo nhẹ như nút); chip của Stream cao 40px trên compact, vừa một ngón tay. Chip đang chọn: Wiki viền xám sáng
   trên nền nhấn nhạt, Stream tô đặc màu nhấn (`.hub-pills`). Bộ lọc chỉ có icon thì ghi thêm tên ở những chỗ đủ rộng.
-- Trên Stream, thanh đổi phần hay cách xem (`ChoiceTrack`) là một khung vuông góc, nền `--hub-text` 7%, mục đang xem nền `--hub-raised` có
+- Trên Stream, thanh đổi phần hay cách xem (`ChoiceTrack`) là một khung bo nhẹ, nền `--hub-text` 7%, mục đang xem nền `--hub-raised` có
   viền.
-- Tab đang mở liền với nội dung của nó (chủ dự án, 02/01/2027, chọn trong bốn kiểu, thay cho gạch chân): một đường mảnh
-  chạy dọc chân hàng tab, đi vòng lên quanh tab đang mở rồi xuống, nên giữa tab và nội dung không có vạch. Chữ của tab
+- Tab của trang: tab đang mở liền với nội dung của nó (chủ dự án, 02/01/2027, chọn trong bốn kiểu, thay cho gạch chân).
+  Chỉ dùng khi cả phần bên dưới hoàn toàn thuộc về tab, và một trang chỉ có một hàng như vậy (trang giải, hồ sơ, Cài đặt
+  game, sáu nhóm trang bị, bài hướng dẫn, ghi chú bản). Một đường mảnh chạy dọc chân hàng tab, đi vòng lên quanh tab đang mở rồi xuống, nên giữa tab và nội dung không có vạch. Chữ của tab
   đang mở chỉ sáng hơn, không đổi màu. Wiki và Stream dùng chung `.open-tabs` trong
   `packages/ui/src/styles/open-tabs.css` (màu đường là `--open-tabs-line`; hàng đứng trên nền khác nền nội dung thì đặt
   `--open-tabs-ground`); hàng có khung trượt từ tab này sang tab kia dùng `.open-tabs-mark`. Trong tab cách mép 14px.
   Hàng tab không có đường chân riêng, không đặt gạch chân. Admin còn dùng gạch chân (`tab-line`). Trên compact hàng tab
   cuộn ngang, không xuống dòng, tab đầu thẳng mép với các thẻ bên dưới.
+- Mọi hàng chọn khác (chiêu của tướng, nhóm video, phần của bảng build, mục trên đầu trang) để mục đang chọn trên một ô
+  nền nhạt, không viền, không gạch chân: `.plate-tabs` trên hàng, `.plate-tabs-mark` cho ô nền trượt từ mục này sang mục
+  kia (`packages/ui/src/styles/plate-tabs.css`).
 - Vùng bấm cao tối thiểu 36px, nên 40px trên compact. Ô nhập trên điện thoại dùng chữ 16px. Mọi thứ bấm được giữ viền
   focus nhìn thấy được khi dùng bàn phím; trên Stream thứ nhận tiêu điểm dừng dưới các thanh đang ghim (`--hub-stack`,
   trên compact gồm cả hàng tab ghim của giải và hồ sơ).

@@ -111,7 +111,7 @@
 }
 .tn-game-team {
   --stream-image-size: 32px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   min-width: 0;
   align-items: center;

@@ -44,7 +44,7 @@
 .wiki-map-picture {
   overflow: hidden;
   margin: 0;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   aspect-ratio: 16 / 9;
   background: var(--aov-raised);
 }

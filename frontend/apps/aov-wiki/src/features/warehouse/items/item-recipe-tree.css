@@ -61,7 +61,7 @@
   width: 100%;
   min-width: 0;
   justify-items: center;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   padding: 0 2px 6px;
   color: var(--aov-text);
   font: var(--wiki-type-meta);

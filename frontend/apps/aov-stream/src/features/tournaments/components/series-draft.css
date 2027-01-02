@@ -22,7 +22,7 @@
 }
 .tn-pool caption > span {
   --stream-image-size: 32px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   align-items: center;
   gap: 10px;

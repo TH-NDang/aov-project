@@ -67,7 +67,7 @@ a.tn-match:hover .tn-match-team > strong {
 }
 .tn-match-team {
   --stream-image-size: 32px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;

@@ -116,7 +116,7 @@
   width: 26px;
   height: 26px;
   overflow: hidden;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-raised);
   object-fit: cover;
 }

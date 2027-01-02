@@ -328,7 +328,7 @@ html[data-room] .tn-scorebar {
 }
 .tn-scorebar-board {
   --stream-image-size: 24px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   min-width: 0;
   height: 40px;
@@ -336,7 +336,7 @@ html[data-room] .tn-scorebar {
   gap: 8px;
   padding: 0;
   border: 0;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: none;
   color: var(--hub-text);
 }

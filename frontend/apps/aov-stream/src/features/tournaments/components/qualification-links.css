@@ -62,7 +62,7 @@
 }
 .tn-route-end {
   --stream-image-size: 22px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;

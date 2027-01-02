@@ -65,7 +65,7 @@
   display: grid;
   gap: 4px;
   border: 1px solid var(--aov-line-strong);
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   padding: 8px 12px;
   margin-left: 26px;
   background: var(--aov-popover);

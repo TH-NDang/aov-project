@@ -353,7 +353,7 @@
   list-style: none;
 }
 .wiki-video-theater-row {
-  --wiki-video-thumb-radius: var(--aov-radius-mark);
+  --wiki-video-thumb-radius: var(--aov-radius-card);
   display: grid;
   width: 100%;
   min-width: 0;

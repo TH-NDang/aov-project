@@ -127,7 +127,7 @@
   height: 36px;
   flex: none;
   overflow: hidden;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-sunken);
 }
 .wiki-pass-prize-picture[data-face] {

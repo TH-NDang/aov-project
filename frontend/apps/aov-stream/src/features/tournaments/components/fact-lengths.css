@@ -167,7 +167,7 @@
 }
 .tn-fact-minute-team {
   --stream-image-size: 20px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: inline-flex;
   min-width: 0;
   align-items: center;

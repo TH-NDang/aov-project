@@ -83,7 +83,7 @@ function StageParts({ hero, peek }: { hero: MatchupHero; peek: Peek }) {
   }
   return (
     <>
-      <div className="wiki-matchups-parts open-tabs" role="tablist" aria-label={text("Xem thêm", "More")}>
+      <div className="wiki-matchups-parts plate-tabs" role="tablist" aria-label={text("Xem thêm", "More")}>
         {PART_KEYS.map((key, at) => (
           <button
             key={key}

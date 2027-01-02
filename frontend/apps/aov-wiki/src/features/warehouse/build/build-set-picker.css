@@ -146,7 +146,7 @@
   position: relative;
   display: grid;
   align-content: start;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   padding-bottom: 12px;
 }
 .wiki-build-picker-cards > li > .wiki-build-picker-line::after {

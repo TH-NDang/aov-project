@@ -202,7 +202,7 @@
 }
 .tn-entry-wiki > img {
   flex: none;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
 }
 .tn-entry-wiki > svg {
   margin-left: auto;

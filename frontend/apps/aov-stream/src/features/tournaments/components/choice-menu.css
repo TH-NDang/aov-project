@@ -7,7 +7,7 @@
 }
 .tn-choice-menu-row {
   --stream-image-size: 24px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   width: 100%;
   min-width: 0;

@@ -9,19 +9,18 @@
 .tn-squad-picks > button {
   --stream-image-size: 24px;
   --stream-image-plate: transparent;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   position: relative;
   display: grid;
   width: 32px;
   height: 36px;
   place-items: center;
-  border-radius: var(--hub-radius-sm);
+  border-radius: var(--aov-radius-control);
   opacity: 0.5;
   transition: opacity 0.15s;
 }
 .tn-squad-picks > button[aria-current] {
   background: var(--hub-surface);
-  box-shadow: inset 0 0 0 1px var(--open-tabs-line);
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {

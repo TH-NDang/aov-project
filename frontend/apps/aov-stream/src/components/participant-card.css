@@ -1,7 +1,7 @@
 /* Teams and players as cards of one grid. */
 .pt-cards {
   --stream-image-size: 44px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
   gap: 2px 24px;

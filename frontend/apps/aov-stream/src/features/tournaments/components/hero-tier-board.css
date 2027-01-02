@@ -14,7 +14,7 @@
   height: var(--portrait);
   place-items: center;
   border: 1px dashed var(--hub-border-strong);
-  border-radius: var(--hub-radius-sm);
+  border-radius: var(--aov-radius-control);
   color: var(--hub-text);
   font-size: 14px;
 }

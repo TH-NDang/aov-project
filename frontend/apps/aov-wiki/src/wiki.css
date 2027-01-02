@@ -62,18 +62,17 @@
   /* The words in which a version of an ability differs from its first one take a light highlight. */
   --wiki-skill-mark: color-mix(in srgb, var(--aov-text) 14%, transparent);
   /*
-   * Square, as the Stream is (owner 2027-01-02). Every corner token is set here, for the parts of @aov/ui as well; what
-   * is round by nature says 50%. Zero keeps its unit, as calc() needs one.
+   * Areas are square, as on the Stream (owner, 02/01/2027): cards, panels, menus, and the pictures of heroes and items.
+   * What is pressed keeps one soft corner (the shared control token, for chips as well), and what is round by nature says
+   * 50%. Set here for the parts of @aov/ui as well; zero keeps its unit, as calc() needs one.
    */
-  --aov-radius-mark: 0px;
-  --aov-radius-control: 0px;
+  --aov-radius-pill: var(--aov-radius-control);
   --aov-radius-menu: 0px;
   --aov-radius-card: 0px;
   --aov-radius-media: 0px;
   --aov-radius-sheet: 0px;
-  --aov-radius-pill: 0px;
   --aov-gear-corner: 0px;
-  --aov-facts-chip-radius: 0px;
+  --aov-facts-chip-radius: var(--aov-radius-mark);
   --wiki-gutter: var(--aov-gutter);
   /* The top bar: 56px with the sections in it, 48px on the compact layout. */
   --wiki-header-height: var(--aov-topbar);

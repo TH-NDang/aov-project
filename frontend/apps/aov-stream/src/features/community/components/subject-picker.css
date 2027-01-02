@@ -95,7 +95,7 @@
   gap: 8px;
   height: 40px;
   padding: 0 4px 0 10px;
-  border-radius: var(--hub-radius-sm);
+  border-radius: var(--aov-radius-control);
   background: var(--hub-sunken);
   color: var(--hub-muted);
 }
@@ -124,7 +124,7 @@
   min-height: 40px;
   padding: 6px 10px;
   border: 0;
-  border-radius: var(--hub-radius-sm);
+  border-radius: var(--aov-radius-control);
   background: transparent;
   color: var(--hub-text);
   font: inherit;

@@ -4,7 +4,7 @@
 /* A person's teams, each with what they do there. */
 .pf-teams {
   --stream-image-size: 26px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   gap: 2px;
   margin: 0;
@@ -35,7 +35,7 @@
 .pf-teams img {
   width: 24px;
   height: 24px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   object-fit: contain;
 }
 .pf-holder {

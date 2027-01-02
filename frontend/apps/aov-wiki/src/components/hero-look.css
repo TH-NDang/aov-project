@@ -24,7 +24,7 @@
 .wiki-look-sheet .wiki-look-art {
   height: 168px;
   margin: 0;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
 }
 /* The kit: a coin for each skill over the name of its slot. */
 .wiki-look-kit {

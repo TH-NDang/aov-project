@@ -4,7 +4,7 @@
  */
 .tn-watch-staff {
   --stream-image-size: 18px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   --stream-image-initials: 0px;
   position: relative;
   display: flex;

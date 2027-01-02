@@ -11,7 +11,7 @@
 }
 .tn-meet-title {
   --stream-image-size: 28px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   align-items: center;
   gap: 10px;

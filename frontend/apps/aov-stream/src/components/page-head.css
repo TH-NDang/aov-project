@@ -64,7 +64,7 @@
   margin-top: calc(var(--ph-mark) * -0.45);
   padding: 4px;
   place-items: center;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--hub-surface);
 }
 .ph-mark[data-live]::after {
@@ -72,7 +72,7 @@
   position: absolute;
   inset: 0;
   border: 3px solid var(--hub-red);
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   pointer-events: none;
 }
 .ph-title {

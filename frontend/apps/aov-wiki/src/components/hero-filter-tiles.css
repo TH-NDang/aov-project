@@ -22,6 +22,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
+  border-radius: var(--aov-radius-control);
   padding: 4px 10px;
   background: var(--tile-rim);
   color: var(--aov-text-soft);
@@ -39,8 +40,8 @@
   position: absolute;
   z-index: -1;
   inset: 1px;
+  border-radius: inherit;
   background: var(--tile-panel);
-  clip-path: inherit;
   transition: background-color 150ms ease-out;
   pointer-events: none;
 }

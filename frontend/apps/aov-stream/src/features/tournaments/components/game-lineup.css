@@ -28,7 +28,7 @@
 .tn-lineup-head {
   --side: var(--hub-blue);
   --stream-image-size: min(52px, var(--seat-art));
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   min-width: 0;
   grid-template: "logo name bans" auto / var(--seat-art) minmax(0, 1fr) auto;

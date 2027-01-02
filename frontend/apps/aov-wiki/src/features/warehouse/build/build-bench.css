@@ -34,18 +34,17 @@
   background: none;
 }
 /*
- * The shop or the order the items are bought in, the open one open into the panel (open-tabs.css); the way back to the
+ * The shop or the order the items are bought in, the open one on a pale plate (plate-tabs.css); the way back to the
  * usual order at the end.
  */
 .wiki-build-items-tabs {
   display: flex;
+  gap: 4px;
   margin-top: -6px;
 }
 .wiki-build-items-tabs > button {
-  min-height: 40px;
-  border: 0;
+  min-height: 36px;
   padding: 0 14px;
-  background: none;
   color: var(--aov-muted);
   font: var(--wiki-type-entry);
   cursor: pointer;

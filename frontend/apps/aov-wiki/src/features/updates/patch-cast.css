@@ -63,7 +63,7 @@
   .wiki-updates-cast-card {
     flex: 0 1 calc((100% - 24px) / 5);
     aspect-ratio: 3 / 4;
-    border-radius: var(--aov-radius-control);
+    border-radius: var(--aov-radius-card);
   }
   .wiki-updates-cast-mark {
     bottom: 5px;

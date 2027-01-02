@@ -76,7 +76,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   margin-bottom: 4px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--hub-border);
   object-fit: cover;
   outline: 3px solid transparent;

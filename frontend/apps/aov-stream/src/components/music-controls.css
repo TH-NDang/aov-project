@@ -133,7 +133,7 @@
   height: 36px;
   flex: none;
   margin-right: 10px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   object-fit: cover;
 }
 

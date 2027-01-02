@@ -43,7 +43,7 @@
   flex: 0 0 60px;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
   opacity: 0.8;
   transition: opacity 140ms ease-out;

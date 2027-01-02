@@ -38,7 +38,7 @@
 .tn-staff-zoom[data-size="phone"] > button {
   width: 32px;
   height: 40px;
-  border-radius: var(--hub-radius-sm);
+  border-radius: var(--aov-radius-control);
 }
 @media (forced-colors: active) {
   .tn-staff-zoom > button {

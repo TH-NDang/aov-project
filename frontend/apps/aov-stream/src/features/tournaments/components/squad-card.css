@@ -108,7 +108,7 @@
 }
 .tn-squad-heroes {
   --portrait: 28px;
-  --portrait-radius: var(--aov-radius-control);
+  --portrait-radius: var(--aov-radius-card);
   display: flex;
   gap: 4px;
 }

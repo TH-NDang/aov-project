@@ -30,7 +30,7 @@
 .tn-meet-row {
   --meet-leg: 44px;
   --stream-image-size: 30px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   width: 100%;
   min-height: 63px;

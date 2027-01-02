@@ -31,7 +31,7 @@
   width: 52px;
   height: 52px;
   flex: none;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
 }
 .wiki-look-armory > p {
   font: var(--wiki-type-body);

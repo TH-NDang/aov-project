@@ -338,7 +338,7 @@
   position: absolute;
   z-index: -1;
   inset: 3px;
-  border-radius: var(--aov-radius-control);
+  border-radius: 50%;
 }
 .wiki-compact-button:is(:hover, [data-state="open"]) {
   color: var(--aov-text);
@@ -346,11 +346,11 @@
 .wiki-compact-button:is(:hover, [data-state="open"])::before {
   background: var(--aov-raised);
 }
-/* Over a cover or a clear scene the buttons need their own backing until the bar has filled in. */
 .wiki-compact-header:is([data-variant="hero"], [data-clear]) .wiki-compact-button {
   color: var(--aov-text);
 }
-.wiki-compact-header:is([data-variant="hero"], [data-clear]) .wiki-compact-button::before {
+/* Over a picture the buttons need their own backing until the bar has filled in; on a plain page they stand bare. */
+.wiki-compact-header[data-variant="hero"] .wiki-compact-button::before {
   background: color-mix(in srgb, var(--aov-wiki-bar) calc((1 - var(--header-solid, 0)) * 55%), transparent);
   backdrop-filter: blur(calc((1 - var(--header-solid, 0)) * 4px));
 }

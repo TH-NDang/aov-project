@@ -89,7 +89,7 @@
 }
 .tn-node-team {
   --stream-image-size: 24px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   position: relative;
   z-index: 1;
   display: grid;

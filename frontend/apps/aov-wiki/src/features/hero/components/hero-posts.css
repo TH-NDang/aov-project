@@ -143,7 +143,7 @@
   width: 84px;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-sunken);
   color: var(--aov-muted);
 }

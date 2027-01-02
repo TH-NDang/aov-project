@@ -62,7 +62,7 @@
   /* Avatars without a picture (the account button, the account menu) are grey, as is all that is not chosen. */
   --public-avatar: var(--aov-muted);
   --public-on-avatar: light-dark(#fff, var(--aov-stream-night));
-  /* Short facts in a row (MetaFacts of @aov/ui): grey pictures, square plates. */
+  /* Short facts in a row (MetaFacts of @aov/ui): grey pictures, pale plates. */
   --aov-facts-icon: var(--aov-muted);
   --aov-facts-chip-radius: var(--aov-radius-control);
   /* What a lettered mark (LabelMark of @aov/ui) opens: the night of the dark theme on both, so the marks glow on it. */
@@ -135,17 +135,16 @@
   --brand-stream-tint: var(--aov-accent-soft);
 
   /*
-   * Square, as the line-up of the watch room is (owner 2027-01-02): every area, picture, logo, button, tag and field
-   * has plain corners, set here for the whole app. Round is left to what is round by nature and says 50% itself: the
-   * face of a person or a channel, what the game draws round (spells, arcana, emblems), a dot, a play button.
+   * Areas are square, as the line-up of the watch room is (owner, 02/01/2027): cards, panels, menus, pictures and logos.
+   * What is pressed (a button, a chip, a field) keeps one soft corner, the shared control token: square everywhere was
+   * hard on the eye. Round is left to what is round by nature and says 50% itself: the face of a person or a channel, what
+   * the game draws round (spells, arcana, emblems), a dot, a play button.
    */
-  --aov-radius-mark: 0px;
-  --aov-radius-control: 0px;
+  --aov-radius-pill: var(--aov-radius-control);
   --aov-radius-menu: 0px;
   --aov-radius-card: 0px;
   --aov-radius-media: 0px;
   --aov-radius-sheet: 0px;
-  --aov-radius-pill: 0px;
   --aov-gear-corner: 0px;
   --hub-radius: var(--aov-radius-media);
   --hub-radius-sm: var(--aov-radius-card);
@@ -202,7 +201,7 @@
 }
 .logo-only,
 .logo-dark-only {
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--hub-logo-paper);
 }
 .logo-dark-only {
@@ -280,7 +279,7 @@ button:disabled {
   left: 12px;
   z-index: 100;
   padding: 12px 16px;
-  border-radius: var(--hub-radius-sm);
+  border-radius: var(--aov-radius-control);
   background: var(--hub-action);
   color: var(--hub-on-action);
   font-weight: 700;
@@ -360,7 +359,7 @@ button:disabled {
 .hub-brand-link {
   display: flex;
   flex-shrink: 0;
-  border-radius: var(--hub-radius-sm);
+  border-radius: var(--aov-radius-control);
 }
 .stream-brand {
   display: inline-flex;
@@ -372,21 +371,18 @@ button:disabled {
   height: 32px;
   border-radius: var(--hub-radius-sm);
 }
-/*
- * The sections as tabs: the one you are in opens into the page, as tabs do everywhere (open-tabs.css). Its frame takes
- * the page's ground and the bar's own line, which it covers at the foot.
- */
+/* The sections of the site: the one you are in stands on a pale plate (plate-tabs.css). */
 .hub-topnav {
-  isolation: isolate;
-  display: flex;
-  align-self: stretch;
-}
-.hub-topnav > a {
-  position: relative;
   display: flex;
   align-items: center;
+  gap: 4px;
+}
+.hub-topnav > a {
+  display: flex;
+  height: 36px;
+  align-items: center;
   gap: 6px;
-  padding: 0 14px;
+  padding: 0 12px;
   color: var(--hub-muted);
   font-size: 14px;
   font-weight: 600;
@@ -396,15 +392,6 @@ button:disabled {
 .hub-topnav > a:hover,
 .hub-topnav > a[aria-current] {
   color: var(--hub-text);
-}
-.hub-topnav > a[aria-current]::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 8px 0 -1px;
-  border: 1px solid var(--open-tabs-line);
-  border-bottom: 0;
-  background: var(--hub-bg);
 }
 .hub-topbar-actions {
   display: flex;
@@ -419,7 +406,7 @@ button:disabled {
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid var(--hub-border);
+  border: 1px solid transparent;
   border-radius: var(--aov-radius-control);
   background: transparent;
   color: var(--hub-text-soft);

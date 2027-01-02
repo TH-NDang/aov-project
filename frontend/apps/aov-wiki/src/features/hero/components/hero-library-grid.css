@@ -1,3 +1,8 @@
+/* Where a new filter or order brings the list back to: its first cards right under the pinned bar. */
+.wiki-hero-library-grid {
+  scroll-margin-top: calc(var(--wiki-header-height) + 60px);
+}
+
 /*
  * The index card that opens each run of heroes: the letter huge and outlined in grey over a dot screen, with how many
  * heroes follow under it. It takes one cell of the grid, the same shape as a hero card.

@@ -13,7 +13,7 @@
   align-items: center;
   gap: 8px;
   border: 1px solid var(--wiki-entry-line);
-  border-radius: var(--aov-radius-card);
+  border-radius: var(--aov-radius-control);
   padding: 0 14px 0 12px;
   background: var(--aov-surface);
   color: var(--aov-text);

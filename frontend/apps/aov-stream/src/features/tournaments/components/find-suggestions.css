@@ -47,9 +47,9 @@
 }
 .tn-find-tip {
   --portrait: 26px;
-  --portrait-radius: var(--aov-radius-control);
+  --portrait-radius: var(--aov-radius-card);
   --stream-image-size: 26px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   min-width: 0;
   min-height: 36px;

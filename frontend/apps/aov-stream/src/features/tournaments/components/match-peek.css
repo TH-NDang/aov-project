@@ -95,7 +95,7 @@
 }
 .tn-peek-team {
   --stream-image-size: 28px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   min-width: 0;
   align-items: center;
@@ -231,7 +231,7 @@
 }
 /* The MVP of the game, whichever side it was on. */
 .tn-peek-side .tn-peek-face[data-mvp] {
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   outline: 1.5px solid var(--aov-medal-gold);
   outline-offset: 1px;
   opacity: 1;
@@ -415,7 +415,7 @@
   }
   .tn-peek-side-team {
     --stream-image-size: 28px;
-    --stream-image-radius: var(--aov-radius-control);
+    --stream-image-radius: var(--aov-radius-card);
     display: inline-flex;
     grid-area: team;
   }

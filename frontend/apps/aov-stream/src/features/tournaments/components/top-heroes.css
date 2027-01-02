@@ -37,7 +37,7 @@
 }
 .tn-hero-board li {
   --portrait: 32px;
-  --portrait-radius: var(--aov-radius-control);
+  --portrait-radius: var(--aov-radius-card);
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr) auto;
   align-items: center;

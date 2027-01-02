@@ -4,7 +4,7 @@
  */
 .tn-chance {
   --stream-image-size: 22px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   min-width: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -44,7 +44,7 @@
 }
 .tn-chance[data-size="head"] {
   --stream-image-size: 40px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   gap: 14px 24px;
 }
 .tn-chance[data-size="head"] .tn-chance-team {

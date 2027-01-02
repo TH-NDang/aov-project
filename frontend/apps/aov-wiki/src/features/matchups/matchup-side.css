@@ -41,7 +41,7 @@
   align-content: start;
   justify-items: center;
   gap: 6px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   color: var(--aov-text-soft);
   text-align: center;
   touch-action: manipulation;

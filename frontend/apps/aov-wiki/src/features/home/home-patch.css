@@ -103,7 +103,7 @@
   display: block;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-raised);
   box-shadow: inset 0 -3px 0 var(--wiki-edge);
 }

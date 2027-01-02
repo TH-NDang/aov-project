@@ -365,7 +365,7 @@
 }
 /* Items: tiles thrown on the board, each at its own angle. */
 .wiki-patch-zone[data-part="item"] .wiki-patch-icon-art > span:first-child {
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   rotate: -5deg;
 }
 .wiki-patch-zone[data-part="item"] li:nth-child(2n) .wiki-patch-icon-art > span:first-child {

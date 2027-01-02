@@ -116,7 +116,7 @@
   aspect-ratio: 16 / 9;
   place-items: center;
   overflow: hidden;
-  border-radius: var(--wiki-video-thumb-radius, var(--aov-radius-control));
+  border-radius: var(--wiki-video-thumb-radius, var(--aov-radius-card));
   background: var(--aov-sunken);
   box-shadow: var(--wiki-video-thumb-ring, none);
   transition: box-shadow 140ms;
@@ -268,7 +268,7 @@
   aspect-ratio: 16 / 9;
   background: #000;
   border: 0;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
 }
 .wiki-video-frame[data-portrait] {
   width: auto;
@@ -369,7 +369,7 @@
   text-decoration: none;
   background: none;
   border: 1px solid transparent;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   cursor: pointer;
 }
 .wiki-skin-videos li > :is(button, a):hover {

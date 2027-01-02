@@ -11,7 +11,7 @@
   overflow: hidden;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-wiki-panel-high);
   box-shadow: 0 10px 28px #000a;
   cursor: pointer;

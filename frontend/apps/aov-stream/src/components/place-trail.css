@@ -112,14 +112,14 @@
   padding: 0 6px 0 10px;
   border: 0;
   border-radius: var(--aov-radius-pill);
-  background: color-mix(in srgb, currentColor 10%, transparent);
+  background: none;
   color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
 }
 .wy-switch:is(:hover, [data-state="open"]) {
-  background: color-mix(in srgb, currentColor 18%, transparent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
 }
 .wy-switch > span {
   overflow: hidden;
@@ -145,7 +145,7 @@
 }
 .wy-menu-row {
   --stream-image-size: 28px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   width: 100%;
   min-width: 0;
@@ -300,7 +300,7 @@
 }
 .wy-bar-place > button {
   --stream-image-size: 28px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: inline-flex;
   min-width: 0;
   height: 36px;

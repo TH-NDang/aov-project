@@ -1,6 +1,6 @@
 /*
- * The jumps under a hero's name on a phone (hero-jumps.tsx): one row of square plates,
- * each a gold mark and a word on the frames' dark metal. The plates share the width when they fit; otherwise the row
+ * The jumps under a hero's name on a phone (hero-jumps.tsx): one row of plates, each a
+ * mark and a word on the frames' dark metal. The plates share the width when they fit; otherwise the row
  * slides sideways from edge to edge and fades where more plates wait (SlideRow). Not pinned: it scrolls away with the
  * page.
  */
@@ -29,6 +29,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  border-radius: var(--aov-radius-control);
   padding: 0 12px 0 10px;
   background: var(--wiki-frame-panel);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 30%, transparent);

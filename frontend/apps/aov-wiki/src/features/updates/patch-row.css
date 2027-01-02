@@ -196,7 +196,7 @@
   flex: none;
   place-items: center;
   overflow: hidden;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-raised);
   color: var(--aov-muted);
   object-fit: cover;

@@ -173,7 +173,7 @@
   width: var(--wiki-warehouse-art-size, 20px);
   height: var(--wiki-warehouse-art-size, 20px);
   flex: none;
-  border-radius: var(--wiki-warehouse-art-radius, var(--aov-radius-mark));
+  border-radius: var(--wiki-warehouse-art-radius, var(--aov-radius-card));
   box-shadow: none;
 }
 .wiki-warehouse-clear {

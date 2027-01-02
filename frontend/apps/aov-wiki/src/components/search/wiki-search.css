@@ -82,7 +82,7 @@
   height: 52px;
   padding: 0 4px 0 16px;
   border-color: var(--aov-line-strong);
-  border-radius: var(--aov-radius-card);
+  border-radius: var(--aov-radius-control);
   background: color-mix(in srgb, var(--aov-surface) 92%, transparent);
   box-shadow: 0 18px 40px -24px rgb(0 0 0 / 90%);
 }

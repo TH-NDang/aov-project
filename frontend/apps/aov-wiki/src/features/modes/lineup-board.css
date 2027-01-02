@@ -67,7 +67,7 @@
 .wiki-guide-board-cell {
   position: relative;
   aspect-ratio: 1;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-raised);
 }
 .wiki-guide-board-row:nth-of-type(odd) .wiki-guide-board-cell:nth-child(even),
@@ -93,7 +93,7 @@
 .wiki-guide-board-piece .wiki-guide-portrait {
   width: 100%;
   height: 100%;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
 }
 .wiki-guide-board-piece .wiki-guide-carry-mark {
   top: -7px;

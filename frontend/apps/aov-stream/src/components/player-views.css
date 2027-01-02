@@ -61,7 +61,7 @@
   width: 20px;
   height: 20px;
   flex: none;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   font-size: 9px;
 }
 .pov-name > a {
@@ -129,7 +129,7 @@
   display: block;
   width: 24px;
   height: 24px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   object-fit: cover;
 }
 @media (max-width: 899.98px) {

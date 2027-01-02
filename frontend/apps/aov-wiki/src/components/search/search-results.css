@@ -105,7 +105,7 @@
   min-width: 0;
   align-content: start;
   gap: 4px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   padding: 4px 4px 6px;
   color: var(--aov-text);
   text-decoration: none;
