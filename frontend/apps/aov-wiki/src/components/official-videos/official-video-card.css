@@ -74,11 +74,18 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  /* A list whose cards must stand level without sharing rows says how high a title is at least. */
+  min-height: var(--wiki-ov-title-room, 0);
   color: var(--aov-text);
 }
-/* A short title keeps the room of two lines, so that what is under the titles of a row stands at one height. */
-.wiki-ov-card:not([data-size="large"], [data-layout="row"]) .wiki-ov-card-title {
-  min-height: 2lh;
+/* A place in a row of cards. The titles of the row share one height, that of the longest, so the lines under them stand
+   level and a row of short titles keeps no empty line. */
+.wiki-ov-cell,
+.wiki-ov-cell > .wiki-ov-card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 6px;
 }
 .wiki-ov-card[data-size="large"] .wiki-ov-card-title {
   font: var(--wiki-type-section);

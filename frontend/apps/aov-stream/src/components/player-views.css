@@ -128,21 +128,24 @@
   z-index: 1;
   display: flex;
   min-width: 0;
-  gap: 2px;
+  gap: 3px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .pov-heroes > li {
-  width: 24px;
+  width: 32px;
   min-width: 0;
 }
+/* A frame sets a face apart from the game behind it, which is full of faces and icons of its own. */
 .pov-heroes :is(img, span) {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   aspect-ratio: 1;
+  border: 2px solid #fff;
   border-radius: var(--aov-radius-control);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.55);
   object-fit: cover;
 }
 .pov-heroes span {
@@ -158,5 +161,8 @@
   .pov-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px 12px;
+  }
+  .pov-heroes > li {
+    width: 28px;
   }
 }
