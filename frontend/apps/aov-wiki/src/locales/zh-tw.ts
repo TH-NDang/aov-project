@@ -3135,8 +3135,16 @@ export const phrases: Phrases = {
   "Base speed plus the boots, then times the sum of the percents. 350 with 60 from boots and 20% more is 410 × 1.2 = 492.":
     "基礎跑速加上鞋子，再乘以百分比總和。基礎 350、鞋子 60、加成 20% 即為 410 × 1.2 = 492。",
   "High speed gains no less than low speed, until it stops at 800.": "跑速再高，加成也不會遞減，直到 800 為止。",
-  "Slows leave at least 120. The figure is from an old version and could not be tried again.":
-    "被減速時最低剩 120。此數字來自舊版本，未能重新測試。",
+  "Normal attacks come at most about 2.5 times a second, reached before 147%. {hero:tel-annas}, {hero:valhein} and {hero:violet} all stop there, though the panel goes on to 200%.":
+    "普攻最快約每秒 2.5 次，攻擊速度未到 147% 就已達到。{hero:tel-annas}、{hero:valhein}、{hero:violet}都是如此，雖然面板仍會顯示到 200%。",
+  "From there to 200%, it only helps heroes who turn attack speed into something else, such as {hero:capheny}.":
+    "從那裡到 200%，只對會把攻擊速度轉成其他能力的英雄有用，例如{hero:capheny}。",
+  "Slows come off that same sum of percents, so what goes past 800 still makes up for them: {hero:annette} at a worked-out 817 keeps 602 when slowed by 50%.":
+    "減速會從同一個百分比總和中扣除，所以超過 800 的部分仍能抵銷減速：{hero:annette}計算值 817，被減速 50% 後仍有 602。",
+  "The slowest tried was 140, and nothing stopped it there. The least of 120 is a figure from an old version.":
+    "實測最慢到 140，仍未碰到下限。最低 120 是舊版本的數字。",
+  "Healing counts the damage left after armor: at 100%, a hit of 454 heals 454.":
+    "依物理防禦減免後的傷害回復：100% 時，454 的攻擊就回復 454。",
   "The stats panel in a match shows more than 100%, but every hit already crits, so the rest is wasted.":
     "對戰中的屬性面板會顯示超過 100%，但每一擊都已必定暴擊，多出的部分等於浪費。",
   "Except for {hero:elsu} and {hero:quillen}, who still turn the rest into damage.":

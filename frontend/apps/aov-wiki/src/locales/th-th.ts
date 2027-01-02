@@ -3172,8 +3172,16 @@ export const phrases: Phrases = {
   "Base speed plus the boots, then times the sum of the percents. 350 with 60 from boots and 20% more is 410 × 1.2 = 492.":
     "ความเร็วพื้นฐานบวกรองเท้า แล้วคูณผลรวมเปอร์เซ็นต์ พื้นฐาน 350 รองเท้า 60 เพิ่มอีก 20% ได้ 410 × 1.2 = 492",
   "High speed gains no less than low speed, until it stops at 800.": "วิ่งเร็วแล้วก็ยังได้เพิ่มเต็ม จนหยุดที่ 800",
-  "Slows leave at least 120. The figure is from an old version and could not be tried again.":
-    "เมื่อถูกสโลว์จะเหลือต่ำสุด 120 ตัวเลขนี้มาจากเวอร์ชันเก่า ยังทดสอบซ้ำไม่ได้",
+  "Normal attacks come at most about 2.5 times a second, reached before 147%. {hero:tel-annas}, {hero:valhein} and {hero:violet} all stop there, though the panel goes on to 200%.":
+    "โจมตีปกติเร็วสุดราว 2.5 ครั้งต่อวินาที และถึงจุดนี้ก่อน 147% {hero:tel-annas} {hero:valhein} {hero:violet} เป็นแบบเดียวกัน แม้หน้าค่าสถานะจะขึ้นไปถึง 200%",
+  "From there to 200%, it only helps heroes who turn attack speed into something else, such as {hero:capheny}.":
+    "จากจุดนั้นถึง 200% มีประโยชน์เฉพาะฮีโร่ที่เปลี่ยนความเร็วโจมตีเป็นค่าอื่น เช่น {hero:capheny}",
+  "Slows come off that same sum of percents, so what goes past 800 still makes up for them: {hero:annette} at a worked-out 817 keeps 602 when slowed by 50%.":
+    "สโลว์หักจากผลรวมเปอร์เซ็นต์เดียวกัน ส่วนที่เกิน 800 จึงยังช่วยชดเชยได้: {hero:annette} คำนวณได้ 817 โดนสโลว์ 50% ยังเหลือ 602",
+  "The slowest tried was 140, and nothing stopped it there. The least of 120 is a figure from an old version.":
+    "ช้าที่สุดที่ทดสอบคือ 140 และยังไม่ถูกจำกัด ค่าต่ำสุด 120 เป็นตัวเลขจากเวอร์ชันเก่า",
+  "Healing counts the damage left after armor: at 100%, a hit of 454 heals 454.":
+    "ฟื้นฟูตามความเสียหายหลังหักเกราะ: ที่ 100% โจมตี 454 ฟื้นฟู 454",
   "The stats panel in a match shows more than 100%, but every hit already crits, so the rest is wasted.":
     "หน้าค่าสถานะในแมตช์แสดงเกิน 100% ได้ แต่ทุกครั้งติดคริติคอลอยู่แล้ว ส่วนที่เกินจึงเสียเปล่า",
   "Except for {hero:elsu} and {hero:quillen}, who still turn the rest into damage.":

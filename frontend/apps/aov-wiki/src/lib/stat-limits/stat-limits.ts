@@ -92,6 +92,19 @@ export const STAT_LIMITS: readonly StatLimit[] = [
           "Abilities cannot go past it either. {hero:zanis} reaches 200% by landing ability 2, even with no items.",
         ],
       },
+      {
+        words: [
+          "Đòn đánh thường nhanh nhất khoảng 2.5 lần mỗi giây, đạt được từ trước 147%. {hero:tel-annas}, {hero:valhein}, {hero:violet} đều vậy, dù bảng vẫn ghi tới 200%.",
+          "Normal attacks come at most about 2.5 times a second, reached before 147%. {hero:tel-annas}, {hero:valhein} and {hero:violet} all stop there, though the panel goes on to 200%.",
+        ],
+      },
+      {
+        words: [
+          "Phần từ đó tới 200% chỉ còn lợi cho tướng đổi tốc đánh thành thứ khác, như {hero:capheny}.",
+          "From there to 200%, it only helps heroes who turn attack speed into something else, such as {hero:capheny}.",
+        ],
+        proof: "reasoned",
+      },
     ],
   },
   {
@@ -116,8 +129,14 @@ export const STAT_LIMITS: readonly StatLimit[] = [
       },
       {
         words: [
-          "Bị làm chậm thì thấp nhất còn 120. Số này có từ bản cũ, chưa thử lại được.",
-          "Slows leave at least 120. The figure is from an old version and could not be tried again.",
+          "Làm chậm trừ vào cùng tổng phần trăm đó, nên phần vượt 800 vẫn bù được: {hero:annette} tính ra 817, bị chậm 50% còn 602.",
+          "Slows come off that same sum of percents, so what goes past 800 still makes up for them: {hero:annette} at a worked-out 817 keeps 602 when slowed by 50%.",
+        ],
+      },
+      {
+        words: [
+          "Chậm nhất đã thử là 140, vẫn chưa bị chặn. Mức thấp nhất 120 là số của bản cũ.",
+          "The slowest tried was 140, and nothing stopped it there. The least of 120 is a figure from an old version.",
         ],
         proof: "told",
       },
@@ -181,6 +200,13 @@ export const STAT_LIMITS: readonly StatLimit[] = [
           "Trang bị và chiêu cộng thẳng vào nhau, tới 100% là dừng.",
           "Items and abilities add up plainly and stop at 100%.",
         ],
+      },
+      {
+        words: [
+          "Hồi theo sát thương sau giáp: ở 100%, đòn 454 hồi đúng 454.",
+          "Healing counts the damage left after armor: at 100%, a hit of 454 heals 454.",
+        ],
+        proof: "once",
       },
     ],
   },

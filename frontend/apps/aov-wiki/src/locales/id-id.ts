@@ -3209,8 +3209,16 @@ export const phrases: Phrases = {
     "Kecepatan dasar ditambah sepatu, lalu dikali jumlah semua persen. Dasar 350, sepatu 60, dan 20% lagi berarti 410 × 1.2 = 492.",
   "High speed gains no less than low speed, until it stops at 800.":
     "Kecepatan tinggi tetap bertambah penuh sampai berhenti di 800.",
-  "Slows leave at least 120. The figure is from an old version and could not be tried again.":
-    "Saat terkena slow, paling rendah tersisa 120. Angka ini dari versi lama dan belum bisa dicoba lagi.",
+  "Normal attacks come at most about 2.5 times a second, reached before 147%. {hero:tel-annas}, {hero:valhein} and {hero:violet} all stop there, though the panel goes on to 200%.":
+    "Normal Attack paling cepat sekitar 2.5 kali per detik, tercapai sebelum 147%. {hero:tel-annas}, {hero:valhein}, dan {hero:violet} sama saja, meski panel tetap naik sampai 200%.",
+  "From there to 200%, it only helps heroes who turn attack speed into something else, such as {hero:capheny}.":
+    "Dari sana sampai 200%, hanya berguna bagi hero yang mengubah Attack Speed menjadi hal lain, seperti {hero:capheny}.",
+  "Slows come off that same sum of percents, so what goes past 800 still makes up for them: {hero:annette} at a worked-out 817 keeps 602 when slowed by 50%.":
+    "Slow mengurangi jumlah persen yang sama, jadi kelebihan di atas 800 tetap membantu menutupinya: {hero:annette} dengan hitungan 817 masih punya 602 saat terkena slow 50%.",
+  "The slowest tried was 140, and nothing stopped it there. The least of 120 is a figure from an old version.":
+    "Paling lambat yang dicoba adalah 140, dan belum tertahan. Batas terendah 120 adalah angka dari versi lama.",
+  "Healing counts the damage left after armor: at 100%, a hit of 454 heals 454.":
+    "Pemulihan dihitung dari damage setelah Armor: pada 100%, serangan 454 memulihkan 454.",
   "The stats panel in a match shows more than 100%, but every hit already crits, so the rest is wasted.":
     "Panel atribut saat bertanding menampilkan lebih dari 100%, tetapi setiap serangan sudah pasti Critical, jadi sisanya sia-sia.",
   "Except for {hero:elsu} and {hero:quillen}, who still turn the rest into damage.":
