@@ -39,6 +39,7 @@ MIN_FRAMES = 3
 log = run_build.log
 OFF = 4  # a clock further from where the game should be is a replay, or a misreading
 FAR = 90  # no recorded start is further off than this; a clock that is, was misread
+STRAY = 3  # frames whose clocks agree on another distance than the recorded one: no replay any more
 AROUND = 6  # seconds before and after the kills in which the small map still shows the fight
 MIN_READ = 0.6  # share of a game's frames whose score must be read
 
@@ -77,6 +78,29 @@ def clocks(rows: list[dict], expected: list[float]) -> tuple[list[float | None],
     return out, shift
 
 
+def strays(rows: list[dict], expected: list[float], seconds: list[float | None], times: list[float]) -> list[dict]:
+    """Stretches of the video in which the game's clock runs on at another distance than the game's marks say: no
+    replay lasts that long, so a pause is missing from the game or its start is wrong. Their kills are left out, since
+    they would be shown at the wrong place of the video."""
+    out: list[dict] = []
+    run: list[int] = []
+
+    def close():
+        if len(run) >= STRAY:
+            out.append({"from": times[run[0]], "to": times[run[-1]],
+                        "off": round(rows[run[0]]["clock"] - expected[run[0]], 1)})
+
+    for i, row in enumerate(rows):
+        if seconds[i] is not None or row["clock"] is None:
+            continue
+        if run and abs(row["clock"] - expected[i] - rows[run[0]]["clock"] + expected[run[0]]) > 2:
+            close()
+            run = []
+        run.append(i)
+    close()
+    return out
+
+
 def where_of(frames: list[tuple[float, list]]):
     """The place of the heroes between two game seconds, by the frames near them: the heaviest meeting wins."""
     def where(first: float, last: float) -> str | None:
@@ -100,7 +124,8 @@ def read_game(game: dict, scores: kill_score.KillScores) -> dict:
     if len(pictures) < MIN_FRAMES:
         return {**result, "status": "NO_FRAMES"}
     look, rows = scores.read([kept_frames.part(p, "bar") for _, p in pictures])
-    seconds, shift = clocks(rows, [to_game(t) for t, _ in pictures])
+    expected = [to_game(t) for t, _ in pictures]
+    seconds, shift = clocks(rows, expected)
     kept = sorted((s, i) for i, s in enumerate(seconds) if s is not None)
     final = final_kills(content)
     events: list[tuple] = []
@@ -109,11 +134,15 @@ def read_game(game: dict, scores: kill_score.KillScores) -> dict:
         readings = [rows[i][name] for _, i in kept]
         line = score_line.fit(readings, final[side])
         last[side] = line[-1] if line else None
-        events += score_line.kills(side, [s for s, _ in kept], readings, line)
+        events += score_line.kills(side, [s for s, _ in kept], readings, line,
+                                   end=content.get("durationSeconds"), final=final[side])
     square = small_map.find_map([kept_frames.part(p, "map") for _, p in pictures])
-    seen = [(s, small_map.heroes(kept_frames.part(pictures[i][1], "map"), square)) for s, i in kept] if square else []
+    # A frame without a score shows no game: an advertisement, the players, the stage.
+    seen = [(s, small_map.heroes(kept_frames.part(pictures[i][1], "map"), square)) for s, i in kept
+            if rows[i]["blue"] and rows[i]["red"]] if square else []
     read = sum(bool(rows[i]["blue"] and rows[i]["red"]) for _, i in kept)
-    result.update(look=look, shift=round(shift, 1), live=len(kept), read=read, map=square, last=last, final=final,
+    result.update(look=look, shift=round(shift, 1), live=len(kept), read=read,
+                  strays=strays(rows, expected, seconds, [t for t, _ in pictures]), map=square, last=last, final=final,
                   events=events, rows=[{"second": s, **rows[i]} for s, i in kept])
     if read < MIN_READ * len(kept) or not kept:
         return {**result, "status": "NO_SCORE"}
@@ -175,6 +204,9 @@ def main():
             r = read_game(game, scores)
             with open(os.path.join(OUT, f"{game['id']}.json"), "w", encoding="utf-8") as handle:
                 json.dump(r, handle, ensure_ascii=False)
+            for stray in r.get("strays") or []:
+                log(video, game["content"].get("number"), game["id"][:8], f"the clock is {stray['off']:+.0f} s off from",
+                    f"{stray['from']:.0f} to {stray['to']:.0f}: a pause or the start is wrong")
             log(video, game["content"].get("number"), game["id"][:8], r["status"], r.get("look"),
                 f"score on {r.get('read')}/{r.get('live')} of {r['frames']} frames, last {r.get('last')}",
                 f"known {r.get('final')}, {len(r['fights'])} fights")
