@@ -37,6 +37,8 @@ public final class MatchFinder {
     /** In the Vietnamese series the name right after its title is the player's: "… | <series> SGP Khoa". */
     private static final String SERIES = "góc nhìn tuyển thủ";
     private static final Pattern TAG = Pattern.compile("#[\\p{L}\\p{N}_]+");
+    /** "#GP" is a programme of the Vietnamese channel, not the player GP. */
+    private static final Pattern SHORT_TAG = Pattern.compile("#[\\p{L}\\p{N}_]{1,2}(?![\\p{L}\\p{N}_])");
 
     private MatchFinder() {
     }
@@ -59,11 +61,11 @@ public final class MatchFinder {
     public static Optional<PlayerMatch> find(Shown video, Collection<Match> matches) {
         var played = matches.stream().filter(match -> !match.playedAt().isAfter(video.publishedAt())
                 && match.playedAt().isAfter(video.publishedAt().minus(WINDOW))).toList();
-        var afterSeries = new NamedIn(afterSeries(video.title()));
-        var title = new NamedIn(video.title());
-        var tags = new NamedIn(TAG.matcher(video.title()).results().map(MatchResult::group)
-                .collect(Collectors.joining(" ")));
-        // The channels' own tags stand in the description: "#GP" is a programme of theirs, not the player GP.
+        var said = SHORT_TAG.matcher(video.title()).replaceAll(" ");
+        var afterSeries = new NamedIn(afterSeries(said));
+        var title = new NamedIn(said);
+        var tags = new NamedIn(TAG.matcher(said).results().map(MatchResult::group).collect(Collectors.joining(" ")));
+        // The channels' own tags stand in the description.
         var words = new NamedIn(video.words() == null ? null : TAG.matcher(video.words()).replaceAll(" "));
 
         var all = played.stream().flatMap(match -> match.players().stream().map(player -> new Seat(match, player)))

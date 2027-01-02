@@ -199,6 +199,8 @@ class MatchFinderTest {
 
         assertThat(MatchFinder.find(new Shown("Khoảnh khắc đỉnh cao | Góc nhìn tuyển thủ",
                 "Xem ngay! #AOGW25 #GoGetIt #GP #POVv", after, List.of(), List.of()), List.of(played))).isEmpty();
+        assertThat(MatchFinder.find(new Shown("Khoảnh khắc đỉnh cao | Góc nhìn tuyển thủ #GP #POVv", null, after,
+                List.of(), List.of()), List.of(played))).isEmpty();
         assertThat(MatchFinder.find(new Shown("Góc nhìn tuyển thủ", "FW GP đi đường phụ", after, List.of(), List.of()),
                 List.of(played)).orElseThrow().playerName()).isEqualTo("GP");
     }
