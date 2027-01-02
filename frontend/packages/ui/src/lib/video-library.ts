@@ -270,10 +270,11 @@ const AGO_STEPS: readonly [Intl.RelativeTimeFormatUnit, number][] = [
   ["minute", 60],
 ]
 
-/** How long ago a video went up, as YouTube says it, such as "2 weeks ago". */
+/** How long ago a video went up, as YouTube says it, such as "2 weeks ago". A day without its hour is never told in hours. */
 export function publishedAgo(publishedAt: string, locale: string, now = Date.now()) {
   const seconds = Math.max(0, (now - Date.parse(publishedAt)) / 1000)
   const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
+  if (seconds < 86_400 && !publishedAt.includes("T")) return format.format(0, "day")
   for (const [unit, size] of AGO_STEPS) {
     if (seconds >= size) return format.format(-Math.floor(seconds / size), unit)
   }

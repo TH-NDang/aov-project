@@ -38,7 +38,8 @@ const MISSING_STILL_WIDTH = 120
 
 /**
  * A long video: the wide still with its length and the heroes it names, then the title and a line of where it is from.
- * One that follows a player through a match is named by both, in the reader's language, over the channel's own title.
+ * One that follows a player through a match is named by both, in the reader's language; the channel's own title stands
+ * where the video is open.
  * `showCategory` labels it in a list that mixes categories. As a `row` it is a line of a list on a phone: the still on
  * the left, the words beside it.
  */
@@ -78,7 +79,6 @@ export function OfficialVideoCard({
     (game && from
       ? text(`Ván ${game.number}, từ ${from}`, `Game ${game.number}, from ${from}`)
       : showCategory && libraryCategoryName(video.category, locale))
-  const named = playerViewTitle(video, locale)
   const channels = new Set(video.versions.map((version) => version.channel.id)).size
   return (
     <button
@@ -98,13 +98,8 @@ export function OfficialVideoCard({
           <WikiIcon name="play" size={18} />
         </span>
       </span>
-      <span className="wiki-ov-card-title">{named ?? libraryTitle(video)}</span>
+      <span className="wiki-ov-card-title">{playerViewTitle(video, locale) ?? libraryTitle(video)}</span>
       <span className="wiki-ov-card-meta">
-        {named && (
-          <span className="wiki-ov-card-own" lang={video.channel.locale}>
-            {libraryTitle(video)}
-          </span>
-        )}
         <span className="wiki-ov-card-channel">
           <span>{video.channel.title}</span>
           {channels > 0 && (

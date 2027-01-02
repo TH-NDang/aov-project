@@ -76,6 +76,10 @@
   -webkit-line-clamp: 2;
   color: var(--aov-text);
 }
+/* A short title keeps the room of two lines, so that what is under the titles of a row stands at one height. */
+.wiki-ov-card:not([data-size="large"], [data-layout="row"]) .wiki-ov-card-title {
+  min-height: 2lh;
+}
 .wiki-ov-card[data-size="large"] .wiki-ov-card-title {
   font: var(--wiki-type-section);
   -webkit-line-clamp: 3;
@@ -91,8 +95,7 @@
   gap: 6px;
   white-space: nowrap;
 }
-.wiki-ov-card-channel > span,
-.wiki-ov-card-own {
+.wiki-ov-card-channel > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
