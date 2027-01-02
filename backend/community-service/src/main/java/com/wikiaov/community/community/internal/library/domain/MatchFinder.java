@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
@@ -33,6 +34,7 @@ public final class MatchFinder {
     private static final double LEAST_AGREED = 0.5;
     /** In the Vietnamese series the name right after its title is the player's: "… | <series> SGP Khoa". */
     private static final String SERIES = "góc nhìn tuyển thủ";
+    private static final Pattern TAG = Pattern.compile("#[\\p{L}\\p{N}_]+");
 
     private MatchFinder() {
     }
@@ -55,18 +57,27 @@ public final class MatchFinder {
     public static Optional<PlayerMatch> find(Shown video, Collection<Match> matches) {
         var played = matches.stream().filter(match -> !match.playedAt().isAfter(video.publishedAt())
                 && match.playedAt().isAfter(video.publishedAt().minus(WINDOW))).toList();
+        var afterSeries = new NamedIn(afterSeries(video.title()));
         var title = new NamedIn(video.title());
-        var words = new NamedIn(video.words());
+        // The channels' own tags stand in the description: "#GP" is a programme of theirs, not the player GP.
+        var words = new NamedIn(video.words() == null ? null : TAG.matcher(video.words()).replaceAll(" "));
 
-        var seats = Stream.of(new NamedIn(afterSeries(video.title())), title, words)
-                .map(text -> seats(played, player -> text.player(player.names()))).filter(found -> !found.isEmpty())
+        // The surest sign first: a nickname can be a word of the title too, but not one right after its team.
+        var all = played.stream().flatMap(match -> match.players().stream().map(player -> new Seat(match, player)))
+                .toList();
+        var seats = Stream.<Predicate<Seat>>of(seat -> afterSeries.player(seat.player().names()),
+                seat -> title.playerOf(seat.teamNames(), seat.player().names()),
+                seat -> title.player(seat.player().names()),
+                seat -> words.playerOf(seat.teamNames(), seat.player().names()),
+                seat -> words.player(seat.player().names()))
+                .map(named -> all.stream().filter(named).toList()).filter(found -> !found.isEmpty())
                 .findFirst().orElse(List.of());
         boolean named = !seats.isEmpty();
         if (!named) {
             if (video.games().size() < TELLING) {
                 return Optional.empty();
             }
-            seats = seats(played, player -> true);
+            seats = all;
         }
 
         var scored = seats.stream().map(seat -> new Scored(seat, agreed(video, seat), teams(seat, title),
@@ -95,11 +106,6 @@ public final class MatchFinder {
                 : title.length() == text.length()
                         ? title.substring(at + SERIES.length())
                         : text.substring(at + SERIES.length());
-    }
-
-    private static List<Seat> seats(List<Match> played, Predicate<Player> wanted) {
-        return played.stream().flatMap(match -> match.players().stream().filter(wanted)
-                .map(player -> new Seat(match, player))).toList();
     }
 
     /** How much of what the video shows the player did in this match, from 0 to 1. */
@@ -151,6 +157,11 @@ public final class MatchFinder {
         UUID heroIn(int number) {
             return match.games().stream().filter(game -> game.number() == number)
                     .map(game -> game.heroes().get(player.id())).filter(Objects::nonNull).findFirst().orElse(null);
+        }
+
+        List<String> teamNames() {
+            return match.teams().stream().filter(team -> team.id().equals(player.teamId())).findFirst()
+                    .map(Team::names).orElse(List.of());
         }
 
         Set<UUID> heroes() {

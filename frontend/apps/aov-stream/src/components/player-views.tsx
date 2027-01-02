@@ -5,7 +5,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { referenceTranslation } from "@aov/ui/lib/entity-rich-text"
 import { playerName } from "@aov/ui/lib/player-name"
-import { inReadersLanguage, playedTeams } from "@aov/ui/lib/player-view"
+import { inReadersLanguage, playedTeams, playerViewTitle, titledAbroad } from "@aov/ui/lib/player-view"
 import { clockLength, libraryTitle, type LibraryVideo } from "@aov/ui/lib/video-library"
 import { videoThumbnail } from "@aov/ui/lib/video-playback"
 import { playerViewsQuery } from "../lib/feed-queries"
@@ -70,6 +70,9 @@ function ViewCard({ video, ofMatch }: { video: LibraryVideo; ofMatch: boolean })
   const length = clockLength(video.durationSeconds)
   const named = ofMatch ? followed && playerName(followed.playerName) : match && playedTeams(match, languageTag)
   const title = libraryTitle(video)
+  // A title the reader may not be able to read stays in the tip: what the site knows of the video stands for it.
+  const abroad = titledAbroad(video, languageTag)
+  const called = (abroad && playerViewTitle(video, languageTag)) || title
   const games = match?.games.join(", ")
   const shown = games && text(`Ván ${games}`, `${match!.games.length > 1 ? "Games" : "Game"} ${games}`)
   return (
@@ -90,16 +93,16 @@ function ViewCard({ video, ofMatch }: { video: LibraryVideo; ofMatch: boolean })
           />
         ))}
         <Tip label={title} cut>
-          <Link to={videoPath(video)}>{named || title}</Link>
+          <Link to={videoPath(video)}>{named || called}</Link>
         </Tip>
       </h3>
       <p className="pov-facts" data-own={ofMatch && !shown ? "" : undefined}>
         {ofMatch ? (
           // Without the games the channel's own words tell what part of the match it is.
-          shown || title
+          shown || (abroad ? video.channel.title : title)
         ) : (
           <>
-            {match && `${eventName(match.competitionName)}, `}
+            {match ? `${eventName(match.competitionName)}, ` : abroad && `${video.channel.title}, `}
             <LocalTime value={match?.playedAt ?? video.publishedAt} format={DAY} locale={languageTag} />
           </>
         )}
