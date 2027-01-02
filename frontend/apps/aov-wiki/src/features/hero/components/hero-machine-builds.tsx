@@ -1,8 +1,18 @@
+import { useMemo } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
+import { MachineBuildOverview } from "@aov/ui/components/machine-build-overview"
 import { MachineBuildReasons } from "@aov/ui/components/machine-build-reasons"
 import { referenceTranslation } from "@aov/ui/lib/entity-rich-text"
-import { builtVersion, changeText, damageWords, placeWords, type MachineNames } from "@aov/ui/lib/machine-build"
+import {
+  builtVersion,
+  damageWords,
+  notesByItem,
+  placeWords,
+  type ItemNote,
+  type ItemNotes,
+  type MachineNames,
+} from "@aov/ui/lib/machine-build"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { buildHref, writeBuildSlots } from "../../../lib/build-address"
@@ -35,14 +45,25 @@ export function HeroMachineBuilds({ heroCode }: { heroCode: string }) {
           `Worked out by a program for version ${version}, which has no builds of top players yet.`,
         )}
       </p>
-      <MachinePanels heroCode={heroCode} builds={data.builds} />
+      <MachinePanels heroCode={heroCode} heroId={data.heroId} builds={data.builds} items={data.items} />
     </section>
   )
 }
 
-function MachinePanels({ heroCode, builds }: { heroCode: string; builds: readonly PublicMachineBuild[] }) {
+function MachinePanels({
+  heroCode,
+  heroId,
+  builds,
+  items,
+}: {
+  heroCode: string
+  heroId: string
+  builds: readonly PublicMachineBuild[]
+  items: readonly ItemNote[]
+}) {
   const { locale } = useWikiContext()
   const facts = usePieceFacts()
+  const notes = useMemo(() => notesByItem(items), [items])
   const nameOf = (key: string) => {
     const entity = facts.entities.get(key)
     return (entity && referenceTranslation(entity, locale)?.name) ?? ""
@@ -56,7 +77,9 @@ function MachinePanels({ heroCode, builds }: { heroCode: string; builds: readonl
         <MachinePanel
           key={`${build.damageKind}-${build.place}`}
           heroCode={heroCode}
+          hero={names.hero(heroId)}
           build={build}
+          notes={notes}
           names={names}
           facts={facts}
         />
@@ -67,12 +90,17 @@ function MachinePanels({ heroCode, builds }: { heroCode: string; builds: readonl
 
 function MachinePanel({
   heroCode,
+  hero,
   build: { damageKind, place, items, made },
+  notes,
   names,
   facts,
 }: {
   heroCode: string
+  /** The hero's name. */
+  hero: string
   build: PublicMachineBuild
+  notes: ItemNotes
   names: MachineNames
   facts: PieceFacts
 }) {
@@ -88,6 +116,7 @@ function MachinePanel({
     slots: null,
     spell: null,
   })
+  const told = { hero, items, made, notes, names, locale }
   return (
     <section className="wiki-machine-panel">
       <header>
@@ -97,27 +126,20 @@ function MachinePanel({
           {text("Mở trong Build", "Open in Build")}
         </Link>
       </header>
-      <ol className="wiki-machine-items">
-        {items.map((id, slot) => (
-          <li key={`${slot}-${id}`}>
-            <Piece kind="item" id={id} facts={facts} />
-            <span aria-hidden="true">{slot + 1}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="wiki-machine-change">{changeText(items, made, names, locale)}</p>
+      <MachineBuildOverview
+        {...told}
+        piece={(id) => <Piece kind="item" id={id} facts={facts} />}
+        icon={(id) => <Piece kind="item" id={id} facts={facts} small />}
+      />
       <details className="wiki-machine-why">
         <summary>
           <WikiIcon name="chevron" size={14} />
-          {text("Lý do và món thay thế", "Reasons and swaps")}
+          {text("Lý do và cách đổi món", "Reasons and swaps")}
         </summary>
         <MachineBuildReasons
           heading="h4"
-          items={items}
-          made={made}
-          names={names}
-          icon={(id) => <Piece kind="item" id={id} facts={facts} small />}
-          locale={locale}
+          {...told}
+          icon={(id, small) => <Piece kind="item" id={id} facts={facts} small={small} />}
         />
       </details>
     </section>

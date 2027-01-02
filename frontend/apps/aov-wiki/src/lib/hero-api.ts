@@ -1,4 +1,4 @@
-import type { MachineDamage, MachinePlace, MadeBuild } from "@aov/ui/lib/machine-build"
+import type { ItemNote, MachineDamage, MachinePlace, MadeBuild } from "@aov/ui/lib/machine-build"
 import { queryOptions } from "@tanstack/react-query"
 import type { MediaCredit } from "@aov/ui/lib/media-credit"
 import type { SkillVariantKind } from "@aov/ui/lib/skill-kit"
@@ -460,6 +460,8 @@ export interface HeroMachineBuilds {
   heroCode: string
   /** None while the version being read has real builds of the hero, or no approved one of the machine. */
   run: { patchVariantId: string; patchCode: string; madeAt: string } | null
+  /** What the items these builds name do at that version. */
+  items: ItemNote[]
   builds: PublicMachineBuild[]
 }
 

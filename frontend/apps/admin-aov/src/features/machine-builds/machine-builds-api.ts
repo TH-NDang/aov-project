@@ -1,4 +1,4 @@
-import type { MachineDamage, MachinePlace, MadeBuild } from "@aov/ui/lib/machine-build"
+import type { ItemNote, MachineDamage, MachinePlace, MadeBuild } from "@aov/ui/lib/machine-build"
 import { backendRequest } from "@/app/auth/session"
 import type { Request } from "@/lib/api/publishing-api"
 
@@ -36,6 +36,8 @@ export interface MachineBuild {
 
 export interface MachineRunDetail {
   run: MachineRun
+  /** What the items its builds name do at that version. */
+  items: ItemNote[]
   builds: MachineBuild[]
 }
 
@@ -50,7 +52,7 @@ export interface MachineRunPage {
 export type BuildReview = Pick<MachineBuild, "status" | "items" | "note">
 
 /** The builds a review changed, and the run as it stands after it. */
-export type Reviewed = MachineRunDetail
+export type Reviewed = Omit<MachineRunDetail, "items">
 
 export const machineBuildKeys = {
   list: ["machine-builds", "list"] as const,

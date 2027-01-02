@@ -32,7 +32,7 @@ function applyReviewed(client: QueryClient, { run, builds }: Reviewed) {
   const changed = new Map(builds.map((build) => [build.id, build]))
   client.setQueryData<MachineRunDetail>(
     machineBuildKeys.detail(run.id),
-    (detail) => detail && { run, builds: detail.builds.map((build) => changed.get(build.id) ?? build) },
+    (detail) => detail && { ...detail, run, builds: detail.builds.map((build) => changed.get(build.id) ?? build) },
   )
   client.setQueryData<MachineRunPage>(
     machineBuildKeys.list,

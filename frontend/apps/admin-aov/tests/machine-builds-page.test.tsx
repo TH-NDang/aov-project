@@ -132,6 +132,7 @@ test("deleting a run asks first and opens the one that is left", async () => {
 test("a reader sees the build and its reasons without ways to change them", async () => {
   await machine.open("/machine-builds", { readOnly: true })
 
-  assert.match(shown(), /9\/10 build của tướng này có món này/)
+  assert.match(shown(), /Bỏ qua một phần giáp của địch\. Aya gây đau chủ yếu bằng đòn thường/)
+  assert.match(shown(), /có trong 9 trên 10 build của người chơi giỏi/)
   assert.equal(document.querySelector(".dbr, .rfp-place"), null)
 })

@@ -23,7 +23,7 @@
   gap: 16px;
 }
 .wiki-machine-panel {
-  --usual-size: 44px;
+  --usual-size: 56px;
   --usual-small: 36px;
   display: grid;
   gap: 12px;
@@ -54,32 +54,6 @@
 }
 .wiki-machine-open:hover {
   text-decoration: underline;
-}
-
-/* Six places in buying order, the number under each. */
-.wiki-machine-items {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  max-width: 420px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-machine-items > li {
-  display: grid;
-  justify-items: start;
-  gap: 2px;
-}
-.wiki-machine-items > li > span:last-child {
-  width: var(--usual-size);
-  text-align: center;
-  font: 500 0.75rem/1rem var(--wiki-font-reading);
-  color: var(--aov-muted);
-}
-.wiki-machine-change {
-  margin: 0;
-  font: 400 0.875rem/1.375rem var(--wiki-font-reading);
-  color: var(--aov-text-soft);
 }
 
 .wiki-machine-why > summary {

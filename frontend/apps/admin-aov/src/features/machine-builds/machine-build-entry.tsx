@@ -1,9 +1,10 @@
 import { useMemo } from "react"
 import { BadgeCheck, ChevronDown, ChevronUp, ExternalLink } from "lucide-react"
 import { toast } from "sonner"
+import { MachineBuildOverview } from "@aov/ui/components/machine-build-overview"
 import { MachineBuildReasons } from "@aov/ui/components/machine-build-reasons"
 import { Button } from "@aov/ui/components/button"
-import { changeText, type MachineNames } from "@aov/ui/lib/machine-build"
+import type { ItemNotes, MachineNames } from "@aov/ui/lib/machine-build"
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
 import { wikiEntryPath, wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 import { useSession } from "@/app/auth/auth-gate"
@@ -13,7 +14,7 @@ import { HeroFace } from "@/components/hero-line"
 import { referenceName, useBuildReferences } from "@/features/builds/build-references"
 import { ReferenceIcon } from "@/features/builds/reference-picker"
 import type { PublicHero } from "@/lib/public-heroes"
-import { MachineBuildItems } from "./machine-build-items"
+import { MachineBuildItem } from "./machine-build-item"
 import { MachineBuildNote } from "./machine-build-note"
 import type { BuildReview, MachineRun } from "./machine-builds-api"
 import { machineItems, STATUS_LABELS, wayOf, withItem, type MachineBuildRow } from "./machine-builds-model"
@@ -31,6 +32,7 @@ export type ChangeBuild = (to: (now: BuildReview) => BuildReview, done: string, 
  */
 export function MachineBuildEntry({
   run,
+  notes,
   row: { build, name, faceUrl },
   heroes,
   around,
@@ -39,6 +41,7 @@ export function MachineBuildEntry({
   onBack,
 }: {
   run: MachineRun
+  notes: ItemNotes
   row: MachineBuildRow
   heroes: readonly PublicHero[] | undefined
   /** The builds before and after this one in the list as it is narrowed. */
@@ -87,6 +90,10 @@ export function MachineBuildEntry({
   )
   const put = (slot: number, id: string) =>
     change((now) => ({ ...now, items: withItem(now.items, slot, id) }), `Đã đổi món ô ${slot + 1} của ${name}`)
+  const told = { hero: name, items: build.items, made: build.made, notes, names }
+  const icon = (id: string, small?: boolean) => (
+    <ReferenceIcon kind="item" id={id} references={references} className={small ? "size-9" : "size-12"} />
+  )
   const changed = build.items.join() !== machineItems(build).join()
   return (
     <EntryPage
@@ -103,8 +110,18 @@ export function MachineBuildEntry({
       onBack={onBack}
     >
       <section className="mbe-build" aria-label="Sáu món">
-        <MachineBuildItems items={build.items} references={references} onPut={canReview ? put : undefined} />
-        <p className="type-body text-muted-foreground">{changeText(build.items, build.made, names)}</p>
+        <MachineBuildOverview
+          {...told}
+          piece={(_, slot) => (
+            <MachineBuildItem
+              items={build.items}
+              slot={slot}
+              references={references}
+              onPut={canReview ? put : undefined}
+            />
+          )}
+          icon={(id) => icon(id, true)}
+        />
         {changed && (
           <p className="mbe-changed type-body">
             Bạn đã đổi build của máy.
@@ -127,10 +144,8 @@ export function MachineBuildEntry({
       </section>
       <MachineBuildReasons
         heading="h2"
-        items={build.items}
-        made={build.made}
-        names={names}
-        icon={(id) => <ReferenceIcon kind="item" id={id} references={references} className="size-10" />}
+        {...told}
+        icon={icon}
         onTake={canReview ? (trial) => put(build.items.indexOf(trial.replaces), trial.itemId) : undefined}
       />
     </EntryPage>

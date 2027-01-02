@@ -1,6 +1,7 @@
 import { useEffect, useMemo, type ReactNode } from "react"
 import { useLocation, useNavigate, useSearchParams } from "react-router"
 import { EmptyState, ErrorState, LoadingState } from "@/components/query-state"
+import { notesByItem } from "@aov/ui/lib/machine-build"
 import { SplitPage, useSplit } from "@/components/split-page"
 import { useUrlSearch } from "@/features/tournaments/components/use-url-search"
 import { usePublicHeroes } from "@/lib/public-heroes"
@@ -77,7 +78,7 @@ const oneOf = <K extends string>(labels: Record<K, string>, value: string | null
   value && value in labels ? (value as K) : undefined
 
 function Run({
-  detail: { run, builds },
+  detail: { run, items, builds },
   toolsOf,
 }: {
   detail: MachineRunDetail
@@ -94,6 +95,7 @@ function Run({
   const openId = params.get("build")
 
   const all = useMemo(() => buildRows(builds, heroes), [builds, heroes])
+  const notes = useMemo(() => notesByItem(items), [items])
   const rows = useMemo(() => narrowRows(all, { query, status, change }), [all, query, status, change])
   const open = all.find(({ build }) => build.id === openId)
   const at = rows.findIndex(({ build }) => build.id === openId)
@@ -144,6 +146,7 @@ function Run({
         <MachineBuildEntry
           key={open.build.id}
           run={run}
+          notes={notes}
           row={open}
           heroes={heroes}
           around={{ before: rows[at - 1], after: at < 0 ? rows[0] : rows[at + 1] }}

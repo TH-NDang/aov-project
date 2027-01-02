@@ -1,5 +1,5 @@
 import { before, beforeEach } from "node:test"
-import type { MadeBuild, MachinePick } from "@aov/ui/lib/machine-build"
+import type { ItemNote, MadeBuild, MachinePick } from "@aov/ui/lib/machine-build"
 import type { BuildReview, MachineBuild, MachineRun } from "../../src/features/machine-builds/machine-builds-api"
 import { catalogOverview } from "./catalog-overview"
 import { answerMediaQueries, flush, QuietResizeObserver, render, waitFor, withDom } from "./dom"
@@ -36,6 +36,7 @@ export const pick = (itemId: string, extra: Partial<MachinePick> = {}): MachineP
 })
 
 export const made = (extra: Partial<MadeBuild> = {}): MadeBuild => ({
+  kit: { basicShare: 70, ranged: true, healthScales: false },
   ownBuilds: 10,
   like: [],
   previous: SIX,
@@ -62,6 +63,7 @@ export const machineBuild = (id: string, heroId: string, extra: Partial<MachineB
 
 interface StoredRun {
   run: Omit<MachineRun, "waiting" | "approved" | "rejected">
+  items: ItemNote[]
   builds: MachineBuild[]
 }
 
@@ -76,6 +78,16 @@ export const storedRun = (id: string, builds: MachineBuild[], patchCode = "2027-
     note: null,
     version: 4,
   },
+  items: [
+    {
+      itemId: "bow",
+      fresh: false,
+      part: null,
+      suits: "BASIC_ATTACKS",
+      guards: null,
+      use: { "vi-VN": "Bỏ qua một phần giáp của địch." },
+    },
+  ],
   builds,
 })
 
@@ -116,14 +128,14 @@ export function machineBuildsPageTests() {
       const { code } = body as { code: string }
       const added = storedRun(code, [machineBuild("new", "aya")])
       state.runs.unshift(added)
-      return json({ run: runOf(added), builds: added.builds }, 201)
+      return json({ run: runOf(added), items: added.items, builds: added.builds }, 201)
     }
     const found = state.runs.find((entry) => entry.run.id === runId)!
     if (method === "DELETE") {
       state.runs = state.runs.filter((entry) => entry !== found)
       return noContent()
     }
-    if (!part) return json({ run: runOf(found), builds: found.builds })
+    if (!part) return json({ run: runOf(found), items: found.items, builds: found.builds })
 
     const asked =
       part === "approvals"
