@@ -44,30 +44,6 @@
   text-decoration: underline;
 }
 
-/* A piece and its socket; the size comes from where it stands. */
-.wiki-usual-piece {
-  display: inline-flex;
-  padding: 0;
-  border: 0;
-  border-radius: var(--aov-radius-control);
-  background: none;
-  cursor: pointer;
-}
-.wiki-usual-piece[data-round] {
-  border-radius: 50%;
-}
-.wiki-usual-piece:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: 2px;
-}
-.wiki-usual-icon {
-  width: var(--usual-size, 38px);
-  height: var(--usual-size, 38px);
-}
-[data-small] > .wiki-usual-icon {
-  width: var(--usual-small, 34px);
-  height: var(--usual-small, 34px);
-}
 .wiki-usual-share {
   font: 500 0.75rem/1rem var(--wiki-font-reading);
   font-variant-numeric: tabular-nums;

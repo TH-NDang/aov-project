@@ -1,3 +1,4 @@
+import type { MachineDamage, MachinePlace, MadeBuild } from "@aov/ui/lib/machine-build"
 import { queryOptions } from "@tanstack/react-query"
 import type { MediaCredit } from "@aov/ui/lib/media-credit"
 import type { SkillVariantKind } from "@aov/ui/lib/skill-kit"
@@ -25,6 +26,8 @@ export const heroKeys = {
   stats: (region: string) => ["wiki", "hero-stats", region] as const,
   kits: (region: string) => ["wiki", "hero-kits", region] as const,
   builds: (heroCode: string, region: string) => ["wiki", "hero-builds", heroCode, region] as const,
+  machineBuilds: (heroCode: string, scope: WikiCatalogScope) =>
+    ["wiki", "hero-machine-builds", heroCode, ...wikiScopeKey(scope)] as const,
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
   prices: (region: string) => ["wiki", "hero-prices", region] as const,
   names: (region: string) => ["wiki", "hero-names", region] as const,
@@ -439,6 +442,35 @@ export function heroBuildsQuery(heroCode: string, region: string) {
     queryKey: heroKeys.builds(heroCode, region),
     queryFn: ({ signal }) =>
       wikiGet<HeroBuildReading>(`/builds?${new URLSearchParams({ hero: heroCode, region })}`, signal),
+    staleTime: 300000,
+    retry: false,
+  })
+}
+
+/** A build the machine made and an editor let through (ADR-103), its items in buying order. */
+export interface PublicMachineBuild {
+  damageKind: MachineDamage
+  place: MachinePlace
+  items: string[]
+  made: MadeBuild
+}
+
+export interface HeroMachineBuilds {
+  heroId: string
+  heroCode: string
+  /** None while the version being read has real builds of the hero, or no approved one of the machine. */
+  run: { patchVariantId: string; patchCode: string; madeAt: string } | null
+  builds: PublicMachineBuild[]
+}
+
+export function machineBuildsQuery(heroCode: string, scope: WikiCatalogScope) {
+  const query = wikiCatalogParameters(scope)
+  query.delete("locale")
+  query.delete("includeUnscoped")
+  query.set("hero", heroCode)
+  return queryOptions({
+    queryKey: heroKeys.machineBuilds(heroCode, scope),
+    queryFn: ({ signal }) => wikiGet<HeroMachineBuilds>(`/machine-builds?${query}`, signal),
     staleTime: 300000,
     retry: false,
   })

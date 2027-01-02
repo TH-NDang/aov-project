@@ -21,6 +21,7 @@ import "./hero-handbook.css"
 import { HeroSkins } from "./hero-skins"
 import { HeroHistory } from "./hero-history"
 import { HeroBuilds } from "./hero-builds"
+import { HeroMachineBuilds } from "./hero-machine-builds"
 import { HeroEvaluation } from "./hero-evaluation"
 import { HeroTraitBoard } from "./hero-trait-board"
 import { HeroSectionNav } from "./hero-section-nav"
@@ -305,6 +306,7 @@ function HandbookParts({
       <HeroTraitBoard hero={hero} onOpenSkill={onOpenSkill} />
       <OverviewSection hero={hero} handbook={handbook} />
       <HeroEvaluation hero={hero} />
+      <HeroMachineBuilds heroCode={hero.code} />
       <HeroBuilds heroCode={hero.code} />
       <HeroSkins key={hero.id} hero={hero} owner={skinOwner} />
       <HeroHistory hero={hero} version={handbook.version} />

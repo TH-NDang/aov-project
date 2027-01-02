@@ -1,0 +1,114 @@
+/* Builds the machine made for a version without real ones (ADR-103): a card for each way, its reasons folded. */
+.wiki-machine {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  scroll-margin-top: calc(var(--wiki-header-height) + 12px);
+  container: machine-build / inline-size;
+}
+#wiki-hero-machine-builds {
+  scroll-margin-top: calc(var(--wiki-header-height) + 12px);
+}
+#wiki-hero-machine-builds:focus {
+  outline: none;
+}
+.wiki-machine-origin {
+  margin: 0;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-machine-ways {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+}
+.wiki-machine-panel {
+  --usual-size: 44px;
+  --usual-small: 36px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  border-radius: 14px;
+  padding: 8px 14px 14px;
+  background: var(--aov-surface);
+}
+.wiki-machine-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wiki-machine-panel > header > h3 {
+  margin: 0;
+  font: 600 1rem/1.5rem var(--wiki-font-reading);
+  color: var(--aov-text);
+}
+.wiki-machine-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-text);
+  text-decoration: none;
+}
+.wiki-machine-open:hover {
+  text-decoration: underline;
+}
+
+/* Six places in buying order, the number under each. */
+.wiki-machine-items {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  max-width: 420px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-machine-items > li {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+.wiki-machine-items > li > span:last-child {
+  width: var(--usual-size);
+  text-align: center;
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  color: var(--aov-muted);
+}
+.wiki-machine-change {
+  margin: 0;
+  font: 400 0.875rem/1.375rem var(--wiki-font-reading);
+  color: var(--aov-text-soft);
+}
+
+.wiki-machine-why > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font: 600 0.875rem/1.25rem var(--wiki-font-reading);
+  color: var(--aov-text);
+  list-style: none;
+  cursor: pointer;
+}
+.wiki-machine-why > summary::-webkit-details-marker {
+  display: none;
+}
+.wiki-machine-why[open] > summary {
+  margin-bottom: 8px;
+}
+.wiki-machine-why[open] > summary > svg {
+  rotate: 180deg;
+}
+.wiki-machine-why > summary:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@container machine-build (min-width: 720px) {
+  .wiki-machine-ways[data-split] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
