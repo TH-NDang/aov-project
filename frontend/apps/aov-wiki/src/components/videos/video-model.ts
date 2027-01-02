@@ -143,16 +143,41 @@ export function kindGroups<T>(playlist: readonly T[], kind: (video: T) => string
   return [...groups].map(([name, videos]) => ({ kind: name, videos }))
 }
 
-/** Reads the status messages the YouTube player posts to the page; state 0 means the video has finished. */
-export function isVideoEndedMessage(data: unknown) {
-  if (typeof data !== "string") return false
+/** A part of a video the theater offers to jump to, such as one game of a match. */
+export interface VideoPart {
+  seconds: number
+  name: string
+  /** A small round picture of what the part is about. */
+  face: string | null
+}
+
+/** Which of a video's parts, in order, plays at a moment: the last one begun, or -1 before the first. */
+export const partAt = (parts: readonly VideoPart[], seconds: number) =>
+  parts.filter((part) => part.seconds <= seconds).length - 1
+
+/** A message the YouTube player posts to the page, or null for anything else. */
+function playerMessage(data: unknown) {
+  if (typeof data !== "string") return null
   try {
-    const message = JSON.parse(data) as { event?: unknown; info?: unknown }
-    if (message.event === "onStateChange") return message.info === 0
-    return message.event === "infoDelivery" && (message.info as { playerState?: unknown } | null)?.playerState === 0
+    return JSON.parse(data) as { event?: unknown; info?: unknown } | null
   } catch {
-    return false
+    return null
   }
+}
+
+/** Whether a message of the YouTube player says the video has finished, which is its state 0. */
+export function isVideoEndedMessage(data: unknown) {
+  const message = playerMessage(data)
+  if (message?.event === "onStateChange") return message.info === 0
+  return message?.event === "infoDelivery" && (message.info as { playerState?: unknown } | null)?.playerState === 0
+}
+
+/** The moment of the video a message of the YouTube player reports, or null when it reports none. */
+export function videoTimeMessage(data: unknown) {
+  const message = playerMessage(data)
+  if (message?.event !== "infoDelivery") return null
+  const time = (message.info as { currentTime?: unknown } | null)?.currentTime
+  return typeof time === "number" ? time : null
 }
 
 /** Purposes present, so filters only offer what would show something. */
