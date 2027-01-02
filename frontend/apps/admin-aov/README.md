@@ -8,7 +8,7 @@ Menu có mười hai trang (`src/app/nav.ts`). Việc cùng loại nằm chung m
 | ---------------- | ------------------------------------------------------------------------------------- |
 | Hôm nay          | Việc đang chờ của mọi trang, làm tại chỗ                                              |
 | Patch            | Không có; bài cập nhật và nguồn theo dõi (`/patch-watch`) mở từ menu ba chấm          |
-| Tướng            | Danh sách, Trang phục, Build đề cử, Meta tướng                                        |
+| Tướng            | Danh sách, Trang phục, Build đề cử, Build máy tạo, Meta tướng                         |
 | Kho trang bị     | Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ                                                |
 | Chế độ chơi      | Không có                                                                              |
 | Video            | Chờ duyệt, Đang hiện                                                                  |
@@ -64,6 +64,15 @@ Fixture kiểm tra trực quan: `/tests/fixtures/hero-workspace.html` khi Vite d
 - **Đưa lên Wiki** hiện khi mọi bộ đã duyệt. Lần chụp đang trên Wiki mà có bộ phải duyệt lại thì cả lần chụp rời Wiki, nên trang hỏi trước.
 - **Các bộ đứng cạnh nhau** khi khung đủ chỗ cho hai, để so bộ này với bộ kia mà không phải cuộn; khung hẹp thì xếp dọc.
 - Trang không còn hiện ảnh chụp màn Chuẩn bị (từ 25/12/2026); bộ nào còn ngờ thì mở game xem lại.
+
+## Trang Build máy tạo
+
+`/machine-builds` (`src/features/machine-builds`, ADR-103) là build máy tính cho một phiên bản chưa có build thật: danh sách bên trái, build đang mở bên phải cùng lý do của từng món. Nhập tệp của một lần tạo, xem về lần tạo và xóa nằm trong menu ⋯; có nhiều lần tạo thì chọn ở đầu trang.
+
+- **Bấm món nào đổi món đó**, lưu ngay, có Hoàn tác, dùng chung danh sách chọn với Build đề cử nhưng đọc trang bị của phiên bản mới nhất, kể cả bản ở máy chủ thử nghiệm. Món do người duyệt đổi không mượn lý do của máy. "Đổi vào build" đặt ngay món đáng thử vào ô mà máy gợi ý.
+- **Duyệt** thì build lên Wiki ngay và trang mở build chờ duyệt kế tiếp; **Duyệt N build** ở đầu trang duyệt mọi build chờ trong danh sách đang lọc, có hỏi lại. Bỏ một build đang trên Wiki thì build rời Wiki.
+- Lọc theo việc duyệt và theo build so với bản trước (có món mới, khác, giống). Địa chỉ giữ `run`, `build`, `show`, `change`, `q`. Hôm nay dẫn tới các build còn chờ.
+- Câu chữ của lý do nằm ở `@aov/ui/lib/machine-build`, phần hiển thị ở `@aov/ui/components/machine-build-reasons`, dùng chung với trang tướng của Wiki.
 
 ## Trang Meta tướng
 

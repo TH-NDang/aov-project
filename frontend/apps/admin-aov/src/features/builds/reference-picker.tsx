@@ -58,6 +58,7 @@ export function ReferencePicker({
   noteOf,
   trigger,
   order,
+  required = false,
 }: {
   kind: BuildKind
   value: string | null
@@ -71,6 +72,8 @@ export function ReferencePicker({
   trigger?: ReactNode
   /** The order of the list, where it is not by name, such as arcana that look alike side by side. */
   order?: (a: EntityReference, b: EntityReference) => number
+  /** The place always holds something, so there is no way to empty it. */
+  required?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const selected = references.lookup(kind, value)
@@ -102,7 +105,7 @@ export function ReferencePicker({
         <Choices
           {...{ kind, value, references, label, filter, noteOf, order }}
           onTake={take}
-          clearable={!!value && !trigger}
+          clearable={!!value && !trigger && !required}
         />
       </PopoverContent>
     </Popover>

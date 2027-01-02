@@ -1,0 +1,20 @@
+/* One build of the machine: its items over what changed and what was noted, then the reasons. */
+.mbe-build {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.mbe-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0.375rem 0 0 0.375rem;
+  list-style: none;
+}
+
+.mbe-changed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}

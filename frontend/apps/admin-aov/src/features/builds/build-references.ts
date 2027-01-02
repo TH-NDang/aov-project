@@ -12,7 +12,7 @@ import { useContentLocale } from "@/features/publishing/api/publication-overview
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { useReferenceCatalog } from "@/features/terminology/catalog"
 import { useLiveCatalog } from "@/features/warehouse/api/use-catalog-versions"
-import { useWarehouseMetadata } from "@/features/warehouse/api/warehouse-api"
+import { useWarehouseCatalog, useWarehouseMetadata } from "@/features/warehouse/api/warehouse-api"
 
 export type BuildKind = "item" | "enchantment" | "arcana" | "spell"
 
@@ -46,14 +46,16 @@ const publishing = createPublishingApi(backendRequest)
 /**
  * What the build rules and icons read of the warehouse, by identifier, as players have it now: each arcana's tier, color
  * and stat keys, each item's shop group, the shop itself and each enchantment's branch colour. Each map is undefined
- * until its warehouse has loaded.
+ * until its warehouse has loaded. With `ahead`, items are read as the newest version holds them.
  */
-function useBuildFacts() {
+function useBuildFacts(ahead: boolean) {
   const locale = useContentLocale()
   const rulesets = useQuery({ queryKey: publishingKeys.rulesets, queryFn: publishing.rulesets, staleTime: 60000 })
   const ruleset = defaultRulesetId(rulesets.data)
   const arcana = useLiveCatalog("arcana", ruleset, locale)
-  const items = useLiveCatalog("items", ruleset, locale)
+  const live = useLiveCatalog("items", ruleset, locale)
+  const newest = useWarehouseCatalog("items", ruleset, locale)
+  const items = ahead ? newest : live
   const enchantments = useLiveCatalog("enchantments", ruleset, locale)
   const branches = useWarehouseMetadata("enchantments")
   const groups = useWarehouseMetadata("items")
@@ -100,10 +102,13 @@ function useBuildFacts() {
   )
 }
 
-/** Items, enchantments, arcana and spells of the Wiki, from the shared reference catalog, by kind and identifier. */
-export function useBuildReferences(): BuildReferences {
+/**
+ * Items, enchantments, arcana and spells of the Wiki, from the shared reference catalog, by kind and identifier. Builds
+ * for a version players do not have yet are read `ahead`, so that the items it brings stand in their shop groups.
+ */
+export function useBuildReferences({ ahead = false } = {}): BuildReferences {
   const { entities, resolveIcon } = useReferenceCatalog()
-  const facts = useBuildFacts()
+  const facts = useBuildFacts(ahead)
   return useMemo(() => {
     const byKey = new Map<string, EntityReference>()
     const options = Object.fromEntries(KINDS.map((kind) => [kind, [] as EntityReference[]])) as Record<

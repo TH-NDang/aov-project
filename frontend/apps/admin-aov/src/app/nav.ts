@@ -90,6 +90,13 @@ export const NAV_GROUPS: NavGroup[] = [
             capability: catalog,
           },
           {
+            title: "Build máy tạo",
+            icon: "machineBuilds",
+            to: "/machine-builds",
+            description: "Build máy tạo cho bản game mới, kèm lý do từng món, duyệt xong mới lên Wiki",
+            capability: catalog,
+          },
+          {
             title: "Meta tướng",
             icon: "ranking",
             to: "/ranking",

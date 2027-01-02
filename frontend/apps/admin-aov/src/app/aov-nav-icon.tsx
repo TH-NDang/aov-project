@@ -14,6 +14,7 @@ export const NAV_ICONS = {
   heroes: gameIcon("samurai-helmet"),
   skins: gameIcon("robe"),
   builds: gameIcon("anvil-impact"),
+  machineBuilds: gameIcon("cog"),
   ranking: gameIcon("podium-winner"),
   items: gameIcon("battle-gear"),
   enchantments: gameIcon("winged-emblem"),

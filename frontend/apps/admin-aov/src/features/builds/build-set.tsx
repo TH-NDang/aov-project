@@ -8,10 +8,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@aov/ui/components/dropdown-menu"
-import { Textarea } from "@aov/ui/components/textarea"
 import { useKeptFits } from "@aov/ui/hooks/use-kept-fits"
 import { buildFitWarnings } from "@aov/ui/lib/build-fit"
-import { EditOnClick } from "@/components/edit-on-click"
+import { BuildNote } from "./build-note"
 import { BuildPieces } from "./build-pieces"
 import type { BuildReferences } from "./build-references"
 import type { BuildHero } from "./builds-api"
@@ -121,7 +120,7 @@ export function BuildSetView({
         onChange={onChange && ((to, part) => onChange(set, to, `Đã đổi ${part} của ${name}`))}
       />
       <FitNotes draft={draft} hero={hero} fit={fit} scope={`build:${first!.id}`} />
-      <Note
+      <BuildNote
         note={draft.note}
         editing={noting}
         onEdit={onChange && (() => setNoting(true))}
@@ -164,41 +163,6 @@ function FitNotes({
       kept={kept}
       onKeep={keep}
       onShowKept={showKept}
-    />
-  )
-}
-
-function Note({
-  note,
-  editing,
-  onEdit,
-  onDone,
-}: {
-  note: string
-  editing: boolean
-  onEdit?: () => void
-  onDone: (note: string) => void
-}) {
-  if (!editing)
-    return note ? (
-      <EditOnClick onEdit={onEdit} className="type-body text-muted-foreground">
-        {note}
-      </EditOnClick>
-    ) : null
-  return (
-    <Textarea
-      autoFocus
-      rows={2}
-      aria-label="Ghi chú"
-      defaultValue={note}
-      onFocus={(event) => event.target.setSelectionRange(note.length, note.length)}
-      onBlur={(event) => onDone(event.target.value.trim())}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") event.currentTarget.value = note
-        if (event.key !== "Escape" && !(event.key === "Enter" && (event.ctrlKey || event.metaKey))) return
-        event.stopPropagation()
-        event.currentTarget.blur()
-      }}
     />
   )
 }
