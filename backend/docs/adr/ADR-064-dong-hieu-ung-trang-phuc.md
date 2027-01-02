@@ -70,6 +70,12 @@ trang phục tự dịch đã có biểu tượng và lời nhắc có thể sai
   Một biểu tượng cho cả danh sách là đủ, vì trong thực tế một trang phục hoặc dịch hết hoặc không dịch dòng nào.
 - Admin ghi "Tự dịch, có thể sai" cạnh tiêu đề và có ô chữ gốc cho từng dòng trong biểu mẫu sửa.
 
+### Bổ sung 02/01/2027: icon ACE
+
+Trang phục Cloud Paradise của Violet có một dòng mang icon chưa gặp ở 327 trang phục đầu: chữ ACE vàng trong vòng quỹ
+đạo. Thêm loại `ACE` (nhóm đặc biệt, màu vàng) vào enum, ràng buộc của cột `kind` (`V139`), `SkinFeatureIcon` và danh
+sách chọn ở Admin. Migration không sửa dòng nào; dòng của Violet được chọn lại icon ở Admin.
+
 ## Hệ quả
 
 - Có thể so trang phục có hiệu ứng với trang phục có video ngay trong dữ liệu.

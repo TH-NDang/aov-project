@@ -34,6 +34,8 @@ public enum SkinFeatureKind {
     BURST,
     /** A special pose. */
     POSE,
+    /** A special line, marked with the word ACE. */
+    ACE,
     /** An exclusive line: the skin changes the dragon. */
     WINGS,
     /** An exclusive line: the skin changes the jungle monsters. */

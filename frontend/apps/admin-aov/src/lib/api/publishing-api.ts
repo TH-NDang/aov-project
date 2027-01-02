@@ -248,6 +248,7 @@ export type SkinFeatureKindCode =
   | "SHADES"
   | "BURST"
   | "POSE"
+  | "ACE"
   | "WINGS"
   | "MONSTER"
 /** One line of a skin's panel; a line without a kind is a heading the game writes without a glyph. */

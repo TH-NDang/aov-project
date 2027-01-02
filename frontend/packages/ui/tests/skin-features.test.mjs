@@ -27,7 +27,7 @@ test("every glyph is plain path data inside the shared box", () => {
 
 test("the game's gold and blue-to-pink glyphs are the special and exclusive ones", () => {
   const byTier = (tier) => SKIN_FEATURE_KINDS.filter((kind) => skinFeatureTier(kind) === tier).sort()
-  assert.deepEqual(byTier("special"), ["burst", "look", "pose", "shades", "star"])
+  assert.deepEqual(byTier("special"), ["ace", "burst", "look", "pose", "shades", "star"])
   assert.deepEqual(byTier("exclusive"), ["monster", "wings"])
   assert.equal(skinFeatureTier("skill"), "plain")
 })

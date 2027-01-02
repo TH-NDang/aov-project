@@ -41,6 +41,7 @@ const kindLabels: Record<SkinFeatureKindCode, string> = {
   SHADES: "Đặc biệt: kính",
   BURST: "Đặc biệt: bùng nổ",
   POSE: "Đặc biệt: tư thế",
+  ACE: "Đặc biệt: ACE",
   WINGS: "Độc tôn: rồng",
   MONSTER: "Độc tôn: quái rừng",
 }
