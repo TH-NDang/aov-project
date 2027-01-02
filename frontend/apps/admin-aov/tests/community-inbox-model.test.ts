@@ -94,6 +94,7 @@ test("a report is named after what it is about", () => {
 test("reports on one collection are one entry, which opens on Stream", () => {
   const entries = inboxEntries(
     [],
+    [],
     [
       report("a", "2026-12-01T00:00:00Z", { collectionId: "k" }),
       report("b", "2026-12-02T00:00:00Z", { collectionId: "k" }),
