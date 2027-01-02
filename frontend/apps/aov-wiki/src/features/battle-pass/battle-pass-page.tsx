@@ -147,7 +147,7 @@ export function BattlePassPage() {
               </h2>
               <SlideRow as="ul" row={{ className: "wiki-pass-about-row" }}>
                 {book.about.map((video) => (
-                  <li key={video.id}>
+                  <li key={video.id} className="wiki-ov-cell">
                     <OfficialVideoCard
                       video={video}
                       faces={facesOf(faces, video.heroIds)}

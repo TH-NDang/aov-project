@@ -56,7 +56,7 @@ function Rail({
   return (
     <SlideRow as="ul" row={{ className: "wiki-hero-vh-rail", "data-shape": shape, "aria-label": label }}>
       {videos.map((video) => (
-        <li key={video.id}>
+        <li key={video.id} className={shape === "wide" ? "wiki-ov-cell" : undefined}>
           {shape === "tall" ? (
             <OfficialShortCard video={video} faces={facesOf(faces, video.heroIds)} onOpen={onOpen} />
           ) : (
