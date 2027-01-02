@@ -113,6 +113,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [102](adr/ADR-102-tu-nhan-ra-giao-tranh.md) | Tự nhận ra giao tranh từ video: đọc tỉ số mạng và đồng hồ ở đỉnh hình trên khung mỗi 15 giây, chỗ đánh từ bản đồ nhỏ; phần hình cần đọc được giữ lại khi đọc trang bị; ghi nháp vào ván chưa có pha nào, mã `auto-…` |
 | [105](adr/ADR-105-tuong-trong-video-goc-nhin.md) | Tướng của từng ván trong video góc nhìn tuyển thủ: đọc danh sách ván kèm mốc giờ, hoặc các câu kể tướng, từ mô tả video; gắn đủ tướng, trang tướng mở video đúng ván của tướng, trình phát có nút nhảy tới từng ván |
 | [108](adr/ADR-108-kenh-con-dang-hay-da-nghi.md) | Kênh còn đăng hay đã nghỉ: mốc 6 tháng và 1 năm tính từ video gần nhất, video về trò chơi khác nhận ra từ tiêu đề, kênh tuyển thủ vào bảng tin, gợi ý kênh cùng khu vực thay cho kênh đã nghỉ |
+| [109](adr/ADR-109-gop-y-kenh-va-de-cu-nguoi-lam-noi-dung.md) | Người xem góp ý kênh YouTube cho một trang và đề cử người web chưa có: một bảng, chỉ nhận link kênh, duyệt là gắn kênh hoặc tạo trang ngay, người gửi được trả lời |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.

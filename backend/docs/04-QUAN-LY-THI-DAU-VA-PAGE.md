@@ -466,6 +466,7 @@ quyết định hiển thị.
 | POST_COMMENTED                           | Người khác bình luận bài của mình                             | —                   |
 | REPORT_RESOLVED                          | Báo cáo của mình đã được xử lý                                | —                   |
 | PAGE_CLAIM_APPROVED, PAGE_CLAIM_REJECTED | Yêu cầu quản lý trang được chấp thuận / không được chấp thuận | —                   |
+| CHANNEL_SUGGESTION_APPROVED, CHANNEL_SUGGESTION_REJECTED | Kênh YouTube đã góp ý hoặc đề cử được nhận / không được nhận (ADR-109); đề cử bị từ chối không có page | pageName |
 | PAGE_OWNERSHIP_RECEIVED                  | Nhận quyền OWNER bằng mã bàn giao hoặc được chuyển owner      | —                   |
 | PAGE_MEMBERSHIP_REVOKED                  | Bị thu hồi quyền quản lý trang                                | —                   |
 
@@ -1910,6 +1911,25 @@ và 1 năm, và gợi ý nội dung cho hợp hơn (ADR-108). Áp dụng cho m�
 - Video về trò chơi khác nhận ra từ tiêu đề và không lên trang, bảng tin, hàng trực tiếp hay gợi ý; khung kênh vẫn có đủ.
 - Kênh đăng lại thì các dấu hiệu tự mất và video mới vào Khám phá, chậm nhất khoảng một giờ sau.
 
+### Góp ý kênh và đề cử người làm nội dung (02/01/2027)
+
+Chủ sở hữu yêu cầu 02/01/2027: người xem biết kênh khác của một tuyển thủ thì góp ý được, và đề cử được người làm nội dung mà web
+chưa có (ADR-109). Cả hai cần đăng nhập và chỉ nhận link kênh YouTube.
+
+| Ở đâu                                     | Có gì                                                                                          |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Ghi chú của kênh đã nghỉ trên trang       | "Họ có kênh khác?"                                                                             |
+| Trang tuyển thủ, nhà sáng tạo chưa có kênh | "Chưa có kênh YouTube" với nút góp ý                                                          |
+| Menu ⋯ của tuyển thủ, đội, nhân sự        | "Góp ý kênh YouTube"                                                                           |
+| `/channels`                               | "Đề cử kênh" ở đầu trang và cuối danh sách; khi tìm không thấy thì đề cử luôn tên vừa tìm      |
+| Tài khoản                                 | Các kênh đã góp ý, trạng thái và câu trả lời                                                   |
+| Admin → Cộng đồng → Chờ trả lời           | Kênh, video mới nhất, kênh trang đang có; "Gắn kênh", "Tạo trang" hoặc "Từ chối" kèm lý do     |
+
+- Đề cử hỏi tên, là nhà sáng tạo hay tuyển thủ, khu vực và kênh. Gõ tên đã có trang thì hiện trang đó để góp ý vào đúng chỗ.
+- Kênh đã có trên web thì biểu mẫu nói ngay ở trang nào.
+- Duyệt góp ý: kênh mới đứng đầu, trang dùng nó cho khung kênh và phần video. Kênh cũ được giữ trừ khi người duyệt bỏ.
+- Duyệt đề cử: người duyệt xem lại tên, đường dẫn, khu vực rồi trang được công bố ngay.
+
 ## Theo dõi giải đấu, đội, tuyển thủ, nhân sự, tướng (29/11/2026)
 
 Page cộng đồng (tổ chức, hệ thống giải, page đã đăng của đội, tuyển thủ, nhân sự) và thành viên được theo dõi như trước.
@@ -2661,6 +2681,12 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | PUT /me/pages/{id}/presentation                                                                                      | {version,content:{biography,avatarUrl,coverUrl,links}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | POST /me/pages/{id}/claims; GET /me/claims                                                                           | {evidence}; yêu cầu của chính mình                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | GET /admin/page-claims; POST /admin/page-claims/{id}/decision                                                        | Hàng chờ; {version,approve,resolution}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| POST /me/pages/{id}/channel-suggestions | {url,note}: góp ý kênh YouTube cho một page đã công bố (ADR-109). 422 `CHANNEL_SUGGESTION_NO_CHANNEL` khi link không phải kênh, 409 `CHANNEL_SUGGESTION_LISTED` (kèm pageCode, pageKind, pageName) khi page đã có kênh ấy, 409 `CHANNEL_SUGGESTION_WAITING` khi đã gửi và đang chờ, 429 `CHANNEL_SUGGESTION_TOO_MANY` khi có 10 góp ý đang chờ |
+| POST /me/channel-nominations | {name,person CREATOR\|PLAYER,country,url,note}: đề cử người web chưa có; lỗi như trên, `CHANNEL_SUGGESTION_LISTED` khi bất kỳ page đã công bố nào có kênh ấy |
+| GET /me/channel-suggestions | Góp ý và đề cử của chính mình, mới trước, có trạng thái và câu trả lời |
+| GET /admin/channel-suggestions?page=&size= | Hàng chờ, cũ trước |
+| GET /admin/channel-suggestions/{id}/channel | {channel,listedOn}: kênh đọc từ YouTube (null khi chưa đọc được) và các page đang ghi kênh ấy |
+| POST /admin/channel-suggestions/{id}/decision | {approve,resolution,replace,page{name,code,country}}. Duyệt góp ý thì kênh đứng đầu link YouTube của page, `replace=true` bỏ các kênh cũ; duyệt đề cử thì tạo và công bố page theo `page`. Trả lời luôn mọi người đang chờ cùng kênh và cùng page. 409 `CHANNEL_SUGGESTION_ANSWERED` khi đã trả lời |
 | GET /me/pages/{id}/members                                                                                           | Người quản lý page                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | POST /me/pages/{id}/invitations; /me/invitations/accept                                                              | {role} trả token; {token} nhận lời mời hoặc mã bàn giao                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | POST /me/pages/{id}/members/{memberId}/revoke hoặc /transfer                                                         | Thu hồi / chuyển owner                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
