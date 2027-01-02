@@ -40,6 +40,10 @@
   border-color: transparent;
 }
 @media (min-width: 900px) {
+  /* As in a sheet of the phone: what takes the focus is scrolled clear of the foot. */
+  .cl-sheet:has([data-sheet-foot]) {
+    scroll-padding-bottom: 120px;
+  }
   .cl-sheet[data-wide] {
     max-width: 840px;
   }
@@ -51,6 +55,12 @@
     border-radius: 0;
   }
   .cl-sheet-head {
-    padding-top: 4px;
+    min-height: 48px;
+    padding-top: 2px;
+    padding-bottom: 8px;
+  }
+  /* The sheet has its handle, and a way out of its own for screen readers. */
+  .cl-sheet-head > .cl-sheet-close {
+    display: none;
   }
 }

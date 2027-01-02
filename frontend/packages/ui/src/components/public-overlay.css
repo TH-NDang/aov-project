@@ -112,6 +112,10 @@
   box-shadow: 0 0 0 16px var(--drawer-surface);
   clip-path: inset(0 -16px);
 }
+/* A field that takes the focus is scrolled clear of the foot, which would lie over it. */
+.public-bottom-body:has([data-sheet-foot]) {
+  scroll-padding-bottom: 120px;
+}
 .public-bottom-menu {
   display: grid;
   gap: 4px;

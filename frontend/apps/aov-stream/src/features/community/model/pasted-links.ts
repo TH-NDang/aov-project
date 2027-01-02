@@ -4,7 +4,7 @@ import { videoEmbed } from "../../../lib/post-media-model.ts"
  * A link somebody pasted, and what it most likely is. `sure` is false for an address that says neither. `key` is the same
  * for two addresses of one video, such as `youtu.be/…` and `youtube.com/watch?v=…`.
  */
-export type PastedLink = { url: string; key: string; kind: "VIDEO" | "IMAGE"; sure: boolean }
+export type PastedLink = { url: string; key: string; kind: "VIDEO" | "IMAGE"; sure: boolean; caption?: string }
 
 const PLATFORMS = new Set(["YouTube", "Facebook", "TikTok", "Twitch"])
 /** Sites that hold nothing but videos, beside the platforms the site knows by name. */
@@ -18,6 +18,8 @@ const BARE = new RegExp(
   String.raw`^(?:\/\/|${PLATFORM}|www\.[\w-]+\.|(?:[\w-]+\.)+[a-z]{2,}\/\S*\.(?:jpe?g|png|gif|webp|avif|mp4|webm)(?:[?#]|$))`,
   "i",
 )
+/** As long as a note may be. */
+export const NOTE_LENGTH = 200
 /** Any address a field may hold alone, where nothing but a link is asked for. */
 const ADDRESS = /^(?:[\w-]+\.)+[a-z]{2,}\/\S+$/i
 
@@ -43,6 +45,28 @@ export function pastedLinks(text: string): PastedLink[] {
       seen.add(link.key)
       return [link]
     })
+}
+
+/** The links in a text with what is said of them: the words on the line of a link that stands there alone are its note. */
+export function notedLinks(text: string): PastedLink[] {
+  const seen = new Set<string>()
+  return text
+    .split(/\r?\n/)
+    .flatMap(linksOfLine)
+    .filter(({ key }) => !seen.has(key) && seen.add(key))
+}
+
+function linksOfLine(line: string): PastedLink[] {
+  const links = pastedLinks(line)
+  const [link] = links
+  // Markdown and HTML say their words in marks of their own, which would end up in the note.
+  if (!link || links.length > 1 || /<[^>]+>|\]\(/.test(line)) return links
+  const words = line.split(/\s+/).filter((word) => !pastedLinks(word).length)
+  const caption = words
+    .join(" ")
+    .replace(/^(?:\d+[.)](?=\s|$)|[\s\-–—:|,;.•*])+|[\s\-–—:|,;([]+$/g, "")
+    .slice(0, NOTE_LENGTH)
+  return [caption ? { ...link, caption } : link]
 }
 
 /** The one link a field holds, where an address without `https://` is taken at its word. */
@@ -87,12 +111,17 @@ export type LinkBox = {
   value: string
   kind?: PastedLink["kind"]
   caption?: string
-  /** The address that did not open as a picture. */
-  broken?: string
 }
 
 let boxes = 0
-export const linkBox = (value = ""): LinkBox => ({ id: ++boxes, value })
+export const linkBox = (value = "", caption?: string): LinkBox => ({ id: ++boxes, value, caption })
+const filled = ({ value }: LinkBox) => !!value.trim()
+
+/** The links that stand in none of the fields yet. */
+export function missing(links: readonly PastedLink[], rows: readonly LinkBox[]) {
+  const held = new Set(rows.map(({ value }) => linkOf(value)?.key))
+  return links.filter(({ key }) => !held.has(key))
+}
 
 /**
  * The fields once `links` were pasted into the one of `at`: an empty field takes the first, a filled one keeps its own and
@@ -100,18 +129,54 @@ export const linkBox = (value = ""): LinkBox => ({ id: ++boxes, value })
  */
 export function spread(rows: readonly LinkBox[], at: number, links: readonly PastedLink[]) {
   const index = rows.findIndex(({ id }) => id === at)
-  const held = new Set(rows.map(({ value }) => linkOf(value)?.key))
-  const fresh = links.filter(({ key }) => !held.has(key))
+  const fresh = missing(links, rows)
   if (!fresh.length) return { rows: [...rows], put: 0, twice: links.length }
-  const filled = ({ value }: LinkBox) => !!value.trim()
-  const next = fresh.map(({ url }) => linkBox(url))
+  const next = fresh.map(({ url, caption }) => linkBox(url, caption))
   const here = rows[index]
   // The field pasted into stays the same one, so that the reader's place is not lost.
-  if (here && !filled(here) && next[0]) next[0] = { ...here, value: next[0].value }
+  if (here && !filled(here) && next[0]) next[0] = { ...next[0], id: here.id }
   const before = rows.slice(0, index + 1).filter(filled)
   return {
     rows: [...before, ...next, ...rows.slice(index + 1).filter(filled)],
     put: fresh.length,
     twice: links.length - fresh.length,
   }
+}
+
+/** The fields as a text, one a line: the link, then what the member says of it. */
+export const linesOf = (rows: readonly LinkBox[]) =>
+  rows
+    .filter(filled)
+    .map(({ value, caption }) => `${value.trim()} ${caption ?? ""}`.trim())
+    .join("\n")
+
+/**
+ * The fields each line of a text stands for: none for an empty line, several where links share it. A line that is no link
+ * stays a field that says so. Fields known from before stay the same ones, with the kind the member settled on, found by
+ * their link, and the line being typed by its place.
+ */
+export function readLines(text: string, before: readonly LinkBox[]): LinkBox[][] {
+  const left = before.filter(filled)
+  const keyOf = ({ value }: LinkBox) => linkOf(value)?.key
+  const lines = text.split("\n").map((line) => {
+    const links = linksOfLine(line)
+    if (links.length) return links.map(({ url, caption }) => linkBox(url, caption))
+    const [first = "", ...rest] = line.trim().split(/\s+/)
+    return linkOf(first) ? [linkBox(first, rest.join(" ") || undefined)] : first ? [linkBox(line.trim())] : []
+  })
+  const same = lines.map((line) =>
+    line.map((box) => {
+      const key = keyOf(box)
+      const at = key ? left.findIndex((other) => keyOf(other) === key) : -1
+      if (at < 0) return { box, known: false }
+      const [old] = left.splice(at, 1)
+      return { box: { ...old!, value: box.value, caption: box.caption }, known: true }
+    }),
+  )
+  return same.map((line) =>
+    line.map(({ box, known }) => {
+      const old = known ? undefined : left.shift()
+      return old ? { ...box, id: old.id } : box
+    }),
+  )
 }

@@ -26,9 +26,11 @@ thành viên chỉ có danh sách bài theo ngày; video và ảnh chỉ đi kè
    khác không mở được nữa và chủ không tự đổi lại thành công khai. Chủ thấy dấu "Đã bị gỡ".
 7. **Ba lối thêm**: dán link hoặc chọn bài ở trang bộ sưu tập, chọn bộ trong menu của bài, chọn bộ ngay lúc viết
    bài. Bài đã đăng mà chưa vào được bộ thì nói riêng, không báo là đăng hỏng.
-   Mỗi link một ô, "Thêm ô" thêm đúng một ô. Dán nhiều link thì mỗi link tự vào một ô, dù giữa chúng là xuống dòng, khoảng
-   trắng, dấu phẩy, chấm phẩy, gạch đứng, danh sách đánh số, Markdown, HTML hay dính liền. Nút "Dán link đã sao chép" đọc bộ nhớ
-   tạm khi trình duyệt cho. Hai địa chỉ của cùng một video YouTube tính là một link.
+   Link hiện theo hai dạng đổi qua lại được mà không mất gì: **Ô** (mỗi link một ô, "Thêm ô" thêm đúng một ô) và **Chữ** (mỗi
+   dòng một link, chữ sau link là ghi chú). Dán nhiều link thì tự tách, dù giữa chúng là xuống dòng, khoảng trắng, dấu phẩy,
+   chấm phẩy, gạch đứng, danh sách đánh số, Markdown, HTML hay dính liền; chữ nằm cùng dòng với một link đứng riêng thành ghi
+   chú của link đó. Nút "Dán" đọc bộ nhớ tạm khi trình duyệt cho. Hai địa chỉ của cùng một video YouTube tính là một link. Các
+   nút nằm ở chân khung, không trôi theo danh sách.
 8. **Công cụ tìm kiếm không lập chỉ mục**, giống trang thành viên.
 
 ## Phương án đã cân nhắc

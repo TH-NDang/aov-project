@@ -1,4 +1,4 @@
-import { pastedLinks, type PastedLink } from "./pasted-links"
+import { notedLinks, pastedLinks, type PastedLink } from "./pasted-links"
 
 /** What was copied, as far as links go; `file` when it is a picture itself and no link to one. */
 export type CopiedLinks = { links: PastedLink[]; file: boolean }
@@ -28,7 +28,7 @@ export async function readClipboardLinks(): Promise<CopiedLinks> {
 
 /** A picture copied off a page, and names that lead somewhere, say their address only in the HTML beside the words. */
 function copied(plain: string, html: string, file: boolean): CopiedLinks {
-  const links = pastedLinks(plain)
+  const links = notedLinks(plain)
   if (links.length || !html) return { links, file: file && !links.length }
   const page = new DOMParser().parseFromString(html, "text/html")
   const addresses = [...page.querySelectorAll("a[href], img[src], video[src], source[src], iframe[src]")]

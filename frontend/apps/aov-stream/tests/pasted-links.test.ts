@@ -1,6 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { linkBox, linkOf, pastedLinks, spread } from "../src/features/community/model/pasted-links.ts"
+import {
+  linesOf,
+  linkBox,
+  linkOf,
+  notedLinks,
+  pastedLinks,
+  readLines,
+  spread,
+} from "../src/features/community/model/pasted-links.ts"
 
 const A = "https://youtu.be/dQw4w9WgXcQ"
 const B = "https://img.test/a.jpg"
@@ -102,4 +110,62 @@ test("a filled field keeps its link, and one that is here already is left out", 
   assert.deepEqual([next.put, next.twice], [1, 1])
   const none = spread([...rows, linkBox()], rows[0]!.id, pastedLinks(A))
   assert.deepEqual([none.rows.length, none.put, none.twice], [3, 0, 1])
+})
+
+test("the words on the line of a lone link are its note", () => {
+  const notes = (text: string) => notedLinks(text).map(({ url, caption }) => [url, caption])
+  assert.deepEqual(notes(`${A} Ván 7\n${B} - ảnh khán đài\nTop 3: ${C}`), [
+    [A, "Ván 7"],
+    [B, "ảnh khán đài"],
+    [C, "Top 3"],
+  ])
+  assert.deepEqual(notes(`1. ${A}\n2. Ván 7 | ${B}\n• ${C}`), [
+    [A, undefined],
+    [B, "Ván 7"],
+    [C, undefined],
+  ])
+  // Words among several links belong to none of them, nor do the marks of Markdown and HTML.
+  assert.deepEqual(notes(`hay: ${A}, ${B}\n[Ván 7](${C})`), [
+    [A, undefined],
+    [B, undefined],
+    [C, undefined],
+  ])
+  assert.deepEqual(notes(`Danh sách\n\n${A}\n${A} lần nữa`), [[A, undefined]])
+  assert.equal(notedLinks(`${A} ${"a".repeat(300)}`)[0]?.caption?.length, 200)
+})
+
+test("fields turn into lines and back, and stay the same ones", () => {
+  const rows = [linkBox(A, "Ván 7"), { ...linkBox("https://photos.test/abc"), kind: "VIDEO" as const }, linkBox("")]
+  const text = linesOf(rows)
+  assert.equal(text, `${A} Ván 7\nhttps://photos.test/abc`)
+  assert.deepEqual(readLines(text, rows).flat(), rows.slice(0, 2))
+})
+
+test("a line stands for its links, for what is wrong with it, or for nothing", () => {
+  const rows = [linkBox(A), linkBox(C)]
+  const lines = readLines(`${A}\n\nchưa có\n${B}, ${C}\nimgur.test/abc ảnh`, rows)
+  assert.deepEqual(
+    lines.map((line) => line.map(({ value, caption }) => [value, caption])),
+    [
+      [[A, undefined]],
+      [],
+      [["chưa có", undefined]],
+      [
+        [B, undefined],
+        [C, undefined],
+      ],
+      [["imgur.test/abc", "ảnh"]],
+    ],
+  )
+  assert.equal(lines[0]![0]!.id, rows[0]!.id)
+  assert.equal(lines[3]![1]!.id, rows[1]!.id)
+})
+
+test("the line being typed keeps its field while its link changes", () => {
+  const rows = readLines(`${A}\nhttps://img.test/a\n${C}`, []).flat()
+  const next = readLines(`${A}\nhttps://img.test/a.j\n${C}`, rows).flat()
+  assert.deepEqual(
+    next.map(({ id }) => id),
+    rows.map(({ id }) => id),
+  )
 })

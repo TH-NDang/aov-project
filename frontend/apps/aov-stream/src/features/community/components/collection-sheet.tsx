@@ -4,17 +4,23 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import "./collection-sheet.css"
 
-/** A panel over the page, a sheet from the bottom on a phone: its name and the way out stay on top while it scrolls. */
+/**
+ * A panel over the page, a sheet from the bottom on a phone: its name stays on top while it scrolls. A sheet closes by a
+ * drag down or a tap above it, so only the panel of a computer shows a button for it.
+ */
 export function CollectionSheet({
   open,
   onClose,
   title,
+  tools,
   wide = false,
   children,
 }: {
   open: boolean
   onClose: () => void
   title: ReactNode
+  /** What changes how the content is shown, kept in reach beside the name. */
+  tools?: ReactNode
   /** As wide as a video needs. */
   wide?: boolean
   children: ReactNode
@@ -36,6 +42,7 @@ export function CollectionSheet({
       >
         <div className="cl-sheet-head">
           <DialogTitle className="cl-sheet-title">{title}</DialogTitle>
+          {tools}
           <DialogClose asChild>
             <button type="button" className="hub-icon-button cl-sheet-close" aria-label={text("Đóng", "Close")}>
               <StreamIcon name="close" size={18} />

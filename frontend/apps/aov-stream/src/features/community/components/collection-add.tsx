@@ -10,7 +10,7 @@ import { communityApi } from "../../../lib/community-api"
 import { communityKeys, refreshCollections } from "../../../lib/community-keys"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { pinnedSummary } from "../model/post-form"
-import { CollectionLinks } from "./collection-links"
+import { CollectionLinks, LinkViewSwitch, type LinkView } from "./collection-links"
 import { CollectionSheet } from "./collection-sheet"
 import { CollectionTick } from "./collection-tick"
 import "./collection-add.css"
@@ -27,11 +27,13 @@ export function CollectionAddSheet({
 }) {
   const { text } = useStreamLocale()
   const [from, setFrom] = useState<"links" | "posts">("links")
+  const [view, setView] = useState<LinkView>("fields")
   return (
     <CollectionSheet
       open={open}
       onClose={onClose}
       title={text(`Thêm vào “${collection.title}”`, `Add to “${collection.title}”`)}
+      tools={from === "links" && <LinkViewSwitch view={view} onView={setView} />}
     >
       <div className="hub-pills cl-add-from" role="group" aria-label={text("Thêm từ đâu", "Where from")}>
         <button type="button" aria-pressed={from === "links"} onClick={() => setFrom("links")}>
@@ -44,7 +46,7 @@ export function CollectionAddSheet({
         </button>
       </div>
       {from === "links" ? (
-        <CollectionLinks collectionId={collection.id} onDone={onClose} />
+        <CollectionLinks view={view} collectionId={collection.id} onDone={onClose} />
       ) : (
         <OwnPosts collection={collection} />
       )}

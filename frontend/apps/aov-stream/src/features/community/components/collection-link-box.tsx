@@ -1,18 +1,10 @@
 import { useEffect, useState, type ClipboardEvent, type KeyboardEvent } from "react"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { videoEmbed, videoThumbnail } from "../../../lib/post-media-model"
-import { linkOf, type LinkBox } from "../model/pasted-links"
+import { videoEmbed } from "../../../lib/post-media-model"
+import { NOTE_LENGTH, type LinkBox } from "../model/pasted-links"
+import { boxLink, linkPicture } from "./use-link-boxes"
 import "./collection-link-box.css"
-
-/** What a field holds: its link with the kind the member settled on, and whether it can go in. */
-export function boxLink(box: LinkBox) {
-  const link = linkOf(box.value)
-  if (!link) return null
-  const kind = box.kind ?? link.kind
-  const broken = kind === "IMAGE" && box.broken === link.url
-  return { ...link, kind, broken }
-}
 
 /**
  * One link of a video or a picture. Once the address reads as a link, the field shows what it leads to and takes a note;
@@ -23,8 +15,10 @@ export function CollectionLinkBox({
   place,
   alone,
   twice,
+  broken,
   focus,
   change,
+  onBroken,
   onPaste,
   onEnter,
   onRemove,
@@ -36,30 +30,28 @@ export function CollectionLinkBox({
   alone: boolean
   /** The same link stands in a field above. */
   twice: boolean
+  /** The addresses where no picture opened. */
+  broken: ReadonlySet<string>
   focus: boolean
   change: (more: Partial<LinkBox>) => void
+  onBroken: (url: string) => void
   onPaste: (event: ClipboardEvent) => void
   onEnter: () => void
   onRemove: () => void
 }) {
   const { text } = useStreamLocale()
   const [seen, typed, settle] = useSettled(box)
-  const link = boxLink(seen)
+  const link = boxLink(seen, broken)
   const video = link?.kind === "VIDEO"
   const embed = link && videoEmbed(link.url)
   const platform = embed?.kind === "youtube" ? "YouTube" : embed?.platform
-  const picture = !link || link.broken ? null : video ? videoThumbnail(link.url) : link.url
+  const picture = link && linkPicture(link)
   return (
     <li className="cl-box" data-read={link ? "" : undefined}>
       {link && (
         <span className="cl-box-picture">
           {picture ? (
-            <img
-              key={picture}
-              src={picture}
-              alt=""
-              onError={() => link.kind === "IMAGE" && change({ broken: link.url })}
-            />
+            <img key={picture} src={picture} alt="" onError={() => link.kind === "IMAGE" && onBroken(link.url)} />
           ) : (
             <StreamIcon name={video ? "play" : "image"} size={20} />
           )}
@@ -86,7 +78,7 @@ export function CollectionLinkBox({
           onPaste={onPaste}
           onBlur={() => {
             settle()
-            const link = boxLink(box)
+            const link = boxLink(box, broken)
             if (link && link.url !== box.value) change({ value: link.url })
           }}
           onKeyDown={(event: KeyboardEvent) => {
@@ -99,13 +91,13 @@ export function CollectionLinkBox({
           <input
             className="cl-box-note"
             aria-label={text(`Ghi chú cho link ${place}`, `Note for link ${place}`)}
-            maxLength={200}
+            maxLength={NOTE_LENGTH}
             value={box.caption ?? ""}
             placeholder={text("Thêm ghi chú", "Add a note")}
             onChange={(event) => change({ caption: event.target.value })}
           />
         )}
-        <Remark box={seen} twice={twice} change={change} />
+        <Remark link={link} filled={!!seen.value.trim()} twice={twice} change={change} />
       </span>
       {!alone && (
         <button
@@ -138,11 +130,20 @@ function useSettled(box: LinkBox) {
 }
 
 /** What is wrong with a field, and the way out of it. */
-function Remark({ box, twice, change }: { box: LinkBox; twice: boolean; change: (more: Partial<LinkBox>) => void }) {
+function Remark({
+  link,
+  filled,
+  twice,
+  change,
+}: {
+  link: ReturnType<typeof boxLink>
+  filled: boolean
+  twice: boolean
+  change: (more: Partial<LinkBox>) => void
+}) {
   const { text } = useStreamLocale()
-  const link = boxLink(box)
   if (!link)
-    return box.value.trim() ? (
+    return filled ? (
       <span className="cl-box-remark">
         {text("Cần link của video hoặc ảnh", "A link of a video or a picture is needed")}
       </span>
@@ -164,7 +165,7 @@ function Remark({ box, twice, change }: { box: LinkBox; twice: boolean; change: 
     return (
       <span className="cl-box-remark" data-tone="calm">
         {text("Thêm như một video", "Added as a video")}
-        <button type="button" onClick={() => change({ kind: undefined, broken: undefined })}>
+        <button type="button" onClick={() => change({ kind: undefined })}>
           {text("Đây là ảnh", "It is a picture")}
         </button>
       </span>
