@@ -1,8 +1,10 @@
 package com.wikiaov.community.community.internal.library.application;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.wikiaov.community.community.internal.library.domain.ChannelScope;
 import com.wikiaov.community.community.internal.library.domain.LibraryCategory;
 import com.wikiaov.community.community.internal.library.domain.LibraryStatus;
+import com.wikiaov.community.community.internal.library.domain.PlayerMatch;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
 import com.wikiaov.community.community.internal.library.domain.VideoGame;
 import java.time.Instant;
@@ -17,7 +19,9 @@ public final class LibraryViews {
 
     /**
      * A video the Wiki shows; {@code id} is its YouTube id. {@code games} are the games it follows a player through,
-     * with where each starts and the hero played in it; empty for every other kind of video.
+     * with where each starts and the hero played in it; empty for every other kind of video. {@code playerView} marks a
+     * video that follows a player; {@code playerMatch} names the player and the recorded match once they are certain, and
+     * {@code versions} are the videos in which other channels follow the same player through that match (ADR-109).
      */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record LibraryVideo(
@@ -30,15 +34,39 @@ public final class LibraryViews {
             @Nullable Long viewCount,
             List<UUID> heroIds,
             List<VideoGame> games,
-            LibraryChannel channel
+            LibraryChannel channel,
+            boolean playerView,
+            @Nullable PlayerMatch playerMatch,
+            List<VideoVersion> versions
     ) {
         public LibraryVideo {
+            heroIds = List.copyOf(heroIds);
+            games = List.copyOf(games);
+            versions = List.copyOf(versions);
+        }
+    }
+
+    /** The video of another channel that follows the same player through the same match. */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record VideoVersion(
+            String id,
+            VideoForm form,
+            String title,
+            @Nullable Integer durationSeconds,
+            List<UUID> heroIds,
+            List<VideoGame> games,
+            LibraryChannel channel
+    ) {
+        public VideoVersion {
             heroIds = List.copyOf(heroIds);
             games = List.copyOf(games);
         }
     }
 
-    /** A channel the library reads; {@code pageCode} names its published Stream page, when it has one. */
+    /**
+     * A channel the library reads; {@code pageCode} names its published Stream page, when it has one, and
+     * {@code locale} is the language it speaks.
+     */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record LibraryChannel(
             String id,
@@ -46,7 +74,8 @@ public final class LibraryViews {
             @Nullable String handle,
             @Nullable String avatarUrl,
             @Nullable String pageCode,
-            String url
+            String url,
+            String locale
     ) {
     }
 
@@ -95,7 +124,10 @@ public final class LibraryViews {
             @Nullable Instant goneAt,
             UUID channelId,
             String channelTitle,
-            Instant createdAt
+            Instant createdAt,
+            boolean playerView,
+            @Nullable PlayerMatch playerMatch,
+            boolean matchByEditor
     ) {
         public AdminVideo {
             heroIds = List.copyOf(heroIds);
@@ -115,6 +147,7 @@ public final class LibraryViews {
             String locale,
             boolean enabled,
             boolean autoPublish,
+            ChannelScope scope,
             boolean videosDone,
             boolean shortsDone,
             @Nullable Instant checkedAt,

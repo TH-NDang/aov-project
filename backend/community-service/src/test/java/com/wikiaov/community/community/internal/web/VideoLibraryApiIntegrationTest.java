@@ -5,10 +5,16 @@ import static com.wikiaov.community.testsupport.ApiCalls.ROOT;
 import static com.wikiaov.community.testsupport.ApiCalls.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -21,10 +27,17 @@ import com.wikiaov.community.community.internal.channels.application.port.YouTub
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.UploadPage;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource.VideoFacts;
 import com.wikiaov.community.community.internal.library.application.LibrarySync;
+import com.wikiaov.community.community.internal.library.application.MatchLinking;
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
 import com.wikiaov.community.community.internal.library.domain.TitleReading.HeroName;
 import com.wikiaov.community.testsupport.ApiCalls;
 import com.wikiaov.community.testsupport.CommunityApplicationTest;
+import com.wikiaov.community.testsupport.CompetitionFixture;
+import com.wikiaov.community.tournament.internal.catalog.application.WikiCatalog;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Reference;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.ResolvedContext;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -63,12 +76,16 @@ class VideoLibraryApiIntegrationTest {
     JdbcTemplate jdbc;
     @Autowired
     LibrarySync sync;
+    @Autowired
+    MatchLinking linking;
     @MockitoBean
     JwtDecoder decoder;
     @MockitoBean
     YouTubeSource youtube;
     @MockitoBean
     HeroNames heroNames;
+    @MockitoBean
+    WikiCatalog catalog;
 
     private ApiCalls api;
     private String channel;
@@ -84,6 +101,13 @@ class VideoLibraryApiIntegrationTest {
                 null, "https://yt3.ggpht.com/a", null, 1_000L, 10L)));
         when(heroNames.heroes()).thenReturn(Optional.of(List.of(new HeroName(NAKROTH, List.of("Nakroth")),
                 new HeroName(MURAD, List.of("Murad")))));
+        var context = new ResolvedContext("VN", "vi-VN", UUID.randomUUID(), null, null, null, null, null, true, false);
+        when(catalog.read(anyString(), anyString(), nullable(UUID.class), nullable(UUID.class), anyBoolean()))
+                .thenReturn(new Catalog(
+                        List.of(new Reference(NAKROTH, "nakroth", "Nakroth", null, null, null, null, null),
+                                new Reference(MURAD, "murad", "Murad", null, null, null, null, null)),
+                        List.of(), List.of(),
+                        List.of(), List.of(), context));
         when(youtube.videos(anyCollection())).thenAnswer(call -> {
             Collection<String> ids = call.getArgument(0);
             return ids.stream().map(facts::get).filter(Objects::nonNull).toList();
@@ -366,12 +390,147 @@ class VideoLibraryApiIntegrationTest {
     }
 
     @Test
+    void aChannelReadForItsPlayersViewsKeepsNothingElse() throws Exception {
+        var view = video("【選手視角】滑到連 ID 都變 IRON BODY🔥《Garena 傳說對決》", 106, false);
+        var tagged = video("สับไวไฟติดนิ้ว!😱", 74, false, "#RoV #RoVPOV");
+        var other = video("【AIC 2026】精華", 600, false, "#AIC2026");
+        lists(List.of(view, tagged, other), List.of());
+        var id = addChannel();
+        jdbc.update("UPDATE community.video_channel SET scope = 'PLAYER_VIEW', locale = 'zh-TW' WHERE channel_id = ?",
+                channel);
+
+        var report = api.send(as(post(ADMIN + "/video-channels/" + id + "/sync"), EDITOR, PUBLISHER), null, 200);
+
+        assertThat(report.path("added").asInt()).isEqualTo(2);
+        assertThat(channelRow(id).path("scope").asString()).isEqualTo("PLAYER_VIEW");
+        var shown = shown("category", "HIGHLIGHT");
+        assertThat(ids(shown)).containsExactlyInAnyOrder(view, tagged);
+        var first = shown.path("items").get(0);
+        assertThat(first.path("playerView").asBoolean()).isTrue();
+        assertThat(first.path("playerMatch").isNull()).isTrue();
+        assertThat(first.path("channel").path("locale").asString()).isEqualTo("zh-TW");
+
+        // What was passed over is not asked about again with every look at the feed.
+        when(youtube.feed(channel)).thenReturn(Optional.of(new Feed("Garena Test", uploads(List.of(other, view)))));
+        api.send(as(post(ADMIN + "/video-channels/" + id + "/sync"), EDITOR, PUBLISHER), null, 200);
+        verify(youtube, times(1)).videos(argThat(asked -> asked.contains(other)));
+    }
+
+    @Test
+    void videosOfSeveralChannelsAboutOnePlayerInOneMatchAreOneCardInTheReadersLanguage() throws Exception {
+        var cup = CompetitionFixture.published(api);
+        var player = playerNamed(cup.player("BLUE", 1));
+        var match = playedWithNakroth(cup, AT.minus(Duration.ofDays(2)));
+        var vietnamese = video(player + " LÙA CẢ TEAM | GÓC NHÌN TUYỂN THỦ #1 - CUP", 300, false,
+                "0:15 Game 1: Nakroth\n1:29 Game 2: Murad");
+        lists(List.of(vietnamese), List.of());
+        readNow(addChannel());
+        var first = channel;
+
+        anotherChannel("zh-TW");
+        var taiwanese = video("【選手視角】" + player + " 納克羅斯 Nakroth 🔥", 90, false);
+        lists(List.of(taiwanese), List.of());
+        var second = addChannel();
+        jdbc.update("UPDATE community.video_channel SET locale = 'zh-TW' WHERE channel_id = ?", channel);
+        readNow(second);
+
+        var reader = api.send(get(ROOT + "/videos").param("seriesId", match), null, 200);
+        assertThat(ids(reader)).containsExactly(vietnamese);
+        var card = reader.path("items").get(0);
+        assertThat(card.path("playerMatch").path("playerId").asString()).isEqualTo(cup.player("BLUE", 1));
+        var played = card.path("playerMatch").path("match");
+        assertThat(played.path("seriesId").asString()).isEqualTo(match);
+        assertThat(played.path("competitionId").asString()).isEqualTo(cup.id());
+        assertThat(played.path("competitionName").asString()).isEqualTo("Cup");
+        assertThat(played.path("playedAt").asString()).isEqualTo("2026-11-18T12:00:00Z");
+        assertThat(played.path("teams")).extracting(team -> team.path("name").asString())
+                .containsExactly("BLUE team", "RED team");
+        assertThat(played.path("games")).extracting(JsonNode::asInt).containsExactly(1, 2);
+        assertThat(card.path("versions")).extracting(version -> version.path("id").asString())
+                .containsExactly(taiwanese);
+        assertThat(card.path("versions").get(0).path("channel").path("locale").asString()).isEqualTo("zh-TW");
+
+        assertThat(ids(api.send(get(ROOT + "/videos").param("playerId", cup.player("BLUE", 1)).param("locale",
+                "zh-TW"), null, 200))).containsExactly(taiwanese);
+        // With a hero only the other channel's video shows, and a channel's own list hides none.
+        assertThat(ids(api.send(get(ROOT + "/videos").param("seriesId", match).param("heroId", MURAD.toString())
+                .param("locale", "zh-TW"), null, 200))).containsExactly(vietnamese);
+        assertThat(ids(shown("playerId", cup.player("BLUE", 1)))).containsExactly(taiwanese);
+        channel = first;
+        assertThat(ids(shown("playerId", cup.player("BLUE", 1)))).containsExactly(vietnamese);
+        assertThat(ids(shown("playerId", cup.player("BLUE", 0)))).isEmpty();
+    }
+
+    @Test
+    void aMatchRecordedAfterItsVideoIsLinkedLaterAndAnEditorCanTakeTheLinkAway() throws Exception {
+        var cup = CompetitionFixture.published(api);
+        var player = playerNamed(cup.player("BLUE", 1));
+        var view = video(player + " LÙA CẢ TEAM | GÓC NHÌN TUYỂN THỦ #1 - CUP", 300, false,
+                "0:15 Game 1: Nakroth\n1:29 Game 2: Murad");
+        lists(List.of(view), List.of());
+        readNow(addChannel());
+        assertThat(adminRow(view).path("playerView").asBoolean()).isTrue();
+        assertThat(adminRow(view).path("playerMatch").isNull()).isTrue();
+
+        var match = playedWithNakroth(cup, AT.minus(Duration.ofDays(2)));
+        linking.all();
+        var row = adminRow(view);
+        assertThat(row.path("playerMatch").path("match").path("seriesId").asString()).isEqualTo(match);
+
+        var unlinked = api.send(as(put(ADMIN + "/videos/" + row.path("id").asString()), EDITOR, WRITER), Map.of(
+                "expectedVersion", row.path("version").asLong(), "automatic", false, "unlinked", true), 200);
+        linking.all();
+        assertThat(unlinked.path("matchByEditor").asBoolean()).isTrue();
+        assertThat(adminRow(view).path("playerMatch").isNull()).isTrue();
+
+        var automatic = api.send(as(put(ADMIN + "/videos/" + row.path("id").asString()), EDITOR, WRITER), Map.of(
+                "expectedVersion", unlinked.path("version").asLong(), "automatic", true), 200);
+        assertThat(automatic.path("matchByEditor").asBoolean()).isFalse();
+        assertThat(automatic.path("playerMatch").path("match").path("seriesId").asString()).isEqualTo(match);
+
+        // A match taken back leaves no link behind.
+        cup.withdraw();
+        linking.all();
+        assertThat(adminRow(view).path("playerMatch").isNull()).isTrue();
+    }
+
+    @Test
     void readersCannotAskForUnknownFiltersOrEditorsLists() throws Exception {
         api.send(get(ROOT + "/videos").param("status", "HIDDEN"), null, 400);
         api.send(get(ROOT + "/videos").param("size", "100"), null, 400);
         api.send(get(ROOT + "/videos/not-an-id"), null, 404);
         api.send(get(ADMIN + "/videos"), null, 401);
         api.send(as(get(ADMIN + "/video-channels"), "reader"), null, 403);
+    }
+
+    /** A recorded match in which the blue jungler plays Nakroth, then Murad. */
+    private String playedWithNakroth(CompetitionFixture cup, Instant at) throws Exception {
+        var match = cup.series(at);
+        cup.game(match, 1).pick("BLUE", 1, Map.of("id", NAKROTH.toString(), "name", "Nakroth")).wonBy("BLUE")
+                .publish();
+        cup.game(match, 2).pick("BLUE", 1, Map.of("id", MURAD.toString(), "name", "Murad")).wonBy("RED").publish();
+        return match;
+    }
+
+    /** Gives a player of the fixture a nickname that a title can carry. */
+    private String playerNamed(String playerId) throws Exception {
+        var player = api.send(as(get(ADMIN + "/players/" + playerId), EDITOR, PUBLISHER), null, 200);
+        var content = new HashMap<String, Object>(json.convertValue(player.path("content"), Map.class));
+        var nickname = "Naka" + random(6);
+        content.put("nickname", nickname);
+        api.send(as(put(ADMIN + "/players/" + playerId), EDITOR, PUBLISHER), Map.of("version",
+                player.path("version").asLong(), "content", content), 200);
+        return nickname;
+    }
+
+    private void anotherChannel(String locale) {
+        channel = "UC" + random(22);
+        when(youtube.channel(any())).thenReturn(Optional.of(new ChannelFacts(channel, "Garena " + locale, null, null,
+                null, null, 1_000L, 10L)));
+    }
+
+    private void readNow(String id) throws Exception {
+        api.send(as(post(ADMIN + "/video-channels/" + id + "/sync"), EDITOR, PUBLISHER), null, 200);
     }
 
     private String addChannel() throws Exception {

@@ -2,6 +2,7 @@ package com.wikiaov.community.community.internal.library.persistence;
 
 import com.wikiaov.community.community.internal.library.domain.LibraryCategory;
 import com.wikiaov.community.community.internal.library.domain.LibraryStatus;
+import com.wikiaov.community.community.internal.library.domain.PlayerMatch;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
 import com.wikiaov.community.community.internal.library.domain.VideoGame;
 import jakarta.persistence.Column;
@@ -49,8 +50,14 @@ public class LibraryVideoRecord implements Persistable<UUID> {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private List<VideoGame> games = new ArrayList<>();
-    /** What the description of a player's-view video without a list of games says, for the heroes it names (ADR-105). */
+    /** What the description of a player's-view video says, for the heroes, player and teams it names (ADR-105). */
     private String playerWords;
+    private boolean playerView;
+    /** Whom a player's-view video follows, and through which match once that is certain (ADR-109). */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private PlayerMatch playerMatch;
+    private boolean matchByEditor;
     @Enumerated(EnumType.STRING)
     private LibraryStatus status;
     private Instant goneAt;
@@ -191,6 +198,30 @@ public class LibraryVideoRecord implements Persistable<UUID> {
 
     public void setPlayerWords(String value) {
         playerWords = value;
+    }
+
+    public boolean isPlayerView() {
+        return playerView;
+    }
+
+    public void setPlayerView(boolean value) {
+        playerView = value;
+    }
+
+    public PlayerMatch getPlayerMatch() {
+        return playerMatch;
+    }
+
+    public void setPlayerMatch(PlayerMatch value) {
+        playerMatch = value;
+    }
+
+    public boolean isMatchByEditor() {
+        return matchByEditor;
+    }
+
+    public void setMatchByEditor(boolean value) {
+        matchByEditor = value;
     }
 
     public LibraryStatus getStatus() {

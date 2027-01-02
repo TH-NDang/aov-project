@@ -21,6 +21,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
@@ -30,10 +31,12 @@ public interface VideoLibraryApi {
     /** The largest page of the Wiki's list. */
     int MAX_PUBLIC_SIZE = 48;
 
-    @Operation(operationId = "videoLibraryApi_videos", summary = "Videos of official channels", description = "Public. Published long videos and Shorts of the official channels the library reads (ADR-047), newest first. `form` is `VIDEO` or `SHORT`; `heroId` keeps the videos tagged with that hero; with a form of a hero as `heroId`, `holderId` (the hero holding it, ADR-024) also keeps the videos tagged with that hero, which do not say which form; `channel` is a YouTube channel id; `q` searches titles.")
+    @Operation(operationId = "videoLibraryApi_videos", summary = "Videos of official channels", description = "Public. Published long videos and Shorts of the official channels the library reads (ADR-047), newest first. `form` is `VIDEO` or `SHORT`; `heroId` keeps the videos tagged with that hero; with a form of a hero as `heroId`, `holderId` (the hero holding it, ADR-024) also keeps the videos tagged with that hero, which do not say which form; `channel` is a YouTube channel id; `q` searches titles. `playerId` keeps the player's-view videos of that player and `seriesId` those of that recorded match (ADR-109). Where several channels follow the same player through the same match, the videos of one of them stand for all, the channel in `locale` first, and name the others as their `versions`; the list of one channel and a search show every one.")
     ResponseEntity<PageSlice<LibraryVideo>> videos(VideoForm form, LibraryCategory category, UUID heroId,
             @Parameter(description = "With `heroId` a form: the hero holding it, whose videos are kept too.") UUID holderId,
-            String channel, @Parameter(description = "Words of the title.") String q, @Min(0) int page,
+            String channel, @Parameter(description = "Words of the title.") String q, UUID playerId, UUID seriesId,
+            @Parameter(description = "The reader's language, such as `zh-TW`.") @Size(max = 16) String locale,
+            @Min(0) int page,
             @Min(1) @Max(MAX_PUBLIC_SIZE) int size);
 
     @Operation(operationId = "videoLibraryApi_overview", summary = "Start of the video library", description = "Public. The channels, the 12 newest Shorts and the 8 newest long videos of every category that has some, with totals. Kept two minutes.")
@@ -46,7 +49,7 @@ public interface VideoLibraryApi {
     PageSlice<AdminVideo> adminVideos(LibraryStatus status, VideoForm form, LibraryCategory category, UUID heroId,
             boolean untagged, String channel, String q, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
-    @Operation(operationId = "videoLibraryApi_update", summary = "Change a video of the library", description = "Admin (`tournament:write`; changing `status` also `tournament:publish`). A field left out stays; a category or heroes set here are kept when titles are read again, `automatic: true` hands both back to the title. `LIBRARY_CONFLICT` when `expectedVersion` is old.")
+    @Operation(operationId = "videoLibraryApi_update", summary = "Change a video of the library", description = "Admin (`tournament:write`; changing `status` also `tournament:publish`). A field left out stays; a category or heroes set here are kept when titles are read again, `automatic: true` hands both back to the title and the match of a player's-view video to the service; `unlinked: true` takes away for good the player and the match it was linked to (ADR-109). `LIBRARY_CONFLICT` when `expectedVersion` is old.")
     AdminVideo update(UUID id, VideoEdit edit);
 
     @Operation(operationId = "videoLibraryApi_bulk", summary = "Change several videos", description = "Admin (`tournament:publish`). The same `status` or `category` for up to 200 videos.")

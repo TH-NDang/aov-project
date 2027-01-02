@@ -20,7 +20,9 @@ import com.wikiaov.community.community.internal.library.application.LibraryViews
 import com.wikiaov.community.community.internal.library.application.LibraryViews.Overview;
 import com.wikiaov.community.community.internal.library.application.LibraryViews.RetagResult;
 import com.wikiaov.community.community.internal.library.application.LibraryViews.SyncReport;
+import com.wikiaov.community.community.internal.library.application.LibraryViews.VideoVersion;
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
+import com.wikiaov.community.community.internal.library.domain.ChannelScope;
 import com.wikiaov.community.community.internal.library.domain.LibraryCategory;
 import com.wikiaov.community.community.internal.library.domain.LibraryStatus;
 import com.wikiaov.community.community.internal.library.domain.TitleReading;
@@ -78,11 +80,12 @@ public class VideoLibrary {
     private final YouTubeBudget budget;
     private final LibraryCache cache;
     private final TitleRereading rereading;
+    private final MatchLinking linking;
     private final Clock clock;
 
     VideoLibrary(VideoChannelRepository channels, LibraryVideoRepository videos, PageRepository pages,
             LibrarySync sync, HeroNames heroNames, YouTubeSource source, YouTubeBudget budget, LibraryCache cache,
-            TitleRereading rereading, Clock clock) {
+            TitleRereading rereading, MatchLinking linking, Clock clock) {
         this.channels = channels;
         this.videos = videos;
         this.pages = pages;
@@ -92,6 +95,7 @@ public class VideoLibrary {
         this.budget = budget;
         this.cache = cache;
         this.rereading = rereading;
+        this.linking = linking;
         this.clock = clock;
     }
 
@@ -101,15 +105,24 @@ public class VideoLibrary {
         var hero = text(filter.heroId());
         var found = videos.shown(name(filter.form()), name(filter.category()), hero,
                 hero.isEmpty() ? "" : text(filter.holderId()), channelFilter(filter.channel()), query(filter.query()),
+                text(filter.playerId()), text(filter.seriesId()), filter.locale() == null ? "" : filter.locale(),
                 PageRequest.of(page, size));
-        var named = publicChannels();
-        return PageSlice.from(found).map(row -> view(row, named));
+        var shown = views(found.getContent());
+        return new PageSlice<>(shown, page, size, found.getTotalElements());
     }
 
-    /** The {@value #NEWEST} newest published videos of one form, for the feed of Stream (ADR-073). */
+    /**
+     * The {@value #NEWEST} newest published videos of one form, for the feed of Stream (ADR-073), without those of
+     * channels the library reads in part: the feed reads the newest uploads of these itself.
+     */
     @Transactional(readOnly = true)
     public List<LibraryVideo> newest(VideoForm form) {
-        return cache.newest(form, () -> shown(new PublicFilter(form, null, null, null, null, null), 0, NEWEST).items());
+        return cache.newest(form, () -> {
+            var inPart = channels.findAll().stream().filter(channel -> channel.getScope() != ChannelScope.ALL)
+                    .map(VideoChannelRecord::getChannelId).collect(Collectors.toSet());
+            return shown(PublicFilter.ofForm(form), 0, NEWEST).items().stream()
+                    .filter(video -> !inPart.contains(video.channel().id())).toList();
+        });
     }
 
     /** The channels, the newest Shorts and the newest long videos of every category that has some. */
@@ -117,8 +130,7 @@ public class VideoLibrary {
     public Overview overview() {
         return cache.overview(() -> {
             var named = publicChannels();
-            var shorts = videos.shown(VideoForm.SHORT.name(), "", "", "", "", "", PageRequest.of(0, OVERVIEW_SHORTS))
-                    .map(row -> view(row, named)).getContent();
+            var shorts = shown(PublicFilter.ofForm(VideoForm.SHORT), 0, OVERVIEW_SHORTS).items();
             var totals = videos.shownCategories().stream().collect(Collectors.toMap(
                     LibraryVideoRepository.CategoryCount::getCategory,
                     LibraryVideoRepository.CategoryCount::getTotal));
@@ -128,9 +140,10 @@ public class VideoLibrary {
                 if (total == 0) {
                     continue;
                 }
-                var newest = videos.shown(VideoForm.VIDEO.name(), category.name(), "", "", "", "",
-                        PageRequest.of(0, OVERVIEW_VIDEOS)).map(row -> view(row, named)).getContent();
-                rows.add(new CategoryRow(category, total, newest));
+                var newest = shown(
+                        new PublicFilter(VideoForm.VIDEO, category, null, null, null, null, null, null, null),
+                        0, OVERVIEW_VIDEOS);
+                rows.add(new CategoryRow(category, total, newest.items()));
             }
             return new Overview(List.copyOf(named.values()), videos.shownShorts(), shorts, rows);
         });
@@ -150,7 +163,7 @@ public class VideoLibrary {
         }
         return videos.findByYoutubeId(youtubeId)
                 .filter(row -> row.getStatus() == LibraryStatus.PUBLISHED && row.getGoneAt() == null)
-                .map(row -> view(row, publicChannels()));
+                .map(row -> views(List.of(row)).getFirst());
     }
 
     @PreAuthorize("hasAuthority('tournament:read')")
@@ -178,7 +191,7 @@ public class VideoLibrary {
 
         if (edit.automatic()) {
             var reading = reading();
-            row.setCategory(TitleReading.category(row.getTitle()));
+            row.setCategory(TitleReading.category(row.getTitle(), row.isPlayerView()));
             row.setCategoryByEditor(false);
             row.setHeroesByEditor(false);
             HeroTags.read(row, reading);
@@ -190,6 +203,14 @@ public class VideoLibrary {
         if (edit.heroIds() != null) {
             row.setHeroIds(new ArrayList<>(checkedHeroes(edit.heroIds())));
             row.setHeroesByEditor(true);
+        }
+        if (edit.automatic()) {
+            row.setMatchByEditor(false);
+            row.setPlayerMatch(linking.find(row));
+        }
+        if (Boolean.TRUE.equals(edit.unlinked())) {
+            row.setMatchByEditor(true);
+            row.setPlayerMatch(null);
         }
         row.setUpdatedAt(clock.instant());
 
@@ -307,7 +328,9 @@ public class VideoLibrary {
             throw missingChannel();
         }
         try {
-            return sync.runOne(id);
+            var report = sync.runOne(id);
+            linking.run();
+            return report;
         } catch (Unavailable failure) {
             throw unavailable(failure.getMessage());
         }
@@ -316,8 +339,10 @@ public class VideoLibrary {
     /** Reads every title again for the category and heroes an editor did not choose, after the Wiki gained heroes. */
     @PreAuthorize("hasAuthority('tournament:publish') and hasAuthority('tournament:read')")
     public RetagResult retag() {
-        return rereading.run()
+        var result = rereading.run()
                 .orElseThrow(() -> unavailable("The Wiki's heroes cannot be read now. Try again in a moment."));
+        linking.all();
+        return result;
     }
 
     private TitleReading reading() {
@@ -350,7 +375,7 @@ public class VideoLibrary {
             for (var row : rows) {
                 named.put(row.getId(), new LibraryChannel(row.getChannelId(), row.getTitle(), row.getHandle(),
                         row.getAvatarUrl(), row.getPageId() == null ? null : codes.get(row.getPageId()),
-                        "https://www.youtube.com/channel/" + row.getChannelId()));
+                        "https://www.youtube.com/channel/" + row.getChannelId(), row.getLocale()));
             }
             return named;
         });
@@ -361,20 +386,56 @@ public class VideoLibrary {
                 .collect(Collectors.toMap(VideoChannelRecord::getId, VideoChannelRecord::getTitle));
     }
 
-    private static LibraryVideo view(LibraryVideoRecord row, Map<UUID, LibraryChannel> named) {
-        var channel = named.get(row.getChannelId());
-        // A recording of a broadcast an editor showed is a long video to readers.
-        var form = row.getForm() == VideoForm.SHORT ? VideoForm.SHORT : VideoForm.VIDEO;
-        return new LibraryVideo(row.getYoutubeId(), form, row.getCategory(), row.getTitle(),
+    /** Videos as readers get them, with those of other channels that follow the same player through the same match. */
+    private List<LibraryVideo> views(List<LibraryVideoRecord> rows) {
+        var named = publicChannels();
+        var series = rows.stream().map(VideoLibrary::matchOf).filter(Objects::nonNull).map(UUID::toString)
+                .collect(Collectors.toSet());
+        var linked = series.isEmpty() ? List.<LibraryVideoRecord>of() : videos.ofMatches(series);
+        return rows.stream().map(row -> view(row, named, linked.stream().filter(other -> sameView(row, other))
+                .map(other -> version(other, named)).toList())).toList();
+    }
+
+    private static @Nullable UUID matchOf(LibraryVideoRecord row) {
+        return row.getPlayerMatch() == null || row.getPlayerMatch().match() == null
+                ? null
+                : row.getPlayerMatch().match().seriesId();
+    }
+
+    private static boolean sameView(LibraryVideoRecord row, LibraryVideoRecord other) {
+        return matchOf(row) != null && matchOf(row).equals(matchOf(other))
+                && row.getPlayerMatch().playerId().equals(other.getPlayerMatch().playerId())
+                && !row.getChannelId().equals(other.getChannelId());
+    }
+
+    private static LibraryVideo view(LibraryVideoRecord row, Map<UUID, LibraryChannel> named,
+            List<VideoVersion> versions) {
+        return new LibraryVideo(row.getYoutubeId(), shape(row), row.getCategory(), row.getTitle(),
                 row.getPublishedAt(), row.getDurationSeconds(), row.getViewCount(), row.getHeroIds(),
-                row.getGames(), channel == null ? new LibraryChannel("", "", null, null, null, "") : channel);
+                row.getGames(), channelOf(row, named), row.isPlayerView(), row.getPlayerMatch(), versions);
+    }
+
+    private static VideoVersion version(LibraryVideoRecord row, Map<UUID, LibraryChannel> named) {
+        return new VideoVersion(row.getYoutubeId(), shape(row), row.getTitle(), row.getDurationSeconds(),
+                row.getHeroIds(), row.getGames(), channelOf(row, named));
+    }
+
+    /** A recording of a broadcast an editor showed is a long video to readers. */
+    private static VideoForm shape(LibraryVideoRecord row) {
+        return row.getForm() == VideoForm.SHORT ? VideoForm.SHORT : VideoForm.VIDEO;
+    }
+
+    private static LibraryChannel channelOf(LibraryVideoRecord row, Map<UUID, LibraryChannel> named) {
+        var channel = named.get(row.getChannelId());
+        return channel == null ? new LibraryChannel("", "", null, null, null, "", "") : channel;
     }
 
     private static AdminVideo admin(LibraryVideoRecord row, Map<UUID, String> titles) {
         return new AdminVideo(row.getId(), row.getVersion(), row.getYoutubeId(), row.getForm(), row.getCategory(),
                 row.isCategoryByEditor(), row.getHeroIds(), row.isHeroesByEditor(), row.getStatus(), row.getTitle(),
                 row.getPublishedAt(), row.getDurationSeconds(), row.getViewCount(), row.getGoneAt(),
-                row.getChannelId(), titles.getOrDefault(row.getChannelId(), ""), row.getCreatedAt());
+                row.getChannelId(), titles.getOrDefault(row.getChannelId(), ""), row.getCreatedAt(),
+                row.isPlayerView(), row.getPlayerMatch(), row.isMatchByEditor());
     }
 
     private static AdminChannel admin(VideoChannelRecord row, List<LibraryVideoRepository.ChannelCount> counts) {
@@ -395,6 +456,7 @@ public class VideoLibrary {
 
         return new AdminChannel(row.getId(), row.getVersion(), row.getChannelId(), row.getTitle(), row.getHandle(),
                 row.getAvatarUrl(), row.getPageId(), row.getLocale(), row.isEnabled(), row.isAutoPublish(),
+                row.getScope(),
                 row.isVideosDone(), row.isShortsDone(), row.getCheckedAt(), row.getLastError(),
                 new ChannelCounts(shownVideos, shownShorts, lives, hidden, drafts));
     }

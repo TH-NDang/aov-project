@@ -175,4 +175,26 @@ class TitleReadingTest {
         assertThat(reading.heroes("Yue lên tiếng, DCG thắng")).containsExactly(YUE);
         assertThat(reading.heroes("TOP PLAYS #6 | The Flash - Quá nhanh quá nguy hiểm!")).containsExactly(THE_FLASH);
     }
+
+    @Test
+    void namesAreFoundInScriptsThatWriteNoSpaces() {
+        var raz = UUID.randomUUID();
+        var florentino = UUID.randomUUID();
+        var foreign = TitleReading.of(List.of(new HeroName(raz, List.of("Raz", "拉茲")),
+                new HeroName(florentino, List.of("Florentino", "弗洛倫"))));
+
+        assertThat(foreign.heroes("【選手視角】球王 ZHENZHE 降臨！神拉茲 3 打 5")).containsExactly(raz);
+        assertThat(foreign.heroes("亞洲綠哥 FW NaiLiu 根本就是弗洛倫KING🔥")).containsExactly(florentino);
+        assertThat(foreign.heroes("ส่องจอRazขั้นเทพของ FW Zhenzhe")).containsExactly(raz);
+        assertThat(foreign.heroes("Một cú Razor")).isEmpty();
+    }
+
+    @Test
+    void aVideoThatFollowsAPlayerIsAHighlightWhereItsTitleSaysNothingElse() {
+        var title = "【選手視角】滑到連 ID 都變 IRON BODY🔥《Garena 傳說對決》";
+
+        assertThat(TitleReading.category(title, true)).isEqualTo(LibraryCategory.HIGHLIGHT);
+        assertThat(TitleReading.category(title, false)).isEqualTo(LibraryCategory.OTHER);
+        assertThat(TitleReading.category("Hướng dẫn chơi Nakroth", true)).isEqualTo(LibraryCategory.GUIDE);
+    }
 }
