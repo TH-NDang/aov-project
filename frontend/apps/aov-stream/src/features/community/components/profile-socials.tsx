@@ -20,11 +20,14 @@ export function ProfileSocials({
   pageId,
   links,
   shown,
+  resting,
 }: {
   pageId: string
   links: ProfileLink[]
   /** The link to the channel whose videos the page itself shows. */
   shown?: ProfileLink | null
+  /** The link to the channel that puts nothing new out. */
+  resting?: ProfileLink | null
 }) {
   const { text } = useStreamLocale()
   const [active, setActive] = useState<number | null>(null)
@@ -34,7 +37,7 @@ export function ProfileSocials({
     <nav className="pf-socials" aria-label={text("Mạng xã hội và website", "Social media and website")}>
       {links.map((link, i) =>
         isYouTubeChannel(link.url) && link !== shown ? (
-          <YouTubeChannelButton key={`${link.url}-${i}`} pageId={pageId} link={link} />
+          <YouTubeChannelButton key={`${link.url}-${i}`} pageId={pageId} link={link} resting={link === resting} />
         ) : (
           <SocialChannel
             key={`${link.url}-${i}`}
@@ -48,11 +51,18 @@ export function ProfileSocials({
   )
 }
 
-/** Opens the channel panel; a pointer resting on it starts loading the channel, so the panel opens filled. */
-function YouTubeChannelButton({ pageId, link }: { pageId: string; link: ProfileLink }) {
+/**
+ * Opens the channel panel; a pointer resting on it starts loading the channel, so the panel opens filled. A moon marks a
+ * channel that rests.
+ */
+function YouTubeChannelButton({ pageId, link, resting }: { pageId: string; link: ProfileLink; resting: boolean }) {
   const { text } = useStreamLocale()
   const queries = useQueryClient()
   const [open, setOpen] = useState(false)
+  const marks = [
+    link.official && text("Kênh chính thức", "Official channel"),
+    resting && text("Lâu chưa đăng", "No new videos"),
+  ].filter(Boolean)
   const prefetch = () =>
     void queries.prefetchQuery({
       queryKey: communityKeys.youtubeChannel(pageId, link.url),
@@ -65,9 +75,8 @@ function YouTubeChannelButton({ pageId, link }: { pageId: string; link: ProfileL
       <button
         type="button"
         aria-haspopup="dialog"
-        aria-label={text(
-          `Xem kênh YouTube ${link.label}${link.official ? " — Kênh chính thức" : ""}`,
-          `View the YouTube channel ${link.label}${link.official ? " — Official channel" : ""}`,
+        aria-label={[text(`Xem kênh YouTube ${link.label}`, `View the YouTube channel ${link.label}`), ...marks].join(
+          " — ",
         )}
         data-state={open ? "open" : undefined}
         onPointerEnter={(event) => event.pointerType === "mouse" && prefetch()}
@@ -75,7 +84,13 @@ function YouTubeChannelButton({ pageId, link }: { pageId: string; link: ProfileL
         onClick={() => setOpen(true)}
       >
         <SocialPlatformIcon url={link.url} />
-        {link.official && <OfficialBadge className="pf-social-official" bare />}
+        {resting ? (
+          <span className="pf-social-resting">
+            <StreamIcon name="moon" size={11} />
+          </span>
+        ) : (
+          link.official && <OfficialBadge className="pf-social-official" bare />
+        )}
       </button>
       <ChannelViewer pageId={pageId} link={link} open={open} onOpenChange={setOpen} />
     </>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CommunityProfile } from "@aov/community-contracts"
-import { channelLinkOf, isYouTubeChannel, lendingChannel } from "../src/lib/channel-links.ts"
+import { channelLinkOf, isYouTubeChannel, lendingChannel, typedChannel } from "../src/lib/channel-links.ts"
 
 const FACEBOOK = { platform: "FACEBOOK", url: "https://www.facebook.com/arenaofvalor" }
 const CHANNEL = { platform: "YOUTUBE", url: "https://www.youtube.com/@ArenaofValor" }
@@ -67,4 +67,22 @@ test("a missing cover is only asked for where a cover is drawn", () => {
 test("a player keeps the shirt and a circuit its mark", () => {
   assert.equal(lendingChannel(page("PLAYER", {}), true), null)
   assert.equal(lendingChannel(page("CIRCUIT", {}), true), null)
+})
+
+test("a channel is read from what people paste or type of it", () => {
+  const url = "https://www.youtube.com/@kawhi"
+  assert.deepEqual(typedChannel("@kawhi"), { url })
+  assert.deepEqual(typedChannel(" www.youtube.com/@kawhi "), { url })
+  assert.deepEqual(typedChannel("https://youtube.com/@kawhi?si=abc"), { url: "https://youtube.com/@kawhi?si=abc" })
+})
+
+test("the link of a video is told apart from one that names nothing on YouTube", () => {
+  for (const link of ["https://youtu.be/dQw4w9WgXcQ", "youtube.com/watch?v=dQw4w9WgXcQ", "m.youtube.com/shorts/abc"])
+    assert.deepEqual(typedChannel(link), { problem: "video" }, link)
+  for (const link of ["kawhi", "https://www.facebook.com/kawhi", "@a"])
+    assert.deepEqual(typedChannel(link), { problem: "other" }, link)
+})
+
+test("an empty field names no channel and has no problem yet", () => {
+  assert.equal(typedChannel("  "), null)
 })

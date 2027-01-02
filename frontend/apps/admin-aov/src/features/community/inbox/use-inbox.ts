@@ -11,7 +11,7 @@ const READ = 100
 const STALE = 30_000
 
 /**
- * Everything somebody waits to hear back about: requests for a page and reports from the community service, feedback
+ * Everything somebody waits to hear back about: requests for a page, suggested channels and reports from the community service, feedback
  * from the Wiki service. Each is read only by those who may answer it.
  */
 export function useInbox() {
@@ -21,18 +21,31 @@ export function useInbox() {
   const people = { enabled: canPublish, staleTime: STALE }
   const claims = useQuery({ queryKey: pageKeys.claims(actorKey), queryFn: () => pageApi.claims(READ), ...people })
   const reports = useQuery({ queryKey: pageKeys.reports(actorKey), queryFn: () => pageApi.reports(READ), ...people })
+  const channels = useQuery({
+    queryKey: pageKeys.channelSuggestions(actorKey),
+    queryFn: () => pageApi.channelSuggestions(READ),
+    ...people,
+  })
   const feedback = useQuery({
     queryKey: feedbackKeys.open,
     queryFn: () => feedbackApi.open(READ),
     enabled: mayAnswerWiki,
     staleTime: STALE,
   })
-  const reads = [canPublish && claims, canPublish && reports, mayAnswerWiki && feedback].filter((read) => !!read)
-  const entries = useMemo(
-    () => inboxEntries(claims.data?.items ?? [], reports.data?.items ?? [], feedback.data?.items ?? []),
-    [claims.data, reports.data, feedback.data],
+  const reads = [canPublish && claims, canPublish && channels, canPublish && reports, mayAnswerWiki && feedback].filter(
+    (read) => !!read,
   )
-  const unread = [claims.data, reports.data, feedback.data].reduce(
+  const entries = useMemo(
+    () =>
+      inboxEntries(
+        claims.data?.items ?? [],
+        channels.data?.items ?? [],
+        reports.data?.items ?? [],
+        feedback.data?.items ?? [],
+      ),
+    [claims.data, channels.data, reports.data, feedback.data],
+  )
+  const unread = [claims.data, channels.data, reports.data, feedback.data].reduce(
     (sum, slice) => sum + (slice ? slice.totalElements - slice.items.length : 0),
     0,
   )

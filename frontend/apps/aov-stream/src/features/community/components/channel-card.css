@@ -52,7 +52,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.chc-words > small {
+.chc-words > :is(small, .chc-facts) {
   color: var(--hub-muted);
   font-size: 12px;
   line-height: 16px;

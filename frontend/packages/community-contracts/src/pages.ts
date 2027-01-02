@@ -1,3 +1,4 @@
+import type { YouTubeChannel } from "./channels"
 import type { Lane } from "./index"
 
 export type ProfileKind = "ORGANIZATION" | "TEAM" | "PLAYER" | "PERSON" | "CIRCUIT"
@@ -124,6 +125,48 @@ export type PageClaim = {
   status: "PENDING" | "APPROVED" | "REJECTED"
   resolution?: string | null
   createdAt: string
+}
+/** What a nominated person without a page is; the page made for them follows from it. */
+export type SuggestedPerson = "CREATOR" | "PLAYER"
+/**
+ * A YouTube channel a reader suggested (ADR-109): for a page, or for a person without one, who has `person`. `name` is
+ * the page's name or the one the reader gave. `channelKey` is the same for every way to write one channel.
+ */
+export type ChannelSuggestion = {
+  id: string
+  pageId: string | null
+  pageCode: string | null
+  pageKind: ProfileKind | null
+  name: string
+  person: SuggestedPerson | null
+  country: string | null
+  url: string
+  channelKey: string
+  note: string | null
+  sender: string
+  status: PageClaim["status"]
+  resolution: string | null
+  createdAt: string
+}
+/**
+ * What a link leads to, told before the channel is suggested. `exists` is null when YouTube cannot be asked now;
+ * `channel` is missing then, and when a page of the site shows it.
+ */
+export type ChannelCheck = {
+  exists: boolean | null
+  channel: {
+    id: string
+    title: string
+    handle: string | null
+    avatarUrl: string | null
+    subscriberCount: number | null
+  } | null
+  listedOn: { pageId: string; code: string; kind: ProfileKind; name: string }[]
+}
+/** What a suggested channel is: as YouTube tells it, and the pages, drafts included, that link to it already. */
+export type SuggestedChannel = {
+  channel: YouTubeChannel | null
+  listedOn: { pageId: string; name: string; published: boolean }[]
 }
 export type PageManager = { id: string; name: string; role: PageRole; self: boolean }
 /** An unused owner handover code; the code itself is returned only once, when issued. */
@@ -285,6 +328,8 @@ export type NotificationKind =
   | "REPORT_RESOLVED"
   | "PAGE_CLAIM_APPROVED"
   | "PAGE_CLAIM_REJECTED"
+  | "CHANNEL_SUGGESTION_APPROVED"
+  | "CHANNEL_SUGGESTION_REJECTED"
   | "PAGE_OWNERSHIP_RECEIVED"
   | "PAGE_MEMBERSHIP_REVOKED"
 /**
@@ -293,7 +338,8 @@ export type NotificationKind =
  */
 export type CommunityNotification = {
   id: string
-  pageId: string
+  /** Null when no page is behind it, as for a nominated person who got none. */
+  pageId: string | null
   kind?: NotificationKind | null
   parameters?: Record<string, string>
   message?: string | null

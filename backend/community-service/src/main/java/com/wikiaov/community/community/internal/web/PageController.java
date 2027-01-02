@@ -63,10 +63,11 @@ public class PageController implements PageApi {
     @GetMapping(path = ApiPaths.ROOT + "/pages", version = "1")
     public PageSlice<Profile> pages(@RequestParam(required = false) String kind,
             @RequestParam(defaultValue = "") String q, @RequestParam(required = false) String personRole,
-            @RequestParam(required = false) UUID organizationId, @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "24") int size) {
-        QueryParameters.requireOnly(request, Set.of("kind", "q", "personRole", "organizationId", "page", "size"));
-        return profiles.list(kind, q, personRole, organizationId, page, size, false);
+            @RequestParam(required = false) UUID organizationId, @RequestParam(defaultValue = "false") boolean channel,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "24") int size) {
+        QueryParameters.requireOnly(request,
+                Set.of("kind", "q", "personRole", "organizationId", "channel", "page", "size"));
+        return profiles.list(kind, q, personRole, organizationId, channel, page, size, false);
     }
 
     @Override

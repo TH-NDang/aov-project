@@ -15,14 +15,21 @@ export const SEARCH_GROUP_SIZE = 8
  * The pages a search finds besides the teams and people of competitions: who organizes, the circuits, and the creators,
  * whose pages stand for no one in a competition.
  */
-export type PageScope = { kind: ProfileKind; personRole?: PersonRole }
+export type PageScope = { kind: ProfileKind; personRole?: PersonRole; channel?: true }
 export const PAGE_SCOPES: readonly PageScope[] = [
   { kind: "ORGANIZATION" },
   { kind: "CIRCUIT" },
   { kind: "PERSON", personRole: "CREATOR" },
 ]
-const scopeKey = ({ kind, personRole }: PageScope) => (personRole ? `${kind}:${personRole}` : kind)
-const scopeQuery = ({ kind, personRole }: PageScope) => ({ kind, ...(personRole ? { personRole } : {}) })
+/** The players whose page links a YouTube channel; most have none, and their pages are long. */
+export const PLAYER_CHANNELS: PageScope = { kind: "PLAYER", channel: true }
+const scopeKey = ({ kind, personRole, channel }: PageScope) =>
+  [kind, personRole, channel && "channel"].filter(Boolean).join(":")
+const scopeQuery = ({ kind, personRole, channel }: PageScope) => ({
+  kind,
+  ...(personRole ? { personRole } : {}),
+  ...(channel ? { channel: "true" } : {}),
+})
 
 /** Pages of one scope whose name holds the search. */
 export const pageSearchQuery = (scope: PageScope, query: string) =>

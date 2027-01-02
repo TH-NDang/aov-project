@@ -3,15 +3,25 @@ import type {
   PageSlice,
   ProfileContent,
   ProfileKind,
+  ChannelSuggestion,
   PageClaim,
   PageManager,
   PageHandover,
   PageLive,
   CommunityReport,
   PersonRoleFilter,
+  SuggestedChannel,
   TeamAffiliation,
 } from "@aov/community-contracts"
 import { communityRequest } from "@/app/auth/session"
+
+/** An answer to a suggested channel: `replace` takes the channel before away, `page` is the one to make. */
+export interface ChannelAnswer {
+  approve: boolean
+  resolution: string
+  replace?: boolean
+  page?: { name: string; code: string; country: string | null }
+}
 
 const pages = ["community-pages"] as const
 const directory = [...pages, "directory"] as const
@@ -31,6 +41,9 @@ export const pageKeys = {
     [...pages, actorKey, organizationId, "owned-teams"] as const,
   claims: (actorKey: string) => [...pages, actorKey, "claims"] as const,
   reports: (actorKey: string) => [...pages, actorKey, "reports"] as const,
+  channelSuggestions: (actorKey: string) => [...pages, actorKey, "channel-suggestions"] as const,
+  /** What the channel of a suggestion is; the same whoever asks. */
+  suggestedChannel: (id: string) => ["suggested-channel", id] as const,
   picker: (actorKey: string, search: string) => [...pages, actorKey, "picker", search] as const,
   referencePicker: (actorKey: string, kind: ProfileKind | "", search: string) =>
     [...pages, actorKey, "reference-picker", kind, search] as const,
@@ -90,6 +103,13 @@ export const pageApi = {
   claims: (size: number) => communityRequest<PageSlice<PageClaim>>(`/admin/page-claims?size=${size}`),
   decide: (entry: PageClaim, approve: boolean, resolution: string) =>
     send<PageClaim>(`/admin/page-claims/${entry.id}/decision`, "POST", { version: entry.version, approve, resolution }),
+  /** YouTube channels readers suggested, for a page or for a person without one, not yet answered. */
+  channelSuggestions: (size: number) =>
+    communityRequest<PageSlice<ChannelSuggestion>>(`/admin/channel-suggestions?size=${size}`),
+  suggestedChannel: (id: string) => communityRequest<SuggestedChannel>(`/admin/channel-suggestions/${id}/channel`),
+  /** Puts the channel on the page, makes the page of a nominated person, or refuses with words the sender reads. */
+  answerChannel: (id: string, answer: ChannelAnswer) =>
+    send<ChannelSuggestion>(`/admin/channel-suggestions/${id}/decision`, "POST", answer),
   members: (id: string) => communityRequest<PageManager[]>(`/me/pages/${id}/members`),
   revoke: (id: string, memberId: string) => send<void>(`/me/pages/${id}/members/${memberId}/revoke`, "POST"),
   handover: (id: string) => communityRequest<PageHandover>(`/admin/pages/${id}/handover`),

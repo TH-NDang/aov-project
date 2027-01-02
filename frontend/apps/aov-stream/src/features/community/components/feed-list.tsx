@@ -19,7 +19,7 @@ import {
   type FeedRow as FeedRowName,
 } from "../model/feed-order"
 import { PostCard } from "./community-post"
-import { FeedCreators, FeedShorts } from "./feed-rows"
+import { FeedPeople, FeedShorts } from "./feed-rows"
 import { OtherRegions } from "./other-regions"
 import { usePostDetail } from "./post-detail"
 import { VideoEntry } from "./video-entry"
@@ -126,8 +126,9 @@ export function FeedList({ about, shown }: { about?: string; shown?: ReadonlySet
 const SUBJECT_ROWS = [[1, "shorts"]] as const
 
 const ROWS: Record<FeedRowName, () => ReactNode> = {
-  creators: () => <FeedCreators />,
+  creators: () => <FeedPeople kind="PERSON" />,
   shorts: () => <FeedShorts />,
+  players: () => <FeedPeople kind="PLAYER" />,
   regions: () => <OtherRegions />,
 }
 

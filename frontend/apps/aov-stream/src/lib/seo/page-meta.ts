@@ -106,15 +106,15 @@ export function teamsMeta(say: LocaleText): StreamPageMeta {
   }
 }
 
-/** The official channels of each region and the creators'. */
+/** The official channels of each region, the creators' and the players'. */
 export function channelsMeta(say: LocaleText): StreamPageMeta {
   const crumb = channelsCrumb(say)
   return {
     title: `${crumb.name} — ${STREAM_SITE_NAME}`,
     heading: crumb.name,
     description: say(
-      "Các kênh Liên Quân Mobile chính thức của từng khu vực và nhà sáng tạo, xếp theo hot nhất, mới nhất hoặc uy tín.",
-      "The official Arena of Valor channels of each region and the creators: the hottest, the newest, the most trusted.",
+      "Các kênh Liên Quân Mobile chính thức của từng khu vực, nhà sáng tạo và tuyển thủ, xếp theo hot nhất, mới nhất hoặc uy tín.",
+      "The official Arena of Valor channels of each region, the creators and the players: the hottest, the newest, the most trusted.",
     ),
     path: crumb.path,
     breadcrumbs: trail(crumb),
@@ -128,8 +128,8 @@ export function liveMeta(say: LocaleText): StreamPageMeta {
     title: `${crumb.name} — ${STREAM_SITE_NAME}`,
     heading: crumb.name,
     description: say(
-      "Các buổi phát trực tiếp Liên Quân Mobile của kênh chính thức và nhà sáng tạo: đang phát, sắp phát và vừa xong.",
-      "Arena of Valor broadcasts of the official channels and creators: live now, coming up and just ended.",
+      "Các buổi phát trực tiếp Liên Quân Mobile của kênh chính thức, nhà sáng tạo và tuyển thủ: đang phát, sắp phát và vừa xong.",
+      "Arena of Valor broadcasts of the official channels, creators and players: live now, coming up and just ended.",
     ),
     path: crumb.path,
     breadcrumbs: trail(crumb),

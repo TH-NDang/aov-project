@@ -23,6 +23,8 @@ import type {
   LiveNow,
   MemberSettings,
   OfficialChannel,
+  ChannelCheck,
+  ChannelSuggestion,
   PageClaim,
   PageManager,
   PageSlice,
@@ -37,9 +39,16 @@ import type {
   YouTubePageChannels,
   YouTubeUploadForm,
   YouTubeVideoPage,
+  SuggestedPerson,
 } from "@aov/community-contracts"
 import type { LibraryVideo } from "@aov/ui/lib/video-library"
-import { competitionPagePlayerNames } from "./player-names"
+import {
+  competitionPagePlayerNames,
+  feedVideoPlayerName,
+  feedVideosPlayerNames,
+  livePlayerNames,
+  pagesPlayerNames,
+} from "./player-names"
 import { communityGetAll, communityRequest } from "./stream-api"
 import type { HistoryKind, Query } from "./community-keys"
 
@@ -66,20 +75,26 @@ export const communityApi = {
   posts: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/posts", query)),
   feed: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/me/feed", query)),
   /** The videos of the feed (ADR-073): `form` and, for those about one subject, `about`. */
-  feedVideos: (query: Query) => communityRequest<PageSlice<FeedVideo>>(list("/feed/videos", query)),
-  feedVideo: (videoId: string) => communityRequest<FeedVideo>(`/feed/videos/${id(videoId)}`),
+  feedVideos: (query: Query) =>
+    communityRequest<PageSlice<FeedVideo>>(list("/feed/videos", query)).then(feedVideosPlayerNames),
+  /** One video of each creator's and player's channel that still publishes (ADR-108): `kind`, `region`, `size`. */
+  feedPicks: (query: Query) =>
+    communityRequest<{ items: FeedVideo[] }>(list("/feed/picks", query)).then(feedVideosPlayerNames),
+  feedVideo: (videoId: string) => communityRequest<FeedVideo>(`/feed/videos/${id(videoId)}`).then(feedVideoPlayerName),
   /** The videos to watch after one: of its show, about its hero, of its channel, then the newest. */
   videosAfter: (videoId: string, size: number) =>
-    communityRequest<{ items: FeedVideo[] }>(list(`/feed/videos/${id(videoId)}/next`, { size: String(size) })),
+    communityRequest<{ items: FeedVideo[] }>(list(`/feed/videos/${id(videoId)}/next`, { size: String(size) })).then(
+      feedVideosPlayerNames,
+    ),
   /** The official channels' videos that follow a player through a match (ADR-111): of a `playerId` or a `seriesId`. */
   playerViews: (query: Query) => communityRequest<PageSlice<LibraryVideo>>(list("/videos", query)),
   /** What the site's channels broadcast now, soon and lately (ADR-089). */
-  liveNow: () => communityRequest<LiveNow>("/feed/live"),
+  liveNow: () => communityRequest<LiveNow>("/feed/live").then(livePlayerNames),
   /** The official channels' videos: `region` (or `GLOBAL`) and `channel` narrow them. */
   officialVideos: (query: Query) => communityRequest<PageSlice<FeedVideo>>(list("/feed/official/videos", query)),
   officialChannels: () => communityRequest<{ items: OfficialChannel[] }>("/feed/official/channels"),
   /** The pages that posted or published a video lately. */
-  activePages: () => communityRequest<{ items: ActivePage[] }>("/feed/pages"),
+  activePages: () => communityRequest<{ items: ActivePage[] }>("/feed/pages").then(pagesPlayerNames),
   /** The heroes several voices talk about this week. */
   pagePosts: (pageId: string, query: Query, { manage, personal }: { manage: boolean; personal: boolean }) =>
     communityRequest<PageSlice<CommunityPost>>(
@@ -220,6 +235,7 @@ export const communityApi = {
 
   managedPages: () => communityRequest<CommunityProfile[]>("/me/pages"),
   claims: () => communityRequest<PageClaim[]>("/me/claims"),
+  channelSuggestions: () => communityRequest<ChannelSuggestion[]>("/me/channel-suggestions"),
   managedPage: (pageId: string) => communityRequest<CommunityProfile>(`/me/pages/${pageId}/profile`),
   viewer: (pageId: string) => communityRequest<PageViewer>(`/me/pages/${pageId}`),
   savePresentation: (pageId: string, body: { version: number; content: unknown }) =>
@@ -272,6 +288,20 @@ export const communityApi = {
   /** A claim of a page, or a correction suggested for it. */
   sendPageRequest: (pageId: string, kind: "claims" | "reports", body: { evidence: string } | { reason: string }) =>
     communityRequest(`/me/pages/${pageId}/${kind}`, { body }),
+  /** Which channel a link names and the pages that have it. */
+  checkChannel: (url: string) =>
+    communityRequest<ChannelCheck>(`/me/channel-check?${new URLSearchParams({ url }).toString()}`),
+  /** Another YouTube channel for a page. */
+  suggestChannel: (pageId: string, body: { url: string; note: string | null }) =>
+    communityRequest<ChannelSuggestion>(`/me/pages/${pageId}/channel-suggestions`, { body }),
+  /** A creator or player the site has no page of, with their channel. */
+  nominateChannel: (body: {
+    name: string
+    person: SuggestedPerson
+    country: string | null
+    url: string
+    note: string | null
+  }) => communityRequest<ChannelSuggestion>("/me/channel-nominations", { body }),
   startLive: (pageId: string, body: { url: string; title: string }) =>
     communityRequest(`/me/pages/${pageId}/live`, { method: "PUT", body }),
   endLive: (pageId: string) => communityRequest(`/me/pages/${pageId}/live/end`, { body: {} }),

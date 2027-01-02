@@ -4,8 +4,9 @@ import type { FeedPost, ProfileKind } from "./pages"
 /** How a video of the feed is watched: across the screen, or upright in a list that swipes. */
 export type FeedVideoForm = "VIDEO" | "SHORT"
 /**
- * Who published a video of the feed; `pageId` and `pageCode` name the channel's page on Stream, when it has one, and
- * `region` the region that page names, as a two-letter code; null for a channel of no single region.
+ * Who published a video of the feed; `pageId` and `pageCode` name the channel's page on Stream, when it has one,
+ * `pageKind` tells a player's from a creator's, and `region` is the region that page names, as a two-letter code; null
+ * for a channel of no single region.
  */
 export type FeedVideoChannel = {
   id: string
@@ -15,10 +16,11 @@ export type FeedVideoChannel = {
   official: boolean
   pageId: string | null
   pageCode: string | null
+  pageKind?: ProfileKind | null
   region: string | null
 }
 /**
- * A video of the feed (03, ADR-073): of an official channel or of a creator's page. `id` is its YouTube id and
+ * A video of the feed (03, ADR-073): of an official channel or of a creator's or player's page. `id` is its YouTube id and
  * `subjects` the heroes its title names, each `hero:id`. `viewCount` of a broadcast that is on is how many follow it.
  */
 export type FeedVideo = {

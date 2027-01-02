@@ -40,3 +40,11 @@ test("a kind this app does not know yet falls back to the stored sentence or a g
   assert.equal(notificationText(newer, english), "You have a new notification.")
   assert.equal(notificationText({ ...newer, message: "Stored sentence" }, english), "Stored sentence")
 })
+
+test("the answer to a suggested channel names whom it was for", () => {
+  const taken = line({ kind: "CHANNEL_SUGGESTION_APPROVED", parameters: { pageName: "KAWHI" } })
+  const refused = line({ pageId: null, kind: "CHANNEL_SUGGESTION_REJECTED", parameters: { pageName: "Bé Mây" } })
+
+  assert.equal(notificationText(taken, english), "The channel you suggested is on the page of KAWHI now. Thank you!")
+  assert.equal(notificationText(refused, vietnamese), "Kênh bạn góp ý cho Bé Mây chưa được nhận.")
+})

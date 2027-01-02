@@ -37,6 +37,8 @@ export const communityKeys = {
   postsAbout: (about: string, size: number) => ["community-feed", "about", about, size] as const,
   feedVideos: (form: string, about?: string, official?: boolean) =>
     ["feed-videos", form, about ?? null, official ?? null] as const,
+  feedPicks: (kind: string | undefined, region: string | undefined, size: number) =>
+    ["feed-picks", kind ?? null, region ?? null, size] as const,
   feedVideo: (videoId: string) => ["feed-video", videoId] as const,
   videosAfter: (videoId: string) => ["feed-video", videoId, "next"] as const,
   playerViews: (whose: Readonly<Query>, locale: string) => ["player-views", whose, locale] as const,
@@ -73,6 +75,9 @@ export const communityKeys = {
   competitionFeed: (filter: Query, size: number) => ["published-competitions", "feed", filter, size] as const,
   managedPages: (revision: number) => ["managed-pages", revision] as const,
   claims: (revision: number) => ["my-claims", revision] as const,
+  channelSuggestionAll: ["my-channel-suggestions"] as const,
+  channelSuggestions: (revision: number) => ["my-channel-suggestions", revision] as const,
+  channelCheck: (url: string) => ["channel-check", url] as const,
   managedPageAll: ["managed-page"] as const,
   managedPage: (revision: number, pageId: string) => ["managed-page", revision, pageId] as const,
   viewerAll: ["page-viewer"] as const,
