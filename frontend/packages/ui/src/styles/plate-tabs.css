@@ -4,12 +4,18 @@
  * of a page, whose whole content under them belongs to the chosen one, open into it instead (open-tabs.css).
  *
  * `.plate-tabs` is the row; its chosen child is told by `aria-current`, `aria-selected` or `aria-pressed`. A row whose
- * mark is an element that glides gives that element `.plate-tabs-mark` instead.
+ * mark is an element that glides gives that element, as large as a choice, `.plate-tabs-mark` instead: the plate lies a
+ * little inside it, clear of the frame the row stands in.
  */
 @layer components {
   .plate-tabs > :is([aria-current], [aria-selected="true"], [aria-pressed="true"]),
-  .plate-tabs-mark {
+  .plate-tabs-mark::before {
     border-radius: var(--aov-radius-control);
     background: color-mix(in srgb, var(--aov-text) 10%, transparent);
+  }
+  .plate-tabs-mark::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
   }
 }
