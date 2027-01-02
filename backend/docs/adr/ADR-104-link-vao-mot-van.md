@@ -27,10 +27,17 @@ khắc giao tranh, và "có link thì preview phải đủ thông tin để hi�
     (ADR-102) và pha người ghi dùng chung cách gọi này.
   - Tên không có trong ván thì link mở ván đó. Ván không có video, hoặc giao tranh không biết ở giây nào của video, thì trang
     trận chuyển sang trang của ván và mở đúng chỗ ở đó.
-- **Phòng xem có hai phần để chọn: Đội hình và Giao tranh.** Giao tranh là danh sách các pha của ván theo thứ tự: giờ, nơi
-  đánh, số mạng mỗi đội, mục tiêu đã lấy, tỉ số mạng sau đó. Bấm thì video chạy từ ngay trước pha đó, pha đang chiếu được
+- **Phòng xem có hai phần để chọn: Đội hình và Giao tranh.** Giao tranh là danh sách các pha của ván theo thứ tự, mỗi pha đọc
+  như một câu: giờ, logo đội hơn, "BME thắng 2–1", dưới đó là nơi đánh và mục tiêu đã lấy. Bấm thì video chạy từ ngay trước pha đó, pha đang chiếu được
   đánh dấu. Danh sách chỉ mở khi người xem chọn, mặc định vẫn là Đội hình: thanh của ván vẫn là nơi đi tới từng mốc, như chủ dự
   án đã chốt ngày 06/12/2026. Vẫn không nói ai hạ ai.
+- **Không dùng thanh để nói hơn kém hay thời gian** (chủ dự án chọn kiểu ngày 02/01/2027). Thanh hai màu của giao tranh thành câu
+  chữ; đội mất ít mạng hơn thì "thắng", không hơn mạng mà vẫn được ghi là hơn thì "có lợi", không ai hơn thì "Hòa". Thẻ của
+  tuyển thủ bỏ các thanh theo phút: trước hết là các món giữ tới cuối ván, mỗi món có tên, giờ mua và món nó thay, rồi thứ tự
+  mua theo ba chặng (đến 8 phút, 8 đến 16 phút, sau 16 phút), món đã bán hoặc đã ghép có màu xám. Tổng chỉ số ngọc nằm sau huy
+  hiệu cấp của bảng ngọc.
+- **Tướng và trang bị trong đội hình của phòng xem là ô vuông không bo góc**, hàng món đã bán hoặc đã ghép lớn bằng ba phần tư hàng
+  trên.
 - **Nút chia sẻ đặt ở đúng thứ được chia sẻ**: trên thẻ chi tiết của từng tuyển thủ và trên từng giao tranh, ở cả phòng xem lẫn
   trang của ván. Nút của phòng xem thay nút chép link cũ: bảng chia sẻ (ADR-067) cho chọn Cả trận, Ván đang xem, Giao tranh
   đang chiếu hay Từ giây này, và mở sẵn ở giây đang xem khi video đã chạy.
@@ -39,10 +46,11 @@ khắc giao tranh, và "có link thì preview phải đủ thông tin để hi�
 - **`share-cards` vẽ ảnh và viết thẻ mô tả cho Stream** (ADR-066), cùng tiến trình với Wiki để không tốn thêm RAM. Hai app
   chung một kho ảnh đã vẽ và chung giới hạn 12 ảnh vẽ cùng lúc (`scripts/share/card-store.mts`). Bốn loại ảnh 1200×630, mỗi
   loại một cách bày:
-  - build: tên tuyển thủ, tướng, đường, đội; sáu món, phụ trợ, phù hiệu chính, ngọc; KDA khi có; thắng hay thua đội nào, sau
-    bao lâu; tranh của tướng bên phải;
-  - giao tranh: giờ và nơi đánh, mạng của mỗi đội, mười tướng với tên tuyển thủ, mục tiêu mỗi đội lấy được;
-  - ván: đội thắng, số mạng, mười tướng, thời lượng;
+  - build: logo đội, tên tuyển thủ, tướng, đường; sáu món, phụ trợ, phù hiệu chính; thắng hay thua đội nào, KDA khi có; tranh
+    của tướng giữ trọn nửa bên phải, không chữ hay hình nào đè lên;
+  - giao tranh: một câu lớn cạnh logo đội hơn ("BME thắng 2–1"), dưới là phút, ván, đội kia và mục tiêu đã lấy; mười tướng, đội
+    hơn đứng trước, đội kia mờ đi;
+  - ván: cùng cách bày, "BME thắng ván 3", số mạng và MVP ván;
   - trận: hai đội, tỷ số (chưa đấu thì giờ đấu kèm múi giờ), vòng, giải, đội thắng từng ván, FMVP hoặc POTM.
 - **Chữ của bảng chia sẻ và của thẻ xem trước là một** (`src/lib/seo/moment-meta.ts`, `match-card.ts`), nên người gửi thấy
   trước đúng thứ người nhận sẽ thấy. Không ghi tổng vàng của build.
