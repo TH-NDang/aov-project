@@ -108,9 +108,9 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
   đưa địa chỉ này, kể cả khi đang mở `/vi/so-su-menh`.
 - Link tới một build có xem trước riêng: service `share-cards` (`scripts/share-server.mts`, ADR-066) thay thẻ mô tả của trang
   Build bằng tên từng món và vẽ ảnh `/share/build/<ngôn ngữ>/<tướng>.jpg`. Chữ và luật đọc build nằm ở
-  `features/warehouse/build/shared-build.ts`, bố cục ảnh ở `scripts/share/draw-build.mts`. Chạy thử:
-  `VITE_WIKI_URL=… WIKI_API_TARGET=… WIKI_SITE_DIR=dist MEDIA_PUBLIC_BASE_URL=… node --experimental-strip-types
-  scripts/share-server.mts`, rồi mở địa chỉ ảnh ở cổng 8097.
+  `features/warehouse/build/shared-build.ts`, bố cục ảnh ở `scripts/share/draw-build.mts`. Chạy trên máy lập trình:
+  `pnpm share-cards` (địa chỉ mặc định ở `scripts/share-local.env`, biến đặt sẵn trong terminal được ưu tiên). Dev server của
+  Wiki và Stream chuyển `/share/` sang cổng 8097, nên bảng chia sẻ có ảnh ngay; không chạy thì bảng chỉ có chữ.
 - Trang một trang bị, phù hiệu, ngọc, phụ trợ dùng ảnh vẽ riêng làm `og:image` (`card` của `PageMeta`, ADR-067):
   `/share/entry/<phần>/<ngôn ngữ>/<mã>.jpg?v=<mã băm>`, chữ trên ảnh ở `src/lib/share-cards.ts`, bố cục ở
   `scripts/share/draw-entry.mts`. JSON-LD và sitemap vẫn dùng icon (`image`). Link tới trang Xếp đội hình có `u=` có
@@ -124,6 +124,11 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
 
 ## Stream
 
-Stream không có trang tĩnh. Mỗi trang gọi `<StreamHead title description noindex>` (`components/stream-head.tsx`);
+Trang tĩnh của Stream do `stream-prerender` viết (ADR-062). Mỗi trang gọi `<StreamHead title description noindex>` (`components/stream-head.tsx`);
 trang tài khoản, quản lý, lời mời, đăng nhập và địa chỉ không có trang đều `noindex`. Canonical lấy origin từ
 `VITE_WIKI_URL` cộng đường dẫn gốc của bản build (`/stream/`); thiếu biến này thì mọi trang `noindex`.
+
+Link vào một ván (`/matches/<series>?game=…`, thêm `player=`, `fight=` hoặc `at=`) có thẻ và ảnh riêng, trang trận có ảnh vẽ hai đội
+và tỷ số (ADR-103). Chữ ở `aov-stream/src/lib/seo/moment-meta.ts` và `match-card.ts`, dùng chung cho bảng chia sẻ, trang tĩnh
+và `share-cards`; bố cục ảnh ở `aov-stream/scripts/share/`. `canonical` luôn là trang của trận, `og:url` là link đã gửi
+(`sharedPath` của `StreamPageMeta`).
