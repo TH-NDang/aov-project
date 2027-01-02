@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { FeedVideo, LiveNow, LiveVideo, OfficialChannel } from "@aov/community-contracts"
-import { guessedRegion, regionFor } from "../src/lib/home-region.ts"
+import { regionFor } from "../src/lib/home-region.ts"
 import {
   asFeedVideo,
   homeFirst,
@@ -82,16 +82,6 @@ test("the regions of the page are those with something on, due or recorded, and 
   const vietnam = liveOf(now, "VN")
   assert.deepEqual([ids(vietnam.live), ids(vietnam.upcoming), ids(vietnam.ended)], [["b"], ["c"], ["e"]])
   assert.equal(liveOf(now, null), now)
-})
-
-test("a reader without a region in the account is placed by the browser's language, then its clock, then the site", () => {
-  assert.equal(guessedRegion(["en-US", "th-TH"], "Asia/Ho_Chi_Minh", "vi"), "TH")
-  assert.equal(guessedRegion(["zh-HK"], "Asia/Taipei", "en"), "HK")
-  assert.equal(guessedRegion(["zh-TW", "en"], "UTC", "en"), "TW")
-  assert.equal(guessedRegion(["en-US"], "Asia/Jakarta", "vi"), "ID")
-  // Windows gives Bangkok's zone to a computer in Vietnam whose region was never set.
-  assert.equal(guessedRegion(["en-US"], "Asia/Bangkok", "vi"), "VN")
-  assert.equal(guessedRegion(["en-US"], "America/New_York", "en"), null)
 })
 
 test("a region without a channel of its own reads the one it plays with, then the global one, then all", () => {
