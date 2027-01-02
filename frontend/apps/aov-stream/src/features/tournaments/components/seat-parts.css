@@ -1,0 +1,85 @@
+/*
+ * What a player brought and built, at a glance, in the watch room and in the lineup of a game's page. The seat it
+ * stands in places the parts in its grid (kit, items) and says how large they are (--seat-kit, --seat-item), how far
+ * apart they stand (--seat-kit-gap, --seat-gap), how high the kit's line is (--seat-kit-height), how far the items are
+ * under the hero (--seat-items-above), the ground of an empty place (--seat-empty) and how bright the other items are
+ * (--seat-others). In a mirrored seat, whose hero stands at the right, all of it runs from the hero outwards.
+ */
+.tn-seat-kit {
+  --reference-size: var(--seat-kit);
+  --reference-radius: 50%;
+  display: flex;
+  height: var(--seat-kit-height, auto);
+  align-self: start;
+  align-items: center;
+  gap: var(--seat-kit-gap, 4px);
+  grid-area: kit;
+}
+[data-mirrored] .tn-seat-kit {
+  flex-direction: row-reverse;
+}
+.tn-seat-items {
+  --aov-gear-corner: 0px;
+  display: grid;
+  min-width: 0;
+  align-self: center;
+  justify-items: start;
+  gap: var(--seat-gap);
+  grid-area: items;
+  margin-top: var(--seat-items-above, 0);
+}
+[data-mirrored] .tn-seat-items {
+  justify-items: end;
+}
+[data-mirrored] :is(.tn-seat-held, .tn-seat-others) {
+  direction: rtl;
+}
+.tn-seat-held {
+  --reference-size: var(--seat-item);
+  display: grid;
+  grid-template-columns: repeat(6, var(--seat-item));
+  gap: var(--seat-gap);
+}
+/*
+ * The other items: eight to the width of six, all of one grey, whatever became of each. Pointed at or opened, the seat
+ * brings them forward. Where more were recorded, the last place counts the rest.
+ */
+.tn-seat-others {
+  --seat-other: calc(var(--seat-item) * 0.75 - var(--seat-gap) * 0.25);
+  --reference-size: var(--seat-other);
+  display: grid;
+  grid-auto-columns: max-content;
+  grid-auto-flow: column;
+  gap: var(--seat-gap);
+}
+.tn-seat-others > span {
+  display: flex;
+  filter: grayscale(1);
+  opacity: var(--seat-others, 0.7);
+  transition: opacity 120ms;
+}
+.tn-seat-others > small {
+  display: grid;
+  width: var(--seat-other);
+  height: var(--seat-other);
+  place-items: center;
+  background: var(--seat-empty);
+  color: var(--hub-text-soft);
+  font: 700 10px/1 var(--hub-font);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+/* A place without an item, or one nobody read. Drawn where the system replaces the colours of the page. */
+.tn-seat-kit > i,
+.tn-seat-held > i {
+  border: 1px solid transparent;
+  background: var(--seat-empty);
+  aspect-ratio: 1;
+}
+.tn-seat-kit > i {
+  width: var(--seat-kit);
+  border-radius: 50%;
+}
+.tn-seat-held > i {
+  width: var(--seat-item);
+}

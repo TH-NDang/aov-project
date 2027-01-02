@@ -110,16 +110,17 @@ export function timelineRows(game: Pick<PublishedGame, "content">): TimelineRow[
   return toldEvents(game.content).map((event) => ({ event, side: event.side ?? null }))
 }
 
-/** The room a mark of the track takes, as a share of the game's length. */
+/** The room a mark of the track takes with its time under it, as a share of the game's length, and without. */
 const MARK = 0.046
+export const BARE_MARK = 0.028
 
 export type TrackMark = { event: TimelineEvent; share: number; level: number }
 
 /**
  * The moments of each side along the length of a game. A mark that would meet the one before it steps to the next
- * level, away from the line.
+ * level, away from the line. `room` is what a mark takes, as a share of the length.
  */
-export function trackLanes(rows: TimelineRow[], seconds: number) {
+export function trackLanes(rows: TimelineRow[], seconds: number, room = MARK) {
   const lane = (side: Side) => {
     const ends: number[] = []
     const marks = rows
@@ -128,7 +129,7 @@ export function trackLanes(rows: TimelineRow[], seconds: number) {
         const share = Math.min(1, Math.max(0, event.atSeconds / seconds))
         const free = ends.findIndex((end) => end <= share)
         const level = free < 0 ? ends.length : free
-        ends[level] = share + MARK
+        ends[level] = share + room
         return { event, share, level }
       })
     return { marks, levels: Math.max(1, ends.length) }

@@ -2,8 +2,9 @@ import type { PublishedGame, SeriesContent } from "@aov/community-contracts"
 import { currentTimeZone, dayKeyInZone, isValidTimeZone } from "@aov/ui/lib/time-zone"
 import { competitionMatchHref, matchState, type CompetitionMatch } from "./match-model.ts"
 import { matchSides, type MatchSide } from "./match-schedule.ts"
+import { seriesTeams } from "./tournament-model.ts"
 import { scoreAfter } from "./watch-place.ts"
-import type { Score, Story } from "./watch-types.ts"
+import type { Score, Story, WatchMatch, WatchSide } from "./watch-types.ts"
 
 export type RoomSide = { name: string; logoUrl?: string | null; logoDarkUrl?: string | null }
 
@@ -19,6 +20,23 @@ export type RoomNext = {
   /** Played on the same calendar day of the competition. */
   sameDay: boolean
   watchable: boolean
+}
+
+type Named = { name: string; shortName: string; logoUrl?: string; logoDarkUrl?: string | null }
+
+/** A team of a match as the parts of its room read it. */
+export const watchSide = (id: string | null, { name, shortName, logoUrl, logoDarkUrl }: Named): WatchSide => ({
+  id,
+  name,
+  shortName,
+  logoUrl: logoUrl ?? null,
+  logoDarkUrl: logoDarkUrl ?? null,
+})
+
+/** Both teams of a match as one of its games names them, in the order of the series. */
+export function gameTeams(game: Pick<PublishedGame, "series" | "teams">, locale: string): WatchMatch["teams"] {
+  const [a, b] = seriesTeams(game, locale)
+  return { A: watchSide(a.teamId, a), B: watchSide(b.teamId, b) }
 }
 
 type HeadScore = { teamId?: string | null; score: number | null }

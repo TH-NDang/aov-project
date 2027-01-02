@@ -50,6 +50,15 @@
   align-items: center;
   gap: 8px;
 }
+/* On the first team's half the sign is next to the time too; the list of the fights has one column on a phone. */
+li[data-slot="a"] .tn-moment-taken {
+  flex-direction: row-reverse;
+}
+@media (max-width: 899.98px) {
+  .tn-fights li[data-slot="a"] .tn-moment-taken {
+    flex-direction: row;
+  }
+}
 .tn-moment-taken > svg {
   flex: none;
   color: var(--hub-text-soft);

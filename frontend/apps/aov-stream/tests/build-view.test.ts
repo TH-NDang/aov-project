@@ -20,8 +20,9 @@ import {
   inventoryTimes,
   isRecorded,
   lineupRecord,
-  pathChart,
+  pathPhases,
   seatBuild,
+  seatParts,
   shownBuild,
   type BuiltItem,
   type OtherItem,
@@ -74,7 +75,7 @@ test("an item a later one grew from went into it, and is told by it with the tim
     build.path.map((built) => built.fate),
     ["UPGRADED", "HELD"],
   )
-  assert.deepEqual(build.path[0]!.next, { item: { id: "spear" }, atSeconds: 420, at: 1 })
+  assert.deepEqual(build.path[0]!.next, { item: { id: "spear" }, atSeconds: 420 })
   assert.deepEqual(ids(build.end), ["spear"])
   assert.deepEqual(build.end[0]!.from, [{ item: { id: "sword" }, atSeconds: 180 }])
 })
@@ -90,7 +91,7 @@ test("an item a later one replaces was sold for it", () => {
     build.path.map((built) => built.fate),
     ["SOLD", "HELD", "HELD"],
   )
-  assert.equal(build.path[0]!.next?.at, 2)
+  assert.equal(build.path[0]!.next?.item.id, "revive")
   assert.deepEqual(build.path[2]!.replaces, [{ item: { id: "boots" }, atSeconds: 190 }])
   assert.deepEqual(ids(build.end), ["spear", "revive"])
 })
@@ -134,28 +135,24 @@ test("items known by name alone are the same in any case", () => {
   )
 })
 
-test("a path is drawn over the minutes of a game only where its length and every time are known", () => {
+test("the items of a path stand by the part of the game they were bought in", () => {
   const { path } = pathOf(
     step("sword", { atSeconds: 120 }),
-    step("boots", { atSeconds: 240 }),
-    step("spear", { from: [{ id: "sword" }], atSeconds: 600 }),
-    step("armor", { sold: true, atSeconds: 900 }),
+    step("boots", { atSeconds: 479 }),
+    step("spear", { atSeconds: 480 }),
+    step("armor"),
+    step("revive", { atSeconds: 960 }),
   )
+  const told = (steps: typeof path) => pathPhases(steps).map(({ phase, steps }) => [phase, ids(steps)])
 
-  assert.deepEqual(pathChart(path, 1200), {
-    bars: [
-      { from: 0.1, to: 0.5, open: false },
-      { from: 0.2, to: 1, open: false },
-      { from: 0.5, to: 1, open: false },
-      { from: 0.75, to: 1, open: true },
-    ],
-    ticks: [0, 300, 600, 900],
-  })
-  assert.deepEqual(pathChart(path, 1351)?.ticks, [0, 300, 600, 900], "the last mark keeps clear of the end")
-  assert.deepEqual(pathChart(path, 1000)?.ticks, [0, 300, 600], "a mark close to the end gives way to it")
-  assert.equal(pathChart(path, null), null)
-  assert.equal(pathChart(path, 800), null, "an item bought after the end of the game")
-  assert.equal(pathChart([...path, { ...path[0]!, atSeconds: null }], 1200), null)
+  assert.deepEqual(told(path), [
+    ["EARLY", ["sword", "boots"]],
+    ["MIDDLE", ["spear", "armor"]],
+    ["LATE", ["revive"]],
+  ])
+  assert.deepEqual(told(path.slice(0, 1)), [["EARLY", ["sword"]]], "a part without items is left out")
+  assert.deepEqual(told([path[3]!]), [[null, ["armor"]]], "without any time they are one list")
+  assert.deepEqual(told([]), [])
 })
 
 test("the last inventory stands in for a build nobody wrote down", () => {
@@ -492,6 +489,14 @@ test("a game counts the seats each thing is recorded for", () => {
   )
 
   assert.deepEqual(record, { spells: 1, enchantments: 1, items: 2 })
+})
+
+test("a lineup keeps room only for what somebody of the game has", () => {
+  const nothing = { kit: false, arcana: false, items: false }
+
+  assert.deepEqual(seatParts(game([seat({ playerId: "p1" })])), nothing)
+  assert.deepEqual(seatParts(game([seat({ build: [step("spear")] })])), { ...nothing, items: true })
+  assert.deepEqual(seatParts(game([seat({ spell: { id: "flash" } })])), { ...nothing, kit: true })
 })
 
 const bans = (...counts: number[]) =>

@@ -118,12 +118,13 @@ export function PublicDrawerContent({
   children,
   className,
   title,
+  pageTitle = title,
   ...props
-}: ComponentProps<typeof DrawerContent> & { title?: string }) {
+}: ComponentProps<typeof DrawerContent> & { title?: string; pageTitle?: string }) {
   const page = useSheetPage()
   if (page)
     return (
-      <SheetPageContent {...props} className={className} title={title}>
+      <SheetPageContent {...props} className={className} title={pageTitle}>
         {children}
       </SheetPageContent>
     )
@@ -240,11 +241,13 @@ export function DialogDescription({ asChild, ...props }: ComponentProps<typeof D
   return <DrawerPrimitive.Description data-slot="dialog-description" asChild={asChild} {...props} />
 }
 
+/** `pageTitle` names the dialog in the bar of the page it becomes when it opens from inside a phone's sheet. */
 export function DialogContent({
   showCloseButton = true,
+  pageTitle,
   children,
   ...props
-}: ComponentProps<typeof DialogBase.DialogContent>) {
+}: ComponentProps<typeof DialogBase.DialogContent> & { pageTitle?: string }) {
   const { mobile } = useContext(OverlayContext)
   if (!mobile)
     return (
@@ -252,7 +255,11 @@ export function DialogContent({
         {children}
       </DialogBase.DialogContent>
     )
-  return <PublicDrawerContent {...props}>{children}</PublicDrawerContent>
+  return (
+    <PublicDrawerContent pageTitle={pageTitle} {...props}>
+      {children}
+    </PublicDrawerContent>
+  )
 }
 
 export function PopoverContent({

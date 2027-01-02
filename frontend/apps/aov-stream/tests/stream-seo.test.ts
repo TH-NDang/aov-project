@@ -273,7 +273,8 @@ test("a match's card names both teams, the round and the score, at its competiti
   assert.equal(final.meta.title, `Đội A vs Đội B — AWC 2026 · ${STREAM_SITE_NAME}`)
   assert.equal(final.meta.heading, "Đội A vs Đội B")
   assert.ok(final.meta.description?.includes("AWC 2026: Đội A 3–1 Đội B."), final.meta.description)
-  assert.deepEqual(final.meta.image, { url: "/media/awc.png" }, "the tournament's logo, as it has no key art")
+  assert.match(final.meta.image!.url, /^\/share\/match\/vi\/c1\/F\.jpg\?v=\w+$/, "the picture drawn of the match")
+  assert.equal(final.meta.image!.alt, "Đội A vs Đội B, AWC 2026")
   assert.equal(final.meta.noindex, false)
   assert.deepEqual(
     final.meta.breadcrumbs?.map((crumb) => crumb.path),
@@ -298,9 +299,11 @@ test("a match to come tells its day, and one whose teams are still open is not i
   const [semi, other, final] = competitionMatches([view])
   const next = matchMeta(semi!, "vi-VN")
   assert.ok(next.description?.endsWith("Đội A gặp Đội B ngày 20/12/2026, BO5."), next.description)
-  assert.deepEqual(next.image, { url: "/media/dong.jpg", wide: true })
+  assert.match(next.image!.url, /^\/share\/match\/vi\/competition\/S1\.jpg/)
   assert.ok(matchMeta(other!, "vi-VN").description?.endsWith("Đội C gặp Đội D, BO5."))
-  assert.equal(matchMeta(final!, "vi-VN").noindex, true)
+  const open = matchMeta(final!, "vi-VN")
+  assert.equal(open.noindex, true)
+  assert.deepEqual(open.image, { url: "/media/dong.jpg", wide: true }, "nobody to draw, so the tournament's key art")
 })
 
 test("a match opened by its series has the same page at that address, which the sitemap leaves out", () => {

@@ -11,6 +11,8 @@ export default defineConfig({
     proxy: {
       "/api/wiki": { target: process.env.WIKI_API_TARGET || "http://localhost:8080", changeOrigin: true },
       "/api/community": { target: process.env.COMMUNITY_API_TARGET || "http://localhost:8082", changeOrigin: true },
+      // The drawn pictures of shared links (ADR-066); a page without them shows its preview in words.
+      "/share/": { target: process.env.SHARE_CARDS_TARGET || "http://localhost:8097", changeOrigin: true },
       "/media/": {
         target: process.env.WIKI_MEDIA_FILER_TARGET || "http://localhost:8888",
         changeOrigin: true,
@@ -31,6 +33,8 @@ export default defineConfig({
     proxy: {
       "/api/wiki": { target: process.env.WIKI_API_TARGET || "http://localhost:8080", changeOrigin: true },
       "/api/community": { target: process.env.COMMUNITY_API_TARGET || "http://localhost:8082", changeOrigin: true },
+      // The drawn pictures of shared links (ADR-066); a page without them shows its preview in words.
+      "/share/": { target: process.env.SHARE_CARDS_TARGET || "http://localhost:8097", changeOrigin: true },
       "/media/": {
         target: process.env.WIKI_MEDIA_FILER_TARGET || "http://localhost:8888",
         changeOrigin: true,

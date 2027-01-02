@@ -140,6 +140,21 @@
   flex: 0 1 auto;
   margin-right: auto;
 }
+.tn-room-way[data-views] > :first-child {
+  margin-right: auto;
+}
+.tn-room-way[data-views] > p {
+  margin-right: 0;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: right;
+}
+/* Where the games are not tabs, the choice of what to see of one has a line under its name. */
+.tn-room-views-line {
+  display: flex;
+  flex: none;
+  padding-bottom: 8px;
+}
 /* Beside a narrow video, or under a turned phone's line, the tabs are smaller and the game on is its number alone. */
 @container tn-room-side (max-width: 300px) {
   .tn-room-now[data-tabs] {

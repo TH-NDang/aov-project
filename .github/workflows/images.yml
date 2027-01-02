@@ -106,4 +106,4 @@ jobs:
         if: matrix.image == 'web'
         run: |
           docker run --rm --user node --read-only "${{ steps.name.outputs.ref }}" node --experimental-strip-types \
-            --disable-warning=ExperimentalWarning scripts/share-server.mts --self-check
+            --disable-warning=ExperimentalWarning apps/aov-wiki/scripts/share-server.mts --self-check

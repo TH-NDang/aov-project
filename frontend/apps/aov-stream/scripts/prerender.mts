@@ -20,39 +20,18 @@ import {
   type StreamCatalog,
   type StreamStaticPage,
 } from "../src/lib/seo/static-pages.ts"
+import { apiReader, type Reader } from "./public-api.mts"
 
 /** A whole competition is large, so they come a few at a time; pages are small. The API allows up to 100. */
 const COMPETITION_PAGE_SIZE = 25
 const PAGE_SIZE = 100
+/** How many times a list that keeps changing is read from its start. */
 const ATTEMPTS = 3
-const REQUEST_TIMEOUT_MS = 60_000
 /** Directories written only by this script; removing them is how what was withdrawn disappears. */
 const OWNED_DIRECTORIES = ["competitions", "matches", "teams", "players", "people", "pages", "posts", "credits"]
 
 /** The API answered, with no competition at all: a new system, or a fault that must not wipe the pages online. */
 export class NothingPublished extends Error {}
-
-function apiReader(apiBase: string, retryDelayMs: number) {
-  return async function read<T>(apiPath: string, params: Record<string, string>): Promise<T> {
-    const url = `${apiBase.replace(/\/$/, "")}/api/community/v1${apiPath}?${new URLSearchParams(params)}`
-    let failure: unknown
-    for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
-      try {
-        // No credentials: only what any anonymous reader can see may reach a static page.
-        const response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
-        if (response.ok) return (await response.json()) as T
-        failure = new Error(`${url} answered ${response.status}`)
-        if (response.status !== 429 && response.status < 500) break
-      } catch (error) {
-        failure = error
-      }
-      if (attempt < ATTEMPTS) await new Promise((resolve) => setTimeout(resolve, retryDelayMs * attempt))
-    }
-    throw failure
-  }
-}
-
-type Reader = ReturnType<typeof apiReader>
 
 /**
  * Every row of a list. A list that changed while it was read, so that a row moved from one page to another or the
@@ -76,7 +55,7 @@ async function readAll<T>(read: Reader, apiPath: string, size: number, idOf: (ro
 
 /** What anonymous readers see, with names written as Stream shows them (src/lib/player-names.ts). */
 export async function readCatalog(apiBase: string, retryDelayMs = 1000): Promise<StreamCatalog> {
-  const read = apiReader(apiBase, retryDelayMs)
+  const read = apiReader(apiBase, { retryDelayMs })
   // One list after the other, so the API never answers more than one of these reads at a time.
   const competitions = await readAll<CompetitionView>(read, "/competitions", COMPETITION_PAGE_SIZE, ({ id }) => id)
   const pages = await readAll<CommunityProfile>(read, "/pages", PAGE_SIZE, ({ id }) => id)

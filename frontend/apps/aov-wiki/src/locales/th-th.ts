@@ -2884,6 +2884,7 @@ export const phrases: Phrases = {
   "Old picture of {0}": "ภาพเก่าของ {0}",
   Copy: "คัดลอก",
   "Share to": "แชร์ไปยัง",
+  "What to share": "เลือกส่วนที่จะแชร์",
   "Tournaments and the player community": "การแข่งขันและชุมชนผู้เล่น",
   "{0} enchantments": "พลังแฝง {0}",
   "{0} talent": "สกิลชาเลนเจอร์ {0}",

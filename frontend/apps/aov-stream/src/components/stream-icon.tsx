@@ -11,6 +11,8 @@ const paths = {
   female: "M17.5 8.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0ZM12 14v7.5M8.5 18h7",
   everyone: "M15.5 11.5a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM14 8l5.5-5.5m-5 0h5v5M10.5 16.5V22m-3-2.7h6",
   sword: "m4 3 14 14-2 2L2 5V3h2m11 12 5 5m-7-3 5 5m-2-2 3 3",
+  /** The teamfights of a game: two swords crossed. */
+  fight: "M3.5 3.5 17 17M20.5 3.5 7 17M14 19.5l5.5-5.5M10 19.5 4.5 14M17.5 17.5l3 3m-14-3-3 3",
   shield: "m12 3 8 4v5c0 4-3 7-8 10-5-3-8-6-8-10V7l8-4Z",
   spark: "m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z",
   /** A highlight of a game, such as a teamfight its organizer cut as a Short. */

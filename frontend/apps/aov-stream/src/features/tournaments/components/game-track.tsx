@@ -6,7 +6,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { WatchLink } from "../../../components/watch-link"
 import type { FightRow } from "../../../lib/fight-story"
-import { trackLanes, type TimelineRow } from "../../../lib/series-model"
+import { BARE_MARK, trackLanes, type TimelineRow } from "../../../lib/series-model"
 import { clock } from "../../../lib/tournament-model"
 import { momentAt } from "../../../lib/watch-rows"
 import "./game-track.css"
@@ -57,7 +57,9 @@ export function GameTrack({
   const { seriesId, number } = game.content
   const last = Math.max(rows.at(-1)?.event.atSeconds ?? 0, fights.at(-1)?.row.fight.toSeconds ?? 0)
   const seconds = Math.max(game.content.durationSeconds ?? 0, last, 1)
-  const lanes = trackLanes(rows, seconds)
+  // Over the list of the fights, which has every time, the marks go without theirs and stand closer.
+  const bare = fights.length > 0
+  const lanes = trackLanes(rows, seconds, bare ? BARE_MARK : undefined)
   const grown = useGrown()
   // One entry of the legend for each objective taken, and one more for Caesar or the dragon taken once grown.
   const legend = rows.reduce<{ kind: ObjectiveKind; at: number }[]>((list, { event }) => {
@@ -69,7 +71,7 @@ export function GameTrack({
   const step = seconds > 20 * 60 ? 300 : 120
   const marks = Array.from({ length: Math.floor((seconds - 1) / step) }, (_, index) => (index + 1) * step)
   return (
-    <div className="tn-objectives">
+    <div className="tn-objectives" data-bare={bare || undefined}>
       <ul className="tn-objectives-legend">
         {legend.map(({ kind, at }) => (
           <li key={`${kind}:${grown(kind, at)}`}>
@@ -109,7 +111,7 @@ export function GameTrack({
                       <ObjectiveMark objective={kind} size={18} at={event.atSeconds} />
                       <span className="sr-only">{named}</span>
                     </span>
-                    <time>{at}</time>
+                    {!bare && <time>{at}</time>}
                   </>
                 )
                 return (
@@ -136,14 +138,14 @@ export function GameTrack({
           </section>
         )
       })}
-      <div className="tn-objectives-line" data-fights={fights.length > 0 || undefined}>
-        {/* Where fights stand on the line, its minutes are notches: each fight and objective tells its own time. */}
+      <div className="tn-objectives-line" data-fights={bare || undefined}>
+        {/* Where fights stand on the line, its minutes are notches and their numbers stand under it all. */}
         {marks.map((mark) => (
           <span key={mark} style={{ "--at": mark / seconds } as CSSProperties} aria-hidden="true">
-            {!fights.length && `${mark / 60}′`}
+            {!bare && `${mark / 60}′`}
           </span>
         ))}
-        {fights.length > 0 && (
+        {bare && (
           <ol aria-label={text("Giao tranh", "Fights")}>
             {fights.map(({ row, slot, label }) => (
               <li
@@ -172,6 +174,13 @@ export function GameTrack({
           </ol>
         )}
       </div>
+      {bare && (
+        <p className="tn-objectives-minutes" aria-hidden="true">
+          {marks.map((mark) => (
+            <span key={mark} style={{ "--at": mark / seconds } as CSSProperties}>{`${mark / 60}′`}</span>
+          ))}
+        </p>
+      )}
     </div>
   )
 }

@@ -20,11 +20,12 @@ import {
   type SharedPiece,
 } from "../../src/features/warehouse/build/shared-build.ts"
 import { namedParts, versionDay, WHOLE_LOOK, type NamedPart } from "../../src/lib/build-look.ts"
-import { circle, fitText, font, JPEG_QUALITY, LINE, NIGHT, SOFT, TEXT, tile, wrapText } from "./canvas.mts"
+import { circle, drawable, fitText, font, JPEG_QUALITY, NIGHT, SOFT, TEXT, tile, wrapText } from "./canvas.mts"
 import { drawBrand, drawLogo, wordmarkWidth } from "./brand.mts"
-import { facePlace } from "./face-place.mts"
 import { drawGameplayIcon } from "./gameplay-icon.mts"
+import { drawPortrait, drawWideArt, fade, fill, isLandscape, readArt, type Art } from "./hero-art.mts"
 import type { PictureReader } from "./pictures.mts"
+import { arcanaRow, drawBeside, overArt, rule, underneath, type Row } from "./rows.mts"
 
 /** The sizes of one shape of the picture. The rows stand one under the other, `width` wide from `left`. */
 interface Layout {
@@ -74,10 +75,6 @@ const TALL: Layout = {
   gap: 32,
 }
 
-/** Where the hero's face is in the wide picture, beside the rows, and how far right the artwork may begin for it. */
-const WIDE_HERO = { x: 880, from: 440, latest: 600 }
-/** Where the wide picture's artwork comes out of the page's color, and where it is clear. */
-const WIDE_FADE = [520, 930] as const
 /**
  * The part of the tall picture its artwork fills, where it starts to go into the page's color, and where it is gone, for
  * items that begin at `rows`; both go up with items that begin higher.
@@ -85,10 +82,8 @@ const WIDE_FADE = [520, 930] as const
 const TALL_ART = { height: 940, fadeFrom: 250, gone: 800, rows: 585 }
 /** Where the rows may begin at the highest: in the wide picture's margin, and under the hero's face in the tall one. */
 const HIGHEST = { wide: 34, tall: 372 }
-/** How wide an upright portrait stands at the edge of either: it is a small picture, which the whole width would blur. */
-const PORTRAIT_WIDTH = { wide: 440, tall: 660 }
-/** Artwork at least this much wider than high is laid out by where the hero stands in it. */
-const LANDSCAPE = 1.2
+/** How wide an upright portrait stands at the edge of the tall picture, as `drawWideArt` has it at the wide one's. */
+const PORTRAIT_WIDTH = 660
 const LOGO = 260
 /** How far the second line of a note stands under the first, in its size. */
 const NOTE_LINE = 1.36
@@ -98,22 +93,6 @@ const QUIET = "rgb(237 239 242 / 82%)"
 const PLATE = "rgb(18 20 25 / 78%)"
 /** The widest a name on the hero's plate gets, so that the plate stays clear of the rows. */
 const PLATE_WORDS = { wide: 270, tall: 420 }
-/** The clear edge inside an arcana's picture, so that its round stands in line with the rows. */
-const ARCANA_EDGE = 0.1
-
-/** A row of the picture, drawn at the height it is given. */
-interface Row {
-  height: number
-  /** Room above it, where it is not the usual one. */
-  gap?: number
-  draw: (y: number) => void
-}
-
-interface Art {
-  image: Image
-  focal?: SharedPicture["focalPoint"]
-}
-
 export interface BuildCardExtras {
   /** What the build's stats read, for a picture that tells them. */
   stats?: readonly LoadoutStat[] | null
@@ -142,18 +121,11 @@ export async function drawBuild(
   context.fillRect(0, 0, layout.width, layout.height)
 
   const load = (url: string | undefined) => (url ? picture(url) : null)
-  /** Wide artwork with the place of the face in it, which the upright portrait of the same look tells. */
-  const placed = async (art: SharedPicture | null | undefined, portrait: string | undefined): Promise<Art | null> => {
-    const image = await load(art?.url)
-    if (!image) return null
-    const upright = !art?.focalPoint && isLandscape(image) && (await load(portrait))
-    return { image, focal: art?.focalPoint ?? (upright ? facePlace(image, upright) : null) }
-  }
   // A skin whose artwork cannot be had leaves the hero in their own, and a hero without any in their portrait.
   const artOf = async () =>
-    (await placed(build.skin?.art, build.skin?.portrait)) ??
-    (await placed(await heroArt?.(), build.hero?.art)) ??
-    (await placed(build.hero?.art ? { url: build.hero.art } : null, undefined))
+    (await readArt(picture, build.skin?.art, build.skin?.portrait)) ??
+    (await readArt(picture, await heroArt?.(), build.hero?.art)) ??
+    (await readArt(picture, build.hero?.art ? { url: build.hero.art } : null, undefined))
   const icons = (shown: boolean, pieces: readonly (SharedPiece | null)[]) =>
     Promise.all(pieces.map((piece) => (shown ? load(piece?.icon) : null)))
   const [art, face, items, enchantments, arcana, spell] = await Promise.all([
@@ -171,7 +143,7 @@ export async function drawBuild(
     const pieces = [
       ...itemRows(context, build, items, place, names),
       ...setRow(context, build, enchantments, spell, place, names),
-      ...arcanaRow(context, build, arcana, place, names),
+      ...(parts.includes("slots") ? arcanaRow(context, build.arcana, arcana, place, names.includes("slots")) : []),
       ...(parts.includes("stats") && stats
         ? statRows(context, mainStats(stats, place.stats.most), locale, place, names)
         : []),
@@ -218,57 +190,6 @@ export async function drawBuild(
   return canvas.encode("jpeg", JPEG_QUALITY)
 }
 
-/** Lets what is under it go into the page's color along the line, evenly to the eye. */
-function fade(context: SKRSContext2D, from: [number, number], to: [number, number], width: number, height: number) {
-  const gradient = context.createLinearGradient(...from, ...to)
-  for (let at = 0; at <= 8; at++) {
-    const share = at / 8
-    gradient.addColorStop(share, `rgb(18 20 25 / ${Math.round((1 - share * share * (3 - 2 * share)) * 100)}%)`)
-  }
-  context.fillStyle = gradient
-  context.fillRect(0, 0, width, height)
-}
-
-const between = (least: number, value: number, most: number) => Math.min(most, Math.max(least, value))
-
-/** Fills a frame with a picture, the hero in it as near to `heroX` as the picture reaches. */
-function fill(
-  context: SKRSContext2D,
-  { image, focal }: Art,
-  frame: { x: number; width: number; height: number },
-  heroX: number,
-) {
-  const scale = Math.max(frame.width / image.width, frame.height / image.height)
-  const [width, height] = [image.width * scale, image.height * scale]
-  const x = between(frame.x + frame.width - width, heroX - width * (focal?.x ?? 0.5), frame.x)
-  const y = between(frame.height - height, frame.height / 2 - height * (focal?.y ?? 0), 0)
-  context.save()
-  context.beginPath()
-  context.rect(frame.x, 0, frame.width, frame.height)
-  context.clip()
-  context.drawImage(image, x, y, width, height)
-  context.restore()
-}
-
-const isLandscape = (image: Image) => image.width / image.height >= LANDSCAPE
-
-/** An upright portrait at the right edge, which goes into the page's color on its left. */
-function drawPortrait(context: SKRSContext2D, art: Art, width: number, height: number, own: number) {
-  const x = width - own
-  fill(context, art, { x, width: own, height }, x)
-  fade(context, [x, 0], [x + own / 2, 0], width, height)
-}
-
-function drawWideArt(context: SKRSContext2D, art: Art) {
-  const { width, height } = WIDE
-  if (!isLandscape(art.image)) return drawPortrait(context, art, width, height, PORTRAIT_WIDTH.wide)
-  const across = Math.max(width - WIDE_HERO.from, (art.image.width * height) / art.image.height)
-  // Artwork with the hero at its left begins further right, or the rows would stand on the face.
-  const x = between(WIDE_HERO.from, WIDE_HERO.x - across * (art.focal?.x ?? 0.5), WIDE_HERO.latest)
-  fill(context, art, { x, width: width - x, height }, WIDE_HERO.x)
-  fade(context, [Math.max(WIDE_FADE[0], x), 0], [WIDE_FADE[1], 0], width, height)
-}
-
 /** The artwork over the head of the tall picture, for items that begin at `rows`. */
 function drawTallArt(context: SKRSContext2D, art: Art, rows: number) {
   const { width } = TALL
@@ -276,21 +197,8 @@ function drawTallArt(context: SKRSContext2D, art: Art, rows: number) {
   const height = Math.round(TALL_ART.height - higher / 2)
   const [fadeFrom, gone] = [Math.max(150, TALL_ART.fadeFrom - higher), TALL_ART.gone - higher]
   if (isLandscape(art.image)) fill(context, art, { x: 0, width, height }, width / 2)
-  else drawPortrait(context, art, width, height, PORTRAIT_WIDTH.tall)
+  else drawPortrait(context, art, width, height, PORTRAIT_WIDTH)
   fade(context, [0, gone], [0, fadeFrom], width, height)
-}
-
-/** The letters the font has; a name keeps the others on the page, where every script is at hand. */
-const drawable = (words: string) =>
-  words
-    .replace(/[^\p{Script=Latin}\p{M}0-9 !-/:-@[-`{-~–—…“”‘’×•€]/gu, "")
-    .replace(/\s+/g, " ")
-    .trim()
-
-/** Words that may stand on the artwork's edge get the page's color around them. */
-function overArt(context: SKRSContext2D, size: number) {
-  context.shadowColor = NIGHT
-  context.shadowBlur = size / 3
 }
 
 /** The build's own name and its note, where it has them; a build of no hero and no name is told as what it is. */
@@ -365,67 +273,6 @@ function itemRows(
   }))
 }
 
-/** Names under their pictures on one or two lines, with the height they all take there. */
-function underneath(
-  context: SKRSContext2D,
-  names: readonly string[],
-  size: number,
-  room: number,
-  align: "center" | "left" = "center",
-) {
-  const step = Math.round(size * 1.18)
-  context.font = font(600, size)
-  const told = names.map((name) => (name ? wrapText(context, name, room, 2) : []))
-  const most = Math.max(0, ...told.map((lines) => lines.length))
-  return {
-    height: most && Math.round(size * 0.5) + most * step,
-    draw: (at: number, x: number, y: number) => {
-      context.save()
-      overArt(context, size)
-      context.textAlign = align
-      context.fillStyle = align === "left" ? SOFT : TEXT
-      context.font = font(600, size)
-      told[at]?.forEach((line, on) => context.fillText(line, x, y + size * 1.3 + on * step))
-      context.restore()
-    },
-  }
-}
-
-/** A name on one or two lines, which part where one stat of an arcana ends and the next begins. */
-function nameLines(context: SKRSContext2D, name: string, room: number) {
-  const fits = (words: string) => context.measureText(words).width <= room
-  if (fits(name)) return [name]
-  const at = name.lastIndexOf("/", name.length - 2) + 1
-  const halves = [name.slice(0, at), name.slice(at)]
-  return at && halves.every(fits) ? halves : wrapText(context, name, room, 2)
-}
-
-/** A name beside its picture, on one or two lines around the picture's middle. */
-function drawBeside(context: SKRSContext2D, name: string, size: number, x: number, middle: number, room: number) {
-  context.save()
-  overArt(context, size)
-  context.textAlign = "left"
-  context.fillStyle = TEXT
-  context.font = font(600, size)
-  const lines = nameLines(context, name, room)
-  const step = size * 1.28
-  lines.forEach((line, at) => context.fillText(line, x, middle + size * 0.36 + (at - (lines.length - 1) / 2) * step))
-  context.restore()
-}
-
-/** A thin dashed line between what is related, as on the page. */
-function rule(context: SKRSContext2D, from: [number, number], to: [number, number]) {
-  context.save()
-  context.beginPath()
-  context.setLineDash([7, 6])
-  context.moveTo(...from)
-  context.lineTo(...to)
-  context.lineWidth = 2
-  context.strokeStyle = LINE
-  context.stroke()
-  context.restore()
-}
-
 /** Three enchantments of the primary branch, two of the secondary one, then the talent behind a dashed line. */
 function setRow(
   context: SKRSContext2D,
@@ -495,62 +342,6 @@ function setRow(
         put(spell, x, top, size)
         const name = nameOf(build.spell, "spell")
         if (name) drawBeside(context, name, words * 1.12, x + size + 14, top + height / 2, left + row - x - size - 14)
-      },
-    },
-  ]
-}
-
-/** An arcana by the stats it gives: its color shows on its picture, and a page takes the last tier alone. */
-const arcanaStats = (name: string) => name.replace(/^[^/]*?\bI{1,3}\b[\s:–-]*/u, "") || name
-
-/** The most kinds of arcana whose names have room. */
-const NAMED_ARCANA = 8
-
-/** Each kind of arcana with how many of it are placed; more than six kinds go on over smaller lines. */
-function arcanaRow(
-  context: SKRSContext2D,
-  build: SharedBuild,
-  images: readonly (Image | null)[],
-  { left, row, arcana }: Layout,
-  names: readonly NamedPart[],
-): Row[] {
-  const { parts } = build.look ?? WHOLE_LOOK
-  const kinds = build.arcana.length
-  if (!parts.includes("slots") || !kinds) return []
-  const named = names.includes("slots") && kinds <= NAMED_ARCANA
-  const lines = named ? Math.ceil(kinds / 2) : Math.min(3, Math.ceil(kinds / 6))
-  const columns = named ? 2 : Math.ceil(kinds / lines)
-  const cell = named ? row / 2 : Math.min(row / columns, arcana.size * 2.05)
-  const size = named ? arcana.named : Math.round(Math.min(arcana.size * [1, 0.86, 0.7][lines - 1]!, cell * 0.52))
-  const step = Math.round(size * (named ? 1.28 : 1.16))
-  const counts = font(700, Math.round(size * 0.46))
-  return [
-    {
-      height: size + step * (lines - 1),
-      draw: (top) => {
-        context.save()
-        overArt(context, size / 2)
-        context.textAlign = "left"
-        context.fillStyle = TEXT
-        build.arcana.forEach((piece, at) => {
-          const x = left + (at % columns) * cell - size * ARCANA_EDGE
-          const y = top + Math.floor(at / columns) * step
-          const image = images[at]
-          if (image) context.drawImage(image, x, y, size, size)
-          context.font = counts
-          context.fillText(`×${piece.count}`, x + size + size * 0.12, y + size * 0.66)
-          if (!named) return
-          const start = x + size * 2.28
-          drawBeside(
-            context,
-            arcanaStats(drawable(piece.name)),
-            arcana.words,
-            start,
-            y + size / 2,
-            left - start + (at % 2 ? row : cell - 12),
-          )
-        })
-        context.restore()
       },
     },
   ]

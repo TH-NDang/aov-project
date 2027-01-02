@@ -17,6 +17,11 @@ export interface StreamPageMeta {
   description?: string
   /** The router path of the page, without the app's base path. */
   path: string
+  /**
+   * The router path and query of a link into the page that says more than the page, such as one player's build of a game.
+   * Previews name it; search engines keep the page's own.
+   */
+  sharedPath?: string
   /** A page about the signed-in reader, or one that does not exist: it must not be indexed. */
   noindex?: boolean
   /** The trail from home to the page, home first; a trail of one step says nothing. */
@@ -224,7 +229,8 @@ export function streamHeadTags(page: StreamHeadInput, siteUrl: string | null): S
     tags.push(meta("name", "robots", "noindex"))
     return tags
   }
-  tags.push({ tag: "link", attrs: { rel: "canonical", href: canonical } }, meta("property", "og:url", canonical))
+  const address = (page.sharedPath && streamPageUrl(siteUrl, page.sharedPath)) || canonical
+  tags.push({ tag: "link", attrs: { rel: "canonical", href: canonical } }, meta("property", "og:url", address))
   const data = streamStructuredData(page, siteUrl)
   if (data) tags.push({ tag: "script", attrs: { type: "application/ld+json" }, text: data })
   return tags

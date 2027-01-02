@@ -73,6 +73,14 @@ test("an account page, a missing page and a build without a public address are n
   }
 })
 
+test("a link that says more than its page is named to previews, and the page alone to search engines", () => {
+  const page = { title: "Ván 3", path: "/competitions/c/matches/F", locale: "vi-VN" }
+  const tag = tagsOf({ ...page, sharedPath: "/matches/s?game=3&player=p-1" })
+  assert.equal(tag("canonical"), `${SITE}/competitions/c/matches/F`)
+  assert.equal(tag("og:url"), `${SITE}/matches/s?game=3&player=p-1`)
+  assert.equal(tagsOf(page)("og:url"), `${SITE}/competitions/c/matches/F`)
+})
+
 test("a picture of the site is made absolute on the site's origin, and only http(s) is kept", () => {
   assert.equal(streamImageUrl("/media/logo.png", SITE), "https://athahub.com/media/logo.png")
   assert.equal(streamImageUrl("https://cdn.example/a.png", SITE), "https://cdn.example/a.png")

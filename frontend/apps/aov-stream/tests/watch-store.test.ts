@@ -102,7 +102,7 @@ test("opening the match that is open keeps that its end was told", () => {
 test("opening a match closes the panel that was open", () => {
   const s = stand()
   s.open(sgp, 1600)
-  s.watch.show("LENGTH")
+  s.watch.show("OPTIONS")
   s.watch.open(hka, first(hka, "whole"), "whole")
   assert.equal(s.view().panel, null)
 })
@@ -709,7 +709,7 @@ test("a panel that is asked for again closes", () => {
 test("a panel takes the place of the one that is open", () => {
   const s = stand()
   s.open(sgp, 2000)
-  s.watch.show("LENGTH")
+  s.watch.show("OPTIONS")
   s.watch.show("KEYS")
   assert.equal(s.view().panel, "KEYS")
 })
@@ -717,7 +717,7 @@ test("a panel takes the place of the one that is open", () => {
 test("a chosen length closes its panel", () => {
   const s = stand()
   s.open(sgp, 2000)
-  s.watch.show("LENGTH")
+  s.watch.show("OPTIONS")
   s.watch.setLength("all")
   assert.equal(s.view().panel, null)
 })

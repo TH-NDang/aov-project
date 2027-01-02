@@ -18,6 +18,13 @@ export const STREAM_INK = "#eeeef0"
 export const STREAM_ACCENT = "#b6b9e7"
 export const STREAM_NIGHT = "#101012"
 export const STREAM_SOFT = "#9e9ea1"
+/** The colors of the two sides of a game on Stream (--aov-stream-blue, --aov-stream-red). */
+export const STREAM_BLUE = "#6fa8ff"
+export const STREAM_RED = "#ff5a5f"
+const STREAM_MIST = "#f6f6f7"
+const STREAM_GRAPHITE = "#232325"
+/** The light ground Stream's dark page puts under a logo drawn for one (--hub-logo-paper of stream.css). */
+export const STREAM_PAPER = mix(STREAM_MIST, STREAM_GRAPHITE, 0.84)
 
 /** The apps whose name a picture can carry. */
 export type BrandProduct = "wiki" | "stream"

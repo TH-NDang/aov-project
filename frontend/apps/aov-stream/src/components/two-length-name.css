@@ -27,6 +27,15 @@
     display: inline !important;
   }
 }
+/* So has a heading whose own box would break the whole name in two, where the box is a container called `name-box`. */
+@container name-box (max-width: 200px) {
+  .name-long {
+    display: none !important;
+  }
+  .name-short {
+    display: inline !important;
+  }
+}
 /* A tag never stands alone on a line of its own. */
 .name-end {
   white-space: nowrap;

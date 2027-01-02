@@ -3,7 +3,7 @@ import type { GameSide } from "@aov/community-contracts"
 import { BAN_FACE, BanSign } from "@aov/ui/components/draft-marks"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
-import { arcanaStones, lineupRecord } from "../../../lib/build-view"
+import { seatParts, type SeatParts } from "../../../lib/build-view"
 import { draftTurns } from "../../../lib/series-model"
 import { LANES, present } from "../../../lib/tournament-model"
 import { countsAt, teamsDown } from "../../../lib/watch-place"
@@ -11,7 +11,8 @@ import type { Chapter, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { shortName } from "../../../lib/watch-words"
 import { ReferenceArt } from "./reference-art"
 import { ResultMark } from "./result-mark"
-import { WatchSeat, type SeatParts } from "./watch-seat"
+import { seatKey } from "../../../lib/shared-moment"
+import { WatchSeat } from "./watch-seat"
 import { WatchVersus } from "./watch-versus"
 import "./watch-result.css"
 
@@ -120,12 +121,16 @@ function Seats({
   turns,
   parts,
   mirrored,
+  open,
+  onSeen,
 }: {
   chapter: Chapter
   team: WatchTeam
   turns: Turns
   parts: SeatParts
   mirrored: boolean
+  open: string | undefined
+  onSeen: () => void
 }) {
   const side = sideOf(chapter, team)
   if (!side?.participants.length) return null
@@ -143,6 +148,8 @@ function Seats({
                 turn={turns.pick(side.side, seat.hero)}
                 parts={parts}
                 mirrored={mirrored}
+                open={!!open && seatKey({ side, seat }) === open}
+                onSeen={onSeen}
               />
             ) : (
               <span className="tn-room-blank" />
@@ -159,34 +166,41 @@ function Seats({
  * left, each with the side of the map it played and what it banned; between them what each took over the whole game;
  * then their players lane by lane, the two of a lane on one row, with what each picked, brought and ended with. Where
  * the draft's order is known, each ban and each pick wears the turn it was made at. The time of the game is left to
- * the video.
+ * the video. `open` names the player whose card stands open as the board comes in, until `onSeen` says it was closed.
  */
-export function ResultBoard({ match, chapter }: { match: WatchMatch; chapter: Chapter }) {
+export function ResultBoard({
+  match,
+  chapter,
+  open,
+  onSeen,
+}: {
+  match: WatchMatch
+  chapter: Chapter
+  open: string | undefined
+  onSeen: () => void
+}) {
   const { game } = chapter
   const counts = useMemo(() => {
     const all = countsAt(chapter, Number.POSITIVE_INFINITY)
     return all.kinds.length ? all : null
   }, [chapter])
   const turns = useMemo(() => draftTurns(game), [game])
-  const parts = useMemo(() => {
-    const record = lineupRecord(game)
-    const seats = game.content.sides.flatMap((side) => side.participants)
-    const arcana = seats.some((seat) => arcanaStones(seat, game.catalog).length > 0)
-    return { kit: record.spells + record.enchantments > 0 || arcana, arcana, items: record.items > 0 }
-  }, [game])
+  const parts = useMemo(() => seatParts(game), [game])
   const order = teamsDown(chapter)
   const team = (key: WatchTeam, mirrored: boolean) => (
     <section className="tn-room-team" data-mirrored={mirrored || undefined} aria-label={shortName(match, key)}>
       <Head match={match} chapter={chapter} team={key} />
       <Tally chapter={chapter} team={key} name={shortName(match, key)} turns={turns} />
-      <Seats chapter={chapter} team={key} turns={turns} parts={parts} mirrored={mirrored} />
+      <Seats chapter={chapter} team={key} turns={turns} parts={parts} mirrored={mirrored} open={open} onSeen={onSeen} />
     </section>
   )
   return (
     <div className="tn-room-board">
       {team(order[0], false)}
       {team(order[1], true)}
-      {counts && <WatchVersus match={match} counts={counts} order={order} />}
+      {counts && (
+        <WatchVersus names={{ A: shortName(match, "A"), B: shortName(match, "B") }} counts={counts} order={order} />
+      )}
     </div>
   )
 }

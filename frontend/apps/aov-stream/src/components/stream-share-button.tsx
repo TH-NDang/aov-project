@@ -1,4 +1,4 @@
-import { ShareLink, ShareLinkTrigger, type SharedLink } from "@aov/ui/components/share-link"
+import { ShareLink, ShareLinkTrigger, type SharedChoice, type SharedLink } from "@aov/ui/components/share-link"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
 import { Tip } from "./stream-tip"
@@ -18,21 +18,28 @@ export function StreamShareButton({
   className = "hub-icon-button hub-share",
   worded = false,
   size = worded ? 16 : 18,
+  label: named,
 }: {
-  /** The link to share, read when the panel opens; the page on screen by default. */
-  link?: () => SharedLink
+  /** The link to share, or the choices of them, read when the panel opens; the page on screen by default. */
+  link?: () => SharedLink | readonly SharedChoice[]
   className?: string
   worded?: boolean
   size?: number
+  /** What is shared, where that is not the page: "Share the fight". */
+  label?: string
 }) {
   const { text } = useStreamLocale()
-  const label = text("Chia sẻ", "Share")
+  const label = named ?? text("Chia sẻ", "Share")
   return (
     <ShareLink link={link}>
       <Tip label={label} side="bottom" disabled={worded}>
-        <ShareLinkTrigger className={className} aria-label={worded ? undefined : label}>
+        <ShareLinkTrigger
+          className={className}
+          aria-label={worded ? undefined : label}
+          data-words={worded || undefined}
+        >
           <StreamIcon name="share" size={size} />
-          {worded && label}
+          {worded && <span>{label}</span>}
         </ShareLinkTrigger>
       </Tip>
     </ShareLink>

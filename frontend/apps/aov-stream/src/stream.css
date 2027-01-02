@@ -13,6 +13,8 @@
  */
 :root {
   color-scheme: light;
+  /* A player's share sheet opens from the card of their seat and stands over it. */
+  --aov-picture-share-layer: 65;
   --aov-bg: light-dark(var(--aov-stream-mist), var(--aov-stream-night));
   /* The shared palette has no plain white of the Stream's own; cards and menus are white on the light page. */
   --aov-surface: light-dark(#fff, var(--aov-stream-dusk));
