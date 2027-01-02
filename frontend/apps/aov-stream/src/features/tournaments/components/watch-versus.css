@@ -25,11 +25,11 @@
 .tn-room-versus > li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--versus-apart, 6px);
   cursor: default;
 }
 .tn-room-versus > li > b {
-  min-width: 2ch;
+  min-width: var(--versus-figure, 2ch);
   font-weight: 600;
 }
 .tn-room-versus > li > b:first-of-type {
@@ -53,13 +53,9 @@
 }
 /* With the bosses of a late game there are five kinds, closer together so that they still share one line. */
 .tn-room-versus:where(:has(> :nth-child(5))) {
+  --versus-apart: 4px;
+  --versus-figure: 1ch;
   column-gap: 2px;
-}
-.tn-room-versus:where(:has(> :nth-child(5))) > li {
-  gap: 4px;
-}
-.tn-room-versus:where(:has(> :nth-child(5))) > li > b {
-  min-width: 1ch;
 }
 /* In the wide lineup of a game's page the kinds stand together in the middle, over the lane both sides meet at. */
 @container tn-lineup (min-width: 700px) {

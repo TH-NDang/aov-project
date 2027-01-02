@@ -74,7 +74,7 @@
   gap: 12px;
 }
 .tn-room-best {
-  display: flex;
+  display: var(--best-display, flex);
   min-width: 0;
   max-width: 100%;
   flex: none;
@@ -178,7 +178,7 @@
     display: none;
   }
   /* The lineup under the line says who the best player is. */
-  .tn-room-what:has(> .tn-room-ends) > .tn-room-best {
-    display: none;
+  .tn-room-what:has(> .tn-room-ends) {
+    --best-display: none;
   }
 }
