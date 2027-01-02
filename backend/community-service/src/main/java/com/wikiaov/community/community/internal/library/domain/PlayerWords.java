@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * What a player's-view video says in its description: one that lists no games names the heroes in a sentence, such as
  * "the heroes Maloch, Roxie and Baldum in Khoa's hands" (ADR-105), and any may name the player and the two teams
- * (ADR-109). Skins given away, links, tags, the timetable of other matches and the channel's own footer name heroes and
+ * (ADR-111). Skins given away, links, tags, the timetable of other matches and the channel's own footer name heroes and
  * teams the video is not about, so they are left out.
  */
 public final class PlayerWords {

@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 /**
  * Reads the library's channels a while after startup and then on a fixed delay (ADR-047). The first run also reads the
  * stored titles again, so the reading rules of a new version reach the videos already stored. Every run then links the
- * player's-view videos to recorded matches (ADR-109).
+ * player's-view videos to recorded matches (ADR-111).
  */
 @Component
 @EnableScheduling

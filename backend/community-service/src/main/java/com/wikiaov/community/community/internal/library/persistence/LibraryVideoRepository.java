@@ -30,7 +30,7 @@ public interface LibraryVideoRepository extends JpaRepository<LibraryVideoRecord
      * it as a form (ADR-024), which name the hero without saying which form.
      *
      * <p>Several channels follow the same player through the same match. Of their videos, those of one channel stand for
-     * all: the channel in the reader's language ({@code locale}), otherwise the first of the library (ADR-109). The
+     * all: the channel in the reader's language ({@code locale}), otherwise the first of the library (ADR-111). The
      * list of one channel and a search show every one.
      */
     @Query(value = """

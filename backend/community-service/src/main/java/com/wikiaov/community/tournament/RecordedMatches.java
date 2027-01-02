@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The matches whose games are recorded and published, cut down to who played which hero in each game, so that another
- * module can tell which of them something is about (ADR-109).
+ * module can tell which of them something is about (ADR-111).
  */
 public interface RecordedMatches {
     /**

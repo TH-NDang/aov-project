@@ -65,7 +65,7 @@ export const communityApi = {
   /** The videos to watch after one: of its show, about its hero, of its channel, then the newest. */
   videosAfter: (videoId: string, size: number) =>
     communityRequest<{ items: FeedVideo[] }>(list(`/feed/videos/${id(videoId)}/next`, { size: String(size) })),
-  /** The official channels' videos that follow a player through a match (ADR-109): of a `playerId` or a `seriesId`. */
+  /** The official channels' videos that follow a player through a match (ADR-111): of a `playerId` or a `seriesId`. */
   playerViews: (query: Query) => communityRequest<PageSlice<LibraryVideo>>(list("/videos", query)),
   /** What the site's channels broadcast now, soon and lately (ADR-089). */
   liveNow: () => communityRequest<LiveNow>("/feed/live"),

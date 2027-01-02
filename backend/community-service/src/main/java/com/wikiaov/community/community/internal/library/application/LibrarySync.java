@@ -67,7 +67,7 @@ public class LibrarySync {
     private final LibraryCache cache;
     private final Clock clock;
     private final ReentrantLock running = new ReentrantLock();
-    /** Uploads looked at that a channel read for its player's-view videos alone does not add (ADR-109). */
+    /** Uploads looked at that a channel read for its player's-view videos alone does not add (ADR-111). */
     private final Cache<String, Boolean> others = Caffeine.newBuilder().expireAfterWrite(OTHERS_KEPT)
             .maximumSize(5_000).build();
     private final Cache<String, Boolean> streams = Caffeine.newBuilder().expireAfterWrite(WAIT_FOR_STREAM)

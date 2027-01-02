@@ -21,7 +21,7 @@ public final class LibraryViews {
      * A video the Wiki shows; {@code id} is its YouTube id. {@code games} are the games it follows a player through,
      * with where each starts and the hero played in it; empty for every other kind of video. {@code playerView} marks a
      * video that follows a player; {@code playerMatch} names the player and the recorded match once they are certain, and
-     * {@code versions} are the videos in which other channels follow the same player through that match (ADR-109).
+     * {@code versions} are the videos in which other channels follow the same player through that match (ADR-111).
      */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record LibraryVideo(

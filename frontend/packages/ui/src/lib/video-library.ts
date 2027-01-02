@@ -8,7 +8,7 @@ export type LibraryForm = "VIDEO" | "SHORT" | "LIVE"
 export type LibraryStatus = "PUBLISHED" | "DRAFT" | "HIDDEN"
 export type LibraryCategory =
   | "HIGHLIGHT"
-  /** Follows one player through a match (ADR-109). */
+  /** Follows one player through a match (ADR-111). */
   | "PLAYER_VIEW"
   | "GUIDE"
   | "HERO"
@@ -62,7 +62,7 @@ export interface LibraryPlayedMatch {
   games: number[]
 }
 
-/** Whom a player's-view video follows; `match` is null while it is not certain which match it shows (ADR-109). */
+/** Whom a player's-view video follows; `match` is null while it is not certain which match it shows (ADR-111). */
 export interface LibraryPlayerMatch {
   playerId: string
   playerName: string

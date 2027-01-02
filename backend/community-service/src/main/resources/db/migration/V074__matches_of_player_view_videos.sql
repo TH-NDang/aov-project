@@ -1,4 +1,4 @@
--- Player's-view videos know whom they follow and through which recorded match (ADR-109). "player_view" marks them, and
+-- Player's-view videos know whom they follow and through which recorded match (ADR-111). "player_view" marks them, and
 -- "player_match" names the player and, once it is certain, the match, its teams and the games shown, as the published
 -- games name them; it is worked out again when games are published. An editor who says a video was linked wrongly takes
 -- the link away for good.

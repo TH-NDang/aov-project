@@ -70,7 +70,7 @@ public final class LibraryCommands {
             @Nullable UUID holderId,
             @Nullable String channel,
             @Nullable String query,
-            /* Whom a player's-view video follows, and the recorded match it shows (ADR-109). */
+            /* Whom a player's-view video follows, and the recorded match it shows (ADR-111). */
             @Nullable UUID playerId,
             @Nullable UUID seriesId,
             /* The reader's language, whose channel stands for the others that follow a player through the same match. */

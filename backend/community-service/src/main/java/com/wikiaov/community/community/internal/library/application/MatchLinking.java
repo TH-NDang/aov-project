@@ -16,7 +16,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Links player's-view videos to the player they follow and the recorded match they show (ADR-109). Videos that came in
+ * Links player's-view videos to the player they follow and the recorded match they show (ADR-111). Videos that came in
  * or changed are linked on every run. All of them are looked at again once games were published since, at most once an
  * hour, because a match is often recorded long after its videos came out.
  */

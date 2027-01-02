@@ -53,7 +53,7 @@ public class LibraryVideoRecord implements Persistable<UUID> {
     /** What the description of a player's-view video says, for the heroes, player and teams it names (ADR-105). */
     private String playerWords;
     private boolean playerView;
-    /** Whom a player's-view video follows, and through which match once that is certain (ADR-109). */
+    /** Whom a player's-view video follows, and through which match once that is certain (ADR-111). */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private PlayerMatch playerMatch;

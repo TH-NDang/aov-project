@@ -24,7 +24,7 @@ const SHOWN = 4
 const HEROES = 7
 
 /**
- * The official channels' videos that follow a player through a match (ADR-109). On a player's page each card is named by
+ * The official channels' videos that follow a player through a match (ADR-111). On a player's page each card is named by
  * the teams and the tournament, on a match's page by the player. Nothing stands while there are none.
  */
 export function PlayerViews(whose: { playerId: string } | { seriesId: string }) {

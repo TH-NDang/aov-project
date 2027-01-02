@@ -24,7 +24,7 @@ export interface ChannelVideo {
   channelId: string
   channelTitle: string
   createdAt: string
-  /** It follows a player through a match (ADR-109). */
+  /** It follows a player through a match (ADR-111). */
   playerView: boolean
   /** The player and, once it is certain, the match the service linked it to. */
   playerMatch: LibraryPlayerMatch | null

@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Whom a player's-view video follows and through which recorded match (ADR-109), as the published games name them.
+ * Whom a player's-view video follows and through which recorded match (ADR-111), as the published games name them.
  *
  * @param match null while it is not certain which of the player's matches the video shows
  */

@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Finds whom a player's-view video follows, and through which match, among the matches recorded in the days before it
- * came out (ADR-109). The heroes decide: a match counts as far as its player used the heroes the video shows. What is not
+ * came out (ADR-111). The heroes decide: a match counts as far as its player used the heroes the video shows. What is not
  * certain stays open, for a player's newest match is the right one only half of the time.
  */
 public final class MatchFinder {

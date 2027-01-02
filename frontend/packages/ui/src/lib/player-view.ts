@@ -3,7 +3,7 @@ import { playerName } from "./player-name.ts"
 import type { LibraryPlayedMatch, LibraryPlayedTeam, LibraryVersion, LibraryVideo } from "./video-library.ts"
 
 /*
- * The videos that follow one player through a match (ADR-109). The channels of each region title theirs in their own
+ * The videos that follow one player through a match (ADR-111). The channels of each region title theirs in their own
  * language and as loudly as they like, so the sites name one by what it shows, in the reader's language, and keep the
  * channel's title beside that name.
  */
