@@ -26,6 +26,7 @@ import dash  # noqa: E402
 import derive  # noqa: E402
 import games  # noqa: E402
 import grid  # noqa: E402
+import kept_frames  # noqa: E402
 import ytsource  # noqa: E402
 from reader.matcher import Matcher, Template, TemplateSet  # noqa: E402
 from reader.store import IconStore  # noqa: E402
@@ -208,6 +209,10 @@ def read_game(kit: Kit, source: dash.DashSource, game: dict, step: float, sheets
     got = cached_keyframes(source, game, seconds)
     frames = [(t, f) for t, f in got if begin + 5 <= t <= end]
     fetched = time.perf_counter() - t0
+    if not (content.get("timeline") or {}).get("fights"):
+        # run_fights.py reads the teamfights from these later.
+        for t, frame in frames:
+            kept_frames.keep(game["id"], t, frame)
     strips, how = lattice(kit, frames, game.get("_lattice"))
     if strips is None:
         return {"gameId": game["id"], "status": "NO_PANEL", "frames": len(frames)}

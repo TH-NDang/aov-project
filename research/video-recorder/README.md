@@ -28,6 +28,7 @@ Biến môi trường:
 | `AOV_WIKI_HISTORY` | Gốc API Wiki để đọc lịch sử tướng (tên cũ, ảnh cũ), khi Wiki của danh mục không có, như bản sao trên laptop (`https://athahub.com`) | như `AOV_WIKI` |
 | `AOV_DB_CONTAINER` | Container PostgreSQL của bản sao dữ liệu trên laptop | `wiki-service-postgres-1` |
 | `RECORDER_GAMES` | File JSON các ván do `export_games.py` xuất trên laptop, cho máy không có cơ sở dữ liệu như VPS (`scan.py`, `run_many.py`, `run_unread.py` đều đọc) | đọc từ cơ sở dữ liệu |
+| `RECORDER_FIGHT_FRAMES` | Thư mục các khung hình giữ lại để đọc giao tranh | `cache/fights` trong `RECORDER_DATA` |
 | `YOUTUBE_COOKIES_KEEP` | Đặt trên VPS (file cookie là bản sao riêng, gắn đọc-ghi): sau mỗi lần gọi thành công, cookie YouTube vừa làm mới được ghi đè lại vào file, mỗi lần một tiến trình | không ghi lại |
 | `YTDLP_JS_RUNTIME` | Trình chạy JavaScript yt-dlp dùng (`node` hoặc `deno`) | `node` |
 
@@ -48,6 +49,7 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python run_finals_mvp.py <videoId> [--game=id] [--until=3000] [--again]` | Trận chung kết: tìm người nhận FMVP trong phần trao giải sau ván cuối (`finals_mvp.py`), ra `out/finals_mvp/<ván>.json` kèm các khung hình để người quản trị xem lại; không ghi gì vào giải |
 | `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội (cả người ngồi trong ván mà đội hình của giải bỏ sót), cho `RECORDER_GAMES` |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
+| `python run_fights.py "<tên giải>" ... [--rest=20] [--limit=N] [--kept] [--again]` | Giao tranh của các ván đã có giờ bắt đầu mà chưa có pha nào: đọc tỉ số và bản đồ nhỏ trên một khung mỗi 15 giây, ra `out/fights/<ván>.json`. Ván đã có khung giữ sẵn (kể cả do `run_build.py` giữ) thì không tải gì; `--kept` chỉ đọc các ván đó; chạy lại thì bỏ qua ván đã đọc |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
 | `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền. Ô tuyển thủ mà dữ liệu ván ghi cho người khác với video được liệt kê vào `out/seat_conflicts.jsonl` (kèm nguồn: thẻ chọn hay bảng trong trận) để người quản trị xem, không sửa. Ván tìm thấy trong video được ghép với ván trong dữ liệu theo thời lượng nên có thể ghép nhầm: khi phần lớn tướng đọc được trên thẻ chọn (ít nhất 6) không có trong lượt chọn của ván ghi, ván đó không được điền gì và được liệt kê vào `out/wrong_records.jsonl`; riêng khi bảng trong trận vẫn thấy từ 6 tuyển thủ của hai đội trên đúng tướng của ván ghi thì chỉ bỏ phần cấm chọn |
 | `python apply_fills.py check\|apply [giải]` | Trên VPS: điền phần còn trống vào ván thật, có sổ ghi để chạy tiếp. Phần điền được nắn theo quy tắc của máy chủ: mỗi món chỉ một lần trong lối lên đồ (lần mua lại bị bỏ), tối đa 6 món giữ cuối trận, giao tranh và tạm dừng nằm trong thời lượng ván, giây của lượt cấm chọn không lùi và nằm trước giờ bắt đầu, tướng của đội hình phải có trong lượt chọn của đội. Ván máy chủ vẫn từ chối vì nội dung được ghi vào `ledger.refused.jsonl` và giữ nguyên; lỗi khác (quyền, xung đột phiên bản) dừng lần chạy. Lần ghi sau dùng sổ riêng (`FILLS_LEDGER`) và chỉ ra sổ các lần trước (`FILLS_EARLIER`, cách nhau bằng `:`): phần nào lần trước đã điền vào một ván thì không điền lại, để phần người quản trị đã xoá vẫn trống |
@@ -130,8 +132,20 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   Đo ngày 01/01/2027 trên 62 ván từ 2021 đến 2026 không dùng để chỉnh bộ đọc (13.585 ô có món): đọc đúng 98,7%, để ngờ
   1,0%, sai 0,2%. Mọi chỗ sai đều là khiên hỗ trợ và đã có thêm ảnh mẫu sau lần đo. Bộ đọc trước đó đọc đúng 70% trên
   cùng các khung hình.
-- **Giao tranh**: các mạng cách nhau không quá 20 giây là một pha, cần ít nhất 2 mạng; rồng hay Caesar lấy ngay sau đặt
-  pha ở hang tương ứng.
+- **Giao tranh** (`kill_score.py`, `score_line.py`, `fights.py`, `small_map.py`, ADR-102): từ một khung mỗi 15 giây.
+  Đồng hồ và số mạng hai đội ở đỉnh hình được cắt ra, tô đen trên nền trắng rồi đưa thẳng cho bộ đọc chữ (bộ tìm chữ
+  hay bỏ sót số một chữ số). Có ba kiểu: "7 - 2" ở giữa; thanh của chính trò chơi, số xanh và số đỏ hai bên "VS"; hai số
+  đó sát chữ "KILL". Thanh của trò chơi chỉ có một kiểu chữ nên chữ số còn được so thêm với mẫu (`score_digits.txt`).
+  Số mạng chỉ tăng, nên từ các lần đọc của một ván, bộ đọc tìm dãy không giảm ít mâu thuẫn nhất: một số đọc sai lẻ loi
+  hay bị hình che không thành mạng. Tổng mạng trong thống kê cuối ván, khi đủ năm người, được dùng để chốt số cuối.
+  Mỗi mạng nằm giữa khung cuối còn số cũ và khung đầu có số mới, lấy điểm giữa. Các mạng cách nhau không quá 24 giây là
+  một pha, cần ít nhất 2 mạng; pha mở 8 giây trước mạng đầu như các pha ghi tay. Chỗ đánh là nơi tướng hai đội đứng gần
+  nhau nhất trên bản đồ nhỏ quanh lúc có mạng: bản đồ được tìm theo hình con sông ở góc trái trên, tướng theo vòng xanh,
+  đỏ, hay lục (tướng mà camera đi theo). Không có bản đồ thì rồng hay Caesar lấy ngay sau đặt pha ở hang tương ứng.
+  Khung có đồng hồ lệch giờ là chiếu lại, bị bỏ. Các phần của khung cần cho việc này (thanh tỉ số, bản đồ nhỏ, bảng đáy)
+  được giữ trong `cache/fights/<ván>/`, khoảng 85 KB một khung, cả khi `run_build.py` đọc trang bị; đọc lại không cần
+  tải video. Đo ngày 02/01/2027 trên 1.972 khung của 242 ván thuộc 7 giải 2025–2026: trên 98% số đọc được khớp diễn biến
+  ván. Giả lập khung mỗi 15 giây trên 854 ván từng đọc dày cho 88% số pha có đúng các mạng như khi đọc dày.
 - **Bảng người chơi trong trận** (`observer_panel.py`): từ 2020, phát sóng hiện bảng của trò chơi dọc hai mép hình, đội
   xanh bên trái, đội đỏ bên phải; mỗi người một dòng tên (thường có tên đội phía trước, như "SGP Jiro") trên một hàng
   gồm ảnh tướng ở mép ngoài, phù hiệu chính cấp 3 và phép bổ trợ. Bộ đọc lấy 10 khung trải đều trong ván (bỏ phút đầu
