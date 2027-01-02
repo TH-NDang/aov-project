@@ -1,0 +1,65 @@
+/* A channel that rests: a note in place of the videos that do not come, and other channels to watch. */
+.chr-note {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.chr-moon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--hub-raised);
+  color: var(--hub-text-soft);
+}
+.chr-note > p {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  gap: 2px;
+}
+.chr-action {
+  display: grid;
+  margin-left: auto;
+}
+.chr-note strong {
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 21px;
+}
+.chr-note p > span {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.chr-picks {
+  --fd-name: 15px;
+}
+.chr-cards {
+  --sl-card: 224px;
+}
+@media (max-width: 899.98px) {
+  /* The words keep the width; the button stands under them. */
+  .chr-note {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .chr-note > p {
+    flex: 1 1 0;
+  }
+  .chr-note:not([data-short]) > .chr-action {
+    width: 100%;
+  }
+  .chr-cards {
+    --sl-card: min(52vw, 220px);
+  }
+}

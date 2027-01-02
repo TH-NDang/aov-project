@@ -146,9 +146,9 @@ public interface PageApi {
     ) {
     }
 
-    @Operation(operationId = "pageApi_pages", summary = "List published pages")
-    PageSlice<Profile> pages(String kind, String q, String personRole, UUID organizationId, @Min(0) int page,
-            @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+    @Operation(operationId = "pageApi_pages", summary = "List published pages", description = "Public. `channel=true` keeps the pages that link to YouTube, whose channels `GET /pages/youtube-channels` reads.")
+    PageSlice<Profile> pages(String kind, String q, String personRole, UUID organizationId, boolean channel,
+            @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
     @Operation(operationId = "pageApi_page", summary = "Read a published page")
     Profile page(UUID id);

@@ -23,6 +23,19 @@ const PROBLEMS: Record<string, [string, string]> = {
     "Chưa dịch được bài này. Thử lại sau nhé.",
     "This post could not be translated. Try again later.",
   ],
+  CHANNEL_SUGGESTION_NO_CHANNEL: [
+    "Link này không dẫn tới một kênh YouTube.",
+    "This link does not lead to a YouTube channel.",
+  ],
+  CHANNEL_SUGGESTION_LISTED: ["Kênh này đã có trên web.", "The site has this channel already."],
+  CHANNEL_SUGGESTION_WAITING: [
+    "Bạn đã gửi kênh này và đang chờ trả lời.",
+    "You have already sent this channel and it is waiting for an answer.",
+  ],
+  CHANNEL_SUGGESTION_TOO_MANY: [
+    "Bạn có 10 góp ý đang chờ trả lời. Có kết quả rồi hãy gửi tiếp nhé.",
+    "You have 10 suggestions waiting. Send more once they are answered.",
+  ],
   LIVE_CHAT_TOO_FAST: ["Chậm lại chút rồi gửi tiếp nhé.", "Slow down a little, then send again."],
   LIVE_CHAT_MUTED: ["Bạn đang bị tạm khóa chat.", "You cannot chat for a while."],
   LIVE_CHAT_CLOSED: ["Buổi phát đã kết thúc, chat chỉ còn đọc.", "The broadcast is over; the chat is read only."],

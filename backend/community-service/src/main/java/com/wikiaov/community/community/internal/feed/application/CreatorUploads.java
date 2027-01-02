@@ -13,7 +13,10 @@ import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.Executor;
 
-/** The newest uploads of every creator's channel, kept in memory and read again behind the readers' backs. */
+/**
+ * The newest uploads of every creator's and every player's channel, kept in memory and read again behind the readers'
+ * backs. Those about another game are left out: many players stream more than one.
+ */
 class CreatorUploads {
     static final Duration KEPT = Duration.ofMinutes(10);
 
@@ -35,9 +38,9 @@ class CreatorUploads {
 
     private FeedVideos read(FeedVideos before) {
         var heroes = new NamedHeroes(heroNames, before.items());
-        return new FeedVideos(book.creators().stream()
+        return new FeedVideos(book.people().stream()
                 .flatMap(listed -> listed.read().videos().stream()
-                        .filter(video -> video.broadcast() != Broadcast.UPCOMING)
+                        .filter(video -> video.broadcast() != Broadcast.UPCOMING && !video.otherGame())
                         .map(video -> view(video, listed.channel(), heroes)))
                 .toList());
     }

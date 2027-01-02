@@ -1,0 +1,57 @@
+/* A suggested YouTube channel: its name and size, then its newest uploads with their days. */
+.sch {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--aov-radius-card);
+  padding: 0.875rem 1rem;
+}
+
+.sch-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.sch-head > span {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sch-head > svg {
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+.sch-head:hover strong,
+.sch a:not(.sch-head) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sch ul {
+  display: grid;
+}
+
+.sch li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--border);
+  padding-block: 0.5rem;
+}
+
+.sch li > .type-body {
+  display: -webkit-box;
+  overflow: hidden;
+  min-width: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.sch li > .type-meta {
+  flex: none;
+}

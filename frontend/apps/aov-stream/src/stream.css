@@ -715,6 +715,11 @@ html[data-room] .hub-topbar {
     border-color 160ms,
     color 160ms;
 }
+/* Chips that answer a question of a form are as tall as its fields. */
+.hub-pills[data-field] > button {
+  height: 40px;
+  font-size: 13px;
+}
 .hub-pills > button:hover {
   border-color: var(--hub-accent-border);
   background: var(--hub-hover);

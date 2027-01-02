@@ -57,9 +57,58 @@ class VideoOrderTest {
                 .containsExactly("mine0", "mine1", "other", "mine2");
     }
 
+    @Test
+    void newVideosOfTheSameRegionComeBeforeNewerOnesOfAnother() {
+        var watched = of("TH", video("now", "erez", 5, "Watched"));
+        var candidates = List.of(of("TW", video("taiwan", "xcen", 1, "Rank")),
+                of("TH", video("thai", "qq", 90, "Live")),
+                of("TW", video("hero", "kai", 900, "Toro", "hero:toro")));
+
+        assertThat(VideoOrder.next(watched, candidates, NOW, 3)).extracting(FeedVideo::id)
+                .containsExactly("thai", "taiwan", "hero");
+        assertThat(VideoOrder.next(of("TH", video("now", "erez", 5, "Toro", "hero:toro")), candidates, NOW, 1))
+                .extracting(FeedVideo::id).containsExactly("hero");
+    }
+
+    @Test
+    void everyChannelIsPickedOnceWithItsNewestVideo() {
+        var list = List.of(video("a", "qq", 1, "1"), video("b", "erez", 2, "2"), video("c", "qq", 3, "3"));
+
+        assertThat(VideoOrder.picks(list, NOW)).extracting(FeedVideo::id).containsExactly("a", "b");
+    }
+
+    @Test
+    void aChannelSilentForHalfAYearIsNotPicked() {
+        var list = List.of(video("a", "qq", 179 * 24, "1"), video("b", "almond", 181 * 24, "2"));
+
+        assertThat(VideoOrder.picks(list, NOW)).extracting(FeedVideo::id).containsExactly("a");
+    }
+
+    @Test
+    void aLongRecordingGivesWayToARecentVideoThatNamesAHero() {
+        var list = List.of(recording("stream", "qq", 1, "Rank"), video("hero", "qq", 50, "Toro", "hero:toro"),
+                recording("only", "erez", 60, "Rank"), recording("named", "kai", 70, "Zata", "hero:zata"),
+                video("old", "erez", 200, "Toro", "hero:toro"));
+
+        assertThat(VideoOrder.picks(list, NOW)).extracting(FeedVideo::id).containsExactly("hero", "only", "named");
+    }
+
     private static FeedVideo video(String id, String channel, int hoursAgo, String title, String... subjects) {
         return new FeedVideo(id, VideoForm.VIDEO, title, NOW.minus(Duration.ofHours(hoursAgo)), 600, 10L, null,
-                List.of(subjects), new FeedChannel(channel, channel, null, "https://youtube.com/" + channel, false,
-                        null, null, null));
+                List.of(subjects), channel(channel, null));
+    }
+
+    private static FeedVideo recording(String id, String channel, int hoursAgo, String title, String... subjects) {
+        return new FeedVideo(id, VideoForm.VIDEO, title, NOW.minus(Duration.ofHours(hoursAgo)), 5 * 3600, 10L, null,
+                List.of(subjects), channel(channel, null));
+    }
+
+    private static FeedVideo of(String region, FeedVideo video) {
+        return new FeedVideo(video.id(), video.form(), video.title(), video.publishedAt(), video.durationSeconds(),
+                video.viewCount(), null, video.subjects(), channel(video.channel().id(), region));
+    }
+
+    private static FeedChannel channel(String id, String region) {
+        return new FeedChannel(id, id, null, "https://youtube.com/" + id, false, null, null, null, region);
     }
 }

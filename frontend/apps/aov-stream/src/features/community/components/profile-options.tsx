@@ -17,11 +17,13 @@ import { communityApi } from "../../../lib/community-api"
 import { formatDay } from "../../../components/community-ui"
 import { useSignedInAction } from "../../../components/community-signin"
 import { Tip } from "../../../components/stream-tip"
+import { PageChannelForm, SUGGEST_REASON } from "./channel-suggest-forms"
 
-type ProfileDialog = "sources" | "suggestion" | "claim"
+type ProfileDialog = "sources" | "channel" | "suggestion" | "claim"
 
 const dialogTitles: Record<ProfileDialog, readonly [string, string]> = {
   sources: ["Nguồn thông tin", "Sources"],
+  channel: ["Góp ý kênh YouTube", "Suggest a YouTube channel"],
   suggestion: ["Đề xuất chỉnh sửa", "Suggest an edit"],
   claim: ["Yêu cầu quản lý trang", "Request to manage page"],
 }
@@ -59,10 +61,12 @@ export function ProfileOptions({
                 "Đăng nhập bằng tài khoản của bạn để gửi yêu cầu quản lý trang.",
                 "Sign in with your account to send a request to manage the page.",
               )
-            : text(
-                "Đăng nhập để gửi đề xuất chỉnh sửa đến đội ngũ biên tập.",
-                "Sign in to send an edit suggestion to the editorial team.",
-              ),
+            : next === "channel"
+              ? text(...SUGGEST_REASON)
+              : text(
+                  "Đăng nhập để gửi đề xuất chỉnh sửa đến đội ngũ biên tập.",
+                  "Sign in to send an edit suggestion to the editorial team.",
+                ),
           showDialog,
         )
     }
@@ -102,6 +106,12 @@ export function ProfileOptions({
             <StreamIcon name="link" size={16} />
             {text("Nguồn thông tin", "Sources")}
           </DropdownMenuItem>
+          {isCommunityProfile(profile.kind) && (
+            <DropdownMenuItem className="hub-menu-item" onSelect={() => choose("channel")}>
+              <StreamIcon name="play" size={16} />
+              {text("Góp ý kênh YouTube", "Suggest a YouTube channel")}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem className="hub-menu-item" onSelect={() => choose("suggestion")}>
             <StreamIcon name="edit" size={16} />
             {text("Đề xuất chỉnh sửa", "Suggest an edit")}
@@ -182,6 +192,7 @@ export function ProfileOptions({
               )}
             </div>
           )}
+          {dialog === "channel" && <PageChannelForm profile={profile} />}
           {(dialog === "suggestion" || dialog === "claim") && (
             <ProfileRequestForm key={dialog} pageId={profile.id} kind={dialog} />
           )}
