@@ -14,6 +14,10 @@ Cách máy chọn đã thử trên build thật của bản 24/12/2026 (số mó
 giống nhau 3,6; máy chưa từng thấy build của tướng đó 3,0; máy biết một nửa số build 3,9; chỉ đếm nửa số build ấy 4,0. Có
 build thật thì đếm build thật tốt hơn, nên build máy tạo chỉ có ích ở những ngày đầu của phiên bản và cho tướng mới.
 
+Món mới chưa có ai mua nên máy phải đoán tướng nào hợp và mua vào lúc nào. Thử trên bản 29/09/2026, coi Khiên thánh quang là
+món chưa biết: máy đặt món này vào 19 tướng, tính theo build thật là 19,5; ở các tướng đó 54% build thật có món này, ở các
+tướng còn lại 8%. Máy xếp nó ở món thứ 3,6, người chơi mua ở món thứ 4,1.
+
 ## Quyết định
 
 - **Một lần tạo** (`build.machine_run`) là kết quả tính cho đúng một phiên bản, nhập từ một tệp JSON trong Admin. Việc
@@ -31,6 +35,10 @@ build thật thì đếm build thật tốt hơn, nên build máy tạo chỉ c�
 - **Nói như người chơi nói với nhau.** Người đọc thấy cách đánh của tướng, sáu món theo thứ tự mua, rồi với từng món: nó làm
   gì, vì sao tướng này cần, có bao nhiêu người mua, muốn đau hơn hay trâu hơn thì mua gì. Phần trăm chỉ nằm trong bảng số ở
   cuối. Chênh dưới 5% coi là ngang nhau vì cách tính không chính xác tới mức đó.
+- **Chỗ của món mới lấy theo món cũ cùng kiểu, cùng giá**, và người đọc được nói như vậy. Món mới đáng thử mà không vào sáu
+  món thì đứng ngay dưới build, trước các cách đổi món khác: ở những ngày đầu đó là điều người đọc hỏi nhiều nhất.
+- **Món nào cũng xem được thuộc tính tại chỗ.** Rê chuột hoặc chạm vào ảnh món là thấy món cho bao nhiêu chỉ số và có hiệu ứng
+  gì, lấy từ mô tả trong game của đúng phiên bản. Lý do vẫn viết bằng lời, không lặp lại các con số này.
 - **Mọi build vào ở trạng thái chờ duyệt.** Chỉ build đã duyệt ra API công khai. Người duyệt đổi được món; `made` giữ
   nguyên điều máy đã chọn, nên món người duyệt tự đổi được ghi là người duyệt chọn, không mượn lý do của máy.
 - **Build thật luôn thắng.** Khi thị trường đã có lần chụp được xác nhận của tướng từ phiên bản đó trở đi, API trả rỗng và

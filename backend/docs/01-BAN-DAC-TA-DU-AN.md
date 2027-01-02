@@ -2918,7 +2918,8 @@ tướng kèm lý do của từng món; biên tập viên duyệt trong Admin r�
 - Mỗi **lần tạo** gắn với một phiên bản và nhập từ một tệp JSON. Mỗi build là một cách chơi của tướng (loại sát thương, nơi
   chơi) gồm 6 trang bị theo thứ tự mua.
 - Trang mở đầu bằng cách đánh của tướng và hướng của build, rồi sáu món có ảnh, tên, việc của món (gây đau, sống lâu, đau và
-  trâu) và dấu "Món mới". Dưới đó là món nào bỏ, món nào thêm so với bản trước.
+  trâu) và dấu "Món mới". Dưới đó là món nào bỏ, món nào thêm so với bản trước, rồi món mới cũng đáng thử nếu có.
+- Rê chuột hoặc chạm vào ảnh món thì hiện thuộc tính và hiệu ứng của món ở phiên bản đó, trên cả Admin và Wiki.
 - Mỗi món có lý do bằng lời người chơi: món làm gì, vì sao tướng này cần, bao nhiêu build thật có món đó, muốn đau hơn hay
   trâu hơn thì mua gì. Kèm theo là món nên đổi khi gặp từng kiểu đội hình và món khác đáng thử. Phần trăm nằm trong bảng số
   mở ra được ở cuối.
