@@ -1,5 +1,5 @@
 /**
- * Stream's part of the service behind link previews (ADR-103). It answers two kinds of addresses, and nothing of it is
+ * Stream's part of the service behind link previews (ADR-104). It answers two kinds of addresses, and nothing of it is
  * needed to watch a match:
  *
  * - a match or a game with what its query names of it (`?game=3&player=…`, `&fight=…`, `&at=…`): the page Caddy would

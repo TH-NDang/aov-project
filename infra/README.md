@@ -638,7 +638,7 @@ nhận file tĩnh. `share-cards` đọc API công khai, ảnh
 công khai và hai volume `wiki-site`, `web-apps`, không ghi gì.
 
 Với Stream, link vào một ván (`/stream/matches/…?game=`, kèm `player=` cho build của một tuyển thủ hoặc `fight=` cho một giao
-tranh) cũng đi đường này, và ảnh của mọi trang trận (`/share/match/…`, `/share/game/…`) do service này vẽ (ADR-103). Xem thử
+tranh) cũng đi đường này, và ảnh của mọi trang trận (`/share/match/…`, `/share/game/…`) do service này vẽ (ADR-104). Xem thử
 như một ứng dụng chat:
 
 ```bash

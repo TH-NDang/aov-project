@@ -16,7 +16,7 @@ import { fightOutcome, fightTook, shortName, type Grown } from "../watch-words.t
 /*
  * What a link into a game says of itself: one game, one player's build in it, or one teamfight. The share panel of the
  * app shows these words and the share service writes them into the page a chat app reads, so the preview a reader sees
- * before sending is the one that arrives (ADR-103).
+ * before sending is the one that arrives (ADR-104).
  */
 
 /** What of a game a link leads to: the whole of it, one player, or one teamfight. */

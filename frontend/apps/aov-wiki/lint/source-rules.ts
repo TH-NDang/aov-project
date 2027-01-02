@@ -36,7 +36,7 @@ const stickyBars = new Set(files(source, /\.css$/).flatMap((path) => stickyTopCl
 // Every English phrase a page can show, with the place that says it, and the languages whose book must have it.
 const shared = join(app, "../../packages/ui/src")
 const entries = ["src/main.tsx", "scripts/prerender.mts", "scripts/share-server.mts"].map((entry) => join(app, entry))
-// The share service draws Stream's links too (ADR-103), whose words are Stream's own, in Vietnamese and English.
+// The share service draws Stream's links too (ADR-104), whose words are Stream's own, in Vietnamese and English.
 const stream = join(app, "../aov-stream") + sep
 const phrases = new Map(
   sourcesLoaded(entries, shared, (path) => path.startsWith(stream))

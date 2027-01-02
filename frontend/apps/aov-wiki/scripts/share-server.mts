@@ -1,7 +1,7 @@
 /**
  * Entry point of the share-cards container (infra/compose.yaml, ADR-066, ADR-067, ADR-087): it describes and draws
  * shared builds, lineups and places of the patch notes, describes shared skins, draws the pictures of the armory's
- * pages, and does the same for Stream's links into a match (ADR-103).
+ * pages, and does the same for Stream's links into a match (ADR-104).
  * `node … scripts/share-server.mts --self-check` draws one card with nothing in it and exits, so an image without the
  * drawing library or its fonts fails its build check instead of the first shared link.
  */

@@ -589,7 +589,7 @@ services:
         condition: service_healthy
     logging: *logging
 
-  # Link previews of shared builds (ADR-066) and of Stream's games (ADR-103): Caddy sends it the Build page with a build
+  # Link previews of shared builds (ADR-066) and of Stream's games (ADR-104): Caddy sends it the Build page with a build
   # in its address, or a match with a game in it, when an app reads the link, and the picture that page names. It reads
   # the public APIs, the public pictures and the files of both sites, and writes nothing. Without it both sites work as
   # before and those links show the ordinary preview of their page.

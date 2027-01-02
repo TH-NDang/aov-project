@@ -1,4 +1,4 @@
-# ADR-103 — Link tới build của một tuyển thủ, tới một giao tranh, và ảnh xem trước của trận
+# ADR-104 — Link tới build của một tuyển thủ, tới một giao tranh, và ảnh xem trước của trận
 
 **Trạng thái:** Đề xuất  
 **Ngày:** 2027-01-02

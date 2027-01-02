@@ -129,6 +129,6 @@ trang tài khoản, quản lý, lời mời, đăng nhập và địa chỉ khô
 `VITE_WIKI_URL` cộng đường dẫn gốc của bản build (`/stream/`); thiếu biến này thì mọi trang `noindex`.
 
 Link vào một ván (`/matches/<series>?game=…`, thêm `player=`, `fight=` hoặc `at=`) có thẻ và ảnh riêng, trang trận có ảnh vẽ hai đội
-và tỷ số (ADR-103). Chữ ở `aov-stream/src/lib/seo/moment-meta.ts` và `match-card.ts`, dùng chung cho bảng chia sẻ, trang tĩnh
+và tỷ số (ADR-104). Chữ ở `aov-stream/src/lib/seo/moment-meta.ts` và `match-card.ts`, dùng chung cho bảng chia sẻ, trang tĩnh
 và `share-cards`; bố cục ảnh ở `aov-stream/scripts/share/`. `canonical` luôn là trang của trận, `og:url` là link đã gửi
 (`sharedPath` của `StreamPageMeta`).

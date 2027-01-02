@@ -250,7 +250,7 @@ http://127.0.0.1:2020 {
 		root * /srv/apps
 		import cache_rules /stream/
 		# A link to one game of a match, to a player's build in it or to a teamfight keeps what it names in its query, so
-		# no static page can describe it: what reads links gets the page from share-cards (ADR-103), as the Wiki's builds
+		# no static page can describe it: what reads links gets the page from share-cards (ADR-104), as the Wiki's builds
 		# below. The page of a game has no file of its own, so it is always described there.
 		@stream_link {
 			path_regexp ^/stream/(games|matches|competitions/[^/]+/matches)/[^/]+/?$
@@ -318,7 +318,7 @@ http://127.0.0.1:2020 {
 	}
 
 	# The pictures those previews show, and those of the armory's pages (ADR-067), of the patch notes and of Stream's
-	# matches (ADR-103). A miss is only a preview without its picture.
+	# matches (ADR-104). A miss is only a preview without its picture.
 	handle /share/* {
 		reverse_proxy share-cards:8097
 	}

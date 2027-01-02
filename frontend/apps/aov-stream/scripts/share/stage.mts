@@ -1,5 +1,5 @@
 /**
- * What Stream's drawn cards have in common (ADR-103): the page they stand on, the line at their foot with the owl and
+ * What Stream's drawn cards have in common (ADR-104): the page they stand on, the line at their foot with the owl and
  * the name of the top bar, and the faces and logos of a game. They are drawn with the Wiki's canvas helpers, by the one
  * service that draws both apps' cards.
  */

@@ -105,7 +105,7 @@ export interface ShareServerOptions {
  * - the page of a patch with a place in its notes named by its query (`?hero=`, `?part=`, ADR-087), and
  *   `/share/patch/<language>/<code>.jpg` with the same query, or with none for the patch as a whole.
  *
- * Stream's links and their pictures are answered here too, by what `streamLink` gives for them (ADR-103).
+ * Stream's links and their pictures are answered here too, by what `streamLink` gives for them (ADR-104).
  */
 export function createShareServer(options: ShareServerOptions) {
   const { siteDir, siteUrl, catalogOf, skinsOf, heroArtOf, guideOf, patches, cards, streamLink } = options

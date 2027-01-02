@@ -7,7 +7,7 @@ import { STREAM_SITE_NAME, type StreamPicture } from "../stream-head.ts"
 
 /*
  * The picture of a link to a match: both teams, the score or when they meet, the round and the tournament. The share
- * service draws it from the same words (ADR-103), and its address changes when they do, so a chat app that kept the
+ * service draws it from the same words (ADR-104), and its address changes when they do, so a chat app that kept the
  * picture of a match to come asks for the one with the score.
  */
 
