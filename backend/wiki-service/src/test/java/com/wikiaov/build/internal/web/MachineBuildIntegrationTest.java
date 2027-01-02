@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,6 +82,12 @@ class MachineBuildIntegrationTest {
         for (int number = 1; number <= 8; number++) {
             item("item-" + number);
         }
+    }
+
+    /** Leaves no release behind: the database is shared, and other tests start from a market without one. */
+    @AfterEach
+    void clearVersions() {
+        jdbc.sql("TRUNCATE patch.game_patch, patch.gameplay_ruleset, patch.ranked_season CASCADE").update();
     }
 
     @Test
