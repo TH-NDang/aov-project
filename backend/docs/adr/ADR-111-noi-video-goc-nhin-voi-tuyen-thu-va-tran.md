@@ -43,6 +43,7 @@ lần. Các ván đã ghi thì cho biết ai chơi tướng nào ở ván nào, 
 - **Mọi thẻ cùng một khuôn.** Tướng đã chơi luôn ở góc trái dưới của ảnh, độ dài ở góc phải. Dưới ảnh, Stream có đúng ba
   dòng, mỗi dòng cắt vừa chỗ: tên, giải hoặc ván, rồi thời gian viết như lời nói ("3 tuần trước") và bản của kênh khác.
   Trên Wiki các tên trong một hàng cao bằng tên dài nhất, nên dòng dưới tên luôn thẳng nhau.
+  Logo đội đứng ngay trước tên của chính đội đó, không gom lại ở đầu dòng.
 - **Hiện ở ba nơi:** trang tướng và mục Video của Wiki, trang tuyển thủ và trang trận của Stream.
 
 Đọc thử 463 video thật bằng đúng các quy tắc này, với 2.157 trận đã ghi:

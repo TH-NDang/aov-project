@@ -114,6 +114,7 @@ export function VideoTheater({
   playlist,
   heading,
   patchName,
+  name,
   label,
   parts,
   details,
@@ -125,6 +126,8 @@ export function VideoTheater({
   playlist: readonly PublicVideo[]
   heading: string
   patchName?: (video: PublicVideo) => ReactNode
+  /** The title over the video as the list draws it, such as with logos; its plain words when left out. */
+  name?: (video: PublicVideo) => ReactNode
   /** What kind of video a row is; the purpose an editor gave it when left out. */
   label?: (video: PublicVideo) => string
   /** The parts of a video under its title, each a jump to where it starts. */
@@ -271,7 +274,7 @@ export function VideoTheater({
 
             <div className="wiki-video-theater-now">
               {shownKind && <span className="wiki-video-theater-kind">{shownKind}</span>}
-              <DialogTitle className="wiki-video-theater-title">{shown.title}</DialogTitle>
+              <DialogTitle className="wiki-video-theater-title">{name?.(shown) ?? shown.title}</DialogTitle>
               {more}
               {shownParts.length > 0 && (
                 <TheaterParts

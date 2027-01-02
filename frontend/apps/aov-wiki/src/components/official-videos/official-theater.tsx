@@ -4,7 +4,7 @@ import { gameOfHero, libraryCategoryName, type LibraryVideo } from "@aov/ui/lib/
 import { useWikiContext } from "../../context/wiki-context"
 import type { PublicVideo } from "../videos/video-model"
 import { VideoTheater } from "../videos/video-theater"
-import { PlayerViewFacts } from "./player-view-facts"
+import { PlayerViewFacts, PlayerViewName } from "./player-view-facts"
 import { useHeroFaces } from "./use-hero-faces"
 
 const NO_HEROES: readonly string[] = []
@@ -81,6 +81,10 @@ export function OfficialVideoTheater({
     [videos, faces],
   )
   const video = playlist.find((row) => row.id === openId) ?? null
+  const name = (row: PublicVideo) => {
+    const shown = videos.find((one) => one.id === row.id)
+    return shown?.playerMatch ? <PlayerViewName video={shown} /> : null
+  }
   const details = useCallback(
     (row: PublicVideo) => {
       const shown = videos.find((one) => one.id === row.id)
@@ -93,6 +97,7 @@ export function OfficialVideoTheater({
       video={video}
       playlist={playlist}
       heading={heading}
+      name={name}
       label={(row) => categories.get(row.id) ?? ""}
       parts={(row) => games.get(row.id) ?? []}
       details={details}

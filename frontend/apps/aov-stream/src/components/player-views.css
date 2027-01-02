@@ -63,12 +63,23 @@
   font-weight: 600;
   line-height: 20px;
 }
-.pov-name > .pov-logo {
+.pov-logo {
   width: 20px;
   height: 20px;
   flex: none;
   border-radius: var(--aov-radius-control);
   font-size: 9px;
+}
+/* Each team has its logo right before its name, nearer to it than to the word between the two. */
+.pov-team:first-child {
+  margin-right: 3px;
+}
+.pov-team:last-child {
+  margin-left: 3px;
+}
+.pov-team > .pov-logo {
+  margin-right: 4px;
+  vertical-align: top;
 }
 .pov-name > a,
 .pov-about {
@@ -78,6 +89,8 @@
   white-space: nowrap;
 }
 .pov-name > a {
+  /* As wide as the row: in a box of just its own width a fraction of a pixel counts as too long and hides a logo. */
+  flex: 1;
   color: var(--hub-text);
 }
 /* The whole card opens the video; the links to other channels lie over it. */
@@ -143,7 +156,7 @@
   box-sizing: border-box;
   width: 100%;
   aspect-ratio: 1;
-  border: 2px solid #fff;
+  border: 1px solid #fff;
   border-radius: var(--aov-radius-control);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.55);
   object-fit: cover;

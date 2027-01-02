@@ -5,8 +5,15 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { referenceTranslation } from "@aov/ui/lib/entity-rich-text"
 import { playerName } from "@aov/ui/lib/player-name"
-import { inReadersLanguage, playedTeams, playerViewTitle, titledAbroad } from "@aov/ui/lib/player-view"
-import { clockLength, libraryTitle, type LibraryVideo } from "@aov/ui/lib/video-library"
+import {
+  inReadersLanguage,
+  playedTeams,
+  playedTeamsLine,
+  playedTeamTag,
+  playerViewTitle,
+  titledAbroad,
+} from "@aov/ui/lib/player-view"
+import { clockLength, libraryTitle, type LibraryPlayedTeam, type LibraryVideo } from "@aov/ui/lib/video-library"
 import { videoThumbnail } from "@aov/ui/lib/video-playback"
 import { playerViewsQuery } from "../lib/feed-queries"
 import { wikiCatalogQuery } from "../lib/reference-api"
@@ -80,6 +87,7 @@ function ViewCard({ video, ofMatch }: { video: LibraryVideo; ofMatch: boolean })
   const abroad = titledAbroad(video, languageTag)
   const known = ofMatch ? followed && playerName(followed.playerName) : match && playedTeams(match, languageTag)
   const name = known || (abroad && playerViewTitle(video, languageTag)) || title
+  const teams = !ofMatch && match ? playedTeamsLine(match, languageTag) : null
   const when = match?.playedAt ?? video.publishedAt
   const games = match?.games.join(", ")
   const shown = games && text(`Ván ${games}`, `${match!.games.length > 1 ? "Games" : "Game"} ${games}`)
@@ -96,18 +104,20 @@ function ViewCard({ video, ofMatch }: { video: LibraryVideo; ofMatch: boolean })
         </div>
       </div>
       <h3 className="pov-name">
-        {(ofMatch ? match?.teams.slice(0, 1) : match?.teams)?.map((team) => (
-          <StreamImage
-            key={team.id}
-            className="pov-logo"
-            src={team.logoUrl}
-            darkSrc={team.logoDarkUrl}
-            logo
-            name={team.shortName || team.name}
-          />
-        ))}
-        <Tip label={name} line={name === title ? undefined : title} cut={name === title}>
-          <Link to={videoPath(video)}>{name}</Link>
+        {ofMatch && match?.teams[0] && <TeamLogo team={match.teams[0]} />}
+        <Tip label={name} line={name === title ? undefined : title} cut={name === title} align="start">
+          <Link to={videoPath(video)}>
+            {teams?.map((piece) =>
+              typeof piece === "string" ? (
+                piece
+              ) : (
+                <span key={piece.id} className="pov-team">
+                  <TeamLogo team={piece} />
+                  {playedTeamTag(piece)}
+                </span>
+              ),
+            ) ?? name}
+          </Link>
         </Tip>
       </h3>
       <p className="pov-facts">
@@ -136,6 +146,18 @@ function ViewCard({ video, ofMatch }: { video: LibraryVideo; ofMatch: boolean })
     </article>
   )
 }
+
+/** The logo of a team beside words that name it or its player, which is why it is not read out. */
+const TeamLogo = ({ team }: { team: LibraryPlayedTeam }) => (
+  <StreamImage
+    aria-hidden
+    className="pov-logo"
+    src={team.logoUrl}
+    darkSrc={team.logoDarkUrl}
+    logo
+    name={team.shortName || team.name}
+  />
+)
 
 /** The heroes played, each by its picture; nothing until the Wiki has answered with them. */
 function Heroes({ ids }: { ids: readonly string[] }) {
