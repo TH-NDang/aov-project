@@ -3,6 +3,7 @@
   min-width: 0;
   overflow: hidden;
   border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .tn-squad-head {
@@ -107,18 +108,18 @@
 }
 .tn-squad-heroes {
   --portrait: 28px;
-  --portrait-radius: 7px;
+  --portrait-radius: var(--aov-radius-control);
   display: flex;
   gap: 4px;
 }
 .tn-squad-heroes > span {
-  border-radius: 7px;
+  border-radius: var(--aov-radius-control);
 }
 .tn-squad-played {
   display: grid;
   min-width: 44px;
   justify-items: end;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   font-variant-numeric: tabular-nums;
 }
 .tn-squad-played b {

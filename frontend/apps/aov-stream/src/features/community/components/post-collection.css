@@ -1,4 +1,4 @@
-/* The collection a new post goes into: a pill beside the buttons that post it, tinted once one is chosen. */
+/* The collection a new post goes into: a button beside those that post it, tinted once one is chosen. */
 .pw-collection {
   position: relative;
   display: inline-flex;
@@ -27,7 +27,7 @@
   flex: none;
   pointer-events: none;
 }
-/* The list reaches under both marks, so a press anywhere on the pill opens it. */
+/* The list reaches under both marks, so a press anywhere on it opens it. */
 .pw-collection > select {
   overflow: hidden;
   flex: 1;

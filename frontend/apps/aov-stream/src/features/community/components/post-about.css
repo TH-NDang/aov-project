@@ -16,7 +16,7 @@
 .ps-about-link {
   min-width: 0;
   max-width: 100%;
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   text-decoration: none;
 }
 

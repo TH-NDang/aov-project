@@ -32,6 +32,7 @@
 }
 /* Years that do not all fit slide, a year at a time, and the edge of the next one shows. */
 .tn-history-years {
+  border: 1px solid var(--hub-border);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-padding-left: var(--names);
@@ -197,6 +198,9 @@
   .tn-history-years,
   .tn-history-past {
     margin-inline: calc(-1 * var(--hub-gutter));
+  }
+  .tn-history-years {
+    border-inline: 0;
   }
   .tn-history-tools > div {
     padding-inline: var(--hub-gutter);

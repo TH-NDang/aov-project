@@ -110,7 +110,6 @@ html {
   }
   .hub-music-card {
     padding-bottom: env(safe-area-inset-bottom);
-    border-radius: 16px 16px 0 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

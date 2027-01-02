@@ -4,7 +4,7 @@
    metal, as the standings do. The table lays itself out by its own width, so a narrow column gets the layout of a phone. */
 .tn-prize-board {
   --stream-image-size: 28px;
-  --stream-image-radius: 7px;
+  --stream-image-radius: var(--aov-radius-control);
   container: tn-prize-board / inline-size;
   display: grid;
   gap: 10px;
@@ -102,7 +102,7 @@
   font-size: 14px;
   font-weight: 700;
 }
-/* A place shared by several teams: a pill, in its metal where it has one. */
+/* A place shared by several teams: a plate, in its metal where it has one. */
 .tn-prize-span {
   padding: 3px 8px;
   border: 1px solid var(--hub-border);
@@ -298,7 +298,7 @@
 @container tn-prize-board (max-width: 599.98px) {
   .tn-prize-places {
     --stream-image-size: 24px;
-    --stream-image-radius: 6px;
+    --stream-image-radius: var(--aov-radius-control);
     display: block;
   }
   .tn-prize-places-top {

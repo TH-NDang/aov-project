@@ -69,7 +69,7 @@
 }
 .tn-player-figure {
   display: grid;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   font-variant-numeric: tabular-nums;
 }
 .tn-player-figure > b {
@@ -106,7 +106,7 @@
   list-style: none;
 }
 .tn-player-row {
-  border-radius: 10px;
+  border-radius: var(--hub-radius-sm);
 }
 .tn-player-row:nth-child(odd),
 .tn-player-row[data-open] {
@@ -120,7 +120,7 @@
   gap: 16px;
   min-height: 44px;
   padding: 4px 12px;
-  border-radius: 10px;
+  border-radius: var(--hub-radius-sm);
 }
 .tn-player-line:hover {
   background: var(--hub-hover);
@@ -162,7 +162,7 @@
 .tn-player-hero,
 .tn-player-rival {
   --portrait: 34px;
-  --portrait-radius: 8px;
+  --portrait-radius: var(--hub-radius-sm);
   --stream-image-size: 28px;
   display: inline-flex;
   min-width: 0;
@@ -192,7 +192,7 @@
 }
 .tn-player-mvp {
   justify-self: end;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   color: var(--hub-text-soft);
   font-size: 12px;
   font-weight: 600;

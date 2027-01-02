@@ -1,4 +1,4 @@
-/* The main event and its parts as one row of pills under the head, the one being read filled in. */
+/* The main event and its parts as one row of buttons under the head, the one being read filled in. */
 .tn-part-row {
   display: flex;
   align-items: center;

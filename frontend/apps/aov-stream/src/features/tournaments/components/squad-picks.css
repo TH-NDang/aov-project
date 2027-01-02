@@ -9,7 +9,7 @@
 .tn-squad-picks > button {
   --stream-image-size: 24px;
   --stream-image-plate: transparent;
-  --stream-image-radius: 4px;
+  --stream-image-radius: var(--aov-radius-control);
   position: relative;
   display: grid;
   width: 32px;
@@ -28,7 +28,6 @@
   position: absolute;
   inset: auto 9px 3px;
   height: 2px;
-  border-radius: 1px;
   background: var(--hub-accent-strong);
 }
 @media (prefers-reduced-motion: reduce) {

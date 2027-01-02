@@ -84,3 +84,34 @@ test("an entry's address waits for the slug index unless the static page already
   const failed = resolveWikiAddress(at("/vi/tuong/ngo-khong"), { ...loading, indexSettled: true })
   assert.equal(failed.kind === "render" && failed.internalPath, "/hero/ngo-khong")
 })
+
+test("a link sent in another language opens in the reader's, with its version, market and place kept", () => {
+  const arrival = { ...loaded, arrivalLocale: "en-US" } as const
+  assert.deepEqual(resolveWikiAddress(at("/vi/tuong/ngo-khong?patch=v1#skills"), arrival), {
+    kind: "redirect",
+    to: "/en/hero/wukong?patch=v1#skills",
+    sentIn: "vi-VN",
+  })
+  assert.equal(resolveWikiAddress(at("/en/hero/wukong"), arrival).kind, "render")
+})
+
+test("a sent link waits for the slugs of the reader's language, unless it names no entry", () => {
+  const arrival = { ...loading, arrivalLocale: "en-US" } as const
+  assert.deepEqual(resolveWikiAddress(at("/vi/tuong/ngo-khong"), arrival), { kind: "wait" })
+  assert.deepEqual(resolveWikiAddress(at("/vi/tuong"), arrival), {
+    kind: "redirect",
+    to: "/en/hero",
+    sentIn: "vi-VN",
+  })
+  // Without the index the code still opens the page, and its address is put right later.
+  assert.deepEqual(
+    resolveWikiAddress(at("/vi/tuong/ngo-khong"), { ...arrival, indexSettled: true, prerendered: "/hero/wukong" }),
+    { kind: "redirect", to: "/en/hero/wukong", sentIn: "vi-VN" },
+  )
+})
+
+test("an address without a language opens in the one picked or read last before the likeliest", () => {
+  const arrival = { ...loaded, arrivalLocale: "id-ID" } as const
+  assert.deepEqual(resolveWikiAddress(at("/"), arrival), { kind: "redirect", to: "/id-id/" })
+  assert.deepEqual(resolveWikiAddress(at("/"), { ...arrival, savedLocale: "en-US" }), { kind: "redirect", to: "/en/" })
+})

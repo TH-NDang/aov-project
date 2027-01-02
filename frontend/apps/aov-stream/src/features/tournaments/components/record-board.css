@@ -4,6 +4,7 @@
   gap: 14px;
   padding: 16px;
   border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .tn-records-lanes {
@@ -60,14 +61,14 @@
 /* A team as a chip: its logo and its short name, a red dot while it plays. */
 .tn-records-lanes ul > li {
   --stream-image-size: 26px;
-  --stream-image-radius: 7px;
+  --stream-image-radius: var(--aov-radius-control);
   --stream-image-initials: 10px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 9px 4px 4px;
   border: 1px solid var(--hub-border);
-  border-radius: 9px;
+  border-radius: var(--hub-radius-sm);
   background: var(--hub-surface);
   color: var(--hub-text);
   font-size: 14px;

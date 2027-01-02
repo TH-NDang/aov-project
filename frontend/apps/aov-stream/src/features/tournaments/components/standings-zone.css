@@ -58,7 +58,6 @@
   width: 10px;
   height: 10px;
   flex: none;
-  border-radius: 3px;
   background: var(--hub-accent);
 }
 .tn-zone i[data-mark="second"] {

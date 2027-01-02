@@ -9,6 +9,7 @@
   padding: 6px 16px 12px;
   overflow-x: auto;
   border-radius: var(--hub-radius-sm);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .tn-pool table {

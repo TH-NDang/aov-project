@@ -148,7 +148,7 @@
 }
 .ts-team {
   --stream-image-size: 20px;
-  --stream-image-radius: 4px;
+  --stream-image-radius: var(--aov-radius-control);
   display: inline-flex;
   align-items: center;
   justify-content: center;

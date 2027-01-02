@@ -16,7 +16,7 @@
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   background: rgb(255 255 255 / 6%);
   color: var(--hub-text-soft);
   cursor: pointer;
@@ -38,7 +38,7 @@
 .tn-staff-zoom[data-size="phone"] > button {
   width: 32px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
 }
 @media (forced-colors: active) {
   .tn-staff-zoom > button {

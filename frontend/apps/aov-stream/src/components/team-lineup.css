@@ -26,7 +26,6 @@
   right: 0;
   left: 0;
   height: 5px;
-  border-radius: 3px;
   background: linear-gradient(
     to bottom,
     light-dark(var(--aov-stream-grey-light), var(--aov-stream-grey)),

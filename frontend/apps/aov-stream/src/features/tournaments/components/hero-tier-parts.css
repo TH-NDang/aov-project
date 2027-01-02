@@ -113,7 +113,7 @@
   width: 18px;
   height: 18px;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-raised);
   box-shadow: 0 0 0 1px var(--hub-border-strong);
   color: var(--hub-text-soft);

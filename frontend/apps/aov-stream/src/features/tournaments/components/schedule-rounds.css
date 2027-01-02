@@ -28,7 +28,7 @@
   margin-top: -8px;
   padding: 0 16px;
   border: 1px solid var(--hub-border-strong);
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   background: var(--hub-surface);
   color: var(--hub-text);
   font-size: 13px;
@@ -244,7 +244,7 @@
 /* One side: its name, logo and score, mirrored on the side of team B so the scores meet in the middle. */
 .tn-roundbox-side {
   --stream-image-size: 20px;
-  --stream-image-radius: 4px;
+  --stream-image-radius: var(--aov-radius-control);
   display: grid;
   min-width: 0;
   align-items: center;

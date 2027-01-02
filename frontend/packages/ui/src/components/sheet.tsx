@@ -179,6 +179,7 @@ function SheetContent({
   showCloseButton = true,
   fitContent = false,
   onEscapeKeyDown,
+  onInteractOutside,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
@@ -239,6 +240,11 @@ function SheetContent({
             "inset-x-0 top-auto bottom-0 max-h-[92dvh] w-full max-w-none rounded-t-[18px] data-[state=closed]:duration-200 data-[state=open]:duration-300 border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] sm:max-w-none",
         )}
         onEscapeKeyDown={onEscapeKeyDown}
+        onInteractOutside={(event) => {
+          // A note that stands over the dimmed page (data-over-sheets) is pressed without closing what is open.
+          if (event.target instanceof Element && event.target.closest("[data-over-sheets]")) event.preventDefault()
+          onInteractOutside?.(event)
+        }}
         {...props}
       >
         {edge === "bottom" && (

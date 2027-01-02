@@ -98,7 +98,7 @@
   display: grid;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--step);
   color: var(--hub-bg);
   font-size: 12px;
@@ -175,7 +175,7 @@
   flex: none;
   align-self: center;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   color: var(--hub-muted);
   transition:
     background-color 160ms,

@@ -11,7 +11,7 @@
 }
 .tn-find-panel-head {
   --portrait: 44px;
-  --portrait-radius: 8px;
+  --portrait-radius: var(--hub-radius-sm);
   display: flex;
   min-width: 0;
   align-items: center;

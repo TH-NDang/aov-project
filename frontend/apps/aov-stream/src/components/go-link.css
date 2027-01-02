@@ -52,7 +52,7 @@
   color: color-mix(in srgb, var(--hub-accent-strong) 70%, var(--hub-text));
   text-decoration-thickness: 1px;
 }
-/* Under a page's name the same link is a pill, so it reads as a button. */
+/* Under a page's name the same link has a frame, so it reads as a button. */
 .hub-go[class~="hub-go-pill"] {
   display: inline-flex;
   align-items: center;

@@ -51,7 +51,7 @@
   bottom: -1px;
   display: grid;
   border: 2px solid var(--hub-bg);
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-bg);
 }
 /* On a channel that is live the word sits on the ring's foot, and the tick makes room for it. */
@@ -61,7 +61,7 @@
   left: 50%;
   padding: 0 5px;
   border: 2px solid var(--hub-bg);
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   background: color-mix(in srgb, var(--hub-red) 76%, black);
   color: #fff;
   font-size: 10px;

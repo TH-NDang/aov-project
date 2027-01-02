@@ -36,6 +36,7 @@ import { notFoundMeta, warehouseEntryMeta } from "../../lib/seo/page-meta"
 import { usePageHead } from "../../lib/seo/use-page-head"
 import { shelvedByUpdate } from "../../lib/patch-shop"
 import { testNotesPlace } from "../../lib/test-build"
+import { useVersionHolding } from "../../lib/use-version-holding"
 import { warehousePath } from "../../lib/wiki-catalog"
 
 /** The catalog until it loads; one array, so the lists made from it are not worked out again on every render. */
@@ -119,6 +120,15 @@ export default function WarehousePage() {
   const known = useMemo(() => (removed.length ? [...entries, ...removed] : entries), [entries, removed])
 
   const selectedEntry = known.find((entry) => entry.id === selectedId || entry.code === selectedId)
+  // A link to what this version does not have opens at one that does.
+  const missing = selectedId && catalog.isSuccess && removedSettled && !selectedEntry ? selectedId : ""
+  const seeking = useVersionHolding(missing, async (client, version) => {
+    const names = (entry: PublishedWarehouseRecord) => entry.id === missing || entry.code === missing
+    // The browser keeps the copy of the version on the page, not of the ones looked through.
+    const listed = await client.fetchQuery({ ...warehouseCatalogQuery(kind, version), meta: undefined })
+    if (listed.some(names)) return true
+    return !version.patchVariantId && (await client.fetchQuery(warehouseRemovedQuery(kind, version))).some(names)
+  })
   const selectedCode = selectedEntry?.code
 
   // Rich text and patch notes link entries by id, but the page for sharing and indexing is the one named by code.
@@ -131,8 +141,8 @@ export default function WarehousePage() {
     selectedEntry
       ? // Numbers still on the test server are not the ones a search should find.
         { ...warehouseEntryMeta(kind, selectedEntry, scope.locale), noindex: scope.shownPatch?.onTest }
-      : selectedId && catalog.isSuccess && removedSettled
-        ? notFoundMeta(scope.locale, warehousePath(kind, selectedId), kind)
+      : missing && !seeking
+        ? notFoundMeta(scope.locale, warehousePath(kind, missing), kind)
         : null,
   )
   const items = useMemo(() => entries.filter((entry): entry is WarehouseItem => entry.kind === "items"), [entries])
@@ -413,7 +423,7 @@ export default function WarehousePage() {
             order={order}
             kind={kind}
             groups={groups}
-            loading={reading || !removedSettled}
+            loading={reading || !removedSettled || seeking}
             inline={wide}
             onClose={beside ? undefined : clearSelection}
             onSelect={select}

@@ -100,7 +100,6 @@
   height: calc(var(--crest) * 1.12);
   flex: none;
   border: 1px dashed var(--hub-border-strong);
-  border-radius: 8px 8px 22px 22px;
 }
 .tn-honour-state {
   display: flex;

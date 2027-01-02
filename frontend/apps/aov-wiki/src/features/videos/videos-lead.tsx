@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import type { LibraryChannel } from "@aov/ui/lib/video-library"
 import { useWikiText } from "../../context/wiki-context"
@@ -23,11 +24,7 @@ export function VideosLead({ channels }: { channels: readonly LibraryChannel[] }
                 href={channel.pageCode ? `/stream/pages/${encodeURIComponent(channel.pageCode)}` : channel.url}
                 {...(channel.pageCode ? {} : { target: "_blank", rel: "noreferrer" })}
               >
-                {channel.avatarUrl ? (
-                  <img src={channel.avatarUrl} alt="" loading="lazy" />
-                ) : (
-                  <span className="wiki-vids-seal-blank" aria-hidden="true" />
-                )}
+                <ChannelSeal url={channel.avatarUrl} />
                 <span>{channel.title}</span>
               </a>
             </li>
@@ -35,5 +32,15 @@ export function VideosLead({ channels }: { channels: readonly LibraryChannel[] }
         </ul>
       )}
     </header>
+  )
+}
+
+/** The channel's picture, and a plain seal while it has none or YouTube does not give it. */
+function ChannelSeal({ url }: { url: string | null }) {
+  const [failed, setFailed] = useState<string | null>(null)
+  return url && url !== failed ? (
+    <img src={url} alt="" loading="lazy" onError={() => setFailed(url)} />
+  ) : (
+    <span className="wiki-vids-seal-blank" aria-hidden="true" />
   )
 }

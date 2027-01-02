@@ -10,7 +10,7 @@
   width: 36px;
   height: 36px;
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: color-mix(in srgb, var(--hub-text) 9%, transparent);
   color: var(--hub-text);
   place-items: center;
@@ -66,7 +66,6 @@
 }
 .tn-steps-range::-webkit-slider-runnable-track {
   height: 4px;
-  border-radius: 2px;
   background: linear-gradient(
     to right,
     var(--hub-accent) calc(var(--thumb) / 2 + var(--share) * (100% - var(--thumb))),
@@ -75,7 +74,6 @@
 }
 .tn-steps-range::-moz-range-track {
   height: 4px;
-  border-radius: 2px;
   background: linear-gradient(
     to right,
     var(--hub-accent) calc(var(--thumb) / 2 + var(--share) * (100% - var(--thumb))),

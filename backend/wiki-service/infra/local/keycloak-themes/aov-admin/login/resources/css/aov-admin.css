@@ -223,9 +223,12 @@
   --aov-live: light-dark(#d92d3a, #ff5a5f);
 
   /* Shape: controls, cards and large artwork. Pills are for chips only. */
+  --aov-radius-mark: 4px;
   --aov-radius-control: 6px;
+  --aov-radius-menu: 8px;
   --aov-radius-card: 10px;
   --aov-radius-media: 14px;
+  --aov-radius-sheet: 18px;
   --aov-radius-pill: 999px;
 
   --aov-shadow: light-dark(0 1px 2px rgb(16 24 40 / 6%), 0 1px 2px rgb(0 0 0 / 30%));

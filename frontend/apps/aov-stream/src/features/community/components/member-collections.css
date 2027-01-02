@@ -47,7 +47,7 @@
   height: 44px;
   margin-bottom: 4px;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-surface);
   color: var(--hub-text);
 }

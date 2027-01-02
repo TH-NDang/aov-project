@@ -22,8 +22,9 @@ Video của giải chỉ đọc được từng khung (một khung chính mỗi 
 - **Một pha** là các mạng cách nhau không quá 24 giây, ít nhất 2 mạng, mở 8 giây trước mạng đầu. Mạng chỉ biết tới
   khoảng rộng hơn 45 giây thì chỉ tính vào tỉ số.
 - **Pha kết thúc ván** thường nằm sau khung cuối cùng. Khi thống kê cuối ván có số mạng của đội, số mạng còn thiếu
-  (tối đa 5) được tính vào khoảng từ khung cuối tới hết ván. Nhiều ván không có thống kê đó, nên mỗi ván lấy thêm hai
-  khung: 3 giây trước và 3 giây sau lúc kết thúc.
+  (tối đa 5) được tính vào khoảng từ khung cuối tới hết ván. Số đó là tổng của năm người, không đủ năm người thì là số
+  của đội trên bảng; bảng của giải Đài Loan không dùng vì số 8 đôi khi bị đọc thành 9 hay 1. Nhiều ván không có thống
+  kê, nên mỗi ván lấy thêm hai khung: 3 giây trước và 3 giây sau lúc kết thúc.
 - **Đồng hồ chạy lệch giờ đã ghi** qua ít nhất 3 khung liền là ván thiếu một lần tạm dừng hoặc ghi sai giờ bắt đầu, không
   phải đoạn chiếu lại. Đoạn đó được báo ra (`strays`) và không lấy pha nào, vì pha sẽ nằm sai chỗ trong video.
 - **Chỗ đánh** là nơi tướng hai đội đứng gần nhau trên bản đồ nhỏ, ghi bằng mã của bản đồ 5v5. Khi đánh nhau các tướng
@@ -35,6 +36,8 @@ Video của giải chỉ đọc được từng khung (một khung chính mỗi 
   Khung hình không vào Git.
 - **Ghi như các phần đọc từ video khác**: bản nháp, chỉ vào ván chưa có pha nào. Mã pha là `auto-1`, `auto-2`… để phân
   biệt với pha ghi tay.
+- **Đọc lại được khi bộ đọc tốt hơn**: mỗi lần đọc nhớ kết quả các lần trước. Kết quả mới chỉ thay bản cũ khi ván còn
+  giữ đúng những gì lần đọc trước đã ghi; phần người quản trị đã sửa hay xoá không bị đụng tới.
 
 ## Đánh đổi
 
@@ -55,5 +58,8 @@ Video của giải chỉ đọc được từng khung (một khung chính mỗi 
   Phần lớn chỗ lệch là pha kết thúc ván, khi chưa có hai khung lấy thêm.
 - 59 pha của 20 ván chưa có giao tranh, xem bằng mắt từng pha trên bản đồ nhỏ: 2 pha sai chỗ đánh, do đội vừa hồi sinh
   trong nhà, nay đã hết (một pha để trống).
+- Số mạng của đội trên bảng cuối ván thêm 11 pha kết thúc ván ở 55 ván có khung cách 15 giây (189 thành 200) và bổ sung
+  mạng cho 9 pha. 8 ván trong số đó từng đọc dày: 17 trong 18 mạng thêm
+  vào có trong lần đọc dày ở đúng khoảng giây, mạng còn lại rơi sau lần đọc cuối của cả hai.
 - Kiểm thử đơn vị trong `research/video-recorder` (`test_fights.py`, `test_score_line.py`, `test_kill_score.py`,
   `test_small_map.py`, `test_run_fights.py`) trên hình vẽ, không dùng khung hình của giải.

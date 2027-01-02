@@ -1,6 +1,6 @@
 import unittest
 
-from counters import ROWS, share_read, shown_at, taken, timeline
+from counters import ROWS, share_read, shown_at, sure_towers, taken, timeline
 
 
 def frames(kind, *numbers, step=15, start=0):
@@ -44,6 +44,21 @@ class TakenTest(unittest.TestCase):
         seconds, rows = frames("DRAGON", (0, 1), (0, 1), (0, 2), (0, 2), start=900)
 
         self.assertEqual([event[2:] for event in taken(seconds, rows)], [(1, 0, 900)])
+
+
+    def test_towers_that_fell_after_the_last_frame_are_known_from_the_screen_after_the_game(self):
+        seconds, rows = frames("TOWER", (5, 1), (6, 1), start=600)
+
+        self.assertEqual(taken(seconds, rows, {"BLUE": 8, "RED": 1}, 629)[-1], ("TOWER", "BLUE", 2, 615, 629))
+        self.assertEqual(taken(seconds, rows, {"BLUE": None, "RED": None}, 629), taken(seconds, rows))
+
+
+class SureTowersTest(unittest.TestCase):
+    def test_the_winners_last_tower_may_be_the_base(self):
+        self.assertEqual([sure_towers(n, lost=False) for n in (3, 4, 8, 10, 11, None)], [3, 3, 7, 9, None, None])
+
+    def test_the_loser_never_took_a_base(self):
+        self.assertEqual([sure_towers(n, lost=True) for n in (0, 7, 9, 10)], [0, 7, 9, None])
 
 
 class ShareReadTest(unittest.TestCase):

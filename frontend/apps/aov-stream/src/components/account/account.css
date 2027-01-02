@@ -189,7 +189,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--hub-radius-sm);
   background: color-mix(in srgb, var(--hub-text) 7%, transparent);
   color: var(--hub-text-soft);
 }
@@ -248,7 +248,7 @@
   left: 3px;
   width: 20px;
   height: 20px;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-surface);
   box-shadow: var(--aov-shadow);
   transition: transform 0.15s;
@@ -328,7 +328,7 @@
   gap: 6px;
   height: 84px;
   padding: 9px;
-  border-radius: 9px;
+  border-radius: var(--hub-radius-sm);
   background: var(--art-ground);
 }
 .account-theme[data-look="dark"] .account-theme-art {
@@ -336,7 +336,7 @@
   --art-ink: #2b2b2d;
 }
 .account-theme-art > i {
-  border-radius: 4px;
+  border-radius: var(--aov-radius-control);
   background: var(--art-ink);
 }
 .account-theme-art > i:nth-child(1) {

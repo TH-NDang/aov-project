@@ -5,7 +5,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { referenceTranslation } from "@aov/ui/lib/entity-rich-text"
 import { playerName } from "@aov/ui/lib/player-name"
-import { inReadersLanguage, playedTeams } from "@aov/ui/lib/player-view"
+import { inReadersLanguage, playedTeams, playerViewTitle, titledAbroad } from "@aov/ui/lib/player-view"
 import { clockLength, libraryTitle, type LibraryVideo } from "@aov/ui/lib/video-library"
 import { videoThumbnail } from "@aov/ui/lib/video-playback"
 import { playerViewsQuery } from "../lib/feed-queries"
@@ -37,13 +37,13 @@ export function PlayerViews(whose: { playerId: string } | { seriesId: string }) 
   const fold = useFold(videos, SHOWN, `player-views:${Object.values(whose)[0]}`)
   if (!videos.length) return null
   return (
-    <section className="pv" aria-labelledby={id}>
+    <section className="pov" aria-labelledby={id}>
       <div className="tn-heading" data-flush="">
         <h2 id={id}>
           {text("Góc nhìn tuyển thủ", "Player POV")}&nbsp;<small>{total.toLocaleString(languageTag)}</small>
         </h2>
       </div>
-      <ul className="pv-cards">
+      <ul className="pov-cards">
         {fold.rows.map((video) => (
           <li key={video.id}>
             <ViewCard video={inReadersLanguage(video, languageTag)} ofMatch={ofMatch} />
@@ -70,19 +70,22 @@ function ViewCard({ video, ofMatch }: { video: LibraryVideo; ofMatch: boolean })
   const length = clockLength(video.durationSeconds)
   const named = ofMatch ? followed && playerName(followed.playerName) : match && playedTeams(match, languageTag)
   const title = libraryTitle(video)
+  // A title the reader may not be able to read stays in the tip: what the site knows of the video stands for it.
+  const abroad = titledAbroad(video, languageTag)
+  const called = (abroad && playerViewTitle(video, languageTag)) || title
   const games = match?.games.join(", ")
   const shown = games && text(`Ván ${games}`, `${match!.games.length > 1 ? "Games" : "Game"} ${games}`)
   return (
-    <article className="pv-card">
-      <span className="pv-picture">
+    <article className="pov-card">
+      <span className="pov-picture">
         <img src={videoThumbnail({ providerVideoId: video.id }, "hq") ?? ""} alt="" loading="lazy" decoding="async" />
-        {length && <span className="pv-length">{length}</span>}
+        {length && <span className="pov-length">{length}</span>}
       </span>
-      <h3 className="pv-name">
+      <h3 className="pov-name">
         {(ofMatch ? match?.teams.slice(0, 1) : match?.teams)?.map((team) => (
           <StreamImage
             key={team.id}
-            className="pv-logo"
+            className="pov-logo"
             src={team.logoUrl}
             darkSrc={team.logoDarkUrl}
             logo
@@ -90,28 +93,28 @@ function ViewCard({ video, ofMatch }: { video: LibraryVideo; ofMatch: boolean })
           />
         ))}
         <Tip label={title} cut>
-          <Link to={videoPath(video)}>{named || title}</Link>
+          <Link to={videoPath(video)}>{named || called}</Link>
         </Tip>
       </h3>
-      <p className="pv-facts" data-own={ofMatch && !shown ? "" : undefined}>
+      <p className="pov-facts" data-own={ofMatch && !shown ? "" : undefined}>
         {ofMatch ? (
           // Without the games the channel's own words tell what part of the match it is.
-          shown || title
+          shown || (abroad ? video.channel.title : title)
         ) : (
           <>
-            {match && `${eventName(match.competitionName)}, `}
+            {match ? `${eventName(match.competitionName)}, ` : abroad && `${video.channel.title}, `}
             <LocalTime value={match?.playedAt ?? video.publishedAt} format={DAY} locale={languageTag} />
           </>
         )}
       </p>
       <Heroes ids={video.heroIds} />
       {video.versions.length > 0 && (
-        <p className="pv-facts">
+        <p className="pov-facts">
           {text("Cũng có trên", "Also on")}{" "}
           {video.versions.map((version, at) => (
             <span key={version.id}>
               {at > 0 && ", "}
-              <Link className="pv-other" to={videoPath(version)}>
+              <Link className="pov-other" to={videoPath(version)}>
                 {version.channel.title}
               </Link>
             </span>
@@ -131,7 +134,7 @@ function Heroes({ ids }: { ids: readonly string[] }) {
   const heroes = ids.flatMap((id) => catalog?.find((entity) => entity.kind === "hero" && entity.id === id) ?? [])
   if (!heroes.length) return null
   return (
-    <ul className="pv-heroes" aria-label={text("Tướng", "Heroes")}>
+    <ul className="pov-heroes" aria-label={text("Tướng", "Heroes")}>
       {heroes.slice(0, HEROES).map((hero) => {
         const name = referenceTranslation(hero, languageTag)?.name ?? ""
         return (

@@ -22,7 +22,7 @@
   width: 72px;
   height: 52px;
   flex: none;
-  border-radius: calc(var(--hub-radius-sm) - 4px);
+  border-radius: var(--aov-radius-control);
   background: var(--hub-sunken);
   object-fit: cover;
 }

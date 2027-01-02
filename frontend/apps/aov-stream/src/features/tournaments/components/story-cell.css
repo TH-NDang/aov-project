@@ -6,7 +6,7 @@
 }
 .tn-story-label {
   --stream-image-size: 16px;
-  --stream-image-radius: 4px;
+  --stream-image-radius: var(--aov-radius-control);
   position: absolute;
   top: 0;
   left: 0;
@@ -68,7 +68,6 @@ button.tn-story-label:is(:hover, :focus-visible) {
   top: 0;
   bottom: 0;
   overflow: hidden;
-  border-radius: 3px;
   background: color-mix(in srgb, var(--aov-stream-grey-light) 20%, var(--aov-stream-night));
 }
 .tn-story-part[data-kind="DRAFT"] {
@@ -77,14 +76,6 @@ button.tn-story-label:is(:hover, :focus-visible) {
 .tn-story-track[data-length="games"] .tn-story-part[data-kind="DRAFT"],
 .tn-story-track[data-length="quick"] .tn-story-part {
   background: color-mix(in srgb, var(--aov-stream-grey-light) 7%, var(--aov-stream-night));
-}
-.tn-story-part:first-child {
-  border-start-start-radius: 8px;
-  border-end-start-radius: 8px;
-}
-.tn-story-part:last-child {
-  border-start-end-radius: 8px;
-  border-end-end-radius: 8px;
 }
 /* The share the video has passed. */
 .tn-story-part > i {
@@ -129,26 +120,18 @@ button.tn-story-label:is(:hover, :focus-visible) {
   display: grid;
   place-items: center;
   border: 1px dashed rgb(255 255 255 / 36%);
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   color: var(--hub-muted);
   font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
 }
 /* Over the staff of the game being watched, the games are a thin strip under their names. */
-.tn-story[data-size="strip"] .tn-story-part:first-child {
-  border-start-start-radius: 4px;
-  border-end-start-radius: 4px;
-}
-.tn-story[data-size="strip"] .tn-story-part:last-child {
-  border-start-end-radius: 4px;
-  border-end-end-radius: 4px;
-}
 .tn-story[data-size="strip"] .tn-story-part::after {
   display: none;
 }
 .tn-story[data-size="strip"] .tn-story-blank {
-  border-radius: 4px;
+  border-radius: var(--aov-radius-control);
   font-size: 0;
 }
 /* A game being drafted while the match is played: its place glows in the accent until it has a time. */

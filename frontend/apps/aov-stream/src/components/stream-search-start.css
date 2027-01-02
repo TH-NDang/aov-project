@@ -29,7 +29,7 @@
 .hub-start-head > button:hover {
   background: var(--hub-hover);
 }
-/* Past searches: round chips with a clock, filled when pointed at or marked. */
+/* Past searches: chips with a clock, filled when pointed at or marked. */
 .hub-start-words {
   display: flex;
   flex-wrap: wrap;

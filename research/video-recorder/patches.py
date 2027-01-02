@@ -5,6 +5,8 @@ One line per game in out/patches.jsonl: {"id", "tournament", "fills": {...}} whe
   "fights":  [Fight JSON]                                     when the timeline has no fight
   "objectives": [TimelineEvent JSON]                          towers, monsters and bosses each team took, when the
                                                               timeline has no event
+  "again":   {"fights" | "objectives": {"told", "now"}}       a better reading, for a timeline that still holds
+                                                              exactly what one of the earlier readings ("told") gave
   "draft":   {startSecond, lockedSecond, turns}               when the draft has no turn; a draft read at its end
                                                               only has no turns: its span fills a draft without marks
   "bans":    [{"side", "heroes"}]                             a side's bans read at the end of the draft, for a side
@@ -176,6 +178,16 @@ def loadout_parts(loadouts: list[dict], recorded, by_id: dict) -> dict:
     return {k: v for k, v in (("enchantments", emblems), ("arcana", arcana)) if v}
 
 
+def read_again(reading: dict) -> dict:
+    """The fights and the objectives of a reading that differ from what an earlier one of the game gave."""
+    out = {}
+    for part in ("fights", "objectives"):
+        told = [t[part] for t in reading.get("told") or [] if t.get(part) and t[part] != reading.get(part)]
+        if told and reading.get(part):
+            out[part] = {"told": told, "now": reading[part]}
+    return out
+
+
 def stats_parts(reading: dict) -> dict:
     """The numbers of a stats screen (run_stats.py, ADR-061) as fills: each side's and each named player's, without
     the numbers not read."""
@@ -271,6 +283,9 @@ def main():
             fills.setdefault(r["gameId"], {})["fights"] = r["fights"]
         if r.get("objectives"):
             fills.setdefault(r["gameId"], {})["objectives"] = r["objectives"]
+        better = read_again(r)
+        if better:
+            fills.setdefault(r["gameId"], {})["again"] = better
     unread = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "unread", "*.json"))]
     panels = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "panel", "*.json"))]
     bands = [r for r in (json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "band", "*.json")))

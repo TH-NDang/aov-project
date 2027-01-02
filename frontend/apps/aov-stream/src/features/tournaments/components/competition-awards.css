@@ -5,7 +5,15 @@
 }
 .tn-awards[data-wide] {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 20px 28px;
+  gap: 10px;
+}
+/* Across a page each award is a pale card of its own. */
+.tn-awards[data-wide] > div {
+  min-width: 0;
+  padding: 12px 14px 10px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
 }
 .tn-awards dt {
   display: flex;
@@ -124,6 +132,7 @@
 .tn-awards-lead {
   padding: 16px 18px;
   border-radius: var(--hub-radius-sm);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .tn-awards-lead .tn-award {
@@ -191,12 +200,6 @@
 .tn-week-board tbody tr:nth-child(odd) > * {
   background: var(--hub-surface);
 }
-.tn-week-board tbody tr > :first-child {
-  border-radius: 8px 0 0 8px;
-}
-.tn-week-board tbody tr > :last-child {
-  border-radius: 0 8px 8px 0;
-}
 .tn-week-board td:nth-child(2) {
   width: 150px;
 }
@@ -240,7 +243,7 @@
   width: 24px;
   height: 24px;
   place-items: center;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-raised);
 }
 @media (max-width: 899.98px) {

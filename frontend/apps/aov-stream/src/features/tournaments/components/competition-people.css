@@ -51,6 +51,7 @@
 .tn-crew-panel {
   padding: 16px;
   border-radius: var(--hub-radius-sm);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 

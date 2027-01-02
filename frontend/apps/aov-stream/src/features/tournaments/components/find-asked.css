@@ -24,9 +24,9 @@
 }
 .tn-find-token {
   --portrait: 24px;
-  --portrait-radius: 6px;
+  --portrait-radius: var(--aov-radius-control);
   --stream-image-size: 20px;
-  --stream-image-radius: 4px;
+  --stream-image-radius: var(--aov-radius-control);
   display: inline-flex;
   min-height: 32px;
   align-items: center;
@@ -43,7 +43,7 @@
 }
 /* A hero's face fills the round end of its chip. */
 .tn-find-token[data-hero] {
-  --portrait-radius: 50%;
+  --portrait-radius: var(--aov-radius-control);
   padding-left: 3px;
 }
 .tn-find-token > svg {

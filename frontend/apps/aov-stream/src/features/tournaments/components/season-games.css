@@ -21,12 +21,12 @@
 }
 .tn-season-foe {
   --portrait: 32px;
-  --portrait-radius: 8px;
+  --portrait-radius: var(--hub-radius-sm);
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 4px 10px 4px 4px;
-  border-radius: 10px;
+  border-radius: var(--hub-radius-sm);
   background: var(--hub-raised);
   color: var(--hub-muted);
   font-size: 14px;
@@ -70,7 +70,7 @@
   gap: 4px 14px;
   min-height: 52px;
   padding: 6px 8px;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   color: var(--hub-text);
 }
 .tn-season-game[data-rival] {
@@ -110,7 +110,7 @@
 }
 .tn-season-duel {
   --portrait: 32px;
-  --portrait-radius: 8px;
+  --portrait-radius: var(--hub-radius-sm);
   display: inline-flex;
   grid-area: duel;
   align-items: center;

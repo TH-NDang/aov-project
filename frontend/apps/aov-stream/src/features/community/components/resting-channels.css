@@ -46,6 +46,7 @@
   gap: 10px;
   padding: 8px 10px;
   border-radius: var(--hub-radius-sm);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
   color: var(--hub-text-soft);
 }

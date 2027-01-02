@@ -16,6 +16,7 @@
   gap: 10px;
   padding: 16px 8px 14px;
   border-radius: var(--hub-radius-sm);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
   color: var(--hub-text);
   font-size: 14px;

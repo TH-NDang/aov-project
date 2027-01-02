@@ -16,7 +16,7 @@
   position: relative;
   width: 34px;
   height: 20px;
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   background: var(--hub-border-strong);
   transition: background-color 0.15s;
 }
@@ -27,7 +27,7 @@
   left: 3px;
   width: 14px;
   height: 14px;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-surface);
   transition: transform 0.15s;
 }

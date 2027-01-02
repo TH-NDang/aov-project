@@ -313,7 +313,10 @@
 /* Achievements and career steps: rows on the page, a rule between two of them. */
 .pf-rows {
   margin: 0;
-  padding: 0;
+  padding: 0 14px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
   list-style: none;
 }
 .pf-rows > li {
@@ -328,11 +331,7 @@
   grid-template-columns: [mark] 40px [text] minmax(0, 1fr) [date] auto;
 }
 .pf-rows > li:first-child {
-  padding-top: 0;
   border-top: 0;
-}
-.pf-rows > li:last-child {
-  padding-bottom: 0;
 }
 .pf-row-mark {
   display: grid;

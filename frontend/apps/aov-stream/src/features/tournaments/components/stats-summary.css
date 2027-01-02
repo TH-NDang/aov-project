@@ -1,4 +1,4 @@
-/* The whole competition in a few figures: a row of plain tiles, each a number over what it counts. */
+/* The whole competition in a few figures: a row of pale tiles, each a number over what it counts. */
 .tn-totals {
   display: grid;
   grid-template-columns: repeat(var(--totals-columns, 3), minmax(0, 1fr));
@@ -18,9 +18,9 @@
   align-content: start;
   gap: 2px;
   padding: 12px 14px;
-  border: 0;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--hub-text) 6%, transparent);
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
   color: var(--hub-text);
   font: inherit;
   text-align: left;

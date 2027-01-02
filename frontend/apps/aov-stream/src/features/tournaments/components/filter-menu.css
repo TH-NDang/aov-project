@@ -60,7 +60,7 @@
 }
 .tn-filter-groups {
   --stream-image-size: 20px;
-  --stream-image-radius: 4px;
+  --stream-image-radius: var(--aov-radius-control);
   display: grid;
   gap: 18px;
 }
@@ -95,6 +95,6 @@
 /* A team's token carries its logo at the size of the words, as the option in the menu does. */
 .tn-filter-tokens > button {
   --stream-image-size: 18px;
-  --stream-image-radius: 4px;
+  --stream-image-radius: var(--aov-radius-control);
   flex: none;
 }

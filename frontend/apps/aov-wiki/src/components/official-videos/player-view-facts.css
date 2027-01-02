@@ -5,6 +5,8 @@
   display: grid;
   width: 100%;
   min-width: 0;
+  /* As wide as the page, however long the line of a tournament is. */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 4px;
 }
@@ -56,5 +58,9 @@
 @media (max-width: 899.98px) {
   .wiki-pv-links a {
     min-height: 40px;
+  }
+  /* The day stands at the end of the line, which a long tournament would cut off. */
+  .wiki-pv-links a > span {
+    white-space: normal;
   }
 }

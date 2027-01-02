@@ -29,6 +29,10 @@ lần. Các ván đã ghi thì cho biết ai chơi tướng nào ở ván nào, 
      người. Không đoán.
 - **Việc nối chạy lại** khi có ván được công bố trong khoảng ngày của video, vì trận thường được ghi sau khi kênh đăng.
   Biên tập viên bấm "Bỏ nối" thì kết quả đó được giữ.
+- **Tiêu đề nêu nhiều tuyển thủ thì tướng quyết định.** Tướng không phân được thì lấy người đứng ngay sau tên đội ("SGP Khoa"),
+  trừ khi tiêu đề còn nêu đồng đội của người đó: khi ấy để trống. Trong mô tả, tên sau tên đội được xét trước tên đứng một
+  mình. Tên ba chữ cái phải viết đúng số chữ ("BOOM" không phải Bờm). Thẻ `#` trong mô tả không kể là tên, vì `#GP` là thẻ
+  của kênh.
 - **Cùng tuyển thủ, cùng trận ở nhiều kênh là một thẻ.** Danh sách lấy bản của kênh nói tiếng người đọc, không có thì theo
   thứ tự kênh của thư viện; các bản kia nằm trong `versions` và người xem chọn kênh ngay dưới trình phát.
 - **Tên thẻ lấy từ dữ liệu của trang**, theo ngôn ngữ người đọc: "Góc nhìn KHOA: SGP gặp FW". Tiêu đề gốc của kênh nằm

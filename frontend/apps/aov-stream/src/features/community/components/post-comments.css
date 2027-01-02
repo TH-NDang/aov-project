@@ -45,7 +45,7 @@
 .pc-bubble {
   max-width: 100%;
   padding: 9px 14px 11px;
-  border-radius: 4px 16px 16px;
+  border-radius: var(--hub-radius);
   background: var(--hub-bg);
 }
 .pc-comment[data-page] .pc-bubble {
@@ -177,7 +177,7 @@
   max-height: 200px;
   padding: 10px 16px;
   border: 1px solid var(--hub-border);
-  border-radius: 21px;
+  border-radius: var(--hub-radius);
   background: var(--hub-bg);
   field-sizing: content;
   resize: none;
@@ -190,7 +190,7 @@
   margin-bottom: 1px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-action);
   color: var(--hub-on-action);
 }

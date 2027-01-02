@@ -33,7 +33,7 @@
   --ring: transparent;
   display: grid;
   flex: none;
-  border-radius: 5px;
+  border-radius: var(--aov-radius-control);
 }
 [data-side="BLUE"] > .tn-watch-staff-badge {
   --ring: var(--hub-blue);
@@ -43,7 +43,7 @@
 }
 .tn-watch-staff-heads:not([data-names]) .tn-watch-staff-badge {
   --stream-image-size: 16px;
-  --stream-image-radius: 3px;
+  --stream-image-radius: var(--aov-radius-control);
   padding: 1px;
   box-shadow: 0 0 0 1.5px var(--ring);
 }

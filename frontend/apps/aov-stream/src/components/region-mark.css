@@ -2,7 +2,6 @@
 .hub-flag {
   display: inline-block;
   flex: none;
-  border-radius: 2px;
   margin-inline: 1px;
   object-fit: cover;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--hub-text) 14%, transparent);
@@ -12,7 +11,6 @@
   display: inline-block;
   flex: none;
   padding: 0 4px;
-  border-radius: 3px;
   background: var(--hub-raised);
   color: var(--hub-muted);
   font-size: 12px;

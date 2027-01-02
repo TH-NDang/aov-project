@@ -95,7 +95,7 @@
 }
 .tn-hh-figure {
   display: grid;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   color: var(--hub-text);
   font-variant-numeric: tabular-nums;
 }
@@ -187,7 +187,7 @@ a.tn-hh-figure:hover > b {
   }
   .tn-hh-art {
     --portrait: 76px;
-    --portrait-radius: 12px;
+    --portrait-radius: var(--hub-radius);
   }
   .tn-hh-name {
     align-self: center;

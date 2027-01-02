@@ -70,7 +70,7 @@
   bottom: 4px;
   left: 4px;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-red);
   color: #fff;
   font-size: 12px;

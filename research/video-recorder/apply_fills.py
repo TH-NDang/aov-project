@@ -6,7 +6,8 @@ Runs on the VPS next to /root/backfill-links/run_on_vps.py, wrapped by importer_
                             ledger.refused.jsonl and left as it was, any other refusal stops the run
 A field the game already has (a build, fights, objectives, draft turns, a start, a player, a spell, emblems, arcana,
 stats) is never changed. Nothing is published. One list is added to: objectives read before the bosses were told apart
-often end at 15:00, and take what was read later.
+often end at 15:00, and take what was read later. And fights or objectives that are still exactly what an earlier
+reading gave make room for a better one (fill "again"): what somebody changed or cleared since stays as it is.
 A later round writes to its own ledger (FILLS_LEDGER) and names the earlier ones (FILLS_EARLIER): it fills only the
 parts an earlier round did not fill, in the games it wrote as well as in new ones.
 """
@@ -25,6 +26,7 @@ LEDGER = os.environ.get("FILLS_LEDGER") or os.path.join(HERE, "ledger.jsonl")
 # again, so a part the owner cleared since stays clear.
 EARLIER = [path for path in os.environ.get("FILLS_EARLIER", "").split(os.pathsep) if path]
 PART_OF_FILLED = {"start": "start", "pauses": "start", "fights": "fights", "objectives": "objectives",
+                  "fightsAgain": "again", "objectivesAgain": "again",
                   "draft": "draft", "bans": "draft", "draftSpan": "draft", "readBans": "bans",
                   "player": "players", "build": "builds", "spell": "spells", "enchantment": "enchantments",
                   "arcana": "arcana", "sideStats": "stats", "playerStats": "stats"}
@@ -160,6 +162,7 @@ def fit_build(steps: list[dict], duration: int | None) -> list[dict] | None:
 MAX_FIGHTS = 80
 MAX_FIGHT_SECONDS = 600
 MAX_PAUSE_SECONDS = 21_600
+SAME_WITHIN = 15  # seconds between two readings of one thing taken
 BOSSES_AT = 900  # second of the game from which bosses stand on the map, and overlays may move their counters
 
 
@@ -192,7 +195,23 @@ def lacking(events: list[dict], objectives: list[dict]) -> list[dict]:
     read = all(re.fullmatch(r"v\d+", e.get("id") or "") for e in events)
     if not read or any((e.get("atSeconds") or 0) >= BOSSES_AT for e in events):
         return []
-    return [e for e in objectives if e["atSeconds"] >= BOSSES_AT]
+    # What was taken right before 15:00 may be read a few seconds later the second time.
+    left, out = list(events), []
+    for e in objectives:
+        same = next((old for old in left if all(old.get(k) == e.get(k) for k in ("side", "objective"))
+                     and abs(old["atSeconds"] - e["atSeconds"]) <= SAME_WITHIN), None)
+        if same:
+            left.remove(same)
+        elif e["atSeconds"] >= BOSSES_AT:
+            out.append(e)
+    return out
+
+
+def untouched(recorded: list[dict], told: list[dict]) -> bool:
+    """Whether a timeline's list is still what a reading gave: the record adds only fields that say nothing."""
+    return bool(recorded) and len(recorded) == len(told) and all(
+        {k: v for k, v in now.items() if v not in (None, [], "")} == {k: v for k, v in was.items() if v is not None}
+        for now, was in zip(recorded, told))
 
 
 def fit_pauses(pauses: list[dict], duration: int | None) -> list[dict]:
@@ -229,7 +248,12 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
     if added:
         timeline["events"] = (timeline.get("events") or []) + added
         done.append("objectives")
-    if {"pauses", "fights", "objectives"} & set(done):
+    for part, key, fit in (("fights", "fights", fit_fights), ("objectives", "events", fit_objectives)):
+        better = (fills.get("again") or {}).get(part)
+        if better and any(untouched(timeline.get(key) or [], fit(told, duration)) for told in better["told"]):
+            timeline[key] = fit(better["now"], duration)
+            done.append(part + "Again")
+    if {"pauses", "fights", "objectives", "fightsAgain", "objectivesAgain"} & set(done):
         # The timeline's lists are all required once it exists.
         timeline.setdefault("pauses", [])
         timeline.setdefault("events", [])
@@ -362,7 +386,9 @@ def main(write, only):
         if row["id"] in written:
             count["skippedDone"] += 1
             continue
-        fills = {part: value for part, value in row["fills"].items() if part not in before.get(row["id"], ())}
+        # A better reading looks for itself whether the earlier one still stands.
+        fills = {part: value for part, value in row["fills"].items()
+                 if part == "again" or part not in before.get(row["id"], ())}
         if not fills:
             count["nothing"] += 1
             continue

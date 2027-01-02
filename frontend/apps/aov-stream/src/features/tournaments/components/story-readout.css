@@ -25,7 +25,7 @@
   position: absolute;
   inset: -4px -4px calc(var(--story-foot) - 4px);
   border: 2px solid var(--hub-accent);
-  border-radius: 10px;
+  border-radius: var(--hub-radius-sm);
   pointer-events: none;
 }
 .tn-story-line {

@@ -5,7 +5,7 @@
 }
 .tn-ranking > li {
   --stream-image-size: 28px;
-  --stream-image-radius: 5px;
+  --stream-image-radius: var(--aov-radius-control);
   display: grid;
   grid-template-columns: 38px 28px minmax(0, 1fr) auto;
   align-items: center;

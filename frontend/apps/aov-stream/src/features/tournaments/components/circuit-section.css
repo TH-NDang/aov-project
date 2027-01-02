@@ -11,6 +11,7 @@
 .tn-seasons {
   overflow: hidden;
   border-radius: var(--hub-radius-sm);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .tn-season {

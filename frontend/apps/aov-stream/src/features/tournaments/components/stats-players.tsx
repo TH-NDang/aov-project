@@ -150,7 +150,7 @@ function WidestPools({ data, widest, wide }: { data: StatsData; widest: PlayerLi
       note={text("số tướng đã chơi", "heroes played")}
       rank="part"
     >
-      <ol className="tn-players-pools" data-wide={wide || undefined}>
+      <ol className="tn-fact-list tn-players-pools" data-wide={wide || undefined}>
         {widest.map((line) => {
           const count = line.heroes.length.toLocaleString(languageTag)
           return (
