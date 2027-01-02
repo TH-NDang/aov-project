@@ -32,7 +32,7 @@ export function StatsOverview({ data }: { data: StatsData }) {
   const told = useMemo(() => gamesTell(data), [data])
   return (
     <div className="tn-stats-overview">
-      <StatsSummary data={data} />
+      <StatsSummary data={data} gamesTold={told} />
       {lines.length > 0 && (
         <StatsGroup
           id={STATS_PLACES.heroes}
@@ -55,7 +55,7 @@ export function StatsOverview({ data }: { data: StatsData }) {
       )}
       <StatsPlayers data={data} />
       {told && (
-        <StatsGroup id="stats-games" title={text("Ván đấu", "Games")}>
+        <StatsGroup id={STATS_PLACES.games} title={text("Ván đấu", "Games")}>
           <StatsHighlights data={data} kind="games" />
         </StatsGroup>
       )}

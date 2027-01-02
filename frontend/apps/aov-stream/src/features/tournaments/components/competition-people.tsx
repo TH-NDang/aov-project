@@ -75,7 +75,7 @@ export function CompetitionCrew({ view }: { view: CompetitionView }) {
   const groups = crewGroups(view.content.tournament.broadcast, view.content.people, broadcastRoles)
   if (!groups.length) return null
   return (
-    <section className="tn-side-card" data-toc={text("Ê-kíp", "Crew")}>
+    <section className="tn-side-card">
       <h2>{text("Ê-kíp phát sóng", "Broadcast crew")}</h2>
       <CrewGroups groups={groups} />
     </section>

@@ -125,11 +125,7 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
       : []),
   ]
   return (
-    <section
-      className="tn-side-card tn-facts-card"
-      data-wide={wide || undefined}
-      data-toc={text("Thông tin", "Information")}
-    >
+    <section className="tn-side-card tn-facts-card" data-wide={wide || undefined}>
       <h2>{text("Thông tin", "Information")}</h2>
       <dl className="tn-facts">
         {rows.map(([label, value]) =>

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { entrantSource, type CompetitionView } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -30,7 +30,7 @@ function RegionRow({
   id,
   title,
   note,
-  toc,
+  name,
   teams,
   children,
 }: {
@@ -38,15 +38,16 @@ function RegionRow({
   id: string
   title: ReactNode
   note: ReactNode
-  toc: string
+  /** The name of the region in plain words, which its place in the row is kept under. */
+  name: string
   teams: PickedTeam[]
   children: ReactNode
 }) {
   const compact = usePageLayout() === "compact"
   const row = useRef<HTMLDivElement>(null)
-  useSidewaysPlace(row, `teams row:${id}:${toc}`, () => null, teams.length)
+  useSidewaysPlace(row, `teams row:${id}:${name}`, () => null, teams.length)
   return (
-    <Section title={title} note={note} toc={toc} control={compact && <SquadPicks row={row} teams={teams} />}>
+    <Section title={title} note={note} control={compact && <SquadPicks row={row} teams={teams} />}>
       <div className="tn-squads" data-swipe="" ref={row}>
         {children}
       </div>
@@ -61,20 +62,6 @@ function sharedSource(members: Entrant[], view: CompetitionView) {
   return ids.size === 1 && id ? (view.qualification?.sources[id] ?? null) : null
 }
 
-/** Whether a grid stands in one column, read again as its width changes. */
-function useOneColumn(grid: HTMLElement | null) {
-  const [one, setOne] = useState(false)
-  useLayoutEffect(() => {
-    if (!grid) return
-    const read = () => setOne(getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length === 1)
-    read()
-    const watch = new ResizeObserver(read)
-    watch.observe(grid)
-    return () => watch.disconnect()
-  }, [grid])
-  return one
-}
-
 /**
  * The teams of a competition by the league or round they came through, as the organizer presents them. Teams with a
  * roster come first; one sentence says how many have none. Once the competition is over, its teams stand in one list
@@ -83,10 +70,6 @@ function useOneColumn(grid: HTMLElement | null) {
 export function CompetitionTeams({ view }: { view: CompetitionView }) {
   const { text, eventName } = useStreamLocale()
   const now = useNow()
-  const compact = usePageLayout() === "compact"
-  // The cards of the one list are named in the list of the page's parts only while they stand one under another.
-  const [list, setList] = useState<HTMLDivElement | null>(null)
-  const oneColumn = useOneColumn(list)
   const { plan, rosters, teams } = view.content
   const statistics = useQuery(statisticsQuery(view.id))
   const names = useQuery(referenceNamesQuery)
@@ -122,7 +105,7 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
     const circuit = circuitOfRegion(names.data?.items, via)
     return circuit ? <RegionCircuit view={view} circuit={circuit} label={via} small={small} /> : via
   }
-  const squad = (entrant: Entrant, own: { region?: ReactNode; marked?: boolean; sourceAbove?: boolean } = {}) => {
+  const squad = (entrant: Entrant, own: { region?: ReactNode; sourceAbove?: boolean } = {}) => {
     const end = ends.get(entrant.teamId)
     return (
       <Squad
@@ -180,7 +163,7 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
                   count
                 )
               }
-              toc={via}
+              name={via}
               teams={members.map(({ teamId }) => ({
                 ...teams[teamId],
                 name: teams[teamId]?.name || text("Đội chưa có thông tin", "No team information yet"),
@@ -192,9 +175,7 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
           )
         })
       ) : (
-        <div className="tn-squads" ref={setList}>
-          {ordered.map((entrant) => squad(entrant, { region: ownRegion(entrant), marked: compact && oneColumn }))}
-        </div>
+        <div className="tn-squads">{ordered.map((entrant) => squad(entrant, { region: ownRegion(entrant) }))}</div>
       )}
     </div>
   )

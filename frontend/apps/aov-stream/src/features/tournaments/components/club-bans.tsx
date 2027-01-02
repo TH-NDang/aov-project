@@ -102,7 +102,6 @@ function Bans({
           {title}
         </span>
       }
-      toc={title}
       note={notes.filter(Boolean).join(", ")}
     >
       {bans.length ? (
