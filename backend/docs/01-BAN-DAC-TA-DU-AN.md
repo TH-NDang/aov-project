@@ -240,6 +240,7 @@ Chạy bằng **Docker Compose trên một máy (VPS)** là đủ. Không dùng 
 | Bảng ngọc | `arcana` | |
 | Chế độ chơi | `gamemode` | |
 | Build đề cử theo tướng | `build` | Tham chiếu tướng, trang bị, ngọc, phù hiệu, phụ trợ qua `BuildReferenceProvider` (ADR-026) |
+| Build máy tạo | `build` | Gói con `machine`; cùng cách tham chiếu với build đề cử (ADR-103) |
 | Cập nhật / patch notes | `patch` + `query` | Patch detail ghép thay đổi từ nhiều module |
 | Mọi loại ảnh | `media` | Các module khác chỉ tham chiếu `MediaAsset.id` |
 
@@ -2908,6 +2909,21 @@ tướng của Wiki. Module `build`, quyết định ở ADR-026.
   dùng bộ đó. Ghi rõ nguồn, ngày chụp, thị trường và bản cập nhật; bộ chưa có ngọc ghi rõ là chưa có; không hiện tên người chơi.
 - Quyền: xem trong Admin cần `catalog:read`; nhập, sửa, xóa cần `hero:write`; xác nhận cần `hero:publish`. Mọi thao tác ghi
   có audit.
+
+## Build máy tạo (ADR-103)
+
+Phạm vi theo yêu cầu ngày 02/01/2027: khi một phiên bản lớn vừa ra và chưa có build thật, máy tạo sẵn build cho từng
+tướng kèm lý do của từng món; biên tập viên duyệt trong Admin rồi Wiki mới hiện.
+
+- Mỗi **lần tạo** gắn với một phiên bản và nhập từ một tệp JSON. Mỗi build là một cách chơi của tướng (loại sát thương, nơi
+  chơi) gồm 6 trang bị theo thứ tự mua.
+- Mỗi món có lý do: bao nhiêu build thật có món đó, tướng giống nào dùng, món đó thêm bao nhiêu sát thương và độ trâu, món
+  đứng sau, và với món mới hay vừa đổi thì hạng của nó trước và sau. Kèm theo là món nên đổi khi gặp từng kiểu đội hình và
+  món mới đáng thử.
+- Build vào ở trạng thái chờ duyệt. Biên tập viên đổi món, ghi chú, duyệt hoặc bỏ từng build, hoặc duyệt cả danh sách đang
+  lọc. Món do người duyệt đổi được ghi rõ như vậy.
+- **Wiki** hiện build đã duyệt ở phần riêng "Build máy tạo" của trang tướng, nói rõ máy tính thử. Phần này tự rời trang khi
+  thị trường có build thật đã xác nhận của tướng từ phiên bản đó trở đi.
 
 ## Thống kê đấu hạng (ADR-025, ADR-068)
 
