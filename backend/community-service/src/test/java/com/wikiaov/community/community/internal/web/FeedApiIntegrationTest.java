@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -217,6 +218,34 @@ class FeedApiIntegrationTest {
         assertThat(items.get(0).path("region").asString()).isEqualTo("VN");
     }
 
+    @Test
+    void onlyThePagesWithAYouTubeLinkAreListedForTheirChannels() throws Exception {
+        String channel = publishedPage("https://www.YouTube.com/@garena");
+        String elsewhere = publishedPage("https://facebook.com/youtube.com/");
+        String none = publishedPage();
+
+        var every = ids(api.send(pages(), null, 200));
+        var linked = ids(api.send(pages().param("channel", "true"), null, 200));
+
+        assertThat(every).contains(channel, elsewhere, none);
+        assertThat(linked).contains(channel).doesNotContain(elsewhere, none);
+    }
+
+    @Test
+    void picksAskForAKindAndARegionOfTheirOwn() throws Exception {
+        var picks = api.send(get(ROOT + "/feed/picks").param("kind", "PLAYER").param("region", "TH"), null, 200);
+
+        // No creator or player of the test data has a channel.
+        assertThat(ids(picks)).isEmpty();
+        api.send(get(ROOT + "/feed/picks").param("region", "Thailand"), null, 400);
+        api.send(get(ROOT + "/feed/picks").param("kind", "HERO"), null, 400);
+        api.send(get(ROOT + "/feed/picks").param("size", "49"), null, 400);
+    }
+
+    private static MockHttpServletRequestBuilder pages() {
+        return get(ROOT + "/pages").param("kind", "ORGANIZATION").param("size", "100");
+    }
+
     /** The order {@code posts} come in, among whatever else the feed holds. */
     private List<String> order(MockHttpServletRequestBuilder feed,
             String... posts) throws Exception {
@@ -262,10 +291,11 @@ class FeedApiIntegrationTest {
         return page;
     }
 
-    private String publishedPage() throws Exception {
+    private String publishedPage(String... links) throws Exception {
         var page = api.send(as(post(ADMIN + "/pages"), "editor", STAFF), Map.of("kind", "ORGANIZATION", "code",
                 "feed-" + UUID.randomUUID(), "content",
-                Map.of("name", "Page " + UUID.randomUUID(), "country", "Việt Nam",
+                Map.of("name", "Page " + UUID.randomUUID(), "country", "Việt Nam", "links",
+                        Stream.of(links).map(url -> Map.of("label", "Channel", "url", url, "official", false)).toList(),
                         "sources", List.of(Map.of("label", "Official", "url", "https://example.com")))),
                 200);
         return api.send(as(post(ADMIN + "/pages/" + page.path("id").asString() + "/publish"), "editor", STAFF),

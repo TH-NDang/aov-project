@@ -27,8 +27,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * What the site's channels broadcast now, are about to, and just finished. Which videos are broadcasts is known from
- * the channels' newest uploads ({@link ChannelBook}, up to half an hour old); whether each is on is asked again every
- * {@link #KEPT}, which costs one unit for up to 50 of them.
+ * the channels' newest uploads ({@link ChannelBook}, up to half an hour old), those about another game left out;
+ * whether each is on is asked again every {@link #KEPT}, which costs one unit for up to 50 of them.
  */
 class LiveBroadcasts {
     static final Duration KEPT = Duration.ofMinutes(5);
@@ -40,7 +40,8 @@ class LiveBroadcasts {
     /** Shorter recordings are premieres of finished videos. */
     static final int SHORTEST_SECONDS = 30 * 60;
     static final int MAX_UPCOMING = 12;
-    static final int MAX_ENDED = 12;
+    /** Three evenings of the players' streams, so that one region's do not push another's out. */
+    static final int MAX_ENDED = 36;
     private static final int CALL = 50;
     private static final LiveNow NOT_READ = new LiveNow(List.of(), List.of(), List.of(), null);
 
@@ -72,8 +73,11 @@ class LiveBroadcasts {
         var recordings = new ArrayList<FeedVideo>();
         var heroes = new NamedHeroes(heroNames, before.ended());
         var now = clock.instant();
-        Stream.concat(book.official().stream(), book.creators().stream())
+        Stream.concat(book.official().stream(), book.people().stream())
                 .forEach(listed -> listed.read().videos().forEach(video -> {
+                    if (video.otherGame()) {
+                        return;
+                    }
                     if (video.broadcast() != null) {
                         broadcasts.putIfAbsent(video.id(), new Known(video, listed.channel()));
                     } else if (recording(video, now)) {

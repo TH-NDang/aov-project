@@ -120,7 +120,7 @@ class OfficialUploadsTest {
 
     private static ListedChannel channel(String id, String region, Long subscribers, Instant latest) {
         return new ListedChannel(new FeedChannel(id, id, null, "https://youtube.com/channel/" + id, true, null, null,
-                region),
+                null, region),
                 new Channel(id, id, null, null, null, null, subscribers, 1L, "https://youtube.com/channel/" + id,
                         List.of(new Video("last", "Last", latest, 600, 1L, null, false)), true));
     }

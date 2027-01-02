@@ -47,7 +47,7 @@ class LiveBroadcastsTest {
         when(source.dataApi()).thenReturn(true);
         when(budget.spend()).thenReturn(true);
         when(heroNames.heroes()).thenReturn(Optional.empty());
-        when(book.creators()).thenReturn(List.of());
+        when(book.people()).thenReturn(List.of());
     }
 
     @Test
@@ -125,6 +125,15 @@ class LiveBroadcastsTest {
         verify(budget).exhaust();
     }
 
+    @Test
+    void aBroadcastOfAnotherGameIsNotListed() {
+        channels(titled("other", "VALORANT with friends", Broadcast.LIVE), titled("ours", "Rank", Broadcast.LIVE));
+        when(source.videos(anyCollection())).thenReturn(List.of(fact("ours", Broadcast.LIVE, NOW, 20L)));
+
+        assertThat(read().live()).extracting(LiveVideo::id).containsExactly("ours");
+        verify(source).videos(List.of("ours"));
+    }
+
     private LiveBroadcasts startedAt(Instant time) {
         return new LiveBroadcasts(book, source, budget, heroNames, stored, behind::add,
                 Clock.fixed(time, ZoneOffset.UTC));
@@ -138,13 +147,17 @@ class LiveBroadcastsTest {
 
     private void channels(Video... videos) {
         when(book.official()).thenReturn(List.of(new ListedChannel(
-                new FeedChannel("UC1", "Garena", null, "https://youtube.com/channel/UC1", true, null, null, "VN"),
+                new FeedChannel("UC1", "Garena", null, "https://youtube.com/channel/UC1", true, null, null, null, "VN"),
                 new Channel("UC1", "Garena", null, null, null, null, 1L, 1L, "https://youtube.com/channel/UC1",
                         List.of(videos), true))));
     }
 
     private static Video on(String id, Broadcast broadcast) {
-        return new Video(id, id, NOW.minus(Duration.ofHours(1)), null, null, broadcast, false);
+        return titled(id, id, broadcast);
+    }
+
+    private static Video titled(String id, String title, Broadcast broadcast) {
+        return new Video(id, title, NOW.minus(Duration.ofHours(1)), null, null, broadcast, false);
     }
 
     private static Video ended(String id, int daysAgo, int seconds) {

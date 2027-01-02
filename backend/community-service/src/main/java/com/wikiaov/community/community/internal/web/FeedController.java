@@ -1,5 +1,6 @@
 package com.wikiaov.community.community.internal.web;
 
+import com.wikiaov.community.community.internal.domain.PageContent;
 import com.wikiaov.community.community.internal.feed.application.CommunityFeed;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.ActivePages;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideo;
@@ -42,6 +43,15 @@ class FeedController implements FeedApi {
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "24") int size) {
         QueryParameters.requireOnly(request, Set.of("form", "about", "official", "page", "size"));
         return kept(feed.videos(form == VideoForm.LIVE ? null : form, about, official, page, size));
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/feed/picks", version = "1")
+    public ResponseEntity<FeedVideos> picks(@RequestParam(required = false) PageContent.Kind kind,
+            @RequestParam(required = false) String region, @RequestParam(defaultValue = "12") int size) {
+        QueryParameters.requireOnly(request, Set.of("kind", "region", "size"));
+        var picks = feed.picks(kind, region, size);
+        return picks.items().isEmpty() ? unread(picks) : kept(picks);
     }
 
     @Override
