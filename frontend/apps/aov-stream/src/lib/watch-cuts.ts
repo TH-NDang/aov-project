@@ -40,7 +40,7 @@ export const QUICK = {
 const EDGE = 3
 const REST = 4
 
-const BIG = new Set<MomentKind>(["ABYSSAL_DRAGON", "DARK_SLAYER", "BASE"])
+const BIG = new Set<MomentKind>(["ABYSSAL_DRAGON", "DARK_SLAYER", "BOSS", "BASE"])
 
 type Stretch = [from: number, to: number]
 type Push = { side: Side; from: number; to: number; count: number }

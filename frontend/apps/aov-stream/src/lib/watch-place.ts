@@ -176,7 +176,7 @@ export function scoreAt(match: Scored, place: Place | null): Score {
 export const teamsDown = ({ sides }: Pick<Chapter, "sides">): [WatchTeam, WatchTeam] =>
   sides.B === "BLUE" || sides.A === "RED" ? ["B", "A"] : ["A", "B"]
 
-const COUNTED: MomentKind[] = ["KILL", "TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER"]
+const COUNTED: MomentKind[] = ["KILL", "TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER", "BOSS"]
 /** Seconds after the last recorded moment from which the counts may be behind, unless the game ends within them. */
 export const SILENT = 90
 

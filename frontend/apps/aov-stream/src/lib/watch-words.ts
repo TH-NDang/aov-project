@@ -75,6 +75,7 @@ export const KIND_NAMES: Record<MomentKind, readonly [string, string]> = {
   TURRET: ["Trụ", "Tower"],
   ABYSSAL_DRAGON: ["Rồng", "Abyssal Dragon"],
   DARK_SLAYER: ["Tà thần Caesar", "Dark Slayer"],
+  BOSS: ["Boss", "Boss"],
   BASE: ["Nhà chính", "Base"],
   OTHER: ["Mục tiêu", "Objective"],
   NOTE: ["Diễn biến", "Moment"],
@@ -104,6 +105,8 @@ function takenWords({ kind, count, grown }: Taken, text: Say): string {
       return several
         ? text(`hạ ${count} tà thần Caesar`, `took ${count} Dark Slayers`)
         : text("hạ tà thần Caesar", "took the Dark Slayer")
+    case "BOSS":
+      return several ? text(`hạ ${count} boss`, `took ${count} bosses`) : text("hạ boss", "took the boss")
     case "BASE":
       return text("phá nhà chính", "destroyed the base")
     case "OTHER":
