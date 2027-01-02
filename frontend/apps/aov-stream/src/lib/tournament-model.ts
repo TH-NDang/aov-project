@@ -96,6 +96,9 @@ export function orderedParticipants(participants: Participant[]) {
   return [...participants].sort((a, b) => LANES.indexOf(a.lane) - LANES.indexOf(b.lane))
 }
 
+/** What the import wrote for the editors about where it found a video, which tells a viewer nothing. */
+const IMPORTED_FROM = /[^.\n]*kho phân tích YouTube[^.\n]*\.?/g
+
 /**
  * A note as plain lines. Notes imported from a wiki keep its markup: a template is replaced by the value it names
  * ("{{Player|NuNu|flag=th}}" reads "NuNu", "{{Abbr/ICT}}" reads "ICT", a flag reads nothing) and a line tag starts
@@ -104,6 +107,7 @@ export function orderedParticipants(participants: Participant[]) {
 export function plainNote(note: string) {
   return note
     .replace(/<\s*(?:br|hr)\s*\/?>/gi, "\n")
+    .replace(IMPORTED_FROM, "")
     .replace(/<[^>]+>/g, "")
     .replace(/\{\{([^{}]*)\}\}/g, (_, body: string) => {
       const [name = "", ...values] = body.split("|").map((part) => part.trim())

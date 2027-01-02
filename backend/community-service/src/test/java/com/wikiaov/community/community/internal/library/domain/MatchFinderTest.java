@@ -168,6 +168,21 @@ class MatchFinderTest {
     }
 
     @Test
+    void theHeroesDecideBetweenPlayersOfOneTitle() {
+        var neil = player("Neil", FW);
+        var yanyan = player("Yanyan", DCG);
+        var duel = match("GCS 2024", "2024-09-21T10:00:00Z", List.of(FW, DCG), List.of(neil, NAILIU, yanyan),
+                Map.of(neil, RAZ, NAILIU, MARJA, yanyan, TORO));
+        var after = Instant.parse("2024-09-23T10:30:00Z");
+
+        assertThat(MatchFinder.find(new Shown("NEIL 拉茲一控四，DCG YANYAN 一屁股全收光！", null, after, List.of(), List.of(RAZ)),
+                List.of(duel)).orElseThrow().playerName()).isEqualTo("Neil");
+        // A player who praises a teammate: the video may be about either.
+        assertThat(MatchFinder.find(new Shown("綠哥出手！FW Neil 直誇 NaiLiu 你真的很強！", null, after, List.of(), List.of()),
+                List.of(duel))).isEmpty();
+    }
+
+    @Test
     void theChannelsOwnTagsNameNoPlayer() {
         var gp = player("GP", FW);
         var played = match("RPL 2025", "2025-10-12T10:00:00Z", List.of(FW, EA), List.of(gp), Map.of(gp, MINA));

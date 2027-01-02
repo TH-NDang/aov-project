@@ -45,8 +45,8 @@ public final class TitleReading {
     private static final List<String> NOT_HEROES = List.of("pro max", "xs max", "max tầm", "max cấp", "max level",
             "max ping", "max sát thương", "max damage", "max dame", "gametv vs the flash");
 
-    /** A player with a hero's name: once the text calls them by their team, the name alone is the player's as well. */
-    private static final Map<String, String> PLAYERS = Map.of("dcg yue", "yue");
+    /** A player with a hero's name: once the text calls them by their team or as a friend, the name is the player's. */
+    private static final Map<String, String> PLAYERS = Map.of("dcg yue", "yue", "阿yue", "yue");
 
     /**
      * Read before a match: a skin's effects video of an esports battle pass is a skin video, a story film of one a story,
