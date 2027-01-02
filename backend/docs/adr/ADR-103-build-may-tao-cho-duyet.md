@@ -21,8 +21,16 @@ build thật thì đếm build thật tốt hơn, nên build máy tạo chỉ c�
 - **Một build** là một cách chơi của tướng trong lần tạo: loại sát thương và nơi chơi (đi đường, đi rừng, trợ thủ). Tướng
   chơi được hai kiểu như Erin có hai build.
 - **Lý do là dữ liệu, không phải câu chữ.** Mỗi món giữ số build thật có món đó, tướng giống có dùng, phần sát thương và
-  độ trâu món đó thêm vào, nguồn của phần đó, món đứng sau và hạng trước và sau thay đổi. Câu chữ do giao diện viết từ
-  các số ấy theo ngôn ngữ của người đọc (`packages/ui/src/lib/machine-build.ts`), nên Admin và Wiki nói giống nhau.
+  độ trâu món đó thêm vào, nguồn của phần đó, món đứng sau và hạng trước và sau thay đổi. Mỗi build giữ cách đánh của tướng
+  (`kit`): bao nhiêu phần sát thương đến từ đòn thường, đánh xa hay gần, có gây đau theo máu không. Câu chữ do giao diện
+  viết từ các số ấy theo ngôn ngữ của người đọc (`packages/ui/src/lib/machine-build-words.ts`), nên Admin và Wiki nói giống
+  nhau.
+- **Mỗi trang bị của lần tạo có một câu nói nó làm gì** (`machine_run.items`), viết sẵn cho từng ngôn ngữ, kèm món đó hợp
+  với lối đánh nào và đỡ loại sát thương nào. Câu này không suy ra được từ con số, và người đọc cần nó trước mọi lý do khác.
+  Nó đi theo lần tạo vì một món đổi công dụng theo phiên bản.
+- **Nói như người chơi nói với nhau.** Người đọc thấy cách đánh của tướng, sáu món theo thứ tự mua, rồi với từng món: nó làm
+  gì, vì sao tướng này cần, có bao nhiêu người mua, muốn đau hơn hay trâu hơn thì mua gì. Phần trăm chỉ nằm trong bảng số ở
+  cuối. Chênh dưới 5% coi là ngang nhau vì cách tính không chính xác tới mức đó.
 - **Mọi build vào ở trạng thái chờ duyệt.** Chỉ build đã duyệt ra API công khai. Người duyệt đổi được món; `made` giữ
   nguyên điều máy đã chọn, nên món người duyệt tự đổi được ghi là người duyệt chọn, không mượn lý do của máy.
 - **Build thật luôn thắng.** Khi thị trường đã có lần chụp được xác nhận của tướng từ phiên bản đó trở đi, API trả rỗng và
@@ -36,10 +44,13 @@ build thật thì đếm build thật tốt hơn, nên build máy tạo chỉ c�
 - Đưa vào `build.capture` như một nguồn thứ tư: lần chụp đòi ảnh dẫn chứng, thị trường và giờ chụp, phù hiệu, phụ trợ; build
   máy tạo không có các phần đó, còn lý do thì không có chỗ để.
 - Lưu lý do thành đoạn văn: phải viết năm ngôn ngữ cho mỗi build và viết lại khi đổi cách nói.
+- Lấy mô tả trang bị trong game làm câu "món này làm gì": dài, nhiều con số, không nói món đó hợp với ai.
+- Bày phần trăm và hạng ngay trong lý do: bản đầu làm vậy, chủ dự án đọc thấy khó hiểu.
 - Đưa thẳng lên Wiki: chủ dự án chọn duyệt trước.
 
 ## Hệ quả
 
+- Mỗi lần tạo phải viết câu cho món mới và món vừa đổi công dụng; các món khác dùng lại câu cũ.
 - Build máy tạo mới có sáu món. Phù hiệu, ngọc và phụ trợ chưa có.
 - Cách tính chưa kể khống chế, làm chậm, giảm hồi máu, tầm đánh, dọn lính và đồng đội; ghi chú của lần tạo nói điều này.
 - Trả lời cho người đọc đi theo khoảng cache của các API công khai khác, nên build vừa duyệt hay vừa bỏ có thể trễ trên

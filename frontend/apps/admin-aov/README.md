@@ -67,12 +67,12 @@ Fixture kiểm tra trực quan: `/tests/fixtures/hero-workspace.html` khi Vite d
 
 ## Trang Build máy tạo
 
-`/machine-builds` (`src/features/machine-builds`, ADR-103) là build máy tính cho một phiên bản chưa có build thật: danh sách bên trái, build đang mở bên phải cùng lý do của từng món. Nhập tệp của một lần tạo, xem về lần tạo và xóa nằm trong menu ⋯; có nhiều lần tạo thì chọn ở đầu trang.
+`/machine-builds` (`src/features/machine-builds`, ADR-103) là build máy tính cho một phiên bản chưa có build thật: danh sách bên trái, build đang mở bên phải với sáu món theo thứ tự mua, rồi lý do của từng món bằng lời người chơi. Nhập tệp của một lần tạo, xem về lần tạo và xóa nằm trong menu ⋯; có nhiều lần tạo thì chọn ở đầu trang.
 
 - **Bấm món nào đổi món đó**, lưu ngay, có Hoàn tác, dùng chung danh sách chọn với Build đề cử nhưng đọc trang bị của phiên bản mới nhất, kể cả bản ở máy chủ thử nghiệm. Món do người duyệt đổi không mượn lý do của máy. "Đổi vào build" đặt ngay món đáng thử vào ô mà máy gợi ý.
 - **Duyệt** thì build lên Wiki ngay và trang mở build chờ duyệt kế tiếp; **Duyệt N build** ở đầu trang duyệt mọi build chờ trong danh sách đang lọc, có hỏi lại. Bỏ một build đang trên Wiki thì build rời Wiki.
 - Lọc theo việc duyệt và theo build so với bản trước (có món mới, khác, giống). Địa chỉ giữ `run`, `build`, `show`, `change`, `q`. Hôm nay dẫn tới các build còn chờ.
-- Câu chữ của lý do nằm ở `@aov/ui/lib/machine-build`, phần hiển thị ở `@aov/ui/components/machine-build-reasons`, dùng chung với trang tướng của Wiki.
+- Câu chữ nằm ở `@aov/ui/lib/machine-build-words` (thêm câu thì thêm cả ba sổ từ của Wiki), sáu món ở `@aov/ui/components/machine-build-overview`, lý do ở `@aov/ui/components/machine-build-reasons`, dùng chung với trang tướng của Wiki. Câu "món này làm gì" đi theo tệp nhập.
 
 ## Trang Meta tướng
 

@@ -2495,6 +2495,7 @@ hữu xác nhận khi ghi như các bảng trên.
 | `patch_variant_id` | FK `patch.patch_variant`, phiên bản mà build được tính cho |
 | `method` | Slug của cách tính, ví dụ `habit-and-numbers-1` |
 | `made_at`, `note` | Lúc máy tính xong; ghi chú cho người duyệt |
+| `items` | JSONB, mỗi trang bị mà lần tạo nhắc tới: món mới hay không, giày/đi rừng/trợ thủ, hợp lối đánh nào, đỡ loại sát thương nào và câu nói nó làm gì theo ngôn ngữ |
 | `version`, `created_at`, `created_by_*`, `updated_at` | Phiên bản lạc quan và người nhập; tăng mỗi khi có build được duyệt |
 
 Chỉ mục `machine_run_recent_idx (made_at DESC, id)` cho danh sách Admin.
@@ -2507,7 +2508,7 @@ Chỉ mục `machine_run_recent_idx (made_at DESC, id)` cho danh sách Admin.
 | `damage_kind`, `place` | `PHYSICAL`/`MAGICAL`; `LANE`/`JUNGLE`/`SUPPORT`. Duy nhất theo `(run_id, hero_id, damage_kind, place)` |
 | `status` | `WAITING`, `APPROVED`, `REJECTED` |
 | `items` | JSONB, đúng 6 mã trang bị theo thứ tự mua, là build đang dùng |
-| `made` | JSONB, điều máy đã chọn và lý do; không đổi sau khi nhập |
+| `made` | JSONB, cách đánh của tướng, điều máy đã chọn và lý do; không đổi sau khi nhập |
 | `note` | Ghi chú của người duyệt, chỉ Admin thấy |
 | `reviewed_at`, `reviewed_by_*`, `version`, `updated_at` | Lần duyệt gần nhất và phiên bản lạc quan |
 

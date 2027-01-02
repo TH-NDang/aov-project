@@ -4222,8 +4222,13 @@ GET    /api/wiki/v1/machine-builds?hero=ata&region=VN&patchVariantId=…
 {
   "code": "s1-2027-may-tao-1", "patchCode": "2027-s1", "method": "habit-and-numbers-1",
   "madeAt": "2027-01-02T03:40:00Z", "note": "…",
+  "items": [{
+    "item": "giap-gaia", "fresh": false, "suits": "TOUGHNESS", "guards": "MAGICAL",
+    "use": { "vi-VN": "Giáp phép và nhiều máu. Bị đánh thì tự hồi máu, máu càng thấp hồi càng mạnh.", "en-US": "…" }
+  }],
   "builds": [{
     "hero": "ata", "damageKind": "PHYSICAL", "place": "SUPPORT", "ownBuilds": 9,
+    "kit": { "basicShare": 21, "ranged": false, "healthScales": true },
     "like": ["y-bneth", "thane", "mina"], "previous": ["…"],
     "picks": [{
       "item": "dai-dia-ma-nhan", "fresh": false, "ownCount": 3, "ownTotal": 9,
@@ -4239,6 +4244,11 @@ GET    /api/wiki/v1/machine-builds?hero=ata&region=VN&patchVariantId=…
 ```
 
 - Tướng, trang bị và patch gọi bằng mã; patch phải có đúng một biến thể. Mã lạ trả 422, không build nào được lưu.
+- `items` tả từng trang bị mà các build nhắc tới, mỗi món một lần; tả hai lần trả 422. `use` là một câu cho mỗi ngôn ngữ, tối đa
+  300 ký tự. `part` là `BOOTS`, `JUNGLE` hoặc `SUPPORT` cho món có chỗ riêng trong build. `suits` là lối đánh hợp với món
+  (`BASIC_ATTACKS`, `ATTACK_AFTER_ABILITY`, `ABILITIES`, `COOLDOWN`, `CONTROL`, `TOUGHNESS`, `DAMAGE_AND_TOUGHNESS`, `SURVIVAL`,
+  `PENETRATION`), `guards` là loại sát thương món đỡ (`PHYSICAL`, `MAGICAL`, `BOTH`). Ba trường này bỏ trống được.
+- `kit` là cách đánh của tướng: phần trăm sát thương từ đòn thường, đánh xa hay không, sát thương có theo máu của mình không.
 - `picks` đủ 6 món theo thứ tự mua. `ownCount`/`ownTotal` là số build thật của chính tướng có món đó; `like` là các tướng
   có bộ chiêu giống. `damage`, `toughness` là phần trăm món đó thêm vào; `sources` là nguồn lớn nhất của phần đó (mã chỉ
   số, hoặc `passive`).
@@ -4253,12 +4263,14 @@ không build nào. Cả hai trả `{ run, builds }` với các build vừa đổ
 
 **Đọc công khai** trả build đã duyệt của phiên bản mới nhất mà ngữ cảnh đọc đã tới; `seasonId`, `patchVariantId` tùy chọn, bản
 thử nghiệm chỉ trả khi được nêu đúng. `run` là null và `builds` rỗng khi chưa có build, hoặc khi thị trường đã có lần chụp
-được xác nhận của tướng từ phiên bản đó trở đi.
+được xác nhận của tướng từ phiên bản đó trở đi. `items` chỉ tả các món mà những build được trả nhắc tới; chi tiết của Admin trả
+mọi món của lần tạo.
 
 ```json
 {
   "heroId": "…", "heroCode": "ata",
   "run": { "patchVariantId": "…", "patchCode": "2027-s1", "madeAt": "2027-01-02T03:40:00Z" },
+  "items": [{ "itemId": "…", "fresh": false, "part": null, "suits": "TOUGHNESS", "guards": "MAGICAL", "use": { "vi-VN": "…" } }],
   "builds": [{ "damageKind": "PHYSICAL", "place": "SUPPORT", "items": ["…"], "made": { "ownBuilds": 9, "picks": ["…"] } }]
 }
 ```
