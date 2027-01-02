@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises"
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http"
 import path from "node:path"
 import { loadImage, type Image } from "@napi-rs/canvas"
+import { cardStamp } from "@aov/ui/lib/card-stamp"
 import { readWikiAddress, WIKI_LOCALES, wikiPrefix, type WikiLocale } from "@aov/ui/lib/wiki-routes"
 import {
   isTallCard,
@@ -35,7 +36,6 @@ import { describePage } from "../../src/lib/seo/static-pages.ts"
 import {
   cardLocale,
   drawnStamp,
-  cardStamp,
   ENTRY_CARD_PATH,
   PATCH_CARD_PATH,
   entryCard,
