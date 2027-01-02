@@ -1,3 +1,8 @@
+/* A line of the page (limit-words.tsx). Names of items and heroes stand out by being brighter, not in gold. */
+.wiki-limit-words {
+  --primary: var(--aov-text);
+}
+
 /* How a line is known that was not tried in the game: quiet words after it, in brackets. */
 .wiki-limit-proof {
   font: var(--wiki-type-meta);

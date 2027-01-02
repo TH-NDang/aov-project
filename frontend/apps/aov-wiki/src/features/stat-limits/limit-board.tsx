@@ -4,7 +4,7 @@ import { TERM_ITEM_FILTERS } from "@aov/ui/lib/hero-stat-terms"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { limitFigure, type LimitLine, type StatLimit } from "../../lib/stat-limits/stat-limits"
 import { warehousePath } from "../../lib/wiki-catalog"
-import { LimitWords, ProofMark } from "./limit-words"
+import { LimitWords } from "./limit-words"
 import "./limit-board.css"
 
 /** The figure of a limit, such as "200%" or "800", under what it is. */
@@ -23,7 +23,6 @@ function LimitFigure({ limit }: { limit: StatLimit }) {
           <dd>{limitFigure(value, limit.percent)}</dd>
         </div>
       ))}
-      {limit.proof && <ProofMark proof={limit.proof} />}
     </dl>
   )
 }
@@ -49,14 +48,15 @@ export function LimitBoard({ limits, target }: { limits: readonly StatLimit[]; t
     <ul className="wiki-limit-board">
       {limits.map((limit) => {
         const Icon = gameplayIcons[limit.icon]
-        const filter = TERM_ITEM_FILTERS[limit.term]
+        // A row of several stats links to their items only when one filter lists them all.
+        const [filter, ...others] = new Set(limit.terms.map((term) => TERM_ITEM_FILTERS[term]))
         return (
           <li key={limit.id} id={limit.id} data-current={target === limit.id || undefined}>
             <div className="wiki-limit-stat">
               <Icon size={28} />
               <div>
                 <h3>{text(...limit.name)}</h3>
-                {filter && (
+                {filter && !others.length && (
                   <Link to={href(`${warehousePath("items")}?${new URLSearchParams({ stats: filter })}`)}>
                     {text("Xem trang bị", "See items")}
                   </Link>

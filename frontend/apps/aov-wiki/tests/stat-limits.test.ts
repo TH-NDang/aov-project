@@ -53,7 +53,7 @@ test("every row has its own anchor, a term of the glossary and both languages na
   const ids = [...STAT_LIMITS, ...STAT_SUMS].map(({ id }) => id)
   assert.equal(new Set(ids).size, ids.length)
   const terms = new Set(Object.values(HERO_STAT_TERMS))
-  for (const { term } of STAT_LIMITS) assert.ok(terms.has(term), term)
+  for (const term of STAT_LIMITS.flatMap((limit) => limit.terms)) assert.ok(terms.has(term), term)
   const lines = [...STAT_LIMITS, ...STAT_SUMS].flatMap((row) => row.lines)
   for (const { words } of [...lines, ...HERO_RULES.map(({ line }) => line)])
     assert.deepEqual(piecesOf(words[0]).sort(), piecesOf(words[1]).sort(), words[1])

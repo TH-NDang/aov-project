@@ -3124,4 +3124,105 @@ export const phrases: Phrases = {
     "ใครแก้ทางใครใน RoV: ฮีโร่ที่แก้ทาง ฮีโร่ที่ถูกแก้ทาง และไอเทมแก้ทางของฮีโร่ทุกตัว พร้อมจัดเทียร์ T0 ถึง T4 จากทัวร์นาเมนต์ แรงก์ และผู้เล่นโปร",
   "Who counters {0}, whom {1} counters, and what to build against {2}.":
     "ใครแก้ทาง {0}, {1} แก้ทางใคร และควรออกไอเทมอะไรเมื่อเจอ {2}",
+  "How far does attack speed go, and what is lost past it?": "ความเร็วโจมตีสูงสุดได้เท่าไร ส่วนที่เกินหายไปไหม",
+  Most: "สูงสุด",
+  Least: "ต่ำสุด",
+  "No limit found": "ไม่พบขีดจำกัด",
+  "See items": "ดูไอเทม",
+  "as the game writes it": "ตามข้อความในเกม",
+  "from other sources": "จากแหล่งอื่น",
+  reasoned: "อนุมาน",
+  "Tried in training mode on {0}, version {1}. Not tried again in version {2}.":
+    "ทดสอบในโหมดฝึกซ้อมวันที่ {0} เวอร์ชัน {1} ยังไม่ได้ทดสอบซ้ำในเวอร์ชัน {2}",
+  "Tried in training mode on {0}, version {1}.": "ทดสอบในโหมดฝึกซ้อมวันที่ {0} เวอร์ชัน {1}",
+  "Could not load this page": "โหลดหน้านี้ไม่ได้",
+  "The limits": "ขีดจำกัด",
+  "How they add up": "รวมกันอย่างไร",
+  "Passives of the same name": "สกิลติดตัวชื่อเดียวกัน",
+  "Of two items in a group, only the stronger one works.": "ไอเทมสองชิ้นในกลุ่มเดียวกัน มีผลเฉพาะชิ้นที่แรงกว่า",
+  "Heroes with their own rules": "ฮีโร่ที่มีกฎเฉพาะตัว",
+  "Its limit and how it adds up": "ขีดจำกัดและวิธีรวมค่า",
+  "Stat Limits": "ขีดจำกัดค่าสถานะ",
+  "The limit of every stat in Arena of Valor: attack speed, movement speed, cooldown reduction, critical chance, lifesteal, resistance and pierce; what goes past it and how it adds up, tried in the game.":
+    "ขีดจำกัดของทุกค่าสถานะใน RoV: ความเร็วโจมตี ความเร็วเคลื่อนที่ ลดคูลดาวน์ โอกาสคริติคอล ดูดเลือด ค่าต้านทานสถานะ และเจาะเกราะ ส่วนที่เกินเป็นอย่างไรและรวมกันแบบไหน ทดสอบในเกมจริง",
+  "Cooldown reduction shortens none of its abilities. Each 1% turns into 4 attack damage, at most 160 at 40%.":
+    "ลดคูลดาวน์ไม่ทำให้สกิลใดเร็วขึ้น ทุก 1% เปลี่ยนเป็นพลังโจมตี 4 สูงสุด 160 ที่ 40%",
+  "Each 1% of attack speed from items turns into 2 attack damage, at most 400 at 200%.":
+    "ความเร็วโจมตีจากไอเทมทุก 1% เปลี่ยนเป็นพลังโจมตี 2 สูงสุด 400 ที่ 200%",
+  "Attack speed does not quicken its normal attacks. Each 1% turns into 2 attack damage.":
+    "ความเร็วโจมตีไม่ทำให้โจมตีปกติเร็วขึ้น ทุก 1% เปลี่ยนเป็นพลังโจมตี 2",
+  "Ability 1 and the ultimate throw more darts at 75% and 150% attack speed.":
+    "สกิล 1 และอัลติเมตขว้างดาวกระจายเพิ่มเมื่อความเร็วโจมตีถึง 75% และ 150%",
+  "Its normal attacks never crit. Each 1% of critical chance turns into 3 attack damage, past 100% too: 150% gives 450.":
+    "โจมตีปกติไม่ติดคริติคอล โอกาสคริติคอลทุก 1% เปลี่ยนเป็นพลังโจมตี 3 เกิน 100% ก็ยังเปลี่ยน: 150% ได้ 450",
+  "Crits only from behind, and always. Critical chance makes that hit stronger: 125% at 0%, 175% at 100%, 200% at 150%.":
+    "ติดคริติคอลเฉพาะเมื่อโจมตีจากด้านหลัง และติดทุกครั้ง โอกาสคริติคอลทำให้ครั้งนั้นแรงขึ้น: 0% ได้ 125%, 100% ได้ 175%, 150% ได้ 200%",
+  "Starts with 22% critical chance, but its critical damage starts at only 175%.":
+    "มีโอกาสคริติคอล 22% ติดตัว แต่ความเสียหายคริติคอลพื้นฐานมีแค่ 175%",
+  "Pierce and lifesteal serve both kinds of damage, whichever of the two is higher.":
+    "เจาะเกราะและดูดเลือดใช้กับความเสียหายทั้งสองแบบ โดยใช้ค่าที่สูงกว่า",
+  "Starts with 20% magic lifesteal.": "มีดูดเลือดเวท 20% ติดตัว",
+  "At 40%, a 40 second cooldown becomes 24 seconds. Three to four items with the stat get there.":
+    "ที่ 40% สกิลคูลดาวน์ 40 วินาทีเหลือ 24 วินาที ไอเทมที่มีค่านี้สามถึงสี่ชิ้นก็ถึงแล้ว",
+  "Battle spells and active items do not come back any faster.": "สกิลชาเลนเจอร์และไอเทมกดใช้ไม่ได้คูลดาวน์เร็วขึ้น",
+  "The enchantment that shortens the ultimate counts within the same 40%.":
+    "พลังแฝงที่ลดคูลดาวน์อัลติเมตก็นับรวมใน 40% นี้",
+  "Abilities cannot go past it either. {hero:zanis} reaches 200% by landing ability 2, even with no items.":
+    "สกิลก็เกินไม่ได้ {hero:zanis} ใช้สกิล 2 โดนก็ถึง 200% แม้ไม่มีไอเทม",
+  "Base speed plus the boots, then times the sum of the percents. 350 with 60 from boots and 20% more is 410 × 1.2 = 492.":
+    "ความเร็วพื้นฐานบวกรองเท้า แล้วคูณผลรวมเปอร์เซ็นต์ พื้นฐาน 350 รองเท้า 60 เพิ่มอีก 20% ได้ 410 × 1.2 = 492",
+  "High speed gains no less than low speed, until it stops at 800.": "วิ่งเร็วแล้วก็ยังได้เพิ่มเต็ม จนหยุดที่ 800",
+  "Slows leave at least 120. The figure is from an old version and could not be tried again.":
+    "เมื่อถูกสโลว์จะเหลือต่ำสุด 120 ตัวเลขนี้มาจากเวอร์ชันเก่า ยังทดสอบซ้ำไม่ได้",
+  "The stats panel in a match shows more than 100%, but every hit already crits, so the rest is wasted.":
+    "หน้าค่าสถานะในแมตช์แสดงเกิน 100% ได้ แต่ทุกครั้งติดคริติคอลอยู่แล้ว ส่วนที่เกินจึงเสียเปล่า",
+  "Except for {hero:elsu} and {hero:quillen}, who still turn the rest into damage.":
+    "ยกเว้น {hero:elsu} และ {hero:quillen} ที่ยังเปลี่ยนส่วนเกินเป็นความเสียหายได้",
+  "It starts at 200%, twice a normal hit. {item:thanh-kiem} adds 40%, and two of them still make 240%.":
+    "เริ่มที่ 200% คือสองเท่าของการโจมตีธรรมดา {item:thanh-kiem} เพิ่ม 40% ซื้อสองเล่มก็ยังได้ 240%",
+  "Ten red arcana with the stat add 36% more, so the most one can buy is 276%.":
+    "รูนแดงสิบเม็ดที่มีค่านี้เพิ่มอีก 36% จึงทำได้สูงสุด 276%",
+  "Hits on towers never crit.": "โจมตีป้อมไม่ติดคริติคอล",
+  "Items and abilities add up plainly and stop at 100%.": "ไอเทมและสกิลบวกกันตรงๆ แล้วหยุดที่ 100%",
+  "Many pages say 48%, which is out of date: four {item:quyen-truong-rhea} reach the full 100%.":
+    "หลายที่เขียนว่า 48% ซึ่งเก่าแล้ว {item:quyen-truong-rhea} สี่ชิ้นได้เต็ม 100%",
+  "Area abilities heal only half, even when they hit one target. Healing counts the damage left after magic defense.":
+    "สกิลแบบวงกว้างฟื้นฟูเพียงครึ่งเดียว แม้โดนเป้าหมายเดียว โดยคิดจากความเสียหายหลังหักต้านทานเวท",
+  "35% is only what {item:giay-kien-cuong} gives. Abilities add to it: {hero:lu-bu} gets 55% with the ultimate, {hero:max} stops at 60%.":
+    "35% เป็นแค่ส่วนที่ {item:giay-kien-cuong} ให้ สกิลบวกเพิ่มได้: {hero:lu-bu} ใช้อัลติเมตได้ 55% ส่วน {hero:max} หยุดที่ 60%",
+  "{item:giay-kien-cuong} and {item:song-dao-bao-tap} do not add to each other, it stays 35%.":
+    "{item:giay-kien-cuong} กับ {item:song-dao-bao-tap} ไม่บวกกัน ยังคงเป็น 35%",
+  "Shortens slows, stuns, roots and silences. Does not shorten knock-ups, knock-backs and pulls.":
+    "ลดระยะเวลาสโลว์ สตัน ตรึง และใบ้ แต่ไม่ลดการลอย การผลักถอย และการดึง",
+  "Armor Pierce, Magic Pierce": "เจาะเกราะ เจาะเกราะเวท",
+  "{item:kiem-muramasa} and {item:diet-than-cung} share one passive, only the higher one counts.":
+    "{item:kiem-muramasa} กับ {item:diet-than-cung} มีสกิลติดตัวเดียวกัน นับเฉพาะค่าที่สูงกว่า",
+  "What an ability gives adds to it: {hero:elsu} has 60% after standing still for 5 seconds, 100% with {item:diet-than-cung}.":
+    "ส่วนที่ได้จากสกิลบวกเพิ่มได้: {hero:elsu} ยืนนิ่งครบ 5 วินาทีมี 60% เพิ่ม {item:diet-than-cung} เป็น 100%",
+  "Damage Reduction": "ลดความเสียหาย",
+  "Sources that say damage reduction add up. {hero:omen} with 60% from ability 2 and 40% from {item:thuong-khung-kiem} still takes 10% of the damage.":
+    "แหล่งที่ระบุว่าลดความเสียหายจะบวกกัน {hero:omen} มี 60% จากสกิล 2 และ 40% จาก {item:thuong-khung-kiem} ก็ยังรับความเสียหาย 10%",
+  "Armor and the 10% of {item:giay-ho-ve} are counted apart and multiply after it.":
+    "เกราะและ 10% ของ {item:giay-ho-ve} คิดแยก แล้วค่อยคูณทีหลัง",
+  "Armor, Magic Defense": "เกราะ ต้านทานเวท",
+  "However much is taken off or pierced, it never goes below nothing.": "ไม่ว่าจะลดหรือเจาะมากแค่ไหนก็ไม่ติดลบ",
+  "No upper limit was found. 600 armor blocks half the damage, 1200 blocks two thirds.":
+    "ไม่พบขีดจำกัดบน เกราะ 600 กันความเสียหายครึ่งหนึ่ง 1200 กันได้สองในสาม",
+  "HP, Attack Damage, Ability Power": "HP พลังโจมตี พลังเวท",
+  "Six items still add up in full: 16254 HP, 1507 attack damage, 2740 ability power.":
+    "ซื้อครบ 6 ชิ้นก็ยังบวกเต็ม: HP 16254 พลังโจมตี 1507 พลังเวท 2740",
+  "Buying the same item twice": "ซื้อไอเทมเดียวกันซ้ำ",
+  "The stats of each one count in full, and the shop sells six of the same item.":
+    "ค่าสถานะของทุกชิ้นนับเต็ม ร้านค้าให้ซื้อไอเทมเดียวกันได้ถึง 6 ชิ้น",
+  "A passive marked unique counts once: two {item:vuong-mien-hecate} still raise ability power by 35%.":
+    "สกิลติดตัวที่ระบุว่าเฉพาะนับครั้งเดียว: {item:vuong-mien-hecate} สองชิ้นก็ยังเพิ่มพลังเวท 35%",
+  "A passive without that mark stacks: every {item:quyen-truong-rhea} turns magic lifesteal into cooldown reduction.":
+    "สกิลติดตัวที่ไม่ระบุจะซ้อนกัน: {item:quyen-truong-rhea} ทุกชิ้นเปลี่ยนดูดเลือดเวทเป็นลดคูลดาวน์",
+  "Flat and percent pierce": "เจาะเกราะแบบแต้มและแบบเปอร์เซ็นต์",
+  "Points come off first, the percent counts on what is left. Magic defense works the same.":
+    "หักแบบแต้มก่อน แล้วเปอร์เซ็นต์คิดจากเกราะที่เหลือ ต้านทานเวทก็เช่นกัน",
+  "A target with 500 armor against 60 points and 35%: (500 − 60) × 65% = 286 armor.":
+    "เป้าหมายมีเกราะ 500 คุณมี 60 แต้มและ 35%: (500 − 60) × 65% = เกราะ 286",
+  "So points suit squishy targets, and the percent suits targets with much armor.":
+    "ดังนั้นแบบแต้มเหมาะกับตัวบาง แบบเปอร์เซ็นต์เหมาะกับเป้าหมายเกราะหนา",
 }

@@ -181,13 +181,15 @@ export interface SharedStatSource {
   stats: readonly StatNumbers[]
   rules: readonly SharedStat[]
   kit?: Parameters<typeof growsWithMagic>[0]
+  /** The stats no cap stops for the hero (`statsPastLimit`). */
+  pastLimit?: readonly string[]
 }
 
 /** What the build's stats read at the last level, by the same sums as the page. */
 export function sharedBuildStats(
   { items, set, slots }: BuildQuery,
   catalog: SharedCatalog,
-  { stats, rules, kit }: SharedStatSource,
+  { stats, rules, kit, pastLimit }: SharedStatSource,
   locale: string,
 ): LoadoutStat[] {
   const item = new Map(catalog.items.map((entry) => [entry.code, entry]))
@@ -198,7 +200,7 @@ export function sharedBuildStats(
   })
   return loadoutStats({
     level: MAX_HERO_LEVEL,
-    hero: { stats, magic: growsWithMagic(kit) },
+    hero: { stats, magic: growsWithMagic(kit), pastLimit },
     rules,
     items: loadoutItems(codes, (code) => item.get(code)?.content),
     enchantments: loadoutEnchantments(

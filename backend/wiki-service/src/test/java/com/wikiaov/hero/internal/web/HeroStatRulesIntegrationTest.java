@@ -45,7 +45,7 @@ class HeroStatRulesIntegrationTest {
     JdbcClient jdbc;
 
     @Test
-    void theSharedValuesAndAcademyCapsAreSeededAndReadableWithoutSigningIn() throws Exception {
+    void theSharedValuesAndCapsAreSeededAndReadableWithoutSigningIn() throws Exception {
         var rules = rules(mvc.perform(get(PUBLIC)).andExpect(status().isOk()).andReturn().getResponse()
                 .getContentAsString());
 
@@ -55,6 +55,10 @@ class HeroStatRulesIntegrationTest {
         assertThat(rules.get("COOLDOWN_REDUCTION")).containsEntry("unit", "PERCENT").containsEntry("baseValue", 0)
                 .containsEntry("capValue", 40);
         assertThat(rules.get("BONUS_ATTACK_SPEED")).containsEntry("capValue", 200);
+        assertThat(rules.get("PHYSICAL_LIFESTEAL")).containsEntry("capValue", 100);
+        assertThat(rules.get("MAGIC_LIFESTEAL")).containsEntry("capValue", 100);
+        assertThat(rules.get("TENACITY")).containsEntry("unit", "PERCENT").containsEntry("baseValue", 0)
+                .containsEntry("capValue", 60);
         assertThat(rules.get("CRITICAL_DAMAGE")).containsEntry("baseValue", 200);
         assertThat(rules.get("MAGIC_DEFENSE")).containsEntry("baseValue", 80).containsEntry("percentValue", 0);
         assertThat(columnExists("patch", "stat_default")).isFalse();
@@ -85,21 +89,21 @@ class HeroStatRulesIntegrationTest {
 
     @Test
     void anEditorSetsAndRemovesASharedStatGuardedByItsVersion() throws Exception {
-        var added = send(put(ADMIN + "/TENACITY"), rule("PERCENT", 0, null, null, 100, 0), 200);
-        assertThat(added).containsEntry("statKey", "TENACITY").containsEntry("capValue", 100)
+        var added = send(put(ADMIN + "/HP_REGEN"), rule("PERCENT", 0, null, null, 100, 0), 200);
+        assertThat(added).containsEntry("statKey", "HP_REGEN").containsEntry("capValue", 100)
                 .containsEntry("version", 1);
 
-        var grown = send(put(ADMIN + "/TENACITY"), rule("PERCENT", 0, null, 0.5, 100, 1), 200);
+        var grown = send(put(ADMIN + "/HP_REGEN"), rule("PERCENT", 0, null, 0.5, 100, 1), 200);
         assertThat(grown).containsEntry("growthPerLevel", 0.5).containsEntry("version", 2);
-        send(put(ADMIN + "/TENACITY"), rule("PERCENT", 5, null, null, 100, 1), 409);
+        send(put(ADMIN + "/HP_REGEN"), rule("PERCENT", 5, null, null, 100, 1), 409);
         assertThat(rules(mvc.perform(get(ADMIN).with(editor())).andExpect(status().isOk()).andReturn()
-                .getResponse().getContentAsString()).get("TENACITY")).containsEntry("version", 2);
+                .getResponse().getContentAsString()).get("HP_REGEN")).containsEntry("version", 2);
 
-        mvc.perform(delete(ADMIN + "/TENACITY").param("expectedVersion", "1").with(editor()))
+        mvc.perform(delete(ADMIN + "/HP_REGEN").param("expectedVersion", "1").with(editor()))
                 .andExpect(status().isConflict());
-        mvc.perform(delete(ADMIN + "/TENACITY").param("expectedVersion", "2").with(editor()))
+        mvc.perform(delete(ADMIN + "/HP_REGEN").param("expectedVersion", "2").with(editor()))
                 .andExpect(status().isNoContent());
-        mvc.perform(delete(ADMIN + "/TENACITY").param("expectedVersion", "2").with(editor()))
+        mvc.perform(delete(ADMIN + "/HP_REGEN").param("expectedVersion", "2").with(editor()))
                 .andExpect(status().isNotFound());
         assertThat(jdbc.sql("SELECT count(*) FROM access.audit_event WHERE aggregate_type = 'HERO_STAT_RULE'")
                 .query(Long.class).single()).isGreaterThanOrEqualTo(3);

@@ -50,7 +50,7 @@ export function TermCard({
   const color = entity.display?.color ?? defaultEntityColor(entity)
   const Art = termArt(entity)
   const stat = TERM_ITEM_FILTERS[entity.id]
-  const limit = STAT_LIMITS.find(({ term }) => term === entity.id)
+  const limit = STAT_LIMITS.find(({ terms }) => terms.includes(entity.id))
   return (
     <li
       id={`term-${entity.id}`}

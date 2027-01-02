@@ -430,6 +430,18 @@ số trang bị đọc từ danh mục như mọi trang khác.
   Thẻ tướng dẫn tới "Xem khắc chế" và "Trang tướng", thẻ trang bị dẫn tới trang của nó trong kho.
 - Trang chung được index; trang của từng tướng thì chưa (`noindex`), như trang Build.
 
+## Giới hạn chỉ số
+
+`/stat-limits` (`/vi/gioi-han-chi-so`), thư mục `src/features/stat-limits/`, nội dung ở `src/lib/stat-limits/` (ADR-112).
+Trang trả lời ba câu: mỗi chỉ số lên được tới đâu, phần vượt có còn tác dụng không, nhiều nguồn cộng với nhau thế nào.
+
+- **Dòng dưới tên trang** ghi ngày thử và bản lúc thử; có bản mới hơn thì nói thẳng là chưa thử lại.
+- **Bảng mức tối đa** (`LimitBoard`): mỗi chỉ số một dòng, con số lớn ở giữa, câu giải thích bên phải. Không dùng màu hay
+  thanh để tả mức. Mỗi dòng có neo (`#attack-speed`), thuật ngữ cùng tên ở trang Thuật ngữ dẫn thẳng tới.
+- **Cộng dồn thế nào**, **Nội tại trùng tên** (đọc từ cửa hàng hôm nay), **Tướng có luật riêng**: cùng kiểu dòng ngắn.
+- **Dấu sau câu** là chữ nhỏ trong ngoặc, chỉ có ở câu chưa tự thử: "theo chữ trong game", "theo nguồn khác", "suy luận".
+- Tên trang bị và tướng trong câu sáng hơn chữ quanh nó, không dùng vàng; bấm mở thẻ.
+
 ## Kho trang bị
 
 - `/warehouse/items|enchantments|arcana|spells` dùng chung bố cục thư viện. Thanh đầu trang có menu Kho trang bị gồm bốn

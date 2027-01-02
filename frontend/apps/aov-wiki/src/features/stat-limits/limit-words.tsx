@@ -72,7 +72,7 @@ export function LimitWords({ line }: { line: LimitLine }) {
   const text = useWikiText()
   const { pieces, index } = useLimitCatalog()
   return (
-    <>
+    <span className="wiki-limit-words">
       <EntityRichText
         text={namesIn(text(...line.words), pieces)}
         index={index}
@@ -86,16 +86,17 @@ export function LimitWords({ line }: { line: LimitLine }) {
           <ProofMark proof={line.proof} />
         </>
       )}
-    </>
+    </span>
   )
 }
 
 /** How a line is known that was not tried in the game. */
 export function ProofMark({ proof }: { proof: NonNullable<LimitLine["proof"]> }) {
   const text = useWikiText()
-  return (
-    <small className="wiki-limit-proof">
-      {proof === "told" ? text("theo nguồn khác", "from other sources") : text("suy luận", "reasoned")}
-    </small>
-  )
+  const words: Readonly<Record<typeof proof, string>> = {
+    written: text("theo chữ trong game", "as the game writes it"),
+    told: text("theo nguồn khác", "from other sources"),
+    reasoned: text("suy luận", "reasoned"),
+  }
+  return <small className="wiki-limit-proof">{words[proof]}</small>
 }

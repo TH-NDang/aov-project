@@ -117,8 +117,8 @@ có, phù hiệu cộng thẳng chỉ số và bảng ngọc. Luôn tính ở c�
 tướng thì chỉ hiện phần build cho thêm.
 
 - **Chỉ số cộng thẳng**: gốc theo cấp + trang bị + hiệu ứng + ngọc. Phần trăm trên một chỉ số tính bằng điểm (như "+35%
-  Công phép") nhân sau cùng: (gốc + cộng thêm) × (1 + tổng %). Tốc chạy cũng tính như vậy; đây là cách tính tạm, game
-  chưa công bố công thức.
+  Công phép") nhân sau cùng: (gốc + cộng thêm) × (1 + tổng %). Tốc chạy cũng tính như vậy, đã đo trong
+  Thao trường ngày 02/01/2027 (ADR-112).
 - **Hiệu ứng luôn có** mới được cộng: không phải kích hoạt, không cộng dồn, không có thời gian hay hồi chiêu. Ba hiệu ứng
   chỉ có lúc giao tranh hay rời giao tranh mà dữ liệu không ghi rõ nằm ở `PASSING_EFFECTS`. Phần còn lại liệt kê riêng ở
   "Cộng dồn, có điều kiện", mức ghi là mức khi đủ cộng dồn. Hiệu ứng kích hoạt nằm ở mục "Trang bị kích hoạt".
@@ -128,8 +128,9 @@ tướng thì chỉ hiện phần build cho thêm.
 - **Thuộc tính chủ đạo**: 1 điểm là 1 Công vật lý hoặc 2 Công phép, theo loại công mà chiêu của tướng tăng theo nhiều hơn.
 - **Xuyên giáp, xuyên giáp phép** có hai số riêng như bảng thuộc tính trong game: điểm và phần trăm, "85 | 20%".
 - **Giáp, giáp phép** ghi kèm phần trăm sát thương chặn được, như trang tướng.
-- **Trần** lấy từ `GET /hero-stat-rules` (tốc đánh, giảm hồi chiêu, tỷ lệ chí mạng, tốc chạy); chạm trần thì ghi "tối đa",
-  vượt trần thì ghi thêm "Giới hạn 200%, dư 22%". Dấu i cạnh tên chỉ số nói chỉ số đó làm gì (câu đầu của thuật ngữ) và
+- **Trần** lấy từ `GET /hero-stat-rules` (tốc đánh, giảm hồi chiêu, tỷ lệ chí mạng, tốc chạy, hút máu, hút máu phép, kháng
+  hiệu ứng); chạm trần thì ghi "tối đa", vượt trần thì ghi thêm "Giới hạn 200%, dư 22%". Elsu và Quillen không có trần tỷ
+  lệ chí mạng vì bộ chiêu vẫn dùng phần vượt (`statsPastLimit`). Dấu i cạnh tên chỉ số nói chỉ số đó làm gì (câu đầu của thuật ngữ) và
   trần; chỉ số chưa có trần trong dữ liệu ghi "Chưa ghi nhận giới hạn" (điền thêm ở Admin, phần giới hạn chỉ số).
 - **Phù hiệu**: dữ liệu chỉ có chữ, nên `enchantment-stats.ts` liệt kê bốn phù hiệu luôn cho chỉ số (Cường công, Cố thủ,
   Xuyên tâm, Bí quyết) kèm tên chỉ số, còn con số đọc từ chính câu mô tả, lấy mức cuối ("10–38" là 38). Bí quyết tăng
