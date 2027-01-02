@@ -10,6 +10,7 @@ import {
   type createEntityIndex,
   type EntityReference,
 } from "../lib/entity-rich-text"
+import { splitStatLines, type ItemStatLine } from "../lib/item-stat-lines"
 import { skillReferenceContext } from "../lib/skill-reference-context"
 import { EntityReferenceArtwork, type EntityIconResolver } from "./entity-reference-icon"
 import { ReferenceMention } from "./reference-mention"
@@ -30,7 +31,7 @@ export const referenceKey = ({ kind, id }: Pick<EntityReference, "kind" | "id">)
 const ROUND_KINDS = new Set<string>(["arcana", "enchantment", "spell"])
 
 /** The words of an entry in the reader's language, or in the closest one it has. */
-function entryText({ entity, label, actualLocale }: ReferenceCardEntry, locale: string, fallbackLocale: string) {
+export function entryText({ entity, label, actualLocale }: ReferenceCardEntry, locale: string, fallbackLocale: string) {
   // A reference nobody could resolve carries only a placeholder note, written in both languages.
   const matched =
     (entity.unresolved ? undefined : actualLocale) ??
@@ -40,6 +41,20 @@ function entryText({ entity, label, actualLocale }: ReferenceCardEntry, locale: 
     ? entity.translations.find((entry) => entry.locale === matched)
     : undefined
   return { matched, name: translation?.name || label || entity.id, description: translation?.description }
+}
+
+/** The stats of an item, each figure before its name, above what the item does. */
+export function ReferenceStats({ stats }: { stats: readonly ItemStatLine[] }) {
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-0.5 text-sm leading-6">
+      {stats.map(({ amount, stat }) => (
+        <li key={`${amount} ${stat}`}>
+          <span className="font-semibold text-foreground tabular-nums">{amount}</span>{" "}
+          <span className="text-muted-foreground">{stat}</span>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 /**
@@ -81,7 +96,13 @@ export function EntityReferenceCard({
   // The card's own words follow the screen: the Wiki reads in the page language, Admin stays Vietnamese for any content.
   const text = localeText(context === "wiki" ? locale : "vi-VN")
   const description = written || text("Chưa có mô tả cho mục này.", "No description for this entry yet.")
-  const nodes = React.useMemo(() => parseRichText(description, index, { autoRecognize: false }), [description, index])
+  const { stats, paragraphs } = React.useMemo(() => {
+    const item = entity.kind === "item" ? splitStatLines(description) : { stats: [], effects: [description] }
+    return {
+      stats: item.stats,
+      paragraphs: item.effects.map((effect) => parseRichText(effect, index, { autoRecognize: false })),
+    }
+  }, [entity.kind, description, index])
   const route = safeLinkUrl(resolveEntityRoute(entity, context, locale))
   const previousName = previous && entryText(previous, locale, fallbackLocale).name
   return (
@@ -128,7 +149,7 @@ export function EntityReferenceCard({
         role="region"
         aria-label={text(`Mô tả ${name}`, `About ${name}`)}
         tabIndex={0}
-        className="max-h-64 min-h-12 space-y-3 overflow-y-auto overscroll-contain p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        className="max-h-96 min-h-12 space-y-3 overflow-y-auto overscroll-contain p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         {skill && entity.iconSource === "LIBRARY" && (
           <div className="text-xs text-muted-foreground">
@@ -140,29 +161,34 @@ export function EntityReferenceCard({
             {text("Ngôn ngữ dự phòng:", "Shown in")} {matched}
           </div>
         )}
-        <p id={descriptionId} className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
-          <RichTextNodes
-            nodes={nodes}
-            locale={locale}
-            renderReference={(node, color) =>
-              // Its own name, or one nobody could resolve, has nothing more to open.
-              node.entity.unresolved || referenceKey(node.entity) === referenceKey(entity) ? (
-                node.label
-              ) : (
-                <ReferenceMention
-                  node={node}
-                  locale={locale}
-                  color={color}
-                  resolveIcon={resolveIcon}
-                  data-reference={referenceKey(node.entity)}
-                  onClick={(event) => {
-                    if (event.currentTarget.ownerDocument.getSelection()?.isCollapsed !== false) onVisit(node)
-                  }}
-                />
-              )
-            }
-          />
-        </p>
+        <div id={descriptionId} className="space-y-2">
+          {stats.length > 0 && <ReferenceStats stats={stats} />}
+          {paragraphs.map((nodes, at) => (
+            <p key={at} className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
+              <RichTextNodes
+                nodes={nodes}
+                locale={locale}
+                renderReference={(node, color) =>
+                  // Its own name, or one nobody could resolve, has nothing more to open.
+                  node.entity.unresolved || referenceKey(node.entity) === referenceKey(entity) ? (
+                    node.label
+                  ) : (
+                    <ReferenceMention
+                      node={node}
+                      locale={locale}
+                      color={color}
+                      resolveIcon={resolveIcon}
+                      data-reference={referenceKey(node.entity)}
+                      onClick={(event) => {
+                        if (event.currentTarget.ownerDocument.getSelection()?.isCollapsed !== false) onVisit(node)
+                      }}
+                    />
+                  )
+                }
+              />
+            </p>
+          ))}
+        </div>
       </div>
       {route && (
         <div className="shrink-0 border-t p-3">

@@ -502,6 +502,8 @@ export const phrases: Phrases = {
     "Menurut perhitungan, ini salah satu dari {0} item terbaik untuk {1}.",
   "By the numbers it suits {0} better than what is left.":
     "Menurut perhitungan, item ini lebih cocok untuk {0} daripada yang tersisa.",
+  "It is number {0} because older items of its kind and price are usually bought about then.":
+    "Urutan ke-{0} karena item lama sejenis dengan harga setara biasanya dibeli sekitar saat itu.",
   "Top {0} players have not bought it so far.": "Pemain {0} terbaik belum pernah membelinya.",
   "in {0} of {1} builds of top players": "ada di {0} dari {1} build pemain terbaik",
   "Nearly everyone buys it: {0}.": "Hampir semua membelinya: {0}.",
@@ -546,6 +548,9 @@ export const phrases: Phrases = {
   "Against the version before:": "Dibanding versi sebelumnya:",
   "{0} out": "lepas {0}",
   "{0} in": "tambah {0}",
+  "New items worth a try too": "Item baru yang juga layak dicoba",
+  "New items worth a try too:": "Item baru yang juga layak dicoba:",
+  "{0} in place of {1}": "{0} menggantikan {1}",
   "Other items worth a try in this version": "Item lain yang layak dicoba di versi ini",
   "See the numbers": "Lihat angkanya",
   "Damage added": "Tambahan damage",

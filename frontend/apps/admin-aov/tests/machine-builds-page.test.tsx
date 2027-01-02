@@ -66,6 +66,18 @@ test("an item picked for a slot is saved and no longer given the machine's reaso
   await waitFor(() => shown().includes("Người duyệt chọn món này thay cho máy."))
 })
 
+test("under the mouse a slot tells what its item gives, until it is pressed to change it", async () => {
+  await machine.open()
+  const slot = button("Món ô 2")!
+  const told = () => document.querySelector('[data-slot="hover-card-content"]')?.textContent ?? ""
+  await act(async () => slot.dispatchEvent(new window.MouseEvent("pointerover", { bubbles: true })))
+
+  await waitFor(() => told().includes("+1100 Máu tối đa"))
+  assert.match(told(), /Nội tại duy nhất – Chúc phúc: Hồi máu khi đánh lính\./)
+  await click(slot, "slot 2")
+  await waitFor(() => !!option("Trượng băng") && !told())
+})
+
 test("the machine's own build is put back with one press", async () => {
   only(machineBuild("a", "aya", { items: ["walkers", ...SIX.slice(1)] }))
   await machine.open()

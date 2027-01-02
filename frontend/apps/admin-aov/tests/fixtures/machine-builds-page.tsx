@@ -101,13 +101,16 @@ const runOf = ({ run, builds }: StoredRun): MachineRun => {
   return { ...run, waiting: count("WAITING"), approved: count("APPROVED"), rejected: count("REJECTED") }
 }
 
+/** The text of every item, as the Wiki keeps it: what it gives, then what it does. */
+const ITEM_TEXT = "+1100 Máu tối đa\n+150 Giáp\n\nNội tại duy nhất – Chúc phúc: Hồi máu khi đánh lính."
+
 const named = (kind: string, names: Record<string, string>) =>
   Object.entries(names).map(([id, name]) => ({
     kind,
     id,
     code: id,
     iconAssetId: null,
-    translations: [{ locale: "vi-VN", name, aliases: [], description: "" }],
+    translations: [{ locale: "vi-VN", name, aliases: [], description: kind === "item" ? ITEM_TEXT : "" }],
   }))
 
 const heroPage = {

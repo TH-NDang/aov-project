@@ -64,22 +64,6 @@ export function MachineBuildReasons({
           ))}
         </ol>
       </section>
-      {swaps.length > 0 && (
-        <section>
-          <Heading className="aov-mkb-title">{text("Gặp đội này thì đổi", "What to change against")}</Heading>
-          <ul className="aov-mkb-list">
-            {swaps.map((swap) => (
-              <li key={`${swap.against}-${swap.in}`} className="aov-mkb-trade">
-                <Trade from={icon(swap.out, true)} to={icon(swap.in, true)} />
-                <div className="aov-mkb-words">
-                  <p className="aov-mkb-name">{opponentWords(swap.against, locale)}</p>
-                  <p>{swapText(swap, names, notes, locale)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       {trials.length > 0 && (
         <section>
           <Heading className="aov-mkb-title">
@@ -100,6 +84,22 @@ export function MachineBuildReasons({
                       {text("Đổi vào build", "Put in the build")}
                     </button>
                   )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {swaps.length > 0 && (
+        <section>
+          <Heading className="aov-mkb-title">{text("Gặp đội này thì đổi", "What to change against")}</Heading>
+          <ul className="aov-mkb-list">
+            {swaps.map((swap) => (
+              <li key={`${swap.against}-${swap.in}`} className="aov-mkb-trade">
+                <Trade from={icon(swap.out, true)} to={icon(swap.in, true)} />
+                <div className="aov-mkb-words">
+                  <p className="aov-mkb-name">{opponentWords(swap.against, locale)}</p>
+                  <p>{swapText(swap, names, notes, locale)}</p>
                 </div>
               </li>
             ))}
@@ -161,7 +161,7 @@ function Reason({
         {told && <p>{told}</p>}
         <p className="aov-mkb-habit">
           {pick
-            ? habitText(pick, hero, names, locale)
+            ? habitText(pick, order, hero, names, locale)
             : text("Người duyệt chọn món này thay cho máy.", "Chosen by an editor instead of the machine.")}
         </p>
       </div>

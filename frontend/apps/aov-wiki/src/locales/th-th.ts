@@ -494,6 +494,8 @@ export const phrases: Phrases = {
   "By the numbers it is one of the {0} best items for {1}.":
     "จากการคำนวณ นี่คือหนึ่งใน {0} ไอเทมที่เหมาะกับ {1} ที่สุด",
   "By the numbers it suits {0} better than what is left.": "จากการคำนวณ ไอเทมนี้เหมาะกับ {0} มากกว่าชิ้นที่เหลือ",
+  "It is number {0} because older items of its kind and price are usually bought about then.":
+    "อยู่ลำดับที่ {0} เพราะไอเทมเก่าแบบเดียวกันราคาใกล้กันมักซื้อช่วงนั้น",
   "Top {0} players have not bought it so far.": "ผู้เล่น {0} เก่ง ๆ ยังไม่เคยซื้อชิ้นนี้",
   "in {0} of {1} builds of top players": "อยู่ใน {0} จาก {1} บิลด์ของผู้เล่นเก่ง",
   "Nearly everyone buys it: {0}.": "แทบทุกคนซื้อ: {0}",
@@ -535,6 +537,9 @@ export const phrases: Phrases = {
   "Against the version before:": "เทียบกับเวอร์ชันก่อนหน้า:",
   "{0} out": "ตัด{0}",
   "{0} in": "เพิ่ม{0}",
+  "New items worth a try too": "ไอเทมใหม่ที่น่าลองเช่นกัน",
+  "New items worth a try too:": "ไอเทมใหม่ที่น่าลองเช่นกัน:",
+  "{0} in place of {1}": "{0} แทน {1}",
   "Other items worth a try in this version": "ไอเทมอื่นที่น่าลองในเวอร์ชันนี้",
   "See the numbers": "ดูตัวเลขของแต่ละชิ้น",
   "Damage added": "ความเสียหายที่เพิ่ม",

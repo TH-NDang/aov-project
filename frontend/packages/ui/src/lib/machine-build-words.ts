@@ -220,8 +220,11 @@ const QUESTIONED = 0.4
 /** Ranks by the numbers that are worth naming. */
 const NAMED_RANK = { podium: 3, last: 10 }
 
-/** Who buys the item, and for one few do, why it is in the build all the same. */
-export function habitText(pick: MachinePick, hero: string, names: MachineNames, locale?: string) {
+/**
+ * Who buys the item, and for one few do, why it is in the build all the same. `order` is its place in the buying order,
+ * from 1.
+ */
+export function habitText(pick: MachinePick, order: number, hero: string, names: MachineNames, locale?: string) {
   const text = localeText(locale)
   if (pick.fresh) {
     const rank = pick.rankAfter ?? Infinity
@@ -241,6 +244,10 @@ export function habitText(pick: MachinePick, hero: string, names: MachineNames, 
               `Máy thử trên số liệu thì nó hợp với ${hero} hơn các món còn lại.`,
               `By the numbers it suits ${hero} better than what is left.`,
             ),
+      text(
+        `Xếp thứ ${order} vì các món cũ cùng kiểu, cùng giá thường được mua quanh lúc đó.`,
+        `It is number ${order} because older items of its kind and price are usually bought about then.`,
+      ),
     ].join(" ")
   }
 
@@ -350,6 +357,13 @@ export function trialText(trial: MachineTrial, names: MachineNames, notes: ItemN
   const change = localeText(locale)(`Thay cho ${replaced} thì ${effect}.`, `In place of ${replaced}: ${effect}.`)
   return [whatItDoes(notes.get(trial.itemId), locale), change].filter(Boolean).join(" ")
 }
+
+/** A new item that did not make the build and the one it would take the place of, in a few words beside its picture. */
+export const insteadText = (trial: MachineTrial, names: MachineNames, locale?: string) =>
+  localeText(locale)(
+    `${names.item(trial.itemId)}, thay ${names.item(trial.replaces)}`,
+    `${names.item(trial.itemId)} in place of ${names.item(trial.replaces)}`,
+  )
 
 /** Why the item taken out does little against such a team, or the one put in does more. */
 function swapReason({ against, out, in: into }: MachineSwap, name: string, notes: ItemNotes, locale?: string) {

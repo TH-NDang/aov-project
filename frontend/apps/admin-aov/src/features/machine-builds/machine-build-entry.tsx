@@ -12,7 +12,7 @@ import { DraftBar } from "@/components/draft-bar"
 import { EntryPage } from "@/components/entry-page"
 import { HeroFace } from "@/components/hero-line"
 import { referenceName, useBuildReferences } from "@/features/builds/build-references"
-import { ReferenceIcon } from "@/features/builds/reference-picker"
+import { Piece } from "@/features/builds/build-pieces"
 import type { PublicHero } from "@/lib/public-heroes"
 import { MachineBuildItem } from "./machine-build-item"
 import { MachineBuildNote } from "./machine-build-note"
@@ -92,7 +92,7 @@ export function MachineBuildEntry({
     change((now) => ({ ...now, items: withItem(now.items, slot, id) }), `Đã đổi món ô ${slot + 1} của ${name}`)
   const told = { hero: name, items: build.items, made: build.made, notes, names }
   const icon = (id: string, small?: boolean) => (
-    <ReferenceIcon kind="item" id={id} references={references} className={small ? "size-9" : "size-12"} />
+    <Piece kind="item" id={id} references={references} className={small ? "size-9" : "size-12"} />
   )
   const changed = build.items.join() !== machineItems(build).join()
   return (

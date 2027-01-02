@@ -1,12 +1,19 @@
 import type { ReactNode } from "react"
 import { localeText } from "@aov/ui/lib/locale-text"
-import { buildChange, roleIn, type ItemNotes, type MachineNames, type MadeBuild } from "@aov/ui/lib/machine-build"
-import { planText, roleWords } from "@aov/ui/lib/machine-build-words"
+import {
+  buildChange,
+  openTrials,
+  roleIn,
+  type ItemNotes,
+  type MachineNames,
+  type MadeBuild,
+} from "@aov/ui/lib/machine-build"
+import { insteadText, planText, roleWords } from "@aov/ui/lib/machine-build-words"
 import "./machine-build.css"
 
 /**
  * A machine build at a glance (ADR-103): how the hero fights, the six items in buying order with what each is for, and
- * what changed against the version before. `piece` draws an item of the build, `icon` a small one beside its name.
+ * what changed against the version before, and the new items that fit but did not make it. `piece` draws an item of the build, `icon` a small one beside its name.
  */
 export function MachineBuildOverview({
   hero,
@@ -30,6 +37,7 @@ export function MachineBuildOverview({
   locale?: string
 }) {
   const text = localeText(locale)
+  const untaken = openTrials(items, made).filter((trial) => notes.get(trial.itemId)?.fresh)
   return (
     <div className="aov-mkb-overview">
       <p className="aov-mkb-plan">{planText(hero, items, made, notes, locale)}</p>
@@ -54,6 +62,17 @@ export function MachineBuildOverview({
         })}
       </ol>
       <Change items={items} made={made} names={names} icon={icon} locale={locale} />
+      {untaken.length > 0 && (
+        <ul className="aov-mkb-change" aria-label={text("Món mới cũng đáng thử", "New items worth a try too")}>
+          <li aria-hidden="true">{text("Món mới cũng đáng thử:", "New items worth a try too:")}</li>
+          {untaken.map((trial) => (
+            <li key={trial.itemId}>
+              {icon(trial.itemId)}
+              {insteadText(trial, names, locale)}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

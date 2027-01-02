@@ -1,9 +1,9 @@
 import { itemFits } from "@aov/ui/lib/build-items"
 import type { BuildReferences } from "@/features/builds/build-references"
-import { ReferenceIcon, ReferencePicker } from "@/features/builds/reference-picker"
-import "@/features/builds/build-pieces.css"
+import { Piece } from "@/features/builds/build-pieces"
+import { ReferencePicker } from "@/features/builds/reference-picker"
 
-/** One item of the build where it stands. Pressing it changes it; a reader only sees it. */
+/** One item of the build where it stands, with what it gives under the mouse. Pressing it changes it; a reader opens its card. */
 export function MachineBuildItem({
   items,
   slot,
@@ -17,7 +17,7 @@ export function MachineBuildItem({
   onPut?: (slot: number, id: string) => void
 }) {
   const id = items[slot]!
-  if (!onPut) return <ReferenceIcon kind="item" id={id} references={references} className="size-14" />
+  if (!onPut) return <Piece kind="item" id={id} references={references} className="size-14" />
   /** What the other slots hold, beside which the item must fit. */
   const held = items.map((item, at) => (at === slot ? null : { group: references.itemGroup(item) }))
   return (
@@ -25,6 +25,7 @@ export function MachineBuildItem({
       <ReferencePicker
         kind="item"
         required
+        peek
         value={id}
         references={references}
         label={`Món ô ${slot + 1}`}

@@ -107,7 +107,7 @@ test("an item an editor put in borrows no reason of the machine", () => {
 })
 
 test("who buys an item is told in words with the count behind them", () => {
-  const habit = (extra) => habitText(pick("bow", extra), "Aya", names)
+  const habit = (extra) => habitText(pick("bow", extra), 3, "Aya", names)
   assert.equal(habit({}), "Gần như ai cũng mua: có trong 9 trên 10 build của người chơi giỏi.")
   assert.match(habit({ ownCount: 5 }), /^Nhiều người mua: /)
   assert.match(habit({ ownCount: 4 }), /^Một số người mua: [^.]+\.$/)
@@ -118,15 +118,15 @@ test("an item few buy is told with why it is in the build all the same", () => {
     { heroId: "Yan", count: 8, total: 10 },
     { heroId: "Yue", count: 1, total: 10 },
   ]
-  const habit = (extra) => habitText(pick("bow", { ownCount: 2, ...extra }), "Aya", names)
+  const habit = (extra) => habitText(pick("bow", { ownCount: 2, ...extra }), 3, "Aya", names)
   assert.match(habit({ like }), /Các tướng đánh giống Aya hay mua: Yan\.$/)
   assert.match(habit({ like, rankBefore: 20, rankAfter: 4 }), /Bản này làm nó hợp với Aya hơn trước nên máy đưa vào\.$/)
   assert.match(habit({ ownCount: 0 }), /^Người chơi Aya giỏi chưa mua món này\. Máy chọn vì/)
 })
 
 test("an item of the new version is told by where it stands among the best", () => {
-  const habit = (rankAfter) => habitText(pick("bow", { fresh: true, rankAfter }), "Aya", names)
-  assert.match(habit(2), /^Món mới nên chưa ai kịp mua\. .*một trong ba món hợp nhất với Aya\.$/)
+  const habit = (rankAfter) => habitText(pick("bow", { fresh: true, rankAfter }), 4, "Aya", names)
+  assert.match(habit(2), /^Món mới nên chưa ai kịp mua\. .*một trong ba món hợp nhất với Aya\. Xếp thứ 4 vì /)
   assert.match(habit(6), /một trong 6 món hợp nhất/)
   assert.match(habit(24), /hợp với Aya hơn các món còn lại/)
 })

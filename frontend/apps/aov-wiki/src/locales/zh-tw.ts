@@ -485,6 +485,8 @@ export const phrases: Phrases = {
   "By the numbers it is one of the three best items for {0}.": "依數據計算，這是最適合{0}的三件裝備之一。",
   "By the numbers it is one of the {0} best items for {1}.": "依數據計算，這是最適合{1}的{0}件裝備之一。",
   "By the numbers it suits {0} better than what is left.": "依數據計算，它比剩下的裝備更適合{0}。",
+  "It is number {0} because older items of its kind and price are usually bought about then.":
+    "排在第{0}件，因為同類型、同價位的舊裝備通常在那時候買。",
   "Top {0} players have not bought it so far.": "{0}的高手目前還沒有買過這件裝備。",
   "in {0} of {1} builds of top players": "高手的{1}套出裝中有{0}套",
   "Nearly everyone buys it: {0}.": "幾乎人人都買：{0}。",
@@ -525,6 +527,9 @@ export const phrases: Phrases = {
   "Against the version before:": "和上個版本相比：",
   "{0} out": "拿掉{0}",
   "{0} in": "加入{0}",
+  "New items worth a try too": "新裝備也值得一試",
+  "New items worth a try too:": "新裝備也值得一試：",
+  "{0} in place of {1}": "{0}，代替{1}",
   "Other items worth a try in this version": "這個版本還值得一試的裝備",
   "See the numbers": "看各裝備的數據",
   "Damage added": "增加傷害",
