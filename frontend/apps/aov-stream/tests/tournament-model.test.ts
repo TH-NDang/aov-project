@@ -130,7 +130,7 @@ test("a note imported from a wiki is shown without its markup", () => {
   )
   assert.equal(plainNote("{{Unknown}}"), "")
   assert.equal(
-    plainNote("Video cả buổi phát sóng lấy từ kho phân tích YouTube, mốc đọc tự động. Bình luận: Huy Popper"),
+    plainNote("Video cả buổi phát sóng lấy từ kho phân tích YouTube: [20.11.2020] - AIC 2020\nBình luận: Huy Popper"),
     "Bình luận: Huy Popper",
   )
 })

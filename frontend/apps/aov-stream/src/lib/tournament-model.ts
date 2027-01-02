@@ -96,8 +96,8 @@ export function orderedParticipants(participants: Participant[]) {
   return [...participants].sort((a, b) => LANES.indexOf(a.lane) - LANES.indexOf(b.lane))
 }
 
-/** What the import wrote for the editors about where it found a video, which tells a viewer nothing. */
-const IMPORTED_FROM = /[^.\n]*kho phân tích YouTube[^.\n]*\.?/g
+/** The line the import wrote for the editors about where it found a video, its title quoted: nothing for a viewer. */
+const IMPORTED_FROM = /^.*kho phân tích YouTube.*$/gm
 
 /**
  * A note as plain lines. Notes imported from a wiki keep its markup: a template is replaced by the value it names
