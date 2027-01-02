@@ -22,7 +22,7 @@ export const ICON = 20
 /** Pixels a fight takes along the staff at least, however short it was. */
 export const LEAST_FIGHT = 6
 
-const OBJECTIVES: readonly string[] = ["TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER", "BASE", "OTHER"]
+const OBJECTIVES: readonly string[] = ["TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER", "BOSS", "BASE", "OTHER"]
 const isObjective = (kind: string): kind is ObjectiveKind => OBJECTIVES.includes(kind)
 
 /** Where a second of the video stands on the staff, and where in the story; null outside the play of its game. */

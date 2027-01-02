@@ -57,7 +57,7 @@ export type VideoClock = {
 /** Where and for whom a new moment starts when it was asked for on the timeline rather than at the playhead. */
 export type ComposerStart = { videoSecond?: number; side?: Side }
 
-const OBJECTIVES: readonly ObjectiveKind[] = ["TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER", "BASE", "OTHER"]
+const OBJECTIVES: readonly ObjectiveKind[] = ["TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER", "BOSS", "BASE", "OTHER"]
 const SIDES: readonly Side[] = ["BLUE", "RED"]
 
 /** The longest title and note the service accepts. */

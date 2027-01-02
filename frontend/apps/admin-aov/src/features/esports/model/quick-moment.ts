@@ -5,10 +5,19 @@ import { ITEM_ACTION_LABELS, OBJECTIVE_LABELS, type ItemEvent, type SeatKey, typ
 import { readTimeline, writeTimeline } from "./timeline-io"
 
 /** The objectives recorded in one press, in the order of their keys. */
-export const PAD_OBJECTIVES = ["TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER"] as const satisfies readonly ObjectiveKind[]
+export const PAD_OBJECTIVES = [
+  "TURRET",
+  "ABYSSAL_DRAGON",
+  "DARK_SLAYER",
+  "BOSS",
+] as const satisfies readonly ObjectiveKind[]
 
 /** The short names of the pad and of the list of moments. */
-export const OBJECTIVE_NAMES: Record<ObjectiveKind, string> = { ...OBJECTIVE_LABELS, DARK_SLAYER: "Tà thần" }
+export const OBJECTIVE_NAMES: Record<ObjectiveKind, string> = {
+  ...OBJECTIVE_LABELS,
+  DARK_SLAYER: "Tà thần",
+  BOSS: "Boss",
+}
 
 /** Why no moment of the game can be recorded at a video second; null when one can. */
 export function outsideRefusal(chapter: GameChapter, videoSecond: number): string | null {

@@ -9,7 +9,7 @@ import "./moments.css"
 export type ObjectiveCounts = Record<Side, Partial<Record<ObjectiveKind, number>>>
 
 /** The key of each objective, in the order of the pad: blue under the left hand, red under the right. */
-const KEYS: Record<Side, readonly string[]> = { BLUE: ["1", "2", "3"], RED: ["7", "8", "9"] }
+const KEYS: Record<Side, readonly string[]> = { BLUE: ["1", "2", "3", "4"], RED: ["7", "8", "9", "0"] }
 
 /**
  * The objectives of both teams with how many each has at the playhead. Recording, every count is a key that records one

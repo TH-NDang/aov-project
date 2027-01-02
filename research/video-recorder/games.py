@@ -10,6 +10,7 @@ CONTAINER = os.environ.get("AOV_DB_CONTAINER", "wiki-service-postgres-1")
 # A machine without the database (the VPS) reads the games from a file exported on the laptop instead:
 # a JSON list of {id, version, content, tournament}.
 GAMES_FILE = os.environ.get("RECORDER_GAMES")
+BOSS_AT = 900  # second of the game from which bosses stand on the map
 
 
 _loaded: list[dict] = []
@@ -128,6 +129,12 @@ def video_id(url: str | None) -> str | None:
         return None
     hit = re.search(r"(?:v=|youtu\.be/|/live/|/embed/)([A-Za-z0-9_-]{11})", url)
     return hit.group(1) if hit else None
+
+
+def lacks_objectives(content: dict) -> bool:
+    """The timeline has no events, or those of an old reading that ends before the bosses come."""
+    events = (content.get("timeline") or {}).get("events") or []
+    return not events or (content.get("durationSeconds") or 0) > BOSS_AT > max(e["atSeconds"] for e in events)
 
 
 def timed_by_tournament(names: list[str]) -> list[dict]:

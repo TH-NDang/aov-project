@@ -651,11 +651,13 @@ export const timelineEnd = (tempo: readonly TempoMoment[]) => Math.max(60, (temp
 
 /**
  * The objectives a match records, as the objects of the battlefield map that stand for them. A recorded tower is any
- * tower, so it takes the outer tower's icon.
+ * tower, so it takes the outer tower's icon, and the boss of the late game is any of its family, so it takes the icon of
+ * the one that heads it.
  */
 export const OBJECTIVE_OBJECTS = {
   DARK_SLAYER: "caesar",
   ABYSSAL_DRAGON: "rong",
+  BOSS: "caesar-bao-chua",
   TURRET: "tru-ngoai",
   BASE: "nha-chinh",
 } as const
@@ -665,6 +667,7 @@ export type MapObjective = keyof typeof OBJECTIVE_OBJECTS
 export const OBJECTIVE_GLYPHS: Record<MapObjective, Glyph> = {
   DARK_SLAYER: "CAESAR",
   ABYSSAL_DRAGON: "DRAGON",
+  BOSS: "BOSS",
   TURRET: "TOWER",
   BASE: "BASE",
 }
