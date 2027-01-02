@@ -54,7 +54,7 @@
   margin-right: 4px;
   border: 1px solid var(--aov-line-strong);
   border-bottom-width: 2px;
-  border-radius: 5px;
+  border-radius: var(--aov-radius-mark);
   color: var(--aov-muted);
   font: 600 0.75rem/1 var(--wiki-font-reading);
 }
@@ -82,7 +82,7 @@
   height: 52px;
   padding: 0 4px 0 16px;
   border-color: var(--aov-line-strong);
-  border-radius: var(--aov-radius-card);
+  border-radius: var(--aov-radius-control);
   background: color-mix(in srgb, var(--aov-surface) 92%, transparent);
   box-shadow: 0 18px 40px -24px rgb(0 0 0 / 90%);
 }
@@ -204,7 +204,7 @@
   place-items: center;
   border: 1px solid var(--aov-line-strong);
   border-bottom-width: 2px;
-  border-radius: 4px;
+  border-radius: var(--aov-radius-mark);
   padding-inline: 4px;
   color: var(--aov-text-soft);
   font: 600 0.75rem/1 var(--wiki-font-reading);

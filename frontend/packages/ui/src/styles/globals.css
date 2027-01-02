@@ -9,6 +9,8 @@
 @import "./scrollbar.css";
 @import "./typography.css";
 @import "./local-time.css";
+@import "./open-tabs.css";
+@import "./plate-tabs.css";
 @import "../components/public-overlay.css";
 @import "../components/public-compact.css";
 @import "./public-motion.css";

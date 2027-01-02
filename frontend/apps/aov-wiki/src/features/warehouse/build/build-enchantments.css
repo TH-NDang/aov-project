@@ -85,7 +85,7 @@
   min-width: 22px;
   height: 17px;
   border: 1px solid color-mix(in srgb, var(--set-tone, var(--aov-muted)) 60%, var(--aov-wiki-bar));
-  border-radius: 9px;
+  border-radius: var(--aov-radius-control);
   padding: 0 5px;
   background: var(--aov-wiki-bar);
   color: var(--aov-text-soft);
@@ -115,7 +115,7 @@
   min-width: 8px;
   flex: 1;
   margin: calc(var(--set-head) / 2 - 1px) var(--line-reach) 0;
-  border-radius: 1px;
+  border-radius: var(--aov-radius-mark);
   background: color-mix(in srgb, var(--set-tone, var(--aov-muted)) 65%, transparent);
 }
 .wiki-build-set-line[data-top] {

@@ -15,6 +15,7 @@
   padding: 20px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }
@@ -24,6 +25,7 @@
   max-height: none;
   padding: 0;
   overflow: visible;
+  border: 0;
   background: none;
 }
 .wiki-guide-trait-detail-head {

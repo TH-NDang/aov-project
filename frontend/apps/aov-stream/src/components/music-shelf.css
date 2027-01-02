@@ -90,7 +90,7 @@
   align-items: center;
   gap: 10px;
   padding: 6px;
-  border-radius: var(--hub-radius-sm);
+  border-radius: var(--aov-radius-control);
   text-align: left;
 }
 .hub-music-track-play:hover {
@@ -114,7 +114,7 @@
   height: 40px;
   flex: none;
   overflow: hidden;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-stream-graphite);
 }
 .hub-music-track-art img {
@@ -128,7 +128,7 @@
   right: 3px;
   bottom: 3px;
   padding: 0 4px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: rgb(0 0 0 / 72%);
   color: #fff;
   font-size: 12px;

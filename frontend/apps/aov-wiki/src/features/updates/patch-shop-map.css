@@ -49,7 +49,7 @@
   display: grid;
   aspect-ratio: 1;
   place-items: center;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-raised);
   color: var(--aov-muted);
 }
@@ -109,7 +109,7 @@
 .wiki-shop-folder:not([data-only]) > span {
   height: auto;
   aspect-ratio: 1;
-  border-radius: 3px;
+  border-radius: var(--aov-radius-mark);
 }
 .wiki-shop-folder[data-only] {
   position: relative;
@@ -125,7 +125,7 @@
   width: 16px;
   height: 16px;
   place-items: center;
-  border-radius: var(--aov-radius-pill);
+  border-radius: 50%;
   background: var(--aov-text-soft);
   color: var(--aov-wiki-night);
 }
@@ -145,7 +145,7 @@
   display: block;
   width: 36px;
   height: 36px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   object-fit: cover;
 }
 .wiki-shop-role b {

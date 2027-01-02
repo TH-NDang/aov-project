@@ -37,6 +37,7 @@
   align-items: center;
   gap: 12px;
   padding: 16px;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
   color: var(--aov-text-soft);

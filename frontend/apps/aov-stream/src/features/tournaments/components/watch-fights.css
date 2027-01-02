@@ -52,7 +52,7 @@ button.tn-room-fight-body:focus-visible {
 /* Who came out ahead; both logos share the same place, one over the other's corner, where nobody did. */
 .tn-room-fight-ahead {
   --stream-image-size: var(--fight-logo);
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   position: relative;
   display: block;
   width: var(--fight-logo);

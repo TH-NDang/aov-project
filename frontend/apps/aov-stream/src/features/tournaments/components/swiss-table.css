@@ -83,7 +83,7 @@ tr[data-ends="ON"][data-first] > td.tn-swt-place {
 }
 .tn-swt-who {
   --stream-image-size: 26px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   min-width: 0;
   min-height: 48px;
@@ -153,7 +153,7 @@ td.tn-swt-games small {
 .tn-swt-match,
 .tn-swt-next {
   --stream-image-size: 20px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   --peek-page: var(--swt-row);
   position: relative;
   display: flex;
@@ -315,7 +315,7 @@ td.tn-swt-ahead::before {
   }
   .tn-swt-who {
     --stream-image-size: 20px;
-    --stream-image-radius: var(--aov-radius-control);
+    --stream-image-radius: var(--aov-radius-card);
     gap: 6px;
     padding: 0 4px 0 2px;
     font-size: 13px;

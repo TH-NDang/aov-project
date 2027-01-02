@@ -86,7 +86,7 @@
 }
 .tn-card-champion {
   --stream-image-size: 22px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: inline-flex;
   min-width: 0;
   align-items: center;

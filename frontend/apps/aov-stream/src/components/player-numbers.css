@@ -130,7 +130,7 @@
 /* A line: what it is about, then its figures each with the words under it: the games, and what end screens tell. */
 .pn-line {
   --stream-image-size: 32px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 76px;
   align-items: center;

@@ -25,7 +25,7 @@
   grid-column: 1 / -1;
 }
 
-/* A level on a small dark tag with cut corners: the word above, the number below. */
+/* A level on a small dark tag: the word above, the number below. */
 .wiki-pass-level {
   display: inline-grid;
   width: 44px;
@@ -33,7 +33,6 @@
   flex: none;
   place-content: center;
   justify-items: center;
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
   background: var(--aov-wiki-night);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   color: var(--aov-text);
@@ -108,7 +107,7 @@
   min-height: 44px;
   padding: 4px 10px 4px 4px;
   border: 1px solid var(--wiki-edge-dark);
-  border-radius: 8px;
+  border-radius: var(--aov-radius-control);
   background: color-mix(in srgb, var(--aov-bg) 72%, transparent);
   color: var(--aov-text);
   text-align: left;
@@ -128,7 +127,7 @@
   height: 36px;
   flex: none;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-card);
   background: var(--aov-sunken);
 }
 .wiki-pass-prize-picture[data-face] {

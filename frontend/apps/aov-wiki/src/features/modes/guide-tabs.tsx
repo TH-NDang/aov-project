@@ -27,7 +27,7 @@ export function GuideTabs({ code, active }: { code: string; active: GuideTab }) 
   }, [active])
 
   const tabs = (
-    <nav ref={row} className="wiki-guide-tabs" data-under-header aria-label={label}>
+    <nav ref={row} className="wiki-guide-tabs open-tabs" data-under-header aria-label={label}>
       {GUIDE_TABS.map((item) => (
         <Link
           key={item.key}

@@ -1,0 +1,46 @@
+/*
+ * The tabs of a page, whose chosen one opens into what it shows (owner, 02/01/2027). Only where everything under the row
+ * belongs to the chosen tab, and once on a page; any other row of choices takes plate-tabs.css.
+ *
+ * A thin line runs along the foot of the row, goes up round the chosen tab and comes down again, so the tab and its
+ * content are one piece and the others stay behind the line. No bar under the words and no colour: the chosen words are only brighter.
+ *
+ * `.open-tabs` is the row; its chosen child is told by `aria-current`, `aria-selected` or `aria-pressed`. A row whose
+ * mark is an element that glides gives that element `.open-tabs-mark` instead. The chosen tab draws the whole line by
+ * itself and the row cuts it at its ends, so it lies on any ground; the row needs no foot line of its own. A row whose
+ * own ground differs from that of its content gives the content's as `--open-tabs-ground`.
+ */
+@layer components {
+  .open-tabs {
+    overflow-x: clip;
+  }
+  .open-tabs > :is([aria-current], [aria-selected="true"], [aria-pressed="true"]),
+  .open-tabs-mark {
+    position: relative;
+    isolation: isolate;
+  }
+  .open-tabs > :is([aria-current], [aria-selected="true"], [aria-pressed="true"])::before,
+  .open-tabs-mark::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 1px solid var(--open-tabs-line);
+    border-bottom: 0;
+    background: var(--open-tabs-ground, none);
+    pointer-events: none;
+  }
+  /* The foot line on both sides: a border image may reach past its box without making the row scroll. */
+  .open-tabs > :is([aria-current], [aria-selected="true"], [aria-pressed="true"])::after,
+  .open-tabs-mark::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    border-image: linear-gradient(var(--open-tabs-line), var(--open-tabs-line)) 0 1 / 0 200vw / 0 200vw;
+    pointer-events: none;
+  }
+}
+:root {
+  --open-tabs-line: color-mix(in srgb, var(--aov-text) 42%, transparent);
+}

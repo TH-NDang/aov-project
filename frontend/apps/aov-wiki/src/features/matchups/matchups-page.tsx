@@ -32,7 +32,7 @@ function PageTabs({ data, hero }: { data: MatchupsData; hero?: MatchupHero }) {
   )
   return (
     <div className="wiki-matchups-tabs">
-      <nav aria-label={text(...SECTION_NAMES.matchups!)}>
+      <nav className="open-tabs" aria-label={text(...SECTION_NAMES.matchups!)}>
         {tab(matchupsPath(), text("Thứ hạng", "Tier list"), !hero)}
         {tab(matchupsPath(reading), text("Khắc chế", "Counters"), !!hero)}
       </nav>

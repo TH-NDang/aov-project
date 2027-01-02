@@ -60,7 +60,7 @@
   flex: none;
   place-items: center;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--aov-radius-control);
   background: var(--aov-raised);
   object-fit: cover;
 }
@@ -157,7 +157,7 @@
   height: 44px;
   place-items: center;
   overflow: hidden;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-raised);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 35%, transparent);
   color: var(--aov-muted);

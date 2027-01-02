@@ -28,9 +28,8 @@ function markEdges(row: HTMLElement) {
 
 /**
  * The page's tabs, as a flat bar that stays under the header while the page scrolls: the suggestions (the settings
- * sorted by need), the topics, then, apart at the end, the reader's own set to send. A straight line glides under
- * the tab being read (the owner's taste for tabs, 23/12/2026). Phones scroll the bar sideways and keep the tab being
- * read in sight.
+ * sorted by need), the topics, then, apart at the end, the reader's own set to send. The frame of
+ * the tab being read glides along the bar. Phones scroll the bar sideways and keep the tab being read in sight.
  */
 export function SettingsStrip({ current }: { current: SettingsView }) {
   const text = useWikiText()
@@ -62,9 +61,9 @@ export function SettingsStrip({ current }: { current: SettingsView }) {
     </Link>
   )
   return (
-    <nav className="wiki-settings-strip" aria-label={text("Chủ đề cài đặt", "Settings topics")}>
+    <nav className="wiki-settings-strip" data-under-header aria-label={text("Chủ đề cài đặt", "Settings topics")}>
       <div ref={row} className="wiki-settings-strip-row" onScroll={(event) => markEdges(event.currentTarget)}>
-        <GlideMark className="wiki-settings-strip-mark tab-line" chosen={current} />
+        <GlideMark className="open-tabs-mark" chosen={current} />
         {tab("suggestions", settingsPath(), "bulb", text("Gợi ý", "Suggestions"))}
         {SETTINGS_TOPICS.map((topic) =>
           tab(topic.key, settingsPath(topic.key), TOPIC_ICONS[topic.key], text(...topic.name)),

@@ -30,7 +30,7 @@
   gap: 12px;
   margin: 0 0 10px;
   --stream-image-size: 28px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
 }
 .tn-numbers-names > span {
   display: inline-flex;

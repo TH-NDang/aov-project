@@ -57,7 +57,7 @@
   position: absolute;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: #0b1829bb;
   color: #fff;
 }

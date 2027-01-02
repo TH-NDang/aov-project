@@ -44,8 +44,8 @@ export function PatchPartIcon({ part, size = 20 }: { part: PatchPart; size?: num
   return <WikiIcon name={PART_ICONS[part]} size={size} />
 }
 
-/** Keeps the lit plate under the open tab: where it stands and how wide it is, also once names or counts arrive. */
-function useLitPlate(open: PatchPart | null, tabs: string) {
+/** Keeps the frame round the open tab: where it stands and how wide it is, also once names or counts arrive. */
+function useTabFrame(open: PatchPart | null, tabs: string) {
   const row = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const element = row.current
@@ -57,7 +57,7 @@ function useLitPlate(open: PatchPart | null, tabs: string) {
       element.style.setProperty("--tab-room", `${lit.offsetWidth}px`)
     }
     place()
-    // The plate glides only between tabs, not to the first one as the page opens.
+    // The frame glides only between tabs, not to the first one as the page opens.
     const frame = requestAnimationFrame(() => element.toggleAttribute("data-placed", true))
     const resize = new ResizeObserver(place)
     for (const tab of element.children) resize.observe(tab)
@@ -71,7 +71,7 @@ function useLitPlate(open: PatchPart | null, tabs: string) {
 
 /**
  * The tabs of a patch: the overview first, then a tab per part the patch has, each with the mark of its section and
- * its count, a lit plate under the open one. A tab is a link that the address then names, so it can be shared, opened
+ * its count, a frame round the open one. A tab is a link that the address then names, so it can be shared, opened
  * apart or come back to. The bar stays under the header; at its end are the link to the open tab and the list of every
  * entry, with a field to find one. Once the page's head has gone, that button shows the entry being read, and the
  * header of a phone the patch's name.
@@ -92,7 +92,7 @@ export function PatchTabs({ title, tabs }: { title: string; tabs: readonly Patch
     layout,
   )
   useLendHeaderTitle(title)
-  const row = useLitPlate(open, tabs.map(({ part }) => part).join(" "))
+  const row = useTabFrame(open, tabs.map(({ part }) => part).join(" "))
   const total = tabs.reduce((sum, { entries }) => sum + entries.length, 0)
   const shown = tabs.find(({ part }) => part === open)
   const reading = useReadingPlace(shown?.entries.map((entry) => entry.id) ?? [], named?.id)
@@ -106,6 +106,7 @@ export function PatchTabs({ title, tabs }: { title: string; tabs: readonly Patch
       <div ref={bar} className="wiki-patch-tabs" data-under-header>
         <nav aria-label={text("Trong bản cập nhật này", "In this update")}>
           <SlideRow as="ul" chosen={`${open} ${tabs.length}`} trackRef={row} row={{ className: "wiki-patch-tabs-row" }}>
+            <li className="wiki-patch-tabs-mark open-tabs-mark" aria-hidden="true" />
             <li>
               <PlaceLink place={null} aria-current={open === null ? "true" : undefined}>
                 <WikiIcon name="sections" size={size} />

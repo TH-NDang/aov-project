@@ -299,7 +299,7 @@ function LargeCard({ entry, group }: { entry: ArmoryEntry; group?: string }) {
 }
 
 /**
- * A new entry as a card with cut corners, read as the shop of the game shows it: its picture, name and price on top, then
+ * A new entry as a card of its own, read as the shop of the game shows it: its picture, name and price on top, then
  * all it gives, and what it is built from at the foot. Until its contents are known, its note stands there.
  */
 function NewCard({ entry, as: Title, copy }: CardProps) {

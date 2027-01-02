@@ -1,5 +1,7 @@
-/* The round button beside a hero's name; on compact screens it stands on the artwork. */
-/* The trigger where the name is not on screen: the hero's picture and name, then the switch mark. */
+/*
+ * The trigger where the name is not on screen: the hero's picture and name, then the switch mark. It is a title first, so
+ * it has no frame and no ground (owner, 02/01/2027); a pointer over it shows that it opens.
+ */
 .wiki-hero-switch-named {
   display: inline-flex;
   min-width: 0;
@@ -7,17 +9,13 @@
   min-height: 36px;
   align-items: center;
   gap: 8px;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   border-radius: var(--aov-radius-pill);
   padding: 3px 10px 3px 3px;
-  background: color-mix(in srgb, var(--aov-raised) 70%, transparent);
   color: var(--aov-text);
-  transition:
-    background 160ms,
-    border-color 160ms;
+  transition: background 160ms;
 }
-.wiki-hero-switch-named:hover {
-  border-color: var(--wiki-edge);
+.wiki-hero-switch-named:is(:hover, [data-state="open"]) {
+  background: var(--aov-raised);
 }
 .wiki-hero-switch-named:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);

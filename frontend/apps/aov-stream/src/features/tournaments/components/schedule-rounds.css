@@ -244,7 +244,7 @@
 /* One side: its name, logo and score, mirrored on the side of team B so the scores meet in the middle. */
 .tn-roundbox-side {
   --stream-image-size: 20px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   min-width: 0;
   align-items: center;

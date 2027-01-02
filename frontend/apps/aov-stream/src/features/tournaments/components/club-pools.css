@@ -55,7 +55,7 @@
 }
 .tn-club-pool > ul {
   --portrait: 100%;
-  --portrait-radius: var(--aov-radius-control);
+  --portrait-radius: var(--aov-radius-card);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
   gap: 8px;

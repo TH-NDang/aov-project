@@ -22,6 +22,7 @@
   gap: 14px;
   min-width: 0;
   padding: 16px;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }
@@ -109,7 +110,7 @@
   height: 100%;
   padding: 0;
   border: 1px dashed transparent;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: none;
   color: var(--aov-muted);
   cursor: pointer;
@@ -226,7 +227,7 @@
 .wiki-guide-builder-slot-portrait {
   padding: 0;
   border: 0;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: none;
   cursor: pointer;
 }
@@ -246,7 +247,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-card);
   background: var(--aov-raised);
   color: var(--aov-text-soft);
 }

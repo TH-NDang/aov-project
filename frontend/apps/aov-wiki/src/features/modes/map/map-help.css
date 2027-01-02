@@ -8,7 +8,7 @@
   height: 40px;
   place-items: center;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--aov-radius-control);
   background: rgb(13 17 24 / 0.92);
   color: var(--aov-text-soft);
   cursor: pointer;
@@ -76,7 +76,7 @@
   display: inline-block;
   padding: 1px 6px;
   border: 1px solid var(--aov-line-strong);
-  border-radius: 5px;
+  border-radius: var(--aov-radius-mark);
   background: var(--aov-raised);
   text-align: center;
 }

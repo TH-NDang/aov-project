@@ -52,7 +52,7 @@
 }
 /* A team's seat: its logo in a rounded square, its short name beside it where the place has few seats. */
 .tn-prize-honour-seats[data-teams] {
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   gap: 4px;
 }
 .tn-prize-honour-seats[data-teams] > .tn-prize-honour-seat > i {

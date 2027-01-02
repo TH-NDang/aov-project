@@ -162,7 +162,7 @@
 }
 .wiki-stat-level > input::-webkit-slider-runnable-track {
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--aov-radius-mark);
   background: linear-gradient(
     to right,
     var(--aov-accent) var(--wiki-stat-level-fill),
@@ -171,12 +171,12 @@
 }
 .wiki-stat-level > input::-moz-range-track {
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--aov-radius-mark);
   background: var(--aov-line-strong);
 }
 .wiki-stat-level > input::-moz-range-progress {
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--aov-radius-mark);
   background: var(--aov-accent);
 }
 .wiki-stat-level > input::-webkit-slider-thumb {
@@ -236,7 +236,7 @@
   content: "";
   width: 2px;
   height: 6px;
-  border-radius: 1px;
+  border-radius: var(--aov-radius-mark);
   background: var(--aov-line-strong);
 }
 .wiki-stat-level-stops > button[data-passed]::before,

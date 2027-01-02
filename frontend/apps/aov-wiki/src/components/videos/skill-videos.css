@@ -1,5 +1,5 @@
 /*
- * The hero's skill videos: one strip under the abilities for the whole kit. Each picture sits in the chamfered game
+ * The hero's skill videos: one strip under the abilities for the whole kit. Each picture sits in the thin game
  * frame of the skin thumbnails, so the strip reads as part of the kit rather than as the plain cards of the video
  * section. A phone swipes it sideways, one card and the edge of the next in view.
  */
@@ -76,12 +76,10 @@
   outline-offset: 3px;
 }
 .wiki-skill-video-frame {
-  --wiki-video-thumb-shape: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
   --wiki-video-thumb-radius: 0;
   display: block;
   padding: 1px;
   background: var(--wiki-frame-rim);
-  clip-path: var(--wiki-video-thumb-shape);
   transition: background 140ms ease-out;
 }
 @media (hover: hover) {

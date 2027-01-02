@@ -106,7 +106,7 @@ export function CommunityMemberPage() {
             </section>
           ) : (
             <MemberBody member={member.data} mine={mine}>
-              <nav className="cp-member-tabs" aria-label={text("Mục của thành viên", "Member sections")}>
+              <nav className="cp-member-tabs open-tabs" aria-label={text("Mục của thành viên", "Member sections")}>
                 {tabs.map(([value, icon, label]) => (
                   <button
                     key={value}

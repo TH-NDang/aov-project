@@ -208,7 +208,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* The games of the match along the foot of the head. */
+/* The games of the match along the foot of the head, the one being read open into the page (open-tabs.css). */
 .tn-track {
   --aov-mark-pip: 0px;
   position: relative;
@@ -279,15 +279,6 @@
 .tn-track > a[aria-current] {
   background: color-mix(in srgb, var(--hub-text) 10%, transparent);
 }
-.tn-track > a[aria-current]::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 3px;
-  background: var(--hub-accent);
-}
 /*
  * On a phone, the head once it has gone under the top of the screen: a thin bar with the way up, then both teams by
  * their short names around the score, which go back to the top. Never over the room, whose video holds the top.
@@ -337,7 +328,7 @@ html[data-room] .tn-scorebar {
 }
 .tn-scorebar-board {
   --stream-image-size: 24px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   min-width: 0;
   height: 40px;
@@ -345,7 +336,7 @@ html[data-room] .tn-scorebar {
   gap: 8px;
   padding: 0;
   border: 0;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: none;
   color: var(--hub-text);
 }

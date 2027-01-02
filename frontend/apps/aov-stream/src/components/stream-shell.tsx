@@ -104,7 +104,7 @@ export function StreamShell({
   }, [])
   // The main places as tabs in the bar; a phone has them in the bar at the bottom instead.
   const topnav = (
-    <nav className="hub-topnav" aria-label={text("Điều hướng chính", "Main navigation")}>
+    <nav className="hub-topnav plate-tabs" aria-label={text("Điều hướng chính", "Main navigation")}>
       {MAIN_PLACES.map(({ to, name, Icon, holds }) => (
         <Link key={to} to={to} aria-current={holds(listedAt?.split("?")[0] ?? pathname) ? "page" : undefined}>
           <Icon size={18} />

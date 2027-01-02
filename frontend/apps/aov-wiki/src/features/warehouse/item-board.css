@@ -203,14 +203,14 @@
     border-color: var(--aov-line);
   }
 }
-/* A card is a square frame on the page, and so is a cell of role versions (item-role-folder.tsx). What it says is laid
-   out by item-face.css. */
+/* A card is a square pale frame on the page, and so is a cell of role versions (item-role-folder.tsx). What it says is
+   laid out by item-face.css. */
 .wiki-item-board :is([data-item-node], .wiki-role-folder) {
   --wiki-item-card-pad: 8px;
   min-height: 0;
   border-radius: 0;
   padding: var(--wiki-item-card-pad);
-  background: none;
+  background: var(--aov-surface);
   box-shadow: none;
   /* A stat filter dims the cards it does not match, and lights them again, in place. */
   transition:
@@ -235,7 +235,7 @@
       [data-item-node]:not(:has(> .shop-item-select[aria-pressed="true"])),
       .wiki-role-folder:not([data-chosen])
     ):hover {
-    background: var(--aov-surface);
+    background: color-mix(in srgb, var(--aov-raised) 60%, var(--aov-surface));
   }
 }
 /* The question mark beside a region's label keeps a target a finger can hit. */

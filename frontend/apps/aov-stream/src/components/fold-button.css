@@ -23,7 +23,7 @@ a.tn-more > svg {
 /* The number stands on a plate as large as the pictures beside it. */
 .tn-more-tile > span {
   display: grid;
-  border-radius: var(--portrait-radius, var(--aov-radius-control));
+  border-radius: var(--portrait-radius, var(--aov-radius-card));
   background: color-mix(in srgb, var(--hub-text) 8%, transparent);
   color: var(--hub-text);
   font-size: 14px;

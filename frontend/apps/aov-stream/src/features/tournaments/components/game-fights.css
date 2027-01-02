@@ -12,7 +12,7 @@
 }
 .tn-fights-teams {
   --stream-image-size: 24px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--spine) minmax(0, 1fr);
   margin: 0 0 10px;
@@ -199,7 +199,7 @@ a.tn-fights-time:is(:hover, :focus-visible) {
   /* Under the title: whose kills the numbers under each time count, in their order. */
   .tn-fights-teams {
     --stream-image-size: 16px;
-    --stream-image-radius: var(--aov-radius-control);
+    --stream-image-radius: var(--aov-radius-card);
     display: flex;
     align-items: center;
     gap: 6px;

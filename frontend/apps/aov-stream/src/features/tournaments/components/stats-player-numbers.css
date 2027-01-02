@@ -66,7 +66,7 @@
 /* A player: the logo of the team they played for last, the nickname and the team's short name under it. */
 .tn-ptable-who {
   --stream-image-size: 32px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: inline-flex;
   min-width: 0;
   align-items: center;

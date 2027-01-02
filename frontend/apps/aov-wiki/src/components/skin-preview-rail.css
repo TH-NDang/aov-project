@@ -14,22 +14,19 @@
 .wiki-skin-preview-rail::-webkit-scrollbar {
   display: none;
 }
-/* A small picture for each skin in a chamfered game frame; the one on show has a lit rim and stands brighter. */
+/* A small picture for each skin in a thin frame; the one on show has a lit rim and stands brighter. */
 .wiki-skin-thumb {
-  --thumb-shape: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
   position: relative;
   display: block;
   aspect-ratio: 3 / 4;
   flex: 0 0 56px;
   background: var(--wiki-frame-rim);
-  clip-path: var(--thumb-shape);
   opacity: 0.7;
   transition: opacity 140ms ease-out;
 }
 .wiki-skin-thumb-art {
   position: absolute;
   inset: 1.5px;
-  clip-path: var(--thumb-shape);
 }
 .wiki-skin-thumb:is(:hover, :focus-visible) {
   opacity: 1;

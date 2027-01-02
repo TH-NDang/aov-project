@@ -44,5 +44,5 @@
   width: 24px;
   height: 24px;
   flex: none;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-card);
 }

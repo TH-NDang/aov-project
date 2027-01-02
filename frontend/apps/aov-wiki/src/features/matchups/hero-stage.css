@@ -62,15 +62,13 @@
 }
 .wiki-matchups-parts {
   display: flex;
-  gap: 24px;
-  border-bottom: 1px solid var(--aov-line-strong);
+  gap: 4px;
   margin-top: 22px;
 }
 .wiki-matchups-parts > button {
-  height: 44px;
+  height: 36px;
   flex: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  padding-inline: 14px;
   color: var(--aov-muted);
   font: var(--wiki-type-category);
   white-space: nowrap;
@@ -79,7 +77,6 @@
   color: var(--aov-text);
 }
 .wiki-matchups-parts > button[aria-selected="true"] {
-  border-color: var(--aov-accent);
   color: var(--aov-text);
 }
 .wiki-matchups-parts > button:focus-visible {
@@ -174,7 +171,7 @@
   }
   .wiki-matchups-parts {
     justify-content: space-between;
-    gap: 14px;
+    gap: 4px;
     overflow: auto hidden;
     margin-inline: calc(-1 * var(--wiki-gutter));
     margin-top: 16px;
@@ -182,7 +179,8 @@
     scrollbar-width: none;
   }
   .wiki-matchups-parts > button {
-    height: 48px;
+    height: 40px;
+    padding-inline: 12px;
   }
   .wiki-matchups-part {
     padding-top: 14px;

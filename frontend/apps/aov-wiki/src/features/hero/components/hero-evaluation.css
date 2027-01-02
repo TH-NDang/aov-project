@@ -12,6 +12,7 @@
   display: grid;
   gap: 12px;
   padding: 14px 16px;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }

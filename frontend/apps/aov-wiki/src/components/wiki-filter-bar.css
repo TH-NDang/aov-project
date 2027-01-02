@@ -28,6 +28,15 @@
   margin: 0 auto;
   padding: 6px calc(var(--wiki-gutter) - 8px);
 }
+/* Tabs open into the list (open-tabs.css): the bar keeps the page's ground and their line is its edge. */
+.wiki-filter-bar[data-tabs] {
+  border-bottom: 0;
+  background: var(--aov-bg);
+}
+.wiki-filter-bar[data-tabs] > .wiki-filter-bar-plate {
+  max-width: none;
+  padding: 6px 0 0;
+}
 /* The row that rides under the fields, inside the page's gutters like the fields. */
 .wiki-filter-bar-below {
   padding: 0 var(--wiki-gutter) 4px;

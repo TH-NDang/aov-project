@@ -9,7 +9,7 @@
   max-height: min(var(--radix-popover-content-available-height), 620px);
   padding: 0;
   border: 1px solid var(--aov-line-strong);
-  border-radius: 12px;
+  border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
   color: var(--aov-text-soft);
   box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
@@ -27,7 +27,7 @@
   left: 50%;
   width: 32px;
   height: 3px;
-  border-radius: 2px;
+  border-radius: var(--aov-radius-mark);
   background: var(--aov-muted);
   opacity: 0.45;
   pointer-events: none;

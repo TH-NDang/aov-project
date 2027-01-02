@@ -14,7 +14,7 @@
 }
 .former-logo {
   --stream-image-size: 76px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   min-width: 0;
   justify-items: center;

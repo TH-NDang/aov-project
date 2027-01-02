@@ -78,7 +78,7 @@
   left: 50%;
   display: none;
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   background: var(--foe);
   color: #10151f;
   white-space: nowrap;

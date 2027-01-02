@@ -16,13 +16,13 @@
   height: 6px;
   flex: 1;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: var(--aov-radius-mark);
   background: var(--aov-raised);
 }
 .wiki-matchups-played > li > i > i {
   display: block;
   height: 100%;
-  border-radius: 3px;
+  border-radius: var(--aov-radius-mark);
   background: var(--aov-text-soft);
 }
 .wiki-matchups-played b {
@@ -125,7 +125,7 @@
   width: 100%;
   align-items: center;
   gap: 10px;
-  border-radius: 10px;
+  border-radius: var(--aov-radius-control);
   padding-block: 6px;
   text-align: left;
   touch-action: manipulation;

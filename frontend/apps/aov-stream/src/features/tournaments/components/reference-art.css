@@ -4,7 +4,7 @@
   width: var(--reference-size, 32px);
   flex-shrink: 0;
   overflow: hidden;
-  border-radius: var(--reference-radius, var(--aov-radius-control));
+  border-radius: var(--reference-radius, var(--aov-radius-card));
   aspect-ratio: 1;
   vertical-align: middle;
 }

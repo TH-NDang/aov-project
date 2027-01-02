@@ -309,19 +309,13 @@
 /* ---------- Tabs: one underlined row that scrolls sideways ---------- */
 .cp-tabs {
   display: flex;
-  gap: 4px;
   margin: 0 0 var(--tabs-space, 12px);
-  overflow-x: auto;
-  border-bottom: 1px solid var(--tabs-line, var(--hub-border));
+  overflow-x: var(--tabs-overflow, auto);
   scrollbar-width: none;
 }
-/* Tabs under a page head drawn like a member page: a card of their own, the open one underlined. */
+/* Tabs under a page head: the page's own stack spaces them. */
 .cp-tabs[data-card] {
   --tabs-space: 0;
-  --tabs-line: transparent;
-  padding: 4px 8px 0;
-  border-radius: var(--hub-radius);
-  background: var(--hub-surface);
 }
 .cp-tabs::-webkit-scrollbar {
   display: none;
@@ -332,36 +326,22 @@
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-  height: 40px;
-  padding: 0 12px;
+  height: 41px;
+  padding: 0 14px;
   border: 0;
-  border-radius: var(--aov-radius-control) var(--aov-radius-control) 0 0;
   background: transparent;
   color: var(--hub-muted);
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
-  transition:
-    background-color 160ms,
-    color 160ms;
+  transition: color 160ms;
 }
 .cp-tabs button:hover {
-  background: var(--hub-hover);
   color: var(--hub-text);
 }
-/* The chosen tab keeps plain text and takes the accent line. */
+/* The chosen tab keeps plain text and opens into its part of the page (open-tabs.css). */
 .cp-tabs button[aria-current] {
   color: var(--hub-text);
-  font-weight: 700;
-}
-.cp-tabs button[aria-current]::after {
-  content: "";
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 0;
-  height: 3px;
-  background: var(--hub-accent);
 }
 .cp-tab-count {
   display: inline-grid;
@@ -410,7 +390,7 @@
 .cp-organizer img {
   width: 32px;
   height: 32px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   object-fit: contain;
 }
 
@@ -920,31 +900,20 @@
     background: var(--hub-bg);
   }
   .cp-tabs button {
-    height: 44px;
-    transition:
-      background-color 160ms,
-      color 160ms;
+    height: 45px;
   }
   /*
    * Under a page head the tabs are the head's last row: flush under it from one edge of the screen to the other, a
-   * few tabs sharing the width evenly (many scroll), the open one marked by a short line under its name.
+   * few tabs sharing the width evenly (many scroll).
    */
   .cp-tabs[data-card] {
-    --tabs-line: var(--hub-border);
     margin-top: calc(-1 * var(--hub-layout-gap));
     margin-inline: calc(-1 * var(--hub-gutter));
-    padding: 0 calc(var(--hub-gutter) - 4px);
-    border-radius: 0;
-    background: var(--hub-surface);
+    padding: 0 var(--hub-gutter);
   }
   .cp-tabs[data-card] button {
     flex: 1 0 auto;
     justify-content: center;
-    border-radius: 0;
-  }
-  .cp-tabs[data-card] button[aria-current]::after {
-    left: max(12px, 50% - 24px);
-    right: max(12px, 50% - 24px);
   }
   /* Inside a wrapper that pins for it. */
   .cp-tabs[data-flush] {

@@ -77,6 +77,6 @@
   }
   .tn-swing-heroes > li > span {
     --stream-image-size: 28px;
-    --stream-image-radius: var(--aov-radius-control);
+    --stream-image-radius: var(--aov-radius-card);
   }
 }

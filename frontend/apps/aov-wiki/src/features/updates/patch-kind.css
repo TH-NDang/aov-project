@@ -27,6 +27,7 @@
 }
 /* The ground everything of one kind stands on. */
 .wiki-patch-ground {
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }

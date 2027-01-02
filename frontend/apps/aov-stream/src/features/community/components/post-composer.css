@@ -19,7 +19,7 @@
   padding: 0 18px;
   overflow: hidden;
   border: 0;
-  border-radius: var(--hub-radius);
+  border-radius: var(--aov-radius-control);
   background: var(--hub-surface);
   color: var(--hub-muted);
   font-size: 15px;

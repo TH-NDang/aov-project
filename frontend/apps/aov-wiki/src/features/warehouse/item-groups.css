@@ -1,6 +1,6 @@
 /*
- * The shop's groups as tabs (item-groups.tsx): words and marks in one colour, no frame and no fill; the chosen one is
- * brighter over a line that glides from tab to tab.
+ * The shop's groups as tabs (item-groups.tsx): words and marks in one colour and no fill; the chosen one is brighter and
+ * opens into the board (open-tabs.css), its frame gliding from tab to tab.
  */
 .wiki-item-groups {
   min-width: 0;
@@ -13,10 +13,6 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
-}
-.wiki-item-groups-mark {
-  box-shadow: inset 0 -2px 0 var(--aov-text);
 }
 .wiki-item-group {
   position: relative;
@@ -25,8 +21,7 @@
   flex: none;
   align-items: center;
   gap: 8px;
-  border-radius: var(--aov-radius-control) var(--aov-radius-control) 0 0;
-  padding: 0 10px;
+  padding: 0 14px;
   color: var(--aov-muted);
   font: var(--wiki-type-body);
   font-weight: 600;
@@ -67,7 +62,7 @@
    many items a group holds is told only while a filter narrows them, on the corner of its picture. */
 @media (max-width: 899.98px) {
   .wiki-item-groups-row {
-    gap: 0;
+    padding-inline: var(--wiki-gutter);
   }
   .wiki-item-group {
     flex: 1 0 auto;

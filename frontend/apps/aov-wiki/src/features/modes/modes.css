@@ -207,12 +207,12 @@
   width: 28px;
   height: 28px;
   border-width: 1.5px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
 }
 .wiki-guide-portrait[data-size="sm"] {
   width: 36px;
   height: 36px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
 }
 .wiki-guide-portrait[data-size="md"] {
   width: 56px;

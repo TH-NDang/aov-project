@@ -160,7 +160,7 @@
   height: 36px;
   place-items: center;
   border: 1px solid var(--aov-line);
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   color: var(--aov-text-soft);
   touch-action: manipulation;
 }

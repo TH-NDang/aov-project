@@ -38,7 +38,7 @@ a:focus-visible > .ps-subject {
   color: var(--hub-muted);
 }
 .ps-subject-mark[data-tile] {
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
 }
 
 .ps-subject-mark > img {

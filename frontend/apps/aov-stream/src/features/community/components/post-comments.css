@@ -177,7 +177,7 @@
   max-height: 200px;
   padding: 10px 16px;
   border: 1px solid var(--hub-border);
-  border-radius: var(--hub-radius);
+  border-radius: var(--aov-radius-control);
   background: var(--hub-bg);
   field-sizing: content;
   resize: none;

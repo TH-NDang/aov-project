@@ -8,7 +8,7 @@
 /* A team's logo in the head of its page. */
 .pt-mark {
   --stream-image-size: 104px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
 }
 /* The members who do not start, under the lineup. */
@@ -24,7 +24,7 @@
 }
 .pt-head-team {
   --stream-image-size: 22px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   gap: 8px;
 }
 .pt-part {
@@ -115,7 +115,7 @@
 }
 .pt-season-more {
   --stream-image-size: 28px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   position: relative;
   z-index: 1;
   display: inline-flex;

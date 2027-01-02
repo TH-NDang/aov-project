@@ -59,6 +59,7 @@
   display: grid;
   justify-items: start;
   gap: 8px;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   padding: 20px;
   background: var(--aov-surface);

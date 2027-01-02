@@ -18,7 +18,7 @@
   height: 36px;
   padding: 0 12px 0 10px;
   border: 1px solid color-mix(in srgb, var(--edge) 45%, transparent);
-  border-radius: 8px;
+  border-radius: var(--aov-radius-control);
   background: color-mix(in srgb, var(--edge) 14%, transparent);
   color: var(--edge);
   white-space: nowrap;

@@ -34,7 +34,7 @@
   width: 100%;
   height: auto;
   aspect-ratio: 1;
-  border-radius: 3px;
+  border-radius: var(--aov-radius-mark);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--aov-text) 18%, var(--aov-bg));
 }
 /* When the versions changed apart, each small picture carries its own change in a corner, as a phone marks an app. */
@@ -44,7 +44,7 @@
   right: -4px;
   display: grid;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   background: var(--aov-raised);
   box-shadow: 0 0 0 1px var(--aov-line-strong);
 }

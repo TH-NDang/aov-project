@@ -7,7 +7,7 @@
   display: grid;
   max-width: 72ch;
   margin: 0;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   padding: 8px 14px 8px 34px;
   background: color-mix(in srgb, var(--change-tone, var(--aov-muted)) 7%, transparent);
 }

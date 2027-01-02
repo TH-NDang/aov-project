@@ -42,7 +42,7 @@
 }
 .tn-meet-who {
   --stream-image-size: 30px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   min-width: 0;
   align-items: center;
@@ -59,7 +59,7 @@
 }
 .tn-meet-stop {
   --stream-image-size: 24px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   min-height: 51px;
   align-items: center;
@@ -142,7 +142,7 @@
 }
 .tn-meet-path[data-look="stack"] .tn-meet-who {
   --stream-image-size: 20px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   gap: 6px;
   padding-left: 2px;
   font-size: 12px;

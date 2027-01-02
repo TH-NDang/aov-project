@@ -64,7 +64,7 @@
 }
 .wiki-matchups-ranked {
   display: block;
-  border-radius: 10px;
+  border-radius: var(--aov-radius-control);
 }
 .wiki-matchups-ranked:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);

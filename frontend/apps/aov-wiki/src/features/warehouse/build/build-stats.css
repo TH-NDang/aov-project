@@ -31,7 +31,7 @@
   width: 34px;
   height: 34px;
   border: 1px solid var(--aov-line-strong);
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   margin-block: -4px;
   padding: 0;
   background: none;
@@ -111,7 +111,7 @@
   place-items: center;
   margin-inline-start: -5px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   padding: 0;
   background: none;
   color: var(--aov-muted);

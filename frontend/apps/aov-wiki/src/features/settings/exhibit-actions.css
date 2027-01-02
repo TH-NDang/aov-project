@@ -10,7 +10,7 @@
   height: 32px;
   place-items: center;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: none;
   color: var(--aov-muted);
   cursor: pointer;

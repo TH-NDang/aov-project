@@ -40,7 +40,7 @@
   top: 0;
   right: 3px;
   width: 6px;
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   background: var(--scrollbar-thumb);
   transition:
     width 120ms ease-out,

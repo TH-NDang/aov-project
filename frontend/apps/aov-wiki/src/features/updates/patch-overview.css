@@ -14,6 +14,7 @@
   --rail-room: 112px;
   min-width: 0;
   flex: var(--things, 1) 1 max(200px, var(--things, 1) * 90px + 36px);
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   padding: 14px 18px 18px;
   background: var(--aov-surface);
@@ -23,6 +24,7 @@
 }
 /* What has its own blocks stands straight on the page. */
 .wiki-patch-zone:is([data-part="hero"], [data-size="many"], [data-size="sorted"]) {
+  border: 0;
   padding: 0;
   margin-bottom: 8px;
   background: none;
@@ -311,7 +313,7 @@
   height: 100%;
   place-items: center;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--aov-radius-card);
   background: var(--aov-raised);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 32%, transparent);
   color: var(--aov-muted);
@@ -363,7 +365,7 @@
 }
 /* Items: tiles thrown on the board, each at its own angle. */
 .wiki-patch-zone[data-part="item"] .wiki-patch-icon-art > span:first-child {
-  border-radius: 8px;
+  border-radius: var(--aov-radius-card);
   rotate: -5deg;
 }
 .wiki-patch-zone[data-part="item"] li:nth-child(2n) .wiki-patch-icon-art > span:first-child {

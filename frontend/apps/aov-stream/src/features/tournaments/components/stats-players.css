@@ -132,7 +132,7 @@
   bottom: -3px;
   min-width: 18px;
   padding: 0 4px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--hub-bg);
   color: var(--hub-text);
   font-size: 12px;

@@ -47,7 +47,7 @@
 }
 .tn-swiss-side {
   --stream-image-size: 16px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   min-width: 0;
   align-items: center;

@@ -52,7 +52,7 @@
   display: block;
   width: 100%;
   overflow: hidden;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   cursor: pointer;
 }
 .wiki-term-view-picture:focus-visible {

@@ -57,7 +57,7 @@ export function ItemFilterBar({ tabs }: { tabs: ReactNode }) {
   const text = useWikiText()
   const pinned = usePinnedFilterBar(true)
   return (
-    <WikiFilterBar ref={pinned.bar} label={text("Lọc trang bị", "Filter equipment")}>
+    <WikiFilterBar ref={pinned.bar} label={text("Lọc trang bị", "Filter equipment")} tabs>
       {tabs}
     </WikiFilterBar>
   )

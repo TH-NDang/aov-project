@@ -145,7 +145,7 @@ export function HeroVideoHub({
         )}
       </header>
       {shelves.length > 1 && (
-        <div className="wiki-hero-vh-tabs" role="tablist" aria-label={text("Loại video", "Kind of video")}>
+        <div className="wiki-hero-vh-tabs plate-tabs" role="tablist" aria-label={text("Loại video", "Kind of video")}>
           {shelves.map((shelf) => (
             <button
               key={shelf}

@@ -1,6 +1,7 @@
 /*
  * A slim column on the right edge, centred between the pinned bars and the bottom of the screen. The grid leaves room
- * for it (hero-library-grid.css, data-rail), so it covers no card.
+ * for it (hero-library-grid.css, data-rail), so it covers no card; from 1320px on it stands in the margin beside the
+ * list, and the grid keeps its full width.
  */
 .wiki-hero-letter-rail {
   position: fixed;
@@ -11,7 +12,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  border-radius: 999px;
+  border-radius: var(--aov-radius-control);
   padding: 6px 2px;
   background: color-mix(in srgb, var(--aov-surface) 82%, transparent);
   box-shadow: var(--aov-shadow-lg);
@@ -55,18 +56,34 @@
   cursor: pointer;
   transition: color 120ms;
 }
+@media (min-width: 1320px) {
+  .wiki-hero-letter-rail {
+    right: calc((100% - var(--aov-page-max)) / 2 + var(--wiki-gutter) - 36px);
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* The reach stops at the cards on one side and goes on to the margin on the other. */
+  .wiki-hero-letter-rail::before {
+    inset: -12px -12px -12px -6px;
+  }
+  .wiki-hero-letter-rail > button {
+    min-height: min(22px, calc((100dvh - var(--wiki-header-height) - 96px) / 26));
+  }
+}
 /* The letter being read. */
 .wiki-hero-letter-rail > button[aria-current] {
   color: var(--aov-wiki-gold);
 }
 /* The letter under the pointer, on a soft gold plate the tip's arrow points at. */
 .wiki-hero-letter-rail > button[data-pointed] {
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   background: color-mix(in srgb, var(--aov-wiki-gold) 20%, transparent);
   color: var(--aov-wiki-gold-bright);
 }
 .wiki-hero-letter-rail > button:focus-visible {
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -1px;
 }
@@ -85,7 +102,7 @@
   gap: 6px;
   padding: 5px 10px;
   border: 1px solid var(--wiki-letter-tip-edge);
-  border-radius: 8px;
+  border-radius: var(--aov-radius-control);
   background: var(--aov-popover);
   box-shadow: var(--aov-shadow-lg);
   pointer-events: none;

@@ -1,5 +1,5 @@
 import { localeText } from "@aov/ui/lib/locale-text"
-import { useMemo, useRef } from "react"
+import { useLayoutEffect, useMemo, useRef } from "react"
 import { useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../../components/wiki-icon"
@@ -49,6 +49,17 @@ export function HeroDirectory() {
   // The list's name stands right above the bar, so it is under the header by the time the bar pins: it rises into it.
   const pinned = usePinnedFilterBar(layout === "compact", raiseHeaderTitle)
   const finder = useRef<HTMLDivElement>(null)
+  // A choice made far down the list puts its answer at the head of the list, so the page goes back there: the reader
+  // would otherwise be left among the faded heroes it does not match.
+  const chosen = [library.sort, ...Object.values(selected).flat()].join()
+  const shownFor = useRef(chosen)
+  useLayoutEffect(() => {
+    if (shownFor.current === chosen) return
+    shownFor.current = chosen
+    const grid = document.querySelector<HTMLElement>(`#${LIBRARY_ID} .wiki-hero-grid`)
+    if (grid && grid.getBoundingClientRect().top < parseFloat(getComputedStyle(grid).scrollMarginTop))
+      grid.scrollIntoView({ block: "start", behavior: "instant" })
+  }, [chosen])
   // A preview on resting the pointer only helps a mouse.
   const hovers = useMediaQuery("(hover: hover) and (pointer: fine)")
 
@@ -140,7 +151,7 @@ export function HeroDirectory() {
   const filtersLabel = wikiText(locale, "Bộ lọc tướng", "Hero filters")
   const found = visibleHeroes.length
   const letters =
-    layout === "compact" && library.sort === "name" && !hasFilters
+    library.sort === "name" && !hasFilters
       ? library.runs.map((run) => ({ key: run.key, label: run.label ?? "", count: run.heroes.length }))
       : []
   const title = hasFilters ? wikiText(locale, "Kết quả", "Results") : wikiText(locale, "Tất cả tướng", "All heroes")
@@ -212,6 +223,22 @@ export function HeroDirectory() {
           </>
         ) : (
           <>
+            {/* Ahead of the finder it stands in for, so it is already under the header when the finder leaves. */}
+            <HeroFinderPin
+              finder={finder}
+              groups={filterGroups}
+              count={
+                hasFilters
+                  ? `${found}/${heroes.length}`
+                  : wikiText(
+                      locale,
+                      `${heroes.length} tướng`,
+                      `${heroes.length} ${heroes.length === 1 ? "hero" : "heroes"}`,
+                    )
+              }
+              onClear={hasFilters ? () => clearFilters() : undefined}
+              order={<HeroSortSelect sorts={library.sorts} sort={library.sort} onChange={library.setSort} short />}
+            />
             {/* The finder heads the list it narrows: the list's name, count and orders, then the filters. */}
             <div ref={finder} className="wiki-hero-finder" aria-label={filtersLabel} role="group">
               <header className="wiki-hero-finder-head">{listHeading}</header>
@@ -228,21 +255,6 @@ export function HeroDirectory() {
                 ))}
               </div>
             </div>
-            <HeroFinderPin
-              finder={finder}
-              groups={filterGroups}
-              count={
-                hasFilters
-                  ? `${found}/${heroes.length}`
-                  : wikiText(
-                      locale,
-                      `${heroes.length} tướng`,
-                      `${heroes.length} ${heroes.length === 1 ? "hero" : "heroes"}`,
-                    )
-              }
-              onClear={hasFilters ? () => clearFilters() : undefined}
-              order={<HeroSortSelect sorts={library.sorts} sort={library.sort} onChange={library.setSort} short />}
-            />
           </>
         )}
         {query.isError && !query.data ? (

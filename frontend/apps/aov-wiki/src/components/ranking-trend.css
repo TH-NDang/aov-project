@@ -78,7 +78,7 @@
   display: grid;
   gap: 2px;
   border: 1px solid var(--aov-line-strong);
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   padding: 6px 10px;
   margin-left: 12px;
   background: var(--aov-popover);

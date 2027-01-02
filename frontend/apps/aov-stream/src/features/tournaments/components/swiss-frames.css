@@ -129,7 +129,7 @@
 }
 .tn-swiss-waiting {
   --stream-image-size: 20px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

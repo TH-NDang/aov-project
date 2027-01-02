@@ -1,0 +1,21 @@
+/*
+ * A row of choices inside a part of a page: the chosen one stands on a pale plate, without a line (owner, 02/01/2027).
+ * For a row that changes one piece among others, such as the abilities of a hero or the kinds of their videos. The tabs
+ * of a page, whose whole content under them belongs to the chosen one, open into it instead (open-tabs.css).
+ *
+ * `.plate-tabs` is the row; its chosen child is told by `aria-current`, `aria-selected` or `aria-pressed`. A row whose
+ * mark is an element that glides gives that element, as large as a choice, `.plate-tabs-mark` instead: the plate lies a
+ * little inside it, clear of the frame the row stands in.
+ */
+@layer components {
+  .plate-tabs > :is([aria-current], [aria-selected="true"], [aria-pressed="true"]),
+  .plate-tabs-mark::before {
+    border-radius: var(--aov-radius-control);
+    background: color-mix(in srgb, var(--aov-text) 10%, transparent);
+  }
+  .plate-tabs-mark::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+  }
+}

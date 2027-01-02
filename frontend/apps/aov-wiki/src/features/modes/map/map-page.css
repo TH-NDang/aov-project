@@ -36,7 +36,7 @@
   min-height: 36px;
   padding: 0 14px;
   border: 1px solid var(--wiki-edge);
-  border-radius: 3px;
+  border-radius: var(--aov-radius-mark);
   background: none;
   color: var(--aov-wiki-text);
   cursor: pointer;
@@ -52,7 +52,7 @@
   height: 36px;
 }
 :is(.wiki-map-waiting-head, .wiki-map-waiting-list, .wiki-map-waiting-match) i {
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   background: var(--aov-raised);
   animation: wiki-map-waiting 1.6s ease-in-out infinite;
 }
@@ -67,7 +67,7 @@
   grid-template-columns: var(--layers-width) minmax(0, 1fr);
   grid-template-rows: var(--board-height) 119px;
   overflow: clip;
-  border-radius: 12px;
+  border-radius: var(--aov-radius-card);
   background: #10151f;
 }
 .wiki-map-waiting-list {

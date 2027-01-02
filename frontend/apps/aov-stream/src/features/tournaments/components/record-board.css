@@ -61,7 +61,7 @@
 /* A team as a chip: its logo and its short name, a red dot while it plays. */
 .tn-records-lanes ul > li {
   --stream-image-size: 26px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   --stream-image-initials: 10px;
   display: inline-flex;
   align-items: center;

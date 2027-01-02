@@ -10,7 +10,7 @@
   min-height: 56px;
   align-items: center;
   gap: 12px;
-  border-radius: 10px;
+  border-radius: var(--aov-radius-control);
   text-align: left;
   touch-action: manipulation;
 }
@@ -127,7 +127,7 @@
 .wiki-matchups-idea button {
   width: 100%;
   justify-items: center;
-  border-radius: 10px;
+  border-radius: var(--aov-radius-control);
   text-align: center;
   touch-action: manipulation;
 }

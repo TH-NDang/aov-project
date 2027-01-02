@@ -8,7 +8,7 @@
   height: var(--portrait, 40px);
   flex: none;
   place-items: center;
-  border-radius: var(--portrait-radius, var(--aov-radius-control));
+  border-radius: var(--portrait-radius, var(--aov-radius-card));
   background: var(--hub-plate);
 }
 .tn-portrait > b {

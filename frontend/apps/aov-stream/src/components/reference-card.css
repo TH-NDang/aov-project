@@ -22,7 +22,7 @@
 }
 .hub-ref-mark {
   --stream-image-size: 48px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   width: 48px;
   height: 48px;
@@ -32,7 +32,7 @@
   display: grid;
   width: 48px;
   height: 48px;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--hub-raised);
   color: var(--hub-muted);
   object-fit: cover;

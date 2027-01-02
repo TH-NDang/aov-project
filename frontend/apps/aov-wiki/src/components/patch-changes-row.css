@@ -75,6 +75,7 @@
   flex: none;
   align-items: center;
   gap: 8px;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   padding: 0 12px 0 8px;
   background: var(--aov-surface);
@@ -95,7 +96,7 @@
   height: 28px;
   flex: none;
   overflow: hidden;
-  border-radius: var(--aov-radius-control);
+  border-radius: var(--aov-radius-card);
   background: var(--aov-raised);
 }
 .wiki-changes-art img {
@@ -120,7 +121,7 @@
 /* How many changes the row left out, on a plate of its own before the words of the link. */
 .wiki-changes-notes > [data-rest] {
   padding: 0 6px;
-  border-radius: 4px;
+  border-radius: var(--aov-radius-mark);
   background: var(--aov-raised);
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
@@ -143,6 +144,7 @@
   width: 132px;
   height: 40px;
   flex: none;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }

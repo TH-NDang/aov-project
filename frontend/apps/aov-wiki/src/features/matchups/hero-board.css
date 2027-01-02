@@ -77,7 +77,7 @@
   align-content: start;
   justify-items: center;
   gap: 5px;
-  border-radius: 10px;
+  border-radius: var(--aov-radius-control);
   padding-top: 4px;
   color: var(--aov-text-soft);
   text-align: center;
@@ -114,7 +114,7 @@
   height: var(--wiki-matchup-face);
   place-items: center;
   border: 1px dashed color-mix(in srgb, var(--wiki-edge) 34%, transparent);
-  border-radius: 18%;
+  border-radius: var(--aov-radius-media);
   color: transparent;
   font: 700 1.625rem/1 var(--wiki-font-display);
   -webkit-text-stroke: 1.2px var(--wiki-edge);

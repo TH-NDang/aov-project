@@ -5,7 +5,7 @@
  */
 .tn-watch-staff-card {
   --stream-image-size: 16px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   --stream-image-initials: 0px;
   --card-ground: var(--aov-stream-night);
   --card-edge: rgb(255 255 255 / 14%);

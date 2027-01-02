@@ -47,7 +47,7 @@
   align-content: start;
   justify-items: center;
   gap: 5px;
-  border-radius: 10px;
+  border-radius: var(--aov-radius-control);
   text-align: center;
 }
 .wiki-matchup-card-side b {

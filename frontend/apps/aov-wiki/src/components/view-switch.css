@@ -10,7 +10,7 @@
 .wiki-view-switch button {
   min-height: 30px;
   flex: 1 0 auto;
-  border-radius: 4px;
+  border-radius: var(--aov-radius-mark);
   padding: 0 12px;
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);

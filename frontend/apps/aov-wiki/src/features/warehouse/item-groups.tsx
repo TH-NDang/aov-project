@@ -38,7 +38,7 @@ export function ItemGroups({
         "data-filtered": view.stats.length ? "" : undefined,
       }}
     >
-      <GlideMark className="wiki-item-groups-mark" chosen={view.category} />
+      <GlideMark className="open-tabs-mark" chosen={view.category} />
       {groups.map((group) => {
         const icon = group.icon?.currentVersion?.url
         const chosen = view.category === group.code

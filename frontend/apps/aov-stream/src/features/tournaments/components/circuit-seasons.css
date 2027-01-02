@@ -135,7 +135,7 @@
 }
 .tn-circuit-place > span {
   --stream-image-size: var(--logo);
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   min-width: 0;
   flex: 1;

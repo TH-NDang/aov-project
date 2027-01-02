@@ -90,7 +90,7 @@
 }
 .tn-score-team {
   --stream-image-size: 24px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;

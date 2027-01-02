@@ -94,7 +94,7 @@
   width: 16px;
   height: 3px;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--aov-radius-mark);
   background: rgb(255 255 255 / 0.3);
   box-shadow: 0 0 3px rgb(0 0 0 / 0.45);
 }

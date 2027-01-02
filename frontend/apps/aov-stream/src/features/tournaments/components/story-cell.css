@@ -6,7 +6,7 @@
 }
 .tn-story-label {
   --stream-image-size: 16px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   position: absolute;
   top: 0;
   left: 0;

@@ -15,7 +15,7 @@
 .wiki-map-heading a {
   font: var(--wiki-type-category);
   padding: 2px 10px;
-  border-radius: 4px;
+  border-radius: var(--aov-radius-mark);
   background: var(--aov-raised);
   color: var(--aov-text-soft);
   text-decoration: none;
@@ -36,7 +36,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   /* Clipped and not hidden, so that nothing can scroll it sideways. */
   overflow: clip;
-  border-radius: 12px;
+  border-radius: var(--aov-radius-card);
 }
 /* Weighs nothing, so that the list beside the board (map-layers.css) can say its own column. */
 :where(.wiki-map-stage) > * {
@@ -58,7 +58,7 @@
   gap: 2px;
   margin-left: auto;
   padding: 3px;
-  border-radius: 8px;
+  border-radius: var(--aov-radius-control);
   background: var(--aov-raised);
 }
 .wiki-map-looks button {
@@ -66,7 +66,7 @@
   min-height: 34px;
   padding: 0 clamp(8px, 3vw, 12px);
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   white-space: nowrap;
   background: none;
   color: var(--aov-text-soft);

@@ -10,6 +10,7 @@ import { knownUntranslated } from "./known-untranslated.ts"
 import { knownNativeTitles } from "./known-native-titles.ts"
 import { nativeTitleCount } from "../../../packages/ui/lint/native-titles.ts"
 import { BUILD_LIMIT_HINT, buildLimitOffenders } from "../../../packages/ui/lint/build-limits.ts"
+import { cornerOffenders } from "../../../packages/ui/lint/corners.ts"
 import { SIDE_STRIPE_HINT, sideStripeOffenders } from "../../../packages/ui/lint/side-stripes.ts"
 import { stickyTopClasses, UNDER_HEADER_HINT, unmarkedStickyBars } from "./under-header.ts"
 import { WIKI_LOGO } from "../src/lib/wiki-logo.ts"
@@ -176,6 +177,14 @@ const rules: Rule[] = [
     hint: SIDE_STRIPE_HINT,
     files: files(source, /\.(css|tsx?)$/),
     offenders: sideStripeOffenders,
+  },
+  {
+    name: "a corner takes the Wiki's own values",
+    hint:
+      "Everything is square but a face, a dot and what the game draws round (DESIGN-TOKENS.md). Write a radius token " +
+      "such as var(--aov-radius-control), which src/wiki.css sets for the whole app, or 50% for what is round.",
+    files: files(source, /\.css$/),
+    offenders: cornerOffenders,
   },
   {
     name: "a build limit is declared once, in the shared build rules",

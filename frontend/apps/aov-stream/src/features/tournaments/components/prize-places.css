@@ -4,7 +4,7 @@
    metal, as the standings do. The table lays itself out by its own width, so a narrow column gets the layout of a phone. */
 .tn-prize-board {
   --stream-image-size: 28px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   container: tn-prize-board / inline-size;
   display: grid;
   gap: 10px;
@@ -298,7 +298,7 @@
 @container tn-prize-board (max-width: 599.98px) {
   .tn-prize-places {
     --stream-image-size: 24px;
-    --stream-image-radius: var(--aov-radius-control);
+    --stream-image-radius: var(--aov-radius-card);
     display: block;
   }
   .tn-prize-places-top {

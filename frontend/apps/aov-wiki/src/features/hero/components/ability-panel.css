@@ -5,6 +5,7 @@
 .wiki-kit {
   container: wiki-kit / inline-size;
   min-width: 0;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
@@ -42,6 +43,7 @@
   .wiki-kit {
     --wiki-kit-ground: var(--aov-bg);
     margin-inline: calc(-1 * var(--wiki-gutter));
+    border: 0;
     border-radius: 0;
     background: none;
   }

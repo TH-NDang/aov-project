@@ -83,7 +83,7 @@
   flex: none;
   place-items: center;
   border-left: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
-  border-radius: 0 5px 5px 0;
+  border-radius: 0 var(--aov-radius-mark) var(--aov-radius-mark) 0;
 }
 .wiki-skin-filter-clear:hover {
   background: color-mix(in srgb, var(--aov-text) 10%, transparent);
@@ -418,6 +418,7 @@
   aspect-ratio: 7 / 11;
   place-content: center;
   justify-items: center;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   padding: 8px;
   background: var(--aov-surface);
@@ -501,6 +502,7 @@
   justify-content: space-between;
   gap: 8px 12px;
   margin-bottom: 16px;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   padding: 10px 14px;
   background: var(--aov-surface);

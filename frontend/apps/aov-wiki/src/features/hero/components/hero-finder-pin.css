@@ -1,104 +1,184 @@
 /*
- * The pinned finder of a wide page: a room of no height pinned under the header, from which a frosted plate with cut
- * corners slides down once the finder has scrolled away. The plate holds the count, the marks of every filter, the way
- * back to all heroes and the order, on one line.
+ * The finder of a wide page as one line (hero-finder-pin.tsx): a room of no height pinned under the header holds a bar
+ * that lies flush against it, on the page's own ground, so no card shows between the two. Words without frames; a
+ * chosen one stands on the faint gold of every choice.
  */
 .wiki-hero-pin-room {
   position: sticky;
   z-index: 15;
   top: var(--wiki-header-height);
   height: 0;
+  container: wiki-hero-pin / inline-size;
 }
 .wiki-hero-pin {
-  --pin-cut: 8px;
   position: absolute;
-  top: 8px;
+  top: 0;
   right: 0;
   left: 0;
-  isolation: isolate;
   display: flex;
+  height: 48px;
   min-width: 0;
   align-items: center;
-  gap: 8px 12px;
-  padding: 6px 8px 6px 14px;
-  background: color-mix(in srgb, var(--wiki-edge) 45%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+  gap: 12px;
+  border-bottom: 1px solid var(--aov-line);
+  background: var(--aov-bg);
   opacity: 0;
   pointer-events: none;
-  transform: translateY(-6px);
-  clip-path: polygon(
-    var(--pin-cut) 0,
-    calc(100% - var(--pin-cut)) 0,
-    100% var(--pin-cut),
-    100% calc(100% - var(--pin-cut)),
-    calc(100% - var(--pin-cut)) 100%,
-    var(--pin-cut) 100%,
-    0 calc(100% - var(--pin-cut)),
-    0 var(--pin-cut)
-  );
-  transition:
-    opacity 160ms ease-out,
-    transform 160ms ease-out;
-}
-/* The plate 1px inside the pin: the pin's own background shows around it as the rim. */
-.wiki-hero-pin::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 1px;
-  background: color-mix(in srgb, var(--aov-wiki-bar) 88%, transparent);
-  clip-path: inherit;
-  pointer-events: none;
+  transition: opacity 140ms ease-out;
 }
 .wiki-hero-pin[data-shown] {
   opacity: 1;
   pointer-events: auto;
-  transform: none;
 }
 .wiki-hero-pin-count {
+  min-width: 68px;
   flex: none;
   color: var(--aov-text);
   font: var(--wiki-type-category);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* The groups take the room left and stand apart by a gap; a chosen mark spells out its name. */
-.wiki-hero-pin-groups {
+.wiki-hero-pin-group,
+.wiki-hero-pin-end {
   display: flex;
-  min-width: 0;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-}
-.wiki-hero-pin-clear {
-  display: grid;
-  width: 32px;
-  height: 32px;
   flex: none;
-  place-items: center;
-  border-radius: var(--aov-radius-control);
-  color: var(--aov-text);
+  align-items: center;
+  gap: 2px;
 }
-.wiki-hero-pin-clear:hover {
+.wiki-hero-pin-group + .wiki-hero-pin-group {
+  border-left: 1px solid var(--aov-line);
+  padding-left: 12px;
+}
+.wiki-hero-pin-end {
+  margin-left: auto;
+}
+.wiki-hero-pin-field {
+  --wiki-hero-glyph-size: 17px;
+  display: inline-flex;
+  min-height: 36px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 8px;
+  color: var(--aov-text-soft);
+  font: 500 0.875rem/1.25rem var(--wiki-font-reading);
+  white-space: nowrap;
+  transition:
+    color 140ms,
+    background 140ms;
+}
+.wiki-hero-pin-field:is(:hover, [data-state="open"]) {
   background: var(--aov-raised);
   color: var(--aov-text);
 }
-.wiki-hero-pin-clear:focus-visible {
+.wiki-hero-pin-field:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: 1px;
+  outline-offset: -2px;
+}
+.wiki-hero-pin-field[data-empty]:not([data-chosen]) {
+  opacity: 0.45;
+}
+.wiki-hero-pin-field[data-chosen] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+}
+.wiki-hero-pin-mark {
+  display: flex;
+  color: var(--aov-muted);
+}
+/* One mark on a line: the first chosen one stands for the rest, whose figure follows the name. */
+.wiki-hero-pin-mark > :nth-child(n + 2) {
+  display: none;
+}
+.wiki-hero-pin-field[data-chosen] .wiki-hero-pin-mark {
+  color: var(--aov-accent);
+}
+.wiki-hero-pin-chevron {
+  color: var(--aov-muted);
+  transition: transform 160ms ease-out;
+}
+.wiki-hero-pin-field[data-state="open"] .wiki-hero-pin-chevron {
+  transform: rotate(180deg);
 }
 
-/* A narrow wide page keeps the marks on one line; the cross still says a filter is on. */
-@media (max-width: 1179.98px) {
-  .wiki-hero-pin-count {
+/* What a field opens: a row per choice, which applies as it is pressed and leaves the menu open for the next. */
+.wiki-hero-pin-menu.wiki-hero-pin-menu {
+  width: 216px;
+  border-color: var(--aov-line);
+  border-radius: var(--aov-radius-menu);
+  padding: 6px;
+  background: var(--aov-popover);
+  box-shadow: var(--aov-shadow-lg);
+}
+.wiki-hero-pin-menu-label {
+  display: block;
+  padding: 8px 8px 4px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-hero-pin-choice {
+  --wiki-hero-glyph-size: 18px;
+  display: grid;
+  width: 100%;
+  min-height: 40px;
+  grid-template-columns: 18px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--aov-radius-control);
+  padding: 4px 8px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-category);
+  font-weight: 500;
+  text-align: left;
+}
+.wiki-hero-pin-choice:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-hero-pin-choice:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-hero-pin-choice > small {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-hero-pin-choice[data-empty] {
+  opacity: 0.45;
+}
+.wiki-hero-pin-choice[aria-pressed="true"] {
+  color: var(--aov-accent-strong);
+}
+.wiki-hero-pin-choice[aria-pressed="false"] > .wiki-hero-pin-check {
+  visibility: hidden;
+}
+
+/* A narrow wide page keeps one line: the count and the word of the cross go first, then room. */
+@container wiki-hero-pin (width < 940px) {
+  .wiki-hero-pin {
+    gap: 8px;
+  }
+  .wiki-hero-pin-count,
+  .wiki-hero-pin-clear {
     display: none;
+  }
+  .wiki-hero-pin-group + .wiki-hero-pin-group {
+    padding-left: 8px;
+  }
+}
+@container wiki-hero-pin (width < 860px) {
+  .wiki-hero-pin-field {
+    gap: 4px;
+    padding: 0 6px;
+    font-size: 0.8125rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wiki-hero-pin {
-    transform: none;
+  .wiki-hero-pin,
+  .wiki-hero-pin-chevron {
     transition: none;
   }
 }

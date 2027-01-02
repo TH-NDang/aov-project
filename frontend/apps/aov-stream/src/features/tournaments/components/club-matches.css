@@ -54,7 +54,7 @@
 }
 .tn-club-match {
   --stream-image-size: 26px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-radius: var(--aov-radius-card);
   display: grid;
   width: 52px;
   justify-items: center;

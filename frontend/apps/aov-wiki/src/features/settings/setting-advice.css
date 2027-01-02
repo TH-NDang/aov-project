@@ -9,9 +9,9 @@
   gap: 14px;
   min-width: 0;
   border-radius: var(--aov-radius-card);
+  border: 1px solid var(--aov-line);
   padding: 16px 18px 18px;
-  background: var(--aov-wiki-panel-high);
-  box-shadow: inset 0 0 0 1px var(--aov-wiki-line);
+  background: var(--aov-surface);
   scroll-margin-top: calc(var(--wiki-header-height) + 72px);
 }
 .wiki-setting-advice[data-media="tall"] {

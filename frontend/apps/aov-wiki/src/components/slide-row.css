@@ -41,7 +41,7 @@
   height: 28px;
   place-items: center;
   border: 1px solid var(--aov-line-strong);
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--aov-popover);
   box-shadow: 0 4px 12px -4px rgb(0 0 0 / 60%);
   color: var(--aov-text-soft);
