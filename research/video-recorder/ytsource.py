@@ -35,6 +35,17 @@ class Refused(RuntimeError):
     """YouTube refused to describe the video: stop the run and let a person look."""
 
 
+def signed_in(jar: str) -> bool:
+    """Whether a cookie file holds a signed-in session. YouTube takes LOGIN_INFO out of the jar when it ends one."""
+    names = set()
+    with open(jar, encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            parts = line.removeprefix("#HttpOnly_").rstrip("\n").split("\t")
+            if len(parts) == 7 and parts[0].endswith("youtube.com"):
+                names.add(parts[5])
+    return "LOGIN_INFO" in names and bool(names & {"SAPISID", "__Secure-1PAPISID", "__Secure-3PAPISID"})
+
+
 def info(video_id: str, fresh: int = FRESH) -> dict:
     os.makedirs(CACHE, exist_ok=True)
     file = os.path.join(CACHE, f"{video_id}.json")
@@ -57,6 +68,9 @@ def info(video_id: str, fresh: int = FRESH) -> dict:
             args += ["--cookies", jar]
         result = subprocess.run(args + [f"https://www.youtube.com/watch?v={video_id}"], capture_output=True,
                                 timeout=300, encoding="utf-8", errors="replace")
+        if source and not signed_in(jar):
+            # As a guest the next addresses would be refused one after another, and the jar kept would stay signed out.
+            raise Refused("the cookie is signed out: export it again")
         if KEEP and source and result.returncode == 0 and os.path.getsize(jar) > 0:
             shutil.copyfile(jar, source + ".new")
             os.chmod(source + ".new", 0o600)
