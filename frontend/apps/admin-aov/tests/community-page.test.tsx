@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { beforeEach, test } from "node:test"
 import { act } from "react"
-import type { FeedPost } from "@aov/community-contracts"
+import type { ChannelSuggestion, FeedPost } from "@aov/community-contracts"
 import type { Feedback } from "../src/features/community/api/feedback-api"
 import { answerMediaQueries, button, click, QuietResizeObserver, render, type, waitFor, withDom } from "./fixtures/dom"
 import { fakeBackend, json, page, type ApiRequest, type Handler } from "./fixtures/network"
@@ -51,9 +51,28 @@ const message = (id: string, authorName: string, text: string) => ({
 })
 
 let claims: object[], reports: object[], feedback: Feedback[], posts: Row[], members: object[]
+let channels: ChannelSuggestion[]
 let rooms: object[], messages: ReturnType<typeof message>[]
 let capabilities: string[]
+const suggested = (more: Partial<ChannelSuggestion>): ChannelSuggestion => ({
+  id: "s1",
+  pageId: "p1",
+  pageCode: "box-gaming",
+  pageKind: "TEAM",
+  name: "Box Gaming",
+  person: null,
+  country: null,
+  url: "https://www.youtube.com/@boxmoi",
+  channelKey: "HANDLE:boxmoi",
+  note: null,
+  sender: "Minh",
+  status: "PENDING",
+  resolution: null,
+  createdAt: "2026-12-09T00:00:00Z",
+  ...more,
+})
 beforeEach(() => {
+  channels = []
   claims = [
     {
       id: "c1",
@@ -110,6 +129,12 @@ const community: Handler = ({ service, method, pathname, url, body }) => {
   const write = body as { subjects: string[]; settled: boolean; hidden: boolean; hours: number }
   if (pathname === "/admin/page-claims") return page(claims, { size: 100 })
   if (pathname === "/admin/community-reports") return page(reports, { size: 100 })
+  if (pathname === "/admin/channel-suggestions") return page(channels, { size: 100 })
+  if (pathname === "/admin/channel-suggestions/s1/channel") return json({ channel: null, listedOn: [] })
+  if (pathname === "/admin/channel-suggestions/s1/decision") {
+    channels = []
+    return json({})
+  }
   if (pathname === "/admin/page-claims/c1/decision") {
     claims = []
     return json({})
@@ -264,6 +289,33 @@ test("a claim is granted by picking a reason, whose words the person who asked w
     ["c1/decision", { version: 3, approve: true, resolution: "Đã đối chiếu với kênh chính chủ của trang." }],
   ])
   assert.ok(text(".que-detail").includes("Bình luận của Huy"), "the next one is open")
+})
+
+test("a suggested channel goes on its page with one answer", async () => {
+  channels = [suggested({})]
+  await open("inbox", "?kind=channel")
+  await waitFor(() => reason("Đúng kênh của họ"))
+  assert.ok(main()!.disabled)
+  await click(reason("Đúng kênh của họ"), "the reason")
+  await click(main(), "put it on the page")
+  await waitFor(() => sent(/decision$/).length === 1)
+  assert.deepEqual(sent(/decision$/), [
+    ["s1/decision", { approve: true, resolution: "Cảm ơn bạn, kênh đã có trên trang.", replace: false }],
+  ])
+})
+
+test("a nominated person gets the page whose name and address are shown", async () => {
+  channels = [suggested({ pageId: null, pageCode: null, pageKind: null, person: "CREATOR", name: "Bé Mây" })]
+  await open("inbox", "?kind=channel")
+  await waitFor(() => reason("Đúng người, đúng kênh"))
+  await click(reason("Đúng người, đúng kênh"), "the reason")
+  await click(main(), "make the page")
+  await waitFor(() => sent(/decision$/).length === 1)
+  assert.deepEqual((sent(/decision$/)[0]![1] as { page: object }).page, {
+    name: "Bé Mây",
+    code: "be-may",
+    country: null,
+  })
 })
 
 test("a page that has an owner offers no way to grant it to somebody else", async () => {
