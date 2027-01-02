@@ -111,7 +111,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [100](adr/ADR-100-chieu-doi-anh-co-ly-do-va-dat-canh-nhau.md) | Chiêu đổi ảnh có lý do, các bản của chiêu đặt cạnh nhau: mỗi trạng thái trong `stateIcons` có `condition` và `effect` theo ngôn ngữ, một trạng thái được bỏ trống ảnh; Wiki bỏ nút đổi dạng và khung nổi, câu của trạng thái đọc từ mô tả hiện hành; đổi chiêu không xê dịch trang |
 | [101](adr/ADR-101-ban-thu-nghiem-nhan-chinh-sua-cua-ban-dang-choi.md) | Bản ghi tướng của bản thử nghiệm nhận chỉnh sửa của bản đang chơi: gộp ba bên khi xuất bản, giữ giá trị riêng của bản thử nghiệm, nên đăng sẵn mô tả chiêu được; bộ viết số vào mô tả đọc đủ năm ngôn ngữ |
 | [102](adr/ADR-102-tu-nhan-ra-giao-tranh.md) | Tự nhận ra giao tranh từ video: đọc tỉ số mạng và đồng hồ ở đỉnh hình trên khung mỗi 15 giây, chỗ đánh từ bản đồ nhỏ; phần hình cần đọc được giữ lại khi đọc trang bị; ghi nháp vào ván chưa có pha nào, mã `auto-…` |
-| [105](adr/ADR-105-lien-ket-mo-theo-khu-vuc-nguoi-nhan.md) | Liên kết Wiki mở theo khu vực của người nhận: đổi sang ngôn ngữ của họ kèm dải quay về bản gốc, đọc phiên bản mà thị trường của họ đang chơi mà không ghi vào địa chỉ, thị trường khóa hay phiên bản không có thì bỏ qua, món thiếu thì mở ở bản có món đó |
+| [106](adr/ADR-106-lien-ket-mo-theo-khu-vuc-nguoi-nhan.md) | Liên kết Wiki mở theo khu vực của người nhận: đổi sang ngôn ngữ của họ kèm dải quay về bản gốc, đọc phiên bản mà thị trường của họ đang chơi mà không ghi vào địa chỉ, thị trường khóa hay phiên bản không có thì bỏ qua, món thiếu thì mở ở bản có món đó |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.

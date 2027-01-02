@@ -7,7 +7,7 @@ import { wikiScopeKey, type WikiCatalogScope } from "./wiki-catalog"
 /**
  * What a link names can be missing from the version this reader gets: an item only a newer version has, sent from a
  * market that plays it, or one their own version took out. The page then moves to a version that has it: the reader's
- * own, the one in force, or one still to come (ADR-105). It moves once; a reader who then picks another version stays
+ * own, the one in force, or one still to come (ADR-106). It moves once; a reader who then picks another version stays
  * there. Returns whether that is still being worked out, so "not found" waits for the answer.
  *
  * `wanted` names what the page cannot find, and is empty while it has everything; `holds` reads whether a version has it.

@@ -12,7 +12,7 @@ const nameOf = (locale: string) => WIKI_LOCALES.find((row) => row.locale === loc
 
 /**
  * Says that a link opened in the reader's language instead of the one it was sent in, with the way back to that one and
- * to the language their device is set to (ADR-105); a press on either is remembered. It takes the place of the beta strip
+ * to the language their device is set to (ADR-106); a press on either is remembered. It takes the place of the beta strip
  * over the header, and goes as the reader moves on. On a phone an armory entry rises right under it, so it stays lit
  * there and a press on it leaves the entry open; its line then only has room for the names of the languages.
  */

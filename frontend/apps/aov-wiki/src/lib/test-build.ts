@@ -6,7 +6,7 @@ import type { PatchRelease } from "./updates-api"
 /**
  * A patch on the game's test server as the version a page is read at (ADR-052). The market has not reached it, so it
  * has no day and no season of its own here, and it comes after every version that is out. Where the reader's own market,
- * `homeMarket`, plays it already, it has the day it came out there (ADR-105).
+ * `homeMarket`, plays it already, it has the day it came out there (ADR-106).
  */
 export function testBuildPatch(
   release: Pick<PatchRelease, "id" | "variantId" | "code" | "title" | "markets">,

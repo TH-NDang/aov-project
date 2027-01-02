@@ -40,7 +40,7 @@ export interface WikiPatch {
   isCurrent: boolean
   /** Set for a patch still on the game's test server, which no list of released versions holds (ADR-052). */
   onTest?: boolean
-  /** The reader's own market, when it already plays a patch that is on the test server here (ADR-105). */
+  /** The reader's own market, when it already plays a patch that is on the test server here (ADR-106). */
   playedIn?: string
 }
 export interface WikiSeason {
@@ -160,7 +160,7 @@ function useWikiState() {
     return release && testBuildPatch(release, context.data?.currentRulesetId ?? "", homeMarket)
   }, [waiting, patchVariantId, context.data?.currentRulesetId, homeMarket])
   // A link can carry a market or a version that is not there for this reader: one that is closed, or was taken back.
-  // The page opens without it (ADR-105). The pages of updates name their patch by code in the same place.
+  // The page opens without it (ADR-106). The pages of updates name their patch by code in the same place.
   const settled = context.isSuccess && !context.isFetching
   const listed = testServer.isSuccess && !testServer.isPlaceholderData
   const strays = [
@@ -298,7 +298,7 @@ function useWikiState() {
      * address names a version the market does not have.
      */
     shownPatch: seasonId && !patchVariantId ? undefined : (released ?? testBuild),
-    /** The reader's own market, when the page is another's, and the version it plays ahead of the page's (ADR-105). */
+    /** The reader's own market, when the page is another's, and the version it plays ahead of the page's (ADR-106). */
     homeMarket,
     homeVersionId: home,
     /** Which version the reader gets is not known yet. */

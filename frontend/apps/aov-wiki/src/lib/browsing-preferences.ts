@@ -3,7 +3,7 @@ import { isWikiLocale, type WikiLocale } from "@aov/ui/lib/wiki-routes"
 /**
  * The market and language the reader last browsed in, kept in the browser. The language of a page is its address
  * prefix (ADR-039); the saved one decides where `/` and the addresses from before the prefixes lead. `picked` is the
- * one the reader chose themselves, which a link sent in another language opens in (ADR-105).
+ * one the reader chose themselves, which a link sent in another language opens in (ADR-106).
  */
 const PREFERENCE_KEY = "aov-wiki:browsing:v1"
 

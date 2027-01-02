@@ -26,7 +26,7 @@ const NO_TESTS: readonly WikiPatch[] = []
  * of its words always opens it, even where no other version changed the page. Patches still on the test server
  * (ADR-052) that change what the page shows (`testBuilds`) lead the menu, so a reader can open the test build where it
  * has something to show; the one being read stays there. For a reader whose own market plays such a build already it is
- * the current version (ADR-105), and each of the two versions in force then says where. With a mouse the menu opens as
+ * the current version (ADR-106), and each of the two versions in force then says where. With a mouse the menu opens as
  * soon as the pointer rests on the line and closes once it has left both the line and the menu; touch and the keyboard
  * open it with a press.
  */

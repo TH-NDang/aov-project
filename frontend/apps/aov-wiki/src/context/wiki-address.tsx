@@ -46,7 +46,7 @@ interface WikiAddressValue {
   address: (path: string, locale?: WikiLocale) => string
   /** Opens the same page in another language, which is the reader's from then on. */
   switchLocale: (locale: WikiLocale) => void
-  /** The language of the link that brought the reader here, when it opened in theirs instead (ADR-105). */
+  /** The language of the link that brought the reader here, when it opened in theirs instead (ADR-106). */
   sentIn: WikiLocale | undefined
   /** Puts away the note about `sentIn`. */
   dismissSentIn: () => void

@@ -14,7 +14,7 @@ export type ResolvedAddress =
   | { kind: "render"; locale: WikiLocale; internalPath: string; search: string; replaceWith?: string }
   /**
    * The address moves: one from before the language prefixes to the page in a language, and a link that was sent in
-   * another language, `sentIn`, to the same page in the reader's (ADR-105).
+   * another language, `sentIn`, to the same page in the reader's (ADR-106).
    */
   | { kind: "redirect"; to: string; sentIn?: WikiLocale }
   /** An address whose entry cannot be told before the slug index arrives. */

@@ -64,7 +64,7 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
   (`locale`), để biết `/` và địa chỉ cũ dẫn tới đâu, và ngôn ngữ người đọc tự chọn (`picked`).
 - Liên kết mở từ ngoài vào (ứng dụng nhắn tin, trang khác, địa chỉ dán tay) được thay bằng cùng trang ở ngôn ngữ của người
   nhận, kèm một dải có nút về ngôn ngữ cũ
-  ([ADR-105](../../../../backend/docs/adr/ADR-105-lien-ket-mo-theo-khu-vuc-nguoi-nhan.md)). Bot, trình duyệt do chương trình
+  ([ADR-106](../../../../backend/docs/adr/ADR-106-lien-ket-mo-theo-khu-vuc-nguoi-nhan.md)). Bot, trình duyệt do chương trình
   điều khiển và người đi từ máy tìm kiếm luôn thấy đúng địa chỉ họ mở, nên chỉ mục không đổi. Cách nhận biết nằm ở
   `src/lib/arrival.ts`, cách đoán ngôn ngữ ở `src/lib/reader-home.ts`. Muốn mở đúng địa chỉ khi thử bằng tay thì chọn ngôn ngữ
   đó một lần.

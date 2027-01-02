@@ -1,4 +1,4 @@
-# ADR-105 — Liên kết Wiki mở theo khu vực của người nhận
+# ADR-106 — Liên kết Wiki mở theo khu vực của người nhận
 
 **Trạng thái:** Chấp nhận  
 **Ngày:** 2027-01-02

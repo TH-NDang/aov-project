@@ -3,7 +3,7 @@ import type { PatchRelease } from "./updates-api"
 
 /*
  * Markets get a version weeks apart. A reader whose own market already plays one the market on the page is still
- * waiting for reads the Wiki at that version, unless the address names another (ADR-105). The address never says so, and
+ * waiting for reads the Wiki at that version, unless the address names another (ADR-106). The address never says so, and
  * a link they pass on opens at the version of whoever follows it.
  */
 

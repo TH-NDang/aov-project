@@ -6,7 +6,7 @@ import { deviceLocale, readerDevice } from "./reader-home.ts"
 
 /**
  * How a reader came to the page, for a link someone sent them: it opens in the reader's own language, whichever one it
- * was sent in (ADR-105). Chat apps leave no trace, so every way in from outside counts as a sent link, except those
+ * was sent in (ADR-106). Chat apps leave no trace, so every way in from outside counts as a sent link, except those
  * that already chose a language or must see the page they asked for.
  */
 export interface ArrivalSigns {
