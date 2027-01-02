@@ -83,6 +83,27 @@ class SkillTextRewriterTest {
     }
 
     @Test
+    void readsTheWordsEachGameWritesForARatio() {
+        String purple = "<color=#9A71E2>";
+        var skill = ultimate().withTranslations(List.of(
+                new SkillTranslation("zh-TW", "爆炎彈", "造成260" + purple + "（+56%魔法加成）</color>點魔法傷害。"),
+                new SkillTranslation("th-TH", "Explosive Fireball",
+                        "สร้างความเสียหายเวท 260 " + purple + "(+56% AP)</color>"),
+                new SkillTranslation("id-ID", "Explosive Fireball",
+                        "Menimbulkan 260 " + purple + "(+56% Magic Power)</color> Magic Damage.")));
+
+        var result = SkillTextRewriter.apply(List.of(skill),
+                List.of(line("magicDamage", "260 + 52*(rank-1) + 0.56*magicAttack",
+                        "240 + 52*(rank-1) + 0.6*magicAttack")));
+
+        assertThat(result.outcomes().getFirst().locales()).containsExactlyInAnyOrder("zh-TW", "th-TH", "id-ID");
+        assertThat(result.skills().getFirst().translations()).extracting(SkillTranslation::description)
+                .containsExactly("造成240" + purple + "（+60%魔法加成）</color>點魔法傷害。",
+                        "สร้างความเสียหายเวท 240 " + purple + "(+60% AP)</color>",
+                        "Menimbulkan 240 " + purple + "(+60% Magic Power)</color> Magic Damage.");
+    }
+
+    @Test
     void goesBackwardByWritingTheOldValue() {
         var forward = SkillTextRewriter.apply(List.of(ultimate()),
                 List.of(line("trueDamage", "60 + 30*(rank-1) + 0.13*physicalAttack",
