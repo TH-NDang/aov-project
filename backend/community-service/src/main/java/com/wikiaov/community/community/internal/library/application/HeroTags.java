@@ -1,6 +1,7 @@
 package com.wikiaov.community.community.internal.library.application;
 
 import com.wikiaov.community.community.internal.library.domain.GameList;
+import com.wikiaov.community.community.internal.library.domain.PlayerView;
 import com.wikiaov.community.community.internal.library.domain.PlayerWords;
 import com.wikiaov.community.community.internal.library.domain.TitleReading;
 import com.wikiaov.community.community.internal.library.domain.VideoGame;
@@ -21,18 +22,20 @@ final class HeroTags {
     }
 
     /**
-     * Keeps what the description says about the heroes, still to be read with {@link #read}; whether that changed. The
-     * title is the one the video has now.
+     * Keeps what the description says about the heroes, still to be read with {@link #read}, and about the match;
+     * whether that changed. The title is the one the video has now.
      */
     static boolean keep(LibraryVideoRecord row, @Nullable String description) {
         var games = GameList.of(description);
-        var words = games.isEmpty() ? PlayerWords.of(row.getTitle(), description) : null;
+        var words = PlayerWords.of(row.getTitle(), description);
+        boolean playerView = PlayerView.is(row.getTitle(), description);
         boolean relisted = !games.equals(row.getGames().stream().map(game -> game.withHero(null)).toList());
         if (relisted) {
             row.setGames(new ArrayList<>(games));
         }
-        boolean reworded = !Objects.equals(words, row.getPlayerWords());
+        boolean reworded = !Objects.equals(words, row.getPlayerWords()) || playerView != row.isPlayerView();
         row.setPlayerWords(words);
+        row.setPlayerView(playerView);
         return relisted || reworded;
     }
 
@@ -48,7 +51,7 @@ final class HeroTags {
         if (!row.isHeroesByEditor()) {
             var heroes = new LinkedHashSet<>(reading.heroes(row.getTitle()));
             games.stream().map(VideoGame::heroId).filter(Objects::nonNull).forEach(heroes::add);
-            if (row.getPlayerWords() != null) {
+            if (games.isEmpty() && row.getPlayerWords() != null) {
                 heroes.addAll(reading.heroes(row.getPlayerWords()));
             }
             if (!List.copyOf(heroes).equals(row.getHeroIds())) {

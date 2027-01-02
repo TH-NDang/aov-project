@@ -11,7 +11,9 @@ import com.wikiaov.community.community.internal.channels.domain.ChannelAddress;
 import com.wikiaov.community.community.internal.channels.domain.UploadForm;
 import com.wikiaov.community.community.internal.library.application.LibraryViews.SyncReport;
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
+import com.wikiaov.community.community.internal.library.domain.ChannelScope;
 import com.wikiaov.community.community.internal.library.domain.LibraryStatus;
+import com.wikiaov.community.community.internal.library.domain.PlayerView;
 import com.wikiaov.community.community.internal.library.domain.TitleReading;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
 import com.wikiaov.community.community.internal.library.persistence.LibraryVideoRecord;
@@ -50,6 +52,8 @@ public class LibrarySync {
     static final Duration CHANNEL_FACTS = Duration.ofDays(1);
     /** The longest premiere, in seconds: a longer streamed video is the recording of a broadcast. */
     static final int PREMIERE_LONGEST = 30 * 60;
+    /** How long an upload that is no player's view is not asked about again; the channel may still add the tag. */
+    static final Duration OTHERS_KEPT = Duration.ofDays(1);
     private static final int MAX_ERROR = 500;
     private static final Logger LOG = LoggerFactory.getLogger(LibrarySync.class);
 
@@ -63,6 +67,9 @@ public class LibrarySync {
     private final LibraryCache cache;
     private final Clock clock;
     private final ReentrantLock running = new ReentrantLock();
+    /** Uploads looked at that a channel read for its player's-view videos alone does not add (ADR-111). */
+    private final Cache<String, Boolean> others = Caffeine.newBuilder().expireAfterWrite(OTHERS_KEPT)
+            .maximumSize(5_000).build();
     private final Cache<String, Boolean> streams = Caffeine.newBuilder().expireAfterWrite(WAIT_FOR_STREAM)
             .maximumSize(1_000).build();
 
@@ -230,6 +237,10 @@ public class LibrarySync {
                     streams.put(upload.id(), true);
                     continue;
                 }
+                if (run.channel.getScope() == ChannelScope.PLAYER_VIEW && !playerView(upload, fact)) {
+                    others.put(upload.id(), true);
+                    continue;
+                }
                 rows.put(upload.id(),
                         record(run, upload, fact, live(fact) ? VideoForm.LIVE : shape.apply(upload), now));
             }
@@ -247,6 +258,10 @@ public class LibrarySync {
         }
     }
 
+    private static boolean playerView(Upload upload, VideoFacts fact) {
+        return PlayerView.is(fact.title().isBlank() ? upload.title() : fact.title(), fact.description());
+    }
+
     private LibraryVideoRecord record(Run run, Upload upload, VideoFacts fact, VideoForm form, Instant now) {
         var title = truncate(fact.title().isBlank() ? upload.title() : fact.title(), 500);
         var row = new LibraryVideoRecord(UUID.randomUUID());
@@ -257,8 +272,8 @@ public class LibrarySync {
         row.setPublishedAt(fact.publishedAt().equals(Instant.EPOCH) ? upload.publishedAt() : fact.publishedAt());
         row.setDurationSeconds(fact.durationSeconds());
         row.setViewCount(fact.viewCount() != null ? fact.viewCount() : upload.viewCount());
-        row.setCategory(TitleReading.category(title));
         HeroTags.keep(row, fact.description());
+        row.setCategory(TitleReading.category(title, row.isPlayerView()));
         HeroTags.read(row, run.reading);
         row.setStatus(form == VideoForm.LIVE
                 ? LibraryStatus.HIDDEN
@@ -292,7 +307,8 @@ public class LibrarySync {
         }
         var known = new HashSet<>(videos.knownIds(uploads.stream().map(Upload::id).toList()));
         return uploads.stream().filter(upload -> !known.contains(upload.id()))
-                .filter(upload -> streams.getIfPresent(upload.id()) == null).toList();
+                .filter(upload -> streams.getIfPresent(upload.id()) == null && others.getIfPresent(upload.id()) == null)
+                .toList();
     }
 
     private void progress(Run run, VideoForm form, @Nullable String next) {
@@ -375,12 +391,13 @@ public class LibrarySync {
         boolean retitled = !title.isBlank() && !title.equals(row.getTitle());
         if (retitled) {
             row.setTitle(title);
-            if (!row.isCategoryByEditor()) {
-                row.setCategory(TitleReading.category(title));
-            }
         }
 
-        if (HeroTags.keep(row, fact.description()) || retitled) {
+        boolean reworded = HeroTags.keep(row, fact.description()) || retitled;
+        if (reworded && !row.isCategoryByEditor()) {
+            row.setCategory(TitleReading.category(row.getTitle(), row.isPlayerView()));
+        }
+        if (reworded) {
             reading.ifPresent(names -> HeroTags.read(row, names));
         }
     }

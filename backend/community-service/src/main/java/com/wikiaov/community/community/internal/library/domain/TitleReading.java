@@ -1,14 +1,17 @@
 package com.wikiaov.community.community.internal.library.domain;
 
+import java.lang.Character.UnicodeScript;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
@@ -25,6 +28,10 @@ public final class TitleReading {
     private static final List<String> HIGHLIGHT_WORDS = List.of("highlight", "highlights", "top play", "top plays",
             "top 3", "top 5", "top 10", "pentakill", "penta kill", "quadra kill", "khoanh khac", "goc nhin tuyen thu",
             "pha xu ly", "best play", "best plays");
+
+    /** Scripts that write words without spaces between them, so the end of a word cannot be told from its letters. */
+    private static final Set<UnicodeScript> UNSPACED = EnumSet.of(UnicodeScript.HAN, UnicodeScript.THAI,
+            UnicodeScript.HIRAGANA, UnicodeScript.KATAKANA);
 
     /** Words naming a tournament or a stage of one, which a broadcast of a match carries beside its two teams. */
     private static final List<String> TOURNAMENT_WORDS = List.of("aic", "apl", "awc", "dtdv", "dau truong danh vong",
@@ -140,6 +147,11 @@ public final class TitleReading {
         return late == null ? LibraryCategory.OTHER : late;
     }
 
+    /** The same, where a video known to follow a player is that before anything its title says. */
+    public static LibraryCategory category(String title, boolean playerView) {
+        return playerView ? LibraryCategory.PLAYER_VIEW : category(title);
+    }
+
     /**
      * A broadcast of a match names two sides and the tournament. A team whose name holds a guide's word ("All Combo")
      * must not make it a guide; a highlight of a match stays a highlight.
@@ -217,10 +229,19 @@ public final class TitleReading {
         }
     }
 
+    /** Whether the letters at both ends belong to other words, as they do where the script changes or has no spaces. */
     private static boolean bounded(String text, int start, int end) {
-        boolean before = start == 0 || !Character.isLetterOrDigit(text.charAt(start - 1));
-        boolean after = end >= text.length() || !Character.isLetterOrDigit(text.charAt(end));
-        return before && after;
+        return (start == 0 || apart(text.charAt(start - 1), text.charAt(start)))
+                && (end >= text.length() || apart(text.charAt(end - 1), text.charAt(end)));
+    }
+
+    private static boolean apart(char left, char right) {
+        return !Character.isLetterOrDigit(left) || !Character.isLetterOrDigit(right) || unspaced(left)
+                || unspaced(right);
+    }
+
+    private static boolean unspaced(char letter) {
+        return UNSPACED.contains(UnicodeScript.of(letter));
     }
 
     private static boolean free(boolean[] taken, int start, int end) {

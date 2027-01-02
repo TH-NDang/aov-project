@@ -509,7 +509,11 @@ export type Seat = { side: Side; lane: Lane }
  */
 export type VodPause = { atSeconds: number; durationSeconds: number; side?: Side | null }
 export type TimelineKind = "KILL" | "OBJECTIVE" | "NOTE"
-export type ObjectiveKind = "DARK_SLAYER" | "ABYSSAL_DRAGON" | "TURRET" | "BASE" | "OTHER"
+/**
+ * What a team took. `BOSS` is the monster of the late game, which stands on the map from 15:00 once Caesar and the dragon
+ * have left it: Caesar or the dragon as a tyrant, or King Kong. Which of the three is not recorded.
+ */
+export type ObjectiveKind = "DARK_SLAYER" | "ABYSSAL_DRAGON" | "BOSS" | "TURRET" | "BASE" | "OTHER"
 /** Kills use killer/victim/assists, objectives side/objective/by, notes title and optional side. */
 export type TimelineEvent = {
   id: string

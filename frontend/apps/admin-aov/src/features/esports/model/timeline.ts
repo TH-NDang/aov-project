@@ -12,6 +12,7 @@ export type ItemAction = "BUY" | "SELL" | "UPGRADE" | "SWAP"
 export const OBJECTIVE_LABELS: Record<ObjectiveKind, string> = {
   DARK_SLAYER: "Tà thần Caesar",
   ABYSSAL_DRAGON: "Rồng",
+  BOSS: "Boss từ phút 15",
   TURRET: "Trụ",
   BASE: "Nhà chính",
   OTHER: "Mục tiêu khác",

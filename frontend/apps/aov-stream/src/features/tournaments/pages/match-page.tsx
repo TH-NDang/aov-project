@@ -31,6 +31,7 @@ import { MatchWay } from "../components/match-way"
 import { useMatch } from "../components/use-match"
 import { useMatchWatch, useRoom } from "../components/use-match-watch"
 import { RoomStandIn, WatchRoom } from "../components/watch-room"
+import { PlayerViews } from "../../../components/player-views"
 import { StreamHead } from "../../../components/stream-head"
 import { matchMeta } from "../../../lib/seo/page-meta"
 import "./match-page.css"
@@ -197,6 +198,7 @@ export function MatchPage() {
                     </>
                   )
                 )}
+                {match.linkedSeriesId && scored && <PlayerViews seriesId={match.linkedSeriesId} />}
                 {entry && <MatchCrew crew={series?.broadcast} people={entry.competition.content.people} />}
               </>
             )}

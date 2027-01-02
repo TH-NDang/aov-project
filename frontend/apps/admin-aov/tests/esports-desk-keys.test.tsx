@@ -24,6 +24,17 @@ test("1 records a turret of the blue team at the second on screen", async () => 
   await waitFor(() => /Đã ghi Trụ của AZT lúc 3:25/.test(said()))
 })
 
+test("0 records a boss of the red team", async () => {
+  const { saves } = await open("?edit=1&t=300")
+  assert.equal(await press("0"), true)
+  await waitFor(() => saves.length === 1)
+  assert.deepEqual(
+    saves[0]!.timeline?.events.filter((event) => event.objective === "BOSS").map((event) => event.side),
+    ["RED"],
+  )
+  await waitFor(() => /Đã ghi Boss của/.test(said()))
+})
+
 test("a key that is held down records once", async () => {
   const { saves } = await open("?edit=1&t=300")
   await press("7")
