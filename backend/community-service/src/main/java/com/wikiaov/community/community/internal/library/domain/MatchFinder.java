@@ -17,6 +17,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
@@ -33,6 +36,7 @@ public final class MatchFinder {
     private static final double LEAST_AGREED = 0.5;
     /** In the Vietnamese series the name right after its title is the player's: "… | <series> SGP Khoa". */
     private static final String SERIES = "góc nhìn tuyển thủ";
+    private static final Pattern TAG = Pattern.compile("#[\\p{L}\\p{N}_]+");
 
     private MatchFinder() {
     }
@@ -55,36 +59,69 @@ public final class MatchFinder {
     public static Optional<PlayerMatch> find(Shown video, Collection<Match> matches) {
         var played = matches.stream().filter(match -> !match.playedAt().isAfter(video.publishedAt())
                 && match.playedAt().isAfter(video.publishedAt().minus(WINDOW))).toList();
+        var afterSeries = new NamedIn(afterSeries(video.title()));
         var title = new NamedIn(video.title());
-        var words = new NamedIn(video.words());
+        var tags = new NamedIn(TAG.matcher(video.title()).results().map(MatchResult::group)
+                .collect(Collectors.joining(" ")));
+        // The channels' own tags stand in the description: "#GP" is a programme of theirs, not the player GP.
+        var words = new NamedIn(video.words() == null ? null : TAG.matcher(video.words()).replaceAll(" "));
 
-        var seats = Stream.of(new NamedIn(afterSeries(video.title())), title, words)
-                .map(text -> seats(played, player -> text.player(player.names()))).filter(found -> !found.isEmpty())
-                .findFirst().orElse(List.of());
+        var all = played.stream().flatMap(match -> match.players().stream().map(player -> new Seat(match, player)))
+                .toList();
+        // The one player a title is tagged with, "#YANYAN", is the one whose screen it shows, whomever it names besides.
+        var tagged = all.stream().filter(seat -> tags.player(seat.player().names())).toList();
+        boolean byTag = players(tagged) == 1;
+        var seats = byTag
+                ? tagged
+                : Stream.<Predicate<Seat>>of(seat -> afterSeries.player(seat.player().names()),
+                        seat -> title.player(seat.player().names()),
+                        seat -> words.playerOf(seat.teamNames(), seat.player().names()),
+                        seat -> words.player(seat.player().names()))
+                        .map(named -> all.stream().filter(named).toList()).filter(found -> !found.isEmpty())
+                        .findFirst().orElse(List.of());
         boolean named = !seats.isEmpty();
         if (!named) {
             if (video.games().size() < TELLING) {
                 return Optional.empty();
             }
-            seats = seats(played, player -> true);
+            seats = all;
         }
 
         var scored = seats.stream().map(seat -> new Scored(seat, agreed(video, seat), teams(seat, title),
                 teams(seat, words))).toList();
         var best = scored.stream().max(Scored.ORDER).orElse(null);
-        if (best == null || best.agreed() < (named ? LEAST_AGREED : 1)) {
+        if (best == null || !byTag && best.agreed() < (named ? LEAST_AGREED : 1)) {
             return Optional.empty();
         }
         var top = scored.stream().filter(one -> Scored.ORDER.compare(one, best) == 0).map(Scored::seat).toList();
-        if (top.stream().map(seat -> seat.player().id()).distinct().count() > 1) {
+        if (players(top) > 1) {
+            top = calledByTeam(top, title);
+        }
+        if (top.isEmpty()) {
             return Optional.empty();
         }
 
         var seat = top.getFirst();
-        boolean certain = top.size() == 1
+        boolean certain = top.size() == 1 && best.agreed() >= LEAST_AGREED
                 && (!video.games().isEmpty() || !video.heroIds().isEmpty() || opponentNamed(seat, title, words));
         return Optional.of(new PlayerMatch(seat.player().id(), seat.player().name(),
                 certain ? played(video, seat) : null));
+    }
+
+    private static long players(List<Seat> seats) {
+        return seats.stream().map(seat -> seat.player().id()).distinct().count();
+    }
+
+    /**
+     * Of players the title names alike, the one it calls by the team, as in "Yutan helpless against SGP Khoa". None when
+     * it names a teammate too: then the video is about both, or about the other one.
+     */
+    private static List<Seat> calledByTeam(List<Seat> seats, NamedIn title) {
+        var called = seats.stream().filter(seat -> title.playerOf(seat.teamNames(), seat.player().names())).toList();
+        return players(called) == 1 && players(seats.stream()
+                .filter(seat -> seat.player().teamId().equals(called.getFirst().player().teamId())).toList()) == 1
+                        ? called
+                        : List.of();
     }
 
     private static String afterSeries(String title) {
@@ -95,11 +132,6 @@ public final class MatchFinder {
                 : title.length() == text.length()
                         ? title.substring(at + SERIES.length())
                         : text.substring(at + SERIES.length());
-    }
-
-    private static List<Seat> seats(List<Match> played, Predicate<Player> wanted) {
-        return played.stream().flatMap(match -> match.players().stream().filter(wanted)
-                .map(player -> new Seat(match, player))).toList();
     }
 
     /** How much of what the video shows the player did in this match, from 0 to 1. */
@@ -151,6 +183,11 @@ public final class MatchFinder {
         UUID heroIn(int number) {
             return match.games().stream().filter(game -> game.number() == number)
                     .map(game -> game.heroes().get(player.id())).filter(Objects::nonNull).findFirst().orElse(null);
+        }
+
+        List<String> teamNames() {
+            return match.teams().stream().filter(team -> team.id().equals(player.teamId())).findFirst()
+                    .map(Team::names).orElse(List.of());
         }
 
         Set<UUID> heroes() {

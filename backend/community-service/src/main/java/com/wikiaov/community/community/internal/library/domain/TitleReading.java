@@ -43,7 +43,10 @@ public final class TitleReading {
      * that name, the team Flash. Written with their accents, like the names.
      */
     private static final List<String> NOT_HEROES = List.of("pro max", "xs max", "max tầm", "max cấp", "max level",
-            "max ping", "max sát thương", "max damage", "max dame", "dcg yue", "gametv vs the flash");
+            "max ping", "max sát thương", "max damage", "max dame", "gametv vs the flash");
+
+    /** A player with a hero's name: once the text calls them by their team or as a friend, the name is the player's. */
+    private static final Map<String, String> PLAYERS = Map.of("dcg yue", "yue", "阿yue", "yue");
 
     /**
      * Read before a match: a skin's effects video of an esports battle pass is a skin video, a story film of one a story,
@@ -176,6 +179,11 @@ public final class TitleReading {
         var text = lower(title);
         var taken = new boolean[text.length()];
         NOT_HEROES.forEach(phrase -> take(text, phrase, taken));
+        PLAYERS.forEach((called, name) -> {
+            if (contains(text, called)) {
+                take(text, name, taken);
+            }
+        });
 
         var found = new ArrayList<Hit>();
         for (var candidate : candidates) {

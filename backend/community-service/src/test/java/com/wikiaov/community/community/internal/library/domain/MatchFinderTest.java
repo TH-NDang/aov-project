@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 /** Titles and matches as they were: the APL 2025 and the Vietnamese league of 2025. */
 class MatchFinderTest {
     private static final Team FW = team("Flash Wolves", "FW");
+    private static final Team DCG = team("Deep Cross Gaming", "DCG");
     private static final Team EA = team("eArena", "EA");
     private static final Team SGP = team("Saigon Phantom", "SGP");
     private static final Team FL = team("Team Flash", "FL", "FPT");
@@ -145,6 +146,61 @@ class MatchFinderTest {
 
         assertThat(MatchFinder.find(new Shown("Yutan - BeTroc kết hợp hủy diệt Saigon Phantom | Góc nhìn tuyển thủ",
                 null, after, List.of(), List.of()), List.of(derby))).isEmpty();
+    }
+
+    @Test
+    void aTeamsNameBeforeANicknameTellsItFromAWordOfTheTitle() {
+        var bom = player("Bờm", FL);
+        var yue = player("Yue", DCG);
+        var spring = match("ĐTDV 2024", "2024-03-16T10:00:00Z", List.of(FL, SGP), List.of(bom), Map.of(bom, RAZ));
+        var gcs = match("GCS 2024", "2024-03-16T10:00:00Z", List.of(DCG, FW), List.of(yue), Map.of(yue, RAZ));
+        var after = Instant.parse("2024-03-20T10:30:00Z");
+
+        var found = MatchFinder.find(new Shown("【選手視角】BOOM！祖卡一坐直接毀滅世界！", "▎BOOM！DCG Yue 祖卡一坐直接毀滅世界！", after,
+                List.of(), List.of(RAZ)), List.of(spring, gcs)).orElseThrow();
+        assertThat(found.playerName()).isEqualTo("Yue");
+        assertThat(found.match().seriesId()).isEqualTo(gcs.seriesId());
+
+        var derby = match("ĐTDV 2025", "2024-03-17T10:00:00Z", List.of(FL, SGP), List.of(KHOA, YUTAN),
+                Map.of(KHOA, CAESAR, YUTAN, TORO));
+        assertThat(MatchFinder.find(new Shown("YUTAN BẤT LỰC TRƯỚC SGP KHOA | POV", null, after, List.of(), List.of()),
+                List.of(derby)).orElseThrow().playerName()).isEqualTo("Khoa");
+    }
+
+    @Test
+    void theHeroesDecideBetweenPlayersOfOneTitle() {
+        var neil = player("Neil", FW);
+        var yanyan = player("Yanyan", DCG);
+        var duel = match("GCS 2024", "2024-09-21T10:00:00Z", List.of(FW, DCG), List.of(neil, NAILIU, yanyan),
+                Map.of(neil, RAZ, NAILIU, MARJA, yanyan, TORO));
+        var after = Instant.parse("2024-09-23T10:30:00Z");
+
+        assertThat(MatchFinder.find(new Shown("NEIL 拉茲一控四，DCG YANYAN 一屁股全收光！", null, after, List.of(), List.of(RAZ)),
+                List.of(duel)).orElseThrow().playerName()).isEqualTo("Neil");
+        // The hero of the title is Neil's, the screen the one of the player it is tagged with.
+        var tagged = MatchFinder
+                .find(new Shown("NEIL 拉茲一控四，DCG YANYAN 一屁股全收光！#傳說對決 #POV #YANYAN", null, after, List.of(),
+                        List.of(RAZ)), List.of(duel))
+                .orElseThrow();
+        assertThat(tagged.playerName()).isEqualTo("Yanyan");
+        assertThat(tagged.match()).isNull();
+        assertThat(MatchFinder.find(new Shown("NEIL 與 YANYAN 對決！#YANYAN", null, after, List.of(), List.of(TORO)),
+                List.of(duel)).orElseThrow().match().seriesId()).isEqualTo(duel.seriesId());
+        // A player who praises a teammate: the video may be about either.
+        assertThat(MatchFinder.find(new Shown("綠哥出手！FW Neil 直誇 NaiLiu 你真的很強！", null, after, List.of(), List.of()),
+                List.of(duel))).isEmpty();
+    }
+
+    @Test
+    void theChannelsOwnTagsNameNoPlayer() {
+        var gp = player("GP", FW);
+        var played = match("RPL 2025", "2025-10-12T10:00:00Z", List.of(FW, EA), List.of(gp), Map.of(gp, MINA));
+        var after = Instant.parse("2025-10-14T12:00:00Z");
+
+        assertThat(MatchFinder.find(new Shown("Khoảnh khắc đỉnh cao | Góc nhìn tuyển thủ",
+                "Xem ngay! #AOGW25 #GoGetIt #GP #POVv", after, List.of(), List.of()), List.of(played))).isEmpty();
+        assertThat(MatchFinder.find(new Shown("Góc nhìn tuyển thủ", "FW GP đi đường phụ", after, List.of(), List.of()),
+                List.of(played)).orElseThrow().playerName()).isEqualTo("GP");
     }
 
     @Test

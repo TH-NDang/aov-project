@@ -129,6 +129,10 @@ test("a note imported from a wiki is shown without its markup", () => {
     "MVP trận: Anne (4.8/5)\nBình luận: Huy Popper",
   )
   assert.equal(plainNote("{{Unknown}}"), "")
+  assert.equal(
+    plainNote("Video cả buổi phát sóng lấy từ kho phân tích YouTube: [20.11.2020] - AIC 2020\nBình luận: Huy Popper"),
+    "Bình luận: Huy Popper",
+  )
 })
 
 const game = (scoreA?: number, scoreB?: number, bestOf = 7) =>
