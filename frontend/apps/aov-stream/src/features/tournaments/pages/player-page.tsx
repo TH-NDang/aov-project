@@ -29,6 +29,7 @@ import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/p
 import { StreamHead } from "../../../components/stream-head"
 import { playerMeta } from "../../../lib/seo/page-meta"
 import { PlayerNumbers } from "../../../components/player-numbers"
+import { PlayerViews } from "../../../components/player-views"
 import "../../../components/participant-card.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { TeamName } from "../../../components/team-name"
@@ -168,6 +169,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
         )}
       </ShelfPart>
       <PlayerNumbers playerId={id} className="pt-part" />
+      <PlayerViews playerId={id} />
       {stints.length > 0 && (
         <Part title={text("Các đội đã thi đấu", "Teams")}>
           <ul className="pt-cards">

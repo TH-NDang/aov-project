@@ -1,6 +1,9 @@
 package com.wikiaov.community.community.internal.library.persistence;
 
+import com.wikiaov.community.community.internal.library.domain.ChannelScope;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.PostLoad;
 import jakarta.persistence.PostPersist;
@@ -28,6 +31,8 @@ public class VideoChannelRecord implements Persistable<UUID> {
     private boolean enabled;
     private boolean autoPublish;
     private int displayOrder;
+    @Enumerated(EnumType.STRING)
+    private ChannelScope scope = ChannelScope.ALL;
     private String videosPageToken;
     private boolean videosDone;
     private String shortsPageToken;
@@ -139,6 +144,14 @@ public class VideoChannelRecord implements Persistable<UUID> {
 
     public void setDisplayOrder(int value) {
         displayOrder = value;
+    }
+
+    public ChannelScope getScope() {
+        return scope;
+    }
+
+    public void setScope(ChannelScope value) {
+        scope = value;
     }
 
     public String getVideosPageToken() {

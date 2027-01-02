@@ -95,6 +95,7 @@ export function VideoTheater({
   patchName,
   label,
   parts,
+  details,
   outdated,
   onSelect,
   onClose,
@@ -107,6 +108,8 @@ export function VideoTheater({
   label?: (video: PublicVideo) => string
   /** The parts of a video under its title, each a jump to where it starts. */
   parts?: (video: PublicVideo) => readonly VideoPart[]
+  /** What else there is to know of a video, right under its title. */
+  details?: (video: PublicVideo) => ReactNode
   /** Why a video shows its hero as it no longer is, or null; those are gathered under a heading of their own. */
   outdated?: (video: PublicVideo) => string | null
   onSelect: (video: PublicVideo) => void
@@ -176,6 +179,7 @@ export function VideoTheater({
     </button>
   )
   const reason = shown ? outdated?.(shown) : null
+  const more = shown ? details?.(shown) : null
   const shownKind = shown ? (label?.(shown) ?? purposeLabel(shown.purpose, locale)) : ""
 
   return (
@@ -185,6 +189,7 @@ export function VideoTheater({
         data-single={!many || undefined}
         data-short={(many && playlist.length <= SHORT_LIST) || undefined}
         data-parts={shownParts.length > 0 || undefined}
+        data-details={!!more || undefined}
         showCloseButton={false}
         onOpenAutoFocus={() => {
           opener.current = document.activeElement
@@ -246,6 +251,7 @@ export function VideoTheater({
             <div className="wiki-video-theater-now">
               {shownKind && <span className="wiki-video-theater-kind">{shownKind}</span>}
               <DialogTitle className="wiki-video-theater-title">{shown.title}</DialogTitle>
+              {more}
               {shownParts.length > 0 && (
                 <TheaterParts
                   parts={shownParts}

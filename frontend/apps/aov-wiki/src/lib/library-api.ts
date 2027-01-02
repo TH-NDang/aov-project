@@ -11,6 +11,8 @@ export interface LibraryFilter {
   heroId?: string
   /** With a form as the hero, the hero holding it: its videos name the hero without the form (ADR-024). */
   holderId?: string
+  /** The reader's language: of channels that follow one player through one match, its own stands for the others. */
+  locale?: string
 }
 
 export interface LibraryPage extends WikiPage<LibraryVideo> {
@@ -30,8 +32,10 @@ export const libraryKeys = {
       filter.category ?? "",
       filter.heroId ?? "",
       filter.holderId ?? "",
+      filter.locale ?? "",
     ] as const,
-  hero: (heroId: string, holderId?: string) => [...libraryKeys.all, "hero", heroId, holderId ?? ""] as const,
+  hero: (heroId: string, holderId: string | undefined, locale: string) =>
+    [...libraryKeys.all, "hero", heroId, holderId ?? "", locale] as const,
   one: (youtubeId: string) => [...libraryKeys.all, "one", youtubeId] as const,
   battlePasses: () => [...libraryKeys.all, "battle-passes"] as const,
 }
@@ -53,6 +57,7 @@ function listPath(filter: LibraryFilter, page: number, size: number) {
   if (filter.category) query.set("category", filter.category)
   if (filter.heroId) query.set("heroId", filter.heroId)
   if (filter.heroId && filter.holderId) query.set("holderId", filter.holderId)
+  if (filter.locale) query.set("locale", filter.locale)
   return `/videos?${query}`
 }
 
@@ -69,20 +74,24 @@ export const libraryListQuery = (filter: LibraryFilter) =>
 
 /**
  * What the hero's page shows of the library for one hero: the newest Shorts and videos, and apart from them the
- * channel's videos about the hero itself (spotlights, new hero videos) and its guides, which the newest ones can bury.
- * Those two come whole for every hero so far, since the page sorts the old ones out of them.
+ * channel's videos about the hero itself (spotlights, new hero videos), its guides and the players' views of it, which
+ * the newest ones can bury. The first two come whole for every hero so far, since the page sorts the old ones out of
+ * them.
  */
-export const libraryHeroQuery = (heroId: string, holderId?: string) =>
+export const libraryHeroQuery = (heroId: string, holderId: string | undefined, locale: string) =>
   queryOptions({
-    queryKey: libraryKeys.hero(heroId, holderId),
+    queryKey: libraryKeys.hero(heroId, holderId, locale),
     queryFn: async ({ signal }) => {
-      const [shorts, videos, spotlights, guides] = await Promise.all([
-        communityGet<LibraryPage>(listPath({ form: "SHORT", heroId, holderId }, 0, 12), signal),
-        communityGet<LibraryPage>(listPath({ form: "VIDEO", heroId, holderId }, 0, 8), signal),
-        communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "HERO", heroId, holderId }, 0, 12), signal),
-        communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "GUIDE", heroId, holderId }, 0, 24), signal),
+      const list = (form: "VIDEO" | "SHORT", size: number, category?: LibraryCategory) =>
+        communityGet<LibraryPage>(listPath({ form, category, heroId, holderId, locale }, 0, size), signal)
+      const [shorts, videos, spotlights, guides, views] = await Promise.all([
+        list("SHORT", 12),
+        list("VIDEO", 24),
+        list("VIDEO", 12, "HERO"),
+        list("VIDEO", 24, "GUIDE"),
+        list("VIDEO", 12, "PLAYER_VIEW"),
       ])
-      return { shorts, videos, spotlights, guides }
+      return { shorts, videos, spotlights, guides, views }
     },
     staleTime: 120_000,
     retry: 1,
