@@ -12,7 +12,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** V074 tells the bosses of the late game from the Dark Slayers they were recorded as. */
+/** V075 tells the bosses of the late game from the Dark Slayers they were recorded as. */
 @DockerBacked
 class BossObjectivesMigrationIntegrationTest {
     private static final String LATE = "00000000-0000-0000-0000-000000000001";
@@ -23,9 +23,9 @@ class BossObjectivesMigrationIntegrationTest {
     private static final PostgreSQLContainer DATABASE = PostgresTestConfiguration.create();
 
     @BeforeAll
-    static void migrateGamesRecordedBeforeV074() throws SQLException {
+    static void migrateGamesRecordedBeforeV075() throws SQLException {
         DATABASE.start();
-        flyway("73").migrate();
+        flyway("74").migrate();
 
         game(LATE, "[" + objective("v1", 899, "DARK_SLAYER") + "," + objective("v2", 900, "TURRET") + ","
                 + objective("v3", 1200, "DARK_SLAYER") + "]");

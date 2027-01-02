@@ -38,6 +38,7 @@ export const communityKeys = {
     ["feed-videos", form, about ?? null, official ?? null] as const,
   feedVideo: (videoId: string) => ["feed-video", videoId] as const,
   videosAfter: (videoId: string) => ["feed-video", videoId, "next"] as const,
+  playerViews: (whose: Readonly<Query>, locale: string) => ["player-views", whose, locale] as const,
   liveNow: ["feed-live"] as const,
   officialChannels: ["official-channels"] as const,
   officialVideos: (form: string, region: string | undefined, channel: string | undefined) =>

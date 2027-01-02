@@ -30,7 +30,7 @@ Phát sóng đếm boss theo hai cách:
 - **Mục tiêu giúp giao tranh**: pha hai đội ngang mạng nghiêng về đội lấy mục tiêu ngay sau đó.
 - **Chỉ điền vào chỗ trống**, mã `auto-o1`, `auto-o2`… để không trùng mã của giao tranh. Ngoại lệ: ván có mục tiêu của lần đọc tháng 11 (mã `v…`) mà không có gì từ 15:00
   thì nhận thêm phần từ 15:00.
-- **Ván đã ghi được sửa bằng migration V074**, cả bản nháp lẫn bản đang hiện: Tà thần từ 15:00 thành `BOSS`; 30 mốc của 26 ván
+- **Ván đã ghi được sửa bằng migration V075**, cả bản nháp lẫn bản đang hiện: Tà thần từ 15:00 thành `BOSS`; 30 mốc của 26 ván
   Đấu Trường Danh Vọng, đọc nhầm khi các ô vừa đổi chỗ, bị xoá. Mã có `BOSS` và dữ liệu có `BOSS` lên cùng một lúc, vì bản
   dịch vụ cũ không đọc được nội dung ván có loại mục tiêu lạ.
 

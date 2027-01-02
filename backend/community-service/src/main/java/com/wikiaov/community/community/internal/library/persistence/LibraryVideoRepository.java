@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -27,6 +28,10 @@ public interface LibraryVideoRepository extends JpaRepository<LibraryVideoRecord
      * What the Wiki shows: published videos that YouTube still lists, newest first. A recording of a broadcast an editor
      * showed counts as a long video. With a hero, {@code holder} also keeps the videos tagged with the hero holding
      * it as a form (ADR-024), which name the hero without saying which form.
+     *
+     * <p>Several channels follow the same player through the same match. Of their videos, those of one channel stand for
+     * all: the channel in the reader's language ({@code locale}), otherwise the first of the library (ADR-111). The
+     * list of one channel and a search show every one.
      */
     @Query(value = """
         SELECT v.* FROM community.library_video v JOIN community.video_channel c ON c.id = v.channel_id
@@ -37,6 +42,17 @@ public interface LibraryVideoRepository extends JpaRepository<LibraryVideoRecord
             OR (:holder <> '' AND v.hero_ids @> jsonb_build_array(:holder)))
           AND (:channel = '' OR c.channel_id = :channel)
           AND (:query = '' OR lower(v.title) LIKE lower(concat('%', :query, '%')))
+          AND (:player = '' OR v.player_match ->> 'playerId' = :player)
+          AND (:series = '' OR v.player_match -> 'match' ->> 'seriesId' = :series)
+          AND (:channel <> '' OR :query <> '' OR NOT EXISTS (
+            SELECT 1 FROM community.library_video o JOIN community.video_channel oc ON oc.id = o.channel_id
+            WHERE o.player_match -> 'match' ->> 'seriesId' = v.player_match -> 'match' ->> 'seriesId'
+              AND o.player_match ->> 'playerId' = v.player_match ->> 'playerId'
+              AND o.status = 'PUBLISHED' AND o.gone_at IS NULL AND (o.form = 'SHORT') = (v.form = 'SHORT')
+              AND (:category = '' OR o.category = :category)
+              AND (:hero = '' OR o.hero_ids @> jsonb_build_array(:hero)
+                OR (:holder <> '' AND o.hero_ids @> jsonb_build_array(:holder)))
+              AND (oc.locale = :locale, -oc.display_order) > (c.locale = :locale, -c.display_order)))
         ORDER BY v.published_at DESC, v.id
         """, countQuery = """
         SELECT count(*) FROM community.library_video v JOIN community.video_channel c ON c.id = v.channel_id
@@ -47,9 +63,36 @@ public interface LibraryVideoRepository extends JpaRepository<LibraryVideoRecord
             OR (:holder <> '' AND v.hero_ids @> jsonb_build_array(:holder)))
           AND (:channel = '' OR c.channel_id = :channel)
           AND (:query = '' OR lower(v.title) LIKE lower(concat('%', :query, '%')))
+          AND (:player = '' OR v.player_match ->> 'playerId' = :player)
+          AND (:series = '' OR v.player_match -> 'match' ->> 'seriesId' = :series)
+          AND (:channel <> '' OR :query <> '' OR NOT EXISTS (
+            SELECT 1 FROM community.library_video o JOIN community.video_channel oc ON oc.id = o.channel_id
+            WHERE o.player_match -> 'match' ->> 'seriesId' = v.player_match -> 'match' ->> 'seriesId'
+              AND o.player_match ->> 'playerId' = v.player_match ->> 'playerId'
+              AND o.status = 'PUBLISHED' AND o.gone_at IS NULL AND (o.form = 'SHORT') = (v.form = 'SHORT')
+              AND (:category = '' OR o.category = :category)
+              AND (:hero = '' OR o.hero_ids @> jsonb_build_array(:hero)
+                OR (:holder <> '' AND o.hero_ids @> jsonb_build_array(:holder)))
+              AND (oc.locale = :locale, -oc.display_order) > (c.locale = :locale, -c.display_order)))
         """, nativeQuery = true)
     Page<LibraryVideoRecord> shown(String form, String category, String hero, String holder, String channel,
-            String query, Pageable pageable);
+            String query, String player, String series, String locale, Pageable pageable);
+
+    /** The published player's-view videos of these matches, in the order they came out. */
+    @Query(value = """
+        SELECT v.* FROM community.library_video v
+        WHERE v.player_match -> 'match' ->> 'seriesId' IN (:series) AND v.status = 'PUBLISHED' AND v.gone_at IS NULL
+        ORDER BY v.published_at, v.id
+        """, nativeQuery = true)
+    List<LibraryVideoRecord> ofMatches(Collection<String> series);
+
+    /** The player's-view videos changed since then whose match is not an editor's word, the earliest first. */
+    @Query("""
+        select v from LibraryVideoRecord v
+        where v.playerView = true and v.matchByEditor = false and v.updatedAt >= :since
+        order by v.publishedAt, v.id
+        """)
+    Slice<LibraryVideoRecord> playerViews(Instant since, Pageable pageable);
 
     /**
      * Every video for editors, recordings of live broadcasts only when asked for; {@code untagged} keeps the ones no

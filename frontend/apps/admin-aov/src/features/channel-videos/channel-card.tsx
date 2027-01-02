@@ -122,6 +122,7 @@ export function ChannelCard({
           )}
           {counts.lives > 0 && `, ${formatNumber(counts.lives)} buổi phát trực tiếp`}
         </p>
+        {channel.scope === "PLAYER_VIEW" && <p>Chỉ lấy video góc nhìn tuyển thủ.</p>}
         <p>
           {backlog
             ? "Đã lấy hết video cũ."

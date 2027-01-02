@@ -1,9 +1,10 @@
 import { useState } from "react"
-import { CalendarDays, Clock3, ExternalLink, Eye, EyeOff, RotateCcw, Tv } from "lucide-react"
+import { CalendarDays, Clock3, ExternalLink, Eye, EyeOff, RotateCcw, Tv, Unlink } from "lucide-react"
 import { Badge } from "@aov/ui/components/badge"
 import { Button } from "@aov/ui/components/button"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { playedTeams } from "@aov/ui/lib/player-view"
 import {
   LIBRARY_CATEGORIES,
   libraryCategoryName,
@@ -14,6 +15,7 @@ import {
 } from "@aov/ui/lib/video-library"
 import { NativeSelect } from "@/components/native-select"
 import { QueueFoot } from "@/components/work-queue/queue-foot"
+import { publicSite } from "@/features/community/api/page-api"
 import { VideoStill } from "@/features/videos/video-still"
 import { formatClock } from "@/lib/clock"
 import { formatNumber } from "@/lib/text"
@@ -121,6 +123,14 @@ export function ChannelVideoDetail({
               ))}
             </NativeSelect>
           </dd>
+          {video.playerView && (
+            <>
+              <dt>Trận</dt>
+              <dd>
+                <FollowedMatch video={video} onUnlink={canEdit ? () => onTags({ unlinked: true }) : undefined} />
+              </dd>
+            </>
+          )}
         </dl>
       </div>
       <QueueFoot
@@ -144,11 +154,11 @@ export function ChannelVideoDetail({
             <EyeOff aria-hidden /> {hide.label}
           </Button>
         )}
-        {!tagging && canEdit && (video.categoryByEditor || video.heroesByEditor) && (
+        {!tagging && canEdit && (video.categoryByEditor || video.heroesByEditor || video.matchByEditor) && (
           <Button
             type="button"
             variant="ghost"
-            title="Trả loại và tướng về như đọc từ tiêu đề và các ván kênh ghi trong mô tả"
+            title="Trả loại, tướng và trận về như đọc từ tiêu đề và các ván kênh ghi trong mô tả"
             onClick={() => onTags({ automatic: true })}
           >
             <RotateCcw aria-hidden /> Theo tiêu đề
@@ -161,5 +171,62 @@ export function ChannelVideoDetail({
         </Button>
       </QueueFoot>
     </>
+  )
+}
+
+/** Whom a player's-view video follows and through which match, as the service worked it out, and the way to undo that. */
+function FollowedMatch({ video, onUnlink }: { video: ChannelVideo; onUnlink?: () => void }) {
+  const followed = video.playerMatch
+  if (!followed)
+    return (
+      <p className="text-muted-foreground">
+        {video.matchByEditor ? "Đã bỏ nối với tuyển thủ và trận." : "Chưa chắc là tuyển thủ nào."}
+      </p>
+    )
+  const { playerName, match } = followed
+  const teams = match && playedTeams(match, "vi-VN")
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="min-w-0">
+        <p className="type-label">
+          {playerName}
+          {match && (
+            <>
+              {", "}
+              <a
+                href={`${publicSite}/matches/${match.seriesId}`}
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-4"
+              >
+                {teams ?? "xem trận"}
+              </a>
+            </>
+          )}
+        </p>
+        <p className="type-meta">
+          {match ? (
+            <>
+              {match.competitionName}
+              {match.games.length > 0 && `, ván ${match.games.join(", ")}`},{" "}
+              <LocalTime value={match.playedAt} format={DAY} />
+            </>
+          ) : (
+            "Chưa chắc là trận nào."
+          )}
+        </p>
+      </div>
+      {onUnlink && (
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          title="Video không phải của người hoặc trận này"
+          onClick={onUnlink}
+        >
+          <Unlink aria-hidden /> Bỏ nối
+        </Button>
+      )}
+    </div>
   )
 }

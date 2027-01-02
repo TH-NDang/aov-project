@@ -12,6 +12,7 @@ import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedC
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideo;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.OfficialChannel;
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
+import com.wikiaov.community.community.internal.library.domain.ChannelScope;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
 import com.wikiaov.community.community.internal.library.persistence.VideoChannelRecord;
 import com.wikiaov.community.community.internal.library.persistence.VideoChannelRepository;
@@ -27,8 +28,8 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
- * The official channels of every region, and the newest videos and Shorts of those the video library does not hold (it
- * has the Vietnamese ones, ADR-047). A channel's own lists are read, so its broadcasts stay out and Shorts are told
+ * The official channels of every region, and the newest videos and Shorts of those the video library does not hold whole
+ * (it has the Vietnamese ones, ADR-047). A channel's own lists are read, so its broadcasts stay out and Shorts are told
  * from long videos. An hourly reading of five channels costs about 16 units, and leaves {@link #KEEP_FREE} for readers.
  */
 class OfficialUploads {
@@ -80,7 +81,8 @@ class OfficialUploads {
                         Comparator.nullsLast(Comparator.<Long>reverseOrder())))
                 .toList();
 
-        var held = library.findAllByOrderByDisplayOrderAscTitleAsc().stream().map(VideoChannelRecord::getChannelId)
+        var held = library.findAllByOrderByDisplayOrderAscTitleAsc().stream()
+                .filter(channel -> channel.getScope() == ChannelScope.ALL).map(VideoChannelRecord::getChannelId)
                 .collect(Collectors.toSet());
         var outside = active.stream().map(ListedChannel::channel).filter(channel -> !held.contains(channel.id()))
                 .toList();
