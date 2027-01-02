@@ -1613,6 +1613,8 @@ export const phrases: Phrases = {
   empty: "空",
   "Add an item here": "在此格放入裝備",
   "Slot {0}: {1}": "第 {0} 格：{1}",
+  "Parts of the video": "影片段落",
+  "Game {0}, from {1}": "第 {0} 局，從 {1} 起",
   "Parts of the build": "套裝組成",
   "Six item slots": "六格裝備",
   None: "未選擇",

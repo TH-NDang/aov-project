@@ -41,7 +41,7 @@ OFF = 4  # a clock further from where the game should be is a replay, or a misre
 FAR = 90  # no recorded start is further off than this; a clock that is, was misread
 STRAY = 3  # frames whose clocks agree on another distance than the recorded one: no replay any more
 AROUND = 6  # seconds before and after the kills in which the small map still shows the fight
-MIN_READ = 0.6  # share of a game's frames whose score must be read
+MIN_READ = 0.6  # share of a game's frames, pauses apart, whose score must be read
 
 
 def final_kills(game: dict) -> dict[str, int | None]:
@@ -138,13 +138,15 @@ def read_game(game: dict, scores: kill_score.KillScores) -> dict:
                                    end=content.get("durationSeconds"), final=final[side])
     square = small_map.find_map([kept_frames.part(p, "map") for _, p in pictures])
     # A frame without a score shows no game: an advertisement, the players, the stage.
-    seen = [(s, small_map.heroes(kept_frames.part(pictures[i][1], "map"), square)) for s, i in kept
-            if rows[i]["blue"] and rows[i]["red"]] if square else []
+    maps = [(s, kept_frames.part(pictures[i][1], "map")) for s, i in kept if rows[i]["blue"] and rows[i]["red"]]
+    still = small_map.usual([m for _, m in maps])
+    seen = [(s, small_map.heroes(m, square, still)) for s, m in maps] if square else []
     read = sum(bool(rows[i]["blue"] and rows[i]["red"]) for _, i in kept)
     result.update(look=look, shift=round(shift, 1), live=len(kept), read=read,
                   strays=strays(rows, expected, seconds, [t for t, _ in pictures]), map=square, last=last, final=final,
                   events=events, rows=[{"second": s, **rows[i]} for s, i in kept])
-    if read < MIN_READ * len(kept) or not kept:
+    # All the frames of a pause share one second of the game and show the players, not the score.
+    if read < MIN_READ * len({round(s) for s, _ in kept}) or not kept:
         return {**result, "status": "NO_SCORE"}
     result["fights"] = fights.fights_of(sorted(events, key=lambda e: e[4]), where_of(seen))
     return {**result, "status": "OK"}
@@ -162,7 +164,7 @@ def fetch(video: str, todo: list[dict]) -> None:
         begin, end = games.video_span(game["content"])
         before = source.bytes
         # A few at a time: whole frames of a long game would not fit in the laptop's memory.
-        seconds = list(np.arange(begin + 5, end, STEP))
+        seconds = list(np.arange(begin + 5, end, STEP)) + kept_frames.closing(end)
         for k in range(0, len(seconds), 12):
             for t, frame in source.keyframes(seconds[k:k + 12], 1920, 1080):
                 kept_frames.keep(game["id"], t, frame)

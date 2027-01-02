@@ -258,7 +258,8 @@ public class LibrarySync {
         row.setDurationSeconds(fact.durationSeconds());
         row.setViewCount(fact.viewCount() != null ? fact.viewCount() : upload.viewCount());
         row.setCategory(TitleReading.category(title));
-        row.setHeroIds(new ArrayList<>(run.reading.heroes(title)));
+        HeroTags.keep(row, fact.description());
+        HeroTags.read(row, run.reading);
         row.setStatus(form == VideoForm.LIVE
                 ? LibraryStatus.HIDDEN
                 : run.channel.isAutoPublish() ? LibraryStatus.PUBLISHED : LibraryStatus.DRAFT);
@@ -324,8 +325,9 @@ public class LibrarySync {
     }
 
     /**
-     * Views of recent uploads, and whether YouTube still lists them, read again after a while. A title the channel
-     * changed is read again too, unless an editor chose its category or heroes.
+     * Views of recent uploads, and whether YouTube still lists them, read again after a while. A title or a
+     * description the channel changed is read again too, unless an editor chose the category or heroes: the channel often
+     * adds the list of games a while after the video.
      */
     private void refreshRecent() {
         var now = clock.instant();
@@ -358,7 +360,7 @@ public class LibrarySync {
                     if (fact.durationSeconds() != null) {
                         row.setDurationSeconds(fact.durationSeconds());
                     }
-                    retitle(row, fact.title(), reading);
+                    reword(row, fact, reading);
                 }
                 row.setFactsCheckedAt(now);
                 row.setUpdatedAt(now);
@@ -367,16 +369,19 @@ public class LibrarySync {
         cache.changed();
     }
 
-    private static void retitle(LibraryVideoRecord row, String title, Optional<TitleReading> reading) {
-        if (title.isBlank() || title.equals(row.getTitle())) {
-            return;
+    /** Takes over the title, and what the description says of the heroes, as the channel has them now. */
+    private static void reword(LibraryVideoRecord row, VideoFacts fact, Optional<TitleReading> reading) {
+        var title = truncate(fact.title(), 500);
+        boolean retitled = !title.isBlank() && !title.equals(row.getTitle());
+        if (retitled) {
+            row.setTitle(title);
+            if (!row.isCategoryByEditor()) {
+                row.setCategory(TitleReading.category(title));
+            }
         }
-        row.setTitle(truncate(title, 500));
-        if (!row.isCategoryByEditor()) {
-            row.setCategory(TitleReading.category(row.getTitle()));
-        }
-        if (!row.isHeroesByEditor() && reading.isPresent()) {
-            row.setHeroIds(new ArrayList<>(reading.get().heroes(row.getTitle())));
+
+        if (HeroTags.keep(row, fact.description()) || retitled) {
+            reading.ifPresent(names -> HeroTags.read(row, names));
         }
     }
 
