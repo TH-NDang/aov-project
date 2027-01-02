@@ -53,17 +53,21 @@ public record SkillValueFormula(
         static Optional<Stat> read(String words) {
             String w = words.strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
             return Optional.ofNullable(switch (w) {
-                case "physicalattack", "công vật lý", "attack damage", "物理攻擊", "พลังโจมตี" -> PHYSICAL_ATTACK;
+                case "physicalattack", "công vật lý", "attack damage", "物理攻擊", "物理加成", "พลังโจมตี", "ad" ->
+                    PHYSICAL_ATTACK;
                 case "bonusphysicalattack", "công vật lý cộng thêm", "công vật lý thêm", "bonus attack damage",
-                        "額外物理攻擊", "พลังโจมตีเพิ่มเติม", "attack damage tambahan" ->
+                        "額外物理攻擊", "額外物理加成", "พลังโจมตีเพิ่มเติม", "ad โบนัส", "attack damage tambahan" ->
                     BONUS_PHYSICAL_ATTACK;
-                case "magicattack", "công phép", "ability power", "魔法攻擊", "พลังเวท" -> MAGIC_ATTACK;
+                case "magicattack", "công phép", "ability power", "魔法攻擊", "魔法加成", "พลังเวท", "ap", "magic power" ->
+                    MAGIC_ATTACK;
                 case "bonusmagicattack", "công phép thêm", "công phép cộng thêm", "bonus ability power",
-                        "額外魔法攻擊", "พลังเวทเพิ่มเติม", "ability power tambahan" ->
+                        "額外魔法攻擊", "額外魔法加成", "พลังเวทเพิ่มเติม", "ap โบนัส", "ability power tambahan",
+                        "magic power tambahan" ->
                     BONUS_MAGIC_ATTACK;
                 case "maxhealth", "máu tối đa", "max hp", "最大生命", "hp สูงสุด" -> MAX_HEALTH;
                 case "bonushealth", "máu cộng thêm", "máu thêm", "máu tối đa thêm", "bonus hp", "bonus max hp",
-                        "額外生命", "額外最大生命", "hp เพิ่มเติม", "hp สูงสุดเพิ่มเติม", "hp tambahan", "max hp tambahan" ->
+                        "額外生命", "額外最大生命", "hp เพิ่มเติม", "hp สูงสุดเพิ่มเติม", "hp โบนัส", "hp tambahan",
+                        "max hp tambahan" ->
                     BONUS_HEALTH;
                 default -> null;
             });
