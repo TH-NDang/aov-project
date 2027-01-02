@@ -71,6 +71,7 @@ tóm tắt.
 | Trang phục | Không dùng "skin" |
 | Meta tướng | Tên mục số liệu tướng ở đấu hạng. "Đấu hạng" chỉ dùng cho chế độ chơi. Bậc của tướng viết "Tier", "T0" đến "T4" |
 | Tương quan tướng | Tên trang xếp hạng và khắc chế. Tướng "khắc chế" hoặc "bị khắc chế", không dùng "counter", "kèo". Bậc có dấu viết liền: "T1+", "T1", "T1−" |
+| Giới hạn chỉ số | Tên trang các mức tối đa. Mức cao nhất viết "tối đa", thấp nhất viết "thấp nhất"; không dùng "cap", "trần" trên giao diện |
 | Trang bị | Không dùng "item", "đồ". Ngoại lệ: "Đồ khắc chế" (tên một phần của trang Tương quan tướng, theo cách gọi của chủ dự án) và "đồ bảo hộ" |
 | Phù hiệu | |
 | Bảng ngọc (tên mục), ngọc (một viên) | |

@@ -49,6 +49,7 @@ const pages = {
   ranked: pageFile(() => import("./features/ranked/ranked-page"), "RankedPage"),
   matchups: pageFile(() => import("./features/matchups/matchups-page"), "MatchupsPage"),
   battlePass: pageFile(() => import("./features/battle-pass/battle-pass-page"), "BattlePassPage"),
+  statLimits: pageFile(() => import("./features/stat-limits/stat-limits-page"), "StatLimitsPage"),
   settings: pageFile(() => import("./features/settings/settings-page"), "SettingsPage"),
   officialLinks: pageFile(() => import("./features/official-links/official-links-page"), "OfficialLinksPage"),
   account: pageFile(() => import("./features/account/account-settings-page"), "AccountSettingsPage"),
@@ -69,6 +70,7 @@ const PAGES_AHEAD: readonly (readonly [string, PageFile])[] = [
   ["/modes", pages.modes],
   ["/modes/*", pages.mode],
   ["/map/*", pages.map],
+  ["/stat-limits", pages.statLimits],
   ["/settings/*", pages.settings],
   ["/updates", pages.updates],
   ["/updates/test-server", pages.testServer],
@@ -191,6 +193,14 @@ export default function App() {
                 element={
                   <Suspense fallback={null}>
                     <OnDemandPage file={pages.officialLinks} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/stat-limits"
+                element={
+                  <Suspense fallback={null}>
+                    <OnDemandPage file={pages.statLimits} />
                   </Suspense>
                 }
               />

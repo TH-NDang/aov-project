@@ -11,6 +11,7 @@ import {
   type Loadout,
   type LoadoutItem,
 } from "../src/features/warehouse/build/loadout-stats.ts"
+import { statsPastLimit } from "../src/lib/stat-limits/past-limit.ts"
 
 const point = (statKey: string, baseValue: number, growthPerLevel?: number): StatNumbers => ({
   statKey,
@@ -26,6 +27,7 @@ const rules: SharedStat[] = [
   { statKey: "CRITICAL_DAMAGE", unit: "PERCENT", baseValue: 200 },
   { statKey: "ARMOR_PIERCE", unit: "POINT", baseValue: 0, percentValue: 0 },
   { statKey: "MOVEMENT_SPEED", unit: "POINT", baseValue: null, capValue: 800 },
+  { statKey: "TENACITY", unit: "PERCENT", baseValue: 0, capValue: 60 },
 ]
 const stats = [
   point("HP", 3000, 200),
@@ -96,6 +98,17 @@ test("a stat stops at the most a hero reaches in a match and says so", () => {
   assert.equal(cooldown.value, 40)
   assert.deepEqual([cooldown.limit, cooldown.wasted], [40, 20])
   assert.equal(read({ items: items.slice(0, 2) }, "COOLDOWN_REDUCTION")!.wasted, 0)
+})
+
+test("a stat only items give stops at its cap too, and a hero who uses the rest keeps it", () => {
+  const boots = item("firm-boots", [["tenacity", 35, "%"]])
+  const resistance = read({ items: [boots, item("plate", [["tenacity", 35, "%"]])] }, "tenacity")!
+  assert.deepEqual([resistance.value, resistance.limit, resistance.wasted], [60, 60, 10])
+  const items = [item("bow", [["critical-chance", 120, "%"]])]
+  assert.deepEqual([read({ items }, "CRITICAL_CHANCE")!.value, read({ items }, "CRITICAL_CHANCE")!.wasted], [100, 20])
+  const elsu = { stats, magic: false, pastLimit: statsPastLimit("elsu") }
+  const chance = read({ items, hero: elsu }, "CRITICAL_CHANCE")!
+  assert.deepEqual([chance.value, chance.limit, chance.wasted], [120, null, 0])
 })
 
 test("a unique effect carried by two items counts once, where it gives the most", () => {

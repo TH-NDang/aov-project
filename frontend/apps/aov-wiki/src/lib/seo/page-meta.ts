@@ -177,6 +177,7 @@ export type SectionKey =
   | "ranked"
   | "matchups"
   | "battlePass"
+  | "statLimits"
   | "settings"
   | "officialLinks"
 
@@ -355,6 +356,14 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
       "Every Arena of Valor battle pass: its skins, cinematics and trailers from the official channels.",
     ],
   },
+  statLimits: {
+    path: "/stat-limits",
+    name: ["Giới hạn chỉ số", "Stat Limits"],
+    description: [
+      "Giới hạn từng chỉ số trong Liên Quân Mobile: tốc đánh, tốc chạy, giảm hồi chiêu, chí mạng, hút máu, kháng hiệu ứng, xuyên giáp; phần vượt mức đi đâu và cách cộng dồn, thử trong game.",
+      "The limit of every stat in Arena of Valor: attack speed, movement speed, cooldown reduction, critical chance, lifesteal, resistance and pierce; what goes past it and how it adds up, tried in the game.",
+    ],
+  },
   settings: {
     path: "/settings",
     name: ["Cài đặt game", "Game settings"],
@@ -504,6 +513,7 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "battle-pass" && !tab) return sectionMeta("battlePass", locale)
   if (root === "ranked") return sectionMeta("ranked", locale)
   if (root === "matchups" && !tab) return sectionMeta("matchups", locale)
+  if (root === "stat-limits") return sectionMeta("statLimits", locale)
   if (root === "official-links") return sectionMeta("officialLinks", locale)
   if (root === "settings") {
     if (tab === SET_SEGMENT) return settingsSetMeta(locale)

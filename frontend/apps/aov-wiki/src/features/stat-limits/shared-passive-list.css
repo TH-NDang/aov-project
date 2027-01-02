@@ -1,0 +1,36 @@
+/* Passives that several items carry, each over its items in a row. */
+.wiki-limit-passives {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 32px;
+}
+.wiki-limit-passives h4 {
+  font: var(--wiki-type-category);
+  margin-bottom: 8px;
+  color: var(--aov-text);
+}
+.wiki-limit-passives > li > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.wiki-limit-passives a {
+  font: var(--wiki-type-meta);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--aov-text-soft);
+}
+.wiki-limit-passives a:hover {
+  color: var(--aov-text);
+  text-decoration: underline;
+}
+.wiki-limit-passives a:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+@media (max-width: 899.98px) {
+  .wiki-limit-passives {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,85 @@
+/* The board of the limits (limit-board.tsx): a stat to a row, parted by one thin line. */
+.wiki-limit-board {
+  display: grid;
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-limit-board > li {
+  display: grid;
+  grid-template-columns: 220px 132px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px 24px;
+  border-bottom: 1px solid var(--aov-line);
+  padding: 18px 0;
+  scroll-margin-top: calc(var(--wiki-header-height) + 24px);
+}
+.wiki-limit-board > li[data-current] {
+  background: color-mix(in srgb, var(--aov-accent) 8%, transparent);
+}
+.wiki-limit-stat {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+}
+.wiki-limit-stat > svg {
+  color: var(--aov-text-soft);
+}
+.wiki-limit-stat h3 {
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+}
+.wiki-limit-stat a {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-limit-stat a:hover {
+  color: var(--aov-text);
+  text-decoration: underline;
+}
+.wiki-limit-stat a:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-limit-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+}
+.wiki-limit-figures dt {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-limit-figures dd {
+  font: 700 1.625rem/1.875rem var(--wiki-font-reading);
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-limit-none {
+  text-wrap: balance;
+  font: var(--wiki-type-body);
+  color: var(--aov-muted);
+}
+.wiki-limit-lines {
+  font: var(--wiki-type-body);
+  display: grid;
+  max-width: 72ch;
+  gap: 6px;
+  color: var(--aov-text-soft);
+}
+@media (max-width: 899.98px) {
+  .wiki-limit-board > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 16px;
+    padding: 16px 0;
+  }
+  .wiki-limit-lines {
+    grid-column: 1 / -1;
+  }
+  .wiki-limit-board .wiki-limit-figures {
+    flex-wrap: nowrap;
+    text-align: right;
+  }
+  .wiki-limit-figures dd {
+    font: 700 1.375rem/1.625rem var(--wiki-font-reading);
+  }
+}
