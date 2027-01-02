@@ -10,6 +10,7 @@ import {
   passShowcase,
   passVideoKind,
   passYear,
+  seasonDays,
   readBattlePasses,
   shownSkins,
   titleCase,
@@ -364,6 +365,21 @@ test("a pass's days read as the lists write them, with the year once unless it c
   assert.equal(passDays("2026-12-01", "2027-01-13", "en-US"), "Dec 1, 2026 – Jan 13, 2027")
   assert.equal(passOpenMonth("2026-01-01", "vi-VN"), "01/2026")
   assert.equal(passOpenMonth("2026-01-01", "en-US"), "Jan 2026")
+})
+
+test("a pass another market opens first says whose days it shows; the VN server's own days name no market", () => {
+  const market = { code: "TW", source: "https://moba.garena.tw/news/show/5824" } as const
+  const { passes } = readBattlePasses(
+    [],
+    [],
+    [season(96), season(97, { from: "2027-01-06", to: "2027-01-31", market })],
+  )
+  const [first, home] = passes.map((pass) => pass.season!)
+  assert.deepEqual(first!.market, market)
+  assert.equal(seasonDays(first!, "vi-VN"), "06/01 – 31/01/2027 (Đài Loan)")
+  assert.equal(seasonDays(first!, "en-US"), "Jan 6 – Jan 31, 2027 (Taiwan)")
+  assert.equal(home!.market, null)
+  assert.equal(seasonDays(home!, "vi-VN"), "01/11 – 30/11/2026")
 })
 
 test("each skin of a hero that left the game is a prize of some pass, and is found by the prize's hero and name", () => {

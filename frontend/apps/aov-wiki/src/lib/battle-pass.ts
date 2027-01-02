@@ -1,7 +1,7 @@
 import { dateFormat } from "@aov/ui/lib/date-format"
-import { isVietnameseLocale, wordsIn } from "@aov/ui/lib/locale-text"
+import { isVietnameseLocale, marketName, wordsIn } from "@aov/ui/lib/locale-text"
 import type { LibraryVideo } from "@aov/ui/lib/video-library"
-import type { PassSeasonRow } from "./battle-pass-seasons"
+import type { PassMarket, PassSeasonRow } from "./battle-pass-seasons"
 
 /**
  * The battle passes (so su menh) of Lien Quan Mobile, read from what the Wiki already has: the official channels'
@@ -87,6 +87,12 @@ export function passDays(from: string, to: string, locale: string) {
   return `${start} – ${two(toDay)}/${two(toMonth)}/${toYear}`
 }
 
+/** A season's days, with the market they are of when that is not the VN server: "Jan 6 – Jan 31, 2027 (Taiwan)". */
+export function seasonDays({ from, to, market }: Pick<PassSeason, "from" | "to" | "market">, locale: string) {
+  const days = passDays(from, to, locale)
+  return market ? `${days} (${marketName(market.code, locale)})` : days
+}
+
 /** The skin fields a pass needs: which hero, its name and the label the game gives it. */
 export interface PassSkin {
   heroId: string
@@ -119,6 +125,8 @@ export interface PassSeason<Skin extends PassSkin = PassSkin> {
   wheel: PassPrize<Skin>[]
   /** The earlier passes whose skins it offered again; null for a pass with rewards of its own. */
   again: PassAgain<Skin> | null
+  /** The market whose days and rewards these are, while the VN server has not named its own; null for the VN server's. */
+  market: PassMarket | null
 }
 
 /** Reward skins of earlier passes that a pass offered again, one to pick at each level. */
@@ -436,6 +444,7 @@ function readSeason<Skin extends PassSkin>(
     picks: row.picks.map(([level, references]) => ({ level, prizes: prizes(references) })),
     wheel: prizes(row.wheel),
     again: row.again ? readAgain(row.again, byKey, seasons) : null,
+    market: row.market ?? null,
   }
 }
 

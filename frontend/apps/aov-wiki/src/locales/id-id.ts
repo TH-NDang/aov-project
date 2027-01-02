@@ -383,6 +383,7 @@ export const phrases: Phrases = {
   "Picks by level": "Pilihan per level",
   "Pass wheel": "Roda pass",
   "Rewards from": "Hadiah menurut",
+  "{0}'s announcement": "pengumuman {0}",
   "the Lien Quan Mobile wiki on Fandom": "wiki Lien Quan Mobile di Fandom",
   "Not on the Wiki yet": "Belum ada di Wiki",
   "Previous and next pass": "Pass sebelum dan sesudahnya",
@@ -1814,6 +1815,8 @@ export const phrases: Phrases = {
     "Pilih lagi skin, aksesori, dan efek dari pass 73–83.",
   "The APL 2026 pass: 20% of sales go to the teams.": "Pass APL 2026: 20% penjualan untuk tim peserta.",
   "The AIC 2026 pass: 20% of sales go to the teams.": "Pass AIC 2026: 20% penjualan untuk tim peserta.",
+  "{0} opens it first; the Vietnam server has not named its days yet.":
+    "{0} membukanya lebih dulu; server Vietnam belum mengumumkan tanggalnya.",
   "Memories 2024": "Kenangan 2024",
   "Memories 2025": "Kenangan 2025",
   Cinematic: "Sinematik",

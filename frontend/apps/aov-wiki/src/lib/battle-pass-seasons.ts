@@ -10,7 +10,8 @@
  *   that left the game also has a row in `RETIRED_PASS_SKINS`.
  *
  * A new pass is one more row at the end: its first and last day, then its rewards by level. One that only offers the
- * skins of earlier passes again names those passes in `again` instead of rewards.
+ * skins of earlier passes again names those passes in `again` instead of rewards. A pass another market opens before
+ * the VN server names its days is that market's row (`market`) until the VN days are out.
  */
 
 /** One pass as the season lists give it. */
@@ -31,6 +32,17 @@ export interface PassSeasonRow {
    * of its reward levels let the player pick one of the skins those passes gave at that level.
    */
   again?: readonly [from: number, to: number]
+  /**
+   * The market whose days, picks and wheel these are, for a pass the VN server has not named days for yet; absent for
+   * the VN server's own. The VN values replace the row's once they are out, and this goes.
+   */
+  market?: PassMarket
+}
+
+/** A market a pass can open in before the VN server, with where its days and rewards were read. */
+export interface PassMarket {
+  code: "TW" | "TH" | "ID"
+  source: string
 }
 
 /** Where the rewards come from, for the page's credit line. */
@@ -80,6 +92,8 @@ export const PASS_NOTES: Readonly<Record<number, readonly [string, string]>> = {
 export const PASS_NAMES: Readonly<Record<number, readonly [string, string]>> = {
   74: ["Hồi Ức 2024", "Memories 2024"],
   86: ["Hồi Ức 2025", "Memories 2025"],
+  // The theme as Liquipedia names it in English; the VN titles name it once its film is out.
+  97: ["Tidal Surge", "Tidal Surge"],
 }
 
 /** A skin of a hero that left the game. The Wiki keeps no page for that hero, so the pass page draws it from here. */
@@ -2093,5 +2107,18 @@ export const PASS_SEASONS: readonly PassSeasonRow[] = [
       "wisp-tieu-ronin-1",
       "veres-idol-giang-sinh-1",
     ],
+  },
+  {
+    number: 97,
+    from: "2027-01-06",
+    to: "2027-01-31",
+    rewards: [
+      [1, "ata-tidal-surge-wavebreaker-1"],
+      [20, "helen-tidal-surge-song-of-the-tides-1"],
+      [60, "omen-tidal-surge-raging-seas-1"],
+    ],
+    picks: [[40, ["hero:arduin", "hero:celica", "hero:dextra", "hero:lorion", "hero:ming"]]],
+    wheel: ["quillen-nguoi-gac-den-1", "astrid-tiec-bai-bien-1"],
+    market: { code: "TW", source: "https://moba.garena.tw/news/show/5824" },
   },
 ]

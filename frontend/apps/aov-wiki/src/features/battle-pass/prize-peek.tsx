@@ -9,7 +9,7 @@ import { SkinPassReward, useSkinPassReward } from "../../components/skin-pass-le
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { passDays, passMonth, type BattlePass } from "../../lib/battle-pass"
+import { passMonth, seasonDays, type BattlePass } from "../../lib/battle-pass"
 import type { RetiredPassSkin } from "../../lib/battle-pass-seasons"
 import { heroCatalogQuery, heroPricesQuery, type HeroListItem } from "../../lib/hero-api"
 import type { HeroPrice } from "../../lib/hero-order"
@@ -251,11 +251,7 @@ export function PassPeek({
   const { locale } = useWikiContext()
   const text = useWikiText()
   const pictures = coverPictures(pass, heroes)
-  const when = pass.season
-    ? passDays(pass.season.from, pass.season.to, locale)
-    : pass.firstAt
-      ? passMonth(pass.firstAt, locale)
-      : null
+  const when = pass.season ? seasonDays(pass.season, locale) : pass.firstAt ? passMonth(pass.firstAt, locale) : null
   return (
     <HoverCard openDelay={OPEN_DELAY} closeDelay={CLOSE_DELAY}>
       <HoverCardTrigger asChild>{children}</HoverCardTrigger>
