@@ -21,6 +21,7 @@ const TIERS: Partial<Record<SkinFeatureKind, SkinFeatureTier>> = {
   shades: "special",
   burst: "special",
   pose: "special",
+  ace: "special",
   wings: "exclusive",
   monster: "exclusive",
 }

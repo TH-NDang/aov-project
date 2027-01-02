@@ -883,7 +883,7 @@ không có danh sách.
 |---|---|
 | list_id | UUID NOT NULL, FK → `hero.hero_skin_feature_list(id)` |
 | position | INTEGER NOT NULL ≥ 0 |
-| kind | VARCHAR(16) NULL — icon trước dòng: `SKILL`, `SOUND`, `VOICE`, `SCENE`, `RECALL`, `FRAME`, `SPARKLE`, `DANCER`, `MASKS`, `LOOK`, `STAR`, `SHADES`, `BURST`, `POSE`, `WINGS`, `MONSTER`; null là dòng tiêu đề game viết không kèm icon (tên trang phục Quán quân) |
+| kind | VARCHAR(16) NULL — icon trước dòng: `SKILL`, `SOUND`, `VOICE`, `SCENE`, `RECALL`, `FRAME`, `SPARKLE`, `DANCER`, `MASKS`, `LOOK`, `STAR`, `SHADES`, `BURST`, `POSE`, `ACE` (`V139`), `WINGS`, `MONSTER`; null là dòng tiêu đề game viết không kèm icon (tên trang phục Quán quân) |
 | text | VARCHAR(200) NOT NULL — chữ của dòng, không rỗng (CHECK) |
 | translated_from | VARCHAR(200) NULL (`V130`) — chữ gốc của game khi `text` là do Wiki tự dịch, không rỗng (CHECK); null là chữ của chính game |
 
