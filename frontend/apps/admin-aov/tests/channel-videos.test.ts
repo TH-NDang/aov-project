@@ -32,6 +32,7 @@ test("an edit carries the version it was made on and leaves the title reading al
   const { calls, api } = recorder()
   await api.update(video, { category: "GUIDE" })
   await api.update(video, { automatic: true })
+  await api.update(video, { unlinked: true })
   assert.equal(calls[0]?.path, `/admin/videos/${video.id}`)
   assert.equal(calls[0]?.init?.method, "PUT")
   assert.deepEqual(JSON.parse(String(calls[0]?.init?.body)), {
@@ -40,6 +41,7 @@ test("an edit carries the version it was made on and leaves the title reading al
     category: "GUIDE",
   })
   assert.deepEqual(JSON.parse(String(calls[1]?.init?.body)), { expectedVersion: 7, automatic: true })
+  assert.deepEqual(JSON.parse(String(calls[2]?.init?.body)), { expectedVersion: 7, automatic: false, unlinked: true })
 })
 
 test("a spent YouTube quota reads in the editors' words", () => {

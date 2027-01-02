@@ -6,6 +6,7 @@ import com.wikiaov.community.community.internal.library.application.port.HeroNam
 import com.wikiaov.community.community.internal.library.persistence.LibraryVideoRepository;
 import com.wikiaov.community.community.internal.library.persistence.VideoChannelRepository;
 import com.wikiaov.community.community.internal.pages.persistence.PageRepository;
+import com.wikiaov.community.tournament.RecordedMatches;
 import java.time.Clock;
 import java.time.Duration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -41,10 +42,16 @@ class LibraryConfiguration {
     }
 
     @Bean
+    MatchLinking matchLinking(LibraryVideoRepository videos, RecordedMatches matches,
+            PlatformTransactionManager transactions, LibraryCache cache) {
+        return new MatchLinking(videos, matches, new TransactionTemplate(transactions), cache, Clock.systemUTC());
+    }
+
+    @Bean
     VideoLibrary videoLibrary(VideoChannelRepository channels, LibraryVideoRepository videos, PageRepository pages,
             LibrarySync sync, HeroNames heroNames, YouTubeSource source, YouTubeBudget budget, LibraryCache cache,
-            TitleRereading rereading) {
-        return new VideoLibrary(channels, videos, pages, sync, heroNames, source, budget, cache, rereading,
+            TitleRereading rereading, MatchLinking linking) {
+        return new VideoLibrary(channels, videos, pages, sync, heroNames, source, budget, cache, rereading, linking,
                 Clock.systemUTC());
     }
 }

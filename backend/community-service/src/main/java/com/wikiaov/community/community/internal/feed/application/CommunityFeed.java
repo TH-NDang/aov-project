@@ -122,8 +122,10 @@ public class CommunityFeed {
     @Transactional(readOnly = true)
     public Map<String, FeedChannel> channels() {
         var channels = officialPages();
-        Stream.concat(regional.channels().stream().map(OfficialChannel::channel),
-                creators.videos().stream().map(FeedVideo::channel))
+        // The book of channels finds a page by the address it names, also where the library knows none.
+        regional.channels().stream().map(OfficialChannel::channel).forEach(channel -> channels.merge(channel.id(),
+                channel, (held, listed) -> held.pageId() == null ? listed : held));
+        creators.videos().stream().map(FeedVideo::channel)
                 .forEach(channel -> channels.putIfAbsent(channel.id(), channel));
         return channels;
     }
@@ -280,7 +282,7 @@ public class CommunityFeed {
             return List.of();
         }
         var pages = officialPages();
-        return library.shown(new PublicFilter(form, null, subject.id(), null, null, null), 0, VideoLibrary.NEWEST)
+        return library.shown(PublicFilter.ofHero(form, subject.id()), 0, VideoLibrary.NEWEST)
                 .items()
                 .stream().map(video -> view(video, pages)).toList();
     }

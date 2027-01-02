@@ -35,6 +35,7 @@ import type {
   YouTubeVideoPage,
   SuggestedPerson,
 } from "@aov/community-contracts"
+import type { LibraryVideo } from "@aov/ui/lib/video-library"
 import {
   competitionPagePlayerNames,
   feedVideoPlayerName,
@@ -79,6 +80,8 @@ export const communityApi = {
     communityRequest<{ items: FeedVideo[] }>(list(`/feed/videos/${id(videoId)}/next`, { size: String(size) })).then(
       feedVideosPlayerNames,
     ),
+  /** The official channels' videos that follow a player through a match (ADR-111): of a `playerId` or a `seriesId`. */
+  playerViews: (query: Query) => communityRequest<PageSlice<LibraryVideo>>(list("/videos", query)),
   /** What the site's channels broadcast now, soon and lately (ADR-089). */
   liveNow: () => communityRequest<LiveNow>("/feed/live").then(livePlayerNames),
   /** The official channels' videos: `region` (or `GLOBAL`) and `channel` narrow them. */

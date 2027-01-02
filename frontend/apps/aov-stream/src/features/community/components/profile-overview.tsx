@@ -9,6 +9,7 @@ import { usePageLayout, type PageLayout } from "@aov/ui/hooks/use-page-layout"
 import { CompetitionCard } from "../../../components/competition-card"
 import { FormerLogos } from "../../../components/former-logos"
 import { PlayerBrief } from "../../../components/player-brief"
+import { PlayerViews } from "../../../components/player-views"
 import { PostSpotlight } from "../../../components/post-spotlight"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -119,6 +120,7 @@ export function ProfileOverview({
         <PlayerBrief playerId={profile.entityId} more={() => open("competitions")} />
       )}
       {playing && teamId && <Teammates view={playing} teamId={teamId} playerId={profile.entityId!} />}
+      {profile.kind === "PLAYER" && profile.entityId && <PlayerViews playerId={profile.entityId} />}
       <PostSpotlight about={about} name={content.shortName || content.name} />
       {!former && squad}
       {profile.kind === "ORGANIZATION" && (

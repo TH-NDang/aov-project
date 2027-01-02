@@ -11,6 +11,7 @@ import {
   type LibraryCategoryRow,
   type LibraryVideo,
 } from "@aov/ui/lib/video-library"
+import { holdsVideo, inReadersLanguage } from "@aov/ui/lib/player-view"
 import { OfficialVideoTheater } from "../../components/official-videos/official-theater"
 import { ShortsPlayer } from "../../components/official-videos/shorts-player"
 import { useHeroFaces } from "../../components/official-videos/use-hero-faces"
@@ -73,10 +74,10 @@ export function VideosPage() {
   // A form of a hero with forms also lists the videos that name its hero without the form (ADR-024).
   const holderId = heroId ? faces.get(heroId)?.holderId : undefined
   const about = useMemo(() => (heroId ? [heroId, ...(holderId ? [holderId] : [])] : NO_HEROES), [heroId, holderId])
-  const shorts = useInfiniteQuery(libraryListQuery({ form: "SHORT", heroId: heroId ?? undefined, holderId }))
+  const shorts = useInfiniteQuery(libraryListQuery({ form: "SHORT", heroId: heroId ?? undefined, holderId, locale }))
   const listed = show === "shorts" || show === "all" ? undefined : show
   const videos = useInfiniteQuery({
-    ...libraryListQuery({ form: "VIDEO", category: listed, heroId: heroId ?? undefined, holderId }),
+    ...libraryListQuery({ form: "VIDEO", category: listed, heroId: heroId ?? undefined, holderId, locale }),
     enabled: show !== "shorts" && (show !== "all" || !!heroId),
   })
   const shortList = useMemo(() => shorts.data?.pages.flatMap((page) => page.items) ?? NO_VIDEOS, [shorts.data])
@@ -94,20 +95,28 @@ export function VideosPage() {
     )
 
   // A link can name a Short or a video older than the part of the list loaded so far.
-  const shortMissing = !!short.id && shorts.isSuccess && !shortList.some((video) => video.id === short.id)
+  const shortMissing = !!short.id && shorts.isSuccess && !shortList.some((video) => holdsVideo(video, short.id))
   const lonelyShort = useQuery(libraryVideoQuery(shortMissing ? short.id : null))
   const playerShorts = useMemo(
     () => (shortMissing && lonelyShort.data ? [lonelyShort.data, ...shortList] : shortList),
     [shortMissing, lonelyShort.data, shortList],
   )
-  const rows = overview.data?.categories ?? NO_ROWS
+  // The start of the library is one answer for every reader, so the version in their language is put first here.
+  const rows = useMemo(
+    () =>
+      overview.data?.categories.map((row) => ({
+        ...row,
+        videos: row.videos.map((video) => inReadersLanguage(video, locale)),
+      })) ?? NO_ROWS,
+    [overview.data, locale],
+  )
   const shelves = useMemo(() => freshShelves(rows), [rows])
   const shelfShorts = useMemo(() => (heroId ? shortList : freshShorts(shortList)).slice(0, 16), [heroId, shortList])
   const theaterList = useMemo(() => {
     if (!watch.id) return NO_VIDEOS
-    if (videoList.some((video) => video.id === watch.id)) return videoList
-    const shelf = shelves.find((row) => row.videos.some((video) => video.id === watch.id))
-    return (shelf ?? rows.find((row) => row.videos.some((video) => video.id === watch.id)))?.videos ?? NO_VIDEOS
+    const holds = (videos: readonly LibraryVideo[]) => videos.some((video) => holdsVideo(video, watch.id))
+    if (holds(videoList)) return videoList
+    return (shelves.find((row) => holds(row.videos)) ?? rows.find((row) => holds(row.videos)))?.videos ?? NO_VIDEOS
   }, [watch.id, videoList, shelves, rows])
   const lonelyVideo = useQuery(
     libraryVideoQuery(watch.id && overview.isSuccess && !theaterList.length ? watch.id : null),

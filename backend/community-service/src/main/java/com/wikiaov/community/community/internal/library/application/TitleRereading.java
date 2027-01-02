@@ -67,7 +67,7 @@ public class TitleRereading {
         for (var row : batch) {
             boolean touched = false;
             if (!row.isCategoryByEditor()) {
-                var category = TitleReading.category(row.getTitle());
+                var category = TitleReading.category(row.getTitle(), row.isPlayerView());
                 touched |= category != row.getCategory();
                 row.setCategory(category);
             }

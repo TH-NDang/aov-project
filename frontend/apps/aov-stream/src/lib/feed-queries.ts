@@ -95,6 +95,19 @@ export const videosAfterQuery = (videoId: string) =>
     staleTime: 10 * FRESH,
   })
 
+/**
+ * The videos that follow a player through a match, newest first: those of one player, or those of one match. One that
+ * several channels have comes once, as the channel of the reader's language has it where that one does.
+ */
+export const playerViewsQuery = (whose: { playerId: string } | { seriesId: string }, locale: string) =>
+  infiniteQueryOptions({
+    queryKey: communityKeys.playerViews(whose, locale),
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) => communityApi.playerViews({ ...whose, locale, page: String(pageParam), size: "24" }),
+    getNextPageParam: nextPageOf,
+    staleTime: 10 * FRESH,
+  })
+
 const known = (video: LiveVideo): video is LiveVideo & { id: string } => video.id !== null
 
 /** What the site's channels broadcast now, soon and lately. */

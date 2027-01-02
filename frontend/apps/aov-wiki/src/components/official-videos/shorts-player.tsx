@@ -1,9 +1,12 @@
+import { useMemo } from "react"
 import { Link } from "react-router"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@aov/ui/components/public-overlay"
 import { ShortsReel } from "@aov/ui/components/shorts-reel"
+import { asVersion, playerViewTitle } from "@aov/ui/lib/player-view"
 import { compactViews, libraryWatchUrl, publishedAgo, type LibraryVideo } from "@aov/ui/lib/video-library"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { WikiIcon } from "../wiki-icon"
+import { ChannelVersions } from "./channel-versions"
 import { facesOf, type HeroFace } from "./use-hero-faces"
 import "./shorts-player.css"
 
@@ -18,14 +21,29 @@ function ShortChannel({ video }: { video: LibraryVideo }) {
   )
 }
 
-/** What a Short is: its title, when it went up, its views and the heroes it names. */
-function ShortCaption({ video, faces }: { video: LibraryVideo; faces: HeroFace[] }) {
+/**
+ * What a Short is: its title, when it went up, its views and the heroes it names. One that follows a player through a
+ * match is named by both over the channel's title, with the other channels that have it.
+ */
+function ShortCaption({
+  video,
+  faces,
+  onSelect,
+}: {
+  video: LibraryVideo
+  faces: HeroFace[]
+  onSelect: (id: string) => void
+}) {
   const { locale, href } = useWikiContext()
   const text = useWikiText()
   const views = compactViews(video.viewCount, locale)
+  const named = playerViewTitle(video, locale)
   return (
     <div className="wiki-shorts-caption">
-      <p className="wiki-shorts-title">{video.title}</p>
+      {named && <strong className="wiki-shorts-named">{named}</strong>}
+      <p className="wiki-shorts-title" data-under={named ? "" : undefined} lang={video.channel.locale || undefined}>
+        {video.title}
+      </p>
       <span className="wiki-shorts-meta">
         {views && <span>{views}</span>}
         <span>{publishedAgo(video.publishedAt, locale)}</span>
@@ -43,6 +61,7 @@ function ShortCaption({ video, faces }: { video: LibraryVideo; faces: HeroFace[]
           ))}
         </span>
       )}
+      <ChannelVersions video={video} onSelect={onSelect} />
     </div>
   )
 }
@@ -52,7 +71,7 @@ function ShortCaption({ video, faces }: { video: LibraryVideo; faces: HeroFace[]
  * Closed while `openId` names none of them. Near the end of what is loaded `onMore` asks for the next part.
  */
 export function ShortsPlayer({
-  shorts,
+  shorts: listed,
   openId,
   faces,
   hasMore,
@@ -69,6 +88,8 @@ export function ShortsPlayer({
   onClose: () => void
 }) {
   const text = useWikiText()
+  // A channel's version of a Short plays in its place.
+  const shorts = useMemo(() => listed.map((video) => asVersion(video, openId)), [listed, openId])
   const current = shorts.find((video) => video.id === openId)
   return (
     <Dialog open={!!current} mobileDrawer={false} onOpenChange={(next) => !next && onClose()}>
@@ -86,7 +107,7 @@ export function ShortsPlayer({
             onSelect={onSelect}
             onLeave={onClose}
             who={(video) => <ShortChannel video={video} />}
-            about={(video) => <ShortCaption video={video} faces={facesOf(faces, video.heroIds)} />}
+            about={(video) => <ShortCaption video={video} faces={facesOf(faces, video.heroIds)} onSelect={onSelect} />}
           />
         )}
       </DialogContent>

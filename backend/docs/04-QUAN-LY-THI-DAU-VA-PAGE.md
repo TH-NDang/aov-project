@@ -2157,13 +2157,20 @@ eSports-Garena". Chủ dự án chọn video mới lên Wiki ngay; Admin ẩn, �
 - Video góc nhìn tuyển thủ có nhiều ván, mỗi ván một tướng: các ván và mốc giờ đọc từ mô tả video, hoặc từ câu kể tướng
   khi mô tả không có danh sách ván (ADR-105, 02/01/2027). Video được gắn đủ các tướng đó. Kênh hay thêm danh sách ván sau
   khi đăng nên mô tả được đọc lại cùng lượt xem.
+- Video góc nhìn có loại riêng "Góc nhìn tuyển thủ" và lấy thêm từ kênh Đài Loan và Thái Lan, hai kênh này chỉ lấy loại đó
+  (`scope` là `PLAYER_VIEW`). Mỗi video được nối với tuyển thủ và trận đã ghi trong 12 ngày trước ngày đăng, nhờ tên trong
+  tiêu đề, mô tả và tướng của từng ván; không chắc thì để trống (ADR-111, 02/01/2027). Ván mới công bố thì nối lại.
+- Nhiều kênh đăng cùng một tuyển thủ trong cùng một trận thì gộp thành một thẻ, mở bản của kênh nói tiếng người đọc, chọn
+  kênh khác dưới trình phát. Thẻ ghi "Góc nhìn KHOA: SGP gặp FW" theo ngôn ngữ người đọc, tiêu đề của kênh ở dưới.
+- Stream hiện các video này ở trang tuyển thủ và trang trận (`GET /videos?playerId=` và `?seriesId=`).
 - Kênh tắt "Tự hiện" thì video mới của nó thành nháp; kênh tắt "Đọc kênh" thì không đọc nữa, video đã có vẫn hiện.
 - Wiki: mục "Video" (Tin tức), trình xem Shorts dọc; trang tướng gom video của kênh và của Wiki vào một mục "Video" chia tab,
   mỗi tab đếm mọi video cùng loại (06/12/2026). Tâm điểm và hướng dẫn đăng trước lần gần nhất tướng được
   làm lại, đổi chiêu hoặc đổi tên nằm ở tab "Nội dung cũ" và không lên thẻ Tâm điểm tướng (22/12/2026).
 - Ở trang tướng và mục "Video" lọc theo tướng, video có nhiều ván mở ngay ván của tướng đó, thẻ ghi "Ván 3, từ 2:47". Trình
   phát có một hàng ván với mặt tướng và mốc giờ để nhảy tới.
-- Admin: trang "Kênh chính thức" trong Quản lý game.
+- Admin: trang "Kênh chính thức" trong Quản lý game. Video góc nhìn ghi tuyển thủ và trận đã nối; "Bỏ nối" gỡ hẳn, "Theo
+  tiêu đề" để máy nối lại.
 
 ## Tự cập nhật giải đang diễn ra (04/12/2026, ADR-049)
 
@@ -2556,6 +2563,12 @@ bật và tự hiện, nối với page Stream của kênh khi có.
 V073 phục vụ "Tướng của từng ván trong video góc nhìn" (ADR-105): `community.library_video` thêm `games` (mảng jsonb {number,
 seconds, pick là chữ kênh viết, heroId hoặc null}, mặc định rỗng) và `player_words` (các câu của mô tả khi không có danh
 sách ván, chỉ với video góc nhìn). Không điền dữ liệu cũ: video 30 ngày gần nhất có dữ liệu ở lần đọc lại lượt xem.
+
+V074 phục vụ "Nối video góc nhìn với tuyển thủ và trận" (ADR-111): `community.library_video` thêm `player_view`,
+`player_match` (jsonb {playerId, playerName, match null khi chưa chắc, hoặc {seriesId, competitionId, competitionName,
+playedAt, teams, games}}) và `match_by_editor`, loại `PLAYER_VIEW` cùng ba index một phần theo tuyển thủ, theo trận và theo
+ngày; video có "góc nhìn" trong tiêu đề được chuyển sang loại đó trừ khi biên tập viên đã chọn. `community.video_channel`
+thêm `scope` (ALL | PLAYER_VIEW) và hai kênh Đài Loan, Thái Lan.
 
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
