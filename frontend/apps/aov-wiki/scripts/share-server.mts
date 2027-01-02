@@ -6,6 +6,7 @@
  * drawing library or its fonts fails its build check instead of the first shared link.
  */
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
+import { cardStore } from "./share/card-store.mts"
 import { shareCatalogs, shareGuides, shareHeroArt, shareSkins } from "./share/catalog.mts"
 import { registerFonts } from "./share/canvas.mts"
 import { drawBuild } from "./share/draw-build.mts"
@@ -41,7 +42,7 @@ const server = createShareServer({
   heroArtOf: shareHeroArt(apiBase),
   guideOf: shareGuides(apiBase),
   patches: sharePatches(apiBase, catalogOf),
-  picture: pictureReader(mediaBase),
+  cards: cardStore(pictureReader(mediaBase)),
 })
 server.listen(port, () => console.log(`share-cards listens on ${port} for ${siteUrl}`))
 

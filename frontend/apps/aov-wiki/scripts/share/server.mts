@@ -56,23 +56,18 @@ import {
   type SharedGuide,
   type SharedLineup,
 } from "../../src/features/modes/shared-lineup.ts"
+import { end, sendCard, type Answer, type CardStore } from "./card-store.mts"
 import type { ShareCatalog } from "./catalog.mts"
 import { drawBuild } from "./draw-build.mts"
 import { drawEntry } from "./draw-entry.mts"
 import { drawLineup } from "./draw-lineup.mts"
 import { drawPatch } from "./draw-patch.mts"
+import { pageFile } from "./page-file.mts"
 import type { SharePatches } from "./patches.mts"
 import { drawSection } from "./draw-section.mts"
 import { sectionCardOf, sectionScene } from "./section-card.mts"
 import type { PictureReader } from "./pictures.mts"
-import { Recent } from "./recent.mts"
 
-/** Cards kept drawn, about 120 KB each. */
-const KEPT_CARDS = 200
-/** Cards drawn at once; past this a request is turned away instead of piling up. */
-const MOST_DRAWING = 12
-const DAY_S = 86_400
-const MOMENT_S = 300
 /** A real build's query stays far below this; a longer one is not read. */
 const LONGEST_QUERY = 4_000
 
@@ -88,13 +83,9 @@ export interface ShareServerOptions {
   /** The published guide of a mode in a language, null for a mode without one. */
   guideOf: (code: string, locale: WikiLocale) => Promise<SharedGuide | null>
   patches: SharePatches
-  picture: PictureReader
-}
-
-interface Card {
-  image: Buffer
-  /** Every picture was there; a card that misses one is drawn again for the next reader. */
-  whole: boolean
+  cards: CardStore
+  /** Stream's links, which the same service describes and draws; null for an address that is none of them. */
+  streamLink?: (url: URL) => Answer | null
 }
 
 /**
@@ -113,11 +104,11 @@ interface Card {
  * - the skin library with a skin open over it (`?skin=`): its head describes the skin, whose own artwork is the picture;
  * - the page of a patch with a place in its notes named by its query (`?hero=`, `?part=`, ADR-087), and
  *   `/share/patch/<language>/<code>.jpg` with the same query, or with none for the patch as a whole.
+ *
+ * Stream's links and their pictures are answered here too, by what `streamLink` gives for them (ADR-103).
  */
 export function createShareServer(options: ShareServerOptions) {
-  const { siteDir, siteUrl, catalogOf, skinsOf, heroArtOf, guideOf, patches, picture } = options
-  const cards = new Recent<Card>(KEPT_CARDS)
-  const drawing = new Map<string, Promise<Card>>()
+  const { siteDir, siteUrl, catalogOf, skinsOf, heroArtOf, guideOf, patches, cards, streamLink } = options
   let logo: Promise<Image | null> | undefined
   /** The Wiki's logo, the file of the site it serves that the header shows; a card is drawn without it as well. */
   const readLogo = () =>
@@ -125,39 +116,11 @@ export function createShareServer(options: ShareServerOptions) {
       .then(loadImage)
       .catch(() => null))
 
-  /**
-   * The card kept under its address, or the one being drawn; null when too many are being drawn already. `lacking` is
-   * for the drawing to say that it goes without something but a picture.
-   */
-  function cardOf(
+  /** The card kept under its address, drawn with the Wiki's logo where it is not. */
+  const cardOf = (
     key: string,
     draw: (picture: PictureReader, logo: Image | null, lacking: () => void) => Promise<Buffer>,
-  ) {
-    const held = cards.get(key)
-    if (held) return Promise.resolve(held)
-    const started = drawing.get(key)
-    if (started) return started
-    if (drawing.size >= MOST_DRAWING) return null
-    let whole = true
-    const lacking = () => {
-      whole = false
-    }
-    const pictureOrGap: PictureReader = async (url) => {
-      const found = await picture(url)
-      if (!found) lacking()
-      return found
-    }
-    const next = readLogo()
-      .then((own) => draw(pictureOrGap, own, lacking))
-      .then((image) => {
-        const card = { image, whole }
-        if (whole) cards.set(key, card)
-        return card
-      })
-      .finally(() => drawing.delete(key))
-    drawing.set(key, next)
-    return next
-  }
+  ) => cards(key, async (picture, lacking) => draw(picture, await readLogo(), lacking))
 
   /** The build a link keeps, its hero in the skin the link names when that skin is one of the hero's. */
   async function buildOf(params: URLSearchParams, catalog: ShareCatalog, code: string, locale: WikiLocale) {
@@ -201,23 +164,6 @@ export function createShareServer(options: ShareServerOptions) {
   const lineupCardOf = (lineup: SharedLineup, locale: WikiLocale, prefix: string) =>
     cardOf(sharedLineupPicture(lineup, prefix), (pictures, own) => drawLineup(lineup, locale, pictures, own))
 
-  /**
-   * A card kept a day where it is whole and current; one missing a picture, or older than the page, is drawn again.
-   * One asked for without the page's stamp is kept for a moment only.
-   */
-  function sendCard(response: ServerResponse, card: Card, current: boolean | "moment" = true) {
-    end(
-      response,
-      200,
-      {
-        "content-type": "image/jpeg",
-        "cache-control":
-          card.whole && current ? `public, max-age=${current === "moment" ? MOMENT_S : DAY_S}` : "no-store",
-      },
-      card.image,
-    )
-  }
-
   async function answerPicture(url: URL, response: ServerResponse) {
     const [, prefix, file] = url.pathname.slice(SHARED_BUILD_PATH.length).match(/^\/([a-z]+)\/([^/]+)\.jpg$/) ?? []
     const locale = WIKI_LOCALES.find((row) => row.prefix === prefix)?.locale
@@ -227,7 +173,6 @@ export function createShareServer(options: ShareServerOptions) {
     const build = await buildOf(url.searchParams, catalog, code === NO_HERO ? "" : code, locale)
     if (isEmptyBuild(build.query)) return end(response, 404)
     const card = await buildCardOf(build, catalog, locale, prefix!, isTallCard(url.searchParams))
-    if (!card) return end(response, 503, { "retry-after": "5" })
     // One without the skin or the stats it was asked to show is drawn again for the next reader.
     const asked = readBuildLook(url.searchParams)?.skin
     sendCard(response, card, (!asked || !!build.skin) && statsOf(build, catalog, locale) !== null)
@@ -242,7 +187,6 @@ export function createShareServer(options: ShareServerOptions) {
     const lineup = readSharedLineup(url.search, guide)
     if (!lineup.units.length) return end(response, 404)
     const card = await lineupCardOf(lineup, locale, prefix!)
-    if (!card) return end(response, 503, { "retry-after": "5" })
     sendCard(response, card)
   }
 
@@ -257,7 +201,6 @@ export function createShareServer(options: ShareServerOptions) {
     if (!entry) return end(response, 404)
     const card = entryCard(tab, entry, locale)
     const drawn = await cardOf(entryCardPath(card, prefix!), (pictures, own) => drawEntry(card, pictures, own))
-    if (!drawn) return end(response, 503, { "retry-after": "5" })
     // The page names the card it was written with; a page newer than the catalog here gets no card to keep.
     sendCard(response, drawn, url.searchParams.get("v") === entryCardStamp(card))
   }
@@ -285,7 +228,6 @@ export function createShareServer(options: ShareServerOptions) {
     const link = locale && (await patchLink(decodeURIComponent(file!), url.searchParams, locale))
     if (!link) return end(response, 404)
     const drawn = await patchCardOf(link.card, locale)
-    if (!drawn) return end(response, 503, { "retry-after": "5" })
     // The app shows a reader the picture before its page has a stamp of it, so that address keeps it for a moment.
     const stamp = url.searchParams.get("v")
     sendCard(response, drawn, stamp === null ? "moment" : stamp === drawnStamp(link.card))
@@ -320,17 +262,7 @@ export function createShareServer(options: ShareServerOptions) {
     // The address stays while the catalog changes; the card kept here is drawn again when what it shows does.
     const kept = `${SECTION_CARD_PATH}/${section}/${prefix}#${cardStamp(card)}`
     const drawn = await cardOf(kept, (pictures, own) => drawSection(card, pictures, own))
-    if (!drawn) return end(response, 503, { "retry-after": "5" })
     sendCard(response, drawn, url.searchParams.get("v") === sectionCardStamp(section, card.name))
-  }
-
-  /** The page as Caddy looks for it: its own file, else the one for addresses without a file. */
-  async function pageFile(pathname: string) {
-    const own = path.resolve(siteDir, `.${decodeURIComponent(pathname)}`, "index.html")
-    const inside = own.startsWith(path.resolve(siteDir) + path.sep)
-    return (
-      (inside && (await readFile(own, "utf8").catch(() => null))) || readFile(path.join(siteDir, "200.html"), "utf8")
-    )
   }
 
   /** The library's page describing the skin open over it. Facebook reads the preview again from og:url, so it is named. */
@@ -343,7 +275,7 @@ export function createShareServer(options: ShareServerOptions) {
   }
 
   async function describedPage(url: URL) {
-    const html = await pageFile(url.pathname)
+    const html = await pageFile(siteDir, url.pathname)
     try {
       const locale = WIKI_LOCALES.find((row) => url.pathname.startsWith(`/${row.prefix}/`))!.locale
       if (isSharedSkin(url)) return await skinPage(html, url, locale)
@@ -383,6 +315,8 @@ export function createShareServer(options: ShareServerOptions) {
     if (request.url === "/health") return end(response, 200, { "content-type": "text/plain" }, "ok")
     const url = URL.parse(request.url ?? "", siteUrl)
     if (!url || url.search.length > LONGEST_QUERY) return end(response, 400)
+    const stream = streamLink?.(url)
+    if (stream) return stream(response)
     if (url.pathname.startsWith(`${SHARED_BUILD_PATH}/`)) return answerPicture(url, response)
     if (url.pathname.startsWith(`${ENTRY_CARD_PATH}/`)) return answerEntry(url, response)
     if (url.pathname.startsWith(`${SHARED_LINEUP_PATH}/`)) return answerLineup(url, response)
@@ -443,9 +377,4 @@ function sharedPatchName(url: URL) {
   const name = address.kind === "page" && address.internalPath.match(/^\/updates\/([^/]+)$/)?.[1]
   const named = [...PATCH_PLACE_PARAMS, TEST_PATCH_PARAM].some((param) => url.searchParams.get(param))
   return name && named ? decodeURIComponent(name) : undefined
-}
-
-function end(response: ServerResponse, status: number, headers: Record<string, string> = {}, body?: Buffer | string) {
-  response.writeHead(status, { ...headers, "content-length": Buffer.byteLength(body ?? "") })
-  response.end(body)
 }
