@@ -920,9 +920,14 @@ public final class TournamentContent {
         NOTE
     }
 
+    /**
+     * What a team took. BOSS is the monster that stands on the map from 15:00 (the tyrant Dark Slayer, the tyrant Abyssal
+     * Dragon or King Kong), once the Dark Slayer and the Abyssal Dragon have left it; which of the three is not recorded.
+     */
     public enum ObjectiveKind {
         DARK_SLAYER,
         ABYSSAL_DRAGON,
+        BOSS,
         TURRET,
         BASE,
         OTHER

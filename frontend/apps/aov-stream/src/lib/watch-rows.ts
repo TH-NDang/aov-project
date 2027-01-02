@@ -11,6 +11,7 @@ export const LEADS = {
   BASE: 25,
   DARK_SLAYER: 12,
   ABYSSAL_DRAGON: 12,
+  BOSS: 12,
   OTHER: 12,
   KILL: 8,
   NOTE: 10,

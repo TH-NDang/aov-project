@@ -1,6 +1,6 @@
 import unittest
 
-from score_line import fit, kills
+from score_line import fit, gains
 
 
 def sure(*numbers):
@@ -22,23 +22,23 @@ class FitTest(unittest.TestCase):
         self.assertLessEqual(fit(sure(3, 5, 9), final=6)[2], 6)
 
 
-class KillsTest(unittest.TestCase):
+class GainsTest(unittest.TestCase):
     def test_a_kill_lies_between_the_last_old_and_the_first_new_number(self):
         readings = sure(0, 1, None, 3)
 
-        self.assertEqual(kills("RED", [20, 35, 50, 65], readings, fit(readings)),
+        self.assertEqual(gains("KILL", "RED", [20, 35, 50, 65], readings, fit(readings)),
                          [("KILL", "RED", 1, 20, 35), ("KILL", "RED", 2, 35, 65)])
 
     def test_kills_after_the_last_frame_lie_before_the_end_of_the_game(self):
         readings = sure(0, 1)
 
-        self.assertEqual(kills("RED", [20, 35], readings, fit(readings), end=46, final=4),
+        self.assertEqual(gains("KILL", "RED", [20, 35], readings, fit(readings), end=46, final=4),
                          [("KILL", "RED", 1, 20, 35), ("KILL", "RED", 3, 35, 46)])
 
     def test_frames_that_stop_long_before_the_end_tell_nothing_of_the_last_kills(self):
         readings = sure(0, 1)
 
-        self.assertEqual(kills("RED", [20, 35], readings, fit(readings), end=500, final=4),
+        self.assertEqual(gains("KILL", "RED", [20, 35], readings, fit(readings), end=500, final=4),
                          [("KILL", "RED", 1, 20, 35)])
 
 

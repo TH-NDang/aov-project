@@ -112,6 +112,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [101](adr/ADR-101-ban-thu-nghiem-nhan-chinh-sua-cua-ban-dang-choi.md) | Bản ghi tướng của bản thử nghiệm nhận chỉnh sửa của bản đang chơi: gộp ba bên khi xuất bản, giữ giá trị riêng của bản thử nghiệm, nên đăng sẵn mô tả chiêu được; bộ viết số vào mô tả đọc đủ năm ngôn ngữ |
 | [102](adr/ADR-102-tu-nhan-ra-giao-tranh.md) | Tự nhận ra giao tranh từ video: đọc tỉ số mạng và đồng hồ ở đỉnh hình trên khung mỗi 15 giây, chỗ đánh từ bản đồ nhỏ; phần hình cần đọc được giữ lại khi đọc trang bị; ghi nháp vào ván chưa có pha nào, mã `auto-…` |
 | [105](adr/ADR-105-tuong-trong-video-goc-nhin.md) | Tướng của từng ván trong video góc nhìn tuyển thủ: đọc danh sách ván kèm mốc giờ, hoặc các câu kể tướng, từ mô tả video; gắn đủ tướng, trang tướng mở video đúng ván của tướng, trình phát có nút nhảy tới từng ván |
+| [110](adr/ADR-110-boss-la-muc-tieu-rieng.md) | Boss từ phút 15 là mục tiêu riêng (`BOSS`) thay vì nằm chung với Tà thần; bộ đọc video ghi trụ, Rồng, Tà thần, boss từ các ô đếm ở đỉnh hình; migration V075 sửa các ván đã ghi |
 | [111](adr/ADR-111-noi-video-goc-nhin-voi-tuyen-thu-va-tran.md) | Video góc nhìn từ kênh Việt Nam, Đài Loan, Thái Lan được nối với đúng tuyển thủ và trận đã ghi nhờ tướng của từng ván, không chắc thì để trống; nhiều kênh đăng cùng một trận gộp thành một thẻ có chọn kênh, tên thẻ theo ngôn ngữ người đọc |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
