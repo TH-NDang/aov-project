@@ -1,6 +1,7 @@
 package com.wikiaov.patch.internal.web;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -21,6 +22,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @ActiveProfiles("test")
 @DockerBacked
 class RegionIntegrationTest {
+    private static final String READER = "/api/wiki/v1/reader-region";
+
     @Autowired
     MockMvc mvc;
 
@@ -47,5 +50,16 @@ class RegionIntegrationTest {
         }
         mvc.perform(get("/api/wiki/v1/regions?locale=vi-VN")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/wiki/v1/regions/VN?timezone=UTC")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void tellsAReadersRegionByTheirAddressWithoutLogin() throws Exception {
+        mvc.perform(get(READER).remoteAddress("14.160.0.1")).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "max-age=21600, private"))
+                .andExpect(jsonPath("$.code").value("VN"));
+        mvc.perform(get(READER).remoteAddress("36.64.0.1")).andExpect(jsonPath("$.code").value("ID"));
+        mvc.perform(get(READER).remoteAddress("127.0.0.1")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").isEmpty());
+        mvc.perform(get(READER + "?address=14.160.0.1")).andExpect(status().isBadRequest());
     }
 }
