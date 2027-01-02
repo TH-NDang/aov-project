@@ -146,12 +146,12 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   được giữ trong `cache/fights/<ván>/`, khoảng 85 KB một khung, cả khi `run_build.py` đọc trang bị; đọc lại không cần
   tải video. Đo ngày 02/01/2027 trên 1.972 khung của 242 ván thuộc 7 giải 2025–2026: trên 98% số đọc được khớp diễn biến
   ván. Giả lập khung mỗi 15 giây trên 854 ván từng đọc dày cho 88% số pha có đúng các mạng như khi đọc dày.
-- **Mục tiêu** (`counters.py`, ADR-109): trụ, Rồng, Tà thần và boss mỗi đội đã lấy, từ các ô đếm hai bên đồng hồ của cùng
+- **Mục tiêu** (`counters.py`, ADR-110): trụ, Rồng, Tà thần và boss mỗi đội đã lấy, từ các ô đếm hai bên đồng hồ của cùng
   các khung đó. Chỗ của từng ô ghi trong `ROWS`, theo kiểu thanh và theo giây của ván: thanh riêng của AIC và của Đấu
   Trường Danh Vọng mở thêm ô boss lúc 15:00 và đẩy các ô khác ra ngoài; thanh của trò chơi cộng boss vào ô Tà thần, nên
   Tà thần từ 15:00 là boss. Số đếm khớp cả ván một lượt như số mạng. Ván có ô đọc được ở dưới 60% số khung thì không ghi
   mục tiêu nào; nhật ký có tỉ lệ đọc được của từng ô (`counters`). Ván đã có giao tranh mà thiếu mục tiêu được đọc lại khi
-  còn khung giữ sẵn, không tải video vì mục tiêu. Dịch vụ từ trước ADR-109 không nhận `BOSS`: cập nhật nó trước khi
+  còn khung giữ sẵn, không tải video vì mục tiêu. Dịch vụ từ trước ADR-110 không nhận `BOSS`: cập nhật nó trước khi
   chạy `apply_fills.py`.
 - **Bảng người chơi trong trận** (`observer_panel.py`): từ 2020, phát sóng hiện bảng của trò chơi dọc hai mép hình, đội
   xanh bên trái, đội đỏ bên phải; mỗi người một dòng tên (thường có tên đội phía trước, như "SGP Jiro") trên một hàng

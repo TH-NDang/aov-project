@@ -1,4 +1,4 @@
-# ADR-109 — Boss từ phút 15 là một mục tiêu riêng
+# ADR-110 — Boss từ phút 15 là một mục tiêu riêng
 
 **Trạng thái:** Chấp nhận  
 **Ngày:** 2027-01-02
