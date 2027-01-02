@@ -23,6 +23,8 @@ SIZES = (1.0, 1.12)  # of the counters' digits on the game's own bar: 2025's bro
 PROBED = 40  # cuts that tell which row and size a game has
 MIN_READ = 0.6  # share of a game's frames in which a counter must be read: with fewer the row is not where it should be
 FEW = 5
+LANE = 3  # towers of a lane: the base can be hit only once all of one lane are down
+TOWERS = 9  # of a team
 LOOSE = 45  # something taken at a second known no better than this is put where the new number was first seen
 OBJECTIVES = {"TOWER": "TURRET", "DRAGON": "ABYSSAL_DRAGON", "SLAYER": "DARK_SLAYER", "BOSS": "BOSS"}
 
@@ -107,8 +109,21 @@ def share_read(rows: list[dict[str, tuple[dict, dict]]]) -> dict[str, float]:
     return out
 
 
-def taken(seconds: list[float], rows: list[dict[str, tuple[dict, dict]]]) -> list[tuple[str, str, int, float, float]]:
-    """(kind, side, how many, last second with the old number, first with the new one) of everything taken."""
+def sure_towers(shown: int | None, lost: bool) -> int | None:
+    """The towers a team has surely taken, by the number on the stats screen after the game.
+
+    About one screen in six counts the base as one more tower, which only the winner can have taken. The winner's
+    last one may so be no tower, unless it is needed to reach the base at all.
+    """
+    if shown is None or shown > TOWERS + (not lost):
+        return None
+    return shown if lost else max(shown - 1, min(shown, LANE))
+
+
+def taken(seconds: list[float], rows: list[dict[str, tuple[dict, dict]]], towers: dict[str, int | None] | None = None,
+          end: float | None = None) -> list[tuple[str, str, int, float, float]]:
+    """(kind, side, how many, last second with the old number, first with the new one) of everything taken. `towers`
+    are those each team has taken by the `end` of the game: the last of them often fall after the last frame."""
     out = []
     for kind in KINDS:
         for at, side in enumerate(("BLUE", "RED")):
@@ -116,7 +131,8 @@ def taken(seconds: list[float], rows: list[dict[str, tuple[dict, dict]]]) -> lis
             readings = [reading for _, reading in seen]
             line = score_line.fit(readings, most=MOST[kind], fast=1)
             out += score_line.gains(kind, side, [second for second, _ in seen], readings, line,
-                                    start=BOSS_AT if kind == "BOSS" else 0)
+                                    start=BOSS_AT if kind == "BOSS" else 0, end=end,
+                                    final=(towers or {}).get(side) if kind == "TOWER" else None)
     return sorted((named(event) for event in out if possible(event)), key=lambda event: event[4])
 
 
