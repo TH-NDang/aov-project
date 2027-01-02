@@ -1,0 +1,66 @@
+/* What a player's view shows, under the name the Wiki gives the video. */
+.wiki-pv {
+  --wiki-versions-top: 6px;
+
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  /* As wide as the page, however long the line of a tournament is. */
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 4px;
+}
+.wiki-pv-own {
+  font: var(--wiki-type-meta);
+  margin: 0;
+  color: var(--aov-wiki-text-muted);
+  overflow-wrap: anywhere;
+}
+/* Where the match and the player are: two quiet links on one line, the logos of the teams before the tournament. */
+.wiki-pv-links {
+  font: var(--wiki-type-meta);
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 0;
+}
+.wiki-pv-links a {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  color: var(--aov-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.wiki-pv-links a > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-pv-links a:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wiki-pv-links svg {
+  flex: none;
+  color: var(--aov-wiki-text-muted);
+}
+.wiki-pv-links img {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  object-fit: contain;
+}
+@media (max-width: 899.98px) {
+  .wiki-pv-links a {
+    min-height: 40px;
+  }
+  /* The day stands at the end of the line, which a long tournament would cut off. */
+  .wiki-pv-links a > span {
+    white-space: normal;
+  }
+}

@@ -111,6 +111,29 @@ function subject(selector: Selector) {
   return direct.length > 0 ? { styled: direct, anyOwned: true } : { styled: classes(compound), anyOwned: false }
 }
 
+/** The class a selector of one compound declares whose name is a single word, such as `.pv` or `.pv[data-open]`. */
+const wordOf = ({ compounds }: Selector) =>
+  compounds.length === 1 ? (compounds[0]!.match(/^\.([a-zA-Z]\w*)(?=$|[:[])/)?.[1] ?? null) : null
+
+/**
+ * The single words two sheets declare. A single word may be a state a library sets, so it has no owner; but what two
+ * sheets declare under one name are two elements that take each other's look.
+ */
+function twiceDeclared(all: Selector[]): ForeignRule[] {
+  const sheetsOf = new Map<string, Set<string>>()
+  for (const selector of all) {
+    const word = wordOf(selector)
+    if (word) sheetsOf.set(word, (sheetsOf.get(word) ?? new Set()).add(selector.sheet))
+  }
+  return all.flatMap((selector) => {
+    const word = wordOf(selector)
+    const owners = word ? [...sheetsOf.get(word)!].filter((sheet) => sheet !== selector.sheet) : []
+    return owners.length
+      ? [{ sheet: selector.sheet, line: selector.line, selector: selector.text, classes: [word!], owners }]
+      : []
+  })
+}
+
 /**
  * The rules of `checked` that style a class another sheet owns, including a declaration of a class another sheet
  * declares too. `owners` only lend their classes, such as the shared library's sheets. Paths are relative to `root`.
@@ -142,7 +165,7 @@ export function foreignRules(checked: Sheet[], owners: Sheet[], root: string): F
     return lent(owned).length > 0 ? lent(owned) : [...named.get(owned)!]
   }
 
-  const found: ForeignRule[] = []
+  const found = twiceDeclared(all.filter((selector) => own.has(selector.sheet)))
   for (const selector of all) {
     if (!own.has(selector.sheet)) continue
     const { styled, anyOwned } = subject(selector)

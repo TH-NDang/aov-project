@@ -1,4 +1,4 @@
-/* The field of the bar, between the tabs and the tools: a soft round fill, no outline until it takes focus. */
+/* The field of the bar, between the tabs and the tools: a soft fill, no outline until it takes focus. */
 .hub-search {
   position: relative;
   display: flex;
@@ -63,7 +63,7 @@
     width: 20px;
     height: 20px;
     border: 1px solid var(--hub-border-strong);
-    border-radius: 5px;
+    border-radius: var(--aov-radius-control);
     color: var(--hub-muted);
     font: 600 11px/1 var(--hub-font);
   }

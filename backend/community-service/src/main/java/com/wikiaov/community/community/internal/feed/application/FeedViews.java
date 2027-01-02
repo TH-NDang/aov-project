@@ -15,7 +15,7 @@ public final class FeedViews {
     }
 
     /**
-     * A video of an official channel or of a creator; {@code id} is its YouTube id, {@code form} is {@code VIDEO} or
+     * A video of an official channel, a creator or a player; {@code id} is its YouTube id, {@code form} is {@code VIDEO} or
      * {@code SHORT}. {@code subjects} are the heroes its title names, written {@code hero:id} as posts write them.
      */
     @JsonInclude(JsonInclude.Include.ALWAYS)
@@ -37,8 +37,9 @@ public final class FeedViews {
 
     /**
      * Who published a video: the channel, with the page it belongs to on the site. {@code official} marks the channels
-     * of the video library, the game's own, and those of the other regions' official pages. {@code region} is the
-     * two-letter code of the country its page names, absent for a channel of no single region.
+     * of the video library, the game's own, and those of the other regions' official pages. {@code pageKind} tells a
+     * player's channel from a creator's. {@code region} is the two-letter code of the country its page names, absent for
+     * a channel of no single region.
      */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record FeedChannel(
@@ -49,6 +50,7 @@ public final class FeedViews {
             boolean official,
             @Nullable UUID pageId,
             @Nullable String pageCode,
+            PageContent.@Nullable Kind pageKind,
             @Nullable String region
     ) {
     }

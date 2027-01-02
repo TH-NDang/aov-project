@@ -60,11 +60,21 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
   chữ mục của ngôn ngữ khác hoặc slug cũ được thay (`replace`) bằng địa chỉ canonical. Trang tĩnh ghi sẵn đường dẫn
   trong (`data-internal-path`) nên hiện ngay; địa chỉ khác của một mục chờ bảng slug rồi mới hiện. Cách chọn nằm ở
   `src/lib/address-resolution.ts`.
-- Đổi ngôn ngữ là mở cùng trang ở địa chỉ của ngôn ngữ kia. Ngôn ngữ đã chọn được lưu (`aov-wiki:browsing:v1`) chỉ để
-  quyết định `/` và địa chỉ cũ dẫn tới đâu.
+- Đổi ngôn ngữ là mở cùng trang ở địa chỉ của ngôn ngữ kia. Trình duyệt lưu (`aov-wiki:browsing:v1`) ngôn ngữ đọc gần nhất
+  (`locale`), để biết `/` và địa chỉ cũ dẫn tới đâu, và ngôn ngữ người đọc tự chọn (`picked`).
+- Liên kết mở từ ngoài vào (ứng dụng nhắn tin, trang khác, địa chỉ dán tay) được thay bằng cùng trang ở ngôn ngữ của người
+  nhận, kèm một dải có nút về ngôn ngữ cũ
+  ([ADR-106](../../../../backend/docs/adr/ADR-106-lien-ket-mo-theo-khu-vuc-nguoi-nhan.md)). Bot, trình duyệt do chương trình
+  điều khiển và người đi từ máy tìm kiếm luôn thấy đúng địa chỉ họ mở, nên chỉ mục không đổi. Cách nhận biết nằm ở
+  `src/lib/arrival.ts`, cách đoán ngôn ngữ ở `src/lib/reader-home.ts`. Muốn mở đúng địa chỉ khi thử bằng tay thì chọn ngôn ngữ
+  đó một lần.
+- Trang tướng và kho không ghi `patch` mở ở phiên bản mà thị trường của người đọc đang chơi; `patch`, `season` và `region`
+  không có với họ thì được bỏ khỏi địa chỉ (`context/wiki-context.tsx`). Liên kết trong trang không bao giờ ghi phiên bản được
+  tự chọn này.
 - Địa chỉ không tiền tố (`/`, `/hero/airi`, `/hero/<uuid>`, `/warehouse/items/<id>`, `?locale=en-US`) là trang chuyển
-  tiếp: `public/address-redirect.js` chọn ngôn ngữ theo `?locale=`, rồi ngôn ngữ đã lưu, rồi tiếng Việt, và giữ query
-  còn lại cùng hash. Không có JavaScript thì `<noscript>` chuyển sang bản tiếng Việt. Canonical của trang chuyển tiếp là
+  tiếp: `public/address-redirect.js` chọn ngôn ngữ theo `?locale=`, rồi ngôn ngữ tự chọn, rồi ngôn ngữ đọc gần nhất,
+  rồi tiếng Việt, và giữ query còn lại cùng hash. Khi phải dùng tới tiếng Việt, nó để lại một ghi chú trong phiên
+  (`aov-wiki:unasked`) để ứng dụng đoán ngôn ngữ như với liên kết mở từ ngoài vào. Không có JavaScript thì `<noscript>` chuyển sang bản tiếng Việt. Canonical của trang chuyển tiếp là
   bản tiếng Việt. Slug cũ (`/vi/kho/trang-bi/ao-choang-cu`) dẫn về slug hiện tại của cùng ngôn ngữ. Trong ứng dụng, địa
   chỉ cũ được chuyển theo cùng thứ tự.
 - Người đọc hay gõ `/wiki` vì Stream và Admin nằm trong thư mục, kể cả sau tiền tố ngôn ngữ. Caddy chuyển `/wiki` về
@@ -108,9 +118,9 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
   đưa địa chỉ này, kể cả khi đang mở `/vi/so-su-menh`.
 - Link tới một build có xem trước riêng: service `share-cards` (`scripts/share-server.mts`, ADR-066) thay thẻ mô tả của trang
   Build bằng tên từng món và vẽ ảnh `/share/build/<ngôn ngữ>/<tướng>.jpg`. Chữ và luật đọc build nằm ở
-  `features/warehouse/build/shared-build.ts`, bố cục ảnh ở `scripts/share/draw-build.mts`. Chạy thử:
-  `VITE_WIKI_URL=… WIKI_API_TARGET=… WIKI_SITE_DIR=dist MEDIA_PUBLIC_BASE_URL=… node --experimental-strip-types
-  scripts/share-server.mts`, rồi mở địa chỉ ảnh ở cổng 8097.
+  `features/warehouse/build/shared-build.ts`, bố cục ảnh ở `scripts/share/draw-build.mts`. Chạy trên máy lập trình:
+  `pnpm share-cards` (địa chỉ mặc định ở `scripts/share-local.env`, biến đặt sẵn trong terminal được ưu tiên). Dev server của
+  Wiki và Stream chuyển `/share/` sang cổng 8097, nên bảng chia sẻ có ảnh ngay; không chạy thì bảng chỉ có chữ.
 - Trang một trang bị, phù hiệu, ngọc, phụ trợ dùng ảnh vẽ riêng làm `og:image` (`card` của `PageMeta`, ADR-067):
   `/share/entry/<phần>/<ngôn ngữ>/<mã>.jpg?v=<mã băm>`, chữ trên ảnh ở `src/lib/share-cards.ts`, bố cục ở
   `scripts/share/draw-entry.mts`. JSON-LD và sitemap vẫn dùng icon (`image`). Link tới trang Xếp đội hình có `u=` có
@@ -124,6 +134,11 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
 
 ## Stream
 
-Stream không có trang tĩnh. Mỗi trang gọi `<StreamHead title description noindex>` (`components/stream-head.tsx`);
+Trang tĩnh của Stream do `stream-prerender` viết (ADR-062). Mỗi trang gọi `<StreamHead title description noindex>` (`components/stream-head.tsx`);
 trang tài khoản, quản lý, lời mời, đăng nhập và địa chỉ không có trang đều `noindex`. Canonical lấy origin từ
 `VITE_WIKI_URL` cộng đường dẫn gốc của bản build (`/stream/`); thiếu biến này thì mọi trang `noindex`.
+
+Link vào một ván (`/matches/<series>?game=…`, thêm `player=`, `fight=` hoặc `at=`) có thẻ và ảnh riêng, trang trận có ảnh vẽ hai đội
+và tỷ số (ADR-104). Chữ ở `aov-stream/src/lib/seo/moment-meta.ts` và `match-card.ts`, dùng chung cho bảng chia sẻ, trang tĩnh
+và `share-cards`; bố cục ảnh ở `aov-stream/scripts/share/`. `canonical` luôn là trang của trận, `og:url` là link đã gửi
+(`sharedPath` của `StreamPageMeta`).

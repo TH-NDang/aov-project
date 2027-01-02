@@ -12,7 +12,6 @@
   right: var(--peek-inset, 0px);
   width: var(--peek-size);
   height: var(--peek-size);
-  border-bottom-left-radius: 3px;
   background: linear-gradient(
     225deg,
     var(--peek-page, var(--hub-bg)) 0 50%,

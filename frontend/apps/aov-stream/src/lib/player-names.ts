@@ -1,9 +1,13 @@
 import type {
+  ActivePage,
   CommunityProfile,
   CompetitionLineups,
   CompetitionParticipant,
   CompetitionScene,
   CompetitionView,
+  FeedVideo,
+  FeedVideoChannel,
+  LiveNow,
   PageSlice,
   PlayerContent,
   PublishedGame,
@@ -144,3 +148,28 @@ export const playerPageName = (profile: CommunityProfile): CommunityProfile =>
     : profile.kind === "TEAM" && profile.content
       ? { ...profile, content: { ...profile.content, shortName: teamTag(profile.content.shortName) } }
       : profile
+
+/** A player's channel goes by their tournament name, like their page. */
+const channelPlayerName = (channel: FeedVideoChannel): FeedVideoChannel =>
+  channel.pageKind === "PLAYER" ? { ...channel, name: playerName(channel.name) } : channel
+
+export const feedVideoPlayerName = <T extends { channel: FeedVideoChannel }>(video: T): T => ({
+  ...video,
+  channel: channelPlayerName(video.channel),
+})
+
+export const feedVideosPlayerNames = <T extends { items: FeedVideo[] }>(list: T): T => ({
+  ...list,
+  items: list.items.map(feedVideoPlayerName),
+})
+
+export const livePlayerNames = (now: LiveNow): LiveNow => ({
+  ...now,
+  live: now.live.map(feedVideoPlayerName),
+  upcoming: now.upcoming.map(feedVideoPlayerName),
+  ended: now.ended.map(feedVideoPlayerName),
+})
+
+export const pagesPlayerNames = (pages: { items: ActivePage[] }) => ({
+  items: pages.items.map((page) => (page.kind === "PLAYER" ? { ...page, name: playerName(page.name) } : page)),
+})

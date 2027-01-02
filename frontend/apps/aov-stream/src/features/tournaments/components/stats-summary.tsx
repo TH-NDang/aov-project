@@ -13,6 +13,7 @@ import { dayMonth } from "../../../lib/match-time"
 import { playerLines } from "../../../lib/player-lines"
 import { shareText } from "../../../lib/shares"
 import { statsHref } from "../../../lib/statistics-routes"
+import { teamRecords, teamTally } from "../../../lib/team-draft-model"
 import { clock } from "../../../lib/tournament-model"
 import { Section } from "./section"
 import { BansUnknown } from "./stats-parts"
@@ -24,6 +25,7 @@ export const STATS_PLACES = {
   heroes: "stats-heroes",
   patches: "stats-patches",
   players: "stats-players",
+  games: "stats-games",
   sides: "stats-sides",
   lengths: "stats-lengths",
   teams: "stats-teams",
@@ -50,9 +52,9 @@ function patchesOf(feed: GameFeed) {
   return [...patches.values()]
 }
 
-/** Scrolls to a part of the page the way its list of parts does. */
+/** Scrolls to a part of the page, which stops under the pinned bars. */
 function goTo(place: string) {
-  const part = document.getElementById(place)?.closest("[data-toc]")
+  const part = document.getElementById(place)?.closest("section")
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   part?.scrollIntoView({ behavior: calm ? "instant" : "smooth", block: "start" })
 }
@@ -60,9 +62,17 @@ function goTo(place: string) {
 /**
  * The whole competition in a few figures, at the head of its statistics: its games and matches, how long they lasted,
  * what the blue side won, the heroes picked, the players who played and the patches they played on. Each figure says
- * what it counts under it and, pointed at, in a sentence; one whose part of the page tells more leads there.
+ * what it counts under it and, pointed at, in a sentence; one whose part of the page tells more leads there. So the
+ * figures are the page's contents as well, in plain sight where it opens, and it needs no other list of its parts.
  */
-export function StatsSummary({ data }: { data: StatsData }) {
+export function StatsSummary({
+  data,
+  gamesTold,
+}: {
+  data: StatsData
+  /** Whether the page has a part about the games, for their number to lead to. */
+  gamesTold: boolean
+}) {
   const { text, languageTag } = useStreamLocale()
   const { feed } = data
   const figures = useMemo((): Figure[] => {
@@ -77,8 +87,12 @@ export function StatsSummary({ data }: { data: StatsData }) {
     const records = [...data.records.values()]
     const picked = records.filter(({ picks }) => picks.length > 0).length
     const banned = records.filter(({ bans }) => bans.length > 0).length
-    const players = playerLines(feed).length
-    const teams = new Set(games.flatMap(({ sides }) => sides.flatMap(({ teamId }) => teamId ?? []))).size
+    const lines = playerLines(feed)
+    const players = lines.length
+    const best = lines.filter(({ mvps }) => mvps > 0).length
+    const teams = teamRecords(feed).map((record) => ({ ...record, ...teamTally(record) }))
+    const first = [...teams].sort((one, other) => other.wins - one.wins)[0]
+    const firstTeam = first && data.view.content.teams[first.teamId]
     const patches = patchesOf(feed)
     const seasons = [...new Set(patches.flatMap(({ patch }) => patch.seasonName || []))]
     const patchSaid = (patch: StagePatch) => {
@@ -101,6 +115,7 @@ export function StatsSummary({ data }: { data: StatsData }) {
             ? stages.map((stage) => `${stageName(stage.stage.name)}: ${gamesText(stage.games, text, languageTag)}`)
             : []),
         ].join("; "),
+        place: gamesTold ? STATS_PLACES.games : undefined,
       },
       !!average && {
         key: "lengths",
@@ -143,12 +158,32 @@ export function StatsSummary({ data }: { data: StatsData }) {
         key: "players",
         figure: number(players),
         name: text("tuyển thủ ra sân", "players played"),
-        more: teams > 0 ? text(`của ${number(teams)} đội`, `of ${number(teams)} teams`) : undefined,
+        more: best > 0 ? text(`${number(best)} người được MVP`, `${number(best)} named MVP`) : undefined,
         said: text(
-          `${number(players)} tuyển thủ chơi ít nhất một ván, của ${number(teams)} đội`,
-          `${number(players)} players played at least one game, of ${number(teams)} teams`,
+          `${number(players)} tuyển thủ chơi ít nhất một ván, ${number(best)} người được MVP ít nhất một ván`,
+          `${number(players)} players played at least one game, ${number(best)} were named MVP at least once`,
         ),
         place: STATS_PLACES.players,
+      },
+      teams.length > 0 && {
+        key: "teams",
+        figure: number(teams.length),
+        name: text("đội", "teams"),
+        more:
+          firstTeam && first.wins > 0
+            ? text(
+                `${firstTeam.shortName || firstTeam.name} thắng nhiều nhất`,
+                `${firstTeam.shortName || firstTeam.name} won the most`,
+              )
+            : undefined,
+        said:
+          firstTeam && first.wins > 0
+            ? text(
+                `${firstTeam.name} thắng nhiều nhất, ${gamesText(first.wins, text, languageTag)}`,
+                `${firstTeam.name} won the most, ${gamesText(first.wins, text, languageTag)}`,
+              )
+            : text(`${number(teams.length)} đội đã đấu`, `${number(teams.length)} teams played`),
+        place: STATS_PLACES.teams,
       },
       patches.length > 0 && {
         key: "patches",
@@ -165,7 +200,7 @@ export function StatsSummary({ data }: { data: StatsData }) {
       },
     ]
     return figures.filter((figure) => figure !== false)
-  }, [data.records, feed, languageTag, text])
+  }, [data.records, data.view, feed, gamesTold, languageTag, text])
   return (
     <Section
       id="stats-summary"
@@ -184,7 +219,7 @@ export function StatsSummary({ data }: { data: StatsData }) {
         </Tip>
       }
     >
-      <ul className="tn-totals" data-count={figures.length}>
+      <ul className="tn-totals" data-count={figures.length} data-odd={figures.length % 2 === 1 || undefined}>
         {figures.map(({ key, figure, name, more, said, place }) => {
           const body = (
             <>

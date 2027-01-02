@@ -1,7 +1,15 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { PublishedGame } from "@aov/community-contracts"
-import { draftRows, draftTurns, laneDuels, settledGamesAt, timelineRows, trackLanes } from "../src/lib/series-model.ts"
+import {
+  BARE_MARK,
+  draftRows,
+  draftTurns,
+  laneDuels,
+  settledGamesAt,
+  timelineRows,
+  trackLanes,
+} from "../src/lib/series-model.ts"
 
 const seat = (lane: string, playerId: string | null, hero: string) => ({
   lane,
@@ -62,6 +70,14 @@ test("marks of a side that would meet step away from the line, and those apart s
     ],
   )
   assert.deepEqual([lanes.BLUE.levels, lanes.RED.levels], [2, 1])
+})
+
+test("marks without their times need less room, so more of them stay on the line", () => {
+  const event = (id: string, atSeconds: number) => ({ id, atSeconds, side: "BLUE", kind: "OBJECTIVE" })
+  const rows = timelineRows(game(1, "BLUE", [], { timeline: { events: [event("a", 100), event("b", 135)] } }))
+
+  assert.equal(trackLanes(rows, 1000).BLUE.levels, 2)
+  assert.equal(trackLanes(rows, 1000, BARE_MARK).BLUE.levels, 1)
 })
 
 test("lanes nobody is recorded in are left out of the duels", () => {

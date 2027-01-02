@@ -4,14 +4,17 @@ Runs on the VPS next to /root/backfill-links/run_on_vps.py, wrapped by importer_
   check [tournament text]   read-only: what each game would get, and what it already has
   apply [tournament text]   writes; resumable through ledger.jsonl; a game the API finds invalid is noted in
                             ledger.refused.jsonl and left as it was, any other refusal stops the run
-A field the game already has (a build, fights, draft turns, a start, a player, a spell, emblems, arcana, stats) is
-never changed. Nothing is published.
+A field the game already has (a build, fights, objectives, draft turns, a start, a player, a spell, emblems, arcana,
+stats) is never changed. Nothing is published. One list is added to: objectives read before the bosses were told apart
+often end at 15:00, and take what was read later. And fights or objectives that are still exactly what an earlier
+reading gave make room for a better one (fill "again"): what somebody changed or cleared since stays as it is.
 A later round writes to its own ledger (FILLS_LEDGER) and names the earlier ones (FILLS_EARLIER): it fills only the
 parts an earlier round did not fill, in the games it wrote as well as in new ones.
 """
 import copy
 import json
 import os
+import re
 import sys
 import unicodedata
 
@@ -22,8 +25,9 @@ LEDGER = os.environ.get("FILLS_LEDGER") or os.path.join(HERE, "ledger.jsonl")
 # Ledgers of earlier rounds, separated by os.pathsep: a part that an earlier round filled in a game is not filled
 # again, so a part the owner cleared since stays clear.
 EARLIER = [path for path in os.environ.get("FILLS_EARLIER", "").split(os.pathsep) if path]
-PART_OF_FILLED = {"start": "start", "pauses": "start", "fights": "fights", "draft": "draft", "bans": "draft",
-                  "draftSpan": "draft", "readBans": "bans",
+PART_OF_FILLED = {"start": "start", "pauses": "start", "fights": "fights", "objectives": "objectives",
+                  "fightsAgain": "again", "objectivesAgain": "again",
+                  "draft": "draft", "bans": "draft", "draftSpan": "draft", "readBans": "bans",
                   "player": "players", "build": "builds", "spell": "spells", "enchantment": "enchantments",
                   "arcana": "arcana", "sideStats": "stats", "playerStats": "stats"}
 # Broadcasts show the main tier-3 emblem only: the emblems read are a part of the loadout, with this note (the one the
@@ -158,6 +162,8 @@ def fit_build(steps: list[dict], duration: int | None) -> list[dict] | None:
 MAX_FIGHTS = 80
 MAX_FIGHT_SECONDS = 600
 MAX_PAUSE_SECONDS = 21_600
+SAME_WITHIN = 15  # seconds between two readings of one thing taken
+BOSSES_AT = 900  # second of the game from which bosses stand on the map, and overlays may move their counters
 
 
 def fit_fights(fights: list[dict], duration: int | None) -> list[dict]:
@@ -173,6 +179,39 @@ def fit_fights(fights: list[dict], duration: int | None) -> list[dict]:
             continue
         out.append(fight)
     return out[:MAX_FIGHTS]
+
+
+def fit_objectives(events: list[dict], duration: int | None) -> list[dict]:
+    """What the teams took inside the game, in the order of the clock."""
+    return [e for e in sorted(events, key=lambda e: e["atSeconds"])
+            if e["atSeconds"] >= 0 and (duration is None or e["atSeconds"] <= duration)]
+
+
+def lacking(events: list[dict], objectives: list[dict]) -> list[dict]:
+    """The objectives a timeline lacks: all of them without events; those from BOSSES_AT on when readings of before the
+    bosses were told apart (ids "v1", "v2"...) recorded the others and nothing later."""
+    if not events:
+        return objectives
+    read = all(re.fullmatch(r"v\d+", e.get("id") or "") for e in events)
+    if not read or any((e.get("atSeconds") or 0) >= BOSSES_AT for e in events):
+        return []
+    # What was taken right before 15:00 may be read a few seconds later the second time.
+    left, out = list(events), []
+    for e in objectives:
+        same = next((old for old in left if all(old.get(k) == e.get(k) for k in ("side", "objective"))
+                     and abs(old["atSeconds"] - e["atSeconds"]) <= SAME_WITHIN), None)
+        if same:
+            left.remove(same)
+        elif e["atSeconds"] >= BOSSES_AT:
+            out.append(e)
+    return out
+
+
+def untouched(recorded: list[dict], told: list[dict]) -> bool:
+    """Whether a timeline's list is still what a reading gave: the record adds only fields that say nothing."""
+    return bool(recorded) and len(recorded) == len(told) and all(
+        {k: v for k, v in now.items() if v not in (None, [], "")} == {k: v for k, v in was.items() if v is not None}
+        for now, was in zip(recorded, told))
 
 
 def fit_pauses(pauses: list[dict], duration: int | None) -> list[dict]:
@@ -204,7 +243,17 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
     if fights and not timeline.get("fights"):
         timeline["fights"] = fights
         done.append("fights")
-    if {"pauses", "fights"} & set(done):
+    objectives = fit_objectives(fills.get("objectives") or [], duration)
+    added = lacking(timeline.get("events") or [], objectives)
+    if added:
+        timeline["events"] = (timeline.get("events") or []) + added
+        done.append("objectives")
+    for part, key, fit in (("fights", "fights", fit_fights), ("objectives", "events", fit_objectives)):
+        better = (fills.get("again") or {}).get(part)
+        if better and any(untouched(timeline.get(key) or [], fit(told, duration)) for told in better["told"]):
+            timeline[key] = fit(better["now"], duration)
+            done.append(part + "Again")
+    if {"pauses", "fights", "objectives", "fightsAgain", "objectivesAgain"} & set(done):
         # The timeline's lists are all required once it exists.
         timeline.setdefault("pauses", [])
         timeline.setdefault("events", [])
@@ -337,7 +386,9 @@ def main(write, only):
         if row["id"] in written:
             count["skippedDone"] += 1
             continue
-        fills = {part: value for part, value in row["fills"].items() if part not in before.get(row["id"], ())}
+        # A better reading looks for itself whether the earlier one still stands.
+        fills = {part: value for part, value in row["fills"].items()
+                 if part == "again" or part not in before.get(row["id"], ())}
         if not fills:
             count["nothing"] += 1
             continue

@@ -114,7 +114,7 @@ export function usePublishedChanges(domain: ChangeDomain, versions: ChangeVersio
   const testServer = useQuery({ ...testServerQuery(scope), enabled: wantsTests })
   const tests = (wantsTests ? (testServer.data ?? []) : [])
     .filter((release) => release.variantId !== testBuild?.id)
-    .map((release) => testBuildPatch(release, scope.options?.currentRulesetId ?? ""))
+    .map((release) => testBuildPatch(release, scope.options?.currentRulesetId ?? "", scope.homeMarket))
   const variants = [...(testBuild ? [testBuild] : []), ...tests, ...(scope.options?.patches ?? [])]
   const params = wikiCatalogParameters(scope, false)
   const marks = useQuery(changedVariantsQuery(scope, domain))

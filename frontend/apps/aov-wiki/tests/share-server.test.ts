@@ -8,10 +8,11 @@ import { test, type TestContext } from "node:test"
 import { fileURLToPath } from "node:url"
 import { loadImage } from "@napi-rs/canvas"
 import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
+import { cardStore, end } from "../scripts/share/card-store.mts"
 import { shareCatalogs, shareHeroArt, shareSkins, type ShareCatalog } from "../scripts/share/catalog.mts"
 import { registerFonts } from "../scripts/share/canvas.mts"
 import { scenePictures, sectionScene, type SectionScene } from "../scripts/share/section-card.mts"
-import { pictureReader } from "../scripts/share/pictures.mts"
+import { pictureReader, type PictureReader } from "../scripts/share/pictures.mts"
 import { Recent } from "../scripts/share/recent.mts"
 import { createShareServer, type ShareServerOptions } from "../scripts/share/server.mts"
 import { skinMeta, type SharedSkin } from "../src/components/shared-skin.ts"
@@ -175,7 +176,10 @@ const FULL = "items=giay,,kiem&set=a,b,c,d,e&slots=xanh*10,do*4&spell=toc-bien"
 const TEMPLATE_PICTURE =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 
-async function serve(t: TestContext, options: Partial<ShareServerOptions> = {}) {
+async function serve(
+  t: TestContext,
+  { picture = () => Promise.resolve(null), ...options }: Partial<ShareServerOptions> & { picture?: PictureReader } = {},
+) {
   const siteDir = await mkdtemp(path.join(tmpdir(), "share-"))
   t.after(() => rm(siteDir, { recursive: true, force: true }))
   await writeFile(path.join(siteDir, "200.html"), TEMPLATE)
@@ -187,7 +191,7 @@ async function serve(t: TestContext, options: Partial<ShareServerOptions> = {}) 
     heroArtOf: () => Promise.resolve(null),
     guideOf: (code) => Promise.resolve(code === guide.modeCode ? guide : null),
     patches: { find: () => Promise.resolve(null), skills: () => Promise.resolve([]) },
-    picture: () => Promise.resolve(null),
+    cards: cardStore(picture),
     ...options,
   })
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
@@ -838,4 +842,26 @@ test("the value unused for longest leaves first", () => {
     ["a", "b", "c"].map((key) => recent.get(key)),
     [1, undefined, 3],
   )
+})
+
+test("the service answers Stream's links with what Stream's part gives for them, and the rest itself", async (t) => {
+  const asked: string[] = []
+  const { get } = await serve(t, {
+    streamLink: ({ pathname, search }) => {
+      asked.push(pathname + search)
+      if (pathname === "/stream/broken") return () => void decodeURIComponent("%E0%A4%A")
+      return pathname.startsWith("/stream/") ? (response) => end(response, 200, {}, "Stream's own") : null
+    },
+  })
+  const own = await get("/stream/matches/s?game=3")
+  assert.equal(await own.text(), "Stream's own")
+  assert.equal((await get("/stream/broken")).status, 400, "a broken escape is the asker's mistake")
+  assert.equal((await get("/vi/kho/build?items=giay")).headers.get("content-type"), "text/html; charset=utf-8")
+  assert.equal((await get("/share/other.jpg")).status, 404)
+  assert.deepEqual(asked, [
+    "/stream/matches/s?game=3",
+    "/stream/broken",
+    "/vi/kho/build?items=giay",
+    "/share/other.jpg",
+  ])
 })

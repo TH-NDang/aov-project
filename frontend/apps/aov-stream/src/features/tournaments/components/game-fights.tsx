@@ -9,6 +9,7 @@ import { Tip } from "../../../components/stream-tip"
 import { WatchLink } from "../../../components/watch-link"
 import { fightAt, type FightRow, type FightStory, type StoryRow } from "../../../lib/fight-story"
 import { timelineRows } from "../../../lib/series-model"
+import { fightNear } from "../../../lib/shared-moment"
 import { clock } from "../../../lib/tournament-model"
 import { useFold } from "../../../lib/use-fold"
 import { momentAt } from "../../../lib/watch-rows"
@@ -17,6 +18,7 @@ import { FightCard, useFightWords, useGameSides, type GameSides } from "./fight-
 import { Moment, useMomentWords } from "./game-moments"
 import { GameTrack } from "./game-track"
 import { ShortPlayer } from "./short-player"
+import { useNamed } from "./use-named"
 import "./game-fights.css"
 
 /** Rows shown before the reader asks for the rest. */
@@ -26,7 +28,7 @@ type Slot = "a" | "b"
 
 /**
  * Where a row stands on the spine of the list: its time, which leads into the video where every second of the game is
- * known there, and for a fight its number and the scoreboard it left, the first team's kills first.
+ * known there, and for a fight the scoreboard it left, the first team's kills first.
  */
 function Spine({
   game,
@@ -46,11 +48,6 @@ function Spine({
   const [first, second] = sides.order
   return (
     <span className="tn-fights-spine">
-      {fight && (
-        <b className="tn-fights-number" aria-hidden="true">
-          {fight.number}
-        </b>
-      )}
       {label ? (
         <WatchLink
           seriesId={game.content.seriesId}
@@ -85,7 +82,8 @@ function Spine({
  * How a game went, told by its teamfights: each fight on the half of the team that came out ahead, an even one across
  * the middle, with the objectives no fight took between them; the times run down the middle and lead into the video
  * where every second of the game is known there. Where the page is wide, the whole game stands above as one line of
- * time, fights on it and each team's objectives on its side. A highlight's Short plays on the page.
+ * time, fights on it and each team's objectives on its side. A highlight's Short plays on the page. A fight the
+ * address names is shown and marked as the page opens.
  */
 export function GameFights({ game, story }: { game: PublishedGame; story: FightStory }) {
   const { text } = useStreamLocale()
@@ -95,8 +93,15 @@ export function GameFights({ game, story }: { game: PublishedGame; story: FightS
   const momentWords = useMomentWords(game)
   const [only, setOnly] = useState(false)
   const [short, setShort] = useState<FightRow | null>(null)
+  const fights = story.rows.filter((row): row is FightRow => row.kind === "FIGHT")
   const shown = only ? story.rows.filter((row) => row.kind === "FIGHT" && row.fight.highlight) : story.rows
-  const fold = useFold(shown, PREVIEW, `fights:${game.id}`)
+  const { fight: asked } = useNamed(game)
+  const named = fightNear(
+    fights.map(({ fight }) => ({ from: fight.fromSeconds, to: fight.toSeconds, id: fight.id })),
+    asked,
+  )?.id
+  const at = shown.findIndex((row) => row.kind === "FIGHT" && row.fight.id === named)
+  const fold = useFold(shown, Math.max(PREVIEW, at + 1), `fights:${game.id}`)
   const watchable = !!timedGame(game)
   const slotOf = (side: Side | null): Slot | null => (side == null ? null : side === sides.order[0] ? "a" : "b")
   const labelOf = (row: StoryRow) => {
@@ -109,7 +114,6 @@ export function GameFights({ game, story }: { game: PublishedGame; story: FightS
     return text(`Xem lúc ${at}: `, `Watch at ${at}: `) + momentWords(row)
   }
   const objectives = timelineRows(game).filter(({ event, side }) => event.kind === "OBJECTIVE" && side)
-  const fights = story.rows.filter((row): row is FightRow => row.kind === "FIGHT")
   return (
     <section className="tn-block" aria-labelledby="game-timeline">
       <div className="tn-heading">
@@ -177,11 +181,21 @@ export function GameFights({ game, story }: { game: PublishedGame; story: FightS
               >
                 <Spine game={game} row={row} sides={sides} label={labelOf(row)} />
                 {row.kind === "FIGHT" ? (
-                  <FightCard game={game} row={row} sides={sides} slot={slot} onShort={setShort} />
+                  <FightCard
+                    game={game}
+                    row={row}
+                    sides={sides}
+                    slot={slot}
+                    named={row.fight.id === named}
+                    onShort={setShort}
+                  />
                 ) : (
                   <span className="tn-fights-moment" data-side={row.side ?? undefined}>
                     <Moment event={row.event} />
-                    {row.side && row.event.kind === "OBJECTIVE" && <small>{sides.name[row.side]}</small>}
+                    {/* A list with a half for each team says it by the half. */}
+                    {row.side && row.event.kind === "OBJECTIVE" && (
+                      <small className="tn-fights-whose">{sides.name[row.side]}</small>
+                    )}
                   </span>
                 )}
               </li>

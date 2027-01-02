@@ -47,7 +47,7 @@
   height: 36px;
   flex: none;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-action);
   color: var(--hub-on-action);
 }

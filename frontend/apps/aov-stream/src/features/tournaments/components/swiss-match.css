@@ -14,7 +14,7 @@
   gap: 4px;
   padding: 4px 6px;
   border: 1px solid var(--hub-border);
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-bg);
   color: var(--hub-text);
   text-decoration: none;
@@ -47,7 +47,7 @@
 }
 .tn-swiss-side {
   --stream-image-size: 16px;
-  --stream-image-radius: 4px;
+  --stream-image-radius: var(--aov-radius-control);
   display: flex;
   min-width: 0;
   align-items: center;
@@ -73,7 +73,6 @@
 .tn-swiss-blank {
   width: 32px;
   height: 2px;
-  border-radius: 1px;
   background: var(--hub-border-strong);
 }
 .tn-swiss-score {

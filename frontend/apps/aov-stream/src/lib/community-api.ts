@@ -1,9 +1,15 @@
 import type {
   ActivePage,
+  CollectionChoice,
+  CollectionDraft,
+  CollectionEntry,
+  CollectionItem,
+  CollectionItemKindPath,
   CommunityComment,
   CommunityMember,
   CommunityNotification,
   MemberCard,
+  MemberCollection,
   MemberComment,
   CommunityPost,
   CommunityProfile,
@@ -17,6 +23,8 @@ import type {
   LiveNow,
   MemberSettings,
   OfficialChannel,
+  ChannelCheck,
+  ChannelSuggestion,
   PageClaim,
   PageManager,
   PageSlice,
@@ -31,8 +39,16 @@ import type {
   YouTubePageChannels,
   YouTubeUploadForm,
   YouTubeVideoPage,
+  SuggestedPerson,
 } from "@aov/community-contracts"
-import { competitionPagePlayerNames } from "./player-names"
+import type { LibraryVideo } from "@aov/ui/lib/video-library"
+import {
+  competitionPagePlayerNames,
+  feedVideoPlayerName,
+  feedVideosPlayerNames,
+  livePlayerNames,
+  pagesPlayerNames,
+} from "./player-names"
 import { communityGetAll, communityRequest } from "./stream-api"
 import type { HistoryKind, Query } from "./community-keys"
 
@@ -59,18 +75,26 @@ export const communityApi = {
   posts: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/posts", query)),
   feed: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/me/feed", query)),
   /** The videos of the feed (ADR-073): `form` and, for those about one subject, `about`. */
-  feedVideos: (query: Query) => communityRequest<PageSlice<FeedVideo>>(list("/feed/videos", query)),
-  feedVideo: (videoId: string) => communityRequest<FeedVideo>(`/feed/videos/${id(videoId)}`),
+  feedVideos: (query: Query) =>
+    communityRequest<PageSlice<FeedVideo>>(list("/feed/videos", query)).then(feedVideosPlayerNames),
+  /** One video of each creator's and player's channel that still publishes (ADR-108): `kind`, `region`, `size`. */
+  feedPicks: (query: Query) =>
+    communityRequest<{ items: FeedVideo[] }>(list("/feed/picks", query)).then(feedVideosPlayerNames),
+  feedVideo: (videoId: string) => communityRequest<FeedVideo>(`/feed/videos/${id(videoId)}`).then(feedVideoPlayerName),
   /** The videos to watch after one: of its show, about its hero, of its channel, then the newest. */
   videosAfter: (videoId: string, size: number) =>
-    communityRequest<{ items: FeedVideo[] }>(list(`/feed/videos/${id(videoId)}/next`, { size: String(size) })),
+    communityRequest<{ items: FeedVideo[] }>(list(`/feed/videos/${id(videoId)}/next`, { size: String(size) })).then(
+      feedVideosPlayerNames,
+    ),
+  /** The official channels' videos that follow a player through a match (ADR-111): of a `playerId` or a `seriesId`. */
+  playerViews: (query: Query) => communityRequest<PageSlice<LibraryVideo>>(list("/videos", query)),
   /** What the site's channels broadcast now, soon and lately (ADR-089). */
-  liveNow: () => communityRequest<LiveNow>("/feed/live"),
+  liveNow: () => communityRequest<LiveNow>("/feed/live").then(livePlayerNames),
   /** The official channels' videos: `region` (or `GLOBAL`) and `channel` narrow them. */
   officialVideos: (query: Query) => communityRequest<PageSlice<FeedVideo>>(list("/feed/official/videos", query)),
   officialChannels: () => communityRequest<{ items: OfficialChannel[] }>("/feed/official/channels"),
   /** The pages that posted or published a video lately. */
-  activePages: () => communityRequest<{ items: ActivePage[] }>("/feed/pages"),
+  activePages: () => communityRequest<{ items: ActivePage[] }>("/feed/pages").then(pagesPlayerNames),
   /** The heroes several voices talk about this week. */
   pagePosts: (pageId: string, query: Query, { manage, personal }: { manage: boolean; personal: boolean }) =>
     communityRequest<PageSlice<CommunityPost>>(
@@ -114,6 +138,57 @@ export const communityApi = {
     communityRequest<PageSlice<FeedPost>>(
       list(`${personal ? "/me" : ""}/members/${id(memberId)}/likes`, { page: String(page), size: "20" }),
     ),
+  /** The collections of a member (ADR-107); `personal` also gives their owner those only they see. */
+  memberCollections: (memberId: string, page: number, personal: boolean) =>
+    communityRequest<PageSlice<MemberCollection>>(
+      list(`${personal ? "/me" : ""}/members/${id(memberId)}/collections`, { page: String(page), size: "24" }),
+    ),
+  collection: (collectionId: string, personal: boolean) =>
+    communityRequest<MemberCollection>(`${personal ? "/me" : ""}/collections/${id(collectionId)}`),
+  collectionItems: (
+    collectionId: string,
+    kind: CollectionItemKindPath | undefined,
+    page: number,
+    personal: boolean,
+    size = 24,
+  ) =>
+    communityRequest<PageSlice<CollectionItem>>(
+      list(`${personal ? "/me" : ""}/collections/${id(collectionId)}/items`, {
+        ...(kind ? { kind } : {}),
+        page: String(page),
+        size: String(size),
+      }),
+    ),
+  /** The posts one of the reader's own collections holds. */
+  collectionPostIds: async (collectionId: string) => {
+    const items = await communityGetAll<CollectionItem>(`/me/collections/${id(collectionId)}/items`, { size: 100 })
+    return items.flatMap((item) => (item.post ? [item.post.post.id] : []))
+  },
+  /** The reader's own collections to put something in, with those that hold `postId` marked. */
+  collectionChoices: (postId?: string) =>
+    communityRequest<{ items: CollectionChoice[] }>(`/me/collections${postId ? `?post=${id(postId)}` : ""}`),
+  createCollection: (body: CollectionDraft) => communityRequest<MemberCollection>("/me/collections", { body }),
+  changeCollection: (collectionId: string, body: CollectionDraft) =>
+    communityRequest<MemberCollection>(`/me/collections/${id(collectionId)}`, { method: "PUT", body }),
+  deleteCollection: (collectionId: string) =>
+    communityRequest(`/me/collections/${id(collectionId)}/remove`, { body: {} }),
+  addToCollection: (collectionId: string, body: CollectionEntry) =>
+    communityRequest<CollectionItem>(`/me/collections/${id(collectionId)}/items`, { body }),
+  /** The line under a linked video or picture; null for none. */
+  describeCollectionItem: (collectionId: string, itemId: string, caption: string | null) =>
+    communityRequest<CollectionItem>(`/me/collections/${id(collectionId)}/items/${id(itemId)}`, {
+      method: "PUT",
+      body: { caption },
+    }),
+  /** Puts an item right before another one, or at the end when `before` is null. */
+  moveCollectionItem: (collectionId: string, itemId: string, before: string | null) =>
+    communityRequest(`/me/collections/${id(collectionId)}/items/${id(itemId)}/move`, { body: { before } }),
+  removeCollectionItem: (collectionId: string, itemId: string) =>
+    communityRequest(`/me/collections/${id(collectionId)}/items/${id(itemId)}/remove`, { body: {} }),
+  removePostFromCollection: (collectionId: string, postId: string) =>
+    communityRequest(`/me/collections/${id(collectionId)}/posts/${id(postId)}/remove`, { body: {} }),
+  reportCollection: (collectionId: string, reason: string) =>
+    communityRequest(`/me/collections/${id(collectionId)}/reports`, { body: { reason } }),
   /** One published post with its page, if any. */
   post: (postId: string, personal: boolean) =>
     communityRequest<FeedPost>(`${personal ? "/me" : ""}/posts/${id(postId)}`),
@@ -160,6 +235,7 @@ export const communityApi = {
 
   managedPages: () => communityRequest<CommunityProfile[]>("/me/pages"),
   claims: () => communityRequest<PageClaim[]>("/me/claims"),
+  channelSuggestions: () => communityRequest<ChannelSuggestion[]>("/me/channel-suggestions"),
   managedPage: (pageId: string) => communityRequest<CommunityProfile>(`/me/pages/${pageId}/profile`),
   viewer: (pageId: string) => communityRequest<PageViewer>(`/me/pages/${pageId}`),
   savePresentation: (pageId: string, body: { version: number; content: unknown }) =>
@@ -212,6 +288,20 @@ export const communityApi = {
   /** A claim of a page, or a correction suggested for it. */
   sendPageRequest: (pageId: string, kind: "claims" | "reports", body: { evidence: string } | { reason: string }) =>
     communityRequest(`/me/pages/${pageId}/${kind}`, { body }),
+  /** Which channel a link names and the pages that have it. */
+  checkChannel: (url: string) =>
+    communityRequest<ChannelCheck>(`/me/channel-check?${new URLSearchParams({ url }).toString()}`),
+  /** Another YouTube channel for a page. */
+  suggestChannel: (pageId: string, body: { url: string; note: string | null }) =>
+    communityRequest<ChannelSuggestion>(`/me/pages/${pageId}/channel-suggestions`, { body }),
+  /** A creator or player the site has no page of, with their channel. */
+  nominateChannel: (body: {
+    name: string
+    person: SuggestedPerson
+    country: string | null
+    url: string
+    note: string | null
+  }) => communityRequest<ChannelSuggestion>("/me/channel-nominations", { body }),
   startLive: (pageId: string, body: { url: string; title: string }) =>
     communityRequest(`/me/pages/${pageId}/live`, { method: "PUT", body }),
   endLive: (pageId: string) => communityRequest(`/me/pages/${pageId}/live/end`, { body: {} }),

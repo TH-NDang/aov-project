@@ -441,7 +441,8 @@ Giá trị mọi tướng dùng chung cho một chỉ số, không theo patch. T
 Phải có ít nhất một trong `base_value`, `growth_per_level`, `cap_value`. V086 chép giá trị mới nhất của mỗi chỉ số từ
 `patch.stat_default` (ưu tiên patch đã xuất bản, rồi `ruleset_ordinal` lớn nhất), thêm các giá trị cả 128 tướng giống
 nhau ngày 28/11/2026 và giới hạn của Học viện Liên Quân (tốc đánh cộng thêm 200%, giảm hồi chiêu 40%, tốc chạy 800, tỷ lệ
-chí mạng 100%). Giá trị chung không được nhân bản vào các dòng chỉ số riêng của tướng (ADR-036).
+chí mạng 100%). V141 thêm giới hạn đo trong Thao trường ngày 02/01/2027: hút máu 100%, hút máu phép 100%, kháng hiệu ứng
+60% (ADR-112). Giá trị chung không được nhân bản vào các dòng chỉ số riêng của tướng (ADR-036).
 
 Canonical stat dictionary table tùy chọn:
 
@@ -2482,9 +2483,9 @@ trang bị được kiểm tra ở ứng dụng. Chỉ mục theo `hero_id`, `ar
 
 `build.build_item (build_id, slot)`: `slot` 1–6, `item_id`. Chỉ mục `item_id` phục vụ tra “bộ nào dùng trang bị này”.
 
-## Build máy tạo — V140 (ADR-103)
+## Build máy tạo — V142 (ADR-103)
 
-Migration V140 thêm hai bảng vào schema `build`. `hero_id` và mã trang bị trong JSON là tham chiếu logic, được module sở
+Migration V142 thêm hai bảng vào schema `build`. `hero_id` và mã trang bị trong JSON là tham chiếu logic, được module sở
 hữu xác nhận khi ghi như các bảng trên.
 
 ### `build.machine_run` — một lần tạo

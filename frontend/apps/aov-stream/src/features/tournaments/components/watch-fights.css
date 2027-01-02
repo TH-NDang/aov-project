@@ -1,0 +1,142 @@
+/*
+ * The teamfights of a game beside its video: one row each, the whole of which plays it, with the share button at its
+ * end. A row reads from left to right: when it began, the logo of the team that came out ahead, and that in words.
+ */
+.tn-room-fights {
+  --fight-pad: 9px;
+  --fight-logo: 34px;
+  display: grid;
+  flex: none;
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 0 0 4px;
+  list-style: none;
+}
+.tn-room-fight {
+  position: relative;
+  min-width: 0;
+}
+.tn-room-fight-body {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: var(--hub-radius-sm);
+  padding: var(--fight-pad) 40px var(--fight-pad) 8px;
+  background: none;
+  color: var(--hub-text);
+  text-align: left;
+  transition: background-color 120ms;
+}
+button.tn-room-fight-body:is(:hover, :focus-visible) {
+  background: var(--room-fill);
+}
+button.tn-room-fight-body:focus-visible {
+  outline-offset: -2px;
+}
+.tn-room-fight[data-on] > .tn-room-fight-body {
+  background: rgb(255 255 255 / 11%);
+}
+.tn-room-fight-parts {
+  display: grid;
+  grid-template-columns: 38px var(--fight-logo) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.tn-room-fight-parts > time {
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+/* Who came out ahead; both logos share the same place, one over the other's corner, where nobody did. */
+.tn-room-fight-ahead {
+  --stream-image-size: var(--fight-logo);
+  --stream-image-radius: var(--aov-radius-control);
+  position: relative;
+  display: block;
+  width: var(--fight-logo);
+  height: var(--fight-logo);
+}
+.tn-room-fight-ahead[data-both] {
+  --stream-image-size: calc(var(--fight-logo) * 0.66);
+}
+.tn-room-fight-ahead[data-both] > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.tn-room-fight-ahead[data-both] > :last-child {
+  inset: auto 0 0 auto;
+}
+.tn-room-fight-say {
+  display: grid;
+  min-width: 0;
+}
+.tn-room-fight-outcome {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 21px;
+}
+.tn-room-fight-outcome > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-room-fight-outcome > b {
+  flex: none;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tn-room-fight-star {
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  color: var(--aov-medal-gold);
+}
+.tn-room-fight-star > svg {
+  fill: currentColor;
+}
+/* Where it was and what was taken, each with its sign. */
+.tn-room-fight-facts {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  line-height: 18px;
+}
+.tn-room-fight-facts > span {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+.tn-room-fight > .tn-room-fight-share {
+  position: absolute;
+  top: calc(50% - var(--room-target) / 2);
+  right: 4px;
+}
+.tn-room:is([data-density="mid"], [data-density="tight"]) .tn-room-fights {
+  --fight-pad: 5px;
+  --fight-logo: 28px;
+}
+/* Under the video of a wide window two stand side by side. */
+@container tn-room-side (min-width: 600px) {
+  .tn-room-fights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+}
+@media (forced-colors: active) {
+  .tn-room-fight[data-on] > .tn-room-fight-body {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}

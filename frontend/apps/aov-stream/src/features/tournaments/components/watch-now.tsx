@@ -112,13 +112,13 @@ function Steps({ quick }: { quick: boolean }) {
   )
 }
 
-/** The way ahead from where the video is. */
-function useAhead(place: Place | null): ReactNode {
+/** The way ahead from where the video is; `note` says under its words what is on. */
+function useAhead(place: Place | null, note: string | null): ReactNode {
   const { text } = useStreamLocale()
   const quick = useWatch((view) => view.length === "quick")
   const counting = useWatch((view) => view.count != null)
   const skip = (words: string) => (
-    <RoomPress kind="skip" onClick={() => watch.skip()}>
+    <RoomPress kind="skip" note={note} onClick={() => watch.skip()}>
       {words}
     </RoomPress>
   )
@@ -128,7 +128,7 @@ function useAhead(place: Place | null): ReactNode {
   if (place?.state === "DRAFT" && quick) return <Steps quick />
   if (counting && (place?.state === "WAIT" || place?.state === "PAUSE"))
     return (
-      <RoomPress kind="stay" onClick={() => watch.stay()}>
+      <RoomPress kind="stay" note={note} onClick={() => watch.stay()}>
         {text("Ở lại", "Stay")}
       </RoomPress>
     )
@@ -143,9 +143,21 @@ function useAhead(place: Place | null): ReactNode {
 
 /**
  * Which game the video is in, what of it is on, and the way ahead. Beside or under a video told as a story the games
- * stand as tabs, which say who won each and play it; the words and the way ahead follow them, under them short of room.
+ * stand as tabs, which say who won each and play it. `views` chooses what the companion shows of the game: under the
+ * tabs it leads the line of the way ahead, whose words then stand in its button; elsewhere it has a line of its own.
  */
-export function WatchNow({ match, tabs }: { match: WatchMatch; tabs: boolean }) {
+export function WatchNow({
+  match,
+  tabs,
+  views,
+  tools,
+}: {
+  match: WatchMatch
+  tabs: boolean
+  views: ReactNode
+  /** What closes the line of the way ahead, where the companion stands under the video. */
+  tools?: ReactNode
+}) {
   const { text } = useStreamLocale()
   const now = useWatch((view) => (view.failure ? null : view.place))
   const drafted = useWatch((view) => (view.failure ? null : draftNow(match.story, view.place)))
@@ -155,7 +167,7 @@ export function WatchNow({ match, tabs }: { match: WatchMatch; tabs: boolean }) 
   const chapter = place ? place.chapter : (match.story.chapters[chosen] ?? null)
   const words = useNowWords(match, place, tabs, !!drafted)
   const asked = tap ? askedWords(text) : null
-  const ahead = useAhead(place)
+  const ahead = useAhead(place, tabs && views ? words : null)
   const marked = useWatch(currentGame)
   const said = asked ? (
     <p data-asked="">{asked}</p>
@@ -170,23 +182,30 @@ export function WatchNow({ match, tabs }: { match: WatchMatch; tabs: boolean }) 
         <div className="tn-room-tabs">
           <GameTabs match={match} />
         </div>
-        {(said || ahead) && (
-          <div className="tn-room-way">
-            {said}
-            {ahead && <div className="tn-room-ahead">{ahead}</div>}
+        {(views || said || ahead || tools) && (
+          <div className="tn-room-way" data-views={!!views || undefined} data-noted={(!!views && !!words) || undefined}>
+            {views}
+            {/* Beside the choice of what to see, the words are in the button of the way ahead. */}
+            {(!views || asked || !ahead) && said}
+            {ahead && !(views && asked) && <div className="tn-room-ahead">{ahead}</div>}
+            {tools}
           </div>
         )}
       </div>
     )
   return (
-    <div className="tn-room-now">
-      <div className="tn-room-game">
-        <h2>
-          <NowName match={match} place={place} chapter={chapter} drafted={drafted} />
-        </h2>
+    <>
+      <div className="tn-room-now">
+        <div className="tn-room-game">
+          <h2>
+            <NowName match={match} place={place} chapter={chapter} drafted={drafted} />
+          </h2>
+        </div>
+        {said}
+        {ahead && <div className="tn-room-ahead">{ahead}</div>}
+        {tools}
       </div>
-      {said}
-      {ahead && <div className="tn-room-ahead">{ahead}</div>}
-    </div>
+      {views && <div className="tn-room-views-line">{views}</div>}
+    </>
   )
 }

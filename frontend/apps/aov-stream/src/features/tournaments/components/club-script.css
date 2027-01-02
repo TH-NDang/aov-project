@@ -34,7 +34,7 @@
 }
 .tn-club-script li > a {
   --portrait: 32px;
-  --portrait-radius: 6px;
+  --portrait-radius: var(--aov-radius-control);
   display: grid;
   min-height: 40px;
   grid-template-columns: 32px minmax(0, 1fr);

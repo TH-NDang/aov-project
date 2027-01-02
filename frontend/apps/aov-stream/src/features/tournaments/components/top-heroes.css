@@ -8,6 +8,7 @@
   min-width: 0;
   padding: 14px 16px 10px;
   border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .tn-hero-board h3 {
@@ -36,7 +37,7 @@
 }
 .tn-hero-board li {
   --portrait: 32px;
-  --portrait-radius: 7px;
+  --portrait-radius: var(--aov-radius-control);
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr) auto;
   align-items: center;
@@ -48,7 +49,7 @@
 }
 .tn-hero-board li[data-lead] {
   --portrait: 56px;
-  --portrait-radius: 10px;
+  --portrait-radius: var(--hub-radius-sm);
   min-height: 72px;
 }
 .tn-hero-board-rank {

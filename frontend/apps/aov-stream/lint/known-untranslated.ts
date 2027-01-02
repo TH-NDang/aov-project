@@ -3,7 +3,7 @@
 // the list only shrinks. Admin's translation page lists the phrases themselves.
 export const knownUntranslated: Record<string, number> = {
   "components/account/account-profile.tsx": 1,
-  "features/community/components/profile-socials.tsx": 2,
+  "features/community/components/profile-socials.tsx": 1,
   "features/tournaments/components/circuit-section.tsx": 2,
   "features/tournaments/components/club-picks.tsx": 1,
   "features/tournaments/components/club-row.tsx": 1,

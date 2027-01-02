@@ -1,0 +1,152 @@
+/* A collection as an album on a pile of others: the cover, then its name and what it holds. */
+.cl-card {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 4px;
+  color: var(--hub-text);
+  text-decoration: none;
+}
+.cl-album {
+  position: relative;
+  display: block;
+  margin: 10px 0 4px;
+}
+/* The two sheets under the cover, each a little narrower and higher; they part when the album is pointed at. */
+.cl-album::before,
+.cl-album::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-raised);
+  transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.cl-album::before {
+  transform: translateY(-10px) scaleX(0.88);
+}
+.cl-album::after {
+  background: var(--hub-surface);
+  transform: translateY(-5px) scaleX(0.94);
+}
+.cl-card:hover .cl-album::before {
+  transform: translateY(-14px) scaleX(0.88);
+}
+.cl-card:hover .cl-album::after {
+  transform: translateY(-7px) scaleX(0.94);
+}
+.cl-cover {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  gap: 2px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
+}
+.cl-cover[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cl-cover[data-count="3"],
+.cl-cover[data-count="4"] {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+}
+.cl-cover[data-count="3"] > :first-child {
+  grid-row: span 2;
+}
+.cl-cover[data-count="4"] > :first-child {
+  grid-row: span 3;
+}
+/* An album with nothing in it yet keeps its shape. */
+.cl-album[data-empty] > .cl-cover {
+  place-items: center;
+  border: 1px dashed var(--hub-border-strong);
+  color: var(--hub-muted);
+}
+.cl-cover-tile {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  background: var(--hub-plate);
+  color: var(--hub-muted);
+}
+.cl-cover-tile > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The first words of a post stand for it where it has no picture. */
+.cl-cover-words {
+  display: -webkit-box;
+  overflow: hidden;
+  align-self: start;
+  max-height: calc(100% - 20px);
+  margin: 10px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+.cl-cover-tile:first-child > .cl-cover-words {
+  font-size: 14px;
+  line-height: 20px;
+}
+.cl-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cl-counts,
+.cl-card-empty {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+/* Who sees it, where that is its owner alone: dark glass on the cover. */
+.cl-seen {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-raised);
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cl-seen[data-status="HIDDEN"] {
+  background: var(--hub-danger-soft);
+  color: var(--hub-danger);
+}
+.cl-album > .cl-seen {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 8px;
+  background: rgb(0 0 0 / 66%);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+@media (max-width: 899.98px) {
+  /* Two albums share a phone's width, so each is as high as it is wide. */
+  .cl-cover {
+    aspect-ratio: 1;
+  }
+}

@@ -210,6 +210,8 @@ test("every kind has its words, for one and for several", () => {
     both((text) => rowWords(row(kind, count), sgp, text))
   assert.deepEqual(words("TURRET", 2), ["SGP phá 2 trụ", "SGP destroyed 2 towers"])
   assert.deepEqual(words("ABYSSAL_DRAGON", 2), ["SGP hạ 2 Rồng", "SGP took 2 Abyssal Dragons"])
+  assert.deepEqual(words("BOSS", 1), ["SGP hạ boss", "SGP took the boss"])
+  assert.deepEqual(words("BOSS", 2), ["SGP hạ 2 boss", "SGP took 2 bosses"])
   assert.deepEqual(words("BASE", 1), ["SGP phá nhà chính", "SGP destroyed the base"])
   assert.deepEqual(words("OTHER", 1), ["SGP chiếm mục tiêu", "SGP took an objective"])
   assert.deepEqual(words("OTHER", 2), ["SGP chiếm 2 mục tiêu", "SGP took 2 objectives"])

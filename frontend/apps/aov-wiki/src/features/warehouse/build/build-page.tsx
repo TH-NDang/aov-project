@@ -10,6 +10,8 @@ import { BUILD_KEYS, buildHref, buildPath, isEmptyBuild, readBuildQuery } from "
 import { readBuildLook, WHOLE_LOOK, type BuildLook } from "../../../lib/build-look"
 import { buildMeta, notFoundMeta } from "../../../lib/seo/page-meta"
 import { useMediaQuery } from "../../../lib/use-media-query"
+import { useVersionHolding } from "../../../lib/use-version-holding"
+import { warehouseCatalogQuery } from "../../../lib/warehouse-api"
 import { usePageHead } from "../../../lib/seo/use-page-head"
 import { BuildBench, STATS_BESIDE, type BuildChange } from "./build-bench"
 import { revealBuildPanel } from "./build-board"
@@ -63,15 +65,22 @@ export default function BuildPage() {
     [query.items, known],
   )
 
+  // A build with an item this version does not have opens at one that has them all.
+  const codes = (query.items ?? "").split(",").filter(Boolean)
+  const incomplete = !catalog.loading && !catalog.failed && codes.some((code) => !known.has(code))
+  const seeking = useVersionHolding(incomplete ? codes.join() : "", async (client, version) => {
+    const entries = await client.fetchQuery({ ...warehouseCatalogQuery("items", version), meta: undefined })
+    const held = new Set(entries.map((entry) => entry.code))
+    return codes.every((code) => held.has(code))
+  })
+  const loading = catalog.loading || seeking
+
   // A build on the board is described as its link is, so the share panel previews what a chat app will get (ADR-066).
   const search = params.size ? `?${params}` : ""
   const shared = useMemo(
-    () =>
-      catalog.loading || (heroCode && !hero)
-        ? null
-        : readPageBuild(query, catalog, hero, locale, { look: sent, skins }),
+    () => (loading || (heroCode && !hero) ? null : readPageBuild(query, catalog, hero, locale, { look: sent, skins })),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the build and its look are read from the search alone
-    [catalog, hero, heroCode, locale, search, skins],
+    [catalog, loading, hero, heroCode, locale, search, skins],
   )
   usePageHead(
     (shared && sharedBuildMeta(shared, locale)) ??
@@ -113,7 +122,7 @@ export default function BuildPage() {
     ...{ look: chosen ?? sent ?? WHOLE_LOOK, onLook: setChosen },
   }
 
-  if (sent && !catalog.failed && (catalog.loading || heroes.isPending))
+  if (sent && !catalog.failed && (loading || heroes.isPending))
     return (
       <div className="wiki-build-page">
         <div className="wiki-build-state" aria-busy="true">
@@ -170,7 +179,7 @@ export default function BuildPage() {
             {text("Thử lại", "Retry")}
           </button>
         </div>
-      ) : catalog.loading ? (
+      ) : loading ? (
         <div className="wiki-build-state" aria-busy="true">
           <span className="wiki-build-state-bar" />
           <span className="wiki-build-state-panel" />

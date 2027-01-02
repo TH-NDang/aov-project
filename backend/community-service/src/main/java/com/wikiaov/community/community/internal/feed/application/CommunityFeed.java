@@ -47,7 +47,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * What the feed shows between and beside its posts (ADR-073): the videos of the official channels and of creators, the
+ * What the feed shows between and beside its posts (ADR-073): the videos of the official channels and of people, the
  * pages that published lately, what the channels broadcast now and what the official channels of each region put out.
  * Everything is read from what this service already keeps, so no answer waits for YouTube.
  */
@@ -87,7 +87,7 @@ public class CommunityFeed {
     /**
      * Videos newest first. Without {@code about} a channel's long videos stand a day apart; with it, every video whose
      * title names the hero is kept. Titles are read for heroes only, so no other subject has videos. {@code official}
-     * keeps the official channels alone, or the creators alone when false.
+     * keeps the official channels alone, or those of creators and players when false.
      */
     @Transactional(readOnly = true)
     public PageSlice<FeedVideo> videos(@Nullable VideoForm form, @Nullable String about, @Nullable Boolean official,
@@ -98,6 +98,19 @@ public class CommunityFeed {
         return slice(subject != null || form == VideoForm.SHORT ? merged : VideoOrder.spaced(merged), page, size);
     }
 
+    /**
+     * One long video of each person's channel that still publishes, those that published last first. {@code kind} keeps
+     * the players or the creators, {@code region} the channels of one region, as in {@link #officialVideos}.
+     */
+    public FeedVideos picks(PageContent.@Nullable Kind kind, @Nullable String region, int size) {
+        var found = uploads(VideoForm.VIDEO).stream()
+                .filter(video -> kind == null || video.channel().pageKind() == kind)
+                .filter(video -> ChannelRegion.matches(region, video.channel().region())).toList();
+
+        return new FeedVideos(
+                VideoOrder.picks(VideoOrder.merged(found, List.of()), clock.instant()).stream().limit(size).toList());
+    }
+
     /** One video by its YouTube id, where the feed or the library has it. */
     @Transactional(readOnly = true)
     public Optional<FeedVideo> find(String youtubeId) {
@@ -105,12 +118,14 @@ public class CommunityFeed {
                 .or(() -> library.find(youtubeId).map(video -> view(video, officialPages())));
     }
 
-    /** Every channel of the site that published lately, official or a creator's, by its YouTube id. */
+    /** Every channel of the site that published lately, official or a person's, by its YouTube id. */
     @Transactional(readOnly = true)
     public Map<String, FeedChannel> channels() {
         var channels = officialPages();
-        Stream.concat(regional.channels().stream().map(OfficialChannel::channel),
-                creators.videos().stream().map(FeedVideo::channel))
+        // The book of channels finds a page by the address it names, also where the library knows none.
+        regional.channels().stream().map(OfficialChannel::channel).forEach(channel -> channels.merge(channel.id(),
+                channel, (held, listed) -> held.pageId() == null ? listed : held));
+        creators.videos().stream().map(FeedVideo::channel)
                 .forEach(channel -> channels.putIfAbsent(channel.id(), channel));
         return channels;
     }
@@ -267,7 +282,7 @@ public class CommunityFeed {
             return List.of();
         }
         var pages = officialPages();
-        return library.shown(new PublicFilter(form, null, subject.id(), null, null, null), 0, VideoLibrary.NEWEST)
+        return library.shown(PublicFilter.ofHero(form, subject.id()), 0, VideoLibrary.NEWEST)
                 .items()
                 .stream().map(video -> view(video, pages)).toList();
     }
@@ -297,7 +312,7 @@ public class CommunityFeed {
         var video = YOUTUBE_ID.matcher(live.url());
         return new LiveVideo(video.find() ? video.group(1) : null, live.title(), live.startedAt(), null,
                 new FeedChannel(page.id().toString(), page.content().name(), page.content().avatarUrl(), live.url(),
-                        page.kind() == PageContent.Kind.ORGANIZATION, page.id(), page.code(),
+                        page.kind() == PageContent.Kind.ORGANIZATION, page.id(), page.code(), page.kind(),
                         ChannelRegion.of(page.content().country())));
     }
 
@@ -306,13 +321,13 @@ public class CommunityFeed {
         return new PageSlice<>(videos.subList(from, Math.min(videos.size(), from + size)), page, size, videos.size());
     }
 
-    /** The creators' uploads, or those that name the subject. */
+    /** The uploads of creators and players, or those that name the subject. */
     private List<FeedVideo> fromCreators(@Nullable VideoForm form, @Nullable PostSubject subject) {
         return uploads(form).stream().filter(video -> subject == null || video.subjects().contains(subject.key()))
                 .toList();
     }
 
-    /** The creators' uploads; null keeps both forms. */
+    /** The uploads of creators and players; null keeps both forms. */
     private List<FeedVideo> uploads(@Nullable VideoForm form) {
         return creators.videos().stream().filter(video -> form == null || video.form() == form).toList();
     }
@@ -343,7 +358,8 @@ public class CommunityFeed {
             pages.put(row.getChannelId(), new FeedChannel(row.getChannelId(),
                     card == null ? row.getTitle() : card.name(), avatar,
                     "https://www.youtube.com/channel/" + row.getChannelId(), true, card == null ? null : card.id(),
-                    card == null ? null : card.code(), card == null ? null : ChannelRegion.of(card.country())));
+                    card == null ? null : card.code(), card == null ? null : card.kind(),
+                    card == null ? null : ChannelRegion.of(card.country())));
         }
         return pages;
     }
@@ -355,7 +371,7 @@ public class CommunityFeed {
                 channel != null
                         ? channel
                         : new FeedChannel(video.channel().id(), video.channel().title(), video.channel().avatarUrl(),
-                                video.channel().url(), true, null, null, null));
+                                video.channel().url(), true, null, null, null, null));
     }
 
     private static Instant later(Instant one, Instant other) {

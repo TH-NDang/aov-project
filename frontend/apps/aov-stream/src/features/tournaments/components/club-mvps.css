@@ -17,7 +17,7 @@
 }
 .tn-club-mvp {
   --stream-image-size: 22px;
-  --stream-image-radius: 5px;
+  --stream-image-radius: var(--aov-radius-control);
   display: grid;
   min-height: 36px;
   grid-template-columns: 20px 22px minmax(0, max-content) minmax(0, 1fr) auto;

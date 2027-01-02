@@ -5,13 +5,17 @@
   height: var(--room-target, 36px);
   flex: none;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   color: var(--hub-text-soft);
   transition: background-color 120ms;
 }
 .tn-room-icon:is(:hover, :focus-visible) {
   background: rgb(255 255 255 / 10%);
   color: var(--hub-text);
+}
+/* On at the wish of the viewer. */
+.tn-room-icon[data-on] {
+  color: var(--hub-accent-strong);
 }
 /* The way ahead and back is a solid sign, like those of a player. */
 .tn-room-icon[data-solid] > svg {
@@ -55,6 +59,14 @@
   flex: none;
   margin: 0 -8px 0 auto;
 }
+.tn-room-ends:has([data-words]) {
+  gap: 4px;
+  margin-right: 0;
+}
+/* After the way ahead, which has pushed it to the end of the line. */
+.tn-room-ahead + .tn-room-ends {
+  margin-left: 0;
+}
 .tn-room-press {
   display: inline-flex;
   min-height: var(--room-target, 36px);
@@ -77,6 +89,22 @@
 .tn-room-press > svg {
   flex: none;
   fill: currentColor;
+}
+.tn-room-press-words {
+  display: grid;
+  justify-items: end;
+  line-height: 17px;
+}
+.tn-room-press-words > small {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
+}
+@container tn-room-side (max-width: 330px) {
+  .tn-room-press-words + svg {
+    display: none;
+  }
 }
 @container tn-room-side (max-width: 310px) {
   .tn-room[data-phone] .tn-room-press > svg {

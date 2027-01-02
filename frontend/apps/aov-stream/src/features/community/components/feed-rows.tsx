@@ -1,8 +1,7 @@
-import { useInfiniteQuery } from "@tanstack/react-query"
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { feedVideosQuery } from "../../../lib/feed-queries"
-import { CHANNELS_PATH } from "../../../lib/people-lists"
-import { creatorsNewest } from "../model/feed-order"
+import { feedPicksQuery, feedVideosQuery } from "../../../lib/feed-queries"
+import { channelsPathOf } from "../../../lib/people-lists"
 import { FeedPart } from "./feed-part"
 import { OtherRegions } from "./other-regions"
 import { ShortsRow } from "./shorts-row"
@@ -37,20 +36,23 @@ export function FeedShorts({ about, beside }: { about?: string; beside?: boolean
   )
 }
 
-/** The newest video of the creators who put one out last, and the way to every channel. */
-export function FeedCreators() {
+/** People a row of their videos shows, one video each. */
+const PEOPLE = 12
+
+/** One video of each creator, or of each player, who put one out last, and the way to all of their channels. */
+export function FeedPeople({ kind }: { kind: "PERSON" | "PLAYER" }) {
   const { text } = useStreamLocale()
-  const videos = useInfiniteQuery(feedVideosQuery("VIDEO", { official: false }))
-  const newest = videos.data?.pages[0]?.items
-  if (!videos.isPending && !newest?.length) return null
+  const picks = useQuery(feedPicksQuery({ kind, size: PEOPLE }))
+  const videos = picks.data?.items
+  if (!picks.isPending && !videos?.length) return null
   return (
     <SlidePart
-      name={text("Nhà sáng tạo", "Creators")}
-      more={{ to: CHANNELS_PATH, label: text("Tất cả kênh", "All channels") }}
+      name={kind === "PLAYER" ? text("Tuyển thủ", "Players") : text("Nhà sáng tạo", "Creators")}
+      more={{ to: channelsPathOf(kind), label: text("Tất cả kênh", "All channels") }}
       cards="fs-creators"
     >
-      {newest ? (
-        creatorsNewest(newest).map((video) => (
+      {videos ? (
+        videos.map((video) => (
           <li key={video.id}>
             <VideoCard video={video} by />
           </li>

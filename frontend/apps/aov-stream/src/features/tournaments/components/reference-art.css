@@ -31,7 +31,7 @@
   overflow: visible;
 }
 .reference-art[data-gear="item"] {
-  --reference-radius: 22%;
+  --reference-radius: var(--aov-gear-corner);
 }
 .reference-art-gear {
   width: 100%;

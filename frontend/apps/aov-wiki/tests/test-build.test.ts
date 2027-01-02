@@ -16,6 +16,15 @@ test("a patch on the test server reads as a version of its own, after every vers
   assert.ok(build.ordinal > 1_000_000)
 })
 
+test("a patch the reader's own market plays has the day it came out there", () => {
+  const markets = [{ region: "ID", timeZone: "Asia/Jakarta", effectiveOn: "2026-12-30" }]
+  const played = testBuildPatch({ ...release, markets }, "aov", "ID")
+  assert.equal(played.playedIn, "ID")
+  assert.equal(played.regionalDate, "2026-12-30")
+  assert.equal(played.onTest, true)
+  assert.equal(testBuildPatch({ ...release, markets }, "aov", "TH").playedIn, undefined)
+})
+
 test("the full notes of a test build are on the test server's page, those of a released version on its own", () => {
   assert.equal(patchNotesPath(testBuildPatch(release, "aov")), `/updates/test-server?patch=${release.code}`)
   assert.equal(patchNotesPath({ code: "2026-12-01" }), "/updates/2026-12-01")

@@ -36,7 +36,7 @@ export function BuildView({
 }) {
   const { hero, query, catalog } = source
   const scope = useWikiContext()
-  const { href, options } = scope
+  const { href, options, shownPatch } = scope
   const text = useWikiText()
   const beside = useMediaQuery(STATS_BESIDE)
   const loadout = useLoadout({ hero, set: query.set, slots: query.slots, catalog })
@@ -53,7 +53,7 @@ export function BuildView({
     hasSet: readBuildSet(query.set, (code) => catalog.enchantment.has(code)).some(Boolean),
   }
   const { name = null, day = null } = build.look ?? {}
-  const current = options?.patches.find((patch) => patch.isCurrent)
+  const current = shownPatch?.playedIn ? shownPatch : options?.patches.find((patch) => patch.isCurrent)
   const today = patchDay(current, current?.code)
   // A build made before the version in force says so: what it adds up to is read by the game of today.
   const version =

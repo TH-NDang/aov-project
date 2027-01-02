@@ -1,0 +1,48 @@
+/* The page on the limits of the stats (stat-limits-page.tsx): its parts stand on the page, a wide gap between two. */
+.wiki-limits {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+/* The phone's header names the page, so there the day of the figures opens it. */
+.wiki-limits-tried {
+  display: none;
+}
+.wiki-limits > section + section {
+  margin-top: 40px;
+}
+.wiki-limits > section > h2 {
+  font: var(--wiki-type-section);
+  margin-bottom: 14px;
+  color: var(--aov-text);
+}
+.wiki-limits > section > p {
+  font: var(--wiki-type-body);
+  max-width: 72ch;
+  margin: -8px 0 14px;
+  color: var(--aov-muted);
+}
+.wiki-limits-state {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding-block: 48px;
+}
+.wiki-limits-waiting {
+  display: grid;
+  gap: 12px;
+}
+.wiki-limits-waiting-row {
+  height: 72px;
+}
+@media (max-width: 899.98px) {
+  .wiki-limits-tried {
+    font: var(--wiki-type-body);
+    display: block;
+    margin-bottom: 12px;
+    color: var(--aov-muted);
+  }
+  .wiki-limits > section + section {
+    margin-top: 32px;
+  }
+}

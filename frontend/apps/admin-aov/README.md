@@ -1000,8 +1000,8 @@ Sau khi xuất bản, trận vẫn nêu mục còn thiếu để bổ sung rồi
     Chỗ tên là ô chọn tuyển thủ; bấm ảnh để đổi tướng trong đội; bấm phụ trợ, phù hiệu, ngọc hoặc trang bị mở phần sửa
     của tuyển thủ đó thay chỗ bảng, dải mười khuôn mặt chuyển sang người khác và giữ nguyên phần. `⋯` của mỗi đội ghi mốc
     video cho cả đội và chép từ ván trước.
-  - Diễn biến: sáu phím Trụ, Rồng, Tà thần của hai bên ghi ngay ở giây đang xem; "Diễn biến khác" mở biểu mẫu hạ gục, mục
-    tiêu, trang bị, khoảnh khắc. Danh sách chạy theo video; bấm một dòng để tới, dời 1 giây, sửa, xóa, chép liên kết. Trang
+  - Diễn biến: tám phím Trụ, Rồng, Tà thần, Boss của hai bên ghi ngay ở giây đang xem (bàn phím 1–4 và 7–0). Boss là con
+    xuất hiện từ phút 15, không tính vào Tà thần. "Diễn biến khác" mở biểu mẫu hạ gục, mục tiêu, trang bị, khoảnh khắc. Danh sách chạy theo video; bấm một dòng để tới, dời 1 giây, sửa, xóa, chép liên kết. Trang
     bị cấp 1–2 nằm sau "Lọc". Dưới nút giao tranh là "Tạm dừng" (phím P): bấm lúc đồng hồ game đứng, bấm lại lúc game
     chạy tiếp là ghi đoạn tạm dừng; giữa hai lần bấm có dòng vàng "Đang dừng ở …" với Hủy, Chạy lại và "Đội xin dừng"
     (hai nút đội, bấm lại để bỏ): đội chọn ở đó được ghi cùng đoạn. "N lần dừng" mở danh sách ở tab Ván đấu.

@@ -34,7 +34,7 @@
 .tn-logo[data-size="head"] {
   width: 128px;
   height: 128px;
-  border-radius: 20px;
+  border-radius: var(--hub-radius);
 }
 .tn-logo[data-size="head"] > b {
   font-size: 34px;
@@ -86,7 +86,7 @@
 }
 .tn-card-champion {
   --stream-image-size: 22px;
-  --stream-image-radius: 5px;
+  --stream-image-radius: var(--aov-radius-control);
   display: inline-flex;
   min-width: 0;
   align-items: center;

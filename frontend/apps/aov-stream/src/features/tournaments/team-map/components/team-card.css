@@ -35,7 +35,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   color: var(--hub-muted);
 }
 .tm-card > header > button:hover {

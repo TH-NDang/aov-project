@@ -1,7 +1,7 @@
 /* The games of a video without times, across the whole bar; a row that is too long scrolls sideways. */
 .tn-story-tabs {
   --stream-image-size: 24px;
-  --stream-image-radius: 5px;
+  --stream-image-radius: var(--aov-radius-control);
   position: relative;
   display: flex;
   height: 60px;

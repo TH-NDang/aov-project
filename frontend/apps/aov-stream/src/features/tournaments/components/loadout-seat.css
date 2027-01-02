@@ -1,45 +1,39 @@
 /*
- * One player of a lane. The parts of the loadout and the names stand on one grid: the parts are the face of a button as
- * large as the seat, the names lie on it. Beside the hero stand who played it and, under the name, the spell and the
- * emblems; the items keep to the outer edge. A seat at the left mirrors the one it faces, so both heroes
- * meet at the lane. The lineup says how large its heroes are (--seat-art).
+ * One player of a lane on the page of a game, in the look of the watch room (watch-seat.css): hero and items in plain
+ * squares, the whole square the button that opens the card. The parts of the seat and the names stand on one grid: the
+ * parts are the face of the button, the names lie on it. Nearest the lane stands the hero, beside it who played it over
+ * the spell, the main emblem and the arcana page, at the outer edge the items; on a phone the items have the line under
+ * the hero. A seat at the left mirrors the one it faces. The lineup says how large the parts are (game-lineup.css) and
+ * seat-parts.css draws them.
  */
 .tn-loadout-seat {
   --side: var(--hub-blue);
-  --seat-kit: 28px;
-  --emblem-mini: 18px;
-  --seat-item: clamp(34px, calc(7.5vw - 53px), 40px);
-  --seat-gone: 24px;
-  --seat-row: 6;
-  --seat-gap: 4px;
-  --build-pack: start;
-  --seat-items: calc(var(--seat-row) * (var(--seat-item) + var(--seat-gap)) - var(--seat-gap));
+  --seat-empty: color-mix(in srgb, var(--hub-text) 5%, transparent);
   position: relative;
   isolation: isolate;
   display: grid;
   min-width: 0;
-  grid-template-columns: var(--seat-art) minmax(0, 1fr) var(--seat-items);
+  grid-template-columns: var(--seat-art) minmax(0, 1fr) auto;
   grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
   grid-template-areas:
     "art .   items"
     "art who items"
     "art kit items"
     "art .   items";
-  column-gap: 12px;
-  padding: 12px 20px 12px 8px;
+  column-gap: var(--seat-apart);
+  padding: 12px var(--seat-side) 12px var(--seat-lane);
 }
 .tn-loadout-seat[data-side="RED"] {
   --side: var(--hub-red);
 }
-.tn-loadout-seat[data-slot="a"] {
-  --kit-flow: row-reverse;
-  grid-template-columns: var(--seat-items) minmax(0, 1fr) var(--seat-art);
+.tn-loadout-seat[data-mirrored] {
+  grid-template-columns: auto minmax(0, 1fr) var(--seat-art);
   grid-template-areas:
     "items .   art"
     "items who art"
     "items kit art"
     "items .   art";
-  padding: 12px 8px 12px 20px;
+  padding-inline: var(--seat-side) var(--seat-lane);
   text-align: right;
 }
 .tn-loadout-open {
@@ -52,7 +46,7 @@
 .tn-loadout-parts {
   display: contents;
 }
-/* The whole seat answers to the pointer, its padding with it. */
+/* The whole seat answers to the pointer, its padding with it, in a square frame. */
 button.tn-loadout-open::before {
   content: "";
   position: absolute;
@@ -61,10 +55,11 @@ button.tn-loadout-open::before {
   transition: background-color 120ms;
 }
 button.tn-loadout-open:is(:hover, [data-state="open"]) {
-  --build-ground: var(--hub-hover);
+  --seat-others: 1;
 }
 button.tn-loadout-open:is(:hover, [data-state="open"])::before {
   background: var(--hub-hover);
+  box-shadow: inset 0 0 0 1px var(--hub-border);
 }
 .tn-loadout-open:focus-visible {
   outline: none;
@@ -75,45 +70,45 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
 }
 .tn-loadout-art {
   --reference-size: var(--seat-art);
-  --reference-radius: var(--hub-radius-sm);
+  --reference-radius: 0px;
   position: relative;
   display: block;
   grid-area: art;
   align-self: center;
-  border-radius: var(--hub-radius-sm);
   box-shadow: 0 0 0 2px var(--side);
 }
 .tn-loadout-art > :first-child {
   display: flex;
 }
-/* The MVP of the game wears the star at the foot of the hero, over the ring of its side. */
+/* The MVP of the game wears the word over the foot of the hero, in the ring of its side. */
 .tn-loadout-star {
+  --aov-mark-size: clamp(11px, var(--seat-art) * 0.2, 15px);
+  --aov-mark-pip: 0px;
   position: absolute;
   z-index: 1;
-  bottom: -7px;
+  bottom: -4px;
   left: 50%;
   translate: -50% 0;
 }
-/* The turn of the draft the hero was picked at, on the outer corner of its picture; pointed at, it says so in words. */
+/* The turn of the draft the hero was picked at, on the corner nearest the lane; pointed at, it says so in words. */
 .tn-loadout-turn {
   position: absolute;
   z-index: 1;
-  top: -8px;
-  left: -8px;
+  top: -6px;
+  left: -6px;
   display: grid;
   min-width: 20px;
-  height: 20px;
+  height: 18px;
   place-items: center;
-  padding: 0 5px;
+  padding: 0 4px;
   border: 1px solid var(--hub-border-strong);
-  border-radius: 7px;
   background: var(--hub-raised);
   color: var(--hub-text);
   font: 700 11px/1 var(--hub-font);
   font-variant-numeric: tabular-nums;
 }
-.tn-loadout-seat[data-slot="b"]:not([data-board]) .tn-loadout-turn {
-  right: -8px;
+.tn-loadout-seat[data-mirrored] .tn-loadout-turn {
+  right: -6px;
   left: auto;
 }
 /* The names lie on the button and let the pointer through to it, but for the links among them. */
@@ -128,9 +123,46 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
 .tn-loadout-who a {
   pointer-events: auto;
 }
-/* A card with a chart of the path needs room for the minutes. */
-.tn-loadout-panel:has(.tn-path-chart) {
-  width: 600px;
+/* In the outer corner of a seat pointed at, the sign that a press anywhere on it opens it larger. */
+.tn-loadout-more {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  color: var(--hub-text);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.tn-loadout-seat[data-mirrored] .tn-loadout-more {
+  right: auto;
+  left: 0;
+}
+button.tn-loadout-open:is(:hover, :focus-visible, [data-state="open"]) .tn-loadout-more {
+  opacity: 1;
+}
+/* A finger has nothing to point with, so there the frame of a seat and its sign always stand, quietly. */
+@media (hover: none) {
+  button.tn-loadout-open::before {
+    inset: 2px 0;
+    background: var(--hub-hover);
+    box-shadow: inset 0 0 0 1px var(--hub-border);
+  }
+  .tn-loadout-more {
+    top: 2px;
+    color: var(--hub-muted);
+    opacity: 1;
+  }
+}
+/* A card with items holds two of them in a row, each with its name. */
+@media (min-width: 900px) {
+  .tn-loadout-panel:has(.tn-held) {
+    width: 560px;
+  }
 }
 .tn-loadout-panel {
   width: 392px;
@@ -139,30 +171,13 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
   padding: 0;
   overflow-y: auto;
 }
-/* Six items in a row leave no room for a name: two rows of three. */
-@media (max-width: 1159.98px) {
-  .tn-loadout-seat {
-    --seat-kit: 26px;
-    --emblem-mini: 17px;
-    --seat-item: 36px;
-    --seat-gone: 22px;
-    --seat-row: 3;
-  }
-}
-@media (max-width: 1039.98px) {
-  .tn-loadout-seat {
-    --seat-item: 32px;
-    --seat-gone: 20px;
-  }
+/* The card itself takes the focus as it opens, to be read from its top; it is nothing to press. */
+.tn-loadout-panel:focus-visible {
+  outline: none;
 }
 @media (min-width: 900px) {
   /* Without items the lanes stand side by side: the hero next to the lane, then who played it and with what. */
   .tn-loadout-seat[data-board] {
-    --seat-kit: 36px;
-    --emblem-mini: 22px;
-    --kit-flow: row;
-    --kit-pack: center;
-    --kit-align: auto;
     --names-even: 16px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto;
@@ -195,72 +210,31 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
 }
 @media (max-width: 899.98px) {
   .tn-loadout-seat {
-    align-content: start;
-    padding: 12px 12px 12px 0;
-  }
-  .tn-loadout-seat[data-slot="a"] {
-    padding: 12px 0 12px 12px;
-  }
-  /* Nothing beside the hero but its names; the spell and the enchantment are as wide under it as it is. */
-  .tn-loadout-seat:not([data-shown="ITEMS"]) {
-    --seat-kit: calc((var(--seat-art) - 4px) / 2);
-    --emblem-mini: 18px;
-    --kit-apart: 6px 0 0;
-    grid-template-columns: var(--seat-art) minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    grid-template-areas:
-      "art who"
-      "kit kit";
-  }
-  .tn-loadout-seat:not([data-shown="ITEMS"])[data-slot="a"] {
-    grid-template-columns: minmax(0, 1fr) var(--seat-art);
-    grid-template-areas:
-      "who art"
-      "kit kit";
-  }
-  .tn-loadout-seat:not([data-shown="ITEMS"]) > .tn-loadout-who {
-    align-self: center;
-    margin: 0;
-  }
-}
-/* On a phone the items stand beside the hero; under both, who played it, and under the names what with. */
-@media (max-width: 759.98px) {
-  .tn-loadout-seat[data-shown="ITEMS"] {
-    --seat-kit: 24px;
-    --emblem-mini: 15px;
-    --kit-apart: 6px 0 0;
-    --seat-item: minmax(0, 36px);
-    --seat-gone: 18px;
-    --seat-gap: 2px;
-    --build-align: start;
-    --build-apart: 0 0 0 6px;
+    --seat-items-above: 7px;
     grid-template-columns: var(--seat-art) minmax(0, 1fr);
     grid-template-rows: auto auto auto;
     grid-template-areas:
-      "art items"
-      "who who"
-      "kit kit";
-    column-gap: 0;
+      "art who"
+      "art kit"
+      "items items";
+    align-content: start;
+    padding-block: 9px 8px;
   }
-  .tn-loadout-seat[data-shown="ITEMS"][data-slot="a"] {
-    --build-pack: end;
-    --build-apart: 0 6px 0 0;
+  .tn-loadout-seat[data-mirrored] {
     grid-template-columns: minmax(0, 1fr) var(--seat-art);
     grid-template-areas:
-      "items art"
-      "who who"
-      "kit kit";
+      "who art"
+      "kit art"
+      "items items";
   }
-  .tn-loadout-seat[data-shown="ITEMS"] > .tn-loadout-who {
-    align-self: start;
-    margin: 6px 0 0;
+  .tn-loadout-seat .tn-loadout-who {
+    margin-bottom: 4px;
   }
-  /* The spell, the emblems and the level ring of the arcana page keep to one line under the names. */
-  .tn-loadout-seat:not([data-shown="ITEMS"]) {
-    --emblem-mini: 15px;
+  /* A long name ends before the sign in the corner. */
+  .tn-loadout-seat[data-mirrored] .tn-loadout-who {
+    padding-left: 12px;
   }
-}
-/* A game of which no spell and no enchantment is known keeps no place for them. */
-.tn-loadout-seat[data-kitless] {
-  --seat-kit: 0px;
+  .tn-loadout-seat:not([data-mirrored]) .tn-loadout-who {
+    padding-right: 12px;
+  }
 }

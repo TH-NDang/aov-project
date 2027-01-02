@@ -230,7 +230,6 @@ export function Squad({
   end,
   region,
   sourceAbove = false,
-  marked = false,
 }: {
   view: CompetitionView
   teamId: string
@@ -243,8 +242,6 @@ export function Squad({
   region?: ReactNode
   /** The heading above the card names the competition it came through, so the card says its place only. */
   sourceAbove?: boolean
-  /** Named in the list of the page's parts, where the cards stand one under another. */
-  marked?: boolean
 }) {
   const { text, eventName } = useStreamLocale()
   const compact = usePageLayout() === "compact"
@@ -274,7 +271,7 @@ export function Squad({
   const pool =
     entrant?.pool != null ? text(`Nhóm ${entrant.pool} khi bốc thăm`, `Pool ${entrant.pool} in the draw`) : undefined
   return (
-    <section className="tn-squad" data-toc={marked ? team?.shortName || name : undefined}>
+    <section className="tn-squad">
       <Stage
         tint={name}
         lights={[{ src: team?.logoUrl, darkSrc: team?.logoDarkUrl, at: "left" }]}

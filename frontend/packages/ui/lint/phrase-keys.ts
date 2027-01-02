@@ -136,8 +136,15 @@ export function phraseKeys(source: string, path: string): PhraseKey[] {
   return keys
 }
 
-/** The TypeScript files an entry file loads, through `./` and `@aov/ui/…` imports, dynamic ones too. */
-export function sourcesLoaded(entries: readonly string[], shared: string) {
+/**
+ * The TypeScript files an entry file loads, through `./` and `@aov/ui/…` imports, dynamic ones too. What `outside` says
+ * is another app's is left out, with what only that app loads.
+ */
+export function sourcesLoaded(
+  entries: readonly string[],
+  shared: string,
+  outside: (path: string) => boolean = () => false,
+) {
   const seen = new Set<string>()
   const queue = [...entries]
   const imports = /(?:from\s+|import\s+|import\()"([^"]+)"/g
@@ -154,7 +161,7 @@ export function sourcesLoaded(entries: readonly string[], shared: string) {
       const found =
         base &&
         ["", ".ts", ".tsx", ".mts"].map((end) => base + end).find((file) => existsSync(file) && statSync(file).isFile())
-      if (found && /\.(ts|tsx|mts)$/.test(found)) queue.push(found)
+      if (found && /\.(ts|tsx|mts)$/.test(found) && !outside(found)) queue.push(found)
     }
   }
   return [...seen].sort()

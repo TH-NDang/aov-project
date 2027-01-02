@@ -78,9 +78,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: 4px;
+  --radius-sm: var(--aov-radius-mark);
   --radius-md: var(--aov-radius-control);
-  --radius-lg: 8px;
+  --radius-lg: var(--aov-radius-menu);
   --radius-xl: var(--aov-radius-card);
   --radius-2xl: var(--aov-radius-media);
   --color-sidebar-ring: var(--sidebar-ring);

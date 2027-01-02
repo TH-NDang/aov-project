@@ -1,6 +1,8 @@
 import type { PublishedGame, Selection, VodPause } from "@aov/community-contracts"
 import { gameToVideo, videoToGame } from "@aov/ui/lib/game-video"
+import { fightAt } from "./fight-story.ts"
 import { orderedParticipants, present } from "./tournament-model.ts"
+import type { WatchAddress } from "./watch-routes.ts"
 import { lastOf, WATCH } from "./watch-story.ts"
 import {
   timed,
@@ -11,6 +13,7 @@ import {
   type Story,
   type StoryPart,
   type TimedChapter,
+  type WatchFight,
   type WatchMatch,
   type WatchPause,
   type WatchTeam,
@@ -147,6 +150,18 @@ export function toVideo(
   return last
 }
 
+/**
+ * Whether the room of a match can show what an address names: its game has a video, a teamfight a time in it, and the
+ * game a place of its own where one of its players is meant. What it cannot show stands on the page of the game.
+ */
+export function roomShows(story: Story, { game, player, fight }: WatchAddress): boolean {
+  if (game == null) return true
+  const chapter = story.chapters.find(({ number }) => number === game)
+  if (!chapter?.video) return false
+  if (fight != null) return timed(chapter)
+  return !player || !chapter.span || spanGames(story, chapter).length < 2
+}
+
 /** How many games have ended at a place, in the order they were played. */
 function endedAt(place: Place | null) {
   if (!place) return 0
@@ -176,7 +191,14 @@ export function scoreAt(match: Scored, place: Place | null): Score {
 export const teamsDown = ({ sides }: Pick<Chapter, "sides">): [WatchTeam, WatchTeam] =>
   sides.B === "BLUE" || sides.A === "RED" ? ["B", "A"] : ["A", "B"]
 
-const COUNTED: MomentKind[] = ["KILL", "TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER"]
+/** The teamfight on screen at a place, from the second it is watched from to its end; of two that meet, the later. */
+export function fightOn(place: Place | null): WatchFight | null {
+  if (place?.state !== "PLAY" && place?.state !== "PAUSE") return null
+  const { clock, chapter } = place
+  return lastOf(chapter.fights, ({ from, to }) => clock >= fightAt({ fromSeconds: from }) && clock <= to) ?? null
+}
+
+const COUNTED: MomentKind[] = ["KILL", "TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER", "BOSS"]
 /** Seconds after the last recorded moment from which the counts may be behind, unless the game ends within them. */
 export const SILENT = 90
 

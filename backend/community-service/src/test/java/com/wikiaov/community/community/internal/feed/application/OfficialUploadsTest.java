@@ -24,6 +24,7 @@ import com.wikiaov.community.community.internal.feed.application.ChannelBook.Lis
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedChannel;
 import com.wikiaov.community.community.internal.feed.application.FeedViews.FeedVideo;
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
+import com.wikiaov.community.community.internal.library.domain.ChannelScope;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
 import com.wikiaov.community.community.internal.library.persistence.VideoChannelRecord;
 import com.wikiaov.community.community.internal.library.persistence.VideoChannelRepository;
@@ -56,7 +57,12 @@ class OfficialUploadsTest {
                 channel("UCgone", "PK", 9_000L, NOW.minus(Duration.ofDays(400)))));
         var held = mock(VideoChannelRecord.class);
         when(held.getChannelId()).thenReturn("UCviet");
-        when(library.findAllByOrderByDisplayOrderAscTitleAsc()).thenReturn(List.of(held));
+        when(held.getScope()).thenReturn(ChannelScope.ALL);
+        // The library holds only the players' views of this one, so its other videos are still read here.
+        var partly = mock(VideoChannelRecord.class);
+        when(partly.getChannelId()).thenReturn("UCthai");
+        when(partly.getScope()).thenReturn(ChannelScope.PLAYER_VIEW);
+        when(library.findAllByOrderByDisplayOrderAscTitleAsc()).thenReturn(List.of(held, partly));
         when(heroNames.heroes()).thenReturn(Optional.empty());
         when(source.dataApi()).thenReturn(true);
         when(source.playlist(eq("UULFthai"), any(), anyInt())).thenReturn(page("long"));
@@ -120,7 +126,7 @@ class OfficialUploadsTest {
 
     private static ListedChannel channel(String id, String region, Long subscribers, Instant latest) {
         return new ListedChannel(new FeedChannel(id, id, null, "https://youtube.com/channel/" + id, true, null, null,
-                region),
+                null, region),
                 new Channel(id, id, null, null, null, null, subscribers, 1L, "https://youtube.com/channel/" + id,
                         List.of(new Video("last", "Last", latest, 600, 1L, null, false)), true));
     }

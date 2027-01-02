@@ -1,39 +1,59 @@
 /*
- * A game lane by lane: two halves facing each other around the marks of the lanes. The heroes of all seats are of one
- * size (--seat-art), which the marks between them follow.
+ * A game lane by lane: two halves, each the mirror of the other, around the marks of the lanes. Every part of a half
+ * keeps to one column from the head down: the hero nearest the lane, then who played it, then the items at the outer
+ * edge, under the bans. The sizes follow the width of the lineup, so the six items always fit their half: an item
+ * (--seat-item), and a hero as tall as an item and one of the smaller ones under it (--seat-art).
  */
 .tn-lineup {
-  --seat-art: 72px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: hidden;
+  container: tn-lineup / inline-size;
   border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
+}
+.tn-lineup > * {
+  --lane: 40px;
+  --seat-gap: 4px;
+  --seat-item: clamp(26px, (50cqi - 236px) / 7.75, 44px);
+  --seat-art: calc(var(--seat-item) * 1.75 + var(--seat-gap) * 0.75);
+  --seat-kit: 26px;
+  --seat-side: 22px;
+  --seat-lane: 8px;
+  --seat-apart: 14px;
+  --room-line: var(--hub-border);
+  --versus-row: auto;
 }
 .tn-lineup-head {
   --side: var(--hub-blue);
-  --stream-image-size: 44px;
+  --stream-image-size: min(52px, var(--seat-art));
   --stream-image-radius: var(--aov-radius-control);
-  display: flex;
+  display: grid;
   min-width: 0;
-  flex-wrap: wrap;
+  grid-template: "logo name bans" auto / var(--seat-art) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px 14px;
-  padding: 14px 20px 14px 28px;
-  border-bottom: 2px solid var(--side);
+  gap: 8px var(--seat-apart);
+  padding: 14px var(--seat-side) 12px calc(var(--lane) / 2 + var(--seat-lane));
 }
 .tn-lineup-head[data-side="RED"] {
   --side: var(--hub-red);
 }
 .tn-lineup-head[data-slot="a"] {
-  flex-direction: row-reverse;
-  padding: 14px 28px 14px 20px;
+  grid-template: "bans name logo" auto / auto minmax(0, 1fr) var(--seat-art);
+  padding-inline: var(--seat-side) calc(var(--lane) / 2 + var(--seat-lane));
   text-align: right;
+}
+.tn-lineup-head > :first-child {
+  grid-area: logo;
+  justify-self: center;
 }
 .tn-lineup-head > div {
   display: grid;
   min-width: 0;
+  grid-area: name;
   gap: 2px;
+  container: name-box / inline-size;
 }
 .tn-lineup-head h3 {
   margin: 0;
@@ -42,6 +62,7 @@
   font-weight: 700;
   line-height: 24px;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .tn-lineup-head[data-lost] h3 {
   color: var(--hub-text-soft);
@@ -71,44 +92,26 @@
   width: 9px;
   height: 9px;
   flex: none;
-  border-radius: 2px;
   background: var(--side);
 }
-.tn-lineup-result {
-  --result-mark-size: 13px;
+.tn-lineup-head[data-slot="a"] .tn-side {
+  flex-direction: row-reverse;
 }
-/* The bans of a side in a tray of their own, behind the "no" sign and the word, said once for all its heroes. */
+/* The bans of a side stand over its items, their sign at the outer edge. */
 .tn-bans {
-  --reference-size: 32px;
-  --reference-radius: 7px;
-  /* The head sizes its logos with this; a ban's picture takes the size of its own square instead. */
+  --reference-size: 34px;
+  --reference-radius: 0px;
   --stream-image-size: var(--reference-size);
+  --stream-image-radius: 0px;
   display: flex;
-  margin: 0 0 0 auto;
-}
-.tn-lineup-head[data-slot="a"] > .tn-bans {
-  justify-content: flex-end;
-  margin: 0 auto 0 0;
-}
-.tn-bans-tray {
-  display: inline-flex;
-  align-items: center;
+  grid-area: bans;
+  align-items: flex-start;
   gap: 5px;
-  padding: 4px;
-  border: 1px solid var(--hub-border);
-  border-radius: 11px;
-  background: var(--hub-sunken);
+  margin: 0;
 }
-.tn-bans-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 6px 0 5px;
-  color: var(--hub-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.tn-bans > svg {
+  flex: none;
+  margin-top: calc((var(--reference-size) - 14px) / 2);
 }
 /* A ban with the turn of the draft it was made at, under its picture. */
 .tn-ban-place {
@@ -135,10 +138,20 @@
   position: relative;
   display: grid;
   grid-column: 1 / -1;
-  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--lane) minmax(0, 1fr);
 }
 .tn-lane-duel + .tn-lane-duel {
   border-top: 1px solid var(--hub-border);
+}
+/* On a touch screen each seat has a frame of its own (loadout-seat.css), which parts the lanes and needs no ground. */
+@media (hover: none) {
+  .tn-lineup {
+    border: 0;
+    background: none;
+  }
+  .tn-lane-duel + .tn-lane-duel {
+    border-top: 0;
+  }
 }
 .tn-lane-mark {
   display: grid;
@@ -150,47 +163,28 @@
   display: inline-grid;
   place-items: center;
 }
-/* How complete the record is, once for the whole game. */
-@media (max-width: 1159.98px) {
-  .tn-lineup {
-    --seat-art: 80px;
-  }
-  .tn-bans,
-  .tn-lineup-head[data-slot="a"] > .tn-bans {
-    flex: 1 1 100%;
-    margin: 0;
-  }
-  .tn-lineup-head[data-slot="a"] > .tn-bans {
-    justify-content: flex-end;
-  }
-}
-@media (max-width: 1039.98px) {
-  .tn-lineup {
-    --seat-art: 72px;
-  }
-}
 @media (min-width: 900px) {
   /* The lanes side by side, one team above them and the other below. */
   .tn-lineup[data-board] {
-    --seat-art: 96px;
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+  .tn-lineup[data-board] > * {
+    --seat-art: 96px;
+  }
   .tn-lineup[data-board] > .tn-lineup-head {
+    --stream-image-size: 44px;
     grid-column: 1 / -1;
-    flex-flow: row nowrap;
+    grid-template: "logo name bans" auto / auto minmax(0, 1fr) auto;
     padding: 14px 20px;
+    border-bottom: 1px solid var(--hub-border);
     text-align: left;
   }
-  .tn-lineup[data-board] > .tn-lineup-head h3 + p {
+  .tn-lineup[data-board] > .tn-lineup-head :is(h3 + p, .tn-side) {
     flex-direction: row;
   }
   .tn-lineup[data-board] > .tn-lineup-head[data-slot="b"] {
-    border-top: 2px solid var(--side);
+    border-top: 1px solid var(--hub-border);
     border-bottom: 0;
-  }
-  .tn-lineup[data-board] > .tn-lineup-head > .tn-bans {
-    flex: none;
-    margin: 0 0 0 auto;
   }
   .tn-lineup[data-board] > .tn-lane-duel {
     grid-row: 2 / span 3;
@@ -208,6 +202,17 @@
   }
 }
 @media (max-width: 899.98px) {
+  /* The items stand under the hero, six to the width of their half. */
+  .tn-lineup > * {
+    --lane: 20px;
+    --seat-gap: 2px;
+    --seat-side: 7px;
+    --seat-lane: 7px;
+    --seat-apart: 8px;
+    --seat-item: min(40px, (50cqi - var(--lane) / 2 - 2 * var(--seat-side) - 5 * var(--seat-gap)) / 6);
+    --seat-art: clamp(44px, 13cqi, 60px);
+    --seat-kit: 20px;
+  }
   /* No text under 12px on a phone. */
   .tn-ban-turn {
     font-size: 12px;
@@ -215,22 +220,14 @@
   }
   /* The bans of both sides stand level, however many lines their heads take. */
   .tn-lineup-head {
-    --stream-image-size: 32px;
-    display: grid;
+    --stream-image-size: 34px;
     grid-template: "logo name" 1fr "bans bans" auto / auto minmax(0, 1fr);
     align-items: start;
-    gap: 8px 10px;
-    padding: 12px;
+    gap: 8px;
+    padding: 12px var(--seat-side) 10px calc(var(--lane) / 2 + var(--seat-lane));
   }
   .tn-lineup-head[data-slot="a"] {
     grid-template: "name logo" 1fr "bans bans" auto / minmax(0, 1fr) auto;
-    padding: 12px;
-  }
-  .tn-lineup-head > :first-child {
-    grid-area: logo;
-  }
-  .tn-lineup-head > div {
-    grid-area: name;
   }
   .tn-lineup-head h3 {
     font-size: 15px;
@@ -245,44 +242,25 @@
     position: absolute;
     inset: -11px -8px;
   }
-  /* The tray keeps only the banned heroes, so four of them fit under half a lineup. */
   .tn-bans {
     --reference-size: 26px;
-    grid-area: bans;
-  }
-  .tn-bans-tray {
     gap: 4px;
-    padding: 3px;
-    border-radius: 9px;
-  }
-  /* The sign alone stands for the word. */
-  .tn-bans-label {
-    padding: 0 1px 0 3px;
-  }
-  .tn-bans-label > span {
-    display: none;
-  }
-  .tn-lane-duel {
-    grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr);
-  }
-  .tn-lineup:not([data-shown="ITEMS"]) {
-    --seat-art: clamp(46px, 13.4vw, 72px);
   }
   /* Beside the heroes, whatever stands under them. */
-  .tn-lineup:not([data-shown="ITEMS"]) .tn-lane-mark {
-    height: calc(var(--seat-art) + 24px);
+  .tn-lane-mark {
+    height: calc(var(--seat-art) + 2 * var(--seat-side));
   }
   .tn-lane-mark > svg,
   .tn-lane-icon > svg {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
   }
 }
-@media (max-width: 759.98px) {
-  .tn-lineup[data-shown="ITEMS"] {
-    --seat-art: clamp(50px, 15.4vw, 72px);
-  }
-  .tn-lineup[data-shown="ITEMS"] .tn-lane-mark {
-    height: calc(var(--seat-art) + 24px);
+/* On the narrowest phones the hero gives way to the name of who played it. */
+@container tn-lineup (max-width: 330px) {
+  .tn-lineup > .tn-lane-duel {
+    --seat-art: 38px;
+    --seat-apart: 6px;
+    --seat-kit: 18px;
   }
 }

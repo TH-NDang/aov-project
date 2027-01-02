@@ -45,7 +45,7 @@
 /* The five heroes of a team in lane order, as small as the column needs. */
 .tn-room-used td > span {
   --reference-size: 100%;
-  --reference-radius: 4px;
+  --reference-radius: 0px;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 26px));
   gap: 2px;
@@ -56,7 +56,6 @@
 .tn-room-used td > span > i {
   aspect-ratio: 1;
   border: 1px dashed var(--room-line);
-  border-radius: 4px;
 }
 /* A low companion has no room for a row of each game. */
 @container tn-room-side (max-height: 454.98px) {

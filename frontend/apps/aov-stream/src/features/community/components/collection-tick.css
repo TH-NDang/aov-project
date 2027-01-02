@@ -1,0 +1,14 @@
+.cl-tick {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--hub-border-strong);
+  border-radius: var(--aov-radius-control);
+}
+.cl-tick[data-on] {
+  border-color: var(--hub-accent-strong);
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
+}

@@ -40,8 +40,6 @@ export function MeetingsSection({
       data-part={part || undefined}
       aria-labelledby={id}
       // One group's results among several stand under the group's name, which the list of the page leaves out.
-      data-toc={part ? undefined : title}
-      data-toc-level="2"
     >
       <div className="tn-meet-head" style={{ maxWidth: width && Math.max(480, width) }}>
         <Heading>

@@ -17,7 +17,6 @@
 .tn-certainty-steps > i {
   width: 4px;
   height: 5px;
-  border-radius: 1px;
   background: color-mix(in srgb, var(--hub-muted) 40%, transparent);
 }
 .tn-certainty-steps > i:nth-child(2) {

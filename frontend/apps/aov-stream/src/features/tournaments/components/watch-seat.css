@@ -1,16 +1,19 @@
 /*
- * One player beside the video, in the column of its side: the hero, the MVP's plate under its middle, beside it who
+ * One player beside the video, in the column of its side: the hero, the word MVP over its foot for the best of the game, beside it who
  * played it over the spell, the main emblem and the arcana level ring, and under them the items, with every other item
- * recorded in a smaller, faded row below; a wide column has the items beside the name. The column on the right is
+ * recorded in a smaller, grey row below, heroes and items in plain squares; a wide column has the items beside the name. The column on the right is
  * mirrored, its hero at the outer edge. The room says how large the parts are by the height of its video (--room-seat,
  * --room-seat-pad, --room-kit, --room-name); the items share the width of the column, within bounds. The whole row is
- * the button that opens the card. A row taller than its neighbour of the other side keeps its hero level with it.
+ * the button that opens the card, square like its parts. A row taller than its neighbour of the other side keeps its hero level with it.
  */
 .tn-seat {
   --side: var(--hub-blue);
   --seat-face: var(--room-seat);
   --seat-kit: var(--room-kit);
   --seat-item: min(26px, (100cqi - 10px) / 6);
+  --seat-gap: 2px;
+  --seat-empty: var(--room-fill);
+  position: relative;
   display: grid;
   width: calc(100% + 8px);
   min-width: 0;
@@ -24,7 +27,7 @@
   gap: var(--room-seat-pad) 8px;
   margin-inline: -4px;
   padding: var(--room-seat-pad) 4px;
-  border-radius: var(--hub-radius-sm);
+  border-radius: 0;
   color: var(--hub-text);
   text-align: left;
   transition: background-color 120ms;
@@ -67,7 +70,10 @@
   grid-template-areas: "name face";
 }
 .tn-seat:is(:hover, [data-state="open"]) {
+  --seat-others: 1;
+  z-index: 1;
   background: var(--room-fill);
+  box-shadow: inset 0 0 0 1px var(--room-line);
 }
 .tn-seat:focus-visible {
   outline-offset: -2px;
@@ -75,6 +81,7 @@
 /* A hero not picked yet while the game is being drafted: an open face in a dashed ring of its side, nothing to open. */
 .tn-seat[data-open] {
   background: none;
+  box-shadow: none;
 }
 .tn-seat[data-open] .tn-seat-face {
   height: var(--seat-face);
@@ -88,11 +95,10 @@
 /* The hero in the ring of its side, the turn it was picked at on its outer corner. */
 .tn-seat-face {
   --reference-size: var(--seat-face);
-  --reference-radius: 6px;
+  --reference-radius: 0px;
   position: relative;
   display: flex;
   grid-area: face;
-  border-radius: 6px;
   box-shadow: 0 0 0 1.5px var(--side);
 }
 .tn-seat-turn {
@@ -106,7 +112,6 @@
   place-items: center;
   padding: 0 3px;
   border: 1px solid var(--hub-border-strong);
-  border-radius: 5px;
   background: var(--hub-raised);
   color: var(--hub-text);
   font: 700 10px/1 var(--hub-font);
@@ -116,12 +121,13 @@
   right: -5px;
   left: auto;
 }
-/* The star of the game's MVP: small, under the middle of the hero, over the lower edge of its ring, by its size. */
+/* The word MVP over the foot of the hero, by its size; it says itself what it is, so it wears no "i" there. */
 .tn-seat .tn-seat-mvp {
-  --aov-mark-glyph: clamp(16px, var(--seat-face) * 0.5, 20px);
+  --aov-mark-size: clamp(9px, var(--seat-face) * 0.3, 12px);
+  --aov-mark-pip: 0px;
   position: absolute;
   z-index: 1;
-  bottom: calc(-1 * var(--room-seat-pad));
+  bottom: -3px;
   left: 50%;
   translate: -50% 0;
 }
@@ -145,96 +151,74 @@
 .tn-seat:not([data-kitless]) .tn-seat-name {
   align-self: end;
 }
-.tn-seat[data-mirrored] :is(.tn-seat-name, .tn-seat-kit) {
+/*
+ * On the corner of a row pointed at, across from its hero, the sign that a press anywhere on the row opens it larger:
+ * half out of the row, so that it covers nothing of it, as the turn stands on the corner of the hero. A touch screen,
+ * where nothing is pointed at, has it on every row, fainter and in the corner.
+ */
+.tn-seat-more {
+  position: absolute;
+  z-index: 2;
+  top: -6px;
+  right: -6px;
+  display: none;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 1px solid var(--hub-border-strong);
+  background: var(--hub-raised);
+  color: var(--hub-text);
+  pointer-events: none;
+}
+.tn-seat[data-mirrored] .tn-seat-more {
+  right: auto;
+  left: -6px;
+}
+.tn-seat:is(:hover, :focus-visible, [data-state="open"]) .tn-seat-more {
+  display: grid;
+}
+@media (hover: none) {
+  /* With nothing to point with, every row has its frame from the start, as tall as its neighbour's of the other side. */
+  .tn-seat:not([data-open]) {
+    background: var(--room-fill);
+    box-shadow: inset 0 0 0 1px var(--room-line);
+  }
+  .tn-seat {
+    --seat-item: min(26px, (100cqi - 14px) / 6);
+    height: 100%;
+    padding-inline: 6px;
+  }
+  .tn-room[data-phone] .tn-seat {
+    padding-block: 7px 6px;
+  }
+  /* A long name ends before the sign. */
+  .tn-seat-name {
+    padding-right: 13px;
+  }
+  .tn-seat[data-mirrored] .tn-seat-name {
+    padding-right: 0;
+    padding-left: 13px;
+  }
+  .tn-seat .tn-seat-more {
+    top: 1px;
+    right: 1px;
+    display: grid;
+    border-color: transparent;
+    background: none;
+    color: var(--hub-muted);
+  }
+  .tn-seat[data-mirrored] .tn-seat-more {
+    right: auto;
+    left: 1px;
+  }
+}
+.tn-seat[data-mirrored] .tn-seat-name {
   flex-direction: row-reverse;
 }
 /* A hero whose player nobody named. */
 .tn-seat-name[data-hero] {
   color: var(--hub-text-soft);
   font-weight: 600;
-}
-.tn-seat-kit {
-  --reference-size: var(--seat-kit);
-  --reference-radius: 50%;
-  display: flex;
-  align-self: start;
-  align-items: center;
-  gap: 4px;
-  grid-area: kit;
-}
-.tn-seat-items {
-  display: grid;
-  min-width: 0;
-  justify-items: start;
-  gap: 2px;
-  grid-area: items;
-}
-/* The column on the right fills its items from its hero outwards, as it does its kit. */
-.tn-seat[data-mirrored] .tn-seat-items {
-  justify-items: end;
-}
-.tn-seat[data-mirrored] :is(.tn-seat-held, .tn-seat-others) {
-  direction: rtl;
-}
-.tn-seat-held {
-  --reference-size: var(--seat-item);
-  --reference-radius: 4px;
-  display: grid;
-  grid-template-columns: repeat(6, var(--seat-item));
-  gap: 2px;
-}
-/*
- * The other items: ten to the width of six, faded; what went into another item or was sold also greyed. Pointed at or
- * opened, the row of the player brings them forward. Where more were recorded, the last place counts the rest.
- */
-.tn-seat-others {
-  --seat-other: calc(var(--seat-item) * 0.6 - 0.8px);
-  --reference-size: var(--seat-other);
-  --reference-radius: 3px;
-  display: grid;
-  grid-auto-columns: max-content;
-  grid-auto-flow: column;
-  gap: 2px;
-}
-.tn-seat-others > span {
-  display: flex;
-  opacity: 0.5;
-  transition: opacity 120ms;
-}
-.tn-seat-others > span[data-gone] {
-  filter: grayscale(0.7);
-}
-.tn-seat:is(:hover, [data-state="open"]) .tn-seat-others > span {
-  opacity: 0.85;
-}
-.tn-seat-others > small {
-  display: grid;
-  min-width: var(--seat-other);
-  height: var(--seat-other);
-  place-items: center;
-  padding: 0 2px;
-  border-radius: 3px;
-  background: var(--room-fill);
-  color: var(--hub-text-soft);
-  font: 700 9px/1 var(--hub-font);
-  font-variant-numeric: tabular-nums;
-  direction: ltr;
-}
-/* A place nobody read. Drawn where the system replaces the colours of the page. */
-.tn-seat-kit > i,
-.tn-seat-held > i {
-  border: 1px solid transparent;
-  background: var(--hub-sunken);
-  aspect-ratio: 1;
-}
-.tn-seat-kit > i {
-  width: var(--seat-kit);
-  border-radius: 50%;
-}
-/* The shape of an item's socket, so an unread place lines up with the items beside it. */
-.tn-seat-held > i {
-  width: var(--seat-item);
-  border-radius: 22%;
 }
 /* A wide column, as under the video of a tablet, has the items beside the name and the kit, as high as the hero. */
 @container tn-room-seat (min-width: 290px) {
@@ -260,6 +244,16 @@
   .tn-seat[data-mirrored][data-kitless],
   .tn-seat[data-mirrored][data-kitless][data-itemless] {
     grid-template-areas: "items name face";
+  }
+  /* The items reach the corner there, so they leave the sign that always stands its room. */
+  @media (hover: none) {
+    .tn-seat {
+      padding-right: 22px;
+    }
+    .tn-seat[data-mirrored] {
+      padding-right: 6px;
+      padding-left: 22px;
+    }
   }
 }
 /*
@@ -295,14 +289,24 @@
         "name name face"
         "items items face";
     }
-    .tn-seat:not([data-itemless]) :is(.tn-seat-face, .tn-seat-name, .tn-seat-kit) {
+    .tn-seat:not([data-itemless]) {
+      --seat-kit-height: var(--seat-line);
+      --seat-kit-gap: 3px;
+    }
+    .tn-seat:not([data-itemless]) :is(.tn-seat-face, .tn-seat-name) {
       align-self: start;
     }
-    .tn-seat:not([data-itemless]) :is(.tn-seat-name, .tn-seat-kit) {
+    .tn-seat:not([data-itemless]) .tn-seat-name {
       height: var(--seat-line);
     }
-    .tn-seat:not([data-itemless]) .tn-seat-kit {
-      gap: 3px;
+    /* The kit reaches the corner there, so the sign stands further out of it. */
+    .tn-seat:not([data-itemless]) .tn-seat-more {
+      top: -9px;
+      right: -9px;
+    }
+    .tn-seat[data-mirrored]:not([data-itemless]) .tn-seat-more {
+      right: auto;
+      left: -9px;
     }
   }
 }
@@ -317,7 +321,7 @@
     line-height: 18px;
   }
 }
-/* The card a row opens: as the lineup of a game opens it, wider where it draws the way the items were bought. */
+/* The card a row opens: as the lineup of a game opens it, wider where it has items, two in a row with their names. */
 .tn-seat-card {
   width: 392px;
   max-width: calc(100vw - 32px);
@@ -325,6 +329,12 @@
   padding: 0;
   overflow-y: auto;
 }
-.tn-seat-card:has(.tn-path-chart) {
-  width: 600px;
+/* The card itself takes the focus as it opens, to be read from its top; it is nothing to press. */
+.tn-seat-card:focus-visible {
+  outline: none;
+}
+@media (min-width: 900px) {
+  .tn-seat-card:has(.tn-held) {
+    width: 560px;
+  }
 }

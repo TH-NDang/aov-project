@@ -76,7 +76,6 @@
   grid-row: 1 / 3;
   grid-column: var(--from) / var(--to);
   margin-inline: 1px;
-  border-radius: 6px 6px 0 0;
   background: var(--zone);
 }
 .tn-fact-column {
@@ -88,7 +87,6 @@
 .tn-fact-column > i {
   width: 100%;
   height: max(2px, var(--share) * 100%);
-  border-radius: 2px 2px 0 0;
   background: var(--band);
   transition: opacity 120ms;
 }
@@ -169,7 +167,7 @@
 }
 .tn-fact-minute-team {
   --stream-image-size: 20px;
-  --stream-image-radius: 5px;
+  --stream-image-radius: var(--aov-radius-control);
   display: inline-flex;
   min-width: 0;
   align-items: center;
@@ -252,7 +250,6 @@
   height: 10px;
   grid-row: 1;
   align-self: center;
-  border-radius: 3px;
   background: var(--band);
 }
 .tn-fact-spans a > * {
@@ -275,18 +272,14 @@
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  gap: 8px 32px;
+  gap: 8px 12px;
 }
 .tn-fact-extremes h4 {
-  margin: 0;
+  margin: 0 0 6px;
   color: var(--hub-muted);
   font-size: 13px;
   font-weight: 600;
   line-height: 18px;
-}
-.tn-fact-extremes ol {
-  margin: 0;
-  padding: 0;
 }
 .tn-fact-clock {
   display: inline-flex;
@@ -303,7 +296,6 @@
   width: 8px;
   height: 8px;
   flex: none;
-  border-radius: 2px;
   background: var(--band);
 }
 /* Where the room is narrow the shortest and the longest stay side by side, each line closer to its clock. */

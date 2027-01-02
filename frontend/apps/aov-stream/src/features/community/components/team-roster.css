@@ -7,7 +7,7 @@
 .rs-groups {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 24px 36px;
+  gap: 20px 12px;
 }
 .ln > .rs {
   margin-top: 28px;
@@ -27,10 +27,14 @@
   font-size: 13px;
   font-weight: 400;
 }
+/* Each group a pale panel, a hairline between two members. */
 .rs ul {
   display: grid;
   margin: 0;
-  padding: 0;
+  padding: 0 12px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
   list-style: none;
 }
 .rs li {

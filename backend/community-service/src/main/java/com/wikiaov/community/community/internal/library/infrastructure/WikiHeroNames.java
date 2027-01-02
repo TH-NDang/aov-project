@@ -22,13 +22,13 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 /**
- * Reads the heroes of the public reference catalog of wiki-service, in Vietnamese and English with their other names,
- * and keeps them an hour. When the Wiki cannot be read, the last answer is used; before any, there is none.
+ * Reads the heroes of the public reference catalog of wiki-service with their other names, in the languages of the
+ * channels the library reads and in English, and keeps them an hour. When the Wiki cannot be read, the last answer is used; before any, there is none.
  */
 @Component
 class WikiHeroNames implements HeroNames {
     private static final Logger LOG = LoggerFactory.getLogger(WikiHeroNames.class);
-    private static final List<String> LOCALES = List.of("vi-VN", "en-US");
+    private static final List<String> LOCALES = List.of("vi-VN", "en-US", "zh-TW", "th-TH");
     private static final Duration KEPT = Duration.ofHours(1);
     private static final Duration RETRY = Duration.ofMinutes(1);
 

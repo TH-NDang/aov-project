@@ -319,7 +319,7 @@ export function CompetitionAwards({
     )
   if (wide) return <Section title={title}>{list}</Section>
   return (
-    <section className="tn-side-card" data-toc={title}>
+    <section className="tn-side-card">
       <h2>{title}</h2>
       {list}
     </section>

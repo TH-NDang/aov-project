@@ -13,6 +13,8 @@
  */
 :root {
   color-scheme: light;
+  /* A player's share sheet opens from the card of their seat and stands over it. */
+  --aov-picture-share-layer: 65;
   --aov-bg: light-dark(var(--aov-stream-mist), var(--aov-stream-night));
   /* The shared palette has no plain white of the Stream's own; cards and menus are white on the light page. */
   --aov-surface: light-dark(#fff, var(--aov-stream-dusk));
@@ -60,15 +62,16 @@
   /* Avatars without a picture (the account button, the account menu) are grey, as is all that is not chosen. */
   --public-avatar: var(--aov-muted);
   --public-on-avatar: light-dark(#fff, var(--aov-stream-night));
-  /* Short facts in a row (MetaFacts of @aov/ui): grey pictures, round plates. */
+  /* Short facts in a row (MetaFacts of @aov/ui): grey pictures, square plates. */
   --aov-facts-icon: var(--aov-muted);
-  --aov-facts-chip-radius: var(--aov-radius-pill);
+  --aov-facts-chip-radius: var(--aov-radius-control);
   /* What a lettered mark (LabelMark of @aov/ui) opens: the night of the dark theme on both, so the marks glow on it. */
   --aov-mark-panel-ground: var(--aov-stream-ink);
   --aov-mark-panel-ink: var(--aov-stream-mist);
   --aov-mark-panel-soft: var(--aov-stream-text-soft);
   --aov-mark-panel-edge: var(--aov-stream-graphite-line);
   --aov-mark-panel-ring: var(--hub-accent);
+  --aov-mark-panel-radius: 0px;
   --hub-indigo: var(--aov-info);
   --hub-indigo-soft: var(--aov-info-soft);
   --hub-blue: var(--aov-info);
@@ -118,7 +121,7 @@
   --stage-well: light-dark(color-mix(in srgb, var(--aov-stream-ink) 4%, transparent), rgb(16 16 18 / 46%));
   --stage-well-hover: light-dark(color-mix(in srgb, var(--aov-stream-ink) 7%, transparent), rgb(16 16 18 / 64%));
   --stage-glass: light-dark(rgb(255 255 255 / 80%), rgb(16 16 18 / 62%));
-  /* The soft round fill of the bar's search and buttons. */
+  /* The soft fill of the bar's search and buttons. */
   --hub-bar-fill: color-mix(in srgb, var(--aov-text) 6%, transparent);
   --hub-bar-fill-hover: color-mix(in srgb, var(--aov-text) 10%, transparent);
   /* The tile behind a logo or a picture follows the theme, so a logo stands on what its version is drawn for. */
@@ -131,9 +134,22 @@
   --brand-stream-accent: var(--aov-accent);
   --brand-stream-tint: var(--aov-accent-soft);
 
-  /* Shape and rhythm; the compact layout below 900px tightens them. */
+  /*
+   * Square, as the line-up of the watch room is (owner 2027-01-02): every area, picture, logo, button, tag and field
+   * has plain corners, set here for the whole app. Round is left to what is round by nature and says 50% itself: the
+   * face of a person or a channel, what the game draws round (spells, arcana, emblems), a dot, a play button.
+   */
+  --aov-radius-mark: 0px;
+  --aov-radius-control: 0px;
+  --aov-radius-menu: 0px;
+  --aov-radius-card: 0px;
+  --aov-radius-media: 0px;
+  --aov-radius-sheet: 0px;
+  --aov-radius-pill: 0px;
+  --aov-gear-corner: 0px;
   --hub-radius: var(--aov-radius-media);
   --hub-radius-sm: var(--aov-radius-card);
+  /* Rhythm; the compact layout below 900px tightens it. */
   --hub-topbar: var(--aov-topbar);
   --hub-space-4: 16px;
   --hub-space-5: 24px;
@@ -186,7 +202,7 @@
 }
 .logo-only,
 .logo-dark-only {
-  border-radius: 12%;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-logo-paper);
 }
 .logo-dark-only {
@@ -385,7 +401,6 @@ button:disabled {
   bottom: 0;
   left: 12px;
   height: 3px;
-  border-radius: 3px 3px 0 0;
   background: var(--hub-accent);
 }
 .hub-topbar-actions {
@@ -402,7 +417,7 @@ button:disabled {
   height: 36px;
   padding: 0;
   border: 1px solid var(--hub-border);
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: transparent;
   color: var(--hub-text-soft);
 }
@@ -715,6 +730,11 @@ html[data-room] .hub-topbar {
     border-color 160ms,
     color 160ms;
 }
+/* Chips that answer a question of a form are as tall as its fields. */
+.hub-pills[data-field] > button {
+  height: 40px;
+  font-size: 13px;
+}
 .hub-pills > button:hover {
   border-color: var(--hub-accent-border);
   background: var(--hub-hover);
@@ -759,6 +779,7 @@ html[data-room] .hub-topbar {
   min-height: 180px;
   padding: var(--hub-space-5) var(--hub-panel-padding);
   border-radius: var(--hub-radius-sm);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
   color: var(--hub-muted);
   text-align: center;

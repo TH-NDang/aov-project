@@ -1,0 +1,75 @@
+/* A YouTube channel a reader suggests: the form inside the profile dialog (community-profile.css). */
+.csf-form {
+  display: grid;
+  gap: 16px;
+  --cp-actions-gap: 0;
+}
+.csf-page {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.csf-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+.csf-field > span {
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.csf-who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+/* People of that name who have a page. */
+.csf-known > p {
+  margin: 0 0 6px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.csf-known > ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  gap: 6px;
+  list-style: none;
+}
+.csf-known li {
+  min-width: 0;
+}
+.csf-known button {
+  display: flex;
+  max-width: 100%;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 5px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-raised);
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.csf-known button:hover {
+  background: var(--hub-hover);
+}
+.csf-known button > :first-child {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.csf-known button > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

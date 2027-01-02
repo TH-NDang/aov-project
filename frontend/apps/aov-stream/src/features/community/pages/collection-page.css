@@ -1,0 +1,108 @@
+/* One collection: whose it is and its name, then the wall. */
+.cl-page {
+  display: grid;
+  width: 100%;
+  max-width: 960px;
+  min-width: 0;
+  gap: 16px;
+  margin-inline: auto;
+}
+.cl-page-skeleton {
+  height: 320px;
+}
+.cl-head {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  padding: 24px;
+  border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
+  background: var(--hub-surface);
+}
+.cl-head-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+}
+.cl-owner {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.cl-owner:hover {
+  color: var(--hub-text);
+}
+.cl-head h1 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 36px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.cl-head-about {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.cl-head-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: var(--hub-muted);
+  font-size: 13px;
+}
+.cl-head-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.cl-delete-words {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 15px;
+  line-height: 22px;
+}
+@media (max-width: 899.98px) {
+  .cl-page {
+    gap: 12px;
+  }
+  /* The head runs from edge to edge under the page's bar; its actions take a row of their own. */
+  .cl-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin: calc(-1 * var(--hub-layout-gap)) calc(-1 * var(--hub-gutter)) 0;
+    padding: 16px;
+    border-width: 0 0 1px;
+  }
+  .cl-head h1 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  /* Without the button that adds, what is left stands beside the owner's name. */
+  .cl-head-actions[data-beside] {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+  }
+  .cl-head-add {
+    flex: 1;
+    min-height: 44px;
+    font-size: 15px;
+  }
+}

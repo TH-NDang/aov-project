@@ -1,5 +1,6 @@
 import { BetaBar } from "@aov/ui/components/beta-bar"
 import { WikiHeader } from "./components/wiki-header"
+import { WikiLanguageNote } from "./components/wiki-language-note"
 import { WikiHome } from "./features/home/wiki-home"
 import { Navigate, Route, Routes, useLocation, useParams, useSearchParams } from "react-router"
 import { Suspense } from "react"
@@ -7,6 +8,7 @@ import { HeroDirectoryLoading, HeroDetailLoading } from "./features/hero/compone
 import { WikiLibraryLayout } from "./layout/wiki-library-layout"
 import { SkinDirectoryLoading } from "./features/skins/skin-loading"
 import { WarehouseRouteLoading } from "./features/warehouse/warehouse-loading"
+import { useWikiAddress } from "./context/wiki-address"
 import { useWikiContext, wikiText } from "./context/wiki-context"
 import { ContactPage } from "./features/contact/contact-page"
 import { WikiLoginCallback } from "./components/wiki-account"
@@ -47,6 +49,7 @@ const pages = {
   ranked: pageFile(() => import("./features/ranked/ranked-page"), "RankedPage"),
   matchups: pageFile(() => import("./features/matchups/matchups-page"), "MatchupsPage"),
   battlePass: pageFile(() => import("./features/battle-pass/battle-pass-page"), "BattlePassPage"),
+  statLimits: pageFile(() => import("./features/stat-limits/stat-limits-page"), "StatLimitsPage"),
   settings: pageFile(() => import("./features/settings/settings-page"), "SettingsPage"),
   officialLinks: pageFile(() => import("./features/official-links/official-links-page"), "OfficialLinksPage"),
   account: pageFile(() => import("./features/account/account-settings-page"), "AccountSettingsPage"),
@@ -67,6 +70,7 @@ const PAGES_AHEAD: readonly (readonly [string, PageFile])[] = [
   ["/modes", pages.modes],
   ["/modes/*", pages.mode],
   ["/map/*", pages.map],
+  ["/stat-limits", pages.statLimits],
   ["/settings/*", pages.settings],
   ["/updates", pages.updates],
   ["/updates/test-server", pages.testServer],
@@ -127,6 +131,7 @@ function HomePage() {
 
 export default function App() {
   const { locale } = useWikiContext()
+  const { sentIn } = useWikiAddress()
   const compact = usePageLayout() === "compact"
   const { pathname } = useLocation()
   useScrollMemory(wikiScrollKey(pathname))
@@ -142,7 +147,7 @@ export default function App() {
       >
         {wikiText(locale, "Đến nội dung chính", "Skip to content")}
       </a>
-      <BetaBar />
+      {sentIn ? <WikiLanguageNote /> : <BetaBar />}
       {/* One wait for every tooltip of the Wiki; moving from one to the next opens it at once. */}
       <TooltipProvider delayDuration={120}>
         <WikiPageFiles>
@@ -188,6 +193,14 @@ export default function App() {
                 element={
                   <Suspense fallback={null}>
                     <OnDemandPage file={pages.officialLinks} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/stat-limits"
+                element={
+                  <Suspense fallback={null}>
+                    <OnDemandPage file={pages.statLimits} />
                   </Suspense>
                 }
               />

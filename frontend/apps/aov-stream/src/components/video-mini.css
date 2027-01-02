@@ -59,7 +59,7 @@
   height: 36px;
   flex: none;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   color: var(--hub-text-soft);
 }
 .hub-mini-back > :is(a, button):hover {

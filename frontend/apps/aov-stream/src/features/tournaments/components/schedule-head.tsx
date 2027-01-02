@@ -56,11 +56,7 @@ export function ScheduleHead({ view, tools }: { view: CompetitionView; tools?: S
         : text("Bốc thăm", "Draw")
   return (
     <>
-      <div
-        className="tn-sched-head"
-        data-both={shown && days && draw ? "" : undefined}
-        data-toc={days ? text("Ngày thi đấu", "Match days") : text("Bốc thăm", "Draw")}
-      >
+      <div className="tn-sched-head" data-both={shown && days && draw ? "" : undefined}>
         {begun && (
           <div className="tn-sched-brief">
             <div className="tn-sched-when">

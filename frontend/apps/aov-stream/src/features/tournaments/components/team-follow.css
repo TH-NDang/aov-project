@@ -8,7 +8,7 @@
 }
 .tn-follow-team {
   --stream-image-size: 24px;
-  --stream-image-radius: 5px;
+  --stream-image-radius: var(--aov-radius-control);
   display: inline-flex;
   flex: none;
   align-items: center;

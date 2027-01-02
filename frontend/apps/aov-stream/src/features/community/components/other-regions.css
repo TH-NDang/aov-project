@@ -89,6 +89,7 @@
     position: relative;
     padding: 12px;
     border-radius: var(--hub-radius);
+    border: 1px solid var(--hub-border);
     background: var(--hub-surface);
     scroll-snap-align: start;
   }

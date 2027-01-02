@@ -2434,6 +2434,13 @@ Endpoint theo code xác nhận thị trường có thể chọn: `VN` trả 200;
 `422 UNSUPPORTED_REGION`, không fallback. Đây không phải API resolve patch hoặc đổi thị trường trong hồ sơ.
 Trạng thái ban đầu: VN mở; TH/TW/ID/GLOBAL khóa. Global chưa là tập hợp dữ liệu của các thị trường.
 
+```http
+GET /api/wiki/v1/reader-region
+```
+
+Khu vực theo địa chỉ mạng của người gọi (ADR-106): `{ "code": "VN" | "TH" | "ID" | null }`. Công khai, không nhận query parameter,
+`Cache-Control: max-age=21600, private`. Chỉ phân biệt ba nước dùng chung múi giờ trên Windows; địa chỉ khác trả `null`. Không lưu địa chỉ.
+
 ### 43.2 Quản trị region/ruleset (chưa triển khai)
 
 ```http

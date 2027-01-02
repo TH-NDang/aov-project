@@ -4,7 +4,7 @@
  */
 .tn-chance {
   --stream-image-size: 22px;
-  --stream-image-radius: 6px;
+  --stream-image-radius: var(--aov-radius-control);
   display: grid;
   min-width: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -78,17 +78,10 @@
 }
 .tn-chance-bar > i {
   flex: 1 1 0;
-  border-radius: 1px;
   background: color-mix(in srgb, var(--hub-muted) 45%, var(--hub-sunken));
 }
 .tn-chance-bar > i[data-side="a"] {
   flex: 0 0 calc(var(--share) - 1px);
-  border-start-start-radius: 4px;
-  border-end-start-radius: 4px;
-}
-.tn-chance-bar > i[data-side="b"] {
-  border-start-end-radius: 4px;
-  border-end-end-radius: 4px;
 }
 .tn-chance-bar[data-ahead="a"] > i[data-side="a"],
 .tn-chance-bar[data-ahead="b"] > i[data-side="b"] {

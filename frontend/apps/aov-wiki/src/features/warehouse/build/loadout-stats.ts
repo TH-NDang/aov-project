@@ -37,6 +37,8 @@ export interface LoadoutItem {
 export interface LoadoutHero {
   stats: readonly StatNumbers[]
   magic: boolean
+  /** The stats the hero's kit still uses past their cap, by key (`statsPastLimit`). */
+  pastLimit?: readonly string[]
 }
 
 export interface Loadout {
@@ -115,6 +117,9 @@ const HERO_STAT_OF: Record<string, string> = {
   "magic-lifesteal": "MAGIC_LIFESTEAL",
   "cooldown-reduction": "COOLDOWN_REDUCTION",
 }
+
+/** What the shared defaults call a stat that only items give. */
+const RULE_OF: Readonly<Record<string, string>> = { tenacity: "TENACITY" }
 
 /** The stats the attribute screen leaves out, which a build can still give. */
 const FIGHTING_EXTRAS = new Set(["adaptive-attack", "attack-range"])
@@ -222,8 +227,9 @@ export function loadoutStats({ level, hero, rules, items, enchantments = [], arc
     add(stat.key, { from: "arcana", count: 1, amount: stat.value, percent: isPercent(stat.unit) })
 
   const own = (key: string) => (hero ? statOf(key, hero.stats, rules) : undefined)
+  const ruleOf = (key: string) => rules?.find((rule) => rule.statKey === (RULE_OF[key] ?? key))
   const inPercent = (key: string) => {
-    const unit = (own(key) ?? rules?.find((rule) => rule.statKey === key))?.unit
+    const unit = (own(key) ?? ruleOf(key))?.unit
     if (unit) return unit === "PERCENT"
     return parts.some((part) => part.key === key) && parts.every((part) => part.key !== key || part.percent)
   }
@@ -290,7 +296,7 @@ export function loadoutStats({ level, hero, rules, items, enchantments = [], arc
     } else if (key === "CRITICAL_DAMAGE" && hero && !crits && !given) return []
     else if (!given && !base) return []
     const units = inPercent(key)
-    const limit = rules?.find((rule) => rule.statKey === key)?.capValue ?? null
+    const limit = (!hero?.pastLimit?.includes(key) && ruleOf(key)?.capValue) || null
     // Without a hero only a stat every hero starts at nothing with can be held to its limit.
     const over = limit !== null && total > limit && (!!hero || units)
     const reached = over ? limit : total

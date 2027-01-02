@@ -22,7 +22,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.Nullable;
 
-/** One way to play a hero in a run: what the machine made of it, and what an editor decided (V140). */
+/** One way to play a hero in a run: what the machine made of it, and what an editor decided (V142). */
 @Entity
 @Table(schema = "build", name = "machine_build")
 @Getter

@@ -3,6 +3,7 @@
  * static pages and the app write those addresses into the page's head; the service reads the same descriptions here to
  * draw them, so a page and its picture cannot tell an entry apart.
  */
+import { cardStamp } from "@aov/ui/lib/card-stamp"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { itemReaderContent } from "@aov/ui/lib/item-description"
 import { isVietnameseLocale, localeText } from "@aov/ui/lib/locale-text"
@@ -131,19 +132,6 @@ export function entryCard(tab: EntryTab, entry: EntryCardSource, locale: string)
     lines,
     ...(summary ? { summary } : {}),
   }
-}
-
-/**
- * A short mark of what a card shows. Apps keep a preview's picture by its address, so the address changes with the
- * picture: a new icon, name or stat gives the page a new picture to fetch.
- */
-export function cardStamp(value: unknown) {
-  let hash = 0x811c9dc5
-  for (const char of JSON.stringify(value)) {
-    hash ^= char.codePointAt(0)!
-    hash = Math.imul(hash, 0x01000193) >>> 0
-  }
-  return hash.toString(36)
 }
 
 /** The stamp of a drawn card: what it shows of its subject and of the site. */

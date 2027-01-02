@@ -12,6 +12,7 @@ import { channelVideo, uploadForm } from "../../../lib/channel-uploads"
 import { channelVideosQuery, type ChannelSource } from "../../../lib/channel-videos"
 import { liveNowQuery } from "../../../lib/feed-queries"
 import { officialOf } from "../../../lib/official"
+import { restOf, type ChannelActivity } from "../model/channel-activity"
 import { ownBroadcasts } from "../model/channel-model"
 import { liveTitle } from "../model/feed-video"
 
@@ -24,6 +25,8 @@ export type ChannelList = {
 
 /** What the page of a channel shows of it. */
 export type ChannelPage = {
+  /** Set for a channel that rests. */
+  rest: ChannelActivity | null
   live: LiveVideo[]
   upcoming: LiveVideo[]
   /** Whether what is broadcast is still being read. */
@@ -53,6 +56,7 @@ export function channelSourceOf(
       official: officialOf(profile) === "CHANNEL",
       pageId: profile.id,
       pageCode: profile.code,
+      pageKind: profile.kind,
       region: regionKey(content.country) || null,
     },
   }
@@ -70,6 +74,7 @@ export function useChannelPage(
   const broadcasts = useChannelList(source, "LIVE", channel)
   if (!source) return null
   return {
+    rest: restOf(channel),
     ...ownBroadcasts(now.data, profile),
     // One failed try is enough to go on without it: the videos do not wait for the tries after it.
     asking: now.isPending && !now.failureCount,

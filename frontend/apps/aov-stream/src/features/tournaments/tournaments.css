@@ -62,7 +62,7 @@
   color: var(--hub-text);
 }
 .tn-heading-help:focus-visible {
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   outline: 2px solid var(--hub-accent);
   outline-offset: 2px;
 }
@@ -116,6 +116,8 @@
 }
 .tn-block {
   min-width: 0;
+  /* Brought into view, it stops under the bars that stay at the top. */
+  scroll-margin-top: calc(var(--hub-stack, 0px) + 16px);
 }
 /* The tabs of a page stay in reach while its content scrolls, under the bar of the app. */
 .tn-sticky-tabs {
@@ -127,7 +129,7 @@
 .tn-match-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
-  gap: 24px;
+  gap: 12px;
 }
 
 /* ---------- Side parts: facts, rankings, awards, a rule between two of them ---------- */
@@ -338,7 +340,7 @@
   }
   .tn-match-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 16px;
+    gap: 10px;
   }
 }
 @media (max-width: 479.98px) {

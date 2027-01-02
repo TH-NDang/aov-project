@@ -4,7 +4,7 @@
  */
 .tn-room-score {
   --stream-image-size: 30px;
-  --stream-image-radius: 7px;
+  --stream-image-radius: var(--aov-radius-control);
   --stream-image-plate: transparent;
   --points: 26px;
   display: flex;

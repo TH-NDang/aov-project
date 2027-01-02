@@ -24,6 +24,7 @@ import { useCommunitySession } from "../../../lib/stream-auth"
 import { useProfileCard } from "../../../lib/profile-cards"
 import { initials, type ProfileCard } from "../../../lib/profile-model"
 import { FollowMemberButton, FollowsSheet, type FollowSide } from "../components/member-follows"
+import { MemberCollections } from "../components/member-collections"
 import { MemberComments, MemberLikes, MemberPosts } from "../components/member-lists"
 import { MemberPages } from "../components/member-pages"
 import { Tip } from "../../../components/stream-tip"
@@ -32,17 +33,18 @@ import "./community-member.css"
 
 const missing = (error: Error) => error instanceof ApiError && error.status === 404
 
-type MemberTab = "posts" | "comments" | "likes"
+type MemberTab = "posts" | "collections" | "comments" | "likes"
 const memberTabs: [MemberTab, StreamIconName, readonly [string, string]][] = [
   ["posts", "edit", ["Bài viết", "Posts"]],
+  ["collections", "layers", ["Bộ sưu tập", "Collections"]],
   ["comments", "message", ["Bình luận", "Comments"]],
   ["likes", "heart", ["Yêu thích", "Likes"]],
 ]
 
 /**
  * A community member's page (spec 04, member pages): the head as game communities draw it, with the cover, avatar and
- * introduction of their profile card (ADR-042), then three tabs: their posts, their comments, and the posts they
- * reacted to, in one column like the feed. The tab is in the address
+ * introduction of their profile card (ADR-042), then the tabs: their posts, what they gathered (ADR-107), their comments,
+ * and the posts they reacted to, in one column like the feed. Visitors see no tab for collections while there are none. The tab is in the address
  * (`?tab=`), so a link and the back button keep it. A page its member hides, or an id that names nobody, reads as
  * missing. Search engines are asked not to index it.
  */
@@ -61,7 +63,8 @@ export function CommunityMemberPage() {
   const mine = useOwnMemberPage(member.data?.id)
   // Someone who only comments opens at their comments; an empty list of posts says nothing about them.
   const first: MemberTab = !mine && member.data?.posts === 0 && member.data.comments > 0 ? "comments" : "posts"
-  const tab = memberTabs.find(([value]) => value === params.get("tab"))?.[0] ?? first
+  const tabs = memberTabs.filter(([value]) => value !== "collections" || mine || !!member.data?.collections)
+  const tab = tabs.find(([value]) => value === params.get("tab"))?.[0] ?? first
   // On a phone the page stands on its own: back, the title the owner chose ("personal centre"), and the page's menu.
   const bar = (
     <PageBar
@@ -104,7 +107,7 @@ export function CommunityMemberPage() {
           ) : (
             <MemberBody member={member.data} mine={mine}>
               <nav className="cp-member-tabs" aria-label={text("Mục của thành viên", "Member sections")}>
-                {memberTabs.map(([value, icon, label]) => (
+                {tabs.map(([value, icon, label]) => (
                   <button
                     key={value}
                     type="button"
@@ -116,7 +119,9 @@ export function CommunityMemberPage() {
                   </button>
                 ))}
               </nav>
-              {tab === "comments" ? (
+              {tab === "collections" ? (
+                <MemberCollections member={member.data} mine={mine} />
+              ) : tab === "comments" ? (
                 <MemberComments member={member.data} mine={mine} />
               ) : tab === "likes" ? (
                 <MemberLikes member={member.data} mine={mine} />

@@ -9,7 +9,7 @@
   width: 56px;
   height: 56px;
   flex: none;
-  border-radius: 12px;
+  border-radius: var(--hub-radius);
 }
 .ps-about-head-words {
   flex: 1;

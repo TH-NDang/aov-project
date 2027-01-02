@@ -17,7 +17,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.Nullable;
 
-/** One calculation of builds for one version of the game (V140). */
+/** One calculation of builds for one version of the game (V142). */
 @Entity
 @Table(schema = "build", name = "machine_run")
 @Getter

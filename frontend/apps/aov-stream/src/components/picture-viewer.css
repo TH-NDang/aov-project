@@ -85,7 +85,7 @@
   display: block;
   max-width: 100%;
   max-height: calc(100dvh - var(--pv-bar) - var(--pv-strip));
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   box-shadow: 0 24px 60px rgb(0 0 0 / 50%);
   object-fit: contain;
   transform: translateY(var(--pv-pull, 0)) scale(calc(1 - var(--pv-fade, 0) / 4));
@@ -103,7 +103,7 @@
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: rgb(255 255 255 / 10%);
   color: #fff;
   transition:
@@ -161,7 +161,7 @@
   padding: 0;
   overflow: hidden;
   border: 2px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   background: rgb(255 255 255 / 8%);
   opacity: 0.55;
   transition:
@@ -213,7 +213,7 @@
   .pv-strip button {
     width: 60px;
     height: 44px;
-    border-radius: 6px;
+    border-radius: var(--aov-radius-control);
   }
 }
 @media (prefers-reduced-motion: reduce) {

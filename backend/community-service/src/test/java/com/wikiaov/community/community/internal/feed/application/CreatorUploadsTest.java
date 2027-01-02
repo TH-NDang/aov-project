@@ -2,10 +2,10 @@ package com.wikiaov.community.community.internal.feed.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -40,9 +40,11 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 class CreatorUploadsTest {
     private static final UUID CREATOR = UUID.randomUUID();
+    private static final UUID PLAYER = UUID.randomUUID();
     private static final UUID TORO = UUID.randomUUID();
     private static final Instant START = Instant.parse("2026-12-23T12:00:00Z");
 
@@ -57,10 +59,8 @@ class CreatorUploadsTest {
 
     @BeforeEach
     void oneCreator() {
-        var page = mock(PageRecord.class);
-        when(page.getId()).thenReturn(CREATOR);
-        when(pages.search(anyString(), anyCollection(), anyString(), anyString(), anyString(), anyBoolean(), any()))
-                .thenReturn(new PageImpl<>(List.of(page)));
+        listed("PLAYER");
+        listed("PERSON", page(CREATOR));
         when(profiles.cards(anyCollection())).thenReturn(Map.of(CREATOR,
                 new PageCard(CREATOR, "vux", Kind.PERSON, "VuxGaming", "", false, null, "VN")));
         when(heroNames.heroes()).thenReturn(Optional.of(List.of(new HeroName(TORO, List.of("Toro")))));
@@ -134,6 +134,52 @@ class CreatorUploadsTest {
 
         assertThat(uploads.videos()).extracting(FeedVideo::subjects).containsExactly(List.of("hero:" + TORO),
                 List.of());
+    }
+
+    @Test
+    void aPlayersVideosStandBesideTheCreatorsWithoutThoseOfAnotherGame() {
+        listed("PLAYER", page(PLAYER));
+        when(profiles.cards(List.of(PLAYER))).thenReturn(Map.of(PLAYER,
+                new PageCard(PLAYER, "erez", Kind.PLAYER, "Erez", "", false, null, "TH")));
+        when(channels.channels(List.of(PLAYER))).thenReturn(List.of(new PageChannel(PLAYER,
+                "https://youtube.com/@erez", new Channel("UC2", "Erez", "@erez", null, null, null, 1L, 2L,
+                        "https://www.youtube.com/channel/UC2",
+                        List.of(new Video("rank", "Rank", START, 9_000, 5L, null, false),
+                                new Video("cards", "One Piece Card Game", START, 600, 5L, null, false)),
+                        true))));
+
+        uploads.videos();
+        behind.poll().run();
+
+        assertThat(uploads.videos()).extracting(FeedVideo::id).containsExactly("long", "short", "rank");
+        assertThat(uploads.videos().getLast().channel().pageKind()).isEqualTo(Kind.PLAYER);
+        assertThat(uploads.videos().getLast().channel().region()).isEqualTo("TH");
+    }
+
+    @Test
+    void everyPartOfALongListOfPlayersIsRead() {
+        var second = PageRequest.of(1, ChannelBook.PAGE);
+        listed("PLAYER", page(PLAYER));
+        when(pages.search(eq("PLAYER"), anyCollection(), anyString(), anyString(), anyString(), eq(true), eq(true),
+                eq(PageRequest.of(0, ChannelBook.PAGE))))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, ChannelBook.PAGE), ChannelBook.PAGE + 1L));
+
+        new ChannelBook(pages, profiles, channels).people();
+
+        verify(pages).search(eq("PLAYER"), anyCollection(), anyString(), anyString(), anyString(), eq(true), eq(true),
+                eq(second));
+        verify(channels).channels(List.of(PLAYER));
+    }
+
+    private void listed(String kind, PageRecord... found) {
+        when(pages.search(eq(kind), anyCollection(), anyString(), anyString(), anyString(), eq(true), eq(true), any()))
+                .thenReturn(new PageImpl<>(List.of(found)));
+    }
+
+    private static PageRecord page(UUID id) {
+        var page = mock(PageRecord.class);
+        when(page.getId()).thenReturn(id);
+        return page;
     }
 
     private CreatorUploads started() {

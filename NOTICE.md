@@ -38,6 +38,10 @@ Awards X. They belong to the broadcaster and show real people: do not reuse them
 
 If you reuse these parts, credit the source and keep its licence.
 
+`backend/wiki-service/src/main/resources/reader-region/address-ranges.txt` lists network addresses of three countries from
+the [iptoasn-country](https://github.com/sapics/ip-location-db) table, which is in the public domain
+([PDDL 1.0](https://opendatacommons.org/licenses/pddl/1-0/)).
+
 `frontend/apps/aov-wiki/src/features/matchups/matchups.json` counts in the tier list, the counters and the difficulty of
 heroes that QZADD gathered from professional and top-ranked players in Thailand (November 2026). Only the judgements are
 taken, no pictures, and the page names QZADD as their source.

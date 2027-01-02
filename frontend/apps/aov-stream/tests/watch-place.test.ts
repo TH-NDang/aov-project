@@ -3,8 +3,10 @@ import { test } from "node:test"
 import {
   countsAt,
   draftNow,
+  fightOn,
   picksAgain,
   placeAt,
+  roomShows,
   scoreAfter,
   scoreAt,
   teamsDown,
@@ -376,4 +378,32 @@ test("the used heroes of the games before one that is not published are still to
   const hole = of([SGP_BME[0]!, SGP_BME[1]!, SGP_BME[3]!])
   assert.equal(heroes(usedBefore(hole, hole.chapters[1]!), "A").length, 5)
   assert.deepEqual(usedBefore(hole, hole.chapters[2]!), [])
+})
+
+test("the teamfight on screen is the one being watched, from a little before it to its end", () => {
+  const [game] = watchGames([SGP_BME[0]!], 7)
+  const fight = (id: string, from: number, to: number) => ({ id, fromSeconds: from, toSeconds: to, highlight: false })
+  game!.content.timeline!.fights = [fight("a", 100, 130), fight("b", 125, 160)]
+  const story = storyOf([game!])
+  const zero = SGP_BME[0]!.zero!
+  const on = (clock: number) => fightOn(at(story, zero + clock))?.from ?? null
+  assert.equal(on(60), null)
+  assert.equal(on(101), 100)
+  assert.equal(on(128), 125, "of two that meet, the later")
+  assert.equal(on(160), 125)
+  assert.equal(on(161), null)
+  assert.equal(fightOn(at(story, 700)), null, "the draft has none")
+  assert.equal(fightOn(null), null)
+})
+
+test("a room shows what an address names where the video can lead there", () => {
+  const named = (extra: object) => ({ game: 1, at: null, second: null, ...extra })
+  const untimed = of(UNTIMED, 5)
+  const unseen = of(SGP_BME.map((game) => ({ ...game, link: "" })))
+  assert.equal(roomShows(sgp, named({ player: "p" })), true)
+  assert.equal(roomShows(sgp, named({ fight: 100 })), true)
+  assert.equal(roomShows(sgp, named({ game: 9 })), false)
+  assert.equal(roomShows(sgp, named({ game: null })), true)
+  assert.equal(roomShows(untimed, named({ fight: 100 })), false, "nobody knows where the fight is in the video")
+  assert.equal(roomShows(unseen, named({ player: "p" })), false)
 })

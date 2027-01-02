@@ -2,11 +2,33 @@
 .cp-container.nc-page {
   gap: 28px;
 }
+.nc-choices {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px 20px;
+}
 .nc-orders {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: 8px;
+}
+.nc-missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hub-border);
+}
+.nc-missing > p {
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 14px;
 }
 .nc-part {
   display: grid;
@@ -19,7 +41,7 @@
   font-weight: 700;
   line-height: 22px;
 }
-:is(ul.nc-cards, .nc-quiet > ul) {
+ul.nc-cards {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -40,40 +62,14 @@
 }
 @media (max-width: 599.98px) {
   .nc-cards {
-    gap: 22px;
+    gap: 10px;
   }
   .nc-ghost {
-    height: 134px;
+    height: 148px;
   }
 }
-.nc-quiet {
-  display: grid;
-  gap: 8px;
-  padding-top: 20px;
-  border-top: 1px solid var(--hub-border);
-}
-.nc-quiet h2 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 22px;
-}
-.nc-quiet ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-}
-.nc-quiet a {
-  --stream-image-size: 28px;
-  --stream-image-radius: 999px;
-  display: flex;
-  min-height: 40px;
-  align-items: center;
-  gap: 8px;
-  color: var(--hub-text-soft);
-  font-size: 14px;
-  font-weight: 600;
-}
-.nc-quiet a:hover {
-  color: var(--hub-text);
+@media (max-width: 899.98px) {
+  .nc-choices {
+    justify-content: flex-start;
+  }
 }

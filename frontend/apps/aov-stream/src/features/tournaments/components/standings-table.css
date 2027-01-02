@@ -11,6 +11,7 @@
   overflow-x: auto;
   container-type: inline-size;
   border-radius: var(--hub-radius-sm);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 /* What the order of a table rests on, under it. */

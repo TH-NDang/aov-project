@@ -1,0 +1,49 @@
+/* The wall of a collection: three tiles across, the first one as large as four. */
+.cl-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cl-wall > :first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+  aspect-ratio: auto;
+}
+/* Too few to go round a large one: they stand side by side. */
+.cl-wall[data-count="1"] {
+  grid-template-columns: minmax(0, 640px);
+}
+.cl-wall[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cl-wall[data-count="1"] > *,
+.cl-wall[data-count="2"] > * {
+  grid-column: auto;
+  grid-row: auto;
+  aspect-ratio: 16 / 10;
+}
+.cl-wall-skeleton {
+  aspect-ratio: 4 / 3;
+}
+@media (max-width: 899.98px) {
+  /* Two across on a phone, the first over the whole width. */
+  .cl-wall,
+  .cl-wall[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .cl-wall > :first-child,
+  .cl-wall[data-count="1"] > :first-child,
+  .cl-wall[data-count="2"] > :first-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    aspect-ratio: 16 / 10;
+  }
+  .cl-wall[data-count="2"] > * {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 10;
+  }
+}

@@ -20,6 +20,7 @@
   display: grid;
   overflow: hidden;
   border-radius: var(--hub-radius);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .cp-member-comment-post {
@@ -59,7 +60,7 @@
 .cp-member-comment-bubble {
   max-width: 100%;
   padding: 9px 14px 11px;
-  border-radius: 4px 16px 16px;
+  border-radius: var(--hub-radius);
   background: var(--hub-bg);
 }
 .cp-member-comment-head {

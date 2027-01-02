@@ -120,6 +120,7 @@ const MARK_HEIGHTS: Record<BarMark["kind"], number> = {
   OTHER: 6,
   ABYSSAL_DRAGON: 11,
   DARK_SLAYER: 16,
+  BOSS: 16,
   BASE: 16,
   PAUSE: 6,
 }

@@ -508,30 +508,30 @@ export function buildStaticPages(catalog: StreamCatalog, options: StaticPageOpti
   return pages
 }
 
-function renderHead(page: StreamStaticPage, siteUrl: string, locale: string) {
-  return streamHeadHtml({ ...page.meta, locale }, siteUrl)
-}
-
 const replaceOnce = (html: string, pattern: RegExp, value: string, label: string) => {
   if (!pattern.test(html)) throw new Error(`The page template has no ${label}.`)
   // A function keeps "$" in published text from being read as a replacement pattern.
   return html.replace(pattern, () => value)
 }
 
-/** The app replaces the body when it starts, so what is written here is only ever read without JavaScript. */
-export function renderStaticPage(template: string, page: StreamStaticPage, siteUrl: string, locale = STATIC_LOCALE) {
-  let html = replaceOnce(
-    template,
-    /<title\b[^>]*>[\s\S]*?<\/title>/,
-    `<title data-static-head>${escapeHtml(page.meta.title)}</title>`,
-    "title",
-  )
-  html = replaceOnce(
-    html,
+/** A page of Stream, or the template of one, with its title and head describing `meta`. */
+export function describeStreamPage(html: string, meta: StreamPageMeta, siteUrl: string, locale = STATIC_LOCALE) {
+  return replaceOnce(
+    replaceOnce(
+      html,
+      /<title\b[^>]*>[\s\S]*?<\/title>/,
+      `<title data-static-head>${escapeHtml(meta.title)}</title>`,
+      "title",
+    ),
     /<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/,
-    `<!-- seo:head -->\n    ${renderHead(page, siteUrl, locale)}\n    <!-- /seo:head -->`,
+    `<!-- seo:head -->\n    ${streamHeadHtml({ ...meta, locale }, siteUrl)}\n    <!-- /seo:head -->`,
     "head marker",
   )
+}
+
+/** The app replaces the body when it starts, so what is written here is only ever read without JavaScript. */
+export function renderStaticPage(template: string, page: StreamStaticPage, siteUrl: string, locale = STATIC_LOCALE) {
+  const html = describeStreamPage(template, page.meta, siteUrl, locale)
   return replaceOnce(html, /<!-- seo:body -->/, page.body, "body marker")
 }
 

@@ -31,6 +31,13 @@ export function registerFonts(directory = FONTS_DIR) {
 export const font = (weight: 600 | 700, size: number) =>
   `${weight} ${size}px "${FAMILY} latin", "${FAMILY} vietnamese", "${FAMILY} latin-ext"`
 
+/** The letters the font has; a name keeps the others on the page, where every script is at hand. */
+export const drawable = (words: string) =>
+  words
+    .replace(/[^\p{Script=Latin}\p{M}0-9 !-/:-@[-`{-~–—…“”‘’×•€]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim()
+
 /** Sets the largest size, from `size` down to `least`, at which the words fit the width. */
 export function fitText(
   context: SKRSContext2D,

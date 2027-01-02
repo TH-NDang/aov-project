@@ -18,7 +18,7 @@
  */
 .tn-story-list {
   --stream-image-size: var(--tabs-logo, 16px);
-  --stream-image-radius: 4px;
+  --stream-image-radius: var(--aov-radius-control);
   position: relative;
   display: flex;
   min-width: 0;
@@ -38,7 +38,7 @@
   justify-content: center;
   gap: 4px;
   padding-inline: var(--tabs-pad, 0);
-  border-radius: 8px;
+  border-radius: var(--hub-radius-sm);
   background: rgb(255 255 255 / 6%);
   color: var(--hub-text-soft);
   font-size: 13px;

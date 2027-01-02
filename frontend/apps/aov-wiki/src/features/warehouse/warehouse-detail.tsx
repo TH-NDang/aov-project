@@ -235,7 +235,7 @@ function DetailContent({
       : []
 
   // On a phone the detail covers the version picker, so it says for itself that nothing here is final.
-  const testMark = onTest && <TestServerMark className="wiki-warehouse-detail-test" />
+  const testMark = onTest && !scope.shownPatch?.playedIn && <TestServerMark className="wiki-warehouse-detail-test" />
 
   function rich(value: string, locale: string = scope.locale) {
     return (

@@ -40,7 +40,7 @@ export function ArcanaChangesSwitch({
         <p className="wiki-arcana-changes-key">
           {/* The words that name the struck figures are struck themselves, so the line is its own key. */}
           <s>{wikiText(locale, "Số gạch ngang", "Struck-through figures")}</s>
-          {shownPatch?.onTest
+          {shownPatch?.onTest && !shownPatch.playedIn
             ? wikiText(locale, " là số ở bản hiện tại.", " are from the current version.")
             : wikiText(locale, " là số ở bản trước.", " are from the version before.")}
         </p>

@@ -12,6 +12,7 @@ import { TERM_ITEM_FILTERS } from "@aov/ui/lib/hero-stat-terms"
 import { readsInParts } from "@aov/ui/lib/term-layout"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { FeedbackDialog } from "../../components/feedback-dialog"
+import { STAT_LIMITS, statLimitPath } from "../../lib/stat-limits/stat-limits"
 import { warehousePath } from "../../lib/wiki-catalog"
 import { SECTION_NAMES } from "../../lib/wiki-sections"
 import type { ClipReading } from "./term-clip-model"
@@ -49,6 +50,7 @@ export function TermCard({
   const color = entity.display?.color ?? defaultEntityColor(entity)
   const Art = termArt(entity)
   const stat = TERM_ITEM_FILTERS[entity.id]
+  const limit = STAT_LIMITS.find(({ terms }) => terms.includes(entity.id))
   return (
     <li
       id={`term-${entity.id}`}
@@ -106,6 +108,11 @@ export function TermCard({
               to={href(`${warehousePath("items")}?${new URLSearchParams({ stats: stat })}`)}
             >
               {text("Mọi trang bị có chỉ số này", "Every item with this stat")}
+            </Link>
+          )}
+          {limit && (
+            <Link className="wiki-term-items" to={href(statLimitPath(limit.id))}>
+              {text("Giới hạn và cách cộng", "Its limit and how it adds up")}
             </Link>
           )}
         </div>

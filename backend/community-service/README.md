@@ -61,8 +61,9 @@ GET công khai không cần đăng nhập. API quản trị chỉ chấp nhận 
   ổn định (`[A-Za-z0-9:_-]`, tối đa 64 ký tự, không trùng) và `note` tùy chọn (≤ 500 ký tự).
   - `KILL`: `killer` và/hoặc `victim` là vị trí `{side, lane}`; hai người phải khác bên. `assists` tối đa bốn, cùng
     bên với đội được tính điểm hạ gục và không trùng người hạ gục. Thiếu người hạ gục thì vẫn tính cho bên còn lại.
-  - `OBJECTIVE`: `side` và `objective` (`DARK_SLAYER`, `ABYSSAL_DRAGON`, `TURRET`, `BASE`, `OTHER`) bắt buộc; `by`
-    tùy chọn và phải cùng bên.
+  - `OBJECTIVE`: `side` và `objective` (`DARK_SLAYER`, `ABYSSAL_DRAGON`, `BOSS`, `TURRET`, `BASE`, `OTHER`) bắt
+    buộc; `by` tùy chọn và phải cùng bên. `BOSS` là con xuất hiện từ phút 15, sau khi Caesar và Rồng đã rời bản đồ
+    (Caesar bạo chúa, Rồng bạo chúa hoặc King Kong).
   - `NOTE`: `title` bắt buộc (≤ 120 ký tự), `side` tùy chọn.
   - Trường không thuộc loại mốc bị từ chối (`fields.unexpected`) thay vì âm thầm bỏ qua.
 - `timeline.pauses`: đoạn tạm dừng kỹ thuật trong video, `{atSeconds, durationSeconds}` theo đồng hồ trận, tăng dần,

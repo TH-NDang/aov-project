@@ -16,10 +16,10 @@
 }
 .tn-hero-peek-art {
   --portrait: 52px;
-  --portrait-radius: 10px;
+  --portrait-radius: var(--hub-radius-sm);
   display: flex;
   flex: none;
-  border-radius: 10px;
+  border-radius: var(--hub-radius-sm);
   box-shadow:
     0 0 0 1px var(--hub-border-strong),
     0 6px 16px rgb(0 0 0 / 22%);
@@ -228,7 +228,7 @@
 }
 .tn-hero-peek-foot > a > img {
   flex: none;
-  border-radius: 5px;
+  border-radius: var(--aov-radius-control);
 }
 .tn-hero-peek-foot > a:is(:hover, :focus-visible) {
   background: var(--hub-hover);

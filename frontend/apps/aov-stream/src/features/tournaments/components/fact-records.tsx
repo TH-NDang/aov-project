@@ -113,7 +113,7 @@ export function FactRecords({
         {kinds.map(({ kind, rows }) => (
           <div key={kind} className="tn-fact-kind">
             {named && <h4 className="tn-fact-kind-name">{text(...KINDS[kind])}</h4>}
-            <ol className="tn-fact-records" data-wide={(wide && !named) || undefined}>
+            <ol className="tn-fact-list tn-fact-records" data-wide={(wide && !named) || undefined}>
               {rows.map((row) => (
                 <RecordLine key={row.key} data={data} row={row} />
               ))}

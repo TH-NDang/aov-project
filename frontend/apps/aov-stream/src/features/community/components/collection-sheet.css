@@ -1,0 +1,66 @@
+/* A panel of the collections: its name stays on top, what it holds scrolls under it. */
+.cl-sheet {
+  --public-bottom-body-padding: 0 16px 16px;
+  display: block;
+  overflow-y: auto;
+  max-height: min(720px, calc(100dvh - 64px));
+  padding: 0 20px 20px;
+  border-color: var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+/* The panel itself holds the focus where no field asks for it; only what can be pressed is ringed. */
+.cl-sheet:focus-visible {
+  outline: none;
+}
+.cl-sheet-head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--hub-border);
+  background: var(--hub-surface);
+}
+.cl-sheet-title {
+  overflow: hidden;
+  flex: 1;
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cl-sheet-close {
+  border-color: transparent;
+}
+@media (min-width: 900px) {
+  /* As in a sheet of the phone: what takes the focus is scrolled clear of the foot. */
+  .cl-sheet:has([data-sheet-foot]) {
+    scroll-padding-bottom: 120px;
+  }
+  .cl-sheet[data-wide] {
+    max-width: 840px;
+  }
+}
+@media (max-width: 899.98px) {
+  .cl-sheet {
+    max-height: none;
+    padding: 0;
+    border-radius: 0;
+  }
+  .cl-sheet-head {
+    min-height: 48px;
+    padding-top: 2px;
+    padding-bottom: 8px;
+  }
+  /* The sheet has its handle, and a way out of its own for screen readers. */
+  .cl-sheet-head > .cl-sheet-close {
+    display: none;
+  }
+}

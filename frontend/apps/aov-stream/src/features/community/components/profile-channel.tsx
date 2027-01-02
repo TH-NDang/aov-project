@@ -7,7 +7,9 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { channelLinkOf } from "../../../lib/channel-links"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
+import { ours, released, restOf } from "../model/channel-activity"
 import { splitShorts } from "../model/channel-model"
+import { ChannelRestNote, RegionPicks } from "./channel-rest"
 import { ChannelVideoCard, ShortCard, VideoRow } from "./channel-video-card"
 import { ChannelViewer } from "./channel-viewer"
 import "./profile-channel.css"
@@ -16,6 +18,8 @@ import "./profile-channel.css"
 const PHONE_VIDEOS = 4
 /** Videos a wide screen shows: two rows of three. */
 const WIDE_VIDEOS = 6
+/** Videos shown of a channel that stopped: the most watched of its last ones. */
+const OLD_VIDEOS = 3
 const SHORTS = 10
 
 /**
@@ -50,17 +54,18 @@ export function withChannelPictures(profile: CommunityProfile, channel: YouTubeC
 
 /**
  * The channel's newest videos on the page itself, so a reader sees what the page makes without opening anything: a
- * stream that is on first, then the newest uploads, then the shorts in a row that swipes. A video plays in the channel
- * panel, which also holds everything older. A channel that could not be read leaves no section; its link stays in the
- * head.
+ * stream that is on first, then the newest uploads, then the shorts in a row that swipes. Videos about another game are
+ * left to the channel panel, where a video plays and everything older is. A channel that rests says so, and is followed
+ * by others of its region; once it has stopped, its most watched videos stand for the newest. A channel that could not
+ * be read leaves no section; its link stays in the head.
  */
 export function ProfileChannel({
-  pageId,
+  profile,
   link,
   channel,
   pending,
 }: {
-  pageId: string
+  profile: CommunityProfile
   link: ProfileLink
   channel: YouTubeChannel | undefined
   pending: boolean
@@ -73,13 +78,17 @@ export function ProfileChannel({
     setStartWith(video)
     setOpen(true)
   }
+  const rest = restOf(channel)
+  const stopped = rest?.state === "stopped"
   const { videos, shorts } = splitShorts(
-    (channel?.videos ?? [])
-      .filter((video) => video.broadcast !== "UPCOMING")
-      .sort((a, b) => Number(b.broadcast === "LIVE") - Number(a.broadcast === "LIVE")),
+    ours(released(channel?.videos ?? [])).sort(
+      stopped
+        ? (a, b) => (b.viewCount ?? 0) - (a.viewCount ?? 0)
+        : (a, b) => Number(b.broadcast === "LIVE") - Number(a.broadcast === "LIVE"),
+    ),
   )
-  if (!pending && !videos.length && !shorts.length) return null
-  const shown = videos.slice(0, compact ? PHONE_VIDEOS : WIDE_VIDEOS)
+  if (!pending && !rest && !videos.length && !shorts.length) return null
+  const shown = videos.slice(0, stopped ? OLD_VIDEOS : compact ? PHONE_VIDEOS : WIDE_VIDEOS)
   const [lead, ...rows] = shown
   return (
     <section className="pf-yt" aria-labelledby="profile-youtube">
@@ -90,13 +99,15 @@ export function ProfileChannel({
           <StreamIcon name="arrow" size={15} />
         </button>
       </div>
+      {rest && <ChannelRestNote profile={profile} activity={rest} />}
+      {stopped && shown.length > 0 && <h3 className="pf-yt-name">{text("Được xem nhiều nhất", "Most watched")}</h3>}
       {pending ? (
         <div className="pf-yt-ghost" role="status" aria-label={text("Đang tải video", "Loading videos")}>
           <span data-lead="" />
           <span />
           <span />
         </div>
-      ) : compact ? (
+      ) : !shown.length ? null : compact ? (
         <div className="pf-yt-list">
           {lead && <ChannelVideoCard video={lead} playing={false} onPlay={play} />}
           {rows.length > 0 && (
@@ -118,7 +129,7 @@ export function ProfileChannel({
       )}
       {shorts.length > 0 && (
         <div className="pf-yt-shorts">
-          <h3>Shorts</h3>
+          <h3 className="pf-yt-name">Shorts</h3>
           <div className="pf-yt-shorts-row">
             {shorts.slice(0, SHORTS).map((short) => (
               <ShortCard key={short.id} video={short} playing={false} onPlay={play} />
@@ -126,7 +137,8 @@ export function ProfileChannel({
           </div>
         </div>
       )}
-      <ChannelViewer pageId={pageId} link={link} open={open} onOpenChange={setOpen} startWith={startWith} />
+      {rest && <RegionPicks profile={profile} />}
+      <ChannelViewer pageId={profile.id} link={link} open={open} onOpenChange={setOpen} startWith={startWith} />
     </section>
   )
 }

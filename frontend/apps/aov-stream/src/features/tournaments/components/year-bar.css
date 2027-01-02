@@ -8,7 +8,6 @@
 .tn-year-bar > i {
   height: 6px;
   flex: 1;
-  border-radius: 3px;
   background: var(--bar-ink, var(--hub-text));
 }
 .tn-year-bar[data-expected] > i {

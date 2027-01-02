@@ -1,4 +1,4 @@
-/* A subject of a post: a soft pill with the thing's picture and name. */
+/* A subject of a post: a soft plate with the thing's picture and name. */
 .ps-subject {
   display: inline-flex;
   align-items: center;
@@ -6,7 +6,7 @@
   min-width: 0;
   height: 28px;
   padding: 0 10px 0 4px;
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   background: var(--hub-plate);
   color: var(--hub-text-soft);
   font-size: 12px;
@@ -38,7 +38,7 @@ a:focus-visible > .ps-subject {
   color: var(--hub-muted);
 }
 .ps-subject-mark[data-tile] {
-  border-radius: calc(var(--ps-subject-size) * 0.22);
+  border-radius: var(--aov-radius-control);
 }
 
 .ps-subject-mark > img {
@@ -69,7 +69,7 @@ a:focus-visible > .ps-subject {
   height: 20px;
   margin-right: -6px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: transparent;
   color: var(--hub-muted);
   cursor: pointer;

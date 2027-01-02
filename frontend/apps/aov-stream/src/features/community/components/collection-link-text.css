@@ -1,0 +1,95 @@
+/* One link a line: the field over its own words, and at the head of each line what it leads to. */
+.cl-text {
+  --line: 28px;
+  position: relative;
+  min-height: calc(6 * var(--line) + 16px);
+  padding: 8px 0;
+  border: 1px solid var(--hub-border-strong);
+  border-radius: var(--aov-radius-control);
+  background: var(--hub-surface);
+  cursor: text;
+}
+.cl-text:focus-within {
+  border-color: var(--hub-accent);
+}
+.cl-text > ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cl-text > ol > li {
+  position: relative;
+  min-height: var(--line);
+  padding: 0 12px 0 56px;
+}
+/* A hairline of no height between two links, so that the words under it stay in step with the field's. */
+.cl-text > ol > li + li {
+  box-shadow: 0 -1px var(--hub-border);
+}
+.cl-text > ol span,
+.cl-text > textarea {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: var(--line);
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+.cl-text > ol span {
+  display: block;
+  visibility: hidden;
+}
+.cl-text > textarea {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  padding: 8px 12px 8px 56px;
+  border: 0;
+  outline: none;
+  background: none;
+  resize: none;
+}
+.cl-text i {
+  position: absolute;
+  top: 3px;
+  left: 10px;
+  display: grid;
+  overflow: hidden;
+  width: 36px;
+  height: 22px;
+  place-items: center;
+  border-radius: var(--aov-radius-control);
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+.cl-text i[data-picture],
+.cl-text i[data-many] {
+  background: var(--hub-raised);
+}
+.cl-text i[data-wrong] {
+  background: color-mix(in srgb, var(--hub-danger) 16%, transparent);
+  color: var(--hub-danger);
+}
+.cl-text i > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 899.98px) {
+  .cl-text {
+    --line: 30px;
+  }
+  .cl-text > ol span,
+  .cl-text > textarea {
+    font-size: 16px;
+  }
+  .cl-text i {
+    top: 4px;
+  }
+}

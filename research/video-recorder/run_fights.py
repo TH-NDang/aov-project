@@ -1,11 +1,13 @@
 """Teamfights of games whose start in the video is known and whose timeline has none yet: from a key frame every STEP
 seconds, the kills on the score bar tell when lives were taken (kill_score.py, score_line.py, fights.py) and the small
-map where (small_map.py).
+map where (small_map.py). The counters beside the kills tell what each team took (counters.py): these objectives fill a
+timeline without events.
 
 Usage: python run_fights.py "<tournament name>" ["<tournament name>" ...] [--rest=20] [--limit=N] [--kept] [--again]
 Writes out/fights/<gameId>.json, where patches.py takes it up; rerunning skips games read before. The frames are kept
 small (kept_frames.py), also by run_build.py while it reads builds: a game that has them asks YouTube for nothing, and
---kept reads only such games. Stops at the first refusal by YouTube.
+--kept reads only such games. --kept --again reads those read before once more, after the reading got better or the
+stats screen's numbers came in. Stops at the first refusal by YouTube.
 """
 
 from __future__ import annotations
@@ -23,6 +25,7 @@ import paths  # noqa: E402,F401  (puts the image reader on the path)
 
 import numpy as np  # noqa: E402
 
+import counters  # noqa: E402
 import dash  # noqa: E402
 import fights  # noqa: E402
 import games  # noqa: E402
@@ -42,16 +45,33 @@ FAR = 90  # no recorded start is further off than this; a clock that is, was mis
 STRAY = 3  # frames whose clocks agree on another distance than the recorded one: no replay any more
 AROUND = 6  # seconds before and after the kills in which the small map still shows the fight
 MIN_READ = 0.6  # share of a game's frames, pauses apart, whose score must be read
+# The stats screen of this league draws an 8 that was now and then read as a 9 or a 1 (13 teams' towers of 308, one of
+# 987 elsewhere): its team numbers say nothing here. Players' kills that are all known were checked by their sum.
+DOUBTED = "Garena Challenger Series"
+
+
+def board(game: dict, side: str) -> dict:
+    """A team's own numbers on the stats screen after the game, as far as they can be believed."""
+    sides = [] if (game.get("tournament") or "").startswith(DOUBTED) else game["content"].get("sides") or []
+    return next((s.get("stats") or {} for s in sides if s["side"] == side), {})
 
 
 def final_kills(game: dict) -> dict[str, int | None]:
-    """Each team's kills by the game's statistics, None unless all five players have theirs."""
+    """Each team's kills by the game's statistics: those of its five players, else the team's own. None when neither
+    is known."""
     out: dict[str, int | None] = {"BLUE": None, "RED": None}
-    for side in game.get("sides") or []:
+    for side in game["content"].get("sides") or []:
         got = [(p.get("stats") or {}).get("kills") for p in side.get("participants") or []]
-        if len(got) == 5 and all(k is not None for k in got):
-            out[side["side"]] = sum(got)
+        whole = len(got) == 5 and all(k is not None for k in got)
+        out[side["side"]] = sum(got) if whole else board(game, side["side"]).get("kills")
     return out
+
+
+def final_towers(game: dict) -> dict[str, int | None]:
+    """The towers each team has surely taken by the end of the game."""
+    winner = game["content"].get("winner")
+    return {side: counters.sure_towers(board(game, side).get("towers"), lost=winner not in (None, side))
+            for side in ("BLUE", "RED")}
 
 
 def clocks(rows: list[dict], expected: list[float]) -> tuple[list[float | None], float]:
@@ -120,21 +140,24 @@ def read_game(game: dict, scores: kill_score.KillScores) -> dict:
     begin, end = games.video_span(content)
     to_game = games.video_to_game(content)
     pictures = [(t, p) for t, p in kept_frames.load(game["id"]) if begin <= t <= end + 5]
-    result = {"gameId": game["id"], "tournament": game.get("tournament"), "frames": len(pictures), "fights": []}
+    result = {"gameId": game["id"], "tournament": game.get("tournament"), "frames": len(pictures), "fights": [],
+              "objectives": []}
     if len(pictures) < MIN_FRAMES:
         return {**result, "status": "NO_FRAMES"}
-    look, rows = scores.read([kept_frames.part(p, "bar") for _, p in pictures])
+    bars = [kept_frames.part(p, "bar") for _, p in pictures]
+    clock_place = scores.clock_place(bars)
+    look, rows = scores.read(bars, clock_place)
     expected = [to_game(t) for t, _ in pictures]
     seconds, shift = clocks(rows, expected)
     kept = sorted((s, i) for i, s in enumerate(seconds) if s is not None)
-    final = final_kills(content)
+    final = final_kills(game)
     events: list[tuple] = []
     last = {}
     for side, name in (("BLUE", "blue"), ("RED", "red")):
         readings = [rows[i][name] for _, i in kept]
         line = score_line.fit(readings, final[side])
         last[side] = line[-1] if line else None
-        events += score_line.kills(side, [s for s, _ in kept], readings, line,
+        events += score_line.gains("KILL", side, [s for s, _ in kept], readings, line,
                                    end=content.get("durationSeconds"), final=final[side])
     square = small_map.find_map([kept_frames.part(p, "map") for _, p in pictures])
     # A frame without a score shows no game: an advertisement, the players, the stage.
@@ -148,6 +171,13 @@ def read_game(game: dict, scores: kill_score.KillScores) -> dict:
     # All the frames of a pause share one second of the game and show the players, not the score.
     if read < MIN_READ * len({round(s) for s, _ in kept}) or not kept:
         return {**result, "status": "NO_SCORE"}
+    shown = [(s, i) for s, i in kept if rows[i]["blue"] and rows[i]["red"]]
+    counted = counters.read(scores, [bars[i] for _, i in shown], [s for s, _ in shown], look, clock_place)
+    result["counters"] = counters.share_read(counted)
+    if min(result["counters"].values(), default=0) >= counters.MIN_READ:
+        taken = counters.taken([s for s, _ in shown], counted, final_towers(game), content.get("durationSeconds"))
+        events += taken
+        result["objectives"] = counters.timeline(taken, content.get("durationSeconds"))
     result["fights"] = fights.fights_of(sorted(events, key=lambda e: e[4]), where_of(seen))
     return {**result, "status": "OK"}
 
@@ -171,12 +201,41 @@ def fetch(video: str, todo: list[dict]) -> None:
         log(video, game["content"].get("number"), game["id"][:8], f"{(source.bytes - before) / 1e6:.1f} MB")
 
 
-def read_before(game_id: str) -> bool:
+def wanted(game: dict, again: bool) -> bool:
+    """A game without fights, or one that only lacks objectives and whose frames are kept: no video is fetched for
+    objectives alone. With `again` also a game read before whose frames are kept, whatever it has by now."""
+    content = game["content"]
+    kept = kept_frames.has(game["id"])
+    lacks = not (content.get("timeline") or {}).get("fights") or games.lacks_objectives(content) and kept
+    if again:
+        return lacks or kept and read_last(game["id"]) is not None
+    return lacks and not read_before(game["id"])
+
+
+def read_last(game_id: str) -> dict | None:
+    """What the last reading of a game gave."""
     path = os.path.join(OUT, f"{game_id}.json")
     if not os.path.exists(path):
-        return False
+        return None
     with open(path, encoding="utf-8") as handle:
-        return json.load(handle).get("status", "OK") in ("OK", "NO_SCORE")
+        return json.load(handle)
+
+
+def read_before(game_id: str) -> bool:
+    reading = read_last(game_id)
+    if reading is None:
+        return False
+    # Readings of before the counters were read are made anew where the frames are kept.
+    return reading.get("status", "OK") == "NO_SCORE" or "objectives" in reading or not kept_frames.has(game_id)
+
+
+def told_before(last: dict | None) -> list[dict]:
+    """The fights and objectives every earlier reading of a game gave: apply_fills.py puts a better reading in the
+    place of one of them, and of nothing else."""
+    if last is None:
+        return []
+    told = {part: last.get(part) or [] for part in ("fights", "objectives")}
+    return [*(last.get("told") or []), *([told] if any(told.values()) else [])]
 
 
 def main():
@@ -188,10 +247,9 @@ def main():
     videos: dict[str, list[dict]] = {}
     for g in games.timed_by_tournament(names):
         video = games.video_id(g["content"].get("sourceUrl"))
-        if video and not (g["content"].get("timeline") or {}).get("fights") and (again or not read_before(g["id"])) \
-                and (not only_kept or kept_frames.has(g["id"])):
+        if video and wanted(g, again) and (not only_kept or kept_frames.has(g["id"])):
             videos.setdefault(video, []).append(g)
-    log(f"{sum(len(v) for v in videos.values())} games without fights to read in {len(videos)} videos")
+    log(f"{sum(len(v) for v in videos.values())} games without fights or objectives to read in {len(videos)} videos")
     scores = kill_score.KillScores()
     for video, todo in sorted(videos.items())[:limit]:
         asked = not all(kept_frames.has(g["id"]) for g in todo)
@@ -203,7 +261,7 @@ def main():
             log(video, "stopped:", repr(error)[:200])
             return
         for game in todo:
-            r = read_game(game, scores)
+            r = {**read_game(game, scores), "told": told_before(read_last(game["id"]))}
             with open(os.path.join(OUT, f"{game['id']}.json"), "w", encoding="utf-8") as handle:
                 json.dump(r, handle, ensure_ascii=False)
             for stray in r.get("strays") or []:
@@ -211,7 +269,8 @@ def main():
                     f"{stray['from']:.0f} to {stray['to']:.0f}: a pause or the start is wrong")
             log(video, game["content"].get("number"), game["id"][:8], r["status"], r.get("look"),
                 f"score on {r.get('read')}/{r.get('live')} of {r['frames']} frames, last {r.get('last')}",
-                f"known {r.get('final')}, {len(r['fights'])} fights")
+                f"known {r.get('final')}, {len(r['fights'])} fights, {len(r['objectives'])} objectives",
+                f"counters {r.get('counters')}")
         if asked:
             time.sleep(rest)
 

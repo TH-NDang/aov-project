@@ -1,5 +1,5 @@
 /*
- * A small flat follow mark: filled while the reader does not follow yet, soft once they do. The pill is 30px high; the
+ * A small flat follow mark: filled while the reader does not follow yet, soft once they do. The button is 30px high; the
  * press reaches 5px past it above and below, a finger's 40px, without the button taking more room in its row.
  */
 .follow-plus {

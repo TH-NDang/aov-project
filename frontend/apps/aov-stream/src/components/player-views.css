@@ -1,0 +1,140 @@
+/* Videos that follow a player through a match: pictures in a row, each with its match and heroes under it. */
+.pov {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 14px;
+}
+.pov-cards {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pov-card {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 6px;
+}
+.pov-picture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 2px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-raised);
+}
+.pov-picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pov-length {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border-radius: var(--aov-radius-control);
+  background: rgb(0 0 0 / 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.pov-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.pov-name > .pov-logo {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: var(--aov-radius-control);
+  font-size: 9px;
+}
+.pov-name > a {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--hub-text);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* The whole card opens the video; the links to other channels lie over it. */
+.pov-name > a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.pov-card:hover .pov-name > a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pov-name > a:focus-visible {
+  outline: none;
+}
+.pov-card:has(.pov-name > a:focus-visible) {
+  border-radius: var(--hub-radius-sm);
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 3px;
+}
+.pov-facts {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+/* The channel's own title is as long as the channel likes. */
+.pov-facts[data-own] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  /* Titles in capitals stack two accents, which would peek in from the line that is cut off. */
+  clip-path: inset(0 0 1px);
+}
+.pov-other {
+  position: relative;
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pov-heroes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 17px;
+  list-style: none;
+}
+/* Over the link of the card, so that each hero can say its name. */
+.pov-heroes > li {
+  position: relative;
+}
+.pov-heroes img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--aov-radius-control);
+  object-fit: cover;
+}
+@media (max-width: 899.98px) {
+  .pov-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+}

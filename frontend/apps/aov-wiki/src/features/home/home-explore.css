@@ -6,7 +6,7 @@
 /*
  * The sections as hero cards on four columns. Heroes and skins share the first row, the four armory catalogs the
  * second, updates and ranked the third, the glossary, the matchups and the videos the fourth; a section without an area
- * of its own takes the next free place after them, and the two left over once the modes and the map are there share the
+ * of its own takes the next free place after them, and the official links, the last of them, take what is left of the
  * last row. The pictures fill each card in the way that suits them: portraits and artwork side by side, icons and faces
  * whole on a dark ground, glossary terms as words. A dark gradient rises from the
  * foot of the card under the section's grey socket, its name in plain light text and the count beside it; a thin grey
@@ -58,12 +58,12 @@
 .wiki-home-card[data-section="videos"] {
   grid-area: videos;
 }
-.wiki-home-card:is([data-section="settings"], [data-section="officialLinks"]) {
-  grid-column: var(--home-last-row-span, auto);
+.wiki-home-card[data-section="officialLinks"] {
+  grid-column: var(--home-last-span, 1 / -1);
 }
 @media (min-width: 900px) {
   .wiki-home-cards:has([data-section="modes"]):has([data-section="map"]) {
-    --home-last-row-span: span 2;
+    --home-last-span: span 2;
   }
 }
 .wiki-home-card {

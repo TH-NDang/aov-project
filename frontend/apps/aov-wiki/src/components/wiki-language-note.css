@@ -1,0 +1,49 @@
+/* The note stands where the beta strip does, over the dimmed page while an armory entry is open on a phone. */
+.wiki-language-note {
+  position: relative;
+  z-index: 60;
+  pointer-events: auto;
+}
+.wiki-language-note svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-language-note-choice {
+  height: 26px;
+  flex: none;
+  padding: 0 10px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-control);
+  background: none;
+  color: var(--aov-text);
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+}
+/* A finger has the strip's whole height to press. */
+.wiki-language-note-choice::before {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+.wiki-language-note-choice:hover {
+  background: var(--aov-surface);
+}
+.wiki-language-note-choice:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+/* A phone gives the names of three languages the whole line. */
+@media (max-width: 899.98px) {
+  aside.wiki-language-note {
+    padding-left: 8px;
+  }
+  .wiki-language-note-choice {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 379.98px) {
+  .wiki-language-note-mark {
+    display: none;
+  }
+}

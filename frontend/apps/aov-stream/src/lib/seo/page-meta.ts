@@ -30,6 +30,7 @@ import {
   type StreamPageMeta,
   type StreamPicture,
 } from "../stream-head.ts"
+import { matchPicture } from "./match-card.ts"
 
 /*
  * What each public page of Stream says about itself, in the words of `say`. The app passes the reader's language and the
@@ -106,15 +107,15 @@ export function teamsMeta(say: LocaleText): StreamPageMeta {
   }
 }
 
-/** The official channels of each region and the creators'. */
+/** The official channels of each region, the creators' and the players'. */
 export function channelsMeta(say: LocaleText): StreamPageMeta {
   const crumb = channelsCrumb(say)
   return {
     title: `${crumb.name} — ${STREAM_SITE_NAME}`,
     heading: crumb.name,
     description: say(
-      "Các kênh Liên Quân Mobile chính thức của từng khu vực và nhà sáng tạo, xếp theo hot nhất, mới nhất hoặc uy tín.",
-      "The official Arena of Valor channels of each region and the creators: the hottest, the newest, the most trusted.",
+      "Các kênh Liên Quân Mobile chính thức của từng khu vực, nhà sáng tạo và tuyển thủ, xếp theo hot nhất, mới nhất hoặc uy tín.",
+      "The official Arena of Valor channels of each region, the creators and the players: the hottest, the newest, the most trusted.",
     ),
     path: crumb.path,
     breadcrumbs: trail(crumb),
@@ -128,8 +129,8 @@ export function liveMeta(say: LocaleText): StreamPageMeta {
     title: `${crumb.name} — ${STREAM_SITE_NAME}`,
     heading: crumb.name,
     description: say(
-      "Các buổi phát trực tiếp Liên Quân Mobile của kênh chính thức và nhà sáng tạo: đang phát, sắp phát và vừa xong.",
-      "Arena of Valor broadcasts of the official channels and creators: live now, coming up and just ended.",
+      "Các buổi phát trực tiếp Liên Quân Mobile của kênh chính thức, nhà sáng tạo và tuyển thủ: đang phát, sắp phát và vừa xong.",
+      "Arena of Valor broadcasts of the official channels, creators and players: live now, coming up and just ended.",
     ),
     path: crumb.path,
     breadcrumbs: trail(crumb),
@@ -365,8 +366,8 @@ export function plannedDay(entry: CompetitionMatch, locale: string) {
 
 /**
  * A match of a competition, at the competition's address of it. Its card names both teams, the round and the score
- * once there is one, or the day it is planned for. A match whose teams are still open is not indexed: its words change
- * once they are known.
+ * once there is one, or the day it is planned for, as its picture does. A match whose teams are still open is not
+ * indexed: its words change once they are known.
  */
 export function matchMeta(entry: CompetitionMatch, locale: string): StreamPageMeta {
   const say = localeText(locale)
@@ -401,7 +402,7 @@ export function matchMeta(entry: CompetitionMatch, locale: string): StreamPageMe
     path,
     noindex: !a.known || !b.known,
     breadcrumbs: trail(tournaments(say), { name: tournament.name, path: competitionPathOf }, { name: heading, path }),
-    image: tournamentPicture(tournament),
+    image: matchPicture(entry, locale) ?? tournamentPicture(tournament),
     about: {
       "@type": "SportsEvent",
       name: heading,

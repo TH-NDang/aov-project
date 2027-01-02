@@ -160,7 +160,7 @@ function GameRow({
           </Tip>
         )}
       </span>
-      <span className="tn-season-mvp">{mvp && <MvpBadge label={text("MVP ván", "Game MVP")} compact />}</span>
+      <span className="tn-season-mvp">{mvp && <MvpBadge label={text("MVP ván", "Game MVP")} />}</span>
     </Link>
   )
 }

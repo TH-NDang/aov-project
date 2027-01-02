@@ -9,6 +9,7 @@
   padding: 6px 16px 12px;
   overflow-x: auto;
   border-radius: var(--hub-radius-sm);
+  border: 1px solid var(--hub-border);
   background: var(--hub-surface);
 }
 .tn-pool table {
@@ -93,8 +94,9 @@
 .tn-pool td[data-lost] > .tn-pool-cell {
   opacity: 0.5;
 }
-/* The MVP of a game wears the star at the foot of the hero it played. */
+/* The MVP of a game wears the word at the foot of the hero it played. */
 .tn-pool-mvp {
+  --aov-mark-pip: 0px;
   position: absolute;
   bottom: -6px;
   left: 50%;
