@@ -2903,6 +2903,7 @@ export const phrases: Phrases = {
   "Old picture of {0}": "Gambar lama {0}",
   Copy: "Salin",
   "Share to": "Bagikan ke",
+  "What to share": "Bagian yang dibagikan",
   "Tournaments and the player community": "Turnamen dan komunitas pemain",
   "{0} enchantments": "Rune {0}",
   "{0} talent": "Talent {0}",

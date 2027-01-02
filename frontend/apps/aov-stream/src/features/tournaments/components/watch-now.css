@@ -140,10 +140,10 @@
   flex: 0 1 auto;
   margin-right: auto;
 }
-.tn-room-way > .tn-room-views {
+.tn-room-way[data-views] > :first-child {
   margin-right: auto;
 }
-.tn-room-way > .tn-room-views ~ p {
+.tn-room-way[data-views] > p {
   margin-right: 0;
   font-size: 13px;
   line-height: 16px;

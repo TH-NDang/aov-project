@@ -17,7 +17,7 @@
   font-size: 13px;
   line-height: 24px;
 }
-.tn-loadout-card > header > .hub-share {
+.tn-loadout-card > header > .tn-loadout-share {
   align-self: start;
   margin: -4px -6px 0 -6px;
 }
@@ -183,7 +183,7 @@
     grid-template-columns: 56px minmax(0, 1fr) auto;
     padding: 0 0 16px;
   }
-  .tn-loadout-card > header > .hub-share {
+  .tn-loadout-card > header > .tn-loadout-share {
     align-self: center;
     margin: 0;
   }

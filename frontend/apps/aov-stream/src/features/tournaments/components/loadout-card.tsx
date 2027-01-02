@@ -245,6 +245,7 @@ export function LoadoutCard({
             game={game}
             address={{ game: game.content.number, player: seatKey({ side, seat }) }}
             label={text("Chia sẻ build này", "Share this build")}
+            className="hub-icon-button hub-share tn-loadout-share"
           />
         )}
       </header>

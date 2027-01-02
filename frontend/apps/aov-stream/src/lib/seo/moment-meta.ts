@@ -128,9 +128,10 @@ function momentWords(shared: SharedGame, fight: WatchFight, say: LocaleText, gro
   const { board } = fight
   const went = count ? `${outcome} ${count}` : outcome
   const place = placeName(fight, say)
+  const where = place ? say(` ở ${place}`, ` at ${place}`) : ""
   const when = say(
-    `Từ ${clock(fight.from)} đến ${clock(fight.to)}${place ? ` ở ${place}` : ""}`,
-    `From ${clock(fight.from)} to ${clock(fight.to)}${place ? ` at ${place}` : ""}`,
+    `Từ ${clock(fight.from)} đến ${clock(fight.to)}${where}`,
+    `From ${clock(fight.from)} to ${clock(fight.to)}${where}`,
   )
   return {
     title: say(

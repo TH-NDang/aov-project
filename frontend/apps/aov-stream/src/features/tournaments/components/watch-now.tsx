@@ -172,7 +172,7 @@ export function WatchNow({ match, tabs, views }: { match: WatchMatch; tabs: bool
           <GameTabs match={match} />
         </div>
         {(views || said || ahead) && (
-          <div className="tn-room-way" data-noted={(!!views && !!words) || undefined}>
+          <div className="tn-room-way" data-views={!!views || undefined} data-noted={(!!views && !!words) || undefined}>
             {views}
             {/* Beside the choice of what to see, the words are in the button of the way ahead. */}
             {(!views || asked || !ahead) && said}

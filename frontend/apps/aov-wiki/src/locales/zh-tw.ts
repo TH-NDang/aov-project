@@ -2842,6 +2842,7 @@ export const phrases: Phrases = {
   "Old picture of {0}": "{0}的舊圖示",
   Copy: "複製",
   "Share to": "分享到",
+  "What to share": "分享哪個部分",
   "Tournaments and the player community": "賽事與玩家社群",
   "{0} enchantments": "{0}魔紋",
   "{0} talent": "{0}挑戰者技能",
