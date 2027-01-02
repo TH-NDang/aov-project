@@ -60,16 +60,19 @@ class RecordedMatchList implements RecordedMatches {
     }
 
     /** The games of one match; the last one published names its teams and players. */
-    private static Match match(List<MatchGame> games) {
+    static Match match(List<MatchGame> games) {
         var teams = new LinkedHashMap<UUID, Team>();
         var players = new LinkedHashMap<UUID, Player>();
         for (var game : games) {
             for (var seat : game.seats()) {
-                if (seat.teamId() == null || seat.playerId() == null) {
+                if (seat.teamId() == null) {
                     continue;
                 }
+                // A team counts where no player of it was recorded either.
                 teams.put(seat.teamId(), team(seat.teamId(), game));
-                players.put(seat.playerId(), player(seat.playerId(), seat.teamId(), game));
+                if (seat.playerId() != null) {
+                    players.put(seat.playerId(), player(seat.playerId(), seat.teamId(), game));
+                }
             }
         }
 
